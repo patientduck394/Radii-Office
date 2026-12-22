@@ -5,13 +5,13 @@
   P = window.Palette;
   X = window.PallyPro;
   PL = window.PL;
-  if (((((!P)) || ((!X)))) || ((!PL))) {
+  if (((!P) || (!X)) || (!PL)) {
     return;
   }
-  function _cbk1eh_1(id) {
+  function fn_id(id) {
     return document.getElementById(id);
   }
-  $ = _cbk1eh_1;
+  $ = fn_id;
   NS = "http://www.w3.org/2000/svg";
   function pg() {
     let d;
@@ -34,64 +34,64 @@
   }
   function arcToCubics(x1, y1, rx, ry, phiDeg, fa, fs, x2, y2) {
     let phi, c, s, dx, dy, x1p, y1p, lam, num, den, co, cxp, cyp, cx, cy, ang, t1, dt, n, out, d, k;
-    if (((!rx)) || ((!ry))) {
+    if ((!rx) || (!ry)) {
       return [[x1, y1, x2, y2, x2, y2]];
     }
-    phi = ((phiDeg * Math.PI)) / 180;
+    phi = (phiDeg * Math.PI) / 180;
     c = Math.cos(phi);
     s = Math.sin(phi);
     dx = ((x1 - x2)) / 2;
     dy = ((y1 - y2)) / 2;
-    x1p = ((c * dx)) + ((s * dy));
-    y1p = ((((-s)) * dx)) + ((c * dy));
+    x1p = (c * dx) + (s * dy);
+    y1p = ((-s) * dx) + (c * dy);
     rx = Math.abs(rx);
     ry = Math.abs(ry);
-    lam = ((((x1p * x1p)) / ((rx * rx)))) + ((((y1p * y1p)) / ((ry * ry))));
+    lam = ((x1p * x1p) / ((rx * rx))) + ((y1p * y1p) / ((ry * ry)));
     if (lam > 1) {
       var sl = Math.sqrt(lam);
       rx *= sl;
       ry *= sl;
     }
-    num = ((((((((rx * rx)) * ry)) * ry)) - ((((((rx * rx)) * y1p)) * y1p)))) - ((((((ry * ry)) * x1p)) * x1p));
-    den = ((((((rx * rx)) * y1p)) * y1p)) + ((((((ry * ry)) * x1p)) * x1p));
-    co = ((((fa === fs)) ? ((-1)) : 1)) * Math.sqrt(Math.max(0, (num / den)));
-    cxp = ((((co * rx)) * y1p)) / ry;
-    cyp = ((((((-co)) * ry)) * x1p)) / rx;
-    cx = ((((c * cxp)) - ((s * cyp)))) + ((((x1 + x2)) / 2));
-    cy = ((((s * cxp)) + ((c * cyp)))) + ((((y1 + y2)) / 2));
-    function _cbk1eh_2(ux, uy, vx, vy) {
+    num = ((((rx * rx) * ry) * ry) - (((rx * rx) * y1p) * y1p)) - (((ry * ry) * x1p) * x1p);
+    den = (((rx * rx) * y1p) * y1p) + (((ry * ry) * x1p) * x1p);
+    co = (((fa === fs) ? (-1) : 1)) * Math.sqrt(Math.max(0, (num / den)));
+    cxp = ((co * rx) * y1p) / ry;
+    cyp = (((-co) * ry) * x1p) / rx;
+    cx = ((c * cxp) - (s * cyp)) + (((x1 + x2)) / 2);
+    cy = ((s * cxp) + (c * cyp)) + (((y1 + y2)) / 2);
+    function fn_ux(ux, uy, vx, vy) {
       let a;
-      a = Math.atan2((((ux * vy)) - ((uy * vx))), (((ux * vx)) + ((uy * vy))));
+      a = Math.atan2(((ux * vy) - (uy * vx)), ((ux * vx) + (uy * vy)));
       return a;
     }
-    ang = _cbk1eh_2;
+    ang = fn_ux;
     t1 = ang(1, 0, (((x1p - cxp)) / rx), (((y1p - cyp)) / ry));
-    dt = ang((((x1p - cxp)) / rx), (((y1p - cyp)) / ry), (((((-x1p)) - cxp)) / rx), (((((-y1p)) - cyp)) / ry));
-    if (((!fs)) && ((dt > 0))) {
+    dt = ang((((x1p - cxp)) / rx), (((y1p - cyp)) / ry), ((((-x1p) - cxp)) / rx), ((((-y1p) - cyp)) / ry));
+    if ((!fs) && (dt > 0)) {
       dt -= 2 * Math.PI;
-    } else if (fs && ((dt < 0))) {
+    } else if (fs && (dt < 0)) {
       dt += 2 * Math.PI;
     }
-    n = Math.max(1, Math.ceil((((Math.abs(dt) / ((Math.PI / 2)))) - 1e-9)));
+    n = Math.max(1, Math.ceil(((Math.abs(dt) / ((Math.PI / 2))) - 1e-9)));
     out = [];
     d = dt / n;
-    k = ((4 / 3)) * Math.tan((d / 4));
+    k = (4 / 3) * Math.tan((d / 4));
     for (var i = 0; i < n; i += 1) {
-      function _cbk1eh_3(a) {
-        return [(((cx + ((((rx * Math.cos(a))) * c)))) - ((((ry * Math.sin(a))) * s))), (((cy + ((((rx * Math.cos(a))) * s)))) + ((((ry * Math.sin(a))) * c)))];
+      function fn_a(a) {
+        return [((cx + ((rx * Math.cos(a)) * c)) - ((ry * Math.sin(a)) * s)), ((cy + ((rx * Math.cos(a)) * s)) + ((ry * Math.sin(a)) * c))];
       }
-      function _cbk1eh_4(a) {
-        return [(((((((-rx)) * Math.sin(a))) * c)) - ((((ry * Math.cos(a))) * s))), (((((((-rx)) * Math.sin(a))) * s)) + ((((ry * Math.cos(a))) * c)))];
+      function fn_a_2(a) {
+        return [((((-rx) * Math.sin(a)) * c) - ((ry * Math.cos(a)) * s)), ((((-rx) * Math.sin(a)) * s) + ((ry * Math.cos(a)) * c))];
       }
-      var a1 = t1 + ((i * d));
+      var a1 = t1 + (i * d);
       var a2 = a1 + d;
-      var p = _cbk1eh_3;
-      var dv = _cbk1eh_4;
+      var p = fn_a;
+      var dv = fn_a_2;
       var P1 = p(a1);
       var P2 = p(a2);
       var D1 = dv(a1);
       var D2 = dv(a2);
-      out.push([(P1[0] + ((k * D1[0]))), (P1[1] + ((k * D1[1]))), (P2[0] - ((k * D2[0]))), (P2[1] - ((k * D2[1]))), P2[0], P2[1]]);
+      out.push([(P1[0] + (k * D1[0])), (P1[1] + (k * D1[1])), (P2[0] - (k * D2[0])), (P2[1] - (k * D2[1])), P2[0], P2[1]]);
     }
     return out;
   }
@@ -108,15 +108,15 @@
     var closed = false;
     lastC = null;
     started = false;
-    function _cbk1eh_5() {
-      return parseFloat(tok[i++]);
+    function fn() {
+      return parseFloat(tok[((i++))]);
     }
-    function _cbk1eh_6() {
-      return ((i < tok.length)) && ((!/^[A-Za-z]$/.test(tok[i])));
+    function fn_2() {
+      return (i < tok.length) && (!/^[A-Za-z]$/.test(tok[i]));
     }
-    num = _cbk1eh_5;
-    isNum = _cbk1eh_6;
-    function _cbk1eh_7(c1x, c1y, c2x, c2y, x, y, line) {
+    num = fn;
+    isNum = fn_2;
+    function fn_c1x(c1x, c1y, c2x, c2y, x, y, line) {
       var a = nodes[(nodes.length - 1)];
       if (!line) {
         a.o = [(c1x - a.x), (c1y - a.y)];
@@ -125,10 +125,10 @@
       cx = x;
       cy = y;
     }
-    addSeg = _cbk1eh_7;
+    addSeg = fn_c1x;
     while (i < tok.length) {
       if (/^[A-Za-z]$/.test(tok[i])) {
-        cmd = tok[i++];
+        cmd = tok[((i++))];
       }
       var rel = cmd === cmd.toLowerCase();
       var C = cmd.toUpperCase();
@@ -204,8 +204,8 @@
           x += cx;
           y += cy;
         }
-        var rx1 = lastC ? ((((2 * cx)) - lastC[0])) : cx;
-        var ry1 = lastC ? ((((2 * cy)) - lastC[1])) : cy;
+        var rx1 = lastC ? ((2 * cx) - lastC[0]) : cx;
+        var ry1 = lastC ? ((2 * cy) - lastC[1]) : cy;
         addSeg(rx1, ry1, c, dd, x, y);
         lastC = [c, dd];
       } else if (C === "Q") {
@@ -219,7 +219,7 @@
           x += cx;
           y += cy;
         }
-        addSeg((cx + ((((2 / 3)) * ((qx - cx))))), (cy + ((((2 / 3)) * ((qy - cy))))), (x + ((((2 / 3)) * ((qx - x))))), (y + ((((2 / 3)) * ((qy - y))))), x, y);
+        addSeg((cx + ((2 / 3) * ((qx - cx)))), (cy + ((2 / 3) * ((qy - cy)))), (x + ((2 / 3) * ((qx - x)))), (y + ((2 / 3) * ((qy - y)))), x, y);
       } else if (C === "A") {
         var rx = num();
         var ry = num();
@@ -232,14 +232,14 @@
           x += cx;
           y += cy;
         }
-        function _cbk1eh_8(q) {
+        function each_q(q) {
           addSeg(q[0], q[1], q[2], q[3], q[4], q[5]);
         }
-        arcToCubics(cx, cy, rx, ry, ph, fa, fs, x, y).forEach(_cbk1eh_8);
+        arcToCubics(cx, cy, rx, ry, ph, fa, fs, x, y).forEach(each_q);
       } else {
         return null;
       }
-      if (((!isNum())) && ((i >= tok.length))) {
+      if ((!isNum()) && (i >= tok.length)) {
         break;
       }
     }
@@ -249,7 +249,7 @@
     if (closed) {
       var f = nodes[0];
       var l = nodes[(nodes.length - 1)];
-      if (((nodes.length > 2)) && ((Math.hypot((f.x - l.x), (f.y - l.y)) < 0.01))) {
+      if ((nodes.length > 2) && (Math.hypot((f.x - l.x), (f.y - l.y)) < 0.01)) {
         f.i = l.i;
         nodes.pop();
       }
@@ -258,11 +258,11 @@
   }
   function toPath(e) {
     let sh, d, r;
-    if (((e.shape === "path")) && e.pn) {
+    if ((e.shape === "path") && e.pn) {
       return true;
     }
     sh = PL.SHAPES[e.shape];
-    if (((!sh)) || ((e.type !== "shape"))) {
+    if ((!sh) || (e.type !== "shape")) {
       return false;
     }
     d = sh.d(e.w, e.h, e.radius, e);
@@ -270,42 +270,42 @@
     if (!r) {
       return false;
     }
-    function _cbk1eh_9(n) {
+    function map_n(n) {
       let row;
       row = [(n.x / e.w), (n.y / e.h), (n.o[0] / e.w), (n.o[1] / e.h)];
-      if (((Math.abs((n.i[0] - n.o[0])) > 1e-6)) || ((Math.abs((n.i[1] - n.o[1])) > 1e-6))) {
+      if ((Math.abs((n.i[0] - n.o[0])) > 1e-6) || (Math.abs((n.i[1] - n.o[1])) > 1e-6)) {
         row.push((n.i[0] / e.w), (n.i[1] / e.h));
       }
       return row;
     }
-    e.pn = r.nodes.map(_cbk1eh_9);
+    e.pn = r.nodes.map(map_n);
     e.open = !r.closed;
     e.shape = "path";
     return true;
   }
   function frame(e) {
     let r;
-    r = ((((e.rot || 0)) * Math.PI)) / 180;
-    return {cx: (e.x + ((e.w / 2))), cy: (e.y + ((e.h / 2))), c: Math.cos(r), s: Math.sin(r), fx: (e.flipX ? ((-1)) : 1), fy: (e.flipY ? ((-1)) : 1)};
+    r = (((e.rot || 0)) * Math.PI) / 180;
+    return {cx: (e.x + (e.w / 2)), cy: (e.y + (e.h / 2)), c: Math.cos(r), s: Math.sin(r), fx: (e.flipX ? (-1) : 1), fy: (e.flipY ? (-1) : 1)};
   }
   function l2p(F, x, y) {
     x *= F.fx;
     y *= F.fy;
-    return [(((F.cx + ((x * F.c)))) - ((y * F.s))), (((F.cy + ((x * F.s)))) + ((y * F.c)))];
+    return [((F.cx + (x * F.c)) - (y * F.s)), ((F.cy + (x * F.s)) + (y * F.c))];
   }
   function v2p(F, x, y) {
     x *= F.fx;
     y *= F.fy;
-    return [(((x * F.c)) - ((y * F.s))), (((x * F.s)) + ((y * F.c)))];
+    return [((x * F.c) - (y * F.s)), ((x * F.s) + (y * F.c))];
   }
   function p2l(F, px, py) {
     let dx, dy;
     dx = px - F.cx;
     dy = py - F.cy;
-    return [(((((dx * F.c)) + ((dy * F.s)))) * F.fx), (((((((-dx)) * F.s)) + ((dy * F.c)))) * F.fy)];
+    return [((((dx * F.c) + (dy * F.s))) * F.fx), (((((-dx) * F.s) + (dy * F.c))) * F.fy)];
   }
   function p2v(F, vx, vy) {
-    return [(((((vx * F.c)) + ((vy * F.s)))) * F.fx), (((((((-vx)) * F.s)) + ((vy * F.c)))) * F.fy)];
+    return [((((vx * F.c) + (vy * F.s))) * F.fx), (((((-vx) * F.s) + (vy * F.c))) * F.fy)];
   }
   active = false;
   layer = null;
@@ -326,19 +326,19 @@
     closed = !e.open;
     rs = {};
     if (e.rest && e.rest.i) {
-      function _cbk1eh_10(k) {
+      function each_k(k) {
         rs[k] = 1;
       }
-      e.rest.i.forEach(_cbk1eh_10);
+      e.rest.i.forEach(each_k);
     }
-    function _cbk1eh_11(n, k) {
+    function map_n_2(n, k) {
       let p, o, i;
-      p = l2p(F, (n[0] - ((e.w / 2))), (n[1] - ((e.h / 2))));
+      p = l2p(F, (n[0] - (e.w / 2)), (n[1] - (e.h / 2)));
       o = v2p(F, n[2], n[3]);
       i = v2p(F, n[4], n[5]);
-      return {x: p[0], y: p[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1], rest: (!((!rs[k])))};
+      return {x: p[0], y: p[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1], rest: (!(!rs[k]))};
     }
-    nodes = PL.pnPix(e.pn, e.w, e.h, e.rest).map(_cbk1eh_11);
+    nodes = PL.pnPix(e.pn, e.w, e.h, e.rest).map(map_n_2);
   }
   function bezier(a, b, t) {
     let u, p0, p1, p2, p3;
@@ -347,20 +347,20 @@
     p1 = [(a.x + a.ox), (a.y + a.oy)];
     p2 = [(b.x - b.ix), (b.y - b.iy)];
     p3 = [b.x, b.y];
-    return [(((((((((((u * u)) * u)) * p0[0])) + ((((((((3 * u)) * u)) * t)) * p1[0])))) + ((((((((3 * u)) * t)) * t)) * p2[0])))) + ((((((t * t)) * t)) * p3[0]))), (((((((((((u * u)) * u)) * p0[1])) + ((((((((3 * u)) * u)) * t)) * p1[1])))) + ((((((((3 * u)) * t)) * t)) * p2[1])))) + ((((((t * t)) * t)) * p3[1])))];
+    return [((((((u * u) * u) * p0[0]) + ((((3 * u) * u) * t) * p1[0])) + ((((3 * u) * t) * t) * p2[0])) + (((t * t) * t) * p3[0])), ((((((u * u) * u) * p0[1]) + ((((3 * u) * u) * t) * p1[1])) + ((((3 * u) * t) * t) * p2[1])) + (((t * t) * t) * p3[1]))];
   }
   function segs() {
     let n, out;
     n = nodes.length;
     out = [];
-    for (var i = 0; i < ((n - ((closed ? 0 : 1)))); i += 1) {
+    for (var i = 0; i < (n - ((closed ? 0 : 1))); i += 1) {
       out.push([nodes[i], nodes[(((i + 1)) % n)], i]);
     }
     return out;
   }
   function writeBack() {
     let e, F, L, x1, y1, x2, y2, n, sc, bw, bh, cl, ri;
-    function _cbk1eh_12(n) {
+    function map_n_3(n) {
       let q, o, i;
       q = p2l(F, n.x, n.y);
       o = p2v(F, n.ox, n.oy);
@@ -369,20 +369,20 @@
     }
     e = el;
     F = frame(e);
-    L = nodes.map(_cbk1eh_12);
+    L = nodes.map(map_n_3);
     x1 = 1e9;
     y1 = 1e9;
     x2 = -1e9;
     y2 = -1e9;
     n = L.length;
-    sc = closed ? n : ((n - 1));
+    sc = closed ? n : (n - 1);
     for (var s = 0; s < sc; s += 1) {
       var a = L[s];
       var b = L[(((s + 1)) % n)];
       for (var t = 0; t <= 1.0001; t += 1 / 24) {
         var u = 1 - t;
-        var px = ((((((((((u * u)) * u)) * a.x)) + ((((((((3 * u)) * u)) * t)) * ((a.x + a.ox)))))) + ((((((((3 * u)) * t)) * t)) * ((b.x - b.ix)))))) + ((((((t * t)) * t)) * b.x));
-        var py = ((((((((((u * u)) * u)) * a.y)) + ((((((((3 * u)) * u)) * t)) * ((a.y + a.oy)))))) + ((((((((3 * u)) * t)) * t)) * ((b.y - b.iy)))))) + ((((((t * t)) * t)) * b.y));
+        var px = (((((u * u) * u) * a.x) + ((((3 * u) * u) * t) * ((a.x + a.ox)))) + ((((3 * u) * t) * t) * ((b.x - b.ix)))) + (((t * t) * t) * b.x);
+        var py = (((((u * u) * u) * a.y) + ((((3 * u) * u) * t) * ((a.y + a.oy)))) + ((((3 * u) * t) * t) * ((b.y - b.iy)))) + (((t * t) * t) * b.y);
         x1 = Math.min(x1, px);
         y1 = Math.min(y1, py);
         x2 = Math.max(x2, px);
@@ -396,22 +396,22 @@
     bw = Math.max(1, (x2 - x1));
     bh = Math.max(1, (y2 - y1));
     cl = l2p(F, (((x1 + x2)) / 2), (((y1 + y2)) / 2));
-    function _cbk1eh_13(q) {
+    function map_q(q) {
       let row;
       row = [(((q.x - x1)) / bw), (((q.y - y1)) / bh), (q.ox / bw), (q.oy / bh)];
-      if (((Math.abs((q.ix - q.ox)) > 1e-6)) || ((Math.abs((q.iy - q.oy)) > 1e-6))) {
+      if ((Math.abs((q.ix - q.ox)) > 1e-6) || (Math.abs((q.iy - q.oy)) > 1e-6)) {
         row.push((q.ix / bw), (q.iy / bh));
       }
       return row;
     }
-    e.pn = L.map(_cbk1eh_13);
+    e.pn = L.map(map_q);
     ri = [];
-    function _cbk1eh_14(q, k) {
+    function each_q_2(q, k) {
       if (q.rest) {
         ri.push(k);
       }
     }
-    nodes.forEach(_cbk1eh_14);
+    nodes.forEach(each_q_2);
     if (ri.length) {
       e.rest = {w: bw, h: bh, i: ri};
     } else {
@@ -419,30 +419,30 @@
     }
     e.w = bw;
     e.h = bh;
-    e.x = cl[0] - ((bw / 2));
-    e.y = cl[1] - ((bh / 2));
+    e.x = cl[0] - (bw / 2);
+    e.y = cl[1] - (bh / 2);
     e.open = !closed;
   }
   function dStr() {
     let d, n;
     d = "";
-    function _cbk1eh_15(n, i) {
-      d += ((i ? "" : "M")) + ((i ? "" : ((((n.x + " ")) + n.y))));
+    function each_n(n, i) {
+      d += ((i ? "" : "M")) + ((i ? "" : ((n.x + " ") + n.y)));
     }
-    nodes.forEach(_cbk1eh_15);
+    nodes.forEach(each_n);
     n = nodes.length;
-    d = (((("M" + nodes[0].x)) + " ")) + nodes[0].y;
-    function _cbk1eh_16(s) {
+    d = (("M" + nodes[0].x) + " ") + nodes[0].y;
+    function each_s(s) {
       let a, b;
       a = s[0];
       b = s[1];
-      if (((((((!a.ox)) && ((!a.oy)))) && ((!b.ix)))) && ((!b.iy))) {
-        d += (((("L" + b.x)) + " ")) + b.y;
+      if ((((!a.ox) && (!a.oy)) && (!b.ix)) && (!b.iy)) {
+        d += (("L" + b.x) + " ") + b.y;
       } else {
-        d += (((((((((((((((((((("C" + ((a.x + a.ox)))) + " ")) + ((a.y + a.oy)))) + " ")) + ((b.x - b.ix)))) + " ")) + ((b.y - b.iy)))) + " ")) + b.x)) + " ")) + b.y;
+        d += (((((((((("C" + ((a.x + a.ox))) + " ") + ((a.y + a.oy))) + " ") + ((b.x - b.ix))) + " ") + ((b.y - b.iy))) + " ") + b.x) + " ") + b.y;
       }
     }
-    segs().forEach(_cbk1eh_16);
+    segs().forEach(each_s);
     return d + ((closed ? "Z" : ""));
   }
   function draw() {
@@ -457,33 +457,33 @@
       svg.innerHTML = "";
       return;
     }
-    h += (((((("<path d=\"" + dStr())) + "\" fill=\"none\" stroke=\"#3b82f6\" stroke-width=\"")) + ((1.5 * c)))) + "\"/>";
-    function _cbk1eh_17(g) {
-      h += ((g.v != null)) ? (((((((((((((((((((("<line x1=\"" + g.v)) + "\" y1=\"-20000\" x2=\"")) + g.v)) + "\" y2=\"40000\" stroke=\"#ff2d78\" stroke-width=\"")) + c)) + "\" stroke-dasharray=\"")) + ((5 * c)))) + " ")) + ((4 * c)))) + "\"/>")) : (((((((((((((((((((("<line x1=\"-20000\" y1=\"" + g.h)) + "\" x2=\"40000\" y2=\"")) + g.h)) + "\" stroke=\"#ff2d78\" stroke-width=\"")) + c)) + "\" stroke-dasharray=\"")) + ((5 * c)))) + " ")) + ((4 * c)))) + "\"/>"));
+    h += ((("<path d=\"" + dStr()) + "\" fill=\"none\" stroke=\"#3b82f6\" stroke-width=\"") + (1.5 * c)) + "\"/>";
+    function each_g(g) {
+      h += (g.v != null) ? (((((((((("<line x1=\"" + g.v) + "\" y1=\"-20000\" x2=\"") + g.v) + "\" y2=\"40000\" stroke=\"#ff2d78\" stroke-width=\"") + c) + "\" stroke-dasharray=\"") + (5 * c)) + " ") + (4 * c)) + "\"/>") : (((((((((("<line x1=\"-20000\" y1=\"" + g.h) + "\" x2=\"40000\" y2=\"") + g.h) + "\" stroke=\"#ff2d78\" stroke-width=\"") + c) + "\" stroke-dasharray=\"") + (5 * c)) + " ") + (4 * c)) + "\"/>");
     }
-    guides.forEach(_cbk1eh_17);
-    function _cbk1eh_18(n, i) {
+    guides.forEach(each_g);
+    function each_n_2(n, i) {
       let on, near, r, smooth;
       on = sel.indexOf(i) >= 0;
-      near = on || ((((hover && ((hover.kind === "node")))) && ((hover.i === i))));
+      near = on || ((hover && (hover.kind === "node")) && (hover.i === i));
       if (on) {
-        function _cbk1eh_19(hv) {
+        function each_hv(hv) {
           if (hv[0] || hv[1]) {
-            h += (((((((((((((((((((((((((((((((((("<line x1=\"" + n.x)) + "\" y1=\"")) + n.y)) + "\" x2=\"")) + ((n.x + hv[0])))) + "\" y2=\"")) + ((n.y + hv[1])))) + "\" stroke=\"#3b82f6\" stroke-width=\"")) + ((1.4 * c)))) + "\"/><circle cx=\"")) + ((n.x + hv[0])))) + "\" cy=\"")) + ((n.y + hv[1])))) + "\" r=\"")) + ((4.5 * c)))) + "\" fill=\"#fff\" stroke=\"#3b82f6\" stroke-width=\"")) + ((1.6 * c)))) + "\"/>";
+            h += ((((((((((((((((("<line x1=\"" + n.x) + "\" y1=\"") + n.y) + "\" x2=\"") + ((n.x + hv[0]))) + "\" y2=\"") + ((n.y + hv[1]))) + "\" stroke=\"#3b82f6\" stroke-width=\"") + (1.4 * c)) + "\"/><circle cx=\"") + ((n.x + hv[0]))) + "\" cy=\"") + ((n.y + hv[1]))) + "\" r=\"") + (4.5 * c)) + "\" fill=\"#fff\" stroke=\"#3b82f6\" stroke-width=\"") + (1.6 * c)) + "\"/>";
           }
         }
-        [[n.ox, n.oy], [(-n.ix), (-n.iy)]].forEach(_cbk1eh_19);
+        [[n.ox, n.oy], [(-n.ix), (-n.iy)]].forEach(each_hv);
       }
       r = ((near ? 5.5 : 4.5)) * c;
-      smooth = ((((Math.abs((n.ox - n.ix)) < 1e-6)) && ((Math.abs((n.oy - n.iy)) < 1e-6)))) && ((n.ox || n.oy));
-      h += ((((((((((((((smooth ? (((((((((((("<circle cx=\"" + n.x)) + "\" cy=\"")) + n.y)) + "\" r=\"")) + ((r * 1.05)))) + "\"")) : (((((((((((((((((((("<rect x=\"" + ((n.x - r)))) + "\" y=\"")) + ((n.y - r)))) + "\" width=\"")) + ((r * 2)))) + "\" height=\"")) + ((r * 2)))) + "\" rx=\"")) + c)) + "\"")))) + " fill=\"")) + ((on ? "#ff8a1f" : "#fff")))) + "\" stroke=\"")) + ((on ? "#c2570a" : "#ff8a1f")))) + "\" stroke-width=\"")) + ((2 * c)))) + "\"/>";
+      smooth = ((Math.abs((n.ox - n.ix)) < 1e-6) && (Math.abs((n.oy - n.iy)) < 1e-6)) && ((n.ox || n.oy));
+      h += ((((((((smooth ? (((((("<circle cx=\"" + n.x) + "\" cy=\"") + n.y) + "\" r=\"") + (r * 1.05)) + "\"") : (((((((((("<rect x=\"" + ((n.x - r))) + "\" y=\"") + ((n.y - r))) + "\" width=\"") + (r * 2)) + "\" height=\"") + (r * 2)) + "\" rx=\"") + c) + "\""))) + " fill=\"") + ((on ? "#ff8a1f" : "#fff"))) + "\" stroke=\"") + ((on ? "#c2570a" : "#ff8a1f"))) + "\" stroke-width=\"") + (2 * c)) + "\"/>";
       if (n.rest) {
-        h += (((((((((((((((((((((("<circle cx=\"" + n.x)) + "\" cy=\"")) + n.y)) + "\" r=\"")) + ((r * 1.9)))) + "\" fill=\"none\" stroke=\"#22d3ee\" stroke-width=\"")) + ((1.6 * c)))) + "\" stroke-dasharray=\"")) + ((3 * c)))) + " ")) + ((2.5 * c)))) + "\"/>";
+        h += ((((((((((("<circle cx=\"" + n.x) + "\" cy=\"") + n.y) + "\" r=\"") + (r * 1.9)) + "\" fill=\"none\" stroke=\"#22d3ee\" stroke-width=\"") + (1.6 * c)) + "\" stroke-dasharray=\"") + (3 * c)) + " ") + (2.5 * c)) + "\"/>";
       }
     }
-    nodes.forEach(_cbk1eh_18);
-    if (hover && ((hover.kind === "seg"))) {
-      h += (((((((((((((((((((((((((((((((((((((("<circle cx=\"" + hover.x)) + "\" cy=\"")) + hover.y)) + "\" r=\"")) + ((5 * c)))) + "\" fill=\"#3b82f6\" opacity=\".7\"/><path d=\"M")) + ((hover.x - ((3 * c)))))) + " ")) + hover.y)) + "H")) + ((hover.x + ((3 * c)))))) + "M")) + hover.x)) + " ")) + ((hover.y - ((3 * c)))))) + "V")) + ((hover.y + ((3 * c)))))) + "\" stroke=\"#fff\" stroke-width=\"")) + ((1.6 * c)))) + "\"/>";
+    nodes.forEach(each_n_2);
+    if (hover && (hover.kind === "seg")) {
+      h += ((((((((((((((((((("<circle cx=\"" + hover.x) + "\" cy=\"") + hover.y) + "\" r=\"") + (5 * c)) + "\" fill=\"#3b82f6\" opacity=\".7\"/><path d=\"M") + ((hover.x - (3 * c)))) + " ") + hover.y) + "H") + ((hover.x + (3 * c)))) + "M") + hover.x) + " ") + ((hover.y - (3 * c)))) + "V") + ((hover.y + (3 * c)))) + "\" stroke=\"#fff\" stroke-width=\"") + (1.6 * c)) + "\"/>";
     }
     svg.innerHTML = h;
   }
@@ -496,10 +496,10 @@
         continue;
       }
       var n = nodes[i];
-      if (((Math.hypot((pos.x - ((n.x + n.ox))), (pos.y - ((n.y + n.oy)))) < tol)) && ((n.ox || n.oy))) {
+      if ((Math.hypot((pos.x - ((n.x + n.ox))), (pos.y - ((n.y + n.oy)))) < tol) && ((n.ox || n.oy))) {
         return {kind: "out", i: i};
       }
-      if (((Math.hypot((pos.x - ((n.x - n.ix))), (pos.y - ((n.y - n.iy)))) < tol)) && ((n.ix || n.iy))) {
+      if ((Math.hypot((pos.x - ((n.x - n.ix))), (pos.y - ((n.y - n.iy)))) < tol) && ((n.ix || n.iy))) {
         return {kind: "in", i: i};
       }
     }
@@ -510,7 +510,7 @@
     }
     best = null;
     bd = tol;
-    function _cbk1eh_20(s) {
+    function each_s_2(s) {
       for (var t = 0; t <= 1.0001; t += 1 / 40) {
         var p = bezier(s[0], s[1], t);
         var d = Math.hypot((p[0] - pos.x), (p[1] - pos.y));
@@ -520,7 +520,7 @@
         }
       }
     }
-    segs().forEach(_cbk1eh_20);
+    segs().forEach(each_s_2);
     return best;
   }
   function elementAt(pos) {
@@ -528,12 +528,12 @@
     els = pg().els.slice().reverse();
     for (var i = 0; i < els.length; i += 1) {
       var e = els[i];
-      if (((e.hidden || e.locked)) || ((e.type !== "shape"))) {
+      if ((e.hidden || e.locked) || (e.type !== "shape")) {
         continue;
       }
       var F = frame(e);
       var q = p2l(F, pos.x, pos.y);
-      if (((Math.abs(q[0]) <= ((((e.w / 2)) + 3)))) && ((Math.abs(q[1]) <= ((((e.h / 2)) + 3))))) {
+      if ((Math.abs(q[0]) <= ((e.w / 2) + 3)) && (Math.abs(q[1]) <= ((e.h / 2) + 3))) {
         return e;
       }
     }
@@ -541,12 +541,12 @@
   }
   function insertNode(segI, t) {
     let a, b, mix, P0, P1, P2, P3, P01, P12, P23, P012, P123, M, straight, m;
-    function _cbk1eh_21(p, q) {
-      return [(p[0] + ((((q[0] - p[0])) * t))), (p[1] + ((((q[1] - p[1])) * t)))];
+    function fn_p(p, q) {
+      return [(p[0] + (((q[0] - p[0])) * t)), (p[1] + (((q[1] - p[1])) * t))];
     }
     a = nodes[segI];
     b = nodes[(((segI + 1)) % nodes.length)];
-    mix = _cbk1eh_21;
+    mix = fn_p;
     P0 = [a.x, a.y];
     P1 = [(a.x + a.ox), (a.y + a.oy)];
     P2 = [(b.x - b.ix), (b.y - b.iy)];
@@ -557,8 +557,8 @@
     P012 = mix(P01, P12);
     P123 = mix(P12, P23);
     M = mix(P012, P123);
-    straight = ((((((!a.ox)) && ((!a.oy)))) && ((!b.ix)))) && ((!b.iy));
-    m = {x: M[0], y: M[1], ox: (straight ? 0 : ((P123[0] - M[0]))), oy: (straight ? 0 : ((P123[1] - M[1]))), ix: (straight ? 0 : ((M[0] - P012[0]))), iy: (straight ? 0 : ((M[1] - P012[1])))};
+    straight = (((!a.ox) && (!a.oy)) && (!b.ix)) && (!b.iy);
+    m = {x: M[0], y: M[1], ox: (straight ? 0 : (P123[0] - M[0])), oy: (straight ? 0 : (P123[1] - M[1])), ix: (straight ? 0 : (M[0] - P012[0])), iy: (straight ? 0 : (M[1] - P012[1]))};
     if (!straight) {
       a.ox = P01[0] - a.x;
       a.oy = P01[1] - a.y;
@@ -577,10 +577,10 @@
     if (keep < 2) {
       return;
     }
-    function _cbk1eh_22(n, i) {
+    function keep_n(n, i) {
       return sel.indexOf(i) < 0;
     }
-    nodes = nodes.filter(_cbk1eh_22);
+    nodes = nodes.filter(keep_n);
     sel = [];
     flush(true);
   }
@@ -589,36 +589,36 @@
     if (!sel.length) {
       return;
     }
-    function _cbk1eh_23(i) {
+    function all_i(i) {
       return nodes[i].rest;
     }
-    all = sel.every(_cbk1eh_23);
-    function _cbk1eh_24(i) {
+    all = sel.every(all_i);
+    function each_i(i) {
       nodes[i].rest = !all;
     }
-    sel.forEach(_cbk1eh_24);
+    sel.forEach(each_i);
     flush(true);
     X.toast && X.toast((all ? "Those points stretch with the shape again!" : "Resting points! They keep their size and stay put near the edge when you resize!"));
   }
   function makeCorner() {
-    function _cbk1eh_25(i) {
+    function each_i_2(i) {
       let n;
       n = nodes[i];
       n.ox = n.oy = n.ix = n.iy = 0;
     }
-    sel.forEach(_cbk1eh_25);
+    sel.forEach(each_i_2);
     flush(true);
   }
   function makeSmooth() {
     let N;
     N = nodes.length;
-    function _cbk1eh_26(i) {
+    function each_i_3(i) {
       let n, pv, nx;
       n = nodes[i];
-      pv = nodes[(((((i - 1)) + N)) % N)];
+      pv = nodes[((((i - 1) + N)) % N)];
       nx = nodes[(((i + 1)) % N)];
-      if (((!closed)) && ((((i === 0)) || ((i === ((N - 1))))))) {
-        var o = ((i === 0)) ? nx : pv;
+      if ((!closed) && (((i === 0) || (i === (N - 1))))) {
+        var o = (i === 0) ? nx : pv;
         var dx = ((o.x - n.x)) / 3;
         var dy = ((o.y - n.y)) / 3;
         if (i === 0) {
@@ -639,7 +639,7 @@
       n.ox = n.ix = dx;
       n.oy = n.iy = dy;
     }
-    sel.forEach(_cbk1eh_26);
+    sel.forEach(each_i_3);
     flush(true);
   }
   function toggleClose() {
@@ -669,45 +669,45 @@
     ys = [0, (p.h / 2), p.h];
     x = pos.x;
     y = pos.y;
-    function _cbk1eh_27(n, i) {
+    function each_n_3(n, i) {
       if (skip.indexOf(i) < 0) {
         xs.push(n.x);
         ys.push(n.y);
       }
     }
-    nodes.forEach(_cbk1eh_27);
-    function _cbk1eh_28(o) {
-      if (((((o === el)) || o.hidden)) || ((o.type === "adjust"))) {
+    nodes.forEach(each_n_3);
+    function each_o(o) {
+      if (((o === el) || o.hidden) || (o.type === "adjust")) {
         return;
       }
-      xs.push(o.x, (o.x + ((o.w / 2))), (o.x + o.w));
-      ys.push(o.y, (o.y + ((o.h / 2))), (o.y + o.h));
+      xs.push(o.x, (o.x + (o.w / 2)), (o.x + o.w));
+      ys.push(o.y, (o.y + (o.h / 2)), (o.y + o.h));
     }
-    p.els.forEach(_cbk1eh_28);
+    p.els.forEach(each_o);
     bestPt = null;
-    function _cbk1eh_29(o) {
-      if (((((((o === el)) || o.hidden)) || ((o.type === "adjust")))) || ((!PL.vertsOf))) {
+    function each_o_2(o) {
+      if ((((o === el) || o.hidden) || (o.type === "adjust")) || (!PL.vertsOf)) {
         return;
       }
-      function _cbk1eh_30(q) {
+      function each_q_3(q) {
         let d;
         d = Math.hypot((q[0] - pos.x), (q[1] - pos.y));
-        if (((d < tol)) && ((((!bestPt)) || ((d < bestPt.d))))) {
+        if ((d < tol) && (((!bestPt) || (d < bestPt.d)))) {
           bestPt = {d: d, q: q};
         }
       }
-      PL.vertsOf(o).forEach(_cbk1eh_30);
+      PL.vertsOf(o).forEach(each_q_3);
     }
-    p.els.forEach(_cbk1eh_29);
-    function _cbk1eh_31(n, i) {
+    p.els.forEach(each_o_2);
+    function each_n_4(n, i) {
       if (skip.indexOf(i) < 0) {
         var d = Math.hypot((n.x - pos.x), (n.y - pos.y));
-        if (((d < tol)) && ((((!bestPt)) || ((d < bestPt.d))))) {
+        if ((d < tol) && (((!bestPt) || (d < bestPt.d)))) {
           bestPt = {d: d, q: [n.x, n.y]};
         }
       }
     }
-    nodes.forEach(_cbk1eh_31);
+    nodes.forEach(each_n_4);
     if (bestPt) {
       guides.push({v: bestPt.q[0]}, {h: bestPt.q[1]});
       return {x: bestPt.q[0], y: bestPt.q[1]};
@@ -716,7 +716,7 @@
     by = null;
     dx = tol;
     dy = tol;
-    function _cbk1eh_32(v) {
+    function each_v(v) {
       let d;
       d = Math.abs((v - x));
       if (d < dx) {
@@ -724,8 +724,8 @@
         bx = v;
       }
     }
-    xs.forEach(_cbk1eh_32);
-    function _cbk1eh_33(v) {
+    xs.forEach(each_v);
+    function each_v_2(v) {
       let d;
       d = Math.abs((v - y));
       if (d < dy) {
@@ -733,7 +733,7 @@
         by = v;
       }
     }
-    ys.forEach(_cbk1eh_33);
+    ys.forEach(each_v_2);
     if (bx != null) {
       x = bx;
       guides.push({v: bx});
@@ -753,11 +753,11 @@
     layer.setPointerCapture(e.pointerId);
     pos = toPage(e);
     h = el ? hit(pos) : null;
-    if (h && ((((h.kind === "out")) || ((h.kind === "in"))))) {
+    if (h && (((h.kind === "out") || (h.kind === "in")))) {
       drag = {kind: h.kind, i: h.i, broke: e.altKey};
       return;
     }
-    if (h && ((h.kind === "node"))) {
+    if (h && (h.kind === "node")) {
       if (e.shiftKey) {
         var at = sel.indexOf(h.i);
         if (at >= 0) {
@@ -768,15 +768,15 @@
       } else if (sel.indexOf(h.i) < 0) {
         sel = [h.i];
       }
-      function _cbk1eh_34(i) {
+      function map_i(i) {
         return [i, nodes[i].x, nodes[i].y];
       }
-      drag = {kind: "move", sx: pos.x, sy: pos.y, base: sel.map(_cbk1eh_34), moved: false};
+      drag = {kind: "move", sx: pos.x, sy: pos.y, base: sel.map(map_i), moved: false};
       updateBar();
       draw();
       return;
     }
-    if (h && ((h.kind === "seg"))) {
+    if (h && (h.kind === "seg")) {
       var ni = insertNode(h.seg, h.t);
       sel = [ni];
       flush(false);
@@ -802,8 +802,8 @@
     pos = toPage(e);
     if (!drag) {
       var h = el ? hit(pos) : null;
-      var nh = ((h && ((((h.kind === "seg")) || ((h.kind === "node")))))) ? h : null;
-      if (((((nh && ((!hover)))) || ((((!nh)) && hover)))) || ((((nh && hover)) && ((((((((nh.kind !== hover.kind)) || ((nh.i !== hover.i)))) || ((nh.seg !== hover.seg)))) || ((Math.abs((nh.t - hover.t)) > 0.01))))))) {
+      var nh = (h && (((h.kind === "seg") || (h.kind === "node")))) ? h : null;
+      if (((nh && (!hover)) || ((!nh) && hover)) || ((nh && hover) && (((((nh.kind !== hover.kind) || (nh.i !== hover.i)) || (nh.seg !== hover.seg)) || (Math.abs((nh.t - hover.t)) > 0.01))))) {
         hover = nh;
         draw();
       }
@@ -812,7 +812,7 @@
     if (drag.kind === "move") {
       var dx = pos.x - drag.sx;
       var dy = pos.y - drag.sy;
-      if (((((!drag.moved)) && ((Math.hypot(dx, dy) < ((2 / ((scale() || 1)))))))) && ((!drag.fresh))) {
+      if (((!drag.moved) && (Math.hypot(dx, dy) < (2 / ((scale() || 1))))) && (!drag.fresh)) {
         return;
       }
       drag.moved = true;
@@ -830,11 +830,11 @@
         nodes[b[0]].y = s.y;
       } else {
         guides = [];
-        function _cbk1eh_35(b) {
+        function each_b(b) {
           nodes[b[0]].x = b[1] + dx;
           nodes[b[0]].y = b[2] + dy;
         }
-        drag.base.forEach(_cbk1eh_35);
+        drag.base.forEach(each_b);
       }
       flush(false);
       return;
@@ -873,32 +873,32 @@
     if (drag.kind === "out") {
       var oldO = Math.hypot(n.ox, n.oy);
       var oldI = Math.hypot(n.ix, n.iy);
-      var wasLinked = ((((oldO < 1e-6)) || ((oldI < 1e-6)))) || ((((Math.abs((((n.ox * n.iy)) - ((n.oy * n.ix)))) < ((1e-4 * Math.max(1, (oldO * oldI)))))) && ((((((n.ox * n.ix)) + ((n.oy * n.iy)))) > 0))));
+      var wasLinked = ((oldO < 1e-6) || (oldI < 1e-6)) || ((Math.abs(((n.ox * n.iy) - (n.oy * n.ix))) < (1e-4 * Math.max(1, (oldO * oldI)))) && (((n.ox * n.ix) + (n.oy * n.iy)) > 0));
       n.ox = vx;
       n.oy = vy;
       if (linked && wasLinked) {
         var L = Math.hypot(vx, vy) || 1;
-        var li = ((oldI < 1e-6)) ? L : oldI;
-        n.ix = ((vx / L)) * li;
-        n.iy = ((vy / L)) * li;
+        var li = (oldI < 1e-6) ? L : oldI;
+        n.ix = (vx / L) * li;
+        n.iy = (vy / L) * li;
       }
     } else {
       var oldO2 = Math.hypot(n.ox, n.oy);
       var oldI2 = Math.hypot(n.ix, n.iy);
-      var wasLinked2 = ((((oldO2 < 1e-6)) || ((oldI2 < 1e-6)))) || ((((Math.abs((((n.ox * n.iy)) - ((n.oy * n.ix)))) < ((1e-4 * Math.max(1, (oldO2 * oldI2)))))) && ((((((n.ox * n.ix)) + ((n.oy * n.iy)))) > 0))));
+      var wasLinked2 = ((oldO2 < 1e-6) || (oldI2 < 1e-6)) || ((Math.abs(((n.ox * n.iy) - (n.oy * n.ix))) < (1e-4 * Math.max(1, (oldO2 * oldI2)))) && (((n.ox * n.ix) + (n.oy * n.iy)) > 0));
       n.ix = vx;
       n.iy = vy;
       if (linked && wasLinked2) {
         var L2 = Math.hypot(vx, vy) || 1;
-        var lo = ((oldO2 < 1e-6)) ? L2 : oldO2;
-        n.ox = ((vx / L2)) * lo;
-        n.oy = ((vy / L2)) * lo;
+        var lo = (oldO2 < 1e-6) ? L2 : oldO2;
+        n.ox = (vx / L2) * lo;
+        n.oy = (vy / L2) * lo;
       }
     }
     flush(false);
   }
   function up(e) {
-    if (drag && ((((((drag.moved || ((drag.kind === "in")))) || ((drag.kind === "out")))) || drag.fresh))) {
+    if (drag && ((((drag.moved || (drag.kind === "in")) || (drag.kind === "out")) || drag.fresh))) {
       guides = [];
       flush(true);
     }
@@ -917,7 +917,7 @@
     let pos, h;
     pos = toPage(e);
     h = el ? hit(pos) : null;
-    if (h && ((((h.kind === "out")) || ((h.kind === "in"))))) {
+    if (h && (((h.kind === "out") || (h.kind === "in")))) {
       var hn = nodes[h.i];
       if (h.kind === "out") {
         hn.ox = 0;
@@ -931,10 +931,10 @@
       flush(true);
       return;
     }
-    if (h && ((h.kind === "node"))) {
+    if (h && (h.kind === "node")) {
       var n = nodes[h.i];
       sel = [h.i];
-      if (((((n.ox || n.oy)) || n.ix)) || n.iy) {
+      if (((n.ox || n.oy) || n.ix) || n.iy) {
         makeCorner();
       } else {
         makeSmooth();
@@ -960,18 +960,18 @@
     if (!bar) {
       return;
     }
-    bar.classList.toggle("has", (!((!el))));
-    bar.querySelector("[data-a=del]").disabled = ((!sel.length)) || ((((nodes.length - sel.length)) < 2));
+    bar.classList.toggle("has", (!(!el)));
+    bar.querySelector("[data-a=del]").disabled = (!sel.length) || ((nodes.length - sel.length) < 2);
     bar.querySelector("[data-a=cor]").disabled = !sel.length;
     bar.querySelector("[data-a=smo]").disabled = !sel.length;
     rb = bar.querySelector("[data-a=rest]");
     rb.disabled = !sel.length;
-    function _cbk1eh_36(i) {
+    function all_i_2(i) {
       return nodes[i].rest;
     }
-    rb.classList.toggle("on", (((!((!sel.length)))) && sel.every(_cbk1eh_36)));
+    rb.classList.toggle("on", ((!(!sel.length)) && sel.every(all_i_2)));
     bar.querySelector("[data-a=close] span").textContent = closed ? "Open path" : "Close path";
-    bar.querySelector("em").textContent = el ? ((((nodes.length + " nodes")) + ((sel.length ? ((((", " + sel.length)) + " selected")) : "")))) : "Click a shape";
+    bar.querySelector("em").textContent = el ? ((nodes.length + " nodes") + ((sel.length ? ((", " + sel.length) + " selected") : ""))) : "Click a shape";
   }
   function start(target) {
     let ids, cand, page;
@@ -981,11 +981,11 @@
       }
       return;
     }
-    function _cbk1eh_37(e) {
-      return ((ids.indexOf(e.id) >= 0)) && ((e.type === "shape"));
+    function keep_e(e) {
+      return (ids.indexOf(e.id) >= 0) && (e.type === "shape");
     }
     ids = P.sel();
-    cand = target || pg().els.filter(_cbk1eh_37)[0];
+    cand = target || pg().els.filter(keep_e)[0];
     active = true;
     el = null;
     nodes = [];
@@ -996,7 +996,7 @@
     layer.style.cursor = "default";
     svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "pen-svg");
-    svg.setAttribute("viewBox", ((((("0 0 " + pg().w)) + " ")) + pg().h));
+    svg.setAttribute("viewBox", ((("0 0 " + pg().w) + " ") + pg().h));
     svg.setAttribute("preserveAspectRatio", "none");
     layer.appendChild(svg);
     page.appendChild(layer);
@@ -1009,10 +1009,10 @@
     bar.className = "nebar";
     bar.innerHTML = "<b>Node editor</b><em></em><i></i><button type=\"button\" data-a=\"cor\">Corner</button><button type=\"button\" data-a=\"smo\">Smooth</button><button type=\"button\" data-a=\"rest\" title=\"Resting point: the area around it will not stretch when you resize the shape\">Resting point</button><button type=\"button\" data-a=\"del\">Delete node</button><button type=\"button\" data-a=\"close\"><span>Close path</span></button><button type=\"button\" data-a=\"done\" class=\"pri\">Done</button>";
     $("work").appendChild(bar);
-    function _cbk1eh_38(ev) {
+    function fn_ev(ev) {
       let b, a;
       b = ev.target.closest("button");
-      if (((!b)) || b.disabled) {
+      if ((!b) || b.disabled) {
         return;
       }
       a = b.dataset.a;
@@ -1024,7 +1024,7 @@
         makeRest();
       } else if (a === "del") {
         removeSel();
-      } else if (((a === "close")) && el) {
+      } else if ((a === "close") && el) {
         toggleClose();
       } else if (a === "done") {
         if (window.PallyTools) {
@@ -1034,7 +1034,7 @@
         }
       }
     }
-    bar.onclick = _cbk1eh_38;
+    bar.onclick = fn_ev;
     if (cand && toPath(cand)) {
       P.commit();
       select(cand);
@@ -1072,14 +1072,14 @@
   }
   function refresh() {
     let f;
-    if (((!active)) || ((!el))) {
+    if ((!active) || (!el)) {
       return;
     }
-    function _cbk1eh_39(o) {
+    function keep_o(o) {
       return o.id === el.id;
     }
-    f = pg().els.filter(_cbk1eh_39)[0];
-    if (((!f)) || ((!f.pn))) {
+    f = pg().els.filter(keep_o)[0];
+    if ((!f) || (!f.pn)) {
       el = null;
       nodes = [];
       sel = [];
@@ -1089,14 +1089,14 @@
     }
     el = f;
     loadNodes();
-    function _cbk1eh_40(i) {
+    function keep_i(i) {
       return i < nodes.length;
     }
-    sel = sel.filter(_cbk1eh_40);
+    sel = sel.filter(keep_i);
     updateBar();
     draw();
   }
-  function _cbk1eh_41(e) {
+  function on_keydown(e) {
     let t, k;
     if (!active) {
       return;
@@ -1106,25 +1106,25 @@
       return;
     }
     k = e.key;
-    if (((e.ctrlKey || e.metaKey)) && ((((k.toLowerCase() === "z")) || ((k.toLowerCase() === "y"))))) {
+    if (((e.ctrlKey || e.metaKey)) && (((k.toLowerCase() === "z") || (k.toLowerCase() === "y")))) {
       setTimeout(refresh, 40);
       return;
     }
-    if (((((e.ctrlKey || e.metaKey)) && ((k.toLowerCase() === "a")))) && el) {
+    if ((((e.ctrlKey || e.metaKey)) && (k.toLowerCase() === "a")) && el) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      function _cbk1eh_42(n, i) {
+      function map_n_4(n, i) {
         return i;
       }
-      sel = nodes.map(_cbk1eh_42);
+      sel = nodes.map(map_n_4);
       updateBar();
       draw();
       return;
     }
-    if (((e.ctrlKey || e.metaKey)) || e.altKey) {
+    if ((e.ctrlKey || e.metaKey) || e.altKey) {
       return;
     }
-    if (((k === "Escape")) || ((k === "Enter"))) {
+    if ((k === "Escape") || (k === "Enter")) {
       e.preventDefault();
       e.stopImmediatePropagation();
       if (window.PallyTools) {
@@ -1132,51 +1132,51 @@
       } else {
         stop();
       }
-    } else if (((((k === "Delete")) || ((k === "Backspace")))) && el) {
+    } else if ((((k === "Delete") || (k === "Backspace"))) && el) {
       e.preventDefault();
       e.stopImmediatePropagation();
       removeSel();
-    } else if (((/^Arrow/.test(k) && el)) && sel.length) {
+    } else if ((/^Arrow/.test(k) && el) && sel.length) {
       e.preventDefault();
       e.stopImmediatePropagation();
       var st = e.shiftKey ? 10 : 1;
-      var dx = ((k === "ArrowLeft")) ? ((-st)) : ((((k === "ArrowRight")) ? st : 0));
-      var dy = ((k === "ArrowUp")) ? ((-st)) : ((((k === "ArrowDown")) ? st : 0));
-      function _cbk1eh_43(i) {
+      var dx = (k === "ArrowLeft") ? (-st) : (((k === "ArrowRight") ? st : 0));
+      var dy = (k === "ArrowUp") ? (-st) : (((k === "ArrowDown") ? st : 0));
+      function each_i_4(i) {
         nodes[i].x += dx;
         nodes[i].y += dy;
       }
-      sel.forEach(_cbk1eh_43);
+      sel.forEach(each_i_4);
       flush(true);
     }
   }
-  window.addEventListener("keydown", _cbk1eh_41, true);
-  function _cbk1eh_44(e) {
-    if (((active && e.target.closest)) && e.target.closest("#undo, #redo")) {
+  window.addEventListener("keydown", on_keydown, true);
+  function on_click(e) {
+    if ((active && e.target.closest) && e.target.closest("#undo, #redo")) {
       setTimeout(refresh, 60);
     }
   }
-  window.addEventListener("click", _cbk1eh_44, true);
-  function _cbk1eh_45(e) {
+  window.addEventListener("click", on_click, true);
+  function on_dblclick(e) {
     let n, o;
-    if (active || ((!e.target.closest))) {
+    if (active || (!e.target.closest)) {
       return;
     }
     n = e.target.closest("#els .el");
-    if (((!n)) || ((n.dataset.id == null))) {
+    if ((!n) || (n.dataset.id == null)) {
       return;
     }
-    function _cbk1eh_46(q) {
+    function keep_q(q) {
       return q.id === n.dataset.id;
     }
-    o = pg().els.filter(_cbk1eh_46)[0];
-    if (((!o)) || ((o.type !== "shape"))) {
+    o = pg().els.filter(keep_q)[0];
+    if ((!o) || (o.type !== "shape")) {
       return;
     }
-    if (((window.PallyDraw && PallyDraw.mode)) && PallyDraw.mode()) {
+    if ((window.PallyDraw && PallyDraw.mode) && PallyDraw.mode()) {
       return;
     }
-    if (((window.PallyPen && PallyPen.isOn)) && PallyPen.isOn()) {
+    if ((window.PallyPen && PallyPen.isOn) && PallyPen.isOn()) {
       return;
     }
     e.preventDefault();
@@ -1187,9 +1187,9 @@
       start(o);
     }
   }
-  document.addEventListener("dblclick", _cbk1eh_45);
-  function _cbk1eh_47() {
+  document.addEventListener("dblclick", on_dblclick);
+  function fn_3() {
     return active;
   }
-  window.PallyNode = {_arc: arcToCubics, start: start, stop: stop, isOn: _cbk1eh_47, toPath: toPath};
+  window.PallyNode = {_arc: arcToCubics, start: start, stop: stop, isOn: fn_3, toPath: toPath};
 })();

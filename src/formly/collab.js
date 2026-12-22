@@ -4,11 +4,11 @@
   let app, RC, BACKUP_KEY, clone, picked, peersNow, deferTimer, listEl, style, commit, comment, adapter, tr, pads;
   app = window.Formly;
   RC = window.RadiiCollab;
-  if (((!app)) || ((!RC))) {
+  if ((!app) || (!RC)) {
     return;
   }
   BACKUP_KEY = "formly_collab_backup";
-  clone = (x) => (((((x === undefined)) || ((x === null)))) ? x : JSON.parse(JSON.stringify(x)));
+  clone = (x) => (((x === undefined) || (x === null)) ? x : JSON.parse(JSON.stringify(x)));
   picked = null;
   peersNow = [];
   deferTimer = null;
@@ -17,9 +17,9 @@
     let added;
     out = out.slice();
     added = false;
-    const _cbio7r_1 = (id, i) => {
+    function each_id(id, i) {
       let at;
-      if (out.includes(id) || ((!exists(id)))) {
+      if (out.includes(id) || (!exists(id))) {
         return;
       }
       at = 0;
@@ -32,8 +32,8 @@
       }
       out.splice(at, 0, id);
       added = true;
-    };
-    ((list || [])).forEach(_cbio7r_1);
+    }
+    ((list || [])).forEach(each_id);
     return [out, added];
   }
   function labelOf(id) {
@@ -42,21 +42,20 @@
     if (!f) {
       return "";
     }
-    return String((((((f.label === undefined)) || ((f.label === null)))) ? "" : f.label)).replace(/#[A-Z]+#|~[A-Z-]+~|=[A-Z]+=/g, "").slice(0, 30);
+    return String((((f.label === undefined) || (f.label === null)) ? "" : f.label)).replace(/#[A-Z]+#|~[A-Z-]+~|=[A-Z]+=/g, "").slice(0, 30);
   }
   function typingInside() {
     let a;
     a = document.activeElement;
-    return !((!((((((a && a.closest)) && a.closest("#form-fields-list"))) && ((((((a.tagName === "INPUT")) || ((a.tagName === "TEXTAREA")))) || a.isContentEditable))))));
+    return !(!((((a && a.closest) && a.closest("#form-fields-list")) && ((((a.tagName === "INPUT") || (a.tagName === "TEXTAREA")) || a.isContentEditable)))));
   }
   style = document.documentElement.style;
-  Object.entries({ '--rc-a': '#c4b5fd', '--rc-b': '#8b5cf6', '--rc-rim': '#ddd6fe', '--rc-glow': 'rgba(139, 92, 246, 0.45)' })
-        .forEach(([k, v]) => style.setProperty(k, v));
+  Object.entries({"--rc-a": "#c4b5fd", "--rc-b": "#8b5cf6", "--rc-rim": "#ddd6fe", "--rc-glow": "rgba(139, 92, 246, 0.45)"}).forEach(([k, v]) => style.setProperty(k, v));
   function paint() {
     let cards, fs;
     cards = Array.from(listEl().children);
     fs = app.fields();
-    const _cbio7r_2 = (card, i) => {
+    function each_card(card, i) {
       let f, layer, n, badge;
       f = fs[i];
       layer = card.querySelector(":scope > .rc-tabdots");
@@ -68,8 +67,8 @@
       }
       n = ((f.comments || [])).length;
       badge = card.querySelector(":scope > .rc-count");
-      RC.keyed(layer, peersNow.filter((p) => (p.cur && ((p.cur.f === f.id)))).map((p) => ({key: p.id, tag: "i", cls: "", title: p.name, html: "", style: ((("background:" + p.color)) + ";width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)")})));
-      if (((n > 0)) && badge) {
+      RC.keyed(layer, peersNow.filter((p) => (p.cur && (p.cur.f === f.id))).map((p) => ({key: p.id, tag: "i", cls: "", title: p.name, html: "", style: (("background:" + p.color) + ";width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)")})));
+      if ((n > 0) && badge) {
         badge.textContent = "💬 " + n;
       } else if (n > 0) {
         const b = document.createElement("button");
@@ -82,8 +81,8 @@
       } else if (badge) {
         badge.remove();
       }
-    };
-    cards.slice(0, fs.length).forEach(_cbio7r_2);
+    }
+    cards.slice(0, fs.length).forEach(each_card);
   }
   function redraw() {
     if (typingInside()) {
@@ -96,7 +95,7 @@
   function fieldIdAt(card) {
     let i, f;
     i = Array.from(listEl().children).indexOf(card);
-    f = ((i >= 0)) ? app.fields()[i] : null;
+    f = (i >= 0) ? app.fields()[i] : null;
     return f ? f.id : null;
   }
   function pick(e) {
@@ -109,30 +108,30 @@
   }
   function follow(cur) {
     let i, c;
-    if (((!cur)) || ((!cur.f))) {
+    if ((!cur) || (!cur.f)) {
       return;
     }
     i = app.fields().findIndex((f) => (f.id === cur.f));
-    c = ((i >= 0)) ? listEl().children[i] : null;
+    c = (i >= 0) ? listEl().children[i] : null;
     if (c) {
       c.scrollIntoView({block: "center", behavior: "smooth"});
     }
   }
   commit = () => app.render();
   comment = (me, text) => ({by: me.id, name: me.name, text: text, at: Date.now()});
-  const _cbio7r_3 = () => {
+  function fn() {
     let f, snap;
     f = app.form();
     snap = {meta: {title: f.title, description: f.description}, order: f.fields.map((x) => x.id)};
-    const _cbio7r_4 = (x) => {
+    function each_x(x) {
       snap[("f:" + x.id)] = clone(x);
-    };
-    f.fields.forEach(_cbio7r_4);
+    }
+    f.fields.forEach(each_x);
     return snap;
-  };
-  const _cbio7r_5 = (changed, full, lost) => {
+  }
+  function fn_changed(changed, full, lost) {
     let exists, ids, mine, fields, meta, next;
-    exists = (id) => (((RC.unit(("f:" + id)) !== undefined)) && ((RC.unit(("f:" + id)) !== null)));
+    exists = (id) => ((RC.unit(("f:" + id)) !== undefined) && (RC.unit(("f:" + id)) !== null));
     lost = lost || {};
     ids = ((RC.unit("order") || [])).filter(exists);
     let a;
@@ -144,19 +143,19 @@
       [ids, b] = insertMissing(ids, app.fields().map((x) => x.id), exists);
     }
     mine = {};
-    const _cbio7r_6 = (x) => {
+    function each_x_2(x) {
       mine[x.id] = x;
-    };
-    app.fields().forEach(_cbio7r_6);
-    const _cbio7r_7 = (id) => {
+    }
+    app.fields().forEach(each_x_2);
+    function map_id(id) {
       let cur;
       cur = mine[id];
-      if (((cur && ((!full)))) && ((!((changed && Object.prototype.hasOwnProperty.call(changed, ("f:" + id))))))) {
+      if ((cur && (!full)) && (!((changed && Object.prototype.hasOwnProperty.call(changed, ("f:" + id)))))) {
         return cur;
       }
       return clone(RC.unit(("f:" + id)));
-    };
-    fields = ids.map(_cbio7r_7);
+    }
+    fields = ids.map(map_id);
     meta = clone(RC.unit("meta"));
     next = Object.assign({}, app.form(), {fields: fields});
     if (meta) {
@@ -166,9 +165,9 @@
     app.state.form = next;
     app.save();
     redraw();
-    return ((a || b)) ? ["order"] : [];
-  };
-  const _cbio7r_8 = (mode) => {
+    return (a || b) ? ["order"] : [];
+  }
+  function fn_mode(mode) {
     if (mode === "guest") {
       app.state.form = {title: "Shared form", description: "", fields: []};
       app.state.mode = "builder";
@@ -176,8 +175,8 @@
       app.render();
     }
     paint();
-  };
-  const _cbio7r_9 = () => {
+  }
+  function fn_2() {
     try {
       localStorage.setItem(BACKUP_KEY, JSON.stringify(app.form()));
       return true;
@@ -187,18 +186,18 @@
         return false;
       }
     }
-  };
-  const _cbio7r_10 = () => {
+  }
+  function fn_3() {
     try {
-      return !((!localStorage.getItem(BACKUP_KEY)));
+      return !(!localStorage.getItem(BACKUP_KEY));
     } catch (__e2) {
       {
         const e = __e2;
         return false;
       }
     }
-  };
-  const _cbio7r_11 = () => {
+  }
+  function fn_4() {
     let d;
     d = JSON.parse((localStorage.getItem(BACKUP_KEY) || "null"));
     if (d && Array.isArray(d.fields)) {
@@ -214,55 +213,55 @@
         }
       }
     }
-  };
-  const _cbio7r_12 = (cur) => {
+  }
+  function fn_cur(cur) {
     let n;
-    n = ((cur && cur.f)) ? labelOf(cur.f) : "";
-    return n ? (((("On \"" + n)) + "\"")) : "Looking around";
-  };
-  const _cbio7r_13 = (peers) => {
+    n = (cur && cur.f) ? labelOf(cur.f) : "";
+    return n ? (("On \"" + n) + "\"") : "Looking around";
+  }
+  function fn_peers(peers) {
     peersNow = Array.from(peers);
     paint();
-  };
-  const _cbio7r_14 = () => {
+  }
+  function fn_5() {
     let out;
     out = [];
-    const _cbio7r_16 = (f) => {
-      const _cbio7r_17 = (c) => {
-        out.push({id: (((f.id + "|")) + c.id), where: ("Field · " + labelOf(f.id)), items: c.items});
-      };
-      return ((f.comments || [])).forEach(_cbio7r_17);
-    };
-    app.fields().forEach(_cbio7r_16);
+    function each_f(f) {
+      function each_c_2(c) {
+        out.push({id: ((f.id + "|") + c.id), where: ("Field · " + labelOf(f.id)), items: c.items});
+      }
+      return ((f.comments || [])).forEach(each_c_2);
+    }
+    app.fields().forEach(each_f);
     return out;
-  };
-  const _cbio7r_18 = (text, me) => {
+  }
+  function fn_text(text, me) {
     if (!app.fields().some((f) => (f.id === picked))) {
       RC.toast("Click a field first, then write your comment!");
       return false;
     }
-    const _cbio7r_19 = (f) => {
+    function update_field_fn_f(f) {
       f.comments = ((f.comments || [])).concat([{id: ("c" + RC.uid(8)), items: [comment(me, text)]}]);
       return f;
-    };
-    app.updateField(picked, _cbio7r_19);
+    }
+    app.updateField(picked, update_field_fn_f);
     commit();
     return true;
-  };
-  const _cbio7r_20 = (id, text, me) => {
+  }
+  function fn_id(id, text, me) {
     let fid, cid;
     [fid, cid] = id.split("|");
-    const _cbio7r_21 = (f) => {
-      f.comments = ((f.comments || [])).map((c) => (((c.id === cid)) ? Object.assign({}, c, {items: ((c.items || [])).concat([comment(me, text)])}) : c));
+    function update_field_fn_f_2(f) {
+      f.comments = ((f.comments || [])).map((c) => ((c.id === cid) ? Object.assign({}, c, {items: ((c.items || [])).concat([comment(me, text)])}) : c));
       return f;
-    };
-    app.updateField(fid, _cbio7r_21);
+    }
+    app.updateField(fid, update_field_fn_f_2);
     commit();
-  };
-  const _cbio7r_22 = (id) => {
+  }
+  function fn_id_2(id) {
     let fid, cid;
     [fid, cid] = id.split("|");
-    const _cbio7r_23 = (f) => {
+    function update_field_fn_f_3(f) {
       let cs;
       cs = ((f.comments || [])).filter((c) => (c.id !== cid));
       if (cs.length) {
@@ -271,23 +270,23 @@
         delete f.comments;
       }
       return f;
-    };
-    app.updateField(fid, _cbio7r_23);
+    }
+    app.updateField(fid, update_field_fn_f_3);
     commit();
-  };
-  const _cbio7r_24 = (id) => {
+  }
+  function fn_id_3(id) {
     picked = id.split("|")[0];
     follow({f: picked});
-  };
-  adapter = {snapshot: _cbio7r_3, apply: _cbio7r_5, mergeable: (k) => (k === "order"), begin: _cbio7r_8, backup: _cbio7r_9, hasBackup: _cbio7r_10, restore: _cbio7r_11, cursor: () => ({f: picked, m: app.mode()}), where: _cbio7r_12, drawCursors: _cbio7r_13, follow: follow, comments: {hint: "Comment on the field you are on", list: _cbio7r_14, add: _cbio7r_18, reply: _cbio7r_20, resolve: _cbio7r_22, jump: _cbio7r_24}};
+  }
+  adapter = {snapshot: fn, apply: fn_changed, mergeable: (k) => (k === "order"), begin: fn_mode, backup: fn_2, hasBackup: fn_3, restore: fn_4, cursor: () => ({f: picked, m: app.mode()}), where: fn_cur, drawCursors: fn_peers, follow: follow, comments: {hint: "Comment on the field you are on", list: fn_5, add: fn_text, reply: fn_id, resolve: fn_id_2, jump: fn_id_3}};
   listEl().addEventListener("focusin", pick);
   listEl().addEventListener("click", pick);
   RC.init({app: "formly", appName: "Formly", docName: "form", adapter: adapter});
-  const _cbio7r_25 = () => {
+  function push_fn() {
     RC.changed();
     RC.cursorMoved();
-  };
-  app.changeHooks.push(_cbio7r_25);
+  }
+  app.changeHooks.push(push_fn);
   app.renderHooks.push(paint);
   tr = document.querySelector("#os-title .os-tr");
   if (tr) {

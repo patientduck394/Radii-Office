@@ -5,7 +5,7 @@
   P = window.Palette;
   X = window.PallyPro;
   PL = window.PL;
-  if (((((!P)) || ((!X)))) || ((!PL))) {
+  if (((!P) || (!X)) || (!PL)) {
     return;
   }
   ICO = {convert: "<circle cx=\"5\" cy=\"18\" r=\"2\"/><circle cx=\"19\" cy=\"6\" r=\"2\"/><path d=\"M7 17C12 16 12 8 17 7\"/>", chart: "<path d=\"M4 4v16h16M8 16v-5M12 16V7M16 16v-7\"/>", table: "<path d=\"M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9\"/>", recolor: "<path d=\"M12 3a9 9 0 1 0 0 18c2 0 2-1.5 1.5-2.5S14 16 16 16h2a3 3 0 0 0 3-3c0-5.5-4-10-9-10z\"/><circle cx=\"8\" cy=\"10\" r=\"1\"/><circle cx=\"12\" cy=\"7.5\" r=\"1\"/><circle cx=\"16\" cy=\"10\" r=\"1\"/>"};
@@ -21,10 +21,10 @@
     return d.pages[d.cur];
   }
   function shapes() {
-    function _cbo4pu_1(e) {
+    function keep_e(e) {
       return e.type === "shape";
     }
-    return X.sels().filter(_cbo4pu_1);
+    return X.sels().filter(keep_e);
   }
   function done(ids, msg) {
     P.drawPage();
@@ -68,13 +68,13 @@
     }
     ids = [];
     n = 0;
-    function _cbo4pu_2(e) {
-      if (lineToPath(e) || ((((((((e.shape !== "path")) && ((e.shape !== "compound")))) && window.PallyNode)) && PallyNode.toPath(e)))) {
+    function each_e(e) {
+      if (lineToPath(e) || ((((e.shape !== "path") && (e.shape !== "compound")) && window.PallyNode) && PallyNode.toPath(e))) {
         n += 1;
       }
       ids.push(e.id);
     }
-    l.forEach(_cbo4pu_2);
+    l.forEach(each_e);
     if (!n) {
       X.toast("Those are paths already!");
       return;
@@ -83,17 +83,17 @@
   }
   function outline() {
     let l, ids, fail;
-    function _cbo4pu_3(e) {
-      return ((e.shape === "line")) || ((((e.sw > 0)) && e.stroke));
+    function keep_e_2(e) {
+      return (e.shape === "line") || ((e.sw > 0) && e.stroke);
     }
-    l = shapes().filter(_cbo4pu_3);
+    l = shapes().filter(keep_e_2);
     if (!l.length) {
       X.toast("Select a line or something with a stroke!");
       return;
     }
     ids = [];
     fail = 0;
-    function _cbo4pu_4(e) {
+    function each_e_2(e) {
       let ne;
       if (e.shape === "line") {
         if (window.PallyNode && PallyNode.toPath(e)) {
@@ -109,7 +109,7 @@
       swap(e, ne);
       ids.push(ne.id);
     }
-    l.forEach(_cbo4pu_4);
+    l.forEach(each_e_2);
     if (!ids.length) {
       X.toast("That line is too detailed to turn into a shape!");
       return;
@@ -123,12 +123,12 @@
       X.toast("Select a line first!");
       return;
     }
-    function _cbo4pu_5(e) {
+    function each_e_3(e) {
       lineToPath(e);
       if (!e.stroke) {
         e.stroke = "#16181d";
       }
-      if (!((e.sw > 0))) {
+      if (!(e.sw > 0)) {
         e.sw = 4;
       }
       if (v) {
@@ -137,25 +137,25 @@
         delete e.dash;
       }
     }
-    l.forEach(_cbo4pu_5);
-    function _cbo4pu_6(e) {
+    l.forEach(each_e_3);
+    function map_e(e) {
       return e.id;
     }
-    done(l.map(_cbo4pu_6), "Line style changed!");
+    done(l.map(map_e), "Line style changed!");
   }
   function arrowHeads(both) {
     let l, ids, p;
-    function _cbo4pu_7(e) {
-      return ((e.shape === "line")) || ((((e.shape === "path")) && e.open));
+    function keep_e_3(e) {
+      return (e.shape === "line") || ((e.shape === "path") && e.open);
     }
-    l = shapes().filter(_cbo4pu_7);
+    l = shapes().filter(keep_e_3);
     if (!l.length) {
       X.toast("Select a line first!");
       return;
     }
     ids = [];
     p = pg();
-    function _cbo4pu_8(e) {
+    function each_e_4(e) {
       let t, pts, head, back, rev;
       lineToPath(e);
       t = clone(e);
@@ -164,18 +164,18 @@
       if (pts.length < 2) {
         return;
       }
-      function _cbo4pu_9(tip, from_) {
+      function fn_tip(tip, from_) {
         let a, s, cx, cy, h;
         a = Math.atan2((tip[1] - from_[1]), (tip[0] - from_[0]));
         s = Math.max(14, (e.sw * 3.2));
-        cx = tip[0] - ((((Math.cos(a) * s)) * 0.25));
-        cy = tip[1] - ((((Math.sin(a) * s)) * 0.25));
-        h = PL.T.shape("tri", Math.round((cx - ((s / 2)))), Math.round((cy - ((s / 2)))), Math.round(s), Math.round(s), e.stroke, {rot: (Math.round((((((((a * 180)) / Math.PI)) + 90)) * 10)) / 10)});
+        cx = tip[0] - ((Math.cos(a) * s) * 0.25);
+        cy = tip[1] - ((Math.sin(a) * s) * 0.25);
+        h = PL.T.shape("tri", Math.round((cx - (s / 2))), Math.round((cy - (s / 2))), Math.round(s), Math.round(s), e.stroke, {rot: (Math.round((((((a * 180) / Math.PI) + 90)) * 10)) / 10)});
         p.els.splice((p.els.indexOf(e) + 1), 0, h);
         ids.push(h.id);
       }
-      head = _cbo4pu_9;
-      function _cbo4pu_10(list) {
+      head = fn_tip;
+      function fn_list(list) {
         let tip, want;
         tip = list[0];
         want = Math.max(4, e.sw);
@@ -186,7 +186,7 @@
         }
         return list[(list.length - 1)];
       }
-      back = _cbo4pu_10;
+      back = fn_list;
       rev = pts.slice().reverse();
       head(rev[0], back(rev));
       if (both) {
@@ -194,81 +194,81 @@
       }
       ids.push(e.id);
       if (PL.groupEls) {
-        function _cbo4pu_11(x) {
+        function keep_x(x) {
           return ids.indexOf(x.id) >= 0;
         }
-        PL.groupEls(p, p.els.filter(_cbo4pu_11));
+        PL.groupEls(p, p.els.filter(keep_x));
       }
     }
-    l.forEach(_cbo4pu_8);
+    l.forEach(each_e_4);
     done(ids, "Arrow added!");
   }
   function clone(o) {
     return JSON.parse(JSON.stringify(o));
   }
-  function _cbo4pu_12(a) {
-    function _cbo4pu_13(p) {
-      function _cbo4pu_14(b) {
-        function _cbo4pu_15() {
+  function mk_fn_a(a) {
+    function open_fn_p(p) {
+      function each_b(b) {
+        function fn_2() {
           X.closePop();
           ({ path: convert, outline: outline, arrow: function () { arrowHeads(false); }, arrows: function () { arrowHeads(true); } })[b.dataset.a]();
         }
-        b.onclick = _cbo4pu_15;
+        b.onclick = fn_2;
       }
-      p.querySelectorAll("[data-a]").forEach(_cbo4pu_14);
-      function _cbo4pu_20(b) {
-        function _cbo4pu_21() {
+      p.querySelectorAll("[data-a]").forEach(each_b);
+      function each_b_2(b) {
+        function fn_5() {
           setDash(b.dataset.d);
         }
-        b.onclick = _cbo4pu_21;
+        b.onclick = fn_5;
       }
-      p.querySelectorAll("[data-d]").forEach(_cbo4pu_20);
+      p.querySelectorAll("[data-d]").forEach(each_b_2);
     }
-    X.open(a, "<h5>Lines and paths</h5><div class=\"pro-row\"><button class=\"pro-go\" data-a=\"path\">Convert to path</button><button class=\"pro-go\" data-a=\"outline\">Stroke to shape</button></div><h5>Line style</h5><div class=\"pro-seg\"><button data-d=\"\">Solid</button><button data-d=\"dashed\">Dashed</button><button data-d=\"dotted\">Dotted</button></div><div class=\"pro-row\"><button class=\"pro-go\" data-a=\"arrow\">Add arrow</button><button class=\"pro-go\" data-a=\"arrows\">Arrows on both ends</button></div><p class=\"pro-none\">Turn a line into a path to bend it, or turn a stroke into a shape to fill and combine it!</p>", _cbo4pu_13);
+    X.open(a, "<h5>Lines and paths</h5><div class=\"pro-row\"><button class=\"pro-go\" data-a=\"path\">Convert to path</button><button class=\"pro-go\" data-a=\"outline\">Stroke to shape</button></div><h5>Line style</h5><div class=\"pro-seg\"><button data-d=\"\">Solid</button><button data-d=\"dashed\">Dashed</button><button data-d=\"dotted\">Dotted</button></div><div class=\"pro-row\"><button class=\"pro-go\" data-a=\"arrow\">Add arrow</button><button class=\"pro-go\" data-a=\"arrows\">Arrows on both ends</button></div><p class=\"pro-none\">Turn a line into a path to bend it, or turn a stroke into a shape to fill and combine it!</p>", open_fn_p);
   }
-  mk("convert", "Convert", _cbo4pu_12);
+  mk("convert", "Convert", mk_fn_a);
   SETS = [["Candy", ["#ff5d8f", "#ffb703", "#37c9a7", "#4d8dff", "#9b5de5"]], ["Ocean", ["#03045e", "#0077b6", "#00b4d8", "#90e0ef", "#caf0f8"]], ["Forest", ["#1b4332", "#2d6a4f", "#52b788", "#d9a441", "#f4ecd8"]], ["Sunset", ["#3d1e6d", "#8b2f97", "#e8488a", "#ff8a3d", "#ffd166"]], ["Office", ["#1f2a44", "#3d5a80", "#98c1d9", "#ee6c4d", "#f4f4f1"]], ["Mono", ["#111111", "#444444", "#777777", "#bbbbbb", "#eeeeee"]]];
   opt = {set: 0};
   function setPicker() {
-    function _cbo4pu_22(s, i) {
-      function _cbo4pu_23(c) {
-        return (("<i style=\"background:" + c)) + "\"></i>";
+    function map_s(s, i) {
+      function map_c(c) {
+        return ("<i style=\"background:" + c) + "\"></i>";
       }
-      return (((((((((((((("<button type=\"button\" data-s=\"" + i)) + "\" title=\"")) + s[0])) + "\"")) + ((((opt.set === i)) ? " class=\"on\"" : "")))) + ">")) + s[1].map(_cbo4pu_23).join(""))) + "</button>";
+      return ((((((("<button type=\"button\" data-s=\"" + i) + "\" title=\"") + s[0]) + "\"") + (((opt.set === i) ? " class=\"on\"" : ""))) + ">") + s[1].map(map_c).join("")) + "</button>";
     }
-    return (("<div class=\"ex-sets\">" + SETS.map(_cbo4pu_22).join(""))) + "</div>";
+    return ("<div class=\"ex-sets\">" + SETS.map(map_s).join("")) + "</div>";
   }
   function wireSets(p, after) {
-    function _cbo4pu_24(b) {
-      function _cbo4pu_25() {
+    function each_b_3(b) {
+      function fn_6() {
         opt.set = +b.dataset.s;
-        function _cbo4pu_26(x) {
+        function each_x(x) {
           x.classList.toggle("on", (x === b));
         }
-        p.querySelectorAll("[data-s]").forEach(_cbo4pu_26);
+        p.querySelectorAll("[data-s]").forEach(each_x);
         if (after) {
           after();
         }
       }
-      b.onclick = _cbo4pu_25;
+      b.onclick = fn_6;
     }
-    p.querySelectorAll("[data-s]").forEach(_cbo4pu_24);
+    p.querySelectorAll("[data-s]").forEach(each_b_3);
   }
   function place(list, w, h, msg) {
     let p, page, k, ox, oy;
     p = pg();
     page = p.wb ? {w: 1600, h: 1000} : p;
-    k = Math.min(1, (((page.w * 0.86)) / w), (((page.h * 0.86)) / h));
-    ox = ((page.w - ((w * k)))) / 2;
-    oy = ((page.h - ((h * k)))) / 2;
+    k = Math.min(1, ((page.w * 0.86) / w), ((page.h * 0.86) / h));
+    ox = ((page.w - (w * k))) / 2;
+    oy = ((page.h - (h * k))) / 2;
     if (p.wb) {
       var sc = document.getElementById("scroll");
-      ox += ((sc.scrollLeft / P.getZoom())) * 0.5;
-      oy += ((sc.scrollTop / P.getZoom())) * 0.5;
+      ox += (sc.scrollLeft / P.getZoom()) * 0.5;
+      oy += (sc.scrollTop / P.getZoom()) * 0.5;
     }
-    function _cbo4pu_27(e) {
-      e.x = Math.round((ox + ((e.x * k))));
-      e.y = Math.round((oy + ((e.y * k))));
+    function each_e_5(e) {
+      e.x = Math.round((ox + (e.x * k)));
+      e.y = Math.round((oy + (e.y * k)));
       e.w = Math.max(2, Math.round((e.w * k)));
       e.h = Math.max(2, Math.round((e.h * k)));
       if (e.size) {
@@ -279,136 +279,136 @@
       }
       p.els.push(e);
     }
-    list.forEach(_cbo4pu_27);
+    list.forEach(each_e_5);
     if (PL.groupEls) {
       PL.groupEls(p, list);
     }
-    function _cbo4pu_28(e) {
+    function map_e_2(e) {
       return e.id;
     }
-    done(list.map(_cbo4pu_28), msg);
+    done(list.map(map_e_2), msg);
   }
-  function _cbo4pu_29(text, x, y, w, size, o) {
+  function fn_text(text, x, y, w, size, o) {
     return PL.T.text(text, x, y, w, size, o);
   }
-  T = _cbo4pu_29;
+  T = fn_text;
   function chart(kind, rows, title) {
     let cols, els, W, H, max, sum;
-    function _cbo4pu_30(r) {
+    function map_r(r) {
       return r[1];
     }
-    function _cbo4pu_31(a, r) {
+    function reduce_a(a, r) {
       return a + r[1];
     }
     cols = SETS[opt.set][1];
     els = [];
     W = 900;
     H = 600;
-    max = Math.max.apply(null, rows.map(_cbo4pu_30)) || 1;
-    sum = rows.reduce(_cbo4pu_31, 0) || 1;
+    max = Math.max.apply(null, rows.map(map_r)) || 1;
+    sum = rows.reduce(reduce_a, 0) || 1;
     if (title) {
       els.push(T(title, 0, 0, W, 40, {bold: true, align: "center"}));
     }
     if (kind === "bar") {
       var step = W / rows.length;
       var bw = step * 0.62;
-      function _cbo4pu_32(r, i) {
+      function each_r(r, i) {
         let bh;
-        bh = Math.max(4, (((r[1] / max)) * 420));
-        els.push(PL.T.shape("rect", (((i * step)) + ((((step - bw)) / 2))), (520 - bh), bw, bh, cols[(i % cols.length)], {radius: 10}));
-        els.push(T(String(r[1]), (i * step), (((520 - bh)) - 34), step, 24, {bold: true, align: "center"}));
+        bh = Math.max(4, ((r[1] / max) * 420));
+        els.push(PL.T.shape("rect", ((i * step) + (((step - bw)) / 2)), (520 - bh), bw, bh, cols[(i % cols.length)], {radius: 10}));
+        els.push(T(String(r[1]), (i * step), ((520 - bh) - 34), step, 24, {bold: true, align: "center"}));
         els.push(T(r[0], (i * step), 535, step, 22, {align: "center"}));
       }
-      rows.forEach(_cbo4pu_32);
+      rows.forEach(each_r);
       els.push(PL.T.shape("rect", 0, 520, W, 3, "#9aa1aa"));
     } else if (kind === "line") {
-      function _cbo4pu_33(r, i) {
-        return [(40 + ((((i * ((W - 80)))) / Math.max(1, (rows.length - 1))))), (510 - ((((r[1] / max)) * 400)))];
+      function map_r_2(r, i) {
+        return [(40 + ((i * ((W - 80))) / Math.max(1, (rows.length - 1)))), (510 - ((r[1] / max) * 400))];
       }
-      var gap = W / Math.max(1, (((rows.length - 1)) || 1));
-      var pts = rows.map(_cbo4pu_33);
-      function _cbo4pu_34(q) {
+      var gap = W / Math.max(1, ((rows.length - 1) || 1));
+      var pts = rows.map(map_r_2);
+      function map_q(q) {
         return q[1];
       }
-      var ys = pts.map(_cbo4pu_34);
+      var ys = pts.map(map_q);
       var y0 = Math.min.apply(null, ys);
       var y1 = Math.max.apply(null, ys);
       var hh = Math.max(1, (y1 - y0));
       els.push(PL.T.shape("rect", 0, 520, W, 3, "#9aa1aa"));
-      function _cbo4pu_35(q) {
+      function map_q_2(q) {
         return [(((q[0] - 40)) / ((W - 80))), (((q[1] - y0)) / hh), 0, 0];
       }
-      els.push(PL.T.shape("path", 40, y0, (W - 80), hh, null, {open: true, stroke: cols[0], sw: 6, pn: pts.map(_cbo4pu_35)}));
-      function _cbo4pu_36(r, i) {
+      els.push(PL.T.shape("path", 40, y0, (W - 80), hh, null, {open: true, stroke: cols[0], sw: 6, pn: pts.map(map_q_2)}));
+      function each_r_2(r, i) {
         let lw;
         els.push(PL.T.shape("circle", (pts[i][0] - 9), (pts[i][1] - 9), 18, 18, cols[1]));
         els.push(T(String(r[1]), (pts[i][0] - 60), (pts[i][1] - 42), 120, 22, {bold: true, align: "center"}));
         lw = Math.min(gap, 80);
-        els.push(T(r[0], (pts[i][0] - ((lw / 2))), 535, lw, 20, {align: "center"}));
+        els.push(T(r[0], (pts[i][0] - (lw / 2)), 535, lw, 20, {align: "center"}));
       }
-      rows.forEach(_cbo4pu_36);
+      rows.forEach(each_r_2);
     } else {
-      var at = ((-Math.PI)) / 2;
+      var at = (-Math.PI) / 2;
       var cx = 260;
       var cy = 340;
       var R = 230;
-      var hole = ((kind === "donut")) ? 125 : 0;
-      function _cbo4pu_37(r, i) {
+      var hole = (kind === "donut") ? 125 : 0;
+      function each_r_3(r, i) {
         let a2, n, poly, xs, yy, x1, t1, w, h;
-        a2 = at + ((((Math.min(0.9999, (r[1] / sum)) * Math.PI)) * 2));
+        a2 = at + ((Math.min(0.9999, (r[1] / sum)) * Math.PI) * 2);
         n = Math.max(3, Math.ceil((((a2 - at)) / 0.08)));
         poly = [];
         for (var k = 0; k <= n; k += 1) {
-          var t = at + ((((((a2 - at)) * k)) / n));
-          poly.push([(cx + ((Math.cos(t) * R))), (cy + ((Math.sin(t) * R)))]);
+          var t = at + ((((a2 - at)) * k) / n);
+          poly.push([(cx + (Math.cos(t) * R)), (cy + (Math.sin(t) * R))]);
         }
         if (hole) {
           for (var j = n; j >= 0; j -= 1) {
-            var u = at + ((((((a2 - at)) * j)) / n));
-            poly.push([(cx + ((Math.cos(u) * hole))), (cy + ((Math.sin(u) * hole)))]);
+            var u = at + ((((a2 - at)) * j) / n);
+            poly.push([(cx + (Math.cos(u) * hole)), (cy + (Math.sin(u) * hole))]);
           }
         } else {
           poly.push([cx, cy]);
         }
-        function _cbo4pu_38(q) {
+        function map_q_3(q) {
           return q[0];
         }
-        function _cbo4pu_39(q) {
+        function map_q_4(q) {
           return q[1];
         }
-        xs = poly.map(_cbo4pu_38);
-        yy = poly.map(_cbo4pu_39);
+        xs = poly.map(map_q_3);
+        yy = poly.map(map_q_4);
         x1 = Math.min.apply(null, xs);
         t1 = Math.min.apply(null, yy);
         w = Math.max(1, (Math.max.apply(null, xs) - x1));
         h = Math.max(1, (Math.max.apply(null, yy) - t1));
-        function _cbo4pu_40(q) {
+        function map_q_5(q) {
           return [(((q[0] - x1)) / w), (((q[1] - t1)) / h), 0, 0];
         }
-        els.push(PL.T.shape("path", x1, t1, w, h, cols[(i % cols.length)], {open: false, pn: poly.map(_cbo4pu_40)}));
-        els.push(PL.T.shape("round", 540, (150 + ((i * 52))), 30, 30, cols[(i % cols.length)], {radius: 8}));
-        els.push(T((((((r[0] + "  ")) + Math.round((((r[1] / sum)) * 100)))) + "%"), 586, (150 + ((i * 52))), 320, 26));
+        els.push(PL.T.shape("path", x1, t1, w, h, cols[(i % cols.length)], {open: false, pn: poly.map(map_q_5)}));
+        els.push(PL.T.shape("round", 540, (150 + (i * 52)), 30, 30, cols[(i % cols.length)], {radius: 8}));
+        els.push(T((((r[0] + "  ") + Math.round(((r[1] / sum) * 100))) + "%"), 586, (150 + (i * 52)), 320, 26));
         at = a2;
       }
-      rows.forEach(_cbo4pu_37);
+      rows.forEach(each_r_3);
     }
     place(els, W, H, "Chart added! It is made of real shapes you can restyle!");
   }
-  function _cbo4pu_41(a) {
-    function _cbo4pu_42(p) {
+  function mk_fn_a_2(a) {
+    function open_fn_p_2(p) {
       wireSets(p);
-      function _cbo4pu_43(b) {
-        function _cbo4pu_44() {
+      function each_b_4(b) {
+        function fn_7() {
           let rows, title;
-          function _cbo4pu_45(l) {
+          function map_l(l) {
             let i;
             i = l.lastIndexOf(",");
-            return ((i < 0)) ? null : [l.slice(0, i).trim(), Math.abs(parseFloat(l.slice((i + 1))))];
+            return (i < 0) ? null : [l.slice(0, i).trim(), Math.abs(parseFloat(l.slice((i + 1))))];
           }
-          function _cbo4pu_46(r) {
+          function keep_r(r) {
             return r && isFinite(r[1]);
           }
-          rows = p.querySelector("#excd").value.split("\n").map(_cbo4pu_45).filter(_cbo4pu_46).slice(0, 12);
+          rows = p.querySelector("#excd").value.split("\n").map(map_l).filter(keep_r).slice(0, 12);
           if (!rows.length) {
             X.toast("Type rows like: Jan, 12!");
             return;
@@ -417,54 +417,54 @@
           X.closePop();
           chart(b.dataset.k, rows, title);
         }
-        b.onclick = _cbo4pu_44;
+        b.onclick = fn_7;
       }
-      p.querySelectorAll("[data-k]").forEach(_cbo4pu_43);
+      p.querySelectorAll("[data-k]").forEach(each_b_4);
     }
-    X.open(a, ((("<h5>Chart maker</h5><input type=\"text\" id=\"exct\" placeholder=\"Title\" value=\"My chart\"><textarea id=\"excd\" rows=\"6\" spellcheck=\"false\">Jan, 12\nFeb, 19\nMar, 15\nApr, 27</textarea>" + setPicker())) + "<div class=\"pro-row\"><button class=\"pro-go\" data-k=\"bar\">Bars</button><button class=\"pro-go\" data-k=\"line\">Line</button><button class=\"pro-go\" data-k=\"pie\">Pie</button><button class=\"pro-go\" data-k=\"donut\">Donut</button></div><p class=\"pro-none\">One row each: a name, a comma and a number!</p>"), _cbo4pu_42);
+    X.open(a, (("<h5>Chart maker</h5><input type=\"text\" id=\"exct\" placeholder=\"Title\" value=\"My chart\"><textarea id=\"excd\" rows=\"6\" spellcheck=\"false\">Jan, 12\nFeb, 19\nMar, 15\nApr, 27</textarea>" + setPicker()) + "<div class=\"pro-row\"><button class=\"pro-go\" data-k=\"bar\">Bars</button><button class=\"pro-go\" data-k=\"line\">Line</button><button class=\"pro-go\" data-k=\"pie\">Pie</button><button class=\"pro-go\" data-k=\"donut\">Donut</button></div><p class=\"pro-none\">One row each: a name, a comma and a number!</p>"), open_fn_p_2);
   }
-  mk("chart", "Chart", _cbo4pu_41);
-  function _cbo4pu_47(a) {
-    function _cbo4pu_48(p) {
+  mk("chart", "Chart", mk_fn_a_2);
+  function mk_fn_a_3(a) {
+    function open_fn_p_3(p) {
       wireSets(p);
-      function _cbo4pu_49() {
+      function fn_8() {
         let rows, n, cw, rh, c, els;
-        function _cbo4pu_50(l) {
+        function keep_l(l) {
           return l.trim();
         }
-        function _cbo4pu_51(l) {
-          function _cbo4pu_52(c) {
+        function map_l_2(l) {
+          function map_c_2(c) {
             return c.trim();
           }
-          return l.split("|").map(_cbo4pu_52).slice(0, 8);
+          return l.split("|").map(map_c_2).slice(0, 8);
         }
-        rows = p.querySelector("#extd").value.split("\n").filter(_cbo4pu_50).slice(0, 14).map(_cbo4pu_51);
+        rows = p.querySelector("#extd").value.split("\n").filter(keep_l).slice(0, 14).map(map_l_2);
         if (!rows.length) {
           return;
         }
-        function _cbo4pu_53(r) {
+        function map_r_3(r) {
           return r.length;
         }
-        n = Math.max.apply(null, rows.map(_cbo4pu_53));
+        n = Math.max.apply(null, rows.map(map_r_3));
         cw = Math.min(260, (900 / n));
         rh = 56;
         c = SETS[opt.set][1];
         els = [];
-        function _cbo4pu_54(r, y) {
-          els.push(PL.T.shape("rect", 0, (y * rh), (cw * n), (rh - 3), (((y === 0)) ? c[0] : ((((y % 2)) ? "#f4f5f7" : "#e8eaee"))), {radius: 6}));
+        function each_r_4(r, y) {
+          els.push(PL.T.shape("rect", 0, (y * rh), (cw * n), (rh - 3), ((y === 0) ? c[0] : (((y % 2) ? "#f4f5f7" : "#e8eaee"))), {radius: 6}));
           for (var x = 0; x < n; x += 1) {
-            els.push(T((r[x] || ""), (((x * cw)) + 16), (((y * rh)) + 14), (cw - 24), 22, {bold: (y === 0), color: (((y === 0)) ? "#ffffff" : "#16181d")}));
+            els.push(T((r[x] || ""), ((x * cw) + 16), ((y * rh) + 14), (cw - 24), 22, {bold: (y === 0), color: ((y === 0) ? "#ffffff" : "#16181d")}));
           }
         }
-        rows.forEach(_cbo4pu_54);
+        rows.forEach(each_r_4);
         X.closePop();
         place(els, (cw * n), (rows.length * rh), "Table added!");
       }
-      p.querySelector("#extgo").onclick = _cbo4pu_49;
+      p.querySelector("#extgo").onclick = fn_8;
     }
-    X.open(a, ((("<h5>Table maker</h5><textarea id=\"extd\" rows=\"6\" spellcheck=\"false\">Task | Owner | Due\nDesign | Sam | Mon\nBuild | Ari | Wed\nShip | Lee | Fri</textarea>" + setPicker())) + "<button class=\"pro-go\" id=\"extgo\">Add table</button><p class=\"pro-none\">One row per line, with | between the cells. The first row is the header!</p>"), _cbo4pu_48);
+    X.open(a, (("<h5>Table maker</h5><textarea id=\"extd\" rows=\"6\" spellcheck=\"false\">Task | Owner | Due\nDesign | Sam | Mon\nBuild | Ari | Wed\nShip | Lee | Fri</textarea>" + setPicker()) + "<button class=\"pro-go\" id=\"extgo\">Add table</button><p class=\"pro-none\">One row per line, with | between the cells. The first row is the header!</p>"), open_fn_p_3);
   }
-  mk("table", "Table", _cbo4pu_47);
+  mk("table", "Table", mk_fn_a_3);
   function lum(c) {
     let m, v;
     m = /^#([0-9a-f]{6})/i.exec(c);
@@ -472,7 +472,7 @@
       return null;
     }
     v = parseInt(m[1], 16);
-    return ((((((0.299 * ((((v >> 16)) & 255)))) + ((0.587 * ((((v >> 8)) & 255)))))) + ((0.114 * ((v & 255)))))) / 255;
+    return ((((0.299 * (((v >> 16) & 255))) + (0.587 * (((v >> 8) & 255)))) + (0.114 * ((v & 255))))) / 255;
   }
   function recolor(shuffle) {
     let p, list, seen, get, set, by, map, turn;
@@ -482,68 +482,68 @@
       list = p.els;
     }
     seen = [];
-    function _cbo4pu_55(e) {
-      return ((e.type === "text")) ? ["color"] : ((((e.type === "shape")) ? ["fill", "stroke"] : []));
+    function fn_e(e) {
+      return (e.type === "text") ? ["color"] : (((e.type === "shape") ? ["fill", "stroke"] : []));
     }
-    get = _cbo4pu_55;
-    function _cbo4pu_56(e) {
-      function _cbo4pu_57(k) {
-        if (((((((typeof e[k])) === "string")) && ((lum(e[k]) != null)))) && ((seen.indexOf(e[k].toLowerCase()) < 0))) {
+    get = fn_e;
+    function each_e_6(e) {
+      function each_k(k) {
+        if ((((typeof e[k]) === "string") && (lum(e[k]) != null)) && (seen.indexOf(e[k].toLowerCase()) < 0)) {
           seen.push(e[k].toLowerCase());
         }
       }
-      get(e).forEach(_cbo4pu_57);
+      get(e).forEach(each_k);
     }
-    list.forEach(_cbo4pu_56);
+    list.forEach(each_e_6);
     if (!seen.length) {
       X.toast("There are no plain colors to change here!");
       return;
     }
-    function _cbo4pu_58(a, b) {
+    function compare_a(a, b) {
       return lum(a) - lum(b);
     }
-    function _cbo4pu_59(a, b) {
+    function compare_a_2(a, b) {
       return lum(a) - lum(b);
     }
-    set = SETS[opt.set][1].slice().sort(_cbo4pu_58);
-    by = seen.slice().sort(_cbo4pu_59);
+    set = SETS[opt.set][1].slice().sort(compare_a);
+    by = seen.slice().sort(compare_a_2);
     map = {};
-    turn = shuffle ? ((1 + Math.floor((Math.random() * ((set.length - 1)))))) : 0;
-    function _cbo4pu_60(c, i) {
+    turn = shuffle ? (1 + Math.floor((Math.random() * ((set.length - 1))))) : 0;
+    function each_c(c, i) {
       let at;
-      at = ((by.length === 1)) ? 2 : Math.round((((i * ((set.length - 1)))) / ((by.length - 1))));
+      at = (by.length === 1) ? 2 : Math.round(((i * ((set.length - 1))) / ((by.length - 1))));
       map[c] = set[(((at + turn)) % set.length)];
     }
-    by.forEach(_cbo4pu_60);
-    function _cbo4pu_61(e) {
-      function _cbo4pu_62(k) {
-        if (((((typeof e[k])) === "string")) && map[e[k].toLowerCase()]) {
+    by.forEach(each_c);
+    function each_e_7(e) {
+      function each_k_2(k) {
+        if (((typeof e[k]) === "string") && map[e[k].toLowerCase()]) {
           e[k] = map[e[k].toLowerCase()];
         }
       }
-      get(e).forEach(_cbo4pu_62);
+      get(e).forEach(each_k_2);
     }
-    list.forEach(_cbo4pu_61);
-    function _cbo4pu_63(e) {
+    list.forEach(each_e_7);
+    function map_e_3(e) {
       return e.id;
     }
-    done(X.sels().map(_cbo4pu_63), "Recolored!");
+    done(X.sels().map(map_e_3), "Recolored!");
   }
-  function _cbo4pu_64(a) {
-    function _cbo4pu_65(p) {
+  function mk_fn_a_4(a) {
+    function open_fn_p_4(p) {
       wireSets(p);
-      function _cbo4pu_66() {
+      function fn_9() {
         recolor(false);
       }
-      p.querySelector("#exr").onclick = _cbo4pu_66;
-      function _cbo4pu_67() {
+      p.querySelector("#exr").onclick = fn_9;
+      function fn_10() {
         recolor(true);
       }
-      p.querySelector("#exs").onclick = _cbo4pu_67;
+      p.querySelector("#exs").onclick = fn_10;
     }
-    X.open(a, ((("<h5>Recolor</h5>" + setPicker())) + "<div class=\"pro-row\"><button class=\"pro-go\" id=\"exr\">Apply colors</button><button class=\"pro-go\" id=\"exs\">Shuffle</button></div><p class=\"pro-none\">Changes the selection, or the whole page when nothing is selected!</p>"), _cbo4pu_65);
+    X.open(a, (("<h5>Recolor</h5>" + setPicker()) + "<div class=\"pro-row\"><button class=\"pro-go\" id=\"exr\">Apply colors</button><button class=\"pro-go\" id=\"exs\">Shuffle</button></div><p class=\"pro-none\">Changes the selection, or the whole page when nothing is selected!</p>"), open_fn_p_4);
   }
-  mk("recolor", "Recolor", _cbo4pu_64);
+  mk("recolor", "Recolor", mk_fn_a_4);
   css = document.createElement("style");
   css.textContent = ".ex-sets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.ex-sets button{display:flex;height:24px;padding:0;border:2px solid transparent;border-radius:7px;overflow:hidden;cursor:pointer;background:none}.ex-sets button i{flex:1}.ex-sets button.on{border-color:#ff8a1f}.pro-pop textarea,.pro-pop input#exct{width:100%;box-sizing:border-box;margin-top:6px;padding:8px;border-radius:8px;border:1px solid rgba(128,128,128,.35);background:rgba(128,128,128,.12);color:inherit;font:13px ui-monospace,monospace}";
   document.head.appendChild(css);

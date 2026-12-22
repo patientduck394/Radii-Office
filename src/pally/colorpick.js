@@ -22,7 +22,7 @@
     }
   }
   function hexOk(c) {
-    return /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : ((/^#[0-9a-f]{3}$/i.test(c) ? (((((((((((("#" + c[1])) + c[1])) + c[2])) + c[2])) + c[3])) + c[3])).toLowerCase() : "#888888"));
+    return /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : ((/^#[0-9a-f]{3}$/i.test(c) ? ((((((("#" + c[1]) + c[1]) + c[2]) + c[2]) + c[3]) + c[3])).toLowerCase() : "#888888"));
   }
   function toHsv(hex) {
     let r, g, b, mx, mn, d, h;
@@ -34,18 +34,18 @@
     d = mx - mn;
     h = 0;
     if (d) {
-      h = ((mx === r)) ? ((((((g - b)) / d)) % 6)) : ((((mx === g)) ? ((((((b - r)) / d)) + 2)) : ((((((r - g)) / d)) + 4))));
+      h = (mx === r) ? ((((g - b)) / d) % 6) : (((mx === g) ? ((((b - r)) / d) + 2) : ((((r - g)) / d) + 4)));
       h *= 60;
       if (h < 0) {
         h += 360;
       }
     }
-    return [h, (mx ? ((d / mx)) : 0), mx];
+    return [h, (mx ? (d / mx) : 0), mx];
   }
   function toHex(h, s, v) {
     let c, x, m, r, g, b, f;
     c = v * s;
-    x = c * ((1 - Math.abs((((((h / 60)) % 2)) - 1))));
+    x = c * ((1 - Math.abs((((h / 60) % 2) - 1))));
     m = v - c;
     r = 0;
     g = 0;
@@ -69,11 +69,11 @@
       r = c;
       b = x;
     }
-    function _cbs5tx_1(n) {
+    function fn_n(n) {
       return (("0" + Math.round((((n + m)) * 255)).toString(16))).slice((-2));
     }
-    f = _cbs5tx_1;
-    return (((("#" + f(r))) + f(g))) + f(b);
+    f = fn_n;
+    return (("#" + f(r)) + f(g)) + f(b);
   }
   pop = null;
   off = null;
@@ -85,10 +85,10 @@
     p = pop;
     pop = null;
     p.classList.add("out");
-    function _cbs5tx_2() {
+    function later() {
       p.remove();
     }
-    setTimeout(_cbs5tx_2, 150);
+    setTimeout(later, 150);
     document.removeEventListener("pointerdown", off, true);
     document.removeEventListener("keydown", keyOff, true);
   }
@@ -102,19 +102,19 @@
     let P, p0, hex, hsv, h, s, v, al, full, sv, hh, hue, hi, hx, pv, sw, ab, nums, nb, doc, r, pw, ph, x, y;
     close();
     P = window.PallyPicker;
-    p0 = ((P && P.parse(start))) || {r: 136, g: 136, b: 136, a: 1};
+    p0 = (P && P.parse(start)) || {r: 136, g: 136, b: 136, a: 1};
     hex = toHex.apply(null, toHsv((P ? P.fmt(p0.r, p0.g, p0.b, 1) : "#888888")));
     hsv = toHsv(hex);
     h = hsv[0];
     s = hsv[1];
     v = hsv[2];
     al = useA ? p0.a : 1;
-    function _cbs5tx_3() {
-      return hex + ((((al < 0.996)) ? (("0" + Math.round((al * 255)).toString(16))).slice((-2)) : ""));
+    function fn_2() {
+      return hex + (((al < 0.996) ? (("0" + Math.round((al * 255)).toString(16))).slice((-2)) : ""));
     }
-    full = _cbs5tx_3;
+    full = fn_2;
     pop = el("div", "cpp");
-    pop.innerHTML = (((((((((("<div class=\"cpsv\"><i class=\"cph\"></i></div><div class=\"cprow\"><div class=\"cphue\"><i></i></div><button class=\"cpeye\" type=\"button\" title=\"Pick a color from the screen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4l6 6M4 20l1-4 9-9 3 3-9 9zM13 5l-2-2\"/></svg></button></div>" + ((useA ? "<div class=\"cpalpha\"><b></b><i></i></div>" : "")))) + "<div class=\"cphex\"><i class=\"cpprev\"></i><input class=\"cphx\" type=\"text\" maxlength=\"")) + ((useA ? 9 : 7)))) + "\" spellcheck=\"false\" aria-label=\"Hex color")) + ((useA ? ", with two more digits for transparency" : "")))) + "\"></div><div class=\"cpnums\"></div><div class=\"cpsw\"></div>";
+    pop.innerHTML = ((((("<div class=\"cpsv\"><i class=\"cph\"></i></div><div class=\"cprow\"><div class=\"cphue\"><i></i></div><button class=\"cpeye\" type=\"button\" title=\"Pick a color from the screen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4l6 6M4 20l1-4 9-9 3 3-9 9zM13 5l-2-2\"/></svg></button></div>" + ((useA ? "<div class=\"cpalpha\"><b></b><i></i></div>" : ""))) + "<div class=\"cphex\"><i class=\"cpprev\"></i><input class=\"cphx\" type=\"text\" maxlength=\"") + ((useA ? 9 : 7))) + "\" spellcheck=\"false\" aria-label=\"Hex color") + ((useA ? ", with two more digits for transparency" : ""))) + "\"></div><div class=\"cpnums\"></div><div class=\"cpsw\"></div>";
     document.body.appendChild(pop);
     sv = pop.querySelector(".cpsv");
     hh = pop.querySelector(".cph");
@@ -126,12 +126,12 @@
     ab = pop.querySelector(".cpalpha");
     nums = pop.querySelector(".cpnums");
     nb = {};
-    function _cbs5tx_4(f) {
+    function each_f(f) {
       let lab, i;
-      if (((f[0] === "a")) && ((!useA))) {
+      if ((f[0] === "a") && (!useA)) {
         return;
       }
-      lab = el("label", "", ((("<span>" + f[1])) + "</span>"));
+      lab = el("label", "", (("<span>" + f[1]) + "</span>"));
       i = el("input");
       i.type = "number";
       i.min = 0;
@@ -141,7 +141,7 @@
       nb[f[0]] = i;
       lab.appendChild(i);
       nums.appendChild(lab);
-      function _cbs5tx_5() {
+      function fn_3() {
         let n;
         n = parseFloat(i.value);
         if (isNaN(n)) {
@@ -159,13 +159,13 @@
         }
         paint(true, true);
       }
-      i.oninput = _cbs5tx_5;
-      function _cbs5tx_6() {
+      i.oninput = fn_3;
+      function fn_4() {
         commit();
       }
-      i.onchange = _cbs5tx_6;
+      i.onchange = fn_4;
     }
-    [["h", "H", 360], ["s", "S", 100], ["v", "V", 100], ["a", "A", 100]].forEach(_cbs5tx_4);
+    [["h", "H", 360], ["s", "S", 100], ["v", "V", 100], ["a", "A", 100]].forEach(each_f);
     if (!useA) {
       nums.style.gridTemplateColumns = "repeat(3, 1fr)";
     }
@@ -173,29 +173,29 @@
       let chk, f;
       hex = toHex(h, s, v);
       chk = "repeating-conic-gradient(#555 0 25%, #888 0 50%) 0 0 / 10px 10px";
-      sv.style.background = (("linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(" + h)) + ", 100%, 50%))";
-      hh.style.left = ((s * 100)) + "%";
-      hh.style.top = ((((1 - v)) * 100)) + "%";
+      sv.style.background = ("linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(" + h) + ", 100%, 50%))";
+      hh.style.left = (s * 100) + "%";
+      hh.style.top = (((1 - v)) * 100) + "%";
       hh.style.background = hex;
-      hi.style.left = ((((h / 360)) * 100)) + "%";
-      hi.style.background = (("hsl(" + h)) + ", 100%, 50%)";
+      hi.style.left = ((h / 360) * 100) + "%";
+      hi.style.background = ("hsl(" + h) + ", 100%, 50%)";
       f = full();
-      pv.style.background = ((al < 0.996)) ? (((((((((("linear-gradient(" + f)) + ",")) + f)) + "), ")) + chk)) : hex;
+      pv.style.background = (al < 0.996) ? ((((("linear-gradient(" + f) + ",") + f) + "), ") + chk) : hex;
       if (ab) {
-        ab.firstChild.style.background = (((((((("linear-gradient(to right, " + hex)) + "00, ")) + hex)) + "), ")) + chk;
-        ab.lastChild.style.left = ((al * 100)) + "%";
-        ab.lastChild.style.background = ((al < 0.996)) ? (((((((((("linear-gradient(" + f)) + ",")) + f)) + "), ")) + chk)) : hex;
+        ab.firstChild.style.background = (((("linear-gradient(to right, " + hex) + "00, ") + hex) + "), ") + chk;
+        ab.lastChild.style.left = (al * 100) + "%";
+        ab.lastChild.style.background = (al < 0.996) ? ((((("linear-gradient(" + f) + ",") + f) + "), ") + chk) : hex;
       }
       if (document.activeElement !== hx) {
         hx.value = f.toUpperCase();
       }
       if (!skipNums) {
-        function _cbs5tx_7(k, x) {
-          if (nb[k] && ((document.activeElement !== nb[k]))) {
+        function fn_k(k, x) {
+          if (nb[k] && (document.activeElement !== nb[k])) {
             nb[k].value = Math.round(x);
           }
         }
-        var set = _cbs5tx_7;
+        var set = fn_k;
         set("h", h);
         set("s", (s * 100));
         set("v", (v * 100));
@@ -206,40 +206,40 @@
       }
     }
     function drag(node, fn) {
-      function _cbs5tx_8(e) {
+      function fn_e(e) {
         let mv;
         e.preventDefault();
         node.setPointerCapture(e.pointerId);
-        function _cbs5tx_9(m) {
+        function fn_m(m) {
           var r = node.getBoundingClientRect();
           fn(Math.max(0, Math.min(1, (((m.clientX - r.left)) / r.width))), Math.max(0, Math.min(1, (((m.clientY - r.top)) / r.height))));
           paint(true);
         }
-        mv = _cbs5tx_9;
+        mv = fn_m;
         mv(e);
         node.onpointermove = mv;
-        function _cbs5tx_10() {
+        function fn_5() {
           node.onpointermove = null;
           commit();
         }
-        node.onpointerup = _cbs5tx_10;
+        node.onpointerup = fn_5;
       }
-      node.onpointerdown = _cbs5tx_8;
+      node.onpointerdown = fn_e;
     }
-    function _cbs5tx_11(x, y) {
+    function drag_fn_x(x, y) {
       s = x;
       v = 1 - y;
     }
-    drag(sv, _cbs5tx_11);
-    function _cbs5tx_12(x) {
-      h = ((x * 360)) - ((((x === 1)) ? 0.01 : 0));
+    drag(sv, drag_fn_x);
+    function drag_fn_x_2(x) {
+      h = (x * 360) - (((x === 1) ? 0.01 : 0));
     }
-    drag(hue, _cbs5tx_12);
+    drag(hue, drag_fn_x_2);
     if (ab) {
-      function _cbs5tx_13(x) {
+      function drag_fn_x_3(x) {
         al = Math.round((x * 100)) / 100;
       }
-      drag(ab, _cbs5tx_13);
+      drag(ab, drag_fn_x_3);
     }
     function commit() {
       let f;
@@ -274,45 +274,45 @@
       }
       paint(true);
     }
-    function _cbs5tx_14() {
+    function fn_6() {
       let t;
       t = hx.value.trim().replace("#", "");
-      if (/^([0-9a-f]{6}|[0-9a-f]{8})$/i.test(t) && ((useA || ((t.length === 6))))) {
+      if (/^([0-9a-f]{6}|[0-9a-f]{8})$/i.test(t) && ((useA || (t.length === 6)))) {
         setCol(("#" + t));
       }
     }
-    hx.oninput = _cbs5tx_14;
-    function _cbs5tx_15() {
+    hx.oninput = fn_6;
+    function fn_7() {
       let t;
       t = hx.value.trim().replace("#", "");
-      if (/^([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(t) && ((useA || ((t.length !== 8))))) {
+      if (/^([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(t) && ((useA || (t.length !== 8)))) {
         setCol(("#" + t));
       }
       commit();
       hx.value = full().toUpperCase();
     }
-    hx.onchange = _cbs5tx_15;
-    doc = ((((window.Palette && Palette.doc)) && Palette.doc().colorStyles)) || [];
-    function _cbs5tx_16(c) {
+    hx.onchange = fn_7;
+    doc = ((window.Palette && Palette.doc) && Palette.doc().colorStyles) || [];
+    function each_c(c) {
       let b;
       b = el("button", "cpswb");
       b.type = "button";
       b.style.background = P ? P.paint(c) : c;
       b.title = c;
-      function _cbs5tx_17() {
+      function fn_8() {
         setCol(c);
         commit();
       }
-      b.onclick = _cbs5tx_17;
+      b.onclick = fn_8;
       sw.appendChild(b);
     }
-    DEF.concat(doc, recent).slice(0, 32).forEach(_cbs5tx_16);
-    function _cbs5tx_18() {
+    DEF.concat(doc, recent).slice(0, 32).forEach(each_c);
+    function fn_9() {
       if (!window.EyeDropper) {
         hx.value = "No eyedropper here";
         return;
       }
-      function _cbs5tx_19(r) {
+      function then_r(r) {
         let q;
         q = P.parse(r.sRGBHex);
         if (q) {
@@ -324,50 +324,50 @@
           commit();
         }
       }
-      function _cbs5tx_20() {
+      function on_error() {
       }
-      new EyeDropper().open().then(_cbs5tx_19).catch(_cbs5tx_20);
+      new EyeDropper().open().then(then_r).catch(on_error);
     }
-    pop.querySelector(".cpeye").onclick = _cbs5tx_18;
+    pop.querySelector(".cpeye").onclick = fn_9;
     paint(false);
     r = anchor.getBoundingClientRect();
     pw = 252;
     ph = pop.offsetHeight || 330;
     x = r.left;
     y = r.bottom + 8;
-    if (((x + pw)) > ((innerWidth - 10))) {
+    if ((x + pw) > (innerWidth - 10)) {
       x = Math.max(10, (r.right - pw));
     }
-    if (r.left > ((innerWidth - 400))) {
-      x = Math.max(10, (((r.left - pw)) - 10));
+    if (r.left > (innerWidth - 400)) {
+      x = Math.max(10, ((r.left - pw) - 10));
     }
-    if (((y + ph)) > ((innerHeight - 10))) {
-      y = Math.max(10, (((r.top - ph)) - 8));
+    if ((y + ph) > (innerHeight - 10)) {
+      y = Math.max(10, ((r.top - ph) - 8));
     }
-    if (r.left > ((innerWidth - 400))) {
-      y = Math.max(10, Math.min((((innerHeight - ph)) - 10), (r.top - 20)));
+    if (r.left > (innerWidth - 400)) {
+      y = Math.max(10, Math.min(((innerHeight - ph) - 10), (r.top - 20)));
     }
     pop.style.left = x + "px";
     pop.style.top = y + "px";
-    function _cbs5tx_21(e) {
-      if (((pop && ((!pop.contains(e.target))))) && ((!((e.target.closest && e.target.closest(".cpb")))))) {
+    function fn_e_2(e) {
+      if ((pop && (!pop.contains(e.target))) && (!((e.target.closest && e.target.closest(".cpb"))))) {
         close();
       }
     }
-    off = _cbs5tx_21;
-    function _cbs5tx_22() {
+    off = fn_e_2;
+    function later_2() {
       document.addEventListener("pointerdown", off, true);
     }
-    setTimeout(_cbs5tx_22, 0);
+    setTimeout(later_2, 0);
     document.addEventListener("keydown", keyOff, true);
   }
   function val(inp) {
     let a;
-    a = ((((((inp.dataset.alpha !== undefined)) && ((inp.dataset.a != null)))) && ((inp.dataset.a !== "")))) ? parseFloat(inp.dataset.a) : 1;
+    a = (((inp.dataset.alpha !== undefined) && (inp.dataset.a != null)) && (inp.dataset.a !== "")) ? parseFloat(inp.dataset.a) : 1;
     if (isNaN(a)) {
       a = 1;
     }
-    return hexOk(inp.value) + ((((a < 0.996)) ? (("0" + Math.round((Math.max(0, a) * 255)).toString(16))).slice((-2)) : ""));
+    return hexOk(inp.value) + (((a < 0.996) ? (("0" + Math.round((Math.max(0, a) * 255)).toString(16))).slice((-2)) : ""));
   }
   function paintBtn(b, inp) {
     let f, P;
@@ -388,16 +388,16 @@
     inp.classList.add("cpnative");
     paintBtn(b, inp);
     b._in = inp;
-    function _cbs5tx_23(e) {
+    function fn_e_3(e) {
       let useA;
       e.preventDefault();
       e.stopPropagation();
       useA = inp.dataset.alpha !== undefined;
-      function _cbs5tx_24(c) {
+      function open_fn_c(c) {
         let t;
         inp.value = c.slice(0, 7);
         if (useA) {
-          inp.dataset.a = ((c.length > 7)) ? String((Math.round((((parseInt(c.slice(7, 9), 16) / 255)) * 100)) / 100)) : "1";
+          inp.dataset.a = (c.length > 7) ? String((Math.round(((parseInt(c.slice(7, 9), 16) / 255) * 100)) / 100)) : "1";
         }
         paintBtn(b, inp);
         inp.dispatchEvent(new Event("input", {bubbles: true}));
@@ -406,19 +406,19 @@
           t.textContent = c.slice(0, 7).toUpperCase();
         }
       }
-      function _cbs5tx_25() {
+      function open_fn() {
         inp.dispatchEvent(new Event("change", {bubbles: true}));
       }
-      open(b, val(inp), _cbs5tx_24, _cbs5tx_25, useA);
+      open(b, val(inp), open_fn_c, open_fn, useA);
     }
-    b.onclick = _cbs5tx_23;
+    b.onclick = fn_e_3;
   }
   function scan(root) {
     ((root || document)).querySelectorAll("input[type=color]:not([data-cp])").forEach(upgrade);
   }
-  function _cbs5tx_26(ms) {
-    function _cbs5tx_27(m) {
-      function _cbs5tx_28(n) {
+  function fn_ms(ms) {
+    function each_m(m) {
+      function each_n(n) {
         if (n.nodeType !== 1) {
           return;
         }
@@ -428,26 +428,26 @@
           scan(n);
         }
       }
-      m.addedNodes.forEach(_cbs5tx_28);
+      m.addedNodes.forEach(each_n);
     }
-    ms.forEach(_cbs5tx_27);
+    ms.forEach(each_m);
   }
-  new MutationObserver(_cbs5tx_26).observe(document.body, {childList: true, subtree: true});
-  function _cbs5tx_29() {
-    function _cbs5tx_30(b) {
+  new MutationObserver(fn_ms).observe(document.body, {childList: true, subtree: true});
+  function every_2() {
+    function each_b(b) {
       if (b._in && b._in.isConnected) {
         var c = val(b._in);
         if (b._c !== c) {
           b._c = c;
           paintBtn(b, b._in);
         }
-      } else if (((!b._in)) || ((!b._in.isConnected))) {
+      } else if ((!b._in) || (!b._in.isConnected)) {
         b.remove();
       }
     }
-    document.querySelectorAll(".cpb").forEach(_cbs5tx_30);
+    document.querySelectorAll(".cpb").forEach(each_b);
   }
-  setInterval(_cbs5tx_29, 300);
+  setInterval(every_2, 300);
   scan();
   window.PallyColor = {open: open, close: close, val: val};
 })();

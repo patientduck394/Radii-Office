@@ -5,13 +5,13 @@
   P = window.Palette;
   X = window.PallyPro;
   PL = window.PL;
-  if (((((!P)) || ((!X)))) || ((!PL))) {
+  if (((!P) || (!X)) || (!PL)) {
     return;
   }
-  function _cba70j_1(id) {
+  function fn_id(id) {
     return document.getElementById(id);
   }
-  $ = _cba70j_1;
+  $ = fn_id;
   work = $("work");
   if (!work) {
     return;
@@ -19,24 +19,24 @@
   ICO = {play: "<path d=\"M7 5l12 7-12 7z\" fill=\"currentColor\"/>", bg: "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 15l5-4 4 3 3-2 6 4\"/>", add: "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2.5\"/><path d=\"M12 9v6M9 12h6\"/>"};
   bar = document.createElement("div");
   bar.className = "slbar";
-  function _cba70j_2(ic, label, id) {
-    return (((((((((((((("<button type=\"button\" id=\"" + id)) + "\" title=\"")) + label)) + "\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">")) + ICO[ic])) + "</svg><span>")) + label)) + "</span></button>";
+  function fn_ic(ic, label, id) {
+    return ((((((("<button type=\"button\" id=\"" + id) + "\" title=\"") + label) + "\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">") + ICO[ic]) + "</svg><span>") + label) + "</span></button>";
   }
-  mk = _cba70j_2;
-  bar.innerHTML = ((((((mk("play", "Present", "slpres") + "<i></i>")) + mk("bg", "Background", "slbg"))) + mk("add", "Add slide", "sladd"))) + "<em id=\"slcount\"></em>";
+  mk = fn_ic;
+  bar.innerHTML = (((mk("play", "Present", "slpres") + "<i></i>") + mk("bg", "Background", "slbg")) + mk("add", "Add slide", "sladd")) + "<em id=\"slcount\"></em>";
   work.appendChild(bar);
   function clone(o) {
     return JSON.parse(JSON.stringify(o));
   }
   function lumOf(bg) {
     let c, n;
-    c = ((bg && ((bg.t === "grad")))) ? bg.c1 : ((bg && bg.c));
+    c = (bg && (bg.t === "grad")) ? bg.c1 : (bg && bg.c);
     c = ((c || "#ffffff")).replace("#", "");
     if (c.length === 3) {
       c = c.replace(/./g, "$&$&");
     }
     n = parseInt(c, 16) || 0;
-    return ((((((0.2126 * ((((n >> 16)) & 255)))) + ((0.7152 * ((((n >> 8)) & 255)))))) + ((0.0722 * ((n & 255)))))) / 255;
+    return ((((0.2126 * (((n >> 16) & 255))) + (0.7152 * (((n >> 8) & 255)))) + (0.0722 * ((n & 255))))) / 255;
   }
   function cur() {
     let d;
@@ -55,9 +55,9 @@
     d = P.doc();
     list = all ? d.pages : [d.pages[d.cur]];
     dark = lumOf(bg) < 0.5;
-    function _cba70j_3(p) {
+    function each_p(p) {
       p.bg = clone(bg);
-      function _cba70j_4(e) {
+      function each_e(e) {
         let c;
         if (e.type !== "text") {
           return;
@@ -69,9 +69,9 @@
           e.color = dark ? "#c4c4ca" : "#6b7280";
         }
       }
-      p.els.forEach(_cba70j_4);
+      p.els.forEach(each_e);
     }
-    list.forEach(_cba70j_3);
+    list.forEach(each_p);
     P.drawPage();
     P.commit();
     if (P.redrawQuiet) {
@@ -82,42 +82,42 @@
   function bgPanel(a) {
     let p, now;
     p = cur();
-    now = ((p.bg && ((p.bg.t === "solid")))) ? p.bg.c : "#ffffff";
-    function _cba70j_5(c, i) {
-      return (((((((((("<button type=\"button\" data-i=\"s" + i)) + "\" style=\"background:")) + c)) + "\" title=\"")) + c)) + "\"></button>";
+    now = (p.bg && (p.bg.t === "solid")) ? p.bg.c : "#ffffff";
+    function map_c(c, i) {
+      return ((((("<button type=\"button\" data-i=\"s" + i) + "\" style=\"background:") + c) + "\" title=\"") + c) + "\"></button>";
     }
-    function _cba70j_6(g, i) {
-      return (((((("<button type=\"button\" data-i=\"g" + i)) + "\" style=\"background:")) + gradCss(g))) + "\"></button>";
+    function map_g(g, i) {
+      return ((("<button type=\"button\" data-i=\"g" + i) + "\" style=\"background:") + gradCss(g)) + "\"></button>";
     }
-    function _cba70j_7(pop) {
+    function open_fn_pop(pop) {
       let c;
-      function _cba70j_8(b) {
-        function _cba70j_9() {
+      function each_b(b) {
+        function fn() {
           scopeAll = b.dataset.s === "all";
-          function _cba70j_10(x) {
+          function each_x(x) {
             x.classList.toggle("on", (x === b));
           }
-          pop.querySelectorAll(".slscope button").forEach(_cba70j_10);
+          pop.querySelectorAll(".slscope button").forEach(each_x);
         }
-        b.onclick = _cba70j_9;
+        b.onclick = fn;
       }
-      pop.querySelectorAll(".slscope button").forEach(_cba70j_8);
-      function _cba70j_11(b) {
-        function _cba70j_12() {
+      pop.querySelectorAll(".slscope button").forEach(each_b);
+      function each_b_2(b) {
+        function fn_2() {
           let k;
           k = b.dataset.i;
-          applyBg((((k[0] === "s")) ? {t: "solid", c: SOLID[(+k.slice(1))]} : GRAD[(+k.slice(1))]), scopeAll);
+          applyBg(((k[0] === "s") ? {t: "solid", c: SOLID[(+k.slice(1))]} : GRAD[(+k.slice(1))]), scopeAll);
         }
-        b.onclick = _cba70j_12;
+        b.onclick = fn_2;
       }
-      pop.querySelectorAll(".slsw button").forEach(_cba70j_11);
+      pop.querySelectorAll(".slsw button").forEach(each_b_2);
       c = pop.querySelector("#slc");
-      function _cba70j_13() {
+      function on_input() {
         applyBg({t: "solid", c: c.value}, scopeAll);
       }
-      c.addEventListener("input", _cba70j_13);
+      c.addEventListener("input", on_input);
     }
-    X.open(a, ((((((((((((((((((((("<h5>Slide background</h5><div class=\"pro-seg slscope\"><button type=\"button\" data-s=\"one\" class=\"" + ((scopeAll ? "" : "on")))) + "\">This slide</button><button type=\"button\" data-s=\"all\" class=\"")) + ((scopeAll ? "on" : "")))) + "\">All slides</button></div>")) + "<div class=\"slsw\">")) + SOLID.map(_cba70j_5).join(""))) + GRAD.map(_cba70j_6).join(""))) + "</div>")) + "<label class=\"slcust\">Your own color<input type=\"color\" id=\"slc\" value=\"")) + now)) + "\"></label><p class=\"pro-none\">Pick This slide or All slides first, then a color!</p>"), _cba70j_7);
+    X.open(a, ((((((((((("<h5>Slide background</h5><div class=\"pro-seg slscope\"><button type=\"button\" data-s=\"one\" class=\"" + ((scopeAll ? "" : "on"))) + "\">This slide</button><button type=\"button\" data-s=\"all\" class=\"") + ((scopeAll ? "on" : ""))) + "\">All slides</button></div>") + "<div class=\"slsw\">") + SOLID.map(map_c).join("")) + GRAD.map(map_g).join("")) + "</div>") + "<label class=\"slcust\">Your own color<input type=\"color\" id=\"slc\" value=\"") + now) + "\"></label><p class=\"pro-none\">Pick This slide or All slides first, then a color!</p>"), open_fn_pop);
   }
   function addSlide(kind) {
     let d, c, np, dark, ink, dim, T, W, H, t;
@@ -131,13 +131,13 @@
     T = PL.T.text;
     W = c.w;
     H = c.h;
-    function _cba70j_14(text, x, y, w, size, o, lines) {
+    function fn_text(text, x, y, w, size, o, lines) {
       let e;
       e = T(text, x, y, w, size, o);
-      e.h = ((((size * ((e.lh || 1.2)))) * ((lines || 1)))) + 10;
+      e.h = ((size * ((e.lh || 1.2))) * ((lines || 1))) + 10;
       return e;
     }
-    t = _cba70j_14;
+    t = fn_text;
     if (kind === "title") {
       np.els = [t("Click to add a title", (W * 0.083), (H * 0.35), (W * 0.834), 128, {bold: true, align: "center", color: ink}), t("Add a subtitle", (W * 0.083), (H * 0.56), (W * 0.834), 56, {align: "center", color: dim})];
     } else if (kind === "content") {
@@ -155,19 +155,19 @@
   }
   LAY = [["title", "Title slide"], ["content", "Title and text"], ["two", "Two columns"], ["section", "Section"], ["blank", "Blank"]];
   function addPanel(a) {
-    function _cba70j_15(l) {
-      return (((((("<button type=\"button\" data-l=\"" + l[0])) + "\"><i></i>")) + l[1])) + "</button>";
+    function map_l(l) {
+      return ((("<button type=\"button\" data-l=\"" + l[0]) + "\"><i></i>") + l[1]) + "</button>";
     }
-    function _cba70j_16(pop) {
-      function _cba70j_17(b) {
-        function _cba70j_18() {
+    function open_fn_pop_2(pop) {
+      function each_b_3(b) {
+        function fn_3() {
           addSlide(b.dataset.l);
         }
-        b.onclick = _cba70j_18;
+        b.onclick = fn_3;
       }
-      pop.querySelectorAll("[data-l]").forEach(_cba70j_17);
+      pop.querySelectorAll("[data-l]").forEach(each_b_3);
     }
-    X.open(a, ((("<h5>Add a slide</h5><div class=\"pro-list\">" + LAY.map(_cba70j_15).join(""))) + "</div>"), _cba70j_16);
+    X.open(a, (("<h5>Add a slide</h5><div class=\"pro-list\">" + LAY.map(map_l).join("")) + "</div>"), open_fn_pop_2);
   }
   ov = null;
   idx = 0;
@@ -182,9 +182,9 @@
     dpr = Math.min(2, (window.devicePixelRatio || 1));
     cv.style.width = Math.round((p.w * k)) + "px";
     cv.style.height = Math.round((p.h * k)) + "px";
-    ov.querySelector(".plc").textContent = ((((idx + 1)) + " / ")) + d.pages.length;
-    key = ((((((idx + ":")) + Math.round((((k * dpr)) * 100)))) + ":")) + p.id;
-    function _cba70j_19(img) {
+    ov.querySelector(".plc").textContent = ((idx + 1) + " / ") + d.pages.length;
+    key = (((idx + ":") + Math.round(((k * dpr) * 100))) + ":") + p.id;
+    function fn_img(img) {
       cv.width = img.width;
       cv.height = img.height;
       cv.getContext("2d").drawImage(img, 0, 0);
@@ -192,20 +192,20 @@
       void cv.offsetWidth;
       cv.classList.add("in");
     }
-    draw = _cba70j_19;
+    draw = fn_img;
     if (cache[key]) {
       draw(cache[key]);
     } else {
-      function _cba70j_20(id) {
+      function render_page_fn_id(id) {
         return P.IMG()[id];
       }
-      function _cba70j_21(img) {
+      function then_img(img) {
         cache[key] = img;
-        if (ov && ((idx === i))) {
+        if (ov && (idx === i)) {
           draw(img);
         }
       }
-      PL.renderPage(p, (k * dpr), _cba70j_20).then(_cba70j_21);
+      PL.renderPage(p, (k * dpr), render_page_fn_id).then(then_img);
     }
   }
   function onKey(e) {
@@ -218,13 +218,13 @@
     e.stopImmediatePropagation();
     if (k === "Escape") {
       stop();
-    } else if (((((((((k === "ArrowRight")) || ((k === "ArrowDown")))) || ((k === " ")))) || ((k === "PageDown")))) || ((k === "Enter"))) {
-      if (idx >= ((P.doc().pages.length - 1))) {
+    } else if (((((k === "ArrowRight") || (k === "ArrowDown")) || (k === " ")) || (k === "PageDown")) || (k === "Enter")) {
+      if (idx >= (P.doc().pages.length - 1)) {
         stop();
       } else {
         showSlide((idx + 1));
       }
-    } else if (((((((k === "ArrowLeft")) || ((k === "ArrowUp")))) || ((k === "PageUp")))) || ((k === "Backspace"))) {
+    } else if ((((k === "ArrowLeft") || (k === "ArrowUp")) || (k === "PageUp")) || (k === "Backspace")) {
       showSlide((idx - 1));
     } else if (k === "Home") {
       showSlide(0);
@@ -243,27 +243,27 @@
     ov.className = "present";
     ov.innerHTML = "<canvas></canvas><div class=\"plc\"></div><button type=\"button\" class=\"plx\" title=\"Leave (Esc)\">×</button>";
     document.body.appendChild(ov);
-    function _cba70j_22(e) {
+    function on_click(e) {
       if (e.target.closest(".plx")) {
         stop();
         return;
       }
-      if (e.clientX < ((innerWidth / 3))) {
+      if (e.clientX < (innerWidth / 3)) {
         showSlide((idx - 1));
-      } else if (idx >= ((d.pages.length - 1))) {
+      } else if (idx >= (d.pages.length - 1)) {
         stop();
       } else {
         showSlide((idx + 1));
       }
     }
-    ov.addEventListener("click", _cba70j_22);
+    ov.addEventListener("click", on_click);
     window.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", onResize);
     try {
       if (ov.requestFullscreen) {
-        function _cba70j_23() {
+        function on_error() {
         }
-        ov.requestFullscreen().catch(_cba70j_23);
+        ov.requestFullscreen().catch(on_error);
       }
     } catch (__e1) {
       {
@@ -271,7 +271,7 @@
       }
     }
     document.addEventListener("fullscreenchange", onFs);
-    showSlide((((from_ == null)) ? d.cur : from_));
+    showSlide(((from_ == null) ? d.cur : from_));
   }
   function onResize() {
     if (ov) {
@@ -279,7 +279,7 @@
     }
   }
   function onFs() {
-    if (ov && ((!document.fullscreenElement))) {
+    if (ov && (!document.fullscreenElement)) {
       stop();
     }
   }
@@ -302,40 +302,40 @@
     ov.remove();
     ov = null;
   }
-  function _cba70j_24() {
+  function fn_4() {
     start();
   }
-  $("slpres").onclick = _cba70j_24;
-  function _cba70j_25(e) {
+  $("slpres").onclick = fn_4;
+  function fn_e(e) {
     bgPanel(e.currentTarget);
   }
-  $("slbg").onclick = _cba70j_25;
-  function _cba70j_26(e) {
+  $("slbg").onclick = fn_e;
+  function fn_e_2(e) {
     addPanel(e.currentTarget);
   }
-  $("sladd").onclick = _cba70j_26;
-  function _cba70j_27() {
+  $("sladd").onclick = fn_e_2;
+  function every() {
     let d, p, c;
     d = P.doc();
     p = d.pages[d.cur];
     c = $("slcount");
     if (c) {
-      c.textContent = ((p && p.sl)) ? (((((("Slide " + ((d.cur + 1)))) + " of ")) + d.pages.length)) : "";
+      c.textContent = (p && p.sl) ? ((("Slide " + ((d.cur + 1))) + " of ") + d.pages.length) : "";
     }
   }
-  setInterval(_cba70j_27, 400);
-  function _cba70j_28(e) {
-    if (((e.key === "F5")) && document.body.classList.contains("sl")) {
+  setInterval(every, 400);
+  function on_keydown(e) {
+    if ((e.key === "F5") && document.body.classList.contains("sl")) {
       e.preventDefault();
       start();
     }
   }
-  document.addEventListener("keydown", _cba70j_28);
-  function _cba70j_29() {
+  document.addEventListener("keydown", on_keydown);
+  function fn_5() {
     bgPanel($("slbg"));
   }
-  function _cba70j_30() {
+  function fn_6() {
     addPanel($("sladd"));
   }
-  window.PallySlides = {present: start, addSlide: addSlide, background: _cba70j_29, add: _cba70j_30};
+  window.PallySlides = {present: start, addSlide: addSlide, background: fn_5, add: fn_6};
 })();

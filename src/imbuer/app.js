@@ -2,10 +2,10 @@
 let keydownDefinitions, BOOK_KEY, LEGACY_KEY, PREFS_KEY, DEF_W, DEF_H, HDR_H, ROWHDR_W, MAX_ROWS, MAX_COLS, REF_COLORS, book, prefs, calc, firstVisit, MONTHS_SHORT, MONTHS_LONG, DAYS_LONG, FORMATS, layout, cellEls, colHdrEls, rowHdrEls, filterHidden, LIM_MIN_R, LIM_MIN_C, limCur, limBusy, curFreezeShift, fitQueued, undoStack, redoStack, sel, extras, mode, drag, lastActRect, lastHdr, lastDragRange, edit, pointRef, tabStartCol, autoScrollTimer, lastPointer, SERIES_LISTS;
 function playAeroClickSound(frequency = 600, duration = 0.08) {
   try {
-    if (((((((typeof prefs)) !== "undefined")) && prefs)) && ((!prefs.sound))) {
+    if ((((typeof prefs) !== "undefined") && prefs) && (!prefs.sound)) {
       return;
     }
-    const ctx = window.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = window.audioCtx || new ((window.AudioContext || window.webkitAudioContext))();
     if (!window.audioCtx) {
       window.audioCtx = ctx;
     }
@@ -33,7 +33,7 @@ function getColumnName(colIndex) {
   let name;
   name = "";
   while (colIndex >= 0) {
-    name = String.fromCharCode((((colIndex % 26)) + 65)) + name;
+    name = String.fromCharCode(((colIndex % 26) + 65)) + name;
     colIndex = Math.floor((colIndex / 26)) - 1;
   }
   return name;
@@ -44,7 +44,7 @@ function parseCellId(cellId) {
   rowMatch = parseInt(cellId.match(/\d+/)[0]);
   let colIdx = 0;
   for (let i = 0; i < colMatch.length; i += 1) {
-    colIdx = ((colIdx * 26)) + ((colMatch.charCodeAt(i) - 64));
+    colIdx = (colIdx * 26) + ((colMatch.charCodeAt(i) - 64));
   }
   return {col: (colIdx - 1), row: rowMatch};
 }
@@ -55,54 +55,55 @@ function escapeHtml(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function applyKeydownFormatting(text) {
-  let PH, PH_RE, kept, stash, html, escMarks;
+  let PH, PH_RE, kept, html, escMarks;
   if (!text) {
     return "";
   }
   PH = (i) => `${i}`;
   PH_RE = /(\d+)/g;
   kept = [];
-  const _cbw2hi_1 = (html) => {
+  function stash(html) {
     kept.push(html);
     return PH((kept.length - 1));
-  };
-  stash = _cbw2hi_1;
-  const _cbw2hi_2 = (m, inner) => {
+  }
+  function replace_m(m, inner) {
     let safe;
     safe = inner.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     return stash(`<span class="spark-text">${safe}</span>`);
-  };
-  html = text.toString().replace(/(?<!\+\+[A-Z]{1,2})&&([\s\S]*?)(?<!\+\+[A-Z]{1,2})&&/g, _cbw2hi_2);
+  }
+  html = text.toString().replace(/(?<!\+\+[A-Z]{1,2})&&([\s\S]*?)(?<!\+\+[A-Z]{1,2})&&/g, replace_m);
   html = html.replace(/<span class="[^"<>]*">[^<]*?<\/span>/g, stash);
   html = html.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const _cbw2hi_3 = (line) => {
+  function map_line(line) {
     let lp, marker;
     lp = /^(\s*)(#{1,6}|#=|\*)\s+(\S.*)$/.exec(line);
     if (!lp) {
       return line;
     }
     if (lp[2] === "*") {
-      return ((((lp[1] + "<span class=\"bulleted-list\">")) + lp[3])) + "</span>";
+      return ((lp[1] + "<span class=\"bulleted-list\">") + lp[3]) + "</span>";
     }
-    marker = ((lp[2] === "#=")) ? "~MH~" : (((("~H" + lp[2].length)) + "~"));
-    return ((((lp[1] + marker)) + lp[3])) + marker;
-  };
-  html = html.split("\n").map(_cbw2hi_3).join("\n");
+    marker = (lp[2] === "#=") ? "~MH~" : (("~H" + lp[2].length) + "~");
+    return ((lp[1] + marker) + lp[3]) + marker;
+  }
+  html = html.split("\n").map(map_line).join("\n");
   escMarks = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const _cbw2hi_4 = (def_) => {
-    const o = def_._o || (def_._o = escMarks(def_.open)), c = def_._c || (def_._c = escMarks(def_.close));
-    if (html.indexOf(o) === ((-1))) {
+  function each_def(def_) {
+    let o, c, regex_;
+    o = def_._o || (def_._o = escMarks(def_.open));
+    c = def_._c || (def_._c = escMarks(def_.close));
+    if (html.indexOf(o) === (-1)) {
       return;
     }
-    const regex_ = def_._re || (def_._re = new RegExp(escapeRegExp(o) + '(.*?)' + escapeRegExp(c), 'g'));
+    regex_ = def_._re || (def_._re = new RegExp(((escapeRegExp(o) + "(.*?)") + escapeRegExp(c)), "g"));
     regex_.lastIndex = 0;
     if (def_.className) {
       html = html.replace(regex_, `<span class="${def_.className}">$1</span>`);
     } else if (def_.tagName) {
       html = html.replace(regex_, `<${def_.tagName}>$1</${def_.tagName}>`);
     }
-  };
-  keydownDefinitions.forEach(_cbw2hi_4);
+  }
+  keydownDefinitions.forEach(each_def);
   html = html.replace(PH_RE, (m, i) => kept[(+i)]);
   return html;
 }
@@ -141,12 +142,12 @@ function fixSheet(s) {
   let d;
   d = newSheet((s.name || "Sheet"));
   for (let k of Object.keys(d)) {
-    if (((s[k] === undefined)) || ((((((s[k] === null)) && ((k !== "filter")))) && ((k !== "tabColor"))))) {
+    if ((s[k] === undefined) || (((s[k] === null) && (k !== "filter")) && (k !== "tabColor"))) {
       s[k] = d[k];
     }
   }
-  s.rows = Math.max(1, Math.min(MAX_ROWS, (((s.rows | 0)) || 100)));
-  s.cols = Math.max(1, Math.min(MAX_COLS, (((s.cols | 0)) || 26)));
+  s.rows = Math.max(1, Math.min(MAX_ROWS, ((s.rows | 0) || 100)));
+  s.cols = Math.max(1, Math.min(MAX_COLS, ((s.cols | 0) || 26)));
   return s;
 }
 function sh() {
@@ -166,7 +167,7 @@ function persistSheets() {
 }
 function saveNow() {
   try {
-    if (((typeof localStorage)) === "undefined") {
+    if ((typeof localStorage) === "undefined") {
       return;
     }
     localStorage.setItem(BOOK_KEY, JSON.stringify(book));
@@ -189,21 +190,21 @@ function migrateLegacy(doc) {
   let b, s;
   b = newBook();
   s = b.sheets[0];
-  if (doc.cellData && ((((typeof doc.cellData)) === "object"))) {
+  if (doc.cellData && ((typeof doc.cellData) === "object")) {
     for (let k of Object.keys(doc.cellData)) {
-      if (/^[A-Z]+\d+$/.test(k) && ((doc.cellData[k] !== ""))) {
+      if (/^[A-Z]+\d+$/.test(k) && (doc.cellData[k] !== "")) {
         s.data[k] = String(doc.cellData[k]);
       }
     }
   }
-  if (doc.cellStyles && ((((typeof doc.cellStyles)) === "object"))) {
+  if (doc.cellStyles && ((typeof doc.cellStyles) === "object")) {
     for (let k of Object.keys(doc.cellStyles)) {
       const o = doc.cellStyles[k] || {};
       const st = {};
-      if (o.bg && ((o.bg.toLowerCase() !== "#ffffff"))) {
+      if (o.bg && (o.bg.toLowerCase() !== "#ffffff")) {
         st.fill = o.bg;
       }
-      if (o.border && ((o.border.toLowerCase() !== "#cbd5e1"))) {
+      if (o.border && (o.border.toLowerCase() !== "#cbd5e1")) {
         st.bt = st.bb = st.bl = st.br = "thin " + o.border;
       }
       if (Object.keys(st).length) {
@@ -223,12 +224,12 @@ firstVisit = false;
 function restoreSheets() {
   book = null;
   try {
-    if (((typeof localStorage)) !== "undefined") {
-      firstVisit = ((!localStorage.getItem(BOOK_KEY))) && ((!localStorage.getItem(LEGACY_KEY)));
+    if ((typeof localStorage) !== "undefined") {
+      firstVisit = (!localStorage.getItem(BOOK_KEY)) && (!localStorage.getItem(LEGACY_KEY));
       const raw = localStorage.getItem(BOOK_KEY);
       if (raw) {
         const b = JSON.parse(raw);
-        if (((b && Array.isArray(b.sheets))) && b.sheets.length) {
+        if ((b && Array.isArray(b.sheets)) && b.sheets.length) {
           b.sheets.forEach(fixSheet);
           b.active = Math.max(0, Math.min((b.sheets.length - 1), (b.active | 0)));
           b.name = b.name || "Book1";
@@ -259,27 +260,27 @@ function restoreSheets() {
 }
 function valueAt(r, c, si) {
   let v;
-  v = ((calc.values[(((si === undefined)) ? book.active : si)] || {}))[idOf(r, c)];
-  return ((v === undefined)) ? null : v;
+  v = ((calc.values[((si === undefined) ? book.active : si)] || {}))[idOf(r, c)];
+  return (v === undefined) ? null : v;
 }
 function isErrVal(v) {
-  return ((((!((!v)))) && ((((typeof v)) === "object")))) && ((((typeof v.code)) === "string"));
+  return ((!(!v)) && ((typeof v) === "object")) && ((typeof v.code) === "string");
 }
 function plainValue(v) {
   return isErrVal(v) ? v.code : v;
 }
 function fmtGeneral(n) {
   let abs, s;
-  if (Number.isInteger(n) && ((Math.abs(n) < 1e11))) {
+  if (Number.isInteger(n) && (Math.abs(n) < 1e11)) {
     return String(n);
   }
   abs = Math.abs(n);
-  if (((abs !== 0)) && ((((abs >= 1e11)) || ((abs < 1e-9))))) {
+  if ((abs !== 0) && (((abs >= 1e11) || (abs < 1e-9)))) {
     return n.toExponential(5).replace(/\.?0+e/, "E").replace("E+", "E+").replace(/e/, "E");
   }
   s = String(parseFloat(n.toPrecision(10)));
   if (s.length > 11) {
-    const intLen = String(Math.trunc(abs)).length + ((((n < 0)) ? 1 : 0));
+    const intLen = String(Math.trunc(abs)).length + (((n < 0) ? 1 : 0));
     s = String(parseFloat(n.toFixed(Math.max(0, (10 - intLen)))));
   }
   return s;
@@ -296,7 +297,7 @@ DAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "
 FORMATS = {general: {label: "General", sample: "Abc 123"}, number: {label: "Number", sample: "1234.00", dec: 2}, currency: {label: "Currency", sample: "$1,234.00", dec: 2}, accounting: {label: "Accounting", sample: "$ 1,234.00", dec: 2}, date: {label: "Short Date", sample: "10/18/2026"}, longdate: {label: "Long Date", sample: "Sunday, October 18, 2026"}, time: {label: "Time", sample: "2:30:00 PM"}, percent: {label: "Percentage", sample: "12.34%", dec: 2}, comma: {label: "Comma", sample: "1,234.00", dec: 2}, fraction: {label: "Fraction", sample: "1 1/4"}, scientific: {label: "Scientific", sample: "1.23E+03", dec: 2}, text: {label: "Text", sample: "Abc"}};
 function fmtFraction(n) {
   let sign, whole, frac, best, err;
-  sign = ((n < 0)) ? "-" : "";
+  sign = (n < 0) ? "-" : "";
   n = Math.abs(n);
   whole = Math.floor(n);
   frac = n - whole;
@@ -307,8 +308,8 @@ function fmtFraction(n) {
   err = 1;
   for (let d = 1; d <= 16; d += 1) {
     const nu = Math.round((frac * d));
-    const e = Math.abs((frac - ((nu / d))));
-    if (e < ((err - 1e-12))) {
+    const e = Math.abs((frac - (nu / d)));
+    if (e < (err - 1e-12)) {
       err = e;
       best = [nu, d];
     }
@@ -319,35 +320,35 @@ function fmtFraction(n) {
   if (best[0] === best[1]) {
     return sign + ((whole + 1));
   }
-  return ((((((sign + ((whole ? ((whole + " ")) : "")))) + best[0])) + "/")) + best[1];
+  return (((sign + ((whole ? (whole + " ") : ""))) + best[0]) + "/") + best[1];
 }
 function formatValue(v, st, hint) {
   let fmt, dec;
-  if (((v === null)) || ((v === undefined))) {
+  if ((v === null) || (v === undefined)) {
     return "";
   }
   if (isErrVal(v)) {
     return v.code;
   }
-  if (((typeof v)) === "boolean") {
+  if ((typeof v) === "boolean") {
     return v ? "TRUE" : "FALSE";
   }
-  if (((typeof v)) !== "number") {
+  if ((typeof v) !== "number") {
     return String(v);
   }
-  fmt = ((((st && st.fmt)) || hint)) || "general";
-  dec = ((st && ((st.dec !== undefined)))) ? st.dec : ((((FORMATS[fmt] && ((FORMATS[fmt].dec !== undefined)))) ? FORMATS[fmt].dec : 2));
+  fmt = ((st && st.fmt) || hint) || "general";
+  dec = (st && (st.dec !== undefined)) ? st.dec : (((FORMATS[fmt] && (FORMATS[fmt].dec !== undefined)) ? FORMATS[fmt].dec : 2));
   switch (fmt) {
     case "number":
-      return ((((v < 0)) ? "-" : "")) + ((((st && st.sep)) ? withCommas(Math.abs(v).toFixed(dec)) : Math.abs(v).toFixed(dec)));
+      return (((v < 0) ? "-" : "")) + (((st && st.sep) ? withCommas(Math.abs(v).toFixed(dec)) : Math.abs(v).toFixed(dec)));
     case "currency":
-      return ((((((v < 0)) ? "-" : "")) + "$")) + withCommas(Math.abs(v).toFixed(dec));
+      return ((((v < 0) ? "-" : "")) + "$") + withCommas(Math.abs(v).toFixed(dec));
     case "accounting":
-      return ((v < 0)) ? (((("$ (" + withCommas(Math.abs(v).toFixed(dec)))) + ")")) : ((((v === 0)) ? "$ -" : (("$ " + withCommas(v.toFixed(dec))))));
+      return (v < 0) ? (("$ (" + withCommas(Math.abs(v).toFixed(dec))) + ")") : (((v === 0) ? "$ -" : ("$ " + withCommas(v.toFixed(dec)))));
     case "percent":
-      return ((v * 100)).toFixed((((st && ((st.dec !== undefined)))) ? st.dec : 0)) + "%";
+      return ((v * 100)).toFixed(((st && (st.dec !== undefined)) ? st.dec : 0)) + "%";
     case "comma":
-      return ((((v < 0)) ? "-" : "")) + withCommas(Math.abs(v).toFixed(dec));
+      return (((v < 0) ? "-" : "")) + withCommas(Math.abs(v).toFixed(dec));
     case "scientific":
       return v.toExponential(dec).replace("e", "E").replace(/E(\d)/, "E+$1");
     case "fraction":
@@ -357,18 +358,28 @@ function formatValue(v, st, hint) {
     case "time":
     case "datetime":
       {
-            const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v * 86400000));
-            if (isNaN(d.getTime())) return '#####';
-            const time = () => {
-                const h = d.getUTCHours();
-                return ((h + 11) % 12 + 1) + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ':' + String(d.getUTCSeconds()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
-            };
-            const short = (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '/' + d.getUTCFullYear();
-            if (fmt === 'date') return short;
-            if (fmt === 'longdate') return DAYS_LONG[d.getUTCDay()] + ', ' + MONTHS_LONG[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear();
-            if (fmt === 'time') return time();
-            return short + ' ' + time().replace(/:\d\d (AM|PM)$/, ' $1');
+        const d = new Date((Date.UTC(1899, 11, 30) + Math.round((v * 86400000))));
+        if (isNaN(d.getTime())) {
+          return "#####";
         }
+        function fn_2() {
+          let h;
+          h = d.getUTCHours();
+          return ((((((((h + 11)) % 12) + 1) + ":") + String(d.getUTCMinutes()).padStart(2, "0")) + ":") + String(d.getUTCSeconds()).padStart(2, "0")) + (((h < 12) ? " AM" : " PM"));
+        }
+        const time = fn_2;
+        const short = ((((d.getUTCMonth() + 1) + "/") + d.getUTCDate()) + "/") + d.getUTCFullYear();
+        if (fmt === "date") {
+          return short;
+        }
+        if (fmt === "longdate") {
+          return (((((DAYS_LONG[d.getUTCDay()] + ", ") + MONTHS_LONG[d.getUTCMonth()]) + " ") + d.getUTCDate()) + ", ") + d.getUTCFullYear();
+        }
+        if (fmt === "time") {
+          return time();
+        }
+        return (short + " ") + time().replace(/:\d\d (AM|PM)$/, " $1");
+      }
     case "text":
       return fmtGeneral(v);
     default:
@@ -377,20 +388,20 @@ function formatValue(v, st, hint) {
 }
 function displayText(r, c, si) {
   let s, id, raw, st, hint;
-  s = ((si === undefined)) ? sh() : book.sheets[si];
+  s = (si === undefined) ? sh() : book.sheets[si];
   id = idOf(r, c);
   raw = s.data[id];
-  if (((raw === undefined)) || ((raw === ""))) {
+  if ((raw === undefined) || (raw === "")) {
     return "";
   }
-  if (prefs.showFormulas && ((String(raw)[0] === "="))) {
+  if (prefs.showFormulas && (String(raw)[0] === "=")) {
     return String(raw);
   }
   st = s.styles[id];
-  if (st && ((st.fmt === "text"))) {
+  if (st && (st.fmt === "text")) {
     return String(raw).replace(/^'/, "");
   }
-  hint = ((calc.hints[(((si === undefined)) ? book.active : si)] || {}))[id];
+  hint = ((calc.hints[((si === undefined) ? book.active : si)] || {}))[id];
   return formatValue(valueAt(r, c, si), st, hint);
 }
 layout = {colX: [0], rowY: [0, 0]};
@@ -406,19 +417,19 @@ LIM_MIN_C = 6;
 limCur = null;
 limBusy = false;
 function limitedOn() {
-  return !((!prefs.limited));
+  return !(!prefs.limited);
 }
 function lastCol() {
-  return limCur ? ((limCur.c - 1)) : ((sh().cols - 1));
+  return limCur ? (limCur.c - 1) : (sh().cols - 1);
 }
 function lastRow() {
   return limCur ? limCur.r : sh().rows;
 }
 function limExtent(s) {
-  let mr, mc, eat;
+  let mr, mc;
   mr = 0;
   mc = -1;
-  const _cbw2hi_5 = (o) => {
+  function eat(o) {
     for (let k in o) {
       const m = /^([A-Z]+)(\d+)$/.exec(k);
       if (!m) {
@@ -433,8 +444,7 @@ function limExtent(s) {
         mc = c;
       }
     }
-  };
-  eat = _cbw2hi_5;
+  }
   eat(s.data);
   eat(s.notes);
   return {r: Math.min(s.rows, Math.max(LIM_MIN_R, (mr + 2), (s.limR || 0))), c: Math.min(s.cols, Math.max(LIM_MIN_C, (mc + 2), (s.limC || 0)))};
@@ -443,16 +453,16 @@ function colIdx(name) {
   let i;
   i = 0;
   for (let ch of name) {
-    i = ((((i * 26)) + ch.charCodeAt(0))) - 64;
+    i = ((i * 26) + ch.charCodeAt(0)) - 64;
   }
   return i - 1;
 }
 function colHidden(c) {
-  return !((!((sh().hiddenCols[c] || ((limCur && ((c >= limCur.c))))))));
+  return !(!((sh().hiddenCols[c] || (limCur && (c >= limCur.c)))));
 }
 function limReveal(r, c) {
   let s, grew;
-  if (((!limitedOn())) || ((!limCur))) {
+  if ((!limitedOn()) || (!limCur)) {
     return false;
   }
   s = sh();
@@ -500,15 +510,15 @@ function limGrow(kind) {
 function colWidth(c) {
   let s;
   s = sh();
-  return ((s.hiddenCols[c] || ((limCur && ((c >= limCur.c)))))) ? 0 : ((s.colW[c] || DEF_W));
+  return (s.hiddenCols[c] || (limCur && (c >= limCur.c))) ? 0 : (s.colW[c] || DEF_W);
 }
 function rowHeight(r) {
   let s;
   s = sh();
-  return ((((s.hiddenRows[r] || filterHidden[r])) || ((limCur && ((r > limCur.r)))))) ? 0 : ((s.rowH[r] || DEF_H));
+  return ((s.hiddenRows[r] || filterHidden[r]) || (limCur && (r > limCur.r))) ? 0 : (s.rowH[r] || DEF_H);
 }
 function isRowHidden(r) {
-  return !((!((((sh().hiddenRows[r] || filterHidden[r])) || ((limCur && ((r > limCur.r))))))));
+  return !(!(((sh().hiddenRows[r] || filterHidden[r]) || (limCur && (r > limCur.r)))));
 }
 function hdrW() {
   return prefs.headings ? Math.round((ROWHDR_W * zf())) : 0;
@@ -545,9 +555,9 @@ function cellRect(r, c) {
   sc = scroller();
   if (sc) {
     if (isStuckRow(r)) {
-      y = ((f.table ? Math.max(y, (sc.scrollTop + layout.rowY[1])) : ((y + sc.scrollTop)))) - curFreezeShift;
+      y = ((f.table ? Math.max(y, (sc.scrollTop + layout.rowY[1])) : (y + sc.scrollTop))) - curFreezeShift;
     }
-    if (f.c && ((c < f.c))) {
+    if (f.c && (c < f.c)) {
       x += sc.scrollLeft;
     }
   }
@@ -557,7 +567,7 @@ function rangeRect(R) {
   let a, b;
   a = cellRect(R.r0, R.c0);
   b = cellRect(R.r1, R.c1);
-  return {x: a.x, y: a.y, w: Math.max(0, (((b.x + b.w)) - a.x)), h: Math.max(0, (((b.y + b.h)) - a.y))};
+  return {x: a.x, y: a.y, w: Math.max(0, ((b.x + b.w) - a.x)), h: Math.max(0, ((b.y + b.h) - a.y))};
 }
 function cellAtPoint(clientX, clientY) {
   let sc, box, s, vx, vy, x, y, L, c, r;
@@ -568,28 +578,28 @@ function cellAtPoint(clientX, clientY) {
   vy = clientY - box.top;
   x = vx + sc.scrollLeft;
   y = vy + sc.scrollTop;
-  if (s.freeze.c && ((vx < layout.colX[s.freeze.c]))) {
+  if (s.freeze.c && (vx < layout.colX[s.freeze.c])) {
     x = vx;
   }
-  if (((s.freeze.r && ((!s.freeze.table)))) && ((vy < ((layout.rowY[(s.freeze.r + 1)] - curFreezeShift))))) {
+  if ((s.freeze.r && (!s.freeze.table)) && (vy < (layout.rowY[(s.freeze.r + 1)] - curFreezeShift))) {
     y = vy + curFreezeShift;
   } else if (s.freeze.r && s.freeze.table) {
     const top = Math.max((layout.rowY[s.freeze.r] - sc.scrollTop), layout.rowY[1]) - curFreezeShift;
     const hh = layout.rowY[(s.freeze.r + 1)] - layout.rowY[s.freeze.r];
-    if (((vy >= top)) && ((vy < ((top + hh))))) {
+    if ((vy >= top) && (vy < (top + hh))) {
       y = layout.rowY[s.freeze.r] + 1;
     }
   }
   L = layout;
   c = 0;
-  while (((c < ((s.cols - 1)))) && ((L.colX[(c + 1)] <= x))) {
+  while ((c < (s.cols - 1)) && (L.colX[(c + 1)] <= x)) {
     c += 1;
   }
   r = 1;
-  while (((r < s.rows)) && ((L.rowY[(r + 1)] <= y))) {
+  while ((r < s.rows) && (L.rowY[(r + 1)] <= y)) {
     r += 1;
   }
-  while (((c > 0)) && ((colWidth(c) === 0))) {
+  while ((c > 0) && (colWidth(c) === 0)) {
     c -= 1;
   }
   return {r: r, c: c};
@@ -598,7 +608,7 @@ curFreezeShift = 0;
 function isStuckRow(r) {
   let f;
   f = sh().freeze;
-  return !((!((f.r && ((f.table ? ((r === f.r)) : ((r <= f.r))))))));
+  return !(!((f.r && ((f.table ? (r === f.r) : (r <= f.r))))));
 }
 function stickTop(r) {
   return sh().freeze.table ? layout.rowY[1] : layout.rowY[r];
@@ -608,7 +618,7 @@ function tableEndRow(s) {
   f = s.freeze.r;
   rows = new Set();
   for (let k in s.data) {
-    if (((s.data[k] === "")) || ((s.data[k] == null))) {
+    if ((s.data[k] === "") || (s.data[k] == null)) {
       continue;
     }
     const m = /^[A-Z]+(\d+)$/.exec(k);
@@ -630,7 +640,7 @@ function calcFreezeShift() {
   s = sh();
   f = s.freeze;
   sc = scroller();
-  if (((((((!sc)) || ((!f.r)))) || ((!f.table)))) || ((!layout))) {
+  if ((((!sc) || (!f.r)) || (!f.table)) || (!layout)) {
     return 0;
   }
   end = tableEndRow(s);
@@ -672,7 +682,7 @@ function stickyStyle(r, c) {
   f = sh().freeze;
   css = "";
   fr = isStuckRow(r);
-  fc = f.c && ((c < f.c));
+  fc = f.c && (c < f.c);
   if (fr) {
     css += `position:sticky;top:${stickTop(r)}px;z-index:${(fc ? 4 : 3)};`;
   }
@@ -701,17 +711,17 @@ function initGrid() {
   for (let c = 0; c < s.cols; c += 1) {
     cols += `<col style="width:${(L.colX[(c + 1)] - L.colX[c])}px">`;
   }
-  if (limCur && ((limCur.c < MAX_COLS))) {
+  if (limCur && (limCur.c < MAX_COLS)) {
     cols += "<col style=\"width:34px\">";
   }
   colgroup.innerHTML = cols;
-  table.style.width = ((L.colX[s.cols] + ((((limCur && ((limCur.c < MAX_COLS)))) ? 34 : 0)))) + "px";
+  table.style.width = (L.colX[s.cols] + (((limCur && (limCur.c < MAX_COLS)) ? 34 : 0))) + "px";
   table.style.setProperty("--z", zf());
   head = "<th class=\"corner\" title=\"Select all\"><span class=\"corner-tri\"></span></th>";
   for (let c = 0; c < s.cols; c += 1) {
     head += (((((((("<th class=\"ch" + String((colHidden(c) ? " hc" : ""))) + "\" data-c=\"") + String(c)) + "\"><span>") + String(getColumnName(c))) + "</span><i class=\"rz rz-c\" data-c=\"") + String(c)) + "\"></i></th>");
   }
-  if (limCur && ((limCur.c < MAX_COLS))) {
+  if (limCur && (limCur.c < MAX_COLS)) {
     head += "<th class=\"addc\" title=\"Add a column\">+</th>";
   }
   headRow = document.getElementById("table-header-row");
@@ -720,7 +730,7 @@ function initGrid() {
   body = "";
   for (let r = 1; r <= s.rows; r += 1) {
     const h = L.rowY[(r + 1)] - L.rowY[r];
-    body += (((((((((((((("<tr data-r=\"" + String(r)) + "\" style=\"height:") + String(h)) + "px;--rh:") + String(h)) + "px\"") + String((((h === 0)) ? " class=\"hr\"" : ""))) + "><th class=\"rh\" data-r=\"") + String(r)) + "\">") + String(r)) + "<i class=\"rz rz-r\" data-r=\"") + String(r)) + "\"></i></th>");
+    body += (((((((((((((("<tr data-r=\"" + String(r)) + "\" style=\"height:") + String(h)) + "px;--rh:") + String(h)) + "px\"") + String(((h === 0) ? " class=\"hr\"" : ""))) + "><th class=\"rh\" data-r=\"") + String(r)) + "\">") + String(r)) + "<i class=\"rz rz-r\" data-r=\"") + String(r)) + "\"></i></th>");
     for (let c = 0; c < s.cols; c += 1) {
       body += (((((("<td data-r=\"" + String(r)) + "\" data-c=\"") + String(c)) + "\"") + String((colHidden(c) ? " class=\"hc\"" : ""))) + "></td>");
     }
@@ -745,7 +755,7 @@ function initGrid() {
   if (oldFoot) {
     oldFoot.remove();
   }
-  if (limCur && ((limCur.r < MAX_ROWS))) {
+  if (limCur && (limCur.r < MAX_ROWS)) {
     const foot = document.createElement("tfoot");
     foot.innerHTML = "<tr class=\"addr-row\"><th class=\"rh addr\" title=\"Add a row\">+</th></tr>";
     table.appendChild(foot);
@@ -756,10 +766,10 @@ function initGrid() {
     addc.addEventListener("click", () => limGrow("c"));
   }
   applyFreezeChrome();
-  document.getElementById("grid-inner").style.width = ((L.colX[s.cols] + ((((limCur && ((limCur.c < MAX_COLS)))) ? 34 : 0)))) + "px";
-  document.getElementById("grid-inner").style.height = ((L.rowY[(s.rows + 1)] + ((((limCur && ((limCur.r < MAX_ROWS)))) ? 30 : 0)))) + "px";
+  document.getElementById("grid-inner").style.width = (L.colX[s.cols] + (((limCur && (limCur.c < MAX_COLS)) ? 34 : 0))) + "px";
+  document.getElementById("grid-inner").style.height = (L.rowY[(s.rows + 1)] + (((limCur && (limCur.r < MAX_ROWS)) ? 30 : 0))) + "px";
   renderAll(false);
-  if (((typeof renderCharts)) === "function") {
+  if ((typeof renderCharts) === "function") {
     renderCharts(false);
   }
   drawSel({animate: false});
@@ -772,14 +782,14 @@ function applyFreezeChrome() {
     const th = colHdrEls[c];
     th.style.left = "";
     th.style.zIndex = "";
-    if (f.c && ((c < f.c))) {
+    if (f.c && (c < f.c)) {
       th.style.left = layout.colX[c] + "px";
       th.style.zIndex = 9;
       th.classList.add("frz");
     } else {
       th.classList.remove("frz");
     }
-    th.classList.toggle("frz-edge", (((!((!f.c)))) && ((c === ((f.c - 1))))));
+    th.classList.toggle("frz-edge", ((!(!f.c)) && (c === (f.c - 1))));
   }
   for (let r = 1; r < rowHdrEls.length; r += 1) {
     const th = rowHdrEls[r];
@@ -794,12 +804,12 @@ function applyFreezeChrome() {
       th.style.transform = "";
       th.classList.remove("frz");
     }
-    th.classList.toggle("frz-edge", (((!((!f.r)))) && ((r === f.r))));
+    th.classList.toggle("frz-edge", ((!(!f.r)) && (r === f.r)));
   }
-  document.getElementById("grid").classList.toggle("has-freeze", (!((!((f.r || f.c))))));
+  document.getElementById("grid").classList.toggle("has-freeze", (!(!((f.r || f.c)))));
   cl = document.getElementById("charts-layer");
   if (cl) {
-    cl.classList.toggle("under-freeze", (!((!((f.r || f.c))))));
+    cl.classList.toggle("under-freeze", (!(!((f.r || f.c)))));
   }
 }
 function borderShadow(st, edge) {
@@ -822,18 +832,18 @@ function cellView(r, c) {
   cls = "";
   style = stickyStyle(r, c);
   text = displayText(r, c);
-  cf = ((((typeof cfFor)) === "function")) ? cfFor(r, c, v) : null;
-  fill = ((cf && cf.fill)) || st.fill;
+  cf = ((typeof cfFor) === "function") ? cfFor(r, c, v) : null;
+  fill = (cf && cf.fill) || st.fill;
   if (fill) {
     style += `background:${fill};`;
   }
   if (cf && cf.bar) {
     style += `background-image:${cf.bar};background-repeat:no-repeat;background-position:2px 50%;background-size:${cf.barSize} 72%;`;
   }
-  color = ((cf && cf.color)) || st.color;
-  if (((((((!color)) && fill)) && prefs.dark)) && isLightFill(fill)) {
+  color = (cf && cf.color) || st.color;
+  if ((((!color) && fill) && prefs.dark) && isLightFill(fill)) {
     color = "#1b1b1b";
-  } else if (((((color && prefs.dark)) && ((!((fill && isLightFill(fill))))))) && ((hexLum(color) < 0.45))) {
+  } else if (((color && prefs.dark) && (!((fill && isLightFill(fill))))) && (hexLum(color) < 0.45)) {
     color = liftHex(color);
   }
   if (color) {
@@ -845,7 +855,7 @@ function cellView(r, c) {
   if (st.size) {
     style += `font-size:${((st.size * zf())).toFixed(2)}px;`;
   }
-  if (st.b || ((cf && cf.b))) {
+  if (st.b || (cf && cf.b)) {
     style += "font-weight:700;";
   }
   if (st.i) {
@@ -882,17 +892,17 @@ function cellView(r, c) {
     }
   }
   if (bt) {
-    shadows.unshift((((("inset 0 " + String((((bt.kind === "thick")) ? 2 : 1))) + "px 0 ") + String(bt.color))));
+    shadows.unshift((((("inset 0 " + String(((bt.kind === "thick") ? 2 : 1))) + "px 0 ") + String(bt.color))));
   }
   if (bl) {
-    shadows.unshift((((("inset " + String((((bl.kind === "thick")) ? 2 : 1))) + "px 0 0 ") + String(bl.color))));
+    shadows.unshift((((("inset " + String(((bl.kind === "thick") ? 2 : 1))) + "px 0 0 ") + String(bl.color))));
   }
   if (shadows.length) {
     style += (("box-shadow:" + String(shadows.join(","))) + ";");
   }
   h = st.align;
   if (!h) {
-    h = ((((((typeof v)) === "number")) && ((!prefs.showFormulas)))) ? "right" : ((((((((typeof v)) === "boolean")) || isErrVal(v))) ? "center" : "left"));
+    h = (((typeof v) === "number") && (!prefs.showFormulas)) ? "right" : (((((typeof v) === "boolean") || isErrVal(v)) ? "center" : "left"));
   }
   va = st.valign || "bottom";
   if (st.wrap) {
@@ -912,13 +922,13 @@ function cellView(r, c) {
   }
   inner = "";
   if (st.check) {
-    const on = ((((v === true)) || ((((((typeof v)) === "number")) && ((v !== 0)))))) || ((((((typeof v)) === "string")) && ((v.toUpperCase() === "TRUE"))));
+    const on = ((v === true) || (((typeof v) === "number") && (v !== 0))) || (((typeof v) === "string") && (v.toUpperCase() === "TRUE"));
     inner = (("<span class=\"xcb" + String((on ? " on" : ""))) + "\" data-cb=\"1\"><svg viewBox=\"0 0 16 16\"><path d=\"M3.5 8.5l3 3 6-7\"/></svg></span>");
     h = st.align || "center";
-  } else if (((s.sparks && s.sparks[id])) && ((((typeof sparkSvg)) === "function"))) {
+  } else if ((s.sparks && s.sparks[id]) && ((typeof sparkSvg) === "function")) {
     inner = sparkSvg(s.sparks[id], r, c);
   } else if (text !== "") {
-    const asText = ((((((typeof v)) === "string")) && ((!prefs.showFormulas)))) && ((st.fmt !== "text"));
+    const asText = (((typeof v) === "string") && (!prefs.showFormulas)) && (st.fmt !== "text");
     inner = asText ? applyKeydownFormatting(text) : escapeHtml(text);
     if (cf && cf.icon) {
       inner = `<b class="cf-ico" style="color:${cf.icon.color}">${cf.icon.ch}</b>` + inner;
@@ -927,16 +937,16 @@ function cellView(r, c) {
     inner = `<b class="cf-ico" style="color:${cf.icon.color}">${cf.icon.ch}</b>`;
   }
   spill = false;
-  if (((((inner && ((!st.wrap)))) && ((h === "left")))) && ((((typeof v)) === "string"))) {
+  if (((inner && (!st.wrap)) && (h === "left")) && ((typeof v) === "string")) {
     const next = s.data[idOf(r, (c + 1))];
-    spill = ((((c + 1)) < s.cols)) && ((((next === undefined)) || ((next === ""))));
+    spill = ((c + 1) < s.cols) && (((next === undefined) || (next === "")));
   }
-  indent = st.indent ? `padding-left:${(((((st.indent * 10)) * zf())) + 4)}px;` : "";
+  indent = st.indent ? `padding-left:${(((st.indent * 10) * zf()) + 4)}px;` : "";
   hasChip = /<(span|mark)\b[^>]*\bclass=/.test((inner || ""));
   vaUse = st.valign || ((hasChip ? "middle" : va));
   html = inner ? (((((((((("<div class=\"cv a-" + String(h)) + " v-") + String(vaUse)) + String((spill ? " spill" : ""))) + "\" style=\"") + String(indent)) + "\"><span class=\"ct\">") + String(inner)) + "</span></div>")) : "";
-  if (((((s.filter && ((r === s.filter.r0)))) && ((c >= s.filter.c0)))) && ((c <= s.filter.c1))) {
-    const on = ((s.filter.cols && s.filter.cols[c])) && s.filter.cols[c].length;
+  if (((s.filter && (r === s.filter.r0)) && (c >= s.filter.c0)) && (c <= s.filter.c1)) {
+    const on = (s.filter.cols && s.filter.cols[c]) && s.filter.cols[c].length;
     html += (((((("<button class=\"flt-btn" + String((on ? " on" : ""))) + "\" data-flt=\"") + String(c)) + "\" tabindex=\"-1\" title=\"Filter\"><svg viewBox=\"0 0 16 16\">") + String((on ? "<path d=\"M2.5 3h11l-4.2 5v4.5l-2.6 1V8z\"/>" : "<path d=\"M4 6l4 4 4-4\"/>"))) + "</svg></button>");
     cls += " flt-head";
   }
@@ -949,13 +959,13 @@ function hexLum(hex) {
     return 1;
   }
   n = parseInt(m[1], 16);
-  return ((((((0.299 * ((((n >> 16)) & 255)))) + ((0.587 * ((((n >> 8)) & 255)))))) + ((0.114 * ((n & 255)))))) / 255;
+  return ((((0.299 * (((n >> 16) & 255))) + (0.587 * (((n >> 8) & 255)))) + (0.114 * ((n & 255))))) / 255;
 }
 function liftHex(hex) {
   let n, mix;
   n = parseInt(hex.slice(1), 16);
-  mix = (v) => Math.round((v + ((((255 - v)) * 0.55)))).toString(16).padStart(2, "0");
-  return (((("#" + mix((((n >> 16)) & 255)))) + mix((((n >> 8)) & 255)))) + mix((n & 255));
+  mix = (v) => Math.round((v + (((255 - v)) * 0.55))).toString(16).padStart(2, "0");
+  return (("#" + mix(((n >> 16) & 255))) + mix(((n >> 8) & 255))) + mix((n & 255));
 }
 function isLightFill(fill) {
   if (/gradient/.test(fill)) {
@@ -977,7 +987,7 @@ function renderCell(r, c) {
     return false;
   }
   v = cellView(r, c);
-  sig = ((((((v.html + "\u0001")) + v.cls)) + "\u0001")) + v.style;
+  sig = (((v.html + "\u0001") + v.cls) + "\u0001") + v.style;
   if (td._sig === sig) {
     return false;
   }
@@ -986,7 +996,7 @@ function renderCell(r, c) {
   td.className = v.cls;
   td.style.cssText = v.style;
   td.innerHTML = v.html;
-  if (v.html.indexOf("<span class=\"ct\"><") > ((-1))) {
+  if (v.html.indexOf("<span class=\"ct\"><") > (-1)) {
     queueFit();
   }
   return had;
@@ -997,11 +1007,11 @@ function queueFit() {
     return;
   }
   fitQueued = true;
-  const _cbw2hi_6 = () => {
+  function frame_2() {
     fitQueued = false;
     fitChips();
-  };
-  requestAnimationFrame(_cbw2hi_6);
+  }
+  requestAnimationFrame(frame_2);
 }
 function fitChips() {
   let CH, tds, fits;
@@ -1010,44 +1020,44 @@ function fitChips() {
   if (!tds.length) {
     return;
   }
-  const _cbw2hi_7 = (td) => {
+  function each_td(td) {
     let cv;
     cv = td.querySelector(".cv");
     if (cv) {
       cv.style.setProperty("--fit", "1");
     }
-  };
-  tds.forEach(_cbw2hi_7);
-  const _cbw2hi_8 = (td) => {
+  }
+  tds.forEach(each_td);
+  function map_td(td) {
     let cv, h, room;
     cv = td.querySelector(".cv");
     if (!cv) {
       return 1;
     }
     h = 0;
-    const _cbw2hi_9 = (e) => {
+    function each_e(e) {
       h = Math.max(h, e.getBoundingClientRect().height);
-    };
-    td.querySelectorAll(CH).forEach(_cbw2hi_9);
-    room = cv.getBoundingClientRect().height - ((3 * zf()));
-    return ((((h > room)) && ((h > 0)))) ? Math.max(0.55, (room / h)) : 1;
-  };
-  fits = tds.map(_cbw2hi_8);
-  const _cbw2hi_10 = (td, i) => {
+    }
+    td.querySelectorAll(CH).forEach(each_e);
+    room = cv.getBoundingClientRect().height - (3 * zf());
+    return ((h > room) && (h > 0)) ? Math.max(0.55, (room / h)) : 1;
+  }
+  fits = tds.map(map_td);
+  function each_td_2(td, i) {
     let cv;
     cv = td.querySelector(".cv");
     if (cv) {
       cv.style.setProperty("--fit", String((Math.round((fits[i] * 100)) / 100)));
     }
-  };
-  tds.forEach(_cbw2hi_10);
+  }
+  tds.forEach(each_td_2);
 }
 function renderAll(flash, skipId) {
   let s, changed;
   s = sh();
-  if (limitedOn() && ((!limBusy))) {
+  if (limitedOn() && (!limBusy)) {
     const e = limExtent(s);
-    if (((((!limCur)) || ((e.r !== limCur.r)))) || ((e.c !== limCur.c))) {
+    if (((!limCur) || (e.r !== limCur.r)) || (e.c !== limCur.c)) {
       limBusy = true;
       try {
         initGrid();
@@ -1060,19 +1070,19 @@ function renderAll(flash, skipId) {
   changed = [];
   for (let r = 1; r <= s.rows; r += 1) {
     for (let c = 0; c < s.cols; c += 1) {
-      const was = ((cellEls[r] && cellEls[r][c])) && cellEls[r][c]._sig;
-      if (((renderCell(r, c) && flash)) && ((was !== undefined))) {
+      const was = (cellEls[r] && cellEls[r][c]) && cellEls[r][c]._sig;
+      if ((renderCell(r, c) && flash) && (was !== undefined)) {
         const raw = s.data[idOf(r, c)];
-        if (((((((typeof raw)) === "string")) && ((raw[0] === "=")))) && ((idOf(r, c) !== skipId))) {
+        if ((((typeof raw) === "string") && (raw[0] === "=")) && (idOf(r, c) !== skipId)) {
           changed.push([r, c]);
         }
       }
     }
   }
   if (flash) {
-    changed.slice(0, 200).forEach(([r, c]) => animCell(r, c, 'flash'));
+    changed.slice(0, 200).forEach(([r, c]) => animCell(r, c, "flash"));
   }
-  if (((typeof renderCharts)) === "function") {
+  if ((typeof renderCharts) === "function") {
     renderCharts(false);
   }
 }
@@ -1092,11 +1102,11 @@ function animCell(r, c, name, delay) {
   }
   td.classList.add(("fx-" + name));
   clearTimeout(td._fxT);
-  const _cbw2hi_11 = () => {
+  function later_2() {
     td.classList.remove(("fx-" + name));
     td.style.animationDelay = "";
-  };
-  td._fxT = setTimeout(_cbw2hi_11, (900 + ((delay || 0))));
+  }
+  td._fxT = setTimeout(later_2, (900 + ((delay || 0))));
 }
 function recalc() {
   let sheets;
@@ -1109,7 +1119,7 @@ function recalc() {
       calc = {values: book.sheets.map(() => ({})), hints: book.sheets.map(() => ({}))};
     }
   }
-  if (((typeof cfPrepare)) === "function") {
+  if ((typeof cfPrepare) === "function") {
     cfPrepare();
   }
 }
@@ -1134,8 +1144,8 @@ function pushUndo() {
   updateUndoButtons();
 }
 function updateUndoButtons() {
-  document.querySelectorAll('[data-cmd="undo"]').forEach(b => b.disabled = !undoStack.length);
-  document.querySelectorAll('[data-cmd="redo"]').forEach(b => b.disabled = !redoStack.length);
+  document.querySelectorAll("[data-cmd=\"undo\"]").forEach((b) => (b.disabled = !undoStack.length));
+  document.querySelectorAll("[data-cmd=\"redo\"]").forEach((b) => (b.disabled = !redoStack.length));
 }
 function restoreSnap(snap) {
   let before, beforeData, beforeId, S;
@@ -1155,10 +1165,12 @@ function restoreSnap(snap) {
     const keys = new Set([...Object.keys(beforeData), ...Object.keys(now)]);
     let n = 0;
     for (let k of keys) {
-      if (beforeData[k] !== now[k] && n++ < 300) {
-                const p = rcOf(k);
-                if (p.r <= sh().rows && p.c < sh().cols) animCell(p.r, p.c, 'pop');
-            }
+      if ((beforeData[k] !== now[k]) && (((n++)) < 300)) {
+        const p = rcOf(k);
+        if ((p.r <= sh().rows) && (p.c < sh().cols)) {
+          animCell(p.r, p.c, "pop");
+        }
+      }
     }
   }
   drawSel({scroll: true});
@@ -1214,16 +1226,16 @@ function allRanges() {
   return [rng(), ...extras];
 }
 function rangeSize(R) {
-  return ((((R.r1 - R.r0)) + 1)) * ((((R.c1 - R.c0)) + 1));
+  return (((R.r1 - R.r0) + 1)) * (((R.c1 - R.c0) + 1));
 }
 function inRange(R, r, c) {
-  return ((((((r >= R.r0)) && ((r <= R.r1)))) && ((c >= R.c0)))) && ((c <= R.c1));
+  return (((r >= R.r0) && (r <= R.r1)) && (c >= R.c0)) && (c <= R.c1);
 }
 function rangeText(R) {
   let a, b;
   a = idOf(R.r0, R.c0);
   b = idOf(R.r1, R.c1);
-  return ((a === b)) ? a : ((((a + ":")) + b));
+  return (a === b) ? a : ((a + ":") + b);
 }
 function clampCell(p) {
   let s;
@@ -1261,10 +1273,10 @@ lastActRect = null;
 lastHdr = {cols: new Set(), rows: new Set()};
 function placeBox(el, R, pad) {
   pad = pad || 0;
-  el.style.left = ((R.x - pad)) + "px";
-  el.style.top = ((R.y - pad)) + "px";
-  el.style.width = Math.max(0, (R.w + ((pad * 2)))) + "px";
-  el.style.height = Math.max(0, (R.h + ((pad * 2)))) + "px";
+  el.style.left = (R.x - pad) + "px";
+  el.style.top = (R.y - pad) + "px";
+  el.style.width = Math.max(0, (R.w + (pad * 2))) + "px";
+  el.style.height = Math.max(0, (R.h + (pad * 2))) + "px";
 }
 function restartAnim(el, cls) {
   if (!prefs.anim) {
@@ -1281,16 +1293,16 @@ function drawSel(opts) {
   if (!ov) {
     return;
   }
-  animate = ((opts.animate !== false)) && prefs.anim;
+  animate = (opts.animate !== false) && prefs.anim;
   ov.classList.toggle("snap", (!animate));
-  ov.classList.toggle("dragging", (!((!((drag && ((((drag.kind === "select")) || ((drag.kind === "hsel"))))))))));
+  ov.classList.toggle("dragging", (!(!((drag && (((drag.kind === "select") || (drag.kind === "hsel"))))))));
   act = document.getElementById("sel-active");
   const range = document.getElementById("sel-range");
   R = rng();
   a = sel.act;
   ar = cellRect(a.r, a.c);
-  moved = ((((((((!lastActRect)) || ((lastActRect.x !== ar.x)))) || ((lastActRect.y !== ar.y)))) || ((lastActRect.w !== ar.w)))) || ((lastActRect.h !== ar.h));
-  if (((((moved && animate)) && lastActRect)) && ((!((drag && ((drag.kind === "select"))))))) {
+  moved = ((((!lastActRect) || (lastActRect.x !== ar.x)) || (lastActRect.y !== ar.y)) || (lastActRect.w !== ar.w)) || (lastActRect.h !== ar.h);
+  if (((moved && animate) && lastActRect) && (!((drag && (drag.kind === "select"))))) {
     const dist = Math.hypot((lastActRect.x - ar.x), (lastActRect.y - ar.y));
     if (dist > 2) {
       const trail = document.createElement("div");
@@ -1298,8 +1310,8 @@ function drawSel(opts) {
       placeBox(trail, lastActRect);
       ov.appendChild(trail);
       removeAfterAnim(trail);
-      ov.style.setProperty("--glide", (Math.min(0.36, (0.16 + ((dist / 3000)))) + "s"));
-      if (dist > ((Math.max(ar.w, ar.h) * 1.6))) {
+      ov.style.setProperty("--glide", (Math.min(0.36, (0.16 + (dist / 3000))) + "s"));
+      if (dist > (Math.max(ar.w, ar.h) * 1.6)) {
         comet(lastActRect, ar, dist);
       }
     }
@@ -1308,7 +1320,7 @@ function drawSel(opts) {
   lastActRect = ar;
   placeBox(act, ar);
   act.hidden = false;
-  multi = ((rangeSize(R) > 1)) || ((extras.length > 0));
+  multi = (rangeSize(R) > 1) || (extras.length > 0);
   act.classList.toggle("in-range", (rangeSize(R) > 1));
   if (multi) {
     const wasHidden = range.hidden;
@@ -1320,7 +1332,7 @@ function drawSel(opts) {
       ov.classList.remove("snap");
     }
     placeBox(range, rangeRect(R));
-    if (((opts.shine && animate)) && ((rangeSize(R) > 1))) {
+    if ((opts.shine && animate) && (rangeSize(R) > 1)) {
       restartAnim(range, "shine");
     }
   } else {
@@ -1331,7 +1343,7 @@ function drawSel(opts) {
   while (ex.children.length > extras.length) {
     ex.lastChild.remove();
   }
-  const _cbw2hi_12 = (E, i) => {
+  function each_E(E, i) {
     let el;
     el = ex.children[i];
     if (!el) {
@@ -1343,19 +1355,19 @@ function drawSel(opts) {
       }
     }
     placeBox(el, rangeRect(E));
-  };
-  extras.forEach(_cbw2hi_12);
+  }
+  extras.forEach(each_E);
   rr = rangeRect(R);
   fh = document.getElementById("fill-handle");
-  fh.hidden = ((mode !== "ready")) || ((extras.length > 0));
-  fh.style.left = ((((rr.x + rr.w)) - 4)) + "px";
-  fh.style.top = ((((rr.y + rr.h)) - 4)) + "px";
+  fh.hidden = (mode !== "ready") || (extras.length > 0);
+  fh.style.left = ((rr.x + rr.w) - 4) + "px";
+  fh.style.top = ((rr.y + rr.h) - 4) + "px";
   edges = document.getElementById("sel-edges");
-  edges.hidden = ((mode !== "ready")) || ((extras.length > 0));
+  edges.hidden = (mode !== "ready") || (extras.length > 0);
   placeBox(edges, rr);
   ants = document.getElementById("copy-ants");
   if (ants && ants._R) {
-    const here = ((ants._sheet === sh().id)) && ((((((typeof clip)) !== "undefined")) && ((clip || ((((((typeof painterApply)) === "function")) && painterApply.pending))))));
+    const here = (ants._sheet === sh().id) && ((((typeof clip) !== "undefined") && ((clip || (((typeof painterApply) === "function") && painterApply.pending)))));
     ants.hidden = !here;
     if (here) {
       placeBox(ants, rangeRect(ants._R), 1);
@@ -1369,23 +1381,23 @@ function drawSel(opts) {
   if (mode === "ready") {
     updateFormulaBar();
   }
-  if (((typeof updateStatus)) === "function") {
+  if ((typeof updateStatus) === "function") {
     updateStatus();
   }
-  if (((typeof syncRibbonState)) === "function") {
+  if ((typeof syncRibbonState) === "function") {
     syncRibbonState();
   }
-  if (((typeof positionEditorSink)) === "function") {
+  if ((typeof positionEditorSink) === "function") {
     positionEditorSink();
   }
 }
 function comet(from_, to, dist) {
   let ov, fx, fy, tx, ty, el;
   ov = document.getElementById("ov");
-  fx = from_.x + ((from_.w / 2));
-  fy = from_.y + ((from_.h / 2));
-  tx = to.x + ((to.w / 2));
-  ty = to.y + ((to.h / 2));
+  fx = from_.x + (from_.w / 2);
+  fy = from_.y + (from_.h / 2);
+  tx = to.x + (to.w / 2);
+  ty = to.y + (to.h / 2);
   el = document.createElement("div");
   el.className = "comet";
   el.style.left = fx + "px";
@@ -1396,12 +1408,12 @@ function comet(from_, to, dist) {
   removeAfterAnim(el);
 }
 function removeAfterAnim(el, backstop) {
-  const _cbw2hi_13 = (e) => {
+  function on_animationend(e) {
     if (e.target === el) {
       el.remove();
     }
-  };
-  el.addEventListener("animationend", _cbw2hi_13);
+  }
+  el.addEventListener("animationend", on_animationend);
   setTimeout(() => el.remove(), (backstop || 3000));
 }
 lastDragRange = null;
@@ -1413,9 +1425,9 @@ function shimmerNewCells(R) {
   }
   P = lastDragRange;
   n = 0;
-  for (let r = R.r0; ((r <= R.r1)) && ((n < 160)); r += 1) {
-    for (let c = R.c0; ((c <= R.c1)) && ((n < 160)); c += 1) {
-      if (((((((P && ((r >= P.r0)))) && ((r <= P.r1)))) && ((c >= P.c0)))) && ((c <= P.c1))) {
+  for (let r = R.r0; (r <= R.r1) && (n < 160); r += 1) {
+    for (let c = R.c0; (c <= R.c1) && (n < 160); c += 1) {
+      if ((((P && (r >= P.r0)) && (r <= P.r1)) && (c >= P.c0)) && (c <= P.c1)) {
         continue;
       }
       const td = cellEls[r] && cellEls[r][c];
@@ -1442,24 +1454,24 @@ function updateHeaders() {
   for (let R of allRanges()) {
     for (let c = R.c0; c <= R.c1; c += 1) {
       cols.add(c);
-      if (((R.r0 === 1)) && ((R.r1 === lastRow()))) {
+      if ((R.r0 === 1) && (R.r1 === lastRow())) {
         fullC.add(c);
       }
     }
     for (let r = R.r0; r <= R.r1; r += 1) {
       rows.add(r);
-      if (((R.c0 === 0)) && ((R.c1 === lastCol()))) {
+      if ((R.c0 === 0) && (R.c1 === lastCol())) {
         fullR.add(r);
       }
     }
   }
   for (let c of lastHdr.cols) {
-    if (((!cols.has(c))) && colHdrEls[c]) {
+    if ((!cols.has(c)) && colHdrEls[c]) {
       colHdrEls[c].classList.remove("on", "full");
     }
   }
   for (let r of lastHdr.rows) {
-    if (((!rows.has(r))) && rowHdrEls[r]) {
+    if ((!rows.has(r)) && rowHdrEls[r]) {
       rowHdrEls[r].classList.remove("on", "full");
     }
   }
@@ -1486,31 +1498,31 @@ function scrollIntoView(r, c) {
   s = sh();
   rect = {x: layout.colX[c], y: layout.rowY[r], w: (layout.colX[(c + 1)] - layout.colX[c]), h: (layout.rowY[(r + 1)] - layout.rowY[r])};
   left = layout.colX[(s.freeze.c || 0)];
-  top = ((s.freeze.table && s.freeze.r)) ? ((((layout.rowY[1] + layout.rowY[(s.freeze.r + 1)])) - layout.rowY[s.freeze.r])) : layout.rowY[(((s.freeze.r || 0)) + 1)];
-  if (!((s.freeze.c && ((c < s.freeze.c))))) {
-    if (((rect.x - left)) < sc.scrollLeft) {
+  top = (s.freeze.table && s.freeze.r) ? ((layout.rowY[1] + layout.rowY[(s.freeze.r + 1)]) - layout.rowY[s.freeze.r]) : layout.rowY[(((s.freeze.r || 0)) + 1)];
+  if (!((s.freeze.c && (c < s.freeze.c)))) {
+    if ((rect.x - left) < sc.scrollLeft) {
       sc.scrollLeft = rect.x - left;
-    } else if (((rect.x + rect.w)) > ((sc.scrollLeft + sc.clientWidth))) {
-      sc.scrollLeft = ((rect.x + rect.w)) - sc.clientWidth;
+    } else if ((rect.x + rect.w) > (sc.scrollLeft + sc.clientWidth)) {
+      sc.scrollLeft = (rect.x + rect.w) - sc.clientWidth;
     }
   }
-  if (((!isStuckRow(r))) && ((!((((s.freeze.r && ((!s.freeze.table)))) && ((r <= s.freeze.r))))))) {
-    if (((rect.y - top)) < sc.scrollTop) {
+  if ((!isStuckRow(r)) && (!(((s.freeze.r && (!s.freeze.table)) && (r <= s.freeze.r))))) {
+    if ((rect.y - top) < sc.scrollTop) {
       sc.scrollTop = rect.y - top;
-    } else if (((rect.y + rect.h)) > ((sc.scrollTop + sc.clientHeight))) {
-      sc.scrollTop = ((rect.y + rect.h)) - sc.clientHeight;
+    } else if ((rect.y + rect.h) > (sc.scrollTop + sc.clientHeight)) {
+      sc.scrollTop = (rect.y + rect.h) - sc.clientHeight;
     }
   }
 }
 function updateNameBox() {
   let nb, R;
   nb = document.getElementById("name-box");
-  if (((!nb)) || ((document.activeElement === nb))) {
+  if ((!nb) || (document.activeElement === nb)) {
     return;
   }
   R = rng();
-  if (((drag && ((drag.kind === "select")))) && ((rangeSize(R) > 1))) {
-    nb.value = ((((((((R.r1 - R.r0)) + 1)) + "R × ")) + ((((R.c1 - R.c0)) + 1)))) + "C";
+  if ((drag && (drag.kind === "select")) && (rangeSize(R) > 1)) {
+    nb.value = ((((R.r1 - R.r0) + 1) + "R × ") + (((R.c1 - R.c0) + 1))) + "C";
   } else {
     nb.value = idOf(sel.act.r, sel.act.c);
   }
@@ -1522,7 +1534,7 @@ function updateFormulaBar() {
     return;
   }
   raw = sh().data[idOf(sel.act.r, sel.act.c)];
-  fi.value = ((raw === undefined)) ? "" : String(raw);
+  fi.value = (raw === undefined) ? "" : String(raw);
   paintHighlight(fi, document.getElementById("fbar-hl"));
 }
 function moveAct(dr, dc, extend) {
@@ -1544,22 +1556,26 @@ function skipHidden(p, dr, dc) {
   let s, guard;
   s = sh();
   guard = 0;
-  while (dr && (s.hiddenRows[p.r] || filterHidden[p.r]) && guard++ < s.rows) {   // (rows the limited grid has not shown yet are not hidden rows: moving onto one shows it)
-        const n = p.r + Math.sign(dr);
-        if (n < 1 || n > s.rows) break;
-        p.r = n;
+  while ((dr && ((s.hiddenRows[p.r] || filterHidden[p.r]))) && (((guard++)) < s.rows)) {
+    const n = p.r + Math.sign(dr);
+    if ((n < 1) || (n > s.rows)) {
+      break;
     }
-  while (dc && s.hiddenCols[p.c] && guard++ < s.cols * 2) {
-        const n = p.c + Math.sign(dc);
-        if (n < 0 || n >= s.cols) break;
-        p.c = n;
+    p.r = n;
+  }
+  while ((dc && s.hiddenCols[p.c]) && (((guard++)) < (s.cols * 2))) {
+    const n = p.c + Math.sign(dc);
+    if ((n < 0) || (n >= s.cols)) {
+      break;
     }
+    p.c = n;
+  }
   return p;
 }
 function cycleInRange(dr, dc) {
   let R;
   R = rng();
-  if (((rangeSize(R) <= 1)) || extras.length) {
+  if ((rangeSize(R) <= 1) || extras.length) {
     moveAct(dr, dc, false);
     return;
   }
@@ -1603,14 +1619,14 @@ function cycleInRange(dr, dc) {
 function hasData(r, c) {
   let v;
   v = sh().data[idOf(r, c)];
-  return ((v !== undefined)) && ((v !== ""));
+  return (v !== undefined) && (v !== "");
 }
 function jumpEdge(dr, dc, extend) {
   let s, from_, inb, nr, nc;
   s = sh();
   from_ = extend ? sel.focus : sel.act;
   let { r, c } = from_;
-  inb = (rr, cc) => (((((((rr >= 1)) && ((rr <= s.rows)))) && ((cc >= 0)))) && ((cc < s.cols)));
+  inb = (rr, cc) => ((((rr >= 1) && (rr <= s.rows)) && (cc >= 0)) && (cc < s.cols));
   nr = r + dr;
   nc = c + dc;
   if (!inb(nr, nc)) {
@@ -1624,7 +1640,7 @@ function jumpEdge(dr, dc, extend) {
   } else {
     r = nr;
     c = nc;
-    while (((inb(r, c) && ((!hasData(r, c))))) && inb((r + dr), (c + dc))) {
+    while ((inb(r, c) && (!hasData(r, c))) && inb((r + dr), (c + dc))) {
       r += dr;
       c += dc;
     }
@@ -1662,21 +1678,49 @@ function currentRegion(r, c) {
   R = {r0: r, r1: r, c0: c, c1: c};
   grew = true;
   guard = 0;
-  while (grew && guard++ < 500) {
-        grew = false;
-        const rowHas = (rr) => { for (let cc = Math.max(0, R.c0 - 1); cc <= Math.min(s.cols - 1, R.c1 + 1); cc++) if (hasData(rr, cc)) return true; return false; };
-        const colHas = (cc) => { for (let rr = Math.max(1, R.r0 - 1); rr <= Math.min(s.rows, R.r1 + 1); rr++) if (hasData(rr, cc)) return true; return false; };
-        if (R.r0 > 1 && rowHas(R.r0 - 1)) { R.r0--; grew = true; }
-        if (R.r1 < s.rows && rowHas(R.r1 + 1)) { R.r1++; grew = true; }
-        if (R.c0 > 0 && colHas(R.c0 - 1)) { R.c0--; grew = true; }
-        if (R.c1 < s.cols - 1 && colHas(R.c1 + 1)) { R.c1++; grew = true; }
+  while (grew && (((guard++)) < 500)) {
+    grew = false;
+    function fn_rr(rr) {
+      for (let cc = Math.max(0, (R.c0 - 1)); cc <= Math.min((s.cols - 1), (R.c1 + 1)); cc += 1) {
+        if (hasData(rr, cc)) {
+          return true;
+        }
+      }
+      return false;
     }
+    const rowHas = fn_rr;
+    function fn_cc(cc) {
+      for (let rr = Math.max(1, (R.r0 - 1)); rr <= Math.min(s.rows, (R.r1 + 1)); rr += 1) {
+        if (hasData(rr, cc)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    const colHas = fn_cc;
+    if ((R.r0 > 1) && rowHas((R.r0 - 1))) {
+      R.r0 -= 1;
+      grew = true;
+    }
+    if ((R.r1 < s.rows) && rowHas((R.r1 + 1))) {
+      R.r1 += 1;
+      grew = true;
+    }
+    if ((R.c0 > 0) && colHas((R.c0 - 1))) {
+      R.c0 -= 1;
+      grew = true;
+    }
+    if ((R.c1 < (s.cols - 1)) && colHas((R.c1 + 1))) {
+      R.c1 += 1;
+      grew = true;
+    }
+  }
   return R;
 }
 function setRaw(s, r, c, val) {
   let id;
   id = idOf(r, c);
-  if (((((val === "")) || ((val === null)))) || ((val === undefined))) {
+  if (((val === "") || (val === null)) || (val === undefined)) {
     delete s.data[id];
   } else {
     s.data[id] = String(val);
@@ -1685,7 +1729,7 @@ function setRaw(s, r, c, val) {
 function autoFormat(s, r, c, val) {
   let id, st, lit, nst;
   id = idOf(r, c);
-  if (((((((typeof val)) !== "string")) || ((val === "")))) || ((val[0] === "="))) {
+  if ((((typeof val) !== "string") || (val === "")) || (val[0] === "=")) {
     return;
   }
   st = s.styles[id];
@@ -1693,7 +1737,7 @@ function autoFormat(s, r, c, val) {
     return;
   }
   lit = FormulaEngine.parseLiteral(val);
-  if (((!lit.fmt)) || ((lit.fmt === "text"))) {
+  if ((!lit.fmt) || (lit.fmt === "text")) {
     return;
   }
   nst = Object.assign({}, (st || {}));
@@ -1701,7 +1745,7 @@ function autoFormat(s, r, c, val) {
   if (lit.fmt === "percent") {
     nst.dec = /\.\d/.test(val) ? ((val.split(".")[1] || "")).replace(/\D/g, "").length : 0;
   }
-  if (((lit.fmt === "currency")) || ((lit.fmt === "comma"))) {
+  if ((lit.fmt === "currency") || (lit.fmt === "comma")) {
     nst.dec = /\.\d/.test(val) ? 2 : 0;
   }
   s.styles[id] = nst;
@@ -1713,7 +1757,7 @@ function setStyleProp(R, key, value) {
     for (let c = R.c0; c <= R.c1; c += 1) {
       const id = idOf(r, c);
       const st = Object.assign({}, (s.styles[id] || {}));
-      if (((((value === null)) || ((value === undefined)))) || ((value === false))) {
+      if (((value === null) || (value === undefined)) || (value === false)) {
         delete st[key];
       } else {
         st[key] = value;
@@ -1745,19 +1789,19 @@ function clearContents(R, what) {
     for (let r = Q.r0; r <= Q.r1; r += 1) {
       for (let c = Q.c0; c <= Q.c1; c += 1) {
         const id = idOf(r, c);
-        if (((((what === "contents")) || ((what === "all")))) && ((s.data[id] !== undefined))) {
+        if ((((what === "contents") || (what === "all"))) && (s.data[id] !== undefined)) {
           delete s.data[id];
           any = true;
         }
-        if (((((what === "formats")) || ((what === "all")))) && s.styles[id]) {
+        if ((((what === "formats") || (what === "all"))) && s.styles[id]) {
           delete s.styles[id];
           any = true;
         }
-        if (((((what === "notes")) || ((what === "all")))) && s.notes[id]) {
+        if ((((what === "notes") || (what === "all"))) && s.notes[id]) {
           delete s.notes[id];
           any = true;
         }
-        if (((what === "all")) && s.sparks[id]) {
+        if ((what === "all") && s.sparks[id]) {
           delete s.sparks[id];
           any = true;
         }
@@ -1782,7 +1826,7 @@ function deleteSelection() {
   let ranges, s, any;
   ranges = allRanges();
   s = sh();
-  const _cbw2hi_14 = (R) => {
+  function any_R(R) {
     for (let r = R.r0; r <= R.r1; r += 1) {
       for (let c = R.c0; c <= R.c1; c += 1) {
         if (s.data[idOf(r, c)] !== undefined) {
@@ -1791,8 +1835,8 @@ function deleteSelection() {
       }
     }
     return false;
-  };
-  any = ranges.some(_cbw2hi_14);
+  }
+  any = ranges.some(any_R);
   if (!any) {
     return;
   }
@@ -1806,7 +1850,7 @@ function editorEl() {
   return document.getElementById("cell-editor");
 }
 function isEditing() {
-  return ((((mode === "enter")) || ((mode === "edit")))) || ((mode === "point"));
+  return ((mode === "enter") || (mode === "edit")) || (mode === "point");
 }
 function setMode(m) {
   let lbl, el;
@@ -1847,11 +1891,11 @@ function startEdit(opts) {
   id = idOf(r, c);
   raw = s.data[id];
   st = s.styles[id] || {};
-  if (st.check && ((opts.initial === undefined))) {
+  if (st.check && (opts.initial === undefined)) {
     toggleCheckbox(r, c);
     return;
   }
-  edit = {r: r, c: c, si: book.active, orig: (((raw === undefined)) ? "" : String(raw)), via: (opts.via || "cell")};
+  edit = {r: r, c: c, si: book.active, orig: ((raw === undefined) ? "" : String(raw)), via: (opts.via || "cell")};
   pointRef = null;
   ed = editorEl();
   wrap = document.getElementById("editor-wrap");
@@ -1861,8 +1905,8 @@ function startEdit(opts) {
   wrap.style.fontWeight = f.weight;
   wrap.style.fontStyle = f.style;
   wrap.style.color = st.color || "";
-  wrap.style.background = ((st.fill && ((!/gradient/.test(st.fill))))) ? st.fill : "";
-  wrap.classList.toggle("wrap", (!((!st.wrap))));
+  wrap.style.background = (st.fill && (!/gradient/.test(st.fill))) ? st.fill : "";
+  wrap.classList.toggle("wrap", (!(!st.wrap)));
   wrap.classList.toggle("a-right", (st.align === "right"));
   wrap.classList.toggle("a-center", (st.align === "center"));
   if (opts.initial !== undefined) {
@@ -1870,7 +1914,7 @@ function startEdit(opts) {
   } else {
     ed.value = edit.orig;
   }
-  setMode((((opts.initial !== undefined)) ? "enter" : "edit"));
+  setMode(((opts.initial !== undefined) ? "enter" : "edit"));
   wrap.classList.add("on");
   placeEditor();
   if (opts.via === "bar") {
@@ -1913,7 +1957,7 @@ function placeEditor() {
     w = Math.max(w, meas.offsetWidth);
   }
   sc = scroller();
-  maxW = Math.max(rect.w, (((((sc.scrollLeft + sc.clientWidth)) - rect.x)) - 8));
+  maxW = Math.max(rect.w, (((sc.scrollLeft + sc.clientWidth) - rect.x) - 8));
   wrapOn = wrap.classList.contains("wrap");
   width = wrapOn ? rect.w : Math.min(maxW, Math.max(rect.w, (w + 14)));
   wrap.style.width = width + "px";
@@ -1932,21 +1976,21 @@ function syncEditorFromBar() {
 }
 function formulaRefs(text) {
   let refs, colorOf, n;
-  if (((!text)) || ((text[0] !== "="))) {
+  if ((!text) || (text[0] !== "=")) {
     return [];
   }
   refs = FormulaEngine.refsIn(text);
   colorOf = {};
   n = 0;
-  const _cbw2hi_15 = (x) => {
+  function map_x(x) {
     let key;
     key = x.text.toUpperCase().replace(/\$/g, "");
-    if (!((key in colorOf))) {
-      colorOf[key] = REF_COLORS[n++ % REF_COLORS.length];
+    if (!(key in colorOf)) {
+      colorOf[key] = REF_COLORS[(((n++)) % REF_COLORS.length)];
     }
     return Object.assign({}, x, {color: colorOf[key]});
-  };
-  return refs.map(_cbw2hi_15);
+  }
+  return refs.map(map_x);
 }
 function paintHighlight(input, hl) {
   let text, isF, refs, html, last, toks, fnStarts, marks;
@@ -1954,7 +1998,7 @@ function paintHighlight(input, hl) {
     return;
   }
   text = input.value;
-  isF = ((((text[0] === "=")) && ((!isKdText(text))))) && ((isEditing() || ((input.id === "formula-input"))));
+  isF = ((text[0] === "=") && (!isKdText(text))) && ((isEditing() || (input.id === "formula-input")));
   input.classList.toggle("hl-on", isF);
   hl.hidden = !isF;
   if (!isF) {
@@ -1965,26 +2009,26 @@ function paintHighlight(input, hl) {
   last = 0;
   toks = FormulaEngine.tokensOf(text);
   fnStarts = new Set();
-  const _cbw2hi_16 = (t, i) => {
-    if (((((t.t === "ident")) && toks[(i + 1)])) && ((toks[(i + 1)].t === "lp"))) {
+  function each_t(t, i) {
+    if (((t.t === "ident") && toks[(i + 1)]) && (toks[(i + 1)].t === "lp")) {
       fnStarts.add(t.s);
     }
-  };
-  toks.forEach(_cbw2hi_16);
+  }
+  toks.forEach(each_t);
   marks = [];
   refs.forEach((x) => marks.push({s: x.s, e: x.e, style: `color:${x.color}`}));
-  const _cbw2hi_17 = (t) => {
+  function each_t_2(t) {
     if (t.t === "str") {
       marks.push({s: t.s, e: t.e, cls: "tk-str"});
     } else if (t.t === "num") {
       marks.push({s: t.s, e: t.e, cls: "tk-num"});
-    } else if (((t.t === "ident")) && fnStarts.has(t.s)) {
+    } else if ((t.t === "ident") && fnStarts.has(t.s)) {
       marks.push({s: t.s, e: t.e, cls: "tk-fn"});
     } else if (t.t === "err") {
       marks.push({s: t.s, e: t.e, cls: "tk-err"});
     }
-  };
-  toks.forEach(_cbw2hi_17);
+  }
+  toks.forEach(each_t_2);
   marks.sort((a, b) => (a.s - b.s));
   for (let m of marks) {
     if (m.s < last) {
@@ -2006,7 +2050,7 @@ function drawRefBoxes() {
     return;
   }
   layer.innerHTML = "";
-  if (((!isEditing())) || ((!edit))) {
+  if ((!isEditing()) || (!edit)) {
     return;
   }
   text = editorEl().value;
@@ -2014,7 +2058,7 @@ function drawRefBoxes() {
   editName = book.sheets[edit.si].name.toLowerCase();
   s = sh();
   seen = new Set();
-  const _cbw2hi_18 = (x) => {
+  function each_x(x) {
     let target, key, R, el;
     target = x.ref.sheet ? x.ref.sheet.toLowerCase() : editName;
     if (target !== curName) {
@@ -2026,7 +2070,7 @@ function drawRefBoxes() {
     }
     seen.add(key);
     R = {r0: Math.max(1, x.ref.r0), r1: Math.min(s.rows, x.ref.r1), c0: Math.max(0, x.ref.c0), c1: Math.min((s.cols - 1), x.ref.c1)};
-    if (((R.r0 > R.r1)) || ((R.c0 > R.c1))) {
+    if ((R.r0 > R.r1) || (R.c0 > R.c1)) {
       return;
     }
     el = document.createElement("div");
@@ -2034,8 +2078,8 @@ function drawRefBoxes() {
     el.style.setProperty("--rc", x.color);
     placeBox(el, rangeRect(R));
     layer.appendChild(el);
-  };
-  formulaRefs(text).forEach(_cbw2hi_18);
+  }
+  formulaRefs(text).forEach(each_x);
 }
 function edInput(fromBar) {
   if (!isEditing()) {
@@ -2049,28 +2093,28 @@ function edInput(fromBar) {
   placeEditor();
   paintHighlight(editorEl(), document.getElementById("editor-hl"));
   drawRefBoxes();
-  if (((typeof updateAutocomplete)) === "function") {
+  if ((typeof updateAutocomplete) === "function") {
     updateAutocomplete((fromBar ? document.getElementById("formula-input") : editorEl()));
   }
 }
 function activeInput() {
-  return ((edit && ((edit.via === "bar")))) ? document.getElementById("formula-input") : editorEl();
+  return (edit && (edit.via === "bar")) ? document.getElementById("formula-input") : editorEl();
 }
 function canPoint() {
   let inp, text, caret, before, after;
-  if (((!isEditing())) || ((!edit))) {
+  if ((!isEditing()) || (!edit)) {
     return false;
   }
   inp = activeInput();
   text = inp.value;
-  if (((text[0] !== "=")) || isKdText(text)) {
+  if ((text[0] !== "=") || isKdText(text)) {
     return false;
   }
   caret = inp.selectionStart;
   if (inp.selectionEnd !== caret) {
     return false;
   }
-  if (pointRef && ((caret === pointRef.e))) {
+  if (pointRef && (caret === pointRef.e)) {
     return true;
   }
   before = text.slice(0, caret).replace(/\s+$/, "");
@@ -2090,14 +2134,14 @@ function insertPointRef(R, sheetIdx) {
   txt = rangeText(R);
   if (sheetIdx !== edit.si) {
     const nm = s.name;
-    txt = (((((((/^[A-Za-z_][\w.]*$/.test(nm) && ((!/^[A-Za-z]{1,3}\d+$/.test(nm))))) ? nm : (((("'" + nm.replace(/'/g, "''"))) + "'")))) + "!")) + txt);
+    txt = (((((/^[A-Za-z_][\w.]*$/.test(nm) && (!/^[A-Za-z]{1,3}\d+$/.test(nm))) ? nm : (("'" + nm.replace(/'/g, "''")) + "'"))) + "!") + txt);
   }
   caret = inp.selectionStart;
   start = caret;
-  if (pointRef && ((caret === pointRef.e))) {
+  if (pointRef && (caret === pointRef.e)) {
     start = pointRef.s;
   }
-  inp.value = ((inp.value.slice(0, start) + txt)) + inp.value.slice(caret);
+  inp.value = (inp.value.slice(0, start) + txt) + inp.value.slice(caret);
   end = start + txt.length;
   inp.setSelectionRange(end, end);
   pointRef = {s: start, e: end, R: R, si: sheetIdx};
@@ -2110,7 +2154,7 @@ function isKdText(t) {
 }
 function closeParens(v) {
   let depth, inStr;
-  if (((v[0] !== "=")) || isKdText(v)) {
+  if ((v[0] !== "=") || isKdText(v)) {
     return v;
   }
   depth = 0;
@@ -2118,17 +2162,17 @@ function closeParens(v) {
   for (let ch of v) {
     if (ch === "\"") {
       inStr = !inStr;
-    } else if (((!inStr)) && ((ch === "("))) {
+    } else if ((!inStr) && (ch === "(")) {
       depth += 1;
-    } else if (((!inStr)) && ((ch === ")"))) {
+    } else if ((!inStr) && (ch === ")")) {
       depth -= 1;
     }
   }
-  return ((((depth > 0)) && ((!inStr)))) ? ((v + ")".repeat(depth))) : v;
+  return ((depth > 0) && (!inStr)) ? (v + ")".repeat(depth)) : v;
 }
 function commitEdit(dr, dc, allCells) {
-  let val, E, s, R, ranges, multi, single, tabStart, move;
-  if (((!isEditing())) || ((!edit))) {
+  let val, E, s, R, ranges, multi, single, tabStart;
+  if ((!isEditing()) || (!edit)) {
     return;
   }
   val = closeParens(activeInput().value);
@@ -2143,34 +2187,33 @@ function commitEdit(dr, dc, allCells) {
   s = book.sheets[E.si];
   R = rng();
   ranges = allRanges();
-  multi = allCells && ((((rangeSize(R) > 1)) || extras.length));
-  single = ((rangeSize(R) <= 1)) && ((!extras.length));
+  multi = allCells && (((rangeSize(R) > 1) || extras.length));
+  single = (rangeSize(R) <= 1) && (!extras.length);
   tabStart = tabStartCol;
   if (dc && single) {
-    tabStartCol = ((tabStartCol === null)) ? E.c : tabStartCol;
+    tabStartCol = (tabStartCol === null) ? E.c : tabStartCol;
   } else {
     tabStartCol = null;
   }
-  const _cbw2hi_19 = () => {
-    if (((((dr > 0)) && single)) && ((tabStart !== null))) {
+  function move() {
+    if (((dr > 0) && single) && (tabStart !== null)) {
       selectCell((E.r + 1), tabStart);
       return;
     }
     if (dr || dc) {
       cycleInRange(dr, dc);
     }
-  };
-  move = _cbw2hi_19;
-  if (((!multi)) && ((val === E.orig))) {
+  }
+  if ((!multi) && (val === E.orig)) {
     move();
     return;
   }
-  const _cbw2hi_20 = () => {
+  function change_fn() {
     if (multi) {
       for (let Q of ranges) {
         for (let r = Q.r0; r <= Q.r1; r += 1) {
           for (let c = Q.c0; c <= Q.c1; c += 1) {
-            const v = ((val[0] === "=")) ? FormulaEngine.shiftFormula(val, (r - E.r), (c - E.c)) : val;
+            const v = (val[0] === "=") ? FormulaEngine.shiftFormula(val, (r - E.r), (c - E.c)) : val;
             setRaw(s, r, c, v);
             autoFormat(s, r, c, v);
           }
@@ -2180,20 +2223,20 @@ function commitEdit(dr, dc, allCells) {
       setRaw(s, E.r, E.c, val);
       autoFormat(s, E.r, E.c, val);
     }
-  };
-  change(_cbw2hi_20, {skipFlash: idOf(E.r, E.c)});
+  }
+  change(change_fn, {skipFlash: idOf(E.r, E.c)});
   if (multi) {
     for (let Q of ranges) {
       for (let r = Q.r0; r <= Q.r1; r += 1) {
         for (let c = Q.c0; c <= Q.c1; c += 1) {
-          animCell(r, c, "in", (((((r - Q.r0)) + ((c - Q.c0)))) * 18));
+          animCell(r, c, "in", ((((r - Q.r0) + ((c - Q.c0)))) * 18));
         }
       }
     }
   } else {
     animCell(E.r, E.c, "in");
   }
-  if (((typeof autoGrowRow)) === "function") {
+  if ((typeof autoGrowRow) === "function") {
     autoGrowRow(E.r, E.c);
   }
   move();
@@ -2223,10 +2266,10 @@ function endEdit() {
   pointRef = null;
   setMode("ready");
   document.getElementById("ref-boxes").innerHTML = "";
-  if (((typeof hideAutocomplete)) === "function") {
+  if ((typeof hideAutocomplete) === "function") {
     hideAutocomplete();
   }
-  if (((typeof hideKeydownBar)) === "function") {
+  if ((typeof hideKeydownBar) === "function") {
     hideKeydownBar();
   }
   paintHighlight(document.getElementById("formula-input"), document.getElementById("fbar-hl"));
@@ -2244,8 +2287,8 @@ function toggleCheckbox(r, c) {
   s = sh();
   id = idOf(r, c);
   v = valueAt(r, c);
-  on = ((((v === true)) || ((((((typeof v)) === "number")) && ((v !== 0)))))) || ((((((typeof v)) === "string")) && ((v.toUpperCase() === "TRUE"))));
-  if (((((typeof s.data[id])) === "string")) && ((s.data[id][0] === "="))) {
+  on = ((v === true) || (((typeof v) === "number") && (v !== 0))) || (((typeof v) === "string") && (v.toUpperCase() === "TRUE"));
+  if (((typeof s.data[id]) === "string") && (s.data[id][0] === "=")) {
     toast("That checkbox is driven by a formula!");
     return;
   }
@@ -2261,7 +2304,7 @@ function modKey(e) {
 }
 function onSinkKeyDown(e) {
   let k, mod, pageRows;
-  if (((((((typeof menuOpen)) === "function")) && menuOpen())) && ((e.key === "Escape"))) {
+  if ((((typeof menuOpen) === "function") && menuOpen()) && (e.key === "Escape")) {
     closeMenus();
     e.preventDefault();
     return;
@@ -2273,7 +2316,7 @@ function onSinkKeyDown(e) {
   k = e.key;
   mod = modKey(e);
   pageRows = Math.max(1, (Math.floor((scroller().clientHeight / ((DEF_H * zf())))) - 2));
-  if (((((typeof handleShortcut)) === "function")) && handleShortcut(e)) {
+  if (((typeof handleShortcut) === "function") && handleShortcut(e)) {
     e.preventDefault();
     return;
   }
@@ -2283,16 +2326,19 @@ function onSinkKeyDown(e) {
     case "ArrowLeft":
     case "ArrowRight":
       {
-            tabStartCol = null;
-            const dr = k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0;
-            const dc = k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0;
-            if (mod) jumpEdge(dr, dc, e.shiftKey);
-            else moveAct(dr, dc, e.shiftKey);
-            e.preventDefault();
-            return;
+        tabStartCol = null;
+        const dr = (k === "ArrowUp") ? (-1) : (((k === "ArrowDown") ? 1 : 0));
+        const dc = (k === "ArrowLeft") ? (-1) : (((k === "ArrowRight") ? 1 : 0));
+        if (mod) {
+          jumpEdge(dr, dc, e.shiftKey);
+        } else {
+          moveAct(dr, dc, e.shiftKey);
         }
+        e.preventDefault();
+        return;
+      }
     case "Tab":
-      cycleInRange(0, (e.shiftKey ? ((-1)) : 1));
+      cycleInRange(0, (e.shiftKey ? (-1) : 1));
       e.preventDefault();
       return;
     case "Enter":
@@ -2301,7 +2347,7 @@ function onSinkKeyDown(e) {
         e.preventDefault();
         return;
       }
-      cycleInRange((e.shiftKey ? ((-1)) : 1), 0);
+      cycleInRange((e.shiftKey ? (-1) : 1), 0);
       e.preventDefault();
       return;
     case "Home":
@@ -2322,19 +2368,23 @@ function onSinkKeyDown(e) {
     case "PageDown":
     case "PageUp":
       {
-            const d = k === 'PageDown' ? pageRows : -pageRows;
-            if (e.altKey) moveAct(0, d > 0 ? 10 : -10, e.shiftKey);
-            else moveAct(d, 0, e.shiftKey);
-            e.preventDefault(); return;
+        const d = (k === "PageDown") ? pageRows : (-pageRows);
+        if (e.altKey) {
+          moveAct(0, ((d > 0) ? 10 : (-10)), e.shiftKey);
+        } else {
+          moveAct(d, 0, e.shiftKey);
         }
+        e.preventDefault();
+        return;
+      }
     case "F2":
       startEdit();
       e.preventDefault();
       return;
     case "Delete":
     case "Backspace":
-      if (((k === "Backspace")) && ((!mod))) {
-        if (((rangeSize(rng()) === 1)) && ((!extras.length))) {
+      if ((k === "Backspace") && (!mod)) {
+        if ((rangeSize(rng()) === 1) && (!extras.length)) {
           startEdit({initial: ""});
           e.preventDefault();
           return;
@@ -2344,16 +2394,16 @@ function onSinkKeyDown(e) {
       e.preventDefault();
       return;
     case "Escape":
-      if (((typeof clearClip)) === "function") {
+      if ((typeof clearClip) === "function") {
         clearClip();
       }
-      if (((typeof closeFind)) === "function") {
+      if ((typeof closeFind) === "function") {
         closeFind();
       }
       e.preventDefault();
       return;
     case " ":
-      if (e.shiftKey && ((!mod))) {
+      if (e.shiftKey && (!mod)) {
         selectRange({r0: sel.act.r, r1: sel.act.r, c0: 0, c1: lastCol()}, {scroll: false});
         e.preventDefault();
         return;
@@ -2375,27 +2425,27 @@ function onEditKeyDown(e) {
   let k, mod;
   k = e.key;
   mod = modKey(e);
-  if (((((typeof autocompleteKey)) === "function")) && autocompleteKey(e)) {
+  if (((typeof autocompleteKey) === "function") && autocompleteKey(e)) {
     return;
   }
   if (k === "Enter") {
-    if (e.altKey || ((e.ctrlKey && isMac()))) {
+    if (e.altKey || (e.ctrlKey && isMac())) {
       const inp = activeInput();
       const a = inp.selectionStart;
       const b = inp.selectionEnd;
-      inp.value = ((inp.value.slice(0, a) + "\n")) + inp.value.slice(b);
+      inp.value = (inp.value.slice(0, a) + "\n") + inp.value.slice(b);
       inp.setSelectionRange((a + 1), (a + 1));
       edInput((inp.id === "formula-input"));
       e.preventDefault();
       return;
     }
     e.preventDefault();
-    commitEdit((mod ? 0 : ((e.shiftKey ? ((-1)) : 1))), 0, mod);
+    commitEdit((mod ? 0 : ((e.shiftKey ? (-1) : 1))), 0, mod);
     return;
   }
   if (k === "Tab") {
     e.preventDefault();
-    commitEdit(0, (e.shiftKey ? ((-1)) : 1));
+    commitEdit(0, (e.shiftKey ? (-1) : 1));
     return;
   }
   if (k === "Escape") {
@@ -2405,7 +2455,7 @@ function onEditKeyDown(e) {
   }
   if (k === "F2") {
     e.preventDefault();
-    setMode((((mode === "edit")) ? "enter" : "edit"));
+    setMode(((mode === "edit") ? "enter" : "edit"));
     return;
   }
   if (k === "F4") {
@@ -2413,13 +2463,13 @@ function onEditKeyDown(e) {
     toggleAbsolute();
     return;
   }
-  if (/^Arrow/.test(k) && ((((mode === "enter")) || ((mode === "point"))))) {
-    const dr = ((k === "ArrowUp")) ? ((-1)) : ((((k === "ArrowDown")) ? 1 : 0));
-    const dc = ((k === "ArrowLeft")) ? ((-1)) : ((((k === "ArrowRight")) ? 1 : 0));
+  if (/^Arrow/.test(k) && (((mode === "enter") || (mode === "point")))) {
+    const dr = (k === "ArrowUp") ? (-1) : (((k === "ArrowDown") ? 1 : 0));
+    const dc = (k === "ArrowLeft") ? (-1) : (((k === "ArrowRight") ? 1 : 0));
     if (canPoint()) {
       e.preventDefault();
-      let anchor = pointRef ? ((pointRef.anchor || {r: pointRef.R.r0, c: pointRef.R.c0})) : {r: edit.r, c: edit.c};
-      let focus = pointRef ? ((pointRef.focus || {r: pointRef.R.r1, c: pointRef.R.c1})) : {r: edit.r, c: edit.c};
+      let anchor = pointRef ? (pointRef.anchor || {r: pointRef.R.r0, c: pointRef.R.c0}) : {r: edit.r, c: edit.c};
+      let focus = pointRef ? (pointRef.focus || {r: pointRef.R.r1, c: pointRef.R.c1}) : {r: edit.r, c: edit.c};
       if (e.shiftKey && pointRef) {
         focus = clampCell({r: (focus.r + dr), c: (focus.c + dc)});
       } else {
@@ -2433,13 +2483,13 @@ function onEditKeyDown(e) {
       scrollIntoView(focus.r, focus.c);
       return;
     }
-    if (((((mode === "enter")) && ((edit.via === "cell")))) && ((!((dc && ((activeInput().value[0] === "="))))))) {
+    if (((mode === "enter") && (edit.via === "cell")) && (!((dc && (activeInput().value[0] === "="))))) {
       e.preventDefault();
       commitEdit(dr, dc);
       return;
     }
   }
-  if (((mod && ((((((k === "b")) || ((k === "i")))) || ((k === "u")))))) && ((((typeof wrapEditorSelection)) === "function"))) {
+  if ((mod && ((((k === "b") || (k === "i")) || (k === "u")))) && ((typeof wrapEditorSelection) === "function")) {
     const marks = {b: ["**", "**"], i: ["*", "*"], u: ["~U~", "~U~"]}[k];
     if (wrapEditorSelection(marks[0], marks[1])) {
       e.preventDefault();
@@ -2452,12 +2502,12 @@ function toggleAbsolute() {
   text = inp.value;
   caret = inp.selectionStart;
   refs = FormulaEngine.refsIn(text);
-  hit = refs.find((x) => (((caret >= x.s)) && ((caret <= x.e))));
-  if (((!hit)) || ((hit.ref.kind !== "cell"))) {
+  hit = refs.find((x) => ((caret >= x.s) && (caret <= x.e)));
+  if ((!hit) || (hit.ref.kind !== "cell")) {
     return;
   }
   bang = hit.text.lastIndexOf("!");
-  pre = ((bang >= 0)) ? hit.text.slice(0, (bang + 1)) : "";
+  pre = (bang >= 0) ? hit.text.slice(0, (bang + 1)) : "";
   body = hit.text.slice(pre.length);
   m = /^(\$?)([A-Za-z]+)(\$?)(\d+)$/.exec(body);
   if (!m) {
@@ -2465,9 +2515,9 @@ function toggleAbsolute() {
   }
   state = ((m[1] ? 2 : 0)) + ((m[3] ? 1 : 0));
   next = {0: 3, 3: 1, 1: 2, 2: 0}[state];
-  nb = ((((((((next & 2)) ? "$" : "")) + m[2])) + ((((next & 1)) ? "$" : "")))) + m[4];
-  inp.value = ((((text.slice(0, hit.s) + pre)) + nb)) + text.slice(hit.e);
-  end = ((hit.s + pre.length)) + nb.length;
+  nb = (((((next & 2) ? "$" : "")) + m[2]) + (((next & 1) ? "$" : ""))) + m[4];
+  inp.value = ((text.slice(0, hit.s) + pre) + nb) + text.slice(hit.e);
+  end = (hit.s + pre.length) + nb.length;
   inp.setSelectionRange(end, end);
   edInput((inp.id === "formula-input"));
 }
@@ -2485,16 +2535,16 @@ function ripple(e) {
   placeBox(host, cr);
   dot = document.createElement("i");
   s = sh();
-  x = ((e.clientX - box.left)) + sc.scrollLeft;
-  y = ((e.clientY - box.top)) + sc.scrollTop;
-  if (s.freeze.c && ((p.c < s.freeze.c))) {
-    x = ((e.clientX - box.left)) + sc.scrollLeft;
+  x = (e.clientX - box.left) + sc.scrollLeft;
+  y = (e.clientY - box.top) + sc.scrollTop;
+  if (s.freeze.c && (p.c < s.freeze.c)) {
+    x = (e.clientX - box.left) + sc.scrollLeft;
   }
-  if (s.freeze.r && ((p.r <= s.freeze.r))) {
-    y = ((e.clientY - box.top)) + sc.scrollTop;
+  if (s.freeze.r && (p.r <= s.freeze.r)) {
+    y = (e.clientY - box.top) + sc.scrollTop;
   }
-  dot.style.left = ((x - cr.x)) + "px";
-  dot.style.top = ((y - cr.y)) + "px";
+  dot.style.left = (x - cr.x) + "px";
+  dot.style.top = (y - cr.y) + "px";
   size = Math.max(cr.w, cr.h) * 2.4;
   dot.style.width = dot.style.height = size + "px";
   host.appendChild(dot);
@@ -2513,27 +2563,27 @@ function onGridMouseDown(e) {
   if (t.closest("#editor-wrap") && isEditing()) {
     return;
   }
-  if (((typeof closeMenus)) === "function") {
+  if ((typeof closeMenus) === "function") {
     closeMenus();
   }
   rz = t.closest(".rz");
-  if (rz && ((e.button === 0))) {
+  if (rz && (e.button === 0)) {
     startResize(e, rz);
     return;
   }
   fb = t.closest(".flt-btn");
   if (fb) {
     e.preventDefault();
-    if (((typeof openFilterMenu)) === "function") {
+    if ((typeof openFilterMenu) === "function") {
       openFilterMenu((+fb.dataset.flt), fb);
     }
     return;
   }
-  if (t.closest("#fill-handle") && ((e.button === 0))) {
+  if (t.closest("#fill-handle") && (e.button === 0)) {
     startFill(e);
     return;
   }
-  if (t.closest("#sel-edges") && ((e.button === 0))) {
+  if (t.closest("#sel-edges") && (e.button === 0)) {
     startMove(e);
     return;
   }
@@ -2559,9 +2609,9 @@ function onGridMouseDown(e) {
       commitEdit(0, 0);
     }
     if (e.button === 2) {
-      const idx = ch ? ((+ch.dataset.c)) : ((+rh.dataset.r));
+      const idx = ch ? (+ch.dataset.c) : (+rh.dataset.r);
       const R = rng();
-      const inside = ch ? ((((((((idx >= R.c0)) && ((idx <= R.c1)))) && ((R.r0 === 1)))) && ((R.r1 === lastRow())))) : ((((((((idx >= R.r0)) && ((idx <= R.r1)))) && ((R.c0 === 0)))) && ((R.c1 === lastCol()))));
+      const inside = ch ? ((((idx >= R.c0) && (idx <= R.c1)) && (R.r0 === 1)) && (R.r1 === lastRow())) : ((((idx >= R.r0) && (idx <= R.r1)) && (R.c0 === 0)) && (R.c1 === lastCol()));
       if (inside) {
         return;
       }
@@ -2601,7 +2651,7 @@ function onGridMouseDown(e) {
     return;
   }
   td = t.closest("td[data-c]");
-  if (((!td)) && ((!t.closest("#ov")))) {
+  if ((!td) && (!t.closest("#ov"))) {
     return;
   }
   e.preventDefault();
@@ -2610,7 +2660,7 @@ function onGridMouseDown(e) {
     tabStartCol = null;
   }
   if (isEditing()) {
-    if (canPoint() || ((pointRef && edit))) {
+    if (canPoint() || (pointRef && edit)) {
       if (canPoint()) {
         insertPointRef({r0: p.r, r1: p.r, c0: p.c, c1: p.c}, book.active);
         pointRef.anchor = {...p};
@@ -2620,12 +2670,12 @@ function onGridMouseDown(e) {
         return;
       }
     }
-    if (((((edit && ((edit.si === book.active)))) && ((p.r === edit.r)))) && ((p.c === edit.c))) {
+    if (((edit && (edit.si === book.active)) && (p.r === edit.r)) && (p.c === edit.c)) {
       return;
     }
     commitEdit(0, 0);
   }
-  if (e.target.closest(".xcb") && ((e.button === 0))) {
+  if (e.target.closest(".xcb") && (e.button === 0)) {
     selectCell(p.r, p.c, {scroll: false});
     toggleCheckbox(p.r, p.c);
     return;
@@ -2650,7 +2700,7 @@ function onGridMouseDown(e) {
     drawSel({});
     ripple(e);
   }
-  if (((((typeof painterApply)) === "function")) && painterApply.pending) {
+  if (((typeof painterApply) === "function") && painterApply.pending) {
     drag = {kind: "select", painter: true};
     bindDrag();
     return;
@@ -2665,7 +2715,7 @@ function firstVisibleRow() {
   sc = scroller();
   top = sc.scrollTop + layout.rowY[1];
   r = 1;
-  while (((r < sh().rows)) && ((layout.rowY[(r + 1)] <= top))) {
+  while ((r < sh().rows) && (layout.rowY[(r + 1)] <= top)) {
     r += 1;
   }
   return r;
@@ -2678,7 +2728,7 @@ function bindDrag() {
 }
 function autoScroll() {
   let sc, box, dx, dy, edge;
-  if (((!drag)) || ((!lastPointer))) {
+  if ((!drag) || (!lastPointer)) {
     return;
   }
   sc = scroller();
@@ -2687,20 +2737,20 @@ function autoScroll() {
   dx = 0;
   dy = 0;
   edge = 24;
-  if (x < ((((box.left + layout.colX[0])) + 4))) {
-    dx = -Math.min(40, (((box.left + edge)) - x));
-  } else if (x > ((box.right - edge))) {
+  if (x < ((box.left + layout.colX[0]) + 4)) {
+    dx = -Math.min(40, ((box.left + edge) - x));
+  } else if (x > (box.right - edge)) {
     dx = Math.min(40, (x - ((box.right - edge))));
   }
-  if (y < ((((box.top + layout.rowY[1])) + 4))) {
-    dy = -Math.min(40, (((box.top + edge)) - y));
-  } else if (y > ((box.bottom - edge))) {
+  if (y < ((box.top + layout.rowY[1]) + 4)) {
+    dy = -Math.min(40, ((box.top + edge) - y));
+  } else if (y > (box.bottom - edge)) {
     dy = Math.min(40, (y - ((box.bottom - edge))));
   }
-  if (((drag.kind === "hsel")) && ((drag.axis === "c"))) {
+  if ((drag.kind === "hsel") && (drag.axis === "c")) {
     dy = 0;
   }
-  if (((drag.kind === "hsel")) && ((drag.axis === "r"))) {
+  if ((drag.kind === "hsel") && (drag.axis === "r")) {
     dx = 0;
   }
   if (dx || dy) {
@@ -2726,7 +2776,7 @@ function dragTo(x, y, e) {
   s = sh();
   switch (drag.kind) {
     case "select":
-      if (((sel.focus.r !== p.r)) || ((sel.focus.c !== p.c))) {
+      if ((sel.focus.r !== p.r) || (sel.focus.c !== p.c)) {
         sel.focus = p;
         drawSel({});
         shimmerNewCells(rng());
@@ -2745,15 +2795,15 @@ function dragTo(x, y, e) {
       break;
     case "point":
       {
-            const a = drag.anchor;
-            const R = { r0: Math.min(a.r, p.r), r1: Math.max(a.r, p.r), c0: Math.min(a.c, p.c), c1: Math.max(a.c, p.c) };
-            if (!pointRef || rangeText(pointRef.R) !== rangeText(R)) {
-                insertPointRef(R, book.active);
-                pointRef.anchor = a;
-                pointRef.focus = p;
-            }
-            break;
+        const a = drag.anchor;
+        const R = {r0: Math.min(a.r, p.r), r1: Math.max(a.r, p.r), c0: Math.min(a.c, p.c), c1: Math.max(a.c, p.c)};
+        if ((!pointRef) || (rangeText(pointRef.R) !== rangeText(R))) {
+          insertPointRef(R, book.active);
+          pointRef.anchor = a;
+          pointRef.focus = p;
         }
+        break;
+      }
     case "fill":
       fillDragTo(p);
       break;
@@ -2779,7 +2829,7 @@ function onDragUp(e) {
   switch (d.kind) {
     case "select":
       drawSel({shine: (rangeSize(rng()) > 1)});
-      if (d.painter && ((((typeof painterApply)) === "function"))) {
+      if (d.painter && ((typeof painterApply) === "function")) {
         painterApply();
       }
       focusGrid();
@@ -2790,10 +2840,10 @@ function onDragUp(e) {
       break;
     case "point":
       {
-            const inp = activeInput();
-            inp.focus();
-            break;
-        }
+        const inp = activeInput();
+        inp.focus();
+        break;
+      }
     case "fill":
       finishFill(d);
       break;
@@ -2849,8 +2899,8 @@ function fillDragTo(p) {
     tip.hidden = false;
     tip.textContent = preview;
     const rr = rangeRect(T);
-    tip.style.left = ((((rr.x + rr.w)) + 6)) + "px";
-    tip.style.top = ((((rr.y + rr.h)) + 4)) + "px";
+    tip.style.left = ((rr.x + rr.w) + 6) + "px";
+    tip.style.top = ((rr.y + rr.h) + 4) + "px";
   } else {
     tip.hidden = true;
   }
@@ -2859,40 +2909,40 @@ SERIES_LISTS = [MONTHS_SHORT, MONTHS_LONG, ["Sun", "Mon", "Tue", "Wed", "Thu", "
 function seriesFor(raws) {
   let n, allNum;
   n = raws.length;
-  allNum = raws.every((x) => (((((((x !== undefined)) && ((x !== "")))) && ((x[0] !== "=")))) && ((((typeof FormulaEngine.parseLiteral(x).value)) === "number"))));
-  if (allNum && ((n >= 2))) {
+  allNum = raws.every((x) => ((((x !== undefined) && (x !== "")) && (x[0] !== "=")) && ((typeof FormulaEngine.parseLiteral(x).value) === "number")));
+  if (allNum && (n >= 2)) {
     const nums = raws.map((x) => FormulaEngine.parseLiteral(x).value);
     const step = ((nums[(n - 1)] - nums[0])) / ((n - 1));
-    return (k) => fmtSeriesNum((nums[0] + ((step * k))), raws[0]);
+    return (k) => fmtSeriesNum((nums[0] + (step * k)), raws[0]);
   }
-  if (allNum && ((n === 1))) {
+  if (allNum && (n === 1)) {
     const lit = FormulaEngine.parseLiteral(raws[0]);
     if (lit.fmt === "date") {
       return (k) => fmtSeriesNum((lit.value + k), raws[0]);
     }
     return null;
   }
-  if (((((n === 1)) && raws[0])) && ((raws[0][0] !== "="))) {
+  if (((n === 1) && raws[0]) && (raws[0][0] !== "=")) {
     const t = raws[0];
     for (let list of SERIES_LISTS) {
       const i = list.findIndex((x) => (x.toLowerCase() === t.toLowerCase()));
       if (i >= 0) {
-        const caseFn = ((t === t.toUpperCase())) ? ((x) => x.toUpperCase()) : ((((t === t.toLowerCase())) ? ((x) => x.toLowerCase()) : ((x) => x)));
-        return (k) => caseFn(list[(((((((i + k)) % list.length)) + list.length)) % list.length)]);
+        const caseFn = (t === t.toUpperCase()) ? ((x) => x.toUpperCase()) : (((t === t.toLowerCase()) ? ((x) => x.toLowerCase()) : ((x) => x)));
+        return (k) => caseFn(list[((((((i + k)) % list.length) + list.length)) % list.length)]);
       }
     }
     const m = /^(.*?)(\d+)(\D*)$/.exec(t);
-    if (m && ((!/^\d+$/.test(t)))) {
-      return (k) => (((m[1] + String(Math.max(0, (((+m[2])) + k))).padStart(m[2].length, "0"))) + m[3]);
+    if (m && (!/^\d+$/.test(t))) {
+      return (k) => ((m[1] + String(Math.max(0, ((+m[2]) + k))).padStart(m[2].length, "0")) + m[3]);
     }
   }
-  if (((n >= 2)) && raws.every((x) => (x && ((x[0] !== "="))))) {
+  if ((n >= 2) && raws.every((x) => (x && (x[0] !== "=")))) {
     const ms = raws.map((x) => /^(.*?)(\d+)(\D*)$/.exec(x));
-    if (ms.every((m) => (((m && ((m[1] === ms[0][1])))) && ((m[3] === ms[0][3]))))) {
+    if (ms.every((m) => ((m && (m[1] === ms[0][1])) && (m[3] === ms[0][3])))) {
       const a = +ms[0][2];
-      const step = ((((+ms[(n - 1)][2])) - a)) / ((n - 1));
+      const step = (((+ms[(n - 1)][2]) - a)) / ((n - 1));
       if (Number.isInteger(step)) {
-        return (k) => (((ms[0][1] + ((a + ((step * k)))))) + ms[0][3]);
+        return (k) => ((ms[0][1] + ((a + (step * k)))) + ms[0][3]);
       }
     }
   }
@@ -2902,11 +2952,11 @@ function fmtSeriesNum(v, sample) {
   let lit;
   lit = FormulaEngine.parseLiteral(sample);
   if (lit.fmt === "date") {
-    const d = new Date((Date.UTC(1899, 11, 30) + ((Math.round(v) * 86400000))));
+    const d = new Date((Date.UTC(1899, 11, 30) + (Math.round(v) * 86400000)));
     if (/^\d{4}-/.test(sample.trim())) {
       return d.toISOString().slice(0, 10);
     }
-    return ((((((((d.getUTCMonth() + 1)) + "/")) + d.getUTCDate())) + "/")) + d.getUTCFullYear();
+    return ((((d.getUTCMonth() + 1) + "/") + d.getUTCDate()) + "/") + d.getUTCFullYear();
   }
   if (lit.fmt === "percent") {
     return String(parseFloat(((v * 100)).toPrecision(12))) + "%";
@@ -2920,10 +2970,10 @@ function planFill(S, T) {
   let s, out, vertical;
   s = sh();
   out = [];
-  vertical = ((T.r0 !== S.r0)) || ((T.r1 !== S.r1));
+  vertical = (T.r0 !== S.r0) || (T.r1 !== S.r1);
   if (vertical) {
     const down = T.r1 > S.r1;
-    const h = ((S.r1 - S.r0)) + 1;
+    const h = (S.r1 - S.r0) + 1;
     for (let c = S.c0; c <= S.c1; c += 1) {
       const raws = [];
       const styles = [];
@@ -2933,27 +2983,27 @@ function planFill(S, T) {
       }
       const series = seriesFor(raws);
       const rows = down ? range((S.r1 + 1), T.r1) : range(T.r0, (S.r0 - 1)).reverse();
-      const _cbw2hi_21 = (r, i) => {
+      function each_r(r, i) {
         let k, srcIdx, srcR, src;
-        k = down ? ((h + i)) : ((-((i + 1))));
-        srcIdx = ((((k % h)) + h)) % h;
+        k = down ? (h + i) : (-((i + 1)));
+        srcIdx = (((k % h) + h)) % h;
         srcR = S.r0 + srcIdx;
         src = raws[srcIdx];
         let raw;
         if (series) {
           raw = series(k);
-        } else if (src && ((src[0] === "="))) {
+        } else if (src && (src[0] === "=")) {
           raw = FormulaEngine.shiftFormula(src, (r - srcR), 0);
         } else {
           raw = src;
         }
         out.push({r: r, c: c, raw: raw, style: styles[srcIdx]});
-      };
-      rows.forEach(_cbw2hi_21);
+      }
+      rows.forEach(each_r);
     }
   } else {
     const right = T.c1 > S.c1;
-    const w = ((S.c1 - S.c0)) + 1;
+    const w = (S.c1 - S.c0) + 1;
     for (let r = S.r0; r <= S.r1; r += 1) {
       const raws = [];
       const styles = [];
@@ -2963,23 +3013,23 @@ function planFill(S, T) {
       }
       const series = seriesFor(raws);
       const cols = right ? range((S.c1 + 1), T.c1) : range(T.c0, (S.c0 - 1)).reverse();
-      const _cbw2hi_22 = (c, i) => {
+      function each_c(c, i) {
         let k, srcIdx, srcC, src;
-        k = right ? ((w + i)) : ((-((i + 1))));
-        srcIdx = ((((k % w)) + w)) % w;
+        k = right ? (w + i) : (-((i + 1)));
+        srcIdx = (((k % w) + w)) % w;
         srcC = S.c0 + srcIdx;
         src = raws[srcIdx];
         let raw;
         if (series) {
           raw = series(k);
-        } else if (src && ((src[0] === "="))) {
+        } else if (src && (src[0] === "=")) {
           raw = FormulaEngine.shiftFormula(src, 0, (c - srcC));
         } else {
           raw = src;
         }
         out.push({r: r, c: c, raw: raw, style: styles[srcIdx]});
-      };
-      cols.forEach(_cbw2hi_22);
+      }
+      cols.forEach(each_c);
     }
   }
   return out;
@@ -2994,7 +3044,7 @@ function range(a, b) {
 }
 function fillPreviewValue(S, T) {
   let plan, last;
-  if (((((((T.r0 === S.r0)) && ((T.r1 === S.r1)))) && ((T.c0 === S.c0)))) && ((T.c1 === S.c1))) {
+  if ((((T.r0 === S.r0) && (T.r1 === S.r1)) && (T.c0 === S.c0)) && (T.c1 === S.c1)) {
     return null;
   }
   plan = planFill(S, T);
@@ -3005,7 +3055,7 @@ function fillPreviewValue(S, T) {
   if (last.raw === undefined) {
     return "(blank)";
   }
-  return ((String(last.raw).length > 28)) ? ((String(last.raw).slice(0, 26) + "…")) : String(last.raw);
+  return (String(last.raw).length > 28) ? (String(last.raw).slice(0, 26) + "…") : String(last.raw);
 }
 function finishFill(d) {
   document.getElementById("fill-preview").hidden = true;
@@ -3017,12 +3067,12 @@ function finishFill(d) {
 }
 function applyFill(S, T) {
   let plan, s;
-  if (((((((T.r0 === S.r0)) && ((T.r1 === S.r1)))) && ((T.c0 === S.c0)))) && ((T.c1 === S.c1))) {
+  if ((((T.r0 === S.r0) && (T.r1 === S.r1)) && (T.c0 === S.c0)) && (T.c1 === S.c1)) {
     return;
   }
   plan = planFill(S, T);
   s = sh();
-  const _cbw2hi_23 = () => {
+  function change_fn_2() {
     for (let w of plan) {
       setRaw(s, w.r, w.c, w.raw);
       const id = idOf(w.r, w.c);
@@ -3035,14 +3085,14 @@ function applyFill(S, T) {
     sel.anchor = {r: T.r0, c: T.c0};
     sel.focus = {r: T.r1, c: T.c1};
     sel.act = {r: S.r0, c: S.c0};
-  };
-  change(_cbw2hi_23);
-  const _cbw2hi_24 = (w) => {
+  }
+  change(change_fn_2);
+  function each_w(w) {
     let dist;
-    dist = Math.max(Math.abs((w.r - ((((w.r > S.r1)) ? S.r1 : S.r0)))), Math.abs((w.c - ((((w.c > S.c1)) ? S.c1 : S.c0)))));
+    dist = Math.max(Math.abs((w.r - (((w.r > S.r1) ? S.r1 : S.r0)))), Math.abs((w.c - (((w.c > S.c1) ? S.c1 : S.c0)))));
     animCell(w.r, w.c, "in", Math.min(600, (dist * 28)));
-  };
-  plan.slice(0, 400).forEach(_cbw2hi_24);
+  }
+  plan.slice(0, 400).forEach(each_w);
   drawSel({shine: true});
 }
 function startMove(e) {
@@ -3067,9 +3117,9 @@ function moveDragTo(p, e) {
   h = S.r1 - S.r0;
   w = S.c1 - S.c0;
   r0 = Math.max(1, Math.min((s.rows - h), (p.r - drag.grab.r)));
-  c0 = Math.max(0, Math.min((((s.cols - 1)) - w), (p.c - drag.grab.c)));
+  c0 = Math.max(0, Math.min(((s.cols - 1) - w), (p.c - drag.grab.c)));
   drag.dest = {r0: r0, c0: c0, r1: (r0 + h), c1: (c0 + w)};
-  drag.copy = !((!((e && ((e.altKey || modKey(e)))))));
+  drag.copy = !(!((e && ((e.altKey || modKey(e))))));
   g = document.getElementById("move-ghost");
   g.classList.toggle("copy", drag.copy);
   placeBox(g, rangeRect(drag.dest));
@@ -3077,8 +3127,8 @@ function moveDragTo(p, e) {
   tip.hidden = false;
   tip.textContent = ((drag.copy ? "Copy to " : "")) + rangeText(drag.dest);
   rr = rangeRect(drag.dest);
-  tip.style.left = ((((rr.x + rr.w)) + 6)) + "px";
-  tip.style.top = ((((rr.y + rr.h)) + 4)) + "px";
+  tip.style.left = ((rr.x + rr.w) + 6) + "px";
+  tip.style.top = ((rr.y + rr.h) + 4) + "px";
 }
 async function finishMove(d) {
   let S, D, s, covers;
@@ -3090,21 +3140,21 @@ async function finishMove(d) {
   }
   S = d.src;
   D = d.dest;
-  if (((S.r0 === D.r0)) && ((S.c0 === D.c0))) {
+  if ((S.r0 === D.r0) && (S.c0 === D.c0)) {
     return;
   }
   s = sh();
   covers = false;
-  for (let r = D.r0; ((r <= D.r1)) && ((!covers)); r += 1) {
+  for (let r = D.r0; (r <= D.r1) && (!covers); r += 1) {
     for (let c = D.c0; c <= D.c1; c += 1) {
-      if (((!inRange(S, r, c))) && hasData(r, c)) {
+      if ((!inRange(S, r, c)) && hasData(r, c)) {
         covers = true;
         break;
       }
     }
   }
-  if (covers && ((((typeof confirmDialog)) === "function"))) {
-    const ok = await confirmDialog("Replace the data there?", ((("There is already data in " + rangeText(D))) + ". Do you want to replace it?"), "Replace");
+  if (covers && ((typeof confirmDialog) === "function")) {
+    const ok = await confirmDialog("Replace the data there?", (("There is already data in " + rangeText(D)) + ". Do you want to replace it?"), "Replace");
     if (!ok) {
       return;
     }
@@ -3135,7 +3185,7 @@ function moveBlock(s, S, D, copy) {
     const c = D.c0 + x.dc;
     const id = idOf(r, c);
     let raw = x.raw;
-    if (((copy && raw)) && ((raw[0] === "="))) {
+    if ((copy && raw) && (raw[0] === "=")) {
       raw = FormulaEngine.shiftFormula(raw, (D.r0 - S.r0), (D.c0 - S.c0));
     }
     setRaw(s, r, c, raw);
@@ -3163,7 +3213,7 @@ function followMove(s, S, dr, dc) {
   for (let other of book.sheets) {
     for (let k of Object.keys(other.data)) {
       const v = other.data[k];
-      if (((((typeof v)) === "string")) && ((v[0] === "="))) {
+      if (((typeof v) === "string") && (v[0] === "=")) {
         other.data[k] = FormulaEngine.moveRefs(v, {sheet: s.name, formulaSheet: other.name, r0: S.r0, c0: S.c0, r1: S.r1, c1: S.c1, dr: dr, dc: dc});
       }
     }
@@ -3185,7 +3235,7 @@ function flyBlock(S, D) {
     const top = layout.rowY[r] - layout.rowY[S.r0];
     for (let c = S.c0; c <= Math.min(S.c1, (S.c0 + 30)); c += 1) {
       const td = cellEls[r][c];
-      if (((!td)) || ((!td.innerHTML))) {
+      if ((!td) || (!td.innerHTML)) {
         continue;
       }
       const left = layout.colX[c] - layout.colX[S.c0];
@@ -3194,11 +3244,11 @@ function flyBlock(S, D) {
   }
   ghost.innerHTML = html;
   ov.appendChild(ghost);
-  const _cbw2hi_25 = () => {
+  function frame_3() {
     ghost.style.transform = `translate(${(to.x - from_.x)}px, ${(to.y - from_.y)}px)`;
     ghost.classList.add("go");
-  };
-  requestAnimationFrame(_cbw2hi_25);
+  }
+  requestAnimationFrame(frame_3);
   setTimeout(() => ghost.remove(), 520);
 }
 function startResize(e, rz) {
@@ -3209,7 +3259,7 @@ function startResize(e, rz) {
     commitEdit(0, 0);
   }
   isCol = rz.classList.contains("rz-c");
-  idx = isCol ? ((+rz.dataset.c)) : ((+rz.dataset.r));
+  idx = isCol ? (+rz.dataset.c) : (+rz.dataset.r);
   if (e.detail === 2) {
     autoFit((isCol ? "col" : "row"), idx);
     return;
@@ -3217,7 +3267,7 @@ function startResize(e, rz) {
   guide = document.getElementById("resize-guide");
   guide.hidden = false;
   guide.className = isCol ? "col" : "row";
-  drag = {kind: "resize", isCol: isCol, idx: idx, start: (isCol ? e.clientX : e.clientY), size: (isCol ? colWidth(idx) : ((sh().rowH[idx] || DEF_H))), cur: null};
+  drag = {kind: "resize", isCol: isCol, idx: idx, start: (isCol ? e.clientX : e.clientY), size: (isCol ? colWidth(idx) : (sh().rowH[idx] || DEF_H)), cur: null};
   resizeDragTo(e.clientX, e.clientY);
   bindDrag();
 }
@@ -3230,19 +3280,19 @@ function resizeDragTo(x, y) {
   tip = document.getElementById("drag-tip");
   tip.hidden = false;
   if (d.isCol) {
-    const gx = layout.colX[d.idx] + ((d.cur * zf()));
+    const gx = layout.colX[d.idx] + (d.cur * zf());
     guide.style.left = gx + "px";
     guide.style.top = scroller().scrollTop + "px";
-    tip.textContent = (("Width: " + d.cur)) + "px";
-    tip.style.left = ((gx + 6)) + "px";
-    tip.style.top = ((((scroller().scrollTop + hdrH())) + 4)) + "px";
+    tip.textContent = ("Width: " + d.cur) + "px";
+    tip.style.left = (gx + 6) + "px";
+    tip.style.top = ((scroller().scrollTop + hdrH()) + 4) + "px";
   } else {
-    const gy = layout.rowY[d.idx] + ((d.cur * zf()));
+    const gy = layout.rowY[d.idx] + (d.cur * zf());
     guide.style.top = gy + "px";
     guide.style.left = scroller().scrollLeft + "px";
-    tip.textContent = (("Height: " + d.cur)) + "px";
-    tip.style.left = ((((scroller().scrollLeft + hdrW())) + 6)) + "px";
-    tip.style.top = ((gy + 4)) + "px";
+    tip.textContent = ("Height: " + d.cur) + "px";
+    tip.style.left = ((scroller().scrollLeft + hdrW()) + 6) + "px";
+    tip.style.top = (gy + 4) + "px";
   }
 }
 function finishResize(d) {
@@ -3255,13 +3305,13 @@ function finishResize(d) {
   R = rng();
   s = sh();
   targets = [d.idx];
-  if (((((((d.isCol && ((R.r0 === 1)))) && ((R.r1 === lastRow())))) && ((d.idx >= R.c0)))) && ((d.idx <= R.c1))) {
+  if ((((d.isCol && (R.r0 === 1)) && (R.r1 === lastRow())) && (d.idx >= R.c0)) && (d.idx <= R.c1)) {
     targets = range(R.c0, R.c1);
   }
-  if (((((((((!d.isCol)) && ((R.c0 === 0)))) && ((R.c1 === lastCol())))) && ((d.idx >= R.r0)))) && ((d.idx <= R.r1))) {
+  if (((((!d.isCol) && (R.c0 === 0)) && (R.c1 === lastCol())) && (d.idx >= R.r0)) && (d.idx <= R.r1)) {
     targets = range(R.r0, R.r1);
   }
-  const _cbw2hi_26 = () => {
+  function change_fn_3() {
     for (let i of targets) {
       if (d.isCol) {
         if (d.cur === DEF_W) {
@@ -3277,8 +3327,8 @@ function finishResize(d) {
         }
       }
     }
-  };
-  change(_cbw2hi_26, {rebuild: true});
+  }
+  change(change_fn_3, {rebuild: true});
 }
 function measureText(text, st) {
   let meas;
@@ -3288,9 +3338,9 @@ function measureText(text, st) {
   return meas.offsetWidth;
 }
 function autoFit(axis, idx, noUndo) {
-  let s, run;
+  let s;
   s = sh();
-  const _cbw2hi_27 = () => {
+  function run() {
     if (axis === "col") {
       let w = 24;
       for (let r = 1; r <= s.rows; r += 1) {
@@ -3316,7 +3366,7 @@ function autoFit(axis, idx, noUndo) {
           continue;
         }
         const lines = st.wrap ? Math.ceil((measureText(t, st) / Math.max(20, (colWidth(c) - 10)))) : t.split("\n").length;
-        h = Math.max(h, Math.ceil((((((((st.size || 13)) * 1.45)) * lines)) + 6)));
+        h = Math.max(h, Math.ceil((((((st.size || 13)) * 1.45) * lines) + 6)));
       }
       if (h === DEF_H) {
         delete s.rowH[idx];
@@ -3324,8 +3374,7 @@ function autoFit(axis, idx, noUndo) {
         s.rowH[idx] = h;
       }
     }
-  };
-  run = _cbw2hi_27;
+  }
   if (noUndo) {
     run();
     return;
@@ -3340,8 +3389,8 @@ function autoGrowRow(r, c) {
   if (!t) {
     return;
   }
-  need = st.wrap ? ((((((Math.ceil((measureText(t, st) / Math.max(20, (colWidth(c) - 10)))) * ((st.size || 13)))) * 1.45)) + 6)) : ((((((t.split("\n").length * ((st.size || 13)))) * 1.45)) + 6));
-  if (need > ((((s.rowH[r] || DEF_H)) + 1))) {
+  need = st.wrap ? (((Math.ceil((measureText(t, st) / Math.max(20, (colWidth(c) - 10)))) * ((st.size || 13))) * 1.45) + 6) : (((t.split("\n").length * ((st.size || 13))) * 1.45) + 6);
+  if (need > (((s.rowH[r] || DEF_H)) + 1)) {
     s.rowH[r] = Math.ceil(need);
     initGrid();
     persistSheets();
@@ -3349,10 +3398,10 @@ function autoGrowRow(r, c) {
 }
 function switchSheet(i, keepEdit) {
   let s, inner;
-  if (((((i === book.active)) || ((i < 0)))) || ((i >= book.sheets.length))) {
+  if (((i === book.active) || (i < 0)) || (i >= book.sheets.length)) {
     return;
   }
-  if (((!keepEdit)) && isEditing()) {
+  if ((!keepEdit) && isEditing()) {
     if (canPoint()) {
       keepEdit = true;
     } else {
@@ -3387,7 +3436,7 @@ function switchSheet(i, keepEdit) {
   persistSheets();
 }
 function renderSheetTabs() {
-  if (((typeof drawSheetTabs)) === "function") {
+  if ((typeof drawSheetTabs) === "function") {
     drawSheetTabs();
   }
 }
@@ -3416,7 +3465,7 @@ function boot() {
   sel.anchor = clampCell(sel.anchor);
   sel.focus = clampCell(sel.focus);
   sel.act = clampCell(sel.act);
-  if (((typeof buildUi)) === "function") {
+  if ((typeof buildUi) === "function") {
     buildUi();
   }
   initGrid();
@@ -3430,29 +3479,29 @@ function boot() {
   }
 }
 function applyPrefs() {
-  document.body.classList.toggle("dark", (!((!prefs.dark))));
+  document.body.classList.toggle("dark", (!(!prefs.dark)));
   document.body.classList.toggle("no-anim", (!prefs.anim));
   document.body.classList.toggle("no-grid", (!prefs.gridlines));
-  document.body.classList.toggle("xl-cross", (!((!prefs.crosshair))));
-  document.body.classList.toggle("xl-band", (!((!prefs.banded))));
+  document.body.classList.toggle("xl-cross", (!(!prefs.crosshair)));
+  document.body.classList.toggle("xl-band", (!(!prefs.banded)));
   document.body.classList.toggle("no-heads", (!prefs.headings));
   document.body.classList.toggle("no-fbar", (!prefs.formulaBar));
-  document.body.classList.toggle("show-formulas", (!((!prefs.showFormulas))));
-  document.body.classList.toggle("layout-classic", (((prefs.layout === "classic")) && ((!document.body.classList.contains("nvi-on")))));
-  document.body.classList.toggle("side-collapsed", (!((!prefs.sideCollapsed))));
+  document.body.classList.toggle("show-formulas", (!(!prefs.showFormulas)));
+  document.body.classList.toggle("layout-classic", ((prefs.layout === "classic") && (!document.body.classList.contains("nvi-on"))));
+  document.body.classList.toggle("side-collapsed", (!(!prefs.sideCollapsed)));
 }
 function wireCore() {
   let sc, inner, ed, fi;
   sc = scroller();
   inner = document.getElementById("grid-inner");
   inner.addEventListener("mousedown", onGridMouseDown);
-  const _cbw2hi_28 = (e) => {
+  function on_dblclick(e) {
     let td;
-    if (((e.target.closest(".rz") || e.target.closest(".chart-obj"))) || e.target.closest("th")) {
+    if ((e.target.closest(".rz") || e.target.closest(".chart-obj")) || e.target.closest("th")) {
       return;
     }
     td = e.target.closest("td[data-c]");
-    if (((!td)) || isEditing()) {
+    if ((!td) || isEditing()) {
       return;
     }
     selectCell((+td.dataset.r), (+td.dataset.c), {scroll: false});
@@ -3460,100 +3509,100 @@ function wireCore() {
       return;
     }
     startEdit();
-  };
-  inner.addEventListener("dblclick", _cbw2hi_28);
+  }
+  inner.addEventListener("dblclick", on_dblclick);
   ed = editorEl();
   ed.addEventListener("keydown", onSinkKeyDown);
-  const _cbw2hi_29 = () => {
+  function on_input() {
     if (!isEditing()) {
       const v = ed.value;
       ed.value = "";
       startEdit({initial: v});
       return;
     }
-    if (pointRef && ((ed.selectionStart !== pointRef.e))) {
+    if (pointRef && (ed.selectionStart !== pointRef.e)) {
       pointRef = null;
     }
     if (mode === "point") {
       setMode("enter");
     }
     edInput(false);
-  };
-  ed.addEventListener("input", _cbw2hi_29);
-  const _cbw2hi_30 = () => {
+  }
+  ed.addEventListener("input", on_input);
+  function on_compositionstart() {
     if (!isEditing()) {
       startEdit({initial: ""});
     }
-  };
-  ed.addEventListener("compositionstart", _cbw2hi_30);
-  const _cbw2hi_31 = () => {
-    if (((typeof checkKeydownBar)) === "function") {
+  }
+  ed.addEventListener("compositionstart", on_compositionstart);
+  function on_select() {
+    if ((typeof checkKeydownBar) === "function") {
       checkKeydownBar();
     }
-  };
-  ed.addEventListener("select", _cbw2hi_31);
-  const _cbw2hi_32 = () => {
-    if (((typeof checkKeydownBar)) === "function") {
+  }
+  ed.addEventListener("select", on_select);
+  function on_keyup() {
+    if ((typeof checkKeydownBar) === "function") {
       checkKeydownBar();
     }
-    if (isEditing() && ((((typeof updateAutocomplete)) === "function"))) {
+    if (isEditing() && ((typeof updateAutocomplete) === "function")) {
       updateAutocomplete(ed, true);
     }
-  };
-  ed.addEventListener("keyup", _cbw2hi_32);
-  const _cbw2hi_33 = () => {
-    if (((typeof checkKeydownBar)) === "function") {
+  }
+  ed.addEventListener("keyup", on_keyup);
+  function on_mouseup() {
+    if ((typeof checkKeydownBar) === "function") {
       checkKeydownBar();
     }
-  };
-  ed.addEventListener("mouseup", _cbw2hi_33);
+  }
+  ed.addEventListener("mouseup", on_mouseup);
   ed.addEventListener("scroll", () => paintHighlight(ed, document.getElementById("editor-hl")));
   fi = document.getElementById("formula-input");
-  const _cbw2hi_34 = () => {
+  function on_focus() {
     if (!isEditing()) {
       startEdit({via: "bar"});
     } else if (edit) {
       edit.via = "bar";
     }
-  };
-  fi.addEventListener("focus", _cbw2hi_34);
-  const _cbw2hi_35 = () => {
+  }
+  fi.addEventListener("focus", on_focus);
+  function on_input_2() {
     if (!isEditing()) {
       startEdit({via: "bar"});
     }
-    if (pointRef && ((fi.selectionStart !== pointRef.e))) {
+    if (pointRef && (fi.selectionStart !== pointRef.e)) {
       pointRef = null;
     }
     if (mode === "point") {
       setMode("enter");
     }
     edInput(true);
-  };
-  fi.addEventListener("input", _cbw2hi_35);
-  const _cbw2hi_36 = (e) => {
+  }
+  fi.addEventListener("input", on_input_2);
+  function on_keydown(e) {
     if (!isEditing()) {
       return;
     }
     onEditKeyDown(e);
-  };
-  fi.addEventListener("keydown", _cbw2hi_36);
-  const _cbw2hi_37 = () => {
-    if (((typeof checkKeydownBar)) === "function") {
+  }
+  fi.addEventListener("keydown", on_keydown);
+  function on_keyup_2() {
+    if ((typeof checkKeydownBar) === "function") {
       checkKeydownBar();
     }
-    if (isEditing() && ((((typeof updateAutocomplete)) === "function"))) {
+    if (isEditing() && ((typeof updateAutocomplete) === "function")) {
       updateAutocomplete(fi, true);
     }
-  };
-  fi.addEventListener("keyup", _cbw2hi_37);
-  const _cbw2hi_38 = () => {
-    if (((typeof checkKeydownBar)) === "function") {
+  }
+  fi.addEventListener("keyup", on_keyup_2);
+  function on_select_2() {
+    if ((typeof checkKeydownBar) === "function") {
       checkKeydownBar();
     }
-  };
-  fi.addEventListener("select", _cbw2hi_38);
+  }
+  fi.addEventListener("select", on_select_2);
   fi.addEventListener("scroll", () => paintHighlight(fi, document.getElementById("fbar-hl")));
-  const _cbw2hi_39 = () => {
+  function on_scroll() {
     let f;
     f = sh().freeze;
     if (f.table) {
@@ -3566,59 +3615,59 @@ function wireCore() {
         drawRefBoxes();
       }
     }
-    if (((typeof onGridScroll)) === "function") {
+    if ((typeof onGridScroll) === "function") {
       onGridScroll();
     }
-  };
-  sc.addEventListener("scroll", _cbw2hi_39);
-  const _cbw2hi_40 = () => {
+  }
+  sc.addEventListener("scroll", on_scroll);
+  function on_resize() {
     if (isEditing()) {
       placeEditor();
     }
-  };
-  window.addEventListener("resize", _cbw2hi_40);
-  const _cbw2hi_41 = (e) => {
-    if (((!isEditing())) && ((((typeof onCopy)) === "function"))) {
+  }
+  window.addEventListener("resize", on_resize);
+  function on_copy(e) {
+    if ((!isEditing()) && ((typeof onCopy) === "function")) {
       onCopy(e, false);
     }
-  };
-  document.addEventListener("copy", _cbw2hi_41);
-  const _cbw2hi_42 = (e) => {
-    if (((!isEditing())) && ((((typeof onCopy)) === "function"))) {
+  }
+  document.addEventListener("copy", on_copy);
+  function on_cut(e) {
+    if ((!isEditing()) && ((typeof onCopy) === "function")) {
       onCopy(e, true);
     }
-  };
-  document.addEventListener("cut", _cbw2hi_42);
-  const _cbw2hi_43 = (e) => {
-    if (((!isEditing())) && ((((typeof onPaste)) === "function"))) {
+  }
+  document.addEventListener("cut", on_cut);
+  function on_paste(e) {
+    if ((!isEditing()) && ((typeof onPaste) === "function")) {
       onPaste(e);
     }
-  };
-  document.addEventListener("paste", _cbw2hi_43);
-  const _cbw2hi_44 = () => {
-    const _cbw2hi_45 = () => {
+  }
+  document.addEventListener("paste", on_paste);
+  function on_mouseup_2() {
+    function later_3() {
       let a;
       a = document.activeElement;
-      if (((!isEditing())) && ((((!a)) || ((a === document.body))))) {
+      if ((!isEditing()) && (((!a) || (a === document.body)))) {
         focusGrid();
       }
-    };
-    setTimeout(_cbw2hi_45, 0);
-  };
-  document.addEventListener("mouseup", _cbw2hi_44);
+    }
+    setTimeout(later_3, 0);
+  }
+  document.addEventListener("mouseup", on_mouseup_2);
   window.addEventListener("beforeunload", saveNow);
 }
-if (((typeof document)) !== "undefined") {
+if ((typeof document) !== "undefined") {
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
   } else {
     boot();
   }
 }
-if (((((typeof module)) !== "undefined")) && module.exports) {
+if (((typeof module) !== "undefined") && module.exports) {
   module.exports = {getColumnName: getColumnName, parseCellId: parseCellId, applyKeydownFormatting: applyKeydownFormatting, keydownDefinitions: keydownDefinitions, keydownMarkersFor: keydownMarkersFor, formatValue: formatValue, fmtGeneral: fmtGeneral, seriesFor: seriesFor, escapeHtml: escapeHtml};
 }
-function _cbw2hi_46() {
+function fn_w2hi() {
   let grid, tag, last;
   grid = document.getElementById("grid");
   if (!grid) {
@@ -3630,14 +3679,14 @@ function _cbw2hi_46() {
   function paint() {
     let cols, css;
     cols = document.body.classList.contains("xl-cross") ? Array.from(grid.querySelectorAll("thead th.on[data-c]"), (th) => (+th.dataset.c)) : [];
-    css = cols.map((c) => ((("body.xl-cross #grid td[data-c=\"" + c)) + "\"]")).join(",");
+    css = cols.map((c) => (("body.xl-cross #grid td[data-c=\"" + c) + "\"]")).join(",");
     if (css !== last) {
       last = css;
-      tag.textContent = css ? ((css + "{box-shadow:inset 0 0 0 100vmax var(--sel-fill)}")) : "";
+      tag.textContent = css ? (css + "{box-shadow:inset 0 0 0 100vmax var(--sel-fill)}") : "";
     }
   }
   new MutationObserver(paint).observe(grid, {subtree: true, childList: true, attributes: true, attributeFilter: ["class"]});
   new MutationObserver(paint).observe(document.body, {attributes: true, attributeFilter: ["class"]});
   paint();
 }
-_cbw2hi_46();
+fn_w2hi();

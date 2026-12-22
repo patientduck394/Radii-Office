@@ -1,12 +1,16 @@
 # radix: js
 # Coda's extra shelf of patterns (Unlicense / CC0). It adds to the shelf that flowbin/libskills.js starts with. Each pattern: id, kw (what people call it),
 # title, note and code in any of js, py, html, css, sql, sh. Every JavaScript example runs in Coda's own sandbox, and the test page runs them all.
-def _cb3oso_1(root):
-    js("'use strict'")
+def fn_root_3oso(root):
+    use strict
     S = root.LibSkills
-    if (not S) or (not S.addPattern):
+    if not S or not S.addPattern:
         return
-    js(r"""{ const q = S.shelf.find((x) => x.id === 'sqlselect'); if (q && q.js) { q.sql = q.js.replace(/^-- \(SQL\)\n/, ''); delete q.js; } }""")
+    block:
+        const q = S.shelf.find(lambda x: x.id == "sqlselect")
+        if q and q.js:
+            q.sql = q.js.replace(regex(r"^-- \(SQL\)\n", ""), "")
+            del q.js
     P = lambda id, kw, title, note, code: S.addPattern(Object.assign({"id": id, "kw": kw, "title": title, "note": note}, code))
     P("memoize", ["memoize", "memoization", "cache results", "cache function"], "Memoize a function", "It remembers answers it has already worked out, which fixes slow repeated recursion like Fibonacci!", {"js": "function memoize(fn) {\n  const cache = new Map();\n  return (...args) => {\n    const key = JSON.stringify(args);\n    if (!cache.has(key)) cache.set(key, fn(...args));\n    return cache.get(key);\n  };\n}\n\nconst fib = memoize((n) => (n < 2 ? n : fib(n - 1) + fib(n - 2)));\nconsole.log(fib(80));", "py": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n\nprint(fib(80))"})
     P("compose", ["compose", "pipe", "function composition", "chain functions"], "Compose and pipe functions", "`pipe` runs functions left to right, passing each result to the next!", {"js": "const pipe = (...fns) => (x) => fns.reduce((v, f) => f(v), x);\nconst compose = (...fns) => (x) => fns.reduceRight((v, f) => f(v), x);\n\nconst slug = pipe((s) => s.trim(), (s) => s.toLowerCase(), (s) => s.replace(/\\s+/g, \"-\"));\nconsole.log(slug(\"  Hello Big World \")); // \"hello-big-world\""})
@@ -64,4 +68,4 @@ def _cb3oso_1(root):
     P("regexrecipes", ["regex", "regular expression", "regex recipes", "extract numbers", "match pattern"], "Regex recipes", "The patterns people look up most!", {"js": "const text = \"Call 555-1234 or email sam@example.com on 2026-12-13\";\nconsole.log(text.match(/\\d+/g));                              // all numbers\nconsole.log(text.match(/[\\w.+-]+@[\\w-]+\\.[\\w.]+/)[0]);       // an email\nconsole.log(text.match(/(\\d{4})-(\\d{2})-(\\d{2})/).slice(1)); // date parts\nconsole.log(\"a  b   c\".split(/\\s+/), \"x\".padStart(3, \"0\"));\nconsole.log([...\"a1b22c333\".matchAll(/\\d+/g)].map((m) => m[0]));", "py": "import re\ntext = \"Call 555-1234 or email sam@example.com on 2026-12-13\"\nprint(re.findall(r\"\\d+\", text))\nprint(re.search(r\"[\\w.+-]+@[\\w-]+\\.[\\w.]+\", text).group())\nprint(re.search(r\"(\\d{4})-(\\d{2})-(\\d{2})\", text).groups())"})
     P("websocket", ["websocket", "realtime", "live connection", "socket client"], "A WebSocket client that reconnects", "It waits a moment and reconnects when the connection drops!", {"js": "function connect(url, onMessage) {\n  let ws, tries = 0, closed = false;\n  const open = () => {\n    ws = new WebSocket(url);\n    ws.onopen = () => { tries = 0; };\n    ws.onmessage = (e) => onMessage(JSON.parse(e.data));\n    ws.onclose = () => { if (!closed) setTimeout(open, Math.min(10000, 500 * 2 ** tries++)); };\n  };\n  open();\n  return { send: (d) => ws.readyState === 1 && ws.send(JSON.stringify(d)), close: () => { closed = true; ws.close(); } };\n}"})
     P("nodeserver", ["http server", "node server", "web server", "api server", "rest api"], "A tiny Node.js web server", "No packages needed, just the built-in `http` module!", {"js": "import { createServer } from \"node:http\";\n\ncreateServer((req, res) => {\n  const url = new URL(req.url, \"http://localhost\");\n  if (url.pathname === \"/api/hello\") {\n    res.writeHead(200, { \"content-type\": \"application/json\" });\n    return res.end(JSON.stringify({ hello: url.searchParams.get(\"name\") || \"world\" }));\n  }\n  res.writeHead(404).end(\"Not found\");\n}).listen(3000, () => console.log(\"http://localhost:3000\"));", "py": "from http.server import BaseHTTPRequestHandler, HTTPServer\nimport json\n\nclass H(BaseHTTPRequestHandler):\n    def do_GET(self):\n        self.send_response(200)\n        self.send_header(\"content-type\", \"application/json\")\n        self.end_headers()\n        self.wfile.write(json.dumps({\"hello\": \"world\"}).encode())\n\nHTTPServer((\"\", 3000), H).serve_forever()"})
-_cb3oso_1(window if ((typeof(window)) != "undefined") else globalThis)
+fn_root_3oso(window if typeof(window) != "undefined" else globalThis)

@@ -7,29 +7,27 @@
 # so the picture exports as SVG and PNG exactly as you see it, and it works in every SVG viewer.
 # The clip is a <use> of the shape's outline, so animation.js can move it together with the shape.
 # =====================================================================
-def _cb4pd2_1(root):
-    js("'use strict'")
+def fn_root_4pd2(root):
+    use strict
     NS = "http://www.w3.org/2000/svg"
     GEOMETRY = ["x", "y", "width", "height", "rx", "ry", "cx", "cy", "r", "d", "points", "transform", "font-size", "font-family", "font-weight", "text-anchor", "letter-spacing"]
-    FLAT = regex("^(boolean|clip|mask|line)$", "")
+    FLAT = regex(r"^(boolean|clip|mask|line)$", "")
     uses = {}
     # idx -> the <use> elements that draw the shape's outline in the clip and the mask (animation.js animates them with the shape)
     def outlineOf(el):
         tag = el.tagName.toLowerCase()
-        o = document.createElementNS(NS, "rect" if (tag == "image") else tag)
-        @arrow
-        def _cb4pd2_2(a):
+        o = document.createElementNS(NS, "rect" if tag == "image" else tag)
+        def each_a(a):
             if el.hasAttribute(a):
                 o.setAttribute(a, el.getAttribute(a))
-        GEOMETRY.forEach(_cb4pd2_2)
+        GEOMETRY.forEach(each_a)
         if tag == "text":
             o.textContent = el.textContent
         return o
     # a copy of a drawn node that can sit behind the shape: not clickable, not selected
     def copyOf(node):
         c = node.cloneNode(True)
-        @arrow
-        def _cb4pd2_3(e):
+        def clean(e):
             if e.nodeType != 1:
                 return
             e.removeAttribute("data-idx")
@@ -37,15 +35,14 @@ def _cb4pd2_1(root):
                 e.classList.remove("shape-element", "shape-selected")
                 if not e.classList.length:
                     e.removeAttribute("class")
-        clean = _cb4pd2_3
         clean(c)
         c.querySelectorAll("*").forEach(clean)
         return c
     def after(obj, idx, start, layer):
         uses[idx] = None
         noChange = start
-        amount = Math.max(0, Math.min(60, (+obj.blurBehind) or 0))
-        if (not amount) or FLAT.test(obj.type):
+        amount = Math.max(0, Math.min(60, +obj.blurBehind or 0))
+        if not amount or FLAT.test(obj.type):
             return noChange
         nodes = Array.from(layer.childNodes).slice(start)
         el = nodes.find(lambda n: n.classList and n.classList.contains("shape-element"))
@@ -67,8 +64,8 @@ def _cb4pd2_1(root):
         defs.appendChild(clip)
         # the sharp originals are hidden inside the glass (a mask that is white everywhere except the shape),
         # so only the blurred copy shows there, not a blurred copy over a sharp one
-        W0 = CANVAS_BOUNDS.width if ((typeof(CANVAS_BOUNDS)) != "undefined") else 1200
-        H0 = CANVAS_BOUNDS.height if ((typeof(CANVAS_BOUNDS)) != "undefined") else 800
+        W0 = CANVAS_BOUNDS.width if typeof(CANVAS_BOUNDS) != "undefined" else 1200
+        H0 = CANVAS_BOUNDS.height if typeof(CANVAS_BOUNDS) != "undefined" else 800
         mask = document.createElementNS(NS, "mask")
         mask.setAttribute("id", "bbm-" + idx)
         mask.setAttribute("maskUnits", "userSpaceOnUse")
@@ -94,8 +91,8 @@ def _cb4pd2_1(root):
         f.setAttribute("id", "bbf-" + idx)
         f.setAttribute("filterUnits", "userSpaceOnUse")
         f.setAttribute("color-interpolation-filters", "sRGB")
-        W = CANVAS_BOUNDS.width if ((typeof(CANVAS_BOUNDS)) != "undefined") else 1200
-        H = CANVAS_BOUNDS.height if ((typeof(CANVAS_BOUNDS)) != "undefined") else 800
+        W = CANVAS_BOUNDS.width if typeof(CANVAS_BOUNDS) != "undefined" else 1200
+        H = CANVAS_BOUNDS.height if typeof(CANVAS_BOUNDS) != "undefined" else 800
         f.setAttribute("x", -120)
         f.setAttribute("y", -120)
         f.setAttribute("width", W + 240)
@@ -105,20 +102,20 @@ def _cb4pd2_1(root):
         f.appendChild(blur)
         defs.appendChild(f)
         g = document.createElementNS(NS, "g")
-        g.setAttribute("clip-path", ("url(#bbc-" + idx) + ")")
+        g.setAttribute("clip-path", "url(#bbc-" + idx + ")")
         g.setAttribute("pointer-events", "none")
         g.setAttribute("data-blur-behind", idx)
         inner = document.createElementNS(NS, "g")
-        inner.setAttribute("filter", ("url(#bbf-" + idx) + ")")
+        inner.setAttribute("filter", "url(#bbf-" + idx + ")")
         before.forEach(lambda n: inner.appendChild(copyOf(n)))
         g.appendChild(inner)
         # the originals move into one group wearing the mask (they keep working: moving nodes keeps their handlers)
         keep = document.createElementNS(NS, "g")
-        keep.setAttribute("mask", ("url(#bbm-" + idx) + ")")
+        keep.setAttribute("mask", "url(#bbm-" + idx + ")")
         keep.setAttribute("data-bb-keep", idx)
         before.forEach(lambda n: keep.appendChild(n))
         layer.insertBefore(keep, layer.childNodes[1] or None)
         layer.insertBefore(g, nodes[0])
         return Array.prototype.indexOf.call(layer.childNodes, g)
     root.inkpathBB = {"after": after, "uses": uses}
-_cb4pd2_1(window if ((typeof(window)) != "undefined") else this)
+fn_root_4pd2(window if typeof(window) != "undefined" else this)

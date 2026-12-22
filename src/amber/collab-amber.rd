@@ -7,9 +7,9 @@
 # selections glow in each person's color, thumbnails show who's where,
 # and slide comments ride inside the deck (and its .ka file)!
 # =====================================================================
-def _cb690d_1():
-    js("'use strict'")
-    if (not window.RadiiCollab) or ((typeof(slides)) == "undefined"):
+def fn_690d():
+    use strict
+    if not window.RadiiCollab or typeof(slides) == "undefined":
         return
     RC = window.RadiiCollab
     root = document.documentElement.style
@@ -20,55 +20,55 @@ def _cb690d_1():
     def clone(o):
         return JSON.parse(JSON.stringify(o))
     def slideById(id):
-        def _cb690d_2(s):
+        def find_s(s):
             return s.id == id
-        return slides.find(_cb690d_2)
+        return slides.find(find_s)
     # ---------- Snapshot ----------
     def snapshot():
-        def _cb690d_3(s):
+        def map_s(s):
             return s.id
-        out = {"order": slides.map(_cb690d_3)}
-        def _cb690d_4(s):
+        out = {"order": slides.map(map_s)}
+        def each_s(s):
             props = {}
-            def _cb690d_5(k):
-                if (k != "elements") and (k != "id"):
+            def each_k(k):
+                if k != "elements" and k != "id":
                     props[k] = s[k]
-            Object.keys(s).forEach(_cb690d_5)
+            Object.keys(s).forEach(each_k)
             out["sl:" + s.id] = props
-            def _cb690d_6(el):
-                out[(("el:" + s.id) + ":") + el.id] = el
-            s.elements.forEach(_cb690d_6)
-        slides.forEach(_cb690d_4)
+            def each_el(el):
+                out["el:" + s.id + ":" + el.id] = el
+            s.elements.forEach(each_el)
+        slides.forEach(each_s)
         return out
     # ---------- Apply (in place, so drags + edits in progress survive!) ----------
     def assignInPlace(target, src, keep):
-        def _cb690d_7(k):
-            if (not (k in src)) and (not (keep and keep[k])):
+        def each_k_2(k):
+            if not k in src and not (keep and keep[k]):
                 del target[k]
-        Object.keys(target).forEach(_cb690d_7)
+        Object.keys(target).forEach(each_k_2)
         Object.assign(target, clone(src))
     def insertMissing(out, list, exists):
         added = False
-        def _cb690d_8(id, i):
-            if (out.indexOf(id) != (-1)) or (not exists(id)):
+        def each_id(id, i):
+            if out.indexOf(id) != -1 or not exists(id):
                 return
             at = 0
             cfor let k = i - 1; k >= 0; k -= 1:
                 const p = out.indexOf(list[k])
-                if p != (-1):
+                if p != -1:
                     at = p + 1
                     break
             out.splice(at, 0, id)
             added = True
-        (list or []).forEach(_cb690d_8)
+        (list or []).forEach(each_id)
         return added
     # Remember the caret while someone types in a text box, then put it back!
     def editCaret():
         if editingElementId is null:
             return None
-        span = document.querySelector(("#slide-canvas .slide-element[data-el-id=\"" + editingElementId) + "\"] .slide-text-content")
+        span = document.querySelector("#slide-canvas .slide-element[data-el-id=\"" + editingElementId + "\"] .slide-text-content")
         s = window.getSelection()
-        if ((not span) or (not s.rangeCount)) or (not span.contains(s.anchorNode)):
+        if not span or not s.rangeCount or not span.contains(s.anchorNode):
             return None
         r = document.createRange()
         r.selectNodeContents(span)
@@ -77,17 +77,21 @@ def _cb690d_1():
     def restoreCaret(c):
         if not c:
             return
-        span = document.querySelector(("#slide-canvas .slide-element[data-el-id=\"" + c.id) + "\"] .slide-text-content")
+        span = document.querySelector("#slide-canvas .slide-element[data-el-id=\"" + c.id + "\"] .slide-text-content")
         if not span:
             return
         span.focus()
         w = document.createTreeWalker(span, NodeFilter.SHOW_TEXT)
         let t
         left = c.n
-        js(r"""while ((t = w.nextNode())) {
-            if (left <= t.nodeValue.length) { try { window.getSelection().collapse(t, left); } catch (e) {} return; }
-            left -= t.nodeValue.length;
-        }""")
+        while (t := w.nextNode()):
+            if left <= t.nodeValue.length:
+                try:
+                    window.getSelection().collapse(t, left)
+                except Exception as e:
+                    pass
+                return
+            left -= t.nodeValue.length
     def apply(changed, full, lost):
         global activeSlideIndex, activeElementId, editingElementId
         lost = lost or {}
@@ -96,36 +100,36 @@ def _cb690d_1():
         editing = editingElementId
         caret = editCaret()
         if full:
-            def _cb690d_9(s):
+            def each_s_2(s):
                 s.elements = []
-            slides.forEach(_cb690d_9)
-        if (full or ("order" in changed)) or ("order" in lost):
-            def _cb690d_10(id):
+            slides.forEach(each_s_2)
+        if full or "order" in changed or "order" in lost:
+            def fn_id(id):
                 return RC.unit("sl:" + id) != None
-            const exists = _cb690d_10
+            const exists = fn_id
             const order = (RC.unit("order") or []).filter(exists)
             const a = insertMissing(order, lost.order, exists)
-            def _cb690d_11(s):
+            def map_s_2(s):
                 return s.id
-            const b = False if full else insertMissing(order, slides.map(_cb690d_11), exists)
+            const b = False if full else insertMissing(order, slides.map(map_s_2), exists)
             if order.length:
-                def _cb690d_12(id):
+                def map_id(id):
                     return slideById(id) or {"id": id, "title": "", "background": "#000", "elements": []}
-                const next = order.map(_cb690d_12)
+                const next = order.map(map_id)
                 slides.length = 0
-                def _cb690d_13(s):
+                def each_s_3(s):
                     slides.push(s)
-                next.forEach(_cb690d_13)
+                next.forEach(each_s_3)
             if a or b:
                 again.push("order")
-        def _cb690d_14(k):
+        def each_k_3(k):
             if k.indexOf("sl:") != 0:
                 return
             s = slideById(k.slice(3))
             if s and changed[k]:
                 assignInPlace(s, changed[k], {"id": 1, "elements": 1})
-        Object.keys(changed).forEach(_cb690d_14)
-        def _cb690d_15(k):
+        Object.keys(changed).forEach(each_k_3)
+        def each_k_4(k):
             if k.indexOf("el:") != 0:
                 return
             p = k.split(":")
@@ -137,40 +141,36 @@ def _cb690d_1():
             if id == editing:
                 again.push(k)
                 return
-            def _cb690d_16(e):
+            def find_index_e(e):
                 return e.id == id
-            i = s.elements.findIndex(_cb690d_16)
+            i = s.elements.findIndex(find_index_e)
             v = changed[k]
             if v is null:
-                if i != (-1):
+                if i != -1:
                     s.elements.splice(i, 1)
-            elif i != (-1):
+            elif i != -1:
                 assignInPlace(s.elements[i], v)
             else:
                 s.elements.push(clone(v))
-        Object.keys(changed).forEach(_cb690d_15)
-        def _cb690d_17(s):
+        Object.keys(changed).forEach(each_k_4)
+        def find_index_s(s):
             return s.id == activeId
-        ai = slides.findIndex(_cb690d_17)
-        activeSlideIndex = ai if (ai >= 0) else Math.min(activeSlideIndex, slides.length - 1)
-        def _cb690d_18(e):
+        ai = slides.findIndex(find_index_s)
+        activeSlideIndex = ai if ai >= 0 else Math.min(activeSlideIndex, slides.length - 1)
+        def any_e(e):
             return e.id == activeElementId
-        def _cb690d_19(e):
-            return e.id == activeElementId
-        if activeElementId and (not (slides[activeSlideIndex] and slides[activeSlideIndex].elements.some(_cb690d_19))):
+        if activeElementId and not (slides[activeSlideIndex] and slides[activeSlideIndex].elements.some(any_e)):
             activeElementId = None
-        def _cb690d_20(e):
+        def any_e_2(e):
             return e.id == editingElementId
-        def _cb690d_21(e):
-            return e.id == editingElementId
-        if editingElementId and (not (slides[activeSlideIndex] and slides[activeSlideIndex].elements.some(_cb690d_21))):
+        if editingElementId and not (slides[activeSlideIndex] and slides[activeSlideIndex].elements.some(any_e_2)):
             editingElementId = None
         # Redrawing removes the text box you're typing in: silence its blur so your
         # edit keeps going in the fresh copy (caret and all)!
         if editingElementId is not null:
-            def _cb690d_22(sp):
+            def each_sp(sp):
                 sp.onblur = None
-            document.querySelectorAll("#slide-canvas .slide-text-content").forEach(_cb690d_22)
+            document.querySelectorAll("#slide-canvas .slide-text-content").forEach(each_sp)
         renderThumbnails()
         renderActiveSlide()
         restoreCaret(caret)
@@ -185,18 +185,18 @@ def _cb690d_1():
             return False
     def hasBackup():
         try:
-            return not (not localStorage.getItem(BACKUP))
+            return not not localStorage.getItem(BACKUP)
         except Exception as e:
             return False
     def restore():
         b = JSON.parse(localStorage.getItem(BACKUP) or "null")
-        if ((not b) or (not Array.isArray(b.slides))) or (not b.slides.length):
+        if not b or not Array.isArray(b.slides) or not b.slides.length:
             return
         clean = b.slides.map(sanitizeKaSlide).filter(Boolean)
         slides.length = 0
-        def _cb690d_23(s):
+        def each_s_4(s):
             slides.push(s)
-        clean.forEach(_cb690d_23)
+        clean.forEach(each_s_4)
         window.Amber.goToSlide(Math.max(0, Math.min(clean.length - 1, b.active | 0)))
         try:
             localStorage.removeItem(BACKUP)
@@ -213,10 +213,10 @@ def _cb690d_1():
     def where(cur):
         if not cur:
             return ""
-        def _cb690d_24(s):
+        def find_index_s_2(s):
             return s.id == cur.s
-        i = slides.findIndex(_cb690d_24)
-        return "" if (i < 0) else (("Slide " + (i + 1)) + (" · typing" if cur.t else (" · editing an object" if cur.e else "")))
+        i = slides.findIndex(find_index_s_2)
+        return "" if i < 0 else "Slide " + (i + 1) + (" · typing" if cur.t else (" · editing an object" if cur.e else ""))
     peersNow = []
     glowLayer = None
     def drawCursors(peers):
@@ -233,24 +233,24 @@ def _cb690d_1():
                 canvasEl.appendChild(glowLayer)
             const act = slides[activeSlideIndex].id if slides[activeSlideIndex] else None
             const items = []
-            def _cb690d_25(p):
+            def each_p(p):
                 c = p.cur
-                if ((not c) or (c.s != act)) or (not c.e):
+                if not c or c.s != act or not c.e:
                     return
-                def _cb690d_26(e):
+                def find_e(e):
                     return e.id == c.e
-                el = slides[activeSlideIndex].elements.find(_cb690d_26)
+                el = slides[activeSlideIndex].elements.find(find_e)
                 if not el:
                     return
-                items.push({"key": p.id, "cls": "rc-box", "style": ((((((((((("left:" + (el.left - 4)) + "px;top:") + (el.top - 4)) + "px;width:") + ((el.width or 120) + 8)) + "px;height:") + ((el.height or 40) + 8)) + "px;border-color:") + p.color) + ";box-shadow:0 0 12px ") + p.color) + "66", "html": (((("<span class=\"rc-flag\" style=\"background:" + p.color) + "\">") + RC.esc(p.name)) + (" ✎" if c.t else "")) + "</span>"})
-            peers.forEach(_cb690d_25)
+                items.push({"key": p.id, "cls": "rc-box", "style": "left:" + (el.left - 4) + "px;top:" + (el.top - 4) + "px;width:" + ((el.width or 120) + 8) + "px;height:" + ((el.height or 40) + 8) + "px;border-color:" + p.color + ";box-shadow:0 0 12px " + p.color + "66", "html": "<span class=\"rc-flag\" style=\"background:" + p.color + "\">" + RC.esc(p.name) + (" ✎" if c.t else "") + "</span>"})
+            peers.forEach(each_p)
             RC.keyed(glowLayer, items)
-        def _cb690d_27(card, i):
+        def each_card(card, i):
             s = slides[i]
             dots = card.querySelector(".rc-tabdots")
-            def _cb690d_28(p):
-                return (p.cur and s) and (p.cur.s == s.id)
-            here = peers.filter(_cb690d_28)
+            def keep_p(p):
+                return p.cur and s and p.cur.s == s.id
+            here = peers.filter(keep_p)
             if not here.length:
                 if dots:
                     dots.remove()
@@ -259,30 +259,30 @@ def _cb690d_1():
                 dots = document.createElement("span")
                 dots.className = "rc-tabdots rc-thumbdots"
                 card.appendChild(dots)
-            def _cb690d_29(p):
-                return ((("<i style=\"background:" + p.color) + "\" title=\"") + RC.esc(p.name)) + "\"></i>"
-            dots.innerHTML = here.map(_cb690d_29).join("")
-        document.querySelectorAll("#thumbnail-strip .thumbnail-card").forEach(_cb690d_27)
+            def map_p(p):
+                return "<i style=\"background:" + p.color + "\" title=\"" + RC.esc(p.name) + "\"></i>"
+            dots.innerHTML = here.map(map_p).join("")
+        document.querySelectorAll("#thumbnail-strip .thumbnail-card").forEach(each_card)
     def follow(cur):
         if not cur:
             return
-        def _cb690d_30(s):
+        def find_index_s_3(s):
             return s.id == cur.s
-        i = slides.findIndex(_cb690d_30)
+        i = slides.findIndex(find_index_s_3)
         if i >= 0:
             window.Amber.goToSlide(i)
     # ---------- Comments: threads on slides ----------
     def slideNow():
         return slides[activeSlideIndex]
-    def _cb690d_31():
+    def fn():
         out = []
-        def _cb690d_32(s, i):
-            def _cb690d_33(c):
-                out.push({"id": (s.id + "|") + c.id, "where": ("Slide " + (i + 1)) + ((": " + s.title) if s.title else ""), "items": c.items})
-            (s.comments or []).forEach(_cb690d_33)
-        slides.forEach(_cb690d_32)
+        def each_s_5(s, i):
+            def each_c(c):
+                out.push({"id": s.id + "|" + c.id, "where": "Slide " + (i + 1) + (": " + s.title if s.title else ""), "items": c.items})
+            (s.comments or []).forEach(each_c)
+        slides.forEach(each_s_5)
         return out
-    def _cb690d_34(text, me):
+    def fn_text(text, me):
         s = slideNow()
         if not s:
             return False
@@ -290,68 +290,68 @@ def _cb690d_1():
         s.comments.push({"id": "c" + RC.uid(8), "items": [{"by": me.id, "name": me.name, "text": text, "at": Date.now()}]})
         renderThumbnails()
         return True
-    def _cb690d_35(id, text, me):
+    def fn_id_2(id, text, me):
         p = id.split("|")
         s = slideById(p[0])
-        def _cb690d_36(x):
+        def find_x(x):
             return x.id == p[1]
-        c = s and (s.comments or []).find(_cb690d_36)
+        c = s and (s.comments or []).find(find_x)
         if c:
             c.items.push({"by": me.id, "name": me.name, "text": text, "at": Date.now()})
             renderThumbnails()
-    def _cb690d_37(id):
+    def fn_id_3(id):
         p = id.split("|")
         s = slideById(p[0])
         if s:
-            def _cb690d_38(x):
+            def keep_x(x):
                 return x.id != p[1]
-            s.comments = (s.comments or []).filter(_cb690d_38)
+            s.comments = (s.comments or []).filter(keep_x)
             renderThumbnails()
-    def _cb690d_39(id):
-        def _cb690d_40(s):
+    def fn_id_4(id):
+        def find_index_s_4(s):
             return s.id == id.split("|")[0]
-        i = slides.findIndex(_cb690d_40)
+        i = slides.findIndex(find_index_s_4)
         if i >= 0:
             window.Amber.goToSlide(i)
-    comments = {"hint": "Comment on this slide", "list": _cb690d_31, "add": _cb690d_34, "reply": _cb690d_35, "resolve": _cb690d_37, "jump": _cb690d_39}
+    comments = {"hint": "Comment on this slide", "list": fn, "add": fn_text, "reply": fn_id_2, "resolve": fn_id_3, "jump": fn_id_4}
     # ---------- Wire it up ----------
-    def _cb690d_41(k):
+    def fn_k(k):
         return k == "order"
-    RC.init({"app": "amber", "appName": "Amber", "docName": "presentation", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": _cb690d_41, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
+    RC.init({"app": "amber", "appName": "Amber", "docName": "presentation", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": fn_k, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
     # Every change ends in an autosave: that's our "something changed" signal!
     origQueue = window.amberQueueSave
-    def _cb690d_42():
+    def fn_2():
         origQueue.apply(this, arguments)
         RC.changed()
-    window.amberQueueSave = _cb690d_42
+    window.amberQueueSave = fn_2
     origSaveNow = window.amberSaveNow
-    def _cb690d_43():
+    def fn_3():
         origSaveNow.apply(this, arguments)
         RC.changed()
-    window.amberSaveNow = _cb690d_43
+    window.amberSaveNow = fn_3
     # Redraws wipe the canvas: put the remote selection glows back each time!
     origRender = window.renderActiveSlide
-    def _cb690d_44():
+    def fn_4():
         r = origRender.apply(this, arguments)
         RC.cursorMoved()
         drawCursors(peersNow)
         return r
-    window.renderActiveSlide = _cb690d_44
+    window.renderActiveSlide = fn_4
     origThumbs = window.renderThumbnails
-    def _cb690d_45():
+    def fn_5():
         r = origThumbs.apply(this, arguments)
         drawCursors(peersNow)
         return r
-    window.renderThumbnails = _cb690d_45
+    window.renderThumbnails = fn_5
     # Dragging + typing show up live for everyone!
-    def _cb690d_46():
-        if ((typeof(draggedElement)) != "undefined") and (draggedElement or resizingElement):
+    def on_mousemove():
+        if typeof(draggedElement) != "undefined" and (draggedElement or resizingElement):
             RC.changed()
-    document.addEventListener("mousemove", _cb690d_46)
+    document.addEventListener("mousemove", on_mousemove)
     tr = document.querySelector("#os-title .os-tr")
     if tr:
         tr.insertBefore(RC.shareButton(), tr.firstChild)
     pads = document.querySelector("#sidebar .pad-selection-stack")
     if pads:
         pads.appendChild(RC.shareButton({"cls": "rc-pad pad-toggle-btn", "label": "Share & Chat"}))
-_cb690d_1()
+fn_690d()

@@ -6,12 +6,12 @@
   if (!PL) {
     return;
   }
-  function _cb8ogw_1(v) {
+  function fn_v(v) {
     let n;
     n = parseFloat(v);
     return isFinite(n) ? n : 0;
   }
-  px = _cb8ogw_1;
+  px = fn_v;
   function splitTop(str, sep) {
     let out, d, cur;
     out = [];
@@ -24,7 +24,7 @@
       } else if (c === ")") {
         d -= 1;
       }
-      if (((c === sep)) && ((d === 0))) {
+      if ((c === sep) && (d === 0)) {
         out.push(cur.trim());
         cur = "";
       } else {
@@ -44,7 +44,7 @@
     c = String(c);
     m = /^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,\/]+([\d.%]+))?\s*\)$/.exec(c);
     if (m) {
-      var a = ((m[4] == null)) ? 1 : ((/%$/.test(m[4]) ? ((parseFloat(m[4]) / 100)) : parseFloat(m[4])));
+      var a = (m[4] == null) ? 1 : ((/%$/.test(m[4]) ? (parseFloat(m[4]) / 100) : parseFloat(m[4])));
       return {r: (+m[1]), g: (+m[2]), b: (+m[3]), a: a};
     }
     if (c === "transparent") {
@@ -64,7 +64,7 @@
     ccx.fillRect(0, 0, 1, 1);
     d = ccx.getImageData(0, 0, 1, 1).data;
     a2 = d[3] / 255;
-    return ccache[c] = { r: d[0], g: d[1], b: d[2], a: a2 };
+    return ccache[c] = {r: d[0], g: d[1], b: d[2], a: a2};
   }
   function hex2(n) {
     return (("0" + Math.round(Math.max(0, Math.min(255, n))).toString(16))).slice((-2));
@@ -72,7 +72,7 @@
   function hexOf(c) {
     let o;
     o = rgba(c);
-    return o ? (((((("#" + hex2(o.r))) + hex2(o.g))) + hex2(o.b))) : "#000000";
+    return o ? ((("#" + hex2(o.r)) + hex2(o.g)) + hex2(o.b)) : "#000000";
   }
   function alphaOf(c) {
     let o;
@@ -82,7 +82,7 @@
   function clear(c) {
     let o;
     o = rgba(c);
-    return ((!o)) || ((o.a < 0.004));
+    return (!o) || (o.a < 0.004);
   }
   function css(c) {
     let o;
@@ -90,19 +90,19 @@
     if (!o) {
       return c;
     }
-    return ((o.a >= 0.999)) ? (((((("#" + hex2(o.r))) + hex2(o.g))) + hex2(o.b))) : (((((((((((((((("rgba(" + Math.round(o.r))) + ",")) + Math.round(o.g))) + ",")) + Math.round(o.b))) + ",")) + ((+o.a.toFixed(3))))) + ")"));
+    return (o.a >= 0.999) ? ((("#" + hex2(o.r)) + hex2(o.g)) + hex2(o.b)) : (((((((("rgba(" + Math.round(o.r)) + ",") + Math.round(o.g)) + ",") + Math.round(o.b)) + ",") + (+o.a.toFixed(3))) + ")");
   }
   COLOR_RE = /^([a-zA-Z-]+\([^)]*\)|#[0-9a-fA-F]{3,8}|[a-zA-Z]+)\s*(.*)$/;
   function stopsOf(parts, len) {
     let st, i0;
-    function _cb8ogw_2(p) {
+    function map_p(p) {
       let m, pos;
       m = COLOR_RE.exec(p.trim());
       if (!m) {
         return null;
       }
       pos = null;
-      function _cb8ogw_3(t, i) {
+      function each_t(t, i) {
         if (i) {
           return;
         }
@@ -112,13 +112,13 @@
           pos = parseFloat(t) / ((len || 1));
         }
       }
-      ((m[2] || "")).split(/\s+/).filter(Boolean).forEach(_cb8ogw_3);
-      if (((pos != null)) && ((!isFinite(pos)))) {
+      ((m[2] || "")).split(/\s+/).filter(Boolean).forEach(each_t);
+      if ((pos != null) && (!isFinite(pos))) {
         pos = null;
       }
       return [pos, css(m[1])];
     }
-    st = parts.map(_cb8ogw_2).filter(Boolean);
+    st = parts.map(map_p).filter(Boolean);
     if (st.length < 2) {
       return null;
     }
@@ -129,7 +129,7 @@
       st[(st.length - 1)][0] = 1;
     }
     for (var i = 1; i < st.length; i += 1) {
-      if (((((st[i][0] != null)) && ((st[(i - 1)][0] != null)))) && ((st[i][0] < st[(i - 1)][0]))) {
+      if (((st[i][0] != null) && (st[(i - 1)][0] != null)) && (st[i][0] < st[(i - 1)][0])) {
         st[i][0] = st[(i - 1)][0];
       }
     }
@@ -143,35 +143,35 @@
         var a = st[(i0 - 1)][0];
         var b = st[j][0];
         for (var k = i0; k < j; k += 1) {
-          st[k][0] = a + ((((((b - a)) * ((((k - i0)) + 1)))) / ((((j - i0)) + 1))));
+          st[k][0] = a + ((((b - a)) * (((k - i0) + 1))) / (((j - i0) + 1)));
         }
         i0 = j;
       }
       i0 += 1;
     }
-    function _cb8ogw_4(s, i) {
+    function each_s(s, i) {
       if (alphaOf(s[1]) < 0.004) {
         var nb = null;
-        for (var d = 1; ((d < st.length)) && ((!nb)); d += 1) {
+        for (var d = 1; (d < st.length) && (!nb); d += 1) {
           var a = st[(i - d)];
           var b = st[(i + d)];
-          if (a && ((alphaOf(a[1]) >= 0.004))) {
+          if (a && (alphaOf(a[1]) >= 0.004)) {
             nb = a;
-          } else if (b && ((alphaOf(b[1]) >= 0.004))) {
+          } else if (b && (alphaOf(b[1]) >= 0.004)) {
             nb = b;
           }
         }
         if (nb) {
           var o = rgba(nb[1]);
-          s[1] = (((((((((("rgba(" + Math.round(o.r))) + ",")) + Math.round(o.g))) + ",")) + Math.round(o.b))) + ",0)";
+          s[1] = ((((("rgba(" + Math.round(o.r)) + ",") + Math.round(o.g)) + ",") + Math.round(o.b)) + ",0)";
         }
       }
     }
-    st.forEach(_cb8ogw_4);
-    function _cb8ogw_5(s) {
+    st.forEach(each_s);
+    function map_s(s) {
       return [(+Math.max(0, Math.min(1, s[0])).toFixed(3)), s[1]];
     }
-    return st.map(_cb8ogw_5);
+    return st.map(map_s);
   }
   function parseGradient(layer, w, h) {
     let m, kind, parts, head, shape, size, cx, cy, rx, ry, st2;
@@ -182,10 +182,10 @@
     kind = m[2];
     parts = splitTop(m[3], ",");
     if (kind === "conic") {
-      function _cb8ogw_6(p, i) {
-        return !((((i === 0)) && /^(from|at)\b/.test(p)));
+      function keep_p(p, i) {
+        return !(((i === 0) && /^(from|at)\b/.test(p)));
       }
-      var cs = stopsOf(parts.filter(_cb8ogw_6), 1);
+      var cs = stopsOf(parts.filter(keep_p), 1);
       return cs ? {solid: cs[0][1]} : null;
     }
     if (kind === "linear") {
@@ -197,16 +197,16 @@
         parts.shift();
       } else if (/^-?[\d.]+(deg|turn|rad|grad)$/.test(first)) {
         var v = parseFloat(first);
-        ang = /turn$/.test(first) ? ((v * 360)) : ((/rad$/.test(first) ? ((((v * 180)) / Math.PI)) : ((/grad$/.test(first) ? ((v * 0.9)) : v))));
+        ang = /turn$/.test(first) ? (v * 360) : ((/rad$/.test(first) ? ((v * 180) / Math.PI) : ((/grad$/.test(first) ? (v * 0.9) : v))));
         parts.shift();
       }
-      var r = ((ang * Math.PI)) / 180;
+      var r = (ang * Math.PI) / 180;
       var len = Math.abs((w * Math.sin(r))) + Math.abs((h * Math.cos(r)));
       var st = stopsOf(parts, len);
       if (!st) {
         return null;
       }
-      return {a: Math.round((((((ang % 360)) + 360)) % 360)), c1: st[0][1], c2: st[(st.length - 1)][1], stops: st};
+      return {a: Math.round(((((ang % 360) + 360)) % 360)), c1: st[0][1], c2: st[(st.length - 1)][1], stops: st};
     }
     head = parts[0];
     shape = "ellipse";
@@ -215,11 +215,11 @@
     cy = h / 2;
     rx = null;
     ry = null;
-    if (((/^(circle|ellipse|closest|farthest|at\b|[\d.]+(px|%))/.test(head) && ((!COLOR_RE.test(head.replace(/^(circle|ellipse)/, "$1 ")))))) || /^(circle|ellipse|closest|farthest|at\b)/.test(head)) {
+    if ((/^(circle|ellipse|closest|farthest|at\b|[\d.]+(px|%))/.test(head) && (!COLOR_RE.test(head.replace(/^(circle|ellipse)/, "$1 ")))) || /^(circle|ellipse|closest|farthest|at\b)/.test(head)) {
       parts.shift();
       var atIdx = head.indexOf(" at ");
-      var pre = ((atIdx >= 0)) ? head.slice(0, atIdx) : ((/^at\b/.test(head) ? "" : head));
-      var pos = ((atIdx >= 0)) ? head.slice((atIdx + 4)) : ((/^at\b/.test(head) ? head.slice(3) : ""));
+      var pre = (atIdx >= 0) ? head.slice(0, atIdx) : ((/^at\b/.test(head) ? "" : head));
+      var pos = (atIdx >= 0) ? head.slice((atIdx + 4)) : ((/^at\b/.test(head) ? head.slice(3) : ""));
       if (/circle/.test(pre)) {
         shape = "circle";
       }
@@ -229,9 +229,9 @@
       }
       var lens = pre.match(/[\d.]+(px|%)/g);
       if (lens) {
-        rx = /%/.test(lens[0]) ? ((((parseFloat(lens[0]) / 100)) * w)) : parseFloat(lens[0]);
-        ry = lens[1] ? ((/%/.test(lens[1]) ? ((((parseFloat(lens[1]) / 100)) * h)) : parseFloat(lens[1]))) : ((((shape === "circle")) ? rx : rx));
-        if (((!lens[1])) && ((shape !== "circle"))) {
+        rx = /%/.test(lens[0]) ? ((parseFloat(lens[0]) / 100) * w) : parseFloat(lens[0]);
+        ry = lens[1] ? ((/%/.test(lens[1]) ? ((parseFloat(lens[1]) / 100) * h) : parseFloat(lens[1]))) : (((shape === "circle") ? rx : rx));
+        if ((!lens[1]) && (shape !== "circle")) {
           ry = rx;
         }
       }
@@ -239,8 +239,8 @@
         var pt = splitTop(pos.trim(), " ").filter(Boolean);
         var nm = {left: "0%", center: "50%", right: "100%", top: "0%", bottom: "100%"};
         var X = nm[pt[0]] || pt[0];
-        var Y = pt[1] ? ((nm[pt[1]] || pt[1])) : "50%";
-        if (((((pt[0] === "top")) || ((pt[0] === "bottom")))) && pt[1]) {
+        var Y = pt[1] ? (nm[pt[1]] || pt[1]) : "50%";
+        if ((((pt[0] === "top") || (pt[0] === "bottom"))) && pt[1]) {
           Y = nm[pt[0]];
           X = nm[pt[1]] || pt[1];
         }
@@ -258,11 +258,11 @@
       var fs = Math.max(l, rr);
       var fs2 = Math.max(t, b);
       if (size === "closest-side") {
-        rx = ((shape === "circle")) ? Math.min(cs2, cs3) : cs2;
-        ry = ((shape === "circle")) ? rx : cs3;
+        rx = (shape === "circle") ? Math.min(cs2, cs3) : cs2;
+        ry = (shape === "circle") ? rx : cs3;
       } else if (size === "farthest-side") {
-        rx = ((shape === "circle")) ? Math.max(fs, fs2) : fs;
-        ry = ((shape === "circle")) ? rx : fs2;
+        rx = (shape === "circle") ? Math.max(fs, fs2) : fs;
+        ry = (shape === "circle") ? rx : fs2;
       } else if (size === "closest-corner") {
         if (shape === "circle") {
           rx = Math.hypot(cs2, cs3);
@@ -291,11 +291,11 @@
   }
   function parseShadows(str) {
     let out;
-    if (((!str)) || ((str === "none"))) {
+    if ((!str) || (str === "none")) {
       return [];
     }
     out = [];
-    function _cb8ogw_7(s) {
+    function each_s_2(s) {
       let inset, cm, rest;
       inset = /\binset\b/.test(s);
       s = s.replace(/\binset\b/, "").trim();
@@ -306,7 +306,7 @@
       rest = s.replace(cm[1], "").trim().split(/\s+/).map(px);
       out.push({inset: inset, x: (rest[0] || 0), y: (rest[1] || 0), b: (rest[2] || 0), s: (rest[3] || 0), c: hexOf(cm[1]), o: (+alphaOf(cm[1]).toFixed(3))});
     }
-    splitTop(str, ",").forEach(_cb8ogw_7);
+    splitTop(str, ",").forEach(each_s_2);
     return out;
   }
   function repeatPattern(layer, w, h) {
@@ -324,13 +324,13 @@
       parts.shift();
     } else if (/^-?[\d.]+(deg|turn|rad|grad)$/.test(first)) {
       var v = parseFloat(first);
-      ang = /turn$/.test(first) ? ((v * 360)) : ((/rad$/.test(first) ? ((((v * 180)) / Math.PI)) : ((/grad$/.test(first) ? ((v * 0.9)) : v))));
+      ang = /turn$/.test(first) ? (v * 360) : ((/rad$/.test(first) ? ((v * 180) / Math.PI) : ((/grad$/.test(first) ? (v * 0.9) : v))));
       parts.shift();
     }
-    r = ((ang * Math.PI)) / 180;
-    len = ((Math.abs((w * Math.sin(r))) + Math.abs((h * Math.cos(r))))) || 1;
+    r = (ang * Math.PI) / 180;
+    len = (Math.abs((w * Math.sin(r))) + Math.abs((h * Math.cos(r)))) || 1;
     st = [];
-    function _cb8ogw_8(p) {
+    function each_p(p) {
       let cm, rest, col;
       cm = COLOR_RE.exec(p.trim());
       if (!cm) {
@@ -341,23 +341,23 @@
       if (!rest.length) {
         st.push([null, col]);
       } else {
-        function _cb8ogw_9(t) {
-          st.push([(/%$/.test(t) ? ((((parseFloat(t) / 100)) * len)) : px(t)), col]);
+        function each_t_2(t) {
+          st.push([(/%$/.test(t) ? ((parseFloat(t) / 100) * len) : px(t)), col]);
         }
-        rest.slice(0, 2).forEach(_cb8ogw_9);
+        rest.slice(0, 2).forEach(each_t_2);
       }
     }
-    parts.forEach(_cb8ogw_8);
+    parts.forEach(each_p);
     if (st.length < 2) {
       return null;
     }
     if (st[0][0] == null) {
       st[0][0] = 0;
     }
-    function _cb8ogw_10(s) {
+    function keep_s(s) {
       return s[0] != null;
     }
-    lastKnown = st.filter(_cb8ogw_10).pop();
+    lastKnown = st.filter(keep_s).pop();
     if (st[(st.length - 1)][0] == null) {
       st[(st.length - 1)][0] = lastKnown[0];
     }
@@ -368,32 +368,32 @@
           j += 1;
         }
         for (var q = i; q < j; q += 1) {
-          st[q][0] = st[(i - 1)][0] + ((((((st[j][0] - st[(i - 1)][0])) * ((((q - i)) + 1)))) / ((((j - i)) + 1))));
+          st[q][0] = st[(i - 1)][0] + ((((st[j][0] - st[(i - 1)][0])) * (((q - i) + 1))) / (((j - i) + 1)));
         }
         i = j;
       }
     }
     period = st[(st.length - 1)][0] - st[0][0];
-    if (!((period > 0.5))) {
+    if (!(period > 0.5)) {
       return null;
     }
-    function _cb8ogw_11(s) {
+    function map_s_2(s) {
       return [(+Math.max(0, Math.min(1, (((s[0] - st[0][0])) / period))).toFixed(4)), s[1]];
     }
-    stops = st.map(_cb8ogw_11);
+    stops = st.map(map_s_2);
     dx = Math.sin(r);
     dy = -Math.cos(r);
-    cd = ((((w / 2)) * dx)) + ((((h / 2)) * dy));
-    ox = ((((((((cd - ((len / 2)))) + st[0][0])) % period)) + period)) % period;
+    cd = ((w / 2) * dx) + ((h / 2) * dy);
+    ox = ((((((cd - (len / 2)) + st[0][0])) % period) + period)) % period;
     return {kind: "pattern", tw: (+period.toFixed(3)), th: (+Math.max(period, 4).toFixed(3)), ox: (+ox.toFixed(3)), oy: 0, rot: (+((ang - 90)).toFixed(2)), tile: [{a: 90, c1: stops[0][1], c2: stops[(stops.length - 1)][1], stops: stops}]};
   }
   function fontName(stack) {
     let fam, F;
     fam = String((stack || "")).split(",")[0].replace(/["']/g, "").trim().toLowerCase();
-    function _cb8ogw_12(f) {
-      return (((f[0].toLowerCase() === fam)) || ((String(f[1]).toLowerCase().split(",")[0].replace(/["']/g, "").trim() === fam)));
+    function keep_f(f) {
+      return ((f[0].toLowerCase() === fam) || (String(f[1]).toLowerCase().split(",")[0].replace(/["']/g, "").trim() === fam));
     }
-    F = ((PL.FONTS || [])).filter(_cb8ogw_12)[0];
+    F = ((PL.FONTS || [])).filter(keep_f)[0];
     return F ? F[0] : "Inter";
   }
   function calcOf(expr, full) {
@@ -408,7 +408,7 @@
       }
       i += m[0].length;
       v = parseFloat(m[0]);
-      return /%$/.test(m[0]) ? ((((v / 100)) * full)) : ((/r?em$/.test(m[0]) ? ((v * 16)) : v));
+      return /%$/.test(m[0]) ? ((v / 100) * full) : ((/r?em$/.test(m[0]) ? (v * 16) : v));
     }
     function atom() {
       if (s[i] === "(") {
@@ -422,18 +422,20 @@
     function prod() {
       let v;
       v = atom();
-      while (((s[i] === "*")) || ((s[i] === "/"))) {
-        var op = s[i++], b = atom();
-        v = ((op === "*")) ? ((v * b)) : ((v / ((b || 1))));
+      while ((s[i] === "*") || (s[i] === "/")) {
+        var op = s[((i++))];
+        var b = atom();
+        v = (op === "*") ? (v * b) : (v / ((b || 1)));
       }
       return v;
     }
     function sum() {
       let v;
       v = prod();
-      while (((s[i] === "+")) || ((s[i] === "-"))) {
-        var op = s[i++], b = prod();
-        v = ((op === "+")) ? ((v + b)) : ((v - b));
+      while ((s[i] === "+") || (s[i] === "-")) {
+        var op = s[((i++))];
+        var b = prod();
+        v = (op === "+") ? (v + b) : (v - b);
       }
       return v;
     }
@@ -442,23 +444,23 @@
   }
   function dimOf(v, full) {
     let n;
-    if (((!v)) || ((v === "auto"))) {
+    if ((!v) || (v === "auto")) {
       return full;
     }
     if (/^calc\(/.test(v)) {
       return calcOf(v, full);
     }
-    n = /%$/.test(v) ? ((((parseFloat(v) / 100)) * full)) : px(v);
+    n = /%$/.test(v) ? ((parseFloat(v) / 100) * full) : px(v);
     return isFinite(n) ? n : full;
   }
   function posTok(t, full, tile) {
     let K, n;
     K = {left: "0%", top: "0%", center: "50%", right: "100%", bottom: "100%"};
-    t = ((K[t] || t)) || "0%";
+    t = (K[t] || t) || "0%";
     if (/^calc\(/.test(t)) {
       return calcOf(t, (full - tile));
     }
-    n = /%$/.test(t) ? ((((((full - tile)) * parseFloat(t))) / 100)) : px(t);
+    n = /%$/.test(t) ? ((((full - tile)) * parseFloat(t)) / 100) : px(t);
     return isFinite(n) ? n : 0;
   }
   function esc(s) {
@@ -466,12 +468,12 @@
   }
   function rasterLayer(layer, size, pos, rep, w, h) {
     let style, svg;
-    style = (((((((((((((((((((((("width:" + w)) + "px;height:")) + h)) + "px;background-image:")) + layer)) + ";background-size:")) + size)) + ";background-position:")) + pos)) + ";background-repeat:")) + rep)) + ";";
-    svg = (((((((((((((((((("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + Math.ceil((w * 2)))) + "\" height=\"")) + Math.ceil((h * 2)))) + "\" viewBox=\"0 0 ")) + w)) + " ")) + h)) + "\"><foreignObject width=\"100%\" height=\"100%\"><div xmlns=\"http://www.w3.org/1999/xhtml\" style=\"")) + esc(style))) + "\"></div></foreignObject></svg>";
-    function _cb8ogw_13(ok) {
+    style = ((((((((((("width:" + w) + "px;height:") + h) + "px;background-image:") + layer) + ";background-size:") + size) + ";background-position:") + pos) + ";background-repeat:") + rep) + ";";
+    svg = ((((((((("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + Math.ceil((w * 2))) + "\" height=\"") + Math.ceil((h * 2))) + "\" viewBox=\"0 0 ") + w) + " ") + h) + "\"><foreignObject width=\"100%\" height=\"100%\"><div xmlns=\"http://www.w3.org/1999/xhtml\" style=\"") + esc(style)) + "\"></div></foreignObject></svg>";
+    function fn_ok(ok) {
       let im;
       im = new Image();
-      function _cb8ogw_14() {
+      function fn() {
         try {
           var c = document.createElement("canvas");
           c.width = Math.ceil((w * 2));
@@ -485,14 +487,14 @@
           }
         }
       }
-      im.onload = _cb8ogw_14;
-      function _cb8ogw_15() {
+      im.onload = fn;
+      function fn_2() {
         ok(null);
       }
-      im.onerror = _cb8ogw_15;
+      im.onerror = fn_2;
       im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
-    return new Promise(_cb8ogw_13);
+    return new Promise(fn_ok);
   }
   function polyPiece(pts, color) {
     let x1, y1, x2, y2, w, h;
@@ -500,95 +502,95 @@
     y1 = 1e9;
     x2 = -1e9;
     y2 = -1e9;
-    function _cb8ogw_16(p) {
+    function each_p_2(p) {
       x1 = Math.min(x1, p[0]);
       y1 = Math.min(y1, p[1]);
       x2 = Math.max(x2, p[0]);
       y2 = Math.max(y2, p[1]);
     }
-    pts.forEach(_cb8ogw_16);
+    pts.forEach(each_p_2);
     w = Math.max(0.5, (x2 - x1));
     h = Math.max(0.5, (y2 - y1));
-    function _cb8ogw_17(p) {
+    function map_p_2(p) {
       return [(((p[0] - x1)) / w), (((p[1] - y1)) / h), 0, 0];
     }
-    return {type: "shape", shape: "path", x: x1, y: y1, w: w, h: h, rot: 0, opacity: 1, fill: color, stroke: null, sw: 0, open: false, pn: pts.map(_cb8ogw_17)};
+    return {type: "shape", shape: "path", x: x1, y: y1, w: w, h: h, rot: 0, opacity: 1, fill: color, stroke: null, sw: 0, open: false, pn: pts.map(map_p_2)};
   }
   function shapePieces(cs, box, notes) {
     let out, w, h, rads, maxR, radArr, sameR, radius, layers, clipText, sizes, poss, reps, bw, bc, bst, uniform, shadows, drops, inners, fills, inset, bx, by, bwid, bhei, base, shrink, mk, innerHole, shapesOnly, top;
     out = [];
     w = box.w;
     h = box.h;
-    if (((w < 0.5)) || ((h < 0.5))) {
+    if ((w < 0.5) || (h < 0.5)) {
       return {fills: [], out: out};
     }
-    function _cb8ogw_18(k) {
+    function map_k(k) {
       let v;
       v = String(cs[k]).split(" ")[0];
-      return /%/.test(v) ? ((((parseFloat(v) / 100)) * Math.min(w, h))) : px(v);
+      return /%/.test(v) ? ((parseFloat(v) / 100) * Math.min(w, h)) : px(v);
     }
-    function _cb8ogw_19(r) {
+    function map_r(r) {
       return Math.min(r, maxR);
     }
-    rads = ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"].map(_cb8ogw_18);
+    rads = ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"].map(map_k);
     maxR = Math.min(w, h) / 2;
-    radArr = rads.map(_cb8ogw_19);
-    function _cb8ogw_20(r) {
+    radArr = rads.map(map_r);
+    function all_r(r) {
       return Math.abs((r - radArr[0])) < 0.01;
     }
-    sameR = radArr.every(_cb8ogw_20);
+    sameR = radArr.every(all_r);
     radius = sameR ? radArr[0] : radArr;
-    function _cb8ogw_21(l) {
-      return l && ((l !== "none"));
+    function keep_l(l) {
+      return l && (l !== "none");
     }
-    layers = splitTop((cs.backgroundImage || "none"), ",").filter(_cb8ogw_21);
-    clipText = /text/.test((((cs.webkitBackgroundClip || cs.backgroundClip)) || ""));
+    layers = splitTop((cs.backgroundImage || "none"), ",").filter(keep_l);
+    clipText = /text/.test(((cs.webkitBackgroundClip || cs.backgroundClip) || ""));
     sizes = splitTop((cs.backgroundSize || "auto"), ",");
     poss = splitTop((cs.backgroundPosition || "0% 0%"), ",");
     reps = splitTop((cs.backgroundRepeat || "repeat"), ",");
-    function _cb8ogw_22(k) {
-      return ((cs[k.replace("Width", "Style")] === "none")) ? 0 : px(cs[k]);
+    function map_k_2(k) {
+      return (cs[k.replace("Width", "Style")] === "none") ? 0 : px(cs[k]);
     }
-    function _cb8ogw_23(k) {
+    function map_k_3(k) {
       return cs[k];
     }
-    function _cb8ogw_24(k) {
+    function map_k_4(k) {
       return cs[k];
     }
-    bw = ["borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth"].map(_cb8ogw_22);
-    bc = ["borderTopColor", "borderRightColor", "borderBottomColor", "borderLeftColor"].map(_cb8ogw_23);
-    bst = ["borderTopStyle", "borderRightStyle", "borderBottomStyle", "borderLeftStyle"].map(_cb8ogw_24);
-    function _cb8ogw_25(v) {
+    bw = ["borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth"].map(map_k_2);
+    bc = ["borderTopColor", "borderRightColor", "borderBottomColor", "borderLeftColor"].map(map_k_3);
+    bst = ["borderTopStyle", "borderRightStyle", "borderBottomStyle", "borderLeftStyle"].map(map_k_4);
+    function all_v(v) {
       return Math.abs((v - bw[0])) < 0.01;
     }
-    function _cb8ogw_26(c) {
+    function all_c(c) {
       return c === bc[0];
     }
-    uniform = ((((((bw[0] > 0)) && bw.every(_cb8ogw_25))) && bc.every(_cb8ogw_26))) && ((!clear(bc[0])));
-    function _cb8ogw_27(s) {
+    uniform = (((bw[0] > 0) && bw.every(all_v)) && bc.every(all_c)) && (!clear(bc[0]));
+    function keep_s_2(s) {
       return !s.inset;
     }
-    function _cb8ogw_28(s) {
+    function keep_s_3(s) {
       return s.inset;
     }
     shadows = parseShadows(cs.boxShadow);
-    drops = shadows.filter(_cb8ogw_27);
-    inners = shadows.filter(_cb8ogw_28);
+    drops = shadows.filter(keep_s_2);
+    inners = shadows.filter(keep_s_3);
     fills = [];
     if (!clear(cs.backgroundColor)) {
       fills.push({solid: css(cs.backgroundColor)});
     }
-    function _cb8ogw_29(L, ri) {
+    function each_L(L, ri) {
       let i, sz, tw, th, rep, ps, px0, py0, tiled, heavy, g;
-      i = ((layers.length - 1)) - ri;
+      i = (layers.length - 1) - ri;
       sz = splitTop((sizes[(i % sizes.length)] || "auto"), " ").filter(Boolean);
-      tw = ((((sz[0] === "cover")) || ((sz[0] === "contain")))) ? w : dimOf(sz[0], w);
-      th = ((((sz[0] === "cover")) || ((sz[0] === "contain")))) ? h : dimOf((sz[1] || "auto"), h);
+      tw = ((sz[0] === "cover") || (sz[0] === "contain")) ? w : dimOf(sz[0], w);
+      th = ((sz[0] === "cover") || (sz[0] === "contain")) ? h : dimOf((sz[1] || "auto"), h);
       rep = ((reps[(i % reps.length)] || "repeat")).split(/\s+/)[0];
       ps = splitTop((poss[(i % poss.length)] || "0% 0%"), " ").filter(Boolean);
       px0 = posTok(ps[0], w, tw);
       py0 = posTok(ps[1], h, th);
-      tiled = ((((((((((rep === "repeat")) || ((rep === "space")))) || ((rep === "round")))) && ((((tw < ((w - 0.5)))) || ((th < ((h - 0.5)))))))) || ((((rep === "repeat-x")) && ((tw < ((w - 0.5)))))))) || ((((rep === "repeat-y")) && ((th < ((h - 0.5))))));
+      tiled = ((((((rep === "repeat") || (rep === "space")) || (rep === "round"))) && (((tw < (w - 0.5)) || (th < (h - 0.5))))) || ((rep === "repeat-x") && (tw < (w - 0.5)))) || ((rep === "repeat-y") && (th < (h - 0.5)));
       if (/^repeating-linear-gradient\(/.test(L)) {
         var rp = repeatPattern(L, tw, th);
         if (rp) {
@@ -596,15 +598,15 @@
           return;
         }
       }
-      if ((((((((tiled && ((rep === "repeat")))) && ((!/^repeating-|conic-gradient|url\(/.test(L))))) && ((tw >= 2)))) && ((th >= 2)))) {
+      if (((((tiled && (rep === "repeat")) && (!/^repeating-|conic-gradient|url\(/.test(L))) && (tw >= 2)) && (th >= 2))) {
         var tg = parseGradient(L, tw, th);
         if (tg) {
           fills.push({grad: {kind: "pattern", tw: tw, th: th, ox: px0, oy: py0, rot: 0, tile: [(tg.solid ? tg.solid : tg)]}, name: "pattern"});
           return;
         }
       }
-      heavy = (((/^repeating-/.test(L) || /conic-gradient/.test(L))) || /url\(\s*["']?data:/.test(L));
-      if ((/url\(/.test(L) && ((!/url\(\s*["']?data:/.test(L))))) {
+      heavy = ((/^repeating-/.test(L) || /conic-gradient/.test(L)) || /url\(\s*["']?data:/.test(L));
+      if ((/url\(/.test(L) && (!/url\(\s*["']?data:/.test(L)))) {
         notes.push("a picture background");
         return;
       }
@@ -612,7 +614,7 @@
         fills.push({raster: {layer: L, size: (sizes[(i % sizes.length)] || "auto"), pos: (poss[(i % poss.length)] || "0% 0%"), rep: (reps[(i % reps.length)] || "repeat")}});
         return;
       }
-      if (((tw < 0.5)) || ((th < 0.5))) {
+      if ((tw < 0.5) || (th < 0.5)) {
         return;
       }
       g = parseGradient(L, tw, th);
@@ -622,132 +624,126 @@
         fills.push({grad: g, rect: [px0, py0, tw, th]});
       }
     }
-    layers.slice().reverse().forEach(_cb8ogw_29);
+    layers.slice().reverse().forEach(each_L);
     if (clipText) {
-      function _cb8ogw_30(f) {
+      function keep_f_2(f) {
         return f.grad;
       }
-      function _cb8ogw_31(f) {
-        return f.grad;
-      }
-      function _cb8ogw_32(f) {
+      function keep_f_3(f) {
         return f.solid;
       }
-      function _cb8ogw_33(f) {
-        return f.solid;
-      }
-      return {fills: [], textFill: (((((fills.filter(_cb8ogw_31)[0] || {})).grad || ((fills.filter(_cb8ogw_33)[0] || {})).solid)) || null), out: []};
+      return {fills: [], textFill: ((((fills.filter(keep_f_2)[0] || {})).grad || ((fills.filter(keep_f_3)[0] || {})).solid) || null), out: []};
     }
-    function _cb8ogw_34(r) {
-      function _cb8ogw_35(v) {
+    function fn_r(r) {
+      function map_v(v) {
         return Math.max(0, (v - inset));
       }
-      return Array.isArray(r) ? r.map(_cb8ogw_35) : Math.max(0, (r - inset));
+      return Array.isArray(r) ? r.map(map_v) : Math.max(0, (r - inset));
     }
     inset = uniform ? bw[0] : 0;
     bx = box.x + inset;
     by = box.y + inset;
-    bwid = w - ((inset * 2));
-    bhei = h - ((inset * 2));
+    bwid = w - (inset * 2);
+    bhei = h - (inset * 2);
     base = null;
-    shrink = _cb8ogw_34;
-    function _cb8ogw_36(fill, rect, extra) {
+    shrink = fn_r;
+    function fn_fill(fill, rect, extra) {
       let full, p;
-      full = ((!rect)) || ((((((((Math.abs((rect[2] - w)) < 0.6)) && ((Math.abs((rect[3] - h)) < 0.6)))) && ((Math.abs(rect[0]) < 0.6)))) && ((Math.abs(rect[1]) < 0.6))));
-      p = Object.assign({type: "shape", shape: "rect", x: (full ? bx : ((box.x + rect[0]))), y: (full ? by : ((box.y + rect[1]))), w: (full ? bwid : rect[2]), h: (full ? bhei : rect[3]), rot: 0, opacity: 1, radius: (full ? shrink(radius) : 0), fill: fill, stroke: null, sw: 0}, (extra || {}));
+      full = (!rect) || ((((Math.abs((rect[2] - w)) < 0.6) && (Math.abs((rect[3] - h)) < 0.6)) && (Math.abs(rect[0]) < 0.6)) && (Math.abs(rect[1]) < 0.6));
+      p = Object.assign({type: "shape", shape: "rect", x: (full ? bx : (box.x + rect[0])), y: (full ? by : (box.y + rect[1])), w: (full ? bwid : rect[2]), h: (full ? bhei : rect[3]), rot: 0, opacity: 1, radius: (full ? shrink(radius) : 0), fill: fill, stroke: null, sw: 0}, (extra || {}));
       out.push(p);
       return p;
     }
-    mk = _cb8ogw_36;
-    function _cb8ogw_37(f, i) {
+    mk = fn_fill;
+    function each_f(f, i) {
       var p;
       if (f.raster) {
         p = {type: "image", src: null, x: bx, y: by, w: bwid, h: bhei, rot: 0, opacity: 1, radius: shrink(radius), zoom: 1, ox: 0, oy: 0, name: "Pattern"};
         p._p = rasterLayer(f.raster.layer, f.raster.size, f.raster.pos, f.raster.rep, w, h);
         out.push(p);
       } else {
-        p = mk((f.grad || f.solid), f.rect, {name: (((i === 0)) ? "Background" : (((("Background " + ((i + 1)))) + ((f.name ? ((((" (" + f.name)) + ")")) : "")))))});
+        p = mk((f.grad || f.solid), f.rect, {name: ((i === 0) ? "Background" : (("Background " + ((i + 1))) + ((f.name ? ((" (" + f.name) + ")") : ""))))});
       }
-      if (((i === 0)) && ((!f.rect))) {
+      if ((i === 0) && (!f.rect)) {
         base = p;
       }
     }
-    fills.forEach(_cb8ogw_37);
+    fills.forEach(each_f);
     if (!base) {
-      function _cb8ogw_38(p) {
+      function keep_p_2(p) {
         return p.type === "shape";
       }
-      base = out.filter(_cb8ogw_38)[0] || null;
+      base = out.filter(keep_p_2)[0] || null;
     }
-    if (((!fills.length)) && ((drops.length || uniform))) {
+    if ((!fills.length) && ((drops.length || uniform))) {
       base = mk(null);
     }
-    innerHole = ((((((((w - bw[1])) - bw[3])) <= 0.6)) && ((((bw[1] + bw[3])) > 0)))) || ((((((((h - bw[0])) - bw[2])) <= 0.6)) && ((((bw[0] + bw[2])) > 0))));
-    function _cb8ogw_40(v) {
+    innerHole = ((((w - bw[1]) - bw[3]) <= 0.6) && ((bw[1] + bw[3]) > 0)) || ((((h - bw[0]) - bw[2]) <= 0.6) && ((bw[0] + bw[2]) > 0));
+    function any_v(v) {
       return v > 0;
     }
-    function _cb8ogw_43(v) {
+    function any_v_2(v) {
       return v > 0;
     }
-    if (((((uniform && ((!innerHole)))) && base)) && ((base.type === "shape"))) {
-      function _cb8ogw_39(v) {
+    if (((uniform && (!innerHole)) && base) && (base.type === "shape")) {
+      function map_v_2(v) {
         return Math.max(0, (v - bh2));
       }
       var bh2 = bw[0] / 2;
-      var ring = {type: "shape", shape: "rect", name: "Border", x: (box.x + bh2), y: (box.y + bh2), w: Math.max(0.5, (w - bw[0])), h: Math.max(0.5, (h - bw[0])), rot: 0, opacity: 1, radius: (Array.isArray(radius) ? radius.map(_cb8ogw_39) : Math.max(0, (radius - bh2))), fill: null, stroke: css(bc[0]), sw: bw[0]};
+      var ring = {type: "shape", shape: "rect", name: "Border", x: (box.x + bh2), y: (box.y + bh2), w: Math.max(0.5, (w - bw[0])), h: Math.max(0.5, (h - bw[0])), rot: 0, opacity: 1, radius: (Array.isArray(radius) ? radius.map(map_v_2) : Math.max(0, (radius - bh2))), fill: null, stroke: css(bc[0]), sw: bw[0]};
       var ds = bst[0];
-      if (((ds === "dashed")) || ((ds === "dotted"))) {
+      if ((ds === "dashed") || (ds === "dotted")) {
         ring.dash = ds;
       }
       out.push(ring);
-    } else if (innerHole && bw.some(_cb8ogw_40)) {
+    } else if (innerHole && bw.some(any_v)) {
       var sides = [[[0, 0], [w, 0], [(w - bw[1]), bw[0]], [bw[3], bw[0]]], [[w, 0], [w, h], [(w - bw[1]), (h - bw[2])], [(w - bw[1]), bw[0]]], [[w, h], [0, h], [bw[3], (h - bw[2])], [(w - bw[1]), (h - bw[2])]], [[0, h], [0, 0], [bw[3], bw[0]], [bw[3], (h - bw[2])]]];
-      function _cb8ogw_41(pts, k) {
-        if (((bw[k] > 0)) && ((!clear(bc[k])))) {
-          function _cb8ogw_42(q) {
+      function each_pts(pts, k) {
+        if ((bw[k] > 0) && (!clear(bc[k]))) {
+          function map_q(q) {
             return [(box.x + q[0]), (box.y + q[1])];
           }
-          var pc = polyPiece(pts.map(_cb8ogw_42), css(bc[k]));
+          var pc = polyPiece(pts.map(map_q), css(bc[k]));
           pc.name = ["Border top", "Border right", "Border bottom", "Border left"][k];
           out.push(pc);
         }
       }
-      sides.forEach(_cb8ogw_41);
-    } else if (((!uniform)) && bw.some(_cb8ogw_43)) {
+      sides.forEach(each_pts);
+    } else if ((!uniform) && bw.some(any_v_2)) {
       var sd2 = [[0, 0, w, bw[0], 0], [(w - bw[1]), 0, bw[1], h, 1], [0, (h - bw[2]), w, bw[2], 2], [0, 0, bw[3], h, 3]];
-      function _cb8ogw_44(sd) {
+      function each_sd(sd) {
         let k;
         k = sd[4];
-        if (((bw[k] > 0)) && ((!clear(bc[k])))) {
+        if ((bw[k] > 0) && (!clear(bc[k]))) {
           out.push({type: "shape", shape: "rect", x: (box.x + sd[0]), y: (box.y + sd[1]), w: sd[2], h: sd[3], rot: 0, opacity: 1, radius: 0, fill: css(bc[k]), stroke: null, sw: 0, name: ["Border top", "Border right", "Border bottom", "Border left"][k]});
         }
       }
-      sd2.forEach(_cb8ogw_44);
+      sd2.forEach(each_sd);
     }
-    function _cb8ogw_45(p) {
-      return ((((p.type === "shape")) && p.fill)) && ((p.shape === "rect"));
+    function keep_p_3(p) {
+      return ((p.type === "shape") && p.fill) && (p.shape === "rect");
     }
-    shapesOnly = out.filter(_cb8ogw_45);
-    if (((base && ((base.type === "shape")))) && drops.length) {
-      function _cb8ogw_46(s) {
+    shapesOnly = out.filter(keep_p_3);
+    if ((base && (base.type === "shape")) && drops.length) {
+      function map_s_3(s) {
         return {k: "drop", on: true, x: s.x, y: s.y, b: s.b, s: Math.max(0, s.s), c: s.c, o: s.o};
       }
-      base.fxs = ((base.fxs || [])).concat(drops.map(_cb8ogw_46));
+      base.fxs = ((base.fxs || [])).concat(drops.map(map_s_3));
     }
-    function _cb8ogw_47(p) {
-      return ((p.w >= ((bwid - 1)))) && ((p.h >= ((bhei - 1))));
+    function keep_p_4(p) {
+      return (p.w >= (bwid - 1)) && (p.h >= (bhei - 1));
     }
-    top = shapesOnly.filter(_cb8ogw_47).pop() || base;
-    if (((top && ((top.type === "shape")))) && inners.length) {
-      function _cb8ogw_48(s) {
+    top = shapesOnly.filter(keep_p_4).pop() || base;
+    if ((top && (top.type === "shape")) && inners.length) {
+      function map_s_4(s) {
         return {k: "inner", on: true, x: s.x, y: s.y, b: s.b, c: s.c, o: s.o};
       }
-      top.fxs = ((top.fxs || [])).concat(inners.map(_cb8ogw_48));
+      top.fxs = ((top.fxs || [])).concat(inners.map(map_s_4));
     }
-    if (cs.filter && ((cs.filter !== "none"))) {
+    if (cs.filter && (cs.filter !== "none")) {
       notes.push("a filter");
     }
-    if (((cs.backdropFilter && ((cs.backdropFilter !== "none")))) || ((cs.webkitBackdropFilter && ((cs.webkitBackdropFilter !== "none"))))) {
+    if ((cs.backdropFilter && (cs.backdropFilter !== "none")) || (cs.webkitBackdropFilter && (cs.webkitBackdropFilter !== "none"))) {
       notes.push("a blurred backdrop");
     }
     return {fills: fills, out: out};
@@ -759,7 +755,7 @@
     n = Math.max(4, Math.round((w / ((wl / 4)))));
     pts = [];
     for (var i = 0; i <= n; i += 1) {
-      pts.push([(x + ((((w * i)) / n))), (y + ((Math.sin((((((((i / n)) * ((w / wl)))) * Math.PI)) * 2)) * amp)))]);
+      pts.push([(x + ((w * i) / n)), (y + (Math.sin(((((i / n) * ((w / wl))) * Math.PI) * 2)) * amp))]);
     }
     p = polyPiece(pts, null);
     p.open = true;
@@ -785,18 +781,18 @@
     up = /uppercase/.test(cs.textTransform);
     size = px(cs.fontSize);
     fillC = cs.webkitTextFillColor;
-    color = css((((fillC && ((!clear(fillC))))) ? fillC : cs.color));
+    color = css(((fillC && (!clear(fillC))) ? fillC : cs.color));
     wavy = /wavy/.test((cs.textDecorationStyle || ""));
     shadow = null;
     ts = null;
-    if (cs.textShadow && ((cs.textShadow !== "none"))) {
+    if (cs.textShadow && (cs.textShadow !== "none")) {
       var m = /([a-zA-Z-]+\([^)]*\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px(?:\s+([\d.]+)px)?/.exec(cs.textShadow);
       if (m) {
         shadow = {x: (+m[2]), y: (+m[3]), b: (+((m[4] || 0))), c: css(m[1])};
       }
     }
     room = Math.max(4, (size * 0.6));
-    p = {type: "text", text: (up ? txt.toUpperCase() : txt), x: (((rc.left - rr.left)) - ((room / 2))), y: (rc.top - rr.top), w: (rc.width + room), h: rc.height, rot: 0, opacity: 1, font: fontName(cs.fontFamily), size: size, bold: (((parseInt(cs.fontWeight, 10) >= 600)) || ((cs.fontWeight === "bold"))), italic: (cs.fontStyle === "italic"), underline: (((!wavy)) && /underline/.test((((cs.textDecorationLine || cs.textDecoration)) || ""))), align: "center", color: color, ls: (/normal/.test(cs.letterSpacing) ? 0 : px(cs.letterSpacing)), lh: 1.2, upper: false};
+    p = {type: "text", text: (up ? txt.toUpperCase() : txt), x: ((rc.left - rr.left) - (room / 2)), y: (rc.top - rr.top), w: (rc.width + room), h: rc.height, rot: 0, opacity: 1, font: fontName(cs.fontFamily), size: size, bold: ((parseInt(cs.fontWeight, 10) >= 600) || (cs.fontWeight === "bold")), italic: (cs.fontStyle === "italic"), underline: ((!wavy) && /underline/.test(((cs.textDecorationLine || cs.textDecoration) || ""))), align: "center", color: color, ls: (/normal/.test(cs.letterSpacing) ? 0 : px(cs.letterSpacing)), lh: 1.2, upper: false};
     if (shadow) {
       p.shadow = shadow;
     }
@@ -812,7 +808,7 @@
     let cs, content, rr, er, pos, bl, bt, w, h, x, y, m, rot, sx, sy, tx, ty, out, box, pieces, str;
     cs = getComputedStyle(el, which);
     content = cs.content;
-    if (((((((!content)) || ((content === "none")))) || ((content === "normal")))) || ((cs.display === "none"))) {
+    if ((((!content) || (content === "none")) || (content === "normal")) || (cs.display === "none")) {
       return [];
     }
     rr = root.getBoundingClientRect();
@@ -822,13 +818,13 @@
     bt = px(getComputedStyle(el).borderTopWidth);
     w = px(cs.width);
     h = px(cs.height);
-    x = ((((er.left - rr.left)) + bl)) + ((((((pos === "absolute")) || ((pos === "fixed")))) ? px(cs.left) : 0));
-    y = ((((er.top - rr.top)) + bt)) + ((((((pos === "absolute")) || ((pos === "fixed")))) ? px(cs.top) : 0));
-    if (((((pos === "absolute")) && /auto/.test(cs.left))) && ((!/auto/.test(cs.right)))) {
-      x = ((((er.right - rr.left)) - px(cs.right))) - w;
+    x = ((er.left - rr.left) + bl) + ((((pos === "absolute") || (pos === "fixed")) ? px(cs.left) : 0));
+    y = ((er.top - rr.top) + bt) + ((((pos === "absolute") || (pos === "fixed")) ? px(cs.top) : 0));
+    if (((pos === "absolute") && /auto/.test(cs.left)) && (!/auto/.test(cs.right))) {
+      x = ((er.right - rr.left) - px(cs.right)) - w;
     }
-    if (((((pos === "absolute")) && /auto/.test(cs.top))) && ((!/auto/.test(cs.bottom)))) {
-      y = ((((er.bottom - rr.top)) - px(cs.bottom))) - h;
+    if (((pos === "absolute") && /auto/.test(cs.top)) && (!/auto/.test(cs.bottom))) {
+      y = ((er.bottom - rr.top) - px(cs.bottom)) - h;
     }
     m = /matrix\(([^)]*)\)/.exec((cs.transform || ""));
     rot = 0;
@@ -840,27 +836,27 @@
       var v = m[1].split(",").map(parseFloat);
       sx = Math.hypot(v[0], v[1]);
       sy = Math.hypot(v[2], v[3]);
-      rot = ((Math.atan2(v[1], v[0]) * 180)) / Math.PI;
+      rot = (Math.atan2(v[1], v[0]) * 180) / Math.PI;
       tx = v[4];
       ty = v[5];
     }
     out = [];
-    box = {x: (((x + tx)) - ((((((sx - 1)) * w)) / 2))), y: (((y + ty)) - ((((((sy - 1)) * h)) / 2))), w: (w * sx), h: (h * sy)};
-    pieces = ((((w > 0)) && ((h > 0)))) ? shapePieces(cs, box, notes).out : [];
-    function _cb8ogw_49(p) {
-      p.name = which + ((p.name ? ((" " + p.name)) : ""));
+    box = {x: ((x + tx) - ((((sx - 1)) * w) / 2)), y: ((y + ty) - ((((sy - 1)) * h) / 2)), w: (w * sx), h: (h * sy)};
+    pieces = ((w > 0) && (h > 0)) ? shapePieces(cs, box, notes).out : [];
+    function each_p_3(p) {
+      p.name = which + ((p.name ? (" " + p.name) : ""));
       p.rot = rot;
-      p.opacity = px(cs.opacity) || ((((cs.opacity === "0")) ? 0 : 1));
-      if (((p.opacity === 0)) && ((cs.opacity !== "0"))) {
+      p.opacity = px(cs.opacity) || (((cs.opacity === "0") ? 0 : 1));
+      if ((p.opacity === 0) && (cs.opacity !== "0")) {
         p.opacity = 1;
       }
       out.push(p);
     }
-    pieces.forEach(_cb8ogw_49);
+    pieces.forEach(each_p_3);
     str = /^["'](.*)["']$/.exec(content);
     if (str && str[1].trim()) {
       var fake = document.createTextNode(str[1]);
-      out.push({name: (which + " text"), type: "text", text: str[1], x: box.x, y: box.y, w: Math.max(w, (((size0(cs) * str[1].length)) * 0.7)), h: Math.max(h, (size0(cs) * 1.3)), rot: rot, opacity: 1, font: fontName(cs.fontFamily), size: size0(cs), bold: (parseInt(cs.fontWeight, 10) >= 600), italic: false, underline: false, align: "center", color: css(cs.color), ls: 0, lh: 1.2, upper: false});
+      out.push({name: (which + " text"), type: "text", text: str[1], x: box.x, y: box.y, w: Math.max(w, ((size0(cs) * str[1].length) * 0.7)), h: Math.max(h, (size0(cs) * 1.3)), rot: rot, opacity: 1, font: fontName(cs.fontFamily), size: size0(cs), bold: (parseInt(cs.fontWeight, 10) >= 600), italic: false, underline: false, align: "center", color: css(cs.color), ls: 0, lh: 1.2, upper: false});
     }
     return out;
     function size0(c) {
@@ -868,17 +864,17 @@
     }
   }
   function visual(el, cs) {
-    function _cb8ogw_50(s) {
-      return ((cs[((("border" + s)) + "Style")] !== "none")) && ((px(cs[((("border" + s)) + "Width")]) > 0));
+    function any_s(s) {
+      return (cs[(("border" + s) + "Style")] !== "none") && (px(cs[(("border" + s) + "Width")]) > 0);
     }
-    return ((((((!clear(cs.backgroundColor))) || ((cs.backgroundImage && ((cs.backgroundImage !== "none")))))) || ["Top", "Right", "Bottom", "Left"].some(_cb8ogw_50))) || ((cs.boxShadow && ((cs.boxShadow !== "none"))));
+    return (((!clear(cs.backgroundColor)) || (cs.backgroundImage && (cs.backgroundImage !== "none"))) || ["Top", "Right", "Bottom", "Left"].some(any_s)) || (cs.boxShadow && (cs.boxShadow !== "none"));
   }
   function pickRoot(box) {
     let el;
     el = box.firstElementChild;
     while (el) {
       var cs = getComputedStyle(el);
-      if (((visual(el, cs) || ((((getComputedStyle(el, "::before").content !== "none")) && ((getComputedStyle(el, "::before").content !== "normal")))))) || ((((getComputedStyle(el, "::after").content !== "none")) && ((getComputedStyle(el, "::after").content !== "normal"))))) {
+      if ((visual(el, cs) || ((getComputedStyle(el, "::before").content !== "none") && (getComputedStyle(el, "::before").content !== "normal"))) || ((getComputedStyle(el, "::after").content !== "none") && (getComputedStyle(el, "::after").content !== "normal"))) {
         return el;
       }
       if (!el.firstElementChild) {
@@ -888,7 +884,7 @@
     }
     return box.firstElementChild || box;
   }
-  function _cb8ogw_51(code, text) {
+  function fn_code(code, text) {
     let t, i, out, open, tail;
     t = text || "Aa";
     i = code.indexOf("text");
@@ -899,17 +895,17 @@
     open = code.slice(0, i);
     tail = code.slice((i + 4));
     if (!tail) {
-      out.push((((open + t)) + open));
-      out.push((((open + t)) + open.split("").reverse().join("")));
-      out.push((((open + t)) + open.replace(/^[^A-Z+]*/, "")));
+      out.push(((open + t) + open));
+      out.push(((open + t) + open.split("").reverse().join("")));
+      out.push(((open + t) + open.replace(/^[^A-Z+]*/, "")));
     }
-    function _cb8ogw_52(x, n) {
+    function keep_x(x, n) {
       return out.indexOf(x) === n;
     }
-    return out.filter(_cb8ogw_52);
+    return out.filter(keep_x);
   }
-  PL.kdCandidates = _cb8ogw_51;
-  function _cb8ogw_53(code, text, into) {
+  PL.kdCandidates = fn_code;
+  function fn_code_2(code, text, into) {
     let c, html;
     c = PL.kdCandidates(code, text);
     html = "";
@@ -927,7 +923,7 @@
     }
     return {html: (into ? into.innerHTML : window.Keydown.render(c[0])), src: c[0]};
   }
-  PL.kdRender = _cb8ogw_53;
+  PL.kdRender = fn_code_2;
   cssP = null;
   function kdSheet() {
     let KT, base;
@@ -935,24 +931,24 @@
       return cssP;
     }
     KT = window.KDText;
-    base = ((KT && KT.ENGINE)) ? KT.ENGINE.replace(/\/waterflow\/keydown-engine\.js.*$/, "") : "";
-    function _cb8ogw_54(ok) {
+    base = (KT && KT.ENGINE) ? KT.ENGINE.replace(/\/waterflow\/keydown-engine\.js.*$/, "") : "";
+    function fn_ok_2(ok) {
       let l;
       l = document.createElement("link");
       l.rel = "stylesheet";
       l.href = base + "/keydown.css?v=20261222a";
-      function _cb8ogw_55() {
+      function fn_3() {
         ok();
       }
-      l.onload = _cb8ogw_55;
-      function _cb8ogw_56() {
+      l.onload = fn_3;
+      function fn_4() {
         ok();
       }
-      l.onerror = _cb8ogw_56;
+      l.onerror = fn_4;
       document.head.appendChild(l);
       setTimeout(ok, 4000);
     }
-    cssP = new Promise(_cb8ogw_54);
+    cssP = new Promise(fn_ok_2);
     return cssP;
   }
   EXACT_M = 24;
@@ -963,7 +959,7 @@
     var css = "";
     for (var i = 0; i < cs.length; i += 1) {
       var n = cs[i];
-      css += ((((n + ":")) + cs.getPropertyValue(n))) + ";";
+      css += ((n + ":") + cs.getPropertyValue(n)) + ";";
     }
     to.setAttribute("style", css);
   }
@@ -974,17 +970,17 @@
       return c;
     }
     inlineStyle(el, c);
-    function _cb8ogw_57(ps) {
+    function each_ps(ps) {
       let pcs, ct, sp, txt;
       pcs = getComputedStyle(el, ps);
       ct = pcs.content;
-      if (((((!ct)) || ((ct === "none")))) || ((ct === "normal"))) {
+      if (((!ct) || (ct === "none")) || (ct === "normal")) {
         return;
       }
       sp = document.createElement("span");
       inlineStyle(el, sp, ps);
       txt = (/^["']/.test(ct) ? ct.slice(1, (-1)) : "");
-      if (txt && ((txt !== "\\201C"))) {
+      if (txt && (txt !== "\\201C")) {
         sp.textContent = "";
       }
       sp.setAttribute("data-ps", ps);
@@ -994,42 +990,42 @@
         c.appendChild(sp);
       }
     }
-    ["::before", "::after"].forEach(_cb8ogw_57);
-    function _cb8ogw_58(n) {
+    ["::before", "::after"].forEach(each_ps);
+    function call_fn_n(n) {
       if (n.nodeType === 1) {
         c.appendChild(cloneExact(n));
       } else if (n.nodeType === 3) {
         c.appendChild(document.createTextNode(n.textContent));
       }
     }
-    [].forEach.call(el.childNodes, _cb8ogw_58);
-    function _cb8ogw_59(x) {
+    [].forEach.call(el.childNodes, call_fn_n);
+    function keep_x_2(x) {
       return /inset/.test(x);
     }
-    keepIn = ((el.ownerDocument.defaultView.getComputedStyle(el).boxShadow || "")).split(/,(?![^(]*\))/).filter(_cb8ogw_59).join(",");
-    st = ((((c.getAttribute("style") + "color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;visibility:visible;box-shadow:")) + ((keepIn || "none")))) + ";";
+    keepIn = ((el.ownerDocument.defaultView.getComputedStyle(el).boxShadow || "")).split(/,(?![^(]*\))/).filter(keep_x_2).join(",");
+    st = ((c.getAttribute("style") + "color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;visibility:visible;box-shadow:") + ((keepIn || "none"))) + ";";
     c.setAttribute("style", st);
     return c;
   }
   function exactSvg(root, rr) {
     let m, w, h, c, s, wrap, xml;
     m = EXACT_M;
-    w = Math.ceil((rr.width + ((m * 2))));
-    h = Math.ceil((rr.height + ((m * 2))));
+    w = Math.ceil((rr.width + (m * 2)));
+    h = Math.ceil((rr.height + (m * 2)));
     c = cloneExact(root);
-    s = ((((((((((((((((c.getAttribute("style") + "display:block;box-sizing:border-box;width:")) + rr.width)) + "px;height:")) + rr.height)) + "px;margin:0;position:absolute;left:")) + m)) + "px;top:")) + m)) + "px;";
+    s = ((((((((c.getAttribute("style") + "display:block;box-sizing:border-box;width:") + rr.width) + "px;height:") + rr.height) + "px;margin:0;position:absolute;left:") + m) + "px;top:") + m) + "px;";
     c.setAttribute("style", s);
     wrap = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
-    wrap.setAttribute("style", ((((((((((("position:relative;width:" + w)) + "px;height:")) + h)) + "px;transform:scale(")) + EXACT_S)) + ");transform-origin:0 0;"));
+    wrap.setAttribute("style", (((((("position:relative;width:" + w) + "px;height:") + h) + "px;transform:scale(") + EXACT_S) + ");transform-origin:0 0;"));
     wrap.appendChild(c);
     xml = new XMLSerializer().serializeToString(wrap);
-    return {w: w, h: h, m: m, svg: ((((((((((((((((((((((((((("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + ((w * EXACT_S)))) + "\" height=\"")) + ((h * EXACT_S)))) + "\" viewBox=\"0 0 ")) + ((w * EXACT_S)))) + " ")) + ((h * EXACT_S)))) + "\"><foreignObject x=\"0\" y=\"0\" width=\"")) + ((w * EXACT_S)))) + "\" height=\"")) + ((h * EXACT_S)))) + "\">")) + xml)) + "</foreignObject></svg>")};
+    return {w: w, h: h, m: m, svg: (((((((((((((("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + (w * EXACT_S)) + "\" height=\"") + (h * EXACT_S)) + "\" viewBox=\"0 0 ") + (w * EXACT_S)) + " ") + (h * EXACT_S)) + "\"><foreignObject x=\"0\" y=\"0\" width=\"") + (w * EXACT_S)) + "\" height=\"") + (h * EXACT_S)) + "\">") + xml) + "</foreignObject></svg>")};
   }
   function rasterSvg(o) {
-    function _cb8ogw_60(ok) {
+    function fn_ok_3(ok) {
       let im;
       im = new Image();
-      function _cb8ogw_61() {
+      function fn_5() {
         try {
           var cv = document.createElement("canvas");
           cv.width = o.w * EXACT_S;
@@ -1043,29 +1039,29 @@
           }
         }
       }
-      im.onload = _cb8ogw_61;
-      function _cb8ogw_62() {
+      im.onload = fn_5;
+      function fn_6() {
         ok(null);
       }
-      im.onerror = _cb8ogw_62;
+      im.onerror = fn_6;
       im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(o.svg);
     }
-    return new Promise(_cb8ogw_60);
+    return new Promise(fn_ok_3);
   }
   PL.kdSheet = kdSheet;
   PL._kdExact = {exactSvg: exactSvg, cloneExact: cloneExact};
-  function _cb8ogw_63(code, text, opts) {
+  function fn_code_3(code, text, opts) {
     let KT;
     opts = opts || {};
     KT = window.KDText;
     if (!KT) {
       return Promise.reject(new Error("Keydown is not here"));
     }
-    function _cb8ogw_64() {
+    function then_2() {
       let stage;
       stage = document.createElement("div");
       stage.className = "kd-stage";
-      stage.style.cssText = (((((("position:fixed;left:30px;top:30px;z-index:99999;font:32px/1.4 Inter,system-ui,sans-serif;color:" + ((opts.dark ? "#f2f2f2" : "#14161f")))) + ";background:")) + ((opts.dark ? "#1d1d22" : "#fff")))) + ";padding:30px;visibility:hidden;white-space:nowrap";
+      stage.style.cssText = ((("position:fixed;left:30px;top:30px;z-index:99999;font:32px/1.4 Inter,system-ui,sans-serif;color:" + ((opts.dark ? "#f2f2f2" : "#14161f"))) + ";background:") + ((opts.dark ? "#1d1d22" : "#fff"))) + ";padding:30px;visibility:hidden;white-space:nowrap";
       document.body.appendChild(stage);
       try {
         PL.kdRender(code, (text || "Aa"), stage);
@@ -1076,27 +1072,27 @@
         var H0 = Math.max(4, (Math.round((rr.height * 100)) / 100));
         var parts = [];
         var textFill = null;
-        function _cb8ogw_65(el) {
+        function fn_el(el) {
           let cs, box;
           cs = getComputedStyle(el);
-          box = {x: (((el === root)) ? 0 : ((el.getBoundingClientRect().left - rr.left))), y: (((el === root)) ? 0 : ((el.getBoundingClientRect().top - rr.top))), w: (((el === root)) ? W0 : el.getBoundingClientRect().width), h: (((el === root)) ? H0 : el.getBoundingClientRect().height)};
+          box = {x: ((el === root) ? 0 : (el.getBoundingClientRect().left - rr.left)), y: ((el === root) ? 0 : (el.getBoundingClientRect().top - rr.top)), w: ((el === root) ? W0 : el.getBoundingClientRect().width), h: ((el === root) ? H0 : el.getBoundingClientRect().height)};
           if (visual(el, cs)) {
             var sp = shapePieces(cs, box, notes);
             if (sp.textFill) {
               textFill = sp.textFill;
             }
-            function _cb8ogw_66(p) {
+            function each_p_4(p) {
               parts.push(p);
             }
-            sp.out.forEach(_cb8ogw_66);
+            sp.out.forEach(each_p_4);
           }
-          function _cb8ogw_67(p) {
+          function each_p_5(p) {
             parts.push(p);
           }
-          pseudoPieces(el, "::before", root, notes).forEach(_cb8ogw_67);
-          function _cb8ogw_68(n) {
+          pseudoPieces(el, "::before", root, notes).forEach(each_p_5);
+          function call_fn_n_2(n) {
             if (n.nodeType === 3) {
-              var tp = textPiece(n, root, getComputedStyle(el), {fill: (((textFill && ((el !== root)))) ? textFill : null)});
+              var tp = textPiece(n, root, getComputedStyle(el), {fill: ((textFill && (el !== root)) ? textFill : null)});
               if (tp) {
                 if (textFill) {
                   tp.color = textFill;
@@ -1105,20 +1101,20 @@
                 delete tp.wave;
                 parts.push(tp);
                 if (wv) {
-                  parts.push(wavePiece((((tp.x + ((tp.w / 2)))) - ((((tp.w - Math.max(4, (tp.size * 0.6)))) / 2))), (tp.y + ((tp.h * 0.88))), (tp.w - Math.max(4, (tp.size * 0.6))), wv.color, wv.thick));
+                  parts.push(wavePiece(((tp.x + (tp.w / 2)) - (((tp.w - Math.max(4, (tp.size * 0.6)))) / 2)), (tp.y + (tp.h * 0.88)), (tp.w - Math.max(4, (tp.size * 0.6))), wv.color, wv.thick));
                 }
               }
             } else if (n.nodeType === 1) {
               walk(n);
             }
           }
-          [].forEach.call(el.childNodes, _cb8ogw_68);
-          function _cb8ogw_69(p) {
+          [].forEach.call(el.childNodes, call_fn_n_2);
+          function each_p_6(p) {
             parts.push(p);
           }
-          pseudoPieces(el, "::after", root, notes).forEach(_cb8ogw_69);
+          pseudoPieces(el, "::after", root, notes).forEach(each_p_6);
         }
-        var walk = _cb8ogw_65;
+        var walk = fn_el;
         walk(root);
         var exact = null;
         try {
@@ -1129,14 +1125,14 @@
             exact = null;
           }
         }
-        function _cb8ogw_70(p) {
+        function keep_p_5(p) {
           return p._p;
         }
         var rootOpacity = px(getComputedStyle(root).opacity);
-        var pend = parts.filter(_cb8ogw_70);
+        var pend = parts.filter(keep_p_5);
         var exactP = exact ? rasterSvg(exact) : Promise.resolve(null);
-        function _cb8ogw_71(p) {
-          function _cb8ogw_72(src) {
+        function map_p_3(p) {
+          function then_src(src) {
             delete p._p;
             if (src) {
               p.src = src;
@@ -1144,16 +1140,16 @@
               p._drop = true;
             }
           }
-          return p._p.then(_cb8ogw_72);
+          return p._p.then(then_src);
         }
-        function _cb8ogw_73() {
-          function _cb8ogw_74(p) {
+        function then_3() {
+          function keep_p_6(p) {
             return !p._drop;
           }
-          parts = parts.filter(_cb8ogw_74);
+          parts = parts.filter(keep_p_6);
           return exactP;
         }
-        function _cb8ogw_75(src) {
+        function then_src_2(src) {
           if (src && exact) {
             exact.src = src;
           } else {
@@ -1161,7 +1157,7 @@
           }
           return finish();
         }
-        return Promise.all(pend.map(_cb8ogw_71)).then(_cb8ogw_73).then(_cb8ogw_75);
+        return Promise.all(pend.map(map_p_3)).then(then_3).then(then_src_2);
         function finish() {
           let shiftX, shiftY, mnx, mny, mxx, mxy, sc, name, e;
           if (!parts.length) {
@@ -1173,28 +1169,28 @@
           mny = 0;
           mxx = W0;
           mxy = H0;
-          function _cb8ogw_76(p) {
+          function each_p_7(p) {
             mnx = Math.min(mnx, p.x);
             mny = Math.min(mny, p.y);
             mxx = Math.max(mxx, (p.x + p.w));
             mxy = Math.max(mxy, (p.y + p.h));
           }
-          parts.forEach(_cb8ogw_76);
-          if (((((((mnx < ((-0.01)))) || ((mny < ((-0.01)))))) || ((mxx > ((W0 + 0.01)))))) || ((mxy > ((H0 + 0.01))))) {
+          parts.forEach(each_p_7);
+          if ((((mnx < (-0.01)) || (mny < (-0.01))) || (mxx > (W0 + 0.01))) || (mxy > (H0 + 0.01))) {
             shiftX = mnx;
             shiftY = mny;
-            function _cb8ogw_77(p) {
+            function each_p_8(p) {
               p.x -= mnx;
               p.y -= mny;
             }
-            parts.forEach(_cb8ogw_77);
+            parts.forEach(each_p_8);
             W0 = Math.round((((mxx - mnx)) * 100)) / 100;
             H0 = Math.round((((mxy - mny)) * 100)) / 100;
           }
           sc = opts.scale || 1.25;
           name = opts.name || "Chip";
-          e = PL.chipNew({W0: W0, H0: H0, w: Math.round((W0 * sc)), h: Math.round((H0 * sc)), parts: parts, name: name, kd: {sc0: sc, code: code, text: (text || "Aa"), cls: root.className, notes: notes, off: [shiftX, shiftY], root: [rr.left, rr.top], exact: (exact ? {src: exact.src, x: (((-shiftX)) - exact.m), y: (((-shiftY)) - exact.m), w: exact.w, h: exact.h, px: EXACT_S} : null)}});
-          if (rootOpacity && ((rootOpacity < 1))) {
+          e = PL.chipNew({W0: W0, H0: H0, w: Math.round((W0 * sc)), h: Math.round((H0 * sc)), parts: parts, name: name, kd: {sc0: sc, code: code, text: (text || "Aa"), cls: root.className, notes: notes, off: [shiftX, shiftY], root: [rr.left, rr.top], exact: (exact ? {src: exact.src, x: ((-shiftX) - exact.m), y: ((-shiftY) - exact.m), w: exact.w, h: exact.h, px: EXACT_S} : null)}});
+          if (rootOpacity && (rootOpacity < 1)) {
             e.opacity = rootOpacity;
           }
           return e;
@@ -1203,7 +1199,7 @@
         stage.remove();
       }
     }
-    return KT.ready().then(kdSheet).then(_cb8ogw_64);
+    return KT.ready().then(kdSheet).then(then_2);
   }
-  PL.kdChip = _cb8ogw_63;
+  PL.kdChip = fn_code_3;
 })();

@@ -13,12 +13,11 @@ def start():
         mount(ProductFinder, {"target": host, "props": {"grid": grid, "archives": document.getElementById("archives")}})
     # One popup for every card's Download button (data-download-app="writeout" -> Writeout's builds)!
     popup = mount(DownloadDialog, {"target": document.body})
-    @arrow
-    def _cbijmn_1(b):
+    def each_b(b):
         name = APPS[b.getAttribute("data-download-app")]
         if name:
             b.addEventListener("click", lambda: popup.open(name))
-    document.querySelectorAll("[data-download-app]").forEach(_cbijmn_1)
+    document.querySelectorAll("[data-download-app]").forEach(each_b)
 if document.readyState == "loading":
     document.addEventListener("DOMContentLoaded", start)
 else:

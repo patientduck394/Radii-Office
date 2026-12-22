@@ -8,16 +8,16 @@
 # KdPrintRaster.prepare(root)  draws (or refreshes) the pictures, returns a promise: it takes a moment, so it runs in the background
 # KdPrintRaster.on() / off()   put the pictures in / take them out (wired to beforeprint and afterprint)
 # =====================================================================
-def _cbe7yd_1(root):
-    js("'use strict'")
-    if not regex("Firefox\\/", "").test(navigator.userAgent):
-        def _cbe7yd_2():
+def fn_root_e7yd(root):
+    use strict
+    if not regex(r"Firefox\/", "").test(navigator.userAgent):
+        def fn():
             return Promise.resolve()
-        def _cbe7yd_3():
+        def fn_2():
             pass
-        def _cbe7yd_4():
+        def fn_3():
             pass
-        root.KdPrintRaster = {"prepare": _cbe7yd_2, "on": _cbe7yd_3, "off": _cbe7yd_4, "active": False}
+        root.KdPrintRaster = {"prepare": fn, "on": fn_2, "off": fn_3, "active": False}
         return
     SCALE = 4
     PAD = 20
@@ -30,45 +30,45 @@ def _cbe7yd_1(root):
     POS = ["position", "left", "top", "right", "bottom", "width", "height", "margin-top", "margin-right", "margin-bottom", "margin-left", "z-index"]
     def pseudoOf(el, which):
         ps = getComputedStyle(el, which)
-        if (((not ps) or (ps.content == "none")) or (ps.content == "normal")) or (ps.display == "none"):
+        if not ps or ps.content == "none" or ps.content == "normal" or ps.display == "none":
             return None
         return ps
     def sigOf(el):
         cs = getComputedStyle(el)
         p = []
-        def _cbe7yd_5(k):
+        def each_k(k):
             p.push(cs.getPropertyValue(k))
-        BOX.forEach(_cbe7yd_5)
+        BOX.forEach(each_k)
         p.push(cs.width, cs.height)
-        def _cbe7yd_6(w):
+        def each_w(w):
             ps = pseudoOf(el, w)
             if ps:
-                def _cbe7yd_7(k):
+                def each_k_2(k):
                     p.push(ps.getPropertyValue(k))
-                BOX.concat(POS).forEach(_cbe7yd_7)
-        ["::before", "::after"].forEach(_cbe7yd_6)
+                BOX.concat(POS).forEach(each_k_2)
+        ["::before", "::after"].forEach(each_w)
         return p.join("|")
     def copy(ps, dst, props):
-        def _cbe7yd_8(k):
+        def each_k_3(k):
             dst.style.setProperty(k, ps.getPropertyValue(k))
-        props.forEach(_cbe7yd_8)
+        props.forEach(each_k_3)
     # the element's own box (no text, no children), plus its two highlight layers, as a little HTML tree the picture is drawn from
     def layerHtml(el):
         cs = getComputedStyle(el)
         w = parseFloat(cs.width)
         h = parseFloat(cs.height)
-        if (not (w >= 0)) or (not (h >= 0)):
+        if not w >= 0 or not h >= 0:
             return None
         if cs.boxSizing != "border-box":
-            w += ((parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) + parseFloat(cs.borderLeftWidth)) + parseFloat(cs.borderRightWidth)
-            h += ((parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) + parseFloat(cs.borderTopWidth)) + parseFloat(cs.borderBottomWidth)
-        if ((not (w > 0)) or (w > 3000)) or (h > 600):
+            w += parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth)
+            h += parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth)
+        if not w > 0 or w > 3000 or h > 600:
             return None
         box = document.createElement("div")
         copy(cs, box, BOX)
-        box.style.cssText += (((((((";position:absolute;display:block;margin:0;padding:0;left:" + PAD) + "px;top:") + PAD) + "px;width:") + w) + "px;height:") + h) + "px;box-sizing:border-box;transform:none"
+        box.style.cssText += ";position:absolute;display:block;margin:0;padding:0;left:" + PAD + "px;top:" + PAD + "px;width:" + w + "px;height:" + h + "px;box-sizing:border-box;transform:none"
         # (border widths are part of the box: width and height above already include them)
-        def _cbe7yd_9(which):
+        def each_which(which):
             ps = pseudoOf(el, which)
             if not ps:
                 return
@@ -80,22 +80,22 @@ def _cbe7yd_1(root):
                 p.style.position = "relative"
             # a highlight that sits behind the text (z-index below 0) still sits above the chip's own background, as the chip is its own layer
             box.appendChild(p)
-        ["::before", "::after"].forEach(_cbe7yd_9)
+        ["::before", "::after"].forEach(each_which)
         return {"html": box, "w": w, "h": h}
     def drawLayer(el):
         lay = layerHtml(el)
         if not lay:
             return Promise.resolve(None)
-        W = lay.w + (PAD * 2)
-        H = lay.h + (PAD * 2)
+        W = lay.w + PAD * 2
+        H = lay.h + PAD * 2
         wrap = document.createElement("div")
         wrap.setAttribute("xmlns", "http://www.w3.org/1999/xhtml")
-        wrap.style.cssText = ((("position:relative;width:" + W) + "px;height:") + H) + "px"
+        wrap.style.cssText = "position:relative;width:" + W + "px;height:" + H + "px"
         wrap.appendChild(lay.html)
-        svg = ((((((((((((("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + (W * SCALE)) + "\" height=\"") + (H * SCALE)) + "\" viewBox=\"0 0 ") + W) + " ") + H) + "\"><foreignObject x=\"0\" y=\"0\" width=\"") + W) + "\" height=\"") + H) + "\">") + new XMLSerializer().serializeToString(wrap)) + "</foreignObject></svg>"
-        def _cbe7yd_10(resolve):
+        svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + W * SCALE + "\" height=\"" + H * SCALE + "\" viewBox=\"0 0 " + W + " " + H + "\"><foreignObject x=\"0\" y=\"0\" width=\"" + W + "\" height=\"" + H + "\">" + new XMLSerializer().serializeToString(wrap) + "</foreignObject></svg>"
+        def fn_resolve(resolve):
             img = new Image()
-            def _cbe7yd_11():
+            def fn_4():
                 try:
                     const c = document.createElement("canvas")
                     c.width = Math.round(W * SCALE)
@@ -104,31 +104,31 @@ def _cbe7yd_1(root):
                     resolve({"url": c.toDataURL("image/png"), "w": W, "h": H})
                 except Exception as e:
                     resolve(None)
-            img.onload = _cbe7yd_11
-            def _cbe7yd_12():
+            img.onload = fn_4
+            def fn_5():
                 resolve(None)
-            img.onerror = _cbe7yd_12
+            img.onerror = fn_5
             img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)
-        return new Promise(_cbe7yd_10)
+        return new Promise(fn_resolve)
     # draws the pictures for everything that needs one and does not have a fresh one yet (one at a time, so the page stays smooth)
     def prepare(scope):
-        top = scope if (scope and scope.querySelectorAll) else document
-        def _cbe7yd_13(el):
-            return (el.offsetParent is not null) or (getComputedStyle(el).position == "fixed")
-        list = Array.from(top.querySelectorAll(SEL)).filter(_cbe7yd_13)
-        def _cbe7yd_14():
+        top = scope if scope and scope.querySelectorAll else document
+        def keep_el(el):
+            return el.offsetParent is not null or getComputedStyle(el).position == "fixed"
+        list = Array.from(top.querySelectorAll(SEL)).filter(keep_el)
+        def run():
             chain = Promise.resolve()
-            def _cbe7yd_15(el):
-                def _cbe7yd_16():
+            def each_el(el):
+                def then_2():
                     let sig
                     try:
                         sig = sigOf(el)
                     except Exception as e:
                         return
                     have = cache.get(el)
-                    if have and (have.sig == sig):
+                    if have and have.sig == sig:
                         return
-                    def _cbe7yd_17(r):
+                    def then_r(r):
                         if not r:
                             cache.delete(el)
                             return
@@ -138,26 +138,24 @@ def _cbe7yd_1(root):
                         img.alt = ""
                         img.setAttribute("aria-hidden", "true")
                         img.src = r.url
-                        def _cbe7yd_18():
+                        def done():
                             cache.set(el, {"sig": sig, "img": img, "w": r.w, "h": r.h})
-                            def _cbe7yd_19(go):
+                            def fn_go(go):
                                 setTimeout(go, 0)
-                            return new Promise(_cbe7yd_19)
-                        done = _cbe7yd_18
+                            return new Promise(fn_go)
                         return (img.decode() if img.decode else Promise.resolve()).then(done, done)
-                    return drawLayer(el).then(_cbe7yd_17)
-                chain = chain.then(_cbe7yd_16)
-            list.forEach(_cbe7yd_15)
+                    return drawLayer(el).then(then_r)
+                chain = chain.then(then_2)
+            list.forEach(each_el)
             return chain
-        run = _cbe7yd_14
         working = (working or Promise.resolve()).then(run)
         return working
     style = document.createElement("style")
-    style.textContent = (".kd-rast-img { display: none; } @media print { .kd-rasted { background: none !important; box-shadow: none !important; border-color: transparent !important; filter: none !important; " + "-webkit-backdrop-filter: none !important; backdrop-filter: none !important; isolation: isolate !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important; }") + " .kd-rasted::before, .kd-rasted::after { display: none !important; } .kd-rast-img { display: block; } }"
+    style.textContent = ".kd-rast-img { display: none; } @media print { .kd-rasted { background: none !important; box-shadow: none !important; border-color: transparent !important; filter: none !important; " + "-webkit-backdrop-filter: none !important; backdrop-filter: none !important; isolation: isolate !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important; }" + " .kd-rasted::before, .kd-rasted::after { display: none !important; } .kd-rast-img { display: block; } }"
     document.head.appendChild(style)
     def on():
         off()
-        def _cbe7yd_20(el):
+        def each_el_2(el):
             have = cache.get(el)
             if not have:
                 return
@@ -171,25 +169,25 @@ def _cbe7yd_1(root):
             # it changed since its picture was drawn: it prints the normal way
             cs = getComputedStyle(el)
             img = have.img
-            img.style.cssText = ((((((("position:absolute;z-index:-1;pointer-events:none;max-width:none;margin:0;padding:0;border:0;left:" + ((-PAD) - parseFloat(cs.borderLeftWidth or 0))) + "px;top:") + ((-PAD) - parseFloat(cs.borderTopWidth or 0))) + "px;width:") + have.w) + "px;height:") + have.h) + "px"
+            img.style.cssText = "position:absolute;z-index:-1;pointer-events:none;max-width:none;margin:0;padding:0;border:0;left:" + (-PAD - parseFloat(cs.borderLeftWidth or 0)) + "px;top:" + (-PAD - parseFloat(cs.borderTopWidth or 0)) + "px;width:" + have.w + "px;height:" + have.h + "px"
             rec = {"el": el, "img": img, "pos": el.style.position}
             if cs.position == "static":
                 el.style.position = "relative"
             el.insertBefore(img, el.firstChild)
             el.classList.add("kd-rasted")
             placed.push(rec)
-        Array.from(document.querySelectorAll(SEL)).forEach(_cbe7yd_20)
+        Array.from(document.querySelectorAll(SEL)).forEach(each_el_2)
     def off():
-        def _cbe7yd_21(r):
+        def each_r(r):
             r.img.remove()
             r.el.classList.remove("kd-rasted")
             r.el.style.position = r.pos
             if not r.el.getAttribute("style"):
                 r.el.removeAttribute("style")
-        placed.forEach(_cbe7yd_21)
+        placed.forEach(each_r)
         placed = []
-    def _cbe7yd_22():
+    def fn_6():
         return placed.length
-    root.KdPrintRaster = {"prepare": prepare, "on": on, "off": off, "active": True, "count": _cbe7yd_22}
+    root.KdPrintRaster = {"prepare": prepare, "on": on, "off": off, "active": True, "count": fn_6}
     window.addEventListener("afterprint", off)
-_cbe7yd_1(window)
+fn_root_e7yd(window)

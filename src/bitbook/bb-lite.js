@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   let SRC, lib, loading, synth, owner, token;
-  if (((typeof window.bbToggleChip)) === "function") {
+  if ((typeof window.bbToggleChip) === "function") {
     return;
   }
   SRC = window.BB_SYNTH_URL || "abyssbox_synth.min.js?v=20261219p";
@@ -18,11 +18,11 @@
     if (loading) {
       return loading;
     }
-    function _cbrwu8_1(resolve, reject) {
+    function fn_resolve(resolve, reject) {
       let s;
       s = document.createElement("script");
       s.src = SRC;
-      function _cbrwu8_2() {
+      function fn() {
         if (window.beepbox && window.beepbox.Synth) {
           lib = window.beepbox;
           resolve(lib);
@@ -31,22 +31,22 @@
           reject(new Error("synth missing"));
         }
       }
-      s.onload = _cbrwu8_2;
-      function _cbrwu8_3() {
+      s.onload = fn;
+      function fn_2() {
         loading = null;
         s.remove();
         reject(new Error("synth load failed"));
       }
-      s.onerror = _cbrwu8_3;
+      s.onerror = fn_2;
       document.head.appendChild(s);
     }
-    loading = new Promise(_cbrwu8_1);
+    loading = new Promise(fn_resolve);
     return loading;
   }
   function candidates(raw) {
     let s, h, trimmed, out;
     s = String((raw || "")).trim();
-    if (((s.indexOf("#") === ((-1)))) && /%23/i.test(s)) {
+    if ((s.indexOf("#") === (-1)) && /%23/i.test(s)) {
       try {
         s = decodeURIComponent(s);
       } catch (__e1) {
@@ -56,7 +56,7 @@
       }
     }
     h = s.indexOf("#");
-    if (h !== ((-1))) {
+    if (h !== (-1)) {
       s = s.slice((h + 1));
     } else if (/^<?https?:\/\//i.test(s)) {
       return [];
@@ -64,26 +64,26 @@
     s = s.replace(/[\r\n\t]+/g, "");
     if (/^[a-z]+=/.test(s)) {
       let song = "";
-      function _cbrwu8_4(p) {
+      function each_p(p) {
         if (p.indexOf("song=") === 0) {
           song = p.slice(5);
         }
       }
-      s.split(/&(?=[a-z]+=)/g).forEach(_cbrwu8_4);
+      s.split(/&(?=[a-z]+=)/g).forEach(each_p);
       s = song;
     }
     trimmed = s.replace(/[\s>)\]"'`]+$/, "");
     out = [];
-    function _cbrwu8_5(c) {
+    function each_c(c) {
       c = c.trim();
-      function _cbrwu8_6(v) {
-        if (v && ((out.indexOf(v) === ((-1))))) {
+      function each_v(v) {
+        if (v && (out.indexOf(v) === (-1))) {
           out.push(v);
         }
       }
-      [c.replace(/ /g, "%20"), c.replace(/ /g, "")].forEach(_cbrwu8_6);
+      [c.replace(/ /g, "%20"), c.replace(/ /g, "")].forEach(each_v);
     }
-    [s, trimmed].forEach(_cbrwu8_5);
+    [s, trimmed].forEach(each_c);
     return out;
   }
   function bytesToB64(bytes) {
@@ -104,24 +104,24 @@
     return b;
   }
   function pipe(bytes, stream) {
-    function _cbrwu8_7(buf) {
+    function then_buf(buf) {
       return new Uint8Array(buf);
     }
-    return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(_cbrwu8_7);
+    return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(then_buf);
   }
   function packSong(data) {
-    if (((typeof CompressionStream)) !== "function") {
+    if ((typeof CompressionStream) !== "function") {
       return Promise.resolve({attr: "data-bb-song", value: data});
     }
-    function _cbrwu8_8(z) {
+    function then_z(z) {
       let b64;
       b64 = bytesToB64(z);
-      return ((b64.length < data.length)) ? {attr: "data-bb-z", value: b64} : {attr: "data-bb-song", value: data};
+      return (b64.length < data.length) ? {attr: "data-bb-z", value: b64} : {attr: "data-bb-song", value: data};
     }
-    function _cbrwu8_9() {
+    function on_error() {
       return {attr: "data-bb-song", value: data};
     }
-    return pipe(new TextEncoder().encode(data), new CompressionStream("deflate-raw")).then(_cbrwu8_8).catch(_cbrwu8_9);
+    return pipe(new TextEncoder().encode(data), new CompressionStream("deflate-raw")).then(then_z).catch(on_error);
   }
   function chipData(chip) {
     let z;
@@ -129,13 +129,13 @@
     if (!z) {
       return Promise.resolve((chip.getAttribute("data-bb-song") || ""));
     }
-    if (((typeof DecompressionStream)) !== "function") {
+    if ((typeof DecompressionStream) !== "function") {
       return Promise.reject(new Error("no DecompressionStream"));
     }
-    function _cbrwu8_10(b) {
+    function then_b(b) {
       return new TextDecoder().decode(b);
     }
-    return pipe(b64ToBytes(z), new DecompressionStream("deflate-raw")).then(_cbrwu8_10);
+    return pipe(b64ToBytes(z), new DecompressionStream("deflate-raw")).then(then_b);
   }
   function buildChip(packed, label) {
     let chip, icon, text;
@@ -143,7 +143,7 @@
     chip.className = "bb-chip";
     chip.setAttribute("contenteditable", "false");
     chip.setAttribute(packed.attr, packed.value);
-    chip.setAttribute("data-bb-id", ((("bb" + Date.now().toString(36))) + Math.random().toString(36).slice(2, 6)));
+    chip.setAttribute("data-bb-id", (("bb" + Date.now().toString(36)) + Math.random().toString(36).slice(2, 6)));
     chip.title = "Click to play / stop";
     icon = document.createElement("span");
     icon.className = "bb-chip-icon";
@@ -185,21 +185,22 @@
     setState(was, false);
   }
   function play(dataP, chip) {
+    let my;
     stop();
-    const my = ++token;
+    my = (++token);
     owner = chip;
     window.bbOwner = chip;
     setState(chip, true);
-    function _cbrwu8_11(d) {
+    function then_d(d) {
       if (String(d).charAt(0) === "J") {
         throw new Error("JukeBox songs only play in Bitbook");
       }
-      function _cbrwu8_12(bb) {
+      function then_bb(bb) {
         return [bb, d];
       }
-      return loadSynth().then(_cbrwu8_12);
+      return loadSynth().then(then_bb);
     }
-    function _cbrwu8_13(both) {
+    function then_both(both) {
       let bb, d, song;
       if (my !== token) {
         return;
@@ -207,7 +208,7 @@
       bb = both[0];
       d = both[1];
       song = new bb.Song(d);
-      if (((!song.channels)) || ((!song.channels.length))) {
+      if ((!song.channels) || (!song.channels.length)) {
         throw new Error("unreadable");
       }
       if (!synth) {
@@ -218,33 +219,33 @@
       synth.snapToStart();
       synth.play();
     }
-    function _cbrwu8_14(err) {
+    function on_error_2(err) {
       if (my === token) {
         stop();
       }
       throw err;
     }
-    return Promise.resolve(dataP).then(_cbrwu8_11).then(_cbrwu8_13).catch(_cbrwu8_14);
+    return Promise.resolve(dataP).then(then_d).then(then_both).catch(on_error_2);
   }
   function toggle(chip) {
     if (owner === chip) {
       stop();
       return;
     }
-    function _cbrwu8_15() {
+    function on_error_3() {
       try {
         chip.classList.add("bb-error");
-        function _cbrwu8_16() {
+        function later() {
           chip.classList.remove("bb-error");
         }
-        setTimeout(_cbrwu8_16, 1200);
+        setTimeout(later, 1200);
       } catch (__e4) {
         {
           const e = __e4;
         }
       }
     }
-    play(chipData(chip), chip).catch(_cbrwu8_15);
+    play(chipData(chip), chip).catch(on_error_3);
   }
   window.bbSongCandidates = candidates;
   window.bbPackSong = packSong;
@@ -252,27 +253,27 @@
   window.bbToggleChip = toggle;
   window.bbStop = stop;
   window.bbOwner = null;
-  if (window.BitLang && ((!window.BitLang.host))) {
-    function _cbrwu8_17(name, sk) {
+  if (window.BitLang && (!window.BitLang.host)) {
+    function fn_name(name, sk) {
       let c;
       c = candidates(sk.get);
       if (!c.length) {
         return Promise.reject(new Error("No song data in that link (copy the full link with the # part)"));
       }
-      function _cbrwu8_18(packed) {
+      function then_packed(packed) {
         return buildChip(packed, (sk.label || "BeepBox Song")).outerHTML;
       }
-      return packSong(c[0]).then(_cbrwu8_18);
+      return packSong(c[0]).then(then_packed);
     }
-    window.BitLang.host = {skill: _cbrwu8_17};
+    window.BitLang.host = {skill: fn_name};
   }
-  function _cbrwu8_19(e) {
+  function on_mousedown(e) {
     if (e.target.closest && e.target.closest(".bb-chip")) {
       e.preventDefault();
     }
   }
-  document.addEventListener("mousedown", _cbrwu8_19);
-  function _cbrwu8_20(e) {
+  document.addEventListener("mousedown", on_mousedown);
+  function on_click(e) {
     let chip;
     chip = e.target.closest && e.target.closest(".bb-chip");
     if (!chip) {
@@ -281,5 +282,5 @@
     e.preventDefault();
     toggle(chip);
   }
-  document.addEventListener("click", _cbrwu8_20);
+  document.addEventListener("click", on_click);
 })();

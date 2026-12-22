@@ -5,18 +5,18 @@
   P = window.Palette;
   PL = window.PL;
   X = window.PallyPro;
-  if (((!P)) || ((!PL))) {
+  if ((!P) || (!PL)) {
     return;
   }
-  function _cbzva9_1(id) {
+  function fn_id(id) {
     return document.getElementById(id);
   }
-  $ = _cbzva9_1;
+  $ = fn_id;
   function esc(s) {
-    function _cbzva9_2(c) {
+    function replace_c(c) {
       return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
     }
-    return String(s).replace(/[&<>"]/g, _cbzva9_2);
+    return String(s).replace(/[&<>"]/g, replace_c);
   }
   function toast(m) {
     if (X && X.toast) {
@@ -44,12 +44,12 @@
     raf = 0;
     dead = false;
     ptr = null;
-    reduce = !((!((win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches))));
-    function _cbzva9_3(p, i) {
+    reduce = !(!((win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches)));
+    function each_p(p, i) {
       byId[p.id] = i;
     }
-    pages.forEach(_cbzva9_3);
-    css = ((((((((((".pp-view{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;background:" + ((opt.back || "#111")))) + ";-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}")) + ".pp-stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}")) + ".pp-bg,.pp-layer{position:absolute;left:0;top:0;width:100%;height:100%}")) + ".pp-el{position:absolute;transform-origin:50% 50%;pointer-events:none}.pp-el.pp-hit{pointer-events:auto;cursor:pointer}")) + ".pp-el img{position:absolute;display:block;pointer-events:none;max-width:none;-webkit-user-drag:none}";
+    pages.forEach(each_p);
+    css = (((((".pp-view{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;background:" + ((opt.back || "#111"))) + ";-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}") + ".pp-stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}") + ".pp-bg,.pp-layer{position:absolute;left:0;top:0;width:100%;height:100%}") + ".pp-el{position:absolute;transform-origin:50% 50%;pointer-events:none}.pp-el.pp-hit{pointer-events:auto;cursor:pointer}") + ".pp-el img{position:absolute;display:block;pointer-events:none;max-width:none;-webkit-user-drag:none}";
     st = doc0.createElement("style");
     st.textContent = css;
     root.appendChild(st);
@@ -60,7 +60,7 @@
     view.appendChild(stage);
     root.appendChild(view);
     function bez(a, b, c, d) {
-      function _cbzva9_4(x) {
+      function fn_x(x) {
         let lo, hi, t;
         if (x <= 0) {
           return 0;
@@ -72,7 +72,7 @@
         hi = 1;
         t = x;
         for (var n = 0; n < 24; n += 1) {
-          var cx = ((((((((((3 * a)) * t)) * ((1 - t)))) * ((1 - t)))) + ((((((((3 * c)) * t)) * t)) * ((1 - t)))))) + ((((t * t)) * t));
+          var cx = (((((3 * a) * t) * ((1 - t))) * ((1 - t))) + ((((3 * c) * t) * t) * ((1 - t)))) + ((t * t) * t);
           if (Math.abs((cx - x)) < 1e-5) {
             break;
           }
@@ -83,54 +83,54 @@
           }
           t = ((lo + hi)) / 2;
         }
-        return ((((((((((3 * b)) * t)) * ((1 - t)))) * ((1 - t)))) + ((((((((3 * d)) * t)) * t)) * ((1 - t)))))) + ((((t * t)) * t));
+        return (((((3 * b) * t) * ((1 - t))) * ((1 - t))) + ((((3 * d) * t) * t) * ((1 - t)))) + ((t * t) * t);
       }
-      return _cbzva9_4;
+      return fn_x;
     }
-    function _cbzva9_5(t) {
+    function fn_t(t) {
       return t;
     }
-    function _cbzva9_6(t) {
+    function fn_t_2(t) {
       let s;
       s = 1.70158;
       t -= 1;
-      return ((((t * t)) * ((((((s + 1)) * t)) + s)))) + 1;
+      return ((t * t) * (((((s + 1)) * t) + s))) + 1;
     }
-    function _cbzva9_7(t) {
+    function fn_t_3(t) {
       let n, d;
       n = 7.5625;
       d = 2.75;
-      if (t < ((1 / d))) {
-        return ((n * t)) * t;
+      if (t < (1 / d)) {
+        return (n * t) * t;
       }
-      if (t < ((2 / d))) {
+      if (t < (2 / d)) {
         t -= 1.5 / d;
-        return ((((n * t)) * t)) + 0.75;
+        return ((n * t) * t) + 0.75;
       }
-      if (t < ((2.5 / d))) {
+      if (t < (2.5 / d)) {
         t -= 2.25 / d;
-        return ((((n * t)) * t)) + 0.9375;
+        return ((n * t) * t) + 0.9375;
       }
       t -= 2.625 / d;
-      return ((((n * t)) * t)) + 0.984375;
+      return ((n * t) * t) + 0.984375;
     }
-    function _cbzva9_8(t) {
-      return ((((t === 0)) || ((t === 1)))) ? t : ((((Math.pow(2, (((-10)) * t)) * Math.sin((((((t * 10)) - 0.75)) * ((((2 * Math.PI)) / 3)))))) + 1));
+    function fn_t_4(t) {
+      return ((t === 0) || (t === 1)) ? t : ((Math.pow(2, ((-10) * t)) * Math.sin(((((t * 10) - 0.75)) * (((2 * Math.PI) / 3))))) + 1);
     }
-    function _cbzva9_9(t) {
-      return ((t >= 1)) ? 1 : ((1 - ((Math.exp((((-6.5)) * t)) * Math.cos((11 * t))))));
+    function fn_t_5(t) {
+      return (t >= 1) ? 1 : (1 - (Math.exp(((-6.5) * t)) * Math.cos((11 * t))));
     }
-    EASE = {linear: _cbzva9_5, ease: bez(0.25, 0.1, 0.25, 1), "ease-in": bez(0.42, 0, 1, 1), "ease-out": bez(0, 0, 0.58, 1), "ease-in-out": bez(0.42, 0, 0.58, 1), back: _cbzva9_6, bounce: _cbzva9_7, elastic: _cbzva9_8, spring: _cbzva9_9};
-    function _cbzva9_10(v) {
-      return ((v < 0)) ? 0 : ((((v > 1)) ? 1 : v));
+    EASE = {linear: fn_t, ease: bez(0.25, 0.1, 0.25, 1), "ease-in": bez(0.42, 0, 1, 1), "ease-out": bez(0, 0, 0.58, 1), "ease-in-out": bez(0.42, 0, 0.58, 1), back: fn_t_2, bounce: fn_t_3, elastic: fn_t_4, spring: fn_t_5};
+    function fn_v(v) {
+      return (v < 0) ? 0 : (((v > 1) ? 1 : v));
     }
-    function _cbzva9_11(a, b, t) {
-      return a + ((((b - a)) * t));
+    function fn_a(a, b, t) {
+      return a + (((b - a)) * t);
     }
-    clamp = _cbzva9_10;
-    lerp = _cbzva9_11;
+    clamp = fn_v;
+    lerp = fn_a;
     function bgStyle(p) {
-      return ((((p.bgi >= 0)) && ((p.bgi != null)))) ? (((("url(\"" + D.imgs[p.bgi])) + "\") 0 0/100% 100% no-repeat")) : ((p.bc || "#fff"));
+      return ((p.bgi >= 0) && (p.bgi != null)) ? (("url(\"" + D.imgs[p.bgi]) + "\") 0 0/100% 100% no-repeat") : (p.bc || "#fff");
     }
     function bgDiv(p) {
       let d;
@@ -148,10 +148,10 @@
       im.src = src;
       im.alt = "";
       im.draggable = false;
-      im.style.left = ((((((-pd)) / w)) * 100)) + "%";
-      im.style.top = ((((((-pd)) / h)) * 100)) + "%";
-      im.style.width = ((((((w + ((2 * pd)))) / w)) * 100)) + "%";
-      im.style.height = ((((((h + ((2 * pd)))) / h)) * 100)) + "%";
+      im.style.left = (((-pd) / w) * 100) + "%";
+      im.style.top = (((-pd) / h) * 100) + "%";
+      im.style.width = ((((w + (2 * pd))) / w) * 100) + "%";
+      im.style.height = ((((h + (2 * pd))) / h) * 100) + "%";
       return im;
     }
     function setBox(d, b) {
@@ -159,7 +159,7 @@
       d.style.top = b.y + "px";
       d.style.width = Math.max(1, b.w) + "px";
       d.style.height = Math.max(1, b.h) + "px";
-      d.style.transform = b.rot ? (((("rotate(" + b.rot)) + "deg)")) : "";
+      d.style.transform = b.rot ? (("rotate(" + b.rot) + "deg)") : "";
       d.style.opacity = clamp(b.op);
     }
     function elNode(el) {
@@ -172,15 +172,15 @@
     }
     function fit() {
       let p, vw, vh, k;
-      p = pages[(((cur < 0)) ? 0 : cur)];
+      p = pages[((cur < 0) ? 0 : cur)];
       vw = root.clientWidth || win.innerWidth;
       vh = root.clientHeight || win.innerHeight;
       k = Math.min((vw / p.w), (vh / p.h));
       stage.style.width = p.w + "px";
       stage.style.height = p.h + "px";
-      stage.style.transform = (("scale(" + k)) + ")";
-      stage.style.left = Math.round((((vw - ((p.w * k)))) / 2)) + "px";
-      stage.style.top = Math.round((((vh - ((p.h * k)))) / 2)) + "px";
+      stage.style.transform = ("scale(" + k) + ")";
+      stage.style.left = Math.round((((vw - (p.w * k))) / 2)) + "px";
+      stage.style.top = Math.round((((vh - (p.h * k))) / 2)) + "px";
       stage.dataset.k = k;
     }
     function clearTimers() {
@@ -196,69 +196,69 @@
       stage.innerHTML = "";
       stage.appendChild(bgDiv(p));
       fit();
-      function _cbzva9_12(el) {
+      function each_el(el) {
         let d, hit;
         d = elNode(el);
         hit = false;
-        function _cbzva9_13(x) {
+        function each_x(x) {
           if (x.on === "click") {
             hit = true;
-            function _cbzva9_14(ev) {
+            function on_click(ev) {
               ev.stopPropagation();
               fire(x, null);
             }
-            d.addEventListener("click", _cbzva9_14);
+            d.addEventListener("click", on_click);
           } else if (x.on === "hover") {
             hit = true;
-            function _cbzva9_15() {
+            function on_mouseenter() {
               if (!hov) {
                 fire(x, {hover: el.k});
               }
             }
-            d.addEventListener("mouseenter", _cbzva9_15);
-            function _cbzva9_16(ev) {
+            d.addEventListener("mouseenter", on_mouseenter);
+            function on_click_2(ev) {
               if (!hov) {
                 ev.stopPropagation();
                 fire(x, {hover: el.k});
               }
             }
-            d.addEventListener("click", _cbzva9_16);
+            d.addEventListener("click", on_click_2);
           } else if (x.on === "delay") {
-            function _cbzva9_17() {
+            function later() {
               fire(x, null);
             }
-            timers.push(setTimeout(_cbzva9_17, (((x.ms >= 0)) ? x.ms : 1000)));
+            timers.push(setTimeout(later, ((x.ms >= 0) ? x.ms : 1000)));
           } else if (x.on === "key") {
             keyList.push(x);
           }
         }
-        ((el.ix || [])).forEach(_cbzva9_13);
+        ((el.ix || [])).forEach(each_x);
         if (hit) {
           d.className += " pp-hit";
         }
         stage.appendChild(d);
       }
-      p.els.forEach(_cbzva9_12);
-      function _cbzva9_18(x) {
+      p.els.forEach(each_el);
+      function each_x_2(x) {
         if (x.on === "delay") {
-          function _cbzva9_19() {
+          function later_2() {
             fire(x, null);
           }
-          timers.push(setTimeout(_cbzva9_19, (((x.ms >= 0)) ? x.ms : 1000)));
+          timers.push(setTimeout(later_2, ((x.ms >= 0) ? x.ms : 1000)));
         } else if (x.on === "key") {
           keyList.push(x);
         }
       }
-      ((p.ix || [])).forEach(_cbzva9_18);
-      function _cbzva9_20() {
-        function _cbzva9_21(x) {
+      ((p.ix || [])).forEach(each_x_2);
+      function fn() {
+        function each_x_3(x) {
           if (x.on === "click") {
             fire(x, null);
           }
         }
-        ((p.ix || [])).forEach(_cbzva9_21);
+        ((p.ix || [])).forEach(each_x_3);
       }
-      stage.onclick = _cbzva9_20;
+      stage.onclick = fn;
     }
     function fire(x, extra) {
       let g, to, back, from_;
@@ -269,7 +269,7 @@
         queued = {x: x, extra: extra};
         return;
       }
-      if (!((extra && ((extra.hover != null))))) {
+      if (!((extra && (extra.hover != null)))) {
         hov = null;
       }
       g = x.go;
@@ -287,12 +287,12 @@
       } else if (g === "prev") {
         to = cur - 1;
       } else if (g === "back") {
-        to = hist.length ? hist.pop() : ((-1));
+        to = hist.length ? hist.pop() : (-1);
         back = true;
       } else if (g in byId) {
         to = byId[g];
       }
-      if (((((to < 0)) || ((to >= pages.length)))) || ((to === cur))) {
+      if (((to < 0) || (to >= pages.length)) || (to === cur)) {
         return;
       }
       if (!back) {
@@ -301,9 +301,9 @@
       from_ = cur;
       busy = true;
       clearTimers();
-      function _cbzva9_22() {
+      function go_fn() {
         busy = false;
-        if (extra && ((extra.hover != null))) {
+        if (extra && (extra.hover != null)) {
           hov = {k: extra.hover, from: from_, x: x};
         }
         if (queued) {
@@ -312,7 +312,7 @@
           fire(q.x, q.extra);
         }
       }
-      go(from_, to, x, _cbzva9_22);
+      go(from_, to, x, go_fn);
     }
     OPP = {pushl: "pushr", pushr: "pushl", pushu: "pushd", pushd: "pushu", slidel: "slider", slider: "slidel", slideu: "slided", slided: "slideu"};
     function runTween(dur, ease, frame, end) {
@@ -328,30 +328,30 @@
       let A, B, anim, dur, ease, wait, finish;
       A = pages[a];
       B = pages[b];
-      anim = reduce ? "instant" : ((x.anim || "smart"));
-      dur = Math.max(0, (((x.dur >= 0)) ? ((+x.dur)) : 300));
+      anim = reduce ? "instant" : (x.anim || "smart");
+      dur = Math.max(0, ((x.dur >= 0) ? (+x.dur) : 300));
       ease = EASE[x.ease] || EASE["ease-out"];
-      wait = Math.max(0, (((+x.delay)) || 0));
-      function _cbzva9_23() {
+      wait = Math.max(0, ((+x.delay) || 0));
+      function fn_2() {
         show(b);
         done();
       }
-      finish = _cbzva9_23;
-      if (((anim === "instant")) || ((dur === 0))) {
+      finish = fn_2;
+      if ((anim === "instant") || (dur === 0)) {
         setTimeout(finish, wait);
         return;
       }
-      function _cbzva9_24() {
+      function fn_3() {
         let keys, La, Lb, W, H, dir, kind, v, f2;
         keys = {};
         stage.innerHTML = "";
         stage.onclick = null;
-        function _cbzva9_25() {
+        function fn_4() {
           cur = b;
           fit();
           cur = a;
         }
-        pages[b] && _cbzva9_25();
+        pages[b] && fn_4();
         if (anim === "smart") {
           var bgA = bgDiv(A);
           var bgB = bgDiv(B);
@@ -359,13 +359,13 @@
           stage.appendChild(bgA);
           stage.appendChild(bgB);
           var ma = {};
-          function _cbzva9_26(e) {
+          function each_e(e) {
             ma[e.k] = e;
           }
-          A.els.forEach(_cbzva9_26);
+          A.els.forEach(each_e);
           var items = [];
           var mb = {};
-          function _cbzva9_27(eb, j) {
+          function each_eb(eb, j) {
             let ea, d;
             mb[eb.k] = 1;
             ea = ma[eb.k];
@@ -388,8 +388,8 @@
             }
             stage.appendChild(d);
           }
-          B.els.forEach(_cbzva9_27);
-          function _cbzva9_28(ea, j) {
+          B.els.forEach(each_eb);
+          function each_ea(ea, j) {
             let d;
             if (mb[ea.k]) {
               return;
@@ -401,10 +401,10 @@
             items.push({d: d, a: ea, b: {x: ea.x, y: ea.y, w: ea.w, h: ea.h, rot: ea.rot, op: 0}});
             stage.appendChild(d);
           }
-          A.els.forEach(_cbzva9_28);
-          function _cbzva9_29(t) {
+          A.els.forEach(each_ea);
+          function fn_t_6(t) {
             bgB.style.opacity = clamp(t);
-            function _cbzva9_30(it) {
+            function each_it(it) {
               let s, e;
               s = it.a;
               e = it.b;
@@ -414,14 +414,14 @@
                   it.ia.style.opacity = clamp((1 - t));
                   it.ib.style.opacity = clamp(t);
                 } else {
-                  it.ia.style.opacity = ((t < 0.6)) ? 1 : clamp((1 - ((((t - 0.6)) / 0.4))));
+                  it.ia.style.opacity = (t < 0.6) ? 1 : clamp((1 - (((t - 0.6)) / 0.4)));
                   it.ib.style.opacity = clamp(t);
                 }
               }
             }
-            items.forEach(_cbzva9_30);
+            items.forEach(each_it);
           }
-          var frame = _cbzva9_29;
+          var frame = fn_t_6;
           frame(0);
           runTween(dur, ease, frame, finish);
           return;
@@ -431,10 +431,10 @@
           l = doc0.createElement("div");
           l.className = "pp-layer";
           l.appendChild(bgDiv(p));
-          function _cbzva9_31(el) {
+          function each_el_2(el) {
             l.appendChild(elNode(el));
           }
-          p.els.forEach(_cbzva9_31);
+          p.els.forEach(each_el_2);
           return l;
         }
         La = layer(A);
@@ -444,12 +444,12 @@
         W = B.w;
         H = B.h;
         dir = {l: [(-1), 0], r: [1, 0], u: [0, (-1)], d: [0, 1]};
-        kind = ((anim.slice(0, 4) === "push")) ? "push" : ((((anim.slice(0, 5) === "slide")) ? "slide" : "dissolve"));
+        kind = (anim.slice(0, 4) === "push") ? "push" : (((anim.slice(0, 5) === "slide") ? "slide" : "dissolve"));
         v = dir[anim.charAt((anim.length - 1))] || [0, 0];
         if (kind === "slide") {
           v = [(-v[0]), (-v[1])];
         }
-        function _cbzva9_32(t) {
+        function fn_t_7(t) {
           let sx, sy;
           if (kind === "dissolve") {
             Lb.style.opacity = clamp(t);
@@ -458,20 +458,20 @@
           sx = v[0] * W;
           sy = v[1] * H;
           if (kind === "push") {
-            La.style.transform = (((((("translate(" + ((sx * t)))) + "px,")) + ((sy * t)))) + "px)";
-            Lb.style.transform = (((((("translate(" + ((((-sx)) * ((1 - t)))))) + "px,")) + ((((-sy)) * ((1 - t)))))) + "px)";
+            La.style.transform = ((("translate(" + (sx * t)) + "px,") + (sy * t)) + "px)";
+            Lb.style.transform = ((("translate(" + ((-sx) * ((1 - t)))) + "px,") + ((-sy) * ((1 - t)))) + "px)";
           } else {
-            Lb.style.transform = (((((("translate(" + ((((-sx)) * ((1 - t)))))) + "px,")) + ((((-sy)) * ((1 - t)))))) + "px)";
+            Lb.style.transform = ((("translate(" + ((-sx) * ((1 - t)))) + "px,") + ((-sy) * ((1 - t)))) + "px)";
           }
         }
-        f2 = _cbzva9_32;
+        f2 = fn_t_7;
         if (kind === "dissolve") {
           Lb.style.opacity = 0;
         }
         f2(0);
         runTween(dur, ease, f2, finish);
       }
-      var begin = _cbzva9_24;
+      var begin = fn_3;
       if (wait) {
         setTimeout(begin, wait);
       } else {
@@ -480,23 +480,23 @@
     }
     function hoverCheck() {
       let k, r, px, py, inside, h, x;
-      if (((((!hov)) || busy)) || ((!ptr))) {
+      if (((!hov) || busy) || (!ptr)) {
         return;
       }
-      k = ((+stage.dataset.k)) || 1;
+      k = (+stage.dataset.k) || 1;
       r = stage.getBoundingClientRect();
       px = ((ptr.x - r.left)) / k;
       py = ((ptr.y - r.top)) / k;
       inside = false;
-      function _cbzva9_33(p) {
-        function _cbzva9_34(e) {
-          if (((((((((e.k === hov.k)) && ((px >= e.x)))) && ((px <= ((e.x + e.w)))))) && ((py >= e.y)))) && ((py <= ((e.y + e.h))))) {
+      function each_p_2(p) {
+        function each_e_2(e) {
+          if (((((e.k === hov.k) && (px >= e.x)) && (px <= (e.x + e.w))) && (py >= e.y)) && (py <= (e.y + e.h))) {
             inside = true;
           }
         }
-        p.els.forEach(_cbzva9_34);
+        p.els.forEach(each_e_2);
       }
-      [pages[cur], pages[hov.from]].forEach(_cbzva9_33);
+      [pages[cur], pages[hov.from]].forEach(each_p_2);
       if (inside) {
         return;
       }
@@ -510,26 +510,26 @@
       x.anim = OPP[x.anim] || x.anim;
       fire(x, null);
     }
-    function _cbzva9_35(e) {
+    function on_mousemove(e) {
       ptr = {x: e.clientX, y: e.clientY};
       hoverCheck();
     }
-    view.addEventListener("mousemove", _cbzva9_35);
-    function _cbzva9_36() {
+    view.addEventListener("mousemove", on_mousemove);
+    function on_mouseleave() {
       ptr = {x: (-1e6), y: (-1e6)};
       hoverCheck();
     }
-    view.addEventListener("mouseleave", _cbzva9_36);
+    view.addEventListener("mouseleave", on_mouseleave);
     function onKey(e) {
       let k;
-      k = ((e.key === " ")) ? "Space" : e.key;
-      function _cbzva9_37(x) {
+      k = (e.key === " ") ? "Space" : e.key;
+      function each_x_4(x) {
         if (String((x.key || "")).toLowerCase() === String(k).toLowerCase()) {
           e.preventDefault();
           fire(x, null);
         }
       }
-      keyList.slice().forEach(_cbzva9_37);
+      keyList.slice().forEach(each_x_4);
     }
     doc0.addEventListener("keydown", onKey);
     win.addEventListener("resize", fit);
@@ -540,31 +540,33 @@
         return;
       }
       started = true;
-      show(Math.max(0, Math.min((pages.length - 1), (((opt.start || D.start)) || 0))));
+      show(Math.max(0, Math.min((pages.length - 1), ((opt.start || D.start) || 0))));
     }
     if (!left) {
       begin();
     } else {
-      function _cbzva9_38(u) {
+      function each_u(u) {
         let im;
         im = new Image();
-        function _cbzva9_39() {
-          if (--left <= 0) begin();
+        function fn_5() {
+          if (((--left)) <= 0) {
+            begin();
+          }
         }
-        im.onload = im.onerror = _cbzva9_39;
+        im.onload = im.onerror = fn_5;
         im.src = u;
       }
-      D.imgs.forEach(_cbzva9_38);
+      D.imgs.forEach(each_u);
     }
     setTimeout(begin, 4000);
-    function _cbzva9_40(id) {
+    function fn_id_2(id) {
       if (id in byId) {
         clearTimers();
         busy = false;
         show(byId[id]);
       }
     }
-    function _cbzva9_41() {
+    function fn_6() {
       dead = true;
       clearTimers();
       cancelAnimationFrame(raf);
@@ -573,22 +575,22 @@
       st.remove();
       view.remove();
     }
-    return {go: _cbzva9_40, destroy: _cbzva9_41};
+    return {go: fn_id_2, destroy: fn_6};
   }
   function clean(ix) {
-    function _cbzva9_42(x) {
+    function keep_x(x) {
       return x && x.on;
     }
-    function _cbzva9_43(x) {
-      return {on: x.on, go: (x.go || "next"), url: (x.url || ""), ms: (((x.ms >= 0)) ? ((+x.ms)) : 1000), key: (x.key || ""), anim: (x.anim || "smart"), dur: (((x.dur >= 0)) ? ((+x.dur)) : 300), ease: (x.ease || "ease-out"), delay: (((x.delay >= 0)) ? ((+x.delay)) : 0)};
+    function map_x(x) {
+      return {on: x.on, go: (x.go || "next"), url: (x.url || ""), ms: ((x.ms >= 0) ? (+x.ms) : 1000), key: (x.key || ""), anim: (x.anim || "smart"), dur: ((x.dur >= 0) ? (+x.dur) : 300), ease: (x.ease || "ease-out"), delay: ((x.delay >= 0) ? (+x.delay) : 0)};
     }
-    return ((ix || [])).filter(_cbzva9_42).map(_cbzva9_43);
+    return ((ix || [])).filter(keep_x).map(map_x);
   }
   function padFor(e, w, h) {
     let p;
-    p = ((6 + ((Math.max(w, h) * 0.06)))) + ((((e.sw || 0)) * 1.2));
+    p = (6 + (Math.max(w, h) * 0.06)) + (((e.sw || 0)) * 1.2);
     if (e.shadow) {
-      p += ((((((e.shadow.b || 0)) * 2)) + Math.abs((e.shadow.x || 0)))) + Math.abs((e.shadow.y || 0));
+      p += ((((e.shadow.b || 0)) * 2) + Math.abs((e.shadow.x || 0))) + Math.abs((e.shadow.y || 0));
     }
     if (PL.hasFxs && PL.hasFxs(e)) {
       p += 70;
@@ -599,17 +601,17 @@
     return Math.round(Math.min(220, p));
   }
   function anyInteraction(d) {
-    function _cbzva9_44(p) {
-      function _cbzva9_45(e) {
+    function any_p(p) {
+      function any_e(e) {
         return e.ix && e.ix.length;
       }
-      return ((p.ix && p.ix.length)) || p.els.some(_cbzva9_45);
+      return (p.ix && p.ix.length) || p.els.some(any_e);
     }
-    return d.pages.some(_cbzva9_44);
+    return d.pages.some(any_p);
   }
   async function buildData(onStep) {
     let d, IMG, imgs, seen, made, imgSrc, put, out;
-    function _cbzva9_46(id) {
+    function fn_id_3(id) {
       return IMG[id];
     }
     d = P.doc();
@@ -617,21 +619,21 @@
     imgs = [];
     seen = {};
     made = {};
-    imgSrc = _cbzva9_46;
-    function _cbzva9_47(url) {
+    imgSrc = fn_id_3;
+    function fn_url(url) {
       if (seen[url] == null) {
         seen[url] = imgs.length;
         imgs.push(url);
       }
       return seen[url];
     }
-    put = _cbzva9_47;
+    put = fn_url;
     out = {name: (d.name || "Untitled design"), start: (d.cur || 0), pages: [], imgs: imgs};
     for (var pi = 0; pi < d.pages.length; pi += 1) {
       var p = d.pages[pi];
       var pp = {id: p.id, w: Math.max(1, Math.round(p.w)), h: Math.max(1, Math.round(p.h)), bgi: (-1), bc: "#ffffff", ix: clean(p.ix), els: []};
       var counts = {};
-      if (p.bg && ((p.bg.t === "solid"))) {
+      if (p.bg && (p.bg.t === "solid")) {
         pp.bc = p.bg.c;
       } else {
         var bgc = await PL.renderPage(Object.assign({}, p, {els: []}), Math.min(1.5, (2600 / Math.max(p.w, p.h))), imgSrc);
@@ -639,23 +641,23 @@
       }
       for (var j = 0; j < p.els.length; j += 1) {
         var e = p.els[j];
-        if (((((!e)) || e.hidden)) || ((e.type === "adjust"))) {
+        if (((!e) || e.hidden) || (e.type === "adjust")) {
           continue;
         }
         var w = Math.max(1, (e.w || 1));
         var h = Math.max(1, (e.h || 1));
         var pd = padFor(e, w, h);
-        var sig = ((JSON.stringify(Object.assign({}, e, {x: 0, y: 0, rot: 0, opacity: 1, id: "", ix: null, name: "", sk: "", locked: false})) + "|")) + pd;
+        var sig = (JSON.stringify(Object.assign({}, e, {x: 0, y: 0, rot: 0, opacity: 1, id: "", ix: null, name: "", sk: "", locked: false})) + "|") + pd;
         var hit = made[sig];
         if (hit == null) {
-          var s = Math.max(0.25, Math.min(2, (3000 / ((Math.max(w, h) + ((2 * pd)))))));
+          var s = Math.max(0.25, Math.min(2, (3000 / ((Math.max(w, h) + (2 * pd))))));
           var c = Object.assign({}, e, {x: pd, y: pd, w: w, h: h, rot: 0, opacity: 1, ix: undefined});
-          var cv = await PL.renderPage({id: "x", w: (w + ((2 * pd))), h: (h + ((2 * pd))), bg: {t: "solid", c: "rgba(0,0,0,0)"}, els: [c]}, s, imgSrc);
+          var cv = await PL.renderPage({id: "x", w: (w + (2 * pd)), h: (h + (2 * pd)), bg: {t: "solid", c: "rgba(0,0,0,0)"}, els: [c]}, s, imgSrc);
           hit = made[sig] = put(cv.toDataURL("image/png"));
         }
-        var base = ((((e.name && String(e.name))) || e.sk)) || e.id;
+        var base = ((e.name && String(e.name)) || e.sk) || e.id;
         counts[base] = ((counts[base] || 0)) + 1;
-        pp.els.push({k: (((base + "#")) + counts[base]), x: e.x, y: e.y, w: w, h: h, rot: (e.rot || 0), op: (((e.opacity == null)) ? 1 : e.opacity), i: hit, pd: pd, tx: (((e.type === "text")) ? 1 : 0), ix: clean(e.ix)});
+        pp.els.push({k: ((base + "#") + counts[base]), x: e.x, y: e.y, w: w, h: h, rot: (e.rot || 0), op: ((e.opacity == null) ? 1 : e.opacity), i: hit, pd: pd, tx: ((e.type === "text") ? 1 : 0), ix: clean(e.ix)});
       }
       out.pages.push(pp);
       if (onStep) {
@@ -678,7 +680,7 @@
     document.removeEventListener("keydown", onEsc, true);
   }
   function onEsc(e) {
-    if (ov && ((e.key === "Escape"))) {
+    if (ov && (e.key === "Escape")) {
       e.preventDefault();
       e.stopPropagation();
       stop();
@@ -689,14 +691,14 @@
     if (ov) {
       return;
     }
-    function _cbzva9_48(p) {
-      function _cbzva9_49(e) {
+    function any_p_2(p) {
+      function any_e_2(e) {
         return e.ix && e.ix.length;
       }
-      return ((p.ix && p.ix.length)) || p.els.some(_cbzva9_49);
+      return (p.ix && p.ix.length) || p.els.some(any_e_2);
     }
     d = P.doc();
-    has = d.pages.some(_cbzva9_48);
+    has = d.pages.some(any_p_2);
     if (!has) {
       toast("Pick a layer, open Prototype in its properties and press Add interaction first!");
       return;
@@ -708,7 +710,7 @@
     } catch (__e1) {
       {
         const err = __e1;
-        toast(("I could not get the animation ready: " + ((((err && err.message)) ? err.message : err))));
+        toast(("I could not get the animation ready: " + (((err && err.message) ? err.message : err))));
         return;
       }
     }
@@ -732,13 +734,13 @@
   async function exportHtml() {
     let d, first, back, html, a, name;
     d = P.doc();
-    function _cbzva9_50(p) {
-      function _cbzva9_51(e) {
+    function any_p_3(p) {
+      function any_e_3(e) {
         return e.ix && e.ix.length;
       }
-      return ((p.ix && p.ix.length)) || p.els.some(_cbzva9_51);
+      return (p.ix && p.ix.length) || p.els.some(any_e_3);
     }
-    if (!d.pages.some(_cbzva9_50)) {
+    if (!d.pages.some(any_p_3)) {
       toast("Add at least one interaction first: pick a layer, open Prototype and press Add interaction!");
       return;
     }
@@ -749,25 +751,25 @@
     } catch (__e2) {
       {
         const err = __e2;
-        toast(("I could not build it: " + ((((err && err.message)) ? err.message : err))));
+        toast(("I could not build it: " + (((err && err.message) ? err.message : err))));
         return;
       }
     }
     first = D.pages[Math.min((D.start || 0), (D.pages.length - 1))];
-    back = ((first && ((first.bgi < 0)))) ? first.bc : "#0b0b0f";
-    html = (((((((((((((((((((((((("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + esc(D.name))) + "</title>")) + "<style>html,body{margin:0;height:100%;overflow:hidden;background:")) + back)) + "}body{position:relative}</style></head><body>\n")) + "<script>var D=")) + JSON.stringify(D).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029"))) + ";(")) + protoPlayer.toString())) + ")(D,document.body,{back:")) + JSON.stringify(back))) + "});</")) + "script>\n</body></html>\n";
+    back = (first && (first.bgi < 0)) ? first.bc : "#0b0b0f";
+    html = (((((((((((("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + esc(D.name)) + "</title>") + "<style>html,body{margin:0;height:100%;overflow:hidden;background:") + back) + "}body{position:relative}</style></head><body>\n") + "<script>var D=") + JSON.stringify(D).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029")) + ";(") + protoPlayer.toString()) + ")(D,document.body,{back:") + JSON.stringify(back)) + "});</") + "script>\n</body></html>\n";
     a = document.createElement("a");
     name = ((D.name || "design")).replace(/[^\w\- ]+/g, "").trim() || "design";
     a.href = URL.createObjectURL(new Blob([html], {type: "text/html"}));
     a.download = name + ".html";
     document.body.appendChild(a);
     a.click();
-    function _cbzva9_52() {
+    function later_3() {
       URL.revokeObjectURL(a.href);
       a.remove();
     }
-    setTimeout(_cbzva9_52, 1500);
-    toast(((("Downloaded " + name)) + ".html! Open it in any browser or put it on a website!"));
+    setTimeout(later_3, 1500);
+    toast((("Downloaded " + name) + ".html! Open it in any browser or put it on a website!"));
   }
   function target(isPage) {
     let d, ids;
@@ -776,39 +778,39 @@
       return d.pages[d.cur];
     }
     ids = P.sel();
-    function _cbzva9_53(e) {
+    function keep_e(e) {
       return e.id === ids[0];
     }
-    return ((ids.length === 1)) ? d.pages[d.cur].els.filter(_cbzva9_53)[0] : null;
+    return (ids.length === 1) ? d.pages[d.cur].els.filter(keep_e)[0] : null;
   }
   function opts(list, v) {
-    function _cbzva9_54(o) {
-      return (((((((((("<option value=\"" + o[0])) + "\"")) + ((((o[0] === v)) ? " selected" : "")))) + ">")) + esc(o[1]))) + "</option>";
+    function map_o(o) {
+      return ((((("<option value=\"" + o[0]) + "\"") + (((o[0] === v) ? " selected" : ""))) + ">") + esc(o[1])) + "</option>";
     }
-    return list.map(_cbzva9_54).join("");
+    return list.map(map_o).join("");
   }
   function goOptions(x) {
     let d, h, found, sp;
     d = P.doc();
     h = "";
     found = false;
-    function _cbzva9_55(p, i) {
+    function each_p_3(p, i) {
       let sel;
       sel = x.go === p.id;
       if (sel) {
         found = true;
       }
-      h += (((((((((((("<option value=\"" + esc(p.id))) + "\"")) + ((sel ? " selected" : "")))) + ">Page ")) + ((i + 1)))) + ((((i === d.cur)) ? " (this page)" : "")))) + "</option>";
+      h += (((((("<option value=\"" + esc(p.id)) + "\"") + ((sel ? " selected" : ""))) + ">Page ") + ((i + 1))) + (((i === d.cur) ? " (this page)" : ""))) + "</option>";
     }
-    d.pages.forEach(_cbzva9_55);
+    d.pages.forEach(each_p_3);
     sp = [["next", "Next page"], ["prev", "Previous page"], ["back", "Back to where you were"], ["url", "Open a link"]];
-    function _cbzva9_56(o) {
+    function each_o(o) {
       if (o[0] === x.go) {
         found = true;
       }
-      h += (((((((((("<option value=\"" + o[0])) + "\"")) + ((((o[0] === x.go)) ? " selected" : "")))) + ">")) + o[1])) + "</option>";
+      h += ((((("<option value=\"" + o[0]) + "\"") + (((o[0] === x.go) ? " selected" : ""))) + ">") + o[1]) + "</option>";
     }
-    sp.forEach(_cbzva9_56);
+    sp.forEach(each_o);
     if (!found) {
       h = "<option value=\"\" selected disabled>That page is gone</option>" + h;
     }
@@ -816,25 +818,25 @@
   }
   function card(x, i, isPage) {
     let row, h;
-    function _cbzva9_57(inner) {
-      return (("<div class=\"irow\">" + inner)) + "</div>";
+    function fn_inner(inner) {
+      return ("<div class=\"irow\">" + inner) + "</div>";
     }
-    row = _cbzva9_57;
-    h = (((((((("<div class=\"pxc\" data-pxi=\"" + i)) + "\"")) + ((isPage ? " data-pxp=\"1\"" : "")))) + ">")) + row(((("<label class=\"ifd\"><i>When</i><select data-px=\"on\">" + opts((isPage ? ON_PAGE : ON), x.on))) + "</select></label>"));
+    row = fn_inner;
+    h = (((("<div class=\"pxc\" data-pxi=\"" + i) + "\"") + ((isPage ? " data-pxp=\"1\"" : ""))) + ">") + row((("<label class=\"ifd\"><i>When</i><select data-px=\"on\">" + opts((isPage ? ON_PAGE : ON), x.on)) + "</select></label>"));
     if (x.on === "delay") {
-      h += row(((("<label class=\"ifd\"><i>Wait (ms)</i><input type=\"number\" min=\"0\" step=\"100\" data-px=\"ms\" value=\"" + ((((x.ms >= 0)) ? x.ms : 1000)))) + "\"></label>"));
+      h += row((("<label class=\"ifd\"><i>Wait (ms)</i><input type=\"number\" min=\"0\" step=\"100\" data-px=\"ms\" value=\"" + (((x.ms >= 0) ? x.ms : 1000))) + "\"></label>"));
     }
     if (x.on === "key") {
-      h += row(((("<label class=\"ifd\"><i>Key</i><input type=\"text\" maxlength=\"14\" placeholder=\"Enter, a, Space, ArrowRight\" data-px=\"key\" value=\"" + esc((x.key || "")))) + "\"></label>"));
+      h += row((("<label class=\"ifd\"><i>Key</i><input type=\"text\" maxlength=\"14\" placeholder=\"Enter, a, Space, ArrowRight\" data-px=\"key\" value=\"" + esc((x.key || ""))) + "\"></label>"));
     }
-    h += row(((("<label class=\"ifd\"><i>Go to</i><select data-px=\"go\">" + goOptions(x))) + "</select></label>"));
+    h += row((("<label class=\"ifd\"><i>Go to</i><select data-px=\"go\">" + goOptions(x)) + "</select></label>"));
     if (x.go === "url") {
-      h += row(((("<label class=\"ifd\"><i>Link</i><input type=\"text\" data-px=\"url\" placeholder=\"https://\" value=\"" + esc((x.url || "")))) + "\"></label>"));
+      h += row((("<label class=\"ifd\"><i>Link</i><input type=\"text\" data-px=\"url\" placeholder=\"https://\" value=\"" + esc((x.url || ""))) + "\"></label>"));
     }
-    h += row(((("<label class=\"ifd\"><i>Animation</i><select data-px=\"anim\">" + opts(ANIMS, (x.anim || "smart")))) + "</select></label>"));
-    h += row(((("<label class=\"ifd\"><i>Easing</i><select data-px=\"ease\">" + opts(EASES, (x.ease || "ease-out")))) + "</select></label>"));
-    h += row(((((((("<label class=\"ifd\"><i>Time (ms)</i><input type=\"number\" min=\"0\" step=\"50\" data-px=\"dur\" value=\"" + ((((x.dur >= 0)) ? x.dur : 300)))) + "\"></label><label class=\"ifd\"><i>Start after</i><input type=\"number\" min=\"0\" step=\"50\" data-px=\"delay\" value=\"")) + ((((x.delay >= 0)) ? x.delay : 0)))) + "\"></label>"));
-    return ((h + row("<button class=\"imini\" data-px-del title=\"Remove this interaction\">Remove</button>"))) + "</div>";
+    h += row((("<label class=\"ifd\"><i>Animation</i><select data-px=\"anim\">" + opts(ANIMS, (x.anim || "smart"))) + "</select></label>"));
+    h += row((("<label class=\"ifd\"><i>Easing</i><select data-px=\"ease\">" + opts(EASES, (x.ease || "ease-out"))) + "</select></label>"));
+    h += row((((("<label class=\"ifd\"><i>Time (ms)</i><input type=\"number\" min=\"0\" step=\"50\" data-px=\"dur\" value=\"" + (((x.dur >= 0) ? x.dur : 300))) + "\"></label><label class=\"ifd\"><i>Start after</i><input type=\"number\" min=\"0\" step=\"50\" data-px=\"delay\" value=\"") + (((x.delay >= 0) ? x.delay : 0))) + "\"></label>"));
+    return (h + row("<button class=\"imini\" data-px-del title=\"Remove this interaction\">Remove</button>")) + "</div>";
   }
   function panel(e) {
     let isPage, t, list, h;
@@ -845,28 +847,28 @@
     }
     list = t.ix || [];
     h = "";
-    function _cbzva9_58(x, i) {
+    function each_x_5(x, i) {
       h += card(x, i, isPage);
     }
-    list.forEach(_cbzva9_58);
-    h += (("<div class=\"irow\"><button class=\"imini\" data-px-add>+ Add interaction</button>" + ((isPage ? "" : "")))) + "</div>";
+    list.forEach(each_x_5);
+    h += ("<div class=\"irow\"><button class=\"imini\" data-px-add>+ Add interaction</button>" + ((isPage ? "" : ""))) + "</div>";
     h += "<div class=\"irow\"><button class=\"imini\" data-px-play title=\"Try the animations\">Play</button><button class=\"imini\" data-px-web title=\"Save one file that works on any website\">Save website</button></div>";
-    h += (("<p class=\"ihint\">" + ((isPage ? "Each page is a state. These happen on this page without touching anything!" : "Layers with the same name, or copied from the same layer when you duplicate a page, animate smoothly between pages. Rename layers in the Layers list to match them up!")))) + "</p>";
-    return (((((("<section class=\"isec\"><h6>Prototype" + ((list.length ? ((" · " + list.length)) : "")))) + "</h6>")) + h)) + "</section>";
+    h += ("<p class=\"ihint\">" + ((isPage ? "Each page is a state. These happen on this page without touching anything!" : "Layers with the same name, or copied from the same layer when you duplicate a page, animate smoothly between pages. Rename layers in the Layers list to match them up!"))) + "</p>";
+    return ((("<section class=\"isec\"><h6>Prototype" + ((list.length ? (" · " + list.length) : ""))) + "</h6>") + h) + "</section>";
   }
   function bind(box, rerender) {
     let add, isPageBox, pick, pl, wb;
     add = box.querySelector("[data-px-add]");
-    if (((((!add)) && ((!box.querySelector("[data-px]"))))) && ((!box.querySelector("[data-px-play]")))) {
+    if (((!add) && (!box.querySelector("[data-px]"))) && (!box.querySelector("[data-px-play]"))) {
       return;
     }
-    isPageBox = !((!box.querySelector("#ipadd")));
-    function _cbzva9_59() {
+    isPageBox = !(!box.querySelector("#ipadd"));
+    function fn_7() {
       return isPageBox ? target(true) : target(false);
     }
-    pick = _cbzva9_59;
+    pick = fn_7;
     if (add) {
-      function _cbzva9_60() {
+      function fn_8() {
         let t;
         t = pick();
         if (!t) {
@@ -876,35 +878,35 @@
         P.commit();
         rerender();
       }
-      add.onclick = _cbzva9_60;
+      add.onclick = fn_8;
     }
-    function _cbzva9_61(b) {
-      function _cbzva9_62() {
+    function each_b(b) {
+      function fn_9() {
         let c, t;
         c = b.closest("[data-pxi]");
         t = pick();
-        if (((!t)) || ((!c))) {
+        if ((!t) || (!c)) {
           return;
         }
-        function _cbzva9_63(_, i) {
-          return i !== ((+c.dataset.pxi));
+        function keep(_, i) {
+          return i !== (+c.dataset.pxi);
         }
-        t.ix = ((t.ix || [])).filter(_cbzva9_63);
+        t.ix = ((t.ix || [])).filter(keep);
         if (!t.ix.length) {
           delete t.ix;
         }
         P.commit();
         rerender();
       }
-      b.onclick = _cbzva9_62;
+      b.onclick = fn_9;
     }
-    box.querySelectorAll("[data-px-del]").forEach(_cbzva9_61);
-    function _cbzva9_64(i) {
-      function _cbzva9_65() {
+    box.querySelectorAll("[data-px-del]").forEach(each_b);
+    function each_i(i) {
+      function fn_10() {
         let c, t, x, f, v;
         c = i.closest("[data-pxi]");
         t = pick();
-        if (((((!t)) || ((!c)))) || ((!t.ix))) {
+        if (((!t) || (!c)) || (!t.ix)) {
           return;
         }
         x = t.ix[(+c.dataset.pxi)];
@@ -913,43 +915,43 @@
         }
         f = i.dataset.px;
         v = i.value;
-        if (((((f === "ms")) || ((f === "dur")))) || ((f === "delay"))) {
-          v = Math.max(0, Math.round((((+v)) || 0)));
+        if (((f === "ms") || (f === "dur")) || (f === "delay")) {
+          v = Math.max(0, Math.round(((+v) || 0)));
         }
         x[f] = v;
-        if (((((f === "on")) && ((v === "delay")))) && ((!((x.ms >= 0))))) {
+        if (((f === "on") && (v === "delay")) && (!(x.ms >= 0))) {
           x.ms = 1000;
         }
         t.ix = t.ix.slice();
         P.commit();
-        if (((f === "on")) || ((f === "go"))) {
+        if ((f === "on") || (f === "go")) {
           rerender();
         }
       }
-      i.onchange = _cbzva9_65;
+      i.onchange = fn_10;
     }
-    box.querySelectorAll("[data-px]").forEach(_cbzva9_64);
+    box.querySelectorAll("[data-px]").forEach(each_i);
     pl = box.querySelector("[data-px-play]");
     if (pl) {
-      function _cbzva9_66() {
+      function fn_11() {
         play();
       }
-      pl.onclick = _cbzva9_66;
+      pl.onclick = fn_11;
     }
     wb = box.querySelector("[data-px-web]");
     if (wb) {
-      function _cbzva9_67() {
+      function fn_12() {
         exportHtml();
       }
-      wb.onclick = _cbzva9_67;
+      wb.onclick = fn_12;
     }
   }
   b = $("protoplay");
   if (b) {
-    function _cbzva9_68() {
+    function on_click_3() {
       play();
     }
-    b.addEventListener("click", _cbzva9_68);
+    b.addEventListener("click", on_click_3);
   }
   window.PallyProto = {play: play, exportHtml: exportHtml, panel: panel, bind: bind, buildData: buildData, player: protoPlayer, stop: stop};
 })();

@@ -3,8 +3,8 @@
 # The weights are trained on Google Colab with coda_lm_colab.ipynb and exported as coda-lm.json + coda-lm.bin (int8 per row).
 # Architecture: byte embedding (tied with the output), N x [RMSNorm, attention with RoPE, RMSNorm, SwiGLU], final RMSNorm.
 # Everything is plain Float32Array math with a key/value cache, so each new byte costs one pass, not a whole re-read.
-def _cbms1v_1(root):
-    js("'use strict'")
+def fn_root_ms1v(root):
+    use strict
     class Model:
         def constructor(cfg, T):
             this.cfg = cfg
@@ -22,9 +22,9 @@ def _cbms1v_1(root):
             this.sin = new Float32Array(this.ctx * half)
             cfor let p = 0; p < this.ctx; p += 1:
                 cfor let i = 0; i < half; i += 1:
-                    const a = p * Math.pow(cfg.theta or 10000, (-i) / half)
-                    this.cos[(p * half) + i] = Math.cos(a)
-                    this.sin[(p * half) + i] = Math.sin(a)
+                    const a = p * Math.pow(cfg.theta or 10000, -i / half)
+                    this.cos[p * half + i] = Math.cos(a)
+                    this.sin[p * half + i] = Math.sin(a)
             this.reset()
             d = this.d
             this.x = new Float32Array(d)
@@ -39,7 +39,7 @@ def _cbms1v_1(root):
             this.att = new Float32Array(this.ctx)
             this.logits = new Float32Array(this.V)
         def reset():
-            n = (this.L * this.ctx) * this.d
+            n = this.L * this.ctx * this.d
             this.kc = new Float32Array(n)
             this.vc = new Float32Array(n)
             this.pos = 0
@@ -56,9 +56,9 @@ def _cbms1v_1(root):
             s = 0
             cfor let i = 0; i < n; i += 1:
                 s += x[i] * x[i]
-            r = 1 / Math.sqrt((s / n) + 1e-5)
+            r = 1 / Math.sqrt(s / n + 1e-5)
             cfor let i = 0; i < n; i += 1:
-                out[i] = (x[i] * r) * g[i]
+                out[i] = x[i] * r * g[i]
         # feed one byte, get the logits for the next one
         def step(tok):
             js(r"""const { d, hd, H, L, ff, ctx, T } = this, half = hd / 2, pos = this.pos;""")
@@ -75,7 +75,7 @@ def _cbms1v_1(root):
             M = Model
             E = T.embed
             cfor let i = 0; i < d; i += 1:
-                x[i] = E[(tok * d) + i]
+                x[i] = E[tok * d + i]
             scale = 1 / Math.sqrt(hd)
             cfor let l = 0; l < L; l += 1:
                 const P = T.layers[l]
@@ -86,26 +86,26 @@ def _cbms1v_1(root):
                 cfor let h = 0; h < H; h += 1:
                     const b = h * hd
                     cfor let i = 0; i < half; i += 1:
-                        const c = this.cos[(pos * half) + i]
-                        const s = this.sin[(pos * half) + i]
+                        const c = this.cos[pos * half + i]
+                        const s = this.sin[pos * half + i]
                         const q0 = q[b + i]
-                        const q1 = q[(b + i) + half]
-                        q[b + i] = (q0 * c) - (q1 * s)
-                        q[(b + i) + half] = (q1 * c) + (q0 * s)
+                        const q1 = q[b + i + half]
+                        q[b + i] = q0 * c - q1 * s
+                        q[b + i + half] = q1 * c + q0 * s
                         const k0 = k[b + i]
-                        const k1 = k[(b + i) + half]
-                        k[b + i] = (k0 * c) - (k1 * s)
-                        k[(b + i) + half] = (k1 * c) + (k0 * s)
-                const base = (l * ctx) * d
-                this.kc.set(k, base + (pos * d))
-                this.vc.set(v, base + (pos * d))
+                        const k1 = k[b + i + half]
+                        k[b + i] = k0 * c - k1 * s
+                        k[b + i + half] = k1 * c + k0 * s
+                const base = l * ctx * d
+                this.kc.set(k, base + pos * d)
+                this.vc.set(v, base + pos * d)
                 const att = this.att
                 cfor let h = 0; h < H; h += 1:
                     const b = h * hd
                     let mx = -1e30
                     cfor let t = 0; t <= pos; t += 1:
                         let s = 0
-                        const kb = (base + (t * d)) + b
+                        const kb = base + t * d + b
                         cfor let i = 0; i < hd; i += 1:
                             s += q[b + i] * this.kc[kb + i]
                         s *= scale
@@ -121,7 +121,7 @@ def _cbms1v_1(root):
                         ao[b + i] = 0
                     cfor let t = 0; t <= pos; t += 1:
                         const w = att[t] / sum
-                        const vb = (base + (t * d)) + b
+                        const vb = base + t * d + b
                         cfor let i = 0; i < hd; i += 1:
                             ao[b + i] += w * this.vc[vb + i]
                 M.matvec(o, P.wo, ao, d, d)
@@ -132,7 +132,7 @@ def _cbms1v_1(root):
                 M.matvec(this.h3, P.w3, xn, ff, d)
                 cfor let i = 0; i < ff; i += 1:
                     const a = this.h1[i]
-                    this.h1[i] = (a / (1 + Math.exp(-a))) * this.h3[i]
+                    this.h1[i] = a / (1 + Math.exp(-a)) * this.h3[i]
                 M.matvec(o, P.w2, this.h1, d, ff)
                 cfor let i = 0; i < d; i += 1:
                     x[i] += o[i]
@@ -152,7 +152,7 @@ def _cbms1v_1(root):
         return Float32Array.from(lg)
     def sample(logits, o):
         V = logits.length
-        temp = 0.7 if (o.temp == None) else o.temp
+        temp = 0.7 if o.temp == None else o.temp
         if temp <= 0:
             let b = 0
             cfor let i = 1; i < V; i += 1:
@@ -185,18 +185,18 @@ def _cbms1v_1(root):
             if r <= 0:
                 return idx[i]
         return idx[0]
-    dec = new TextDecoder("utf-8", {"fatal": False}) if ((typeof(TextDecoder)) != "undefined") else None
-    enc = new TextEncoder() if ((typeof(TextEncoder)) != "undefined") else None
+    dec = new TextDecoder("utf-8", {"fatal": False}) if typeof(TextDecoder) != "undefined" else None
+    enc = new TextEncoder() if typeof(TextEncoder) != "undefined" else None
     # continue some text. opts: max (bytes), temp, topK, topP, stop (array of strings), onText(text so far), shouldStop()
     async def generate(model, prompt, opts):
         opts = opts or {}
         bytes = Array.from(enc.encode(prompt))
-        if bytes.length > (model.ctx - 8):
+        if bytes.length > model.ctx - 8:
             bytes = bytes.slice(bytes.length - (model.ctx - 8))
         model.reset()
         lg = model.feed(bytes)
         out = []
-        max = Math.min(opts.max or 200, (model.ctx - bytes.length) - 1)
+        max = Math.min(opts.max or 200, model.ctx - bytes.length - 1)
         cfor let i = 0; i < max; i += 1:
             const t = sample(lg, opts)
             out.push(t)
@@ -207,18 +207,17 @@ def _cbms1v_1(root):
                 break
             if opts.shouldStop and opts.shouldStop():
                 break
-            if (i % 8) == 7:
+            if i % 8 == 7:
                 await new Promise(lambda r: setTimeout(r, 0))
             # let the page breathe
             lg = model.step(t)
         let text = dec.decode(new Uint8Array(out))
         if opts.stop:
-            @arrow
-            def _cbms1v_2(s):
+            def each_s(s):
                 k = text.indexOf(s)
                 if k >= 0:
                     text = text.slice(0, k)
-            opts.stop.forEach(_cbms1v_2)
+            opts.stop.forEach(each_s)
         return text
     async def load(base):
         base = base or ""
@@ -226,8 +225,7 @@ def _cbms1v_1(root):
         buf = await (await fetch(base + "coda-lm.bin")).arrayBuffer()
         T = {"layers": []}
         dv = new DataView(buf)
-        @arrow
-        def _cbms1v_3(name):
+        def get(name):
             t = cfg.tensors[name]
             if not t:
                 raise new Error("missing tensor " + name)
@@ -235,30 +233,29 @@ def _cbms1v_1(root):
             if t.type == "f32":
                 const a = new Float32Array(n)
                 cfor let i = 0; i < n; i += 1:
-                    a[i] = dv.getFloat32(t.offset + (i * 4), True)
+                    a[i] = dv.getFloat32(t.offset + i * 4, True)
                 return a
             rows = t.shape[0]
             cols = n / rows
             const a = new Float32Array(n)
             i8 = new Int8Array(buf, t.offset, n)
             cfor let r = 0; r < rows; r += 1:
-                const s = dv.getFloat32(t.scaleOffset + (r * 4), True)
+                const s = dv.getFloat32(t.scaleOffset + r * 4, True)
                 cfor let c = 0; c < cols; c += 1:
-                    a[(r * cols) + c] = i8[(r * cols) + c] * s
+                    a[r * cols + c] = i8[r * cols + c] * s
             return a
-        get = _cbms1v_3
         T.embed = get("embed")
         T.finalNorm = get("final_norm")
         cfor let l = 0; l < cfg.layers; l += 1:
-            T.layers.push({"attnNorm": get(("l" + l) + ".attn_norm"), "wq": get(("l" + l) + ".wq"), "wk": get(("l" + l) + ".wk"), "wv": get(("l" + l) + ".wv"), "wo": get(("l" + l) + ".wo"), "ffnNorm": get(("l" + l) + ".ffn_norm"), "w1": get(("l" + l) + ".w1"), "w3": get(("l" + l) + ".w3"), "w2": get(("l" + l) + ".w2")})
+            T.layers.push({"attnNorm": get("l" + l + ".attn_norm"), "wq": get("l" + l + ".wq"), "wk": get("l" + l + ".wk"), "wv": get("l" + l + ".wv"), "wo": get("l" + l + ".wo"), "ffnNorm": get("l" + l + ".ffn_norm"), "w1": get("l" + l + ".w1"), "w3": get("l" + l + ".w3"), "w2": get("l" + l + ".w2")})
         model = new Model(cfg, T)
         # the notebook stores what PyTorch said for one input: the browser must agree, or something is wrong with the export
         if cfg.selfcheck:
             const lg = model.feed(cfg.selfcheck.bytes)
             const top = Array.from(lg).map(lambda v, i: [v, i]).sort(lambda a, b: b[0] - a[0]).slice(0, 5)
-            const ok = cfg.selfcheck.top.every(lambda t, i: (top[i][1] == t[0]) and (Math.abs(top[i][0] - t[1]) < 0.05))
+            const ok = cfg.selfcheck.top.every(lambda t, i: top[i][1] == t[0] and Math.abs(top[i][0] - t[1]) < 0.05)
             model.selfcheck = {"ok": ok, "got": top.map(lambda x: [x[1], +x[0].toFixed(3)]), "want": cfg.selfcheck.top}
             model.reset()
         return model
     root.CodaLM = {"Model": Model, "load": load, "generate": generate, "sample": sample, "slowLogits": slowLogits}
-_cbms1v_1(window if ((typeof(window)) != "undefined") else globalThis)
+fn_root_ms1v(window if typeof(window) != "undefined" else globalThis)

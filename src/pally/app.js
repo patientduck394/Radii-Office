@@ -2,33 +2,33 @@
 (() => {
   'use strict';
   let PL, $, ICON, VMAP, ico, hydrate, el, esc, clamp, rad, toast, doc, IMG, uploads, sel, Z, PAD, clip, tool, hist, hpos, pg, E, selEls, imgSrc, snap, saveT, thumbT, curId, designs, thumbT2, nodes, dragging, guideT, hitCtx, U, STYLE_KEYS, openMenu, colorPopEl, colorPopOff, gradEdit, gradRefresh, PAT, thumbCache, nudgeT, homeView, homeQ, homeFresh, homeSelecting, homeSel, KIND_ICON;
-  function _cbfi6g_1(id) {
+  function fn_id(id) {
     return document.getElementById(id);
   }
   PL = window.PL;
-  $ = _cbfi6g_1;
+  $ = fn_id;
   ICON = {kd: "<path d=\"M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12\"/>", cutout: "<circle cx=\"6\" cy=\"6\" r=\"2.6\"/><circle cx=\"6\" cy=\"18\" r=\"2.6\"/><path d=\"M8 7.5L20 18M8 16.5L20 6\"/>", restore: "<path d=\"M4 12a8 8 0 1 0 3-6.2M4 4v4h4\"/>", undo: "<path d=\"M9 7H4v5\"/><path d=\"M4 12a8 8 0 1 1 3 6\"/>", redo: "<path d=\"M15 7h5v5\"/><path d=\"M20 12a8 8 0 1 0-3 6\"/>", size: "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"4\"/><path d=\"M9 15l6-6M10 9h5v5\"/>", open: "<path d=\"M4 8a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z\"/>", download: "<path d=\"M12 4v11M7 11l5 5 5-5M5 20h14\"/>", templates: "<rect x=\"4\" y=\"4\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"5\" rx=\"2\"/><rect x=\"13\" y=\"11\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"4\" y=\"15\" width=\"7\" height=\"5\" rx=\"2\"/>", elements: "<circle cx=\"8.5\" cy=\"9\" r=\"4\"/><rect x=\"12\" y=\"12\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M4 20l4-6 4 6z\"/>", text: "<path d=\"M5 6V4h14v2M12 4v16M9 20h6\"/>", upload: "<path d=\"M12 16V5M7 9l5-5 5 5M5 20h14\"/>", bg: "<path d=\"M12 3c5 0 9 3.6 9 8 0 3-2.4 4-4.5 4-1.3 0-2 .8-2 1.8 0 1.6-1 3.2-3 3.2-4.5 0-8-3.6-8-8.5S7 3 12 3z\"/><circle cx=\"8\" cy=\"11\" r=\"1\"/><circle cx=\"12\" cy=\"8\" r=\"1\"/><circle cx=\"16\" cy=\"11\" r=\"1\"/>", layers: "<path d=\"M12 4l9 5-9 5-9-5z\"/><path d=\"M3 14l9 5 9-5\"/>", plus: "<path d=\"M12 5v14M5 12h14\"/>", trash: "<path d=\"M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13\"/>", copy: "<rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"3\"/><path d=\"M5 15V7a3 3 0 0 1 3-3h8\"/>", lock: "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"3\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", unlock: "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"3\"/><path d=\"M8 11V8a4 4 0 0 1 7.5-1.5\"/>", eye: "<path d=\"M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/>", eyeoff: "<path d=\"M4 4l16 16M9.5 6a9 9 0 0 1 2.5-.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.7M6.3 8A16 16 0 0 0 2.5 12S6 18.5 12 18.5a8 8 0 0 0 3-.6\"/>", bold: "<path d=\"M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z\"/>", italic: "<path d=\"M10 5h8M6 19h8M14 5l-4 14\"/>", underline: "<path d=\"M7 5v6a5 5 0 0 0 10 0V5M5 20h14\"/>", alignL: "<path d=\"M4 6h16M4 10h10M4 14h16M4 18h10\"/>", alignC: "<path d=\"M4 6h16M7 10h10M4 14h16M7 18h10\"/>", alignR: "<path d=\"M4 6h16M10 10h10M4 14h16M10 18h10\"/>", caps: "<path d=\"M4 18l5-12 5 12M5.8 14h6.4M15 18l3-7 3 7M16 16h4\"/>", front: "<rect x=\"4\" y=\"9\" width=\"11\" height=\"11\" rx=\"3\"/><path d=\"M9 5h9a2 2 0 0 1 2 2v9\"/>", back: "<rect x=\"9\" y=\"4\" width=\"11\" height=\"11\" rx=\"3\"/><path d=\"M15 20H6a2 2 0 0 1-2-2V9\"/>", up: "<path d=\"M12 19V6M6 11l6-6 6 6\"/>", down: "<path d=\"M12 5v13M6 13l6 6 6-6\"/>", flipH: "<path d=\"M12 4v16M8 7 3 17h5zM16 7l5 10h-5z\"/>", flipV: "<path d=\"M4 12h16M7 8l10-5v5zM7 16l10 5v-5z\"/>", zoomIn: "<circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"M20 20l-4.5-4.5M11 8.5v5M8.5 11h5\"/>", zoomOut: "<circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"M20 20l-4.5-4.5M8.5 11h5\"/>", close: "<path d=\"M6 6l12 12M18 6 6 18\"/>", shadow: "<rect x=\"5\" y=\"5\" width=\"11\" height=\"11\" rx=\"3\"/><path d=\"M9 19h9a2 2 0 0 0 2-2V8\"/>", sliders: "<path d=\"M5 8h9M18 8h1M5 16h1M10 16h9\"/><circle cx=\"16\" cy=\"8\" r=\"2\"/><circle cx=\"8\" cy=\"16\" r=\"2\"/>", align: "<path d=\"M4 4v16M8 7h12M8 13h7\"/>", pos: "<path d=\"M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3\"/>", opacity: "<path d=\"M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z\"/>", stroke: "<rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"4\" stroke-dasharray=\"3 3\"/>", gradient: "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"4.5\"/><g fill=\"currentColor\" stroke=\"none\"><circle cx=\"8\" cy=\"8\" r=\".7\"/><circle cx=\"12\" cy=\"8\" r=\"1\"/><circle cx=\"16\" cy=\"8\" r=\"1.3\"/><circle cx=\"8\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1.35\"/><circle cx=\"16\" cy=\"12\" r=\"1.7\"/><circle cx=\"8\" cy=\"16\" r=\"1.3\"/><circle cx=\"12\" cy=\"16\" r=\"1.7\"/><circle cx=\"16\" cy=\"16\" r=\"2.1\"/></g>", gradpattern: "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"4.5\"/><path d=\"M3.5 15.5l12-12M8.5 20.5l12-12M13 20.5l7.500-7.500\" opacity=\".7\"/>", gradradial: "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"5.4\" opacity=\".6\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\" fill=\"currentColor\" stroke=\"none\"/>", gradlinear: "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"4.5\"/><path d=\"M8 20l9-16M12.5 20l6.5-12\" opacity=\".55\"/><path d=\"M5 14.5l5-9\" opacity=\".3\"/>", radius: "<path d=\"M5 19V9a4 4 0 0 1 4-4h10\"/>"};
   VMAP = {check: "check", nofill: "ban", present: "presentation", camera: "camera", heart: "heart", image: "image", spline: "spline", magnet: "magnet", pointer: "pointer", users: "users", home: "house", search: "search", fontA: "type", undo: "undo", redo: "redo", open: "folder", download: "download", templates: "layout-grid", elements: "shapes", text: "type", upload: "upload", bg: "palette", layers: "layers", plus: "plus", trash: "trash", copy: "copy", lock: "lock", unlock: "lock-open", eye: "eye", cutout: "scissors", restore: "undo", size: "expand", shadow: "droplets", opacity: "droplet", sliders: "settings", radius: "square", close: "x", kd: "code", italic: "italic", underline: "underline", bold: "bold", pos: "move", stroke: "pen", up: "arrow-up", down: "arrow-down", fx: "sparkles", group: "boxes", ungroup: "ungroup", pickColor: "pipette", play: "play"};
   ICON.fx = ICON.fx || "<path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16v4M17 18h4\"/>";
   ICON.group = ICON.group || "<rect x=\"4\" y=\"4\" width=\"9\" height=\"9\" rx=\"2\"/><rect x=\"11\" y=\"11\" width=\"9\" height=\"9\" rx=\"2\"/>";
   ICON.ungroup = ICON.ungroup || "<rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/>";
-  function _cbfi6g_2(n) {
+  function fn_n(n) {
     let v;
-    v = ((window.PHV_ALL && VMAP[n])) && window.PHV_ALL[VMAP[n]];
-    return (((((("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"" + ((v ? 1.6 : 1.7)))) + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">")) + ((((v || ICON[n])) || "")))) + "</svg>";
+    v = (window.PHV_ALL && VMAP[n]) && window.PHV_ALL[VMAP[n]];
+    return ((("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"" + ((v ? 1.6 : 1.7))) + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">") + (((v || ICON[n]) || ""))) + "</svg>";
   }
-  ico = _cbfi6g_2;
-  function _cbfi6g_3(root) {
-    function _cbfi6g_4(e) {
-      if (((!e.firstChild)) || ((e.dataset.done !== "1"))) {
+  ico = fn_n;
+  function fn_root(root) {
+    function call_fn_e(e) {
+      if ((!e.firstChild) || (e.dataset.done !== "1")) {
         e.insertAdjacentHTML("afterbegin", ico(e.dataset.i));
         e.dataset.done = "1";
       }
     }
-    [].forEach.call(((root || document)).querySelectorAll("[data-i]"), _cbfi6g_4);
+    [].forEach.call(((root || document)).querySelectorAll("[data-i]"), call_fn_e);
   }
-  hydrate = _cbfi6g_3;
-  function _cbfi6g_5(t, c, h) {
+  hydrate = fn_root;
+  function fn_t(t, c, h) {
     let e;
     e = document.createElement(t);
     if (c) {
@@ -39,32 +39,32 @@
     }
     return e;
   }
-  el = _cbfi6g_5;
-  function _cbfi6g_6(s) {
-    function _cbfi6g_7(c) {
+  el = fn_t;
+  function fn_s(s) {
+    function replace_c(c) {
       return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
     }
-    return String((((s == null)) ? "" : s)).replace(/[&<>"]/g, _cbfi6g_7);
+    return String(((s == null) ? "" : s)).replace(/[&<>"]/g, replace_c);
   }
-  esc = _cbfi6g_6;
-  function _cbfi6g_8(v, a, b) {
+  esc = fn_s;
+  function fn_v(v, a, b) {
     return Math.max(a, Math.min(b, v));
   }
-  clamp = _cbfi6g_8;
-  function _cbfi6g_9(d) {
-    return ((d * Math.PI)) / 180;
+  clamp = fn_v;
+  function fn_d(d) {
+    return (d * Math.PI) / 180;
   }
-  rad = _cbfi6g_9;
-  function _cbfi6g_10(t) {
+  rad = fn_d;
+  function fn_t_2(t) {
     let d;
     d = el("div", "toast", esc(t));
     document.body.appendChild(d);
-    function _cbfi6g_11() {
+    function later() {
       d.remove();
     }
-    setTimeout(_cbfi6g_11, 2300);
+    setTimeout(later, 2300);
   }
-  toast = _cbfi6g_10;
+  toast = fn_t_2;
   doc = {name: "Untitled design", pages: [PL.page(1080, 1080)], cur: 0};
   IMG = {};
   uploads = [];
@@ -75,29 +75,29 @@
   tool = "elements";
   hist = [];
   hpos = -1;
-  function _cbfi6g_12() {
+  function fn_2() {
     return doc.pages[doc.cur];
   }
-  pg = _cbfi6g_12;
-  function _cbfi6g_13(id) {
-    function _cbfi6g_14(e) {
+  pg = fn_2;
+  function fn_id_2(id) {
+    function keep_e(e) {
       return e.id === id;
     }
-    return pg().els.filter(_cbfi6g_14)[0];
+    return pg().els.filter(keep_e)[0];
   }
-  E = _cbfi6g_13;
-  function _cbfi6g_15() {
+  E = fn_id_2;
+  function fn_3() {
     return sel.map(E).filter(Boolean);
   }
-  selEls = _cbfi6g_15;
-  function _cbfi6g_16(e) {
+  selEls = fn_3;
+  function fn_e(e) {
     return IMG[e.img];
   }
-  imgSrc = _cbfi6g_16;
-  function _cbfi6g_17() {
+  imgSrc = fn_e;
+  function fn_4() {
     return JSON.stringify({name: doc.name, pages: doc.pages, cur: doc.cur});
   }
-  snap = _cbfi6g_17;
+  snap = fn_4;
   function commit() {
     let s;
     s = snap();
@@ -118,10 +118,10 @@
     doc.name = o.name;
     doc.pages = o.pages;
     doc.cur = clamp(o.cur, 0, (o.pages.length - 1));
-    function _cbfi6g_18(id) {
-      return !((!E(id)));
+    function keep_id(id) {
+      return !(!E(id));
     }
-    sel = sel.filter(_cbfi6g_18);
+    sel = sel.filter(keep_id);
     $("title").value = doc.name;
     renderAll();
     changed(true);
@@ -133,7 +133,7 @@
     }
   }
   function redo() {
-    if (hpos < ((hist.length - 1))) {
+    if (hpos < (hist.length - 1)) {
       hpos += 1;
       restore(hist[hpos]);
     }
@@ -142,30 +142,30 @@
   thumbT = 0;
   function changed(quiet) {
     $("undo").disabled = hpos <= 0;
-    $("redo").disabled = hpos >= ((hist.length - 1));
+    $("redo").disabled = hpos >= (hist.length - 1);
     clearTimeout(saveT);
     saveT = setTimeout(save, 600);
     clearTimeout(thumbT);
     thumbT = setTimeout(drawPages, 350);
   }
   function idb() {
-    function _cbfi6g_19(ok, no) {
+    function fn_ok(ok, no) {
       let r;
       r = indexedDB.open("palette", 1);
-      function _cbfi6g_20() {
+      function fn_5() {
         r.result.createObjectStore("kv");
       }
-      r.onupgradeneeded = _cbfi6g_20;
-      function _cbfi6g_21() {
+      r.onupgradeneeded = fn_5;
+      function fn_6() {
         ok(r.result);
       }
-      r.onsuccess = _cbfi6g_21;
-      function _cbfi6g_22() {
+      r.onsuccess = fn_6;
+      function fn_7() {
         no(r.error);
       }
-      r.onerror = _cbfi6g_22;
+      r.onerror = fn_7;
     }
-    return new Promise(_cbfi6g_19);
+    return new Promise(fn_ok);
   }
   curId = PL.uid();
   designs = [];
@@ -182,50 +182,50 @@
   async function kvPut(k, v) {
     let d;
     d = await idb();
-    function _cbfi6g_23(ok) {
+    function fn_ok_2(ok) {
       let t;
       t = d.transaction("kv", "readwrite");
       t.objectStore("kv").put(v, k);
       t.oncomplete = ok;
       t.onerror = ok;
     }
-    return new Promise(_cbfi6g_23);
+    return new Promise(fn_ok_2);
   }
   async function kvGet(k) {
     let d;
     d = await idb();
-    function _cbfi6g_24(ok) {
+    function fn_ok_3(ok) {
       let q;
       q = d.transaction("kv").objectStore("kv").get(k);
-      function _cbfi6g_25() {
+      function fn_8() {
         ok((q.result || null));
       }
-      q.onsuccess = _cbfi6g_25;
-      function _cbfi6g_26() {
+      q.onsuccess = fn_8;
+      function fn_9() {
         ok(null);
       }
-      q.onerror = _cbfi6g_26;
+      q.onerror = fn_9;
     }
-    return new Promise(_cbfi6g_24);
+    return new Promise(fn_ok_3);
   }
   async function kvDel(k) {
     let d;
     d = await idb();
-    function _cbfi6g_27(ok) {
+    function fn_ok_4(ok) {
       let t;
       t = d.transaction("kv", "readwrite");
       t.objectStore("kv").delete(k);
       t.oncomplete = ok;
       t.onerror = ok;
     }
-    return new Promise(_cbfi6g_27);
+    return new Promise(fn_ok_4);
   }
   function entry() {
     let e;
-    function _cbfi6g_28(x) {
+    function keep_x(x) {
       return x.id === curId;
     }
-    e = designs.filter(_cbfi6g_28)[0];
+    e = designs.filter(keep_x)[0];
     if (!e) {
       e = {id: curId};
       designs.unshift(e);
@@ -239,8 +239,8 @@
       e.name = doc.name || "Untitled design";
       e.w = p.w;
       e.h = p.h;
-      e.wb = !((!p.wb));
-      e.sl = !((!p.sl));
+      e.wb = !(!p.wb);
+      e.sl = !(!p.sl);
       e.updated = Date.now();
       e.pages = doc.pages.length;
       await kvPut(("d:" + curId), JSON.stringify({doc: doc, IMG: IMG, uploads: uploads, fonts: RadiiFonts.used(fontNames())}));
@@ -256,15 +256,15 @@
   function fontNames() {
     let o;
     o = [];
-    function _cbfi6g_29(p) {
-      function _cbfi6g_30(e) {
-        if (((e.type === "text")) && e.font) {
+    function each_p(p) {
+      function each_e(e) {
+        if ((e.type === "text") && e.font) {
           o.push(e.font);
         }
       }
-      p.els.forEach(_cbfi6g_30);
+      p.els.forEach(each_e);
     }
-    doc.pages.forEach(_cbfi6g_29);
+    doc.pages.forEach(each_p);
     return o;
   }
   function wbCrop(p) {
@@ -272,22 +272,22 @@
     if (!p.wb) {
       return p;
     }
-    function _cbfi6g_31(e) {
-      return ((e.type !== "adjust")) && ((!e.hidden));
+    function keep_e_2(e) {
+      return (e.type !== "adjust") && (!e.hidden);
     }
-    els = p.els.filter(_cbfi6g_31);
+    els = p.els.filter(keep_e_2);
     x1 = 1e9;
     y1 = 1e9;
     x2 = -1e9;
     y2 = -1e9;
     m = 80;
-    function _cbfi6g_32(e) {
+    function each_e_2(e) {
       x1 = Math.min(x1, e.x);
       y1 = Math.min(y1, e.y);
       x2 = Math.max(x2, (e.x + e.w));
       y2 = Math.max(y2, (e.y + e.h));
     }
-    els.forEach(_cbfi6g_32);
+    els.forEach(each_e_2);
     if (!els.length) {
       x1 = 0;
       y1 = 0;
@@ -297,18 +297,18 @@
     }
     bx = Math.floor((x1 - m));
     by = Math.floor((y1 - m));
-    bw = Math.ceil((((x2 - x1)) + ((m * 2))));
-    bh = Math.ceil((((y2 - y1)) + ((m * 2))));
+    bw = Math.ceil(((x2 - x1) + (m * 2)));
+    bh = Math.ceil(((y2 - y1) + (m * 2)));
     b = p.bg || {t: "solid", c: "#1d1d22"};
-    function _cbfi6g_33(e) {
+    function map_e(e) {
       return Object.assign({}, e, {x: (e.x - bx), y: (e.y - by)});
     }
-    return Object.assign({}, p, {wb: false, w: bw, h: bh, bg: (((b.t === "grad")) ? {t: "solid", c: (b.c1 || "#1d1d22")} : b), els: p.els.map(_cbfi6g_33)});
+    return Object.assign({}, p, {wb: false, w: bw, h: bh, bg: ((b.t === "grad") ? {t: "solid", c: (b.c1 || "#1d1d22")} : b), els: p.els.map(map_e)});
   }
   function wbColor() {
     let b;
     b = pg().bg || {};
-    return ((b.t === "grad")) ? ((b.c1 || "#1d1d22")) : ((b.c || "#1d1d22"));
+    return (b.t === "grad") ? (b.c1 || "#1d1d22") : (b.c || "#1d1d22");
   }
   async function makeThumb() {
     try {
@@ -338,7 +338,7 @@
       var old = await kvGet("doc");
       if (old) {
         var o = JSON.parse(old);
-        if (((o && o.doc)) && o.doc.pages) {
+        if ((o && o.doc) && o.doc.pages) {
           var id = PL.uid();
           await kvPut(("d:" + id), old);
           designs = [{id: id, name: (o.doc.name || "Untitled design"), w: o.doc.pages[0].w, h: o.doc.pages[0].h, updated: Date.now(), pages: o.doc.pages.length}];
@@ -364,10 +364,10 @@
     doc = o.doc;
     IMG = o.IMG || {};
     uploads = o.uploads || [];
-    function _cbfi6g_34(k) {
+    function each_k(k) {
       PL.loadImg(k, IMG[k]);
     }
-    Object.keys(IMG).forEach(_cbfi6g_34);
+    Object.keys(IMG).forEach(each_k);
     sel = [];
     hist = [snap()];
     hpos = 0;
@@ -381,29 +381,29 @@
     $("redo").disabled = true;
   }
   async function deleteDesign(id) {
-    function _cbfi6g_35(x) {
+    function keep_x_2(x) {
       return x.id !== id;
     }
-    designs = designs.filter(_cbfi6g_35);
+    designs = designs.filter(keep_x_2);
     await kvDel(("d:" + id));
     await kvPut("designs", JSON.stringify(designs));
   }
   async function load() {
     try {
       var d = await idb();
-      function _cbfi6g_36(ok) {
+      function fn_ok_5(ok) {
         let q;
         q = d.transaction("kv").objectStore("kv").get("doc");
-        function _cbfi6g_37() {
+        function fn_10() {
           ok((q.result ? JSON.parse(q.result) : null));
         }
-        q.onsuccess = _cbfi6g_37;
-        function _cbfi6g_38() {
+        q.onsuccess = fn_10;
+        function fn_11() {
           ok(null);
         }
-        q.onerror = _cbfi6g_38;
+        q.onerror = fn_11;
       }
-      return await new Promise(_cbfi6g_36);
+      return await new Promise(fn_ok_5);
     } catch (__e4) {
       {
         const e = __e4;
@@ -414,19 +414,19 @@
   nodes = {};
   function elStyle(e) {
     let s, fl;
-    s = (((((((((((((((((((((((((("left:" + e.x)) + "px;top:")) + e.y)) + "px;width:")) + e.w)) + "px;")) + ((((e.type === "text")) ? (((("min-height:" + ((e.size * ((e.lh || 1.2)))))) + "px;")) : (((("height:" + e.h)) + "px;")))))) + "transform:rotate(")) + ((e.rot || 0)))) + "deg)")) + ((((e.flipX || e.flipY)) ? ((((((((" scale(" + ((e.flipX ? ((-1)) : 1)))) + ",")) + ((e.flipY ? ((-1)) : 1)))) + ")")) : "")))) + ";opacity:")) + ((((e.opacity == null)) ? 1 : e.opacity)))) + ";";
+    s = ((((((((((((("left:" + e.x) + "px;top:") + e.y) + "px;width:") + e.w) + "px;") + (((e.type === "text") ? (("min-height:" + (e.size * ((e.lh || 1.2)))) + "px;") : (("height:" + e.h) + "px;")))) + "transform:rotate(") + ((e.rot || 0))) + "deg)") + (((e.flipX || e.flipY) ? ((((" scale(" + ((e.flipX ? (-1) : 1))) + ",") + ((e.flipY ? (-1) : 1))) + ")") : ""))) + ";opacity:") + (((e.opacity == null) ? 1 : e.opacity))) + ";";
     fl = [];
     if (e.shadow) {
-      fl.push(((((((((((((((("drop-shadow(" + e.shadow.x)) + "px ")) + e.shadow.y)) + "px ")) + e.shadow.b)) + "px ")) + e.shadow.c)) + ")"));
+      fl.push((((((((("drop-shadow(" + e.shadow.x) + "px ") + e.shadow.y) + "px ") + e.shadow.b) + "px ") + e.shadow.c) + ")"));
     }
     if (PL.fxFilters) {
       fl = fl.concat(PL.fxFilters(e));
     }
     if (fl.length) {
-      s += (("filter:" + fl.join(" "))) + ";";
+      s += ("filter:" + fl.join(" ")) + ";";
     }
-    if (e.blend && ((e.blend !== "normal"))) {
-      s += (("mix-blend-mode:" + e.blend)) + ";";
+    if (e.blend && (e.blend !== "normal")) {
+      s += ("mix-blend-mode:" + e.blend) + ";";
     }
     if (e.hidden) {
       s += "display:none;";
@@ -434,40 +434,40 @@
     return s;
   }
   function paintEl(n, e) {
-    if (((e.type === "adjust")) && PL.adjPaint) {
+    if ((e.type === "adjust") && PL.adjPaint) {
       PL.adjPaint(n, e);
       return n;
     }
     n.style.cssText = elStyle(e);
-    n.className = (("el " + ((((e.type === "text")) ? "txt " : "")))) + ((e.locked ? "locked" : ""));
+    n.className = ("el " + (((e.type === "text") ? "txt " : ""))) + ((e.locked ? "locked" : ""));
     n.dataset.id = e.id;
     if (e.type === "text") {
       n.textContent = e.text;
       if (e.kd && window.KDText) {
         n.classList.add("kd");
-        function _cbfi6g_39() {
-          if (n.isConnected && ((!n.classList.contains("edit")))) {
+        function then_2() {
+          if (n.isConnected && (!n.classList.contains("edit"))) {
             n.innerHTML = KDText.html(e.text);
             measure();
             drawSel();
           }
         }
-        function _cbfi6g_40() {
+        function then_3() {
         }
-        KDText.ready().then(_cbfi6g_39, _cbfi6g_40);
+        KDText.ready().then(then_2, then_3);
       }
-      function _cbfi6g_41(m) {
+      function replace_m(m) {
         return m;
       }
-      var f = (("font:" + PL.fontCss(e).replace(/^(italic )?(700 |400 )/, _cbfi6g_41))) + ";";
-      n.style.cssText += (((((((((((((((((((((((((((((((((((((("font-family:" + PL.fontStack(e.font))) + ";font-size:")) + e.size)) + "px;font-weight:")) + ((e.bold ? 700 : 400)))) + ";font-style:")) + ((e.italic ? "italic" : "normal")))) + ";text-decoration:")) + ((e.underline ? "underline" : "none")))) + ";text-align:")) + e.align)) + ";letter-spacing:")) + ((e.ls || 0)))) + "px;line-height:")) + ((e.lh || 1.2)))) + ";text-transform:")) + ((e.upper ? "uppercase" : "none")))) + ";")) + ((((e.color && ((((typeof e.color)) === "object")))) ? (((("background:" + PL.cssGrad(e.color, e.w, e.h))) + ";-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;")) : (((("color:" + e.color)) + ";")))))) + "";
+      var f = ("font:" + PL.fontCss(e).replace(/^(italic )?(700 |400 )/, replace_m)) + ";";
+      n.style.cssText += ((((((((((((((((((("font-family:" + PL.fontStack(e.font)) + ";font-size:") + e.size) + "px;font-weight:") + ((e.bold ? 700 : 400))) + ";font-style:") + ((e.italic ? "italic" : "normal"))) + ";text-decoration:") + ((e.underline ? "underline" : "none"))) + ";text-align:") + e.align) + ";letter-spacing:") + ((e.ls || 0))) + "px;line-height:") + ((e.lh || 1.2))) + ";text-transform:") + ((e.upper ? "uppercase" : "none"))) + ";") + (((e.color && ((typeof e.color) === "object")) ? (("background:" + PL.cssGrad(e.color, e.w, e.h)) + ";-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;") : (("color:" + e.color) + ";")))) + "";
     } else if (e.type === "shape") {
       var gid = "g" + e.id;
       var def_ = "";
       var fill = e.fill ? "none" : "none";
-      if (e.fill && ((((typeof e.fill)) === "object"))) {
+      if (e.fill && ((typeof e.fill) === "object")) {
         def_ = PL.svgGradDef(gid, e.fill, e.w, e.h);
-        fill = (("url(#" + gid)) + ")";
+        fill = ("url(#" + gid) + ")";
       } else if (e.fill) {
         fill = e.fill;
       }
@@ -475,23 +475,23 @@
       var sd = PL.shapeD(e);
       var out = "";
       var strokePaint = e.stroke;
-      if (e.stroke && ((((typeof e.stroke)) === "object"))) {
+      if (e.stroke && ((typeof e.stroke) === "object")) {
         var sid = "s" + e.id;
         def_ += PL.svgGradDef(sid, e.stroke, e.w, e.h);
-        strokePaint = (("url(#" + sid)) + ")";
+        strokePaint = ("url(#" + sid) + ")";
       }
       if (e.open) {
-        out = ((((e.sw > 0)) && e.stroke)) ? (((((((((((((((("<path d=\"" + sd)) + "\" fill=\"none\" stroke=\"")) + strokePaint)) + "\" stroke-width=\"")) + e.sw)) + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\"")) + ((e.dash ? ((((((" stroke-dasharray=\"" + PL.dashArr(e).join(" "))) + "\"")) + ((((e.dash === "dashed")) ? " style=\"stroke-linecap:butt\"" : "")))) : "")))) + "/>")) : "";
+        out = ((e.sw > 0) && e.stroke) ? (((((((("<path d=\"" + sd) + "\" fill=\"none\" stroke=\"") + strokePaint) + "\" stroke-width=\"") + e.sw) + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\"") + ((e.dash ? (((" stroke-dasharray=\"" + PL.dashArr(e).join(" ")) + "\"") + (((e.dash === "dashed") ? " style=\"stroke-linecap:butt\"" : ""))) : ""))) + "/>") : "";
         fill = "none";
-      } else if (((((e.sw > 0)) && e.stroke)) && ((!e.fill))) {
-        out = (((((((((((((("<path d=\"" + sd)) + "\" fill=\"none\" stroke=\"")) + strokePaint)) + "\" stroke-width=\"")) + e.sw)) + "\" stroke-linejoin=\"round\"")) + ((e.dash ? ((((((" stroke-dasharray=\"" + PL.dashArr(e).join(" "))) + "\"")) + ((((e.dash === "dotted")) ? " stroke-linecap=\"round\"" : "")))) : "")))) + "/>";
-      } else if (((((e.sw > 0)) && e.stroke)) && ((!PL.strokeOver(e)))) {
+      } else if (((e.sw > 0) && e.stroke) && (!e.fill)) {
+        out = ((((((("<path d=\"" + sd) + "\" fill=\"none\" stroke=\"") + strokePaint) + "\" stroke-width=\"") + e.sw) + "\" stroke-linejoin=\"round\"") + ((e.dash ? (((" stroke-dasharray=\"" + PL.dashArr(e).join(" ")) + "\"") + (((e.dash === "dotted") ? " stroke-linecap=\"round\"" : ""))) : ""))) + "/>";
+      } else if (((e.sw > 0) && e.stroke) && (!PL.strokeOver(e))) {
         var S = Math.ceil((e.sw * 2)) + 4;
         var mid = "m" + e.id;
-        out = (((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("<mask id=\"" + mid)) + "\" maskUnits=\"userSpaceOnUse\" x=\"")) + ((-S)))) + "\" y=\"")) + ((-S)))) + "\" width=\"")) + ((e.w + ((2 * S)))))) + "\" height=\"")) + ((e.h + ((2 * S)))))) + "\"><rect x=\"")) + ((-S)))) + "\" y=\"")) + ((-S)))) + "\" width=\"")) + ((e.w + ((2 * S)))))) + "\" height=\"")) + ((e.h + ((2 * S)))))) + "\" fill=\"#fff\"/><path d=\"")) + sd)) + "\" fill=\"#000\"")) + eo)) + "/></mask><path d=\"")) + sd)) + "\" fill=\"none\" stroke=\"")) + strokePaint)) + "\" stroke-width=\"")) + ((e.sw * 2)))) + "\" stroke-linejoin=\"round\"")) + ((e.dash ? ((((((" stroke-dasharray=\"" + PL.dashArr(e).join(" "))) + "\"")) + ((((e.dash === "dotted")) ? " stroke-linecap=\"round\"" : "")))) : "")))) + " mask=\"url(#")) + mid)) + ")\"/>";
+        out = ((((((((((((((((((((((((((((((("<mask id=\"" + mid) + "\" maskUnits=\"userSpaceOnUse\" x=\"") + (-S)) + "\" y=\"") + (-S)) + "\" width=\"") + ((e.w + (2 * S)))) + "\" height=\"") + ((e.h + (2 * S)))) + "\"><rect x=\"") + (-S)) + "\" y=\"") + (-S)) + "\" width=\"") + ((e.w + (2 * S)))) + "\" height=\"") + ((e.h + (2 * S)))) + "\" fill=\"#fff\"/><path d=\"") + sd) + "\" fill=\"#000\"") + eo) + "/></mask><path d=\"") + sd) + "\" fill=\"none\" stroke=\"") + strokePaint) + "\" stroke-width=\"") + (e.sw * 2)) + "\" stroke-linejoin=\"round\"") + ((e.dash ? (((" stroke-dasharray=\"" + PL.dashArr(e).join(" ")) + "\"") + (((e.dash === "dotted") ? " stroke-linecap=\"round\"" : ""))) : ""))) + " mask=\"url(#") + mid) + ")\"/>";
       }
-      n.innerHTML = (((((((((((((((((((((((((((((((((((("<svg width=\"" + e.w)) + "\" height=\"")) + e.h)) + "\" viewBox=\"0 0 ")) + e.w)) + " ")) + e.h)) + "\" style=\"overflow:visible\">")) + def_)) + out)) + "<path d=\"")) + sd)) + "\" fill=\"")) + fill)) + "\"")) + eo)) + "/>")) + ((PL.strokeOver(e) ? (((((((((((((((("<path d=\"" + sd)) + "\" fill=\"none\" stroke=\"")) + strokePaint)) + "\" stroke-width=\"")) + ((e.sw * 2)))) + "\" stroke-linejoin=\"round\"")) + ((e.dash ? ((((" stroke-dasharray=\"" + PL.dashArr(e).join(" "))) + "\"")) : "")))) + "/>")) : "")))) + "</svg>";
-    } else if (((e.type === "image")) && e.slice) {
+      n.innerHTML = (((((((((((((((((("<svg width=\"" + e.w) + "\" height=\"") + e.h) + "\" viewBox=\"0 0 ") + e.w) + " ") + e.h) + "\" style=\"overflow:visible\">") + def_) + out) + "<path d=\"") + sd) + "\" fill=\"") + fill) + "\"") + eo) + "/>") + ((PL.strokeOver(e) ? (((((((("<path d=\"" + sd) + "\" fill=\"none\" stroke=\"") + strokePaint) + "\" stroke-width=\"") + (e.sw * 2)) + "\" stroke-linejoin=\"round\"") + ((e.dash ? ((" stroke-dasharray=\"" + PL.dashArr(e).join(" ")) + "\"") : ""))) + "/>") : ""))) + "</svg>";
+    } else if ((e.type === "image") && e.slice) {
       var Sc = e.slice;
       var bw = [(Sc.t * Sc.k), (Sc.r * Sc.k), (Sc.b * Sc.k), (Sc.l * Sc.k)];
       var tot = [(bw[1] + bw[3]), (bw[0] + bw[2])];
@@ -505,27 +505,27 @@
         bw[0] *= g2;
         bw[2] *= g2;
       }
-      function _cbfi6g_42(v) {
+      function map_v(v) {
         return v.toFixed(2) + "px";
       }
-      function _cbfi6g_43(v) {
+      function map_v_2(v) {
         return Math.round((v * ((Sc.px || 1))));
       }
-      function _cbfi6g_44(v) {
+      function map_v_3(v) {
         return v.toFixed(2) + "px";
       }
-      n.innerHTML = (((((((((((((("<div style=\"width:100%;height:100%;box-sizing:border-box;border-style:solid;border-width:" + bw.map(_cbfi6g_42).join(" "))) + ";border-image:url(")) + ((e.src || "")))) + ") ")) + [Sc.t, Sc.r, Sc.b, Sc.l].map(_cbfi6g_43).join(" "))) + " fill / ")) + bw.map(_cbfi6g_44).join(" "))) + " stretch\"></div>";
+      n.innerHTML = ((((((("<div style=\"width:100%;height:100%;box-sizing:border-box;border-style:solid;border-width:" + bw.map(map_v).join(" ")) + ";border-image:url(") + ((e.src || ""))) + ") ") + [Sc.t, Sc.r, Sc.b, Sc.l].map(map_v_2).join(" ")) + " fill / ") + bw.map(map_v_3).join(" ")) + " stretch\"></div>";
     } else if (e.type === "image") {
-      n.innerHTML = (((((((((("<img alt=\"\" draggable=\"false\" src=\"" + ((((e.src || IMG[e.img])) || "")))) + "\" style=\"")) + ((e.filter ? (((("filter:" + PL.filterCss(e.filter))) + ";")) : "")))) + "border-radius:")) + ((e.radius || 0)))) + "px\">";
+      n.innerHTML = ((((("<img alt=\"\" draggable=\"false\" src=\"" + (((e.src || IMG[e.img]) || ""))) + "\" style=\"") + ((e.filter ? (("filter:" + PL.filterCss(e.filter)) + ";") : ""))) + "border-radius:") + ((e.radius || 0))) + "px\">";
     }
-    if (((e.type === "chip")) && PL.chipDom) {
+    if ((e.type === "chip") && PL.chipDom) {
       PL.chipDom(n, e, paintEl);
       return n;
     }
-    if (((((e.type === "text")) && e.fx)) && PL.fxMigrate) {
+    if (((e.type === "text") && e.fx) && PL.fxMigrate) {
       PL.fxMigrate(e);
     }
-    if (((((((((e.type === "text")) && ((!e.kd)))) && PL.hasFxs)) && PL.hasFxs(e))) && ((!n.classList.contains("edit")))) {
+    if (((((e.type === "text") && (!e.kd)) && PL.hasFxs) && PL.hasFxs(e)) && (!n.classList.contains("edit"))) {
       n.style.color = "transparent";
       n.style.webkitTextFillColor = "transparent";
       n.style.background = "none";
@@ -535,16 +535,16 @@
       tc.className = "fxov";
       n.appendChild(tc);
     }
-    if (((((((((((e.type === "text")) && e.kd)) && PL.warpOn)) && PL.warpOn(e))) && window.KDText)) && ((!n.classList.contains("edit")))) {
+    if ((((((e.type === "text") && e.kd) && PL.warpOn) && PL.warpOn(e)) && window.KDText) && (!n.classList.contains("edit"))) {
       n.classList.add("warped");
       var kt = String((e.upper ? String(e.text).toUpperCase() : e.text));
       var ev = e;
-      function _cbfi6g_45() {
+      function then_4() {
         return KDText.raster(kt, {w: ev.w, size: ev.size, color: ev.color, font: PL.fontStack(ev.font), bold: ev.bold, italic: ev.italic, align: ev.align, lh: (ev.lh || 1.2), scale: 2});
       }
-      function _cbfi6g_46(r) {
+      function then_r(r) {
         let m, old, kc;
-        if (((!n.isConnected)) || n.classList.contains("edit")) {
+        if ((!n.isConnected) || n.classList.contains("edit")) {
           return;
         }
         m = {};
@@ -557,22 +557,22 @@
         kc.className = "fxov";
         n.appendChild(kc);
       }
-      function _cbfi6g_47() {
+      function on_error() {
       }
-      KDText.ready().then(_cbfi6g_45).then(_cbfi6g_46).catch(_cbfi6g_47);
+      KDText.ready().then(then_4).then(then_r).catch(on_error);
     }
-    if (((((e.type !== "text")) && PL.hasFxs)) && PL.hasFxs(e)) {
+    if (((e.type !== "text") && PL.hasFxs) && PL.hasFxs(e)) {
       var imgs = {};
-      var ci = ((PL.imgCache && ((e.type === "image")))) && PL.imgCache[e.img];
-      if (((ci && ci.im)) && ci.im.complete) {
+      var ci = (PL.imgCache && (e.type === "image")) && PL.imgCache[e.img];
+      if ((ci && ci.im) && ci.im.complete) {
         imgs[e.id] = ci.im;
       }
-      if (((e.type === "shape")) || imgs[e.id]) {
+      if ((e.type === "shape") || imgs[e.id]) {
         n.innerHTML = "";
         n.appendChild(PL.fxCanvas(e, imgs));
       }
     }
-    if (((PL.bgDom && PL.bgOn)) && PL.bgOn(e)) {
+    if ((PL.bgDom && PL.bgOn) && PL.bgOn(e)) {
       PL.bgDom(n, e);
     }
     return n;
@@ -584,27 +584,27 @@
     box.textContent = "";
     nodes = {};
     b = p.bg || {t: "solid", c: "#fff"};
-    $("page").style.background = ((b.t === "grad")) ? PL.cssGrad(b, p.w, p.h) : b.c;
-    document.body.classList.toggle("wb", (!((!p.wb))));
-    document.body.classList.toggle("sl", (!((!p.sl))));
+    $("page").style.background = (b.t === "grad") ? PL.cssGrad(b, p.w, p.h) : b.c;
+    document.body.classList.toggle("wb", (!(!p.wb)));
+    document.body.classList.toggle("sl", (!(!p.sl)));
     wkEl = $("work");
     if (p.wb) {
-      wkEl.style.backgroundColor = ((b.t === "grad")) ? ((b.c1 || "#1d1d22")) : b.c;
+      wkEl.style.backgroundColor = (b.t === "grad") ? (b.c1 || "#1d1d22") : b.c;
       $("page").style.background = "transparent";
     } else {
       wkEl.style.backgroundColor = "";
     }
-    function _cbfi6g_48(e) {
+    function each_e_3(e) {
       let n;
       n = paintEl(el("div"), e);
       box.appendChild(n);
       nodes[e.id] = n;
     }
-    p.els.forEach(_cbfi6g_48);
-    function _cbfi6g_49(e) {
+    p.els.forEach(each_e_3);
+    function any_e(e) {
       return e.type === "adjust";
     }
-    if (PL.adjDom && p.els.some(_cbfi6g_49)) {
+    if (PL.adjDom && p.els.some(any_e)) {
       PL.adjDom(p, box, nodes);
     } else if (PL.isoDom) {
       PL.isoDom(p, box, nodes);
@@ -615,15 +615,15 @@
   function measure() {
     let p;
     p = pg();
-    function _cbfi6g_50(e) {
-      if (((e.type === "text")) && nodes[e.id]) {
+    function each_e_4(e) {
+      if ((e.type === "text") && nodes[e.id]) {
         var h = nodes[e.id].offsetHeight;
-        if (h && ((Math.abs((h - e.h)) > 0.5))) {
+        if (h && (Math.abs((h - e.h)) > 0.5)) {
           e.h = h;
         }
       }
     }
-    p.els.forEach(_cbfi6g_50);
+    p.els.forEach(each_e_4);
   }
   function layoutPage() {
     let p, pageEl, h, o;
@@ -631,60 +631,60 @@
     pageEl = $("page");
     pageEl.style.width = p.w + "px";
     pageEl.style.height = p.h + "px";
-    pageEl.style.transform = (((((((((("translate(" + PAD)) + "px,")) + PAD)) + "px) scale(")) + Z)) + ")";
+    pageEl.style.transform = ((((("translate(" + PAD) + "px,") + PAD) + "px) scale(") + Z) + ")";
     pageEl.style.left = "0";
     pageEl.style.top = "0";
     h = $("holder");
-    h.style.width = ((((p.w * Z)) + ((PAD * 2)))) + "px";
-    h.style.height = ((((p.h * Z)) + ((PAD * 2)))) + "px";
+    h.style.width = ((p.w * Z) + (PAD * 2)) + "px";
+    h.style.height = ((p.h * Z) + (PAD * 2)) + "px";
     $("zoom").value = Math.round((Z * 100));
-    $("zv").textContent = ((((Z < 0.1)) ? ((+((Z * 100)).toFixed(1))) : Math.round((Z * 100)))) + "%";
+    $("zv").textContent = (((Z < 0.1) ? (+((Z * 100)).toFixed(1)) : Math.round((Z * 100)))) + "%";
     o = $("over");
-    o.style.cssText = (((((((((((((("left:" + PAD)) + "px;top:")) + PAD)) + "px;width:")) + ((p.w * Z)))) + "px;height:")) + ((p.h * Z)))) + "px";
+    o.style.cssText = ((((((("left:" + PAD) + "px;top:") + PAD) + "px;width:") + (p.w * Z)) + "px;height:") + (p.h * Z)) + "px";
   }
   function setZoom(z) {
     let s, p, cx, cy;
     s = $("scroll");
     p = pg();
-    cx = ((((s.scrollLeft + ((s.clientWidth / 2)))) - PAD)) / Z;
-    cy = ((((s.scrollTop + ((s.clientHeight / 2)))) - PAD)) / Z;
+    cx = (((s.scrollLeft + (s.clientWidth / 2)) - PAD)) / Z;
+    cy = (((s.scrollTop + (s.clientHeight / 2)) - PAD)) / Z;
     Z = clamp(z, 0.01, 4);
     layoutPage();
-    s.scrollLeft = ((((cx * Z)) + PAD)) - ((s.clientWidth / 2));
-    s.scrollTop = ((((cy * Z)) + PAD)) - ((s.clientHeight / 2));
+    s.scrollLeft = ((cx * Z) + PAD) - (s.clientWidth / 2);
+    s.scrollTop = ((cy * Z) + PAD) - (s.clientHeight / 2);
     drawSel();
   }
   function wbFit() {
     let s, p, els, x1, y1, x2, y2;
-    function _cbfi6g_51(e) {
-      return ((e.type !== "adjust")) && ((!e.hidden));
+    function keep_e_3(e) {
+      return (e.type !== "adjust") && (!e.hidden);
     }
     s = $("scroll");
     p = pg();
-    els = p.els.filter(_cbfi6g_51);
+    els = p.els.filter(keep_e_3);
     x1 = 1e9;
     y1 = 1e9;
     x2 = -1e9;
     y2 = -1e9;
-    function _cbfi6g_52(e) {
+    function each_e_5(e) {
       x1 = Math.min(x1, e.x);
       y1 = Math.min(y1, e.y);
       x2 = Math.max(x2, (e.x + e.w));
       y2 = Math.max(y2, (e.y + e.h));
     }
-    els.forEach(_cbfi6g_52);
+    els.forEach(each_e_5);
     if (!els.length) {
-      x1 = ((p.w / 2)) - 600;
-      x2 = ((p.w / 2)) + 600;
-      y1 = ((p.h / 2)) - 350;
-      y2 = ((p.h / 2)) + 350;
+      x1 = (p.w / 2) - 600;
+      x2 = (p.w / 2) + 600;
+      y1 = (p.h / 2) - 350;
+      y2 = (p.h / 2) + 350;
       Z = 1;
     } else {
       Z = clamp(Math.min((((s.clientWidth - 140)) / Math.max(1, (x2 - x1))), (((s.clientHeight - 140)) / Math.max(1, (y2 - y1)))), 0.01, 1.5);
     }
     layoutPage();
-    s.scrollLeft = ((PAD + ((((((x1 + x2)) / 2)) * Z)))) - ((s.clientWidth / 2));
-    s.scrollTop = ((PAD + ((((((y1 + y2)) / 2)) * Z)))) - ((s.clientHeight / 2));
+    s.scrollLeft = (PAD + ((((x1 + x2)) / 2) * Z)) - (s.clientWidth / 2);
+    s.scrollTop = (PAD + ((((y1 + y2)) / 2) * Z)) - (s.clientHeight / 2);
     drawSel();
   }
   function fit() {
@@ -697,8 +697,8 @@
     }
     Z = clamp(Math.min((((s.clientWidth - 90)) / p.w), (((s.clientHeight - 90)) / p.h)), 0.01, 2);
     layoutPage();
-    s.scrollLeft = Math.max(0, (PAD - ((((s.clientWidth - ((p.w * Z)))) / 2))));
-    s.scrollTop = Math.max(0, (PAD - ((((s.clientHeight - ((p.h * Z)))) / 2))));
+    s.scrollLeft = Math.max(0, (PAD - (((s.clientWidth - (p.w * Z))) / 2)));
+    s.scrollTop = Math.max(0, (PAD - (((s.clientHeight - (p.h * Z))) / 2)));
     drawSel();
   }
   function bboxOf(list) {
@@ -707,32 +707,32 @@
     y0 = 1e9;
     x1 = -1e9;
     y1 = -1e9;
-    function _cbfi6g_53(e) {
+    function each_e_6(e) {
       let cx, cy, a, cs, sn, hw, hh;
-      cx = e.x + ((e.w / 2));
-      cy = e.y + ((e.h / 2));
+      cx = e.x + (e.w / 2);
+      cy = e.y + (e.h / 2);
       a = rad((e.rot || 0));
       cs = Math.abs(Math.cos(a));
       sn = Math.abs(Math.sin(a));
-      hw = ((((e.w * cs)) + ((e.h * sn)))) / 2;
-      hh = ((((e.w * sn)) + ((e.h * cs)))) / 2;
+      hw = (((e.w * cs) + (e.h * sn))) / 2;
+      hh = (((e.w * sn) + (e.h * cs))) / 2;
       x0 = Math.min(x0, (cx - hw));
       y0 = Math.min(y0, (cy - hh));
       x1 = Math.max(x1, (cx + hw));
       y1 = Math.max(y1, (cy + hh));
     }
-    list.forEach(_cbfi6g_53);
+    list.forEach(each_e_6);
     return {x: x0, y: y0, w: (x1 - x0), h: (y1 - y0)};
   }
   function radiiOf(e) {
     let v;
     if (Array.isArray(e.radius)) {
-      function _cbfi6g_54(i) {
-        return ((+e.radius[i])) || 0;
+      function map_i(i) {
+        return (+e.radius[i]) || 0;
       }
-      return [0, 1, 2, 3].map(_cbfi6g_54);
+      return [0, 1, 2, 3].map(map_i);
     }
-    v = ((e.radius == null)) ? ((((((e.shape === "round")) || ((e.shape === "squircle")))) ? ((Math.min(e.w, e.h) * 0.22)) : 0)) : e.radius;
+    v = (e.radius == null) ? ((((e.shape === "round") || (e.shape === "squircle")) ? (Math.min(e.w, e.h) * 0.22) : 0)) : e.radius;
     return [v, v, v, v];
   }
   function startRadius(ev, k) {
@@ -741,24 +741,24 @@
     if (!e) {
       return;
     }
-    m = ((Math.min(e.w, e.h) / 2)) / ((((e.shape === "squircle")) ? 1.52866483 : 1));
+    m = (Math.min(e.w, e.h) / 2) / (((e.shape === "squircle") ? 1.52866483 : 1));
     a = rad((e.rot || 0));
     c = Math.cos(a);
     s = Math.sin(a);
-    cx = e.x + ((e.w / 2));
-    cy = e.y + ((e.h / 2));
-    fx = e.flipX ? ((-1)) : 1;
-    fy = e.flipY ? ((-1)) : 1;
+    cx = e.x + (e.w / 2);
+    cy = e.y + (e.h / 2);
+    fx = e.flipX ? (-1) : 1;
+    fy = e.flipY ? (-1) : 1;
     base = radiiOf(e);
-    function _cbfi6g_55(mv) {
+    function drag_fn_mv(mv) {
       let p, dx, dy, lx, ly, ix, iy, r;
       p = pt(mv);
       dx = p.x - cx;
       dy = p.y - cy;
-      lx = ((((((dx * c)) + ((dy * s)))) * fx)) + ((e.w / 2));
-      ly = ((((((((-dx)) * s)) + ((dy * c)))) * fy)) + ((e.h / 2));
-      ix = ((((k === 0)) || ((k === 3)))) ? lx : ((e.w - lx));
-      iy = ((k < 2)) ? ly : ((e.h - ly));
+      lx = ((((dx * c) + (dy * s))) * fx) + (e.w / 2);
+      ly = (((((-dx) * s) + (dy * c))) * fy) + (e.h / 2);
+      ix = ((k === 0) || (k === 3)) ? lx : (e.w - lx);
+      iy = (k < 2) ? ly : (e.h - ly);
       r = Math.round((Math.max(0, Math.min(m, (((ix + iy)) / 2))) * 10)) / 10;
       if (mv.ctrlKey || mv.metaKey) {
         var arr = Array.isArray(e.radius) ? e.radius.slice() : base.slice();
@@ -769,26 +769,26 @@
       }
       drawPage();
       drawSel();
-      if (((typeof drawBar)) === "function") {
+      if ((typeof drawBar) === "function") {
         drawBar();
       }
     }
-    function _cbfi6g_56() {
+    function drag_fn() {
       commit();
     }
-    drag(_cbfi6g_55, _cbfi6g_56);
+    drag(drag_fn_mv, drag_fn);
   }
   function drawSel() {
     let o, list, s, single, e0;
     o = $("over");
-    function _cbfi6g_57(n) {
+    function each_n(n) {
       n.remove();
     }
-    [].slice.call(o.querySelectorAll(".sel,.hov,.marq,.gedit")).forEach(_cbfi6g_57);
-    function _cbfi6g_58(e) {
+    [].slice.call(o.querySelectorAll(".sel,.hov,.marq,.gedit")).forEach(each_n);
+    function keep_e_4(e) {
       return !e.hidden;
     }
-    list = selEls().filter(_cbfi6g_58);
+    list = selEls().filter(keep_e_4);
     if (!list.length) {
       return;
     }
@@ -796,27 +796,27 @@
     single = list.length === 1;
     e0 = list[0];
     if (single) {
-      s.style.cssText = (((((((((((((((((("left:" + ((e0.x * Z)))) + "px;top:")) + ((e0.y * Z)))) + "px;width:")) + ((e0.w * Z)))) + "px;height:")) + ((e0.h * Z)))) + "px;transform:rotate(")) + ((e0.rot || 0)))) + "deg)";
+      s.style.cssText = ((((((((("left:" + (e0.x * Z)) + "px;top:") + (e0.y * Z)) + "px;width:") + (e0.w * Z)) + "px;height:") + (e0.h * Z)) + "px;transform:rotate(") + ((e0.rot || 0))) + "deg)";
     } else {
       var b = bboxOf(list);
       s.classList.add("multi");
-      s.style.cssText = (((((((((((((("left:" + ((b.x * Z)))) + "px;top:")) + ((b.y * Z)))) + "px;width:")) + ((b.w * Z)))) + "px;height:")) + ((b.h * Z)))) + "px";
+      s.style.cssText = ((((((("left:" + (b.x * Z)) + "px;top:") + (b.y * Z)) + "px;width:") + (b.w * Z)) + "px;height:") + (b.h * Z)) + "px";
     }
-    if (single && ((!e0.locked))) {
+    if (single && (!e0.locked)) {
       var H = {nw: [0, 0], n: [50, 0], ne: [100, 0], e: [100, 50], se: [100, 100], s: [50, 100], sw: [0, 100], w: [0, 50]};
-      function _cbfi6g_59(k) {
+      function each_k_2(k) {
         let h;
-        if (((e0.type === "text")) && ((((k === "n")) || ((k === "s"))))) {
+        if ((e0.type === "text") && (((k === "n") || (k === "s")))) {
           return;
         }
         h = el("div", "h");
         h.dataset.h = k;
         h.style.left = H[k][0] + "%";
         h.style.top = H[k][1] + "%";
-        h.style.cursor = ((((k.length === 2)) ? ((((((k === "nw")) || ((k === "se")))) ? "nwse" : "nesw")) : ((((((k === "n")) || ((k === "s")))) ? "ns" : "ew")))) + "-resize";
+        h.style.cursor = (((k.length === 2) ? ((((k === "nw") || (k === "se")) ? "nwse" : "nesw")) : ((((k === "n") || (k === "s")) ? "ns" : "ew")))) + "-resize";
         s.appendChild(h);
       }
-      Object.keys(H).forEach(_cbfi6g_59);
+      Object.keys(H).forEach(each_k_2);
       s.appendChild(el("div", "stem"));
       var r = el("div", "h rot", ico("redo"));
       r.dataset.h = "rot";
@@ -825,58 +825,58 @@
       r.style.background = "#fff";
       r.style.color = "#7c5cff";
       s.appendChild(r);
-      s.appendChild(el("div", "tag", (((Math.round(e0.w) + " x ")) + Math.round(e0.h))));
-      if (/^(rect|round|squircle)$/.test(e0.shape) && ((!e0.open))) {
+      s.appendChild(el("div", "tag", ((Math.round(e0.w) + " x ") + Math.round(e0.h))));
+      if (/^(rect|round|squircle)$/.test(e0.shape) && (!e0.open)) {
         var rs0 = radiiOf(e0);
         for (var ck = 0; ck < 4; ck += 1) {
           var cd = el("div", "cr");
           cd.dataset.cr = ck;
           cd.title = "Drag to round the corners. Hold Ctrl to round just this one.";
           var rin = Math.max(rs0[ck], (12 / Z));
-          cd.style.left = ((((((((ck === 0)) || ((ck === 3)))) ? rin : ((e0.w - rin)))) * Z)) + "px";
-          cd.style.top = ((((((ck < 2)) ? rin : ((e0.h - rin)))) * Z)) + "px";
+          cd.style.left = (((((ck === 0) || (ck === 3)) ? rin : (e0.w - rin))) * Z) + "px";
+          cd.style.top = ((((ck < 2) ? rin : (e0.h - rin))) * Z) + "px";
           s.appendChild(cd);
         }
       }
     }
-    function _cbfi6g_60(x) {
+    function any_x(x) {
       return !x.locked;
     }
-    if (((!single)) && list.some(_cbfi6g_60)) {
+    if ((!single) && list.some(any_x)) {
       var HM = {nw: [0, 0], n: [50, 0], ne: [100, 0], e: [100, 50], se: [100, 100], s: [50, 100], sw: [0, 100], w: [0, 50]};
-      function _cbfi6g_61(k) {
+      function each_k_3(k) {
         let h;
         h = el("div", "h");
         h.dataset.h = k;
         h.style.left = HM[k][0] + "%";
         h.style.top = HM[k][1] + "%";
-        h.style.cursor = ((((k.length === 2)) ? ((((((k === "nw")) || ((k === "se")))) ? "nwse" : "nesw")) : ((((((k === "n")) || ((k === "s")))) ? "ns" : "ew")))) + "-resize";
+        h.style.cursor = (((k.length === 2) ? ((((k === "nw") || (k === "se")) ? "nwse" : "nesw")) : ((((k === "n") || (k === "s")) ? "ns" : "ew")))) + "-resize";
         s.appendChild(h);
       }
-      Object.keys(HM).forEach(_cbfi6g_61);
+      Object.keys(HM).forEach(each_k_3);
       var bb = bboxOf(list);
-      s.appendChild(el("div", "tag", (((Math.round(bb.w) + " x ")) + Math.round(bb.h))));
+      s.appendChild(el("div", "tag", ((Math.round(bb.w) + " x ") + Math.round(bb.h))));
     }
     o.appendChild(s);
     drawGradNodes();
   }
   function startResizeMulti(ev, h, list) {
     let b0, p0, corner;
-    function _cbfi6g_62(e) {
-      return ((!e.locked)) && ((!e.hidden));
+    function keep_e_5(e) {
+      return (!e.locked) && (!e.hidden);
     }
-    list = list.filter(_cbfi6g_62);
+    list = list.filter(keep_e_5);
     if (!list.length) {
       return;
     }
-    function _cbfi6g_63(e) {
-      return {e: e, x: e.x, y: e.y, w: e.w, h: e.h, size: e.size, cx: (e.x + ((e.w / 2))), cy: (e.y + ((e.h / 2)))};
+    function map_e_2(e) {
+      return {e: e, x: e.x, y: e.y, w: e.w, h: e.h, size: e.size, cx: (e.x + (e.w / 2)), cy: (e.y + (e.h / 2))};
     }
     b0 = bboxOf(list);
     p0 = pt(ev);
     corner = h.length === 2;
-    var snap = list.map(_cbfi6g_63);
-    function _cbfi6g_64(m) {
+    var snap = list.map(map_e_2);
+    function drag_fn_m(m) {
       let p1, dx, dy, L, R, T, B, alt, prop, bcx, bcy, sx, sy;
       p1 = pt(m);
       dx = p1.x - p0.x;
@@ -887,8 +887,8 @@
       B = b0.y + b0.h;
       alt = m.altKey;
       prop = corner || m.shiftKey;
-      bcx = b0.x + ((b0.w / 2));
-      bcy = b0.y + ((b0.h / 2));
+      bcx = b0.x + (b0.w / 2);
+      bcy = b0.y + (b0.h / 2);
       if (h.indexOf("e") >= 0) {
         R += dx;
         if (alt) {
@@ -913,7 +913,7 @@
           B -= dy;
         }
       }
-      if (((R - L)) < 24) {
+      if ((R - L) < 24) {
         if (alt) {
           L = bcx - 12;
           R = bcx + 12;
@@ -923,7 +923,7 @@
           L = R - 24;
         }
       }
-      if (((B - T)) < 24) {
+      if ((B - T) < 24) {
         if (alt) {
           T = bcy - 12;
           B = bcy + 12;
@@ -934,64 +934,64 @@
         }
       }
       if (prop) {
-        var k = corner ? Math.max((((R - L)) / b0.w), (((B - T)) / b0.h)) : ((((((h === "e")) || ((h === "w")))) ? ((((R - L)) / b0.w)) : ((((B - T)) / b0.h))));
-        if (((!isFinite(k))) || ((k <= 0))) {
+        var k = corner ? Math.max((((R - L)) / b0.w), (((B - T)) / b0.h)) : ((((h === "e") || (h === "w")) ? (((R - L)) / b0.w) : (((B - T)) / b0.h)));
+        if ((!isFinite(k)) || (k <= 0)) {
           k = 0.05;
         }
         var nw = b0.w * k;
         var nh = b0.h * k;
         if (alt) {
-          L = bcx - ((nw / 2));
-          R = bcx + ((nw / 2));
-          T = bcy - ((nh / 2));
-          B = bcy + ((nh / 2));
+          L = bcx - (nw / 2);
+          R = bcx + (nw / 2);
+          T = bcy - (nh / 2);
+          B = bcy + (nh / 2);
         } else {
           if (h.indexOf("e") >= 0) {
             R = L + nw;
           } else if (h.indexOf("w") >= 0) {
             L = R - nw;
           } else {
-            L = bcx - ((nw / 2));
-            R = bcx + ((nw / 2));
+            L = bcx - (nw / 2);
+            R = bcx + (nw / 2);
           }
           if (h.indexOf("s") >= 0) {
             B = T + nh;
           } else if (h.indexOf("n") >= 0) {
             T = B - nh;
           } else {
-            T = bcy - ((nh / 2));
-            B = bcy + ((nh / 2));
+            T = bcy - (nh / 2);
+            B = bcy + (nh / 2);
           }
         }
       }
       sx = ((R - L)) / b0.w;
       sy = ((B - T)) / b0.h;
-      function _cbfi6g_65(s) {
+      function each_s(s) {
         let e, ncx, ncy;
         e = s.e;
-        ncx = L + ((((s.cx - b0.x)) * sx));
-        ncy = T + ((((s.cy - b0.y)) * sy));
+        ncx = L + (((s.cx - b0.x)) * sx);
+        ncy = T + (((s.cy - b0.y)) * sy);
         e.w = Math.max(4, (s.w * sx));
         if (e.type === "text") {
           e.size = Math.max(6, (+((s.size * ((prop ? sx : 1)))).toFixed(1)));
-          e.x = ncx - ((e.w / 2));
-          e.y = T + ((((s.y - b0.y)) * sy));
+          e.x = ncx - (e.w / 2);
+          e.y = T + (((s.y - b0.y)) * sy);
         } else {
           e.h = Math.max(4, (s.h * sy));
-          e.x = ncx - ((e.w / 2));
-          e.y = ncy - ((e.h / 2));
+          e.x = ncx - (e.w / 2);
+          e.y = ncy - (e.h / 2);
         }
         redrawOne(e);
       }
-      snap.forEach(_cbfi6g_65);
+      snap.forEach(each_s);
       measure();
       drawSel();
     }
-    function _cbfi6g_66() {
+    function drag_fn_2() {
       commit();
       drawBar();
     }
-    drag(_cbfi6g_64, _cbfi6g_66);
+    drag(drag_fn_m, drag_fn_2);
   }
   dragging = false;
   guideT = 0;
@@ -1000,25 +1000,25 @@
     g = $("guides");
     g.textContent = "";
     clearTimeout(guideT);
-    function _cbfi6g_67(l) {
+    function each_l(l) {
       let d;
-      if (((l[0] === "gx")) || ((l[0] === "gy"))) {
+      if ((l[0] === "gx") || (l[0] === "gy")) {
         gapMark(g, l);
         return;
       }
       d = el("div", ("gl " + l[0]));
-      d.style[(((l[0] === "v")) ? "left" : "top")] = l[1] + "px";
-      d.style[(((l[0] === "v")) ? "width" : "height")] = ((1.5 / Z)) + "px";
+      d.style[((l[0] === "v") ? "left" : "top")] = l[1] + "px";
+      d.style[((l[0] === "v") ? "width" : "height")] = (1.5 / Z) + "px";
       g.appendChild(d);
     }
-    lines.forEach(_cbfi6g_67);
+    lines.forEach(each_l);
     if (lines.length) {
-      function _cbfi6g_68() {
+      function later_2() {
         if (!dragging) {
           guidesShow([]);
         }
       }
-      guideT = setTimeout(_cbfi6g_68, 900);
+      guideT = setTimeout(later_2, 900);
     }
   }
   function gapMark(g, l) {
@@ -1029,17 +1029,17 @@
     a = Math.min(l[1], l[2]);
     len = Math.abs((l[2] - l[1]));
     bar = el("div", "gl gapbar");
-    bar.style.cssText = (((((((((((((("left:" + ((hz ? a : l[3])))) + "px;top:")) + ((hz ? l[3] : a)))) + "px;width:")) + ((hz ? len : w)))) + "px;height:")) + ((hz ? w : len)))) + "px;";
-    function _cbfi6g_69(o) {
+    bar.style.cssText = ((((((("left:" + ((hz ? a : l[3]))) + "px;top:") + ((hz ? l[3] : a))) + "px;width:") + ((hz ? len : w))) + "px;height:") + ((hz ? w : len))) + "px;";
+    function each_o(o) {
       let t;
       t = el("div", "gl gaptick");
-      t.style.cssText = hz ? (((((((((((((((("left:" + ((((a + o)) - ((w / 2)))))) + "px;top:")) + ((((l[3] - ((tk / 2)))) + ((w / 2)))))) + "px;width:")) + w)) + "px;height:")) + tk)) + "px;")) : (((((((((((((((("left:" + ((((l[3] - ((tk / 2)))) + ((w / 2)))))) + "px;top:")) + ((((a + o)) - ((w / 2)))))) + "px;width:")) + tk)) + "px;height:")) + w)) + "px;"));
+      t.style.cssText = hz ? (((((((("left:" + (((a + o) - (w / 2)))) + "px;top:") + (((l[3] - (tk / 2)) + (w / 2)))) + "px;width:") + w) + "px;height:") + tk) + "px;") : (((((((("left:" + (((l[3] - (tk / 2)) + (w / 2)))) + "px;top:") + (((a + o) - (w / 2)))) + "px;width:") + tk) + "px;height:") + w) + "px;");
       g.appendChild(t);
     }
-    [0, len].forEach(_cbfi6g_69);
+    [0, len].forEach(each_o);
     lab = el("div", "gaplab");
     lab.textContent = String(Math.round(len));
-    lab.style.cssText = (((((((((((((((((((((("left:" + ((hz ? ((a + ((len / 2)))) : l[3])))) + "px;top:")) + ((hz ? l[3] : ((a + ((len / 2)))))))) + "px;font-size:")) + ((11 / Z)))) + "px;padding:")) + ((1 / Z)))) + "px ")) + ((5 / Z)))) + "px;border-radius:")) + ((8 / Z)))) + "px;";
+    lab.style.cssText = ((((((((((("left:" + ((hz ? (a + (len / 2)) : l[3]))) + "px;top:") + ((hz ? l[3] : (a + (len / 2))))) + "px;font-size:") + (11 / Z)) + "px;padding:") + (1 / Z)) + "px ") + (5 / Z)) + "px;border-radius:") + (8 / Z)) + "px;";
     g.appendChild(bar);
     g.appendChild(lab);
   }
@@ -1052,30 +1052,30 @@
     m0 = b[lo];
     mo0 = b[ol];
     mo1 = b[ol] + b[os];
-    function _cbfi6g_70(o) {
-      return ((((o[ol] < mo1)) && ((((o[ol] + o[os])) > mo0)))) && ((o[sz] > 0));
+    function keep_o(o) {
+      return ((o[ol] < mo1) && ((o[ol] + o[os]) > mo0)) && (o[sz] > 0);
     }
-    function _cbfi6g_71(o) {
-      return {a: o[lo], z: (o[lo] + o[sz]), c: (o[ol] + ((o[os] / 2)))};
+    function map_o(o) {
+      return {a: o[lo], z: (o[lo] + o[sz]), c: (o[ol] + (o[os] / 2))};
     }
-    function _cbfi6g_72(p, q) {
+    function compare_p(p, q) {
       return p.a - q.a;
     }
-    list = others.filter(_cbfi6g_70).map(_cbfi6g_71).sort(_cbfi6g_72);
-    function _cbfi6g_73(p, q) {
+    list = others.filter(keep_o).map(map_o).sort(compare_p);
+    function fn_p(p, q) {
       return ((p + q)) / 2;
     }
     best = null;
     mc = ((mo0 + mo1)) / 2;
-    mid = _cbfi6g_73;
+    mid = fn_p;
     function cand(pos, marks) {
       let d;
       d = pos - m0;
-      if (((Math.abs(d) < thr)) && ((((!best)) || ((Math.abs(d) < Math.abs(best.d)))))) {
+      if ((Math.abs(d) < thr) && (((!best) || (Math.abs(d) < Math.abs(best.d))))) {
         best = {d: d, marks: marks};
       }
     }
-    for (var i = 0; ((i + 1)) < list.length; i += 1) {
+    for (var i = 0; (i + 1) < list.length; i += 1) {
       var A = list[i];
       var B = list[(i + 1)];
       var g = B.a - A.z;
@@ -1084,35 +1084,35 @@
         continue;
       }
       cand((B.z + g), [[A.z, B.a, pc], [B.z, (B.z + g), mid(B.c, mc)]]);
-      cand((((A.a - g)) - b[sz]), [[(A.a - g), A.a, mid(A.c, mc)], [A.z, B.a, pc]]);
+      cand(((A.a - g) - b[sz]), [[(A.a - g), A.a, mid(A.c, mc)], [A.z, B.a, pc]]);
       if (g >= b[sz]) {
-        var ps = A.z + ((((g - b[sz])) / 2));
+        var ps = A.z + (((g - b[sz])) / 2);
         cand(ps, [[A.z, ps, mid(A.c, mc)], [(ps + b[sz]), B.a, mid(B.c, mc)]]);
       }
     }
     if (!best) {
       return null;
     }
-    function _cbfi6g_74(m) {
+    function map_m(m) {
       return [(hz ? "gx" : "gy"), m[0], m[1], m[2]];
     }
-    return {d: best.d, lines: best.marks.map(_cbfi6g_74)};
+    return {d: best.d, lines: best.marks.map(map_m)};
   }
-  function _cbfi6g_75(t) {
-    function _cbfi6g_76() {
-      if (((t === "pointerdown")) || ((!dragging))) {
+  function each_t(t) {
+    function on_2() {
+      if ((t === "pointerdown") || (!dragging)) {
         guidesShow([]);
-      } else if (((((t === "pointerup")) || ((t === "pointercancel")))) || ((t === "blur"))) {
-        function _cbfi6g_77() {
+      } else if (((t === "pointerup") || (t === "pointercancel")) || (t === "blur")) {
+        function later_3() {
           dragging = false;
           guidesShow([]);
         }
-        setTimeout(_cbfi6g_77, 0);
+        setTimeout(later_3, 0);
       }
     }
-    window.addEventListener(t, _cbfi6g_76, true);
+    window.addEventListener(t, on_2, true);
   }
-  ["pointerup", "pointercancel", "blur", "keydown", "pointerdown"].forEach(_cbfi6g_75);
+  ["pointerup", "pointercancel", "blur", "keydown", "pointerdown"].forEach(each_t);
   function pt(ev) {
     let r;
     r = $("page").getBoundingClientRect();
@@ -1121,10 +1121,10 @@
   function drag(onMove, onEnd) {
     let mv, up;
     dragging = true;
-    function _cbfi6g_78(e) {
+    function fn_e_2(e) {
       onMove(e);
     }
-    function _cbfi6g_79(e) {
+    function fn_e_3(e) {
       dragging = false;
       document.removeEventListener("pointermove", mv, true);
       document.removeEventListener("pointerup", up, true);
@@ -1137,34 +1137,34 @@
         guidesShow([]);
       }
     }
-    mv = _cbfi6g_78;
-    up = _cbfi6g_79;
+    mv = fn_e_2;
+    up = fn_e_3;
     document.addEventListener("pointermove", mv, true);
     document.addEventListener("pointerup", up, true);
     document.addEventListener("pointercancel", up, true);
   }
-  function _cbfi6g_80(e) {
+  function fn_e_4(e) {
     let r, c, s, fx, fy, cx, cy, L;
-    r = ((((e.rot || 0)) * Math.PI)) / 180;
+    r = (((e.rot || 0)) * Math.PI) / 180;
     c = Math.cos(r);
     s = Math.sin(r);
-    fx = e.flipX ? ((-1)) : 1;
-    fy = e.flipY ? ((-1)) : 1;
-    cx = e.x + ((e.w / 2));
-    cy = e.y + ((e.h / 2));
-    function _cbfi6g_81(n) {
-      return [(((n[0] * e.w)) - ((e.w / 2))), (((n[1] * e.h)) - ((e.h / 2)))];
+    fx = e.flipX ? (-1) : 1;
+    fy = e.flipY ? (-1) : 1;
+    cx = e.x + (e.w / 2);
+    cy = e.y + (e.h / 2);
+    function map_n(n) {
+      return [((n[0] * e.w) - (e.w / 2)), ((n[1] * e.h) - (e.h / 2))];
     }
-    L = ((((((e.type === "shape")) && e.pn)) && ((!e.subs)))) ? e.pn.map(_cbfi6g_81) : [[(((-e.w)) / 2), (((-e.h)) / 2)], [(e.w / 2), (((-e.h)) / 2)], [(e.w / 2), (e.h / 2)], [(((-e.w)) / 2), (e.h / 2)]];
-    function _cbfi6g_82(q) {
+    L = (((e.type === "shape") && e.pn) && (!e.subs)) ? e.pn.map(map_n) : [[((-e.w) / 2), ((-e.h) / 2)], [(e.w / 2), ((-e.h) / 2)], [(e.w / 2), (e.h / 2)], [((-e.w) / 2), (e.h / 2)]];
+    function map_q(q) {
       let x, y;
       x = q[0] * fx;
       y = q[1] * fy;
-      return [(((cx + ((x * c)))) - ((y * s))), (((cy + ((x * s)))) + ((y * c)))];
+      return [((cx + (x * c)) - (y * s)), ((cy + (x * s)) + (y * c))];
     }
-    return L.map(_cbfi6g_82);
+    return L.map(map_q);
   }
-  PL.vertsOf = _cbfi6g_80;
+  PL.vertsOf = fn_e_4;
   function snapMove(list, dx, dy, start) {
     let pgx, thrP, mineV, theirV, bestP, p, thr, b, xs, ys, lines, mine, mineY, bx, by, others, gb;
     if (window.PallyNoSnap) {
@@ -1174,37 +1174,37 @@
     thrP = 8 / Z;
     mineV = [];
     theirV = [];
-    function _cbfi6g_83(e) {
-      function _cbfi6g_84(q) {
+    function each_e_7(e) {
+      function each_q(q) {
         mineV.push(q);
       }
-      PL.vertsOf(e).forEach(_cbfi6g_84);
+      PL.vertsOf(e).forEach(each_q);
     }
-    list.forEach(_cbfi6g_83);
-    function _cbfi6g_85(o) {
-      if (((((sel.indexOf(o.id) >= 0)) || o.hidden)) || ((o.type === "adjust"))) {
+    list.forEach(each_e_7);
+    function each_o_2(o) {
+      if (((sel.indexOf(o.id) >= 0) || o.hidden) || (o.type === "adjust")) {
         return;
       }
-      function _cbfi6g_86(q) {
+      function each_q_2(q) {
         theirV.push(q);
       }
-      PL.vertsOf(o).forEach(_cbfi6g_86);
+      PL.vertsOf(o).forEach(each_q_2);
     }
-    pgx.els.forEach(_cbfi6g_85);
+    pgx.els.forEach(each_o_2);
     bestP = null;
-    function _cbfi6g_87(m) {
-      function _cbfi6g_88(t) {
+    function each_m(m) {
+      function each_t_2(t) {
         let ex, ey, d;
         ex = t[0] - ((m[0] + dx));
         ey = t[1] - ((m[1] + dy));
         d = Math.hypot(ex, ey);
-        if (((d < thrP)) && ((((!bestP)) || ((d < bestP.d))))) {
+        if ((d < thrP) && (((!bestP) || (d < bestP.d)))) {
           bestP = {d: d, ex: ex, ey: ey, t: t};
         }
       }
-      theirV.forEach(_cbfi6g_88);
+      theirV.forEach(each_t_2);
     }
-    mineV.forEach(_cbfi6g_87);
+    mineV.forEach(each_m);
     if (bestP) {
       guidesShow([["v", bestP.t[0]], ["h", bestP.t[1]]]);
       return [(dx + bestP.ex), (dy + bestP.ey)];
@@ -1217,40 +1217,40 @@
     lines = [];
     xs.push(0, (p.w / 2), p.w);
     ys.push(0, (p.h / 2), p.h);
-    function _cbfi6g_89(o) {
-      if (((sel.indexOf(o.id) >= 0)) || o.hidden) {
+    function each_o_3(o) {
+      if ((sel.indexOf(o.id) >= 0) || o.hidden) {
         return;
       }
-      xs.push(o.x, (o.x + ((o.w / 2))), (o.x + o.w));
-      ys.push(o.y, (o.y + ((o.h / 2))), (o.y + o.h));
+      xs.push(o.x, (o.x + (o.w / 2)), (o.x + o.w));
+      ys.push(o.y, (o.y + (o.h / 2)), (o.y + o.h));
     }
-    p.els.forEach(_cbfi6g_89);
-    mine = [b.x, (b.x + ((b.w / 2))), (b.x + b.w)];
-    mineY = [b.y, (b.y + ((b.h / 2))), (b.y + b.h)];
+    p.els.forEach(each_o_3);
+    mine = [b.x, (b.x + (b.w / 2)), (b.x + b.w)];
+    mineY = [b.y, (b.y + (b.h / 2)), (b.y + b.h)];
     bx = null;
     by = null;
-    function _cbfi6g_90(m) {
-      function _cbfi6g_91(t) {
+    function each_m_2(m) {
+      function each_t_3(t) {
         let d;
         d = t - m;
-        if (((Math.abs(d) < thr)) && ((((bx == null)) || ((Math.abs(d) < Math.abs(bx.d)))))) {
+        if ((Math.abs(d) < thr) && (((bx == null) || (Math.abs(d) < Math.abs(bx.d))))) {
           bx = {d: d, t: t};
         }
       }
-      xs.forEach(_cbfi6g_91);
+      xs.forEach(each_t_3);
     }
-    mine.forEach(_cbfi6g_90);
-    function _cbfi6g_92(m) {
-      function _cbfi6g_93(t) {
+    mine.forEach(each_m_2);
+    function each_m_3(m) {
+      function each_t_4(t) {
         let d;
         d = t - m;
-        if (((Math.abs(d) < thr)) && ((((by == null)) || ((Math.abs(d) < Math.abs(by.d)))))) {
+        if ((Math.abs(d) < thr) && (((by == null) || (Math.abs(d) < Math.abs(by.d))))) {
           by = {d: d, t: t};
         }
       }
-      ys.forEach(_cbfi6g_93);
+      ys.forEach(each_t_4);
     }
-    mineY.forEach(_cbfi6g_92);
+    mineY.forEach(each_m_3);
     if (bx) {
       dx += bx.d;
       lines.push(["v", bx.t]);
@@ -1259,30 +1259,30 @@
       dy += by.d;
       lines.push(["h", by.t]);
     }
-    function _cbfi6g_94(o) {
-      return ((((sel.indexOf(o.id) < 0)) && ((!o.hidden)))) && ((o.type !== "adjust"));
+    function keep_o_2(o) {
+      return ((sel.indexOf(o.id) < 0) && (!o.hidden)) && (o.type !== "adjust");
     }
-    others = p.els.filter(_cbfi6g_94);
+    others = p.els.filter(keep_o_2);
     gb = {x: (start.x + dx), y: (start.y + dy), w: start.w, h: start.h};
     if (!bx) {
       var gx = gapSnap(others, gb, thr, true);
       if (gx) {
         dx += gx.d;
         gb.x += gx.d;
-        function _cbfi6g_95(l) {
+        function each_l_2(l) {
           lines.push(l);
         }
-        gx.lines.forEach(_cbfi6g_95);
+        gx.lines.forEach(each_l_2);
       }
     }
     if (!by) {
       var gy = gapSnap(others, gb, thr, false);
       if (gy) {
         dy += gy.d;
-        function _cbfi6g_96(l) {
+        function each_l_3(l) {
           lines.push(l);
         }
-        gy.lines.forEach(_cbfi6g_96);
+        gy.lines.forEach(each_l_3);
       }
     }
     guidesShow(lines);
@@ -1290,31 +1290,31 @@
   }
   function startMove(ev, hit) {
     let list, p0, starts, b0, moved;
-    function _cbfi6g_97(e) {
-      return ((!e.locked)) && ((!e.lockPos));
+    function keep_e_6(e) {
+      return (!e.locked) && (!e.lockPos);
     }
-    list = selEls().filter(_cbfi6g_97);
+    list = selEls().filter(keep_e_6);
     if (!list.length) {
       return;
     }
-    function _cbfi6g_98(e) {
+    function map_e_3(e) {
       return [e.id, e.x, e.y];
     }
     p0 = pt(ev);
-    starts = list.map(_cbfi6g_98);
+    starts = list.map(map_e_3);
     b0 = bboxOf(list);
     moved = false;
-    function _cbfi6g_99(m) {
+    function drag_fn_m_2(m) {
       let p1, dx, dy, s;
       p1 = pt(m);
       dx = p1.x - p0.x;
       dy = p1.y - p0.y;
-      if (((!moved)) && ((((Math.abs(dx) + Math.abs(dy))) < ((3 / Z))))) {
+      if ((!moved) && ((Math.abs(dx) + Math.abs(dy)) < (3 / Z))) {
         return;
       }
       moved = true;
       s = m.altKey ? [dx, dy] : snapMove(list, dx, dy, b0);
-      function _cbfi6g_100(st) {
+      function each_st(st) {
         let e, n;
         e = E(st[0]);
         e.x = st[1] + s[0];
@@ -1325,38 +1325,38 @@
           n.style.top = e.y + "px";
         }
       }
-      starts.forEach(_cbfi6g_100);
+      starts.forEach(each_st);
       drawSel();
     }
-    function _cbfi6g_101() {
+    function drag_fn_3() {
       guidesShow([]);
       if (moved) {
         commit();
       }
     }
-    drag(_cbfi6g_99, _cbfi6g_101);
+    drag(drag_fn_m_2, drag_fn_3);
   }
   function startResize(ev, h, e) {
     let s, c0, a, ca, sa, p0, corner;
     s = {x: e.x, y: e.y, w: e.w, h: e.h, rot: (e.rot || 0), size: e.size};
-    c0 = {x: (s.x + ((s.w / 2))), y: (s.y + ((s.h / 2)))};
+    c0 = {x: (s.x + (s.w / 2)), y: (s.y + (s.h / 2))};
     a = rad(s.rot);
     ca = Math.cos(a);
     sa = Math.sin(a);
     p0 = pt(ev);
     corner = h.length === 2;
-    function _cbfi6g_102(m) {
+    function drag_fn_m_3(m) {
       let alt, ratio, p1, dx, dy, lx, ly, L, R, T, B, mn, nw2, nh2, cx, cy, gx, gy;
       alt = m.altKey;
-      ratio = ((((corner && ((e.type !== "shape")))) && ((e.type !== "chip")))) || m.shiftKey;
+      ratio = ((corner && (e.type !== "shape")) && (e.type !== "chip")) || m.shiftKey;
       p1 = pt(m);
       dx = p1.x - p0.x;
       dy = p1.y - p0.y;
-      lx = ((dx * ca)) + ((dy * sa));
-      ly = ((((-dx)) * sa)) + ((dy * ca));
-      L = ((-s.w)) / 2;
+      lx = (dx * ca) + (dy * sa);
+      ly = ((-dx) * sa) + (dy * ca);
+      L = (-s.w) / 2;
       R = s.w / 2;
-      T = ((-s.h)) / 2;
+      T = (-s.h) / 2;
       B = s.h / 2;
       if (h.indexOf("e") >= 0) {
         R += lx;
@@ -1382,10 +1382,10 @@
           B -= ly;
         }
       }
-      mn = ((e.type === "text")) ? 24 : 12;
-      if (((R - L)) < mn) {
+      mn = (e.type === "text") ? 24 : 12;
+      if ((R - L) < mn) {
         if (alt) {
-          L = ((-mn)) / 2;
+          L = (-mn) / 2;
           R = mn / 2;
         } else if (h.indexOf("e") >= 0) {
           R = L + mn;
@@ -1393,7 +1393,7 @@
           L = R - mn;
         }
       }
-      if (((e.type !== "text")) && ((((B - T)) < 12))) {
+      if ((e.type !== "text") && ((B - T) < 12)) {
         if (alt) {
           T = -6;
           B = 6;
@@ -1403,17 +1403,17 @@
           T = B - 12;
         }
       }
-      if (((ratio && ((e.type !== "text")))) || ((ratio && corner))) {
-        var k = corner ? Math.max((((R - L)) / s.w), (((B - T)) / s.h)) : ((((((h === "e")) || ((h === "w")))) ? ((((R - L)) / s.w)) : ((((B - T)) / s.h))));
-        if (((!isFinite(k))) || ((k <= 0))) {
+      if ((ratio && (e.type !== "text")) || (ratio && corner)) {
+        var k = corner ? Math.max((((R - L)) / s.w), (((B - T)) / s.h)) : ((((h === "e") || (h === "w")) ? (((R - L)) / s.w) : (((B - T)) / s.h)));
+        if ((!isFinite(k)) || (k <= 0)) {
           k = 0.05;
         }
         var nw = s.w * k;
         var nh = s.h * k;
         if (alt) {
-          L = ((-nw)) / 2;
+          L = (-nw) / 2;
           R = nw / 2;
-          T = ((-nh)) / 2;
+          T = (-nh) / 2;
           B = nh / 2;
         } else {
           if (h.indexOf("e") >= 0) {
@@ -1421,7 +1421,7 @@
           } else if (h.indexOf("w") >= 0) {
             L = R - nw;
           } else {
-            L = ((-nw)) / 2;
+            L = (-nw) / 2;
             R = nw / 2;
           }
           if (h.indexOf("s") >= 0) {
@@ -1429,7 +1429,7 @@
           } else if (h.indexOf("n") >= 0) {
             T = B - nh;
           } else {
-            T = ((-nh)) / 2;
+            T = (-nh) / 2;
             B = nh / 2;
           }
         }
@@ -1438,17 +1438,17 @@
       nh2 = B - T;
       cx = ((L + R)) / 2;
       cy = ((T + B)) / 2;
-      gx = ((c0.x + ((cx * ca)))) - ((cy * sa));
-      gy = ((c0.y + ((cx * sa)))) + ((cy * ca));
+      gx = (c0.x + (cx * ca)) - (cy * sa);
+      gy = (c0.y + (cx * sa)) + (cy * ca);
       e.w = nw2;
-      e.x = gx - ((nw2 / 2));
+      e.x = gx - (nw2 / 2);
       if (e.type === "text") {
         if (corner) {
-          e.size = Math.max(6, (+((((s.size * nw2)) / s.w)).toFixed(1)));
+          e.size = Math.max(6, (+(((s.size * nw2) / s.w)).toFixed(1)));
         }
       } else {
         e.h = nh2;
-        e.y = gy - ((nh2 / 2));
+        e.y = gy - (nh2 / 2);
       }
       if (e.type === "text") {
         e.y = s.y;
@@ -1462,18 +1462,18 @@
       }
       drawSel();
     }
-    function _cbfi6g_103() {
+    function drag_fn_4() {
       commit();
     }
-    drag(_cbfi6g_102, _cbfi6g_103);
+    drag(drag_fn_m_3, drag_fn_4);
   }
   function startRotate(ev, e) {
     let c;
-    c = {x: (e.x + ((e.w / 2))), y: (e.y + ((e.h / 2)))};
-    function _cbfi6g_104(m) {
+    c = {x: (e.x + (e.w / 2)), y: (e.y + (e.h / 2))};
+    function drag_fn_m_4(m) {
       let p, ang;
       p = pt(m);
-      ang = ((((Math.atan2((p.y - c.y), (p.x - c.x)) * 180)) / Math.PI)) + 90;
+      ang = ((Math.atan2((p.y - c.y), (p.x - c.x)) * 180) / Math.PI) + 90;
       if (m.shiftKey) {
         ang = Math.round((ang / 15)) * 15;
       } else {
@@ -1482,18 +1482,18 @@
           ang = r;
         }
       }
-      e.rot = ((((((Math.round((ang * 10)) / 10)) % 360)) + 360)) % 360;
+      e.rot = ((((Math.round((ang * 10)) / 10) % 360) + 360)) % 360;
       if (e.rot > 180) {
         e.rot -= 360;
       }
       redrawOne(e);
       drawSel();
     }
-    function _cbfi6g_105() {
+    function drag_fn_5() {
       commit();
       drawBar();
     }
-    drag(_cbfi6g_104, _cbfi6g_105);
+    drag(drag_fn_m_4, drag_fn_5);
   }
   function redrawOne(e) {
     let old, n;
@@ -1519,35 +1519,35 @@
       drawBar();
       renderLayers();
     }
-    function _cbfi6g_106(m) {
+    function drag_fn_m_5(m) {
       let p1, x, y, w, h;
       p1 = pt(m);
       x = Math.min(p0.x, p1.x);
       y = Math.min(p0.y, p1.y);
       w = Math.abs((p1.x - p0.x));
       h = Math.abs((p1.y - p0.y));
-      if (((w + h)) > 3) {
+      if ((w + h) > 3) {
         moved = true;
       }
-      box.style.cssText = (((((((((((((("left:" + ((x * Z)))) + "px;top:")) + ((y * Z)))) + "px;width:")) + ((w * Z)))) + "px;height:")) + ((h * Z)))) + "px";
-      function _cbfi6g_107(e) {
+      box.style.cssText = ((((((("left:" + (x * Z)) + "px;top:") + (y * Z)) + "px;width:") + (w * Z)) + "px;height:") + (h * Z)) + "px";
+      function keep_e_7(e) {
         let b;
         b = bboxOf([e]);
-        return ((((((((!e.hidden)) && ((b.x < ((x + w)))))) && ((((b.x + b.w)) > x)))) && ((b.y < ((y + h)))))) && ((((b.y + b.h)) > y));
+        return ((((!e.hidden) && (b.x < (x + w))) && ((b.x + b.w) > x)) && (b.y < (y + h))) && ((b.y + b.h) > y);
       }
-      function _cbfi6g_108(e) {
+      function map_e_4(e) {
         return e.id;
       }
-      sel = base.concat(pg().els.filter(_cbfi6g_107).map(_cbfi6g_108));
+      sel = base.concat(pg().els.filter(keep_e_7).map(map_e_4));
       drawSelOnly();
     }
-    function _cbfi6g_109() {
+    function drag_fn_6() {
       box.remove();
       drawSel();
       drawBar();
       renderLayers();
     }
-    drag(_cbfi6g_106, _cbfi6g_109);
+    drag(drag_fn_m_5, drag_fn_6);
   }
   function drawSelOnly() {
     let m;
@@ -1568,17 +1568,17 @@
     }
     for (var i = p.els.length - 1; i >= 0; i -= 1) {
       var e = p.els[i];
-      if (((((e.hidden || ((e.type !== "shape")))) || ((!e.stroke)))) || ((!((e.sw > 0))))) {
+      if (((e.hidden || (e.type !== "shape")) || (!e.stroke)) || (!(e.sw > 0))) {
         continue;
       }
-      var r = ((((e.rot || 0)) * Math.PI)) / 180;
+      var r = (((e.rot || 0)) * Math.PI) / 180;
       var c = Math.cos(r);
       var s = Math.sin(r);
-      var dx = q.x - ((e.x + ((e.w / 2))));
-      var dy = q.y - ((e.y + ((e.h / 2))));
-      var lx = ((((((dx * c)) + ((dy * s)))) * ((e.flipX ? ((-1)) : 1)))) + ((e.w / 2));
-      var ly = ((((((((-dx)) * s)) + ((dy * c)))) * ((e.flipY ? ((-1)) : 1)))) + ((e.h / 2));
-      if (((((((lx < ((((((-e.sw)) * 2)) - 12)))) || ((ly < ((((((-e.sw)) * 2)) - 12)))))) || ((lx > ((((e.w + ((e.sw * 2)))) + 12)))))) || ((ly > ((((e.h + ((e.sw * 2)))) + 12))))) {
+      var dx = q.x - ((e.x + (e.w / 2)));
+      var dy = q.y - ((e.y + (e.h / 2)));
+      var lx = ((((dx * c) + (dy * s))) * ((e.flipX ? (-1) : 1))) + (e.w / 2);
+      var ly = (((((-dx) * s) + (dy * c))) * ((e.flipY ? (-1) : 1))) + (e.h / 2);
+      if ((((lx < (((-e.sw) * 2) - 12)) || (ly < (((-e.sw) * 2) - 12))) || (lx > ((e.w + (e.sw * 2)) + 12))) || (ly > ((e.h + (e.sw * 2)) + 12))) {
         continue;
       }
       var path;
@@ -1590,7 +1590,7 @@
           continue;
         }
       }
-      hitCtx.lineWidth = ((((e.open || ((!e.fill)))) ? e.sw : ((e.sw * 2)))) + ((tol * 2));
+      hitCtx.lineWidth = (((e.open || (!e.fill)) ? e.sw : (e.sw * 2))) + (tol * 2);
       hitCtx.lineJoin = "round";
       hitCtx.lineCap = "round";
       if (hitCtx.isPointInStroke(path, lx, ly)) {
@@ -1599,7 +1599,7 @@
     }
     return null;
   }
-  function _cbfi6g_110(ev) {
+  function on_pointerdown(ev) {
     let t, crh, h, n, sh;
     if (ev.button !== 0) {
       return;
@@ -1609,13 +1609,13 @@
       return;
     }
     crh = t.closest(".cr");
-    if (crh && ((selEls().length === 1))) {
+    if (crh && (selEls().length === 1)) {
       ev.preventDefault();
       startRadius(ev, (+crh.dataset.cr));
       return;
     }
     h = t.closest(".h");
-    if (h && ((selEls().length > 1))) {
+    if (h && (selEls().length > 1)) {
       ev.preventDefault();
       startResizeMulti(ev, h.dataset.h, selEls());
       return;
@@ -1636,29 +1636,29 @@
     n = t.closest(".el");
     sh = strokeHit(ev);
     if (sh && nodes[sh.id]) {
-      function _cbfi6g_111(x) {
+      function map_x(x) {
         return x.id;
       }
-      var ni = n ? pg().els.map(_cbfi6g_111).indexOf(n.dataset.id) : ((-1));
+      var ni = n ? pg().els.map(map_x).indexOf(n.dataset.id) : (-1);
       var si = pg().els.indexOf(sh);
-      if (((!n)) || ((si > ni))) {
+      if ((!n) || (si > ni)) {
         n = nodes[sh.id];
       }
     }
-    if (n && ((!n.isConnected))) {
+    if (n && (!n.isConnected)) {
       n = nodes[n.dataset.id];
     }
     if (n) {
       var id = n.dataset.id;
       var gi = ev.altKey ? [id] : grpIds(id);
       if (ev.shiftKey) {
-        function _cbfi6g_112(x) {
+        function keep_x_3(x) {
           return gi.indexOf(x) < 0;
         }
-        function _cbfi6g_113(x) {
+        function keep_x_4(x) {
           return sel.indexOf(x) < 0;
         }
-        sel = ((sel.indexOf(id) >= 0)) ? sel.filter(_cbfi6g_112) : sel.concat(gi.filter(_cbfi6g_113));
+        sel = (sel.indexOf(id) >= 0) ? sel.filter(keep_x_3) : sel.concat(gi.filter(keep_x_4));
       } else if (sel.indexOf(id) < 0) {
         sel = gi;
       }
@@ -1674,15 +1674,15 @@
     ev.preventDefault();
     startMarquee(ev);
   }
-  $("scroll").addEventListener("pointerdown", _cbfi6g_110);
-  function _cbfi6g_114(ev) {
+  $("scroll").addEventListener("pointerdown", on_pointerdown);
+  function on_dblclick(ev) {
     let n, e, ov, r, s, over, done, away;
     n = ev.target.closest(".el.txt");
     if (!n) {
       return;
     }
     e = E(n.dataset.id);
-    if (((!e)) || e.locked) {
+    if ((!e) || e.locked) {
       return;
     }
     sel = [e.id];
@@ -1692,7 +1692,7 @@
     if (ov) {
       ov.remove();
       n.style.webkitTextFillColor = "";
-      n.style.color = ((e.color && ((((typeof e.color)) === "string")))) ? e.color : "";
+      n.style.color = (e.color && ((typeof e.color) === "string")) ? e.color : "";
     }
     if (e.kd) {
       n.textContent = e.text;
@@ -1713,7 +1713,7 @@
     s = getSelection();
     s.removeAllRanges();
     s.addRange(r);
-    function _cbfi6g_115() {
+    function fn_12() {
       if (over) {
         return;
       }
@@ -1730,34 +1730,34 @@
       renderLayers();
     }
     over = false;
-    done = _cbfi6g_115;
-    function _cbfi6g_116(p) {
+    done = fn_12;
+    function fn_p_2(p) {
       if (n.contains(p.target)) {
         return;
       }
       n.blur();
       done();
     }
-    away = _cbfi6g_116;
+    away = fn_p_2;
     document.addEventListener("pointerdown", away, true);
     n.addEventListener("blur", done);
-    function _cbfi6g_117(k) {
+    function on_keydown(k) {
       if (k.key === "Escape") {
         k.stopPropagation();
         n.blur();
       }
     }
-    n.addEventListener("keydown", _cbfi6g_117);
+    n.addEventListener("keydown", on_keydown);
   }
-  $("scroll").addEventListener("dblclick", _cbfi6g_114);
-  function _cbfi6g_118(ev) {
+  $("scroll").addEventListener("dblclick", on_dblclick);
+  function on_wheel(ev) {
     if (ev.ctrlKey || ev.metaKey) {
       ev.preventDefault();
-      setZoom((Z * ((((ev.deltaY < 0)) ? 1.1 : ((1 / 1.1))))));
+      setZoom((Z * (((ev.deltaY < 0) ? 1.1 : (1 / 1.1)))));
     }
   }
-  $("scroll").addEventListener("wheel", _cbfi6g_118, {passive: false});
-  function _cbfi6g_119(ev) {
+  $("scroll").addEventListener("wheel", on_wheel, {passive: false});
+  function on_contextmenu(ev) {
     let n, id;
     n = ev.target.closest(".el");
     if (!n) {
@@ -1772,18 +1772,18 @@
     }
     menuAt(ev.clientX, ev.clientY, elementMenu());
   }
-  $("scroll").addEventListener("contextmenu", _cbfi6g_119);
+  $("scroll").addEventListener("contextmenu", on_contextmenu);
   function addEl(e, keepPos) {
     let p;
     p = pg();
     if (!keepPos) {
       if (p.wb) {
         var sc = $("scroll");
-        e.x = Math.round((((((((sc.scrollLeft + ((sc.clientWidth / 2)))) - PAD)) / Z)) - ((e.w / 2))));
-        e.y = Math.round((((((((sc.scrollTop + ((sc.clientHeight / 2)))) - PAD)) / Z)) - ((e.h / 2))));
+        e.x = Math.round((((((sc.scrollLeft + (sc.clientWidth / 2)) - PAD)) / Z) - (e.w / 2)));
+        e.y = Math.round((((((sc.scrollTop + (sc.clientHeight / 2)) - PAD)) / Z) - (e.h / 2)));
       } else {
-        e.x = Math.round((((p.w / 2)) - ((e.w / 2))));
-        e.y = Math.round((((p.h / 2)) - ((e.h / 2))));
+        e.x = Math.round(((p.w / 2) - (e.w / 2)));
+        e.y = Math.round(((p.h / 2) - (e.h / 2)));
       }
     }
     p.els.push(e);
@@ -1795,35 +1795,35 @@
     commit();
     return e;
   }
-  function _cbfi6g_120() {
+  function fn_13() {
     return pg().wb ? 1000 : Math.min(pg().w, pg().h);
   }
-  U = _cbfi6g_120;
+  U = fn_13;
   function addText(kind) {
     let u, o, e;
     u = U();
     o = {heading: [(u * 0.11), true, "Add a heading"], sub: [(u * 0.06), true, "Add a subheading"], body: [(u * 0.035), false, "Add a little bit of body text"]}[kind];
-    e = PL.T.text(o[2], 0, 0, Math.min((pg().wb ? 1e9 : ((pg().w * 0.8))), (u * 0.9)), Math.round(o[0]), {bold: o[1], color: contrastInk()});
+    e = PL.T.text(o[2], 0, 0, Math.min((pg().wb ? 1e9 : (pg().w * 0.8)), (u * 0.9)), Math.round(o[0]), {bold: o[1], color: contrastInk()});
     e.h = e.size * 1.3;
     return addEl(e);
   }
   function contrastInk() {
     let b, c, m, v, l;
     b = pg().bg || {};
-    c = ((b.t === "grad")) ? b.c1 : ((b.c || "#fff"));
+    c = (b.t === "grad") ? b.c1 : (b.c || "#fff");
     m = /^#([0-9a-f]{6})$/i.exec(c);
     if (!m) {
       return "#14161f";
     }
     v = parseInt(m[1], 16);
-    l = ((((0.299 * ((v >> 16)))) + ((0.587 * ((((v >> 8)) & 255)))))) + ((0.114 * ((v & 255))));
-    return ((l < 140)) ? "#ffffff" : "#14161f";
+    l = ((0.299 * ((v >> 16))) + (0.587 * (((v >> 8) & 255)))) + (0.114 * ((v & 255)));
+    return (l < 140) ? "#ffffff" : "#14161f";
   }
   function addShape(shape, fill) {
     let u, w, h;
     u = U();
-    w = ((shape === "line")) ? ((u * 0.4)) : ((u * 0.28));
-    h = ((shape === "line")) ? Math.max(4, (u * 0.01)) : ((u * 0.28));
+    w = (shape === "line") ? (u * 0.4) : (u * 0.28);
+    h = (shape === "line") ? Math.max(4, (u * 0.01)) : (u * 0.28);
     return addEl(PL.T.shape(shape, 0, 0, Math.round(w), Math.round(h), (fill || "#ff8a1f"), {}));
   }
   function addEmoji(ch) {
@@ -1839,30 +1839,30 @@
     IMG[id] = src;
     uploads.push(id);
     u = U();
-    k = Math.min((((u * 0.7)) / Math.max(w0, h0)), 1);
+    k = Math.min(((u * 0.7) / Math.max(w0, h0)), 1);
     w = Math.round((w0 * k));
     h = Math.round((h0 * k));
     e = {id: PL.uid(), type: "image", img: id, x: 0, y: 0, w: w, h: h, rot: 0, opacity: 1, radius: 0, filter: null};
     if (at) {
-      e.x = Math.round((at.x - ((w / 2))));
-      e.y = Math.round((at.y - ((h / 2))));
+      e.x = Math.round((at.x - (w / 2)));
+      e.y = Math.round((at.y - (h / 2)));
     }
     PL.loadImg(id, src);
-    addEl(e, (!((!at))));
+    addEl(e, (!(!at)));
   }
   function readImage(file, at) {
-    function _cbfi6g_121(ok) {
+    function fn_ok_6(ok) {
       let fr;
       fr = new FileReader();
-      function _cbfi6g_122() {
+      function fn_14() {
         let im;
         im = new Image();
-        function _cbfi6g_123() {
+        function fn_15() {
           let max, k, src;
           max = 1800;
           k = Math.min(1, (max / Math.max(im.width, im.height)));
           src = fr.result;
-          if (((k < 1)) || ((file.size > 1500000))) {
+          if ((k < 1) || (file.size > 1500000)) {
             var c = document.createElement("canvas");
             c.width = Math.round((im.width * k));
             c.height = Math.round((im.height * k));
@@ -1872,24 +1872,24 @@
           addImage(src, (im.width * k), (im.height * k), at);
           ok();
         }
-        im.onload = _cbfi6g_123;
+        im.onload = fn_15;
         im.onerror = ok;
         im.src = fr.result;
       }
-      fr.onload = _cbfi6g_122;
+      fr.onload = fn_14;
       fr.readAsDataURL(file);
     }
-    return new Promise(_cbfi6g_121);
+    return new Promise(fn_ok_6);
   }
   function setProps(props, quiet) {
-    function _cbfi6g_124(e) {
-      function _cbfi6g_125(k) {
+    function each_e_8(e) {
+      function each_k_4(k) {
         e[k] = props[k];
       }
-      Object.keys(props).forEach(_cbfi6g_125);
+      Object.keys(props).forEach(each_k_4);
       redrawOne(e);
     }
-    selEls().forEach(_cbfi6g_124);
+    selEls().forEach(each_e_8);
     measure();
     drawSel();
     if (!quiet) {
@@ -1899,10 +1899,10 @@
   function del_() {
     let ids;
     ids = sel.slice();
-    function _cbfi6g_126(e) {
-      return ((ids.indexOf(e.id) < 0)) || e.locked;
+    function keep_e_8(e) {
+      return (ids.indexOf(e.id) < 0) || e.locked;
     }
-    pg().els = pg().els.filter(_cbfi6g_126);
+    pg().els = pg().els.filter(keep_e_8);
     sel = [];
     drawPage();
     drawSel();
@@ -1914,7 +1914,7 @@
     let out, made;
     out = [];
     made = [];
-    function _cbfi6g_127(e) {
+    function each_e_9(e) {
       let c;
       c = JSON.parse(JSON.stringify(e));
       c.id = PL.uid();
@@ -1924,7 +1924,7 @@
       pg().els.push(c);
       out.push(c.id);
     }
-    selEls().forEach(_cbfi6g_127);
+    selEls().forEach(each_e_9);
     remapGroups(made);
     sel = out;
     drawPage();
@@ -1934,10 +1934,10 @@
     commit();
   }
   function copy() {
-    function _cbfi6g_128(e) {
+    function map_e_5(e) {
       return JSON.parse(JSON.stringify(e));
     }
-    clip = selEls().map(_cbfi6g_128);
+    clip = selEls().map(map_e_5);
     if (clip.length) {
       toast("Copied!");
     }
@@ -1949,7 +1949,7 @@
     }
     out = [];
     made = [];
-    function _cbfi6g_129(e) {
+    function each_e_10(e) {
       let c;
       c = JSON.parse(JSON.stringify(e));
       c.id = PL.uid();
@@ -1959,16 +1959,16 @@
       pg().els.push(c);
       out.push(c.id);
     }
-    clip.forEach(_cbfi6g_129);
+    clip.forEach(each_e_10);
     remapGroups(made);
-    function _cbfi6g_130(e) {
+    function map_e_6(e) {
       let c;
       c = JSON.parse(JSON.stringify(e));
       c.x += 24;
       c.y += 24;
       return c;
     }
-    clip = clip.map(_cbfi6g_130);
+    clip = clip.map(map_e_6);
     sel = out;
     drawPage();
     drawSel();
@@ -1979,17 +1979,17 @@
   function carryGrad(g, src, d) {
     let c, over;
     c = JSON.parse(JSON.stringify(g));
-    if (((((((((((((!g)) || ((((typeof g)) !== "object")))) || ((g.kind === "pattern")))) || ((!((src.w > 0)))))) || ((!((src.h > 0)))))) || ((!((d.w > 0)))))) || ((!((d.h > 0))))) {
+    if (((((((!g) || ((typeof g) !== "object")) || (g.kind === "pattern")) || (!(src.w > 0))) || (!(src.h > 0))) || (!(d.w > 0))) || (!(d.h > 0))) {
       return c;
     }
-    over = ((((((d.x < ((src.x + src.w)))) && ((((d.x + d.w)) > src.x)))) && ((d.y < ((src.y + src.h)))))) && ((((d.y + d.h)) > src.y));
+    over = (((d.x < (src.x + src.w)) && ((d.x + d.w) > src.x)) && (d.y < (src.y + src.h))) && ((d.y + d.h) > src.y);
     function to(x, y) {
-      return over ? [(((((x + src.x)) - d.x)) / d.w), (((((y + src.y)) - d.y)) / d.h)] : [(((((x - ((src.w / 2)))) + ((d.w / 2)))) / d.w), (((((y - ((src.h / 2)))) + ((d.h / 2)))) / d.h)];
+      return over ? [((((x + src.x) - d.x)) / d.w), ((((y + src.y) - d.y)) / d.h)] : [((((x - (src.w / 2)) + (d.w / 2))) / d.w), ((((y - (src.h / 2)) + (d.h / 2))) / d.h)];
     }
     if (g.kind === "radial") {
       var G = PL.radialGeo(g, src.w, src.h);
       c.p0 = to(G.cx, G.cy);
-      c.p1 = to((G.cx + ((Math.cos(G.ang) * G.R))), (G.cy + ((Math.sin(G.ang) * G.R))));
+      c.p1 = to((G.cx + (Math.cos(G.ang) * G.R)), (G.cy + (Math.sin(G.ang) * G.R)));
     } else {
       var l = PL.gradLine(g.a, src.w, src.h, g);
       c.p0 = to(l[0], l[1]);
@@ -2005,50 +2005,50 @@
       toast("Copy something first, then select what should get its style!");
       return;
     }
-    function _cbfi6g_131(e) {
+    function keep_e_9(e) {
       return !e.locked;
     }
-    list = selEls().filter(_cbfi6g_131);
+    list = selEls().filter(keep_e_9);
     if (!list.length) {
       toast("Select something to paste the style onto!");
       return;
     }
-    look = ((src.type === "text")) ? src.color : src.fill;
-    function _cbfi6g_132(d) {
+    look = (src.type === "text") ? src.color : src.fill;
+    function each_d(d) {
       let key;
       if (d.id === src.id) {
         return;
       }
-      key = ((d.type === "text")) ? "color" : ((((d.type === "shape")) ? "fill" : null));
-      if (key && ((look != null))) {
+      key = (d.type === "text") ? "color" : (((d.type === "shape") ? "fill" : null));
+      if (key && (look != null)) {
         d[key] = carryGrad(look, src, d);
-      } else if (((key && ((look == null)))) && ((d.type === "shape"))) {
+      } else if ((key && (look == null)) && (d.type === "shape")) {
         d.fill = null;
       }
-      function _cbfi6g_133(k) {
-        if (((d.type === "text")) && ((((((k === "stroke")) || ((k === "sw")))) || ((k === "dash"))))) {
+      function each_k_5(k) {
+        if ((d.type === "text") && ((((k === "stroke") || (k === "sw")) || (k === "dash")))) {
           return;
         }
         if (src[k] === undefined) {
           delete d[k];
         } else {
-          d[k] = ((k === "stroke")) ? carryGrad(src[k], src, d) : JSON.parse(JSON.stringify(src[k]));
+          d[k] = (k === "stroke") ? carryGrad(src[k], src, d) : JSON.parse(JSON.stringify(src[k]));
         }
       }
-      STYLE_KEYS.forEach(_cbfi6g_133);
-      if (((d.type === "text")) && ((src.type === "text"))) {
-        function _cbfi6g_134(k) {
+      STYLE_KEYS.forEach(each_k_5);
+      if ((d.type === "text") && (src.type === "text")) {
+        function each_k_6(k) {
           if (src[k] !== undefined) {
             d[k] = src[k];
           }
         }
-        ["font", "bold", "italic", "underline", "align", "lh", "ls"].forEach(_cbfi6g_134);
+        ["font", "bold", "italic", "underline", "align", "lh", "ls"].forEach(each_k_6);
       }
-      if (((((d.type === "image")) && ((src.type === "image")))) && ((src.photo !== undefined))) {
+      if (((d.type === "image") && (src.type === "image")) && (src.photo !== undefined)) {
         d.photo = JSON.parse(JSON.stringify(src.photo));
       }
     }
-    list.forEach(_cbfi6g_132);
+    list.forEach(each_d);
     drawPage();
     drawSel();
     drawBar();
@@ -2063,25 +2063,25 @@
     if (!list.length) {
       return;
     }
-    function _cbfi6g_135(e) {
+    function map_e_7(e) {
       return e.id;
     }
-    ids = list.map(_cbfi6g_135);
+    ids = list.map(map_e_7);
     if (how === "front") {
-      function _cbfi6g_136(e) {
+      function keep_e_10(e) {
         return ids.indexOf(e.id) < 0;
       }
-      p.els = p.els.filter(_cbfi6g_136).concat(list);
+      p.els = p.els.filter(keep_e_10).concat(list);
     } else if (how === "back") {
-      function _cbfi6g_137(e) {
+      function keep_e_11(e) {
         return ids.indexOf(e.id) < 0;
       }
-      p.els = list.concat(p.els.filter(_cbfi6g_137));
+      p.els = list.concat(p.els.filter(keep_e_11));
     } else {
       var arr = p.els;
-      for (var i = ((how === "up")) ? ((arr.length - 2)) : 1; ((how === "up")) ? ((i >= 0)) : ((i < arr.length)); i += ((how === "up")) ? ((-1)) : 1) {
-        var j = i + ((((how === "up")) ? 1 : ((-1))));
-        if (((ids.indexOf(arr[i].id) >= 0)) && ((ids.indexOf(arr[j].id) < 0))) {
+      for (var i = (how === "up") ? (arr.length - 2) : 1; (how === "up") ? (i >= 0) : (i < arr.length); i += (how === "up") ? (-1) : 1) {
+        var j = i + (((how === "up") ? 1 : (-1)));
+        if ((ids.indexOf(arr[i].id) >= 0) && (ids.indexOf(arr[j].id) < 0)) {
           var t = arr[i];
           arr[i] = arr[j];
           arr[j] = t;
@@ -2100,31 +2100,31 @@
     if (!list.length) {
       return;
     }
-    b = ((list.length > 1)) ? bboxOf(list) : {x: 0, y: 0, w: p.w, h: p.h};
+    b = (list.length > 1) ? bboxOf(list) : {x: 0, y: 0, w: p.w, h: p.h};
     if (list.length === 1) {
       b = {x: 0, y: 0, w: p.w, h: p.h};
     }
-    function _cbfi6g_138(e) {
+    function each_e_11(e) {
       if (how === "l") {
         e.x = b.x;
       }
       if (how === "c") {
-        e.x = b.x + ((((b.w - e.w)) / 2));
+        e.x = b.x + (((b.w - e.w)) / 2);
       }
       if (how === "r") {
-        e.x = ((b.x + b.w)) - e.w;
+        e.x = (b.x + b.w) - e.w;
       }
       if (how === "t") {
         e.y = b.y;
       }
       if (how === "m") {
-        e.y = b.y + ((((b.h - e.h)) / 2));
+        e.y = b.y + (((b.h - e.h)) / 2);
       }
       if (how === "b") {
-        e.y = ((b.y + b.h)) - e.h;
+        e.y = (b.y + b.h) - e.h;
       }
     }
-    list.forEach(_cbfi6g_138);
+    list.forEach(each_e_11);
     drawPage();
     drawSel();
     commit();
@@ -2132,14 +2132,14 @@
   function toggleLock() {
     let l, to;
     l = selEls();
-    function _cbfi6g_139(e) {
+    function all_e(e) {
       return e.locked;
     }
-    to = !l.every(_cbfi6g_139);
-    function _cbfi6g_140(e) {
+    to = !l.every(all_e);
+    function each_e_12(e) {
       e.locked = to;
     }
-    l.forEach(_cbfi6g_140);
+    l.forEach(each_e_12);
     drawPage();
     drawSel();
     drawBar();
@@ -2156,7 +2156,7 @@
     }
   }
   function outside(e) {
-    if (((openMenu && ((!openMenu.contains(e.target))))) && ((!((e.target.closest && e.target.closest(".dlg-back, .cpkpop, .gedit")))))) {
+    if ((openMenu && (!openMenu.contains(e.target))) && (!((e.target.closest && e.target.closest(".dlg-back, .cpkpop, .gedit"))))) {
       closeMenu();
       if (gradEdit) {
         gradEdit = null;
@@ -2169,18 +2169,18 @@
     closeMenu();
     document.body.appendChild(m);
     r = m.getBoundingClientRect();
-    m.style.left = clamp(x, 8, (((innerWidth - r.width)) - 8)) + "px";
-    m.style.top = clamp(y, 8, (((innerHeight - r.height)) - 8)) + "px";
+    m.style.left = clamp(x, 8, ((innerWidth - r.width) - 8)) + "px";
+    m.style.top = clamp(y, 8, ((innerHeight - r.height) - 8)) + "px";
     openMenu = m;
-    function _cbfi6g_141() {
+    function later_4() {
       document.addEventListener("pointerdown", outside, true);
     }
-    setTimeout(_cbfi6g_141, 0);
+    setTimeout(later_4, 0);
   }
   function menuAt(x, y, items) {
     let m;
     m = el("div", "menu");
-    function _cbfi6g_142(it) {
+    function each_it(it) {
       let b;
       if (it === "-") {
         m.appendChild(el("hr"));
@@ -2190,16 +2190,16 @@
         m.appendChild(el("div", "sub", esc(it.sub)));
         return;
       }
-      b = el("button", "", (((((((it.icon ? ico(it.icon) : "")) + "<span>")) + esc(it.label))) + "</span>"));
+      b = el("button", "", (((((it.icon ? ico(it.icon) : "")) + "<span>") + esc(it.label)) + "</span>"));
       b.type = "button";
-      function _cbfi6g_143() {
+      function on_click() {
         closeMenu();
         it.run();
       }
-      b.addEventListener("click", _cbfi6g_143);
+      b.addEventListener("click", on_click);
       m.appendChild(b);
     }
-    items.forEach(_cbfi6g_142);
+    items.forEach(each_it);
     showMenu(m, x, y);
   }
   function menuFor(btn, items) {
@@ -2216,17 +2216,17 @@
     return m;
   }
   function elementMenu() {
-    function _cbfi6g_144() {
+    function fn_16() {
       order("front");
     }
-    function _cbfi6g_145() {
+    function fn_17() {
       order("back");
     }
-    return [{label: "Copy", icon: "copy", run: copy}, {label: "Paste style (Cmd/Ctrl+Shift+V)", icon: "copy", run: pasteStyle}, {label: "Duplicate", icon: "copy", run: dup}, "-", {label: "Bring to front", icon: "front", run: _cbfi6g_144}, {label: "Send to back", icon: "back", run: _cbfi6g_145}, "-", {label: "Lock or unlock", icon: "lock", run: toggleLock}, {label: "Delete", icon: "trash", run: del_}];
+    return [{label: "Copy", icon: "copy", run: copy}, {label: "Paste style (Cmd/Ctrl+Shift+V)", icon: "copy", run: pasteStyle}, {label: "Duplicate", icon: "copy", run: dup}, "-", {label: "Bring to front", icon: "front", run: fn_16}, {label: "Send to back", icon: "back", run: fn_17}, "-", {label: "Lock or unlock", icon: "lock", run: toggleLock}, {label: "Delete", icon: "trash", run: del_}];
   }
   function slider(m, label, min, max, step, val, on, fmt) {
     let r, i, o;
-    r = el("div", "row", ((("<label>" + label)) + "</label>"));
+    r = el("div", "row", (("<label>" + label) + "</label>"));
     i = el("input");
     o = el("output");
     i.type = "range";
@@ -2235,15 +2235,15 @@
     i.step = step;
     i.value = val;
     o.textContent = fmt ? fmt((+val)) : val;
-    function _cbfi6g_146() {
+    function on_input() {
       o.textContent = fmt ? fmt((+i.value)) : i.value;
       on((+i.value), false);
     }
-    i.addEventListener("input", _cbfi6g_146);
-    function _cbfi6g_147() {
+    i.addEventListener("input", on_input);
+    function on_change() {
       on((+i.value), true);
     }
-    i.addEventListener("change", _cbfi6g_147);
+    i.addEventListener("change", on_change);
     r.append(i, o);
     m.appendChild(r);
     return i;
@@ -2259,25 +2259,25 @@
     b = el("button", ("ib" + ((on ? " on" : ""))), ico(icon));
     b.type = "button";
     b.title = title;
-    function _cbfi6g_148(e) {
+    function on_click_2(e) {
       fn(b, e);
     }
-    b.addEventListener("click", _cbfi6g_148);
+    b.addEventListener("click", on_click_2);
     g.appendChild(b);
     return b;
   }
   function docColors() {
     let o;
     o = {};
-    function _cbfi6g_149(p) {
+    function each_p_2(p) {
       if (p.bg && p.bg.c) {
         o[p.bg.c] = 1;
       }
-      function _cbfi6g_150(e) {
-        function _cbfi6g_151(c) {
-          if (((((typeof c)) === "string")) && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(c)) {
+      function each_e_13(e) {
+        function each_c(c) {
+          if (((typeof c) === "string") && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(c)) {
             o[c.toLowerCase()] = 1;
-          } else if (c && ((((typeof c)) === "object"))) {
+          } else if (c && ((typeof c) === "object")) {
             if (c.c1) {
               o[c.c1] = 1;
             }
@@ -2286,14 +2286,14 @@
             }
           }
         }
-        [e.color, e.fill, e.stroke].forEach(_cbfi6g_151);
+        [e.color, e.fill, e.stroke].forEach(each_c);
         if (e.fx && e.fx.c) {
           o[e.fx.c] = 1;
         }
       }
-      p.els.forEach(_cbfi6g_150);
+      p.els.forEach(each_e_13);
     }
-    doc.pages.forEach(_cbfi6g_149);
+    doc.pages.forEach(each_p_2);
     return Object.keys(o).slice(0, 16);
   }
   function pickerFor(box, val, fn) {
@@ -2324,40 +2324,40 @@
     pickerFor(wrap, cur, fn);
     document.body.appendChild(m);
     colorPopEl = m;
-    m.style.maxHeight = ((innerHeight - 16)) + "px";
+    m.style.maxHeight = (innerHeight - 16) + "px";
     r = anchor ? anchor.getBoundingClientRect() : {left: (innerWidth / 2), right: (innerWidth / 2), top: 80, bottom: 80};
     w = m.offsetWidth;
     h = m.offsetHeight;
-    x = ((((((r.right + 10)) + w)) <= ((innerWidth - 8)))) ? ((r.right + 10)) : ((((((((r.left - 10)) - w)) >= 8)) ? ((((r.left - 10)) - w)) : clamp(r.left, 8, (((innerWidth - w)) - 8))));
-    y = clamp((r.top - 8), 8, Math.max(8, (((innerHeight - h)) - 8)));
-    if (((((x < r.right)) && ((((x + w)) > r.left)))) && ((((((r.bottom + 8)) + h)) <= innerHeight))) {
-      x = clamp(r.left, 8, (((innerWidth - w)) - 8));
+    x = (((r.right + 10) + w) <= (innerWidth - 8)) ? (r.right + 10) : (((((r.left - 10) - w) >= 8) ? ((r.left - 10) - w) : clamp(r.left, 8, ((innerWidth - w) - 8))));
+    y = clamp((r.top - 8), 8, Math.max(8, ((innerHeight - h) - 8)));
+    if (((x < r.right) && ((x + w) > r.left)) && (((r.bottom + 8) + h) <= innerHeight)) {
+      x = clamp(r.left, 8, ((innerWidth - w) - 8));
       y = r.bottom + 8;
     }
     m.style.left = x + "px";
     m.style.top = y + "px";
-    function _cbfi6g_152(e) {
-      if (((!m.contains(e.target))) && ((!((anchor && anchor.contains(e.target)))))) {
+    function fn_e_5(e) {
+      if ((!m.contains(e.target)) && (!((anchor && anchor.contains(e.target))))) {
         closeColorPop();
       }
     }
-    function _cbfi6g_153(e) {
+    function fn_e_6(e) {
       if (e.key === "Escape") {
         closeColorPop();
       }
     }
-    out = _cbfi6g_152;
-    esc2 = _cbfi6g_153;
-    function _cbfi6g_154() {
+    out = fn_e_5;
+    esc2 = fn_e_6;
+    function later_5() {
       document.addEventListener("pointerdown", out, true);
       document.addEventListener("keydown", esc2, true);
     }
-    setTimeout(_cbfi6g_154, 0);
-    function _cbfi6g_155() {
+    setTimeout(later_5, 0);
+    function fn_18() {
       document.removeEventListener("pointerdown", out, true);
       document.removeEventListener("keydown", esc2, true);
     }
-    colorPopOff = _cbfi6g_155;
+    colorPopOff = fn_18;
     return m;
   }
   function colorIn(g, val, fn, title) {
@@ -2368,47 +2368,47 @@
     b.setAttribute("aria-label", (title || "Color"));
     b.style.background = window.PallyPicker ? PallyPicker.paint((/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(val) ? val : "#000000")) : val;
     b.dataset.v = val;
-    function _cbfi6g_156() {
+    function on_click_3() {
       let pm;
-      if (colorPopEl && ((colorPopEl._for === b))) {
+      if (colorPopEl && (colorPopEl._for === b)) {
         closeColorPop();
         return;
       }
       closeMenu();
-      function _cbfi6g_157(v, ok) {
+      function color_dialog_fn_v(v, ok) {
         b.dataset.v = v;
         b.style.background = PallyPicker.paint(v);
         fn(v, ok);
       }
-      pm = colorDialog(b.dataset.v, _cbfi6g_157, title, b);
+      pm = colorDialog(b.dataset.v, color_dialog_fn_v, title, b);
       pm._for = b;
     }
-    b.addEventListener("click", _cbfi6g_156);
+    b.addEventListener("click", on_click_3);
     g.appendChild(b);
     return b;
   }
   function inlineColor(m, label, val, fn) {
     let r, b;
-    r = el("div", "row", ((("<label>" + label)) + "</label>"));
+    r = el("div", "row", (("<label>" + label) + "</label>"));
     b = el("button", "cswatch");
     b.type = "button";
     b.style.background = window.PallyPicker ? PallyPicker.paint(val) : val;
     b.dataset.v = val;
-    function _cbfi6g_158() {
+    function on_click_4() {
       let pm;
-      if (colorPopEl && ((colorPopEl._for === b))) {
+      if (colorPopEl && (colorPopEl._for === b)) {
         closeColorPop();
         return;
       }
-      function _cbfi6g_159(v, ok) {
+      function color_dialog_fn_v_2(v, ok) {
         b.dataset.v = v;
         b.style.background = window.PallyPicker ? PallyPicker.paint(v) : v;
         fn(v, ok);
       }
-      pm = colorDialog(b.dataset.v, _cbfi6g_159, label, b);
+      pm = colorDialog(b.dataset.v, color_dialog_fn_v_2, label, b);
       pm._for = b;
     }
-    b.addEventListener("click", _cbfi6g_158);
+    b.addEventListener("click", on_click_4);
     r.appendChild(b);
     m.appendChild(r);
     return b;
@@ -2421,42 +2421,42 @@
     i.max = max;
     i.value = Math.round((val * 10)) / 10;
     i.title = title || "";
-    function _cbfi6g_160() {
+    function on_input_2() {
       if (i.value !== "") {
         fn((+i.value), false);
       }
     }
-    i.addEventListener("input", _cbfi6g_160);
-    function _cbfi6g_161() {
-      fn(clamp((((+i.value)) || min), min, max), true);
+    i.addEventListener("input", on_input_2);
+    function on_change_2() {
+      fn(clamp(((+i.value) || min), min, max), true);
     }
-    i.addEventListener("change", _cbfi6g_161);
+    i.addEventListener("change", on_change_2);
     g.appendChild(i);
     return i;
   }
   function fxMenu(m, list) {
     let e, kind, draw;
-    function _cbfi6g_162(x) {
+    function all_x(x) {
       return x.type === list[0].type;
     }
     e = list[0];
-    kind = list.every(_cbfi6g_162) ? list[0].type : "mixed";
-    function _cbfi6g_163() {
+    kind = list.every(all_x) ? list[0].type : "mixed";
+    function fn_19() {
       let grid, cur, fx, sub2;
       m.textContent = "";
       m.appendChild(el("h4", "", "Effects"));
       grid = el("div", "fxgrid");
-      cur = ((e.fx && e.fx.k)) || "none";
-      function _cbfi6g_164(k) {
+      cur = (e.fx && e.fx.k) || "none";
+      function each_k_7(k) {
         let P, b, pv;
         P = PL.FX[k];
-        if (P.text && ((kind !== "text"))) {
+        if (P.text && (kind !== "text")) {
           return;
         }
-        b = el("button", ("fxb" + ((((cur === k)) ? " on" : ""))));
+        b = el("button", ("fxb" + (((cur === k) ? " on" : ""))));
         b.type = "button";
-        pv = el("span", "fxp", (((k === "none")) ? "Ag" : "Ag"));
-        if (((kind === "text")) || ((kind === "mixed"))) {
+        pv = el("span", "fxp", ((k === "none") ? "Ag" : "Ag"));
+        if ((kind === "text") || (kind === "mixed")) {
           if (k === "bg") {
             pv.style.cssText = PL.fxPreviewCss(k);
           } else {
@@ -2469,47 +2469,47 @@
         }
         b.appendChild(pv);
         b.appendChild(el("span", "", P.name));
-        function _cbfi6g_165() {
+        function on_click_5() {
           setProps({fx: PL.fxMake(k)});
           e = selEls()[0];
           draw();
         }
-        b.addEventListener("click", _cbfi6g_165);
+        b.addEventListener("click", on_click_5);
         grid.appendChild(b);
       }
-      PL.fxOrder.forEach(_cbfi6g_164);
+      PL.fxOrder.forEach(each_k_7);
       m.appendChild(grid);
       fx = e.fx;
       if (fx) {
         var sub = el("div", "fxsub");
         m.appendChild(sub);
-        function _cbfi6g_166(key) {
-          function _cbfi6g_167(v, ok) {
+        function fn_key(key) {
+          function fn_v_2(v, ok) {
             let n;
             n = Object.assign({}, e.fx);
             n[key] = v;
             setProps({fx: n}, (!ok));
           }
-          return _cbfi6g_167;
+          return fn_v_2;
         }
-        var upd = _cbfi6g_166;
+        var upd = fn_key;
         if (fx.c != null) {
-          inlineColor(sub, (((fx.k === "splice")) ? "Outline" : ((((fx.k === "glitch")) ? "Color 1" : "Color"))), fx.c, upd("c"));
+          inlineColor(sub, ((fx.k === "splice") ? "Outline" : (((fx.k === "glitch") ? "Color 1" : "Color"))), fx.c, upd("c"));
         }
         if (fx.c2 != null) {
-          inlineColor(sub, (((fx.k === "splice")) ? "Shadow" : "Color 2"), fx.c2, upd("c2"));
+          inlineColor(sub, ((fx.k === "splice") ? "Shadow" : "Color 2"), fx.c2, upd("c2"));
         }
-        if (((fx.w != null)) && ((((((fx.k === "outline")) || ((fx.k === "hollow")))) || ((fx.k === "splice"))))) {
+        if ((fx.w != null) && ((((fx.k === "outline") || (fx.k === "hollow")) || (fx.k === "splice")))) {
           slider(sub, "Thickness", 1, 20, 1, fx.w, upd("w"));
         }
-        if (((fx.w != null)) && ((((fx.k === "shadow")) || ((fx.k === "lift"))))) {
-          function _cbfi6g_168(v, ok) {
+        if ((fx.w != null) && (((fx.k === "shadow") || (fx.k === "lift")))) {
+          function slider_fn_v(v, ok) {
             upd("w")((v / 100), ok);
           }
-          function _cbfi6g_169(v) {
+          function slider_fn_v_2(v) {
             return v + "%";
           }
-          slider(sub, "Strength", 5, 100, 1, Math.round((fx.w * 100)), _cbfi6g_168, _cbfi6g_169);
+          slider(sub, "Strength", 5, 100, 1, Math.round((fx.w * 100)), slider_fn_v, slider_fn_v_2);
         }
         if (fx.d != null) {
           slider(sub, "Distance", 1, 40, 1, fx.d, upd("d"));
@@ -2523,51 +2523,54 @@
       }
       sub2 = el("div", "fxsub");
       m.appendChild(sub2);
-      function _cbfi6g_170(v, ok) {
+      function slider_fn_v_3(v, ok) {
         setProps({blur: v}, (!ok));
       }
-      slider(sub2, "Blur the whole thing", 0, 30, 1, (e.blur || 0), _cbfi6g_170);
+      slider(sub2, "Blur the whole thing", 0, 30, 1, (e.blur || 0), slider_fn_v_3);
     }
-    draw = _cbfi6g_163;
+    draw = fn_19;
     draw();
   }
-  function _cbfi6g_171(p, e) {
+  function fn_p_3(p, e) {
     let out, g, gp, n;
     out = [];
     g = e && e.g;
     gp = p.gp || {};
     n = 0;
-    while (g && n++ < 50) { out.push(g); g = gp[g]; }
+    while (g && (((n++)) < 50)) {
+      out.push(g);
+      g = gp[g];
+    }
     return out;
   }
-  PL.gChain = _cbfi6g_171;
-  function _cbfi6g_172(p, e, g) {
+  PL.gChain = fn_p_3;
+  function fn_p_4(p, e, g) {
     return PL.gChain(p, e).indexOf(g) >= 0;
   }
-  PL.gHas = _cbfi6g_172;
-  function _cbfi6g_173(p, g) {
-    function _cbfi6g_174(x) {
+  PL.gHas = fn_p_4;
+  function fn_p_5(p, g) {
+    function keep_x_5(x) {
       return PL.gHas(p, x, g);
     }
-    return p.els.filter(_cbfi6g_174);
+    return p.els.filter(keep_x_5);
   }
-  PL.gMembers = _cbfi6g_173;
-  function _cbfi6g_175(p, e) {
+  PL.gMembers = fn_p_5;
+  function fn_p_6(p, e) {
     let c;
     c = PL.gChain(p, e);
     return c.length ? c[(c.length - 1)] : null;
   }
-  PL.gOuter = _cbfi6g_175;
-  function _cbfi6g_176(p, list) {
+  PL.gOuter = fn_p_6;
+  function fn_p_7(p, list) {
     let g, done, outers;
-    function _cbfi6g_177(e) {
+    function map_e_8(e) {
       return PL.gOuter(p, e);
     }
     g = PL.uid();
     done = {};
-    outers = list.map(_cbfi6g_177);
+    outers = list.map(map_e_8);
     p.gp = p.gp || {};
-    function _cbfi6g_178(e, i) {
+    function each_e_14(e, i) {
       let o;
       o = outers[i];
       if (!o) {
@@ -2577,26 +2580,26 @@
         p.gp[o] = g;
       }
     }
-    list.forEach(_cbfi6g_178);
+    list.forEach(each_e_14);
     return g;
   }
-  PL.groupEls = _cbfi6g_176;
-  function _cbfi6g_179(p, list) {
+  PL.groupEls = fn_p_7;
+  function fn_p_8(p, list) {
     let gone;
     p.gp = p.gp || {};
     gone = {};
-    function _cbfi6g_180(e) {
+    function each_e_15(e) {
       let o;
       o = PL.gOuter(p, e);
       if (o) {
         gone[o] = 1;
       }
     }
-    list.forEach(_cbfi6g_180);
-    function _cbfi6g_181(o) {
+    list.forEach(each_e_15);
+    function each_o_4(o) {
       let up;
       up = p.gp[o];
-      function _cbfi6g_182(x) {
+      function each_x(x) {
         if (x.g === o) {
           if (up) {
             x.g = up;
@@ -2605,8 +2608,8 @@
           }
         }
       }
-      p.els.forEach(_cbfi6g_182);
-      function _cbfi6g_183(k) {
+      p.els.forEach(each_x);
+      function each_k_8(k) {
         if (p.gp[k] === o) {
           if (up) {
             p.gp[k] = up;
@@ -2615,21 +2618,21 @@
           }
         }
       }
-      Object.keys(p.gp).forEach(_cbfi6g_183);
+      Object.keys(p.gp).forEach(each_k_8);
       delete p.gp[o];
       if (p.gn) {
         delete p.gn[o];
       }
     }
-    Object.keys(gone).forEach(_cbfi6g_181);
+    Object.keys(gone).forEach(each_o_4);
     return Object.keys(gone).length;
   }
-  PL.ungroupEls = _cbfi6g_179;
-  function _cbfi6g_184(p) {
+  PL.ungroupEls = fn_p_8;
+  function fn_p_9(p) {
     let out, placed;
     out = [];
     placed = {};
-    function _cbfi6g_185(e) {
+    function each_e_16(e) {
       let o;
       o = PL.gOuter(p, e);
       if (!o) {
@@ -2640,40 +2643,40 @@
         return;
       }
       placed[o] = 1;
-      function _cbfi6g_186(x) {
+      function each_x_2(x) {
         if (PL.gOuter(p, x) === o) {
           out.push(x);
         }
       }
-      p.els.forEach(_cbfi6g_186);
+      p.els.forEach(each_x_2);
     }
-    p.els.forEach(_cbfi6g_185);
+    p.els.forEach(each_e_16);
     p.els = out;
   }
-  PL.gNormalize = _cbfi6g_184;
+  PL.gNormalize = fn_p_9;
   function grpIds(id) {
     let e, p, o;
     e = E(id);
     p = pg();
-    if (((!e)) || ((!e.g))) {
+    if ((!e) || (!e.g)) {
       return [id];
     }
     o = PL.gOuter(p, e);
-    function _cbfi6g_187(x) {
+    function map_x_2(x) {
       return x.id;
     }
-    return PL.gMembers(p, o).map(_cbfi6g_187);
+    return PL.gMembers(p, o).map(map_x_2);
   }
   function releaseCompound() {
     let e, p, at, made;
     e = selEls()[0];
-    if (((((!e)) || ((e.shape !== "compound")))) || ((!e.subs))) {
+    if (((!e) || (e.shape !== "compound")) || (!e.subs)) {
       return;
     }
     p = pg();
     at = p.els.indexOf(e);
     made = [];
-    function _cbfi6g_188(pn) {
+    function each_pn(pn) {
       let c;
       c = JSON.parse(JSON.stringify(e));
       delete c.subs;
@@ -2683,12 +2686,12 @@
       c.open = false;
       made.push(c);
     }
-    e.subs.forEach(_cbfi6g_188);
+    e.subs.forEach(each_pn);
     p.els.splice.apply(p.els, [at, 1].concat(made));
-    function _cbfi6g_189(c) {
+    function map_c(c) {
       return c.id;
     }
-    sel = made.map(_cbfi6g_189);
+    sel = made.map(map_c);
     renderAll();
     commit();
     toast("Released! Each outline is its own path now.");
@@ -2711,10 +2714,10 @@
   function ungroup() {
     let l;
     l = selEls();
-    function _cbfi6g_190(e) {
+    function any_e_2(e) {
       return e.g;
     }
-    if (!l.some(_cbfi6g_190)) {
+    if (!l.some(any_e_2)) {
       return;
     }
     PL.ungroupEls(pg(), l);
@@ -2724,27 +2727,33 @@
     commit();
     toast("Ungrouped!");
   }
-  function _cbfi6g_191(p) {
+  function fn_p_10(p) {
     let gp;
     gp = p.gp;
     if (!gp) {
       return;
     }
-    function _cbfi6g_192(k) {
+    function each_k_9(k) {
       let g, n;
       g = k;
       n = 0;
-      while (g && n++ < 200) { g = gp[g]; if (g === k) { delete gp[k]; break; } }
+      while (g && (((n++)) < 200)) {
+        g = gp[g];
+        if (g === k) {
+          delete gp[k];
+          break;
+        }
+      }
       if (n >= 200) {
         delete gp[k];
       }
     }
-    Object.keys(gp).forEach(_cbfi6g_192);
+    Object.keys(gp).forEach(each_k_9);
   }
-  PL.gRepair = _cbfi6g_191;
+  PL.gRepair = fn_p_10;
   function remapGroups(list) {
     let p, map, mk;
-    function _cbfi6g_193(g) {
+    function fn_g(g) {
       if (!map[g]) {
         map[g] = PL.uid();
       }
@@ -2752,21 +2761,24 @@
     }
     p = pg();
     map = {};
-    mk = _cbfi6g_193;
+    mk = fn_g;
     p.gp = p.gp || {};
     p.gn = p.gn || {};
     PL.gRepair(p);
-    function _cbfi6g_194(c) {
+    function each_c_2(c) {
       let g, n;
       g = c.g;
       n = 0;
-      while (g && n++ < 100) { mk(g); g = p.gp[g]; }
+      while (g && (((n++)) < 100)) {
+        mk(g);
+        g = p.gp[g];
+      }
       if (c.g) {
         c.g = map[c.g];
       }
     }
-    list.forEach(_cbfi6g_194);
-    function _cbfi6g_195(o) {
+    list.forEach(each_c_2);
+    function each_o_5(o) {
       if (p.gp[o] && map[p.gp[o]]) {
         p.gp[map[o]] = map[p.gp[o]];
       }
@@ -2774,14 +2786,14 @@
         p.gn[map[o]] = p.gn[o] + " copy";
       }
     }
-    Object.keys(map).forEach(_cbfi6g_195);
+    Object.keys(map).forEach(each_o_5);
   }
   function dupPage(i) {
     let p, m;
     p = JSON.parse(JSON.stringify(doc.pages[i]));
     p.id = PL.uid();
     m = {};
-    function _cbfi6g_196(e) {
+    function each_e_17(e) {
       e.sk = e.sk || e.id;
       e.id = PL.uid();
       if (e.g) {
@@ -2789,22 +2801,22 @@
         e.g = m[e.g];
       }
     }
-    p.els.forEach(_cbfi6g_196);
+    p.els.forEach(each_e_17);
     if (p.gp || p.gn) {
       var gp2 = {};
       var gn2 = {};
-      function _cbfi6g_197(k) {
+      function each_k_10(k) {
         m[k] = m[k] || PL.uid();
         m[p.gp[k]] = m[p.gp[k]] || PL.uid();
         gp2[m[k]] = m[p.gp[k]];
       }
-      Object.keys((p.gp || {})).forEach(_cbfi6g_197);
-      function _cbfi6g_198(k) {
+      Object.keys((p.gp || {})).forEach(each_k_10);
+      function each_k_11(k) {
         if (m[k]) {
           gn2[m[k]] = p.gn[k];
         }
       }
-      Object.keys((p.gn || {})).forEach(_cbfi6g_198);
+      Object.keys((p.gn || {})).forEach(each_k_11);
       p.gp = gp2;
       p.gn = gn2;
     }
@@ -2817,7 +2829,7 @@
   function movePage(i, d) {
     let j, t;
     j = i + d;
-    if (((j < 0)) || ((j >= doc.pages.length))) {
+    if ((j < 0) || (j >= doc.pages.length)) {
       return;
     }
     t = doc.pages[i];
@@ -2835,26 +2847,26 @@
     if (!list.length) {
       var g0 = grp();
       g0.appendChild(el("span", "lab", "Background"));
-      function _cbfi6g_199(v, c) {
+      function color_in_fn_v(v, c) {
         pg().bg = {t: "solid", c: v};
         drawPage();
         if (c) {
           commit();
         }
       }
-      colorIn(g0, (((pg().bg || {})).c || "#ffffff"), _cbfi6g_199, "Page color");
+      colorIn(g0, (((pg().bg || {})).c || "#ffffff"), color_in_fn_v, "Page color");
       var g1 = grp();
-      g1.appendChild(el("span", "hint", (((((pg().w + " x ")) + pg().h)) + " px. Click something to edit it, or add from the left.")));
+      g1.appendChild(el("span", "hint", (((pg().w + " x ") + pg().h) + " px. Click something to edit it, or add from the left.")));
       return;
     }
-    function _cbfi6g_200(x) {
+    function all_x_2(x) {
       return x.type === list[0].type;
     }
-    kind = list.every(_cbfi6g_200) ? list[0].type : "mixed";
+    kind = list.every(all_x_2) ? list[0].type : "mixed";
     if (kind === "text") {
       var g = grp();
       var fs = el("select");
-      function _cbfi6g_201(f) {
+      function each_f(f) {
         let o;
         o = el("option", "", f[0]);
         o.value = f[0];
@@ -2864,25 +2876,25 @@
         }
         fs.appendChild(o);
       }
-      PL.FONTS.forEach(_cbfi6g_201);
-      function _cbfi6g_202() {
+      PL.FONTS.forEach(each_f);
+      function on_change_3() {
         setProps({font: fs.value});
       }
-      fs.addEventListener("change", _cbfi6g_202);
+      fs.addEventListener("change", on_change_3);
       g.appendChild(fs);
       var fb = el("button", "btn sm", "Fonts…");
       fb.type = "button";
       fb.title = "Add your own fonts";
-      function _cbfi6g_203() {
+      function on_click_6() {
         RadiiFonts.dialog();
       }
-      fb.addEventListener("click", _cbfi6g_203);
+      fb.addEventListener("click", on_click_6);
       g.appendChild(fb);
-      function _cbfi6g_204(v, c) {
+      function num_in_fn_v(v, c) {
         setProps({size: v}, (!c));
       }
-      numIn(g, e.size, 6, 600, _cbfi6g_204, "Font size");
-      function _cbfi6g_205() {
+      numIn(g, e.size, 6, 600, num_in_fn_v, "Font size");
+      function ibtn_fn() {
         let on;
         on = !e.kd;
         setProps({kd: on});
@@ -2891,67 +2903,67 @@
         }
         drawBar();
       }
-      ibtn(g, "kd", "Keydown: write with Keydown tags, like **bold**, #R#highlight# or =B=gel=B=", _cbfi6g_205, (!((!e.kd))));
+      ibtn(g, "kd", "Keydown: write with Keydown tags, like **bold**, #R#highlight# or =B=gel=B=", ibtn_fn, (!(!e.kd)));
       var g2 = grp();
-      function _cbfi6g_206(v, c) {
+      function color_in_fn_v_2(v, c) {
         setProps({color: v}, (!c));
       }
-      colorIn(g2, (((((typeof e.color)) === "string")) ? e.color : "#000000"), _cbfi6g_206, "Text color");
-      function _cbfi6g_207() {
+      colorIn(g2, (((typeof e.color) === "string") ? e.color : "#000000"), color_in_fn_v_2, "Text color");
+      function ibtn_fn_2() {
         setProps({bold: (!e.bold)});
         drawBar();
       }
-      ibtn(g2, "bold", "Bold", _cbfi6g_207, e.bold);
-      function _cbfi6g_208() {
+      ibtn(g2, "bold", "Bold", ibtn_fn_2, e.bold);
+      function ibtn_fn_3() {
         setProps({italic: (!e.italic)});
         drawBar();
       }
-      ibtn(g2, "italic", "Italic", _cbfi6g_208, e.italic);
-      function _cbfi6g_209() {
+      ibtn(g2, "italic", "Italic", ibtn_fn_3, e.italic);
+      function ibtn_fn_4() {
         setProps({underline: (!e.underline)});
         drawBar();
       }
-      ibtn(g2, "underline", "Underline", _cbfi6g_209, e.underline);
-      function _cbfi6g_210() {
+      ibtn(g2, "underline", "Underline", ibtn_fn_4, e.underline);
+      function ibtn_fn_5() {
         setProps({upper: (!e.upper)});
         drawBar();
       }
-      ibtn(g2, "caps", "Capital letters", _cbfi6g_210, e.upper);
+      ibtn(g2, "caps", "Capital letters", ibtn_fn_5, e.upper);
       var g3 = grp();
-      function _cbfi6g_211(a) {
-        function _cbfi6g_212() {
+      function each_a(a) {
+        function ibtn_fn_6() {
           setProps({align: a[2]});
           drawBar();
         }
-        ibtn(g3, a[1], ("Align " + a[2]), _cbfi6g_212, (e.align === a[2]));
+        ibtn(g3, a[1], ("Align " + a[2]), ibtn_fn_6, (e.align === a[2]));
       }
-      [["l", "alignL", "left"], ["c", "alignC", "center"], ["r", "alignR", "right"]].forEach(_cbfi6g_211);
-      function _cbfi6g_213(btn) {
-        function _cbfi6g_214(m) {
-          function _cbfi6g_215(v, c) {
+      [["l", "alignL", "left"], ["c", "alignC", "center"], ["r", "alignR", "right"]].forEach(each_a);
+      function ibtn_fn_btn(btn) {
+        function pop_for_fn_m(m) {
+          function slider_fn_v_4(v, c) {
             setProps({ls: v}, (!c));
           }
-          slider(m, "Letters", (-10), 40, 0.5, (e.ls || 0), _cbfi6g_215);
-          function _cbfi6g_216(v, c) {
+          slider(m, "Letters", (-10), 40, 0.5, (e.ls || 0), slider_fn_v_4);
+          function slider_fn_v_5(v, c) {
             setProps({lh: v}, (!c));
           }
-          slider(m, "Lines", 0.7, 2.4, 0.05, (e.lh || 1.2), _cbfi6g_216);
+          slider(m, "Lines", 0.7, 2.4, 0.05, (e.lh || 1.2), slider_fn_v_5);
         }
-        popFor(btn, _cbfi6g_214);
+        popFor(btn, pop_for_fn_m);
       }
-      ibtn(g3, "sliders", "Spacing", _cbfi6g_213);
-      function _cbfi6g_217(btn) {
-        function _cbfi6g_218(m) {
+      ibtn(g3, "sliders", "Spacing", ibtn_fn_btn);
+      function fn_btn(btn) {
+        function pop_for_fn_m_2(m) {
           let c;
-          c = ((((typeof e.color)) === "object")) ? e.color : {a: 90, c1: "#7c5cff", c2: "#00d4ff"};
-          function _cbfi6g_219(v, ok) {
+          c = ((typeof e.color) === "object") ? e.color : {a: 90, c1: "#7c5cff", c2: "#00d4ff"};
+          function grad_rows_fn_v(v, ok) {
             setProps({color: v}, (!ok));
           }
-          gradRows(m, c, _cbfi6g_219, "color");
+          gradRows(m, c, grad_rows_fn_v, "color");
         }
-        popFor(btn, _cbfi6g_218);
+        popFor(btn, pop_for_fn_m_2);
       }
-      var gradT = _cbfi6g_217;
+      var gradT = fn_btn;
       window.PallyGradPop = gradT;
       ibtn(g3, "gradient", "Gradient text", gradT);
     }
@@ -2960,28 +2972,28 @@
       var dbtn = el("button", "btn pri", "Disassemble");
       dbtn.type = "button";
       dbtn.title = "Break this chip into pieces you can move and change";
-      function _cbfi6g_220() {
+      function on_click_7() {
         if (window.PallyChip) {
           PallyChip.disassemble();
         }
       }
-      dbtn.addEventListener("click", _cbfi6g_220);
+      dbtn.addEventListener("click", on_click_7);
       var ebtn = el("button", "btn", "Edit words");
       ebtn.type = "button";
-      function _cbfi6g_221() {
+      function on_click_8() {
         if (window.PallyChip) {
           PallyChip.editText(ebtn);
         }
       }
-      ebtn.addEventListener("click", _cbfi6g_221);
+      ebtn.addEventListener("click", on_click_8);
       var sbtn = el("button", "btn", "Change style");
       sbtn.type = "button";
-      function _cbfi6g_222() {
+      function on_click_9() {
         if (window.PallyChip) {
           PallyChip.restyle();
         }
       }
-      sbtn.addEventListener("click", _cbfi6g_222);
+      sbtn.addEventListener("click", on_click_9);
       gch.appendChild(dbtn);
       gch.appendChild(ebtn);
       gch.appendChild(sbtn);
@@ -2989,17 +3001,17 @@
     if (kind === "shape") {
       var g4 = grp();
       g4.appendChild(el("span", "lab", "Fill"));
-      function _cbfi6g_223(v, c) {
+      function color_in_fn_v_3(v, c) {
         setProps({fill: v}, (!c));
       }
-      colorIn(g4, (((((typeof e.fill)) === "string")) ? e.fill : ((((e.fill && e.fill.c1)) || "#7c5cff"))), _cbfi6g_223, "Fill color");
-      function _cbfi6g_224() {
-        function _cbfi6g_225(x) {
+      colorIn(g4, (((typeof e.fill) === "string") ? e.fill : ((e.fill && e.fill.c1) || "#7c5cff")), color_in_fn_v_3, "Fill color");
+      function ibtn_fn_7() {
+        function each_x_3(x) {
           if (x.fill) {
             x._fill0 = x.fill;
             x.fill = null;
-            if (((!x.stroke)) || ((!((x.sw > 0))))) {
-              x.stroke = ((((typeof x._fill0)) === "string")) ? x._fill0 : ((x._fill0.c1 || "#14161f"));
+            if ((!x.stroke) || (!(x.sw > 0))) {
+              x.stroke = ((typeof x._fill0) === "string") ? x._fill0 : (x._fill0.c1 || "#14161f");
               x.sw = Math.max((x.sw || 0), 4);
             }
           } else {
@@ -3007,73 +3019,73 @@
           }
           redrawOne(x);
         }
-        selEls().forEach(_cbfi6g_225);
+        selEls().forEach(each_x_3);
         measure();
         drawSel();
         drawBar();
         renderLayers();
         commit();
       }
-      ibtn(g4, "nofill", (e.fill ? "No fill" : "Put the fill back"), _cbfi6g_224, (!e.fill));
-      function _cbfi6g_226(btn) {
-        function _cbfi6g_227(m) {
+      ibtn(g4, "nofill", (e.fill ? "No fill" : "Put the fill back"), ibtn_fn_7, (!e.fill));
+      function fn_btn_2(btn) {
+        function pop_for_fn_m_3(m) {
           let c;
-          c = ((e.fill && ((((typeof e.fill)) === "object")))) ? e.fill : {a: 135, c1: "#7c5cff", c2: "#00d4ff"};
-          function _cbfi6g_228(v, ok) {
+          c = (e.fill && ((typeof e.fill) === "object")) ? e.fill : {a: 135, c1: "#7c5cff", c2: "#00d4ff"};
+          function grad_rows_fn_v_2(v, ok) {
             setProps({fill: v}, (!ok));
           }
-          gradRows(m, c, _cbfi6g_228, "fill");
+          gradRows(m, c, grad_rows_fn_v_2, "fill");
         }
-        popFor(btn, _cbfi6g_227);
+        popFor(btn, pop_for_fn_m_3);
       }
-      var gradF = _cbfi6g_226;
+      var gradF = fn_btn_2;
       window.PallyGradPop = gradF;
       ibtn(g4, "gradient", "Gradient fill", gradF);
       var g5 = grp();
       g5.appendChild(el("span", "lab", "Outline"));
-      function _cbfi6g_229(v, c) {
+      function color_in_fn_v_4(v, c) {
         setProps({stroke: v, sw: (e.sw || 4)}, (!c));
       }
-      colorIn(g5, (((((typeof e.stroke)) === "string")) ? e.stroke : ((((e.stroke && e.stroke.c1)) || "#14161f"))), _cbfi6g_229, "Outline color");
-      function _cbfi6g_230(btn) {
-        function _cbfi6g_231(m) {
+      colorIn(g5, (((typeof e.stroke) === "string") ? e.stroke : ((e.stroke && e.stroke.c1) || "#14161f")), color_in_fn_v_4, "Outline color");
+      function ibtn_fn_btn_2(btn) {
+        function pop_for_fn_m_4(m) {
           let c;
-          c = ((e.stroke && ((((typeof e.stroke)) === "object")))) ? e.stroke : {a: 135, c1: "#7c5cff", c2: "#00d4ff"};
-          function _cbfi6g_232(v, ok) {
+          c = (e.stroke && ((typeof e.stroke) === "object")) ? e.stroke : {a: 135, c1: "#7c5cff", c2: "#00d4ff"};
+          function grad_rows_fn_v_3(v, ok) {
             setProps({stroke: v, sw: (e.sw || 6)}, (!ok));
           }
-          gradRows(m, c, _cbfi6g_232, "stroke");
+          gradRows(m, c, grad_rows_fn_v_3, "stroke");
         }
-        popFor(btn, _cbfi6g_231);
+        popFor(btn, pop_for_fn_m_4);
       }
-      ibtn(g5, "gradient", "Gradient outline", _cbfi6g_230);
-      function _cbfi6g_233(v, c) {
+      ibtn(g5, "gradient", "Gradient outline", ibtn_fn_btn_2);
+      function num_in_fn_v_2(v, c) {
         setProps({sw: v, stroke: (e.stroke || "#14161f")}, (!c));
       }
-      numIn(g5, (e.sw || 0), 0, 80, _cbfi6g_233, "Outline width");
-      if (((((e.shape === "rect")) || ((e.shape === "round")))) || ((e.shape === "squircle"))) {
+      numIn(g5, (e.sw || 0), 0, 80, num_in_fn_v_2, "Outline width");
+      if (((e.shape === "rect") || (e.shape === "round")) || (e.shape === "squircle")) {
         var g6 = grp();
         g6.appendChild(el("span", "lab", "Corners"));
-        function _cbfi6g_234(v, c) {
+        function num_in_fn_v_3(v, c) {
           setProps({radius: v}, (!c));
         }
-        numIn(g6, (Array.isArray(e.radius) ? Math.max.apply(null, e.radius) : ((((e.radius == null)) ? ((((e.shape === "rect")) ? 0 : Math.round((Math.min(e.w, e.h) * 0.22)))) : e.radius))), 0, 1000, _cbfi6g_234, "Corner radius");
+        numIn(g6, (Array.isArray(e.radius) ? Math.max.apply(null, e.radius) : (((e.radius == null) ? (((e.shape === "rect") ? 0 : Math.round((Math.min(e.w, e.h) * 0.22)))) : e.radius))), 0, 1000, num_in_fn_v_3, "Corner radius");
       }
     }
     if (kind === "image") {
       var g7 = grp();
-      function _cbfi6g_235(btn) {
-        function _cbfi6g_236(m) {
+      function ibtn_fn_btn_3(btn) {
+        function pop_for_fn_m_5(m) {
           let f, set, rs;
           f = Object.assign({br: 100, co: 100, sa: 100, gs: 0, bl: 0, se: 0}, (e.filter || {}));
-          function _cbfi6g_237(k) {
-            function _cbfi6g_238(v, c) {
+          function fn_k(k) {
+            function fn_v_3(v, c) {
               f[k] = v;
               setProps({filter: Object.assign({}, f)}, (!c));
             }
-            return _cbfi6g_238;
+            return fn_v_3;
           }
-          set = _cbfi6g_237;
+          set = fn_k;
           slider(m, "Brightness", 40, 180, 1, f.br, set("br"));
           slider(m, "Contrast", 40, 180, 1, f.co, set("co"));
           slider(m, "Color", 0, 220, 1, f.sa, set("sa"));
@@ -3081,96 +3093,96 @@
           slider(m, "Warmth", 0, 100, 1, f.se, set("se"));
           slider(m, "Blur", 0, 20, 0.5, f.bl, set("bl"));
           rs = el("button", "btn sm", "Reset");
-          function _cbfi6g_239() {
+          function on_click_10() {
             setProps({filter: null});
             closeMenu();
           }
-          rs.addEventListener("click", _cbfi6g_239);
+          rs.addEventListener("click", on_click_10);
           m.appendChild(rs);
         }
-        popFor(btn, _cbfi6g_236);
+        popFor(btn, pop_for_fn_m_5);
       }
-      ibtn(g7, "sliders", "Picture filters", _cbfi6g_235);
+      ibtn(g7, "sliders", "Picture filters", ibtn_fn_btn_3);
       ibtn(g7, "cutout", "Remove background", removeBg);
       if (e.orig) {
         ibtn(g7, "restore", "Bring the original picture back", restoreOriginal);
       }
-      function _cbfi6g_240() {
+      function ibtn_fn_8() {
         setProps({flipX: (!e.flipX)});
       }
-      ibtn(g7, "flipH", "Flip left to right", _cbfi6g_240);
-      function _cbfi6g_241() {
+      ibtn(g7, "flipH", "Flip left to right", ibtn_fn_8);
+      function ibtn_fn_9() {
         setProps({flipY: (!e.flipY)});
       }
-      ibtn(g7, "flipV", "Flip top to bottom", _cbfi6g_241);
+      ibtn(g7, "flipV", "Flip top to bottom", ibtn_fn_9);
       var g8 = grp();
       g8.appendChild(el("span", "lab", "Corners"));
-      function _cbfi6g_242(v, c) {
+      function num_in_fn_v_4(v, c) {
         setProps({radius: v}, (!c));
       }
-      numIn(g8, (e.radius || 0), 0, 2000, _cbfi6g_242, "Corner radius");
+      numIn(g8, (e.radius || 0), 0, 2000, num_in_fn_v_4, "Corner radius");
     }
     gc = grp();
-    function _cbfi6g_243(btn) {
-      function _cbfi6g_244(m) {
+    function ibtn_fn_btn_4(btn) {
+      function pop_for_fn_m_6(m) {
         let sh, tog;
-        function _cbfi6g_245(v, c) {
+        function slider_fn_v_6(v, c) {
           setProps({opacity: (v / 100)}, (!c));
         }
-        function _cbfi6g_246(v) {
+        function slider_fn_v_7(v) {
           return v + "%";
         }
-        slider(m, "Opacity", 0, 100, 1, Math.round((((((e.opacity == null)) ? 1 : e.opacity)) * 100)), _cbfi6g_245, _cbfi6g_246);
+        slider(m, "Opacity", 0, 100, 1, Math.round(((((e.opacity == null) ? 1 : e.opacity)) * 100)), slider_fn_v_6, slider_fn_v_7);
         sh = e.shadow || {x: 0, y: 8, b: 20, c: "rgba(0,0,0,.35)"};
         tog = el("label", "row", "<label style=\"width:auto\"><input type=\"checkbox\"> Shadow</label>");
-        tog.querySelector("input").checked = !((!e.shadow));
-        function _cbfi6g_247(ev) {
+        tog.querySelector("input").checked = !(!e.shadow);
+        function on_change_4(ev) {
           setProps({shadow: (ev.target.checked ? sh : null)});
         }
-        tog.querySelector("input").addEventListener("change", _cbfi6g_247);
+        tog.querySelector("input").addEventListener("change", on_change_4);
         m.appendChild(tog);
-        function _cbfi6g_248(v, c) {
+        function slider_fn_v_8(v, c) {
           sh.b = v;
           setProps({shadow: Object.assign({}, sh)}, (!c));
         }
-        slider(m, "Blur", 0, 80, 1, sh.b, _cbfi6g_248);
-        function _cbfi6g_249(v, c) {
+        slider(m, "Blur", 0, 80, 1, sh.b, slider_fn_v_8);
+        function slider_fn_v_9(v, c) {
           sh.y = v;
           sh.x = Math.round((v / 3));
           setProps({shadow: Object.assign({}, sh)}, (!c));
         }
-        slider(m, "Distance", 0, 60, 1, sh.y, _cbfi6g_249);
+        slider(m, "Distance", 0, 60, 1, sh.y, slider_fn_v_9);
       }
-      popFor(btn, _cbfi6g_244);
+      popFor(btn, pop_for_fn_m_6);
     }
-    ibtn(gc, "opacity", "Transparency and shadow", _cbfi6g_243);
-    function _cbfi6g_250(btn) {
+    ibtn(gc, "opacity", "Transparency and shadow", ibtn_fn_btn_4);
+    function ibtn_fn_btn_5(btn) {
       let rb;
       rb = $("rail") && $("rail").querySelector("[title=Effects]");
       if (rb) {
         rb.click();
       } else {
-        function _cbfi6g_251(m) {
+        function pop_for_fn_m_7(m) {
           fxMenu(m, list);
         }
-        popFor(btn, _cbfi6g_251);
+        popFor(btn, pop_for_fn_m_7);
       }
     }
-    ibtn(gc, "fx", "Effects: shadow, outline, glow, neon and more", _cbfi6g_250);
-    function _cbfi6g_252(btn) {
-      function _cbfi6g_253(m) {
+    ibtn(gc, "fx", "Effects: shadow, outline, glow, neon and more", ibtn_fn_btn_5);
+    function ibtn_fn_btn_6(btn) {
+      function pop_for_fn_m_8(m) {
         let one;
-        one = ((list.length === 1)) ? e : Object.assign(bboxOf(list), {rot: 0});
-        function _cbfi6g_254(f) {
+        one = (list.length === 1) ? e : Object.assign(bboxOf(list), {rot: 0});
+        function each_f_2(f) {
           let r, i;
-          r = el("div", "row", ((("<label>" + f[1])) + "</label>"));
+          r = el("div", "row", (("<label>" + f[1]) + "</label>"));
           i = el("input");
           i.type = "number";
           i.value = Math.round((((one[f[0]] || 0)) * 10)) / 10;
-          function _cbfi6g_255() {
+          function on_change_5() {
             if (list.length === 1) {
               e[f[0]] = +i.value;
-              if (((e.type === "text")) && ((f[0] === "h"))) {
+              if ((e.type === "text") && (f[0] === "h")) {
                 e.h = measureOf(e);
               }
               redrawOne(e);
@@ -3179,101 +3191,101 @@
               commit();
             }
           }
-          i.addEventListener("change", _cbfi6g_255);
-          if (((((list.length > 1)) && ((f[0] !== "x")))) && ((f[0] !== "y"))) {
+          i.addEventListener("change", on_change_5);
+          if (((list.length > 1) && (f[0] !== "x")) && (f[0] !== "y")) {
             i.disabled = true;
           }
           r.appendChild(i);
           m.appendChild(r);
         }
-        [["x", "X"], ["y", "Y"], ["w", "Width"], ["h", "Height"], ["rot", "Rotate"]].forEach(_cbfi6g_254);
+        [["x", "X"], ["y", "Y"], ["w", "Width"], ["h", "Height"], ["rot", "Rotate"]].forEach(each_f_2);
       }
-      popFor(btn, _cbfi6g_253);
+      popFor(btn, pop_for_fn_m_8);
     }
-    ibtn(gc, "pos", "Position and size", _cbfi6g_252);
-    function _cbfi6g_256(btn) {
-      function _cbfi6g_257() {
+    ibtn(gc, "pos", "Position and size", ibtn_fn_btn_6);
+    function ibtn_fn_btn_7(btn) {
+      function fn_20() {
         alignTo("l");
       }
-      function _cbfi6g_258() {
+      function fn_21() {
         alignTo("c");
       }
-      function _cbfi6g_259() {
+      function fn_22() {
         alignTo("r");
       }
-      function _cbfi6g_260() {
+      function fn_23() {
         alignTo("t");
       }
-      function _cbfi6g_261() {
+      function fn_24() {
         alignTo("m");
       }
-      function _cbfi6g_262() {
+      function fn_25() {
         alignTo("b");
       }
-      menuFor(btn, [{label: "Left", icon: "alignL", run: _cbfi6g_257}, {label: "Center", icon: "alignC", run: _cbfi6g_258}, {label: "Right", icon: "alignR", run: _cbfi6g_259}, "-", {label: "Top", icon: "up", run: _cbfi6g_260}, {label: "Middle", icon: "pos", run: _cbfi6g_261}, {label: "Bottom", icon: "down", run: _cbfi6g_262}]);
+      menuFor(btn, [{label: "Left", icon: "alignL", run: fn_20}, {label: "Center", icon: "alignC", run: fn_21}, {label: "Right", icon: "alignR", run: fn_22}, "-", {label: "Top", icon: "up", run: fn_23}, {label: "Middle", icon: "pos", run: fn_24}, {label: "Bottom", icon: "down", run: fn_25}]);
     }
-    ibtn(gc, "align", "Align to the page", _cbfi6g_256);
-    function _cbfi6g_263(btn) {
-      function _cbfi6g_264() {
+    ibtn(gc, "align", "Align to the page", ibtn_fn_btn_7);
+    function ibtn_fn_btn_8(btn) {
+      function fn_26() {
         order("front");
       }
-      function _cbfi6g_265() {
+      function fn_27() {
         order("up");
       }
-      function _cbfi6g_266() {
+      function fn_28() {
         order("down");
       }
-      function _cbfi6g_267() {
+      function fn_29() {
         order("back");
       }
-      menuFor(btn, [{label: "Bring to front", icon: "front", run: _cbfi6g_264}, {label: "Bring forward", icon: "up", run: _cbfi6g_265}, {label: "Send backward", icon: "down", run: _cbfi6g_266}, {label: "Send to back", icon: "back", run: _cbfi6g_267}]);
+      menuFor(btn, [{label: "Bring to front", icon: "front", run: fn_26}, {label: "Bring forward", icon: "up", run: fn_27}, {label: "Send backward", icon: "down", run: fn_28}, {label: "Send to back", icon: "back", run: fn_29}]);
     }
-    ibtn(gc, "layers", "Order", _cbfi6g_263);
+    ibtn(gc, "layers", "Order", ibtn_fn_btn_8);
     gd = grp();
-    function _cbfi6g_268(x) {
-      return ((x.type === "text")) && ((!x.kd));
+    function any_x_2(x) {
+      return (x.type === "text") && (!x.kd);
     }
-    if (list.some(_cbfi6g_268)) {
-      function _cbfi6g_269() {
+    if (list.some(any_x_2)) {
+      function ibtn_fn_10() {
         if (window.PallyTextPath) {
-          function _cbfi6g_270(x) {
+          function keep_x_6(x) {
             return x.type === "text";
           }
-          PallyTextPath.convert(list.filter(_cbfi6g_270));
+          PallyTextPath.convert(list.filter(keep_x_6));
         } else {
           toast("Text to path is not loaded.");
         }
       }
-      ibtn(gd, "spline", "Turn the text into a path (the letters become the parts of one path)", _cbfi6g_269);
+      ibtn(gd, "spline", "Turn the text into a path (the letters become the parts of one path)", ibtn_fn_10);
     }
-    if (((list.length === 1)) && ((list[0].shape === "compound"))) {
+    if ((list.length === 1) && (list[0].shape === "compound")) {
       ibtn(gd, "ungroup", "Release the combined path into separate paths", releaseCompound);
     }
     if (list.length > 1) {
       ibtn(gd, "group", "Group (Ctrl+G)", group);
     }
-    function _cbfi6g_271(x) {
+    function any_x_3(x) {
       return x.g;
     }
-    if (list.some(_cbfi6g_271)) {
+    if (list.some(any_x_3)) {
       ibtn(gd, "ungroup", "Ungroup (Ctrl+Shift+G)", ungroup);
     }
     ibtn(gd, "copy", "Duplicate (Ctrl+D)", dup);
-    function _cbfi6g_272(x) {
+    function all_x_3(x) {
       return x.locked;
     }
-    function _cbfi6g_273(x) {
+    function all_x_4(x) {
       return x.locked;
     }
-    ibtn(gd, (list.every(_cbfi6g_272) ? "lock" : "unlock"), "Lock", toggleLock, list.every(_cbfi6g_273));
+    ibtn(gd, (list.every(all_x_3) ? "lock" : "unlock"), "Lock", toggleLock, list.every(all_x_4));
     ibtn(gd, "trash", "Delete", del_);
   }
   function removeBg() {
     let e;
-    function _cbfi6g_274(x) {
+    function keep_x_7(x) {
       return x.type === "image";
     }
-    e = selEls().filter(_cbfi6g_274)[0];
+    e = selEls().filter(keep_x_7)[0];
     if (!e) {
       return;
     }
@@ -3281,7 +3293,7 @@
       toast("The background remover is not loaded.");
       return;
     }
-    function _cbfi6g_275(url) {
+    function open_fn_url(url) {
       let id, keep;
       id = PL.uid();
       IMG[id] = url;
@@ -3296,14 +3308,14 @@
       commit();
       toast("Background removed! Use the arrow button to bring the original back.");
     }
-    PallyBG.open(imgSrc(e), _cbfi6g_275);
+    PallyBG.open(imgSrc(e), open_fn_url);
   }
   function restoreOriginal() {
     let e;
-    function _cbfi6g_276(x) {
-      return ((x.type === "image")) && x.orig;
+    function keep_x_8(x) {
+      return (x.type === "image") && x.orig;
     }
-    e = selEls().filter(_cbfi6g_276)[0];
+    e = selEls().filter(keep_x_8)[0];
     if (!e) {
       return;
     }
@@ -3327,14 +3339,14 @@
   }
   function gnorm(g) {
     let s;
-    if (g && ((g.kind === "pattern"))) {
+    if (g && (g.kind === "pattern")) {
       return g;
     }
     s = PL.gradStops(g);
-    function _cbfi6g_277(x) {
+    function map_x_3(x) {
       return [x[0], x[1]];
     }
-    g.stops = s.map(_cbfi6g_277);
+    g.stops = s.map(map_x_3);
     g.c1 = s[0][1];
     g.c2 = s[(s.length - 1)][1];
     return g;
@@ -3345,7 +3357,7 @@
     return {x0: l[0], y0: l[1], x1: l[2], y1: l[3]};
   }
   function gensure(g, e) {
-    if (((!g.p0)) || ((!g.p1))) {
+    if ((!g.p0) || (!g.p1)) {
       if (g.kind === "radial") {
         var G = PL.radialGeo({}, e.w, e.h);
         g.p0 = [(G.cx / e.w), (G.cy / e.h)];
@@ -3361,43 +3373,43 @@
   function gangle(g, e) {
     let l, a;
     l = gline(g, e);
-    a = ((Math.atan2((l.x1 - l.x0), (-((l.y1 - l.y0)))) * 180)) / Math.PI;
-    return Math.round((((((a % 360)) + 360)) % 360));
+    a = (Math.atan2((l.x1 - l.x0), (-((l.y1 - l.y0)))) * 180) / Math.PI;
+    return Math.round(((((a % 360) + 360)) % 360));
   }
   function toPage(e, lx, ly) {
     let a, c, s, dx, dy;
     a = rad((e.rot || 0));
     c = Math.cos(a);
     s = Math.sin(a);
-    dx = lx - ((e.w / 2));
-    dy = ly - ((e.h / 2));
-    return {x: (((((e.x + ((e.w / 2)))) + ((dx * c)))) - ((dy * s))), y: (((((e.y + ((e.h / 2)))) + ((dx * s)))) + ((dy * c)))};
+    dx = lx - (e.w / 2);
+    dy = ly - (e.h / 2);
+    return {x: (((e.x + (e.w / 2)) + (dx * c)) - (dy * s)), y: (((e.y + (e.h / 2)) + (dx * s)) + (dy * c))};
   }
   function toLocal(e, p) {
     let a, c, s, dx, dy;
     a = rad((e.rot || 0));
     c = Math.cos(a);
     s = Math.sin(a);
-    dx = p.x - ((e.x + ((e.w / 2))));
-    dy = p.y - ((e.y + ((e.h / 2))));
-    return {x: (((((dx * c)) + ((dy * s)))) + ((e.w / 2))), y: (((((((-dx)) * s)) + ((dy * c)))) + ((e.h / 2)))};
+    dx = p.x - ((e.x + (e.w / 2)));
+    dy = p.y - ((e.y + (e.h / 2)));
+    return {x: (((dx * c) + (dy * s)) + (e.w / 2)), y: ((((-dx) * s) + (dy * c)) + (e.h / 2))};
   }
   function gcolorAt(g, t) {
     let st, i, a, b, k, A, B;
     st = PL.gradStops(g);
     i = 0;
-    while (((i < ((st.length - 2)))) && ((st[(i + 1)][0] < t))) {
+    while ((i < (st.length - 2)) && (st[(i + 1)][0] < t)) {
       i += 1;
     }
     a = st[i];
     b = st[(i + 1)];
-    k = ((b[0] === a[0])) ? 0 : clamp((((t - a[0])) / ((b[0] - a[0]))), 0, 1);
+    k = (b[0] === a[0]) ? 0 : clamp((((t - a[0])) / ((b[0] - a[0]))), 0, 1);
     A = PallyPicker.hexToRgb(a[1]) || [0, 0, 0];
     B = PallyPicker.hexToRgb(b[1]) || [0, 0, 0];
-    function _cbfi6g_278(n) {
-      return (("0" + Math.round((A[n] + ((((B[n] - A[n])) * k)))).toString(16))).slice((-2));
+    function map_n_2(n) {
+      return (("0" + Math.round((A[n] + (((B[n] - A[n])) * k))).toString(16))).slice((-2));
     }
-    return "#" + [0, 1, 2].map(_cbfi6g_278).join("");
+    return "#" + [0, 1, 2].map(map_n_2).join("");
   }
   function gapply(g, live) {
     let e, o;
@@ -3415,20 +3427,20 @@
   function drawGradNodes() {
     let o, ge, e, g, l, A, B, box, ns, svg, mk, radial, rr, bl, ux, uy, deg, hit;
     o = $("over");
-    function _cbfi6g_279(n) {
+    function each_n_2(n) {
       n.remove();
     }
-    [].slice.call(o.querySelectorAll(".gedit")).forEach(_cbfi6g_279);
+    [].slice.call(o.querySelectorAll(".gedit")).forEach(each_n_2);
     ge = gradEdit;
     if (!ge) {
       return;
     }
     e = E(ge.id);
-    if (((((((((!e)) || ((sel.length !== 1)))) || ((sel[0] !== e.id)))) || e.hidden)) || e.locked) {
+    if (((((!e) || (sel.length !== 1)) || (sel[0] !== e.id)) || e.hidden) || e.locked) {
       return;
     }
     g = e[ge.key];
-    if (((((!g)) || ((((typeof g)) !== "object")))) || ((g.kind === "pattern"))) {
+    if (((!g) || ((typeof g) !== "object")) || (g.kind === "pattern")) {
       return;
     }
     g = gcopy(g);
@@ -3441,7 +3453,7 @@
     ns = "http://www.w3.org/2000/svg";
     svg = document.createElementNS(ns, "svg");
     svg.setAttribute("class", "gsvg");
-    function _cbfi6g_280(cls, w) {
+    function fn_cls(cls, w) {
       let ln;
       ln = document.createElementNS(ns, "line");
       ln.setAttribute("x1", (A.x * Z));
@@ -3455,22 +3467,22 @@
       svg.appendChild(ln);
       return ln;
     }
-    mk = _cbfi6g_280;
+    mk = fn_cls;
     radial = g.kind === "radial";
-    rr = ((g.rr > 0)) ? g.rr : 1;
+    rr = (g.rr > 0) ? g.rr : 1;
     bl = Math.hypot((B.x - A.x), (B.y - A.y)) || 1;
     ux = ((B.x - A.x)) / bl;
     uy = ((B.y - A.y)) / bl;
-    deg = ((Math.atan2((B.y - A.y), (B.x - A.x)) * 180)) / Math.PI;
+    deg = (Math.atan2((B.y - A.y), (B.x - A.x)) * 180) / Math.PI;
     if (radial) {
-      function _cbfi6g_281(cls, w) {
+      function fn_cls_2(cls, w) {
         let en;
         en = document.createElementNS(ns, "ellipse");
         en.setAttribute("cx", (A.x * Z));
         en.setAttribute("cy", (A.y * Z));
         en.setAttribute("rx", (bl * Z));
-        en.setAttribute("ry", (((bl * rr)) * Z));
-        en.setAttribute("transform", ((((((((((("rotate(" + deg)) + " ")) + ((A.x * Z)))) + " ")) + ((A.y * Z)))) + ")"));
+        en.setAttribute("ry", ((bl * rr) * Z));
+        en.setAttribute("transform", (((((("rotate(" + deg) + " ") + (A.x * Z)) + " ") + (A.y * Z)) + ")"));
         en.setAttribute("class", cls);
         en.setAttribute("fill", "none");
         if (w) {
@@ -3478,7 +3490,7 @@
         }
         svg.appendChild(en);
       }
-      var elp = _cbfi6g_281;
+      var elp = fn_cls_2;
       elp("gl-dark", 4);
       elp("gl-light", 2);
     }
@@ -3487,38 +3499,38 @@
     hit = mk("gl-hit", 18);
     box.appendChild(svg);
     if (radial) {
-      var Pr = {x: (A.x - ((((uy * bl)) * rr))), y: (A.y + ((((ux * bl)) * rr)))};
+      var Pr = {x: (A.x - ((uy * bl) * rr)), y: (A.y + ((ux * bl) * rr))};
       var rn = el("div", "gn gr");
-      rn.style.left = ((Pr.x * Z)) + "px";
-      rn.style.top = ((Pr.y * Z)) + "px";
+      rn.style.left = (Pr.x * Z) + "px";
+      rn.style.top = (Pr.y * Z) + "px";
       rn.title = "Drag to make the circle taller or flatter";
-      function _cbfi6g_282(ev) {
+      function on_pointerdown_2(ev) {
         let w;
         ev.preventDefault();
         ev.stopPropagation();
         w = gcopy(g);
-        function _cbfi6g_283(m) {
+        function drag_fn_m_6(m) {
           let p1, dd;
           p1 = pt(m);
-          dd = Math.abs((((((p1.x - A.x)) * ((-uy)))) + ((((p1.y - A.y)) * ux))));
+          dd = Math.abs(((((p1.x - A.x)) * (-uy)) + (((p1.y - A.y)) * ux)));
           w.rr = +clamp((dd / bl), 0.05, 6).toFixed(3);
           if (Math.abs((w.rr - 1)) < 0.03) {
             w.rr = 1;
           }
           gapply(w, true);
         }
-        function _cbfi6g_284() {
+        function drag_fn_7() {
           gapply(w, false);
           if (gradRefresh) {
             gradRefresh();
           }
         }
-        drag(_cbfi6g_283, _cbfi6g_284);
+        drag(drag_fn_m_6, drag_fn_7);
       }
-      rn.addEventListener("pointerdown", _cbfi6g_282);
+      rn.addEventListener("pointerdown", on_pointerdown_2);
       box.appendChild(rn);
     }
-    function _cbfi6g_285(ev) {
+    function on_pointerdown_3(ev) {
       let w, p, t, col, at;
       ev.preventDefault();
       ev.stopPropagation();
@@ -3526,55 +3538,55 @@
       p = toLocal(e, pt(ev));
       var ux = l.x1 - l.x0;
       var uy = l.y1 - l.y0;
-      t = clamp((((((((p.x - l.x0)) * ux)) + ((((p.y - l.y0)) * uy)))) / ((((((ux * ux)) + ((uy * uy)))) || 1))), 0.03, 0.97);
+      t = clamp(((((((p.x - l.x0)) * ux) + (((p.y - l.y0)) * uy))) / ((((ux * ux) + (uy * uy)) || 1))), 0.03, 0.97);
       col = gcolorAt(w, t);
       at = 0;
-      while (((at < w.stops.length)) && ((w.stops[at][0] < t))) {
+      while ((at < w.stops.length) && (w.stops[at][0] < t)) {
         at += 1;
       }
       w.stops.splice(at, 0, [(+t.toFixed(3)), col]);
       gnorm(w);
       gapply(w, false);
     }
-    hit.addEventListener("pointerdown", _cbfi6g_285);
-    function _cbfi6g_286(s, i) {
+    hit.addEventListener("pointerdown", on_pointerdown_3);
+    function each_s_2(s, i) {
       let P, end, n;
-      P = {x: (A.x + ((((B.x - A.x)) * s[0]))), y: (A.y + ((((B.y - A.y)) * s[0])))};
-      end = ((i === 0)) || ((i === ((g.stops.length - 1))));
+      P = {x: (A.x + (((B.x - A.x)) * s[0])), y: (A.y + (((B.y - A.y)) * s[0]))};
+      end = (i === 0) || (i === (g.stops.length - 1));
       n = el("div", ("gn" + ((end ? " end" : ""))));
-      n.style.left = ((P.x * Z)) + "px";
-      n.style.top = ((P.y * Z)) + "px";
+      n.style.left = (P.x * Z) + "px";
+      n.style.top = (P.y * Z) + "px";
       n.style.background = s[1];
       n.dataset.i = i;
-      n.title = end ? ((((g.kind === "radial")) ? ((((i === 0)) ? "Drag to move the center, click to change the color" : "Drag to change the size and turn the circle, click to change the color")) : "Drag to angle the gradient or move it farther away, click to change the color")) : "Drag along the line, click to change the color, double-click to remove";
-      function _cbfi6g_287(ev) {
+      n.title = end ? (((g.kind === "radial") ? (((i === 0) ? "Drag to move the center, click to change the color" : "Drag to change the size and turn the circle, click to change the color")) : "Drag to angle the gradient or move it farther away, click to change the color")) : "Drag along the line, click to change the color, double-click to remove";
+      function on_pointerdown_4(ev) {
         let w, p0, moved, lo, hi;
         ev.preventDefault();
         ev.stopPropagation();
         w = gcopy(g);
         p0 = pt(ev);
         moved = false;
-        lo = ((i > 0)) ? ((w.stops[(i - 1)][0] + 0.01)) : 0;
-        hi = ((i < ((w.stops.length - 1)))) ? ((w.stops[(i + 1)][0] - 0.01)) : 1;
-        function _cbfi6g_288(m) {
+        lo = (i > 0) ? (w.stops[(i - 1)][0] + 0.01) : 0;
+        hi = (i < (w.stops.length - 1)) ? (w.stops[(i + 1)][0] - 0.01) : 1;
+        function drag_fn_m_7(m) {
           let p1, q;
           p1 = pt(m);
-          if (((((Math.abs((p1.x - p0.x)) + Math.abs((p1.y - p0.y)))) < ((3 / Z)))) && ((!moved))) {
+          if (((Math.abs((p1.x - p0.x)) + Math.abs((p1.y - p0.y))) < (3 / Z)) && (!moved)) {
             return;
           }
           moved = true;
           q = toLocal(e, p1);
           if (end) {
-            var other = ((i === 0)) ? {x: l.x1, y: l.y1} : {x: l.x0, y: l.y0};
+            var other = (i === 0) ? {x: l.x1, y: l.y1} : {x: l.x0, y: l.y0};
             if (m.shiftKey) {
               var dx = q.x - other.x;
               var dy = q.y - other.y;
-              var r = Math.sqrt((((dx * dx)) + ((dy * dy))));
-              var an = ((Math.round((Math.atan2(dy, dx) / ((Math.PI / 12)))) * Math.PI)) / 12;
-              q = {x: (other.x + ((Math.cos(an) * r))), y: (other.y + ((Math.sin(an) * r)))};
+              var r = Math.sqrt(((dx * dx) + (dy * dy)));
+              var an = (Math.round((Math.atan2(dy, dx) / ((Math.PI / 12)))) * Math.PI) / 12;
+              q = {x: (other.x + (Math.cos(an) * r)), y: (other.y + (Math.sin(an) * r))};
             }
             var f = [(q.x / e.w), (q.y / e.h)];
-            if (((g.kind === "radial")) && ((i === 0))) {
+            if ((g.kind === "radial") && (i === 0)) {
               w.p0 = f;
               w.p1 = [(g.p1[0] + ((f[0] - g.p0[0]))), (g.p1[1] + ((f[1] - g.p0[1])))];
             } else if (i === 0) {
@@ -3583,15 +3595,15 @@
               w.p1 = f;
             }
             var L2 = gline(w, e);
-            w.a = Math.round((((((((((Math.atan2((L2.x1 - L2.x0), (-((L2.y1 - L2.y0)))) * 180)) / Math.PI)) % 360)) + 360)) % 360));
+            w.a = Math.round(((((((Math.atan2((L2.x1 - L2.x0), (-((L2.y1 - L2.y0)))) * 180) / Math.PI) % 360) + 360)) % 360));
           } else {
             var ux = l.x1 - l.x0;
             var uy = l.y1 - l.y0;
-            w.stops[i][0] = +clamp((((((((q.x - l.x0)) * ux)) + ((((q.y - l.y0)) * uy)))) / ((((((ux * ux)) + ((uy * uy)))) || 1))), lo, hi).toFixed(3);
+            w.stops[i][0] = +clamp(((((((q.x - l.x0)) * ux) + (((q.y - l.y0)) * uy))) / ((((ux * ux) + (uy * uy)) || 1))), lo, hi).toFixed(3);
           }
           gapply(w, true);
         }
-        function _cbfi6g_289() {
+        function drag_fn_8() {
           let nn, pm;
           if (moved) {
             gapply(w, false);
@@ -3602,11 +3614,11 @@
             }
             return;
           }
-          nn = $("over").querySelector((((".gn[data-i=\"" + i)) + "\"]"));
+          nn = $("over").querySelector(((".gn[data-i=\"" + i) + "\"]"));
           if (!nn) {
             return;
           }
-          function _cbfi6g_290(v, ok) {
+          function color_dialog_fn_v_3(v, ok) {
             w.stops[i][1] = v;
             gnorm(w);
             gapply(w, (!ok));
@@ -3614,12 +3626,12 @@
               gradRefresh();
             }
           }
-          pm = colorDialog(w.stops[i][1], _cbfi6g_290, "Stop color", nn);
+          pm = colorDialog(w.stops[i][1], color_dialog_fn_v_3, "Stop color", nn);
           if (!end) {
             var rm = el("button", "btn", "Remove this stop");
             rm.type = "button";
             rm.style.marginTop = "10px";
-            function _cbfi6g_291() {
+            function on_click_11() {
               w.stops.splice(i, 1);
               gnorm(w);
               closeColorPop();
@@ -3628,14 +3640,14 @@
                 gradRefresh();
               }
             }
-            rm.addEventListener("click", _cbfi6g_291);
+            rm.addEventListener("click", on_click_11);
             pm.appendChild(rm);
           }
         }
-        drag(_cbfi6g_288, _cbfi6g_289);
+        drag(drag_fn_m_7, drag_fn_8);
       }
-      n.addEventListener("pointerdown", _cbfi6g_287);
-      function _cbfi6g_292(ev) {
+      n.addEventListener("pointerdown", on_pointerdown_4);
+      function on_dblclick_2(ev) {
         let w;
         if (end) {
           return;
@@ -3649,23 +3661,23 @@
           gradRefresh();
         }
       }
-      n.addEventListener("dblclick", _cbfi6g_292);
+      n.addEventListener("dblclick", on_dblclick_2);
       box.appendChild(n);
     }
-    g.stops.forEach(_cbfi6g_286);
+    g.stops.forEach(each_s_2);
     o.appendChild(box);
   }
   gradRefresh = null;
   PAT = {stripes: {name: "Stripes", tw: 18, th: 18, rot: 45}, dots: {name: "Dots", tw: 20, th: 20, rot: 0}, grid: {name: "Grid", tw: 24, th: 24, rot: 0}};
   function patTile(pp, tw, th) {
     let c1, c2, none, line;
-    function _cbfi6g_293(a, w) {
+    function fn_a(a, w) {
       return {a: a, c1: c1, c2: none, stops: [[0, c1], [w, c2], [w, none], [1, none]]};
     }
     c1 = pp.c1 || "#ff8a1f";
-    c2 = pp.grad ? ((pp.c2 || "#7c5cff")) : c1;
+    c2 = pp.grad ? (pp.c2 || "#7c5cff") : c1;
     none = "rgba(0,0,0,0)";
-    line = _cbfi6g_293;
+    line = fn_a;
     var out;
     if (pp.name === "dots") {
       out = [{kind: "radial", a: 135, c1: c1, c2: none, rr: 1, p0: [0.5, 0.5], p1: [0.8, 0.5], stops: [[0, c1], [0.94, c2], [1, none]]}];
@@ -3674,7 +3686,7 @@
     } else {
       out = [line(90, 0.5)];
     }
-    if (pp.bg && ((pp.bg !== "none"))) {
+    if (pp.bg && (pp.bg !== "none")) {
       out.push(pp.bg);
     }
     return out;
@@ -3691,27 +3703,27 @@
     if (!g) {
       return "#ff8a1f";
     }
-    if (((typeof g)) === "string") {
+    if ((typeof g) === "string") {
       return g;
     }
     if (g.kind === "pattern") {
-      return ((g.pp && g.pp.c1)) || "#ff8a1f";
+      return (g.pp && g.pp.c1) || "#ff8a1f";
     }
     return g.c1 || "#ff8a1f";
   }
   function kindButtons(m, c, on, key, e0) {
     let row, cur0;
     row = el("div", "gkind");
-    cur0 = ((c.kind === "pattern")) ? "pattern" : ((((c.kind === "radial")) ? "radial" : "linear"));
-    function _cbfi6g_294(k) {
+    cur0 = (c.kind === "pattern") ? "pattern" : (((c.kind === "radial") ? "radial" : "linear"));
+    function each_k_12(k) {
       let b;
-      b = el("button", (((cur0 === k[0])) ? "on" : ""), (((((ico(k[2]) + "<span>")) + k[1])) + "</span>"));
+      b = el("button", ((cur0 === k[0]) ? "on" : ""), (((ico(k[2]) + "<span>") + k[1]) + "</span>"));
       b.type = "button";
-      function _cbfi6g_295() {
+      function on_click_12() {
         let ee, cur, kind, col;
-        ee = e0 ? ((E(e0.id) || e0)) : null;
-        cur = ((((ee && ((((typeof ee[key])) === "object")))) && ee[key])) ? gcopy(ee[key]) : gcopy(c);
-        kind = ((cur.kind === "pattern")) ? "pattern" : ((((cur.kind === "radial")) ? "radial" : "linear"));
+        ee = e0 ? (E(e0.id) || e0) : null;
+        cur = ((ee && ((typeof ee[key]) === "object")) && ee[key]) ? gcopy(ee[key]) : gcopy(c);
+        kind = (cur.kind === "pattern") ? "pattern" : (((cur.kind === "radial") ? "radial" : "linear"));
         if (kind === k[0]) {
           return;
         }
@@ -3748,15 +3760,15 @@
         m.textContent = "";
         gradRows(m, nxt, on, key);
       }
-      b.addEventListener("click", _cbfi6g_295);
+      b.addEventListener("click", on_click_12);
       row.appendChild(b);
     }
-    [["linear", "Linear", "gradlinear"], ["radial", "Radial", "gradradial"], ["pattern", "Pattern", "gradpattern"]].forEach(_cbfi6g_294);
+    [["linear", "Linear", "gradlinear"], ["radial", "Radial", "gradradial"], ["pattern", "Pattern", "gradpattern"]].forEach(each_k_12);
     return row;
   }
   function patternRows(m, c, on, key, e0) {
     let pp, apply;
-    function _cbfi6g_296(ok, redo) {
+    function fn_ok_7(ok, redo) {
       if (pp) {
         c.tile = patTile(pp, c.tw, c.th);
       }
@@ -3768,15 +3780,15 @@
       }
     }
     pp = c.pp;
-    apply = _cbfi6g_296;
+    apply = fn_ok_7;
     m.appendChild(kindButtons(m, c, on, key, e0));
     if (pp) {
       var pr = el("div", "gkind");
-      function _cbfi6g_297(k) {
+      function each_k_13(k) {
         let b;
-        b = el("button", (((pp.name === k)) ? "on" : ""), ((("<span>" + PAT[k].name)) + "</span>"));
+        b = el("button", ((pp.name === k) ? "on" : ""), (("<span>" + PAT[k].name) + "</span>"));
         b.type = "button";
-        function _cbfi6g_298() {
+        function on_click_13() {
           let P0;
           P0 = PAT[k];
           pp.name = k;
@@ -3785,51 +3797,51 @@
           c.rot = P0.rot;
           apply(false, true);
         }
-        b.addEventListener("click", _cbfi6g_298);
+        b.addEventListener("click", on_click_13);
         pr.appendChild(b);
       }
-      Object.keys(PAT).forEach(_cbfi6g_297);
+      Object.keys(PAT).forEach(each_k_13);
       m.appendChild(pr);
-      function _cbfi6g_299(label, prop) {
+      function fn_label(label, prop) {
         let r, b;
         r = el("div", "row gs");
         b = el("button", "cswatch");
         b.type = "button";
-        b.style.background = ((pp[prop] === "none")) ? "transparent" : pp[prop];
+        b.style.background = (pp[prop] === "none") ? "transparent" : pp[prop];
         b.title = label;
-        function _cbfi6g_300() {
+        function on_click_14() {
           let pm;
-          function _cbfi6g_301(v, ok) {
+          function color_dialog_fn_v_4(v, ok) {
             pp[prop] = v;
             b.style.background = window.PallyPicker ? PallyPicker.paint(v) : v;
             apply((!ok));
           }
-          pm = colorDialog((((pp[prop] === "none")) ? "#ffffff" : pp[prop]), _cbfi6g_301, label, b);
+          pm = colorDialog(((pp[prop] === "none") ? "#ffffff" : pp[prop]), color_dialog_fn_v_4, label, b);
         }
-        b.addEventListener("click", _cbfi6g_300);
+        b.addEventListener("click", on_click_14);
         r.appendChild(b);
         r.appendChild(el("span", "gpos", label));
         if (prop === "bg") {
           var nb = el("button", "btn", "None");
           nb.type = "button";
-          function _cbfi6g_302() {
+          function on_click_15() {
             pp.bg = "none";
             apply(false, true);
           }
-          nb.addEventListener("click", _cbfi6g_302);
+          nb.addEventListener("click", on_click_15);
           r.appendChild(nb);
         }
         m.appendChild(r);
       }
-      var sw = _cbfi6g_299;
+      var sw = fn_label;
       sw("Pattern color", "c1");
       var g = el("label", "row gs");
-      g.innerHTML = (("<input type=\"checkbox\"" + ((pp.grad ? " checked" : "")))) + "><span class=\"gpos\">Gradient</span>";
-      function _cbfi6g_303(ev) {
+      g.innerHTML = ("<input type=\"checkbox\"" + ((pp.grad ? " checked" : ""))) + "><span class=\"gpos\">Gradient</span>";
+      function on_change_6(ev) {
         pp.grad = ev.target.checked;
         apply(false, true);
       }
-      g.querySelector("input").addEventListener("change", _cbfi6g_303);
+      g.querySelector("input").addEventListener("change", on_change_6);
       m.appendChild(g);
       if (pp.grad) {
         sw("Gradient end", "c2");
@@ -3838,34 +3850,34 @@
     } else {
       m.appendChild(el("p", "ghint", "This pattern came from a style, so its tile is shown as it is. Pick Stripes, Dots or Grid above to make your own!"));
     }
-    function _cbfi6g_304(v, ok) {
+    function slider_fn_v_10(v, ok) {
       c.tw = v;
       apply(ok);
     }
-    slider(m, "Tile width", 4, 200, 1, Math.round(c.tw), _cbfi6g_304);
-    function _cbfi6g_305(v, ok) {
+    slider(m, "Tile width", 4, 200, 1, Math.round(c.tw), slider_fn_v_10);
+    function slider_fn_v_11(v, ok) {
       c.th = v;
       apply(ok);
     }
-    slider(m, "Tile height", 4, 200, 1, Math.round(c.th), _cbfi6g_305);
-    function _cbfi6g_306(v, ok) {
+    slider(m, "Tile height", 4, 200, 1, Math.round(c.th), slider_fn_v_11);
+    function slider_fn_v_12(v, ok) {
       c.rot = v;
       apply(ok);
     }
-    function _cbfi6g_307(v) {
+    function slider_fn_v_13(v) {
       return v + "°";
     }
-    slider(m, "Turn", 0, 180, 1, Math.round((c.rot || 0)), _cbfi6g_306, _cbfi6g_307);
-    function _cbfi6g_308(v, ok) {
+    slider(m, "Turn", 0, 180, 1, Math.round((c.rot || 0)), slider_fn_v_12, slider_fn_v_13);
+    function slider_fn_v_14(v, ok) {
       c.ox = v;
       apply(ok);
     }
-    slider(m, "Move across", 0, 200, 1, Math.round((c.ox || 0)), _cbfi6g_308);
-    function _cbfi6g_309(v, ok) {
+    slider(m, "Move across", 0, 200, 1, Math.round((c.ox || 0)), slider_fn_v_14);
+    function slider_fn_v_15(v, ok) {
       c.oy = v;
       apply(ok);
     }
-    slider(m, "Move down", 0, 200, 1, Math.round((c.oy || 0)), _cbfi6g_309);
+    slider(m, "Move down", 0, 200, 1, Math.round((c.oy || 0)), slider_fn_v_15);
     apply(true);
   }
   function gradRows(m, c, on, key) {
@@ -3886,22 +3898,22 @@
     list = el("div", "gstops");
     tools = el("div", "gtools");
     m.appendChild(list);
-    function _cbfi6g_310(ok) {
+    function fn_ok_8(ok) {
       gnorm(c);
       on(gcopy(c), ok);
     }
-    apply = _cbfi6g_310;
-    function _cbfi6g_311() {
+    apply = fn_ok_8;
+    function fn_30() {
       let add, rev, rst;
       list.textContent = "";
-      c = ((((e0 && E(e0.id))) && ((((typeof E(e0.id)[key])) === "object")))) ? gcopy(E(e0.id)[key]) : c;
+      c = ((e0 && E(e0.id)) && ((typeof E(e0.id)[key]) === "object")) ? gcopy(E(e0.id)[key]) : c;
       gnorm(c);
       if (e0) {
         gensure(c, (E(e0.id) || e0));
       }
-      function _cbfi6g_312(s, i) {
+      function each_s_3(s, i) {
         let end, r, num, rm;
-        end = ((i === 0)) || ((i === ((c.stops.length - 1))));
+        end = (i === 0) || (i === (c.stops.length - 1));
         r = el("div", "row gs");
         var sw = el("button", "cswatch");
         num = el("input");
@@ -3910,63 +3922,63 @@
         sw.style.background = window.PallyPicker ? PallyPicker.paint(s[1]) : s[1];
         sw.dataset.v = s[1];
         sw.title = "Stop color";
-        function _cbfi6g_313() {
+        function on_click_16() {
           let pm;
-          if (colorPopEl && ((colorPopEl._for === sw))) {
+          if (colorPopEl && (colorPopEl._for === sw)) {
             closeColorPop();
             return;
           }
-          function _cbfi6g_314(v, ok) {
+          function color_dialog_fn_v_5(v, ok) {
             sw.dataset.v = v;
             sw.style.background = window.PallyPicker ? PallyPicker.paint(v) : v;
             c.stops[i][1] = v;
             apply(ok);
           }
-          pm = colorDialog(sw.dataset.v, _cbfi6g_314, ("Stop " + ((i + 1))), sw);
+          pm = colorDialog(sw.dataset.v, color_dialog_fn_v_5, ("Stop " + ((i + 1))), sw);
           pm._for = sw;
         }
-        sw.addEventListener("click", _cbfi6g_313);
+        sw.addEventListener("click", on_click_16);
         num.type = "number";
         num.min = 0;
         num.max = 100;
         num.value = Math.round((s[0] * 100));
         num.disabled = end;
         num.title = "Where along the line, in percent";
-        function _cbfi6g_315() {
+        function on_change_7() {
           let lo, hi;
-          lo = ((i > 0)) ? ((((c.stops[(i - 1)][0] * 100)) + 1)) : 0;
-          hi = ((i < ((c.stops.length - 1)))) ? ((((c.stops[(i + 1)][0] * 100)) - 1)) : 100;
-          c.stops[i][0] = clamp((((+num.value)) || 0), lo, hi) / 100;
+          lo = (i > 0) ? ((c.stops[(i - 1)][0] * 100) + 1) : 0;
+          hi = (i < (c.stops.length - 1)) ? ((c.stops[(i + 1)][0] * 100) - 1) : 100;
+          c.stops[i][0] = clamp(((+num.value) || 0), lo, hi) / 100;
           apply(true);
           build();
         }
-        num.addEventListener("change", _cbfi6g_315);
+        num.addEventListener("change", on_change_7);
         rm.type = "button";
         rm.title = "Remove this stop";
         rm.disabled = end;
-        function _cbfi6g_316() {
+        function on_click_17() {
           c.stops.splice(i, 1);
           apply(true);
           build();
         }
-        rm.addEventListener("click", _cbfi6g_316);
+        rm.addEventListener("click", on_click_17);
         r.appendChild(sw);
-        r.appendChild(el("span", "gpos", (end ? ((((c.kind === "radial")) ? ((((i === 0)) ? "Center" : "Edge")) : ((((i === 0)) ? "Start" : "End")))) : "Stop")));
+        r.appendChild(el("span", "gpos", (end ? (((c.kind === "radial") ? (((i === 0) ? "Center" : "Edge")) : (((i === 0) ? "Start" : "End")))) : "Stop")));
         r.appendChild(num);
         r.appendChild(el("span", "gpc", "%"));
         r.appendChild(rm);
         list.appendChild(r);
       }
-      c.stops.forEach(_cbfi6g_312);
+      c.stops.forEach(each_s_3);
       tools.textContent = "";
       add = el("button", "btn", "+ Add a stop");
       add.type = "button";
-      function _cbfi6g_317() {
+      function on_click_18() {
         let best, bi, t;
         best = 0;
         bi = 0;
-        for (var k = 0; k < ((c.stops.length - 1)); k += 1) {
-          if (((c.stops[(k + 1)][0] - c.stops[k][0])) > best) {
+        for (var k = 0; k < (c.stops.length - 1); k += 1) {
+          if ((c.stops[(k + 1)][0] - c.stops[k][0]) > best) {
             best = c.stops[(k + 1)][0] - c.stops[k][0];
             bi = k;
           }
@@ -3976,22 +3988,22 @@
         apply(true);
         build();
       }
-      add.addEventListener("click", _cbfi6g_317);
+      add.addEventListener("click", on_click_18);
       rev = el("button", "btn", "Reverse");
       rev.type = "button";
-      function _cbfi6g_318() {
-        function _cbfi6g_319(s) {
+      function on_click_19() {
+        function map_s(s) {
           return [(+((1 - s[0])).toFixed(3)), s[1]];
         }
-        c.stops = c.stops.map(_cbfi6g_319).reverse();
+        c.stops = c.stops.map(map_s).reverse();
         apply(true);
         build();
       }
-      rev.addEventListener("click", _cbfi6g_318);
+      rev.addEventListener("click", on_click_19);
       rst = el("button", "btn", "Reset line");
       rst.type = "button";
       rst.title = "Put the line back across the middle of the picture";
-      function _cbfi6g_320() {
+      function on_click_20() {
         delete c.p0;
         delete c.p1;
         if (e0) {
@@ -4000,37 +4012,37 @@
         apply(true);
         build();
       }
-      rst.addEventListener("click", _cbfi6g_320);
+      rst.addEventListener("click", on_click_20);
       tools.appendChild(add);
       tools.appendChild(rev);
       tools.appendChild(rst);
     }
-    build = _cbfi6g_311;
+    build = fn_30;
     build();
     m.appendChild(tools);
-    function _cbfi6g_321() {
+    function fn_31() {
       if (document.body.contains(m)) {
         build();
       }
     }
-    gradRefresh = _cbfi6g_321;
+    gradRefresh = fn_31;
     if (c.kind === "radial") {
-      function _cbfi6g_322(v, ok) {
+      function slider_fn_v_16(v, ok) {
         let ee;
         ee = E(e0.id) || e0;
-        c = ((((typeof ee[key])) === "object")) ? gcopy(ee[key]) : c;
+        c = ((typeof ee[key]) === "object") ? gcopy(ee[key]) : c;
         c.rr = v / 100;
         apply(ok);
       }
-      function _cbfi6g_323(v) {
+      function slider_fn_v_17(v) {
         return v + "%";
       }
-      slider(m, "Height", 5, 300, 5, Math.round((((((c.rr > 0)) ? c.rr : 1)) * 100)), _cbfi6g_322, _cbfi6g_323);
+      slider(m, "Height", 5, 300, 5, Math.round(((((c.rr > 0) ? c.rr : 1)) * 100)), slider_fn_v_16, slider_fn_v_17);
     } else {
-      function _cbfi6g_324(v, ok) {
+      function slider_fn_v_18(v, ok) {
         let ee, l, mx, my, len, r, dx, dy;
         ee = E(e0.id) || e0;
-        c = ((((typeof ee[key])) === "object")) ? gcopy(ee[key]) : c;
+        c = ((typeof ee[key]) === "object") ? gcopy(ee[key]) : c;
         gensure(c, ee);
         l = gline(c, ee);
         mx = ((l.x0 + l.x1)) / 2;
@@ -4038,25 +4050,25 @@
         len = Math.sqrt((Math.pow((l.x1 - l.x0), 2) + Math.pow((l.y1 - l.y0), 2))) / 2;
         r = rad(v);
         dx = Math.sin(r) * len;
-        dy = ((-Math.cos(r))) * len;
+        dy = (-Math.cos(r)) * len;
         c.p0 = [(((mx - dx)) / ee.w), (((my - dy)) / ee.h)];
         c.p1 = [(((mx + dx)) / ee.w), (((my + dy)) / ee.h)];
         c.a = v;
         apply(ok);
       }
-      function _cbfi6g_325(v) {
+      function slider_fn_v_19(v) {
         return v + "°";
       }
-      var ang = slider(m, "Angle", 0, 360, 5, (e0 ? gangle(c, (E(e0.id) || e0)) : c.a), _cbfi6g_324, _cbfi6g_325);
+      var ang = slider(m, "Angle", 0, 360, 5, (e0 ? gangle(c, (E(e0.id) || e0)) : c.a), slider_fn_v_18, slider_fn_v_19);
     }
-    m.appendChild(el("p", "ghint", (((c.kind === "radial")) ? "Drag the center dot to move it, the edge dot to resize or turn it, and the square to make it taller or flatter. Click the line to add a stop!" : "Drag the dots on the picture. Click the line to add a stop. Drag an end dot farther away to stretch the gradient, or hold Shift to snap its angle.")));
+    m.appendChild(el("p", "ghint", ((c.kind === "radial") ? "Drag the center dot to move it, the edge dot to resize or turn it, and the square to make it taller or flatter. Click the line to add a stop!" : "Drag the dots on the picture. Click the line to add a stop. Drag an end dot farther away to stretch the gradient, or hold Shift to snap its angle.")));
     sw = el("div", "swatches");
-    function _cbfi6g_326(g) {
+    function each_g(g) {
       let b;
       b = el("button");
       b.type = "button";
-      b.style.background = (((((((((("linear-gradient(" + g[2])) + "deg,")) + g[0])) + ",")) + g[1])) + ")";
-      function _cbfi6g_327() {
+      b.style.background = ((((("linear-gradient(" + g[2]) + "deg,") + g[0]) + ",") + g[1]) + ")";
+      function on_click_21() {
         c = {a: g[2], c1: g[0], c2: g[1], stops: [[0, g[0]], [1, g[1]]]};
         if (e0) {
           gensure(c, (E(e0.id) || e0));
@@ -4064,18 +4076,18 @@
         apply(true);
         build();
       }
-      b.addEventListener("click", _cbfi6g_327);
+      b.addEventListener("click", on_click_21);
       sw.appendChild(b);
     }
-    PL.GRADS.forEach(_cbfi6g_326);
+    PL.GRADS.forEach(each_g);
     rsw = el("div", "swatches");
-    function _cbfi6g_328(g) {
+    function each_g_2(g) {
       let b;
       b = el("button");
       b.type = "button";
       b.title = "Radial";
-      b.style.background = (((((("radial-gradient(circle," + g[0])) + ",")) + g[1])) + ")";
-      function _cbfi6g_329() {
+      b.style.background = ((("radial-gradient(circle," + g[0]) + ",") + g[1]) + ")";
+      function on_click_22() {
         c = {kind: "radial", rr: 1, a: g[2], c1: g[0], c2: g[1], stops: [[0, g[0]], [1, g[1]]]};
         if (e0) {
           gensure(c, (E(e0.id) || e0));
@@ -4084,10 +4096,10 @@
         m.textContent = "";
         gradRows(m, c, on, key);
       }
-      b.addEventListener("click", _cbfi6g_329);
+      b.addEventListener("click", on_click_22);
       rsw.appendChild(b);
     }
-    PL.GRADS.slice(0, 6).forEach(_cbfi6g_328);
+    PL.GRADS.slice(0, 6).forEach(each_g_2);
     m.appendChild(rsw);
     apply(true);
   }
@@ -4110,50 +4122,50 @@
     if (!p.els.length) {
       box.appendChild(el("p", "", "<span style=\"color:var(--dim)\">Nothing on this page yet.</span>"));
     }
-    function _cbfi6g_330(e) {
+    function each_e_18(e) {
       let r, th, nm, eye, lk;
-      r = el("div", ("layer" + ((((sel.indexOf(e.id) >= 0)) ? " on" : ""))));
-      th = el("span", "thumb", (((e.type === "text")) ? "T" : ((((e.type === "image")) ? "" : ""))));
-      if (((e.type === "image")) && IMG[e.img]) {
-        th.innerHTML = (("<img alt=\"\" src=\"" + IMG[e.img])) + "\" style=\"width:100%;height:100%;object-fit:cover;border-radius:6px\">";
+      r = el("div", ("layer" + (((sel.indexOf(e.id) >= 0) ? " on" : ""))));
+      th = el("span", "thumb", ((e.type === "text") ? "T" : (((e.type === "image") ? "" : ""))));
+      if ((e.type === "image") && IMG[e.img]) {
+        th.innerHTML = ("<img alt=\"\" src=\"" + IMG[e.img]) + "\" style=\"width:100%;height:100%;object-fit:cover;border-radius:6px\">";
       }
       if (e.type === "shape") {
-        th.innerHTML = (((((("<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\"><path d=\"" + PL.SHAPES[e.shape].d(20, 20, 4))) + "\" transform=\"translate(2 2)\" fill=\"")) + ((((((typeof e.fill)) === "string")) ? e.fill : ((((e.fill && e.fill.c1)) || "#7c5cff")))))) + "\"/></svg>";
+        th.innerHTML = ((("<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\"><path d=\"" + PL.SHAPES[e.shape].d(20, 20, 4)) + "\" transform=\"translate(2 2)\" fill=\"") + ((((typeof e.fill) === "string") ? e.fill : ((e.fill && e.fill.c1) || "#7c5cff")))) + "\"/></svg>";
       }
-      nm = el("span", "nm", esc((((e.type === "text")) ? e.text.slice(0, 28) : ((((e.type === "image")) ? "Picture" : ((((e.type === "chip")) ? ((e.name || "Chip")) : ((PL.SHAPES[e.shape] || {name: "Shape"})).name)))))));
-      function _cbfi6g_331(ev) {
+      nm = el("span", "nm", esc(((e.type === "text") ? e.text.slice(0, 28) : (((e.type === "image") ? "Picture" : (((e.type === "chip") ? (e.name || "Chip") : ((PL.SHAPES[e.shape] || {name: "Shape"})).name)))))));
+      function on_click_23(ev) {
         sel = ev.shiftKey ? sel.concat(e.id) : [e.id];
         drawSel();
         drawBar();
         renderLayers();
       }
-      nm.addEventListener("click", _cbfi6g_331);
+      nm.addEventListener("click", on_click_23);
       eye = el("button", "ib sm", ico((e.hidden ? "eyeoff" : "eye")));
       eye.type = "button";
       eye.title = "Show or hide";
-      function _cbfi6g_332() {
+      function on_click_24() {
         e.hidden = !e.hidden;
         drawPage();
         drawSel();
         renderLayers();
         commit();
       }
-      eye.addEventListener("click", _cbfi6g_332);
+      eye.addEventListener("click", on_click_24);
       lk = el("button", ("ib sm" + ((e.locked ? " on" : ""))), ico((e.locked ? "lock" : "unlock")));
       lk.type = "button";
       lk.title = "Lock";
-      function _cbfi6g_333() {
+      function on_click_25() {
         e.locked = !e.locked;
         drawPage();
         drawSel();
         renderLayers();
         commit();
       }
-      lk.addEventListener("click", _cbfi6g_333);
+      lk.addEventListener("click", on_click_25);
       r.append(th, nm, eye, lk);
       box.appendChild(r);
     }
-    p.els.slice().reverse().forEach(_cbfi6g_330);
+    p.els.slice().reverse().forEach(each_e_18);
   }
   thumbCache = {};
   async function drawPages() {
@@ -4161,9 +4173,9 @@
     f = $("pages");
     keep = f.scrollLeft;
     f.textContent = "";
-    function _cbfi6g_334(p, i) {
+    function each_p_3(p, i) {
       let b, cv, dp, wp0;
-      b = el("button", ("pg" + ((((i === doc.cur)) ? " on" : ""))));
+      b = el("button", ("pg" + (((i === doc.cur) ? " on" : ""))));
       b.type = "button";
       b.title = "Page " + ((i + 1));
       cv = document.createElement("canvas");
@@ -4174,37 +4186,37 @@
       dp = el("button", "x dup", ico("copy"));
       dp.type = "button";
       dp.title = "Duplicate this page";
-      function _cbfi6g_335(ev) {
+      function on_click_26(ev) {
         ev.stopPropagation();
         dupPage(i);
       }
-      dp.addEventListener("click", _cbfi6g_335);
+      dp.addEventListener("click", on_click_26);
       b.appendChild(dp);
       if (doc.pages.length > 1) {
         var x = el("button", "x", ico("close"));
         x.type = "button";
         x.title = "Delete this page";
-        function _cbfi6g_336(ev) {
+        function on_click_27(ev) {
           ev.stopPropagation();
           delPage(i);
         }
-        x.addEventListener("click", _cbfi6g_336);
+        x.addEventListener("click", on_click_27);
         b.appendChild(x);
       }
-      function _cbfi6g_337() {
+      function on_click_28() {
         gotoPage(i);
       }
-      b.addEventListener("click", _cbfi6g_337);
+      b.addEventListener("click", on_click_28);
       f.appendChild(b);
       wp0 = wbCrop(p);
-      function _cbfi6g_338(c) {
+      function then_c(c) {
         cv.width = c.width;
         cv.height = c.height;
         cv.getContext("2d").drawImage(c, 0, 0);
       }
-      PL.renderPage(wp0, (Math.min((150 / wp0.w), (84 / wp0.h)) * 1.6), imgSrc).then(_cbfi6g_338);
+      PL.renderPage(wp0, (Math.min((150 / wp0.w), (84 / wp0.h)) * 1.6), imgSrc).then(then_c);
     }
-    doc.pages.forEach(_cbfi6g_334);
+    doc.pages.forEach(each_p_3);
     a = el("button", "addpg", ico("plus"));
     a.type = "button";
     a.title = "Add a page";
@@ -4257,36 +4269,36 @@
     back = el("div", "dlg-back");
     d = el("div", "dlg");
     back.appendChild(d);
-    function _cbfi6g_339() {
+    function build_fn() {
       back.remove();
     }
-    build(d, _cbfi6g_339);
-    function _cbfi6g_340(e) {
+    build(d, build_fn);
+    function on_pointerdown_5(e) {
       if (e.target === back) {
         back.remove();
       }
     }
-    back.addEventListener("pointerdown", _cbfi6g_340);
+    back.addEventListener("pointerdown", on_pointerdown_5);
     document.body.appendChild(back);
     return back;
   }
   function sizeDialog(isNew) {
-    function _cbfi6g_341(d, close) {
+    function dialog_fn_d(d, close) {
       let g, r, w, h, go;
-      d.innerHTML = (((((("<h2>" + ((isNew ? "What will you design?" : "Resize the page")))) + "</h2><p>")) + ((isNew ? "Pick a size to start, or a template from the left afterwards." : "Pick a new size. Nothing gets stretched: the page grows or shrinks from its bottom right corner.")))) + "</p>";
+      d.innerHTML = ((("<h2>" + ((isNew ? "What will you design?" : "Resize the page"))) + "</h2><p>") + ((isNew ? "Pick a size to start, or a template from the left afterwards." : "Pick a new size. Nothing gets stretched: the page grows or shrinks from its bottom right corner."))) + "</p>";
       g = el("div", "sizes");
-      function _cbfi6g_342(s) {
+      function each_s_4(s) {
         let b;
-        b = el("button", "", ((((((((((("<b>" + s[0])) + "</b><small>")) + s[1])) + " x ")) + s[2])) + " px</small>"));
+        b = el("button", "", (((((("<b>" + s[0]) + "</b><small>") + s[1]) + " x ") + s[2]) + " px</small>"));
         b.type = "button";
-        function _cbfi6g_343() {
+        function on_click_29() {
           applySize(s[1], s[2], isNew);
           close();
         }
-        b.addEventListener("click", _cbfi6g_343);
+        b.addEventListener("click", on_click_29);
         g.appendChild(b);
       }
-      PL.SIZES.forEach(_cbfi6g_342);
+      PL.SIZES.forEach(each_s_4);
       d.appendChild(g);
       r = el("div", "row", "<span style=\"color:var(--dim)\">Custom</span>");
       w = el("input");
@@ -4298,27 +4310,27 @@
       w.max = h.max = 8000;
       go = el("button", "btn pri", (isNew ? "Create" : "Resize"));
       go.type = "button";
-      function _cbfi6g_344() {
-        applySize(clamp((((+w.value)) || 1080), 50, 8000), clamp((((+h.value)) || 1080), 50, 8000), isNew);
+      function on_click_30() {
+        applySize(clamp(((+w.value) || 1080), 50, 8000), clamp(((+h.value) || 1080), 50, 8000), isNew);
         close();
       }
-      go.addEventListener("click", _cbfi6g_344);
+      go.addEventListener("click", on_click_30);
       r.append(w, el("span", "", "x"), h, go);
       d.appendChild(r);
       if (isNew) {
         var tp = el("div", "row");
         var rs = el("button", "btn", "Open a saved design");
         rs.type = "button";
-        function _cbfi6g_345() {
+        function on_click_31() {
           close();
           $("openfile").click();
         }
-        rs.addEventListener("click", _cbfi6g_345);
+        rs.addEventListener("click", on_click_31);
         tp.appendChild(rs);
         d.appendChild(tp);
       }
     }
-    dialog(_cbfi6g_341);
+    dialog(dialog_fn_d);
   }
   function applySize(w, h, fresh) {
     let p, sc, keep;
@@ -4361,23 +4373,23 @@
       printPdf();
       return;
     }
-    if (((kind === "svg")) || ((kind === "svgt"))) {
+    if ((kind === "svg") || (kind === "svgt")) {
       if (!window.PallySVGOut) {
         return;
       }
-      function _cbfi6g_346(s) {
-        save2(new Blob([s], {type: "image/svg+xml"}), (((((base + ((((doc.pages.length > 1)) ? (("-" + ((doc.cur + 1)))) : "")))) + ((((kind === "svgt")) ? "-transparent" : "")))) + ".svg"));
+      function then_s(s) {
+        save2(new Blob([s], {type: "image/svg+xml"}), (((base + (((doc.pages.length > 1) ? ("-" + ((doc.cur + 1))) : ""))) + (((kind === "svgt") ? "-transparent" : ""))) + ".svg"));
       }
-      function _cbfi6g_347(x) {
+      function on_error_2(x) {
         toast(("That did not work: " + ((x.message || x))));
       }
-      PallySVGOut.make(wbCrop(pg()), {bg: (kind === "svg"), imgSrc: imgSrc}).then(_cbfi6g_346).catch(_cbfi6g_347);
+      PallySVGOut.make(wbCrop(pg()), {bg: (kind === "svg"), imgSrc: imgSrc}).then(then_s).catch(on_error_2);
       return;
     }
-    tr = ((kind === "pngt")) || ((kind === "pngt2"));
-    scale = ((((kind === "png2")) || ((kind === "pngt2")))) ? 2 : 1;
-    mime = ((kind === "jpg")) ? "image/jpeg" : "image/png";
-    function _cbfi6g_348(cv) {
+    tr = (kind === "pngt") || (kind === "pngt2");
+    scale = ((kind === "png2") || (kind === "pngt2")) ? 2 : 1;
+    mime = (kind === "jpg") ? "image/jpeg" : "image/png";
+    function then_cv(cv) {
       if (kind === "jpg") {
         var c2 = document.createElement("canvas");
         c2.width = cv.width;
@@ -4388,28 +4400,28 @@
         x.drawImage(cv, 0, 0);
         cv = c2;
       }
-      function _cbfi6g_349(b) {
-        save2(b, (((((base + ((((doc.pages.length > 1)) ? (("-" + ((doc.cur + 1)))) : "")))) + ((tr ? "-transparent" : "")))) + ((((kind === "jpg")) ? ".jpg" : ".png"))));
+      function to_blob_fn_b(b) {
+        save2(b, (((base + (((doc.pages.length > 1) ? ("-" + ((doc.cur + 1))) : ""))) + ((tr ? "-transparent" : ""))) + (((kind === "jpg") ? ".jpg" : ".png"))));
       }
-      cv.toBlob(_cbfi6g_349, mime, 0.92);
+      cv.toBlob(to_blob_fn_b, mime, 0.92);
     }
-    PL.renderPage((tr ? Object.assign({}, wbCrop(pg()), {bg: {t: "solid", c: "rgba(0,0,0,0)"}}) : wbCrop(pg())), scale, imgSrc).then(_cbfi6g_348);
+    PL.renderPage((tr ? Object.assign({}, wbCrop(pg()), {bg: {t: "solid", c: "rgba(0,0,0,0)"}}) : wbCrop(pg())), scale, imgSrc).then(then_cv);
   }
   function usedImages() {
     let o;
     o = {};
-    function _cbfi6g_350(p) {
-      function _cbfi6g_351(e) {
-        if (((e.type === "image")) && IMG[e.img]) {
+    function each_p_4(p) {
+      function each_e_19(e) {
+        if ((e.type === "image") && IMG[e.img]) {
           o[e.img] = IMG[e.img];
         }
-        if (((((e.type === "image")) && e.orig)) && IMG[e.orig]) {
+        if (((e.type === "image") && e.orig) && IMG[e.orig]) {
           o[e.orig] = IMG[e.orig];
         }
       }
-      p.els.forEach(_cbfi6g_351);
+      p.els.forEach(each_e_19);
     }
-    doc.pages.forEach(_cbfi6g_350);
+    doc.pages.forEach(each_p_4);
     return o;
   }
   function save2(blob, name) {
@@ -4419,12 +4431,12 @@
     a.download = name;
     document.body.appendChild(a);
     a.click();
-    function _cbfi6g_352() {
+    function later_6() {
       URL.revokeObjectURL(a.href);
       a.remove();
     }
-    setTimeout(_cbfi6g_352, 1500);
-    toast(((("Downloaded " + name)) + "!"));
+    setTimeout(later_6, 1500);
+    toast((("Downloaded " + name) + "!"));
   }
   async function printPdf() {
     let w, imgs;
@@ -4439,24 +4451,24 @@
       var cv = await PL.renderPage(wp, 1.5, imgSrc);
       imgs.push([cv.toDataURL("image/png"), wp.w, wp.h]);
     }
-    function _cbfi6g_353(m) {
-      return (("<img src=\"" + m[0])) + "\">";
+    function map_m_2(m) {
+      return ("<img src=\"" + m[0]) + "\">";
     }
-    w.document.write(((((((((((((((((((((("<!doctype html><title>" + esc(doc.name))) + "</title><style>@page{margin:0;size:")) + imgs[0][1])) + "px ")) + imgs[0][2])) + "px}body{margin:0}img{display:block;width:")) + imgs[0][1])) + "px;height:")) + imgs[0][2])) + "px;page-break-after:always}</style>")) + imgs.map(_cbfi6g_353).join("")));
+    w.document.write(((((((((((("<!doctype html><title>" + esc(doc.name)) + "</title><style>@page{margin:0;size:") + imgs[0][1]) + "px ") + imgs[0][2]) + "px}body{margin:0}img{display:block;width:") + imgs[0][1]) + "px;height:") + imgs[0][2]) + "px;page-break-after:always}</style>") + imgs.map(map_m_2).join("")));
     w.document.close();
-    function _cbfi6g_354() {
+    function later_7() {
       w.focus();
       w.print();
     }
-    setTimeout(_cbfi6g_354, 500);
+    setTimeout(later_7, 500);
   }
   function openFile(f) {
     let fr;
     fr = new FileReader();
-    function _cbfi6g_355() {
+    function fn_32() {
       try {
         var o = JSON.parse(fr.result);
-        if (((!o)) || ((((o.format !== "pally")) && ((o.format !== "palette"))))) {
+        if ((!o) || ((o.format !== "pally") && (o.format !== "palette"))) {
           throw new Error("not a design");
         }
         if (o.fonts) {
@@ -4471,14 +4483,14 @@
         doc.cur = 0;
         sel = [];
         $("title").value = doc.name;
-        function _cbfi6g_356(k) {
+        function each_k_14(k) {
           PL.loadImg(k, IMG[k]);
         }
-        Object.keys(IMG).forEach(_cbfi6g_356);
+        Object.keys(IMG).forEach(each_k_14);
         hist = [];
         hpos = -1;
         commitAll();
-        toast(((("Opened " + doc.name)) + "!"));
+        toast((("Opened " + doc.name) + "!"));
       } catch (__e7) {
         {
           const e = __e7;
@@ -4486,123 +4498,123 @@
         }
       }
     }
-    fr.onload = _cbfi6g_355;
+    fr.onload = fn_32;
     fr.readAsText(f);
   }
   $("undo").addEventListener("click", undo);
   $("redo").addEventListener("click", redo);
-  function _cbfi6g_357() {
+  function on_click_32() {
     sizeDialog(false);
   }
-  $("resize").addEventListener("click", _cbfi6g_357);
-  function _cbfi6g_358() {
+  $("resize").addEventListener("click", on_click_32);
+  function on_click_33() {
     $("openfile").click();
   }
-  $("open").addEventListener("click", _cbfi6g_358);
-  function _cbfi6g_359(e) {
+  $("open").addEventListener("click", on_click_33);
+  function on_change_8(e) {
     if (e.target.files[0]) {
       openFile(e.target.files[0]);
     }
     e.target.value = "";
   }
-  $("openfile").addEventListener("change", _cbfi6g_359);
-  function _cbfi6g_360(e) {
-    function _cbfi6g_361() {
+  $("openfile").addEventListener("change", on_change_8);
+  function on_click_34(e) {
+    function fn_33() {
       download("png");
     }
-    function _cbfi6g_362() {
+    function fn_34() {
       download("png2");
     }
-    function _cbfi6g_363() {
+    function fn_35() {
       download("pngt");
     }
-    function _cbfi6g_364() {
+    function fn_36() {
       download("pngt2");
     }
-    function _cbfi6g_365() {
+    function fn_37() {
       download("jpg");
     }
-    function _cbfi6g_366() {
+    function fn_38() {
       download("svg");
     }
-    function _cbfi6g_367() {
+    function fn_39() {
       download("svgt");
     }
-    function _cbfi6g_368() {
+    function fn_40() {
       if (window.PallyProto) {
         PallyProto.exportHtml();
       }
     }
-    function _cbfi6g_369() {
+    function fn_41() {
       download("pdf");
     }
-    function _cbfi6g_370() {
+    function fn_42() {
       download("json");
     }
-    menuFor(e.currentTarget, [{sub: "This page"}, {label: "Picture (PNG)", icon: "download", run: _cbfi6g_361}, {label: "Large picture (PNG, 2x)", icon: "download", run: _cbfi6g_362}, {label: "No background (transparent PNG)", icon: "download", run: _cbfi6g_363}, {label: "No background, large (PNG, 2x)", icon: "download", run: _cbfi6g_364}, {label: "Photo (JPG)", icon: "download", run: _cbfi6g_365}, {label: "Vector (SVG)", icon: "download", run: _cbfi6g_366}, {label: "Vector, no background (SVG)", icon: "download", run: _cbfi6g_367}, "-", {label: "Interactive website (.html)", icon: "download", run: _cbfi6g_368}, {label: "All pages as PDF", icon: "download", run: _cbfi6g_369}, {label: "Design file (.palette)", icon: "download", run: _cbfi6g_370}]);
+    menuFor(e.currentTarget, [{sub: "This page"}, {label: "Picture (PNG)", icon: "download", run: fn_33}, {label: "Large picture (PNG, 2x)", icon: "download", run: fn_34}, {label: "No background (transparent PNG)", icon: "download", run: fn_35}, {label: "No background, large (PNG, 2x)", icon: "download", run: fn_36}, {label: "Photo (JPG)", icon: "download", run: fn_37}, {label: "Vector (SVG)", icon: "download", run: fn_38}, {label: "Vector, no background (SVG)", icon: "download", run: fn_39}, "-", {label: "Interactive website (.html)", icon: "download", run: fn_40}, {label: "All pages as PDF", icon: "download", run: fn_41}, {label: "Design file (.palette)", icon: "download", run: fn_42}]);
   }
-  $("download").addEventListener("click", _cbfi6g_360);
-  function _cbfi6g_371(e) {
+  $("download").addEventListener("click", on_click_34);
+  function on_input_3(e) {
     doc.name = e.target.value;
     clearTimeout(saveT);
     saveT = setTimeout(save, 600);
   }
-  $("title").addEventListener("input", _cbfi6g_371);
+  $("title").addEventListener("input", on_input_3);
   $("title").addEventListener("change", commit);
-  function _cbfi6g_372(e) {
-    function _cbfi6g_373(f) {
+  function on_change_9(e) {
+    function call_fn_f(f) {
       readImage(f);
     }
-    [].forEach.call(e.target.files, _cbfi6g_373);
+    [].forEach.call(e.target.files, call_fn_f);
     e.target.value = "";
   }
-  $("file").addEventListener("change", _cbfi6g_372);
-  function _cbfi6g_374() {
+  $("file").addEventListener("change", on_change_9);
+  function on_click_35() {
     setZoom((Z * 1.15));
   }
-  $("zin").addEventListener("click", _cbfi6g_374);
-  function _cbfi6g_375() {
+  $("zin").addEventListener("click", on_click_35);
+  function on_click_36() {
     setZoom((Z / 1.15));
   }
-  $("zout").addEventListener("click", _cbfi6g_375);
-  function _cbfi6g_376(e) {
-    setZoom((((+e.target.value)) / 100));
+  $("zout").addEventListener("click", on_click_36);
+  function on_input_4(e) {
+    setZoom(((+e.target.value) / 100));
   }
-  $("zoom").addEventListener("input", _cbfi6g_376);
+  $("zoom").addEventListener("input", on_input_4);
   $("fit").addEventListener("click", fit);
-  function _cbfi6g_377(e) {
+  function on_paste(e) {
     let items, any;
     items = ((e.clipboardData || {})).items || [];
     any = false;
-    function _cbfi6g_378(it) {
-      if (((it.kind === "file")) && /^image\//.test(it.type)) {
+    function call_fn_it(it) {
+      if ((it.kind === "file") && /^image\//.test(it.type)) {
         any = true;
         readImage(it.getAsFile());
       }
     }
-    [].forEach.call(items, _cbfi6g_378);
+    [].forEach.call(items, call_fn_it);
     if (any) {
       e.preventDefault();
     }
   }
-  document.addEventListener("paste", _cbfi6g_377);
-  function _cbfi6g_379(e) {
+  document.addEventListener("paste", on_paste);
+  function on_dragover(e) {
     e.preventDefault();
   }
-  $("scroll").addEventListener("dragover", _cbfi6g_379);
-  function _cbfi6g_380(e) {
+  $("scroll").addEventListener("dragover", on_dragover);
+  function on_drop(e) {
     let at;
     e.preventDefault();
     at = pt(e);
-    function _cbfi6g_381(f) {
+    function call_fn_f_2(f) {
       if (/^image\//.test(f.type)) {
         readImage(f, at);
       }
     }
-    [].forEach.call(e.dataTransfer.files, _cbfi6g_381);
+    [].forEach.call(e.dataTransfer.files, call_fn_f_2);
   }
-  $("scroll").addEventListener("drop", _cbfi6g_380);
-  function _cbfi6g_382(e) {
+  $("scroll").addEventListener("drop", on_drop);
+  function on_keydown_2(e) {
     let t, mod, k;
     t = e.target;
     if (t && ((/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable))) {
@@ -4610,44 +4622,44 @@
     }
     mod = e.ctrlKey || e.metaKey;
     k = e.key.toLowerCase();
-    if (mod && ((k === "z"))) {
+    if (mod && (k === "z")) {
       e.preventDefault();
       e.shiftKey ? redo() : undo();
-    } else if (mod && ((k === "y"))) {
+    } else if (mod && (k === "y")) {
       e.preventDefault();
       redo();
-    } else if (mod && ((k === "c"))) {
+    } else if (mod && (k === "c")) {
       copy();
-    } else if (((mod && ((k === "v")))) && e.shiftKey) {
+    } else if ((mod && (k === "v")) && e.shiftKey) {
       e.preventDefault();
       pasteStyle();
-    } else if (mod && ((k === "v"))) {
+    } else if (mod && (k === "v")) {
       if (clip.length) {
         e.preventDefault();
         paste();
       }
-    } else if (mod && ((k === "x"))) {
+    } else if (mod && (k === "x")) {
       copy();
       del_();
-    } else if (mod && ((k === "d"))) {
+    } else if (mod && (k === "d")) {
       e.preventDefault();
       dup();
-    } else if (mod && ((k === "g"))) {
+    } else if (mod && (k === "g")) {
       e.preventDefault();
       e.shiftKey ? ungroup() : group();
-    } else if (mod && ((k === "a"))) {
+    } else if (mod && (k === "a")) {
       e.preventDefault();
-      function _cbfi6g_383(x) {
+      function keep_x_9(x) {
         return !x.hidden;
       }
-      function _cbfi6g_384(x) {
+      function map_x_4(x) {
         return x.id;
       }
-      sel = pg().els.filter(_cbfi6g_383).map(_cbfi6g_384);
+      sel = pg().els.filter(keep_x_9).map(map_x_4);
       drawSel();
       drawBar();
       renderLayers();
-    } else if (((k === "delete")) || ((k === "backspace"))) {
+    } else if ((k === "delete") || (k === "backspace")) {
       if (sel.length) {
         e.preventDefault();
         del_();
@@ -4658,16 +4670,16 @@
       drawBar();
       renderLayers();
       closeMenu();
-    } else if (mod && ((k === "]"))) {
+    } else if (mod && (k === "]")) {
       e.preventDefault();
       order((e.shiftKey ? "front" : "up"));
-    } else if (mod && ((k === "["))) {
+    } else if (mod && (k === "[")) {
       e.preventDefault();
       order((e.shiftKey ? "back" : "down"));
-    } else if (((k.indexOf("arrow") === 0)) && sel.length) {
+    } else if ((k.indexOf("arrow") === 0) && sel.length) {
       e.preventDefault();
       var d = e.shiftKey ? 10 : 1;
-      function _cbfi6g_385(x) {
+      function each_x_4(x) {
         if (x.locked) {
           return;
         }
@@ -4685,19 +4697,19 @@
         }
         redrawOne(x);
       }
-      selEls().forEach(_cbfi6g_385);
+      selEls().forEach(each_x_4);
       drawSel();
       clearTimeout(nudgeT);
       nudgeT = setTimeout(commit, 400);
     }
   }
-  document.addEventListener("keydown", _cbfi6g_382);
+  document.addEventListener("keydown", on_keydown_2);
   nudgeT = 0;
-  function _cbfi6g_386() {
+  function on_resize() {
     layoutPage();
     drawSel();
   }
-  window.addEventListener("resize", _cbfi6g_386);
+  window.addEventListener("resize", on_resize);
   function renderAll() {
     drawRail();
     drawPage();
@@ -4705,19 +4717,19 @@
     drawBar();
     drawPages();
   }
-  function _cbfi6g_387() {
+  function fn_43() {
     return curId;
   }
-  function _cbfi6g_388(d, img) {
+  function fn_d_2(d, img) {
     curId = PL.uid();
     designOpened();
     doc = d;
     IMG = img || {};
     uploads = [];
-    function _cbfi6g_389(k) {
+    function each_k_15(k) {
       PL.loadImg(k, IMG[k]);
     }
-    Object.keys(IMG).forEach(_cbfi6g_389);
+    Object.keys(IMG).forEach(each_k_15);
     sel = [];
     hist = [];
     hpos = -1;
@@ -4726,20 +4738,20 @@
     commitAll();
     fit();
   }
-  function _cbfi6g_390(z) {
+  function fn_z(z) {
     setZoom(z);
   }
-  function _cbfi6g_391() {
+  function fn_44() {
     return Z;
   }
-  function _cbfi6g_392(d, img) {
+  function fn_d_3(d, img) {
     doc = d;
     IMG = img || {};
     uploads = [];
-    function _cbfi6g_393(k) {
+    function each_k_16(k) {
       PL.loadImg(k, IMG[k]);
     }
-    Object.keys(IMG).forEach(_cbfi6g_393);
+    Object.keys(IMG).forEach(each_k_16);
     sel = [];
     hist = [snap()];
     hpos = 0;
@@ -4748,28 +4760,28 @@
     renderAll();
     fit();
   }
-  function _cbfi6g_394() {
+  function fn_45() {
     drawPage();
     drawSel();
     renderLayers();
     drawPages();
   }
-  function _cbfi6g_395() {
+  function fn_46() {
     return doc;
   }
-  function _cbfi6g_396() {
+  function fn_47() {
     return IMG;
   }
-  function _cbfi6g_397() {
+  function fn_48() {
     return sel;
   }
-  function _cbfi6g_398(ids) {
+  function fn_ids(ids) {
     sel = ids;
     drawSel();
     drawBar();
     renderLayers();
   }
-  window.Palette = {curId: _cbfi6g_387, openDoc: _cbfi6g_388, setZoom: _cbfi6g_390, getZoom: _cbfi6g_391, newWhiteboard: newWhiteboard, newSlides: newSlides, setDoc: _cbfi6g_392, redrawQuiet: _cbfi6g_394, doc: _cbfi6g_395, IMG: _cbfi6g_396, sel: _cbfi6g_397, select: _cbfi6g_398, addText: addText, addShape: addShape, addEl: addEl, undo: undo, redo: redo, commit: commit, fit: fit, drawPage: drawPage, download: download, setProps: setProps, render: renderAll, applySize: applySize};
+  window.Palette = {curId: fn_43, openDoc: fn_d_2, setZoom: fn_z, getZoom: fn_44, newWhiteboard: newWhiteboard, newSlides: newSlides, setDoc: fn_d_3, redrawQuiet: fn_45, doc: fn_46, IMG: fn_47, sel: fn_48, select: fn_ids, addText: addText, addShape: addShape, addEl: addEl, undo: undo, redo: redo, commit: commit, fit: fit, drawPage: drawPage, download: download, setProps: setProps, render: renderAll, applySize: applySize};
   window.Palette.ico = ico;
   window.Palette.removeBg = removeBg;
   window.Palette.restoreOriginal = restoreOriginal;
@@ -4802,12 +4814,12 @@
     let b;
     b = el("button", "ht");
     b.type = "button";
-    b.title = ((((((((s[0] + " (")) + s[1])) + " x ")) + s[2])) + " px)";
-    b.innerHTML = (((((((((((((((((((((("<span class=\"hti\"><span class=\"rat\" style=\"aspect-ratio:" + s[1])) + "/")) + s[2])) + "\">")) + ico((KIND_ICON[kind] || "image")))) + "</span></span><b>")) + esc(s[0]))) + "</b><small>")) + s[1])) + " × ")) + s[2])) + " px</small>";
-    function _cbfi6g_399() {
+    b.title = ((((s[0] + " (") + s[1]) + " x ") + s[2]) + " px)";
+    b.innerHTML = ((((((((((("<span class=\"hti\"><span class=\"rat\" style=\"aspect-ratio:" + s[1]) + "/") + s[2]) + "\">") + ico((KIND_ICON[kind] || "image"))) + "</span></span><b>") + esc(s[0])) + "</b><small>") + s[1]) + " × ") + s[2]) + " px</small>";
+    function on_click_37() {
       newDesign(s[1], s[2]);
     }
-    b.addEventListener("click", _cbfi6g_399);
+    b.addEventListener("click", on_click_37);
     return b;
   }
   function pickPhoto() {
@@ -4815,7 +4827,7 @@
     inp = document.createElement("input");
     inp.type = "file";
     inp.accept = "image/*";
-    function _cbfi6g_400() {
+    function on_change_10() {
       let f, url, im;
       f = inp.files[0];
       if (!f) {
@@ -4823,18 +4835,18 @@
       }
       url = URL.createObjectURL(f);
       im = new Image();
-      function _cbfi6g_401() {
+      function fn_49() {
         let k, w, h;
         k = Math.min(1, (4000 / Math.max(im.width, im.height)));
         w = Math.max(50, Math.round((im.width * k)));
         h = Math.max(50, Math.round((im.height * k)));
         URL.revokeObjectURL(url);
         applySize(w, h, true);
-        function _cbfi6g_402() {
+        function then_5() {
           let p, e;
           p = pg();
           e = p.els[(p.els.length - 1)];
-          if (e && ((e.type === "image"))) {
+          if (e && (e.type === "image")) {
             e.x = 0;
             e.y = 0;
             e.w = p.w;
@@ -4846,17 +4858,17 @@
           fit();
           changed();
         }
-        readImage(f).then(_cbfi6g_402);
+        readImage(f).then(then_5);
       }
-      im.onload = _cbfi6g_401;
-      function _cbfi6g_403() {
+      im.onload = fn_49;
+      function fn_50() {
         URL.revokeObjectURL(url);
         alert("That file could not be opened as a picture.");
       }
-      im.onerror = _cbfi6g_403;
+      im.onerror = fn_50;
       im.src = url;
     }
-    inp.addEventListener("change", _cbfi6g_400);
+    inp.addEventListener("change", on_change_10);
     inp.click();
   }
   function newDesign(w, h, tpl) {
@@ -4896,10 +4908,10 @@
     doc.name = "Untitled slides";
     $("title").value = doc.name;
     p.els = [PL.T.text("Click to add a title", 160, 380, 1600, 128, {bold: true, align: "center", color: "#14161f"}), PL.T.text("Add a subtitle", 160, 600, 1600, 56, {align: "center", color: "#6b7280"})];
-    function _cbfi6g_404(e) {
+    function each_e_20(e) {
       e.h = e.size * 1.3;
     }
-    p.els.forEach(_cbfi6g_404);
+    p.els.forEach(each_e_20);
     hideHome();
     hist = [snap()];
     hpos = 0;
@@ -4914,16 +4926,16 @@
     b.type = "button";
     b.style.aspectRatio = "4/3";
     if (d.thumb) {
-      b.innerHTML = (("<img alt=\"\" src=\"" + d.thumb)) + "\">";
+      b.innerHTML = ("<img alt=\"\" src=\"" + d.thumb) + "\">";
     } else {
-      b.innerHTML = (("<span class=\"dcn\">" + esc(((d.name || "U")).slice(0, 1).toUpperCase()))) + "</span>";
+      b.innerHTML = ("<span class=\"dcn\">" + esc(((d.name || "U")).slice(0, 1).toUpperCase())) + "</span>";
     }
     mark = null;
     if (homeSelecting) {
       mark = el("span", "dcsel", ico("check"));
-      c.classList.toggle("picked", (!((!homeSel[d.id]))));
+      c.classList.toggle("picked", (!(!homeSel[d.id])));
     }
-    async function _cbfi6g_405() {
+    async function on_click_38() {
       if (homeSelecting) {
         homeSel[d.id] = !homeSel[d.id];
         homeFresh = false;
@@ -4934,66 +4946,66 @@
       hideHome();
       setTimeout(fit, 30);
     }
-    b.addEventListener("click", _cbfi6g_405);
+    b.addEventListener("click", on_click_38);
     x = el("button", "dcx", ico("x"));
     x.type = "button";
     x.title = "Delete this design";
-    async function _cbfi6g_406(e) {
+    async function on_click_39(e) {
       e.stopPropagation();
-      if (confirm(((("Delete \"" + ((d.name || "Untitled")))) + "\"?"))) {
+      if (confirm((("Delete \"" + ((d.name || "Untitled"))) + "\"?"))) {
         await deleteDesign(d.id);
         renderHome();
       }
     }
-    x.addEventListener("click", _cbfi6g_406);
+    x.addEventListener("click", on_click_39);
     c.appendChild(b);
     if (mark) {
       c.appendChild(mark);
     } else {
       c.appendChild(x);
     }
-    if (d.shared && ((!homeSelecting))) {
+    if (d.shared && (!homeSelecting)) {
       c.appendChild(el("span", "dcshared", "Shared"));
     }
     c.appendChild(el("b", "dcname", esc((d.name || "Untitled design"))));
-    c.appendChild(el("span", "dcmeta", (((((d.wb ? "Whiteboard" : ((d.sl ? (("Slides · " + ((d.pages || 1)))) : esc((((d.w + " x ")) + d.h)))))) + " · ")) + ago((d.updated || Date.now())))));
+    c.appendChild(el("span", "dcmeta", ((((d.wb ? "Whiteboard" : ((d.sl ? ("Slides · " + ((d.pages || 1))) : esc(((d.w + " x ") + d.h)))))) + " · ") + ago((d.updated || Date.now())))));
     return c;
   }
   function tplGrid(list) {
     let g;
     g = el("div", "tg");
-    function _cbfi6g_407(tp) {
+    function each_tp(tp) {
       let s, b, cv, w;
       s = PL.SIZES[tp[1]];
       b = el("button", "tgt");
       b.type = "button";
       b.title = tp[0];
       cv = document.createElement("canvas");
-      function _cbfi6g_408() {
+      function render_page_fn() {
         return null;
       }
-      function _cbfi6g_409(c) {
+      function then_c_2(c) {
         cv.width = c.width;
         cv.height = c.height;
         cv.getContext("2d").drawImage(c, 0, 0);
       }
-      PL.renderPage(tp[2](s[1], s[2]), Math.min((220 / s[1]), (220 / s[2])), _cbfi6g_408).then(_cbfi6g_409);
+      PL.renderPage(tp[2](s[1], s[2]), Math.min((220 / s[1]), (220 / s[2])), render_page_fn).then(then_c_2);
       b.appendChild(cv);
       w = el("div", "tgc");
       w.appendChild(b);
       w.appendChild(el("b", "dcname", esc(tp[0])));
-      function _cbfi6g_410() {
+      function on_click_40() {
         newDesign(s[1], s[2], tp);
       }
-      b.addEventListener("click", _cbfi6g_410);
+      b.addEventListener("click", on_click_40);
       g.appendChild(w);
     }
-    list.forEach(_cbfi6g_407);
+    list.forEach(each_tp);
     return g;
   }
   async function shareSelected(list) {
     let items;
-    if (((!window.PallyLive)) || ((!PallyLive.shareMany))) {
+    if ((!window.PallyLive) || (!PallyLive.shareMany)) {
       toast("Sharing is not ready yet.");
       return;
     }
@@ -5004,23 +5016,23 @@
         continue;
       }
       var o = JSON.parse(raw);
-      items.push({id: list[i].id, name: (((o.doc.name || list[i].name)) || "Untitled design"), doc: Object.assign({}, o.doc, {cur: 0}), IMG: (o.IMG || {})});
+      items.push({id: list[i].id, name: ((o.doc.name || list[i].name) || "Untitled design"), doc: Object.assign({}, o.doc, {cur: 0}), IMG: (o.IMG || {})});
     }
     if (!items.length) {
       toast("Those designs could not be found.");
       return;
     }
-    async function _cbfi6g_411(results) {
-      function _cbfi6g_412(r) {
-        function _cbfi6g_413(x) {
+    async function share_many_fn_results(results) {
+      function each_r(r) {
+        function keep_x_10(x) {
           return x.id === r.id;
         }
-        var e = designs.filter(_cbfi6g_413)[0];
+        var e = designs.filter(keep_x_10)[0];
         if (e && r.link) {
           e.shared = {id: r.link.id, view: r.link.view, edit: r.link.edit, at: Date.now()};
         }
       }
-      results.forEach(_cbfi6g_412);
+      results.forEach(each_r);
       try {
         await kvPut("designs", JSON.stringify(designs));
       } catch (__e8) {
@@ -5033,7 +5045,7 @@
       homeFresh = false;
       renderHome();
     }
-    PallyLive.shareMany(items, _cbfi6g_411);
+    PallyLive.shareMany(items, share_many_fn_results);
   }
   function renderHome() {
     let H, q, left, right, btns, nb, ob, wbb, slb, svb, hint, qs, flat, head, tabs, mine, tpls, cnt, sb, inp, body;
@@ -5047,33 +5059,33 @@
     btns.style.setProperty("--d", 1);
     nb = el("button", "hbtn pri", (ico("plus") + "<span>New design</span><kbd>Ctrl N</kbd>"));
     nb.type = "button";
-    function _cbfi6g_414() {
+    function on_click_41() {
       sizeDialog(true);
     }
-    nb.addEventListener("click", _cbfi6g_414);
+    nb.addEventListener("click", on_click_41);
     ob = el("button", "hbtn", (ico("open") + "<span>Open...</span><kbd>Ctrl O</kbd>"));
     ob.type = "button";
-    function _cbfi6g_415() {
+    function on_click_42() {
       $("openfile").click();
     }
-    ob.addEventListener("click", _cbfi6g_415);
+    ob.addEventListener("click", on_click_42);
     wbb = el("button", "hbtn", (ico("plus") + "<span>New whiteboard</span>"));
     wbb.type = "button";
     wbb.addEventListener("click", newWhiteboard);
     slb = el("button", "hbtn", (ico("plus") + "<span>New slides</span>"));
     slb.type = "button";
-    function _cbfi6g_416() {
+    function on_click_43() {
       newSlides();
     }
-    slb.addEventListener("click", _cbfi6g_416);
+    slb.addEventListener("click", on_click_43);
     svb = el("button", "hbtn", (ico("open") + "<span>Open SVG...</span>"));
     svb.type = "button";
-    function _cbfi6g_417() {
+    function on_click_44() {
       if (window.PallySVG) {
         PallySVG.pick("open");
       }
     }
-    svb.addEventListener("click", _cbfi6g_417);
+    svb.addEventListener("click", on_click_44);
     btns.appendChild(nb);
     btns.appendChild(slb);
     btns.appendChild(wbb);
@@ -5087,111 +5099,111 @@
     qs.style.setProperty("--d", 3);
     qs.appendChild(el("h3", "", "Quick start"));
     flat = [];
-    function _cbfi6g_418(c) {
-      function _cbfi6g_419(z) {
+    function each_c_3(c) {
+      function each_z(z) {
         flat.push(z);
       }
-      ((c.sizes || [])).forEach(_cbfi6g_419);
+      ((c.sizes || [])).forEach(each_z);
     }
-    PallyCreate.CATS.forEach(_cbfi6g_418);
-    function _cbfi6g_420(n) {
+    PallyCreate.CATS.forEach(each_c_3);
+    function each_n_3(n) {
       let z, b;
-      function _cbfi6g_421(f) {
+      function keep_f(f) {
         return f[0] === n;
       }
-      z = flat.filter(_cbfi6g_421)[0];
+      z = flat.filter(keep_f)[0];
       if (!z) {
         return;
       }
-      b = el("button", "hqb", ((((((((((("<b>" + esc(z[0]))) + "</b><small>")) + z[1])) + " × ")) + z[2])) + " px</small>"));
+      b = el("button", "hqb", (((((("<b>" + esc(z[0])) + "</b><small>") + z[1]) + " × ") + z[2]) + " px</small>"));
       b.type = "button";
-      function _cbfi6g_422() {
+      function on_click_45() {
         if (z[0] === "Presentation 16:9") {
           newSlides();
         } else {
           newDesign(z[1], z[2]);
         }
       }
-      b.addEventListener("click", _cbfi6g_422);
+      b.addEventListener("click", on_click_45);
       qs.appendChild(b);
     }
-    ["Presentation 16:9", "Instagram post", "Instagram story", "YouTube thumbnail", "Poster", "Business card", "A4 document", "Photo 6 x 4"].forEach(_cbfi6g_420);
+    ["Presentation 16:9", "Instagram post", "Instagram story", "YouTube thumbnail", "Poster", "Business card", "A4 document", "Photo 6 x 4"].forEach(each_n_3);
     left.appendChild(qs);
     head = el("div", "hrh hbl");
     head.style.setProperty("--d", 1);
     tabs = el("div", "hrt");
-    function _cbfi6g_423(t) {
+    function each_t_5(t) {
       let b;
-      b = el("button", (((((homeView === t[0])) || ((((t[0] === "recent")) && ((homeView !== "templates")))))) ? "on" : ""), t[1]);
+      b = el("button", (((homeView === t[0]) || ((t[0] === "recent") && (homeView !== "templates"))) ? "on" : ""), t[1]);
       b.type = "button";
-      function _cbfi6g_424() {
+      function on_click_46() {
         homeView = t[0];
         homeFresh = true;
         renderHome();
       }
-      b.addEventListener("click", _cbfi6g_424);
+      b.addEventListener("click", on_click_46);
       tabs.appendChild(b);
     }
-    [["recent", "Open recent"], ["templates", "Templates"]].forEach(_cbfi6g_423);
+    [["recent", "Open recent"], ["templates", "Templates"]].forEach(each_t_5);
     head.appendChild(tabs);
-    function _cbfi6g_425(a, b) {
+    function compare_a(a, b) {
       return ((b.updated || 0)) - ((a.updated || 0));
     }
-    function _cbfi6g_426(d) {
-      return ((!q)) || ((((d.name || "")).toLowerCase().indexOf(q) >= 0));
+    function keep_d(d) {
+      return (!q) || (((d.name || "")).toLowerCase().indexOf(q) >= 0);
     }
-    mine = designs.slice().sort(_cbfi6g_425).filter(_cbfi6g_426);
-    function _cbfi6g_427(t) {
-      return ((!q)) || ((t[0].toLowerCase().indexOf(q) >= 0));
+    mine = designs.slice().sort(compare_a).filter(keep_d);
+    function keep_t(t) {
+      return (!q) || (t[0].toLowerCase().indexOf(q) >= 0);
     }
-    tpls = PL.TEMPLATES.filter(_cbfi6g_427);
-    cnt = el("span", "hrc", (((homeView === "templates")) ? ((tpls.length + " templates")) : ((mine.length + ((((mine.length === 1)) ? " design" : " designs"))))));
+    tpls = PL.TEMPLATES.filter(keep_t);
+    cnt = el("span", "hrc", ((homeView === "templates") ? (tpls.length + " templates") : (mine.length + (((mine.length === 1) ? " design" : " designs")))));
     head.appendChild(cnt);
-    if (((homeView !== "templates")) && mine.length) {
+    if ((homeView !== "templates") && mine.length) {
       var sbt = el("button", ("hsel" + ((homeSelecting ? " on" : ""))), (homeSelecting ? "Done" : "Select"));
       sbt.type = "button";
       sbt.title = "Pick several designs to share at once";
-      function _cbfi6g_428() {
+      function on_click_47() {
         homeSelecting = !homeSelecting;
         homeSel = {};
         homeFresh = false;
         renderHome();
       }
-      sbt.addEventListener("click", _cbfi6g_428);
+      sbt.addEventListener("click", on_click_47);
       head.appendChild(sbt);
     }
     right.appendChild(head);
-    if (homeSelecting && ((homeView !== "templates"))) {
-      function _cbfi6g_429(d) {
+    if (homeSelecting && (homeView !== "templates")) {
+      function keep_d_2(d) {
         return homeSel[d.id];
       }
-      var picked = mine.filter(_cbfi6g_429);
+      var picked = mine.filter(keep_d_2);
       var bar = el("div", "hselbar");
       bar.appendChild(el("span", "", (picked.length + " selected")));
-      var all = el("button", "", (((picked.length === mine.length)) ? "Select none" : "Select all"));
+      var all = el("button", "", ((picked.length === mine.length) ? "Select none" : "Select all"));
       all.type = "button";
-      function _cbfi6g_430() {
+      function on_click_48() {
         let on;
         on = picked.length !== mine.length;
         homeSel = {};
         if (on) {
-          function _cbfi6g_431(d) {
+          function each_d_2(d) {
             homeSel[d.id] = true;
           }
-          mine.forEach(_cbfi6g_431);
+          mine.forEach(each_d_2);
         }
         homeFresh = false;
         renderHome();
       }
-      all.addEventListener("click", _cbfi6g_430);
+      all.addEventListener("click", on_click_48);
       bar.appendChild(all);
-      var sh = el("button", "go", ((("Share " + picked.length)) + ((((picked.length === 1)) ? " design" : " designs"))));
+      var sh = el("button", "go", (("Share " + picked.length) + (((picked.length === 1) ? " design" : " designs"))));
       sh.type = "button";
       sh.disabled = !picked.length;
-      function _cbfi6g_432() {
+      function on_click_49() {
         shareSelected(picked);
       }
-      sh.addEventListener("click", _cbfi6g_432);
+      sh.addEventListener("click", on_click_49);
       bar.appendChild(sh);
       right.appendChild(bar);
     }
@@ -5199,12 +5211,12 @@
     sb.style.setProperty("--d", 2);
     inp = el("input");
     inp.type = "search";
-    inp.placeholder = ((homeView === "templates")) ? "Search templates" : "Search recent files";
+    inp.placeholder = (homeView === "templates") ? "Search templates" : "Search recent files";
     inp.value = homeQ;
     inp.setAttribute("aria-label", "Search");
     sb.appendChild(inp);
     right.appendChild(sb);
-    function _cbfi6g_433() {
+    function on_input_5() {
       let pos, n;
       homeQ = inp.value;
       pos = inp.selectionStart;
@@ -5214,28 +5226,28 @@
       n.focus();
       n.setSelectionRange(pos, pos);
     }
-    inp.addEventListener("input", _cbfi6g_433);
+    inp.addEventListener("input", on_input_5);
     body = el("div", "hgrid");
     if (homeView === "templates") {
       body.appendChild((tpls.length ? tplGrid(tpls) : el("p", "hnone", "No templates match that.")));
     } else if (mine.length) {
       var g = el("div", "dg");
-      function _cbfi6g_434(d) {
+      function each_d_3(d) {
         g.appendChild(designCard(d));
       }
-      mine.forEach(_cbfi6g_434);
+      mine.forEach(each_d_3);
       body.appendChild(g);
     } else {
-      body.appendChild(el("div", "hempty", ((((("<b>" + ((q ? "Nothing matches that" : "Your designs show up here")))) + "</b>")) + ((q ? "" : "Press New design or pick a quick start to begin.")))));
+      body.appendChild(el("div", "hempty", ((("<b>" + ((q ? "Nothing matches that" : "Your designs show up here"))) + "</b>") + ((q ? "" : "Press New design or pick a quick start to begin.")))));
     }
     right.appendChild(body);
     H.appendChild(left);
     H.appendChild(right);
-    function _cbfi6g_435(c, i) {
+    function call_fn_c(c, i) {
       c.style.setProperty("--d", (Math.min(i, 14) + 3));
       c.classList.add("hbl");
     }
-    [].forEach.call(H.querySelectorAll(".dc, .tgc"), _cbfi6g_435);
+    [].forEach.call(H.querySelectorAll(".dc, .tgc"), call_fn_c);
     if (homeFresh) {
       homeFresh = false;
       H.classList.remove("go");
@@ -5245,8 +5257,8 @@
       H.classList.add("go", "still");
     }
   }
-  function _cbfi6g_436(e) {
-    if (((!$("home").hidden)) && ((e.ctrlKey || e.metaKey))) {
+  function on_keydown_3(e) {
+    if ((!$("home").hidden) && ((e.ctrlKey || e.metaKey))) {
       var k = e.key.toLowerCase();
       if (k === "n") {
         e.preventDefault();
@@ -5257,7 +5269,7 @@
       }
     }
   }
-  document.addEventListener("keydown", _cbfi6g_436);
+  document.addEventListener("keydown", on_keydown_3);
   function showHome() {
     homeFresh = true;
     renderHome();
@@ -5266,15 +5278,15 @@
   function hideHome() {
     $("home").hidden = true;
   }
-  async function _cbfi6g_437() {
+  async function on_click_50() {
     await save();
     await loadDesigns();
     homeView = "home";
     showHome();
   }
-  $("gohome").addEventListener("click", _cbfi6g_437);
+  $("gohome").addEventListener("click", on_click_50);
   window.Pally = window.Palette;
-  async function _cbfi6g_438() {
+  async function fn_51() {
     hydrate();
     drawRail();
     await RadiiFonts.ready();
@@ -5284,12 +5296,12 @@
     hpos = 0;
     changedQuiet();
     setTimeout(fit, 30);
-    function _cbfi6g_439() {
+    function on_change_fn() {
       drawPage();
       drawBar();
     }
-    RadiiFonts.onChange(_cbfi6g_439);
+    RadiiFonts.onChange(on_change_fn);
     showHome();
   }
-  _cbfi6g_438();
+  fn_51();
 })();

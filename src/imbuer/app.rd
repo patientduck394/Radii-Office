@@ -9,10 +9,9 @@
 # ==========================================
 def playAeroClickSound(frequency=600, duration=0.08):
     try:
-        if (((typeof(prefs)) != "undefined") and prefs) and (not prefs.sound):
+        if typeof(prefs) != "undefined" and prefs and not prefs.sound:
             return
-        js(r"""const ctx = window.audioCtx || new (window.AudioContext || window.webkitAudioContext)();""")
-        declare ctx
+        const ctx = window.audioCtx or new (window.AudioContext or window.webkitAudioContext)()
         if not window.audioCtx:
             window.audioCtx = ctx
         if ctx.state == "suspended":
@@ -33,71 +32,65 @@ keydownDefinitions = [{"open": "=Y=", "close": "=Y=", "className": "gel-orb gel-
 def getColumnName(colIndex):
     name = ""
     while colIndex >= 0:
-        name = String.fromCharCode((colIndex % 26) + 65) + name
+        name = String.fromCharCode(colIndex % 26 + 65) + name
         colIndex = Math.floor(colIndex / 26) - 1
     return name
 # Parse "A1" into { col: 0, row: 1 }
 def parseCellId(cellId):
-    colMatch = cellId.match(regex("[A-Z]+", ""))[0]
-    rowMatch = parseInt(cellId.match(regex("\\d+", ""))[0])
+    colMatch = cellId.match(regex(r"[A-Z]+", ""))[0]
+    rowMatch = parseInt(cellId.match(regex(r"\d+", ""))[0])
     let colIdx = 0
     cfor let i = 0; i < colMatch.length; i += 1:
-        colIdx = (colIdx * 26) + (colMatch.charCodeAt(i) - 64)
+        colIdx = colIdx * 26 + (colMatch.charCodeAt(i) - 64)
     return {"col": colIdx - 1, "row": rowMatch}
 def escapeRegExp(string):
-    return string.replace(regex("[.*+?^${}()|[\\]\\\\]", "g"), "\\$&")
+    return string.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
 def escapeHtml(s):
-    return String(s).replace(regex("&", "g"), "&amp;").replace(regex("<", "g"), "&lt;").replace(regex(">", "g"), "&gt;").replace(regex("\"", "g"), "&quot;")
+    return String(s).replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;").replace(regex(r'"', "g"), "&quot;")
 def applyKeydownFormatting(text):
     if not text:
         return ""
     # Placeholder alphabet: private-use chars (never typed, grep-safe)!
     PH = lambda i: f"{i}"
-    PH_RE = regex("(\\d+)", "g")
+    PH_RE = regex(r"(\d+)", "g")
     # Protect already-styled spans FIRST: re-renders must never destroy them!
     # (Without this, the escaping below turns live spans into dead text!)
     kept = []
-    @arrow
-    def _cbw2hi_1(html):
+    def stash(html):
         kept.push(html)
         return PH(kept.length - 1)
-    stash = _cbw2hi_1
     # Spark markers before escaping: & escaping would eat the && delimiters!
-    @arrow
-    def _cbw2hi_2(m, inner):
-        safe = inner.replace(regex("&", "g"), "&amp;").replace(regex("<", "g"), "&lt;").replace(regex(">", "g"), "&gt;")
+    def replace_m(m, inner):
+        safe = inner.replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;")
         return stash(f"<span class=\"spark-text\">{safe}</span>")
-    html = text.toString().replace(regex("(?<!\\+\\+[A-Z]{1,2})&&([\\s\\S]*?)(?<!\\+\\+[A-Z]{1,2})&&", "g"), _cbw2hi_2)
-    html = html.replace(regex("<span class=\"[^\"<>]*\">[^<]*?<\\/span>", "g"), stash)
-    html = html.replace(regex("&", "g"), "&amp;").replace(regex("<", "g"), "&lt;").replace(regex(">", "g"), "&gt;")
+    html = text.toString().replace(regex(r"(?<!\+\+[A-Z]{1,2})&&([\s\S]*?)(?<!\+\+[A-Z]{1,2})&&", "g"), replace_m)
+    html = html.replace(regex(r'<span class="[^"<>]*">[^<]*?<\/span>', "g"), stash)
+    html = html.replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;")
     # Line shortcuts: "# " "## " "### " headings, "#### " to "###### " more headings, "#= " the mega header, "* " a bullet!
-    @arrow
-    def _cbw2hi_3(line):
-        lp = regex("^(\\s*)(#{1,6}|#=|\\*)\\s+(\\S.*)$", "").exec(line)
+    def map_line(line):
+        lp = regex(r"^(\s*)(#{1,6}|#=|\*)\s+(\S.*)$", "").exec(line)
         if not lp:
             return line
         if lp[2] == "*":
-            return ((lp[1] + "<span class=\"bulleted-list\">") + lp[3]) + "</span>"
-        marker = "~MH~" if (lp[2] == "#=") else (("~H" + lp[2].length) + "~")
-        return ((lp[1] + marker) + lp[3]) + marker
-    html = html.split("\n").map(_cbw2hi_3).join("\n")
+            return lp[1] + "<span class=\"bulleted-list\">" + lp[3] + "</span>"
+        marker = "~MH~" if lp[2] == "#=" else "~H" + lp[2].length + "~"
+        return lp[1] + marker + lp[3] + marker
+    html = html.split("\n").map(map_line).join("\n")
     # (the text is HTML-escaped by now, so a style whose marks hold & < > must be looked for in its escaped form: ++R&& is ++R&amp;&amp; here)
-    escMarks = lambda t: t.replace(regex("&", "g"), "&amp;").replace(regex("<", "g"), "&lt;").replace(regex(">", "g"), "&gt;")
-    @arrow
-    def _cbw2hi_4(def_):
-        js(r"""const o = def_._o || (def_._o = escMarks(def_.open)), c = def_._c || (def_._c = escMarks(def_.close));""")
-        declare o, c
-        if html.indexOf(o) == (-1):
+    escMarks = lambda t: t.replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;")
+    def each_def(def_):
+        o = def_._o or (def_._o := escMarks(def_.open))
+        c = def_._c or (def_._c := escMarks(def_.close))
+        if html.indexOf(o) == -1:
             return
         # nothing to do (there are ~2,000 styles now)
-        js(r"""const regex_ = def_._re || (def_._re = new RegExp(escapeRegExp(o) + '(.*?)' + escapeRegExp(c), 'g'));""")
-        declare regex_
+        regex_ = def_._re or (def_._re := new RegExp(escapeRegExp(o) + "(.*?)" + escapeRegExp(c), "g"))
         regex_.lastIndex = 0
         if def_.className:
             html = html.replace(regex_, f"<span class=\"{def_.className}\">$1</span>")
         elif def_.tagName:
             html = html.replace(regex_, f"<{def_.tagName}>$1</{def_.tagName}>")
-    keydownDefinitions.forEach(_cbw2hi_4)
+    keydownDefinitions.forEach(each_def)
     html = html.replace(PH_RE, lambda m, i: kept[+i])
     return html
 # Markers for a toolbar class, so styles stay as typeable Keydown text!
@@ -133,10 +126,10 @@ def newBook():
 def fixSheet(s):
     d = newSheet(s.name or "Sheet")
     for k in Object.keys(d):
-        if (s[k] == undefined) or (((s[k] is null) and (k != "filter")) and (k != "tabColor")):
+        if s[k] == undefined or s[k] is null and k != "filter" and k != "tabColor":
             s[k] = d[k]
-    s.rows = Math.max(1, Math.min(MAX_ROWS, (s.rows | 0) or 100))
-    s.cols = Math.max(1, Math.min(MAX_COLS, (s.cols | 0) or 26))
+    s.rows = Math.max(1, Math.min(MAX_ROWS, s.rows | 0 or 100))
+    s.cols = Math.max(1, Math.min(MAX_COLS, s.cols | 0 or 26))
     return s
 def sh():
     return book.sheets[book.active]
@@ -150,7 +143,7 @@ def persistSheets():
     persistSheets.t = setTimeout(saveNow, 250)
 def saveNow():
     try:
-        if (typeof(localStorage)) == "undefined":
+        if typeof(localStorage) == "undefined":
             return
         localStorage.setItem(BOOK_KEY, JSON.stringify(book))
     except Exception as e:
@@ -164,17 +157,17 @@ def savePrefs():
 def migrateLegacy(doc):
     b = newBook()
     s = b.sheets[0]
-    if doc.cellData and ((typeof(doc.cellData)) == "object"):
+    if doc.cellData and typeof(doc.cellData) == "object":
         for k in Object.keys(doc.cellData):
-            if regex("^[A-Z]+\\d+$", "").test(k) and (doc.cellData[k] != ""):
+            if regex(r"^[A-Z]+\d+$", "").test(k) and doc.cellData[k] != "":
                 s.data[k] = String(doc.cellData[k])
-    if doc.cellStyles and ((typeof(doc.cellStyles)) == "object"):
+    if doc.cellStyles and typeof(doc.cellStyles) == "object":
         for k in Object.keys(doc.cellStyles):
             const o = doc.cellStyles[k] or {}
             const st = {}
-            if o.bg and (o.bg.toLowerCase() != "#ffffff"):
+            if o.bg and o.bg.toLowerCase() != "#ffffff":
                 st.fill = o.bg
-            if o.border and (o.border.toLowerCase() != "#cbd5e1"):
+            if o.border and o.border.toLowerCase() != "#cbd5e1":
                 st.bt = st.bb = st.bl = st.br = "thin " + o.border
             if Object.keys(st).length:
                 s.styles[k] = st
@@ -187,12 +180,12 @@ firstVisit = False
 def restoreSheets():
     book = None
     try:
-        if (typeof(localStorage)) != "undefined":
-            firstVisit = (not localStorage.getItem(BOOK_KEY)) and (not localStorage.getItem(LEGACY_KEY))
+        if typeof(localStorage) != "undefined":
+            firstVisit = not localStorage.getItem(BOOK_KEY) and not localStorage.getItem(LEGACY_KEY)
             const raw = localStorage.getItem(BOOK_KEY)
             if raw:
                 const b = JSON.parse(raw)
-                if (b and Array.isArray(b.sheets)) and b.sheets.length:
+                if b and Array.isArray(b.sheets) and b.sheets.length:
                     b.sheets.forEach(fixSheet)
                     b.active = Math.max(0, Math.min(b.sheets.length - 1, b.active | 0))
                     b.name = b.name or "Book1"
@@ -214,33 +207,33 @@ def restoreSheets():
 # VALUES & DISPLAY FORMATTING
 # ==========================================
 def valueAt(r, c, si):
-    v = (calc.values[book.active if (si == undefined) else si] or {})[idOf(r, c)]
-    return None if (v == undefined) else v
+    v = (calc.values[book.active if si == undefined else si] or {})[idOf(r, c)]
+    return None if v == undefined else v
 def isErrVal(v):
-    return ((not (not v)) and ((typeof(v)) == "object")) and ((typeof(v.code)) == "string")
+    return not not v and typeof(v) == "object" and typeof(v.code) == "string"
 def plainValue(v):
     return v.code if isErrVal(v) else v
 def fmtGeneral(n):
-    if Number.isInteger(n) and (Math.abs(n) < 1e11):
+    if Number.isInteger(n) and Math.abs(n) < 1e11:
         return String(n)
     abs = Math.abs(n)
-    if (abs != 0) and ((abs >= 1e11) or (abs < 1e-9)):
-        return n.toExponential(5).replace(regex("\\.?0+e", ""), "E").replace("E+", "E+").replace(regex("e", ""), "E")
+    if abs != 0 and (abs >= 1e11 or abs < 1e-9):
+        return n.toExponential(5).replace(regex(r"\.?0+e", ""), "E").replace("E+", "E+").replace(regex(r"e", ""), "E")
     s = String(parseFloat(n.toPrecision(10)))
     if s.length > 11:
-        const intLen = String(Math.trunc(abs)).length + (1 if (n < 0) else 0)
+        const intLen = String(Math.trunc(abs)).length + (1 if n < 0 else 0)
         s = String(parseFloat(n.toFixed(Math.max(0, 10 - intLen))))
     return s
 def withCommas(s):
     p = s.split(".")
-    p[0] = p[0].replace(regex("\\B(?=(\\d{3})+(?!\\d))", "g"), ",")
+    p[0] = p[0].replace(regex(r"\B(?=(\d{3})+(?!\d))", "g"), ",")
     return p.join(".")
 MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 DAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 FORMATS = {"general": {"label": "General", "sample": "Abc 123"}, "number": {"label": "Number", "sample": "1234.00", "dec": 2}, "currency": {"label": "Currency", "sample": "$1,234.00", "dec": 2}, "accounting": {"label": "Accounting", "sample": "$ 1,234.00", "dec": 2}, "date": {"label": "Short Date", "sample": "10/18/2026"}, "longdate": {"label": "Long Date", "sample": "Sunday, October 18, 2026"}, "time": {"label": "Time", "sample": "2:30:00 PM"}, "percent": {"label": "Percentage", "sample": "12.34%", "dec": 2}, "comma": {"label": "Comma", "sample": "1,234.00", "dec": 2}, "fraction": {"label": "Fraction", "sample": "1 1/4"}, "scientific": {"label": "Scientific", "sample": "1.23E+03", "dec": 2}, "text": {"label": "Text", "sample": "Abc"}}
 def fmtFraction(n):
-    sign = "-" if (n < 0) else ""
+    sign = "-" if n < 0 else ""
     n = Math.abs(n)
     whole = Math.floor(n)
     frac = n - whole
@@ -250,72 +243,75 @@ def fmtFraction(n):
     err = 1
     cfor let d = 1; d <= 16; d += 1:
         const nu = Math.round(frac * d)
-        const e = Math.abs(frac - (nu / d))
-        if e < (err - 1e-12):
+        const e = Math.abs(frac - nu / d)
+        if e < err - 1e-12:
             err = e
             best = [nu, d]
     if best[0] == 0:
         return sign + whole
     if best[0] == best[1]:
         return sign + (whole + 1)
-    return (((sign + ((whole + " ") if whole else "")) + best[0]) + "/") + best[1]
+    return sign + (whole + " " if whole else "") + best[0] + "/" + best[1]
 def formatValue(v, st, hint):
-    if (v is null) or (v == undefined):
+    if v is null or v == undefined:
         return ""
     if isErrVal(v):
         return v.code
-    if (typeof(v)) == "boolean":
+    if typeof(v) == "boolean":
         return "TRUE" if v else "FALSE"
-    if (typeof(v)) != "number":
+    if typeof(v) != "number":
         return String(v)
-    fmt = ((st and st.fmt) or hint) or "general"
-    dec = st.dec if (st and (st.dec != undefined)) else (FORMATS[fmt].dec if (FORMATS[fmt] and (FORMATS[fmt].dec != undefined)) else 2)
+    fmt = st and st.fmt or hint or "general"
+    dec = st.dec if st and st.dec != undefined else (FORMATS[fmt].dec if FORMATS[fmt] and FORMATS[fmt].dec != undefined else 2)
     switch fmt:
         case "number":
-            return ("-" if (v < 0) else "") + (withCommas(Math.abs(v).toFixed(dec)) if (st and st.sep) else Math.abs(v).toFixed(dec))
+            return ("-" if v < 0 else "") + (withCommas(Math.abs(v).toFixed(dec)) if st and st.sep else Math.abs(v).toFixed(dec))
         case "currency":
-            return (("-" if (v < 0) else "") + "$") + withCommas(Math.abs(v).toFixed(dec))
+            return ("-" if v < 0 else "") + "$" + withCommas(Math.abs(v).toFixed(dec))
         case "accounting":
-            return (("$ (" + withCommas(Math.abs(v).toFixed(dec))) + ")") if (v < 0) else ("$ -" if (v == 0) else ("$ " + withCommas(v.toFixed(dec))))
+            return "$ (" + withCommas(Math.abs(v).toFixed(dec)) + ")" if v < 0 else ("$ -" if v == 0 else "$ " + withCommas(v.toFixed(dec)))
         case "percent":
-            return (v * 100).toFixed(st.dec if (st and (st.dec != undefined)) else 0) + "%"
+            return (v * 100).toFixed(st.dec if st and st.dec != undefined else 0) + "%"
         case "comma":
-            return ("-" if (v < 0) else "") + withCommas(Math.abs(v).toFixed(dec))
+            return ("-" if v < 0 else "") + withCommas(Math.abs(v).toFixed(dec))
         case "scientific":
-            return v.toExponential(dec).replace("e", "E").replace(regex("E(\\d)", ""), "E+$1")
+            return v.toExponential(dec).replace("e", "E").replace(regex(r"E(\d)", ""), "E+$1")
         case "fraction":
             return fmtFraction(v)
         case "date", "longdate", "time", "datetime":
-            js(r"""{
-            const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v * 86400000));
-            if (isNaN(d.getTime())) return '#####';
-            const time = () => {
-                const h = d.getUTCHours();
-                return ((h + 11) % 12 + 1) + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ':' + String(d.getUTCSeconds()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
-            };
-            const short = (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '/' + d.getUTCFullYear();
-            if (fmt === 'date') return short;
-            if (fmt === 'longdate') return DAYS_LONG[d.getUTCDay()] + ', ' + MONTHS_LONG[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear();
-            if (fmt === 'time') return time();
-            return short + ' ' + time().replace(/:\d\d (AM|PM)$/, ' $1');
-        }""")
+            block:
+                const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v * 86400000))
+                if isNaN(d.getTime()):
+                    return "#####"
+                def fn_2():
+                    h = d.getUTCHours()
+                    return (h + 11) % 12 + 1 + ":" + String(d.getUTCMinutes()).padStart(2, "0") + ":" + String(d.getUTCSeconds()).padStart(2, "0") + (" AM" if h < 12 else " PM")
+                const time = fn_2
+                const short = d.getUTCMonth() + 1 + "/" + d.getUTCDate() + "/" + d.getUTCFullYear()
+                if fmt == "date":
+                    return short
+                if fmt == "longdate":
+                    return DAYS_LONG[d.getUTCDay()] + ", " + MONTHS_LONG[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear()
+                if fmt == "time":
+                    return time()
+                return short + " " + time().replace(regex(r":\d\d (AM|PM)$", ""), " $1")
         case "text":
             return fmtGeneral(v)
         default:
             return fmtGeneral(v)
 # What a cell shows (string) given its raw entry and computed value!
 def displayText(r, c, si):
-    s = sh() if (si == undefined) else book.sheets[si]
+    s = sh() if si == undefined else book.sheets[si]
     id = idOf(r, c)
     raw = s.data[id]
-    if (raw == undefined) or (raw == ""):
+    if raw == undefined or raw == "":
         return ""
-    if prefs.showFormulas and (String(raw)[0] == "="):
+    if prefs.showFormulas and String(raw)[0] == "=":
         return String(raw)
     st = s.styles[id]
-    if st and (st.fmt == "text"):
-        return String(raw).replace(regex("^'", ""), "")
-    hint = (calc.hints[book.active if (si == undefined) else si] or {})[id]
+    if st and st.fmt == "text":
+        return String(raw).replace(regex(r"^'", ""), "")
+    hint = (calc.hints[book.active if si == undefined else si] or {})[id]
     return formatValue(valueAt(r, c, si), st, hint)
 # ==========================================
 # LAYOUT (pixel positions from sizes, so overlays line up exactly)
@@ -335,19 +331,18 @@ limCur = None
 # { r, c }: how many rows and columns show right now (null when the grid is not limited)
 limBusy = False
 def limitedOn():
-    return not (not prefs.limited)
+    return not not prefs.limited
 # a whole row or column means every shown cell of it: with Limited Grid on that is the shown part, not the hidden rest
 def lastCol():
-    return (limCur.c - 1) if limCur else (sh().cols - 1)
+    return limCur.c - 1 if limCur else sh().cols - 1
 def lastRow():
     return limCur.r if limCur else sh().rows
 def limExtent(s):
     mr = 0
     mc = -1
-    @arrow
-    def _cbw2hi_5(o):
+    def eat(o):
         forin k in o:
-            const m = regex("^([A-Z]+)(\\d+)$", "").exec(k)
+            const m = regex(r"^([A-Z]+)(\d+)$", "").exec(k)
             if not m:
                 continue
             const c = FormulaEngine.colToIndex(m[1]) if FormulaEngine.colToIndex else colIdx(m[1])
@@ -356,7 +351,6 @@ def limExtent(s):
                 mr = r
             if c > mc:
                 mc = c
-    eat = _cbw2hi_5
     eat(s.data)
     eat(s.notes)
     # (colors alone do not widen the grid: coloring a whole row or column would otherwise bring every row or column back)
@@ -364,13 +358,13 @@ def limExtent(s):
 def colIdx(name):
     i = 0
     for ch in name:
-        i = ((i * 26) + ch.charCodeAt(0)) - 64
+        i = i * 26 + ch.charCodeAt(0) - 64
     return i - 1
 def colHidden(c):
-    return not (not (sh().hiddenCols[c] or (limCur and (c >= limCur.c))))
+    return not not (sh().hiddenCols[c] or limCur and c >= limCur.c)
 # moving or clicking onto a cell past the edge shows it (the grid expands as you go)
 def limReveal(r, c):
-    if (not limitedOn()) or (not limCur):
+    if not limitedOn() or not limCur:
         return False
     s = sh()
     grew = False
@@ -405,12 +399,12 @@ def limGrow(kind):
     persistSheets()
 def colWidth(c):
     s = sh()
-    return 0 if (s.hiddenCols[c] or (limCur and (c >= limCur.c))) else (s.colW[c] or DEF_W)
+    return 0 if s.hiddenCols[c] or limCur and c >= limCur.c else s.colW[c] or DEF_W
 def rowHeight(r):
     s = sh()
-    return 0 if ((s.hiddenRows[r] or filterHidden[r]) or (limCur and (r > limCur.r))) else (s.rowH[r] or DEF_H)
+    return 0 if s.hiddenRows[r] or filterHidden[r] or limCur and r > limCur.r else s.rowH[r] or DEF_H
 def isRowHidden(r):
-    return not (not ((sh().hiddenRows[r] or filterHidden[r]) or (limCur and (r > limCur.r))))
+    return not not (sh().hiddenRows[r] or filterHidden[r] or limCur and r > limCur.r)
 def hdrW():
     return Math.round(ROWHDR_W * zf()) if prefs.headings else 0
 def hdrH():
@@ -439,14 +433,14 @@ def cellRect(r, c):
     sc = scroller()
     if sc:
         if isStuckRow(r):
-            y = (Math.max(y, sc.scrollTop + layout.rowY[1]) if f.table else (y + sc.scrollTop)) - curFreezeShift
-        if f.c and (c < f.c):
+            y = (Math.max(y, sc.scrollTop + layout.rowY[1]) if f.table else y + sc.scrollTop) - curFreezeShift
+        if f.c and c < f.c:
             x += sc.scrollLeft
     return {"x": x, "y": y, "w": w, "h": h}
 def rangeRect(R):
     a = cellRect(R.r0, R.c0)
     b = cellRect(R.r1, R.c1)
-    return {"x": a.x, "y": a.y, "w": Math.max(0, (b.x + b.w) - a.x), "h": Math.max(0, (b.y + b.h) - a.y)}
+    return {"x": a.x, "y": a.y, "w": Math.max(0, b.x + b.w - a.x), "h": Math.max(0, b.y + b.h - a.y)}
 # Content coordinates under a pointer, honoring frozen panes!
 def cellAtPoint(clientX, clientY):
     sc = scroller()
@@ -456,23 +450,23 @@ def cellAtPoint(clientX, clientY):
     vy = clientY - box.top
     x = vx + sc.scrollLeft
     y = vy + sc.scrollTop
-    if s.freeze.c and (vx < layout.colX[s.freeze.c]):
+    if s.freeze.c and vx < layout.colX[s.freeze.c]:
         x = vx
-    if (s.freeze.r and (not s.freeze.table)) and (vy < (layout.rowY[s.freeze.r + 1] - curFreezeShift)):
+    if s.freeze.r and not s.freeze.table and vy < layout.rowY[s.freeze.r + 1] - curFreezeShift:
         y = vy + curFreezeShift
     elif s.freeze.r and s.freeze.table:
         const top = Math.max(layout.rowY[s.freeze.r] - sc.scrollTop, layout.rowY[1]) - curFreezeShift
         const hh = layout.rowY[s.freeze.r + 1] - layout.rowY[s.freeze.r]
-        if (vy >= top) and (vy < (top + hh)):
+        if vy >= top and vy < top + hh:
             y = layout.rowY[s.freeze.r] + 1
     L = layout
     c = 0
-    while (c < (s.cols - 1)) and (L.colX[c + 1] <= x):
+    while c < s.cols - 1 and L.colX[c + 1] <= x:
         c += 1
     r = 1
-    while (r < s.rows) and (L.rowY[r + 1] <= y):
+    while r < s.rows and L.rowY[r + 1] <= y:
         r += 1
-    while (c > 0) and (colWidth(c) == 0):
+    while c > 0 and colWidth(c) == 0:
         c -= 1
     return {"r": r, "c": c}
 # ==========================================
@@ -484,16 +478,16 @@ curFreezeShift = 0
 # In table mode only the table's header row (the last frozen row) sticks: the rows above it (a title, say) scroll away like normal rows.
 def isStuckRow(r):
     f = sh().freeze
-    return not (not (f.r and ((r == f.r) if f.table else (r <= f.r))))
+    return not not (f.r and (r == f.r if f.table else r <= f.r))
 def stickTop(r):
     return layout.rowY[1] if sh().freeze.table else layout.rowY[r]
 def tableEndRow(s):
     f = s.freeze.r
     rows = new Set()
     forin k in s.data:
-        if (s.data[k] == "") or (s.data[k] == None):
+        if s.data[k] == "" or s.data[k] == None:
             continue
-        const m = regex("^[A-Z]+(\\d+)$", "").exec(k)
+        const m = regex(r"^[A-Z]+(\d+)$", "").exec(k)
         if m:
             rows.add(+m[1])
     r = f + 1
@@ -506,7 +500,7 @@ def calcFreezeShift():
     s = sh()
     f = s.freeze
     sc = scroller()
-    if (((not sc) or (not f.r)) or (not f.table)) or (not layout):
+    if not sc or not f.r or not f.table or not layout:
         return 0
     end = tableEndRow(s)
     if end <= f.r:
@@ -536,7 +530,7 @@ def stickyStyle(r, c):
     f = sh().freeze
     css = ""
     fr = isStuckRow(r)
-    fc = f.c and (c < f.c)
+    fc = f.c and c < f.c
     if fr:
         css += f"position:sticky;top:{stickTop(r)}px;z-index:{4 if fc else 3};"
     if fc:
@@ -559,15 +553,15 @@ def initGrid():
     cols = f"<col style=\"width:{hdrW()}px\">"
     cfor let c = 0; c < s.cols; c += 1:
         cols += f"<col style=\"width:{L.colX[c + 1] - L.colX[c]}px\">"
-    if limCur and (limCur.c < MAX_COLS):
+    if limCur and limCur.c < MAX_COLS:
         cols += "<col style=\"width:34px\">"
     colgroup.innerHTML = cols
-    table.style.width = (L.colX[s.cols] + (34 if (limCur and (limCur.c < MAX_COLS)) else 0)) + "px"
+    table.style.width = L.colX[s.cols] + (34 if limCur and limCur.c < MAX_COLS else 0) + "px"
     table.style.setProperty("--z", zf())
     head = "<th class=\"corner\" title=\"Select all\"><span class=\"corner-tri\"></span></th>"
     cfor let c = 0; c < s.cols; c += 1:
         head += ("<th class=\"ch" + String(" hc" if colHidden(c) else "") + "\" data-c=\"" + String(c) + "\"><span>" + String(getColumnName(c)) + "</span><i class=\"rz rz-c\" data-c=\"" + String(c) + "\"></i></th>")
-    if limCur and (limCur.c < MAX_COLS):
+    if limCur and limCur.c < MAX_COLS:
         head += "<th class=\"addc\" title=\"Add a column\">+</th>"
     headRow = document.getElementById("table-header-row")
     headRow.innerHTML = head
@@ -575,7 +569,7 @@ def initGrid():
     body = ""
     cfor let r = 1; r <= s.rows; r += 1:
         const h = L.rowY[r + 1] - L.rowY[r]
-        body += ("<tr data-r=\"" + String(r) + "\" style=\"height:" + String(h) + "px;--rh:" + String(h) + "px\"" + String(" class=\"hr\"" if (h == 0) else "") + "><th class=\"rh\" data-r=\"" + String(r) + "\">" + String(r) + "<i class=\"rz rz-r\" data-r=\"" + String(r) + "\"></i></th>")
+        body += ("<tr data-r=\"" + String(r) + "\" style=\"height:" + String(h) + "px;--rh:" + String(h) + "px\"" + String(" class=\"hr\"" if h == 0 else "") + "><th class=\"rh\" data-r=\"" + String(r) + "\">" + String(r) + "<i class=\"rz rz-r\" data-r=\"" + String(r) + "\"></i></th>")
         cfor let c = 0; c < s.cols; c += 1:
             body += ("<td data-r=\"" + String(r) + "\" data-c=\"" + String(c) + "\"" + String(" class=\"hc\"" if colHidden(c) else "") + "></td>")
         body += "</tr>"
@@ -595,7 +589,7 @@ def initGrid():
     oldFoot = table.querySelector("tfoot")
     if oldFoot:
         oldFoot.remove()
-    if limCur and (limCur.r < MAX_ROWS):
+    if limCur and limCur.r < MAX_ROWS:
         const foot = document.createElement("tfoot")
         foot.innerHTML = "<tr class=\"addr-row\"><th class=\"rh addr\" title=\"Add a row\">+</th></tr>"
         table.appendChild(foot)
@@ -604,10 +598,10 @@ def initGrid():
     if addc:
         addc.addEventListener("click", lambda: limGrow("c"))
     applyFreezeChrome()
-    document.getElementById("grid-inner").style.width = (L.colX[s.cols] + (34 if (limCur and (limCur.c < MAX_COLS)) else 0)) + "px"
-    document.getElementById("grid-inner").style.height = (L.rowY[s.rows + 1] + (30 if (limCur and (limCur.r < MAX_ROWS)) else 0)) + "px"
+    document.getElementById("grid-inner").style.width = L.colX[s.cols] + (34 if limCur and limCur.c < MAX_COLS else 0) + "px"
+    document.getElementById("grid-inner").style.height = L.rowY[s.rows + 1] + (30 if limCur and limCur.r < MAX_ROWS else 0) + "px"
     renderAll(False)
-    if (typeof(renderCharts)) == "function":
+    if typeof(renderCharts) == "function":
         renderCharts(False)
     drawSel({"animate": False})
 def applyFreezeChrome():
@@ -617,13 +611,13 @@ def applyFreezeChrome():
         const th = colHdrEls[c]
         th.style.left = ""
         th.style.zIndex = ""
-        if f.c and (c < f.c):
+        if f.c and c < f.c:
             th.style.left = layout.colX[c] + "px"
             th.style.zIndex = 9
             th.classList.add("frz")
         else:
             th.classList.remove("frz")
-        th.classList.toggle("frz-edge", (not (not f.c)) and (c == (f.c - 1)))
+        th.classList.toggle("frz-edge", not not f.c and c == f.c - 1)
     cfor let r = 1; r < rowHdrEls.length; r += 1:
         const th = rowHdrEls[r]
         if isStuckRow(r):
@@ -636,11 +630,11 @@ def applyFreezeChrome():
             th.style.zIndex = ""
             th.style.transform = ""
             th.classList.remove("frz")
-        th.classList.toggle("frz-edge", (not (not f.r)) and (r == f.r))
-    document.getElementById("grid").classList.toggle("has-freeze", not (not (f.r or f.c)))
+        th.classList.toggle("frz-edge", not not f.r and r == f.r)
+    document.getElementById("grid").classList.toggle("has-freeze", not not (f.r or f.c))
     cl = document.getElementById("charts-layer")
     if cl:
-        cl.classList.toggle("under-freeze", not (not (f.r or f.c)))
+        cl.classList.toggle("under-freeze", not not (f.r or f.c))
 def borderShadow(st, edge):
     # "thin #333", "thick #333", "double #333" → [border color override, inset shadows]
     v = st and st[edge]
@@ -658,18 +652,18 @@ def cellView(r, c):
     cls = ""
     style = stickyStyle(r, c)
     text = displayText(r, c)
-    cf = cfFor(r, c, v) if ((typeof(cfFor)) == "function") else None
+    cf = cfFor(r, c, v) if typeof(cfFor) == "function" else None
     # Fill & font
-    fill = (cf and cf.fill) or st.fill
+    fill = cf and cf.fill or st.fill
     if fill:
         style += f"background:{fill};"
     if cf and cf.bar:
         style += f"background-image:{cf.bar};background-repeat:no-repeat;background-position:2px 50%;background-size:{cf.barSize} 72%;"
-    color = (cf and cf.color) or st.color
+    color = cf and cf.color or st.color
     # Dark mode: automatic text on a light fill turns dark so it stays readable!
-    if (((not color) and fill) and prefs.dark) and isLightFill(fill):
+    if not color and fill and prefs.dark and isLightFill(fill):
         color = "#1b1b1b"
-    elif ((color and prefs.dark) and (not (fill and isLightFill(fill)))) and (hexLum(color) < 0.45):
+    elif color and prefs.dark and not (fill and isLightFill(fill)) and hexLum(color) < 0.45:
         color = liftHex(color)
     if color:
         style += f"color:{color};"
@@ -677,7 +671,7 @@ def cellView(r, c):
         style += f"font-family:{st.font};"
     if st.size:
         style += f"font-size:{(st.size * zf()).toFixed(2)}px;"
-    if st.b or (cf and cf.b):
+    if st.b or cf and cf.b:
         style += "font-weight:700;"
     if st.i:
         style += "font-style:italic;"
@@ -705,15 +699,15 @@ def cellView(r, c):
         if brr.kind == "thick":
             shadows.push(f"inset -1px 0 0 {brr.color}")
     if bt:
-        shadows.unshift(("inset 0 " + String(2 if (bt.kind == "thick") else 1) + "px 0 " + String(bt.color)))
+        shadows.unshift(("inset 0 " + String(2 if bt.kind == "thick" else 1) + "px 0 " + String(bt.color)))
     if bl:
-        shadows.unshift(("inset " + String(2 if (bl.kind == "thick") else 1) + "px 0 0 " + String(bl.color)))
+        shadows.unshift(("inset " + String(2 if bl.kind == "thick" else 1) + "px 0 0 " + String(bl.color)))
     if shadows.length:
         style += ("box-shadow:" + String(shadows.join(",")) + ";")
     # Alignment: numbers right, booleans & errors centered, text left (like Excel)!
     h = st.align
     if not h:
-        h = "right" if (((typeof(v)) == "number") and (not prefs.showFormulas)) else ("center" if (((typeof(v)) == "boolean") or isErrVal(v)) else "left")
+        h = "right" if typeof(v) == "number" and not prefs.showFormulas else ("center" if typeof(v) == "boolean" or isErrVal(v) else "left")
     va = st.valign or "bottom"
     if st.wrap:
         cls += " wrap"
@@ -727,13 +721,13 @@ def cellView(r, c):
         cls += " is-formula"
     inner = ""
     if st.check:
-        const on = ((v == True) or (((typeof(v)) == "number") and (v != 0))) or (((typeof(v)) == "string") and (v.toUpperCase() == "TRUE"))
+        const on = v == True or typeof(v) == "number" and v != 0 or typeof(v) == "string" and v.toUpperCase() == "TRUE"
         inner = ("<span class=\"xcb" + String(" on" if on else "") + "\" data-cb=\"1\"><svg viewBox=\"0 0 16 16\"><path d=\"M3.5 8.5l3 3 6-7\"/></svg></span>")
         h = st.align or "center"
-    elif (s.sparks and s.sparks[id]) and ((typeof(sparkSvg)) == "function"):
+    elif s.sparks and s.sparks[id] and typeof(sparkSvg) == "function":
         inner = sparkSvg(s.sparks[id], r, c)
     elif text != "":
-        const asText = (((typeof(v)) == "string") and (not prefs.showFormulas)) and (st.fmt != "text")
+        const asText = typeof(v) == "string" and not prefs.showFormulas and st.fmt != "text"
         inner = applyKeydownFormatting(text) if asText else escapeHtml(text)
         if cf and cf.icon:
             inner = f"<b class=\"cf-ico\" style=\"color:{cf.icon.color}\">{cf.icon.ch}</b>" + inner
@@ -741,33 +735,33 @@ def cellView(r, c):
         inner = f"<b class=\"cf-ico\" style=\"color:{cf.icon.color}\">{cf.icon.ch}</b>"
     # Long text spills into empty neighbors on the right, just like Excel!
     spill = False
-    if ((inner and (not st.wrap)) and (h == "left")) and ((typeof(v)) == "string"):
+    if inner and not st.wrap and h == "left" and typeof(v) == "string":
         const next = s.data[idOf(r, c + 1)]
-        spill = ((c + 1) < s.cols) and ((next == undefined) or (next == ""))
-    indent = f"padding-left:{((st.indent * 10) * zf()) + 4}px;" if st.indent else ""
+        spill = c + 1 < s.cols and (next == undefined or next == "")
+    indent = f"padding-left:{st.indent * 10 * zf() + 4}px;" if st.indent else ""
     # a chip (Keydown style) is taller than the text, so it sits in the middle of its cell unless the cell says top or bottom itself
-    hasChip = regex("<(span|mark)\\b[^>]*\\bclass=", "").test(inner or "")
+    hasChip = regex(r"<(span|mark)\b[^>]*\bclass=", "").test(inner or "")
     vaUse = st.valign or ("middle" if hasChip else va)
     html = ("<div class=\"cv a-" + String(h) + " v-" + String(vaUse) + String(" spill" if spill else "") + "\" style=\"" + String(indent) + "\"><span class=\"ct\">" + String(inner) + "</span></div>") if inner else ""
-    if ((s.filter and (r == s.filter.r0)) and (c >= s.filter.c0)) and (c <= s.filter.c1):
-        const on = (s.filter.cols and s.filter.cols[c]) and s.filter.cols[c].length
+    if s.filter and r == s.filter.r0 and c >= s.filter.c0 and c <= s.filter.c1:
+        const on = s.filter.cols and s.filter.cols[c] and s.filter.cols[c].length
         html += ("<button class=\"flt-btn" + String(" on" if on else "") + "\" data-flt=\"" + String(c) + "\" tabindex=\"-1\" title=\"Filter\"><svg viewBox=\"0 0 16 16\">" + String("<path d=\"M2.5 3h11l-4.2 5v4.5l-2.6 1V8z\"/>" if on else "<path d=\"M4 6l4 4 4-4\"/>") + "</svg></button>")
         cls += " flt-head"
     return {"html": html, "cls": cls.trim(), "style": style}
 def hexLum(hex):
-    m = regex("^#([0-9a-f]{6})$", "i").exec(hex)
+    m = regex(r"^#([0-9a-f]{6})$", "i").exec(hex)
     if not m:
         return 1
     n = parseInt(m[1], 16)
-    return (((0.299 * ((n >> 16) & 255)) + (0.587 * ((n >> 8) & 255))) + (0.114 * (n & 255))) / 255
+    return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255
 def liftHex(hex):
     n = parseInt(hex.slice(1), 16)
-    mix = lambda v: Math.round(v + ((255 - v) * 0.55)).toString(16).padStart(2, "0")
-    return (("#" + mix((n >> 16) & 255)) + mix((n >> 8) & 255)) + mix(n & 255)
+    mix = lambda v: Math.round(v + (255 - v) * 0.55).toString(16).padStart(2, "0")
+    return "#" + mix(n >> 16 & 255) + mix(n >> 8 & 255) + mix(n & 255)
 def isLightFill(fill):
-    if regex("gradient", "").test(fill):
+    if regex(r"gradient", "").test(fill):
         return True
-    if not regex("^#[0-9a-f]{6}$", "i").test(fill):
+    if not regex(r"^#[0-9a-f]{6}$", "i").test(fill):
         return True
     return hexLum(fill) > 0.6
 def renderCell(r, c):
@@ -778,7 +772,7 @@ def renderCell(r, c):
     if not td:
         return False
     v = cellView(r, c)
-    sig = (((v.html + "\u0001") + v.cls) + "\u0001") + v.style
+    sig = v.html + "\u0001" + v.cls + "\u0001" + v.style
     if td._sig == sig:
         return False
     had = td._sig != undefined
@@ -786,7 +780,7 @@ def renderCell(r, c):
     td.className = v.cls
     td.style.cssText = v.style
     td.innerHTML = v.html
-    if v.html.indexOf("<span class=\"ct\"><") > (-1):
+    if v.html.indexOf("<span class=\"ct\"><") > -1:
         queueFit()
     return had
 # Chips (Keydown styles) in cells are drawn at the sheet's zoom (their borders and padding scale too, see style.css) and shrink a little when
@@ -796,47 +790,42 @@ def queueFit():
     if fitQueued:
         return
     fitQueued = True
-    @arrow
-    def _cbw2hi_6():
+    def frame_2():
         fitQueued = False
         fitChips()
-    requestAnimationFrame(_cbw2hi_6)
+    requestAnimationFrame(frame_2)
 def fitChips():
     CH = ".ct > :is(span, mark)[class]"
     tds = [*new Set([*document.querySelectorAll("#grid td " + CH)].map(lambda e: e.closest("td")))]
     if not tds.length:
         return
-    @arrow
-    def _cbw2hi_7(td):
+    def each_td(td):
         cv = td.querySelector(".cv")
         if cv:
             cv.style.setProperty("--fit", "1")
-    tds.forEach(_cbw2hi_7)
-    @arrow
-    def _cbw2hi_8(td):
+    tds.forEach(each_td)
+    def map_td(td):
         cv = td.querySelector(".cv")
         if not cv:
             return 1
         h = 0
-        @arrow
-        def _cbw2hi_9(e):
+        def each_e(e):
             h = Math.max(h, e.getBoundingClientRect().height)
-        td.querySelectorAll(CH).forEach(_cbw2hi_9)
-        room = cv.getBoundingClientRect().height - (3 * zf())
-        return Math.max(0.55, room / h) if ((h > room) and (h > 0)) else 1
-    fits = tds.map(_cbw2hi_8)
-    @arrow
-    def _cbw2hi_10(td, i):
+        td.querySelectorAll(CH).forEach(each_e)
+        room = cv.getBoundingClientRect().height - 3 * zf()
+        return Math.max(0.55, room / h) if h > room and h > 0 else 1
+    fits = tds.map(map_td)
+    def each_td_2(td, i):
         cv = td.querySelector(".cv")
         if cv:
             cv.style.setProperty("--fit", String(Math.round(fits[i] * 100) / 100))
-    tds.forEach(_cbw2hi_10)
+    tds.forEach(each_td_2)
 # Re-renders every cell; formula cells whose value changed get a flash!
 def renderAll(flash, skipId):
     s = sh()
-    if limitedOn() and (not limBusy):
+    if limitedOn() and not limBusy:
         const e = limExtent(s)
-        if ((not limCur) or (e.r != limCur.r)) or (e.c != limCur.c):
+        if not limCur or e.r != limCur.r or e.c != limCur.c:
             limBusy = True
             try:
                 initGrid()
@@ -846,14 +835,14 @@ def renderAll(flash, skipId):
     changed = []
     cfor let r = 1; r <= s.rows; r += 1:
         cfor let c = 0; c < s.cols; c += 1:
-            const was = (cellEls[r] and cellEls[r][c]) and cellEls[r][c]._sig
-            if (renderCell(r, c) and flash) and (was != undefined):
+            const was = cellEls[r] and cellEls[r][c] and cellEls[r][c]._sig
+            if renderCell(r, c) and flash and was != undefined:
                 const raw = s.data[idOf(r, c)]
-                if (((typeof(raw)) == "string") and (raw[0] == "=")) and (idOf(r, c) != skipId):
+                if typeof(raw) == "string" and raw[0] == "=" and idOf(r, c) != skipId:
                     changed.push([r, c])
     if flash:
-        js(r"""changed.slice(0, 200).forEach(([r, c]) => animCell(r, c, 'flash'));""")
-    if (typeof(renderCharts)) == "function":
+        changed.slice(0, 200).forEach(lambda [r, c]: animCell(r, c, "flash"))
+    if typeof(renderCharts) == "function":
         renderCharts(False)
 def animCell(r, c, name, delay):
     if not prefs.anim:
@@ -862,16 +851,15 @@ def animCell(r, c, name, delay):
     if not td:
         return
     td.classList.remove("fx-flash", "fx-in", "fx-pop")
-    js(r"""void td.offsetWidth;""")
+    void td.offsetWidth
     if delay:
         td.style.animationDelay = delay + "ms"
     td.classList.add("fx-" + name)
     clearTimeout(td._fxT)
-    @arrow
-    def _cbw2hi_11():
+    def later_2():
         td.classList.remove("fx-" + name)
         td.style.animationDelay = ""
-    td._fxT = setTimeout(_cbw2hi_11, 900 + (delay or 0))
+    td._fxT = setTimeout(later_2, 900 + (delay or 0))
 # ==========================================
 # RECALC
 # ==========================================
@@ -881,7 +869,7 @@ def recalc():
         calc = FormulaEngine.evaluateWorkbook(sheets)
     except Exception as e:
         calc = {"values": book.sheets.map(lambda: {}), "hints": book.sheets.map(lambda: {})}
-    if (typeof(cfPrepare)) == "function":
+    if typeof(cfPrepare) == "function":
         cfPrepare()
 def evaluateFormulas():
     recalc()
@@ -903,8 +891,8 @@ def pushUndo():
     redoStack.length = 0
     updateUndoButtons()
 def updateUndoButtons():
-    js(r"""document.querySelectorAll('[data-cmd="undo"]').forEach(b => b.disabled = !undoStack.length);""")
-    js(r"""document.querySelectorAll('[data-cmd="redo"]').forEach(b => b.disabled = !redoStack.length);""")
+    document.querySelectorAll("[data-cmd=\"undo\"]").forEach(lambda b: (b.disabled := not undoStack.length))
+    document.querySelectorAll("[data-cmd=\"redo\"]").forEach(lambda b: (b.disabled := not redoStack.length))
 def restoreSnap(snap):
     before = sh()
     beforeData = before.data
@@ -923,10 +911,10 @@ def restoreSnap(snap):
         const keys = new Set([*Object.keys(beforeData), *Object.keys(now)])
         let n = 0
         for k in keys:
-            js(r"""if (beforeData[k] !== now[k] && n++ < 300) {
-                const p = rcOf(k);
-                if (p.r <= sh().rows && p.c < sh().cols) animCell(p.r, p.c, 'pop');
-            }""")
+            if beforeData[k] != now[k] and (n++) < 300:
+                const p = rcOf(k)
+                if p.r <= sh().rows and p.c < sh().cols:
+                    animCell(p.r, p.c, "pop")
     drawSel({"scroll": True})
     persistSheets()
 def undo():
@@ -973,13 +961,13 @@ def rng():
 def allRanges():
     return [rng(), *extras]
 def rangeSize(R):
-    return ((R.r1 - R.r0) + 1) * ((R.c1 - R.c0) + 1)
+    return (R.r1 - R.r0 + 1) * (R.c1 - R.c0 + 1)
 def inRange(R, r, c):
-    return (((r >= R.r0) and (r <= R.r1)) and (c >= R.c0)) and (c <= R.c1)
+    return r >= R.r0 and r <= R.r1 and c >= R.c0 and c <= R.c1
 def rangeText(R):
     a = idOf(R.r0, R.c0)
     b = idOf(R.r1, R.c1)
-    return a if (a == b) else ((a + ":") + b)
+    return a if a == b else a + ":" + b
 def clampCell(p):
     s = sh()
     return {"r": Math.max(1, Math.min(s.rows, p.r)), "c": Math.max(0, Math.min(s.cols - 1, p.c))}
@@ -1009,15 +997,15 @@ lastActRect = None
 lastHdr = {"cols": new Set(), "rows": new Set()}
 def placeBox(el, R, pad):
     pad = pad or 0
-    el.style.left = (R.x - pad) + "px"
-    el.style.top = (R.y - pad) + "px"
-    el.style.width = Math.max(0, R.w + (pad * 2)) + "px"
-    el.style.height = Math.max(0, R.h + (pad * 2)) + "px"
+    el.style.left = R.x - pad + "px"
+    el.style.top = R.y - pad + "px"
+    el.style.width = Math.max(0, R.w + pad * 2) + "px"
+    el.style.height = Math.max(0, R.h + pad * 2) + "px"
 def restartAnim(el, cls):
     if not prefs.anim:
         return
     el.classList.remove(cls)
-    js(r"""void el.offsetWidth;""")
+    void el.offsetWidth
     el.classList.add(cls)
 # Draws the selection overlays (they glide between cells thanks to CSS transitions)!
 def drawSel(opts):
@@ -1025,17 +1013,17 @@ def drawSel(opts):
     ov = document.getElementById("ov")
     if not ov:
         return
-    animate = (opts.animate != False) and prefs.anim
+    animate = opts.animate != False and prefs.anim
     ov.classList.toggle("snap", not animate)
-    ov.classList.toggle("dragging", not (not (drag and ((drag.kind == "select") or (drag.kind == "hsel")))))
+    ov.classList.toggle("dragging", not not (drag and (drag.kind == "select" or drag.kind == "hsel")))
     act = document.getElementById("sel-active")
     const range = document.getElementById("sel-range")
     R = rng()
     a = sel.act
     ar = cellRect(a.r, a.c)
     # Comet trail + landing ring when the active box jumps somewhere new!
-    moved = ((((not lastActRect) or (lastActRect.x != ar.x)) or (lastActRect.y != ar.y)) or (lastActRect.w != ar.w)) or (lastActRect.h != ar.h)
-    if ((moved and animate) and lastActRect) and (not (drag and (drag.kind == "select"))):
+    moved = not lastActRect or lastActRect.x != ar.x or lastActRect.y != ar.y or lastActRect.w != ar.w or lastActRect.h != ar.h
+    if moved and animate and lastActRect and not (drag and drag.kind == "select"):
         const dist = Math.hypot(lastActRect.x - ar.x, lastActRect.y - ar.y)
         if dist > 2:
             const trail = document.createElement("div")
@@ -1043,14 +1031,14 @@ def drawSel(opts):
             placeBox(trail, lastActRect)
             ov.appendChild(trail)
             removeAfterAnim(trail)
-            ov.style.setProperty("--glide", Math.min(0.36, 0.16 + (dist / 3000)) + "s")
-            if dist > (Math.max(ar.w, ar.h) * 1.6):
+            ov.style.setProperty("--glide", Math.min(0.36, 0.16 + dist / 3000) + "s")
+            if dist > Math.max(ar.w, ar.h) * 1.6:
                 comet(lastActRect, ar, dist)
         restartAnim(act, "land")
     lastActRect = ar
     placeBox(act, ar)
     act.hidden = False
-    multi = (rangeSize(R) > 1) or (extras.length > 0)
+    multi = rangeSize(R) > 1 or extras.length > 0
     act.classList.toggle("in-range", rangeSize(R) > 1)
     if multi:
         const wasHidden = range.hidden
@@ -1058,10 +1046,10 @@ def drawSel(opts):
         if wasHidden and animate:
             ov.classList.add("snap")
             placeBox(range, ar)
-            js(r"""void range.offsetWidth;""")
+            void range.offsetWidth
             ov.classList.remove("snap")
         placeBox(range, rangeRect(R))
-        if (opts.shine and animate) and (rangeSize(R) > 1):
+        if opts.shine and animate and rangeSize(R) > 1:
             restartAnim(range, "shine")
     else:
         range.hidden = True
@@ -1070,8 +1058,7 @@ def drawSel(opts):
     ex = document.getElementById("sel-extras")
     while ex.children.length > extras.length:
         ex.lastChild.remove()
-    @arrow
-    def _cbw2hi_12(E, i):
+    def each_E(E, i):
         el = ex.children[i]
         if not el:
             el = document.createElement("div")
@@ -1080,19 +1067,19 @@ def drawSel(opts):
             if animate:
                 restartAnim(el, "bloom")
         placeBox(el, rangeRect(E))
-    extras.forEach(_cbw2hi_12)
+    extras.forEach(each_E)
     # Fill handle & move edges follow the main range!
     rr = rangeRect(R)
     fh = document.getElementById("fill-handle")
-    fh.hidden = (mode != "ready") or (extras.length > 0)
-    fh.style.left = ((rr.x + rr.w) - 4) + "px"
-    fh.style.top = ((rr.y + rr.h) - 4) + "px"
+    fh.hidden = mode != "ready" or extras.length > 0
+    fh.style.left = rr.x + rr.w - 4 + "px"
+    fh.style.top = rr.y + rr.h - 4 + "px"
     edges = document.getElementById("sel-edges")
-    edges.hidden = (mode != "ready") or (extras.length > 0)
+    edges.hidden = mode != "ready" or extras.length > 0
     placeBox(edges, rr)
     ants = document.getElementById("copy-ants")
     if ants and ants._R:
-        const here = (ants._sheet == sh().id) and (((typeof(clip)) != "undefined") and (clip or (((typeof(painterApply)) == "function") and painterApply.pending)))
+        const here = ants._sheet == sh().id and (typeof(clip) != "undefined" and (clip or typeof(painterApply) == "function" and painterApply.pending))
         ants.hidden = not here
         if here:
             placeBox(ants, rangeRect(ants._R), 1)
@@ -1102,19 +1089,19 @@ def drawSel(opts):
     updateNameBox()
     if mode == "ready":
         updateFormulaBar()
-    if (typeof(updateStatus)) == "function":
+    if typeof(updateStatus) == "function":
         updateStatus()
-    if (typeof(syncRibbonState)) == "function":
+    if typeof(syncRibbonState) == "function":
         syncRibbonState()
-    if (typeof(positionEditorSink)) == "function":
+    if typeof(positionEditorSink) == "function":
         positionEditorSink()
 # A glowing streak shoots from the old cell to the new one on long jumps!
 def comet(from_, to, dist):
     ov = document.getElementById("ov")
-    fx = from_.x + (from_.w / 2)
-    fy = from_.y + (from_.h / 2)
-    tx = to.x + (to.w / 2)
-    ty = to.y + (to.h / 2)
+    fx = from_.x + from_.w / 2
+    fy = from_.y + from_.h / 2
+    tx = to.x + to.w / 2
+    ty = to.y + to.h / 2
     el = document.createElement("div")
     el.className = "comet"
     el.style.left = fx + "px"
@@ -1125,11 +1112,10 @@ def comet(from_, to, dist):
     removeAfterAnim(el)
 # Effects clean themselves up when their animation ends (timer as a backstop)!
 def removeAfterAnim(el, backstop):
-    @arrow
-    def _cbw2hi_13(e):
+    def on_animationend(e):
         if e.target == el:
             el.remove()
-    el.addEventListener("animationend", _cbw2hi_13)
+    el.addEventListener("animationend", on_animationend)
     setTimeout(lambda: el.remove(), backstop or 3000)
 # Cells shimmer as a drag-selection sweeps over them!
 lastDragRange = None
@@ -1139,15 +1125,15 @@ def shimmerNewCells(R):
         return
     P = lastDragRange
     n = 0
-    cfor let r = R.r0; (r <= R.r1) and (n < 160); r += 1:
-        cfor let c = R.c0; (c <= R.c1) and (n < 160); c += 1:
-            if (((P and (r >= P.r0)) and (r <= P.r1)) and (c >= P.c0)) and (c <= P.c1):
+    cfor let r = R.r0; r <= R.r1 and n < 160; r += 1:
+        cfor let c = R.c0; c <= R.c1 and n < 160; c += 1:
+            if P and r >= P.r0 and r <= P.r1 and c >= P.c0 and c <= P.c1:
                 continue
             const td = cellEls[r] and cellEls[r][c]
             if not td:
                 continue
             td.classList.remove("fx-tick")
-            js(r"""void td.offsetWidth;""")
+            void td.offsetWidth
             td.classList.add("fx-tick")
             clearTimeout(td._tickT)
             td._tickT = setTimeout(lambda: td.classList.remove("fx-tick"), 420)
@@ -1162,17 +1148,17 @@ def updateHeaders():
     for R in allRanges():
         cfor let c = R.c0; c <= R.c1; c += 1:
             cols.add(c)
-            if (R.r0 == 1) and (R.r1 == lastRow()):
+            if R.r0 == 1 and R.r1 == lastRow():
                 fullC.add(c)
         cfor let r = R.r0; r <= R.r1; r += 1:
             rows.add(r)
-            if (R.c0 == 0) and (R.c1 == lastCol()):
+            if R.c0 == 0 and R.c1 == lastCol():
                 fullR.add(r)
     for c in lastHdr.cols:
-        if (not cols.has(c)) and colHdrEls[c]:
+        if not cols.has(c) and colHdrEls[c]:
             colHdrEls[c].classList.remove("on", "full")
     for r in lastHdr.rows:
-        if (not rows.has(r)) and rowHdrEls[r]:
+        if not rows.has(r) and rowHdrEls[r]:
             rowHdrEls[r].classList.remove("on", "full")
     for c in cols:
         if colHdrEls[c]:
@@ -1190,24 +1176,24 @@ def scrollIntoView(r, c):
     s = sh()
     rect = {"x": layout.colX[c], "y": layout.rowY[r], "w": layout.colX[c + 1] - layout.colX[c], "h": layout.rowY[r + 1] - layout.rowY[r]}
     left = layout.colX[s.freeze.c or 0]
-    top = ((layout.rowY[1] + layout.rowY[s.freeze.r + 1]) - layout.rowY[s.freeze.r]) if (s.freeze.table and s.freeze.r) else layout.rowY[(s.freeze.r or 0) + 1]
-    if not (s.freeze.c and (c < s.freeze.c)):
-        if (rect.x - left) < sc.scrollLeft:
+    top = layout.rowY[1] + layout.rowY[s.freeze.r + 1] - layout.rowY[s.freeze.r] if s.freeze.table and s.freeze.r else layout.rowY[(s.freeze.r or 0) + 1]
+    if not (s.freeze.c and c < s.freeze.c):
+        if rect.x - left < sc.scrollLeft:
             sc.scrollLeft = rect.x - left
-        elif (rect.x + rect.w) > (sc.scrollLeft + sc.clientWidth):
-            sc.scrollLeft = (rect.x + rect.w) - sc.clientWidth
-    if (not isStuckRow(r)) and (not ((s.freeze.r and (not s.freeze.table)) and (r <= s.freeze.r))):
-        if (rect.y - top) < sc.scrollTop:
+        elif rect.x + rect.w > sc.scrollLeft + sc.clientWidth:
+            sc.scrollLeft = rect.x + rect.w - sc.clientWidth
+    if not isStuckRow(r) and not (s.freeze.r and not s.freeze.table and r <= s.freeze.r):
+        if rect.y - top < sc.scrollTop:
             sc.scrollTop = rect.y - top
-        elif (rect.y + rect.h) > (sc.scrollTop + sc.clientHeight):
-            sc.scrollTop = (rect.y + rect.h) - sc.clientHeight
+        elif rect.y + rect.h > sc.scrollTop + sc.clientHeight:
+            sc.scrollTop = rect.y + rect.h - sc.clientHeight
 def updateNameBox():
     nb = document.getElementById("name-box")
-    if (not nb) or (document.activeElement == nb):
+    if not nb or document.activeElement == nb:
         return
     R = rng()
-    if (drag and (drag.kind == "select")) and (rangeSize(R) > 1):
-        nb.value = ((((R.r1 - R.r0) + 1) + "R × ") + ((R.c1 - R.c0) + 1)) + "C"
+    if drag and drag.kind == "select" and rangeSize(R) > 1:
+        nb.value = R.r1 - R.r0 + 1 + "R × " + (R.c1 - R.c0 + 1) + "C"
     else:
         nb.value = idOf(sel.act.r, sel.act.c)
 def updateFormulaBar():
@@ -1215,7 +1201,7 @@ def updateFormulaBar():
     if not fi:
         return
     raw = sh().data[idOf(sel.act.r, sel.act.c)]
-    fi.value = "" if (raw == undefined) else String(raw)
+    fi.value = "" if raw == undefined else String(raw)
     paintHighlight(fi, document.getElementById("fbar-hl"))
 # Moving: arrows, Tab, Enter (inside a range it cycles like Excel)!
 def moveAct(dr, dc, extend):
@@ -1233,20 +1219,21 @@ def moveAct(dr, dc, extend):
 def skipHidden(p, dr, dc):
     s = sh()
     guard = 0
-    js(r"""while (dr && (s.hiddenRows[p.r] || filterHidden[p.r]) && guard++ < s.rows) {   // (rows the limited grid has not shown yet are not hidden rows: moving onto one shows it)
-        const n = p.r + Math.sign(dr);
-        if (n < 1 || n > s.rows) break;
-        p.r = n;
-    }""")
-    js(r"""while (dc && s.hiddenCols[p.c] && guard++ < s.cols * 2) {
-        const n = p.c + Math.sign(dc);
-        if (n < 0 || n >= s.cols) break;
-        p.c = n;
-    }""")
+    while dr and (s.hiddenRows[p.r] or filterHidden[p.r]) and (guard++) < s.rows:
+        # (rows the limited grid has not shown yet are not hidden rows: moving onto one shows it)
+        const n = p.r + Math.sign(dr)
+        if n < 1 or n > s.rows:
+            break
+        p.r = n
+    while dc and s.hiddenCols[p.c] and (guard++) < s.cols * 2:
+        const n = p.c + Math.sign(dc)
+        if n < 0 or n >= s.cols:
+            break
+        p.c = n
     return p
 def cycleInRange(dr, dc):
     R = rng()
-    if (rangeSize(R) <= 1) or extras.length:
+    if rangeSize(R) <= 1 or extras.length:
         moveAct(dr, dc, False)
         return
     js(r"""let { r, c } = sel.act;""")
@@ -1279,14 +1266,14 @@ def cycleInRange(dr, dc):
     drawSel({"scroll": True})
 def hasData(r, c):
     v = sh().data[idOf(r, c)]
-    return (v != undefined) and (v != "")
+    return v != undefined and v != ""
 # Ctrl/Cmd + arrow: jump to the edge of the data block, like Excel!
 def jumpEdge(dr, dc, extend):
     s = sh()
     from_ = sel.focus if extend else sel.act
     js(r"""let { r, c } = from_;""")
     declare r, c
-    inb = lambda rr, cc: (((rr >= 1) and (rr <= s.rows)) and (cc >= 0)) and (cc < s.cols)
+    inb = lambda rr, cc: rr >= 1 and rr <= s.rows and cc >= 0 and cc < s.cols
     nr = r + dr
     nc = c + dc
     if not inb(nr, nc):
@@ -1298,7 +1285,7 @@ def jumpEdge(dr, dc, extend):
     else:
         r = nr
         c = nc
-        while (inb(r, c) and (not hasData(r, c))) and inb(r + dr, c + dc):
+        while inb(r, c) and not hasData(r, c) and inb(r + dr, c + dc):
             r += dr
             c += dc
     if extend:
@@ -1326,42 +1313,59 @@ def currentRegion(r, c):
     R = {"r0": r, "r1": r, "c0": c, "c1": c}
     grew = True
     guard = 0
-    js(r"""while (grew && guard++ < 500) {
-        grew = false;
-        const rowHas = (rr) => { for (let cc = Math.max(0, R.c0 - 1); cc <= Math.min(s.cols - 1, R.c1 + 1); cc++) if (hasData(rr, cc)) return true; return false; };
-        const colHas = (cc) => { for (let rr = Math.max(1, R.r0 - 1); rr <= Math.min(s.rows, R.r1 + 1); rr++) if (hasData(rr, cc)) return true; return false; };
-        if (R.r0 > 1 && rowHas(R.r0 - 1)) { R.r0--; grew = true; }
-        if (R.r1 < s.rows && rowHas(R.r1 + 1)) { R.r1++; grew = true; }
-        if (R.c0 > 0 && colHas(R.c0 - 1)) { R.c0--; grew = true; }
-        if (R.c1 < s.cols - 1 && colHas(R.c1 + 1)) { R.c1++; grew = true; }
-    }""")
+    while grew and (guard++) < 500:
+        grew = False
+        def fn_rr(rr):
+            cfor let cc = Math.max(0, R.c0 - 1); cc <= Math.min(s.cols - 1, R.c1 + 1); cc += 1:
+                if hasData(rr, cc):
+                    return True
+            return False
+        const rowHas = fn_rr
+        def fn_cc(cc):
+            cfor let rr = Math.max(1, R.r0 - 1); rr <= Math.min(s.rows, R.r1 + 1); rr += 1:
+                if hasData(rr, cc):
+                    return True
+            return False
+        const colHas = fn_cc
+        if R.r0 > 1 and rowHas(R.r0 - 1):
+            R.r0 -= 1
+            grew = True
+        if R.r1 < s.rows and rowHas(R.r1 + 1):
+            R.r1 += 1
+            grew = True
+        if R.c0 > 0 and colHas(R.c0 - 1):
+            R.c0 -= 1
+            grew = True
+        if R.c1 < s.cols - 1 and colHas(R.c1 + 1):
+            R.c1 += 1
+            grew = True
     return R
 # ==========================================
 # CELL WRITES
 # ==========================================
 def setRaw(s, r, c, val):
     id = idOf(r, c)
-    if ((val == "") or (val is null)) or (val == undefined):
+    if val == "" or val is null or val == undefined:
         del s.data[id]
     else:
         s.data[id] = String(val)
 # Typing "12%", "$5", "10/18/2026" picks a number format automatically!
 def autoFormat(s, r, c, val):
     id = idOf(r, c)
-    if (((typeof(val)) != "string") or (val == "")) or (val[0] == "="):
+    if typeof(val) != "string" or val == "" or val[0] == "=":
         return
     st = s.styles[id]
     if st and st.fmt:
         return
     lit = FormulaEngine.parseLiteral(val)
-    if (not lit.fmt) or (lit.fmt == "text"):
+    if not lit.fmt or lit.fmt == "text":
         return
     nst = Object.assign({}, st or {})
     nst.fmt = lit.fmt
     if lit.fmt == "percent":
-        nst.dec = (val.split(".")[1] or "").replace(regex("\\D", "g"), "").length if regex("\\.\\d", "").test(val) else 0
-    if (lit.fmt == "currency") or (lit.fmt == "comma"):
-        nst.dec = 2 if regex("\\.\\d", "").test(val) else 0
+        nst.dec = (val.split(".")[1] or "").replace(regex(r"\D", "g"), "").length if regex(r"\.\d", "").test(val) else 0
+    if lit.fmt == "currency" or lit.fmt == "comma":
+        nst.dec = 2 if regex(r"\.\d", "").test(val) else 0
     s.styles[id] = nst
 def setStyleProp(R, key, value):
     s = sh()
@@ -1369,7 +1373,7 @@ def setStyleProp(R, key, value):
         cfor let c = R.c0; c <= R.c1; c += 1:
             const id = idOf(r, c)
             const st = Object.assign({}, s.styles[id] or {})
-            if ((value is null) or (value == undefined)) or (value == False):
+            if value is null or value == undefined or value == False:
                 del st[key]
             else:
                 st[key] = value
@@ -1391,16 +1395,16 @@ def clearContents(R, what):
         cfor let r = Q.r0; r <= Q.r1; r += 1:
             cfor let c = Q.c0; c <= Q.c1; c += 1:
                 const id = idOf(r, c)
-                if ((what == "contents") or (what == "all")) and (s.data[id] != undefined):
+                if (what == "contents" or what == "all") and s.data[id] != undefined:
                     del s.data[id]
                     any = True
-                if ((what == "formats") or (what == "all")) and s.styles[id]:
+                if (what == "formats" or what == "all") and s.styles[id]:
                     del s.styles[id]
                     any = True
-                if ((what == "notes") or (what == "all")) and s.notes[id]:
+                if (what == "notes" or what == "all") and s.notes[id]:
                     del s.notes[id]
                     any = True
-                if (what == "all") and s.sparks[id]:
+                if what == "all" and s.sparks[id]:
                     del s.sparks[id]
                     any = True
     return any
@@ -1416,14 +1420,13 @@ def poof(R):
 def deleteSelection():
     ranges = allRanges()
     s = sh()
-    @arrow
-    def _cbw2hi_14(R):
+    def any_R(R):
         cfor let r = R.r0; r <= R.r1; r += 1:
             cfor let c = R.c0; c <= R.c1; c += 1:
                 if s.data[idOf(r, c)] != undefined:
                     return True
         return False
-    any = ranges.some(_cbw2hi_14)
+    any = ranges.some(any_R)
     if not any:
         return
     ranges.forEach(poof)
@@ -1437,7 +1440,7 @@ tabStartCol = None
 def editorEl():
     return document.getElementById("cell-editor")
 def isEditing():
-    return ((mode == "enter") or (mode == "edit")) or (mode == "point")
+    return mode == "enter" or mode == "edit" or mode == "point"
 def setMode(m):
     mode = m
     lbl = {"ready": "Ready", "enter": "Enter", "edit": "Edit", "point": "Point"}[m]
@@ -1468,10 +1471,10 @@ def startEdit(opts):
     id = idOf(r, c)
     raw = s.data[id]
     st = s.styles[id] or {}
-    if st.check and (opts.initial == undefined):
+    if st.check and opts.initial == undefined:
         toggleCheckbox(r, c)
         return
-    edit = {"r": r, "c": c, "si": book.active, "orig": "" if (raw == undefined) else String(raw), "via": opts.via or "cell"}
+    edit = {"r": r, "c": c, "si": book.active, "orig": "" if raw == undefined else String(raw), "via": opts.via or "cell"}
     pointRef = None
     ed = editorEl()
     wrap = document.getElementById("editor-wrap")
@@ -1481,15 +1484,15 @@ def startEdit(opts):
     wrap.style.fontWeight = f.weight
     wrap.style.fontStyle = f.style
     wrap.style.color = st.color or ""
-    wrap.style.background = st.fill if (st.fill and (not regex("gradient", "").test(st.fill))) else ""
-    wrap.classList.toggle("wrap", not (not st.wrap))
+    wrap.style.background = st.fill if st.fill and not regex(r"gradient", "").test(st.fill) else ""
+    wrap.classList.toggle("wrap", not not st.wrap)
     wrap.classList.toggle("a-right", st.align == "right")
     wrap.classList.toggle("a-center", st.align == "center")
     if opts.initial != undefined:
         ed.value = opts.initial
     else:
         ed.value = edit.orig
-    setMode("enter" if (opts.initial != undefined) else "edit")
+    setMode("enter" if opts.initial != undefined else "edit")
     wrap.classList.add("on")
     placeEditor()
     if opts.via == "bar":
@@ -1526,7 +1529,7 @@ def placeEditor():
         meas.textContent = line or " "
         w = Math.max(w, meas.offsetWidth)
     sc = scroller()
-    maxW = Math.max(rect.w, ((sc.scrollLeft + sc.clientWidth) - rect.x) - 8)
+    maxW = Math.max(rect.w, sc.scrollLeft + sc.clientWidth - rect.x - 8)
     wrapOn = wrap.classList.contains("wrap")
     width = rect.w if wrapOn else Math.min(maxW, Math.max(rect.w, w + 14))
     wrap.style.width = width + "px"
@@ -1541,23 +1544,22 @@ def syncEditorFromBar():
     placeEditor()
 # Colors each reference in a formula (and its box on the grid)!
 def formulaRefs(text):
-    if (not text) or (text[0] != "="):
+    if not text or text[0] != "=":
         return []
     refs = FormulaEngine.refsIn(text)
     colorOf = {}
     n = 0
-    @arrow
-    def _cbw2hi_15(x):
-        key = x.text.toUpperCase().replace(regex("\\$", "g"), "")
-        if not (key in colorOf):
-            js(r"""colorOf[key] = REF_COLORS[n++ % REF_COLORS.length];""")
+    def map_x(x):
+        key = x.text.toUpperCase().replace(regex(r"\$", "g"), "")
+        if not key in colorOf:
+            colorOf[key] = REF_COLORS[(n++) % REF_COLORS.length]
         return Object.assign({}, x, {"color": colorOf[key]})
-    return refs.map(_cbw2hi_15)
+    return refs.map(map_x)
 def paintHighlight(input, hl):
     if not hl:
         return
     text = input.value
-    isF = ((text[0] == "=") and (not isKdText(text))) and (isEditing() or (input.id == "formula-input"))
+    isF = text[0] == "=" and not isKdText(text) and (isEditing() or input.id == "formula-input")
     input.classList.toggle("hl-on", isF)
     hl.hidden = not isF
     if not isF:
@@ -1567,24 +1569,22 @@ def paintHighlight(input, hl):
     last = 0
     toks = FormulaEngine.tokensOf(text)
     fnStarts = new Set()
-    @arrow
-    def _cbw2hi_16(t, i):
-        if ((t.t == "ident") and toks[i + 1]) and (toks[i + 1].t == "lp"):
+    def each_t(t, i):
+        if t.t == "ident" and toks[i + 1] and toks[i + 1].t == "lp":
             fnStarts.add(t.s)
-    toks.forEach(_cbw2hi_16)
+    toks.forEach(each_t)
     marks = []
     refs.forEach(lambda x: marks.push({"s": x.s, "e": x.e, "style": f"color:{x.color}"}))
-    @arrow
-    def _cbw2hi_17(t):
+    def each_t_2(t):
         if t.t == "str":
             marks.push({"s": t.s, "e": t.e, "cls": "tk-str"})
         elif t.t == "num":
             marks.push({"s": t.s, "e": t.e, "cls": "tk-num"})
-        elif (t.t == "ident") and fnStarts.has(t.s):
+        elif t.t == "ident" and fnStarts.has(t.s):
             marks.push({"s": t.s, "e": t.e, "cls": "tk-fn"})
         elif t.t == "err":
             marks.push({"s": t.s, "e": t.e, "cls": "tk-err"})
-    toks.forEach(_cbw2hi_17)
+    toks.forEach(each_t_2)
     marks.sort(lambda a, b: a.s - b.s)
     for m in marks:
         if m.s < last:
@@ -1601,15 +1601,14 @@ def drawRefBoxes():
     if not layer:
         return
     layer.innerHTML = ""
-    if (not isEditing()) or (not edit):
+    if not isEditing() or not edit:
         return
     text = editorEl().value
     curName = sh().name.toLowerCase()
     editName = book.sheets[edit.si].name.toLowerCase()
     s = sh()
     seen = new Set()
-    @arrow
-    def _cbw2hi_18(x):
+    def each_x(x):
         target = x.ref.sheet.toLowerCase() if x.ref.sheet else editName
         if target != curName:
             return
@@ -1618,14 +1617,14 @@ def drawRefBoxes():
             return
         seen.add(key)
         R = {"r0": Math.max(1, x.ref.r0), "r1": Math.min(s.rows, x.ref.r1), "c0": Math.max(0, x.ref.c0), "c1": Math.min(s.cols - 1, x.ref.c1)}
-        if (R.r0 > R.r1) or (R.c0 > R.c1):
+        if R.r0 > R.r1 or R.c0 > R.c1:
             return
         el = document.createElement("div")
         el.className = "ref-box"
         el.style.setProperty("--rc", x.color)
         placeBox(el, rangeRect(R))
         layer.appendChild(el)
-    formulaRefs(text).forEach(_cbw2hi_18)
+    formulaRefs(text).forEach(each_x)
 def edInput(fromBar):
     if not isEditing():
         return
@@ -1636,42 +1635,42 @@ def edInput(fromBar):
     placeEditor()
     paintHighlight(editorEl(), document.getElementById("editor-hl"))
     drawRefBoxes()
-    if (typeof(updateAutocomplete)) == "function":
+    if typeof(updateAutocomplete) == "function":
         updateAutocomplete(document.getElementById("formula-input") if fromBar else editorEl())
 def activeInput():
-    return document.getElementById("formula-input") if (edit and (edit.via == "bar")) else editorEl()
+    return document.getElementById("formula-input") if edit and edit.via == "bar" else editorEl()
 # Point mode: clicking cells while typing a formula drops in references!
 def canPoint():
-    if (not isEditing()) or (not edit):
+    if not isEditing() or not edit:
         return False
     inp = activeInput()
     text = inp.value
-    if (text[0] != "=") or isKdText(text):
+    if text[0] != "=" or isKdText(text):
         return False
     caret = inp.selectionStart
     if inp.selectionEnd != caret:
         return False
-    if pointRef and (caret == pointRef.e):
+    if pointRef and caret == pointRef.e:
         return True
-    before = text.slice(0, caret).replace(regex("\\s+$", ""), "")
+    before = text.slice(0, caret).replace(regex(r"\s+$", ""), "")
     if before == "=":
         return True
     after = text.slice(caret)
-    if regex("^[A-Za-z0-9_.$]", "").test(after):
+    if regex(r"^[A-Za-z0-9_.$]", "").test(after):
         return False
-    return regex("[(,;+\\-*/^&=<>:]$", "").test(before)
+    return regex(r"[(,;+\-*/^&=<>:]$", "").test(before)
 def insertPointRef(R, sheetIdx):
     inp = activeInput()
     s = book.sheets[sheetIdx]
     txt = rangeText(R)
     if sheetIdx != edit.si:
         const nm = s.name
-        txt = ((nm if (regex("^[A-Za-z_][\\w.]*$", "").test(nm) and (not regex("^[A-Za-z]{1,3}\\d+$", "").test(nm))) else (("'" + nm.replace(regex("'", "g"), "''")) + "'")) + "!") + txt
+        txt = (nm if regex(r"^[A-Za-z_][\w.]*$", "").test(nm) and not regex(r"^[A-Za-z]{1,3}\d+$", "").test(nm) else "'" + nm.replace(regex(r"'", "g"), "''") + "'") + "!" + txt
     caret = inp.selectionStart
     start = caret
-    if pointRef and (caret == pointRef.e):
+    if pointRef and caret == pointRef.e:
         start = pointRef.s
-    inp.value = (inp.value.slice(0, start) + txt) + inp.value.slice(caret)
+    inp.value = inp.value.slice(0, start) + txt + inp.value.slice(caret)
     end = start + txt.length
     inp.setSelectionRange(end, end)
     pointRef = {"s": start, "e": end, "R": R, "si": sheetIdx}
@@ -1680,23 +1679,23 @@ def insertPointRef(R, sheetIdx):
     pointRef = {"s": start, "e": end, "R": R, "si": sheetIdx}
 # "=Y=hi=Y=" is Keydown gel-orb text, not a formula!
 def isKdText(t):
-    return regex("^=[A-Z]{1,2}=", "").test(t)
+    return regex(r"^=[A-Z]{1,2}=", "").test(t)
 def closeParens(v):
-    if (v[0] != "=") or isKdText(v):
+    if v[0] != "=" or isKdText(v):
         return v
     depth = 0
     inStr = False
     for ch in v:
         if ch == "\"":
             inStr = not inStr
-        elif (not inStr) and (ch == "("):
+        elif not inStr and ch == "(":
             depth += 1
-        elif (not inStr) and (ch == ")"):
+        elif not inStr and ch == ")":
             depth -= 1
-    return (v + ")".repeat(depth)) if ((depth > 0) and (not inStr)) else v
+    return v + ")".repeat(depth) if depth > 0 and not inStr else v
 # Commit: Enter/Tab/arrows. allCells = Ctrl/Cmd+Enter fills the whole selection!
 def commitEdit(dr, dc, allCells):
-    if (not isEditing()) or (not edit):
+    if not isEditing() or not edit:
         return
     val = closeParens(activeInput().value)
     if val == "=":
@@ -1708,45 +1707,42 @@ def commitEdit(dr, dc, allCells):
     s = book.sheets[E.si]
     R = rng()
     ranges = allRanges()
-    multi = allCells and ((rangeSize(R) > 1) or extras.length)
-    single = (rangeSize(R) <= 1) and (not extras.length)
+    multi = allCells and (rangeSize(R) > 1 or extras.length)
+    single = rangeSize(R) <= 1 and not extras.length
     tabStart = tabStartCol
     if dc and single:
-        tabStartCol = E.c if (tabStartCol is null) else tabStartCol
+        tabStartCol = E.c if tabStartCol is null else tabStartCol
     else:
         tabStartCol = None
-    @arrow
-    def _cbw2hi_19():
-        if ((dr > 0) and single) and (tabStart is not null):
+    def move():
+        if dr > 0 and single and tabStart is not null:
             selectCell(E.r + 1, tabStart)
             return
         if dr or dc:
             cycleInRange(dr, dc)
-    move = _cbw2hi_19
-    if (not multi) and (val == E.orig):
+    if not multi and val == E.orig:
         move()
         return
-    @arrow
-    def _cbw2hi_20():
+    def change_fn():
         if multi:
             for Q in ranges:
                 cfor let r = Q.r0; r <= Q.r1; r += 1:
                     cfor let c = Q.c0; c <= Q.c1; c += 1:
-                        const v = FormulaEngine.shiftFormula(val, r - E.r, c - E.c) if (val[0] == "=") else val
+                        const v = FormulaEngine.shiftFormula(val, r - E.r, c - E.c) if val[0] == "=" else val
                         setRaw(s, r, c, v)
                         autoFormat(s, r, c, v)
         else:
             setRaw(s, E.r, E.c, val)
             autoFormat(s, E.r, E.c, val)
-    change(_cbw2hi_20, {"skipFlash": idOf(E.r, E.c)})
+    change(change_fn, {"skipFlash": idOf(E.r, E.c)})
     if multi:
         for Q in ranges:
             cfor let r = Q.r0; r <= Q.r1; r += 1:
                 cfor let c = Q.c0; c <= Q.c1; c += 1:
-                    animCell(r, c, "in", ((r - Q.r0) + (c - Q.c0)) * 18)
+                    animCell(r, c, "in", (r - Q.r0 + (c - Q.c0)) * 18)
     else:
         animCell(E.r, E.c, "in")
-    if (typeof(autoGrowRow)) == "function":
+    if typeof(autoGrowRow) == "function":
         autoGrowRow(E.r, E.c)
     move()
 def cancelEdit():
@@ -1769,9 +1765,9 @@ def endEdit():
     pointRef = None
     setMode("ready")
     document.getElementById("ref-boxes").innerHTML = ""
-    if (typeof(hideAutocomplete)) == "function":
+    if typeof(hideAutocomplete) == "function":
         hideAutocomplete()
-    if (typeof(hideKeydownBar)) == "function":
+    if typeof(hideKeydownBar) == "function":
         hideKeydownBar()
     paintHighlight(document.getElementById("formula-input"), document.getElementById("fbar-hl"))
     focusGrid()
@@ -1783,8 +1779,8 @@ def toggleCheckbox(r, c):
     s = sh()
     id = idOf(r, c)
     v = valueAt(r, c)
-    on = ((v == True) or (((typeof(v)) == "number") and (v != 0))) or (((typeof(v)) == "string") and (v.toUpperCase() == "TRUE"))
-    if ((typeof(s.data[id])) == "string") and (s.data[id][0] == "="):
+    on = v == True or typeof(v) == "number" and v != 0 or typeof(v) == "string" and v.toUpperCase() == "TRUE"
+    if typeof(s.data[id]) == "string" and s.data[id][0] == "=":
         toast("That checkbox is driven by a formula!")
         return
     change(lambda: setRaw(s, r, c, "FALSE" if on else "TRUE"))
@@ -1794,11 +1790,11 @@ def toggleCheckbox(r, c):
 # KEYBOARD
 # ==========================================
 def isMac():
-    return regex("Mac|iPhone|iPad", "").test(navigator.platform or navigator.userAgent)
+    return regex(r"Mac|iPhone|iPad", "").test(navigator.platform or navigator.userAgent)
 def modKey(e):
     return e.metaKey if isMac() else e.ctrlKey
 def onSinkKeyDown(e):
-    if (((typeof(menuOpen)) == "function") and menuOpen()) and (e.key == "Escape"):
+    if typeof(menuOpen) == "function" and menuOpen() and e.key == "Escape":
         closeMenus()
         e.preventDefault()
         return
@@ -1808,22 +1804,23 @@ def onSinkKeyDown(e):
     k = e.key
     mod = modKey(e)
     pageRows = Math.max(1, Math.floor(scroller().clientHeight / (DEF_H * zf())) - 2)
-    if ((typeof(handleShortcut)) == "function") and handleShortcut(e):
+    if typeof(handleShortcut) == "function" and handleShortcut(e):
         e.preventDefault()
         return
     switch k:
         case "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight":
-            js(r"""{
-            tabStartCol = null;
-            const dr = k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0;
-            const dc = k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0;
-            if (mod) jumpEdge(dr, dc, e.shiftKey);
-            else moveAct(dr, dc, e.shiftKey);
-            e.preventDefault();
-            return;
-        }""")
+            block:
+                tabStartCol = None
+                const dr = -1 if k == "ArrowUp" else (1 if k == "ArrowDown" else 0)
+                const dc = -1 if k == "ArrowLeft" else (1 if k == "ArrowRight" else 0)
+                if mod:
+                    jumpEdge(dr, dc, e.shiftKey)
+                else:
+                    moveAct(dr, dc, e.shiftKey)
+                e.preventDefault()
+                return
         case "Tab":
-            cycleInRange(0, (-1) if e.shiftKey else 1)
+            cycleInRange(0, -1 if e.shiftKey else 1)
             e.preventDefault()
             return
         case "Enter":
@@ -1831,7 +1828,7 @@ def onSinkKeyDown(e):
                 startEdit()
                 e.preventDefault()
                 return
-            cycleInRange((-1) if e.shiftKey else 1, 0)
+            cycleInRange(-1 if e.shiftKey else 1, 0)
             e.preventDefault()
             return
         case "Home":
@@ -1848,20 +1845,22 @@ def onSinkKeyDown(e):
                 e.preventDefault()
             return
         case "PageDown", "PageUp":
-            js(r"""{
-            const d = k === 'PageDown' ? pageRows : -pageRows;
-            if (e.altKey) moveAct(0, d > 0 ? 10 : -10, e.shiftKey);
-            else moveAct(d, 0, e.shiftKey);
-            e.preventDefault(); return;
-        }""")
+            block:
+                const d = pageRows if k == "PageDown" else -pageRows
+                if e.altKey:
+                    moveAct(0, 10 if d > 0 else -10, e.shiftKey)
+                else:
+                    moveAct(d, 0, e.shiftKey)
+                e.preventDefault()
+                return
         case "F2":
             startEdit()
             e.preventDefault()
             return
         case "Delete", "Backspace":
-            if (k == "Backspace") and (not mod):
+            if k == "Backspace" and not mod:
                 # Backspace clears the active cell and starts editing, like Excel!
-                if (rangeSize(rng()) == 1) and (not extras.length):
+                if rangeSize(rng()) == 1 and not extras.length:
                     startEdit({"initial": ""})
                     e.preventDefault()
                     return
@@ -1869,14 +1868,14 @@ def onSinkKeyDown(e):
             e.preventDefault()
             return
         case "Escape":
-            if (typeof(clearClip)) == "function":
+            if typeof(clearClip) == "function":
                 clearClip()
-            if (typeof(closeFind)) == "function":
+            if typeof(closeFind) == "function":
                 closeFind()
             e.preventDefault()
             return
         case " ":
-            if e.shiftKey and (not mod):
+            if e.shiftKey and not mod:
                 selectRange({"r0": sel.act.r, "r1": sel.act.r, "c0": 0, "c1": lastCol()}, {"scroll": False})
                 e.preventDefault()
                 return
@@ -1892,24 +1891,24 @@ def onSinkKeyDown(e):
 def onEditKeyDown(e):
     k = e.key
     mod = modKey(e)
-    if ((typeof(autocompleteKey)) == "function") and autocompleteKey(e):
+    if typeof(autocompleteKey) == "function" and autocompleteKey(e):
         return
     if k == "Enter":
-        if e.altKey or (e.ctrlKey and isMac()):
+        if e.altKey or e.ctrlKey and isMac():
             const inp = activeInput()
             const a = inp.selectionStart
             const b = inp.selectionEnd
-            inp.value = (inp.value.slice(0, a) + "\n") + inp.value.slice(b)
+            inp.value = inp.value.slice(0, a) + "\n" + inp.value.slice(b)
             inp.setSelectionRange(a + 1, a + 1)
             edInput(inp.id == "formula-input")
             e.preventDefault()
             return
         e.preventDefault()
-        commitEdit(0 if mod else ((-1) if e.shiftKey else 1), 0, mod)
+        commitEdit(0 if mod else (-1 if e.shiftKey else 1), 0, mod)
         return
     if k == "Tab":
         e.preventDefault()
-        commitEdit(0, (-1) if e.shiftKey else 1)
+        commitEdit(0, -1 if e.shiftKey else 1)
         return
     if k == "Escape":
         e.preventDefault()
@@ -1917,20 +1916,20 @@ def onEditKeyDown(e):
         return
     if k == "F2":
         e.preventDefault()
-        setMode("enter" if (mode == "edit") else "edit")
+        setMode("enter" if mode == "edit" else "edit")
         return
     if k == "F4":
         e.preventDefault()
         toggleAbsolute()
         return
-    if regex("^Arrow", "").test(k) and ((mode == "enter") or (mode == "point")):
-        const dr = (-1) if (k == "ArrowUp") else (1 if (k == "ArrowDown") else 0)
-        const dc = (-1) if (k == "ArrowLeft") else (1 if (k == "ArrowRight") else 0)
+    if regex(r"^Arrow", "").test(k) and (mode == "enter" or mode == "point"):
+        const dr = -1 if k == "ArrowUp" else (1 if k == "ArrowDown" else 0)
+        const dc = -1 if k == "ArrowLeft" else (1 if k == "ArrowRight" else 0)
         if canPoint():
             e.preventDefault()
             # Arrows walk a reference around; Shift+arrows stretch it into a range!
-            let anchor = (pointRef.anchor or {"r": pointRef.R.r0, "c": pointRef.R.c0}) if pointRef else {"r": edit.r, "c": edit.c}
-            let focus = (pointRef.focus or {"r": pointRef.R.r1, "c": pointRef.R.c1}) if pointRef else {"r": edit.r, "c": edit.c}
+            let anchor = pointRef.anchor or {"r": pointRef.R.r0, "c": pointRef.R.c0} if pointRef else {"r": edit.r, "c": edit.c}
+            let focus = pointRef.focus or {"r": pointRef.R.r1, "c": pointRef.R.c1} if pointRef else {"r": edit.r, "c": edit.c}
             if e.shiftKey and pointRef:
                 focus = clampCell({"r": focus.r + dr, "c": focus.c + dc})
             else:
@@ -1942,11 +1941,11 @@ def onEditKeyDown(e):
             pointRef.focus = focus
             scrollIntoView(focus.r, focus.c)
             return
-        if ((mode == "enter") and (edit.via == "cell")) and (not (dc and (activeInput().value[0] == "="))):
+        if mode == "enter" and edit.via == "cell" and not (dc and activeInput().value[0] == "="):
             e.preventDefault()
             commitEdit(dr, dc)
             return
-    if (mod and (((k == "b") or (k == "i")) or (k == "u"))) and ((typeof(wrapEditorSelection)) == "function"):
+    if mod and (k == "b" or k == "i" or k == "u") and typeof(wrapEditorSelection) == "function":
         const marks = {"b": ["**", "**"], "i": ["*", "*"], "u": ["~U~", "~U~"]}[k]
         if wrapEditorSelection(marks[0], marks[1]):
             e.preventDefault()
@@ -1956,20 +1955,20 @@ def toggleAbsolute():
     text = inp.value
     caret = inp.selectionStart
     refs = FormulaEngine.refsIn(text)
-    hit = refs.find(lambda x: (caret >= x.s) and (caret <= x.e))
-    if (not hit) or (hit.ref.kind != "cell"):
+    hit = refs.find(lambda x: caret >= x.s and caret <= x.e)
+    if not hit or hit.ref.kind != "cell":
         return
     bang = hit.text.lastIndexOf("!")
-    pre = hit.text.slice(0, bang + 1) if (bang >= 0) else ""
+    pre = hit.text.slice(0, bang + 1) if bang >= 0 else ""
     body = hit.text.slice(pre.length)
-    m = regex("^(\\$?)([A-Za-z]+)(\\$?)(\\d+)$", "").exec(body)
+    m = regex(r"^(\$?)([A-Za-z]+)(\$?)(\d+)$", "").exec(body)
     if not m:
         return
     state = (2 if m[1] else 0) + (1 if m[3] else 0)
     next = {0: 3, 3: 1, 1: 2, 2: 0}[state]
-    nb = ((("$" if (next & 2) else "") + m[2]) + ("$" if (next & 1) else "")) + m[4]
-    inp.value = ((text.slice(0, hit.s) + pre) + nb) + text.slice(hit.e)
-    end = (hit.s + pre.length) + nb.length
+    nb = ("$" if next & 2 else "") + m[2] + ("$" if next & 1 else "") + m[4]
+    inp.value = text.slice(0, hit.s) + pre + nb + text.slice(hit.e)
+    end = hit.s + pre.length + nb.length
     inp.setSelectionRange(end, end)
     edInput(inp.id == "formula-input")
 # ==========================================
@@ -1987,14 +1986,14 @@ def ripple(e):
     placeBox(host, cr)
     dot = document.createElement("i")
     s = sh()
-    x = (e.clientX - box.left) + sc.scrollLeft
-    y = (e.clientY - box.top) + sc.scrollTop
-    if s.freeze.c and (p.c < s.freeze.c):
-        x = (e.clientX - box.left) + sc.scrollLeft
-    if s.freeze.r and (p.r <= s.freeze.r):
-        y = (e.clientY - box.top) + sc.scrollTop
-    dot.style.left = (x - cr.x) + "px"
-    dot.style.top = (y - cr.y) + "px"
+    x = e.clientX - box.left + sc.scrollLeft
+    y = e.clientY - box.top + sc.scrollTop
+    if s.freeze.c and p.c < s.freeze.c:
+        x = e.clientX - box.left + sc.scrollLeft
+    if s.freeze.r and p.r <= s.freeze.r:
+        y = e.clientY - box.top + sc.scrollTop
+    dot.style.left = x - cr.x + "px"
+    dot.style.top = y - cr.y + "px"
     size = Math.max(cr.w, cr.h) * 2.4
     dot.style.width = dot.style.height = size + "px"
     host.appendChild(dot)
@@ -2008,22 +2007,22 @@ def onGridMouseDown(e):
         return
     if t.closest("#editor-wrap") and isEditing():
         return
-    if (typeof(closeMenus)) == "function":
+    if typeof(closeMenus) == "function":
         closeMenus()
     rz = t.closest(".rz")
-    if rz and (e.button == 0):
+    if rz and e.button == 0:
         startResize(e, rz)
         return
     fb = t.closest(".flt-btn")
     if fb:
         e.preventDefault()
-        if (typeof(openFilterMenu)) == "function":
+        if typeof(openFilterMenu) == "function":
             openFilterMenu(+fb.dataset.flt, fb)
         return
-    if t.closest("#fill-handle") and (e.button == 0):
+    if t.closest("#fill-handle") and e.button == 0:
         startFill(e)
         return
-    if t.closest("#sel-edges") and (e.button == 0):
+    if t.closest("#sel-edges") and e.button == 0:
         startMove(e)
         return
     corner = t.closest("th.corner")
@@ -2044,9 +2043,9 @@ def onGridMouseDown(e):
                 return
             commitEdit(0, 0)
         if e.button == 2:
-            const idx = (+ch.dataset.c) if ch else (+rh.dataset.r)
+            const idx = +ch.dataset.c if ch else +rh.dataset.r
             const R = rng()
-            const inside = ((((idx >= R.c0) and (idx <= R.c1)) and (R.r0 == 1)) and (R.r1 == lastRow())) if ch else ((((idx >= R.r0) and (idx <= R.r1)) and (R.c0 == 0)) and (R.c1 == lastCol()))
+            const inside = idx >= R.c0 and idx <= R.c1 and R.r0 == 1 and R.r1 == lastRow() if ch else idx >= R.r0 and idx <= R.r1 and R.c0 == 0 and R.c1 == lastCol()
             if inside:
                 return
         const s = sh()
@@ -2078,14 +2077,14 @@ def onGridMouseDown(e):
         bindDrag()
         return
     td = t.closest("td[data-c]")
-    if (not td) and (not t.closest("#ov")):
+    if not td and not t.closest("#ov"):
         return
     e.preventDefault()
     p = {"r": +td.dataset.r, "c": +td.dataset.c} if td else cellAtPoint(e.clientX, e.clientY)
     if not isEditing():
         tabStartCol = None
     if isEditing():
-        if canPoint() or (pointRef and edit):
+        if canPoint() or pointRef and edit:
             if canPoint():
                 insertPointRef({"r0": p.r, "r1": p.r, "c0": p.c, "c1": p.c}, book.active)
                 pointRef.anchor = {**p}
@@ -2093,10 +2092,10 @@ def onGridMouseDown(e):
                 drag = {"kind": "point", "anchor": p}
                 bindDrag()
                 return
-        if ((edit and (edit.si == book.active)) and (p.r == edit.r)) and (p.c == edit.c):
+        if edit and edit.si == book.active and p.r == edit.r and p.c == edit.c:
             return
         commitEdit(0, 0)
-    if e.target.closest(".xcb") and (e.button == 0):
+    if e.target.closest(".xcb") and e.button == 0:
         selectCell(p.r, p.c, {"scroll": False})
         toggleCheckbox(p.r, p.c)
         return
@@ -2116,7 +2115,7 @@ def onGridMouseDown(e):
         sel = {"anchor": {**p}, "focus": {**p}, "act": {**p}}
         drawSel({})
         ripple(e)
-    if ((typeof(painterApply)) == "function") and painterApply.pending:
+    if typeof(painterApply) == "function" and painterApply.pending:
         drag = {"kind": "select", "painter": True}
         bindDrag()
         return
@@ -2128,7 +2127,7 @@ def firstVisibleRow():
     sc = scroller()
     top = sc.scrollTop + layout.rowY[1]
     r = 1
-    while (r < sh().rows) and (layout.rowY[r + 1] <= top):
+    while r < sh().rows and layout.rowY[r + 1] <= top:
         r += 1
     return r
 autoScrollTimer = None
@@ -2137,7 +2136,7 @@ def bindDrag():
     document.addEventListener("mousemove", onDragMove)
     document.addEventListener("mouseup", onDragUp, {"once": True})
 def autoScroll():
-    if (not drag) or (not lastPointer):
+    if not drag or not lastPointer:
         return
     sc = scroller()
     box = sc.getBoundingClientRect()
@@ -2146,17 +2145,17 @@ def autoScroll():
     dx = 0
     dy = 0
     edge = 24
-    if x < ((box.left + layout.colX[0]) + 4):
-        dx = -Math.min(40, (box.left + edge) - x)
-    elif x > (box.right - edge):
+    if x < box.left + layout.colX[0] + 4:
+        dx = -Math.min(40, box.left + edge - x)
+    elif x > box.right - edge:
         dx = Math.min(40, x - (box.right - edge))
-    if y < ((box.top + layout.rowY[1]) + 4):
-        dy = -Math.min(40, (box.top + edge) - y)
-    elif y > (box.bottom - edge):
+    if y < box.top + layout.rowY[1] + 4:
+        dy = -Math.min(40, box.top + edge - y)
+    elif y > box.bottom - edge:
         dy = Math.min(40, y - (box.bottom - edge))
-    if (drag.kind == "hsel") and (drag.axis == "c"):
+    if drag.kind == "hsel" and drag.axis == "c":
         dy = 0
-    if (drag.kind == "hsel") and (drag.axis == "r"):
+    if drag.kind == "hsel" and drag.axis == "r":
         dx = 0
     if dx or dy:
         sc.scrollLeft += dx
@@ -2175,7 +2174,7 @@ def dragTo(x, y, e):
     s = sh()
     switch drag.kind:
         case "select":
-            if (sel.focus.r != p.r) or (sel.focus.c != p.c):
+            if sel.focus.r != p.r or sel.focus.c != p.c:
                 sel.focus = p
                 drawSel({})
                 shimmerNewCells(rng())
@@ -2190,16 +2189,14 @@ def dragTo(x, y, e):
                 drawSel({})
             break
         case "point":
-            js(r"""{
-            const a = drag.anchor;
-            const R = { r0: Math.min(a.r, p.r), r1: Math.max(a.r, p.r), c0: Math.min(a.c, p.c), c1: Math.max(a.c, p.c) };
-            if (!pointRef || rangeText(pointRef.R) !== rangeText(R)) {
-                insertPointRef(R, book.active);
-                pointRef.anchor = a;
-                pointRef.focus = p;
-            }
-            break;
-        }""")
+            block:
+                const a = drag.anchor
+                const R = {"r0": Math.min(a.r, p.r), "r1": Math.max(a.r, p.r), "c0": Math.min(a.c, p.c), "c1": Math.max(a.c, p.c)}
+                if not pointRef or rangeText(pointRef.R) != rangeText(R):
+                    insertPointRef(R, book.active)
+                    pointRef.anchor = a
+                    pointRef.focus = p
+                break
         case "fill":
             fillDragTo(p)
             break
@@ -2221,7 +2218,7 @@ def onDragUp(e):
     switch d.kind:
         case "select":
             drawSel({"shine": rangeSize(rng()) > 1})
-            if d.painter and ((typeof(painterApply)) == "function"):
+            if d.painter and typeof(painterApply) == "function":
                 painterApply()
             focusGrid()
             break
@@ -2230,11 +2227,10 @@ def onDragUp(e):
             focusGrid()
             break
         case "point":
-            js(r"""{
-            const inp = activeInput();
-            inp.focus();
-            break;
-        }""")
+            block:
+                const inp = activeInput()
+                inp.focus()
+                break
         case "fill":
             finishFill(d)
             break
@@ -2284,8 +2280,8 @@ def fillDragTo(p):
         tip.hidden = False
         tip.textContent = preview
         const rr = rangeRect(T)
-        tip.style.left = ((rr.x + rr.w) + 6) + "px"
-        tip.style.top = ((rr.y + rr.h) + 4) + "px"
+        tip.style.left = rr.x + rr.w + 6 + "px"
+        tip.style.top = rr.y + rr.h + 4 + "px"
     else:
         tip.hidden = True
 SERIES_LISTS = [MONTHS_SHORT, MONTHS_LONG, ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], DAYS_LONG, ["Q1", "Q2", "Q3", "Q4"]]
@@ -2293,41 +2289,41 @@ SERIES_LISTS = [MONTHS_SHORT, MONTHS_LONG, ["Sun", "Mon", "Tue", "Wed", "Thu", "
 def seriesFor(raws):
     # raws: raw strings along the fill axis!
     n = raws.length
-    allNum = raws.every(lambda x: (((x != undefined) and (x != "")) and (x[0] != "=")) and ((typeof(FormulaEngine.parseLiteral(x).value)) == "number"))
-    if allNum and (n >= 2):
+    allNum = raws.every(lambda x: x != undefined and x != "" and x[0] != "=" and typeof(FormulaEngine.parseLiteral(x).value) == "number")
+    if allNum and n >= 2:
         const nums = raws.map(lambda x: FormulaEngine.parseLiteral(x).value)
         const step = (nums[n - 1] - nums[0]) / (n - 1)
-        return lambda k: fmtSeriesNum(nums[0] + (step * k), raws[0])
-    if allNum and (n == 1):
+        return lambda k: fmtSeriesNum(nums[0] + step * k, raws[0])
+    if allNum and n == 1:
         const lit = FormulaEngine.parseLiteral(raws[0])
         if lit.fmt == "date":
             return lambda k: fmtSeriesNum(lit.value + k, raws[0])
         return None
-    if ((n == 1) and raws[0]) and (raws[0][0] != "="):
+    if n == 1 and raws[0] and raws[0][0] != "=":
         const t = raws[0]
         for list in SERIES_LISTS:
             const i = list.findIndex(lambda x: x.toLowerCase() == t.toLowerCase())
             if i >= 0:
-                const caseFn = (lambda x: x.toUpperCase()) if (t == t.toUpperCase()) else ((lambda x: x.toLowerCase()) if (t == t.toLowerCase()) else (lambda x: x))
-                return lambda k: caseFn(list[(((i + k) % list.length) + list.length) % list.length])
-        const m = regex("^(.*?)(\\d+)(\\D*)$", "").exec(t)
-        if m and (not regex("^\\d+$", "").test(t)):
-            return lambda k: (m[1] + String(Math.max(0, (+m[2]) + k)).padStart(m[2].length, "0")) + m[3]
-    if (n >= 2) and raws.every(lambda x: x and (x[0] != "=")):
-        const ms = raws.map(lambda x: regex("^(.*?)(\\d+)(\\D*)$", "").exec(x))
-        if ms.every(lambda m: (m and (m[1] == ms[0][1])) and (m[3] == ms[0][3])):
+                const caseFn = (lambda x: x.toUpperCase()) if t == t.toUpperCase() else ((lambda x: x.toLowerCase()) if t == t.toLowerCase() else (lambda x: x))
+                return lambda k: caseFn(list[((i + k) % list.length + list.length) % list.length])
+        const m = regex(r"^(.*?)(\d+)(\D*)$", "").exec(t)
+        if m and not regex(r"^\d+$", "").test(t):
+            return lambda k: m[1] + String(Math.max(0, +m[2] + k)).padStart(m[2].length, "0") + m[3]
+    if n >= 2 and raws.every(lambda x: x and x[0] != "="):
+        const ms = raws.map(lambda x: regex(r"^(.*?)(\d+)(\D*)$", "").exec(x))
+        if ms.every(lambda m: m and m[1] == ms[0][1] and m[3] == ms[0][3]):
             const a = +ms[0][2]
-            const step = ((+ms[n - 1][2]) - a) / (n - 1)
+            const step = (+ms[n - 1][2] - a) / (n - 1)
             if Number.isInteger(step):
-                return lambda k: (ms[0][1] + (a + (step * k))) + ms[0][3]
+                return lambda k: ms[0][1] + (a + step * k) + ms[0][3]
     return None
 def fmtSeriesNum(v, sample):
     lit = FormulaEngine.parseLiteral(sample)
     if lit.fmt == "date":
-        const d = new Date(Date.UTC(1899, 11, 30) + (Math.round(v) * 86400000))
-        if regex("^\\d{4}-", "").test(sample.trim()):
+        const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000)
+        if regex(r"^\d{4}-", "").test(sample.trim()):
             return d.toISOString().slice(0, 10)
-        return ((((d.getUTCMonth() + 1) + "/") + d.getUTCDate()) + "/") + d.getUTCFullYear()
+        return d.getUTCMonth() + 1 + "/" + d.getUTCDate() + "/" + d.getUTCFullYear()
     if lit.fmt == "percent":
         return String(parseFloat((v * 100).toPrecision(12))) + "%"
     if lit.fmt == "currency":
@@ -2337,10 +2333,10 @@ def fmtSeriesNum(v, sample):
 def planFill(S, T):
     s = sh()
     out = []
-    vertical = (T.r0 != S.r0) or (T.r1 != S.r1)
+    vertical = T.r0 != S.r0 or T.r1 != S.r1
     if vertical:
         const down = T.r1 > S.r1
-        const h = (S.r1 - S.r0) + 1
+        const h = S.r1 - S.r0 + 1
         cfor let c = S.c0; c <= S.c1; c += 1:
             const raws = []
             const styles = []
@@ -2349,24 +2345,23 @@ def planFill(S, T):
                 styles.push(s.styles[idOf(r, c)])
             const series = seriesFor(raws)
             const rows = range(S.r1 + 1, T.r1) if down else range(T.r0, S.r0 - 1).reverse()
-            @arrow
-            def _cbw2hi_21(r, i):
-                k = (h + i) if down else (-(i + 1))
-                srcIdx = ((k % h) + h) % h
+            def each_r(r, i):
+                k = h + i if down else -(i + 1)
+                srcIdx = (k % h + h) % h
                 srcR = S.r0 + srcIdx
                 src = raws[srcIdx]
                 let raw
                 if series:
                     raw = series(k)
-                elif src and (src[0] == "="):
+                elif src and src[0] == "=":
                     raw = FormulaEngine.shiftFormula(src, r - srcR, 0)
                 else:
                     raw = src
                 out.push({"r": r, "c": c, "raw": raw, "style": styles[srcIdx]})
-            rows.forEach(_cbw2hi_21)
+            rows.forEach(each_r)
     else:
         const right = T.c1 > S.c1
-        const w = (S.c1 - S.c0) + 1
+        const w = S.c1 - S.c0 + 1
         cfor let r = S.r0; r <= S.r1; r += 1:
             const raws = []
             const styles = []
@@ -2375,21 +2370,20 @@ def planFill(S, T):
                 styles.push(s.styles[idOf(r, c)])
             const series = seriesFor(raws)
             const cols = range(S.c1 + 1, T.c1) if right else range(T.c0, S.c0 - 1).reverse()
-            @arrow
-            def _cbw2hi_22(c, i):
-                k = (w + i) if right else (-(i + 1))
-                srcIdx = ((k % w) + w) % w
+            def each_c(c, i):
+                k = w + i if right else -(i + 1)
+                srcIdx = (k % w + w) % w
                 srcC = S.c0 + srcIdx
                 src = raws[srcIdx]
                 let raw
                 if series:
                     raw = series(k)
-                elif src and (src[0] == "="):
+                elif src and src[0] == "=":
                     raw = FormulaEngine.shiftFormula(src, 0, c - srcC)
                 else:
                     raw = src
                 out.push({"r": r, "c": c, "raw": raw, "style": styles[srcIdx]})
-            cols.forEach(_cbw2hi_22)
+            cols.forEach(each_c)
     return out
 def range(a, b):
     o = []
@@ -2397,7 +2391,7 @@ def range(a, b):
         o.push(i)
     return o
 def fillPreviewValue(S, T):
-    if (((T.r0 == S.r0) and (T.r1 == S.r1)) and (T.c0 == S.c0)) and (T.c1 == S.c1):
+    if T.r0 == S.r0 and T.r1 == S.r1 and T.c0 == S.c0 and T.c1 == S.c1:
         return None
     plan = planFill(S, T)
     if not plan.length:
@@ -2405,7 +2399,7 @@ def fillPreviewValue(S, T):
     last = plan[plan.length - 1]
     if last.raw == undefined:
         return "(blank)"
-    return (String(last.raw).slice(0, 26) + "…") if (String(last.raw).length > 28) else String(last.raw)
+    return String(last.raw).slice(0, 26) + "…" if String(last.raw).length > 28 else String(last.raw)
 def finishFill(d):
     document.getElementById("fill-preview").hidden = True
     document.getElementById("drag-tip").hidden = True
@@ -2413,12 +2407,11 @@ def finishFill(d):
         return
     applyFill(d.src, d.target)
 def applyFill(S, T):
-    if (((T.r0 == S.r0) and (T.r1 == S.r1)) and (T.c0 == S.c0)) and (T.c1 == S.c1):
+    if T.r0 == S.r0 and T.r1 == S.r1 and T.c0 == S.c0 and T.c1 == S.c1:
         return
     plan = planFill(S, T)
     s = sh()
-    @arrow
-    def _cbw2hi_23():
+    def change_fn_2():
         for w in plan:
             setRaw(s, w.r, w.c, w.raw)
             const id = idOf(w.r, w.c)
@@ -2429,13 +2422,12 @@ def applyFill(S, T):
         sel.anchor = {"r": T.r0, "c": T.c0}
         sel.focus = {"r": T.r1, "c": T.c1}
         sel.act = {"r": S.r0, "c": S.c0}
-    change(_cbw2hi_23)
+    change(change_fn_2)
     # Cascade the new cells in, rippling away from the source!
-    @arrow
-    def _cbw2hi_24(w):
-        dist = Math.max(Math.abs(w.r - (S.r1 if (w.r > S.r1) else S.r0)), Math.abs(w.c - (S.c1 if (w.c > S.c1) else S.c0)))
+    def each_w(w):
+        dist = Math.max(Math.abs(w.r - (S.r1 if w.r > S.r1 else S.r0)), Math.abs(w.c - (S.c1 if w.c > S.c1 else S.c0)))
         animCell(w.r, w.c, "in", Math.min(600, dist * 28))
-    plan.slice(0, 400).forEach(_cbw2hi_24)
+    plan.slice(0, 400).forEach(each_w)
     drawSel({"shine": True})
 # ---------- Move a block by dragging its border ----------
 def startMove(e):
@@ -2456,9 +2448,9 @@ def moveDragTo(p, e):
     h = S.r1 - S.r0
     w = S.c1 - S.c0
     r0 = Math.max(1, Math.min(s.rows - h, p.r - drag.grab.r))
-    c0 = Math.max(0, Math.min((s.cols - 1) - w, p.c - drag.grab.c))
+    c0 = Math.max(0, Math.min(s.cols - 1 - w, p.c - drag.grab.c))
     drag.dest = {"r0": r0, "c0": c0, "r1": r0 + h, "c1": c0 + w}
-    drag.copy = not (not (e and (e.altKey or modKey(e))))
+    drag.copy = not not (e and (e.altKey or modKey(e)))
     g = document.getElementById("move-ghost")
     g.classList.toggle("copy", drag.copy)
     placeBox(g, rangeRect(drag.dest))
@@ -2466,8 +2458,8 @@ def moveDragTo(p, e):
     tip.hidden = False
     tip.textContent = ("Copy to " if drag.copy else "") + rangeText(drag.dest)
     rr = rangeRect(drag.dest)
-    tip.style.left = ((rr.x + rr.w) + 6) + "px"
-    tip.style.top = ((rr.y + rr.h) + 4) + "px"
+    tip.style.left = rr.x + rr.w + 6 + "px"
+    tip.style.top = rr.y + rr.h + 4 + "px"
 async def finishMove(d):
     document.getElementById("move-ghost").hidden = True
     document.getElementById("drag-tip").hidden = True
@@ -2476,18 +2468,18 @@ async def finishMove(d):
         return
     S = d.src
     D = d.dest
-    if (S.r0 == D.r0) and (S.c0 == D.c0):
+    if S.r0 == D.r0 and S.c0 == D.c0:
         return
     s = sh()
     # Ask before covering data, like Excel!
     covers = False
-    cfor let r = D.r0; (r <= D.r1) and (not covers); r += 1:
+    cfor let r = D.r0; r <= D.r1 and not covers; r += 1:
         cfor let c = D.c0; c <= D.c1; c += 1:
-            if (not inRange(S, r, c)) and hasData(r, c):
+            if not inRange(S, r, c) and hasData(r, c):
                 covers = True
                 break
-    if covers and ((typeof(confirmDialog)) == "function"):
-        const ok = await confirmDialog("Replace the data there?", ("There is already data in " + rangeText(D)) + ". Do you want to replace it?", "Replace")
+    if covers and typeof(confirmDialog) == "function":
+        const ok = await confirmDialog("Replace the data there?", "There is already data in " + rangeText(D) + ". Do you want to replace it?", "Replace")
         if not ok:
             return
     flyBlock(S, D)
@@ -2511,7 +2503,7 @@ def moveBlock(s, S, D, copy):
         const c = D.c0 + x.dc
         const id = idOf(r, c)
         let raw = x.raw
-        if (copy and raw) and (raw[0] == "="):
+        if copy and raw and raw[0] == "=":
             raw = FormulaEngine.shiftFormula(raw, D.r0 - S.r0, D.c0 - S.c0)
         setRaw(s, r, c, raw)
         if x.st:
@@ -2533,7 +2525,7 @@ def followMove(s, S, dr, dc):
     for other in book.sheets:
         for k in Object.keys(other.data):
             const v = other.data[k]
-            if ((typeof(v)) == "string") and (v[0] == "="):
+            if typeof(v) == "string" and v[0] == "=":
                 other.data[k] = FormulaEngine.moveRefs(v, {"sheet": s.name, "formulaSheet": other.name, "r0": S.r0, "c0": S.c0, "r1": S.r1, "c1": S.c1, "dr": dr, "dc": dc})
 # FLIP-style flight: a snapshot of the block glides to its new home!
 def flyBlock(S, D):
@@ -2550,17 +2542,16 @@ def flyBlock(S, D):
         const top = layout.rowY[r] - layout.rowY[S.r0]
         cfor let c = S.c0; c <= Math.min(S.c1, S.c0 + 30); c += 1:
             const td = cellEls[r][c]
-            if (not td) or (not td.innerHTML):
+            if not td or not td.innerHTML:
                 continue
             const left = layout.colX[c] - layout.colX[S.c0]
-            html += ("<div class=\"fly-cell\" style=\"left:" + String(left) + "px;top:" + String(top) + "px;width:" + String(layout.colX[c + 1] - layout.colX[c]) + "px;height:" + String(layout.rowY[r + 1] - layout.rowY[r]) + "px;" + String(td.style.cssText.replace(regex("position:\\s*sticky;?|top:[^;]+;|left:[^;]+;|z-index:[^;]+;", "g"), "")) + "\">" + String(td.innerHTML) + "</div>")
+            html += ("<div class=\"fly-cell\" style=\"left:" + String(left) + "px;top:" + String(top) + "px;width:" + String(layout.colX[c + 1] - layout.colX[c]) + "px;height:" + String(layout.rowY[r + 1] - layout.rowY[r]) + "px;" + String(td.style.cssText.replace(regex(r"position:\s*sticky;?|top:[^;]+;|left:[^;]+;|z-index:[^;]+;", "g"), "")) + "\">" + String(td.innerHTML) + "</div>")
     ghost.innerHTML = html
     ov.appendChild(ghost)
-    @arrow
-    def _cbw2hi_25():
+    def frame_3():
         ghost.style.transform = f"translate({to.x - from_.x}px, {to.y - from_.y}px)"
         ghost.classList.add("go")
-    requestAnimationFrame(_cbw2hi_25)
+    requestAnimationFrame(frame_3)
     setTimeout(lambda: ghost.remove(), 520)
 # ---------- Column / row resize ----------
 def startResize(e, rz):
@@ -2569,14 +2560,14 @@ def startResize(e, rz):
     if isEditing():
         commitEdit(0, 0)
     isCol = rz.classList.contains("rz-c")
-    idx = (+rz.dataset.c) if isCol else (+rz.dataset.r)
+    idx = +rz.dataset.c if isCol else +rz.dataset.r
     if e.detail == 2:
         autoFit("col" if isCol else "row", idx)
         return
     guide = document.getElementById("resize-guide")
     guide.hidden = False
     guide.className = "col" if isCol else "row"
-    drag = {"kind": "resize", "isCol": isCol, "idx": idx, "start": e.clientX if isCol else e.clientY, "size": colWidth(idx) if isCol else (sh().rowH[idx] or DEF_H), "cur": None}
+    drag = {"kind": "resize", "isCol": isCol, "idx": idx, "start": e.clientX if isCol else e.clientY, "size": colWidth(idx) if isCol else sh().rowH[idx] or DEF_H, "cur": None}
     resizeDragTo(e.clientX, e.clientY)
     bindDrag()
 def resizeDragTo(x, y):
@@ -2587,19 +2578,19 @@ def resizeDragTo(x, y):
     tip = document.getElementById("drag-tip")
     tip.hidden = False
     if d.isCol:
-        const gx = layout.colX[d.idx] + (d.cur * zf())
+        const gx = layout.colX[d.idx] + d.cur * zf()
         guide.style.left = gx + "px"
         guide.style.top = scroller().scrollTop + "px"
-        tip.textContent = ("Width: " + d.cur) + "px"
-        tip.style.left = (gx + 6) + "px"
-        tip.style.top = ((scroller().scrollTop + hdrH()) + 4) + "px"
+        tip.textContent = "Width: " + d.cur + "px"
+        tip.style.left = gx + 6 + "px"
+        tip.style.top = scroller().scrollTop + hdrH() + 4 + "px"
     else:
-        const gy = layout.rowY[d.idx] + (d.cur * zf())
+        const gy = layout.rowY[d.idx] + d.cur * zf()
         guide.style.top = gy + "px"
         guide.style.left = scroller().scrollLeft + "px"
-        tip.textContent = ("Height: " + d.cur) + "px"
-        tip.style.left = ((scroller().scrollLeft + hdrW()) + 6) + "px"
-        tip.style.top = (gy + 4) + "px"
+        tip.textContent = "Height: " + d.cur + "px"
+        tip.style.left = scroller().scrollLeft + hdrW() + 6 + "px"
+        tip.style.top = gy + 4 + "px"
 def finishResize(d):
     document.getElementById("resize-guide").hidden = True
     document.getElementById("drag-tip").hidden = True
@@ -2609,12 +2600,11 @@ def finishResize(d):
     R = rng()
     s = sh()
     targets = [d.idx]
-    if (((d.isCol and (R.r0 == 1)) and (R.r1 == lastRow())) and (d.idx >= R.c0)) and (d.idx <= R.c1):
+    if d.isCol and R.r0 == 1 and R.r1 == lastRow() and d.idx >= R.c0 and d.idx <= R.c1:
         targets = range(R.c0, R.c1)
-    if ((((not d.isCol) and (R.c0 == 0)) and (R.c1 == lastCol())) and (d.idx >= R.r0)) and (d.idx <= R.r1):
+    if not d.isCol and R.c0 == 0 and R.c1 == lastCol() and d.idx >= R.r0 and d.idx <= R.r1:
         targets = range(R.r0, R.r1)
-    @arrow
-    def _cbw2hi_26():
+    def change_fn_3():
         for i in targets:
             if d.isCol:
                 if d.cur == DEF_W:
@@ -2626,7 +2616,7 @@ def finishResize(d):
                     del s.rowH[i]
                 else:
                     s.rowH[i] = d.cur
-    change(_cbw2hi_26, {"rebuild": True})
+    change(change_fn_3, {"rebuild": True})
 def measureText(text, st):
     meas = document.getElementById("edit-measure")
     meas.style.font = ("" + String("italic " if st.i else "") + String("700 " if st.b else "") + String(st.size or 13) + "px " + String(st.font or getComputedStyle(document.getElementById("grid")).fontFamily))
@@ -2635,8 +2625,7 @@ def measureText(text, st):
 # Double-click a header border to fit the contents!
 def autoFit(axis, idx, noUndo):
     s = sh()
-    @arrow
-    def _cbw2hi_27():
+    def run():
         if axis == "col":
             let w = 24
             cfor let r = 1; r <= s.rows; r += 1:
@@ -2644,7 +2633,7 @@ def autoFit(axis, idx, noUndo):
                 if not t:
                     continue
                 const st = s.styles[idOf(r, idx)] or {}
-                w = Math.max(w, measureText(t.replace(regex("[~=#!&*`]{1,2}[A-Z0-9-]*[~=#]?", "g"), ""), st) + 16)
+                w = Math.max(w, measureText(t.replace(regex(r"[~=#!&*`]{1,2}[A-Z0-9-]*[~=#]?", "g"), ""), st) + 16)
             w = Math.min(600, Math.ceil(w))
             if w == DEF_W:
                 del s.colW[idx]
@@ -2658,12 +2647,11 @@ def autoFit(axis, idx, noUndo):
                 if not t:
                     continue
                 const lines = Math.ceil(measureText(t, st) / Math.max(20, colWidth(c) - 10)) if st.wrap else t.split("\n").length
-                h = Math.max(h, Math.ceil((((st.size or 13) * 1.45) * lines) + 6))
+                h = Math.max(h, Math.ceil((st.size or 13) * 1.45 * lines + 6))
             if h == DEF_H:
                 del s.rowH[idx]
             else:
                 s.rowH[idx] = h
-    run = _cbw2hi_27
     if noUndo:
         run()
         return
@@ -2674,8 +2662,8 @@ def autoGrowRow(r, c):
     t = displayText(r, c)
     if not t:
         return
-    need = (((Math.ceil(measureText(t, st) / Math.max(20, colWidth(c) - 10)) * (st.size or 13)) * 1.45) + 6) if st.wrap else (((t.split("\n").length * (st.size or 13)) * 1.45) + 6)
-    if need > ((s.rowH[r] or DEF_H) + 1):
+    need = Math.ceil(measureText(t, st) / Math.max(20, colWidth(c) - 10)) * (st.size or 13) * 1.45 + 6 if st.wrap else t.split("\n").length * (st.size or 13) * 1.45 + 6
+    if need > (s.rowH[r] or DEF_H) + 1:
         s.rowH[r] = Math.ceil(need)
         initGrid()
         persistSheets()
@@ -2683,9 +2671,9 @@ def autoGrowRow(r, c):
 # SHEETS
 # ==========================================
 def switchSheet(i, keepEdit):
-    if ((i == book.active) or (i < 0)) or (i >= book.sheets.length):
+    if i == book.active or i < 0 or i >= book.sheets.length:
         return
-    if (not keepEdit) and isEditing():
+    if not keepEdit and isEditing():
         if canPoint():
             keepEdit = True
         else:
@@ -2713,7 +2701,7 @@ def switchSheet(i, keepEdit):
     drawSel({"animate": False, "scroll": True})
     persistSheets()
 def renderSheetTabs():
-    if (typeof(drawSheetTabs)) == "function":
+    if typeof(drawSheetTabs) == "function":
         drawSheetTabs()
 # ==========================================
 # TOAST
@@ -2724,7 +2712,7 @@ def toast(msg):
         return
     t.textContent = msg
     t.classList.remove("show")
-    js(r"""void t.offsetWidth;""")
+    void t.offsetWidth
     t.classList.add("show")
     clearTimeout(toast.t)
     toast.t = setTimeout(lambda: t.classList.remove("show"), 1800)
@@ -2741,7 +2729,7 @@ def boot():
     sel.anchor = clampCell(sel.anchor)
     sel.focus = clampCell(sel.focus)
     sel.act = clampCell(sel.act)
-    if (typeof(buildUi)) == "function":
+    if typeof(buildUi) == "function":
         buildUi()
     initGrid()
     renderSheetTabs()
@@ -2752,111 +2740,99 @@ def boot():
     if firstVisit:
         setTimeout(lambda: toast("Welcome to the new Imbuer! File → New has templates to try!"), 700)
 def applyPrefs():
-    document.body.classList.toggle("dark", not (not prefs.dark))
+    document.body.classList.toggle("dark", not not prefs.dark)
     document.body.classList.toggle("no-anim", not prefs.anim)
     document.body.classList.toggle("no-grid", not prefs.gridlines)
-    document.body.classList.toggle("xl-cross", not (not prefs.crosshair))
-    document.body.classList.toggle("xl-band", not (not prefs.banded))
+    document.body.classList.toggle("xl-cross", not not prefs.crosshair)
+    document.body.classList.toggle("xl-band", not not prefs.banded)
     document.body.classList.toggle("no-heads", not prefs.headings)
     document.body.classList.toggle("no-fbar", not prefs.formulaBar)
-    document.body.classList.toggle("show-formulas", not (not prefs.showFormulas))
+    document.body.classList.toggle("show-formulas", not not prefs.showFormulas)
     # (Nova is the layout when it is on: an older saved "classic" must not paint its gel headers over it every time a setting changes)
-    document.body.classList.toggle("layout-classic", (prefs.layout == "classic") and (not document.body.classList.contains("nvi-on")))
-    document.body.classList.toggle("side-collapsed", not (not prefs.sideCollapsed))
+    document.body.classList.toggle("layout-classic", prefs.layout == "classic" and not document.body.classList.contains("nvi-on"))
+    document.body.classList.toggle("side-collapsed", not not prefs.sideCollapsed)
 def wireCore():
     sc = scroller()
     inner = document.getElementById("grid-inner")
     inner.addEventListener("mousedown", onGridMouseDown)
-    @arrow
-    def _cbw2hi_28(e):
-        if (e.target.closest(".rz") or e.target.closest(".chart-obj")) or e.target.closest("th"):
+    def on_dblclick(e):
+        if e.target.closest(".rz") or e.target.closest(".chart-obj") or e.target.closest("th"):
             return
         td = e.target.closest("td[data-c]")
-        if (not td) or isEditing():
+        if not td or isEditing():
             return
         selectCell(+td.dataset.r, +td.dataset.c, {"scroll": False})
         if e.target.closest(".xcb"):
             return
         startEdit()
-    inner.addEventListener("dblclick", _cbw2hi_28)
+    inner.addEventListener("dblclick", on_dblclick)
     ed = editorEl()
     ed.addEventListener("keydown", onSinkKeyDown)
-    @arrow
-    def _cbw2hi_29():
+    def on_input():
         if not isEditing():
             # Typing while a cell is selected starts a fresh entry!
             const v = ed.value
             ed.value = ""
             startEdit({"initial": v})
             return
-        if pointRef and (ed.selectionStart != pointRef.e):
+        if pointRef and ed.selectionStart != pointRef.e:
             pointRef = None
         if mode == "point":
             setMode("enter")
         edInput(False)
-    ed.addEventListener("input", _cbw2hi_29)
-    @arrow
-    def _cbw2hi_30():
+    ed.addEventListener("input", on_input)
+    def on_compositionstart():
         if not isEditing():
             startEdit({"initial": ""})
-    ed.addEventListener("compositionstart", _cbw2hi_30)
-    @arrow
-    def _cbw2hi_31():
-        if (typeof(checkKeydownBar)) == "function":
+    ed.addEventListener("compositionstart", on_compositionstart)
+    def on_select():
+        if typeof(checkKeydownBar) == "function":
             checkKeydownBar()
-    ed.addEventListener("select", _cbw2hi_31)
-    @arrow
-    def _cbw2hi_32():
-        if (typeof(checkKeydownBar)) == "function":
+    ed.addEventListener("select", on_select)
+    def on_keyup():
+        if typeof(checkKeydownBar) == "function":
             checkKeydownBar()
-        if isEditing() and ((typeof(updateAutocomplete)) == "function"):
+        if isEditing() and typeof(updateAutocomplete) == "function":
             updateAutocomplete(ed, True)
-    ed.addEventListener("keyup", _cbw2hi_32)
-    @arrow
-    def _cbw2hi_33():
-        if (typeof(checkKeydownBar)) == "function":
+    ed.addEventListener("keyup", on_keyup)
+    def on_mouseup():
+        if typeof(checkKeydownBar) == "function":
             checkKeydownBar()
-    ed.addEventListener("mouseup", _cbw2hi_33)
+    ed.addEventListener("mouseup", on_mouseup)
     ed.addEventListener("scroll", lambda: paintHighlight(ed, document.getElementById("editor-hl")))
     fi = document.getElementById("formula-input")
-    @arrow
-    def _cbw2hi_34():
+    def on_focus():
         if not isEditing():
             startEdit({"via": "bar"})
         elif edit:
             edit.via = "bar"
-    fi.addEventListener("focus", _cbw2hi_34)
-    @arrow
-    def _cbw2hi_35():
+    fi.addEventListener("focus", on_focus)
+    def on_input_2():
         if not isEditing():
             startEdit({"via": "bar"})
-        if pointRef and (fi.selectionStart != pointRef.e):
+        if pointRef and fi.selectionStart != pointRef.e:
             pointRef = None
         if mode == "point":
             setMode("enter")
         edInput(True)
-    fi.addEventListener("input", _cbw2hi_35)
-    @arrow
-    def _cbw2hi_36(e):
+    fi.addEventListener("input", on_input_2)
+    def on_keydown(e):
         if not isEditing():
             return
         onEditKeyDown(e)
-    fi.addEventListener("keydown", _cbw2hi_36)
-    @arrow
-    def _cbw2hi_37():
-        if (typeof(checkKeydownBar)) == "function":
+    fi.addEventListener("keydown", on_keydown)
+    def on_keyup_2():
+        if typeof(checkKeydownBar) == "function":
             checkKeydownBar()
-        if isEditing() and ((typeof(updateAutocomplete)) == "function"):
+        if isEditing() and typeof(updateAutocomplete) == "function":
             updateAutocomplete(fi, True)
-    fi.addEventListener("keyup", _cbw2hi_37)
-    @arrow
-    def _cbw2hi_38():
-        if (typeof(checkKeydownBar)) == "function":
+    fi.addEventListener("keyup", on_keyup_2)
+    def on_select_2():
+        if typeof(checkKeydownBar) == "function":
             checkKeydownBar()
-    fi.addEventListener("select", _cbw2hi_38)
+    fi.addEventListener("select", on_select_2)
     fi.addEventListener("scroll", lambda: paintHighlight(fi, document.getElementById("fbar-hl")))
-    @arrow
-    def _cbw2hi_39():
+    def on_scroll():
         f = sh().freeze
         if f.table:
             applyFreezeShift()
@@ -2865,51 +2841,45 @@ def wireCore():
             if isEditing():
                 placeEditor()
                 drawRefBoxes()
-        if (typeof(onGridScroll)) == "function":
+        if typeof(onGridScroll) == "function":
             onGridScroll()
-    sc.addEventListener("scroll", _cbw2hi_39)
-    @arrow
-    def _cbw2hi_40():
+    sc.addEventListener("scroll", on_scroll)
+    def on_resize():
         if isEditing():
             placeEditor()
-    window.addEventListener("resize", _cbw2hi_40)
+    window.addEventListener("resize", on_resize)
     # Clipboard events land on the focused sink textarea!
-    @arrow
-    def _cbw2hi_41(e):
-        if (not isEditing()) and ((typeof(onCopy)) == "function"):
+    def on_copy(e):
+        if not isEditing() and typeof(onCopy) == "function":
             onCopy(e, False)
-    document.addEventListener("copy", _cbw2hi_41)
-    @arrow
-    def _cbw2hi_42(e):
-        if (not isEditing()) and ((typeof(onCopy)) == "function"):
+    document.addEventListener("copy", on_copy)
+    def on_cut(e):
+        if not isEditing() and typeof(onCopy) == "function":
             onCopy(e, True)
-    document.addEventListener("cut", _cbw2hi_42)
-    @arrow
-    def _cbw2hi_43(e):
-        if (not isEditing()) and ((typeof(onPaste)) == "function"):
+    document.addEventListener("cut", on_cut)
+    def on_paste(e):
+        if not isEditing() and typeof(onPaste) == "function":
             onPaste(e)
-    document.addEventListener("paste", _cbw2hi_43)
+    document.addEventListener("paste", on_paste)
     # Keep the keyboard sink focused when clicking empty chrome!
-    @arrow
-    def _cbw2hi_44():
-        @arrow
-        def _cbw2hi_45():
+    def on_mouseup_2():
+        def later_3():
             a = document.activeElement
-            if (not isEditing()) and ((not a) or (a == document.body)):
+            if not isEditing() and (not a or a == document.body):
                 focusGrid()
-        setTimeout(_cbw2hi_45, 0)
-    document.addEventListener("mouseup", _cbw2hi_44)
+        setTimeout(later_3, 0)
+    document.addEventListener("mouseup", on_mouseup_2)
     window.addEventListener("beforeunload", saveNow)
-if (typeof(document)) != "undefined":
+if typeof(document) != "undefined":
     if document.readyState == "loading":
         document.addEventListener("DOMContentLoaded", boot)
     else:
         boot()
 # Export helpers for build-time testing in Node!
-if ((typeof(module)) != "undefined") and module.exports:
+if typeof(module) != "undefined" and module.exports:
     module.exports = {"getColumnName": getColumnName, "parseCellId": parseCellId, "applyKeydownFormatting": applyKeydownFormatting, "keydownDefinitions": keydownDefinitions, "keydownMarkersFor": keydownMarkersFor, "formatValue": formatValue, "fmtGeneral": fmtGeneral, "seriesFor": seriesFor, "escapeHtml": escapeHtml}
 # Crosshair: the column of the selected cell is lit with a rule made from the header that is marked (the row uses :has in style.css)
-def _cbw2hi_46():
+def fn_w2hi():
     grid = document.getElementById("grid")
     if not grid:
         return
@@ -2918,11 +2888,11 @@ def _cbw2hi_46():
     last = ""
     def paint():
         cols = Array.from(grid.querySelectorAll("thead th.on[data-c]"), lambda th: +th.dataset.c) if document.body.classList.contains("xl-cross") else []
-        css = cols.map(lambda c: ("body.xl-cross #grid td[data-c=\"" + c) + "\"]").join(",")
+        css = cols.map(lambda c: "body.xl-cross #grid td[data-c=\"" + c + "\"]").join(",")
         if css != last:
             last = css
-            tag.textContent = (css + "{box-shadow:inset 0 0 0 100vmax var(--sel-fill)}") if css else ""
+            tag.textContent = css + "{box-shadow:inset 0 0 0 100vmax var(--sel-fill)}" if css else ""
     new MutationObserver(paint).observe(grid, {"subtree": True, "childList": True, "attributes": True, "attributeFilter": ["class"]})
     new MutationObserver(paint).observe(document.body, {"attributes": True, "attributeFilter": ["class"]})
     paint()
-_cbw2hi_46()
+fn_w2hi()

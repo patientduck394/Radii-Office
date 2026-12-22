@@ -32,26 +32,23 @@ export def installCollab(Z):
         z = o.userData.zr or {}
         if z.prim and Z.PRIMS[z.prim]:
             return None
-        return (("geo:" + o.geometry.uuid) + ".") + (z.gv or 0)
+        return "geo:" + o.geometry.uuid + "." + (z.gv or 0)
     def matJson(m):
-        @arrow
-        def _cb8wke_1(x):
+        def pick(x):
             j = x.toJSON()
             del j.metadata
             return j
-        pick = _cb8wke_1
         return m.map(pick) if Array.isArray(m) else pick(m)
     # ---------- Snapshot: the scene as units ----------
     def snapshot():
         out = {"settings": {"world": state.worldSet, "render": state.renderSet, "fx": state.fxSet, "screenShader": state.screenShader or None, "end": state.end, "fps": state.fps, "sceneCamera": state.sceneCamera, "comments": state.comments or []}}
         Z.rememberLights()
-        @arrow
-        def _cb8wke_2(o):
-            if (o == world) or (o.name == "__target"):
+        def traverse_fn_o(o):
+            if o == world or o.name == "__target":
                 return
             o.updateMatrix()
             ud = clone(o.userData or {})
-            u = {"p": "" if (o.parent == world) else o.parent.uuid, "i": kids(o.parent).indexOf(o), "k": kindOf(o), "n": o.name, "m": o.matrix.toArray(), "v": o.visible, "ud": ud, "sh": [not (not o.castShadow), not (not o.receiveShadow)]}
+            u = {"p": "" if o.parent == world else o.parent.uuid, "i": kids(o.parent).indexOf(o), "k": kindOf(o), "n": o.name, "m": o.matrix.toArray(), "v": o.visible, "ud": ud, "sh": [not not o.castShadow, not not o.receiveShadow]}
             if o.isMesh:
                 u.mat = matJson(o.material)
                 const gk = geoKey(o)
@@ -63,11 +60,11 @@ export def installCollab(Z):
                         geoCache.set(gk, j)
                     out[gk] = geoCache.get(gk)
             if o.isLight:
-                u.l = {"c": "#" + o.color.getHexString(), "i": o.userData.zrIntensity if (o.userData.zrIntensity != None) else o.intensity, "d": o.distance or 0, "a": o.angle or 0, "pe": o.penumbra or 0, "de": o.decay if (o.decay != None) else 2, "cs": not (not o.castShadow)}
+                u.l = {"c": "#" + o.color.getHexString(), "i": o.userData.zrIntensity if o.userData.zrIntensity != None else o.intensity, "d": o.distance or 0, "a": o.angle or 0, "pe": o.penumbra or 0, "de": o.decay if o.decay != None else 2, "cs": not not o.castShadow}
             if o.isPerspectiveCamera:
                 u.c = {"fov": o.fov, "near": o.near, "far": o.far, "aspect": o.aspect}
             out["ob:" + o.uuid] = u
-        world.traverse(_cb8wke_2)
+        world.traverse(traverse_fn_o)
         return out
     # ---------- Apply: build or update objects in place ----------
     def build(v, uuid):
@@ -95,12 +92,12 @@ export def installCollab(Z):
         o.matrix.decompose(o.position, o.quaternion, o.scale)
         o.visible = v.v
         o.userData = clone(v.ud or {})
-        o.castShadow = not (not (v.sh and v.sh[0]))
-        o.receiveShadow = not (not (v.sh and v.sh[1]))
+        o.castShadow = not not (v.sh and v.sh[0])
+        o.receiveShadow = not not (v.sh and v.sh[1])
         was = seen.get(o) or {}
         if o.isMesh:
             const z = o.userData.zr or {}
-            const gk = v.g or (("prim:" + (z.prim or "")) + JSON.stringify(z.params or {}))
+            const gk = v.g or "prim:" + (z.prim or "") + JSON.stringify(z.params or {})
             if gk != was.gk:
                 if v.g:
                     const j = changed[v.g] or RC.unit(v.g)
@@ -144,9 +141,9 @@ export def installCollab(Z):
         return True
     # what I'm in the middle of keeps MY version (it syncs when I let go)
     def busy(o):
-        if Z.gizmoDragging() and (state.selected.includes(o) or (state.active == o)):
+        if Z.gizmoDragging() and (state.selected.includes(o) or state.active == o):
             return True
-        if state.edit and (state.edit.mesh == o):
+        if state.edit and state.edit.mesh == o:
             return True
         return False
     def apply(changed, full):
@@ -166,21 +163,20 @@ export def installCollab(Z):
             state.screenShader = s.screenShader or None
         keys = Object.keys(changed).filter(lambda k: k.indexOf("ob:") == 0)
         placed = []
-        @arrow
-        def _cb8wke_3(k):
+        def each_k(k):
             uuid = k.slice(3)
             v = changed[k]
             o = Z.byUuid(uuid)
             if v is null:
                 if o and o.parent:
-                    if state.edit and (state.edit.mesh == o):
+                    if state.edit and state.edit.mesh == o:
                         Z.setMode("object")
                     o.parent.remove(o)
                 return
             if o and busy(o):
                 again.push(k)
                 return
-            if (not o) or (kindOf(o) != v.k):
+            if not o or kindOf(o) != v.k:
                 const fresh = build(v, uuid)
                 if o:
                     kids(o).forEach(lambda c: fresh.add(c))
@@ -192,22 +188,36 @@ export def installCollab(Z):
                 if not o.parent:
                     world.add(o)
             placed.push([o, v])
-        keys.forEach(_cb8wke_3)
+        keys.forEach(each_k)
         # the tree: each object under its parent, in its place
-        js(r"""placed.forEach(([o, v]) => {
-            const parent = v.p ? Z.byUuid(v.p) : world;
-            if (!parent) { if (!o.parent) world.add(o); again.push('ob:' + o.uuid); return; }
-            if (o.parent !== parent) parent.add(o);
-        });""")
+        def each_2([o, v]):
+            parent = Z.byUuid(v.p) if v.p else world
+            if not parent:
+                if not o.parent:
+                    world.add(o)
+                again.push("ob:" + o.uuid)
+                return
+            if o.parent != parent:
+                parent.add(o)
+        placed.forEach(each_2)
         # ...in its place among its brothers and sisters (the outliner's order)
-        js(r"""placed.forEach(([o, v]) => {
-            const p = o.parent; if (!p) return;
-            const list = kids(p), at = list.indexOf(o), want = Math.min(Math.max(0, v.i | 0), list.length - 1);
-            if (at < 0 || at === want) return;
-            p.children.splice(p.children.indexOf(o), 1);
-            const rest = kids(p), before = rest[want];
-            if (before) p.children.splice(p.children.indexOf(before), 0, o); else p.children.push(o);
-        });""")
+        def each_3([o, v]):
+            p = o.parent
+            if not p:
+                return
+            list = kids(p)
+            at = list.indexOf(o)
+            want = Math.min(Math.max(0, v.i | 0), list.length - 1)
+            if at < 0 or at == want:
+                return
+            p.children.splice(p.children.indexOf(o), 1)
+            rest = kids(p)
+            before = rest[want]
+            if before:
+                p.children.splice(p.children.indexOf(before), 0, o)
+            else:
+                p.children.push(o)
+        placed.forEach(each_3)
         Z.afterRemote()
         return again
     # ---------- Sessions + backups ----------
@@ -220,7 +230,7 @@ export def installCollab(Z):
             return False
     def hasBackup():
         try:
-            return not (not localStorage.getItem(BACKUP))
+            return not not localStorage.getItem(BACKUP)
         except Exception as e:
             return False
     def restoreBackup():
@@ -241,22 +251,21 @@ export def installCollab(Z):
     def cursor():
         return {"s": state.active.uuid if state.active else None, "e": state.mode == "edit"}
     def where(cur):
-        if (not cur) or (not cur.s):
+        if not cur or not cur.s:
             return "Looking around"
         o = Z.byUuid(cur.s)
-        return (("Editing the vertices of " if cur.e else "Working on ") + o.name) if o else "Looking around"
+        return ("Editing the vertices of " if cur.e else "Working on ") + o.name if o else "Looking around"
     marks = new Map()
     # peer id -> { box, tag }
     def drawCursors(peers):
         live = new Set()
-        @arrow
-        def _cb8wke_4(p):
-            o = Z.byUuid(p.cur.s) if (p.cur and p.cur.s) else None
+        def each_p(p):
+            o = Z.byUuid(p.cur.s) if p.cur and p.cur.s else None
             if not o:
                 return
             live.add(p.id)
             let m = marks.get(p.id)
-            if (not m) or (m.obj != o):
+            if not m or m.obj != o:
                 if m:
                     Z.helpers.remove(m.box)
                     m.tag.remove()
@@ -273,7 +282,7 @@ export def installCollab(Z):
             m.box.material.color.set(p.color)
             m.tag.style.background = p.color
             m.tag.textContent = (p.name or "Someone") + (" (vertices)" if p.cur.e else "")
-        peers.forEach(_cb8wke_4)
+        peers.forEach(each_p)
         for id, m in marks:
             if not live.has(id):
                 Z.helpers.remove(m.box)
@@ -291,12 +300,12 @@ export def installCollab(Z):
             if b.isEmpty():
                 b.setFromCenterAndSize(m.obj.getWorldPosition(v3.clone()), new THREE.Vector3(0.5, 0.5, 0.5))
             v3.set((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2).project(camera)
-            const off = (v3.z > 1) or (v3.z < (-1))
+            const off = v3.z > 1 or v3.z < -1
             m.tag.style.display = "none" if off else ""
-            m.tag.style.left = (((v3.x + 1) / 2) * w) + "px"
-            m.tag.style.top = (((1 - v3.y) / 2) * h) + "px"
+            m.tag.style.left = (v3.x + 1) / 2 * w + "px"
+            m.tag.style.top = (1 - v3.y) / 2 * h + "px"
     def follow(cur):
-        o = Z.byUuid(cur.s) if (cur and cur.s) else None
+        o = Z.byUuid(cur.s) if cur and cur.s else None
         if not o:
             return
         if state.mode == "edit":
@@ -304,36 +313,30 @@ export def installCollab(Z):
         Z.select([o])
         Z.frameObjects([o])
     # ---------- Comments, pinned to objects (or the whole scene) ----------
-    @arrow
-    def _cb8wke_6():
-        @arrow
-        def _cb8wke_7(c):
+    def fn():
+        def map_c_2(c):
             o = Z.byUuid(c.obj) if c.obj else None
             return {"id": c.id, "where": o.name if o else "The scene", "items": c.items}
-        return (state.comments or []).map(_cb8wke_7)
-    @arrow
-    def _cb8wke_8(text, me):
+        return (state.comments or []).map(map_c_2)
+    def fn_text(text, me):
         state.comments = state.comments or []
         state.comments.push({"id": "c" + RC.uid(8), "obj": state.active.uuid if state.active else None, "items": [{"by": me.id, "name": me.name, "text": text, "at": Date.now()}]})
         Z.changed()
         return True
-    @arrow
-    def _cb8wke_9(id, text, me):
+    def fn_id(id, text, me):
         c = (state.comments or []).find(lambda x: x.id == id)
         if c:
             c.items.push({"by": me.id, "name": me.name, "text": text, "at": Date.now()})
             Z.changed()
-    @arrow
-    def _cb8wke_10(id):
+    def fn_id_2(id):
         state.comments = (state.comments or []).filter(lambda x: x.id != id)
         Z.changed()
-    @arrow
-    def _cb8wke_11(id):
+    def fn_id_3(id):
         c = (state.comments or []).find(lambda x: x.id == id)
-        o = Z.byUuid(c.obj) if (c and c.obj) else None
+        o = Z.byUuid(c.obj) if c and c.obj else None
         if o:
             Z.select([o])
             Z.frameObjects([o])
-    comments = {"hint": "Comment on the selected object (or the scene)", "list": _cb8wke_6, "add": _cb8wke_8, "reply": _cb8wke_9, "resolve": _cb8wke_10, "jump": _cb8wke_11}
+    comments = {"hint": "Comment on the selected object (or the scene)", "list": fn, "add": fn_text, "reply": fn_id, "resolve": fn_id_2, "jump": fn_id_3}
     RC.init({"app": "zonerider", "appName": "Zonerider", "docName": "scene", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": lambda: False, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restoreBackup, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
     return {"frame": frame, "share": lambda: RC.toggle and RC.toggle(), "button": lambda o: RC.shareButton(o)}

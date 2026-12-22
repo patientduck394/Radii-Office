@@ -10,7 +10,7 @@
   SKIP_TAGS = /^(SCRIPT|STYLE|TEMPLATE)$/;
   busy = false;
   function isBlockEl(n) {
-    return ((n.nodeType === 1)) && /^(DIV|P|H[1-6]|UL|OL|BLOCKQUOTE|PRE|TABLE|HR|FIGURE|SECTION|DETAILS|IMG|ASIDE|ARTICLE|HEADER|FOOTER|NAV)$/.test(n.tagName);
+    return (n.nodeType === 1) && /^(DIV|P|H[1-6]|UL|OL|BLOCKQUOTE|PRE|TABLE|HR|FIGURE|SECTION|DETAILS|IMG|ASIDE|ARTICLE|HEADER|FOOTER|NAV)$/.test(n.tagName);
   }
   function makeEditable(el) {
     if (!el.hasAttribute("contenteditable")) {
@@ -27,12 +27,12 @@
         ed.setAttribute("contenteditable", "false");
       }
       let run = null;
-      function _cb7smt_1(n) {
+      function each_n(n) {
         if (n.nodeType === 8) {
           n.remove();
           return;
         }
-        if (((n.nodeType === 1)) && SKIP_TAGS.test(n.tagName)) {
+        if ((n.nodeType === 1) && SKIP_TAGS.test(n.tagName)) {
           run = null;
           return;
         }
@@ -40,7 +40,7 @@
           run = null;
           return;
         }
-        if (((((n.nodeType === 3)) && ((!/\S/.test(n.nodeValue))))) && ((!run))) {
+        if (((n.nodeType === 3) && (!/\S/.test(n.nodeValue))) && (!run)) {
           n.remove();
           return;
         }
@@ -49,18 +49,18 @@
           ed.insertBefore(run, n);
         }
         run.appendChild(n);
-        if (((n.nodeType === 1)) && ((n.tagName === "BR"))) {
+        if ((n.nodeType === 1) && (n.tagName === "BR")) {
           run = null;
         }
       }
-      [].slice.call(ed.childNodes).forEach(_cb7smt_1);
+      [].slice.call(ed.childNodes).forEach(each_n);
       const sel0 = window.getSelection();
       const keepN = sel0.rangeCount ? sel0.anchorNode : null;
       const keepO = sel0.rangeCount ? sel0.anchorOffset : 0;
       let lifted = false;
-      function _cb7smt_2(b) {
+      function each_b(b) {
         let only, extra;
-        if (((b.tagName !== "DIV")) || ((b.hasAttribute("contenteditable") && ((b.getAttribute("contenteditable") === "false"))))) {
+        if ((b.tagName !== "DIV") || (b.hasAttribute("contenteditable") && (b.getAttribute("contenteditable") === "false"))) {
           return;
         }
         if (b.className || b.getAttribute("style")) {
@@ -68,41 +68,41 @@
         }
         only = null;
         extra = false;
-        function _cb7smt_3(c) {
-          if (((c.nodeType === 3)) && ((!((c.nodeValue || "")).replace(/[\s​]/g, "")))) {
+        function call_fn_c(c) {
+          if ((c.nodeType === 3) && (!((c.nodeValue || "")).replace(/[\s​]/g, ""))) {
             return;
           }
           if (c.nodeName === "BR") {
             return;
           }
-          if (((((!only)) && ((c.nodeType === 1)))) && /^(BLOCKQUOTE|UL|OL|H[1-6]|PRE)$/.test(c.tagName)) {
+          if (((!only) && (c.nodeType === 1)) && /^(BLOCKQUOTE|UL|OL|H[1-6]|PRE)$/.test(c.tagName)) {
             only = c;
           } else {
             extra = true;
           }
         }
-        [].forEach.call(b.childNodes, _cb7smt_3);
-        if (only && ((!extra))) {
+        [].forEach.call(b.childNodes, call_fn_c);
+        if (only && (!extra)) {
           b.replaceWith(only);
           lifted = true;
         }
       }
-      [].slice.call(ed.children).forEach(_cb7smt_2);
-      if (((((lifted && keepN)) && keepN.isConnected)) && ed.contains(keepN)) {
+      [].slice.call(ed.children).forEach(each_b);
+      if (((lifted && keepN) && keepN.isConnected) && ed.contains(keepN)) {
         const nb = blockOf(keepN);
         if (nb && nb.setAttribute) {
           nb.setAttribute("contenteditable", "true");
         }
         try {
-          placeCaret(keepN, Math.min(keepO, (((keepN.nodeType === 3)) ? keepN.nodeValue.length : keepN.childNodes.length)));
+          placeCaret(keepN, Math.min(keepO, ((keepN.nodeType === 3) ? keepN.nodeValue.length : keepN.childNodes.length)));
         } catch (__e1) {
           {
             const e = __e1;
           }
         }
       }
-      function _cb7smt_4(b) {
-        if (b.hasAttribute("contenteditable") && ((b.getAttribute("contenteditable") === "false"))) {
+      function call_fn_b(b) {
+        if (b.hasAttribute("contenteditable") && (b.getAttribute("contenteditable") === "false")) {
           return;
         }
         if (SKIP_TAGS.test(b.tagName) || /^(HR|IMG)$/.test(b.tagName)) {
@@ -110,12 +110,12 @@
         }
         if (/^(UL|OL)$/.test(b.tagName)) {
           b.setAttribute("contenteditable", "false");
-          function _cb7smt_5(li) {
+          function call_fn_li(li) {
             if (li.tagName === "LI") {
               makeEditable(li);
             }
           }
-          [].forEach.call(b.children, _cb7smt_5);
+          [].forEach.call(b.children, call_fn_li);
         } else if (b.tagName === "TABLE") {
           b.setAttribute("contenteditable", "false");
           [].forEach.call(b.querySelectorAll("td, th"), makeEditable);
@@ -123,7 +123,7 @@
           makeEditable(b);
         }
       }
-      [].forEach.call(ed.children, _cb7smt_4);
+      [].forEach.call(ed.children, call_fn_b);
       if (!ed.children.length) {
         const d = document.createElement("div");
         d.setAttribute("contenteditable", "true");
@@ -137,20 +137,20 @@
   }
   function markEmpty() {
     let only, empty;
-    only = ((ed.children.length === 1)) ? ed.firstElementChild : null;
-    empty = ((((!((!only)))) && ((!((only.textContent || "")).replace(/[\s​]/g, ""))))) && ((!only.querySelector("img, input, select, svg, canvas, [contenteditable=\"false\"]")));
+    only = (ed.children.length === 1) ? ed.firstElementChild : null;
+    empty = ((!(!only)) && (!((only.textContent || "")).replace(/[\s​]/g, ""))) && (!only.querySelector("img, input, select, svg, canvas, [contenteditable=\"false\"]"));
     ed.toggleAttribute("data-empty", empty);
   }
-  function _cb7smt_6(list) {
+  function fn_list(list) {
     for (let i = 0; i < list.length; i += 1) {
       const t = list[i].target;
-      if (((((((t === ed)) || ((t.parentNode === ed)))) || ((t.parentNode && ((t.parentNode.parentNode === ed)))))) || ((((t.parentNode && t.parentNode.parentNode)) && ((t.parentNode.parentNode.parentNode === ed))))) {
+      if ((((t === ed) || (t.parentNode === ed)) || (t.parentNode && (t.parentNode.parentNode === ed))) || ((t.parentNode && t.parentNode.parentNode) && (t.parentNode.parentNode.parentNode === ed))) {
         ensureBlocks();
         return;
       }
     }
   }
-  new MutationObserver(_cb7smt_6).observe(ed, {childList: true, subtree: true});
+  new MutationObserver(fn_list).observe(ed, {childList: true, subtree: true});
   ed.addEventListener("input", markEmpty);
   css = document.createElement("style");
   css.textContent = "#wysiwyg-canvas [contenteditable=\"true\"]{outline:none}" + "#wysiwyg-canvas[data-empty]>:first-child::before{content:var(--kd-ph,\"Start typing…\");float:left;height:0;color:#94a3b8;pointer-events:none;white-space:nowrap}";
@@ -167,15 +167,15 @@
   }
   function blockOf(node) {
     let n;
-    n = node && ((((node.nodeType === 1)) ? node : node.parentNode));
-    while (n && ((n !== ed))) {
+    n = node && (((node.nodeType === 1) ? node : node.parentNode));
+    while (n && (n !== ed)) {
       if (n.parentNode === ed) {
         return n;
       }
-      if (((((n.tagName === "LI")) && n.parentNode)) && ((n.parentNode.parentNode === ed))) {
+      if (((n.tagName === "LI") && n.parentNode) && (n.parentNode.parentNode === ed)) {
         return n;
       }
-      if (((((((n.tagName === "TD")) || ((n.tagName === "TH")))) && n.closest("table"))) && ((n.closest("table").parentNode === ed))) {
+      if (((((n.tagName === "TD") || (n.tagName === "TH"))) && n.closest("table")) && (n.closest("table").parentNode === ed)) {
         return n;
       }
       n = n.parentNode;
@@ -183,34 +183,34 @@
     return null;
   }
   function isTextBox(b) {
-    return ((((!((!b)))) && TEXT_BLOCKS.test(b.tagName))) && ((b.getAttribute("contenteditable") === "true"));
+    return ((!(!b)) && TEXT_BLOCKS.test(b.tagName)) && (b.getAttribute("contenteditable") === "true");
   }
   function allBoxes() {
     let out;
     out = [];
-    function _cb7smt_7(b) {
+    function call_fn_b_2(b) {
       if (/^(UL|OL)$/.test(b.tagName)) {
-        function _cb7smt_8(li) {
+        function call_fn_li_2(li) {
           if (li.tagName === "LI") {
             out.push(li);
           }
         }
-        [].forEach.call(b.children, _cb7smt_8);
+        [].forEach.call(b.children, call_fn_li_2);
       } else {
         out.push(b);
       }
     }
-    [].forEach.call(ed.children, _cb7smt_7);
+    [].forEach.call(ed.children, call_fn_b_2);
     return out;
   }
   function neighbor(b, dir) {
     let boxes, i;
-    function _cb7smt_9(x) {
+    function keep_x(x) {
       return x.getAttribute("contenteditable") === "true";
     }
-    boxes = allBoxes().filter(_cb7smt_9);
+    boxes = allBoxes().filter(keep_x);
     i = boxes.indexOf(b);
-    return ((i === ((-1)))) ? null : ((boxes[(i + dir)] || null));
+    return (i === (-1)) ? null : (boxes[(i + dir)] || null);
   }
   function placeCaret(node, offset) {
     let r, s;
@@ -251,31 +251,30 @@
     s.addRange(r);
   }
   function isField(t) {
-    return !((!((((t && t.tagName)) && /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName)))));
+    return !(!(((t && t.tagName) && /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName))));
   }
   function isBlank(b) {
-    return ((!((b.textContent || "")).replace(/[\s​]/g, ""))) && ((!b.querySelector("img, input, select, svg, canvas, hr, [contenteditable=\"false\"]")));
+    return (!((b.textContent || "")).replace(/[\s​]/g, "")) && (!b.querySelector("img, input, select, svg, canvas, hr, [contenteditable=\"false\"]"));
   }
   function keepFocusSoon() {
-    let s, n, o, back;
+    let s, n, o;
     s = window.getSelection();
-    if (((!s.rangeCount)) || ((!ed.contains(s.anchorNode)))) {
+    if ((!s.rangeCount) || (!ed.contains(s.anchorNode))) {
       return;
     }
     n = s.anchorNode;
     o = s.anchorOffset;
-    function _cb7smt_10() {
+    function back() {
       let a;
       a = document.activeElement;
-      if (((n.isConnected && ed.contains(n))) && ((((!a)) || ((a === document.body))))) {
+      if ((n.isConnected && ed.contains(n)) && (((!a) || (a === document.body)))) {
         const b = blockOf(n);
         if (b && b.focus) {
           b.focus({preventScroll: true});
         }
-        placeCaret(n, Math.min(o, (((n.nodeType === 3)) ? n.nodeValue.length : n.childNodes.length)));
+        placeCaret(n, Math.min(o, ((n.nodeType === 3) ? n.nodeValue.length : n.childNodes.length)));
       }
     }
-    back = _cb7smt_10;
     requestAnimationFrame(back);
     setTimeout(back, 30);
     setTimeout(back, 120);
@@ -291,16 +290,16 @@
     keepFocusSoon();
   }
   function stripEmptyChips(root) {
-    function _cb7smt_11(s) {
-      if (((!((s.textContent || "")).replace(/[\s​]/g, ""))) && ((!s.querySelector("input, select, img, [contenteditable=\"false\"]")))) {
+    function each_s(s) {
+      if ((!((s.textContent || "")).replace(/[\s​]/g, "")) && (!s.querySelector("input, select, img, [contenteditable=\"false\"]"))) {
         s.remove();
       }
     }
-    [].slice.call(root.querySelectorAll("span[class]")).forEach(_cb7smt_11);
+    [].slice.call(root.querySelectorAll("span[class]")).forEach(each_s);
   }
   function ensureFiller(b) {
-    if (((!b.firstChild)) || ((isBlank(b) && ((!b.querySelector("br")))))) {
-      if (((!b.firstChild)) || ((!b.querySelector("br")))) {
+    if ((!b.firstChild) || (isBlank(b) && (!b.querySelector("br")))) {
+      if ((!b.firstChild) || (!b.querySelector("br"))) {
         b.appendChild(document.createElement("br"));
       }
     }
@@ -315,9 +314,9 @@
       r.setEnd(range.startContainer, range.startOffset);
     }
     holder = r.cloneContents();
-    return ((!r.toString().replace(/​/g, ""))) && ((!((holder.querySelector && holder.querySelector("img, input, select, svg, [contenteditable=\"false\"]")))));
+    return (!r.toString().replace(/​/g, "")) && (!((holder.querySelector && holder.querySelector("img, input, select, svg, [contenteditable=\"false\"]"))));
   }
-  hasBitbookUndo = ((typeof window.bbUndo)) === "function";
+  hasBitbookUndo = (typeof window.bbUndo) === "function";
   states = [];
   redo = [];
   settleTimer = 0;
@@ -325,7 +324,7 @@
   function textOffset() {
     let s, r;
     s = window.getSelection();
-    if (((!s.rangeCount)) || ((!ed.contains(s.anchorNode)))) {
+    if ((!s.rangeCount) || (!ed.contains(s.anchorNode))) {
       return 0;
     }
     r = document.createRange();
@@ -338,10 +337,17 @@
     w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT);
     let t;
     left = off;
-    while ((t = w.nextNode())) {
-            if (left <= t.nodeValue.length) { const b = blockOf(t); if (b) b.focus && b.focus({ preventScroll: true }); placeCaret(t, left); return; }
-            left -= t.nodeValue.length;
+    while (t = w.nextNode()) {
+      if (left <= t.nodeValue.length) {
+        const b = blockOf(t);
+        if (b) {
+          b.focus && b.focus({preventScroll: true});
         }
+        placeCaret(t, left);
+        return;
+      }
+      left -= t.nodeValue.length;
+    }
     boxes = allBoxes();
     if (boxes.length) {
       caretToEnd(boxes[(boxes.length - 1)]);
@@ -358,7 +364,7 @@
       return;
     }
     s = snap();
-    if (((!states.length)) || ((states[(states.length - 1)].html !== s.html))) {
+    if ((!states.length) || (states[(states.length - 1)].html !== s.html)) {
       states.push(s);
       if (states.length > 200) {
         states.shift();
@@ -378,12 +384,12 @@
   if (!hasBitbookUndo) {
     states.push(snap());
   }
-  function _cb7smt_12() {
+  function on_input() {
     if (!applyingUndo) {
       settleSoon();
     }
   }
-  ed.addEventListener("input", _cb7smt_12);
+  ed.addEventListener("input", on_input);
   function restore(s) {
     applyingUndo = true;
     try {
@@ -441,10 +447,10 @@
     }
     if (after.length) {
       const tail = list.cloneNode(false);
-      function _cb7smt_13(n) {
+      function each_n_2(n) {
         tail.appendChild(n);
       }
-      after.forEach(_cb7smt_13);
+      after.forEach(each_n_2);
       list.after(tail);
     }
     list.after(div);
@@ -456,7 +462,7 @@
   }
   function splitBox(b, range) {
     let tail, frag, wasHeading, rest, nb;
-    if (((b.tagName === "LI")) && isBlank(b)) {
+    if ((b.tagName === "LI") && isBlank(b)) {
       const d = exitList(b);
       caretToStart(d);
       fire(d, "insertParagraph");
@@ -468,7 +474,7 @@
       fire(d, "insertParagraph");
       return d;
     }
-    if (((b.classList && b.classList.contains("kd-subtext"))) && isBlank(b)) {
+    if ((b.classList && b.classList.contains("kd-subtext")) && isBlank(b)) {
       const d = retag(b, "div");
       d.classList.remove("kd-subtext");
       if (!d.className) {
@@ -482,12 +488,12 @@
     tail.setStart(range.startContainer, range.startOffset);
     tail.setEnd(b, b.childNodes.length);
     frag = tail.extractContents();
-    wasHeading = /^H[1-6]$/.test(b.tagName) || ((!((!((b.classList && b.classList.contains("kd-subtext")))))));
-    function _cb7smt_14() {
+    wasHeading = /^H[1-6]$/.test(b.tagName) || (!(!((b.classList && b.classList.contains("kd-subtext")))));
+    function fn() {
       return frag.querySelector("img, input, select, svg, [contenteditable=\"false\"]");
     }
-    rest = !isBlank({textContent: (frag.textContent || ""), querySelector: _cb7smt_14});
-    nb = ((wasHeading && ((!rest)))) ? document.createElement("div") : b.cloneNode(false);
+    rest = !isBlank({textContent: (frag.textContent || ""), querySelector: fn});
+    nb = (wasHeading && (!rest)) ? document.createElement("div") : b.cloneNode(false);
     nb.removeAttribute("data-rb");
     nb.removeAttribute("id");
     nb.setAttribute("contenteditable", "true");
@@ -500,7 +506,7 @@
     fire(nb, "insertParagraph");
     return nb;
   }
-  function _cb7smt_15() {
+  function fn_2() {
     let s, b;
     s = window.getSelection();
     if (!s.rangeCount) {
@@ -509,9 +515,9 @@
     b = blockOf(s.getRangeAt(0).startContainer);
     return isTextBox(b) ? splitBox(b, s.getRangeAt(0)) : null;
   }
-  window.kdSplitBlock = _cb7smt_15;
+  window.kdSplitBlock = fn_2;
   function cleanupParent(p) {
-    while (((p && ((p !== ed)))) && ((!p.firstChild))) {
+    while ((p && (p !== ed)) && (!p.firstChild)) {
       const up = p.parentNode;
       p.remove();
       p = up;
@@ -520,14 +526,14 @@
   function joinInto(into, from_) {
     let parent, idx, wasOnlyBr;
     parent = from_.parentNode;
-    if (isBlank(into) && ((!into.querySelector("img, input, select, svg, [contenteditable=\"false\"]")))) {
-      function _cb7smt_16(x) {
+    if (isBlank(into) && (!into.querySelector("img, input, select, svg, [contenteditable=\"false\"]"))) {
+      function each_x(x) {
         x.remove();
       }
-      [].slice.call(into.querySelectorAll("br")).forEach(_cb7smt_16);
+      [].slice.call(into.querySelectorAll("br")).forEach(each_x);
     }
     idx = into.childNodes.length;
-    wasOnlyBr = ((from_.childNodes.length === 1)) && ((from_.firstChild.nodeName === "BR"));
+    wasOnlyBr = (from_.childNodes.length === 1) && (from_.firstChild.nodeName === "BR");
     if (!wasOnlyBr) {
       while (from_.firstChild) {
         into.appendChild(from_.firstChild);
@@ -543,7 +549,7 @@
     let p, sib;
     if (b.tagName === "LI") {
       const prev = b.previousElementSibling;
-      if (prev && ((prev.tagName === "LI"))) {
+      if (prev && (prev.tagName === "LI")) {
         joinInto(prev, b);
         return true;
       }
@@ -578,7 +584,7 @@
       }
       return true;
     }
-    if (isBlank(p) && ((p.tagName !== "LI"))) {
+    if (isBlank(p) && (p.tagName !== "LI")) {
       const parent = p.parentNode;
       p.remove();
       cleanupParent(parent);
@@ -587,7 +593,7 @@
       return true;
     }
     sib = b.previousElementSibling;
-    if (((sib && ((sib !== p)))) && ((!/^(UL|OL)$/.test(sib.tagName)))) {
+    if ((sib && (sib !== p)) && (!/^(UL|OL)$/.test(sib.tagName))) {
       return true;
     }
     joinInto(p, b);
@@ -599,10 +605,10 @@
     if (!n) {
       return true;
     }
-    if (((((b.nextElementSibling && ((b.nextElementSibling !== n)))) && ((!/^(UL|OL)$/.test(b.nextElementSibling.tagName))))) && ((b.tagName !== "LI"))) {
+    if (((b.nextElementSibling && (b.nextElementSibling !== n)) && (!/^(UL|OL)$/.test(b.nextElementSibling.tagName))) && (b.tagName !== "LI")) {
       return true;
     }
-    if (isBlank(b) && ((b.tagName !== "LI"))) {
+    if (isBlank(b) && (b.tagName !== "LI")) {
       const parent = b.parentNode;
       b.remove();
       cleanupParent(parent);
@@ -616,12 +622,12 @@
   function crossInfo() {
     let sel, R, sb, eb;
     sel = window.getSelection();
-    if (((((((((!sel)) || ((!sel.rangeCount)))) || sel.isCollapsed)) || ((!ed.contains(sel.anchorNode))))) || ((!ed.contains(sel.focusNode)))) {
+    if (((((!sel) || (!sel.rangeCount)) || sel.isCollapsed) || (!ed.contains(sel.anchorNode))) || (!ed.contains(sel.focusNode))) {
       return null;
     }
     R = sel.getRangeAt(0);
-    sb = blockOf((((((R.startContainer.nodeType === 1)) && ((R.startContainer === ed)))) ? ed.childNodes[R.startOffset] : R.startContainer));
-    eb = blockOf((((((R.endContainer.nodeType === 1)) && ((R.endContainer === ed)))) ? ed.childNodes[Math.max(0, (R.endOffset - 1))] : R.endContainer));
+    sb = blockOf((((R.startContainer.nodeType === 1) && (R.startContainer === ed)) ? ed.childNodes[R.startOffset] : R.startContainer));
+    eb = blockOf((((R.endContainer.nodeType === 1) && (R.endContainer === ed)) ? ed.childNodes[Math.max(0, (R.endOffset - 1))] : R.endContainer));
     if (sb === eb) {
       return null;
     }
@@ -637,16 +643,16 @@
     sc = R.startContainer;
     so = R.startOffset;
     R.deleteContents();
-    if (((eb && ((eb !== sb)))) && eb.isConnected) {
+    if ((eb && (eb !== sb)) && eb.isConnected) {
       const parent = eb.parentNode;
       if (sb && sb.isConnected) {
         if (isBlank(sb)) {
-          function _cb7smt_17(x) {
+          function each_x_2(x) {
             x.remove();
           }
-          [].slice.call(sb.querySelectorAll("br")).forEach(_cb7smt_17);
+          [].slice.call(sb.querySelectorAll("br")).forEach(each_x_2);
         }
-        const onlyBr = ((eb.childNodes.length === 1)) && ((eb.firstChild.nodeName === "BR"));
+        const onlyBr = (eb.childNodes.length === 1) && (eb.firstChild.nodeName === "BR");
         if (!onlyBr) {
           while (eb.firstChild) {
             sb.appendChild(eb.firstChild);
@@ -659,7 +665,7 @@
     }
     ensureBlocks();
     if (sc.isConnected && ed.contains(sc)) {
-      placeCaret(sc, Math.min(so, (((sc.nodeType === 3)) ? sc.nodeValue.length : sc.childNodes.length)));
+      placeCaret(sc, Math.min(so, ((sc.nodeType === 3) ? sc.nodeValue.length : sc.childNodes.length)));
     } else if (sb && sb.isConnected) {
       caretToStart(sb);
     } else {
@@ -671,7 +677,7 @@
     fire((blockOf(window.getSelection().anchorNode) || ed), "deleteContent");
     settle();
   }
-  SEL_COLOR = ((location.pathname.indexOf("bitbook") !== ((-1)))) ? "rgba(168, 85, 247, 0.4)" : "rgba(20, 149, 255, 0.35)";
+  SEL_COLOR = (location.pathname.indexOf("bitbook") !== (-1)) ? "rgba(168, 85, 247, 0.4)" : "rgba(20, 149, 255, 0.35)";
   vs = null;
   vsLayer = null;
   vsQueued = false;
@@ -680,10 +686,10 @@
   vcss.textContent = "#wysiwyg-canvas.kd-vs ::selection{background:transparent !important;color:inherit !important}";
   document.head.appendChild(vcss);
   function editableBoxes() {
-    function _cb7smt_18(x) {
+    function keep_x_2(x) {
       return x.getAttribute("contenteditable") === "true";
     }
-    return allBoxes().filter(_cb7smt_18);
+    return allBoxes().filter(keep_x_2);
   }
   function startOf(b) {
     let w, t;
@@ -696,19 +702,21 @@
     w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
     t = null;
     let n;
-    while ((n = w.nextNode())) t = n;
+    while (n = w.nextNode()) {
+      t = n;
+    }
     return t ? {n: t, o: t.nodeValue.length} : {n: b, o: b.childNodes.length};
   }
   function vsRange() {
     let r;
-    if (((((!vs)) || ((!vs.a.n.isConnected)))) || ((!vs.f.n.isConnected))) {
+    if (((!vs) || (!vs.a.n.isConnected)) || (!vs.f.n.isConnected)) {
       return null;
     }
     r = document.createRange();
     try {
       r.setStart(vs.a.n, vs.a.o);
       r.setEnd(vs.f.n, vs.f.o);
-      if (r.collapsed && ((((vs.a.n !== vs.f.n)) || ((vs.a.o !== vs.f.o))))) {
+      if (r.collapsed && (((vs.a.n !== vs.f.n) || (vs.a.o !== vs.f.o)))) {
         r.setStart(vs.f.n, vs.f.o);
         r.setEnd(vs.a.n, vs.a.o);
       }
@@ -737,7 +745,7 @@
   function vsText(R) {
     let out;
     out = [];
-    function _cb7smt_19(b) {
+    function each_b_2(b) {
       let br, sub;
       if (!R.intersectsNode(b)) {
         return;
@@ -757,7 +765,7 @@
       }
       out.push(sub.toString().replace(/​/g, ""));
     }
-    editableBoxes().forEach(_cb7smt_19);
+    editableBoxes().forEach(each_b_2);
     return out.join("\n");
   }
   function setVS(a, f) {
@@ -770,7 +778,7 @@
     ed.classList.add("kd-vs");
     s = window.getSelection();
     try {
-      if (s.rangeCount && ((!s.isCollapsed))) {
+      if (s.rangeCount && (!s.isCollapsed)) {
         s.collapse(s.anchorNode, s.anchorOffset);
       }
     } catch (__e6) {
@@ -797,7 +805,7 @@
     }
   }
   function paintVS() {
-    let R, frag, add, boxes;
+    let R, frag, boxes;
     vsQueued = false;
     if (!vsLayer) {
       vsLayer = document.createElement("div");
@@ -812,15 +820,14 @@
       return;
     }
     frag = document.createDocumentFragment();
-    function _cb7smt_20(x, y, w, h, tab) {
+    function add(x, y, w, h, tab) {
       let d;
       d = document.createElement("div");
-      d.style.cssText = (((((((((((((((((("position:fixed;left:" + x)) + "px;top:")) + y)) + "px;width:")) + w)) + "px;height:")) + h)) + "px;background:")) + SEL_COLOR)) + ((tab ? ";border-radius:0 3px 3px 0" : ""));
+      d.style.cssText = ((((((((("position:fixed;left:" + x) + "px;top:") + y) + "px;width:") + w) + "px;height:") + h) + "px;background:") + SEL_COLOR) + ((tab ? ";border-radius:0 3px 3px 0" : ""));
       frag.appendChild(d);
     }
-    add = _cb7smt_20;
     boxes = editableBoxes();
-    function _cb7smt_21(b, i) {
+    function each_b_3(b, i) {
       let br, sub, endsHere, lastRect;
       if (!R.intersectsNode(b)) {
         return;
@@ -840,14 +847,14 @@
         sub.setEnd(br.endContainer, br.endOffset);
       }
       lastRect = null;
-      function _cb7smt_22(rc) {
-        if (((rc.width > 0)) && ((rc.height > 0))) {
+      function call_fn_rc(rc) {
+        if ((rc.width > 0) && (rc.height > 0)) {
           add(rc.left, rc.top, rc.width, rc.height);
           lastRect = rc;
         }
       }
-      [].forEach.call(sub.getClientRects(), _cb7smt_22);
-      if (((!endsHere)) && ((i < ((boxes.length - 1))))) {
+      [].forEach.call(sub.getClientRects(), call_fn_rc);
+      if ((!endsHere) && (i < (boxes.length - 1))) {
         const bb = b.getBoundingClientRect();
         if (lastRect) {
           add(lastRect.right, lastRect.top, 9, lastRect.height, true);
@@ -856,21 +863,21 @@
         }
       }
     }
-    boxes.forEach(_cb7smt_21);
+    boxes.forEach(each_b_3);
     vsLayer.appendChild(frag);
   }
-  function _cb7smt_23() {
+  function on_scroll() {
     if (vs) {
       soonPaint();
     }
   }
-  document.addEventListener("scroll", _cb7smt_23, true);
-  function _cb7smt_24() {
+  document.addEventListener("scroll", on_scroll, true);
+  function on_resize() {
     if (vs) {
       soonPaint();
     }
   }
-  window.addEventListener("resize", _cb7smt_24);
+  window.addEventListener("resize", on_resize);
   function caretIn(node, offset) {
     let b;
     b = blockOf(node);
@@ -896,16 +903,16 @@
     }
     best = boxes[(boxes.length - 1)];
     bestD = Infinity;
-    function _cb7smt_25(b) {
+    function each_b_4(b) {
       let d;
       const r = b.getBoundingClientRect();
-      d = ((y < r.top)) ? ((r.top - y)) : ((((y > r.bottom)) ? ((y - r.bottom)) : 0));
+      d = (y < r.top) ? (r.top - y) : (((y > r.bottom) ? (y - r.bottom) : 0));
       if (d < bestD) {
         bestD = d;
         best = b;
       }
     }
-    boxes.forEach(_cb7smt_25);
+    boxes.forEach(each_b_4);
     r = best.getBoundingClientRect();
     cx = Math.max((r.left + 1), Math.min(x, (r.right - 1)));
     cy = Math.max((r.top + 2), Math.min(y, (r.bottom - 2)));
@@ -913,36 +920,36 @@
     if (p && best.contains(p.node)) {
       return {box: best, node: p.node, offset: p.offset};
     }
-    const e = ((y < r.top)) ? startOf(best) : endOf(best);
+    const e = (y < r.top) ? startOf(best) : endOf(best);
     return {box: best, node: e.n, offset: e.o};
   }
   function stepChar(f, dir) {
     let b, nb;
     b = blockOf(f.n);
     if (f.n.nodeType === 3) {
-      if (((dir > 0)) && ((f.o < f.n.nodeValue.length))) {
+      if ((dir > 0) && (f.o < f.n.nodeValue.length)) {
         return {n: f.n, o: (f.o + 1)};
       }
-      if (((dir < 0)) && ((f.o > 0))) {
+      if ((dir < 0) && (f.o > 0)) {
         return {n: f.n, o: (f.o - 1)};
       }
       const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
       w.currentNode = f.n;
-      const t = ((dir > 0)) ? w.nextNode() : w.previousNode();
+      const t = (dir > 0) ? w.nextNode() : w.previousNode();
       if (t) {
-        return ((dir > 0)) ? {n: t, o: 0} : {n: t, o: t.nodeValue.length};
+        return (dir > 0) ? {n: t, o: 0} : {n: t, o: t.nodeValue.length};
       }
     }
     nb = neighbor(b, dir);
     if (!nb) {
-      return ((dir > 0)) ? endOf(b) : startOf(b);
+      return (dir > 0) ? endOf(b) : startOf(b);
     }
-    return ((dir > 0)) ? startOf(nb) : endOf(nb);
+    return (dir > 0) ? startOf(nb) : endOf(nb);
   }
   function stepFocus(f, key) {
     let up, r, rect, b, t;
-    if (((key === "ArrowLeft")) || ((key === "ArrowRight"))) {
-      return stepChar(f, (((key === "ArrowRight")) ? 1 : ((-1))));
+    if ((key === "ArrowLeft") || (key === "ArrowRight")) {
+      return stepChar(f, ((key === "ArrowRight") ? 1 : (-1)));
     }
     up = key === "ArrowUp";
     r = document.createRange();
@@ -958,40 +965,19 @@
     rect = rectOfCaret(r);
     b = blockOf(f.n);
     if (rect) {
-      const p = caretAtPoint(rect.left, (up ? ((rect.top - 4)) : ((rect.bottom + 4))));
-      function _cb7smt_26() {
+      const p = caretAtPoint(rect.left, (up ? (rect.top - 4) : (rect.bottom + 4)));
+      function fn_3() {
         let q;
         q = document.createRange();
         q.setStart(p.node, p.offset);
         q.collapse(true);
         return q;
       }
-      function _cb7smt_27() {
-        let q;
-        q = document.createRange();
-        q.setStart(p.node, p.offset);
-        q.collapse(true);
-        return q;
-      }
-      function _cb7smt_28() {
-        let q;
-        q = document.createRange();
-        q.setStart(p.node, p.offset);
-        q.collapse(true);
-        return q;
-      }
-      function _cb7smt_29() {
-        let q;
-        q = document.createRange();
-        q.setStart(p.node, p.offset);
-        q.collapse(true);
-        return q;
-      }
-      if (((((p && ed.contains(p.node))) && blockOf(p.node))) && ((((blockOf(p.node) !== b)) || ((Math.abs((((rectOfCaret(_cb7smt_29()) || rect)).top - rect.top)) > 2))))) {
+      if (((p && ed.contains(p.node)) && blockOf(p.node)) && (((blockOf(p.node) !== b) || (Math.abs((((rectOfCaret(fn_3()) || rect)).top - rect.top)) > 2)))) {
         return {n: p.node, o: p.offset};
       }
     }
-    t = neighbor(b, (up ? ((-1)) : 1));
+    t = neighbor(b, (up ? (-1) : 1));
     if (t) {
       return up ? endOf(t) : startOf(t);
     }
@@ -1010,12 +996,12 @@
     key = e.key;
     if (e.metaKey || e.ctrlKey) {
       const k = String(key).toLowerCase();
-      if (((k === "z")) || ((k === "y"))) {
+      if ((k === "z") || (k === "y")) {
         clearVS();
       }
       return false;
     }
-    if (((((((((key === "Shift")) || ((key === "Control")))) || ((key === "Alt")))) || ((key === "Meta")))) || ((key === "CapsLock"))) {
+    if (((((key === "Shift") || (key === "Control")) || (key === "Alt")) || (key === "Meta")) || (key === "CapsLock")) {
       return false;
     }
     if (e.shiftKey && /^Arrow/.test(key)) {
@@ -1039,7 +1025,7 @@
       caretIn(R.endContainer, R.endOffset);
       return true;
     }
-    if (((key === "Backspace")) || ((key === "Delete"))) {
+    if ((key === "Backspace") || (key === "Delete")) {
       e.preventDefault();
       const info = vsInfo();
       clearVS();
@@ -1067,7 +1053,7 @@
   }
   function startVSFromKey(e, b, sel) {
     let a, f, fr, edge, nf;
-    if (((!sel.rangeCount)) || ((!/^Arrow(Left|Right|Up|Down)$/.test(e.key)))) {
+    if ((!sel.rangeCount) || (!/^Arrow(Left|Right|Up|Down)$/.test(e.key))) {
       return false;
     }
     a = {n: sel.anchorNode, o: sel.anchorOffset};
@@ -1091,7 +1077,7 @@
       const up = e.key === "ArrowUp";
       const cur = rectOfCaret(fr);
       const ln = lineRect(b, (!up));
-      edge = ((((!((!cur)))) && ((!((!ln)))))) && ((Math.abs((cur.top - ln.top)) < ((lineH(b, ln) * 0.75))));
+      edge = ((!(!cur)) && (!(!ln))) && (Math.abs((cur.top - ln.top)) < (lineH(b, ln) * 0.75));
     }
     if (!edge) {
       return false;
@@ -1124,18 +1110,18 @@
       }
     }
   }
-  function _cb7smt_30(e) {
+  function on_copy(e) {
     if (vs) {
       copyVS(e);
     }
   }
-  ed.addEventListener("copy", _cb7smt_30, true);
-  function _cb7smt_31(e) {
+  ed.addEventListener("copy", on_copy, true);
+  function on_mousemove(e) {
     let t;
     if (!drag) {
       return;
     }
-    if (!((e.buttons & 1))) {
+    if (!(e.buttons & 1)) {
       drag = null;
       return;
     }
@@ -1154,11 +1140,11 @@
     }
     setVS(drag.a, {n: t.node, o: t.offset});
   }
-  document.addEventListener("mousemove", _cb7smt_31);
-  function _cb7smt_32() {
+  document.addEventListener("mousemove", on_mousemove);
+  function on_mouseup() {
     drag = null;
   }
-  document.addEventListener("mouseup", _cb7smt_32, true);
+  document.addEventListener("mouseup", on_mouseup, true);
   function rectOfCaret(range) {
     let rect, rs;
     rect = null;
@@ -1166,8 +1152,8 @@
     if (rs.length) {
       rect = rs[0];
     }
-    if (((!rect)) || ((((((!rect.width)) && ((!rect.height)))) && ((!rect.top))))) {
-      const el = ((range.startContainer.nodeType === 1)) ? range.startContainer : range.startContainer.parentElement;
+    if ((!rect) || (((!rect.width) && (!rect.height)) && (!rect.top))) {
+      const el = (range.startContainer.nodeType === 1) ? range.startContainer : range.startContainer.parentElement;
       rect = el ? el.getBoundingClientRect() : null;
     }
     return rect;
@@ -1175,7 +1161,7 @@
   function lineH(b, rect) {
     let lh;
     lh = parseFloat(getComputedStyle(b).lineHeight);
-    return ((isFinite(lh) && ((lh > 0)))) ? lh : Math.max(16, (((((rect && rect.height)) || 16)) * 1.4));
+    return (isFinite(lh) && (lh > 0)) ? lh : Math.max(16, ((((rect && rect.height) || 16)) * 1.4));
   }
   function lineRect(b, end) {
     let r, rect;
@@ -1199,7 +1185,7 @@
   function moveTo(target, x, up) {
     let rb, y, p;
     rb = target.getBoundingClientRect();
-    y = up ? ((rb.bottom - 3)) : ((rb.top + 3));
+    y = up ? (rb.bottom - 3) : (rb.top + 3);
     target.focus && target.focus({preventScroll: true});
     p = caretAtPoint(x, y);
     if (p && target.contains(p.node)) {
@@ -1217,14 +1203,14 @@
       }
     }
   }
-  function _cb7smt_33(e) {
+  function on_keydown(e) {
     let mod, key, sel, info;
     if (e.isComposing || isField(e.target)) {
       return;
     }
     mod = e.metaKey || e.ctrlKey;
     key = e.key;
-    if (((((mod && ((!e.shiftKey)))) && ((!e.altKey)))) && ((((key === "a")) || ((key === "A"))))) {
+    if (((mod && (!e.shiftKey)) && (!e.altKey)) && (((key === "a") || (key === "A")))) {
       if (selectAllVS()) {
         e.preventDefault();
       }
@@ -1233,12 +1219,12 @@
     if (vsKeydown(e)) {
       return;
     }
-    if (((mod && ((!e.altKey)))) && ((((((((key === "z")) || ((key === "Z")))) || ((key === "y")))) || ((key === "Y"))))) {
+    if ((mod && (!e.altKey)) && (((((key === "z") || (key === "Z")) || (key === "y")) || (key === "Y")))) {
       if (hasBitbookUndo) {
         return;
       }
       e.preventDefault();
-      if (((((key === "z")) || ((key === "Z")))) && ((!e.shiftKey))) {
+      if ((((key === "z") || (key === "Z"))) && (!e.shiftKey)) {
         undo();
       } else {
         redoIt();
@@ -1254,7 +1240,7 @@
     }
     info = crossInfo();
     if (info) {
-      if (((key === "Backspace")) || ((key === "Delete"))) {
+      if ((key === "Backspace") || (key === "Delete")) {
         e.preventDefault();
         deleteCross(info);
       } else if (key === "Enter") {
@@ -1270,10 +1256,10 @@
       return;
     }
   }
-  ed.addEventListener("keydown", _cb7smt_33, true);
-  function _cb7smt_34(e) {
+  ed.addEventListener("keydown", on_keydown, true);
+  function on_keydown_2(e) {
     let key, sel, range, b;
-    if (((((((((e.isComposing || e.defaultPrevented)) || e.metaKey)) || e.ctrlKey)) || e.altKey)) || isField(e.target)) {
+    if (((((e.isComposing || e.defaultPrevented) || e.metaKey) || e.ctrlKey) || e.altKey) || isField(e.target)) {
       return;
     }
     key = e.key;
@@ -1286,7 +1272,7 @@
     if (!b) {
       return;
     }
-    if (((((key === "Enter")) && ((!e.shiftKey)))) && ((!e.defaultPrevented))) {
+    if (((key === "Enter") && (!e.shiftKey)) && (!e.defaultPrevented)) {
       if (!isTextBox(b)) {
         return;
       }
@@ -1309,21 +1295,21 @@
     if (!isTextBox(b)) {
       return;
     }
-    if (((key === "Backspace")) && atBoundary(b, range, false)) {
+    if ((key === "Backspace") && atBoundary(b, range, false)) {
       e.preventDefault();
       checkpoint();
       joinBackward(b);
       settle();
       return;
     }
-    if (((key === "Delete")) && atBoundary(b, range, true)) {
+    if ((key === "Delete") && atBoundary(b, range, true)) {
       e.preventDefault();
       checkpoint();
       joinForward(b);
       settle();
       return;
     }
-    if (((key === "ArrowLeft")) && atBoundary(b, range, false)) {
+    if ((key === "ArrowLeft") && atBoundary(b, range, false)) {
       const p = neighbor(b, (-1));
       if (p) {
         e.preventDefault();
@@ -1331,7 +1317,7 @@
       }
       return;
     }
-    if (((key === "ArrowRight")) && atBoundary(b, range, true)) {
+    if ((key === "ArrowRight") && atBoundary(b, range, true)) {
       const n = neighbor(b, 1);
       if (n) {
         e.preventDefault();
@@ -1339,27 +1325,27 @@
       }
       return;
     }
-    if (((key === "ArrowUp")) || ((key === "ArrowDown"))) {
+    if ((key === "ArrowUp") || (key === "ArrowDown")) {
       const up = key === "ArrowUp";
-      const t = neighbor(b, (up ? ((-1)) : 1));
+      const t = neighbor(b, (up ? (-1) : 1));
       if (!t) {
         return;
       }
       const cur = rectOfCaret(range);
       const edge = lineRect(b, (!up));
-      if (((!cur)) || ((!edge))) {
+      if ((!cur) || (!edge)) {
         return;
       }
-      if (Math.abs((cur.top - edge.top)) < ((lineH(b, edge) * 0.75))) {
+      if (Math.abs((cur.top - edge.top)) < (lineH(b, edge) * 0.75)) {
         e.preventDefault();
         moveTo(t, cur.left, up);
       }
     }
   }
-  ed.addEventListener("keydown", _cb7smt_34);
-  function _cb7smt_35(e) {
+  ed.addEventListener("keydown", on_keydown_2);
+  function on_beforeinput(e) {
     let info;
-    if (busy || ((!e.inputType))) {
+    if (busy || (!e.inputType)) {
       return;
     }
     info = crossInfo();
@@ -1369,12 +1355,12 @@
     if (e.inputType.indexOf("delete") === 0) {
       e.preventDefault();
       deleteCross(info);
-    } else if (((e.inputType.indexOf("insert") === 0)) && ((e.inputType !== "insertParagraph"))) {
+    } else if ((e.inputType.indexOf("insert") === 0) && (e.inputType !== "insertParagraph")) {
       deleteCross(info);
     }
   }
-  ed.addEventListener("beforeinput", _cb7smt_35);
-  function _cb7smt_36(e) {
+  ed.addEventListener("beforeinput", on_beforeinput);
+  function on_cut(e) {
     let info;
     if (isField(e.target)) {
       return;
@@ -1405,36 +1391,35 @@
     }
     deleteCross(info);
   }
-  ed.addEventListener("cut", _cb7smt_36, true);
+  ed.addEventListener("cut", on_cut, true);
   function cleanHTML(html) {
     let d;
     d = new DOMParser().parseFromString(String((html || "")), "text/html");
-    function _cb7smt_37(n) {
+    function each_n_3(n) {
       n.remove();
     }
-    d.querySelectorAll("script, style, link, meta, iframe, object, embed, title").forEach(_cb7smt_37);
-    function _cb7smt_38(n) {
-      function _cb7smt_39(a) {
-        if (((((/^on/i.test(a.name) || ((a.name === "contenteditable")))) || ((a.name === "data-rb")))) || ((a.name === "id"))) {
+    d.querySelectorAll("script, style, link, meta, iframe, object, embed, title").forEach(each_n_3);
+    function each_n_4(n) {
+      function each_a(a) {
+        if (((/^on/i.test(a.name) || (a.name === "contenteditable")) || (a.name === "data-rb")) || (a.name === "id")) {
           n.removeAttribute(a.name);
         }
       }
-      [].slice.call(n.attributes).forEach(_cb7smt_39);
+      [].slice.call(n.attributes).forEach(each_a);
     }
-    d.querySelectorAll("*").forEach(_cb7smt_38);
+    d.querySelectorAll("*").forEach(each_n_4);
     return d.body;
   }
   function toLines(body) {
-    let lines, inline, flush;
+    let lines, inline;
     lines = [];
     inline = null;
-    function _cb7smt_40() {
+    function flush() {
       if (inline && inline.nodes.length) {
         lines.push(inline);
       }
       inline = null;
     }
-    flush = _cb7smt_40;
     (function walk(parent) {
             [].slice.call(parent.childNodes).forEach(function (n) {
                 if (n.nodeType === 1 && /^(UL|OL)$/.test(n.tagName)) { flush(); [].forEach.call(n.children, function (li) { lines.push({ tag: 'DIV', nodes: [].slice.call(li.childNodes), bullet: true }); }); return; }
@@ -1453,10 +1438,10 @@
     flush();
     return lines;
   }
-  function _cb7smt_41(e) {
-    let cd, sel, lines, html, text, info, range, b, tailR, tail, mk, last, idx;
+  function on_paste(e) {
+    let cd, sel, lines, html, text, info, range, b, tailR, tail, last, idx;
     cd = e.clipboardData;
-    if (((((!cd)) || ((cd.files && cd.files.length)))) || isField(e.target)) {
+    if (((!cd) || (cd.files && cd.files.length)) || isField(e.target)) {
       return;
     }
     if (vs) {
@@ -1467,7 +1452,7 @@
       }
     }
     sel = window.getSelection();
-    if (((!sel.rangeCount)) || ((!ed.contains(sel.anchorNode)))) {
+    if ((!sel.rangeCount) || (!ed.contains(sel.anchorNode))) {
       return;
     }
     lines = null;
@@ -1476,12 +1461,12 @@
     if (html) {
       lines = toLines(cleanHTML(html));
     } else if (text) {
-      function _cb7smt_42(t) {
+      function map_t(t) {
         return {tag: "DIV", nodes: (t ? [document.createTextNode(t)] : [])};
       }
-      lines = text.replace(/\r\n?/g, "\n").split("\n").map(_cb7smt_42);
+      lines = text.replace(/\r\n?/g, "\n").split("\n").map(map_t);
     }
-    if (((!lines)) || ((lines.length < 2))) {
+    if ((!lines) || (lines.length < 2)) {
       return;
     }
     e.preventDefault();
@@ -1501,40 +1486,39 @@
     tailR.setStart(range.startContainer, range.startOffset);
     tailR.setEnd(b, b.childNodes.length);
     tail = tailR.extractContents();
-    function _cb7smt_43(ln, host) {
+    function mk(ln, host) {
       const el = host || document.createElement(ln.tag);
       if (!host) {
         el.setAttribute("contenteditable", "true");
       }
-      function _cb7smt_44(n) {
+      function each_n_5(n) {
         el.appendChild(n.cloneNode(true));
       }
-      ln.nodes.forEach(_cb7smt_44);
+      ln.nodes.forEach(each_n_5);
       return el;
     }
-    mk = _cb7smt_43;
-    function _cb7smt_45(x) {
+    function each_x_3(x) {
       if (isBlank(b)) {
         x.remove();
       }
     }
-    [].slice.call(b.querySelectorAll("br")).forEach(_cb7smt_45);
-    function _cb7smt_46(n) {
+    [].slice.call(b.querySelectorAll("br")).forEach(each_x_3);
+    function each_n_6(n) {
       b.appendChild(n.cloneNode(true));
     }
-    lines[0].nodes.forEach(_cb7smt_46);
+    lines[0].nodes.forEach(each_n_6);
     last = b;
     for (let i = 1; i < lines.length; i += 1) {
       const el = mk(lines[i]);
       last.after(el);
       last = el;
     }
-    function _cb7smt_47(x) {
-      if (isBlank(last) && ((last !== b))) {
+    function each_x_4(x) {
+      if (isBlank(last) && (last !== b)) {
         x.remove();
       }
     }
-    [].slice.call(last.querySelectorAll("br")).forEach(_cb7smt_47);
+    [].slice.call(last.querySelectorAll("br")).forEach(each_x_4);
     idx = last.childNodes.length;
     last.appendChild(tail);
     ensureFiller(last);
@@ -1544,8 +1528,8 @@
     fire(last, "insertFromPaste");
     settle();
   }
-  ed.addEventListener("paste", _cb7smt_41, true);
-  function _cb7smt_48(e) {
+  ed.addEventListener("paste", on_paste, true);
+  function on_mousedown(e) {
     let boxes, best, bestD, r, p;
     if (e.button !== 0) {
       return;
@@ -1554,9 +1538,9 @@
       const hb = blockOf(e.target);
       const s0 = window.getSelection();
       if (e.shiftKey && hb) {
-        const a0 = vs ? vs.a : ((((s0.rangeCount && ed.contains(s0.anchorNode))) ? {n: s0.anchorNode, o: s0.anchorOffset} : null));
+        const a0 = vs ? vs.a : (((s0.rangeCount && ed.contains(s0.anchorNode)) ? {n: s0.anchorNode, o: s0.anchorOffset} : null));
         const t0 = pointInNearestBox(e.clientX, e.clientY);
-        if (((a0 && t0)) && ((blockOf(a0.n) !== t0.box))) {
+        if ((a0 && t0) && (blockOf(a0.n) !== t0.box)) {
           e.preventDefault();
           setVS(a0, {n: t0.node, o: t0.offset});
           return;
@@ -1564,29 +1548,29 @@
       }
       clearVS();
       const pp = hb ? caretAtPoint(e.clientX, e.clientY) : null;
-      drag = hb ? {box: hb, a: (((pp && hb.contains(pp.node))) ? {n: pp.node, o: pp.offset} : null)} : null;
+      drag = hb ? {box: hb, a: ((pp && hb.contains(pp.node)) ? {n: pp.node, o: pp.offset} : null)} : null;
       return;
     }
     clearVS();
-    function _cb7smt_49(x) {
+    function keep_x_3(x) {
       return x.getAttribute("contenteditable") === "true";
     }
-    boxes = allBoxes().filter(_cb7smt_49);
+    boxes = allBoxes().filter(keep_x_3);
     if (!boxes.length) {
       return;
     }
     best = boxes[(boxes.length - 1)];
     bestD = Infinity;
-    function _cb7smt_50(b) {
+    function each_b_5(b) {
       let d;
       const r = b.getBoundingClientRect();
-      d = ((e.clientY < r.top)) ? ((r.top - e.clientY)) : ((((e.clientY > r.bottom)) ? ((e.clientY - r.bottom)) : 0));
+      d = (e.clientY < r.top) ? (r.top - e.clientY) : (((e.clientY > r.bottom) ? (e.clientY - r.bottom) : 0));
       if (d < bestD) {
         bestD = d;
         best = b;
       }
     }
-    boxes.forEach(_cb7smt_50);
+    boxes.forEach(each_b_5);
     e.preventDefault();
     r = best.getBoundingClientRect();
     p = caretAtPoint(Math.max((r.left + 1), Math.min(e.clientX, (r.right - 1))), Math.max((r.top + 2), Math.min(e.clientY, (r.bottom - 2))));
@@ -1597,8 +1581,8 @@
       caretToEnd(best);
     }
   }
-  ed.addEventListener("mousedown", _cb7smt_48);
-  function _cb7smt_51() {
+  ed.addEventListener("mousedown", on_mousedown);
+  function fn_4() {
     let s, boxes;
     s = window.getSelection();
     if (s.rangeCount && ed.contains(s.anchorNode)) {
@@ -1608,35 +1592,35 @@
         return;
       }
     }
-    function _cb7smt_52(x) {
+    function keep_x_4(x) {
       return x.getAttribute("contenteditable") === "true";
     }
-    boxes = allBoxes().filter(_cb7smt_52);
+    boxes = allBoxes().filter(keep_x_4);
     if (boxes.length) {
       caretToEnd(boxes[(boxes.length - 1)]);
     }
   }
-  ed.focus = _cb7smt_51;
+  ed.focus = fn_4;
   function targetBoxes() {
     let R, s, b;
     R = vsRange();
     if (R) {
-      function _cb7smt_53(b) {
+      function keep_b(b) {
         return R.intersectsNode(b);
       }
-      return editableBoxes().filter(_cb7smt_53);
+      return editableBoxes().filter(keep_b);
     }
     s = window.getSelection();
     if (!s.rangeCount) {
       return [];
     }
     b = blockOf(s.anchorNode);
-    return ((b && ((b.getAttribute("contenteditable") === "true")))) ? [b] : [];
+    return (b && (b.getAttribute("contenteditable") === "true")) ? [b] : [];
   }
   function caretOff(b) {
     let s, r;
     s = window.getSelection();
-    if (((!s.rangeCount)) || ((!b.contains(s.anchorNode)))) {
+    if ((!s.rangeCount) || (!b.contains(s.anchorNode))) {
       return null;
     }
     r = document.createRange();
@@ -1653,7 +1637,13 @@
     w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
     let t;
     left = off;
-    while ((t = w.nextNode())) { if (left <= t.nodeValue.length) { placeCaret(t, left); return; } left -= t.nodeValue.length; }
+    while (t = w.nextNode()) {
+      if (left <= t.nodeValue.length) {
+        placeCaret(t, left);
+        return;
+      }
+      left -= t.nodeValue.length;
+    }
     caretToEnd(n);
   }
   function pullOutOfList(li, el) {
@@ -1666,10 +1656,10 @@
     list.after(el);
     if (after.length) {
       const tail = list.cloneNode(false);
-      function _cb7smt_54(n) {
+      function each_n_7(n) {
         tail.appendChild(n);
       }
-      after.forEach(_cb7smt_54);
+      after.forEach(each_n_7);
       el.after(tail);
     }
     li.remove();
@@ -1708,10 +1698,10 @@
       return false;
     }
     checkpoint();
-    function _cb7smt_55(b) {
+    function each_b_6(b) {
       retag(b, tag, cls);
     }
-    boxes.forEach(_cb7smt_55);
+    boxes.forEach(each_b_6);
     ensureBlocks();
     fire((blockOf(window.getSelection().anchorNode) || ed), "formatBlock");
     settle();
@@ -1725,7 +1715,7 @@
     }
     checkpoint();
     want = ordered ? "OL" : "UL";
-    function _cb7smt_56(b) {
+    function each_b_7(b) {
       let off, li, prev, next;
       if (b.tagName === "LI") {
         const list = b.parentNode;
@@ -1757,7 +1747,7 @@
       prev = b.previousElementSibling;
       next = b.nextElementSibling;
       let list;
-      if (prev && ((prev.tagName === want))) {
+      if (prev && (prev.tagName === want)) {
         list = prev;
         list.appendChild(li);
         b.remove();
@@ -1770,7 +1760,7 @@
         list.appendChild(li);
         b.replaceWith(list);
       }
-      if (((next && ((next.tagName === want)))) && ((next.parentNode === ed))) {
+      if ((next && (next.tagName === want)) && (next.parentNode === ed)) {
         while (next.firstChild) {
           list.appendChild(next.firstChild);
         }
@@ -1778,7 +1768,7 @@
       }
       restoreOff(li, off);
     }
-    boxes.forEach(_cb7smt_56);
+    boxes.forEach(each_b_7);
     ensureBlocks();
     fire((blockOf(window.getSelection().anchorNode) || ed), "insertUnorderedList");
     settle();
@@ -1791,13 +1781,13 @@
       return false;
     }
     checkpoint();
-    function _cb7smt_57(b) {
-      b.style.textAlign = ((a === "left")) ? "" : a;
+    function each_b_8(b) {
+      b.style.textAlign = (a === "left") ? "" : a;
       if (!b.getAttribute("style")) {
         b.removeAttribute("style");
       }
     }
-    boxes.forEach(_cb7smt_57);
+    boxes.forEach(each_b_8);
     fire(boxes[0], "formatJustify");
     settle();
     return true;
@@ -1806,11 +1796,11 @@
     let s, b;
     s = window.getSelection();
     b = s.rangeCount ? blockOf(s.anchorNode) : null;
-    return b ? ((((b.tagName === "LI")) ? (("LI:" + b.parentNode.tagName)) : b.tagName)) : "";
+    return b ? (((b.tagName === "LI") ? ("LI:" + b.parentNode.tagName) : b.tagName)) : "";
   }
   ensureBlocks();
-  function _cb7smt_58() {
-    return !((!vsRange()));
+  function fn_5() {
+    return !(!vsRange());
   }
-  window.KdBlockEditor = {keepFocus: keepFocusSoon, setBlock: setBlock, align: align, toggleList: toggleList, currentBoxTag: currentBoxTag, selectAll: selectAllVS, clearSelection: clearVS, hasVirtualSelection: _cb7smt_58, virtualRange: vsRange, ensureBlocks: ensureBlocks, blockOf: blockOf, splitBox: splitBox, undo: undo, redo: redoIt, allBoxes: allBoxes};
+  window.KdBlockEditor = {keepFocus: keepFocusSoon, setBlock: setBlock, align: align, toggleList: toggleList, currentBoxTag: currentBoxTag, selectAll: selectAllVS, clearSelection: clearVS, hasVirtualSelection: fn_5, virtualRange: vsRange, ensureBlocks: ensureBlocks, blockOf: blockOf, splitBox: splitBox, undo: undo, redo: redoIt, allBoxes: allBoxes};
 })();

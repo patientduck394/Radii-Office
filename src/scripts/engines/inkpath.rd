@@ -5,7 +5,7 @@ export def node(x, y, cx1, cy1, cx2, cy2):
     return {"x": x, "y": y, "cx1": cx1 ?? x, "cy1": cy1 ?? y, "cx2": cx2 ?? x, "cy2": cy2 ?? y}
 export def cubicPoint(p0, p1, t):
     u = 1.0 - t
-    return [((((u ** 3) * p0.x) + (((3 * (u ** 2)) * t) * p0.cx2)) + (((3 * u) * (t ** 2)) * p1.cx1)) + ((t ** 3) * p1.x), ((((u ** 3) * p0.y) + (((3 * (u ** 2)) * t) * p0.cy2)) + (((3 * u) * (t ** 2)) * p1.cy1)) + ((t ** 3) * p1.y)]
+    return [u ** 3 * p0.x + 3 * u ** 2 * t * p0.cx2 + 3 * u * t ** 2 * p1.cx1 + t ** 3 * p1.x, u ** 3 * p0.y + 3 * u ** 2 * t * p0.cy2 + 3 * u * t ** 2 * p1.cy1 + t ** 3 * p1.y]
 export def cubicLength(p0, p1, n=32):
     total = 0.0
     px, py = [p0.x, p0.y]
@@ -51,5 +51,5 @@ export def buildPathData(nodes):
     cfor let i = 1; i < nodes.length; i += 1:
         const prev = nodes[i - 1]
         const cur = nodes[i]
-        d += (f" C {numstr(prev.cx2)} {numstr(prev.cy2)}," + f" {numstr(cur.cx1)} {numstr(cur.cy1)},") + f" {numstr(cur.x)} {numstr(cur.y)}"
+        d += f" C {numstr(prev.cx2)} {numstr(prev.cy2)}," + f" {numstr(cur.cx1)} {numstr(cur.cy1)}," + f" {numstr(cur.x)} {numstr(cur.y)}"
     return d

@@ -4,41 +4,41 @@
   let tabs, apps, inEl, outEl, esc, kd, cur, sh, shBox, LINES, reduce, li, ci, dir, wait, timer;
   tabs = [].slice.call(document.querySelectorAll(".lp-tab"));
   apps = [].slice.call(document.querySelectorAll(".lp-app"));
-  function _cbnbkb_1(t) {
-    function _cbnbkb_2() {
+  function each_t(t) {
+    function on_click() {
       let cat;
       cat = t.getAttribute("data-cat");
-      function _cbnbkb_3(x) {
+      function each_x(x) {
         let on;
         on = x === t;
         x.classList.toggle("on", on);
         x.setAttribute("aria-pressed", String(on));
       }
-      tabs.forEach(_cbnbkb_3);
-      function _cbnbkb_4(a, i) {
-        var show = ((cat === "all")) || ((a.getAttribute("data-cat") === cat));
+      tabs.forEach(each_x);
+      function each_a(a, i) {
+        var show = (cat === "all") || (a.getAttribute("data-cat") === cat);
         a.hidden = !show;
         if (show) {
           a.style.animation = "none";
           void a.offsetWidth;
           a.style.animation = "lpin .4s both";
-          a.style.animationDelay = ((((i % 8)) * 30)) + "ms";
+          a.style.animationDelay = ((i % 8) * 30) + "ms";
         }
       }
-      apps.forEach(_cbnbkb_4);
+      apps.forEach(each_a);
     }
-    t.addEventListener("click", _cbnbkb_2);
+    t.addEventListener("click", on_click);
   }
-  tabs.forEach(_cbnbkb_1);
+  tabs.forEach(each_t);
   inEl = document.getElementById("lp-in");
   outEl = document.getElementById("lp-out");
-  if (((!inEl)) || ((!outEl))) {
+  if ((!inEl) || (!outEl)) {
     return;
   }
-  function _cbnbkb_5(s) {
+  function fn_s(s) {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
-  esc = _cbnbkb_5;
+  esc = fn_s;
   kd = null;
   cur = "";
   function loadKd() {
@@ -50,13 +50,13 @@
     sc = document.createElement("script");
     sc.src = "/Keydown.js";
     sc.async = true;
-    function _cbnbkb_6() {
-      kd = !((!((window.Keydown && window.Keydown.render))));
+    function fn() {
+      kd = !(!((window.Keydown && window.Keydown.render)));
       if (kd) {
         show(cur);
       }
     }
-    sc.onload = _cbnbkb_6;
+    sc.onload = fn;
     document.head.appendChild(sc);
   }
   if ("requestIdleCallback" in window) {
@@ -94,13 +94,13 @@
     }
   }
   function render(t) {
-    function _cbnbkb_7(line) {
-      function _cbnbkb_8(m, a, b) {
-        return (("<span class=\"chip\">" + ((a || b)))) + "</span>";
+    function map_line(line) {
+      function replace_m(m, a, b) {
+        return ("<span class=\"chip\">" + ((a || b))) + "</span>";
       }
-      return line.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>").replace(/#Y#([^#]+)#/g, "<mark>$1</mark>").replace(/\+\+C&#39;&#39;([^+]+)\+\+|\+\+C''([^+]+)\+\+/g, _cbnbkb_8);
+      return line.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>").replace(/#Y#([^#]+)#/g, "<mark>$1</mark>").replace(/\+\+C&#39;&#39;([^+]+)\+\+|\+\+C''([^+]+)\+\+/g, replace_m);
     }
-    return esc(t).split("\n").map(_cbnbkb_7).join("<br>");
+    return esc(t).split("\n").map(map_line).join("<br>");
   }
   LINES = ["Plan: **ship the quiz** by *Friday*!", "#Y#Remember:# bring the !!#C#slides# and a **big** smile", "Todo: *review* the ++C+Phosphor++ chat and **celebrate**", "#C#this is a bubble chip#", "#C#this is a highlight##", "#@C@this is an aqua chip@"];
   reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -110,7 +110,7 @@
     inEl.textContent = t;
     box = kd ? shadow() : null;
     r = box ? real(t) : null;
-    if (box && ((r != null))) {
+    if (box && (r != null)) {
       box.innerHTML = r;
       return;
     }
@@ -133,20 +133,20 @@
     }
     ci += dir;
     show(line.slice(0, Math.max(0, ci)));
-    if (((dir === 1)) && ((ci >= line.length))) {
+    if ((dir === 1) && (ci >= line.length)) {
       dir = -1;
       wait = 30;
-    } else if (((dir === ((-1)))) && ((ci <= 0))) {
+    } else if ((dir === (-1)) && (ci <= 0)) {
       dir = 1;
       li = ((li + 1)) % LINES.length;
       wait = 6;
     }
-    if (dir === ((-1))) {
+    if (dir === (-1)) {
       ci -= 1;
     }
   }
   timer = setInterval(tick, 55);
-  function _cbnbkb_9() {
+  function on_visibilitychange() {
     if (document.hidden) {
       clearInterval(timer);
       timer = 0;
@@ -154,5 +154,5 @@
       timer = setInterval(tick, 55);
     }
   }
-  document.addEventListener("visibilitychange", _cbnbkb_9);
+  document.addEventListener("visibilitychange", on_visibilitychange);
 })();

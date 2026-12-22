@@ -4,22 +4,22 @@
   let local_, from_, send, r;
   local_ = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   from_ = new URLSearchParams(location.search).get("from") || "";
-  if (((window.parent === window)) || ((!((((from_ === "https://mango.radii-office.com")) || ((local_ && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(from_)))))))) {
+  if ((window.parent === window) || (!(((from_ === "https://mango.radii-office.com") || (local_ && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(from_)))))) {
     return;
   }
   send = (m) => window.parent.postMessage(Object.assign({type: "vida-hub"}, m), from_);
   r = indexedDB.open("vida-hub", 1);
-  const _cb1zju_1 = () => {
+  function fn() {
     r.result.createObjectStore("videos", {keyPath: "id"});
     r.result.createObjectStore("media", {keyPath: "key"}).createIndex("vid", "vid");
-  };
-  r.onupgradeneeded = _cb1zju_1;
+  }
+  r.onupgradeneeded = fn;
   r.onerror = () => send({error: true, videos: []});
-  const _cb1zju_2 = () => {
+  function fn_2() {
     let q;
     q = r.result.transaction("videos", "readonly").objectStore("videos").getAll();
     q.onerror = () => send({error: true, videos: []});
     q.onsuccess = () => send({videos: q.result.sort((a, b) => (b.saved - a.saved)).map((v) => ({id: v.id, name: v.name, dur: v.dur, w: v.w, h: v.h, thumb: v.thumb, clips: v.clips}))});
-  };
-  r.onsuccess = _cb1zju_2;
+  }
+  r.onsuccess = fn_2;
 })();

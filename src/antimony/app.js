@@ -8,8 +8,8 @@ CENTRALIZED = true;
 HEARTBEAT_MS = 20000;
 PRESENCE_TTL = 50000;
 HIST_MAX = 100;
-MAX_FILE_BYTES = ((8 * 1024)) * 1024;
-MAX_SINGLE_BYTES = ((2 * 1024)) * 1024;
+MAX_FILE_BYTES = (8 * 1024) * 1024;
+MAX_SINGLE_BYTES = (2 * 1024) * 1024;
 CHUNK_RAW = 32 * 1024;
 CHUNK_PER_TICK = 8;
 PUMP_MS = 60;
@@ -17,8 +17,8 @@ RETRY_WAIT_MS = 15000;
 MAX_RETRIES = 3;
 SEND_CACHE_MS = 120000;
 MAX_ZIP_FILES = 500;
-MAX_BLOB_BYTES = ((24 * 1024)) * 1024;
-MAX_FILE_DATA_CHARS = ((3 * 1024)) * 1024;
+MAX_BLOB_BYTES = (24 * 1024) * 1024;
+MAX_FILE_DATA_CHARS = (3 * 1024) * 1024;
 KEPT_FILE_PAYLOADS = 3;
 me = null;
 spaces = [];
@@ -57,7 +57,7 @@ function storeSet(key, val) {
 }
 function uiSound(name) {
   try {
-    if (((((typeof window)) !== "undefined")) && ((((typeof window.playUiSound)) === "function"))) {
+    if (((typeof window) !== "undefined") && ((typeof window.playUiSound) === "function")) {
       window.playUiSound(name);
     }
   } catch (__e3) {
@@ -69,14 +69,14 @@ function uiSound(name) {
 function getTheme() {
   let saved;
   saved = storeGet("antimony_theme", null);
-  if (((saved === "light")) || ((saved === "dark"))) {
+  if ((saved === "light") || (saved === "dark")) {
     return saved;
   }
   return "dark";
 }
 function applyTheme(theme) {
   let mode;
-  mode = ((theme === "light")) ? "light" : "dark";
+  mode = (theme === "light") ? "light" : "dark";
   try {
     document.documentElement.setAttribute("data-theme", mode);
     document.body.classList.toggle("light-theme", (mode === "light"));
@@ -86,11 +86,11 @@ function applyTheme(theme) {
     }
   }
   try {
-    const _cbxvd7_1 = (btn) => {
-      btn.title = ((mode === "light")) ? "Switch to dark mode!" : "Switch to light mode!";
-      btn.setAttribute("aria-label", (((mode === "light")) ? "Switch to dark mode!" : "Switch to light mode!"));
-    };
-    document.querySelectorAll(".theme-toggle").forEach(_cbxvd7_1);
+    function each_btn(btn) {
+      btn.title = (mode === "light") ? "Switch to dark mode!" : "Switch to light mode!";
+      btn.setAttribute("aria-label", ((mode === "light") ? "Switch to dark mode!" : "Switch to light mode!"));
+    }
+    document.querySelectorAll(".theme-toggle").forEach(each_btn);
   } catch (__e5) {
     {
       const e = __e5;
@@ -99,7 +99,7 @@ function applyTheme(theme) {
 }
 function toggleTheme() {
   let next;
-  next = ((getTheme() === "light")) ? "dark" : "light";
+  next = (getTheme() === "light") ? "dark" : "light";
   storeSet("antimony_theme", next);
   applyTheme(next);
   uiSound("theme");
@@ -116,7 +116,7 @@ mentionBadgesEnabled = true;
 function loadMentionBadges() {
   let saved;
   saved = storeGet("antimony_mentions", {});
-  mentionBadges = ((((saved && ((((typeof saved)) === "object")))) && ((!Array.isArray(saved))))) ? saved : {};
+  mentionBadges = ((saved && ((typeof saved) === "object")) && (!Array.isArray(saved))) ? saved : {};
   for (let k of Object.keys(mentionBadges)) {
     mentionBadges[k] = Math.max(0, (parseInt(mentionBadges[k], 10) || 0));
     if (!mentionBadges[k]) {
@@ -151,7 +151,7 @@ function updateMentionToggle() {
   try {
     const btn = document.getElementById("mention-toggle");
     if (btn) {
-      btn.innerHTML = ((((BELL_SVG + "<span>Mentions: ")) + ((mentionBadgesEnabled ? "On!" : "Off!")))) + "</span>";
+      btn.innerHTML = ((BELL_SVG + "<span>Mentions: ") + ((mentionBadgesEnabled ? "On!" : "Off!"))) + "</span>";
       btn.classList.toggle("off", (!mentionBadgesEnabled));
     }
   } catch (__e8) {
@@ -186,7 +186,7 @@ function toggleMentionBadges() {
   return false;
 }
 function clearMentionBadge(code) {
-  if (((!code)) || ((!mentionBadges[code]))) {
+  if ((!code) || (!mentionBadges[code])) {
     return;
   }
   delete mentionBadges[code];
@@ -194,7 +194,7 @@ function clearMentionBadge(code) {
   renderSpaces();
 }
 function bumpMentionBadge(code) {
-  if (((!mentionBadgesEnabled)) || ((!code))) {
+  if ((!mentionBadgesEnabled) || (!code)) {
     return;
   }
   mentionBadges[code] = ((parseInt(mentionBadges[code], 10) || 0)) + 1;
@@ -216,7 +216,7 @@ function rememberUser(name, id) {
   if (clean.length < 2) {
     return;
   }
-  if (((me && id)) && ((id === me.clientId))) {
+  if ((me && id) && (id === me.clientId)) {
     return;
   }
   key = clean.toLowerCase();
@@ -236,10 +236,10 @@ function rememberUser(name, id) {
   saveKnownUsers();
 }
 function getKnownUsers(opts) {
-  let includeHidden, byLower, add, list;
-  includeHidden = !((!((opts && opts.includeHidden))));
+  let includeHidden, byLower, list;
+  includeHidden = !(!((opts && opts.includeHidden)));
   byLower = new Map();
-  const _cbxvd7_2 = (name, id, online) => {
+  function add(name, id, online) {
     let clean, key, cur;
     clean = String((name || "")).trim().slice(0, 24);
     if (clean.length < 2) {
@@ -248,17 +248,16 @@ function getKnownUsers(opts) {
     key = clean.toLowerCase();
     cur = byLower.get(key);
     if (!cur) {
-      byLower.set(key, {name: clean, id: (id || null), online: (!((!online)))});
+      byLower.set(key, {name: clean, id: (id || null), online: (!(!online))});
     } else {
       if (online) {
         cur.online = true;
       }
-      if (id && ((!cur.id))) {
+      if (id && (!cur.id)) {
         cur.id = id;
       }
     }
-  };
-  add = _cbxvd7_2;
+  }
   try {
     for (let [id, m] of members) {
       add(m.name, id, true);
@@ -310,7 +309,7 @@ function getKnownUsers(opts) {
       }
     }
   }
-  return list.sort((a, b) => (((b.online - a.online)) || a.name.localeCompare(b.name)));
+  return list.sort((a, b) => ((b.online - a.online) || a.name.localeCompare(b.name)));
 }
 function extractMentionNames(text) {
   let out, seen, re;
@@ -318,10 +317,13 @@ function extractMentionNames(text) {
   seen = new Set();
   re = /@([A-Za-z0-9_.\-]{2,24})/g;
   let m;
-  while ((m = re.exec(String(text ?? '')))) {
-        const key = m[1].toLowerCase();
-        if (!seen.has(key)) { seen.add(key); out.push(m[1]); }
+  while (m = re.exec(String((text ?? "")))) {
+    const key = m[1].toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(m[1]);
     }
+  }
   return out;
 }
 function resolveMention(name) {
@@ -406,7 +408,7 @@ function resetMentionComposer() {
 function isMentionMenuOpen() {
   try {
     const menu = document.getElementById("mention-menu");
-    return ((!((!menu)))) && ((menu.style.display !== "none"));
+    return (!(!menu)) && (menu.style.display !== "none");
   } catch (__e18) {
     {
       const e = __e18;
@@ -428,17 +430,17 @@ function openMentionMenu(cands, query) {
   let menu, input;
   menu = document.getElementById("mention-menu");
   input = document.getElementById("send-input");
-  if (((!menu)) || ((!input))) {
+  if ((!menu) || (!input)) {
     return;
   }
   mentionCandidates = cands;
   mentionMenuIndex = 0;
   menu.innerHTML = "";
-  const _cbxvd7_3 = (u, i) => {
+  function each_u(u, i) {
     let b, av, label, dot, hide;
     b = document.createElement("button");
     b.type = "button";
-    b.className = "mention-item" + ((((i === 0)) ? " active" : ""));
+    b.className = "mention-item" + (((i === 0) ? " active" : ""));
     av = document.createElement("span");
     av.className = "mention-avatar";
     av.innerText = u.name.slice(0, 1).toUpperCase();
@@ -451,25 +453,25 @@ function openMentionMenu(cands, query) {
     hide.type = "button";
     hide.className = "mention-hide";
     hide.innerText = "✖";
-    hide.title = (("Hide @" + u.name)) + " from suggestions!";
-    const _cbxvd7_4 = (e) => {
+    hide.title = ("Hide @" + u.name) + " from suggestions!";
+    function fn_e(e) {
       e.preventDefault();
       e.stopPropagation();
       hideUser(u.name);
-    };
-    hide.onmousedown = _cbxvd7_4;
+    }
+    hide.onmousedown = fn_e;
     b.appendChild(av);
     b.appendChild(label);
     b.appendChild(dot);
     b.appendChild(hide);
-    const _cbxvd7_5 = (e) => {
+    function fn_e_2(e) {
       e.preventDefault();
       pickMention(i);
-    };
-    b.onmousedown = _cbxvd7_5;
+    }
+    b.onmousedown = fn_e_2;
     menu.appendChild(b);
-  };
-  cands.forEach(_cbxvd7_3);
+  }
+  cands.forEach(each_u);
   menu.style.display = "flex";
 }
 function highlightMentionMenu() {
@@ -486,7 +488,7 @@ function getMentionQuery() {
   if (!input) {
     return null;
   }
-  caret = ((((typeof input.selectionStart)) === "number")) ? input.selectionStart : input.value.length;
+  caret = ((typeof input.selectionStart) === "number") ? input.selectionStart : input.value.length;
   before = input.value.slice(0, caret);
   m = /@([A-Za-z0-9_.\-]{0,24})$/.exec(before);
   if (!m) {
@@ -515,17 +517,17 @@ function pickMention(i) {
   input = document.getElementById("send-input");
   u = mentionCandidates[(i ?? mentionMenuIndex)];
   q = getMentionQuery();
-  if (((((!u)) || ((!input)))) || ((!q))) {
+  if (((!u) || (!input)) || (!q)) {
     closeMentionMenu();
     return false;
   }
-  caret = ((((typeof input.selectionStart)) === "number")) ? input.selectionStart : input.value.length;
+  caret = ((typeof input.selectionStart) === "number") ? input.selectionStart : input.value.length;
   after = input.value.slice(caret);
-  input.value = ((((((input.value.slice(0, q.start) + "@")) + u.name)) + " ")) + after;
+  input.value = (((input.value.slice(0, q.start) + "@") + u.name) + " ") + after;
   stageMention(u.name, u.id);
   closeMentionMenu();
   try {
-    const pos = ((q.start + u.name.length)) + 2;
+    const pos = (q.start + u.name.length) + 2;
     input.focus();
     input.setSelectionRange(pos, pos);
   } catch (__e19) {
@@ -540,14 +542,14 @@ function pickMention(i) {
 function wireMentionSystem() {
   let input;
   input = document.getElementById("send-input");
-  if (((!input)) || ((input.dataset.mentionWired === "1"))) {
+  if ((!input) || (input.dataset.mentionWired === "1")) {
     return;
   }
   input.dataset.mentionWired = "1";
   input.addEventListener("input", refreshMentionMenu);
   input.addEventListener("click", refreshMentionMenu);
   input.addEventListener("blur", () => setTimeout(closeMentionMenu, 150));
-  const _cbxvd7_6 = (e) => {
+  function on_keydown(e) {
     if (!isMentionMenuOpen()) {
       return;
     }
@@ -557,9 +559,9 @@ function wireMentionSystem() {
       highlightMentionMenu();
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      mentionMenuIndex = ((((mentionMenuIndex - 1)) + mentionCandidates.length)) % mentionCandidates.length;
+      mentionMenuIndex = (((mentionMenuIndex - 1) + mentionCandidates.length)) % mentionCandidates.length;
       highlightMentionMenu();
-    } else if (((e.key === "Enter")) || ((e.key === "Tab"))) {
+    } else if ((e.key === "Enter") || (e.key === "Tab")) {
       e.preventDefault();
       e.stopPropagation();
       pickMention(mentionMenuIndex);
@@ -567,16 +569,16 @@ function wireMentionSystem() {
       e.preventDefault();
       closeMentionMenu();
     }
-  };
-  input.addEventListener("keydown", _cbxvd7_6, true);
-  const _cbxvd7_7 = (e) => {
+  }
+  input.addEventListener("keydown", on_keydown, true);
+  function on_click(e) {
     let menu;
     menu = document.getElementById("mention-menu");
-    if (((menu && ((menu.style.display !== "none")))) && ((!e.target.closest(".composer-anchor")))) {
+    if ((menu && (menu.style.display !== "none")) && (!e.target.closest(".composer-anchor"))) {
       closeMentionMenu();
     }
-  };
-  document.addEventListener("click", _cbxvd7_7);
+  }
+  document.addEventListener("click", on_click);
 }
 function highlightMentionsInHtml(html, msg) {
   try {
@@ -603,8 +605,8 @@ function highlightMentionsInHtml(html, msg) {
         continue;
       }
       for (let name of names) {
-        const isMe = me && ((name.toLowerCase() === me.name.toLowerCase()));
-        parts[i] = parts[i].replace(new RegExp(((("@" + escRe(name))) + "\\b"), "g"), ((((("<span class=\"mention-chip" + String((isMe ? " mention-me" : ""))) + "\">@") + String(esc(name))) + "</span>")));
+        const isMe = me && (name.toLowerCase() === me.name.toLowerCase());
+        parts[i] = parts[i].replace(new RegExp((("@" + escRe(name)) + "\\b"), "g"), ((((("<span class=\"mention-chip" + String((isMe ? " mention-me" : ""))) + "\">@") + String(esc(name))) + "</span>")));
       }
     }
     return parts.join("");
@@ -616,7 +618,7 @@ function highlightMentionsInHtml(html, msg) {
   }
 }
 function isMentioned(msg) {
-  if (((((!me)) || ((!msg)))) || ((msg.from === me.clientId))) {
+  if (((!me) || (!msg)) || (msg.from === me.clientId)) {
     return false;
   }
   try {
@@ -625,10 +627,10 @@ function isMentioned(msg) {
         if (!m) {
           continue;
         }
-        if (m.id && ((m.id === me.clientId))) {
+        if (m.id && (m.id === me.clientId)) {
           return true;
         }
-        if (m.name && ((String(m.name).toLowerCase() === me.name.toLowerCase()))) {
+        if (m.name && (String(m.name).toLowerCase() === me.name.toLowerCase())) {
           return true;
         }
       }
@@ -641,10 +643,10 @@ function isMentioned(msg) {
   return extractMentionNames(msg.body).some((n) => (n.toLowerCase() === me.name.toLowerCase()));
 }
 function buildMentionsForSend(text) {
-  let out, seen, push;
+  let out, seen;
   out = [];
   seen = new Set();
-  const _cbxvd7_8 = (name, id) => {
+  function push(name, id) {
     let key;
     key = String(name).toLowerCase();
     if (seen.has(key)) {
@@ -652,8 +654,7 @@ function buildMentionsForSend(text) {
     }
     seen.add(key);
     out.push({name: String(name).slice(0, 24), id: (id || null)});
-  };
-  push = _cbxvd7_8;
+  }
   for (const { name, id } of stagedMentions.values()) push(name, id);
   for (let n of extractMentionNames(text)) {
     if (seen.has(n.toLowerCase())) {
@@ -675,13 +676,13 @@ bans = {};
 function loadBans() {
   let saved;
   saved = storeGet("antimony_bans", {});
-  bans = ((((saved && ((((typeof saved)) === "object")))) && ((!Array.isArray(saved))))) ? saved : {};
+  bans = ((saved && ((typeof saved) === "object")) && (!Array.isArray(saved))) ? saved : {};
 }
 function saveBans() {
   storeSet("antimony_bans", bans);
 }
 function isBanned(code) {
-  return !((!((((code && bans)) && bans[code]))));
+  return !(!(((code && bans) && bans[code])));
 }
 function setBan(code, by) {
   bans[code] = {at: Date.now(), by: String((by || "")).slice(0, 24)};
@@ -696,18 +697,18 @@ function clearBan(code) {
 function isSpaceOwner(code) {
   let s;
   s = spaces.find((x) => (x.code === code));
-  if (((!s)) || ((!me))) {
+  if ((!s) || (!me)) {
     return false;
   }
   if (s.owner) {
     return s.owner === me.clientId;
   }
-  return !((!s.mine));
+  return !(!s.mine);
 }
 function isSenderOwner(code, senderId) {
   let s;
   s = spaces.find((x) => (x.code === code));
-  if (((((!s)) || ((!senderId)))) || ((!s.owner))) {
+  if (((!s) || (!senderId)) || (!s.owner)) {
     return false;
   }
   return senderId === s.owner;
@@ -719,30 +720,30 @@ function staffOf(code) {
   return {admins: (Array.isArray(s.admins) ? s.admins : []), adminsAt: (Number(s.adminsAt) || 0), words: (Array.isArray(s.blockwords) ? s.blockwords : []), wordsAt: (Number(s.wordsAt) || 0)};
 }
 function isAdminId(code, id) {
-  return ((!((!id)))) && staffOf(code).admins.some((a) => (a.id === id));
+  return (!(!id)) && staffOf(code).admins.some((a) => (a.id === id));
 }
 function isStaffId(code, id) {
   return isSenderOwner(code, id) || isAdminId(code, id);
 }
 function canModerate(code) {
-  return ((!((!code)))) && ((isSpaceOwner(code) || ((((!((!me)))) && isAdminId(code, me.clientId)))));
+  return (!(!code)) && ((isSpaceOwner(code) || ((!(!me)) && isAdminId(code, me.clientId))));
 }
 function cleanAdmins(list) {
-  return ((Array.isArray(list) ? list : [])).filter((a) => (((a && ((((typeof a.id)) === "string")))) && a.id)).slice(0, 50).map((a) => ({id: a.id.slice(0, 64), name: String((a.name || "?")).slice(0, 24)}));
+  return ((Array.isArray(list) ? list : [])).filter((a) => ((a && ((typeof a.id) === "string")) && a.id)).slice(0, 50).map((a) => ({id: a.id.slice(0, 64), name: String((a.name || "?")).slice(0, 24)}));
 }
 function cleanWords(list) {
   let seen;
   seen = new Set();
-  const _cbxvd7_9 = (w) => {
+  function keep_w(w) {
     let k;
     k = w.toLowerCase();
-    if (((!w)) || seen.has(k)) {
+    if ((!w) || seen.has(k)) {
       return false;
     }
     seen.add(k);
     return true;
-  };
-  return ((Array.isArray(list) ? list : [])).map((w) => String((w || "")).trim().slice(0, 40)).filter(_cbxvd7_9).slice(0, 200);
+  }
+  return ((Array.isArray(list) ? list : [])).map((w) => String((w || "")).trim().slice(0, 40)).filter(keep_w).slice(0, 200);
 }
 function setStaff(code, patch) {
   let s;
@@ -783,19 +784,19 @@ function onStaffFrame(code, from_, st) {
   }
   s = spaces.find((x) => (x.code === code));
   if (!s.owner) {
-    const list = (pendingStaff[code] = pendingStaff[code] || []).filter(p => p.from !== from_);
+    const list = (pendingStaff[code] = pendingStaff[code] || []).filter((p) => (p.from !== from_));
     list.push({from: from_, st: st});
     pendingStaff[code] = list.slice((-10));
     return;
   }
   cur = staffOf(code);
   changed = false;
-  if (isSenderOwner(code, from_) && ((Number(st.adminsAt) > cur.adminsAt))) {
+  if (isSenderOwner(code, from_) && (Number(st.adminsAt) > cur.adminsAt)) {
     s.admins = cleanAdmins(st.admins);
     s.adminsAt = Number(st.adminsAt);
     changed = true;
   }
-  if (isStaffId(code, from_) && ((Number(st.wordsAt) > cur.wordsAt))) {
+  if (isStaffId(code, from_) && (Number(st.wordsAt) > cur.wordsAt)) {
     s.blockwords = cleanWords(st.words);
     s.wordsAt = Number(st.wordsAt);
     changed = true;
@@ -830,7 +831,7 @@ function blockedWordIn(code, text) {
     return null;
   }
   for (let w of staffOf(code).words) {
-    const re = new RegExp(((("(^|[^\\p{L}\\p{N}])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\function splitTarget(rest) {"))) + "(?=$|[^\\p{L}\\p{N}])"), "iu");
+    const re = new RegExp((("(^|[^\\p{L}\\p{N}])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\function splitTarget(rest) {")) + "(?=$|[^\\p{L}\\p{N}])"), "iu");
     if (re.test(t)) {
       return w;
     }
@@ -839,11 +840,11 @@ function blockedWordIn(code, text) {
 }
 function blockedMessage(code, m) {
   let fileName;
-  if (((!m)) || isStaffId(code, m.from)) {
+  if ((!m) || isStaffId(code, m.from)) {
     return false;
   }
-  fileName = ((m.file && m.file.name)) ? ((" " + m.file.name)) : "";
-  return !((!blockedWordIn(code, (((((String((m.body || "")) + " ")) + String((m.subject || "")))) + fileName))));
+  fileName = (m.file && m.file.name) ? (" " + m.file.name) : "";
+  return !(!blockedWordIn(code, (((String((m.body || "")) + " ") + String((m.subject || ""))) + fileName)));
 }
 function splitTarget(rest) {
   let r, users, best, tok;
@@ -854,10 +855,10 @@ function splitTarget(rest) {
   users = getKnownUsers({includeHidden: true});
   best = null;
   for (let u of users) {
-    if (((r.length >= u.name.length)) && ((r.slice(0, u.name.length).toLowerCase() === u.name.toLowerCase()))) {
+    if ((r.length >= u.name.length) && (r.slice(0, u.name.length).toLowerCase() === u.name.toLowerCase())) {
       const after = r.slice(u.name.length);
-      if ((((after === "")) || /^[\s"']/.test(after))) {
-        if (((!best)) || ((u.name.length > best.name.length))) {
+      if (((after === "") || /^[\s"']/.test(after))) {
+        if ((!best) || (u.name.length > best.name.length)) {
           best = {name: u.name, rest: after.trim()};
         }
       }
@@ -883,24 +884,24 @@ function resolveTarget(name) {
 }
 function modFallback(action, targetName, ownerName) {
   if (action === "warn") {
-    return (("🔒 Private notice for @" + targetName)) + " — update Antimony to view!";
+    return ("🔒 Private notice for @" + targetName) + " — update Antimony to view!";
   }
   if (action === "admin") {
-    return (((((("🛡 " + ownerName)) + " made @")) + targetName)) + " an admin!";
+    return ((("🛡 " + ownerName) + " made @") + targetName) + " an admin!";
   }
   if (action === "demote") {
-    return (((((("🛡 " + ownerName)) + " demoted @")) + targetName)) + "!";
+    return ((("🛡 " + ownerName) + " demoted @") + targetName) + "!";
   }
-  if (((action === "blockword")) || ((action === "unblockword"))) {
-    return (("🚫 " + ownerName)) + " changed the blocked words!";
+  if ((action === "blockword") || (action === "unblockword")) {
+    return ("🚫 " + ownerName) + " changed the blocked words!";
   }
   if (action === "kick") {
-    return (((((("🔨 " + ownerName)) + " kicked @")) + targetName)) + "!";
+    return ((("🔨 " + ownerName) + " kicked @") + targetName) + "!";
   }
   if (action === "ban") {
-    return (((((("🔨 " + ownerName)) + " banned @")) + targetName)) + "!";
+    return ((("🔨 " + ownerName) + " banned @") + targetName) + "!";
   }
-  return (((((("🔓 " + ownerName)) + " unbanned @")) + targetName)) + "!";
+  return ((("🔓 " + ownerName) + " unbanned @") + targetName) + "!";
 }
 function sendMod(code, action, target, text) {
   let msg;
@@ -931,7 +932,7 @@ function showLocalNotice(text) {
     if (!box) {
       return;
     }
-    const nearBottom = ((((box.scrollHeight - box.scrollTop)) - box.clientHeight)) < 120;
+    const nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120;
     box.appendChild(buildSysNotice(text));
     if (nearBottom) {
       box.scrollTop = box.scrollHeight;
@@ -949,7 +950,7 @@ function addSysNotice(code, text, id) {
     if (code === activeCode) {
       const box = document.getElementById("messages");
       if (box) {
-        const nearBottom = ((((box.scrollHeight - box.scrollTop)) - box.clientHeight)) < 120;
+        const nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120;
         const div = buildSysNotice(entry.text);
         try {
           div.dataset.mid = String(entry.id);
@@ -988,7 +989,7 @@ function addSysNotice(code, text, id) {
 }
 function onModMessage(code, m) {
   let mod, action, byOwner, space, sname, ownerName, target, tname, isMe, reason, notice;
-  mod = ((m.mod && ((((typeof m.mod)) === "object")))) ? m.mod : null;
+  mod = (m.mod && ((typeof m.mod) === "object")) ? m.mod : null;
   if (!mod) {
     return;
   }
@@ -997,21 +998,21 @@ function onModMessage(code, m) {
     return;
   }
   byOwner = isSenderOwner(code, m.from);
-  if (((!byOwner)) && ((!isAdminId(code, m.from)))) {
+  if ((!byOwner) && (!isAdminId(code, m.from))) {
     return;
   }
-  if (((!byOwner)) && ((((action === "admin")) || ((action === "demote"))))) {
+  if ((!byOwner) && (((action === "admin") || (action === "demote")))) {
     return;
   }
   space = spaces.find((s) => (s.code === code));
-  sname = ((space && space.name)) || code;
-  ownerName = byOwner ? ((((space && space.ownerName)) || m.name)) : String((m.name || "An admin")).slice(0, 24);
+  sname = (space && space.name) || code;
+  ownerName = byOwner ? ((space && space.ownerName) || m.name) : String((m.name || "An admin")).slice(0, 24);
   target = mod.target || {};
   tname = String((target.name || "?")).slice(0, 24);
-  if (((((!byOwner)) && target.id)) && isStaffId(code, target.id)) {
+  if (((!byOwner) && target.id) && isStaffId(code, target.id)) {
     return;
   }
-  if (((action === "blockword")) || ((action === "unblockword"))) {
+  if ((action === "blockword") || (action === "unblockword")) {
     const word = String((mod.text || "")).trim().slice(0, 40);
     if (!word) {
       return;
@@ -1021,10 +1022,10 @@ function onModMessage(code, m) {
       words.push(word);
     }
     setStaff(code, {words: words, at: m.at});
-    addSysNotice(code, (((((ownerName + ((((action === "blockword")) ? " blocked the word “" : " unblocked the word “")))) + word)) + "”!"), m.id);
+    addSysNotice(code, (((ownerName + (((action === "blockword") ? " blocked the word “" : " unblocked the word “"))) + word) + "”!"), m.id);
     return;
   }
-  if (((action === "admin")) || ((action === "demote"))) {
+  if ((action === "admin") || (action === "demote")) {
     if (!target.id) {
       return;
     }
@@ -1033,8 +1034,8 @@ function onModMessage(code, m) {
       admins.push({id: target.id, name: tname});
     }
     setStaff(code, {admins: admins, at: m.at});
-    const isMeT = me && ((target.id === me.clientId));
-    addSysNotice(code, (((action === "admin")) ? ((isMeT ? ((ownerName + " made you an admin! You can now /kick, /ban, /warn, /delete and /blockword!")) : ((((((ownerName + " made @")) + tname)) + " an admin!")))) : ((isMeT ? ((ownerName + " removed your admin powers!")) : ((((((ownerName + " demoted @")) + tname)) + "!"))))), m.id);
+    const isMeT = me && (target.id === me.clientId);
+    addSysNotice(code, ((action === "admin") ? ((isMeT ? (ownerName + " made you an admin! You can now /kick, /ban, /warn, /delete and /blockword!") : (((ownerName + " made @") + tname) + " an admin!"))) : ((isMeT ? (ownerName + " removed your admin powers!") : (((ownerName + " demoted @") + tname) + "!")))), m.id);
     if (code === activeCode) {
       try {
         refreshStaffUi();
@@ -1046,7 +1047,7 @@ function onModMessage(code, m) {
     }
     return;
   }
-  isMe = ((((target.id && me)) && ((target.id === me.clientId)))) || ((((((!target.id)) && me)) && ((tname.toLowerCase() === me.name.toLowerCase()))));
+  isMe = ((target.id && me) && (target.id === me.clientId)) || (((!target.id) && me) && (tname.toLowerCase() === me.name.toLowerCase()));
   reason = String((mod.text || "")).trim().slice(0, 200);
   if (action === "warn") {
     if (!isMe) {
@@ -1069,13 +1070,13 @@ function onModMessage(code, m) {
     return;
   }
   if (action === "delete") {
-    const ids = ((target && Array.isArray(target.ids))) ? target.ids.map(String).slice(0, 200) : [];
+    const ids = (target && Array.isArray(target.ids)) ? target.ids.map(String).slice(0, 200) : [];
     if (!ids.length) {
       return;
     }
     const removed = deleteLocalMessages(code, ids);
     if (removed) {
-      addSysNotice(code, (((((ownerName + " deleted ")) + removed)) + " message(s)!"), m.id);
+      addSysNotice(code, (((ownerName + " deleted ") + removed) + " message(s)!"), m.id);
     }
     return;
   }
@@ -1083,23 +1084,23 @@ function onModMessage(code, m) {
     if (isMe) {
       clearBan(code);
       renderSpaces();
-      showLocalNotice(((("You were unbanned from #" + sname)) + "! Open it to rejoin the chat!"));
+      showLocalNotice((("You were unbanned from #" + sname) + "! Open it to rejoin the chat!"));
       uiSound("success");
     } else {
-      addSysNotice(code, (((((ownerName + " unbanned @")) + tname)) + "!"), m.id);
+      addSysNotice(code, (((ownerName + " unbanned @") + tname) + "!"), m.id);
     }
     return;
   }
-  notice = ((((((ownerName + ((((action === "kick")) ? " kicked @" : " banned @")))) + tname)) + "!")) + ((reason ? ((" " + reason)) : ""));
+  notice = (((ownerName + (((action === "kick") ? " kicked @" : " banned @"))) + tname) + "!") + ((reason ? (" " + reason) : ""));
   if (isMe) {
     if (action === "kick") {
       leaveSpace(code);
-      alert(((((((((("You were kicked from #" + sname)) + " by ")) + ownerName)) + "!")) + ((reason ? ((" Reason: " + reason)) : ""))));
+      alert(((((("You were kicked from #" + sname) + " by ") + ownerName) + "!") + ((reason ? (" Reason: " + reason) : ""))));
     } else {
       setBan(code, ownerName);
       try {
         mesh.publish(topicPresence(code, me.clientId), JSON.stringify({online: false}), true);
-        mesh.unsubscribe([(((((ROOT + "/presence/")) + code)) + "/+")]);
+        mesh.unsubscribe([(((ROOT + "/presence/") + code) + "/+")]);
       } catch (__e33) {
         {
           const e = __e33;
@@ -1113,7 +1114,7 @@ function onModMessage(code, m) {
       }
       renderSpaces();
       uiSound("leave");
-      alert(((((((((("You were banned from #" + sname)) + " by ")) + ownerName)) + "!")) + ((reason ? ((" Reason: " + reason)) : ""))));
+      alert(((((("You were banned from #" + sname) + " by ") + ownerName) + "!") + ((reason ? (" Reason: " + reason) : ""))));
     }
     return;
   }
@@ -1122,28 +1123,28 @@ function onModMessage(code, m) {
 function checkModTarget(target, splitName) {
   let space;
   if (!target) {
-    showLocalNotice(((("Could not find @" + splitName)) + "! They need to have visited this Space!"));
+    showLocalNotice((("Could not find @" + splitName) + "! They need to have visited this Space!"));
     uiSound("error");
     return false;
   }
-  if (me && ((((target.id && ((target.id === me.clientId)))) || ((target.name.toLowerCase() === me.name.toLowerCase()))))) {
+  if (me && (((target.id && (target.id === me.clientId)) || (target.name.toLowerCase() === me.name.toLowerCase())))) {
     showLocalNotice("You cannot target yourself!");
     uiSound("error");
     return false;
   }
   space = spaces.find((s) => (s.code === activeCode));
-  if (((((space && space.owner)) && target.id)) && ((target.id === space.owner))) {
+  if (((space && space.owner) && target.id) && (target.id === space.owner)) {
     showLocalNotice("That is the Space owner — untouchable!");
     uiSound("error");
     return false;
   }
-  if (((((space && space.ownerName)) && ((!target.id)))) && ((target.name.toLowerCase() === String(space.ownerName).toLowerCase()))) {
+  if (((space && space.ownerName) && (!target.id)) && (target.name.toLowerCase() === String(space.ownerName).toLowerCase())) {
     showLocalNotice("That is the Space owner — untouchable!");
     uiSound("error");
     return false;
   }
-  if (((((!isSpaceOwner(activeCode))) && target.id)) && isAdminId(activeCode, target.id)) {
-    showLocalNotice(((("@" + target.name)) + " is an admin too! Only the owner can moderate admins!"));
+  if (((!isSpaceOwner(activeCode)) && target.id) && isAdminId(activeCode, target.id)) {
+    showLocalNotice((("@" + target.name) + " is an admin too! Only the owner can moderate admins!"));
     uiSound("error");
     return false;
   }
@@ -1163,17 +1164,17 @@ function doAdminCmd(cmd, rest) {
   let st, split, target, already, msg, admins;
   st = staffOf(activeCode);
   if (!rest) {
-    showLocalNotice((st.admins.length ? (((("Admins: " + st.admins.map((a) => ("@" + a.name)).join(", "))) + "!")) : "No admins yet! The owner can add one with /admin @name!"));
+    showLocalNotice((st.admins.length ? (("Admins: " + st.admins.map((a) => ("@" + a.name)).join(", ")) + "!") : "No admins yet! The owner can add one with /admin @name!"));
     return true;
   }
   if (!isSpaceOwner(activeCode)) {
-    showLocalNotice(((("Only the Space owner and admins can use /" + cmd)) + "!"));
+    showLocalNotice((("Only the Space owner and admins can use /" + cmd) + "!"));
     uiSound("error");
     return true;
   }
   split = splitTarget(rest);
   if (!split) {
-    showLocalNotice(((("Who? Try /" + cmd)) + " @name!"));
+    showLocalNotice((("Who? Try /" + cmd) + " @name!"));
     uiSound("error");
     return true;
   }
@@ -1182,17 +1183,17 @@ function doAdminCmd(cmd, rest) {
     return true;
   }
   if (!target.id) {
-    showLocalNotice(((("Could not tell who @" + target.name)) + " is! They need to post or be online here first!"));
+    showLocalNotice((("Could not tell who @" + target.name) + " is! They need to post or be online here first!"));
     uiSound("error");
     return true;
   }
   already = isAdminId(activeCode, target.id);
-  if (((cmd === "admin")) && already) {
-    showLocalNotice(((("@" + target.name)) + " is already an admin!"));
+  if ((cmd === "admin") && already) {
+    showLocalNotice((("@" + target.name) + " is already an admin!"));
     return true;
   }
-  if (((cmd === "demote")) && ((!already))) {
-    showLocalNotice(((("@" + target.name)) + " is not an admin!"));
+  if ((cmd === "demote") && (!already)) {
+    showLocalNotice((("@" + target.name) + " is not an admin!"));
     return true;
   }
   msg = sendMod(activeCode, cmd, target, "");
@@ -1204,7 +1205,7 @@ function doAdminCmd(cmd, rest) {
     admins.push({id: target.id, name: target.name});
   }
   setStaff(activeCode, {admins: admins, at: msg.at});
-  addSysNotice(activeCode, (((cmd === "admin")) ? (((("You made @" + target.name)) + " an admin!")) : (((("You demoted @" + target.name)) + "!"))), msg.id);
+  addSysNotice(activeCode, ((cmd === "admin") ? (("You made @" + target.name) + " an admin!") : (("You demoted @" + target.name) + "!")), msg.id);
   uiSound("send");
   return true;
 }
@@ -1212,26 +1213,26 @@ function doBlockwordCmd(cmd, rest) {
   let st, word, has, msg, words;
   st = staffOf(activeCode);
   word = String((rest || "")).trim();
-  if ((((((word.length >= 2)) && /^["'“]/.test(word))) && /["'”]$/.test(word))) {
+  if ((((word.length >= 2) && /^["'“]/.test(word)) && /["'”]$/.test(word))) {
     word = word.slice(1, (-1)).trim();
   }
   if (!word) {
-    showLocalNotice((st.words.length ? (((("Blocked words: " + st.words.join(", "))) + "!")) : "No blocked words yet! Try /blockword AGPL!"));
+    showLocalNotice((st.words.length ? (("Blocked words: " + st.words.join(", ")) + "!") : "No blocked words yet! Try /blockword AGPL!"));
     return true;
   }
   if (!canModerate(activeCode)) {
-    showLocalNotice(((("Only the Space owner and admins can use /" + cmd)) + "!"));
+    showLocalNotice((("Only the Space owner and admins can use /" + cmd) + "!"));
     uiSound("error");
     return true;
   }
   word = word.slice(0, 40);
   has = st.words.some((w) => (w.toLowerCase() === word.toLowerCase()));
-  if (((cmd === "blockword")) && has) {
-    showLocalNotice(((("“" + word)) + "” is already blocked!"));
+  if ((cmd === "blockword") && has) {
+    showLocalNotice((("“" + word) + "” is already blocked!"));
     return true;
   }
-  if (((cmd === "unblockword")) && ((!has))) {
-    showLocalNotice(((("“" + word)) + "” is not blocked!"));
+  if ((cmd === "unblockword") && (!has)) {
+    showLocalNotice((("“" + word) + "” is not blocked!"));
     return true;
   }
   msg = sendMod(activeCode, cmd, {id: null, name: ""}, word);
@@ -1243,20 +1244,20 @@ function doBlockwordCmd(cmd, rest) {
     words.push(word);
   }
   setStaff(activeCode, {words: words, at: msg.at});
-  addSysNotice(activeCode, (((((((cmd === "blockword")) ? "You blocked the word “" : "You unblocked the word “")) + word)) + "”!"), msg.id);
+  addSysNotice(activeCode, (((((cmd === "blockword") ? "You blocked the word “" : "You unblocked the word “")) + word) + "”!"), msg.id);
   uiSound("send");
   return true;
 }
 function doKickBan(cmd, rest) {
   let split, target, msg;
   if (!canModerate(activeCode)) {
-    showLocalNotice(((("Only the Space owner and admins can use /" + cmd)) + "!"));
+    showLocalNotice((("Only the Space owner and admins can use /" + cmd) + "!"));
     uiSound("error");
     return true;
   }
   split = splitTarget(rest);
   if (!split) {
-    showLocalNotice(((("Who? Try /" + cmd)) + " @name!"));
+    showLocalNotice((("Who? Try /" + cmd) + " @name!"));
     uiSound("error");
     return true;
   }
@@ -1268,7 +1269,7 @@ function doKickBan(cmd, rest) {
   if (!msg) {
     return true;
   }
-  addSysNotice(activeCode, (((((((me.name + ((((cmd === "kick")) ? " kicked @" : " banned @")))) + target.name)) + "!")) + ((split.rest ? ((" " + split.rest.slice(0, 200))) : ""))), msg.id);
+  addSysNotice(activeCode, ((((me.name + (((cmd === "kick") ? " kicked @" : " banned @"))) + target.name) + "!") + ((split.rest ? (" " + split.rest.slice(0, 200)) : ""))), msg.id);
   uiSound("send");
   return true;
 }
@@ -1286,7 +1287,7 @@ function doWarnCmd(rest) {
     return true;
   }
   text = split.rest;
-  if (((((text.length >= 2)) && text.startsWith("\""))) && text.endsWith("\"")) {
+  if (((text.length >= 2) && text.startsWith("\"")) && text.endsWith("\"")) {
     text = text.slice(1, (-1));
   }
   text = text.trim().slice(0, 500);
@@ -1303,7 +1304,7 @@ function doWarnCmd(rest) {
   if (!msg) {
     return true;
   }
-  showLocalNotice(((("Warned @" + target.name)) + " — only they can see it!"));
+  showLocalNotice((("Warned @" + target.name) + " — only they can see it!"));
   uiSound("send");
   return true;
 }
@@ -1328,7 +1329,7 @@ function doUnbanCmd(rest) {
   if (!msg) {
     return true;
   }
-  addSysNotice(activeCode, (((((me.name + " unbanned @")) + target.name)) + "!"), msg.id);
+  addSysNotice(activeCode, (((me.name + " unbanned @") + target.name) + "!"), msg.id);
   uiSound("send");
   return true;
 }
@@ -1346,17 +1347,17 @@ function parseDeleteSpec(rest, total) {
   for (let part of parts) {
     const m = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(part);
     if (!m) {
-      return {nums: [], error: ((("Bad bit \"" + part.slice(0, 20))) + "\"! Use numbers and ranges like 1-3&5!")};
+      return {nums: [], error: (("Bad bit \"" + part.slice(0, 20)) + "\"! Use numbers and ranges like 1-3&5!")};
     }
     const a = parseInt(m[1], 10);
-    const b = ((m[2] === undefined)) ? a : parseInt(m[2], 10);
-    if (((!((a >= 1)))) || ((!((b >= 1))))) {
-      return {nums: [], error: ((("Numbers start at 1! Bad bit \"" + part.slice(0, 20))) + "\"!")};
+    const b = (m[2] === undefined) ? a : parseInt(m[2], 10);
+    if ((!(a >= 1)) || (!(b >= 1))) {
+      return {nums: [], error: (("Numbers start at 1! Bad bit \"" + part.slice(0, 20)) + "\"!")};
     }
     const lo = Math.min(a, b);
     const hi = Math.max(a, b);
     if (lo > total) {
-      return {nums: [], error: ((((((("Only " + total)) + " message(s) here! #")) + lo)) + " is out of range!")};
+      return {nums: [], error: (((("Only " + total) + " message(s) here! #") + lo) + " is out of range!")};
     }
     const top = Math.min(hi, total);
     for (let n = lo; n <= top; n += 1) {
@@ -1379,11 +1380,11 @@ function compactRanges(nums) {
   prev = sorted[0];
   for (let i = 1; i <= sorted.length; i += 1) {
     const cur = sorted[i];
-    if (cur === ((prev + 1))) {
+    if (cur === (prev + 1)) {
       prev = cur;
       continue;
     }
-    out.push((((start === prev)) ? String(start) : ((((start + "-")) + prev))));
+    out.push(((start === prev) ? String(start) : ((start + "-") + prev)));
     start = cur;
     prev = cur;
   }
@@ -1391,7 +1392,7 @@ function compactRanges(nums) {
 }
 function sendDelete(code, ids, nums) {
   let msg;
-  msg = {v: 1, id: genMsgId(), from: me.clientId, name: me.name, body: ((((((((((("🗑️ " + me.name)) + " deleted ")) + ids.length)) + " message(s)! (")) + compactRanges(nums))) + ")"), kind: "mod", mod: {action: "delete", target: {ids: ids.slice(0, 200)}, text: compactRanges(nums).slice(0, 200)}, at: Date.now()};
+  msg = {v: 1, id: genMsgId(), from: me.clientId, name: me.name, body: (((((("🗑️ " + me.name) + " deleted ") + ids.length) + " message(s)! (") + compactRanges(nums)) + ")"), kind: "mod", mod: {action: "delete", target: {ids: ids.slice(0, 200)}, text: compactRanges(nums).slice(0, 200)}, at: Date.now()};
   seenIds.add(msg.id);
   try {
     mesh.publish(topicMsg(code), JSON.stringify(msg), false);
@@ -1414,15 +1415,15 @@ function deleteLocalMessages(code, ids) {
   removed = 0;
   try {
     const hist = loadHist(code);
-    const _cbxvd7_10 = (m) => {
-      const id = ((m && m.id)) ? String(m.id) : "";
+    function keep_m(m) {
+      const id = (m && m.id) ? String(m.id) : "";
       if (id && wanted.has(id)) {
         removed += 1;
         return false;
       }
       return true;
-    };
-    const kept = hist.filter(_cbxvd7_10);
+    }
+    const kept = hist.filter(keep_m);
     if (removed) {
       saveHist(code, kept);
       try {
@@ -1467,7 +1468,7 @@ function deleteLocalMessages(code, ids) {
       return 0;
     }
   }
-  if (removed && ((code === activeCode))) {
+  if (removed && (code === activeCode)) {
     try {
       renderHistory();
     } catch (__e41) {
@@ -1514,7 +1515,7 @@ function doDeleteCmd(rest) {
     return true;
   }
   removed = deleteLocalMessages(activeCode, ids);
-  showLocalNotice(((((((("Deleted " + removed)) + " message(s)! (")) + compactRanges(parsed.nums))) + ")"));
+  showLocalNotice((((("Deleted " + removed) + " message(s)! (") + compactRanges(parsed.nums)) + ")"));
   uiSound("send");
   return true;
 }
@@ -1547,10 +1548,10 @@ function handleSlashCommand(raw) {
   if (cmd === "blockwords") {
     return doBlockwordCmd("blockword", "");
   }
-  if (((cmd === "admin")) || ((cmd === "demote"))) {
+  if ((cmd === "admin") || (cmd === "demote")) {
     return doAdminCmd(cmd, rest);
   }
-  if (((cmd === "blockword")) || ((cmd === "unblockword"))) {
+  if ((cmd === "blockword") || (cmd === "unblockword")) {
     return doBlockwordCmd(cmd, rest);
   }
   if (cmd === "warn") {
@@ -1653,7 +1654,7 @@ function updateFilterButton() {
   try {
     const btn = document.getElementById("filter-open-btn");
     if (btn) {
-      btn.innerText = hiddenUsers.length ? (((("Mention filter (" + hiddenUsers.length)) + ")!")) : "Mention filter!";
+      btn.innerText = hiddenUsers.length ? (("Mention filter (" + hiddenUsers.length) + ")!") : "Mention filter!";
     }
   } catch (__e47) {
     {
@@ -1696,7 +1697,7 @@ function renderHiddenList() {
       btn.type = "button";
       btn.className = "mini-btn";
       btn.innerText = "Unhide";
-      btn.title = (("Suggest @" + u.name)) + " again!";
+      btn.title = ("Suggest @" + u.name) + " again!";
       btn.onclick = () => unhideUser(u.key);
       row.appendChild(label);
       row.appendChild(btn);
@@ -1721,7 +1722,7 @@ function initFilter() {
   renderHiddenList();
   try {
     const all = document.getElementById("unhide-all-btn");
-    if (all && ((!all.dataset.wired))) {
+    if (all && (!all.dataset.wired)) {
       all.dataset.wired = "1";
       all.onclick = () => unhideAllUsers();
     }
@@ -1733,7 +1734,7 @@ function initFilter() {
 }
 function loadIdentity() {
   me = storeGet("antimony_identity", null);
-  if (((me && me.clientId)) && me.name) {
+  if ((me && me.clientId) && me.name) {
     return true;
   }
   me = null;
@@ -1775,10 +1776,10 @@ function loadSpaces() {
   if (!Array.isArray(spaces)) {
     spaces = [];
   }
-  const _cbxvd7_11 = (s) => {
+  function each_s(s) {
     s.net = "webrtc";
-  };
-  spaces.forEach(_cbxvd7_11);
+  }
+  spaces.forEach(each_s);
 }
 function saveSpaces() {
   storeSet("antimony_spaces", spaces);
@@ -1805,39 +1806,39 @@ function renderSpaces() {
   let list;
   list = document.getElementById("space-list");
   list.innerHTML = "";
-  const _cbxvd7_12 = (s) => {
+  function each_s_2(s) {
     let row, b, badgeCount, x;
     row = document.createElement("div");
     row.className = "space-row";
     b = document.createElement("button");
-    b.className = (("action-btn space-btn" + ((((s.code === activeCode)) ? " active" : "")))) + ((isBanned(s.code) ? " banned" : ""));
+    b.className = ("action-btn space-btn" + (((s.code === activeCode) ? " active" : ""))) + ((isBanned(s.code) ? " banned" : ""));
     b.innerHTML = `<span># ${esc(s.name)}<small>${esc(s.code)}</small></span>`;
     if (isBanned(s.code)) {
-      b.title = (("Banned from " + s.name)) + "!";
+      b.title = ("Banned from " + s.name) + "!";
     }
-    badgeCount = mentionBadgesEnabled ? ((parseInt(mentionBadges[s.code], 10) || 0)) : 0;
+    badgeCount = mentionBadgesEnabled ? (parseInt(mentionBadges[s.code], 10) || 0) : 0;
     if (badgeCount > 0) {
       const badge = document.createElement("span");
       badge.className = "mention-badge";
-      badge.innerText = ((badgeCount > 99)) ? "99+" : String(badgeCount);
-      badge.title = ((((badgeCount + " mention")) + ((((badgeCount === 1)) ? "" : "s")))) + "!";
+      badge.innerText = (badgeCount > 99) ? "99+" : String(badgeCount);
+      badge.title = ((badgeCount + " mention") + (((badgeCount === 1) ? "" : "s"))) + "!";
       b.appendChild(badge);
     }
     b.onclick = () => openSpace(s.code);
     x = document.createElement("button");
     x.className = "leave-btn";
     x.innerText = "✖";
-    x.title = (("Leave " + s.name)) + "!";
-    const _cbxvd7_13 = (e) => {
+    x.title = ("Leave " + s.name) + "!";
+    function fn_e_3(e) {
       e.stopPropagation();
       askLeaveSpace(s.code);
-    };
-    x.onclick = _cbxvd7_13;
+    }
+    x.onclick = fn_e_3;
     row.appendChild(b);
     row.appendChild(x);
     list.appendChild(row);
-  };
-  spaces.forEach(_cbxvd7_12);
+  }
+  spaces.forEach(each_s_2);
 }
 function askLeaveSpace(code) {
   let s;
@@ -1850,7 +1851,7 @@ function leaveSpace(code) {
   if (mesh.connected && me) {
     try {
       mesh.publish(topicPresence(code, me.clientId), JSON.stringify({name: me.name, at: Date.now(), online: false}), true);
-      mesh.unsubscribe([topicMsg(code), topicDir(code), (((((ROOT + "/presence/")) + code)) + "/+")]);
+      mesh.unsubscribe([topicMsg(code), topicDir(code), (((ROOT + "/presence/") + code) + "/+")]);
     } catch (__e52) {
       {
         const e = __e52;
@@ -1905,14 +1906,14 @@ function closeModals() {
 }
 function refreshComposer() {
   try {
-    const mod = ((!((!activeCode)))) && canModerate(activeCode);
+    const mod = (!(!activeCode)) && canModerate(activeCode);
     const anchor = document.getElementById("composer-anchor");
     if (anchor) {
       anchor.style.display = mod ? "" : "none";
     }
     const note = document.getElementById("read-only-note");
     if (note) {
-      note.style.display = ((activeCode && ((!mod)))) ? "block" : "none";
+      note.style.display = (activeCode && (!mod)) ? "block" : "none";
     }
     const postBtn = document.getElementById("post-open-btn");
     if (postBtn) {
@@ -1941,7 +1942,7 @@ function dockEl(id) {
 function isDockOpen() {
   let d;
   d = dockEl("post-dock");
-  return ((!((!d)))) && ((d.style.display !== "none"));
+  return (!(!d)) && (d.style.display !== "none");
 }
 function syncPostFab() {
   try {
@@ -1949,8 +1950,8 @@ function syncPostFab() {
     if (!fab) {
       return;
     }
-    const mod = ((!((!activeCode)))) && canModerate(activeCode);
-    fab.style.display = ((mod && ((!isDockOpen())))) ? "" : "none";
+    const mod = (!(!activeCode)) && canModerate(activeCode);
+    fab.style.display = (mod && (!isDockOpen())) ? "" : "none";
   } catch (__e57) {
     {
       const e = __e57;
@@ -1958,7 +1959,7 @@ function syncPostFab() {
   }
 }
 function draftKey() {
-  return activeCode ? (("antimony_draft_" + activeCode)) : null;
+  return activeCode ? ("antimony_draft_" + activeCode) : null;
 }
 function saveDraft() {
   try {
@@ -1971,7 +1972,7 @@ function saveDraft() {
     if (!body) {
       return;
     }
-    if (((!body.value.trim())) && ((!((subj && subj.value.trim()))))) {
+    if ((!body.value.trim()) && (!((subj && subj.value.trim())))) {
       try {
         localStorage.removeItem(key);
       } catch (__e58) {
@@ -1997,7 +1998,7 @@ function loadDraft() {
     const d = storeGet(key, null);
     const body = dockEl("post-body");
     const subj = dockEl("post-subject");
-    if (((d && ((((typeof d)) === "object")))) && body) {
+    if ((d && ((typeof d) === "object")) && body) {
       body.value = String((d.body || "")).slice(0, 2000);
       if (subj) {
         subj.value = String((d.subject || "")).slice(0, 120);
@@ -2050,7 +2051,7 @@ function openPostModal() {
     dock.classList.remove("minimized");
   }
   syncPostFab();
-  const _cbxvd7_14 = () => {
+  function later() {
     try {
       dockEl("post-body").focus();
     } catch (__e63) {
@@ -2058,8 +2059,8 @@ function openPostModal() {
         const e = __e63;
       }
     }
-  };
-  setTimeout(_cbxvd7_14, 50);
+  }
+  setTimeout(later, 50);
   return false;
 }
 function closePostModal() {
@@ -2135,16 +2136,16 @@ attachCount = 0;
 function paintAttach() {
   try {
     const cells = document.querySelectorAll(".post-attach-cell");
-    const _cbxvd7_15 = (c) => {
+    function each_c(c) {
       try {
-        c.classList.toggle("lit", (((!((!c.dataset)))) && ((c.dataset.act === attachLit))));
+        c.classList.toggle("lit", ((!(!c.dataset)) && (c.dataset.act === attachLit)));
       } catch (__e67) {
         {
           const e = __e67;
         }
       }
-    };
-    cells.forEach(_cbxvd7_15);
+    }
+    cells.forEach(each_c);
     const label = dockEl("post-attach-label");
     if (label) {
       if (attachLit && ATTACH_ACTS[attachLit]) {
@@ -2191,9 +2192,9 @@ function syncAttachLit() {
     } else {
       const t2 = dockEl("post-tools-2");
       const t1 = dockEl("post-tools-1");
-      if (t2 && ((t2.style.display !== "none"))) {
+      if (t2 && (t2.style.display !== "none")) {
         attachLit = "tools";
-      } else if (t1 && ((t1.style.display !== "none"))) {
+      } else if (t1 && (t1.style.display !== "none")) {
         attachLit = "format";
       } else {
         attachLit = "";
@@ -2210,7 +2211,7 @@ function syncAttachLit() {
 function isToolsMenuOpen() {
   let m;
   m = dockEl("tools-menu");
-  return ((!((!m)))) && ((m.style.display !== "none"));
+  return (!(!m)) && (m.style.display !== "none");
 }
 function toggleToolsMenu() {
   let m, open;
@@ -2222,7 +2223,7 @@ function toggleToolsMenu() {
   m.style.display = open ? "block" : "none";
   if (open) {
     highlightAttach("tools");
-    const _cbxvd7_16 = () => {
+    function later_2() {
       try {
         dockEl("tools-search").focus();
       } catch (__e70) {
@@ -2230,8 +2231,8 @@ function toggleToolsMenu() {
           const e = __e70;
         }
       }
-    };
-    setTimeout(_cbxvd7_16, 50);
+    }
+    setTimeout(later_2, 50);
   } else {
     syncAttachLit();
   }
@@ -2261,11 +2262,11 @@ function toolsMenuGo() {
     return false;
   }
   url = q;
-  if (((!/^https?:\/\//i.test(q))) && /^[\w-]+(\.[\w-]+)+/.test(q)) {
+  if ((!/^https?:\/\//i.test(q)) && /^[\w-]+(\.[\w-]+)+/.test(q)) {
     url = "https://" + q;
   }
   if (/^https?:\/\//i.test(url)) {
-    insertPostText((((" " + url)) + " "));
+    insertPostText(((" " + url) + " "));
     highlightAttach("link");
   } else {
     const link = "https://duckduckgo.com/?q=" + encodeURIComponent(q);
@@ -2276,7 +2277,7 @@ function toolsMenuGo() {
         const e = __e72;
       }
     }
-    insertPostText((((((((" " + q)) + " — ")) + link)) + " "));
+    insertPostText(((((" " + q) + " — ") + link) + " "));
     highlightAttach("link");
   }
   if (inp) {
@@ -2297,7 +2298,7 @@ function toolsMenuPick(which) {
   }
   if (which === "link") {
     const inp = dockEl("tools-search");
-    if (inp && ((!isToolsMenuOpen()))) {
+    if (inp && (!isToolsMenuOpen())) {
       toggleToolsMenu();
     }
     if (inp) {
@@ -2332,14 +2333,14 @@ function toolsMenuPick(which) {
       return false;
     }
     highlightAttach("location");
-    insertPostText(((("📍 " + place)) + " "));
+    insertPostText((("📍 " + place) + " "));
     uiSound("click");
     return false;
   }
   if (which === "blocks") {
     closeToolsMenu();
     const el = dockEl("post-tools-2");
-    if (el && ((el.style.display === "none"))) {
+    if (el && (el.style.display === "none")) {
       return togglePostTools("post-tools-2");
     }
     return false;
@@ -2378,7 +2379,7 @@ function togglePostTools(id) {
   if (!el) {
     return false;
   }
-  el.style.display = ((el.style.display === "none")) ? "flex" : "none";
+  el.style.display = (el.style.display === "none") ? "flex" : "none";
   uiSound("click");
   syncAttachLit();
   return false;
@@ -2389,7 +2390,7 @@ function togglePostSubject() {
   if (!row) {
     return false;
   }
-  row.style.display = ((row.style.display === "none")) ? "" : "none";
+  row.style.display = (row.style.display === "none") ? "" : "none";
   uiSound("click");
   return false;
 }
@@ -2399,7 +2400,7 @@ function setPostTone(id) {
   btn = dockEl("post-tone-btn");
   if (btn) {
     const t = POST_TONES.find((x) => (x.id === postTone));
-    btn.innerText = ((t.dot + " ")) + t.label;
+    btn.innerText = (t.dot + " ") + t.label;
   }
   prev = dockEl("post-preview");
   if (prev) {
@@ -2422,9 +2423,9 @@ function insertPostText(text) {
   if (!ta) {
     return false;
   }
-  s = ((((typeof ta.selectionStart)) === "number")) ? ta.selectionStart : ta.value.length;
-  e = ((((typeof ta.selectionEnd)) === "number")) ? ta.selectionEnd : ta.value.length;
-  ta.value = ((ta.value.slice(0, s) + text)) + ta.value.slice(e);
+  s = ((typeof ta.selectionStart) === "number") ? ta.selectionStart : ta.value.length;
+  e = ((typeof ta.selectionEnd) === "number") ? ta.selectionEnd : ta.value.length;
+  ta.value = (ta.value.slice(0, s) + text) + ta.value.slice(e);
   ta.focus();
   try {
     ta.setSelectionRange((s + text.length), (s + text.length));
@@ -2453,7 +2454,7 @@ function insertPostLink() {
     url = "https://" + url;
   }
   highlightAttach("link");
-  insertPostText((((" " + url)) + " "));
+  insertPostText(((" " + url) + " "));
   uiSound("click");
   return false;
 }
@@ -2471,7 +2472,7 @@ function insertPostMention() {
     return false;
   }
   highlightAttach("mention");
-  insertPostText(((("@" + name.replace(/\s+/g, ""))) + " "));
+  insertPostText((("@" + name.replace(/\s+/g, "")) + " "));
   uiSound("click");
   return false;
 }
@@ -2511,10 +2512,10 @@ function schedulePost() {
   subj = dockEl("post-subject");
   subject = subj ? subj.value.trim().slice(0, 120) : "";
   tone = postTone;
-  const _cbxvd7_17 = () => {
+  function later_3() {
     let ok;
     postTimer = null;
-    if (((((!me)) || ((activeCode !== code)))) || ((!canModerate(code)))) {
+    if (((!me) || (activeCode !== code)) || (!canModerate(code))) {
       return;
     }
     try {
@@ -2535,11 +2536,11 @@ function schedulePost() {
         }
       }
     }
-  };
-  postTimer = setTimeout(_cbxvd7_17, (mins * 60000));
+  }
+  postTimer = setTimeout(later_3, (mins * 60000));
   saveDraft();
   minimizePostModal();
-  showLocalNotice(((("Scheduled! Publishing in " + mins)) + " min!"));
+  showLocalNotice((("Scheduled! Publishing in " + mins) + " min!"));
   uiSound("send");
   return false;
 }
@@ -2547,11 +2548,11 @@ function updatePublishState() {
   try {
     const ta = dockEl("post-body");
     const btn = dockEl("post-publish-btn");
-    if (((!ta)) || ((!btn))) {
+    if ((!ta) || (!btn)) {
       return;
     }
     saveDraft();
-    const ready = !((!ta.value.trim()));
+    const ready = !(!ta.value.trim());
     btn.disabled = !ready;
     btn.classList.toggle("ready", ready);
   } catch (__e84) {
@@ -2566,13 +2567,13 @@ function wrapPost(open, close) {
   if (!ta) {
     return false;
   }
-  s = ((((typeof ta.selectionStart)) === "number")) ? ta.selectionStart : ta.value.length;
-  e = ((((typeof ta.selectionEnd)) === "number")) ? ta.selectionEnd : ta.value.length;
+  s = ((typeof ta.selectionStart) === "number") ? ta.selectionStart : ta.value.length;
+  e = ((typeof ta.selectionEnd) === "number") ? ta.selectionEnd : ta.value.length;
   sel = ta.value.slice(s, e) || "text";
-  ta.value = ((((((ta.value.slice(0, s) + open)) + sel)) + close)) + ta.value.slice(e);
+  ta.value = (((ta.value.slice(0, s) + open) + sel) + close) + ta.value.slice(e);
   ta.focus();
   try {
-    ta.setSelectionRange((s + open.length), (((s + open.length)) + sel.length));
+    ta.setSelectionRange((s + open.length), ((s + open.length) + sel.length));
   } catch (__e85) {
     {
       const err = __e85;
@@ -2589,7 +2590,7 @@ function insertPostBlock(block) {
     return false;
   }
   cur = ta.value.trim();
-  ta.value = ((cur ? ((cur + "\n")) : "")) + block;
+  ta.value = ((cur ? (cur + "\n") : "")) + block;
   ta.focus();
   updatePostPreview();
   uiSound("click");
@@ -2606,7 +2607,7 @@ function updatePostPreview() {
   try {
     const ta = dockEl("post-body");
     const prev = dockEl("post-preview");
-    if (((!ta)) || ((!prev))) {
+    if ((!ta) || (!prev)) {
       return;
     }
     const raw = ta.value.trim();
@@ -2616,7 +2617,7 @@ function updatePostPreview() {
     }
     let html = "";
     try {
-      html = ((((typeof kdRender)) === "function")) ? kdRender(raw) : esc(raw);
+      html = ((typeof kdRender) === "function") ? kdRender(raw) : esc(raw);
     } catch (__e87) {
       {
         const e = __e87;
@@ -2666,7 +2667,7 @@ function publishPost() {
       const e = __e90;
     }
   }
-  if (((!mesh.connected)) && activeCode) {
+  if ((!mesh.connected) && activeCode) {
     queueMessage(activeCode, body, buildMentionsForSend(body), {subject: subject, tone: postTone});
     try {
       reconnectNow();
@@ -2675,7 +2676,7 @@ function publishPost() {
         const e = __e91;
       }
     }
-    showLocalNotice(((("Offline! Queued — sends automatically when live! (" + outboxCount(activeCode))) + " queued!)"));
+    showLocalNotice((("Offline! Queued — sends automatically when live! (" + outboxCount(activeCode)) + " queued!)"));
     uiSound("click");
     if (ta) {
       ta.value = "";
@@ -2734,7 +2735,7 @@ function inviteUrl(code) {
 function getInviteCodeFromUrl() {
   try {
     const q = new URLSearchParams(location.search);
-    const c = String((((((q.get("code") || q.get("invite"))) || q.get("space"))) || "")).trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const c = String((((q.get("code") || q.get("invite")) || q.get("space")) || "")).trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (c.length >= 4) {
       return c;
     }
@@ -2783,21 +2784,21 @@ function mergeSyncedHistory(code, items) {
   have = new Set(hist.map((m) => m.id));
   added = 0;
   for (let it of items) {
-    if (((((((((!it)) || ((((typeof it.id)) !== "string")))) || have.has(it.id))) || ((((typeof it.body)) !== "string")))) || ((((typeof it.from)) !== "string"))) {
+    if (((((!it) || ((typeof it.id) !== "string")) || have.has(it.id)) || ((typeof it.body) !== "string")) || ((typeof it.from) !== "string")) {
       continue;
     }
-    if (((((((!it.body)) || ((!it.from)))) || ((it.kind === "sys")))) || ((it.kind === "warn"))) {
+    if ((((!it.body) || (!it.from)) || (it.kind === "sys")) || (it.kind === "warn")) {
       continue;
     }
     const clean = {id: it.id.slice(0, 64), from: it.from.slice(0, 64), name: String((it.name || "?")).slice(0, 24), body: it.body.slice(0, 2000), subject: String((it.subject || "")).slice(0, 120), tone: cleanTone(it.tone), at: (Number(it.at) || Date.now()), mentions: (Array.isArray(it.mentions) ? it.mentions.slice(0, 20) : [])};
     if (blockedMessage(code, Object.assign({file: it.file}, clean))) {
       continue;
     }
-    if (((((it.kind === "file")) && it.file)) && ((((typeof it.file)) === "object"))) {
+    if (((it.kind === "file") && it.file) && ((typeof it.file) === "object")) {
       const f = it.file;
       clean.kind = "file";
       clean.file = {name: String((f.name || "file")).slice(0, 120), size: f.size, type: String((f.type || "")).slice(0, 80)};
-      if (((((((typeof f.data)) === "string")) && f.data.startsWith("data:"))) && ((f.data.length <= MAX_FILE_DATA_CHARS))) {
+      if ((((typeof f.data) === "string") && f.data.startsWith("data:")) && (f.data.length <= MAX_FILE_DATA_CHARS)) {
         clean.file.data = f.data;
       } else {
         clean.file.expired = true;
@@ -2836,7 +2837,7 @@ function joinSpaceByCode(rawCode) {
   closeModals();
   renderSpaces();
   openSpace(code);
-  mesh.subscribe((((ROOT + "/dir/")) + code));
+  mesh.subscribe(((ROOT + "/dir/") + code));
   return true;
 }
 function consumePendingInvite() {
@@ -2864,10 +2865,10 @@ function consumePendingInvite() {
   }
 }
 function publishDir(code, name, description) {
-  if (((!mesh.connected)) || ((!me))) {
+  if ((!mesh.connected) || (!me)) {
     return;
   }
-  mesh.publish((((ROOT + "/dir/")) + code), JSON.stringify({name: name, description: description, at: Date.now(), owner: me.clientId, ownerName: me.name}), true);
+  mesh.publish(((ROOT + "/dir/") + code), JSON.stringify({name: name, description: description, at: Date.now(), owner: me.clientId, ownerName: me.name}), true);
 }
 function topicMsg(code) {
   return `${ROOT}/msg/${code}`;
@@ -2916,14 +2917,14 @@ function openSpace(code) {
   invite = document.getElementById("invite-code");
   invite.innerText = "Invite: " + code;
   invite.title = "Copy invite link! Share it, friends click Join on the invite page!";
-  const _cbxvd7_18 = () => {
+  function fn() {
     let link;
     link = inviteUrl(code);
     try {
       if (navigator.clipboard) {
-        const _cbxvd7_19 = () => {
-        };
-        navigator.clipboard.writeText(link).catch(_cbxvd7_19);
+        function on_error() {
+        }
+        navigator.clipboard.writeText(link).catch(on_error);
       }
     } catch (__e98) {
       {
@@ -2931,25 +2932,25 @@ function openSpace(code) {
       }
     }
     invite.innerText = "Copied!";
-    const _cbxvd7_20 = () => {
+    function later_4() {
       invite.innerText = "Invite: " + code;
-    };
-    setTimeout(_cbxvd7_20, 1200);
-  };
-  invite.onclick = _cbxvd7_18;
+    }
+    setTimeout(later_4, 1200);
+  }
+  invite.onclick = fn;
   renderHistory();
   subscribeAllSpaceMsgs();
-  mesh.subscribe([topicDir(code), (((((ROOT + "/presence/")) + code)) + "/+")]);
+  mesh.subscribe([topicDir(code), (((ROOT + "/presence/") + code) + "/+")]);
   heartbeat();
   refreshComposer();
   nudgeUnresolvedDir();
   watchResolving(code);
 }
 function leaveView(clearActive = true) {
-  if (((mesh.connected && activeCode)) && me) {
+  if ((mesh.connected && activeCode) && me) {
     try {
       mesh.publish(topicPresence(activeCode, me.clientId), JSON.stringify({online: false}), true);
-      mesh.unsubscribe([topicMsg(activeCode), topicDir(activeCode), (((((ROOT + "/presence/")) + activeCode)) + "/+")]);
+      mesh.unsubscribe([topicMsg(activeCode), topicDir(activeCode), (((ROOT + "/presence/") + activeCode) + "/+")]);
     } catch (__e99) {
       {
         const e = __e99;
@@ -2966,7 +2967,7 @@ function leaveView(clearActive = true) {
 function isUnresolved(code) {
   let s;
   s = spaces.find((x) => (x.code === code));
-  return !((!((((s && ((!s.mine)))) && ((s.name === s.code))))));
+  return !(!(((s && (!s.mine)) && (s.name === s.code))));
 }
 function updateMeta() {
   let online, space, metaEl, bar;
@@ -2974,19 +2975,19 @@ function updateMeta() {
   space = spaces.find((s) => (s.code === activeCode));
   const names = [...members.entries()].filter(([, m]) => m.online).map(([id, m]) => m.name + (isSenderOwner(activeCode, id) ? ' 👑' : isAdminId(activeCode, id) ? ' 🛡' : '')).slice(0, 12).join(', ');
   metaEl = document.getElementById("chat-meta");
-  if (((space && ((space.name === space.code)))) && ((!space.mine))) {
+  if ((space && (space.name === space.code)) && (!space.mine)) {
     const live = relaysConnected().length;
     const total = relays.length || BROKERS.length;
     if (!mesh.connected) {
-      metaEl.innerText = (("Still resolving… No relays yet! Wi-Fi may block chat ports! Click to retry! · " + online)) + " online!";
+      metaEl.innerText = ("Still resolving… No relays yet! Wi-Fi may block chat ports! Click to retry! · " + online) + " online!";
     } else {
-      metaEl.innerText = (((((((((("Still resolving… Waiting for host! (" + live)) + "/")) + total)) + " relays)! Click to retry! · ")) + online)) + " online!";
+      metaEl.innerText = ((((("Still resolving… Waiting for host! (" + live) + "/") + total) + " relays)! Click to retry! · ") + online) + " online!";
     }
     metaEl.style.cursor = "pointer";
     metaEl.title = "Retry resolving this Space!";
     metaEl.onclick = () => retryResolving();
   } else {
-    metaEl.innerText = ((((space && space.description)) || "No description!")) + ` · ${online} online!`;
+    metaEl.innerText = (((space && space.description) || "No description!")) + ` · ${online} online!`;
     metaEl.style.cursor = "";
     metaEl.title = "";
     metaEl.onclick = null;
@@ -2994,9 +2995,9 @@ function updateMeta() {
   bar = document.getElementById("members-bar");
   if (names) {
     bar.style.display = "flex";
-    bar.innerHTML = ((((ONLINE_SVG + "<span>")) + esc(names))) + "</span>";
+    bar.innerHTML = ((ONLINE_SVG + "<span>") + esc(names)) + "</span>";
     try {
-      bar.title = (("My relays: " + myRelayHosts().join(", "))) + "!";
+      bar.title = ("My relays: " + myRelayHosts().join(", ")) + "!";
     } catch (__e100) {
       {
         const e = __e100;
@@ -3031,14 +3032,14 @@ function saveHist(code, list) {
     return;
   }
   for (let m of trimmed) {
-    if (((((m && ((m.kind === "file")))) && m.file)) && m.file.data) {
+    if (((m && (m.kind === "file")) && m.file) && m.file.data) {
       m.file = {name: m.file.name, size: m.file.size, type: m.file.type, expired: true};
     }
   }
   if (trySaveHist(code, trimmed)) {
     return;
   }
-  trySaveHist(code, trimmed.filter((m) => (!((m && ((m.kind === "file")))))).slice((-30)));
+  trySaveHist(code, trimmed.filter((m) => (!((m && (m.kind === "file"))))).slice((-30)));
 }
 function trySaveHist(code, list) {
   try {
@@ -3056,7 +3057,7 @@ function trimFilePayloads(trimmed) {
   kept = 0;
   for (let i = trimmed.length - 1; i >= 0; i -= 1) {
     const m = trimmed[i];
-    if (((((m && ((m.kind === "file")))) && m.file)) && m.file.data) {
+    if (((m && (m.kind === "file")) && m.file) && m.file.data) {
       kept += 1;
       if (kept > KEPT_FILE_PAYLOADS) {
         m.file = {name: m.file.name, size: m.file.size, type: m.file.type, expired: true};
@@ -3069,8 +3070,8 @@ function fmtSize(n) {
   if (n < 1024) {
     return n + " B";
   }
-  if (n < ((1024 * 1024))) {
-    return ((n / 1024)).toFixed((((n < 10240)) ? 1 : 0)) + " KB";
+  if (n < (1024 * 1024)) {
+    return ((n / 1024)).toFixed(((n < 10240) ? 1 : 0)) + " KB";
   }
   return ((n / 1048576)).toFixed(1) + " MB";
 }
@@ -3079,7 +3080,7 @@ function renderFileCard(m) {
   f = effectiveFile(m);
   card = document.createElement("div");
   card.className = "file-card";
-  hasData = !((!((((((f.data && ((!f.expired)))) && ((((typeof f.data)) === "string")))) && f.data.startsWith("data:")))));
+  hasData = !(!((((f.data && (!f.expired)) && ((typeof f.data) === "string")) && f.data.startsWith("data:"))));
   if (hasData && /^data:image\//.test(f.data)) {
     const thumb = document.createElement("img");
     thumb.className = "file-thumb";
@@ -3095,7 +3096,7 @@ function renderFileCard(m) {
   info.appendChild(nm);
   sz = document.createElement("div");
   sz.className = "file-size";
-  sz.textContent = fmtSize(f.size) + ((f.type ? ((" · " + String(f.type).slice(0, 80))) : ""));
+  sz.textContent = fmtSize(f.size) + ((f.type ? (" · " + String(f.type).slice(0, 80)) : ""));
   info.appendChild(sz);
   card.appendChild(info);
   if (hasData) {
@@ -3104,7 +3105,7 @@ function renderFileCard(m) {
     a.href = f.data;
     a.download = String((f.name || "download"));
     a.textContent = "Download!";
-    a.title = (("Download " + String((f.name || "file")))) + "!";
+    a.title = ("Download " + String((f.name || "file"))) + "!";
     card.appendChild(a);
   } else {
     const exp = document.createElement("div");
@@ -3119,7 +3120,7 @@ function genMsgId() {
 }
 function shareFile(el) {
   let f, code, reader;
-  f = ((el && el.files)) && el.files[0];
+  f = (el && el.files) && el.files[0];
   if (el) {
     el.value = "";
   }
@@ -3131,19 +3132,19 @@ function shareFile(el) {
     uiSound("error");
     return false;
   }
-  if (((((!me)) || ((!activeCode)))) || ((!mesh.connected))) {
+  if (((!me) || (!activeCode)) || (!mesh.connected)) {
     alert("Join a Space and wait for Live first!");
     uiSound("error");
     return false;
   }
-  if (((f.size > MAX_FILE_BYTES)) || ((f.size <= 0))) {
-    alert((((f.size > MAX_FILE_BYTES)) ? "That file is too big! Keep it under 8 MB!" : "That file looks empty!"));
+  if ((f.size > MAX_FILE_BYTES) || (f.size <= 0)) {
+    alert(((f.size > MAX_FILE_BYTES) ? "That file is too big! Keep it under 8 MB!" : "That file looks empty!"));
     uiSound("error");
     return false;
   }
   code = activeCode;
   reader = new FileReader();
-  const _cbxvd7_21 = () => {
+  function fn_2() {
     let dataUrl;
     dataUrl = String((reader.result || ""));
     if (!dataUrl.startsWith("data:")) {
@@ -3151,19 +3152,19 @@ function shareFile(el) {
       uiSound("error");
       return;
     }
-    if (((!me)) || ((activeCode !== code))) {
+    if ((!me) || (activeCode !== code)) {
       alert("You switched Spaces — pick the file again!");
       uiSound("error");
       return;
     }
     deliverFile({name: String(f.name).slice(0, 120), type: String((f.type || "")).slice(0, 80), size: f.size, dataUrl: dataUrl}, code);
-  };
-  reader.onload = _cbxvd7_21;
-  const _cbxvd7_22 = () => {
+  }
+  reader.onload = fn_2;
+  function fn_3() {
     alert("Could not read that file!");
     uiSound("error");
-  };
-  reader.onerror = _cbxvd7_22;
+  }
+  reader.onerror = fn_3;
   try {
     reader.readAsDataURL(f);
   } catch (__e103) {
@@ -3177,7 +3178,7 @@ function shareFile(el) {
 }
 function shareFolder(el) {
   let files, total, code;
-  files = ((el && el.files)) ? [...el.files] : [];
+  files = (el && el.files) ? [...el.files] : [];
   if (el) {
     el.value = "";
   }
@@ -3189,13 +3190,13 @@ function shareFolder(el) {
     uiSound("error");
     return false;
   }
-  if (((((!me)) || ((!activeCode)))) || ((!mesh.connected))) {
+  if (((!me) || (!activeCode)) || (!mesh.connected)) {
     alert("Join a Space and wait for Live first!");
     uiSound("error");
     return false;
   }
   if (files.length > MAX_ZIP_FILES) {
-    alert(((("That folder has too many files! Keep it under " + MAX_ZIP_FILES)) + "!"));
+    alert((("That folder has too many files! Keep it under " + MAX_ZIP_FILES) + "!"));
     uiSound("error");
     return false;
   }
@@ -3203,16 +3204,16 @@ function shareFolder(el) {
   for (let f of files) {
     total += f.size || 0;
   }
-  if (((total > MAX_FILE_BYTES)) || ((total <= 0))) {
-    alert((((total > MAX_FILE_BYTES)) ? "That folder is too big! Keep it under 8 MB!" : "That folder looks empty!"));
+  if ((total > MAX_FILE_BYTES) || (total <= 0)) {
+    alert(((total > MAX_FILE_BYTES) ? "That folder is too big! Keep it under 8 MB!" : "That folder looks empty!"));
     uiSound("error");
     return false;
   }
   code = activeCode;
   uiSound("open");
-  const _cbxvd7_23 = (items) => {
+  function then_items(items) {
     let entries, root;
-    if (((!me)) || ((activeCode !== code))) {
+    if ((!me) || (activeCode !== code)) {
       alert("You switched Spaces — pick the folder again!");
       uiSound("error");
       return;
@@ -3239,14 +3240,14 @@ function shareFolder(el) {
         return;
       }
     }
-    root = String((((((files[0].webkitRelativePath || files[0].name)) || "folder")).split("/")[0] || "folder")).slice(0, 80);
+    root = String(((((files[0].webkitRelativePath || files[0].name) || "folder")).split("/")[0] || "folder")).slice(0, 80);
     deliverFile({name: (root + ".zip"), type: "application/zip", size: zip.length, dataUrl: ("data:application/zip;base64," + b64encodeBytes(zip))}, code);
-  };
-  const _cbxvd7_24 = () => {
+  }
+  function on_error_2() {
     alert("Could not read that folder!");
     uiSound("error");
-  };
-  Promise.all(files.map((f) => f.arrayBuffer().then((buf) => ({f: f, buf: buf})))).then(_cbxvd7_23).catch(_cbxvd7_24);
+  }
+  Promise.all(files.map((f) => f.arrayBuffer().then((buf) => ({f: f, buf: buf})))).then(then_items).catch(on_error_2);
   return false;
 }
 function singleFileLimit() {
@@ -3267,7 +3268,7 @@ function singleFileLimit() {
   }
 }
 function deliverFile(p, code) {
-  if (((((!me)) || ((!mesh.connected)))) || ((activeCode !== code))) {
+  if (((!me) || (!mesh.connected)) || (activeCode !== code)) {
     alert("Join a Space and wait for Live first!");
     uiSound("error");
     return false;
@@ -3279,8 +3280,8 @@ function deliverFile(p, code) {
       const e = __e106;
     }
   }
-  if (((p.size <= singleFileLimit())) && ((p.dataUrl.length <= MAX_FILE_DATA_CHARS))) {
-    const msg = {v: 1, id: genMsgId(), from: me.clientId, name: me.name, body: ((((((("📎 " + p.name)) + " (")) + fmtSize(p.size))) + ")"), kind: "file", file: {name: p.name, size: p.size, type: p.type, data: p.dataUrl}, at: Date.now()};
+  if ((p.size <= singleFileLimit()) && (p.dataUrl.length <= MAX_FILE_DATA_CHARS)) {
+    const msg = {v: 1, id: genMsgId(), from: me.clientId, name: me.name, body: (((("📎 " + p.name) + " (") + fmtSize(p.size)) + ")"), kind: "file", file: {name: p.name, size: p.size, type: p.type, data: p.dataUrl}, at: Date.now()};
     seenIds.add(msg.id);
     try {
       mesh.publish(topicMsg(code), JSON.stringify(msg), false);
@@ -3317,7 +3318,7 @@ function stashFileBlob(msgId, dataUrl) {
     }
     fileBlobs.set(msgId, dataUrl);
     fileBlobBytes += dataUrl.length;
-    while (((fileBlobBytes > MAX_BLOB_BYTES)) && ((fileBlobs.size > 1))) {
+    while ((fileBlobBytes > MAX_BLOB_BYTES) && (fileBlobs.size > 1)) {
       const oldest = fileBlobs.keys().next().value;
       if (oldest === msgId) {
         break;
@@ -3336,7 +3337,7 @@ function pruneTransferMaps() {
     return;
   }
   for (let [tid, t] of transferByTid) {
-    if (((t.done || t.failed)) && ((transferByTid.size > 120))) {
+    if (((t.done || t.failed)) && (transferByTid.size > 120)) {
       transferByTid.delete(tid);
     }
   }
@@ -3344,7 +3345,7 @@ function pruneTransferMaps() {
 function startChunkedTransfer(p, code) {
   let comma, raw, chunks, transferId, msg, t, hist;
   comma = p.dataUrl.indexOf(",");
-  raw = ((comma >= 0)) ? p.dataUrl.slice((comma + 1)) : "";
+  raw = (comma >= 0) ? p.dataUrl.slice((comma + 1)) : "";
   if (!raw) {
     alert("Could not package that file!");
     uiSound("error");
@@ -3354,7 +3355,7 @@ function startChunkedTransfer(p, code) {
   for (let i = 0; i < raw.length; i += CHUNK_RAW) {
     chunks.push(raw.slice(i, (i + CHUNK_RAW)));
   }
-  if (((!chunks.length)) || ((chunks.length > 400))) {
+  if ((!chunks.length) || (chunks.length > 400)) {
     alert("That file is too big! Keep it under 8 MB!");
     uiSound("error");
     return false;
@@ -3367,7 +3368,7 @@ function startChunkedTransfer(p, code) {
     }
   }
   transferId = genMsgId();
-  msg = {v: 1, id: genMsgId(), from: me.clientId, name: me.name, body: ((((((("📎 " + p.name)) + " (")) + fmtSize(p.size))) + ") — streaming…"), kind: "file", mentions: [], file: {name: p.name, size: p.size, type: p.type, transferId: transferId, chunks: chunks.length, chunked: true}, at: Date.now()};
+  msg = {v: 1, id: genMsgId(), from: me.clientId, name: me.name, body: (((("📎 " + p.name) + " (") + fmtSize(p.size)) + ") — streaming…"), kind: "file", mentions: [], file: {name: p.name, size: p.size, type: p.type, transferId: transferId, chunks: chunks.length, chunked: true}, at: Date.now()};
   t = {msgId: msg.id, code: code, transferId: transferId, name: p.name, size: p.size, type: p.type, total: chunks.length, chunks: chunks, sent: 0, received: null, count: 0, isSender: true, fromId: me.clientId, done: false, failed: false, retries: 0, lastActivity: Date.now(), sendTimer: null, retryTimer: null, msg: msg};
   fileTransfers.set(msg.id, t);
   transferByTid.set(transferId, t);
@@ -3400,7 +3401,7 @@ function pumpSendQueue(t) {
   if (t.sendTimer) {
     return;
   }
-  const _cbxvd7_25 = () => {
+  function every_2() {
     try {
       if (!mesh.connected) {
         return;
@@ -3414,9 +3415,9 @@ function pumpSendQueue(t) {
         return;
       }
       let n = 0;
-      while (((n < CHUNK_PER_TICK)) && ((t.sent < t.total))) {
+      while ((n < CHUNK_PER_TICK) && (t.sent < t.total)) {
         const i = t.sent;
-        mesh.publish(topicMsg(t.code), JSON.stringify({v: 1, id: (((t.transferId + ":")) + i), from: me.clientId, name: me.name, kind: "file-chunk", chunk: {t: t.transferId, i: i, d: t.chunks[i]}}), false);
+        mesh.publish(topicMsg(t.code), JSON.stringify({v: 1, id: ((t.transferId + ":") + i), from: me.clientId, name: me.name, kind: "file-chunk", chunk: {t: t.transferId, i: i, d: t.chunks[i]}}), false);
         t.sent += 1;
         n += 1;
       }
@@ -3430,10 +3431,10 @@ function pumpSendQueue(t) {
         if (sentChunkCache.size > 5) {
           sentChunkCache.delete(sentChunkCache.keys().next().value);
         }
-        const _cbxvd7_26 = () => {
+        function later_5() {
           sentChunkCache.delete(t.transferId);
-        };
-        setTimeout(_cbxvd7_26, SEND_CACHE_MS);
+        }
+        setTimeout(later_5, SEND_CACHE_MS);
         t.chunks = null;
         refreshFileSlot(t.msgId);
         uiSound("success");
@@ -3448,8 +3449,8 @@ function pumpSendQueue(t) {
         uiSound("error");
       }
     }
-  };
-  t.sendTimer = setInterval(_cbxvd7_25, PUMP_MS);
+  }
+  t.sendTimer = setInterval(every_2, PUMP_MS);
 }
 function registerIncomingTransfer(code, m) {
   let f, total, size, tid, t, orph;
@@ -3460,7 +3461,7 @@ function registerIncomingTransfer(code, m) {
   total = parseInt(f.chunks, 10) || 0;
   size = Math.max(0, (parseInt(f.size, 10) || 0));
   tid = String((f.transferId || ""));
-  if (((((((!tid)) || ((total < 1)))) || ((total > 400)))) || ((size > MAX_FILE_BYTES))) {
+  if ((((!tid) || (total < 1)) || (total > 400)) || (size > MAX_FILE_BYTES)) {
     m.file = {name: f.name, size: f.size, type: f.type, expired: true};
     return;
   }
@@ -3472,7 +3473,7 @@ function registerIncomingTransfer(code, m) {
   if (orph) {
     try {
       for (let [i, d] of orph.map) {
-        if (((((((i >= 0)) && ((i < total)))) && ((((typeof d)) === "string")))) && ((!t.received[i]))) {
+        if ((((i >= 0) && (i < total)) && ((typeof d) === "string")) && (!t.received[i])) {
           t.received[i] = d;
           t.count += 1;
         }
@@ -3492,16 +3493,16 @@ function registerIncomingTransfer(code, m) {
 }
 function onFileChunk(code, m) {
   let c, tid, idx, t;
-  c = ((m.chunk && ((((typeof m.chunk)) === "object")))) ? m.chunk : null;
-  if (((!c)) || ((((typeof c.d)) !== "string"))) {
+  c = (m.chunk && ((typeof m.chunk) === "object")) ? m.chunk : null;
+  if ((!c) || ((typeof c.d) !== "string")) {
     return;
   }
   tid = String((c.t || "")).slice(0, 64);
   idx = parseInt(c.i, 10);
-  if (((!tid)) || ((!((idx >= 0))))) {
+  if ((!tid) || (!(idx >= 0))) {
     return;
   }
-  if (me && ((m.from === me.clientId))) {
+  if (me && (m.from === me.clientId)) {
     return;
   }
   t = transferByTid.get(tid);
@@ -3519,10 +3520,10 @@ function onFileChunk(code, m) {
     }
     return;
   }
-  if (((((((t.done || t.failed)) || t.isSender)) || ((t.code !== code)))) || ((m.from !== t.fromId))) {
+  if ((((t.done || t.failed) || t.isSender) || (t.code !== code)) || (m.from !== t.fromId)) {
     return;
   }
-  if (((idx >= t.total)) || t.received[idx]) {
+  if ((idx >= t.total) || t.received[idx]) {
     return;
   }
   t.received[idx] = c.d;
@@ -3535,18 +3536,18 @@ function onFileChunk(code, m) {
 }
 function onFileRetry(code, m) {
   let r, cache, missing;
-  r = ((m.retry && ((((typeof m.retry)) === "object")))) ? m.retry : null;
+  r = (m.retry && ((typeof m.retry) === "object")) ? m.retry : null;
   if (!r) {
     return;
   }
   cache = sentChunkCache.get(String((r.t || "")));
-  if (((((!cache)) || ((!mesh.connected)))) || ((!me))) {
+  if (((!cache) || (!mesh.connected)) || (!me)) {
     return;
   }
-  missing = ((Array.isArray(r.missing) ? r.missing : [])).filter((i) => (((Number.isInteger(i) && ((i >= 0)))) && ((i < cache.chunks.length)))).slice(0, 500);
+  missing = ((Array.isArray(r.missing) ? r.missing : [])).filter((i) => ((Number.isInteger(i) && (i >= 0)) && (i < cache.chunks.length))).slice(0, 500);
   for (let i of missing) {
     try {
-      mesh.publish(topicMsg(code), JSON.stringify({v: 1, id: (((r.t + ":")) + i), from: me.clientId, name: me.name, kind: "file-chunk", chunk: {t: r.t, i: i, d: cache.chunks[i]}}), false);
+      mesh.publish(topicMsg(code), JSON.stringify({v: 1, id: ((r.t + ":") + i), from: me.clientId, name: me.name, kind: "file-chunk", chunk: {t: r.t, i: i, d: cache.chunks[i]}}), false);
     } catch (__e113) {
       {
         const e = __e113;
@@ -3567,7 +3568,7 @@ function scheduleRetryCheck(t) {
 }
 function checkTransfer(t) {
   let missing;
-  if (((((!t)) || t.done)) || t.failed) {
+  if (((!t) || t.done) || t.failed) {
     return;
   }
   missing = [];
@@ -3603,7 +3604,7 @@ function completeTransfer(t) {
     return;
   }
   try {
-    stashFileBlob(t.msgId, ((((("data:" + ((t.type || "application/octet-stream")))) + ";base64,")) + t.received.join("")));
+    stashFileBlob(t.msgId, ((("data:" + ((t.type || "application/octet-stream"))) + ";base64,") + t.received.join("")));
   } catch (__e116) {
     {
       const e = __e116;
@@ -3629,9 +3630,9 @@ function completeTransfer(t) {
 }
 function effectiveFile(m) {
   let base;
-  base = ((m && m.file)) || {};
+  base = (m && m.file) || {};
   try {
-    if (((m && m.id)) && fileBlobs.has(m.id)) {
+    if ((m && m.id) && fileBlobs.has(m.id)) {
       const d = fileBlobs.get(m.id);
       fileBlobs.delete(m.id);
       fileBlobs.set(m.id, d);
@@ -3646,8 +3647,8 @@ function effectiveFile(m) {
 }
 function buildFileContent(m) {
   let t;
-  t = ((m && m.id)) && fileTransfers.get(m.id);
-  if (((t && ((!t.done)))) && ((!t.failed))) {
+  t = (m && m.id) && fileTransfers.get(m.id);
+  if ((t && (!t.done)) && (!t.failed)) {
     return buildFileProgress(t);
   }
   if (t && t.failed) {
@@ -3665,10 +3666,10 @@ function buildFileProgress(t) {
   nm.className = "file-name";
   nm.textContent = String((t.name || "file"));
   info.appendChild(nm);
-  pct = ((t.total > 0)) ? Math.round((((((t.isSender ? t.sent : t.count)) / t.total)) * 100)) : 0;
+  pct = (t.total > 0) ? Math.round(((((t.isSender ? t.sent : t.count)) / t.total) * 100)) : 0;
   label = document.createElement("div");
   label.className = "file-progress-label";
-  label.textContent = t.failed ? "Transfer failed — ask the sender to resend!" : ((((((t.isSender ? "Sending… " : "Receiving… ")) + pct)) + "%"));
+  label.textContent = t.failed ? "Transfer failed — ask the sender to resend!" : ((((t.isSender ? "Sending… " : "Receiving… ")) + pct) + "%");
   info.appendChild(label);
   track = document.createElement("div");
   track.className = "file-progress-track";
@@ -3683,18 +3684,18 @@ function buildFileProgress(t) {
 function refreshFileSlot(msgId) {
   try {
     const t = fileTransfers.get(msgId);
-    if (((!t)) || ((!t.msg))) {
+    if ((!t) || (!t.msg)) {
       return;
     }
     const box = document.getElementById("messages");
     if (!box) {
       return;
     }
-    const slot = box.querySelector(((("[data-fslot=\"" + msgId)) + "\"]"));
+    const slot = box.querySelector((("[data-fslot=\"" + msgId) + "\"]"));
     if (!slot) {
       return;
     }
-    const nearBottom = ((((box.scrollHeight - box.scrollTop)) - box.clientHeight)) < 120;
+    const nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120;
     slot.replaceChildren(buildFileContent(t.msg));
     if (nearBottom) {
       box.scrollTop = box.scrollHeight;
@@ -3705,7 +3706,7 @@ function refreshFileSlot(msgId) {
     }
   }
 }
-const _cbxvd7_27 = () => {
+function fn_4() {
   let tab;
   tab = new Uint32Array(256);
   for (let n = 0; n < 256; n += 1) {
@@ -3716,18 +3717,18 @@ const _cbxvd7_27 = () => {
     tab[n] = c >>> 0;
   }
   return tab;
-};
-_zipCrcTable = _cbxvd7_27();
+}
+_zipCrcTable = fn_4();
 function zipCrc32(bytes) {
   let c;
   c = 0xFFFFFFFF;
   for (let i = 0; i < bytes.length; i += 1) {
-    c = _zipCrcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    c = _zipCrcTable[(((c ^ bytes[i])) & 0xFF)] ^ (c >>> 8);
   }
-  return (c ^ 0xFFFFFFFF) >>> 0;
+  return ((c ^ 0xFFFFFFFF)) >>> 0;
 }
 function cleanZipPath(p) {
-  return String((p || "")).split("/").filter((seg) => (((seg && ((seg !== ".")))) && ((seg !== "..")))).join("/").slice(0, 500);
+  return String((p || "")).split("/").filter((seg) => ((seg && (seg !== ".")) && (seg !== ".."))).join("/").slice(0, 500);
 }
 function b64encodeBytes(bytes) {
   let s, STEP;
@@ -3739,22 +3740,20 @@ function b64encodeBytes(bytes) {
   return btoa(s);
 }
 function buildStoredZip(entries) {
-  let enc, w16, w32, locals, centrals, offset, centralParts, cdSize, end, all, total, out, o;
+  let enc, locals, centrals, offset, centralParts, cdSize, end, all, total, out, o;
   enc = new TextEncoder();
-  const _cbxvd7_28 = (v) => {
+  function w16(v) {
     let b;
     b = new Uint8Array(2);
     new DataView(b.buffer).setUint16(0, v, true);
     return b;
-  };
-  w16 = _cbxvd7_28;
-  const _cbxvd7_29 = (v) => {
+  }
+  function w32(v) {
     let b;
     b = new Uint8Array(4);
-    new DataView(b.buffer).setUint32(0, v >>> 0, true);
+    new DataView(b.buffer).setUint32(0, (v >>> 0), true);
     return b;
-  };
-  w32 = _cbxvd7_29;
+  }
   locals = [];
   centrals = [];
   offset = 0;
@@ -3763,8 +3762,8 @@ function buildStoredZip(entries) {
     const data = e.data;
     const crc = zipCrc32(data);
     const d = new Date((e.time || Date.now()));
-    const time = ((((((d.getHours() << 11)) | ((d.getMinutes() << 5)))) | ((d.getSeconds() >> 1)))) & 0xFFFF;
-    const date = ((((((((d.getFullYear() - 1980)) << 9)) | ((((d.getMonth() + 1)) << 5)))) | d.getDate())) & 0xFFFF;
+    const time = ((((d.getHours() << 11) | (d.getMinutes() << 5)) | (d.getSeconds() >> 1))) & 0xFFFF;
+    const date = (((((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5)) | d.getDate())) & 0xFFFF;
     const lh = [w32(0x04034b50), w16(20), w16(0x0800), w16(0), w16(time), w16(date), w32(crc), w32(data.length), w32(data.length), w16(nameB.length), w16(0), nameB, data];
     const lhSize = lh.reduce((n, p) => (n + p.length), 0);
     locals.push(...lh);
@@ -3813,7 +3812,7 @@ function renumberMessages() {
     let n = 0;
     for (let el of box.children) {
       try {
-        if (((!el.dataset)) || ((!el.dataset.mid))) {
+        if ((!el.dataset) || (!el.dataset.mid)) {
           continue;
         }
         n += 1;
@@ -3832,7 +3831,7 @@ function renumberMessages() {
           el.prepend(badge);
         }
         badge.textContent = "#" + n;
-        badge.title = (((((("Message " + n)) + "! Try /delete ")) + n)) + "!";
+        badge.title = ((("Message " + n) + "! Try /delete ") + n) + "!";
       } catch (__e122) {
         {
           const e = __e122;
@@ -3858,7 +3857,7 @@ function kdBody(raw) {
   let text;
   text = String((raw ?? ""));
   try {
-    if (((typeof kdRender)) === "function") {
+    if ((typeof kdRender) === "function") {
       return kdRender(text);
     }
   } catch (__e124) {
@@ -3882,14 +3881,14 @@ function renderMessage(m) {
   }
   if (m.kind === "sys") {
     div.className = "msg sys";
-    div.textContent = String((((m.text || m.body)) || ""));
+    div.textContent = String(((m.text || m.body) || ""));
     return div;
   }
   if (m.kind === "warn") {
     div.className = "msg warn";
     const head = document.createElement("div");
     head.className = "warn-head";
-    head.textContent = (("⚠️ Warning from " + ((m.warnFrom || m.name)))) + " — only you can see this!";
+    head.textContent = ("⚠️ Warning from " + ((m.warnFrom || m.name))) + " — only you can see this!";
     const bodyEl = document.createElement("div");
     bodyEl.className = "warn-body";
     bodyEl.innerHTML = highlightMentionsInHtml(kdBody(m.body), m);
@@ -3897,8 +3896,8 @@ function renderMessage(m) {
     div.appendChild(bodyEl);
     return div;
   }
-  div.className = "msg" + ((((me && ((m.from === me.clientId)))) ? " me" : ""));
-  if (((m.tone && ((m.tone !== "white")))) && ["teal", "amber", "crimson"].includes(m.tone)) {
+  div.className = "msg" + (((me && (m.from === me.clientId)) ? " me" : ""));
+  if ((m.tone && (m.tone !== "white")) && ["teal", "amber", "crimson"].includes(m.tone)) {
     div.classList.add(("tone-" + m.tone));
   }
   if (isMentioned(m)) {
@@ -3908,7 +3907,7 @@ function renderMessage(m) {
   if (m.subject) {
     div.innerHTML += `<br><span class="post-subject">${esc(String(m.subject).slice(0, 120))}</span>`;
   }
-  if (((m.kind === "file")) && m.file) {
+  if ((m.kind === "file") && m.file) {
     div.appendChild(document.createElement("br"));
     const slot = document.createElement("div");
     slot.className = "file-slot";
@@ -3929,7 +3928,7 @@ function renderMessage(m) {
 function showMessage(m, forceScroll) {
   let box, nearBottom;
   box = document.getElementById("messages");
-  nearBottom = ((((box.scrollHeight - box.scrollTop)) - box.clientHeight)) < 120;
+  nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120;
   box.appendChild(renderMessage(m));
   if (forceScroll || nearBottom) {
     box.scrollTop = box.scrollHeight;
@@ -3953,7 +3952,7 @@ function onChatMessage(code, payload) {
       return;
     }
   }
-  if (((((((!m)) || ((m.v !== 1)))) || ((!m.id)))) || ((!m.from))) {
+  if ((((!m) || (m.v !== 1)) || (!m.id)) || (!m.from)) {
     return;
   }
   if (m.kind === "file-chunk") {
@@ -3979,7 +3978,12 @@ function onChatMessage(code, payload) {
     return;
   }
   m.body = String(m.body).slice(0, 2000);
-  { const sp = spaces.find(x => x.code === code); if (sp && sp.owner && !isStaffId(code, m.from)) return; }
+  {
+    const sp = spaces.find((x) => (x.code === code));
+    if ((sp && sp.owner) && (!isStaffId(code, m.from))) {
+      return;
+    }
+  }
   if (blockedMessage(code, m)) {
     return;
   }
@@ -3987,20 +3991,20 @@ function onChatMessage(code, payload) {
     m.mentions = [];
   }
   if (m.kind === "file") {
-    const f = ((m.file && ((((typeof m.file)) === "object")))) ? m.file : null;
+    const f = (m.file && ((typeof m.file) === "object")) ? m.file : null;
     if (!f) {
       return;
     }
     if (f.chunked) {
       m.file = {name: String((f.name || "file")).slice(0, 120), size: f.size, type: String((f.type || "")).slice(0, 80), transferId: String((f.transferId || "")).slice(0, 64), chunks: (parseInt(f.chunks, 10) || 0), chunked: true};
-    } else if (((((((typeof f.data)) !== "string")) || ((!f.data.startsWith("data:"))))) || ((f.data.length > MAX_FILE_DATA_CHARS))) {
+    } else if ((((typeof f.data) !== "string") || (!f.data.startsWith("data:"))) || (f.data.length > MAX_FILE_DATA_CHARS)) {
       m.file = {name: String((f.name || "file")).slice(0, 120), size: f.size, type: String((f.type || "")).slice(0, 80), expired: true};
     } else {
       m.file = {name: String((f.name || "file")).slice(0, 120), size: f.size, type: String((f.type || "")).slice(0, 80), data: f.data};
     }
   }
   rememberUser(m.name, m.from);
-  if (((((((((m.kind === "file")) && m.file)) && m.file.chunked)) && me)) && ((m.from !== me.clientId))) {
+  if (((((m.kind === "file") && m.file) && m.file.chunked) && me) && (m.from !== me.clientId)) {
     registerIncomingTransfer(code, m);
   }
   mentioned = isMentioned(m);
@@ -4008,10 +4012,10 @@ function onChatMessage(code, payload) {
   bannedHere = isBanned(code);
   if (viewing) {
     showMessage(m);
-    if (((!me)) || ((m.from !== me.clientId))) {
+    if ((!me) || (m.from !== me.clientId)) {
       uiSound((mentioned ? "mention" : "receive"));
     }
-  } else if (mentioned && ((!bannedHere))) {
+  } else if (mentioned && (!bannedHere)) {
     bumpMentionBadge(code);
     uiSound("mention");
   }
@@ -4030,11 +4034,11 @@ function onDirMessage(code, payload) {
       return;
     }
   }
-  if (((!d)) || ((!d.name))) {
+  if ((!d) || (!d.name)) {
     return;
   }
   s = spaces.find((x) => (x.code === code));
-  if (s && ((!s.mine))) {
+  if (s && (!s.mine)) {
     s.name = String(d.name).slice(0, 40);
     s.description = String((d.description || "")).slice(0, 200);
     if (d.owner) {
@@ -4075,7 +4079,7 @@ function onPresenceMessage(clientId, payload) {
     return;
   }
   peerRelays = Array.isArray(p.relays) ? p.relays.map((r) => String(r).slice(0, 40)).slice(0, 6) : [];
-  if (me && ((clientId === me.clientId))) {
+  if (me && (clientId === me.clientId)) {
     if (p.online === false) {
       members.delete(clientId);
     } else {
@@ -4103,7 +4107,7 @@ function sweepPresence() {
   now = Date.now();
   changed = false;
   for (let [id, m] of members) {
-    if (((now - m.at)) > PRESENCE_TTL) {
+    if ((now - m.at) > PRESENCE_TTL) {
       members.delete(id);
       changed = true;
     }
@@ -4124,7 +4128,7 @@ function myRelayHosts() {
   }
 }
 function heartbeat() {
-  if (((((!mesh.connected)) || ((!activeCode)))) || ((!me))) {
+  if (((!mesh.connected) || (!activeCode)) || (!me)) {
     return;
   }
   mesh.publish(topicPresence(activeCode, me.clientId), JSON.stringify({v: 1, id: genMsgId(), name: me.name, at: Date.now(), online: true, relays: myRelayHosts()}), true);
@@ -4140,7 +4144,7 @@ OUTBOX_MAX = 20;
 function loadOutbox() {
   let o;
   o = storeGet("antimony_outbox", {});
-  return ((((o && ((((typeof o)) === "object")))) && ((!Array.isArray(o))))) ? o : {};
+  return ((o && ((typeof o) === "object")) && (!Array.isArray(o))) ? o : {};
 }
 function saveOutbox(o) {
   storeSet("antimony_outbox", o);
@@ -4148,7 +4152,7 @@ function saveOutbox(o) {
 function outboxCount(code) {
   try {
     const o = loadOutbox();
-    return ((o && Array.isArray(o[code]))) ? o[code].length : 0;
+    return (o && Array.isArray(o[code])) ? o[code].length : 0;
   } catch (__e134) {
     {
       const e = __e134;
@@ -4162,7 +4166,7 @@ function queueMessage(code, body, mentions, extra) {
   if (!Array.isArray(o[code])) {
     o[code] = [];
   }
-  o[code].push({body: String(body).slice(0, 2000), mentions: ((mentions || [])).slice(0, 20), subject: (((extra && extra.subject)) ? String(extra.subject).slice(0, 120) : ""), tone: (((extra && extra.tone)) ? cleanTone(extra.tone) : "white"), at: Date.now()});
+  o[code].push({body: String(body).slice(0, 2000), mentions: ((mentions || [])).slice(0, 20), subject: ((extra && extra.subject) ? String(extra.subject).slice(0, 120) : ""), tone: ((extra && extra.tone) ? cleanTone(extra.tone) : "white"), at: Date.now()});
   while (o[code].length > OUTBOX_MAX) {
     o[code].shift();
   }
@@ -4170,7 +4174,7 @@ function queueMessage(code, body, mentions, extra) {
 }
 function flushOutbox() {
   let o, codes, sent;
-  if (((!me)) || ((!mesh.connected))) {
+  if ((!me) || (!mesh.connected)) {
     return false;
   }
   o = loadOutbox();
@@ -4181,11 +4185,11 @@ function flushOutbox() {
   sent = 0;
   for (let code of codes) {
     const list = o[code];
-    if (((!Array.isArray(list))) || ((!list.length))) {
+    if ((!Array.isArray(list)) || (!list.length)) {
       delete o[code];
       continue;
     }
-    if (isBanned(code) || ((!spaces.some((s) => (s.code === code))))) {
+    if (isBanned(code) || (!spaces.some((s) => (s.code === code)))) {
       delete o[code];
       continue;
     }
@@ -4235,7 +4239,7 @@ function setConn(on, label) {
   let dot, lab;
   dot = document.getElementById("conn-dot");
   if (dot) {
-    dot.classList.toggle("on", (!((!on))));
+    dot.classList.toggle("on", (!(!on)));
     dot.style.cursor = "pointer";
     dot.title = "Connection! Click to retry!";
     dot.onclick = () => reconnectNow();
@@ -4264,7 +4268,7 @@ function relaysConnected() {
 function preferredRelay() {
   for (let url of BROKERS) {
     const e = relays.find((r) => (r.url === url));
-    if (((e && e.mqtt)) && e.mqtt.connected) {
+    if ((e && e.mqtt) && e.mqtt.connected) {
       return e;
     }
   }
@@ -4314,7 +4318,7 @@ const mesh = {
 function syncSubscription() {
   let p;
   p = preferredRelay();
-  if (((!p)) || ((!wantedSubs.size))) {
+  if ((!p) || (!wantedSubs.size)) {
     return;
   }
   try {
@@ -4348,7 +4352,7 @@ function meshRoute(topic, payload, fromEntry) {
   }
   if (topic === topicDir(activeCode)) {
     onDirMessage(activeCode, payload);
-  } else if (topic.startsWith((((((ROOT + "/presence/")) + activeCode)) + "/"))) {
+  } else if (topic.startsWith((((ROOT + "/presence/") + activeCode) + "/"))) {
     onPresenceMessage(topic.split("/").pop(), payload);
   }
 }
@@ -4371,10 +4375,10 @@ function bridgePacket(topic, payload, fromEntry, retain) {
         return;
       }
     }
-    if (((((!m)) || ((((typeof m)) !== "object")))) || m.b) {
+    if (((!m) || ((typeof m) !== "object")) || m.b) {
       return;
     }
-    if (((m.kind === "file-chunk")) || ((m.kind === "file-retry"))) {
+    if ((m.kind === "file-chunk") || (m.kind === "file-retry")) {
       return;
     }
     if (m.file && m.file.chunked) {
@@ -4384,7 +4388,7 @@ function bridgePacket(topic, payload, fromEntry, retain) {
     if (isDir) {
       const code = topic.slice(((ROOT + "/dir/")).length);
       const now = Date.now();
-      if (bridgedDirAt[code] && ((((now - bridgedDirAt[code])) < 5000))) {
+      if (bridgedDirAt[code] && ((now - bridgedDirAt[code]) < 5000)) {
         return;
       }
       bridgedDirAt[code] = now;
@@ -4392,7 +4396,7 @@ function bridgePacket(topic, payload, fromEntry, retain) {
         return;
       }
     } else {
-      if (((!m.id)) || ((m.v !== 1))) {
+      if ((!m.id) || (m.v !== 1)) {
         return;
       }
       if (bridgedIds.has(m.id)) {
@@ -4406,11 +4410,11 @@ function bridgePacket(topic, payload, fromEntry, retain) {
     m.b = 1;
     const out = JSON.stringify(m);
     for (let r of relaysConnected()) {
-      if (fromEntry && ((r === fromEntry))) {
+      if (fromEntry && (r === fromEntry)) {
         continue;
       }
       try {
-        r.mqtt.publish(topic, out, (!((!retain))));
+        r.mqtt.publish(topic, out, (!(!retain)));
       } catch (__e140) {
         {
           const e = __e140;
@@ -4430,22 +4434,22 @@ function refreshConn() {
   live = relaysConnected();
   if (p) {
     const central = p.url === BROKERS[0];
-    setConn(true, ((("Live! via " + p.host)) + ((central ? " (central)!" : " (backup)!"))));
+    setConn(true, (("Live! via " + p.host) + ((central ? " (central)!" : " (backup)!"))));
     try {
       const lab = document.getElementById("conn-label");
       if (lab) {
-        lab.title = (((("Relay: " + p.host)) + ((central ? " (central meeting point)!" : " (backup — central unreachable)!")))) + " Click to reconnect!";
+        lab.title = (("Relay: " + p.host) + ((central ? " (central meeting point)!" : " (backup — central unreachable)!"))) + " Click to reconnect!";
       }
       const dot = document.getElementById("conn-dot");
       if (dot) {
-        dot.title = (("Connected via " + p.host)) + "! Click to reconnect!";
+        dot.title = ("Connected via " + p.host) + "! Click to reconnect!";
       }
     } catch (__e142) {
       {
         const e = __e142;
       }
     }
-  } else if (((((typeof navigator)) !== "undefined")) && ((!navigator.onLine))) {
+  } else if (((typeof navigator) !== "undefined") && (!navigator.onLine)) {
     setConn(false, "Offline! Check Wi-Fi!");
   } else {
     setConn(false, (meshWon ? "Retrying… Tap to retry!" : "Connecting…"));
@@ -4457,7 +4461,7 @@ function refreshConn() {
     if (was && cur) {
       try {
         const old = relays.find((r) => (r.url === was));
-        if (((old && old.mqtt)) && old.mqtt.connected) {
+        if ((old && old.mqtt) && old.mqtt.connected) {
           old.mqtt.unsubscribe([...wantedSubs]);
         }
       } catch (__e143) {
@@ -4495,11 +4499,11 @@ function refreshConn() {
           const e = __e147;
         }
       }
-      if (((((activeCode && was)) && cur)) && ((was !== cur))) {
+      if (((activeCode && was) && cur) && (was !== cur)) {
         const central = BROKERS[0];
-        if (((was === central)) && ((cur !== central))) {
+        if ((was === central) && (cur !== central)) {
           showLocalNotice("Central relay lost! On backup — far-away users may not see you until it returns!");
-        } else if (((was !== central)) && ((cur === central))) {
+        } else if ((was !== central) && (cur === central)) {
           showLocalNotice("Back on the central relay! Everyone can reach you again!");
         }
       }
@@ -4520,11 +4524,11 @@ function publishAllMyDirs() {
     return;
   }
   for (let s of spaces) {
-    if (((((((!s)) || ((!s.mine)))) || ((!s.name)))) || ((s.name === s.code))) {
+    if ((((!s) || (!s.mine)) || (!s.name)) || (s.name === s.code)) {
       continue;
     }
     try {
-      mesh.publish((((ROOT + "/dir/")) + s.code), JSON.stringify({name: s.name, description: (s.description || ""), at: Date.now(), owner: me.clientId, ownerName: me.name}), true);
+      mesh.publish(((ROOT + "/dir/") + s.code), JSON.stringify({name: s.name, description: (s.description || ""), at: Date.now(), owner: me.clientId, ownerName: me.name}), true);
     } catch (__e149) {
       {
         const e = __e149;
@@ -4536,16 +4540,16 @@ function publishAllMyDirs() {
 gossipAt = 0;
 function gossipKnownDirs() {
   let now;
-  if (((!me)) || ((!mesh.connected))) {
+  if ((!me) || (!mesh.connected)) {
     return;
   }
   now = Date.now();
-  if (((now - gossipAt)) < 30000) {
+  if ((now - gossipAt) < 30000) {
     return;
   }
   gossipAt = now;
   for (let s of spaces) {
-    if (((((!s)) || ((!s.name)))) || ((s.name === s.code))) {
+    if (((!s) || (!s.name)) || (s.name === s.code)) {
       continue;
     }
     try {
@@ -4559,7 +4563,7 @@ function gossipKnownDirs() {
       } else {
         continue;
       }
-      mesh.publish((((ROOT + "/dir/")) + s.code), JSON.stringify(payload), true);
+      mesh.publish(((ROOT + "/dir/") + s.code), JSON.stringify(payload), true);
     } catch (__e150) {
       {
         const e = __e150;
@@ -4569,11 +4573,11 @@ function gossipKnownDirs() {
 }
 function nudgeUnresolvedDir() {
   try {
-    if (((!me)) || ((!activeCode))) {
+    if ((!me) || (!activeCode)) {
       return;
     }
     const s = spaces.find((x) => (x.code === activeCode));
-    if (((!s)) || ((s.name !== s.code))) {
+    if ((!s) || (s.name !== s.code)) {
       return;
     }
     if (mesh.connected) {
@@ -4598,9 +4602,9 @@ function watchResolving(code) {
       const e = __e152;
     }
   }
-  const _cbxvd7_30 = () => {
+  function later_6() {
     try {
-      if (((activeCode !== code)) || ((!isUnresolved(code)))) {
+      if ((activeCode !== code) || (!isUnresolved(code))) {
         return;
       }
       if (!mesh.connected) {
@@ -4608,7 +4612,7 @@ function watchResolving(code) {
       } else {
         const live = relaysConnected().length;
         const total = relays.length || BROKERS.length;
-        showLocalNotice(((((((("Still resolving… Connected (" + live)) + "/")) + total)) + " relays) but no host card yet! Wrong code, or owner offline on a different relay! Retrying automatically — click the status above to retry now!"));
+        showLocalNotice((((("Still resolving… Connected (" + live) + "/") + total) + " relays) but no host card yet! Wrong code, or owner offline on a different relay! Retrying automatically — click the status above to retry now!"));
         mesh.subscribe(topicDir(code));
       }
       uiSound("error");
@@ -4617,8 +4621,8 @@ function watchResolving(code) {
         const e = __e153;
       }
     }
-  };
-  resolveTimer = setTimeout(_cbxvd7_30, 8000);
+  }
+  resolveTimer = setTimeout(later_6, 8000);
 }
 function retryResolving() {
   try {
@@ -4642,7 +4646,7 @@ function relayBackoffMs(entry) {
   let fails, base;
   fails = Math.max(0, (entry.failCount || 0));
   base = Math.min(30000, (2500 * Math.pow(2, Math.min(fails, 4))));
-  return Math.round((base + ((Math.random() * 1000))));
+  return Math.round((base + (Math.random() * 1000)));
 }
 function scheduleRelayRetry(entry) {
   let wait;
@@ -4659,12 +4663,12 @@ function scheduleRelayRetry(entry) {
   entry.failCount = ((entry.failCount || 0)) + 1;
   wait = relayBackoffMs(entry);
   entry.nextRetryAt = Date.now() + wait;
-  const _cbxvd7_31 = () => {
+  function later_7() {
     if (me) {
       dialRelay(entry);
     }
-  };
-  entry.retryTimer = setTimeout(_cbxvd7_31, wait);
+  }
+  entry.retryTimer = setTimeout(later_7, wait);
   refreshConn();
 }
 function reconnectNow() {
@@ -4673,7 +4677,7 @@ function reconnectNow() {
     if (!me) {
       return false;
     }
-    if (((((typeof navigator)) !== "undefined")) && ((!navigator.onLine))) {
+    if (((typeof navigator) !== "undefined") && (!navigator.onLine)) {
       showLocalNotice("You look offline! Check Wi-Fi, then click to retry!");
       return false;
     }
@@ -4716,9 +4720,9 @@ function reconnectNow() {
       }
     }
     if (activeCode) {
-      showLocalNotice((redialed ? (((("Reconnecting " + redialed)) + " relay(s)! Hang tight!")) : "Already live! Re-asking for updates!"));
+      showLocalNotice((redialed ? (("Reconnecting " + redialed) + " relay(s)! Hang tight!") : "Already live! Re-asking for updates!"));
     } else if (redialed) {
-      showLocalNotice(((("Reconnecting " + redialed)) + " relay(s)! Hang tight!"));
+      showLocalNotice((("Reconnecting " + redialed) + " relay(s)! Hang tight!"));
     }
   } catch (__e160) {
     {
@@ -4734,7 +4738,7 @@ function wireNetListeners() {
   }
   netListenersWired = true;
   try {
-    const _cbxvd7_32 = () => {
+    function on_online() {
       try {
         showLocalNotice("Back online! Reconnecting!");
         reconnectNow();
@@ -4743,9 +4747,9 @@ function wireNetListeners() {
           const e = __e161;
         }
       }
-    };
-    window.addEventListener("online", _cbxvd7_32);
-    const _cbxvd7_33 = () => {
+    }
+    window.addEventListener("online", on_online);
+    function on_offline() {
       try {
         setConn(false, "Offline! Check Wi-Fi!");
         if (activeCode) {
@@ -4756,11 +4760,11 @@ function wireNetListeners() {
           const e = __e162;
         }
       }
-    };
-    window.addEventListener("offline", _cbxvd7_33);
-    const _cbxvd7_34 = () => {
+    }
+    window.addEventListener("offline", on_offline);
+    function on_visibilitychange() {
       try {
-        if (((document.visibilityState !== "visible")) || ((!me))) {
+        if ((document.visibilityState !== "visible") || (!me)) {
           return;
         }
         heartbeat();
@@ -4781,8 +4785,8 @@ function wireNetListeners() {
           const e = __e163;
         }
       }
-    };
-    document.addEventListener("visibilitychange", _cbxvd7_34);
+    }
+    document.addEventListener("visibilitychange", on_visibilitychange);
   } catch (__e164) {
     {
       const e = __e164;
@@ -4813,7 +4817,7 @@ function dialRelay(entry) {
   entry.mqtt = null;
   clientId = "ph_x";
   try {
-    clientId = ((me.clientId + "_")) + Date.now().toString(36);
+    clientId = (me.clientId + "_") + Date.now().toString(36);
   } catch (__e167) {
     {
       const e = __e167;
@@ -4831,7 +4835,7 @@ function dialRelay(entry) {
   }
   entry.mqtt = m;
   done = false;
-  const _cbxvd7_35 = () => {
+  function later_8() {
     if (done) {
       return;
     }
@@ -4848,11 +4852,11 @@ function dialRelay(entry) {
     }
     scheduleRelayRetry(entry);
     refreshConn();
-  };
-  failTimer = setTimeout(_cbxvd7_35, 7000);
-  const _cbxvd7_36 = () => {
+  }
+  failTimer = setTimeout(later_8, 7000);
+  function fn_5() {
     let first;
-    if (((done || ((entry.mqtt !== m)))) || ((!me))) {
+    if ((done || (entry.mqtt !== m)) || (!me)) {
       return;
     }
     done = true;
@@ -4871,18 +4875,18 @@ function dialRelay(entry) {
       }
     }
     m.onmessage = (t, p) => meshRoute(t, p, entry);
-    const _cbxvd7_37 = () => {
+    function fn_6() {
       if (entry.mqtt !== m) {
         return;
       }
       entry.mqtt = null;
       refreshConn();
       scheduleRelayRetry(entry);
-    };
-    m.onclose = _cbxvd7_37;
-    const _cbxvd7_38 = () => {
-    };
-    m.onerror = _cbxvd7_38;
+    }
+    m.onclose = fn_6;
+    function fn_7() {
+    }
+    m.onerror = fn_7;
     try {
       const subs = [...wantedSubs];
       if (subs.length) {
@@ -4922,10 +4926,10 @@ function dialRelay(entry) {
         const e = __e174;
       }
     }
-  };
-  m.onopen = _cbxvd7_36;
-  const _cbxvd7_39 = () => {
-    if (done || ((entry.mqtt !== m))) {
+  }
+  m.onopen = fn_5;
+  function fn_8() {
+    if (done || (entry.mqtt !== m)) {
       return;
     }
     done = true;
@@ -4933,10 +4937,10 @@ function dialRelay(entry) {
     entry.mqtt = null;
     refreshConn();
     scheduleRelayRetry(entry);
-  };
-  m.onclose = _cbxvd7_39;
-  const _cbxvd7_40 = () => {
-    if (((done || ((entry.mqtt !== m)))) || m.connected) {
+  }
+  m.onclose = fn_8;
+  function fn_9() {
+    if ((done || (entry.mqtt !== m)) || m.connected) {
       return;
     }
     done = true;
@@ -4957,8 +4961,8 @@ function dialRelay(entry) {
     entry.mqtt = null;
     scheduleRelayRetry(entry);
     refreshConn();
-  };
-  m.onerror = _cbxvd7_40;
+  }
+  m.onerror = fn_9;
   try {
     m.connect();
   } catch (__e177) {
@@ -4983,25 +4987,25 @@ function connect() {
   closeMqtt();
   wireNetListeners();
   meshWon = false;
-  if (((((typeof navigator)) !== "undefined")) && ((!navigator.onLine))) {
+  if (((typeof navigator) !== "undefined") && (!navigator.onLine)) {
     setConn(false, "Offline! Check Wi-Fi!");
   } else {
     setConn(false, "Connecting…");
   }
   relays = BROKERS.map((url) => ({url: url, host: relayHost(url), mqtt: null, retryTimer: null, failCount: 0, nextRetryAt: 0}));
-  const _cbxvd7_41 = (entry, i) => {
+  function each_entry(entry, i) {
     if (i === 0) {
       dialRelay(entry);
     } else {
-      const _cbxvd7_42 = () => {
-        if (((me && relays.includes(entry))) && ((!((entry.mqtt && entry.mqtt.connected))))) {
+      function later_9() {
+        if ((me && relays.includes(entry)) && (!((entry.mqtt && entry.mqtt.connected)))) {
           dialRelay(entry);
         }
-      };
-      setTimeout(_cbxvd7_42, (i * 400));
+      }
+      setTimeout(later_9, (i * 400));
     }
-  };
-  relays.forEach(_cbxvd7_41);
+  }
+  relays.forEach(each_entry);
   refreshConn();
   clearInterval(heartbeatTimer);
   heartbeatTimer = setInterval(heartbeat, HEARTBEAT_MS);
@@ -5071,7 +5075,7 @@ function sendMessage(e) {
     uiSound("click");
     return false;
   }
-  if (((!mesh.connected)) || ((!activeCode))) {
+  if ((!mesh.connected) || (!activeCode)) {
     if (!activeCode) {
       return false;
     }
@@ -5084,7 +5088,7 @@ function sendMessage(e) {
         const e = __e180;
       }
     }
-    showLocalNotice(((("Offline! Queued — sends automatically when live! (" + outboxCount(activeCode))) + " queued!)"));
+    showLocalNotice((("Offline! Queued — sends automatically when live! (" + outboxCount(activeCode)) + " queued!)"));
     uiSound("click");
     input.value = "";
     resetMentionComposer();
@@ -5111,7 +5115,7 @@ function deliverChatBody(rawBody, extra) {
     uiSound("error");
     return false;
   }
-  if (((!mesh.connected)) || ((!activeCode))) {
+  if ((!mesh.connected) || (!activeCode)) {
     return false;
   }
   try {
@@ -5121,8 +5125,8 @@ function deliverChatBody(rawBody, extra) {
       const e = __e181;
     }
   }
-  subject = ((extra && extra.subject)) ? String(extra.subject).slice(0, 120) : "";
-  tone = ((extra && extra.tone)) ? cleanTone(extra.tone) : "white";
+  subject = (extra && extra.subject) ? String(extra.subject).slice(0, 120) : "";
+  tone = (extra && extra.tone) ? cleanTone(extra.tone) : "white";
   mentions = buildMentionsForSend(body);
   msg = {v: 1, id: (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)), from: me.clientId, name: me.name, body: body, subject: subject, tone: tone, mentions: mentions.slice(0, 20), at: Date.now()};
   seenIds.add(msg.id);
@@ -5141,7 +5145,7 @@ function isKeydownDetected(text) {
     return false;
   }
   try {
-    if (((typeof kdRender)) === "function") {
+    if ((typeof kdRender) === "function") {
       const html = kdRender(s);
       if (/<(span|code|strong|em|div)[\s>]/i.test(html)) {
         return true;
@@ -5161,7 +5165,7 @@ function updateKdTypingIcon() {
   let input, icon;
   input = document.getElementById("send-input");
   icon = document.getElementById("kd-typing-icon");
-  if (((!input)) || ((!icon))) {
+  if ((!input) || (!icon)) {
     return;
   }
   if (isKeydownDetected(input.value)) {
@@ -5173,7 +5177,7 @@ function updateKdTypingIcon() {
 function wireKdTypingIcon() {
   let input;
   input = document.getElementById("send-input");
-  if (((!input)) || ((input.dataset.kdWired === "1"))) {
+  if ((!input) || (input.dataset.kdWired === "1")) {
     return;
   }
   input.dataset.kdWired = "1";
@@ -5202,14 +5206,14 @@ function enterApp() {
     }
   }
 }
-const _cbxvd7_43 = (c) => {
+function fn_c(c) {
   let st;
   st = staffOf(c);
   return {admins: st.admins, adminsAt: st.adminsAt, words: st.words, wordsAt: st.wordsAt};
-};
-const _cbxvd7_44 = () => {
-};
-nets = createNets({root: ROOT, label: "antimony", me: () => me, spaceOf: (c) => spaces.find((s) => (s.code === c)), staff: _cbxvd7_43, onStaff: (c, from_, st) => onStaffFrame(c, from_, st), deliver: (t, p) => meshRoute(t, p, null), sig: {publish: (t, p) => mesh.publish(t, p, false), subscribe: (t) => mesh.subscribe(t), unsubscribe: (t) => mesh.unsubscribe(t)}, history: (c) => loadHist(c), onSync: (c, items) => mergeSyncedHistory(c, items), toast: (m) => showLocalNotice(m), onChange: _cbxvd7_44});
+}
+function fn_10() {
+}
+nets = createNets({root: ROOT, label: "antimony", me: () => me, spaceOf: (c) => spaces.find((s) => (s.code === c)), staff: fn_c, onStaff: (c, from_, st) => onStaffFrame(c, from_, st), deliver: (t, p) => meshRoute(t, p, null), sig: {publish: (t, p) => mesh.publish(t, p, false), subscribe: (t) => mesh.subscribe(t), unsubscribe: (t) => mesh.unsubscribe(t)}, history: (c) => loadHist(c), onSync: (c, items) => mergeSyncedHistory(c, items), toast: (m) => showLocalNotice(m), onChange: fn_10});
 Object.assign(window, {enterName: enterName, switchName: switchName, openSpaceModal: openSpaceModal, openJoinModal: openJoinModal, closeModals: closeModals, createSpace: createSpace, joinSpace: joinSpace, joinSpaceByCode: joinSpaceByCode, inviteUrl: inviteUrl, getInviteCodeFromUrl: getInviteCodeFromUrl, retryResolving: retryResolving, reconnectNow: reconnectNow, sendMessage: sendMessage, shareFile: shareFile, shareFolder: shareFolder, askLeaveSpace: askLeaveSpace, leaveSpace: leaveSpace, toggleTheme: toggleTheme, toggleMentionBadges: toggleMentionBadges, pickMention: pickMention, unstageMention: unstageMention, openFilterModal: openFilterModal, clearKnownUsers: clearKnownUsers, openPostModal: openPostModal, closePostModal: closePostModal, minimizePostModal: minimizePostModal, expandPostModal: expandPostModal, wrapPost: wrapPost, insertPostBlock: insertPostBlock, insertPostText: insertPostText, insertPostLink: insertPostLink, insertPostMention: insertPostMention, togglePostTools: togglePostTools, togglePostSubject: togglePostSubject, setPostTone: setPostTone, cyclePostTone: cyclePostTone, updatePostPreview: updatePostPreview, updatePublishState: updatePublishState, publishPost: publishPost, schedulePost: schedulePost, highlightAttach: highlightAttach, unhighlightAttach: unhighlightAttach, syncAttachLit: syncAttachLit, pickAttach: pickAttach, bumpAttachCount: bumpAttachCount, toggleToolsMenu: toggleToolsMenu, closeToolsMenu: closeToolsMenu, isToolsMenuOpen: isToolsMenuOpen, toolsMenuGo: toolsMenuGo, toolsMenuPick: toolsMenuPick, refreshComposer: refreshComposer});
 initTheme();
 initMentions();

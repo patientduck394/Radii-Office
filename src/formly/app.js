@@ -6,7 +6,7 @@
   ACCENT = "#9D84FF";
   FIELD_TYPES = ["text", "textarea", "select", "chip", "optrow", "rating", "checkbox"];
   TYPE_NAMES = {optrow: "Option Row"};
-  typeName = (t) => (TYPE_NAMES[t] || ((t[0].toUpperCase() + t.slice(1))));
+  typeName = (t) => (TYPE_NAMES[t] || (t[0].toUpperCase() + t.slice(1)));
   ROW_MIN = 2;
   ROW_MAX = 10;
   starterForm = () => ({title: "My Awesome Frutiger Aero Form", description: "Please fill out the fields below and export your answers when finished!", fields: [{id: "f1", type: "text", label: "#G#Your Full Name#", placeholder: "e.g. Duck User", value: "", options: ""}, {id: "f2", type: "select", label: "Favorite Design Aesthetic", placeholder: "", value: "Frutiger Aero", options: "Frutiger Aero, Flat Design, Neumorphism, Y2K Retro"}, {id: "f3", type: "chip", label: "Preferred Platforms", placeholder: "", value: "Bluesky", options: "Bluesky, Mastodon, Matrix, Discord"}, {id: "f4", type: "rating", label: "Rate this interface experience", placeholder: "", value: "5", options: "1, 2, 3, 4, 5"}, {id: "f5", type: "textarea", label: "Why do you love glossy interfaces?", placeholder: "Write your thoughts here...", value: "", options: ""}, {id: "f6", type: "checkbox", label: "Subscribe to Aero updates newsletter", placeholder: "", value: true, options: ""}]});
@@ -18,12 +18,12 @@
   fields = () => state.form.fields;
   mode = () => state.mode;
   builder = () => (state.mode === "builder");
-  locked = () => (!((!state.locked)));
-  notify = (msg) => (((window.OfficeShell && window.OfficeShell.toast)) ? window.OfficeShell.toast(msg) : alert(msg));
+  locked = () => (!(!state.locked));
+  notify = (msg) => ((window.OfficeShell && window.OfficeShell.toast) ? window.OfficeShell.toast(msg) : alert(msg));
   LOCKED_MSG = "This is a view-only form: you can fill it in, but not edit it!";
-  filled = (s) => (((((s !== undefined)) && ((s !== null)))) && ((s !== "")));
+  filled = (s) => (((s !== undefined) && (s !== null)) && (s !== ""));
   function updateField(id, f) {
-    state.form = Object.assign({}, state.form, {fields: fields().map((x) => (((x.id === id)) ? f(Object.assign({}, x)) : x))});
+    state.form = Object.assign({}, state.form, {fields: fields().map((x) => ((x.id === id) ? f(Object.assign({}, x)) : x))});
   }
   function clickSound(frequency = 600, duration = 0.08) {
     try {
@@ -47,13 +47,13 @@
     }
   }
   function keydownHTML(text) {
-    if (((!text)) || ((!String(text).trim()))) {
+    if ((!text) || (!String(text).trim())) {
       return "";
     }
     return kdRender(String(text));
   }
   function keydown(text) {
-    return ((!((!text)))) && ((keydownHTML(text) !== kdEscapeHtml(String(text))));
+    return (!(!text)) && (keydownHTML(text) !== kdEscapeHtml(String(text)));
   }
   function save() {
     try {
@@ -81,7 +81,7 @@
     let chip, dot, label;
     chip = el("button");
     chip.type = "button";
-    chip.className = (((("fm-chip gel-bubble-chip gel-chip-" + CHIP_COLORS[(i % CHIP_COLORS.length)])) + ((on ? " is-on" : "")))) + ((pop ? " fm-pop" : ""));
+    chip.className = (("fm-chip gel-bubble-chip gel-chip-" + CHIP_COLORS[(i % CHIP_COLORS.length)]) + ((on ? " is-on" : ""))) + ((pop ? " fm-pop" : ""));
     chip.setAttribute("role", "radio");
     chip.setAttribute("aria-checked", String(on));
     chip.disabled = locked;
@@ -103,37 +103,37 @@
     row.className = "fm-optrow";
     row.setAttribute("role", "radiogroup");
     row.setAttribute("aria-label", String((field.label || "Choices")).replace(/<[^>]*>/g, ""));
-    const _cba77t_1 = (o, i) => {
+    function each_o(o, i) {
       let key, b;
-      key = ((field.id + "\u0000")) + o;
+      key = (field.id + "\u0000") + o;
       const on = o === field.value;
       b = el("button");
       b.type = "button";
-      b.className = (("fm-opt" + ((on ? " is-on" : "")))) + ((((key === justPicked)) ? " fm-pop" : ""));
+      b.className = ("fm-opt" + ((on ? " is-on" : ""))) + (((key === justPicked) ? " fm-pop" : ""));
       b.setAttribute("role", "radio");
       b.setAttribute("aria-checked", String(on));
       b.disabled = locked;
       b.textContent = o;
-      const _cba77t_2 = () => {
-        clickSound((620 + ((i * 50))), 0.06);
+      function fn() {
+        clickSound((620 + (i * 50)), 0.06);
         justPicked = key;
         updateField(field.id, (f) => Object.assign(f, {value: o}));
         render();
-      };
-      b.onclick = _cba77t_2;
+      }
+      b.onclick = fn;
       row.appendChild(b);
-    };
-    optionsOf(field, "Option 1, Option 2, Option 3").forEach(_cba77t_1);
+    }
+    optionsOf(field, "Option 1, Option 2, Option 3").forEach(each_o);
     justPicked = "";
     return row;
   }
   function buttonCount(field) {
-    let wrap, names, n, step, label, minus, count, plus;
+    let wrap, names, n, label, minus, count, plus;
     wrap = el("div");
     wrap.className = "fm-count";
     names = () => optionsOf(field, "").filter(Boolean);
     n = names().length;
-    const _cba77t_3 = (d) => {
+    function step(d) {
       let list, want;
       list = names();
       want = Math.min(ROW_MAX, Math.max(ROW_MIN, (list.length + d)));
@@ -141,11 +141,10 @@
         list.push(("Option " + ((list.length + 1))));
       }
       list.length = want;
-      clickSound((((d > 0)) ? 760 : 520), 0.05);
+      clickSound(((d > 0) ? 760 : 520), 0.05);
       updateField(field.id, (f) => Object.assign(f, {options: list.join(", "), value: (list.includes(f.value) ? f.value : "")}));
       render();
-    };
-    step = _cba77t_3;
+    }
     label = el("span");
     label.textContent = "Buttons";
     minus = el("button");
@@ -165,43 +164,42 @@
     return wrap;
   }
   function builderHeader(field) {
-    let id, row, box, title, badge, typeSelect, del_, labelNow;
+    let id, row, box, title, badge, typeSelect, del_;
     id = field.id;
     row = el("div", "display: flex; justify-content: space-between; align-items: center; gap: 10px;");
     box = el("div", "position: relative; flex: 1; display: flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; padding: 0 0 0 10px; min-height: 34px; overflow: hidden;");
     title = el("div", (MONO + "font-weight: 700; font-size: 0.95rem; outline: none; flex: 1; color: #1e293b; white-space: pre-wrap; word-break: break-all;"));
-    badge = el("img", ((("height: 100%; width: 44px; display: " + ((keydown(field.label) ? "block" : "none")))) + "; margin: 0; object-fit: cover; flex-shrink: 0; filter: drop-shadow(rgba(0, 219, 255, 0.5) -2px 0px 6px);"));
+    badge = el("img", (("height: 100%; width: 44px; display: " + ((keydown(field.label) ? "block" : "none"))) + "; margin: 0; object-fit: cover; flex-shrink: 0; filter: drop-shadow(rgba(0, 219, 255, 0.5) -2px 0px 6px);"));
     typeSelect = el("select", (MONO + "font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; background: #fff; outline: none; cursor: pointer; color: #334155;"));
     del_ = el("button", "background: #ef4444; color: #fff; border: none; border-radius: 50%; width: 24px; height: 24px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center;");
-    const _cba77t_4 = () => {
+    function labelNow() {
       let f;
       f = fields().find((x) => (x.id === id));
       return f ? f.label : undefined;
-    };
-    labelNow = _cba77t_4;
+    }
     title.contentEditable = true;
     title.innerHTML = keydownHTML(field.label);
     badge.src = "keydown.svg";
     badge.alt = "Keydown Active";
     badge.title = "Valid Keydown syntax detected!";
-    const _cba77t_5 = () => {
+    function fn_2() {
       let text;
       text = title.textContent;
       updateField(id, (f) => Object.assign(f, {label: text}));
       badge.style.display = keydown(text) ? "block" : "none";
-    };
-    title.oninput = _cba77t_5;
-    const _cba77t_6 = () => {
+    }
+    title.oninput = fn_2;
+    function fn_3() {
       title.innerHTML = keydownHTML(labelNow());
-    };
-    title.onblur = _cba77t_6;
-    const _cba77t_7 = () => {
+    }
+    title.onblur = fn_3;
+    function fn_4() {
       title.textContent = labelNow();
-    };
-    title.onfocus = _cba77t_7;
+    }
+    title.onfocus = fn_4;
     box.appendChild(title);
     box.appendChild(badge);
-    const _cba77t_8 = (t) => {
+    function each_t(t) {
       let opt;
       opt = el("option");
       opt.value = t;
@@ -210,31 +208,31 @@
         opt.selected = true;
       }
       typeSelect.appendChild(opt);
-    };
-    FIELD_TYPES.forEach(_cba77t_8);
-    const _cba77t_9 = (e) => {
+    }
+    FIELD_TYPES.forEach(each_t);
+    function fn_e(e) {
       let t;
       clickSound(500, 0.05);
       t = e.target.value;
-      const _cba77t_10 = (f) => {
+      function update_field_fn_f(f) {
         f.type = t;
         if (t === "checkbox") {
           f.value = false;
         }
         return f;
-      };
-      updateField(id, _cba77t_10);
+      }
+      updateField(id, update_field_fn_f);
       render();
-    };
-    typeSelect.onchange = _cba77t_9;
+    }
+    typeSelect.onchange = fn_e;
     del_.innerHTML = "&times;";
     del_.title = "Remove Field";
-    const _cba77t_11 = () => {
+    function fn_5() {
       clickSound(300, 0.08);
       state.form = Object.assign({}, state.form, {fields: fields().filter((x) => (x.id !== id))});
       render();
-    };
-    del_.onclick = _cba77t_11;
+    }
+    del_.onclick = fn_5;
     row.appendChild(box);
     row.appendChild(typeSelect);
     row.appendChild(del_);
@@ -246,26 +244,26 @@
     input.type = "text";
     input.value = field.options || "";
     input.placeholder = "Options separated by comma (e.g. Option 1, Option 2)";
-    const _cba77t_12 = (e) => {
+    function fn_e_2(e) {
       let v;
       v = e.target.value;
       updateField(field.id, (f) => Object.assign(f, {options: v}));
-    };
-    input.oninput = _cba77t_12;
+    }
+    input.oninput = fn_e_2;
     return input;
   }
   function answerInput(field) {
-    let id, setValue, text, boxCss, choices;
+    let id, setValue, text, boxCss;
     id = field.id;
     const locked = builder();
     setValue = (v) => updateField(id, (f) => Object.assign(f, {value: v}));
-    text = (v) => (((((((v === undefined)) || ((v === null)))) || ((v === false)))) ? "" : String(v));
+    text = (v) => ((((v === undefined) || (v === null)) || (v === false)) ? "" : String(v));
     boxCss = MONO + "width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: rgba(255,255,255,0.9); outline: none; box-sizing: border-box; color: #334155;";
-    const _cba77t_13 = (fallback, sound, redraw) => {
+    function choices(fallback, sound, redraw) {
       let select;
       select = el("select", (boxCss + "cursor: pointer;"));
       select.disabled = locked;
-      const _cba77t_14 = (o) => {
+      function each_o_2(o) {
         let opt;
         opt = el("option");
         opt.value = o;
@@ -274,91 +272,102 @@
           opt.selected = true;
         }
         select.appendChild(opt);
-      };
-      optionsOf(field, fallback).forEach(_cba77t_14);
-      const _cba77t_15 = (e) => {
+      }
+      optionsOf(field, fallback).forEach(each_o_2);
+      function fn_e_3(e) {
         clickSound(sound, 0.05);
         setValue(e.target.value);
         if (redraw) {
           render();
         }
-      };
-      select.onchange = _cba77t_15;
+      }
+      select.onchange = fn_e_3;
       return select;
-    };
-    choices = _cba77t_13;
+    }
     switch (field.type) {
       case "text":
         {
-                const input = el('input', boxCss);
-                input.type = 'text';
-                input.value = text(field.value);
-                input.placeholder = field.placeholder || 'Enter value...';
-                input.disabled = locked;
-                input.oninput = (e) => setValue(e.target.value);
-                return input;
-            }
+          const input = el("input", boxCss);
+          input.type = "text";
+          input.value = text(field.value);
+          input.placeholder = field.placeholder || "Enter value...";
+          input.disabled = locked;
+          input.oninput = (e) => setValue(e.target.value);
+          return input;
+        }
       case "textarea":
         {
-                const area = el('textarea', boxCss + 'height: 80px; resize: vertical;');
-                area.value = text(field.value);
-                area.placeholder = field.placeholder || 'Enter detailed text...';
-                area.disabled = locked;
-                area.oninput = (e) => setValue(e.target.value);
-                return area;
-            }
+          const area = el("textarea", (boxCss + "height: 80px; resize: vertical;"));
+          area.value = text(field.value);
+          area.placeholder = field.placeholder || "Enter detailed text...";
+          area.disabled = locked;
+          area.oninput = (e) => setValue(e.target.value);
+          return area;
+        }
       case "select":
         return choices("Option 1, Option 2", 650, false);
       case "chip":
         {
-                // the choices are glossy Bubble Chips: tap one to pick it!
-                const row = el('div');
-                row.className = 'fm-chip-row';
-                row.setAttribute('role', 'radiogroup');
-                row.setAttribute('aria-label', String(field.label || 'Choices').replace(/<[^>]*>/g, ''));
-                optionsOf(field, 'Chip 1, Chip 2').forEach((o, i) => {
-                    const on = o === field.value;
-                    row.appendChild(chipButton(o, i, on, field.id + '\u0000' + o === justPicked, locked, () => {
-                        clickSound(700 + i * 40, 0.06);
-                        justPicked = field.id + '\u0000' + o;
-                        setValue(o);
-                        render();
-                    }));
-                });
-                justPicked = '';
-                return row;
+          const row = el("div");
+          row.className = "fm-chip-row";
+          row.setAttribute("role", "radiogroup");
+          row.setAttribute("aria-label", String((field.label || "Choices")).replace(/<[^>]*>/g, ""));
+          function each_o_3(o, i) {
+            const on = o === field.value;
+            function chip_button_fn() {
+              clickSound((700 + (i * 40)), 0.06);
+              justPicked = (field.id + "\u0000") + o;
+              setValue(o);
+              render();
             }
+            row.appendChild(chipButton(o, i, on, (((field.id + "\u0000") + o) === justPicked), locked, chip_button_fn));
+          }
+          optionsOf(field, "Chip 1, Chip 2").forEach(each_o_3);
+          justPicked = "";
+          return row;
+        }
       case "optrow":
         return optionRow(field, locked);
       case "rating":
         {
-                const row = el('div', 'display: flex; gap: 6px; align-items: center;');
-                let current = parseInt(field.value, 10);
-                if (isNaN(current)) current = 5;
-                for (let i = 1; i <= 5; i++) {
-                    const star = el('button', 'background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: ' + (i <= current ? '#f59e0b' : '#cbd5e1') + ';');
-                    star.type = 'button';
-                    star.innerHTML = i <= current ? '★' : '☆';
-                    star.disabled = locked;
-                    star.onclick = () => { clickSound(750 + i * 30, 0.06); setValue(String(i)); render(); };
-                    row.appendChild(star);
-                }
-                return row;
+          const row = el("div", "display: flex; gap: 6px; align-items: center;");
+          let current = parseInt(field.value, 10);
+          if (isNaN(current)) {
+            current = 5;
+          }
+          for (let i = 1; i <= 5; i += 1) {
+            const star = el("button", (("background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: " + (((i <= current) ? "#f59e0b" : "#cbd5e1"))) + ";"));
+            star.type = "button";
+            star.innerHTML = (i <= current) ? "★" : "☆";
+            star.disabled = locked;
+            function fn_6() {
+              clickSound((750 + (i * 30)), 0.06);
+              setValue(String(i));
+              render();
             }
+            star.onclick = fn_6;
+            row.appendChild(star);
+          }
+          return row;
+        }
       case "checkbox":
         {
-                const label = el('label', 'display: flex; align-items: center; gap: 10px;' + MONO + 'font-size: 0.9rem; cursor: pointer; color: #334155;');
-                const box = el('input');
-                const span = el('span');
-                box.type = 'checkbox';
-                box.checked = !!field.value;
-                box.disabled = locked;
-                box.onchange = (e) => { clickSound(700, 0.05); setValue(e.target.checked); };
-                span.textContent = 'Enable / True';
-                label.appendChild(box);
-                label.appendChild(span);
-                return label;
-            }
+          const label = el("label", (("display: flex; align-items: center; gap: 10px;" + MONO) + "font-size: 0.9rem; cursor: pointer; color: #334155;"));
+          const box = el("input");
+          const span = el("span");
+          box.type = "checkbox";
+          box.checked = !(!field.value);
+          box.disabled = locked;
+          function fn_e_4(e) {
+            clickSound(700, 0.05);
+            setValue(e.target.checked);
+          }
+          box.onchange = fn_e_4;
+          span.textContent = "Enable / True";
+          label.appendChild(box);
+          label.appendChild(span);
+          return label;
+        }
       default:
         return el("div");
     }
@@ -370,7 +379,7 @@
     card.className = "form-field-card";
     if (builder()) {
       card.appendChild(builderHeader(field));
-      if (((((field.type === "select")) || ((field.type === "chip")))) || ((field.type === "optrow"))) {
+      if (((field.type === "select") || (field.type === "chip")) || (field.type === "optrow")) {
         card.appendChild(optionsInput(field));
       }
       if (field.type === "optrow") {
@@ -383,7 +392,7 @@
     }
     if (mode() === "readonly-answers") {
       const read = el("div", (MONO + "width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: rgba(157, 132, 255, 0.1); color: #1e293b; box-sizing: border-box; font-weight: bold;"));
-      if (((field.type === "chip")) && filled(field.value)) {
+      if ((field.type === "chip") && filled(field.value)) {
         const opts = optionsOf(field, String(field.value));
         read.appendChild(chipButton(String(field.value), Math.max(0, opts.indexOf(String(field.value))), true, false, true, null));
       } else if (field.type === "optrow") {
@@ -431,7 +440,7 @@
       }
       titleInput.style.display = "none";
       descInput.style.display = "none";
-      header.innerHTML = (((((((("<div style=\"font-family: 'JetBrains Mono', monospace; font-size: 1.4rem; font-weight: 800; color: #1e293b; margin-bottom: 8px;\">" + keydownHTML(title))) + "</div>")) + "<div style=\"font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: #475569; white-space: pre-wrap;\">")) + keydownHTML(description))) + "</div>";
+      header.innerHTML = (((("<div style=\"font-family: 'JetBrains Mono', monospace; font-size: 1.4rem; font-weight: 800; color: #1e293b; margin-bottom: 8px;\">" + keydownHTML(title)) + "</div>") + "<div style=\"font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: #475569; white-space: pre-wrap;\">") + keydownHTML(description)) + "</div>";
       header.style.display = "block";
       $("builder-controls").style.display = "none";
       $("view-mode-footer").style.display = answers ? "none" : "flex";
@@ -459,11 +468,11 @@
       return;
     }
     clickSound(800, 0.08);
-    state.form = Object.assign({}, state.form, {fields: fields().concat([{id: ("f_" + Math.random().toString(36).substring(2, 9)), type: type, label: ((("New " + typeName(type))) + " Field"), placeholder: "", value: (((type === "checkbox")) ? false : ((((type === "rating")) ? "5" : ""))), options: (((((((type === "select")) || ((type === "chip")))) || ((type === "optrow")))) ? "Option 1, Option 2, Option 3" : "")}])});
+    state.form = Object.assign({}, state.form, {fields: fields().concat([{id: ("f_" + Math.random().toString(36).substring(2, 9)), type: type, label: (("New " + typeName(type)) + " Field"), placeholder: "", value: ((type === "checkbox") ? false : (((type === "rating") ? "5" : ""))), options: ((((type === "select") || (type === "chip")) || (type === "optrow")) ? "Option 1, Option 2, Option 3" : "")}])});
     render();
   }
   function setMode(m) {
-    if (locked() && ((m === "builder"))) {
+    if (locked() && (m === "builder")) {
       notify(LOCKED_MSG);
       return;
     }
@@ -505,18 +514,18 @@
   function exportKfa() {
     let answers;
     clickSound(900, 0.12);
-    const _cba77t_16 = (f) => {
+    function map_f(f) {
       let o;
       o = {};
-      const _cba77t_17 = (k) => {
+      function each_k(k) {
         if (k in f) {
           o[k] = f[k];
         }
-      };
-      ["id", "label", "type", "value", "options"].forEach(_cba77t_17);
+      }
+      ["id", "label", "type", "value", "options"].forEach(each_k);
       return o;
-    };
-    answers = fields().map(_cba77t_16);
+    }
+    answers = fields().map(map_f);
     download(pretty({format: "kfa", version: "1.0", formTitle: form().title, submittedAt: new Date().toISOString(), answers: answers}), fileName("_answers.kfa"), "application/json");
   }
   function loadFileText(text) {
@@ -556,7 +565,7 @@
       }
     }
   }
-  const _cba77t_18 = (text) => {
+  function fn_text(text) {
     let doc, f;
     doc = JSON.parse(text);
     f = doc.form || ((Array.isArray(doc.fields) ? doc : null));
@@ -567,8 +576,8 @@
     state.mode = "builder";
     state.locked = false;
     render();
-  };
-  window.radiiFileFormat = {ext: ".kfe", mime: "application/json", make: () => pretty({format: "kfe", version: "1.0", form: form()}), load: _cba77t_18};
+  }
+  window.radiiFileFormat = {ext: ".kfe", mime: "application/json", make: () => pretty({format: "kfe", version: "1.0", form: form()}), load: fn_text};
   function on(id, ev, f) {
     let e;
     e = $(id);
@@ -577,41 +586,41 @@
     }
   }
   function wire() {
-    const _cba77t_19 = () => {
+    function on_fn() {
       clickSound(450, 0.08);
       $("sidebar").classList.toggle("collapsed");
-    };
-    on("sidebar-latch", "click", _cba77t_19);
-    const _cba77t_20 = (e) => {
+    }
+    on("sidebar-latch", "click", on_fn);
+    function on_fn_2(e) {
       state.form = Object.assign({}, state.form, {title: e.target.value});
-    };
-    on("form-title-input", "input", _cba77t_20);
-    const _cba77t_21 = (e) => {
+    }
+    on("form-title-input", "input", on_fn_2);
+    function on_fn_3(e) {
       state.form = Object.assign({}, state.form, {description: e.target.value});
-    };
-    on("form-desc-input", "input", _cba77t_21);
+    }
+    on("form-desc-input", "input", on_fn_3);
     document.querySelectorAll(".add-field-btn").forEach((btn) => btn.addEventListener("click", () => addField(btn.dataset.type)));
-    const _cba77t_22 = () => {
+    function on_fn_4() {
       clickSound(750, 0.08);
       setMode("builder");
-    };
-    on("btn-create-form", "click", _cba77t_22);
-    const _cba77t_23 = () => {
+    }
+    on("btn-create-form", "click", on_fn_4);
+    function on_fn_5() {
       clickSound(350, 0.15);
       if (confirm("Are you sure you want to reset the form workspace?")) {
         resetForm();
       }
-    };
-    on("btn-clear-form", "click", _cba77t_23);
+    }
+    on("btn-clear-form", "click", on_fn_5);
     on("btn-download-kfe", "click", downloadKfe);
     on("btn-download-kfv", "click", downloadKfv);
     on("btn-export-kfa", "click", exportKfa);
-    const _cba77t_24 = () => {
+    function on_fn_6() {
       clickSound(750, 0.08);
       $("hidden-file-input").click();
-    };
-    on("btn-upload-file", "click", _cba77t_24);
-    const _cba77t_25 = (e) => {
+    }
+    on("btn-upload-file", "click", on_fn_6);
+    function on_fn_7(e) {
       let file;
       file = e.target.files[0];
       if (file) {
@@ -620,28 +629,28 @@
         reader.readAsText(file);
       }
       $("hidden-file-input").value = "";
-    };
-    on("hidden-file-input", "change", _cba77t_25);
-    const _cba77t_27 = (ev) => {
-      const _cba77t_28 = (e) => {
-        if (((e.target && e.target.closest)) && e.target.closest("#form-builder-root")) {
+    }
+    on("hidden-file-input", "change", on_fn_7);
+    function each_ev(ev) {
+      function on_e_2(e) {
+        if ((e.target && e.target.closest) && e.target.closest("#form-builder-root")) {
           save();
         }
-      };
-      return document.addEventListener(ev, _cba77t_28);
-    };
-    ["input", "change"].forEach(_cba77t_27);
-    const _cba77t_29 = (e) => {
+      }
+      return document.addEventListener(ev, on_e_2);
+    }
+    ["input", "change"].forEach(each_ev);
+    function on_focusout(e) {
       if (e.target.closest && e.target.closest("#form-fields-list")) {
         save();
       }
-    };
-    document.addEventListener("focusout", _cba77t_29);
+    }
+    document.addEventListener("focusout", on_focusout);
   }
   function restore() {
     try {
       const d = JSON.parse((localStorage.getItem(STORAGE_KEY) || "null"));
-      if (((d && d.form)) && Array.isArray(d.form.fields)) {
+      if ((d && d.form) && Array.isArray(d.form.fields)) {
         state.form = d.form;
         if (d.locked) {
           state.locked = true;

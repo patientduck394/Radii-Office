@@ -1,16 +1,16 @@
 # radix: js wrap
 # Pally Live (Unlicense / CC0): share a design by link and work on it together. Changes go out element by element (last write wins), pointers and
 # who-is-here arrive live. The "edit" link changes the design, the "view" link only watches. Needs the Pally Cloud Worker (pally.radii-office.com).
-js("'use strict'")
+use strict
 P = window.Palette
 if not P:
     return
-def _cb3bp4_1(id):
+def fn_id(id):
     return document.getElementById(id)
-$ = _cb3bp4_1
-ON_CLOUD = (location.hostname == "pally.radii-office.com") or ((location.hostname == "localhost") and (location.port == "8787"))
+$ = fn_id
+ON_CLOUD = location.hostname == "pally.radii-office.com" or location.hostname == "localhost" and location.port == "8787"
 CLOUD = window.PALLY_CLOUD or (location.origin if ON_CLOUD else "https://pally.radii-office.com")
-WS = CLOUD.replace(regex("^http", ""), "ws")
+WS = CLOUD.replace(regex(r"^http", ""), "ws")
 def el(t, c, h):
     var e = document.createElement(t)
     if c:
@@ -22,9 +22,9 @@ def toast(m):
     if window.PallyPro and PallyPro.toast:
         PallyPro.toast(m)
 def esc(s):
-    def _cb3bp4_2(c):
+    def replace_c(c):
         return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-    return String(s).replace(regex("[&<>\"]", "g"), _cb3bp4_2)
+    return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
 ws = None
 role = ""
 you = ""
@@ -55,7 +55,7 @@ def saveLinks():
         # fine
         pass
 def remember(designId, l):
-    if (not designId) or (not l):
+    if not designId or not l:
         return
     LINKS[designId] = {"id": l.id, "edit": l.edit or None, "view": l.view or None}
     saveLinks()
@@ -75,28 +75,28 @@ if EMBED:
 # ----- what changed since last time: ops -----
 def metaOf(d):
     o = {}
-    def _cb3bp4_3(k):
-        if (k != "pages") and (k != "cur"):
+    def each_k(k):
+        if k != "pages" and k != "cur":
             o[k] = d[k]
-    Object.keys(d).forEach(_cb3bp4_3)
+    Object.keys(d).forEach(each_k)
     return o
 def ppOf(p):
     o = {}
-    def _cb3bp4_4(k):
+    def each_k_2(k):
         if k != "els":
             o[k] = p[k]
-    Object.keys(p).forEach(_cb3bp4_4)
+    Object.keys(p).forEach(each_k_2)
     return o
 def snapshot(d):
-    def _cb3bp4_5(p):
+    def map_p(p):
         m = {}
-        def _cb3bp4_6(e):
+        def each_e(e):
             m[e.id] = JSON.stringify(e)
-        p.els.forEach(_cb3bp4_6)
-        def _cb3bp4_7(e):
+        p.els.forEach(each_e)
+        def map_e(e):
             return e.id
-        return {"pp": JSON.stringify(ppOf(p)), "m": m, "ord": p.els.map(_cb3bp4_7).join(",")}
-    s = {"meta": JSON.stringify(metaOf(d)), "pages": d.pages.map(_cb3bp4_5)}
+        return {"pp": JSON.stringify(ppOf(p)), "m": m, "ord": p.els.map(map_e).join(",")}
+    s = {"meta": JSON.stringify(metaOf(d)), "pages": d.pages.map(map_p)}
     return s
 def diff():
     d = P.doc()
@@ -107,36 +107,36 @@ def diff():
     if cur.pages.length != last.pages.length:
         ops.push({"k": "pages", "pages": d.pages})
     else:
-        def _cb3bp4_8(p, i):
+        def each_p(p, i):
             q = last.pages[i]
             pg = d.pages[i]
             if p.pp != q.pp:
                 ops.push({"k": "pp", "i": i, "v": ppOf(pg)})
-            def _cb3bp4_9(e):
+            def each_e_2(e):
                 if p.m[e.id] != q.m[e.id]:
                     ops.push({"k": "el", "i": i, "e": e})
-            pg.els.forEach(_cb3bp4_9)
-            def _cb3bp4_10(id):
-                if not (id in p.m):
+            pg.els.forEach(each_e_2)
+            def each_id(id):
+                if not id in p.m:
                     ops.push({"k": "del", "i": i, "id": id})
-            Object.keys(q.m).forEach(_cb3bp4_10)
-            def _cb3bp4_11(id):
+            Object.keys(q.m).forEach(each_id)
+            def all_id(id):
                 return id in p.m
-            if (p.ord != q.ord) and Object.keys(q.m).every(_cb3bp4_11):
-                def _cb3bp4_12(e):
+            if p.ord != q.ord and Object.keys(q.m).every(all_id):
+                def map_e_2(e):
                     return e.id
-                ops.push({"k": "ord", "i": i, "ids": pg.els.map(_cb3bp4_12)})
-        cur.pages.forEach(_cb3bp4_8)
+                ops.push({"k": "ord", "i": i, "ids": pg.els.map(map_e_2)})
+        cur.pages.forEach(each_p)
     imgs = P.IMG()
-    def _cb3bp4_13(k):
+    def each_k_3(k):
         if not known[k]:
             known[k] = 1
             ops.push({"k": "img", "id": k, "src": imgs[k]})
-    Object.keys(imgs).forEach(_cb3bp4_13)
+    Object.keys(imgs).forEach(each_k_3)
     last = cur
     return ops
 def tick():
-    if ((((not ws) or (ws.readyState != 1)) or (not last)) or applying) or (role != "edit"):
+    if not ws or ws.readyState != 1 or not last or applying or role != "edit":
         return
     ops = diff()
     if not ops.length:
@@ -148,20 +148,20 @@ def applyOps(ops):
     try:
         var d = P.doc()
         var imgs = P.IMG()
-        def _cb3bp4_14(op):
+        def each_op(op):
             if op.k == "img":
                 imgs[op.id] = op.src
                 known[op.id] = 1
                 window.PL.loadImg(op.id, op.src)
                 return
             if op.k == "meta":
-                def _cb3bp4_15(k):
-                    if (k != "pages") and (k != "cur"):
+                def each_k_4(k):
+                    if k != "pages" and k != "cur":
                         del d[k]
-                Object.keys(d).forEach(_cb3bp4_15)
+                Object.keys(d).forEach(each_k_4)
                 Object.assign(d, op.v)
                 var t = $("title")
-                if t and (document.activeElement != t):
+                if t and document.activeElement != t:
                     t.value = d.name or ""
                 return
             if op.k == "pages":
@@ -173,50 +173,50 @@ def applyOps(ops):
             if not p:
                 return
             if op.k == "pp":
-                def _cb3bp4_16(k):
+                def each_k_5(k):
                     if k != "els":
                         del p[k]
-                Object.keys(p).forEach(_cb3bp4_16)
+                Object.keys(p).forEach(each_k_5)
                 Object.assign(p, op.v)
             elif op.k == "el":
                 var at = -1
-                def _cb3bp4_17(e, j):
+                def each_e_3(e, j):
                     if e.id == op.e.id:
                         at = j
-                p.els.forEach(_cb3bp4_17)
+                p.els.forEach(each_e_3)
                 if at >= 0:
                     p.els[at] = op.e
                 else:
                     p.els.push(op.e)
             elif op.k == "del":
-                def _cb3bp4_18(e):
+                def keep_e(e):
                     return e.id != op.id
-                p.els = p.els.filter(_cb3bp4_18)
+                p.els = p.els.filter(keep_e)
             elif op.k == "ord":
                 var by = {}
-                def _cb3bp4_19(e):
+                def each_e_4(e):
                     by[e.id] = e
-                p.els.forEach(_cb3bp4_19)
+                p.els.forEach(each_e_4)
                 var out = []
-                def _cb3bp4_20(id):
+                def each_id_2(id):
                     if by[id]:
                         out.push(by[id])
                         del by[id]
-                op.ids.forEach(_cb3bp4_20)
-                def _cb3bp4_21(id):
+                op.ids.forEach(each_id_2)
+                def each_id_3(id):
                     out.push(by[id])
-                Object.keys(by).forEach(_cb3bp4_21)
+                Object.keys(by).forEach(each_id_3)
                 p.els = out
-        ops.forEach(_cb3bp4_14)
-        def _cb3bp4_22(id):
-            def _cb3bp4_23(e):
+        ops.forEach(each_op)
+        def keep_id(id):
+            def any_e(e):
                 return e.id == id
-            return (not d.pages[d.cur]) or (not d.pages[d.cur].els.some(_cb3bp4_23))
-        var gone = P.sel().filter(_cb3bp4_22)
+            return not d.pages[d.cur] or not d.pages[d.cur].els.some(any_e)
+        var gone = P.sel().filter(keep_id)
         if gone.length:
-            def _cb3bp4_24(id):
+            def keep_id_2(id):
                 return gone.indexOf(id) < 0
-            P.select(P.sel().filter(_cb3bp4_24))
+            P.select(P.sel().filter(keep_id_2))
         P.redrawQuiet()
         last = snapshot(d)
     finally:
@@ -228,11 +228,11 @@ def connect(id, key):
             ws.close()
         except Exception as e:
             pass
-    url = (((((WS + "/live/") + id) + "?k=") + encodeURIComponent(key)) + "&name=") + encodeURIComponent(myName or "Guest")
+    url = WS + "/live/" + id + "?k=" + encodeURIComponent(key) + "&name=" + encodeURIComponent(myName or "Guest")
     s = new WebSocket(url)
     ws = s
     opened = False
-    def _cb3bp4_25(ev):
+    def fn_ev(ev):
         var m
         try:
             m = JSON.parse(ev.data)
@@ -243,16 +243,16 @@ def connect(id, key):
             retry = 0
             liveDesign = P.curId() if P.curId else ""
             if link:
-                if (link.edit and (not link.view)) and m.view:
+                if link.edit and not link.view and m.view:
                     link.view = m.view
                 remember(liveDesign, link)
             role = m.role
             you = m.you
             people = m.people or []
             known = {}
-            def _cb3bp4_26(k):
+            def each_k_6(k):
                 known[k] = 1
-            Object.keys(m.IMG or {}).forEach(_cb3bp4_26)
+            Object.keys(m.IMG or {}).forEach(each_k_6)
             var d = m.doc
             d.cur = 0
             d.name = d.name or "Shared design"
@@ -263,55 +263,55 @@ def connect(id, key):
             drawPeople()
             clearInterval(poll)
             poll = setInterval(tick, 250)
-            toast("You are live! Everyone with the link sees your changes!" if (role == "edit") else "You are watching this design live!")
+            toast("You are live! Everyone with the link sees your changes!" if role == "edit" else "You are watching this design live!")
         elif m.t == "ops":
             applyOps(m.ops)
         elif m.t == "people":
             people = m.people
             drawPeople()
-            def _cb3bp4_27(t):
-                def _cb3bp4_28(p):
+            def each_t(t):
+                def any_p(p):
                     return p.tab == t
-                if not people.some(_cb3bp4_28):
+                if not people.some(any_p):
                     cursors[t].n.remove()
                     del cursors[t]
-            Object.keys(cursors).forEach(_cb3bp4_27)
+            Object.keys(cursors).forEach(each_t)
         elif m.t == "cur":
             showCursor(m)
         elif m.t == "stopped":
             left()
             toast("The owner turned editing off or removed this design. Your copy stays here!")
-    s.onmessage = _cb3bp4_25
-    def _cb3bp4_29():
+    s.onmessage = fn_ev
+    def fn():
         if ws != s:
             return
         clearInterval(poll)
-        if (not opened) and (retry > 2):
+        if not opened and retry > 2:
             toast("Could not open that design. Is the link right?")
             return
         document.body.classList.remove("live")
         retry += 1
-        def _cb3bp4_30():
-            if link and (ws == s):
+        def later():
+            if link and ws == s:
                 connect(link.id, link.key)
-        setTimeout(_cb3bp4_30, Math.min(8000, 800 * retry))
-    s.onclose = _cb3bp4_29
+        setTimeout(later, Math.min(8000, 800 * retry))
+    s.onclose = fn
 def drawPeople():
     host = $("pplive")
     if not host:
         return
     host.innerHTML = ""
-    def _cb3bp4_31(p):
-        a = el("span", "pp" + (" me" if (p.tab == you) else ""), esc((p.name or "?").trim()[0] or "?").toUpperCase())
+    def each_p_2(p):
+        a = el("span", "pp" + (" me" if p.tab == you else ""), esc((p.name or "?").trim()[0] or "?").toUpperCase())
         a.style.setProperty("--c", p.color)
-        a.title = (p.name + (" (you, click to change your name)" if (p.tab == you) else "")) + (", watching" if (p.role == "view") else "")
+        a.title = p.name + (" (you, click to change your name)" if p.tab == you else "") + (", watching" if p.role == "view" else "")
         if p.tab == you:
-            def _cb3bp4_32(e):
+            def fn_e(e):
                 e.stopPropagation()
                 namePanel(a)
-            a.onclick = _cb3bp4_32
+            a.onclick = fn_e
         host.appendChild(a)
-    people.forEach(_cb3bp4_31)
+    people.forEach(each_p_2)
 def showCursor(m):
     page = $("page")
     if not page:
@@ -331,8 +331,8 @@ def showCursor(m):
         page.appendChild(c.n)
     c.n.style.left = m.x + "px"
     c.n.style.top = m.y + "px"
-def _cb3bp4_33(e):
-    if ((not ws) or (ws.readyState != 1)) or curT:
+def on_pointermove(e):
+    if not ws or ws.readyState != 1 or curT:
         return
     page = $("page")
     if not page:
@@ -340,13 +340,13 @@ def _cb3bp4_33(e):
     r = page.getBoundingClientRect()
     d = P.doc()
     pg = d.pages[d.cur]
-    if (not pg) or (not r.width):
+    if not pg or not r.width:
         return
-    def _cb3bp4_34():
+    def later_2():
         curT = 0
-    curT = setTimeout(_cb3bp4_34, 60)
-    ws.send(JSON.stringify({"t": "cur", "i": d.cur, "x": Math.round(((e.clientX - r.left) / r.width) * pg.w), "y": Math.round(((e.clientY - r.top) / r.height) * pg.h)}))
-document.addEventListener("pointermove", _cb3bp4_33)
+    curT = setTimeout(later_2, 60)
+    ws.send(JSON.stringify({"t": "cur", "i": d.cur, "x": Math.round((e.clientX - r.left) / r.width * pg.w), "y": Math.round((e.clientY - r.top) / r.height * pg.h)}))
+document.addEventListener("pointermove", on_pointermove)
 # ----- leaving a shared design, and your name -----
 def left():
     old = ws
@@ -362,29 +362,29 @@ def left():
         except Exception as e:
             pass
     document.body.classList.remove("live", "viewonly")
-    def _cb3bp4_35(t):
+    def each_t_2(t):
         cursors[t].n.remove()
         del cursors[t]
-    Object.keys(cursors).forEach(_cb3bp4_35)
+    Object.keys(cursors).forEach(each_t_2)
     drawPeople()
     try:
-        if regex("^#\\/[dv]\\/", "").test(location.hash):
+        if regex(r"^#\/[dv]\/", "").test(location.hash):
             history.replaceState(None, "", location.pathname + location.search)
     except Exception as e:
         pass
 # mode "freeze" (the usual way): editing is switched off, and the view link keeps working forever. mode "delete": gone for good, every link stops.
 def stopSharing(mode):
-    if (not link) or (not link.edit):
+    if not link or not link.edit:
         toast("Only the person with the edit link can stop sharing!")
         return Promise.resolve()
     del_ = mode == "delete"
-    def _cb3bp4_36(r):
-        def _cb3bp4_37(j):
+    def then_r(r):
+        def then_j(j):
             if not r.ok:
                 raise new Error(j.error or "Failed")
             return j
-        return r.json().then(_cb3bp4_37)
-    def _cb3bp4_38():
+        return r.json().then(then_j)
+    def then_2():
         dsn = liveDesign or (P.curId() if P.curId else "")
         vw = link and link.view
         if del_:
@@ -394,9 +394,9 @@ def stopSharing(mode):
             saveLinks()
         left()
         toast("Deleted from the cloud! None of the links work anymore, and your design stays here!" if del_ else "Editing is off. The view link keeps working forever, and your design stays here!")
-    def _cb3bp4_39(e):
+    def on_error(e):
         toast(e.message or "That did not work!")
-    return fetch(CLOUD + "/api/stop", {"method": "POST", "headers": {"content-type": "application/json", "x-requested-with": "pally"}, "body": JSON.stringify({"id": link.id, "key": link.edit, "mode": "delete" if del_ else "freeze"})}).then(_cb3bp4_36).then(_cb3bp4_38).catch(_cb3bp4_39)
+    return fetch(CLOUD + "/api/stop", {"method": "POST", "headers": {"content-type": "application/json", "x-requested-with": "pally"}, "body": JSON.stringify({"id": link.id, "key": link.edit, "mode": "delete" if del_ else "freeze"})}).then(then_r).then(then_2).catch(on_error)
 def rename(n):
     n = (n or "").trim().slice(0, 24) or "Guest"
     myName = n
@@ -404,34 +404,34 @@ def rename(n):
         localStorage.setItem("pally_name", n)
     except Exception as e:
         pass
-    if ws and (ws.readyState == 1):
+    if ws and ws.readyState == 1:
         ws.send(JSON.stringify({"t": "name", "name": n}))
-    toast(("Your name is now " + n) + "!")
+    toast("Your name is now " + n + "!")
 def namePanel(anchor):
     var X = window.PallyPro
     if not X:
         return
-    def _cb3bp4_40(p):
-        def _cb3bp4_41():
+    def open_fn_p(p):
+        def fn_2():
             rename(i.value)
             q = document.querySelector(".pro-pop")
             if q:
                 q.classList.add("out")
         i = p.querySelector("#mynm")
-        go = _cb3bp4_41
+        go = fn_2
         p.querySelector("#mynb").onclick = go
-        def _cb3bp4_42(e):
+        def fn_e_2(e):
             if e.key == "Enter":
                 go()
-        i.onkeydown = _cb3bp4_42
-        def _cb3bp4_43():
+        i.onkeydown = fn_e_2
+        def later_3():
             i.focus()
             i.select()
-        setTimeout(_cb3bp4_43, 60)
-    X.open(anchor, ("<h5>Your name</h5><p class=\"pro-none\" style=\"margin-top:0\">This is what people see next to your pointer when you work together!</p><label>Name<input type=\"text\" id=\"mynm\" maxlength=\"24\" value=\"" + esc(myName or "")) + "\" placeholder=\"Guest\"></label><button class=\"pro-go\" id=\"mynb\">Save name</button>", _cb3bp4_40)
+        setTimeout(later_3, 60)
+    X.open(anchor, "<h5>Your name</h5><p class=\"pro-none\" style=\"margin-top:0\">This is what people see next to your pointer when you work together!</p><label>Name<input type=\"text\" id=\"mynm\" maxlength=\"24\" value=\"" + esc(myName or "") + "\" placeholder=\"Guest\"></label><button class=\"pro-go\" id=\"mynb\">Save name</button>", open_fn_p)
 # ----- sharing -----
 def askName():
-    def _cb3bp4_44(ok):
+    def fn_ok(ok):
         if myName:
             return ok()
         n = prompt("What should your collaborators call you?", "")
@@ -441,23 +441,23 @@ def askName():
         except Exception as e:
             pass
         ok()
-    return new Promise(_cb3bp4_44)
+    return new Promise(fn_ok)
 def base():
-    return (location.origin + "/app.html") if ON_CLOUD else "https://pally.radii-office.com/app.html"
+    return location.origin + "/app.html" if ON_CLOUD else "https://pally.radii-office.com/app.html"
 def share(anchor):
     var X = window.PallyPro
     def show(l):
-        edit = (((base() + "#/d/") + l.id) + ".") + l.edit
-        view = (((base() + "#/v/") + l.id) + ".") + l.view
-        def _cb3bp4_45(p):
-            def _cb3bp4_46():
+        edit = base() + "#/d/" + l.id + "." + l.edit
+        view = base() + "#/v/" + l.id + "." + l.view
+        def open_fn_p_2(p):
+            def fn_3():
                 rename(p.querySelector("#mynm").value)
-            p.querySelector("#mynb").onclick = _cb3bp4_46
-            def _cb3bp4_47(e):
+            p.querySelector("#mynb").onclick = fn_3
+            def fn_e_3(e):
                 if e.key == "Enter":
                     rename(e.target.value)
-            p.querySelector("#mynm").onkeydown = _cb3bp4_47
-            def _cb3bp4_48():
+            p.querySelector("#mynm").onkeydown = fn_e_3
+            def fn_4():
                 var b = p.querySelector("#stpb")
                 if b.dataset.sure:
                     stopSharing("freeze")
@@ -467,13 +467,13 @@ def share(anchor):
                 else:
                     b.dataset.sure = "1"
                     b.textContent = "Really stop editing? Click again"
-                    def _cb3bp4_49():
+                    def later_4():
                         if b:
                             del b.dataset.sure
                             b.textContent = "Stop editing"
-                    setTimeout(_cb3bp4_49, 4000)
-            p.querySelector("#stpb").onclick = _cb3bp4_48
-            def _cb3bp4_50():
+                    setTimeout(later_4, 4000)
+            p.querySelector("#stpb").onclick = fn_4
+            def fn_5():
                 var b = p.querySelector("#delb")
                 if b.dataset.sure:
                     stopSharing("delete")
@@ -483,75 +483,75 @@ def share(anchor):
                 else:
                     b.dataset.sure = "1"
                     b.textContent = "Really delete? Every link stops. Click again"
-                    def _cb3bp4_51():
+                    def later_5():
                         if b:
                             del b.dataset.sure
                             b.textContent = "Delete from the cloud"
-                    setTimeout(_cb3bp4_51, 5000)
-            p.querySelector("#delb").onclick = _cb3bp4_50
-            def _cb3bp4_52(b):
-                def _cb3bp4_53():
+                    setTimeout(later_5, 5000)
+            p.querySelector("#delb").onclick = fn_5
+            def each_b(b):
+                def fn_6():
                     v = p.querySelector("#" + b.dataset.c).value
-                    def _cb3bp4_54():
+                    def then_3():
                         toast("Link copied!")
-                    def _cb3bp4_55():
+                    def then_4():
                         p.querySelector("#" + b.dataset.c).select()
                         toast("Press Ctrl C to copy!")
-                    (navigator.clipboard.writeText(v) if navigator.clipboard else Promise.reject()).then(_cb3bp4_54, _cb3bp4_55)
-                b.onclick = _cb3bp4_53
-            p.querySelectorAll("[data-c]").forEach(_cb3bp4_52)
-            def _cb3bp4_56(i):
-                def _cb3bp4_57():
+                    (navigator.clipboard.writeText(v) if navigator.clipboard else Promise.reject()).then(then_3, then_4)
+                b.onclick = fn_6
+            p.querySelectorAll("[data-c]").forEach(each_b)
+            def each_i(i):
+                def fn_7():
                     i.select()
-                i.onfocus = _cb3bp4_57
-            p.querySelectorAll("input[type=text]").forEach(_cb3bp4_56)
-        X.open(anchor, ((((("<h5>Share live</h5><p class=\"pro-none\" style=\"margin-top:0\">Anyone with a link can open this design. Keep the edit link for people you trust. The view link never expires!</p><label>Can edit<input type=\"text\" readonly value=\"" + edit) + "\" id=\"ce\"></label><button class=\"pro-go\" data-c=\"ce\">Copy edit link</button><label>Can watch<input type=\"text\" readonly value=\"") + view) + "\" id=\"cv\"></label><div class=\"pro-row\"><button data-c=\"cv\">Copy view link</button></div><label>Your name<input type=\"text\" id=\"mynm\" maxlength=\"24\" value=\"") + esc(myName or "")) + "\" placeholder=\"Guest\"></label><div class=\"pro-row\"><button id=\"mynb\">Change name</button><button class=\"pro-danger\" id=\"stpb\" title=\"Turns editing off. The view link keeps working forever.\">Stop editing</button></div><div class=\"pro-row\"><button class=\"pro-danger\" id=\"delb\" title=\"Removes the design from the cloud. Every link stops working.\">Delete from the cloud</button></div>", _cb3bp4_45)
+                i.onfocus = fn_7
+            p.querySelectorAll("input[type=text]").forEach(each_i)
+        X.open(anchor, "<h5>Share live</h5><p class=\"pro-none\" style=\"margin-top:0\">Anyone with a link can open this design. Keep the edit link for people you trust. The view link never expires!</p><label>Can edit<input type=\"text\" readonly value=\"" + edit + "\" id=\"ce\"></label><button class=\"pro-go\" data-c=\"ce\">Copy edit link</button><label>Can watch<input type=\"text\" readonly value=\"" + view + "\" id=\"cv\"></label><div class=\"pro-row\"><button data-c=\"cv\">Copy view link</button></div><label>Your name<input type=\"text\" id=\"mynm\" maxlength=\"24\" value=\"" + esc(myName or "") + "\" placeholder=\"Guest\"></label><div class=\"pro-row\"><button id=\"mynb\">Change name</button><button class=\"pro-danger\" id=\"stpb\" title=\"Turns editing off. The view link keeps working forever.\">Stop editing</button></div><div class=\"pro-row\"><button class=\"pro-danger\" id=\"delb\" title=\"Removes the design from the cloud. Every link stops working.\">Delete from the cloud</button></div>", open_fn_p_2)
     mine = P.curId() if P.curId else ""
-    if (link and liveDesign) and (liveDesign != mine):
+    if link and liveDesign and liveDesign != mine:
         left()
     # a room of ANOTHER design must never be shown (or fed) for this one
     if link and link.edit:
         show(link)
         return
-    if link and (role != "edit"):
+    if link and role != "edit":
         toast("You can watch this design but not share it!")
         return
     kept = LINKS[mine]
     # this design was shared before: its own links come back
     if kept and kept.edit:
-        def _cb3bp4_58():
+        def then_5():
             link = {"id": kept.id, "key": kept.edit, "edit": kept.edit, "view": kept.view}
             if ON_CLOUD:
-                history.replaceState(None, "", (("#/d/" + kept.id) + ".") + kept.edit)
+                history.replaceState(None, "", "#/d/" + kept.id + "." + kept.edit)
                 connect(kept.id, kept.edit)
                 show(link)
             else:
-                location.href = (((base() + "#/d/") + kept.id) + ".") + kept.edit
-        askName().then(_cb3bp4_58)
+                location.href = base() + "#/d/" + kept.id + "." + kept.edit
+        askName().then(then_5)
         return
-    def _cb3bp4_59():
+    def then_6():
         d = P.doc()
         toast("Making a live copy...")
         body = JSON.stringify({"doc": d, "IMG": P.IMG()})
-        def _cb3bp4_60(r):
-            def _cb3bp4_61(j):
+        def then_r_2(r):
+            def then_j_2(j):
                 if not r.ok:
                     raise new Error(j.error or "Failed")
                 return j
-            return r.json().then(_cb3bp4_61)
-        def _cb3bp4_62(j):
+            return r.json().then(then_j_2)
+        def then_j_3(j):
             link = {"id": j.id, "key": j.edit, "edit": j.edit, "view": j.view}
             remember(mine, link)
             if ON_CLOUD:
-                history.replaceState(None, "", (("#/d/" + j.id) + ".") + j.edit)
+                history.replaceState(None, "", "#/d/" + j.id + "." + j.edit)
                 connect(j.id, j.edit)
                 show(link)
             else:
-                location.href = (((base() + "#/d/") + j.id) + ".") + j.edit
-        def _cb3bp4_63(e):
+                location.href = base() + "#/d/" + j.id + "." + j.edit
+        def on_error_2(e):
             toast(e.message or "That did not work!")
-        fetch(CLOUD + "/api/new", {"method": "POST", "headers": {"content-type": "application/json", "x-requested-with": "pally"}, "body": body}).then(_cb3bp4_60).then(_cb3bp4_62).catch(_cb3bp4_63)
-    askName().then(_cb3bp4_59)
+        fetch(CLOUD + "/api/new", {"method": "POST", "headers": {"content-type": "application/json", "x-requested-with": "pally"}, "body": body}).then(then_r_2).then(then_j_3).catch(on_error_2)
+    askName().then(then_6)
 # ----- sharing several designs at once: one live copy for each, then every link in one list -----
 manyStyled = False
 def manyStyle():
@@ -570,38 +570,38 @@ def shareMany(items, done):
     i = 0
     veil.appendChild(card)
     document.body.appendChild(veil)
-    def _cb3bp4_64():
+    def fn_8():
         veil.remove()
-    close = _cb3bp4_64
-    def _cb3bp4_65(e):
-        if (e.target == veil) and (i >= items.length):
+    close = fn_8
+    def on_pointerdown(e):
+        if e.target == veil and i >= items.length:
             close()
-    veil.addEventListener("pointerdown", _cb3bp4_65)
-    card.innerHTML = ((("<h3>Sharing " + items.length) + " design") + ("" if (items.length == 1) else "s")) + "...</h3><p>Making a live copy of each one.</p><div class=\"pmsh-pg\"><i></i></div><div id=\"pmsh-now\">Starting...</div>"
+    veil.addEventListener("pointerdown", on_pointerdown)
+    card.innerHTML = "<h3>Sharing " + items.length + " design" + ("" if items.length == 1 else "s") + "...</h3><p>Making a live copy of each one.</p><div class=\"pmsh-pg\"><i></i></div><div id=\"pmsh-now\">Starting...</div>"
     def url(l, k):
-        return (((((base() + "#/") + ("d" if (k == "edit") else "v")) + "/") + l.id) + ".") + l[k]
+        return base() + "#/" + ("d" if k == "edit" else "v") + "/" + l.id + "." + l[k]
     def finish():
         if done:
             try:
                 done(results)
             except Exception as e:
                 pass
-        def _cb3bp4_66(r):
+        def keep_r(r):
             return r.link
-        ok = results.filter(_cb3bp4_66)
-        card.innerHTML = ((("<h3>" + ok.length) + " of ") + results.length) + " shared!</h3><p>Everyone with a view link can watch (view links never expire). Keep the edit links for people you trust.</p>"
-        def _cb3bp4_67(r):
+        ok = results.filter(keep_r)
+        card.innerHTML = "<h3>" + ok.length + " of " + results.length + " shared!</h3><p>Everyone with a view link can watch (view links never expire). Keep the edit links for people you trust.</p>"
+        def each_r(r):
             row = el("div", "pmsh-r" + ("" if r.link else " bad"))
             row.appendChild(el("b", "", esc(r.name)))
             if r.link:
                 var v = el("button", "", "Copy view link")
                 var e = el("button", "", "Copy edit link")
-                def _cb3bp4_68():
+                def fn_9():
                     copy(url(r.link, "view"), "View link copied!")
-                v.onclick = _cb3bp4_68
-                def _cb3bp4_69():
+                v.onclick = fn_9
+                def fn_10():
                     copy(url(r.link, "edit"), "Edit link copied!")
-                e.onclick = _cb3bp4_69
+                e.onclick = fn_10
                 row.appendChild(v)
                 row.appendChild(e)
             else:
@@ -609,66 +609,67 @@ def shareMany(items, done):
                 m.style.gridColumn = "2 / 4"
                 row.appendChild(m)
             card.appendChild(row)
-        results.forEach(_cb3bp4_67)
+        results.forEach(each_r)
         bar = el("div", "pmsh-bar")
         allV = el("button", "go", "Copy all view links")
         allE = el("button", "", "Copy all edit links")
         cl = el("button", "", "Close")
-        def _cb3bp4_70():
-            def _cb3bp4_71(r):
-                return (r.name + ": ") + url(r.link, "view")
-            copy(ok.map(_cb3bp4_71).join("\n"), ok.length + " view links copied!")
-        allV.onclick = _cb3bp4_70
-        def _cb3bp4_72():
-            def _cb3bp4_73(r):
-                return (r.name + ": ") + url(r.link, "edit")
-            copy(ok.map(_cb3bp4_73).join("\n"), ok.length + " edit links copied!")
-        allE.onclick = _cb3bp4_72
+        def fn_11():
+            def map_r(r):
+                return r.name + ": " + url(r.link, "view")
+            copy(ok.map(map_r).join("\n"), ok.length + " view links copied!")
+        allV.onclick = fn_11
+        def fn_12():
+            def map_r_2(r):
+                return r.name + ": " + url(r.link, "edit")
+            copy(ok.map(map_r_2).join("\n"), ok.length + " edit links copied!")
+        allE.onclick = fn_12
         cl.onclick = close
         bar.appendChild(allV)
         bar.appendChild(allE)
         bar.appendChild(cl)
         card.appendChild(bar)
     def copy(t, msg):
-        def _cb3bp4_74():
+        def then_7():
             toast(msg)
-        def _cb3bp4_75():
+        def then_8():
             prompt("Copy this:", t)
-        (navigator.clipboard.writeText(t) if navigator.clipboard else Promise.reject()).then(_cb3bp4_74, _cb3bp4_75)
+        (navigator.clipboard.writeText(t) if navigator.clipboard else Promise.reject()).then(then_7, then_8)
     def next():
         if i >= items.length:
             finish()
             return
-        js(r"""var it = items[i++], pg = card.querySelector('.pmsh-pg i'), now = card.querySelector('#pmsh-now');""")
-        declare it, pg, now
+        it = items[(i++)]
+        pg = card.querySelector(".pmsh-pg i")
+        now = card.querySelector("#pmsh-now")
         if pg:
-            pg.style.width = Math.round(((i - 1) / items.length) * 100) + "%"
+            pg.style.width = Math.round((i - 1) / items.length * 100) + "%"
         if now:
-            now.textContent = ((((("Sharing " + (it.name or "a design")) + " (") + i) + " of ") + items.length) + ")"
-        def _cb3bp4_76(r):
-            def _cb3bp4_77(j):
+            now.textContent = "Sharing " + (it.name or "a design") + " (" + i + " of " + items.length + ")"
+        def then_r_3(r):
+            def then_j_4(j):
                 if not r.ok:
                     raise new Error(j.error or "Failed")
                 return j
-            return r.json().then(_cb3bp4_77)
-        def _cb3bp4_78(j):
+            return r.json().then(then_j_4)
+        def then_j_5(j):
             remember(it.id, {"id": j.id, "edit": j.edit, "view": j.view})
             results.push({"id": it.id, "name": it.name or "Untitled design", "link": {"id": j.id, "edit": j.edit, "view": j.view}})
             next()
-        def _cb3bp4_79(e):
+        def on_error_3(e):
             results.push({"id": it.id, "name": it.name or "Untitled design", "link": None, "error": e.message})
             next()
-        fetch(CLOUD + "/api/new", {"method": "POST", "headers": {"content-type": "application/json", "x-requested-with": "pally"}, "body": JSON.stringify({"doc": it.doc, "IMG": it.IMG or {}})}).then(_cb3bp4_76).then(_cb3bp4_78).catch(_cb3bp4_79)
+        fetch(CLOUD + "/api/new", {"method": "POST", "headers": {"content-type": "application/json", "x-requested-with": "pally"}, "body": JSON.stringify({"doc": it.doc, "IMG": it.IMG or {}})}).then(then_r_3).then(then_j_5).catch(on_error_3)
     next()
 # ----- boot: open a link -----
 def fromHash():
-    m = regex("^#\\/([dv])\\/([a-f0-9]{16})\\.([a-f0-9]{32})$", "").exec(location.hash)
+    m = regex(r"^#\/([dv])\/([a-f0-9]{16})\.([a-f0-9]{32})$", "").exec(location.hash)
     if not m:
         return
-    link = {"id": m[2], "key": m[3], "edit": m[3] if (m[1] == "d") else None, "view": m[3] if (m[1] == "v") else None}
-    def _cb3bp4_80():
+    link = {"id": m[2], "key": m[3], "edit": m[3] if m[1] == "d" else None, "view": m[3] if m[1] == "v" else None}
+    def then_9():
         connect(m[2], m[3])
-    askName().then(_cb3bp4_80)
+    askName().then(then_9)
 X = window.PallyPro
 if X:
     var top = $("top")
@@ -677,10 +678,10 @@ if X:
     b.id = "sharebtn"
     b.type = "button"
     b.title = "Work on this design together, live"
-    def _cb3bp4_81(e):
+    def on_click(e):
         e.stopPropagation()
         share(b)
-    b.addEventListener("click", _cb3bp4_81)
+    b.addEventListener("click", on_click)
     var pl = el("div", "pplive")
     pl.id = "pplive"
     if top and dl:
@@ -688,22 +689,22 @@ if X:
         top.insertBefore(b, dl)
 window.addEventListener("hashchange", fromHash)
 # another design was opened (from Home, New, a file...): the live room stays with ITS design, and the newly opened design brings its own links back (and its own live room)
-def _cb3bp4_82(ev):
+def on_pally_design(ev):
     id = ev.detail and ev.detail.id
     if not id:
         return
-    if (ws and liveDesign) and (id != liveDesign):
+    if ws and liveDesign and id != liveDesign:
         left()
     kept = LINKS[id]
-    if ((kept and (not ws)) and (not link)) and (kept.edit or kept.view):
+    if kept and not ws and not link and (kept.edit or kept.view):
         var key = kept.edit or kept.view
         link = {"id": kept.id, "key": key, "edit": kept.edit or None, "view": kept.view or None}
-        def _cb3bp4_83():
-            if link and (link.id == kept.id):
+        def then_10():
+            if link and link.id == kept.id:
                 connect(kept.id, key)
-        askName().then(_cb3bp4_83)
-window.addEventListener("pally-design", _cb3bp4_82)
+        askName().then(then_10)
+window.addEventListener("pally-design", on_pally_design)
 setTimeout(fromHash, 60)
-def _cb3bp4_84():
-    return not (not (link and link.edit))
-window.PallyLive = {"share": share, "shareMany": shareMany, "stop": stopSharing, "rename": rename, "namePanel": namePanel, "isShared": _cb3bp4_84}
+def fn_13():
+    return not not (link and link.edit)
+window.PallyLive = {"share": share, "shareMany": shareMany, "stop": stopSharing, "rename": rename, "namePanel": namePanel, "isShared": fn_13}

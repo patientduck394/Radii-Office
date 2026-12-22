@@ -10,36 +10,36 @@
     if (!c) {
       return 1;
     }
-    if (((typeof c)) === "string") {
+    if ((typeof c) === "string") {
       var p = window.PallyPicker ? PallyPicker.parse(c) : null;
       return p ? p.a : 1;
     }
     return 1;
   }
-  function _cbg83x_1(e) {
+  function fn_e(e) {
     let f;
     if (!e) {
       return false;
     }
-    if (((e.opacity != null)) && ((e.opacity < 0.999))) {
+    if ((e.opacity != null) && (e.opacity < 0.999)) {
       return true;
     }
     f = e.fill;
     if (!f) {
       return false;
     }
-    if (((typeof f)) === "string") {
+    if ((typeof f) === "string") {
       return alphaOf(f) < 0.999;
     }
-    function _cbg83x_2(s) {
+    function any_s(s) {
       return alphaOf(s[1]) < 0.999;
     }
-    return PL.gradStops ? PL.gradStops(f).some(_cbg83x_2) : false;
+    return PL.gradStops ? PL.gradStops(f).some(any_s) : false;
   }
-  PL.isTrans = _cbg83x_1;
+  PL.isTrans = fn_e;
   function migrate(e) {
     let ls;
-    if (((e.bgblur == null)) && ((!e.bgtint))) {
+    if ((e.bgblur == null) && (!e.bgtint)) {
       delete e.bgtinta;
       return;
     }
@@ -49,18 +49,18 @@
     }
     if (e.bgtint) {
       var p = window.PallyPicker ? PallyPicker.parse(e.bgtint) : null;
-      ls.push({k: "bgtint", on: true, c: (p ? PallyPicker.fmt(p.r, p.g, p.b, 1) : "#ffffff"), o: (((((e.bgtinta == null)) ? 35 : e.bgtinta)) / 100)});
+      ls.push({k: "bgtint", on: true, c: (p ? PallyPicker.fmt(p.r, p.g, p.b, 1) : "#ffffff"), o: ((((e.bgtinta == null) ? 35 : e.bgtinta)) / 100)});
     }
     e.fxs = ls;
     delete e.bgblur;
     delete e.bgtint;
     delete e.bgtinta;
   }
-  function _cbg83x_3(e) {
+  function fn_e_2(e) {
     let r;
     migrate(e);
     r = {blur: 0, tint: null, blurFx: null, tintFx: null};
-    function _cbg83x_4(f) {
+    function each_f(f) {
       if (f.k === "bgblur") {
         r.blurFx = f;
         if (f.on !== false) {
@@ -73,26 +73,26 @@
         }
       }
     }
-    ((e.fxs || [])).forEach(_cbg83x_4);
+    ((e.fxs || [])).forEach(each_f);
     return r;
   }
-  PL.bgOf = _cbg83x_3;
-  function _cbg83x_5(e, patch) {
+  PL.bgOf = fn_e_2;
+  function fn_e_3(e, patch) {
     let ls, bl, ti;
-    function _cbg83x_6(f) {
+    function map_f(f) {
       return Object.assign({}, f);
     }
-    ls = ((e.fxs || [])).map(_cbg83x_6);
+    ls = ((e.fxs || [])).map(map_f);
     bl = null;
     ti = null;
-    function _cbg83x_7(f) {
+    function each_f_2(f) {
       if (f.k === "bgblur") {
         bl = f;
       } else if (f.k === "bgtint") {
         ti = f;
       }
     }
-    ls.forEach(_cbg83x_7);
+    ls.forEach(each_f_2);
     if ("blur" in patch) {
       if (!bl) {
         bl = PL.fxNew("bgblur");
@@ -101,7 +101,7 @@
       bl.r = patch.blur;
       bl.on = true;
     }
-    if ((("tintc" in patch)) || (("tinto" in patch))) {
+    if (("tintc" in patch) || ("tinto" in patch)) {
       if (!ti) {
         ti = PL.fxNew("bgtint");
         ls.push(ti);
@@ -116,20 +116,20 @@
     }
     return ls;
   }
-  PL.bgSet = _cbg83x_5;
-  function _cbg83x_8(e) {
+  PL.bgSet = fn_e_3;
+  function fn_e_4(e) {
     let g;
-    if (((((!e)) || ((((e.type !== "shape")) && ((e.type !== "image")))))) || e.open) {
+    if (((!e) || ((e.type !== "shape") && (e.type !== "image"))) || e.open) {
       return false;
     }
     g = PL.bgOf(e);
-    return ((g.blur > 0)) || ((((!((!g.tint)))) && ((g.tint.o > 0))));
+    return (g.blur > 0) || ((!(!g.tint)) && (g.tint.o > 0));
   }
-  PL.bgOn = _cbg83x_8;
-  function _cbg83x_9(e) {
+  PL.bgOn = fn_e_4;
+  function fn_e_5(e) {
     return PL.bgOn(e) && PL.isTrans(e);
   }
-  PL.bgActive = _cbg83x_9;
+  PL.bgActive = fn_e_5;
   function tintCss(e) {
     let t, p, a;
     t = PL.bgOf(e).tint;
@@ -140,25 +140,25 @@
     if (!p) {
       return "";
     }
-    a = ((((t.o == null)) ? 0.35 : t.o)) * ((((p.a == null)) ? 1 : p.a));
-    return (((((((((((((("rgba(" + Math.round(p.r))) + ",")) + Math.round(p.g))) + ",")) + Math.round(p.b))) + ",")) + ((+a.toFixed(3))))) + ")";
+    a = (((t.o == null) ? 0.35 : t.o)) * (((p.a == null) ? 1 : p.a));
+    return ((((((("rgba(" + Math.round(p.r)) + ",") + Math.round(p.g)) + ",") + Math.round(p.b)) + ",") + (+a.toFixed(3))) + ")";
   }
   function shapePath(e) {
     let r;
     if (e.type === "shape") {
       return PL.shapeD(e);
     }
-    r = Math.min((Array.isArray(e.radius) ? Math.max.apply(null, e.radius) : ((e.radius || 0))), (e.w / 2), (e.h / 2));
-    return ((r > 0)) ? (((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("M" + r)) + " 0H")) + ((e.w - r)))) + "A")) + r)) + " ")) + r)) + " 0 0 1 ")) + e.w)) + " ")) + r)) + "V")) + ((e.h - r)))) + "A")) + r)) + " ")) + r)) + " 0 0 1 ")) + ((e.w - r)))) + " ")) + e.h)) + "H")) + r)) + "A")) + r)) + " ")) + r)) + " 0 0 1 0 ")) + ((e.h - r)))) + "V")) + r)) + "A")) + r)) + " ")) + r)) + " 0 0 1 ")) + r)) + " 0Z")) : (((((((("M0 0H" + e.w)) + "V")) + e.h)) + "H0Z"));
+    r = Math.min((Array.isArray(e.radius) ? Math.max.apply(null, e.radius) : (e.radius || 0)), (e.w / 2), (e.h / 2));
+    return (r > 0) ? (((((((((((((((((((((((((((((((((((((("M" + r) + " 0H") + ((e.w - r))) + "A") + r) + " ") + r) + " 0 0 1 ") + e.w) + " ") + r) + "V") + ((e.h - r))) + "A") + r) + " ") + r) + " 0 0 1 ") + ((e.w - r))) + " ") + e.h) + "H") + r) + "A") + r) + " ") + r) + " 0 0 1 0 ") + ((e.h - r))) + "V") + r) + "A") + r) + " ") + r) + " 0 0 1 ") + r) + " 0Z") : (((("M0 0H" + e.w) + "V") + e.h) + "H0Z");
   }
-  function _cbg83x_10(n, e) {
+  function fn_n(n, e) {
     let inner, g, eo, t;
     if (!PL.bgActive(e)) {
       return;
     }
     inner = document.createElement("div");
     inner.className = "bgi";
-    inner.style.cssText = (((("position:absolute;left:0;top:0;width:100%;height:100%;opacity:" + n.style.opacity)) + ";")) + ((n.style.filter ? (((("filter:" + n.style.filter)) + ";")) : ""));
+    inner.style.cssText = (("position:absolute;left:0;top:0;width:100%;height:100%;opacity:" + n.style.opacity) + ";") + ((n.style.filter ? (("filter:" + n.style.filter) + ";") : ""));
     while (n.firstChild) {
       inner.appendChild(n.firstChild);
     }
@@ -166,16 +166,16 @@
     n.style.filter = "";
     g = document.createElement("div");
     g.className = "bgb";
-    eo = ((e.type === "shape")) && PL.evenOdd(e);
+    eo = (e.type === "shape") && PL.evenOdd(e);
     t = tintCss(e);
-    g.style.cssText = (((((((((("position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;clip-path:path(" + ((eo ? "evenodd," : "")))) + "'")) + shapePath(e))) + "');")) + ((((PL.bgOf(e).blur > 0)) ? (((((((("-webkit-backdrop-filter:blur(" + PL.bgOf(e).blur)) + "px);backdrop-filter:blur(")) + PL.bgOf(e).blur)) + "px);")) : "")))) + ((t ? (((("background:" + t)) + ";")) : ""));
+    g.style.cssText = ((((("position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;clip-path:path(" + ((eo ? "evenodd," : ""))) + "'") + shapePath(e)) + "');") + (((PL.bgOf(e).blur > 0) ? (((("-webkit-backdrop-filter:blur(" + PL.bgOf(e).blur) + "px);backdrop-filter:blur(") + PL.bgOf(e).blur) + "px);") : ""))) + ((t ? (("background:" + t) + ";") : ""));
     n.appendChild(g);
     n.appendChild(inner);
   }
-  PL.bgDom = _cbg83x_10;
-  function _cbg83x_11(ctx, e) {
+  PL.bgDom = fn_n;
+  function fn_ctx(ctx, e) {
     let cv, T0, sc, blur, snap, eo, t;
-    if (((!PL.bgActive(e))) || ((!ctx.getTransform))) {
+    if ((!PL.bgActive(e)) || (!ctx.getTransform)) {
       return;
     }
     cv = ctx.canvas;
@@ -189,18 +189,18 @@
       snap.height = cv.height;
       var s2 = snap.getContext("2d");
       if ("filter" in s2) {
-        s2.filter = (("blur(" + blur)) + "px)";
+        s2.filter = ("blur(" + blur) + "px)";
       }
       s2.drawImage(cv, 0, 0);
     }
     ctx.save();
-    ctx.translate((e.x + ((e.w / 2))), (e.y + ((e.h / 2))));
-    ctx.rotate((((((e.rot || 0)) * Math.PI)) / 180));
+    ctx.translate((e.x + (e.w / 2)), (e.y + (e.h / 2)));
+    ctx.rotate(((((e.rot || 0)) * Math.PI) / 180));
     if (e.flipX || e.flipY) {
-      ctx.scale((e.flipX ? ((-1)) : 1), (e.flipY ? ((-1)) : 1));
+      ctx.scale((e.flipX ? (-1) : 1), (e.flipY ? (-1) : 1));
     }
-    ctx.translate((((-e.w)) / 2), (((-e.h)) / 2));
-    eo = ((e.type === "shape")) && PL.evenOdd(e);
+    ctx.translate(((-e.w) / 2), ((-e.h) / 2));
+    eo = (e.type === "shape") && PL.evenOdd(e);
     ctx.clip(new Path2D(shapePath(e)), (eo ? "evenodd" : "nonzero"));
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (snap) {
@@ -214,5 +214,5 @@
     }
     ctx.restore();
   }
-  PL.bgDraw = _cbg83x_11;
+  PL.bgDraw = fn_ctx;
 })();

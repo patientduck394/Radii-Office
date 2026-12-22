@@ -16,9 +16,9 @@ CENTRALIZED = True
 HEARTBEAT_MS = 20000
 PRESENCE_TTL = 50000
 HIST_MAX = 100
-MAX_FILE_BYTES = (8 * 1024) * 1024
+MAX_FILE_BYTES = 8 * 1024 * 1024
 # big files ride chunked streams!
-MAX_SINGLE_BYTES = (2 * 1024) * 1024
+MAX_SINGLE_BYTES = 2 * 1024 * 1024
 # instant single-shot ceiling (relay permitting)!
 CHUNK_RAW = 32 * 1024
 # raw bytes per chunk (base64 inflates it)!
@@ -34,9 +34,9 @@ SEND_CACHE_MS = 120000
 # senders keep chunks this long for retries!
 MAX_ZIP_FILES = 500
 # folder sanity cap!
-MAX_BLOB_BYTES = (24 * 1024) * 1024
+MAX_BLOB_BYTES = 24 * 1024 * 1024
 # in-memory completed downloads cap!
-MAX_FILE_DATA_CHARS = (3 * 1024) * 1024
+MAX_FILE_DATA_CHARS = 3 * 1024 * 1024
 # single-message inbound abuse guard!
 KEPT_FILE_PAYLOADS = 3
 # only newest single-file contents persist locally!
@@ -59,7 +59,7 @@ wantedSubs = new Set()
 # every topic we want, on every live relay!
 meshWon = False
 def esc(s):
-    return String(s ?? "").replace(regex("&", "g"), "&amp;").replace(regex("<", "g"), "&lt;").replace(regex(">", "g"), "&gt;")
+    return String(s ?? "").replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;")
 def storeGet(key, fallback):
     try:
         const raw = localStorage.getItem(key)
@@ -73,33 +73,32 @@ def storeSet(key, val):
         pass
 def uiSound(name):
     try:
-        if ((typeof(window)) != "undefined") and ((typeof(window.playUiSound)) == "function"):
+        if typeof(window) != "undefined" and typeof(window.playUiSound) == "function":
             window.playUiSound(name)
     except Exception as e:
         pass
 # ---------- Theme (light / dark toggle for the chat menu!) ----------
 def getTheme():
     saved = storeGet("phosphor_theme", None)
-    if (saved == "light") or (saved == "dark"):
+    if saved == "light" or saved == "dark":
         return saved
     return "dark"
 def applyTheme(theme):
-    mode = "light" if (theme == "light") else "dark"
+    mode = "light" if theme == "light" else "dark"
     try:
         document.documentElement.setAttribute("data-theme", mode)
         document.body.classList.toggle("light-theme", mode == "light")
     except Exception as e:
         pass
     try:
-        @arrow
-        def _cbxvab_1(btn):
-            btn.title = "Switch to dark mode!" if (mode == "light") else "Switch to light mode!"
-            btn.setAttribute("aria-label", "Switch to dark mode!" if (mode == "light") else "Switch to light mode!")
-        document.querySelectorAll(".theme-toggle").forEach(_cbxvab_1)
+        def each_btn(btn):
+            btn.title = "Switch to dark mode!" if mode == "light" else "Switch to light mode!"
+            btn.setAttribute("aria-label", "Switch to dark mode!" if mode == "light" else "Switch to light mode!")
+        document.querySelectorAll(".theme-toggle").forEach(each_btn)
     except Exception as e:
         pass
 def toggleTheme():
-    next = "dark" if (getTheme() == "light") else "light"
+    next = "dark" if getTheme() == "light" else "light"
     storeSet("phosphor_theme", next)
     applyTheme(next)
     uiSound("theme")
@@ -117,7 +116,7 @@ mentionBadges = {}
 mentionBadgesEnabled = True
 def loadMentionBadges():
     saved = storeGet("phosphor_mentions", {})
-    mentionBadges = saved if ((saved and ((typeof(saved)) == "object")) and (not Array.isArray(saved))) else {}
+    mentionBadges = saved if saved and typeof(saved) == "object" and not Array.isArray(saved) else {}
     for k in Object.keys(mentionBadges):
         mentionBadges[k] = Math.max(0, parseInt(mentionBadges[k], 10) or 0)
         if not mentionBadges[k]:
@@ -140,7 +139,7 @@ def updateMentionToggle():
     try:
         const btn = document.getElementById("mention-toggle")
         if btn:
-            btn.innerHTML = ((BELL_SVG + "<span>Mentions: ") + ("On!" if mentionBadgesEnabled else "Off!")) + "</span>"
+            btn.innerHTML = BELL_SVG + "<span>Mentions: " + ("On!" if mentionBadgesEnabled else "Off!") + "</span>"
             btn.classList.toggle("off", not mentionBadgesEnabled)
     except Exception as e:
         pass
@@ -162,13 +161,13 @@ def toggleMentionBadges():
     uiSound("toggle")
     return False
 def clearMentionBadge(code):
-    if (not code) or (not mentionBadges[code]):
+    if not code or not mentionBadges[code]:
         return
     del mentionBadges[code]
     saveMentionBadges()
     renderSpaces()
 def bumpMentionBadge(code):
-    if (not mentionBadgesEnabled) or (not code):
+    if not mentionBadgesEnabled or not code:
         return
     mentionBadges[code] = (parseInt(mentionBadges[code], 10) or 0) + 1
     saveMentionBadges()
@@ -184,7 +183,7 @@ def rememberUser(name, id):
     clean = String(name or "").trim().slice(0, 24)
     if clean.length < 2:
         return
-    if (me and id) and (id == me.clientId):
+    if me and id and id == me.clientId:
         return
     key = clean.toLowerCase()
     existing = knownUsers.find(lambda u: String(u.name).toLowerCase() == key)
@@ -199,23 +198,21 @@ def rememberUser(name, id):
             knownUsers = knownUsers.slice(-200)
     saveKnownUsers()
 def getKnownUsers(opts):
-    includeHidden = not (not (opts and opts.includeHidden))
+    includeHidden = not not (opts and opts.includeHidden)
     byLower = new Map()
-    @arrow
-    def _cbxvab_2(name, id, online):
+    def add(name, id, online):
         clean = String(name or "").trim().slice(0, 24)
         if clean.length < 2:
             return
         key = clean.toLowerCase()
         cur = byLower.get(key)
         if not cur:
-            byLower.set(key, {"name": clean, "id": id or None, "online": not (not online)})
+            byLower.set(key, {"name": clean, "id": id or None, "online": not not online})
         else:
             if online:
                 cur.online = True
-            if id and (not cur.id):
+            if id and not cur.id:
                 cur.id = id
-    add = _cbxvab_2
     # Folks in this Space right now come first!
     try:
         for id, m in members:
@@ -249,16 +246,17 @@ def getKnownUsers(opts):
                 list = list.filter(lambda u: not hidden.has(u.name.toLowerCase()))
         except Exception as e:
             pass
-    return list.sort(lambda a, b: (b.online - a.online) or a.name.localeCompare(b.name))
+    return list.sort(lambda a, b: b.online - a.online or a.name.localeCompare(b.name))
 def extractMentionNames(text):
     out = []
     seen = new Set()
-    re = regex("@([A-Za-z0-9_.\\-]{2,24})", "g")
+    re = regex(r"@([A-Za-z0-9_.\-]{2,24})", "g")
     let m
-    js(r"""while ((m = re.exec(String(text ?? '')))) {
-        const key = m[1].toLowerCase();
-        if (!seen.has(key)) { seen.add(key); out.push(m[1]); }
-    }""")
+    while (m := re.exec(String(text ?? ""))):
+        const key = m[1].toLowerCase()
+        if not seen.has(key):
+            seen.add(key)
+            out.push(m[1])
     return out
 def resolveMention(name):
     key = String(name or "").toLowerCase()
@@ -320,7 +318,7 @@ def resetMentionComposer():
 def isMentionMenuOpen():
     try:
         const menu = document.getElementById("mention-menu")
-        return (not (not menu)) and (menu.style.display != "none")
+        return not not menu and menu.style.display != "none"
     except Exception as e:
         return False
 def closeMentionMenu():
@@ -333,16 +331,15 @@ def closeMentionMenu():
 def openMentionMenu(cands, query):
     menu = document.getElementById("mention-menu")
     input = document.getElementById("send-input")
-    if (not menu) or (not input):
+    if not menu or not input:
         return
     mentionCandidates = cands
     mentionMenuIndex = 0
     menu.innerHTML = ""
-    @arrow
-    def _cbxvab_3(u, i):
+    def each_u(u, i):
         b = document.createElement("button")
         b.type = "button"
-        b.className = "mention-item" + (" active" if (i == 0) else "")
+        b.className = "mention-item" + (" active" if i == 0 else "")
         av = document.createElement("span")
         av.className = "mention-avatar"
         av.innerText = u.name.slice(0, 1).toUpperCase()
@@ -355,24 +352,22 @@ def openMentionMenu(cands, query):
         hide.type = "button"
         hide.className = "mention-hide"
         hide.innerText = "✖"
-        hide.title = ("Hide @" + u.name) + " from suggestions!"
-        @arrow
-        def _cbxvab_4(e):
+        hide.title = "Hide @" + u.name + " from suggestions!"
+        def fn_e(e):
             e.preventDefault()
             e.stopPropagation()
             hideUser(u.name)
-        hide.onmousedown = _cbxvab_4
+        hide.onmousedown = fn_e
         b.appendChild(av)
         b.appendChild(label)
         b.appendChild(dot)
         b.appendChild(hide)
-        @arrow
-        def _cbxvab_5(e):
+        def fn_e_2(e):
             e.preventDefault()
             pickMention(i)
-        b.onmousedown = _cbxvab_5
+        b.onmousedown = fn_e_2
         menu.appendChild(b)
-    cands.forEach(_cbxvab_3)
+    cands.forEach(each_u)
     menu.style.display = "flex"
 def highlightMentionMenu():
     menu = document.getElementById("mention-menu")
@@ -383,9 +378,9 @@ def getMentionQuery():
     input = document.getElementById("send-input")
     if not input:
         return None
-    caret = input.selectionStart if ((typeof(input.selectionStart)) == "number") else input.value.length
+    caret = input.selectionStart if typeof(input.selectionStart) == "number" else input.value.length
     before = input.value.slice(0, caret)
-    m = regex("@([A-Za-z0-9_.\\-]{0,24})$", "").exec(before)
+    m = regex(r"@([A-Za-z0-9_.\-]{0,24})$", "").exec(before)
     if not m:
         return None
     return {"query": m[1], "start": caret - m[0].length}
@@ -405,16 +400,16 @@ def pickMention(i):
     input = document.getElementById("send-input")
     u = mentionCandidates[i ?? mentionMenuIndex]
     q = getMentionQuery()
-    if ((not u) or (not input)) or (not q):
+    if not u or not input or not q:
         closeMentionMenu()
         return False
-    caret = input.selectionStart if ((typeof(input.selectionStart)) == "number") else input.value.length
+    caret = input.selectionStart if typeof(input.selectionStart) == "number" else input.value.length
     after = input.value.slice(caret)
-    input.value = (((input.value.slice(0, q.start) + "@") + u.name) + " ") + after
+    input.value = input.value.slice(0, q.start) + "@" + u.name + " " + after
     stageMention(u.name, u.id)
     closeMentionMenu()
     try:
-        const pos = (q.start + u.name.length) + 2
+        const pos = q.start + u.name.length + 2
         input.focus()
         input.setSelectionRange(pos, pos)
     except Exception as e:
@@ -424,14 +419,13 @@ def pickMention(i):
     return False
 def wireMentionSystem():
     input = document.getElementById("send-input")
-    if (not input) or (input.dataset.mentionWired == "1"):
+    if not input or input.dataset.mentionWired == "1":
         return
     input.dataset.mentionWired = "1"
     input.addEventListener("input", refreshMentionMenu)
     input.addEventListener("click", refreshMentionMenu)
     input.addEventListener("blur", lambda: setTimeout(closeMentionMenu, 150))
-    @arrow
-    def _cbxvab_6(e):
+    def on_keydown(e):
         if not isMentionMenuOpen():
             return
         if e.key == "ArrowDown":
@@ -440,22 +434,21 @@ def wireMentionSystem():
             highlightMentionMenu()
         elif e.key == "ArrowUp":
             e.preventDefault()
-            mentionMenuIndex = ((mentionMenuIndex - 1) + mentionCandidates.length) % mentionCandidates.length
+            mentionMenuIndex = (mentionMenuIndex - 1 + mentionCandidates.length) % mentionCandidates.length
             highlightMentionMenu()
-        elif (e.key == "Enter") or (e.key == "Tab"):
+        elif e.key == "Enter" or e.key == "Tab":
             e.preventDefault()
             e.stopPropagation()
             pickMention(mentionMenuIndex)
         elif e.key == "Escape":
             e.preventDefault()
             closeMentionMenu()
-    input.addEventListener("keydown", _cbxvab_6, True)
-    @arrow
-    def _cbxvab_7(e):
+    input.addEventListener("keydown", on_keydown, True)
+    def on_click(e):
         menu = document.getElementById("mention-menu")
-        if (menu and (menu.style.display != "none")) and (not e.target.closest(".composer-anchor")):
+        if menu and menu.style.display != "none" and not e.target.closest(".composer-anchor"):
             closeMentionMenu()
-    document.addEventListener("click", _cbxvab_7)
+    document.addEventListener("click", on_click)
 def highlightMentionsInHtml(html, msg):
     try:
         const names = []
@@ -468,28 +461,28 @@ def highlightMentionsInHtml(html, msg):
                 names.push(n)
         if not names.length:
             return html
-        const escRe = lambda t: t.replace(regex("[.*+?^${}()|[\\]\\\\]", "g"), "\\$&")
-        const parts = String(html).split(regex("(<[^>]*>)", "g"))
+        const escRe = lambda t: t.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
+        const parts = String(html).split(regex(r"(<[^>]*>)", "g"))
         cfor let i = 0; i < parts.length; i += 1:
             if parts[i].startsWith("<"):
                 continue
             for name in names:
-                const isMe = me and (name.toLowerCase() == me.name.toLowerCase())
-                parts[i] = parts[i].replace(new RegExp(("@" + escRe(name)) + "\\b", "g"), ("<span class=\"mention-chip" + String(" mention-me" if isMe else "") + "\">@" + String(esc(name)) + "</span>"))
+                const isMe = me and name.toLowerCase() == me.name.toLowerCase()
+                parts[i] = parts[i].replace(new RegExp("@" + escRe(name) + "\\b", "g"), ("<span class=\"mention-chip" + String(" mention-me" if isMe else "") + "\">@" + String(esc(name)) + "</span>"))
         return parts.join("")
     except Exception as e:
         return html
 def isMentioned(msg):
-    if ((not me) or (not msg)) or (msg.from == me.clientId):
+    if not me or not msg or msg.from == me.clientId:
         return False
     try:
         if Array.isArray(msg.mentions):
             for m in msg.mentions:
                 if not m:
                     continue
-                if m.id and (m.id == me.clientId):
+                if m.id and m.id == me.clientId:
                     return True
-                if m.name and (String(m.name).toLowerCase() == me.name.toLowerCase()):
+                if m.name and String(m.name).toLowerCase() == me.name.toLowerCase():
                     return True
     except Exception as e:
         pass
@@ -497,14 +490,12 @@ def isMentioned(msg):
 def buildMentionsForSend(text):
     out = []
     seen = new Set()
-    @arrow
-    def _cbxvab_8(name, id):
+    def push(name, id):
         key = String(name).toLowerCase()
         if seen.has(key):
             return
         seen.add(key)
         out.push({"name": String(name).slice(0, 24), "id": id or None})
-    push = _cbxvab_8
     js(r"""for (const { name, id } of stagedMentions.values()) push(name, id);""")
     for n in extractMentionNames(text):
         if seen.has(n.toLowerCase()):
@@ -527,11 +518,11 @@ bans = {}
 # code -> {at, by} — Spaces I am banned from!
 def loadBans():
     saved = storeGet("phosphor_bans", {})
-    bans = saved if ((saved and ((typeof(saved)) == "object")) and (not Array.isArray(saved))) else {}
+    bans = saved if saved and typeof(saved) == "object" and not Array.isArray(saved) else {}
 def saveBans():
     storeSet("phosphor_bans", bans)
 def isBanned(code):
-    return not (not ((code and bans) and bans[code]))
+    return not not (code and bans and bans[code])
 def setBan(code, by):
     bans[code] = {"at": Date.now(), "by": String(by or "").slice(0, 24)}
     saveBans()
@@ -541,14 +532,14 @@ def clearBan(code):
         saveBans()
 def isSpaceOwner(code):
     s = spaces.find(lambda x: x.code == code)
-    if (not s) or (not me):
+    if not s or not me:
         return False
     if s.owner:
         return s.owner == me.clientId
-    return not (not s.mine)
+    return not not s.mine
 def isSenderOwner(code, senderId):
     s = spaces.find(lambda x: x.code == code)
-    if ((not s) or (not senderId)) or (not s.owner):
+    if not s or not senderId or not s.owner:
         return False
     return senderId == s.owner
 # ---------- Staff (owner + admins) and blocked words! ----------
@@ -562,23 +553,22 @@ def staffOf(code):
     s = spaces.find(lambda x: x.code == code) or {}
     return {"admins": s.admins if Array.isArray(s.admins) else [], "adminsAt": Number(s.adminsAt) or 0, "words": s.blockwords if Array.isArray(s.blockwords) else [], "wordsAt": Number(s.wordsAt) or 0}
 def isAdminId(code, id):
-    return (not (not id)) and staffOf(code).admins.some(lambda a: a.id == id)
+    return not not id and staffOf(code).admins.some(lambda a: a.id == id)
 def isStaffId(code, id):
     return isSenderOwner(code, id) or isAdminId(code, id)
 def canModerate(code):
-    return (not (not code)) and (isSpaceOwner(code) or ((not (not me)) and isAdminId(code, me.clientId)))
+    return not not code and (isSpaceOwner(code) or not not me and isAdminId(code, me.clientId))
 def cleanAdmins(list):
-    return (list if Array.isArray(list) else []).filter(lambda a: (a and ((typeof(a.id)) == "string")) and a.id).slice(0, 50).map(lambda a: {"id": a.id.slice(0, 64), "name": String(a.name or "?").slice(0, 24)})
+    return (list if Array.isArray(list) else []).filter(lambda a: a and typeof(a.id) == "string" and a.id).slice(0, 50).map(lambda a: {"id": a.id.slice(0, 64), "name": String(a.name or "?").slice(0, 24)})
 def cleanWords(list):
     seen = new Set()
-    @arrow
-    def _cbxvab_9(w):
+    def keep_w(w):
         k = w.toLowerCase()
-        if (not w) or seen.has(k):
+        if not w or seen.has(k):
             return False
         seen.add(k)
         return True
-    return (list if Array.isArray(list) else []).map(lambda w: String(w or "").trim().slice(0, 40)).filter(_cbxvab_9).slice(0, 200)
+    return (list if Array.isArray(list) else []).map(lambda w: String(w or "").trim().slice(0, 40)).filter(keep_w).slice(0, 200)
 # Save new admins and/or blocked words, then tell everyone linked right now!
 def setStaff(code, patch):
     s = spaces.find(lambda x: x.code == code)
@@ -606,18 +596,17 @@ def onStaffFrame(code, from_, st):
         return
     s = spaces.find(lambda x: x.code == code)
     if not s.owner:
-        js(r"""const list = (pendingStaff[code] = pendingStaff[code] || []).filter(p => p.from !== from_);""")
-        declare list
+        const list = (pendingStaff[code] := pendingStaff[code] or []).filter(lambda p: p.from != from_)
         list.push({"from": from_, "st": st})
         pendingStaff[code] = list.slice(-10)
         return
     cur = staffOf(code)
     changed = False
-    if isSenderOwner(code, from_) and (Number(st.adminsAt) > cur.adminsAt):
+    if isSenderOwner(code, from_) and Number(st.adminsAt) > cur.adminsAt:
         s.admins = cleanAdmins(st.admins)
         s.adminsAt = Number(st.adminsAt)
         changed = True
-    if isStaffId(code, from_) and (Number(st.wordsAt) > cur.wordsAt):
+    if isStaffId(code, from_) and Number(st.wordsAt) > cur.wordsAt:
         s.blockwords = cleanWords(st.words)
         s.wordsAt = Number(st.wordsAt)
         changed = True
@@ -641,34 +630,34 @@ def blockedWordIn(code, text):
     if not t:
         return None
     for w in staffOf(code).words:
-        const re = new RegExp(("(^|[^\\p{L}\\p{N}])" + w.replace(regex("[.*+?^${}()|[\\]\\\\]", "g"), "\\$&")) + "(?=$|[^\\p{L}\\p{N}])", "iu")
+        const re = new RegExp("(^|[^\\p{L}\\p{N}])" + w.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&") + "(?=$|[^\\p{L}\\p{N}])", "iu")
         if re.test(t):
             return w
     return None
 # Staff may always post; everyone else's messages with a blocked word never show up!
 def blockedMessage(code, m):
-    if (not m) or isStaffId(code, m.from):
+    if not m or isStaffId(code, m.from):
         return False
-    fileName = (" " + m.file.name) if (m.file and m.file.name) else ""
-    return not (not blockedWordIn(code, ((String(m.body or "") + " ") + String(m.subject or "")) + fileName))
+    fileName = " " + m.file.name if m.file and m.file.name else ""
+    return not not blockedWordIn(code, String(m.body or "") + " " + String(m.subject or "") + fileName)
 def splitTarget(rest):
-    r = String(rest or "").trim().replace(regex("^@", ""), "")
+    r = String(rest or "").trim().replace(regex(r"^@", ""), "")
     if not r:
         return None
     users = getKnownUsers({"includeHidden": True})
     best = None
     for u in users:
-        if (r.length >= u.name.length) and (r.slice(0, u.name.length).toLowerCase() == u.name.toLowerCase()):
+        if r.length >= u.name.length and r.slice(0, u.name.length).toLowerCase() == u.name.toLowerCase():
             const after = r.slice(u.name.length)
-            if (after == "") or regex("^[\\s\"']", "").test(after):
-                if (not best) or (u.name.length > best.name.length):
+            if after == "" or regex("^[\\s\"']", "").test(after):
+                if not best or u.name.length > best.name.length:
                     best = {"name": u.name, "rest": after.trim()}
     if best:
         return best
-    tok = r.split(regex("\\s+", ""))[0]
+    tok = r.split(regex(r"\s+", ""))[0]
     return {"name": tok, "rest": r.slice(tok.length).trim()}
 def resolveTarget(name):
-    key = String(name or "").trim().toLowerCase().replace(regex("^@", ""), "")
+    key = String(name or "").trim().toLowerCase().replace(regex(r"^@", ""), "")
     if not key:
         return None
     hit = getKnownUsers({"includeHidden": True}).find(lambda u: u.name.toLowerCase() == key)
@@ -677,18 +666,18 @@ def resolveTarget(name):
     return None
 def modFallback(action, targetName, ownerName):
     if action == "warn":
-        return ("🔒 Private notice for @" + targetName) + " — update Phosphor to view!"
+        return "🔒 Private notice for @" + targetName + " — update Phosphor to view!"
     if action == "admin":
-        return ((("🛡 " + ownerName) + " made @") + targetName) + " an admin!"
+        return "🛡 " + ownerName + " made @" + targetName + " an admin!"
     if action == "demote":
-        return ((("🛡 " + ownerName) + " demoted @") + targetName) + "!"
-    if (action == "blockword") or (action == "unblockword"):
-        return ("🚫 " + ownerName) + " changed the blocked words!"
+        return "🛡 " + ownerName + " demoted @" + targetName + "!"
+    if action == "blockword" or action == "unblockword":
+        return "🚫 " + ownerName + " changed the blocked words!"
     if action == "kick":
-        return ((("🔨 " + ownerName) + " kicked @") + targetName) + "!"
+        return "🔨 " + ownerName + " kicked @" + targetName + "!"
     if action == "ban":
-        return ((("🔨 " + ownerName) + " banned @") + targetName) + "!"
-    return ((("🔓 " + ownerName) + " unbanned @") + targetName) + "!"
+        return "🔨 " + ownerName + " banned @" + targetName + "!"
+    return "🔓 " + ownerName + " unbanned @" + targetName + "!"
 def sendMod(code, action, target, text):
     msg = {"v": 1, "id": genMsgId(), "from": me.clientId, "name": me.name, "body": modFallback(action, target.name, me.name), "kind": "mod", "mod": {"action": action, "target": {"id": target.id or None, "name": target.name}, "text": String(text or "").slice(0, 2000)}, "at": Date.now()}
     seenIds.add(msg.id)
@@ -709,7 +698,7 @@ def showLocalNotice(text):
         const box = document.getElementById("messages")
         if not box:
             return
-        const nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120
+        const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120
         box.appendChild(buildSysNotice(text))
         if nearBottom:
             box.scrollTop = box.scrollHeight
@@ -721,7 +710,7 @@ def addSysNotice(code, text, id):
         if code == activeCode:
             const box = document.getElementById("messages")
             if box:
-                const nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120
+                const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120
                 const div = buildSysNotice(entry.text)
                 try:
                     div.dataset.mid = String(entry.id)
@@ -743,7 +732,7 @@ def addSysNotice(code, text, id):
     except Exception as e:
         pass
 def onModMessage(code, m):
-    mod = m.mod if (m.mod and ((typeof(m.mod)) == "object")) else None
+    mod = m.mod if m.mod and typeof(m.mod) == "object" else None
     if not mod:
         return
     action = String(mod.action or "")
@@ -751,19 +740,19 @@ def onModMessage(code, m):
         return
     # Only staff moderate, only the owner hands out or takes back admin, and admins can't touch the owner or each other!
     byOwner = isSenderOwner(code, m.from)
-    if (not byOwner) and (not isAdminId(code, m.from)):
+    if not byOwner and not isAdminId(code, m.from):
         return
     # forged or unverifiable: ignore!
-    if (not byOwner) and ((action == "admin") or (action == "demote")):
+    if not byOwner and (action == "admin" or action == "demote"):
         return
     space = spaces.find(lambda s: s.code == code)
-    sname = (space and space.name) or code
-    ownerName = ((space and space.ownerName) or m.name) if byOwner else String(m.name or "An admin").slice(0, 24)
+    sname = space and space.name or code
+    ownerName = space and space.ownerName or m.name if byOwner else String(m.name or "An admin").slice(0, 24)
     target = mod.target or {}
     tname = String(target.name or "?").slice(0, 24)
-    if ((not byOwner) and target.id) and isStaffId(code, target.id):
+    if not byOwner and target.id and isStaffId(code, target.id):
         return
-    if (action == "blockword") or (action == "unblockword"):
+    if action == "blockword" or action == "unblockword":
         const word = String(mod.text or "").trim().slice(0, 40)
         if not word:
             return
@@ -771,24 +760,24 @@ def onModMessage(code, m):
         if action == "blockword":
             words.push(word)
         setStaff(code, {"words": words, "at": m.at})
-        addSysNotice(code, ((ownerName + (" blocked the word “" if (action == "blockword") else " unblocked the word “")) + word) + "”!", m.id)
+        addSysNotice(code, ownerName + (" blocked the word “" if action == "blockword" else " unblocked the word “") + word + "”!", m.id)
         return
-    if (action == "admin") or (action == "demote"):
+    if action == "admin" or action == "demote":
         if not target.id:
             return
         const admins = staffOf(code).admins.filter(lambda a: a.id != target.id)
         if action == "admin":
             admins.push({"id": target.id, "name": tname})
         setStaff(code, {"admins": admins, "at": m.at})
-        const isMeT = me and (target.id == me.clientId)
-        addSysNotice(code, ((ownerName + " made you an admin! You can now /kick, /ban, /warn, /delete and /blockword!") if isMeT else (((ownerName + " made @") + tname) + " an admin!")) if (action == "admin") else ((ownerName + " removed your admin powers!") if isMeT else (((ownerName + " demoted @") + tname) + "!")), m.id)
+        const isMeT = me and target.id == me.clientId
+        addSysNotice(code, (ownerName + " made you an admin! You can now /kick, /ban, /warn, /delete and /blockword!" if isMeT else ownerName + " made @" + tname + " an admin!") if action == "admin" else (ownerName + " removed your admin powers!" if isMeT else ownerName + " demoted @" + tname + "!"), m.id)
         if code == activeCode:
             try:
                 refreshStaffUi()
             except Exception as e:
                 pass
         return
-    isMe = ((target.id and me) and (target.id == me.clientId)) or (((not target.id) and me) and (tname.toLowerCase() == me.name.toLowerCase()))
+    isMe = target.id and me and target.id == me.clientId or not target.id and me and tname.toLowerCase() == me.name.toLowerCase()
     reason = String(mod.text or "").trim().slice(0, 200)
     if action == "warn":
         if not isMe:
@@ -806,32 +795,32 @@ def onModMessage(code, m):
         uiSound("mention")
         return
     if action == "delete":
-        const ids = target.ids.map(String).slice(0, 200) if (target and Array.isArray(target.ids)) else []
+        const ids = target.ids.map(String).slice(0, 200) if target and Array.isArray(target.ids) else []
         if not ids.length:
             return
         const removed = deleteLocalMessages(code, ids)
         if removed:
-            addSysNotice(code, ((ownerName + " deleted ") + removed) + " message(s)!", m.id)
+            addSysNotice(code, ownerName + " deleted " + removed + " message(s)!", m.id)
         return
     if action == "unban":
         if isMe:
             clearBan(code)
             renderSpaces()
-            showLocalNotice(("You were unbanned from #" + sname) + "! Open it to rejoin the chat!")
+            showLocalNotice("You were unbanned from #" + sname + "! Open it to rejoin the chat!")
             uiSound("success")
         else:
-            addSysNotice(code, ((ownerName + " unbanned @") + tname) + "!", m.id)
+            addSysNotice(code, ownerName + " unbanned @" + tname + "!", m.id)
         return
-    notice = (((ownerName + (" kicked @" if (action == "kick") else " banned @")) + tname) + "!") + ((" " + reason) if reason else "")
+    notice = ownerName + (" kicked @" if action == "kick" else " banned @") + tname + "!" + (" " + reason if reason else "")
     if isMe:
         if action == "kick":
             leaveSpace(code)
-            alert((((("You were kicked from #" + sname) + " by ") + ownerName) + "!") + ((" Reason: " + reason) if reason else ""))
+            alert("You were kicked from #" + sname + " by " + ownerName + "!" + (" Reason: " + reason if reason else ""))
         else:
             setBan(code, ownerName)
             try:
                 mesh.publish(topicPresence(code, me.clientId), JSON.stringify({"online": False}), True)
-                mesh.unsubscribe([((ROOT + "/presence/") + code) + "/+"])
+                mesh.unsubscribe([ROOT + "/presence/" + code + "/+"])
             except Exception as e:
                 pass
             if activeCode == code:
@@ -841,29 +830,29 @@ def onModMessage(code, m):
                 document.getElementById("chat-view").style.display = "none"
             renderSpaces()
             uiSound("leave")
-            alert((((("You were banned from #" + sname) + " by ") + ownerName) + "!") + ((" Reason: " + reason) if reason else ""))
+            alert("You were banned from #" + sname + " by " + ownerName + "!" + (" Reason: " + reason if reason else ""))
         return
     addSysNotice(code, notice, m.id)
 def checkModTarget(target, splitName):
     if not target:
-        showLocalNotice(("Could not find @" + splitName) + "! They need to have visited this Space!")
+        showLocalNotice("Could not find @" + splitName + "! They need to have visited this Space!")
         uiSound("error")
         return False
-    if me and ((target.id and (target.id == me.clientId)) or (target.name.toLowerCase() == me.name.toLowerCase())):
+    if me and (target.id and target.id == me.clientId or target.name.toLowerCase() == me.name.toLowerCase()):
         showLocalNotice("You cannot target yourself!")
         uiSound("error")
         return False
     space = spaces.find(lambda s: s.code == activeCode)
-    if ((space and space.owner) and target.id) and (target.id == space.owner):
+    if space and space.owner and target.id and target.id == space.owner:
         showLocalNotice("That is the Space owner — untouchable!")
         uiSound("error")
         return False
-    if ((space and space.ownerName) and (not target.id)) and (target.name.toLowerCase() == String(space.ownerName).toLowerCase()):
+    if space and space.ownerName and not target.id and target.name.toLowerCase() == String(space.ownerName).toLowerCase():
         showLocalNotice("That is the Space owner — untouchable!")
         uiSound("error")
         return False
-    if ((not isSpaceOwner(activeCode)) and target.id) and isAdminId(activeCode, target.id):
-        showLocalNotice(("@" + target.name) + " is an admin too! Only the owner can moderate admins!")
+    if not isSpaceOwner(activeCode) and target.id and isAdminId(activeCode, target.id):
+        showLocalNotice("@" + target.name + " is an admin too! Only the owner can moderate admins!")
         uiSound("error")
         return False
     return True
@@ -876,30 +865,30 @@ def refreshStaffUi():
 def doAdminCmd(cmd, rest):
     st = staffOf(activeCode)
     if not rest:
-        showLocalNotice((("Admins: " + st.admins.map(lambda a: "@" + a.name).join(", ")) + "!") if st.admins.length else "No admins yet! The owner can add one with /admin @name!")
+        showLocalNotice("Admins: " + st.admins.map(lambda a: "@" + a.name).join(", ") + "!" if st.admins.length else "No admins yet! The owner can add one with /admin @name!")
         return True
     if not isSpaceOwner(activeCode):
-        showLocalNotice(("Only the Space owner can use /" + cmd) + "!")
+        showLocalNotice("Only the Space owner can use /" + cmd + "!")
         uiSound("error")
         return True
     split = splitTarget(rest)
     if not split:
-        showLocalNotice(("Who? Try /" + cmd) + " @name!")
+        showLocalNotice("Who? Try /" + cmd + " @name!")
         uiSound("error")
         return True
     target = resolveTarget(split.name)
     if not checkModTarget(target, split.name):
         return True
     if not target.id:
-        showLocalNotice(("Could not tell who @" + target.name) + " is! They need to post or be online here first!")
+        showLocalNotice("Could not tell who @" + target.name + " is! They need to post or be online here first!")
         uiSound("error")
         return True
     already = isAdminId(activeCode, target.id)
-    if (cmd == "admin") and already:
-        showLocalNotice(("@" + target.name) + " is already an admin!")
+    if cmd == "admin" and already:
+        showLocalNotice("@" + target.name + " is already an admin!")
         return True
-    if (cmd == "demote") and (not already):
-        showLocalNotice(("@" + target.name) + " is not an admin!")
+    if cmd == "demote" and not already:
+        showLocalNotice("@" + target.name + " is not an admin!")
         return True
     msg = sendMod(activeCode, cmd, target, "")
     if not msg:
@@ -908,28 +897,28 @@ def doAdminCmd(cmd, rest):
     if cmd == "admin":
         admins.push({"id": target.id, "name": target.name})
     setStaff(activeCode, {"admins": admins, "at": msg.at})
-    addSysNotice(activeCode, (("You made @" + target.name) + " an admin!") if (cmd == "admin") else (("You demoted @" + target.name) + "!"), msg.id)
+    addSysNotice(activeCode, "You made @" + target.name + " an admin!" if cmd == "admin" else "You demoted @" + target.name + "!", msg.id)
     uiSound("send")
     return True
 def doBlockwordCmd(cmd, rest):
     st = staffOf(activeCode)
     word = String(rest or "").trim()
-    if ((word.length >= 2) and regex("^[\"'“]", "").test(word)) and regex("[\"'”]$", "").test(word):
+    if word.length >= 2 and regex("^[\"'“]", "").test(word) and regex("[\"'”]$", "").test(word):
         word = word.slice(1, -1).trim()
     if not word:
-        showLocalNotice((("Blocked words: " + st.words.join(", ")) + "!") if st.words.length else "No blocked words yet! Try /blockword AGPL!")
+        showLocalNotice("Blocked words: " + st.words.join(", ") + "!" if st.words.length else "No blocked words yet! Try /blockword AGPL!")
         return True
     if not canModerate(activeCode):
-        showLocalNotice(("Only the Space owner and admins can use /" + cmd) + "!")
+        showLocalNotice("Only the Space owner and admins can use /" + cmd + "!")
         uiSound("error")
         return True
     word = word.slice(0, 40)
     has = st.words.some(lambda w: w.toLowerCase() == word.toLowerCase())
-    if (cmd == "blockword") and has:
-        showLocalNotice(("“" + word) + "” is already blocked!")
+    if cmd == "blockword" and has:
+        showLocalNotice("“" + word + "” is already blocked!")
         return True
-    if (cmd == "unblockword") and (not has):
-        showLocalNotice(("“" + word) + "” is not blocked!")
+    if cmd == "unblockword" and not has:
+        showLocalNotice("“" + word + "” is not blocked!")
         return True
     msg = sendMod(activeCode, cmd, {"id": None, "name": ""}, word)
     if not msg:
@@ -938,17 +927,17 @@ def doBlockwordCmd(cmd, rest):
     if cmd == "blockword":
         words.push(word)
     setStaff(activeCode, {"words": words, "at": msg.at})
-    addSysNotice(activeCode, (("You blocked the word “" if (cmd == "blockword") else "You unblocked the word “") + word) + "”!", msg.id)
+    addSysNotice(activeCode, ("You blocked the word “" if cmd == "blockword" else "You unblocked the word “") + word + "”!", msg.id)
     uiSound("send")
     return True
 def doKickBan(cmd, rest):
     if not canModerate(activeCode):
-        showLocalNotice(("Only the Space owner and admins can use /" + cmd) + "!")
+        showLocalNotice("Only the Space owner and admins can use /" + cmd + "!")
         uiSound("error")
         return True
     split = splitTarget(rest)
     if not split:
-        showLocalNotice(("Who? Try /" + cmd) + " @name!")
+        showLocalNotice("Who? Try /" + cmd + " @name!")
         uiSound("error")
         return True
     target = resolveTarget(split.name)
@@ -957,7 +946,7 @@ def doKickBan(cmd, rest):
     msg = sendMod(activeCode, cmd, target, split.rest)
     if not msg:
         return True
-    addSysNotice(activeCode, (((me.name + (" kicked @" if (cmd == "kick") else " banned @")) + target.name) + "!") + ((" " + split.rest.slice(0, 200)) if split.rest else ""), msg.id)
+    addSysNotice(activeCode, me.name + (" kicked @" if cmd == "kick" else " banned @") + target.name + "!" + (" " + split.rest.slice(0, 200) if split.rest else ""), msg.id)
     uiSound("send")
     return True
 def doWarnCmd(rest):
@@ -971,7 +960,7 @@ def doWarnCmd(rest):
         uiSound("error")
         return True
     text = split.rest
-    if ((text.length >= 2) and text.startsWith("\"")) and text.endsWith("\""):
+    if text.length >= 2 and text.startsWith("\"") and text.endsWith("\""):
         text = text.slice(1, -1)
     text = text.trim().slice(0, 500)
     if not text:
@@ -984,7 +973,7 @@ def doWarnCmd(rest):
     msg = sendMod(activeCode, "warn", target, text)
     if not msg:
         return True
-    showLocalNotice(("Warned @" + target.name) + " — only they can see it!")
+    showLocalNotice("Warned @" + target.name + " — only they can see it!")
     uiSound("send")
     return True
 def doUnbanCmd(rest):
@@ -1003,7 +992,7 @@ def doUnbanCmd(rest):
     msg = sendMod(activeCode, "unban", target, "")
     if not msg:
         return True
-    addSysNotice(activeCode, ((me.name + " unbanned @") + target.name) + "!", msg.id)
+    addSysNotice(activeCode, me.name + " unbanned @" + target.name + "!", msg.id)
     uiSound("send")
     return True
 # ---------- Delete (/delete 1-3&5 — owner wipes messages by number!) ----------
@@ -1020,17 +1009,17 @@ def parseDeleteSpec(rest, total):
         return {"nums": [], "error": "Give message numbers! Try /delete 1-3&5!"}
     set = new Set()
     for part in parts:
-        const m = regex("^(\\d+)(?:\\s*-\\s*(\\d+))?$", "").exec(part)
+        const m = regex(r"^(\d+)(?:\s*-\s*(\d+))?$", "").exec(part)
         if not m:
-            return {"nums": [], "error": ("Bad bit \"" + part.slice(0, 20)) + "\"! Use numbers and ranges like 1-3&5!"}
+            return {"nums": [], "error": "Bad bit \"" + part.slice(0, 20) + "\"! Use numbers and ranges like 1-3&5!"}
         const a = parseInt(m[1], 10)
-        const b = a if (m[2] == undefined) else parseInt(m[2], 10)
-        if (not (a >= 1)) or (not (b >= 1)):
-            return {"nums": [], "error": ("Numbers start at 1! Bad bit \"" + part.slice(0, 20)) + "\"!"}
+        const b = a if m[2] == undefined else parseInt(m[2], 10)
+        if not a >= 1 or not b >= 1:
+            return {"nums": [], "error": "Numbers start at 1! Bad bit \"" + part.slice(0, 20) + "\"!"}
         const lo = Math.min(a, b)
         const hi = Math.max(a, b)
         if lo > total:
-            return {"nums": [], "error": ((("Only " + total) + " message(s) here! #") + lo) + " is out of range!"}
+            return {"nums": [], "error": "Only " + total + " message(s) here! #" + lo + " is out of range!"}
         const top = Math.min(hi, total)
         cfor let n = lo; n <= top; n += 1:
             set.add(n)
@@ -1046,15 +1035,15 @@ def compactRanges(nums):
     prev = sorted[0]
     cfor let i = 1; i <= sorted.length; i += 1:
         const cur = sorted[i]
-        if cur == (prev + 1):
+        if cur == prev + 1:
             prev = cur
             continue
-        out.push(String(start) if (start == prev) else ((start + "-") + prev))
+        out.push(String(start) if start == prev else start + "-" + prev)
         start = cur
         prev = cur
     return out.join("&")
 def sendDelete(code, ids, nums):
-    msg = {"v": 1, "id": genMsgId(), "from": me.clientId, "name": me.name, "body": ((((("🗑️ " + me.name) + " deleted ") + ids.length) + " message(s)! (") + compactRanges(nums)) + ")", "kind": "mod", "mod": {"action": "delete", "target": {"ids": ids.slice(0, 200)}, "text": compactRanges(nums).slice(0, 200)}, "at": Date.now()}
+    msg = {"v": 1, "id": genMsgId(), "from": me.clientId, "name": me.name, "body": "🗑️ " + me.name + " deleted " + ids.length + " message(s)! (" + compactRanges(nums) + ")", "kind": "mod", "mod": {"action": "delete", "target": {"ids": ids.slice(0, 200)}, "text": compactRanges(nums).slice(0, 200)}, "at": Date.now()}
     seenIds.add(msg.id)
     try:
         mesh.publish(topicMsg(code), JSON.stringify(msg), False)
@@ -1070,14 +1059,13 @@ def deleteLocalMessages(code, ids):
     removed = 0
     try:
         const hist = loadHist(code)
-        @arrow
-        def _cbxvab_10(m):
-            const id = String(m.id) if (m and m.id) else ""
+        def keep_m(m):
+            const id = String(m.id) if m and m.id else ""
             if id and wanted.has(id):
                 removed += 1
                 return False
             return True
-        const kept = hist.filter(_cbxvab_10)
+        const kept = hist.filter(keep_m)
         if removed:
             saveHist(code, kept)
             # Drop in-flight file transfers for removed messages!
@@ -1103,7 +1091,7 @@ def deleteLocalMessages(code, ids):
                 pass
     except Exception as e:
         return 0
-    if removed and (code == activeCode):
+    if removed and code == activeCode:
         try:
             renderHistory()
         except Exception as e:
@@ -1137,11 +1125,11 @@ def doDeleteCmd(rest):
     if not msg:
         return True
     removed = deleteLocalMessages(activeCode, ids)
-    showLocalNotice(((("Deleted " + removed) + " message(s)! (") + compactRanges(parsed.nums)) + ")")
+    showLocalNotice("Deleted " + removed + " message(s)! (" + compactRanges(parsed.nums) + ")")
     uiSound("send")
     return True
 def handleSlashCommand(raw):
-    m = regex("^\\/(\\w+)\\s*([\\s\\S]*)$", "").exec(String(raw or "").trim())
+    m = regex(r"^\/(\w+)\s*([\s\S]*)$", "").exec(String(raw or "").trim())
     if not m:
         return True
     cmd = m[1].toLowerCase()
@@ -1160,9 +1148,9 @@ def handleSlashCommand(raw):
         return doAdminCmd("admin", "")
     if cmd == "blockwords":
         return doBlockwordCmd("blockword", "")
-    if (cmd == "admin") or (cmd == "demote"):
+    if cmd == "admin" or cmd == "demote":
         return doAdminCmd(cmd, rest)
-    if (cmd == "blockword") or (cmd == "unblockword"):
+    if cmd == "blockword" or cmd == "unblockword":
         return doBlockwordCmd(cmd, rest)
     if cmd == "warn":
         return doWarnCmd(rest)
@@ -1240,7 +1228,7 @@ def updateFilterButton():
     try:
         const btn = document.getElementById("filter-open-btn")
         if btn:
-            btn.innerText = (("Mention filter (" + hiddenUsers.length) + ")!") if hiddenUsers.length else "Mention filter!"
+            btn.innerText = "Mention filter (" + hiddenUsers.length + ")!" if hiddenUsers.length else "Mention filter!"
     except Exception as e:
         pass
 def renderHiddenList():
@@ -1273,7 +1261,7 @@ def renderHiddenList():
             btn.type = "button"
             btn.className = "mini-btn"
             btn.innerText = "Unhide"
-            btn.title = ("Suggest @" + u.name) + " again!"
+            btn.title = "Suggest @" + u.name + " again!"
             btn.onclick = lambda: unhideUser(u.key)
             row.appendChild(label)
             row.appendChild(btn)
@@ -1292,7 +1280,7 @@ def initFilter():
     renderHiddenList()
     try:
         const all = document.getElementById("unhide-all-btn")
-        if all and (not all.dataset.wired):
+        if all and not all.dataset.wired:
             all.dataset.wired = "1"
             all.onclick = lambda: unhideAllUsers()
     except Exception as e:
@@ -1300,7 +1288,7 @@ def initFilter():
 # ---------- Identity (your "account" lives in this browser!) ----------
 def loadIdentity():
     me = storeGet("phosphor_identity", None)
-    if (me and me.clientId) and me.name:
+    if me and me.clientId and me.name:
         return True
     me = None
     return False
@@ -1334,12 +1322,11 @@ def loadSpaces():
     if not Array.isArray(spaces):
         spaces = []
     # WebRTC only: Spaces from the EMQX / RabbitMQ / shared-relay days move over (and forget any login)!
-    @arrow
-    def _cbxvab_11(s):
+    def each_s(s):
         s.net = "webrtc"
         del s.rmq
         del s.netAuto
-    spaces.forEach(_cbxvab_11)
+    spaces.forEach(each_s)
 def saveSpaces():
     storeSet("phosphor_spaces", spaces)
     try:
@@ -1357,37 +1344,35 @@ def newCode():
 def renderSpaces():
     list = document.getElementById("space-list")
     list.innerHTML = ""
-    @arrow
-    def _cbxvab_12(s):
+    def each_s_2(s):
         row = document.createElement("div")
         row.className = "space-row"
         b = document.createElement("button")
-        b.className = ("action-btn space-btn" + (" active" if (s.code == activeCode) else "")) + (" banned" if isBanned(s.code) else "")
+        b.className = "action-btn space-btn" + (" active" if s.code == activeCode else "") + (" banned" if isBanned(s.code) else "")
         net = NETS[s.net]
         b.innerHTML = ("<span># " + String(esc(s.name)) + "<small>" + String(esc(s.code)) + String(f" <em class=\"net-tag net-{s.net}\" title=\"{esc(net.blurb)}\">{net.icon} {net.label}</em>" if net else "") + "</small></span>")
         if isBanned(s.code):
-            b.title = ("Banned from " + s.name) + "!"
-        badgeCount = (parseInt(mentionBadges[s.code], 10) or 0) if mentionBadgesEnabled else 0
+            b.title = "Banned from " + s.name + "!"
+        badgeCount = parseInt(mentionBadges[s.code], 10) or 0 if mentionBadgesEnabled else 0
         if badgeCount > 0:
             const badge = document.createElement("span")
             badge.className = "mention-badge"
-            badge.innerText = "99+" if (badgeCount > 99) else String(badgeCount)
-            badge.title = ((badgeCount + " mention") + ("" if (badgeCount == 1) else "s")) + "!"
+            badge.innerText = "99+" if badgeCount > 99 else String(badgeCount)
+            badge.title = badgeCount + " mention" + ("" if badgeCount == 1 else "s") + "!"
             b.appendChild(badge)
         b.onclick = lambda: openSpace(s.code)
         x = document.createElement("button")
         x.className = "leave-btn"
         x.innerText = "✖"
-        x.title = ("Leave " + s.name) + "!"
-        @arrow
-        def _cbxvab_13(e):
+        x.title = "Leave " + s.name + "!"
+        def fn_e_3(e):
             e.stopPropagation()
             askLeaveSpace(s.code)
-        x.onclick = _cbxvab_13
+        x.onclick = fn_e_3
         row.appendChild(b)
         row.appendChild(x)
         list.appendChild(row)
-    spaces.forEach(_cbxvab_12)
+    spaces.forEach(each_s_2)
 def askLeaveSpace(code):
     s = spaces.find(lambda x: x.code == code)
     if s and confirm(f"Leave {s.name}? Its local history goes too!"):
@@ -1396,7 +1381,7 @@ def leaveSpace(code):
     if mesh.connected and me:
         try:
             mesh.publish(topicPresence(code, me.clientId), JSON.stringify({"name": me.name, "at": Date.now(), "online": False}), True)
-            mesh.unsubscribe([topicMsg(code), topicDir(code), ((ROOT + "/presence/") + code) + "/+"])
+            mesh.unsubscribe([topicMsg(code), topicDir(code), ROOT + "/presence/" + code + "/+"])
         except Exception as e:
             pass
     spaces = spaces.filter(lambda s: s.code != code)
@@ -1458,13 +1443,13 @@ def inviteUrl(code):
 def getInviteCodeFromUrl():
     try:
         const q = new URLSearchParams(location.search)
-        const c = String(((q.get("code") or q.get("invite")) or q.get("space")) or "").trim().toUpperCase().replace(regex("[^A-Z0-9]", "g"), "")
+        const c = String(q.get("code") or q.get("invite") or q.get("space") or "").trim().toUpperCase().replace(regex(r"[^A-Z0-9]", "g"), "")
         if c.length >= 4:
             return c
     except Exception as e:
         pass
     try:
-        const h = String(location.hash or "").replace(regex("^#", ""), "").replace(regex("^code=", "i"), "").trim().toUpperCase().replace(regex("[^A-Z0-9]", "g"), "")
+        const h = String(location.hash or "").replace(regex(r"^#", ""), "").replace(regex(r"^code=", "i"), "").trim().toUpperCase().replace(regex(r"[^A-Z0-9]", "g"), "")
         if h.length >= 4:
             return h
     except Exception as e:
@@ -1482,7 +1467,7 @@ def clearInviteCodeFromUrl():
     except Exception as e:
         pass
 def joinSpace():
-    code = document.getElementById("join-code").value.trim().toUpperCase().replace(regex("[^A-Z0-9]", "g"), "")
+    code = document.getElementById("join-code").value.trim().toUpperCase().replace(regex(r"[^A-Z0-9]", "g"), "")
     joinSpaceByCode(code)
 # ---------- Space network (WebRTC only!) ----------
 # Every Space talks browser to browser! The chip in the chat header shows how many direct links are open!
@@ -1496,11 +1481,11 @@ def updateNetChip():
     st = nets.status(activeCode)
     chip.hidden = False
     chip.className = "net-chip net-webrtc ok"
-    chip.innerHTML = (("<i></i>" + esc((NETS.webrtc.icon + " ") + st.label)) + " · ") + (st.peers or 0)
+    chip.innerHTML = "<i></i>" + esc(NETS.webrtc.icon + " " + st.label) + " · " + (st.peers or 0)
     chip.title = st.detail
 def editSpaceNet():
     st = nets.status(activeCode)
-    phToast((st.label + ": ") + st.detail)
+    phToast(st.label + ": " + st.detail)
 # A WebRTC peer handed over its recent history: merge what we missed!
 def mergeSyncedHistory(code, items):
     if not spaces.some(lambda s: s.code == code):
@@ -1509,19 +1494,19 @@ def mergeSyncedHistory(code, items):
     have = new Set(hist.map(lambda m: m.id))
     added = 0
     for it in items:
-        if ((((not it) or ((typeof(it.id)) != "string")) or have.has(it.id)) or ((typeof(it.body)) != "string")) or ((typeof(it.from)) != "string"):
+        if not it or typeof(it.id) != "string" or have.has(it.id) or typeof(it.body) != "string" or typeof(it.from) != "string":
             continue
-        if (((not it.body) or (not it.from)) or (it.kind == "sys")) or (it.kind == "warn"):
+        if not it.body or not it.from or it.kind == "sys" or it.kind == "warn":
             continue
         # system notes + private warnings stay with their owner!
         const clean = {"id": it.id.slice(0, 64), "from": it.from.slice(0, 64), "name": String(it.name or "?").slice(0, 24), "body": it.body.slice(0, 2000), "at": Number(it.at) or Date.now(), "mentions": it.mentions.slice(0, 20) if Array.isArray(it.mentions) else []}
         if blockedMessage(code, Object.assign({"file": it.file}, clean)):
             continue
-        if ((it.kind == "file") and it.file) and ((typeof(it.file)) == "object"):
+        if it.kind == "file" and it.file and typeof(it.file) == "object":
             const f = it.file
             clean.kind = "file"
             clean.file = {"name": String(f.name or "file").slice(0, 120), "size": f.size, "type": String(f.type or "").slice(0, 80)}
-            if (((typeof(f.data)) == "string") and f.data.startsWith("data:")) and (f.data.length <= MAX_FILE_DATA_CHARS):
+            if typeof(f.data) == "string" and f.data.startsWith("data:") and f.data.length <= MAX_FILE_DATA_CHARS:
                 clean.file.data = f.data
             else:
                 clean.file.expired = True
@@ -1535,7 +1520,7 @@ def mergeSyncedHistory(code, items):
     if code == activeCode:
         renderHistory()
 def joinSpaceByCode(rawCode):
-    code = String(rawCode or "").trim().toUpperCase().replace(regex("[^A-Z0-9]", "g"), "")
+    code = String(rawCode or "").trim().toUpperCase().replace(regex(r"[^A-Z0-9]", "g"), "")
     if code.length < 4:
         alert("That code looks too short!")
         uiSound("error")
@@ -1551,7 +1536,7 @@ def joinSpaceByCode(rawCode):
     renderSpaces()
     openSpace(code)
     # Ask the network who lives here!
-    mesh.subscribe((ROOT + "/dir/") + code)
+    mesh.subscribe(ROOT + "/dir/" + code)
     return True
 def consumePendingInvite():
     code = getInviteCodeFromUrl()
@@ -1570,9 +1555,9 @@ def consumePendingInvite():
         except Exception as e:
             pass
 def publishDir(code, name, description):
-    if (not mesh.connected) or (not me):
+    if not mesh.connected or not me:
         return
-    mesh.publish((ROOT + "/dir/") + code, JSON.stringify(Object.assign({"name": name, "description": description, "at": Date.now(), "owner": me.clientId, "ownerName": me.name}, dirNet(code))), True)
+    mesh.publish(ROOT + "/dir/" + code, JSON.stringify(Object.assign({"name": name, "description": description, "at": Date.now(), "owner": me.clientId, "ownerName": me.name}, dirNet(code))), True)
 # The directory card says the Space talks over WebRTC!
 def dirNet():
     return {"net": "webrtc"}
@@ -1613,27 +1598,28 @@ def openSpace(code):
     invite = document.getElementById("invite-code")
     invite.innerText = "Invite: " + code
     invite.title = "Copy invite link! Share it, friends click Join on the invite page!"
-    @arrow
-    def _cbxvab_14():
+    def fn():
         link = inviteUrl(code)
         try:
             if navigator.clipboard:
-                @arrow
-                def _cbxvab_15():
+                def on_error():
                     pass
-                navigator.clipboard.writeText(link).catch(_cbxvab_15)
+                navigator.clipboard.writeText(link).catch(on_error)
         except Exception as e:
             pass
         invite.innerText = "Copied!"
-        @arrow
-        def _cbxvab_16():
+        def later_2():
             invite.innerText = "Invite: " + code
-        setTimeout(_cbxvab_16, 1200)
-    invite.onclick = _cbxvab_14
+        setTimeout(later_2, 1200)
+    invite.onclick = fn
     renderHistory()
     subscribeAllSpaceMsgs()
-    mesh.subscribe([topicDir(code), ((ROOT + "/presence/") + code) + "/+"])
-    js(r"""{ const c = calls.state(); if (c && c.code !== code) { calls.leave(true); phToast('You left the call in the other Space!'); } }""")
+    mesh.subscribe([topicDir(code), ROOT + "/presence/" + code + "/+"])
+    block:
+        const c = calls.state()
+        if c and c.code != code:
+            calls.leave(True)
+            phToast("You left the call in the other Space!")
     calls.watch(code)
     renderCalls()
     heartbeat()
@@ -1642,10 +1628,10 @@ def openSpace(code):
     nudgeUnresolvedDir()
     watchResolving(code)
 def leaveView(clearActive=True):
-    if (mesh.connected and activeCode) and me:
+    if mesh.connected and activeCode and me:
         try:
             mesh.publish(topicPresence(activeCode, me.clientId), JSON.stringify({"online": False}), True)
-            mesh.unsubscribe([topicMsg(activeCode), topicDir(activeCode), ((ROOT + "/presence/") + activeCode) + "/+"])
+            mesh.unsubscribe([topicMsg(activeCode), topicDir(activeCode), ROOT + "/presence/" + activeCode + "/+"])
         except Exception as e:
             pass
     if clearActive:
@@ -1659,33 +1645,33 @@ def leaveView(clearActive=True):
         document.getElementById("chat-view").style.display = "none"
 def isUnresolved(code):
     s = spaces.find(lambda x: x.code == code)
-    return not (not ((s and (not s.mine)) and (s.name == s.code)))
+    return not not (s and not s.mine and s.name == s.code)
 def updateMeta():
     online = [*members.values()].filter(lambda m: m.online).length
     space = spaces.find(lambda s: s.code == activeCode)
     names = [*members.values()].filter(lambda m: m.online).map(lambda m: m.name).slice(0, 12).join(", ")
     metaEl = document.getElementById("chat-meta")
-    if (space and (space.name == space.code)) and (not space.mine):
+    if space and space.name == space.code and not space.mine:
         const live = relaysConnected().length
         const total = relays.length or BROKERS.length
         if not mesh.connected:
-            metaEl.innerText = ("Still resolving… No relays yet! Wi-Fi may block chat ports! Click to retry! · " + online) + " online!"
+            metaEl.innerText = "Still resolving… No relays yet! Wi-Fi may block chat ports! Click to retry! · " + online + " online!"
         else:
-            metaEl.innerText = ((((("Still resolving… Waiting for host! (" + live) + "/") + total) + " relays)! Click to retry! · ") + online) + " online!"
+            metaEl.innerText = "Still resolving… Waiting for host! (" + live + "/" + total + " relays)! Click to retry! · " + online + " online!"
         metaEl.style.cursor = "pointer"
         metaEl.title = "Retry resolving this Space!"
         metaEl.onclick = lambda: retryResolving()
     else:
-        metaEl.innerText = ((space and space.description) or "No description!") + f" · {online} online!"
+        metaEl.innerText = (space and space.description or "No description!") + f" · {online} online!"
         metaEl.style.cursor = ""
         metaEl.title = ""
         metaEl.onclick = None
     bar = document.getElementById("members-bar")
     if names:
         bar.style.display = "flex"
-        bar.innerHTML = ((ONLINE_SVG + "<span>") + esc(names)) + "</span>"
+        bar.innerHTML = ONLINE_SVG + "<span>" + esc(names) + "</span>"
         try:
-            bar.title = ("My relays: " + myRelayHosts().join(", ")) + "!"
+            bar.title = "My relays: " + myRelayHosts().join(", ") + "!"
         except Exception as e:
             pass
     else:
@@ -1710,14 +1696,14 @@ def updateMembersPanel():
         chat.appendChild(panel)
     inCall = new Set(calls.inCallHere(activeCode).map(lambda p: p.id) if activeCode else [])
     c = calls.state()
-    if (c and (c.code == activeCode)) and me:
+    if c and c.code == activeCode and me:
         inCall.add(me.clientId)
     js(r"""const list = [...members.entries()].filter(([, m]) => m.online).map(([id, m]) => ({ id, name: m.name }));""")
     declare list
-    if me and (not list.some(lambda x: x.id == me.clientId)):
+    if me and not list.some(lambda x: x.id == me.clientId):
         list.unshift({"id": me.clientId, "name": me.name})
-    list.sort(lambda a, b: (inCall.has(b.id) - inCall.has(a.id)) or String(a.name).localeCompare(String(b.name)))
-    html = (("<div class=\"mp-head\">Online — " + list.length) + "</div>") + list.map(lambda x: ("<div class=\"mp-row" + String(" calling" if inCall.has(x.id) else "") + "\"><span class=\"av\" style=\"--h:" + String(avatarHue(x.id)) + "\">" + String(esc((String(x.name or "?").trim().charAt(0) or "?").toUpperCase())) + "</span><span class=\"mp-name\">" + String(esc(x.name)) + String(" (you)" if (me and (x.id == me.clientId)) else "") + "</span>" + String("<span class=\"mp-role\" title=\"Space owner\">👑</span>" if isSenderOwner(activeCode, x.id) else ("<span class=\"mp-role\" title=\"Admin\">🛡</span>" if isAdminId(activeCode, x.id) else "")) + String("<span class=\"mp-call\" title=\"In the call\">🔊</span>" if inCall.has(x.id) else "") + "</div>")).join("")
+    list.sort(lambda a, b: inCall.has(b.id) - inCall.has(a.id) or String(a.name).localeCompare(String(b.name)))
+    html = "<div class=\"mp-head\">Online — " + list.length + "</div>" + list.map(lambda x: ("<div class=\"mp-row" + String(" calling" if inCall.has(x.id) else "") + "\"><span class=\"av\" style=\"--h:" + String(avatarHue(x.id)) + "\">" + String(esc((String(x.name or "?").trim().charAt(0) or "?").toUpperCase())) + "</span><span class=\"mp-name\">" + String(esc(x.name)) + String(" (you)" if me and x.id == me.clientId else "") + "</span>" + String("<span class=\"mp-role\" title=\"Space owner\">👑</span>" if isSenderOwner(activeCode, x.id) else ("<span class=\"mp-role\" title=\"Admin\">🛡</span>" if isAdminId(activeCode, x.id) else "")) + String("<span class=\"mp-call\" title=\"In the call\">🔊</span>" if inCall.has(x.id) else "") + "</div>")).join("")
     if panel._html != html:
         panel._html = html
         panel.innerHTML = html
@@ -1745,12 +1731,12 @@ def saveHist(code, list):
         return
     # Storage quota hit (huge file payloads!): drop ALL file contents, retry!
     for m in trimmed:
-        if ((m and (m.kind == "file")) and m.file) and m.file.data:
+        if m and m.kind == "file" and m.file and m.file.data:
             m.file = {"name": m.file.name, "size": m.file.size, "type": m.file.type, "expired": True}
     if trySaveHist(code, trimmed):
         return
     # Still failing: keep last text messages only!
-    trySaveHist(code, trimmed.filter(lambda m: not (m and (m.kind == "file"))).slice(-30))
+    trySaveHist(code, trimmed.filter(lambda m: not (m and m.kind == "file")).slice(-30))
 def trySaveHist(code, list):
     try:
         localStorage.setItem(histKey(code), JSON.stringify(list))
@@ -1762,7 +1748,7 @@ def trimFilePayloads(trimmed):
     kept = 0
     cfor let i = trimmed.length - 1; i >= 0; i -= 1:
         const m = trimmed[i]
-        if ((m and (m.kind == "file")) and m.file) and m.file.data:
+        if m and m.kind == "file" and m.file and m.file.data:
             kept += 1
             if kept > KEPT_FILE_PAYLOADS:
                 m.file = {"name": m.file.name, "size": m.file.size, "type": m.file.type, "expired": True}
@@ -1770,15 +1756,15 @@ def fmtSize(n):
     n = Math.max(0, parseInt(n, 10) or 0)
     if n < 1024:
         return n + " B"
-    if n < (1024 * 1024):
-        return (n / 1024).toFixed(1 if (n < 10240) else 0) + " KB"
+    if n < 1024 * 1024:
+        return (n / 1024).toFixed(1 if n < 10240 else 0) + " KB"
     return (n / 1048576).toFixed(1) + " MB"
 def renderFileCard(m):
     f = effectiveFile(m)
     card = document.createElement("div")
     card.className = "file-card"
-    hasData = not (not (((f.data and (not f.expired)) and ((typeof(f.data)) == "string")) and f.data.startsWith("data:")))
-    if hasData and regex("^data:image\\/", "").test(f.data):
+    hasData = not not (f.data and not f.expired and typeof(f.data) == "string" and f.data.startsWith("data:"))
+    if hasData and regex(r"^data:image\/", "").test(f.data):
         const thumb = document.createElement("img")
         thumb.className = "file-thumb"
         thumb.src = f.data
@@ -1792,7 +1778,7 @@ def renderFileCard(m):
     info.appendChild(nm)
     sz = document.createElement("div")
     sz.className = "file-size"
-    sz.textContent = fmtSize(f.size) + ((" · " + String(f.type).slice(0, 80)) if f.type else "")
+    sz.textContent = fmtSize(f.size) + (" · " + String(f.type).slice(0, 80) if f.type else "")
     info.appendChild(sz)
     card.appendChild(info)
     if hasData:
@@ -1801,7 +1787,7 @@ def renderFileCard(m):
         a.href = f.data
         a.download = String(f.name or "download")
         a.textContent = "Download!"
-        a.title = ("Download " + String(f.name or "file")) + "!"
+        a.title = "Download " + String(f.name or "file") + "!"
         card.appendChild(a)
     else:
         const exp = document.createElement("div")
@@ -1812,39 +1798,37 @@ def renderFileCard(m):
 def genMsgId():
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
 def shareFile(el):
-    f = (el and el.files) and el.files[0]
+    f = el and el.files and el.files[0]
     if el:
         el.value = ""
     if not f:
         return False
-    if ((not me) or (not activeCode)) or (not mesh.connected):
+    if not me or not activeCode or not mesh.connected:
         alert("Join a Space and wait for Live first!")
         uiSound("error")
         return False
-    if (f.size > MAX_FILE_BYTES) or (f.size <= 0):
-        alert("That file is too big! Keep it under 8 MB!" if (f.size > MAX_FILE_BYTES) else "That file looks empty!")
+    if f.size > MAX_FILE_BYTES or f.size <= 0:
+        alert("That file is too big! Keep it under 8 MB!" if f.size > MAX_FILE_BYTES else "That file looks empty!")
         uiSound("error")
         return False
     code = activeCode
     reader = new FileReader()
-    @arrow
-    def _cbxvab_17():
+    def fn_2():
         dataUrl = String(reader.result or "")
         if not dataUrl.startsWith("data:"):
             alert("Could not package that file!")
             uiSound("error")
             return
-        if (not me) or (activeCode != code):
+        if not me or activeCode != code:
             alert("You switched Spaces — pick the file again!")
             uiSound("error")
             return
         deliverFile({"name": String(f.name).slice(0, 120), "type": String(f.type or "").slice(0, 80), "size": f.size, "dataUrl": dataUrl}, code)
-    reader.onload = _cbxvab_17
-    @arrow
-    def _cbxvab_18():
+    reader.onload = fn_2
+    def fn_3():
         alert("Could not read that file!")
         uiSound("error")
-    reader.onerror = _cbxvab_18
+    reader.onerror = fn_3
     try:
         reader.readAsDataURL(f)
     except Exception as e:
@@ -1852,31 +1836,30 @@ def shareFile(el):
         uiSound("error")
     return False
 def shareFolder(el):
-    files = [*el.files] if (el and el.files) else []
+    files = [*el.files] if el and el.files else []
     if el:
         el.value = ""
     if not files.length:
         return False
-    if ((not me) or (not activeCode)) or (not mesh.connected):
+    if not me or not activeCode or not mesh.connected:
         alert("Join a Space and wait for Live first!")
         uiSound("error")
         return False
     if files.length > MAX_ZIP_FILES:
-        alert(("That folder has too many files! Keep it under " + MAX_ZIP_FILES) + "!")
+        alert("That folder has too many files! Keep it under " + MAX_ZIP_FILES + "!")
         uiSound("error")
         return False
     total = 0
     for f in files:
         total += f.size or 0
-    if (total > MAX_FILE_BYTES) or (total <= 0):
-        alert("That folder is too big! Keep it under 8 MB!" if (total > MAX_FILE_BYTES) else "That folder looks empty!")
+    if total > MAX_FILE_BYTES or total <= 0:
+        alert("That folder is too big! Keep it under 8 MB!" if total > MAX_FILE_BYTES else "That folder looks empty!")
         uiSound("error")
         return False
     code = activeCode
     uiSound("open")
-    @arrow
-    def _cbxvab_19(items):
-        if (not me) or (activeCode != code):
+    def then_items(items):
+        if not me or activeCode != code:
             alert("You switched Spaces — pick the folder again!")
             uiSound("error")
             return
@@ -1897,13 +1880,12 @@ def shareFolder(el):
             alert("Could not zip that folder!")
             uiSound("error")
             return
-        root = String(((files[0].webkitRelativePath or files[0].name) or "folder").split("/")[0] or "folder").slice(0, 80)
+        root = String((files[0].webkitRelativePath or files[0].name or "folder").split("/")[0] or "folder").slice(0, 80)
         deliverFile({"name": root + ".zip", "type": "application/zip", "size": zip.length, "dataUrl": "data:application/zip;base64," + b64encodeBytes(zip)}, code)
-    @arrow
-    def _cbxvab_20():
+    def on_error_2():
         alert("Could not read that folder!")
         uiSound("error")
-    Promise.all(files.map(lambda f: f.arrayBuffer().then(lambda buf: {"f": f, "buf": buf}))).then(_cbxvab_19).catch(_cbxvab_20)
+    Promise.all(files.map(lambda f: f.arrayBuffer().then(lambda buf: {"f": f, "buf": buf}))).then(then_items).catch(on_error_2)
     return False
 def singleFileLimit():
     # Respect the TRAFFIC relay: EMQX drops packets over ~1 MB!
@@ -1911,18 +1893,18 @@ def singleFileLimit():
         const p = preferredRelay()
         if not p:
             return 512 * 1024
-        if regex("emqx\\.io", "i").test(p.url or ""):
+        if regex(r"emqx\.io", "i").test(p.url or ""):
             return 512 * 1024
         return MAX_SINGLE_BYTES
     except Exception as e:
         return 512 * 1024
 def deliverFile(p, code):
-    if ((not me) or (not mesh.connected)) or (activeCode != code):
+    if not me or not mesh.connected or activeCode != code:
         alert("Join a Space and wait for Live first!")
         uiSound("error")
         return False
-    if (p.size <= singleFileLimit()) and (p.dataUrl.length <= MAX_FILE_DATA_CHARS):
-        const msg = {"v": 1, "id": genMsgId(), "from": me.clientId, "name": me.name, "body": ((("📎 " + p.name) + " (") + fmtSize(p.size)) + ")", "kind": "file", "file": {"name": p.name, "size": p.size, "type": p.type, "data": p.dataUrl}, "at": Date.now()}
+    if p.size <= singleFileLimit() and p.dataUrl.length <= MAX_FILE_DATA_CHARS:
+        const msg = {"v": 1, "id": genMsgId(), "from": me.clientId, "name": me.name, "body": "📎 " + p.name + " (" + fmtSize(p.size) + ")", "kind": "file", "file": {"name": p.name, "size": p.size, "type": p.type, "data": p.dataUrl}, "at": Date.now()}
         seenIds.add(msg.id)
         try:
             mesh.publish(topicMsg(code), JSON.stringify(msg), False)
@@ -1957,7 +1939,7 @@ def stashFileBlob(msgId, dataUrl):
             fileBlobs.delete(msgId)
         fileBlobs.set(msgId, dataUrl)
         fileBlobBytes += dataUrl.length
-        while (fileBlobBytes > MAX_BLOB_BYTES) and (fileBlobs.size > 1):
+        while fileBlobBytes > MAX_BLOB_BYTES and fileBlobs.size > 1:
             const oldest = fileBlobs.keys().next().value
             if oldest == msgId:
                 break
@@ -1969,11 +1951,11 @@ def pruneTransferMaps():
     if transferByTid.size <= 120:
         return
     for tid, t in transferByTid:
-        if (t.done or t.failed) and (transferByTid.size > 120):
+        if (t.done or t.failed) and transferByTid.size > 120:
             transferByTid.delete(tid)
 def startChunkedTransfer(p, code):
     comma = p.dataUrl.indexOf(",")
-    raw = p.dataUrl.slice(comma + 1) if (comma >= 0) else ""
+    raw = p.dataUrl.slice(comma + 1) if comma >= 0 else ""
     if not raw:
         alert("Could not package that file!")
         uiSound("error")
@@ -1981,12 +1963,12 @@ def startChunkedTransfer(p, code):
     chunks = []
     cfor let i = 0; i < raw.length; i += CHUNK_RAW:
         chunks.push(raw.slice(i, i + CHUNK_RAW))
-    if (not chunks.length) or (chunks.length > 400):
+    if not chunks.length or chunks.length > 400:
         alert("That file is too big! Keep it under 8 MB!")
         uiSound("error")
         return False
     transferId = genMsgId()
-    msg = {"v": 1, "id": genMsgId(), "from": me.clientId, "name": me.name, "body": ((("📎 " + p.name) + " (") + fmtSize(p.size)) + ") — streaming…", "kind": "file", "mentions": [], "file": {"name": p.name, "size": p.size, "type": p.type, "transferId": transferId, "chunks": chunks.length, "chunked": True}, "at": Date.now()}
+    msg = {"v": 1, "id": genMsgId(), "from": me.clientId, "name": me.name, "body": "📎 " + p.name + " (" + fmtSize(p.size) + ") — streaming…", "kind": "file", "mentions": [], "file": {"name": p.name, "size": p.size, "type": p.type, "transferId": transferId, "chunks": chunks.length, "chunked": True}, "at": Date.now()}
     t = {"msgId": msg.id, "code": code, "transferId": transferId, "name": p.name, "size": p.size, "type": p.type, "total": chunks.length, "chunks": chunks, "sent": 0, "received": None, "count": 0, "isSender": True, "fromId": me.clientId, "done": False, "failed": False, "retries": 0, "lastActivity": Date.now(), "sendTimer": None, "retryTimer": None, "msg": msg}
     fileTransfers.set(msg.id, t)
     transferByTid.set(transferId, t)
@@ -2012,8 +1994,7 @@ def startChunkedTransfer(p, code):
 def pumpSendQueue(t):
     if t.sendTimer:
         return
-    @arrow
-    def _cbxvab_21():
+    def every_2():
         try:
             if not mesh.connected:
                 return
@@ -2025,9 +2006,9 @@ def pumpSendQueue(t):
                 uiSound("error")
                 return
             let n = 0
-            while (n < CHUNK_PER_TICK) and (t.sent < t.total):
+            while n < CHUNK_PER_TICK and t.sent < t.total:
                 const i = t.sent
-                mesh.publish(topicMsg(t.code), JSON.stringify({"v": 1, "id": (t.transferId + ":") + i, "from": me.clientId, "name": me.name, "kind": "file-chunk", "chunk": {"t": t.transferId, "i": i, "d": t.chunks[i]}}), False)
+                mesh.publish(topicMsg(t.code), JSON.stringify({"v": 1, "id": t.transferId + ":" + i, "from": me.clientId, "name": me.name, "kind": "file-chunk", "chunk": {"t": t.transferId, "i": i, "d": t.chunks[i]}}), False)
                 t.sent += 1
                 n += 1
             t.lastActivity = Date.now()
@@ -2039,10 +2020,9 @@ def pumpSendQueue(t):
                 sentChunkCache.set(t.transferId, {"chunks": t.chunks, "at": Date.now()})
                 if sentChunkCache.size > 5:
                     sentChunkCache.delete(sentChunkCache.keys().next().value)
-                @arrow
-                def _cbxvab_22():
+                def later_3():
                     sentChunkCache.delete(t.transferId)
-                setTimeout(_cbxvab_22, SEND_CACHE_MS)
+                setTimeout(later_3, SEND_CACHE_MS)
                 t.chunks = None
                 refreshFileSlot(t.msgId)
                 uiSound("success")
@@ -2052,7 +2032,7 @@ def pumpSendQueue(t):
             t.failed = True
             refreshFileSlot(t.msgId)
             uiSound("error")
-    t.sendTimer = setInterval(_cbxvab_21, PUMP_MS)
+    t.sendTimer = setInterval(every_2, PUMP_MS)
 def registerIncomingTransfer(code, m):
     f = m.file or {}
     if fileTransfers.has(m.id):
@@ -2060,7 +2040,7 @@ def registerIncomingTransfer(code, m):
     total = parseInt(f.chunks, 10) or 0
     size = Math.max(0, parseInt(f.size, 10) or 0)
     tid = String(f.transferId or "")
-    if (((not tid) or (total < 1)) or (total > 400)) or (size > MAX_FILE_BYTES):
+    if not tid or total < 1 or total > 400 or size > MAX_FILE_BYTES:
         m.file = {"name": f.name, "size": f.size, "type": f.type, "expired": True}
         return
     t = {"msgId": m.id, "code": code, "transferId": tid, "name": String(f.name or "file").slice(0, 120), "size": size, "type": String(f.type or "").slice(0, 80), "total": total, "chunks": None, "sent": 0, "received": new Array(total).fill(None), "count": 0, "isSender": False, "fromId": m.from, "done": False, "failed": False, "retries": 0, "lastActivity": Date.now(), "sendTimer": None, "retryTimer": None, "msg": m}
@@ -2071,7 +2051,7 @@ def registerIncomingTransfer(code, m):
     if orph:
         try:
             for i, d in orph.map:
-                if (((i >= 0) and (i < total)) and ((typeof(d)) == "string")) and (not t.received[i]):
+                if i >= 0 and i < total and typeof(d) == "string" and not t.received[i]:
                     t.received[i] = d
                     t.count += 1
         except Exception as e:
@@ -2082,14 +2062,14 @@ def registerIncomingTransfer(code, m):
     else:
         scheduleRetryCheck(t)
 def onFileChunk(code, m):
-    c = m.chunk if (m.chunk and ((typeof(m.chunk)) == "object")) else None
-    if (not c) or ((typeof(c.d)) != "string"):
+    c = m.chunk if m.chunk and typeof(m.chunk) == "object" else None
+    if not c or typeof(c.d) != "string":
         return
     tid = String(c.t or "").slice(0, 64)
     idx = parseInt(c.i, 10)
-    if (not tid) or (not (idx >= 0)):
+    if not tid or not idx >= 0:
         return
-    if me and (m.from == me.clientId):
+    if me and m.from == me.clientId:
         return
     t = transferByTid.get(tid)
     if not t:
@@ -2102,9 +2082,9 @@ def onFileChunk(code, m):
         if idx < 2000:
             o.map.set(idx, c.d)
         return
-    if (((t.done or t.failed) or t.isSender) or (t.code != code)) or (m.from != t.fromId):
+    if t.done or t.failed or t.isSender or t.code != code or m.from != t.fromId:
         return
-    if (idx >= t.total) or t.received[idx]:
+    if idx >= t.total or t.received[idx]:
         return
     t.received[idx] = c.d
     t.count += 1
@@ -2113,16 +2093,16 @@ def onFileChunk(code, m):
     if t.count >= t.total:
         completeTransfer(t)
 def onFileRetry(code, m):
-    r = m.retry if (m.retry and ((typeof(m.retry)) == "object")) else None
+    r = m.retry if m.retry and typeof(m.retry) == "object" else None
     if not r:
         return
     cache = sentChunkCache.get(String(r.t or ""))
-    if ((not cache) or (not mesh.connected)) or (not me):
+    if not cache or not mesh.connected or not me:
         return
-    missing = (r.missing if Array.isArray(r.missing) else []).filter(lambda i: (Number.isInteger(i) and (i >= 0)) and (i < cache.chunks.length)).slice(0, 500)
+    missing = (r.missing if Array.isArray(r.missing) else []).filter(lambda i: Number.isInteger(i) and i >= 0 and i < cache.chunks.length).slice(0, 500)
     for i in missing:
         try:
-            mesh.publish(topicMsg(code), JSON.stringify({"v": 1, "id": (r.t + ":") + i, "from": me.clientId, "name": me.name, "kind": "file-chunk", "chunk": {"t": r.t, "i": i, "d": cache.chunks[i]}}), False)
+            mesh.publish(topicMsg(code), JSON.stringify({"v": 1, "id": r.t + ":" + i, "from": me.clientId, "name": me.name, "kind": "file-chunk", "chunk": {"t": r.t, "i": i, "d": cache.chunks[i]}}), False)
         except Exception as e:
             break
 def scheduleRetryCheck(t):
@@ -2132,7 +2112,7 @@ def scheduleRetryCheck(t):
         pass
     t.retryTimer = setTimeout(lambda: checkTransfer(t), RETRY_WAIT_MS)
 def checkTransfer(t):
-    if ((not t) or t.done) or t.failed:
+    if not t or t.done or t.failed:
         return
     missing = []
     cfor let i = 0; i < t.total; i += 1:
@@ -2157,7 +2137,7 @@ def completeTransfer(t):
     if t.done:
         return
     try:
-        stashFileBlob(t.msgId, (("data:" + (t.type or "application/octet-stream")) + ";base64,") + t.received.join(""))
+        stashFileBlob(t.msgId, "data:" + (t.type or "application/octet-stream") + ";base64," + t.received.join(""))
     except Exception as e:
         t.failed = True
         refreshFileSlot(t.msgId)
@@ -2174,9 +2154,9 @@ def completeTransfer(t):
     refreshFileSlot(t.msgId)
     uiSound("success")
 def effectiveFile(m):
-    base = (m and m.file) or {}
+    base = m and m.file or {}
     try:
-        if (m and m.id) and fileBlobs.has(m.id):
+        if m and m.id and fileBlobs.has(m.id):
             const d = fileBlobs.get(m.id)
             fileBlobs.delete(m.id)
             fileBlobs.set(m.id, d)
@@ -2185,8 +2165,8 @@ def effectiveFile(m):
         pass
     return base
 def buildFileContent(m):
-    t = (m and m.id) and fileTransfers.get(m.id)
-    if (t and (not t.done)) and (not t.failed):
+    t = m and m.id and fileTransfers.get(m.id)
+    if t and not t.done and not t.failed:
         return buildFileProgress(t)
     if t and t.failed:
         return buildFileProgress(t)
@@ -2200,10 +2180,10 @@ def buildFileProgress(t):
     nm.className = "file-name"
     nm.textContent = String(t.name or "file")
     info.appendChild(nm)
-    pct = Math.round(((t.sent if t.isSender else t.count) / t.total) * 100) if (t.total > 0) else 0
+    pct = Math.round((t.sent if t.isSender else t.count) / t.total * 100) if t.total > 0 else 0
     label = document.createElement("div")
     label.className = "file-progress-label"
-    label.textContent = "Transfer failed — ask the sender to resend!" if t.failed else ((("Sending… " if t.isSender else "Receiving… ") + pct) + "%")
+    label.textContent = "Transfer failed — ask the sender to resend!" if t.failed else ("Sending… " if t.isSender else "Receiving… ") + pct + "%"
     info.appendChild(label)
     track = document.createElement("div")
     track.className = "file-progress-track"
@@ -2217,38 +2197,37 @@ def buildFileProgress(t):
 def refreshFileSlot(msgId):
     try:
         const t = fileTransfers.get(msgId)
-        if (not t) or (not t.msg):
+        if not t or not t.msg:
             return
         const box = document.getElementById("messages")
         if not box:
             return
-        const slot = box.querySelector(("[data-fslot=\"" + msgId) + "\"]")
+        const slot = box.querySelector("[data-fslot=\"" + msgId + "\"]")
         if not slot:
             return
-        const nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120
+        const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120
         slot.replaceChildren(buildFileContent(t.msg))
         if nearBottom:
             box.scrollTop = box.scrollHeight
     except Exception as e:
         pass
 # ---------- Tiny stored (uncompressed) ZIP writer for folder uploads! ----------
-@arrow
-def _cbxvab_23():
+def fn_4():
     tab = new Uint32Array(256)
     cfor let n = 0; n < 256; n += 1:
         let c = n
         cfor let k = 0; k < 8; k += 1:
-            js(r"""c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);""")
-        js(r"""tab[n] = c >>> 0;""")
+            c = 0xEDB88320 ^ c >>> 1 if c & 1 else c >>> 1
+        tab[n] = c >>> 0
     return tab
-_zipCrcTable = _cbxvab_23()
+_zipCrcTable = fn_4()
 def zipCrc32(bytes):
     c = 0xFFFFFFFF
     cfor let i = 0; i < bytes.length; i += 1:
-        js(r"""c = _zipCrcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);""")
-    js(r"""return (c ^ 0xFFFFFFFF) >>> 0;""")
+        c = _zipCrcTable[(c ^ bytes[i]) & 0xFF] ^ c >>> 8
+    return (c ^ 0xFFFFFFFF) >>> 0
 def cleanZipPath(p):
-    return String(p or "").split("/").filter(lambda seg: (seg and (seg != ".")) and (seg != "..")).join("/").slice(0, 500)
+    return String(p or "").split("/").filter(lambda seg: seg and seg != "." and seg != "..").join("/").slice(0, 500)
 def b64encodeBytes(bytes):
     s = ""
     STEP = 0x8000
@@ -2257,18 +2236,14 @@ def b64encodeBytes(bytes):
     return btoa(s)
 def buildStoredZip(entries):
     enc = new TextEncoder()
-    @arrow
-    def _cbxvab_24(v):
+    def w16(v):
         b = new Uint8Array(2)
         new DataView(b.buffer).setUint16(0, v, True)
         return b
-    w16 = _cbxvab_24
-    @arrow
-    def _cbxvab_25(v):
+    def w32(v):
         b = new Uint8Array(4)
-        js(r"""new DataView(b.buffer).setUint32(0, v >>> 0, true);""")
+        new DataView(b.buffer).setUint32(0, v >>> 0, True)
         return b
-    w32 = _cbxvab_25
     locals = []
     centrals = []
     offset = 0
@@ -2277,8 +2252,8 @@ def buildStoredZip(entries):
         const data = e.data
         const crc = zipCrc32(data)
         const d = new Date(e.time or Date.now())
-        const time = (((d.getHours() << 11) | (d.getMinutes() << 5)) | (d.getSeconds() >> 1)) & 0xFFFF
-        const date = ((((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5)) | d.getDate()) & 0xFFFF
+        const time = (d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1) & 0xFFFF
+        const date = (d.getFullYear() - 1980 << 9 | d.getMonth() + 1 << 5 | d.getDate()) & 0xFFFF
         const lh = [w32(0x04034b50), w16(20), w16(0x0800), w16(0), w16(time), w16(date), w32(crc), w32(data.length), w32(data.length), w16(nameB.length), w16(0), nameB, data]
         const lhSize = lh.reduce(lambda n, p: n + p.length, 0)
         locals.push(*lh)
@@ -2318,7 +2293,7 @@ def renumberMessages():
         let n = 0
         for el in box.children:
             try:
-                if (not el.dataset) or (not el.dataset.mid):
+                if not el.dataset or not el.dataset.mid:
                     continue
                 n += 1
                 let badge = None
@@ -2331,7 +2306,7 @@ def renumberMessages():
                     badge.className = "msg-num"
                     el.prepend(badge)
                 badge.textContent = "#" + n
-                badge.title = ((("Message " + n) + "! Try /delete ") + n) + "!"
+                badge.title = "Message " + n + "! Try /delete " + n + "!"
             except Exception as e:
                 pass
     except Exception as e:
@@ -2346,7 +2321,7 @@ def fmtTime(ts):
 def kdBody(raw):
     text = String(raw ?? "")
     try:
-        if (typeof(kdRender)) == "function":
+        if typeof(kdRender) == "function":
             return kdRender(text)
     except Exception as e:
         pass
@@ -2354,7 +2329,7 @@ def kdBody(raw):
 def avatarHue(s):
     x = 0
     for ch in String(s or ""):
-        x = ((x * 31) + ch.charCodeAt(0)) % 360
+        x = (x * 31 + ch.charCodeAt(0)) % 360
     return x
 def renderMessage(m):
     div = document.createElement("div")
@@ -2365,24 +2340,24 @@ def renderMessage(m):
         pass
     if m.kind == "sys":
         div.className = "msg sys"
-        div.textContent = String((m.text or m.body) or "")
+        div.textContent = String(m.text or m.body or "")
         return div
     if m.kind == "warn":
         div.className = "msg warn"
         const head = document.createElement("div")
         head.className = "warn-head"
-        head.textContent = ("⚠️ Warning from " + (m.warnFrom or m.name)) + " — only you can see this!"
+        head.textContent = "⚠️ Warning from " + (m.warnFrom or m.name) + " — only you can see this!"
         const bodyEl = document.createElement("div")
         bodyEl.className = "warn-body"
         bodyEl.innerHTML = highlightMentionsInHtml(kdBody(m.body), m)
         div.appendChild(head)
         div.appendChild(bodyEl)
         return div
-    div.className = "msg" + (" me" if (me and (m.from == me.clientId)) else "")
+    div.className = "msg" + (" me" if me and m.from == me.clientId else "")
     if isMentioned(m):
         div.classList.add("mentions-me")
-    div.innerHTML = (("<span class=\"av\" style=\"--h:" + String(avatarHue(m.from or m.name)) + "\">" + String(esc((String(m.name or "?").trim().charAt(0) or "?").toUpperCase())) + "</span>") + f"<span class=\"who\">{esc(m.name)}</span>") + f"<span class=\"when\">{fmtTime(m.at)}</span>"
-    if (m.kind == "file") and m.file:
+    div.innerHTML = ("<span class=\"av\" style=\"--h:" + String(avatarHue(m.from or m.name)) + "\">" + String(esc((String(m.name or "?").trim().charAt(0) or "?").toUpperCase())) + "</span>") + f"<span class=\"who\">{esc(m.name)}</span>" + f"<span class=\"when\">{fmtTime(m.at)}</span>"
+    if m.kind == "file" and m.file:
         div.appendChild(document.createElement("br"))
         const slot = document.createElement("div")
         slot.className = "file-slot"
@@ -2397,7 +2372,7 @@ def renderMessage(m):
     return div
 def showMessage(m, forceScroll):
     box = document.getElementById("messages")
-    nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120
+    nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120
     box.appendChild(renderMessage(m))
     if forceScroll or nearBottom:
         box.scrollTop = box.scrollHeight
@@ -2411,7 +2386,7 @@ def onChatMessage(code, payload):
         m = JSON.parse(payload)
     except Exception as e:
         return
-    if (((not m) or (m.v != 1)) or (not m.id)) or (not m.from):
+    if not m or m.v != 1 or not m.id or not m.from:
         return
     if m.kind == "file-chunk":
         onFileChunk(code, m)
@@ -2436,26 +2411,26 @@ def onChatMessage(code, payload):
     if not Array.isArray(m.mentions):
         m.mentions = []
     if m.kind == "file":
-        const f = m.file if (m.file and ((typeof(m.file)) == "object")) else None
+        const f = m.file if m.file and typeof(m.file) == "object" else None
         if not f:
             return
         if f.chunked:
             m.file = {"name": String(f.name or "file").slice(0, 120), "size": f.size, "type": String(f.type or "").slice(0, 80), "transferId": String(f.transferId or "").slice(0, 64), "chunks": parseInt(f.chunks, 10) or 0, "chunked": True}
-        elif (((typeof(f.data)) != "string") or (not f.data.startsWith("data:"))) or (f.data.length > MAX_FILE_DATA_CHARS):
+        elif typeof(f.data) != "string" or not f.data.startsWith("data:") or f.data.length > MAX_FILE_DATA_CHARS:
             m.file = {"name": String(f.name or "file").slice(0, 120), "size": f.size, "type": String(f.type or "").slice(0, 80), "expired": True}
         else:
             m.file = {"name": String(f.name or "file").slice(0, 120), "size": f.size, "type": String(f.type or "").slice(0, 80), "data": f.data}
     rememberUser(m.name, m.from)
-    if ((((m.kind == "file") and m.file) and m.file.chunked) and me) and (m.from != me.clientId):
+    if m.kind == "file" and m.file and m.file.chunked and me and m.from != me.clientId:
         registerIncomingTransfer(code, m)
     mentioned = isMentioned(m)
     viewing = code == activeCode
     bannedHere = isBanned(code)
     if viewing:
         showMessage(m)
-        if (not me) or (m.from != me.clientId):
+        if not me or m.from != me.clientId:
             uiSound("mention" if mentioned else "receive")
-    elif mentioned and (not bannedHere):
+    elif mentioned and not bannedHere:
         bumpMentionBadge(code)
         uiSound("mention")
     hist = loadHist(code)
@@ -2467,10 +2442,10 @@ def onDirMessage(code, payload):
         d = JSON.parse(payload)
     except Exception as e:
         return
-    if (not d) or (not d.name):
+    if not d or not d.name:
         return
     s = spaces.find(lambda x: x.code == code)
-    if s and (not s.mine):
+    if s and not s.mine:
         s.name = String(d.name).slice(0, 40)
         s.description = String(d.description or "").slice(0, 200)
         if d.owner:
@@ -2491,7 +2466,7 @@ def onPresenceMessage(clientId, payload):
     if not p:
         return
     peerRelays = p.relays.map(lambda r: String(r).slice(0, 40)).slice(0, 6) if Array.isArray(p.relays) else []
-    if me and (clientId == me.clientId):
+    if me and clientId == me.clientId:
         if p.online == False:
             members.delete(clientId)
         else:
@@ -2512,7 +2487,7 @@ def sweepPresence():
     now = Date.now()
     changed = False
     for id, m in members:
-        if (now - m.at) > PRESENCE_TTL:
+        if now - m.at > PRESENCE_TTL:
             members.delete(id)
             changed = True
     if changed:
@@ -2524,7 +2499,7 @@ def myRelayHosts():
     except Exception as e:
         return []
 def heartbeat():
-    if ((not mesh.connected) or (not activeCode)) or (not me):
+    if not mesh.connected or not activeCode or not me:
         return
     mesh.publish(topicPresence(activeCode, me.clientId), JSON.stringify({"v": 1, "id": genMsgId(), "name": me.name, "at": Date.now(), "online": True, "relays": myRelayHosts()}), True)
     try:
@@ -2536,13 +2511,13 @@ def heartbeat():
 OUTBOX_MAX = 20
 def loadOutbox():
     o = storeGet("phosphor_outbox", {})
-    return o if ((o and ((typeof(o)) == "object")) and (not Array.isArray(o))) else {}
+    return o if o and typeof(o) == "object" and not Array.isArray(o) else {}
 def saveOutbox(o):
     storeSet("phosphor_outbox", o)
 def outboxCount(code):
     try:
         const o = loadOutbox()
-        return o[code].length if (o and Array.isArray(o[code])) else 0
+        return o[code].length if o and Array.isArray(o[code]) else 0
     except Exception as e:
         return 0
 def queueMessage(code, body, mentions):
@@ -2563,10 +2538,10 @@ def flushOutbox():
     sent = 0
     for code in codes:
         const list = o[code]
-        if (not Array.isArray(list)) or (not list.length):
+        if not Array.isArray(list) or not list.length:
             del o[code]
             continue
-        if isBanned(code) or (not spaces.some(lambda s: s.code == code)):
+        if isBanned(code) or not spaces.some(lambda s: s.code == code):
             del o[code]
             continue
         if not spaceLive(code):
@@ -2605,7 +2580,7 @@ def flushOutbox():
 def setConn(on, label):
     dot = document.getElementById("conn-dot")
     if dot:
-        dot.classList.toggle("on", not (not on))
+        dot.classList.toggle("on", not not on)
         dot.style.cursor = "pointer"
         dot.title = "Connection! Click to retry!"
         dot.onclick = lambda: reconnectNow()
@@ -2617,7 +2592,7 @@ def setConn(on, label):
         lab.onclick = lambda: reconnectNow()
 def relayHost(url):
     try:
-        return new URL(url).hostname.replace(regex("^broker\\.", ""), "")
+        return new URL(url).hostname.replace(regex(r"^broker\.", ""), "")
     except Exception as e:
         return url
 def relaysConnected():
@@ -2628,7 +2603,7 @@ def relaysConnected():
 def preferredRelay():
     for url in BROKERS:
         const e = relays.find(lambda r: r.url == url)
-        if (e and e.mqtt) and e.mqtt.connected:
+        if e and e.mqtt and e.mqtt.connected:
             return e
     return None
 # Space messages + presence go over WebRTC, the rest (handshakes, directory cards, call setup) rides the relay!
@@ -2677,7 +2652,7 @@ declare mesh
 # relay changes, so failover never leaves us deaf!
 def syncSubscription():
     p = preferredRelay()
-    if (not p) or (not wantedSubs.size):
+    if not p or not wantedSubs.size:
         return
     try:
         p.mqtt.subscribe([*wantedSubs])
@@ -2707,7 +2682,7 @@ def meshRoute(topic, payload, fromEntry):
         return
     if topic == topicDir(activeCode):
         onDirMessage(activeCode, payload)
-    elif topic.startsWith(((ROOT + "/presence/") + activeCode) + "/"):
+    elif topic.startsWith(ROOT + "/presence/" + activeCode + "/"):
         onPresenceMessage(topic.split("/").pop(), payload)
 # One-hop bridge across relays (legacy mesh mode)! Disabled while CENTRALIZED:
 # single-path traffic means nobody listens on the other relays, so bridging
@@ -2726,11 +2701,11 @@ def bridgePacket(topic, payload, fromEntry, retain):
             m = JSON.parse(payload)
         except Exception as e:
             return
-        if ((not m) or ((typeof(m)) != "object")) or m.b:
+        if not m or typeof(m) != "object" or m.b:
             return
         # Heavy streaming chunks stay on their home relay! Chunked file
         # headers would strand receivers (chunks never follow), so skip those!
-        if (m.kind == "file-chunk") or (m.kind == "file-retry"):
+        if m.kind == "file-chunk" or m.kind == "file-retry":
             return
         if m.file and m.file.chunked:
             return
@@ -2738,13 +2713,13 @@ def bridgePacket(topic, payload, fromEntry, retain):
         if isDir:
             const code = topic.slice((ROOT + "/dir/").length)
             const now = Date.now()
-            if bridgedDirAt[code] and ((now - bridgedDirAt[code]) < 5000):
+            if bridgedDirAt[code] and now - bridgedDirAt[code] < 5000:
                 return
             bridgedDirAt[code] = now
             if not m.name:
                 return
         else:
-            if (not m.id) or (m.v != 1):
+            if not m.id or m.v != 1:
                 return
             if bridgedIds.has(m.id):
                 return
@@ -2754,10 +2729,10 @@ def bridgePacket(topic, payload, fromEntry, retain):
         m.b = 1
         const out = JSON.stringify(m)
         for r in relaysConnected():
-            if fromEntry and (r == fromEntry):
+            if fromEntry and r == fromEntry:
                 continue
             try:
-                r.mqtt.publish(topic, out, not (not retain))
+                r.mqtt.publish(topic, out, not not retain)
             except Exception as e:
                 pass
     except Exception as e:
@@ -2768,17 +2743,17 @@ def refreshConn():
     live = relaysConnected()
     if p:
         const central = p.url == BROKERS[0]
-        setConn(True, ("Live! via " + p.host) + (" (central)!" if central else " (backup)!"))
+        setConn(True, "Live! via " + p.host + (" (central)!" if central else " (backup)!"))
         try:
             const lab = document.getElementById("conn-label")
             if lab:
-                lab.title = (("Relay: " + p.host) + (" (central meeting point)!" if central else " (backup — central unreachable)!")) + " Click to reconnect!"
+                lab.title = "Relay: " + p.host + (" (central meeting point)!" if central else " (backup — central unreachable)!") + " Click to reconnect!"
             const dot = document.getElementById("conn-dot")
             if dot:
-                dot.title = ("Connected via " + p.host) + "! Click to reconnect!"
+                dot.title = "Connected via " + p.host + "! Click to reconnect!"
         except Exception as e:
             pass
-    elif ((typeof(navigator)) != "undefined") and (not navigator.onLine):
+    elif typeof(navigator) != "undefined" and not navigator.onLine:
         setConn(False, "Offline! Check Wi-Fi!")
     else:
         setConn(False, "Retrying… Tap to retry!" if meshWon else "Connecting…")
@@ -2790,7 +2765,7 @@ def refreshConn():
         if was and cur:
             try:
                 const old = relays.find(lambda r: r.url == was)
-                if (old and old.mqtt) and old.mqtt.connected:
+                if old and old.mqtt and old.mqtt.connected:
                     old.mqtt.unsubscribe([*wantedSubs])
             except Exception as e:
                 pass
@@ -2811,11 +2786,11 @@ def refreshConn():
                 flushOutbox()
             except Exception as e:
                 pass
-            if ((activeCode and was) and cur) and (was != cur):
+            if activeCode and was and cur and was != cur:
                 const central = BROKERS[0]
-                if (was == central) and (cur != central):
+                if was == central and cur != central:
                     showLocalNotice("Central relay lost! On backup — far-away users may not see you until it returns!")
-                elif (was != central) and (cur == central):
+                elif was != central and cur == central:
                     showLocalNotice("Back on the central relay! Everyone can reach you again!")
     try:
         if activeCode:
@@ -2826,10 +2801,10 @@ def publishAllMyDirs():
     if not me:
         return
     for s in spaces:
-        if (((not s) or (not s.mine)) or (not s.name)) or (s.name == s.code):
+        if not s or not s.mine or not s.name or s.name == s.code:
             continue
         try:
-            mesh.publish((ROOT + "/dir/") + s.code, JSON.stringify(Object.assign({"name": s.name, "description": s.description or "", "at": Date.now(), "owner": me.clientId, "ownerName": me.name}, dirNet(s.code))), True)
+            mesh.publish(ROOT + "/dir/" + s.code, JSON.stringify(Object.assign({"name": s.name, "description": s.description or "", "at": Date.now(), "owner": me.clientId, "ownerName": me.name}, dirNet(s.code))), True)
         except Exception as e:
             pass
     gossipKnownDirs()
@@ -2837,14 +2812,14 @@ gossipAt = 0
 def gossipKnownDirs():
     # Gossip: re-share resolved Space cards so newcomers on a different
     # relay can resolve even when the owner is offline!
-    if (not me) or (not mesh.connected):
+    if not me or not mesh.connected:
         return
     now = Date.now()
-    if (now - gossipAt) < 30000:
+    if now - gossipAt < 30000:
         return
     gossipAt = now
     for s in spaces:
-        if ((not s) or (not s.name)) or (s.name == s.code):
+        if not s or not s.name or s.name == s.code:
             continue
         try:
             const payload = Object.assign({"name": s.name, "description": s.description or "", "at": Date.now()}, dirNet(s.code))
@@ -2856,15 +2831,15 @@ def gossipKnownDirs():
                 payload.ownerName = me.name
             else:
                 continue
-            mesh.publish((ROOT + "/dir/") + s.code, JSON.stringify(payload), True)
+            mesh.publish(ROOT + "/dir/" + s.code, JSON.stringify(payload), True)
         except Exception as e:
             pass
 def nudgeUnresolvedDir():
     try:
-        if (not me) or (not activeCode):
+        if not me or not activeCode:
             return
         const s = spaces.find(lambda x: x.code == activeCode)
-        if (not s) or (s.name != s.code):
+        if not s or s.name != s.code:
             return
         if mesh.connected:
             mesh.subscribe(topicDir(activeCode))
@@ -2879,22 +2854,21 @@ def watchResolving(code):
         clearTimeout(resolveTimer)
     except Exception as e:
         pass
-    @arrow
-    def _cbxvab_26():
+    def later_4():
         try:
-            if (activeCode != code) or (not isUnresolved(code)):
+            if activeCode != code or not isUnresolved(code):
                 return
             if not mesh.connected:
                 showLocalNotice("Still resolving… No relays connected! This Wi-Fi may block chat ports (only 443 gets through)! Waiting + retrying automatically — click the status above to retry now!")
             else:
                 const live = relaysConnected().length
                 const total = relays.length or BROKERS.length
-                showLocalNotice(((("Still resolving… Connected (" + live) + "/") + total) + " relays) but no host card yet! Wrong code, or owner offline on a different relay! Retrying automatically — click the status above to retry now!")
+                showLocalNotice("Still resolving… Connected (" + live + "/" + total + " relays) but no host card yet! Wrong code, or owner offline on a different relay! Retrying automatically — click the status above to retry now!")
                 mesh.subscribe(topicDir(code))
             uiSound("error")
         except Exception as e:
             pass
-    resolveTimer = setTimeout(_cbxvab_26, 8000)
+    resolveTimer = setTimeout(later_4, 8000)
 def retryResolving():
     try:
         uiSound("click")
@@ -2911,7 +2885,7 @@ def retryResolving():
 def relayBackoffMs(entry):
     fails = Math.max(0, entry.failCount or 0)
     base = Math.min(30000, 2500 * Math.pow(2, Math.min(fails, 4)))
-    return Math.round(base + (Math.random() * 1000))
+    return Math.round(base + Math.random() * 1000)
 def scheduleRelayRetry(entry):
     try:
         clearTimeout(entry.retryTimer)
@@ -2922,18 +2896,17 @@ def scheduleRelayRetry(entry):
     entry.failCount = (entry.failCount or 0) + 1
     wait = relayBackoffMs(entry)
     entry.nextRetryAt = Date.now() + wait
-    @arrow
-    def _cbxvab_27():
+    def later_5():
         if me:
             dialRelay(entry)
-    entry.retryTimer = setTimeout(_cbxvab_27, wait)
+    entry.retryTimer = setTimeout(later_5, wait)
     refreshConn()
 def reconnectNow():
     try:
         uiSound("click")
         if not me:
             return False
-        if ((typeof(navigator)) != "undefined") and (not navigator.onLine):
+        if typeof(navigator) != "undefined" and not navigator.onLine:
             showLocalNotice("You look offline! Check Wi-Fi, then click to retry!")
             return False
         let redialed = 0
@@ -2961,9 +2934,9 @@ def reconnectNow():
         except Exception as e:
             pass
         if activeCode:
-            showLocalNotice((("Reconnecting " + redialed) + " relay(s)! Hang tight!") if redialed else "Already live! Re-asking for updates!")
+            showLocalNotice("Reconnecting " + redialed + " relay(s)! Hang tight!" if redialed else "Already live! Re-asking for updates!")
         elif redialed:
-            showLocalNotice(("Reconnecting " + redialed) + " relay(s)! Hang tight!")
+            showLocalNotice("Reconnecting " + redialed + " relay(s)! Hang tight!")
     except Exception as e:
         pass
     return False
@@ -2973,27 +2946,24 @@ def wireNetListeners():
         return
     netListenersWired = True
     try:
-        @arrow
-        def _cbxvab_28():
+        def on_online():
             try:
                 showLocalNotice("Back online! Reconnecting!")
                 reconnectNow()
             except Exception as e:
                 pass
-        window.addEventListener("online", _cbxvab_28)
-        @arrow
-        def _cbxvab_29():
+        window.addEventListener("online", on_online)
+        def on_offline():
             try:
                 setConn(False, "Offline! Check Wi-Fi!")
                 if activeCode:
                     showLocalNotice("You went offline! Messages queue until Wi-Fi returns!")
             except Exception as e:
                 pass
-        window.addEventListener("offline", _cbxvab_29)
-        @arrow
-        def _cbxvab_30():
+        window.addEventListener("offline", on_offline)
+        def on_visibilitychange():
             try:
-                if (document.visibilityState != "visible") or (not me):
+                if document.visibilityState != "visible" or not me:
                     return
                 heartbeat()
                 nudgeUnresolvedDir()
@@ -3007,7 +2977,7 @@ def wireNetListeners():
                     refreshConn()
             except Exception as e:
                 pass
-        document.addEventListener("visibilitychange", _cbxvab_30)
+        document.addEventListener("visibilitychange", on_visibilitychange)
     except Exception as e:
         pass
 def dialRelay(entry):
@@ -3025,7 +2995,7 @@ def dialRelay(entry):
     entry.mqtt = None
     clientId = "ph_x"
     try:
-        clientId = (me.clientId + "_") + Date.now().toString(36)
+        clientId = me.clientId + "_" + Date.now().toString(36)
     except Exception as e:
         pass
     m = None
@@ -3036,8 +3006,7 @@ def dialRelay(entry):
         return
     entry.mqtt = m
     done = False
-    @arrow
-    def _cbxvab_31():
+    def later_6():
         if done:
             return
         done = True
@@ -3049,10 +3018,9 @@ def dialRelay(entry):
             entry.mqtt = None
         scheduleRelayRetry(entry)
         refreshConn()
-    failTimer = setTimeout(_cbxvab_31, 7000)
-    @arrow
-    def _cbxvab_32():
-        if (done or (entry.mqtt != m)) or (not me):
+    failTimer = setTimeout(later_6, 7000)
+    def fn_5():
+        if done or entry.mqtt != m or not me:
             return
         done = True
         clearTimeout(failTimer)
@@ -3066,18 +3034,16 @@ def dialRelay(entry):
             except Exception as e:
                 pass
         m.onmessage = lambda t, p: meshRoute(t, p, entry)
-        @arrow
-        def _cbxvab_33():
+        def fn_6():
             if entry.mqtt != m:
                 return
             entry.mqtt = None
             refreshConn()
             scheduleRelayRetry(entry)
-        m.onclose = _cbxvab_33
-        @arrow
-        def _cbxvab_34():
+        m.onclose = fn_6
+        def fn_7():
             pass
-        m.onerror = _cbxvab_34
+        m.onerror = fn_7
         try:
             const subs = [*wantedSubs]
             if subs.length:
@@ -3103,21 +3069,19 @@ def dialRelay(entry):
             flushOutbox()
         except Exception as e:
             pass
-    m.onopen = _cbxvab_32
-    @arrow
-    def _cbxvab_35():
-        if done or (entry.mqtt != m):
+    m.onopen = fn_5
+    def fn_8():
+        if done or entry.mqtt != m:
             return
         done = True
         clearTimeout(failTimer)
         entry.mqtt = None
         refreshConn()
         scheduleRelayRetry(entry)
-    m.onclose = _cbxvab_35
-    @arrow
-    def _cbxvab_36():
+    m.onclose = fn_8
+    def fn_9():
         # Blocked ports fire error before close: fail fast, don't wait out the timer!
-        if (done or (entry.mqtt != m)) or m.connected:
+        if done or entry.mqtt != m or m.connected:
             return
         done = True
         try:
@@ -3131,7 +3095,7 @@ def dialRelay(entry):
         entry.mqtt = None
         scheduleRelayRetry(entry)
         refreshConn()
-    m.onerror = _cbxvab_36
+    m.onerror = fn_9
     try:
         m.connect()
     except Exception as e:
@@ -3148,23 +3112,21 @@ def connect():
     closeMqtt()
     wireNetListeners()
     meshWon = False
-    if ((typeof(navigator)) != "undefined") and (not navigator.onLine):
+    if typeof(navigator) != "undefined" and not navigator.onLine:
         setConn(False, "Offline! Check Wi-Fi!")
     else:
         setConn(False, "Connecting…")
     relays = BROKERS.map(lambda url: {"url": url, "host": relayHost(url), "mqtt": None, "retryTimer": None, "failCount": 0, "nextRetryAt": 0})
     # Stagger dials so one slow relay can't hog the burst + first win lands fast!
-    @arrow
-    def _cbxvab_37(entry, i):
+    def each_entry(entry, i):
         if i == 0:
             dialRelay(entry)
         else:
-            @arrow
-            def _cbxvab_38():
-                if (me and relays.includes(entry)) and (not (entry.mqtt and entry.mqtt.connected)):
+            def later_7():
+                if me and relays.includes(entry) and not (entry.mqtt and entry.mqtt.connected):
                     dialRelay(entry)
-            setTimeout(_cbxvab_38, i * 400)
-    relays.forEach(_cbxvab_37)
+            setTimeout(later_7, i * 400)
+    relays.forEach(each_entry)
     refreshConn()
     clearInterval(heartbeatTimer)
     heartbeatTimer = setInterval(heartbeat, HEARTBEAT_MS)
@@ -3214,12 +3176,12 @@ def sendMessage(e):
         closeMentionMenu()
         uiSound("click")
         return False
-    blocked = blockedWordIn(activeCode, body) if (activeCode and (not canModerate(activeCode))) else None
+    blocked = blockedWordIn(activeCode, body) if activeCode and not canModerate(activeCode) else None
     if blocked:
-        showLocalNotice(("“" + blocked) + "” is a blocked word in this Space! Your message was not sent!")
+        showLocalNotice("“" + blocked + "” is a blocked word in this Space! Your message was not sent!")
         uiSound("error")
         return False
-    if (not activeCode) or (not spaceLive(activeCode)):
+    if not activeCode or not spaceLive(activeCode):
         if not activeCode:
             return False
         # Offline? Queue it instead of dropping it! Flushes on reconnect!
@@ -3229,7 +3191,7 @@ def sendMessage(e):
             reconnectNow()
         except Exception as e:
             pass
-        showLocalNotice(("Offline! Queued — sends automatically when live! (" + outboxCount(activeCode)) + " queued!)")
+        showLocalNotice("Offline! Queued — sends automatically when live! (" + outboxCount(activeCode) + " queued!)")
         uiSound("click")
         input.value = ""
         resetMentionComposer()
@@ -3258,20 +3220,20 @@ def isKeydownDetected(text):
         return False
     # Primary check: does the full Keydown renderer produce rich output?!
     try:
-        if (typeof(kdRender)) == "function":
+        if typeof(kdRender) == "function":
             const html = kdRender(s)
-            if regex("<(span|code|strong|em|div)[\\s>]", "i").test(html):
+            if regex(r"<(span|code|strong|em|div)[\s>]", "i").test(html):
                 return True
     except Exception as e:
         pass
     # Fallback: quick trigger scan (covers core + style packs + ::blocks)!
-    if regex("::(glass|bubble|alert|media|aqua|code|emerald|amber|crimson|amethyst|gsky|gemerald|gamber|gcrimson|foldout|divider|console|diff|horizon|waypoint|entry|draw)\\s*$", "i").test(s.trim()):
+    if regex(r"::(glass|bubble|alert|media|aqua|code|emerald|amber|crimson|amethyst|gsky|gemerald|gamber|gcrimson|foldout|divider|console|diff|horizon|waypoint|entry|draw)\s*$", "i").test(s.trim()):
         return True
-    return regex("(\\*\\*.+?\\*\\*|\\*.+?\\*|`[^`]+`|&&.+?&&|~[A-Z0-9]+~.+?~[A-Z0-9]+~|=[A-Z]+=.+?=[A-Z]+=|!#[A-Z]+#.+?#)", "s").test(s)
+    return regex(r"(\*\*.+?\*\*|\*.+?\*|`[^`]+`|&&.+?&&|~[A-Z0-9]+~.+?~[A-Z0-9]+~|=[A-Z]+=.+?=[A-Z]+=|!#[A-Z]+#.+?#)", "s").test(s)
 def updateKdTypingIcon():
     input = document.getElementById("send-input")
     icon = document.getElementById("kd-typing-icon")
-    if (not input) or (not icon):
+    if not input or not icon:
         return
     if isKeydownDetected(input.value):
         icon.classList.add("show")
@@ -3279,7 +3241,7 @@ def updateKdTypingIcon():
         icon.classList.remove("show")
 def wireKdTypingIcon():
     input = document.getElementById("send-input")
-    if (not input) or (input.dataset.kdWired == "1"):
+    if not input or input.dataset.kdWired == "1":
         return
     input.dataset.kdWired = "1"
     # Keydown while typing: re-check on every keystroke + paste + cut!
@@ -3307,40 +3269,34 @@ def enterApp():
         enterApp.callsMounted = True
         renderCalls = mountCallUI(calls, {"me": lambda: me, "activeCode": lambda: activeCode, "esc": esc})
 # ---------- Calls (WebRTC voice, video and screen sharing) ----------
-@arrow
-def _cbxvab_39():
+def renderCalls():
     pass
-renderCalls = _cbxvab_39
-@arrow
-def _cbxvab_40():
+def fn_10():
     try:
         renderCalls()
         updateMembersPanel()
     except Exception as e:
         pass
-calls = createCalls({"root": ROOT, "publish": lambda t, p: mesh.publish(t, p, False), "subscribe": lambda t: mesh.subscribe(t), "unsubscribe": lambda t: mesh.unsubscribe(t), "me": lambda: me, "activeCode": lambda: activeCode, "spaceName": lambda c: (spaces.find(lambda s: s.code == c) or {"name": c}).name, "toast": lambda m: phToast(m), "sound": lambda n: uiSound(n), "onChange": _cbxvab_40})
+calls = createCalls({"root": ROOT, "publish": lambda t, p: mesh.publish(t, p, False), "subscribe": lambda t: mesh.subscribe(t), "unsubscribe": lambda t: mesh.unsubscribe(t), "me": lambda: me, "activeCode": lambda: activeCode, "spaceName": lambda c: (spaces.find(lambda s: s.code == c) or {"name": c}).name, "toast": lambda m: phToast(m), "sound": lambda n: uiSound(n), "onChange": fn_10})
 # ---------- Space networks ----------
 netChangeQueued = False
-@arrow
-def _cbxvab_41(c):
+def fn_c(c):
     st = staffOf(c)
     return {"admins": st.admins, "adminsAt": st.adminsAt, "words": st.words, "wordsAt": st.wordsAt}
-@arrow
-def _cbxvab_42():
+def fn_11():
     # The handshake notes ride the relay (p2p topics never route elsewhere)!
     if netChangeQueued:
         return
     netChangeQueued = True
-    @arrow
-    def _cbxvab_43():
+    def later_8():
         netChangeQueued = False
         try:
             updateNetChip()
             flushOutbox()
         except Exception as e:
             pass
-    setTimeout(_cbxvab_43, 120)
-nets = createNets({"root": ROOT, "label": "phosphor", "me": lambda: me, "spaceOf": lambda c: spaces.find(lambda s: s.code == c), "staff": _cbxvab_41, "onStaff": lambda c, from_, st: onStaffFrame(c, from_, st), "deliver": lambda t, p: meshRoute(t, p, None), "sig": {"publish": lambda t, p: mesh.publish(t, p, False), "subscribe": lambda t: mesh.subscribe(t), "unsubscribe": lambda t: mesh.unsubscribe(t)}, "history": lambda c: loadHist(c), "onSync": lambda c, items: mergeSyncedHistory(c, items), "toast": lambda m: phToast(m), "onChange": _cbxvab_42})
+    setTimeout(later_8, 120)
+nets = createNets({"root": ROOT, "label": "phosphor", "me": lambda: me, "spaceOf": lambda c: spaces.find(lambda s: s.code == c), "staff": fn_c, "onStaff": lambda c, from_, st: onStaffFrame(c, from_, st), "deliver": lambda t, p: meshRoute(t, p, None), "sig": {"publish": lambda t, p: mesh.publish(t, p, False), "subscribe": lambda t: mesh.subscribe(t), "unsubscribe": lambda t: mesh.unsubscribe(t)}, "history": lambda c: loadHist(c), "onSync": lambda c, items: mergeSyncedHistory(c, items), "toast": lambda m: phToast(m), "onChange": fn_11})
 # Inline handlers (the page uses onclick)!
 Object.assign(window, {"enterName": enterName, "switchName": switchName, "openSpaceModal": openSpaceModal, "openJoinModal": openJoinModal, "closeModals": closeModals, "createSpace": createSpace, "joinSpace": joinSpace, "joinSpaceByCode": joinSpaceByCode, "editSpaceNet": editSpaceNet, "inviteUrl": inviteUrl, "getInviteCodeFromUrl": getInviteCodeFromUrl, "retryResolving": retryResolving, "reconnectNow": reconnectNow, "sendMessage": sendMessage, "shareFile": shareFile, "shareFolder": shareFolder, "askLeaveSpace": askLeaveSpace, "leaveSpace": leaveSpace, "toggleTheme": toggleTheme, "toggleMentionBadges": toggleMentionBadges, "pickMention": pickMention, "unstageMention": unstageMention, "openFilterModal": openFilterModal, "clearKnownUsers": clearKnownUsers})
 # ---------- Boot ----------

@@ -23,7 +23,7 @@
     }
     try {
       if (document.body) {
-        document.body.classList.toggle("hide-ambient", (!((!on))));
+        document.body.classList.toggle("hide-ambient", (!(!on)));
       }
     } catch (__e3) {
       {
@@ -33,7 +33,7 @@
     if (!on) {
       try {
         var dots = document.querySelectorAll ? document.querySelectorAll(".ambient-droplet") : [];
-        if (((!dots.length)) && window.initializeAmbientDroplets) {
+        if ((!dots.length) && window.initializeAmbientDroplets) {
           window.initializeAmbientDroplets();
         }
       } catch (__e4) {
@@ -79,41 +79,41 @@
     }
     box.checked = restoreDocs();
   }
-  function _cbpwcf_1() {
+  function on_domcontentloaded() {
     let rBox, box, sBtn;
     renderAmbientToggle();
     renderRestoreToggle();
     rBox = document.getElementById("settings-restore-docs");
-    if (rBox && ((!rBox._writeoutRestoreWired))) {
+    if (rBox && (!rBox._writeoutRestoreWired)) {
       rBox._writeoutRestoreWired = true;
-      function _cbpwcf_2(e) {
+      function on_change(e) {
         let on;
-        on = !((!((((e && e.target)) ? e.target.checked : rBox.checked))));
+        on = !(!(((e && e.target) ? e.target.checked : rBox.checked)));
         setRestoreDocs(on);
       }
-      rBox.addEventListener("change", _cbpwcf_2);
+      rBox.addEventListener("change", on_change);
     }
     box = document.getElementById("settings-hide-ambient");
-    if (box && ((!box._writeoutAmbientWired))) {
+    if (box && (!box._writeoutAmbientWired)) {
       box._writeoutAmbientWired = true;
-      function _cbpwcf_3(e) {
+      function on_change_2(e) {
         let on;
-        on = !((!((((e && e.target)) ? e.target.checked : box.checked))));
+        on = !(!(((e && e.target) ? e.target.checked : box.checked)));
         setAmbientHidden(on);
       }
-      box.addEventListener("change", _cbpwcf_3);
+      box.addEventListener("change", on_change_2);
     }
     sBtn = document.getElementById("settings-trigger-btn");
     if (sBtn) {
-      function _cbpwcf_4() {
+      function on_click() {
         renderAmbientToggle();
         renderRestoreToggle();
       }
-      sBtn.addEventListener("click", _cbpwcf_4);
+      sBtn.addEventListener("click", on_click);
     }
   }
-  document.addEventListener("DOMContentLoaded", _cbpwcf_1);
-  function _cbpwcf_5() {
+  document.addEventListener("DOMContentLoaded", on_domcontentloaded);
+  function fn() {
   }
-  window.WriteoutSettings = {refresh: _cbpwcf_5, ambientHidden: ambientHidden, setAmbientHidden: setAmbientHidden, restoreDocs: restoreDocs, setRestoreDocs: setRestoreDocs};
+  window.WriteoutSettings = {refresh: fn, ambientHidden: ambientHidden, setAmbientHidden: setAmbientHidden, restoreDocs: restoreDocs, setRestoreDocs: setRestoreDocs};
 })();

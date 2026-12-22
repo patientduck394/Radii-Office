@@ -4,7 +4,7 @@
   let sel;
   sel = ".yz-read-body.keydown-doc, #yz-compose-preview";
   function run(el) {
-    if (((((!window.KeydownNext)) || ((!el)))) || ((el.__kdnSig === el.innerHTML))) {
+    if (((!window.KeydownNext) || (!el)) || (el.__kdnSig === el.innerHTML)) {
       return;
     }
     try {

@@ -3,7 +3,7 @@
   'use strict';
   let PB, BACKS;
   PB = {};
-  if (((typeof window)) !== "undefined") {
+  if ((typeof window) !== "undefined") {
     window.PallyBG = PB;
   }
   function dist(r1, g1, b1, r2, g2, b2) {
@@ -12,15 +12,15 @@
     dr = r1 - r2;
     dg = g1 - g2;
     db = b1 - b2;
-    return Math.sqrt((((((((((2 + ((rm / 256)))) * dr)) * dr)) + ((((4 * dg)) * dg)))) + ((((((2 + ((((255 - rm)) / 256)))) * db)) * db))));
+    return Math.sqrt(((((((2 + (rm / 256))) * dr) * dr) + ((4 * dg) * dg)) + ((((2 + (((255 - rm)) / 256))) * db) * db)));
   }
-  function _cbq48s_1(d, w, h) {
+  function fn_d(d, w, h) {
     let pts, t, step, cs, far, best, tot;
     pts = [];
     t = 2;
     step = Math.max(1, Math.round((Math.max(w, h) / 220)));
     function add(x, y) {
-      var i = ((((y * w)) + x)) * 4;
+      var i = (((y * w) + x)) * 4;
       if (d[(i + 3)] > 40) {
         pts.push([d[i], d[(i + 1)], d[(i + 2)]]);
       }
@@ -28,13 +28,13 @@
     for (var x = 0; x < w; x += step) {
       for (var k = 0; k < t; k += 1) {
         add(x, k);
-        add(x, (((h - 1)) - k));
+        add(x, ((h - 1) - k));
       }
     }
     for (var y = 0; y < h; y += step) {
       for (var k2 = 0; k2 < t; k2 += 1) {
         add(k2, y);
-        add((((w - 1)) - k2), y);
+        add(((w - 1) - k2), y);
       }
     }
     if (!pts.length) {
@@ -63,10 +63,10 @@
       cs.push(far);
     }
     for (var it = 0; it < 6; it += 1) {
-      function _cbq48s_2() {
+      function map_2() {
         return [0, 0, 0, 0];
       }
-      var sum = cs.map(_cbq48s_2);
+      var sum = cs.map(map_2);
       for (i = 0; i < pts.length; i += 1) {
         var bi = 0;
         var bd = 1e9;
@@ -82,24 +82,24 @@
         sum[bi][2] += pts[i][2];
         sum[bi][3] += 1;
       }
-      function _cbq48s_3(c3, n) {
+      function map_c3(c3, n) {
         let s;
         s = sum[n];
         return s[3] ? [(s[0] / s[3]), (s[1] / s[3]), (s[2] / s[3]), s[3]] : c3;
       }
-      cs = cs.map(_cbq48s_3);
+      cs = cs.map(map_c3);
     }
     tot = pts.length;
-    function _cbq48s_4(c4) {
-      return ((((c4[3] || tot)) / tot)) > 0.08;
+    function keep_c4(c4) {
+      return (((c4[3] || tot)) / tot) > 0.08;
     }
-    function _cbq48s_5(c5) {
+    function map_c5(c5) {
       return [c5[0], c5[1], c5[2]];
     }
-    return cs.filter(_cbq48s_4).map(_cbq48s_5);
+    return cs.filter(keep_c4).map(map_c5);
   }
-  PB.edgeColors = _cbq48s_1;
-  function _cbq48s_6(d, w, h, o, manual) {
+  PB.edgeColors = fn_d;
+  function fn_d_2(d, w, h, o, manual) {
     let n, thr, cs, near, M, A, r, out;
     n = w * h;
     thr = o.tol * 4.4;
@@ -120,40 +120,41 @@
           m = dd;
         }
       }
-      near[i] = ((m <= thr)) ? 1 : 0;
+      near[i] = (m <= thr) ? 1 : 0;
     }
     if (o.mode === "all") {
       M.set(near);
     } else {
       var stack = new Int32Array(n);
       var sp = 0;
-      function _cbq48s_7(k) {
-        if (near[k] && ((!M[k]))) {
+      function fn_k(k) {
+        if (near[k] && (!M[k])) {
           M[k] = 1;
-          stack[sp++] = k;
+          stack[((sp++))] = k;
         }
       }
-      var push = _cbq48s_7;
+      var push = fn_k;
       for (var x = 0; x < w; x += 1) {
         push(x);
-        push((((((h - 1)) * w)) + x));
+        push(((((h - 1)) * w) + x));
       }
       for (var y = 0; y < h; y += 1) {
         push((y * w));
-        push((((((y * w)) + w)) - 1));
+        push((((y * w) + w) - 1));
       }
       while (sp) {
-        var k2 = stack[--sp], kx = k2 % w;
+        var k2 = stack[((--sp))];
+        var kx = k2 % w;
         if (kx > 0) {
           push((k2 - 1));
         }
-        if (kx < ((w - 1))) {
+        if (kx < (w - 1)) {
           push((k2 + 1));
         }
         if (k2 >= w) {
           push((k2 - w));
         }
-        if (k2 < ((n - w))) {
+        if (k2 < (n - w)) {
           push((k2 + w));
         }
       }
@@ -162,12 +163,12 @@
     for (i = 0; i < n; i += 1) {
       A[i] = M[i] ? 0 : 255;
     }
-    for (var t = 0; t < ((o.trim | 0)); t += 1) {
+    for (var t = 0; t < (o.trim | 0); t += 1) {
       var B = new Float32Array(A);
-      for (var yy = 1; yy < ((h - 1)); yy += 1) {
-        for (var xx = 1; xx < ((w - 1)); xx += 1) {
-          var q = ((yy * w)) + xx;
-          if (((A[q] > 0)) && ((((((((A[(q - 1)] === 0)) || ((A[(q + 1)] === 0)))) || ((A[(q - w)] === 0)))) || ((A[(q + w)] === 0))))) {
+      for (var yy = 1; yy < (h - 1); yy += 1) {
+        for (var xx = 1; xx < (w - 1); xx += 1) {
+          var q = (yy * w) + xx;
+          if ((A[q] > 0) && (((((A[(q - 1)] === 0) || (A[(q + 1)] === 0)) || (A[(q - w)] === 0)) || (A[(q + w)] === 0)))) {
             B[q] = 0;
           }
         }
@@ -181,11 +182,11 @@
     }
     out = new Uint8ClampedArray(n);
     for (i = 0; i < n; i += 1) {
-      out[i] = ((manual && ((manual[i] === 1)))) ? 0 : ((((manual && ((manual[i] === 2)))) ? 255 : A[i]));
+      out[i] = (manual && (manual[i] === 1)) ? 0 : (((manual && (manual[i] === 2)) ? 255 : A[i]));
     }
     return out;
   }
-  PB.alpha = _cbq48s_6;
+  PB.alpha = fn_d_2;
   function blur(A, w, h, r) {
     let T, O, cnt;
     T = new Float32Array(A.length);
@@ -194,47 +195,47 @@
     var y;
     var s;
     var k;
-    cnt = ((2 * r)) + 1;
+    cnt = (2 * r) + 1;
     for (y = 0; y < h; y += 1) {
       s = 0;
       for (k = -r; k <= r; k += 1) {
-        s += A[(((y * w)) + Math.min((w - 1), Math.max(0, k)))];
+        s += A[((y * w) + Math.min((w - 1), Math.max(0, k)))];
       }
       for (x = 0; x < w; x += 1) {
-        T[(((y * w)) + x)] = s / cnt;
-        s += A[(((y * w)) + Math.min((w - 1), (((x + r)) + 1)))] - A[(((y * w)) + Math.max(0, (x - r)))];
+        T[((y * w) + x)] = s / cnt;
+        s += A[((y * w) + Math.min((w - 1), ((x + r) + 1)))] - A[((y * w) + Math.max(0, (x - r)))];
       }
     }
     for (x = 0; x < w; x += 1) {
       s = 0;
       for (k = -r; k <= r; k += 1) {
-        s += T[(((Math.min((h - 1), Math.max(0, k)) * w)) + x)];
+        s += T[((Math.min((h - 1), Math.max(0, k)) * w) + x)];
       }
       for (y = 0; y < h; y += 1) {
-        O[(((y * w)) + x)] = s / cnt;
-        s += T[(((Math.min((h - 1), (((y + r)) + 1)) * w)) + x)] - T[(((Math.max(0, (y - r)) * w)) + x)];
+        O[((y * w) + x)] = s / cnt;
+        s += T[((Math.min((h - 1), ((y + r) + 1)) * w) + x)] - T[((Math.max(0, (y - r)) * w) + x)];
       }
     }
     return O;
   }
-  function _cbq48s_8(srcData, A, o) {
+  function fn_srcdata(srcData, A, o) {
     let out, n;
     out = new Uint8ClampedArray(srcData);
     n = A.length;
     var i;
     for (i = 0; i < n; i += 1) {
-      out[(((i * 4)) + 3)] = Math.min(out[(((i * 4)) + 3)], A[i]);
+      out[((i * 4) + 3)] = Math.min(out[((i * 4) + 3)], A[i]);
     }
-    if (((((o && ((o.spill > 0)))) && o.key)) && o.w) {
-      function _cbq48s_9(a, b) {
+    if (((o && (o.spill > 0)) && o.key) && o.w) {
+      function compare_a(a, b) {
         return b - a;
       }
       var w = o.w;
       var h = o.h;
       var kc = o.key;
-      var ch = ((((kc[1] >= kc[0])) && ((kc[1] >= kc[2])))) ? 1 : ((((((kc[2] >= kc[0])) && ((kc[2] >= kc[1])))) ? 2 : 0));
-      var sorted = kc.slice().sort(_cbq48s_9);
-      if (((sorted[0] - sorted[1])) >= 30) {
+      var ch = ((kc[1] >= kc[0]) && (kc[1] >= kc[2])) ? 1 : ((((kc[2] >= kc[0]) && (kc[2] >= kc[1])) ? 2 : 0));
+      var sorted = kc.slice().sort(compare_a);
+      if ((sorted[0] - sorted[1]) >= 30) {
         var rad = Math.max(4, Math.round((Math.max(w, h) / 150)));
         var band = new Uint8Array(n);
         var x;
@@ -244,20 +245,20 @@
         var t = o.spill / 100;
         for (y = 0; y < h; y += 1) {
           for (x = 0; x < w; x += 1) {
-            var k = ((y * w)) + x;
+            var k = (y * w) + x;
             if (A[k] < 6) {
               continue;
             }
             var edge = A[k] < 250;
             if (!edge) {
-              for (dy = -rad; ((dy <= rad)) && ((!edge)); dy += rad) {
+              for (dy = -rad; (dy <= rad) && (!edge); dy += rad) {
                 for (dx = -rad; dx <= rad; dx += rad) {
                   var xx = x + dx;
                   var yy = y + dy;
-                  if (((((((xx < 0)) || ((yy < 0)))) || ((xx >= w)))) || ((yy >= h))) {
+                  if ((((xx < 0) || (yy < 0)) || (xx >= w)) || (yy >= h)) {
                     continue;
                   }
-                  if (A[(((yy * w)) + xx)] < 30) {
+                  if (A[((yy * w) + xx)] < 30) {
                     edge = true;
                     break;
                   }
@@ -273,51 +274,51 @@
           if (!band[i]) {
             continue;
           }
-          function _cbq48s_10(c) {
+          function keep_c(c) {
             return c !== ch;
           }
           var p = i * 4;
-          var others = [0, 1, 2].filter(_cbq48s_10);
+          var others = [0, 1, 2].filter(keep_c);
           var lim = Math.max(out[(p + others[0])], out[(p + others[1])]);
           if (out[(p + ch)] > lim) {
-            out[(p + ch)] = Math.round((out[(p + ch)] - ((((out[(p + ch)] - lim)) * t))));
+            out[(p + ch)] = Math.round((out[(p + ch)] - (((out[(p + ch)] - lim)) * t)));
           }
         }
       }
     }
     return out;
   }
-  PB.apply = _cbq48s_8;
-  function _cbq48s_11(m, w0, h0, w1, h1) {
+  PB.apply = fn_srcdata;
+  function fn_m(m, w0, h0, w1, h1) {
     let o;
     if (!m) {
       return null;
     }
     o = new Uint8Array((w1 * h1));
     for (var y = 0; y < h1; y += 1) {
-      var sy = Math.min((h0 - 1), Math.floor((((y * h0)) / h1)));
+      var sy = Math.min((h0 - 1), Math.floor(((y * h0) / h1)));
       for (var x = 0; x < w1; x += 1) {
-        o[(((y * w1)) + x)] = m[(((sy * w0)) + Math.min((w0 - 1), Math.floor((((x * w0)) / w1))))];
+        o[((y * w1) + x)] = m[((sy * w0) + Math.min((w0 - 1), Math.floor(((x * w0) / w1))))];
       }
     }
     return o;
   }
-  PB.scaleManual = _cbq48s_11;
+  PB.scaleManual = fn_m;
   BACKS = [["Checker", ""], ["White", "#ffffff"], ["Black", "#0b0f14"], ["Orange", "#f97316"], ["Cyan", "#22d3ee"]];
-  function _cbq48s_12(src, done) {
+  function fn_src(src, done) {
     let im;
-    if (((typeof document)) === "undefined") {
+    if ((typeof document) === "undefined") {
       return;
     }
     im = new Image();
-    function _cbq48s_13() {
+    function fn() {
       build(im);
     }
-    im.onload = _cbq48s_13;
-    function _cbq48s_14() {
+    im.onload = fn;
+    function fn_2() {
       alert("That picture could not be opened.");
     }
-    im.onerror = _cbq48s_14;
+    im.onerror = fn_2;
     im.src = src;
     function build(img) {
       let FW, FH, k, w, h, oc, ox, orig, od, st, manual, undo, autoA, back, dlg, q, cv, cx, view, res, rx, raf, cmp, down, last, close;
@@ -340,12 +341,12 @@
       back = el("div", "dlg-back");
       dlg = el("div", "dlg bgr");
       back.appendChild(dlg);
-      dlg.innerHTML = (((((((((((((((((((((("<h2>Remove background</h2><p class=\"bgsub\">It reads the colors around the edge of the picture. Click the background to teach it a color, then trim and tidy.</p>" + "<div class=\"bgrow\"><div class=\"bgview\" id=\"bgview\"><canvas id=\"bgc\"></canvas></div><div class=\"bgside\">")) + "<div class=\"bgtools\" id=\"bgtools\"><button type=\"button\" data-t=\"pick\">Pick background</button><button type=\"button\" data-t=\"erase\">Erase</button><button type=\"button\" data-t=\"restore\">Restore</button></div>")) + "<div class=\"bgcols\" id=\"bgcols\"></div>")) + "<label class=\"bgl\">Tolerance <b id=\"vtol\"></b><input type=\"range\" id=\"rtol\" min=\"0\" max=\"100\" step=\"1\"></label>")) + "<label class=\"bgl\">Trim the edge <b id=\"vtrim\"></b><input type=\"range\" id=\"rtrim\" min=\"0\" max=\"6\" step=\"1\"></label>")) + "<label class=\"bgl\">Soften <b id=\"vsoft\"></b><input type=\"range\" id=\"rsoft\" min=\"0\" max=\"8\" step=\"1\"></label>")) + "<label class=\"bgl\" title=\"A green or blue screen tints the edge of what you keep. This pulls that color back out of the edge.\">Remove color fringe <b id=\"vspill\"></b><input type=\"range\" id=\"rspill\" min=\"0\" max=\"100\" step=\"5\"></label>")) + "<label class=\"bgl\" id=\"bgbrl\">Brush size <b id=\"vbr\"></b><input type=\"range\" id=\"rbr\" min=\"6\" max=\"120\" step=\"2\"></label>")) + "<div class=\"bgmode\"><button type=\"button\" data-m=\"outside\">Only the outside</button><button type=\"button\" data-m=\"all\">Everywhere</button></div>")) + "<div class=\"bgback\" id=\"bgback\"></div>")) + "<div class=\"bgbtns\"><button type=\"button\" class=\"btn sm\" id=\"bgauto\">Auto again</button><button type=\"button\" class=\"btn sm\" id=\"bgundo\">Undo brush</button><button type=\"button\" class=\"btn sm\" id=\"bgcmp\" title=\"Hold to see the original\">Hold: original</button></div>")) + "</div></div><div class=\"row\"><button type=\"button\" class=\"btn\" id=\"bgcancel\">Cancel</button><button type=\"button\" class=\"btn pri\" id=\"bgok\">Remove background</button></div>";
+      dlg.innerHTML = ((((((((((("<h2>Remove background</h2><p class=\"bgsub\">It reads the colors around the edge of the picture. Click the background to teach it a color, then trim and tidy.</p>" + "<div class=\"bgrow\"><div class=\"bgview\" id=\"bgview\"><canvas id=\"bgc\"></canvas></div><div class=\"bgside\">") + "<div class=\"bgtools\" id=\"bgtools\"><button type=\"button\" data-t=\"pick\">Pick background</button><button type=\"button\" data-t=\"erase\">Erase</button><button type=\"button\" data-t=\"restore\">Restore</button></div>") + "<div class=\"bgcols\" id=\"bgcols\"></div>") + "<label class=\"bgl\">Tolerance <b id=\"vtol\"></b><input type=\"range\" id=\"rtol\" min=\"0\" max=\"100\" step=\"1\"></label>") + "<label class=\"bgl\">Trim the edge <b id=\"vtrim\"></b><input type=\"range\" id=\"rtrim\" min=\"0\" max=\"6\" step=\"1\"></label>") + "<label class=\"bgl\">Soften <b id=\"vsoft\"></b><input type=\"range\" id=\"rsoft\" min=\"0\" max=\"8\" step=\"1\"></label>") + "<label class=\"bgl\" title=\"A green or blue screen tints the edge of what you keep. This pulls that color back out of the edge.\">Remove color fringe <b id=\"vspill\"></b><input type=\"range\" id=\"rspill\" min=\"0\" max=\"100\" step=\"5\"></label>") + "<label class=\"bgl\" id=\"bgbrl\">Brush size <b id=\"vbr\"></b><input type=\"range\" id=\"rbr\" min=\"6\" max=\"120\" step=\"2\"></label>") + "<div class=\"bgmode\"><button type=\"button\" data-m=\"outside\">Only the outside</button><button type=\"button\" data-m=\"all\">Everywhere</button></div>") + "<div class=\"bgback\" id=\"bgback\"></div>") + "<div class=\"bgbtns\"><button type=\"button\" class=\"btn sm\" id=\"bgauto\">Auto again</button><button type=\"button\" class=\"btn sm\" id=\"bgundo\">Undo brush</button><button type=\"button\" class=\"btn sm\" id=\"bgcmp\" title=\"Hold to see the original\">Hold: original</button></div>") + "</div></div><div class=\"row\"><button type=\"button\" class=\"btn\" id=\"bgcancel\">Cancel</button><button type=\"button\" class=\"btn pri\" id=\"bgok\">Remove background</button></div>";
       document.body.appendChild(back);
-      function _cbq48s_15(id) {
+      function fn_id(id) {
         return dlg.querySelector(("#" + id));
       }
-      q = _cbq48s_15;
+      q = fn_id;
       cv = q("bgc");
       cx = cv.getContext("2d");
       view = q("bgview");
@@ -366,7 +367,7 @@
         let a;
         a = new Uint8ClampedArray((w * h));
         for (var i = 0; i < a.length; i += 1) {
-          a[i] = ((manual[i] === 1)) ? 0 : ((((manual[i] === 2)) ? 255 : autoA[i]));
+          a[i] = (manual[i] === 1) ? 0 : (((manual[i] === 2) ? 255 : autoA[i]));
         }
         cx.clearRect(0, 0, w, h);
         if (st.compare) {
@@ -381,22 +382,22 @@
         if (raf) {
           return;
         }
-        function _cbq48s_16() {
+        function frame() {
           raf = 0;
           f();
         }
-        raf = requestAnimationFrame(_cbq48s_16);
+        raf = requestAnimationFrame(frame);
       }
       function chrome() {
         let bk, cols, bb;
-        function _cbq48s_17(b) {
+        function call_fn_b(b) {
           b.classList.toggle("on", (b.dataset.t === st.tool));
         }
-        [].forEach.call(dlg.querySelectorAll("#bgtools button"), _cbq48s_17);
-        function _cbq48s_18(b) {
+        [].forEach.call(dlg.querySelectorAll("#bgtools button"), call_fn_b);
+        function call_fn_b_2(b) {
           b.classList.toggle("on", (b.dataset.m === st.mode));
         }
-        [].forEach.call(dlg.querySelectorAll(".bgmode button"), _cbq48s_18);
+        [].forEach.call(dlg.querySelectorAll(".bgmode button"), call_fn_b_2);
         q("vtol").textContent = st.tol;
         q("vtrim").textContent = st.trim + " px";
         q("vsoft").textContent = st.soft + " px";
@@ -407,35 +408,35 @@
         q("rtrim").value = st.trim;
         q("rsoft").value = st.soft;
         q("rbr").value = st.brush;
-        q("bgbrl").style.display = ((st.tool === "pick")) ? "none" : "";
-        view.style.cursor = ((st.tool === "pick")) ? "crosshair" : "cell";
+        q("bgbrl").style.display = (st.tool === "pick") ? "none" : "";
+        view.style.cursor = (st.tool === "pick") ? "crosshair" : "cell";
         bk = BACKS[st.back];
         view.style.background = bk[1] || "";
         view.classList.toggle("checker", (!bk[1]));
         cols = q("bgcols");
         cols.innerHTML = "";
-        function _cbq48s_19(c, i) {
+        function each_c(c, i) {
           let sw;
           sw = el("button", "bgsw");
           sw.type = "button";
-          sw.title = (("Background color " + ((i + 1)))) + " (click to forget it)";
-          sw.style.background = (((((((((("rgb(" + Math.round(c[0]))) + ",")) + Math.round(c[1]))) + ",")) + Math.round(c[2]))) + ")";
-          function _cbq48s_20() {
+          sw.title = ("Background color " + ((i + 1))) + " (click to forget it)";
+          sw.style.background = ((((("rgb(" + Math.round(c[0])) + ",") + Math.round(c[1])) + ",") + Math.round(c[2])) + ")";
+          function on_click() {
             if (st.colors.length > 1) {
               st.colors.splice(i, 1);
               chrome();
               recompute();
             }
           }
-          sw.addEventListener("click", _cbq48s_20);
+          sw.addEventListener("click", on_click);
           cols.appendChild(sw);
         }
-        st.colors.forEach(_cbq48s_19);
+        st.colors.forEach(each_c);
         bb = q("bgback");
         bb.innerHTML = "<span>Behind it</span>";
-        function _cbq48s_21(b, i) {
+        function each_b(b, i) {
           let sw;
-          sw = el("button", ("bgbk" + ((((i === st.back)) ? " on" : ""))));
+          sw = el("button", ("bgbk" + (((i === st.back) ? " on" : ""))));
           sw.type = "button";
           sw.title = b[0];
           if (b[1]) {
@@ -443,16 +444,16 @@
           } else {
             sw.classList.add("checker");
           }
-          function _cbq48s_22() {
+          function on_click_2() {
             st.back = i;
             chrome();
           }
-          sw.addEventListener("click", _cbq48s_22);
+          sw.addEventListener("click", on_click_2);
           bb.appendChild(sw);
         }
-        BACKS.forEach(_cbq48s_21);
+        BACKS.forEach(each_b);
       }
-      function _cbq48s_23(e) {
+      function on_click_3(e) {
         let b;
         b = e.target.closest("button");
         if (b) {
@@ -460,8 +461,8 @@
           chrome();
         }
       }
-      q("bgtools").addEventListener("click", _cbq48s_23);
-      function _cbq48s_24(e) {
+      q("bgtools").addEventListener("click", on_click_3);
+      function on_click_4(e) {
         let b;
         b = e.target.closest("button");
         if (b) {
@@ -470,9 +471,9 @@
           recompute();
         }
       }
-      dlg.querySelector(".bgmode").addEventListener("click", _cbq48s_24);
-      function _cbq48s_25(p) {
-        function _cbq48s_26(e) {
+      dlg.querySelector(".bgmode").addEventListener("click", on_click_4);
+      function each_p(p) {
+        function on_input(e) {
           st[p[1]] = +e.target.value;
           chrome();
           if (p[1] === "spill") {
@@ -481,10 +482,10 @@
             later(recompute);
           }
         }
-        q(p[0]).addEventListener("input", _cbq48s_26);
+        q(p[0]).addEventListener("input", on_input);
       }
-      [["rtol", "tol"], ["rtrim", "trim"], ["rsoft", "soft"], ["rspill", "spill"], ["rbr", "brush"]].forEach(_cbq48s_25);
-      function _cbq48s_27() {
+      [["rtol", "tol"], ["rtrim", "trim"], ["rsoft", "soft"], ["rspill", "spill"], ["rbr", "brush"]].forEach(each_p);
+      function on_click_5() {
         st.colors = PB.edgeColors(od, w, h);
         st.picked = false;
         st.tol = 18;
@@ -494,58 +495,58 @@
         chrome();
         recompute();
       }
-      q("bgauto").addEventListener("click", _cbq48s_27);
-      function _cbq48s_28() {
+      q("bgauto").addEventListener("click", on_click_5);
+      function on_click_6() {
         if (undo.length) {
           manual = undo.pop();
           paint();
         }
       }
-      q("bgundo").addEventListener("click", _cbq48s_28);
+      q("bgundo").addEventListener("click", on_click_6);
       cmp = q("bgcmp");
-      function _cbq48s_29() {
+      function on_pointerdown() {
         st.compare = true;
         paint();
       }
-      cmp.addEventListener("pointerdown", _cbq48s_29);
-      function _cbq48s_30(n) {
-        function _cbq48s_31() {
+      cmp.addEventListener("pointerdown", on_pointerdown);
+      function each_n(n) {
+        function on_2() {
           if (st.compare) {
             st.compare = false;
             paint();
           }
         }
-        cmp.addEventListener(n, _cbq48s_31);
+        cmp.addEventListener(n, on_2);
       }
-      ["pointerup", "pointerleave", "pointercancel"].forEach(_cbq48s_30);
+      ["pointerup", "pointerleave", "pointercancel"].forEach(each_n);
       function at(e) {
         let r;
         r = cv.getBoundingClientRect();
-        return [(((((e.clientX - r.left)) / r.width)) * w), (((((e.clientY - r.top)) / r.height)) * h), (w / r.width)];
+        return [((((e.clientX - r.left)) / r.width) * w), ((((e.clientY - r.top)) / r.height) * h), (w / r.width)];
       }
       down = false;
       last = null;
       function stamp(p) {
         let rad, v, x0, x1, y0, y1;
-        rad = ((st.brush * p[2])) / 2;
-        v = ((st.tool === "erase")) ? 1 : 2;
+        rad = (st.brush * p[2]) / 2;
+        v = (st.tool === "erase") ? 1 : 2;
         x0 = Math.max(0, Math.floor((p[0] - rad)));
         x1 = Math.min((w - 1), Math.ceil((p[0] + rad)));
         y0 = Math.max(0, Math.floor((p[1] - rad)));
         y1 = Math.min((h - 1), Math.ceil((p[1] + rad)));
         for (var y = y0; y <= y1; y += 1) {
           for (var x = x0; x <= x1; x += 1) {
-            if (((((((x - p[0])) * ((x - p[0])))) + ((((y - p[1])) * ((y - p[1])))))) <= ((rad * rad))) {
-              manual[(((y * w)) + x)] = v;
+            if (((((x - p[0])) * ((x - p[0]))) + (((y - p[1])) * ((y - p[1])))) <= (rad * rad)) {
+              manual[((y * w) + x)] = v;
             }
           }
         }
       }
       function stroke(p) {
         if (last) {
-          var n = Math.ceil((Math.hypot((p[0] - last[0]), (p[1] - last[1])) / Math.max(1, (((st.brush * p[2])) / 4))));
+          var n = Math.ceil((Math.hypot((p[0] - last[0]), (p[1] - last[1])) / Math.max(1, ((st.brush * p[2]) / 4))));
           for (var i = 1; i <= n; i += 1) {
-            stamp([(last[0] + ((((((p[0] - last[0])) * i)) / n))), (last[1] + ((((((p[1] - last[1])) * i)) / n))), p[2]]);
+            stamp([(last[0] + ((((p[0] - last[0])) * i) / n)), (last[1] + ((((p[1] - last[1])) * i) / n)), p[2]]);
           }
         } else {
           stamp(p);
@@ -553,13 +554,13 @@
         last = p;
         later(paint);
       }
-      function _cbq48s_32(e) {
+      function on_pointerdown_2(e) {
         let p;
         p = at(e);
         if (st.tool === "pick") {
           var x = Math.max(0, Math.min((w - 1), Math.floor(p[0])));
           var y = Math.max(0, Math.min((h - 1), Math.floor(p[1])));
-          var i = ((((y * w)) + x)) * 4;
+          var i = (((y * w) + x)) * 4;
           var c = [od[i], od[(i + 1)], od[(i + 2)]];
           if (!st.picked) {
             st.colors = [c];
@@ -580,26 +581,26 @@
         cv.setPointerCapture(e.pointerId);
         stroke(p);
       }
-      cv.addEventListener("pointerdown", _cbq48s_32);
-      function _cbq48s_33(e) {
+      cv.addEventListener("pointerdown", on_pointerdown_2);
+      function on_pointermove(e) {
         if (down) {
           stroke(at(e));
         }
       }
-      cv.addEventListener("pointermove", _cbq48s_33);
-      function _cbq48s_34(n) {
-        function _cbq48s_35() {
+      cv.addEventListener("pointermove", on_pointermove);
+      function each_n_2(n) {
+        function on_3() {
           down = false;
           last = null;
         }
-        cv.addEventListener(n, _cbq48s_35);
+        cv.addEventListener(n, on_3);
       }
-      ["pointerup", "pointercancel"].forEach(_cbq48s_34);
-      function _cbq48s_36() {
+      ["pointerup", "pointercancel"].forEach(each_n_2);
+      function fn_3() {
         document.removeEventListener("keydown", onKey, true);
         back.remove();
       }
-      close = _cbq48s_36;
+      close = fn_3;
       function onKey(e) {
         if (e.key === "Escape") {
           e.stopPropagation();
@@ -608,18 +609,18 @@
       }
       document.addEventListener("keydown", onKey, true);
       q("bgcancel").addEventListener("click", close);
-      function _cbq48s_37(e) {
+      function on_pointerdown_3(e) {
         if (e.target === back) {
           close();
         }
       }
-      back.addEventListener("pointerdown", _cbq48s_37);
-      function _cbq48s_38() {
+      back.addEventListener("pointerdown", on_pointerdown_3);
+      function on_click_7() {
         let btn;
         btn = q("bgok");
         btn.disabled = true;
         btn.textContent = "Working...";
-        function _cbq48s_39() {
+        function later_2() {
           let fc, fx, fd, s, A;
           fc = document.createElement("canvas");
           fc.width = FW;
@@ -633,9 +634,9 @@
           close();
           done(fc.toDataURL("image/png"));
         }
-        setTimeout(_cbq48s_39, 30);
+        setTimeout(later_2, 30);
       }
-      q("bgok").addEventListener("click", _cbq48s_38);
+      q("bgok").addEventListener("click", on_click_7);
       chrome();
       recompute();
     }
@@ -648,8 +649,8 @@
       return e;
     }
   }
-  PB.open = _cbq48s_12;
-  if (((typeof module)) !== "undefined") {
+  PB.open = fn_src;
+  if ((typeof module) !== "undefined") {
     module.exports = PB;
   }
 })();

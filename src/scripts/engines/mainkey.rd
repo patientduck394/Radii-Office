@@ -10,17 +10,16 @@ export def filterRecords(records, query):
         return [*records]
     return records.filter(lambda r: rowText(r).includes(q))
 export def sortRecords(records, field):
-    @arrow
-    def _cb61tt_1(a, b):
+    def compare_a(a, b):
         x = String(a[field] ?? "")
         y = String(b[field] ?? "")
-        return (-1) if (x < y) else (1 if (x > y) else 0)
-    return [*records].sort(_cb61tt_1)
+        return -1 if x < y else (1 if x > y else 0)
+    return [*records].sort(compare_a)
 export def aggregateNumeric(records, field):
     vals = []
     for r in records:
         const raw = r[field]
-        const v = NaN if (((raw == undefined) or (raw is null)) or (raw == "")) else Number(raw)
+        const v = NaN if raw == undefined or raw is null or raw == "" else Number(raw)
         if not isNaN(v):
             vals.push(v)
     if vals.length == 0:
@@ -29,7 +28,7 @@ export def aggregateNumeric(records, field):
     return {"count": vals.length, "sum": sum, "avg": sum / vals.length, "min": Math.min(*vals), "max": Math.max(*vals)}
 export def buildIndex(records, fields):
     fieldIds = fields.map(lambda f: f.id)
-    searchIndex = records.map(lambda r, i: {"id": r.id ?? (i + 1), "text": rowText(r)})
+    searchIndex = records.map(lambda r, i: {"id": r.id ?? i + 1, "text": rowText(r)})
     histograms = {}
     for f in fields:
         const counts = {}

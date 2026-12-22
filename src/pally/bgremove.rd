@@ -4,9 +4,9 @@
 # 2. Every pixel close enough to those colors, joined to the outside, becomes see-through (or everywhere, if you choose that).
 # 3. Trim and Soften clean the edge, and the Erase and Restore brushes fix whatever is left.
 # It works best on plain or smoothly shaded backgrounds.
-js("'use strict'")
+use strict
 PB = {}
-if (typeof(window)) != "undefined":
+if typeof(window) != "undefined":
     window.PallyBG = PB
 # ---------- the pixel work (no screen needed, so it can be tested on its own) ----------
 def dist(r1, g1, b1, r2, g2, b2):
@@ -14,24 +14,24 @@ def dist(r1, g1, b1, r2, g2, b2):
     dr = r1 - r2
     dg = g1 - g2
     db = b1 - b2
-    return Math.sqrt(((((2 + (rm / 256)) * dr) * dr) + ((4 * dg) * dg)) + (((2 + ((255 - rm) / 256)) * db) * db))
+    return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db)
 # the main colors along the edge, found by a small k-means
-def _cbq48s_1(d, w, h):
+def fn_d(d, w, h):
     pts = []
     t = 2
     step = Math.max(1, Math.round(Math.max(w, h) / 220))
     def add(x, y):
-        var i = ((y * w) + x) * 4
+        var i = (y * w + x) * 4
         if d[i + 3] > 40:
             pts.push([d[i], d[i + 1], d[i + 2]])
     cfor var x = 0; x < w; x += step:
         cfor var k = 0; k < t; k += 1:
             add(x, k)
-            add(x, (h - 1) - k)
+            add(x, h - 1 - k)
     cfor var y = 0; y < h; y += step:
         cfor var k2 = 0; k2 < t; k2 += 1:
             add(k2, y)
-            add((w - 1) - k2, y)
+            add(w - 1 - k2, y)
     if not pts.length:
         return [[255, 255, 255]]
     cs = [pts[0]]
@@ -52,9 +52,9 @@ def _cbq48s_1(d, w, h):
             break
         cs.push(far)
     cfor var it = 0; it < 6; it += 1:
-        def _cbq48s_2():
+        def map_2():
             return [0, 0, 0, 0]
-        var sum = cs.map(_cbq48s_2)
+        var sum = cs.map(map_2)
         cfor i = 0; i < pts.length; i += 1:
             var bi = 0
             var bd = 1e9
@@ -67,19 +67,19 @@ def _cbq48s_1(d, w, h):
             sum[bi][1] += pts[i][1]
             sum[bi][2] += pts[i][2]
             sum[bi][3] += 1
-        def _cbq48s_3(c3, n):
+        def map_c3(c3, n):
             s = sum[n]
             return [s[0] / s[3], s[1] / s[3], s[2] / s[3], s[3]] if s[3] else c3
-        cs = cs.map(_cbq48s_3)
+        cs = cs.map(map_c3)
     tot = pts.length
-    def _cbq48s_4(c4):
-        return ((c4[3] or tot) / tot) > 0.08
-    def _cbq48s_5(c5):
+    def keep_c4(c4):
+        return (c4[3] or tot) / tot > 0.08
+    def map_c5(c5):
         return [c5[0], c5[1], c5[2]]
-    return cs.filter(_cbq48s_4).map(_cbq48s_5)
-PB.edgeColors = _cbq48s_1
+    return cs.filter(keep_c4).map(map_c5)
+PB.edgeColors = fn_d
 # opts: { colors, tol (0-100), mode ('outside' | 'all'), trim (px), soft (px) }; manual: Uint8Array (1 erased, 2 restored) or null. Returns the alpha channel.
-def _cbq48s_6(d, w, h, o, manual):
+def fn_d_2(d, w, h, o, manual):
     n = w * h
     thr = o.tol * 4.4
     cs = o.colors
@@ -96,44 +96,44 @@ def _cbq48s_6(d, w, h, o, manual):
             var dd = dist(d[p], d[p + 1], d[p + 2], cs[c][0], cs[c][1], cs[c][2])
             if dd < m:
                 m = dd
-        near[i] = 1 if (m <= thr) else 0
+        near[i] = 1 if m <= thr else 0
     if o.mode == "all":
         M.set(near)
     else:
         var stack = new Int32Array(n)
         var sp = 0
-        def _cbq48s_7(k):
-            if near[k] and (not M[k]):
+        def fn_k(k):
+            if near[k] and not M[k]:
                 M[k] = 1
-                js(r"""stack[sp++] = k;""")
-        var push = _cbq48s_7
+                stack[(sp++)] = k
+        var push = fn_k
         cfor var x = 0; x < w; x += 1:
             push(x)
-            push(((h - 1) * w) + x)
+            push((h - 1) * w + x)
         cfor var y = 0; y < h; y += 1:
             push(y * w)
-            push(((y * w) + w) - 1)
+            push(y * w + w - 1)
         while sp:
-            js(r"""var k2 = stack[--sp], kx = k2 % w;""")
-            declare k2, kx
+            var k2 = stack[(--sp)]
+            var kx = k2 % w
             if kx > 0:
                 push(k2 - 1)
-            if kx < (w - 1):
+            if kx < w - 1:
                 push(k2 + 1)
             if k2 >= w:
                 push(k2 - w)
-            if k2 < (n - w):
+            if k2 < n - w:
                 push(k2 + w)
     A = new Float32Array(n)
     cfor i = 0; i < n; i += 1:
         A[i] = 0 if M[i] else 255
     # trim: shave the edge of what is kept, which removes the light halo around cut-out objects
-    cfor var t = 0; t < (o.trim | 0); t += 1:
+    cfor var t = 0; t < o.trim | 0; t += 1:
         var B = new Float32Array(A)
-        cfor var yy = 1; yy < (h - 1); yy += 1:
-            cfor var xx = 1; xx < (w - 1); xx += 1:
-                var q = (yy * w) + xx
-                if (A[q] > 0) and ((((A[q - 1] == 0) or (A[q + 1] == 0)) or (A[q - w] == 0)) or (A[q + w] == 0)):
+        cfor var yy = 1; yy < h - 1; yy += 1:
+            cfor var xx = 1; xx < w - 1; xx += 1:
+                var q = yy * w + xx
+                if A[q] > 0 and (A[q - 1] == 0 or A[q + 1] == 0 or A[q - w] == 0 or A[q + w] == 0):
                     B[q] = 0
         A = B
     # soften: a box blur, run twice, so the edge fades instead of stepping
@@ -143,9 +143,9 @@ def _cbq48s_6(d, w, h, o, manual):
         A = blur(A, w, h, r)
     out = new Uint8ClampedArray(n)
     cfor i = 0; i < n; i += 1:
-        out[i] = 0 if (manual and (manual[i] == 1)) else (255 if (manual and (manual[i] == 2)) else A[i])
+        out[i] = 0 if manual and manual[i] == 1 else (255 if manual and manual[i] == 2 else A[i])
     return out
-PB.alpha = _cbq48s_6
+PB.alpha = fn_d_2
 def blur(A, w, h, r):
     T = new Float32Array(A.length)
     O = new Float32Array(A.length)
@@ -153,39 +153,39 @@ def blur(A, w, h, r):
     var y
     var s
     var k
-    cnt = (2 * r) + 1
+    cnt = 2 * r + 1
     cfor y = 0; y < h; y += 1:
         s = 0
         cfor k = -r; k <= r; k += 1:
-            s += A[(y * w) + Math.min(w - 1, Math.max(0, k))]
+            s += A[y * w + Math.min(w - 1, Math.max(0, k))]
         cfor x = 0; x < w; x += 1:
-            T[(y * w) + x] = s / cnt
-            s += A[(y * w) + Math.min(w - 1, (x + r) + 1)] - A[(y * w) + Math.max(0, x - r)]
+            T[y * w + x] = s / cnt
+            s += A[y * w + Math.min(w - 1, x + r + 1)] - A[y * w + Math.max(0, x - r)]
     cfor x = 0; x < w; x += 1:
         s = 0
         cfor k = -r; k <= r; k += 1:
-            s += T[(Math.min(h - 1, Math.max(0, k)) * w) + x]
+            s += T[Math.min(h - 1, Math.max(0, k)) * w + x]
         cfor y = 0; y < h; y += 1:
-            O[(y * w) + x] = s / cnt
-            s += T[(Math.min(h - 1, (y + r) + 1) * w) + x] - T[(Math.max(0, y - r) * w) + x]
+            O[y * w + x] = s / cnt
+            s += T[Math.min(h - 1, y + r + 1) * w + x] - T[Math.max(0, y - r) * w + x]
     return O
 # o (optional): { key: [r,g,b] (the background color), spill: 0-100, w, h }. Spill cleanup: along the cut edge, a green (or blue, or red) screen leaves a tinted rim on the subject,
 # so on those edge pixels the key color's channel is pulled down to the next strongest channel
-def _cbq48s_8(srcData, A, o):
+def fn_srcdata(srcData, A, o):
     out = new Uint8ClampedArray(srcData)
     n = A.length
     var i
     cfor i = 0; i < n; i += 1:
-        out[(i * 4) + 3] = Math.min(out[(i * 4) + 3], A[i])
-    if ((o and (o.spill > 0)) and o.key) and o.w:
-        def _cbq48s_9(a, b):
+        out[i * 4 + 3] = Math.min(out[i * 4 + 3], A[i])
+    if o and o.spill > 0 and o.key and o.w:
+        def compare_a(a, b):
             return b - a
         var w = o.w
         var h = o.h
         var kc = o.key
-        var ch = 1 if ((kc[1] >= kc[0]) and (kc[1] >= kc[2])) else (2 if ((kc[2] >= kc[0]) and (kc[2] >= kc[1])) else 0)
-        var sorted = kc.slice().sort(_cbq48s_9)
-        if (sorted[0] - sorted[1]) >= 30:
+        var ch = 1 if kc[1] >= kc[0] and kc[1] >= kc[2] else (2 if kc[2] >= kc[0] and kc[2] >= kc[1] else 0)
+        var sorted = kc.slice().sort(compare_a)
+        if sorted[0] - sorted[1] >= 30:
             # only a clearly green, blue or red screen leaves spill; a gray or white background does not
             var rad = Math.max(4, Math.round(Math.max(w, h) / 150))
             var band = new Uint8Array(n)
@@ -196,18 +196,18 @@ def _cbq48s_8(srcData, A, o):
             var t = o.spill / 100
             cfor y = 0; y < h; y += 1:
                 cfor x = 0; x < w; x += 1:
-                    var k = (y * w) + x
+                    var k = y * w + x
                     if A[k] < 6:
                         continue
                     var edge = A[k] < 250
                     if not edge:
-                        cfor dy = -rad; (dy <= rad) and (not edge); dy += rad:
+                        cfor dy = -rad; dy <= rad and not edge; dy += rad:
                             cfor dx = -rad; dx <= rad; dx += rad:
                                 var xx = x + dx
                                 var yy = y + dy
-                                if (((xx < 0) or (yy < 0)) or (xx >= w)) or (yy >= h):
+                                if xx < 0 or yy < 0 or xx >= w or yy >= h:
                                     continue
-                                if A[(yy * w) + xx] < 30:
+                                if A[yy * w + xx] < 30:
                                     edge = True
                                     break
                     if edge:
@@ -215,38 +215,38 @@ def _cbq48s_8(srcData, A, o):
             cfor i = 0; i < n; i += 1:
                 if not band[i]:
                     continue
-                def _cbq48s_10(c):
+                def keep_c(c):
                     return c != ch
                 var p = i * 4
-                var others = [0, 1, 2].filter(_cbq48s_10)
+                var others = [0, 1, 2].filter(keep_c)
                 var lim = Math.max(out[p + others[0]], out[p + others[1]])
                 if out[p + ch] > lim:
-                    out[p + ch] = Math.round(out[p + ch] - ((out[p + ch] - lim) * t))
+                    out[p + ch] = Math.round(out[p + ch] - (out[p + ch] - lim) * t)
     return out
-PB.apply = _cbq48s_8
+PB.apply = fn_srcdata
 # the manual layer at another size (for the full-size result)
-def _cbq48s_11(m, w0, h0, w1, h1):
+def fn_m(m, w0, h0, w1, h1):
     if not m:
         return None
     o = new Uint8Array(w1 * h1)
     cfor var y = 0; y < h1; y += 1:
-        var sy = Math.min(h0 - 1, Math.floor((y * h0) / h1))
+        var sy = Math.min(h0 - 1, Math.floor(y * h0 / h1))
         cfor var x = 0; x < w1; x += 1:
-            o[(y * w1) + x] = m[(sy * w0) + Math.min(w0 - 1, Math.floor((x * w0) / w1))]
+            o[y * w1 + x] = m[sy * w0 + Math.min(w0 - 1, Math.floor(x * w0 / w1))]
     return o
-PB.scaleManual = _cbq48s_11
+PB.scaleManual = fn_m
 # ---------- the window ----------
 BACKS = [["Checker", ""], ["White", "#ffffff"], ["Black", "#0b0f14"], ["Orange", "#f97316"], ["Cyan", "#22d3ee"]]
-def _cbq48s_12(src, done):
-    if (typeof(document)) == "undefined":
+def fn_src(src, done):
+    if typeof(document) == "undefined":
         return
     im = new Image()
-    def _cbq48s_13():
+    def fn():
         build(im)
-    im.onload = _cbq48s_13
-    def _cbq48s_14():
+    im.onload = fn
+    def fn_2():
         alert("That picture could not be opened.")
-    im.onerror = _cbq48s_14
+    im.onerror = fn_2
     im.src = src
     def build(img):
         FW = img.naturalWidth
@@ -268,11 +268,11 @@ def _cbq48s_12(src, done):
         back = el("div", "dlg-back")
         dlg = el("div", "dlg bgr")
         back.appendChild(dlg)
-        dlg.innerHTML = ((((((((((("<h2>Remove background</h2><p class=\"bgsub\">It reads the colors around the edge of the picture. Click the background to teach it a color, then trim and tidy.</p>" + "<div class=\"bgrow\"><div class=\"bgview\" id=\"bgview\"><canvas id=\"bgc\"></canvas></div><div class=\"bgside\">") + "<div class=\"bgtools\" id=\"bgtools\"><button type=\"button\" data-t=\"pick\">Pick background</button><button type=\"button\" data-t=\"erase\">Erase</button><button type=\"button\" data-t=\"restore\">Restore</button></div>") + "<div class=\"bgcols\" id=\"bgcols\"></div>") + "<label class=\"bgl\">Tolerance <b id=\"vtol\"></b><input type=\"range\" id=\"rtol\" min=\"0\" max=\"100\" step=\"1\"></label>") + "<label class=\"bgl\">Trim the edge <b id=\"vtrim\"></b><input type=\"range\" id=\"rtrim\" min=\"0\" max=\"6\" step=\"1\"></label>") + "<label class=\"bgl\">Soften <b id=\"vsoft\"></b><input type=\"range\" id=\"rsoft\" min=\"0\" max=\"8\" step=\"1\"></label>") + "<label class=\"bgl\" title=\"A green or blue screen tints the edge of what you keep. This pulls that color back out of the edge.\">Remove color fringe <b id=\"vspill\"></b><input type=\"range\" id=\"rspill\" min=\"0\" max=\"100\" step=\"5\"></label>") + "<label class=\"bgl\" id=\"bgbrl\">Brush size <b id=\"vbr\"></b><input type=\"range\" id=\"rbr\" min=\"6\" max=\"120\" step=\"2\"></label>") + "<div class=\"bgmode\"><button type=\"button\" data-m=\"outside\">Only the outside</button><button type=\"button\" data-m=\"all\">Everywhere</button></div>") + "<div class=\"bgback\" id=\"bgback\"></div>") + "<div class=\"bgbtns\"><button type=\"button\" class=\"btn sm\" id=\"bgauto\">Auto again</button><button type=\"button\" class=\"btn sm\" id=\"bgundo\">Undo brush</button><button type=\"button\" class=\"btn sm\" id=\"bgcmp\" title=\"Hold to see the original\">Hold: original</button></div>") + "</div></div><div class=\"row\"><button type=\"button\" class=\"btn\" id=\"bgcancel\">Cancel</button><button type=\"button\" class=\"btn pri\" id=\"bgok\">Remove background</button></div>"
+        dlg.innerHTML = "<h2>Remove background</h2><p class=\"bgsub\">It reads the colors around the edge of the picture. Click the background to teach it a color, then trim and tidy.</p>" + "<div class=\"bgrow\"><div class=\"bgview\" id=\"bgview\"><canvas id=\"bgc\"></canvas></div><div class=\"bgside\">" + "<div class=\"bgtools\" id=\"bgtools\"><button type=\"button\" data-t=\"pick\">Pick background</button><button type=\"button\" data-t=\"erase\">Erase</button><button type=\"button\" data-t=\"restore\">Restore</button></div>" + "<div class=\"bgcols\" id=\"bgcols\"></div>" + "<label class=\"bgl\">Tolerance <b id=\"vtol\"></b><input type=\"range\" id=\"rtol\" min=\"0\" max=\"100\" step=\"1\"></label>" + "<label class=\"bgl\">Trim the edge <b id=\"vtrim\"></b><input type=\"range\" id=\"rtrim\" min=\"0\" max=\"6\" step=\"1\"></label>" + "<label class=\"bgl\">Soften <b id=\"vsoft\"></b><input type=\"range\" id=\"rsoft\" min=\"0\" max=\"8\" step=\"1\"></label>" + "<label class=\"bgl\" title=\"A green or blue screen tints the edge of what you keep. This pulls that color back out of the edge.\">Remove color fringe <b id=\"vspill\"></b><input type=\"range\" id=\"rspill\" min=\"0\" max=\"100\" step=\"5\"></label>" + "<label class=\"bgl\" id=\"bgbrl\">Brush size <b id=\"vbr\"></b><input type=\"range\" id=\"rbr\" min=\"6\" max=\"120\" step=\"2\"></label>" + "<div class=\"bgmode\"><button type=\"button\" data-m=\"outside\">Only the outside</button><button type=\"button\" data-m=\"all\">Everywhere</button></div>" + "<div class=\"bgback\" id=\"bgback\"></div>" + "<div class=\"bgbtns\"><button type=\"button\" class=\"btn sm\" id=\"bgauto\">Auto again</button><button type=\"button\" class=\"btn sm\" id=\"bgundo\">Undo brush</button><button type=\"button\" class=\"btn sm\" id=\"bgcmp\" title=\"Hold to see the original\">Hold: original</button></div>" + "</div></div><div class=\"row\"><button type=\"button\" class=\"btn\" id=\"bgcancel\">Cancel</button><button type=\"button\" class=\"btn pri\" id=\"bgok\">Remove background</button></div>"
         document.body.appendChild(back)
-        def _cbq48s_15(id):
+        def fn_id(id):
             return dlg.querySelector("#" + id)
-        q = _cbq48s_15
+        q = fn_id
         cv = q("bgc")
         cx = cv.getContext("2d")
         view = q("bgview")
@@ -290,7 +290,7 @@ def _cbq48s_12(src, done):
         def paint():
             a = new Uint8ClampedArray(w * h)
             cfor var i = 0; i < a.length; i += 1:
-                a[i] = 0 if (manual[i] == 1) else (255 if (manual[i] == 2) else autoA[i])
+                a[i] = 0 if manual[i] == 1 else (255 if manual[i] == 2 else autoA[i])
             cx.clearRect(0, 0, w, h)
             if st.compare:
                 cx.drawImage(oc, 0, 0)
@@ -301,17 +301,17 @@ def _cbq48s_12(src, done):
         def later(f):
             if raf:
                 return
-            def _cbq48s_16():
+            def frame():
                 raf = 0
                 f()
-            raf = requestAnimationFrame(_cbq48s_16)
+            raf = requestAnimationFrame(frame)
         def chrome():
-            def _cbq48s_17(b):
+            def call_fn_b(b):
                 b.classList.toggle("on", b.dataset.t == st.tool)
-            [].forEach.call(dlg.querySelectorAll("#bgtools button"), _cbq48s_17)
-            def _cbq48s_18(b):
+            [].forEach.call(dlg.querySelectorAll("#bgtools button"), call_fn_b)
+            def call_fn_b_2(b):
                 b.classList.toggle("on", b.dataset.m == st.mode)
-            [].forEach.call(dlg.querySelectorAll(".bgmode button"), _cbq48s_18)
+            [].forEach.call(dlg.querySelectorAll(".bgmode button"), call_fn_b_2)
             q("vtol").textContent = st.tol
             q("vtrim").textContent = st.trim + " px"
             q("vsoft").textContent = st.soft + " px"
@@ -322,66 +322,66 @@ def _cbq48s_12(src, done):
             q("rtrim").value = st.trim
             q("rsoft").value = st.soft
             q("rbr").value = st.brush
-            q("bgbrl").style.display = "none" if (st.tool == "pick") else ""
-            view.style.cursor = "crosshair" if (st.tool == "pick") else "cell"
+            q("bgbrl").style.display = "none" if st.tool == "pick" else ""
+            view.style.cursor = "crosshair" if st.tool == "pick" else "cell"
             bk = BACKS[st.back]
             view.style.background = bk[1] or ""
             view.classList.toggle("checker", not bk[1])
             cols = q("bgcols")
             cols.innerHTML = ""
-            def _cbq48s_19(c, i):
+            def each_c(c, i):
                 sw = el("button", "bgsw")
                 sw.type = "button"
-                sw.title = ("Background color " + (i + 1)) + " (click to forget it)"
-                sw.style.background = ((((("rgb(" + Math.round(c[0])) + ",") + Math.round(c[1])) + ",") + Math.round(c[2])) + ")"
-                def _cbq48s_20():
+                sw.title = "Background color " + (i + 1) + " (click to forget it)"
+                sw.style.background = "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")"
+                def on_click():
                     if st.colors.length > 1:
                         st.colors.splice(i, 1)
                         chrome()
                         recompute()
-                sw.addEventListener("click", _cbq48s_20)
+                sw.addEventListener("click", on_click)
                 cols.appendChild(sw)
-            st.colors.forEach(_cbq48s_19)
+            st.colors.forEach(each_c)
             bb = q("bgback")
             bb.innerHTML = "<span>Behind it</span>"
-            def _cbq48s_21(b, i):
-                sw = el("button", "bgbk" + (" on" if (i == st.back) else ""))
+            def each_b(b, i):
+                sw = el("button", "bgbk" + (" on" if i == st.back else ""))
                 sw.type = "button"
                 sw.title = b[0]
                 if b[1]:
                     sw.style.background = b[1]
                 else:
                     sw.classList.add("checker")
-                def _cbq48s_22():
+                def on_click_2():
                     st.back = i
                     chrome()
-                sw.addEventListener("click", _cbq48s_22)
+                sw.addEventListener("click", on_click_2)
                 bb.appendChild(sw)
-            BACKS.forEach(_cbq48s_21)
-        def _cbq48s_23(e):
+            BACKS.forEach(each_b)
+        def on_click_3(e):
             b = e.target.closest("button")
             if b:
                 st.tool = b.dataset.t
                 chrome()
-        q("bgtools").addEventListener("click", _cbq48s_23)
-        def _cbq48s_24(e):
+        q("bgtools").addEventListener("click", on_click_3)
+        def on_click_4(e):
             b = e.target.closest("button")
             if b:
                 st.mode = b.dataset.m
                 chrome()
                 recompute()
-        dlg.querySelector(".bgmode").addEventListener("click", _cbq48s_24)
-        def _cbq48s_25(p):
-            def _cbq48s_26(e):
+        dlg.querySelector(".bgmode").addEventListener("click", on_click_4)
+        def each_p(p):
+            def on_input(e):
                 st[p[1]] = +e.target.value
                 chrome()
                 if p[1] == "spill":
                     later(paint)
                 elif p[1] != "brush":
                     later(recompute)
-            q(p[0]).addEventListener("input", _cbq48s_26)
-        [["rtol", "tol"], ["rtrim", "trim"], ["rsoft", "soft"], ["rspill", "spill"], ["rbr", "brush"]].forEach(_cbq48s_25)
-        def _cbq48s_27():
+            q(p[0]).addEventListener("input", on_input)
+        [["rtol", "tol"], ["rtrim", "trim"], ["rsoft", "soft"], ["rspill", "spill"], ["rbr", "brush"]].forEach(each_p)
+        def on_click_5():
             st.colors = PB.edgeColors(od, w, h)
             st.picked = False
             st.tol = 18
@@ -390,56 +390,56 @@ def _cbq48s_12(src, done):
             undo = []
             chrome()
             recompute()
-        q("bgauto").addEventListener("click", _cbq48s_27)
-        def _cbq48s_28():
+        q("bgauto").addEventListener("click", on_click_5)
+        def on_click_6():
             if undo.length:
                 manual = undo.pop()
                 paint()
-        q("bgundo").addEventListener("click", _cbq48s_28)
+        q("bgundo").addEventListener("click", on_click_6)
         cmp = q("bgcmp")
-        def _cbq48s_29():
+        def on_pointerdown():
             st.compare = True
             paint()
-        cmp.addEventListener("pointerdown", _cbq48s_29)
-        def _cbq48s_30(n):
-            def _cbq48s_31():
+        cmp.addEventListener("pointerdown", on_pointerdown)
+        def each_n(n):
+            def on_2():
                 if st.compare:
                     st.compare = False
                     paint()
-            cmp.addEventListener(n, _cbq48s_31)
-        ["pointerup", "pointerleave", "pointercancel"].forEach(_cbq48s_30)
+            cmp.addEventListener(n, on_2)
+        ["pointerup", "pointerleave", "pointercancel"].forEach(each_n)
         # clicking and painting on the picture
         def at(e):
             r = cv.getBoundingClientRect()
-            return [((e.clientX - r.left) / r.width) * w, ((e.clientY - r.top) / r.height) * h, w / r.width]
+            return [(e.clientX - r.left) / r.width * w, (e.clientY - r.top) / r.height * h, w / r.width]
         down = False
         last = None
         def stamp(p):
-            rad = (st.brush * p[2]) / 2
-            v = 1 if (st.tool == "erase") else 2
+            rad = st.brush * p[2] / 2
+            v = 1 if st.tool == "erase" else 2
             x0 = Math.max(0, Math.floor(p[0] - rad))
             x1 = Math.min(w - 1, Math.ceil(p[0] + rad))
             y0 = Math.max(0, Math.floor(p[1] - rad))
             y1 = Math.min(h - 1, Math.ceil(p[1] + rad))
             cfor var y = y0; y <= y1; y += 1:
                 cfor var x = x0; x <= x1; x += 1:
-                    if (((x - p[0]) * (x - p[0])) + ((y - p[1]) * (y - p[1]))) <= (rad * rad):
-                        manual[(y * w) + x] = v
+                    if (x - p[0]) * (x - p[0]) + (y - p[1]) * (y - p[1]) <= rad * rad:
+                        manual[y * w + x] = v
         def stroke(p):
             if last:
-                var n = Math.ceil(Math.hypot(p[0] - last[0], p[1] - last[1]) / Math.max(1, (st.brush * p[2]) / 4))
+                var n = Math.ceil(Math.hypot(p[0] - last[0], p[1] - last[1]) / Math.max(1, st.brush * p[2] / 4))
                 cfor var i = 1; i <= n; i += 1:
-                    stamp([last[0] + (((p[0] - last[0]) * i) / n), last[1] + (((p[1] - last[1]) * i) / n), p[2]])
+                    stamp([last[0] + (p[0] - last[0]) * i / n, last[1] + (p[1] - last[1]) * i / n, p[2]])
             else:
                 stamp(p)
             last = p
             later(paint)
-        def _cbq48s_32(e):
+        def on_pointerdown_2(e):
             p = at(e)
             if st.tool == "pick":
                 var x = Math.max(0, Math.min(w - 1, Math.floor(p[0])))
                 var y = Math.max(0, Math.min(h - 1, Math.floor(p[1])))
-                var i = ((y * w) + x) * 4
+                var i = (y * w + x) * 4
                 var c = [od[i], od[i + 1], od[i + 2]]
                 if not st.picked:
                     st.colors = [c]
@@ -456,36 +456,36 @@ def _cbq48s_12(src, done):
                 undo.shift()
             cv.setPointerCapture(e.pointerId)
             stroke(p)
-        cv.addEventListener("pointerdown", _cbq48s_32)
-        def _cbq48s_33(e):
+        cv.addEventListener("pointerdown", on_pointerdown_2)
+        def on_pointermove(e):
             if down:
                 stroke(at(e))
-        cv.addEventListener("pointermove", _cbq48s_33)
-        def _cbq48s_34(n):
-            def _cbq48s_35():
+        cv.addEventListener("pointermove", on_pointermove)
+        def each_n_2(n):
+            def on_3():
                 down = False
                 last = None
-            cv.addEventListener(n, _cbq48s_35)
-        ["pointerup", "pointercancel"].forEach(_cbq48s_34)
-        def _cbq48s_36():
+            cv.addEventListener(n, on_3)
+        ["pointerup", "pointercancel"].forEach(each_n_2)
+        def fn_3():
             document.removeEventListener("keydown", onKey, True)
             back.remove()
-        close = _cbq48s_36
+        close = fn_3
         def onKey(e):
             if e.key == "Escape":
                 e.stopPropagation()
                 close()
         document.addEventListener("keydown", onKey, True)
         q("bgcancel").addEventListener("click", close)
-        def _cbq48s_37(e):
+        def on_pointerdown_3(e):
             if e.target == back:
                 close()
-        back.addEventListener("pointerdown", _cbq48s_37)
-        def _cbq48s_38():
+        back.addEventListener("pointerdown", on_pointerdown_3)
+        def on_click_7():
             btn = q("bgok")
             btn.disabled = True
             btn.textContent = "Working..."
-            def _cbq48s_39():
+            def later_2():
                 fc = document.createElement("canvas")
                 fc.width = FW
                 fc.height = FH
@@ -497,8 +497,8 @@ def _cbq48s_12(src, done):
                 fx.putImageData(new ImageData(PB.apply(fd.data, A, {"key": st.colors[0], "spill": st.spill, "w": FW, "h": FH}), FW, FH), 0, 0)
                 close()
                 done(fc.toDataURL("image/png"))
-            setTimeout(_cbq48s_39, 30)
-        q("bgok").addEventListener("click", _cbq48s_38)
+            setTimeout(later_2, 30)
+        q("bgok").addEventListener("click", on_click_7)
         chrome()
         recompute()
     def el(t, c):
@@ -506,6 +506,6 @@ def _cbq48s_12(src, done):
         if c:
             e.className = c
         return e
-PB.open = _cbq48s_12
-if (typeof(module)) != "undefined":
+PB.open = fn_src
+if typeof(module) != "undefined":
     module.exports = PB

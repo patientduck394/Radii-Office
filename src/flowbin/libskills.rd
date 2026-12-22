@@ -4,145 +4,140 @@
 # (2) a code helper that writes from a shelf of patterns it knows well (JavaScript, Python, HTML),
 # (3) a chat brain with memory (name, notes), jokes, riddles, dice, choices and a few opinions.
 # Everything returns plain data, so Lib's chat window draws it.
-def _cb3f81_1(root):
-    js("'use strict'")
-    @arrow
-    def _cb3f81_2():
+def fn_root_3f81(root):
+    use strict
+    def fn_2():
         try:
             return root.localStorage
         except Exception as e:
             return None
-    LS = _cb3f81_2()
-    def _cb3f81_3(k, d):
+    LS = fn_2()
+    def fn_k(k, d):
         try:
             const v = LS and LS.getItem("lib-" + k)
-            return d if (v == None) else JSON.parse(v)
+            return d if v == None else JSON.parse(v)
         except Exception as e:
             return d
-    def _cb3f81_4(k, v):
+    def fn_k_2(k, v):
         try:
             LS and LS.setItem("lib-" + k, JSON.stringify(v))
         except Exception as e:
             # no storage
             pass
-    mem = {"get": _cb3f81_3, "set": _cb3f81_4}
-    @arrow
-    def _cb3f81_5(s):
+    mem = {"get": fn_k, "set": fn_k_2}
+    def hash(s):
         h = 7
         cfor let i = 0; i < s.length; i += 1:
-            js(r"""h = (h * 31 + s.charCodeAt(i)) >>> 0;""")
+            h = h * 31 + s.charCodeAt(i) >>> 0
         return h
-    hash = _cb3f81_5
     pick = lambda a, seed: a[Math.abs(seed | 0) % a.length]
     rnd = lambda n: Math.floor(Math.random() * n)
-    words = lambda t: t.toLowerCase().replace(regex("[^a-z0-9#' ]+", "g"), " ").split(regex("\\s+", "")).filter(Boolean)
+    words = lambda t: t.toLowerCase().replace(regex(r"[^a-z0-9#' ]+", "g"), " ").split(regex(r"\s+", "")).filter(Boolean)
     # =========================================================== colors
     NAMES = {"red": "#ef4444", "crimson": "#dc143c", "scarlet": "#ff2400", "orange": "#f97316", "amber": "#f59e0b", "gold": "#e6b422", "golden": "#e6b422", "yellow": "#facc15", "lemon": "#f5e642", "lime": "#84cc16", "green": "#22c55e", "emerald": "#10b981", "mint": "#5eead4", "teal": "#14b8a6", "turquoise": "#2dd4bf", "cyan": "#06b6d4", "aqua": "#22d3ee", "sky": "#38bdf8", "blue": "#3b82f6", "navy": "#1e3a8a", "indigo": "#6366f1", "violet": "#8b5cf6", "purple": "#a855f7", "lavender": "#c4b5fd", "magenta": "#d946ef", "pink": "#ec4899", "rose": "#f43f5e", "coral": "#fb7185", "peach": "#fdba74", "brown": "#92400e", "chocolate": "#7b3f00", "gray": "#6b7280", "grey": "#6b7280", "slate": "#64748b", "silver": "#c0c7d1", "black": "#111827", "white": "#f8fafc", "cream": "#fff7e0"}
-    @arrow
-    def _cb3f81_6(h):
+    def hex2(h):
         h = h.replace("#", "")
         if h.length == 3:
-            h = h.replace(regex(".", "g"), lambda c: c + c)
+            h = h.replace(regex(r".", "g"), lambda c: c + c)
         return [0, 2, 4].map(lambda i: parseInt(h.substr(i, 2), 16))
-    hex2 = _cb3f81_6
     toHex = lambda a: "#" + a.map(lambda v: Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("")
-    @arrow
-    def _cb3f81_7(a, b, k):
+    def mix(a, b, k):
         x = hex2(a)
         y = hex2(b)
-        return toHex(x.map(lambda v, i: (v * (1 - k)) + (y[i] * k)))
-    mix = _cb3f81_7
+        return toHex(x.map(lambda v, i: v * (1 - k) + y[i] * k))
     light = lambda c, k: mix(c, "#ffffff", k)
     dark = lambda c, k: mix(c, "#000000", k)
-    @arrow
-    def _cb3f81_8(c):
-        @arrow
-        def _cb3f81_9(v):
+    def lum(c):
+        def map_v(v):
             v /= 255
-            return (v / 12.9) if (v < 0.04) else Math.pow((v + 0.055) / 1.055, 2.4)
-        f = hex2(c).map(_cb3f81_9)
-        return ((0.2126 * f[0]) + (0.7152 * f[1])) + (0.0722 * f[2])
-    lum = _cb3f81_8
-    ink = lambda bg: dark(bg, 0.78) if (lum(bg) > 0.42) else "#ffffff"
-    @arrow
-    def _cb3f81_10(c, a):
+            return v / 12.9 if v < 0.04 else Math.pow((v + 0.055) / 1.055, 2.4)
+        f = hex2(c).map(map_v)
+        return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]
+    ink = lambda bg: dark(bg, 0.78) if lum(bg) > 0.42 else "#ffffff"
+    def rgba(c, a):
         x = hex2(c)
-        return ((((((("rgba(" + x[0]) + ",") + x[1]) + ",") + x[2]) + ",") + a) + ")"
-    rgba = _cb3f81_10
+        return "rgba(" + x[0] + "," + x[1] + "," + x[2] + "," + a + ")"
     # =========================================================== 1. the style maker
-    FINISH = [["gel", regex("\\b(gel|gloss\\w*|shiny|shine|bubble|jelly|wet|lacquer\\w*)\\b", "")], ["neon", regex("\\b(neon|glow\\w*|cyber|electric|laser)\\b", "")], ["glass", regex("\\b(glass\\w*|frost\\w*|translucent|see.?through|crystal)\\b", "")], ["outline", regex("\\b(outline\\w*|hollow|ring|empty|wire\\w*)\\b", "")], ["raised", regex("\\b(3d|raised|button|chunky|pressable|keycap)\\b", "")], ["sunken", regex("\\b(sunken|inset|pressed|engraved|carved)\\b", "")], ["striped", regex("\\b(strip\\w*|candy|barber|hazard|diagonal)\\b", "")], ["dotted", regex("\\b(dott\\w*|polka|speckle\\w*|spotted|dots?)\\b", "")], ["rainbow", regex("\\b(rainbow|spectrum|prism\\w*|holographic|iridescent)\\b", "")], ["gradient", regex("\\b(gradient|fade|fading|sunset|ombre|two.?tone)\\b", "")], ["paper", regex("\\b(paper|sticker|label|note|sticky|tape|vintage|retro)\\b", "")], ["flat", regex("\\b(flat|solid|simple|plain|minimal\\w*|clean|basic|material)\\b", "")]]
-    SHAPES = [["pill", regex("\\b(pill|capsule|bubble|round(ed)?|lozenge|oval)\\b", ""), "999px"], ["square", regex("\\b(square|boxy|sharp|rect\\w*|block)\\b", ""), "3px"], ["soft", regex("\\b(soft|rounded square|squircle|smooth)\\b", ""), "10px"], ["leaf", regex("\\b(leaf|petal|tag|ticket|flag)\\b", ""), "0 16px 0 16px"], ["blob", regex("\\b(blob|organic|pebble|stone)\\b", ""), "60% 40% 55% 45% / 50% 55% 45% 50%"]]
+    FINISH = [["gel", regex(r"\b(gel|gloss\w*|shiny|shine|bubble|jelly|wet|lacquer\w*)\b", "")], ["neon", regex(r"\b(neon|glow\w*|cyber|electric|laser)\b", "")], ["glass", regex(r"\b(glass\w*|frost\w*|translucent|see.?through|crystal)\b", "")], ["outline", regex(r"\b(outline\w*|hollow|ring|empty|wire\w*)\b", "")], ["raised", regex(r"\b(3d|raised|button|chunky|pressable|keycap)\b", "")], ["sunken", regex(r"\b(sunken|inset|pressed|engraved|carved)\b", "")], ["striped", regex(r"\b(strip\w*|candy|barber|hazard|diagonal)\b", "")], ["dotted", regex(r"\b(dott\w*|polka|speckle\w*|spotted|dots?)\b", "")], ["rainbow", regex(r"\b(rainbow|spectrum|prism\w*|holographic|iridescent)\b", "")], ["gradient", regex(r"\b(gradient|fade|fading|sunset|ombre|two.?tone)\b", "")], ["paper", regex(r"\b(paper|sticker|label|note|sticky|tape|vintage|retro)\b", "")], ["flat", regex(r"\b(flat|solid|simple|plain|minimal\w*|clean|basic|material)\b", "")]]
+    SHAPES = [["pill", regex(r"\b(pill|capsule|bubble|round(ed)?|lozenge|oval)\b", ""), "999px"], ["square", regex(r"\b(square|boxy|sharp|rect\w*|block)\b", ""), "3px"], ["soft", regex(r"\b(soft|rounded square|squircle|smooth)\b", ""), "10px"], ["leaf", regex(r"\b(leaf|petal|tag|ticket|flag)\b", ""), "0 16px 0 16px"], ["blob", regex(r"\b(blob|organic|pebble|stone)\b", ""), "60% 40% 55% 45% / 50% 55% 45% 50%"]]
     def parseStyle(t, base):
         low = t.toLowerCase()
         p = Object.assign({"hasColor": False, "c1": "#3b82f6", "c2": None, "finish": "gel", "shape": "pill", "border": None, "bw": None, "shadow": "normal", "size": "m", "bold": True, "caps": False, "italic": False, "mono": False, "name": ""}, base or {})
         found = []
-        re = new RegExp(("\\b(" + Object.keys(NAMES).join("|")) + ")\\b|(#[0-9a-f]{6}|#[0-9a-f]{3})\\b", "gi")
+        re = new RegExp("\\b(" + Object.keys(NAMES).join("|") + ")\\b|(#[0-9a-f]{6}|#[0-9a-f]{3})\\b", "gi")
         let m
-        js(r"""while ((m = re.exec(low))) found.push(m[2] ? m[2] : NAMES[m[1]]);""")
+        while (m := re.exec(low)):
+            found.push(m[2] if m[2] else NAMES[m[1]])
         if found.length:
             p.hasColor = True
             p.c1 = found[0]
-            p.c2 = (found[1] or (base and base.c2)) or None
-            if (found.length == 1) and base:
+            p.c2 = found[1] or base and base.c2 or None
+            if found.length == 1 and base:
                 p.c2 = base.c2
-        js(r"""FINISH.forEach(([n, rx]) => { if (rx.test(low)) p.finish = n; });""")
-        js(r"""SHAPES.forEach(([n, rx]) => { if (rx.test(low)) p.shape = n; });""")
-        if regex("\\b(thick|heavy|fat|bold border|wide border)\\b", "").test(low):
+        def each_2([n, rx]):
+            if rx.test(low):
+                p.finish = n
+        FINISH.forEach(each_2)
+        def each_3([n, rx]):
+            if rx.test(low):
+                p.shape = n
+        SHAPES.forEach(each_3)
+        if regex(r"\b(thick|heavy|fat|bold border|wide border)\b", "").test(low):
             p.bw = 3
-        elif regex("\\b(thin|slim|hairline|delicate)\\b", "").test(low):
+        elif regex(r"\b(thin|slim|hairline|delicate)\b", "").test(low):
             p.bw = 1
-        if regex("\\bdashed\\b", "").test(low):
+        if regex(r"\bdashed\b", "").test(low):
             p.border = "dashed"
-        elif regex("\\bdotted border\\b", "").test(low):
+        elif regex(r"\bdotted border\b", "").test(low):
             p.border = "dotted"
-        elif regex("\\bdouble( border)?\\b", "").test(low):
+        elif regex(r"\bdouble( border)?\b", "").test(low):
             p.border = "double"
-        elif regex("\\b(no border|borderless|without (a )?border)\\b", "").test(low):
+        elif regex(r"\b(no border|borderless|without (a )?border)\b", "").test(low):
             p.border = "none"
-        if regex("\\b(no shadow|without (a )?shadow|shadowless)\\b", "").test(low):
+        if regex(r"\b(no shadow|without (a )?shadow|shadowless)\b", "").test(low):
             p.shadow = "none"
-        elif regex("\\b(big|large|deep|heavy|dramatic) shadow|floating|floaty\\b", "").test(low):
+        elif regex(r"\b(big|large|deep|heavy|dramatic) shadow|floating|floaty\b", "").test(low):
             p.shadow = "big"
-        elif regex("\\bsoft shadow\\b", "").test(low):
+        elif regex(r"\bsoft shadow\b", "").test(low):
             p.shadow = "soft"
-        if regex("\\b(big|large|huge|bigger|larger)\\b", "").test(low):
+        if regex(r"\b(big|large|huge|bigger|larger)\b", "").test(low):
             p.size = "l"
-        elif regex("\\b(small|tiny|little|smaller|compact)\\b", "").test(low):
+        elif regex(r"\b(small|tiny|little|smaller|compact)\b", "").test(low):
             p.size = "s"
-        if regex("\\b(uppercase|caps|all caps|capital letters|shouty)\\b", "").test(low):
+        if regex(r"\b(uppercase|caps|all caps|capital letters|shouty)\b", "").test(low):
             p.caps = True
-        if regex("\\bitalic\\b", "").test(low):
+        if regex(r"\bitalic\b", "").test(low):
             p.italic = True
-        if regex("\\b(mono|monospace|code font|typewriter)\\b", "").test(low):
+        if regex(r"\b(mono|monospace|code font|typewriter)\b", "").test(low):
             p.mono = True
-        if regex("\\b(light weight|thin text|not bold|regular weight)\\b", "").test(low):
+        if regex(r"\b(light weight|thin text|not bold|regular weight)\b", "").test(low):
             p.bold = False
         nm = regex("\\b(?:called|named|name it|call it)\\s+[\"']?([a-z0-9][a-z0-9 -]{0,22}?)[\"']?(?:\\s+(?:with|that|in|and|using|style)\\b|[.,!?]|$)", "i").exec(t)
         if nm:
-            p.name = nm[1].trim().toLowerCase().replace(regex("[^a-z0-9]+", "g"), "-").replace(regex("^-|-$", "g"), "")
+            p.name = nm[1].trim().toLowerCase().replace(regex(r"[^a-z0-9]+", "g"), "-").replace(regex(r"^-|-$", "g"), "")
         # tweaks on the last style
         if base:
-            if regex("\\b(rounder|more round\\w*|pill)\\b", "").test(low):
+            if regex(r"\b(rounder|more round\w*|pill)\b", "").test(low):
                 p.shape = "pill"
-            if regex("\\b(squarer|less round\\w*|sharper)\\b", "").test(low):
+            if regex(r"\b(squarer|less round\w*|sharper)\b", "").test(low):
                 p.shape = "square"
-            if regex("\\b(bigger|larger)\\b", "").test(low):
-                p.size = "m" if (p.size == "s") else "l"
-            if regex("\\bsmaller\\b", "").test(low):
-                p.size = "m" if (p.size == "l") else "s"
-            if regex("\\bdarker\\b", "").test(low):
+            if regex(r"\b(bigger|larger)\b", "").test(low):
+                p.size = "m" if p.size == "s" else "l"
+            if regex(r"\bsmaller\b", "").test(low):
+                p.size = "m" if p.size == "l" else "s"
+            if regex(r"\bdarker\b", "").test(low):
                 p.c1 = dark(p.c1, 0.22)
-            if regex("\\blighter|brighter|paler\\b", "").test(low):
+            if regex(r"\blighter|brighter|paler\b", "").test(low):
                 p.c1 = light(p.c1, 0.22)
-            if regex("\\b(more glow|glowier|glowing)\\b", "").test(low):
+            if regex(r"\b(more glow|glowier|glowing)\b", "").test(low):
                 p.finish = "neon"
-            if regex("\\bglossier|shinier\\b", "").test(low):
+            if regex(r"\bglossier|shinier\b", "").test(low):
                 p.finish = "gel"
-            if regex("\\bflatter\\b", "").test(low):
+            if regex(r"\bflatter\b", "").test(low):
                 p.finish = "flat"
-            if regex("\\b(add|with) (a )?border\\b", "").test(low) and (not p.border):
+            if regex(r"\b(add|with) (a )?border\b", "").test(low) and not p.border:
                 p.bw = 2
-            if regex("\\bremove (the )?border\\b", "").test(low):
+            if regex(r"\bremove (the )?border\b", "").test(low):
                 p.border = "none"
         return p
     def buildStyle(p):
@@ -155,7 +150,7 @@ def _cb3f81_1(root):
         fs = {"s": ".82em", "m": ".95em", "l": "1.2em"}[p.size]
         d = []
         bw = (p.bw or 2) + "px"
-        bs = p.border if (p.border and (p.border != "none")) else "solid"
+        bs = p.border if p.border and p.border != "none" else "solid"
         let bg
         color = ink(c)
         border = ""
@@ -164,81 +159,81 @@ def _cb3f81_1(root):
         switch p.finish:
             case "flat":
                 bg = c
-                border = (((bs + " ") + bw) + " ") + D(0.18)
+                border = bs + " " + bw + " " + D(0.18)
                 shadow = ""
                 break
             case "outline":
                 bg = "transparent"
-                color = D(0.45) if (lum(c) > 0.7) else c
-                border = (((bs + " ") + bw) + " ") + c
+                color = D(0.45) if lum(c) > 0.7 else c
+                border = bs + " " + bw + " " + c
                 break
             case "glass":
                 bg = rgba(c, 0.22)
                 color = D(0.5)
-                border = (bs + " 1px ") + rgba(c, 0.6)
+                border = bs + " 1px " + rgba(c, 0.6)
                 shadow = "inset 0 1px 0 rgba(255,255,255,.5), 0 2px 8px " + rgba(c, 0.25)
                 extra.push("backdrop-filter: blur(6px)")
                 break
             case "neon":
                 bg = "#0b0f17"
                 color = L(0.55)
-                border = (((bs + " ") + bw) + " ") + c
-                shadow = (("0 0 8px " + c) + ", inset 0 0 8px ") + rgba(c, 0.45)
+                border = bs + " " + bw + " " + c
+                shadow = "0 0 8px " + c + ", inset 0 0 8px " + rgba(c, 0.45)
                 extra.push("text-shadow: 0 0 6px " + c)
                 break
             case "raised":
                 bg = c
-                border = (bs + " 1px ") + D(0.15)
-                extra.push((("border-bottom: 4px " + bs) + " ") + D(0.3))
+                border = bs + " 1px " + D(0.15)
+                extra.push("border-bottom: 4px " + bs + " " + D(0.3))
                 shadow = "0 2px 4px rgba(0,0,0,.25)"
                 break
             case "sunken":
                 bg = D(0.12)
                 color = ink(D(0.12))
-                border = (bs + " 1px ") + D(0.35)
+                border = bs + " 1px " + D(0.35)
                 shadow = "inset 0 2px 5px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.25)"
                 break
             case "striped":
-                bg = ((("repeating-linear-gradient(135deg, " + c) + " 0 8px, ") + L(0.3)) + " 8px 16px)"
-                color = D(0.7) if (lum(c) > 0.55) else "#ffffff"
-                border = (((bs + " ") + bw) + " ") + D(0.2)
+                bg = "repeating-linear-gradient(135deg, " + c + " 0 8px, " + L(0.3) + " 8px 16px)"
+                color = D(0.7) if lum(c) > 0.55 else "#ffffff"
+                border = bs + " " + bw + " " + D(0.2)
                 extra.push("text-shadow: 0 1px 2px rgba(0,0,0,.45)")
                 break
             case "dotted":
-                bg = (("radial-gradient(circle, " + L(0.5)) + " 1.6px, transparent 2.2px) 0 0 / 9px 9px, ") + c
-                border = (((bs + " ") + bw) + " ") + D(0.2)
+                bg = "radial-gradient(circle, " + L(0.5) + " 1.6px, transparent 2.2px) 0 0 / 9px 9px, " + c
+                border = bs + " " + bw + " " + D(0.2)
                 break
             case "rainbow":
                 bg = "linear-gradient(90deg, #ff5f6d, #ffc371, #f9f871, #7bed9f, #5aa9ff, #b388ff)"
                 color = "#1a1a2e"
-                border = ((bs + " ") + bw) + " rgba(255,255,255,.7)"
+                border = bs + " " + bw + " rgba(255,255,255,.7)"
                 shadow = "0 2px 6px rgba(0,0,0,.2)"
                 break
             case "gradient":
-                bg = ((("linear-gradient(90deg, " + c) + ", ") + c2) + ")"
+                bg = "linear-gradient(90deg, " + c + ", " + c2 + ")"
                 color = ink(mix(c, c2, 0.5))
-                border = (((bs + " ") + bw) + " ") + rgba("#ffffff", 0.5)
+                border = bs + " " + bw + " " + rgba("#ffffff", 0.5)
                 shadow = "0 2px 6px rgba(0,0,0,.2)"
                 break
             case "paper":
                 bg = "#fffbe8"
                 color = "#3b3326"
-                border = ((((p.border or "dashed") + " ") + bw) + " ") + c
+                border = (p.border or "dashed") + " " + bw + " " + c
                 shadow = "1px 2px 0 rgba(0,0,0,.18)"
                 break
             default:
-                bg = ((((("linear-gradient(180deg, " + L(0.42)) + " 0%, ") + c) + " 52%, ") + D(0.14)) + " 100%)"
-                border = (((bs + " ") + bw) + " ") + D(0.22)
+                bg = "linear-gradient(180deg, " + L(0.42) + " 0%, " + c + " 52%, " + D(0.14) + " 100%)"
+                border = bs + " " + bw + " " + D(0.22)
                 shadow = "inset 0 1px 1px rgba(255,255,255,.75), 0 2px 5px rgba(0,0,0,.2)"
-                extra.push("text-shadow: 0 1px 0 " + ("rgba(255,255,255,.45)" if (lum(c) > 0.42) else "rgba(0,0,0,.35)"))
+                extra.push("text-shadow: 0 1px 0 " + ("rgba(255,255,255,.45)" if lum(c) > 0.42 else "rgba(0,0,0,.35)"))
         if p.border == "none":
             border = "none"
         if p.shadow == "none":
-            shadow = shadow.split(regex(",(?![^(]*\\))", "")).filter(lambda x: regex("inset", "").test(x)).join(",")
+            shadow = shadow.split(regex(r",(?![^(]*\))", "")).filter(lambda x: regex(r"inset", "").test(x)).join(",")
         elif p.shadow == "big":
-            shadow = ((shadow + ", ") if shadow else "") + "0 10px 22px rgba(0,0,0,.32)"
+            shadow = (shadow + ", " if shadow else "") + "0 10px 22px rgba(0,0,0,.32)"
         elif p.shadow == "soft":
-            shadow = ((shadow + ", ") if shadow else "") + "0 6px 16px rgba(0,0,0,.14)"
+            shadow = (shadow + ", " if shadow else "") + "0 6px 16px rgba(0,0,0,.14)"
         d.push("background: " + bg, "color: " + color)
         if border:
             d.push("border: " + border)
@@ -255,29 +250,29 @@ def _cb3f81_1(root):
         d.push("margin: 0 2px", "white-space: nowrap")
         return d
     def slugName(p):
-        colorName = (Object.keys(NAMES).find(lambda k: NAMES[k] == p.c1) or "custom") if p.hasColor else ""
-        return p.name or (((("glossy" if (p.finish == "gel") else p.finish) + (("-" + colorName) if colorName else "")) + "-") + p.shape).replace(regex("[^a-z0-9-]", "g"), "")
-    STYLE_RE = regex("^\\s*(\\/style\\b|(?:please |can you |could you |help me |i want |i need |let's |lets )?(?:create|make|design|build|invent|generate|craft|come up with|give me|new)\\b.{0,40}\\b(?:keydown\\s+)?(?:style|chip|badge|highlight(?:er)?|label|pill|tag style)\\b)", "i")
-    STYLE_TWEAK = regex("\\b(bigger|larger|smaller|rounder|squarer|darker|lighter|brighter|more glow|glowier|glossier|flatter|add (a )?border|remove (the )?border|make it|change it|now (in|with|make)|another color|different color)\\b", "i")
+        colorName = Object.keys(NAMES).find(lambda k: NAMES[k] == p.c1) or "custom" if p.hasColor else ""
+        return p.name or (("glossy" if p.finish == "gel" else p.finish) + ("-" + colorName if colorName else "") + "-" + p.shape).replace(regex(r"[^a-z0-9-]", "g"), "")
+    STYLE_RE = regex(r"^\s*(\/style\b|(?:please |can you |could you |help me |i want |i need |let's |lets )?(?:create|make|design|build|invent|generate|craft|come up with|give me|new)\b.{0,40}\b(?:keydown\s+)?(?:style|chip|badge|highlight(?:er)?|label|pill|tag style)\b)", "i")
+    STYLE_TWEAK = regex(r"\b(bigger|larger|smaller|rounder|squarer|darker|lighter|brighter|more glow|glowier|glossier|flatter|add (a )?border|remove (the )?border|make it|change it|now (in|with|make)|another color|different color)\b", "i")
     lastStyle = None
     def style(text, opts):
         opts = opts or {}
-        tweak = (lastStyle and STYLE_TWEAK.test(text)) and (not STYLE_RE.test(text))
-        body = text.replace(regex("^\\s*\\/style\\s*", "i"), "")
+        tweak = lastStyle and STYLE_TWEAK.test(text) and not STYLE_RE.test(text)
+        body = text.replace(regex(r"^\s*\/style\s*", "i"), "")
         p = parseStyle(body, lastStyle if tweak else None)
-        if ((not tweak) and (not regex("\\S", "").test(body.replace(regex("\\b(create|make|design|build|a|an|the|me|keydown|style|chip|badge)\\b", "gi"), "")))) and (not opts.force):
+        if not tweak and not regex(r"\S", "").test(body.replace(regex(r"\b(create|make|design|build|a|an|the|me|keydown|style|chip|badge)\b", "gi"), "")) and not opts.force:
             return {"ask": True}
-        if opts.recolor or regex("\\b(another|different) colou?r\\b", "i").test(text):
+        if opts.recolor or regex(r"\b(another|different) colou?r\b", "i").test(text):
             const ks = Object.keys(NAMES)
             const i = ks.findIndex(lambda k: NAMES[k] == p.c1)
-            p.c1 = NAMES[ks[((i + 5) + rnd(5)) % ks.length]]
+            p.c1 = NAMES[ks[(i + 5 + rnd(5)) % ks.length]]
             p.hasColor = True
         lastStyle = p
         name = slugName(p)
         decls = buildStyle(p)
-        def_ = ((((("@style {!" + name) + "} {/") + name) + "} { ") + decls.join("; ")) + "; }"
-        css = ((("." + name) + " {\n  ") + decls.join(";\n  ")) + ";\n}"
-        return {"name": name, "decls": decls, "def": def_, "css": css, "use": ((("{!" + name) + "}Your words{/") + name) + "}", "params": p}
+        def_ = "@style {!" + name + "} {/" + name + "} { " + decls.join("; ") + "; }"
+        css = "." + name + " {\n  " + decls.join(";\n  ") + ";\n}"
+        return {"name": name, "decls": decls, "def": def_, "css": css, "use": "{!" + name + "}Your words{/" + name + "}", "params": p}
     # =========================================================== 2. the code helper
     # each pattern: id, words that must appear (any group scores), title, lines per language, notes
     CODE = []
@@ -329,37 +324,35 @@ def _cb3f81_1(root):
     add("asyncawait", ["async await", "asynchronous", "promise", "promises", "async"], "Async / await with several requests", "`Promise.all` runs them at the same time!", "async function loadAll(urls) {\n  const responses = await Promise.all(urls.map((u) => fetch(u)));\n  return Promise.all(responses.map((r) => r.json()));\n}")
     add("sqlselect", ["sql", "select query", "database query"], "A SQL query with join and group", "Count orders per customer, biggest first!", "-- (SQL)\nSELECT c.name, COUNT(o.id) AS orders, SUM(o.total) AS spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.id\nORDER BY spent DESC\nLIMIT 10;")
     def codeMatch(text):
-        low = (" " + text.toLowerCase().replace(regex("[^a-z0-9+#' -]+", "g"), " ").replace(regex("\\s+", "g"), " ")) + " "
+        low = " " + text.toLowerCase().replace(regex(r"[^a-z0-9+#' -]+", "g"), " ").replace(regex(r"\s+", "g"), " ") + " "
         best = None
         bs = 0
-        @arrow
-        def _cb3f81_11(c):
+        def each_c(c):
             s = 0
-            @arrow
-            def _cb3f81_12(k):
-                if (low.indexOf((" " + k) + " ") >= 0) or (low.indexOf((" " + k) + "s ") >= 0):
-                    s += 3 if (k.indexOf(" ") > 0) else 2
-                elif (k.length > 5) and (low.indexOf(" " + k.slice(0, -1)) >= 0):
+            def each_k(k):
+                if low.indexOf(" " + k + " ") >= 0 or low.indexOf(" " + k + "s ") >= 0:
+                    s += 3 if k.indexOf(" ") > 0 else 2
+                elif k.length > 5 and low.indexOf(" " + k.slice(0, -1)) >= 0:
                     s += 1
-            c.kw.forEach(_cb3f81_12)
+            c.kw.forEach(each_k)
             if s > bs:
                 bs = s
                 best = c
-        CODE.forEach(_cb3f81_11)
-        return best if (bs >= 2) else None
-    CODE_RE = regex("(?:\\b(javascript|python|js|html|css|sql|typescript)\\b.{0,60}\\b(write|make|create|show|give|how|example|build)\\b|\\b(write|make|create|show|give|how|build)\\b.{0,60}\\b(javascript|python|js|html|css|sql|typescript)\\b|\\b(code|coding|function|script|snippet|program|algorithm|regex|javascript|js|python|html|css|sql|programming|class|method|loop|array|button|webpage|web page|layout|animation|dark mode)\\b.{0,60}\\b(write|make|create|show|give|how|example|need|want|build)\\b|\\b(write|make|create|show|give|build|code)\\b.{0,50}\\b(function|code|script|snippet|program|algorithm|regex|html|css|javascript|python|loop|array|counter|timer|modal|tabs|todo|to-?do|grid|layout|animation|form)\\b|\\bhow (do|can|to|would) (i|you|we)?\\s*\\w*\\s*(in|with|using)?\\s*(javascript|python|js|html|css)\\b|^\\s*\\/code\\b|\\b(debounce|throttle|fizz ?buzz|palindrome|fibonacci|quick ?sort|binary search|deep (clone|copy)|event delegation)\\b)", "i")
+        CODE.forEach(each_c)
+        return best if bs >= 2 else None
+    CODE_RE = regex(r"(?:\b(javascript|python|js|html|css|sql|typescript)\b.{0,60}\b(write|make|create|show|give|how|example|build)\b|\b(write|make|create|show|give|how|build)\b.{0,60}\b(javascript|python|js|html|css|sql|typescript)\b|\b(code|coding|function|script|snippet|program|algorithm|regex|javascript|js|python|html|css|sql|programming|class|method|loop|array|button|webpage|web page|layout|animation|dark mode)\b.{0,60}\b(write|make|create|show|give|how|example|need|want|build)\b|\b(write|make|create|show|give|build|code)\b.{0,50}\b(function|code|script|snippet|program|algorithm|regex|html|css|javascript|python|loop|array|counter|timer|modal|tabs|todo|to-?do|grid|layout|animation|form)\b|\bhow (do|can|to|would) (i|you|we)?\s*\w*\s*(in|with|using)?\s*(javascript|python|js|html|css)\b|^\s*\/code\b|\b(debounce|throttle|fizz ?buzz|palindrome|fibonacci|quick ?sort|binary search|deep (clone|copy)|event delegation)\b)", "i")
     lastCode = None
     def langOf(text, fallback):
         l = text.toLowerCase()
-        if regex("\\b(python|py)\\b", "").test(l):
+        if regex(r"\b(python|py)\b", "").test(l):
             return "py"
-        if regex("\\b(javascript|js|node|typescript|ts)\\b", "").test(l):
+        if regex(r"\b(javascript|js|node|typescript|ts)\b", "").test(l):
             return "js"
-        if regex("\\b(html|css|webpage|web page)\\b", "").test(l):
+        if regex(r"\b(html|css|webpage|web page)\b", "").test(l):
             return "html"
         return fallback or None
     def code(text):
-        again = lastCode and regex("^\\s*(now |and |also |what about |show it |do it |same |write it |try it )?(in |with |using |as )?(python|py|javascript|js|html)( too| please| instead)?\\s*[?!.]*$", "i").test(text)
+        again = lastCode and regex(r"^\s*(now |and |also |what about |show it |do it |same |write it |try it )?(in |with |using |as )?(python|py|javascript|js|html)( too| please| instead)?\s*[?!.]*$", "i").test(text)
         c = lastCode.c if again else codeMatch(text)
         if not c:
             return None
@@ -368,14 +361,14 @@ def _cb3f81_1(root):
             const alt = "js" if c.js else ("py" if c.py else "html")
             lang = alt
         src = c[lang]
-        nm = regex("\\b(?:called|named|name it)\\s+([a-zA-Z_]\\w*)", "").exec(text)
-        fn = regex("function\\s+([A-Za-z_]\\w*)|def\\s+([A-Za-z_]\\w*)|const\\s+([A-Za-z_]\\w*)\\s*=", "").exec(src)
+        nm = regex(r"\b(?:called|named|name it)\s+([a-zA-Z_]\w*)", "").exec(text)
+        fn = regex(r"function\s+([A-Za-z_]\w*)|def\s+([A-Za-z_]\w*)|const\s+([A-Za-z_]\w*)\s*=", "").exec(src)
         if nm and fn:
-            const old = (fn[1] or fn[2]) or fn[3]
-            src = src.split(new RegExp(("\\b" + old) + "\\b", "g")).join(nm[1])
-        other = (regex("(?:^|[\\s(])(c\\+\\+|c#|java|rust|golang|php|ruby|swift|kotlin|typescript|perl|lua)(?=$|[\\s?!.,)])", "i").exec(text) or [])[1] or ""
+            const old = fn[1] or fn[2] or fn[3]
+            src = src.split(new RegExp("\\b" + old + "\\b", "g")).join(nm[1])
+        other = (regex(r"(?:^|[\s(])(c\+\+|c#|java|rust|golang|php|ruby|swift|kotlin|typescript|perl|lua)(?=$|[\s?!.,)])", "i").exec(text) or [])[1] or ""
         lastCode = {"c": c, "lang": lang}
-        langs = ["js", "py", "html"].filter(lambda l: c[l] and (l != lang))
+        langs = ["js", "py", "html"].filter(lambda l: c[l] and l != lang)
         return {"id": c.id, "title": c.title, "note": c.note, "lang": lang, "src": src, "langs": langs, "other": other}
     # =========================================================== 3. chat with memory
     JOKES = ["Why do programmers prefer dark mode? Because light attracts bugs!", "There are 10 kinds of people: those who understand binary and those who do not!", "A SQL query walks into a bar, sees two tables and asks: \"Can I join you?\"", "Why did the developer go broke? He used up all his cache!", "I would tell you a UDP joke, but you might not get it!", "How many programmers does it take to change a light bulb? None, that is a hardware problem!", "Why was the JavaScript developer sad? He did not know how to null his feelings!", "What is a bear's favorite editor? Vim, because it has such a deep growl curve!", "I asked my notes app for a joke. It said: \"Untitled\"!", "Why do Keydown chips never get lonely? They always come in a bubble!", "A programmer's partner says: \"Go to the store and get a loaf of bread. If they have eggs, get a dozen.\" He came home with 12 loaves!", "Why did the array break up with the loop? It felt like they were going in circles!", "Debugging: being the detective in a crime movie where you are also the murderer!", "Why did the function stay calm? It always returned!", "What did the CSS say to the HTML? \"Looking good today!\""]
@@ -385,59 +378,83 @@ def _cb3f81_1(root):
     lastJoke = -1
     riddle = None
     lastChat = None
-    CHAT_RE = {"name": regex("\\b(?:my name is|call me|i am called|people call me)\\s+([a-z][a-z' -]{0,20})", "i"), "whoami": regex("^\\s*(what(?:'s| is) my name|who am i|do you know my name|do you remember my name)\\b", "i"), "remember": regex("^\\s*(?:please )?(?:remember|keep in mind|don't forget|dont forget)(?: that)?\\s+(.{3,160})$", "i"), "recall": regex("\\b(what do you remember|what did i (?:tell|say to) you|what have i told you|list my notes about me|what do you know about me)\\b", "i"), "forget": regex("\\b(forget (?:everything|all|what i said|my name)|clear (?:your )?memory|delete (?:your )?memory)\\b", "i"), "joke": regex("\\b(joke|jokes|make me laugh|something funny)\\b", "i"), "riddle": regex("\\b(riddle|brain ?teaser|puzzle me)\\b", "i"), "giveup": regex("^\\s*(i give up|answer|what'?s the answer|tell me the answer|what is it|idk|no idea)\\b", "i"), "coin": regex("\\b(flip|toss) (a |the )?coin\\b|\\bheads or tails\\b", "i"), "dice": regex("\\b(roll|throw) (a |the |some )?(die|dice|d(\\d+))\\b", "i"), "random": regex("\\brandom number( between (\\d+) and (\\d+))?\\b", "i"), "choose": regex("^\\s*(?:pick|choose|decide|help me choose)(?: between| from)?[:\\s]+(.+\\bor\\b.+)$", "i"), "quote": regex("\\b(motivate me|inspire me|inspiration|cheer me up|encourage me|motivation|(?:an? )?(?:inspirational|motivational) quote|quote of the day)\\b", "i"), "feel": regex("\\b(?:i am|i'm|im|feeling|i feel)\\s+(?:so |really |very |a bit |kinda |super )?(bored|sad|tired|stressed|anxious|happy|excited|lonely|angry|sleepy|nervous|proud|overwhelmed)\\b", "i"), "fav": regex("\\b(?:what(?:'s| is) your|your) (?:favou?rite|fav) (color|colour|food|language|animal|style|chip|number|season)\\b", "i"), "can": regex("\\b(what can you do|what do you do|what are you good at|your skills|what are your abilities|can you code|can you program|can you chat|can you make styles|what can i ask)\\b", "i"), "how": regex("\\b(how do you work|how (?:are|were) you (?:made|built|trained)|are you (?:an? )?(?:ai|llm|chatgpt|neural|language model|real)|what (?:model|are you built on)|are you smart|are you alive|do you have feelings|can you learn)\\b", "i")}
+    CHAT_RE = {"name": regex(r"\b(?:my name is|call me|i am called|people call me)\s+([a-z][a-z' -]{0,20})", "i"), "whoami": regex(r"^\s*(what(?:'s| is) my name|who am i|do you know my name|do you remember my name)\b", "i"), "remember": regex(r"^\s*(?:please )?(?:remember|keep in mind|don't forget|dont forget)(?: that)?\s+(.{3,160})$", "i"), "recall": regex(r"\b(what do you remember|what did i (?:tell|say to) you|what have i told you|list my notes about me|what do you know about me)\b", "i"), "forget": regex(r"\b(forget (?:everything|all|what i said|my name)|clear (?:your )?memory|delete (?:your )?memory)\b", "i"), "joke": regex(r"\b(joke|jokes|make me laugh|something funny)\b", "i"), "riddle": regex(r"\b(riddle|brain ?teaser|puzzle me)\b", "i"), "giveup": regex(r"^\s*(i give up|answer|what'?s the answer|tell me the answer|what is it|idk|no idea)\b", "i"), "coin": regex(r"\b(flip|toss) (a |the )?coin\b|\bheads or tails\b", "i"), "dice": regex(r"\b(roll|throw) (a |the |some )?(die|dice|d(\d+))\b", "i"), "random": regex(r"\brandom number( between (\d+) and (\d+))?\b", "i"), "choose": regex(r"^\s*(?:pick|choose|decide|help me choose)(?: between| from)?[:\s]+(.+\bor\b.+)$", "i"), "quote": regex(r"\b(motivate me|inspire me|inspiration|cheer me up|encourage me|motivation|(?:an? )?(?:inspirational|motivational) quote|quote of the day)\b", "i"), "feel": regex(r"\b(?:i am|i'm|im|feeling|i feel)\s+(?:so |really |very |a bit |kinda |super )?(bored|sad|tired|stressed|anxious|happy|excited|lonely|angry|sleepy|nervous|proud|overwhelmed)\b", "i"), "fav": regex(r"\b(?:what(?:'s| is) your|your) (?:favou?rite|fav) (color|colour|food|language|animal|style|chip|number|season)\b", "i"), "can": regex(r"\b(what can you do|what do you do|what are you good at|your skills|what are your abilities|can you code|can you program|can you chat|can you make styles|what can i ask)\b", "i"), "how": regex(r"\b(how do you work|how (?:are|were) you (?:made|built|trained)|are you (?:an? )?(?:ai|llm|chatgpt|neural|language model|real)|what (?:model|are you built on)|are you smart|are you alive|do you have feelings|can you learn)\b", "i")}
     AGAIN = {"joke": "tell me a joke", "riddle": "give me a riddle", "coin": "flip a coin", "dice": "roll a die", "quote": "inspire me"}
     def chat(text):
         t = text.trim()
         let m
-        if (lastChat and AGAIN[lastChat]) and regex("^\\s*(another|again|one more|more|next|haha|lol)\\b[\\s!?.]*$", "i").test(t):
+        if lastChat and AGAIN[lastChat] and regex(r"^\s*(another|again|one more|more|next|haha|lol)\b[\s!?.]*$", "i").test(t):
             t = AGAIN[lastChat]
-        js(r"""if ((m = CHAT_RE.name.exec(t)) && !/\b(is|are)\b.*\?/.test(t)) { const n = m[1].trim().replace(/\b(and|but|i|so)\b.*$/i, '').trim().replace(/\b\w/g, (c) => c.toUpperCase()); if (n) { mem.set('name', n); return { md: 'Nice to meet you, ++C}' + n + '++! I will remember your name on this device. You can ask me "what is my name?" any time!', actions: [{ kind: 'ask', label: 'What can you do?', icon: 'help', text: 'What can you do?' }] }; } }""")
+        if (m := CHAT_RE.name.exec(t)) and not regex(r"\b(is|are)\b.*\?", "").test(t):
+            const n = m[1].trim().replace(regex(r"\b(and|but|i|so)\b.*$", "i"), "").trim().replace(regex(r"\b\w", "g"), lambda c: c.toUpperCase())
+            if n:
+                mem.set("name", n)
+                return {"md": "Nice to meet you, ++C}" + n + "++! I will remember your name on this device. You can ask me \"what is my name?\" any time!", "actions": [{"kind": "ask", "label": "What can you do?", "icon": "help", "text": "What can you do?"}]}
         if CHAT_RE.whoami.test(t):
             const n = mem.get("name", "")
-            return {"md": (("You are ++C}" + n) + "++, of course! I remembered it!") if n else "I do not know yet! Tell me with \"my name is ...\" and I will remember!", "actions": []}
+            return {"md": "You are ++C}" + n + "++, of course! I remembered it!" if n else "I do not know yet! Tell me with \"my name is ...\" and I will remember!", "actions": []}
         if CHAT_RE.forget.test(t):
             mem.set("name", "")
             mem.set("notes", [])
             return {"md": "Done, I forgot everything you told me! Fresh start!", "actions": []}
-        js(r"""if ((m = CHAT_RE.remember.exec(t)) && !/^(that|how|what|why|to)\b/i.test(m[1]) || (m = CHAT_RE.remember.exec(t))) { const notes = mem.get('notes', []); notes.push(m[1].replace(/[.!?]+$/, '')); mem.set('notes', notes.slice(-30)); return { md: 'Got it, I will remember that #C#' + m[1].replace(/[#`]/g, '').replace(/[.!?]+$/, '') + '#! Ask "what do you remember?" whenever you like!', actions: [] }; }""")
+        if (m := CHAT_RE.remember.exec(t)) and not regex(r"^(that|how|what|why|to)\b", "i").test(m[1]) or (m := CHAT_RE.remember.exec(t)):
+            const notes = mem.get("notes", [])
+            notes.push(m[1].replace(regex(r"[.!?]+$", ""), ""))
+            mem.set("notes", notes.slice(-30))
+            return {"md": "Got it, I will remember that #C#" + m[1].replace(regex(r"[#`]", "g"), "").replace(regex(r"[.!?]+$", ""), "") + "#! Ask \"what do you remember?\" whenever you like!", "actions": []}
         if CHAT_RE.recall.test(t):
             const n = mem.get("name", "")
             const notes = mem.get("notes", [])
-            if (not n) and (not notes.length):
+            if not n and not notes.length:
                 return {"md": "I do not know anything about you yet! Tell me your name (\"my name is ...\") or say \"remember that ...\" and I will keep it on this device!", "actions": []}
-            return {"md": ((("Here is what I remember" + (((" about ++C}" + n) + "++") if n else "")) + ":\n\n") + (notes.map(lambda x: "- " + x).join("\n") if notes.length else "- nothing else yet")) + "\n\n-# Only stored on this device. Say \"forget everything\" to clear it!", "actions": [{"kind": "ask", "label": "Forget everything", "icon": "trash", "text": "Forget everything"}]}
+            return {"md": "Here is what I remember" + (" about ++C}" + n + "++" if n else "") + ":\n\n" + (notes.map(lambda x: "- " + x).join("\n") if notes.length else "- nothing else yet") + "\n\n-# Only stored on this device. Say \"forget everything\" to clear it!", "actions": [{"kind": "ask", "label": "Forget everything", "icon": "trash", "text": "Forget everything"}]}
         if riddle and CHAT_RE.giveup.test(t):
             const a = riddle[1]
             riddle = None
-            return {"md": ("The answer is ++Y##" + a.replace(regex("!$", ""), "")) + "++! Did you get it?", "actions": [{"kind": "ask", "label": "Another riddle", "icon": "sparkle", "text": "Give me a riddle"}]}
-        if CHAT_RE.riddle.test(t) or ((lastChat == "riddle") and regex("^\\s*(another|again|one more|more|next)\\b", "i").test(t)):
+            return {"md": "The answer is ++Y##" + a.replace(regex(r"!$", ""), "") + "++! Did you get it?", "actions": [{"kind": "ask", "label": "Another riddle", "icon": "sparkle", "text": "Give me a riddle"}]}
+        if CHAT_RE.riddle.test(t) or lastChat == "riddle" and regex(r"^\s*(another|again|one more|more|next)\b", "i").test(t):
             riddle = RIDDLES[rnd(RIDDLES.length)]
             lastChat = "riddle"
-            return {"md": ("Riddle time! #C#" + riddle[0]) + "#", "actions": [{"kind": "ask", "label": "I give up", "icon": "help", "text": "I give up"}, {"kind": "ask", "label": "Another riddle", "icon": "sparkle", "text": "Give me a riddle"}]}
-        if CHAT_RE.joke.test(t) or ((lastChat == "joke") and regex("^\\s*(another|again|one more|more|next|haha|lol)\\b", "i").test(t)):
+            return {"md": "Riddle time! #C#" + riddle[0] + "#", "actions": [{"kind": "ask", "label": "I give up", "icon": "help", "text": "I give up"}, {"kind": "ask", "label": "Another riddle", "icon": "sparkle", "text": "Give me a riddle"}]}
+        if CHAT_RE.joke.test(t) or lastChat == "joke" and regex(r"^\s*(another|again|one more|more|next|haha|lol)\b", "i").test(t):
             let i
             do:
                 i = rnd(JOKES.length)
-            while (i == lastJoke) and (JOKES.length > 1)
+            while i == lastJoke and JOKES.length > 1
             lastJoke = i
             lastChat = "joke"
             return {"md": JOKES[i], "actions": [{"kind": "ask", "label": "Another joke", "icon": "sparkle", "text": "Another joke"}, {"kind": "ask", "label": "A riddle", "icon": "help", "text": "Give me a riddle"}]}
         if CHAT_RE.coin.test(t):
             lastChat = "coin"
-            return {"md": ("I flipped it... ++Y##" + ("Heads" if (Math.random() < 0.5) else "Tails")) + "++!", "actions": [{"kind": "ask", "label": "Flip again", "icon": "sparkle", "text": "Flip a coin"}]}
-        js(r"""if ((m = CHAT_RE.dice.exec(t))) { const n = m[4] ? Math.min(1000, +m[4]) : 6; lastChat = 'dice'; return { md: 'I rolled a d' + n + '... ++Y##' + (1 + rnd(n)) + '++!', actions: [{ kind: 'ask', label: 'Roll again', icon: 'sparkle', text: 'Roll a die' }] }; }""")
-        js(r"""if ((m = CHAT_RE.random.exec(t))) { const a = m[2] ? +m[2] : 1, b = m[3] ? +m[3] : 100, lo = Math.min(a, b), hi = Math.max(a, b); return { md: 'Your random number is ++Y##' + (lo + rnd(hi - lo + 1)) + '++ (from ' + lo + ' to ' + hi + ')!', actions: [] }; }""")
-        js(r"""if ((m = CHAT_RE.choose.exec(t))) { const opts = m[1].split(/\s*(?:,|\bor\b)\s*/i).map((x) => x.replace(/[?!.]+$/, '').trim()).filter(Boolean); if (opts.length > 1) return { md: 'I pick ++Y##' + opts[rnd(opts.length)] + '++! Trust the bear!', actions: [{ kind: 'ask', label: 'Pick again', icon: 'sparkle', text: t }] }; }""")
+            return {"md": "I flipped it... ++Y##" + ("Heads" if Math.random() < 0.5 else "Tails") + "++!", "actions": [{"kind": "ask", "label": "Flip again", "icon": "sparkle", "text": "Flip a coin"}]}
+        if (m := CHAT_RE.dice.exec(t)):
+            const n = Math.min(1000, +m[4]) if m[4] else 6
+            lastChat = "dice"
+            return {"md": "I rolled a d" + n + "... ++Y##" + (1 + rnd(n)) + "++!", "actions": [{"kind": "ask", "label": "Roll again", "icon": "sparkle", "text": "Roll a die"}]}
+        if (m := CHAT_RE.random.exec(t)):
+            const a = +m[2] if m[2] else 1
+            const b = +m[3] if m[3] else 100
+            const lo = Math.min(a, b)
+            const hi = Math.max(a, b)
+            return {"md": "Your random number is ++Y##" + (lo + rnd(hi - lo + 1)) + "++ (from " + lo + " to " + hi + ")!", "actions": []}
+        if (m := CHAT_RE.choose.exec(t)):
+            const opts = m[1].split(regex(r"\s*(?:,|\bor\b)\s*", "i")).map(lambda x: x.replace(regex(r"[?!.]+$", ""), "").trim()).filter(Boolean)
+            if opts.length > 1:
+                return {"md": "I pick ++Y##" + opts[rnd(opts.length)] + "++! Trust the bear!", "actions": [{"kind": "ask", "label": "Pick again", "icon": "sparkle", "text": t}]}
         if CHAT_RE.quote.test(t):
             lastChat = "quote"
-            return {"md": ("#C#" + QUOTES[rnd(QUOTES.length)]) + "#", "actions": [{"kind": "ask", "label": "Another one", "icon": "sparkle", "text": "Inspire me"}]}
-        js(r"""if ((m = CHAT_RE.feel.exec(t))) {
-            const f = m[1].toLowerCase(), who = mem.get('name', ''), nm = who ? ', ' + who : '';
-            const R = { bored: ['Bored' + nm + '? Let us fix that! I can tell you a joke, give you a riddle, or you can invent a brand new Keydown style with me!', ['Tell me a joke', 'Give me a riddle', 'Create a neon pink pill style']], sad: ['I am sorry you feel sad' + nm + '. I am only a small bear program, but I am here! Maybe a tiny win helps: write one sentence in a note, or hear something kind?', ['Inspire me', 'Tell me a joke']], tired: ['Tired' + nm + '? Rest is productive too! If you must write, I can draft a document for you so you only have to edit it!', ['Write a to-do list', 'Inspire me']], stressed: ['Take one slow breath' + nm + '. Then let us shrink the problem: write down the three things on your mind and I will help you order them!', ['Write a checklist', 'Inspire me']], anxious: ['That sounds hard' + nm + '. One thing at a time: want me to turn what is on your mind into a small checklist?', ['Write a checklist']], happy: ['That is wonderful' + nm + '! Let us use the good mood: shall we make something fun, like a new style?', ['Create a rainbow pill style', 'Tell me a joke']], excited: ['Ooh, I love that energy' + nm + '! What are we making?', ['Create a glossy gold style', 'Write a project plan']], lonely: ['You are not alone' + nm + ', I am right here! I am a small program, but I enjoy the company. Want to chat, or play a riddle?', ['Give me a riddle', 'Tell me a joke']], angry: ['That sounds frustrating' + nm + '. Let it out, then try this: write what annoyed you in a note, and delete it afterwards!', ['Inspire me']], sleepy: ['Sleepy' + nm + '? A short walk and a glass of water work wonders!', ['Inspire me']], nervous: ['Nerves mean it matters' + nm + '! Do you want help preparing? I can write a checklist or a plan!', ['Write a checklist']], proud: ['You should be proud' + nm + '! Tell me what you did!', []], overwhelmed: ['Overwhelmed' + nm + '? Let us make the pile smaller: I can turn it into a checklist or a plan with small steps!', ['Write a checklist', 'Write a plan']] };
-            const r = R[f]; return { md: r[0], actions: r[1].map((x) => ({ kind: 'ask', label: x, icon: 'sparkle', text: x })) };
-        }""")
-        js(r"""if ((m = CHAT_RE.fav.exec(t))) { const w = m[1].toLowerCase().replace('colour', 'color'); const L = { color: 'My favorite color is ++C}cyan++, obviously! It is the color of my fur-trimmed scarf!', food: 'Salmon and honey, in that order! What is yours?', language: 'I like JavaScript, because it runs right in the chat, and Python, because it reads like a friendly note!', animal: 'Bears, naturally! Second place goes to otters!', style: 'The Gel Bubble chip `#C#text#`! It is where I started, and it looks great on every page!', chip: 'Gel Bubble! #C#Bubble# is a classic!', number: 'Seven! It always feels lucky!', season: 'Autumn! Cozy notes, warm drinks and falling leaves!' }; return { md: L[w] || 'I do not have a favorite there yet!', actions: [] }; }""")
+            return {"md": "#C#" + QUOTES[rnd(QUOTES.length)] + "#", "actions": [{"kind": "ask", "label": "Another one", "icon": "sparkle", "text": "Inspire me"}]}
+        if (m := CHAT_RE.feel.exec(t)):
+            const f = m[1].toLowerCase()
+            const who = mem.get("name", "")
+            const nm = ", " + who if who else ""
+            const R = {"bored": ["Bored" + nm + "? Let us fix that! I can tell you a joke, give you a riddle, or you can invent a brand new Keydown style with me!", ["Tell me a joke", "Give me a riddle", "Create a neon pink pill style"]], "sad": ["I am sorry you feel sad" + nm + ". I am only a small bear program, but I am here! Maybe a tiny win helps: write one sentence in a note, or hear something kind?", ["Inspire me", "Tell me a joke"]], "tired": ["Tired" + nm + "? Rest is productive too! If you must write, I can draft a document for you so you only have to edit it!", ["Write a to-do list", "Inspire me"]], "stressed": ["Take one slow breath" + nm + ". Then let us shrink the problem: write down the three things on your mind and I will help you order them!", ["Write a checklist", "Inspire me"]], "anxious": ["That sounds hard" + nm + ". One thing at a time: want me to turn what is on your mind into a small checklist?", ["Write a checklist"]], "happy": ["That is wonderful" + nm + "! Let us use the good mood: shall we make something fun, like a new style?", ["Create a rainbow pill style", "Tell me a joke"]], "excited": ["Ooh, I love that energy" + nm + "! What are we making?", ["Create a glossy gold style", "Write a project plan"]], "lonely": ["You are not alone" + nm + ", I am right here! I am a small program, but I enjoy the company. Want to chat, or play a riddle?", ["Give me a riddle", "Tell me a joke"]], "angry": ["That sounds frustrating" + nm + ". Let it out, then try this: write what annoyed you in a note, and delete it afterwards!", ["Inspire me"]], "sleepy": ["Sleepy" + nm + "? A short walk and a glass of water work wonders!", ["Inspire me"]], "nervous": ["Nerves mean it matters" + nm + "! Do you want help preparing? I can write a checklist or a plan!", ["Write a checklist"]], "proud": ["You should be proud" + nm + "! Tell me what you did!", []], "overwhelmed": ["Overwhelmed" + nm + "? Let us make the pile smaller: I can turn it into a checklist or a plan with small steps!", ["Write a checklist", "Write a plan"]]}
+            const r = R[f]
+            return {"md": r[0], "actions": r[1].map(lambda x: {"kind": "ask", "label": x, "icon": "sparkle", "text": x})}
+        if (m := CHAT_RE.fav.exec(t)):
+            const w = m[1].toLowerCase().replace("colour", "color")
+            const L = {"color": "My favorite color is ++C}cyan++, obviously! It is the color of my fur-trimmed scarf!", "food": "Salmon and honey, in that order! What is yours?", "language": "I like JavaScript, because it runs right in the chat, and Python, because it reads like a friendly note!", "animal": "Bears, naturally! Second place goes to otters!", "style": "The Gel Bubble chip `#C#text#`! It is where I started, and it looks great on every page!", "chip": "Gel Bubble! #C#Bubble# is a classic!", "number": "Seven! It always feels lucky!", "season": "Autumn! Cozy notes, warm drinks and falling leaves!"}
+            return {"md": L[w] or "I do not have a favorite there yet!", "actions": []}
         if CHAT_RE.can.test(t):
             return {"md": "Here is what I can do:\n\n- ++C}Write documents++: plans, notes, letters, guides and 40+ more kinds\n- ++C}Make Keydown styles++: describe one (\"a glossy red pill\") and I build a real `@style` for you with a live preview\n- ++C}Write code++: JavaScript, Python, HTML and CSS from a shelf of patterns I know well, some you can run right here\n- ++C}Answer questions++ about Keydown and the Radii Office apps, plus a checked shelf of facts\n- ++C}Summarize++ your page or a pasted text\n- ++C}Chat++: jokes, riddles, dice, quotes, and I remember your name if you tell me\n\n-# I am a small program, not a giant neural network: when I do not know something I say so instead of guessing!", "actions": [{"kind": "ask", "label": "Make me a style", "icon": "sparkle", "text": "Create a glossy red pill style"}, {"kind": "ask", "label": "Write some code", "icon": "file", "text": "Write a debounce function"}, {"kind": "ask", "label": "Tell me a joke", "icon": "sparkle", "text": "Tell me a joke"}]}
         if CHAT_RE.how.test(t):
@@ -449,27 +466,27 @@ def _cb3f81_1(root):
         if not t:
             return None
         # the built-in newer styles are answered from the shelf, not designed from scratch
-        if regex("\\b(bingo|liquid pool|dual.?edge|lens chips?|game chips?|sea.?glass|gel cling|milky|milk gel|lacquer|papercut|prism capsule|jelly bubble)\\b", "i").test(t) and (not regex("\\b(called|custom|my own|own style)\\b", "i").test(t)):
+        if regex(r"\b(bingo|liquid pool|dual.?edge|lens chips?|game chips?|sea.?glass|gel cling|milky|milk gel|lacquer|papercut|prism capsule|jelly bubble)\b", "i").test(t) and not regex(r"\b(called|custom|my own|own style)\b", "i").test(t):
             return None
-        asking = regex("^\\s*(how|what|where|why|which|who|does|is|are|do|can i|could i|should i)\\b", "i").test(t) and (not regex("\\b(new|custom|my own|own style)\\b", "i").test(t))
-        docWord = regex("\\b(document|essay|letter|report|plan|readme|article|blog|guide|notes|summary|proposal|resume|email|newsletter)\\b", "i").test(t) and (not regex("\\b(function|script|snippet|program|algorithm|regex|code)\\b", "i").test(t))
-        kdTalk = docWord or (regex("\\b(keydown|gel|highlighter|syntax|chip styles?)\\b", "i").test(t) and (not regex("\\b(css|javascript|python|html|js)\\b", "i").test(t)))
-        if (regex("^\\/style\\b", "i").test(t) or (STYLE_RE.test(t) and (not asking))) or ((((lastStyle and STYLE_TWEAK.test(t)) and (t.split(regex("\\s+", "")).length < 9)) and regex("\\b(it|style|chip|pill|that|this|color|border|glow|shadow)\\b", "i").test(t)) and (not CODE_RE.test(t))):
+        asking = regex(r"^\s*(how|what|where|why|which|who|does|is|are|do|can i|could i|should i)\b", "i").test(t) and not regex(r"\b(new|custom|my own|own style)\b", "i").test(t)
+        docWord = regex(r"\b(document|essay|letter|report|plan|readme|article|blog|guide|notes|summary|proposal|resume|email|newsletter)\b", "i").test(t) and not regex(r"\b(function|script|snippet|program|algorithm|regex|code)\b", "i").test(t)
+        kdTalk = docWord or regex(r"\b(keydown|gel|highlighter|syntax|chip styles?)\b", "i").test(t) and not regex(r"\b(css|javascript|python|html|js)\b", "i").test(t)
+        if regex(r"^\/style\b", "i").test(t) or STYLE_RE.test(t) and not asking or lastStyle and STYLE_TWEAK.test(t) and t.split(regex(r"\s+", "")).length < 9 and regex(r"\b(it|style|chip|pill|that|this|color|border|glow|shadow)\b", "i").test(t) and not CODE_RE.test(t):
             return "style"
-        if ((regex("^\\/code\\b", "i").test(t) or (CODE_RE.test(t) and (not kdTalk))) or (((not kdTalk) and codeMatch(t)) and regex("\\b(write|make|create|show|give|build|how|example|code)\\b", "i").test(t))) or (lastCode and regex("^\\s*(now |and |also |what about |show it |do it |same |write it |try it )?(in |with |using |as )?(python|py|javascript|js|html)( too| please| instead)?\\s*[?!.]*$", "i").test(t)):
-            if codeMatch(t) or (lastCode and regex("^\\s*(now |and |also |what about |show it |do it |same |write it |try it )?(in |with |using |as )?(python|py|javascript|js|html)", "i").test(t)):
+        if regex(r"^\/code\b", "i").test(t) or CODE_RE.test(t) and not kdTalk or not kdTalk and codeMatch(t) and regex(r"\b(write|make|create|show|give|build|how|example|code)\b", "i").test(t) or lastCode and regex(r"^\s*(now |and |also |what about |show it |do it |same |write it |try it )?(in |with |using |as )?(python|py|javascript|js|html)( too| please| instead)?\s*[?!.]*$", "i").test(t):
+            if codeMatch(t) or lastCode and regex(r"^\s*(now |and |also |what about |show it |do it |same |write it |try it )?(in |with |using |as )?(python|py|javascript|js|html)", "i").test(t):
                 return "code"
-            return "code" if regex("\\b(function|code|script|snippet|program|algorithm|regex|loop|javascript|python|js|html|css|sql|array|class)\\b", "i").test(t) else None
+            return "code" if regex(r"\b(function|code|script|snippet|program|algorithm|regex|loop|javascript|python|js|html|css|sql|array|class)\b", "i").test(t) else None
         forin k in CHAT_RE:
             if CHAT_RE[k].test(t):
-                if (k == "name") and regex("\\?\\s*$", "").test(t):
+                if k == "name" and regex(r"\?\s*$", "").test(t):
                     continue
-                if ((k == "riddle") and regex("\\bpuzzle\\b", "").test(t)) and regex("\\b(jigsaw|sudoku|crossword)\\b", "").test(t):
+                if k == "riddle" and regex(r"\bpuzzle\b", "").test(t) and regex(r"\b(jigsaw|sudoku|crossword)\b", "").test(t):
                     continue
                 return "chat"
-        if lastChat and regex("^\\s*(another|again|one more|more|next|haha|lol)\\b[\\s!?.]*$", "i").test(t):
+        if lastChat and regex(r"^\s*(another|again|one more|more|next|haha|lol)\b[\s!?.]*$", "i").test(t):
             return "chat"
         return None
     codeTitles = lambda: CODE.map(lambda c: c.title)
     root.LibSkills = {"shelf": CODE, "addPattern": lambda o: CODE.push(o), "codeTitles": codeTitles, "intent": intent, "style": style, "code": code, "chat": chat, "parseStyle": parseStyle, "buildStyle": buildStyle, "codeCount": lambda: CODE.length, "remember": lambda: {"name": mem.get("name", ""), "notes": mem.get("notes", [])}}
-_cb3f81_1(window if ((typeof(window)) != "undefined") else globalThis)
+fn_root_3f81(window if typeof(window) != "undefined" else globalThis)

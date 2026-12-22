@@ -6,10 +6,10 @@
   if (!P) {
     return;
   }
-  function _cbdp2j_1(id) {
+  function fn_id(id) {
     return document.getElementById(id);
   }
-  $ = _cbdp2j_1;
+  $ = fn_id;
   function el(t, c, h) {
     var e = document.createElement(t);
     if (c) {
@@ -23,14 +23,14 @@
   function V(n) {
     let p;
     p = window.PHV_ALL && window.PHV_ALL[n];
-    return (("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + ((p || "")))) + "</svg>";
+    return ("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + ((p || ""))) + "</svg>";
   }
   function G(d) {
-    return (("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"><path d=\"" + d)) + "\"/></svg>";
+    return ("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"><path d=\"" + d) + "\"/></svg>";
   }
   top = $("top");
   bar = $("bar");
-  if (((!top)) || ((!bar))) {
+  if ((!top) || (!bar)) {
     return;
   }
   st = {auto: true, target: "layer", tc: true, snap: true, ws: "essentials"};
@@ -53,13 +53,13 @@
   opts = el("div", "opts");
   opts.id = "opts";
   function chk(id, label, on) {
-    return (((((((((("<label class=\"oc\"><input type=\"checkbox\" id=\"" + id)) + "\"")) + ((on ? " checked" : "")))) + "><span class=\"cbx2\"></span>")) + label)) + "</label>";
+    return ((((("<label class=\"oc\"><input type=\"checkbox\" id=\"" + id) + "\"") + ((on ? " checked" : ""))) + "><span class=\"cbx2\"></span>") + label) + "</label>";
   }
   AL = [["l", "M5 4v16M9 8h10M9 14h6", "Align left"], ["c", "M12 4v16M6 8h12M8 14h8", "Align horizontal centers"], ["r", "M19 4v16M5 8h10M9 14h6", "Align right"], ["t", "M4 5h16M8 9v10M14 9v6", "Align top"], ["m", "M4 12h16M8 6v12M14 8v8", "Align vertical centers"], ["b", "M4 19h16M8 5v10M14 9v6", "Align bottom"]];
-  function _cbdp2j_2(a) {
-    return (((((((((("<button type=\"button\" data-a=\"" + a[0])) + "\" title=\"")) + a[2])) + "\">")) + G(a[1]))) + "</button>";
+  function map_a(a) {
+    return ((((("<button type=\"button\" data-a=\"" + a[0]) + "\" title=\"") + a[2]) + "\">") + G(a[1])) + "</button>";
   }
-  opts.innerHTML = (((((((((((((((((((((((("<span class=\"otool\" id=\"otool\">" + V("move"))) + "</span><i class=\"osep\"></i>")) + chk("oauto", "Auto-Select", st.auto))) + "<label class=\"osel\"><select id=\"otarget\"><option value=\"layer\">Layer</option><option value=\"group\">Group</option></select></label>")) + chk("otc", "Show Transform Controls", st.tc))) + chk("osnap", "Snap", st.snap))) + "<button type=\"button\" class=\"snapset\" id=\"osnapset\" title=\"Snap settings: edge lines, symmetric, parallel, grid and more\" aria-label=\"Snap settings\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M4 7h10M18 7h2M4 17h2M10 17h10\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"8\" cy=\"17\" r=\"2\"/></svg></button><i class=\"osep\"></i><div class=\"oal\">")) + AL.map(_cbdp2j_2).join(""))) + "</div><i class=\"osep\"></i><div class=\"oal\"><button type=\"button\" data-d=\"x\" title=\"Distribute horizontally\">")) + G("M4 5v14M20 5v14M12 8v8"))) + "</button><button type=\"button\" data-d=\"y\" title=\"Distribute vertically\">")) + G("M5 4h14M5 20h14M8 12h8"))) + "</button></div><span class=\"osp\"></span><label class=\"osel ws\"><select id=\"ows\" title=\"Workspace\"><option value=\"essentials\">Essentials</option><option value=\"minimal\">Minimal</option><option value=\"focus\">Focus</option></select></label>";
+  opts.innerHTML = (((((((((((("<span class=\"otool\" id=\"otool\">" + V("move")) + "</span><i class=\"osep\"></i>") + chk("oauto", "Auto-Select", st.auto)) + "<label class=\"osel\"><select id=\"otarget\"><option value=\"layer\">Layer</option><option value=\"group\">Group</option></select></label>") + chk("otc", "Show Transform Controls", st.tc)) + chk("osnap", "Snap", st.snap)) + "<button type=\"button\" class=\"snapset\" id=\"osnapset\" title=\"Snap settings: edge lines, symmetric, parallel, grid and more\" aria-label=\"Snap settings\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M4 7h10M18 7h2M4 17h2M10 17h10\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"8\" cy=\"17\" r=\"2\"/></svg></button><i class=\"osep\"></i><div class=\"oal\">") + AL.map(map_a).join("")) + "</div><i class=\"osep\"></i><div class=\"oal\"><button type=\"button\" data-d=\"x\" title=\"Distribute horizontally\">") + G("M4 5v14M20 5v14M12 8v8")) + "</button><button type=\"button\" data-d=\"y\" title=\"Distribute vertically\">") + G("M5 4h14M5 20h14M8 12h8")) + "</button></div><span class=\"osp\"></span><label class=\"osel ws\"><select id=\"ows\" title=\"Workspace\"><option value=\"essentials\">Essentials</option><option value=\"minimal\">Minimal</option><option value=\"focus\">Focus</option></select></label>";
   top.parentNode.insertBefore(opts, bar);
   function apply() {
     document.body.classList.toggle("noauto", (!st.auto));
@@ -79,99 +79,99 @@
     $("otc").checked = st.tc;
     $("osnap").checked = st.snap;
   }
-  function _cbdp2j_3(e) {
+  function fn_e(e) {
     st.auto = e.target.checked;
     save();
     apply();
   }
-  opts.querySelector("#oauto").onchange = _cbdp2j_3;
-  function _cbdp2j_4(e) {
+  opts.querySelector("#oauto").onchange = fn_e;
+  function fn_e_2(e) {
     st.tc = e.target.checked;
     save();
     apply();
   }
-  opts.querySelector("#otc").onchange = _cbdp2j_4;
-  function _cbdp2j_5(e) {
+  opts.querySelector("#otc").onchange = fn_e_2;
+  function fn_e_3(e) {
     e.stopPropagation();
     if (window.PallyPen && PallyPen.snapSettings) {
       PallyPen.snapSettings(e.currentTarget);
     }
   }
-  opts.querySelector("#osnapset").onclick = _cbdp2j_5;
-  function _cbdp2j_6(e) {
+  opts.querySelector("#osnapset").onclick = fn_e_3;
+  function fn_e_4(e) {
     st.snap = e.target.checked;
     save();
     apply();
   }
-  opts.querySelector("#osnap").onchange = _cbdp2j_6;
-  function _cbdp2j_7(e) {
+  opts.querySelector("#osnap").onchange = fn_e_4;
+  function fn_e_5(e) {
     st.target = e.target.value;
     save();
   }
-  opts.querySelector("#otarget").onchange = _cbdp2j_7;
-  function _cbdp2j_8(e) {
+  opts.querySelector("#otarget").onchange = fn_e_5;
+  function fn_e_6(e) {
     st.ws = e.target.value;
     save();
     apply();
-    function _cbdp2j_9() {
+    function later() {
       P.fit && P.fit();
     }
-    setTimeout(_cbdp2j_9, 380);
+    setTimeout(later, 380);
   }
-  opts.querySelector("#ows").onchange = _cbdp2j_8;
-  function _cbdp2j_10(b) {
-    function _cbdp2j_11() {
+  opts.querySelector("#ows").onchange = fn_e_6;
+  function each_b(b) {
+    function fn() {
       if (window.PallyInspector) {
         PallyInspector.align(b.dataset.a);
       }
     }
-    b.onclick = _cbdp2j_11;
+    b.onclick = fn;
   }
-  opts.querySelectorAll("[data-a]").forEach(_cbdp2j_10);
-  function _cbdp2j_12(b) {
-    function _cbdp2j_13() {
+  opts.querySelectorAll("[data-a]").forEach(each_b);
+  function each_b_2(b) {
+    function fn_2() {
       if (window.PallyTools && PallyTools.distribute) {
         PallyTools.distribute(b.dataset.d);
       }
     }
-    b.onclick = _cbdp2j_13;
+    b.onclick = fn_2;
   }
-  opts.querySelectorAll("[data-d]").forEach(_cbdp2j_12);
-  function _cbdp2j_14(e) {
+  opts.querySelectorAll("[data-d]").forEach(each_b_2);
+  function on_pointerdown(e) {
     let n;
     n = e.target.closest && e.target.closest("#els .el");
     if (!n) {
       return;
     }
-    if (((!st.auto)) && ((P.sel().indexOf(n.dataset.id) < 0))) {
+    if ((!st.auto) && (P.sel().indexOf(n.dataset.id) < 0)) {
       e.stopPropagation();
       e.preventDefault();
       return;
     }
     if (st.target === "group") {
-      function _cbdp2j_15() {
+      function later_2() {
         let d, p, hit;
-        function _cbdp2j_16(x) {
+        function keep_x(x) {
           return x.id === n.dataset.id;
         }
         d = P.doc();
         p = d.pages[d.cur];
-        hit = p.els.filter(_cbdp2j_16)[0];
+        hit = p.els.filter(keep_x)[0];
         if (hit && hit.g) {
-          function _cbdp2j_17(x) {
+          function keep_x_2(x) {
             return x.g === hit.g;
           }
-          function _cbdp2j_18(x) {
+          function map_x(x) {
             return x.id;
           }
-          P.select(p.els.filter(_cbdp2j_17).map(_cbdp2j_18));
+          P.select(p.els.filter(keep_x_2).map(map_x));
         }
       }
-      setTimeout(_cbdp2j_15, 0);
+      setTimeout(later_2, 0);
     }
   }
-  document.addEventListener("pointerdown", _cbdp2j_14, true);
-  function _cbdp2j_19() {
+  document.addEventListener("pointerdown", on_pointerdown, true);
+  function every() {
     let t, o;
     t = window.PallyTools && document.querySelector("#rail [data-tool].on");
     o = $("otool");
@@ -183,7 +183,7 @@
       }
     }
   }
-  setInterval(_cbdp2j_19, 250);
+  setInterval(every, 250);
   zi = document.querySelector(".zinfo");
   units = "px";
   try {
@@ -197,12 +197,12 @@
   if (zi) {
     var us = el("select", "ounits");
     us.title = "Units";
-    function _cbdp2j_20(k) {
-      return (((((("<option" + ((((k === units)) ? " selected" : "")))) + ">")) + k)) + "</option>";
+    function map_k(k) {
+      return ((("<option" + (((k === units) ? " selected" : ""))) + ">") + k) + "</option>";
     }
-    us.innerHTML = Object.keys(UN).map(_cbdp2j_20).join("");
+    us.innerHTML = Object.keys(UN).map(map_k).join("");
     zi.parentNode.insertBefore(us, zi);
-    function _cbdp2j_21() {
+    function fn_3() {
       units = us.value;
       try {
         localStorage.setItem("pally_units", units);
@@ -213,22 +213,22 @@
       }
       paint();
     }
-    us.onchange = _cbdp2j_21;
-    function _cbdp2j_22() {
+    us.onchange = fn_3;
+    function fn_4() {
       let d, p, k, f;
       d = P.doc();
       p = d.pages[d.cur];
       if (!p) {
         return;
       }
-      function _cbdp2j_23(v) {
-        return ((units === "px")) ? Math.round(v) : ((v / k)).toFixed((((units === "in")) ? 2 : 1));
+      function fn_v(v) {
+        return (units === "px") ? Math.round(v) : ((v / k)).toFixed(((units === "in") ? 2 : 1));
       }
       k = UN[units];
-      f = _cbdp2j_23;
-      zi.textContent = p.wb ? "Whiteboard · endless canvas" : ((((((((((((((((((f(p.w) + " × ")) + f(p.h))) + " ")) + units)) + " · RGB Color · 8 bit · ")) + ((p.sl ? "Slide " : "Page ")))) + ((d.cur + 1)))) + " of ")) + d.pages.length));
+      f = fn_v;
+      zi.textContent = p.wb ? "Whiteboard · endless canvas" : (((((((((f(p.w) + " × ") + f(p.h)) + " ") + units) + " · RGB Color · 8 bit · ") + ((p.sl ? "Slide " : "Page "))) + ((d.cur + 1))) + " of ") + d.pages.length);
     }
-    var paint = _cbdp2j_22;
+    var paint = fn_4;
     setInterval(paint, 400);
     paint();
   }

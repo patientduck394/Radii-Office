@@ -38,22 +38,22 @@ def getSvgShapeMarkup(shapeType, fillHex, strokeCss, strokeW, radius, inner):
     darkTone = adjustColorBrightness(fillHex, -35)
     lightTone = adjustColorBrightness(fillHex, 35)
     gradId = f"grad-{Math.random().toString(36).substr(2, 9)}"
-    sw = 2 if ((strokeW == undefined) or (strokeW is null)) else strokeW
+    sw = 2 if strokeW == undefined or strokeW is null else strokeW
     # Corner radii: {rx, ry} object for per-axis control, scalar for legacy linked!
     let rx
     let ry
-    if radius and ((typeof(radius)) == "object"):
+    if radius and typeof(radius) == "object":
         const c48 = lambda v: Math.max(0, Math.min(48, v))
         rx = c48(radius.rx)
         ry = c48(radius.ry)
     else:
-        const polyDefault = 0 if ((((shapeType == "triangle") or (shapeType == "star")) or (shapeType == "hexagon")) or (shapeType == "diamond")) else 4
-        const r = (20 if (shapeType == "rounded") else (48 if (shapeType == "chip") else polyDefault)) if ((radius == undefined) or (radius is null)) else Math.max(0, Math.min(48, radius))
+        const polyDefault = 0 if shapeType == "triangle" or shapeType == "star" or shapeType == "hexagon" or shapeType == "diamond" else 4
+        const r = (20 if shapeType == "rounded" else (48 if shapeType == "chip" else polyDefault)) if radius == undefined or radius is null else Math.max(0, Math.min(48, radius))
         rx = ry = r
     # Classic inverted-alpha inset shadow filter!
     innerDef = ""
     innerAttr = ""
-    if (inner and (inner.blur >= 0)) and (((inner.blur > 0) or (inner.dx != 0)) or (inner.dy != 0)):
+    if inner and inner.blur >= 0 and (inner.blur > 0 or inner.dx != 0 or inner.dy != 0):
         const ic = parseColorComponents(inner.color) or {"r": 0, "g": 0, "b": 0, "a": 0.45}
         innerDef = f"\n                <filter id=\"inner-{gradId}\" x=\"-40%\" y=\"-40%\" width=\"180%\" height=\"180%\">\n                    <feComponentTransfer in=\"SourceAlpha\" result=\"solidAlpha\">\n                        <feFuncA type=\"linear\" slope=\"50\" intercept=\"0\" />\n                    </feComponentTransfer>\n                    <feComponentTransfer in=\"solidAlpha\" result=\"invAlpha\">\n                        <feFuncA type=\"table\" tableValues=\"1 0\" />\n                    </feComponentTransfer>\n                    <feGaussianBlur in=\"invAlpha\" stdDeviation=\"{inner.blur}\" result=\"soft\" />\n                    <feOffset in=\"soft\" dx=\"{inner.dx}\" dy=\"{inner.dy}\" result=\"placed\" />\n                    <feFlood flood-color=\"rgb({ic.r}, {ic.g}, {ic.b})\" flood-opacity=\"{ic.a}\" result=\"tint\" />\n                    <feComposite in=\"tint\" in2=\"placed\" operator=\"in\" result=\"shade\" />\n                    <feComposite in=\"shade\" in2=\"solidAlpha\" operator=\"in\" result=\"clipped\" />\n                    <feMerge>\n                        <feMergeNode in=\"SourceGraphic\" />\n                        <feMergeNode in=\"clipped\" />\n                    </feMerge>\n                </filter>"
         innerAttr = f" filter=\"url(#inner-{gradId})\""
@@ -115,11 +115,11 @@ def getSvgShapeMarkup(shapeType, fillHex, strokeCss, strokeW, radius, inner):
         default:
             return ""
     # Roundable rect-based shapes obey the live corner radii!
-    if (shapeType == "rect") or (shapeType == "rounded"):
-        pathD = pathD.replace(regex("rx=\"[^\"]*\"", ""), f"rx=\"{rx}\" ry=\"{ry}\"")
+    if shapeType == "rect" or shapeType == "rounded":
+        pathD = pathD.replace(regex(r'rx="[^"]*"', ""), f"rx=\"{rx}\" ry=\"{ry}\"")
     # Roundable polygons get real curved corners (sharp when radii are 0)!
-    if (((shapeType == "triangle") or (shapeType == "star")) or (shapeType == "hexagon")) or (shapeType == "diamond"):
-        const pts = (pathD.match(regex("points=\"([^\"]*)\"", "")) or [])[1] or ""
+    if shapeType == "triangle" or shapeType == "star" or shapeType == "hexagon" or shapeType == "diamond":
+        const pts = (pathD.match(regex(r'points="([^"]*)"', "")) or [])[1] or ""
         const rounded = roundedPolyPath(pts, rx, ry)
         if rounded:
             pathD = f"<path d=\"{rounded}\" />"
@@ -158,47 +158,46 @@ def redo():
     renderThumbnails()
     renderActiveSlide()
 def parseColorComponents(color):
-    if (typeof(color)) != "string":
+    if typeof(color) != "string":
         return None
     c = color.trim().toLowerCase()
     # Hex: #rgb, #rrggbb, #rrggbbaa!
-    m = regex("^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$", "").exec(c)
+    m = regex(r"^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$", "").exec(c)
     if m:
         let h = m[1]
-        if (h.length == 3) or (h.length == 4):
+        if h.length == 3 or h.length == 4:
             h = h.split("").map(lambda ch: ch + ch).join("")
         const r = parseInt(h.slice(0, 2), 16)
         const g = parseInt(h.slice(2, 4), 16)
         const b = parseInt(h.slice(4, 6), 16)
-        const a = (Math.round((parseInt(h.slice(6, 8), 16) / 255) * 100) / 100) if (h.length == 8) else 1
+        const a = Math.round(parseInt(h.slice(6, 8), 16) / 255 * 100) / 100 if h.length == 8 else 1
         return {"r": r, "g": g, "b": b, "a": a}
     # rgb() / rgba() — numbers or percentages!
-    m = regex("^rgba?\\(\\s*([^)]+)\\)$", "").exec(c)
+    m = regex(r"^rgba?\(\s*([^)]+)\)$", "").exec(c)
     if m:
         const parts = m[1].split(",").map(lambda s: s.trim())
-        if (parts.length < 3) or (parts.length > 4):
+        if parts.length < 3 or parts.length > 4:
             return None
-        @arrow
-        def _cb80dm_1(v, max):
+        def fn_v(v, max):
             if v.endsWith("%"):
-                return Math.round((parseFloat(v) / 100) * max)
+                return Math.round(parseFloat(v) / 100 * max)
             return Math.round(parseFloat(v))
-        const num = _cb80dm_1
+        const num = fn_v
         const r = num(parts[0], 255)
         const g = num(parts[1], 255)
         const b = num(parts[2], 255)
         let a = 1
         if parts.length == 4:
             const av = parts[3]
-            a = (parseFloat(av) / 100) if av.endsWith("%") else parseFloat(av)
+            a = parseFloat(av) / 100 if av.endsWith("%") else parseFloat(av)
         if [r, g, b, a].some(lambda v: isNaN(v)):
             return None
         return {"r": Math.max(0, Math.min(255, r)), "g": Math.max(0, Math.min(255, g)), "b": Math.max(0, Math.min(255, b)), "a": Math.max(0, Math.min(1, Math.round(a * 100) / 100))}
     # hsv() / hsva() — h: 0-360, s/v: percents, a: number or percent!
-    m = regex("^hsva?\\(\\s*([^)]+)\\)$", "").exec(c)
+    m = regex(r"^hsva?\(\s*([^)]+)\)$", "").exec(c)
     if m:
         const parts = m[1].split(",").map(lambda s: s.trim())
-        if (parts.length < 3) or (parts.length > 4):
+        if parts.length < 3 or parts.length > 4:
             return None
         const pct = lambda v: parseFloat(v) if v.endsWith("%") else parseFloat(v)
         let h = parseFloat(parts[0])
@@ -207,10 +206,10 @@ def parseColorComponents(color):
         let a = 1
         if parts.length == 4:
             const av = parts[3]
-            a = (parseFloat(av) / 100) if av.endsWith("%") else parseFloat(av)
+            a = parseFloat(av) / 100 if av.endsWith("%") else parseFloat(av)
         if [h, s, v, a].some(lambda x: isNaN(x)):
             return None
-        h = ((h % 360) + 360) % 360
+        h = (h % 360 + 360) % 360
         s = Math.max(0, Math.min(100, s))
         v = Math.max(0, Math.min(100, v))
         a = Math.max(0, Math.min(1, Math.round(a * 100) / 100))
@@ -231,20 +230,20 @@ def rgbToHsv(r, g, b):
     h = 0
     if d != 0:
         if max == r:
-            h = 60 * (((g - b) / d) % 6)
+            h = 60 * ((g - b) / d % 6)
         elif max == g:
-            h = 60 * (((b - r) / d) + 2)
+            h = 60 * ((b - r) / d + 2)
         else:
-            h = 60 * (((r - g) / d) + 4)
+            h = 60 * ((r - g) / d + 4)
     if h < 0:
         h += 360
-    s = 0 if (max == 0) else ((d / max) * 100)
+    s = 0 if max == 0 else d / max * 100
     return {"h": Math.round(h) % 360, "s": Math.round(s), "v": Math.round(max * 100)}
 def hsvToRgb(h, s, v):
     s /= 100
     v /= 100
     c = v * s
-    x = c * (1 - Math.abs(((h / 60) % 2) - 1))
+    x = c * (1 - Math.abs(h / 60 % 2 - 1))
     m = v - c
     rp = 0
     gp = 0
@@ -275,16 +274,16 @@ def hsvaString(s):
 # Stroke resolution: synced strokes derive from fill (legacy look),
 # independent strokes use the element's own color + width!
 def computeStrokeFor(el):
-    fill = (el and el.fillColor) or "#38bdf8"
-    width = el.strokeWidth if ((el and (el.strokeWidth != undefined)) and (el.strokeWidth is not null)) else 2
-    if (not el) or (el.strokeSync != False):
+    fill = el and el.fillColor or "#38bdf8"
+    width = el.strokeWidth if el and el.strokeWidth != undefined and el.strokeWidth is not null else 2
+    if not el or el.strokeSync != False:
         return {"css": None, "width": width}
     return {"css": el.strokeColor or adjustColorBrightness(fill, 35), "width": width}
 def syncedStrokePreview(fillHex):
     return adjustColorBrightness(fillHex or "#38bdf8", 35)
 # Corner rounding: rects, badges PLUS triangle, star, hexagon, diamond!
 def isRoundableShape(el):
-    return (not (not el)) and (((((((el.shapeType == "rect") or (el.shapeType == "rounded")) or (el.shapeType == "chip")) or (el.shapeType == "triangle")) or (el.shapeType == "star")) or (el.shapeType == "hexagon")) or (el.shapeType == "diamond"))
+    return not not el and (el.shapeType == "rect" or el.shapeType == "rounded" or el.shapeType == "chip" or el.shapeType == "triangle" or el.shapeType == "star" or el.shapeType == "hexagon" or el.shapeType == "diamond")
 def cornerRadiusFor(el):
     R = cornerRadiiFor(el)
     return R.rx if R else None
@@ -303,35 +302,33 @@ def cornerRadiiFor(el):
         return None
     clamp48 = lambda v: Math.max(0, Math.min(48, v))
     # Untouched Aero badges are true pills: round ends sized by the SHORT side!
-    unset = lambda v: (v == undefined) or (v is null)
-    if (((el.shapeType == "chip") and unset(el.cornerRadius)) and unset(el.cornerRx)) and unset(el.cornerRy):
+    unset = lambda v: v == undefined or v is null
+    if el.shapeType == "chip" and unset(el.cornerRadius) and unset(el.cornerRx) and unset(el.cornerRy):
         const w = el.width or 170
         const h = el.height or 48
-        return {"rx": clamp48((48 * h) / w), "ry": 48} if (w >= h) else {"rx": 48, "ry": clamp48((48 * w) / h)}
-    legacy = cornerDefaultFor(el.shapeType) if ((el.cornerRadius == undefined) or (el.cornerRadius is null)) else clamp48(el.cornerRadius)
-    rx = legacy if ((el.cornerRx == undefined) or (el.cornerRx is null)) else clamp48(el.cornerRx)
-    ry = legacy if ((el.cornerRy == undefined) or (el.cornerRy is null)) else clamp48(el.cornerRy)
+        return {"rx": clamp48(48 * h / w), "ry": 48} if w >= h else {"rx": 48, "ry": clamp48(48 * w / h)}
+    legacy = cornerDefaultFor(el.shapeType) if el.cornerRadius == undefined or el.cornerRadius is null else clamp48(el.cornerRadius)
+    rx = legacy if el.cornerRx == undefined or el.cornerRx is null else clamp48(el.cornerRx)
+    ry = legacy if el.cornerRy == undefined or el.cornerRy is null else clamp48(el.cornerRy)
     return {"rx": rx, "ry": ry}
 # Rounded polygon paths: chamfer every corner with quadratic curves!
 # Each axis auto-clamps to half the shortest edge so stars never invert!
 def roundedPolyPath(pointsStr, rx, ry):
-    nums = String(pointsStr or "").trim().split(regex("[\\s,]+", "")).map(Number)
-    if (nums.length < 6) or nums.some(lambda v: isNaN(v)):
+    nums = String(pointsStr or "").trim().split(regex(r"[\s,]+", "")).map(Number)
+    if nums.length < 6 or nums.some(lambda v: isNaN(v)):
         return None
     n = nums.length / 2
     minLen = Infinity
     cfor let i = 0; i < n; i += 1:
         const j = (i + 1) % n
-        minLen = Math.min(minLen, Math.hypot(nums[2 * j] - nums[2 * i], nums[(2 * j) + 1] - nums[(2 * i) + 1]))
-    rx = Math.min(rx, (minLen / 2) * 0.999)
-    ry = Math.min(ry, (minLen / 2) * 0.999)
-    if (not (rx > 0.01)) and (not (ry > 0.01)):
+        minLen = Math.min(minLen, Math.hypot(nums[2 * j] - nums[2 * i], nums[2 * j + 1] - nums[2 * i + 1]))
+    rx = Math.min(rx, minLen / 2 * 0.999)
+    ry = Math.min(ry, minLen / 2 * 0.999)
+    if not rx > 0.01 and not ry > 0.01:
         return None
-    @arrow
-    def _cb80dm_2(i):
-        k = ((i % n) + n) % n
-        return [nums[2 * k], nums[(2 * k) + 1]]
-    at = _cb80dm_2
+    def at(i):
+        k = (i % n + n) % n
+        return [nums[2 * k], nums[2 * k + 1]]
     d = ""
     cfor let i = 0; i < n; i += 1:
         const [x0, y0] = at(i - 1)
@@ -339,50 +336,50 @@ def roundedPolyPath(pointsStr, rx, ry):
         const [x2, y2] = at(i + 1)
         const l1 = Math.hypot(x1 - x0, y1 - y0)
         const l2 = Math.hypot(x2 - x1, y2 - y1)
-        if (l1 < 1e-6) or (l2 < 1e-6):
+        if l1 < 1e-6 or l2 < 1e-6:
             continue
-        const ax = x1 - (((x1 - x0) / l1) * rx)
-        const ay = y1 - (((y1 - y0) / l1) * rx)
-        const bx = x1 + (((x2 - x1) / l2) * ry)
-        const by = y1 + (((y2 - y1) / l2) * ry)
-        d += (((("M " if (d == "") else "L ") + ax.toFixed(2)) + ",") + ay.toFixed(2)) + " "
-        d += ((((((("Q " + x1) + ",") + y1) + " ") + bx.toFixed(2)) + ",") + by.toFixed(2)) + " "
+        const ax = x1 - (x1 - x0) / l1 * rx
+        const ay = y1 - (y1 - y0) / l1 * rx
+        const bx = x1 + (x2 - x1) / l2 * ry
+        const by = y1 + (y2 - y1) / l2 * ry
+        d += ("M " if d == "" else "L ") + ax.toFixed(2) + "," + ay.toFixed(2) + " "
+        d += "Q " + x1 + "," + y1 + " " + bx.toFixed(2) + "," + by.toFixed(2) + " "
     return d + "Z"
 # Inner shadow: normalized options or null when disabled!
 def defaultInnerShadow():
     return {"enabled": False, "blur": 6, "color": "rgba(0, 0, 0, 0.45)", "dx": 0, "dy": 2}
 def computeInnerFor(el):
     s = el and el.innerShadow
-    if (not s) or (s.enabled != True):
+    if not s or s.enabled != True:
         return None
-    return {"blur": Math.max(0, Math.min(20, s.blur if ((s.blur != undefined) and (s.blur is not null)) else 6)), "color": s.color or "rgba(0, 0, 0, 0.45)", "dx": Math.max(-12, Math.min(12, s.dx or 0)), "dy": Math.max(-12, Math.min(12, s.dy or 0))}
+    return {"blur": Math.max(0, Math.min(20, s.blur if s.blur != undefined and s.blur is not null else 6)), "color": s.color or "rgba(0, 0, 0, 0.45)", "dx": Math.max(-12, Math.min(12, s.dx or 0)), "dy": Math.max(-12, Math.min(12, s.dy or 0))}
 # Silhouette mask from the live shape geometry — drives shape-hugging frost!
 # Recolors the rendered markup to solid white for mask duty!
 def shapeMaskUrl(el):
     if not el:
         return None
     markup = getSvgShapeMarkup(el.shapeType, el.fillColor or "#38bdf8", None, 2, cornerRadiiFor(el), None)
-    if (not markup) or (markup.indexOf("<defs>") == (-1)):
+    if not markup or markup.indexOf("<defs>") == -1:
         return None
-    s = markup.replace(regex("<defs>[\\s\\S]*?<\\/defs>", ""), "")
-    s = s.replace(regex(" fill=\"url\\(#[^)]*\\)\"", "g"), " fill=\"#ffffff\"")
-    s = s.replace(regex(" stroke=\"[^\"]*\"", "g"), "")
-    s = s.replace(regex(" stroke-width=\"[^\"]*\"", "g"), "")
-    s = s.replace(regex(" filter=\"[^\"]*\"", "g"), "")
-    s = s.replace(regex(" opacity=\"[^\"]*\"", "g"), "")
+    s = markup.replace(regex(r"<defs>[\s\S]*?<\/defs>", ""), "")
+    s = s.replace(regex(r' fill="url\(#[^)]*\)"', "g"), " fill=\"#ffffff\"")
+    s = s.replace(regex(r' stroke="[^"]*"', "g"), "")
+    s = s.replace(regex(r' stroke-width="[^"]*"', "g"), "")
+    s = s.replace(regex(r' filter="[^"]*"', "g"), "")
+    s = s.replace(regex(r' opacity="[^"]*"', "g"), "")
     s = s.replace("<svg ", "<svg xmlns='http://www.w3.org/2000/svg' ")
     s = s.split("\"").join("'")
-    if (((s.indexOf("<rect") == (-1)) and (s.indexOf("<polygon") == (-1))) and (s.indexOf("<path") == (-1))) and (s.indexOf("<circle") == (-1)):
+    if s.indexOf("<rect") == -1 and s.indexOf("<polygon") == -1 and s.indexOf("<path") == -1 and s.indexOf("<circle") == -1:
         return None
-    return ("url(\"data:image/svg+xml," + encodeURIComponent(s)) + "\")"
+    return "url(\"data:image/svg+xml," + encodeURIComponent(s) + "\")"
 # Background blur: frosted glass clipped to the TRUE silhouette (0 = off)!
 # A dedicated frost layer sits behind the glyph so strokes stay razor sharp!
 def applyBgBlur(svgContainer, el):
-    if (not el) or (el.type != "shape"):
+    if not el or el.type != "shape":
         return
     glassBase = svgContainer.classList.contains("chip-glass")
     b = Math.max(0, Math.min(24, el.bgBlur)) if el.bgBlur else 0
-    if (not b) and (not glassBase):
+    if not b and not glassBase:
         return
     frost = document.createElement("div")
     frost.className = "frost-layer"
@@ -413,11 +410,10 @@ def adjustColorBrightness(color, percent):
     # Preserve translucency as rgba(); solid colors keep legacy hex output!
     if p.a < 1:
         return f"rgba({r}, {g}, {b}, {p.a})"
-    return "#" + (((0x1000000 + (r * 0x10000)) + (g * 0x100)) + b).toString(16).slice(1)
+    return "#" + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1)
 def playAeroClickSound(frequency=600, duration=0.08):
     try:
-        js(r"""const ctx = window.audioCtx || new (window.AudioContext || window.webkitAudioContext)();""")
-        declare ctx
+        const ctx = window.audioCtx or new (window.AudioContext or window.webkitAudioContext)()
         if not window.audioCtx:
             window.audioCtx = ctx
         if ctx.state == "suspended":
@@ -434,8 +430,7 @@ def playAeroClickSound(frequency=600, duration=0.08):
         osc.stop(ctx.currentTime + duration)
     except Exception as e:
         pass
-@arrow
-def _cb80dm_3():
+def on_domcontentloaded_80dm():
     renderThumbnails()
     renderActiveSlide()
     initTooltips()
@@ -443,8 +438,7 @@ def _cb80dm_3():
     dualBox = document.getElementById("dual-handles-box")
     if dualBox:
         dualBox.checked = layoutOpts.dualHandles
-    @arrow
-    def _cb80dm_4(e):
+    def on_keydown(e):
         if e.key == "F5":
             e.preventDefault()
             startPresentation()
@@ -455,28 +449,28 @@ def _cb80dm_3():
             closeRgbaPicker()
             closeFillPopup()
             exitPresentation()
-        elif (e.ctrlKey or e.metaKey) and (e.key.toLowerCase() == "z"):
+        elif (e.ctrlKey or e.metaKey) and e.key.toLowerCase() == "z":
             if e.shiftKey:
                 redo()
             else:
                 undo()
-        elif (e.ctrlKey or e.metaKey) and (e.key.toLowerCase() == "y"):
+        elif (e.ctrlKey or e.metaKey) and e.key.toLowerCase() == "y":
             redo()
-        elif (e.ctrlKey or e.metaKey) and (e.key.toLowerCase() == "s"):
+        elif (e.ctrlKey or e.metaKey) and e.key.toLowerCase() == "s":
             e.preventDefault()
             exportKaFile()
         elif e.key.indexOf("Arrow") == 0:
             # In presentation mode arrows flip slides; on canvas they nudge!
             const overlay = document.getElementById("presentation-overlay")
-            if overlay and (overlay.style.display != "none"):
+            if overlay and overlay.style.display != "none":
                 e.preventDefault()
-                if (e.key == "ArrowRight") or (e.key == "ArrowDown"):
+                if e.key == "ArrowRight" or e.key == "ArrowDown":
                     nextSlide()
-                elif (e.key == "ArrowLeft") or (e.key == "ArrowUp"):
+                elif e.key == "ArrowLeft" or e.key == "ArrowUp":
                     prevSlide()
-            elif activeElementId and (editingElementId is null):
+            elif activeElementId and editingElementId is null:
                 const t = e.target
-                const typing = t and (t.isContentEditable or regex("^(INPUT|TEXTAREA|SELECT)$", "").test(t.tagName))
+                const typing = t and (t.isContentEditable or regex(r"^(INPUT|TEXTAREA|SELECT)$", "").test(t.tagName))
                 if not typing:
                     const el = slides[activeSlideIndex].elements.find(lambda item: item.id == activeElementId)
                     if el:
@@ -485,7 +479,7 @@ def _cb80dm_3():
                         const step = 10 if e.shiftKey else 1
                         # Coalesce key-repeat into one undo step per second!
                         const now = Date.now()
-                        if ((not lastNudge) or (lastNudge.id != el.id)) or ((now - lastNudge.time) > 1000):
+                        if not lastNudge or lastNudge.id != el.id or now - lastNudge.time > 1000:
                             saveState()
                         lastNudge = {"id": el.id, "time": now}
                         if e.key == "ArrowLeft":
@@ -498,30 +492,27 @@ def _cb80dm_3():
                             el.top = el.top + step
                         renderActiveSlide()
                         renderThumbnails()
-        elif (((e.key == "Delete") or (e.key == "Backspace")) and activeElementId) and (editingElementId is null):
+        elif (e.key == "Delete" or e.key == "Backspace") and activeElementId and editingElementId is null:
             const t = e.target
-            const typing = t and (t.isContentEditable or regex("^(INPUT|TEXTAREA|SELECT)$", "").test(t.tagName))
+            const typing = t and (t.isContentEditable or regex(r"^(INPUT|TEXTAREA|SELECT)$", "").test(t.tagName))
             if not typing:
                 e.preventDefault()
                 deleteActiveElement()
-    document.addEventListener("keydown", _cb80dm_4)
-    @arrow
-    def _cb80dm_5(e):
+    document.addEventListener("keydown", on_keydown)
+    def on_mousemove(e):
         handleDrag(e)
         handleResize(e)
         handleCornerResize(e)
-    document.addEventListener("mousemove", _cb80dm_5)
-    @arrow
-    def _cb80dm_6():
+    document.addEventListener("mousemove", on_mousemove)
+    def on_mouseup():
         stopDrag()
         stopResize()
         stopCornerResize()
-    document.addEventListener("mouseup", _cb80dm_6)
-    @arrow
-    def _cb80dm_7(e):
+    document.addEventListener("mouseup", on_mouseup)
+    def on_click(e):
         isElement = e.target.closest(".slide-element")
-        isToolbar = ((e.target.closest(".slides-toolbar") or e.target.closest(".aero-sidebar")) or e.target.closest(".aero-palette-menu")) or e.target.closest("#os-top, #os-status, #os-backstage, .os-menu, .os-dlg-back, .am-pane, #amber-notes, .nv, [id^=\"nv-\"]")
-        if ((not isElement) and (not isToolbar)) and ((activeElementId is not null) or (editingElementId is not null)):
+        isToolbar = e.target.closest(".slides-toolbar") or e.target.closest(".aero-sidebar") or e.target.closest(".aero-palette-menu") or e.target.closest("#os-top, #os-status, #os-backstage, .os-menu, .os-dlg-back, .am-pane, #amber-notes, .nv, [id^=\"nv-\"]")
+        if not isElement and not isToolbar and (activeElementId is not null or editingElementId is not null):
             activeElementId = None
             editingElementId = None
             renderActiveSlide()
@@ -532,16 +523,15 @@ def _cb80dm_3():
         snapPopup = document.getElementById("snap-popup")
         if snapPopup:
             snapPopup.classList.remove("show")
-    document.addEventListener("click", _cb80dm_7)
-document.addEventListener("DOMContentLoaded", _cb80dm_3)
+    document.addEventListener("click", on_click)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_80dm)
 def initTooltips():
     tooltip = document.getElementById("aero-tooltip")
     if not tooltip:
         return
     # Delegated hovering: dynamically added buttons included!
     hoveredEl = None
-    @arrow
-    def _cb80dm_8(el):
+    def showFor(el):
         if el == hoveredEl:
             return
         hoveredEl = el
@@ -554,28 +544,24 @@ def initTooltips():
             return
         tooltip.innerText = text
         rect = el.getBoundingClientRect()
-        tooltip.style.left = (rect.left + 10) + "px"
-        tooltip.style.top = (rect.bottom + 8) + "px"
+        tooltip.style.left = rect.left + 10 + "px"
+        tooltip.style.top = rect.bottom + 8 + "px"
         tooltip.classList.add("show")
-    showFor = _cb80dm_8
-    @arrow
-    def _cb80dm_9(e):
-        el = e.target.closest("[data-tooltip]") if (e.target and e.target.closest) else None
+    def on_mouseover(e):
+        el = e.target.closest("[data-tooltip]") if e.target and e.target.closest else None
         showFor(el)
-    document.addEventListener("mouseover", _cb80dm_9)
-    @arrow
-    def _cb80dm_10(e):
-        el = e.target.closest("[data-tooltip]") if (e.target and e.target.closest) else None
-        if (el and (hoveredEl == el)) and ((not e.relatedTarget) or (not el.contains(e.relatedTarget))):
+    document.addEventListener("mouseover", on_mouseover)
+    def on_mouseout(e):
+        el = e.target.closest("[data-tooltip]") if e.target and e.target.closest else None
+        if el and hoveredEl == el and (not e.relatedTarget or not el.contains(e.relatedTarget)):
             hoveredEl = None
             tooltip.classList.remove("show")
-    document.addEventListener("mouseout", _cb80dm_10)
+    document.addEventListener("mouseout", on_mouseout)
     # Never leave a tooltip stranded after re-renders or drags!
-    @arrow
-    def _cb80dm_11():
+    def on_mousedown():
         hoveredEl = None
         tooltip.classList.remove("show")
-    document.addEventListener("mousedown", _cb80dm_11)
+    document.addEventListener("mousedown", on_mousedown)
 def handleCanvasContextMenu(e):
     e.preventDefault()
     playAeroClickSound(750, 0.1)
@@ -598,31 +584,28 @@ def renderThumbnails():
     # Virtual slide space: matches .slide-surface max 720x405 (16/9)!
     V_W = 720
     V_H = 405
-    @arrow
-    def _cb80dm_12(slide, idx):
+    def each_slide(slide, idx):
         thumb = document.createElement("div")
-        thumb.className = ("thumbnail-card " + String("active" if (idx == activeSlideIndex) else ""))
-        @arrow
-        def _cb80dm_13():
+        thumb.className = ("thumbnail-card " + String("active" if idx == activeSlideIndex else ""))
+        def fn():
             playAeroClickSound(500, 0.06)
             activeSlideIndex = idx
             activeElementId = None
             editingElementId = None
             renderThumbnails()
             renderActiveSlide()
-        thumb.onclick = _cb80dm_13
+        thumb.onclick = fn
         live = document.createElement("div")
         live.className = "thumbnail-live"
         live.style.background = slide.background
         sorted = [*slide.elements].sort(lambda a, b: (a.zIndex or 0) - (b.zIndex or 0))
-        @arrow
-        def _cb80dm_14(el):
+        def each_el(el):
             mini = document.createElement("div")
             mini.className = "thumbnail-live-el"
-            l = Math.max(-25, Math.min(100, ((el.left or 0) / V_W) * 100))
-            t = Math.max(-25, Math.min(100, ((el.top or 0) / V_H) * 100))
-            w = Math.max(2, ((el.width or 60) / V_W) * 100)
-            h = Math.max(3, ((el.height or 24) / V_H) * 100)
+            l = Math.max(-25, Math.min(100, (el.left or 0) / V_W * 100))
+            t = Math.max(-25, Math.min(100, (el.top or 0) / V_H * 100))
+            w = Math.max(2, (el.width or 60) / V_W * 100)
+            h = Math.max(3, (el.height or 24) / V_H * 100)
             mini.style.left = l + "%"
             mini.style.top = t + "%"
             mini.style.width = w + "%"
@@ -638,14 +621,14 @@ def renderThumbnails():
                 const fs = parseFloat(el.fontSize) or 14
                 label.style.fontSize = Math.max(2, fs * 0.19) + "px"
                 label.style.color = el.color or "#ffffff"
-                label.textContent = String(el.content or "").replace(regex("<[^>]*>", "g"), "").slice(0, 24)
+                label.textContent = String(el.content or "").replace(regex(r"<[^>]*>", "g"), "").slice(0, 24)
                 mini.appendChild(label)
                 applyBgBlur(mini, el)
             else:
                 const fs = parseFloat(el.fontSize) or 18
                 mini.style.fontSize = Math.max(2, fs * 0.19) + "px"
                 mini.style.color = el.color or "#ffffff"
-                const plain = String(el.content or "").replace(regex("<[^>]*>", "g"), "").slice(0, 42)
+                const plain = String(el.content or "").replace(regex(r"<[^>]*>", "g"), "").slice(0, 42)
                 mini.textContent = plain or "Text"
                 if el.textAlign:
                     mini.style.textAlign = el.textAlign
@@ -655,14 +638,14 @@ def renderThumbnails():
                     mini.style.lineHeight = String(el.lineHeight)
                 applyElFx(mini, el)
             live.appendChild(mini)
-        sorted.forEach(_cb80dm_14)
+        sorted.forEach(each_el)
         num = document.createElement("span")
         num.className = "thumbnail-number"
         num.innerText = idx + 1
         thumb.appendChild(live)
         thumb.appendChild(num)
         strip.appendChild(thumb)
-    slides.forEach(_cb80dm_12)
+    slides.forEach(each_slide)
     badge = document.querySelector(".presentation-title-badge .badge-label")
     if badge:
         badge.innerText = f"SLIDE {activeSlideIndex + 1}"
@@ -679,7 +662,7 @@ def amberSaveNow():
     clearTimeout(amberSaveTimer)
     try:
         localStorage.setItem(AMBER_DECK_KEY, JSON.stringify({"app": "amber", "version": 1, "savedAt": new Date().toISOString(), "activeSlideIndex": activeSlideIndex, "slides": slides}))
-        if window.Amber and ((typeof(window.Amber.onSaved)) == "function"):
+        if window.Amber and typeof(window.Amber.onSaved) == "function":
             window.Amber.onSaved()
     except Exception as e:
         pass
@@ -703,8 +686,8 @@ def applyElFx(div, el):
     if el.rotation:
         div.style.rotate = el.rotation + "deg"
     if el.flipX or el.flipY:
-        div.style.scale = (("-1" if el.flipX else "1") + " ") + ("-1" if el.flipY else "1")
-    if ((typeof(el.opacity)) == "number") and (el.opacity < 1):
+        div.style.scale = ("-1" if el.flipX else "1") + " " + ("-1" if el.flipY else "1")
+    if typeof(el.opacity) == "number" and el.opacity < 1:
         div.style.opacity = String(el.opacity)
     if el.shadow and AMBER_SHADOWS[el.shadow]:
         div.style.filter = AMBER_SHADOWS[el.shadow]
@@ -721,8 +704,7 @@ def renderActiveSlide():
         canvas.appendChild(guideY)
     document.getElementById("slide-title-input").value = currentSlide.title or f"Slide {activeSlideIndex + 1}"
     currentSlide.elements.sort(lambda a, b: (a.zIndex or 0) - (b.zIndex or 0))
-    @arrow
-    def _cb80dm_15(el):
+    def each_el_2(el):
         div = document.createElement("div")
         isSelected = el.id == activeElementId
         isEditing = el.id == editingElementId
@@ -745,7 +727,7 @@ def renderActiveSlide():
                 svgContainer.classList.add("chip-glass")
                 # Badge glass follows the live corner rounding!
                 const chipR = cornerRadiiFor(el)
-                svgContainer.style.borderRadius = ((chipR.rx + "% / ") + chipR.ry) + "%"
+                svgContainer.style.borderRadius = chipR.rx + "% / " + chipR.ry + "%"
             const eStroke = computeStrokeFor(el)
             svgContainer.innerHTML = getSvgShapeMarkup(el.shapeType, el.fillColor or "#38bdf8", eStroke.css, eStroke.width, cornerRadiiFor(el), computeInnerFor(el))
             applyBgBlur(svgContainer, el)
@@ -762,25 +744,21 @@ def renderActiveSlide():
         # Only editable when selected AND double-clicked!
         textSpan.contentEditable = "true" if isEditing else "false"
         textSpan.innerHTML = el.content
-        @arrow
-        def _cb80dm_16():
+        def fn_2():
             el.content = textSpan.innerHTML
             renderThumbnails()
-        textSpan.oninput = _cb80dm_16
-        @arrow
-        def _cb80dm_17():
+        textSpan.oninput = fn_2
+        def fn_3():
             activeElementId = el.id
-        textSpan.onfocus = _cb80dm_17
-        @arrow
-        def _cb80dm_18():
+        textSpan.onfocus = fn_3
+        def fn_4():
             if editingElementId == el.id:
                 el.content = textSpan.innerHTML
                 editingElementId = None
                 renderThumbnails()
                 renderActiveSlide()
-        textSpan.onblur = _cb80dm_18
-        @arrow
-        def _cb80dm_19(e):
+        textSpan.onblur = fn_4
+        def fn_e(e):
             e.stopPropagation()
             # While editing this element, ALL mouse activity (caret moves,
             # highlighting text!) must never rebuild the DOM or blur focus!
@@ -790,7 +768,7 @@ def renderActiveSlide():
             # New selections must render (shows highlight + handles)!
             # Repeat clicks skip render so dblclick never breaks!
             wasSelectedBeforeMouseDown = mouseDownActiveId == el.id
-            if (editingElementId is not null) and (editingElementId != el.id):
+            if editingElementId is not null and editingElementId != el.id:
                 editingElementId = None
             activeElementId = el.id
             mouseDownActiveId = None
@@ -798,13 +776,11 @@ def renderActiveSlide():
                 renderActiveSlide()
             else:
                 # Already selected: ensure highlight without rebuilding DOM!
-                @arrow
-                def _cb80dm_20(d):
+                def each_d(d):
                     d.classList.toggle("selected", d.dataset.elId == el.id)
-                document.querySelectorAll("#slide-canvas .slide-element").forEach(_cb80dm_20)
-        div.onclick = _cb80dm_19
-        @arrow
-        def _cb80dm_21(e):
+                document.querySelectorAll("#slide-canvas .slide-element").forEach(each_d)
+        div.onclick = fn_e
+        def fn_e_2(e):
             e.stopPropagation()
             # Already editing? Let the browser handle word-selection natively!
             if editingElementId == el.id:
@@ -815,8 +791,7 @@ def renderActiveSlide():
             editingElementId = el.id
             renderActiveSlide()
             # Focus the freshly rendered editable span for this exact element!
-            @arrow
-            def _cb80dm_22():
+            def frame():
                 target = document.querySelector(f"#slide-canvas .slide-element[data-el-id=\"{el.id}\"] .slide-text-content")
                 if target:
                     target.focus()
@@ -829,10 +804,9 @@ def renderActiveSlide():
                         sel.addRange(range)
                     except Exception as err:
                         pass
-            requestAnimationFrame(_cb80dm_22)
-        div.ondblclick = _cb80dm_21
-        @arrow
-        def _cb80dm_23(e):
+            requestAnimationFrame(frame)
+        div.ondblclick = fn_e_2
+        def fn_e_3(e):
             # When editing text, let the browser handle caret/selection!
             if editingElementId == el.id:
                 return
@@ -848,14 +822,12 @@ def renderActiveSlide():
             rect = div.getBoundingClientRect()
             dragOffsetX = e.clientX - rect.left
             dragOffsetY = e.clientY - rect.top
-        div.onmousedown = _cb80dm_23
-        if (el.id == activeElementId) and (editingElementId != el.id):
-            @arrow
-            def _cb80dm_24(handleType):
+        div.onmousedown = fn_e_3
+        if el.id == activeElementId and editingElementId != el.id:
+            def each_handleType(handleType):
                 handle = document.createElement("div")
                 handle.className = f"resize-handle resize-{handleType}"
-                @arrow
-                def _cb80dm_25(e):
+                def fn_e_4(e):
                     e.stopPropagation()
                     # Committing any open text edit before resizing!
                     editingElementId = None
@@ -868,47 +840,45 @@ def renderActiveSlide():
                     resizeStartHeight = el.height or div.offsetHeight
                     resizeStartLeft = el.left or 0
                     resizeStartTop = el.top or 0
-                handle.onmousedown = _cb80dm_25
+                handle.onmousedown = fn_e_4
                 div.appendChild(handle)
-            ["nw", "n", "ne", "e", "se", "s", "sw", "w"].forEach(_cb80dm_24)
+            ["nw", "n", "ne", "e", "se", "s", "sw", "w"].forEach(each_handleType)
             # Corner rounding handles: Y rides the left edge, X joins the top with dual!
             # No Shift = one axis, Shift = both!
             if isRoundableShape(el):
                 const R = cornerRadiiFor(el)
                 const wPx = el.width or 120
                 const hPx = el.height or 80
-                const defs = [{"axis": "y", "left": -6, "top": Math.max(4, ((R.ry / 100) * hPx) - 6), "cursor": "ns-resize"}]
+                const defs = [{"axis": "y", "left": -6, "top": Math.max(4, R.ry / 100 * hPx - 6), "cursor": "ns-resize"}]
                 if layoutOpts.dualHandles:
-                    defs.push({"axis": "x", "left": Math.max(4, ((R.rx / 100) * wPx) - 6), "top": -6, "cursor": "ew-resize"})
-                @arrow
-                def _cb80dm_26(def_):
+                    defs.push({"axis": "x", "left": Math.max(4, R.rx / 100 * wPx - 6), "top": -6, "cursor": "ew-resize"})
+                def each_def(def_):
                     cHandle = document.createElement("div")
                     cHandle.className = "resize-handle corner-handle"
                     cHandle.title = f"Corners {R.rx} x {R.ry} — drag an axis, Shift links both!"
                     cHandle.style.left = def_.left + "px"
                     cHandle.style.top = def_.top + "px"
                     cHandle.style.cursor = def_.cursor
-                    @arrow
-                    def _cb80dm_27(e):
+                    def fn_e_5(e):
                         e.stopPropagation()
                         # Committing any open text edit before rounding!
                         editingElementId = None
                         saveState()
                         cornerResizing = {"id": el.id, "axis": def_.axis}
-                    cHandle.onmousedown = _cb80dm_27
+                    cHandle.onmousedown = fn_e_5
                     div.appendChild(cHandle)
-                defs.forEach(_cb80dm_26)
+                defs.forEach(each_def)
         div.appendChild(textSpan)
         canvas.appendChild(div)
-    currentSlide.elements.forEach(_cb80dm_15)
+    currentSlide.elements.forEach(each_el_2)
     updatePickerDots()
 # Screen pixels per slide pixel (1 in Classic, the zoom in PowerPoint layout)!
 def amberCanvasScale():
     c = document.getElementById("slide-canvas")
-    if (not c) or (not c.offsetWidth):
+    if not c or not c.offsetWidth:
         return 1
     s = c.getBoundingClientRect().width / c.offsetWidth
-    return s if (isFinite(s) and (s > 0.05)) else 1
+    return s if isFinite(s) and s > 0.05 else 1
 def handleResize(e):
     if not resizingElement:
         return
@@ -962,9 +932,9 @@ def handleResize(e):
     if e.shiftKey and resizingElement:
         const size = Math.max(resizingElement.width, resizingElement.height)
         const t = resizeHandleType
-        if ((t == "w") or (t == "nw")) or (t == "sw"):
+        if t == "w" or t == "nw" or t == "sw":
             resizingElement.left = resizeStartLeft + (resizeStartWidth - size)
-        if ((t == "n") or (t == "nw")) or (t == "ne"):
+        if t == "n" or t == "nw" or t == "ne":
             resizingElement.top = resizeStartTop + (resizeStartHeight - size)
         resizingElement.width = size
         resizingElement.height = size
@@ -980,15 +950,15 @@ def handleCornerResize(e):
         return
     el = slides[activeSlideIndex].elements.find(lambda item: item.id == cornerResizing.id)
     node = document.querySelector(f"#slide-canvas .slide-element[data-el-id=\"{cornerResizing.id}\"]")
-    if ((not el) or (not node)) or (not isRoundableShape(el)):
+    if not el or not node or not isRoundableShape(el):
         return
     rect = node.getBoundingClientRect()
-    axis = "y" if (cornerResizing.axis == "y") else "x"
-    span = rect.height if (axis == "y") else rect.width
+    axis = "y" if cornerResizing.axis == "y" else "x"
+    span = rect.height if axis == "y" else rect.width
     if span < 1:
         return
-    distPx = (e.clientY - rect.top) if (axis == "y") else (e.clientX - rect.left)
-    r = Math.max(0, Math.min(48, Math.round((distPx / span) * 100)))
+    distPx = e.clientY - rect.top if axis == "y" else e.clientX - rect.left
+    r = Math.max(0, Math.min(48, Math.round(distPx / span * 100)))
     if e.shiftKey:
         el.cornerRx = r
         el.cornerRy = r
@@ -1096,10 +1066,10 @@ def handleDrag(e):
     canvasRect = canvas.getBoundingClientRect()
     # The PowerPoint layout zooms the slide: work in slide pixels!
     S = amberCanvasScale()
-    rawLeft = ((e.clientX - canvasRect.left) - dragOffsetX) / S
-    rawTop = ((e.clientY - canvasRect.top) - dragOffsetY) / S
-    centerX = (canvasRect.width / S) / 2
-    centerY = (canvasRect.height / S) / 2
+    rawLeft = (e.clientX - canvasRect.left - dragOffsetX) / S
+    rawTop = (e.clientY - canvasRect.top - dragOffsetY) / S
+    centerX = canvasRect.width / S / 2
+    centerY = canvasRect.height / S / 2
     snapTolerance = 12
     finalLeft = rawLeft
     finalTop = rawTop
@@ -1121,29 +1091,24 @@ def handleDrag(e):
     if snapRules.vCenter:
         ys.push(centerY)
     if snapRules.objects != False:
-        @arrow
-        def _cb80dm_28(o):
+        def each_o(o):
             if o == draggedElement:
                 return
             ow = o.width or 120
             oh = o.height or 40
-            xs.push(o.left, o.left + (ow / 2), o.left + ow)
-            ys.push(o.top, o.top + (oh / 2), o.top + oh)
-        slides[activeSlideIndex].elements.forEach(_cb80dm_28)
-    @arrow
-    def _cb80dm_29(pos, size, lines):
+            xs.push(o.left, o.left + ow / 2, o.left + ow)
+            ys.push(o.top, o.top + oh / 2, o.top + oh)
+        slides[activeSlideIndex].elements.forEach(each_o)
+    def bestSnap(pos, size, lines):
         best = None
-        @arrow
-        def _cb80dm_30(off):
-            @arrow
-            def _cb80dm_31(line):
-                d = Math.abs((pos + off) - line)
-                if (d < snapTolerance) and ((not best) or (d < best.d)):
+        def each_off(off):
+            def each_line(line):
+                d = Math.abs(pos + off - line)
+                if d < snapTolerance and (not best or d < best.d):
                     best = {"d": d, "pos": line - off, "line": line}
-            lines.forEach(_cb80dm_31)
-        [0, size / 2, size].forEach(_cb80dm_30)
+            lines.forEach(each_line)
+        [0, size / 2, size].forEach(each_off)
         return best
-    bestSnap = _cb80dm_29
     sx = bestSnap(rawLeft, w, xs)
     if sx:
         finalLeft = sx.pos
@@ -1154,8 +1119,8 @@ def handleDrag(e):
         finalTop = sy.pos
         showGuideY = True
         guideYAt = sy.line
-    finalLeft = Math.min((canvasRect.width / S) - 20, finalLeft)
-    finalTop = Math.min((canvasRect.height / S) - 20, finalTop)
+    finalLeft = Math.min(canvasRect.width / S - 20, finalLeft)
+    finalTop = Math.min(canvasRect.height / S - 20, finalTop)
     draggedElement.left = finalLeft
     draggedElement.top = finalTop
     if guideX:
@@ -1166,7 +1131,7 @@ def handleDrag(e):
         guideY.style.top = guideYAt + "px"
     renderActiveSlide()
 def stopDrag():
-    if draggedElement and (not dragSavePending):
+    if draggedElement and not dragSavePending:
         renderThumbnails()
     draggedElement = None
     dragSavePending = False
@@ -1199,30 +1164,30 @@ def deleteCurrentSlide():
 # ========================================================
 KA_SHAPE_TYPES = ["rect", "rounded", "circle", "diamond", "triangle", "star", "heart", "hexagon", "arrow-right", "arrow-left", "speech", "plus", "chip", "ring", "pill", "burst", "shield"]
 def sanitizeKaNumber(v, fallback):
-    return v if (((typeof(v)) == "number") and isFinite(v)) else fallback
+    return v if typeof(v) == "number" and isFinite(v) else fallback
 def sanitizeKaElement(raw):
-    if (not raw) or ((typeof(raw)) != "object"):
+    if not raw or typeof(raw) != "object":
         return None
-    type = "shape" if (raw.type == "shape") else "text"
+    type = "shape" if raw.type == "shape" else "text"
     shapeType = raw.shapeType if KA_SHAPE_TYPES.includes(raw.shapeType) else "rect"
-    return {"id": raw.id if ((typeof(raw.id)) == "string") else f"el-{Date.now()}-{Math.random().toString(36).slice(2, 7)}", "type": type, "shapeType": shapeType, "content": raw.content if ((typeof(raw.content)) == "string") else "", "top": sanitizeKaNumber(raw.top, 100), "left": sanitizeKaNumber(raw.left, 100), "width": Math.max(10, sanitizeKaNumber(raw.width, 120)), "height": Math.max(10, sanitizeKaNumber(raw.height, 60)), "zIndex": sanitizeKaNumber(raw.zIndex, 1), "fontSize": raw.fontSize if ((typeof(raw.fontSize)) == "string") else "18px", "color": raw.color if ((typeof(raw.color)) == "string") else "#ffffff", "fillColor": raw.fillColor if ((typeof(raw.fillColor)) == "string") else "#38bdf8", "strokeSync": False if (raw.strokeSync == False) else True, "strokeColor": raw.strokeColor if ((typeof(raw.strokeColor)) == "string") else None, "strokeWidth": sanitizeKaNumber(raw.strokeWidth, 2), "cornerRadius": None if ((raw.cornerRadius is null) or (raw.cornerRadius == undefined)) else sanitizeKaNumber(raw.cornerRadius, None), "cornerRx": None if ((raw.cornerRx is null) or (raw.cornerRx == undefined)) else sanitizeKaNumber(raw.cornerRx, None), "cornerRy": None if ((raw.cornerRy is null) or (raw.cornerRy == undefined)) else sanitizeKaNumber(raw.cornerRy, None), "bgBlur": sanitizeKaNumber(raw.bgBlur, 0), "innerShadow": {"enabled": raw.innerShadow.enabled == True, "blur": sanitizeKaNumber(raw.innerShadow.blur, 6), "color": raw.innerShadow.color if ((typeof(raw.innerShadow.color)) == "string") else "rgba(0, 0, 0, 0.45)", "dx": sanitizeKaNumber(raw.innerShadow.dx, 0), "dy": sanitizeKaNumber(raw.innerShadow.dy, 2)} if (raw.innerShadow and ((typeof(raw.innerShadow)) == "object")) else None, "textAlign": raw.textAlign if ["left", "center", "right", "justify"].includes(raw.textAlign) else None, "fontFamily": raw.fontFamily.slice(0, 80) if ((typeof(raw.fontFamily)) == "string") else None, "lineHeight": raw.lineHeight if ((((typeof(raw.lineHeight)) == "number") and (raw.lineHeight >= 0.5)) and (raw.lineHeight <= 5)) else None, "rotation": raw.rotation if (((((typeof(raw.rotation)) == "number") and (raw.rotation >= (-360))) and (raw.rotation <= 360)) and (raw.rotation != 0)) else undefined, "flipX": True if (raw.flipX == True) else undefined, "flipY": True if (raw.flipY == True) else undefined, "opacity": raw.opacity if ((((typeof(raw.opacity)) == "number") and (raw.opacity >= 0.05)) and (raw.opacity < 1)) else undefined, "shadow": raw.shadow if (((typeof(raw.shadow)) == "string") and AMBER_SHADOWS[raw.shadow]) else undefined, "morphId": raw.morphId.slice(0, 80) if ((typeof(raw.morphId)) == "string") else None, "anims": sanitizeKaAnims(raw)}
+    return {"id": raw.id if typeof(raw.id) == "string" else f"el-{Date.now()}-{Math.random().toString(36).slice(2, 7)}", "type": type, "shapeType": shapeType, "content": raw.content if typeof(raw.content) == "string" else "", "top": sanitizeKaNumber(raw.top, 100), "left": sanitizeKaNumber(raw.left, 100), "width": Math.max(10, sanitizeKaNumber(raw.width, 120)), "height": Math.max(10, sanitizeKaNumber(raw.height, 60)), "zIndex": sanitizeKaNumber(raw.zIndex, 1), "fontSize": raw.fontSize if typeof(raw.fontSize) == "string" else "18px", "color": raw.color if typeof(raw.color) == "string" else "#ffffff", "fillColor": raw.fillColor if typeof(raw.fillColor) == "string" else "#38bdf8", "strokeSync": False if raw.strokeSync == False else True, "strokeColor": raw.strokeColor if typeof(raw.strokeColor) == "string" else None, "strokeWidth": sanitizeKaNumber(raw.strokeWidth, 2), "cornerRadius": None if raw.cornerRadius is null or raw.cornerRadius == undefined else sanitizeKaNumber(raw.cornerRadius, None), "cornerRx": None if raw.cornerRx is null or raw.cornerRx == undefined else sanitizeKaNumber(raw.cornerRx, None), "cornerRy": None if raw.cornerRy is null or raw.cornerRy == undefined else sanitizeKaNumber(raw.cornerRy, None), "bgBlur": sanitizeKaNumber(raw.bgBlur, 0), "innerShadow": {"enabled": raw.innerShadow.enabled == True, "blur": sanitizeKaNumber(raw.innerShadow.blur, 6), "color": raw.innerShadow.color if typeof(raw.innerShadow.color) == "string" else "rgba(0, 0, 0, 0.45)", "dx": sanitizeKaNumber(raw.innerShadow.dx, 0), "dy": sanitizeKaNumber(raw.innerShadow.dy, 2)} if raw.innerShadow and typeof(raw.innerShadow) == "object" else None, "textAlign": raw.textAlign if ["left", "center", "right", "justify"].includes(raw.textAlign) else None, "fontFamily": raw.fontFamily.slice(0, 80) if typeof(raw.fontFamily) == "string" else None, "lineHeight": raw.lineHeight if typeof(raw.lineHeight) == "number" and raw.lineHeight >= 0.5 and raw.lineHeight <= 5 else None, "rotation": raw.rotation if typeof(raw.rotation) == "number" and raw.rotation >= -360 and raw.rotation <= 360 and raw.rotation != 0 else undefined, "flipX": True if raw.flipX == True else undefined, "flipY": True if raw.flipY == True else undefined, "opacity": raw.opacity if typeof(raw.opacity) == "number" and raw.opacity >= 0.05 and raw.opacity < 1 else undefined, "shadow": raw.shadow if typeof(raw.shadow) == "string" and AMBER_SHADOWS[raw.shadow] else undefined, "morphId": raw.morphId.slice(0, 80) if typeof(raw.morphId) == "string" else None, "anims": sanitizeKaAnims(raw)}
 # Element animations (entrance, emphasis, exit) ride inside .ka files!
 KA_ANIM_EFFECTS = ["appear", "fade", "fly", "float", "zoom", "wipe", "bounce", "spin", "grow", "pulse", "teeter", "emSpin", "flash", "fadeOut", "flyOut", "zoomOut", "wipeOut", "shrinkOut"]
 def sanitizeKaAnim(raw):
-    if ((not raw) or ((typeof(raw)) != "object")) or (not KA_ANIM_EFFECTS.includes(raw.effect)):
+    if not raw or typeof(raw) != "object" or not KA_ANIM_EFFECTS.includes(raw.effect):
         return None
     return {"effect": raw.effect, "dir": raw.dir if ["left", "right", "up", "down"].includes(raw.dir) else "up", "start": raw.start if ["click", "with", "after"].includes(raw.start) else "click", "duration": Math.max(0.05, Math.min(20, sanitizeKaNumber(raw.duration, 0.6))), "delay": Math.max(0, Math.min(60, sanitizeKaNumber(raw.delay, 0))), "order": sanitizeKaNumber(raw.order, 0)}
 # Slide comment threads (from collaborators) ride inside .ka files too!
 def sanitizeKaComments(raw):
     if not Array.isArray(raw):
         return []
-    def _cb80dm_32(c):
-        if ((not c) or ((typeof(c.id)) != "string")) or (not Array.isArray(c.items)):
+    def map_c(c):
+        if not c or typeof(c.id) != "string" or not Array.isArray(c.items):
             return None
-        def _cb80dm_33(it):
-            return {"by": String(it.by or "").slice(0, 40), "name": String(it.name or "Someone").slice(0, 24), "text": String(it.text or "").slice(0, 2000), "at": it.at if ((typeof(it.at)) == "number") else 0}
-        return {"id": c.id.slice(0, 40), "items": c.items.slice(0, 100).map(_cb80dm_33)}
-    return raw.slice(0, 200).map(_cb80dm_32).filter(Boolean)
+        def map_it(it):
+            return {"by": String(it.by or "").slice(0, 40), "name": String(it.name or "Someone").slice(0, 24), "text": String(it.text or "").slice(0, 2000), "at": it.at if typeof(it.at) == "number" else 0}
+        return {"id": c.id.slice(0, 40), "items": c.items.slice(0, 100).map(map_it)}
+    return raw.slice(0, 200).map(map_c).filter(Boolean)
 # An object can have SEVERAL animations (Float In, then Teeter, then Fade Out)!
 # Older decks stored a single "anim": it converts to a one-item list!
 def sanitizeKaAnims(raw):
@@ -1231,27 +1196,27 @@ def sanitizeKaAnims(raw):
 # Slide transitions (Fade, Push, Morph...) ride inside .ka files too!
 KA_TRANSITIONS = ["none", "fade", "push", "wipe", "split", "reveal", "cover", "zoom", "flip", "cube", "gallery", "morph", "vortex"]
 def sanitizeKaTransition(raw):
-    if (((not raw) or ((typeof(raw)) != "object")) or (not KA_TRANSITIONS.includes(raw.type))) or (raw.type == "none"):
+    if not raw or typeof(raw) != "object" or not KA_TRANSITIONS.includes(raw.type) or raw.type == "none":
         return None
     after = raw.advanceAfter
-    return {"type": raw.type, "dir": raw.dir if ["left", "right", "up", "down"].includes(raw.dir) else "left", "duration": Math.max(0.1, Math.min(10, sanitizeKaNumber(raw.duration, 0.8))), "advanceAfter": Math.min(600, after) if ((((typeof(after)) == "number") and isFinite(after)) and (after >= 0)) else None}
+    return {"type": raw.type, "dir": raw.dir if ["left", "right", "up", "down"].includes(raw.dir) else "left", "duration": Math.max(0.1, Math.min(10, sanitizeKaNumber(raw.duration, 0.8))), "advanceAfter": Math.min(600, after) if typeof(after) == "number" and isFinite(after) and after >= 0 else None}
 def sanitizeKaSlide(raw):
-    if (not raw) or ((typeof(raw)) != "object"):
+    if not raw or typeof(raw) != "object":
         return None
     elements = raw.elements.map(sanitizeKaElement).filter(Boolean) if Array.isArray(raw.elements) else []
-    return {"id": raw.id if ((typeof(raw.id)) == "string") else f"slide-{Date.now()}", "title": raw.title if ((typeof(raw.title)) == "string") else "Untitled Slide", "background": raw.background if ((typeof(raw.background)) == "string") else "linear-gradient(180deg, #fbbf24 0%, #d97706 100%)", "elements": elements, "transition": sanitizeKaTransition(raw.transition), "notes": raw.notes.slice(0, 20000) if ((typeof(raw.notes)) == "string") else "", "hidden": raw.hidden == True, "comments": sanitizeKaComments(raw.comments), **sanitizeKaInk(raw.ink)}
+    return {"id": raw.id if typeof(raw.id) == "string" else f"slide-{Date.now()}", "title": raw.title if typeof(raw.title) == "string" else "Untitled Slide", "background": raw.background if typeof(raw.background) == "string" else "linear-gradient(180deg, #fbbf24 0%, #d97706 100%)", "elements": elements, "transition": sanitizeKaTransition(raw.transition), "notes": raw.notes.slice(0, 20000) if typeof(raw.notes) == "string" else "", "hidden": raw.hidden == True, "comments": sanitizeKaComments(raw.comments), **sanitizeKaInk(raw.ink)}
 # Annotate drawings (amber-annotate.js): strokes of { t ink, c color, w width, d path in slide pixels }
 def sanitizeKaInk(raw):
     if not Array.isArray(raw):
         return {}
-    ink = raw.filter(lambda s: ((s and ((typeof(s.d)) == "string")) and (s.d.length < 200000)) and regex("^[MLQl0-9 .\\-]+$", "").test(s.d)).slice(0, 2000).map(lambda s: {"t": String(s.t or "pen").slice(0, 40), "c": String(s.c or "red").slice(0, 20), "w": Math.max(0.5, Math.min(60, parseFloat(s.w) or 4)), "d": s.d})
+    ink = raw.filter(lambda s: s and typeof(s.d) == "string" and s.d.length < 200000 and regex(r"^[MLQl0-9 .\-]+$", "").test(s.d)).slice(0, 2000).map(lambda s: {"t": String(s.t or "pen").slice(0, 40), "c": String(s.c or "red").slice(0, 20), "w": Math.max(0.5, Math.min(60, parseFloat(s.w) or 4)), "d": s.d})
     return {"ink": ink} if ink.length else {}
 def exportKaFile():
     playAeroClickSound(850, 0.12)
     payload = {"app": "amber", "kind": "slides", "version": 1, "savedAt": new Date().toISOString(), "activeSlideIndex": activeSlideIndex, "slides": slides}
     blob = new Blob([JSON.stringify(payload, None, 2)], {"type": "application/json"})
-    rawTitle = (slides[activeSlideIndex] and slides[activeSlideIndex].title) or "amber-deck"
-    slug = rawTitle.replace(regex("<[^>]*>", "g"), "").replace(regex("[^\\w\\- ]+", "g"), "").trim().replace(regex("\\s+", "g"), "-").slice(0, 40) or "amber-deck"
+    rawTitle = slides[activeSlideIndex] and slides[activeSlideIndex].title or "amber-deck"
+    slug = rawTitle.replace(regex(r"<[^>]*>", "g"), "").replace(regex(r"[^\w\- ]+", "g"), "").trim().replace(regex(r"\s+", "g"), "-").slice(0, 40) or "amber-deck"
     a = document.createElement("a")
     a.href = URL.createObjectURL(blob)
     a.download = slug + ".ka"
@@ -1266,20 +1231,19 @@ def importKaFile(e):
     if not f:
         return
     reader = new FileReader()
-    @arrow
-    def _cb80dm_34():
+    def fn_5():
         try:
             const data = JSON.parse(reader.result)
             # Tolerate both full .ka documents and bare slide arrays!
             const deck = data if Array.isArray(data) else data.slides
-            if (not Array.isArray(deck)) or (not deck.length):
+            if not Array.isArray(deck) or not deck.length:
                 raise new Error("empty deck")
             const clean = deck.map(sanitizeKaSlide).filter(Boolean)
             if not clean.length:
                 raise new Error("empty deck")
             saveState()
             slides = clean
-            const wantIdx = data.activeSlideIndex if (data and (not Array.isArray(data))) else 0
+            const wantIdx = data.activeSlideIndex if data and not Array.isArray(data) else 0
             activeSlideIndex = Math.max(0, Math.min(clean.length - 1, wantIdx | 0))
             activeElementId = None
             editingElementId = None
@@ -1289,27 +1253,27 @@ def importKaFile(e):
         except Exception as err:
             playAeroClickSound(300, 0.15)
             alert("Could not open that .ka file!")
-    reader.onload = _cb80dm_34
+    reader.onload = fn_5
     reader.readAsText(f)
 # The file "Keep a file on this computer" writes and reads: a .ka deck, the same as File > Save
-def _cb80dm_35():
+def fn_80dm():
     return JSON.stringify({"app": "amber", "kind": "slides", "version": 1, "savedAt": new Date().toISOString(), "activeSlideIndex": activeSlideIndex, "slides": slides}, None, 2)
-def _cb80dm_36(text):
+def fn_text_80dm(text):
     data = JSON.parse(text)
     deck = data if Array.isArray(data) else data.slides
-    if (not Array.isArray(deck)) or (not deck.length):
+    if not Array.isArray(deck) or not deck.length:
         raise new Error("empty deck")
     clean = deck.map(sanitizeKaSlide).filter(Boolean)
     if not clean.length:
         raise new Error("empty deck")
     slides = clean
-    wantIdx = data.activeSlideIndex if (data and (not Array.isArray(data))) else 0
+    wantIdx = data.activeSlideIndex if data and not Array.isArray(data) else 0
     activeSlideIndex = Math.max(0, Math.min(clean.length - 1, wantIdx | 0))
     activeElementId = None
     editingElementId = None
     renderThumbnails()
     renderActiveSlide()
-window.radiiFileFormat = {"ext": ".ka", "mime": "application/json", "make": _cb80dm_35, "load": _cb80dm_36}
+window.radiiFileFormat = {"ext": ".ka", "mime": "application/json", "make": fn_80dm, "load": fn_text_80dm}
 def addTextBox():
     saveState()
     playAeroClickSound(750, 0.1)
@@ -1352,7 +1316,7 @@ except Exception as e:
 # Remembers exact HSV slider positions so integer rounding never jitters the thumb!
 lastHsv = None
 def setPickerMode(mode):
-    if (mode != "rgba") and (mode != "hsva"):
+    if mode != "rgba" and mode != "hsva":
         return
     pickerMode = mode
     lastHsv = None
@@ -1371,7 +1335,7 @@ def rgbaTargetDefaults():
         return "rgba(0, 0, 0, 0.5)"
     if rgbaTarget == "fill":
         const el = rgbaCurrentElement()
-        if el and (el.shapeType == "chip"):
+        if el and el.shapeType == "chip":
             return "#ffffff"
         return "#38bdf8"
     return "#ffffff"
@@ -1381,18 +1345,18 @@ def rgbaCurrentElement():
     return slides[activeSlideIndex].elements.find(lambda item: item.id == activeElementId) or None
 def rgbaShapeElement():
     el = rgbaCurrentElement()
-    return el if (el and (el.type == "shape")) else None
+    return el if el and el.type == "shape" else None
 def rgbaElementColor(el):
     if not el:
         return rgbaTargetDefaults()
     if rgbaTarget == "fill":
-        return (el.fillColor or el.color) or rgbaTargetDefaults()
+        return el.fillColor or el.color or rgbaTargetDefaults()
     if rgbaTarget == "stroke":
-        if (el.strokeSync == False) and el.strokeColor:
+        if el.strokeSync == False and el.strokeColor:
             return el.strokeColor
         return syncedStrokePreview(el.fillColor)
     if rgbaTarget == "innershadow":
-        return (el.innerShadow and el.innerShadow.color) or rgbaTargetDefaults()
+        return el.innerShadow and el.innerShadow.color or rgbaTargetDefaults()
     return el.color or rgbaTargetDefaults()
 def toggleRgbaPicker(e, target):
     if e:
@@ -1401,14 +1365,13 @@ def toggleRgbaPicker(e, target):
     popup = document.getElementById("rgba-picker-popup")
     if not popup:
         return
-    @arrow
-    def _cb80dm_37(id):
+    def each_id(id):
         p = document.getElementById(id)
         if p:
             p.classList.remove("show")
-    ["shapes-popup", "snap-popup", "fill-popup"].forEach(_cb80dm_37)
+    ["shapes-popup", "snap-popup", "fill-popup"].forEach(each_id)
     # Tapping the active target's button again closes the panel!
-    if popup.classList.contains("show") and (rgbaTarget == target):
+    if popup.classList.contains("show") and rgbaTarget == target:
         closeRgbaPicker()
         return
     rgbaTarget = target
@@ -1456,11 +1419,10 @@ def refreshRgbaUI(skipTag):
         $("rgba-b-val").innerText = hsv.v + "%"
         $("rgba-a-val").innerText = aPct
         # Hue rainbow ramp, then saturation / value ramps for THIS hue!
-        @arrow
-        def _cb80dm_38(h2, s2, v2):
+        def fn_h2(h2, s2, v2):
             c = hsvToRgb(h2, s2, v2)
             return f"rgb({c.r}, {c.g}, {c.b})"
-        const at = _cb80dm_38
+        const at = fn_h2
         rS.style.background = "linear-gradient(90deg, hsl(0,100%,50%), hsl(60,100%,50%), hsl(120,100%,50%), hsl(180,100%,50%), hsl(240,100%,50%), hsl(300,100%,50%), hsl(360,100%,50%))"
         gS.style.background = f"linear-gradient(90deg, {at(hsv.h, 0, hsv.v)}, {at(hsv.h, 100, hsv.v)})"
         bS.style.background = f"linear-gradient(90deg, {at(hsv.h, hsv.s, 0)}, {at(hsv.h, hsv.s, 100)})"
@@ -1559,25 +1521,24 @@ def updatePickerDots():
     textDot = document.getElementById("text-color-dot")
     el = rgbaCurrentElement()
     if textDot:
-        textDot.style.background = (el and el.color) or "#ffffff"
+        textDot.style.background = el and el.color or "#ffffff"
     refreshFillDots()
 def refreshFillDots():
     el = rgbaCurrentElement()
-    fill = (el and (el.fillColor or el.color)) or "#38bdf8"
-    sync = (not el) or (el.strokeSync != False)
-    stroke = syncedStrokePreview(el and el.fillColor) if sync else ((el and el.strokeColor) or syncedStrokePreview(el and el.fillColor))
-    @arrow
-    def _cb80dm_39(id):
+    fill = el and (el.fillColor or el.color) or "#38bdf8"
+    sync = not el or el.strokeSync != False
+    stroke = syncedStrokePreview(el and el.fillColor) if sync else el and el.strokeColor or syncedStrokePreview(el and el.fillColor)
+    def each_id_2(id):
         d = document.getElementById(id)
         if d:
             d.style.background = fill
-    ["fill-btn-dot", "fill-dot"].forEach(_cb80dm_39)
+    ["fill-btn-dot", "fill-dot"].forEach(each_id_2)
     sDot = document.getElementById("stroke-dot")
     if sDot:
         sDot.style.background = stroke
     iDot2 = document.getElementById("inner-dot")
     if iDot2:
-        iDot2.style.background = ((el and el.innerShadow) and el.innerShadow.color) or "rgba(0, 0, 0, 0.45)"
+        iDot2.style.background = el and el.innerShadow and el.innerShadow.color or "rgba(0, 0, 0, 0.45)"
 # ========================================================
 # FILL & STROKE DROPDOWN PANEL
 # ========================================================
@@ -1589,12 +1550,11 @@ def toggleFillPopup(e):
     popup = document.getElementById("fill-popup")
     if not popup:
         return
-    @arrow
-    def _cb80dm_40(id):
+    def each_id_3(id):
         p = document.getElementById(id)
         if p:
             p.classList.remove("show")
-    ["shapes-popup", "snap-popup"].forEach(_cb80dm_40)
+    ["shapes-popup", "snap-popup"].forEach(each_id_3)
     closeRgbaPicker()
     if popup.classList.contains("show"):
         popup.classList.remove("show")
@@ -1614,10 +1574,10 @@ def refreshFillPanel():
         return
     el = rgbaShapeElement()
     popup.classList.toggle("no-shape", not el)
-    fill = (el and (el.fillColor or el.color)) or "#38bdf8"
-    sync = (not el) or (el.strokeSync != False)
-    stroke = syncedStrokePreview(el and el.fillColor) if sync else ((el and el.strokeColor) or syncedStrokePreview(el and el.fillColor))
-    width = el.strokeWidth if ((el and (el.strokeWidth != undefined)) and (el.strokeWidth is not null)) else 2
+    fill = el and (el.fillColor or el.color) or "#38bdf8"
+    sync = not el or el.strokeSync != False
+    stroke = syncedStrokePreview(el and el.fillColor) if sync else el and el.strokeColor or syncedStrokePreview(el and el.fillColor)
+    width = el.strokeWidth if el and el.strokeWidth != undefined and el.strokeWidth is not null else 2
     fillDot = document.getElementById("fill-dot")
     if fillDot:
         fillDot.style.background = fill
@@ -1636,14 +1596,14 @@ def refreshFillPanel():
     wVal = document.getElementById("stroke-width-val")
     if wVal:
         wVal.innerText = width
-    blur = (el and el.bgBlur) or 0
+    blur = el and el.bgBlur or 0
     bSlider = document.getElementById("bg-blur")
     if bSlider:
         bSlider.value = blur
     bVal = document.getElementById("bg-blur-val")
     if bVal:
         bVal.innerText = blur
-    inner = (el and el.innerShadow) or defaultInnerShadow()
+    inner = el and el.innerShadow or defaultInnerShadow()
     iBox = document.getElementById("inner-shadow-box")
     if iBox:
         iBox.checked = inner.enabled == True
@@ -1678,7 +1638,7 @@ def openFillPicker(e, target):
     el = rgbaShapeElement()
     if not el:
         return
-    if (target == "stroke") and (el.strokeSync != False):
+    if target == "stroke" and el.strokeSync != False:
         # Slick: picking a stroke auto-breaks Sync with zero visual jump!
         saveState()
         fillSavedThisOpen = True
@@ -1697,7 +1657,7 @@ def toggleStrokeSync(checked):
     saveState()
     fillSavedThisOpen = True
     el.strokeSync = checked
-    if (not checked) and (not el.strokeColor):
+    if not checked and not el.strokeColor:
         el.strokeColor = syncedStrokePreview(el.fillColor)
     playAeroClickSound(650 if checked else 450, 0.08)
     renderActiveSlide()
@@ -1762,71 +1722,64 @@ def onInnerOffsetInput():
 def initRgbaPicker():
     document.getElementById("rgba-mode-rgba").classList.toggle("active", pickerMode == "rgba")
     document.getElementById("rgba-mode-hsva").classList.toggle("active", pickerMode == "hsva")
-    @arrow
-    def _cb80dm_41(id):
+    def each_id_4(id):
         slider = document.getElementById(id)
         if slider:
             slider.addEventListener("input", onRgbaSliderInput)
-    ["rgba-r", "rgba-g", "rgba-b", "rgba-a"].forEach(_cb80dm_41)
+    ["rgba-r", "rgba-g", "rgba-b", "rgba-a"].forEach(each_id_4)
     tag = document.getElementById("rgba-tag-input")
     if tag:
         tag.addEventListener("input", onRgbaTagInput)
         # Click-to-copy: select the whole tag for one-gesture copying!
-        @arrow
-        def _cb80dm_42():
+        def on_focus():
             try:
                 tag.select()
             except Exception as e:
                 pass
-        tag.addEventListener("focus", _cb80dm_42)
-        @arrow
-        def _cb80dm_43(e):
+        tag.addEventListener("focus", on_focus)
+        def on_keydown_2(e):
             if e.key == "Enter":
                 tag.blur()
             e.stopPropagation()
-        tag.addEventListener("keydown", _cb80dm_43)
+        tag.addEventListener("keydown", on_keydown_2)
     # Outside clicks close the panel (inside clicks keep sampling colors!)!
-    @arrow
-    def _cb80dm_44(e):
+    def on_click_2(e):
         popup = document.getElementById("rgba-picker-popup")
-        if (not popup) or (not popup.classList.contains("show")):
+        if not popup or not popup.classList.contains("show"):
             return
         if e.target.closest("#rgba-picker-popup"):
             return
         if e.target.closest("#text-color-btn"):
             return
         closeRgbaPicker()
-    document.addEventListener("click", _cb80dm_44)
+    document.addEventListener("click", on_click_2)
     wSlider = document.getElementById("stroke-width")
     if wSlider:
         wSlider.addEventListener("input", onStrokeWidthInput)
     bSlider = document.getElementById("bg-blur")
     if bSlider:
         bSlider.addEventListener("input", onBgBlurInput)
-    @arrow
-    def _cb80dm_45(id):
+    def each_id_5(id):
         s = document.getElementById(id)
         if s:
             s.addEventListener("input", onInnerBlurInput)
-    ["inner-blur"].forEach(_cb80dm_45)
-    @arrow
-    def _cb80dm_46(id):
+    ["inner-blur"].forEach(each_id_5)
+    def each_id_6(id):
         s = document.getElementById(id)
         if s:
             s.addEventListener("input", onInnerOffsetInput)
-    ["inner-dx", "inner-dy"].forEach(_cb80dm_46)
+    ["inner-dx", "inner-dy"].forEach(each_id_6)
     # Outside clicks close the Fill panel (inside clicks keep tweaking!)!
-    @arrow
-    def _cb80dm_47(e):
+    def on_click_3(e):
         popup = document.getElementById("fill-popup")
-        if (not popup) or (not popup.classList.contains("show")):
+        if not popup or not popup.classList.contains("show"):
             return
         if e.target.closest("#fill-popup"):
             return
         if e.target.closest("#fill-btn"):
             return
         closeFillPopup()
-    document.addEventListener("click", _cb80dm_47)
+    document.addEventListener("click", on_click_3)
 def changeBackground(gradientStr):
     saveState()
     playAeroClickSound(650, 0.08)
@@ -1848,8 +1801,7 @@ def renderPresentationSlide():
     currentSlide = slides[activeSlideIndex]
     stage.style.background = currentSlide.background
     stage.innerHTML = ""
-    @arrow
-    def _cb80dm_48(el):
+    def each_el_3(el):
         div = document.createElement("div")
         div.className = "slide-element"
         div.style.top = el.top + "px"
@@ -1868,18 +1820,18 @@ def renderPresentationSlide():
             if el.shapeType == "chip":
                 svgContainer.classList.add("chip-glass")
                 const chipR = cornerRadiiFor(el)
-                svgContainer.style.borderRadius = ((chipR.rx + "% / ") + chipR.ry) + "%"
+                svgContainer.style.borderRadius = chipR.rx + "% / " + chipR.ry + "%"
             const pStroke = computeStrokeFor(el)
             svgContainer.innerHTML = getSvgShapeMarkup(el.shapeType, el.fillColor or "#38bdf8", pStroke.css, pStroke.width, cornerRadiiFor(el), computeInnerFor(el))
             applyBgBlur(svgContainer, el)
             div.appendChild(svgContainer)
         div.innerHTML += f"<span class=\"slide-text-content\">{el.content}</span>"
         stage.appendChild(div)
-    currentSlide.elements.forEach(_cb80dm_48)
+    currentSlide.elements.forEach(each_el_3)
     document.getElementById("present-slide-counter").innerText = f"Slide {activeSlideIndex + 1} / {slides.length}"
 def nextSlide():
     playAeroClickSound(600, 0.06)
-    if activeSlideIndex < (slides.length - 1):
+    if activeSlideIndex < slides.length - 1:
         activeSlideIndex += 1
         renderPresentationSlide()
 def prevSlide():
@@ -1892,42 +1844,37 @@ window.Amber = window.Amber or {}
 window.Amber.getSlides = lambda: slides
 window.Amber.getActiveSlideIndex = lambda: activeSlideIndex
 window.Amber.applyBackground = lambda bg: changeBackground(bg)
-@arrow
-def _cb80dm_49(slide):
+def fn_slide_80dm(slide):
     saveState()
     copy = JSON.parse(JSON.stringify(slide))
     copy.id = f"slide-{Date.now()}"
-    @arrow
-    def _cb80dm_50(el):
+    def each_el_4(el):
         el.id = f"el-{Date.now()}-{Math.random().toString(36).slice(2, 7)}"
-    copy.elements.forEach(_cb80dm_50)
+    copy.elements.forEach(each_el_4)
     slides.splice(activeSlideIndex + 1, 0, copy)
     activeSlideIndex = activeSlideIndex + 1
     activeElementId = None
     editingElementId = None
     renderThumbnails()
     renderActiveSlide()
-window.Amber.insertSlide = _cb80dm_49
-@arrow
-def _cb80dm_51(shapeType, def_):
-    if (typeof(addShape)) == "function":
+window.Amber.insertSlide = fn_slide_80dm
+def fn_shapetype_80dm(shapeType, def_):
+    if typeof(addShape) == "function":
         addShape(shapeType)
-window.Amber.addShapeType = _cb80dm_51
-@arrow
-def _cb80dm_52():
+window.Amber.addShapeType = fn_shapetype_80dm
+def fn_80dm_2():
     renderThumbnails()
     renderActiveSlide()
-window.Amber.refresh = _cb80dm_52
-@arrow
-def _cb80dm_53(i):
-    if (i < 0) or (i >= slides.length):
+window.Amber.refresh = fn_80dm_2
+def fn_i_80dm(i):
+    if i < 0 or i >= slides.length:
         return
     activeSlideIndex = i
     activeElementId = None
     editingElementId = None
     renderThumbnails()
     renderActiveSlide()
-window.Amber.goToSlide = _cb80dm_53
+window.Amber.goToSlide = fn_i_80dm
 window.Amber.saveNow = lambda: amberSaveNow()
 # Restore the autosaved deck (runs before DOMContentLoaded renders it)!
 amberRestoreDeck()

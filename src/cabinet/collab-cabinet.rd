@@ -9,9 +9,9 @@
 # as little colored dots next to the drawer title with the folder they're
 # in on hover!
 # =====================================================================
-js("'use strict'")
+use strict
 cab = window.RadiiCabinet and window.RadiiCabinet._collab
-if (not window.RadiiCollab) or (not cab):
+if not window.RadiiCollab or not cab:
     return
 RC = window.RadiiCollab
 root = document.documentElement.style
@@ -40,18 +40,18 @@ def snapshot():
     return out
 def insertMissing(out, list, exists):
     added = False
-    def _cb935p_1(id, i):
-        if (out.indexOf(id) != (-1)) or (not exists(id)):
+    def each_id(id, i):
+        if out.indexOf(id) != -1 or not exists(id):
             return
         at = 0
         cfor let k = i - 1; k >= 0; k -= 1:
             const p = out.indexOf(list[k])
-            if p != (-1):
+            if p != -1:
                 at = p + 1
                 break
         out.splice(at, 0, id)
         added = True
-    (list or []).forEach(_cb935p_1)
+    (list or []).forEach(each_id)
     return added
 # ---------- Apply: rebuild the tree from the units ----------
 def apply(changed, full, lost):
@@ -60,43 +60,42 @@ def apply(changed, full, lost):
     local_ = {} if full else snapshot()
     # Group node units by parent so strays still land somewhere!
     kids = {}
-    def _cb935p_2(k):
+    def each_k(k):
         u = RC.unit(k)
-        if (not u) or (not u.k):
+        if not u or not u.k:
             return
-        js(r"""(kids[u.p] = kids[u.p] || []).push({ id: k.slice(2), u: u });""")
-    RC.unitKeys("n:").forEach(_cb935p_2)
+        (kids[u.p] := kids[u.p] or []).push({"id": k.slice(2), "u": u})
+    RC.unitKeys("n:").forEach(each_k)
     def order(key, kind, P):
-        def _cb935p_3(x):
+        def keep_x(x):
             return x.u.k == kind
-        def _cb935p_4(x):
+        def map_x(x):
             return x.id
-        have = (kids[P] or []).filter(_cb935p_3).map(_cb935p_4)
-        def _cb935p_5(id):
-            return have.indexOf(id) != (-1)
-        ids = (RC.unit(key) or []).filter(_cb935p_5)
-        def _cb935p_6(id):
-            return have.indexOf(id) != (-1)
-        exists = _cb935p_6
+        have = (kids[P] or []).filter(keep_x).map(map_x)
+        def keep_id(id):
+            return have.indexOf(id) != -1
+        ids = (RC.unit(key) or []).filter(keep_id)
+        def exists(id):
+            return have.indexOf(id) != -1
         a = insertMissing(ids, lost[key], exists)
         b = False if full else insertMissing(ids, local_[key], exists)
         if a or b:
             again.push(key)
-        def _cb935p_7(id):
-            if ids.indexOf(id) == (-1):
+        def each_id_2(id):
+            if ids.indexOf(id) == -1:
                 ids.push(id)
-        have.forEach(_cb935p_7)
+        have.forEach(each_id_2)
         return ids
     seen = {}
     def build(P):
-        def _cb935p_8(id):
+        def map_id(id):
             n = clone(RC.unit("n:" + id))
             del n.k
             del n.p
             return n
-        files = order("of:" + P, "f", P).map(_cb935p_8)
+        files = order("of:" + P, "f", P).map(map_id)
         folders = []
-        def _cb935p_9(id):
+        def each_id_3(id):
             if seen[id]:
                 return
             seen[id] = True
@@ -109,7 +108,7 @@ def apply(changed, full, lost):
             n.files = sub.files
             n.folders = sub.folders
             folders.push(n)
-        order("od:" + P, "d", P).forEach(_cb935p_9)
+        order("od:" + P, "d", P).forEach(each_id_3)
         return {"files": files, "folders": folders}
     t = build(ROOT)
     meta = RC.unit("meta") or {}
@@ -131,9 +130,9 @@ def backup():
         pass
     return True
 def hasBackup():
-    return ((not (not ownId)) and cab.has(ownId)) and (cab.id() != ownId)
+    return not not ownId and cab.has(ownId) and cab.id() != ownId
 def restore():
-    if (not ownId) or (not cab.has(ownId)):
+    if not ownId or not cab.has(ownId):
         return
     shared = cab.id()
     cab.switchTo(ownId)
@@ -154,7 +153,7 @@ def begin(mode):
     drawSoon()
 # ---------- Presence: dots by the title, folder on hover ----------
 def nameOf(path):
-    if (not path) or (not path.length):
+    if not path or not path.length:
         return "the top of the drawer"
     id = path[path.length - 1]
     hit = None
@@ -163,7 +162,7 @@ def nameOf(path):
 def cursor():
     return {"path": cab.path()}
 def where(cur):
-    return ("In " + nameOf(cur.path)) if cur else "Browsing"
+    return "In " + nameOf(cur.path) if cur else "Browsing"
 layer = None
 peersNow = []
 drawQ = False
@@ -171,31 +170,31 @@ def drawSoon():
     if drawQ:
         return
     drawQ = True
-    def _cb935p_10():
+    def frame():
         drawQ = False
         drawCursors(peersNow)
-    requestAnimationFrame(_cb935p_10)
+    requestAnimationFrame(frame)
 def drawCursors(peers):
     peersNow = peers
     head = document.querySelector(".drawer-menu-head")
     if not head:
         return
-    if (not layer) or (layer.parentNode != head):
+    if not layer or layer.parentNode != head:
         layer = document.createElement("div")
         layer.className = "rc-tabdots rc-cab-dots"
         layer.style.cssText = "display:flex;gap:6px;align-items:center;margin-top:8px;min-height:0"
         const h1 = head.querySelector("h1")
-        ((h1 and h1.parentNode) or head).appendChild(layer)
+        (h1 and h1.parentNode or head).appendChild(layer)
     # Keyed: a dot pops once when someone arrives and shrinks away when they leave!
-    def _cb935p_11(p):
-        return {"key": p.id, "tag": "i", "cls": "", "style": ("background:" + p.color) + ";width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)", "title": (p.name + " · ") + where(p.cur), "html": ""}
-    RC.keyed(layer, peers.map(_cb935p_11))
+    def map_p(p):
+        return {"key": p.id, "tag": "i", "cls": "", "style": "background:" + p.color + ";width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)", "title": p.name + " · " + where(p.cur), "html": ""}
+    RC.keyed(layer, peers.map(map_p))
 def follow(cur):
     if cur and cur.path:
         cab.goPath(cur.path)
-def _cb935p_12():
+def fn():
     RC.cursorMoved()
-new MutationObserver(_cb935p_12).observe(document.getElementById("folder-breadcrumb") or document.body, {"childList": True, "subtree": True})
+new MutationObserver(fn).observe(document.getElementById("folder-breadcrumb") or document.body, {"childList": True, "subtree": True})
 # ---------- Comments: on the folder you're in, or the drawer ----------
 def findFolder(id):
     hit = None
@@ -203,21 +202,21 @@ def findFolder(id):
     js(r"""(function walk(list, t) { list.forEach(function (f) { if (hit) return; const tt = t.concat(f.id); if (f.id === id) { hit = f; trail = tt; } else walk(f.folders || [], tt); }); })(cab.drawer().folders, []);""")
     return {"f": hit, "trail": trail} if hit else None
 def target(id):
-    return cab.drawer() if (id == ROOT) else (findFolder(id) or {}).f
+    return cab.drawer() if id == ROOT else (findFolder(id) or {}).f
 def curTarget():
     p = cab.path()
     return {"id": p[p.length - 1], "t": target(p[p.length - 1])} if p.length else {"id": ROOT, "t": cab.drawer()}
 def commit():
     cab.set(cab.drawer().name, cab.drawer().files, cab.drawer().folders, cab.drawer().comments)
-def _cb935p_13():
+def fn_2():
     out = []
     d = cab.drawer()
-    def _cb935p_14(c):
-        out.push({"id": (ROOT + "|") + c.id, "where": "Drawer · " + d.name, "items": c.items})
-    (d.comments or []).forEach(_cb935p_14)
+    def each_c(c):
+        out.push({"id": ROOT + "|" + c.id, "where": "Drawer · " + d.name, "items": c.items})
+    (d.comments or []).forEach(each_c)
     js(r"""(function walk(list) { list.forEach(function (f) { (f.comments || []).forEach(function (c) { out.push({ id: f.id + '|' + c.id, where: 'Folder · ' + f.name, items: c.items }); }); walk(f.folders || []); }); })(d.folders);""")
     return out
-def _cb935p_15(text, me):
+def fn_text(text, me):
     c = curTarget()
     if not c.t:
         RC.toast("Open a folder first, or stay at the top for a drawer comment!")
@@ -226,26 +225,26 @@ def _cb935p_15(text, me):
     c.t.comments.push({"id": "c" + RC.uid(8), "items": [{"by": me.id, "name": me.name, "text": text, "at": Date.now()}]})
     commit()
     return True
-def _cb935p_16(id, text, me):
+def fn_id(id, text, me):
     p = id.split("|")
     t = target(p[0])
-    def _cb935p_17(x):
+    def find_x(x):
         return x.id == p[1]
-    c = t and (t.comments or []).find(_cb935p_17)
+    c = t and (t.comments or []).find(find_x)
     if c:
         c.items.push({"by": me.id, "name": me.name, "text": text, "at": Date.now()})
         commit()
-def _cb935p_18(id):
+def fn_id_2(id):
     p = id.split("|")
     t = target(p[0])
     if t:
-        def _cb935p_19(x):
+        def keep_x_2(x):
             return x.id != p[1]
-        t.comments = (t.comments or []).filter(_cb935p_19)
+        t.comments = (t.comments or []).filter(keep_x_2)
         if not t.comments.length:
             del t.comments
         commit()
-def _cb935p_20(id):
+def fn_id_3(id):
     p = id.split("|")[0]
     if p == ROOT:
         cab.goPath([])
@@ -253,14 +252,14 @@ def _cb935p_20(id):
         const hit = findFolder(p)
         if hit:
             cab.goPath(hit.trail)
-comments = {"hint": "Comment on the folder you are in (or the drawer)", "list": _cb935p_13, "add": _cb935p_15, "reply": _cb935p_16, "resolve": _cb935p_18, "jump": _cb935p_20}
-def _cb935p_21(k):
-    return (k.indexOf("of:") == 0) or (k.indexOf("od:") == 0)
-RC.init({"app": "cabinet", "appName": "Cabinet", "docName": "drawer", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": _cb935p_21, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
-def _cb935p_22():
+comments = {"hint": "Comment on the folder you are in (or the drawer)", "list": fn_2, "add": fn_text, "reply": fn_id, "resolve": fn_id_2, "jump": fn_id_3}
+def fn_k(k):
+    return k.indexOf("of:") == 0 or k.indexOf("od:") == 0
+RC.init({"app": "cabinet", "appName": "Cabinet", "docName": "drawer", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": fn_k, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
+def fn_3():
     RC.changed()
     drawSoon()
-window.onCabinetChange = _cb935p_22
+window.onCabinetChange = fn_3
 tr = document.querySelector("#os-title .os-tr")
 if tr:
     tr.insertBefore(RC.shareButton(), tr.firstChild)

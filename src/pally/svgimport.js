@@ -5,18 +5,18 @@
   P = window.Palette;
   PL = window.PL;
   X = window.PallyPro;
-  if (((!P)) || ((!PL))) {
+  if ((!P) || (!PL)) {
     return;
   }
   M_ID = [1, 0, 0, 1, 0, 0];
   function mul(m, n) {
-    return [(((m[0] * n[0])) + ((m[2] * n[1]))), (((m[1] * n[0])) + ((m[3] * n[1]))), (((m[0] * n[2])) + ((m[2] * n[3]))), (((m[1] * n[2])) + ((m[3] * n[3]))), (((((m[0] * n[4])) + ((m[2] * n[5])))) + m[4]), (((((m[1] * n[4])) + ((m[3] * n[5])))) + m[5])];
+    return [((m[0] * n[0]) + (m[2] * n[1])), ((m[1] * n[0]) + (m[3] * n[1])), ((m[0] * n[2]) + (m[2] * n[3])), ((m[1] * n[2]) + (m[3] * n[3])), (((m[0] * n[4]) + (m[2] * n[5])) + m[4]), (((m[1] * n[4]) + (m[3] * n[5])) + m[5])];
   }
   function ap(m, x, y) {
-    return [(((((m[0] * x)) + ((m[2] * y)))) + m[4]), (((((m[1] * x)) + ((m[3] * y)))) + m[5])];
+    return [(((m[0] * x) + (m[2] * y)) + m[4]), (((m[1] * x) + (m[3] * y)) + m[5])];
   }
   function lin(m, x, y) {
-    return [(((m[0] * x)) + ((m[2] * y))), (((m[1] * x)) + ((m[3] * y)))];
+    return [((m[0] * x) + (m[2] * y)), ((m[1] * x) + (m[3] * y))];
   }
   function nums(s) {
     return ((((s || "")).match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi) || [])).map(parseFloat);
@@ -29,21 +29,35 @@
     if (!s) {
       return m;
     }
-    while ((t = re.exec(s))) {
-      var a = nums(t[2]), n;
-      if (t[1] === 'matrix' && a.length >= 6) n = a.slice(0, 6);
-      else if (t[1] === 'translate') n = [1, 0, 0, 1, a[0] || 0, a[1] || 0];
-      else if (t[1] === 'scale') n = [a[0], 0, 0, a.length > 1 ? a[1] : a[0], 0, 0];
-      else if (t[1] === 'rotate') { var r = (a[0] || 0) * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r); n = [c, sn, -sn, c, 0, 0]; if (a.length >= 3) n = mul(mul([1, 0, 0, 1, a[1], a[2]], n), [1, 0, 0, 1, -a[1], -a[2]]); }
-      else if (t[1] === 'skewX') n = [1, 0, Math.tan((a[0] || 0) * Math.PI / 180), 1, 0, 0];
-      else n = [1, Math.tan((a[0] || 0) * Math.PI / 180), 0, 1, 0, 0];
+    while (t = re.exec(s)) {
+      var a = nums(t[2]);
+      var n;
+      if ((t[1] === "matrix") && (a.length >= 6)) {
+        n = a.slice(0, 6);
+      } else if (t[1] === "translate") {
+        n = [1, 0, 0, 1, (a[0] || 0), (a[1] || 0)];
+      } else if (t[1] === "scale") {
+        n = [a[0], 0, 0, ((a.length > 1) ? a[1] : a[0]), 0, 0];
+      } else if (t[1] === "rotate") {
+        var r = (((a[0] || 0)) * Math.PI) / 180;
+        var c = Math.cos(r);
+        var sn = Math.sin(r);
+        n = [c, sn, (-sn), c, 0, 0];
+        if (a.length >= 3) {
+          n = mul(mul([1, 0, 0, 1, a[1], a[2]], n), [1, 0, 0, 1, (-a[1]), (-a[2])]);
+        }
+      } else if (t[1] === "skewX") {
+        n = [1, 0, Math.tan(((((a[0] || 0)) * Math.PI) / 180)), 1, 0, 0];
+      } else {
+        n = [1, Math.tan(((((a[0] || 0)) * Math.PI) / 180)), 0, 1, 0, 0];
+      }
       m = mul(m, n);
     }
     return m;
   }
   function len(v, ref, dflt) {
     let n;
-    if (((v == null)) || ((v === ""))) {
+    if ((v == null) || (v === "")) {
       return dflt;
     }
     v = String(v).trim();
@@ -52,7 +66,7 @@
       return dflt;
     }
     if (/%$/.test(v)) {
-      return ref ? ((((n / 100)) * ref)) : dflt;
+      return ref ? ((n / 100) * ref) : dflt;
     }
     if (/mm$/.test(v)) {
       return n * 3.7795;
@@ -64,7 +78,7 @@
       return n * 96;
     }
     if (/pt$/.test(v)) {
-      return ((n * 4)) / 3;
+      return (n * 4) / 3;
     }
     if (/pc$/.test(v)) {
       return n * 16;
@@ -83,7 +97,7 @@
     cc.fillStyle = "#010203";
     cc.fillStyle = str;
     v = cc.fillStyle;
-    if (((v === "#010203")) && ((!/^#?010203$/i.test(str)))) {
+    if ((v === "#010203") && (!/^#?010203$/i.test(str))) {
       cc.fillStyle = "#040506";
       cc.fillStyle = str;
       v = cc.fillStyle;
@@ -99,11 +113,11 @@
       return null;
     }
     p = m[1].split(",").map(parseFloat);
-    return [p[0], p[1], p[2], (((p.length > 3)) ? p[3] : 1)];
+    return [p[0], p[1], p[2], ((p.length > 3) ? p[3] : 1)];
   }
   function hex2(n) {
     n = Math.max(0, Math.min(255, Math.round(n)));
-    return ((((n < 16)) ? "0" : "")) + n.toString(16);
+    return (((n < 16) ? "0" : "")) + n.toString(16);
   }
   function colorOf(str, alpha) {
     let c, a;
@@ -111,8 +125,8 @@
     if (!c) {
       return null;
     }
-    a = c[3] * ((((alpha == null)) ? 1 : alpha));
-    return ((a >= 0.999)) ? (((((("#" + hex2(c[0]))) + hex2(c[1]))) + hex2(c[2]))) : (((((((((((((((("rgba(" + Math.round(c[0]))) + ",")) + Math.round(c[1]))) + ",")) + Math.round(c[2]))) + ",")) + ((+a.toFixed(3))))) + ")"));
+    a = c[3] * (((alpha == null) ? 1 : alpha));
+    return (a >= 0.999) ? ((("#" + hex2(c[0])) + hex2(c[1])) + hex2(c[2])) : (((((((("rgba(" + Math.round(c[0])) + ",") + Math.round(c[1])) + ",") + Math.round(c[2])) + ",") + (+a.toFixed(3))) + ")");
   }
   function node(x, y) {
     return {x: x, y: y, ox: 0, oy: 0, ix: 0, iy: 0};
@@ -130,31 +144,31 @@
     cur = null;
     lastC = null;
     lastQ = null;
-    function _cbqxcw_1() {
-      return parseFloat(tok[i++]);
+    function fn() {
+      return parseFloat(tok[((i++))]);
     }
-    function _cbqxcw_2() {
-      return ((i < tok.length)) && ((!/^[A-Za-z]$/.test(tok[i])));
+    function fn_2() {
+      return (i < tok.length) && (!/^[A-Za-z]$/.test(tok[i]));
     }
-    function _cbqxcw_3() {
+    function fn_3() {
       let t;
       t = tok[i];
-      if (((((((((t != null)) && ((t.length > 1)))) && /^[01]/.test(t))) && /^[01]+\d/.test(t))) && false) {
+      if (((((t != null) && (t.length > 1)) && /^[01]/.test(t)) && /^[01]+\d/.test(t)) && false) {
         return 0;
       }
       return num();
     }
-    num = _cbqxcw_1;
-    isNum = _cbqxcw_2;
-    flag = _cbqxcw_3;
-    function _cbqxcw_4(x, y) {
+    num = fn;
+    isNum = fn_2;
+    flag = fn_3;
+    function fn_x(x, y) {
       cur = {nodes: [node(x, y)], closed: false};
       subs.push(cur);
       cx = sx = x;
       cy = sy = y;
     }
-    begin = _cbqxcw_4;
-    function _cbqxcw_5(c1x, c1y, c2x, c2y, x, y) {
+    begin = fn_x;
+    function fn_c1x(c1x, c1y, c2x, c2y, x, y) {
       let a;
       a = cur.nodes[(cur.nodes.length - 1)];
       if (c1x != null) {
@@ -170,10 +184,10 @@
       cx = x;
       cy = y;
     }
-    seg = _cbqxcw_5;
+    seg = fn_c1x;
     while (i < tok.length) {
       if (/^[A-Za-z]$/.test(tok[i])) {
-        cmd = tok[i++];
+        cmd = tok[((i++))];
       } else if (!cmd) {
         break;
       }
@@ -184,7 +198,7 @@
           cur.closed = true;
           var f = cur.nodes[0];
           var l = cur.nodes[(cur.nodes.length - 1)];
-          if (((cur.nodes.length > 1)) && ((Math.hypot((f.x - l.x), (f.y - l.y)) < 1e-6))) {
+          if ((cur.nodes.length > 1) && (Math.hypot((f.x - l.x), (f.y - l.y)) < 1e-6)) {
             f.ix = l.ix;
             f.iy = l.iy;
             cur.nodes.pop();
@@ -196,7 +210,7 @@
         lastC = lastQ = null;
         continue;
       }
-      if (((!cur)) && ((C !== "M"))) {
+      if ((!cur) && (C !== "M")) {
         begin(cx, cy);
       }
       if (C === "M") {
@@ -263,8 +277,8 @@
           x += cx;
           y += cy;
         }
-        var a1 = lastC ? ((((2 * cx)) - lastC[0])) : cx;
-        var b1 = lastC ? ((((2 * cy)) - lastC[1])) : cy;
+        var a1 = lastC ? ((2 * cx) - lastC[0]) : cx;
+        var b1 = lastC ? ((2 * cy) - lastC[1]) : cy;
         seg(a1, b1, a2, b2, x, y);
         lastC = [a2, b2];
         lastQ = null;
@@ -279,7 +293,7 @@
           x += cx;
           y += cy;
         }
-        seg((cx + ((((2 / 3)) * ((qx - cx))))), (cy + ((((2 / 3)) * ((qy - cy))))), (x + ((((2 / 3)) * ((qx - x))))), (y + ((((2 / 3)) * ((qy - y))))), x, y);
+        seg((cx + ((2 / 3) * ((qx - cx)))), (cy + ((2 / 3) * ((qy - cy)))), (x + ((2 / 3) * ((qx - x)))), (y + ((2 / 3) * ((qy - y)))), x, y);
         lastQ = [qx, qy];
         lastC = null;
       } else if (C === "T") {
@@ -289,9 +303,9 @@
           x += cx;
           y += cy;
         }
-        var qx = lastQ ? ((((2 * cx)) - lastQ[0])) : cx;
-        var qy = lastQ ? ((((2 * cy)) - lastQ[1])) : cy;
-        seg((cx + ((((2 / 3)) * ((qx - cx))))), (cy + ((((2 / 3)) * ((qy - cy))))), (x + ((((2 / 3)) * ((qx - x))))), (y + ((((2 / 3)) * ((qy - y))))), x, y);
+        var qx = lastQ ? ((2 * cx) - lastQ[0]) : cx;
+        var qy = lastQ ? ((2 * cy) - lastQ[1]) : cy;
+        seg((cx + ((2 / 3) * ((qx - cx)))), (cy + ((2 / 3) * ((qy - cy)))), (x + ((2 / 3) * ((qx - x)))), (y + ((2 / 3) * ((qy - y)))), x, y);
         lastQ = [qx, qy];
         lastC = null;
       } else if (C === "A") {
@@ -306,49 +320,49 @@
           x += cx;
           y += cy;
         }
-        if (((!rx)) || ((!ry))) {
+        if ((!rx) || (!ry)) {
           seg(null, 0, 0, 0, x, y);
         } else {
-          function _cbqxcw_6(q) {
+          function each_q(q) {
             seg(q[0], q[1], q[2], q[3], q[4], q[5]);
           }
-          ((((window.PallyNode && PallyNode._arc)) ? PallyNode._arc(cx, cy, rx, ry, ph, fa, fs, x, y) : [])).forEach(_cbqxcw_6);
+          (((window.PallyNode && PallyNode._arc) ? PallyNode._arc(cx, cy, rx, ry, ph, fa, fs, x, y) : [])).forEach(each_q);
         }
         lastC = lastQ = null;
       } else {
         break;
       }
-      if (((!isNum())) && ((i >= tok.length))) {
+      if ((!isNum()) && (i >= tok.length)) {
         break;
       }
     }
-    function _cbqxcw_7(s) {
+    function keep_s(s) {
       return s.nodes.length > 1;
     }
-    return subs.filter(_cbqxcw_7);
+    return subs.filter(keep_s);
   }
   K = 0.5522847498;
   function ellipseSub(cx, cy, rx, ry) {
     let n;
     n = [node(cx, (cy - ry)), node((cx + rx), cy), node(cx, (cy + ry)), node((cx - rx), cy)];
     n[0].ox = rx * K;
-    n[0].ix = ((-rx)) * K;
+    n[0].ix = (-rx) * K;
     n[1].oy = ry * K;
-    n[1].iy = ((-ry)) * K;
-    n[2].ox = ((-rx)) * K;
+    n[1].iy = (-ry) * K;
+    n[2].ox = (-rx) * K;
     n[2].ix = rx * K;
-    n[3].oy = ((-ry)) * K;
+    n[3].oy = (-ry) * K;
     n[3].iy = ry * K;
     return {nodes: n, closed: true};
   }
   function rectSub(x, y, w, h, rx, ry) {
     let n, k, add;
-    if (((!rx)) && ((!ry))) {
+    if ((!rx) && (!ry)) {
       return {nodes: [node(x, y), node((x + w), y), node((x + w), (y + h)), node(x, (y + h))], closed: true};
     }
     rx = Math.min((rx || ry), (w / 2));
     ry = Math.min((ry || rx), (h / 2));
-    function _cbqxcw_8(px, py, ox, oy, ix, iy) {
+    function fn_px(px, py, ox, oy, ix, iy) {
       let q;
       q = node(px, py);
       q.ox = ox;
@@ -359,30 +373,30 @@
     }
     n = [];
     k = K;
-    add = _cbqxcw_8;
-    add((x + rx), y, 0, 0, (((-rx)) * k), 0);
-    add((((x + w)) - rx), y, (rx * k), 0, 0, 0);
-    add((x + w), (y + ry), 0, 0, 0, (((-ry)) * k));
-    add((x + w), (((y + h)) - ry), 0, (ry * k), 0, 0);
-    add((((x + w)) - rx), (y + h), 0, 0, (rx * k), 0);
-    add((x + rx), (y + h), (((-rx)) * k), 0, 0, 0);
-    add(x, (((y + h)) - ry), 0, 0, 0, (ry * k));
-    add(x, (y + ry), 0, (((-ry)) * k), 0, 0);
+    add = fn_px;
+    add((x + rx), y, 0, 0, ((-rx) * k), 0);
+    add(((x + w) - rx), y, (rx * k), 0, 0, 0);
+    add((x + w), (y + ry), 0, 0, 0, ((-ry) * k));
+    add((x + w), ((y + h) - ry), 0, (ry * k), 0, 0);
+    add(((x + w) - rx), (y + h), 0, 0, (rx * k), 0);
+    add((x + rx), (y + h), ((-rx) * k), 0, 0, 0);
+    add(x, ((y + h) - ry), 0, 0, 0, (ry * k));
+    add(x, (y + ry), 0, ((-ry) * k), 0, 0);
     return {nodes: n, closed: true};
   }
   function xform(sub, m) {
-    function _cbqxcw_9(q) {
+    function map_q(q) {
       let p, o, i;
       p = ap(m, q.x, q.y);
       o = lin(m, q.ox, q.oy);
       i = lin(m, q.ix, q.iy);
       return {x: p[0], y: p[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1]};
     }
-    return {closed: sub.closed, nodes: sub.nodes.map(_cbqxcw_9)};
+    return {closed: sub.closed, nodes: sub.nodes.map(map_q)};
   }
   function boundsOf(subs) {
     let x1, y1, x2, y2, add;
-    function _cbqxcw_10(x, y) {
+    function fn_x_2(x, y) {
       if (x < x1) {
         x1 = x;
       }
@@ -400,51 +414,51 @@
     y1 = 1e18;
     x2 = -1e18;
     y2 = -1e18;
-    add = _cbqxcw_10;
-    function _cbqxcw_11(s) {
+    add = fn_x_2;
+    function each_s(s) {
       let n, c;
       n = s.nodes;
-      c = s.closed ? n.length : ((n.length - 1));
+      c = s.closed ? n.length : (n.length - 1);
       for (var i = 0; i < n.length; i += 1) {
         add(n[i].x, n[i].y);
       }
       for (var j = 0; j < c; j += 1) {
         var a = n[j];
         var b = n[(((j + 1)) % n.length)];
-        if (((((a.ox || a.oy)) || b.ix)) || b.iy) {
+        if (((a.ox || a.oy) || b.ix) || b.iy) {
           for (var t = 1; t < 12; t += 1) {
             var u = t / 12;
             var v = 1 - u;
-            add((((((((((((v * v)) * v)) * a.x)) + ((((((((3 * v)) * v)) * u)) * ((a.x + a.ox)))))) + ((((((((3 * v)) * u)) * u)) * ((b.x - b.ix)))))) + ((((((u * u)) * u)) * b.x))), (((((((((((v * v)) * v)) * a.y)) + ((((((((3 * v)) * v)) * u)) * ((a.y + a.oy)))))) + ((((((((3 * v)) * u)) * u)) * ((b.y - b.iy)))))) + ((((((u * u)) * u)) * b.y))));
+            add(((((((v * v) * v) * a.x) + ((((3 * v) * v) * u) * ((a.x + a.ox)))) + ((((3 * v) * u) * u) * ((b.x - b.ix)))) + (((u * u) * u) * b.x)), ((((((v * v) * v) * a.y) + ((((3 * v) * v) * u) * ((a.y + a.oy)))) + ((((3 * v) * u) * u) * ((b.y - b.iy)))) + (((u * u) * u) * b.y)));
           }
         }
       }
     }
-    subs.forEach(_cbqxcw_11);
+    subs.forEach(each_s);
     return [x1, y1, x2, y2];
   }
   function pnOf(sub, x1, y1, w, h) {
-    function _cbqxcw_12(q) {
+    function map_q_2(q) {
       let row;
       row = [(((q.x - x1)) / w), (((q.y - y1)) / h), (q.ox / w), (q.oy / h)];
-      if (((Math.abs((q.ix - q.ox)) > 1e-9)) || ((Math.abs((q.iy - q.oy)) > 1e-9))) {
+      if ((Math.abs((q.ix - q.ox)) > 1e-9) || (Math.abs((q.iy - q.oy)) > 1e-9)) {
         row.push((q.ix / w), (q.iy / h));
       }
       return row;
     }
-    return sub.nodes.map(_cbqxcw_12);
+    return sub.nodes.map(map_q_2);
   }
   function convert(text, opt) {
     let doc, root, byId, rules, INH, ALL, out, gp, gn, img, skipped, count, MAX, uid, skip, vb, W, H, vx, vy, sc, m0, fonts, mctx, inh0, used, rootG;
     opt = opt || {};
     doc = new DOMParser().parseFromString(text, "image/svg+xml");
     root = doc.documentElement;
-    if (((((!root)) || ((root.nodeName.toLowerCase() !== "svg")))) || doc.querySelector("parsererror")) {
+    if (((!root) || (root.nodeName.toLowerCase() !== "svg")) || doc.querySelector("parsererror")) {
       throw new Error("That does not look like an SVG file");
     }
-    function _cbqxcw_13(id) {
+    function fn_id(id) {
       try {
-        return doc.querySelector(((("[id=\"" + String(id).replace(/"/g, ""))) + "\"]"));
+        return doc.querySelector((("[id=\"" + String(id).replace(/"/g, "")) + "\"]"));
       } catch (__e1) {
         {
           const e = __e1;
@@ -452,27 +466,32 @@
         }
       }
     }
-    byId = _cbqxcw_13;
+    byId = fn_id;
     rules = [];
-    function _cbqxcw_14(st) {
+    function call_fn_st(st) {
       let css, re;
       css = ((st.textContent || "")).replace(/\/\*[\s\S]*?\*\//g, "");
       re = /([^{}@]+)\{([^}]*)\}/g;
       var m;
-      while ((m = re.exec(css))) rules.push([m[1].split(',').map(function (s) { return s.trim(); }).filter(Boolean), parseDecl(m[2])]);
+      while (m = re.exec(css)) {
+        function map_s(s) {
+          return s.trim();
+        }
+        rules.push([m[1].split(",").map(map_s).filter(Boolean), parseDecl(m[2])]);
+      }
     }
-    [].forEach.call(doc.getElementsByTagName("style"), _cbqxcw_14);
+    [].forEach.call(doc.getElementsByTagName("style"), call_fn_st);
     function parseDecl(s) {
       let o;
       o = {};
-      function _cbqxcw_15(p) {
+      function each_p(p) {
         let k;
         k = p.indexOf(":");
         if (k > 0) {
           o[p.slice(0, k).trim()] = p.slice((k + 1)).replace(/!important/, "").trim();
         }
       }
-      ((s || "")).split(";").forEach(_cbqxcw_15);
+      ((s || "")).split(";").forEach(each_p);
       return o;
     }
     INH = ["fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-opacity", "stroke-dasharray", "font-family", "font-size", "font-weight", "font-style", "text-anchor", "color", "visibility"];
@@ -480,23 +499,23 @@
     function styleOf(n, inh) {
       let s, inl;
       s = {};
-      function _cbqxcw_16(k) {
-        if (inh && ((inh[k] != null))) {
+      function each_k(k) {
+        if (inh && (inh[k] != null)) {
           s[k] = inh[k];
         }
       }
-      INH.forEach(_cbqxcw_16);
-      function _cbqxcw_17(k) {
+      INH.forEach(each_k);
+      function each_k_2(k) {
         let v;
         v = n.getAttribute(k);
-        if (((v != null)) && ((v !== ""))) {
+        if ((v != null) && (v !== "")) {
           s[k] = v.trim();
         }
       }
-      ALL.forEach(_cbqxcw_17);
-      function _cbqxcw_18(r) {
+      ALL.forEach(each_k_2);
+      function each_r(r) {
         let hit;
-        function _cbqxcw_19(sel) {
+        function any_sel(sel) {
           try {
             return n.matches(sel);
           } catch (__e2) {
@@ -506,21 +525,21 @@
             }
           }
         }
-        hit = r[0].some(_cbqxcw_19);
+        hit = r[0].some(any_sel);
         if (hit) {
-          function _cbqxcw_20(k) {
+          function each_k_3(k) {
             s[k] = r[1][k];
           }
-          Object.keys(r[1]).forEach(_cbqxcw_20);
+          Object.keys(r[1]).forEach(each_k_3);
         }
       }
-      rules.forEach(_cbqxcw_18);
+      rules.forEach(each_r);
       inl = parseDecl(n.getAttribute("style"));
-      function _cbqxcw_21(k) {
+      function each_k_4(k) {
         s[k] = inl[k];
       }
-      Object.keys(inl).forEach(_cbqxcw_21);
-      if (((s.fill === "inherit")) && inh) {
+      Object.keys(inl).forEach(each_k_4);
+      if ((s.fill === "inherit") && inh) {
         s.fill = inh.fill;
       }
       return s;
@@ -533,10 +552,10 @@
     count = 0;
     MAX = 4000;
     uid = PL.uid;
-    function _cbqxcw_22(what) {
+    function fn_what(what) {
       skipped[what] = ((skipped[what] || 0)) + 1;
     }
-    skip = _cbqxcw_22;
+    skip = fn_what;
     vb = nums(root.getAttribute("viewBox"));
     W = len(root.getAttribute("width"), 0, 0);
     H = len(root.getAttribute("height"), 0, 0);
@@ -544,18 +563,18 @@
     vy = 0;
     var vw;
     var vh;
-    if (((((vb.length === 4)) && ((vb[2] > 0)))) && ((vb[3] > 0))) {
+    if (((vb.length === 4) && (vb[2] > 0)) && (vb[3] > 0)) {
       vx = vb[0];
       vy = vb[1];
       vw = vb[2];
       vh = vb[3];
-      if (((!W)) && ((!H))) {
+      if ((!W) && (!H)) {
         W = vw;
         H = vh;
       } else if (!W) {
-        W = ((H * vw)) / vh;
+        W = (H * vw) / vh;
       } else if (!H) {
-        H = ((W * vh)) / vw;
+        H = (W * vh) / vw;
       }
     } else {
       vw = W || 300;
@@ -564,7 +583,7 @@
       H = vh;
     }
     sc = Math.min((W / vw), (H / vh));
-    m0 = mul([1, 0, 0, 1, (((W - ((vw * sc)))) / 2), (((H - ((vh * sc)))) / 2)], mul([sc, 0, 0, sc, 0, 0], [1, 0, 0, 1, (-vx), (-vy)]));
+    m0 = mul([1, 0, 0, 1, (((W - (vw * sc))) / 2), (((H - (vh * sc))) / 2)], mul([sc, 0, 0, sc, 0, 0], [1, 0, 0, 1, (-vx), (-vy)]));
     if (opt.matrix) {
       m0 = mul(opt.matrix, m0);
     }
@@ -572,19 +591,48 @@
       let n, d;
       n = g;
       d = 0;
-      while (n && d++ < 10) { var v = n.getAttribute(k); if (v != null && v !== '') return v; var h = n.getAttribute('href') || n.getAttribute('xlink:href'); n = h && h[0] === '#' ? byId(h.slice(1)) : null; }
+      while (n && (((d++)) < 10)) {
+        var v = n.getAttribute(k);
+        if ((v != null) && (v !== "")) {
+          return v;
+        }
+        var h = n.getAttribute("href") || n.getAttribute("xlink:href");
+        n = (h && (h[0] === "#")) ? byId(h.slice(1)) : null;
+      }
       return null;
     }
     function gradStops(g) {
       let n, d;
       n = g;
       d = 0;
-      while (n && d++ < 10) { var st = [].filter.call(n.children, function (c) { return c.nodeName.toLowerCase() === 'stop'; }); if (st.length) return st.map(function (s) { var cs = styleOf(s, null), off = cs.offset != null ? cs.offset : s.getAttribute('offset'), o = len(off, 1, 0); if (/%$/.test(String(off || ''))) o = parseFloat(off) / 100; o = Math.max(0, Math.min(1, o || 0)); var col = colorOf(cs['stop-color'] || '#000', cs['stop-opacity'] != null ? parseFloat(cs['stop-opacity']) : 1) || '#000000'; return [o, col]; }); var h = n.getAttribute('href') || n.getAttribute('xlink:href'); n = h && h[0] === '#' ? byId(h.slice(1)) : null; }
+      while (n && (((d++)) < 10)) {
+        function call_fn_c(c) {
+          return c.nodeName.toLowerCase() === "stop";
+        }
+        var st = [].filter.call(n.children, call_fn_c);
+        if (st.length) {
+          function map_s_2(s) {
+            let cs, off, o, col;
+            cs = styleOf(s, null);
+            off = (cs.offset != null) ? cs.offset : s.getAttribute("offset");
+            o = len(off, 1, 0);
+            if (/%$/.test(String((off || "")))) {
+              o = parseFloat(off) / 100;
+            }
+            o = Math.max(0, Math.min(1, (o || 0)));
+            col = colorOf((cs["stop-color"] || "#000"), ((cs["stop-opacity"] != null) ? parseFloat(cs["stop-opacity"]) : 1)) || "#000000";
+            return [o, col];
+          }
+          return st.map(map_s_2);
+        }
+        var h = n.getAttribute("href") || n.getAttribute("xlink:href");
+        n = (h && (h[0] === "#")) ? byId(h.slice(1)) : null;
+      }
       return [];
     }
     function paintOf(val, alpha, box, m, ink) {
       let u;
-      if (((((val == null)) || ((val === "none")))) || ((val === "transparent"))) {
+      if (((val == null) || (val === "none")) || (val === "transparent")) {
         return null;
       }
       val = String(val).trim();
@@ -600,17 +648,17 @@
         }
         var tag = g.nodeName.toLowerCase();
         var stops = gradStops(g);
-        if (((tag === "pattern")) || ((!stops.length))) {
+        if ((tag === "pattern") || (!stops.length)) {
           skip("patterns became a flat color");
           return stops.length ? stops[0][1] : "#999999";
         }
-        if (((alpha != null)) && ((alpha < 1))) {
-          function _cbqxcw_23(s) {
+        if ((alpha != null) && (alpha < 1)) {
+          function map_s_3(s) {
             let c;
             c = rgbOf(s[1]);
-            return [s[0], ((((((((((((((("rgba(" + c[0])) + ",")) + c[1])) + ",")) + c[2])) + ",")) + ((+((c[3] * alpha)).toFixed(3))))) + ")")];
+            return [s[0], (((((((("rgba(" + c[0]) + ",") + c[1]) + ",") + c[2]) + ",") + (+((c[3] * alpha)).toFixed(3))) + ")")];
           }
-          stops = stops.map(_cbqxcw_23);
+          stops = stops.map(map_s_3);
         }
         var obb = gradAttr(g, "gradientUnits") !== "userSpaceOnUse";
         var w = Math.max(1e-6, (box[2] - box[0]));
@@ -625,7 +673,7 @@
           var dx;
           var dy;
           if (/%$/.test((gradAttr(g, "x2") || ""))) {
-            x2 = ((parseFloat(gradAttr(g, "x2")) / 100)) * ((obb ? 1 : vw));
+            x2 = (parseFloat(gradAttr(g, "x2")) / 100) * ((obb ? 1 : vw));
           }
           if (obb) {
             var p1 = ap(gt, x1, y1);
@@ -638,26 +686,26 @@
             dx = q2[0] - q1[0];
             dy = q2[1] - q1[1];
           }
-          if (((!dx)) && ((!dy))) {
+          if ((!dx) && (!dy)) {
             dx = 1;
           }
-          var ang = Math.round((((((((((Math.atan2(dx, (-dy)) * 180)) / Math.PI)) % 360)) + 360)) % 360));
+          var ang = Math.round(((((((Math.atan2(dx, (-dy)) * 180) / Math.PI) % 360) + 360)) % 360));
           res = {a: ang, c1: stops[0][1], c2: stops[(stops.length - 1)][1], stops: stops};
         } else {
-          var cx = len(gradAttr(g, "cx"), (obb ? 1 : vw), (obb ? 0.5 : ((vw / 2))));
-          var cy = len(gradAttr(g, "cy"), (obb ? 1 : vh), (obb ? 0.5 : ((vh / 2))));
-          var r = len(gradAttr(g, "r"), (obb ? 1 : ((Math.hypot(vw, vh) / Math.SQRT2))), (obb ? 0.5 : ((((Math.hypot(vw, vh) / Math.SQRT2)) / 2))));
+          var cx = len(gradAttr(g, "cx"), (obb ? 1 : vw), (obb ? 0.5 : (vw / 2)));
+          var cy = len(gradAttr(g, "cy"), (obb ? 1 : vh), (obb ? 0.5 : (vh / 2)));
+          var r = len(gradAttr(g, "r"), (obb ? 1 : (Math.hypot(vw, vh) / Math.SQRT2)), (obb ? 0.5 : ((Math.hypot(vw, vh) / Math.SQRT2) / 2)));
           var p0;
           var p1;
           var rr;
           if (/%$/.test((gradAttr(g, "cx") || ""))) {
-            cx = ((parseFloat(gradAttr(g, "cx")) / 100)) * ((obb ? 1 : vw));
+            cx = (parseFloat(gradAttr(g, "cx")) / 100) * ((obb ? 1 : vw));
           }
           if (/%$/.test((gradAttr(g, "cy") || ""))) {
-            cy = ((parseFloat(gradAttr(g, "cy")) / 100)) * ((obb ? 1 : vh));
+            cy = (parseFloat(gradAttr(g, "cy")) / 100) * ((obb ? 1 : vh));
           }
           if (/%$/.test((gradAttr(g, "r") || ""))) {
-            r = ((parseFloat(gradAttr(g, "r")) / 100)) * ((obb ? 1 : ((Math.hypot(vw, vh) / Math.SQRT2))));
+            r = (parseFloat(gradAttr(g, "r")) / 100) * ((obb ? 1 : (Math.hypot(vw, vh) / Math.SQRT2)));
           }
           if (obb) {
             var c0 = ap(gt, cx, cy);
@@ -666,36 +714,36 @@
             rr = h / w;
           } else {
             var c1p = ap(mul(m, gt), cx, cy);
-            var sc2 = Math.sqrt(Math.abs((((m[0] * m[3])) - ((m[1] * m[2]))))) || 1;
+            var sc2 = Math.sqrt(Math.abs(((m[0] * m[3]) - (m[1] * m[2])))) || 1;
             var rp = r * sc2;
             p0 = [(((c1p[0] - box[0])) / w), (((c1p[1] - box[1])) / h)];
-            p1 = [(p0[0] + ((rp / w))), p0[1]];
+            p1 = [(p0[0] + (rp / w)), p0[1]];
             rr = 1;
           }
           res = {kind: "radial", a: 135, c1: stops[0][1], c2: stops[(stops.length - 1)][1], stops: stops, p0: p0, p1: p1, rr: (+rr.toFixed(4))};
         }
-        if (gradAttr(g, "spreadMethod") && ((gradAttr(g, "spreadMethod") !== "pad"))) {
+        if (gradAttr(g, "spreadMethod") && (gradAttr(g, "spreadMethod") !== "pad")) {
           skip("gradient repeats became plain gradients");
         }
         return res;
       }
       return colorOf(val, alpha);
     }
-    function _cbqxcw_24(f) {
+    function map_f(f) {
       return f[0];
     }
-    fonts = ((PL.FONTS || [])).map(_cbqxcw_24);
+    fonts = ((PL.FONTS || [])).map(map_f);
     function fontOf(fam) {
       let parts;
-      function _cbqxcw_25(s) {
+      function map_s_4(s) {
         return s.replace(/["']/g, "").trim();
       }
-      parts = String((fam || "")).split(",").map(_cbqxcw_25);
+      parts = String((fam || "")).split(",").map(map_s_4);
       for (var i = 0; i < parts.length; i += 1) {
-        function _cbqxcw_26(f) {
+        function keep_f(f) {
           return f.toLowerCase() === parts[i].toLowerCase();
         }
-        var hit = fonts.filter(_cbqxcw_26)[0];
+        var hit = fonts.filter(keep_f)[0];
         if (hit) {
           return hit;
         }
@@ -713,20 +761,23 @@
       if (!mctx) {
         mctx = document.createElement("canvas").getContext("2d");
       }
-      mctx.font = ((((((((italic ? "italic " : "")) + ((bold ? "700 " : "400 ")))) + size)) + "px ")) + ((((PL.fontStack && PL.fontStack(font))) || "Inter, sans-serif"));
+      mctx.font = (((((italic ? "italic " : "")) + ((bold ? "700 " : "400 "))) + size) + "px ") + (((PL.fontStack && PL.fontStack(font)) || "Inter, sans-serif"));
       return mctx.measureText(text).width;
     }
     function dashOf(s, k) {
       let v, a;
       v = s["stroke-dasharray"];
-      if (((!v)) || ((v === "none"))) {
+      if ((!v) || (v === "none")) {
         return null;
       }
       a = nums(v);
-      return a.length ? ((((a[0] <= ((((parseFloat(s["stroke-width"]) || 1)) * 1.2)))) ? "dotted" : "dashed")) : null;
+      return a.length ? (((a[0] <= (((parseFloat(s["stroke-width"]) || 1)) * 1.2)) ? "dotted" : "dashed")) : null;
     }
     function emit(e, gid) {
-      if (count++ > MAX) { skip('shapes past the first ' + MAX); return; }
+      if (((count++)) > MAX) {
+        skip(("shapes past the first " + MAX));
+        return;
+      }
       if (gid) {
         e.g = gid;
       }
@@ -746,16 +797,16 @@
     }
     function fillStroke(e, s, box, m, op, node) {
       let fo, so, ink, fv, fill, stroke, scl, sw, dsh, nm;
-      fo = ((s["fill-opacity"] != null)) ? parseFloat(s["fill-opacity"]) : 1;
-      so = ((s["stroke-opacity"] != null)) ? parseFloat(s["stroke-opacity"]) : 1;
+      fo = (s["fill-opacity"] != null) ? parseFloat(s["fill-opacity"]) : 1;
+      so = (s["stroke-opacity"] != null) ? parseFloat(s["stroke-opacity"]) : 1;
       ink = s.color ? colorOf(s.color) : "#000000";
-      fv = ((s.fill == null)) ? "#000000" : s.fill;
+      fv = (s.fill == null) ? "#000000" : s.fill;
       fill = paintOf(fv, fo, box, m, ink);
       stroke = paintOf(s.stroke, so, box, m, ink);
-      scl = Math.sqrt(Math.abs((((m[0] * m[3])) - ((m[1] * m[2]))))) || 1;
-      sw = stroke ? ((len(s["stroke-width"], vw, 1) * scl)) : 0;
+      scl = Math.sqrt(Math.abs(((m[0] * m[3]) - (m[1] * m[2])))) || 1;
+      sw = stroke ? (len(s["stroke-width"], vw, 1) * scl) : 0;
       e.fill = fill;
-      e.stroke = ((stroke && ((((typeof stroke)) === "string")))) ? stroke : ((stroke ? stroke.c1 : null));
+      e.stroke = (stroke && ((typeof stroke) === "string")) ? stroke : ((stroke ? stroke.c1 : null));
       e.sw = e.stroke ? Math.max(0.1, (+sw.toFixed(2))) : 0;
       dsh = dashOf(s);
       if (dsh && e.stroke) {
@@ -779,36 +830,36 @@
       d = m[3];
       sx = Math.hypot(a, b);
       sy = Math.hypot(c, d);
-      det = ((a * d)) - ((b * c));
-      skew = ((sx && sy)) ? ((((((a * c)) + ((b * d)))) / ((sx * sy)))) : 1;
-      native = ((Math.abs(skew) < 1e-3)) && ((det > 0));
-      rot = ((Math.atan2(b, a) * 180)) / Math.PI;
-      function _cbqxcw_27(k, dflt) {
-        return len(n.getAttribute(k), (((((((((k === "x")) || ((k === "width")))) || ((k === "cx")))) || ((k === "rx")))) ? vw : vh), dflt);
+      det = (a * d) - (b * c);
+      skew = (sx && sy) ? ((((a * c) + (b * d))) / ((sx * sy))) : 1;
+      native = (Math.abs(skew) < 1e-3) && (det > 0);
+      rot = (Math.atan2(b, a) * 180) / Math.PI;
+      function fn_k(k, dflt) {
+        return len(n.getAttribute(k), (((((k === "x") || (k === "width")) || (k === "cx")) || (k === "rx")) ? vw : vh), dflt);
       }
-      f = _cbqxcw_27;
+      f = fn_k;
       if (tag === "rect") {
         var x = f("x", 0);
         var y = f("y", 0);
         var w = f("width", 0);
         var h = f("height", 0);
-        if (!((((w > 0)) && ((h > 0))))) {
+        if (!(((w > 0) && (h > 0)))) {
           return;
         }
-        var rx = ((n.getAttribute("rx") != null)) ? f("rx", 0) : null;
-        var ry = ((n.getAttribute("ry") != null)) ? f("ry", 0) : null;
+        var rx = (n.getAttribute("rx") != null) ? f("rx", 0) : null;
+        var ry = (n.getAttribute("ry") != null) ? f("ry", 0) : null;
         if (rx == null) {
           rx = ry || 0;
         }
         if (ry == null) {
           ry = rx;
         }
-        if (native && ((Math.abs((((rx * sx)) - ((ry * sy)))) < 0.01))) {
-          var ce = ap(m, (x + ((w / 2))), (y + ((h / 2))));
+        if (native && (Math.abs(((rx * sx) - (ry * sy))) < 0.01)) {
+          var ce = ap(m, (x + (w / 2)), (y + (h / 2)));
           var W2 = w * sx;
           var H2 = h * sy;
-          var e = PL.T.shape((rx ? "round" : "rect"), (ce[0] - ((W2 / 2))), (ce[1] - ((H2 / 2))), W2, H2, null, {rot: (+rot.toFixed(3)), radius: (+Math.min((rx * sx), (W2 / 2), (H2 / 2)).toFixed(2))});
-          var bx = [(ce[0] - ((W2 / 2))), (ce[1] - ((H2 / 2))), (ce[0] + ((W2 / 2))), (ce[1] + ((H2 / 2)))];
+          var e = PL.T.shape((rx ? "round" : "rect"), (ce[0] - (W2 / 2)), (ce[1] - (H2 / 2)), W2, H2, null, {rot: (+rot.toFixed(3)), radius: (+Math.min((rx * sx), (W2 / 2), (H2 / 2)).toFixed(2))});
+          var bx = [(ce[0] - (W2 / 2)), (ce[1] - (H2 / 2)), (ce[0] + (W2 / 2)), (ce[1] + (H2 / 2))];
           fillStroke(e, s, bx, m, op, n);
           if (!rot) {
           }
@@ -818,20 +869,20 @@
         pathEl(n, s, m, op, gid, [rectSub(x, y, w, h, rx, ry)]);
         return;
       }
-      if (((tag === "circle")) || ((tag === "ellipse"))) {
+      if ((tag === "circle") || (tag === "ellipse")) {
         var cx = f("cx", 0);
         var cy = f("cy", 0);
-        var rx2 = ((tag === "circle")) ? f("r", 0) : f("rx", 0);
-        var ry2 = ((tag === "circle")) ? rx2 : f("ry", 0);
-        if (!((((rx2 > 0)) && ((ry2 > 0))))) {
+        var rx2 = (tag === "circle") ? f("r", 0) : f("rx", 0);
+        var ry2 = (tag === "circle") ? rx2 : f("ry", 0);
+        if (!(((rx2 > 0) && (ry2 > 0)))) {
           return;
         }
         if (native) {
           var cc2 = ap(m, cx, cy);
-          var W3 = ((2 * rx2)) * sx;
-          var H3 = ((2 * ry2)) * sy;
-          var e2 = PL.T.shape("circle", (cc2[0] - ((W3 / 2))), (cc2[1] - ((H3 / 2))), W3, H3, null, {rot: (+rot.toFixed(3))});
-          fillStroke(e2, s, [(cc2[0] - ((W3 / 2))), (cc2[1] - ((H3 / 2))), (cc2[0] + ((W3 / 2))), (cc2[1] + ((H3 / 2)))], m, op, n);
+          var W3 = (2 * rx2) * sx;
+          var H3 = (2 * ry2) * sy;
+          var e2 = PL.T.shape("circle", (cc2[0] - (W3 / 2)), (cc2[1] - (H3 / 2)), W3, H3, null, {rot: (+rot.toFixed(3))});
+          fillStroke(e2, s, [(cc2[0] - (W3 / 2)), (cc2[1] - (H3 / 2)), (cc2[0] + (W3 / 2)), (cc2[1] + (H3 / 2))], m, op, n);
           emit(e2, gid);
           return;
         }
@@ -841,10 +892,10 @@
       var subs;
       if (tag === "line") {
         subs = [{nodes: [node(f("x1", 0), f("y1", 0)), node(f("x2", 0), f("y2", 0))], closed: false}];
-      } else if (((tag === "polyline")) || ((tag === "polygon"))) {
+      } else if ((tag === "polyline") || (tag === "polygon")) {
         var pts = nums(n.getAttribute("points"));
         var nn = [];
-        for (var i = 0; ((i + 1)) < pts.length; i += 2) {
+        for (var i = 0; (i + 1) < pts.length; i += 2) {
           nn.push(node(pts[i], pts[(i + 1)]));
         }
         if (nn.length < 2) {
@@ -860,19 +911,19 @@
     }
     function pathEl(n, s, m, op, gid, subsLocal) {
       let subs, hasFill, fillOn, bb, x1, y1, w, h, allClosed;
-      function _cbqxcw_28(q) {
+      function map_q_3(q) {
         return xform(q, m);
       }
-      subs = subsLocal.map(_cbqxcw_28);
-      hasFill = ((!((s.fill === "none")))) && ((!((((s.fill == null)) && false))));
-      fillOn = ((s.fill !== "none")) && ((s.fill !== "transparent"));
+      subs = subsLocal.map(map_q_3);
+      hasFill = (!(s.fill === "none")) && (!(((s.fill == null) && false)));
+      fillOn = (s.fill !== "none") && (s.fill !== "transparent");
       if (fillOn) {
-        function _cbqxcw_29(q) {
+        function each_q_2(q) {
           if (q.nodes.length > 2) {
             q.closed = true;
           }
         }
-        subs.forEach(_cbqxcw_29);
+        subs.forEach(each_q_2);
       }
       bb = boundsOf(subs);
       x1 = bb[0];
@@ -887,20 +938,20 @@
         y1 -= 0.5;
         h = 1;
       }
-      function _cbqxcw_30(q) {
+      function all_q(q) {
         return q.closed;
       }
-      allClosed = subs.every(_cbqxcw_30);
-      if (((((subs.length > 1)) && fillOn)) && allClosed) {
-        function _cbqxcw_31(q) {
+      allClosed = subs.every(all_q);
+      if (((subs.length > 1) && fillOn) && allClosed) {
+        function map_q_4(q) {
           return pnOf(q, x1, y1, w, h);
         }
-        var e = PL.T.shape("compound", x1, y1, w, h, null, {subs: subs.map(_cbqxcw_31), open: false});
+        var e = PL.T.shape("compound", x1, y1, w, h, null, {subs: subs.map(map_q_4), open: false});
         fillStroke(e, s, [x1, y1, (x1 + w), (y1 + h)], m, op, n);
         emit(e, gid);
         return;
       }
-      function _cbqxcw_32(q) {
+      function each_q_3(q) {
         let b2, qx, qy, qw, qh, e2;
         b2 = boundsOf([q]);
         qx = b2[0];
@@ -922,43 +973,43 @@
         }
         emit(e2, gid);
       }
-      subs.forEach(_cbqxcw_32);
+      subs.forEach(each_q_3);
     }
     function textEl(n, s, m, op, gid) {
       let size, scl, px, lines, cur, firstY, x0, y0, walkT, ya, bold, italic, font, widest, w, anchor, p, rot, h, left, e;
       size = len(s["font-size"], vh, 16);
-      scl = Math.sqrt(Math.abs((((m[0] * m[3])) - ((m[1] * m[2]))))) || 1;
+      scl = Math.sqrt(Math.abs(((m[0] * m[3]) - (m[1] * m[2])))) || 1;
       px = size * scl;
       lines = [];
       cur = "";
       firstY = null;
       x0 = null;
       y0 = null;
-      function _cbqxcw_33(t) {
-        function _cbqxcw_34(c) {
+      function fn_t(t) {
+        function call_fn_c_2(c) {
           if (c.nodeType === 3) {
             cur += c.textContent.replace(/\s+/g, " ");
-          } else if (((c.nodeType === 1)) && /^(tspan|textpath|a)$/i.test(c.nodeName)) {
+          } else if ((c.nodeType === 1) && /^(tspan|textpath|a)$/i.test(c.nodeName)) {
             var yy = c.getAttribute("y");
-            if (((((((yy != null)) && ((firstY != null)))) && ((parseFloat(yy) !== firstY)))) && cur.trim()) {
+            if ((((yy != null) && (firstY != null)) && (parseFloat(yy) !== firstY)) && cur.trim()) {
               lines.push(cur);
               cur = "";
             }
-            if (((yy != null)) && ((firstY == null))) {
+            if ((yy != null) && (firstY == null)) {
               firstY = parseFloat(yy);
             }
-            if (((x0 == null)) && ((c.getAttribute("x") != null))) {
+            if ((x0 == null) && (c.getAttribute("x") != null)) {
               x0 = parseFloat(nums(c.getAttribute("x"))[0]);
             }
-            if (((y0 == null)) && ((yy != null))) {
+            if ((y0 == null) && (yy != null)) {
               y0 = parseFloat(nums(yy)[0]);
             }
             walkT(c);
           }
         }
-        [].forEach.call(t.childNodes, _cbqxcw_34);
+        [].forEach.call(t.childNodes, call_fn_c_2);
       }
-      walkT = _cbqxcw_33;
+      walkT = fn_t;
       ya = n.getAttribute("y");
       if (ya != null) {
         firstY = parseFloat(nums(ya)[0]);
@@ -969,32 +1020,32 @@
       }
       walkT(n);
       lines.push(cur);
-      function _cbqxcw_35(l) {
+      function map_l(l) {
         return l.trim();
       }
-      function _cbqxcw_36(l, i, a) {
-        return l || ((i < ((a.length - 1))));
+      function keep_l(l, i, a) {
+        return l || (i < (a.length - 1));
       }
-      lines = lines.map(_cbqxcw_35).filter(_cbqxcw_36);
+      lines = lines.map(map_l).filter(keep_l);
       var text = lines.join("\n").trim();
       if (!text) {
         return;
       }
-      function _cbqxcw_37(l) {
+      function map_l_2(l) {
         return measure(l, px, bold, italic, font);
       }
       bold = /bold|[6-9]00/.test((s["font-weight"] || ""));
       italic = /italic|oblique/.test((s["font-style"] || ""));
       font = fontOf(s["font-family"]);
-      widest = Math.max.apply(null, lines.map(_cbqxcw_37));
+      widest = Math.max.apply(null, lines.map(map_l_2));
       w = Math.max(10, (widest + 4));
       anchor = s["text-anchor"] || "start";
       p = ap(m, (x0 || 0), (y0 || 0));
-      rot = ((Math.atan2(m[1], m[0]) * 180)) / Math.PI;
-      h = ((px * 1.3)) * lines.length;
-      left = ((anchor === "middle")) ? ((p[0] - ((w / 2)))) : ((((anchor === "end")) ? ((p[0] - w)) : p[0]));
-      e = PL.T.text(text, left, (p[1] - ((px * 1.0))), w, (+px.toFixed(2)), {bold: bold, italic: italic, font: font, align: (((anchor === "middle")) ? "center" : ((((anchor === "end")) ? "right" : "left"))), color: (paintOf((((s.fill == null)) ? "#000" : s.fill), (((s["fill-opacity"] != null)) ? parseFloat(s["fill-opacity"]) : 1), [p[0], p[1], (p[0] + w), (p[1] + h)], m, "#000") || "#000000"), rot: (+rot.toFixed(3))});
-      if (((typeof e.color)) !== "string") {
+      rot = (Math.atan2(m[1], m[0]) * 180) / Math.PI;
+      h = (px * 1.3) * lines.length;
+      left = (anchor === "middle") ? (p[0] - (w / 2)) : (((anchor === "end") ? (p[0] - w) : p[0]));
+      e = PL.T.text(text, left, (p[1] - (px * 1.0)), w, (+px.toFixed(2)), {bold: bold, italic: italic, font: font, align: ((anchor === "middle") ? "center" : (((anchor === "end") ? "right" : "left"))), color: (paintOf(((s.fill == null) ? "#000" : s.fill), ((s["fill-opacity"] != null) ? parseFloat(s["fill-opacity"]) : 1), [p[0], p[1], (p[0] + w), (p[1] + h)], m, "#000") || "#000000"), rot: (+rot.toFixed(3))});
+      if ((typeof e.color) !== "string") {
         e.color = e.color.c1 || "#000000";
       }
       e.h = h;
@@ -1005,7 +1056,7 @@
     }
     function imageEl(n, s, m, op, gid) {
       let href, x, y, w, h, sx, sy, ce, id, e;
-      href = ((n.getAttribute("href") || n.getAttribute("xlink:href"))) || "";
+      href = (n.getAttribute("href") || n.getAttribute("xlink:href")) || "";
       if (!/^data:image\//i.test(href)) {
         skip("pictures that are not inside the file");
         return;
@@ -1014,20 +1065,20 @@
       y = len(n.getAttribute("y"), vh, 0);
       w = len(n.getAttribute("width"), vw, 0);
       h = len(n.getAttribute("height"), vh, 0);
-      if (!((((w > 0)) && ((h > 0))))) {
+      if (!(((w > 0) && (h > 0)))) {
         return;
       }
       sx = Math.hypot(m[0], m[1]);
       sy = Math.hypot(m[2], m[3]);
-      ce = ap(m, (x + ((w / 2))), (y + ((h / 2))));
+      ce = ap(m, (x + (w / 2)), (y + (h / 2)));
       id = uid();
       img[id] = href;
-      e = {id: uid(), type: "image", img: id, x: (ce[0] - ((((w * sx)) / 2))), y: (ce[1] - ((((h * sy)) / 2))), w: (w * sx), h: (h * sy), rot: (+((((Math.atan2(m[1], m[0]) * 180)) / Math.PI)).toFixed(3)), opacity: op, radius: 0, filter: null};
+      e = {id: uid(), type: "image", img: id, x: (ce[0] - ((w * sx) / 2)), y: (ce[1] - ((h * sy) / 2)), w: (w * sx), h: (h * sy), rot: (+(((Math.atan2(m[1], m[0]) * 180) / Math.PI)).toFixed(3)), opacity: op, radius: 0, filter: null};
       emit(e, gid);
     }
     function walk(n, m, inh, gid, op0, depth) {
       let tag, s, tr, mm, op;
-      if (((depth > 60)) || ((n.nodeType !== 1))) {
+      if ((depth > 60) || (n.nodeType !== 1)) {
         return;
       }
       tag = n.nodeName.toLowerCase().replace(/^.*:/, "");
@@ -1035,43 +1086,43 @@
         return;
       }
       s = styleOf(n, inh);
-      if (((s.display === "none")) || ((s.visibility === "hidden"))) {
+      if ((s.display === "none") || (s.visibility === "hidden")) {
         return;
       }
       tr = parseTransform(n.getAttribute("transform"));
       mm = mul(m, tr);
-      op = op0 * ((((s.opacity != null)) ? Math.max(0, Math.min(1, parseFloat(s.opacity))) : 1));
-      if (((n.getAttribute("clip-path") || n.getAttribute("mask"))) || /clip-path|mask/.test((n.getAttribute("style") || ""))) {
+      op = op0 * (((s.opacity != null) ? Math.max(0, Math.min(1, parseFloat(s.opacity))) : 1));
+      if ((n.getAttribute("clip-path") || n.getAttribute("mask")) || /clip-path|mask/.test((n.getAttribute("style") || ""))) {
         skip("clips and masks were ignored");
       }
       if (n.getAttribute("filter")) {
         skip("filters were ignored");
       }
-      if (((((((tag === "g")) || ((tag === "a")))) || ((tag === "switch")))) || ((tag === "svg"))) {
+      if ((((tag === "g") || (tag === "a")) || (tag === "switch")) || (tag === "svg")) {
         var mx = mm;
-        if (((tag === "svg")) && ((n !== root))) {
+        if ((tag === "svg") && (n !== root)) {
           mx = mul(mm, [1, 0, 0, 1, len(n.getAttribute("x"), vw, 0), len(n.getAttribute("y"), vh, 0)]);
         }
-        var gid2 = ((((tag === "g")) && n.children.length)) ? newGroup(n, gid) : gid;
-        function _cbqxcw_38(c) {
+        var gid2 = ((tag === "g") && n.children.length) ? newGroup(n, gid) : gid;
+        function call_fn_c_3(c) {
           walk(c, mx, s, gid2, op, (depth + 1));
         }
-        [].forEach.call(n.children, _cbqxcw_38);
+        [].forEach.call(n.children, call_fn_c_3);
         return;
       }
       if (tag === "use") {
         var h = n.getAttribute("href") || n.getAttribute("xlink:href");
-        var t = ((h && ((h[0] === "#")))) ? byId(h.slice(1)) : null;
+        var t = (h && (h[0] === "#")) ? byId(h.slice(1)) : null;
         if (!t) {
           return;
         }
         var mu = mul(mm, [1, 0, 0, 1, len(n.getAttribute("x"), vw, 0), len(n.getAttribute("y"), vh, 0)]);
         var gid3 = newGroup(n, gid);
         if (t.nodeName.toLowerCase() === "symbol") {
-          function _cbqxcw_39(c) {
+          function call_fn_c_4(c) {
             walk(c, mu, s, gid3, op, (depth + 1));
           }
-          [].forEach.call(t.children, _cbqxcw_39);
+          [].forEach.call(t.children, call_fn_c_4);
         } else {
           walk(t, mu, s, gid3, op, (depth + 1));
         }
@@ -1092,40 +1143,43 @@
     inh0 = {};
     walk(root, m0, inh0, null, 1, 0);
     used = {};
-    function _cbqxcw_40(e) {
+    function each_e(e) {
       let g, n;
       g = e.g;
       n = 0;
-      while (g && n++ < 60) { used[g] = 1; g = gp[g]; }
+      while (g && (((n++)) < 60)) {
+        used[g] = 1;
+        g = gp[g];
+      }
     }
-    out.forEach(_cbqxcw_40);
-    function _cbqxcw_41(g) {
+    out.forEach(each_e);
+    function each_g(g) {
       if (!used[g]) {
         delete gp[g];
       }
     }
-    Object.keys(gp).forEach(_cbqxcw_41);
-    function _cbqxcw_42(g) {
+    Object.keys(gp).forEach(each_g);
+    function each_g_2(g) {
       if (!used[g]) {
         delete gn[g];
       }
     }
-    Object.keys(gn).forEach(_cbqxcw_42);
+    Object.keys(gn).forEach(each_g_2);
     rootG = null;
     if (out.length > 1) {
       rootG = uid();
-      function _cbqxcw_43(e) {
+      function each_e_2(e) {
         if (!e.g) {
           e.g = rootG;
         }
       }
-      out.forEach(_cbqxcw_43);
-      function _cbqxcw_44(g) {
+      out.forEach(each_e_2);
+      function each_g_3(g) {
         if (!gp[g]) {
           gp[g] = rootG;
         }
       }
-      Object.keys(used).forEach(_cbqxcw_44);
+      Object.keys(used).forEach(each_g_3);
       gn[rootG] = ((opt.name || "SVG")).slice(0, 40);
     }
     return {w: Math.max(1, Math.round(W)), h: Math.max(1, Math.round(H)), els: out, gp: gp, gn: gn, img: img, skipped: skipped, rootG: rootG};
@@ -1138,7 +1192,7 @@
   function notes(r) {
     let k;
     k = Object.keys(r.skipped);
-    return k.length ? ((((" (" + k.join(", "))) + ")")) : "";
+    return k.length ? ((" (" + k.join(", ")) + ")") : "";
   }
   function openSvg(text, name) {
     let r, k, pg;
@@ -1157,7 +1211,7 @@
     pg.gp = r.gp;
     pg.gn = r.gn;
     P.openDoc({name: (((name || "SVG")).replace(/\.svg$/i, "").slice(0, 60) || "SVG"), pages: [pg], cur: 0}, r.img);
-    say(((((((((("Opened " + ((name || "the SVG")))) + " with ")) + r.els.length)) + " pieces!")) + notes(r)));
+    say(((((("Opened " + ((name || "the SVG"))) + " with ") + r.els.length) + " pieces!") + notes(r)));
   }
   function importSvg(text, name) {
     let d, pg, probe, w, h, u, pm, k, ox, oy, r;
@@ -1169,13 +1223,13 @@
     u = Math.max(w, h);
     pm = Math.min(pg.w, pg.h);
     k = 1;
-    if (u > ((Math.max(pg.w, pg.h) * 0.8))) {
-      k = ((Math.max(pg.w, pg.h) * 0.8)) / u;
-    } else if (u < ((pm * 0.2))) {
-      k = ((pm * 0.4)) / u;
+    if (u > (Math.max(pg.w, pg.h) * 0.8)) {
+      k = (Math.max(pg.w, pg.h) * 0.8) / u;
+    } else if (u < (pm * 0.2)) {
+      k = (pm * 0.4) / u;
     }
-    ox = ((pg.w - ((w * k)))) / 2;
-    oy = ((pg.h - ((h * k)))) / 2;
+    ox = ((pg.w - (w * k))) / 2;
+    oy = ((pg.h - (h * k))) / 2;
     r = convert(text, {name: name, matrix: [k, 0, 0, k, ox, oy]});
     if (!r.els.length) {
       say("Nothing in that SVG could be turned into shapes!");
@@ -1183,29 +1237,29 @@
     }
     pg.gp = Object.assign((pg.gp || {}), r.gp);
     pg.gn = Object.assign((pg.gn || {}), r.gn);
-    function _cbqxcw_45(id) {
+    function each_id(id) {
       P.IMG()[id] = r.img[id];
       PL.loadImg(id, r.img[id]);
     }
-    Object.keys(r.img).forEach(_cbqxcw_45);
-    function _cbqxcw_46(e) {
+    Object.keys(r.img).forEach(each_id);
+    function each_e_3(e) {
       pg.els.push(e);
     }
-    r.els.forEach(_cbqxcw_46);
+    r.els.forEach(each_e_3);
     P.drawPage();
-    function _cbqxcw_47(e) {
+    function map_e(e) {
       return e.id;
     }
-    P.select(r.els.map(_cbqxcw_47));
+    P.select(r.els.map(map_e));
     P.commit();
-    say(((((((((("Imported " + ((name || "the SVG")))) + " as a group of ")) + r.els.length)) + " pieces!")) + notes(r)));
+    say(((((("Imported " + ((name || "the SVG"))) + " as a group of ") + r.els.length) + " pieces!") + notes(r)));
   }
   function readFile(f, mode) {
     let fr;
     fr = new FileReader();
-    function _cbqxcw_48() {
+    function fn_4() {
       try {
-        ((((mode === "open")) ? openSvg : importSvg))(String(fr.result), f.name);
+        (((mode === "open") ? openSvg : importSvg))(String(fr.result), f.name);
       } catch (__e3) {
         {
           const e = __e3;
@@ -1213,7 +1267,7 @@
         }
       }
     }
-    fr.onload = _cbqxcw_48;
+    fr.onload = fn_4;
     fr.readAsText(f);
   }
   input = null;
@@ -1226,12 +1280,12 @@
       document.body.appendChild(input);
     }
     input.value = "";
-    function _cbqxcw_49() {
+    function fn_5() {
       if (input.files[0]) {
         readFile(input.files[0], mode);
       }
     }
-    input.onchange = _cbqxcw_49;
+    input.onchange = fn_5;
     input.click();
   }
   window.PallySVG = {convert: convert, pick: pick, openText: openSvg, importText: importSvg};
@@ -1239,47 +1293,47 @@
     let html;
     html = "<h5>SVG</h5><p class=\"pro-none\" style=\"margin-top:0\">Pieces become normal Pally shapes, paths and text, and the file arrives as a group!</p><div class=\"pro-row\"><button class=\"pro-go\" id=\"svi\">Import into this design</button></div><div class=\"pro-row\"><button class=\"pro-go\" id=\"svo\">Open as a new design</button></div>";
     if (X && X.open) {
-      function _cbqxcw_50(p) {
-        function _cbqxcw_51() {
+      function open_fn_p(p) {
+        function fn_6() {
           X.closePop && X.closePop();
           pick("import");
         }
-        p.querySelector("#svi").onclick = _cbqxcw_51;
-        function _cbqxcw_52() {
+        p.querySelector("#svi").onclick = fn_6;
+        function fn_7() {
           X.closePop && X.closePop();
           pick("open");
         }
-        p.querySelector("#svo").onclick = _cbqxcw_52;
+        p.querySelector("#svo").onclick = fn_7;
       }
-      X.open(a, html, _cbqxcw_50);
+      X.open(a, html, open_fn_p);
     }
   }
   if (X && X.btn) {
     X.btn("auto", "SVG", menu);
   }
-  function _cbqxcw_53(ev) {
+  function on_drop(ev) {
     let f;
-    f = ((ev.dataTransfer && ev.dataTransfer.files)) && ev.dataTransfer.files[0];
-    if (((f && ((/\.svg$/i.test(f.name) || ((f.type === "image/svg+xml")))))) && ((!$h()))) {
+    f = (ev.dataTransfer && ev.dataTransfer.files) && ev.dataTransfer.files[0];
+    if ((f && ((/\.svg$/i.test(f.name) || (f.type === "image/svg+xml")))) && (!$h())) {
       ev.preventDefault();
       ev.stopPropagation();
       readFile(f, "import");
     }
   }
-  document.addEventListener("drop", _cbqxcw_53, true);
+  document.addEventListener("drop", on_drop, true);
   function $h() {
     let h;
     h = document.getElementById("home");
-    return h && ((!h.hidden));
+    return h && (!h.hidden);
   }
-  function _cbqxcw_54(ev) {
+  function on_paste(ev) {
     let t, txt;
     t = ev.target;
     if (t && ((/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable))) {
       return;
     }
     txt = ev.clipboardData && ev.clipboardData.getData("text/plain");
-    if (((txt && /^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(txt))) && ((!$h()))) {
+    if ((txt && /^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(txt)) && (!$h())) {
       ev.preventDefault();
       ev.stopPropagation();
       try {
@@ -1292,56 +1346,56 @@
       }
     }
   }
-  document.addEventListener("paste", _cbqxcw_54, true);
+  document.addEventListener("paste", on_paste, true);
   ob = document.getElementById("open");
   if (ob) {
-    function _cbqxcw_55(ev) {
+    function on_click(ev) {
       ev.stopImmediatePropagation();
       menu2(ob);
     }
-    ob.addEventListener("click", _cbqxcw_55, true);
+    ob.addEventListener("click", on_click, true);
   }
   function menu2(btn) {
     let r, m;
     r = btn.getBoundingClientRect();
     m = document.createElement("div");
     m.className = "ctxm";
-    m.style.cssText = (((((("position:fixed;z-index:99999;left:" + Math.min(r.left, (innerWidth - 240)))) + "px;top:")) + ((r.bottom + 6)))) + "px;min-width:220px;padding:6px;border-radius:12px;background:var(--g3,#222);border:1px solid var(--g7,#444);display:grid;gap:2px";
-    function _cbqxcw_56() {
+    m.style.cssText = ((("position:fixed;z-index:99999;left:" + Math.min(r.left, (innerWidth - 240))) + "px;top:") + ((r.bottom + 6))) + "px;min-width:220px;padding:6px;border-radius:12px;background:var(--g3,#222);border:1px solid var(--g7,#444);display:grid;gap:2px";
+    function fn_8() {
       document.getElementById("openfile").click();
     }
-    function _cbqxcw_57() {
+    function fn_9() {
       pick("open");
     }
-    function _cbqxcw_58() {
+    function fn_10() {
       pick("import");
     }
-    function _cbqxcw_59(it) {
+    function each_it(it) {
       let b;
       b = document.createElement("button");
       b.type = "button";
       b.textContent = it[0];
       b.style.cssText = "text-align:left;padding:9px 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer";
-      function _cbqxcw_60() {
+      function fn_11() {
         b.style.background = "var(--g6,#333)";
       }
-      b.onmouseenter = _cbqxcw_60;
-      function _cbqxcw_61() {
+      b.onmouseenter = fn_11;
+      function fn_12() {
         b.style.background = "transparent";
       }
-      b.onmouseleave = _cbqxcw_61;
-      function _cbqxcw_62() {
+      b.onmouseleave = fn_12;
+      function fn_13() {
         m.remove();
         it[1]();
       }
-      b.onclick = _cbqxcw_62;
+      b.onclick = fn_13;
       m.appendChild(b);
     }
-    [["Open a design file", _cbqxcw_56], ["Open an SVG as a new design", _cbqxcw_57], ["Import an SVG into this design", _cbqxcw_58]].forEach(_cbqxcw_59);
+    [["Open a design file", fn_8], ["Open an SVG as a new design", fn_9], ["Import an SVG into this design", fn_10]].forEach(each_it);
     document.body.appendChild(m);
-    function _cbqxcw_63() {
+    function later() {
       document.addEventListener('pointerdown', function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', off, true); } }, true);
     }
-    setTimeout(_cbqxcw_63, 0);
+    setTimeout(later, 0);
   }
 })();

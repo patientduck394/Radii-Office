@@ -13,7 +13,7 @@
   function lsGet(k, d) {
     try {
       var v = JSON.parse(localStorage.getItem(k));
-      return ((v == null)) ? d : v;
+      return (v == null) ? d : v;
     } catch (__e1) {
       {
         const e = __e1;
@@ -37,7 +37,7 @@
       h = h.replace(/./g, "$&$&");
     }
     n = parseInt(h, 16) || 0;
-    return [(((n >> 16)) & 255), (((n >> 8)) & 255), (n & 255)];
+    return [((n >> 16) & 255), ((n >> 8) & 255), (n & 255)];
   }
   function rgb2hsl(r, g, b) {
     let mx, mn, l, h, s, d;
@@ -51,8 +51,8 @@
     s = 0;
     d = mx - mn;
     if (d) {
-      s = ((l > 0.5)) ? ((d / ((((2 - mx)) - mn)))) : ((d / ((mx + mn))));
-      h = ((mx === r)) ? ((((((g - b)) / d)) + ((((g < b)) ? 6 : 0)))) : ((((mx === g)) ? ((((((b - r)) / d)) + 2)) : ((((((r - g)) / d)) + 4))));
+      s = (l > 0.5) ? (d / (((2 - mx) - mn))) : (d / ((mx + mn)));
+      h = (mx === r) ? ((((g - b)) / d) + (((g < b) ? 6 : 0))) : (((mx === g) ? ((((b - r)) / d) + 2) : ((((r - g)) / d) + 4)));
       h *= 60;
     }
     return [h, s, l];
@@ -61,26 +61,26 @@
     let a, f;
     l = Math.max(0, Math.min(1, l));
     s = Math.max(0, Math.min(1, s));
-    function _cbtwkb_1(n) {
+    function fn_n(n) {
       let k, c;
-      k = ((n + ((h / 30)))) % 12;
-      c = l - ((a * Math.max((-1), Math.min((k - 3), (9 - k), 1))));
+      k = ((n + (h / 30))) % 12;
+      c = l - (a * Math.max((-1), Math.min((k - 3), (9 - k), 1)));
       return Math.round((c * 255));
     }
     a = s * Math.min(l, (1 - l));
-    f = _cbtwkb_1;
-    function _cbtwkb_2(v) {
-      return ((((v < 16)) ? "0" : "")) + v.toString(16);
+    f = fn_n;
+    function map_v(v) {
+      return (((v < 16) ? "0" : "")) + v.toString(16);
     }
-    return "#" + [f(0), f(8), f(4)].map(_cbtwkb_2).join("");
+    return "#" + [f(0), f(8), f(4)].map(map_v).join("");
   }
   function lum(rgb) {
-    return ((((((0.2126 * rgb[0])) + ((0.7152 * rgb[1])))) + ((0.0722 * rgb[2])))) / 255;
+    return ((((0.2126 * rgb[0]) + (0.7152 * rgb[1])) + (0.0722 * rgb[2]))) / 255;
   }
-  function _cbtwkb_3(v, a, b) {
+  function fn_v(v, a, b) {
     return Math.max(a, Math.min(b, v));
   }
-  clamp = _cbtwkb_3;
+  clamp = fn_v;
   LIGHT_D = [(-0.03), 0, 0.012, 0.03, 0.04, (-0.012), (-0.04), (-0.075), (-0.11), (-0.15), (-0.21), (-0.34)];
   LIGHT_ABS = [0.5, 0.45, 0.34, 0.22, 0.13];
   function build(t) {
@@ -93,18 +93,18 @@
     Lb = H[2];
     light = t.mode === "light";
     g = [];
-    function _cbtwkb_4(x, i) {
+    function each_x(x, i) {
       let l;
       l = x / 255;
       var sat;
       var out;
       if (!light) {
         var f = clamp((((0.5 - l)) / 0.406), 0, 1);
-        out = l + ((((Lb - 0.094)) * f));
-        sat = s * ((0.3 + ((0.7 * f))));
+        out = l + (((Lb - 0.094)) * f);
+        sat = s * ((0.3 + (0.7 * f)));
       } else if (i < 12) {
         out = clamp((Lb + LIGHT_D[i]), 0, 1);
-        sat = s * ((0.5 + ((0.5 * ((((i < 5)) ? 1 : 0.8))))));
+        sat = s * ((0.5 + (0.5 * (((i < 5) ? 1 : 0.8)))));
       } else {
         out = LIGHT_ABS[(i - 12)];
         sat = s * 0.35;
@@ -112,7 +112,7 @@
       g.push(hsl(h, sat, out));
       v[("--g" + i)] = g[i];
     }
-    STOPS.forEach(_cbtwkb_4);
+    STOPS.forEach(each_x);
     ink = t.ink || ((light ? hsl(h, (s * 0.5), 0.09) : hsl(h, (s * 0.25), 0.95)));
     acc = t.acc || "#ff8a1f";
     ar = hex2rgb(acc);
@@ -139,7 +139,7 @@
     v["--on-rgb"] = hex2rgb(on).join(" ");
     v["--acc-hi"] = hsl(AH[0], AH[1], clamp((AH[2] + 0.08), 0, 0.95));
     v["--acc-pale"] = hsl(AH[0], AH[1], clamp((AH[2] + 0.3), 0, 0.93));
-    soft = (("rgb(" + ar.join(" "))) + " / .14)";
+    soft = ("rgb(" + ar.join(" ")) + " / .14)";
     v["--cybg"] = soft;
     v["--acc-soft"] = soft;
     v["--pro-acc-soft"] = soft;
@@ -148,7 +148,7 @@
     v["--pro-dim"] = g[13];
     v["--pro-card"] = g[3];
     v["--pro-card2"] = g[6];
-    rk = ((t.rk == null)) ? 1 : t.rk;
+    rk = (t.rk == null) ? 1 : t.rk;
     v["--rk"] = String(rk);
     v["--r"] = Math.round((10 * rk)) + "px";
     v["--rs"] = Math.round((6 * rk)) + "px";
@@ -163,22 +163,22 @@
   function applyTheme(t, keep) {
     let vars, meta;
     vars = build(t);
-    function _cbtwkb_5(n) {
+    function each_n(n) {
       root.style.removeProperty(n);
     }
-    setNames.forEach(_cbtwkb_5);
+    setNames.forEach(each_n);
     setNames = [];
-    if (((((((((((t.id !== "graphite")) || ((((t.rk != null)) && ((t.rk !== 1)))))) || ((t.acc !== DEFAULT.acc)))) || ((t.mode !== "dark")))) || ((t.bg !== DEFAULT.bg)))) || t.ink) {
-      function _cbtwkb_6(n) {
+    if ((((((t.id !== "graphite") || ((t.rk != null) && (t.rk !== 1))) || (t.acc !== DEFAULT.acc)) || (t.mode !== "dark")) || (t.bg !== DEFAULT.bg)) || t.ink) {
+      function each_n_2(n) {
         if (n === "--_bg") {
           return;
         }
         root.style.setProperty(n, vars[n]);
         setNames.push(n);
       }
-      Object.keys(vars).forEach(_cbtwkb_6);
+      Object.keys(vars).forEach(each_n_2);
     }
-    if (t.font && ((t.font !== "inter"))) {
+    if (t.font && (t.font !== "inter")) {
       root.setAttribute("data-font", t.font);
     } else {
       root.removeAttribute("data-font");
@@ -195,7 +195,7 @@
     }
   }
   function applyLayout(id, keep) {
-    if (((((!keep)) && ((id !== st.layout)))) && window.__pallyFreeReset) {
+    if (((!keep) && (id !== st.layout)) && window.__pallyFreeReset) {
       window.__pallyFreeReset();
     }
     st.layout = id;
@@ -225,20 +225,20 @@
   pill = null;
   function pillSync() {
     let any;
-    function _cbtwkb_7(id) {
+    function any_id(id) {
       return free[id];
     }
-    any = PANELS.some(_cbtwkb_7);
-    if (any && ((!pill))) {
+    any = PANELS.some(any_id);
+    if (any && (!pill)) {
       pill = document.createElement("button");
       pill.type = "button";
       pill.className = "resetpill";
       pill.textContent = "Put panels back";
       pill.title = "Move every panel back to its place (Ctrl+Shift+0)";
-      function _cbtwkb_8() {
+      function fn() {
         resetPanels();
       }
-      pill.onclick = _cbtwkb_8;
+      pill.onclick = fn;
       document.body.appendChild(pill);
     }
     if (pill) {
@@ -275,7 +275,7 @@
     el.style.width = p.w + "px";
     if (p.h) {
       el.style.height = p.h + "px";
-      el.style.maxHeight = Math.max(160, (((innerHeight - p.y)) - 8)) + "px";
+      el.style.maxHeight = Math.max(160, ((innerHeight - p.y) - 8)) + "px";
     }
   }
   function dock(id) {
@@ -285,32 +285,32 @@
     lsSet("pally_ui_pos", free);
     if (el) {
       el.classList.remove("free");
-      function _cbtwkb_9(k) {
+      function each_k(k) {
         el.style[k] = "";
       }
-      ["left", "top", "width", "height", "maxHeight"].forEach(_cbtwkb_9);
+      ["left", "top", "width", "height", "maxHeight"].forEach(each_k);
     }
     setCols();
   }
   function clampFree() {
-    function _cbtwkb_10(id) {
+    function each_id(id) {
       let el, p;
       el = $(id);
       p = free[id];
-      if (((!el)) || ((!p))) {
+      if ((!el) || (!p)) {
         return;
       }
-      p.x = clamp(p.x, (((6 - p.w)) + 60), (innerWidth - 60));
+      p.x = clamp(p.x, ((6 - p.w) + 60), (innerWidth - 60));
       p.y = clamp(p.y, 0, (innerHeight - 40));
       el.style.left = p.x + "px";
       el.style.top = p.y + "px";
     }
-    PANELS.forEach(_cbtwkb_10);
+    PANELS.forEach(each_id);
   }
   function gripFor(id) {
     let el, g;
     el = $(id);
-    if (((!el)) || el.querySelector(":scope > .grip")) {
+    if ((!el) || el.querySelector(":scope > .grip")) {
       return;
     }
     el.classList.add("arr");
@@ -321,17 +321,17 @@
     g.className = "grip";
     g.title = "Drag to move this panel. Double-click to put it back!";
     el.appendChild(g);
-    function _cbtwkb_11() {
+    function on_dblclick() {
       dock(id);
     }
-    g.addEventListener("dblclick", _cbtwkb_11);
-    function _cbtwkb_12(ev) {
+    g.addEventListener("dblclick", on_dblclick);
+    function on_pointerdown(ev) {
       let r, p, sx, sy, ox, oy, mv, up;
       ev.preventDefault();
       ev.stopPropagation();
       r = el.getBoundingClientRect();
       if (!free[id]) {
-        free[id] = {x: r.left, y: r.top, w: Math.min(r.width, (((((id === "rail")) || ((id === "insp")))) ? 400 : ((innerWidth - 40)))), h: (((((id === "rail")) || ((id === "insp")))) ? Math.min(r.height, (innerHeight - 20)) : 0)};
+        free[id] = {x: r.left, y: r.top, w: Math.min(r.width, (((id === "rail") || (id === "insp")) ? 400 : (innerWidth - 40))), h: (((id === "rail") || (id === "insp")) ? Math.min(r.height, (innerHeight - 20)) : 0)};
         place(el, id);
         setCols();
       }
@@ -342,32 +342,32 @@
       oy = p.y;
       el.classList.add("dragging");
       g.setPointerCapture(ev.pointerId);
-      function _cbtwkb_13(e) {
-        p.x = clamp((((ox + e.clientX)) - sx), (60 - p.w), (innerWidth - 60));
-        p.y = clamp((((oy + e.clientY)) - sy), 0, (innerHeight - 40));
+      function fn_e(e) {
+        p.x = clamp(((ox + e.clientX) - sx), (60 - p.w), (innerWidth - 60));
+        p.y = clamp(((oy + e.clientY) - sy), 0, (innerHeight - 40));
         el.style.left = p.x + "px";
         el.style.top = p.y + "px";
         if (p.h) {
-          el.style.maxHeight = Math.max(160, (((innerHeight - p.y)) - 8)) + "px";
+          el.style.maxHeight = Math.max(160, ((innerHeight - p.y) - 8)) + "px";
         }
       }
-      mv = _cbtwkb_13;
-      function _cbtwkb_14() {
+      mv = fn_e;
+      function fn_2() {
         el.classList.remove("dragging");
         g.removeEventListener("pointermove", mv);
         g.removeEventListener("pointerup", up);
         g.removeEventListener("pointercancel", up);
         lsSet("pally_ui_pos", free);
       }
-      up = _cbtwkb_14;
+      up = fn_2;
       g.addEventListener("pointermove", mv);
       g.addEventListener("pointerup", up);
       g.addEventListener("pointercancel", up);
     }
-    g.addEventListener("pointerdown", _cbtwkb_12);
+    g.addEventListener("pointerdown", on_pointerdown);
   }
   function setupPanels() {
-    function _cbtwkb_15(id) {
+    function each_id_2(id) {
       let el;
       el = $(id);
       if (!el) {
@@ -378,32 +378,32 @@
         place(el, id);
       }
     }
-    PANELS.forEach(_cbtwkb_15);
+    PANELS.forEach(each_id_2);
     setCols();
   }
   function resetPanels() {
-    function _cbtwkb_16(id) {
+    function each_id_3(id) {
       if (free[id]) {
         dock(id);
       }
     }
-    PANELS.forEach(_cbtwkb_16);
+    PANELS.forEach(each_id_3);
     free = {};
     lsSet("pally_ui_pos", free);
     setCols();
   }
-  function _cbtwkb_17() {
+  function fn_3() {
     resetPanels();
   }
-  window.__pallyFreeReset = _cbtwkb_17;
+  window.__pallyFreeReset = fn_3;
   window.addEventListener("resize", clampFree);
-  function _cbtwkb_18(e) {
-    if (((((e.ctrlKey || e.metaKey)) && e.shiftKey)) && ((((((e.key === "0")) || ((e.key === ")")))) || ((e.code === "Digit0"))))) {
+  function on_keydown(e) {
+    if ((((e.ctrlKey || e.metaKey)) && e.shiftKey) && ((((e.key === "0") || (e.key === ")")) || (e.code === "Digit0")))) {
       e.preventDefault();
       resetPanels();
     }
   }
-  document.addEventListener("keydown", _cbtwkb_18);
+  document.addEventListener("keydown", on_keydown);
   win = null;
   editing = null;
   backup = null;
@@ -412,16 +412,16 @@
     v = build(t);
     b = document.createElement("button");
     b.type = "button";
-    b.className = "thc" + ((((st.theme.id === t.id)) ? " on" : ""));
+    b.className = "thc" + (((st.theme.id === t.id) ? " on" : ""));
     b.dataset.id = t.id;
-    b.innerHTML = (((((((((((((((((((((((((((((((((((("<div class=\"pv\" style=\"background:" + v["--g1"])) + "\"><i style=\"background:")) + v["--g0"])) + "\"></i><div class=\"m\" style=\"background:")) + v["--g3"])) + ";border-radius:4px\"><u style=\"background:")) + v["--ink"])) + "\"></u><u style=\"background:")) + v["--g9"])) + "\"></u></div><i style=\"background:")) + v["--g3"])) + ";border:1px solid ")) + v["--g7"])) + "\"></i><b style=\"position:absolute;right:7px;bottom:6px;width:12px;height:12px;border-radius:50%;background:")) + t.acc)) + "\"></b></div><span>")) + esc(t.name))) + "</span>")) + ((mine ? "<em class=\"del\" title=\"Delete this theme\">×</em>" : ""));
+    b.innerHTML = (((((((((((((((((("<div class=\"pv\" style=\"background:" + v["--g1"]) + "\"><i style=\"background:") + v["--g0"]) + "\"></i><div class=\"m\" style=\"background:") + v["--g3"]) + ";border-radius:4px\"><u style=\"background:") + v["--ink"]) + "\"></u><u style=\"background:") + v["--g9"]) + "\"></u></div><i style=\"background:") + v["--g3"]) + ";border:1px solid ") + v["--g7"]) + "\"></i><b style=\"position:absolute;right:7px;bottom:6px;width:12px;height:12px;border-radius:50%;background:") + t.acc) + "\"></b></div><span>") + esc(t.name)) + "</span>") + ((mine ? "<em class=\"del\" title=\"Delete this theme\">×</em>" : ""));
     return b;
   }
   function esc(s) {
-    function _cbtwkb_19(c) {
+    function replace_c(c) {
       return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
     }
-    return String(s).replace(/[&<>"]/g, _cbtwkb_19);
+    return String(s).replace(/[&<>"]/g, replace_c);
   }
   function render() {
     let b, lay, gp, gm, nb;
@@ -429,55 +429,55 @@
       return;
     }
     b = win.querySelector(".thb");
-    function _cbtwkb_20(l) {
-      return (((((((((((((("<button type=\"button\" data-l=\"" + l.id)) + "\"")) + ((((st.layout === l.id)) ? " class=\"on\"" : "")))) + "><svg viewBox=\"0 0 54 32\" fill=\"var(--g9)\">")) + l.svg.replace(/class="w"/g, "fill=\"var(--g5)\""))) + "</svg>")) + l.name)) + "</button>";
+    function map_l(l) {
+      return ((((((("<button type=\"button\" data-l=\"" + l.id) + "\"") + (((st.layout === l.id) ? " class=\"on\"" : ""))) + "><svg viewBox=\"0 0 54 32\" fill=\"var(--g9)\">") + l.svg.replace(/class="w"/g, "fill=\"var(--g5)\"")) + "</svg>") + l.name) + "</button>";
     }
-    lay = LAYOUTS.map(_cbtwkb_20).join("");
-    b.innerHTML = (((((((((((((("<h6>Layout</h6><div class=\"thlay\">" + lay)) + "</div><p class=\"note\">Layouts move the tool strip and the inspector. Drag a panel by its small grip to put it anywhere!</p>")) + "<h6>Themes</h6><div class=\"thgrid\" id=\"thp\"></div><h6>My themes</h6><div class=\"thgrid\" id=\"thm2\"></div>")) + "<div class=\"the\" id=\"the\" hidden></div>")) + "<h6>Panels</h6><div class=\"thbtns\"><button class=\"tb\" id=\"tharr\" type=\"button\">")) + ((root.hasAttribute("data-arrange") ? "Hide grips" : "Show grips on every panel")))) + "</button><button class=\"tb\" id=\"thres\" type=\"button\">Put panels back</button></div>")) + "<h6>Share</h6><div class=\"thbtns\"><button class=\"tb\" id=\"thexp\" type=\"button\">Export my themes</button><button class=\"tb\" id=\"thimp\" type=\"button\">Import themes</button></div>";
+    lay = LAYOUTS.map(map_l).join("");
+    b.innerHTML = ((((((("<h6>Layout</h6><div class=\"thlay\">" + lay) + "</div><p class=\"note\">Layouts move the tool strip and the inspector. Drag a panel by its small grip to put it anywhere!</p>") + "<h6>Themes</h6><div class=\"thgrid\" id=\"thp\"></div><h6>My themes</h6><div class=\"thgrid\" id=\"thm2\"></div>") + "<div class=\"the\" id=\"the\" hidden></div>") + "<h6>Panels</h6><div class=\"thbtns\"><button class=\"tb\" id=\"tharr\" type=\"button\">") + ((root.hasAttribute("data-arrange") ? "Hide grips" : "Show grips on every panel"))) + "</button><button class=\"tb\" id=\"thres\" type=\"button\">Put panels back</button></div>") + "<h6>Share</h6><div class=\"thbtns\"><button class=\"tb\" id=\"thexp\" type=\"button\">Export my themes</button><button class=\"tb\" id=\"thimp\" type=\"button\">Import themes</button></div>";
     gp = b.querySelector("#thp");
-    function _cbtwkb_21(t) {
+    function each_t(t) {
       gp.appendChild(card(t, false));
     }
-    PRESETS.forEach(_cbtwkb_21);
+    PRESETS.forEach(each_t);
     gm = b.querySelector("#thm2");
-    function _cbtwkb_22(t) {
+    function each_t_2(t) {
       gm.appendChild(card(t, true));
     }
-    custom.forEach(_cbtwkb_22);
+    custom.forEach(each_t_2);
     nb = document.createElement("button");
     nb.type = "button";
     nb.className = "thc thnew";
     nb.id = "thnew";
     nb.textContent = "+ New theme";
     gm.appendChild(nb);
-    function _cbtwkb_23(x) {
-      function _cbtwkb_24() {
+    function each_x_2(x) {
+      function fn_4() {
         applyLayout(x.dataset.l);
         render();
       }
-      x.onclick = _cbtwkb_24;
+      x.onclick = fn_4;
     }
-    b.querySelectorAll("[data-l]").forEach(_cbtwkb_23);
-    function _cbtwkb_25(ev) {
+    b.querySelectorAll("[data-l]").forEach(each_x_2);
+    function fn_ev(ev) {
       let c, id, all, t;
       c = ev.target.closest(".thc");
-      if (((!c)) || ((c.id === "thnew"))) {
+      if ((!c) || (c.id === "thnew")) {
         return;
       }
-      function _cbtwkb_26(x) {
+      function keep_x(x) {
         return x.id === id;
       }
       id = c.dataset.id;
       all = PRESETS.concat(custom);
-      t = all.filter(_cbtwkb_26)[0];
+      t = all.filter(keep_x)[0];
       if (!t) {
         return;
       }
       if (ev.target.classList.contains("del")) {
-        function _cbtwkb_27(x) {
+        function keep_x_2(x) {
           return x.id !== id;
         }
-        custom = custom.filter(_cbtwkb_27);
+        custom = custom.filter(keep_x_2);
         lsSet("pally_themes_custom", custom);
         if (st.theme.id === id) {
           applyTheme(DEFAULT);
@@ -491,12 +491,12 @@
         openEditor(t);
       }
     }
-    gp.onclick = gm.onclick = _cbtwkb_25;
-    function _cbtwkb_28() {
+    gp.onclick = gm.onclick = fn_ev;
+    function fn_5() {
       openEditor(null);
     }
-    nb.onclick = _cbtwkb_28;
-    function _cbtwkb_29() {
+    nb.onclick = fn_5;
+    function fn_6() {
       if (root.hasAttribute("data-arrange")) {
         root.removeAttribute("data-arrange");
       } else {
@@ -504,45 +504,45 @@
       }
       render();
     }
-    b.querySelector("#tharr").onclick = _cbtwkb_29;
-    function _cbtwkb_30() {
+    b.querySelector("#tharr").onclick = fn_6;
+    function fn_7() {
       resetPanels();
     }
-    b.querySelector("#thres").onclick = _cbtwkb_30;
-    function _cbtwkb_31() {
+    b.querySelector("#thres").onclick = fn_7;
+    function fn_8() {
       let blob, a;
       blob = new Blob([JSON.stringify({pallyThemes: (custom.length ? custom : [st.theme])}, null, 1)], {type: "application/json"});
       a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "pally-themes.json";
       a.click();
-      function _cbtwkb_32() {
+      function later() {
         URL.revokeObjectURL(a.href);
       }
-      setTimeout(_cbtwkb_32, 2000);
+      setTimeout(later, 2000);
     }
-    b.querySelector("#thexp").onclick = _cbtwkb_31;
-    function _cbtwkb_33() {
+    b.querySelector("#thexp").onclick = fn_8;
+    function fn_9() {
       let f;
       f = document.createElement("input");
       f.type = "file";
       f.accept = ".json,application/json";
-      function _cbtwkb_34() {
+      function fn_10() {
         let r;
         r = new FileReader();
-        function _cbtwkb_35() {
+        function fn_11() {
           try {
             var j = JSON.parse(r.result);
             var list = j.pallyThemes || ((j.bg ? [j] : []));
-            function _cbtwkb_36(t) {
-              if (((t && t.bg)) && t.acc) {
+            function each_t_3(t) {
+              if ((t && t.bg) && t.acc) {
                 t.id = "c" + Math.random().toString(36).slice(2, 8);
                 t.name = String((t.name || "Imported")).slice(0, 24);
-                t.mode = ((t.mode === "light")) ? "light" : "dark";
+                t.mode = (t.mode === "light") ? "light" : "dark";
                 custom.push(t);
               }
             }
-            list.forEach(_cbtwkb_36);
+            list.forEach(each_t_3);
             lsSet("pally_themes_custom", custom);
             render();
           } catch (__e3) {
@@ -551,13 +551,13 @@
             }
           }
         }
-        r.onload = _cbtwkb_35;
+        r.onload = fn_11;
         r.readAsText(f.files[0]);
       }
-      f.onchange = _cbtwkb_34;
+      f.onchange = fn_10;
       f.click();
     }
-    b.querySelector("#thimp").onclick = _cbtwkb_33;
+    b.querySelector("#thimp").onclick = fn_9;
     if (editing) {
       openEditor(editing, true);
     }
@@ -565,16 +565,16 @@
   function openEditor(t, keepDraft) {
     let box, isNew, d, go;
     box = win.querySelector("#the");
-    isNew = ((((!t)) || ((PRESETS.indexOf(t) >= 0)))) || ((custom.indexOf(t) < 0));
-    d = keepDraft ? editing : Object.assign({}, (t || st.theme), {id: (((t && ((custom.indexOf(t) >= 0)))) ? t.id : (("c" + Math.random().toString(36).slice(2, 8)))), name: (((t && ((custom.indexOf(t) >= 0)))) ? t.name : "My theme")});
+    isNew = ((!t) || (PRESETS.indexOf(t) >= 0)) || (custom.indexOf(t) < 0);
+    d = keepDraft ? editing : Object.assign({}, (t || st.theme), {id: ((t && (custom.indexOf(t) >= 0)) ? t.id : ("c" + Math.random().toString(36).slice(2, 8))), name: ((t && (custom.indexOf(t) >= 0)) ? t.name : "My theme")});
     if (!keepDraft) {
       backup = st.theme;
     }
     editing = d;
     box.hidden = false;
-    box.innerHTML = (((((((((((((((((((((((((((((((("<label class=\"row\">Name<input type=\"text\" id=\"en\" maxlength=\"24\" value=\"" + esc(d.name))) + "\"></label>")) + "<label class=\"row\">Mode<span class=\"seg\" id=\"em\"><button type=\"button\" data-m=\"dark\"")) + ((((d.mode === "dark")) ? " class=\"on\"" : "")))) + ">Dark</button><button type=\"button\" data-m=\"light\"")) + ((((d.mode === "light")) ? " class=\"on\"" : "")))) + ">Light</button></span></label>")) + "<label class=\"row\">Background<input class=\"swc\" type=\"color\" id=\"eb\" value=\"")) + d.bg)) + "\"></label><label class=\"row\">Accent<input class=\"swc\" type=\"color\" id=\"ea\" value=\"")) + d.acc)) + "\"></label>")) + "<label class=\"row\">Roundness<input type=\"range\" id=\"er\" min=\"0\" max=\"1.8\" step=\".1\" value=\"")) + ((((d.rk == null)) ? 1 : d.rk)))) + "\"></label>")) + "<label class=\"row\">Font<select id=\"ef\"><option value=\"inter\">Inter</option><option value=\"system\">System</option><option value=\"rounded\">Rounded</option><option value=\"serif\">Serif</option><option value=\"mono\">Mono</option></select></label>")) + "<div class=\"thbtns\"><button class=\"tb pri\" id=\"es\" type=\"button\">Save theme</button><button class=\"tb\" id=\"ec\" type=\"button\">Cancel</button></div>";
+    box.innerHTML = (((((((((((((((("<label class=\"row\">Name<input type=\"text\" id=\"en\" maxlength=\"24\" value=\"" + esc(d.name)) + "\"></label>") + "<label class=\"row\">Mode<span class=\"seg\" id=\"em\"><button type=\"button\" data-m=\"dark\"") + (((d.mode === "dark") ? " class=\"on\"" : ""))) + ">Dark</button><button type=\"button\" data-m=\"light\"") + (((d.mode === "light") ? " class=\"on\"" : ""))) + ">Light</button></span></label>") + "<label class=\"row\">Background<input class=\"swc\" type=\"color\" id=\"eb\" value=\"") + d.bg) + "\"></label><label class=\"row\">Accent<input class=\"swc\" type=\"color\" id=\"ea\" value=\"") + d.acc) + "\"></label>") + "<label class=\"row\">Roundness<input type=\"range\" id=\"er\" min=\"0\" max=\"1.8\" step=\".1\" value=\"") + (((d.rk == null) ? 1 : d.rk))) + "\"></label>") + "<label class=\"row\">Font<select id=\"ef\"><option value=\"inter\">Inter</option><option value=\"system\">System</option><option value=\"rounded\">Rounded</option><option value=\"serif\">Serif</option><option value=\"mono\">Mono</option></select></label>") + "<div class=\"thbtns\"><button class=\"tb pri\" id=\"es\" type=\"button\">Save theme</button><button class=\"tb\" id=\"ec\" type=\"button\">Cancel</button></div>";
     box.querySelector("#ef").value = d.font || "inter";
-    function _cbtwkb_37() {
+    function fn_12() {
       d.name = box.querySelector("#en").value.trim() || "My theme";
       d.bg = box.querySelector("#eb").value;
       d.acc = box.querySelector("#ea").value;
@@ -582,10 +582,10 @@
       d.font = box.querySelector("#ef").value;
       applyTheme(d, true);
     }
-    go = _cbtwkb_37;
+    go = fn_12;
     box.addEventListener("input", go);
     box.addEventListener("change", go);
-    function _cbtwkb_38(ev) {
+    function fn_ev_2(ev) {
       let b, dk;
       b = ev.target.closest("button");
       if (!b) {
@@ -594,21 +594,21 @@
       d.mode = b.dataset.m;
       dk = b.dataset.m === "dark";
       box.querySelector("#eb").value = d.bg = dk ? "#18181b" : "#f1f1f3";
-      function _cbtwkb_39(x) {
+      function each_x_3(x) {
         x.classList.toggle("on", (x === b));
       }
-      box.querySelectorAll("#em button").forEach(_cbtwkb_39);
+      box.querySelectorAll("#em button").forEach(each_x_3);
       applyTheme(d, true);
       box.querySelector("#eb").dispatchEvent(new Event("input", {bubbles: true}));
     }
-    box.querySelector("#em").onclick = _cbtwkb_38;
-    function _cbtwkb_40() {
+    box.querySelector("#em").onclick = fn_ev_2;
+    function fn_13() {
       let i;
       go();
-      function _cbtwkb_41(x) {
+      function map_x(x) {
         return x.id;
       }
-      i = custom.map(_cbtwkb_41).indexOf(d.id);
+      i = custom.map(map_x).indexOf(d.id);
       if (i >= 0) {
         custom[i] = d;
       } else {
@@ -619,13 +619,13 @@
       applyTheme(d);
       render();
     }
-    box.querySelector("#es").onclick = _cbtwkb_40;
-    function _cbtwkb_42() {
+    box.querySelector("#es").onclick = fn_13;
+    function fn_14() {
       editing = null;
       applyTheme((backup || DEFAULT));
       render();
     }
-    box.querySelector("#ec").onclick = _cbtwkb_42;
+    box.querySelector("#ec").onclick = fn_14;
     box.scrollIntoView({block: "nearest", behavior: "smooth"});
   }
   function open() {
@@ -636,7 +636,7 @@
       document.body.appendChild(win);
       win.querySelector(".thh button").onclick = close;
       var hd = win.querySelector(".thh");
-      function _cbtwkb_43(ev) {
+      function on_pointerdown_2(ev) {
         let r, sx, sy, mv, up;
         if (ev.target.closest("button")) {
           return;
@@ -645,21 +645,21 @@
         sx = ev.clientX;
         sy = ev.clientY;
         hd.setPointerCapture(ev.pointerId);
-        function _cbtwkb_44(e) {
-          win.style.left = clamp((((r.left + e.clientX)) - sx), 0, (innerWidth - 80)) + "px";
-          win.style.top = clamp((((r.top + e.clientY)) - sy), 0, (innerHeight - 40)) + "px";
+        function fn_e_2(e) {
+          win.style.left = clamp(((r.left + e.clientX) - sx), 0, (innerWidth - 80)) + "px";
+          win.style.top = clamp(((r.top + e.clientY) - sy), 0, (innerHeight - 40)) + "px";
           win.style.right = "auto";
         }
-        mv = _cbtwkb_44;
-        function _cbtwkb_45() {
+        mv = fn_e_2;
+        function fn_15() {
           hd.removeEventListener("pointermove", mv);
           hd.removeEventListener("pointerup", up);
         }
-        up = _cbtwkb_45;
+        up = fn_15;
         hd.addEventListener("pointermove", mv);
         hd.addEventListener("pointerup", up);
       }
-      hd.addEventListener("pointerdown", _cbtwkb_43);
+      hd.addEventListener("pointerdown", on_pointerdown_2);
     }
     win.hidden = false;
     render();
@@ -673,17 +673,17 @@
       applyTheme((backup || st.theme));
     }
   }
-  function _cbtwkb_46(e) {
-    if (((((e.key === "Escape")) && win)) && ((!win.hidden))) {
+  function on_keydown_2(e) {
+    if (((e.key === "Escape") && win) && (!win.hidden)) {
       close();
     }
   }
-  document.addEventListener("keydown", _cbtwkb_46);
+  document.addEventListener("keydown", on_keydown_2);
   function mount() {
     let top;
     setupPanels();
     top = $("top");
-    if (top && ((!$("themebtn")))) {
+    if (top && (!$("themebtn"))) {
       var b = document.createElement("button");
       b.id = "themebtn";
       b.type = "button";
@@ -692,31 +692,31 @@
       b.innerHTML = "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.6 0-1.5-1.3-1.7-1.3-3 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1.1\"/><circle cx=\"10.5\" cy=\"7\" r=\"1.1\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.1\"/></svg>Themes";
       var rs = $("resize");
       top.insertBefore(b, (rs || null));
-      function _cbtwkb_47() {
-        ((win && ((!win.hidden)))) ? close() : open();
+      function fn_16() {
+        (win && (!win.hidden)) ? close() : open();
       }
-      b.onclick = _cbtwkb_47;
+      b.onclick = fn_16;
     }
   }
   tries = 0;
   (function tick() { mount(); if (++tries < 12) setTimeout(tick, 500); })();
   document.addEventListener("DOMContentLoaded", mount);
-  function _cbtwkb_48(id) {
+  function fn_id(id) {
     let t;
-    function _cbtwkb_49(x) {
+    function keep_x_3(x) {
       return x.id === id;
     }
-    t = PRESETS.concat(custom).filter(_cbtwkb_49)[0];
+    t = PRESETS.concat(custom).filter(keep_x_3)[0];
     if (t) {
       applyTheme(t);
     }
   }
-  function _cbtwkb_50(on) {
+  function fn_on(on) {
     if (on) {
       root.setAttribute("data-arrange", "");
     } else {
       root.removeAttribute("data-arrange");
     }
   }
-  window.PallyThemes = {open: open, close: close, layouts: LAYOUTS, presets: PRESETS, apply: _cbtwkb_48, layout: applyLayout, arrange: _cbtwkb_50, reset: resetPanels};
+  window.PallyThemes = {open: open, close: close, layouts: LAYOUTS, presets: PRESETS, apply: fn_id, layout: applyLayout, arrange: fn_on, reset: resetPanels};
 })();

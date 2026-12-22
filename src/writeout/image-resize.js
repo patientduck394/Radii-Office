@@ -8,7 +8,7 @@
   }
   HANDLES = [["nw", "nwse-resize"], ["n", "ns-resize"], ["ne", "nesw-resize"], ["e", "ew-resize"], ["se", "nwse-resize"], ["s", "ns-resize"], ["sw", "nesw-resize"], ["w", "ew-resize"]];
   css = document.createElement("style");
-  css.textContent = (((((((("#wysiwyg-canvas .img-resize{resize:none !important;overflow:visible !important}" + "#kd-img-layer .kd-frame{position:fixed;border:2px solid var(--os-accent,#0284c7);box-sizing:border-box;pointer-events:none}")) + "#kd-img-layer{position:fixed;left:0;top:0;width:0;height:0;z-index:60;pointer-events:none}")) + "#kd-img-layer .kd-h{position:fixed;width:12px;height:12px;margin:-6px 0 0 -6px;background:#fff;border:2px solid var(--os-accent,#0284c7);border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:auto;touch-action:none}")) + "#kd-img-layer .kd-h:hover{background:var(--os-accent,#0284c7)}")) + "#kd-img-layer .kd-tip{position:fixed;transform:translate(-50%,0);padding:2px 8px;border-radius:999px;background:rgba(15,23,42,.85);color:#fff;font:700 11px/1.4 \"JetBrains Mono\",monospace;pointer-events:none;white-space:nowrap}";
+  css.textContent = (((("#wysiwyg-canvas .img-resize{resize:none !important;overflow:visible !important}" + "#kd-img-layer .kd-frame{position:fixed;border:2px solid var(--os-accent,#0284c7);box-sizing:border-box;pointer-events:none}") + "#kd-img-layer{position:fixed;left:0;top:0;width:0;height:0;z-index:60;pointer-events:none}") + "#kd-img-layer .kd-h{position:fixed;width:12px;height:12px;margin:-6px 0 0 -6px;background:#fff;border:2px solid var(--os-accent,#0284c7);border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:auto;touch-action:none}") + "#kd-img-layer .kd-h:hover{background:var(--os-accent,#0284c7)}") + "#kd-img-layer .kd-tip{position:fixed;transform:translate(-50%,0);padding:2px 8px;border-radius:999px;background:rgba(15,23,42,.85);color:#fff;font:700 11px/1.4 \"JetBrains Mono\",monospace;pointer-events:none;white-space:nowrap}";
   document.head.appendChild(css);
   layer = null;
   img = null;
@@ -21,7 +21,7 @@
     }
     layer = document.createElement("div");
     layer.id = "kd-img-layer";
-    function _cbi44c_1(h) {
+    function each_h(h) {
       let d;
       d = document.createElement("div");
       d.className = "kd-h";
@@ -30,7 +30,7 @@
       d.addEventListener("pointerdown", start);
       layer.appendChild(d);
     }
-    HANDLES.forEach(_cbi44c_1);
+    HANDLES.forEach(each_h);
     fr = document.createElement("div");
     fr.className = "kd-frame";
     layer.appendChild(fr);
@@ -56,33 +56,33 @@
   function place() {
     let r, pos, fr, tip;
     queued = false;
-    if (((((!img)) || ((!img.isConnected)))) || ((!ed.contains(img)))) {
+    if (((!img) || (!img.isConnected)) || (!ed.contains(img))) {
       select(null);
       return;
     }
     r = img.getBoundingClientRect();
-    pos = {nw: [r.left, r.top], n: [(r.left + ((r.width / 2))), r.top], ne: [r.right, r.top], e: [r.right, (r.top + ((r.height / 2)))], se: [r.right, r.bottom], s: [(r.left + ((r.width / 2))), r.bottom], sw: [r.left, r.bottom], w: [r.left, (r.top + ((r.height / 2)))]};
-    function _cbi44c_2(d) {
+    pos = {nw: [r.left, r.top], n: [(r.left + (r.width / 2)), r.top], ne: [r.right, r.top], e: [r.right, (r.top + (r.height / 2))], se: [r.right, r.bottom], s: [(r.left + (r.width / 2)), r.bottom], sw: [r.left, r.bottom], w: [r.left, (r.top + (r.height / 2))]};
+    function call_fn_d(d) {
       let p;
       p = pos[d.dataset.h];
       d.style.left = p[0] + "px";
       d.style.top = p[1] + "px";
     }
-    [].forEach.call(layer.querySelectorAll(".kd-h"), _cbi44c_2);
+    [].forEach.call(layer.querySelectorAll(".kd-h"), call_fn_d);
     fr = layer.querySelector(".kd-frame");
-    fr.style.cssText = (((((((((((((("left:" + r.left)) + "px;top:")) + r.top)) + "px;width:")) + r.width)) + "px;height:")) + r.height)) + "px";
+    fr.style.cssText = ((((((("left:" + r.left) + "px;top:") + r.top) + "px;width:") + r.width) + "px;height:") + r.height) + "px";
     tip = layer.querySelector(".kd-tip");
     if (drag) {
       tip.hidden = false;
-      tip.textContent = ((Math.round(img.offsetWidth) + " × ")) + Math.round(img.offsetHeight);
-      tip.style.left = ((r.left + ((r.width / 2)))) + "px";
-      tip.style.top = ((r.bottom + 12)) + "px";
+      tip.textContent = (Math.round(img.offsetWidth) + " × ") + Math.round(img.offsetHeight);
+      tip.style.left = (r.left + (r.width / 2)) + "px";
+      tip.style.top = (r.bottom + 12) + "px";
     } else {
       tip.hidden = true;
     }
   }
   function soon() {
-    if (((!queued)) && img) {
+    if ((!queued) && img) {
       queued = true;
       requestAnimationFrame(place);
     }
@@ -96,7 +96,7 @@
     e.stopPropagation();
     hd = holderOf(img);
     r = img.getBoundingClientRect();
-    k = img.offsetWidth ? ((r.width / img.offsetWidth)) : 1;
+    k = img.offsetWidth ? (r.width / img.offsetWidth) : 1;
     drag = {h: e.target.dataset.h, x: e.clientX, y: e.clientY, w: img.offsetWidth, hh: img.offsetHeight, k: (k || 1), hd: hd};
     e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId);
     document.addEventListener("pointermove", move);
@@ -104,7 +104,7 @@
     place();
   }
   function move(e) {
-    let dx, dy, h, w, hh, ratio, grow, wantsW, wantsH, corner, maxW;
+    let dx, dy, h, w, hh, ratio, wantsW, wantsH, corner, maxW;
     if (!drag) {
       return;
     }
@@ -114,10 +114,9 @@
     w = drag.w;
     hh = drag.hh;
     ratio = drag.w / ((drag.hh || 1));
-    function _cbi44c_3(d, neg) {
-      return neg ? ((-d)) : d;
+    function grow(d, neg) {
+      return neg ? (-d) : d;
     }
-    grow = _cbi44c_3;
     wantsW = /e|w/.test(h);
     wantsH = /n|s/.test(h);
     if (wantsW) {
@@ -127,20 +126,20 @@
       hh = drag.hh + grow(dy, /n/.test(h));
     }
     corner = wantsW && wantsH;
-    if (corner && ((!e.shiftKey))) {
+    if (corner && (!e.shiftKey)) {
       const sw = w / drag.w;
       const sh = hh / drag.hh;
-      const s = ((Math.abs((sw - 1)) > Math.abs((sh - 1)))) ? sw : sh;
+      const s = (Math.abs((sw - 1)) > Math.abs((sh - 1))) ? sw : sh;
       w = drag.w * s;
       hh = w / ratio;
-    } else if (wantsW && ((!wantsH))) {
+    } else if (wantsW && (!wantsH)) {
       hh = drag.hh;
     }
     w = Math.max(24, Math.round(w));
     hh = Math.max(24, Math.round(hh));
     maxW = ed.clientWidth;
     if (w > maxW) {
-      if (corner && ((!e.shiftKey))) {
+      if (corner && (!e.shiftKey)) {
         hh = Math.round((maxW / ratio));
       }
       w = maxW;
@@ -149,7 +148,7 @@
     if (drag.hd !== img) {
       drag.hd.style.maxWidth = "100%";
     }
-    if (wantsH || ((corner && e.shiftKey))) {
+    if (wantsH || (corner && e.shiftKey)) {
       img.style.width = "100%";
       img.style.height = hh + "px";
     } else if (!wantsH) {
@@ -166,43 +165,43 @@
     place();
     ed.dispatchEvent(new InputEvent("input", {bubbles: true, inputType: "formatImage"}));
   }
-  function _cbi44c_4(e) {
+  function on_mousedown(e) {
     let t, inWidget;
     t = e.target;
     inWidget = false;
-    for (let n = t && t.parentElement; n && ((n !== ed)); n = n.parentElement) {
-      if (((n.getAttribute("contenteditable") === "false")) && ((!n.classList.contains("img-resize")))) {
+    for (let n = t && t.parentElement; n && (n !== ed); n = n.parentElement) {
+      if ((n.getAttribute("contenteditable") === "false") && (!n.classList.contains("img-resize"))) {
         inWidget = true;
         break;
       }
     }
-    if (((((t && ((t.tagName === "IMG")))) && ed.contains(t))) && ((!inWidget))) {
+    if (((t && (t.tagName === "IMG")) && ed.contains(t)) && (!inWidget)) {
       select(t);
     } else if (!((e.target.closest && e.target.closest("#kd-img-layer")))) {
       select(null);
     }
   }
-  ed.addEventListener("mousedown", _cbi44c_4);
-  function _cbi44c_5(e) {
-    if (((img && ((!ed.contains(e.target))))) && ((!((e.target.closest && e.target.closest("#kd-img-layer")))))) {
+  ed.addEventListener("mousedown", on_mousedown);
+  function on_mousedown_2(e) {
+    if ((img && (!ed.contains(e.target))) && (!((e.target.closest && e.target.closest("#kd-img-layer"))))) {
       select(null);
     }
   }
-  document.addEventListener("mousedown", _cbi44c_5);
-  function _cbi44c_6(e) {
+  document.addEventListener("mousedown", on_mousedown_2);
+  function on_keydown(e) {
     if (!img) {
       return;
     }
     if (e.key === "Escape") {
       select(null);
-    } else if (((((((e.key === "Delete")) || ((e.key === "Backspace")))) && ((!drag)))) && ((document.activeElement === document.body))) {
+    } else if (((((e.key === "Delete") || (e.key === "Backspace"))) && (!drag)) && (document.activeElement === document.body)) {
       const h = holderOf(img);
       select(null);
       h.remove();
       ed.dispatchEvent(new InputEvent("input", {bubbles: true, inputType: "deleteContent"}));
     }
   }
-  document.addEventListener("keydown", _cbi44c_6);
+  document.addEventListener("keydown", on_keydown);
   document.addEventListener("scroll", soon, true);
   window.addEventListener("resize", soon);
   new MutationObserver(soon).observe(ed, {childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"]});

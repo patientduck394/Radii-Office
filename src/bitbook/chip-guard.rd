@@ -12,7 +12,7 @@
 # (Bold, italic, underline and the like are handled by each app's own code.)
 # window.KdChips = { sel: () => selector, host, seed }
 # =====================================================================
-js("'use strict'")
+use strict
 MARK = "​"
 canvas = document.getElementById("wysiwyg-canvas")
 if not canvas:
@@ -22,12 +22,12 @@ BASE = [".gel-orb", "span[class*=\"-chip\"]", "span[class*=\"gel-chip-\"]", "spa
 def selector():
     s = BASE
     try:
-        if (typeof(FMT_STYLE_SPAN_SEL)) == "string":
+        if typeof(FMT_STYLE_SPAN_SEL) == "string":
             s += ", " + FMT_STYLE_SPAN_SEL
     except Exception as e:
         pass
     try:
-        if (typeof(fmtPackSuffix)) == "function":
+        if typeof(fmtPackSuffix) == "function":
             s += fmtPackSuffix()
     except Exception as e:
         pass
@@ -36,8 +36,8 @@ def lockedPieces(c):
     return c.querySelector("input, textarea, button, select, [contenteditable=\"false\"]")
 # the innermost chip around a node (never an applet or a chip holding locked pieces)
 def host(node):
-    el = node and (node.parentElement if (node.nodeType == 3) else node)
-    if (not el) or (not el.closest):
+    el = node and (node.parentElement if node.nodeType == 3 else node)
+    if not el or not el.closest:
         return None
     s = None
     try:
@@ -45,22 +45,20 @@ def host(node):
     except Exception as e:
         return None
     while s:
-        if ((((s != canvas) and canvas.contains(s)) and (s.getAttribute("contenteditable") != "false")) and s.isContentEditable) and (not lockedPieces(s)):
+        if s != canvas and canvas.contains(s) and s.getAttribute("contenteditable") != "false" and s.isContentEditable and not lockedPieces(s):
             return s
-        s = s.parentElement.closest(selector()) if (s.parentElement and s.parentElement.closest) else None
+        s = s.parentElement.closest(selector()) if s.parentElement and s.parentElement.closest else None
     return None
 text = lambda el: (el.textContent or "").split(MARK).join("")
-@arrow
-def _cbzwm6_1():
+def save():
     try:
-        if (typeof(autoSaveCanvasContent)) == "function":
+        if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
     except Exception as e:
         pass
-save = _cbzwm6_1
 def caretIn(el):
     t = el.lastChild
-    if (not t) or (t.nodeType != 3):
+    if not t or t.nodeType != 3:
         t = document.createTextNode(MARK)
         el.appendChild(t)
     r = document.createRange()
@@ -83,7 +81,7 @@ def keep(el):
     if not el.isConnected:
         return False
     # (the browser dropped it)
-    if (text(el) != "") or ((el.textContent or "").indexOf(MARK) == (-1)):
+    if text(el) != "" or (el.textContent or "").indexOf(MARK) == -1:
         el.textContent = MARK
     el.setAttribute("data-empty-style", "1")
     caretIn(el)
@@ -91,10 +89,10 @@ def keep(el):
 # a brand new empty chip at the caret (made by any menu) gets its placeholder, so it has its full size
 def seed():
     s = window.getSelection()
-    if ((not s) or (not s.rangeCount)) or (not s.isCollapsed):
+    if not s or not s.rangeCount or not s.isCollapsed:
         return
     h = host(s.anchorNode)
-    if (not h) or ((h.textContent or "") != ""):
+    if not h or (h.textContent or "") != "":
         return
     while h.firstChild:
         h.removeChild(h.firstChild)
@@ -102,18 +100,18 @@ def seed():
     h.setAttribute("data-empty-style", "1")
     caretIn(h)
 seedT = 0
-def _cbzwm6_2():
+def on_selectionchange():
     if seedT:
         return
-    def _cbzwm6_3():
+    def later():
         seedT = 0
         seed()
-    seedT = setTimeout(_cbzwm6_3, 0)
-document.addEventListener("selectionchange", _cbzwm6_2)
-def _cbzwm6_4(ev):
+    seedT = setTimeout(later, 0)
+document.addEventListener("selectionchange", on_selectionchange)
+def on_beforeinput(ev):
     try:
         const type = ev.inputType or ""
-        if (((type.indexOf("delete") != 0) or ev.isComposing) or (type == "deleteByCut")) or (type == "deleteByDrag"):
+        if type.indexOf("delete") != 0 or ev.isComposing or type == "deleteByCut" or type == "deleteByDrag":
             return
         const sel = window.getSelection()
         if not sel.rangeCount:
@@ -121,12 +119,12 @@ def _cbzwm6_4(ev):
         const cur = sel.getRangeAt(0)
         if not canvas.contains(cur.commonAncestorContainer):
             return
-        const backward = regex("Backward", "").test(type)
+        const backward = regex(r"Backward", "").test(type)
         # what would this keypress delete?
         let target = None
         try:
             const tr = ev.getTargetRanges() if ev.getTargetRanges else []
-            if tr and (tr.length == 1):
+            if tr and tr.length == 1:
                 target = document.createRange()
                 target.setStart(tr[0].startContainer, tr[0].startOffset)
                 target.setEnd(tr[0].endContainer, tr[0].endOffset)
@@ -136,13 +134,13 @@ def _cbzwm6_4(ev):
             target = cur.cloneRange()
         # the chip this deletion lives in (or the one chip it exactly covers)
         let h = host(target.commonAncestorContainer)
-        if ((not h) and (target.startContainer == target.endContainer)) and ((target.endOffset - target.startOffset) == 1):
+        if not h and target.startContainer == target.endContainer and target.endOffset - target.startOffset == 1:
             const n = target.startContainer.childNodes and target.startContainer.childNodes[target.startOffset]
-            if (n and (n.nodeType == 1)) and (host(n) == n):
+            if n and n.nodeType == 1 and host(n) == n:
                 h = n
-        if (not h) and sel.isCollapsed:
+        if not h and sel.isCollapsed:
             const at = host(cur.startContainer)
-            if at and (text(at) == ""):
+            if at and text(at) == "":
                 h = at
         if not h:
             return
@@ -171,22 +169,22 @@ def _cbzwm6_4(ev):
             return
         # this deletion would wipe the chip's whole text, so empty it but keep it
         const gone = target.toString().split(MARK).join("")
-        if (not gone) or (gone != text(h)):
+        if not gone or gone != text(h):
             return
         ev.preventDefault()
         keep(h)
         save()
     except Exception as e:
         pass
-canvas.addEventListener("beforeinput", _cbzwm6_4, True)
+canvas.addEventListener("beforeinput", on_beforeinput, True)
 # real text arrived in an emptied chip, so the placeholder goes and the caret stays put
-def _cbzwm6_5():
+def on_input():
     try:
         const sel = window.getSelection()
         if not sel.rangeCount:
             return
         const h = host(sel.anchorNode)
-        if ((not h) or (not h.hasAttribute("data-empty-style"))) or (text(h) == ""):
+        if not h or not h.hasAttribute("data-empty-style") or text(h) == "":
             return
         const an = sel.anchorNode
         const ao = sel.anchorOffset
@@ -195,15 +193,15 @@ def _cbzwm6_5():
         const nodes = []
         while walker.nextNode():
             nodes.push(walker.currentNode)
-        def _cbzwm6_6(t):
-            if t.data.indexOf(MARK) == (-1):
+        def each_t(t):
+            if t.data.indexOf(MARK) == -1:
                 return
             if t == an:
                 off = ao - (t.data.slice(0, ao).split(MARK).length - 1)
             t.data = t.data.split(MARK).join("")
-        nodes.forEach(_cbzwm6_6)
+        nodes.forEach(each_t)
         h.removeAttribute("data-empty-style")
-        if (an and (an.nodeType == 3)) and an.isConnected:
+        if an and an.nodeType == 3 and an.isConnected:
             const r = document.createRange()
             r.setStart(an, Math.max(0, Math.min(off, an.length)))
             r.collapse(True)
@@ -211,5 +209,5 @@ def _cbzwm6_5():
             sel.addRange(r)
     except Exception as e:
         pass
-canvas.addEventListener("input", _cbzwm6_5)
+canvas.addEventListener("input", on_input)
 window.KdChips = {"sel": selector, "host": host, "seed": seed, "handlesChips": True}

@@ -11,7 +11,7 @@ function rnd(n, s) {
   let a;
   a = new Float32Array(n);
   for (let i = 0; i < n; i += 1) {
-    a[i] = ((((Math.random() * 2)) - 1)) * s;
+    a[i] = (((Math.random() * 2) - 1)) * s;
   }
   return a;
 }
@@ -26,7 +26,7 @@ function build(text, size, N) {
   V = vocab.length;
   d = cfg.d;
   h = cfg.h;
-  return {cfg: {N: N, d: d, h: h, V: V, size: size}, vocab: vocab, idx: idx, toks: toks, E: rnd((V * d), 0.3), W1: rnd((((N * d)) * h), Math.sqrt((1 / ((N * d))))), b1: new Float32Array(h), W2: rnd((h * V), Math.sqrt((1 / h))), b2: new Float32Array(V), loss: []};
+  return {cfg: {N: N, d: d, h: h, V: V, size: size}, vocab: vocab, idx: idx, toks: toks, E: rnd((V * d), 0.3), W1: rnd(((N * d) * h), Math.sqrt((1 / ((N * d))))), b1: new Float32Array(h), W2: rnd((h * V), Math.sqrt((1 / h))), b2: new Float32Array(V), loss: []};
 }
 function step(m, ctx, y, lr, buf) {
   let mx, z, loss;
@@ -34,13 +34,13 @@ function step(m, ctx, y, lr, buf) {
   for (let j = 0; j < N; j += 1) {
     const o = ctx[j] * d;
     for (let k = 0; k < d; k += 1) {
-      x[(((j * d)) + k)] = E[(o + k)];
+      x[((j * d) + k)] = E[(o + k)];
     }
   }
   for (let j = 0; j < h; j += 1) {
     let s = b1[j];
     for (let i = 0; i < ND; i += 1) {
-      s += x[i] * W1[(((i * h)) + j)];
+      s += x[i] * W1[((i * h) + j)];
     }
     a[j] = Math.tanh(s);
   }
@@ -75,9 +75,9 @@ function step(m, ctx, y, lr, buf) {
     let s = 0;
     for (let v = 0; v < V; v += 1) {
       s += W2[(o + v)] * lg[v];
-      W2[(o + v)] -= ((lr * a[j])) * lg[v];
+      W2[(o + v)] -= (lr * a[j]) * lg[v];
     }
-    da[j] = s * ((1 - ((a[j] * a[j]))));
+    da[j] = s * ((1 - (a[j] * a[j])));
   }
   for (let v = 0; v < V; v += 1) {
     b2[v] -= lr * lg[v];
@@ -88,7 +88,7 @@ function step(m, ctx, y, lr, buf) {
     let s = 0;
     for (let j = 0; j < h; j += 1) {
       s += W1[(o + j)] * da[j];
-      W1[(o + j)] -= ((lr * x[i])) * da[j];
+      W1[(o + j)] -= (lr * x[i]) * da[j];
     }
     dx[i] = s;
   }
@@ -98,7 +98,7 @@ function step(m, ctx, y, lr, buf) {
   for (let j = 0; j < N; j += 1) {
     const o = ctx[j] * d;
     for (let k = 0; k < d; k += 1) {
-      E[(o + k)] -= lr * dx[(((j * d)) + k)];
+      E[(o + k)] -= lr * dx[((j * d) + k)];
     }
   }
   return loss;
@@ -108,13 +108,13 @@ function forwardProbs(m, ctx) {
   for (let j = 0; j < N; j += 1) {
     const o = ctx[j] * d;
     for (let k = 0; k < d; k += 1) {
-      x[(((j * d)) + k)] = m.E[(o + k)];
+      x[((j * d) + k)] = m.E[(o + k)];
     }
   }
   for (let j = 0; j < h; j += 1) {
     let s = m.b1[j];
-    for (let i = 0; i < ((N * d)); i += 1) {
-      s += x[i] * m.W1[(((i * h)) + j)];
+    for (let i = 0; i < (N * d); i += 1) {
+      s += x[i] * m.W1[((i * h) + j)];
     }
     a[j] = Math.tanh(s);
   }
@@ -133,9 +133,9 @@ function detok(ws) {
   let out, cap;
   out = "";
   cap = true;
-  const _cbxaoo_1 = (w) => {
+  function each_w(w) {
     let t;
-    if (((w === "<s>")) || ((w === "<unk>"))) {
+    if ((w === "<s>") || (w === "<unk>")) {
       return;
     }
     if (w === "\n") {
@@ -150,18 +150,18 @@ function detok(ws) {
       }
       return;
     }
-    if (((w === "(")) || ((w === "\""))) {
-      out += ((((out && ((!/\s$/.test(out))))) ? " " : "")) + w;
+    if ((w === "(") || (w === "\"")) {
+      out += (((out && (!/\s$/.test(out))) ? " " : "")) + w;
       return;
     }
-    t = (((w === "i")) ? "I" : w.replace(/^i'/, "I'"));
+    t = ((w === "i") ? "I" : w.replace(/^i'/, "I'"));
     if (cap) {
       t = t[0].toUpperCase() + t.slice(1);
       cap = false;
     }
-    out += (((((out && ((!/[\s("]$/.test(out))))) ? " " : "")) + t);
-  };
-  ws.forEach(_cbxaoo_1);
+    out += ((((out && (!/[\s("]$/.test(out))) ? " " : "")) + t);
+  }
+  ws.forEach(each_w);
   return out.trim();
 }
 function generate(m, prompt, n, temp, topk) {
@@ -184,10 +184,10 @@ function generate(m, prompt, n, temp, topk) {
     }
     lg[0] = -1e9;
     lg[1] = -1e9;
-    const _cbxaoo_2 = (r) => {
+    function each_r(r) {
       lg[r] -= 1.2;
-    };
-    recent.slice((-12)).forEach(_cbxaoo_2);
+    }
+    recent.slice((-12)).forEach(each_r);
     const cand = [];
     for (let v = 0; v < V; v += 1) {
       cand.push(v);
@@ -196,13 +196,13 @@ function generate(m, prompt, n, temp, topk) {
     const top = cand.slice(0, Math.max(2, topk));
     let mx = lg[top[0]];
     let z = 0;
-    const _cbxaoo_3 = (v) => {
+    function map_v(v) {
       let p;
       p = Math.exp((lg[v] - mx));
       z += p;
       return p;
-    };
-    const pr = top.map(_cbxaoo_3);
+    }
+    const pr = top.map(map_v);
     let r = Math.random() * z;
     let pick = top[0];
     for (let i = 0; i < top.length; i += 1) {
@@ -218,7 +218,7 @@ function generate(m, prompt, n, temp, topk) {
     out.push(w);
     if (/^[.!?]$/.test(w)) {
       sentences += 1;
-      if (((sentences >= 3)) && ((s > ((n * 0.6))))) {
+      if ((sentences >= 3) && (s > (n * 0.6))) {
         break;
       }
     }
@@ -258,21 +258,21 @@ async function train(msg) {
   buf = {x: new Float32Array((N * m.cfg.d)), a: new Float32Array(m.cfg.h), lg: new Float32Array(m.cfg.V), da: new Float32Array(m.cfg.h), dx: new Float32Array((N * m.cfg.d))};
   t0 = Date.now();
   base = msg.lr || 0.06;
-  for (let ep = 0; ((ep < epochs)) && ((!stopFlag)); ep += 1) {
-    const lr = ((base * ((1 - ((ep / ((epochs * 1.15)))))))) + 0.006;
+  for (let ep = 0; (ep < epochs) && (!stopFlag); ep += 1) {
+    const lr = (base * ((1 - (ep / ((epochs * 1.15)))))) + 0.006;
     let sum = 0;
     let cnt = 0;
     const ctx = new Int32Array(N);
-    for (let s = 0; ((s < cap)) && ((!stopFlag)); s += 1) {
+    for (let s = 0; (s < cap) && (!stopFlag); s += 1) {
       const i = N + Math.floor((Math.random() * total));
       for (let j = 0; j < N; j += 1) {
-        ctx[j] = ids[(((i - N)) + j)];
+        ctx[j] = ids[((i - N) + j)];
       }
       sum += step(m, ctx, ids[i], lr, buf);
       cnt += 1;
-      if (((s % 400)) === 399) {
-        if (((Date.now() - t0)) > 250) {
-          postMessage({t: "prog", epoch: (ep + 1), epochs: epochs, pct: (((ep + ((s / cap)))) / epochs), loss: (sum / cnt)});
+      if ((s % 400) === 399) {
+        if ((Date.now() - t0) > 250) {
+          postMessage({t: "prog", epoch: (ep + 1), epochs: epochs, pct: (((ep + (s / cap))) / epochs), loss: (sum / cnt)});
           t0 = Date.now();
         }
         await new Promise((r) => setTimeout(r, 0));
@@ -300,11 +300,11 @@ function hydrate(p) {
   m.loss = ((p.loss || [])).slice();
   return m;
 }
-const _cbxaoo_4 = (ev) => {
+function fn_ev_xaoo(ev) {
   let m;
   m = ev.data;
   if (m.t === "train") {
-    train(m).catch((e) => postMessage({t: "error", error: String((((e && e.message)) || e))}));
+    train(m).catch((e) => postMessage({t: "error", error: String(((e && e.message) || e))}));
   } else if (m.t === "stop") {
     stopFlag = true;
   } else if (m.t === "gen") {
@@ -326,5 +326,5 @@ const _cbxaoo_4 = (ev) => {
       }
     }
   }
-};
-onmessage = _cbxaoo_4;
+}
+onmessage = fn_ev_xaoo;

@@ -18,13 +18,13 @@ function workspaceData() {
 }
 function applyWorkspace(d) {
   let latexEl;
-  if (((((!d)) || ((!Array.isArray(d.expressions))))) || ((!d.expressions.length))) {
+  if (((!d) || (!Array.isArray(d.expressions))) || (!d.expressions.length)) {
     return false;
   }
-  expressions = d.expressions.map((e, i) => ({id: (((((typeof e.id)) === "number")) ? e.id : ((Date.now() + i))), fn: String((e.fn || "")), latex: String((((e.latex !== undefined)) ? e.latex : ((e.fn || "")))), color: (e.color || plotColors[(i % plotColors.length)]), fillEnabled: (!((!e.fillEnabled))), fillOpacity: (((+e.fillOpacity)) || 0.3), strokeWidth: (((+e.strokeWidth)) || 2), strokeOpacity: (((e.strokeOpacity === undefined)) ? 1 : ((+e.strokeOpacity))), lineStyle: (["solid", "dashed", "dotted"].includes(e.lineStyle) ? e.lineStyle : "solid"), slider: (((e.slider && ((((typeof e.slider.min)) === "number")))) ? {min: e.slider.min, max: e.slider.max} : undefined)}));
+  expressions = d.expressions.map((e, i) => ({id: (((typeof e.id) === "number") ? e.id : (Date.now() + i)), fn: String((e.fn || "")), latex: String(((e.latex !== undefined) ? e.latex : (e.fn || ""))), color: (e.color || plotColors[(i % plotColors.length)]), fillEnabled: (!(!e.fillEnabled)), fillOpacity: ((+e.fillOpacity) || 0.3), strokeWidth: ((+e.strokeWidth) || 2), strokeOpacity: ((e.strokeOpacity === undefined) ? 1 : (+e.strokeOpacity)), lineStyle: (["solid", "dashed", "dotted"].includes(e.lineStyle) ? e.lineStyle : "solid"), slider: ((e.slider && ((typeof e.slider.min) === "number")) ? {min: e.slider.min, max: e.slider.max} : undefined)}));
   gridOn = d.grid !== false;
   latexEl = document.getElementById("latex-input");
-  if (latexEl && ((((typeof d.latex)) === "string"))) {
+  if (latexEl && ((typeof d.latex) === "string")) {
     latexEl.value = d.latex;
   }
   return true;
@@ -32,7 +32,7 @@ function applyWorkspace(d) {
 saveTimer = 0;
 function persist() {
   clearTimeout(saveTimer);
-  const _cbkvi0_1 = () => {
+  function later() {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(workspaceData()));
     } catch (__e1) {
@@ -43,8 +43,8 @@ function persist() {
     if (window.OfficeShell) {
       OfficeShell.flashSaved && OfficeShell.flashSaved("Saved!");
     }
-  };
-  saveTimer = setTimeout(_cbkvi0_1, 350);
+  }
+  saveTimer = setTimeout(later, 350);
 }
 (function loadSaved() {
     try {
@@ -69,7 +69,7 @@ function switchMode(modeId) {
   }
   navButtons = document.querySelectorAll(".nav-btn");
   modeIndex = ["home", "graph", "latex", "calc"].indexOf(modeId);
-  if (((modeIndex !== ((-1)))) && navButtons[modeIndex]) {
+  if ((modeIndex !== (-1)) && navButtons[modeIndex]) {
     navButtons[modeIndex].classList.add("active");
   }
   if (modeId === "graph") {
@@ -113,7 +113,7 @@ PLAIN_NUMBER_RE = /^-?(\d+\.?\d*|\.\d+)$/;
 function definitionOf(fn) {
   let match;
   match = ((fn || "")).match(/^\s*([a-zA-Z])\s*=\s*(.*)$/);
-  if (((((!match)) || ((match[1] === "x")))) || ((match[1] === "y"))) {
+  if (((!match) || (match[1] === "x")) || (match[1] === "y")) {
     return null;
   }
   return {name: match[1], rhs: match[2].trim()};
@@ -129,7 +129,7 @@ function splitTopLevel(str) {
       depth += 1;
     } else if (")]}".includes(c)) {
       depth -= 1;
-    } else if (((c === ",")) && ((depth === 0))) {
+    } else if ((c === ",") && (depth === 0)) {
       parts.push(str.slice(start, i));
       start = i + 1;
     }
@@ -143,7 +143,7 @@ function evalNumber(expr, scope) {
     throw new Error("empty");
   }
   value = functionPlot.$eval.builtIn({fn: normalizeMathNames(expr)}, "fn", {...scope});
-  if (((((typeof value)) !== "number")) || ((!isFinite(value)))) {
+  if (((typeof value) !== "number") || (!isFinite(value))) {
     throw new Error("not a number");
   }
   return value;
@@ -156,7 +156,7 @@ function evalCollection(rhs, scope) {
     throw new Error((isSet ? "Close the set with }" : "Close the list with ]"));
   }
   inner = rhs.slice(1, (-1)).trim();
-  const _cbkvi0_2 = (part) => {
+  function map_part(part) {
     let point;
     point = part.match(/^\((.*)\)$/);
     if (point) {
@@ -166,15 +166,15 @@ function evalCollection(rhs, scope) {
       }
     }
     return evalNumber(part, scope);
-  };
-  items = ((inner ? splitTopLevel(inner) : [])).map(_cbkvi0_2);
+  }
+  items = ((inner ? splitTopLevel(inner) : [])).map(map_part);
   pointCount = items.filter(Array.isArray).length;
-  if (pointCount && ((pointCount !== items.length))) {
+  if (pointCount && (pointCount !== items.length)) {
     throw new Error("Use all numbers or all points, not both");
   }
   if (isSet) {
     const seen = new Set();
-    const _cbkvi0_3 = (item) => {
+    function keep_item(item) {
       let key;
       key = JSON.stringify(item);
       if (seen.has(key)) {
@@ -182,22 +182,22 @@ function evalCollection(rhs, scope) {
       }
       seen.add(key);
       return true;
-    };
-    items = items.filter(_cbkvi0_3);
+    }
+    items = items.filter(keep_item);
   }
   return {kind: (isSet ? "set" : "list"), items: items, points: (pointCount > 0)};
 }
-undefinedSymbol = (err) => ((((((err && err.message)) || "")).match(/symbol "([^"]+)" is undefined/) || []))[1];
+undefinedSymbol = (err) => (((((err && err.message) || "")).match(/symbol "([^"]+)" is undefined/) || []))[1];
 function explainDefinitionError(err, name, defs, pendingErrors) {
   let sym, other;
   sym = undefinedSymbol(err);
   if (!sym) {
-    return ((err && /^Close|^Use all/.test(err.message))) ? err.message : `${name} isn't a number yet`;
+    return (err && /^Close|^Use all/.test(err.message)) ? err.message : `${name} isn't a number yet`;
   }
   if (sym === name) {
     return `${name} can't be defined using itself`;
   }
-  if (((sym === "x")) || ((sym === "y"))) {
+  if ((sym === "x") || (sym === "y")) {
     return `${name} must be a number, so it can't use ${sym}`;
   }
   other = defs.find((d) => (d.name === sym));
@@ -205,7 +205,7 @@ function explainDefinitionError(err, name, defs, pendingErrors) {
     return `${sym} is not defined`;
   }
   if (/^[\[{]/.test(other.rhs)) {
-    return (((("" + String(sym)) + " is a ") + String((((other.rhs[0] === "[")) ? "list" : "set"))) + ", not a number");
+    return (((("" + String(sym)) + " is a ") + String(((other.rhs[0] === "[") ? "list" : "set"))) + ", not a number");
   }
   if (undefinedSymbol(pendingErrors[sym]) === name) {
     return `${name} and ${sym} depend on each other`;
@@ -218,7 +218,7 @@ function evaluateDefinitions() {
   listStore = {};
   rowInfo = {};
   defs = [];
-  const _cbkvi0_4 = (e) => {
+  function each_e(e) {
     let def_;
     def_ = definitionOf(e.fn);
     if (!def_) {
@@ -232,15 +232,15 @@ function evaluateDefinitions() {
       return;
     }
     defs.push({expr: e, ...def_});
-  };
-  expressions.forEach(_cbkvi0_4);
+  }
+  expressions.forEach(each_e);
   isCollection = (d) => /^[\[{]/.test(d.rhs);
   pending = defs.filter((d) => (!isCollection(d)));
   errors = {};
   progressed = true;
   while (pending.length && progressed) {
     progressed = false;
-    const _cbkvi0_5 = (d) => {
+    function keep_d(d) {
       try {
         const value = evalNumber(d.rhs, numberVars);
         numberVars[d.name] = value;
@@ -254,14 +254,14 @@ function evaluateDefinitions() {
           return true;
         }
       }
-    };
-    pending = pending.filter(_cbkvi0_5);
+    }
+    pending = pending.filter(keep_d);
   }
-  const _cbkvi0_6 = (d) => {
+  function each_d(d) {
     rowInfo[d.expr.id] = {kind: "error", msg: explainDefinitionError(errors[d.name], d.name, defs, errors)};
-  };
-  pending.forEach(_cbkvi0_6);
-  const _cbkvi0_7 = (d) => {
+  }
+  pending.forEach(each_d);
+  function each_d_2(d) {
     try {
       listStore[d.name] = evalCollection(d.rhs, numberVars);
       rowInfo[d.expr.id] = {kind: "collection", name: d.name, coll: listStore[d.name]};
@@ -271,13 +271,14 @@ function evaluateDefinitions() {
         rowInfo[d.expr.id] = {kind: "error", msg: explainDefinitionError(err, d.name, defs, errors)};
       }
     }
-  };
-  defs.filter(isCollection).forEach(_cbkvi0_7);
+  }
+  defs.filter(isCollection).forEach(each_d_2);
 }
 formatNumber = (v) => String(parseFloat(v.toPrecision(6)));
 formatItem = (item) => (Array.isArray(item) ? ((("(" + String(item.map(formatNumber).join(", "))) + ")")) : formatNumber(item));
 function sliderRangeFor(expr, value) {
-  const range = expr.slider || (expr.slider = { min: -10, max: 10 });
+  let range;
+  range = expr.slider || (expr.slider = {min: (-10), max: 10});
   while (value > range.max) {
     range.max *= 10;
   }
@@ -289,16 +290,16 @@ function sliderRangeFor(expr, value) {
   return {...range, step: Math.pow(10, (Math.floor(Math.log10((range.max - range.min))) - 2))};
 }
 function updateRowExtras() {
-  const _cbkvi0_8 = (expr) => {
+  function each_expr(expr) {
     let el, info, kind;
     el = document.getElementById(`expr-extra-${expr.id}`);
     if (!el) {
       return;
     }
     info = rowInfo[expr.id];
-    kind = ((!info)) ? "none" : ((((info.kind === "number")) ? ((info.literal ? "slider" : "value")) : info.kind));
+    kind = (!info) ? "none" : (((info.kind === "number") ? ((info.literal ? "slider" : "value")) : info.kind));
     el.hidden = kind === "none";
-    if (((kind === "slider")) || ((kind === "value"))) {
+    if ((kind === "slider") || (kind === "value")) {
       const range = sliderRangeFor(expr, info.value);
       if (el.dataset.kind !== kind) {
         el.innerHTML = `
@@ -321,14 +322,14 @@ function updateRowExtras() {
       }
       el.querySelector("[data-bound=\"min\"]").textContent = formatNumber(range.min);
       el.querySelector("[data-bound=\"max\"]").textContent = formatNumber(range.max);
-      el.querySelector(".expr-computed").textContent = ((kind === "value")) ? `${info.name} = ${formatNumber(info.value)}` : "";
+      el.querySelector(".expr-computed").textContent = (kind === "value") ? `${info.name} = ${formatNumber(info.value)}` : "";
       el.querySelector(".expr-computed").hidden = kind !== "value";
     } else if (kind === "collection") {
       const { coll } = info;
       const count = coll.items.length;
-      const what = ((coll.kind === "set")) ? (((("Set · " + String(count)) + " element") + String((((count === 1)) ? "" : "s")))) : ((((("List · " + String(count)) + " ") + String((coll.points ? "point" : "number"))) + String((((count === 1)) ? "" : "s"))));
-      const open = ((coll.kind === "set")) ? "{" : "[";
-      const close = ((coll.kind === "set")) ? "}" : "]";
+      const what = (coll.kind === "set") ? (((("Set · " + String(count)) + " element") + String(((count === 1) ? "" : "s")))) : ((((("List · " + String(count)) + " ") + String((coll.points ? "point" : "number"))) + String(((count === 1) ? "" : "s"))));
+      const open = (coll.kind === "set") ? "{" : "[";
+      const close = (coll.kind === "set") ? "}" : "]";
       let preview = coll.items.slice(0, 8).map(formatItem).join(", ");
       if (count > 8) {
         preview += ", …";
@@ -353,14 +354,14 @@ function updateRowExtras() {
       el.innerHTML = "";
     }
     el.dataset.kind = kind;
-  };
-  expressions.forEach(_cbkvi0_8);
+  }
+  expressions.forEach(each_expr);
 }
 function onRowSliderInput(id, rawValue) {
   let expr, info, text, mathField;
   expr = expressions.find((e) => (e.id === id));
   info = rowInfo[id];
-  if (((((!expr)) || ((!info)))) || ((info.kind !== "number"))) {
+  if (((!expr) || (!info)) || (info.kind !== "number")) {
     return;
   }
   text = `${info.name}=${formatNumber(parseFloat(rawValue))}`;
@@ -394,7 +395,7 @@ function openStylePopover(event, id) {
   popover = document.getElementById("expr-style-popover");
   badgeRect = event.target.getBoundingClientRect();
   parentRect = document.querySelector(".graph-workspace").getBoundingClientRect();
-  popover.style.top = `${(((badgeRect.bottom - parentRect.top)) + 8)}px`;
+  popover.style.top = `${((badgeRect.bottom - parentRect.top) + 8)}px`;
   popover.style.left = `${(badgeRect.left - parentRect.left)}px`;
   document.getElementById("popover-color-input").value = targetExpr.color;
   document.getElementById("popover-fill-enable").checked = targetExpr.fillEnabled;
@@ -443,7 +444,7 @@ function updateActiveExprFillOpacity(opacity) {
   expr = expressions.find((e) => (e.id === activeExprIdForStyle));
   if (expr) {
     expr.fillOpacity = parseFloat(opacity);
-    if (((expr.fillOpacity > 0)) && ((!expr.fillEnabled))) {
+    if ((expr.fillOpacity > 0) && (!expr.fillEnabled)) {
       expr.fillEnabled = true;
       const fillCheckbox = document.getElementById("popover-fill-enable");
       if (fillCheckbox) {
@@ -486,23 +487,23 @@ function updateActiveExprLineStyle(style) {
     renderGraph();
   }
 }
-const _cbkvi0_9 = (e) => {
+function on_click_kvi0(e) {
   let popover;
   popover = document.getElementById("expr-style-popover");
-  if (((popover && ((!popover.contains(e.target))))) && ((!e.target.classList.contains("expr-color-badge")))) {
+  if ((popover && (!popover.contains(e.target))) && (!e.target.classList.contains("expr-color-badge"))) {
     popover.classList.add("hidden");
   }
-};
-document.addEventListener("click", _cbkvi0_9);
+}
+document.addEventListener("click", on_click_kvi0);
 instance = null;
 plottedExprs = [];
 function applyCustomStyles() {
   let svg;
   svg = d3.select("#plotter svg");
-  if (svg.empty() || ((!instance))) {
+  if (svg.empty() || (!instance)) {
     return;
   }
-  const _cbkvi0_10 = (expr, index) => {
+  function each_expr_2(expr, index) {
     let dashArray;
     dashArray = "none";
     if (expr.lineStyle === "dashed") {
@@ -511,9 +512,9 @@ function applyCustomStyles() {
     if (expr.lineStyle === "dotted") {
       dashArray = `0,${(expr.strokeWidth * 2)}`;
     }
-    svg.selectAll(`path.line-${index}`).style("stroke", expr.color).style("stroke-width", `${expr.strokeWidth}px`).style("stroke-opacity", expr.strokeOpacity).style("stroke-dasharray", dashArray).style("stroke-linecap", (((expr.lineStyle === "dotted")) ? "round" : "butt")).style("fill", (expr.fillEnabled ? expr.color : "none")).style("fill-opacity", (expr.fillEnabled ? expr.fillOpacity : 0));
-  };
-  plottedExprs.forEach(_cbkvi0_10);
+    svg.selectAll(`path.line-${index}`).style("stroke", expr.color).style("stroke-width", `${expr.strokeWidth}px`).style("stroke-opacity", expr.strokeOpacity).style("stroke-dasharray", dashArray).style("stroke-linecap", ((expr.lineStyle === "dotted") ? "round" : "butt")).style("fill", (expr.fillEnabled ? expr.color : "none")).style("fill-opacity", (expr.fillEnabled ? expr.fillOpacity : 0));
+  }
+  plottedExprs.forEach(each_expr_2);
 }
 function refitFlippedRanges() {
   let lo, hi, span;
@@ -522,19 +523,19 @@ function refitFlippedRanges() {
   }
   [lo, hi] = instance.meta.yScale.domain();
   span = hi - lo;
-  const _cbkvi0_11 = (datum) => {
+  function each_datum(datum) {
     let rLo, rHi, covers, tooCoarse;
     if (datum.fnType !== "parametric") {
       return;
     }
     [rLo, rHi] = datum.range;
-    covers = ((rLo <= lo)) && ((rHi >= hi));
-    tooCoarse = ((rHi - rLo)) > ((span * 6));
-    if (((!covers)) || tooCoarse) {
+    covers = (rLo <= lo) && (rHi >= hi);
+    tooCoarse = (rHi - rLo) > (span * 6);
+    if ((!covers) || tooCoarse) {
       datum.range = [(lo - span), (hi + span)];
     }
-  };
-  instance.options.data.forEach(_cbkvi0_11);
+  }
+  instance.options.data.forEach(each_datum);
 }
 function functionBody(raw) {
   let match;
@@ -548,12 +549,12 @@ function flippedFunctionBody(raw) {
 }
 function checkPlottableFn(fn, input = "x") {
   try {
-    const _cbkvi0_12 = (v) => {
+    function any_v(v) {
       let out;
       out = functionPlot.$eval.builtIn({fn: fn}, "fn", {[input]: v});
-      return ((((typeof out)) === "number")) && isFinite(out);
-    };
-    const ok = [(-2.3), (-0.7), 0.5, 1.7, 3.1].some(_cbkvi0_12);
+      return ((typeof out) === "number") && isFinite(out);
+    }
+    const ok = [(-2.3), (-0.7), 0.5, 1.7, 3.1].some(any_v);
     return ok || null;
   } catch (__e4) {
     {
@@ -562,10 +563,10 @@ function checkPlottableFn(fn, input = "x") {
       if (!sym) {
         return null;
       }
-      if (((sym === "x")) && ((input === "y"))) {
+      if ((sym === "x") && (input === "y")) {
         return {msg: "x = … can only use y (it's a flipped function)"};
       }
-      if (((sym === "y")) && ((input === "x"))) {
+      if ((sym === "y") && (input === "x")) {
         return {msg: "y = … can only use x (try x = … for a function of y)"};
       }
       if (listStore[sym]) {
@@ -608,9 +609,9 @@ function renderGraph() {
   plottedExprs = [];
   persist();
   evaluateDefinitions();
-  const _cbkvi0_13 = (e) => {
+  function each_e_2(e) {
     let src, flipped, polygon;
-    if (((!e.fn)) || definitionOf(e.fn)) {
+    if ((!e.fn) || definitionOf(e.fn)) {
       return;
     }
     src = e.fn.trim();
@@ -618,11 +619,11 @@ function renderGraph() {
     if (src.includes("=")) {
       const body = functionBody(src);
       const flippedBody = body ? null : flippedFunctionBody(src);
-      if (((!body)) && ((!flippedBody))) {
+      if ((!body) && (!flippedBody)) {
         rowInfo[e.id] = {kind: "error", msg: "Try y = …, f(x) = … or x = … to graph this"};
         return;
       }
-      flipped = !((!flippedBody));
+      flipped = !(!flippedBody);
       src = ((body || flippedBody)).trim();
     }
     polygon = src.match(/^polygon\s*\((.*)\)$/i);
@@ -643,7 +644,7 @@ function renderGraph() {
           rowInfo[e.id] = {kind: "error", msg: (sym ? `${sym} is not defined` : err.message)};
         }
       }
-    } else if ((flipped && ((!/[\[{]/.test(src))))) {
+    } else if ((flipped && (!/[\[{]/.test(src)))) {
       const fn = normalizeMathNames(substituteVariables(src));
       const check = checkPlottableFn(fn, "y");
       if (check !== true) {
@@ -654,7 +655,7 @@ function renderGraph() {
       }
       funcData.push({fnType: "parametric", x: fn.replace(/\by\b/g, "t"), y: "t", range: [(-10), 10], sampler: "builtIn", graphType: "polyline", nSamples: 1000, color: e.color});
       plottedExprs.push(e);
-    } else if ((((!/^polygon/i.test(src))) && ((!/[\[{]/.test(src))))) {
+    } else if (((!/^polygon/i.test(src)) && (!/[\[{]/.test(src)))) {
       const fn = normalizeMathNames(substituteVariables(src));
       const check = checkPlottableFn(fn);
       if (check !== true) {
@@ -666,8 +667,8 @@ function renderGraph() {
       funcData.push({fn: fn, sampler: "builtIn", graphType: "polyline", nSamples: 1000, color: e.color});
       plottedExprs.push(e);
     }
-  };
-  expressions.forEach(_cbkvi0_13);
+  }
+  expressions.forEach(each_e_2);
   funcData.reverse();
   plottedExprs.reverse();
   updateRowExtras();
@@ -675,7 +676,7 @@ function renderGraph() {
     return;
   }
   try {
-    instance = functionPlot({target: "#plotter", width: plotterEl.offsetWidth, height: (plotterEl.offsetHeight || 450), grid: gridOn, ...((viewDomain ? {xAxis: {domain: viewDomain.x}, yAxis: {domain: viewDomain.y}} : {})), data: (((funcData.length > 0)) ? funcData : [{fn: "0", sampler: "builtIn", graphType: "polyline", color: "transparent"}])});
+    instance = functionPlot({target: "#plotter", width: plotterEl.offsetWidth, height: (plotterEl.offsetHeight || 450), grid: gridOn, ...((viewDomain ? {xAxis: {domain: viewDomain.x}, yAxis: {domain: viewDomain.y}} : {})), data: ((funcData.length > 0) ? funcData : [{fn: "0", sampler: "builtIn", graphType: "polyline", color: "transparent"}])});
     instance.on("before:draw", refitFlippedRanges);
     instance.on("after:draw", applyCustomStyles);
     refitFlippedRanges();
@@ -691,7 +692,7 @@ function renderLaTeX() {
   let inputEl, target;
   inputEl = document.getElementById("latex-input");
   target = document.getElementById("latex-render-target");
-  if (((!inputEl)) || ((!target))) {
+  if ((!inputEl) || (!target)) {
     return;
   }
   try {
@@ -712,7 +713,7 @@ function updateCalcDisplay() {
   }
 }
 function appendCalc(val) {
-  if (((calcExpr === "0")) && ((val !== "."))) {
+  if ((calcExpr === "0") && (val !== ".")) {
     calcExpr = val;
   } else {
     calcExpr += val;
@@ -724,26 +725,26 @@ function clearCalc() {
   updateCalcDisplay();
 }
 function backCalc() {
-  calcExpr = ((((calcExpr.length > 1)) && ((calcExpr !== "Error")))) ? calcExpr.slice(0, (-1)) : "0";
+  calcExpr = ((calcExpr.length > 1) && (calcExpr !== "Error")) ? calcExpr.slice(0, (-1)) : "0";
   updateCalcDisplay();
 }
 function calcKey(e) {
   let k;
-  if (((((((currentMode !== "calc")) || e.ctrlKey)) || e.metaKey)) || e.altKey) {
+  if ((((currentMode !== "calc") || e.ctrlKey) || e.metaKey) || e.altKey) {
     return;
   }
-  if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || "")) && ((e.target.id !== "calc-display"))) {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || "")) && (e.target.id !== "calc-display")) {
     return;
   }
   k = e.key;
   if (/^[0-9.()+\-*\/]$/.test(k)) {
     appendCalc(k);
-  } else if (((k === "Enter")) || ((k === "="))) {
+  } else if ((k === "Enter") || (k === "=")) {
     e.preventDefault();
     solveCalc();
   } else if (k === "Backspace") {
     backCalc();
-  } else if (((((k === "Escape")) || ((k === "c")))) || ((k === "C"))) {
+  } else if (((k === "Escape") || (k === "c")) || (k === "C")) {
     clearCalc();
   } else {
     return;
@@ -761,53 +762,53 @@ function solveCalc() {
   }
   updateCalcDisplay();
 }
-const _cbkvi0_14 = () => {
+function on_domcontentloaded_kvi0() {
   let latexInput0, latexInput, resizeT, listEl;
   latexInput0 = document.getElementById("latex-input");
-  if (latexInput0 && ((((typeof window.__deltaLatex)) === "string"))) {
+  if (latexInput0 && ((typeof window.__deltaLatex) === "string")) {
     latexInput0.value = window.__deltaLatex;
   }
   renderExpressionRows();
   renderGraph();
   latexInput = document.getElementById("latex-input");
   if (latexInput) {
-    const _cbkvi0_15 = () => {
+    function on_input() {
       renderLaTeX();
       persist();
       if (window.OfficeShell) {
         OfficeShell.sync();
       }
-    };
-    latexInput.addEventListener("input", _cbkvi0_15);
+    }
+    latexInput.addEventListener("input", on_input);
   }
-  if (window.__deltaMode && ((window.__deltaMode !== "home"))) {
+  if (window.__deltaMode && (window.__deltaMode !== "home")) {
     switchMode(window.__deltaMode);
   }
   resizeT = 0;
-  const _cbkvi0_16 = () => {
+  function on_resize() {
     clearTimeout(resizeT);
-    const _cbkvi0_17 = () => {
+    function later_2() {
       if (currentMode === "graph") {
         renderGraph();
       }
-    };
-    resizeT = setTimeout(_cbkvi0_17, 150);
-  };
-  window.addEventListener("resize", _cbkvi0_16);
+    }
+    resizeT = setTimeout(later_2, 150);
+  }
+  window.addEventListener("resize", on_resize);
   document.addEventListener("keydown", calcKey);
   listEl = document.getElementById("expressions-list");
   if (listEl) {
-    const _cbkvi0_18 = (ev) => {
+    function on_focusin(ev) {
       let row;
       row = ev.target.closest(".expr-row");
       if (row) {
         focusedExprId = +row.dataset.id;
       }
-    };
-    listEl.addEventListener("focusin", _cbkvi0_18);
-    const _cbkvi0_19 = (ev) => {
+    }
+    listEl.addEventListener("focusin", on_focusin);
+    function on_keydown(ev) {
       let row, id;
-      if (((!ev.altKey)) || ((((ev.key !== "ArrowUp")) && ((ev.key !== "ArrowDown"))))) {
+      if ((!ev.altKey) || ((ev.key !== "ArrowUp") && (ev.key !== "ArrowDown"))) {
         return;
       }
       row = ev.target.closest(".expr-row");
@@ -816,18 +817,18 @@ const _cbkvi0_14 = () => {
       }
       ev.preventDefault();
       id = +row.dataset.id;
-      moveExpression(id, (expressions.findIndex((e) => (e.id === id)) + ((((ev.key === "ArrowUp")) ? ((-1)) : 1))));
-      const _cbkvi0_20 = () => {
+      moveExpression(id, (expressions.findIndex((e) => (e.id === id)) + (((ev.key === "ArrowUp") ? (-1) : 1))));
+      function later_3() {
         if (mathFields[id]) {
           mathFields[id].focus();
         }
-      };
-      setTimeout(_cbkvi0_20, 0);
-    };
-    listEl.addEventListener("keydown", _cbkvi0_19);
+      }
+      setTimeout(later_3, 0);
+    }
+    listEl.addEventListener("keydown", on_keydown);
   }
-};
-document.addEventListener("DOMContentLoaded", _cbkvi0_14);
+}
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_kvi0);
 MQ = MathQuill.getInterface(2);
 MQ_FN_NAMES = "sin cos tan sec csc cot arcsin arccos arctan sinh cosh tanh ln log exp abs floor ceil sign min max polygon";
 mathFields = {};
@@ -839,19 +840,19 @@ function renderExpressionRows() {
     return;
   }
   listEl.innerHTML = "";
-  const _cbkvi0_21 = (expr) => {
+  function each_expr_3(expr) {
     let row, mathFieldEl, mathField;
     row = document.createElement("div");
     row.className = "expr-row";
     row.dataset.id = expr.id;
-    row.innerHTML = (((((((((("\n            <span class=\"expr-grip\" title=\"Drag to reorder (the top function is drawn on top!)\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01\"/></svg></span>\n            <span class=\"expr-color-badge\" style=\"background: " + String(expr.color)) + "\" onclick=\"openStylePopover(event, ") + String(expr.id)) + ")\"></span>\n            <span id=\"mq-input-") + String(expr.id)) + "\" class=\"mq-math-field\" style=\"flex: 1; border: none; padding: 4px;\"></span>\n            ") + String((((expressions.length > 1)) ? `<button class="expr-remove-btn" title="Remove" onclick="removeExpressionRow(${expr.id})"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ""))) + "\n            <div id=\"expr-extra-") + String(expr.id)) + "\" class=\"expr-extra\" hidden></div>\n        ");
+    row.innerHTML = (((((((((("\n            <span class=\"expr-grip\" title=\"Drag to reorder (the top function is drawn on top!)\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01\"/></svg></span>\n            <span class=\"expr-color-badge\" style=\"background: " + String(expr.color)) + "\" onclick=\"openStylePopover(event, ") + String(expr.id)) + ")\"></span>\n            <span id=\"mq-input-") + String(expr.id)) + "\" class=\"mq-math-field\" style=\"flex: 1; border: none; padding: 4px;\"></span>\n            ") + String(((expressions.length > 1) ? `<button class="expr-remove-btn" title="Remove" onclick="removeExpressionRow(${expr.id})"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ""))) + "\n            <div id=\"expr-extra-") + String(expr.id)) + "\" class=\"expr-extra\" hidden></div>\n        ");
     listEl.appendChild(row);
     row.querySelector(".expr-grip").addEventListener("pointerdown", (ev) => startRowDrag(ev, row));
     mathFieldEl = document.getElementById(`mq-input-${expr.id}`);
     mathField = MQ.MathField(mathFieldEl, {autoCommands: "pi sqrt", autoOperatorNames: MQ_FN_NAMES});
-    mathField.latex((((expr.latex !== undefined)) ? expr.latex : expr.fn));
+    mathField.latex(((expr.latex !== undefined) ? expr.latex : expr.fn));
     mathFields[expr.id] = mathField;
-    function _cbkvi0_22(mf) {
+    function fn_mf(mf) {
       let rawLatex;
       if (suppressMathEdit) {
         return;
@@ -859,23 +860,22 @@ function renderExpressionRows() {
       rawLatex = mf.latex();
       updateExpression(expr.id, convertLatexToMath(rawLatex), rawLatex);
     }
-    mathField.config({handlers: {edit: _cbkvi0_22}});
-  };
-  expressions.forEach(_cbkvi0_21);
+    mathField.config({handlers: {edit: fn_mf}});
+  }
+  expressions.forEach(each_expr_3);
 }
 LATEX_FN_MAP = {sin: "sin", cos: "cos", tan: "tan", arcsin: "asin", arccos: "acos", arctan: "atan", sinh: "sinh", cosh: "cosh", tanh: "tanh", ln: "log", log: "log10", exp: "exp", abs: "abs", floor: "floor", ceil: "ceil", sign: "sign", min: "min", max: "max"};
 LATEX_RECIP_MAP = {sec: "cos", csc: "sin", cot: "tan"};
 function convertLatexToMath(latex) {
-  let src, i, skipSpaces, readGroup, readFnArg;
+  let src, i;
   src = ((latex || "")).replace(/\$/g, "").replace(/\\operatorname\{([a-zA-Z]+)\}/g, "\\$1");
   i = 0;
-  const _cbkvi0_23 = () => {
+  function skipSpaces() {
     while (src[i] === " ") {
       i += 1;
     }
-  };
-  skipSpaces = _cbkvi0_23;
-  const _cbkvi0_24 = () => {
+  }
+  function readGroup() {
     skipSpaces();
     if (src[i] === "{") {
       i += 1;
@@ -888,10 +888,9 @@ function convertLatexToMath(latex) {
       i += m[0].length;
       return command(m[1]);
     }
-    return src[i++] || '';
-  };
-  readGroup = _cbkvi0_24;
-  const _cbkvi0_25 = () => {
+    return src[((i++))] || "";
+  }
+  function readFnArg() {
     skipSpaces();
     if (src.startsWith("\\left(", i)) {
       i += 6;
@@ -906,19 +905,18 @@ function convertLatexToMath(latex) {
       return out;
     }
     let out = "";
-    while (((i < src.length)) && /[0-9.]/.test(src[i])) {
-      out += src[i++];
+    while ((i < src.length) && /[0-9.]/.test(src[i])) {
+      out += src[((i++))];
     }
     if (src[i] === "\\") {
       out += readGroup();
     } else if (/[a-zA-Z]/.test((src[i] || ""))) {
-      out += src[i++];
+      out += src[((i++))];
     }
     return out;
-  };
-  readFnArg = _cbkvi0_25;
+  }
   function command(name) {
-    if (((((name === "frac")) || ((name === "dfrac")))) || ((name === "tfrac"))) {
+    if (((name === "frac") || (name === "dfrac")) || (name === "tfrac")) {
       const num = readGroup();
       const den = readGroup();
       return `((${num})/(${den}))`;
@@ -962,9 +960,9 @@ function convertLatexToMath(latex) {
       }
       const arg = readFnArg();
       const call = LATEX_RECIP_MAP[name] ? `(1/${LATEX_RECIP_MAP[name]}(${arg}))` : `${LATEX_FN_MAP[name]}(${arg})`;
-      return ((" " + ((power ? `(${call})^(${power})` : call)))) + " ";
+      return (" " + ((power ? `(${call})^(${power})` : call))) + " ";
     }
-    if (((((name === "cdot")) || ((name === "times")))) || ((name === "ast"))) {
+    if (((name === "cdot") || (name === "times")) || (name === "ast")) {
       return "*";
     }
     if (name === "div") {
@@ -979,7 +977,7 @@ function convertLatexToMath(latex) {
     if (name === "}") {
       return "}";
     }
-    if (((((((((name === " ")) || ((name === ",")))) || ((name === ";")))) || ((name === ":")))) || ((name === "!"))) {
+    if (((((name === " ") || (name === ",")) || (name === ";")) || (name === ":")) || (name === "!")) {
       return " ";
     }
     return name;
@@ -987,7 +985,7 @@ function convertLatexToMath(latex) {
   function parse(end) {
     let out;
     out = "";
-    while (((i < src.length)) && ((src[i] !== end))) {
+    while ((i < src.length) && (src[i] !== end)) {
       const c = src[i];
       if (c === "\\") {
         const m = /^\\([a-zA-Z]+|.)/.exec(src.slice(i));
@@ -1030,16 +1028,16 @@ function preprocessFractionalExponents(fnStr) {
   }
   cleaned = fnStr;
   cleaned = cleaned.replace(/\^{?([0-9.]+)\/([0-9.]+)}?/g, "^($1/$2)");
-  const _cbkvi0_26 = (match, base, num, den) => {
+  function replace_match(match, base, num, den) {
     let n, d;
     n = parseFloat(num);
     d = parseFloat(den);
-    if (((!isNaN(n))) && ((!isNaN(d)))) {
+    if ((!isNaN(n)) && (!isNaN(d))) {
       return `((abs(${base}))^(1/${d}))^${n}`;
     }
     return match;
-  };
-  cleaned = cleaned.replace(/([a-zA-Z0-9_()]+)\^\(\(?([0-9.]+)\)?\/\(?([0-9.]+)\)?\)/g, _cbkvi0_26);
+  }
+  cleaned = cleaned.replace(/([a-zA-Z0-9_()]+)\^\(\(?([0-9.]+)\)?\/\(?([0-9.]+)\)?\)/g, replace_match);
   return cleaned;
 }
 function substituteVariables(fnStr) {
@@ -1048,10 +1046,12 @@ function substituteVariables(fnStr) {
     return "";
   }
   substituted = fnStr.replace(/\$/g, "").trim();
-  Object.entries(numberVars).forEach(([name, value]) => {
-        const regex_ = new RegExp(`\\b${name}\\b`, 'g');
-        substituted = substituted.replace(regex_, `(${value})`);
-    });
+  function each_2([name, value]) {
+    let regex_;
+    regex_ = new RegExp(`\\b${name}\\b`, "g");
+    substituted = substituted.replace(regex_, `(${value})`);
+  }
+  Object.entries(numberVars).forEach(each_2);
   substituted = preprocessFractionalExponents(substituted);
   return substituted;
 }
@@ -1065,8 +1065,8 @@ function zoomGraph(factor) {
   ys = instance.meta.yScale.domain();
   cx = ((xs[0] + xs[1])) / 2;
   cy = ((ys[0] + ys[1])) / 2;
-  hx = ((((xs[1] - xs[0])) / 2)) * factor;
-  hy = ((((ys[1] - ys[0])) / 2)) * factor;
+  hx = (((xs[1] - xs[0])) / 2) * factor;
+  hy = (((ys[1] - ys[0])) / 2) * factor;
   viewDomain = {x: [(cx - hx), (cx + hx)], y: [(cy - hy), (cy + hy)]};
   renderGraph();
 }
@@ -1093,25 +1093,25 @@ function graphSvgText() {
   a = svg.querySelectorAll("*");
   b = clone.querySelectorAll("*");
   keys = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-dasharray", "stroke-linecap", "font-size", "font-family", "opacity", "shape-rendering"];
-  const _cbkvi0_27 = (el, i) => {
+  function each_el(el, i) {
     let cs;
     cs = getComputedStyle(el);
-    const _cbkvi0_28 = (k) => {
+    function each_k(k) {
       let v;
       v = cs.getPropertyValue(k);
       if (v) {
         b[i].style.setProperty(k, v);
       }
-    };
-    keys.forEach(_cbkvi0_28);
-  };
-  a.forEach(_cbkvi0_27);
+    }
+    keys.forEach(each_k);
+  }
+  a.forEach(each_el);
   w = svg.clientWidth || svg.getBoundingClientRect().width;
   h = svg.clientHeight || svg.getBoundingClientRect().height;
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   clone.setAttribute("width", w);
   clone.setAttribute("height", h);
-  clone.setAttribute("viewBox", ((((("0 0 " + w)) + " ")) + h));
+  clone.setAttribute("viewBox", ((("0 0 " + w) + " ") + h));
   bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
   bg.setAttribute("width", w);
   bg.setAttribute("height", h);
@@ -1140,7 +1140,7 @@ function exportGraph(kind) {
     return true;
   }
   img = new Image();
-  const _cbkvi0_29 = () => {
+  function fn_2() {
     let c, ctx;
     c = document.createElement("canvas");
     c.width = g.w * 2;
@@ -1150,8 +1150,8 @@ function exportGraph(kind) {
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(img, 0, 0, c.width, c.height);
     c.toBlob((bl) => (bl && saveBlob(bl, "delta-graph.png")), "image/png");
-  };
-  img.onload = _cbkvi0_29;
+  }
+  img.onload = fn_2;
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(g.text);
   return true;
 }
@@ -1203,8 +1203,8 @@ function insertLatex(snippet) {
   b = t.selectionEnd;
   chosen = t.value.slice(a, b);
   text = snippet.replace("@", (chosen || ""));
-  t.value = ((t.value.slice(0, a) + text)) + t.value.slice(b);
-  at = a + ((((((snippet.indexOf("@") >= 0)) && ((!chosen)))) ? snippet.indexOf("@") : text.length));
+  t.value = (t.value.slice(0, a) + text) + t.value.slice(b);
+  at = a + ((((snippet.indexOf("@") >= 0) && (!chosen)) ? snippet.indexOf("@") : text.length));
   t.focus();
   t.setSelectionRange(at, at);
   renderLaTeX();
@@ -1242,7 +1242,7 @@ function moveExpression(id, to) {
   return true;
 }
 function startRowDrag(ev, row) {
-  let list, move, end;
+  let list;
   if (ev.button > 0) {
     return;
   }
@@ -1250,13 +1250,13 @@ function startRowDrag(ev, row) {
   list = row.parentNode;
   row.classList.add("dragging");
   list.classList.add("dragging-list");
-  const _cbkvi0_30 = (e) => {
+  function move(e) {
     let others, before, box;
     others = Array.from(list.children).filter((r) => (r !== row));
     before = null;
     for (let r of others) {
       const b = r.getBoundingClientRect();
-      if (e.clientY < ((b.top + ((b.height / 2))))) {
+      if (e.clientY < (b.top + (b.height / 2))) {
         before = r;
         break;
       }
@@ -1265,14 +1265,13 @@ function startRowDrag(ev, row) {
       list.insertBefore(row, before);
     }
     box = list.parentNode.getBoundingClientRect();
-    if (e.clientY < ((box.top + 24))) {
+    if (e.clientY < (box.top + 24)) {
       list.parentNode.scrollTop -= 12;
-    } else if (e.clientY > ((box.bottom - 24))) {
+    } else if (e.clientY > (box.bottom - 24)) {
       list.parentNode.scrollTop += 12;
     }
-  };
-  move = _cbkvi0_30;
-  const _cbkvi0_31 = () => {
+  }
+  function end() {
     let byId, next;
     document.removeEventListener("pointermove", move);
     document.removeEventListener("pointerup", end);
@@ -1281,13 +1280,12 @@ function startRowDrag(ev, row) {
     list.classList.remove("dragging-list");
     byId = new Map(expressions.map((e) => [e.id, e]));
     next = Array.from(list.children).map((r) => byId.get((+r.dataset.id))).filter(Boolean);
-    if (((next.length === expressions.length)) && next.some((e, i) => (e !== expressions[i]))) {
+    if ((next.length === expressions.length) && next.some((e, i) => (e !== expressions[i]))) {
       expressions = next;
       renderExpressionRows();
       renderGraph();
     }
-  };
-  end = _cbkvi0_31;
+  }
   document.addEventListener("pointermove", move);
   document.addEventListener("pointerup", end);
   document.addEventListener("pointercancel", end);

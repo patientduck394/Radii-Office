@@ -1,14 +1,14 @@
 # radix: js
 # Writeout plugins: the Writeout side of Radii Plugins (../radii-plugins.js). Plugins get api.writeout to read and change the document,
 # plus the shared api.command / api.on / api.storage. Uncopyright.
-def _cb4fs6_1():
-    js("'use strict'")
+def fn_4fs6():
+    use strict
     R = window.RadiiPlugins
     if not R:
         return
-    def _cb4fs6_2():
+    def fn_2():
         return document.getElementById("wysiwyg-canvas")
-    ed = _cb4fs6_2
+    ed = fn_2
     toastT = 0
     def toast(m):
         t = document.getElementById("os-toast")
@@ -17,9 +17,9 @@ def _cb4fs6_1():
         t.textContent = m
         t.classList.add("show")
         clearTimeout(toastT)
-        def _cb4fs6_3():
+        def later():
             t.classList.remove("show")
-        toastT = setTimeout(_cb4fs6_3, 2600)
+        toastT = setTimeout(later, 2600)
     def text():
         try:
             if window.KdModes and KdModes.sourceText:
@@ -290,45 +290,45 @@ on("change", refresh)
 ` }
   ];""")
     declare PRESETS
-    def _cb4fs6_4():
+    def fn_3():
         return PRESETS
-    def _cb4fs6_5(api, p):
-        def _cb4fs6_6():
+    def fn_api(api, p):
+        def fn_4():
             return text()
-        text0 = _cb4fs6_6
+        text0 = fn_4
         undo = []
-        def _cb4fs6_7():
-            def _cb4fs6_8(f):
+        def push_fn():
+            def each_f(f):
                 try:
                     f()
                 except Exception as e:
                     # the page changed
                     pass
-            undo.reverse().forEach(_cb4fs6_8)
+            undo.reverse().forEach(each_f)
             undo = []
-        p._off.push(_cb4fs6_7)
-        def _cb4fs6_9(o):
-            return ((o and ((typeof(o)) == "object")) and (not Array.isArray(o))) and (Object.getPrototypeOf(o) == Object.prototype)
-        plain = _cb4fs6_9
-        def _cb4fs6_10(args):
+        p._off.push(push_fn)
+        def fn_o(o):
+            return o and typeof(o) == "object" and not Array.isArray(o) and Object.getPrototypeOf(o) == Object.prototype
+        plain = fn_o
+        def fn_args(args):
             a = Array.prototype.slice.call(args)
-            kw = a.pop() if (a.length and plain(a[a.length - 1])) else {}
+            kw = a.pop() if a.length and plain(a[a.length - 1]) else {}
             return {"a": a, "kw": kw}
-        split = _cb4fs6_10
+        split = fn_args
         # trailing name=value options
-        def _cb4fs6_11(m):
+        def fn_m(m):
             raise new Error(m)
-        bad = _cb4fs6_11
+        bad = fn_m
         # ----- the document: put things in and move the cursor -----
-        def _cb4fs6_12():
+        def fn_5():
             return window.getSelection()
-        sel = _cb4fs6_12
-        def _cb4fs6_13():
+        sel = fn_5
+        def fn_6():
             s = sel()
             e = ed()
-            return not (not (((s and s.rangeCount) and e) and e.contains(s.anchorNode)))
-        inDoc = _cb4fs6_13
-        def _cb4fs6_14(where):
+            return not not (s and s.rangeCount and e and e.contains(s.anchorNode))
+        inDoc = fn_6
+        def fn_where(where):
             # "start" or "end" of the document
             e = ed()
             if not e:
@@ -340,38 +340,38 @@ on("change", refresh)
             s = sel()
             s.removeAllRanges()
             s.addRange(r)
-        caret = _cb4fs6_14
-        def _cb4fs6_15(n):
+        caret = fn_where
+        def fn_n(n):
             s = sel()
             n = Math.max(0, Math.min(5000, Math.round(n or 0)))
             cfor var i = 0; i < n; i += 1:
                 s.modify("move", "backward", "character")
-        back = _cb4fs6_15
-        def _cb4fs6_16(n):
+        back = fn_n
+        def fn_n_2(n):
             s = sel()
             n = Math.max(0, Math.min(5000, Math.round(n or 0)))
             cfor var i = 0; i < n; i += 1:
                 s.modify("move", "forward", "character")
-        forward = _cb4fs6_16
-        def _cb4fs6_17(at):
+        forward = fn_n_2
+        def fn_at(at):
             e = ed()
             if not e:
                 return
             e.focus()
-            if (at == "start") or (at == "end"):
+            if at == "start" or at == "end":
                 caret(at)
             elif not inDoc():
                 caret("end")
-        place = _cb4fs6_17
-        def _cb4fs6_18(t, keydown, at, backN):
+        place = fn_at
+        def fn_t(t, keydown, at, backN):
             e = ed()
             if not e:
                 return None
             place(at)
             if keydown and window.kdDoc:
                 var h = kdDoc.textToHtml(String(t))
-                var m = regex("^<div>([\\s\\S]*)<\\/div>$", "").exec(h)
-                if m and (m[1].indexOf("<div") < 0):
+                var m = regex(r"^<div>([\s\S]*)<\/div>$", "").exec(h)
+                if m and m[1].indexOf("<div") < 0:
                     h = m[1]
                 document.execCommand("insertHTML", False, h)
             else:
@@ -379,56 +379,58 @@ on("change", refresh)
             if backN:
                 back(backN)
             return None
-        put = _cb4fs6_18
-        def _cb4fs6_19(find, after):
+        put = fn_t
+        def fn_find(find, after):
             # the first place the words appear in the page, as {node, at}
             e = ed()
             w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
             var n
             f = String(find)
-            js(r"""while ((n = w.nextNode())) { var k = n.nodeValue.indexOf(f); if (k >= 0) return { node: n, at: after ? k + f.length : k, len: f.length }; }""")
-            declare k
+            while (n := w.nextNode()):
+                var k = n.nodeValue.indexOf(f)
+                if k >= 0:
+                    return {"node": n, "at": k + f.length if after else k, "len": f.length}
             return None
-        findNode = _cb4fs6_19
-        def _cb4fs6_20():
+        findNode = fn_find
+        def fn_7():
             return String(sel() or "")
-        def _cb4fs6_21():
+        def fn_8():
             return ed().innerHTML
-        def _cb4fs6_22():
+        def fn_9():
             return text().split("\n")
-        def _cb4fs6_23(t):
+        def fn_t_2(t):
             e = ed()
-            if (not e) or (not window.kdDoc):
+            if not e or not window.kdDoc:
                 return None
             e.innerHTML = kdDoc.textToHtml(String(t))
             e.dispatchEvent(new Event("input", {"bubbles": True}))
             return None
-        def _cb4fs6_24():
+        def fn_10():
             # insert("{box}{/box}", back=6) types the words at the cursor and leaves the cursor 6 characters before the end, so between the two tags
             x = split(arguments)
             return put(x.a[0], False, x.kw.at, x.kw.back)
-        def _cb4fs6_25():
+        def fn_11():
             x = split(arguments)
             return put(x.a[0], True, x.kw.at, x.kw.back)
-        def _cb4fs6_26():
+        def fn_12():
             # inject("words", at="start" | "end" | "cursor", back=0, keydown=False)
             x = split(arguments)
-            return put(x.a[0], not (not x.kw.keydown), x.kw.at or "cursor", x.kw.back)
-        def _cb4fs6_27():
+            return put(x.a[0], not not x.kw.keydown, x.kw.at or "cursor", x.kw.back)
+        def fn_13():
             # inject_around("{box}", "{/box}") wraps the selection, or (with nothing selected) types both and leaves the cursor between them
             x = split(arguments)
-            o = String("" if (x.a[0] == None) else x.a[0])
-            c = String("" if (x.a[1] == None) else x.a[1])
+            o = String("" if x.a[0] == None else x.a[0])
+            c = String("" if x.a[1] == None else x.a[1])
             chosen = String(sel() or "")
-            kd = not (not x.kw.keydown)
-            put((o + chosen) + c, kd, "cursor", 0 if chosen else c.length)
+            kd = not not x.kw.keydown
+            put(o + chosen + c, kd, "cursor", 0 if chosen else c.length)
             return None
-        def _cb4fs6_28(t):
+        def fn_t_3(t):
             return put(t, False, "cursor", 0)
-        def _cb4fs6_29(where):
+        def fn_where_2(where):
             # "start", "end", or words in the page: cursor_to("after:Dear")  cursor_to("before:Dear")
             w = String(where)
-            m = regex("^(after|before):([\\s\\S]+)$", "").exec(w)
+            m = regex(r"^(after|before):([\s\S]+)$", "").exec(w)
             if m:
                 var f = findNode(m[2], m[1] == "after")
                 if not f:
@@ -441,20 +443,20 @@ on("change", refresh)
                 s.removeAllRanges()
                 s.addRange(r)
                 return True
-            if (w != "start") and (w != "end"):
+            if w != "start" and w != "end":
                 bad("cursor_to wants \"start\", \"end\", \"after:words\" or \"before:words\"")
             caret(w)
             return True
-        def _cb4fs6_30(n):
+        def fn_n_3(n):
             e = ed()
             if not e:
                 return None
             e.focus()
             if not inDoc():
                 caret("end")
-            back(-n) if (n < 0) else forward(n)
+            back(-n) if n < 0 else forward(n)
             return None
-        def _cb4fs6_31(find):
+        def fn_find_2(find):
             f = findNode(find, False)
             if not f:
                 return False
@@ -466,76 +468,76 @@ on("change", refresh)
             s.removeAllRanges()
             s.addRange(r)
             return True
-        def _cb4fs6_32():
+        def fn_14():
             e = ed()
             if not e:
                 return None
             e.focus()
             document.execCommand("selectAll")
             return None
-        def _cb4fs6_33(s):
-            t = text() if (s == None) else String(s)
-            return (t.trim().match(regex("\\S+", "g")) or []).length
-        doc = {"text": text0, "selection": _cb4fs6_20, "html": _cb4fs6_21, "lines": _cb4fs6_22, "set_text": _cb4fs6_23, "insert": _cb4fs6_24, "insert_keydown": _cb4fs6_25, "inject": _cb4fs6_26, "inject_around": _cb4fs6_27, "replace_selection": _cb4fs6_28, "cursor_to": _cb4fs6_29, "cursor_move": _cb4fs6_30, "select_text": _cb4fs6_31, "select_all": _cb4fs6_32, "word_count": _cb4fs6_33}
+        def fn_s(s):
+            t = text() if s == None else String(s)
+            return (t.trim().match(regex(r"\S+", "g")) or []).length
+        doc = {"text": text0, "selection": fn_7, "html": fn_8, "lines": fn_9, "set_text": fn_t_2, "insert": fn_10, "insert_keydown": fn_11, "inject": fn_12, "inject_around": fn_13, "replace_selection": fn_t_3, "cursor_to": fn_where_2, "cursor_move": fn_n_3, "select_text": fn_find_2, "select_all": fn_14, "word_count": fn_s}
         # ----- the app itself: panes in the side bar, and changes to any part of the screen (all of it is undone when the plugin is turned off) -----
-        def _cb4fs6_34(selector):
+        def fn_selector(selector):
             var l
             try:
                 l = document.querySelectorAll(String(selector))
             except Exception as e:
-                bad(("\"" + selector) + "\" is not a good selector")
+                bad("\"" + selector + "\" is not a good selector")
             return Array.prototype.slice.call(l, 0, 200)
-        cssAll = _cb4fs6_34
-        def _cb4fs6_35(html):
+        cssAll = fn_selector
+        def fn_html(html):
             # plain, safe markup only: no scripts, frames, forms, event handlers or javascript: links
             t = document.createElement("template")
             t.innerHTML = String(html)
-            def _cb4fs6_36(n):
+            def each_n(n):
                 n.remove()
-            t.content.querySelectorAll("script,iframe,object,embed,link,meta,style,base,form,input,textarea,select,button,svg,math").forEach(_cb4fs6_36)
-            def _cb4fs6_37(n):
-                def _cb4fs6_38(at):
+            t.content.querySelectorAll("script,iframe,object,embed,link,meta,style,base,form,input,textarea,select,button,svg,math").forEach(each_n)
+            def each_n_2(n):
+                def each_at(at):
                     k = at.name.toLowerCase()
                     v = at.value
-                    if (k.indexOf("on") == 0) or (regex("^\\s*(javascript|data|vbscript):", "i").test(v) and ((((k == "href") or (k == "src")) or (k == "xlink:href")) or (k == "action"))):
+                    if k.indexOf("on") == 0 or regex(r"^\s*(javascript|data|vbscript):", "i").test(v) and (k == "href" or k == "src" or k == "xlink:href" or k == "action"):
                         n.removeAttribute(at.name)
-                Array.prototype.slice.call(n.attributes).forEach(_cb4fs6_38)
-            t.content.querySelectorAll("*").forEach(_cb4fs6_37)
+                Array.prototype.slice.call(n.attributes).forEach(each_at)
+            t.content.querySelectorAll("*").forEach(each_n_2)
             return t.content
-        clean = _cb4fs6_35
+        clean = fn_html
         panes = {}
         paneN = 0
-        def _cb4fs6_39(id):
+        def fn_id(id):
             q = panes[id]
             if not q:
-                bad(("There is no pane called \"" + id) + "\"")
+                bad("There is no pane called \"" + id + "\"")
             return q
-        paneOf = _cb4fs6_39
-        def _cb4fs6_40(name):
-            return String(name or "").replace(regex("[^a-z0-9_-]", "gi"), "")
-        plug = _cb4fs6_40
-        def _cb4fs6_41(label, fn, cls):
+        paneOf = fn_id
+        def fn_name(name):
+            return String(name or "").replace(regex(r"[^a-z0-9_-]", "gi"), "")
+        plug = fn_name
+        def fn_label(label, fn, cls):
             b = document.createElement("button")
             b.type = "button"
             b.className = cls or "pad-toggle-btn"
             b.textContent = String(label)
-            def _cb4fs6_42(ev):
+            def on_click(ev):
                 ev.stopPropagation()
                 try:
                     fn and fn()
                 except Exception as e:
-                    toast((("The plugin " + p.name) + " hit a problem: ") + ((e and e.message) or e))
-            b.addEventListener("click", _cb4fs6_42)
+                    toast("The plugin " + p.name + " hit a problem: " + (e and e.message or e))
+            b.addEventListener("click", on_click)
             return b
-        mkBtn = _cb4fs6_41
-        def _cb4fs6_43():
+        mkBtn = fn_label
+        def fn_15():
             # add_pane("Word stats", "Nothing yet") puts a new section in the side bar (under Pages and Outline) and gives back its id.  add_pane("Notes", "", at="top") puts it first.
             x = split(arguments)
             box = document.querySelector(".side-scroll-box")
             if not box:
                 bad("The side bar is not on screen in this layout")
-            js(r"""var id = 'pane' + (++paneN) + '-' + plug(p.id), sec = document.createElement('div');""")
-            declare id, sec
+            id = "pane" + (++paneN) + "-" + plug(p.id)
+            sec = document.createElement("div")
             sec.className = "side-section plugin-pane"
             sec.dataset.plugin = p.id
             sec.dataset.pane = id
@@ -543,12 +545,12 @@ on("change", refresh)
             head.className = "outline-head-row"
             h = document.createElement("h3")
             h.className = "outline-heading"
-            h.textContent = String("Plugin" if (x.a[0] == None) else x.a[0])
+            h.textContent = String("Plugin" if x.a[0] == None else x.a[0])
             head.appendChild(h)
             body = document.createElement("div")
             body.className = "plugin-pane-body"
             body.style.cssText = "white-space:pre-wrap;padding:4px 2px;font-size:13px;line-height:1.45"
-            body.textContent = "" if (x.a[1] == None) else String(x.a[1])
+            body.textContent = "" if x.a[1] == None else String(x.a[1])
             sec.appendChild(head)
             sec.appendChild(body)
             if x.kw.at == "top":
@@ -556,136 +558,136 @@ on("change", refresh)
             else:
                 box.appendChild(sec)
             panes[id] = {"sec": sec, "body": body, "head": h}
-            def _cb4fs6_44():
+            def push_fn_2():
                 sec.remove()
                 del panes[id]
-            undo.push(_cb4fs6_44)
+            undo.push(push_fn_2)
             return id
-        def _cb4fs6_45(id, t):
+        def fn_id_2(id, t):
             q = paneOf(id)
-            js(r"""q.body.firstChild && q.body.firstChild.nodeType === 3 ? q.body.firstChild.nodeValue = String(t == null ? '' : t) : q.body.insertBefore(document.createTextNode(String(t == null ? '' : t)), q.body.firstChild);""")
+            (q.body.firstChild.nodeValue := String("" if t == None else t)) if q.body.firstChild and q.body.firstChild.nodeType == 3 else q.body.insertBefore(document.createTextNode(String("" if t == None else t)), q.body.firstChild)
             return None
-        def _cb4fs6_46(id, t):
+        def fn_id_3(id, t):
             paneOf(id).head.textContent = String(t)
             return None
-        def _cb4fs6_47(id, label, fn):
+        def fn_id_4(id, label, fn):
             q = paneOf(id)
             b = mkBtn(label, fn)
             b.classList.add("plugin-pane-extra")
             b.style.margin = "6px 6px 0 0"
             q.body.appendChild(b)
             return None
-        def _cb4fs6_48(id, label, fn):
+        def fn_id_5(id, label, fn):
             # one clickable line
             q = paneOf(id)
             d = document.createElement("div")
             d.className = "plugin-pane-extra"
             d.textContent = String(label)
-            d.style.cssText = "padding:4px 6px;border-radius:6px;" + ("cursor:pointer" if ((typeof(fn)) == "function") else "")
-            if (typeof(fn)) == "function":
-                def _cb4fs6_49():
+            d.style.cssText = "padding:4px 6px;border-radius:6px;" + ("cursor:pointer" if typeof(fn) == "function" else "")
+            if typeof(fn) == "function":
+                def on_mouseenter():
                     d.style.background = "rgba(128,128,128,.18)"
-                d.addEventListener("mouseenter", _cb4fs6_49)
-                def _cb4fs6_50():
+                d.addEventListener("mouseenter", on_mouseenter)
+                def on_mouseleave():
                     d.style.background = ""
-                d.addEventListener("mouseleave", _cb4fs6_50)
-                def _cb4fs6_51():
+                d.addEventListener("mouseleave", on_mouseleave)
+                def on_click_2():
                     try:
                         fn()
                     except Exception as e:
-                        toast((("The plugin " + p.name) + " hit a problem: ") + ((e and e.message) or e))
-                d.addEventListener("click", _cb4fs6_51)
+                        toast("The plugin " + p.name + " hit a problem: " + (e and e.message or e))
+                d.addEventListener("click", on_click_2)
             q.body.appendChild(d)
             return None
-        def _cb4fs6_52(id):
+        def fn_id_6(id):
             q = paneOf(id)
             q.body.textContent = ""
             return None
-        def _cb4fs6_53(id):
+        def fn_id_7(id):
             q = paneOf(id)
             q.sec.remove()
             del panes[id]
             return None
-        def _cb4fs6_54(selector):
+        def fn_selector_2(selector):
             # look around: ui_list("button") tells you the first 50 matching things on screen (what they are, their id and their words)
-            def _cb4fs6_55(n):
+            def map_n(n):
                 d = Object.create(None)
                 d.tag = n.tagName.toLowerCase()
                 d.id = n.id or ""
-                d.cls = String(n.className.baseVal if (n.className and (n.className.baseVal != undefined)) else (n.className or ""))
+                d.cls = String(n.className.baseVal if n.className and n.className.baseVal != undefined else n.className or "")
                 d.text = (n.textContent or "").trim().slice(0, 60)
                 return d
-            return cssAll(selector).slice(0, 50).map(_cb4fs6_55)
-        def _cb4fs6_56(selector):
+            return cssAll(selector).slice(0, 50).map(map_n)
+        def fn_selector_3(selector):
             return cssAll(selector).length
-        def _cb4fs6_57(selector, t):
-            def _cb4fs6_58(n):
+        def fn_selector_4(selector, t):
+            def each_n_3(n):
                 old = n.innerHTML
                 n.textContent = String(t)
-                def _cb4fs6_59():
+                def push_fn_3():
                     n.innerHTML = old
-                undo.push(_cb4fs6_59)
-            cssAll(selector).forEach(_cb4fs6_58)
+                undo.push(push_fn_3)
+            cssAll(selector).forEach(each_n_3)
             return None
-        def _cb4fs6_60(selector):
-            def _cb4fs6_61(n):
+        def fn_selector_5(selector):
+            def each_n_4(n):
                 old = n.style.display
                 n.style.display = "none"
-                def _cb4fs6_62():
+                def push_fn_4():
                     n.style.display = old
-                undo.push(_cb4fs6_62)
-            cssAll(selector).forEach(_cb4fs6_61)
+                undo.push(push_fn_4)
+            cssAll(selector).forEach(each_n_4)
             return None
-        def _cb4fs6_63(selector):
-            def _cb4fs6_64(n):
+        def fn_selector_6(selector):
+            def each_n_5(n):
                 old = n.style.display
                 n.style.display = ""
-                def _cb4fs6_65():
+                def push_fn_5():
                     n.style.display = old
-                undo.push(_cb4fs6_65)
-            cssAll(selector).forEach(_cb4fs6_64)
+                undo.push(push_fn_5)
+            cssAll(selector).forEach(each_n_5)
             return None
-        def _cb4fs6_66(selector, css):
-            def _cb4fs6_67(n):
+        def fn_selector_7(selector, css):
+            def each_n_6(n):
                 old = n.getAttribute("style")
                 n.style.cssText += ";" + String(css)
-                def _cb4fs6_68():
-                    n.removeAttribute("style") if (old == None) else n.setAttribute("style", old)
-                undo.push(_cb4fs6_68)
-            cssAll(selector).forEach(_cb4fs6_67)
+                def push_fn_6():
+                    n.removeAttribute("style") if old == None else n.setAttribute("style", old)
+                undo.push(push_fn_6)
+            cssAll(selector).forEach(each_n_6)
             return None
-        def _cb4fs6_69():
+        def fn_16():
             x = split(arguments)
-            on = True if (x.kw.on == undefined) else (not (not x.kw.on))
-            name = String(x.a[1]).replace(regex("[^\\w -]", "g"), "")
-            def _cb4fs6_70(n):
+            on = True if x.kw.on == undefined else not not x.kw.on
+            name = String(x.a[1]).replace(regex(r"[^\w -]", "g"), "")
+            def each_n_7(n):
                 had = n.classList.contains(name)
-                def _cb4fs6_71(c):
+                def each_c(c):
                     n.classList.toggle(c, on)
-                name.split(" ").filter(Boolean).forEach(_cb4fs6_71)
-                def _cb4fs6_72():
+                name.split(" ").filter(Boolean).forEach(each_c)
+                def push_fn_7():
                     n.classList.toggle(name, had)
-                undo.push(_cb4fs6_72)
-            cssAll(x.a[0]).forEach(_cb4fs6_70)
+                undo.push(push_fn_7)
+            cssAll(x.a[0]).forEach(each_n_7)
             return None
-        def _cb4fs6_73(selector, name, value):
+        def fn_selector_8(selector, name, value):
             k = String(name).toLowerCase()
-            if not regex("^(title|placeholder|aria-label|aria-hidden|alt|lang|dir|tabindex|class|hidden|data-[\\w-]+)$", "").test(k):
+            if not regex(r"^(title|placeholder|aria-label|aria-hidden|alt|lang|dir|tabindex|class|hidden|data-[\w-]+)$", "").test(k):
                 bad("You can change title, placeholder, aria-label, alt, lang, hidden, class and data-... on screen")
-            def _cb4fs6_74(n):
+            def each_n_8(n):
                 old = n.getAttribute(k)
                 n.setAttribute(k, String(value))
-                def _cb4fs6_75():
-                    n.removeAttribute(k) if (old == None) else n.setAttribute(k, old)
-                undo.push(_cb4fs6_75)
-            cssAll(selector).forEach(_cb4fs6_74)
+                def push_fn_8():
+                    n.removeAttribute(k) if old == None else n.setAttribute(k, old)
+                undo.push(push_fn_8)
+            cssAll(selector).forEach(each_n_8)
             return None
-        def _cb4fs6_76():
+        def fn_17():
             # ui_add("#some-bar", "<b>Hi</b>", where="end") adds plain markup inside (or "start", "before", "after" the thing)
             x = split(arguments)
             where = x.kw.where or "end"
             added = []
-            def _cb4fs6_77(n):
+            def each_n_9(n):
                 f = clean(x.a[1])
                 kids = Array.prototype.slice.call(f.childNodes)
                 if where == "start":
@@ -697,20 +699,20 @@ on("change", refresh)
                 else:
                     n.appendChild(f)
                 added = added.concat(kids)
-            cssAll(x.a[0]).forEach(_cb4fs6_77)
-            def _cb4fs6_78():
-                def _cb4fs6_79(k):
+            cssAll(x.a[0]).forEach(each_n_9)
+            def push_fn_9():
+                def each_k(k):
                     k.remove()
-                added.forEach(_cb4fs6_79)
-            undo.push(_cb4fs6_78)
+                added.forEach(each_k)
+            undo.push(push_fn_9)
             return None
-        def _cb4fs6_80():
+        def fn_18():
             # ui_button(".toolbar", "Shout", shout_fn)  puts a real button into any part of the app
             x = split(arguments)
             where = x.kw.where or "end"
             added = []
-            def _cb4fs6_81(n):
-                b = mkBtn(x.a[1], x.a[2], x.kw.cls if (x.kw.cls and regex("^[\\w -]+$", "").test(x.kw.cls)) else None)
+            def each_n_10(n):
+                b = mkBtn(x.a[1], x.a[2], x.kw.cls if x.kw.cls and regex(r"^[\w -]+$", "").test(x.kw.cls) else None)
                 b.dataset.plugin = p.id
                 if where == "start":
                     n.insertBefore(b, n.firstChild)
@@ -721,87 +723,87 @@ on("change", refresh)
                 else:
                     n.appendChild(b)
                 added.push(b)
-            cssAll(x.a[0]).forEach(_cb4fs6_81)
-            def _cb4fs6_82():
-                def _cb4fs6_83(b):
+            cssAll(x.a[0]).forEach(each_n_10)
+            def push_fn_10():
+                def each_b(b):
                     b.remove()
-                added.forEach(_cb4fs6_83)
-            undo.push(_cb4fs6_82)
+                added.forEach(each_b)
+            undo.push(push_fn_10)
             return added.length
-        def _cb4fs6_84(selector, ev, fn):
+        def fn_selector_9(selector, ev, fn):
             ev = String(ev)
-            if not regex("^(click|dblclick|input|change|focus|blur|keydown|keyup|mouseenter|mouseleave|contextmenu)$", "").test(ev):
+            if not regex(r"^(click|dblclick|input|change|focus|blur|keydown|keyup|mouseenter|mouseleave|contextmenu)$", "").test(ev):
                 bad("ui_on can listen for click, dblclick, input, change, focus, blur, keydown, keyup, mouseenter, mouseleave and contextmenu")
-            def _cb4fs6_85(n):
-                def _cb4fs6_86(e):
+            def each_n_11(n):
+                def fn_e(e):
                     d = Object.create(None)
                     d.type = e.type
                     d.key = e.key or ""
-                    d.text = (n.value if (n.value != None) else n.textContent) or ""
+                    d.text = (n.value if n.value != None else n.textContent) or ""
                     try:
                         fn(d)
                     except Exception as er:
-                        toast((("The plugin " + p.name) + " hit a problem: ") + ((er and er.message) or er))
-                h = _cb4fs6_86
+                        toast("The plugin " + p.name + " hit a problem: " + (er and er.message or er))
+                h = fn_e
                 n.addEventListener(ev, h)
-                def _cb4fs6_87():
+                def push_fn_11():
                     n.removeEventListener(ev, h)
-                undo.push(_cb4fs6_87)
-            cssAll(selector).forEach(_cb4fs6_85)
+                undo.push(push_fn_11)
+            cssAll(selector).forEach(each_n_11)
             return None
-        def _cb4fs6_88(selector):
+        def fn_selector_10(selector):
             n = cssAll(selector)[0]
             if n and n.click:
                 n.click()
-            return not (not n)
-        ui = {"add_pane": _cb4fs6_43, "pane_set": _cb4fs6_45, "pane_title": _cb4fs6_46, "pane_button": _cb4fs6_47, "pane_item": _cb4fs6_48, "pane_clear": _cb4fs6_52, "remove_pane": _cb4fs6_53, "ui_list": _cb4fs6_54, "ui_count": _cb4fs6_56, "ui_text": _cb4fs6_57, "ui_hide": _cb4fs6_60, "ui_show": _cb4fs6_63, "ui_style": _cb4fs6_66, "ui_class": _cb4fs6_69, "ui_attr": _cb4fs6_73, "ui_add": _cb4fs6_76, "ui_button": _cb4fs6_80, "ui_on": _cb4fs6_84, "ui_click": _cb4fs6_88}
+            return not not n
+        ui = {"add_pane": fn_15, "pane_set": fn_id_2, "pane_title": fn_id_3, "pane_button": fn_id_4, "pane_item": fn_id_5, "pane_clear": fn_id_6, "remove_pane": fn_id_7, "ui_list": fn_selector_2, "ui_count": fn_selector_3, "ui_text": fn_selector_4, "ui_hide": fn_selector_5, "ui_show": fn_selector_6, "ui_style": fn_selector_7, "ui_class": fn_16, "ui_attr": fn_selector_8, "ui_add": fn_17, "ui_button": fn_18, "ui_on": fn_selector_9, "ui_click": fn_selector_10}
         out = {}
-        def _cb4fs6_89(k):
+        def each_k_2(k):
             out[k] = doc[k]
-        Object.keys(doc).forEach(_cb4fs6_89)
-        def _cb4fs6_90(k):
+        Object.keys(doc).forEach(each_k_2)
+        def each_k_3(k):
             out[k] = ui[k]
-        Object.keys(ui).forEach(_cb4fs6_90)
+        Object.keys(ui).forEach(each_k_3)
         return out
-    def _cb4fs6_91():
+    def fn_19():
         return EX
-    def _cb4fs6_92():
+    def fn_20():
         return "PluginScript for Writeout starts with the line  helping Writeout .  Document: text(), selection(), insert(words, back=0), insert_keydown(words, back=0), inject(words, at=\"start\"|\"end\"|\"cursor\"), inject_around(open, close), cursor_to(\"start\"|\"end\"|\"after:words\"|\"before:words\"), cursor_move(n), select_text(words). App: add_pane(title, text), pane_set, pane_button, pane_item, ui_list, ui_text, ui_hide, ui_show, ui_style, ui_add, ui_button, ui_on, ui_click. JavaScript plugins: api.writeout (text, html, selection, insert, replaceAll) and api.on(\"ready\"|\"change\")."
-    def _cb4fs6_93():
-        def _cb4fs6_94():
+    def fn_21():
+        def fn_22():
             return ed().innerHTML
-        def _cb4fs6_95():
+        def fn_23():
             return String(window.getSelection() if window.getSelection else "")
-        def _cb4fs6_96(t):
+        def fn_t_4(t):
             e = ed()
             if not e:
                 return
             e.focus()
             document.execCommand("insertText", False, String(t))
-        def _cb4fs6_97(t):
+        def fn_t_5(t):
             e = ed()
-            if ((not e) or (not window.kdDoc)) or (not kdDoc.textToHtml):
+            if not e or not window.kdDoc or not kdDoc.textToHtml:
                 return
             e.innerHTML = kdDoc.textToHtml(String(t))
             e.dispatchEvent(new Event("input", {"bubbles": True}))
-        return {"writeout": {"text": text, "html": _cb4fs6_94, "selection": _cb4fs6_95, "insert": _cb4fs6_96, "replaceAll": _cb4fs6_97}}
-    R.init("writeout", {"presets": _cb4fs6_4, "script": _cb4fs6_5, "toast": toast, "examples": _cb4fs6_91, "docs": _cb4fs6_92, "api": _cb4fs6_93})
+        return {"writeout": {"text": text, "html": fn_22, "selection": fn_23, "insert": fn_t_4, "replaceAll": fn_t_5}}
+    R.init("writeout", {"presets": fn_3, "script": fn_api, "toast": toast, "examples": fn_19, "docs": fn_20, "api": fn_21})
     # events: the page changed (debounced), and everything is ready
     ct = 0
     e0 = ed()
     if e0:
-        def _cb4fs6_98():
+        def on_input():
             clearTimeout(ct)
-            def _cb4fs6_99():
+            def later_2():
                 R.emit("writeout", "change", {"text": text()})
-            ct = setTimeout(_cb4fs6_99, 500)
-        e0.addEventListener("input", _cb4fs6_98)
-    def _cb4fs6_100():
+            ct = setTimeout(later_2, 500)
+        e0.addEventListener("input", on_input)
+    def later_3():
         R.emit("writeout", "ready", {})
-    setTimeout(_cb4fs6_100, 300)
-    def _cb4fs6_101():
+    setTimeout(later_3, 300)
+    def fn_24():
         R.openManager("writeout")
-    def _cb4fs6_102():
+    def fn_25():
         return R.commandMenu("writeout")
-    window.WriteoutPlugins = {"open": _cb4fs6_101, "menu": _cb4fs6_102}
-_cb4fs6_1()
+    window.WriteoutPlugins = {"open": fn_24, "menu": fn_25}
+fn_4fs6()

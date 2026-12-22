@@ -1,5 +1,5 @@
 # radix: js
-js("\"use strict\"")
+use strict
 # ========================================================
 # ANTIMONY NOVA: the Nova layout for Antimony
 # Antimony has no ribbon, so this layer is built for a Spaces app:
@@ -11,8 +11,8 @@ js("\"use strict\"")
 # The layout is saved under localStorage "antimony_layout" ("nova" or anything else for the classic look).
 # Icons: Vadivam first, then Gravity UI, then Lucide (see nova-icons.js for the notices).
 # ========================================================
-def _cbb2rg_1():
-    js("'use strict'")
+def fn_b2rg():
+    use strict
     KEY = "antimony_layout"
     ICONS = window.NovaIcons or {}
     on = False
@@ -22,14 +22,12 @@ def _cbb2rg_1():
     popEl = None
     root = None
     mo = None
-    def _cbb2rg_2(s):
-        def _cbb2rg_3(c):
+    def esc(s):
+        def replace_c(c):
             return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]
-        return String("" if (s == None) else s).replace(regex("[&<>\"']", "g"), _cbb2rg_3)
-    esc = _cbb2rg_2
-    def _cbb2rg_4(id):
+        return String("" if s == None else s).replace(regex("[&<>\"']", "g"), replace_c)
+    def $(id):
         return document.getElementById(id)
-    $ = _cbb2rg_4
     def el(tag, cls, html):
         e = document.createElement(tag)
         if cls:
@@ -51,70 +49,70 @@ def _cbb2rg_1():
     def ic(name, cls):
         d = ICONS[name]
         if not d:
-            return ("<svg class=\"an-ic" + ((" " + cls) if cls else "")) + "\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\" fill=\"currentColor\"/></svg>"
+            return "<svg class=\"an-ic" + (" " + cls if cls else "") + "\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\" fill=\"currentColor\"/></svg>"
         if d[0] == "g":
-            return ((("<svg class=\"an-ic an-g" + ((" " + cls) if cls else "")) + "\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\">") + d[1]) + "</svg>"
-        return ((("<svg class=\"an-ic" + ((" " + cls) if cls else "")) + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">") + d[1]) + "</svg>"
+            return "<svg class=\"an-ic an-g" + (" " + cls if cls else "") + "\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\">" + d[1] + "</svg>"
+        return "<svg class=\"an-ic" + (" " + cls if cls else "") + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + d[1] + "</svg>"
     # ---------- what the app can do (every item calls the app's own function) ----------
     def call(fn):
-        def _cbb2rg_5():
+        def fn_2():
             try:
                 const f = window[fn]
-                if (typeof(f)) == "function":
+                if typeof(f) == "function":
                     return f.apply(None, [].slice.call(arguments))
             except Exception as e:
                 console.error(e)
-        return _cbb2rg_5
-    def _cbb2rg_6():
+        return fn_2
+    def fn_3():
         f = window.openPostModal
         if f:
             f()
-    def _cbb2rg_7():
+    def fn_4():
         f = window.openSpaceModal
         if f:
             f()
-    def _cbb2rg_8():
+    def fn_5():
         f = window.openJoinModal
         if f:
             f()
-    def _cbb2rg_9():
+    def fn_6():
         f = window.openFilterModal
         if f:
             f()
-    def _cbb2rg_10():
+    def fn_7():
         f = window.toggleMentionBadges
         if f:
             f()
-    def _cbb2rg_11():
+    def fn_8():
         try:
             window.RadiiDocs and window.RadiiDocs.openDialog()
         except Exception as e:
             pass
-    def _cbb2rg_12():
+    def fn_9():
         f = window.switchName
         if f:
             f()
-    def _cbb2rg_13():
+    def fn_10():
         f = window.toggleTheme
         if f:
             f()
         sync()
-    def _cbb2rg_14():
+    def fn_11():
         f = window.toggleSound
         if f:
             f()
         sync()
-    def _cbb2rg_15():
+    def fn_12():
         b = $("invite-code")
         if b:
             b.click()
         toast("Invite link copied!")
-    def _cbb2rg_16():
+    def fn_13():
         setLayout("classic")
-    A = {"post": _cbb2rg_6, "space": _cbb2rg_7, "join": _cbb2rg_8, "filter": _cbb2rg_9, "badges": _cbb2rg_10, "docs": _cbb2rg_11, "name": _cbb2rg_12, "theme": _cbb2rg_13, "sound": _cbb2rg_14, "invite": _cbb2rg_15, "classic": _cbb2rg_16}
+    A = {"post": fn_3, "space": fn_4, "join": fn_5, "filter": fn_6, "badges": fn_7, "docs": fn_8, "name": fn_9, "theme": fn_10, "sound": fn_11, "invite": fn_12, "classic": fn_13}
     def inSpace():
         c = $("chat-view")
-        return (not (not c)) and (c.style.display != "none")
+        return not not c and c.style.display != "none"
     def isLight():
         return document.documentElement.getAttribute("data-theme") == "light"
     KD = [{"ic": "bold", "t": "Bold", "a": "**", "b": "**"}, {"ic": "italic", "t": "Italic", "a": "*", "b": "*"}, {"ic": "code", "t": "Code", "a": "`", "b": "`"}, {"ic": "orb", "t": "Gel orb", "a": "=Y=", "b": "=Y="}, {"ic": "chips", "t": "Chip", "a": "#G#", "b": "#"}, {"ic": "sparkle", "t": "Glow", "a": "~S~", "b": "~S~"}]
@@ -127,8 +125,8 @@ def _cbb2rg_1():
         s = inp.selectionStart or 0
         e = inp.selectionEnd or 0
         v = inp.value
-        mid = v.slice(s, e) if (e > s) else "text"
-        inp.value = (((v.slice(0, s) + a) + mid) + b) + v.slice(e)
+        mid = v.slice(s, e) if e > s else "text"
+        inp.value = v.slice(0, s) + a + mid + b + v.slice(e)
         from_ = s + a.length
         inp.setSelectionRange(from_, from_ + mid.length)
         inp.dispatchEvent(new Event("input", {"bubbles": True}))
@@ -136,22 +134,22 @@ def _cbb2rg_1():
     def toast(msg):
         t = el("div", "an-toast", esc(msg))
         document.body.appendChild(t)
-        def _cbb2rg_17():
+        def later():
             t.classList.add("out")
-        setTimeout(_cbb2rg_17, 1500)
-        def _cbb2rg_18():
+        setTimeout(later, 1500)
+        def later_2():
             t.remove()
-        setTimeout(_cbb2rg_18, 1900)
+        setTimeout(later_2, 1900)
     # ---------- the DOM ----------
     def btn(cls, icon, label, title, fn):
-        b = el("button", cls, ic(icon) + ((("<span class=\"an-lab\">" + esc(label)) + "</span>") if label else ""))
+        b = el("button", cls, ic(icon) + ("<span class=\"an-lab\">" + esc(label) + "</span>" if label else ""))
         b.type = "button"
         if title:
             b.title = title
-        def _cbb2rg_19(e):
+        def on_click(e):
             e.stopPropagation()
             fn(e, b)
-        b.addEventListener("click", _cbb2rg_19)
+        b.addEventListener("click", on_click)
         return b
     let dock
     let bar
@@ -165,7 +163,7 @@ def _cbb2rg_1():
     spaceBtns = {}
     def build():
         app = $("app-view")
-        if (not app) or app.querySelector(".an"):
+        if not app or app.querySelector(".an"):
             return
         root = el("div", "an-root")
         # ----- dock -----
@@ -176,13 +174,13 @@ def _cbb2rg_1():
         logo.title = "Antimony"
         main = el("div", "an-dock-main")
         end = el("div", "an-dock-end")
-        def _cbb2rg_20(g):
-            def _cbb2rg_21():
+        def each_g(g):
+            def btn_fn():
                 togglePanel(g[0])
-            d = btn("an-d", g[1], g[2], g[3], _cbb2rg_21)
+            d = btn("an-d", g[1], g[2], g[3], btn_fn)
             d.dataset.panel = g[0]
             main.appendChild(d)
-        [["spaces", "bubble", "Spaces", "Your Spaces"], ["post", "pen", "Post", "Posts and Keydown"], ["people", "user", "People", "Mentions, filter and profiles"]].forEach(_cbb2rg_20)
+        [["spaces", "bubble", "Spaces", "Your Spaces"], ["post", "pen", "Post", "Posts and Keydown"], ["people", "user", "People", "Mentions, filter and profiles"]].forEach(each_g)
         soundB = btn("an-d an-soft", "music", "Sound", "Sounds on or off", A.sound)
         soundB.id = "an-sound"
         themeB = btn("an-d an-soft", "moon", "Theme", "Light or dark", A.theme)
@@ -204,7 +202,7 @@ def _cbb2rg_1():
         left.appendChild(nameEl)
         left.appendChild(metaEl)
         left.appendChild(connEl)
-        search = el("button", "an-search", ((ic("search") + "<span>Jump to anything</span><kbd>") + ("⌘" if regex("Mac", "i").test(navigator.platform) else "Ctrl ")) + "K</kbd>")
+        search = el("button", "an-search", ic("search") + "<span>Jump to anything</span><kbd>" + ("⌘" if regex(r"Mac", "i").test(navigator.platform) else "Ctrl ") + "K</kbd>")
         search.type = "button"
         search.addEventListener("click", openPalette)
         right = el("div", "an-bar-r")
@@ -225,18 +223,18 @@ def _cbb2rg_1():
         capsule.id = "an-capsule"
         cin = el("div", "an-capsule-in")
         cin.appendChild(el("span", "an-clabel", "Keydown"))
-        def _cbb2rg_22(k):
-            def _cbb2rg_23():
+        def each_k(k):
+            def btn_fn_2():
                 wrapInput(k.a, k.b)
-            b = btn("an-t an-tile-ic", k.ic, "", (((k.t + ": ") + k.a) + "text") + k.b, _cbb2rg_23)
+            b = btn("an-t an-tile-ic", k.ic, "", k.t + ": " + k.a + "text" + k.b, btn_fn_2)
             cin.appendChild(b)
-        KD.forEach(_cbb2rg_22)
+        KD.forEach(each_k)
         cin.appendChild(el("span", "an-csep"))
         cin.appendChild(btn("an-t an-tile-sm", "pen", "New Post", "Open the full post editor", A.post))
         capsule.appendChild(cin)
-        def _cbb2rg_24(e):
+        def on_mousedown(e):
             e.preventDefault()
-        capsule.addEventListener("mousedown", _cbb2rg_24)
+        capsule.addEventListener("mousedown", on_mousedown)
         # ----- status pill -----
         status = el("footer", "an an-status")
         status.id = "an-status"
@@ -244,41 +242,41 @@ def _cbb2rg_1():
         panel = el("aside", "an an-panel")
         panel.id = "an-panel"
         panel.hidden = True
-        def _cbb2rg_25(n):
+        def each_n(n):
             app.appendChild(n)
-        [dock, bar, capsule, status, panel].forEach(_cbb2rg_25)
+        [dock, bar, capsule, status, panel].forEach(each_n)
         document.addEventListener("mousedown", outside, True)
         document.addEventListener("keydown", keys, True)
     # ---------- panels ----------
     def tile(cls, icon, label, hint, fn):
-        b = el("button", "an-t " + cls, ((((ic(icon) + "<span class=\"an-tx\"><b>") + esc(label)) + "</b>") + ((("<small>" + esc(hint)) + "</small>") if hint else "")) + "</span>")
+        b = el("button", "an-t " + cls, ic(icon) + "<span class=\"an-tx\"><b>" + esc(label) + "</b>" + ("<small>" + esc(hint) + "</small>" if hint else "") + "</span>")
         b.type = "button"
-        def _cbb2rg_26(e):
+        def on_click_2(e):
             e.stopPropagation()
             fn(e)
-        b.addEventListener("click", _cbb2rg_26)
+        b.addEventListener("click", on_click_2)
         return b
     def section(title):
         return el("div", "an-sec", esc(title))
     def spaceRows():
         out = []
-        def _cbb2rg_27(row):
+        def each_row(row):
             b = row.querySelector(".space-btn")
             if not b:
                 return
             sp = b.querySelector("span")
             small = sp and sp.querySelector("small")
             code = small.textContent if small else ""
-            name = (sp.firstChild and sp.firstChild.textContent.replace(regex("^#\\s*", ""), "")) if sp else b.textContent
+            name = sp.firstChild and sp.firstChild.textContent.replace(regex(r"^#\s*", ""), "") if sp else b.textContent
             badge = b.querySelector(".mention-badge")
-            def _cbb2rg_28():
+            def fn_14():
                 b.click()
-            def _cbb2rg_29():
+            def fn_15():
                 x = row.querySelector(".leave-btn")
                 if x:
                     x.click()
-            out.push({"name": name or "Space", "code": code, "active": b.classList.contains("active"), "banned": b.classList.contains("banned"), "badge": badge.textContent if badge else "", "open": _cbb2rg_28, "leave": _cbb2rg_29})
-        document.querySelectorAll("#space-list .space-row").forEach(_cbb2rg_27)
+            out.push({"name": name or "Space", "code": code, "active": b.classList.contains("active"), "banned": b.classList.contains("banned"), "badge": badge.textContent if badge else "", "open": fn_14, "leave": fn_15})
+        document.querySelectorAll("#space-list .space-row").forEach(each_row)
         return out
     def fillPanel():
         if not panelId:
@@ -286,11 +284,11 @@ def _cbb2rg_1():
         titles = {"spaces": ["Spaces", "bubble", "Everything you belong to"], "post": ["Post", "pen", "Write and format"], "people": ["People", "user", "Mentions and profiles"]}
         t = titles[panelId]
         panel.innerHTML = ""
-        head = el("div", "an-panel-h", ((((ic(t[1]) + "<h3>") + esc(t[0])) + "</h3><small>") + esc(t[2])) + "</small>")
-        def _cbb2rg_30():
+        head = el("div", "an-panel-h", ic(t[1]) + "<h3>" + esc(t[0]) + "</h3><small>" + esc(t[2]) + "</small>")
+        def btn_fn_3():
             pinned = not pinned
             fillPanel()
-        pin = btn("an-t an-tile-ic an-pinb" + (" on" if pinned else ""), "pin", "", "Unpin the panel" if pinned else "Keep the panel open", _cbb2rg_30)
+        pin = btn("an-t an-tile-ic an-pinb" + (" on" if pinned else ""), "pin", "", "Unpin the panel" if pinned else "Keep the panel open", btn_fn_3)
         cl = btn("an-t an-tile-ic", "x", "", "Close", closePanel)
         head.appendChild(pin)
         head.appendChild(cl)
@@ -303,59 +301,59 @@ def _cbb2rg_1():
             wrap.appendChild(section("Your Spaces"))
             if not rows.length:
                 wrap.appendChild(el("p", "an-empty", "No Spaces yet! Create one or join with a code!"))
-            def _cbb2rg_31(r):
+            def each_r(r):
                 line = el("div", "an-srow")
-                b = el("button", ("an-t an-space" + (" on" if r.active else "")) + (" ban" if r.banned else ""), (((((ic("hash") + "<span class=\"an-tx\"><b>") + esc(r.name)) + "</b><small>") + esc(r.code)) + "</small></span>") + ((("<em class=\"an-badge\">" + esc(r.badge)) + "</em>") if r.badge else ""))
+                b = el("button", "an-t an-space" + (" on" if r.active else "") + (" ban" if r.banned else ""), ic("hash") + "<span class=\"an-tx\"><b>" + esc(r.name) + "</b><small>" + esc(r.code) + "</small></span>" + ("<em class=\"an-badge\">" + esc(r.badge) + "</em>" if r.badge else ""))
                 b.type = "button"
-                def _cbb2rg_32():
+                def on_click_3():
                     r.open()
                     if not pinned:
                         closePanel()
-                b.addEventListener("click", _cbb2rg_32)
-                def _cbb2rg_33():
+                b.addEventListener("click", on_click_3)
+                def btn_fn_4():
                     r.leave()
                     setTimeout(fillPanel, 120)
-                x = btn("an-t an-tile-ic an-leave", "x", "", "Leave " + r.name, _cbb2rg_33)
+                x = btn("an-t an-tile-ic an-leave", "x", "", "Leave " + r.name, btn_fn_4)
                 line.appendChild(b)
                 line.appendChild(x)
                 wrap.appendChild(line)
-            rows.forEach(_cbb2rg_31)
+            rows.forEach(each_r)
             body.appendChild(wrap)
             const acts = el("div", "an-card")
             acts.appendChild(section("Add"))
             const g = el("div", "an-grid")
-            def _cbb2rg_34():
+            def tile_fn():
                 A.space()
                 closeIfLoose()
-            g.appendChild(tile("an-tile-big", "plus", "Create a Space", "Moderate your own", _cbb2rg_34))
-            def _cbb2rg_35():
+            g.appendChild(tile("an-tile-big", "plus", "Create a Space", "Moderate your own", tile_fn))
+            def tile_fn_2():
                 A.join()
                 closeIfLoose()
-            g.appendChild(tile("an-tile-big", "link", "Join with a code", "Look at a Space", _cbb2rg_35))
+            g.appendChild(tile("an-tile-big", "link", "Join with a code", "Look at a Space", tile_fn_2))
             acts.appendChild(g)
             body.appendChild(acts)
         elif panelId == "post":
             const c1 = el("div", "an-card")
             c1.appendChild(section("Compose"))
             const g1 = el("div", "an-grid")
-            def _cbb2rg_36():
+            def tile_fn_3():
                 A.post()
                 closeIfLoose()
-            g1.appendChild(tile("an-tile-big", "pen", "New Post", "The full post editor", _cbb2rg_36))
+            g1.appendChild(tile("an-tile-big", "pen", "New Post", "The full post editor", tile_fn_3))
             if inSpace():
-                def _cbb2rg_37():
+                def tile_fn_4():
                     A.invite()
-                g1.appendChild(tile("an-tile-big", "link", "Copy invite", "Share this Space", _cbb2rg_37))
+                g1.appendChild(tile("an-tile-big", "link", "Copy invite", "Share this Space", tile_fn_4))
             c1.appendChild(g1)
             body.appendChild(c1)
             const c2 = el("div", "an-card")
             c2.appendChild(section("Keydown in your message"))
             const g2 = el("div", "an-grid an-g3")
-            def _cbb2rg_38(k):
-                def _cbb2rg_39():
+            def each_k_2(k):
+                def tile_fn_5():
                     wrapInput(k.a, k.b)
-                g2.appendChild(tile("an-tile-sm", k.ic, k.t, (k.a + "text") + k.b, _cbb2rg_39))
-            KD.forEach(_cbb2rg_38)
+                g2.appendChild(tile("an-tile-sm", k.ic, k.t, k.a + "text" + k.b, tile_fn_5))
+            KD.forEach(each_k_2)
             c2.appendChild(g2)
             c2.appendChild(el("p", "an-note", "Pick words in the message box first, then press a style. Posts take every Keydown style!"))
             body.appendChild(c2)
@@ -364,27 +362,27 @@ def _cbb2rg_1():
             c1.appendChild(section("Mentions"))
             const g1 = el("div", "an-grid")
             const bd = $("mention-toggle")
-            def _cbb2rg_40():
+            def tile_fn_6():
                 A.badges()
                 setTimeout(fillPanel, 80)
-            g1.appendChild(tile("an-tile-big", "hash", "Mention badges", (bd.textContent.trim().slice(0, 28) or "Red counts on Spaces") if bd else "Red counts on Spaces", _cbb2rg_40))
-            def _cbb2rg_41():
+            g1.appendChild(tile("an-tile-big", "hash", "Mention badges", bd.textContent.trim().slice(0, 28) or "Red counts on Spaces" if bd else "Red counts on Spaces", tile_fn_6))
+            def tile_fn_7():
                 A.filter()
                 closeIfLoose()
-            g1.appendChild(tile("an-tile-big", "user", "Mention filter", "Hide names from @ suggestions", _cbb2rg_41))
+            g1.appendChild(tile("an-tile-big", "user", "Mention filter", "Hide names from @ suggestions", tile_fn_7))
             c1.appendChild(g1)
             body.appendChild(c1)
             const c2 = el("div", "an-card")
             c2.appendChild(section("You"))
             const g2 = el("div", "an-grid")
-            def _cbb2rg_42():
+            def tile_fn_8():
                 A.name()
                 closeIfLoose()
-            g2.appendChild(tile("an-tile-big", "pencil", "Switch name", "Signed in as " + (($("me-name") or {}).textContent or "…"), _cbb2rg_42))
-            def _cbb2rg_43():
+            g2.appendChild(tile("an-tile-big", "pencil", "Switch name", "Signed in as " + (($("me-name") or {}).textContent or "…"), tile_fn_8))
+            def tile_fn_9():
                 A.docs()
                 closeIfLoose()
-            g2.appendChild(tile("an-tile-big", "folder", "Saved profiles", "Open, copy, rename, delete", _cbb2rg_43))
+            g2.appendChild(tile("an-tile-big", "folder", "Saved profiles", "Open, copy, rename, delete", tile_fn_9))
             c2.appendChild(g2)
             body.appendChild(c2)
     def closeIfLoose():
@@ -408,9 +406,9 @@ def _cbb2rg_1():
     def outside(e):
         if not on:
             return
-        if (panelId and (not pinned)) and (not e.target.closest(".an-panel, .an-dock, .modal-overlay, #post-dock")):
+        if panelId and not pinned and not e.target.closest(".an-panel, .an-dock, .modal-overlay, #post-dock"):
             closePanel()
-        if popEl and (not e.target.closest(".an-pop")):
+        if popEl and not e.target.closest(".an-pop"):
             popEl.remove()
             popEl = None
     # ---------- the palette (Jump to anything) ----------
@@ -418,21 +416,21 @@ def _cbb2rg_1():
         out = [{"l": "New Post", "i": "pen", "w": "Post", "run": A.post}, {"l": "Create a Space", "i": "plus", "w": "Spaces", "run": A.space}, {"l": "Join a Space with a code", "i": "link", "w": "Spaces", "run": A.join}, {"l": "Mention filter", "i": "user", "w": "People", "run": A.filter}, {"l": "Toggle mention badges", "i": "hash", "w": "People", "run": A.badges}, {"l": "Saved profiles", "i": "folder", "w": "People", "run": A.docs}, {"l": "Switch name", "i": "pencil", "w": "People", "run": A.name}, {"l": "Light or dark theme", "i": "moon" if isLight() else "sun", "w": "View", "run": A.theme}, {"l": "Sounds on or off", "i": "music", "w": "View", "run": A.sound}, {"l": "Classic layout", "i": "layout", "w": "Layout", "run": A.classic}]
         if inSpace():
             out.push({"l": "Copy invite link", "i": "link", "w": "This Space", "run": A.invite})
-        def _cbb2rg_44(k):
-            def _cbb2rg_45():
+        def each_k_3(k):
+            def fn_16():
                 wrapInput(k.a, k.b)
-            out.push({"l": (((k.t + " ") + k.a) + "text") + k.b, "i": k.ic, "w": "Keydown", "run": _cbb2rg_45})
-        KD.forEach(_cbb2rg_44)
-        def _cbb2rg_46(r):
+            out.push({"l": k.t + " " + k.a + "text" + k.b, "i": k.ic, "w": "Keydown", "run": fn_16})
+        KD.forEach(each_k_3)
+        def each_r_2(r):
             out.push({"l": "Open # " + r.name, "i": "hash", "w": "Space " + r.code, "run": r.open})
-        spaceRows().forEach(_cbb2rg_46)
+        spaceRows().forEach(each_r_2)
         return out
     def openPalette():
         if palEl:
             closePalette()
             return
         palEl = el("div", "an an-pal-wrap")
-        box = el("div", "an-pal", ("<div class=\"an-pal-in\">" + ic("search")) + "<input type=\"text\" placeholder=\"Jump to anything: a command, a Space, a Keydown style\" spellcheck=\"false\" autocomplete=\"off\"><kbd>Esc</kbd></div><div class=\"an-pal-list\"></div>")
+        box = el("div", "an-pal", "<div class=\"an-pal-in\">" + ic("search") + "<input type=\"text\" placeholder=\"Jump to anything: a command, a Space, a Keydown style\" spellcheck=\"false\" autocomplete=\"off\"><kbd>Esc</kbd></div><div class=\"an-pal-list\"></div>")
         palEl.appendChild(box)
         document.body.appendChild(palEl)
         inp = box.querySelector("input")
@@ -442,42 +440,42 @@ def _cbb2rg_1():
         all = commandIndex()
         def paint():
             q = inp.value.trim().toLowerCase()
-            terms = q.split(regex("\\s+", "")) if q else []
-            def _cbb2rg_47(c):
-                h = ((c.l + " ") + c.w).toLowerCase()
-                def _cbb2rg_48(t):
-                    return h.indexOf(t) != (-1)
-                return terms.every(_cbb2rg_48)
-            items = all.filter(_cbb2rg_47).slice(0, 40)
+            terms = q.split(regex(r"\s+", "")) if q else []
+            def keep_c(c):
+                h = (c.l + " " + c.w).toLowerCase()
+                def all_t(t):
+                    return h.indexOf(t) != -1
+                return terms.every(all_t)
+            items = all.filter(keep_c).slice(0, 40)
             if idx >= items.length:
                 idx = Math.max(0, items.length - 1)
             list.innerHTML = ""
             if not items.length:
                 list.appendChild(el("div", "an-pal-none", "Nothing matches!"))
-            def _cbb2rg_49(c, n):
-                b = el("button", "an-pal-item" + (" kb" if (n == idx) else ""), ((((("<span class=\"an-pal-ic\">" + ic(c.i)) + "</span><span class=\"an-pal-l\">") + esc(c.l)) + "</span><em>") + esc(c.w)) + "</em>")
+            def each_c(c, n):
+                b = el("button", "an-pal-item" + (" kb" if n == idx else ""), "<span class=\"an-pal-ic\">" + ic(c.i) + "</span><span class=\"an-pal-l\">" + esc(c.l) + "</span><em>" + esc(c.w) + "</em>")
                 b.type = "button"
-                def _cbb2rg_50():
+                def on_click_4():
                     go(c)
-                b.addEventListener("click", _cbb2rg_50)
+                b.addEventListener("click", on_click_4)
                 list.appendChild(b)
-            items.forEach(_cbb2rg_49)
+            items.forEach(each_c)
             k = list.querySelector(".kb")
             if k and k.scrollIntoView:
                 k.scrollIntoView({"block": "nearest"})
         def go(c):
             closePalette()
-            def _cbb2rg_51():
+            def later_3():
                 try:
                     c.run()
                 except Exception as e:
                     console.error(e)
-            setTimeout(_cbb2rg_51, 30)
-        def _cbb2rg_52():
+            setTimeout(later_3, 30)
+        def on_input():
             idx = 0
             paint()
-        inp.addEventListener("input", _cbb2rg_52)
-        def _cbb2rg_53(e):
+        inp.addEventListener("input", on_input)
+        def on_keydown(e):
             if e.key == "ArrowDown":
                 idx = Math.min(items.length - 1, idx + 1)
                 paint()
@@ -490,11 +488,11 @@ def _cbb2rg_1():
                 if items[idx]:
                     go(items[idx])
                 e.preventDefault()
-        inp.addEventListener("keydown", _cbb2rg_53)
-        def _cbb2rg_54(e):
+        inp.addEventListener("keydown", on_keydown)
+        def on_mousedown_2(e):
             if e.target == palEl:
                 closePalette()
-        palEl.addEventListener("mousedown", _cbb2rg_54)
+        palEl.addEventListener("mousedown", on_mousedown_2)
         paint()
         inp.focus()
     def closePalette():
@@ -504,7 +502,7 @@ def _cbb2rg_1():
     def keys(e):
         if not on:
             return
-        if (e.metaKey or e.ctrlKey) and (e.key.toLowerCase() == "k"):
+        if (e.metaKey or e.ctrlKey) and e.key.toLowerCase() == "k":
             e.preventDefault()
             e.stopPropagation()
             openPalette()
@@ -512,24 +510,24 @@ def _cbb2rg_1():
             if palEl:
                 closePalette()
                 e.stopPropagation()
-            elif panelId and (not pinned):
+            elif panelId and not pinned:
                 closePanel()
     # ---------- keep the bars in step with the app ----------
     def sync():
-        if (not on) or (not bar):
+        if not on or not bar:
             return
         inSp = inSpace()
         cn = $("chat-name")
         cm = $("chat-meta")
-        nameEl.textContent = cn.textContent if (inSp and cn) else "Pick a Space"
-        meta = cm.textContent.trim() if (inSp and cm) else ""
+        nameEl.textContent = cn.textContent if inSp and cn else "Pick a Space"
+        meta = cm.textContent.trim() if inSp and cm else ""
         metaEl.textContent = meta
         metaEl.hidden = not meta
         dot = $("conn-dot")
         lab = $("conn-label")
-        live = dot and (not dot.classList.contains("off"))
-        connEl.classList.toggle("ok", not (not live))
-        connEl.querySelector("span").textContent = "Live" if live else ((lab.textContent.trim().replace(regex("…$", ""), "") or "Connecting") if lab else "Connecting")
+        live = dot and not dot.classList.contains("off")
+        connEl.classList.toggle("ok", not not live)
+        connEl.querySelector("span").textContent = "Live" if live else (lab.textContent.trim().replace(regex(r"…$", ""), "") or "Connecting" if lab else "Connecting")
         me = $("me-name")
         meEl.querySelector(".an-lab").textContent = me.textContent if me else "…"
         $("an-newpost").hidden = not inSp
@@ -538,19 +536,19 @@ def _cbb2rg_1():
         document.body.classList.toggle("an-inspace", inSp)
         # status pill
         code = ($("invite-code") or {}).textContent or ""
-        status.innerHTML = ((((((("<span class=\"an-sp" + (" ok" if live else "")) + "\"><i class=\"an-dot\"></i>") + esc(lab.textContent.trim() if lab else "")) + "</span>") + ((("<span class=\"an-sp\">" + esc(code)) + "</span>") if inSp else "")) + "<span class=\"an-sp\">") + esc(me.textContent if me else "")) + "</span>"
+        status.innerHTML = "<span class=\"an-sp" + (" ok" if live else "") + "\"><i class=\"an-dot\"></i>" + esc(lab.textContent.trim() if lab else "") + "</span>" + ("<span class=\"an-sp\">" + esc(code) + "</span>" if inSp else "") + "<span class=\"an-sp\">" + esc(me.textContent if me else "") + "</span>"
         # dock toggles
-        def _cbb2rg_55(d):
+        def each_d(d):
             d.classList.toggle("on", d.dataset.panel == panelId)
-        dock.querySelectorAll(".an-d[data-panel]").forEach(_cbb2rg_55)
+        dock.querySelectorAll(".an-d[data-panel]").forEach(each_d)
         th = $("an-theme")
         if th:
             th.querySelector("svg").outerHTML = ic("moon" if isLight() else "sun")
         sd = $("an-sound")
         snd = document.querySelector(".sound-toggle")
         if sd:
-            sd.classList.toggle("dim", not (not ((snd and regex("off|muted", "i").test((snd.className + " ") + (snd.title or ""))) and (not regex("Mute", "i").test(snd.title or "")))))
-        if ((panelId == "spaces") and (not pinned)) or (panelId == "spaces"):
+            sd.classList.toggle("dim", not not (snd and regex(r"off|muted", "i").test(snd.className + " " + (snd.title or "")) and not regex(r"Mute", "i").test(snd.title or "")))
+        if panelId == "spaces" and not pinned or panelId == "spaces":
             # refreshed on mutation below
             pass
     # ---------- on / off ----------
@@ -564,19 +562,19 @@ def _cbb2rg_1():
         build()
         document.body.classList.add("an-nova")
         sync()
-        def _cbb2rg_56():
+        def fn_17():
             clearTimeout(enter._t)
-            def _cbb2rg_57():
+            def later_4():
                 sync()
                 if panelId == "spaces":
                     fillPanel()
-            enter._t = setTimeout(_cbb2rg_57, 60)
-        mo = new MutationObserver(_cbb2rg_56)
-        def _cbb2rg_58(id):
+            enter._t = setTimeout(later_4, 60)
+        mo = new MutationObserver(fn_17)
+        def each_id(id):
             n = $(id)
             if n:
                 mo.observe(n, {"childList": True, "subtree": True, "characterData": True, "attributes": True})
-        ["space-list", "chat-meta", "chat-name", "conn-label", "conn-dot", "me-name", "chat-view", "mention-toggle"].forEach(_cbb2rg_58)
+        ["space-list", "chat-meta", "chat-name", "conn-label", "conn-dot", "me-name", "chat-view", "mention-toggle"].forEach(each_id)
         th = document.documentElement
         mo.observe(th, {"attributes": True, "attributeFilter": ["data-theme"]})
     def leave():
@@ -589,12 +587,12 @@ def _cbb2rg_1():
             mo.disconnect()
         document.removeEventListener("mousedown", outside, True)
         document.removeEventListener("keydown", keys, True)
-        def _cbb2rg_59(n):
+        def each_n_2(n):
             n.remove()
-        document.querySelectorAll(".an").forEach(_cbb2rg_59)
+        document.querySelectorAll(".an").forEach(each_n_2)
         document.body.classList.remove("an-nova", "an-inspace", "an-panel-open")
     def setLayout(l):
-        save("nova" if (l == "nova") else "classic")
+        save("nova" if l == "nova" else "classic")
         if l == "nova":
             enter()
         else:
@@ -610,28 +608,28 @@ def _cbb2rg_1():
         host = document.querySelector(".pad-selection-stack")
         if not host:
             return
-        b = el("button", "action-btn", ("<svg class=\"btn-icon\" viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">" + (ICONS.layout[1] if ICONS.layout else "")) + "</svg> Nova layout!")
+        b = el("button", "action-btn", "<svg class=\"btn-icon\" viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">" + (ICONS.layout[1] if ICONS.layout else "") + "</svg> Nova layout!")
         b.id = "an-to-nova"
         b.title = "Switch to the Nova layout!"
         b.type = "button"
-        def _cbb2rg_60():
+        def on_click_5():
             setLayout("nova")
-        b.addEventListener("click", _cbb2rg_60)
+        b.addEventListener("click", on_click_5)
         lab = $("conn-label")
         host.insertBefore(b, lab or None)
     def init():
         classicSwitch()
-        if (saved() is null) or (saved() == "nova"):
+        if saved() is null or saved() == "nova":
             enter()
-    def _cbb2rg_61():
+    def fn_18():
         setLayout("nova")
-    def _cbb2rg_62():
+    def fn_19():
         setLayout("classic")
-    def _cbb2rg_63():
+    def fn_20():
         return on
-    window.AntimonyNova = {"enter": _cbb2rg_61, "leave": _cbb2rg_62, "isOn": _cbb2rg_63, "openPalette": openPalette}
+    window.AntimonyNova = {"enter": fn_18, "leave": fn_19, "isOn": fn_20, "openPalette": openPalette}
     if document.readyState == "loading":
         document.addEventListener("DOMContentLoaded", init)
     else:
         init()
-_cbb2rg_1()
+fn_b2rg()

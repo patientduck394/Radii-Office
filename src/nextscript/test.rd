@@ -8,13 +8,13 @@ bad = 0
 for n, s in Object.entries(NS_EXAMPLES):
     const r = NS.compile(s)
     const v = WY.verify(r.program.js) if r.ok else ""
-    const ok = (r.ok and (not r.errors.length)) and (not v)
+    const ok = r.ok and not r.errors.length and not v
     if not ok:
         bad += 1
     console.log("PASS" if ok else "FAIL", n, r.errors.join(" | "), v)
-for src, want in [["page:\n    buton \"x\"\n", regex("Line 2", "")], ["state a = 1\n", regex("page", "")], ["page:\n    input\n", regex("needs the name", "")]]:
+for src, want in [["page:\n    buton \"x\"\n", regex(r"Line 2", "")], ["state a = 1\n", regex(r"page", "")], ["page:\n    input\n", regex(r"needs the name", "")]]:
     const r = NS.compile(src)
-    const ok = (not r.ok) and want.test(r.errors.join())
+    const ok = not r.ok and want.test(r.errors.join())
     if not ok:
         bad += 1
     console.log("PASS" if ok else "FAIL", "error:", r.errors.join() or "(none)")

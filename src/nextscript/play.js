@@ -2,31 +2,31 @@
 (() => {
   'use strict';
   let $, code, box, KEY, libs, show, slug, saved, keep;
-  function _cb1u2l_1(id) {
+  function fn_id(id) {
     return document.getElementById(id);
   }
-  $ = _cb1u2l_1;
+  $ = fn_id;
   code = $("code");
   box = $("errors");
   KEY = "nextscript:code";
-  function _cb1u2l_2(u) {
-    function _cb1u2l_3(r) {
+  function map_u(u) {
+    function then_r(r) {
       if (!r.ok) {
         throw new Error(u);
       }
       return r.text();
     }
-    return fetch(u).then(_cb1u2l_3);
+    return fetch(u).then(then_r);
   }
-  function _cb1u2l_4(t) {
+  function then_t(t) {
     return {wyruntime: t[0], keydown: t[1], run: t[2]};
   }
-  libs = Promise.all(["lib/wyruntime.js", "lib/keydown-nw.js", "run.js"].map(_cb1u2l_2)).then(_cb1u2l_4);
-  function _cb1u2l_5(t) {
+  libs = Promise.all(["lib/wyruntime.js", "lib/keydown-nw.js", "run.js"].map(map_u)).then(then_t);
+  function fn_t(t) {
     box.textContent = t;
     box.style.display = t ? "block" : "none";
   }
-  show = _cb1u2l_5;
+  show = fn_t;
   function build() {
     let res;
     res = NS.compile(code.value);
@@ -34,7 +34,7 @@
     if (!res.ok) {
       return Promise.resolve(null);
     }
-    function _cb1u2l_6(l) {
+    function then_l(l) {
       let page;
       page = NS.page(res, l);
       if (/(^|\n)[ \t]*(keydown(\.[\w-]+)*[ \t]*:|keydown[ .])/.test(code.value)) {
@@ -42,19 +42,19 @@
       }
       return {page: page, title: res.title};
     }
-    function _cb1u2l_7() {
+    function on_error() {
       show("The playground could not load its files. Check your connection and reload.");
       return null;
     }
-    return libs.then(_cb1u2l_6).catch(_cb1u2l_7);
+    return libs.then(then_l).catch(on_error);
   }
   function run() {
-    function _cb1u2l_8(b) {
+    function then_b(b) {
       if (b) {
         $("view").srcdoc = b.page;
       }
     }
-    build().then(_cb1u2l_8);
+    build().then(then_b);
   }
   function download(name, text) {
     let a;
@@ -62,22 +62,22 @@
     a.href = URL.createObjectURL(new Blob([text], {type: "text/plain"}));
     a.download = name;
     a.click();
-    function _cb1u2l_9() {
+    function later() {
       URL.revokeObjectURL(a.href);
     }
-    setTimeout(_cb1u2l_9, 4000);
+    setTimeout(later, 4000);
   }
-  function _cb1u2l_10(t) {
+  function fn_t_2(t) {
     return t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "site";
   }
-  slug = _cb1u2l_10;
-  function _cb1u2l_11(n) {
+  slug = fn_t_2;
+  function each_n(n) {
     let o;
     o = document.createElement("option");
     o.textContent = n;
     $("pick").appendChild(o);
   }
-  Object.keys(NS_EXAMPLES).forEach(_cb1u2l_11);
+  Object.keys(NS_EXAMPLES).forEach(each_n);
   saved = null;
   try {
     saved = localStorage.getItem(KEY);
@@ -87,13 +87,13 @@
     }
   }
   code.value = saved || NS_EXAMPLES[Object.keys(NS_EXAMPLES)[0]];
-  function _cb1u2l_12() {
+  function on_change() {
     code.value = NS_EXAMPLES[$("pick").value];
     keep();
     run();
   }
-  $("pick").addEventListener("change", _cb1u2l_12);
-  function _cb1u2l_13() {
+  $("pick").addEventListener("change", on_change);
+  function fn() {
     try {
       localStorage.setItem(KEY, code.value);
     } catch (__e2) {
@@ -102,46 +102,46 @@
       }
     }
   }
-  keep = _cb1u2l_13;
+  keep = fn;
   code.addEventListener("input", keep);
-  function _cb1u2l_14(e) {
-    if (((e.ctrlKey || e.metaKey)) && ((e.key === "Enter"))) {
+  function on_keydown(e) {
+    if (((e.ctrlKey || e.metaKey)) && (e.key === "Enter")) {
       e.preventDefault();
       run();
       return;
     }
-    if (((e.key === "Tab")) && ((!e.shiftKey))) {
+    if ((e.key === "Tab") && (!e.shiftKey)) {
       e.preventDefault();
       code.setRangeText("    ", code.selectionStart, code.selectionEnd, "end");
       keep();
     }
-    if (((((e.key === "Enter")) && ((!e.ctrlKey)))) && ((!e.metaKey))) {
+    if (((e.key === "Enter") && (!e.ctrlKey)) && (!e.metaKey)) {
       var before = code.value.slice(0, code.selectionStart).split("\n").pop();
       e.preventDefault();
-      code.setRangeText(((("\n" + /^ */.exec(before)[0])) + ((/:\s*$/.test(before) ? "    " : ""))), code.selectionStart, code.selectionEnd, "end");
+      code.setRangeText((("\n" + /^ */.exec(before)[0]) + ((/:\s*$/.test(before) ? "    " : ""))), code.selectionStart, code.selectionEnd, "end");
       keep();
     }
   }
-  code.addEventListener("keydown", _cb1u2l_14);
+  code.addEventListener("keydown", on_keydown);
   $("run").addEventListener("click", run);
-  function _cb1u2l_15() {
-    function _cb1u2l_16(b) {
+  function on_click() {
+    function then_b_2(b) {
       if (b) {
         download((slug(b.title) + ".html"), b.page);
       }
     }
-    build().then(_cb1u2l_16);
+    build().then(then_b_2);
   }
-  $("save").addEventListener("click", _cb1u2l_15);
-  function _cb1u2l_17() {
+  $("save").addEventListener("click", on_click);
+  function on_click_2() {
     download("site.ns", code.value);
   }
-  $("source").addEventListener("click", _cb1u2l_17);
-  function _cb1u2l_18(e) {
-    if (((((e.source === $("view").contentWindow)) && e.data)) && ((e.data.ns === "error"))) {
+  $("source").addEventListener("click", on_click_2);
+  function on_message(e) {
+    if (((e.source === $("view").contentWindow) && e.data) && (e.data.ns === "error")) {
       show(e.data.text);
     }
   }
-  window.addEventListener("message", _cb1u2l_18);
+  window.addEventListener("message", on_message);
   run();
 })();

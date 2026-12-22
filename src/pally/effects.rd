@@ -1,83 +1,68 @@
 # radix: js wrap
 # Pally Effects (Unlicense / CC0): a real effect stack for shapes, paths and pictures, drawn with the canvas so the screen and the exported file match.
 # e.fxs is a list of { k, on, ... }: drop, inner, oglow, iglow, outline, overlay, bevel, blur. Each is drawn from the element's own alpha shape.
-js("'use strict'")
-js(r"""var PL = window.PL = window.PL || {};""")
-declare PL
+use strict
+PL = (window.PL := window.PL or {})
 PL.FXKINDS = {"drop": {"name": "Drop shadow", "d": {"x": 0, "y": 10, "b": 24, "s": 0, "c": "#000000", "o": 0.35}}, "inner": {"name": "Inner shadow", "d": {"x": 0, "y": 6, "b": 12, "c": "#000000", "o": 0.4}}, "oglow": {"name": "Outer glow", "d": {"b": 24, "i": 1, "c": "#ff8a1f", "o": 0.8}}, "iglow": {"name": "Inner glow", "d": {"b": 16, "c": "#ffffff", "o": 0.7}}, "outline": {"name": "Outline", "d": {"w": 6, "c": "#ffffff", "o": 1}}, "overlay": {"name": "Color overlay", "d": {"c": "#ff8a1f", "o": 0.5}}, "bevel": {"name": "Bevel", "d": {"d": 6, "b": 6, "hi": "#ffffff", "sh": "#000000", "o": 0.55}}, "blur": {"name": "Layer blur", "d": {"r": 6}}, "lshadow": {"name": "Long shadow", "d": {"a": 45, "l": 60, "c": "#000000", "o": 0.3}}, "extrude": {"name": "3D extrude", "d": {"a": 50, "l": 18, "c": "#1e293b", "o": 1}}, "istroke": {"name": "Inside stroke", "d": {"w": 5, "c": "#ffffff", "o": 1}}, "glitch": {"name": "RGB glitch", "d": {"d": 7, "c": "#00e5ff", "c2": "#ff2bd6", "o": 0.85}}, "motion": {"name": "Motion blur", "d": {"a": 0, "l": 36, "o": 1}}, "reflect": {"name": "Reflection", "d": {"g": 6, "h": 55, "o": 0.4}}, "shine": {"name": "Gloss shine", "d": {"a": 120, "w": 34, "p": 40, "o": 0.55, "c": "#ffffff"}}, "pattern": {"name": "Pattern", "d": {"t": 1, "s": 12, "a": 45, "c": "#000000", "o": 0.2}}, "grain": {"name": "Film grain", "d": {"amt": 0.3, "s": 1, "c": "#000000"}}, "pixel": {"name": "Pixelate", "d": {"s": 8}}, "filter": {"name": "Color adjust", "d": {"br": 100, "ct": 100, "sa": 100, "hue": 0, "gray": 0}}, "duotone": {"name": "Duotone", "d": {"c": "#1e1b4b", "c2": "#fbbf24", "o": 1}}, "bgblur": {"name": "Background blur", "d": {"r": 12}}, "bgtint": {"name": "Background tint", "d": {"c": "#ffffff", "o": 0.35}}}
 PL.FXLIST = ["drop", "inner", "oglow", "iglow", "outline", "overlay", "bevel", "blur", "lshadow", "extrude", "istroke", "glitch", "motion", "reflect", "shine", "pattern", "grain", "pixel", "filter", "duotone", "bgblur", "bgtint"]
-def _cb57wn_1(k):
+def fn_k(k):
     return Object.assign({"k": k, "on": True}, JSON.parse(JSON.stringify(PL.FXKINDS[k].d)))
-PL.fxNew = _cb57wn_1
-def _cb57wn_2(e):
-    def _cb57wn_3(f):
-        return ((f.on != False) and (f.k != "bgblur")) and (f.k != "bgtint")
-    def _cb57wn_4(f):
-        return ((f.on != False) and (f.k != "bgblur")) and (f.k != "bgtint")
-    def _cb57wn_5(f):
-        return ((f.on != False) and (f.k != "bgblur")) and (f.k != "bgtint")
-    def _cb57wn_6(f):
-        return ((f.on != False) and (f.k != "bgblur")) and (f.k != "bgtint")
-    def _cb57wn_7(f):
-        return ((f.on != False) and (f.k != "bgblur")) and (f.k != "bgtint")
-    def _cb57wn_8(f):
-        return ((f.on != False) and (f.k != "bgblur")) and (f.k != "bgtint")
-    def _cb57wn_9(f):
-        return ((f.on != False) and (f.k != "bgblur")) and (f.k != "bgtint")
-    def _cb57wn_10(f):
-        return ((f.on != False) and (f.k != "bgblur")) and (f.k != "bgtint")
-    return not (not (e and (((PL.warpOn and PL.warpOn(e)) or (e.fxs and e.fxs.some(_cb57wn_10))) or ((e.photo and PL.photoActive) and PL.photoActive(e.photo)))))
-PL.hasFxs = _cb57wn_2
+PL.fxNew = fn_k
+def fn_e(e):
+    def any_f(f):
+        return f.on != False and f.k != "bgblur" and f.k != "bgtint"
+    return not not (e and (PL.warpOn and PL.warpOn(e) or e.fxs and e.fxs.some(any_f) or e.photo and PL.photoActive and PL.photoActive(e.photo)))
+PL.hasFxs = fn_e
 # text used to have its own one-pick effects (e.fx); they are turned into stack effects (e.fxs) the first time the text is drawn
-def _cb57wn_11(e):
-    if ((not e) or (e.type != "text")) or (not e.fx):
+def fn_e_2(e):
+    if not e or e.type != "text" or not e.fx:
         return
     f = e.fx
     add = None
     del e.fx
-    if (f.k == "shadow") or (f.k == "lift"):
-        add = {"k": "drop", "on": True, "x": 0, "y": f.d or 8, "b": f.b or 14, "s": 0, "c": f.c or "#000000", "o": 0.4 if (f.w == None) else f.w}
-    elif ((f.k == "outline") or (f.k == "hollow")) or (f.k == "splice"):
+    if f.k == "shadow" or f.k == "lift":
+        add = {"k": "drop", "on": True, "x": 0, "y": f.d or 8, "b": f.b or 14, "s": 0, "c": f.c or "#000000", "o": 0.4 if f.w == None else f.w}
+    elif f.k == "outline" or f.k == "hollow" or f.k == "splice":
         add = {"k": "outline", "on": True, "w": f.w or 3, "c": f.c or "#14161f", "o": 1}
-    elif (f.k == "glow") or (f.k == "neon"):
-        add = {"k": "oglow", "on": True, "b": f.b or 22, "i": 2 if (f.k == "neon") else 1, "c": f.c or "#ffd23f", "o": 0.9}
+    elif f.k == "glow" or f.k == "neon":
+        add = {"k": "oglow", "on": True, "b": f.b or 22, "i": 2 if f.k == "neon" else 1, "c": f.c or "#ffd23f", "o": 0.9}
     elif f.k == "glitch":
         add = {"k": "glitch", "on": True, "d": f.d or 5, "c": f.c or "#00e5ff", "c2": f.c2 or "#ff2bd6", "o": 0.85}
     elif f.k == "echo":
         add = {"k": "lshadow", "on": True, "a": 45, "l": (f.d or 8) * 2, "c": f.c or "#ff8a1f", "o": 0.4}
     if add:
         e.fxs = (e.fxs or []).concat([add])
-PL.fxMigrate = _cb57wn_11
+PL.fxMigrate = fn_e_2
 def active(e):
-    def _cb57wn_12(f):
-        return (f.on != False) and PL.FXKINDS[f.k]
-    return (e.fxs or []).filter(_cb57wn_12)
-def _cb57wn_13(e):
+    def keep_f(f):
+        return f.on != False and PL.FXKINDS[f.k]
+    return (e.fxs or []).filter(keep_f)
+def fn_e_3(e):
     p = 4
-    def _cb57wn_14(f):
+    def each_f(f):
         v = 0
         if f.k == "drop":
-            v = (Math.max(Math.abs(f.x), Math.abs(f.y)) + (f.b * 1.2)) + (f.s or 0)
+            v = Math.max(Math.abs(f.x), Math.abs(f.y)) + f.b * 1.2 + (f.s or 0)
         elif f.k == "oglow":
             v = f.b * 1.4
         elif f.k == "outline":
             v = f.w + 2
         elif f.k == "blur":
             v = f.r * 3
-        elif (f.k == "lshadow") or (f.k == "extrude"):
+        elif f.k == "lshadow" or f.k == "extrude":
             v = f.l + 2
         elif f.k == "glitch":
             v = f.d + 2
         elif f.k == "motion":
-            v = (f.l / 2) + 2
+            v = f.l / 2 + 2
         elif f.k == "reflect":
-            v = (((e.h * f.h) / 100) + f.g) + 4
+            v = e.h * f.h / 100 + f.g + 4
         p = Math.max(p, v + 6)
-    active(e).forEach(_cb57wn_14)
+    active(e).forEach(each_f)
     if PL.warpPad:
         p = Math.max(p, PL.warpPad(e) + 6)
     return Math.ceil(p)
-PL.fxPad = _cb57wn_13
+PL.fxPad = fn_e_3
 def mk(W, H):
     c = document.createElement("canvas")
     c.width = W
@@ -109,7 +94,7 @@ def dilate(B, r):
     x = c.getContext("2d")
     n = Math.max(12, Math.min(48, Math.ceil(r * 4)))
     cfor var i = 0; i < n; i += 1:
-        var a = ((i / n) * Math.PI) * 2
+        var a = i / n * Math.PI * 2
         x.drawImage(B, Math.cos(a) * r, Math.sin(a) * r)
     x.drawImage(B, 0, 0)
     return c
@@ -127,19 +112,19 @@ def inner(B, dx, dy, blur, color, o, into):
     into.drawImage(I, 0, 0)
     into.globalAlpha = 1
 def rgbOf(c):
-    m = regex("^#?([0-9a-f]{6})$", "i").exec(String(c or ""))
+    m = regex(r"^#?([0-9a-f]{6})$", "i").exec(String(c or ""))
     if m:
         var n = parseInt(m[1], 16)
-        return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
-    m = regex("^#?([0-9a-f]{3})$", "i").exec(String(c or ""))
+        return [n >> 16 & 255, n >> 8 & 255, n & 255]
+    m = regex(r"^#?([0-9a-f]{3})$", "i").exec(String(c or ""))
     if m:
         var h = m[1]
         return [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)]
-    m = regex("rgba?\\(\\s*(\\d+)[ ,]+(\\d+)[ ,]+(\\d+)", "").exec(String(c or ""))
+    m = regex(r"rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)", "").exec(String(c or ""))
     return [+m[1], +m[2], +m[3]] if m else [0, 0, 0]
 def withA(c, a):
     r = rgbOf(c)
-    return ((((((("rgba(" + r[0]) + ",") + r[1]) + ",") + r[2]) + ",") + a) + ")"
+    return "rgba(" + r[0] + "," + r[1] + "," + r[2] + "," + a + ")"
 def filtered(B, css):
     c = mk(B.width, B.height)
     x = c.getContext("2d")
@@ -170,10 +155,10 @@ def duotone(B, c1, c2, o):
     cfor var i = 0; i < px.length; i += 4:
         if not px[i + 3]:
             continue
-        var l = (((0.2126 * px[i]) + (0.7152 * px[i + 1])) + (0.0722 * px[i + 2])) / 255
-        px[i] = A[0] + ((D[0] - A[0]) * l)
-        px[i + 1] = A[1] + ((D[1] - A[1]) * l)
-        px[i + 2] = A[2] + ((D[2] - A[2]) * l)
+        var l = (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255
+        px[i] = A[0] + (D[0] - A[0]) * l
+        px[i + 1] = A[1] + (D[1] - A[1]) * l
+        px[i + 2] = A[2] + (D[2] - A[2]) * l
     x.putImageData(d, 0, 0)
     if o >= 0.999:
         return c
@@ -188,22 +173,20 @@ def trail(B, color, ang, len, q, step):
     T = mk(B.width, B.height)
     tx = T.getContext("2d")
     tn = tint(B, color)
-    a = (ang * Math.PI) / 180
-    n = Math.max(1, Math.round((len * q) / (step or 1)))
+    a = ang * Math.PI / 180
+    n = Math.max(1, Math.round(len * q / (step or 1)))
     cfor var i = n; i >= 0; i -= 1:
-        var d = ((i / n) * len) * q
+        var d = i / n * len * q
         tx.drawImage(tn, Math.cos(a) * d, Math.sin(a) * d)
     return T
 def seeded(seed):
-    js(r"""var t = seed >>> 0;""")
-    declare t
-    def _cb57wn_15():
+    t = seed >>> 0
+    def fn():
         t += 0x6D2B79F5
-        js(r"""var r = Math.imul(t ^ t >>> 15, 1 | t);""")
-        declare r
-        js(r"""r ^= r + Math.imul(r ^ r >>> 7, 61 | r);""")
-        js(r"""return ((r ^ r >>> 14) >>> 0) / 4294967296;""")
-    return _cb57wn_15
+        r = Math.imul(t ^ t >>> 15, 1 | t)
+        r ^= r + Math.imul(r ^ r >>> 7, 61 | r)
+        return ((r ^ r >>> 14) >>> 0) / 4294967296
+    return fn
 def patternTile(f, q):
     S = Math.max(2, f.s * q)
     T = Math.round(S * 2)
@@ -228,12 +211,12 @@ def patternTile(f, q):
         x.fillRect(0, 0, T, S)
     return c
 # draws the element with its effects at the current origin (the element's own top-left); drawEl is the plain renderer
-def _cb57wn_16(ctx, e, imgs, drawEl):
+def fn_ctx(ctx, e, imgs, drawEl):
     t = ctx.getTransform()
     q = Math.max(1, Math.min(4, Math.hypot(t.a, t.b)))
     p = PL.fxPad(e)
-    W = Math.ceil((e.w + (2 * p)) * q)
-    H = Math.ceil((e.h + (2 * p)) * q)
+    W = Math.ceil((e.w + 2 * p) * q)
+    H = Math.ceil((e.h + 2 * p) * q)
     B = mk(W, H)
     bc = B.getContext("2d")
     bc.scale(q, q)
@@ -250,16 +233,16 @@ def _cb57wn_16(ctx, e, imgs, drawEl):
     blur = 0
     skipBase = False
     # changes to the picture itself come first, in the order of the stack
-    def _cb57wn_17(f):
+    def each_f_2(f):
         if f.k == "filter":
-            B = filtered(B, ((((((((("brightness(" + f.br) + "%) contrast(") + f.ct) + "%) saturate(") + f.sa) + "%) hue-rotate(") + f.hue) + "deg) grayscale(") + f.gray) + "%)")
+            B = filtered(B, "brightness(" + f.br + "%) contrast(" + f.ct + "%) saturate(" + f.sa + "%) hue-rotate(" + f.hue + "deg) grayscale(" + f.gray + "%)")
         elif f.k == "pixel":
             B = pixelate(B, f.s * q)
         elif f.k == "duotone":
             B = duotone(B, f.c, f.c2, f.o)
-    list.forEach(_cb57wn_17)
+    list.forEach(each_f_2)
     # under the picture
-    def _cb57wn_18(f):
+    def each_f_3(f):
         if f.k == "drop":
             var m = tint(shifted(dilate(B, (f.s or 0) * q), f.x * q, f.y * q, f.b * q), f.c)
             rc.globalAlpha = f.o
@@ -293,20 +276,20 @@ def _cb57wn_16(ctx, e, imgs, drawEl):
             var bn = tint(B, f.c)
             rc.globalAlpha = f.o
             rc.drawImage(an, f.d * q, 0)
-            rc.drawImage(bn, (-f.d) * q, 0)
+            rc.drawImage(bn, -f.d * q, 0)
             rc.globalAlpha = 1
         elif f.k == "reflect":
             var rf = mk(W, H)
             var rx = rf.getContext("2d")
-            var top = ((p + e.h) + f.g) * q
-            var hh = Math.max(1, ((e.h * f.h) / 100) * q)
+            var top = (p + e.h + f.g) * q
+            var hh = Math.max(1, e.h * f.h / 100 * q)
             rx.save()
-            rx.translate(0, (((p + e.h) * q) * 2) + (f.g * q))
+            rx.translate(0, (p + e.h) * q * 2 + f.g * q)
             rx.scale(1, -1)
             rx.drawImage(B, 0, 0)
             rx.restore()
             var gr = rx.createLinearGradient(0, top, 0, top + hh)
-            gr.addColorStop(0, ("rgba(0,0,0," + f.o) + ")")
+            gr.addColorStop(0, "rgba(0,0,0," + f.o + ")")
             gr.addColorStop(1, "rgba(0,0,0,0)")
             rx.globalCompositeOperation = "destination-in"
             rx.fillStyle = gr
@@ -314,22 +297,22 @@ def _cb57wn_16(ctx, e, imgs, drawEl):
             rc.drawImage(rf, 0, 0)
         elif f.k == "motion":
             skipBase = True
-    list.forEach(_cb57wn_18)
-    def _cb57wn_19(f):
+    list.forEach(each_f_3)
+    def each_f_4(f):
         if f.k != "motion":
             return
-        n = Math.max(2, Math.min(28, Math.ceil((f.l * q) / 2)))
-        a = (f.a * Math.PI) / 180
+        n = Math.max(2, Math.min(28, Math.ceil(f.l * q / 2)))
+        a = f.a * Math.PI / 180
         cfor var i = 0; i < n; i += 1:
-            var d = (((i / (n - 1)) - 0.5) * f.l) * q
-            rc.globalAlpha = (Math.min(1, f.o) / (i + 1)) + (0 if (f.o < 1) else 0)
+            var d = (i / (n - 1) - 0.5) * f.l * q
+            rc.globalAlpha = Math.min(1, f.o) / (i + 1) + (0 if f.o < 1 else 0)
             rc.drawImage(B, Math.cos(a) * d, Math.sin(a) * d)
         rc.globalAlpha = 1
-    list.forEach(_cb57wn_19)
+    list.forEach(each_f_4)
     if not skipBase:
         rc.drawImage(B, 0, 0)
     # over the picture
-    def _cb57wn_20(f):
+    def each_f_5(f):
         if f.k == "overlay":
             rc.globalAlpha = f.o
             rc.globalCompositeOperation = "source-atop"
@@ -343,7 +326,7 @@ def _cb57wn_16(ctx, e, imgs, drawEl):
             inner(B, 0, 0, f.b * q, f.c, f.o, rc)
         elif f.k == "bevel":
             inner(B, f.d * q, f.d * q, f.b * q, f.hi, f.o, rc)
-            inner(B, (-f.d) * q, (-f.d) * q, f.b * q, f.sh, f.o, rc)
+            inner(B, -f.d * q, -f.d * q, f.b * q, f.sh, f.o, rc)
         elif f.k == "istroke":
             var iv = mk(W, H)
             var ix = iv.getContext("2d")
@@ -359,16 +342,16 @@ def _cb57wn_16(ctx, e, imgs, drawEl):
             rc.drawImage(ring, 0, 0)
             rc.globalAlpha = 1
         elif f.k == "shine":
-            var ang = (f.a * Math.PI) / 180
+            var ang = f.a * Math.PI / 180
             var ux = Math.cos(ang)
             var uy = Math.sin(ang)
             var bw = e.w * q
             var bh = e.h * q
-            var L = (Math.abs(bw * ux) + Math.abs(bh * uy)) or 1
-            var cx = ((p * q) + (bw / 2)) + ((ux * ((f.p / 100) - 0.5)) * L)
-            var cy = ((p * q) + (bh / 2)) + ((uy * ((f.p / 100) - 0.5)) * L)
-            var hw = (f.w / 200) * L
-            var g = rc.createLinearGradient(cx - (ux * hw), cy - (uy * hw), cx + (ux * hw), cy + (uy * hw))
+            var L = Math.abs(bw * ux) + Math.abs(bh * uy) or 1
+            var cx = p * q + bw / 2 + ux * (f.p / 100 - 0.5) * L
+            var cy = p * q + bh / 2 + uy * (f.p / 100 - 0.5) * L
+            var hw = f.w / 200 * L
+            var g = rc.createLinearGradient(cx - ux * hw, cy - uy * hw, cx + ux * hw, cy + uy * hw)
             g.addColorStop(0, withA(f.c, 0))
             g.addColorStop(0.5, withA(f.c, 1))
             g.addColorStop(1, withA(f.c, 0))
@@ -380,7 +363,7 @@ def _cb57wn_16(ctx, e, imgs, drawEl):
             rc.globalAlpha = 1
         elif f.k == "pattern":
             var pt = rc.createPattern(patternTile(f, q), "repeat")
-            if (pt and pt.setTransform) and window.DOMMatrix:
+            if pt and pt.setTransform and window.DOMMatrix:
                 pt.setTransform(new DOMMatrix().rotate(f.a))
             rc.globalAlpha = f.o
             rc.globalCompositeOperation = "source-atop"
@@ -402,7 +385,7 @@ def _cb57wn_16(ctx, e, imgs, drawEl):
                 id.data[gi + 3] = Math.round(255 * rnd())
             tx.putImageData(id, 0, 0)
             var gp = rc.createPattern(tile, "repeat")
-            if (gp and gp.setTransform) and window.DOMMatrix:
+            if gp and gp.setTransform and window.DOMMatrix:
                 gp.setTransform(new DOMMatrix().scale(Math.max(0.5, f.s * q)))
             rc.globalAlpha = f.amt
             rc.globalCompositeOperation = "source-atop"
@@ -410,24 +393,24 @@ def _cb57wn_16(ctx, e, imgs, drawEl):
             rc.fillRect(0, 0, W, H)
             rc.globalCompositeOperation = "source-over"
             rc.globalAlpha = 1
-    list.forEach(_cb57wn_20)
+    list.forEach(each_f_5)
     ctx.save()
-    if (blur > 0) and ("filter" in ctx):
-        ctx.filter = ("blur(" + (blur * q)) + "px)"
+    if blur > 0 and "filter" in ctx:
+        ctx.filter = "blur(" + blur * q + "px)"
     ctx.drawImage(R, -p, -p, W / q, H / q)
     ctx.restore()
-PL.fxStackDraw = _cb57wn_16
+PL.fxStackDraw = fn_ctx
 # for the page on screen: a canvas that shows the element with its effects (the element node positions it)
-def _cb57wn_21(e, imgs):
+def fn_e_4(e, imgs):
     p = PL.fxPad(e)
     q = 2
     c = document.createElement("canvas")
-    c.width = Math.ceil((e.w + (2 * p)) * q)
-    c.height = Math.ceil((e.h + (2 * p)) * q)
-    c.style.cssText = ((((((("position:absolute;left:" + (-p)) + "px;top:") + (-p)) + "px;width:") + (e.w + (2 * p))) + "px;height:") + (e.h + (2 * p))) + "px;pointer-events:none"
+    c.width = Math.ceil((e.w + 2 * p) * q)
+    c.height = Math.ceil((e.h + 2 * p) * q)
+    c.style.cssText = "position:absolute;left:" + -p + "px;top:" + -p + "px;width:" + (e.w + 2 * p) + "px;height:" + (e.h + 2 * p) + "px;pointer-events:none"
     ctx = c.getContext("2d")
     ctx.scale(q, q)
     ctx.translate(p, p)
     PL.drawEl(ctx, Object.assign({}, e, {"x": 0, "y": 0, "rot": 0, "flipX": False, "flipY": False, "opacity": 1, "blend": "normal"}), imgs)
     return c
-PL.fxCanvas = _cb57wn_21
+PL.fxCanvas = fn_e_4

@@ -9,27 +9,27 @@
   function ed() {
     return document.getElementById("wysiwyg-canvas");
   }
-  function _cb7wdg_1(name, sk) {
+  function fn_name(name, sk) {
     let cands;
-    if (((((typeof bbSongCandidates)) !== "function")) || ((((typeof bbPackSong)) !== "function"))) {
+    if (((typeof bbSongCandidates) !== "function") || ((typeof bbPackSong) !== "function")) {
       return Promise.reject(new Error("BeepBox songs are not available here"));
     }
     cands = bbSongCandidates(sk.get);
     if (!cands.length) {
       return Promise.reject(new Error("No song data in that link (copy the full link with the # part)"));
     }
-    function _cb7wdg_2(packed) {
+    function then_packed(packed) {
       let chip;
-      chip = bbBuildChip(packed, (sk.label || "BeepBox Song"), (((((typeof bbChipStyle)) === "string")) ? bbChipStyle : "cartridge"));
+      chip = bbBuildChip(packed, (sk.label || "BeepBox Song"), (((typeof bbChipStyle) === "string") ? bbChipStyle : "cartridge"));
       return chip.outerHTML;
     }
-    return bbPackSong(cands[0]).then(_cb7wdg_2);
+    return bbPackSong(cands[0]).then(then_packed);
   }
-  BL.host = {skill: _cb7wdg_1};
+  BL.host = {skill: fn_name};
   function insertProgram() {
     let canvasEl, holder, w, sel, box;
     try {
-      if (((typeof closeSkillsMenu)) === "function") {
+      if ((typeof closeSkillsMenu) === "function") {
         closeSkillsMenu();
       }
     } catch (__e1) {
@@ -42,15 +42,15 @@
       return;
     }
     holder = document.createElement("div");
-    holder.innerHTML = (("<div contenteditable=\"true\">" + BL.blockHTML())) + "&nbsp;</div>";
+    holder.innerHTML = ("<div contenteditable=\"true\">" + BL.blockHTML()) + "&nbsp;</div>";
     w = holder.firstElementChild;
     sel = window.getSelection();
     box = null;
-    if (((sel.rangeCount && canvasEl.contains(sel.anchorNode))) && window.KdBlockEditor) {
+    if ((sel.rangeCount && canvasEl.contains(sel.anchorNode)) && window.KdBlockEditor) {
       box = window.KdBlockEditor.blockOf(sel.anchorNode);
     }
     if (box) {
-      ((((box.tagName === "LI")) ? box.parentNode : box)).after(w);
+      (((box.tagName === "LI") ? box.parentNode : box)).after(w);
     } else {
       canvasEl.appendChild(w);
     }
@@ -70,7 +70,7 @@
       }
     }
     try {
-      if (((typeof playAeroClickSound)) === "function") {
+      if ((typeof playAeroClickSound) === "function") {
         playAeroClickSound(800, 0.08);
       }
     } catch (__e3) {
@@ -88,22 +88,22 @@
       }
     }
   }
-  function _cb7wdg_3(item) {
+  function each_item(item) {
     item.addEventListener("click", insertProgram);
   }
-  document.querySelectorAll("#skills-menu-popup [data-skill=\"programs\"]").forEach(_cb7wdg_3);
+  document.querySelectorAll("#skills-menu-popup [data-skill=\"programs\"]").forEach(each_item);
   window.bitbookInsertProgram = insertProgram;
   queued = 0;
   function wake() {
     clearTimeout(queued);
-    function _cb7wdg_4() {
+    function later() {
       let c;
       c = ed();
       if (c) {
         BL.hydrate(c);
       }
     }
-    queued = setTimeout(_cb7wdg_4, 60);
+    queued = setTimeout(later, 60);
   }
   c0 = ed();
   if (c0) {
@@ -117,7 +117,7 @@
     b.className = "style-bar-btn";
     b.style.cssText = "padding:6px 16px;margin-right:8px;cursor:pointer";
     b.textContent = "▶ BitLang Guide";
-    function _cb7wdg_5() {
+    function on_click() {
       try {
         deck.close();
       } catch (__e5) {
@@ -127,7 +127,7 @@
       }
       BL.openDocs();
     }
-    b.addEventListener("click", _cb7wdg_5);
+    b.addEventListener("click", on_click);
     const got = deck.querySelector("button[onclick*=\"close()\"]:last-of-type");
     if (got && got.parentNode) {
       got.parentNode.insertBefore(b, got);

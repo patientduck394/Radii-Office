@@ -1,7 +1,7 @@
 # radix: js
 # NextScript's runtime: it goes inside every finished website. It runs the translated program, draws the page from it, and draws again after anything happens. Uncopyright.
-def _cblu6q_1(program):
-    js("'use strict'")
+def fn_program_lu6q(program):
+    use strict
     root = document.getElementById("ns")
     S = {}
     routes = {}
@@ -11,112 +11,112 @@ def _cblu6q_1(program):
     timers = []
     drawing = False
     counter = 0
-    def _cblu6q_2(kind, text):
+    def make_fn_kind(kind, text):
         try:
             console.log(text)
             parent.postMessage({"ns": "log", "text": String(text)}, "*")
         except Exception as e:
             # alone
             pass
-    B = window.WYRT.make(S, _cblu6q_2)
-    STORE = ("ns:" + program.title) + ":"
-    def _cblu6q_3(e):
+    B = window.WYRT.make(S, make_fn_kind)
+    STORE = "ns:" + program.title + ":"
+    def fn_e(e):
         d = document.createElement("div")
         d.className = "ns-error"
-        d.textContent = "Problem: " + (e.message if (e and e.message) else e)
+        d.textContent = "Problem: " + (e.message if e and e.message else e)
         root.prepend(d)
         try:
             parent.postMessage({"ns": "error", "text": d.textContent}, "*")
         except Exception as x:
             # alone
             pass
-    showError = _cblu6q_3
-    def _cblu6q_4(name, fallback):
+    showError = fn_e
+    def fn_name(name, fallback):
         try:
             var v = localStorage.getItem(STORE + name)
-            return fallback if (v is null) else JSON.parse(v)
+            return fallback if v is null else JSON.parse(v)
         except Exception as e:
             return fallback
-    load = _cblu6q_4
-    def _cblu6q_5():
-        def _cblu6q_6(n):
+    load = fn_name
+    def fn_2():
+        def each_n(n):
             try:
                 localStorage.setItem(STORE + n, JSON.stringify(S[n]))
             except Exception as e:
                 # storage is off
                 pass
-        program.saved.forEach(_cblu6q_6)
-    keep = _cblu6q_5
-    def _cblu6q_7(fn):
-        def _cblu6q_8():
+        program.saved.forEach(each_n)
+    keep = fn_2
+    def fn_fn(fn):
+        def then_2():
             B.__resetTicks()
             keep()
             draw()
-        def _cblu6q_9(e):
+        def on_error(e):
             B.__resetTicks()
             draw()
             showError(e)
-        return Promise.resolve().then(fn).then(_cblu6q_8).catch(_cblu6q_9)
-    act = _cblu6q_7
-    def _cblu6q_10(v):
-        return "" if ((v == undefined) or (v is null)) else (v if ((typeof(v)) == "string") else B.str(v))
-    str = _cblu6q_10
-    def _cblu6q_11(text):
-        def _cblu6q_12(m, path):
+        return Promise.resolve().then(fn).then(then_2).catch(on_error)
+    act = fn_fn
+    def fn_v(v):
+        return "" if v == undefined or v is null else (v if typeof(v) == "string" else B.str(v))
+    str = fn_v
+    def fn_text(text):
+        def replace_m(m, path):
             v = S
-            def _cblu6q_13(p):
-                v = v if ((v is null) or (v == undefined)) else v[p]
-            path.replace(regex("\\[(\\d+)\\]", "g"), ".$1").split(".").forEach(_cblu6q_13)
-            return m if (v == undefined) else str(v)
-        return text.replace(regex("\\{([A-Za-z_]\\w*(?:\\.\\w+|\\[\\d+\\])*)\\}", "g"), _cblu6q_12)
-    fill = _cblu6q_11
-    def _cblu6q_14(tag, cls, kind):
+            def each_p(p):
+                v = v if v is null or v == undefined else v[p]
+            path.replace(regex(r"\[(\d+)\]", "g"), ".$1").split(".").forEach(each_p)
+            return m if v == undefined else str(v)
+        return text.replace(regex(r"\{([A-Za-z_]\w*(?:\.\w+|\[\d+\])*)\}", "g"), replace_m)
+    fill = fn_text
+    def fn_tag(tag, cls, kind):
         n = document.createElement(tag)
-        def _cblu6q_15(c):
+        def map_c(c):
             return "u-" + c.toLowerCase()
-        n.className = ["c-" + kind].concat(cls.map(_cblu6q_15)).join(" ")
+        n.className = ["c-" + kind].concat(cls.map(map_c)).join(" ")
         return n
-    el = _cblu6q_14
-    def _cblu6q_16(n):
+    el = fn_tag
+    def fn_n(n):
         stack[stack.length - 1].appendChild(n)
         return n
-    add = _cblu6q_16
-    def _cblu6q_17(name):
+    add = fn_n
+    def fn_name_2(name):
         if not routes[name]:
             return
         current = name
         try:
-            location.hash = "" if (name == "home") else name
+            location.hash = "" if name == "home" else name
         except Exception as e:
             # a sealed preview
             pass
         if not drawing:
             draw()
-    go = _cblu6q_17
-    def _cblu6q_18(u):
-        return regex("^(https?:|mailto:|#|\\.{0,2}\\/|[\\w-]+(\\.[\\w-]+)*(\\/|$))", "i").test(u) and (not regex("^\\s*javascript:", "i").test(u))
-    safeUrl = _cblu6q_18
+    go = fn_name_2
+    def fn_u(u):
+        return regex(r"^(https?:|mailto:|#|\.{0,2}\/|[\w-]+(\.[\w-]+)*(\/|$))", "i").test(u) and not regex(r"^\s*javascript:", "i").test(u)
+    safeUrl = fn_u
     def keydown(n, text):
         frag = window.NWKd.render(text, program.keys)
         if frag:
             n.appendChild(frag)
         else:
             n.textContent = text
-            def _cblu6q_19():
+            def ready_fn():
                 draw()
-            window.NWKd.ready(_cblu6q_19)
+            window.NWKd.ready(ready_fn)
     B.__load = load
-    def _cblu6q_20(name, fn):
+    def fn_name_3(name, fn):
         routes[name] = fn
-    B.__route = _cblu6q_20
-    def _cblu6q_21(fn):
+    B.__route = fn_name_3
+    def fn_fn_2(fn):
         starts.push(fn)
-    B.__start = _cblu6q_21
-    def _cblu6q_22(ms, fn):
+    B.__start = fn_fn_2
+    def fn_ms(ms, fn):
         timers.push([Math.max(50, ms), fn])
-    B.__every = _cblu6q_22
+    B.__every = fn_ms
     B.go = go
-    def _cblu6q_23(kind, cls, args, kw):
+    def fn_kind(kind, cls, args, kw):
         tag = {"header": "header", "footer": "footer", "nav": "nav", "list": "ul"}[kind] or "div"
         n = el(tag, cls, kind)
         if kind == "header":
@@ -130,19 +130,20 @@ def _cblu6q_1(program):
             n.appendChild(h)
         add(n)
         stack.push(n)
-    B.__open = _cblu6q_23
-    def _cblu6q_24():
+    B.__open = fn_kind
+    def fn_3():
         if stack.length > 1:
             stack.pop()
-    B.__close = _cblu6q_24
-    def _cblu6q_25(kind, cls, args, kw, handler, bind):
-        js(r"""var first = str(args[0]), n, id = 'ns' + (++counter);""")
-        declare first, n, id
-        if (kind == "title") or (kind == "heading"):
-            n = el("h1" if (kind == "title") else "h2", cls, kind)
+    B.__close = fn_3
+    def fn_kind_2(kind, cls, args, kw, handler, bind):
+        first = str(args[0])
+        var n
+        id = "ns" + (++counter)
+        if kind == "title" or kind == "heading":
+            n = el("h1" if kind == "title" else "h2", cls, kind)
             n.textContent = first
-        elif (((kind == "text") or (kind == "badge")) or (kind == "quote")) or (kind == "item"):
-            n = el({"text": "p", "badge": "span", "quote": "blockquote", "item": "li"}[kind], cls, "text" if (kind == "item") else kind)
+        elif kind == "text" or kind == "badge" or kind == "quote" or kind == "item":
+            n = el({"text": "p", "badge": "span", "quote": "blockquote", "item": "li"}[kind], cls, "text" if kind == "item" else kind)
             n.textContent = args.map(str).join(" ")
         elif kind == "code":
             n = el("pre", cls, "code")
@@ -152,26 +153,26 @@ def _cblu6q_1(program):
             n.type = "button"
             n.textContent = first
             if handler:
-                def _cblu6q_26():
+                def on_click():
                     act(handler)
-                n.addEventListener("click", _cblu6q_26)
+                n.addEventListener("click", on_click)
         elif kind == "link":
-            var to = str(args[0] if (args[1] == undefined) else args[1])
+            var to = str(args[0] if args[1] == undefined else args[1])
             n = el("a", cls, "link")
             n.textContent = first
             if safeUrl(to):
                 n.href = to
             if to.charAt(0) == "#":
-                def _cblu6q_27(e):
+                def on_click_2(e):
                     e.preventDefault()
                     go(to.slice(1) or "home")
-                n.addEventListener("click", _cblu6q_27)
+                n.addEventListener("click", on_click_2)
             else:
                 n.target = "_blank"
                 n.rel = "noopener noreferrer"
         elif kind == "image":
             n = el("img", cls, "image")
-            if safeUrl(first) or regex("^data:image\\/", "").test(first):
+            if safeUrl(first) or regex(r"^data:image\/", "").test(first):
                 n.src = first
             n.alt = str(args[1])
         elif kind == "divider":
@@ -180,7 +181,7 @@ def _cblu6q_1(program):
             n = el("div", cls, "spacer")
         elif kind == "progress":
             n = el("progress", cls, "progress")
-            n.max = 100 if (args[1] == undefined) else args[1]
+            n.max = 100 if args[1] == undefined else args[1]
             n.value = args[0] or 0
         elif kind == "keydown":
             n = el("div", cls, "keydown")
@@ -189,44 +190,44 @@ def _cblu6q_1(program):
             n = el("label", cls, "checkbox")
             var box = document.createElement("input")
             box.type = "checkbox"
-            box.checked = not (not S[bind])
+            box.checked = not not S[bind]
             box.dataset.ns = id
-            def _cblu6q_28():
+            def on_change():
                 S[bind] = box.checked
-                def _cblu6q_29():
+                def act_fn():
                     pass
-                act(_cblu6q_29)
-            box.addEventListener("change", _cblu6q_28)
+                act(act_fn)
+            box.addEventListener("change", on_change)
             n.appendChild(box)
             n.appendChild(document.createTextNode(first))
         else:
-            n = el("textarea" if (kind == "textarea") else ("select" if (kind == "select") else "input"), cls, "slider" if (kind == "slider") else kind)
+            n = el("textarea" if kind == "textarea" else ("select" if kind == "select" else "input"), cls, "slider" if kind == "slider" else kind)
             n.dataset.ns = id
             if kind == "select":
-                def _cblu6q_30(o):
+                def each_o(o):
                     op = document.createElement("option")
                     op.value = op.textContent = str(o)
                     n.appendChild(op)
-                (args[0] or []).forEach(_cblu6q_30)
+                (args[0] or []).forEach(each_o)
             elif kind == "slider":
                 n.type = "range"
-                n.min = 0 if (args[0] == undefined) else args[0]
-                n.max = 100 if (args[1] == undefined) else args[1]
+                n.min = 0 if args[0] == undefined else args[0]
+                n.max = 100 if args[1] == undefined else args[1]
             else:
                 n.placeholder = first
             n.value = str(S[bind])
-            def _cblu6q_31():
-                S[bind] = Number(n.value) if (kind == "slider") else n.value
+            def on():
+                S[bind] = Number(n.value) if kind == "slider" else n.value
                 keep()
                 draw()
-            n.addEventListener("change" if (kind == "select") else "input", _cblu6q_31)
+            n.addEventListener("change" if kind == "select" else "input", on)
         if kw.id:
             n.id = String(kw.id)
         add(n)
-    B.__el = _cblu6q_25
+    B.__el = fn_kind_2
     def draw():
         a = document.activeElement
-        focus = (a and a.dataset) and a.dataset.ns
+        focus = a and a.dataset and a.dataset.ns
         from_ = None
         to = None
         y = window.scrollY
@@ -241,17 +242,15 @@ def _cblu6q_1(program):
         root.textContent = ""
         stack = [root]
         try:
-            def _cblu6q_32():
+            def fn_4():
                 pass
-            def _cblu6q_33():
-                pass
-            ((routes[current] or routes.home) or (_cblu6q_33))()
+            (routes[current] or routes.home or (fn_4))()
         except Exception as e:
             showError(e)
         drawing = False
         B.__resetTicks()
         if focus:
-            var n = root.querySelector(("[data-ns=\"" + focus) + "\"]")
+            var n = root.querySelector("[data-ns=\"" + focus + "\"]")
             if n:
                 n.focus()
                 try:
@@ -261,8 +260,8 @@ def _cblu6q_1(program):
                     # none
                     pass
         window.scrollTo(0, y)
-    make = new Function("S", "B", ("with(S){with(B){ return (async function () {" + program.js) + "\n})(); }}")
-    def _cblu6q_34():
+    make = new Function("S", "B", "with(S){with(B){ return (async function () {" + program.js + "\n})(); }}")
+    def then_3():
         h = ""
         try:
             h = location.hash.slice(1)
@@ -272,16 +271,16 @@ def _cblu6q_1(program):
         current = h if routes[h] else ("home" if routes.home else program.pages[0])
         draw()
         starts.forEach(act)
-        def _cblu6q_35(t):
-            def _cblu6q_36():
+        def each_t(t):
+            def every_2():
                 act(t[1])
-            setInterval(_cblu6q_36, t[0])
-        timers.forEach(_cblu6q_35)
-    make(S, B).then(_cblu6q_34).catch(showError)
-    def _cblu6q_37():
+            setInterval(every_2, t[0])
+        timers.forEach(each_t)
+    make(S, B).then(then_3).catch(showError)
+    def on_hashchange():
         h = location.hash.slice(1) or "home"
-        if routes[h] and (h != current):
+        if routes[h] and h != current:
             current = h
             draw()
-    window.addEventListener("hashchange", _cblu6q_37)
-window.NSRUN = _cblu6q_1
+    window.addEventListener("hashchange", on_hashchange)
+window.NSRUN = fn_program_lu6q

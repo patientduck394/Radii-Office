@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   let RC, root, page, scroller, widthSel, TITLE_KEY, BACKUP, typing, layer, peersNow, drawQ, comments, origBuild, tr, pads;
-  if (((!window.RadiiCollab)) || ((((typeof elementsList)) === "undefined"))) {
+  if ((!window.RadiiCollab) || ((typeof elementsList) === "undefined")) {
     return;
   }
   RC = window.RadiiCollab;
@@ -30,28 +30,28 @@
   }
   function snapshot() {
     let out;
-    function _cbtdgd_1(x) {
+    function map_x(x) {
       return String(x.id);
     }
-    out = {order: elementsList.map(_cbtdgd_1), meta: {accent: accentColor, width: (widthSel ? widthSel.value : "720px"), title: title(), flex: pageFlex, code: pageCode}};
-    function _cbtdgd_2(x) {
+    out = {order: elementsList.map(map_x), meta: {accent: accentColor, width: (widthSel ? widthSel.value : "720px"), title: title(), flex: pageFlex, code: pageCode}};
+    function each_x(x) {
       out[("b:" + x.id)] = x;
     }
-    elementsList.forEach(_cbtdgd_2);
+    elementsList.forEach(each_x);
     return out;
   }
   function insertMissing(out, list, exists) {
     let added;
     added = false;
-    function _cbtdgd_3(id, i) {
+    function each_id(id, i) {
       let at;
-      if (((out.indexOf(id) !== ((-1)))) || ((!exists(id)))) {
+      if ((out.indexOf(id) !== (-1)) || (!exists(id))) {
         return;
       }
       at = 0;
       for (let k = i - 1; k >= 0; k -= 1) {
         const p = out.indexOf(list[k]);
-        if (p !== ((-1))) {
+        if (p !== (-1)) {
           at = p + 1;
           break;
         }
@@ -59,13 +59,13 @@
       out.splice(at, 0, id);
       added = true;
     }
-    ((list || [])).forEach(_cbtdgd_3);
+    ((list || [])).forEach(each_id);
     return added;
   }
   function caretOffset(el) {
     let s, r, pre;
     s = window.getSelection();
-    if (((!s.rangeCount)) || ((!el.contains(s.anchorNode)))) {
+    if ((!s.rangeCount) || (!el.contains(s.anchorNode))) {
       return null;
     }
     r = s.getRangeAt(0);
@@ -79,18 +79,18 @@
     w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let n;
     left = off;
-    while ((n = w.nextNode())) {
-            if (left <= n.nodeValue.length) {
-                const r = document.createRange();
-                r.setStart(n, left);
-                r.collapse(true);
-                const s = window.getSelection();
-                s.removeAllRanges();
-                s.addRange(r);
-                return;
-            }
-            left -= n.nodeValue.length;
-        }
+    while (n = w.nextNode()) {
+      if (left <= n.nodeValue.length) {
+        const r = document.createRange();
+        r.setStart(n, left);
+        r.collapse(true);
+        const s = window.getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        return;
+      }
+      left -= n.nodeValue.length;
+    }
     const r = document.createRange();
     r.selectNodeContents(el);
     r.collapse(false);
@@ -101,15 +101,15 @@
   function reconcile(dirty, all) {
     let have, active, prev;
     have = {};
-    function _cbtdgd_4(b) {
+    function call_fn_b(b) {
       if (b.classList.contains("wysiwyg-block")) {
         have[b.dataset.id] = b;
       }
     }
-    [].forEach.call(page.children, _cbtdgd_4);
+    [].forEach.call(page.children, call_fn_b);
     active = document.activeElement;
     prev = null;
-    function _cbtdgd_5(item) {
+    function each_item(item) {
       let el, want;
       el = have[item.id];
       delete have[item.id];
@@ -119,7 +119,7 @@
           const olds = el.querySelectorAll("[contenteditable=\"true\"]");
           const news = fresh.querySelectorAll("[contenteditable=\"true\"]");
           const i = [].indexOf.call(olds, active);
-          if (((((((((olds.length === news.length)) && ((i !== ((-1)))))) && el.firstElementChild)) && fresh.firstElementChild)) && ((el.firstElementChild.className === fresh.firstElementChild.className))) {
+          if (((((olds.length === news.length) && (i !== (-1))) && el.firstElementChild) && fresh.firstElementChild) && (el.firstElementChild.className === fresh.firstElementChild.className)) {
             if (active.innerHTML !== news[i].innerHTML) {
               const off = caretOffset(active);
               active.innerHTML = news[i].innerHTML;
@@ -127,12 +127,12 @@
                 setCaret(active, off);
               }
             }
-            function _cbtdgd_6(o, j) {
-              if (((o !== active)) && ((o.innerHTML !== news[j].innerHTML))) {
+            function each_o(o, j) {
+              if ((o !== active) && (o.innerHTML !== news[j].innerHTML)) {
                 o.innerHTML = news[j].innerHTML;
               }
             }
-            olds.forEach(_cbtdgd_6);
+            olds.forEach(each_o);
             el.firstElementChild.setAttribute("style", (fresh.firstElementChild.getAttribute("style") || ""));
             badge(el, item);
             fresh.remove();
@@ -160,50 +160,49 @@
       }
       prev = el;
     }
-    elementsList.forEach(_cbtdgd_5);
-    function _cbtdgd_7(k) {
+    elementsList.forEach(each_item);
+    function each_k(k) {
       have[k].remove();
     }
-    Object.keys(have).forEach(_cbtdgd_7);
+    Object.keys(have).forEach(each_k);
   }
   function apply(changed, full, lost) {
-    let again, exists, order, a, b, byId, dirty, next, all, meta;
+    let again, order, a, b, byId, dirty, next, all, meta;
     lost = lost || {};
     again = [];
-    function _cbtdgd_8(id) {
+    function exists(id) {
       return RC.unit(("b:" + id)) != null;
     }
-    exists = _cbtdgd_8;
     order = ((RC.unit("order") || [])).filter(exists);
     a = insertMissing(order, lost.order, exists);
-    function _cbtdgd_9(x) {
+    function map_x_2(x) {
       return String(x.id);
     }
-    b = full ? false : insertMissing(order, elementsList.map(_cbtdgd_9), exists);
+    b = full ? false : insertMissing(order, elementsList.map(map_x_2), exists);
     if (a || b) {
       again.push("order");
     }
     byId = {};
-    function _cbtdgd_10(x) {
+    function each_x_2(x) {
       byId[x.id] = x;
     }
-    elementsList.forEach(_cbtdgd_10);
+    elementsList.forEach(each_x_2);
     dirty = {};
-    function _cbtdgd_11(id) {
+    function map_id(id) {
       let k, cur;
       k = "b:" + id;
       cur = byId[id];
-      if (((cur && ((!full)))) && ((!((k in changed))))) {
+      if ((cur && (!full)) && (!(k in changed))) {
         return cur;
       }
       dirty[id] = true;
       return clone(RC.unit(k));
     }
-    next = order.map(_cbtdgd_11);
-    all = !((!full));
+    next = order.map(map_id);
+    all = !(!full);
     meta = RC.unit("meta");
-    if (meta && ((full || (("meta" in changed))))) {
-      if (meta.accent && ((meta.accent !== accentColor))) {
+    if (meta && ((full || ("meta" in changed)))) {
+      if (meta.accent && (meta.accent !== accentColor)) {
         accentColor = meta.accent;
         all = true;
         const i = document.getElementById("accent-color");
@@ -211,7 +210,7 @@
           i.value = meta.accent;
         }
       }
-      if (((meta.width && widthSel)) && ((widthSel.value !== meta.width))) {
+      if ((meta.width && widthSel) && (widthSel.value !== meta.width)) {
         page.style.width = meta.width;
         widthSel.value = meta.width;
       }
@@ -222,7 +221,7 @@
         pageCode = Object.assign({}, pageCode, meta.code);
       }
       applyPageLayout();
-      if (((meta.title != null)) && ((meta.title !== title()))) {
+      if ((meta.title != null) && (meta.title !== title())) {
         try {
           localStorage.setItem(TITLE_KEY, meta.title);
         } catch (__e2) {
@@ -255,7 +254,7 @@
   }
   function hasBackup() {
     try {
-      return !((!localStorage.getItem(BACKUP)));
+      return !(!localStorage.getItem(BACKUP));
     } catch (__e4) {
       {
         const e = __e4;
@@ -266,7 +265,7 @@
   function restore() {
     let d;
     d = JSON.parse((localStorage.getItem(BACKUP) || "null"));
-    if (((!d)) || ((!Array.isArray(d.elementsList)))) {
+    if ((!d) || (!Array.isArray(d.elementsList))) {
       return;
     }
     elementsList = d.elementsList;
@@ -303,8 +302,8 @@
     let s, n, e, b;
     s = window.getSelection();
     n = s.rangeCount ? s.anchorNode : null;
-    e = n && ((((n.nodeType === 1)) ? n : n.parentElement));
-    b = ((e && page.contains(e))) ? e.closest(".wysiwyg-block") : null;
+    e = n && (((n.nodeType === 1) ? n : n.parentElement));
+    b = (e && page.contains(e)) ? e.closest(".wysiwyg-block") : null;
     if (b) {
       return b;
     }
@@ -314,18 +313,18 @@
   function cursor() {
     let b;
     b = myBlock();
-    return b ? {b: b.dataset.id, t: (((((Date.now() - typing)) < 2500)) ? 1 : 0)} : {};
+    return b ? {b: b.dataset.id, t: (((Date.now() - typing) < 2500) ? 1 : 0)} : {};
   }
   function where(cur) {
     let i;
-    if (((!cur)) || ((!cur.b))) {
+    if ((!cur) || (!cur.b)) {
       return "Looking around";
     }
-    function _cbtdgd_12(x) {
+    function find_index_x(x) {
       return String(x.id) === String(cur.b);
     }
-    i = elementsList.findIndex(_cbtdgd_12);
-    return ((i === ((-1)))) ? "Looking around" : ((((cur.t ? "Typing in card " : "On card ")) + ((i + 1))));
+    i = elementsList.findIndex(find_index_x);
+    return (i === (-1)) ? "Looking around" : (((cur.t ? "Typing in card " : "On card ")) + ((i + 1)));
   }
   layer = null;
   peersNow = [];
@@ -335,11 +334,11 @@
       return;
     }
     drawQ = true;
-    function _cbtdgd_13() {
+    function frame() {
       drawQ = false;
       drawCursors(peersNow);
     }
-    requestAnimationFrame(_cbtdgd_13);
+    requestAnimationFrame(frame);
   }
   function drawCursors(peers) {
     let box, items;
@@ -356,42 +355,42 @@
     layer.style.width = box.width + "px";
     layer.style.height = box.height + "px";
     items = [];
-    function _cbtdgd_14(p) {
+    function each_p(p) {
       let c, b, r;
       c = p.cur;
-      if (((!c)) || ((!c.b))) {
+      if ((!c) || (!c.b)) {
         return;
       }
-      b = page.querySelector((((".wysiwyg-block[data-id=\"" + c.b)) + "\"]"));
+      b = page.querySelector(((".wysiwyg-block[data-id=\"" + c.b) + "\"]"));
       if (!b) {
         return;
       }
       r = b.getBoundingClientRect();
-      items.push({key: p.id, cls: "rc-box", style: ((((((((((((((((((((((("left:" + ((((r.left - box.left)) - 3)))) + "px;top:")) + ((((r.top - box.top)) - 3)))) + "px;width:")) + ((r.width + 6)))) + "px;height:")) + ((r.height + 6)))) + "px;border-color:")) + p.color)) + ";box-shadow:0 0 12px ")) + p.color)) + "55"), html: ((((((((("<span class=\"rc-flag\" style=\"background:" + p.color)) + "\">")) + RC.esc(p.name))) + ((c.t ? " ✎" : "")))) + "</span>")});
+      items.push({key: p.id, cls: "rc-box", style: (((((((((((("left:" + (((r.left - box.left) - 3))) + "px;top:") + (((r.top - box.top) - 3))) + "px;width:") + ((r.width + 6))) + "px;height:") + ((r.height + 6))) + "px;border-color:") + p.color) + ";box-shadow:0 0 12px ") + p.color) + "55"), html: ((((("<span class=\"rc-flag\" style=\"background:" + p.color) + "\">") + RC.esc(p.name)) + ((c.t ? " ✎" : ""))) + "</span>")});
     }
-    peers.forEach(_cbtdgd_14);
+    peers.forEach(each_p);
     RC.keyed(layer, items);
   }
   function follow(cur) {
     let b;
-    if (((!cur)) || ((!cur.b))) {
+    if ((!cur) || (!cur.b)) {
       return;
     }
-    b = page.querySelector((((".wysiwyg-block[data-id=\"" + cur.b)) + "\"]"));
+    b = page.querySelector(((".wysiwyg-block[data-id=\"" + cur.b) + "\"]"));
     if (b) {
       b.scrollIntoView({block: "center", behavior: "smooth"});
     }
   }
   function label(item, i) {
     let t;
-    t = String((((item.type === "image")) ? "Picture" : ((item.content || "")))).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().split("|")[0];
-    return (("Card " + ((i + 1)))) + ((t ? ((((((" · “" + t.slice(0, 24))) + ((((t.length > 24)) ? "…" : "")))) + "”")) : ""));
+    t = String(((item.type === "image") ? "Picture" : (item.content || ""))).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().split("|")[0];
+    return ("Card " + ((i + 1))) + ((t ? (((" · “" + t.slice(0, 24)) + (((t.length > 24) ? "…" : ""))) + "”") : ""));
   }
   function find(id) {
-    function _cbtdgd_15(x) {
+    function find_x(x) {
       return String(x.id) === String(id);
     }
-    return elementsList.find(_cbtdgd_15);
+    return elementsList.find(find_x);
   }
   function redraw(item) {
     let d;
@@ -400,19 +399,19 @@
     reconcile(d, false);
     saveDoc();
   }
-  function _cbtdgd_16() {
+  function fn() {
     let out;
     out = [];
-    function _cbtdgd_17(item, i) {
-      function _cbtdgd_18(c) {
-        out.push({id: (((item.id + "|")) + c.id), where: label(item, i), items: c.items});
+    function each_item_2(item, i) {
+      function each_c(c) {
+        out.push({id: ((item.id + "|") + c.id), where: label(item, i), items: c.items});
       }
-      ((item.comments || [])).forEach(_cbtdgd_18);
+      ((item.comments || [])).forEach(each_c);
     }
-    elementsList.forEach(_cbtdgd_17);
+    elementsList.forEach(each_item_2);
     return out;
   }
-  function _cbtdgd_19(text, me) {
+  function fn_text(text, me) {
     let b, item;
     b = myBlock();
     item = b && find(b.dataset.id);
@@ -425,47 +424,47 @@
     redraw(item);
     return true;
   }
-  function _cbtdgd_20(id, text, me) {
+  function fn_id(id, text, me) {
     let p, item, c;
     p = id.split("|");
     item = find(p[0]);
-    function _cbtdgd_21(x) {
+    function find_x_2(x) {
       return x.id === p[1];
     }
-    c = item && ((item.comments || [])).find(_cbtdgd_21);
+    c = item && ((item.comments || [])).find(find_x_2);
     if (c) {
       c.items.push({by: me.id, name: me.name, text: text, at: Date.now()});
       redraw(item);
     }
   }
-  function _cbtdgd_22(id) {
+  function fn_id_2(id) {
     let p, item;
     p = id.split("|");
     item = find(p[0]);
     if (item) {
-      function _cbtdgd_23(x) {
+      function keep_x(x) {
         return x.id !== p[1];
       }
-      item.comments = ((item.comments || [])).filter(_cbtdgd_23);
+      item.comments = ((item.comments || [])).filter(keep_x);
       if (!item.comments.length) {
         delete item.comments;
       }
       redraw(item);
     }
   }
-  function _cbtdgd_24(id) {
+  function fn_id_3(id) {
     let b;
-    b = page.querySelector((((".wysiwyg-block[data-id=\"" + id.split("|")[0])) + "\"]"));
+    b = page.querySelector(((".wysiwyg-block[data-id=\"" + id.split("|")[0]) + "\"]"));
     if (b) {
       b.scrollIntoView({block: "center", behavior: "smooth"});
       b.classList.add("rc-flash");
-      function _cbtdgd_25() {
+      function later() {
         b.classList.remove("rc-flash");
       }
-      setTimeout(_cbtdgd_25, 1300);
+      setTimeout(later, 1300);
     }
   }
-  comments = {hint: "Comment on the card you are on", list: _cbtdgd_16, add: _cbtdgd_19, reply: _cbtdgd_20, resolve: _cbtdgd_22, jump: _cbtdgd_24};
+  comments = {hint: "Comment on the card you are on", list: fn, add: fn_text, reply: fn_id, resolve: fn_id_2, jump: fn_id_3};
   function badge(el, item) {
     let bd, n;
     bd = el.querySelector(":scope > .om-com-badge");
@@ -481,53 +480,53 @@
       bd.type = "button";
       bd.className = "om-com-badge";
       bd.contentEditable = "false";
-      function _cbtdgd_26(e) {
+      function on_mousedown(e) {
         e.preventDefault();
       }
-      bd.addEventListener("mousedown", _cbtdgd_26);
-      function _cbtdgd_27() {
+      bd.addEventListener("mousedown", on_mousedown);
+      function on_click() {
         RC.open("comments");
       }
-      bd.addEventListener("click", _cbtdgd_27);
+      bd.addEventListener("click", on_click);
       el.appendChild(bd);
     }
     bd.textContent = "💬 " + n;
   }
   origBuild = window.buildBlock;
-  function _cbtdgd_28(item) {
+  function fn_item(item) {
     let el;
     el = origBuild(item);
     badge(el, item);
     return el;
   }
-  window.buildBlock = _cbtdgd_28;
-  function _cbtdgd_29(k) {
+  window.buildBlock = fn_item;
+  function fn_k(k) {
     return k === "order";
   }
-  RC.init({app: "omicron", appName: "Omicron", docName: "page", adapter: {snapshot: snapshot, apply: apply, mergeable: _cbtdgd_29, begin: begin, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
-  function _cbtdgd_30() {
+  RC.init({app: "omicron", appName: "Omicron", docName: "page", adapter: {snapshot: snapshot, apply: apply, mergeable: fn_k, begin: begin, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
+  function fn_2() {
     RC.changed();
     RC.cursorMoved();
     drawSoon();
   }
-  window.onOmicronChange = _cbtdgd_30;
-  function _cbtdgd_31() {
+  window.onOmicronChange = fn_2;
+  function on_input() {
     typing = Date.now();
   }
-  page.addEventListener("input", _cbtdgd_31);
-  function _cbtdgd_32() {
+  page.addEventListener("input", on_input);
+  function on_selectionchange() {
     if (myBlock()) {
       RC.cursorMoved();
     }
   }
-  document.addEventListener("selectionchange", _cbtdgd_32);
-  function _cbtdgd_33() {
-    function _cbtdgd_34() {
+  document.addEventListener("selectionchange", on_selectionchange);
+  function on_mousedown_2() {
+    function later_2() {
       RC.cursorMoved();
     }
-    setTimeout(_cbtdgd_34, 0);
+    setTimeout(later_2, 0);
   }
-  page.addEventListener("mousedown", _cbtdgd_33);
+  page.addEventListener("mousedown", on_mousedown_2);
   scroller.addEventListener("scroll", drawSoon);
   window.addEventListener("resize", drawSoon);
   tr = document.querySelector("#os-title .os-tr");

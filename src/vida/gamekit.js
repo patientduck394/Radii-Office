@@ -4,7 +4,7 @@
   let W, H, rnd, clamp, audio, muted, font, best;
   W = 960;
   H = 540;
-  rnd = (a, b) => (a + ((Math.random() * ((b - a)))));
+  rnd = (a, b) => (a + (Math.random() * ((b - a))));
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   audio = null;
   muted = false;
@@ -31,18 +31,18 @@
       }
     }
   }
-  font = (w, s) => (((((w + " ")) + s)) + "px \"Space Grotesk\", Inter, system-ui, sans-serif");
-  const _cbqspz_1 = (k) => {
+  font = (w, s) => (((w + " ") + s) + "px \"Space Grotesk\", Inter, system-ui, sans-serif");
+  function fn_k(k) {
     try {
-      return ((+localStorage.getItem(k))) || 0;
+      return (+localStorage.getItem(k)) || 0;
     } catch (__e2) {
       {
         const e = __e2;
         return 0;
       }
     }
-  };
-  const _cbqspz_2 = (k, v) => {
+  }
+  function fn_k_2(k, v) {
     try {
       localStorage.setItem(k, v);
     } catch (__e3) {
@@ -50,14 +50,14 @@
         const e = __e3;
       }
     }
-  };
-  best = {get: _cbqspz_1, set: _cbqspz_2};
+  }
+  best = {get: fn_k, set: fn_k_2};
   function run(def_) {
     let g, root, cv, c, raf, last, open, ro, btn;
     g = {W: W, H: H, def: def_, mode: "title", t: 0, keys: {}, mouse: null, parts: [], K: 1, result: "", best: (def_.bestKey ? best.get(def_.bestKey) : 0), S: {}, shake: 0, msg: "", msgT: 0};
     root = document.createElement("div");
     root.className = "gameov";
-    root.innerHTML = (((((("<div class=\"vwrap\"><canvas class=\"gcv\"></canvas><button class=\"ib vclose\" title=\"Back to the games (Esc)\" aria-label=\"Back\">" + window.Vida.icon("x"))) + "</button><button class=\"ib vmute\" title=\"Sound on or off (M)\" aria-label=\"Sound\">")) + window.Vida.icon("vol"))) + "</button></div>";
+    root.innerHTML = ((("<div class=\"vwrap\"><canvas class=\"gcv\"></canvas><button class=\"ib vclose\" title=\"Back to the games (Esc)\" aria-label=\"Back\">" + window.Vida.icon("x")) + "</button><button class=\"ib vmute\" title=\"Sound on or off (M)\" aria-label=\"Sound\">") + window.Vida.icon("vol")) + "</button></div>";
     document.body.appendChild(root);
     cv = root.querySelector(".gcv");
     c = cv.getContext("2d");
@@ -73,7 +73,7 @@
     g.rnd = rnd;
     g.clamp = clamp;
     g.store = best;
-    const _cbqspz_3 = (x, y, w, h, r) => {
+    function fn_x(x, y, w, h, r) {
       c.beginPath();
       c.moveTo((x + r), y);
       c.arcTo((x + w), y, (x + w), (y + h), r);
@@ -81,34 +81,34 @@
       c.arcTo(x, (y + h), x, y, r);
       c.arcTo(x, y, (x + w), y, r);
       c.closePath();
-    };
-    g.rr = _cbqspz_3;
-    const _cbqspz_4 = (x, y, n, cols, sp) => {
+    }
+    g.rr = fn_x;
+    function fn_x_2(x, y, n, cols, sp) {
       for (let i = 0; i < n; i += 1) {
         const a = rnd(0, (Math.PI * 2));
         const v = rnd(40, (sp || 260));
-        g.parts.push({x: x, y: y, vx: (Math.cos(a) * v), vy: (((((Math.sin(a) * v)) * 0.8)) - rnd(30, 150)), life: rnd(0.5, 1), c: cols[(i % cols.length)], r: rnd(2.2, 5.5)});
+        g.parts.push({x: x, y: y, vx: (Math.cos(a) * v), vy: (((Math.sin(a) * v) * 0.8) - rnd(30, 150)), life: rnd(0.5, 1), c: cols[(i % cols.length)], r: rnd(2.2, 5.5)});
       }
-    };
-    g.burst = _cbqspz_4;
-    const _cbqspz_5 = (t, s) => {
+    }
+    g.burst = fn_x_2;
+    function fn_t(t, s) {
       g.msg = t;
       g.msgT = s || 1.2;
-    };
-    g.say = _cbqspz_5;
-    const _cbqspz_6 = (text) => {
+    }
+    g.say = fn_t;
+    function fn_text(text) {
       g.mode = "over";
       g.result = text;
-      if (def_.bestKey && ((g.score > g.best))) {
+      if (def_.bestKey && (g.score > g.best)) {
         g.best = g.score;
         best.set(def_.bestKey, g.best);
         g.newBest = true;
       } else {
         g.newBest = false;
       }
-    };
-    g.over = _cbqspz_6;
-    const _cbqspz_7 = () => {
+    }
+    g.over = fn_text;
+    function fn() {
       g.mode = "play";
       g.parts = [];
       g.msgT = 0;
@@ -116,9 +116,9 @@
       g.keys = {};
       g.score = 0;
       def_.start(g);
-    };
-    g.start = _cbqspz_7;
-    const _cbqspz_8 = () => {
+    }
+    g.start = fn;
+    function fn_2() {
       if (!open) {
         return;
       }
@@ -137,8 +137,8 @@
       if (def_.onClose) {
         def_.onClose();
       }
-    };
-    g.close = _cbqspz_8;
+    }
+    g.close = fn_2;
     function resize() {
       let r, dpr, w;
       r = cv.getBoundingClientRect();
@@ -146,7 +146,7 @@
       w = Math.max(320, Math.round((r.width * dpr)));
       if (cv.width !== w) {
         cv.width = w;
-        cv.height = Math.round((((w * 9)) / 16));
+        cv.height = Math.round(((w * 9) / 16));
       }
       g.K = cv.width / W;
     }
@@ -154,34 +154,34 @@
       let r, p;
       r = cv.getBoundingClientRect();
       p = e.touches ? e.touches[0] : e;
-      return {x: (((((p.clientX - r.left)) / r.width)) * W), y: (((((p.clientY - r.top)) / r.height)) * H)};
+      return {x: ((((p.clientX - r.left)) / r.width) * W), y: ((((p.clientY - r.top)) / r.height) * H)};
     }
-    btn = {x: (((W / 2)) - 120), y: 330, w: 240, h: 58};
+    btn = {x: ((W / 2) - 120), y: 330, w: 240, h: 58};
     function onKey(e) {
       let k, down;
       if (!open) {
         return;
       }
       e.stopImmediatePropagation();
-      k = ((e.key.length === 1)) ? e.key.toLowerCase() : e.key;
+      k = (e.key.length === 1) ? e.key.toLowerCase() : e.key;
       down = e.type === "keydown";
       if (down) {
         if (k === "Escape") {
           g.close();
           return;
         }
-        if (((k === "m")) && ((!def_.typing))) {
+        if ((k === "m") && (!def_.typing)) {
           muted = !muted;
           root.querySelector(".vmute").innerHTML = window.Vida.icon((muted ? "mute" : "vol"));
         }
         if (g.mode !== "play") {
-          if (((k === " ")) || ((k === "Enter"))) {
+          if ((k === " ") || (k === "Enter")) {
             g.start();
             e.preventDefault();
           }
           return;
         }
-        if (((k === " ")) || k.startsWith("Arrow")) {
+        if ((k === " ") || k.startsWith("Arrow")) {
           e.preventDefault();
         }
         if (!g.keys[k]) {
@@ -192,36 +192,36 @@
         }
       } else {
         g.keys[k] = false;
-        if (def_.key && ((g.mode === "play"))) {
+        if (def_.key && (g.mode === "play")) {
           def_.key(g, k, false);
         }
       }
     }
     root.querySelector(".vclose").onclick = g.close;
-    const _cbqspz_9 = () => {
+    function fn_3() {
       muted = !muted;
       root.querySelector(".vmute").innerHTML = window.Vida.icon((muted ? "mute" : "vol"));
-    };
-    root.querySelector(".vmute").onclick = _cbqspz_9;
-    const _cbqspz_10 = (e) => {
+    }
+    root.querySelector(".vmute").onclick = fn_3;
+    function on_pointerdown(e) {
       if (e.target === root) {
         g.close();
       }
-    };
-    root.addEventListener("pointerdown", _cbqspz_10);
-    const _cbqspz_11 = (e) => {
+    }
+    root.addEventListener("pointerdown", on_pointerdown);
+    function on_pointermove(e) {
       g.mouse = pos(e);
-      if (((g.mode === "play")) && def_.move) {
+      if ((g.mode === "play") && def_.move) {
         def_.move(g, g.mouse);
       }
-    };
-    cv.addEventListener("pointermove", _cbqspz_11);
-    const _cbqspz_12 = (e) => {
+    }
+    cv.addEventListener("pointermove", on_pointermove);
+    function on_pointerdown_2(e) {
       let p;
       p = pos(e);
       g.mouse = p;
       if (g.mode !== "play") {
-        if (((((((p.x > btn.x)) && ((p.x < ((btn.x + btn.w)))))) && ((p.y > btn.y)))) && ((p.y < ((btn.y + btn.h))))) {
+        if ((((p.x > btn.x) && (p.x < (btn.x + btn.w))) && (p.y > btn.y)) && (p.y < (btn.y + btn.h))) {
           g.start();
         }
         return;
@@ -229,15 +229,15 @@
       if (def_.down) {
         def_.down(g, p, e);
       }
-    };
-    cv.addEventListener("pointerdown", _cbqspz_12);
+    }
+    cv.addEventListener("pointerdown", on_pointerdown_2);
     cv.addEventListener("contextmenu", (e) => e.preventDefault());
-    const _cbqspz_13 = (e) => {
-      if (((g.mode === "play")) && def_.up) {
+    function on_pointerup(e) {
+      if ((g.mode === "play") && def_.up) {
         def_.up(g, pos(e));
       }
-    };
-    cv.addEventListener("pointerup", _cbqspz_13);
+    }
+    cv.addEventListener("pointerup", on_pointerup);
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("keyup", onKey, true);
     window.addEventListener("resize", resize);
@@ -259,7 +259,7 @@
       b = def_.title[1];
       wa = c.measureText(a).width;
       wb = c.measureText(b).width;
-      x0 = ((W / 2)) - ((((wa + wb)) / 2));
+      x0 = (W / 2) - (((wa + wb)) / 2);
       c.fillStyle = "#06b6d4";
       c.fillText(a, x0, 172);
       c.fillStyle = "#f97316";
@@ -276,7 +276,7 @@
       }
       c.font = "500 17px Inter, system-ui, sans-serif";
       c.fillStyle = "#475569";
-      ((def_.help || [])).forEach((l, i) => c.fillText(l, (W / 2), (268 + ((i * 24)))));
+      ((def_.help || [])).forEach((l, i) => c.fillText(l, (W / 2), (268 + (i * 24))));
       gr = c.createLinearGradient(btn.x, btn.y, (btn.x + btn.w), btn.y);
       gr.addColorStop(0, "#f97316");
       gr.addColorStop(1, "#ea580c");
@@ -285,16 +285,16 @@
       c.fill();
       c.fillStyle = "#fff";
       c.font = font(700, 22);
-      c.fillText((((g.mode === "over")) ? "Play again" : "Play"), (W / 2), (btn.y + 37));
+      c.fillText(((g.mode === "over") ? "Play again" : "Play"), (W / 2), (btn.y + 37));
       c.fillStyle = "#64748b";
       c.font = "600 15px Inter, system-ui, sans-serif";
-      c.fillText(((("Best: " + g.best)) + ((def_.unit || ""))), (W / 2), 424);
+      c.fillText((("Best: " + g.best) + ((def_.unit || ""))), (W / 2), 424);
       c.fillText("Esc goes back to the games", (W / 2), 450);
     }
     function loop(now) {
       let dt;
       raf = requestAnimationFrame(loop);
-      dt = Math.min(0.033, (((((now - last)) / 1000)) || 0.016));
+      dt = Math.min(0.033, ((((now - last)) / 1000) || 0.016));
       last = now;
       g.t += dt;
       g.msgT = Math.max(0, (g.msgT - dt));
@@ -319,17 +319,17 @@
         c.translate(rnd((-2.5), 2.5), rnd((-2.5), 2.5));
       }
       def_.draw(g);
-      const _cbqspz_14 = (p) => {
+      function each_p(p) {
         c.globalAlpha = clamp((p.life * 2), 0, 1);
         c.fillStyle = p.c;
         c.beginPath();
         c.arc(p.x, p.y, p.r, 0, 7);
         c.fill();
-      };
-      g.parts.forEach(_cbqspz_14);
+      }
+      g.parts.forEach(each_p);
       c.globalAlpha = 1;
       c.restore();
-      if (((g.msgT > 0)) && ((g.mode === "play"))) {
+      if ((g.msgT > 0) && (g.mode === "play")) {
         c.globalAlpha = clamp((g.msgT * 2), 0, 1);
         c.textAlign = "center";
         c.font = font(700, 30);

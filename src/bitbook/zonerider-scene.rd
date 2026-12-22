@@ -8,11 +8,10 @@
 # window.insertZoneriderScene()  ·  window.ZoneriderScene.open(scene) -> Promise of { scene, png } or null
 # (shared file: writeout/zonerider-scene.js and bitbook/zonerider-scene.js are the same)
 # =====================================================================
-def _cbcxlr_1():
-    js("'use strict'")
+def fn_cxlr():
+    use strict
     FRAME = "/zonerider/?embed=1"
-    @arrow
-    def _cbcxlr_2(msg):
+    def toast(msg):
         try:
             if window.OfficeShell:
                 window.OfficeShell.toast(msg)
@@ -20,13 +19,12 @@ def _cbcxlr_1():
                 alert(msg)
         except Exception as e:
             pass
-    toast = _cbcxlr_2
     def injectCss():
         if document.getElementById("zrs-css"):
             return
         st = document.createElement("style")
         st.id = "zrs-css"
-        st.textContent = ((((".zrs-back{position:fixed;inset:0;z-index:100000;background:rgba(10,14,20,.55);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}" + ".zrs-card{position:relative;width:min(1400px,100%);height:min(900px,100%);border-radius:14px;overflow:hidden;background:#1b1e22;border:1px solid #8fc400;box-shadow:0 24px 70px rgba(0,0,0,.5)}") + ".zrs-frame{display:block;width:100%;height:100%;border:0}") + ".zrs-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c5ff11;font:600 15px system-ui,sans-serif;pointer-events:none}") + "img.zr-scene{cursor:zoom-in}") + "@media (max-width:640px){.zrs-back{padding:0}.zrs-card{border-radius:0}}"
+        st.textContent = ".zrs-back{position:fixed;inset:0;z-index:100000;background:rgba(10,14,20,.55);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}" + ".zrs-card{position:relative;width:min(1400px,100%);height:min(900px,100%);border-radius:14px;overflow:hidden;background:#1b1e22;border:1px solid #8fc400;box-shadow:0 24px 70px rgba(0,0,0,.5)}" + ".zrs-frame{display:block;width:100%;height:100%;border:0}" + ".zrs-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c5ff11;font:600 15px system-ui,sans-serif;pointer-events:none}" + "img.zr-scene{cursor:zoom-in}" + "@media (max-width:640px){.zrs-back{padding:0}.zrs-card{border-radius:0}}"
         document.head.appendChild(st)
     # Zonerider in a frame: resolves with { scene, png } on Done, or null on Cancel
     busy = False
@@ -35,21 +33,19 @@ def _cbcxlr_1():
             return Promise.resolve(None)
         busy = True
         injectCss()
-        @arrow
-        def _cbcxlr_3(resolve):
+        def fn_resolve(resolve):
             back = document.createElement("div")
             back.className = "zrs-back"
             back.setAttribute("role", "dialog")
             back.setAttribute("aria-modal", "true")
             back.setAttribute("aria-label", "3D Scene editor (Zonerider)")
             token = Math.random().toString(36).slice(2) + Date.now().toString(36)
-            back.innerHTML = ((("<div class=\"zrs-card\"><div class=\"zrs-wait\">Opening Zonerider…</div><iframe class=\"zrs-frame\" title=\"Zonerider 3D editor\" src=\"" + FRAME) + "#t=") + token) + "\"></iframe></div>"
+            back.innerHTML = "<div class=\"zrs-card\"><div class=\"zrs-wait\">Opening Zonerider…</div><iframe class=\"zrs-frame\" title=\"Zonerider 3D editor\" src=\"" + FRAME + "#t=" + token + "\"></iframe></div>"
             document.body.appendChild(back)
             frame = back.querySelector("iframe")
             before = document.activeElement
             ready = False
-            @arrow
-            def _cbcxlr_4(val):
+            def finish(val):
                 window.removeEventListener("message", onMsg)
                 document.removeEventListener("keydown", onKey, True)
                 clearTimeout(timer)
@@ -61,10 +57,8 @@ def _cbcxlr_1():
                 except Exception as e:
                     pass
                 resolve(val)
-            finish = _cbcxlr_4
-            @arrow
-            def _cbcxlr_5(ev):
-                if ((ev.origin != location.origin) or (not ev.data)) or (ev.data.t != token):
+            def onMsg(ev):
+                if ev.origin != location.origin or not ev.data or ev.data.t != token:
                     return
                 d = ev.data
                 if d.zr == "ready":
@@ -81,23 +75,19 @@ def _cbcxlr_1():
                     finish({"scene": d.scene, "png": d.png or ""} if d.scene else None)
                 elif d.zr == "cancel":
                     finish(None)
-            onMsg = _cbcxlr_5
             # (Escape inside the frame belongs to Zonerider; out here it closes without saving)
-            @arrow
-            def _cbcxlr_6(ev):
-                if (ev.key == "Escape") and (not back.contains(document.activeElement)):
+            def onKey(ev):
+                if ev.key == "Escape" and not back.contains(document.activeElement):
                     ev.preventDefault()
                     finish(None)
-            onKey = _cbcxlr_6
             window.addEventListener("message", onMsg)
             document.addEventListener("keydown", onKey, True)
-            @arrow
-            def _cbcxlr_7():
+            def later():
                 if not ready:
                     toast("Zonerider could not be opened! Check your internet connection and try again!")
                     finish(None)
-            timer = setTimeout(_cbcxlr_7, 25000)
-        return new Promise(_cbcxlr_3)
+            timer = setTimeout(later, 25000)
+        return new Promise(fn_resolve)
     window.ZoneriderScene = {"open": open}
     editor = lambda: document.getElementById("wysiwyg-canvas")
     if not editor():
@@ -113,18 +103,17 @@ def _cbcxlr_1():
         return None
     def saved():
         editor().dispatchEvent(new Event("input", {"bubbles": True}))
-        if (typeof(autoSaveCanvasContent)) == "function":
+        if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
     def fill(img, r):
         if r.png:
             img.src = r.png
         img.setAttribute("data-zr", JSON.stringify(r.scene))
-        n = (((r.scene.scene and r.scene.scene.object) and r.scene.scene.object.children) or []).length
-        img.alt = ((("3D scene (" + n) + " object") + ("" if (n == 1) else "s")) + ")"
+        n = (r.scene.scene and r.scene.scene.object and r.scene.scene.object.children or []).length
+        img.alt = "3D scene (" + n + " object" + ("" if n == 1 else "s") + ")"
     def insert():
         at = caret()
-        @arrow
-        def _cbcxlr_8(r):
+        def then_r(r):
             if not r:
                 return
             ed = editor()
@@ -144,20 +133,19 @@ def _cbcxlr_1():
             img.style.width = "560px"
             fill(img, r)
             holder.appendChild(img)
-            if (typeof(fmtInsertNodeAtCaret)) == "function":
+            if typeof(fmtInsertNodeAtCaret) == "function":
                 fmtInsertNodeAtCaret(holder)
             else:
                 ed.appendChild(holder)
             saved()
             toast("3D scene added! Double-click it to keep editing!")
-        open(None).then(_cbcxlr_8)
+        open(None).then(then_r)
     window.insertZoneriderScene = insert
     # double-click a scene to open it again
     # (on the document: Writeout can swap its page element, so a listener on it could be left behind)
-    @arrow
-    def _cbcxlr_9(e):
+    def on_dblclick(e):
         img = e.target.closest and e.target.closest("img.zr-scene")
-        if (((not img) or (not editor())) or (not editor().contains(img))) or viewOnly():
+        if not img or not editor() or not editor().contains(img) or viewOnly():
             return
         e.preventDefault()
         e.stopImmediatePropagation()
@@ -168,33 +156,32 @@ def _cbcxlr_1():
             pass
         if not scene:
             toast("This picture lost its scene, so a new one opens!")
-        @arrow
-        def _cbcxlr_10(r):
+        def then_r_2(r):
             if r:
                 fill(img, r)
                 saved()
                 toast("3D scene updated!")
-        open(scene).then(_cbcxlr_10)
-    document.addEventListener("dblclick", _cbcxlr_9, True)
+        open(scene).then(then_r_2)
+    document.addEventListener("dblclick", on_dblclick, True)
     # Classic Insert menu: "3D Scene (Zonerider)..." under the Inkpath item
     after = document.querySelector("#insert-menu-popup [data-insert=\"inkpath\"]") or document.querySelector("#insert-menu-popup [data-insert=\"image\"]")
     if after:
         const b = after.cloneNode(True)
         b.setAttribute("data-insert", "zonerider")
-        if b.lastChild and (b.lastChild.nodeType == 3):
+        if b.lastChild and b.lastChild.nodeType == 3:
             b.lastChild.nodeValue = "3D Scene (Zonerider)..."
         after.after(b)
     orig = window.runInsertKind
-    if (typeof(orig)) == "function":
-        def _cbcxlr_11(kind):
+    if typeof(orig) == "function":
+        def fn_kind(kind):
             if kind == "zonerider":
                 try:
-                    if (typeof(closeInsertMenu)) == "function":
+                    if typeof(closeInsertMenu) == "function":
                         closeInsertMenu()
                 except Exception as e:
                     pass
                 insert()
                 return
             return orig.apply(this, arguments)
-        window.runInsertKind = _cbcxlr_11
-_cbcxlr_1()
+        window.runInsertKind = fn_kind
+fn_cxlr()

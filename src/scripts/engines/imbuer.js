@@ -4,7 +4,7 @@ export function colToIndex(col) {
   let idx;
   idx = 0;
   for (let ch of String(col).toUpperCase()) {
-    idx = ((idx * 26)) + ((((ch.charCodeAt(0) - 65)) + 1));
+    idx = (idx * 26) + (((ch.charCodeAt(0) - 65) + 1));
   }
   return idx - 1;
 }
@@ -13,7 +13,7 @@ export function indexToCol(idx) {
   name = "";
   c = idx;
   while (c >= 0) {
-    name = String.fromCharCode((((c % 26)) + 65)) + name;
+    name = String.fromCharCode(((c % 26) + 65)) + name;
     c = Math.floor((c / 26)) - 1;
   }
   return name;
@@ -38,13 +38,13 @@ export function getRangeValues(data, startRef, endRef) {
   let s, e, vals;
   s = parseCellRef(startRef);
   e = parseCellRef(endRef);
-  if (((!s)) || ((!e))) {
+  if ((!s) || (!e)) {
     return [];
   }
   vals = [];
   for (let r = Math.min(s.row, e.row); r <= Math.max(s.row, e.row); r += 1) {
     for (let c = Math.min(s.col, e.col); c <= Math.max(s.col, e.col); c += 1) {
-      const raw = ((data[cellId(c, r)] === undefined)) ? "0" : data[cellId(c, r)];
+      const raw = (data[cellId(c, r)] === undefined) ? "0" : data[cellId(c, r)];
       if (String(raw).startsWith("=")) {
         continue;
       }
@@ -64,7 +64,7 @@ class ArithParser {
     this.refs = [];
   }
   skipWs() {
-    while (((this.pos < this.text.length)) && /\s/.test(this.text[this.pos])) {
+    while ((this.pos < this.text.length) && /\s/.test(this.text[this.pos])) {
       this.pos += 1;
     }
   }
@@ -75,7 +75,7 @@ class ArithParser {
       return null;
     }
     this.skipWs();
-    return ((this.pos === this.text.length)) ? n : null;
+    return (this.pos === this.text.length) ? n : null;
   }
   parseExpr() {
     let l;
@@ -86,7 +86,7 @@ class ArithParser {
     for (; ; ) {
       this.skipWs();
       const c = this.text[this.pos];
-      if (((c !== "+")) && ((c !== "-"))) {
+      if ((c !== "+") && (c !== "-")) {
         return l;
       }
       this.pos += 1;
@@ -94,7 +94,7 @@ class ArithParser {
       if (!r) {
         return null;
       }
-      l = ((c === "+")) ? {kind: "add", l: l, r: r} : {kind: "sub", l: l, r: r};
+      l = (c === "+") ? {kind: "add", l: l, r: r} : {kind: "sub", l: l, r: r};
     }
   }
   parseTerm() {
@@ -106,7 +106,7 @@ class ArithParser {
     for (; ; ) {
       this.skipWs();
       const c = this.text[this.pos];
-      if (((c !== "*")) && ((c !== "/"))) {
+      if ((c !== "*") && (c !== "/")) {
         return l;
       }
       this.pos += 1;
@@ -114,7 +114,7 @@ class ArithParser {
       if (!r) {
         return null;
       }
-      l = ((c === "*")) ? {kind: "mul", l: l, r: r} : {kind: "div", l: l, r: r};
+      l = (c === "*") ? {kind: "mul", l: l, r: r} : {kind: "div", l: l, r: r};
     }
   }
   parseFactor() {
@@ -151,7 +151,7 @@ class ArithParser {
     if (word) {
       const name = word[0].toUpperCase();
       let j = this.pos + word[0].length;
-      while (((j < this.text.length)) && /\s/.test(this.text[j])) {
+      while ((j < this.text.length) && /\s/.test(this.text[j])) {
         j += 1;
       }
       if (this.text[j] === "(") {
@@ -194,7 +194,7 @@ class ArithParser {
     let ref;
     this.skipWs();
     ref = /^([A-Za-z]+\d+)/.exec(this.text.slice(this.pos));
-    if (((!ref)) || ((!parseCellRef(ref[1])))) {
+    if ((!ref) || (!parseCellRef(ref[1]))) {
       return null;
     }
     this.pos += ref[1].length;
@@ -205,7 +205,7 @@ function rangeCells(startRef, endRef) {
   let s, e, out;
   s = parseCellRef(startRef);
   e = parseCellRef(endRef);
-  if (((!s)) || ((!e))) {
+  if ((!s) || (!e)) {
     return [];
   }
   out = [];
@@ -231,7 +231,7 @@ function refValue(cell, data) {
   if (raw === undefined) {
     return 0;
   }
-  if (((typeof raw)) === "number") {
+  if ((typeof raw) === "number") {
     return isNaN(raw) ? 0 : raw;
   }
   s = String(raw).trim();
@@ -259,17 +259,21 @@ function evalNode(node, data) {
       return evalNode(node.l, data) / evalNode(node.r, data);
     case "call":
       {
-            const vals = getRangeValues(data, node.start, node.end);
-            if (node.fn === "SUM")
-                return vals.reduce((a, b) => a + b, 0);
-            if (node.fn === "COUNT")
-                return vals.length;
-            if (node.fn === "MIN")
-                return vals.length === 0 ? 0 : Math.min(...vals);
-            if (node.fn === "MAX")
-                return vals.length === 0 ? 0 : Math.max(...vals);
-            return vals.length === 0 ? 0 : vals.reduce((a, b) => a + b, 0) / vals.length;
+        const vals = getRangeValues(data, node.start, node.end);
+        if (node.fn === "SUM") {
+          return vals.reduce((a, b) => (a + b), 0);
         }
+        if (node.fn === "COUNT") {
+          return vals.length;
+        }
+        if (node.fn === "MIN") {
+          return (vals.length === 0) ? 0 : Math.min(...vals);
+        }
+        if (node.fn === "MAX") {
+          return (vals.length === 0) ? 0 : Math.max(...vals);
+        }
+        return (vals.length === 0) ? 0 : (vals.reduce((a, b) => (a + b), 0) / vals.length);
+      }
   }
 }
 export function computeFormula(formula, data) {
@@ -334,7 +338,7 @@ export function evaluateSheet(data) {
 }
 export function columnStats(values) {
   let sum;
-  if (((!values)) || ((values.length === 0))) {
+  if ((!values) || (values.length === 0)) {
     return {count: 0, sum: 0, mean: 0, min: 0, max: 0};
   }
   sum = values.reduce((a, b) => (a + b), 0);

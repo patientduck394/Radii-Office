@@ -4,17 +4,16 @@
 # Supported: numbers, strings (and f-strings), True/False/None, lists, dicts, if/elif/else, while, for, break/continue, def (defaults, keyword arguments, *args),
 # lambda, return, try/except, raise, decorators (@command("Label")), list and dict comprehensions, slices, unpacking, in/not in/is, and/or/not, ternary, and a good
 # set of Python methods and built-ins. Indentation makes blocks, exactly like Python. Uncopyright.
-def _cbrul4_1(root):
-    js("'use strict'")
-    js(r"""var PS = root.PluginScript = root.PluginScript || {};""")
-    declare PS
+def fn_root_rul4(root):
+    use strict
+    PS = (root.PluginScript := root.PluginScript or {})
     def PSError(msg, line):
         this.message = msg
         this.line = line or 0
         this.ps = True
-    def _cbrul4_2():
-        return ((("Line " + this.line) + ": ") if this.line else "") + this.message
-    PSError.prototype.toString = _cbrul4_2
+    def fn_2():
+        return ("Line " + this.line + ": " if this.line else "") + this.message
+    PSError.prototype.toString = fn_2
     # ================= the tokenizer =================
     KEYWORDS = {"def": 1, "return": 1, "if": 1, "elif": 1, "else": 1, "while": 1, "for": 1, "in": 1, "break": 1, "continue": 1, "pass": 1, "and": 1, "or": 1, "not": 1, "is": 1, "lambda": 1, "try": 1, "except": 1, "finally": 1, "raise": 1, "global": 1, "import": 1, "from": 1, "as": 1, "del": 1}
     OPS3 = ["**=", "//=", "..."]
@@ -27,21 +26,21 @@ def _cbrul4_1(root):
         indents = [0]
         depth = 0
         atStart = True
-        def _cbrul4_3(t, v, extra):
+        def fn_t(t, v, extra):
             k = {"t": t, "v": v, "line": line}
             if extra:
                 forin x in extra:
                     k[x] = extra[x]
             toks.push(k)
-        push = _cbrul4_3
-        src = src.replace(regex("\\r\\n?", "g"), "\n")
+        push = fn_t
+        src = src.replace(regex(r"\r\n?", "g"), "\n")
         n = src.length
         while i < n:
-            if atStart and (depth == 0):
+            if atStart and depth == 0:
                 var w = 0
                 var j = i
-                while (j < n) and ((src[j] == " ") or (src[j] == "\t")):
-                    w += 4 if (src[j] == "\t") else 1
+                while j < n and (src[j] == " " or src[j] == "\t"):
+                    w += 4 if src[j] == "\t" else 1
                     j += 1
                 if j >= n:
                     i = j
@@ -51,7 +50,7 @@ def _cbrul4_1(root):
                     line += 1
                     continue
                 if src[j] == "#":
-                    while (j < n) and (src[j] != "\n"):
+                    while j < n and src[j] != "\n":
                         j += 1
                     i = j
                     continue
@@ -70,28 +69,28 @@ def _cbrul4_1(root):
             if c == "\n":
                 i += 1
                 if depth == 0:
-                    if toks.length and (toks[toks.length - 1].t != "NEWLINE"):
+                    if toks.length and toks[toks.length - 1].t != "NEWLINE":
                         push("NEWLINE")
                     atStart = True
                 line += 1
                 continue
-            if (c == " ") or (c == "\t"):
+            if c == " " or c == "\t":
                 i += 1
                 continue
             if c == "#":
-                while (i < n) and (src[i] != "\n"):
+                while i < n and src[i] != "\n":
                     i += 1
                 continue
-            if (c == "\\") and (src[i + 1] == "\n"):
+            if c == "\\" and src[i + 1] == "\n":
                 i += 2
                 line += 1
                 continue
             # strings, with the f / r / b prefixes
             var pm = regex("^([fFrRbB]{0,2})('''|\"\"\"|'|\")", "").exec(src.slice(i, i + 5))
-            if pm and ((pm[1] == "") or regex("^[fFrRbB]+$", "").test(pm[1])):
+            if pm and (pm[1] == "" or regex(r"^[fFrRbB]+$", "").test(pm[1])):
                 var pre = pm[1].toLowerCase()
                 var q = pm[2]
-                var p = (i + pm[1].length) + q.length
+                var p = i + pm[1].length + q.length
                 var out = ""
                 var raw = pre.indexOf("r") >= 0
                 var done = False
@@ -101,9 +100,9 @@ def _cbrul4_1(root):
                         done = True
                         break
                     var ch = src[p]
-                    if (ch == "\n") and (q.length == 1):
+                    if ch == "\n" and q.length == 1:
                         raise new PSError("A string is not closed", line)
-                    if (ch == "\\") and (not raw):
+                    if ch == "\\" and not raw:
                         var e = src[p + 1]
                         p += 2
                         if e == "n":
@@ -128,15 +127,15 @@ def _cbrul4_1(root):
                     p += 1
                 if not done:
                     raise new PSError("A string is not closed", line)
-                push("FSTR" if (pre.indexOf("f") >= 0) else "STR", out)
+                push("FSTR" if pre.indexOf("f") >= 0 else "STR", out)
                 i = p
                 continue
-            var nm = regex("^(0[xX][0-9a-fA-F]+|\\d[\\d_]*\\.?\\d*(?:[eE][+-]?\\d+)?|\\.\\d+(?:[eE][+-]?\\d+)?)", "").exec(src.slice(i, i + 40))
-            if nm and (regex("\\d", "").test(c) or ((c == ".") and regex("\\d", "").test(src[i + 1] or ""))):
-                push("NUM", parseFloat(nm[1].replace(regex("_", "g"), "")) or (parseInt(nm[1], 16) if regex("^0[xX]", "").test(nm[1]) else 0))
+            var nm = regex(r"^(0[xX][0-9a-fA-F]+|\d[\d_]*\.?\d*(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)", "").exec(src.slice(i, i + 40))
+            if nm and (regex(r"\d", "").test(c) or c == "." and regex(r"\d", "").test(src[i + 1] or "")):
+                push("NUM", parseFloat(nm[1].replace(regex(r"_", "g"), "")) or (parseInt(nm[1], 16) if regex(r"^0[xX]", "").test(nm[1]) else 0))
                 i += nm[1].length
                 continue
-            var id = regex("^[A-Za-z_À-￿][A-Za-z0-9_À-￿]*", "").exec(src.slice(i, i + 80))
+            var id = regex(r"^[A-Za-z_À-￿][A-Za-z0-9_À-￿]*", "").exec(src.slice(i, i + 80))
             if id:
                 push("KW" if KEYWORDS[id[0]] else "NAME", id[0])
                 i += id[0].length
@@ -159,8 +158,8 @@ def _cbrul4_1(root):
                 push("OP", c)
                 i += 1
                 continue
-            raise new PSError(("I do not understand the character \"" + c) + "\"", line)
-        if toks.length and (toks[toks.length - 1].t != "NEWLINE"):
+            raise new PSError("I do not understand the character \"" + c + "\"", line)
+        if toks.length and toks[toks.length - 1].t != "NEWLINE":
             push("NEWLINE")
         while indents.length > 1:
             indents.pop()
@@ -171,51 +170,51 @@ def _cbrul4_1(root):
     def parse(src):
         toks = tokenize(src)
         p = 0
-        def _cbrul4_4():
+        def fn_3():
             return toks[p]
-        def _cbrul4_5():
-            js(r"""return toks[p++];""")
-        peek = _cbrul4_4
-        next = _cbrul4_5
-        def _cbrul4_6(v):
+        def fn_4():
+            return toks[(p++)]
+        peek = fn_3
+        next = fn_4
+        def fn_v(v):
             t = toks[p]
-            return (t.t == "OP") and (t.v == v)
-        def _cbrul4_7(v):
+            return t.t == "OP" and t.v == v
+        def fn_v_2(v):
             t = toks[p]
-            return (t.t == "KW") and (t.v == v)
-        isOp = _cbrul4_6
-        isKw = _cbrul4_7
-        def _cbrul4_8(m):
+            return t.t == "KW" and t.v == v
+        isOp = fn_v
+        isKw = fn_v_2
+        def fn_m(m):
             raise new PSError(m, toks[p].line)
-        err = _cbrul4_8
-        def _cbrul4_9(v):
+        err = fn_m
+        def fn_v_3(v):
             if not isOp(v):
-                err(("I expected \"" + v) + "\"")
+                err("I expected \"" + v + "\"")
             return next()
-        eatOp = _cbrul4_9
-        def _cbrul4_10(v):
+        eatOp = fn_v_3
+        def fn_v_4(v):
             if not isKw(v):
-                err(("I expected \"" + v) + "\"")
+                err("I expected \"" + v + "\"")
             return next()
-        eatKw = _cbrul4_10
-        def _cbrul4_11(v):
+        eatKw = fn_v_4
+        def fn_v_5(v):
             if isOp(v):
                 p += 1
                 return True
             return False
-        acceptOp = _cbrul4_11
-        def _cbrul4_12(v):
+        acceptOp = fn_v_5
+        def fn_v_6(v):
             if isKw(v):
                 p += 1
                 return True
             return False
-        acceptKw = _cbrul4_12
-        def _cbrul4_13():
+        acceptKw = fn_v_6
+        def fn_5():
             if peek().t == "NEWLINE":
                 p += 1
-            elif (peek().t != "EOF") and (peek().t != "DEDENT"):
+            elif peek().t != "EOF" and peek().t != "DEDENT":
                 err("Something unexpected is at the end of this line")
-        nl = _cbrul4_13
+        nl = fn_5
         def block():
             eatOp(":")
             if peek().t == "NEWLINE":
@@ -224,7 +223,7 @@ def _cbrul4_1(root):
                     err("I expected an indented block here")
                 next()
                 var out = []
-                while (peek().t != "DEDENT") and (peek().t != "EOF"):
+                while peek().t != "DEDENT" and peek().t != "EOF":
                     out.push(statement())
                 if peek().t == "DEDENT":
                     next()
@@ -242,7 +241,7 @@ def _cbrul4_1(root):
         def statement():
             t = peek()
             line = t.line
-            if (t.t == "OP") and (t.v == "@"):
+            if t.t == "OP" and t.v == "@":
                 # decorators
                 var decs = []
                 while isOp("@"):
@@ -296,7 +295,7 @@ def _cbrul4_1(root):
                         next()
                         var nm2 = None
                         if not isOp(":"):
-                            if ((peek().t == "NAME") and (toks[p + 1].t == "OP")) and (toks[p + 1].v == ":"):
+                            if peek().t == "NAME" and toks[p + 1].t == "OP" and toks[p + 1].v == ":":
                                 nm2 = next().v
                             else:
                                 expr()
@@ -312,18 +311,18 @@ def _cbrul4_1(root):
                     if isKw("finally"):
                         next()
                         fin = block()
-                    if (not hs.length) and (not fin):
+                    if not hs.length and not fin:
                         err("A try needs an except")
                     return {"t": "try", "body": body, "hs": hs, "els": els, "fin": fin, "line": line}
             s = simpleLine()
-            return s[0] if (s.length == 1) else {"t": "multi", "body": s, "line": line}
+            return s[0] if s.length == 1 else {"t": "multi", "body": s, "line": line}
         def simple():
             t = peek()
             line = t.line
             if t.t == "KW":
                 if t.v == "return":
                     next()
-                    var v = None if ((peek().t == "NEWLINE") or isOp(";")) else exprList()
+                    var v = None if peek().t == "NEWLINE" or isOp(";") else exprList()
                     return {"t": "return", "v": v, "line": line}
                 if t.v == "break":
                     next()
@@ -336,7 +335,7 @@ def _cbrul4_1(root):
                     return {"t": "pass", "line": line}
                 if t.v == "raise":
                     next()
-                    var r = None if (peek().t == "NEWLINE") else expr()
+                    var r = None if peek().t == "NEWLINE" else expr()
                     return {"t": "raise", "v": r, "line": line}
                 if t.v == "global":
                     next()
@@ -344,8 +343,8 @@ def _cbrul4_1(root):
                     while acceptOp(","):
                         ns.push(next().v)
                     return {"t": "global", "names": ns, "line": line}
-                if (t.v == "import") or (t.v == "from"):
-                    while (peek().t != "NEWLINE") and (peek().t != "EOF"):
+                if t.v == "import" or t.v == "from":
+                    while peek().t != "NEWLINE" and peek().t != "EOF":
                         next()
                     return {"t": "pass", "line": line}
                 if t.v == "del":
@@ -358,23 +357,23 @@ def _cbrul4_1(root):
                 while acceptOp("="):
                     targets.push(exprList())
                 var val = targets.pop()
-                def _cbrul4_14(tg):
+                def each_tg(tg):
                     checkTarget(tg)
-                targets.forEach(_cbrul4_14)
+                targets.forEach(each_tg)
                 return {"t": "assign", "targets": targets, "v": val, "line": line}
-            aug = regex("^(\\+|-|\\*|\\/|%|\\/\\/|\\*\\*)=$", "").exec(peek().v if (peek().t == "OP") else "")
+            aug = regex(r"^(\+|-|\*|\/|%|\/\/|\*\*)=$", "").exec(peek().v if peek().t == "OP" else "")
             if aug:
                 next()
                 checkTarget(e)
                 return {"t": "aug", "op": aug[1], "target": e, "v": exprList(), "line": line}
             return {"t": "expr", "v": e, "line": line}
         def checkTarget(e):
-            if ((e.t == "name") or (e.t == "index")) or (e.t == "attr"):
+            if e.t == "name" or e.t == "index" or e.t == "attr":
                 return
-            def _cbrul4_15(x):
+            def all_x(x):
                 checkTarget(x)
                 return True
-            if ((e.t == "tuple") or (e.t == "list")) and e.items.every(_cbrul4_15):
+            if (e.t == "tuple" or e.t == "list") and e.items.every(all_x):
                 return
             err("That cannot be assigned to")
         def targetList():
@@ -391,7 +390,7 @@ def _cbrul4_1(root):
             if isOp(","):
                 var items = [e]
                 while acceptOp(","):
-                    if (((peek().t == "NEWLINE") or isOp("=")) or isOp(")")) or isOp(":"):
+                    if peek().t == "NEWLINE" or isOp("=") or isOp(")") or isOp(":"):
                         break
                     items.push(expr())
                 return {"t": "tuple", "items": items, "line": e.line}
@@ -456,17 +455,17 @@ def _cbrul4_1(root):
             cfor ; ; :
                 var t = peek()
                 var op = None
-                if (t.t == "OP") and (["==", "!=", "<", ">", "<=", ">="].indexOf(t.v) >= 0):
+                if t.t == "OP" and ["==", "!=", "<", ">", "<=", ">="].indexOf(t.v) >= 0:
                     op = t.v
                     next()
-                elif ((t.t == "KW") and (t.v == "in")) and (not noIn):
+                elif t.t == "KW" and t.v == "in" and not noIn:
                     op = "in"
                     next()
-                elif ((((t.t == "KW") and (t.v == "not")) and (toks[p + 1].t == "KW")) and (toks[p + 1].v == "in")) and (not noIn):
+                elif t.t == "KW" and t.v == "not" and toks[p + 1].t == "KW" and toks[p + 1].v == "in" and not noIn:
                     next()
                     next()
                     op = "not in"
-                elif (t.t == "KW") and (t.v == "is"):
+                elif t.t == "KW" and t.v == "is":
                     next()
                     op = "is not" if acceptKw("not") else "is"
                 if not op:
@@ -482,7 +481,7 @@ def _cbrul4_1(root):
             return l
         def term():
             l = unary()
-            while ((isOp("*") or isOp("/")) or isOp("//")) or isOp("%"):
+            while isOp("*") or isOp("/") or isOp("//") or isOp("%"):
                 var op = next().v
                 l = {"t": "bin", "op": op, "a": l, "b": unary(), "line": l.line}
             return l
@@ -503,7 +502,7 @@ def _cbrul4_1(root):
             while not isOp(")"):
                 if acceptOp("*"):
                     list.push({"t": "spread", "v": expr()})
-                elif ((peek().t == "NAME") and (toks[p + 1].t == "OP")) and (toks[p + 1].v == "="):
+                elif peek().t == "NAME" and toks[p + 1].t == "OP" and toks[p + 1].v == "=":
                     var k = next().v
                     next()
                     kws.push({"k": k, "v": expr()})
@@ -535,7 +534,7 @@ def _cbrul4_1(root):
                     if isOp(":"):
                         sl = True
                         next()
-                        if (not isOp("]")) and (not isOp(":")):
+                        if not isOp("]") and not isOp(":"):
                             hi = expr()
                         if acceptOp(":"):
                             if not isOp("]"):
@@ -545,7 +544,7 @@ def _cbrul4_1(root):
                 elif isOp("."):
                     next()
                     var nm = next()
-                    if (nm.t != "NAME") and (nm.t != "KW"):
+                    if nm.t != "NAME" and nm.t != "KW":
                         err("I expected a name after the dot")
                     e = {"t": "attr", "o": e, "n": nm.v, "line": nm.line}
                 else:
@@ -571,11 +570,11 @@ def _cbrul4_1(root):
             lit = ""
             while i < s.length:
                 var c = s[i]
-                if (c == "{") and (s[i + 1] == "{"):
+                if c == "{" and s[i + 1] == "{":
                     lit += "{"
                     i += 2
                     continue
-                if (c == "}") and (s[i + 1] == "}"):
+                if c == "}" and s[i + 1] == "}":
                     lit += "}"
                     i += 2
                     continue
@@ -586,12 +585,12 @@ def _cbrul4_1(root):
                     var d = 1
                     var j = i + 1
                     var inq = ""
-                    while (j < s.length) and (d > 0):
+                    while j < s.length and d > 0:
                         var cj = s[j]
                         if inq:
                             if cj == inq:
                                 inq = ""
-                        elif (cj == "\"") or (cj == "'"):
+                        elif cj == "\"" or cj == "'":
                             inq = cj
                         elif cj == "{":
                             d += 1
@@ -601,19 +600,19 @@ def _cbrul4_1(root):
                     var inner = s.slice(i + 1, j - 1)
                     var spec = ""
                     var conv = ""
-                    var m = regex("^(.*?)(?:!([rs]))?(?::([^:}]*))?$", "").exec(inner)
+                    var m = regex(r"^(.*?)(?:!([rs]))?(?::([^:}]*))?$", "").exec(inner)
                     # keep a colon that belongs to the expression (a dict, a lambda or a slice) by only taking the last :spec when it looks like a format spec
                     var expSrc = inner
-                    var sm = regex(":([<>^]?[0-9]*\\.?[0-9]*[a-z%]?)$", "").exec(inner)
-                    if (sm and (not regex("[\\[({]", "").test(inner.slice(inner.lastIndexOf(":"))))) and (inner.indexOf("lambda") < 0):
+                    var sm = regex(r":([<>^]?[0-9]*\.?[0-9]*[a-z%]?)$", "").exec(inner)
+                    if sm and not regex(r"[\[({]", "").test(inner.slice(inner.lastIndexOf(":"))) and inner.indexOf("lambda") < 0:
                         spec = sm[1]
                         expSrc = inner.slice(0, sm.index)
-                    var cm = regex("!([rs])$", "").exec(expSrc)
+                    var cm = regex(r"!([rs])$", "").exec(expSrc)
                     if cm:
                         conv = cm[1]
                         expSrc = expSrc.slice(0, cm.index)
-                    var sub = parse(("(" + expSrc) + ")\n")
-                    if (sub.length != 1) or (sub[0].t != "expr"):
+                    var sub = parse("(" + expSrc + ")\n")
+                    if sub.length != 1 or sub[0].t != "expr":
                         raise new PSError("That f-string part is not an expression", line)
                     parts.push({"e": sub[0].v, "spec": spec, "conv": conv})
                     i = j
@@ -642,7 +641,7 @@ def _cbrul4_1(root):
                     return {"t": "num", "v": True, "line": line}
                 if t.v == "False":
                     return {"t": "num", "v": False, "line": line}
-            if (t.t == "NAME") or (t.t == "KW"):
+            if t.t == "NAME" or t.t == "KW":
                 # handled above or error below
                 pass
             if t.t == "OP":
@@ -700,10 +699,10 @@ def _cbrul4_1(root):
                         eatOp("}")
                         return {"t": "dict", "pairs": pairs, "line": line}
                     err("Dictionaries need \"key: value\" pairs")
-            if (t.t == "KW") and (t.v == "None"):
+            if t.t == "KW" and t.v == "None":
                 return {"t": "none", "line": line}
             p -= 1
-            err(("I did not expect " + ("the end of the line" if (t.t == "NEWLINE") else ("the end of the script" if (t.t == "EOF") else (("\"" + (t.t if (t.v == undefined) else t.v)) + "\"")))) + " here")
+            err("I did not expect " + ("the end of the line" if t.t == "NEWLINE" else ("the end of the script" if t.t == "EOF" else "\"" + (t.t if t.v == undefined else t.v) + "\"")) + " here")
         out = []
         while peek().t != "EOF":
             if peek().t == "NEWLINE":
@@ -713,73 +712,73 @@ def _cbrul4_1(root):
         return out
     # None is a name in Python: treat it like a keyword-free literal
     origTokenize = tokenize
-    def _cbrul4_16(s):
-        def _cbrul4_17(t):
-            if (t.t == "NAME") and (t.v == "None"):
+    def fn_s(s):
+        def map_t(t):
+            if t.t == "NAME" and t.v == "None":
                 return {"t": "KW", "v": "None", "line": t.line}
-            if (t.t == "NAME") and ((t.v == "True") or (t.v == "False")):
+            if t.t == "NAME" and (t.v == "True" or t.v == "False"):
                 return {"t": "KW", "v": t.v, "line": t.line}
             return t
-        return origTokenize(s).map(_cbrul4_17)
-    tokenize = _cbrul4_16
+        return origTokenize(s).map(map_t)
+    tokenize = fn_s
     # ================= the interpreter =================
     BLOCKED = {"constructor": 1, "__proto__": 1, "prototype": 1, "__defineGetter__": 1, "__defineSetter__": 1, "__lookupGetter__": 1, "__lookupSetter__": 1, "hasOwnProperty": 1, "toString": 1, "valueOf": 1, "isPrototypeOf": 1, "propertyIsEnumerable": 1, "toLocaleString": 1}
-    def _cbrul4_18(o):
-        return (((o is not null) and ((typeof(o)) == "object")) and (not Array.isArray(o))) and (Object.getPrototypeOf(o) is null)
-    isDict = _cbrul4_18
-    def _cbrul4_19():
+    def fn_o(o):
+        return o is not null and typeof(o) == "object" and not Array.isArray(o) and Object.getPrototypeOf(o) is null
+    isDict = fn_o
+    def fn_6():
         return Object.create(None)
-    newDict = _cbrul4_19
-    def _cbrul4_20(v):
-        return "NoneType" if ((v is null) or (v == undefined)) else ("bool" if ((typeof(v)) == "boolean") else (("int" if Number.isInteger(v) else "float") if ((typeof(v)) == "number") else ("str" if ((typeof(v)) == "string") else ("list" if Array.isArray(v) else ("function" if ((typeof(v)) == "function") else ("dict" if isDict(v) else "object"))))))
-    typeName = _cbrul4_20
-    def _cbrul4_21(v):
-        if ((((v is null) or (v == undefined)) or (v == False)) or (v == 0)) or (v == ""):
+    newDict = fn_6
+    def fn_v_7(v):
+        return "NoneType" if v is null or v == undefined else ("bool" if typeof(v) == "boolean" else (("int" if Number.isInteger(v) else "float") if typeof(v) == "number" else ("str" if typeof(v) == "string" else ("list" if Array.isArray(v) else ("function" if typeof(v) == "function" else ("dict" if isDict(v) else "object"))))))
+    typeName = fn_v_7
+    def fn_v_8(v):
+        if v is null or v == undefined or v == False or v == 0 or v == "":
             return False
         if Array.isArray(v):
             return v.length > 0
         if isDict(v):
             return Object.keys(v).length > 0
         return True
-    truthy = _cbrul4_21
+    truthy = fn_v_8
     def repr(v):
-        if (v is null) or (v == undefined):
+        if v is null or v == undefined:
             return "None"
         if v == True:
             return "True"
         if v == False:
             return "False"
-        if (typeof(v)) == "string":
-            return ("'" + v.replace(regex("\\\\", "g"), "\\\\").replace(regex("'", "g"), "\\'").replace(regex("\\n", "g"), "\\n")) + "'"
-        if (typeof(v)) == "number":
+        if typeof(v) == "string":
+            return "'" + v.replace(regex("\\\\", "g"), "\\\\").replace(regex(r"'", "g"), "\\'").replace(regex(r"\n", "g"), "\\n") + "'"
+        if typeof(v) == "number":
             return fmtNum(v)
         if Array.isArray(v):
-            return ("[" + v.map(repr).join(", ")) + "]"
-        if (typeof(v)) == "function":
-            return ("<function " + (v.psName or "builtin")) + ">"
-        if (typeof(v)) == "object":
+            return "[" + v.map(repr).join(", ") + "]"
+        if typeof(v) == "function":
+            return "<function " + (v.psName or "builtin") + ">"
+        if typeof(v) == "object":
             var ks = Object.keys(v)
-            def _cbrul4_22(k):
-                return (repr(k) + ": ") + repr(v[k])
-            return ("{" + ks.map(_cbrul4_22).join(", ")) + "}"
+            def map_k(k):
+                return repr(k) + ": " + repr(v[k])
+            return "{" + ks.map(map_k).join(", ") + "}"
         return String(v)
     def fmtNum(n):
         if not isFinite(n):
-            return "nan" if (n != n) else ("inf" if (n > 0) else "-inf")
+            return "nan" if n != n else ("inf" if n > 0 else "-inf")
         if Number.isInteger(n):
             return String(n)
         s = String(n)
         return s
     def str(v):
-        if (typeof(v)) == "string":
+        if typeof(v) == "string":
             return v
-        if (v is null) or (v == undefined):
+        if v is null or v == undefined:
             return "None"
         if v == True:
             return "True"
         if v == False:
             return "False"
-        if (typeof(v)) == "number":
+        if typeof(v) == "number":
             return fmtNum(v)
         return repr(v)
     def eq(a, b):
@@ -791,9 +790,9 @@ def _cbrul4_1(root):
             b = None
         if a == b:
             return True
-        if ((typeof(a)) == "boolean") and ((typeof(b)) == "number"):
+        if typeof(a) == "boolean" and typeof(b) == "number":
             return (1 if a else 0) == b
-        if ((typeof(b)) == "boolean") and ((typeof(a)) == "number"):
+        if typeof(b) == "boolean" and typeof(a) == "number":
             return (1 if b else 0) == a
         if Array.isArray(a) and Array.isArray(b):
             if a.length != b.length:
@@ -802,7 +801,7 @@ def _cbrul4_1(root):
                 if not eq(a[i], b[i]):
                     return False
             return True
-        if ((((a and b) and ((typeof(a)) == "object")) and ((typeof(b)) == "object")) and (not Array.isArray(a))) and (not Array.isArray(b)):
+        if a and b and typeof(a) == "object" and typeof(b) == "object" and not Array.isArray(a) and not Array.isArray(b):
             var ka = Object.keys(a)
             var kb = Object.keys(b)
             if ka.length != kb.length:
@@ -813,77 +812,78 @@ def _cbrul4_1(root):
             return True
         return False
     def cmp(a, b, line):
-        if (typeof(a)) == "boolean":
+        if typeof(a) == "boolean":
             a = 1 if a else 0
-        if (typeof(b)) == "boolean":
+        if typeof(b) == "boolean":
             b = 1 if b else 0
-        if ((typeof(a)) == "number") and ((typeof(b)) == "number"):
-            return (-1) if (a < b) else (1 if (a > b) else 0)
-        if ((typeof(a)) == "string") and ((typeof(b)) == "string"):
-            return (-1) if (a < b) else (1 if (a > b) else 0)
+        if typeof(a) == "number" and typeof(b) == "number":
+            return -1 if a < b else (1 if a > b else 0)
+        if typeof(a) == "string" and typeof(b) == "string":
+            return -1 if a < b else (1 if a > b else 0)
         if Array.isArray(a) and Array.isArray(b):
             cfor var i = 0; i < Math.min(a.length, b.length); i += 1:
                 var c = cmp(a[i], b[i], line)
                 if c:
                     return c
             return a.length - b.length
-        raise new PSError((("I cannot compare " + typeName(a)) + " with ") + typeName(b), line)
+        raise new PSError("I cannot compare " + typeName(a) + " with " + typeName(b), line)
     def Scope(parent):
         this.vars = Object.create(None)
         this.parent = parent or None
         this.globals = None
-    def _cbrul4_23(n):
+    def fn_n(n):
         cfor var s = this; s; s = s.parent:
             if n in s.vars:
                 return s
         return None
-    Scope.prototype.lookup = _cbrul4_23
+    Scope.prototype.lookup = fn_n
     def run(src, globals, opts):
         opts = opts or {}
-        def _cbrul4_24():
+        def fn_7():
             pass
         ast = parse(src)
         steps = 0
         MAX = opts.maxSteps or 4000000
         depth = 0
         MAXD = 150
-        out = opts.print or (_cbrul4_24)
+        out = opts.print or (fn_7)
         root0 = new Scope(None)
         B = builtins()
         var name
         js(r"""for (name in B) root0.vars[name] = B[name];""")
         js(r"""for (name in (globals || {})) root0.vars[name] = globals[name];""")
-        def _cbrul4_25(line):
-            js(r"""if (++steps > MAX) throw new PSError('The script ran for too long and was stopped (a loop that never ends?)', line);""")
-        tick = _cbrul4_25
+        def fn_line(line):
+            if (++steps) > MAX:
+                raise new PSError("The script ran for too long and was stopped (a loop that never ends?)", line)
+        tick = fn_line
         RET = {"k": "ret"}
         BRK = {"k": "brk"}
         CNT = {"k": "cnt"}
         def builtins():
             b = {}
-            def _cbrul4_26(v, line):
+            def fn_v_9(v, line):
                 if Array.isArray(v):
                     return v
-                if (typeof(v)) == "string":
+                if typeof(v) == "string":
                     return Array.from(v)
                 if isDict(v):
                     return Object.keys(v)
-                if v and ((typeof(v)) == "object"):
+                if v and typeof(v) == "object":
                     return Object.keys(v)
                 raise new PSError(typeName(v) + " is not something you can loop over", line)
-            iter = _cbrul4_26
-            def _cbrul4_27():
+            iter = fn_v_9
+            def fn_8():
                 out(Array.prototype.map.call(arguments, str).join(" "))
                 return None
-            b.print = _cbrul4_27
-            def _cbrul4_28(v):
-                if ((typeof(v)) == "string") or Array.isArray(v):
+            b.print = fn_8
+            def fn_v_10(v):
+                if typeof(v) == "string" or Array.isArray(v):
                     return v.length
-                if v and ((typeof(v)) == "object"):
+                if v and typeof(v) == "object":
                     return Object.keys(v).length
                 raise new PSError("len() needs a string, list or dict")
-            b.len = _cbrul4_28
-            def _cbrul4_29(a, bb, c):
+            b.len = fn_v_10
+            def fn_a(a, bb, c):
                 s = 0
                 var e
                 st = 1
@@ -906,155 +906,155 @@ def _cbrul4_1(root):
                     cfor var j = s; j > e; j += st:
                         r.push(j)
                 return r
-            b.range = _cbrul4_29
-            def _cbrul4_30(v):
-                return "" if (v == undefined) else str(v)
-            b.str = _cbrul4_30
+            b.range = fn_a
+            def fn_v_11(v):
+                return "" if v == undefined else str(v)
+            b.str = fn_v_11
             b.repr = repr
-            def _cbrul4_31(v, base):
-                if (typeof(v)) == "string":
+            def fn_v_12(v, base):
+                if typeof(v) == "string":
                     var n = parseInt(v.trim(), base or 10)
                     if isNaN(n):
-                        raise new PSError(("int() cannot read \"" + v) + "\"")
+                        raise new PSError("int() cannot read \"" + v + "\"")
                     return n
-                if (typeof(v)) == "boolean":
+                if typeof(v) == "boolean":
                     return 1 if v else 0
                 if v == undefined:
                     return 0
-                if (typeof(v)) != "number":
+                if typeof(v) != "number":
                     raise new PSError("int() needs a number or a string")
-                return Math.ceil(v) if (v < 0) else Math.floor(v)
-            b.int = _cbrul4_31
-            def _cbrul4_32(v):
-                if (typeof(v)) == "string":
+                return Math.ceil(v) if v < 0 else Math.floor(v)
+            b.int = fn_v_12
+            def fn_v_13(v):
+                if typeof(v) == "string":
                     var n = parseFloat(v.trim())
                     if isNaN(n):
-                        raise new PSError(("float() cannot read \"" + v) + "\"")
+                        raise new PSError("float() cannot read \"" + v + "\"")
                     return n
                 if v == undefined:
                     return 0
                 return +v
-            b.float = _cbrul4_32
-            def _cbrul4_33(v):
+            b.float = fn_v_13
+            def fn_v_14(v):
                 return truthy(v)
-            b.bool = _cbrul4_33
-            def _cbrul4_34(v):
-                return [] if (v == undefined) else iter(v).slice()
-            b.list = _cbrul4_34
+            b.bool = fn_v_14
+            def fn_v_15(v):
+                return [] if v == undefined else iter(v).slice()
+            b.list = fn_v_15
             b.tuple = b.list
-            def _cbrul4_35(v):
+            def fn_v_16(v):
                 d = newDict()
                 if v:
                     if Array.isArray(v):
-                        def _cbrul4_36(p):
+                        def each_p(p):
                             d[p[0]] = p[1]
-                        v.forEach(_cbrul4_36)
+                        v.forEach(each_p)
                     else:
-                        def _cbrul4_37(k):
+                        def each_k(k):
                             d[k] = v[k]
-                        Object.keys(v).forEach(_cbrul4_37)
+                        Object.keys(v).forEach(each_k)
                 return d
-            b.dict = _cbrul4_35
-            def _cbrul4_38(v, s):
-                t = 0 if (s == undefined) else s
-                def _cbrul4_39(x):
+            b.dict = fn_v_16
+            def fn_v_17(v, s):
+                t = 0 if s == undefined else s
+                def each_x(x):
                     t += x
-                iter(v).forEach(_cbrul4_39)
+                iter(v).forEach(each_x)
                 return t
-            b.sum = _cbrul4_38
-            def _cbrul4_40(name, sign):
-                def _cbrul4_41():
+            b.sum = fn_v_17
+            def fn_name(name, sign):
+                def fn_9():
                     a = arguments
-                    list = iter(a[0]) if (a.length == 1) else Array.prototype.slice.call(a)
+                    list = iter(a[0]) if a.length == 1 else Array.prototype.slice.call(a)
                     kw = None
-                    if ((((list.length and list[list.length - 1]) and ((typeof(list[list.length - 1])) == "object")) and (not Array.isArray(list[list.length - 1]))) and (Object.getPrototypeOf(list[list.length - 1]) == Object.prototype)) and (a.length > 1):
+                    if list.length and list[list.length - 1] and typeof(list[list.length - 1]) == "object" and not Array.isArray(list[list.length - 1]) and Object.getPrototypeOf(list[list.length - 1]) == Object.prototype and a.length > 1:
                         kw = list.pop()
                     if not list.length:
                         raise new PSError(name + "() needs something to look at")
-                    key = kw.key if (kw and kw.key) else None
+                    key = kw.key if kw and kw.key else None
                     best = list[0]
                     bk = key(best) if key else best
                     cfor var i = 1; i < list.length; i += 1:
                         var k = key(list[i]) if key else list[i]
-                        if (cmp(k, bk) * sign) > 0:
+                        if cmp(k, bk) * sign > 0:
                             best = list[i]
                             bk = k
                     return best
-                return _cbrul4_41
-            pick = _cbrul4_40
+                return fn_9
+            pick = fn_name
             b.min = pick("min", -1)
             b.max = pick("max", 1)
             b.abs = Math.abs
-            def _cbrul4_42(v, nd):
+            def fn_v_18(v, nd):
                 if not nd:
                     return Math.round(v)
                 f = Math.pow(10, nd)
                 return Math.round(v * f) / f
-            b.round = _cbrul4_42
-            def _cbrul4_43(v, kw):
+            b.round = fn_v_18
+            def fn_v_19(v, kw):
                 l = iter(v).slice()
                 return sortList(l, kw)
-            b.sorted = _cbrul4_43
-            def _cbrul4_44(v):
+            b.sorted = fn_v_19
+            def fn_v_20(v):
                 return iter(v).slice().reverse()
-            b.reversed = _cbrul4_44
-            def _cbrul4_45(v, s):
-                def _cbrul4_46(x, i):
+            b.reversed = fn_v_20
+            def fn_v_21(v, s):
+                def map_x(x, i):
                     return [i + (s or 0), x]
-                return iter(v).map(_cbrul4_46)
-            b.enumerate = _cbrul4_45
-            def _cbrul4_47():
-                def _cbrul4_48(x):
+                return iter(v).map(map_x)
+            b.enumerate = fn_v_21
+            def fn_10():
+                def call_fn_x(x):
                     return iter(x)
-                def _cbrul4_49(l):
+                def map_l(l):
                     return l.length
-                ls = Array.prototype.map.call(arguments, _cbrul4_48)
-                n = Math.min.apply(None, ls.map(_cbrul4_49))
+                ls = Array.prototype.map.call(arguments, call_fn_x)
+                n = Math.min.apply(None, ls.map(map_l))
                 r = []
                 cfor var i = 0; i < n; i += 1:
-                    def _cbrul4_50(l):
+                    def map_l_2(l):
                         return l[i]
-                    r.push(ls.map(_cbrul4_50))
+                    r.push(ls.map(map_l_2))
                 return r
-            b.zip = _cbrul4_47
-            def _cbrul4_51(f, v):
-                def _cbrul4_52(x):
+            b.zip = fn_10
+            def fn_f(f, v):
+                def map_x_2(x):
                     return f(x)
-                return iter(v).map(_cbrul4_52)
-            b.map = _cbrul4_51
-            def _cbrul4_53(f, v):
-                def _cbrul4_54(x):
+                return iter(v).map(map_x_2)
+            b.map = fn_f
+            def fn_f_2(f, v):
+                def keep_x(x):
                     return truthy(f(x)) if f else truthy(x)
-                return iter(v).filter(_cbrul4_54)
-            b.filter = _cbrul4_53
-            def _cbrul4_55(v):
+                return iter(v).filter(keep_x)
+            b.filter = fn_f_2
+            def fn_v_22(v):
                 return iter(v).some(truthy)
-            b.any = _cbrul4_55
-            def _cbrul4_56(v):
+            b.any = fn_v_22
+            def fn_v_23(v):
                 return iter(v).every(truthy)
-            b.all = _cbrul4_56
+            b.all = fn_v_23
             b.type = typeName
-            def _cbrul4_57(n):
+            def fn_n_2(n):
                 return String.fromCharCode(n)
-            b.chr = _cbrul4_57
-            def _cbrul4_58(s):
+            b.chr = fn_n_2
+            def fn_s_2(s):
                 return String(s).charCodeAt(0)
-            b.ord = _cbrul4_58
-            def _cbrul4_59(v, t):
+            b.ord = fn_s_2
+            def fn_v_24(v, t):
                 tn = typeName(v)
-                def _cbrul4_60(x):
+                def map_x_3(x):
                     return x and x.psName
-                names = (t if Array.isArray(t) else [t]).map(_cbrul4_60)
-                return (names.indexOf(tn) >= 0) or ((tn == "int") and (names.indexOf("float") >= 0))
-            b.isinstance = _cbrul4_59
-            def _cbrul4_61(n):
+                names = (t if Array.isArray(t) else [t]).map(map_x_3)
+                return names.indexOf(tn) >= 0 or tn == "int" and names.indexOf("float") >= 0
+            b.isinstance = fn_v_24
+            def each_n(n):
                 b[n].psName = n
-            ["str", "int", "float", "bool", "list", "dict"].forEach(_cbrul4_61)
-            def _cbrul4_62(m):
+            ["str", "int", "float", "bool", "list", "dict"].forEach(each_n)
+            def fn_m_2(m):
                 e = newDict()
-                e.message = "" if (m == undefined) else str(m)
+                e.message = "" if m == undefined else str(m)
                 return e
-            b.Exception = _cbrul4_62
+            b.Exception = fn_m_2
             b.sqrt = Math.sqrt
             b.sin = Math.sin
             b.cos = Math.cos
@@ -1065,320 +1065,319 @@ def _cbrul4_1(root):
             b.pow = Math.pow
             b.log = Math.log
             b.exp = Math.exp
-            def _cbrul4_63(d):
-                return (d * Math.PI) / 180
-            b.radians = _cbrul4_63
-            def _cbrul4_64(r):
-                return (r * 180) / Math.PI
-            b.degrees = _cbrul4_64
+            def fn_d(d):
+                return d * Math.PI / 180
+            b.radians = fn_d
+            def fn_r(r):
+                return r * 180 / Math.PI
+            b.degrees = fn_r
             b.pi = Math.PI
             b.e = Math.E
             b.random = Math.random
-            def _cbrul4_65(a, c):
-                return a + Math.floor(Math.random() * ((c - a) + 1))
-            b.randint = _cbrul4_65
-            def _cbrul4_66(a, c):
-                return a + (Math.random() * (c - a))
-            b.uniform = _cbrul4_66
-            def _cbrul4_67(l):
+            def fn_a_2(a, c):
+                return a + Math.floor(Math.random() * (c - a + 1))
+            b.randint = fn_a_2
+            def fn_a_3(a, c):
+                return a + Math.random() * (c - a)
+            b.uniform = fn_a_3
+            def fn_l(l):
                 return l[Math.floor(Math.random() * l.length)]
-            b.choice = _cbrul4_67
-            def _cbrul4_68(l):
+            b.choice = fn_l
+            def fn_l_2(l):
                 cfor var i = l.length - 1; i > 0; i -= 1:
                     var j = Math.floor(Math.random() * (i + 1))
                     var t = l[i]
                     l[i] = l[j]
                     l[j] = t
                 return l
-            b.shuffle = _cbrul4_68
-            def _cbrul4_69(v, lo, hi):
+            b.shuffle = fn_l_2
+            def fn_v_25(v, lo, hi):
                 return Math.max(lo, Math.min(hi, v))
-            b.clamp = _cbrul4_69
+            b.clamp = fn_v_25
             return b
         def sortList(l, kw):
-            key = kw.key if (kw and kw.key) else None
+            key = kw.key if kw and kw.key else None
             rev = kw and truthy(kw.reverse)
-            def _cbrul4_70(v, i):
+            def map_v(v, i):
                 return {"v": v, "k": key(v) if key else v, "i": i}
-            dec = l.map(_cbrul4_70)
-            def _cbrul4_71(a, c):
+            dec = l.map(map_v)
+            def compare_a(a, c):
                 r = cmp(a.k, c.k)
-                return ((-r) if rev else r) or (a.i - c.i)
-            dec.sort(_cbrul4_71)
+                return (-r if rev else r) or a.i - c.i
+            dec.sort(compare_a)
             cfor var i = 0; i < l.length; i += 1:
                 l[i] = dec[i].v
             return l
-        def _cbrul4_72(s):
+        def fn_s_3(s):
             return s.toUpperCase()
-        def _cbrul4_73(s):
+        def fn_s_4(s):
             return s.toLowerCase()
-        def _cbrul4_74(s, c):
-            return s.replace(new RegExp(((("^[" + esc(c)) + "]+|[") + esc(c)) + "]+$", "g"), "") if c else s.trim()
-        def _cbrul4_75(s):
-            return s.replace(regex("^\\s+", ""), "")
-        def _cbrul4_76(s):
-            return s.replace(regex("\\s+$", ""), "")
-        def _cbrul4_77(s, sep, mx):
-            if (sep == undefined) or (sep is null):
-                def _cbrul4_78(x):
+        def fn_s_5(s, c):
+            return s.replace(new RegExp("^[" + esc(c) + "]+|[" + esc(c) + "]+$", "g"), "") if c else s.trim()
+        def fn_s_6(s):
+            return s.replace(regex(r"^\s+", ""), "")
+        def fn_s_7(s):
+            return s.replace(regex(r"\s+$", ""), "")
+        def fn_s_8(s, sep, mx):
+            if sep == undefined or sep is null:
+                def keep_x_2(x):
                     return x != ""
-                return s.split(regex("\\s+", "")).filter(_cbrul4_78)
+                return s.split(regex(r"\s+", "")).filter(keep_x_2)
             parts = s.split(sep)
-            if (mx >= 0) and (parts.length > (mx + 1)):
+            if mx >= 0 and parts.length > mx + 1:
                 parts = parts.slice(0, mx).concat([parts.slice(mx).join(sep)])
             return parts
-        def _cbrul4_79(s, l):
-            def _cbrul4_80(x):
-                if (typeof(x)) != "string":
+        def fn_s_9(s, l):
+            def map_x_4(x):
+                if typeof(x) != "string":
                     raise new PSError("join() needs strings (use str() first)")
                 return x
-            return l.map(_cbrul4_80).join(s)
-        def _cbrul4_81(s, a, b):
+            return l.map(map_x_4).join(s)
+        def fn_s_10(s, a, b):
             return s.split(a).join(b)
-        def _cbrul4_82(s, p):
-            def _cbrul4_83(x):
+        def fn_s_11(s, p):
+            def any_x(x):
                 return s.startsWith(x)
-            return p.some(_cbrul4_83) if Array.isArray(p) else s.startsWith(p)
-        def _cbrul4_84(s, p):
-            def _cbrul4_85(x):
+            return p.some(any_x) if Array.isArray(p) else s.startsWith(p)
+        def fn_s_12(s, p):
+            def any_x_2(x):
                 return s.endsWith(x)
-            return p.some(_cbrul4_85) if Array.isArray(p) else s.endsWith(p)
-        def _cbrul4_86(s, x, st):
+            return p.some(any_x_2) if Array.isArray(p) else s.endsWith(p)
+        def fn_s_13(s, x, st):
             return s.indexOf(x, st or 0)
-        def _cbrul4_87(s, x):
+        def fn_s_14(s, x):
             i = s.indexOf(x)
             if i < 0:
                 raise new PSError("That text was not found")
             return i
-        def _cbrul4_88(s, x):
-            return (s.length + 1) if (x == "") else (s.split(x).length - 1)
-        def _cbrul4_89(s):
-            def _cbrul4_90(w):
+        def fn_s_15(s, x):
+            return s.length + 1 if x == "" else s.split(x).length - 1
+        def fn_s_16(s):
+            def replace_w(w):
                 return w[0].toUpperCase() + w.slice(1).toLowerCase()
-            return s.replace(regex("\\w\\S*", "g"), _cbrul4_90)
-        def _cbrul4_91(s):
-            return (s[0].toUpperCase() + s.slice(1).toLowerCase()) if s else s
-        def _cbrul4_92(s):
-            def _cbrul4_93(c):
-                return c.toLowerCase() if (c == c.toUpperCase()) else c.toUpperCase()
-            return Array.from(s).map(_cbrul4_93).join("")
-        def _cbrul4_94(s):
-            return regex("^\\d+$", "").test(s)
-        def _cbrul4_95(s):
-            return regex("^[A-Za-zÀ-￿]+$", "").test(s)
-        def _cbrul4_96(s):
-            return regex("^[A-Za-z0-9À-￿]+$", "").test(s)
-        def _cbrul4_97(s):
-            return regex("^\\s+$", "").test(s)
-        def _cbrul4_98(s):
-            return (s != s.toLowerCase()) and (s == s.toUpperCase())
-        def _cbrul4_99(s):
-            return (s != s.toUpperCase()) and (s == s.toLowerCase())
-        def _cbrul4_100(s):
-            return s.split(regex("\\r?\\n", ""))
-        def _cbrul4_101(s, n):
+            return s.replace(regex(r"\w\S*", "g"), replace_w)
+        def fn_s_17(s):
+            return s[0].toUpperCase() + s.slice(1).toLowerCase() if s else s
+        def fn_s_18(s):
+            def map_c(c):
+                return c.toLowerCase() if c == c.toUpperCase() else c.toUpperCase()
+            return Array.from(s).map(map_c).join("")
+        def fn_s_19(s):
+            return regex(r"^\d+$", "").test(s)
+        def fn_s_20(s):
+            return regex(r"^[A-Za-zÀ-￿]+$", "").test(s)
+        def fn_s_21(s):
+            return regex(r"^[A-Za-z0-9À-￿]+$", "").test(s)
+        def fn_s_22(s):
+            return regex(r"^\s+$", "").test(s)
+        def fn_s_23(s):
+            return s != s.toLowerCase() and s == s.toUpperCase()
+        def fn_s_24(s):
+            return s != s.toUpperCase() and s == s.toLowerCase()
+        def fn_s_25(s):
+            return s.split(regex(r"\r?\n", ""))
+        def fn_s_26(s, n):
             while s.length < n:
                 s = "0" + s
             return s
-        def _cbrul4_102(s, n, c):
+        def fn_s_27(s, n, c):
             while s.length < n:
                 s += c or " "
             return s
-        def _cbrul4_103(s, n, c):
+        def fn_s_28(s, n, c):
             while s.length < n:
                 s = (c or " ") + s
             return s
-        def _cbrul4_104(s, n, c):
+        def fn_s_29(s, n, c):
             l = True
             while s.length < n:
-                s = (s + (c or " ")) if l else ((c or " ") + s)
+                s = s + (c or " ") if l else (c or " ") + s
                 l = not l
             return s
-        def _cbrul4_105(s):
+        def fn_s_30(s):
             a = Array.prototype.slice.call(arguments, 1)
-            kw = a.pop() if (((a.length and a[a.length - 1]) and ((typeof(a[a.length - 1])) == "object")) and (not Array.isArray(a[a.length - 1]))) else {}
+            kw = a.pop() if a.length and a[a.length - 1] and typeof(a[a.length - 1]) == "object" and not Array.isArray(a[a.length - 1]) else {}
             i = 0
-            def _cbrul4_106(m, k):
-                js(r"""var v = k === '' ? a[i++] : /^\d+$/.test(k) ? a[+k] : kw[k];""")
-                declare v
+            def replace_m(m, k):
+                v = a[(i++)] if k == "" else (a[+k] if regex(r"^\d+$", "").test(k) else kw[k])
                 return str(v)
-            return s.replace(regex("\\{([^{}]*)\\}", "g"), _cbrul4_106)
-        def _cbrul4_107(s, p):
+            return s.replace(regex(r"\{([^{}]*)\}", "g"), replace_m)
+        def fn_s_31(s, p):
             return s.slice(p.length) if s.startsWith(p) else s
-        def _cbrul4_108(s, p):
-            return s.slice(0, -p.length) if (p and s.endsWith(p)) else s
-        STR = {"upper": _cbrul4_72, "lower": _cbrul4_73, "strip": _cbrul4_74, "lstrip": _cbrul4_75, "rstrip": _cbrul4_76, "split": _cbrul4_77, "join": _cbrul4_79, "replace": _cbrul4_81, "startswith": _cbrul4_82, "endswith": _cbrul4_84, "find": _cbrul4_86, "index": _cbrul4_87, "count": _cbrul4_88, "title": _cbrul4_89, "capitalize": _cbrul4_91, "swapcase": _cbrul4_92, "isdigit": _cbrul4_94, "isalpha": _cbrul4_95, "isalnum": _cbrul4_96, "isspace": _cbrul4_97, "isupper": _cbrul4_98, "islower": _cbrul4_99, "splitlines": _cbrul4_100, "zfill": _cbrul4_101, "ljust": _cbrul4_102, "rjust": _cbrul4_103, "center": _cbrul4_104, "format": _cbrul4_105, "removeprefix": _cbrul4_107, "removesuffix": _cbrul4_108}
-        def _cbrul4_109(l, v):
+        def fn_s_32(s, p):
+            return s.slice(0, -p.length) if p and s.endsWith(p) else s
+        STR = {"upper": fn_s_3, "lower": fn_s_4, "strip": fn_s_5, "lstrip": fn_s_6, "rstrip": fn_s_7, "split": fn_s_8, "join": fn_s_9, "replace": fn_s_10, "startswith": fn_s_11, "endswith": fn_s_12, "find": fn_s_13, "index": fn_s_14, "count": fn_s_15, "title": fn_s_16, "capitalize": fn_s_17, "swapcase": fn_s_18, "isdigit": fn_s_19, "isalpha": fn_s_20, "isalnum": fn_s_21, "isspace": fn_s_22, "isupper": fn_s_23, "islower": fn_s_24, "splitlines": fn_s_25, "zfill": fn_s_26, "ljust": fn_s_27, "rjust": fn_s_28, "center": fn_s_29, "format": fn_s_30, "removeprefix": fn_s_31, "removesuffix": fn_s_32}
+        def fn_l_3(l, v):
             l.push(v)
             return None
-        def _cbrul4_110(l, v):
-            def _cbrul4_111(x):
+        def fn_l_4(l, v):
+            def each_x_2(x):
                 l.push(x)
-            v.forEach(_cbrul4_111)
+            v.forEach(each_x_2)
             return None
-        def _cbrul4_112(l, i, v):
+        def fn_l_5(l, i, v):
             l.splice(i, 0, v)
             return None
-        def _cbrul4_113(l, i):
+        def fn_l_6(l, i):
             if not l.length:
                 raise new PSError("pop from an empty list")
-            return l.pop() if (i == undefined) else l.splice((l.length + i) if (i < 0) else i, 1)[0]
-        def _cbrul4_114(l, v):
+            return l.pop() if i == undefined else l.splice(l.length + i if i < 0 else i, 1)[0]
+        def fn_l_7(l, v):
             cfor var i = 0; i < l.length; i += 1:
                 if eq(l[i], v):
                     l.splice(i, 1)
                     return None
             raise new PSError("That value is not in the list")
-        def _cbrul4_115(l, v):
+        def fn_l_8(l, v):
             cfor var i = 0; i < l.length; i += 1:
                 if eq(l[i], v):
                     return i
             raise new PSError("That value is not in the list")
-        def _cbrul4_116(l, v):
-            def _cbrul4_117(x):
+        def fn_l_9(l, v):
+            def keep_x_3(x):
                 return eq(x, v)
-            return l.filter(_cbrul4_117).length
-        def _cbrul4_118(l, kw):
+            return l.filter(keep_x_3).length
+        def fn_l_10(l, kw):
             sortList(l, kw)
             return None
-        def _cbrul4_119(l):
+        def fn_l_11(l):
             l.reverse()
             return None
-        def _cbrul4_120(l):
+        def fn_l_12(l):
             return l.slice()
-        def _cbrul4_121(l):
+        def fn_l_13(l):
             l.length = 0
             return None
-        LIST = {"append": _cbrul4_109, "extend": _cbrul4_110, "insert": _cbrul4_112, "pop": _cbrul4_113, "remove": _cbrul4_114, "index": _cbrul4_115, "count": _cbrul4_116, "sort": _cbrul4_118, "reverse": _cbrul4_119, "copy": _cbrul4_120, "clear": _cbrul4_121}
-        def _cbrul4_122(d, k, dflt):
-            return d[k] if (k in d) else (None if (dflt == undefined) else dflt)
-        def _cbrul4_123(d):
+        LIST = {"append": fn_l_3, "extend": fn_l_4, "insert": fn_l_5, "pop": fn_l_6, "remove": fn_l_7, "index": fn_l_8, "count": fn_l_9, "sort": fn_l_10, "reverse": fn_l_11, "copy": fn_l_12, "clear": fn_l_13}
+        def fn_d_2(d, k, dflt):
+            return d[k] if k in d else (None if dflt == undefined else dflt)
+        def fn_d_3(d):
             return Object.keys(d)
-        def _cbrul4_124(d):
-            def _cbrul4_125(k):
+        def fn_d_4(d):
+            def map_k_2(k):
                 return d[k]
-            return Object.keys(d).map(_cbrul4_125)
-        def _cbrul4_126(d):
-            def _cbrul4_127(k):
+            return Object.keys(d).map(map_k_2)
+        def fn_d_5(d):
+            def map_k_3(k):
                 return [k, d[k]]
-            return Object.keys(d).map(_cbrul4_127)
-        def _cbrul4_128(d, o):
-            def _cbrul4_129(k):
+            return Object.keys(d).map(map_k_3)
+        def fn_d_6(d, o):
+            def each_k_2(k):
                 d[k] = o[k]
-            Object.keys(o).forEach(_cbrul4_129)
+            Object.keys(o).forEach(each_k_2)
             return None
-        def _cbrul4_130(d, k, dflt):
+        def fn_d_7(d, k, dflt):
             if k in d:
                 var v = d[k]
                 del d[k]
                 return v
             if dflt != undefined:
                 return dflt
-            raise new PSError(("Key " + repr(k)) + " is not in the dict")
-        def _cbrul4_131(d, k, v):
-            if not (k in d):
-                d[k] = None if (v == undefined) else v
+            raise new PSError("Key " + repr(k) + " is not in the dict")
+        def fn_d_8(d, k, v):
+            if not k in d:
+                d[k] = None if v == undefined else v
             return d[k]
-        def _cbrul4_132(d):
+        def fn_d_9(d):
             n = newDict()
-            def _cbrul4_133(k):
+            def each_k_3(k):
                 n[k] = d[k]
-            Object.keys(d).forEach(_cbrul4_133)
+            Object.keys(d).forEach(each_k_3)
             return n
-        def _cbrul4_134(d):
-            def _cbrul4_135(k):
+        def fn_d_10(d):
+            def each_k_4(k):
                 del d[k]
-            Object.keys(d).forEach(_cbrul4_135)
+            Object.keys(d).forEach(each_k_4)
             return None
-        DICT = {"get": _cbrul4_122, "keys": _cbrul4_123, "values": _cbrul4_124, "items": _cbrul4_126, "update": _cbrul4_128, "pop": _cbrul4_130, "setdefault": _cbrul4_131, "copy": _cbrul4_132, "clear": _cbrul4_134}
+        DICT = {"get": fn_d_2, "keys": fn_d_3, "values": fn_d_4, "items": fn_d_5, "update": fn_d_6, "pop": fn_d_7, "setdefault": fn_d_8, "copy": fn_d_9, "clear": fn_d_10}
         def esc(s):
-            return String(s).replace(regex("[\\\\\\]\\[^-]", "g"), "\\$&")
+            return String(s).replace(regex(r"[\\\]\[^-]", "g"), "\\$&")
         # a method call on a built-in value: the value goes first
-        def _cbrul4_136(t, n):
+        def fn_t_2(t, n):
             return Object.prototype.hasOwnProperty.call(t, n)
-        own = _cbrul4_136
+        own = fn_t_2
         def method(o, n, line):
-            if ((typeof(o)) == "string") and own(STR, n):
-                def _cbrul4_137():
+            if typeof(o) == "string" and own(STR, n):
+                def fn_11():
                     return STR[n].apply(None, [o].concat(Array.prototype.slice.call(arguments)))
-                return _cbrul4_137
+                return fn_11
             if Array.isArray(o) and own(LIST, n):
-                def _cbrul4_138():
+                def fn_12():
                     return LIST[n].apply(None, [o].concat(Array.prototype.slice.call(arguments)))
-                return _cbrul4_138
+                return fn_12
             if isDict(o) and own(DICT, n):
-                def _cbrul4_139():
+                def fn_13():
                     return DICT[n].apply(None, [o].concat(Array.prototype.slice.call(arguments)))
-                return _cbrul4_139
+                return fn_13
             return undefined
         def getAttr(o, n, line):
-            if (o is null) or (o == undefined):
-                raise new PSError(("None has no \"" + n) + "\"", line)
+            if o is null or o == undefined:
+                raise new PSError("None has no \"" + n + "\"", line)
             m = method(o, n, line)
             if m:
                 return m
-            if own(BLOCKED, n) or ((n[0] == "_") and (n[1] == "_")):
-                raise new PSError(("\"" + n) + "\" is not allowed", line)
-            if ((typeof(o)) == "object") and (isDict(o) or Object.prototype.hasOwnProperty.call(o, n)):
+            if own(BLOCKED, n) or n[0] == "_" and n[1] == "_":
+                raise new PSError("\"" + n + "\" is not allowed", line)
+            if typeof(o) == "object" and (isDict(o) or Object.prototype.hasOwnProperty.call(o, n)):
                 var v = o[n]
-                if (typeof(v)) == "function":
+                if typeof(v) == "function":
                     return v.bind(o)
-                return None if (v == undefined) else v
-            if ((typeof(o)) == "function") and (n == "psName"):
+                return None if v == undefined else v
+            if typeof(o) == "function" and n == "psName":
                 return o.psName
-            raise new PSError(((typeName(o) + " has no \"") + n) + "\"", line)
+            raise new PSError(typeName(o) + " has no \"" + n + "\"", line)
         def getItem(o, i, line):
-            if Array.isArray(o) or ((typeof(o)) == "string"):
-                if (typeof(i)) != "number":
+            if Array.isArray(o) or typeof(o) == "string":
+                if typeof(i) != "number":
                     raise new PSError("A list or string needs a number as the index", line)
-                var k = (o.length + i) if (i < 0) else i
-                if (k < 0) or (k >= o.length):
-                    raise new PSError(("The index " + i) + " is out of range", line)
+                var k = o.length + i if i < 0 else i
+                if k < 0 or k >= o.length:
+                    raise new PSError("The index " + i + " is out of range", line)
                 return o[k]
-            if o and ((typeof(o)) == "object"):
+            if o and typeof(o) == "object":
                 var key = String(i)
                 if own(BLOCKED, key):
-                    raise new PSError(("\"" + key) + "\" is not allowed", line)
+                    raise new PSError("\"" + key + "\" is not allowed", line)
                 if not (isDict(o) or Object.prototype.hasOwnProperty.call(o, key)):
-                    raise new PSError(("The key " + repr(i)) + " was not found", line)
+                    raise new PSError("The key " + repr(i) + " was not found", line)
                 var v = o[key]
-                return None if (v == undefined) else v
+                return None if v == undefined else v
             raise new PSError(typeName(o) + " cannot be indexed", line)
         def setItem(o, i, v, line):
             if Array.isArray(o):
-                if (typeof(i)) != "number":
+                if typeof(i) != "number":
                     raise new PSError("A list needs a number as the index", line)
-                var k = (o.length + i) if (i < 0) else i
-                if (k < 0) or (k >= o.length):
-                    raise new PSError(("The index " + i) + " is out of range", line)
+                var k = o.length + i if i < 0 else i
+                if k < 0 or k >= o.length:
+                    raise new PSError("The index " + i + " is out of range", line)
                 o[k] = v
                 return
-            if o and ((typeof(o)) == "object"):
+            if o and typeof(o) == "object":
                 var key = String(i)
                 if own(BLOCKED, key):
-                    raise new PSError(("\"" + key) + "\" is not allowed", line)
+                    raise new PSError("\"" + key + "\" is not allowed", line)
                 o[key] = v
                 return
             raise new PSError(typeName(o) + " does not take items", line)
         def binop(op, a, b, line):
             switch op:
                 case "+":
-                    if ((typeof(a)) == "string") and ((typeof(b)) == "string"):
+                    if typeof(a) == "string" and typeof(b) == "string":
                         return a + b
                     if Array.isArray(a) and Array.isArray(b):
                         return a.concat(b)
-                    if (((typeof(a)) == "number") or ((typeof(a)) == "boolean")) and (((typeof(b)) == "number") or ((typeof(b)) == "boolean")):
-                        return (+a) + (+b)
-                    raise new PSError(((("I cannot add " + typeName(a)) + " and ") + typeName(b)) + (" (use str() to turn a number into text)" if (((typeof(a)) == "string") or ((typeof(b)) == "string")) else ""), line)
+                    if (typeof(a) == "number" or typeof(a) == "boolean") and (typeof(b) == "number" or typeof(b) == "boolean"):
+                        return +a + +b
+                    raise new PSError("I cannot add " + typeName(a) + " and " + typeName(b) + (" (use str() to turn a number into text)" if typeof(a) == "string" or typeof(b) == "string" else ""), line)
                 case "-":
                     num(a, b, line)
                     return a - b
                 case "*":
-                    if ((typeof(a)) == "string") and ((typeof(b)) == "number"):
-                        return a.repeat(Math.min(b, 1e6)) if (b > 0) else ""
-                    if ((typeof(b)) == "string") and ((typeof(a)) == "number"):
-                        return b.repeat(Math.min(a, 1e6)) if (a > 0) else ""
-                    if Array.isArray(a) and ((typeof(b)) == "number"):
+                    if typeof(a) == "string" and typeof(b) == "number":
+                        return a.repeat(Math.min(b, 1e6)) if b > 0 else ""
+                    if typeof(b) == "string" and typeof(a) == "number":
+                        return b.repeat(Math.min(a, 1e6)) if a > 0 else ""
+                    if Array.isArray(a) and typeof(b) == "number":
                         var r = []
                         cfor var i = 0; i < b; i += 1:
                             r = r.concat(a)
@@ -1396,81 +1395,81 @@ def _cbrul4_1(root):
                         raise new PSError("You cannot divide by zero", line)
                     return Math.floor(a / b)
                 case "%":
-                    if (typeof(a)) == "string":
-                        return STR.format.apply(None, [a.replace(regex("%[sd]", "g"), "{}")].concat(b if Array.isArray(b) else [b]))
+                    if typeof(a) == "string":
+                        return STR.format.apply(None, [a.replace(regex(r"%[sd]", "g"), "{}")].concat(b if Array.isArray(b) else [b]))
                     num(a, b, line)
                     if not b:
                         raise new PSError("You cannot divide by zero", line)
-                    return ((a % b) + b) % b
+                    return (a % b + b) % b
                 case "**":
                     num(a, b, line)
                     return Math.pow(a, b)
         def num(a, b, line):
-            if (((typeof(a)) != "number") and ((typeof(a)) != "boolean")) or (((typeof(b)) != "number") and ((typeof(b)) != "boolean")):
-                raise new PSError((("I cannot do that with " + typeName(a)) + " and ") + typeName(b), line)
+            if typeof(a) != "number" and typeof(a) != "boolean" or typeof(b) != "number" and typeof(b) != "boolean":
+                raise new PSError("I cannot do that with " + typeName(a) + " and " + typeName(b), line)
         def contains(c, v, line):
-            if (typeof(c)) == "string":
-                if (typeof(v)) != "string":
+            if typeof(c) == "string":
+                if typeof(v) != "string":
                     raise new PSError("\"in\" on text needs text on the left", line)
                 return c.indexOf(v) >= 0
             if Array.isArray(c):
-                def _cbrul4_140(x):
+                def any_x_3(x):
                     return eq(x, v)
-                return c.some(_cbrul4_140)
-            if c and ((typeof(c)) == "object"):
+                return c.some(any_x_3)
+            if c and typeof(c) == "object":
                 return String(v) in c
             raise new PSError(typeName(c) + " does not support \"in\"", line)
         def fmtSpec(v, spec):
             if not spec:
                 return str(v)
-            m = regex("^([<>^]?)(0?)(\\d*)(?:\\.(\\d+))?([a-z%]?)$", "").exec(spec)
+            m = regex(r"^([<>^]?)(0?)(\d*)(?:\.(\d+))?([a-z%]?)$", "").exec(spec)
             if not m:
                 return str(v)
             m = [m[0], m[1], m[3], m[4], m[5], m[2]]
             var s
-            if (m[4] == "f") or ((m[3] != undefined) and ((typeof(v)) == "number")):
-                s = Number(v).toFixed(6 if (m[3] == undefined) else (+m[3]))
+            if m[4] == "f" or m[3] != undefined and typeof(v) == "number":
+                s = Number(v).toFixed(6 if m[3] == undefined else +m[3])
             elif m[4] == "d":
                 s = String(Math.round(v))
             elif m[4] == "%":
-                s = (v * 100).toFixed(6 if (m[3] == undefined) else (+m[3])) + "%"
+                s = (v * 100).toFixed(6 if m[3] == undefined else +m[3]) + "%"
             else:
                 s = str(v)
-            w = (+m[2]) or 0
-            if m[5] and (s.length < w):
+            w = +m[2] or 0
+            if m[5] and s.length < w:
                 var neg = s[0] == "-"
                 var body = s.slice(1) if neg else s
-                while (body.length + (1 if neg else 0)) < w:
+                while body.length + (1 if neg else 0) < w:
                     body = "0" + body
                 s = ("-" if neg else "") + body
             if s.length < w:
                 var pad = w - s.length
-                if (m[1] == "<") or ((not m[1]) and ((typeof(v)) == "string")):
+                if m[1] == "<" or not m[1] and typeof(v) == "string":
                     s += " ".repeat(pad)
                 elif m[1] == "^":
-                    s = (" ".repeat(pad >> 1) + s) + " ".repeat(pad - (pad >> 1))
+                    s = " ".repeat(pad >> 1) + s + " ".repeat(pad - (pad >> 1))
                 else:
                     s = " ".repeat(pad) + s
             return s
         def iterate(v, line):
             if Array.isArray(v):
                 return v.slice()
-            if (typeof(v)) == "string":
+            if typeof(v) == "string":
                 return Array.from(v)
             if isDict(v):
                 return Object.keys(v)
-            if v and ((typeof(v)) == "object"):
+            if v and typeof(v) == "object":
                 return Object.keys(v)
             raise new PSError(typeName(v) + " is not something you can loop over", line)
         AG = Object.create(None)
         # names that always mean the top level ones (a page's state), so a function can write count += 1 without saying global
         if opts.autoGlobals:
-            def _cbrul4_141(n):
+            def each_n_2(n):
                 AG[n] = True
-            opts.autoGlobals.forEach(_cbrul4_141)
+            opts.autoGlobals.forEach(each_n_2)
         def assign(target, v, scope, line):
             if target.t == "name":
-                if (scope.globals and scope.globals[target.n]) or AG[target.n]:
+                if scope.globals and scope.globals[target.n] or AG[target.n]:
                     rootScope(scope).vars[target.n] = v
                 else:
                     scope.vars[target.n] = v
@@ -1480,16 +1479,16 @@ def _cbrul4_1(root):
                 return
             if target.t == "attr":
                 var o = ev(target.o, scope)
-                if (o is null) or ((typeof(o)) != "object"):
-                    raise new PSError(("You cannot set \"" + target.n) + "\" here", line)
+                if o is null or typeof(o) != "object":
+                    raise new PSError("You cannot set \"" + target.n + "\" here", line)
                 if own(BLOCKED, target.n):
-                    raise new PSError(("\"" + target.n) + "\" is not allowed", line)
+                    raise new PSError("\"" + target.n + "\" is not allowed", line)
                 o[target.n] = v
                 return
             items = target.items
             vals = iterate(v, line)
             if vals.length != items.length:
-                raise new PSError((("I expected " + items.length) + " values but got ") + vals.length, line)
+                raise new PSError("I expected " + items.length + " values but got " + vals.length, line)
             cfor var i = 0; i < items.length; i += 1:
                 assign(items[i], vals[i], scope, line)
         def rootScope(s):
@@ -1497,7 +1496,7 @@ def _cbrul4_1(root):
                 s = s.parent
             return s
         def makeFn(node, scope, name):
-            def _cbrul4_142():
+            def fn_14():
                 if depth == 0:
                     steps = 0
                 # a command run later gets a fresh allowance of steps
@@ -1507,7 +1506,7 @@ def _cbrul4_1(root):
                     kw = fn.__kw
                     fn.__kw = None
                 return callPS(node, scope, args, kw, name)
-            fn = _cbrul4_142
+            fn = fn_14
             fn.psName = name
             fn.psNode = node
             fn.psScope = scope
@@ -1530,30 +1529,30 @@ def _cbrul4_1(root):
                     if pr.kw:
                         var kd = newDict()
                         if kw:
-                            def _cbrul4_143(k):
-                                def _cbrul4_144(q):
+                            def each_k_5(k):
+                                def any_q(q):
                                     return q.name == k
-                                if not ps.some(_cbrul4_144):
+                                if not ps.some(any_q):
                                     kd[k] = kw[k]
-                            Object.keys(kw).forEach(_cbrul4_143)
+                            Object.keys(kw).forEach(each_k_5)
                         sc.vars[pr.name] = kd
                         continue
                     if ai < args.length:
-                        js(r"""sc.vars[pr.name] = args[ai++];""")
-                    elif kw and (pr.name in kw):
+                        sc.vars[pr.name] = args[(ai++)]
+                    elif kw and pr.name in kw:
                         sc.vars[pr.name] = kw[pr.name]
                     elif pr.def:
                         sc.vars[pr.name] = ev(pr.def, defScope)
                     else:
-                        raise new PSError((((name or "The function") + " needs a value for \"") + pr.name) + "\"", node.line)
+                        raise new PSError((name or "The function") + " needs a value for \"" + pr.name + "\"", node.line)
                 if node.t == "lambda":
                     return ev(node.body, sc)
                 var r = execBlock(node.body, sc)
-                return (None if (RET.v == undefined) else RET.v) if (r == RET) else None
+                return (None if RET.v == undefined else RET.v) if r == RET else None
             finally:
                 depth -= 1
         def callValue(f, args, kws, line, thisObj):
-            if (typeof(f)) != "function":
+            if typeof(f) != "function":
                 raise new PSError(typeName(f) + " is not something you can call", line)
             var res
             try:
@@ -1574,8 +1573,8 @@ def _cbrul4_1(root):
                     raise e
                 if e instanceof RangeError:
                     raise new PSError("That went too deep", line)
-                raise new PSError(String(e.message), line) if (e and (e.message != undefined)) else e
-            return None if (res == undefined) else res
+                raise new PSError(String(e.message), line) if e and e.message != undefined else e
+            return None if res == undefined else res
         def ev(n, scope):
             tick(n.line)
             switch n.t:
@@ -1586,71 +1585,157 @@ def _cbrul4_1(root):
                 case "none":
                     return None
                 case "fstr":
-                    js(r"""{ var s = ''; for (var i = 0; i < n.parts.length; i++) { var p = n.parts[i]; if (typeof p === 'string') s += p; else { var v = ev(p.e, scope); s += p.conv === 'r' ? repr(v) : fmtSpec(v, p.spec); } } return s; }""")
-                    declare s, i, p, v
+                    block:
+                        var s = ""
+                        cfor var i = 0; i < n.parts.length; i += 1:
+                            var p = n.parts[i]
+                            if typeof(p) == "string":
+                                s += p
+                            else:
+                                var v = ev(p.e, scope)
+                                s += repr(v) if p.conv == "r" else fmtSpec(v, p.spec)
+                        return s
                 case "name":
-                    js(r"""{ var sc = scope.lookup(n.n); if (!sc) throw new PSError('"' + n.n + '" is not defined', n.line); return sc.vars[n.n]; }""")
-                    declare sc
+                    block:
+                        var sc = scope.lookup(n.n)
+                        if not sc:
+                            raise new PSError("\"" + n.n + "\" is not defined", n.line)
+                        return sc.vars[n.n]
                 case "list":
-                    def _cbrul4_145(x):
+                    def map_x_5(x):
                         return ev(x, scope)
-                    return n.items.map(_cbrul4_145)
+                    return n.items.map(map_x_5)
                 case "tuple":
-                    def _cbrul4_146(x):
+                    def map_x_6(x):
                         return ev(x, scope)
-                    return n.items.map(_cbrul4_146)
+                    return n.items.map(map_x_6)
                 case "dict":
-                    js(r"""{ var d = newDict(); n.pairs.forEach(function (pr) { var k = ev(pr[0], scope); d[typeof k === 'string' ? k : str(k)] = ev(pr[1], scope); }); return d; }""")
-                    declare d
+                    block:
+                        var d = newDict()
+                        def each_pr(pr):
+                            var k = ev(pr[0], scope)
+                            d[k if typeof(k) == "string" else str(k)] = ev(pr[1], scope)
+                        n.pairs.forEach(each_pr)
+                        return d
                 case "bin":
                     return binop(n.op, ev(n.a, scope), ev(n.b, scope), n.line)
                 case "neg":
-                    js(r"""{ var a = ev(n.a, scope); if (typeof a !== 'number' && typeof a !== 'boolean') throw new PSError('I cannot negate ' + typeName(a), n.line); return n.op === '-' ? -a : +a; }""")
-                    declare a
+                    block:
+                        var a = ev(n.a, scope)
+                        if typeof(a) != "number" and typeof(a) != "boolean":
+                            raise new PSError("I cannot negate " + typeName(a), n.line)
+                        return -a if n.op == "-" else +a
                 case "not":
                     return not truthy(ev(n.a, scope))
                 case "and":
-                    js(r"""{ var l = ev(n.a, scope); return truthy(l) ? ev(n.b, scope) : l; }""")
-                    declare l
+                    block:
+                        var l = ev(n.a, scope)
+                        return ev(n.b, scope) if truthy(l) else l
                 case "or":
-                    js(r"""{ var l2 = ev(n.a, scope); return truthy(l2) ? l2 : ev(n.b, scope); }""")
-                    declare l2
+                    block:
+                        var l2 = ev(n.a, scope)
+                        return l2 if truthy(l2) else ev(n.b, scope)
                 case "cond":
                     return ev(n.a, scope) if truthy(ev(n.c, scope)) else ev(n.b, scope)
                 case "cmp":
-                    js(r"""{ var left = ev(n.first, scope); for (var k = 0; k < n.ops.length; k++) { var right = ev(n.rest[k], scope), op = n.ops[k], ok;
-              if (op === '==') ok = eq(left, right); else if (op === '!=') ok = !eq(left, right); else if (op === '<') ok = cmp(left, right, n.line) < 0; else if (op === '>') ok = cmp(left, right, n.line) > 0; else if (op === '<=') ok = cmp(left, right, n.line) <= 0; else if (op === '>=') ok = cmp(left, right, n.line) >= 0;
-              else if (op === 'in') ok = contains(right, left, n.line); else if (op === 'not in') ok = !contains(right, left, n.line); else if (op === 'is') ok = left === right || (left == null && right == null); else ok = !(left === right || (left == null && right == null));
-              if (!ok) return false; left = right; } return true; }""")
-                    declare left, k, right, op, ok
+                    block:
+                        var left = ev(n.first, scope)
+                        cfor var k = 0; k < n.ops.length; k += 1:
+                            var right = ev(n.rest[k], scope)
+                            var op = n.ops[k]
+                            var ok
+                            if op == "==":
+                                ok = eq(left, right)
+                            elif op == "!=":
+                                ok = not eq(left, right)
+                            elif op == "<":
+                                ok = cmp(left, right, n.line) < 0
+                            elif op == ">":
+                                ok = cmp(left, right, n.line) > 0
+                            elif op == "<=":
+                                ok = cmp(left, right, n.line) <= 0
+                            elif op == ">=":
+                                ok = cmp(left, right, n.line) >= 0
+                            elif op == "in":
+                                ok = contains(right, left, n.line)
+                            elif op == "not in":
+                                ok = not contains(right, left, n.line)
+                            elif op == "is":
+                                ok = left == right or left == None and right == None
+                            else:
+                                ok = not (left == right or left == None and right == None)
+                            if not ok:
+                                return False
+                            left = right
+                        return True
                 case "attr":
                     return getAttr(ev(n.o, scope), n.n, n.line)
                 case "index":
                     return getItem(ev(n.o, scope), ev(n.i, scope), n.line)
                 case "slice":
-                    js(r"""{ var o = ev(n.o, scope); if (typeof o !== 'string' && !Array.isArray(o)) throw new PSError(typeName(o) + ' cannot be sliced', n.line); var len = o.length, st = n.st ? ev(n.st, scope) : 1; if (!st) throw new PSError('A slice step cannot be 0', n.line);
-          var lo = n.lo ? ev(n.lo, scope) : null, hi = n.hi ? ev(n.hi, scope) : null, fix = function (x, d) { if (x === null) return d; if (x < 0) x += len; return Math.max(st > 0 ? 0 : -1, Math.min(st > 0 ? len : len - 1, x)); };
-          var from_ = fix(lo, st > 0 ? 0 : len - 1), to = fix(hi, st > 0 ? len : -1), out2 = []; if (st > 0) for (var q = from_; q < to; q += st) out2.push(o[q]); else for (var q2 = from_; q2 > to; q2 += st) out2.push(o[q2]);
-          return typeof o === 'string' ? out2.join('') : out2; }""")
-                    declare o, len, st, lo, hi, fix, from_, to, out2, q, q2
+                    block:
+                        var o = ev(n.o, scope)
+                        if typeof(o) != "string" and not Array.isArray(o):
+                            raise new PSError(typeName(o) + " cannot be sliced", n.line)
+                        var len = o.length
+                        var st = ev(n.st, scope) if n.st else 1
+                        if not st:
+                            raise new PSError("A slice step cannot be 0", n.line)
+                        def fn_x(x, d):
+                            if x is null:
+                                return d
+                            if x < 0:
+                                x += len
+                            return Math.max(0 if st > 0 else -1, Math.min(len if st > 0 else len - 1, x))
+                        var lo = ev(n.lo, scope) if n.lo else None
+                        var hi = ev(n.hi, scope) if n.hi else None
+                        var fix = fn_x
+                        var from_ = fix(lo, 0 if st > 0 else len - 1)
+                        var to = fix(hi, len if st > 0 else -1)
+                        var out2 = []
+                        if st > 0:
+                            cfor var q = from_; q < to; q += st:
+                                out2.push(o[q])
+                        else:
+                            cfor var q2 = from_; q2 > to; q2 += st:
+                                out2.push(o[q2])
+                        return out2.join("") if typeof(o) == "string" else out2
                 case "lambda":
                     return makeFn(n, scope, "lambda")
                 case "call":
-                    js(r"""{
-          var f, thisObj;
-          if (n.f.t === 'attr') { var ob = ev(n.f.o, scope); f = getAttr(ob, n.f.n, n.f.line); thisObj = ob; } else f = ev(n.f, scope);
-          var args = []; n.args.forEach(function (a) { if (a.t === 'spread') iterate(ev(a.v, scope), n.line).forEach(function (x) { args.push(x); }); else args.push(ev(a, scope)); });
-          var kws = null; if (n.kws.length) { kws = {}; n.kws.forEach(function (kv) { kws[kv.k] = ev(kv.v, scope); }); }
-          return callValue(f, args, kws, n.line, thisObj);
-        }""")
-                    declare f, thisObj, ob, args, kws
+                    block:
+                        var f
+                        var thisObj
+                        if n.f.t == "attr":
+                            var ob = ev(n.f.o, scope)
+                            f = getAttr(ob, n.f.n, n.f.line)
+                            thisObj = ob
+                        else:
+                            f = ev(n.f, scope)
+                        var args = []
+                        def each_a(a):
+                            if a.t == "spread":
+                                def each_x_3(x):
+                                    args.push(x)
+                                iterate(ev(a.v, scope), n.line).forEach(each_x_3)
+                            else:
+                                args.push(ev(a, scope))
+                        n.args.forEach(each_a)
+                        var kws = None
+                        if n.kws.length:
+                            kws = {}
+                            def each_kv(kv):
+                                kws[kv.k] = ev(kv.v, scope)
+                            n.kws.forEach(each_kv)
+                        return callValue(f, args, kws, n.line, thisObj)
                 case "comp":
-                    js(r"""{ var results = [], dd = n.kv ? newDict() : null;
-          (function go(ci, sc2) { if (ci === n.clauses.length) { if (dd) { var kk = ev(n.elt, sc2); dd[typeof kk === 'string' ? kk : str(kk)] = ev(n.kv, sc2); } else results.push(ev(n.elt, sc2)); return; }
-            var cl = n.clauses[ci]; iterate(ev(cl.it, sc2), n.line).forEach(function (item) { tick(n.line); var inner = new Scope(sc2); assign(cl.target, item, inner, n.line); for (var z = 0; z < cl.ifs.length; z++) if (!truthy(ev(cl.ifs[z], inner))) return; go(ci + 1, inner); }); })(0, scope);
-          return dd || results; }""")
-                    declare results, dd
-            raise new PSError(("I do not know how to run \"" + n.t) + "\"", n.line)
+                    block:
+                        var results = []
+                        var dd = newDict() if n.kv else None
+                        js(r"""(function go(ci, sc2) { if (ci === n.clauses.length) { if (dd) { var kk = ev(n.elt, sc2); dd[typeof kk === 'string' ? kk : str(kk)] = ev(n.kv, sc2); } else results.push(ev(n.elt, sc2)); return; }
+            var cl = n.clauses[ci]; iterate(ev(cl.it, sc2), n.line).forEach(function (item) { tick(n.line); var inner = new Scope(sc2); assign(cl.target, item, inner, n.line); for (var z = 0; z < cl.ifs.length; z++) if (!truthy(ev(cl.ifs[z], inner))) return; go(ci + 1, inner); }); })(0, scope);""")
+                        return dd or results
+            raise new PSError("I do not know how to run \"" + n.t + "\"", n.line)
         def execBlock(list, scope):
             cfor var i = 0; i < list.length; i += 1:
                 var r = exec(list[i], scope)
@@ -1668,14 +1753,32 @@ def _cbrul4_1(root):
                 case "multi":
                     return execBlock(n.body, scope)
                 case "assign":
-                    js(r"""{ var v = ev(n.v, scope); n.targets.forEach(function (t) { assign(t, v, scope, n.line); }); return null; }""")
-                    declare v
+                    block:
+                        var v = ev(n.v, scope)
+                        def each_t(t):
+                            assign(t, v, scope, n.line)
+                        n.targets.forEach(each_t)
+                        return None
                 case "aug":
-                    js(r"""{ var cur = ev(n.target, scope), r = binop(n.op, cur, ev(n.v, scope), n.line); if (Array.isArray(cur) && n.op === '+' && Array.isArray(r)) { cur.push.apply(cur, r.slice(cur.length)); r = cur; } assign(n.target, r, scope, n.line); return null; }""")
-                    declare cur, r
+                    block:
+                        var cur = ev(n.target, scope)
+                        var r = binop(n.op, cur, ev(n.v, scope), n.line)
+                        if Array.isArray(cur) and n.op == "+" and Array.isArray(r):
+                            cur.push.apply(cur, r.slice(cur.length))
+                            r = cur
+                        assign(n.target, r, scope, n.line)
+                        return None
                 case "def":
-                    js(r"""{ var fn = makeFn(n, scope, n.name); if (n.decorators) for (var i = n.decorators.length - 1; i >= 0; i--) { var dec = ev(n.decorators[i], scope); var rr = callValue(dec, [fn], null, n.line); if (rr !== null) fn = rr; } scope.vars[n.name] = fn; return null; }""")
-                    declare fn, i, dec, rr
+                    block:
+                        var fn = makeFn(n, scope, n.name)
+                        if n.decorators:
+                            cfor var i = n.decorators.length - 1; i >= 0; i -= 1:
+                                var dec = ev(n.decorators[i], scope)
+                                var rr = callValue(dec, [fn], None, n.line)
+                                if rr is not null:
+                                    fn = rr
+                        scope.vars[n.name] = fn
+                        return None
                 case "return":
                     RET.v = ev(n.v, scope) if n.v else None
                     return RET
@@ -1685,66 +1788,112 @@ def _cbrul4_1(root):
                     return CNT
                 case "global":
                     scope.globals = scope.globals or {}
-                    def _cbrul4_147(x):
+                    def each_x_4(x):
                         scope.globals[x] = True
-                    n.names.forEach(_cbrul4_147)
+                    n.names.forEach(each_x_4)
                     return None
                 case "del":
-                    js(r"""{ var tg = n.v; (tg.t === 'tuple' ? tg.items : [tg]).forEach(function (t) { if (t.t === 'index') { var o = ev(t.o, scope), k = ev(t.i, scope); if (Array.isArray(o)) o.splice(k < 0 ? o.length + k : k, 1); else delete o[k]; } else if (t.t === 'name') delete scope.vars[t.n]; }); return null; }""")
-                    declare tg
+                    block:
+                        var tg = n.v
+                        def each_t_2(t):
+                            if t.t == "index":
+                                var o = ev(t.o, scope)
+                                var k = ev(t.i, scope)
+                                if Array.isArray(o):
+                                    o.splice(o.length + k if k < 0 else k, 1)
+                                else:
+                                    del o[k]
+                            elif t.t == "name":
+                                del scope.vars[t.n]
+                        (tg.items if tg.t == "tuple" else [tg]).forEach(each_t_2)
+                        return None
                 case "if":
-                    js(r"""{ for (var b = 0; b < n.branches.length; b++) if (truthy(ev(n.branches[b].c, scope))) return execBlock(n.branches[b].b, scope); return n.els ? execBlock(n.els, scope) : null; }""")
-                    declare b
+                    block:
+                        cfor var b = 0; b < n.branches.length; b += 1:
+                            if truthy(ev(n.branches[b].c, scope)):
+                                return execBlock(n.branches[b].b, scope)
+                        return execBlock(n.els, scope) if n.els else None
                 case "while":
-                    js(r"""{ while (truthy(ev(n.c, scope))) { tick(n.line); var r1 = execBlock(n.body, scope); if (r1 === RET) return r1; if (r1 === BRK) break; } return null; }""")
-                    declare r1
+                    block:
+                        while truthy(ev(n.c, scope)):
+                            tick(n.line)
+                            var r1 = execBlock(n.body, scope)
+                            if r1 == RET:
+                                return r1
+                            if r1 == BRK:
+                                break
+                        return None
                 case "for":
-                    js(r"""{ var items = iterate(ev(n.it, scope), n.line); for (var j = 0; j < items.length; j++) { tick(n.line); assign(n.target, items[j], scope, n.line); var r2 = execBlock(n.body, scope); if (r2 === RET) return r2; if (r2 === BRK) break; } return null; }""")
-                    declare items, j, r2
+                    block:
+                        var items = iterate(ev(n.it, scope), n.line)
+                        cfor var j = 0; j < items.length; j += 1:
+                            tick(n.line)
+                            assign(n.target, items[j], scope, n.line)
+                            var r2 = execBlock(n.body, scope)
+                            if r2 == RET:
+                                return r2
+                            if r2 == BRK:
+                                break
+                        return None
                 case "raise":
-                    js(r"""{ var val = n.v ? ev(n.v, scope) : 'Error'; throw new PSError(val && typeof val === 'object' && 'message' in val ? str(val.message) : str(val), n.line); }""")
-                    declare val
+                    block:
+                        var val = ev(n.v, scope) if n.v else "Error"
+                        raise new PSError(str(val.message) if val and typeof(val) == "object" and "message" in val else str(val), n.line)
                 case "try":
-                    js(r"""{
-          var res = null;
-          try {
-            var finished = false;   // the else block runs only when the try block ended without a problem (and without return or break)
-            try { res = execBlock(n.body, scope); finished = true; }
-            catch (e) {
-              if (!(e && e.ps) && !(e && e.message !== undefined)) throw e; if (e && e.ps && /ran for too long/.test(e.message)) throw e;
-              if (!n.hs.length) throw e;
-              var h0 = n.hs[0]; if (h0.name) scope.vars[h0.name] = (function () { var d = newDict(); d.message = e.message; return d; })(); res = execBlock(h0.b, scope);
-            }
-            if (finished && n.els && !res) res = execBlock(n.els, scope);
-          } finally { if (n.fin) { var fr = execBlock(n.fin, scope); if (fr) res = fr; } }
-          return res;
-        }""")
-                    declare res, finished, h0, fr
-            raise new PSError(("I do not know how to run \"" + n.t) + "\"", n.line)
+                    block:
+                        var res = None
+                        try:
+                            var finished = False
+                            # the else block runs only when the try block ended without a problem (and without return or break)
+                            try:
+                                res = execBlock(n.body, scope)
+                                finished = True
+                            except Exception as e:
+                                if not (e and e.ps) and not (e and e.message != undefined):
+                                    raise e
+                                if e and e.ps and regex(r"ran for too long", "").test(e.message):
+                                    raise e
+                                if not n.hs.length:
+                                    raise e
+                                var h0 = n.hs[0]
+                                if h0.name:
+                                    def fn_15():
+                                        d = newDict()
+                                        d.message = e.message
+                                        return d
+                                    scope.vars[h0.name] = fn_15()
+                                res = execBlock(h0.b, scope)
+                            if finished and n.els and not res:
+                                res = execBlock(n.els, scope)
+                        finally:
+                            if n.fin:
+                                var fr = execBlock(n.fin, scope)
+                                if fr:
+                                    res = fr
+                        return res
+            raise new PSError("I do not know how to run \"" + n.t + "\"", n.line)
         if opts.onScope:
             opts.onScope(root0)
         top = execBlock(ast, root0)
         # a running script can be given more code later (exec) or asked for the value of an expression (evalExpr); pieces of code are only read once
         cache = Object.create(None)
-        def _cbrul4_148(fn, args):
+        def fn_fn(fn, args):
             return callValue(fn, args or [], None, 0)
-        def _cbrul4_149(n):
+        def fn_n_3(n):
             AG[n] = True
-        def _cbrul4_150(code):
-            js(r"""var a = cache['x' + code] || (cache['x' + code] = parse(code));""")
-            declare a
+        def fn_code(code):
+            a = cache["x" + code] or (cache["x" + code] := parse(code))
             steps = 0
             depth = 0
             return execBlock(a, root0)
-        def _cbrul4_151(code):
-            js(r"""var a = cache['e' + code] || (cache['e' + code] = parse('__r__ = (' + code + ')'));""")
-            declare a
+        def fn_code_2(code):
+            a = cache["e" + code] or (cache["e" + code] := parse("__r__ = (" + code + ")"))
             steps = 0
             depth = 0
             execBlock(a, root0)
             v = root0.vars.__r__
-            return None if (v == undefined) else v
-        return {"scope": root0, "call": _cbrul4_148, "declare": _cbrul4_149, "exec": _cbrul4_150, "evalExpr": _cbrul4_151}
+            return None if v == undefined else v
+        return {"scope": root0, "call": fn_fn, "declare": fn_n_3, "exec": fn_code, "evalExpr": fn_code_2}
     PS.PSError = PSError
     PS.isDict = isDict
     PS.newDict = newDict
@@ -1752,14 +1901,14 @@ def _cbrul4_1(root):
     PS.run = run
     PS.repr = repr
     # does this source look like PluginScript (and not JavaScript)?
-    def _cbrul4_152(code):
+    def fn_code_3(code):
         code = String(code or "")
-        if regex("^\\s*#\\s*(language|lang)\\s*[:=]\\s*pluginscript", "im").test(code):
+        if regex(r"^\s*#\s*(language|lang)\s*[:=]\s*pluginscript", "im").test(code):
             return True
-        if regex("^\\s*\\/\\/\\s*(language|lang)\\s*[:=]\\s*(js|javascript)", "im").test(code):
+        if regex(r"^\s*\/\/\s*(language|lang)\s*[:=]\s*(js|javascript)", "im").test(code):
             return False
-        if regex("\\bapi\\.", "").test(code) or (regex("\\bfunction\\s*\\(|=>|;\\s*$", "m").test(code) and (not regex("^\\s*#", "m").test(code))):
+        if regex(r"\bapi\.", "").test(code) or regex(r"\bfunction\s*\(|=>|;\s*$", "m").test(code) and not regex(r"^\s*#", "m").test(code):
             return False
-        return regex("^\\s*#", "m").test(code) or regex("^\\s*(def |@command|command\\(|on\\(|for \\w+ in |if .*:\\s*$)", "m").test(code)
-    PS.looksLike = _cbrul4_152
-_cbrul4_1(window if ((typeof(window)) != "undefined") else globalThis)
+        return regex(r"^\s*#", "m").test(code) or regex(r"^\s*(def |@command|command\(|on\(|for \w+ in |if .*:\s*$)", "m").test(code)
+    PS.looksLike = fn_code_3
+fn_root_rul4(window if typeof(window) != "undefined" else globalThis)

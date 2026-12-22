@@ -33,15 +33,15 @@ pageCode = {css: "", js: "", head: ""};
 BLOCK_STYLE_KEYS = ["width", "height", "minHeight", "maxWidth", "minWidth", "maxHeight", "fontSize", "lineHeight", "textAlign", "alignSelf", "flex", "order", "padding", "margin"];
 function blockStyleCss(item) {
   let st, kebab, css;
-  st = ((item && item.style)) || {};
+  st = (item && item.style) || {};
   kebab = (k) => k.replace(/[A-Z]/g, (m) => ("-" + m.toLowerCase()));
   css = "";
-  const _cbjcon_1 = (k) => {
-    if (((st[k] !== undefined)) && ((st[k] !== ""))) {
-      css += (((((kebab(k) + ":")) + String(st[k]).replace(/[;{}<>"]/g, ""))) + ";");
+  function each_k(k) {
+    if ((st[k] !== undefined) && (st[k] !== "")) {
+      css += (((kebab(k) + ":") + String(st[k]).replace(/[;{}<>"]/g, "")) + ";");
     }
-  };
-  BLOCK_STYLE_KEYS.forEach(_cbjcon_1);
+  }
+  BLOCK_STYLE_KEYS.forEach(each_k);
   if (st.blockAlign === "center") {
     css += "margin-left:auto;margin-right:auto;";
   } else if (st.blockAlign === "right") {
@@ -54,7 +54,7 @@ function blockStyleCss(item) {
 function pageFlexCss() {
   let f;
   f = pageFlex || {};
-  return (((((((((((((((((("display:flex;flex-direction:" + ((f.dir || "column")))) + ";flex-wrap:")) + ((f.wrap || "nowrap")))) + ";justify-content:")) + ((f.justify || "flex-start")))) + ";align-items:")) + ((f.align || "stretch")))) + ";gap:")) + ((parseInt(f.gap, 10) || 0)))) + "px;";
+  return ((((((((("display:flex;flex-direction:" + ((f.dir || "column"))) + ";flex-wrap:") + ((f.wrap || "nowrap"))) + ";justify-content:") + ((f.justify || "flex-start"))) + ";align-items:") + ((f.align || "stretch"))) + ";gap:") + ((parseInt(f.gap, 10) || 0))) + "px;";
 }
 function applyPageLayout() {
   let page, f, st;
@@ -75,7 +75,7 @@ function applyPageLayout() {
     st.id = "om-page-css";
     document.head.appendChild(st);
   }
-  st.textContent = pageCode.css ? (((("@scope (#wysiwyg-page) {\n" + pageCode.css)) + "\n}")) : "";
+  st.textContent = pageCode.css ? (("@scope (#wysiwyg-page) {\n" + pageCode.css) + "\n}") : "";
 }
 OMICRON_KEY = "omicron_doc_v1";
 function saveDoc() {
@@ -86,7 +86,7 @@ function saveDoc() {
       const e = __e2;
     }
   }
-  if (((typeof window.onOmicronChange)) === "function") {
+  if ((typeof window.onOmicronChange) === "function") {
     window.onOmicronChange();
   }
 }
@@ -115,7 +115,7 @@ function updateCanvasWidth(widthVal) {
   let sel;
   document.getElementById("wysiwyg-page").style.width = widthVal;
   sel = document.getElementById("canvas-width-select");
-  if (sel && ((sel.value !== widthVal))) {
+  if (sel && (sel.value !== widthVal)) {
     sel.value = widthVal;
   }
   saveDoc();
@@ -123,21 +123,21 @@ function updateCanvasWidth(widthVal) {
 function toggleMenu(menuId, event) {
   let menu;
   event.stopPropagation();
-  const _cbjcon_2 = (m) => {
+  function each_m(m) {
     if (m.id !== menuId) {
       m.classList.remove("active");
     }
-  };
-  document.querySelectorAll(".variation-menu").forEach(_cbjcon_2);
+  }
+  document.querySelectorAll(".variation-menu").forEach(each_m);
   menu = document.getElementById(menuId);
   if (menu) {
     menu.classList.toggle("active");
   }
 }
-const _cbjcon_3 = () => {
+function on_click_jcon() {
   document.querySelectorAll(".variation-menu").forEach((m) => m.classList.remove("active"));
-};
-document.addEventListener("click", _cbjcon_3);
+}
+document.addEventListener("click", on_click_jcon);
 function spawnElement(type, variant) {
   let content;
   playAeroClickSound(750, 0.1);
@@ -173,7 +173,7 @@ function spawnElement(type, variant) {
   renderDocument();
 }
 function newBlockId() {
-  return ((Date.now() * 1000)) + Math.floor((Math.random() * 1000));
+  return (Date.now() * 1000) + Math.floor((Math.random() * 1000));
 }
 function deleteElement(id) {
   playAeroClickSound(350, 0.12);
@@ -191,7 +191,7 @@ function updateContent(id, newText) {
 function previewDoc(bodyHtml) {
   let base;
   base = location.href.replace(/[^\/]*$/, "");
-  return (((((((((((((((((("<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><base href=\"" + base)) + "\"><link rel=\"stylesheet\" href=\"export-style.css\">")) + ((pageCode.head || "")))) + "<style>body{padding:0;margin:0;display:block;background:transparent}")) + ((pageCode.css || "")))) + "</style></head><body><div class=\"kd-content\">")) + bodyHtml)) + "</div><script>")) + String((pageCode.js || "")).replace(/<\/script/gi, "<\\/script"))) + "</script></body></html>";
+  return ((((((((("<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><base href=\"" + base) + "\"><link rel=\"stylesheet\" href=\"export-style.css\">") + ((pageCode.head || ""))) + "<style>body{padding:0;margin:0;display:block;background:transparent}") + ((pageCode.css || ""))) + "</style></head><body><div class=\"kd-content\">") + bodyHtml) + "</div><script>") + String((pageCode.js || "")).replace(/<\/script/gi, "<\\/script")) + "</script></body></html>";
 }
 function refreshCodePreview(wrapper, html) {
   let f;
@@ -234,10 +234,10 @@ function buildBlock(item) {
   }
   innerHTML = "";
   if (item.type === "heading") {
-    const cls = ((item.variant === "h2")) ? "wysiwyg-h2" : ((((item.variant === "subtitle")) ? "wysiwyg-subtitle" : "wysiwyg-h1"));
-    innerHTML = (((((((("<div class=\"" + String(cls)) + "\" contenteditable=\"true\" oninput=\"updateContent(") + String(item.id)) + ", this.innerHTML)\" style=\"") + String((((item.variant === "h1")) ? (("color:" + accentColor)) : ""))) + "\">") + String(item.content)) + "</div>");
+    const cls = (item.variant === "h2") ? "wysiwyg-h2" : (((item.variant === "subtitle") ? "wysiwyg-subtitle" : "wysiwyg-h1"));
+    innerHTML = (((((((("<div class=\"" + String(cls)) + "\" contenteditable=\"true\" oninput=\"updateContent(") + String(item.id)) + ", this.innerHTML)\" style=\"") + String(((item.variant === "h1") ? ("color:" + accentColor) : ""))) + "\">") + String(item.content)) + "</div>");
   } else if (item.type === "paragraph") {
-    const cls = ((item.variant === "lead")) ? "wysiwyg-p-lead" : ((((item.variant === "quote")) ? "wysiwyg-p-quote" : "wysiwyg-p-standard"));
+    const cls = (item.variant === "lead") ? "wysiwyg-p-lead" : (((item.variant === "quote") ? "wysiwyg-p-quote" : "wysiwyg-p-standard"));
     innerHTML = `<div class="${cls} kd-content" contenteditable="true" oninput="updateContent(${item.id}, this.innerHTML)">${item.content}</div>`;
   } else if (item.type === "button") {
     if (item.variant === "glass") {
@@ -248,7 +248,7 @@ function buildBlock(item) {
       innerHTML = `<button class="btn-primary" style="--om-a:${accentColor}">${item.content}</button>`;
     }
   } else if (item.type === "image") {
-    const cls = ((item.variant === "avatar")) ? "img-avatar" : ((((item.variant === "card")) ? "img-card" : "img-hero"));
+    const cls = (item.variant === "avatar") ? "img-avatar" : (((item.variant === "card") ? "img-card" : "img-hero"));
     innerHTML = `<img class="${cls}" src="${item.content}">`;
   } else if (item.type === "rich") {
     innerHTML = `<div class="wysiwyg-rich kd-content" contenteditable="true" oninput="updateContent(${item.id}, this.innerHTML)">${item.content}</div>`;
@@ -256,7 +256,7 @@ function buildBlock(item) {
     innerHTML = `<div class="om-code-card"><div class="om-code-head"><b>&lt;/&gt; HTML Block</b><span>Your own HTML (scripts run in the preview and the export)</span></div><textarea class="om-code-area" spellcheck="false" oninput="updateCodeBlock(${item.id}, this)"></textarea><iframe class="om-code-prev" sandbox="allow-scripts" title="Preview"></iframe></div>`;
   } else if (item.type === "card") {
     const parts = item.content.split("|");
-    const cls = ((item.variant === "glass")) ? "card-glass" : "card-border";
+    const cls = (item.variant === "glass") ? "card-glass" : "card-border";
     innerHTML = (((((((((((("\n        <div class=\"" + String(cls)) + "\" style=\"--om-a:") + String(accentColor)) + "\">\n          <h3 contenteditable=\"true\" style=\"margin-bottom:6px; font-weight:800;\" oninput=\"updateCard(") + String(item.id)) + ", 0, this.innerHTML)\">") + String(parts[0])) + "</h3>\n          <p contenteditable=\"true\" style=\"color:#64748b;\" oninput=\"updateCard(") + String(item.id)) + ", 1, this.innerHTML)\">") + String((parts[1] || ""))) + "</p>\n        </div>\n      ");
   }
   wrapper.innerHTML = `
@@ -272,15 +272,15 @@ function buildBlock(item) {
   }
   return wrapper;
 }
-const _cbjcon_4 = () => {
+function on_domcontentloaded_jcon() {
   let pageContainer;
   pageContainer = document.getElementById("wysiwyg-page");
   if (!pageContainer) {
     return;
   }
-  function _cbjcon_5(e) {
+  function on_keydown(e) {
     let selection, range, container, textContent, inlineDefinitions;
-    if (((e.key !== " ")) && ((e.key !== "Enter"))) {
+    if ((e.key !== " ") && (e.key !== "Enter")) {
       return;
     }
     selection = window.getSelection();
@@ -295,12 +295,12 @@ const _cbjcon_4 = () => {
     } else {
       textContent = container.textContent || "";
     }
-    if (((((((e.key === " ")) && ((container.nodeType === Node.TEXT_NODE)))) && window.RadiiCollab)) && window.RadiiCollab.kdRender) {
+    if ((((e.key === " ") && (container.nodeType === Node.TEXT_NODE)) && window.RadiiCollab) && window.RadiiCollab.kdRender) {
       const mm = /(^|[^\w$])\$(?=\S)([^$\n]*?\S)\$$/.exec(textContent);
       if (mm) {
         e.preventDefault();
         const tmp = document.createElement("div");
-        tmp.innerHTML = window.RadiiCollab.kdRender(((("$" + mm[2])) + "$"));
+        tmp.innerHTML = window.RadiiCollab.kdRender((("$" + mm[2]) + "$"));
         const mathEl = tmp.firstElementChild;
         if (mathEl) {
           const cut = document.createRange();
@@ -352,19 +352,19 @@ const _cbjcon_4 = () => {
           const dp = divMacro[1].split("|");
           let dst = ((dp[0] || "")).trim().toLowerCase();
           const dlabel = ((dp[1] || "")).trim();
-          if (["aqua", "poolside", "dual", "notched", "wavy", "dotted", "dashed", "zigzag", "glow", "ruler", "stitched", "bubbles", "scallop", "neon", "arrows", "fade", "swallow", "triple", "stepped", "crest", "ticket", "gel", "glass", "rim"].indexOf(dst) === ((-1))) {
+          if (["aqua", "poolside", "dual", "notched", "wavy", "dotted", "dashed", "zigzag", "glow", "ruler", "stitched", "bubbles", "scallop", "neon", "arrows", "fade", "swallow", "triple", "stepped", "crest", "ticket", "gel", "glass", "rim"].indexOf(dst) === (-1)) {
             dst = "aqua";
           }
-          const dnamed = ["aqua", "poolside", "dual", "notched", "wavy", "dotted", "dashed", "zigzag", "glow", "ruler", "stitched", "bubbles", "scallop", "neon", "arrows", "fade", "swallow", "triple", "stepped", "crest", "ticket", "gel", "glass", "rim"].indexOf(((dp[0] || "")).trim().toLowerCase()) !== ((-1));
+          const dnamed = ["aqua", "poolside", "dual", "notched", "wavy", "dotted", "dashed", "zigzag", "glow", "ruler", "stitched", "bubbles", "scallop", "neon", "arrows", "fade", "swallow", "triple", "stepped", "crest", "ticket", "gel", "glass", "rim"].indexOf(((dp[0] || "")).trim().toLowerCase()) !== (-1);
           const dcol = ((dp[2] || "")).trim().toLowerCase();
-          const dcc = ((dnamed && ((["red", "orange", "gold", "yellow", "lime", "green", "turquoise", "teal", "cyan", "blue", "purple", "pink", "slate", "white", "fog", "black"].indexOf(dcol) !== ((-1)))))) ? ((" kd-div-c-" + dcol)) : "";
-          if (((((dst === "aqua")) && ((!dlabel)))) && ((!dcc))) {
+          const dcc = (dnamed && (["red", "orange", "gold", "yellow", "lime", "green", "turquoise", "teal", "cyan", "blue", "purple", "pink", "slate", "white", "fog", "black"].indexOf(dcol) !== (-1))) ? (" kd-div-c-" + dcol) : "";
+          if (((dst === "aqua") && (!dlabel)) && (!dcc)) {
             newEl.className = "aero-liquid-divider";
           } else {
-            newEl.className = (((("kd-div kd-div-" + dst)) + dcc)) + ((dlabel ? " kd-div-labeled" : ""));
+            newEl.className = (("kd-div kd-div-" + dst) + dcc) + ((dlabel ? " kd-div-labeled" : ""));
             newEl.setAttribute("contenteditable", "false");
             const ln = "<i class=\"kd-div-line\"></i>";
-            newEl.innerHTML = dlabel ? ((((ln + "<span class=\"kd-div-label\"></span>")) + ln)) : ln;
+            newEl.innerHTML = dlabel ? ((ln + "<span class=\"kd-div-label\"></span>") + ln) : ln;
             if (dlabel) {
               newEl.querySelector(".kd-div-label").textContent = dlabel;
             }
@@ -411,13 +411,13 @@ const _cbjcon_4 = () => {
           continue;
         }
         openIdx = hm.index + hm[1].length;
-        hugEnd = ((openIdx + 1)) + hm[2].length;
+        hugEnd = (openIdx + 1) + hm[2].length;
       }
-      if (openIdx === ((-1))) {
+      if (openIdx === (-1)) {
         continue;
       }
-      let closeIdx = ((hugEnd !== ((-1)))) ? hugEnd : textContent.indexOf(def_.close, (openIdx + def_.open.length));
-      if (closeIdx === ((-1))) {
+      let closeIdx = (hugEnd !== (-1)) ? hugEnd : textContent.indexOf(def_.close, (openIdx + def_.open.length));
+      if (closeIdx === (-1)) {
         continue;
       }
       e.preventDefault();
@@ -453,7 +453,7 @@ const _cbjcon_4 = () => {
             const charSpan = document.createElement("span");
             charSpan.className = "kinetic-wave-char";
             charSpan.innerText = targetText[i];
-            charSpan.style.animationDelay = ((i * 0.1)) + "s";
+            charSpan.style.animationDelay = (i * 0.1) + "s";
             newNode.appendChild(charSpan);
           }
         } else {
@@ -462,15 +462,15 @@ const _cbjcon_4 = () => {
       }
       if (def_.isToggle) {
         newNode.innerHTML = `<span>${targetText}</span><div class="switch-pill"></div>`;
-        function _cbjcon_6() {
+        function on_click() {
           playAeroClickSound(650, 0.08);
           newNode.classList.toggle("turned-on");
         }
-        newNode.addEventListener("click", _cbjcon_6);
+        newNode.addEventListener("click", on_click);
       }
       if (def_.isStateToggle) {
         newNode.innerText = targetText;
-        function _cbjcon_7() {
+        function on_click_2() {
           if (newNode.classList.contains("state-green")) {
             playAeroClickSound(400, 0.12);
             newNode.classList.remove("state-green");
@@ -481,42 +481,42 @@ const _cbjcon_4 = () => {
             newNode.classList.add("state-green");
           }
         }
-        newNode.addEventListener("click", _cbjcon_7);
+        newNode.addEventListener("click", on_click_2);
       }
       if (def_.isVolumeDial) {
         newNode.innerHTML = `<span>${targetText}: 0%</span><div class="dial-knob"></div>`;
         let level = 0;
-        function _cbjcon_8() {
+        function on_click_3() {
           level = ((level + 25)) % 125;
           newNode.querySelector("span").innerText = `${targetText}: ${level}%`;
-          newNode.querySelector(".dial-knob").style.transform = `rotate(${(((level / 100)) * 270)}deg)`;
-          playAeroClickSound((400 + ((level * 2))), 0.08);
+          newNode.querySelector(".dial-knob").style.transform = `rotate(${((level / 100) * 270)}deg)`;
+          playAeroClickSound((400 + (level * 2)), 0.08);
         }
-        newNode.addEventListener("click", _cbjcon_8);
+        newNode.addEventListener("click", on_click_3);
       }
       if (def_.isBatteryCell) {
         newNode.innerHTML = `<span>${targetText}</span><div class="battery-juice-grid"><div class="juice-block"></div><div class="juice-block"></div><div class="juice-block"></div></div>`;
         let capacity = 3;
-        function _cbjcon_9() {
+        function on_click_4() {
           let blocks;
-          capacity = ((capacity === 0)) ? 3 : ((capacity - 1));
-          playAeroClickSound((300 + ((capacity * 100))), 0.1);
+          capacity = (capacity === 0) ? 3 : (capacity - 1);
+          playAeroClickSound((300 + (capacity * 100)), 0.1);
           blocks = newNode.querySelectorAll(".juice-block");
-          const _cbjcon_10 = (block, idx) => {
+          function each_block(block, idx) {
             if (idx < capacity) {
               block.classList.remove("drain");
             } else {
               block.classList.add("drain");
             }
-          };
-          blocks.forEach(_cbjcon_10);
+          }
+          blocks.forEach(each_block);
         }
-        newNode.addEventListener("click", _cbjcon_9);
+        newNode.addEventListener("click", on_click_4);
       }
       if (def_.isSecurityLatch) {
         newNode.innerHTML = `<span class="latch-icon-frame">🔒</span> <span>${targetText}: LOCKED</span>`;
         let locked = true;
-        function _cbjcon_11() {
+        function on_click_5() {
           locked = !locked;
           if (!locked) {
             playAeroClickSound(900, 0.15);
@@ -530,7 +530,7 @@ const _cbjcon_4 = () => {
             newNode.querySelector("span:not(.latch-icon-frame)").innerText = `${targetText}: LOCKED`;
           }
         }
-        newNode.addEventListener("click", _cbjcon_11);
+        newNode.addEventListener("click", on_click_5);
       }
       targetRange.insertNode(newNode);
       const afterRange = document.createRange();
@@ -545,9 +545,9 @@ const _cbjcon_4 = () => {
       break;
     }
   }
-  pageContainer.addEventListener("keydown", _cbjcon_5);
-};
-document.addEventListener("DOMContentLoaded", _cbjcon_4);
+  pageContainer.addEventListener("keydown", on_keydown);
+}
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_jcon);
 function clearPage() {
   playAeroClickSound(400, 0.1);
   elementsList = [];
@@ -556,21 +556,21 @@ function clearPage() {
 function exportBodyHTML() {
   let bodyHTML;
   bodyHTML = "";
-  const _cbjcon_12 = (item) => {
+  function each_item(item) {
     let inner, bs;
     inner = "";
     if (item.type === "heading") {
-      const tag = ((item.variant === "h2")) ? "h2" : ((((item.variant === "subtitle")) ? "p" : "h1"));
-      const cls = ((item.variant === "h2")) ? "wysiwyg-h2" : ((((item.variant === "subtitle")) ? "wysiwyg-subtitle" : "wysiwyg-h1"));
-      inner = (((((((((("<" + String(tag)) + " class=\"") + String(cls)) + "\"") + String((((item.variant === "h1")) ? ` style="color:${accentColor}"` : ""))) + ">") + String(item.content)) + "</") + String(tag)) + ">");
+      const tag = (item.variant === "h2") ? "h2" : (((item.variant === "subtitle") ? "p" : "h1"));
+      const cls = (item.variant === "h2") ? "wysiwyg-h2" : (((item.variant === "subtitle") ? "wysiwyg-subtitle" : "wysiwyg-h1"));
+      inner = (((((((((("<" + String(tag)) + " class=\"") + String(cls)) + "\"") + String(((item.variant === "h1") ? ` style="color:${accentColor}"` : ""))) + ">") + String(item.content)) + "</") + String(tag)) + ">");
     } else if (item.type === "paragraph") {
-      const cls = ((item.variant === "lead")) ? "wysiwyg-p-lead" : ((((item.variant === "quote")) ? "wysiwyg-p-quote" : "wysiwyg-p-standard"));
+      const cls = (item.variant === "lead") ? "wysiwyg-p-lead" : (((item.variant === "quote") ? "wysiwyg-p-quote" : "wysiwyg-p-standard"));
       inner = `<div class="${cls} kd-content">${item.content}</div>`;
     } else if (item.type === "button") {
-      const cls = ((item.variant === "glass")) ? "btn-glass" : ((((item.variant === "outline")) ? "btn-outline" : "btn-primary"));
+      const cls = (item.variant === "glass") ? "btn-glass" : (((item.variant === "outline") ? "btn-outline" : "btn-primary"));
       inner = `<button class="${cls}" style="--om-a:${accentColor}">${item.content}</button>`;
     } else if (item.type === "image") {
-      const cls = ((item.variant === "avatar")) ? "img-avatar" : ((((item.variant === "card")) ? "img-card" : "img-hero"));
+      const cls = (item.variant === "avatar") ? "img-avatar" : (((item.variant === "card") ? "img-card" : "img-hero"));
       inner = `<img class="${cls}" src="${item.content}" alt="">`;
     } else if (item.type === "rich") {
       inner = `<div class="wysiwyg-rich kd-content">${item.content}</div>`;
@@ -578,35 +578,35 @@ function exportBodyHTML() {
       inner = item.content;
     } else if (item.type === "card") {
       const parts = String(item.content).split("|");
-      const cls = ((item.variant === "glass")) ? "card-glass" : "card-border";
+      const cls = (item.variant === "glass") ? "card-glass" : "card-border";
       inner = (((((((("<div class=\"" + String(cls)) + "\" style=\"--om-a:") + String(accentColor)) + "\">\n    <h3>") + String(parts[0])) + "</h3>\n    <p>") + String((parts[1] || ""))) + "</p>\n  </div>");
     }
     bs = blockStyleCss(item);
     bodyHTML += (((("  <div class=\"omicron-block\"" + String((bs ? ` style="${bs}"` : ""))) + ">") + String(inner)) + "</div>\n");
-  };
-  elementsList.forEach(_cbjcon_12);
+  }
+  elementsList.forEach(each_item);
   return bodyHTML;
 }
 blSrc = "";
 bbSrc = "";
-const _cbjcon_13 = (t) => {
+function then_t_jcon(t) {
   blSrc = t;
-};
-const _cbjcon_14 = () => {
-};
-fetch("bitlang.js?v=20261219p").then((r) => r.text()).then(_cbjcon_13).catch(_cbjcon_14);
-const _cbjcon_15 = (t) => {
+}
+function on_error_jcon() {
+}
+fetch("bitlang.js?v=20261219p").then((r) => r.text()).then(then_t_jcon).catch(on_error_jcon);
+function then_t_jcon_2(t) {
   bbSrc = t;
-};
-const _cbjcon_16 = () => {
-};
-fetch("bb-lite.js?v=20261219p").then((r) => r.text()).then(_cbjcon_15).catch(_cbjcon_16);
+}
+function on_error_jcon_2() {
+}
+fetch("bb-lite.js?v=20261219p").then((r) => r.text()).then(then_t_jcon_2).catch(on_error_jcon_2);
 function blExportScript() {
   let body, hasProg, hasSong, safe, out;
   body = exportBodyHTML();
   hasProg = /bl-prog/.test(body);
   hasSong = /bb-chip/.test(body);
-  if (((!hasProg)) && ((!hasSong))) {
+  if ((!hasProg) && (!hasSong)) {
     return "";
   }
   safe = (t) => t.replace(/<\/script/gi, "<\\/script");
@@ -615,7 +615,7 @@ function blExportScript() {
     out += safe(blSrc) + "\n";
   }
   if (bbSrc) {
-    out += (("window.BB_SYNTH_URL='https://radii-office.com/omicron/abyssbox_synth.min.js';\n" + safe(bbSrc))) + "\n";
+    out += ("window.BB_SYNTH_URL='https://radii-office.com/omicron/abyssbox_synth.min.js';\n" + safe(bbSrc)) + "\n";
   }
   if (hasProg && blSrc) {
     out += "BitLang.hydrate(document);\n";
@@ -649,7 +649,7 @@ function copyCodeToClipboard() {
   navigator.clipboard.writeText(textarea.value);
   btn = document.getElementById("copy-btn");
   btn.innerText = "✅ COPIED!";
-  setTimeout(() => btn.innerText = '📋 COPY TO CLIPBOARD', 2000);
+  setTimeout(() => (btn.innerText = "📋 COPY TO CLIPBOARD"), 2000);
 }
 if (window.__omicronWidth) {
   updateCanvasWidth(window.__omicronWidth);

@@ -13,14 +13,14 @@ function start() {
     mount(ProductFinder, {target: host, props: {grid: grid, archives: document.getElementById("archives")}});
   }
   popup = mount(DownloadDialog, {target: document.body});
-  const _cbijmn_1 = (b) => {
+  function each_b(b) {
     let name;
     name = APPS[b.getAttribute("data-download-app")];
     if (name) {
       b.addEventListener("click", () => popup.open(name));
     }
-  };
-  document.querySelectorAll("[data-download-app]").forEach(_cbijmn_1);
+  }
+  document.querySelectorAll("[data-download-app]").forEach(each_b);
 }
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", start);

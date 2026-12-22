@@ -4,7 +4,7 @@
   let D, kb, ICON, key, T, FN, SEQ, K, GRAPH_TABS, GREEK_LOWER, GREEK_UPPER, tex, texOf, LATEX_TABS, open, tab, mode, tabsFor, keyboardMode, api, origSwitch;
   D = window.Delta;
   kb = document.getElementById("dl-kb");
-  if (((!D)) || ((!kb))) {
+  if ((!D) || (!kb)) {
     return;
   }
   ICON = {left: "<svg viewBox=\"0 0 24 24\"><path d=\"M15 6l-6 6 6 6\"/></svg>", right: "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg>", back: "<svg viewBox=\"0 0 24 24\"><path d=\"M21 5H9l-6 7 6 7h12z\"/><path d=\"M13 9.5l5 5M18 9.5l-5 5\"/></svg>"};
@@ -16,7 +16,7 @@
   GRAPH_TABS = [{id: "num", label: "123", cols: 10, keys: [T("x"), T("y"), T("a"), T("b"), T("7"), T("8"), T("9"), key("÷", "/"), T("("), T(")"), SEQ("x²", ["^", "2", K("Right")], {tex: "x^2"}), SEQ("xⁿ", ["^"], {tex: "x^n"}), key("√", "sqrt", {tex: "\\sqrt{x}"}), key("π", "pi", {tex: "\\pi"}), T("e"), T("4"), T("5"), T("6"), key("×", "*"), key("|x|", "|"), T("["), T("]"), T("{"), T("}"), T(","), T("1"), T("2"), T("3"), key("−", "-"), T("="), key(ICON.left, [K("Left")], {html: true, title: "Move left"}), key(ICON.right, [K("Right")], {html: true, title: "Move right"}), key(ICON.back, [K("Backspace")], {html: true, title: "Delete"}), key("C", "CLEAR", {title: "Clear this function"}), T("0"), T("."), T("+"), key("a⁄b", "/", {tex: "\\frac{a}{b}"}), FN("polygon"), FN("abs")]}, {id: "fn", label: "f(x)", cols: 8, keys: [FN("sin"), FN("cos"), FN("tan"), FN("sec"), FN("csc"), FN("cot"), FN("sinh"), FN("cosh"), FN("arcsin"), FN("arccos"), FN("arctan"), FN("tanh"), FN("ln"), FN("log"), FN("exp"), FN("abs"), FN("floor"), FN("ceil"), FN("sign"), FN("min"), FN("max"), FN("polygon"), key(ICON.back, [K("Backspace")], {html: true, title: "Delete"}), key("C", "CLEAR", {title: "Clear this function"})]}];
   GREEK_LOWER = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa", "lambda", "mu", "nu", "xi", "pi", "rho", "sigma", "tau", "upsilon", "phi", "chi", "psi", "omega"];
   GREEK_UPPER = ["Gamma", "Delta", "Theta", "Lambda", "Xi", "Pi", "Sigma", "Upsilon", "Phi", "Psi", "Omega"];
-  tex = (cmd, ins) => key(("\\" + cmd), (ins || (((("\\" + cmd)) + " "))), {tex: ("\\" + cmd)});
+  tex = (cmd, ins) => key(("\\" + cmd), (ins || (("\\" + cmd) + " ")), {tex: ("\\" + cmd)});
   texOf = (shown, ins) => key(shown, ins, {tex: shown.replace("@", "\\square")});
   LATEX_TABS = [{id: "math", label: "Math", cols: 10, keys: [texOf("\\frac{@}{\\square}", "\\frac{@}{}"), texOf("\\sqrt{@}", "\\sqrt{@}"), texOf("x^{@}", "^{@}"), texOf("x_{@}", "_{@}"), texOf("\\sum_{n}^{@}", "\\sum_{n=1}^{@}"), texOf("\\int_a^b", "\\int_{a}^{b} @\\,dx"), texOf("\\lim_{x\\to a}", "\\lim_{x \\to a} @"), texOf("\\prod", "\\prod_{n=1}^{@}"), tex("infty"), tex("partial"), tex("nabla"), tex("pm"), tex("times"), tex("div"), tex("cdot"), tex("le"), tex("ge"), tex("ne"), tex("approx"), tex("equiv"), tex("to"), tex("Rightarrow"), tex("Leftrightarrow"), tex("mapsto"), tex("degree", "^\\circ "), texOf("\\vec{@}", "\\vec{@}"), texOf("\\hat{@}", "\\hat{@}"), texOf("\\bar{@}", "\\bar{@}"), texOf("\\dot{@}", "\\dot{@}"), texOf("|@|", "\\left| @ \\right|"), texOf("(@)", "\\left( @ \\right)"), texOf("[@]", "\\left[ @ \\right]"), texOf("\\{@\\}", "\\left\\{ @ \\right\\}"), texOf("\\langle @\\rangle", "\\langle @ \\rangle"), key("M", "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}", {tex: "\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}"}), texOf("\\sin", "\\sin "), texOf("\\cos", "\\cos "), texOf("\\ln", "\\ln "), texOf("\\log", "\\log "), texOf("\\exp", "\\exp ")]}, {id: "greek", label: "αβγ", cols: 12, keys: GREEK_LOWER.map((g) => tex(g)).concat(GREEK_UPPER.map((g) => tex(g)), [tex("hbar"), tex("ell"), tex("varepsilon"), tex("varphi")])}, {id: "logic", label: "Sets", cols: 10, keys: [tex("in"), tex("notin"), tex("subset"), tex("subseteq"), tex("supset"), tex("cup"), tex("cap"), tex("emptyset"), tex("setminus"), tex("forall"), tex("exists"), tex("nexists"), tex("neg"), tex("land"), tex("lor"), tex("implies"), tex("iff"), tex("therefore"), tex("because"), tex("top"), texOf("\\mathbb{R}", "\\mathbb{R}"), texOf("\\mathbb{N}", "\\mathbb{N}"), texOf("\\mathbb{Z}", "\\mathbb{Z}"), texOf("\\mathbb{Q}", "\\mathbb{Q}"), texOf("\\mathbb{C}", "\\mathbb{C}"), tex("perp"), tex("parallel"), tex("angle"), tex("triangle"), tex("propto"), tex("sim"), tex("cong"), tex("oplus"), tex("otimes"), tex("ldots")]}];
   open = false;
@@ -29,8 +29,8 @@
     }
   }
   mode = () => D.mode();
-  tabsFor = () => (((mode() === "latex")) ? LATEX_TABS : GRAPH_TABS);
-  keyboardMode = () => (((mode() === "graph")) || ((mode() === "latex")));
+  tabsFor = () => ((mode() === "latex") ? LATEX_TABS : GRAPH_TABS);
+  keyboardMode = () => ((mode() === "graph") || (mode() === "latex"));
   function targetField() {
     let id, rows, chosen;
     id = D.focusedId();
@@ -45,7 +45,7 @@
       return;
     }
     t = targetField();
-    if (((!t)) || ((!t.mf))) {
+    if ((!t) || (!t.mf)) {
       return;
     }
     if (def_.act === "CLEAR") {
@@ -54,14 +54,14 @@
       t.mf.focus();
       return;
     }
-    const _cbfw6m_1 = (p) => {
-      if (((typeof p)) === "string") {
+    function each_p(p) {
+      if ((typeof p) === "string") {
         t.mf.typedText(p);
       } else {
         t.mf.keystroke(p.k);
       }
-    };
-    ((Array.isArray(def_.act) ? def_.act : [def_.act])).forEach(_cbfw6m_1);
+    }
+    ((Array.isArray(def_.act) ? def_.act : [def_.act])).forEach(each_p);
     t.mf.focus();
   }
   function label(def_) {
@@ -86,23 +86,23 @@
     kb.innerHTML = "";
     head = document.createElement("div");
     head.className = "dl-kb-head";
-    const _cbfw6m_2 = (t) => {
+    function each_t(t) {
       let b;
       b = document.createElement("button");
       b.type = "button";
-      b.className = "dl-kb-tab" + ((((t === cur)) ? " active" : ""));
+      b.className = "dl-kb-tab" + (((t === cur) ? " active" : ""));
       b.textContent = t.label;
-      const _cbfw6m_3 = () => {
+      function on_click() {
         tab[mode()] = t.id;
         build();
-      };
-      b.addEventListener("click", _cbfw6m_3);
+      }
+      b.addEventListener("click", on_click);
       head.appendChild(b);
-    };
-    tabs.forEach(_cbfw6m_2);
+    }
+    tabs.forEach(each_t);
     hint = document.createElement("span");
     hint.className = "dl-kb-hint";
-    hint.textContent = ((mode() === "latex")) ? "Inserts at the cursor" : "Types into the selected function";
+    hint.textContent = (mode() === "latex") ? "Inserts at the cursor" : "Types into the selected function";
     head.appendChild(hint);
     close = document.createElement("button");
     close.type = "button";
@@ -113,9 +113,9 @@
     head.appendChild(close);
     kb.appendChild(head);
     grid = document.createElement("div");
-    grid.className = "dl-kb-grid" + ((((mode() === "latex")) ? " dl-kb-tex" : ""));
+    grid.className = "dl-kb-grid" + (((mode() === "latex") ? " dl-kb-tex" : ""));
     grid.style.setProperty("--cols", cur.cols);
-    const _cbfw6m_4 = (def_) => {
+    function each_def(def_) {
       let b, html;
       b = document.createElement("button");
       b.type = "button";
@@ -123,7 +123,7 @@
       if (def_.title) {
         b.title = def_.title;
       }
-      b.dataset.key = def_.html ? ((def_.title || "")) : def_.label;
+      b.dataset.key = def_.html ? (def_.title || "") : def_.label;
       html = label(def_);
       if (html !== null) {
         b.innerHTML = html;
@@ -132,14 +132,14 @@
       }
       b.addEventListener("click", () => press(def_));
       grid.appendChild(b);
-    };
-    cur.keys.forEach(_cbfw6m_4);
+    }
+    cur.keys.forEach(each_def);
     kb.appendChild(grid);
   }
   function place() {
     let want, show;
-    want = ((mode() === "latex")) ? document.querySelector("#panel-latex .panel-card") : ((((mode() === "graph")) ? document.querySelector("#panel-graph .panel-card") : null));
-    show = open && ((!((!want))));
+    want = (mode() === "latex") ? document.querySelector("#panel-latex .panel-card") : (((mode() === "graph") ? document.querySelector("#panel-graph .panel-card") : null));
+    show = open && (!(!want));
     kb.hidden = !show;
     document.body.classList.toggle("dl-kb-on", show);
     if (!want) {
@@ -153,21 +153,21 @@
     }
     document.querySelectorAll(".dl-kb-toggle").forEach((b) => b.classList.toggle("active", show));
   }
-  const _cbfw6m_5 = (ev) => {
+  function on_pointerdown(ev) {
     if (ev.target.closest("button")) {
       ev.preventDefault();
     }
-  };
-  kb.addEventListener("pointerdown", _cbfw6m_5);
-  const _cbfw6m_6 = (ev) => {
+  }
+  kb.addEventListener("pointerdown", on_pointerdown);
+  function on_mousedown(ev) {
     if (ev.target.closest("button")) {
       ev.preventDefault();
     }
-  };
-  kb.addEventListener("mousedown", _cbfw6m_6);
+  }
+  kb.addEventListener("mousedown", on_mousedown);
   document.querySelectorAll(".dl-kb-toggle").forEach((b) => b.addEventListener("click", () => api.toggle()));
-  function _cbfw6m_7(v) {
-    open = !((!v));
+  function fn_v(v) {
+    open = !(!v);
     try {
       localStorage.setItem("delta_keyboard", (open ? "1" : "0"));
     } catch (__e3) {
@@ -183,20 +183,20 @@
       setTimeout(() => D.renderGraph(), 30);
     }
   }
-  function _cbfw6m_8() {
+  function fn_2() {
     if (!keyboardMode()) {
       D.switchMode("graph");
     }
     api.show((!open));
   }
-  api = {isOpen: () => (open && keyboardMode()), show: _cbfw6m_7, toggle: _cbfw6m_8, place: place};
+  api = {isOpen: () => (open && keyboardMode()), show: fn_v, toggle: fn_2, place: place};
   D.keyboard = api;
   origSwitch = window.switchMode;
-  function _cbfw6m_9(m) {
+  function fn_m(m) {
     origSwitch(m);
     place();
   }
-  window.switchMode = _cbfw6m_9;
+  window.switchMode = fn_m;
   D.switchMode = window.switchMode;
   place();
 })();

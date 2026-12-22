@@ -2,10 +2,10 @@
 (() => {
   'use strict';
   let $, sc, space, pan;
-  function _cbbra8_1(id) {
+  function fn_id(id) {
     return document.getElementById(id);
   }
-  $ = _cbbra8_1;
+  $ = fn_id;
   sc = $("scroll");
   if (!sc) {
     return;
@@ -20,28 +20,28 @@
     m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)\s*scale\(([-\d.]+)\)/.exec(($("page").style.transform || ""));
     return m ? {pad: (+m[1]), z: (+m[3])} : {pad: 2400, z: 1};
   }
-  function _cbbra8_2(e) {
-    if (((((e.code === "Space")) && ((!typing(e.target))))) && ((!e.repeat))) {
+  function on_keydown(e) {
+    if (((e.code === "Space") && (!typing(e.target))) && (!e.repeat)) {
       space = true;
       document.body.classList.add("spacepan");
       e.preventDefault();
     }
   }
-  document.addEventListener("keydown", _cbbra8_2);
-  function _cbbra8_3(e) {
+  document.addEventListener("keydown", on_keydown);
+  function on_keyup(e) {
     if (e.code === "Space") {
       space = false;
       document.body.classList.remove("spacepan");
     }
   }
-  document.addEventListener("keyup", _cbbra8_3);
-  function _cbbra8_4() {
+  document.addEventListener("keyup", on_keyup);
+  function on_blur() {
     space = false;
     document.body.classList.remove("spacepan");
   }
-  window.addEventListener("blur", _cbbra8_4);
-  function _cbbra8_5(e) {
-    if (!((space || ((e.button === 1))))) {
+  window.addEventListener("blur", on_blur);
+  function on_pointerdown(e) {
+    if (!((space || (e.button === 1)))) {
       return;
     }
     e.preventDefault();
@@ -49,23 +49,23 @@
     pan = {x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop};
     sc.setPointerCapture(e.pointerId);
     document.body.classList.add("panning");
-    function _cbbra8_6(m) {
+    function fn_m(m) {
       if (pan) {
         sc.scrollLeft = pan.l - ((m.clientX - pan.x));
         sc.scrollTop = pan.t - ((m.clientY - pan.y));
       }
     }
-    sc.onpointermove = _cbbra8_6;
-    function _cbbra8_7() {
+    sc.onpointermove = fn_m;
+    function fn() {
       pan = null;
       sc.onpointermove = null;
       sc.onpointerup = null;
       document.body.classList.remove("panning");
     }
-    sc.onpointerup = _cbbra8_7;
+    sc.onpointerup = fn;
   }
-  sc.addEventListener("pointerdown", _cbbra8_5, true);
-  function _cbbra8_8(e) {
+  sc.addEventListener("pointerdown", on_pointerdown, true);
+  function on_wheel(e) {
     let r, c, sx, sy, px, py, z, fac, c2;
     if (!((e.ctrlKey || e.metaKey))) {
       return;
@@ -74,25 +74,25 @@
     e.stopImmediatePropagation();
     r = sc.getBoundingClientRect();
     c = cam();
-    sx = ((e.clientX - r.left)) + sc.scrollLeft;
-    sy = ((e.clientY - r.top)) + sc.scrollTop;
+    sx = (e.clientX - r.left) + sc.scrollLeft;
+    sy = (e.clientY - r.top) + sc.scrollTop;
     px = ((sx - c.pad)) / c.z;
     py = ((sy - c.pad)) / c.z;
     z = $("zoom");
     if (!z) {
       return;
     }
-    fac = ((e.deltaY < 0)) ? 1.08 : ((1 / 1.08));
+    fac = (e.deltaY < 0) ? 1.08 : (1 / 1.08);
     if (window.Palette && Palette.setZoom) {
       Palette.setZoom((c.z * fac));
     } else {
-      var next = Math.max(1, Math.min(400, Math.round((((c.z * 100)) * fac))));
+      var next = Math.max(1, Math.min(400, Math.round(((c.z * 100) * fac))));
       z.value = next;
       z.dispatchEvent(new Event("input", {bubbles: true}));
     }
     c2 = cam();
-    sc.scrollLeft = ((c2.pad + ((px * c2.z)))) - ((e.clientX - r.left));
-    sc.scrollTop = ((c2.pad + ((py * c2.z)))) - ((e.clientY - r.top));
+    sc.scrollLeft = (c2.pad + (px * c2.z)) - ((e.clientX - r.left));
+    sc.scrollTop = (c2.pad + (py * c2.z)) - ((e.clientY - r.top));
   }
-  sc.addEventListener("wheel", _cbbra8_8, {capture: true, passive: false});
+  sc.addEventListener("wheel", on_wheel, {capture: true, passive: false});
 })();

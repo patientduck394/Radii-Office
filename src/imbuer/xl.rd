@@ -1,66 +1,58 @@
 # radix: js
 # Imbuer, extras from the GitHub issues (part 1): insert many rows or columns at once (#6), "Pull to…" (#8) and a graphical F4 button for fixed references (#11).
 # Everything here sits beside the existing code: it uses the app's own globals (rng, sh, change, structuralChange, applyFill, openMenu, promptDialog) and never changes how a sheet is saved.
-def _cbnp5v_1():
-    js("'use strict'")
-    js(r"""const X = (window.ImbuerXL = window.ImbuerXL || {});""")
-    declare X
-    @arrow
-    def _cbnp5v_2(t):
-        m = regex("^\\$?([A-Za-z]{1,3})\\$?(\\d+)$", "").exec(String(t).trim())
+def fn_np5v():
+    use strict
+    X = (window.ImbuerXL := window.ImbuerXL or {})
+    def parseA1(t):
+        m = regex(r"^\$?([A-Za-z]{1,3})\$?(\d+)$", "").exec(String(t).trim())
         return {"r": +m[2], "c": colIdx(m[1].toUpperCase())} if m else None
-    parseA1 = _cbnp5v_2
     # ---------- #6: insert a number of rows or columns ----------
     async def askCount(title, label):
         v = await promptDialog(title, label, "1", "Type a number from 1 to 1000.")
         if v is null:
             return 0
         n = Math.round(+v)
-        if not ((n >= 1) and (n <= 1000)):
+        if not (n >= 1 and n <= 1000):
             toast("Type a number from 1 to 1000!")
             return 0
         return n
-    @arrow
-    async def _cbnp5v_3(where):
+    async def fn_where(where):
         R = rng()
         s = sh()
         n = await askCount("Insert rows " + where, "How many rows?")
         if not n:
             return
-        if (s.rows + n) > MAX_ROWS:
-            toast(("That would go past " + MAX_ROWS) + " rows!")
+        if s.rows + n > MAX_ROWS:
+            toast("That would go past " + MAX_ROWS + " rows!")
             return
-        at = (lastRow() + 1) if (where == "end") else (R.r0 if (where == "above") else (R.r1 + 1))
-        @arrow
-        def _cbnp5v_4():
+        at = lastRow() + 1 if where == "end" else (R.r0 if where == "above" else R.r1 + 1)
+        def change_fn():
             structuralChange("row", at, n)
-            if (where == "end") and limitedOn():
-                sh().limR = Math.min(sh().rows, (at - 1) + n)
-        change(_cbnp5v_4, {"rebuild": True})
-        toast(((("Inserted " + n) + " row") + ("s" if (n > 1) else "")) + (" at the end!" if (where == "end") else ((" " + where) + "!")))
-    X.insertRows = _cbnp5v_3
-    @arrow
-    async def _cbnp5v_5(where):
+            if where == "end" and limitedOn():
+                sh().limR = Math.min(sh().rows, at - 1 + n)
+        change(change_fn, {"rebuild": True})
+        toast("Inserted " + n + " row" + ("s" if n > 1 else "") + (" at the end!" if where == "end" else " " + where + "!"))
+    X.insertRows = fn_where
+    async def fn_where_2(where):
         R = rng()
         s = sh()
-        n = await askCount("Add columns" if (where == "end") else ("Insert columns " + where), "How many columns?")
+        n = await askCount("Add columns" if where == "end" else "Insert columns " + where, "How many columns?")
         if not n:
             return
-        if (s.cols + n) > MAX_COLS:
-            toast(("That would go past " + MAX_COLS) + " columns!")
+        if s.cols + n > MAX_COLS:
+            toast("That would go past " + MAX_COLS + " columns!")
             return
-        at = (lastCol() + 1) if (where == "end") else (R.c0 if (where == "left") else (R.c1 + 1))
-        @arrow
-        def _cbnp5v_6():
+        at = lastCol() + 1 if where == "end" else (R.c0 if where == "left" else R.c1 + 1)
+        def change_fn_2():
             structuralChange("col", at, n)
-            if (where == "end") and limitedOn():
+            if where == "end" and limitedOn():
                 sh().limC = Math.min(sh().cols, at + n)
-        change(_cbnp5v_6, {"rebuild": True})
-        toast((((("Added " if (where == "end") else "Inserted ") + n) + " column") + ("s" if (n > 1) else "")) + "!")
-    X.insertCols = _cbnp5v_5
+        change(change_fn_2, {"rebuild": True})
+        toast(("Added " if where == "end" else "Inserted ") + n + " column" + ("s" if n > 1 else "") + "!")
+    X.insertCols = fn_where_2
     # right-click the + at the end of the columns or rows
-    @arrow
-    def _cbnp5v_7(e):
+    def on_contextmenu(e):
         t = e.target.closest and e.target.closest(".addc, .addr")
         if not t:
             return
@@ -68,10 +60,9 @@ def _cbnp5v_1():
         e.stopPropagation()
         col = t.classList.contains("addc")
         openMenu(None, [{"label": "Add Several Columns…" if col else "Add Several Rows…", "icon": "insertRow", "run": lambda: X.insertCols("end") if col else X.insertRows("end")}], {"point": {"x": e.clientX, "y": e.clientY}})
-    document.addEventListener("contextmenu", _cbnp5v_7, True)
+    document.addEventListener("contextmenu", on_contextmenu, True)
     # ---------- #8: pull the selection to a cell you type ----------
-    @arrow
-    async def _cbnp5v_8():
+    async def fn():
         S = rng()
         s = sh()
         v = await promptDialog("Pull to…", "Pull the selection to which cell? (like B20)", "", "Formulas move with it, just like dragging the corner dot. Pull down, up, left or right.")
@@ -99,34 +90,30 @@ def _cbnp5v_1():
         else:
             T.c0 = Math.max(0, t.c)
         applyFill(S, T)
-        toast((("Pulled to " + getColumnName(T.c1)) + T.r1) + "!")
-    X.pullTo = _cbnp5v_8
-    @arrow
-    def _cbnp5v_9(e):
+        toast("Pulled to " + getColumnName(T.c1) + T.r1 + "!")
+    X.pullTo = fn
+    def on_contextmenu_2(e):
         if not (e.target.closest and e.target.closest("#fill-handle")):
             return
         e.preventDefault()
         e.stopPropagation()
         openMenu(None, [{"label": "Pull to…", "icon": "fillDown", "run": X.pullTo}], {"point": {"x": e.clientX, "y": e.clientY}})
-    document.addEventListener("contextmenu", _cbnp5v_9, True)
+    document.addEventListener("contextmenu", on_contextmenu_2, True)
     # ---------- #11: a button for F4 ----------
     # Lock on = the reference under the caret (and the ones you point at with the mouse) are fixed, in the chosen way. Lock off = back to a moving (relative) reference.
-    js(r"""const fix = (X.fix = { on: false, mode: 'both' });""")
-    declare fix
-    @arrow
-    def _cbnp5v_10(inp, pos):
+    fix = (X.fix := {"on": False, "mode": "both"})
+    def refAt(inp, pos):
         refs = FormulaEngine.refsIn(inp.value)
-        return refs.find(lambda x: ((pos >= x.s) and (pos <= x.e)) and (x.ref.kind == "cell"))
-    refAt = _cbnp5v_10
+        return refs.find(lambda x: pos >= x.s and pos <= x.e and x.ref.kind == "cell")
     def restyle(inp, hit, on):
         bang = hit.text.lastIndexOf("!")
-        pre = hit.text.slice(0, bang + 1) if (bang >= 0) else ""
-        m = regex("^\\$?([A-Za-z]+)\\$?(\\d+)$", "").exec(hit.text.slice(pre.length))
+        pre = hit.text.slice(0, bang + 1) if bang >= 0 else ""
+        m = regex(r"^\$?([A-Za-z]+)\$?(\d+)$", "").exec(hit.text.slice(pre.length))
         if not m:
             return None
-        nb = ((("$" if (on and (fix.mode != "row")) else "") + m[1]) + ("$" if (on and (fix.mode != "col")) else "")) + m[2]
-        inp.value = ((inp.value.slice(0, hit.s) + pre) + nb) + inp.value.slice(hit.e)
-        end = (hit.s + pre.length) + nb.length
+        nb = ("$" if on and fix.mode != "row" else "") + m[1] + ("$" if on and fix.mode != "col" else "") + m[2]
+        inp.value = inp.value.slice(0, hit.s) + pre + nb + inp.value.slice(hit.e)
+        end = hit.s + pre.length + nb.length
         inp.setSelectionRange(end, end)
         edInput(inp.id == "formula-input")
         return end
@@ -137,8 +124,8 @@ def _cbnp5v_1():
             b.classList.toggle("on", fix.on)
             b.title = "Fixed reference mode is on: references stay put when you copy or drag. Click to go back to moving references." if fix.on else "Click to fix the reference you are typing (like F4), then use the button beside it to choose what to fix."
         if m:
-            m.textContent = "$A$1" if (fix.mode == "both") else ("$A1" if (fix.mode == "col") else "A$1")
-            m.title = ("What gets fixed: " + ("column and row" if (fix.mode == "both") else ("the column only" if (fix.mode == "col") else "the row only"))) + " (click to change)"
+            m.textContent = "$A$1" if fix.mode == "both" else ("$A1" if fix.mode == "col" else "A$1")
+            m.title = "What gets fixed: " + ("column and row" if fix.mode == "both" else ("the column only" if fix.mode == "col" else "the row only")) + " (click to change)"
     def toggleFix():
         if not isEditing():
             toast("Type a formula first, then click the lock to fix a reference!")
@@ -151,7 +138,7 @@ def _cbnp5v_1():
             restyle(inp, hit, fix.on)
         inp.focus()
     def cycleMode():
-        fix.mode = "col" if (fix.mode == "both") else ("row" if (fix.mode == "col") else "both")
+        fix.mode = "col" if fix.mode == "both" else ("row" if fix.mode == "col" else "both")
         paintFix()
         if fix.on and isEditing():
             const inp = activeInput()
@@ -162,7 +149,7 @@ def _cbnp5v_1():
     def init():
         b = document.getElementById("fx-fix")
         m = document.getElementById("fx-fixmode")
-        if (not b) or (not m):
+        if not b or not m:
             return
         [b, m].forEach(lambda x: x.addEventListener("mousedown", lambda e: e.preventDefault()))
         # keep the caret where it is in the formula
@@ -171,79 +158,75 @@ def _cbnp5v_1():
         paintFix()
         # references you point at with the mouse come in fixed when the lock is on
         orig = window.insertPointRef
-        if (typeof(orig)) == "function":
-            def _cbnp5v_11(R, si):
+        if typeof(orig) == "function":
+            def fn_r(R, si):
                 global pointRef
                 orig.apply(this, arguments)
                 if fix.on and pointRef:
                     const inp = activeInput()
                     const hit = refAt(inp, pointRef.e - 1)
-                    if hit and (hit.s >= pointRef.s):
+                    if hit and hit.s >= pointRef.s:
                         const end = restyle(inp, hit, True)
                         if end != None:
                             pointRef = {"s": pointRef.s, "e": end, "R": R, "si": si}
-            window.insertPointRef = _cbnp5v_11
+            window.insertPointRef = fn_r
     if document.readyState == "loading":
         document.addEventListener("DOMContentLoaded", init)
     else:
         init()
-_cbnp5v_1()
+fn_np5v()
 # ---------- #13: the new way to write references ----------
 # C@(row+1)       column C, the row of this cell plus one (moves when copied)
 # column_C        the whole column C       row_2   the whole row 2
 # sheet_name.A1   a cell on another sheet  (one-word sheet names, underscores instead of spaces)
 # These are turned into the normal syntax (C5, C:C, sheet_name!A1) just before the sheet is worked out, so nothing saved changes.
-def _cbnp5v_12():
-    js("'use strict'")
+def fn_np5v_2():
+    use strict
     FE = window.FormulaEngine
-    if (not FE) or FE.__xl:
+    if not FE or FE.__xl:
         return
     FE.__xl = True
     colName = lambda i: FE.indexToCol(i)
     def translate(f, row, col, names):
-        if (((typeof(f)) != "string") or (f[0] != "=")) or (not regex("[@_.]", "").test(f)):
+        if typeof(f) != "string" or f[0] != "=" or not regex(r"[@_.]", "").test(f):
             return f
         # keep text in "quotes" as it is
-        @arrow
-        def _cbnp5v_13(part, i):
+        def map_part(part, i):
             if i % 2:
                 return part
-            @arrow
-            def _cbnp5v_14(m, c, ex):
+            def replace_m(m, c, ex):
                 # C@(row+1)
-                e = ex.replace(regex("\\brow\\b", "gi"), String(row)).replace(regex("\\bcol(?:umn)?\\b", "gi"), String(col + 1))
-                if not regex("^[\\d+\\-*\\s]+$", "").test(e):
+                e = ex.replace(regex(r"\brow\b", "gi"), String(row)).replace(regex(r"\bcol(?:umn)?\b", "gi"), String(col + 1))
+                if not regex(r"^[\d+\-*\s]+$", "").test(e):
                     return m
                 let v
                 try:
-                    v = Function(("\"use strict\";return (" + e) + ")")()
+                    v = Function("\"use strict\";return (" + e + ")")()
                 except Exception as x:
                     return m
-                return (c + Math.round(v)) if (Number.isFinite(v) and (v >= 1)) else "#REF!"
-            part = part.replace(regex("(\\$?[A-Za-z]{1,3})@\\(\\s*([^()]*?)\\s*\\)", "g"), _cbnp5v_14)
-            part = part.replace(regex("(\\$?[A-Za-z]{1,3})@(row)\\b", "gi"), lambda m, c: c + row)
+                return c + Math.round(v) if Number.isFinite(v) and v >= 1 else "#REF!"
+            part = part.replace(regex(r"(\$?[A-Za-z]{1,3})@\(\s*([^()]*?)\s*\)", "g"), replace_m)
+            part = part.replace(regex(r"(\$?[A-Za-z]{1,3})@(row)\b", "gi"), lambda m, c: c + row)
             # C@row
-            part = part.replace(regex("\\bcolumn_([A-Za-z]{1,3})\\b", "gi"), lambda m, c: (c.toUpperCase() + ":") + c.toUpperCase())
-            part = part.replace(regex("\\brow_(\\d+)\\b", "gi"), lambda m, n: (n + ":") + n)
-            part = part.replace(regex("\\b([A-Za-z_][A-Za-z0-9_]*)\\.(\\$?[A-Za-z]{1,3}\\$?\\d+)\\b", "g"), lambda m, sn, ref: ((names.get(sn.toLowerCase()) + "!") + ref) if names.has(sn.toLowerCase()) else m)
+            part = part.replace(regex(r"\bcolumn_([A-Za-z]{1,3})\b", "gi"), lambda m, c: c.toUpperCase() + ":" + c.toUpperCase())
+            part = part.replace(regex(r"\brow_(\d+)\b", "gi"), lambda m, n: n + ":" + n)
+            part = part.replace(regex(r"\b([A-Za-z_][A-Za-z0-9_]*)\.(\$?[A-Za-z]{1,3}\$?\d+)\b", "g"), lambda m, sn, ref: names.get(sn.toLowerCase()) + "!" + ref if names.has(sn.toLowerCase()) else m)
             # sheet_name.A1
             return part
-        return f.split(regex("(\"(?:[^\"]|\"\")*\")", "")).map(_cbnp5v_13).join("")
+        return f.split(regex(r'("(?:[^"]|"")*")', "")).map(map_part).join("")
     orig = FE.evaluateWorkbook
-    def _cbnp5v_15(sheets):
+    def fn_sheets(sheets):
         names = new Map()
-        @arrow
-        def _cbnp5v_16(s):
-            if regex("^[A-Za-z_][A-Za-z0-9_]*$", "").test(s.name):
+        def each_s(s):
+            if regex(r"^[A-Za-z_][A-Za-z0-9_]*$", "").test(s.name):
                 names.set(s.name.toLowerCase(), s.name)
-        sheets.forEach(_cbnp5v_16)
-        @arrow
-        def _cbnp5v_17(s):
+        sheets.forEach(each_s)
+        def map_s(s):
             data = s.data
             changed = False
             for id in Object.keys(s.data):
                 const v = s.data[id]
-                if (((typeof(v)) == "string") and (v[0] == "=")) and regex("[@_.]", "").test(v):
+                if typeof(v) == "string" and v[0] == "=" and regex(r"[@_.]", "").test(v):
                     const p = FE.parseCellRef(id)
                     if not p:
                         continue
@@ -254,8 +237,8 @@ def _cbnp5v_12():
                             changed = True
                         data[id] = t
             return Object.assign({}, s, {"data": data}) if changed else s
-        fixed = sheets.map(_cbnp5v_17)
+        fixed = sheets.map(map_s)
         return orig.call(this, fixed)
-    FE.evaluateWorkbook = _cbnp5v_15
+    FE.evaluateWorkbook = fn_sheets
     FE.translateRefs = translate
-_cbnp5v_12()
+fn_np5v_2()

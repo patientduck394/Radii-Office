@@ -24,31 +24,29 @@ export function installCollab(Z) {
     if (z.prim && Z.PRIMS[z.prim]) {
       return null;
     }
-    return (((("geo:" + o.geometry.uuid)) + ".")) + ((z.gv || 0));
+    return (("geo:" + o.geometry.uuid) + ".") + ((z.gv || 0));
   }
   function matJson(m) {
-    let pick;
-    const _cb8wke_1 = (x) => {
+    function pick(x) {
       let j;
       j = x.toJSON();
       delete j.metadata;
       return j;
-    };
-    pick = _cb8wke_1;
+    }
     return Array.isArray(m) ? m.map(pick) : pick(m);
   }
   function snapshot() {
     let out;
     out = {settings: {world: state.worldSet, render: state.renderSet, fx: state.fxSet, screenShader: (state.screenShader || null), end: state.end, fps: state.fps, sceneCamera: state.sceneCamera, comments: (state.comments || [])}};
     Z.rememberLights();
-    const _cb8wke_2 = (o) => {
+    function traverse_fn_o(o) {
       let ud, u;
-      if (((o === world)) || ((o.name === "__target"))) {
+      if ((o === world) || (o.name === "__target")) {
         return;
       }
       o.updateMatrix();
       ud = clone((o.userData || {}));
-      u = {p: (((o.parent === world)) ? "" : o.parent.uuid), i: kids(o.parent).indexOf(o), k: kindOf(o), n: o.name, m: o.matrix.toArray(), v: o.visible, ud: ud, sh: [(!((!o.castShadow))), (!((!o.receiveShadow)))]};
+      u = {p: ((o.parent === world) ? "" : o.parent.uuid), i: kids(o.parent).indexOf(o), k: kindOf(o), n: o.name, m: o.matrix.toArray(), v: o.visible, ud: ud, sh: [(!(!o.castShadow)), (!(!o.receiveShadow))]};
       if (o.isMesh) {
         u.mat = matJson(o.material);
         const gk = geoKey(o);
@@ -63,14 +61,14 @@ export function installCollab(Z) {
         }
       }
       if (o.isLight) {
-        u.l = {c: ("#" + o.color.getHexString()), i: (((o.userData.zrIntensity != null)) ? o.userData.zrIntensity : o.intensity), d: (o.distance || 0), a: (o.angle || 0), pe: (o.penumbra || 0), de: (((o.decay != null)) ? o.decay : 2), cs: (!((!o.castShadow)))};
+        u.l = {c: ("#" + o.color.getHexString()), i: ((o.userData.zrIntensity != null) ? o.userData.zrIntensity : o.intensity), d: (o.distance || 0), a: (o.angle || 0), pe: (o.penumbra || 0), de: ((o.decay != null) ? o.decay : 2), cs: (!(!o.castShadow))};
       }
       if (o.isPerspectiveCamera) {
         u.c = {fov: o.fov, near: o.near, far: o.far, aspect: o.aspect};
       }
       out[("ob:" + o.uuid)] = u;
-    };
-    world.traverse(_cb8wke_2);
+    }
+    world.traverse(traverse_fn_o);
     return out;
   }
   function build(v, uuid) {
@@ -100,12 +98,12 @@ export function installCollab(Z) {
     o.matrix.decompose(o.position, o.quaternion, o.scale);
     o.visible = v.v;
     o.userData = clone((v.ud || {}));
-    o.castShadow = !((!((v.sh && v.sh[0]))));
-    o.receiveShadow = !((!((v.sh && v.sh[1]))));
+    o.castShadow = !(!((v.sh && v.sh[0])));
+    o.receiveShadow = !(!((v.sh && v.sh[1])));
     was = seen.get(o) || {};
     if (o.isMesh) {
       const z = o.userData.zr || {};
-      const gk = v.g || (((("prim:" + ((z.prim || "")))) + JSON.stringify((z.params || {}))));
+      const gk = v.g || (("prim:" + ((z.prim || ""))) + JSON.stringify((z.params || {})));
       if (gk !== was.gk) {
         if (v.g) {
           const j = changed[v.g] || RC.unit(v.g);
@@ -160,10 +158,10 @@ export function installCollab(Z) {
     return true;
   }
   function busy(o) {
-    if (Z.gizmoDragging() && ((state.selected.includes(o) || ((state.active === o))))) {
+    if (Z.gizmoDragging() && ((state.selected.includes(o) || (state.active === o)))) {
       return true;
     }
-    if (state.edit && ((state.edit.mesh === o))) {
+    if (state.edit && (state.edit.mesh === o)) {
       return true;
     }
     return false;
@@ -189,14 +187,14 @@ export function installCollab(Z) {
     }
     keys = Object.keys(changed).filter((k) => (k.indexOf("ob:") === 0));
     placed = [];
-    const _cb8wke_3 = (k) => {
+    function each_k(k) {
       let uuid, v, o;
       uuid = k.slice(3);
       v = changed[k];
       o = Z.byUuid(uuid);
       if (v === null) {
         if (o && o.parent) {
-          if (state.edit && ((state.edit.mesh === o))) {
+          if (state.edit && (state.edit.mesh === o)) {
             Z.setMode("object");
           }
           o.parent.remove(o);
@@ -207,7 +205,7 @@ export function installCollab(Z) {
         again.push(k);
         return;
       }
-      if (((!o)) || ((kindOf(o) !== v.k))) {
+      if ((!o) || (kindOf(o) !== v.k)) {
         const fresh = build(v, uuid);
         if (o) {
           kids(o).forEach((c) => fresh.add(c));
@@ -224,21 +222,45 @@ export function installCollab(Z) {
         }
       }
       placed.push([o, v]);
-    };
-    keys.forEach(_cb8wke_3);
-    placed.forEach(([o, v]) => {
-            const parent = v.p ? Z.byUuid(v.p) : world;
-            if (!parent) { if (!o.parent) world.add(o); again.push('ob:' + o.uuid); return; }
-            if (o.parent !== parent) parent.add(o);
-        });
-    placed.forEach(([o, v]) => {
-            const p = o.parent; if (!p) return;
-            const list = kids(p), at = list.indexOf(o), want = Math.min(Math.max(0, v.i | 0), list.length - 1);
-            if (at < 0 || at === want) return;
-            p.children.splice(p.children.indexOf(o), 1);
-            const rest = kids(p), before = rest[want];
-            if (before) p.children.splice(p.children.indexOf(before), 0, o); else p.children.push(o);
-        });
+    }
+    keys.forEach(each_k);
+    function each_2([o, v]) {
+      let parent;
+      parent = v.p ? Z.byUuid(v.p) : world;
+      if (!parent) {
+        if (!o.parent) {
+          world.add(o);
+        }
+        again.push(("ob:" + o.uuid));
+        return;
+      }
+      if (o.parent !== parent) {
+        parent.add(o);
+      }
+    }
+    placed.forEach(each_2);
+    function each_3([o, v]) {
+      let p, list, at, want, rest, before;
+      p = o.parent;
+      if (!p) {
+        return;
+      }
+      list = kids(p);
+      at = list.indexOf(o);
+      want = Math.min(Math.max(0, (v.i | 0)), (list.length - 1));
+      if ((at < 0) || (at === want)) {
+        return;
+      }
+      p.children.splice(p.children.indexOf(o), 1);
+      rest = kids(p);
+      before = rest[want];
+      if (before) {
+        p.children.splice(p.children.indexOf(before), 0, o);
+      } else {
+        p.children.push(o);
+      }
+    }
+    placed.forEach(each_3);
     Z.afterRemote();
     return again;
   }
@@ -256,7 +278,7 @@ export function installCollab(Z) {
   }
   function hasBackup() {
     try {
-      return !((!localStorage.getItem(BACKUP)));
+      return !(!localStorage.getItem(BACKUP));
     } catch (__e2) {
       {
         const e = __e2;
@@ -292,25 +314,25 @@ export function installCollab(Z) {
   }
   function where(cur) {
     let o;
-    if (((!cur)) || ((!cur.s))) {
+    if ((!cur) || (!cur.s)) {
       return "Looking around";
     }
     o = Z.byUuid(cur.s);
-    return o ? ((((cur.e ? "Editing the vertices of " : "Working on ")) + o.name)) : "Looking around";
+    return o ? (((cur.e ? "Editing the vertices of " : "Working on ")) + o.name) : "Looking around";
   }
   marks = new Map();
   function drawCursors(peers) {
     let live;
     live = new Set();
-    const _cb8wke_4 = (p) => {
+    function each_p(p) {
       let o;
-      o = ((p.cur && p.cur.s)) ? Z.byUuid(p.cur.s) : null;
+      o = (p.cur && p.cur.s) ? Z.byUuid(p.cur.s) : null;
       if (!o) {
         return;
       }
       live.add(p.id);
       let m = marks.get(p.id);
-      if (((!m)) || ((m.obj !== o))) {
+      if ((!m) || (m.obj !== o)) {
         if (m) {
           Z.helpers.remove(m.box);
           m.tag.remove();
@@ -329,8 +351,8 @@ export function installCollab(Z) {
       m.box.material.color.set(p.color);
       m.tag.style.background = p.color;
       m.tag.textContent = ((p.name || "Someone")) + ((p.cur.e ? " (vertices)" : ""));
-    };
-    peers.forEach(_cb8wke_4);
+    }
+    peers.forEach(each_p);
     for (let [id, m] of marks) {
       if (!live.has(id)) {
         Z.helpers.remove(m.box);
@@ -352,15 +374,15 @@ export function installCollab(Z) {
         b.setFromCenterAndSize(m.obj.getWorldPosition(v3.clone()), new THREE.Vector3(0.5, 0.5, 0.5));
       }
       v3.set((((b.min.x + b.max.x)) / 2), b.max.y, (((b.min.z + b.max.z)) / 2)).project(camera);
-      const off = ((v3.z > 1)) || ((v3.z < ((-1))));
+      const off = (v3.z > 1) || (v3.z < (-1));
       m.tag.style.display = off ? "none" : "";
-      m.tag.style.left = ((((((v3.x + 1)) / 2)) * w)) + "px";
-      m.tag.style.top = ((((((1 - v3.y)) / 2)) * h)) + "px";
+      m.tag.style.left = ((((v3.x + 1)) / 2) * w) + "px";
+      m.tag.style.top = ((((1 - v3.y)) / 2) * h) + "px";
     }
   }
   function follow(cur) {
     let o;
-    o = ((cur && cur.s)) ? Z.byUuid(cur.s) : null;
+    o = (cur && cur.s) ? Z.byUuid(cur.s) : null;
     if (!o) {
       return;
     }
@@ -370,42 +392,42 @@ export function installCollab(Z) {
     Z.select([o]);
     Z.frameObjects([o]);
   }
-  const _cb8wke_6 = () => {
-    const _cb8wke_7 = (c) => {
+  function fn() {
+    function map_c_2(c) {
       let o;
       o = c.obj ? Z.byUuid(c.obj) : null;
       return {id: c.id, where: (o ? o.name : "The scene"), items: c.items};
-    };
-    return ((state.comments || [])).map(_cb8wke_7);
-  };
-  const _cb8wke_8 = (text, me) => {
+    }
+    return ((state.comments || [])).map(map_c_2);
+  }
+  function fn_text(text, me) {
     state.comments = state.comments || [];
     state.comments.push({id: ("c" + RC.uid(8)), obj: (state.active ? state.active.uuid : null), items: [{by: me.id, name: me.name, text: text, at: Date.now()}]});
     Z.changed();
     return true;
-  };
-  const _cb8wke_9 = (id, text, me) => {
+  }
+  function fn_id(id, text, me) {
     let c;
     c = ((state.comments || [])).find((x) => (x.id === id));
     if (c) {
       c.items.push({by: me.id, name: me.name, text: text, at: Date.now()});
       Z.changed();
     }
-  };
-  const _cb8wke_10 = (id) => {
+  }
+  function fn_id_2(id) {
     state.comments = ((state.comments || [])).filter((x) => (x.id !== id));
     Z.changed();
-  };
-  const _cb8wke_11 = (id) => {
+  }
+  function fn_id_3(id) {
     let c, o;
     c = ((state.comments || [])).find((x) => (x.id === id));
-    o = ((c && c.obj)) ? Z.byUuid(c.obj) : null;
+    o = (c && c.obj) ? Z.byUuid(c.obj) : null;
     if (o) {
       Z.select([o]);
       Z.frameObjects([o]);
     }
-  };
-  comments = {hint: "Comment on the selected object (or the scene)", list: _cb8wke_6, add: _cb8wke_8, reply: _cb8wke_9, resolve: _cb8wke_10, jump: _cb8wke_11};
+  }
+  comments = {hint: "Comment on the selected object (or the scene)", list: fn, add: fn_text, reply: fn_id, resolve: fn_id_2, jump: fn_id_3};
   RC.init({app: "zonerider", appName: "Zonerider", docName: "scene", adapter: {snapshot: snapshot, apply: apply, mergeable: () => false, begin: begin, backup: backup, hasBackup: hasBackup, restore: restoreBackup, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
   return {frame: frame, share: () => (RC.toggle && RC.toggle()), button: (o) => RC.shareButton(o)};
 }

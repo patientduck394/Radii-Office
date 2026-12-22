@@ -7,17 +7,17 @@ CF_ICONS = {Arrows: [{ch: "▲", color: "#21a366"}, {ch: "▶", color: "#e6a100"
 cfStats = new Map();
 function cfPrepare() {
   cfStats = new Map();
-  const _cbds1m_1 = (s, si) => {
+  function each_s(s, si) {
     for (let rule of (s.cf || [])) {
       const nums = [];
       const texts = new Map();
       for (let r = rule.r0; r <= Math.min(rule.r1, s.rows); r += 1) {
         for (let c = rule.c0; c <= Math.min(rule.c1, (s.cols - 1)); c += 1) {
           const v = ((calc.values[si] || {}))[idOf(r, c)];
-          if (((((v === undefined)) || ((v === null)))) || ((v === ""))) {
+          if (((v === undefined) || (v === null)) || (v === "")) {
             continue;
           }
-          if (((typeof v)) === "number") {
+          if ((typeof v) === "number") {
             nums.push(v);
           }
           const key = String((isErrVal(v) ? v.code : v)).toLowerCase();
@@ -25,57 +25,70 @@ function cfPrepare() {
         }
       }
       const sorted = nums.slice().sort((a, b) => (a - b));
-      const st = {min: (sorted.length ? sorted[0] : 0), max: (sorted.length ? sorted[(sorted.length - 1)] : 0), avg: (nums.length ? ((nums.reduce((a, b) => (a + b), 0) / nums.length)) : 0), sorted: sorted, texts: texts};
-      if (((rule.type === "top")) || ((rule.type === "bottom"))) {
-        const n = rule.pct ? Math.max(1, Math.round((((sorted.length * rule.n)) / 100))) : rule.n;
-        st.cut = ((rule.type === "top")) ? sorted[Math.max(0, (sorted.length - n))] : sorted[Math.min((sorted.length - 1), (n - 1))];
+      const st = {min: (sorted.length ? sorted[0] : 0), max: (sorted.length ? sorted[(sorted.length - 1)] : 0), avg: (nums.length ? (nums.reduce((a, b) => (a + b), 0) / nums.length) : 0), sorted: sorted, texts: texts};
+      if ((rule.type === "top") || (rule.type === "bottom")) {
+        const n = rule.pct ? Math.max(1, Math.round(((sorted.length * rule.n) / 100))) : rule.n;
+        st.cut = (rule.type === "top") ? sorted[Math.max(0, (sorted.length - n))] : sorted[Math.min((sorted.length - 1), (n - 1))];
       }
       cfStats.set(rule.id, st);
     }
-  };
-  book.sheets.forEach(_cbds1m_1);
+  }
+  book.sheets.forEach(each_s);
 }
 function cfMatch(rule, st, v) {
   let num, txt;
-  num = ((((typeof v)) === "number")) ? v : null;
-  txt = ((((v === null)) || ((v === undefined)))) ? "" : String((isErrVal(v) ? v.code : v));
+  num = ((typeof v) === "number") ? v : null;
+  txt = ((v === null) || (v === undefined)) ? "" : String((isErrVal(v) ? v.code : v));
   switch (rule.type) {
     case "cell":
       {
-            const a = parseFloat(rule.a), b = parseFloat(rule.b);
-            if (rule.op === 'contains') return txt !== '' && txt.toLowerCase().includes(String(rule.a).toLowerCase());
-            if (rule.op === 'eq') return isFinite(a) && num !== null ? num === a : txt !== '' && txt.toLowerCase() === String(rule.a).toLowerCase();
-            if (num === null) return false;
-            if (rule.op === 'gt') return num > a;
-            if (rule.op === 'lt') return num < a;
-            if (rule.op === 'between') return num >= Math.min(a, b) && num <= Math.max(a, b);
-            return false;
+        const a = parseFloat(rule.a);
+        const b = parseFloat(rule.b);
+        if (rule.op === "contains") {
+          return (txt !== "") && txt.toLowerCase().includes(String(rule.a).toLowerCase());
         }
+        if (rule.op === "eq") {
+          return (isFinite(a) && (num !== null)) ? (num === a) : ((txt !== "") && (txt.toLowerCase() === String(rule.a).toLowerCase()));
+        }
+        if (num === null) {
+          return false;
+        }
+        if (rule.op === "gt") {
+          return num > a;
+        }
+        if (rule.op === "lt") {
+          return num < a;
+        }
+        if (rule.op === "between") {
+          return (num >= Math.min(a, b)) && (num <= Math.max(a, b));
+        }
+        return false;
+      }
     case "dup":
-      return ((txt !== "")) && ((((st.texts.get(txt.toLowerCase()) || 0)) > 1));
+      return (txt !== "") && (((st.texts.get(txt.toLowerCase()) || 0)) > 1);
     case "unique":
-      return ((txt !== "")) && ((((st.texts.get(txt.toLowerCase()) || 0)) === 1));
+      return (txt !== "") && (((st.texts.get(txt.toLowerCase()) || 0)) === 1);
     case "top":
-      return ((((num !== null)) && ((st.cut !== undefined)))) && ((num >= st.cut));
+      return ((num !== null) && (st.cut !== undefined)) && (num >= st.cut);
     case "bottom":
-      return ((((num !== null)) && ((st.cut !== undefined)))) && ((num <= st.cut));
+      return ((num !== null) && (st.cut !== undefined)) && (num <= st.cut);
     case "above":
-      return ((num !== null)) && ((num > st.avg));
+      return (num !== null) && (num > st.avg);
     case "below":
-      return ((num !== null)) && ((num < st.avg));
+      return (num !== null) && (num < st.avg);
   }
   return false;
 }
 function cfFor(r, c, v) {
   let s, out;
   s = sh();
-  if (((!s.cf)) || ((!s.cf.length))) {
+  if ((!s.cf) || (!s.cf.length)) {
     return null;
   }
   out = null;
   for (let i = s.cf.length - 1; i >= 0; i -= 1) {
     const rule = s.cf[i];
-    if (((((((r < rule.r0)) || ((r > rule.r1)))) || ((c < rule.c0)))) || ((c > rule.c1))) {
+    if ((((r < rule.r0) || (r > rule.r1)) || (c < rule.c0)) || (c > rule.c1)) {
       continue;
     }
     const st = cfStats.get(rule.id);
@@ -84,28 +97,28 @@ function cfFor(r, c, v) {
     }
     out = out || {};
     if (rule.type === "bar") {
-      if (((typeof v)) !== "number") {
+      if ((typeof v) !== "number") {
         continue;
       }
       const lo = Math.min(0, st.min);
       const hi = st.max;
-      const frac = ((hi > lo)) ? Math.max(0, (((v - lo)) / ((hi - lo)))) : ((((v > 0)) ? 1 : 0));
+      const frac = (hi > lo) ? Math.max(0, (((v - lo)) / ((hi - lo)))) : (((v > 0) ? 1 : 0));
       out.bar = (((("linear-gradient(90deg, " + String(rule.color)) + ", ") + String(mixHex(rule.color, "#ffffff", 0.72))) + ")");
       out.barSize = `calc((100% - 4px) * ${frac.toFixed(4)})`;
     } else if (rule.type === "scale") {
-      if (((typeof v)) !== "number") {
+      if ((typeof v) !== "number") {
         continue;
       }
-      const t = ((st.max > st.min)) ? ((((v - st.min)) / ((st.max - st.min)))) : 0.5;
+      const t = (st.max > st.min) ? (((v - st.min)) / ((st.max - st.min))) : 0.5;
       const cs = rule.colors;
-      out.fill = ((cs.length === 3)) ? ((((t < 0.5)) ? mixHex(cs[0], cs[1], (t * 2)) : mixHex(cs[1], cs[2], (((t - 0.5)) * 2)))) : mixHex(cs[0], cs[1], t);
+      out.fill = (cs.length === 3) ? (((t < 0.5) ? mixHex(cs[0], cs[1], (t * 2)) : mixHex(cs[1], cs[2], (((t - 0.5)) * 2)))) : mixHex(cs[0], cs[1], t);
     } else if (rule.type === "icons") {
-      if (((typeof v)) !== "number") {
+      if ((typeof v) !== "number") {
         continue;
       }
-      const t = ((st.max > st.min)) ? ((((v - st.min)) / ((st.max - st.min)))) : 1;
+      const t = (st.max > st.min) ? (((v - st.min)) / ((st.max - st.min))) : 1;
       const set = CF_ICONS[rule.set] || CF_ICONS.Arrows;
-      out.icon = ((t >= ((2 / 3)))) ? set[0] : ((((t >= ((1 / 3)))) ? set[1] : set[2]));
+      out.icon = (t >= (2 / 3)) ? set[0] : (((t >= (1 / 3)) ? set[1] : set[2]));
     } else if (cfMatch(rule, st, v)) {
       const p = CF_PRESETS[rule.preset] || CF_PRESETS.red;
       if (p.fill) {
@@ -136,48 +149,49 @@ function addCfRule(rule) {
   let R, n;
   R = cfTargetRange();
   rule = Object.assign({id: uid()}, R, rule);
-  const _cbds1m_2 = () => {
+  function change_fn() {
     sh().cf.push(rule);
-  };
-  change(_cbds1m_2);
+  }
+  change(change_fn);
   n = 0;
   for (let r = R.r0; r <= R.r1; r += 1) {
     for (let c = R.c0; c <= R.c1; c += 1) {
-      if (n++ < 400) animCell(r, c, 'pop', Math.min(600, ((r - R.r0) + (c - R.c0)) * 18));
+      if (((n++)) < 400) {
+        animCell(r, c, "pop", Math.min(600, ((((r - R.r0) + ((c - R.c0)))) * 18)));
+      }
     }
   }
-  toast(((("Conditional formatting added to " + rangeText(R))) + "!"));
+  toast((("Conditional formatting added to " + rangeText(R)) + "!"));
 }
 async function cfRuleDialog(op) {
   let titles, v, def_, fields, presets, r, d, a, b, preset;
   titles = {gt: "Greater Than", lt: "Less Than", between: "Between", eq: "Equal To", contains: "Text that Contains", dup: "Duplicate Values", top: "Top 10 Items", bottom: "Bottom 10 Items"};
   v = valueAt(sel.act.r, sel.act.c);
-  def_ = ((((typeof v)) === "number")) ? v : ((cfStats.size ? "" : ""));
+  def_ = ((typeof v) === "number") ? v : ((cfStats.size ? "" : ""));
   fields = "";
   if (op === "between") {
     fields = `<div class="dlg-row"><input class="dlg-input" id="cf-a" value="${escapeHtml(String(def_))}" placeholder="From"><span>and</span><input class="dlg-input" id="cf-b" placeholder="To"></div>`;
-  } else if (((op === "top")) || ((op === "bottom"))) {
+  } else if ((op === "top") || (op === "bottom")) {
     fields = "<div class=\"dlg-row\"><input class=\"dlg-input\" id=\"cf-a\" type=\"number\" value=\"10\" min=\"1\" style=\"width:90px\"><label class=\"dlg-check\"><input type=\"checkbox\" id=\"cf-pct\"> %</label></div>";
   } else if (op !== "dup") {
     fields = `<input class="dlg-input" id="cf-a" value="${escapeHtml(String(def_))}">`;
   }
   presets = Object.keys(CF_PRESETS).map((k) => `<option value="${k}">${CF_PRESETS[k].label}</option>`).join("");
-  const _cbds1m_3 = (d) => {
-    let sel2, upd;
+  function fn_d(d) {
+    let sel2;
     sel2 = d.querySelector("#cf-preset");
-    const _cbds1m_4 = () => {
+    function upd() {
       let p, pv;
       p = CF_PRESETS[sel2.value];
       pv = d.querySelector("#cf-prev");
       pv.style.background = p.fill || "";
       pv.style.color = p.color || "";
       pv.style.fontWeight = p.b ? 700 : 400;
-    };
-    upd = _cbds1m_4;
+    }
     sel2.addEventListener("change", upd);
     upd();
-  };
-  r = await openDialog({title: titles[op], width: 420, body: ((((((("<p class=\"dlg-text\">Format cells that " + String((((op === "dup")) ? "are <b>duplicates</b>" : ((((op === "contains")) ? "contain the text" : ((((op === "top")) ? "rank in the <b>top</b>" : ((((op === "bottom")) ? "rank in the <b>bottom</b>" : (((("are <b>" + titles[op].toUpperCase())) + "</b>"))))))))))) + ":</p>") + String(fields)) + "\n            <label class=\"dlg-field\"><span>with</span><select id=\"cf-preset\">") + String(presets)) + "</select></label>\n            <div class=\"cf-preview\" id=\"cf-prev\">AaBbCc 123</div>")), onOpen: _cbds1m_3});
+  }
+  r = await openDialog({title: titles[op], width: 420, body: ((((((("<p class=\"dlg-text\">Format cells that " + String(((op === "dup") ? "are <b>duplicates</b>" : (((op === "contains") ? "contain the text" : (((op === "top") ? "rank in the <b>top</b>" : (((op === "bottom") ? "rank in the <b>bottom</b>" : (("are <b>" + titles[op].toUpperCase()) + "</b>")))))))))) + ":</p>") + String(fields)) + "\n            <label class=\"dlg-field\"><span>with</span><select id=\"cf-preset\">") + String(presets)) + "</select></label>\n            <div class=\"cf-preview\" id=\"cf-prev\">AaBbCc 123</div>")), onOpen: fn_d});
   if (r.value !== "ok") {
     return;
   }
@@ -187,7 +201,7 @@ async function cfRuleDialog(op) {
   preset = d.querySelector("#cf-preset").value;
   if (op === "dup") {
     addCfRule({type: "dup", preset: preset});
-  } else if (((op === "top")) || ((op === "bottom"))) {
+  } else if ((op === "top") || (op === "bottom")) {
     addCfRule({type: op, n: Math.max(1, (parseInt(a, 10) || 10)), pct: d.querySelector("#cf-pct").checked, preset: preset});
   } else {
     addCfRule({type: "cell", op: op, a: a, b: b, preset: preset});
@@ -204,15 +218,15 @@ function cfDescribe(rule) {
     case "icons":
       return [("Icon Set: " + rule.set), R, ((CF_ICONS[rule.set] || [])).map((i) => `<b style="color:${i.color}">${i.ch}</b>`).join("")];
     case "cell":
-      return [((((({gt: "Value > ", lt: "Value < ", eq: "Value = ", between: "Between ", contains: "Contains "}[rule.op] || "")) + rule.a)) + ((((rule.op === "between")) ? ((" and " + rule.b)) : ""))), R, presetSwatch(rule.preset)];
+      return [(((({gt: "Value > ", lt: "Value < ", eq: "Value = ", between: "Between ", contains: "Contains "}[rule.op] || "")) + rule.a) + (((rule.op === "between") ? (" and " + rule.b) : ""))), R, presetSwatch(rule.preset)];
     case "dup":
       return ["Duplicate values", R, presetSwatch(rule.preset)];
     case "unique":
       return ["Unique values", R, presetSwatch(rule.preset)];
     case "top":
-      return [((("Top " + rule.n)) + ((rule.pct ? "%" : ""))), R, presetSwatch(rule.preset)];
+      return [(("Top " + rule.n) + ((rule.pct ? "%" : ""))), R, presetSwatch(rule.preset)];
     case "bottom":
-      return [((("Bottom " + rule.n)) + ((rule.pct ? "%" : ""))), R, presetSwatch(rule.preset)];
+      return [(("Bottom " + rule.n) + ((rule.pct ? "%" : ""))), R, presetSwatch(rule.preset)];
     case "above":
       return ["Above average", R, presetSwatch(rule.preset)];
     case "below":
@@ -226,22 +240,21 @@ function presetSwatch(k) {
   return (((((("<span class=\"cf-sw txt\" style=\"background:" + String((p.fill || "transparent"))) + ";color:") + String((p.color || "inherit"))) + ";font-weight:") + String((p.b ? 700 : 400))) + "\">Aa</span>");
 }
 async function cfManage() {
-  let s, draw;
+  let s;
   s = sh();
-  const _cbds1m_5 = (d) => {
+  function draw(d) {
     let list;
     list = d.querySelector("#cf-list");
-    const _cbds1m_6 = (rule, i) => {
+    function map_rule(rule, i) {
       let a, b, c;
       [a, b, c] = cfDescribe(rule);
-      return (((((((((((((("<div class=\"cf-row\"><span class=\"cf-prev\">" + String(c)) + "</span><b>") + String(escapeHtml(a))) + "</b><em>") + String(b)) + "</em><button data-up=\"") + String(i)) + "\" title=\"Higher priority\"") + String((((i === 0)) ? " disabled" : ""))) + ">▲</button><button data-del=\"") + String(i)) + "\" title=\"Delete rule\">") + String(ico("trash"))) + "</button></div>");
-    };
-    list.innerHTML = s.cf.length ? s.cf.map(_cbds1m_6).join("") : "<p class=\"dlg-hint\">This sheet has no rules yet! Try Home → Conditional Formatting!</p>";
-  };
-  draw = _cbds1m_5;
-  const _cbds1m_7 = (d) => {
+      return (((((((((((((("<div class=\"cf-row\"><span class=\"cf-prev\">" + String(c)) + "</span><b>") + String(escapeHtml(a))) + "</b><em>") + String(b)) + "</em><button data-up=\"") + String(i)) + "\" title=\"Higher priority\"") + String(((i === 0) ? " disabled" : ""))) + ">▲</button><button data-del=\"") + String(i)) + "\" title=\"Delete rule\">") + String(ico("trash"))) + "</button></div>");
+    }
+    list.innerHTML = s.cf.length ? s.cf.map(map_rule).join("") : "<p class=\"dlg-hint\">This sheet has no rules yet! Try Home → Conditional Formatting!</p>";
+  }
+  function fn_d_2(d) {
     draw(d);
-    const _cbds1m_8 = (e) => {
+    function on_click(e) {
       let del_, up;
       del_ = e.target.closest("[data-del]");
       up = e.target.closest("[data-up]");
@@ -251,35 +264,35 @@ async function cfManage() {
       }
       if (up) {
         const i = +up.dataset.up;
-        const _cbds1m_9 = () => {
+        function change_fn_2() {
           const [x] = s.cf.splice(i, 1);
           s.cf.splice((i - 1), 0, x);
-        };
-        change(_cbds1m_9);
+        }
+        change(change_fn_2);
         draw(d);
       }
-    };
-    d.querySelector("#cf-list").addEventListener("click", _cbds1m_8);
-  };
-  await openDialog({title: "Conditional Formatting Rules", width: 520, body: "<div id=\"cf-list\" class=\"cf-list\"></div>", buttons: [{label: "Done", value: "ok", primary: true}], onOpen: _cbds1m_7});
+    }
+    d.querySelector("#cf-list").addEventListener("click", on_click);
+  }
+  await openDialog({title: "Conditional Formatting Rules", width: 520, body: "<div id=\"cf-list\" class=\"cf-list\"></div>", buttons: [{label: "Done", value: "ok", primary: true}], onOpen: fn_d_2});
 }
 function cfClear(all) {
   let s, R;
   s = sh();
   R = rng();
-  const _cbds1m_10 = () => {
+  function change_fn_3() {
     if (all) {
       s.cf = [];
     } else {
-      s.cf = s.cf.filter((rule) => (((((((rule.r1 < R.r0)) || ((rule.r0 > R.r1)))) || ((rule.c1 < R.c0)))) || ((rule.c0 > R.c1))));
+      s.cf = s.cf.filter((rule) => ((((rule.r1 < R.r0) || (rule.r0 > R.r1)) || (rule.c1 < R.c0)) || (rule.c0 > R.c1)));
     }
-  };
-  change(_cbds1m_10);
+  }
+  change(change_fn_3);
   toast((all ? "Cleared every rule on this sheet!" : "Cleared rules from the selection!"));
 }
 CELL_STYLES = [{group: "Good, Bad and Neutral", items: [["Normal", {}], ["Good", {fill: "#c6efce", color: "#006100"}], ["Bad", {fill: "#ffc7ce", color: "#9c0006"}], ["Neutral", {fill: "#ffeb9c", color: "#9c5700"}]]}, {group: "Data and Model", items: [["Calculation", {fill: "#f2f2f2", color: "#fa7d00", b: true, bt: "thin #7f7f7f", bb: "thin #7f7f7f", bl: "thin #7f7f7f", br: "thin #7f7f7f"}], ["Check Cell", {fill: "#a5a5a5", color: "#ffffff", b: true, bt: "thick #3f3f3f", bb: "thick #3f3f3f", bl: "thick #3f3f3f", br: "thick #3f3f3f"}], ["Explanatory", {color: "#7f7f7f", i: true}], ["Input", {fill: "#ffcc99", color: "#3f3f76", bt: "thin #7f7f7f", bb: "thin #7f7f7f", bl: "thin #7f7f7f", br: "thin #7f7f7f"}], ["Linked Cell", {color: "#fa7d00", bb: "double #ff8001"}], ["Note", {fill: "#ffffcc", bt: "thin #b2b2b2", bb: "thin #b2b2b2", bl: "thin #b2b2b2", br: "thin #b2b2b2"}], ["Output", {fill: "#f2f2f2", color: "#3f3f3f", b: true, bt: "thin #3f3f3f", bb: "thin #3f3f3f", bl: "thin #3f3f3f", br: "thin #3f3f3f"}], ["Warning Text", {color: "#ff0000"}]]}, {group: "Titles and Headings", items: [["Title", {size: 20, b: true, color: "#44546a"}], ["Heading 1", {size: 16, b: true, color: "#44546a", bb: "thick #4472c4"}], ["Heading 2", {size: 14, b: true, color: "#44546a", bb: "thick #a2b8e1"}], ["Heading 3", {b: true, color: "#44546a", bb: "thin #8ea9db"}], ["Total", {b: true, bt: "thin #4472c4", bb: "double #4472c4"}]]}, {group: "Themed Cell Styles", items: ["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map((c, i) => [`Accent ${(i + 1)}`, {fill: c, color: "#ffffff"}]).concat(["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map((c, i) => [`20% - Accent ${(i + 1)}`, {fill: mixHex(c, "#ffffff", 0.8)}]))}, {group: "Imbuer Gel", items: [["Gel Lime", {fill: GEL_COLORS[0], color: "#1f4d00", b: true}], ["Gel Sky", {fill: GEL_COLORS[1], color: "#073b66", b: true}], ["Gel Rose", {fill: GEL_COLORS[2], color: "#6b0f2f", b: true}], ["Gel Amber", {fill: GEL_COLORS[3], color: "#5a3d00", b: true}], ["Gel Grape", {fill: GEL_COLORS[4], color: "#3a1670", b: true}], ["Gel Mint", {fill: GEL_COLORS[5], color: "#0b4a3c", b: true}], ["Gel Tangerine", {fill: GEL_COLORS[6], color: "#5c2600", b: true}], ["Gel Glass", {fill: GEL_COLORS[7], color: "#2d3a4a", b: true}]]}];
 function previewStyle(st) {
-  let css, edge;
+  let css;
   css = "";
   if (st.fill) {
     css += `background:${st.fill};`;
@@ -296,13 +309,12 @@ function previewStyle(st) {
   if (st.size) {
     css += `font-size:${Math.min(16, st.size)}px;`;
   }
-  const _cbds1m_11 = (k, side) => {
+  function edge(k, side) {
     if (st[k]) {
       const [kind, col] = st[k].split(" ");
-      css += (((((((("border-" + String(side)) + ":") + String((((kind === "thick")) ? 2 : ((((kind === "double")) ? 3 : 1))))) + "px ") + String((((kind === "double")) ? "double" : "solid"))) + " ") + String(col)) + ";");
+      css += (((((((("border-" + String(side)) + ":") + String(((kind === "thick") ? 2 : (((kind === "double") ? 3 : 1))))) + "px ") + String(((kind === "double") ? "double" : "solid"))) + " ") + String(col)) + ";");
     }
-  };
-  edge = _cbds1m_11;
+  }
   edge("bt", "top");
   edge("bb", "bottom");
   edge("bl", "left");
@@ -312,28 +324,28 @@ function previewStyle(st) {
 function applyCellStyle(st) {
   let s;
   s = sh();
-  const _cbds1m_12 = () => {
-    const _cbds1m_13 = (r, c) => {
+  function change_fn_4() {
+    function for_each_selected_fn_r(r, c) {
       let id, cur, keep, next;
       id = idOf(r, c);
       cur = s.styles[id] || {};
       keep = {};
-      const _cbds1m_14 = (k) => {
+      function each_k(k) {
         if (cur[k] !== undefined) {
           keep[k] = cur[k];
         }
-      };
-      ["fmt", "dec", "sep", "check", "wrap", "align", "valign", "indent"].forEach(_cbds1m_14);
+      }
+      ["fmt", "dec", "sep", "check", "wrap", "align", "valign", "indent"].forEach(each_k);
       next = Object.assign(keep, JSON.parse(JSON.stringify(st)));
       if (Object.keys(next).length) {
         s.styles[id] = next;
       } else {
         delete s.styles[id];
       }
-    };
-    forEachSelected(_cbds1m_13);
-  };
-  change(_cbds1m_12);
+    }
+    forEachSelected(for_each_selected_fn_r);
+  }
+  change(change_fn_4);
   pulseSelection();
 }
 function galleryHtml(groups, cls) {
@@ -346,7 +358,7 @@ function tableThumb(color, light) {
   for (let r = 0; r < 5; r += 1) {
     h += "<i>";
     for (let c = 0; c < 4; c += 1) {
-      h += (("<b style=\"background:" + String((((r === 0)) ? ((light ? mixHex(color, "#ffffff", 0.55) : color)) : ((((r % 2)) ? mixHex(color, "#ffffff", (light ? 0.92 : 0.8)) : "#fff"))))) + "\"></b>");
+      h += (("<b style=\"background:" + String(((r === 0) ? ((light ? mixHex(color, "#ffffff", 0.55) : color)) : (((r % 2) ? mixHex(color, "#ffffff", (light ? 0.92 : 0.8)) : "#fff"))))) + "\"></b>");
     }
     h += "</i>";
   }
@@ -362,7 +374,7 @@ function applyTableStyle(color, light) {
   s = sh();
   band = mixHex(color, "#ffffff", (light ? 0.92 : 0.8));
   line = mixHex(color, "#ffffff", 0.45);
-  const _cbds1m_15 = () => {
+  function change_fn_5() {
     for (let r = R.r0; r <= R.r1; r += 1) {
       for (let c = R.c0; c <= R.c1; c += 1) {
         const id = idOf(r, c);
@@ -379,7 +391,7 @@ function applyTableStyle(color, light) {
           st.b = true;
           st.bb = "thin " + color;
         } else {
-          if (((((r - R.r0)) % 2)) === 1) {
+          if ((((r - R.r0)) % 2) === 1) {
             st.fill = band;
           }
           st.bb = "thin " + line;
@@ -393,38 +405,37 @@ function applyTableStyle(color, light) {
     s.filter = {r0: R.r0, c0: R.c0, r1: R.r1, c1: R.c1, cols: {}};
     sel.anchor = {r: R.r0, c: R.c0};
     sel.focus = {r: R.r1, c: R.c1};
-  };
-  change(_cbds1m_15, {rebuild: true});
+  }
+  change(change_fn_5, {rebuild: true});
   for (let r = R.r0; r <= R.r1; r += 1) {
     for (let c = R.c0; c <= R.c1; c += 1) {
-      animCell(r, c, "pop", (((((r - R.r0)) * 30)) + ((((c - R.c0)) * 12))));
+      animCell(r, c, "pop", ((((r - R.r0)) * 30) + (((c - R.c0)) * 12)));
     }
   }
   drawSel({shine: true});
-  toast(((("Formatted " + rangeText(R))) + " as a table, with filters!"));
+  toast((("Formatted " + rangeText(R)) + " as a table, with filters!"));
 }
 selectedChart = null;
 animateChartIds = new Set();
 function chartSheetIndex(ch) {
   let i;
   i = book.sheets.findIndex((s) => s.charts.includes(ch));
-  return ((i < 0)) ? book.active : i;
+  return (i < 0) ? book.active : i;
 }
 function chartData(ch) {
-  let si, R, vals, val, isText, num, rows, cols, headRow, catCol, dr0, dc0, nR, nC, label, byCol, cats, series;
+  let si, R, vals, isText, num, rows, cols, headRow, catCol, dr0, dc0, nR, nC, byCol, cats, series;
   si = chartSheetIndex(ch);
   R = ch.src;
   vals = calc.values[si] || {};
-  const _cbds1m_16 = (r, c) => {
+  function val(r, c) {
     let v;
     v = vals[idOf(r, c)];
-    return ((v === undefined)) ? null : v;
-  };
-  val = _cbds1m_16;
-  isText = (v) => (((((typeof v)) === "string")) && ((v !== "")));
-  num = (v) => (((((typeof v)) === "number")) ? v : ((((((typeof v)) === "boolean")) ? ((+v)) : null)));
-  rows = ((R.r1 - R.r0)) + 1;
-  cols = ((R.c1 - R.c0)) + 1;
+    return (v === undefined) ? null : v;
+  }
+  isText = (v) => (((typeof v) === "string") && (v !== ""));
+  num = (v) => (((typeof v) === "number") ? v : ((((typeof v) === "boolean") ? (+v) : null)));
+  rows = (R.r1 - R.r0) + 1;
+  cols = (R.c1 - R.c0) + 1;
   headRow = false;
   if (rows > 1) {
     for (let c = R.c0; c <= R.c1; c += 1) {
@@ -441,43 +452,42 @@ function chartData(ch) {
       }
     }
   }
-  if (((((cols > 1)) && headRow)) && ((val(R.r0, R.c0) === null))) {
+  if (((cols > 1) && headRow) && (val(R.r0, R.c0) === null)) {
     catCol = true;
   }
   dr0 = R.r0 + ((headRow ? 1 : 0));
   dc0 = R.c0 + ((catCol ? 1 : 0));
-  nR = ((R.r1 - dr0)) + 1;
-  nC = ((R.c1 - dc0)) + 1;
-  const _cbds1m_17 = (r, c) => {
+  nR = (R.r1 - dr0) + 1;
+  nC = (R.c1 - dc0) + 1;
+  function label(r, c) {
     let v;
     v = val(r, c);
-    return ((v === null)) ? "" : ((((si === book.active)) ? displayText(r, c) : String(plainValue(v))));
-  };
-  label = _cbds1m_17;
-  byCol = ((ch.type === "scatter")) || ((nR >= nC));
+    return (v === null) ? "" : (((si === book.active) ? displayText(r, c) : String(plainValue(v))));
+  }
+  byCol = (ch.type === "scatter") || (nR >= nC);
   cats = [];
   series = [];
   if (byCol) {
     for (let r = dr0; r <= R.r1; r += 1) {
-      cats.push((catCol ? label(r, R.c0) : String((((r - dr0)) + 1))));
+      cats.push((catCol ? label(r, R.c0) : String(((r - dr0) + 1))));
     }
     for (let c = dc0; c <= R.c1; c += 1) {
       const vs = [];
       for (let r = dr0; r <= R.r1; r += 1) {
         vs.push(num(val(r, c)));
       }
-      series.push({name: (headRow ? label(R.r0, c) : (("Series " + ((((c - dc0)) + 1))))), vals: vs});
+      series.push({name: (headRow ? label(R.r0, c) : ("Series " + (((c - dc0) + 1)))), vals: vs});
     }
   } else {
     for (let c = dc0; c <= R.c1; c += 1) {
-      cats.push((headRow ? label(R.r0, c) : String((((c - dc0)) + 1))));
+      cats.push((headRow ? label(R.r0, c) : String(((c - dc0) + 1))));
     }
     for (let r = dr0; r <= R.r1; r += 1) {
       const vs = [];
       for (let c = dc0; c <= R.c1; c += 1) {
         vs.push(num(val(r, c)));
       }
-      series.push({name: (catCol ? label(r, R.c0) : (("Series " + ((((r - dr0)) + 1))))), vals: vs});
+      series.push({name: (catCol ? label(r, R.c0) : ("Series " + (((r - dr0) + 1)))), vals: vs});
     }
   }
   return {cats: cats, series: series.slice(0, 12)};
@@ -496,11 +506,11 @@ function niceScale(lo, hi, ticks) {
   span = hi - lo;
   raw = span / Math.max(1, ticks);
   mag = Math.pow(10, Math.floor(Math.log10(raw)));
-  step = [1, 2, 2.5, 5, 10].map((m) => (m * mag)).find((s) => (s >= raw)) || ((10 * mag));
+  step = [1, 2, 2.5, 5, 10].map((m) => (m * mag)).find((s) => (s >= raw)) || (10 * mag);
   min = Math.floor((lo / step)) * step;
   max = Math.ceil((hi / step)) * step;
   out = [];
-  for (let v = min; v <= ((max + ((step / 2)))); v += step) {
+  for (let v = min; v <= (max + (step / 2)); v += step) {
     out.push((Math.round((v / step)) * step));
   }
   return {min: min, max: max, step: step, ticks: out};
@@ -521,10 +531,10 @@ function shortNum(v) {
 }
 function arcPath(cx, cy, r0, r1, a0, a1) {
   let big, p;
-  big = ((((a1 - a0)) > Math.PI)) ? 1 : 0;
-  p = (r, a) => `${((cx + ((r * Math.cos(a))))).toFixed(2)} ${((cy + ((r * Math.sin(a))))).toFixed(2)}`;
-  if (((a1 - a0)) >= ((((Math.PI * 2)) - 1e-6))) {
-    a1 = ((a0 + ((Math.PI * 2)))) - 1e-4;
+  big = ((a1 - a0) > Math.PI) ? 1 : 0;
+  p = (r, a) => `${((cx + (r * Math.cos(a)))).toFixed(2)} ${((cy + (r * Math.sin(a)))).toFixed(2)}`;
+  if ((a1 - a0) >= ((Math.PI * 2) - 1e-6)) {
+    a1 = (a0 + (Math.PI * 2)) - 1e-4;
   }
   if (r0 <= 0) {
     return `M${cx} ${cy} L${p(r1, a0)} A${r1} ${r1} 0 ${big} 1 ${p(r1, a1)} Z`;
@@ -541,79 +551,79 @@ function chartSvg(ch, W, H) {
   dark = document.body.classList.contains("dark");
   ink = dark ? "#c8c8c8" : "#595959";
   grid = dark ? "#3a3a3a" : "#e4e4e4";
-  if (((!series.length)) || ((!cats.length))) {
+  if ((!series.length) || (!cats.length)) {
     return `<svg viewBox="0 0 ${W} ${H}"><text x="${(W / 2)}" y="${(H / 2)}" text-anchor="middle" fill="${ink}" font-size="12">No data to chart!</text></svg>`;
   }
   color = (i) => CHART_COLORS[(i % CHART_COLORS.length)];
   svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-size="11" fill="${ink}">`;
-  pie = ((ch.type === "pie")) || ((ch.type === "doughnut"));
+  pie = (ch.type === "pie") || (ch.type === "doughnut");
   legendItems = ((pie ? cats.map((c, i) => ({name: c, color: color(i)})) : series.map((s, i) => ({name: s.name, color: color(i)})))).slice(0, 16);
   rowsL = [[]];
   lx = 0;
-  const _cbds1m_18 = (it) => {
+  function each_it(it) {
     let name, w;
-    name = ((it.name.length > 16)) ? ((it.name.slice(0, 15) + "…")) : it.name;
-    w = 18 + ((name.length * 6.1));
-    if (((((lx + w)) > ((W - 16)))) && rowsL[(rowsL.length - 1)].length) {
+    name = (it.name.length > 16) ? (it.name.slice(0, 15) + "…") : it.name;
+    w = 18 + (name.length * 6.1);
+    if (((lx + w) > (W - 16)) && rowsL[(rowsL.length - 1)].length) {
       rowsL.push([]);
       lx = 0;
     }
     rowsL[(rowsL.length - 1)].push({...it, name: name, x: lx, w: w});
     lx += w + 10;
-  };
-  legendItems.forEach(_cbds1m_18);
-  showLegend = pie || ((series.length > 1));
-  legendH = showLegend ? ((((rowsL.length * 16)) + 8)) : 0;
-  const _cbds1m_19 = (row, ri) => {
+  }
+  legendItems.forEach(each_it);
+  showLegend = pie || (series.length > 1);
+  legendH = showLegend ? ((rowsL.length * 16) + 8) : 0;
+  function map_row(row, ri) {
     let width, x0, y;
-    width = row.reduce((a, it) => (((a + it.w)) + 10), (-10));
+    width = row.reduce((a, it) => ((a + it.w) + 10), (-10));
     x0 = Math.max(4, (((W - width)) / 2));
-    y = ((((H - legendH)) + 14)) + ((ri * 16));
-    return row.map((it) => `<rect x="${((x0 + it.x)).toFixed(1)}" y="${(y - 8)}" width="9" height="9" rx="2" fill="${it.color}"/><text x="${((((x0 + it.x)) + 13)).toFixed(1)}" y="${y}">${esc(it.name)}</text>`).join("");
-  };
-  legendSvg = (("<g class=\"legend\">" + String(rowsL.map(_cbds1m_19).join(""))) + "</g>");
+    y = ((H - legendH) + 14) + (ri * 16);
+    return row.map((it) => `<rect x="${((x0 + it.x)).toFixed(1)}" y="${(y - 8)}" width="9" height="9" rx="2" fill="${it.color}"/><text x="${(((x0 + it.x) + 13)).toFixed(1)}" y="${y}">${esc(it.name)}</text>`).join("");
+  }
+  legendSvg = (("<g class=\"legend\">" + String(rowsL.map(map_row).join(""))) + "</g>");
   bottom = legendH;
   if (pie) {
-    const vals = series[0].vals.map((v) => (((v && ((v > 0)))) ? v : 0));
+    const vals = series[0].vals.map((v) => ((v && (v > 0)) ? v : 0));
     const total = vals.reduce((a, b) => (a + b), 0);
     const cx = W / 2;
-    const cy = ((((H - bottom)) / 2)) + 2;
-    const R = Math.max(10, (((Math.min(W, (H - bottom)) / 2)) - 12));
-    const inner = ((ch.type === "doughnut")) ? ((R * 0.55)) : 0;
+    const cy = (((H - bottom)) / 2) + 2;
+    const R = Math.max(10, ((Math.min(W, (H - bottom)) / 2) - 12));
+    const inner = (ch.type === "doughnut") ? (R * 0.55) : 0;
     const mid = `m${ch.id}${Math.random().toString(36).slice(2, 6)}`;
-    svg += `<defs><mask id="${mid}"><circle class="sweep" cx="${cx}" cy="${cy}" r="${(((R / 2)) + 4)}" fill="none" stroke="#fff" stroke-width="${(R + 10)}" pathLength="1" transform="rotate(-90 ${cx} ${cy})"/></mask></defs><g mask="url(#${mid})">`;
-    let a = ((-Math.PI)) / 2;
-    const _cbds1m_20 = (v, i) => {
+    svg += `<defs><mask id="${mid}"><circle class="sweep" cx="${cx}" cy="${cy}" r="${((R / 2) + 4)}" fill="none" stroke="#fff" stroke-width="${(R + 10)}" pathLength="1" transform="rotate(-90 ${cx} ${cy})"/></mask></defs><g mask="url(#${mid})">`;
+    let a = (-Math.PI) / 2;
+    function each_v(v, i) {
       let a1, am, lr;
-      if (((!total)) || ((!v))) {
+      if ((!total) || (!v)) {
         return;
       }
-      a1 = a + ((((((v / total)) * Math.PI)) * 2));
-      svg += (((((((((((("<path class=\"slice\" d=\"" + String(arcPath(cx, cy, inner, R, a, a1))) + "\" fill=\"") + String(color(i))) + "\" stroke=\"") + String((dark ? "#262626" : "#fff"))) + "\" stroke-width=\"1.5\"><title>") + String(esc(cats[i]))) + ": ") + String(esc(shortNum(v)))) + " (") + String(((((v / total)) * 100)).toFixed(1))) + "%)</title></path>");
+      a1 = a + (((v / total) * Math.PI) * 2);
+      svg += (((((((((((("<path class=\"slice\" d=\"" + String(arcPath(cx, cy, inner, R, a, a1))) + "\" fill=\"") + String(color(i))) + "\" stroke=\"") + String((dark ? "#262626" : "#fff"))) + "\" stroke-width=\"1.5\"><title>") + String(esc(cats[i]))) + ": ") + String(esc(shortNum(v)))) + " (") + String((((v / total) * 100)).toFixed(1))) + "%)</title></path>");
       am = ((a + a1)) / 2;
-      lr = inner ? ((((inner + R)) / 2)) : ((R * 0.64));
-      if (((v / total)) > 0.06) {
-        svg += `<text class="slice-lbl" x="${((cx + ((lr * Math.cos(am))))).toFixed(1)}" y="${((((cy + ((lr * Math.sin(am))))) + 4)).toFixed(1)}" text-anchor="middle" fill="#fff" font-weight="700">${Math.round((((v / total)) * 100))}%</text>`;
+      lr = inner ? (((inner + R)) / 2) : (R * 0.64);
+      if ((v / total) > 0.06) {
+        svg += `<text class="slice-lbl" x="${((cx + (lr * Math.cos(am)))).toFixed(1)}" y="${(((cy + (lr * Math.sin(am))) + 4)).toFixed(1)}" text-anchor="middle" fill="#fff" font-weight="700">${Math.round(((v / total) * 100))}%</text>`;
       }
       a = a1;
-    };
-    vals.forEach(_cbds1m_20);
+    }
+    vals.forEach(each_v);
     svg += "</g>";
     if (!total) {
       svg += `<text x="${cx}" y="${cy}" text-anchor="middle">No positive values!</text>`;
     }
-    return ((svg + legendSvg)) + "</svg>";
+    return (svg + legendSvg) + "</svg>";
   }
   all = [];
-  const _cbds1m_22 = (s) => {
-    const _cbds1m_23 = (v) => {
+  function each_s_2(s) {
+    function each_v_3(v) {
       if (v !== null) {
         all.push(v);
       }
-    };
-    return s.vals.forEach(_cbds1m_23);
-  };
-  series.forEach(_cbds1m_22);
+    }
+    return s.vals.forEach(each_v_3);
+  }
+  series.forEach(each_s_2);
   lo = Math.min(0, ...all);
   hi = Math.max(0, ...all);
   if (ch.type === "scatter") {
@@ -628,49 +638,49 @@ function chartSvg(ch, W, H) {
   T = 10;
   Rm = 14;
   B = 24 + bottom;
-  pw = Math.max(10, (((W - L)) - Rm));
-  ph = Math.max(10, (((H - T)) - B));
-  vy = (v) => (((T + ph)) - ((((((v - sc.min)) / ((sc.max - sc.min)))) * ph)));
-  vx = (v) => (L + ((((((v - sc.min)) / ((sc.max - sc.min)))) * pw)));
-  const _cbds1m_24 = (t) => {
+  pw = Math.max(10, ((W - L) - Rm));
+  ph = Math.max(10, ((H - T) - B));
+  vy = (v) => ((T + ph) - ((((v - sc.min)) / ((sc.max - sc.min))) * ph));
+  vx = (v) => (L + ((((v - sc.min)) / ((sc.max - sc.min))) * pw));
+  function each_t(t) {
     if (horiz) {
-      svg += `<line x1="${vx(t)}" x2="${vx(t)}" y1="${T}" y2="${(T + ph)}" stroke="${grid}"/><text x="${vx(t)}" y="${(((T + ph)) + 15)}" text-anchor="middle">${esc(shortNum(t))}</text>`;
+      svg += `<line x1="${vx(t)}" x2="${vx(t)}" y1="${T}" y2="${(T + ph)}" stroke="${grid}"/><text x="${vx(t)}" y="${((T + ph) + 15)}" text-anchor="middle">${esc(shortNum(t))}</text>`;
     } else {
       svg += `<line x1="${L}" x2="${(L + pw)}" y1="${vy(t)}" y2="${vy(t)}" stroke="${grid}"/><text x="${(L - 6)}" y="${(vy(t) + 4)}" text-anchor="end">${esc(shortNum(t))}</text>`;
     }
-  };
-  sc.ticks.forEach(_cbds1m_24);
+  }
+  sc.ticks.forEach(each_t);
   n = cats.length;
   every = Math.max(1, Math.ceil((n / Math.max(1, Math.floor((((horiz ? ph : pw)) / ((horiz ? 16 : 54))))))));
   if (ch.type === "scatter") {
     const xs = series[0].vals;
     const xsN = xs.filter((v) => (v !== null));
     const xsc = niceScale(Math.min(...xsN), Math.max(...xsN), 5);
-    const sx = (v) => (L + ((((((v - xsc.min)) / ((xsc.max - xsc.min)))) * pw)));
-    const _cbds1m_25 = (t) => {
-      svg += `<text x="${sx(t)}" y="${(((T + ph)) + 15)}" text-anchor="middle">${esc(shortNum(t))}</text>`;
-    };
-    xsc.ticks.forEach(_cbds1m_25);
-    const ys = ((series.length > 1)) ? series.slice(1) : [{name: series[0].name, vals: xs.map((v, i) => (i + 1))}];
+    const sx = (v) => (L + ((((v - xsc.min)) / ((xsc.max - xsc.min))) * pw));
+    function each_t_2(t) {
+      svg += `<text x="${sx(t)}" y="${((T + ph) + 15)}" text-anchor="middle">${esc(shortNum(t))}</text>`;
+    }
+    xsc.ticks.forEach(each_t_2);
+    const ys = (series.length > 1) ? series.slice(1) : [{name: series[0].name, vals: xs.map((v, i) => (i + 1))}];
     let k = 0;
-    const _cbds1m_27 = (s, si) => {
-      const _cbds1m_28 = (v, i) => {
-        if (((v === null)) || ((xs[i] === null))) {
+    function each_s_3(s, si) {
+      function each_v_5(v, i) {
+        if ((v === null) || (xs[i] === null)) {
           return;
         }
-        svg += `<circle class="dot" style="--i:${k++}" cx="${sx(xs[i]).toFixed(1)}" cy="${vy(v).toFixed(1)}" r="4.5" fill="${color(si)}" fill-opacity=".85"><title>(${esc(shortNum(xs[i]))}, ${esc(shortNum(v))})</title></circle>`;
-      };
-      return s.vals.forEach(_cbds1m_28);
-    };
-    ys.forEach(_cbds1m_27);
-  } else if (((ch.type === "column")) || ((ch.type === "bar"))) {
+        svg += `<circle class="dot" style="--i:${((k++))}" cx="${sx(xs[i]).toFixed(1)}" cy="${vy(v).toFixed(1)}" r="4.5" fill="${color(si)}" fill-opacity=".85"><title>(${esc(shortNum(xs[i]))}, ${esc(shortNum(v))})</title></circle>`;
+      }
+      return s.vals.forEach(each_v_5);
+    }
+    ys.forEach(each_s_3);
+  } else if ((ch.type === "column") || (ch.type === "bar")) {
     const groupW = ((horiz ? ph : pw)) / n;
-    const bw = Math.max(1, (((groupW * 0.72)) / series.length));
+    const bw = Math.max(1, ((groupW * 0.72) / series.length));
     let k = 0;
-    const _cbds1m_29 = (cat, i) => {
+    function each_cat(cat, i) {
       let g0;
-      g0 = ((((horiz ? T : L)) + ((i * groupW)))) + ((groupW * 0.14));
-      const _cbds1m_30 = (s, j) => {
+      g0 = (((horiz ? T : L)) + (i * groupW)) + (groupW * 0.14);
+      function each_s_4(s, j) {
         let v, neg;
         v = s.vals[i];
         if (v === null) {
@@ -680,78 +690,78 @@ function chartSvg(ch, W, H) {
         if (horiz) {
           const x0 = vx(0);
           const x1 = vx(v);
-          svg += `<rect class="bar h${neg ? ' neg' : ''}" style="--i:${k++}" x="${Math.min(x0, x1).toFixed(1)}" y="${(g0 + j * bw).toFixed(1)}" width="${Math.abs(x1 - x0).toFixed(1)}" height="${(bw - 1).toFixed(1)}" rx="1.5" fill="${color(j)}"><title>${esc(s.name)} · ${esc(cat)}: ${esc(shortNum(v))}</title></rect>`;
+          svg += (((((((((((((((((((("<rect class=\"bar h" + String((neg ? " neg" : ""))) + "\" style=\"--i:") + String(((k++)))) + "\" x=\"") + String(Math.min(x0, x1).toFixed(1))) + "\" y=\"") + String(((g0 + (j * bw))).toFixed(1))) + "\" width=\"") + String(Math.abs((x1 - x0)).toFixed(1))) + "\" height=\"") + String(((bw - 1)).toFixed(1))) + "\" rx=\"1.5\" fill=\"") + String(color(j))) + "\"><title>") + String(esc(s.name))) + " · ") + String(esc(cat))) + ": ") + String(esc(shortNum(v)))) + "</title></rect>");
         } else {
           const y0 = vy(0);
           const y1 = vy(v);
-          svg += `<rect class="bar${neg ? ' neg' : ''}" style="--i:${k++}" x="${(g0 + j * bw).toFixed(1)}" y="${Math.min(y0, y1).toFixed(1)}" width="${(bw - 1).toFixed(1)}" height="${Math.abs(y1 - y0).toFixed(1)}" rx="1.5" fill="${color(j)}"><title>${esc(s.name)} · ${esc(cat)}: ${esc(shortNum(v))}</title></rect>`;
-        }
-      };
-      series.forEach(_cbds1m_30);
-      if (((i % every)) === 0) {
-        const lbl = ((cat.length > 12)) ? ((cat.slice(0, 11) + "…")) : cat;
-        if (horiz) {
-          svg += `<text x="${(L - 6)}" y="${((((((T + ((i * groupW)))) + ((groupW / 2)))) + 4)).toFixed(1)}" text-anchor="end">${esc(lbl)}</text>`;
-        } else {
-          svg += `<text x="${((((L + ((i * groupW)))) + ((groupW / 2)))).toFixed(1)}" y="${(((T + ph)) + 15)}" text-anchor="middle">${esc(lbl)}</text>`;
+          svg += (((((((((((((((((((("<rect class=\"bar" + String((neg ? " neg" : ""))) + "\" style=\"--i:") + String(((k++)))) + "\" x=\"") + String(((g0 + (j * bw))).toFixed(1))) + "\" y=\"") + String(Math.min(y0, y1).toFixed(1))) + "\" width=\"") + String(((bw - 1)).toFixed(1))) + "\" height=\"") + String(Math.abs((y1 - y0)).toFixed(1))) + "\" rx=\"1.5\" fill=\"") + String(color(j))) + "\"><title>") + String(esc(s.name))) + " · ") + String(esc(cat))) + ": ") + String(esc(shortNum(v)))) + "</title></rect>");
         }
       }
-    };
-    cats.forEach(_cbds1m_29);
+      series.forEach(each_s_4);
+      if ((i % every) === 0) {
+        const lbl = (cat.length > 12) ? (cat.slice(0, 11) + "…") : cat;
+        if (horiz) {
+          svg += `<text x="${(L - 6)}" y="${((((T + (i * groupW)) + (groupW / 2)) + 4)).toFixed(1)}" text-anchor="end">${esc(lbl)}</text>`;
+        } else {
+          svg += `<text x="${(((L + (i * groupW)) + (groupW / 2))).toFixed(1)}" y="${((T + ph) + 15)}" text-anchor="middle">${esc(lbl)}</text>`;
+        }
+      }
+    }
+    cats.forEach(each_cat);
     if (horiz) {
       svg += `<line x1="${vx(0)}" x2="${vx(0)}" y1="${T}" y2="${(T + ph)}" stroke="${ink}" stroke-opacity=".5"/>`;
     } else {
       svg += `<line x1="${L}" x2="${(L + pw)}" y1="${vy(0)}" y2="${vy(0)}" stroke="${ink}" stroke-opacity=".5"/>`;
     }
   } else {
-    const step = ((n > 1)) ? ((pw / ((n - 1)))) : 0;
-    const px = (i) => (((n > 1)) ? ((L + ((i * step)))) : ((L + ((pw / 2)))));
-    const _cbds1m_31 = (cat, i) => {
-      if (((i % every)) === 0) {
-        svg += (((((("<text x=\"" + String(px(i).toFixed(1))) + "\" y=\"") + String((((T + ph)) + 15))) + "\" text-anchor=\"middle\">") + String(esc((((cat.length > 12)) ? ((cat.slice(0, 11) + "…")) : cat)))) + "</text>");
+    const step = (n > 1) ? (pw / ((n - 1))) : 0;
+    const px = (i) => ((n > 1) ? (L + (i * step)) : (L + (pw / 2)));
+    function each_cat_2(cat, i) {
+      if ((i % every) === 0) {
+        svg += (((((("<text x=\"" + String(px(i).toFixed(1))) + "\" y=\"") + String(((T + ph) + 15))) + "\" text-anchor=\"middle\">") + String(esc(((cat.length > 12) ? (cat.slice(0, 11) + "…") : cat)))) + "</text>");
       }
-    };
-    cats.forEach(_cbds1m_31);
-    const order = ((ch.type === "area")) ? series.map((s, j) => j).reverse() : series.map((s, j) => j);
-    const _cbds1m_32 = (j) => {
+    }
+    cats.forEach(each_cat_2);
+    const order = (ch.type === "area") ? series.map((s, j) => j).reverse() : series.map((s, j) => j);
+    function each_j(j) {
       let s, pts, segs, cur;
       s = series[j];
-      pts = s.vals.map((v, i) => (((v === null)) ? null : [px(i), vy(v)]));
+      pts = s.vals.map((v, i) => ((v === null) ? null : [px(i), vy(v)]));
       segs = [];
       cur = [];
-      const _cbds1m_33 = (p) => {
+      function each_p(p) {
         if (p) {
           cur.push(p);
         } else if (cur.length) {
           segs.push(cur);
           cur = [];
         }
-      };
-      pts.forEach(_cbds1m_33);
+      }
+      pts.forEach(each_p);
       if (cur.length) {
         segs.push(cur);
       }
-      const _cbds1m_34 = (seg) => {
+      function each_seg(seg) {
         let d;
-        d = seg.map((p, i) => (((((((i ? "L" : "M")) + p[0].toFixed(1))) + " ")) + p[1].toFixed(1))).join(" ");
+        d = seg.map((p, i) => (((((i ? "L" : "M")) + p[0].toFixed(1)) + " ") + p[1].toFixed(1))).join(" ");
         if (ch.type === "area") {
           svg += `<path class="area" d="${d} L${seg[(seg.length - 1)][0].toFixed(1)} ${vy(Math.max(sc.min, 0)).toFixed(1)} L${seg[0][0].toFixed(1)} ${vy(Math.max(sc.min, 0)).toFixed(1)} Z" fill="${color(j)}" fill-opacity=".55"/>`;
         }
         svg += `<path class="ln" d="${d}" pathLength="1" fill="none" stroke="${color(j)}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
-      };
-      segs.forEach(_cbds1m_34);
+      }
+      segs.forEach(each_seg);
       if (ch.type === "line") {
-        const _cbds1m_35 = (p, i) => {
+        function each_p_2(p, i) {
           if (p) {
             svg += (((((((((((((((("<circle class=\"dot\" style=\"--i:" + String(i)) + "\" cx=\"") + String(p[0].toFixed(1))) + "\" cy=\"") + String(p[1].toFixed(1))) + "\" r=\"3.4\" fill=\"") + String((dark ? "#262626" : "#fff"))) + "\" stroke=\"") + String(color(j))) + "\" stroke-width=\"2\"><title>") + String(esc(s.name))) + " · ") + String(esc(cats[i]))) + ": ") + String(esc(shortNum(s.vals[i])))) + "</title></circle>");
           }
-        };
-        pts.forEach(_cbds1m_35);
+        }
+        pts.forEach(each_p_2);
       }
-    };
-    order.forEach(_cbds1m_32);
+    }
+    order.forEach(each_j);
   }
-  return ((svg + ((showLegend ? legendSvg : "")))) + "</svg>";
+  return (svg + ((showLegend ? legendSvg : ""))) + "</svg>";
 }
 CHART_TYPES = [["column", "chartColumn", "Column"], ["bar", "chartBar", "Bar"], ["line", "chartLine", "Line"], ["area", "chartArea", "Area"], ["pie", "chartPie", "Pie"], ["doughnut", "chartDoughnut", "Doughnut"], ["scatter", "chartScatter", "Scatter"]];
 function renderCharts() {
@@ -763,13 +773,13 @@ function renderCharts() {
   s = sh();
   z = zf();
   keep = new Set(s.charts.map((c) => c.id));
-  const _cbds1m_36 = (el) => {
+  function each_el(el) {
     if (!keep.has(el.dataset.id)) {
       el.remove();
     }
-  };
-  layer.querySelectorAll(".chart-obj").forEach(_cbds1m_36);
-  const _cbds1m_37 = (ch) => {
+  }
+  layer.querySelectorAll(".chart-obj").forEach(each_el);
+  function each_ch(ch) {
     let el, animate, body, statsEl, W, H, svg;
     el = layer.querySelector(`.chart-obj[data-id="${ch.id}"]`);
     if (!el) {
@@ -779,10 +789,10 @@ function renderCharts() {
       el.innerHTML = (((((((("<div class=\"chart-head\"><span class=\"chart-title\"></span></div><div class=\"chart-body\"></div><div class=\"chart-stats\" hidden></div>\n                <div class=\"chart-tools\">" + String(CHART_TYPES.map((t) => `<button data-ct="${t[0]}" title="${t[2]}">${ico(t[1])}</button>`).join(""))) + "<span class=\"ct-sep\"></span><button data-ca=\"data\" title=\"Use the selected cells as data\">") + String(ico("table"))) + "</button><button data-ca=\"title\" title=\"Edit title\">") + String(ico("pencil"))) + "</button><button data-ca=\"del\" title=\"Delete chart\">") + String(ico("trash"))) + "</button></div>\n                <i class=\"chart-rz\"></i>");
       layer.appendChild(el);
     }
-    el.style.left = ((ch.x * z)) + "px";
-    el.style.top = ((ch.y * z)) + "px";
-    el.style.width = ((ch.w * z)) + "px";
-    el.style.height = ((ch.h * z)) + "px";
+    el.style.left = (ch.x * z) + "px";
+    el.style.top = (ch.y * z) + "px";
+    el.style.width = (ch.w * z) + "px";
+    el.style.height = (ch.h * z) + "px";
     el.classList.toggle("sel", (selectedChart === ch));
     el.dataset.kind = ch.type;
     el.querySelectorAll("[data-ct]").forEach((b) => b.classList.toggle("on", (b.dataset.ct === ch.type)));
@@ -797,10 +807,10 @@ function renderCharts() {
       renderChartStats(ch, statsEl);
     }
     W = Math.max(60, (ch.w - 16));
-    H = Math.max(40, (((ch.h - 44)) - ((ch.stats ? 20 : 0))));
+    H = Math.max(40, ((ch.h - 44) - ((ch.stats ? 20 : 0))));
     el.style.setProperty("--cz", z);
     svg = chartSvg(ch, W, H).replace(/^<svg /, `<svg style="width:${(W * z)}px;height:${(H * z)}px" `);
-    if (((body._svg !== svg)) || animate) {
+    if ((body._svg !== svg) || animate) {
       body.innerHTML = svg;
       body._svg = svg;
     }
@@ -809,8 +819,8 @@ function renderCharts() {
       void el.offsetWidth;
       el.classList.add("animate");
     }
-  };
-  s.charts.forEach(_cbds1m_37);
+  }
+  s.charts.forEach(each_ch);
 }
 function insertChart(type) {
   let R, s, z, x, y, ch, data, sc;
@@ -824,7 +834,7 @@ function insertChart(type) {
   }
   s = sh();
   z = zf();
-  x = Math.round((((layout.colX[Math.min(s.cols, (R.c1 + 1))] / z)) + 24));
+  x = Math.round(((layout.colX[Math.min(s.cols, (R.c1 + 1))] / z) + 24));
   y = Math.round((layout.rowY[R.r0] / z));
   ch = {id: uid(), type: type, src: {r0: R.r0, c0: R.c0, r1: R.r1, c1: R.c1}, x: x, y: y, w: 460, h: 290, title: ""};
   data = chartData(ch);
@@ -832,35 +842,34 @@ function insertChart(type) {
     toast("That range has no numbers to chart!");
     return;
   }
-  ch.title = ((data.series.length === 1)) ? data.series[0].name : ((((((type === "pie")) || ((type === "doughnut")))) ? data.series[0].name : "Chart Title"));
+  ch.title = (data.series.length === 1) ? data.series[0].name : ((((type === "pie") || (type === "doughnut")) ? data.series[0].name : "Chart Title"));
   animateChartIds.add(ch.id);
-  const _cbds1m_38 = () => {
+  function change_fn_6() {
     s.charts.push(ch);
-  };
-  change(_cbds1m_38);
+  }
+  change(change_fn_6);
   selectedChart = ch;
   renderCharts();
   sc = scroller();
-  if (((((x * z)) + ((470 * z)))) > ((sc.scrollLeft + sc.clientWidth))) {
-    sc.scrollTo({left: Math.max(0, (((x * z)) - 60)), behavior: (prefs.anim ? "smooth" : "auto")});
+  if (((x * z) + (470 * z)) > (sc.scrollLeft + sc.clientWidth)) {
+    sc.scrollTo({left: Math.max(0, ((x * z) - 60)), behavior: (prefs.anim ? "smooth" : "auto")});
   }
   toast("Chart added! Drag it around, or pick another type from its toolbar!");
 }
 function deleteChart(ch) {
-  let s, el, run;
+  let s, el;
   s = book.sheets[chartSheetIndex(ch)];
   if (!s) {
     return;
   }
   el = document.querySelector(`.chart-obj[data-id="${ch.id}"]`);
-  const _cbds1m_39 = () => {
-    const _cbds1m_40 = () => {
+  function run() {
+    function change_fn_7() {
       s.charts = s.charts.filter((c) => (c !== ch));
-    };
-    change(_cbds1m_40);
+    }
+    change(change_fn_7);
     selectedChart = null;
-  };
-  run = _cbds1m_39;
+  }
   if (el && prefs.anim) {
     el.classList.add("leaving");
     setTimeout(run, 200);
@@ -870,13 +879,13 @@ function deleteChart(ch) {
 }
 function selectChart(ch) {
   selectedChart = ch;
-  document.querySelectorAll(".chart-obj").forEach((el) => el.classList.toggle("sel", (((!((!ch)))) && ((el.dataset.id === ch.id)))));
+  document.querySelectorAll(".chart-obj").forEach((el) => el.classList.toggle("sel", ((!(!ch)) && (el.dataset.id === ch.id))));
 }
 function wireCharts() {
   let layer;
   layer = document.getElementById("charts-layer");
-  const _cbds1m_41 = (e) => {
-    let el, ch, tb, resize, z, start, moved, move, up;
+  function on_mousedown(e) {
+    let el, ch, tb, resize, z, start, moved;
     el = e.target.closest(".chart-obj");
     if (!el) {
       return;
@@ -894,10 +903,10 @@ function wireCharts() {
     tb = e.target.closest("[data-ct], [data-ca]");
     if (tb) {
       if (tb.dataset.ct) {
-        const _cbds1m_42 = () => {
+        function change_fn_8() {
           ch.type = tb.dataset.ct;
-        };
-        change(_cbds1m_42);
+        }
+        change(change_fn_8);
         animateChartIds.add(ch.id);
         renderCharts();
         playAeroClickSound(700, 0.06);
@@ -911,10 +920,10 @@ function wireCharts() {
           toast("Select the new data on the sheet first!");
           return;
         }
-        const _cbds1m_43 = () => {
+        function change_fn_9() {
           ch.src = {r0: R.r0, c0: R.c0, r1: R.r1, c1: R.c1};
-        };
-        change(_cbds1m_43);
+        }
+        change(change_fn_9);
         animateChartIds.add(ch.id);
         renderCharts();
       }
@@ -925,23 +934,22 @@ function wireCharts() {
     start = {x: e.clientX, y: e.clientY, cx: ch.x, cy: ch.y, w: ch.w, h: ch.h};
     moved = false;
     el.classList.add((resize ? "resizing" : "dragging"));
-    const _cbds1m_44 = (ev) => {
+    function move(ev) {
       let dx, dy;
       dx = ((ev.clientX - start.x)) / z;
       dy = ((ev.clientY - start.y)) / z;
-      if (((Math.abs(dx) + Math.abs(dy))) > 2) {
+      if ((Math.abs(dx) + Math.abs(dy)) > 2) {
         moved = true;
       }
       if (resize) {
-        el.style.width = ((Math.max(180, (start.w + dx)) * z)) + "px";
-        el.style.height = ((Math.max(140, (start.h + dy)) * z)) + "px";
+        el.style.width = (Math.max(180, (start.w + dx)) * z) + "px";
+        el.style.height = (Math.max(140, (start.h + dy)) * z) + "px";
       } else {
-        el.style.left = ((Math.max(0, (start.cx + dx)) * z)) + "px";
-        el.style.top = ((Math.max(0, (start.cy + dy)) * z)) + "px";
+        el.style.left = (Math.max(0, (start.cx + dx)) * z) + "px";
+        el.style.top = (Math.max(0, (start.cy + dy)) * z) + "px";
       }
-    };
-    move = _cbds1m_44;
-    const _cbds1m_45 = (ev) => {
+    }
+    function up(ev) {
       let dx, dy;
       document.removeEventListener("mousemove", move);
       el.classList.remove("resizing", "dragging");
@@ -950,7 +958,7 @@ function wireCharts() {
       }
       dx = ((ev.clientX - start.x)) / z;
       dy = ((ev.clientY - start.y)) / z;
-      const _cbds1m_46 = () => {
+      function change_fn_10() {
         if (resize) {
           ch.w = Math.round(Math.max(180, (start.w + dx)));
           ch.h = Math.round(Math.max(140, (start.h + dy)));
@@ -958,27 +966,26 @@ function wireCharts() {
           ch.x = Math.round(Math.max(0, (start.cx + dx)));
           ch.y = Math.round(Math.max(0, (start.cy + dy)));
         }
-      };
-      change(_cbds1m_46, {animate: false});
-    };
-    up = _cbds1m_45;
+      }
+      change(change_fn_10, {animate: false});
+    }
     document.addEventListener("mousemove", move);
     document.addEventListener("mouseup", up, {once: true});
-  };
-  layer.addEventListener("mousedown", _cbds1m_41);
-  const _cbds1m_47 = (e) => {
+  }
+  layer.addEventListener("mousedown", on_mousedown);
+  function on_dblclick(e) {
     let el, ch;
     el = e.target.closest(".chart-obj");
-    if (((!el)) || ((!e.target.closest(".chart-head")))) {
+    if ((!el) || (!e.target.closest(".chart-head"))) {
       return;
     }
     ch = sh().charts.find((c) => (c.id === el.dataset.id));
     if (ch) {
       editChartTitle(ch);
     }
-  };
-  layer.addEventListener("dblclick", _cbds1m_47);
-  const _cbds1m_48 = (e) => {
+  }
+  layer.addEventListener("dblclick", on_dblclick);
+  function on_contextmenu(e) {
     let el, ch;
     el = e.target.closest(".chart-obj");
     if (!el) {
@@ -990,43 +997,43 @@ function wireCharts() {
       return;
     }
     selectChart(ch);
-    const _cbds1m_54 = () => {
-      const _cbds1m_57 = (t) => {
-        const _cbds1m_58 = () => {
-          const _cbds1m_59 = () => {
+    function fn_2() {
+      function map_t_2(t) {
+        function fn_3() {
+          function change_fn_14() {
             ch.type = t[0];
-          };
-          change(_cbds1m_59);
+          }
+          change(change_fn_14);
           animateChartIds.add(ch.id);
           renderCharts();
-        };
-        return {label: t[2], icon: t[1], checked: (ch.type === t[0]), run: _cbds1m_58};
-      };
-      return CHART_TYPES.map(_cbds1m_57);
-    };
-    const _cbds1m_61 = () => {
-      const _cbds1m_62 = () => {
+        }
+        return {label: t[2], icon: t[1], checked: (ch.type === t[0]), run: fn_3};
+      }
+      return CHART_TYPES.map(map_t_2);
+    }
+    function fn_4() {
+      function change_fn_16() {
         ch.stats = !ch.stats;
-      };
-      return change(_cbds1m_62);
-    };
-    const _cbds1m_63 = () => {
+      }
+      return change(change_fn_16);
+    }
+    function fn_5() {
       animateChartIds.add(ch.id);
       renderCharts();
-    };
-    openMenu(null, [{label: "Change Chart Type", icon: "chartColumn", sub: _cbds1m_54}, {label: "Edit Title", icon: "pencil", run: () => editChartTitle(ch)}, {label: "Select Source Data", icon: "table", run: () => selectRange(ch.src, {shine: true})}, {label: "Show Statistics", icon: "calc", checked: (!((!ch.stats))), title: "Median, standard deviation and trend of the first series!", run: _cbds1m_61}, {label: "Replay Animation", icon: "sparkle", run: _cbds1m_63}, {sep: true}, {label: "Delete Chart", icon: "trash", run: () => deleteChart(ch)}], {point: {x: e.clientX, y: e.clientY}});
-  };
-  layer.addEventListener("contextmenu", _cbds1m_48);
-  const _cbds1m_64 = (e) => {
-    if (((selectedChart && ((!e.target.closest(".chart-obj"))))) && ((!e.target.closest(".menu")))) {
+    }
+    openMenu(null, [{label: "Change Chart Type", icon: "chartColumn", sub: fn_2}, {label: "Edit Title", icon: "pencil", run: () => editChartTitle(ch)}, {label: "Select Source Data", icon: "table", run: () => selectRange(ch.src, {shine: true})}, {label: "Show Statistics", icon: "calc", checked: (!(!ch.stats)), title: "Median, standard deviation and trend of the first series!", run: fn_4}, {label: "Replay Animation", icon: "sparkle", run: fn_5}, {sep: true}, {label: "Delete Chart", icon: "trash", run: () => deleteChart(ch)}], {point: {x: e.clientX, y: e.clientY}});
+  }
+  layer.addEventListener("contextmenu", on_contextmenu);
+  function on_mousedown_2(e) {
+    if ((selectedChart && (!e.target.closest(".chart-obj"))) && (!e.target.closest(".menu"))) {
       selectChart(null);
     }
-  };
-  document.addEventListener("mousedown", _cbds1m_64);
+  }
+  document.addEventListener("mousedown", on_mousedown_2);
 }
 function renderChartStats(ch, el) {
   let data, nums, sig, fmt, r;
-  if (((typeof RadiiStats)) === "undefined") {
+  if ((typeof RadiiStats) === "undefined") {
     el.hidden = true;
     return;
   }
@@ -1037,7 +1044,7 @@ function renderChartStats(ch, el) {
     return;
   }
   el._sig = sig;
-  fmt = (v) => (((((v === null)) || ((v === undefined)))) ? "n/a" : shortNum((Math.round((v * 10000)) / 10000)));
+  fmt = (v) => (((v === null) || (v === undefined)) ? "n/a" : shortNum((Math.round((v * 10000)) / 10000)));
   r = RadiiStats.summary(nums);
   el.textContent = `median ${fmt(r.median)} · stdev ${fmt(r.stdev)} · trend ${fmt(r.slope)}/pt + ${fmt(r.intercept)}`;
 }
@@ -1047,10 +1054,10 @@ async function editChartTitle(ch) {
   if (v === null) {
     return;
   }
-  const _cbds1m_65 = () => {
+  function change_fn_17() {
     ch.title = v;
-  };
-  change(_cbds1m_65);
+  }
+  change(change_fn_17);
 }
 function sparkValues(spec) {
   let refs, x, s, out;
@@ -1064,7 +1071,7 @@ function sparkValues(spec) {
   for (let r = x.r0; r <= Math.min(x.r1, s.rows); r += 1) {
     for (let c = x.c0; c <= Math.min(x.c1, (s.cols - 1)); c += 1) {
       const v = valueAt(r, c);
-      out.push((((((typeof v)) === "number")) ? v : null));
+      out.push((((typeof v) === "number") ? v : null));
     }
   }
   return out;
@@ -1084,10 +1091,10 @@ function sparkSvg(spec, r, c) {
   body = "";
   if (spec.type === "line") {
     const n = vals.length;
-    const y = (v) => (((hi === lo)) ? ((h / 2)) : ((2 + ((((h - 4)) * ((1 - ((((v - lo)) / ((hi - lo)))))))))));
-    const x = (i) => (((n > 1)) ? ((2 + ((((((w - 4)) * i)) / ((n - 1)))))) : ((w / 2)));
-    const pts = vals.map((v, i) => (((v === null)) ? null : [x(i), y(v)])).filter(Boolean);
-    body = (((("<polyline class=\"spk-ln\" pathLength=\"1\" points=\"" + String(pts.map((p) => (((p[0].toFixed(1) + ",")) + p[1].toFixed(1))).join(" "))) + "\" fill=\"none\" stroke=\"") + String(color)) + "\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>");
+    const y = (v) => ((hi === lo) ? (h / 2) : (2 + (((h - 4)) * ((1 - (((v - lo)) / ((hi - lo))))))));
+    const x = (i) => ((n > 1) ? (2 + ((((w - 4)) * i) / ((n - 1)))) : (w / 2));
+    const pts = vals.map((v, i) => ((v === null) ? null : [x(i), y(v)])).filter(Boolean);
+    body = (((("<polyline class=\"spk-ln\" pathLength=\"1\" points=\"" + String(pts.map((p) => ((p[0].toFixed(1) + ",") + p[1].toFixed(1))).join(" "))) + "\" fill=\"none\" stroke=\"") + String(color)) + "\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>");
     const last = pts[(pts.length - 1)];
     if (last) {
       body += `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.2" fill="#d13438"/>`;
@@ -1095,27 +1102,27 @@ function sparkSvg(spec, r, c) {
   } else {
     const n = vals.length;
     const bw = ((w - 2)) / n;
-    const base = ((spec.type === "winloss")) ? ((h / 2)) : ((((lo < 0)) ? ((((h * hi)) / ((hi - lo)))) : h));
-    const _cbds1m_66 = (v, i) => {
+    const base = (spec.type === "winloss") ? (h / 2) : (((lo < 0) ? ((h * hi) / ((hi - lo))) : h));
+    function each_v_6(v, i) {
       if (v === null) {
         return;
       }
       let y;
       let hh;
       if (spec.type === "winloss") {
-        hh = ((h / 2)) - 1;
-        y = ((v >= 0)) ? 1 : ((h / 2));
+        hh = (h / 2) - 1;
+        y = (v >= 0) ? 1 : (h / 2);
         if (v === 0) {
           return;
         }
       } else {
-        const span = ((Math.max(hi, 0) - Math.min(lo, 0))) || 1;
-        hh = Math.max(1, (((Math.abs(v) / span)) * ((h - 1))));
-        y = ((v >= 0)) ? ((base - hh)) : base;
+        const span = (Math.max(hi, 0) - Math.min(lo, 0)) || 1;
+        hh = Math.max(1, ((Math.abs(v) / span) * ((h - 1))));
+        y = (v >= 0) ? (base - hh) : base;
       }
-      body += (((((((((("<rect x=\"" + String(((((1 + ((i * bw)))) + ((bw * 0.12)))).toFixed(1))) + "\" y=\"") + String(y.toFixed(1))) + "\" width=\"") + String(((bw * 0.76)).toFixed(1))) + "\" height=\"") + String(hh.toFixed(1))) + "\" fill=\"") + String((((v < 0)) ? "#d13438" : color))) + "\"/>");
-    };
-    vals.forEach(_cbds1m_66);
+      body += (((((((((("<rect x=\"" + String((((1 + (i * bw)) + (bw * 0.12))).toFixed(1))) + "\" y=\"") + String(y.toFixed(1))) + "\" width=\"") + String(((bw * 0.76)).toFixed(1))) + "\" height=\"") + String(hh.toFixed(1))) + "\" fill=\"") + String(((v < 0) ? "#d13438" : color))) + "\"/>");
+    }
+    vals.forEach(each_v_6);
   }
   return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 }
@@ -1125,7 +1132,7 @@ async function insertSparkline(type) {
   multi = rangeSize(R) > 1;
   dataDef = multi ? rangeText(R) : "";
   s = sh();
-  locDef = multi ? ((((R.r0 === R.r1)) ? idOf(R.r0, Math.min((s.cols - 1), (R.c1 + 1))) : rangeText({r0: R.r0, r1: R.r1, c0: Math.min((s.cols - 1), (R.c1 + 1)), c1: Math.min((s.cols - 1), (R.c1 + 1))}))) : idOf(R.r0, R.c0);
+  locDef = multi ? (((R.r0 === R.r1) ? idOf(R.r0, Math.min((s.cols - 1), (R.c1 + 1))) : rangeText({r0: R.r0, r1: R.r1, c0: Math.min((s.cols - 1), (R.c1 + 1)), c1: Math.min((s.cols - 1), (R.c1 + 1))}))) : idOf(R.r0, R.c0);
   r = await openDialog({title: "Create Sparklines", width: 400, body: `<label class="dlg-field"><span>Data Range</span><input class="dlg-input" id="sp-data" value="${dataDef}" placeholder="like B2:G2"></label>
             <label class="dlg-field"><span>Location Range</span><input class="dlg-input" id="sp-loc" value="${locDef}"></label>
             <p class="dlg-hint">Several rows of data with a matching column of locations makes one sparkline per row!</p>`});
@@ -1136,7 +1143,7 @@ async function insertSparkline(type) {
   locTxt = r.el.querySelector("#sp-loc").value.trim().toUpperCase();
   D = FormulaEngine.refsIn(("=" + dataTxt))[0];
   Lc = FormulaEngine.refsIn(("=" + locTxt))[0];
-  if (((!D)) || ((!Lc))) {
+  if ((!D) || (!Lc)) {
     toast("Those ranges don't look right!");
     return;
   }
@@ -1148,18 +1155,18 @@ async function insertSparkline(type) {
       locCells.push({r: rr, c: cc});
     }
   }
-  rowsData = ((d.r1 - d.r0)) + 1;
-  const _cbds1m_67 = () => {
-    if (((locCells.length > 1)) && ((locCells.length === rowsData))) {
-      const _cbds1m_68 = (p, i) => {
+  rowsData = (d.r1 - d.r0) + 1;
+  function change_fn_18() {
+    if ((locCells.length > 1) && (locCells.length === rowsData)) {
+      function each_p_3(p, i) {
         s.sparks[idOf(p.r, p.c)] = {type: type, src: rangeText({r0: (d.r0 + i), r1: (d.r0 + i), c0: d.c0, c1: d.c1})};
-      };
-      locCells.forEach(_cbds1m_68);
+      }
+      locCells.forEach(each_p_3);
     } else {
       s.sparks[idOf(locCells[0].r, locCells[0].c)] = {type: type, src: rangeText({r0: d.r0, r1: d.r1, c0: d.c0, c1: d.c1})};
     }
-  };
-  change(_cbds1m_67);
+  }
+  change(change_fn_18);
   locCells.forEach((p, i) => animCell(p.r, p.c, "pop", (i * 40)));
 }
 function sortTarget() {
@@ -1180,22 +1187,22 @@ function guessHeader(R) {
   }
   for (let c = R.c0; c <= R.c1; c += 1) {
     const v = valueAt(R.r0, c);
-    if (((v !== null)) && ((((typeof v)) !== "string"))) {
+    if ((v !== null) && ((typeof v) !== "string")) {
       return false;
     }
   }
   for (let c = R.c0; c <= R.c1; c += 1) {
     const v = valueAt((R.r0 + 1), c);
-    if (((typeof v)) === "number") {
+    if ((typeof v) === "number") {
       return true;
     }
   }
   st = sh().styles[idOf(R.r0, R.c0)];
-  return !((!((st && ((st.b || st.fill))))));
+  return !(!((st && ((st.b || st.fill)))));
 }
 function sortCompare(a, b) {
   let blank, rank, ra, rb;
-  blank = (v) => (((((v === null)) || ((v === undefined)))) || ((v === "")));
+  blank = (v) => (((v === null) || (v === undefined)) || (v === ""));
   if (blank(a) && blank(b)) {
     return 0;
   }
@@ -1205,7 +1212,7 @@ function sortCompare(a, b) {
   if (blank(b)) {
     return -1;
   }
-  rank = (v) => (((((typeof v)) === "number")) ? 0 : ((((((typeof v)) === "string")) ? 1 : ((((((typeof v)) === "boolean")) ? 2 : 3)))));
+  rank = (v) => (((typeof v) === "number") ? 0 : ((((typeof v) === "string") ? 1 : ((((typeof v) === "boolean") ? 2 : 3)))));
   ra = rank(a);
   rb = rank(b);
   if (ra !== rb) {
@@ -1226,7 +1233,7 @@ function sortRows(R, keys, header) {
   let s, top, rows, sorted, moves, ghosts;
   s = sh();
   top = R.r0 + ((header ? 1 : 0));
-  if (top >= ((R.r1 + 1))) {
+  if (top >= (R.r1 + 1)) {
     return;
   }
   rows = [];
@@ -1238,11 +1245,11 @@ function sortRows(R, keys, header) {
     }
     rows.push({r: r, cells: cells, keys: keys.map((k) => valueAt(r, k.c))});
   }
-  const _cbds1m_69 = (a, b) => {
+  function compare_a(a, b) {
     for (let i = 0; i < keys.length; i += 1) {
-      const bothBlankish = [a.keys[i], b.keys[i]].some((v) => (((v === null)) || ((v === ""))));
+      const bothBlankish = [a.keys[i], b.keys[i]].some((v) => ((v === null) || (v === "")));
       let d = sortCompare(a.keys[i], b.keys[i]);
-      if (keys[i].desc && ((!bothBlankish))) {
+      if (keys[i].desc && (!bothBlankish)) {
         d = -d;
       }
       if (d) {
@@ -1250,23 +1257,23 @@ function sortRows(R, keys, header) {
       }
     }
     return a.r - b.r;
-  };
-  sorted = rows.slice().sort(_cbds1m_69);
+  }
+  sorted = rows.slice().sort(compare_a);
   moves = sorted.map((row, i) => ({from: row.r, to: (top + i)})).filter((m) => (m.from !== m.to));
   if (!moves.length) {
     toast("Already sorted!");
     return;
   }
   ghosts = prefs.anim ? captureRows(R, moves) : null;
-  const _cbds1m_70 = () => {
-    const _cbds1m_71 = (row, i) => {
+  function change_fn_19() {
+    function each_row(row, i) {
       const r = top + i;
-      const _cbds1m_72 = (cell, j) => {
+      function each_cell(cell, j) {
         let raw;
         const c = R.c0 + j;
         const id = idOf(r, c);
         raw = cell.raw;
-        if (((raw && ((raw[0] === "=")))) && ((row.r !== r))) {
+        if ((raw && (raw[0] === "=")) && (row.r !== r)) {
           raw = FormulaEngine.shiftFormula(raw, (r - row.r), 0);
         }
         setRaw(s, r, c, raw);
@@ -1285,19 +1292,19 @@ function sortRows(R, keys, header) {
         } else {
           delete s.sparks[id];
         }
-      };
-      row.cells.forEach(_cbds1m_72);
-    };
-    sorted.forEach(_cbds1m_71);
-  };
-  change(_cbds1m_70);
+      }
+      row.cells.forEach(each_cell);
+    }
+    sorted.forEach(each_row);
+  }
+  change(change_fn_19);
   if (ghosts) {
     flyRows(R, ghosts);
   }
   playAeroClickSound(680, 0.08);
 }
 function captureRows(R, moves) {
-  const _cbds1m_73 = (m) => {
+  function map_m(m) {
     let html;
     html = "";
     for (let c = R.c0; c <= Math.min(R.c1, (R.c0 + 30)); c += 1) {
@@ -1306,38 +1313,38 @@ function captureRows(R, moves) {
       html += (((((((((("<div class=\"fly-cell\" style=\"left:" + String(left)) + "px;top:0;width:") + String((layout.colX[(c + 1)] - layout.colX[c]))) + "px;height:") + String((layout.rowY[(m.from + 1)] - layout.rowY[m.from]))) + "px;") + String(td.style.cssText.replace(/position:\s*sticky;?|top:[^;]+;|left:[^;]+;|z-index:[^;]+;/g, ""))) + "\">") + String(td.innerHTML)) + "</div>");
     }
     return {from: m.from, to: m.to, html: html};
-  };
-  return moves.slice(0, 160).map(_cbds1m_73);
+  }
+  return moves.slice(0, 160).map(map_m);
 }
 function flyRows(R, ghosts) {
   let ov, w;
   ov = document.getElementById("ov");
   w = layout.colX[(R.c1 + 1)] - layout.colX[R.c0];
-  const _cbds1m_74 = (g, i) => {
+  function each_g(g, i) {
     let el, cells;
     el = document.createElement("div");
     el.className = "fly-block row";
     el.style.left = layout.colX[R.c0] + "px";
     el.style.top = layout.rowY[g.from] + "px";
     el.style.width = w + "px";
-    el.style.height = ((layout.rowY[(g.from + 1)] - layout.rowY[g.from])) + "px";
+    el.style.height = (layout.rowY[(g.from + 1)] - layout.rowY[g.from]) + "px";
     el.innerHTML = g.html;
     ov.appendChild(el);
     cells = cellEls[g.to].slice(R.c0, (R.c1 + 1));
     cells.forEach((td) => td.classList.add("ghosted"));
-    const _cbds1m_75 = () => {
+    function frame() {
       el.style.transitionDelay = Math.min(240, (i * 6)) + "ms";
       el.style.transform = `translateY(${(layout.rowY[g.to] - layout.rowY[g.from])}px)`;
       el.classList.add("go");
-    };
-    requestAnimationFrame(_cbds1m_75);
-    const _cbds1m_76 = () => {
+    }
+    requestAnimationFrame(frame);
+    function later() {
       el.remove();
       cells.forEach((td) => td.classList.remove("ghosted"));
-    };
-    setTimeout(_cbds1m_76, (560 + Math.min(240, (i * 6))));
-  };
-  ghosts.forEach(_cbds1m_74);
+    }
+    setTimeout(later, (560 + Math.min(240, (i * 6))));
+  }
+  ghosts.forEach(each_g);
 }
 function quickSort(desc) {
   let R, header, c;
@@ -1358,10 +1365,10 @@ async function customSortDialog() {
     return;
   }
   header = guessHeader(R);
-  colOpts = (hdr) => range(R.c0, R.c1).map((c) => ((((("<option value=\"" + String(c)) + "\">") + String(escapeHtml((((hdr && displayText(R.r0, c))) ? displayText(R.r0, c) : (("Column " + getColumnName(c))))))) + "</option>"))).join("");
-  const _cbds1m_77 = (d) => {
+  colOpts = (hdr) => range(R.c0, R.c1).map((c) => ((((("<option value=\"" + String(c)) + "\">") + String(escapeHtml(((hdr && displayText(R.r0, c)) ? displayText(R.r0, c) : ("Column " + getColumnName(c)))))) + "</option>"))).join("");
+  function fn_d_3(d) {
     d.querySelector("#cs-c1").value = Math.max(R.c0, Math.min(R.c1, sel.act.c));
-    const _cbds1m_78 = (e) => {
+    function on_change(e) {
       let v1, v2;
       v1 = d.querySelector("#cs-c1").value;
       v2 = d.querySelector("#cs-c2").value;
@@ -1369,10 +1376,10 @@ async function customSortDialog() {
       d.querySelector("#cs-c2").innerHTML = "<option value=\"-1\">(none)</option>" + colOpts(e.target.checked);
       d.querySelector("#cs-c1").value = v1;
       d.querySelector("#cs-c2").value = v2;
-    };
-    d.querySelector("#cs-head").addEventListener("change", _cbds1m_78);
-  };
-  r = await openDialog({title: "Sort", width: 440, body: ((((((((("<label class=\"dlg-check\"><input type=\"checkbox\" id=\"cs-head\"" + String((header ? " checked" : ""))) + "> My data has headers</label>\n            <div class=\"sort-row\"><span>Sort by</span><select id=\"cs-c1\">") + String(colOpts(header))) + "</select><select id=\"cs-o1\"><option value=\"0\">A → Z (smallest first)</option><option value=\"1\">Z → A (largest first)</option></select></div>\n            <div class=\"sort-row\"><span>Then by</span><select id=\"cs-c2\"><option value=\"-1\">(none)</option>") + String(colOpts(header))) + "</select><select id=\"cs-o2\"><option value=\"0\">A → Z</option><option value=\"1\">Z → A</option></select></div>\n            <p class=\"dlg-hint\">Sorting ") + String(rangeText(R))) + "!</p>")), onOpen: _cbds1m_77});
+    }
+    d.querySelector("#cs-head").addEventListener("change", on_change);
+  }
+  r = await openDialog({title: "Sort", width: 440, body: ((((((((("<label class=\"dlg-check\"><input type=\"checkbox\" id=\"cs-head\"" + String((header ? " checked" : ""))) + "> My data has headers</label>\n            <div class=\"sort-row\"><span>Sort by</span><select id=\"cs-c1\">") + String(colOpts(header))) + "</select><select id=\"cs-o1\"><option value=\"0\">A → Z (smallest first)</option><option value=\"1\">Z → A (largest first)</option></select></div>\n            <div class=\"sort-row\"><span>Then by</span><select id=\"cs-c2\"><option value=\"-1\">(none)</option>") + String(colOpts(header))) + "</select><select id=\"cs-o2\"><option value=\"0\">A → Z</option><option value=\"1\">Z → A</option></select></div>\n            <p class=\"dlg-hint\">Sorting ") + String(rangeText(R))) + "!</p>")), onOpen: fn_d_3});
   if (r.value !== "ok") {
     return;
   }
@@ -1388,7 +1395,7 @@ function computeFilterHidden() {
   let f, cols;
   filterHidden = {};
   f = sh().filter;
-  if (((!f)) || ((!f.cols))) {
+  if ((!f) || (!f.cols)) {
     return;
   }
   cols = Object.keys(f.cols).filter((k) => (f.cols[k] && f.cols[k].length));
@@ -1408,10 +1415,10 @@ function toggleFilter() {
   let s, R;
   s = sh();
   if (s.filter) {
-    const _cbds1m_79 = () => {
+    function change_fn_20() {
       s.filter = null;
-    };
-    change(_cbds1m_79, {rebuild: true});
+    }
+    change(change_fn_20, {rebuild: true});
     toast("Filter removed!");
     return;
   }
@@ -1427,10 +1434,10 @@ function toggleFilter() {
     const u = usedBounds();
     R = Object.assign({}, R, {r1: Math.max(R.r1, u.r1)});
   }
-  const _cbds1m_80 = () => {
+  function change_fn_21() {
     s.filter = {r0: R.r0, c0: R.c0, r1: R.r1, c1: R.c1, cols: {}};
-  };
-  change(_cbds1m_80, {rebuild: true});
+  }
+  change(change_fn_21, {rebuild: true});
   for (let c = R.c0; c <= R.c1; c += 1) {
     animCell(R.r0, c, "pop", (((c - R.c0)) * 40));
   }
@@ -1440,7 +1447,7 @@ function applyFilterCol(c, excluded) {
   let s, before, n;
   s = sh();
   before = Object.assign({}, filterHidden);
-  const _cbds1m_81 = () => {
+  function change_fn_22() {
     if (!s.filter.cols) {
       s.filter.cols = {};
     }
@@ -1449,11 +1456,11 @@ function applyFilterCol(c, excluded) {
     } else {
       delete s.filter.cols[c];
     }
-  };
-  change(_cbds1m_81, {rebuild: true});
+  }
+  change(change_fn_22, {rebuild: true});
   n = 0;
   for (let k of Object.keys(before)) {
-    if (((!filterHidden[k])) && ((n < 60))) {
+    if ((!filterHidden[k]) && (n < 60)) {
       const r = +k;
       for (let cc = s.filter.c0; cc <= s.filter.c1; cc += 1) {
         animCell(r, cc, "in", (n * 20));
@@ -1463,7 +1470,7 @@ function applyFilterCol(c, excluded) {
   }
 }
 function openFilterMenu(c, btn) {
-  let s, f, others, counts, vals, excluded, head, node, syncAll;
+  let s, f, others, counts, vals, excluded, head, node;
   s = sh();
   f = s.filter;
   if (!f) {
@@ -1472,7 +1479,7 @@ function openFilterMenu(c, btn) {
   if (isEditing()) {
     commitEdit(0, 0);
   }
-  others = Object.keys((f.cols || {})).filter((k) => (((((((+k)) !== c)) && f.cols[k])) && f.cols[k].length));
+  others = Object.keys((f.cols || {})).filter((k) => ((((+k) !== c) && f.cols[k]) && f.cols[k].length));
   counts = new Map();
   for (let r = f.r0 + 1; r <= f.r1; r += 1) {
     if (others.some((k) => f.cols[k].includes(displayText(r, (+k))))) {
@@ -1481,51 +1488,50 @@ function openFilterMenu(c, btn) {
     const t = displayText(r, c);
     counts.set(t, (((counts.get(t) || 0)) + 1));
   }
-  vals = [...counts.keys()].sort((a, b) => (((a === "")) ? 1 : ((((b === "")) ? ((-1)) : a.localeCompare(b, undefined, {numeric: true})))));
-  excluded = new Set((((f.cols && f.cols[c])) || []));
-  head = displayText(f.r0, c) || (("Column " + getColumnName(c)));
+  vals = [...counts.keys()].sort((a, b) => ((a === "") ? 1 : (((b === "") ? (-1) : a.localeCompare(b, undefined, {numeric: true})))));
+  excluded = new Set(((f.cols && f.cols[c]) || []));
+  head = displayText(f.r0, c) || ("Column " + getColumnName(c));
   node = document.createElement("div");
   node.className = "flt-menu";
-  node.innerHTML = (((((((((((("<button class=\"m-item\" data-fs=\"asc\"><span class=\"m-ico\">" + String(ico("sortAsc"))) + "</span><span class=\"m-label\">Sort A to Z</span></button>\n        <button class=\"m-item\" data-fs=\"desc\"><span class=\"m-ico\">") + String(ico("sortDesc"))) + "</span><span class=\"m-label\">Sort Z to A</span></button>\n        <div class=\"m-sep\"></div>\n        <button class=\"m-item\" data-fs=\"clear\"") + String((excluded.size ? "" : " disabled"))) + "><span class=\"m-ico\">") + String(ico("funnelX"))) + "</span><span class=\"m-label\">Clear Filter From \"") + String(escapeHtml(head.slice(0, 24)))) + "\"</span></button>\n        <div class=\"m-sep\"></div>\n        <input class=\"flt-search\" placeholder=\"Search\" spellcheck=\"false\">\n        <div class=\"flt-list\"><label class=\"flt-all\"><input type=\"checkbox\" data-all=\"1\"> <b>(Select All)</b></label>") + String(vals.map((v, i) => ((((((((("<label><input type=\"checkbox\" data-v=\"" + String(i)) + "\"") + String((excluded.has(v) ? "" : " checked"))) + "> ") + String((((v === "")) ? "<em>(Blanks)</em>" : escapeHtml(v)))) + " <small>") + String(counts.get(v))) + "</small></label>"))).join(""))) + "</div>\n        <div class=\"flt-foot\"><button class=\"dlg-btn primary\" data-fs=\"ok\">OK</button><button class=\"dlg-btn\" data-fs=\"cancel\">Cancel</button></div>");
-  const _cbds1m_82 = () => {
+  node.innerHTML = (((((((((((("<button class=\"m-item\" data-fs=\"asc\"><span class=\"m-ico\">" + String(ico("sortAsc"))) + "</span><span class=\"m-label\">Sort A to Z</span></button>\n        <button class=\"m-item\" data-fs=\"desc\"><span class=\"m-ico\">") + String(ico("sortDesc"))) + "</span><span class=\"m-label\">Sort Z to A</span></button>\n        <div class=\"m-sep\"></div>\n        <button class=\"m-item\" data-fs=\"clear\"") + String((excluded.size ? "" : " disabled"))) + "><span class=\"m-ico\">") + String(ico("funnelX"))) + "</span><span class=\"m-label\">Clear Filter From \"") + String(escapeHtml(head.slice(0, 24)))) + "\"</span></button>\n        <div class=\"m-sep\"></div>\n        <input class=\"flt-search\" placeholder=\"Search\" spellcheck=\"false\">\n        <div class=\"flt-list\"><label class=\"flt-all\"><input type=\"checkbox\" data-all=\"1\"> <b>(Select All)</b></label>") + String(vals.map((v, i) => ((((((((("<label><input type=\"checkbox\" data-v=\"" + String(i)) + "\"") + String((excluded.has(v) ? "" : " checked"))) + "> ") + String(((v === "") ? "<em>(Blanks)</em>" : escapeHtml(v)))) + " <small>") + String(counts.get(v))) + "</small></label>"))).join(""))) + "</div>\n        <div class=\"flt-foot\"><button class=\"dlg-btn primary\" data-fs=\"ok\">OK</button><button class=\"dlg-btn\" data-fs=\"cancel\">Cancel</button></div>");
+  function syncAll() {
     let boxes, all;
     boxes = [...node.querySelectorAll("[data-v]")].filter((b) => (b.closest("label").style.display !== "none"));
     all = node.querySelector("[data-all]");
     all.checked = boxes.every((b) => b.checked);
-    all.indeterminate = ((!all.checked)) && boxes.some((b) => b.checked);
-  };
-  syncAll = _cbds1m_82;
-  const _cbds1m_83 = (e) => {
+    all.indeterminate = (!all.checked) && boxes.some((b) => b.checked);
+  }
+  function on_mousedown_3(e) {
     if (!e.target.closest("input")) {
       e.preventDefault();
     }
-  };
-  node.addEventListener("mousedown", _cbds1m_83);
-  const _cbds1m_84 = (e) => {
+  }
+  node.addEventListener("mousedown", on_mousedown_3);
+  function on_change_2(e) {
     if (e.target.dataset.all) {
-      const _cbds1m_85 = (b) => {
+      function each_b(b) {
         if (b.closest("label").style.display !== "none") {
           b.checked = e.target.checked;
         }
-      };
-      node.querySelectorAll("[data-v]").forEach(_cbds1m_85);
+      }
+      node.querySelectorAll("[data-v]").forEach(each_b);
     }
     syncAll();
-  };
-  node.addEventListener("change", _cbds1m_84);
-  const _cbds1m_86 = (e) => {
+  }
+  node.addEventListener("change", on_change_2);
+  function on_input(e) {
     let q;
     q = e.target.value.toLowerCase();
-    const _cbds1m_87 = (b) => {
+    function each_b_2(b) {
       let v;
       v = vals[(+b.dataset.v)];
-      b.closest("label").style.display = ((((!q)) || v.toLowerCase().includes(q))) ? "" : "none";
-    };
-    node.querySelectorAll("[data-v]").forEach(_cbds1m_87);
+      b.closest("label").style.display = ((!q) || v.toLowerCase().includes(q)) ? "" : "none";
+    }
+    node.querySelectorAll("[data-v]").forEach(each_b_2);
     syncAll();
-  };
-  node.querySelector(".flt-search").addEventListener("input", _cbds1m_86);
-  const _cbds1m_88 = (e) => {
+  }
+  node.querySelector(".flt-search").addEventListener("input", on_input);
+  function on_click_2(e) {
     let b, act;
     b = e.target.closest("[data-fs]");
     if (!b) {
@@ -1533,7 +1539,7 @@ function openFilterMenu(c, btn) {
     }
     act = b.dataset.fs;
     closeMenus(0);
-    if (((act === "asc")) || ((act === "desc"))) {
+    if ((act === "asc") || (act === "desc")) {
       sortRows({r0: f.r0, r1: f.r1, c0: f.c0, c1: f.c1}, [{c: c, desc: (act === "desc")}], true);
     }
     if (act === "clear") {
@@ -1542,14 +1548,14 @@ function openFilterMenu(c, btn) {
     if (act === "ok") {
       const q = node.querySelector(".flt-search").value;
       const ex = [];
-      const _cbds1m_89 = (cb) => {
+      function each_cb(cb) {
         let hiddenBySearch;
-        hiddenBySearch = q && ((cb.closest("label").style.display === "none"));
-        if (((!cb.checked)) || hiddenBySearch) {
+        hiddenBySearch = q && (cb.closest("label").style.display === "none");
+        if ((!cb.checked) || hiddenBySearch) {
           ex.push(vals[(+cb.dataset.v)]);
         }
-      };
-      node.querySelectorAll("[data-v]").forEach(_cbds1m_89);
+      }
+      node.querySelectorAll("[data-v]").forEach(each_cb);
       if (ex.length === vals.length) {
         toast("Keep at least one value!");
         return;
@@ -1557,8 +1563,8 @@ function openFilterMenu(c, btn) {
       applyFilterCol(c, ex);
     }
     focusGrid();
-  };
-  node.addEventListener("click", _cbds1m_88);
+  }
+  node.addEventListener("click", on_click_2);
   syncAll();
   openMenu(btn, [{node: node}], {cls: "flt-pop"});
   setTimeout(() => node.querySelector(".flt-search").focus(), 30);
@@ -1580,7 +1586,7 @@ function filterByValue() {
     s.filter = {r0: R.r0, c0: R.c0, r1: R.r1, c1: R.c1, cols: {}};
   }
   f = s.filter;
-  if (((((((c < f.c0)) || ((c > f.c1)))) || ((r <= f.r0)))) || ((r > f.r1))) {
+  if ((((c < f.c0) || (c > f.c1)) || (r <= f.r0)) || (r > f.r1)) {
     toast("That cell is outside the filtered data!");
     return;
   }
@@ -1593,7 +1599,7 @@ function filterByValue() {
     }
   }
   applyFilterCol(c, [...ex]);
-  toast(((((((("Showing rows where " + ((displayText(f.r0, c) || getColumnName(c))))) + " is \"")) + keep)) + "\"!"));
+  toast((((("Showing rows where " + ((displayText(f.r0, c) || getColumnName(c)))) + " is \"") + keep) + "\"!"));
 }
 noteEdit = null;
 function notePop() {
@@ -1609,7 +1615,7 @@ function placeNote(r, c) {
   rect = td.getBoundingClientRect();
   x = rect.right + 14;
   y = rect.top - 4;
-  if (((x + 230)) > window.innerWidth) {
+  if ((x + 230) > window.innerWidth) {
     x = rect.left - 244;
   }
   pop.style.left = Math.max(6, x) + "px";
@@ -1652,38 +1658,38 @@ function closeNoteEdit() {
     focusGrid();
     return;
   }
-  const _cbds1m_90 = () => {
+  function change_fn_23() {
     if (text) {
       s.notes[id] = text;
     } else {
       delete s.notes[id];
     }
-  };
-  change(_cbds1m_90);
+  }
+  change(change_fn_23);
   focusGrid();
 }
 function wireNotes() {
   let ta, hoverT, hoverCell, inner;
   ta = document.getElementById("note-text");
   ta.addEventListener("blur", () => setTimeout(closeNoteEdit, 0));
-  const _cbds1m_91 = (e) => {
+  function on_keydown(e) {
     e.stopPropagation();
     if (e.key === "Escape") {
       e.preventDefault();
       ta.blur();
     }
-  };
-  ta.addEventListener("keydown", _cbds1m_91);
+  }
+  ta.addEventListener("keydown", on_keydown);
   hoverT = null;
   hoverCell = null;
   inner = document.getElementById("grid-inner");
-  const _cbds1m_92 = (e) => {
+  function on_mousemove(e) {
     let td, key, pop;
     if (noteEdit || drag) {
       return;
     }
     td = e.target.closest("td.has-note");
-    key = td ? ((((td.dataset.r + ":")) + td.dataset.c)) : null;
+    key = td ? ((td.dataset.r + ":") + td.dataset.c) : null;
     if (key === hoverCell) {
       return;
     }
@@ -1694,7 +1700,7 @@ function wireNotes() {
       pop.hidden = true;
       return;
     }
-    const _cbds1m_93 = () => {
+    function later_2() {
       let r, c;
       r = +td.dataset.r;
       c = +td.dataset.c;
@@ -1703,25 +1709,25 @@ function wireNotes() {
       pop.hidden = false;
       placeNote(r, c);
       restartAnim(pop, "pop");
-    };
-    hoverT = setTimeout(_cbds1m_93, 280);
-  };
-  inner.addEventListener("mousemove", _cbds1m_92);
-  const _cbds1m_94 = () => {
+    }
+    hoverT = setTimeout(later_2, 280);
+  }
+  inner.addEventListener("mousemove", on_mousemove);
+  function on_mouseleave() {
     clearTimeout(hoverT);
     hoverCell = null;
     if (!noteEdit) {
       notePop().hidden = true;
     }
-  };
-  inner.addEventListener("mouseleave", _cbds1m_94);
+  }
+  inner.addEventListener("mouseleave", on_mouseleave);
 }
 function setFreeze(r, c, table) {
-  const _cbds1m_95 = () => {
+  function change_fn_24() {
     sh().freeze = table ? {r: r, c: c, table: true} : {r: r, c: c};
-  };
-  change(_cbds1m_95, {rebuild: true});
-  toast((((r || c)) ? "Panes frozen! Scroll to see them stay put!" : "Panes unfrozen!"));
+  }
+  change(change_fn_24, {rebuild: true});
+  toast(((r || c) ? "Panes frozen! Scroll to see them stay put!" : "Panes unfrozen!"));
 }
 async function textToColumns() {
   let R, r, d, s, maxParts, splits, covers, grew;
@@ -1750,7 +1756,7 @@ async function textToColumns() {
   splits = [];
   for (let rr = R.r0; rr <= R.r1; rr += 1) {
     const raw = s.data[idOf(rr, R.c0)];
-    const parts = ((((raw === undefined)) || ((raw[0] === "=")))) ? null : ((((d === " ")) ? raw.trim().split(/\s+/) : raw.split(d))).map((x) => x.trim());
+    const parts = ((raw === undefined) || (raw[0] === "=")) ? null : (((d === " ") ? raw.trim().split(/\s+/) : raw.split(d))).map((x) => x.trim());
     splits.push(parts);
     if (parts) {
       maxParts = Math.max(maxParts, parts.length);
@@ -1762,31 +1768,31 @@ async function textToColumns() {
   }
   covers = false;
   for (let rr = R.r0; rr <= R.r1; rr += 1) {
-    for (let cc = R.c0 + 1; cc < ((R.c0 + maxParts)); cc += 1) {
+    for (let cc = R.c0 + 1; cc < (R.c0 + maxParts); cc += 1) {
       if (hasData(rr, cc)) {
         covers = true;
       }
     }
   }
-  if (covers && ((!((await confirmDialog("Replace Data?", "There is already data in the columns to the right! Replace it?", "Replace")))))) {
+  if (covers && (!(await confirmDialog("Replace Data?", "There is already data in the columns to the right! Replace it?", "Replace")))) {
     return;
   }
   grew = false;
-  const _cbds1m_96 = () => {
+  function change_fn_25() {
     grew = ensureSize(s, R.r1, (R.c0 + maxParts));
-    const _cbds1m_97 = (parts, i) => {
+    function each_parts(parts, i) {
       if (parts) {
-        const _cbds1m_98 = (p, j) => {
+        function each_p_4(p, j) {
           setRaw(s, (R.r0 + i), (R.c0 + j), p);
           autoFormat(s, (R.r0 + i), (R.c0 + j), p);
-        };
-        parts.forEach(_cbds1m_98);
+        }
+        parts.forEach(each_p_4);
       }
-    };
-    splits.forEach(_cbds1m_97);
-  };
-  change(_cbds1m_96, {rebuild: grew});
-  cascadeIn({r0: R.r0, r1: R.r1, c0: R.c0, c1: (((R.c0 + maxParts)) - 1)});
+    }
+    splits.forEach(each_parts);
+  }
+  change(change_fn_25, {rebuild: grew});
+  cascadeIn({r0: R.r0, r1: R.r1, c0: R.c0, c1: ((R.c0 + maxParts) - 1)});
 }
 async function removeDuplicates() {
   let R, header, r, cols, hasHead, s, top, seen, keepRows, removed;
@@ -1796,7 +1802,7 @@ async function removeDuplicates() {
     return;
   }
   header = guessHeader(R);
-  r = await openDialog({title: "Remove Duplicates", width: 380, body: ((((("<label class=\"dlg-check\"><input type=\"checkbox\" id=\"rd-head\"" + String((header ? " checked" : ""))) + "> My data has headers</label><p class=\"dlg-text\">Columns to compare:</p>\n            <div class=\"radio-col\">") + String(range(R.c0, R.c1).map((c) => ((((("<label><input type=\"checkbox\" data-rc=\"" + String(c)) + "\" checked> ") + String(escapeHtml((((header && displayText(R.r0, c))) || (("Column " + getColumnName(c))))))) + "</label>"))).join(""))) + "</div>"))});
+  r = await openDialog({title: "Remove Duplicates", width: 380, body: ((((("<label class=\"dlg-check\"><input type=\"checkbox\" id=\"rd-head\"" + String((header ? " checked" : ""))) + "> My data has headers</label><p class=\"dlg-text\">Columns to compare:</p>\n            <div class=\"radio-col\">") + String(range(R.c0, R.c1).map((c) => ((((("<label><input type=\"checkbox\" data-rc=\"" + String(c)) + "\" checked> ") + String(escapeHtml(((header && displayText(R.r0, c)) || ("Column " + getColumnName(c)))))) + "</label>"))).join(""))) + "</div>"))});
   if (r.value !== "ok") {
     return;
   }
@@ -1817,12 +1823,12 @@ async function removeDuplicates() {
     seen.add(key);
     keepRows.push(rr);
   }
-  removed = ((((R.r1 - top)) + 1)) - keepRows.length;
+  removed = ((R.r1 - top) + 1) - keepRows.length;
   if (!removed) {
     toast("No duplicates found!");
     return;
   }
-  const _cbds1m_99 = () => {
+  function change_fn_26() {
     let rows;
     rows = keepRows.map((rr) => range(R.c0, R.c1).map((c) => ({raw: s.data[idOf(rr, c)], st: s.styles[idOf(rr, c)], from: rr})));
     for (let rr = top; rr <= R.r1; rr += 1) {
@@ -1831,33 +1837,33 @@ async function removeDuplicates() {
         delete s.styles[idOf(rr, c)];
       }
     }
-    const _cbds1m_101 = (row, i) => {
-      const _cbds1m_102 = (cell, j) => {
+    function each_row_2(row, i) {
+      function each_cell_3(cell, j) {
         let raw;
-        raw = ((cell.raw && ((cell.raw[0] === "=")))) ? FormulaEngine.shiftFormula(cell.raw, (((top + i)) - cell.from), 0) : cell.raw;
+        raw = (cell.raw && (cell.raw[0] === "=")) ? FormulaEngine.shiftFormula(cell.raw, ((top + i) - cell.from), 0) : cell.raw;
         setRaw(s, (top + i), (R.c0 + j), raw);
         if (cell.st) {
           s.styles[idOf((top + i), (R.c0 + j))] = cell.st;
         }
-      };
-      return row.forEach(_cbds1m_102);
-    };
-    rows.forEach(_cbds1m_101);
-  };
-  change(_cbds1m_99);
+      }
+      return row.forEach(each_cell_3);
+    }
+    rows.forEach(each_row_2);
+  }
+  change(change_fn_26);
   poof({r0: (top + keepRows.length), r1: R.r1, c0: R.c0, c1: R.c1});
-  toast(((((((((("Removed " + String(removed)) + " duplicate row") + String((((removed === 1)) ? "" : "s"))) + "! ") + String(keepRows.length)) + " unique row") + String((((keepRows.length === 1)) ? "" : "s"))) + " left!")));
+  toast(((((((((("Removed " + String(removed)) + " duplicate row") + String(((removed === 1) ? "" : "s"))) + "! ") + String(keepRows.length)) + " unique row") + String(((keepRows.length === 1) ? "" : "s"))) + " left!")));
 }
 function trimSpaces() {
   let s, n;
   s = sh();
   n = 0;
-  const _cbds1m_103 = () => {
-    const _cbds1m_104 = (r, c) => {
+  function change_fn_27() {
+    function for_each_selected_fn_r_2(r, c) {
       let id, v, t;
       id = idOf(r, c);
       v = s.data[id];
-      if (((!v)) || ((v[0] === "="))) {
+      if ((!v) || (v[0] === "=")) {
         return;
       }
       t = v.replace(/\s+/g, " ").trim();
@@ -1865,17 +1871,17 @@ function trimSpaces() {
         setRaw(s, r, c, t);
         n += 1;
       }
-    };
-    forEachSelected(_cbds1m_104);
-  };
-  change(_cbds1m_103);
-  toast((n ? ((((("Trimmed " + String(n)) + " cell") + String((((n === 1)) ? "" : "s"))) + "!")) : "Nothing needed trimming!"));
+    }
+    forEachSelected(for_each_selected_fn_r_2);
+  }
+  change(change_fn_27);
+  toast((n ? ((((("Trimmed " + String(n)) + " cell") + String(((n === 1) ? "" : "s"))) + "!")) : "Nothing needed trimming!"));
 }
 async function fillSeriesDialog() {
   let R, startV, r, d, down, growth, start, step, stopTxt, stop, s, cells, grew;
   R = rng();
   startV = valueAt(sel.act.r, sel.act.c);
-  r = await openDialog({title: "Series", width: 360, body: ((((((("<div class=\"radio-row\"><label><input type=\"radio\" name=\"sd\" value=\"col\"" + String((((((R.r1 > R.r0)) || ((R.c0 === R.c1)))) ? " checked" : ""))) + "> Columns (down)</label><label><input type=\"radio\" name=\"sd\" value=\"row\"") + String((((((R.r1 === R.r0)) && ((R.c1 > R.c0)))) ? " checked" : ""))) + "> Rows (across)</label></div>\n            <div class=\"radio-row\"><label><input type=\"radio\" name=\"st\" value=\"lin\" checked> Linear</label><label><input type=\"radio\" name=\"st\" value=\"grow\"> Growth</label></div>\n            <label class=\"dlg-field inline\"><span>Start value</span><input class=\"dlg-input\" id=\"sr-start\" value=\"") + String((((((typeof startV)) === "number")) ? startV : 1))) + "\"></label>\n            <label class=\"dlg-field inline\"><span>Step value</span><input class=\"dlg-input\" id=\"sr-step\" value=\"1\"></label>\n            <label class=\"dlg-field inline\"><span>Stop value</span><input class=\"dlg-input\" id=\"sr-stop\" placeholder=\"(fill the selection)\"></label>"))});
+  r = await openDialog({title: "Series", width: 360, body: ((((((("<div class=\"radio-row\"><label><input type=\"radio\" name=\"sd\" value=\"col\"" + String((((R.r1 > R.r0) || (R.c0 === R.c1)) ? " checked" : ""))) + "> Columns (down)</label><label><input type=\"radio\" name=\"sd\" value=\"row\"") + String((((R.r1 === R.r0) && (R.c1 > R.c0)) ? " checked" : ""))) + "> Rows (across)</label></div>\n            <div class=\"radio-row\"><label><input type=\"radio\" name=\"st\" value=\"lin\" checked> Linear</label><label><input type=\"radio\" name=\"st\" value=\"grow\"> Growth</label></div>\n            <label class=\"dlg-field inline\"><span>Start value</span><input class=\"dlg-input\" id=\"sr-start\" value=\"") + String((((typeof startV) === "number") ? startV : 1))) + "\"></label>\n            <label class=\"dlg-field inline\"><span>Step value</span><input class=\"dlg-input\" id=\"sr-step\" value=\"1\"></label>\n            <label class=\"dlg-field inline\"><span>Stop value</span><input class=\"dlg-input\" id=\"sr-stop\" placeholder=\"(fill the selection)\"></label>"))});
   if (r.value !== "ok") {
     return;
   }
@@ -1885,39 +1891,39 @@ async function fillSeriesDialog() {
   start = parseFloat(d.querySelector("#sr-start").value) || 0;
   step = parseFloat(d.querySelector("#sr-step").value) || 1;
   stopTxt = d.querySelector("#sr-stop").value.trim();
-  stop = ((stopTxt === "")) ? null : parseFloat(stopTxt);
+  stop = (stopTxt === "") ? null : parseFloat(stopTxt);
   s = sh();
   cells = [];
   if (stop !== null) {
     let v = start;
     let i = 0;
-    while (((((((step > 0)) || growth)) ? ((v <= stop)) : ((v >= stop)))) && ((i < 5000))) {
+    while (((((step > 0) || growth) ? (v <= stop) : (v >= stop))) && (i < 5000)) {
       cells.push((down ? {r: (R.r0 + i), c: R.c0} : {r: R.r0, c: (R.c0 + i)}));
       i += 1;
-      v = growth ? ((v * step)) : ((v + step));
-      if (growth && ((((step <= 1)) && ((step >= ((-1))))))) {
+      v = growth ? (v * step) : (v + step);
+      if (growth && (((step <= 1) && (step >= (-1))))) {
         break;
       }
     }
   } else {
-    const n = down ? ((((R.r1 - R.r0)) + 1)) : ((((R.c1 - R.c0)) + 1));
+    const n = down ? ((R.r1 - R.r0) + 1) : ((R.c1 - R.c0) + 1);
     for (let i = 0; i < Math.max(n, 2); i += 1) {
       cells.push((down ? {r: (R.r0 + i), c: R.c0} : {r: R.r0, c: (R.c0 + i)}));
     }
   }
   grew = false;
-  const _cbds1m_105 = () => {
+  function change_fn_28() {
     let last;
     last = cells[(cells.length - 1)];
     grew = ensureSize(s, last.r, (last.c + 1));
     let v = start;
-    const _cbds1m_106 = (p) => {
+    function each_p_5(p) {
       setRaw(s, p.r, p.c, String(parseFloat(v.toPrecision(12))));
-      v = growth ? ((v * step)) : ((v + step));
-    };
-    cells.forEach(_cbds1m_106);
-  };
-  change(_cbds1m_105, {rebuild: grew});
+      v = growth ? (v * step) : (v + step);
+    }
+    cells.forEach(each_p_5);
+  }
+  change(change_fn_28, {rebuild: grew});
   cells.slice(0, 300).forEach((p, i) => animCell(p.r, p.c, "in", (i * 18)));
 }
 async function randomFill() {
@@ -1930,19 +1936,19 @@ async function randomFill() {
   hi = parseFloat(r.el.querySelector("#rn-hi").value) || 0;
   ints = r.el.querySelector("#rn-int").checked;
   s = sh();
-  const _cbds1m_108 = () => {
-    const _cbds1m_109 = (rr, c) => {
+  function change_fn_29() {
+    function for_each_selected_fn_rr_2(rr, c) {
       let v;
-      v = ints ? Math.floor((Math.min(lo, hi) + ((Math.random() * ((Math.abs((hi - lo)) + 1)))))) : ((Math.min(lo, hi) + ((Math.random() * Math.abs((hi - lo))))));
-      setRaw(s, rr, c, String((ints ? v : ((Math.round((v * 100)) / 100)))));
-    };
-    return forEachSelected(_cbds1m_109);
-  };
-  change(_cbds1m_108);
+      v = ints ? Math.floor((Math.min(lo, hi) + (Math.random() * ((Math.abs((hi - lo)) + 1))))) : (Math.min(lo, hi) + (Math.random() * Math.abs((hi - lo))));
+      setRaw(s, rr, c, String((ints ? v : (Math.round((v * 100)) / 100))));
+    }
+    return forEachSelected(for_each_selected_fn_rr_2);
+  }
+  change(change_fn_29);
   forEachSelected((rr, c) => animCell(rr, c, "in", (Math.random() * 300)));
 }
 function put(s, ref, val, st) {
-  if (((((val !== null)) && ((val !== undefined)))) && ((val !== ""))) {
+  if (((val !== null) && (val !== undefined)) && (val !== "")) {
     s.data[ref] = String(val);
   }
   if (st) {
@@ -1952,7 +1958,7 @@ function put(s, ref, val, st) {
 function putRow(s, ref, vals, st) {
   let p;
   p = rcOf(ref);
-  vals.forEach((v, i) => put(s, idOf(p.r, (p.c + i)), v, (((((typeof st)) === "function")) ? st(i) : st)));
+  vals.forEach((v, i) => put(s, idOf(p.r, (p.c + i)), v, (((typeof st) === "function") ? st(i) : st)));
 }
 function styleRange(s, R, st) {
   for (let r = R.r0; r <= R.r1; r += 1) {
@@ -1972,7 +1978,7 @@ function tableLook(s, R, color) {
       if (r === R.r0) {
         Object.assign(st, {fill: color, color: "#ffffff", b: true});
       } else {
-        if (((((r - R.r0)) % 2)) === 0) {
+        if ((((r - R.r0)) % 2) === 0) {
           st.fill = band;
         }
         st.bb = "thin " + line;
@@ -1994,12 +2000,12 @@ function tplBudget() {
   styleRange(s, {r0: 8, r1: 8, c0: 0, c1: 1}, {bt: "thin #548235", bb: "double #548235"});
   putRow(s, "D4", ["Category", "Budget", "Actual", "Difference", "% of Income"]);
   rows = [["Rent", 1400, 1400], ["Groceries", 450, 512], ["Utilities", 180, 164], ["Transport", 220, 198], ["Fun", 250, 310], ["Savings", 800, 800], ["Health", 120, 95], ["Subscriptions", 60, 72]];
-  const _cbds1m_110 = (x, i) => {
+  function each_x(x, i) {
     let r;
     r = 5 + i;
     putRow(s, idOf(r, 3), [x[0], x[1], x[2], `=E${r}-F${r}`, `=F${r}/$B$8`]);
-  };
-  rows.forEach(_cbds1m_110);
+  }
+  rows.forEach(each_x);
   putRow(s, "D13", ["Total", "=SUM(E5:E12)", "=SUM(F5:F12)", "=SUM(G5:G12)", "=SUM(H5:H12)"], {b: true});
   tableLook(s, {r0: 4, r1: 12, c0: 3, c1: 7}, "#2e75b6");
   styleRange(s, {r0: 13, r1: 13, c0: 3, c1: 7}, {bt: "thin #2e75b6", bb: "double #2e75b6"});
@@ -2026,13 +2032,13 @@ function tplSales() {
   put(s, "A2", "First half of the year, by region!", {color: "#7f7f7f", i: true});
   putRow(s, "A4", ["Region", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Total", "Trend", "Best Month"]);
   data = [["North", 18, 22, 25, 24, 29, 33], ["South", 26, 24, 21, 23, 27, 25], ["East", 12, 15, 19, 22, 21, 28], ["West", 30, 28, 33, 35, 38, 41], ["Central", 9, 14, 13, 17, 16, 20]];
-  const _cbds1m_111 = (x, i) => {
+  function each_x_2(x, i) {
     let r;
     r = 5 + i;
-    putRow(s, idOf(r, 0), x.map((v) => (((((typeof v)) === "number")) ? ((v * 1000)) : v)).concat([`=SUM(B${r}:G${r})`, "", `=INDEX($B$4:$G$4,MATCH(MAX(B${r}:G${r}),B${r}:G${r},0))`]));
+    putRow(s, idOf(r, 0), x.map((v) => (((typeof v) === "number") ? (v * 1000) : v)).concat([`=SUM(B${r}:G${r})`, "", `=INDEX($B$4:$G$4,MATCH(MAX(B${r}:G${r}),B${r}:G${r},0))`]));
     s.sparks[idOf(r, 8)] = {type: "line", src: `B${r}:G${r}`};
-  };
-  data.forEach(_cbds1m_111);
+  }
+  data.forEach(each_x_2);
   putRow(s, "A10", ["Total", "=SUM(B5:B9)", "=SUM(C5:C9)", "=SUM(D5:D9)", "=SUM(E5:E9)", "=SUM(F5:F9)", "=SUM(G5:G9)", "=SUM(H5:H9)"], {b: true});
   tableLook(s, {r0: 4, r1: 9, c0: 0, c1: 9}, "#c55a11");
   styleRange(s, {r0: 10, r1: 10, c0: 0, c1: 9}, {bt: "thin #c55a11", bb: "double #c55a11"});
@@ -2058,13 +2064,13 @@ function tplGrades() {
   putRow(s, "A4", ["Student", "Quiz 1", "Quiz 2", "Midterm", "Project", "Final", "Average", "Grade", "Submitted"]);
   names = ["Avery", "Blake", "Casey", "Devon", "Emerson", "Finley", "Harper", "Jordan", "Kai", "Logan"];
   scores = [[92, 88, 95, 90, 94], [78, 82, 74, 88, 80], [65, 70, 58, 72, 68], [88, 91, 85, 93, 90], [55, 62, 60, 70, 58], [97, 99, 94, 98, 96], [82, 79, 88, 84, 86], [71, 68, 75, 80, 73], [90, 85, 89, 87, 92], [60, 74, 66, 65, 71]];
-  const _cbds1m_112 = (n, i) => {
+  function each_n(n, i) {
     let r;
     r = 5 + i;
-    putRow(s, idOf(r, 0), [n].concat(scores[i], [`=ROUND(AVERAGE(B${r}:F${r}),1)`, `=IFS(G${r}>=90,"A",G${r}>=80,"B",G${r}>=70,"C",G${r}>=60,"D",TRUE,"F")`, (((((i % 4)) === 3)) ? "FALSE" : "TRUE")]));
+    putRow(s, idOf(r, 0), [n].concat(scores[i], [`=ROUND(AVERAGE(B${r}:F${r}),1)`, `=IFS(G${r}>=90,"A",G${r}>=80,"B",G${r}>=70,"C",G${r}>=60,"D",TRUE,"F")`, (((i % 4) === 3) ? "FALSE" : "TRUE")]));
     s.styles[idOf(r, 8)] = {check: true};
-  };
-  names.forEach(_cbds1m_112);
+  }
+  names.forEach(each_n);
   tableLook(s, {r0: 4, r1: 14, c0: 0, c1: 8}, "#7030a0");
   styleRange(s, {r0: 4, r1: 14, c0: 7, c1: 8}, {align: "center"});
   styleRange(s, {r0: 5, r1: 14, c0: 7, c1: 7}, {b: true});
@@ -2096,14 +2102,14 @@ function tplTasks() {
   put(s, "A2", "Tick the boxes as you go! Due dates count down from today!", {color: "#7f7f7f", i: true});
   putRow(s, "A4", ["Done", "Task", "Priority", "Due", "Days Left", "Status"]);
   tasks = [["TRUE", "Plan the week", "#G#Low#", 0], ["FALSE", "Finish the report", "#R#High#", 1], ["FALSE", "Call the bank", "#Y#Medium#", 3], ["FALSE", "Book flights", "#R#High#", (-1)], ["TRUE", "Water the plants", "#G#Low#", 2], ["FALSE", "Update the budget", "#Y#Medium#", 6], ["FALSE", "Gym session", "#G#Low#", 1]];
-  const _cbds1m_113 = (t, i) => {
+  function each_t_3(t, i) {
     let r;
     r = 5 + i;
-    putRow(s, idOf(r, 0), [t[0], t[1], t[2], ((("=TODAY()" + String((((t[3] >= 0)) ? "+" : "-"))) + String(Math.abs(t[3])))), `=D${r}-TODAY()`, `=IF(A${r},"Done",IF(E${r}<0,"Overdue",IF(E${r}<=2,"Due soon","On track")))`]);
+    putRow(s, idOf(r, 0), [t[0], t[1], t[2], ((("=TODAY()" + String(((t[3] >= 0) ? "+" : "-"))) + String(Math.abs(t[3])))), `=D${r}-TODAY()`, `=IF(A${r},"Done",IF(E${r}<0,"Overdue",IF(E${r}<=2,"Due soon","On track")))`]);
     s.styles[idOf(r, 0)] = {check: true};
     s.styles[idOf(r, 3)] = {fmt: "date"};
-  };
-  tasks.forEach(_cbds1m_113);
+  }
+  tasks.forEach(each_t_3);
   tableLook(s, {r0: 4, r1: 11, c0: 0, c1: 5}, "#00897b");
   styleRange(s, {r0: 4, r1: 11, c0: 0, c1: 0}, {align: "center"});
   styleRange(s, {r0: 4, r1: 11, c0: 2, c1: 2}, {align: "center"});
@@ -2133,10 +2139,10 @@ async function loadTemplate(i, asShowcase) {
       return;
     }
     if (r.value === "add") {
-      const _cbds1m_114 = (s) => {
+      function each_s_5(s) {
         s.name = uniqueSheetName(s.name);
-      };
-      sheets.forEach(_cbds1m_114);
+      }
+      sheets.forEach(each_s_5);
       pushUndo();
       const at = book.sheets.length;
       book.sheets.push(...sheets);
@@ -2169,12 +2175,12 @@ function insertPicture(r) {
   sc = scroller();
   w = 360;
   h = Math.round((w * ((((r.height || 3)) / ((r.width || 4)))))) + 44;
-  ch = {id: uid(), type: "image", img: r.loaded, x: Math.round((((sc.scrollLeft / z)) + 60)), y: Math.round((((sc.scrollTop / z)) + 50)), w: w, h: h, title: (r.withCredit ? r.credit : ((r.title || "")))};
+  ch = {id: uid(), type: "image", img: r.loaded, x: Math.round(((sc.scrollLeft / z) + 60)), y: Math.round(((sc.scrollTop / z) + 50)), w: w, h: h, title: (r.withCredit ? r.credit : (r.title || ""))};
   animateChartIds.add(ch.id);
-  const _cbds1m_115 = () => {
+  function change_fn_30() {
     s.charts.push(ch);
-  };
-  change(_cbds1m_115);
+  }
+  change(change_fn_30);
   selectedChart = ch;
   renderCharts();
   toast((r.withCredit ? "Picture added, with its source as the title! Edit the title any time!" : "Picture added!"));
@@ -2185,27 +2191,27 @@ function openOnlinePictures() {
   }
   RadiiImages.open({title: "OpenDB Images", accent: "#6bc702", accent2: "#a3e635", glow: "rgba(107,199,2,.3)", onPick: insertPicture});
 }
-const _cbds1m_116 = () => {
+function fn_ds1m() {
   let s;
   s = sh();
   if (!s.filter) {
     return;
   }
-  const _cbds1m_117 = () => {
+  function change_fn_31() {
     s.filter.cols = {};
-  };
-  change(_cbds1m_117, {rebuild: true});
+  }
+  change(change_fn_31, {rebuild: true});
   toast("Every row is showing again!");
-};
-const _cbds1m_118 = () => {
+}
+function fn_ds1m_2() {
   initGrid();
   toast("Filter reapplied!");
-};
-registerCommands({onlinePicture: {label: "OpenDB Images", icon: "search", run: () => openOnlinePictures()}, chartColumn: {label: "Insert Column Chart", icon: "chartColumn", run: () => insertChart("column")}, chartBar: {label: "Insert Bar Chart", icon: "chartBar", run: () => insertChart("bar")}, chartLine: {label: "Insert Line Chart", icon: "chartLine", run: () => insertChart("line")}, chartArea: {label: "Insert Area Chart", icon: "chartArea", run: () => insertChart("area")}, chartPie: {label: "Insert Pie Chart", icon: "chartPie", run: () => insertChart("pie")}, chartDoughnut: {label: "Insert Doughnut Chart", icon: "chartDoughnut", run: () => insertChart("doughnut")}, chartScatter: {label: "Insert Scatter Chart", icon: "chartScatter", run: () => insertChart("scatter")}, sparkLine: {label: "Line Sparkline", icon: "sparkLine", run: () => insertSparkline("line")}, sparkColumn: {label: "Column Sparkline", icon: "sparkColumn", run: () => insertSparkline("column")}, sparkWinLoss: {label: "Win/Loss Sparkline", icon: "sparkWin", run: () => insertSparkline("winloss")}, sortAsc: {label: "Sort A to Z", icon: "sortAsc", run: () => quickSort(false)}, sortDesc: {label: "Sort Z to A", icon: "sortDesc", run: () => quickSort(true)}, customSort: {label: "Custom Sort", icon: "sortFilter", run: customSortDialog}, filter: {label: "Filter", icon: "funnel", run: toggleFilter}, clearFilter: {label: "Clear Filters", icon: "funnelX", run: _cbds1m_116}, reapplyFilter: {label: "Reapply Filter", icon: "refresh", run: _cbds1m_118}, filterByValue: {label: "Filter by Selected Value", icon: "funnel", run: filterByValue}, textToColumns: {label: "Text to Columns", icon: "split", run: textToColumns}, removeDupes: {label: "Remove Duplicates", icon: "dedupe", run: removeDuplicates}, trimSpaces: {label: "Trim Spaces", icon: "eraser", run: trimSpaces}, fillSeries: {label: "Fill Series", icon: "fillDown", run: fillSeriesDialog}, randomFill: {label: "Random Numbers", icon: "dice", run: randomFill}, importCsv: {label: "Import CSV", icon: "import", run: () => document.getElementById("file-loader-gate").click()}, exportCsv: {label: "Export CSV", icon: "export", run: () => exportDelimited(",")}, tour: {label: "Sample Workbook", icon: "sparkle", run: () => loadTemplate(0, true)}, manageRules: {label: "Manage Conditional Formatting Rules", icon: "condFormat", run: cfManage}, freezePanes: {label: "Freeze Panes", icon: "freeze", run: () => setFreeze((sel.act.r - 1), sel.act.c)}, freezeTable: {label: "Freeze Table Header", icon: "freeze", run: () => setFreeze((sel.act.r - 1), sel.act.c, true)}, freezeTop: {label: "Freeze Top Row", icon: "freeze", run: () => setFreeze(1, 0)}, freezeFirst: {label: "Freeze First Column", icon: "freeze", run: () => setFreeze(0, 1)}, unfreeze: {label: "Unfreeze Panes", icon: "freeze", run: () => setFreeze(0, 0)}, newBlank: {label: "New Workbook", icon: "newDoc", run: () => openBackstage("new")}, openFile: {label: "Open", icon: "folder", run: () => openBackstage("open")}, saveCopy: {label: "Save a Copy", icon: "save", run: exportSheetsFile}});
-const _cbds1m_119 = (el) => {
-  const _cbds1m_120 = (d) => {
+}
+registerCommands({onlinePicture: {label: "OpenDB Images", icon: "search", run: () => openOnlinePictures()}, chartColumn: {label: "Insert Column Chart", icon: "chartColumn", run: () => insertChart("column")}, chartBar: {label: "Insert Bar Chart", icon: "chartBar", run: () => insertChart("bar")}, chartLine: {label: "Insert Line Chart", icon: "chartLine", run: () => insertChart("line")}, chartArea: {label: "Insert Area Chart", icon: "chartArea", run: () => insertChart("area")}, chartPie: {label: "Insert Pie Chart", icon: "chartPie", run: () => insertChart("pie")}, chartDoughnut: {label: "Insert Doughnut Chart", icon: "chartDoughnut", run: () => insertChart("doughnut")}, chartScatter: {label: "Insert Scatter Chart", icon: "chartScatter", run: () => insertChart("scatter")}, sparkLine: {label: "Line Sparkline", icon: "sparkLine", run: () => insertSparkline("line")}, sparkColumn: {label: "Column Sparkline", icon: "sparkColumn", run: () => insertSparkline("column")}, sparkWinLoss: {label: "Win/Loss Sparkline", icon: "sparkWin", run: () => insertSparkline("winloss")}, sortAsc: {label: "Sort A to Z", icon: "sortAsc", run: () => quickSort(false)}, sortDesc: {label: "Sort Z to A", icon: "sortDesc", run: () => quickSort(true)}, customSort: {label: "Custom Sort", icon: "sortFilter", run: customSortDialog}, filter: {label: "Filter", icon: "funnel", run: toggleFilter}, clearFilter: {label: "Clear Filters", icon: "funnelX", run: fn_ds1m}, reapplyFilter: {label: "Reapply Filter", icon: "refresh", run: fn_ds1m_2}, filterByValue: {label: "Filter by Selected Value", icon: "funnel", run: filterByValue}, textToColumns: {label: "Text to Columns", icon: "split", run: textToColumns}, removeDupes: {label: "Remove Duplicates", icon: "dedupe", run: removeDuplicates}, trimSpaces: {label: "Trim Spaces", icon: "eraser", run: trimSpaces}, fillSeries: {label: "Fill Series", icon: "fillDown", run: fillSeriesDialog}, randomFill: {label: "Random Numbers", icon: "dice", run: randomFill}, importCsv: {label: "Import CSV", icon: "import", run: () => document.getElementById("file-loader-gate").click()}, exportCsv: {label: "Export CSV", icon: "export", run: () => exportDelimited(",")}, tour: {label: "Sample Workbook", icon: "sparkle", run: () => loadTemplate(0, true)}, manageRules: {label: "Manage Conditional Formatting Rules", icon: "condFormat", run: cfManage}, freezePanes: {label: "Freeze Panes", icon: "freeze", run: () => setFreeze((sel.act.r - 1), sel.act.c)}, freezeTable: {label: "Freeze Table Header", icon: "freeze", run: () => setFreeze((sel.act.r - 1), sel.act.c, true)}, freezeTop: {label: "Freeze Top Row", icon: "freeze", run: () => setFreeze(1, 0)}, freezeFirst: {label: "Freeze First Column", icon: "freeze", run: () => setFreeze(0, 1)}, unfreeze: {label: "Unfreeze Panes", icon: "freeze", run: () => setFreeze(0, 0)}, newBlank: {label: "New Workbook", icon: "newDoc", run: () => openBackstage("new")}, openFile: {label: "Open", icon: "folder", run: () => openBackstage("open")}, saveCopy: {label: "Save a Copy", icon: "save", run: exportSheetsFile}});
+function fn_el_ds1m(el) {
+  function fn_d_4(d) {
     d.addEventListener("mousedown", (e) => e.preventDefault());
-    const _cbds1m_121 = (e) => {
+    function on_click_3(e) {
       let b;
       b = e.target.closest(".gal-item");
       if (!b) {
@@ -2213,35 +2219,35 @@ const _cbds1m_119 = (el) => {
       }
       closeMenus(0);
       applyCellStyle(CELL_STYLES[(+b.dataset.g)].items[(+b.dataset.i)][1]);
-    };
-    d.addEventListener("click", _cbds1m_121);
-  };
-  openMenu(el, [{html: galleryHtml(CELL_STYLES), wire: _cbds1m_120}], {cls: "gal-menu"});
-};
-const _cbds1m_122 = (el) => {
+    }
+    d.addEventListener("click", on_click_3);
+  }
+  openMenu(el, [{html: galleryHtml(CELL_STYLES), wire: fn_d_4}], {cls: "gal-menu"});
+}
+function fn_el_ds1m_2(el) {
   let html;
   html = (((("<div class=\"gal\"><div class=\"gal-head\">Medium</div><div class=\"gal-grid tbl\">" + String(TABLE_STYLES.map((t, i) => `<button class="tbl-item" data-t="${i}" title="${t[0]}">${tableThumb(t[1], false)}</button>`).join(""))) + "</div>\n            <div class=\"gal-head\">Light</div><div class=\"gal-grid tbl\">") + String(TABLE_STYLES.map((t, i) => `<button class="tbl-item" data-t="${i}" data-light="1" title="${t[0]} Light">${tableThumb(t[1], true)}</button>`).join(""))) + "</div></div>");
-  const _cbds1m_123 = (d) => {
+  function fn_d_5(d) {
     d.addEventListener("mousedown", (e) => e.preventDefault());
-    const _cbds1m_124 = (e) => {
+    function on_click_4(e) {
       let b;
       b = e.target.closest(".tbl-item");
       if (!b) {
         return;
       }
       closeMenus(0);
-      applyTableStyle(TABLE_STYLES[(+b.dataset.t)][1], (!((!b.dataset.light))));
-    };
-    d.addEventListener("click", _cbds1m_124);
-  };
-  openMenu(el, [{html: html, wire: _cbds1m_123}], {cls: "gal-menu"});
-};
-const _cbds1m_125 = () => {
+      applyTableStyle(TABLE_STYLES[(+b.dataset.t)][1], (!(!b.dataset.light)));
+    }
+    d.addEventListener("click", on_click_4);
+  }
+  openMenu(el, [{html: html, wire: fn_d_5}], {cls: "gal-menu"});
+}
+function fn_ds1m_3() {
   let f;
   f = sh().freeze;
-  return [{label: "Freeze Panes", icon: "freeze", title: "Keep rows above and columns left of the active cell visible!", run: () => runCmd("freezePanes")}, {label: "Freeze Table Header", icon: "freeze", title: "Keeps the rows above the active cell visible while its table is on screen, and lets them scroll away when the table ends!", checked: (!((!f.table))), run: () => runCmd("freezeTable")}, {label: "Freeze Top Row", icon: "freeze", checked: (((((f.r === 1)) && ((!f.c)))) && ((!f.table))), run: () => runCmd("freezeTop")}, {label: "Freeze First Column", icon: "freeze", checked: (((f.c === 1)) && ((!f.r))), run: () => runCmd("freezeFirst")}, {sep: true}, {label: "Unfreeze Panes", icon: "freeze", disabled: (((!f.r)) && ((!f.c))), run: () => runCmd("unfreeze")}];
-};
-registerMenus({condFormat: () => [{label: "Highlight Cells Rules", icon: "condFormat", sub: () => [{label: "Greater Than…", run: () => cfRuleDialog("gt")}, {label: "Less Than…", run: () => cfRuleDialog("lt")}, {label: "Between…", run: () => cfRuleDialog("between")}, {label: "Equal To…", run: () => cfRuleDialog("eq")}, {label: "Text that Contains…", run: () => cfRuleDialog("contains")}, {label: "Duplicate Values…", run: () => cfRuleDialog("dup")}]}, {label: "Top/Bottom Rules", icon: "sortDesc", sub: () => [{label: "Top 10 Items…", run: () => cfRuleDialog("top")}, {label: "Bottom 10 Items…", run: () => cfRuleDialog("bottom")}, {label: "Above Average", run: () => addCfRule({type: "above", preset: "green"})}, {label: "Below Average", run: () => addCfRule({type: "below", preset: "red"})}]}, {sep: true}, {label: "Data Bars", icon: "chartBar", sub: () => Object.keys(CF_BARS).map((k) => ({html: `<span class="cf-sw wide" style="background:linear-gradient(90deg,${CF_BARS[k]},#fff)"></span>${k}`, label: k, run: () => addCfRule({type: "bar", color: CF_BARS[k]})}))}, {label: "Color Scales", icon: "cellStyles", sub: () => Object.keys(CF_SCALES).map((k) => ({html: (((("<span class=\"cf-sw wide\" style=\"background:linear-gradient(90deg," + String(CF_SCALES[k].join(","))) + ")\"></span>") + String(k))), label: k, run: () => addCfRule({type: "scale", colors: CF_SCALES[k]})}))}, {label: "Icon Sets", icon: "sparkle", sub: () => Object.keys(CF_ICONS).map((k) => ({html: (((("<span class=\"cf-icons\">" + String(CF_ICONS[k].map((i) => `<b style="color:${i.color}">${i.ch}</b>`).join(""))) + "</span>") + String(k))), label: k, run: () => addCfRule({type: "icons", set: k})}))}, {sep: true}, {label: "Clear Rules", icon: "eraser", sub: () => [{label: "Clear Rules from Selected Cells", run: () => cfClear(false)}, {label: "Clear Rules from Entire Sheet", run: () => cfClear(true)}]}, {label: "Manage Rules…", icon: "format", run: cfManage}], cellStyles: _cbds1m_119, tableStyles: _cbds1m_122, freeze: _cbds1m_125});
+  return [{label: "Freeze Panes", icon: "freeze", title: "Keep rows above and columns left of the active cell visible!", run: () => runCmd("freezePanes")}, {label: "Freeze Table Header", icon: "freeze", title: "Keeps the rows above the active cell visible while its table is on screen, and lets them scroll away when the table ends!", checked: (!(!f.table)), run: () => runCmd("freezeTable")}, {label: "Freeze Top Row", icon: "freeze", checked: (((f.r === 1) && (!f.c)) && (!f.table)), run: () => runCmd("freezeTop")}, {label: "Freeze First Column", icon: "freeze", checked: ((f.c === 1) && (!f.r)), run: () => runCmd("freezeFirst")}, {sep: true}, {label: "Unfreeze Panes", icon: "freeze", disabled: ((!f.r) && (!f.c)), run: () => runCmd("unfreeze")}];
+}
+registerMenus({condFormat: () => [{label: "Highlight Cells Rules", icon: "condFormat", sub: () => [{label: "Greater Than…", run: () => cfRuleDialog("gt")}, {label: "Less Than…", run: () => cfRuleDialog("lt")}, {label: "Between…", run: () => cfRuleDialog("between")}, {label: "Equal To…", run: () => cfRuleDialog("eq")}, {label: "Text that Contains…", run: () => cfRuleDialog("contains")}, {label: "Duplicate Values…", run: () => cfRuleDialog("dup")}]}, {label: "Top/Bottom Rules", icon: "sortDesc", sub: () => [{label: "Top 10 Items…", run: () => cfRuleDialog("top")}, {label: "Bottom 10 Items…", run: () => cfRuleDialog("bottom")}, {label: "Above Average", run: () => addCfRule({type: "above", preset: "green"})}, {label: "Below Average", run: () => addCfRule({type: "below", preset: "red"})}]}, {sep: true}, {label: "Data Bars", icon: "chartBar", sub: () => Object.keys(CF_BARS).map((k) => ({html: `<span class="cf-sw wide" style="background:linear-gradient(90deg,${CF_BARS[k]},#fff)"></span>${k}`, label: k, run: () => addCfRule({type: "bar", color: CF_BARS[k]})}))}, {label: "Color Scales", icon: "cellStyles", sub: () => Object.keys(CF_SCALES).map((k) => ({html: (((("<span class=\"cf-sw wide\" style=\"background:linear-gradient(90deg," + String(CF_SCALES[k].join(","))) + ")\"></span>") + String(k))), label: k, run: () => addCfRule({type: "scale", colors: CF_SCALES[k]})}))}, {label: "Icon Sets", icon: "sparkle", sub: () => Object.keys(CF_ICONS).map((k) => ({html: (((("<span class=\"cf-icons\">" + String(CF_ICONS[k].map((i) => `<b style="color:${i.color}">${i.ch}</b>`).join(""))) + "</span>") + String(k))), label: k, run: () => addCfRule({type: "icons", set: k})}))}, {sep: true}, {label: "Clear Rules", icon: "eraser", sub: () => [{label: "Clear Rules from Selected Cells", run: () => cfClear(false)}, {label: "Clear Rules from Entire Sheet", run: () => cfClear(true)}]}, {label: "Manage Rules…", icon: "format", run: cfManage}], cellStyles: fn_el_ds1m, tableStyles: fn_el_ds1m_2, freeze: fn_ds1m_3});
 function wireFeatures() {
   wireCharts();
   wireNotes();

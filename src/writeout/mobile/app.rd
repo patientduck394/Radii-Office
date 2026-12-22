@@ -18,13 +18,12 @@ def loadActivePadDataStream(padId):
         autoSaveCanvasContent()
     currentActivePadId = padId
     # Synchronize your left side button highlighting states precisely
-    @arrow
-    def _cbke4u_1(btn):
+    def each_btn(btn):
         if btn.getAttribute("data-pad") == padId:
             btn.classList.add("active")
         else:
             btn.classList.remove("active")
-    document.querySelectorAll(".pad-toggle-btn").forEach(_cbke4u_1)
+    document.querySelectorAll(".pad-toggle-btn").forEach(each_btn)
     # --- FORCE NATIVE INLINE STRUCTURAL BLOCKING ---
     # Forces the browser engine to drop clean <div> rows on enter instead of bloated paragraphs
     document.execCommand("defaultParagraphSeparator", False, "div")
@@ -32,7 +31,7 @@ def loadActivePadDataStream(padId):
     isInitialBootSync = False
 def autoSaveCanvasContent():
     # Prevent saves if initial boot streaming is still executing setup hooks
-    if (not canvas) or isInitialBootSync:
+    if not canvas or isInitialBootSync:
         return
     if currentActivePadId == "3":
         temporaryTableScratchContent = canvas.innerHTML
@@ -47,8 +46,7 @@ if canvas:
 # ==========================================
 def playAeroClickSound(frequency=600, duration=0.08):
     try:
-        js(r"""const ctx = window.audioCtx || new (window.AudioContext || window.webkitAudioContext)();""")
-        declare ctx
+        const ctx = window.audioCtx or new (window.AudioContext or window.webkitAudioContext)()
         if not window.audioCtx:
             window.audioCtx = ctx
         const oscillator = ctx.createOscillator()
@@ -70,18 +68,17 @@ def playAeroClickSound(frequency=600, duration=0.08):
 # PART 3: UI SIDEBAR BUTTON INTERACTIVE LOGIC
 # ==========================================
 if toggleZone:
-    def _cbke4u_2():
+    def on_click():
         playAeroClickSound(450, 0.12)
         sidebar.classList.toggle("collapsed")
         if sidebar.classList.contains("collapsed"):
             toggleIcon.style.transform = "rotate(180deg)"
         else:
             toggleIcon.style.transform = "rotate(0deg)"
-    toggleZone.addEventListener("click", _cbke4u_2)
+    toggleZone.addEventListener("click", on_click)
 # RESTORED SIDEBAR ACTIONS: Handlers strictly trigger our explicit filesystem saving loops
-@arrow
-def _cbke4u_3(btn):
-    def _cbke4u_4():
+def each_btn_ke4u(btn):
+    def on_click_2():
         # Play the responsive audio blip on every button hover click state
         playAeroClickSound(550, 0.1)
         # Use short checks to handle your export/import actions cleanly based on button text
@@ -90,20 +87,20 @@ def _cbke4u_3(btn):
             exportKeydownFile()
         elif actionLabelText.includes("import"):
             document.getElementById("file-loader-gate").click()
-    btn.addEventListener("click", _cbke4u_4)
-document.querySelectorAll(".pad-toggle-btn, #btn-one-time-table").forEach(_cbke4u_3)
+    btn.addEventListener("click", on_click_2)
+document.querySelectorAll(".pad-toggle-btn, #btn-one-time-table").forEach(each_btn_ke4u)
 def initializeAmbientDroplets():
     dropletCount = 6
     cfor let i = 0; i < dropletCount; i += 1:
         const drop = document.createElement("div")
         drop.className = "ambient-droplet"
-        const size = (Math.random() * 80) + 40
+        const size = Math.random() * 80 + 40
         drop.style.width = size + "px"
         drop.style.height = size + "px"
-        drop.style.top = (Math.random() * 80) + "vh"
-        drop.style.left = (Math.random() * 90) + "vw"
-        drop.style.animationDelay = (Math.random() * (-15)) + "s"
-        drop.style.animationDuration = ((Math.random() * 10) + 15) + "s"
+        drop.style.top = Math.random() * 80 + "vh"
+        drop.style.left = Math.random() * 90 + "vw"
+        drop.style.animationDelay = Math.random() * -15 + "s"
+        drop.style.animationDuration = Math.random() * 10 + 15 + "s"
         document.body.appendChild(drop)
 initializeAmbientDroplets()
 # Launch on application boot directly to Slot 1
@@ -111,50 +108,50 @@ initializeAmbientDroplets()
 # PART 4: KEYDOWN SHORTCUT & MACRO ENGINE (SECTION A)
 # ==========================================
 if canvas:
-    def _cbke4u_5(e):
+    def on_keydown(e):
         # --- TAB: Tab indents the line and Shift+Tab outdents it (inside code, Tab types a tab)! ---
-        if ((((((e.key == "Tab") and (not e.ctrlKey)) and (not e.metaKey)) and (not e.altKey)) and e.target) and (e.target.tagName != "INPUT")) and (e.target.tagName != "TEXTAREA"):
+        if e.key == "Tab" and not e.ctrlKey and not e.metaKey and not e.altKey and e.target and e.target.tagName != "INPUT" and e.target.tagName != "TEXTAREA":
             e.preventDefault()
             const tabAt = window.getSelection().anchorNode
-            const tabEl = tabAt and (tabAt.parentElement if (tabAt.nodeType == 3) else tabAt)
-            if (((not e.shiftKey) and tabEl) and tabEl.closest) and tabEl.closest("pre"):
+            const tabEl = tabAt and (tabAt.parentElement if tabAt.nodeType == 3 else tabAt)
+            if not e.shiftKey and tabEl and tabEl.closest and tabEl.closest("pre"):
                 document.execCommand("insertText", False, "\t")
                 return
-            if (typeof(fmtIndentBlocks)) == "function":
-                fmtIndentBlocks((-1) if e.shiftKey else 1)
+            if typeof(fmtIndentBlocks) == "function":
+                fmtIndentBlocks(-1 if e.shiftKey else 1)
             return
         selection = window.getSelection()
         if not selection.rangeCount:
             return
         range = selection.getRangeAt(0)
         # --- FOOTNOTES: "[^1]: text" + Enter becomes the definition block! ---
-        if ((e.key == "Enter") and (not e.ctrlKey)) and (not e.metaKey):
+        if e.key == "Enter" and not e.ctrlKey and not e.metaKey:
             const ae = document.activeElement
             const aNodeX = selection.anchorNode
-            const inField = (ae and regex("^(INPUT|TEXTAREA|SELECT)$", "").test(ae.tagName)) or ((aNodeX and (aNodeX.nodeType == 1)) and regex("^(INPUT|TEXTAREA|SELECT|BUTTON)$", "").test(aNodeX.tagName))
-            if ((not inField) and (not (((window.kdDoc and kdDoc.inFence) and selection.anchorNode) and kdDoc.inFence(selection.anchorNode, canvas)))) and kdTryFootnoteEnter(e, selection, range):
+            const inField = ae and regex(r"^(INPUT|TEXTAREA|SELECT)$", "").test(ae.tagName) or aNodeX and aNodeX.nodeType == 1 and regex(r"^(INPUT|TEXTAREA|SELECT|BUTTON)$", "").test(aNodeX.tagName)
+            if not inField and not (window.kdDoc and kdDoc.inFence and selection.anchorNode and kdDoc.inFence(selection.anchorNode, canvas)) and kdTryFootnoteEnter(e, selection, range):
                 return
             # --- ENTER AT THE END OF A LINE: every Keydown tag on the line turns into its formatting, right where it is! ---
-            const kdLineDone = kdDoc.formatLine(canvas) if ((not inField) and window.kdDoc) else False
+            const kdLineDone = kdDoc.formatLine(canvas) if not inField and window.kdDoc else False
             if kdLineDone:
                 e.preventDefault()
                 # ('line' means a whole block was made and a fresh line already waits below it)
                 if kdLineDone != "line":
                     try:
-                        if (typeof(window.kdSplitBlock)) == "function":
+                        if typeof(window.kdSplitBlock) == "function":
                             window.kdSplitBlock()
                         else:
                             document.execCommand("insertParagraph")
                     except Exception as err:
                         pass
-                if (typeof(autoSaveCanvasContent)) == "function":
+                if typeof(autoSaveCanvasContent) == "function":
                     autoSaveCanvasContent()
                 return
         # --- ESCAPE MECHANIC: Break out cleanly to the right when typing \\ ---
-        if (e.key == " ") or (e.key == "Enter"):
+        if e.key == " " or e.key == "Enter":
             const container = range.startContainer
-            const formattingWrapper = container.parentElement.closest("span, code, strong, em") if (container.nodeType == Node.TEXT_NODE) else container.closest("span, code, strong, em")
-            if formattingWrapper and (formattingWrapper != canvas):
+            const formattingWrapper = container.parentElement.closest("span, code, strong, em") if container.nodeType == Node.TEXT_NODE else container.closest("span, code, strong, em")
+            if formattingWrapper and formattingWrapper != canvas:
                 const textContent = formattingWrapper.innerText or formattingWrapper.textContent
                 if textContent.endsWith("\\\\"):
                     e.preventDefault()
@@ -185,7 +182,7 @@ if canvas:
         if e.key == " ":
             # --- Double Colon Visual Component Injections ---
             # --- LINE SHORTCUTS: "# " "## " "### " are headings, "#### " to "###### " more headings, "#= " the mega header, "* " a list! ---
-            if regex("^(#{1,6}|#=|\\*)$", "").test(currentLineText) and (not ((textNode.parentNode and textNode.parentNode.closest) and textNode.parentNode.closest("h1,h2,h3,h4,h5,h6,li,pre,code,blockquote"))):
+            if regex(r"^(#{1,6}|#=|\*)$", "").test(currentLineText) and not (textNode.parentNode and textNode.parentNode.closest and textNode.parentNode.closest("h1,h2,h3,h4,h5,h6,li,pre,code,blockquote")):
                 e.preventDefault()
                 playAeroClickSound(750, 0.12)
                 const lvl = currentLineText.length
@@ -198,8 +195,8 @@ if canvas:
                     blockEl.appendChild(holder)
                 else:
                     const mega = currentLineText == "#="
-                    blockEl = document.createElement("h1" if mega else ("h" + lvl))
-                    blockEl.className = "mega-header" if mega else ("header-" + lvl)
+                    blockEl = document.createElement("h1" if mega else "h" + lvl)
+                    blockEl.className = "mega-header" if mega else "header-" + lvl
                     holder = blockEl
                 const hzw = document.createTextNode("​")
                 holder.appendChild(hzw)
@@ -210,17 +207,17 @@ if canvas:
                 hnr.collapse(True)
                 selection.removeAllRanges()
                 selection.addRange(hnr)
-                if (typeof(autoSaveCanvasContent)) == "function":
+                if typeof(autoSaveCanvasContent) == "function":
                     autoSaveCanvasContent()
                 return
             # --- LaTeX: "$x^2$" or "$$...$$" then Space becomes typeset math (latex.js)! ---
-            if ((typeof(window.kdMathTryConvert)) == "function") and window.kdMathTryConvert(e, currentLineText, textNode, range, selection):
+            if typeof(window.kdMathTryConvert) == "function" and window.kdMathTryConvert(e, currentLineText, textNode, range, selection):
                 return
             # --- FOOTNOTES: "[^1] " becomes a linkable chip, "[^1]: text " a definition! ---
             if kdTryFootnoteSpace(e, currentLineText, textNode, range, selection):
                 return
             # --- ::name{your text} : a block with your own text in it (| splits a title from its text)! ---
-            if (window.kdDoc and regex("^::[a-z]+\\{[^}]*\\}$", "").test(currentLineText)) and kdDoc.blockFromLine(currentLineText):
+            if window.kdDoc and regex(r"^::[a-z]+\{[^}]*\}$", "").test(currentLineText) and kdDoc.blockFromLine(currentLineText):
                 e.preventDefault()
                 playAeroClickSound(750, 0.12)
                 const blockTpl = document.createElement("template")
@@ -234,12 +231,12 @@ if canvas:
                 range.collapse(True)
                 selection.removeAllRanges()
                 selection.addRange(range)
-                if (typeof(kdHydrateInteractions)) == "function":
+                if typeof(kdHydrateInteractions) == "function":
                     try:
                         kdHydrateInteractions()
                     except Exception as err:
                         pass
-                if (typeof(autoSaveCanvasContent)) == "function":
+                if typeof(autoSaveCanvasContent) == "function":
                     autoSaveCanvasContent()
                 return
             if currentLineText == "::glass":
@@ -322,12 +319,12 @@ if canvas:
                 cfor let i = 0; i < bubbleCount; i += 1:
                     const orb = document.createElement("div")
                     orb.className = "aero-box-orb"
-                    const size = (Math.random() * 25) + 15
+                    const size = Math.random() * 25 + 15
                     orb.style.width = size + "px"
                     orb.style.height = size + "px"
-                    orb.style.left = ((Math.random() * 80) + 10) + "%"
-                    orb.style.animationDelay = (Math.random() * 4) + "s"
-                    orb.style.animationDuration = ((Math.random() * 3) + 4) + "s"
+                    orb.style.left = Math.random() * 80 + 10 + "%"
+                    orb.style.animationDelay = Math.random() * 4 + "s"
+                    orb.style.animationDuration = Math.random() * 3 + 4 + "s"
                     aquaBox.appendChild(orb)
                 aquaBox.appendChild(innerContent)
                 range.insertNode(aquaBox)
@@ -379,12 +376,12 @@ if canvas:
                 cfor let i = 0; i < bubbleCount; i += 1:
                     const orb = document.createElement("div")
                     orb.className = "aero-box-orb"
-                    const size = (Math.random() * 25) + 15
+                    const size = Math.random() * 25 + 15
                     orb.style.width = size + "px"
                     orb.style.height = size + "px"
-                    orb.style.left = ((Math.random() * 80) + 10) + "%"
-                    orb.style.animationDelay = (Math.random() * 4) + "s"
-                    orb.style.animationDuration = ((Math.random() * 3) + 4) + "s"
+                    orb.style.left = Math.random() * 80 + 10 + "%"
+                    orb.style.animationDelay = Math.random() * 4 + "s"
+                    orb.style.animationDuration = Math.random() * 3 + 4 + "s"
                     wrapper.appendChild(orb)
                 wrapper.appendChild(innerContent)
                 range.insertNode(wrapper)
@@ -492,10 +489,10 @@ if canvas:
                 # Unlocks multi-line body text typing
                 contentArea.innerHTML = "<p>TEXT</p>"
                 # 4. Wire up the foldout macro trigger action click hook
-                def _cbke4u_6():
+                def on_click_3():
                     playAeroClickSound(450, 0.1)
                     foldoutBox.classList.toggle("panel-collapsed")
-                arrowOrb.addEventListener("click", _cbke4u_6)
+                arrowOrb.addEventListener("click", on_click_3)
                 # 5. Assemble the node tree components
                 foldoutBox.appendChild(header)
                 foldoutBox.appendChild(contentArea)
@@ -582,11 +579,11 @@ if canvas:
                 pitchLine.className = "horizon-pitch-line"
                 let angles = [-15, 0, 15, 30, 0]
                 let currentStep = 0
-                def _cbke4u_7():
+                def on_click_4():
                     currentStep = (currentStep + 1) % angles.length
                     playAeroClickSound(550, 0.06)
-                    pitchLine.style.transform = f"rotate({angles[currentStep]}deg) translateY({angles[currentStep] * (-0.5)}px)"
-                horizonBlock.addEventListener("click", _cbke4u_7)
+                    pitchLine.style.transform = f"rotate({angles[currentStep]}deg) translateY({angles[currentStep] * -0.5}px)"
+                horizonBlock.addEventListener("click", on_click_4)
                 horizonBlock.appendChild(pitchLine)
                 range.insertNode(horizonBlock)
                 textNode.nodeValue = ""
@@ -703,13 +700,13 @@ if canvas:
                     rect = paintCanvas.getBoundingClientRect()
                     return {"x": (evt.clientX - rect.left) * (paintCanvas.width / rect.width), "y": (evt.clientY - rect.top) * (paintCanvas.height / rect.height)}
                 # Track draw loop vectors sequentially on mouse events
-                def _cbke4u_8(evt):
+                def on_mousedown(evt):
                     isDrawing = True
                     coords = getMouseCoordinates(evt)
                     lastX = coords.x
                     lastY = coords.y
-                paintCanvas.addEventListener("mousedown", _cbke4u_8)
-                def _cbke4u_9(evt):
+                paintCanvas.addEventListener("mousedown", on_mousedown)
+                def on_mousemove(evt):
                     if not isDrawing:
                         return
                     coords = getMouseCoordinates(evt)
@@ -730,17 +727,17 @@ if canvas:
                     ctx.stroke()
                     lastX = coords.x
                     lastY = coords.y
-                paintCanvas.addEventListener("mousemove", _cbke4u_9)
-                def _cbke4u_10():
+                paintCanvas.addEventListener("mousemove", on_mousemove)
+                def on_mouseup():
                     isDrawing = False
-                paintCanvas.addEventListener("mouseup", _cbke4u_10)
-                def _cbke4u_11():
+                paintCanvas.addEventListener("mouseup", on_mouseup)
+                def on_mouseleave():
                     isDrawing = False
-                paintCanvas.addEventListener("mouseleave", _cbke4u_11)
-                def _cbke4u_12():
+                paintCanvas.addEventListener("mouseleave", on_mouseleave)
+                def on_click_5():
                     playAeroClickSound(350, 0.1)
                     ctx.clearRect(0, 0, paintCanvas.width, paintCanvas.height)
-                clearBtn.addEventListener("click", _cbke4u_12)
+                clearBtn.addEventListener("click", on_click_5)
                 # 5. Append trailing character text spacer element node to anchor your blinking cursor below the block element
                 const targetNode = document.createTextNode("​ ")
                 consoleWrapper.parentNode.insertBefore(targetNode, consoleWrapper.nextSibling)
@@ -755,936 +752,26 @@ if canvas:
         if e.key != "Enter":
             return
         # ``` fences: nothing on a fenced line (or between fences, even many lines apart) is ever formatted!
-        if regex("```", "").test(rawNodeTextValue) or ((window.kdDoc and kdDoc.inFence) and kdDoc.inFence(textNode, canvas)):
+        if regex(r"```", "").test(rawNodeTextValue) or window.kdDoc and kdDoc.inFence and kdDoc.inFence(textNode, canvas):
             return
-        js(r"""const definitions = [
-            // Gel highlights, the Annotator's first three tools, in its 13 colors: #R#text## highlights,
-            // #R#text#_ is the gel underline and #R#text#~ the gel strike (checked before the #R#chip# ones)!
-            ...[['R', 'red'], ['O', 'orange'], ['GL', 'gold'], ['Y', 'yellow'], ['L', 'lime'], ['G', 'green'], ['TU', 'turquoise'],
-                ['T', 'teal'], ['C', 'cyan'], ['B', 'blue'], ['PR', 'purple'], ['PK', 'pink'], ['SL', 'slate']].flatMap(([k, c]) => [
-                { open: '#' + k + '#', close: '##', tagName: 'mark', className: 'an-hl an-hl-' + c },
-                { open: '#' + k + '#', close: '#_', tagName: 'mark', className: 'an-hl an-hl-' + c + ' an-s-ul' },
-                { open: '#' + k + '#', close: '#~', tagName: 'mark', className: 'an-hl an-hl-' + c + ' an-s-st' },
-                { open: '#' + k + '#', close: '#=', tagName: 'mark', className: 'an-hl an-hl-' + c + ' an-s-bx' },
-                { open: '#' + k + '#', close: '#]', tagName: 'mark', className: 'an-hl an-hl-' + c + ' an-s-cb' },
-                { open: '#' + k + '#', close: '#[', tagName: 'mark', className: 'an-hl an-hl-' + c + ' an-s-br' },
-                { open: '#' + k + '#', close: '#>', tagName: 'mark', className: 'an-hl an-hl-' + c + ' an-s-gu' },
-                { open: '#' + k + '#', close: '#[[', tagName: 'mark', className: 'an-hl an-hl-' + c + ' an-s-db' },
-                { open: '#' + k + '#', close: '#-', tagName: 'mark', className: 'an-hl an-hl-' + c + ' an-s-sl' },
-                { open: '#' + k + '(', close: ')', tagName: 'mark', className: 'an-hl an-hl-' + c + ' an-s-ink' },
-                // every other Annotate style by name: #R.halo(text), #B.neon(text), #Y.marker(text)...
-                ...[["marker"," an-s-mk"],["glow"," an-s-gl"],["lasso"," an-s-ls"],["halo"," an-s-ha"],["spotlight"," an-s-gf"],["accent"," an-s-ga"],["bubble"," an-s-gb"],["dusk"," an-s-dk"],["prism"," an-s-pr"],["complement"," an-s-cm"],["ticket"," an-s-tk"],["neon"," an-s-nn"],["stamp"," an-s-sm"],["washi"," an-s-tp"],["checker"," an-s-ck"],["halftone"," an-s-ht"],["aurora"," an-s-au"],["mild"," an-s-ml"],["wrap"," an-s-gw"],["belt"," an-s-bt"],["bucket"," an-s-bk"],["torpedo"," an-s-tr"],["bottle"," an-s-bo"],["packet"," an-s-pk"],["capsule"," an-s-cs"],["frost"," an-s-fr"],["pixel"," an-s-px"],["flag"," an-s-fl"],["gem"," an-s-gm"],["half"," an-s-hf"],["sweep"," an-s-sw"],["pop"," an-s-po"],["tick"," an-s-tc"],["hatch"," an-s-hc"],["grid"," an-s-gr"],["dashbox"," an-s-dx"],["stitch"," an-s-sh"],["squiggle"," an-s-sq"],["double"," an-s-dl"],["spot"," an-s-sp"],["leaf"," an-s-lf"],["underbar"," an-s-ub"],["overbar"," an-s-ob"],["zigzag"," an-s-zz"],["dotted"," an-s-dt"],["sunken"," an-s-sk"],["glass"," an-s-gs"],["pinstripe"," an-s-pn"],["band"," an-s-bn"],["misprint"," an-s-mp"],["ring"," an-s-rg"],["dashline"," an-s-dn"],["weave"," an-s-wv"],["todo"," an-s-td"],["question"," an-s-qn"],["idea"," an-s-id"],["warning"," an-s-wn"],["source"," an-s-sn"],["done"," an-s-dd"],["important"," an-s-ip"],["note"," an-s-nt"],["grain"," an-s-gn"],["linen"," an-s-ln"],["crosshatch"," an-s-xh"],["fade"," an-s-fd"],["speckle"," an-s-sx"],["corrugated"," an-s-cg"],["terrazzo"," an-s-tz"],["pastel"," an-s-pt"],["electric"," an-s-el"],["hipen"," an-s-hp"],["vintage"," an-s-vt"],["midnight"," an-s-mn"],["circle"," an-s-ci"],["scribble"," an-s-sb"],["doubleunder"," an-s-du"],["bracketspan"," an-s-bs"],["pill"," an-s-pl"],["slant"," an-s-sv"],["chisel"," an-s-ch"],["fatmarker"," an-s-fm"],["drybrush"," an-s-dr"],["crayon"," an-s-cr"],["watercolor"," an-s-wc"],["pencil"," an-s-pc"],["chalk"," an-s-cl"],["felt"," an-s-ft"],["lacquer"," an-s-lq"],["papercut"," an-s-pp"]].map(([name, cls]) => ({ open: '#' + k + '.' + name + '(', close: ')', tagName: 'mark', className: 'an-hl an-hl-' + c + cls })),
-            ]),
-            { open: '=Y=',  close: '=Y=',  className: 'gel-orb gel-y' },
-            { open: '=R=',  close: '=R=',  className: 'gel-orb gel-r' },
-            { open: '=G=',  close: '=G=',  className: 'gel-orb gel-g' },
-            { open: '=C=',  close: '=C=',  className: 'gel-orb gel-c' },
-            { open: '=B=',  close: '=B=',  className: 'gel-orb gel-b' },
-            { open: '=V=',  close: '=V=',  className: 'gel-orb gel-v' },
-            { open: '=P=',  close: '=P=',  className: 'gel-orb gel-p' },
-            { open: '=O=',  close: '=O=',  className: 'gel-orb gel-o' },
-            { open: '=MG=', close: '=MG=', className: 'gel-orb gel-mg' },
-            { open: '=LM=', close: '=LM=', className: 'gel-orb gel-lm' },
-            { open: '=AQ=', close: '=AQ=', className: 'gel-orb gel-aq' },
-            { open: '=SL=', close: '=SL=', className: 'gel-orb gel-sl' },
-            { open: ';RU;', close: ';RU;', className: 'gel-stone gel-st-ru' },
-            { open: ';CN;', close: ';CN;', className: 'gel-stone gel-st-cn' },
-            { open: ';AM;', close: ';AM;', className: 'gel-stone gel-st-am' },
-            { open: ';CT;', close: ';CT;', className: 'gel-stone gel-st-ct' },
-            { open: ';PD;', close: ';PD;', className: 'gel-stone gel-st-pd' },
-            { open: ';EM;', close: ';EM;', className: 'gel-stone gel-st-em' },
-            { open: ';JD;', close: ';JD;', className: 'gel-stone gel-st-jd' },
-            { open: ';TQ;', close: ';TQ;', className: 'gel-stone gel-st-tq' },
-            { open: ';TZ;', close: ';TZ;', className: 'gel-stone gel-st-tz' },
-            { open: ';SP;', close: ';SP;', className: 'gel-stone gel-st-sp' },
-            { open: ';LP;', close: ';LP;', className: 'gel-stone gel-st-lp' },
-            { open: ';AT;', close: ';AT;', className: 'gel-stone gel-st-at' },
-            { open: ';RQ;', close: ';RQ;', className: 'gel-stone gel-st-rq' },
-            { open: ';OX;', close: ';OX;', className: 'gel-stone gel-st-ox' },
-            
-            { open: '&&',    close: '&&',    className: 'spark-text' },
-            
-            { open: '~G~', close: '~G~', className: 'gel-green-flash' },
-            { open: '~U~', close: '~U~', className: 'liquid-underline' },
-            { open: '~B~', close: '~B~', className: 'glossy-border-badge' },
-            { open: '~S~', close: '~S~', className: 'cyber-glow-spark' },
-            { open: '~L~',  close: '~L~',  className: 'liquid-text-glow' },
-            { open: '~M~',  close: '~M~',  className: 'reflected-text-block', isMirror: true },
-            { open: '~E~',  close: '~E~',  className: 'embossed-glass-text' },
-            { open: '~W~',  close: '~W~',  className: 'kinetic-wave-text', isWave: true },
-            
-            { open: '`',    close: '`',    tagName: 'code' },
-            { open: '**',   close: '**',   tagName: 'strong' },
-            { open: '*',    close: '*',    tagName: 'em', isItalic: true },
-            
-            // Tag Chips: !#R#text# (a Bubble Chip cousin shaped like a luggage tag, in the 16 Bubble Chip colors; !#A# is the old aqua, now cyan)
-            { open: '!#R#', close: '#', className: 'aero-tag-chip tag-chip-r' },
-            { open: '!#O#', close: '#', className: 'aero-tag-chip tag-chip-o' },
-            { open: '!#GL#', close: '#', className: 'aero-tag-chip tag-chip-gl' },
-            { open: '!#Y#', close: '#', className: 'aero-tag-chip tag-chip-y' },
-            { open: '!#L#', close: '#', className: 'aero-tag-chip tag-chip-l' },
-            { open: '!#G#', close: '#', className: 'aero-tag-chip tag-chip-g' },
-            { open: '!#TU#', close: '#', className: 'aero-tag-chip tag-chip-tu' },
-            { open: '!#T#', close: '#', className: 'aero-tag-chip tag-chip-t' },
-            { open: '!#C#', close: '#', className: 'aero-tag-chip tag-chip-c' },
-            { open: '!#B#', close: '#', className: 'aero-tag-chip tag-chip-b' },
-            { open: '!#PR#', close: '#', className: 'aero-tag-chip tag-chip-pr' },
-            { open: '!#PK#', close: '#', className: 'aero-tag-chip tag-chip-pk' },
-            { open: '!#W#', close: '#', className: 'aero-tag-chip tag-chip-w' },
-            { open: '!#FG#', close: '#', className: 'aero-tag-chip tag-chip-fg' },
-            { open: '!#SL#', close: '#', className: 'aero-tag-chip tag-chip-sl' },
-            { open: '!#BK#', close: '#', className: 'aero-tag-chip tag-chip-bk' },
-            { open: '!#A#', close: '#', className: 'aero-tag-chip tag-chip-a' },
-
-            { open: '#C#', close: '#', className: 'gel-bubble-chip gel-chip-cyan' },
-            { open: '#O#', close: '#', className: 'gel-bubble-chip gel-chip-orange' },
-            { open: '#G#', close: '#', className: 'gel-bubble-chip gel-chip-green' },
-            { open: '#R#', close: '#', className: 'gel-bubble-chip gel-chip-red' },
-            { open: '#PR#', close: '#', className: 'gel-bubble-chip gel-chip-purple' },
-            { open: '#PK#', close: '#', className: 'gel-bubble-chip gel-chip-pink' },
-            { open: '#Y#', close: '#', className: 'gel-bubble-chip gel-chip-yellow' },
-            { open: '#B#', close: '#', className: 'gel-bubble-chip gel-chip-blue' },
-            { open: '#L#', close: '#', className: 'gel-bubble-chip gel-chip-lime' },
-            { open: '#T#', close: '#', className: 'gel-bubble-chip gel-chip-teal' },
-            { open: '#GL#', close: '#', className: 'gel-bubble-chip gel-chip-gold' },
-            { open: '#SL#', close: '#', className: 'gel-bubble-chip gel-chip-slate' },
-            { open: '#W#', close: '#', className: 'gel-bubble-chip gel-chip-white' },
-            { open: '#BK#', close: '#', className: 'gel-bubble-chip gel-chip-black' },
-            { open: '#FG#', close: '#', className: 'gel-bubble-chip gel-chip-fog' },
-            { open: '#TU#', close: '#', className: 'gel-bubble-chip gel-chip-turquoise' },
-            // Gel Tabs: #^R^text^ (another Bubble Chip cousin, same 16 colors!)
-            { open: '#^R^', close: '^', className: 'gel-tab-chip gel-tab-red' },
-            { open: '#^O^', close: '^', className: 'gel-tab-chip gel-tab-orange' },
-            { open: '#^GL^', close: '^', className: 'gel-tab-chip gel-tab-gold' },
-            { open: '#^Y^', close: '^', className: 'gel-tab-chip gel-tab-yellow' },
-            { open: '#^L^', close: '^', className: 'gel-tab-chip gel-tab-lime' },
-            { open: '#^G^', close: '^', className: 'gel-tab-chip gel-tab-green' },
-            { open: '#^TU^', close: '^', className: 'gel-tab-chip gel-tab-turquoise' },
-            { open: '#^T^', close: '^', className: 'gel-tab-chip gel-tab-teal' },
-            { open: '#^C^', close: '^', className: 'gel-tab-chip gel-tab-cyan' },
-            { open: '#^B^', close: '^', className: 'gel-tab-chip gel-tab-blue' },
-            { open: '#^PR^', close: '^', className: 'gel-tab-chip gel-tab-purple' },
-            { open: '#^PK^', close: '^', className: 'gel-tab-chip gel-tab-pink' },
-            { open: '#^W^', close: '^', className: 'gel-tab-chip gel-tab-white' },
-            { open: '#^FG^', close: '^', className: 'gel-tab-chip gel-tab-fog' },
-            { open: '#^SL^', close: '^', className: 'gel-tab-chip gel-tab-slate' },
-            { open: '#^BK^', close: '^', className: 'gel-tab-chip gel-tab-black' },
-            // Gel Drops: #+R+text+ (another Bubble Chip cousin, same 16 colors!)
-            { open: '#+R+', close: '+', className: 'gel-drop-chip gel-drop-red' },
-            { open: '#+O+', close: '+', className: 'gel-drop-chip gel-drop-orange' },
-            { open: '#+GL+', close: '+', className: 'gel-drop-chip gel-drop-gold' },
-            { open: '#+Y+', close: '+', className: 'gel-drop-chip gel-drop-yellow' },
-            { open: '#+L+', close: '+', className: 'gel-drop-chip gel-drop-lime' },
-            { open: '#+G+', close: '+', className: 'gel-drop-chip gel-drop-green' },
-            { open: '#+TU+', close: '+', className: 'gel-drop-chip gel-drop-turquoise' },
-            { open: '#+T+', close: '+', className: 'gel-drop-chip gel-drop-teal' },
-            { open: '#+C+', close: '+', className: 'gel-drop-chip gel-drop-cyan' },
-            { open: '#+B+', close: '+', className: 'gel-drop-chip gel-drop-blue' },
-            { open: '#+PR+', close: '+', className: 'gel-drop-chip gel-drop-purple' },
-            { open: '#+PK+', close: '+', className: 'gel-drop-chip gel-drop-pink' },
-            { open: '#+W+', close: '+', className: 'gel-drop-chip gel-drop-white' },
-            { open: '#+FG+', close: '+', className: 'gel-drop-chip gel-drop-fog' },
-            { open: '#+SL+', close: '+', className: 'gel-drop-chip gel-drop-slate' },
-            { open: '#+BK+', close: '+', className: 'gel-drop-chip gel-drop-black' },
-            // Gel Splits: #:R:text: (another Bubble Chip cousin, same 16 colors!)
-            { open: '#:R:', close: ':', className: 'gel-split-chip gel-split-red' },
-            { open: '#:O:', close: ':', className: 'gel-split-chip gel-split-orange' },
-            { open: '#:GL:', close: ':', className: 'gel-split-chip gel-split-gold' },
-            { open: '#:Y:', close: ':', className: 'gel-split-chip gel-split-yellow' },
-            { open: '#:L:', close: ':', className: 'gel-split-chip gel-split-lime' },
-            { open: '#:G:', close: ':', className: 'gel-split-chip gel-split-green' },
-            { open: '#:TU:', close: ':', className: 'gel-split-chip gel-split-turquoise' },
-            { open: '#:T:', close: ':', className: 'gel-split-chip gel-split-teal' },
-            { open: '#:C:', close: ':', className: 'gel-split-chip gel-split-cyan' },
-            { open: '#:B:', close: ':', className: 'gel-split-chip gel-split-blue' },
-            { open: '#:PR:', close: ':', className: 'gel-split-chip gel-split-purple' },
-            { open: '#:PK:', close: ':', className: 'gel-split-chip gel-split-pink' },
-            { open: '#:W:', close: ':', className: 'gel-split-chip gel-split-white' },
-            { open: '#:FG:', close: ':', className: 'gel-split-chip gel-split-fog' },
-            { open: '#:SL:', close: ':', className: 'gel-split-chip gel-split-slate' },
-            { open: '#:BK:', close: ':', className: 'gel-split-chip gel-split-black' },
-            // Gel Lenses: #;R;text; (another Bubble Chip cousin, same 16 colors!)
-            { open: '#;R;', close: ';', className: 'gel-lens-chip gel-lens-red' },
-            { open: '#;O;', close: ';', className: 'gel-lens-chip gel-lens-orange' },
-            { open: '#;GL;', close: ';', className: 'gel-lens-chip gel-lens-gold' },
-            { open: '#;Y;', close: ';', className: 'gel-lens-chip gel-lens-yellow' },
-            { open: '#;L;', close: ';', className: 'gel-lens-chip gel-lens-lime' },
-            { open: '#;G;', close: ';', className: 'gel-lens-chip gel-lens-green' },
-            { open: '#;TU;', close: ';', className: 'gel-lens-chip gel-lens-turquoise' },
-            { open: '#;T;', close: ';', className: 'gel-lens-chip gel-lens-teal' },
-            { open: '#;C;', close: ';', className: 'gel-lens-chip gel-lens-cyan' },
-            { open: '#;B;', close: ';', className: 'gel-lens-chip gel-lens-blue' },
-            { open: '#;PR;', close: ';', className: 'gel-lens-chip gel-lens-purple' },
-            { open: '#;PK;', close: ';', className: 'gel-lens-chip gel-lens-pink' },
-            { open: '#;W;', close: ';', className: 'gel-lens-chip gel-lens-white' },
-            { open: '#;FG;', close: ';', className: 'gel-lens-chip gel-lens-fog' },
-            { open: '#;SL;', close: ';', className: 'gel-lens-chip gel-lens-slate' },
-            { open: '#;BK;', close: ';', className: 'gel-lens-chip gel-lens-black' },
-            // Gel Series: %N%R%text%## (twenty numbered Bubble Chip cousins, same 16 colors; checked before the pills!)
-            { open: '%10%R%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-red' },
-            { open: '%10%O%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-orange' },
-            { open: '%10%GL%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-gold' },
-            { open: '%10%Y%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-yellow' },
-            { open: '%10%L%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-lime' },
-            { open: '%10%G%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-green' },
-            { open: '%10%TU%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-turquoise' },
-            { open: '%10%T%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-teal' },
-            { open: '%10%C%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-cyan' },
-            { open: '%10%B%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-blue' },
-            { open: '%10%PR%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-purple' },
-            { open: '%10%PK%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-pink' },
-            { open: '%10%W%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-white' },
-            { open: '%10%FG%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-fog' },
-            { open: '%10%SL%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-slate' },
-            { open: '%10%BK%', close: '%##', className: 'gel-sx-chip gel-sx-10 gel-sx-black' },
-            { open: '%9%R%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-red' },
-            { open: '%9%O%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-orange' },
-            { open: '%9%GL%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-gold' },
-            { open: '%9%Y%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-yellow' },
-            { open: '%9%L%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-lime' },
-            { open: '%9%G%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-green' },
-            { open: '%9%TU%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-turquoise' },
-            { open: '%9%T%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-teal' },
-            { open: '%9%C%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-cyan' },
-            { open: '%9%B%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-blue' },
-            { open: '%9%PR%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-purple' },
-            { open: '%9%PK%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-pink' },
-            { open: '%9%W%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-white' },
-            { open: '%9%FG%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-fog' },
-            { open: '%9%SL%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-slate' },
-            { open: '%9%BK%', close: '%##', className: 'gel-sx-chip gel-sx-9 gel-sx-black' },
-            { open: '%8%R%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-red' },
-            { open: '%8%O%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-orange' },
-            { open: '%8%GL%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-gold' },
-            { open: '%8%Y%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-yellow' },
-            { open: '%8%L%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-lime' },
-            { open: '%8%G%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-green' },
-            { open: '%8%TU%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-turquoise' },
-            { open: '%8%T%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-teal' },
-            { open: '%8%C%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-cyan' },
-            { open: '%8%B%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-blue' },
-            { open: '%8%PR%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-purple' },
-            { open: '%8%PK%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-pink' },
-            { open: '%8%W%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-white' },
-            { open: '%8%FG%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-fog' },
-            { open: '%8%SL%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-slate' },
-            { open: '%8%BK%', close: '%##', className: 'gel-sx-chip gel-sx-8 gel-sx-black' },
-            { open: '%7%R%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-red' },
-            { open: '%7%O%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-orange' },
-            { open: '%7%GL%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-gold' },
-            { open: '%7%Y%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-yellow' },
-            { open: '%7%L%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-lime' },
-            { open: '%7%G%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-green' },
-            { open: '%7%TU%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-turquoise' },
-            { open: '%7%T%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-teal' },
-            { open: '%7%C%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-cyan' },
-            { open: '%7%B%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-blue' },
-            { open: '%7%PR%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-purple' },
-            { open: '%7%PK%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-pink' },
-            { open: '%7%W%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-white' },
-            { open: '%7%FG%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-fog' },
-            { open: '%7%SL%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-slate' },
-            { open: '%7%BK%', close: '%##', className: 'gel-sx-chip gel-sx-7 gel-sx-black' },
-            { open: '%6%R%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-red' },
-            { open: '%6%O%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-orange' },
-            { open: '%6%GL%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-gold' },
-            { open: '%6%Y%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-yellow' },
-            { open: '%6%L%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-lime' },
-            { open: '%6%G%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-green' },
-            { open: '%6%TU%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-turquoise' },
-            { open: '%6%T%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-teal' },
-            { open: '%6%C%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-cyan' },
-            { open: '%6%B%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-blue' },
-            { open: '%6%PR%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-purple' },
-            { open: '%6%PK%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-pink' },
-            { open: '%6%W%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-white' },
-            { open: '%6%FG%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-fog' },
-            { open: '%6%SL%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-slate' },
-            { open: '%6%BK%', close: '%##', className: 'gel-sx-chip gel-sx-6 gel-sx-black' },
-            { open: '%5%R%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-red' },
-            { open: '%5%O%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-orange' },
-            { open: '%5%GL%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-gold' },
-            { open: '%5%Y%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-yellow' },
-            { open: '%5%L%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-lime' },
-            { open: '%5%G%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-green' },
-            { open: '%5%TU%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-turquoise' },
-            { open: '%5%T%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-teal' },
-            { open: '%5%C%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-cyan' },
-            { open: '%5%B%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-blue' },
-            { open: '%5%PR%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-purple' },
-            { open: '%5%PK%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-pink' },
-            { open: '%5%W%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-white' },
-            { open: '%5%FG%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-fog' },
-            { open: '%5%SL%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-slate' },
-            { open: '%5%BK%', close: '%##', className: 'gel-sx-chip gel-sx-5 gel-sx-black' },
-            { open: '%4%R%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-red' },
-            { open: '%4%O%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-orange' },
-            { open: '%4%GL%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-gold' },
-            { open: '%4%Y%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-yellow' },
-            { open: '%4%L%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-lime' },
-            { open: '%4%G%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-green' },
-            { open: '%4%TU%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-turquoise' },
-            { open: '%4%T%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-teal' },
-            { open: '%4%C%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-cyan' },
-            { open: '%4%B%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-blue' },
-            { open: '%4%PR%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-purple' },
-            { open: '%4%PK%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-pink' },
-            { open: '%4%W%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-white' },
-            { open: '%4%FG%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-fog' },
-            { open: '%4%SL%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-slate' },
-            { open: '%4%BK%', close: '%##', className: 'gel-sx-chip gel-sx-4 gel-sx-black' },
-            { open: '%3%R%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-red' },
-            { open: '%3%O%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-orange' },
-            { open: '%3%GL%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-gold' },
-            { open: '%3%Y%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-yellow' },
-            { open: '%3%L%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-lime' },
-            { open: '%3%G%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-green' },
-            { open: '%3%TU%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-turquoise' },
-            { open: '%3%T%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-teal' },
-            { open: '%3%C%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-cyan' },
-            { open: '%3%B%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-blue' },
-            { open: '%3%PR%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-purple' },
-            { open: '%3%PK%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-pink' },
-            { open: '%3%W%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-white' },
-            { open: '%3%FG%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-fog' },
-            { open: '%3%SL%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-slate' },
-            { open: '%3%BK%', close: '%##', className: 'gel-sx-chip gel-sx-3 gel-sx-black' },
-            { open: '%2%R%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-red' },
-            { open: '%2%O%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-orange' },
-            { open: '%2%GL%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-gold' },
-            { open: '%2%Y%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-yellow' },
-            { open: '%2%L%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-lime' },
-            { open: '%2%G%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-green' },
-            { open: '%2%TU%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-turquoise' },
-            { open: '%2%T%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-teal' },
-            { open: '%2%C%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-cyan' },
-            { open: '%2%B%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-blue' },
-            { open: '%2%PR%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-purple' },
-            { open: '%2%PK%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-pink' },
-            { open: '%2%W%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-white' },
-            { open: '%2%FG%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-fog' },
-            { open: '%2%SL%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-slate' },
-            { open: '%2%BK%', close: '%##', className: 'gel-sx-chip gel-sx-2 gel-sx-black' },
-            { open: '%1%R%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-red' },
-            { open: '%1%O%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-orange' },
-            { open: '%1%GL%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-gold' },
-            { open: '%1%Y%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-yellow' },
-            { open: '%1%L%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-lime' },
-            { open: '%1%G%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-green' },
-            { open: '%1%TU%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-turquoise' },
-            { open: '%1%T%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-teal' },
-            { open: '%1%C%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-cyan' },
-            { open: '%1%B%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-blue' },
-            { open: '%1%PR%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-purple' },
-            { open: '%1%PK%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-pink' },
-            { open: '%1%W%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-white' },
-            { open: '%1%FG%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-fog' },
-            { open: '%1%SL%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-slate' },
-            { open: '%1%BK%', close: '%##', className: 'gel-sx-chip gel-sx-1 gel-sx-black' },
-            { open: '%20%R%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-red' },
-            { open: '%20%O%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-orange' },
-            { open: '%20%GL%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-gold' },
-            { open: '%20%Y%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-yellow' },
-            { open: '%20%L%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-lime' },
-            { open: '%20%G%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-green' },
-            { open: '%20%TU%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-turquoise' },
-            { open: '%20%T%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-teal' },
-            { open: '%20%C%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-cyan' },
-            { open: '%20%B%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-blue' },
-            { open: '%20%PR%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-purple' },
-            { open: '%20%PK%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-pink' },
-            { open: '%20%W%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-white' },
-            { open: '%20%FG%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-fog' },
-            { open: '%20%SL%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-slate' },
-            { open: '%20%BK%', close: '%##', className: 'gel-sx-chip gel-sx-20 gel-sx-black' },
-            { open: '%19%R%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-red' },
-            { open: '%19%O%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-orange' },
-            { open: '%19%GL%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-gold' },
-            { open: '%19%Y%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-yellow' },
-            { open: '%19%L%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-lime' },
-            { open: '%19%G%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-green' },
-            { open: '%19%TU%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-turquoise' },
-            { open: '%19%T%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-teal' },
-            { open: '%19%C%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-cyan' },
-            { open: '%19%B%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-blue' },
-            { open: '%19%PR%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-purple' },
-            { open: '%19%PK%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-pink' },
-            { open: '%19%W%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-white' },
-            { open: '%19%FG%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-fog' },
-            { open: '%19%SL%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-slate' },
-            { open: '%19%BK%', close: '%##', className: 'gel-sx-chip gel-sx-19 gel-sx-black' },
-            { open: '%18%R%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-red' },
-            { open: '%18%O%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-orange' },
-            { open: '%18%GL%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-gold' },
-            { open: '%18%Y%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-yellow' },
-            { open: '%18%L%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-lime' },
-            { open: '%18%G%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-green' },
-            { open: '%18%TU%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-turquoise' },
-            { open: '%18%T%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-teal' },
-            { open: '%18%C%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-cyan' },
-            { open: '%18%B%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-blue' },
-            { open: '%18%PR%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-purple' },
-            { open: '%18%PK%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-pink' },
-            { open: '%18%W%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-white' },
-            { open: '%18%FG%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-fog' },
-            { open: '%18%SL%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-slate' },
-            { open: '%18%BK%', close: '%##', className: 'gel-sx-chip gel-sx-18 gel-sx-black' },
-            { open: '%17%R%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-red' },
-            { open: '%17%O%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-orange' },
-            { open: '%17%GL%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-gold' },
-            { open: '%17%Y%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-yellow' },
-            { open: '%17%L%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-lime' },
-            { open: '%17%G%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-green' },
-            { open: '%17%TU%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-turquoise' },
-            { open: '%17%T%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-teal' },
-            { open: '%17%C%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-cyan' },
-            { open: '%17%B%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-blue' },
-            { open: '%17%PR%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-purple' },
-            { open: '%17%PK%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-pink' },
-            { open: '%17%W%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-white' },
-            { open: '%17%FG%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-fog' },
-            { open: '%17%SL%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-slate' },
-            { open: '%17%BK%', close: '%##', className: 'gel-sx-chip gel-sx-17 gel-sx-black' },
-            { open: '%16%R%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-red' },
-            { open: '%16%O%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-orange' },
-            { open: '%16%GL%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-gold' },
-            { open: '%16%Y%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-yellow' },
-            { open: '%16%L%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-lime' },
-            { open: '%16%G%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-green' },
-            { open: '%16%TU%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-turquoise' },
-            { open: '%16%T%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-teal' },
-            { open: '%16%C%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-cyan' },
-            { open: '%16%B%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-blue' },
-            { open: '%16%PR%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-purple' },
-            { open: '%16%PK%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-pink' },
-            { open: '%16%W%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-white' },
-            { open: '%16%FG%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-fog' },
-            { open: '%16%SL%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-slate' },
-            { open: '%16%BK%', close: '%##', className: 'gel-sx-chip gel-sx-16 gel-sx-black' },
-            { open: '%15%R%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-red' },
-            { open: '%15%O%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-orange' },
-            { open: '%15%GL%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-gold' },
-            { open: '%15%Y%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-yellow' },
-            { open: '%15%L%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-lime' },
-            { open: '%15%G%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-green' },
-            { open: '%15%TU%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-turquoise' },
-            { open: '%15%T%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-teal' },
-            { open: '%15%C%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-cyan' },
-            { open: '%15%B%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-blue' },
-            { open: '%15%PR%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-purple' },
-            { open: '%15%PK%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-pink' },
-            { open: '%15%W%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-white' },
-            { open: '%15%FG%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-fog' },
-            { open: '%15%SL%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-slate' },
-            { open: '%15%BK%', close: '%##', className: 'gel-sx-chip gel-sx-15 gel-sx-black' },
-            { open: '%14%R%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-red' },
-            { open: '%14%O%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-orange' },
-            { open: '%14%GL%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-gold' },
-            { open: '%14%Y%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-yellow' },
-            { open: '%14%L%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-lime' },
-            { open: '%14%G%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-green' },
-            { open: '%14%TU%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-turquoise' },
-            { open: '%14%T%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-teal' },
-            { open: '%14%C%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-cyan' },
-            { open: '%14%B%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-blue' },
-            { open: '%14%PR%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-purple' },
-            { open: '%14%PK%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-pink' },
-            { open: '%14%W%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-white' },
-            { open: '%14%FG%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-fog' },
-            { open: '%14%SL%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-slate' },
-            { open: '%14%BK%', close: '%##', className: 'gel-sx-chip gel-sx-14 gel-sx-black' },
-            { open: '%13%R%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-red' },
-            { open: '%13%O%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-orange' },
-            { open: '%13%GL%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-gold' },
-            { open: '%13%Y%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-yellow' },
-            { open: '%13%L%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-lime' },
-            { open: '%13%G%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-green' },
-            { open: '%13%TU%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-turquoise' },
-            { open: '%13%T%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-teal' },
-            { open: '%13%C%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-cyan' },
-            { open: '%13%B%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-blue' },
-            { open: '%13%PR%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-purple' },
-            { open: '%13%PK%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-pink' },
-            { open: '%13%W%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-white' },
-            { open: '%13%FG%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-fog' },
-            { open: '%13%SL%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-slate' },
-            { open: '%13%BK%', close: '%##', className: 'gel-sx-chip gel-sx-13 gel-sx-black' },
-            { open: '%12%R%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-red' },
-            { open: '%12%O%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-orange' },
-            { open: '%12%GL%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-gold' },
-            { open: '%12%Y%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-yellow' },
-            { open: '%12%L%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-lime' },
-            { open: '%12%G%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-green' },
-            { open: '%12%TU%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-turquoise' },
-            { open: '%12%T%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-teal' },
-            { open: '%12%C%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-cyan' },
-            { open: '%12%B%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-blue' },
-            { open: '%12%PR%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-purple' },
-            { open: '%12%PK%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-pink' },
-            { open: '%12%W%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-white' },
-            { open: '%12%FG%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-fog' },
-            { open: '%12%SL%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-slate' },
-            { open: '%12%BK%', close: '%##', className: 'gel-sx-chip gel-sx-12 gel-sx-black' },
-            { open: '%11%R%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-red' },
-            { open: '%11%O%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-orange' },
-            { open: '%11%GL%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-gold' },
-            { open: '%11%Y%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-yellow' },
-            { open: '%11%L%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-lime' },
-            { open: '%11%G%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-green' },
-            { open: '%11%TU%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-turquoise' },
-            { open: '%11%T%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-teal' },
-            { open: '%11%C%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-cyan' },
-            { open: '%11%B%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-blue' },
-            { open: '%11%PR%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-purple' },
-            { open: '%11%PK%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-pink' },
-            { open: '%11%W%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-white' },
-            { open: '%11%FG%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-fog' },
-            { open: '%11%SL%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-slate' },
-            { open: '%11%BK%', close: '%##', className: 'gel-sx-chip gel-sx-11 gel-sx-black' },
-            // Aero Chips: ++R+text++ (glossy Aero pills) and Logo Chips: ;;B;text;; (like the app icons), in 16 colors (the 13 Annotate colors plus White, Fog and Black)!
-            { open: '++R+', close: '++', className: 'gel-aero-chip gel-aero-red' },
-            { open: '++O+', close: '++', className: 'gel-aero-chip gel-aero-orange' },
-            { open: '++GL+', close: '++', className: 'gel-aero-chip gel-aero-gold' },
-            { open: '++Y+', close: '++', className: 'gel-aero-chip gel-aero-yellow' },
-            { open: '++L+', close: '++', className: 'gel-aero-chip gel-aero-lime' },
-            { open: '++G+', close: '++', className: 'gel-aero-chip gel-aero-green' },
-            { open: '++TU+', close: '++', className: 'gel-aero-chip gel-aero-turquoise' },
-            { open: '++T+', close: '++', className: 'gel-aero-chip gel-aero-teal' },
-            { open: '++C+', close: '++', className: 'gel-aero-chip gel-aero-cyan' },
-            { open: '++B+', close: '++', className: 'gel-aero-chip gel-aero-blue' },
-            { open: '++PR+', close: '++', className: 'gel-aero-chip gel-aero-purple' },
-            { open: '++PK+', close: '++', className: 'gel-aero-chip gel-aero-pink' },
-            { open: '++SL+', close: '++', className: 'gel-aero-chip gel-aero-slate' },
-            { open: '++W+', close: '++', className: 'gel-aero-chip gel-aero-white' },
-            { open: '++FG+', close: '++', className: 'gel-aero-chip gel-aero-fog' },
-            { open: '++BK+', close: '++', className: 'gel-aero-chip gel-aero-black' },
-            { open: '++R:', close: '++', className: 'gel-aeroring-chip gel-aero-red' },
-            { open: '++O:', close: '++', className: 'gel-aeroring-chip gel-aero-orange' },
-            { open: '++GL:', close: '++', className: 'gel-aeroring-chip gel-aero-gold' },
-            { open: '++Y:', close: '++', className: 'gel-aeroring-chip gel-aero-yellow' },
-            { open: '++L:', close: '++', className: 'gel-aeroring-chip gel-aero-lime' },
-            { open: '++G:', close: '++', className: 'gel-aeroring-chip gel-aero-green' },
-            { open: '++TU:', close: '++', className: 'gel-aeroring-chip gel-aero-turquoise' },
-            { open: '++T:', close: '++', className: 'gel-aeroring-chip gel-aero-teal' },
-            { open: '++C:', close: '++', className: 'gel-aeroring-chip gel-aero-cyan' },
-            { open: '++B:', close: '++', className: 'gel-aeroring-chip gel-aero-blue' },
-            { open: '++PR:', close: '++', className: 'gel-aeroring-chip gel-aero-purple' },
-            { open: '++PK:', close: '++', className: 'gel-aeroring-chip gel-aero-pink' },
-            { open: '++SL:', close: '++', className: 'gel-aeroring-chip gel-aero-slate' },
-            { open: '++W:', close: '++', className: 'gel-aeroring-chip gel-aero-white' },
-            { open: '++FG:', close: '++', className: 'gel-aeroring-chip gel-aero-fog' },
-            { open: '++BK:', close: '++', className: 'gel-aeroring-chip gel-aero-black' },
-            { open: '++R!', close: '++', className: 'gel-aerobubble-chip gel-aero-red' },
-            { open: '++O!', close: '++', className: 'gel-aerobubble-chip gel-aero-orange' },
-            { open: '++GL!', close: '++', className: 'gel-aerobubble-chip gel-aero-gold' },
-            { open: '++Y!', close: '++', className: 'gel-aerobubble-chip gel-aero-yellow' },
-            { open: '++L!', close: '++', className: 'gel-aerobubble-chip gel-aero-lime' },
-            { open: '++G!', close: '++', className: 'gel-aerobubble-chip gel-aero-green' },
-            { open: '++TU!', close: '++', className: 'gel-aerobubble-chip gel-aero-turquoise' },
-            { open: '++T!', close: '++', className: 'gel-aerobubble-chip gel-aero-teal' },
-            { open: '++C!', close: '++', className: 'gel-aerobubble-chip gel-aero-cyan' },
-            { open: '++B!', close: '++', className: 'gel-aerobubble-chip gel-aero-blue' },
-            { open: '++PR!', close: '++', className: 'gel-aerobubble-chip gel-aero-purple' },
-            { open: '++PK!', close: '++', className: 'gel-aerobubble-chip gel-aero-pink' },
-            { open: '++SL!', close: '++', className: 'gel-aerobubble-chip gel-aero-slate' },
-            { open: '++W!', close: '++', className: 'gel-aerobubble-chip gel-aero-white' },
-            { open: '++FG!', close: '++', className: 'gel-aerobubble-chip gel-aero-fog' },
-            { open: '++BK!', close: '++', className: 'gel-aerobubble-chip gel-aero-black' },
-            { open: '++R=', close: '++', className: 'gel-aeroglass-chip gel-aero-red' },
-            { open: '++O=', close: '++', className: 'gel-aeroglass-chip gel-aero-orange' },
-            { open: '++GL=', close: '++', className: 'gel-aeroglass-chip gel-aero-gold' },
-            { open: '++Y=', close: '++', className: 'gel-aeroglass-chip gel-aero-yellow' },
-            { open: '++L=', close: '++', className: 'gel-aeroglass-chip gel-aero-lime' },
-            { open: '++G=', close: '++', className: 'gel-aeroglass-chip gel-aero-green' },
-            { open: '++TU=', close: '++', className: 'gel-aeroglass-chip gel-aero-turquoise' },
-            { open: '++T=', close: '++', className: 'gel-aeroglass-chip gel-aero-teal' },
-            { open: '++C=', close: '++', className: 'gel-aeroglass-chip gel-aero-cyan' },
-            { open: '++B=', close: '++', className: 'gel-aeroglass-chip gel-aero-blue' },
-            { open: '++PR=', close: '++', className: 'gel-aeroglass-chip gel-aero-purple' },
-            { open: '++PK=', close: '++', className: 'gel-aeroglass-chip gel-aero-pink' },
-            { open: '++SL=', close: '++', className: 'gel-aeroglass-chip gel-aero-slate' },
-            { open: '++W=', close: '++', className: 'gel-aeroglass-chip gel-aero-white' },
-            { open: '++FG=', close: '++', className: 'gel-aeroglass-chip gel-aero-fog' },
-            { open: '++BK=', close: '++', className: 'gel-aeroglass-chip gel-aero-black' },
-            { open: '++R*', close: '++', className: 'gel-aeroorb-chip gel-aero-red' },
-            { open: '++O*', close: '++', className: 'gel-aeroorb-chip gel-aero-orange' },
-            { open: '++GL*', close: '++', className: 'gel-aeroorb-chip gel-aero-gold' },
-            { open: '++Y*', close: '++', className: 'gel-aeroorb-chip gel-aero-yellow' },
-            { open: '++L*', close: '++', className: 'gel-aeroorb-chip gel-aero-lime' },
-            { open: '++G*', close: '++', className: 'gel-aeroorb-chip gel-aero-green' },
-            { open: '++TU*', close: '++', className: 'gel-aeroorb-chip gel-aero-turquoise' },
-            { open: '++T*', close: '++', className: 'gel-aeroorb-chip gel-aero-teal' },
-            { open: '++C*', close: '++', className: 'gel-aeroorb-chip gel-aero-cyan' },
-            { open: '++B*', close: '++', className: 'gel-aeroorb-chip gel-aero-blue' },
-            { open: '++PR*', close: '++', className: 'gel-aeroorb-chip gel-aero-purple' },
-            { open: '++PK*', close: '++', className: 'gel-aeroorb-chip gel-aero-pink' },
-            { open: '++SL*', close: '++', className: 'gel-aeroorb-chip gel-aero-slate' },
-            { open: '++W*', close: '++', className: 'gel-aeroorb-chip gel-aero-white' },
-            { open: '++FG*', close: '++', className: 'gel-aeroorb-chip gel-aero-fog' },
-            { open: '++BK*', close: '++', className: 'gel-aeroorb-chip gel-aero-black' },
-            { open: '++R^', close: '++', className: 'gel-aeroglow-chip gel-aero-red' },
-            { open: '++O^', close: '++', className: 'gel-aeroglow-chip gel-aero-orange' },
-            { open: '++GL^', close: '++', className: 'gel-aeroglow-chip gel-aero-gold' },
-            { open: '++Y^', close: '++', className: 'gel-aeroglow-chip gel-aero-yellow' },
-            { open: '++L^', close: '++', className: 'gel-aeroglow-chip gel-aero-lime' },
-            { open: '++G^', close: '++', className: 'gel-aeroglow-chip gel-aero-green' },
-            { open: '++TU^', close: '++', className: 'gel-aeroglow-chip gel-aero-turquoise' },
-            { open: '++T^', close: '++', className: 'gel-aeroglow-chip gel-aero-teal' },
-            { open: '++C^', close: '++', className: 'gel-aeroglow-chip gel-aero-cyan' },
-            { open: '++B^', close: '++', className: 'gel-aeroglow-chip gel-aero-blue' },
-            { open: '++PR^', close: '++', className: 'gel-aeroglow-chip gel-aero-purple' },
-            { open: '++PK^', close: '++', className: 'gel-aeroglow-chip gel-aero-pink' },
-            { open: '++SL^', close: '++', className: 'gel-aeroglow-chip gel-aero-slate' },
-            { open: '++W^', close: '++', className: 'gel-aeroglow-chip gel-aero-white' },
-            { open: '++FG^', close: '++', className: 'gel-aeroglow-chip gel-aero-fog' },
-            { open: '++BK^', close: '++', className: 'gel-aeroglow-chip gel-aero-black' },
-            { open: ';;R;', close: ';;', className: 'gel-logo-chip gel-logo-red' },
-            { open: ';;O;', close: ';;', className: 'gel-logo-chip gel-logo-orange' },
-            { open: ';;GL;', close: ';;', className: 'gel-logo-chip gel-logo-gold' },
-            { open: ';;Y;', close: ';;', className: 'gel-logo-chip gel-logo-yellow' },
-            { open: ';;L;', close: ';;', className: 'gel-logo-chip gel-logo-lime' },
-            { open: ';;G;', close: ';;', className: 'gel-logo-chip gel-logo-green' },
-            { open: ';;TU;', close: ';;', className: 'gel-logo-chip gel-logo-turquoise' },
-            { open: ';;T;', close: ';;', className: 'gel-logo-chip gel-logo-teal' },
-            { open: ';;C;', close: ';;', className: 'gel-logo-chip gel-logo-cyan' },
-            { open: ';;B;', close: ';;', className: 'gel-logo-chip gel-logo-blue' },
-            { open: ';;PR;', close: ';;', className: 'gel-logo-chip gel-logo-purple' },
-            { open: ';;PK;', close: ';;', className: 'gel-logo-chip gel-logo-pink' },
-            { open: ';;SL;', close: ';;', className: 'gel-logo-chip gel-logo-slate' },
-            { open: ';;W;', close: ';;', className: 'gel-logo-chip gel-logo-white' },
-            { open: ';;FG;', close: ';;', className: 'gel-logo-chip gel-logo-fog' },
-            { open: ';;BK;', close: ';;', className: 'gel-logo-chip gel-logo-black' },
-            { open: ';;R:', close: ';;', className: 'gel-logoglass-chip gel-logo-red' },
-            { open: ';;O:', close: ';;', className: 'gel-logoglass-chip gel-logo-orange' },
-            { open: ';;GL:', close: ';;', className: 'gel-logoglass-chip gel-logo-gold' },
-            { open: ';;Y:', close: ';;', className: 'gel-logoglass-chip gel-logo-yellow' },
-            { open: ';;L:', close: ';;', className: 'gel-logoglass-chip gel-logo-lime' },
-            { open: ';;G:', close: ';;', className: 'gel-logoglass-chip gel-logo-green' },
-            { open: ';;TU:', close: ';;', className: 'gel-logoglass-chip gel-logo-turquoise' },
-            { open: ';;T:', close: ';;', className: 'gel-logoglass-chip gel-logo-teal' },
-            { open: ';;C:', close: ';;', className: 'gel-logoglass-chip gel-logo-cyan' },
-            { open: ';;B:', close: ';;', className: 'gel-logoglass-chip gel-logo-blue' },
-            { open: ';;PR:', close: ';;', className: 'gel-logoglass-chip gel-logo-purple' },
-            { open: ';;PK:', close: ';;', className: 'gel-logoglass-chip gel-logo-pink' },
-            { open: ';;SL:', close: ';;', className: 'gel-logoglass-chip gel-logo-slate' },
-            { open: ';;W:', close: ';;', className: 'gel-logoglass-chip gel-logo-white' },
-            { open: ';;FG:', close: ';;', className: 'gel-logoglass-chip gel-logo-fog' },
-            { open: ';;BK:', close: ';;', className: 'gel-logoglass-chip gel-logo-black' },
-            { open: ';;R~', close: ';;', className: 'gel-logoribbon-chip gel-logo-red' },
-            { open: ';;O~', close: ';;', className: 'gel-logoribbon-chip gel-logo-orange' },
-            { open: ';;GL~', close: ';;', className: 'gel-logoribbon-chip gel-logo-gold' },
-            { open: ';;Y~', close: ';;', className: 'gel-logoribbon-chip gel-logo-yellow' },
-            { open: ';;L~', close: ';;', className: 'gel-logoribbon-chip gel-logo-lime' },
-            { open: ';;G~', close: ';;', className: 'gel-logoribbon-chip gel-logo-green' },
-            { open: ';;TU~', close: ';;', className: 'gel-logoribbon-chip gel-logo-turquoise' },
-            { open: ';;T~', close: ';;', className: 'gel-logoribbon-chip gel-logo-teal' },
-            { open: ';;C~', close: ';;', className: 'gel-logoribbon-chip gel-logo-cyan' },
-            { open: ';;B~', close: ';;', className: 'gel-logoribbon-chip gel-logo-blue' },
-            { open: ';;PR~', close: ';;', className: 'gel-logoribbon-chip gel-logo-purple' },
-            { open: ';;PK~', close: ';;', className: 'gel-logoribbon-chip gel-logo-pink' },
-            { open: ';;SL~', close: ';;', className: 'gel-logoribbon-chip gel-logo-slate' },
-            { open: ';;W~', close: ';;', className: 'gel-logoribbon-chip gel-logo-white' },
-            { open: ';;FG~', close: ';;', className: 'gel-logoribbon-chip gel-logo-fog' },
-            { open: ';;BK~', close: ';;', className: 'gel-logoribbon-chip gel-logo-black' },
-            // Gel Speech: ^^R^text^^ (a speech-bubble Bubble Chip cousin, same 16 colors!)
-            { open: '^^R^', close: '^^', className: 'gel-speech-chip gel-speech-red' },
-            { open: '^^O^', close: '^^', className: 'gel-speech-chip gel-speech-orange' },
-            { open: '^^GL^', close: '^^', className: 'gel-speech-chip gel-speech-gold' },
-            { open: '^^Y^', close: '^^', className: 'gel-speech-chip gel-speech-yellow' },
-            { open: '^^L^', close: '^^', className: 'gel-speech-chip gel-speech-lime' },
-            { open: '^^G^', close: '^^', className: 'gel-speech-chip gel-speech-green' },
-            { open: '^^TU^', close: '^^', className: 'gel-speech-chip gel-speech-turquoise' },
-            { open: '^^T^', close: '^^', className: 'gel-speech-chip gel-speech-teal' },
-            { open: '^^C^', close: '^^', className: 'gel-speech-chip gel-speech-cyan' },
-            { open: '^^B^', close: '^^', className: 'gel-speech-chip gel-speech-blue' },
-            { open: '^^PR^', close: '^^', className: 'gel-speech-chip gel-speech-purple' },
-            { open: '^^PK^', close: '^^', className: 'gel-speech-chip gel-speech-pink' },
-            { open: '^^W^', close: '^^', className: 'gel-speech-chip gel-speech-white' },
-            { open: '^^FG^', close: '^^', className: 'gel-speech-chip gel-speech-fog' },
-            { open: '^^SL^', close: '^^', className: 'gel-speech-chip gel-speech-slate' },
-            { open: '^^BK^', close: '^^', className: 'gel-speech-chip gel-speech-black' },
-            // Gel Beacon (the Gel Orb cousin) =+Y+=, and the Bubble Chip cousins !!R! Ticket, ??R? Arrow, ,,R, Dogear, __R_ Keycap (16 colors!)
-            { open: '=+Y+=', close: '=+Y+=', className: 'gel-beacon-chip gel-beacon-y' },
-            { open: '=+R+=', close: '=+R+=', className: 'gel-beacon-chip gel-beacon-r' },
-            { open: '=+G+=', close: '=+G+=', className: 'gel-beacon-chip gel-beacon-g' },
-            { open: '=+C+=', close: '=+C+=', className: 'gel-beacon-chip gel-beacon-c' },
-            { open: '=+B+=', close: '=+B+=', className: 'gel-beacon-chip gel-beacon-b' },
-            { open: '=+V+=', close: '=+V+=', className: 'gel-beacon-chip gel-beacon-v' },
-            { open: '=+P+=', close: '=+P+=', className: 'gel-beacon-chip gel-beacon-p' },
-            { open: '=+O+=', close: '=+O+=', className: 'gel-beacon-chip gel-beacon-o' },
-            { open: '=+MG+=', close: '=+MG+=', className: 'gel-beacon-chip gel-beacon-mg' },
-            { open: '=+LM+=', close: '=+LM+=', className: 'gel-beacon-chip gel-beacon-lm' },
-            { open: '=+AQ+=', close: '=+AQ+=', className: 'gel-beacon-chip gel-beacon-aq' },
-            { open: '=+SL+=', close: '=+SL+=', className: 'gel-beacon-chip gel-beacon-sl' },
-            { open: '!!R!', close: '!!', className: 'gel-ticket-chip gel-ticket-red' },
-            { open: '!!O!', close: '!!', className: 'gel-ticket-chip gel-ticket-orange' },
-            { open: '!!GL!', close: '!!', className: 'gel-ticket-chip gel-ticket-gold' },
-            { open: '!!Y!', close: '!!', className: 'gel-ticket-chip gel-ticket-yellow' },
-            { open: '!!L!', close: '!!', className: 'gel-ticket-chip gel-ticket-lime' },
-            { open: '!!G!', close: '!!', className: 'gel-ticket-chip gel-ticket-green' },
-            { open: '!!TU!', close: '!!', className: 'gel-ticket-chip gel-ticket-turquoise' },
-            { open: '!!T!', close: '!!', className: 'gel-ticket-chip gel-ticket-teal' },
-            { open: '!!C!', close: '!!', className: 'gel-ticket-chip gel-ticket-cyan' },
-            { open: '!!B!', close: '!!', className: 'gel-ticket-chip gel-ticket-blue' },
-            { open: '!!PR!', close: '!!', className: 'gel-ticket-chip gel-ticket-purple' },
-            { open: '!!PK!', close: '!!', className: 'gel-ticket-chip gel-ticket-pink' },
-            { open: '!!W!', close: '!!', className: 'gel-ticket-chip gel-ticket-white' },
-            { open: '!!FG!', close: '!!', className: 'gel-ticket-chip gel-ticket-fog' },
-            { open: '!!SL!', close: '!!', className: 'gel-ticket-chip gel-ticket-slate' },
-            { open: '!!BK!', close: '!!', className: 'gel-ticket-chip gel-ticket-black' },
-            { open: '??R?', close: '??', className: 'gel-arrow-chip gel-arrow-red' },
-            { open: '??O?', close: '??', className: 'gel-arrow-chip gel-arrow-orange' },
-            { open: '??GL?', close: '??', className: 'gel-arrow-chip gel-arrow-gold' },
-            { open: '??Y?', close: '??', className: 'gel-arrow-chip gel-arrow-yellow' },
-            { open: '??L?', close: '??', className: 'gel-arrow-chip gel-arrow-lime' },
-            { open: '??G?', close: '??', className: 'gel-arrow-chip gel-arrow-green' },
-            { open: '??TU?', close: '??', className: 'gel-arrow-chip gel-arrow-turquoise' },
-            { open: '??T?', close: '??', className: 'gel-arrow-chip gel-arrow-teal' },
-            { open: '??C?', close: '??', className: 'gel-arrow-chip gel-arrow-cyan' },
-            { open: '??B?', close: '??', className: 'gel-arrow-chip gel-arrow-blue' },
-            { open: '??PR?', close: '??', className: 'gel-arrow-chip gel-arrow-purple' },
-            { open: '??PK?', close: '??', className: 'gel-arrow-chip gel-arrow-pink' },
-            { open: '??W?', close: '??', className: 'gel-arrow-chip gel-arrow-white' },
-            { open: '??FG?', close: '??', className: 'gel-arrow-chip gel-arrow-fog' },
-            { open: '??SL?', close: '??', className: 'gel-arrow-chip gel-arrow-slate' },
-            { open: '??BK?', close: '??', className: 'gel-arrow-chip gel-arrow-black' },
-            { open: ',,R,', close: ',,', className: 'gel-dogear-chip gel-dogear-red' },
-            { open: ',,O,', close: ',,', className: 'gel-dogear-chip gel-dogear-orange' },
-            { open: ',,GL,', close: ',,', className: 'gel-dogear-chip gel-dogear-gold' },
-            { open: ',,Y,', close: ',,', className: 'gel-dogear-chip gel-dogear-yellow' },
-            { open: ',,L,', close: ',,', className: 'gel-dogear-chip gel-dogear-lime' },
-            { open: ',,G,', close: ',,', className: 'gel-dogear-chip gel-dogear-green' },
-            { open: ',,TU,', close: ',,', className: 'gel-dogear-chip gel-dogear-turquoise' },
-            { open: ',,T,', close: ',,', className: 'gel-dogear-chip gel-dogear-teal' },
-            { open: ',,C,', close: ',,', className: 'gel-dogear-chip gel-dogear-cyan' },
-            { open: ',,B,', close: ',,', className: 'gel-dogear-chip gel-dogear-blue' },
-            { open: ',,PR,', close: ',,', className: 'gel-dogear-chip gel-dogear-purple' },
-            { open: ',,PK,', close: ',,', className: 'gel-dogear-chip gel-dogear-pink' },
-            { open: ',,W,', close: ',,', className: 'gel-dogear-chip gel-dogear-white' },
-            { open: ',,FG,', close: ',,', className: 'gel-dogear-chip gel-dogear-fog' },
-            { open: ',,SL,', close: ',,', className: 'gel-dogear-chip gel-dogear-slate' },
-            { open: ',,BK,', close: ',,', className: 'gel-dogear-chip gel-dogear-black' },
-            { open: '__R_', close: '__', className: 'gel-keycap-chip gel-keycap-red' },
-            { open: '__O_', close: '__', className: 'gel-keycap-chip gel-keycap-orange' },
-            { open: '__GL_', close: '__', className: 'gel-keycap-chip gel-keycap-gold' },
-            { open: '__Y_', close: '__', className: 'gel-keycap-chip gel-keycap-yellow' },
-            { open: '__L_', close: '__', className: 'gel-keycap-chip gel-keycap-lime' },
-            { open: '__G_', close: '__', className: 'gel-keycap-chip gel-keycap-green' },
-            { open: '__TU_', close: '__', className: 'gel-keycap-chip gel-keycap-turquoise' },
-            { open: '__T_', close: '__', className: 'gel-keycap-chip gel-keycap-teal' },
-            { open: '__C_', close: '__', className: 'gel-keycap-chip gel-keycap-cyan' },
-            { open: '__B_', close: '__', className: 'gel-keycap-chip gel-keycap-blue' },
-            { open: '__PR_', close: '__', className: 'gel-keycap-chip gel-keycap-purple' },
-            { open: '__PK_', close: '__', className: 'gel-keycap-chip gel-keycap-pink' },
-            { open: '__W_', close: '__', className: 'gel-keycap-chip gel-keycap-white' },
-            { open: '__FG_', close: '__', className: 'gel-keycap-chip gel-keycap-fog' },
-            { open: '__SL_', close: '__', className: 'gel-keycap-chip gel-keycap-slate' },
-            { open: '__BK_', close: '__', className: 'gel-keycap-chip gel-keycap-black' },
-            // Gel Flags: #%R%text% (another Bubble Chip cousin, same 16 colors; checked before the pills!)
-            { open: '#%R%', close: '%', className: 'gel-flag-chip gel-flag-red' },
-            { open: '#%O%', close: '%', className: 'gel-flag-chip gel-flag-orange' },
-            { open: '#%GL%', close: '%', className: 'gel-flag-chip gel-flag-gold' },
-            { open: '#%Y%', close: '%', className: 'gel-flag-chip gel-flag-yellow' },
-            { open: '#%L%', close: '%', className: 'gel-flag-chip gel-flag-lime' },
-            { open: '#%G%', close: '%', className: 'gel-flag-chip gel-flag-green' },
-            { open: '#%TU%', close: '%', className: 'gel-flag-chip gel-flag-turquoise' },
-            { open: '#%T%', close: '%', className: 'gel-flag-chip gel-flag-teal' },
-            { open: '#%C%', close: '%', className: 'gel-flag-chip gel-flag-cyan' },
-            { open: '#%B%', close: '%', className: 'gel-flag-chip gel-flag-blue' },
-            { open: '#%PR%', close: '%', className: 'gel-flag-chip gel-flag-purple' },
-            { open: '#%PK%', close: '%', className: 'gel-flag-chip gel-flag-pink' },
-            { open: '#%W%', close: '%', className: 'gel-flag-chip gel-flag-white' },
-            { open: '#%FG%', close: '%', className: 'gel-flag-chip gel-flag-fog' },
-            { open: '#%SL%', close: '%', className: 'gel-flag-chip gel-flag-slate' },
-            { open: '#%BK%', close: '%', className: 'gel-flag-chip gel-flag-black' },
-            // Gloss Pills: %R%text% (the Bubble Chips' pill-shaped sibling, same 16 colors)!
-            { open: '%C%', close: '%', className: 'gel-pill-chip gel-pill-cyan' },
-            { open: '%O%', close: '%', className: 'gel-pill-chip gel-pill-orange' },
-            { open: '%G%', close: '%', className: 'gel-pill-chip gel-pill-green' },
-            { open: '%R%', close: '%', className: 'gel-pill-chip gel-pill-red' },
-            { open: '%PR%', close: '%', className: 'gel-pill-chip gel-pill-purple' },
-            { open: '%PK%', close: '%', className: 'gel-pill-chip gel-pill-pink' },
-            { open: '%Y%', close: '%', className: 'gel-pill-chip gel-pill-yellow' },
-            { open: '%B%', close: '%', className: 'gel-pill-chip gel-pill-blue' },
-            { open: '%L%', close: '%', className: 'gel-pill-chip gel-pill-lime' },
-            { open: '%T%', close: '%', className: 'gel-pill-chip gel-pill-teal' },
-            { open: '%GL%', close: '%', className: 'gel-pill-chip gel-pill-gold' },
-            { open: '%SL%', close: '%', className: 'gel-pill-chip gel-pill-slate' },
-            { open: '%W%', close: '%', className: 'gel-pill-chip gel-pill-white' },
-            { open: '%BK%', close: '%', className: 'gel-pill-chip gel-pill-black' },
-            { open: '%FG%', close: '%', className: 'gel-pill-chip gel-pill-fog' },
-            { open: '%TU%', close: '%', className: 'gel-pill-chip gel-pill-turquoise' },
-
-            { open: '~WD~', close: '~WD~', className: 'gel-chip-waterdrop' },
-            { open: '~SF~', close: '~SF~', className: 'gel-chip-solarflare' },
-            { open: '~AW~', close: '~AW~', className: 'gel-chip-aurorawave' },
-
-            { open: '~FN~', close: '~FN~', className: 'applet-foldout-tab', isFoldout: true },
-            { open: '~TS~', close: '~TS~', className: 'applet-aqua-switch', isToggle: true },
-            { open: '~SM~', close: '~SM~', className: 'applet-glass-stamp' },
-            
-            { open: '~TB~', close: '~TB~', className: 'applet-state-button state-green', isStateToggle: true },
-            { open: '~VD~', close: '~VD~', className: 'applet-volume-dial', isVolumeDial: true },
-            { open: '~BC~', close: '~BC~', className: 'applet-battery-cell', isBatteryCell: true },
-            { open: '~CD~', close: '~CD~', className: 'applet-calendar-desk', isCalendarDesk: true },
-            { open: '~SR~', close: '~SR~', className: 'applet-star-rating', isStarRating: true },
-            { open: '~CC~', close: '~CC~', className: 'applet-counter-badge', isCounterBadge: true },
-            { open: '~LK~', close: '~LK~', className: 'applet-security-latch', isSecurityLatch: true },
-            
-            { open: '~PR~', close: '~PR~', className: 'applet-playback-ribbon', isPlaybackRibbon: true },
-            { open: '~CR~', close: '~CR~', className: 'applet-cpu-gauge', isCpuGauge: true },
-            { open: '~SI~', close: '~SI~', className: 'applet-stepper-mesh', isStepperMesh: true },
-
-            { open: '~MP~', close: '~MP~', className: 'effect-mercury-pearl' },
-            { open: '~PG~', close: '~PG~', className: 'effect-prism-refract' },
-            { open: '~CB~', close: '~CB~', className: 'effect-screen-cavity' },
-            { open: '~SR~', close: '~SR~', className: 'effect-sunlight-ray' },
-            { open: '~OA~', close: '~OA~', className: 'effect-abyssal-plate' },
-            { open: '~MM~', close: '~MM~', className: 'effect-metallic-mesh' },
-            { open: '~FE~', close: '~FE~', className: 'effect-fluid-expand' },
-
-            { open: '~MR~', close: '~MR~', className: 'effect-metric-cavity' },
-            { open: '~PO~', close: '~PO~', className: 'effect-pearl-orb' },
-            { open: '~LF~', close: '~LF~', className: 'effect-lens-flare' },
-
-            { open: '~DS~', close: '~DS~', className: 'effect-drop-shadow-window' },
-            { open: '~GL~', close: '~GL~', className: 'effect-glow-tube' },
-            { open: '~HB~', close: '~HB~', className: 'effect-hardware-bevel' },
-            { open: '~IS~', close: '~IS~', className: 'effect-screen-segment' },
-            { open: '~GC~', close: '~GC~', className: 'effect-gel-capsule' },
-            { open: '~KO~', close: '~KO~', className: 'effect-fluid-orbit' },
-
-            { open: '~XG~',  close: '~XG~',  className: 'effect-xray-glass' },
-            { open: '~ORB~', close: '~ORB~', className: 'applet-hydro-orb orb-blue', isHydroOrb: true },
-            { open: '~WL~',  close: '~WL~',  className: 'effect-waveform-line' }, // Did not include in guide
-            { open: '~PM~',  close: '~PM~',  className: 'effect-plasma-gel' },
-            { open: '~SLS~', close: '~SLS~', className: 'applet-lock-slider', isLockSlider: true },
-            { open: '~VM~',  close: '~VM~',  className: 'applet-gadget-clock', isGadclock: true },
-
-            { open: '~WB~',  close: '~WB~',  className: 'effect-water-bubble' },
-            { open: '~GLO~', close: '~GLO~', className: 'effect-glow-tracer' },
-            { open: '~MT~',  close: '~MT~',  className: 'applet-metal-trigger', isMetalTrigger: true },
-            { open: '~IC~',  close: '~IC~',  className: 'applet-inset-check', isInsetCheck: true },
-            { open: '~ST~',  close: '~ST~',  className: 'effect-shimmer-title' },
-
-            { open: '~WD-Y~', close: '~', className: 'droplet-amber' },
-            { open: '~WD-R~', close: '~', className: 'droplet-crimson' },
-            { open: '~WD-PK~', close: '~', className: 'droplet-fuchsia' },
-            { open: '~WD-PR~', close: '~', className: 'droplet-amethyst' },
-            { open: '~WD-O~', close: '~', className: 'droplet-tangerine' },
-            { open: '~WD-SL~', close: '~', className: 'droplet-slate' },
-
-            { open: '~FUNC~',  close: '~FUNC~',  className: 'dev-chip-function' },
-            { open: '~VAR~', close: '~VAR~', className: 'dev-chip-variable' },
-            { open: '~HEX~', close: '~HEX~', className: 'dev-chip-hex', isHexSwatch: true },
-            { open: '~STR~', close: '~STR~', className: 'dev-chip-string' },
-
-            { open: '~RS~', close: '~RS~', className: 'av-chip-radar-sweep' },
-            { open: '~HD~', close: '~HD~', className: 'av-chip-heading' },
-            { open: '~AL~', close: '~AL~', className: 'av-chip-altimeter' },
-            { open: '~SG~', close: '~SG~', className: 'av-chip-signal', isSignalNode: true },
-
-            // STYLE 1: Liquid Plasma Pods (4 Colors)
-            { open: '~PP-C~', close: '~', className: 'megachip-plasma plasma-cyan' },
-            { open: '~PP-O~', close: '~', className: 'megachip-plasma plasma-orange' },
-            { open: '~PP-R~', close: '~', className: 'megachip-plasma plasma-crimson' },
-            { open: '~PP-L~', close: '~', className: 'megachip-plasma plasma-lime' },
-
-            // STYLE 2: Glossy Glass Badge Brackets (4 Colors)
-            { open: '~GB-B~', close: '~', className: 'megachip-glass-bracket bracket-blue' },
-            { open: '~GB-PR~', close: '~', className: 'megachip-glass-bracket bracket-amethyst' },
-            { open: '~GB-PK~', close: '~', className: 'megachip-glass-bracket bracket-fuchsia' },
-            { open: '~GB-Y~', close: '~', className: 'megachip-glass-bracket bracket-amber' },
-
-            // STYLE 3: Tactile Circuit Node Strips (4 Colors)
-            { open: '~CN-SL~', close: '~', className: 'megachip-circuit-node circuit-slate', isCircuitNode: true },
-            { open: '~CN-T~', close: '~', className: 'megachip-circuit-node circuit-teal', isCircuitNode: true },
-            { open: '~CN-GL~', close: '~', className: 'megachip-circuit-node circuit-gold', isCircuitNode: true },
-            { open: '~CN-R~', close: '~', className: 'megachip-circuit-node circuit-ruby', isCircuitNode: true },
-
-            { open: '~DR~', close: '~DR~', className: 'jr-chip-date-plate' },
-            { open: '~MD~', close: '~MD~', className: 'jr-chip-mood' },
-            { open: '~VO~', close: '~VO~', className: 'jr-chip-voice-tag', isVoiceTag: true },
-            { open: '~WX~', close: '~WX~', className: 'jr-chip-weather' },
-            { open: '~WS~', close: '~WS~', className: 'jr-chip-wax-stamp', isWaxStamp: true },
-
-            { open: '~B-B~', close: '~', className: 'aero-glass-badge-chip badge-frame-sky' },
-            { open: '~B-G~', close: '~', className: 'aero-glass-badge-chip badge-frame-emerald' },
-            { open: '~B-O~', close: '~', className: 'aero-glass-badge-chip badge-frame-orange' },
-            { open: '~B-R~', close: '~', className: 'aero-glass-badge-chip badge-frame-crimson' },
-            { open: '~B-PR~', close: '~', className: 'aero-glass-badge-chip badge-frame-amethyst' },
-            { open: '~B-Y~', close: '~', className: 'aero-glass-badge-chip badge-frame-gold' },
-
-            { open: '~TL~',  close: '~TL~',  className: 'effect-tinted-lens' },
-            { open: '~NO~',  close: '~NO~',  className: 'applet-neon-node node-cyan', isNeonNode: true },
-            { open: '~SL~',  close: '~SL~',  className: 'effect-audio-stream-loop' },
-            { open: '~BG~',  close: '~BG~',  className: 'effect-biogel-capsule' },
-            { open: '~LS~',  close: '~LS~',  className: 'applet-latch-toggle', isLatchToggle: true },
-            { open: '~TIM~',  close: '~TIM~',  className: 'applet-gadget-system-clock', isSystemGadclock: true },
-
-            { open: '~FT~',  close: '~FT~',  className: 'jr-folder-tab' },
-            { open: '~PT~',  close: '~PT~',  className: 'jr-progress-capsule', isProgCapsule: true },
-            { open: '~MC~',  close: '~MC~',  className: 'jr-digital-counter' },
-            { open: '~RD~',  close: '~RD~',  className: 'jr-dot-matrix', isDotMatrix: true },
-            { open: '~LL~',  close: '~ST~',  className: 'jr-latch-lock', isLatchLock: true },
-            { open: '~WR~',  close: '~WR~',  className: 'effect-neon-ribbon' },
-
-            { open: '~DH-B~', close: '~', className: 'aero-duplex-input-chassis duplex-chassis-sky', isMultiDuplex: true },
-            { open: '~DH-G~', close: '~', className: 'aero-duplex-input-chassis duplex-chassis-emerald', isMultiDuplex: true },
-            { open: '~DH-O~', close: '~', className: 'aero-duplex-input-chassis duplex-chassis-orange', isMultiDuplex: true },
-            { open: '~DH-PR~', close: '~', className: 'aero-duplex-input-chassis duplex-chassis-amethyst', isMultiDuplex: true },
-            // Style 2: Swayed Rounded Square Variations
-            { open: '~SH-B~', close: '~', className: 'gel-chip-swayed swayed-sky' },
-            { open: '~SH-G~', close: '~', className: 'gel-chip-swayed swayed-emerald' },
-            { open: '~SH-O~', close: '~', className: 'gel-chip-swayed swayed-orange' },
-            { open: '~SH-PR~', close: '~', className: 'gel-chip-swayed swayed-amethyst' },
-            // Style 3: Rounded Pill Chip Variations
-            { open: '~PH-B~', close: '~', className: 'gel-chip-pill-variant pill-sky' },
-            { open: '~PH-G~', close: '~', className: 'gel-chip-pill-variant pill-emerald' },
-            { open: '~PH-O~', close: '~', className: 'gel-chip-pill-variant pill-orange' },
-            { open: '~PH-PR~', close: '~', className: 'gel-chip-pill-variant pill-amethyst' },
-
-            { open: '~PC-Y~', close: '~', className: 'gel-chip-pastel pastel-yellow' },
-            { open: '~PC-B~', close: '~', className: 'gel-chip-pastel pastel-blue' },
-            { open: '~PC-G~', close: '~', className: 'gel-chip-pastel pastel-green' },
-            { open: '~PC-PK~', close: '~', className: 'gel-chip-pastel pastel-pink' },
-            { open: '~PC-PR~', close: '~', className: 'gel-chip-pastel pastel-purple' },
-            { open: '~PC-O~', close: '~', className: 'gel-chip-pastel pastel-orange' },
-
-            { open: '~DR-O~', close: '~', className: 'gel-chip-droplet-ribbon droplet-ribbon-tangerine' },
-            { open: '~DR-Y~', close: '~', className: 'gel-chip-droplet-ribbon droplet-ribbon-citrus' },
-            { open: '~DR-G~', close: '~', className: 'gel-chip-droplet-ribbon droplet-ribbon-emerald' },
-            { open: '~DR-B~', close: '~', className: 'gel-chip-droplet-ribbon droplet-ribbon-sapphire' },
-            { open: '~DR-PR~', close: '~', className: 'gel-chip-droplet-ribbon droplet-ribbon-amethyst' },
-            { open: '~DR-PK~', close: '~', className: 'gel-chip-droplet-ribbon droplet-ribbon-fuchsia' },
-            { open: '~DR-R~', close: '~', className: 'gel-chip-droplet-ribbon droplet-ribbon-crimson' },
-            { open: '~DR-SL~', close: '~', className: 'gel-chip-droplet-ribbon droplet-ribbon-slate' },
-
-            { open: '~H1~',  close: '~H1~',  className: 'header-1'},
-            { open: '~H2~',  close: '~H2~',  className: 'header-2'},
-            { open: '~H3~',  close: '~H3~',  className: 'header-3'},
-            { open: '~BQ~',  close: '~BQ~',  className: 'blockquote-list'},
-            { open: '~BUL~', close: '~BUL~', className: 'bulleted-list'},
-            { open: '~MH~',  close: '~MH~',  className: 'mega-header'},
-        ];""")
-        declare definitions
+        definitions = [*[["R", "red"], ["O", "orange"], ["GL", "gold"], ["Y", "yellow"], ["L", "lime"], ["G", "green"], ["TU", "turquoise"], ["T", "teal"], ["C", "cyan"], ["B", "blue"], ["PR", "purple"], ["PK", "pink"], ["SL", "slate"]].flatMap(lambda [k, c]: [{"open": "#" + k + "#", "close": "##", "tagName": "mark", "className": "an-hl an-hl-" + c}, {"open": "#" + k + "#", "close": "#_", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-ul"}, {"open": "#" + k + "#", "close": "#~", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-st"}, {"open": "#" + k + "#", "close": "#=", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-bx"}, {"open": "#" + k + "#", "close": "#]", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-cb"}, {"open": "#" + k + "#", "close": "#[", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-br"}, {"open": "#" + k + "#", "close": "#>", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-gu"}, {"open": "#" + k + "#", "close": "#[[", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-db"}, {"open": "#" + k + "#", "close": "#-", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-sl"}, {"open": "#" + k + "(", "close": ")", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-ink"}, *[["marker", " an-s-mk"], ["glow", " an-s-gl"], ["lasso", " an-s-ls"], ["halo", " an-s-ha"], ["spotlight", " an-s-gf"], ["accent", " an-s-ga"], ["bubble", " an-s-gb"], ["dusk", " an-s-dk"], ["prism", " an-s-pr"], ["complement", " an-s-cm"], ["ticket", " an-s-tk"], ["neon", " an-s-nn"], ["stamp", " an-s-sm"], ["washi", " an-s-tp"], ["checker", " an-s-ck"], ["halftone", " an-s-ht"], ["aurora", " an-s-au"], ["mild", " an-s-ml"], ["wrap", " an-s-gw"], ["belt", " an-s-bt"], ["bucket", " an-s-bk"], ["torpedo", " an-s-tr"], ["bottle", " an-s-bo"], ["packet", " an-s-pk"], ["capsule", " an-s-cs"], ["frost", " an-s-fr"], ["pixel", " an-s-px"], ["flag", " an-s-fl"], ["gem", " an-s-gm"], ["half", " an-s-hf"], ["sweep", " an-s-sw"], ["pop", " an-s-po"], ["tick", " an-s-tc"], ["hatch", " an-s-hc"], ["grid", " an-s-gr"], ["dashbox", " an-s-dx"], ["stitch", " an-s-sh"], ["squiggle", " an-s-sq"], ["double", " an-s-dl"], ["spot", " an-s-sp"], ["leaf", " an-s-lf"], ["underbar", " an-s-ub"], ["overbar", " an-s-ob"], ["zigzag", " an-s-zz"], ["dotted", " an-s-dt"], ["sunken", " an-s-sk"], ["glass", " an-s-gs"], ["pinstripe", " an-s-pn"], ["band", " an-s-bn"], ["misprint", " an-s-mp"], ["ring", " an-s-rg"], ["dashline", " an-s-dn"], ["weave", " an-s-wv"], ["todo", " an-s-td"], ["question", " an-s-qn"], ["idea", " an-s-id"], ["warning", " an-s-wn"], ["source", " an-s-sn"], ["done", " an-s-dd"], ["important", " an-s-ip"], ["note", " an-s-nt"], ["grain", " an-s-gn"], ["linen", " an-s-ln"], ["crosshatch", " an-s-xh"], ["fade", " an-s-fd"], ["speckle", " an-s-sx"], ["corrugated", " an-s-cg"], ["terrazzo", " an-s-tz"], ["pastel", " an-s-pt"], ["electric", " an-s-el"], ["hipen", " an-s-hp"], ["vintage", " an-s-vt"], ["midnight", " an-s-mn"], ["circle", " an-s-ci"], ["scribble", " an-s-sb"], ["doubleunder", " an-s-du"], ["bracketspan", " an-s-bs"], ["pill", " an-s-pl"], ["slant", " an-s-sv"], ["chisel", " an-s-ch"], ["fatmarker", " an-s-fm"], ["drybrush", " an-s-dr"], ["crayon", " an-s-cr"], ["watercolor", " an-s-wc"], ["pencil", " an-s-pc"], ["chalk", " an-s-cl"], ["felt", " an-s-ft"], ["lacquer", " an-s-lq"], ["papercut", " an-s-pp"]].map(lambda [name, cls]: {"open": "#" + k + "." + name + "(", "close": ")", "tagName": "mark", "className": "an-hl an-hl-" + c + cls})]), {"open": "=Y=", "close": "=Y=", "className": "gel-orb gel-y"}, {"open": "=R=", "close": "=R=", "className": "gel-orb gel-r"}, {"open": "=G=", "close": "=G=", "className": "gel-orb gel-g"}, {"open": "=C=", "close": "=C=", "className": "gel-orb gel-c"}, {"open": "=B=", "close": "=B=", "className": "gel-orb gel-b"}, {"open": "=V=", "close": "=V=", "className": "gel-orb gel-v"}, {"open": "=P=", "close": "=P=", "className": "gel-orb gel-p"}, {"open": "=O=", "close": "=O=", "className": "gel-orb gel-o"}, {"open": "=MG=", "close": "=MG=", "className": "gel-orb gel-mg"}, {"open": "=LM=", "close": "=LM=", "className": "gel-orb gel-lm"}, {"open": "=AQ=", "close": "=AQ=", "className": "gel-orb gel-aq"}, {"open": "=SL=", "close": "=SL=", "className": "gel-orb gel-sl"}, {"open": ";RU;", "close": ";RU;", "className": "gel-stone gel-st-ru"}, {"open": ";CN;", "close": ";CN;", "className": "gel-stone gel-st-cn"}, {"open": ";AM;", "close": ";AM;", "className": "gel-stone gel-st-am"}, {"open": ";CT;", "close": ";CT;", "className": "gel-stone gel-st-ct"}, {"open": ";PD;", "close": ";PD;", "className": "gel-stone gel-st-pd"}, {"open": ";EM;", "close": ";EM;", "className": "gel-stone gel-st-em"}, {"open": ";JD;", "close": ";JD;", "className": "gel-stone gel-st-jd"}, {"open": ";TQ;", "close": ";TQ;", "className": "gel-stone gel-st-tq"}, {"open": ";TZ;", "close": ";TZ;", "className": "gel-stone gel-st-tz"}, {"open": ";SP;", "close": ";SP;", "className": "gel-stone gel-st-sp"}, {"open": ";LP;", "close": ";LP;", "className": "gel-stone gel-st-lp"}, {"open": ";AT;", "close": ";AT;", "className": "gel-stone gel-st-at"}, {"open": ";RQ;", "close": ";RQ;", "className": "gel-stone gel-st-rq"}, {"open": ";OX;", "close": ";OX;", "className": "gel-stone gel-st-ox"}, {"open": "&&", "close": "&&", "className": "spark-text"}, {"open": "~G~", "close": "~G~", "className": "gel-green-flash"}, {"open": "~U~", "close": "~U~", "className": "liquid-underline"}, {"open": "~B~", "close": "~B~", "className": "glossy-border-badge"}, {"open": "~S~", "close": "~S~", "className": "cyber-glow-spark"}, {"open": "~L~", "close": "~L~", "className": "liquid-text-glow"}, {"open": "~M~", "close": "~M~", "className": "reflected-text-block", "isMirror": True}, {"open": "~E~", "close": "~E~", "className": "embossed-glass-text"}, {"open": "~W~", "close": "~W~", "className": "kinetic-wave-text", "isWave": True}, {"open": "`", "close": "`", "tagName": "code"}, {"open": "**", "close": "**", "tagName": "strong"}, {"open": "*", "close": "*", "tagName": "em", "isItalic": True}, {"open": "!#R#", "close": "#", "className": "aero-tag-chip tag-chip-r"}, {"open": "!#O#", "close": "#", "className": "aero-tag-chip tag-chip-o"}, {"open": "!#GL#", "close": "#", "className": "aero-tag-chip tag-chip-gl"}, {"open": "!#Y#", "close": "#", "className": "aero-tag-chip tag-chip-y"}, {"open": "!#L#", "close": "#", "className": "aero-tag-chip tag-chip-l"}, {"open": "!#G#", "close": "#", "className": "aero-tag-chip tag-chip-g"}, {"open": "!#TU#", "close": "#", "className": "aero-tag-chip tag-chip-tu"}, {"open": "!#T#", "close": "#", "className": "aero-tag-chip tag-chip-t"}, {"open": "!#C#", "close": "#", "className": "aero-tag-chip tag-chip-c"}, {"open": "!#B#", "close": "#", "className": "aero-tag-chip tag-chip-b"}, {"open": "!#PR#", "close": "#", "className": "aero-tag-chip tag-chip-pr"}, {"open": "!#PK#", "close": "#", "className": "aero-tag-chip tag-chip-pk"}, {"open": "!#W#", "close": "#", "className": "aero-tag-chip tag-chip-w"}, {"open": "!#FG#", "close": "#", "className": "aero-tag-chip tag-chip-fg"}, {"open": "!#SL#", "close": "#", "className": "aero-tag-chip tag-chip-sl"}, {"open": "!#BK#", "close": "#", "className": "aero-tag-chip tag-chip-bk"}, {"open": "!#A#", "close": "#", "className": "aero-tag-chip tag-chip-a"}, {"open": "#C#", "close": "#", "className": "gel-bubble-chip gel-chip-cyan"}, {"open": "#O#", "close": "#", "className": "gel-bubble-chip gel-chip-orange"}, {"open": "#G#", "close": "#", "className": "gel-bubble-chip gel-chip-green"}, {"open": "#R#", "close": "#", "className": "gel-bubble-chip gel-chip-red"}, {"open": "#PR#", "close": "#", "className": "gel-bubble-chip gel-chip-purple"}, {"open": "#PK#", "close": "#", "className": "gel-bubble-chip gel-chip-pink"}, {"open": "#Y#", "close": "#", "className": "gel-bubble-chip gel-chip-yellow"}, {"open": "#B#", "close": "#", "className": "gel-bubble-chip gel-chip-blue"}, {"open": "#L#", "close": "#", "className": "gel-bubble-chip gel-chip-lime"}, {"open": "#T#", "close": "#", "className": "gel-bubble-chip gel-chip-teal"}, {"open": "#GL#", "close": "#", "className": "gel-bubble-chip gel-chip-gold"}, {"open": "#SL#", "close": "#", "className": "gel-bubble-chip gel-chip-slate"}, {"open": "#W#", "close": "#", "className": "gel-bubble-chip gel-chip-white"}, {"open": "#BK#", "close": "#", "className": "gel-bubble-chip gel-chip-black"}, {"open": "#FG#", "close": "#", "className": "gel-bubble-chip gel-chip-fog"}, {"open": "#TU#", "close": "#", "className": "gel-bubble-chip gel-chip-turquoise"}, {"open": "#^R^", "close": "^", "className": "gel-tab-chip gel-tab-red"}, {"open": "#^O^", "close": "^", "className": "gel-tab-chip gel-tab-orange"}, {"open": "#^GL^", "close": "^", "className": "gel-tab-chip gel-tab-gold"}, {"open": "#^Y^", "close": "^", "className": "gel-tab-chip gel-tab-yellow"}, {"open": "#^L^", "close": "^", "className": "gel-tab-chip gel-tab-lime"}, {"open": "#^G^", "close": "^", "className": "gel-tab-chip gel-tab-green"}, {"open": "#^TU^", "close": "^", "className": "gel-tab-chip gel-tab-turquoise"}, {"open": "#^T^", "close": "^", "className": "gel-tab-chip gel-tab-teal"}, {"open": "#^C^", "close": "^", "className": "gel-tab-chip gel-tab-cyan"}, {"open": "#^B^", "close": "^", "className": "gel-tab-chip gel-tab-blue"}, {"open": "#^PR^", "close": "^", "className": "gel-tab-chip gel-tab-purple"}, {"open": "#^PK^", "close": "^", "className": "gel-tab-chip gel-tab-pink"}, {"open": "#^W^", "close": "^", "className": "gel-tab-chip gel-tab-white"}, {"open": "#^FG^", "close": "^", "className": "gel-tab-chip gel-tab-fog"}, {"open": "#^SL^", "close": "^", "className": "gel-tab-chip gel-tab-slate"}, {"open": "#^BK^", "close": "^", "className": "gel-tab-chip gel-tab-black"}, {"open": "#+R+", "close": "+", "className": "gel-drop-chip gel-drop-red"}, {"open": "#+O+", "close": "+", "className": "gel-drop-chip gel-drop-orange"}, {"open": "#+GL+", "close": "+", "className": "gel-drop-chip gel-drop-gold"}, {"open": "#+Y+", "close": "+", "className": "gel-drop-chip gel-drop-yellow"}, {"open": "#+L+", "close": "+", "className": "gel-drop-chip gel-drop-lime"}, {"open": "#+G+", "close": "+", "className": "gel-drop-chip gel-drop-green"}, {"open": "#+TU+", "close": "+", "className": "gel-drop-chip gel-drop-turquoise"}, {"open": "#+T+", "close": "+", "className": "gel-drop-chip gel-drop-teal"}, {"open": "#+C+", "close": "+", "className": "gel-drop-chip gel-drop-cyan"}, {"open": "#+B+", "close": "+", "className": "gel-drop-chip gel-drop-blue"}, {"open": "#+PR+", "close": "+", "className": "gel-drop-chip gel-drop-purple"}, {"open": "#+PK+", "close": "+", "className": "gel-drop-chip gel-drop-pink"}, {"open": "#+W+", "close": "+", "className": "gel-drop-chip gel-drop-white"}, {"open": "#+FG+", "close": "+", "className": "gel-drop-chip gel-drop-fog"}, {"open": "#+SL+", "close": "+", "className": "gel-drop-chip gel-drop-slate"}, {"open": "#+BK+", "close": "+", "className": "gel-drop-chip gel-drop-black"}, {"open": "#:R:", "close": ":", "className": "gel-split-chip gel-split-red"}, {"open": "#:O:", "close": ":", "className": "gel-split-chip gel-split-orange"}, {"open": "#:GL:", "close": ":", "className": "gel-split-chip gel-split-gold"}, {"open": "#:Y:", "close": ":", "className": "gel-split-chip gel-split-yellow"}, {"open": "#:L:", "close": ":", "className": "gel-split-chip gel-split-lime"}, {"open": "#:G:", "close": ":", "className": "gel-split-chip gel-split-green"}, {"open": "#:TU:", "close": ":", "className": "gel-split-chip gel-split-turquoise"}, {"open": "#:T:", "close": ":", "className": "gel-split-chip gel-split-teal"}, {"open": "#:C:", "close": ":", "className": "gel-split-chip gel-split-cyan"}, {"open": "#:B:", "close": ":", "className": "gel-split-chip gel-split-blue"}, {"open": "#:PR:", "close": ":", "className": "gel-split-chip gel-split-purple"}, {"open": "#:PK:", "close": ":", "className": "gel-split-chip gel-split-pink"}, {"open": "#:W:", "close": ":", "className": "gel-split-chip gel-split-white"}, {"open": "#:FG:", "close": ":", "className": "gel-split-chip gel-split-fog"}, {"open": "#:SL:", "close": ":", "className": "gel-split-chip gel-split-slate"}, {"open": "#:BK:", "close": ":", "className": "gel-split-chip gel-split-black"}, {"open": "#;R;", "close": ";", "className": "gel-lens-chip gel-lens-red"}, {"open": "#;O;", "close": ";", "className": "gel-lens-chip gel-lens-orange"}, {"open": "#;GL;", "close": ";", "className": "gel-lens-chip gel-lens-gold"}, {"open": "#;Y;", "close": ";", "className": "gel-lens-chip gel-lens-yellow"}, {"open": "#;L;", "close": ";", "className": "gel-lens-chip gel-lens-lime"}, {"open": "#;G;", "close": ";", "className": "gel-lens-chip gel-lens-green"}, {"open": "#;TU;", "close": ";", "className": "gel-lens-chip gel-lens-turquoise"}, {"open": "#;T;", "close": ";", "className": "gel-lens-chip gel-lens-teal"}, {"open": "#;C;", "close": ";", "className": "gel-lens-chip gel-lens-cyan"}, {"open": "#;B;", "close": ";", "className": "gel-lens-chip gel-lens-blue"}, {"open": "#;PR;", "close": ";", "className": "gel-lens-chip gel-lens-purple"}, {"open": "#;PK;", "close": ";", "className": "gel-lens-chip gel-lens-pink"}, {"open": "#;W;", "close": ";", "className": "gel-lens-chip gel-lens-white"}, {"open": "#;FG;", "close": ";", "className": "gel-lens-chip gel-lens-fog"}, {"open": "#;SL;", "close": ";", "className": "gel-lens-chip gel-lens-slate"}, {"open": "#;BK;", "close": ";", "className": "gel-lens-chip gel-lens-black"}, {"open": "%10%R%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-red"}, {"open": "%10%O%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-orange"}, {"open": "%10%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-gold"}, {"open": "%10%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-yellow"}, {"open": "%10%L%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-lime"}, {"open": "%10%G%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-green"}, {"open": "%10%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-turquoise"}, {"open": "%10%T%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-teal"}, {"open": "%10%C%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-cyan"}, {"open": "%10%B%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-blue"}, {"open": "%10%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-purple"}, {"open": "%10%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-pink"}, {"open": "%10%W%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-white"}, {"open": "%10%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-fog"}, {"open": "%10%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-slate"}, {"open": "%10%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-black"}, {"open": "%9%R%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-red"}, {"open": "%9%O%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-orange"}, {"open": "%9%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-gold"}, {"open": "%9%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-yellow"}, {"open": "%9%L%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-lime"}, {"open": "%9%G%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-green"}, {"open": "%9%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-turquoise"}, {"open": "%9%T%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-teal"}, {"open": "%9%C%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-cyan"}, {"open": "%9%B%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-blue"}, {"open": "%9%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-purple"}, {"open": "%9%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-pink"}, {"open": "%9%W%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-white"}, {"open": "%9%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-fog"}, {"open": "%9%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-slate"}, {"open": "%9%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-black"}, {"open": "%8%R%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-red"}, {"open": "%8%O%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-orange"}, {"open": "%8%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-gold"}, {"open": "%8%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-yellow"}, {"open": "%8%L%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-lime"}, {"open": "%8%G%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-green"}, {"open": "%8%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-turquoise"}, {"open": "%8%T%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-teal"}, {"open": "%8%C%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-cyan"}, {"open": "%8%B%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-blue"}, {"open": "%8%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-purple"}, {"open": "%8%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-pink"}, {"open": "%8%W%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-white"}, {"open": "%8%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-fog"}, {"open": "%8%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-slate"}, {"open": "%8%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-black"}, {"open": "%7%R%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-red"}, {"open": "%7%O%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-orange"}, {"open": "%7%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-gold"}, {"open": "%7%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-yellow"}, {"open": "%7%L%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-lime"}, {"open": "%7%G%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-green"}, {"open": "%7%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-turquoise"}, {"open": "%7%T%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-teal"}, {"open": "%7%C%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-cyan"}, {"open": "%7%B%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-blue"}, {"open": "%7%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-purple"}, {"open": "%7%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-pink"}, {"open": "%7%W%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-white"}, {"open": "%7%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-fog"}, {"open": "%7%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-slate"}, {"open": "%7%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-black"}, {"open": "%6%R%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-red"}, {"open": "%6%O%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-orange"}, {"open": "%6%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-gold"}, {"open": "%6%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-yellow"}, {"open": "%6%L%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-lime"}, {"open": "%6%G%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-green"}, {"open": "%6%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-turquoise"}, {"open": "%6%T%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-teal"}, {"open": "%6%C%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-cyan"}, {"open": "%6%B%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-blue"}, {"open": "%6%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-purple"}, {"open": "%6%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-pink"}, {"open": "%6%W%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-white"}, {"open": "%6%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-fog"}, {"open": "%6%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-slate"}, {"open": "%6%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-black"}, {"open": "%5%R%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-red"}, {"open": "%5%O%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-orange"}, {"open": "%5%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-gold"}, {"open": "%5%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-yellow"}, {"open": "%5%L%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-lime"}, {"open": "%5%G%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-green"}, {"open": "%5%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-turquoise"}, {"open": "%5%T%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-teal"}, {"open": "%5%C%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-cyan"}, {"open": "%5%B%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-blue"}, {"open": "%5%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-purple"}, {"open": "%5%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-pink"}, {"open": "%5%W%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-white"}, {"open": "%5%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-fog"}, {"open": "%5%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-slate"}, {"open": "%5%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-black"}, {"open": "%4%R%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-red"}, {"open": "%4%O%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-orange"}, {"open": "%4%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-gold"}, {"open": "%4%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-yellow"}, {"open": "%4%L%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-lime"}, {"open": "%4%G%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-green"}, {"open": "%4%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-turquoise"}, {"open": "%4%T%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-teal"}, {"open": "%4%C%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-cyan"}, {"open": "%4%B%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-blue"}, {"open": "%4%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-purple"}, {"open": "%4%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-pink"}, {"open": "%4%W%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-white"}, {"open": "%4%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-fog"}, {"open": "%4%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-slate"}, {"open": "%4%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-black"}, {"open": "%3%R%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-red"}, {"open": "%3%O%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-orange"}, {"open": "%3%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-gold"}, {"open": "%3%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-yellow"}, {"open": "%3%L%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-lime"}, {"open": "%3%G%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-green"}, {"open": "%3%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-turquoise"}, {"open": "%3%T%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-teal"}, {"open": "%3%C%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-cyan"}, {"open": "%3%B%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-blue"}, {"open": "%3%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-purple"}, {"open": "%3%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-pink"}, {"open": "%3%W%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-white"}, {"open": "%3%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-fog"}, {"open": "%3%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-slate"}, {"open": "%3%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-black"}, {"open": "%2%R%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-red"}, {"open": "%2%O%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-orange"}, {"open": "%2%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-gold"}, {"open": "%2%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-yellow"}, {"open": "%2%L%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-lime"}, {"open": "%2%G%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-green"}, {"open": "%2%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-turquoise"}, {"open": "%2%T%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-teal"}, {"open": "%2%C%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-cyan"}, {"open": "%2%B%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-blue"}, {"open": "%2%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-purple"}, {"open": "%2%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-pink"}, {"open": "%2%W%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-white"}, {"open": "%2%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-fog"}, {"open": "%2%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-slate"}, {"open": "%2%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-black"}, {"open": "%1%R%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-red"}, {"open": "%1%O%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-orange"}, {"open": "%1%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-gold"}, {"open": "%1%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-yellow"}, {"open": "%1%L%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-lime"}, {"open": "%1%G%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-green"}, {"open": "%1%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-turquoise"}, {"open": "%1%T%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-teal"}, {"open": "%1%C%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-cyan"}, {"open": "%1%B%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-blue"}, {"open": "%1%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-purple"}, {"open": "%1%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-pink"}, {"open": "%1%W%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-white"}, {"open": "%1%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-fog"}, {"open": "%1%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-slate"}, {"open": "%1%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-black"}, {"open": "%20%R%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-red"}, {"open": "%20%O%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-orange"}, {"open": "%20%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-gold"}, {"open": "%20%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-yellow"}, {"open": "%20%L%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-lime"}, {"open": "%20%G%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-green"}, {"open": "%20%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-turquoise"}, {"open": "%20%T%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-teal"}, {"open": "%20%C%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-cyan"}, {"open": "%20%B%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-blue"}, {"open": "%20%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-purple"}, {"open": "%20%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-pink"}, {"open": "%20%W%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-white"}, {"open": "%20%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-fog"}, {"open": "%20%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-slate"}, {"open": "%20%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-black"}, {"open": "%19%R%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-red"}, {"open": "%19%O%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-orange"}, {"open": "%19%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-gold"}, {"open": "%19%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-yellow"}, {"open": "%19%L%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-lime"}, {"open": "%19%G%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-green"}, {"open": "%19%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-turquoise"}, {"open": "%19%T%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-teal"}, {"open": "%19%C%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-cyan"}, {"open": "%19%B%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-blue"}, {"open": "%19%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-purple"}, {"open": "%19%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-pink"}, {"open": "%19%W%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-white"}, {"open": "%19%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-fog"}, {"open": "%19%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-slate"}, {"open": "%19%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-black"}, {"open": "%18%R%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-red"}, {"open": "%18%O%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-orange"}, {"open": "%18%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-gold"}, {"open": "%18%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-yellow"}, {"open": "%18%L%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-lime"}, {"open": "%18%G%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-green"}, {"open": "%18%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-turquoise"}, {"open": "%18%T%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-teal"}, {"open": "%18%C%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-cyan"}, {"open": "%18%B%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-blue"}, {"open": "%18%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-purple"}, {"open": "%18%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-pink"}, {"open": "%18%W%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-white"}, {"open": "%18%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-fog"}, {"open": "%18%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-slate"}, {"open": "%18%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-black"}, {"open": "%17%R%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-red"}, {"open": "%17%O%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-orange"}, {"open": "%17%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-gold"}, {"open": "%17%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-yellow"}, {"open": "%17%L%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-lime"}, {"open": "%17%G%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-green"}, {"open": "%17%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-turquoise"}, {"open": "%17%T%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-teal"}, {"open": "%17%C%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-cyan"}, {"open": "%17%B%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-blue"}, {"open": "%17%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-purple"}, {"open": "%17%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-pink"}, {"open": "%17%W%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-white"}, {"open": "%17%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-fog"}, {"open": "%17%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-slate"}, {"open": "%17%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-black"}, {"open": "%16%R%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-red"}, {"open": "%16%O%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-orange"}, {"open": "%16%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-gold"}, {"open": "%16%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-yellow"}, {"open": "%16%L%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-lime"}, {"open": "%16%G%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-green"}, {"open": "%16%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-turquoise"}, {"open": "%16%T%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-teal"}, {"open": "%16%C%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-cyan"}, {"open": "%16%B%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-blue"}, {"open": "%16%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-purple"}, {"open": "%16%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-pink"}, {"open": "%16%W%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-white"}, {"open": "%16%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-fog"}, {"open": "%16%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-slate"}, {"open": "%16%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-black"}, {"open": "%15%R%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-red"}, {"open": "%15%O%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-orange"}, {"open": "%15%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-gold"}, {"open": "%15%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-yellow"}, {"open": "%15%L%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-lime"}, {"open": "%15%G%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-green"}, {"open": "%15%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-turquoise"}, {"open": "%15%T%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-teal"}, {"open": "%15%C%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-cyan"}, {"open": "%15%B%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-blue"}, {"open": "%15%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-purple"}, {"open": "%15%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-pink"}, {"open": "%15%W%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-white"}, {"open": "%15%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-fog"}, {"open": "%15%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-slate"}, {"open": "%15%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-black"}, {"open": "%14%R%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-red"}, {"open": "%14%O%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-orange"}, {"open": "%14%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-gold"}, {"open": "%14%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-yellow"}, {"open": "%14%L%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-lime"}, {"open": "%14%G%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-green"}, {"open": "%14%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-turquoise"}, {"open": "%14%T%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-teal"}, {"open": "%14%C%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-cyan"}, {"open": "%14%B%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-blue"}, {"open": "%14%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-purple"}, {"open": "%14%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-pink"}, {"open": "%14%W%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-white"}, {"open": "%14%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-fog"}, {"open": "%14%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-slate"}, {"open": "%14%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-black"}, {"open": "%13%R%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-red"}, {"open": "%13%O%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-orange"}, {"open": "%13%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-gold"}, {"open": "%13%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-yellow"}, {"open": "%13%L%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-lime"}, {"open": "%13%G%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-green"}, {"open": "%13%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-turquoise"}, {"open": "%13%T%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-teal"}, {"open": "%13%C%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-cyan"}, {"open": "%13%B%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-blue"}, {"open": "%13%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-purple"}, {"open": "%13%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-pink"}, {"open": "%13%W%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-white"}, {"open": "%13%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-fog"}, {"open": "%13%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-slate"}, {"open": "%13%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-black"}, {"open": "%12%R%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-red"}, {"open": "%12%O%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-orange"}, {"open": "%12%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-gold"}, {"open": "%12%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-yellow"}, {"open": "%12%L%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-lime"}, {"open": "%12%G%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-green"}, {"open": "%12%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-turquoise"}, {"open": "%12%T%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-teal"}, {"open": "%12%C%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-cyan"}, {"open": "%12%B%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-blue"}, {"open": "%12%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-purple"}, {"open": "%12%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-pink"}, {"open": "%12%W%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-white"}, {"open": "%12%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-fog"}, {"open": "%12%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-slate"}, {"open": "%12%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-black"}, {"open": "%11%R%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-red"}, {"open": "%11%O%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-orange"}, {"open": "%11%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-gold"}, {"open": "%11%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-yellow"}, {"open": "%11%L%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-lime"}, {"open": "%11%G%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-green"}, {"open": "%11%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-turquoise"}, {"open": "%11%T%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-teal"}, {"open": "%11%C%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-cyan"}, {"open": "%11%B%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-blue"}, {"open": "%11%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-purple"}, {"open": "%11%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-pink"}, {"open": "%11%W%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-white"}, {"open": "%11%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-fog"}, {"open": "%11%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-slate"}, {"open": "%11%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-black"}, {"open": "++R+", "close": "++", "className": "gel-aero-chip gel-aero-red"}, {"open": "++O+", "close": "++", "className": "gel-aero-chip gel-aero-orange"}, {"open": "++GL+", "close": "++", "className": "gel-aero-chip gel-aero-gold"}, {"open": "++Y+", "close": "++", "className": "gel-aero-chip gel-aero-yellow"}, {"open": "++L+", "close": "++", "className": "gel-aero-chip gel-aero-lime"}, {"open": "++G+", "close": "++", "className": "gel-aero-chip gel-aero-green"}, {"open": "++TU+", "close": "++", "className": "gel-aero-chip gel-aero-turquoise"}, {"open": "++T+", "close": "++", "className": "gel-aero-chip gel-aero-teal"}, {"open": "++C+", "close": "++", "className": "gel-aero-chip gel-aero-cyan"}, {"open": "++B+", "close": "++", "className": "gel-aero-chip gel-aero-blue"}, {"open": "++PR+", "close": "++", "className": "gel-aero-chip gel-aero-purple"}, {"open": "++PK+", "close": "++", "className": "gel-aero-chip gel-aero-pink"}, {"open": "++SL+", "close": "++", "className": "gel-aero-chip gel-aero-slate"}, {"open": "++W+", "close": "++", "className": "gel-aero-chip gel-aero-white"}, {"open": "++FG+", "close": "++", "className": "gel-aero-chip gel-aero-fog"}, {"open": "++BK+", "close": "++", "className": "gel-aero-chip gel-aero-black"}, {"open": "++R:", "close": "++", "className": "gel-aeroring-chip gel-aero-red"}, {"open": "++O:", "close": "++", "className": "gel-aeroring-chip gel-aero-orange"}, {"open": "++GL:", "close": "++", "className": "gel-aeroring-chip gel-aero-gold"}, {"open": "++Y:", "close": "++", "className": "gel-aeroring-chip gel-aero-yellow"}, {"open": "++L:", "close": "++", "className": "gel-aeroring-chip gel-aero-lime"}, {"open": "++G:", "close": "++", "className": "gel-aeroring-chip gel-aero-green"}, {"open": "++TU:", "close": "++", "className": "gel-aeroring-chip gel-aero-turquoise"}, {"open": "++T:", "close": "++", "className": "gel-aeroring-chip gel-aero-teal"}, {"open": "++C:", "close": "++", "className": "gel-aeroring-chip gel-aero-cyan"}, {"open": "++B:", "close": "++", "className": "gel-aeroring-chip gel-aero-blue"}, {"open": "++PR:", "close": "++", "className": "gel-aeroring-chip gel-aero-purple"}, {"open": "++PK:", "close": "++", "className": "gel-aeroring-chip gel-aero-pink"}, {"open": "++SL:", "close": "++", "className": "gel-aeroring-chip gel-aero-slate"}, {"open": "++W:", "close": "++", "className": "gel-aeroring-chip gel-aero-white"}, {"open": "++FG:", "close": "++", "className": "gel-aeroring-chip gel-aero-fog"}, {"open": "++BK:", "close": "++", "className": "gel-aeroring-chip gel-aero-black"}, {"open": "++R!", "close": "++", "className": "gel-aerobubble-chip gel-aero-red"}, {"open": "++O!", "close": "++", "className": "gel-aerobubble-chip gel-aero-orange"}, {"open": "++GL!", "close": "++", "className": "gel-aerobubble-chip gel-aero-gold"}, {"open": "++Y!", "close": "++", "className": "gel-aerobubble-chip gel-aero-yellow"}, {"open": "++L!", "close": "++", "className": "gel-aerobubble-chip gel-aero-lime"}, {"open": "++G!", "close": "++", "className": "gel-aerobubble-chip gel-aero-green"}, {"open": "++TU!", "close": "++", "className": "gel-aerobubble-chip gel-aero-turquoise"}, {"open": "++T!", "close": "++", "className": "gel-aerobubble-chip gel-aero-teal"}, {"open": "++C!", "close": "++", "className": "gel-aerobubble-chip gel-aero-cyan"}, {"open": "++B!", "close": "++", "className": "gel-aerobubble-chip gel-aero-blue"}, {"open": "++PR!", "close": "++", "className": "gel-aerobubble-chip gel-aero-purple"}, {"open": "++PK!", "close": "++", "className": "gel-aerobubble-chip gel-aero-pink"}, {"open": "++SL!", "close": "++", "className": "gel-aerobubble-chip gel-aero-slate"}, {"open": "++W!", "close": "++", "className": "gel-aerobubble-chip gel-aero-white"}, {"open": "++FG!", "close": "++", "className": "gel-aerobubble-chip gel-aero-fog"}, {"open": "++BK!", "close": "++", "className": "gel-aerobubble-chip gel-aero-black"}, {"open": "++R=", "close": "++", "className": "gel-aeroglass-chip gel-aero-red"}, {"open": "++O=", "close": "++", "className": "gel-aeroglass-chip gel-aero-orange"}, {"open": "++GL=", "close": "++", "className": "gel-aeroglass-chip gel-aero-gold"}, {"open": "++Y=", "close": "++", "className": "gel-aeroglass-chip gel-aero-yellow"}, {"open": "++L=", "close": "++", "className": "gel-aeroglass-chip gel-aero-lime"}, {"open": "++G=", "close": "++", "className": "gel-aeroglass-chip gel-aero-green"}, {"open": "++TU=", "close": "++", "className": "gel-aeroglass-chip gel-aero-turquoise"}, {"open": "++T=", "close": "++", "className": "gel-aeroglass-chip gel-aero-teal"}, {"open": "++C=", "close": "++", "className": "gel-aeroglass-chip gel-aero-cyan"}, {"open": "++B=", "close": "++", "className": "gel-aeroglass-chip gel-aero-blue"}, {"open": "++PR=", "close": "++", "className": "gel-aeroglass-chip gel-aero-purple"}, {"open": "++PK=", "close": "++", "className": "gel-aeroglass-chip gel-aero-pink"}, {"open": "++SL=", "close": "++", "className": "gel-aeroglass-chip gel-aero-slate"}, {"open": "++W=", "close": "++", "className": "gel-aeroglass-chip gel-aero-white"}, {"open": "++FG=", "close": "++", "className": "gel-aeroglass-chip gel-aero-fog"}, {"open": "++BK=", "close": "++", "className": "gel-aeroglass-chip gel-aero-black"}, {"open": "++R*", "close": "++", "className": "gel-aeroorb-chip gel-aero-red"}, {"open": "++O*", "close": "++", "className": "gel-aeroorb-chip gel-aero-orange"}, {"open": "++GL*", "close": "++", "className": "gel-aeroorb-chip gel-aero-gold"}, {"open": "++Y*", "close": "++", "className": "gel-aeroorb-chip gel-aero-yellow"}, {"open": "++L*", "close": "++", "className": "gel-aeroorb-chip gel-aero-lime"}, {"open": "++G*", "close": "++", "className": "gel-aeroorb-chip gel-aero-green"}, {"open": "++TU*", "close": "++", "className": "gel-aeroorb-chip gel-aero-turquoise"}, {"open": "++T*", "close": "++", "className": "gel-aeroorb-chip gel-aero-teal"}, {"open": "++C*", "close": "++", "className": "gel-aeroorb-chip gel-aero-cyan"}, {"open": "++B*", "close": "++", "className": "gel-aeroorb-chip gel-aero-blue"}, {"open": "++PR*", "close": "++", "className": "gel-aeroorb-chip gel-aero-purple"}, {"open": "++PK*", "close": "++", "className": "gel-aeroorb-chip gel-aero-pink"}, {"open": "++SL*", "close": "++", "className": "gel-aeroorb-chip gel-aero-slate"}, {"open": "++W*", "close": "++", "className": "gel-aeroorb-chip gel-aero-white"}, {"open": "++FG*", "close": "++", "className": "gel-aeroorb-chip gel-aero-fog"}, {"open": "++BK*", "close": "++", "className": "gel-aeroorb-chip gel-aero-black"}, {"open": "++R^", "close": "++", "className": "gel-aeroglow-chip gel-aero-red"}, {"open": "++O^", "close": "++", "className": "gel-aeroglow-chip gel-aero-orange"}, {"open": "++GL^", "close": "++", "className": "gel-aeroglow-chip gel-aero-gold"}, {"open": "++Y^", "close": "++", "className": "gel-aeroglow-chip gel-aero-yellow"}, {"open": "++L^", "close": "++", "className": "gel-aeroglow-chip gel-aero-lime"}, {"open": "++G^", "close": "++", "className": "gel-aeroglow-chip gel-aero-green"}, {"open": "++TU^", "close": "++", "className": "gel-aeroglow-chip gel-aero-turquoise"}, {"open": "++T^", "close": "++", "className": "gel-aeroglow-chip gel-aero-teal"}, {"open": "++C^", "close": "++", "className": "gel-aeroglow-chip gel-aero-cyan"}, {"open": "++B^", "close": "++", "className": "gel-aeroglow-chip gel-aero-blue"}, {"open": "++PR^", "close": "++", "className": "gel-aeroglow-chip gel-aero-purple"}, {"open": "++PK^", "close": "++", "className": "gel-aeroglow-chip gel-aero-pink"}, {"open": "++SL^", "close": "++", "className": "gel-aeroglow-chip gel-aero-slate"}, {"open": "++W^", "close": "++", "className": "gel-aeroglow-chip gel-aero-white"}, {"open": "++FG^", "close": "++", "className": "gel-aeroglow-chip gel-aero-fog"}, {"open": "++BK^", "close": "++", "className": "gel-aeroglow-chip gel-aero-black"}, {"open": ";;R;", "close": ";;", "className": "gel-logo-chip gel-logo-red"}, {"open": ";;O;", "close": ";;", "className": "gel-logo-chip gel-logo-orange"}, {"open": ";;GL;", "close": ";;", "className": "gel-logo-chip gel-logo-gold"}, {"open": ";;Y;", "close": ";;", "className": "gel-logo-chip gel-logo-yellow"}, {"open": ";;L;", "close": ";;", "className": "gel-logo-chip gel-logo-lime"}, {"open": ";;G;", "close": ";;", "className": "gel-logo-chip gel-logo-green"}, {"open": ";;TU;", "close": ";;", "className": "gel-logo-chip gel-logo-turquoise"}, {"open": ";;T;", "close": ";;", "className": "gel-logo-chip gel-logo-teal"}, {"open": ";;C;", "close": ";;", "className": "gel-logo-chip gel-logo-cyan"}, {"open": ";;B;", "close": ";;", "className": "gel-logo-chip gel-logo-blue"}, {"open": ";;PR;", "close": ";;", "className": "gel-logo-chip gel-logo-purple"}, {"open": ";;PK;", "close": ";;", "className": "gel-logo-chip gel-logo-pink"}, {"open": ";;SL;", "close": ";;", "className": "gel-logo-chip gel-logo-slate"}, {"open": ";;W;", "close": ";;", "className": "gel-logo-chip gel-logo-white"}, {"open": ";;FG;", "close": ";;", "className": "gel-logo-chip gel-logo-fog"}, {"open": ";;BK;", "close": ";;", "className": "gel-logo-chip gel-logo-black"}, {"open": ";;R:", "close": ";;", "className": "gel-logoglass-chip gel-logo-red"}, {"open": ";;O:", "close": ";;", "className": "gel-logoglass-chip gel-logo-orange"}, {"open": ";;GL:", "close": ";;", "className": "gel-logoglass-chip gel-logo-gold"}, {"open": ";;Y:", "close": ";;", "className": "gel-logoglass-chip gel-logo-yellow"}, {"open": ";;L:", "close": ";;", "className": "gel-logoglass-chip gel-logo-lime"}, {"open": ";;G:", "close": ";;", "className": "gel-logoglass-chip gel-logo-green"}, {"open": ";;TU:", "close": ";;", "className": "gel-logoglass-chip gel-logo-turquoise"}, {"open": ";;T:", "close": ";;", "className": "gel-logoglass-chip gel-logo-teal"}, {"open": ";;C:", "close": ";;", "className": "gel-logoglass-chip gel-logo-cyan"}, {"open": ";;B:", "close": ";;", "className": "gel-logoglass-chip gel-logo-blue"}, {"open": ";;PR:", "close": ";;", "className": "gel-logoglass-chip gel-logo-purple"}, {"open": ";;PK:", "close": ";;", "className": "gel-logoglass-chip gel-logo-pink"}, {"open": ";;SL:", "close": ";;", "className": "gel-logoglass-chip gel-logo-slate"}, {"open": ";;W:", "close": ";;", "className": "gel-logoglass-chip gel-logo-white"}, {"open": ";;FG:", "close": ";;", "className": "gel-logoglass-chip gel-logo-fog"}, {"open": ";;BK:", "close": ";;", "className": "gel-logoglass-chip gel-logo-black"}, {"open": ";;R~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-red"}, {"open": ";;O~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-orange"}, {"open": ";;GL~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-gold"}, {"open": ";;Y~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-yellow"}, {"open": ";;L~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-lime"}, {"open": ";;G~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-green"}, {"open": ";;TU~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-turquoise"}, {"open": ";;T~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-teal"}, {"open": ";;C~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-cyan"}, {"open": ";;B~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-blue"}, {"open": ";;PR~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-purple"}, {"open": ";;PK~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-pink"}, {"open": ";;SL~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-slate"}, {"open": ";;W~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-white"}, {"open": ";;FG~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-fog"}, {"open": ";;BK~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-black"}, {"open": "^^R^", "close": "^^", "className": "gel-speech-chip gel-speech-red"}, {"open": "^^O^", "close": "^^", "className": "gel-speech-chip gel-speech-orange"}, {"open": "^^GL^", "close": "^^", "className": "gel-speech-chip gel-speech-gold"}, {"open": "^^Y^", "close": "^^", "className": "gel-speech-chip gel-speech-yellow"}, {"open": "^^L^", "close": "^^", "className": "gel-speech-chip gel-speech-lime"}, {"open": "^^G^", "close": "^^", "className": "gel-speech-chip gel-speech-green"}, {"open": "^^TU^", "close": "^^", "className": "gel-speech-chip gel-speech-turquoise"}, {"open": "^^T^", "close": "^^", "className": "gel-speech-chip gel-speech-teal"}, {"open": "^^C^", "close": "^^", "className": "gel-speech-chip gel-speech-cyan"}, {"open": "^^B^", "close": "^^", "className": "gel-speech-chip gel-speech-blue"}, {"open": "^^PR^", "close": "^^", "className": "gel-speech-chip gel-speech-purple"}, {"open": "^^PK^", "close": "^^", "className": "gel-speech-chip gel-speech-pink"}, {"open": "^^W^", "close": "^^", "className": "gel-speech-chip gel-speech-white"}, {"open": "^^FG^", "close": "^^", "className": "gel-speech-chip gel-speech-fog"}, {"open": "^^SL^", "close": "^^", "className": "gel-speech-chip gel-speech-slate"}, {"open": "^^BK^", "close": "^^", "className": "gel-speech-chip gel-speech-black"}, {"open": "=+Y+=", "close": "=+Y+=", "className": "gel-beacon-chip gel-beacon-y"}, {"open": "=+R+=", "close": "=+R+=", "className": "gel-beacon-chip gel-beacon-r"}, {"open": "=+G+=", "close": "=+G+=", "className": "gel-beacon-chip gel-beacon-g"}, {"open": "=+C+=", "close": "=+C+=", "className": "gel-beacon-chip gel-beacon-c"}, {"open": "=+B+=", "close": "=+B+=", "className": "gel-beacon-chip gel-beacon-b"}, {"open": "=+V+=", "close": "=+V+=", "className": "gel-beacon-chip gel-beacon-v"}, {"open": "=+P+=", "close": "=+P+=", "className": "gel-beacon-chip gel-beacon-p"}, {"open": "=+O+=", "close": "=+O+=", "className": "gel-beacon-chip gel-beacon-o"}, {"open": "=+MG+=", "close": "=+MG+=", "className": "gel-beacon-chip gel-beacon-mg"}, {"open": "=+LM+=", "close": "=+LM+=", "className": "gel-beacon-chip gel-beacon-lm"}, {"open": "=+AQ+=", "close": "=+AQ+=", "className": "gel-beacon-chip gel-beacon-aq"}, {"open": "=+SL+=", "close": "=+SL+=", "className": "gel-beacon-chip gel-beacon-sl"}, {"open": "!!R!", "close": "!!", "className": "gel-ticket-chip gel-ticket-red"}, {"open": "!!O!", "close": "!!", "className": "gel-ticket-chip gel-ticket-orange"}, {"open": "!!GL!", "close": "!!", "className": "gel-ticket-chip gel-ticket-gold"}, {"open": "!!Y!", "close": "!!", "className": "gel-ticket-chip gel-ticket-yellow"}, {"open": "!!L!", "close": "!!", "className": "gel-ticket-chip gel-ticket-lime"}, {"open": "!!G!", "close": "!!", "className": "gel-ticket-chip gel-ticket-green"}, {"open": "!!TU!", "close": "!!", "className": "gel-ticket-chip gel-ticket-turquoise"}, {"open": "!!T!", "close": "!!", "className": "gel-ticket-chip gel-ticket-teal"}, {"open": "!!C!", "close": "!!", "className": "gel-ticket-chip gel-ticket-cyan"}, {"open": "!!B!", "close": "!!", "className": "gel-ticket-chip gel-ticket-blue"}, {"open": "!!PR!", "close": "!!", "className": "gel-ticket-chip gel-ticket-purple"}, {"open": "!!PK!", "close": "!!", "className": "gel-ticket-chip gel-ticket-pink"}, {"open": "!!W!", "close": "!!", "className": "gel-ticket-chip gel-ticket-white"}, {"open": "!!FG!", "close": "!!", "className": "gel-ticket-chip gel-ticket-fog"}, {"open": "!!SL!", "close": "!!", "className": "gel-ticket-chip gel-ticket-slate"}, {"open": "!!BK!", "close": "!!", "className": "gel-ticket-chip gel-ticket-black"}, {"open": "??R?", "close": "??", "className": "gel-arrow-chip gel-arrow-red"}, {"open": "??O?", "close": "??", "className": "gel-arrow-chip gel-arrow-orange"}, {"open": "??GL?", "close": "??", "className": "gel-arrow-chip gel-arrow-gold"}, {"open": "??Y?", "close": "??", "className": "gel-arrow-chip gel-arrow-yellow"}, {"open": "??L?", "close": "??", "className": "gel-arrow-chip gel-arrow-lime"}, {"open": "??G?", "close": "??", "className": "gel-arrow-chip gel-arrow-green"}, {"open": "??TU?", "close": "??", "className": "gel-arrow-chip gel-arrow-turquoise"}, {"open": "??T?", "close": "??", "className": "gel-arrow-chip gel-arrow-teal"}, {"open": "??C?", "close": "??", "className": "gel-arrow-chip gel-arrow-cyan"}, {"open": "??B?", "close": "??", "className": "gel-arrow-chip gel-arrow-blue"}, {"open": "??PR?", "close": "??", "className": "gel-arrow-chip gel-arrow-purple"}, {"open": "??PK?", "close": "??", "className": "gel-arrow-chip gel-arrow-pink"}, {"open": "??W?", "close": "??", "className": "gel-arrow-chip gel-arrow-white"}, {"open": "??FG?", "close": "??", "className": "gel-arrow-chip gel-arrow-fog"}, {"open": "??SL?", "close": "??", "className": "gel-arrow-chip gel-arrow-slate"}, {"open": "??BK?", "close": "??", "className": "gel-arrow-chip gel-arrow-black"}, {"open": ",,R,", "close": ",,", "className": "gel-dogear-chip gel-dogear-red"}, {"open": ",,O,", "close": ",,", "className": "gel-dogear-chip gel-dogear-orange"}, {"open": ",,GL,", "close": ",,", "className": "gel-dogear-chip gel-dogear-gold"}, {"open": ",,Y,", "close": ",,", "className": "gel-dogear-chip gel-dogear-yellow"}, {"open": ",,L,", "close": ",,", "className": "gel-dogear-chip gel-dogear-lime"}, {"open": ",,G,", "close": ",,", "className": "gel-dogear-chip gel-dogear-green"}, {"open": ",,TU,", "close": ",,", "className": "gel-dogear-chip gel-dogear-turquoise"}, {"open": ",,T,", "close": ",,", "className": "gel-dogear-chip gel-dogear-teal"}, {"open": ",,C,", "close": ",,", "className": "gel-dogear-chip gel-dogear-cyan"}, {"open": ",,B,", "close": ",,", "className": "gel-dogear-chip gel-dogear-blue"}, {"open": ",,PR,", "close": ",,", "className": "gel-dogear-chip gel-dogear-purple"}, {"open": ",,PK,", "close": ",,", "className": "gel-dogear-chip gel-dogear-pink"}, {"open": ",,W,", "close": ",,", "className": "gel-dogear-chip gel-dogear-white"}, {"open": ",,FG,", "close": ",,", "className": "gel-dogear-chip gel-dogear-fog"}, {"open": ",,SL,", "close": ",,", "className": "gel-dogear-chip gel-dogear-slate"}, {"open": ",,BK,", "close": ",,", "className": "gel-dogear-chip gel-dogear-black"}, {"open": "__R_", "close": "__", "className": "gel-keycap-chip gel-keycap-red"}, {"open": "__O_", "close": "__", "className": "gel-keycap-chip gel-keycap-orange"}, {"open": "__GL_", "close": "__", "className": "gel-keycap-chip gel-keycap-gold"}, {"open": "__Y_", "close": "__", "className": "gel-keycap-chip gel-keycap-yellow"}, {"open": "__L_", "close": "__", "className": "gel-keycap-chip gel-keycap-lime"}, {"open": "__G_", "close": "__", "className": "gel-keycap-chip gel-keycap-green"}, {"open": "__TU_", "close": "__", "className": "gel-keycap-chip gel-keycap-turquoise"}, {"open": "__T_", "close": "__", "className": "gel-keycap-chip gel-keycap-teal"}, {"open": "__C_", "close": "__", "className": "gel-keycap-chip gel-keycap-cyan"}, {"open": "__B_", "close": "__", "className": "gel-keycap-chip gel-keycap-blue"}, {"open": "__PR_", "close": "__", "className": "gel-keycap-chip gel-keycap-purple"}, {"open": "__PK_", "close": "__", "className": "gel-keycap-chip gel-keycap-pink"}, {"open": "__W_", "close": "__", "className": "gel-keycap-chip gel-keycap-white"}, {"open": "__FG_", "close": "__", "className": "gel-keycap-chip gel-keycap-fog"}, {"open": "__SL_", "close": "__", "className": "gel-keycap-chip gel-keycap-slate"}, {"open": "__BK_", "close": "__", "className": "gel-keycap-chip gel-keycap-black"}, {"open": "#%R%", "close": "%", "className": "gel-flag-chip gel-flag-red"}, {"open": "#%O%", "close": "%", "className": "gel-flag-chip gel-flag-orange"}, {"open": "#%GL%", "close": "%", "className": "gel-flag-chip gel-flag-gold"}, {"open": "#%Y%", "close": "%", "className": "gel-flag-chip gel-flag-yellow"}, {"open": "#%L%", "close": "%", "className": "gel-flag-chip gel-flag-lime"}, {"open": "#%G%", "close": "%", "className": "gel-flag-chip gel-flag-green"}, {"open": "#%TU%", "close": "%", "className": "gel-flag-chip gel-flag-turquoise"}, {"open": "#%T%", "close": "%", "className": "gel-flag-chip gel-flag-teal"}, {"open": "#%C%", "close": "%", "className": "gel-flag-chip gel-flag-cyan"}, {"open": "#%B%", "close": "%", "className": "gel-flag-chip gel-flag-blue"}, {"open": "#%PR%", "close": "%", "className": "gel-flag-chip gel-flag-purple"}, {"open": "#%PK%", "close": "%", "className": "gel-flag-chip gel-flag-pink"}, {"open": "#%W%", "close": "%", "className": "gel-flag-chip gel-flag-white"}, {"open": "#%FG%", "close": "%", "className": "gel-flag-chip gel-flag-fog"}, {"open": "#%SL%", "close": "%", "className": "gel-flag-chip gel-flag-slate"}, {"open": "#%BK%", "close": "%", "className": "gel-flag-chip gel-flag-black"}, {"open": "%C%", "close": "%", "className": "gel-pill-chip gel-pill-cyan"}, {"open": "%O%", "close": "%", "className": "gel-pill-chip gel-pill-orange"}, {"open": "%G%", "close": "%", "className": "gel-pill-chip gel-pill-green"}, {"open": "%R%", "close": "%", "className": "gel-pill-chip gel-pill-red"}, {"open": "%PR%", "close": "%", "className": "gel-pill-chip gel-pill-purple"}, {"open": "%PK%", "close": "%", "className": "gel-pill-chip gel-pill-pink"}, {"open": "%Y%", "close": "%", "className": "gel-pill-chip gel-pill-yellow"}, {"open": "%B%", "close": "%", "className": "gel-pill-chip gel-pill-blue"}, {"open": "%L%", "close": "%", "className": "gel-pill-chip gel-pill-lime"}, {"open": "%T%", "close": "%", "className": "gel-pill-chip gel-pill-teal"}, {"open": "%GL%", "close": "%", "className": "gel-pill-chip gel-pill-gold"}, {"open": "%SL%", "close": "%", "className": "gel-pill-chip gel-pill-slate"}, {"open": "%W%", "close": "%", "className": "gel-pill-chip gel-pill-white"}, {"open": "%BK%", "close": "%", "className": "gel-pill-chip gel-pill-black"}, {"open": "%FG%", "close": "%", "className": "gel-pill-chip gel-pill-fog"}, {"open": "%TU%", "close": "%", "className": "gel-pill-chip gel-pill-turquoise"}, {"open": "~WD~", "close": "~WD~", "className": "gel-chip-waterdrop"}, {"open": "~SF~", "close": "~SF~", "className": "gel-chip-solarflare"}, {"open": "~AW~", "close": "~AW~", "className": "gel-chip-aurorawave"}, {"open": "~FN~", "close": "~FN~", "className": "applet-foldout-tab", "isFoldout": True}, {"open": "~TS~", "close": "~TS~", "className": "applet-aqua-switch", "isToggle": True}, {"open": "~SM~", "close": "~SM~", "className": "applet-glass-stamp"}, {"open": "~TB~", "close": "~TB~", "className": "applet-state-button state-green", "isStateToggle": True}, {"open": "~VD~", "close": "~VD~", "className": "applet-volume-dial", "isVolumeDial": True}, {"open": "~BC~", "close": "~BC~", "className": "applet-battery-cell", "isBatteryCell": True}, {"open": "~CD~", "close": "~CD~", "className": "applet-calendar-desk", "isCalendarDesk": True}, {"open": "~SR~", "close": "~SR~", "className": "applet-star-rating", "isStarRating": True}, {"open": "~CC~", "close": "~CC~", "className": "applet-counter-badge", "isCounterBadge": True}, {"open": "~LK~", "close": "~LK~", "className": "applet-security-latch", "isSecurityLatch": True}, {"open": "~PR~", "close": "~PR~", "className": "applet-playback-ribbon", "isPlaybackRibbon": True}, {"open": "~CR~", "close": "~CR~", "className": "applet-cpu-gauge", "isCpuGauge": True}, {"open": "~SI~", "close": "~SI~", "className": "applet-stepper-mesh", "isStepperMesh": True}, {"open": "~MP~", "close": "~MP~", "className": "effect-mercury-pearl"}, {"open": "~PG~", "close": "~PG~", "className": "effect-prism-refract"}, {"open": "~CB~", "close": "~CB~", "className": "effect-screen-cavity"}, {"open": "~SR~", "close": "~SR~", "className": "effect-sunlight-ray"}, {"open": "~OA~", "close": "~OA~", "className": "effect-abyssal-plate"}, {"open": "~MM~", "close": "~MM~", "className": "effect-metallic-mesh"}, {"open": "~FE~", "close": "~FE~", "className": "effect-fluid-expand"}, {"open": "~MR~", "close": "~MR~", "className": "effect-metric-cavity"}, {"open": "~PO~", "close": "~PO~", "className": "effect-pearl-orb"}, {"open": "~LF~", "close": "~LF~", "className": "effect-lens-flare"}, {"open": "~DS~", "close": "~DS~", "className": "effect-drop-shadow-window"}, {"open": "~GL~", "close": "~GL~", "className": "effect-glow-tube"}, {"open": "~HB~", "close": "~HB~", "className": "effect-hardware-bevel"}, {"open": "~IS~", "close": "~IS~", "className": "effect-screen-segment"}, {"open": "~GC~", "close": "~GC~", "className": "effect-gel-capsule"}, {"open": "~KO~", "close": "~KO~", "className": "effect-fluid-orbit"}, {"open": "~XG~", "close": "~XG~", "className": "effect-xray-glass"}, {"open": "~ORB~", "close": "~ORB~", "className": "applet-hydro-orb orb-blue", "isHydroOrb": True}, {"open": "~WL~", "close": "~WL~", "className": "effect-waveform-line"}, {"open": "~PM~", "close": "~PM~", "className": "effect-plasma-gel"}, {"open": "~SLS~", "close": "~SLS~", "className": "applet-lock-slider", "isLockSlider": True}, {"open": "~VM~", "close": "~VM~", "className": "applet-gadget-clock", "isGadclock": True}, {"open": "~WB~", "close": "~WB~", "className": "effect-water-bubble"}, {"open": "~GLO~", "close": "~GLO~", "className": "effect-glow-tracer"}, {"open": "~MT~", "close": "~MT~", "className": "applet-metal-trigger", "isMetalTrigger": True}, {"open": "~IC~", "close": "~IC~", "className": "applet-inset-check", "isInsetCheck": True}, {"open": "~ST~", "close": "~ST~", "className": "effect-shimmer-title"}, {"open": "~WD-Y~", "close": "~", "className": "droplet-amber"}, {"open": "~WD-R~", "close": "~", "className": "droplet-crimson"}, {"open": "~WD-PK~", "close": "~", "className": "droplet-fuchsia"}, {"open": "~WD-PR~", "close": "~", "className": "droplet-amethyst"}, {"open": "~WD-O~", "close": "~", "className": "droplet-tangerine"}, {"open": "~WD-SL~", "close": "~", "className": "droplet-slate"}, {"open": "~FUNC~", "close": "~FUNC~", "className": "dev-chip-function"}, {"open": "~VAR~", "close": "~VAR~", "className": "dev-chip-variable"}, {"open": "~HEX~", "close": "~HEX~", "className": "dev-chip-hex", "isHexSwatch": True}, {"open": "~STR~", "close": "~STR~", "className": "dev-chip-string"}, {"open": "~RS~", "close": "~RS~", "className": "av-chip-radar-sweep"}, {"open": "~HD~", "close": "~HD~", "className": "av-chip-heading"}, {"open": "~AL~", "close": "~AL~", "className": "av-chip-altimeter"}, {"open": "~SG~", "close": "~SG~", "className": "av-chip-signal", "isSignalNode": True}, {"open": "~PP-C~", "close": "~", "className": "megachip-plasma plasma-cyan"}, {"open": "~PP-O~", "close": "~", "className": "megachip-plasma plasma-orange"}, {"open": "~PP-R~", "close": "~", "className": "megachip-plasma plasma-crimson"}, {"open": "~PP-L~", "close": "~", "className": "megachip-plasma plasma-lime"}, {"open": "~GB-B~", "close": "~", "className": "megachip-glass-bracket bracket-blue"}, {"open": "~GB-PR~", "close": "~", "className": "megachip-glass-bracket bracket-amethyst"}, {"open": "~GB-PK~", "close": "~", "className": "megachip-glass-bracket bracket-fuchsia"}, {"open": "~GB-Y~", "close": "~", "className": "megachip-glass-bracket bracket-amber"}, {"open": "~CN-SL~", "close": "~", "className": "megachip-circuit-node circuit-slate", "isCircuitNode": True}, {"open": "~CN-T~", "close": "~", "className": "megachip-circuit-node circuit-teal", "isCircuitNode": True}, {"open": "~CN-GL~", "close": "~", "className": "megachip-circuit-node circuit-gold", "isCircuitNode": True}, {"open": "~CN-R~", "close": "~", "className": "megachip-circuit-node circuit-ruby", "isCircuitNode": True}, {"open": "~DR~", "close": "~DR~", "className": "jr-chip-date-plate"}, {"open": "~MD~", "close": "~MD~", "className": "jr-chip-mood"}, {"open": "~VO~", "close": "~VO~", "className": "jr-chip-voice-tag", "isVoiceTag": True}, {"open": "~WX~", "close": "~WX~", "className": "jr-chip-weather"}, {"open": "~WS~", "close": "~WS~", "className": "jr-chip-wax-stamp", "isWaxStamp": True}, {"open": "~B-B~", "close": "~", "className": "aero-glass-badge-chip badge-frame-sky"}, {"open": "~B-G~", "close": "~", "className": "aero-glass-badge-chip badge-frame-emerald"}, {"open": "~B-O~", "close": "~", "className": "aero-glass-badge-chip badge-frame-orange"}, {"open": "~B-R~", "close": "~", "className": "aero-glass-badge-chip badge-frame-crimson"}, {"open": "~B-PR~", "close": "~", "className": "aero-glass-badge-chip badge-frame-amethyst"}, {"open": "~B-Y~", "close": "~", "className": "aero-glass-badge-chip badge-frame-gold"}, {"open": "~TL~", "close": "~TL~", "className": "effect-tinted-lens"}, {"open": "~NO~", "close": "~NO~", "className": "applet-neon-node node-cyan", "isNeonNode": True}, {"open": "~SL~", "close": "~SL~", "className": "effect-audio-stream-loop"}, {"open": "~BG~", "close": "~BG~", "className": "effect-biogel-capsule"}, {"open": "~LS~", "close": "~LS~", "className": "applet-latch-toggle", "isLatchToggle": True}, {"open": "~TIM~", "close": "~TIM~", "className": "applet-gadget-system-clock", "isSystemGadclock": True}, {"open": "~FT~", "close": "~FT~", "className": "jr-folder-tab"}, {"open": "~PT~", "close": "~PT~", "className": "jr-progress-capsule", "isProgCapsule": True}, {"open": "~MC~", "close": "~MC~", "className": "jr-digital-counter"}, {"open": "~RD~", "close": "~RD~", "className": "jr-dot-matrix", "isDotMatrix": True}, {"open": "~LL~", "close": "~ST~", "className": "jr-latch-lock", "isLatchLock": True}, {"open": "~WR~", "close": "~WR~", "className": "effect-neon-ribbon"}, {"open": "~DH-B~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-sky", "isMultiDuplex": True}, {"open": "~DH-G~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-emerald", "isMultiDuplex": True}, {"open": "~DH-O~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-orange", "isMultiDuplex": True}, {"open": "~DH-PR~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-amethyst", "isMultiDuplex": True}, {"open": "~SH-B~", "close": "~", "className": "gel-chip-swayed swayed-sky"}, {"open": "~SH-G~", "close": "~", "className": "gel-chip-swayed swayed-emerald"}, {"open": "~SH-O~", "close": "~", "className": "gel-chip-swayed swayed-orange"}, {"open": "~SH-PR~", "close": "~", "className": "gel-chip-swayed swayed-amethyst"}, {"open": "~PH-B~", "close": "~", "className": "gel-chip-pill-variant pill-sky"}, {"open": "~PH-G~", "close": "~", "className": "gel-chip-pill-variant pill-emerald"}, {"open": "~PH-O~", "close": "~", "className": "gel-chip-pill-variant pill-orange"}, {"open": "~PH-PR~", "close": "~", "className": "gel-chip-pill-variant pill-amethyst"}, {"open": "~PC-Y~", "close": "~", "className": "gel-chip-pastel pastel-yellow"}, {"open": "~PC-B~", "close": "~", "className": "gel-chip-pastel pastel-blue"}, {"open": "~PC-G~", "close": "~", "className": "gel-chip-pastel pastel-green"}, {"open": "~PC-PK~", "close": "~", "className": "gel-chip-pastel pastel-pink"}, {"open": "~PC-PR~", "close": "~", "className": "gel-chip-pastel pastel-purple"}, {"open": "~PC-O~", "close": "~", "className": "gel-chip-pastel pastel-orange"}, {"open": "~DR-O~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-tangerine"}, {"open": "~DR-Y~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-citrus"}, {"open": "~DR-G~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-emerald"}, {"open": "~DR-B~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-sapphire"}, {"open": "~DR-PR~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-amethyst"}, {"open": "~DR-PK~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-fuchsia"}, {"open": "~DR-R~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-crimson"}, {"open": "~DR-SL~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-slate"}, {"open": "~H1~", "close": "~H1~", "className": "header-1"}, {"open": "~H2~", "close": "~H2~", "className": "header-2"}, {"open": "~H3~", "close": "~H3~", "className": "header-3"}, {"open": "~BQ~", "close": "~BQ~", "className": "blockquote-list"}, {"open": "~BUL~", "close": "~BUL~", "className": "bulleted-list"}, {"open": "~MH~", "close": "~MH~", "className": "mega-header"}]
         # inside an unfinished ::block{...} the tags wait: the whole block (tags and all) is made at its closing }
-        if regex("^\\s*::[a-z]+\\{[^}]*$", "").test(currentLineText):
+        if regex(r"^\s*::[a-z]+\{[^}]*$", "").test(currentLineText):
             return
         for def_ in definitions:
             let openIdx = currentLineText.indexOf(def_.open)
-            if openIdx == (-1):
+            if openIdx == -1:
                 continue
             # a #R#chip# waits while you type the second #, the _ or the ~ of a gel highlight (#R#text## #_ #~)!
-            if (def_.close == "#") and (((e.key == "#") or (e.key == "_")) or (e.key == "~")):
+            if def_.close == "#" and (e.key == "#" or e.key == "_" or e.key == "~"):
                 continue
             let closeIdx = currentLineText.indexOf(def_.close, openIdx + def_.open.length)
-            if closeIdx == (-1):
+            if closeIdx == -1:
                 continue
             # a gel highlight ends at ITS nearest ## / #_ / #~ / #= / #] / #- (no # inside), never at a later highlight's ending!
-            if (def_.tagName == "mark") and (currentLineText.slice(openIdx + def_.open.length, closeIdx).indexOf("#") != (-1)):
+            if def_.tagName == "mark" and currentLineText.slice(openIdx + def_.open.length, closeIdx).indexOf("#") != -1:
                 continue
-            if closeIdx == (openIdx + def_.open.length):
+            if closeIdx == openIdx + def_.open.length:
                 continue
             # nothing inside yet (like the ** of **bold**): keep typing!
             # Match established across your text nodes. Intercept standard input dump
@@ -1715,8 +802,8 @@ if canvas:
             # (a non-breaking space: a plain one at the end of the line collapses, and the caret slips back inside the chip!)
             # (the words after the caret stay where they were: they used to vanish when you formatted mid-line!)
             # (the key you pressed still counts: Space adds a space, a letter is typed, Enter starts a new paragraph just below)
-            const typedText = " " if (e.key == " ") else (e.key if (e.key and (e.key.length == 1)) else "")
-            const trailingText = (afterText + typedText) + rawNodeTextValue.substring(currentCaretOffset)
+            const typedText = " " if e.key == " " else (e.key if e.key and e.key.length == 1 else "")
+            const trailingText = afterText + typedText + rawNodeTextValue.substring(currentCaretOffset)
             const trailingNode = document.createTextNode(trailingText)
             newNode.parentNode.insertBefore(trailingNode, newNode.nextSibling)
             const newRange = document.createRange()
@@ -1731,18 +818,18 @@ if canvas:
                 except Exception as err:
                     pass
             if def_.isFoldout:
-                def _cbke4u_13():
+                def on_click_6():
                     playAeroClickSound(500, 0.15)
-                newNode.addEventListener("click", _cbke4u_13)
+                newNode.addEventListener("click", on_click_6)
             if def_.isToggle:
                 newNode.innerHTML = f"<span>{targetText}</span><div class=\"switch-pill\"></div>"
-                def _cbke4u_14():
+                def on_click_7():
                     playAeroClickSound(650, 0.08)
                     newNode.classList.toggle("turned-on")
-                newNode.addEventListener("click", _cbke4u_14)
+                newNode.addEventListener("click", on_click_7)
             if def_.isStateToggle:
                 newNode.innerText = targetText
-                def _cbke4u_15():
+                def on_click_8():
                     # Determine which color tone direction to play based on active states
                     if newNode.classList.contains("state-green"):
                         playAeroClickSound(400, 0.12)
@@ -1754,66 +841,64 @@ if canvas:
                         # Higher responsive click tone
                         newNode.classList.remove("state-red")
                         newNode.classList.add("state-green")
-                newNode.addEventListener("click", _cbke4u_15)
+                newNode.addEventListener("click", on_click_8)
             if def_.isVolumeDial:
                 newNode.innerHTML = f"<span>{targetText}: 0%</span><div class=\"dial-knob\"></div>"
                 let level = 0
-                def _cbke4u_16():
+                def on_click_9():
                     level = (level + 25) % 125
                     # Loop steps: 0% -> 25% -> 50% -> 75% -> 100%
                     newNode.querySelector("span").innerText = f"{targetText}: {level}%"
-                    newNode.querySelector(".dial-knob").style.transform = f"rotate({(level / 100) * 270}deg)"
-                    playAeroClickSound(400 + (level * 2), 0.08)
-                newNode.addEventListener("click", _cbke4u_16)
+                    newNode.querySelector(".dial-knob").style.transform = f"rotate({level / 100 * 270}deg)"
+                    playAeroClickSound(400 + level * 2, 0.08)
+                newNode.addEventListener("click", on_click_9)
             if def_.isBatteryCell:
                 newNode.innerHTML = f"<span>{targetText}</span><div class=\"battery-juice-grid\"><div class=\"juice-block\"></div><div class=\"juice-block\"></div><div class=\"juice-block\"></div></div>"
                 let capacity = 3
-                def _cbke4u_17():
-                    capacity = 3 if (capacity == 0) else (capacity - 1)
-                    playAeroClickSound(300 + (capacity * 100), 0.1)
+                def on_click_10():
+                    capacity = 3 if capacity == 0 else capacity - 1
+                    playAeroClickSound(300 + capacity * 100, 0.1)
                     blocks = newNode.querySelectorAll(".juice-block")
-                    @arrow
-                    def _cbke4u_18(block, idx):
+                    def each_block(block, idx):
                         if idx < capacity:
                             block.classList.remove("drain")
                         else:
                             block.classList.add("drain")
-                    blocks.forEach(_cbke4u_18)
-                newNode.addEventListener("click", _cbke4u_17)
+                    blocks.forEach(each_block)
+                newNode.addEventListener("click", on_click_10)
             if def_.isCalendarDesk:
                 const now = new Date()
                 const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
                 newNode.innerHTML = f"<div class=\"cal-deck-top\">{months[now.getMonth()]}</div><div class=\"cal-deck-body\">{now.getDate()}</div>"
-                def _cbke4u_19():
+                def on_click_11():
                     playAeroClickSound(700, 0.05)
-                newNode.addEventListener("click", _cbke4u_19)
+                newNode.addEventListener("click", on_click_11)
             if def_.isStarRating:
                 newNode.innerHTML = f"<span style=\"margin-right:6px;\">{targetText}</span><span class=\"rating-star-node\">★</span><span class=\"rating-star-node\">★</span><span class=\"rating-star-node\">★</span>"
                 let rating = 0
-                def _cbke4u_20(e):
+                def on_click_12(e):
                     rating = (rating + 1) % 4
-                    playAeroClickSound(600 + (rating * 50), 0.06)
+                    playAeroClickSound(600 + rating * 50, 0.06)
                     stars = newNode.querySelectorAll(".rating-star-node")
-                    @arrow
-                    def _cbke4u_21(star, idx):
+                    def each_star(star, idx):
                         if idx < rating:
                             star.classList.add("star-glow")
                         else:
                             star.classList.remove("star-glow")
-                    stars.forEach(_cbke4u_21)
-                newNode.addEventListener("click", _cbke4u_20)
+                    stars.forEach(each_star)
+                newNode.addEventListener("click", on_click_12)
             if def_.isCounterBadge:
                 let count = 0
                 newNode.innerHTML = f"<span>{targetText}</span><div class=\"badge-count-orb\">{count}</div>"
-                def _cbke4u_22():
+                def on_click_13():
                     count += 1
                     playAeroClickSound(800, 0.05)
                     newNode.querySelector(".badge-count-orb").innerText = count
-                newNode.addEventListener("click", _cbke4u_22)
+                newNode.addEventListener("click", on_click_13)
             if def_.isSecurityLatch:
                 newNode.innerHTML = f"<span class=\"latch-icon-frame\">🔒</span> <span>{targetText}: LOCKED</span>"
                 let locked = True
-                def _cbke4u_23():
+                def on_click_14():
                     locked = not locked
                     if not locked:
                         playAeroClickSound(900, 0.15)
@@ -1827,12 +912,12 @@ if canvas:
                         newNode.classList.remove("latch-unlocked")
                         newNode.querySelector(".latch-icon-frame").innerText = "🔒"
                         newNode.querySelector("span:not(.latch-icon-frame)").innerText = f"{targetText}: LOCKED"
-                newNode.addEventListener("click", _cbke4u_23)
+                newNode.addEventListener("click", on_click_14)
             if def_.isPlaybackRibbon:
                 newNode.innerHTML = f"<span>{targetText}</span><div class=\"playback-track-bar\"><div class=\"playback-fill-fluid\"></div></div>"
                 let activeInterval = None
                 let percent = 0
-                def _cbke4u_24():
+                def on_click_15():
                     if activeInterval:
                         clearInterval(activeInterval)
                         activeInterval = None
@@ -1841,35 +926,34 @@ if canvas:
                     else:
                         playAeroClickSound(600, 0.05)
                         # Play tone
-                        @arrow
-                        def _cbke4u_25():
-                            percent = 0 if (percent >= 100) else (percent + 2)
+                        def every_2():
+                            percent = 0 if percent >= 100 else percent + 2
                             newNode.querySelector(".playback-fill-fluid").style.width = percent + "%"
-                        activeInterval = setInterval(_cbke4u_25, 100)
-                newNode.addEventListener("click", _cbke4u_24)
+                        activeInterval = setInterval(every_2, 100)
+                newNode.addEventListener("click", on_click_15)
             if def_.isCpuGauge:
                 newNode.innerHTML = "<div class=\"gauge-needle-vector\"></div>"
                 let angles = [-90, -45, 0, 45, 90]
                 let step = 0
-                def _cbke4u_26():
+                def on_click_16():
                     step = (step + 1) % angles.length
-                    playAeroClickSound(500 + (step * 80), 0.06)
+                    playAeroClickSound(500 + step * 80, 0.06)
                     newNode.querySelector(".gauge-needle-vector").style.transform = f"rotate({angles[step]}deg)"
-                newNode.addEventListener("click", _cbke4u_26)
+                newNode.addEventListener("click", on_click_16)
             if def_.isStepperMesh:
                 let val = 1
                 newNode.innerHTML = f"<span>{targetText}: {val}</span><div class=\"stepper-arrow-box\">▲<br>▼</div>"
-                def _cbke4u_27(e):
+                def on_click_17(e):
                     val += 1
                     playAeroClickSound(750, 0.04)
                     newNode.querySelector("span").innerText = f"{targetText}: {val}"
-                newNode.addEventListener("click", _cbke4u_27)
+                newNode.addEventListener("click", on_click_17)
             # --- Attach Aero Expansion Block 3 Interaction Logic ---
             if def_.isHydroOrb:
-                newNode.innerHTML = ("<div class=\"hydro-sphere\"></div> <span>" + targetText) + ": SAFE</span>"
+                newNode.innerHTML = "<div class=\"hydro-sphere\"></div> <span>" + targetText + ": SAFE</span>"
                 let state = 0
                 # 0 = Blue, 1 = Yellow, 2 = Red
-                def _cbke4u_28():
+                def on_click_18():
                     state = (state + 1) % 3
                     newNode.className = "applet-hydro-orb"
                     # Reset classes
@@ -1885,11 +969,11 @@ if canvas:
                         playAeroClickSound(350, 0.12)
                         newNode.classList.add("orb-red")
                         newNode.querySelector("span").innerText = targetText + ": CRIT"
-                newNode.addEventListener("click", _cbke4u_28)
+                newNode.addEventListener("click", on_click_18)
             if def_.isLockSlider:
-                newNode.innerHTML = ("<span>" + targetText) + "</span><div class=\"slider-chassis\"><div class=\"slider-handle-metal\"></div></div>"
+                newNode.innerHTML = "<span>" + targetText + "</span><div class=\"slider-chassis\"><div class=\"slider-handle-metal\"></div></div>"
                 let open = False
-                def _cbke4u_29():
+                def on_click_19():
                     open = not open
                     if open:
                         playAeroClickSound(850, 0.1)
@@ -1897,23 +981,22 @@ if canvas:
                     else:
                         playAeroClickSound(400, 0.08)
                         newNode.classList.remove("unlocked-state")
-                newNode.addEventListener("click", _cbke4u_29)
+                newNode.addEventListener("click", on_click_19)
             if def_.isGadclock:
                 newNode.innerHTML = "<div class=\"clock-hand-vector\"></div>"
-                @arrow
-                def _cbke4u_30():
+                def every_3():
                     const now = new Date()
                     secondsAngle = now.getSeconds() * 6
                     # 360 degrees / 60 seconds
                     hand = newNode.querySelector(".clock-hand-vector")
                     if hand:
                         hand.style.transform = f"rotate({secondsAngle}deg)"
-                setInterval(_cbke4u_30, 1000)
+                setInterval(every_3, 1000)
             # --- Attach Aero Expansion Block 4 Interaction Logic ---
             if def_.isMetalTrigger:
                 newNode.innerHTML = f"<span>▶ {targetText}</span>"
                 let playing = False
-                def _cbke4u_31():
+                def on_click_20():
                     playing = not playing
                     playAeroClickSound(650 if playing else 450, 0.08)
                     newNode.className = "applet-metal-trigger"
@@ -1922,25 +1005,25 @@ if canvas:
                         newNode.querySelector("span").innerText = f"■ {targetText}"
                     else:
                         newNode.querySelector("span").innerText = f"▶ {targetText}"
-                newNode.addEventListener("click", _cbke4u_31)
+                newNode.addEventListener("click", on_click_20)
             if def_.isInsetCheck:
-                newNode.innerHTML = ("<div class=\"check-cavity-box\"></div> <span>" + targetText) + "</span>"
-                def _cbke4u_32():
+                newNode.innerHTML = "<div class=\"check-cavity-box\"></div> <span>" + targetText + "</span>"
+                def on_click_21():
                     playAeroClickSound(600, 0.05)
                     newNode.classList.toggle("box-checked")
-                newNode.addEventListener("click", _cbke4u_32)
+                newNode.addEventListener("click", on_click_21)
             # --- Attach Code Matrix Swatch Interaction Logic ---
             if def_.isHexSwatch:
                 newNode.innerHTML = f"<div class=\"hex-color-orb\" style=\"background-color: {targetText};\"></div> <span>{targetText}</span>"
-                def _cbke4u_33():
+                def on_click_22():
                     playAeroClickSound(750, 0.05)
                     newNode.classList.toggle("swatch-active")
-                newNode.addEventListener("click", _cbke4u_33)
+                newNode.addEventListener("click", on_click_22)
             # --- Attach Cockpit Telemetry Interaction Logic ---
             if def_.isSignalNode:
-                newNode.innerHTML = ("<div class=\"signal-ping-orb\"></div> <span>" + targetText) + ": CONNECTED</span>"
+                newNode.innerHTML = "<div class=\"signal-ping-orb\"></div> <span>" + targetText + ": CONNECTED</span>"
                 let connected = True
-                def _cbke4u_34():
+                def on_click_23():
                     connected = not connected
                     if connected:
                         playAeroClickSound(800, 0.05)
@@ -1952,34 +1035,34 @@ if canvas:
                         # Warning thud
                         newNode.classList.add("sig-disconnect")
                         newNode.querySelector("span").innerText = targetText + ": DISCONNECT"
-                newNode.addEventListener("click", _cbke4u_34)
+                newNode.addEventListener("click", on_click_23)
             # --- Attach Circuit Node Internal Infrastructure Logic ---
             if def_.isCircuitNode:
-                newNode.innerHTML = ("<div class=\"node-dot\"></div> <span>" + targetText) + "</span>"
-                def _cbke4u_35():
+                newNode.innerHTML = "<div class=\"node-dot\"></div> <span>" + targetText + "</span>"
+                def on_click_24():
                     playAeroClickSound(750, 0.05)
-                newNode.addEventListener("click", _cbke4u_35)
+                newNode.addEventListener("click", on_click_24)
             # --- Attach Journal Theme Interaction Logic ---
             if def_.isVoiceTag:
                 newNode.innerHTML = f"<span>🔊 PLAY DICTATION: {targetText}</span>"
                 let playing = False
-                def _cbke4u_36():
+                def on_click_25():
                     playing = not playing
                     playAeroClickSound(500 if playing else 350, 0.2)
                     # Simulated playback note
                     newNode.querySelector("span").innerText = f"⏳ PLAYING: {targetText}" if playing else f"🔊 PLAY DICTATION: {targetText}"
-                newNode.addEventListener("click", _cbke4u_36)
+                newNode.addEventListener("click", on_click_25)
             if def_.isWaxStamp:
                 newNode.innerText = targetText
-                def _cbke4u_37():
+                def on_click_26():
                     playAeroClickSound(250, 0.15)
-                newNode.addEventListener("click", _cbke4u_37)
+                newNode.addEventListener("click", on_click_26)
             # --- Attach Aero Expansion Block 11 Interaction Logic ---
             if def_.isNeonNode:
-                newNode.innerHTML = ("<div class=\"neon-node-sphere\"></div> <span>" + targetText) + ": INFO</span>"
+                newNode.innerHTML = "<div class=\"neon-node-sphere\"></div> <span>" + targetText + ": INFO</span>"
                 let cycleState = 0
                 # 0 = Cyan, 1 = Yellow, 2 = Pink
-                def _cbke4u_38():
+                def on_click_27():
                     cycleState = (cycleState + 1) % 3
                     newNode.className = "applet-neon-node"
                     # Purge styles
@@ -1995,92 +1078,90 @@ if canvas:
                         playAeroClickSound(350, 0.12)
                         newNode.classList.add("node-pink")
                         newNode.querySelector("span").innerText = targetText + ": ALERT"
-                newNode.addEventListener("click", _cbke4u_38)
+                newNode.addEventListener("click", on_click_27)
             if def_.isLatchToggle:
-                newNode.innerHTML = ("<span>" + targetText) + "</span><div class=\"latch-track-chassis\"><div class=\"latch-slider-handle\"></div></div>"
+                newNode.innerHTML = "<span>" + targetText + "</span><div class=\"latch-track-chassis\"><div class=\"latch-slider-handle\"></div></div>"
                 let active = False
-                def _cbke4u_39():
+                def on_click_28():
                     active = not active
                     playAeroClickSound(800 if active else 400, 0.08)
                     if active:
                         newNode.classList.add("latch-active-state")
                     else:
                         newNode.classList.remove("latch-active-state")
-                newNode.addEventListener("click", _cbke4u_39)
+                newNode.addEventListener("click", on_click_28)
             if def_.isSystemGadclock:
                 newNode.innerHTML = "<div class=\"gadget-clock-hand\"></div>"
-                @arrow
-                def _cbke4u_40():
+                def every_4():
                     const now = new Date()
                     angleValue = now.getSeconds() * 6
                     # 360 deg / 60 seconds
                     pointer = newNode.querySelector(".gadget-clock-hand")
                     if pointer:
                         pointer.style.transform = f"rotate({angleValue}deg)"
-                setInterval(_cbke4u_40, 1000)
+                setInterval(every_4, 1000)
             # --- Attach Overhauled Master Interaction Logic ---
             if def_.isProgCapsule:
                 newNode.innerHTML = f"<span>{targetText}</span><div class=\"capsule-fluid-bar\"><div class=\"capsule-fluid-fill\"></div></div>"
                 let fillWidth = 35
-                def _cbke4u_41():
-                    fillWidth = 15 if (fillWidth >= 95) else (fillWidth + 20)
+                def on_click_29():
+                    fillWidth = 15 if fillWidth >= 95 else fillWidth + 20
                     playAeroClickSound(550 + fillWidth, 0.05)
                     newNode.querySelector(".capsule-fluid-fill").style.width = fillWidth + "%"
-                newNode.addEventListener("click", _cbke4u_41)
+                newNode.addEventListener("click", on_click_29)
             if def_.isDotMatrix:
                 newNode.innerHTML = f"<span style=\"margin-right:6px;\">{targetText}</span><div class=\"matrix-bead\"></div><div class=\"matrix-bead\"></div><div class=\"matrix-bead\"></div>"
                 let rating = 0
-                def _cbke4u_42():
+                def on_click_30():
                     rating = (rating + 1) % 4
                     playAeroClickSound(600, 0.05)
                     beads = newNode.querySelectorAll(".matrix-bead")
-                    @arrow
-                    def _cbke4u_43(bead, idx):
+                    def each_bead(bead, idx):
                         if idx < rating:
                             bead.classList.add("bead-glow")
                         else:
                             bead.classList.remove("bead-glow")
-                    beads.forEach(_cbke4u_43)
-                newNode.addEventListener("click", _cbke4u_42)
+                    beads.forEach(each_bead)
+                newNode.addEventListener("click", on_click_30)
             if def_.isLatchLock:
-                newNode.innerHTML = ("<div class=\"latch-bolt\"></div> <span>" + targetText) + "</span>"
+                newNode.innerHTML = "<div class=\"latch-bolt\"></div> <span>" + targetText + "</span>"
                 let secure = False
-                def _cbke4u_44():
+                def on_click_31():
                     secure = not secure
                     playAeroClickSound(850 if secure else 350, 0.1)
                     if secure:
                         newNode.classList.add("latch-secure")
                     else:
                         newNode.classList.remove("latch-secure")
-                newNode.addEventListener("click", _cbke4u_44)
+                newNode.addEventListener("click", on_click_31)
             # --- Attach Horizontal Slot Separation Logic ---
             if def_.isDuplexSlot:
                 # Cuts the text container into two stacked horizontal rows
                 newNode.innerHTML = f"\n                    <div class=\"slot-top\">{targetText}</div>\n                    <div class=\"slot-bottom\">{targetText}</div>\n                "
-                def _cbke4u_45():
+                def on_click_32():
                     playAeroClickSound(700, 0.05)
-                newNode.addEventListener("click", _cbke4u_45)
+                newNode.addEventListener("click", on_click_32)
             if def_.isMultiDuplex:
                 # ~DH-B~one|two|three~ : every | starts another box (two boxes at least)!
-                def _cbke4u_46(t):
+                def map_t(t):
                     return t.trim()
-                const parts = targetText.split("|").map(_cbke4u_46)
+                const parts = targetText.split("|").map(map_t)
                 if parts.length < 2:
                     parts.push("")
                 newNode.textContent = ""
-                def _cbke4u_47(t, i):
+                def each_t(t, i):
                     box = document.createElement("span")
-                    box.className = "input-left" if (i < (parts.length - 1)) else "input-right"
+                    box.className = "input-left" if i < parts.length - 1 else "input-right"
                     box.textContent = t or "​"
                     newNode.appendChild(box)
-                parts.forEach(_cbke4u_47)
+                parts.forEach(each_t)
                 break
             break
-    canvas.addEventListener("keydown", _cbke4u_5)
+    canvas.addEventListener("keydown", on_keydown)
 # ==========================================
 # PART 8: FORMATTING HELP DIALOG PANEL MODAL
 # ==========================================
-def _cbke4u_48():
+def on_domcontentloaded_ke4u():
     helpBtn = document.getElementById("help-trigger-btn")
     closeBtn = document.getElementById("dialog-close-btn")
     confirmBtn = document.getElementById("dialog-confirm-btn")
@@ -2104,15 +1185,15 @@ def _cbke4u_48():
         confirmBtn.addEventListener("click", closeHelpDialog)
     # Close the dialogue card automatically if a user clicks outside the frame limits
     if overlay:
-        def _cbke4u_49(e):
+        def on_click_33(e):
             if e.target == overlay:
                 closeHelpDialog()
-        overlay.addEventListener("click", _cbke4u_49)
-document.addEventListener("DOMContentLoaded", _cbke4u_48)
+        overlay.addEventListener("click", on_click_33)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_ke4u)
 # ==========================================
 # PART 9: MANAGEMENT CONTROL CENTER (SETTINGS)
 # ==========================================
-def _cbke4u_50():
+def on_domcontentloaded_ke4u_2():
     settingsBtn = document.getElementById("settings-trigger-btn")
     closeBtn = document.getElementById("settings-close-btn")
     confirmBtn = document.getElementById("settings-confirm-btn")
@@ -2135,13 +1216,13 @@ def _cbke4u_50():
     if confirmBtn:
         confirmBtn.addEventListener("click", closeSettingsWindow)
     if overlay:
-        def _cbke4u_51(e):
+        def on_click_34(e):
             if e.target == overlay:
                 closeSettingsWindow()
-        overlay.addEventListener("click", _cbke4u_51)
+        overlay.addEventListener("click", on_click_34)
     # --- WIPE HISTORY ENGINE FUNCTION ---
     if wipeBtn:
-        def _cbke4u_52():
+        def on_click_35():
             # Fire deep thud alarm warnings
             playAeroClickSound(250, 0.25)
             if confirm("Are you sure you want to wipe all history? This will clear all pad contents completely."):
@@ -2154,13 +1235,12 @@ def _cbke4u_50():
                 isInitialBootSync = True
                 # 4. Update display banner states to confirm execution success
                 wipeBtn.innerText = "REGISTRY PURGED SUCCESS!"
-                @arrow
-                def _cbke4u_53():
+                def later_2():
                     wipeBtn.innerText = "WIPE ALL PAD HISTORY"
-                setTimeout(_cbke4u_53, 2000)
+                setTimeout(later_2, 2000)
                 closeSettingsWindow()
-        wipeBtn.addEventListener("click", _cbke4u_52)
-document.addEventListener("DOMContentLoaded", _cbke4u_50)
+        wipeBtn.addEventListener("click", on_click_35)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_ke4u_2)
 # ========================================================
 # RE-ENGINEERED ARRAYS: PURE STREAM INTERCEPT FILESYSTEM
 # ========================================================
@@ -2171,8 +1251,7 @@ toggleIconGlyph = document.getElementById("toggle-icon")
 # Sound feedback system engine helper
 def playAeroClickSound(frequency=600, duration=0.08):
     try:
-        js(r"""const context = window.audioCtx || new (window.AudioContext || window.webkitAudioContext)();""")
-        declare context
+        const context = window.audioCtx or new (window.AudioContext or window.webkitAudioContext)()
         if not window.audioCtx:
             window.audioCtx = context
         const oscillator = context.createOscillator()
@@ -2195,10 +1274,9 @@ def exportKeydownFile():
         return
     # Prevent double firing completely!
     isExporting = True
-    @arrow
-    def _cbke4u_54():
+    def later_3():
         isExporting = False
-    setTimeout(_cbke4u_54, 500)
+    setTimeout(later_3, 500)
     playAeroClickSound(750, 0.12)
     canvasInnerContentHTML = canvasViewport.innerHTML
     currentTimestampString = new Date().toISOString()
@@ -2212,9 +1290,9 @@ def exportKeydownFile():
     completePayloadContent = yamlConfigBlock + canvasInnerContentHTML
     if window.kdDoc and kdDoc.toFileText:
         const meta = {}
-        def _cbke4u_55(ln):
-            m = ln.match(regex("^([A-Za-z][\\w.-]*):\\s*(.*)$", ""))
-            if (not m) or (m[1] == "format"):
+        def each_ln(ln):
+            m = ln.match(regex(r"^([A-Za-z][\w.-]*):\s*(.*)$", ""))
+            if not m or m[1] == "format":
                 return
             v = m[2].trim()
             try:
@@ -2222,7 +1300,7 @@ def exportKeydownFile():
             except Exception as e:
                 pass
             meta[m[1]] = v
-        yamlConfigBlock.split("\n").forEach(_cbke4u_55)
+        yamlConfigBlock.split("\n").forEach(each_ln)
         completePayloadContent = kdDoc.toFileText(meta, [{"name": "Main", "html": canvasInnerContentHTML}])
     dataBlobPayload = new Blob([completePayloadContent], {"type": "text/plain;charset=utf-8"})
     blobUrl = URL.createObjectURL(dataBlobPayload)
@@ -2232,11 +1310,10 @@ def exportKeydownFile():
     phantomAnchorLink.style.display = "none"
     document.body.appendChild(phantomAnchorLink)
     phantomAnchorLink.click()
-    @arrow
-    def _cbke4u_56():
+    def later_4():
         document.body.removeChild(phantomAnchorLink)
         URL.revokeObjectURL(blobUrl)
-    setTimeout(_cbke4u_56, 100)
+    setTimeout(later_4, 100)
 # Action: Read .kd files, strip out the YAML configurations, and render HTML variables
 def importKeydownFile(inputEvent):
     playAeroClickSound(850, 0.15)
@@ -2244,48 +1321,47 @@ def importKeydownFile(inputEvent):
     if not fileTarget:
         return
     fileReaderInstance = new FileReader()
-    def _cbke4u_57(readEvent):
+    def fn_readevent(readEvent):
         fullFileStringContent = readEvent.target.result
         # Files saved as Keydown text: a file with several tabs shows each tab under its name!
-        if (window.kdDoc and kdDoc.fromFileText) and regex("^\\uFEFF?---\\r?\\n(?:[^\\n]*\\n)*?format:\\s*\"keydown-text\"", "").test(fullFileStringContent):
-            def _cbke4u_58(doc):
-                def _cbke4u_59(t):
-                    def _cbke4u_60(c):
+        if window.kdDoc and kdDoc.fromFileText and regex(r'^\uFEFF?---\r?\n(?:[^\n]*\n)*?format:\s*"keydown-text"', "").test(fullFileStringContent):
+            def then_doc(doc):
+                def esc(t):
+                    def replace_c(c):
                         return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-                    return String(t).replace(regex("[&<>\"]", "g"), _cbke4u_60)
-                esc = _cbke4u_59
-                def _cbke4u_61(t):
-                    return (("<h2 class=\"header-2\">" + esc(t.name)) + "</h2>") + t.html
-                canvasViewport.innerHTML = doc.tabs.map(_cbke4u_61).join("") if (doc.tabs.length > 1) else doc.tabs[0].html
-                if (typeof(autoSaveCanvasContent)) == "function":
+                    return String(t).replace(regex(r'[&<>"]', "g"), replace_c)
+                def map_t_2(t):
+                    return "<h2 class=\"header-2\">" + esc(t.name) + "</h2>" + t.html
+                canvasViewport.innerHTML = doc.tabs.map(map_t_2).join("") if doc.tabs.length > 1 else doc.tabs[0].html
+                if typeof(autoSaveCanvasContent) == "function":
                     autoSaveCanvasContent()
-            kdDoc.fromFileText(fullFileStringContent, "Main").then(_cbke4u_58)
+            kdDoc.fromFileText(fullFileStringContent, "Main").then(then_doc)
             return
         # OpenDB entries are Keydown text: draw them as a document (title, summary, math, links and all)!
         if window.kdDoc and kdDoc.isKeydownText(fullFileStringContent):
-            def _cbke4u_62(html):
+            def then_html(html):
                 canvasViewport.innerHTML = html
-                if (typeof(autoSaveCanvasContent)) == "function":
+                if typeof(autoSaveCanvasContent) == "function":
                     autoSaveCanvasContent()
-            kdDoc.toEditorHtml(fullFileStringContent).then(_cbke4u_62)
+            kdDoc.toEditorHtml(fullFileStringContent).then(then_html)
             return
         if fullFileStringContent.startsWith("---"):
             const closingGateIndexValue = fullFileStringContent.indexOf("---", 3)
-            if closingGateIndexValue != (-1):
+            if closingGateIndexValue != -1:
                 const pureContentTextOffset = closingGateIndexValue + 3
                 # Hydrate the editable layout arena with the stripped code layers directly
                 canvasViewport.innerHTML = fullFileStringContent.substring(pureContentTextOffset).trim()
                 return
         canvasViewport.innerHTML = fullFileStringContent
-    fileReaderInstance.onload = _cbke4u_57
+    fileReaderInstance.onload = fn_readevent
     fileReaderInstance.readAsText(fileTarget)
 # Collapsible sidebar drawer movement triggers
 if toggleZoneContainer:
-    def _cbke4u_63():
+    def on_click_36():
         playAeroClickSound(450, 0.12)
         sidebarPanel.classList.toggle("collapsed")
         toggleIconGlyph.style.transform = "rotate(180deg)" if sidebarPanel.classList.contains("collapsed") else "rotate(0deg)"
-    toggleZoneContainer.addEventListener("click", _cbke4u_63)
+    toggleZoneContainer.addEventListener("click", on_click_36)
 # ========================================================
 # RE-ENGINEERED SOVEREIGN MARKDOWN INGESTION (.md IMPORT)
 # ========================================================
@@ -2295,7 +1371,7 @@ def importMarkdownFile(inputEvent):
     if not fileTarget:
         return
     fileReader = new FileReader()
-    def _cbke4u_64(readEvent):
+    def fn_readevent_2(readEvent):
         rawMarkdownText = readEvent.target.result
         # Split the markdown raw data string cleanly line-by-line
         mdLines = rawMarkdownText.split("\n")
@@ -2319,52 +1395,52 @@ def importMarkdownFile(inputEvent):
                 parsedHTMLOutput += f"<div>{parseMarkdownInlineTokens(line)}</div>"
         # Hydrate your JetBrains Mono canvas cleanly with the converted HTML blocks
         canvasViewport.innerHTML = parsedHTMLOutput
-    fileReader.onload = _cbke4u_64
+    fileReader.onload = fn_readevent_2
     fileReader.readAsText(fileTarget)
 # Helper utility to parse inline markdown typography styles dynamically
 def parseMarkdownInlineTokens(textStr):
-    html = textStr.replace(regex("&", "g"), "&amp;").replace(regex("<", "g"), "&lt;").replace(regex(">", "g"), "&gt;")
+    html = textStr.replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;")
     # Convert Markdown bold (**text**) -> standard strong html tags
-    html = html.replace(regex("\\*\\*([^*]+)\\*\\*", "g"), "<strong>$1</strong>")
+    html = html.replace(regex(r"\*\*([^*]+)\*\*", "g"), "<strong>$1</strong>")
     # Convert Markdown italics (*text*) -> standard emphasis html tags
-    html = html.replace(regex("\\*([^*]+)\\*", "g"), "<em>$1</em>")
+    html = html.replace(regex(r"\*([^*]+)\*", "g"), "<em>$1</em>")
     # Convert Markdown inline code blocks (`code`) -> code layout elements
-    html = html.replace(regex("`([^`]+)`", "g"), "<code>$1</code>")
+    html = html.replace(regex(r"`([^`]+)`", "g"), "<code>$1</code>")
     return html
 # Add these relative token checks inside your local markdown parser utility area
 def parseMarkdownInlineTokens(textStr):
-    html = textStr.replace(regex("&", "g"), "&amp;").replace(regex("<", "g"), "&lt;").replace(regex(">", "g"), "&gt;")
+    html = textStr.replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;")
     # Convert new structural text block pairs into standard browser tags dynamically
     # Line shortcuts first: # ## ### headings, #### to ###### more headings, #= the mega header, * list items!
-    html = html.replace(regex("^#= (.+)$", "gm"), "<h1 class=\"mega-header\">$1</h1>")
-    html = html.replace(regex("^###### (.+)$", "gm"), "<h6 class=\"header-6\">$1</h6>")
-    html = html.replace(regex("^##### (.+)$", "gm"), "<h5 class=\"header-5\">$1</h5>")
-    html = html.replace(regex("^#### (.+)$", "gm"), "<h4 class=\"header-4\">$1</h4>")
-    html = html.replace(regex("^### (.+)$", "gm"), "<h3>$1</h3>")
-    html = html.replace(regex("^## (.+)$", "gm"), "<h2>$1</h2>")
-    html = html.replace(regex("^# (.+)$", "gm"), "<h1>$1</h1>")
-    html = html.replace(regex("^\\* (.+)$", "gm"), "<ul><li>$1</li></ul>")
-    html = html.replace(regex("~H1~([^~]+)~H1~", "g"), "<h1>$1</h1>")
-    html = html.replace(regex("~H2~([^~]+)~H2~", "g"), "<h2>$1</h2>")
-    html = html.replace(regex("~H3~([^~]+)~H3~", "g"), "<h3>$1</h3>")
-    html = html.replace(regex("~BQ~([^~]+)~BQ~", "g"), "<blockquote>$1</blockquote>")
-    html = html.replace(regex("~BUL~([^~]+)~BUL~", "g"), "<ul><li>$1</li></ul>")
+    html = html.replace(regex(r"^#= (.+)$", "gm"), "<h1 class=\"mega-header\">$1</h1>")
+    html = html.replace(regex(r"^###### (.+)$", "gm"), "<h6 class=\"header-6\">$1</h6>")
+    html = html.replace(regex(r"^##### (.+)$", "gm"), "<h5 class=\"header-5\">$1</h5>")
+    html = html.replace(regex(r"^#### (.+)$", "gm"), "<h4 class=\"header-4\">$1</h4>")
+    html = html.replace(regex(r"^### (.+)$", "gm"), "<h3>$1</h3>")
+    html = html.replace(regex(r"^## (.+)$", "gm"), "<h2>$1</h2>")
+    html = html.replace(regex(r"^# (.+)$", "gm"), "<h1>$1</h1>")
+    html = html.replace(regex(r"^\* (.+)$", "gm"), "<ul><li>$1</li></ul>")
+    html = html.replace(regex(r"~H1~([^~]+)~H1~", "g"), "<h1>$1</h1>")
+    html = html.replace(regex(r"~H2~([^~]+)~H2~", "g"), "<h2>$1</h2>")
+    html = html.replace(regex(r"~H3~([^~]+)~H3~", "g"), "<h3>$1</h3>")
+    html = html.replace(regex(r"~BQ~([^~]+)~BQ~", "g"), "<blockquote>$1</blockquote>")
+    html = html.replace(regex(r"~BUL~([^~]+)~BUL~", "g"), "<ul><li>$1</li></ul>")
     return html
 # ==========================================
 # PART 11: DUAL-TOOLBAR MANAGEMENT ENGINE
 # ==========================================
-def _cbke4u_65():
+def on_domcontentloaded_ke4u_3():
     selToolbar = document.getElementById("aero-selection-toolbar")
     blockToolbar = document.getElementById("aero-block-toolbar")
     const canvas = document.getElementById("wysiwyg-canvas")
     const wrapper = document.querySelector(".workspace-viewport-wrapper")
     # <-- ADDED THIS LINE
-    if (((not canvas) or (not selToolbar)) or (not blockToolbar)) or (not wrapper):
+    if not canvas or not selToolbar or not blockToolbar or not wrapper:
         return
     # <-- UPDATED SAFETY CHECK
     def updateToolbars():
         selection = window.getSelection()
-        if (not selection.rangeCount) or (not canvas.contains(selection.anchorNode)):
+        if not selection.rangeCount or not canvas.contains(selection.anchorNode):
             selToolbar.style.display = "none"
             blockToolbar.style.display = "none"
             return
@@ -2374,13 +1450,13 @@ def _cbke4u_65():
         wrapperRect = wrapper.getBoundingClientRect()
         # Ensure wrapper is defined in your scope
         anchorNode = selection.anchorNode
-        textContent = anchorNode.nodeValue if (anchorNode.nodeType == Node.TEXT_NODE) else (anchorNode.innerText or "")
-        isEmptyLine = selection.isCollapsed and (textContent.trim() == "")
+        textContent = anchorNode.nodeValue if anchorNode.nodeType == Node.TEXT_NODE else anchorNode.innerText or ""
+        isEmptyLine = selection.isCollapsed and textContent.trim() == ""
         # 1. Text is selected/highlighted -> Show Selection Toolbar above text
-        if (not selection.isCollapsed) and (selection.toString().trim().length > 0):
+        if not selection.isCollapsed and selection.toString().trim().length > 0:
             blockToolbar.style.display = "none"
-            const topPos = (rect.top - wrapperRect.top) - 50
-            const leftPos = ((rect.left - wrapperRect.left) + (rect.width / 2)) - (selToolbar.offsetWidth / 2)
+            const topPos = rect.top - wrapperRect.top - 50
+            const leftPos = rect.left - wrapperRect.left + rect.width / 2 - selToolbar.offsetWidth / 2
             selToolbar.style.top = f"{Math.max(10, topPos)}px"
             selToolbar.style.left = f"{Math.max(10, leftPos)}px"
             selToolbar.style.display = "flex"
@@ -2390,8 +1466,8 @@ def _cbke4u_65():
             # Calculate precise offset relative to your workspace wrapper container
             let topPos
             let leftPos
-            if rect and (rect.top != 0):
-                topPos = (rect.top - wrapperRect.top) - 40
+            if rect and rect.top != 0:
+                topPos = rect.top - wrapperRect.top - 40
                 leftPos = rect.left - wrapperRect.left
             else:
                 # Fallback if rect is zeroed on an empty line
@@ -2408,41 +1484,36 @@ def _cbke4u_65():
     canvas.addEventListener("mouseup", updateToolbars)
     canvas.addEventListener("keyup", updateToolbars)
     # Update these existing canvas listeners to also trigger your style sync:
-    @arrow
-    def _cbke4u_66():
+    def on_mouseup_2():
         updateToolbars()
         syncToolbarWithSelection()
-    canvas.addEventListener("mouseup", _cbke4u_66)
-    @arrow
-    def _cbke4u_67():
+    canvas.addEventListener("mouseup", on_mouseup_2)
+    def on_keyup():
         updateToolbars()
         syncToolbarWithSelection()
-    canvas.addEventListener("keyup", _cbke4u_67)
+    canvas.addEventListener("keyup", on_keyup)
     # Close everything when clicking outside
-    def _cbke4u_68(e):
-        if ((not selToolbar.contains(e.target)) and (not blockToolbar.contains(e.target))) and (not canvas.contains(e.target)):
+    def on_mousedown_2(e):
+        if not selToolbar.contains(e.target) and not blockToolbar.contains(e.target) and not canvas.contains(e.target):
             selToolbar.style.display = "none"
             blockToolbar.style.display = "none"
             document.querySelectorAll(".aero-dropdown").forEach(lambda d: d.classList.remove("active"))
-    document.addEventListener("mousedown", _cbke4u_68)
+    document.addEventListener("mousedown", on_mousedown_2)
     # Dropdown toggles for selection toolbar
-    @arrow
-    def _cbke4u_69(toggle):
-        def _cbke4u_70(e):
+    def each_toggle(toggle):
+        def on_click_37(e):
             e.stopPropagation()
             parentDropdown = this.parentElement
-            @arrow
-            def _cbke4u_71(d):
+            def each_d(d):
                 if d != parentDropdown:
                     d.classList.remove("active")
-            selToolbar.querySelectorAll(".aero-dropdown").forEach(_cbke4u_71)
+            selToolbar.querySelectorAll(".aero-dropdown").forEach(each_d)
             parentDropdown.classList.toggle("active")
-        toggle.addEventListener("click", _cbke4u_70)
-    selToolbar.querySelectorAll(".dropdown-toggle").forEach(_cbke4u_69)
+        toggle.addEventListener("click", on_click_37)
+    selToolbar.querySelectorAll(".dropdown-toggle").forEach(each_toggle)
     # Handle selection dropdown item clicks across all grid trays
-    @arrow
-    def _cbke4u_72(item):
-        def _cbke4u_73():
+    def each_item(item):
+        def on_click_38():
             playAeroClickSound(750, 0.1)
             className = this.getAttribute("data-class")
             selection = window.getSelection()
@@ -2452,18 +1523,17 @@ def _cbke4u_65():
             selectedText = selection.toString()
             const wrapper = document.createElement("span")
             wrapper.className = className
-            wrapper.innerText = selectedText if (selectedText.length > 0) else "Highlight"
+            wrapper.innerText = selectedText if selectedText.length > 0 else "Highlight"
             range.deleteContents()
             range.insertNode(wrapper)
             selToolbar.querySelectorAll(".aero-dropdown").forEach(lambda d: d.classList.remove("active"))
             selToolbar.style.display = "none"
             autoSaveCanvasContent()
-        item.addEventListener("click", _cbke4u_73)
-    selToolbar.querySelectorAll(".color-swatch-item, .chip-swatch-item, .effect-swatch-item").forEach(_cbke4u_72)
+        item.addEventListener("click", on_click_38)
+    selToolbar.querySelectorAll(".color-swatch-item, .chip-swatch-item, .effect-swatch-item").forEach(each_item)
     # Handle block toolbar format inserts on new lines (Blank elements ready for instant typing)
-    @arrow
-    def _cbke4u_74(btn):
-        def _cbke4u_75():
+    def each_btn_2(btn):
+        def on_click_39():
             playAeroClickSound(700, 0.08)
             tag = this.getAttribute("data-tag")
             selection = window.getSelection()
@@ -2493,7 +1563,7 @@ def _cbke4u_65():
             if newElement:
                 range.insertNode(newElement)
                 # Snap cursor instantly inside the clean new element
-                const targetNode = newElement.querySelector("li") if (tag == "~BUL~") else newElement
+                const targetNode = newElement.querySelector("li") if tag == "~BUL~" else newElement
                 const newRange = document.createRange()
                 newRange.selectNodeContents(targetNode)
                 newRange.collapse(True)
@@ -2501,35 +1571,34 @@ def _cbke4u_65():
                 selection.addRange(newRange)
             blockToolbar.style.display = "none"
             autoSaveCanvasContent()
-        btn.addEventListener("click", _cbke4u_75)
-    blockToolbar.querySelectorAll(".style-bar-btn[data-tag]").forEach(_cbke4u_74)
-document.addEventListener("DOMContentLoaded", _cbke4u_65)
+        btn.addEventListener("click", on_click_39)
+    blockToolbar.querySelectorAll(".style-bar-btn[data-tag]").forEach(each_btn_2)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_ke4u_3)
 # Action: Open the Help Deck dialog box
 def openHelpDeck():
     playAeroClickSound(600, 0.1)
     helpDialog = document.getElementById("help-deck-dialog")
     if helpDialog:
-        if (typeof(helpDialog.showModal)) == "function":
+        if typeof(helpDialog.showModal) == "function":
             helpDialog.showModal()
         else:
             helpDialog.style.display = "block"
 # Bind click handler to the Help Deck toolbar button
-@arrow
-def _cbke4u_76():
+def on_domcontentloaded_ke4u_4():
     helpBtn = document.getElementById("help-deck-btn")
     if helpBtn:
         helpBtn.addEventListener("click", openHelpDeck)
-document.addEventListener("DOMContentLoaded", _cbke4u_76)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_ke4u_4)
 # Action: Apply text formatting toggles (Bold, Italic, Underline, Strikethrough)
 # Hand-rolled toggle path first (works everywhere!), execCommand fallback!
 def applyTextFormatting(commandName):
     playAeroClickSound(600, 0.08)
     cmd = String(commandName or "").toLowerCase()
     tagMap = {"bold": "b", "italic": "i", "underline": "u", "strikethrough": "s", "strikeThrough": "s", "strike": "s"}
-    if (tagMap[cmd] and ((typeof(fmtApplyBasicStyle)) == "function")) and fmtApplyBasicStyle(tagMap[cmd]):
+    if tagMap[cmd] and typeof(fmtApplyBasicStyle) == "function" and fmtApplyBasicStyle(tagMap[cmd]):
         return
     try:
-        if (typeof(document.execCommand)) == "function":
+        if typeof(document.execCommand) == "function":
             document.execCommand(commandName, False, None)
     except Exception as e:
         pass
@@ -2557,14 +1626,12 @@ def insertApplet(appletType):
     selection.addRange(range)
     autoSaveCanvasContent()
 # Wire up the floating selection toolbar buttons
-@arrow
-def _cbke4u_77(button):
-    @arrow
-    def _cbke4u_78():
+def each_button_ke4u(button):
+    def on_click_40():
         playAeroClickSound(600, 0.08)
         styleType = button.getAttribute("data-style")
         if styleType == "bold":
-            if ((typeof(fmtApplyBasicStyle)) == "function") and fmtApplyBasicStyle("b"):
+            if typeof(fmtApplyBasicStyle) == "function" and fmtApplyBasicStyle("b"):
                 autoSaveCanvasContent()
                 return
             try:
@@ -2572,7 +1639,7 @@ def _cbke4u_77(button):
             except Exception as e:
                 pass
         elif styleType == "italic":
-            if ((typeof(fmtApplyBasicStyle)) == "function") and fmtApplyBasicStyle("i"):
+            if typeof(fmtApplyBasicStyle) == "function" and fmtApplyBasicStyle("i"):
                 autoSaveCanvasContent()
                 return
             try:
@@ -2580,7 +1647,7 @@ def _cbke4u_77(button):
             except Exception as e:
                 pass
         elif styleType == "underline":
-            if ((typeof(fmtApplyBasicStyle)) == "function") and fmtApplyBasicStyle("u"):
+            if typeof(fmtApplyBasicStyle) == "function" and fmtApplyBasicStyle("u"):
                 autoSaveCanvasContent()
                 return
             try:
@@ -2588,7 +1655,7 @@ def _cbke4u_77(button):
             except Exception as e:
                 pass
         elif styleType == "strike":
-            if ((typeof(fmtApplyBasicStyle)) == "function") and fmtApplyBasicStyle("s"):
+            if typeof(fmtApplyBasicStyle) == "function" and fmtApplyBasicStyle("s"):
                 autoSaveCanvasContent()
                 return
             try:
@@ -2605,13 +1672,11 @@ def _cbke4u_77(button):
                 codeSpan.appendChild(range.extractContents())
                 range.insertNode(codeSpan)
         autoSaveCanvasContent()
-    button.addEventListener("click", _cbke4u_78)
-document.querySelectorAll("#aero-selection-toolbar .style-bar-btn").forEach(_cbke4u_77)
+    button.addEventListener("click", on_click_40)
+document.querySelectorAll("#aero-selection-toolbar .style-bar-btn").forEach(each_button_ke4u)
 # Wire up the block toolbar buttons using your app's native handler
-@arrow
-def _cbke4u_79(button):
-    @arrow
-    def _cbke4u_80(e):
+def each_button_ke4u_2(button):
+    def on_click_41(e):
         e.preventDefault()
         playAeroClickSound(600, 0.08)
         blockTag = button.getAttribute("data-tag")
@@ -2622,58 +1687,51 @@ def _cbke4u_79(button):
         elif appletType:
             insertApplet(appletType)
         autoSaveCanvasContent()
-    button.addEventListener("click", _cbke4u_80)
-document.querySelectorAll("#aero-block-toolbar .style-bar-btn").forEach(_cbke4u_79)
+    button.addEventListener("click", on_click_41)
+document.querySelectorAll("#aero-block-toolbar .style-bar-btn").forEach(each_button_ke4u_2)
 # Toggle dropdown menus on click
-@arrow
-def _cbke4u_81(toggleBtn):
-    @arrow
-    def _cbke4u_82(e):
+def each_toggleBtn_ke4u(toggleBtn):
+    def on_click_42(e):
         e.stopPropagation()
         playAeroClickSound(500, 0.05)
         # Close all other dropdowns first
-        @arrow
-        def _cbke4u_83(menu):
+        def each_menu(menu):
             if menu != toggleBtn.nextElementSibling:
                 menu.style.display = "none"
-        document.querySelectorAll(".aero-dropdown .dropdown-menu").forEach(_cbke4u_83)
+        document.querySelectorAll(".aero-dropdown .dropdown-menu").forEach(each_menu)
         # Toggle current dropdown
         menu = toggleBtn.nextElementSibling
         if menu:
-            menu.style.display = "none" if (menu.style.display == "flex") else "flex"
-    toggleBtn.addEventListener("click", _cbke4u_82)
-document.querySelectorAll(".aero-dropdown .dropdown-toggle").forEach(_cbke4u_81)
+            menu.style.display = "none" if menu.style.display == "flex" else "flex"
+    toggleBtn.addEventListener("click", on_click_42)
+document.querySelectorAll(".aero-dropdown .dropdown-toggle").forEach(each_toggleBtn_ke4u)
 # Close dropdowns when clicking outside
-@arrow
-def _cbke4u_84():
-    @arrow
-    def _cbke4u_85(menu):
+def on_click_ke4u():
+    def each_menu_2(menu):
         menu.style.display = "none"
-    document.querySelectorAll(".aero-dropdown .dropdown-menu").forEach(_cbke4u_85)
-window.addEventListener("click", _cbke4u_84)
+    document.querySelectorAll(".aero-dropdown .dropdown-menu").forEach(each_menu_2)
+window.addEventListener("click", on_click_ke4u)
 topBarLegacy = document.getElementById("top-format-bar")
 if topBarLegacy:
-    @arrow
-    def _cbke4u_86(e):
+    def on_change(e):
         action = e.target.getAttribute("data-edit-action")
         if not action:
             return
         value = e.target.value
         document.execCommand(action, False, value)
-    topBarLegacy.addEventListener("change", _cbke4u_86)
+    topBarLegacy.addEventListener("change", on_change)
 selectionToolbar = document.getElementById("aero-selection-toolbar")
 wrapper = document.querySelector(".workspace-viewport-wrapper")
 # Show/Position toolbar on text selection
-@arrow
-def _cbke4u_87():
+def on_mouseup_ke4u():
     selection = window.getSelection()
-    if (not selection.isCollapsed) and canvas.contains(selection.anchorNode):
+    if not selection.isCollapsed and canvas.contains(selection.anchorNode):
         const range = selection.getRangeAt(0)
         const rangeRect = range.getBoundingClientRect()
         const wrapperRect = wrapper.getBoundingClientRect()
         # Calculate position relative to the workspace wrapper
-        const top = ((rangeRect.top - wrapperRect.top) - selectionToolbar.offsetHeight) - 10
-        const left = ((rangeRect.left - wrapperRect.left) + (rangeRect.width / 2)) - (selectionToolbar.offsetWidth / 2)
+        const top = rangeRect.top - wrapperRect.top - selectionToolbar.offsetHeight - 10
+        const left = rangeRect.left - wrapperRect.left + rangeRect.width / 2 - selectionToolbar.offsetWidth / 2
         selectionToolbar.style.top = f"{Math.max(10, top)}px"
         selectionToolbar.style.left = f"{Math.max(10, left)}px"
         selectionToolbar.style.display = "flex"
@@ -2681,10 +1739,9 @@ def _cbke4u_87():
         # Hide toolbar if clicking away
         if not selectionToolbar.contains(document.activeElement):
             selectionToolbar.style.display = "none"
-document.addEventListener("mouseup", _cbke4u_87)
+document.addEventListener("mouseup", on_mouseup_ke4u)
 # Handle selection toolbar button clicks (Styles & Gel Orbs)
-@arrow
-def _cbke4u_88(e):
+def on_click_ke4u_2(e):
     btn = e.target.closest("button")
     if not btn:
         return
@@ -2704,56 +1761,50 @@ def _cbke4u_88(e):
             const range = selection.getRangeAt(0)
             range.deleteContents()
             range.insertNode(span)
-selectionToolbar.addEventListener("click", _cbke4u_88)
+selectionToolbar.addEventListener("click", on_click_ke4u_2)
 # Grab your toolbar elements once
 fontSelect = document.getElementById("font-family-select")
 blockSelect = document.getElementById("block-format-select")
 textColorPicker = document.getElementById("text-color-picker")
 highlighterPicker = document.getElementById("highlighter-picker")
 # Prevent toolbar clicks from stealing focus away from the canvas selection
-@arrow
-def _cbke4u_89(e):
+def on_mousedown_ke4u(e):
     e.preventDefault()
-selectionToolbar.addEventListener("mousedown", _cbke4u_89)
+selectionToolbar.addEventListener("mousedown", on_mousedown_ke4u)
 # 1. Handle Font Family Dropdown
 if fontSelect:
-    @arrow
-    def _cbke4u_90(e):
+    def on_change_2(e):
         canvas.focus()
         document.execCommand("fontName", False, e.target.value)
-    fontSelect.addEventListener("change", _cbke4u_90)
+    fontSelect.addEventListener("change", on_change_2)
 # 2. Handle Block Formatting Dropdown
 if blockSelect:
-    @arrow
-    def _cbke4u_91(e):
+    def on_change_3(e):
         canvas.focus()
         document.execCommand("formatBlock", False, f"<{e.target.value}>")
-    blockSelect.addEventListener("change", _cbke4u_91)
+    blockSelect.addEventListener("change", on_change_3)
 # 3. Handle Text Color Picker
 if textColorPicker:
-    @arrow
-    def _cbke4u_92(e):
+    def on_input(e):
         canvas.focus()
         document.execCommand("foreColor", False, e.target.value)
-    textColorPicker.addEventListener("input", _cbke4u_92)
+    textColorPicker.addEventListener("input", on_input)
 # 4. Handle Highlighter / Background Color Picker
 if highlighterPicker:
-    @arrow
-    def _cbke4u_93(e):
+    def on_input_2(e):
         canvas.focus()
         document.execCommand("hiliteColor", False, e.target.value)
-    highlighterPicker.addEventListener("input", _cbke4u_93)
+    highlighterPicker.addEventListener("input", on_input_2)
 def rgbToHex(rgb):
-    if (not rgb) or (rgb == "transparent"):
+    if not rgb or rgb == "transparent":
         return None
-    match = rgb.match(regex("^rgb\\((\\d+),\\s*(\\d+),\\s*(\\d+)\\)$", ""))
+    match = rgb.match(regex(r"^rgb\((\d+),\s*(\d+),\s*(\d+)\)$", ""))
     if not match:
         return None
-    @arrow
-    def _cbke4u_94(x):
+    def map_x(x):
         hex = parseInt(x).toString(16)
-        return ("0" + hex) if (hex.length == 1) else hex
-    return "#" + match.slice(1, 4).map(_cbke4u_94).join("")
+        return "0" + hex if hex.length == 1 else hex
+    return "#" + match.slice(1, 4).map(map_x).join("")
 def syncToolbarWithSelection():
     selection = window.getSelection()
     if not selection.rangeCount:
@@ -2765,7 +1816,7 @@ def syncToolbarWithSelection():
     if node.nodeType == Node.TEXT_NODE:
         node = node.parentElement
     # Safety check: ensure node is valid and inside the canvas
-    if (not node) or (not canvas.contains(node)):
+    if not node or not canvas.contains(node):
         return
     computed = window.getComputedStyle(node)
     # 1. Sync Font Family Dropdown Safely
@@ -2802,8 +1853,7 @@ def syncToolbarWithSelection():
 topFormatBar = document.getElementById("top-format-bar")
 if topFormatBar:
     # 1. Handle changes from top toolbar dropdowns & pickers using data-edit-action
-    @arrow
-    def _cbke4u_95(e):
+    def on_change_4(e):
         action = e.target.getAttribute("data-edit-action")
         if not action:
             return
@@ -2811,9 +1861,8 @@ if topFormatBar:
         value = e.target.value
         document.execCommand(action, False, value)
         autoSaveCanvasContent()
-    topFormatBar.addEventListener("change", _cbke4u_95)
-    @arrow
-    def _cbke4u_96(e):
+    topFormatBar.addEventListener("change", on_change_4)
+    def on_input_3(e):
         # Handles live color picker updates if using 'input' events
         action = e.target.getAttribute("data-edit-action")
         if not action:
@@ -2822,18 +1871,18 @@ if topFormatBar:
         value = e.target.value
         document.execCommand(action, False, value)
         autoSaveCanvasContent()
-    topFormatBar.addEventListener("input", _cbke4u_96)
+    topFormatBar.addEventListener("input", on_input_3)
 # 2. Dynamic Synchronization: Update top bar controls to match selected text
 def syncTopBarWithSelection():
     selection = window.getSelection()
-    if (not selection.rangeCount) or (not topFormatBar):
+    if not selection.rangeCount or not topFormatBar:
         return
     node = selection.anchorNode
     if not node:
         return
     if node.nodeType == Node.TEXT_NODE:
         node = node.parentElement
-    if (not node) or (not canvas.contains(node)):
+    if not node or not canvas.contains(node):
         return
     computed = window.getComputedStyle(node)
     # Sync Font Name Dropdown
@@ -2851,14 +1900,12 @@ def syncTopBarWithSelection():
         # or match value if your options use pt/px
         pass
 # Hook synchronization into your existing canvas mouse/key events
-@arrow
-def _cbke4u_97():
+def on_mouseup_ke4u_2():
     syncTopBarWithSelection()
-canvas.addEventListener("mouseup", _cbke4u_97)
-@arrow
-def _cbke4u_98():
+canvas.addEventListener("mouseup", on_mouseup_ke4u_2)
+def on_keyup_ke4u():
     syncTopBarWithSelection()
-canvas.addEventListener("keyup", _cbke4u_98)
+canvas.addEventListener("keyup", on_keyup_ke4u)
 def printWriteoutPage():
     playAeroClickSound(700, 0.12)
     # Auto-save content state before opening print dialog
@@ -2873,8 +1920,8 @@ def printWriteoutPage():
 # Prevent scrolling while drawing on the canvas
 # (Guarded: paintCanvas only exists inside the ::draw console builder below,
 # so these touch hooks attach only when a sketchpad is actually present!)
-if ((typeof(paintCanvas)) != "undefined") and paintCanvas:
-    def _cbke4u_99(evt):
+if typeof(paintCanvas) != "undefined" and paintCanvas:
+    def on_touchstart(evt):
         global isDrawing, lastX, lastY
         evt.preventDefault()
         isDrawing = True
@@ -2882,8 +1929,8 @@ if ((typeof(paintCanvas)) != "undefined") and paintCanvas:
         coords = getMouseCoordinates({"clientX": touch.clientX, "clientY": touch.clientY})
         lastX = coords.x
         lastY = coords.y
-    paintCanvas.addEventListener("touchstart", _cbke4u_99, {"passive": False})
-    def _cbke4u_100(evt):
+    paintCanvas.addEventListener("touchstart", on_touchstart, {"passive": False})
+    def on_touchmove(evt):
         global lastX, lastY
         evt.preventDefault()
         if not isDrawing:
@@ -2905,15 +1952,15 @@ if ((typeof(paintCanvas)) != "undefined") and paintCanvas:
         ctx.stroke()
         lastX = coords.x
         lastY = coords.y
-    paintCanvas.addEventListener("touchmove", _cbke4u_100, {"passive": False})
-    def _cbke4u_101():
+    paintCanvas.addEventListener("touchmove", on_touchmove, {"passive": False})
+    def on_touchend():
         global isDrawing
         isDrawing = False
-    paintCanvas.addEventListener("touchend", _cbke4u_101)
-    def _cbke4u_102():
+    paintCanvas.addEventListener("touchend", on_touchend)
+    def on_touchcancel():
         global isDrawing
         isDrawing = False
-    paintCanvas.addEventListener("touchcancel", _cbke4u_102)
+    paintCanvas.addEventListener("touchcancel", on_touchcancel)
 # end paintCanvas guard -- dead sketchpad hooks stay parked until ::draw builds one!
 # ========================================================
 # MOBILE SIDEBAR TRIGGER LOGIC
@@ -2922,46 +1969,41 @@ if ((typeof(paintCanvas)) != "undefined") and paintCanvas:
 mobileMenuBtn = document.getElementById("mobile-menu-btn")
 mobileShield = document.getElementById("mobile-sidebar-shield")
 if mobileMenuBtn:
-    @arrow
-    def _cbke4u_103():
+    def on_click_43():
         playAeroClickSound(550, 0.1)
         sidebarPanel.classList.remove("collapsed")
         mobileShield.classList.add("active")
-    mobileMenuBtn.addEventListener("click", _cbke4u_103)
+    mobileMenuBtn.addEventListener("click", on_click_43)
 # Allow tapping the blurred background to close the menu
 if mobileShield:
-    @arrow
-    def _cbke4u_104():
+    def on_click_44():
         playAeroClickSound(450, 0.12)
         sidebarPanel.classList.add("collapsed")
         mobileShield.classList.remove("active")
-    mobileShield.addEventListener("click", _cbke4u_104)
+    mobileShield.addEventListener("click", on_click_44)
 # ==========================================
 # MOBILE MENU TOGGLE LOGIC
 # ==========================================
-@arrow
-def _cbke4u_105():
+def on_domcontentloaded_ke4u_5():
     const mobileMenuBtn = document.getElementById("mobile-menu-btn")
     const mobileShield = document.getElementById("mobile-sidebar-shield")
     sideMenu = document.getElementById("sidebar")
-    if (mobileMenuBtn and sideMenu) and mobileShield:
+    if mobileMenuBtn and sideMenu and mobileShield:
         # Open sidebar when clicking the hamburger button
-        @arrow
-        def _cbke4u_106():
-            if (typeof(playAeroClickSound)) == "function":
+        def on_click_45():
+            if typeof(playAeroClickSound) == "function":
                 playAeroClickSound(550, 0.1)
             sideMenu.classList.remove("collapsed")
             mobileShield.classList.add("active")
-        mobileMenuBtn.addEventListener("click", _cbke4u_106)
+        mobileMenuBtn.addEventListener("click", on_click_45)
         # Close sidebar when clicking the background blur shield
-        @arrow
-        def _cbke4u_107():
-            if (typeof(playAeroClickSound)) == "function":
+        def on_click_46():
+            if typeof(playAeroClickSound) == "function":
                 playAeroClickSound(450, 0.12)
             sideMenu.classList.add("collapsed")
             mobileShield.classList.remove("active")
-        mobileShield.addEventListener("click", _cbke4u_107)
-document.addEventListener("DOMContentLoaded", _cbke4u_105)
+        mobileShield.addEventListener("click", on_click_46)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_ke4u_5)
 # ==========================================
 # BULLETPROOF MOBILE MENU TRIGGER & CLOSE
 # ==========================================
@@ -2987,10 +2029,10 @@ def closeMobileMenu():
 # ==========================================
 var FMT_HIGHLIGHT_STYLES = [{"label": "Marker Yellow", "cls": "hl-1"}, {"label": "Marker Pink", "cls": "hl-2"}, {"label": "Marker Green", "cls": "hl-3"}, {"label": "Marker Blue", "cls": "hl-4"}, {"label": "Marker Orange", "cls": "hl-5"}, {"label": "Marker Purple", "cls": "hl-6"}, {"label": "Marker Teal", "cls": "hl-7"}, {"label": "Marker Red", "cls": "hl-8"}, {"label": "Neon Lemon", "cls": "hl-9"}, {"label": "Neon Magenta", "cls": "hl-10"}, {"label": "Neon Mint", "cls": "hl-11"}, {"label": "Neon Cyan", "cls": "hl-12"}, {"label": "Pastel Lemon", "cls": "hl-13"}, {"label": "Pastel Rose", "cls": "hl-14"}, {"label": "Pastel Mint", "cls": "hl-15"}, {"label": "Pastel Sky", "cls": "hl-16"}, {"label": "Pastel Peach", "cls": "hl-17"}, {"label": "Pastel Lilac", "cls": "hl-18"}, {"label": "Sunset", "cls": "hl-19"}, {"label": "Ocean", "cls": "hl-20"}, {"label": "Berry", "cls": "hl-21"}, {"label": "Citrus", "cls": "hl-22"}, {"label": "Midnight", "cls": "hl-23"}, {"label": "Espresso", "cls": "hl-24"}, {"label": "Slate", "cls": "hl-25"}]
 def fmtApplyHighlight(cls):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return False
     sel = window.getSelection()
-    if (not sel.rangeCount) or (not canvas.contains(sel.anchorNode)):
+    if not sel.rangeCount or not canvas.contains(sel.anchorNode):
         return False
     range = sel.getRangeAt(0)
     try:
@@ -3012,9 +2054,9 @@ def fmtApplyHighlight(cls):
             reselected.selectNodeContents(span)
             sel.removeAllRanges()
             sel.addRange(reselected)
-        if (typeof(autoSaveCanvasContent)) == "function":
+        if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
-        if (typeof(syncTopBarWithSelection)) == "function":
+        if typeof(syncTopBarWithSelection) == "function":
             syncTopBarWithSelection()
         return True
     except Exception as e:
@@ -3031,10 +2073,10 @@ def fmtToggleHighlightPopup():
 # ==========================================
 var FMT_CHIP_STYLES = [{"label": "Orb Red", "cls": "gel-orb gel-r"}, {"label": "Orb Orange", "cls": "gel-orb gel-o"}, {"label": "Orb Yellow", "cls": "gel-orb gel-y"}, {"label": "Orb Lime", "cls": "gel-orb gel-lm"}, {"label": "Orb Green", "cls": "gel-orb gel-g"}, {"label": "Orb Aqua", "cls": "gel-orb gel-aq"}, {"label": "Orb Cyan", "cls": "gel-orb gel-c"}, {"label": "Orb Blue", "cls": "gel-orb gel-b"}, {"label": "Orb Violet", "cls": "gel-orb gel-v"}, {"label": "Orb Magenta", "cls": "gel-orb gel-mg"}, {"label": "Orb Pink", "cls": "gel-orb gel-p"}, {"label": "Orb Slate", "cls": "gel-orb gel-sl"}]
 def fmtApplyChip(cls):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return False
     sel = window.getSelection()
-    if (not sel.rangeCount) or (not canvas.contains(sel.anchorNode)):
+    if not sel.rangeCount or not canvas.contains(sel.anchorNode):
         return False
     range = sel.getRangeAt(0)
     try:
@@ -3056,9 +2098,9 @@ def fmtApplyChip(cls):
             reselected.selectNodeContents(span)
             sel.removeAllRanges()
             sel.addRange(reselected)
-        if (typeof(autoSaveCanvasContent)) == "function":
+        if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
-        if (typeof(syncTopBarWithSelection)) == "function":
+        if typeof(syncTopBarWithSelection) == "function":
             syncTopBarWithSelection()
         return True
     except Exception as e:
@@ -3074,8 +2116,8 @@ def fmtWireChips():
         return
     fmtWireChips._done = True
     grid = document.getElementById("cp-grid")
-    if grid and (not grid.children.length):
-        def _cbke4u_108(item):
+    if grid and not grid.children.length:
+        def each_item_2(item):
             btn = document.createElement("button")
             btn.type = "button"
             btn.className = "cp-swatch " + item.cls
@@ -3083,67 +2125,67 @@ def fmtWireChips():
             btn.textContent = "Aa"
             btn.setAttribute("data-chip-class", item.cls)
             grid.appendChild(btn)
-        FMT_CHIP_STYLES.forEach(_cbke4u_108)
+        FMT_CHIP_STYLES.forEach(each_item_2)
     main = document.getElementById("cp-main-btn")
     if main:
-        def _cbke4u_109(e):
+        def on_mousedown_3(e):
             e.preventDefault()
-        main.addEventListener("mousedown", _cbke4u_109)
-        def _cbke4u_110():
+        main.addEventListener("mousedown", on_mousedown_3)
+        def on_click_47():
             playAeroClickSound(600, 0.08)
             fmtToggleChipPopup()
-        main.addEventListener("click", _cbke4u_110)
+        main.addEventListener("click", on_click_47)
     chev = document.getElementById("cp-chevron-btn")
     if chev:
-        def _cbke4u_111(e):
+        def on_mousedown_4(e):
             e.preventDefault()
-        chev.addEventListener("mousedown", _cbke4u_111)
-        def _cbke4u_112():
+        chev.addEventListener("mousedown", on_mousedown_4)
+        def on_click_48():
             playAeroClickSound(600, 0.08)
             fmtToggleChipPopup()
-        chev.addEventListener("click", _cbke4u_112)
+        chev.addEventListener("click", on_click_48)
     if grid:
-        def _cbke4u_113(e):
+        def on_mousedown_5(e):
             if e.target.closest and e.target.closest("[data-chip-class]"):
                 e.preventDefault()
-        grid.addEventListener("mousedown", _cbke4u_113)
-        def _cbke4u_114(e):
+        grid.addEventListener("mousedown", on_mousedown_5)
+        def on_click_49(e):
             btn = e.target.closest("[data-chip-class]") if e.target.closest else None
             if not btn:
                 return
             playAeroClickSound(600, 0.08)
             fmtApplyChip(btn.getAttribute("data-chip-class"))
-        grid.addEventListener("click", _cbke4u_114)
+        grid.addEventListener("click", on_click_49)
     if not chipPopupWired:
         chipPopupWired = True
-        def _cbke4u_115(ev):
+        def on_click_50(ev):
             pop = document.getElementById("cp-popup")
             m = document.getElementById("cp-main-btn")
             c = document.getElementById("cp-chevron-btn")
-            if (not pop) or pop.hidden:
+            if not pop or pop.hidden:
                 return
             if pop.contains(ev.target):
                 return
-            if (m and m.contains(ev.target)) or (c and c.contains(ev.target)):
+            if m and m.contains(ev.target) or c and c.contains(ev.target):
                 return
             pop.hidden = True
-        document.addEventListener("click", _cbke4u_115)
-        def _cbke4u_116(ev):
+        document.addEventListener("click", on_click_50)
+        def on_keydown_2(ev):
             if ev.key == "Escape":
                 const pop = document.getElementById("cp-popup")
                 if pop:
                     pop.hidden = True
-        document.addEventListener("keydown", _cbke4u_116)
+        document.addEventListener("keydown", on_keydown_2)
 # ==========================================
 # AQUA CHIPS (25 hand-tuned droplet pills in the Highlight section!)
 # Same split-button + popup architecture as the rainbow chips!
 # ==========================================
 var FMT_AQUA_STYLES = [{"label": "Bubble Red", "cls": "gel-bubble-chip gel-chip-red"}, {"label": "Bubble Orange", "cls": "gel-bubble-chip gel-chip-orange"}, {"label": "Bubble Yellow", "cls": "gel-bubble-chip gel-chip-yellow"}, {"label": "Bubble Gold", "cls": "gel-bubble-chip gel-chip-gold"}, {"label": "Bubble Lime", "cls": "gel-bubble-chip gel-chip-lime"}, {"label": "Bubble Green", "cls": "gel-bubble-chip gel-chip-green"}, {"label": "Bubble Teal", "cls": "gel-bubble-chip gel-chip-teal"}, {"label": "Bubble Turquoise", "cls": "gel-bubble-chip gel-chip-turquoise"}, {"label": "Bubble Cyan", "cls": "gel-bubble-chip gel-chip-cyan"}, {"label": "Bubble Blue", "cls": "gel-bubble-chip gel-chip-blue"}, {"label": "Bubble Purple", "cls": "gel-bubble-chip gel-chip-purple"}, {"label": "Bubble Pink", "cls": "gel-bubble-chip gel-chip-pink"}, {"label": "Bubble White", "cls": "gel-bubble-chip gel-chip-white"}, {"label": "Bubble Fog", "cls": "gel-bubble-chip gel-chip-fog"}, {"label": "Bubble Slate", "cls": "gel-bubble-chip gel-chip-slate"}, {"label": "Bubble Black", "cls": "gel-bubble-chip gel-chip-black"}]
 def fmtApplyAqua(cls):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return False
     sel = window.getSelection()
-    if (not sel.rangeCount) or (not canvas.contains(sel.anchorNode)):
+    if not sel.rangeCount or not canvas.contains(sel.anchorNode):
         return False
     range = sel.getRangeAt(0)
     try:
@@ -3165,9 +2207,9 @@ def fmtApplyAqua(cls):
             reselected.selectNodeContents(span)
             sel.removeAllRanges()
             sel.addRange(reselected)
-        if (typeof(autoSaveCanvasContent)) == "function":
+        if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
-        if (typeof(syncTopBarWithSelection)) == "function":
+        if typeof(syncTopBarWithSelection) == "function":
             syncTopBarWithSelection()
         return True
     except Exception as e:
@@ -3183,8 +2225,8 @@ def fmtWireAqua():
         return
     fmtWireAqua._done = True
     grid = document.getElementById("aq-grid")
-    if grid and (not grid.children.length):
-        def _cbke4u_117(item):
+    if grid and not grid.children.length:
+        def each_item_3(item):
             btn = document.createElement("button")
             btn.type = "button"
             btn.className = "aq-swatch " + item.cls
@@ -3192,64 +2234,64 @@ def fmtWireAqua():
             btn.textContent = "Aa"
             btn.setAttribute("data-aqua-class", item.cls)
             grid.appendChild(btn)
-        FMT_AQUA_STYLES.forEach(_cbke4u_117)
+        FMT_AQUA_STYLES.forEach(each_item_3)
     main = document.getElementById("aq-main-btn")
     if main:
-        def _cbke4u_118(e):
+        def on_mousedown_6(e):
             e.preventDefault()
-        main.addEventListener("mousedown", _cbke4u_118)
-        def _cbke4u_119():
+        main.addEventListener("mousedown", on_mousedown_6)
+        def on_click_51():
             playAeroClickSound(600, 0.08)
             fmtToggleAquaPopup()
-        main.addEventListener("click", _cbke4u_119)
+        main.addEventListener("click", on_click_51)
     chev = document.getElementById("aq-chevron-btn")
     if chev:
-        def _cbke4u_120(e):
+        def on_mousedown_7(e):
             e.preventDefault()
-        chev.addEventListener("mousedown", _cbke4u_120)
-        def _cbke4u_121():
+        chev.addEventListener("mousedown", on_mousedown_7)
+        def on_click_52():
             playAeroClickSound(600, 0.08)
             fmtToggleAquaPopup()
-        chev.addEventListener("click", _cbke4u_121)
+        chev.addEventListener("click", on_click_52)
     if grid:
-        def _cbke4u_122(e):
+        def on_mousedown_8(e):
             if e.target.closest and e.target.closest("[data-aqua-class]"):
                 e.preventDefault()
-        grid.addEventListener("mousedown", _cbke4u_122)
-        def _cbke4u_123(e):
+        grid.addEventListener("mousedown", on_mousedown_8)
+        def on_click_53(e):
             btn = e.target.closest("[data-aqua-class]") if e.target.closest else None
             if not btn:
                 return
             playAeroClickSound(600, 0.08)
             fmtApplyAqua(btn.getAttribute("data-aqua-class"))
-        grid.addEventListener("click", _cbke4u_123)
+        grid.addEventListener("click", on_click_53)
     if not aquaPopupWired:
         aquaPopupWired = True
-        def _cbke4u_124(ev):
+        def on_click_54(ev):
             pop = document.getElementById("aq-popup")
             m = document.getElementById("aq-main-btn")
             c = document.getElementById("aq-chevron-btn")
-            if (not pop) or pop.hidden:
+            if not pop or pop.hidden:
                 return
             if pop.contains(ev.target):
                 return
-            if (m and m.contains(ev.target)) or (c and c.contains(ev.target)):
+            if m and m.contains(ev.target) or c and c.contains(ev.target):
                 return
             pop.hidden = True
-        document.addEventListener("click", _cbke4u_124)
-        def _cbke4u_125(ev):
+        document.addEventListener("click", on_click_54)
+        def on_keydown_3(ev):
             if ev.key == "Escape":
                 const pop = document.getElementById("aq-popup")
                 if pop:
                     pop.hidden = True
-        document.addEventListener("keydown", _cbke4u_125)
+        document.addEventListener("keydown", on_keydown_3)
 def fmtWireHighlighter():
     if fmtWireHighlighter._done:
         return
     fmtWireHighlighter._done = True
     grid = document.getElementById("hl-grid")
-    if grid and (not grid.children.length):
-        def _cbke4u_126(item):
+    if grid and not grid.children.length:
+        def each_item_4(item):
             btn = document.createElement("button")
             btn.type = "button"
             btn.className = "hl-swatch " + item.cls
@@ -3257,91 +2299,90 @@ def fmtWireHighlighter():
             btn.textContent = "Aa"
             btn.setAttribute("data-hl-class", item.cls)
             grid.appendChild(btn)
-        FMT_HIGHLIGHT_STYLES.forEach(_cbke4u_126)
+        FMT_HIGHLIGHT_STYLES.forEach(each_item_4)
     main = document.getElementById("hl-main-btn")
     if main:
-        def _cbke4u_127(e):
+        def on_mousedown_9(e):
             e.preventDefault()
-        main.addEventListener("mousedown", _cbke4u_127)
-        def _cbke4u_128():
+        main.addEventListener("mousedown", on_mousedown_9)
+        def on_click_55():
             playAeroClickSound(600, 0.08)
             fmtToggleHighlightPopup()
-        main.addEventListener("click", _cbke4u_128)
+        main.addEventListener("click", on_click_55)
     chev = document.getElementById("hl-chevron-btn")
     if chev:
-        def _cbke4u_129(e):
+        def on_mousedown_10(e):
             e.preventDefault()
-        chev.addEventListener("mousedown", _cbke4u_129)
-        def _cbke4u_130():
+        chev.addEventListener("mousedown", on_mousedown_10)
+        def on_click_56():
             playAeroClickSound(600, 0.08)
             fmtToggleHighlightPopup()
-        chev.addEventListener("click", _cbke4u_130)
+        chev.addEventListener("click", on_click_56)
     if grid:
-        def _cbke4u_131(e):
+        def on_mousedown_11(e):
             if e.target.closest and e.target.closest("[data-hl-class]"):
                 e.preventDefault()
-        grid.addEventListener("mousedown", _cbke4u_131)
-        def _cbke4u_132(e):
+        grid.addEventListener("mousedown", on_mousedown_11)
+        def on_click_57(e):
             btn = e.target.closest("[data-hl-class]") if e.target.closest else None
             if not btn:
                 return
             playAeroClickSound(600, 0.08)
             fmtApplyHighlight(btn.getAttribute("data-hl-class"))
-        grid.addEventListener("click", _cbke4u_132)
+        grid.addEventListener("click", on_click_57)
     if not hlPopupWired:
         hlPopupWired = True
-        def _cbke4u_133(ev):
+        def on_click_58(ev):
             pop = document.getElementById("hl-popup")
             m = document.getElementById("hl-main-btn")
             c = document.getElementById("hl-chevron-btn")
-            if (not pop) or pop.hidden:
+            if not pop or pop.hidden:
                 return
             if pop.contains(ev.target):
                 return
-            if (m and m.contains(ev.target)) or (c and c.contains(ev.target)):
+            if m and m.contains(ev.target) or c and c.contains(ev.target):
                 return
             pop.hidden = True
-        document.addEventListener("click", _cbke4u_133)
-        def _cbke4u_134(ev):
+        document.addEventListener("click", on_click_58)
+        def on_keydown_4(ev):
             if ev.key == "Escape":
                 const pop = document.getElementById("hl-popup")
                 if pop:
                     pop.hidden = True
-        document.addEventListener("keydown", _cbke4u_134)
+        document.addEventListener("keydown", on_keydown_4)
 # --- EXIT FORMATTING (global!): Cmd/Ctrl+Shift+E hops out of the current
 # style from ANY focus -- canvas, ribbon, or popup -- nodes untouched! ---
 # --- Text selected? The escape button strips styles off the selection! ---
 def fmtExitRemoveSelectedStyles():
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return False
     selection = window.getSelection()
-    if (not selection.rangeCount) or selection.isCollapsed:
+    if not selection.rangeCount or selection.isCollapsed:
         return False
     range = selection.getRangeAt(0)
     if not canvas.contains(range.commonAncestorContainer):
         return False
     SEL = "span[class],b,strong,i,em,u,s,strike,code,font,a"
-    def _cbke4u_135(n):
+    def nodeEl(n):
         if not n:
             return None
-        return n.parentElement if (n.nodeType == Node.TEXT_NODE) else n
-    nodeEl = _cbke4u_135
+        return n.parentElement if n.nodeType == Node.TEXT_NODE else n
     found = []
-    def _cbke4u_136(n):
+    def each_n(n):
         el = nodeEl(n)
-        while (el and (el != canvas)) and canvas.contains(el):
+        while el and el != canvas and canvas.contains(el):
             if el.matches and el.matches(SEL):
                 found.push(el)
             el = el.parentElement
-    [selection.anchorNode, selection.focusNode].forEach(_cbke4u_136)
+    [selection.anchorNode, selection.focusNode].forEach(each_n)
     try:
         const host = range.commonAncestorContainer
-        const scope = host if (host and (host.nodeType == 1)) else (host and host.parentElement)
+        const scope = host if host and host.nodeType == 1 else host and host.parentElement
         if scope and scope.querySelectorAll:
-            def _cbke4u_137(el):
+            def each_el(el):
                 inside = False
                 try:
-                    if (typeof(range.intersectsNode)) == "function":
+                    if typeof(range.intersectsNode) == "function":
                         inside = range.intersectsNode(el)
                     elif selection.containsNode:
                         inside = selection.containsNode(el, True)
@@ -3349,21 +2390,21 @@ def fmtExitRemoveSelectedStyles():
                     inside = False
                 if inside:
                     found.push(el)
-            Array.from(scope.querySelectorAll(SEL)).forEach(_cbke4u_137)
+            Array.from(scope.querySelectorAll(SEL)).forEach(each_el)
     except Exception as e:
         pass
     uniq = []
-    def _cbke4u_138(el):
-        if uniq.indexOf(el) == (-1):
+    def each_el_2(el):
+        if uniq.indexOf(el) == -1:
             uniq.push(el)
-    found.forEach(_cbke4u_138)
-    def _cbke4u_139(a, b):
-        return (-1) if a.contains(b) else (1 if b.contains(a) else 0)
-    uniq.sort(_cbke4u_139)
+    found.forEach(each_el_2)
+    def compare_a(a, b):
+        return -1 if a.contains(b) else (1 if b.contains(a) else 0)
+    uniq.sort(compare_a)
     saved = range.cloneRange()
     n = 0
-    def _cbke4u_140(el):
-        if ((not el.isConnected) or (not canvas.contains(el))) or (el == canvas):
+    def each_el_3(el):
+        if not el.isConnected or not canvas.contains(el) or el == canvas:
             return
         # Hands off applets + form fields: unwrap text styles only!
         try:
@@ -3371,10 +2412,10 @@ def fmtExitRemoveSelectedStyles():
                 return
         except Exception as e:
             pass
-        if (typeof(fmtUnwrapInline)) == "function":
+        if typeof(fmtUnwrapInline) == "function":
             fmtUnwrapInline(el)
             n += 1
-    uniq.forEach(_cbke4u_140)
+    uniq.forEach(each_el_3)
     if not n:
         return False
     try:
@@ -3383,13 +2424,13 @@ def fmtExitRemoveSelectedStyles():
     except Exception as e:
         pass
     playAeroClickSound(450, 0.08)
-    if (typeof(autoSaveCanvasContent)) == "function":
+    if typeof(autoSaveCanvasContent) == "function":
         autoSaveCanvasContent()
-    if (typeof(syncTopBarWithSelection)) == "function":
+    if typeof(syncTopBarWithSelection) == "function":
         syncTopBarWithSelection()
     return True
 def fmtExitFormattingNow():
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return False
     selection = window.getSelection()
     if not selection.rangeCount:
@@ -3398,15 +2439,15 @@ def fmtExitFormattingNow():
     if not selection.isCollapsed:
         return fmtExitRemoveSelectedStyles()
     n = selection.anchorNode
-    if (not n) or (not canvas.contains(n)):
+    if not n or not canvas.contains(n):
         return False
-    if (n.nodeType == 1) and regex("^(INPUT|TEXTAREA|SELECT|BUTTON)$", "").test(n.tagName):
+    if n.nodeType == 1 and regex(r"^(INPUT|TEXTAREA|SELECT|BUTTON)$", "").test(n.tagName):
         return False
-    if (n.parentElement and n.parentElement.closest) and n.parentElement.closest("input,textarea,select,button"):
+    if n.parentElement and n.parentElement.closest and n.parentElement.closest("input,textarea,select,button"):
         return False
-    el = n.parentElement if (n.nodeType == Node.TEXT_NODE) else n
-    styled = el.closest("span[class],b,strong,i,em,u,s,strike,code,font,a") if ((el and el.closest) and (el != canvas)) else None
-    if ((not styled) or (styled == canvas)) or (not canvas.contains(styled)):
+    el = n.parentElement if n.nodeType == Node.TEXT_NODE else n
+    styled = el.closest("span[class],b,strong,i,em,u,s,strike,code,font,a") if el and el.closest and el != canvas else None
+    if not styled or styled == canvas or not canvas.contains(styled):
         return False
     playAeroClickSound(450, 0.08)
     # At the very start? Hop back out front. Otherwise hop forward!
@@ -3428,24 +2469,24 @@ def fmtExitFormattingNow():
     selection.addRange(r)
     return True
 def fmtExitFormatting(e):
-    if (((not e) or ((e.key != "E") and (e.key != "e"))) or (not e.shiftKey)) or (not (e.metaKey or e.ctrlKey)):
+    if not e or e.key != "E" and e.key != "e" or not e.shiftKey or not (e.metaKey or e.ctrlKey):
         return False
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return False
     selection = window.getSelection()
     if not selection.rangeCount:
         return False
-    def _cbke4u_141(id):
+    def any_id(id):
         p = document.getElementById(id)
         if not p:
             return False
-        if (typeof(p.open)) == "boolean":
-            return not (not p.open)
+        if typeof(p.open) == "boolean":
+            return not not p.open
         return not p.hidden
-    def _cbke4u_142(id):
+    def any_id_2(id):
         p = document.getElementById(id)
-        return p and (p.style.display != "none")
-    popOpen = (document.querySelector(".modal-blur-gate.active:not(#mobile-sidebar-shield)") or ["hl-popup", "style-picker-popup", "file-chip-popup", "help-deck-dialog"].some(_cbke4u_141)) or ["download-menu", "insert-menu-popup"].some(_cbke4u_142)
+        return p and p.style.display != "none"
+    popOpen = document.querySelector(".modal-blur-gate.active:not(#mobile-sidebar-shield)") or ["hl-popup", "style-picker-popup", "file-chip-popup", "help-deck-dialog"].some(any_id) or ["download-menu", "insert-menu-popup"].some(any_id_2)
     if popOpen:
         return False
     return fmtExitFormattingNow()
@@ -3454,20 +2495,20 @@ def fmtExitFormatting(e):
 # Second press frees the NEXT letter: the word keeps its style!
 # (Only a fresh empty tag gets removed outright!) ---
 def fmtBasicTagMatches(el, tag):
-    if (not el) or (el.nodeType != 1):
+    if not el or el.nodeType != 1:
         return False
     t = String(el.tagName or "").toUpperCase()
     if tag == "b":
-        return (t == "B") or (t == "STRONG")
+        return t == "B" or t == "STRONG"
     if tag == "i":
-        return (t == "I") or (t == "EM")
+        return t == "I" or t == "EM"
     if tag == "u":
         return t == "U"
     if tag == "s":
-        return ((t == "S") or (t == "STRIKE")) or (t == "DEL")
+        return t == "S" or t == "STRIKE" or t == "DEL"
     return False
 def fmtUnwrapInline(el):
-    if (not el) or (not el.parentNode):
+    if not el or not el.parentNode:
         return
     parent = el.parentNode
     while el.firstChild:
@@ -3475,36 +2516,36 @@ def fmtUnwrapInline(el):
     parent.removeChild(el)
     parent.normalize()
 def fmtApplyBasicStyle(tag):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return False
     allowed = {"b": 1, "i": 1, "u": 1, "s": 1}
     tag = String(tag or "").toLowerCase()
     if not allowed[tag]:
         return False
     sel = window.getSelection()
-    if (not sel.rangeCount) or (not canvas.contains(sel.anchorNode)):
+    if not sel.rangeCount or not canvas.contains(sel.anchorNode):
         return False
     range = sel.getRangeAt(0)
     try:
-        def _cbke4u_143(n):
+        def fn_n(n):
             if not n:
                 return None
-            return n.parentElement if (n.nodeType == Node.TEXT_NODE) else n
-        const nodeEl = _cbke4u_143
+            return n.parentElement if n.nodeType == Node.TEXT_NODE else n
+        const nodeEl = fn_n
         # --- Collapsed: inside the style? Free the NEXT letter, keep the word! ---
         if range.collapsed:
             const here = nodeEl(sel.anchorNode)
-            const wrap = here.closest("b,strong,i,em,u,s,strike,del") if ((here and here.closest) and (here != canvas)) else None
+            const wrap = here.closest("b,strong,i,em,u,s,strike,del") if here and here.closest and here != canvas else None
             let mine = wrap
-            while mine and (not fmtBasicTagMatches(mine, tag)):
-                mine = mine.parentElement.closest("b,strong,i,em,u,s,strike,del") if (mine.parentElement and mine.parentElement.closest) else None
-            if (mine and (mine != canvas)) and canvas.contains(mine):
+            while mine and not fmtBasicTagMatches(mine, tag):
+                mine = mine.parentElement.closest("b,strong,i,em,u,s,strike,del") if mine.parentElement and mine.parentElement.closest else None
+            if mine and mine != canvas and canvas.contains(mine):
                 # Fresh empty pending tag? Remove it outright!
-                if (mine.textContent or "").replace(regex("[\\s\\u200B]", "g"), "") == "":
+                if (mine.textContent or "").replace(regex(r"[\s\u200B]", "g"), "") == "":
                     fmtUnwrapInline(mine)
-                    if (typeof(autoSaveCanvasContent)) == "function":
+                    if typeof(autoSaveCanvasContent) == "function":
                         autoSaveCanvasContent()
-                    if (typeof(syncTopBarWithSelection)) == "function":
+                    if typeof(syncTopBarWithSelection) == "function":
                         syncTopBarWithSelection()
                     return True
                 # Real word: split-and-exit! Style stays, caret parks outside!
@@ -3558,9 +2599,9 @@ def fmtApplyBasicStyle(tag):
                     caret.collapse(True)
                     sel.removeAllRanges()
                     sel.addRange(caret)
-                if (typeof(autoSaveCanvasContent)) == "function":
+                if typeof(autoSaveCanvasContent) == "function":
                     autoSaveCanvasContent()
-                if (typeof(syncTopBarWithSelection)) == "function":
+                if typeof(syncTopBarWithSelection) == "function":
                     syncTopBarWithSelection()
                 return True
             const el = document.createElement(tag)
@@ -3571,46 +2612,46 @@ def fmtApplyBasicStyle(tag):
             caret.collapse(True)
             sel.removeAllRanges()
             sel.addRange(caret)
-            if (typeof(autoSaveCanvasContent)) == "function":
+            if typeof(autoSaveCanvasContent) == "function":
                 autoSaveCanvasContent()
-            if (typeof(syncTopBarWithSelection)) == "function":
+            if typeof(syncTopBarWithSelection) == "function":
                 syncTopBarWithSelection()
             return True
         # --- Expanded: anchored inside the style? Unwrap it! ---
-        def _cbke4u_144():
+        def fn_2():
             a = nodeEl(sel.anchorNode)
-            return a.closest("b,strong,i,em,u,s,strike,del") if (a and a.closest) else None
-        const aWrapRaw = _cbke4u_144()
-        def _cbke4u_145():
+            return a.closest("b,strong,i,em,u,s,strike,del") if a and a.closest else None
+        const aWrapRaw = fn_2()
+        def fn_3():
             f = nodeEl(sel.focusNode)
-            return f.closest("b,strong,i,em,u,s,strike,del") if (f and f.closest) else None
-        const fWrapRaw = _cbke4u_145()
-        def _cbke4u_146(w):
+            return f.closest("b,strong,i,em,u,s,strike,del") if f and f.closest else None
+        const fWrapRaw = fn_3()
+        def fn_w(w):
             m = w
-            while m and (not fmtBasicTagMatches(m, tag)):
-                m = m.parentElement.closest("b,strong,i,em,u,s,strike,del") if (m.parentElement and m.parentElement.closest) else None
-            return m if ((m and (m != canvas)) and canvas.contains(m)) else None
-        const matchUp = _cbke4u_146
+            while m and not fmtBasicTagMatches(m, tag):
+                m = m.parentElement.closest("b,strong,i,em,u,s,strike,del") if m.parentElement and m.parentElement.closest else None
+            return m if m and m != canvas and canvas.contains(m) else None
+        const matchUp = fn_w
         const aMine = matchUp(aWrapRaw)
         const fMine = matchUp(fWrapRaw)
         if aMine or fMine:
             const saved = range.cloneRange()
             if aMine:
                 fmtUnwrapInline(aMine)
-            if (fMine and (fMine != aMine)) and fMine.isConnected:
+            if fMine and fMine != aMine and fMine.isConnected:
                 fmtUnwrapInline(fMine)
             try:
                 const host = range.commonAncestorContainer
-                const scope = host if (host and (host.nodeType == 1)) else (host and host.parentElement)
+                const scope = host if host and host.nodeType == 1 else host and host.parentElement
                 if scope and scope.querySelectorAll:
-                    def _cbke4u_147(x):
-                        if (not x.isConnected) or (not canvas.contains(x)):
+                    def each_x(x):
+                        if not x.isConnected or not canvas.contains(x):
                             return
                         if not fmtBasicTagMatches(x, tag):
                             return
                         inside = False
                         try:
-                            if (typeof(range.intersectsNode)) == "function":
+                            if typeof(range.intersectsNode) == "function":
                                 inside = range.intersectsNode(x)
                             elif sel.containsNode:
                                 inside = sel.containsNode(x, True)
@@ -3618,7 +2659,7 @@ def fmtApplyBasicStyle(tag):
                             inside = False
                         if inside:
                             fmtUnwrapInline(x)
-                    Array.from(scope.querySelectorAll("b,strong,i,em,u,s,strike,del")).forEach(_cbke4u_147)
+                    Array.from(scope.querySelectorAll("b,strong,i,em,u,s,strike,del")).forEach(each_x)
             except Exception as e:
                 pass
             try:
@@ -3626,9 +2667,9 @@ def fmtApplyBasicStyle(tag):
                 sel.addRange(saved)
             except Exception as e:
                 pass
-            if (typeof(autoSaveCanvasContent)) == "function":
+            if typeof(autoSaveCanvasContent) == "function":
                 autoSaveCanvasContent()
-            if (typeof(syncTopBarWithSelection)) == "function":
+            if typeof(syncTopBarWithSelection) == "function":
                 syncTopBarWithSelection()
             return True
         const el = document.createElement(tag)
@@ -3638,9 +2679,9 @@ def fmtApplyBasicStyle(tag):
         reselected.selectNodeContents(el)
         sel.removeAllRanges()
         sel.addRange(reselected)
-        if (typeof(autoSaveCanvasContent)) == "function":
+        if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
-        if (typeof(syncTopBarWithSelection)) == "function":
+        if typeof(syncTopBarWithSelection) == "function":
             syncTopBarWithSelection()
         return True
     except Exception as err:
@@ -3650,14 +2691,14 @@ def fmtWireExitAndBasic():
         return
     fmtWireExitAndBasic._done = True
     ids = [["fmt-exit-btn", None], ["fmt-bold-btn", "b"], ["fmt-italic-btn", "i"], ["fmt-underline-btn", "u"], ["fmt-strike-btn", "s"]]
-    def _cbke4u_148(pair):
+    def each_pair(pair):
         btn = document.getElementById(pair[0])
         if not btn:
             return
-        def _cbke4u_149(e):
+        def on_mousedown_12(e):
             e.preventDefault()
-        btn.addEventListener("mousedown", _cbke4u_149)
-        def _cbke4u_150():
+        btn.addEventListener("mousedown", on_mousedown_12)
+        def on_click_59():
             if not pair[1]:
                 const pop = document.getElementById("hl-popup")
                 if pop:
@@ -3666,53 +2707,53 @@ def fmtWireExitAndBasic():
             else:
                 playAeroClickSound(600, 0.08)
                 fmtApplyBasicStyle(pair[1])
-        btn.addEventListener("click", _cbke4u_150)
-    ids.forEach(_cbke4u_148)
-if ((typeof(canvas)) != "undefined") and canvas:
+        btn.addEventListener("click", on_click_59)
+    ids.forEach(each_pair)
+if typeof(canvas) != "undefined" and canvas:
     fmtWireHighlighter()
     fmtWireChips()
     fmtWireAqua()
     fmtWireExitAndBasic()
-    def _cbke4u_151(e):
+    def on_keydown_5(e):
         fmtExitFormatting(e)
-    document.addEventListener("keydown", _cbke4u_151)
-    def _cbke4u_152():
+    document.addEventListener("keydown", on_keydown_5)
+    def on_domcontentloaded():
         fmtWireHighlighter()
         fmtWireChips()
         fmtWireExitAndBasic()
-    document.addEventListener("DOMContentLoaded", _cbke4u_152)
+    document.addEventListener("DOMContentLoaded", on_domcontentloaded)
 # ==========================================
 # PORTED FROM DESKTOP: FORMAT SIDEBAR ENGINE
 # (Main/Style/Doc groups + style inspector + page sizes!)
 # ==========================================
 def fmtResetColor(prop):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return 0
     sel = window.getSelection()
-    if (not sel.rangeCount) or sel.isCollapsed:
+    if not sel.rangeCount or sel.isCollapsed:
         return 0
     range = sel.getRangeAt(0)
     if not canvas.contains(range.commonAncestorContainer):
         return 0
     container = range.commonAncestorContainer
-    root = container.parentElement if (container.nodeType == Node.TEXT_NODE) else container
-    scopeEl = root if (root and canvas.contains(root)) else canvas
+    root = container.parentElement if container.nodeType == Node.TEXT_NODE else container
+    scopeEl = root if root and canvas.contains(root) else canvas
     isText = prop == "foreColor"
     cssProp = "color" if isText else "background-color"
     cands = []
     if scopeEl.querySelectorAll:
-        def _cbke4u_153(el):
+        def each_el_4(el):
             cands.push(el)
-        Array.from(scopeEl.querySelectorAll("font, span")).reverse().forEach(_cbke4u_153)
-    def _cbke4u_154(el):
-        if (el.tagName == "FONT") or (el.tagName == "SPAN"):
+        Array.from(scopeEl.querySelectorAll("font, span")).reverse().forEach(each_el_4)
+    def each_el_5(el):
+        if el.tagName == "FONT" or el.tagName == "SPAN":
             cands.push(el)
-    fmtScopeChain(scopeEl).forEach(_cbke4u_154)
-    def _cbke4u_155():
+    fmtScopeChain(scopeEl).forEach(each_el_5)
+    def fmt_each_touching_fn():
         return cands
-    def _cbke4u_156(el):
+    def fmt_each_touching_fn_el(el):
         touched = False
-        if ((isText and (el.tagName == "FONT")) and el.hasAttribute) and el.hasAttribute("color"):
+        if isText and el.tagName == "FONT" and el.hasAttribute and el.hasAttribute("color"):
             try:
                 el.removeAttribute("color")
             except Exception as e:
@@ -3734,26 +2775,26 @@ def fmtResetColor(prop):
             fmtStripBare(el)
             return True
         return False
-    return fmtEachTouching(scopeEl, range, _cbke4u_155, _cbke4u_156, True)
+    return fmtEachTouching(scopeEl, range, fmt_each_touching_fn, fmt_each_touching_fn_el, True)
 # Show each reset button only while the caret sits under an explicit color!
 # (Class-ruled chip colors and plain theme text have nothing to reset!)
 def fmtUpdateResetButtons():
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return
     textBtn = document.querySelector("#format-text-controls [data-reset-action=\"foreColor\"]")
     hlBtn = document.querySelector("#format-text-controls [data-reset-action=\"hiliteColor\"]")
-    if (not textBtn) and (not hlBtn):
+    if not textBtn and not hlBtn:
         return
     sel = window.getSelection()
     anchorEl = None
     if sel.rangeCount:
         const a = sel.anchorNode
         if a and canvas.contains(a):
-            anchorEl = a.parentElement if (a.nodeType == Node.TEXT_NODE) else a
-    def _cbke4u_157(prop, isText):
+            anchorEl = a.parentElement if a.nodeType == Node.TEXT_NODE else a
+    def hasExplicit(prop, isText):
         el = anchorEl
-        while (el and (el != canvas)) and canvas.contains(el):
-            if isText and (el.tagName == "FONT"):
+        while el and el != canvas and canvas.contains(el):
+            if isText and el.tagName == "FONT":
                 try:
                     if el.hasAttribute and el.hasAttribute("color"):
                         return True
@@ -3766,166 +2807,161 @@ def fmtUpdateResetButtons():
                 pass
             el = el.parentElement
         return False
-    hasExplicit = _cbke4u_157
     if textBtn:
-        textBtn.style.display = "" if (anchorEl and hasExplicit("color", True)) else "none"
+        textBtn.style.display = "" if anchorEl and hasExplicit("color", True) else "none"
     if hlBtn:
-        hlBtn.style.display = "" if (anchorEl and hasExplicit("background-color", False)) else "none"
+        hlBtn.style.display = "" if anchorEl and hasExplicit("background-color", False) else "none"
 # Align one selection's blocks (execCommand first, inline style fallback)!
 var FMT_ALIGN_CMDS = {"left": "justifyLeft", "center": "justifyCenter", "right": "justifyRight", "justify": "justifyFull"}
 def fmtAlignBlocks(align):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return
     cmd = FMT_ALIGN_CMDS[align]
     if not cmd:
         return
-    if (typeof(document.execCommand)) == "function":
+    if typeof(document.execCommand) == "function":
         try:
             canvas.focus()
             document.execCommand(cmd, False, None)
-            if (typeof(autoSaveCanvasContent)) == "function":
+            if typeof(autoSaveCanvasContent) == "function":
                 autoSaveCanvasContent()
             fmtSyncAlignButtons()
             return
         except Exception as e:
             pass
     sel = window.getSelection()
-    if (not sel.rangeCount) or (not canvas.contains(sel.anchorNode)):
+    if not sel.rangeCount or not canvas.contains(sel.anchorNode):
         return
     range = sel.getRangeAt(0)
     blocks = []
-    def _cbke4u_158(kid):
+    def each_kid(kid):
         try:
             if range.intersectsNode(kid):
                 blocks.push(kid)
         except Exception as e:
             pass
-    Array.from(canvas.children).forEach(_cbke4u_158)
+    Array.from(canvas.children).forEach(each_kid)
     if not blocks.length:
         const node = sel.anchorNode
-        const el = node.parentElement if (node.nodeType == Node.TEXT_NODE) else node
-        const block = fmtAlignScope(el) if (el and el.closest) else None
+        const el = node.parentElement if node.nodeType == Node.TEXT_NODE else node
+        const block = fmtAlignScope(el) if el and el.closest else None
         if block and canvas.contains(block):
             blocks.push(block)
-    def _cbke4u_159(b):
+    def each_b(b):
         b.style.textAlign = align
-    blocks.forEach(_cbke4u_159)
-    if (typeof(autoSaveCanvasContent)) == "function":
+    blocks.forEach(each_b)
+    if typeof(autoSaveCanvasContent) == "function":
         autoSaveCanvasContent()
     fmtSyncAlignButtons()
 # Indent is a real block indent: a left margin on the whole line (2.5rem a step, up to 8 steps),
 # so wrapped lines stay indented and Keydown at the start of a line keeps working!
 # dir is 1 / -1 (or 'in' / 'out' from the mobile toolbar). Outdent at step 0 also strips one old-style leading tab!
 def fmtIndentBlocks(dir):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return
-    if (typeof(dir)) == "string":
-        dir = 1 if (dir == "in") else (-1)
+    if typeof(dir) == "string":
+        dir = 1 if dir == "in" else -1
     sel = window.getSelection()
-    if (not sel.rangeCount) or (not canvas.contains(sel.anchorNode)):
+    if not sel.rangeCount or not canvas.contains(sel.anchorNode):
         return
     STEP = 2.5
     MAX = 8
     range = sel.getRangeAt(0)
     saved = {"a": sel.anchorNode, "ao": sel.anchorOffset, "f": sel.focusNode, "fo": sel.focusOffset}
-    def _cbke4u_160(n):
-        if (n.nodeType != 1) or (n.tagName == "BR"):
+    def isBlock(n):
+        if n.nodeType != 1 or n.tagName == "BR":
             return False
         try:
             return String(window.getComputedStyle(n).display or "") != "inline"
         except Exception as e:
             return True
-    isBlock = _cbke4u_160
     # Text typed straight into the page (no line box yet) gets wrapped into its own line first
-    def _cbke4u_161(node):
+    def wrapRun(node):
         start = node
-        while (start.previousSibling and (not isBlock(start.previousSibling))) and (start.previousSibling.nodeName != "BR"):
+        while start.previousSibling and not isBlock(start.previousSibling) and start.previousSibling.nodeName != "BR":
             start = start.previousSibling
         div = document.createElement("div")
         canvas.insertBefore(div, start)
         n = start
-        while n and (not isBlock(n)):
+        while n and not isBlock(n):
             const next = n.nextSibling
             div.appendChild(n)
             if n.nodeName == "BR":
                 break
             n = next
         return div
-    wrapRun = _cbke4u_161
     blocks = []
-    def _cbke4u_162(b):
-        if regex("^(UL|OL)$", "").test(b.tagName):
+    def add(b):
+        if regex(r"^(UL|OL)$", "").test(b.tagName):
             # in a list, each picked item indents on its own
-            def _cbke4u_163(li):
+            def keep_li(li):
                 try:
                     return range.intersectsNode(li)
                 except Exception as e:
                     return False
-            const items = Array.from(b.children).filter(_cbke4u_163)
-            def _cbke4u_164(li):
+            const items = Array.from(b.children).filter(keep_li)
+            def each_li(li):
                 if blocks.indexOf(li) < 0:
                     blocks.push(li)
-            (items if items.length else [b]).forEach(_cbke4u_164)
+            (items if items.length else [b]).forEach(each_li)
         elif blocks.indexOf(b) < 0:
             blocks.push(b)
-    add = _cbke4u_162
-    def _cbke4u_165(kid):
+    def each_kid_2(kid):
         hit = False
         try:
             hit = range.intersectsNode(kid)
         except Exception as e:
             pass
-        if (not hit) or (not kid.parentNode):
+        if not hit or not kid.parentNode:
             return
         if isBlock(kid):
             add(kid)
-        elif ((kid.nodeValue.trim() != "") or kid.contains(saved.a)) if (kid.nodeType == 3) else (kid.nodeName != "BR"):
+        elif kid.nodeValue.trim() != "" or kid.contains(saved.a) if kid.nodeType == 3 else kid.nodeName != "BR":
             add(wrapRun(kid))
-    Array.from(canvas.childNodes).forEach(_cbke4u_165)
+    Array.from(canvas.childNodes).forEach(each_kid_2)
     if not blocks.length:
-        const el = saved.a.parentElement if (saved.a and (saved.a.nodeType == 3)) else saved.a
-        const b = el.closest("li, div, p, h1, h2, h3, h4, blockquote") if (el and el.closest) else None
-        if (b and (b != canvas)) and canvas.contains(b):
+        const el = saved.a.parentElement if saved.a and saved.a.nodeType == 3 else saved.a
+        const b = el.closest("li, div, p, h1, h2, h3, h4, blockquote") if el and el.closest else None
+        if b and b != canvas and canvas.contains(b):
             blocks.push(b)
-    def _cbke4u_166(b):
-        m = regex("^([\\d.]+)r?em$", "").exec(b.style.marginLeft or "")
+    def level(b):
+        m = regex(r"^([\d.]+)r?em$", "").exec(b.style.marginLeft or "")
         return Math.round(parseFloat(m[1]) / STEP) if m else 0
-    level = _cbke4u_166
-    def _cbke4u_167(b):
+    def each_b_2(b):
         was = level(b)
-        if (dir < 0) and (was == 0):
+        if dir < 0 and was == 0:
             # an old-style indent (a typed tab at the start): take one away
             const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT)
             let t = walker.nextNode()
-            while t and (t.nodeValue == ""):
+            while t and t.nodeValue == "":
                 t = walker.nextNode()
-            if t and (t.nodeValue.charAt(0) == "\t"):
+            if t and t.nodeValue.charAt(0) == "\t":
                 t.nodeValue = t.nodeValue.substring(1)
                 if saved.a == t:
                     saved.ao = Math.max(0, saved.ao - 1)
                 if saved.f == t:
                     saved.fo = Math.max(0, saved.fo - 1)
             return
-        n = Math.max(0, Math.min(MAX, was + (1 if (dir > 0) else (-1))))
+        n = Math.max(0, Math.min(MAX, was + (1 if dir > 0 else -1)))
         # rem, so a big heading lines up with the text around it
-        b.style.marginLeft = ((n * STEP) + "rem") if n else ""
+        b.style.marginLeft = n * STEP + "rem" if n else ""
         if not b.getAttribute("style"):
             b.removeAttribute("style")
-    blocks.forEach(_cbke4u_167)
+    blocks.forEach(each_b_2)
     # put the selection back exactly where it was (wrapping a line can move it)
     try:
-        if ((saved.a and canvas.contains(saved.a)) and saved.f) and canvas.contains(saved.f):
+        if saved.a and canvas.contains(saved.a) and saved.f and canvas.contains(saved.f):
             sel.setBaseAndExtent(saved.a, saved.ao, saved.f, saved.fo)
     except Exception as e:
         pass
-    if (typeof(autoSaveCanvasContent)) == "function":
+    if typeof(autoSaveCanvasContent) == "function":
         autoSaveCanvasContent()
 # Nearest block-level box owns the line's alignment! Never guess tag names
 # (closest('div,p,...') is blind to <center>, <section>, table cells, pasted
 # markup!) -- ask layout: first non-inline ancestor-or-self wins!
 def fmtAlignScope(el):
     node = el
-    while ((node and ((typeof(canvas)) != "undefined")) and canvas) and canvas.contains(node):
+    while node and typeof(canvas) != "undefined" and canvas and canvas.contains(node):
         if node == canvas:
             return canvas
         let disp = ""
@@ -3936,7 +2972,7 @@ def fmtAlignScope(el):
         if disp != "inline":
             return node
         node = node.parentElement
-    return canvas if (((typeof(canvas)) != "undefined") and canvas) else None
+    return canvas if typeof(canvas) != "undefined" and canvas else None
 def fmtSyncAlignButtons():
     bar = document.getElementById("format-text-controls")
     if not bar:
@@ -3948,15 +2984,15 @@ def fmtSyncAlignButtons():
         const sel = window.getSelection()
         if sel.rangeCount:
             let node = sel.focusNode or sel.anchorNode
-            if ((node and ((typeof(canvas)) != "undefined")) and canvas) and canvas.contains(node):
+            if node and typeof(canvas) != "undefined" and canvas and canvas.contains(node):
                 align = "left"
-                const el = node.parentElement if (node.nodeType == Node.TEXT_NODE) else node
-                const scope = (fmtAlignScope(el) or canvas) if (el and el.closest) else canvas
+                const el = node.parentElement if node.nodeType == Node.TEXT_NODE else node
+                const scope = fmtAlignScope(el) or canvas if el and el.closest else canvas
                 const computed = window.getComputedStyle(scope)
-                const t = (((computed and computed.textAlign) or scope.style.textAlign) or "").toLowerCase()
-                if (t == "center") or (t == "-webkit-center"):
+                const t = (computed and computed.textAlign or scope.style.textAlign or "").toLowerCase()
+                if t == "center" or t == "-webkit-center":
                     align = "center"
-                elif ((t == "right") or (t == "end")) or (t == "-webkit-right"):
+                elif t == "right" or t == "end" or t == "-webkit-right":
                     align = "right"
                 elif t == "justify":
                     align = "justify"
@@ -3964,19 +3000,19 @@ def fmtSyncAlignButtons():
         align = None
     if not align:
         return
-    def _cbke4u_168(btn):
+    def each_btn_3(btn):
         if btn.getAttribute("data-align") == align:
             btn.classList.add("active")
         else:
             btn.classList.remove("active")
-    bar.querySelectorAll("[data-align]").forEach(_cbke4u_168)
+    bar.querySelectorAll("[data-align]").forEach(each_btn_3)
 var FMT_WEIGHT_STEPS = ["300", "400", "500", "600", "700", "800", "900"]
 # Wrap the selection (or park a collapsed caret) in a styled span!
 def fmtWrapInline(prop, value):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return False
     sel = window.getSelection()
-    if (not sel.rangeCount) or (not canvas.contains(sel.anchorNode)):
+    if not sel.rangeCount or not canvas.contains(sel.anchorNode):
         return False
     range = sel.getRangeAt(0)
     try:
@@ -3997,9 +3033,9 @@ def fmtWrapInline(prop, value):
             reselected.selectNodeContents(span)
             sel.removeAllRanges()
             sel.addRange(reselected)
-        if (typeof(autoSaveCanvasContent)) == "function":
+        if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
-        if (typeof(syncTopBarWithSelection)) == "function":
+        if typeof(syncTopBarWithSelection) == "function":
             syncTopBarWithSelection()
         return True
     except Exception as e:
@@ -4010,7 +3046,7 @@ def fmtApplyWeight(value):
         v = "400"
     elif v == "bold":
         v = "700"
-    if FMT_WEIGHT_STEPS.indexOf(v) == (-1):
+    if FMT_WEIGHT_STEPS.indexOf(v) == -1:
         const n = parseInt(v, 10)
         v = "400" if isNaN(n) else String(Math.min(900, Math.max(100, Math.round(n / 100) * 100)))
     playAeroClickSound(600, 0.08)
@@ -4028,23 +3064,23 @@ def fmtExtensionVariants():
     out = []
     try:
         const M = window.KeydownPacks
-        if ((not M) or (not M.catalog)) or ((typeof(M.installed)) != "function"):
+        if not M or not M.catalog or typeof(M.installed) != "function":
             return out
         const installed = M.installed()
-        def _cbke4u_169(ext):
+        def each_ext(ext):
             if ext.category != "styles":
                 return
-            isIn = installed.indexOf(ext.id) != (-1)
+            isIn = installed.indexOf(ext.id) != -1
             variants = []
-            if (ext.kind == "style-pack") and Array.isArray(ext.styles):
+            if ext.kind == "style-pack" and Array.isArray(ext.styles):
                 variants = ext.styles
-            elif (ext.kind == "toolbar-style") and ext.toolbarClass:
+            elif ext.kind == "toolbar-style" and ext.toolbarClass:
                 variants = [{"name": ext.name, "className": ext.toolbarClass}]
-            def _cbke4u_170(v):
+            def each_v(v):
                 if v and v.className:
-                    out.push({"label": ((v.name or v.className) + " · ") + ext.name, "cls": v.className, "extId": ext.id, "installed": isIn})
-            variants.forEach(_cbke4u_170)
-        M.catalog.forEach(_cbke4u_169)
+                    out.push({"label": (v.name or v.className) + " · " + ext.name, "cls": v.className, "extId": ext.id, "installed": isIn})
+            variants.forEach(each_v)
+        M.catalog.forEach(each_ext)
     except Exception as e:
         pass
     return out
@@ -4054,10 +3090,10 @@ def fmtExtensionVariants():
 var fmtParkedCaret = False
 def fmtApplyPickerClass(cls):
     try:
-        if ((typeof(canvas)) == "undefined") or (not canvas):
+        if typeof(canvas) == "undefined" or not canvas:
             return False
         const sel = window.getSelection()
-        if (not sel.rangeCount) or (not canvas.contains(sel.anchorNode)):
+        if not sel.rangeCount or not canvas.contains(sel.anchorNode):
             return False
         # Collapsed caret? Park a fresh styled span, just like the highlight washes!
         if sel.isCollapsed:
@@ -4074,24 +3110,24 @@ def fmtApplyPickerClass(cls):
                 sel.removeAllRanges()
                 sel.addRange(caret)
                 fmtParkedCaret = True
-                if (typeof(autoSaveCanvasContent)) == "function":
+                if typeof(autoSaveCanvasContent) == "function":
                     autoSaveCanvasContent()
-                if (typeof(syncTopBarWithSelection)) == "function":
+                if typeof(syncTopBarWithSelection) == "function":
                     syncTopBarWithSelection()
                 return True
             except Exception as e:
                 return False
         const M = window.KeydownPacks
-        if M and ((typeof(M.apply)) == "function"):
+        if M and typeof(M.apply) == "function":
             M.apply(cls)
             return True
     except Exception as e:
         pass
     try:
-        if ((typeof(canvas)) == "undefined") or (not canvas):
+        if typeof(canvas) == "undefined" or not canvas:
             return False
         const sel = window.getSelection()
-        if ((not sel.rangeCount) or sel.isCollapsed) or (not canvas.contains(sel.anchorNode)):
+        if not sel.rangeCount or sel.isCollapsed or not canvas.contains(sel.anchorNode):
             return False
         const range = sel.getRangeAt(0)
         const span = document.createElement("span")
@@ -4099,7 +3135,7 @@ def fmtApplyPickerClass(cls):
         span.setAttribute("spellcheck", "false")
         span.appendChild(range.extractContents())
         range.insertNode(span)
-        if (typeof(autoSaveCanvasContent)) == "function":
+        if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
         return True
     except Exception as e:
@@ -4109,30 +3145,30 @@ var fmtPickerTab = "default"
 var fmtPickerView = "list"
 try:
     const pv = localStorage.getItem(FMT_PICKER_VIEW_KEY)
-    if (pv == "mini") or (pv == "list"):
+    if pv == "mini" or pv == "list":
         fmtPickerView = pv
 except Exception as e:
     pass
 def fmtRenderStylePicker():
     popup = document.getElementById("style-picker-popup")
     list = document.getElementById("style-picker-list")
-    if (not popup) or (not list):
+    if not popup or not list:
         return
     tabs = document.getElementById("style-picker-tabs")
     if tabs:
-        def _cbke4u_171(btn):
+        def each_btn_4(btn):
             if btn.getAttribute("data-picker-tab") == fmtPickerTab:
                 btn.classList.add("active")
             else:
                 btn.classList.remove("active")
-        tabs.querySelectorAll("[data-picker-tab]").forEach(_cbke4u_171)
+        tabs.querySelectorAll("[data-picker-tab]").forEach(each_btn_4)
     views = popup.querySelectorAll("[data-picker-view]") if popup.querySelectorAll else []
-    def _cbke4u_172(btn):
+    def each_btn_5(btn):
         if btn.getAttribute("data-picker-view") == fmtPickerView:
             btn.classList.add("active")
         else:
             btn.classList.remove("active")
-    Array.from(views).forEach(_cbke4u_172)
+    Array.from(views).forEach(each_btn_5)
     isExt = fmtPickerTab == "ext"
     mini = fmtPickerView == "mini"
     items = fmtExtensionVariants() if isExt else FMT_DEFAULT_STYLES
@@ -4147,7 +3183,7 @@ def fmtRenderStylePicker():
         p.textContent = "No extension styles installed yet." if isExt else "No default styles found."
         list.appendChild(p)
         return
-    def _cbke4u_173(item):
+    def each_item_5(item):
         if mini:
             const btn = document.createElement("button")
             btn.type = "button"
@@ -4173,13 +3209,13 @@ def fmtRenderStylePicker():
             sw.textContent = "Ab"
             const nm = document.createElement("span")
             nm.className = "picker-name"
-            nm.textContent = item.label + (" (Get)" if (item.extId and (not item.installed)) else "")
+            nm.textContent = item.label + (" (Get)" if item.extId and not item.installed else "")
             btn.appendChild(sw)
             btn.appendChild(nm)
             list.appendChild(btn)
-    items.forEach(_cbke4u_173)
+    items.forEach(each_item_5)
 def fmtOpenStylePicker(kind):
-    fmtPickerTab = "ext" if (kind == "ext") else "default"
+    fmtPickerTab = "ext" if kind == "ext" else "default"
     popup = document.getElementById("style-picker-popup")
     if not popup:
         return
@@ -4189,38 +3225,38 @@ def fmtToggleStylePicker(kind):
     popup = document.getElementById("style-picker-popup")
     if not popup:
         return
-    want = "ext" if (kind == "ext") else "default"
-    if (not popup.hasAttribute("hidden")) and (fmtPickerTab == want):
+    want = "ext" if kind == "ext" else "default"
+    if not popup.hasAttribute("hidden") and fmtPickerTab == want:
         popup.setAttribute("hidden", "")
         return
     fmtOpenStylePicker(want)
 def fmtWireStylePicker():
     group = document.getElementById("format-group-style")
-    if group and (not group._fmtMouseWired):
+    if group and not group._fmtMouseWired:
         group._fmtMouseWired = True
-        def _cbke4u_174(e):
+        def on_mousedown_13(e):
             if e.target.closest and e.target.closest("button"):
                 e.preventDefault()
-        group.addEventListener("mousedown", _cbke4u_174)
+        group.addEventListener("mousedown", on_mousedown_13)
     add = document.getElementById("style-add-btn")
-    if add and (not add._fmtPickerWired):
+    if add and not add._fmtPickerWired:
         add._fmtPickerWired = True
-        def _cbke4u_175():
+        def on_click_60():
             playAeroClickSound(600, 0.08)
             fmtToggleStylePicker("default")
-        add.addEventListener("click", _cbke4u_175)
+        add.addEventListener("click", on_click_60)
     x = document.getElementById("style-picker-x")
-    if x and (not x._fmtPickerWired):
+    if x and not x._fmtPickerWired:
         x._fmtPickerWired = True
-        def _cbke4u_176():
+        def on_click_61():
             const popup = document.getElementById("style-picker-popup")
             if popup:
                 popup.setAttribute("hidden", "")
-        x.addEventListener("click", _cbke4u_176)
+        x.addEventListener("click", on_click_61)
     list = document.getElementById("style-picker-list")
-    if list and (not list._fmtPickerWired):
+    if list and not list._fmtPickerWired:
         list._fmtPickerWired = True
-        def _cbke4u_177(e):
+        def on_click_62(e):
             btn = e.target.closest("[data-picker-class]") if e.target.closest else None
             if not btn:
                 return
@@ -4229,45 +3265,45 @@ def fmtWireStylePicker():
             extId = btn.getAttribute("data-picker-ext")
             try:
                 const M = window.KeydownPacks
-                if ((extId and M) and ((typeof(M.installed)) == "function")) and ((typeof(M.install)) == "function"):
-                    if M.installed().indexOf(extId) == (-1):
+                if extId and M and typeof(M.installed) == "function" and typeof(M.install) == "function":
+                    if M.installed().indexOf(extId) == -1:
                         M.install(extId)
                         fmtRenderStylePicker()
             except Exception as err:
                 pass
-            if (typeof(fmtRescueSelection)) == "function":
-                def _cbke4u_178():
+            if typeof(fmtRescueSelection) == "function":
+                def fmt_rescue_selection_fn():
                     fmtApplyPickerClass(cls)
-                fmtRescueSelection(_cbke4u_178)
+                fmtRescueSelection(fmt_rescue_selection_fn)
             else:
                 fmtApplyPickerClass(cls)
-        list.addEventListener("click", _cbke4u_177)
+        list.addEventListener("click", on_click_62)
     tabs = document.getElementById("style-picker-tabs")
-    if tabs and (not tabs._fmtPickerWired):
+    if tabs and not tabs._fmtPickerWired:
         tabs._fmtPickerWired = True
-        def _cbke4u_179(e):
+        def on_click_63(e):
             btn = e.target.closest("[data-picker-tab]") if e.target.closest else None
             if not btn:
                 return
             playAeroClickSound(600, 0.08)
-            fmtPickerTab = "ext" if (btn.getAttribute("data-picker-tab") == "ext") else "default"
+            fmtPickerTab = "ext" if btn.getAttribute("data-picker-tab") == "ext" else "default"
             fmtRenderStylePicker()
-        tabs.addEventListener("click", _cbke4u_179)
+        tabs.addEventListener("click", on_click_63)
     popup = document.getElementById("style-picker-popup")
-    if popup and (not popup._fmtViewWired):
+    if popup and not popup._fmtViewWired:
         popup._fmtViewWired = True
-        def _cbke4u_180(e):
+        def on_click_64(e):
             btn = e.target.closest("[data-picker-view]") if e.target.closest else None
             if not btn:
                 return
             playAeroClickSound(600, 0.08)
-            fmtPickerView = "mini" if (btn.getAttribute("data-picker-view") == "mini") else "list"
+            fmtPickerView = "mini" if btn.getAttribute("data-picker-view") == "mini" else "list"
             try:
                 localStorage.setItem(FMT_PICKER_VIEW_KEY, fmtPickerView)
             except Exception as err:
                 pass
             fmtRenderStylePicker()
-        popup.addEventListener("click", _cbke4u_180)
+        popup.addEventListener("click", on_click_64)
 # ==========================================
 # FORMAT SIDEBAR GROUPS + DOCUMENT PAGE SIZE
 # (Page size rides along inside every .KD snapshot!)
@@ -4295,9 +3331,9 @@ def kdHashPassword(pw):
         const ch = s.charCodeAt(i)
         h1 = Math.imul(h1 ^ ch, 2654435761)
         h2 = Math.imul(h2 ^ ch, 1597334677)
-    js(r"""h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);""")
-    js(r"""h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);""")
-    js(r"""return ('00000000' + (h2 >>> 0).toString(16)).slice(-8) + ('00000000' + (h1 >>> 0).toString(16)).slice(-8);""")
+    h1 = Math.imul(h1 ^ h1 >>> 16, 2246822507) ^ Math.imul(h2 ^ h2 >>> 13, 3266489909)
+    h2 = Math.imul(h2 ^ h2 >>> 16, 2246822507) ^ Math.imul(h1 ^ h1 >>> 13, 3266489909)
+    return ("00000000" + (h2 >>> 0).toString(16)).slice(-8) + ("00000000" + (h1 >>> 0).toString(16)).slice(-8)
 def kdSetDocPassword(value):
     kdDocPasswordHash = kdHashPassword(value) if value else ""
     try:
@@ -4310,12 +3346,12 @@ def kdSetDocPassword(value):
     kdRenderDocSettings()
 try:
     const sid = localStorage.getItem(KD_PAGE_SIZE_KEY)
-    def _cbke4u_181(s):
+    def any_s(s):
         return s.id == sid
-    if sid and KD_PAGE_SIZES.some(_cbke4u_181):
+    if sid and KD_PAGE_SIZES.some(any_s):
         kdPageSizeId = sid
     const so = localStorage.getItem(KD_PAGE_ORIENT_KEY)
-    if (so == "landscape") or (so == "portrait"):
+    if so == "landscape" or so == "portrait":
         kdPageOrient = so
 except Exception as e:
     pass
@@ -4329,16 +3365,16 @@ def kdPageWidth():
     def_ = kdPageSizeDef(kdPageSizeId)
     if not def_.w:
         return None
-    return Math.max(def_.w, def_.h) if (kdPageOrient == "landscape") else Math.min(def_.w, def_.h)
+    return Math.max(def_.w, def_.h) if kdPageOrient == "landscape" else Math.min(def_.w, def_.h)
 # Effective canvas height: fixed sizes use their page height, KD starts extended!
 def kdPageHeight():
     def_ = kdPageSizeDef(kdPageSizeId)
     if not def_.h:
         return 1123
-    return Math.min(def_.w, def_.h) if (kdPageOrient == "landscape") else Math.max(def_.w, def_.h)
+    return Math.min(def_.w, def_.h) if kdPageOrient == "landscape" else Math.max(def_.w, def_.h)
 def kdApplyPageSize():
     try:
-        if ((typeof(canvasViewport)) != "undefined") and canvasViewport:
+        if typeof(canvasViewport) != "undefined" and canvasViewport:
             const w = kdPageWidth()
             if w:
                 canvasViewport.style.maxWidth = w + "px"
@@ -4357,7 +3393,7 @@ def kdSetPageSize(id):
     playAeroClickSound(600, 0.08)
     kdApplyPageSize()
 def kdSetOrient(o):
-    kdPageOrient = "landscape" if (o == "landscape") else "portrait"
+    kdPageOrient = "landscape" if o == "landscape" else "portrait"
     try:
         localStorage.setItem(KD_PAGE_ORIENT_KEY, kdPageOrient)
     except Exception as e:
@@ -4368,36 +3404,36 @@ def kdRenderDocSettings():
     box = document.getElementById("format-page-sizes")
     if box:
         box.innerHTML = ""
-        def _cbke4u_182(def_):
+        def each_def(def_):
             btn = document.createElement("button")
             btn.type = "button"
-            btn.className = "format-page-row" + (" active" if (def_.id == kdPageSizeId) else "")
+            btn.className = "format-page-row" + (" active" if def_.id == kdPageSizeId else "")
             btn.setAttribute("data-page-size", def_.id)
             btn.textContent = def_.name
             box.appendChild(btn)
-        KD_PAGE_SIZES.forEach(_cbke4u_182)
+        KD_PAGE_SIZES.forEach(each_def)
     pwBox = document.getElementById("format-doc-password")
-    if pwBox and (document.activeElement != pwBox):
+    if pwBox and document.activeElement != pwBox:
         pwBox.placeholder = "Protected - clear to unlock" if kdDocPasswordHash else "Set a password..."
     orow = document.getElementById("format-orient-row")
     if orow:
-        def _cbke4u_183(btn):
+        def each_btn_6(btn):
             if btn.getAttribute("data-orient") == kdPageOrient:
                 btn.classList.add("active")
             else:
                 btn.classList.remove("active")
-        orow.querySelectorAll("[data-orient]").forEach(_cbke4u_183)
+        orow.querySelectorAll("[data-orient]").forEach(each_btn_6)
 var FMT_GROUPS = ["main", "style", "doc"]
 def fmtStoredGroup():
     try:
         const g = localStorage.getItem(FMT_GROUP_KEY)
-        if FMT_GROUPS.indexOf(g) != (-1):
+        if FMT_GROUPS.indexOf(g) != -1:
             return g
     except Exception as e:
         pass
     return "main"
 def fmtSetGroup(g, silent):
-    if FMT_GROUPS.indexOf(g) == (-1):
+    if FMT_GROUPS.indexOf(g) == -1:
         g = "main"
     try:
         localStorage.setItem(FMT_GROUP_KEY, g)
@@ -4405,14 +3441,14 @@ def fmtSetGroup(g, silent):
         pass
     if not silent:
         playAeroClickSound(600, 0.08)
-    def _cbke4u_184(btn):
+    def each_btn_7(btn):
         if btn.getAttribute("data-fmt-group") == g:
             btn.classList.add("active")
         else:
             btn.classList.remove("active")
-    document.querySelectorAll("[data-fmt-group]").forEach(_cbke4u_184)
+    document.querySelectorAll("[data-fmt-group]").forEach(each_btn_7)
     panes = [["format-group-main", "main"], ["format-group-style", "style"], ["format-group-document", "doc"]]
-    def _cbke4u_185(pair):
+    def each_pair_2(pair):
         el = document.getElementById(pair[0])
         if not el:
             return
@@ -4422,41 +3458,41 @@ def fmtSetGroup(g, silent):
                 kdRenderDocSettings()
         else:
             el.setAttribute("hidden", "")
-    panes.forEach(_cbke4u_185)
+    panes.forEach(each_pair_2)
 def fmtWireDocSettings():
     seg = document.querySelector(".format-segmented")
-    if seg and (not seg._fmtGroupWired):
+    if seg and not seg._fmtGroupWired:
         seg._fmtGroupWired = True
-        def _cbke4u_186(e):
+        def on_click_65(e):
             btn = e.target.closest("[data-fmt-group]") if e.target.closest else None
             if not btn:
                 return
             fmtSetGroup(btn.getAttribute("data-fmt-group"))
-        seg.addEventListener("click", _cbke4u_186)
+        seg.addEventListener("click", on_click_65)
     box = document.getElementById("format-page-sizes")
-    if box and (not box._fmtSizeWired):
+    if box and not box._fmtSizeWired:
         box._fmtSizeWired = True
-        def _cbke4u_187(e):
+        def on_click_66(e):
             btn = e.target.closest("[data-page-size]") if e.target.closest else None
             if not btn:
                 return
             kdSetPageSize(btn.getAttribute("data-page-size"))
-        box.addEventListener("click", _cbke4u_187)
+        box.addEventListener("click", on_click_66)
     pwBox = document.getElementById("format-doc-password")
-    if pwBox and (not pwBox._fmtPasswordWired):
+    if pwBox and not pwBox._fmtPasswordWired:
         pwBox._fmtPasswordWired = True
-        def _cbke4u_188():
+        def on_input_4():
             kdSetDocPassword(pwBox.value)
-        pwBox.addEventListener("input", _cbke4u_188)
+        pwBox.addEventListener("input", on_input_4)
     orow = document.getElementById("format-orient-row")
-    if orow and (not orow._fmtOrientWired):
+    if orow and not orow._fmtOrientWired:
         orow._fmtOrientWired = True
-        def _cbke4u_189(e):
+        def on_click_67(e):
             btn = e.target.closest("[data-orient]") if e.target.closest else None
             if not btn:
                 return
             kdSetOrient(btn.getAttribute("data-orient"))
-        orow.addEventListener("click", _cbke4u_189)
+        orow.addEventListener("click", on_click_67)
 # ==========================================
 # PART 14: RIGHT FORMAT SIDEBAR (REMOVE FORMATTING)
 # Buttons act on the text selection when one exists inside the canvas,
@@ -4464,25 +3500,25 @@ def fmtWireDocSettings():
 # ==========================================
 var fmtWired = False
 var FMT_HIGHLIGHT_SEL = ".gel-orb, .gel-bubble-chip, .aero-tag-chip, .aero-glass-badge-chip, " + "span[class*=\"gel-chip-\"], span[class*=\"megachip-\"], span[class*=\"droplet-\"]"
-var FMT_EFFECT_SEL = ((".spark-text, .liquid-underline, .glossy-border-badge, .cyber-glow-spark, " + ".liquid-text-glow, .aqua-bubble-text, .reflected-text-block, .embossed-glass-text, ") + ".kinetic-wave-text, span[class*=\"effect-\"], span[class*=\"mkt-\"], span[class*=\"orange-hl-\"], ") + "span[class*=\"dev-chip-\"], span[class*=\"av-chip-\"], span[class*=\"jr-chip-\"]"
+var FMT_EFFECT_SEL = ".spark-text, .liquid-underline, .glossy-border-badge, .cyber-glow-spark, " + ".liquid-text-glow, .aqua-bubble-text, .reflected-text-block, .embossed-glass-text, " + ".kinetic-wave-text, span[class*=\"effect-\"], span[class*=\"mkt-\"], span[class*=\"orange-hl-\"], " + "span[class*=\"dev-chip-\"], span[class*=\"av-chip-\"], span[class*=\"jr-chip-\"]"
 var FMT_INLINE_TAGS = "b, strong, i, em, u, strike, s, font"
 # The live range when text is selected, else a range over the whole canvas!
 def fmtScopeRange():
     sel = window.getSelection()
     if sel.rangeCount:
         const r = sel.getRangeAt(0)
-        if (not sel.isCollapsed) and canvas.contains(r.commonAncestorContainer):
+        if not sel.isCollapsed and canvas.contains(r.commonAncestorContainer):
             return {"range": r, "whole": False}
     full = document.createRange()
     full.selectNodeContents(canvas)
     return {"range": full, "whole": True}
 def fmtScopeEl(scope):
     container = scope.range.commonAncestorContainer
-    root = container.parentElement if (container.nodeType == Node.TEXT_NODE) else container
-    return root if (root and canvas.contains(root)) else canvas
+    root = container.parentElement if container.nodeType == Node.TEXT_NODE else container
+    return root if root and canvas.contains(root) else canvas
 def fmtUpdateScopeHint():
     hint = document.getElementById("format-scope-hint")
-    if ((not hint) or ((typeof(canvas)) == "undefined")) or (not canvas):
+    if not hint or typeof(canvas) == "undefined" or not canvas:
         return
     hint.textContent = "Scope: Document" if fmtScopeRange().whole else "Scope: Selection"
 def fmtUnwrap(el):
@@ -4498,7 +3534,7 @@ def fmtUnwrap(el):
 # Unwrap only when truly bare (an emptied style="" still counts as an attribute)!
 def fmtStripBare(el):
     try:
-        if (el.hasAttribute and el.hasAttribute("style")) and (not (el.getAttribute("style") or "").trim()):
+        if el.hasAttribute and el.hasAttribute("style") and not (el.getAttribute("style") or "").trim():
             el.removeAttribute("style")
     except Exception as e:
         pass
@@ -4508,7 +3544,7 @@ def fmtStripBare(el):
 def fmtScopeChain(scopeEl):
     chain = [scopeEl]
     p = scopeEl.parentElement
-    while p and ((((typeof(canvas)) == "undefined") or (not canvas)) or canvas.contains(p)):
+    while p and (typeof(canvas) == "undefined" or not canvas or canvas.contains(p)):
         chain.push(p)
         p = p.parentElement
     return chain
@@ -4516,12 +3552,12 @@ def fmtScopeChain(scopeEl):
 # ONCE, then test each candidate against the snapshot (never live nodes)!
 def fmtEachTouching(scopeEl, range, collect, fn, strict):
     cac = range.commonAncestorContainer
-    cacPar = cac.parentElement if ((cac.nodeType == Node.TEXT_NODE) and cac.parentElement) else None
+    cacPar = cac.parentElement if cac.nodeType == Node.TEXT_NODE and cac.parentElement else None
     root = None
     snap = None
     try:
         const node = cac
-        const el = node.parentElement if (node.nodeType == Node.TEXT_NODE) else node
+        const el = node.parentElement if node.nodeType == Node.TEXT_NODE else node
         if el and el.closest:
             const block = el.closest("div, p, li, h1, h2, h3, blockquote")
             if block and canvas.contains(block):
@@ -4537,25 +3573,24 @@ def fmtEachTouching(scopeEl, range, collect, fn, strict):
         snap = {"s": preS.toString().length, "e": preE.toString().length}
     except Exception as e:
         snap = None
-    def _cbke4u_190(el):
-        if (not el) or (el == cac):
+    def owned(el):
+        if not el or el == cac:
             return True
         if cacPar:
             if el == cacPar:
                 return True
             try:
-                return cacPar.contains(el) and (el != cacPar)
+                return cacPar.contains(el) and el != cacPar
             except Exception as e:
                 return False
         try:
-            return not (not (cac.contains and cac.contains(el)))
+            return not not (cac.contains and cac.contains(el))
         except Exception as e:
             return False
-    owned = _cbke4u_190
-    def _cbke4u_191(el):
+    def touches(el):
         # Strict mode (property stripping) skips ancestor context; unwrap
         # mode keeps it — matching wrappers ARE the style being removed!
-        if strict and (not owned(el)):
+        if strict and not owned(el):
             return False
         if snap and root:
             try:
@@ -4564,97 +3599,96 @@ def fmtEachTouching(scopeEl, range, collect, fn, strict):
                 r.setEnd(el, 0)
                 const s = r.toString().length
                 const e = s + (el.textContent or "").length
-                return (s < snap.e) and (e > snap.s)
+                return s < snap.e and e > snap.s
             except Exception as err:
                 return False
         try:
             return range.intersectsNode(el)
         except Exception as err:
             return False
-    touches = _cbke4u_191
     cands = collect()
     count = 0
-    def _cbke4u_192(el):
-        if (not el) or (el.isConnected == False):
+    def each_el_6(el):
+        if not el or el.isConnected == False:
             return
         if touches(el) and fn(el):
             count += 1
-    cands.forEach(_cbke4u_192)
+    cands.forEach(each_el_6)
     return count
 # Unwrap every matching element touched by the scope (self included)!
 def fmtStripInScope(selector):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return 0
     scope = fmtScopeRange()
     scopeEl = fmtScopeEl(scope)
     descs = Array.from(scopeEl.querySelectorAll(selector)).reverse() if scopeEl.querySelectorAll else []
-    def _cbke4u_193(el):
+    def keep_el(el):
         if not el.matches:
             return False
         try:
             return el.matches(selector)
         except Exception as e:
             return False
-    chain = fmtScopeChain(scopeEl).filter(_cbke4u_193)
-    def _cbke4u_194():
+    chain = fmtScopeChain(scopeEl).filter(keep_el)
+    def fmt_each_touching_fn_2():
         return descs.concat(chain)
-    def _cbke4u_195(el):
+    def fmt_each_touching_fn_el_2(el):
         fmtUnwrap(el)
         return True
-    return fmtEachTouching(scopeEl, scope.range, _cbke4u_194, _cbke4u_195, False)
+    return fmtEachTouching(scopeEl, scope.range, fmt_each_touching_fn_2, fmt_each_touching_fn_el_2, False)
 # Run an execCommand across the scope, restoring the caret afterwards!
 # Manual fallback when execCommand is missing: unwrap the tag itself!
 def fmtUnwrapTagsInScope(tagList):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return 0
     scope = fmtScopeRange()
     scopeEl = fmtScopeEl(scope)
     count = 0
-    def _cbke4u_196(s):
+    def map_s(s):
         return s.trim().toUpperCase()
-    tags = tagList.split(",").map(_cbke4u_196)
+    tags = tagList.split(",").map(map_s)
     walker = document.createTreeWalker(scopeEl, NodeFilter.SHOW_ELEMENT)
     found = []
     let n
-    js(r"""while ((n = walker.nextNode())) {
-        if (tags.indexOf(n.tagName) !== -1) found.push(n);
-    }""")
+    while (n := walker.nextNode()):
+        if tags.indexOf(n.tagName) != -1:
+            found.push(n)
     found.reverse()
-    def _cbke4u_197(el):
-        if (tags.indexOf(el.tagName) != (-1)) and (found.indexOf(el) == (-1)):
+    def each_el_7(el):
+        if tags.indexOf(el.tagName) != -1 and found.indexOf(el) == -1:
             found.push(el)
-    fmtScopeChain(scopeEl).forEach(_cbke4u_197)
-    def _cbke4u_198():
+    fmtScopeChain(scopeEl).forEach(each_el_7)
+    def fmt_each_touching_fn_3():
         return found
-    def _cbke4u_199(el):
+    def fmt_each_touching_fn_el_3(el):
         fmtUnwrap(el)
         return True
-    return fmtEachTouching(scopeEl, scope.range, _cbke4u_198, _cbke4u_199, False)
+    return fmtEachTouching(scopeEl, scope.range, fmt_each_touching_fn_3, fmt_each_touching_fn_el_3, False)
 var FMT_STYLE_TAGS = ["B", "STRONG", "I", "EM", "U", "STRIKE", "S", "A", "CODE"]
-var FMT_STYLE_SPAN_SEL = ((FMT_HIGHLIGHT_SEL + ", ") + FMT_EFFECT_SEL) + ", span[class*=\"orange-hl-\"], span[class*=\"green-hl-\"], span[class*=\"blue-hl-\"], span[class*=\"pool-hl-\"], span[class*=\"mkt-cp-\"], span[class*=\"bcp-\"], span[class*=\"pill-hl-\"], span[class*=\"hl-\"], span[class*=\"cp-\"], span[class*=\"aq-\"]"
-def _cbke4u_200(v):
-    return ((v == "bold") or (v == "bolder")) or (parseInt(v, 10) >= 600)
-def _cbke4u_201(v):
-    return (v == "italic") or (v == "oblique")
-def _cbke4u_202(v):
-    return not (not (v or "").trim())
-def _cbke4u_203(v):
-    return (v or "").indexOf("underline") != (-1)
-def _cbke4u_204(v):
-    return (v or "").indexOf("line-through") != (-1)
-var FMT_INLINE_PROPS = [{"prop": "fontWeight", "cssProp": "font-weight", "css": "bold", "label": "Bold", "test": _cbke4u_200}, {"prop": "fontStyle", "cssProp": "font-style", "css": "italic", "label": "Italic", "test": _cbke4u_201}, {"prop": "fontSize", "cssProp": "font-size", "css": "18px", "label": "Size", "test": _cbke4u_202}, {"prop": "textDecoration", "cssProp": "text-decoration", "css": "underline", "label": "Underline", "test": _cbke4u_203}, {"prop": "textDecoration", "cssProp": "text-decoration", "css": "line-through", "label": "Strikethrough", "test": _cbke4u_204}]
+var FMT_STYLE_SPAN_SEL = FMT_HIGHLIGHT_SEL + ", " + FMT_EFFECT_SEL + ", span[class*=\"orange-hl-\"], span[class*=\"green-hl-\"], span[class*=\"blue-hl-\"], span[class*=\"pool-hl-\"], span[class*=\"mkt-cp-\"], span[class*=\"bcp-\"], span[class*=\"pill-hl-\"], span[class*=\"hl-\"], span[class*=\"cp-\"], span[class*=\"aq-\"]"
+def fn_v_ke4u(v):
+    return v == "bold" or v == "bolder" or parseInt(v, 10) >= 600
+def fn_v_ke4u_2(v):
+    return v == "italic" or v == "oblique"
+def fn_v_ke4u_3(v):
+    return not not (v or "").trim()
+def fn_v_ke4u_4(v):
+    return (v or "").indexOf("underline") != -1
+def fn_v_ke4u_5(v):
+    return (v or "").indexOf("line-through") != -1
+var FMT_INLINE_PROPS = [{"prop": "fontWeight", "cssProp": "font-weight", "css": "bold", "label": "Bold", "test": fn_v_ke4u}, {"prop": "fontStyle", "cssProp": "font-style", "css": "italic", "label": "Italic", "test": fn_v_ke4u_2}, {"prop": "fontSize", "cssProp": "font-size", "css": "18px", "label": "Size", "test": fn_v_ke4u_3}, {"prop": "textDecoration", "cssProp": "text-decoration", "css": "underline", "label": "Underline", "test": fn_v_ke4u_4}, {"prop": "textDecoration", "cssProp": "text-decoration", "css": "line-through", "label": "Strikethrough", "test": fn_v_ke4u_5}]
 def fmtCheckInline(el, consider):
-    if (not el) or (not el.style):
+    if not el or not el.style:
         return
-    def _cbke4u_205(rule):
+    def each_rule(rule):
         v = ""
         try:
             v = el.style[rule.prop] or ""
         except Exception as e:
             pass
         if rule.test(v):
-            consider((("inline:" + rule.prop) + ":") + rule.css, {"kind": "inline", "prop": rule.prop, "cssProp": rule.cssProp, "css": rule.css, "label": rule.label, "el": el})
-    FMT_INLINE_PROPS.forEach(_cbke4u_205)
+            consider("inline:" + rule.prop + ":" + rule.css, {"kind": "inline", "prop": rule.prop, "cssProp": rule.cssProp, "css": rule.css, "label": rule.label, "el": el})
+    FMT_INLINE_PROPS.forEach(each_rule)
 def fmtTagLabel(tag):
     switch tag:
         case "B", "STRONG":
@@ -4678,38 +3712,38 @@ def fmtPackSuffix():
     sels = []
     try:
         const M = window.KeydownPacks
-        if ((not M) or (not M.catalog)) or ((typeof(M.installed)) != "function"):
+        if not M or not M.catalog or typeof(M.installed) != "function":
             return ""
         const installed = M.installed()
-        def _cbke4u_206(ext):
-            if installed.indexOf(ext.id) == (-1):
+        def each_ext_2(ext):
+            if installed.indexOf(ext.id) == -1:
                 return
             variants = []
-            if (ext.kind == "style-pack") and Array.isArray(ext.styles):
+            if ext.kind == "style-pack" and Array.isArray(ext.styles):
                 variants = ext.styles
-            elif (ext.kind == "toolbar-style") and ext.toolbarClass:
+            elif ext.kind == "toolbar-style" and ext.toolbarClass:
                 variants = [{"className": ext.toolbarClass}]
-            def _cbke4u_207(v):
+            def each_v_2(v):
                 if v.className:
-                    sels.push("span." + String(v.className).trim().split(regex("\\s+", "")).join("."))
-            variants.forEach(_cbke4u_207)
-        M.catalog.forEach(_cbke4u_206)
+                    sels.push("span." + String(v.className).trim().split(regex(r"\s+", "")).join("."))
+            variants.forEach(each_v_2)
+        M.catalog.forEach(each_ext_2)
     except Exception as e:
         pass
-    return (", " + sels.join(", ")) if sels.length else ""
+    return ", " + sels.join(", ") if sels.length else ""
 # Every removable style touching the current selection!
 def fmtDetectStyles():
     found = []
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return found
     sel = window.getSelection()
-    if (not sel.rangeCount) or sel.isCollapsed:
+    if not sel.rangeCount or sel.isCollapsed:
         return found
     range = sel.getRangeAt(0)
     if not canvas.contains(range.commonAncestorContainer):
         return found
     seen = {}
-    def _cbke4u_208(key, style):
+    def consider(key, style):
         try:
             if not range.intersectsNode(style.el):
                 return
@@ -4719,25 +3753,23 @@ def fmtDetectStyles():
             return
         seen[key] = True
         found.push(style)
-    consider = _cbke4u_208
-    def _cbke4u_209(el):
-        if (not el) or (not el.tagName):
+    def checkEl(el):
+        if not el or not el.tagName:
             return
         tag = el.tagName
-        if FMT_STYLE_TAGS.indexOf(tag) != (-1):
+        if FMT_STYLE_TAGS.indexOf(tag) != -1:
             consider("tag:" + tag, {"kind": "tag", "tag": tag, "label": fmtTagLabel(tag), "el": el})
         elif tag == "SPAN":
-            if el.className and ((typeof(el.matches)) == "function"):
+            if el.className and typeof(el.matches) == "function":
                 try:
                     if el.matches(FMT_STYLE_SPAN_SEL + fmtPackSuffix()):
                         consider("cls:" + el.className, {"kind": "cls", "cls": el.className, "label": el.className, "el": el})
                 except Exception as e:
                     pass
             fmtCheckInline(el, consider)
-    checkEl = _cbke4u_209
     container = range.commonAncestorContainer
-    root = container.parentElement if (container.nodeType == Node.TEXT_NODE) else container
-    scopeEl = root if (root and canvas.contains(root)) else canvas
+    root = container.parentElement if container.nodeType == Node.TEXT_NODE else container
+    scopeEl = root if root and canvas.contains(root) else canvas
     checkEl(scopeEl)
     if scopeEl.querySelectorAll:
         scopeEl.querySelectorAll("b, strong, i, em, u, strike, s, a, code, span").forEach(checkEl)
@@ -4754,8 +3786,8 @@ def fmtRescueSelection(fn):
     if sel.rangeCount:
         const r = sel.getRangeAt(0)
         let node = r.commonAncestorContainer
-        const el = node.parentElement if (node.nodeType == Node.TEXT_NODE) else node
-        const block = (el.closest("div, p, li, h1, h2, h3, blockquote") or canvas) if (el and el.closest) else canvas
+        const el = node.parentElement if node.nodeType == Node.TEXT_NODE else node
+        const block = el.closest("div, p, li, h1, h2, h3, blockquote") or canvas if el and el.closest else canvas
         if canvas.contains(block):
             try:
                 const preS = r.cloneRange()
@@ -4769,7 +3801,7 @@ def fmtRescueSelection(fn):
                 saved = None
     out = fn()
     # Fresh style parked the caret ON purpose: leave it inside, not after!
-    if ((typeof(fmtParkedCaret)) != "undefined") and fmtParkedCaret:
+    if typeof(fmtParkedCaret) != "undefined" and fmtParkedCaret:
         fmtParkedCaret = False
         return out
     if saved and canvas.contains(saved.block):
@@ -4777,21 +3809,22 @@ def fmtRescueSelection(fn):
             const walker = document.createTreeWalker(saved.block, NodeFilter.SHOW_TEXT)
             const nodes = []
             let n
-            js(r"""while ((n = walker.nextNode())) nodes.push(n);""")
+            while (n := walker.nextNode()):
+                nodes.push(n)
             if nodes.length:
-                def _cbke4u_210(a, t):
+                def reduce_a(a, t):
                     return a + t.nodeValue.length
-                const total = nodes.reduce(_cbke4u_210, 0)
-                def _cbke4u_211(abs):
+                const total = nodes.reduce(reduce_a, 0)
+                def fn_abs(abs):
                     abs = Math.max(0, Math.min(abs, total))
                     acc = 0
                     for t in nodes:
-                        if (acc + t.nodeValue.length) >= abs:
+                        if acc + t.nodeValue.length >= abs:
                             return {"node": t, "off": abs - acc}
                         acc += t.nodeValue.length
                     last = nodes[nodes.length - 1]
                     return {"node": last, "off": last.nodeValue.length}
-                const point = _cbke4u_211
+                const point = fn_abs
                 const a = point(saved.s)
                 const b = point(saved.e)
                 const nr = document.createRange()
@@ -4804,7 +3837,7 @@ def fmtRescueSelection(fn):
     return out
 def fmtRemoveStyle(style):
     sel = window.getSelection()
-    if (not sel.rangeCount) or sel.isCollapsed:
+    if not sel.rangeCount or sel.isCollapsed:
         return 0
     if style.kind == "tag":
         return fmtUnwrapTagsInScope(style.tag)
@@ -4816,19 +3849,19 @@ def fmtRemoveStyle(style):
         const scopeEl = fmtScopeEl(scope)
         const cands = []
         if scopeEl.querySelectorAll:
-            def _cbke4u_212(el):
+            def each_el_8(el):
                 cands.push(el)
-            Array.from(scopeEl.querySelectorAll("span")).reverse().forEach(_cbke4u_212)
-        def _cbke4u_213(el):
+            Array.from(scopeEl.querySelectorAll("span")).reverse().forEach(each_el_8)
+        def each_el_9(el):
             if el.tagName == "SPAN":
                 cands.push(el)
-        fmtScopeChain(scopeEl).forEach(_cbke4u_213)
-        def _cbke4u_214():
+        fmtScopeChain(scopeEl).forEach(each_el_9)
+        def fmt_each_touching_fn_4():
             return cands
-        def _cbke4u_215(el):
+        def fmt_each_touching_fn_el_4(el):
             v = ""
             try:
-                v = (el.style[style.prop] or "") if el.style else ""
+                v = el.style[style.prop] or "" if el.style else ""
             except Exception as e:
                 pass
             if not v:
@@ -4839,15 +3872,15 @@ def fmtRemoveStyle(style):
                 pass
             fmtStripBare(el)
             return True
-        return fmtEachTouching(scopeEl, range, _cbke4u_214, _cbke4u_215, True)
-    return fmtStripInScope(("[class=\"" + style.cls) + "\"]")
+        return fmtEachTouching(scopeEl, range, fmt_each_touching_fn_4, fmt_each_touching_fn_el_4, True)
+    return fmtStripInScope("[class=\"" + style.cls + "\"]")
 def fmtRenderStyleList():
     list = document.getElementById("format-style-list")
     if not list:
         return
     list.innerHTML = ""
     sel = window.getSelection()
-    hasSel = (((sel.rangeCount and (not sel.isCollapsed)) and ((typeof(canvas)) != "undefined")) and canvas) and canvas.contains(sel.getRangeAt(0).commonAncestorContainer)
+    hasSel = sel.rangeCount and not sel.isCollapsed and typeof(canvas) != "undefined" and canvas and canvas.contains(sel.getRangeAt(0).commonAncestorContainer)
     if not hasSel:
         const p = document.createElement("p")
         p.className = "format-empty"
@@ -4861,12 +3894,12 @@ def fmtRenderStyleList():
         p.textContent = "No removable styles here."
         list.appendChild(p)
         return
-    def _cbke4u_216(style):
+    def each_style(style):
         row = document.createElement("div")
         row.className = "fmt-style-row"
         preview = document.createElement("span")
         preview.className = "fmt-style-preview"
-        sample = document.createElement(style.tag.toLowerCase() if (style.kind == "tag") else "span")
+        sample = document.createElement(style.tag.toLowerCase() if style.kind == "tag" else "span")
         if style.kind == "cls":
             sample.className = style.cls
         if style.kind == "inline":
@@ -4885,56 +3918,56 @@ def fmtRenderStyleList():
         x.className = "fmt-style-x"
         x.textContent = "✕"
         x.title = "Remove " + style.label
-        def _cbke4u_217(e):
+        def on_mousedown_14(e):
             e.preventDefault()
-        x.addEventListener("mousedown", _cbke4u_217)
-        def _cbke4u_218(e):
+        x.addEventListener("mousedown", on_mousedown_14)
+        def on_click_68(e):
             e.stopPropagation()
             playAeroClickSound(350, 0.1)
-            def _cbke4u_219():
+            def fmt_rescue_selection_fn_2():
                 return fmtRemoveStyle(style)
-            fmtRescueSelection(_cbke4u_219)
-            if (typeof(autoSaveCanvasContent)) == "function":
+            fmtRescueSelection(fmt_rescue_selection_fn_2)
+            if typeof(autoSaveCanvasContent) == "function":
                 autoSaveCanvasContent()
             fmtRenderStyleList()
             fmtUpdateScopeHint()
             fmtUpdateResetButtons()
-        x.addEventListener("click", _cbke4u_218)
+        x.addEventListener("click", on_click_68)
         row.appendChild(preview)
         row.appendChild(name)
         row.appendChild(x)
         list.appendChild(row)
-    styles.forEach(_cbke4u_216)
+    styles.forEach(each_style)
 # ==========================================
 # MOBILE FORMAT SIDEBAR ROOT WIRE
 # (Groups + sidebar text controls + live inspector refresh!)
 # ==========================================
 def fmtWireSidebar():
-    if (typeof(fmtSetGroup)) == "function":
+    if typeof(fmtSetGroup) == "function":
         fmtSetGroup(fmtStoredGroup(), True)
-    if (typeof(kdApplyPageSize)) == "function":
+    if typeof(kdApplyPageSize) == "function":
         kdApplyPageSize()
-    if (typeof(fmtWireDocSettings)) == "function":
+    if typeof(fmtWireDocSettings) == "function":
         fmtWireDocSettings()
-    if (typeof(fmtWireStylePicker)) == "function":
+    if typeof(fmtWireStylePicker) == "function":
         fmtWireStylePicker()
-    if (typeof(fmtWireChips)) == "function":
+    if typeof(fmtWireChips) == "function":
         fmtWireChips()
-    if (typeof(fmtWireAqua)) == "function":
+    if typeof(fmtWireAqua) == "function":
         fmtWireAqua()
-    if (typeof(kdWireFootnotes)) == "function":
+    if typeof(kdWireFootnotes) == "function":
         kdWireFootnotes()
-    if (typeof(fmtRenderStyleList)) == "function":
+    if typeof(fmtRenderStyleList) == "function":
         fmtRenderStyleList()
     side = document.getElementById("format-sidebar")
     # Sidebar text controls: weight / size / font / color!
-    if side and (not side._fmtControlsWired):
+    if side and not side._fmtControlsWired:
         side._fmtControlsWired = True
-        def _cbke4u_220(e):
+        def on_mousedown_15(e):
             if e.target.closest and e.target.closest("button"):
                 e.preventDefault()
-        side.addEventListener("mousedown", _cbke4u_220)
-        def _cbke4u_221(e):
+        side.addEventListener("mousedown", on_mousedown_15)
+        def on_change_5(e):
             action = e.target.getAttribute and e.target.getAttribute("data-edit-action")
             if not action:
                 return
@@ -4946,37 +3979,37 @@ def fmtWireSidebar():
                 fmtApplySizePx(e.target.value)
                 autoSaveCanvasContent()
                 return
-            if ((typeof(canvas)) != "undefined") and canvas:
+            if typeof(canvas) != "undefined" and canvas:
                 try:
                     canvas.focus()
                 except Exception as err:
                     pass
                 try:
-                    if (typeof(document.execCommand)) == "function":
+                    if typeof(document.execCommand) == "function":
                         document.execCommand(action, False, e.target.value)
                 except Exception as err:
                     pass
                 autoSaveCanvasContent()
-        side.addEventListener("change", _cbke4u_221)
-        def _cbke4u_222(e):
+        side.addEventListener("change", on_change_5)
+        def on_input_5(e):
             action = e.target.getAttribute and e.target.getAttribute("data-edit-action")
-            if ((not action) or (action == "fontWeight")) or (action == "fontSizePx"):
+            if not action or action == "fontWeight" or action == "fontSizePx":
                 return
             if action != "foreColor":
                 return
-            if ((typeof(canvas)) != "undefined") and canvas:
+            if typeof(canvas) != "undefined" and canvas:
                 try:
                     canvas.focus()
                 except Exception as err:
                     pass
                 try:
-                    if (typeof(document.execCommand)) == "function":
+                    if typeof(document.execCommand) == "function":
                         document.execCommand(action, False, e.target.value)
                 except Exception as err:
                     pass
                 autoSaveCanvasContent()
-        side.addEventListener("input", _cbke4u_222)
-        def _cbke4u_223(e):
+        side.addEventListener("input", on_input_5)
+        def on_click_69(e):
             reset = e.target.closest("[data-reset-action]") if e.target.closest else None
             if reset:
                 playAeroClickSound(600, 0.08)
@@ -4992,69 +4025,69 @@ def fmtWireSidebar():
             indentBtn = e.target.closest("[data-indent]") if e.target.closest else None
             if indentBtn:
                 playAeroClickSound(600, 0.08)
-                fmtIndentBlocks("in" if (indentBtn.getAttribute("data-indent") == "in") else "out")
-        side.addEventListener("click", _cbke4u_223)
+                fmtIndentBlocks("in" if indentBtn.getAttribute("data-indent") == "in" else "out")
+        side.addEventListener("click", on_click_69)
     # Collapse latch (stays visible when collapsed)!
     toggle = document.getElementById("format-toggle-zone")
-    if toggle and (not toggle._fmtLatchWired):
+    if toggle and not toggle._fmtLatchWired:
         toggle._fmtLatchWired = True
-        def _cbke4u_224():
+        def on_click_70():
             playAeroClickSound(450, 0.12)
             collapsed = document.body.classList.toggle("format-collapsed")
             panel = document.getElementById("format-sidebar")
-            if ((not collapsed) and panel) and ((typeof(panel.focus)) == "function"):
+            if not collapsed and panel and typeof(panel.focus) == "function":
                 try:
                     panel.focus()
                 except Exception as e:
                     pass
-        toggle.addEventListener("click", _cbke4u_224)
-if ((typeof(canvas)) != "undefined") and canvas:
+        toggle.addEventListener("click", on_click_70)
+if typeof(canvas) != "undefined" and canvas:
     fmtWireSidebar()
     # Throttled: selectionchange storms coalesce instead of rebuilding
     # the inspector on every single tick!
     let fmtRefreshArmed = True
     let fmtRefreshQueued = False
-    def _cbke4u_225():
+    def fn_4():
         if not fmtRefreshArmed:
             fmtRefreshQueued = True
             return
         fmtRefreshArmed = False
-        if (typeof(fmtUpdateScopeHint)) == "function":
+        if typeof(fmtUpdateScopeHint) == "function":
             fmtUpdateScopeHint()
-        if (typeof(fmtRenderStyleList)) == "function":
+        if typeof(fmtRenderStyleList) == "function":
             fmtRenderStyleList()
-        if (typeof(fmtSyncAlignButtons)) == "function":
+        if typeof(fmtSyncAlignButtons) == "function":
             fmtSyncAlignButtons()
-        def _cbke4u_226():
+        def later_5():
             fmtRefreshArmed = True
             if fmtRefreshQueued:
                 fmtRefreshQueued = False
                 fmtRefresh()
-        setTimeout(_cbke4u_226, 120)
-    const fmtRefresh = _cbke4u_225
+        setTimeout(later_5, 120)
+    const fmtRefresh = fn_4
     canvas.addEventListener("keyup", fmtRefresh)
     canvas.addEventListener("mouseup", fmtRefresh)
     document.addEventListener("selectionchange", fmtRefresh)
-    def _cbke4u_227():
+    def on_domcontentloaded_2():
         fmtWireSidebar()
         fmtRefresh()
-        if (typeof(fmtUpdateResetButtons)) == "function":
+        if typeof(fmtUpdateResetButtons) == "function":
             fmtUpdateResetButtons()
-    document.addEventListener("DOMContentLoaded", _cbke4u_227)
+    document.addEventListener("DOMContentLoaded", on_domcontentloaded_2)
 # ==========================================
 # LINKABLE FOOTNOTE CHIPS ([^label] refs + definitions!)
 # Type "[^1] " for a jump chip, "[^1]: text " for its definition!
 # ==========================================
 def kdFootnoteSlug(label):
-    s = String(label or "").toLowerCase().trim().replace(regex("[^a-z0-9]+", "g"), "-").replace(regex("^-+|-+$", "g"), "")
+    s = String(label or "").toLowerCase().trim().replace(regex(r"[^a-z0-9]+", "g"), "-").replace(regex(r"^-+|-+$", "g"), "")
     return s or "note"
 def kdFootnoteEnsureBacklink(slug):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return
     def_ = document.getElementById("fn-" + slug)
-    if (not def_) or (not canvas.contains(def_)):
+    if not def_ or not canvas.contains(def_):
         return
-    refs = canvas.querySelectorAll(("a.kd-footnote-ref[href=\"#fn-" + slug) + "\"]")
+    refs = canvas.querySelectorAll("a.kd-footnote-ref[href=\"#fn-" + slug + "\"]")
     if not refs.length:
         return
     back = def_.querySelector("a.kd-footnote-back")
@@ -5066,7 +4099,7 @@ def kdFootnoteEnsureBacklink(slug):
         def_.insertBefore(back, def_.firstChild)
     back.setAttribute("href", "#" + refs[0].id)
 def kdInsertFootnoteRef(label, textNode, caretOffset, range, selection):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return False
     slug = kdFootnoteSlug(label)
     try:
@@ -5076,8 +4109,8 @@ def kdInsertFootnoteRef(label, textNode, caretOffset, range, selection):
         r.setEnd(textNode, caretOffset)
         r.deleteContents()
         const a = document.createElement("a")
-        const existing = canvas.querySelectorAll(("a.kd-footnote-ref[href=\"#fn-" + slug) + "\"]").length
-        a.id = (("fnref-" + slug) + "-") + (existing + 1)
+        const existing = canvas.querySelectorAll("a.kd-footnote-ref[href=\"#fn-" + slug + "\"]").length
+        a.id = "fnref-" + slug + "-" + (existing + 1)
         a.className = "kd-footnote-ref"
         a.setAttribute("href", "#fn-" + slug)
         a.setAttribute("spellcheck", "false")
@@ -5091,18 +4124,18 @@ def kdInsertFootnoteRef(label, textNode, caretOffset, range, selection):
         selection.removeAllRanges()
         selection.addRange(caret)
         playAeroClickSound(600, 0.08)
-        if (typeof(autoSaveCanvasContent)) == "function":
+        if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
         kdFootnoteEnsureBacklink(slug)
         return True
     except Exception as e:
         return False
 def kdInsertFootnoteDef(slug, label, bodyText, textNode, range, selection):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return False
     try:
         const block = textNode.parentElement
-        if ((not block) or (not canvas.contains(block))) or textNode.previousSibling:
+        if not block or not canvas.contains(block) or textNode.previousSibling:
             return False
         block.textContent = ""
         const def_ = document.createElement("div")
@@ -5125,24 +4158,24 @@ def kdInsertFootnoteDef(slug, label, bodyText, textNode, range, selection):
         selection.removeAllRanges()
         selection.addRange(caret)
         playAeroClickSound(600, 0.08)
-        if (typeof(autoSaveCanvasContent)) == "function":
+        if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
         kdFootnoteEnsureBacklink(slug)
         return True
     except Exception as e:
         return False
 def kdTryFootnoteSpace(e, currentLineText, textNode, range, selection):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return False
     if not selection.isCollapsed:
         return False
     try:
-        const anchorEl = textNode.parentElement if (textNode.nodeType == Node.TEXT_NODE) else textNode
-        if (anchorEl and anchorEl.closest) and anchorEl.closest("a.kd-footnote-ref"):
+        const anchorEl = textNode.parentElement if textNode.nodeType == Node.TEXT_NODE else textNode
+        if anchorEl and anchorEl.closest and anchorEl.closest("a.kd-footnote-ref"):
             return False
         # Reference only here: tail "[^label]" anywhere in the line!
         # (Definitions wait for Enter via kdTryFootnoteEnter!)
-        const rm = regex("\\[\\^([^\\]\\s][^\\]]*)\\]$", "").exec(currentLineText)
+        const rm = regex(r"\[\^([^\]\s][^\]]*)\]$", "").exec(currentLineText)
         if rm:
             e.preventDefault()
             return kdInsertFootnoteRef(rm[1], textNode, range.startOffset, range, selection)
@@ -5150,18 +4183,18 @@ def kdTryFootnoteSpace(e, currentLineText, textNode, range, selection):
         pass
     return False
 def kdTryFootnoteEnter(e, selection, range):
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return False
     if not selection.isCollapsed:
         return False
     try:
         const textNode = range.startContainer
-        if (not textNode) or (textNode.nodeType != Node.TEXT_NODE):
+        if not textNode or textNode.nodeType != Node.TEXT_NODE:
             return False
         # Whole line "[^label]: text" with caret at the very end!
         if range.startOffset != textNode.nodeValue.length:
             return False
-        const dm = regex("^\\[\\^([^\\]\\s][^\\]]*)\\]:\\s(\\S[\\s\\S]*)$", "").exec(textNode.nodeValue)
+        const dm = regex(r"^\[\^([^\]\s][^\]]*)\]:\s(\S[\s\S]*)$", "").exec(textNode.nodeValue)
         if not dm:
             return False
         e.preventDefault()
@@ -5173,22 +4206,22 @@ def kdWireFootnotes():
     if kdWireFootnotes._done:
         return
     kdWireFootnotes._done = True
-    if ((typeof(canvas)) == "undefined") or (not canvas):
+    if typeof(canvas) == "undefined" or not canvas:
         return
     # Contenteditable eats link clicks: jump manually instead!
-    def _cbke4u_228(e):
+    def on_click_71(e):
         a = e.target.closest("a.kd-footnote-ref,a.kd-footnote-back") if e.target.closest else None
-        if (not a) or (not canvas.contains(a)):
+        if not a or not canvas.contains(a):
             return
         href = a.getAttribute("href")
-        if (not href) or (href.charAt(0) != "#"):
+        if not href or href.charAt(0) != "#":
             return
         target = document.getElementById(href.slice(1))
         if not target:
             return
         e.preventDefault()
         try:
-            if (typeof(target.scrollIntoView)) == "function":
+            if typeof(target.scrollIntoView) == "function":
                 target.scrollIntoView()
         except Exception as err:
             pass
@@ -5201,4 +4234,4 @@ def kdWireFootnotes():
             sel.addRange(r)
         except Exception as err:
             pass
-    canvas.addEventListener("click", _cbke4u_228)
+    canvas.addEventListener("click", on_click_71)

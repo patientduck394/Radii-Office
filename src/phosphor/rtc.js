@@ -4,12 +4,12 @@ ICE = [{urls: "stun:stun.l.google.com:19302"}, {urls: "stun:stun1.l.google.com:1
 PING_MS = 8000;
 GONE_MS = 26000;
 export function createCalls(h) {
-  let topicOf, call, seen, pingTimer, send, roster, sweep, watching, iOffer, actx, senders;
+  let topicOf, call, seen, pingTimer, watching, iOffer, actx;
   topicOf = (code) => `${h.root}/rtc/${code}`;
   call = null;
   seen = new Map();
   pingTimer = null;
-  const _cbobj7_1 = (code, obj) => {
+  function send(code, obj) {
     try {
       h.publish(topicOf(code), JSON.stringify(Object.assign({v: 1, from: h.me().clientId, name: h.me().name, at: Date.now()}, obj)));
     } catch (__e1) {
@@ -17,44 +17,41 @@ export function createCalls(h) {
         const e = __e1;
       }
     }
-  };
-  send = _cbobj7_1;
-  const _cbobj7_2 = (code) => {
+  }
+  function roster(code) {
     if (!seen.has(code)) {
       seen.set(code, new Map());
     }
     return seen.get(code);
-  };
-  roster = _cbobj7_2;
-  const _cbobj7_3 = () => {
+  }
+  function sweep() {
     let now;
     now = Date.now();
-    const _cbobj7_5 = (m) => {
-      const _cbobj7_6 = (p, id) => {
-        if (((now - p.at)) > GONE_MS) {
+    function each_m(m) {
+      function each_p_2(p, id) {
+        if ((now - p.at) > GONE_MS) {
           m.delete(id);
         }
-      };
-      return m.forEach(_cbobj7_6);
-    };
-    seen.forEach(_cbobj7_5);
+      }
+      return m.forEach(each_p_2);
+    }
+    seen.forEach(each_m);
     if (call) {
-      const _cbobj7_7 = (p, id) => {
-        if (((now - p.at)) > GONE_MS) {
+      function each_p_3(p, id) {
+        if ((now - p.at) > GONE_MS) {
           dropPeer(id);
         }
-      };
-      call.peers.forEach(_cbobj7_7);
+      }
+      call.peers.forEach(each_p_3);
     }
     h.onChange();
-  };
-  sweep = _cbobj7_3;
+  }
   watching = null;
   function watch(code) {
     if (watching === code) {
       return;
     }
-    if (watching && ((((!call)) || ((call.code !== watching))))) {
+    if (watching && (((!call) || (call.code !== watching)))) {
       h.unsubscribe(topicOf(watching));
     }
     watching = code;
@@ -74,31 +71,31 @@ export function createCalls(h) {
     peer = {id: id, name: (name || "Someone"), pc: pc, stream: new MediaStream(), at: Date.now(), state: "connecting", talking: false};
     call.peers.set(id, peer);
     call.stream.getTracks().forEach((t) => pc.addTrack(t, call.stream));
-    const _cbobj7_8 = (e) => {
+    function fn_e(e) {
       if (e.candidate) {
         send(call.code, {t: "ice", to: id, c: e.candidate.toJSON()});
       }
-    };
-    pc.onicecandidate = _cbobj7_8;
-    const _cbobj7_9 = (e) => {
-      const _cbobj7_10 = (t) => {
+    }
+    pc.onicecandidate = fn_e;
+    function fn_e_2(e) {
+      function each_t(t) {
         if (!peer.stream.getTracks().includes(t)) {
           peer.stream.addTrack(t);
         }
-      };
-      e.streams[0] ? e.streams[0].getTracks().forEach(_cbobj7_10) : peer.stream.addTrack(e.track);
+      }
+      e.streams[0] ? e.streams[0].getTracks().forEach(each_t) : peer.stream.addTrack(e.track);
       watchLevel(peer, peer.stream);
       h.onChange();
-    };
-    pc.ontrack = _cbobj7_9;
-    const _cbobj7_11 = () => {
+    }
+    pc.ontrack = fn_e_2;
+    function fn() {
       peer.state = pc.connectionState;
       if (pc.connectionState === "failed") {
-        h.toast(((("Could not reach " + peer.name)) + " directly (some networks block calls)!"));
+        h.toast((("Could not reach " + peer.name) + " directly (some networks block calls)!"));
       }
       h.onChange();
-    };
-    pc.onconnectionstatechange = _cbobj7_11;
+    }
+    pc.onconnectionstatechange = fn;
     return peer;
   }
   async function offerTo(peer) {
@@ -144,36 +141,36 @@ export function createCalls(h) {
         return;
       }
     }
-    if (((((!m)) || ((!m.from)))) || ((m.from === h.me().clientId))) {
+    if (((!m) || (!m.from)) || (m.from === h.me().clientId)) {
       return;
     }
     if (m.t === "bye") {
       roster(code).delete(m.from);
-      if (call && ((call.code === code))) {
+      if (call && (call.code === code)) {
         dropPeer(m.from);
       }
       h.onChange();
       return;
     }
     if (m.t === "who") {
-      if (call && ((call.code === code))) {
-        send(code, {t: "ping", video: (!((!call.video)))});
+      if (call && (call.code === code)) {
+        send(code, {t: "ping", video: (!(!call.video))});
       }
       return;
     }
-    if (((((m.t === "hello")) || ((m.t === "ping")))) || ((m.t === "here"))) {
+    if (((m.t === "hello") || (m.t === "ping")) || (m.t === "here")) {
       const r = roster(code);
       const isNew = !r.has(m.from);
-      r.set(m.from, {name: String((m.name || "Someone")).slice(0, 24), at: Date.now(), video: (!((!m.video)))});
-      if (call && ((call.code === code))) {
+      r.set(m.from, {name: String((m.name || "Someone")).slice(0, 24), at: Date.now(), video: (!(!m.video))});
+      if (call && (call.code === code)) {
         const known = call.peers.get(m.from);
         if (known) {
           known.at = Date.now();
         }
         if (m.t === "hello") {
-          send(code, {t: "here", to: m.from, video: (!((!call.video)))});
+          send(code, {t: "here", to: m.from, video: (!(!call.video))});
         }
-        if (((!known)) && ((((((m.t !== "here")) || ((m.to === h.me().clientId)))) || isNew))) {
+        if ((!known) && ((((m.t !== "here") || (m.to === h.me().clientId)) || isNew))) {
           const peer = makePeer(m.from, m.name);
           if (iOffer(m.from)) {
             offerTo(peer);
@@ -184,7 +181,7 @@ export function createCalls(h) {
       h.onChange();
       return;
     }
-    if (((((!call)) || ((call.code !== code)))) || ((m.to !== h.me().clientId))) {
+    if (((!call) || (call.code !== code)) || (m.to !== h.me().clientId)) {
       return;
     }
     if (m.t === "offer") {
@@ -195,12 +192,12 @@ export function createCalls(h) {
         const a = await peer.pc.createAnswer();
         await peer.pc.setLocalDescription(a);
         send(code, {t: "answer", to: m.from, sdp: peer.pc.localDescription.sdp});
-        const _cbobj7_13 = (c) => {
-          const _cbobj7_14 = () => {
-          };
-          return peer.pc.addIceCandidate(c).catch(_cbobj7_14);
-        };
-        ((peer.pending || [])).forEach(_cbobj7_13);
+        function each_c(c) {
+          function on_error_2() {
+          }
+          return peer.pc.addIceCandidate(c).catch(on_error_2);
+        }
+        ((peer.pending || [])).forEach(each_c);
         peer.pending = [];
       } catch (__e5) {
         {
@@ -215,12 +212,12 @@ export function createCalls(h) {
       }
       try {
         await peer.pc.setRemoteDescription({type: "answer", sdp: String(m.sdp)});
-        const _cbobj7_16 = (c) => {
-          const _cbobj7_17 = () => {
-          };
-          return peer.pc.addIceCandidate(c).catch(_cbobj7_17);
-        };
-        ((peer.pending || [])).forEach(_cbobj7_16);
+        function each_c_2(c) {
+          function on_error_4() {
+          }
+          return peer.pc.addIceCandidate(c).catch(on_error_4);
+        }
+        ((peer.pending || [])).forEach(each_c_2);
         peer.pending = [];
       } catch (__e6) {
         {
@@ -228,12 +225,12 @@ export function createCalls(h) {
           console.error(e);
         }
       }
-    } else if (((m.t === "ice")) && m.c) {
+    } else if ((m.t === "ice") && m.c) {
       const peer = call.peers.get(m.from) || makePeer(m.from, m.name);
       if (peer.pc.remoteDescription) {
-        const _cbobj7_18 = () => {
-        };
-        peer.pc.addIceCandidate(m.c).catch(_cbobj7_18);
+        function on_error_5() {
+        }
+        peer.pc.addIceCandidate(m.c).catch(on_error_5);
       } else {
         (peer.pending = peer.pending || []).push(m.c);
       }
@@ -241,17 +238,17 @@ export function createCalls(h) {
   }
   actx = null;
   function watchLevel(who, stream) {
-    if (who.meter || ((!stream.getAudioTracks().length))) {
+    if (who.meter || (!stream.getAudioTracks().length)) {
       return;
     }
     try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      actx = actx || new ((window.AudioContext || window.webkitAudioContext))();
       const src = actx.createMediaStreamSource(stream);
       const an = actx.createAnalyser();
       an.fftSize = 512;
       src.connect(an);
       const buf = new Uint8Array(an.fftSize);
-      const _cbobj7_19 = () => {
+      function every() {
         let peak, talking;
         an.getByteTimeDomainData(buf);
         peak = 0;
@@ -263,9 +260,9 @@ export function createCalls(h) {
           who.talking = talking;
           h.onChange();
         }
-      };
-      const t = setInterval(_cbobj7_19, 160);
-      const _cbobj7_20 = () => {
+      }
+      const t = setInterval(every, 160);
+      function fn_2() {
         clearInterval(t);
         try {
           src.disconnect();
@@ -274,8 +271,8 @@ export function createCalls(h) {
             const e = __e7;
           }
         }
-      };
-      who.meter = {stop: _cbobj7_20};
+      }
+      who.meter = {stop: fn_2};
     } catch (__e8) {
       {
         const e = __e8;
@@ -286,8 +283,8 @@ export function createCalls(h) {
     if (!code) {
       return;
     }
-    if (call && ((call.code === code))) {
-      if (withVideo && ((!call.video))) {
+    if (call && (call.code === code)) {
+      if (withVideo && (!call.video)) {
         await setCamera(true);
       }
       return;
@@ -295,7 +292,7 @@ export function createCalls(h) {
     if (call) {
       leave(true);
     }
-    if (((!navigator.mediaDevices)) || ((!window.RTCPeerConnection))) {
+    if ((!navigator.mediaDevices) || (!window.RTCPeerConnection)) {
       h.toast("This browser cannot make calls!");
       return;
     }
@@ -323,21 +320,21 @@ export function createCalls(h) {
         }
       }
     }
-    call = {code: code, stream: stream, peers: new Map(), video: (!((!withVideo))), screen: null, muted: false, camOff: false, me: {talking: false}};
+    call = {code: code, stream: stream, peers: new Map(), video: (!(!withVideo)), screen: null, muted: false, camOff: false, me: {talking: false}};
     watchLevel(call.me, stream);
     h.subscribe(topicOf(code));
     watching = code;
     send(code, {t: "hello", video: call.video});
     clearInterval(pingTimer);
-    const _cbobj7_21 = () => {
+    function every_2() {
       if (call) {
-        send(call.code, {t: "ping", video: (!((!call.video)))});
+        send(call.code, {t: "ping", video: (!(!call.video))});
       }
       sweep();
-    };
-    pingTimer = setInterval(_cbobj7_21, PING_MS);
+    }
+    pingTimer = setInterval(every_2, PING_MS);
     h.sound && h.sound("join");
-    h.toast((((((((withVideo ? "Video" : "Voice")) + " call joined in ")) + h.spaceName(code))) + "!"));
+    h.toast((((((withVideo ? "Video" : "Voice")) + " call joined in ") + h.spaceName(code)) + "!"));
     h.onChange();
   }
   function leave(quiet) {
@@ -346,7 +343,7 @@ export function createCalls(h) {
       return;
     }
     send(call.code, {t: "bye"});
-    const _cbobj7_22 = (p) => {
+    function each_p_4(p) {
       try {
         p.pc.close();
       } catch (__e11) {
@@ -357,8 +354,8 @@ export function createCalls(h) {
       if (p.meter) {
         p.meter.stop();
       }
-    };
-    call.peers.forEach(_cbobj7_22);
+    }
+    call.peers.forEach(each_p_4);
     call.stream.getTracks().forEach((t) => t.stop());
     if (call.screen) {
       call.screen.getTracks().forEach((t) => t.stop());
@@ -381,27 +378,26 @@ export function createCalls(h) {
       return;
     }
     call.muted = !call.muted;
-    const _cbobj7_23 = (t) => {
+    function each_t_2(t) {
       t.enabled = !call.muted;
-    };
-    call.stream.getAudioTracks().forEach(_cbobj7_23);
+    }
+    call.stream.getAudioTracks().forEach(each_t_2);
     h.onChange();
   }
-  const _cbobj7_24 = (kind) => {
+  function senders(kind) {
     let out;
     out = [];
-    const _cbobj7_26 = (p) => {
-      const _cbobj7_27 = (s) => {
-        if (s.track && ((s.track.kind === kind))) {
+    function each_p_5(p) {
+      function each_s_2(s) {
+        if (s.track && (s.track.kind === kind)) {
           out.push(s);
         }
-      };
-      return p.pc.getSenders().forEach(_cbobj7_27);
-    };
-    call.peers.forEach(_cbobj7_26);
+      }
+      return p.pc.getSenders().forEach(each_s_2);
+    }
+    call.peers.forEach(each_p_5);
     return out;
-  };
-  senders = _cbobj7_24;
+  }
   async function setCamera(on) {
     let cam;
     if (!call) {
@@ -429,11 +425,11 @@ export function createCalls(h) {
       call.stream.addTrack(t);
       call.video = true;
       call.camOff = false;
-      const _cbobj7_28 = (p) => {
+      function each_p_6(p) {
         p.pc.addTrack(t, call.stream);
         offerTo(p);
-      };
-      call.peers.forEach(_cbobj7_28);
+      }
+      call.peers.forEach(each_p_6);
       h.onChange();
     } catch (__e12) {
       {
@@ -458,11 +454,11 @@ export function createCalls(h) {
       if (cams.length) {
         cams.forEach((snd) => snd.replaceTrack(t));
       } else {
-        const _cbobj7_29 = (p) => {
+        function each_p_7(p) {
           p.pc.addTrack(t, s);
           offerTo(p);
-        };
-        call.peers.forEach(_cbobj7_29);
+        }
+        call.peers.forEach(each_p_7);
       }
       t.onended = stopScreen;
       h.toast("Sharing your screen!");
@@ -475,31 +471,26 @@ export function createCalls(h) {
   }
   function stopScreen() {
     let cam;
-    if (((!call)) || ((!call.screen))) {
+    if ((!call) || (!call.screen)) {
       return;
     }
     cam = call.stream.getVideoTracks()[0] || null;
-    const _cbobj7_30 = (snd) => {
+    function each_snd(snd) {
       if (call.screen.getTracks().includes(snd.track)) {
         snd.replaceTrack(cam);
       }
-    };
-    senders("video").forEach(_cbobj7_30);
+    }
+    senders("video").forEach(each_snd);
     call.screen.getTracks().forEach((t) => t.stop());
     call.screen = null;
     h.onChange();
   }
   setInterval(sweep, 5000);
-  const _cbobj7_31 = () => {
+  function on_beforeunload() {
     if (call) {
       send(call.code, {t: "bye"});
     }
-  };
-  window.addEventListener("beforeunload", _cbobj7_31);
-  return {
-        watch, onSignal, join, leave, toggleMute, setCamera, toggleScreen,
-        state: () => call,
-        inCallHere: (code) => [...roster(code).entries()].map(([id, p]) => Object.assign({ id }, p)),
-        isIn: (code) => !!call && call.code === code,
-    };
+  }
+  window.addEventListener("beforeunload", on_beforeunload);
+  return {watch: watch, onSignal: onSignal, join: join, leave: leave, toggleMute: toggleMute, setCamera: setCamera, toggleScreen: toggleScreen, state: () => call, inCallHere: (code) => [...roster(code).entries()].map(([id, p]) => Object.assign({id: id}, p)), isIn: (code) => ((!(!call)) && (call.code === code))};
 }

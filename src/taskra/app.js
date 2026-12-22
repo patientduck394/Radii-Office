@@ -10,8 +10,8 @@
   renderHooks = [];
   persistHooks = [];
   $ = (id) => document.getElementById(id);
-  isObj = (x) => (((((x !== null)) && ((((typeof x)) === "object")))) && ((!Array.isArray(x))));
-  str = (x) => (((((x === undefined)) || ((x === null)))) ? "" : String(x));
+  isObj = (x) => (((x !== null) && ((typeof x) === "object")) && (!Array.isArray(x)));
+  str = (x) => (((x === undefined) || (x === null)) ? "" : String(x));
   blank = (s) => (!str(s).trim());
   function clickSound(frequency = 600, duration = 0.08) {
     try {
@@ -41,18 +41,18 @@
   function todayStr() {
     let t;
     t = new Date();
-    return ((((((t.getFullYear() + "-")) + pad2((t.getMonth() + 1)))) + "-")) + pad2(t.getDate());
+    return (((t.getFullYear() + "-") + pad2((t.getMonth() + 1))) + "-") + pad2(t.getDate());
   }
-  validDate = (s) => (((((((s === undefined)) || ((s === null)))) || ((s === "")))) || /^\d{4}-\d{2}-\d{2}$/.test(String(s)));
-  makeId = () => ((("tk_" + Date.now().toString(36))) + Math.floor((Math.random() * 1e6)).toString(36));
+  validDate = (s) => ((((s === undefined) || (s === null)) || (s === "")) || /^\d{4}-\d{2}-\d{2}$/.test(String(s)));
+  makeId = () => (("tk_" + Date.now().toString(36)) + Math.floor((Math.random() * 1e6)).toString(36));
   function validTask(t) {
-    return ((((((((((isObj(t) && ((((typeof t.title)) === "string")))) && ((((typeof t.id)) === "string")))) && PRIORITIES.includes(t.priority))) && ((((typeof t.done)) === "boolean")))) && validDate((t.due || "")))) && ((((typeof (t.notes || ""))) === "string"));
+    return (((((isObj(t) && ((typeof t.title) === "string")) && ((typeof t.id) === "string")) && PRIORITIES.includes(t.priority)) && ((typeof t.done) === "boolean")) && validDate((t.due || ""))) && ((typeof (t.notes || "")) === "string");
   }
   esc = (s) => str(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   tasks = () => state.tasks;
   findTask = (id) => (tasks().find((t) => (t.id === id)) || null);
-  cmp = (a, b) => (((a < b)) ? ((-1)) : ((((a > b)) ? 1 : 0)));
-  overdue = (t) => (((((!t.done)) && ((((t.due || "")) !== "")))) && ((cmp(t.due, todayStr()) < 0)));
+  cmp = (a, b) => ((a < b) ? (-1) : (((a > b) ? 1 : 0)));
+  overdue = (t) => (((!t.done) && (((t.due || "")) !== "")) && (cmp(t.due, todayStr()) < 0));
   function counts() {
     let ts;
     ts = tasks();
@@ -64,13 +64,13 @@
     hit = (t) => (t.title.toLowerCase().includes(q) || ((t.notes || "")).toLowerCase().includes(q));
     keep = {active: (t) => (!t.done), done: (t) => t.done, overdue: overdue}[state.filter] || (() => true);
     key = (t) => [(t.done ? 1 : 0), (blank(t.due) ? "~~~~" : t.due), PRI_RANK[t.priority]];
-    const _cbtsp2_1 = (a, b) => {
+    function compare_a(a, b) {
       let ka, kb;
       ka = key(a);
       kb = key(b);
-      return ((cmp(ka[0], kb[0]) || cmp(ka[1], kb[1]))) || cmp(ka[2], kb[2]);
-    };
-    return tasks().filter((t) => (hit(t) && keep(t))).sort(_cbtsp2_1);
+      return (cmp(ka[0], kb[0]) || cmp(ka[1], kb[1])) || cmp(ka[2], kb[2]);
+    }
+    return tasks().filter((t) => (hit(t) && keep(t))).sort(compare_a);
   }
   function persist() {
     try {
@@ -100,13 +100,13 @@
     }
   }
   function taskRow(t) {
-    return (((((((((((((((((((((((((((((((((((((((((((((((((("<div class=\"task-row pri-" + t.priority)) + ((t.done ? " done" : "")))) + "\">")) + "<input type=\"checkbox\" class=\"task-check\" ")) + ((t.done ? "checked" : "")))) + " onchange=\"toggleTask('")) + t.id)) + "')\" title=\"Toggle done!\">")) + "<div><div class=\"task-title\">")) + esc(t.title))) + "</div>")) + "<div class=\"task-meta\">")) + t.priority)) + " priority")) + ((blank(t.due) ? " · no due date" : ((" · due " + esc(t.due))))))) + ((overdue(t) ? " · <span class=\"late\">OVERDUE!</span>" : "")))) + ((((!blank(t.notes))) ? ((" · " + esc(t.notes.substring(0, 60)))) : "")))) + "</div></div>")) + "<div class=\"task-actions\">")) + "<button onclick=\"editTask('")) + t.id)) + "')\" title=\"Edit!\">✏️</button>")) + "<button onclick=\"askDeleteTask('")) + t.id)) + "')\" title=\"Delete!\">🗑️</button>")) + "</div></div>";
+    return ((((((((((((((((((((((((("<div class=\"task-row pri-" + t.priority) + ((t.done ? " done" : ""))) + "\">") + "<input type=\"checkbox\" class=\"task-check\" ") + ((t.done ? "checked" : ""))) + " onchange=\"toggleTask('") + t.id) + "')\" title=\"Toggle done!\">") + "<div><div class=\"task-title\">") + esc(t.title)) + "</div>") + "<div class=\"task-meta\">") + t.priority) + " priority") + ((blank(t.due) ? " · no due date" : (" · due " + esc(t.due))))) + ((overdue(t) ? " · <span class=\"late\">OVERDUE!</span>" : ""))) + (((!blank(t.notes)) ? (" · " + esc(t.notes.substring(0, 60))) : ""))) + "</div></div>") + "<div class=\"task-actions\">") + "<button onclick=\"editTask('") + t.id) + "')\" title=\"Edit!\">✏️</button>") + "<button onclick=\"askDeleteTask('") + t.id) + "')\" title=\"Delete!\">🗑️</button>") + "</div></div>";
   }
   function render() {
     let c, list;
     c = counts();
     list = visibleTasks();
-    $("task-count").innerText = ((((((((c.total + " Tasks · ")) + c.done)) + " done · ")) + c.overdue)) + " overdue";
+    $("task-count").innerText = ((((c.total + " Tasks · ") + c.done) + " done · ") + c.overdue) + " overdue";
     $("tasks-list").innerHTML = list.length ? list.map(taskRow).join("") : "<div class=\"empty-note\">Nothing here! Press Add Task to get going!</div>";
     renderHooks.forEach((f) => f());
   }
@@ -118,7 +118,7 @@
     let title, due, rec;
     title = str(fields.title).trim();
     due = fields.due || "";
-    if (((title === "")) || ((!validDate(due)))) {
+    if ((title === "") || (!validDate(due))) {
       return null;
     }
     rec = {id: makeId(), title: title.substring(0, 200), due: due, priority: (PRIORITIES.includes(fields.priority) ? fields.priority : "med"), notes: str(fields.notes).substring(0, 2000), done: false, createdAt: new Date().toISOString()};
@@ -132,7 +132,7 @@
     if (!rec) {
       return null;
     }
-    has = (v) => (((v !== undefined)) && ((v !== null)));
+    has = (v) => ((v !== undefined) && (v !== null));
     title = has(fields.title) ? String(fields.title).trim() : null;
     next = Object.assign({}, rec);
     if (title) {
@@ -147,10 +147,10 @@
     if (has(fields.notes)) {
       next.notes = String(fields.notes).substring(0, 2000);
     }
-    if (((((title === "")) || ((!validDate(next.due))))) || ((!PRIORITIES.includes(next.priority)))) {
+    if (((title === "") || (!validDate(next.due))) || (!PRIORITIES.includes(next.priority))) {
       return null;
     }
-    state.tasks = tasks().map((t) => (((t.id === id)) ? next : t));
+    state.tasks = tasks().map((t) => ((t.id === id) ? next : t));
     changed();
     return true;
   }
@@ -161,7 +161,7 @@
       return null;
     }
     clickSound((rec.done ? 500 : 750), 0.08);
-    state.tasks = tasks().map((t) => (((t.id === id)) ? Object.assign({}, t, {done: (!t.done)}) : t));
+    state.tasks = tasks().map((t) => ((t.id === id) ? Object.assign({}, t, {done: (!t.done)}) : t));
     changed();
     return true;
   }
@@ -183,13 +183,13 @@
     render();
   }
   function openTaskModal(task) {
-    task = ((isObj(task) && ((!((task instanceof Event)))))) ? task : null;
+    task = (isObj(task) && (!(task instanceof Event))) ? task : null;
     state.editing = task ? task.id : null;
     $("task-modal-title-text").innerText = task ? "Edit Task" : "Add Task";
-    $("task-title").value = ((task && task.title)) || "";
-    $("task-due").value = ((task && task.due)) || "";
-    $("task-priority").value = ((task && task.priority)) || "med";
-    $("task-notes").value = ((task && task.notes)) || "";
+    $("task-title").value = (task && task.title) || "";
+    $("task-due").value = (task && task.due) || "";
+    $("task-priority").value = (task && task.priority) || "med";
+    $("task-notes").value = (task && task.notes) || "";
     $("task-modal").style.display = "flex";
   }
   function closeTaskModal() {
@@ -198,7 +198,7 @@
   function saveTask() {
     let patch;
     patch = {title: $("task-title").value, due: $("task-due").value, priority: $("task-priority").value, notes: $("task-notes").value};
-    if (blank(patch.title) || ((!validDate(patch.due)))) {
+    if (blank(patch.title) || (!validDate(patch.due))) {
       alert("Give the task a title and a valid due date!");
       return;
     }
@@ -230,7 +230,7 @@
   }
   tasksFile = () => ({app: "Taskra", version: "1.0", exportedAt: new Date().toISOString(), tasks: tasks()});
   function applyTasksFile(doc) {
-    if (((isObj(doc) && [undefined, null, "Taskra", "Tasks"].includes(doc.app))) && Array.isArray(doc.tasks)) {
+    if ((isObj(doc) && [undefined, null, "Taskra", "Tasks"].includes(doc.app)) && Array.isArray(doc.tasks)) {
       state.tasks = parseTasks(doc.tasks);
       changed();
       return true;
@@ -256,7 +256,7 @@
       return;
     }
     reader = new FileReader();
-    const _cbtsp2_2 = (e) => {
+    function fn_e(e) {
       try {
         if (applyTasksFile(JSON.parse(e.target.result))) {
           alert("Tasks file (.tk) loaded successfully!");
@@ -269,16 +269,16 @@
           alert("Invalid .tk file format.");
         }
       }
-    };
-    reader.onload = _cbtsp2_2;
+    }
+    reader.onload = fn_e;
     reader.readAsText(file);
   }
-  const _cbtsp2_3 = (text) => {
+  function fn_text(text) {
     if (!applyTasksFile(JSON.parse(text))) {
       throw new Error("Invalid .tk file");
     }
-  };
-  window.radiiFileFormat = {ext: ".tk", mime: "application/json", make: () => JSON.stringify(tasksFile(), null, 2), load: _cbtsp2_3};
+  }
+  window.radiiFileFormat = {ext: ".tk", mime: "application/json", make: () => JSON.stringify(tasksFile(), null, 2), load: fn_text};
   window.Taskra = {state: state, renderHooks: renderHooks, persistHooks: persistHooks, STORAGE_KEY: STORAGE_KEY, $: $, tasks: tasks, findTask: findTask, counts: counts, validTask: validTask, parseTasks: parseTasks, persist: persist, render: render, changed: changed, clearCompleted: clearCompleted, setFilter: setFilter, openTaskModal: openTaskModal, editTask: editTask, exportTasks: exportTasks};
   Object.assign(window, {setFilter: setFilter, setSearch: setSearch, openTaskModal: openTaskModal, closeTaskModal: closeTaskModal, saveTask: saveTask, editTask: editTask, askDeleteTask: askDeleteTask, askClearCompleted: askClearCompleted, toggleTask: toggleTask, exportTasks: exportTasks, importTasks: importTasks});
   restore();

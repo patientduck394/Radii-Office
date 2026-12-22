@@ -3,27 +3,31 @@
 # an eyedropper, the colors used in the design and the default colors.
 # PallyPicker.build(container, color, onChange(color, committed), { doc: [colors], palette: [colors], alpha: true })
 # A color is written "#rrggbb" when it is solid and "#rrggbbaa" when it is see-through (the last two digits are the alpha). PallyPicker.parse() also reads rgb(), rgba() and short hex.
-js("'use strict'")
-js(r"""var PP = window.PallyPicker = {};""")
-declare PP
-def _cbrwlz_1(v, a, b):
+use strict
+PP = (window.PallyPicker := {})
+def fn_v(v, a, b):
     return Math.max(a, Math.min(b, v))
-clamp = _cbrwlz_1
-def _cbrwlz_2(n):
+clamp = fn_v
+def fn_n(n):
     return ("0" + Math.round(clamp(n, 0, 255)).toString(16)).slice(-2)
-h2 = _cbrwlz_2
+h2 = fn_n
 # any CSS-ish color -> { r, g, b, a } (a is 0 to 1), or null
 def parse(c):
-    c = String("" if (c == None) else c).trim().toLowerCase()
+    c = String("" if c == None else c).trim().toLowerCase()
     var m
-    js(r"""if ((m = /^#([0-9a-f]{3,4})$/.exec(c))) { var s = m[1].split('').map(function (x) { return x + x; }).join(''); return { r: parseInt(s.slice(0, 2), 16), g: parseInt(s.slice(2, 4), 16), b: parseInt(s.slice(4, 6), 16), a: s.length > 6 ? parseInt(s.slice(6, 8), 16) / 255 : 1 }; }""")
-    declare s
-    js(r"""if ((m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/.exec(c))) { var n = parseInt(m[1], 16); return { r: n >> 16, g: n >> 8 & 255, b: n & 255, a: m[2] ? parseInt(m[2], 16) / 255 : 1 }; }""")
-    declare n
-    js(r"""if ((m = /^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+)(%?))?\s*\)$/.exec(c))) return { r: +m[1], g: +m[2], b: +m[3], a: m[4] == null ? 1 : clamp(m[5] ? +m[4] / 100 : +m[4], 0, 1) };""")
+    if (m := regex(r"^#([0-9a-f]{3,4})$", "").exec(c)):
+        def map_x(x):
+            return x + x
+        var s = m[1].split("").map(map_x).join("")
+        return {"r": parseInt(s.slice(0, 2), 16), "g": parseInt(s.slice(2, 4), 16), "b": parseInt(s.slice(4, 6), 16), "a": parseInt(s.slice(6, 8), 16) / 255 if s.length > 6 else 1}
+    if (m := regex(r"^#([0-9a-f]{6})([0-9a-f]{2})?$", "").exec(c)):
+        var n = parseInt(m[1], 16)
+        return {"r": n >> 16, "g": n >> 8 & 255, "b": n & 255, "a": parseInt(m[2], 16) / 255 if m[2] else 1}
+    if (m := regex(r"^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+)(%?))?\s*\)$", "").exec(c)):
+        return {"r": +m[1], "g": +m[2], "b": +m[3], "a": 1 if m[4] == None else clamp(+m[4] / 100 if m[5] else +m[4], 0, 1)}
     return None
 def fmt(r, g, b, a):
-    return ((("#" + h2(r)) + h2(g)) + h2(b)) + ("" if ((a == None) or (a >= 0.996)) else h2(a * 255))
+    return "#" + h2(r) + h2(g) + h2(b) + ("" if a == None or a >= 0.996 else h2(a * 255))
 def rgbToHsv(r, g, b):
     r /= 255
     g /= 255
@@ -34,18 +38,18 @@ def rgbToHsv(r, g, b):
     h = 0
     if d:
         if mx == r:
-            h = ((g - b) / d) % 6
+            h = (g - b) / d % 6
         elif mx == g:
-            h = ((b - r) / d) + 2
+            h = (b - r) / d + 2
         else:
-            h = ((r - g) / d) + 4
+            h = (r - g) / d + 4
         h *= 60
         if h < 0:
             h += 360
-    return [h, (d / mx) if mx else 0, mx]
+    return [h, d / mx if mx else 0, mx]
 def hsvToRgb(h, s, v):
     c = v * s
-    x = c * (1 - Math.abs(((h / 60) % 2) - 1))
+    x = c * (1 - Math.abs(h / 60 % 2 - 1))
     m = v - c
     r = 0
     g = 0
@@ -71,27 +75,27 @@ def hsvToRgb(h, s, v):
     return [(r + m) * 255, (g + m) * 255, (b + m) * 255]
 PP.parse = parse
 PP.fmt = fmt
-def _cbrwlz_3(c):
+def fn_c(c):
     p = parse(c)
     if not p:
         return None
     t = rgbToHsv(p.r, p.g, p.b)
     return [t[0], t[1], t[2], p.a]
-PP.toHsva = _cbrwlz_3
-def _cbrwlz_4(h, s, v, a):
+PP.toHsva = fn_c
+def fn_h(h, s, v, a):
     r = hsvToRgb(h, s, v)
     return fmt(r[0], r[1], r[2], a)
-PP.fromHsva = _cbrwlz_4
-def _cbrwlz_5(h):
+PP.fromHsva = fn_h
+def fn_h_2(h):
     p = parse(h)
     return [p.r, p.g, p.b] if p else None
-PP.hexToRgb = _cbrwlz_5
+PP.hexToRgb = fn_h_2
 # a swatch background that shows see-through colors over a checkerboard
 PP.CHECK = "repeating-conic-gradient(#c3c7cf 0 25%, #fff 0 50%) 0 0 / 10px 10px"
-def _cbrwlz_6(color):
+def fn_color(color):
     p = parse(color)
-    return ((((("linear-gradient(" + color) + ",") + color) + "), ") + PP.CHECK) if (p and (p.a < 0.996)) else (color or "#000")
-PP.paint = _cbrwlz_6
+    return "linear-gradient(" + color + "," + color + "), " + PP.CHECK if p and p.a < 0.996 else color or "#000"
+PP.paint = fn_color
 RKEY = "pally_recent_colors"
 def recent():
     try:
@@ -100,9 +104,9 @@ def recent():
         return []
 def remember(c):
     try:
-        def _cbrwlz_7(x):
+        def keep_x(x):
             return x != c
-        var l = recent().filter(_cbrwlz_7)
+        var l = recent().filter(keep_x)
         l.unshift(c)
         localStorage.setItem(RKEY, JSON.stringify(l.slice(0, 12)))
     except Exception as e:
@@ -115,7 +119,7 @@ def el(tag, cls, html):
     if html != None:
         e.innerHTML = html
     return e
-def _cbrwlz_8(box, color, on, opts):
+def fn_box(box, color, on, opts):
     opts = opts or {}
     useA = opts.alpha != False
     p0 = parse(color) or {"r": 124, "g": 92, "b": 255, "a": 1}
@@ -152,25 +156,25 @@ def _cbrwlz_8(box, color, on, opts):
         var ey = el("button", "cpk-eye", "Pick from screen")
         ey.type = "button"
         ey.title = "Pick a color from anywhere on the screen"
-        def _cbrwlz_9():
-            def _cbrwlz_10(r):
+        def on_click():
+            def then_r(r):
                 q = parse(r.sRGBHex)
                 if q:
                     hsv = rgbToHsv(q.r, q.g, q.b)
                     fire(True)
-            def _cbrwlz_11():
+            def on_error():
                 pass
-            new EyeDropper().open().then(_cbrwlz_10).catch(_cbrwlz_11)
-        ey.addEventListener("click", _cbrwlz_9)
+            new EyeDropper().open().then(then_r).catch(on_error)
+        ey.addEventListener("click", on_click)
         row.appendChild(ey)
     root.appendChild(row)
     # H S V A number boxes
     nums = el("div", "cpk-hsva")
     nb = {}
-    def _cbrwlz_12(f):
-        if (f[0] == "a") and (not useA):
+    def each_f(f):
+        if f[0] == "a" and not useA:
             return
-        lab = el("label", "", ("<span>" + f[1]) + "</span>")
+        lab = el("label", "", "<span>" + f[1] + "</span>")
         i = el("input")
         i.type = "number"
         i.min = 0
@@ -180,7 +184,7 @@ def _cbrwlz_8(box, color, on, opts):
         nb[f[0]] = i
         lab.appendChild(i)
         nums.appendChild(lab)
-        def _cbrwlz_13():
+        def on_input():
             n = parseFloat(i.value)
             if isNaN(n):
                 return
@@ -194,82 +198,82 @@ def _cbrwlz_8(box, color, on, opts):
             else:
                 al = n / 100
             fire(False, True)
-        i.addEventListener("input", _cbrwlz_13)
-        def _cbrwlz_14():
+        i.addEventListener("input", on_input)
+        def on_change():
             fire(True)
-        i.addEventListener("change", _cbrwlz_14)
-    [["h", "H", 360], ["s", "S", 100], ["v", "V", 100], ["a", "A", 100]].forEach(_cbrwlz_12)
+        i.addEventListener("change", on_change)
+    [["h", "H", 360], ["s", "S", 100], ["v", "V", 100], ["a", "A", 100]].forEach(each_f)
     root.appendChild(nums)
-    def _cbrwlz_15():
+    def fn_2():
         r = hsvToRgb(hsv[0], hsv[1], hsv[2])
         return r
-    rgbNow = _cbrwlz_15
-    def _cbrwlz_16(skipNums):
+    rgbNow = fn_2
+    def fn_skipnums(skipNums):
         r = rgbNow()
         solid = fmt(r[0], r[1], r[2], 1)
         cur = fmt(r[0], r[1], r[2], al)
-        sv.style.background = ("linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,hsl(" + hsv[0]) + ",100%,50%))"
-        svh.style.left = (hsv[1] * 100) + "%"
-        svh.style.top = ((1 - hsv[2]) * 100) + "%"
+        sv.style.background = "linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,hsl(" + hsv[0] + ",100%,50%))"
+        svh.style.left = hsv[1] * 100 + "%"
+        svh.style.top = (1 - hsv[2]) * 100 + "%"
         svh.style.background = solid
-        hueh.style.left = ((hsv[0] / 360) * 100) + "%"
-        hueh.style.background = ("hsl(" + hsv[0]) + ",100%,50%)"
-        alg.style.background = (((("linear-gradient(to right, " + fmt(r[0], r[1], r[2], 0)) + ", ") + solid) + "), ") + PP.CHECK
-        alh.style.left = (al * 100) + "%"
+        hueh.style.left = hsv[0] / 360 * 100 + "%"
+        hueh.style.background = "hsl(" + hsv[0] + ",100%,50%)"
+        alg.style.background = "linear-gradient(to right, " + fmt(r[0], r[1], r[2], 0) + ", " + solid + "), " + PP.CHECK
+        alh.style.left = al * 100 + "%"
         alh.style.background = PP.paint(cur)
         prev.style.background = PP.paint(cur)
         if document.activeElement != hex:
             hex.value = cur.toUpperCase().replace("#", "#")
         if not skipNums:
-            def _cbrwlz_17(k, v):
-                if nb[k] and (document.activeElement != nb[k]):
+            def fn_k(k, v):
+                if nb[k] and document.activeElement != nb[k]:
                     nb[k].value = Math.round(v)
-            var set = _cbrwlz_17
+            var set = fn_k
             set("h", hsv[0])
             set("s", hsv[1] * 100)
             set("v", hsv[2] * 100)
             set("a", al * 100)
-    paint = _cbrwlz_16
-    def _cbrwlz_18(commit, skipNums):
+    paint = fn_skipnums
+    def fn_commit(commit, skipNums):
         paint(skipNums)
-        on(cur, not (not commit))
+        on(cur, not not commit)
         if commit:
             remember(cur)
-    fire = _cbrwlz_18
-    def _cbrwlz_19(node, fn):
-        def _cbrwlz_20(ev):
+    fire = fn_commit
+    def fn_node(node, fn):
+        def on_pointerdown(ev):
             ev.preventDefault()
             node.setPointerCapture(ev.pointerId)
-            def _cbrwlz_21(e):
+            def fn_e(e):
                 b = node.getBoundingClientRect()
                 fn(clamp((e.clientX - b.left) / b.width, 0, 1), clamp((e.clientY - b.top) / b.height, 0, 1))
                 fire(False)
-            mv = _cbrwlz_21
+            mv = fn_e
             mv(ev)
-            def _cbrwlz_22():
+            def fn_3():
                 node.removeEventListener("pointermove", mv)
                 node.removeEventListener("pointerup", up)
                 node.removeEventListener("pointercancel", up)
                 fire(True)
-            up = _cbrwlz_22
+            up = fn_3
             node.addEventListener("pointermove", mv)
             node.addEventListener("pointerup", up)
             node.addEventListener("pointercancel", up)
-        node.addEventListener("pointerdown", _cbrwlz_20)
-    dragOn = _cbrwlz_19
-    def _cbrwlz_23(x, y):
+        node.addEventListener("pointerdown", on_pointerdown)
+    dragOn = fn_node
+    def drag_on_fn_x(x, y):
         hsv[1] = x
         hsv[2] = 1 - y
-    dragOn(sv, _cbrwlz_23)
-    def _cbrwlz_24(x):
-        hsv[0] = (x * 360) - (0.01 if (x == 1) else 0)
-    dragOn(hue, _cbrwlz_24)
+    dragOn(sv, drag_on_fn_x)
+    def drag_on_fn_x_2(x):
+        hsv[0] = x * 360 - (0.01 if x == 1 else 0)
+    dragOn(hue, drag_on_fn_x_2)
     if useA:
-        def _cbrwlz_25(x):
+        def drag_on_fn_x_3(x):
             al = Math.round(x * 100) / 100
-        dragOn(alb, _cbrwlz_25)
-    def _cbrwlz_26(commit):
-        q = parse(hex.value.trim() if (hex.value.trim()[0] == "#") else ("#" + hex.value.trim()))
+        dragOn(alb, drag_on_fn_x_3)
+    def fn_commit_2(commit):
+        q = parse(hex.value.trim() if hex.value.trim()[0] == "#" else "#" + hex.value.trim())
         if not q:
             return False
         hsv = rgbToHsv(q.r, q.g, q.b)
@@ -277,44 +281,44 @@ def _cbrwlz_8(box, color, on, opts):
             al = q.a
         fire(commit)
         return True
-    fromText = _cbrwlz_26
-    def _cbrwlz_27():
+    fromText = fn_commit_2
+    def on_input_2():
         t = hex.value.trim().replace("#", "")
-        if regex("^([0-9a-f]{6}|[0-9a-f]{8})$", "i").test(t) and (useA or (t.length == 6)):
+        if regex(r"^([0-9a-f]{6}|[0-9a-f]{8})$", "i").test(t) and (useA or t.length == 6):
             fromText(False)
-    hex.addEventListener("input", _cbrwlz_27)
-    def _cbrwlz_28():
+    hex.addEventListener("input", on_input_2)
+    def on_change_2():
         if not fromText(True):
             paint()
-    hex.addEventListener("change", _cbrwlz_28)
-    def _cbrwlz_29(e):
+    hex.addEventListener("change", on_change_2)
+    def on_keydown(e):
         if e.key == "Enter":
             hex.blur()
-    hex.addEventListener("keydown", _cbrwlz_29)
-    def _cbrwlz_30(title, list):
-        if (not list) or (not list.length):
+    hex.addEventListener("keydown", on_keydown)
+    def fn_title(title, list):
+        if not list or not list.length:
             return
         root.appendChild(el("h5", "", title))
         g = el("div", "cpk-sw")
-        def _cbrwlz_31(c):
+        def each_c(c):
             b = el("button")
             b.type = "button"
             b.style.background = PP.paint(c)
             b.title = c
-            def _cbrwlz_32():
+            def on_click_2():
                 q = parse(c)
                 if q:
                     hsv = rgbToHsv(q.r, q.g, q.b)
                     if useA:
                         al = q.a
                     fire(True)
-            b.addEventListener("click", _cbrwlz_32)
+            b.addEventListener("click", on_click_2)
             g.appendChild(b)
-        list.forEach(_cbrwlz_31)
+        list.forEach(each_c)
         root.appendChild(g)
-    swatchRow = _cbrwlz_30
+    swatchRow = fn_title
     swatchRow("Used in this design", opts.doc)
     swatchRow("Recent", recent())
     swatchRow("Default colors", opts.palette)
     paint()
-PP.build = _cbrwlz_8
+PP.build = fn_box

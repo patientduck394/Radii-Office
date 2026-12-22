@@ -4,20 +4,20 @@ canvas = document.getElementById("wysiwyg-canvas");
 sidebar = document.getElementById("sidebar");
 toggleZone = document.getElementById("toggle-zone");
 toggleIcon = document.getElementById("toggle-icon");
-function _cboojt_1() {
+function fn_oojt() {
   try {
     if (localStorage.getItem("waterflow_storage_split_v1") === "1") {
       return;
     }
-    function _cboojt_2(n) {
+    function each_n(n) {
       let own, old;
       own = "waterflow_save_slot_" + n;
       old = localStorage.getItem(("writedown_save_slot_" + n));
-      if (((localStorage.getItem(own) === null)) && ((old !== null))) {
+      if ((localStorage.getItem(own) === null) && (old !== null)) {
         localStorage.setItem(own, old);
       }
     }
-    ["1", "2"].forEach(_cboojt_2);
+    ["1", "2"].forEach(each_n);
     localStorage.setItem("waterflow_storage_split_v1", "1");
   } catch (__e1) {
     {
@@ -25,7 +25,7 @@ function _cboojt_1() {
     }
   }
 }
-_cboojt_1();
+fn_oojt();
 currentActivePadId = "1";
 isInitialBootSync = true;
 temporaryTableScratchContent = "<h1>One-Time Table Pad</h1><p>This is a temporary scratch space. Everything typed here will wipe completely clean when you close or refresh the app...</p>";
@@ -47,19 +47,19 @@ function loadActivePadDataStream(padId) {
       }
     }
   }
-  const _cboojt_3 = (btn) => {
+  function each_btn(btn) {
     if (btn.getAttribute("data-pad") === padId) {
       btn.classList.add("active");
     } else {
       btn.classList.remove("active");
     }
-  };
-  document.querySelectorAll(".pad-toggle-btn").forEach(_cboojt_3);
+  }
+  document.querySelectorAll(".pad-toggle-btn").forEach(each_btn);
   document.execCommand("defaultParagraphSeparator", false, "div");
   isInitialBootSync = false;
 }
 function autoSaveCanvasContent() {
-  if (((!canvas)) || isInitialBootSync) {
+  if ((!canvas) || isInitialBootSync) {
     return;
   }
   if (currentActivePadId === "3") {
@@ -74,7 +74,7 @@ if (canvas) {
 }
 function playAeroClickSound(frequency = 600, duration = 0.08) {
   try {
-    const ctx = window.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = window.audioCtx || new ((window.AudioContext || window.webkitAudioContext))();
     if (!window.audioCtx) {
       window.audioCtx = ctx;
     }
@@ -95,7 +95,7 @@ function playAeroClickSound(frequency = 600, duration = 0.08) {
   }
 }
 if (toggleZone) {
-  function _cboojt_4() {
+  function on_click() {
     playAeroClickSound(450, 0.12);
     sidebar.classList.toggle("collapsed");
     if (sidebar.classList.contains("collapsed")) {
@@ -104,13 +104,13 @@ if (toggleZone) {
       toggleIcon.style.transform = "rotate(0deg)";
     }
   }
-  toggleZone.addEventListener("click", _cboojt_4);
+  toggleZone.addEventListener("click", on_click);
 }
-const _cboojt_5 = (btn) => {
+function each_btn_oojt(btn) {
   if (btn.id === "btn-one-time-table") {
     btn.setAttribute("data-pad", "3");
   }
-  function _cboojt_6() {
+  function on_click_2() {
     let targetPadSlot;
     targetPadSlot = btn.getAttribute("data-pad");
     if (targetPadSlot === currentActivePadId) {
@@ -119,31 +119,31 @@ const _cboojt_5 = (btn) => {
     playAeroClickSound(550, 0.1);
     loadActivePadDataStream(targetPadSlot);
   }
-  btn.addEventListener("click", _cboojt_6);
-};
-document.querySelectorAll(".pad-toggle-btn, #btn-one-time-table").forEach(_cboojt_5);
+  btn.addEventListener("click", on_click_2);
+}
+document.querySelectorAll(".pad-toggle-btn, #btn-one-time-table").forEach(each_btn_oojt);
 function initializeAmbientDroplets() {
   let dropletCount;
   dropletCount = 6;
   for (let i = 0; i < dropletCount; i += 1) {
     const drop = document.createElement("div");
     drop.className = "ambient-droplet";
-    const size = ((Math.random() * 80)) + 40;
+    const size = (Math.random() * 80) + 40;
     drop.style.width = size + "px";
     drop.style.height = size + "px";
-    drop.style.top = ((Math.random() * 80)) + "vh";
-    drop.style.left = ((Math.random() * 90)) + "vw";
-    drop.style.animationDelay = ((Math.random() * ((-15)))) + "s";
-    drop.style.animationDuration = ((((Math.random() * 10)) + 15)) + "s";
+    drop.style.top = (Math.random() * 80) + "vh";
+    drop.style.left = (Math.random() * 90) + "vw";
+    drop.style.animationDelay = (Math.random() * (-15)) + "s";
+    drop.style.animationDuration = ((Math.random() * 10) + 15) + "s";
     document.body.appendChild(drop);
   }
 }
 initializeAmbientDroplets();
 loadActivePadDataStream("1");
 if (canvas) {
-  function _cboojt_7(e) {
+  function on_keydown(e) {
     let selection, range, textNode, currentLineText, definitions;
-    if (((e.key !== " ")) && ((e.key !== "Enter"))) {
+    if ((e.key !== " ") && (e.key !== "Enter")) {
       return;
     }
     selection = window.getSelection();
@@ -185,7 +185,7 @@ if (canvas) {
         textNode.nodeValue = "";
         return;
       }
-      if (((currentLineText === "*")) || ((currentLineText === "-"))) {
+      if ((currentLineText === "*") || (currentLineText === "-")) {
         e.preventDefault();
         playAeroClickSound(550, 0.05);
         document.execCommand("insertUnorderedList", false, null);
@@ -271,12 +271,12 @@ if (canvas) {
         for (let i = 0; i < bubbleCount; i += 1) {
           const orb = document.createElement("div");
           orb.className = "aero-box-orb";
-          const size = ((Math.random() * 25)) + 15;
+          const size = (Math.random() * 25) + 15;
           orb.style.width = size + "px";
           orb.style.height = size + "px";
-          orb.style.left = ((((Math.random() * 80)) + 10)) + "%";
-          orb.style.animationDelay = ((Math.random() * 4)) + "s";
-          orb.style.animationDuration = ((((Math.random() * 3)) + 4)) + "s";
+          orb.style.left = ((Math.random() * 80) + 10) + "%";
+          orb.style.animationDelay = (Math.random() * 4) + "s";
+          orb.style.animationDuration = ((Math.random() * 3) + 4) + "s";
           aquaBox.appendChild(orb);
         }
         aquaBox.appendChild(innerContent);
@@ -308,18 +308,18 @@ if (canvas) {
         const copyBtn = document.createElement("button");
         copyBtn.className = "code-copy-btn";
         copyBtn.innerText = "COPY CODE";
-        function _cboojt_8() {
+        function on_click_3() {
           playAeroClickSound(600, 0.08);
-          const _cboojt_9 = () => {
+          function then_2() {
             copyBtn.innerText = "COPIED!";
-            const _cboojt_10 = () => {
+            function later() {
               copyBtn.innerText = "COPY CODE";
-            };
-            setTimeout(_cboojt_10, 1500);
-          };
-          navigator.clipboard.writeText(contentArea.innerText).then(_cboojt_9);
+            }
+            setTimeout(later, 1500);
+          }
+          navigator.clipboard.writeText(contentArea.innerText).then(then_2);
         }
-        copyBtn.addEventListener("click", _cboojt_8);
+        copyBtn.addEventListener("click", on_click_3);
         footer.appendChild(copyBtn);
         codeBlockWrapper.appendChild(header);
         codeBlockWrapper.appendChild(contentArea);
@@ -348,12 +348,12 @@ if (canvas) {
         for (let i = 0; i < bubbleCount; i += 1) {
           const orb = document.createElement("div");
           orb.className = "aero-box-orb";
-          const size = ((Math.random() * 25)) + 15;
+          const size = (Math.random() * 25) + 15;
           orb.style.width = size + "px";
           orb.style.height = size + "px";
-          orb.style.left = ((((Math.random() * 80)) + 10)) + "%";
-          orb.style.animationDelay = ((Math.random() * 4)) + "s";
-          orb.style.animationDuration = ((((Math.random() * 3)) + 4)) + "s";
+          orb.style.left = ((Math.random() * 80) + 10) + "%";
+          orb.style.animationDelay = (Math.random() * 4) + "s";
+          orb.style.animationDuration = ((Math.random() * 3) + 4) + "s";
           wrapper.appendChild(orb);
         }
         wrapper.appendChild(innerContent);
@@ -453,11 +453,11 @@ if (canvas) {
         contentArea.className = "foldout-panel-content";
         contentArea.setAttribute("contenteditable", "true");
         contentArea.innerHTML = "<p>TEXT</p>";
-        function _cboojt_11() {
+        function on_click_4() {
           playAeroClickSound(450, 0.1);
           foldoutBox.classList.toggle("panel-collapsed");
         }
-        arrowOrb.addEventListener("click", _cboojt_11);
+        arrowOrb.addEventListener("click", on_click_4);
         foldoutBox.appendChild(header);
         foldoutBox.appendChild(contentArea);
         range.insertNode(foldoutBox);
@@ -542,12 +542,12 @@ if (canvas) {
         pitchLine.className = "horizon-pitch-line";
         let angles = [(-15), 0, 15, 30, 0];
         let currentStep = 0;
-        function _cboojt_12() {
+        function on_click_5() {
           currentStep = ((currentStep + 1)) % angles.length;
           playAeroClickSound(550, 0.06);
-          pitchLine.style.transform = `rotate(${angles[currentStep]}deg) translateY(${(angles[currentStep] * ((-0.5)))}px)`;
+          pitchLine.style.transform = `rotate(${angles[currentStep]}deg) translateY(${(angles[currentStep] * (-0.5))}px)`;
         }
-        horizonBlock.addEventListener("click", _cboojt_12);
+        horizonBlock.addEventListener("click", on_click_5);
         horizonBlock.appendChild(pitchLine);
         range.insertNode(horizonBlock);
         textNode.nodeValue = "";
@@ -650,15 +650,15 @@ if (canvas) {
           rect = paintCanvas.getBoundingClientRect();
           return {x: (((evt.clientX - rect.left)) * ((paintCanvas.width / rect.width))), y: (((evt.clientY - rect.top)) * ((paintCanvas.height / rect.height)))};
         }
-        function _cboojt_13(evt) {
+        function on_mousedown(evt) {
           let coords;
           isDrawing = true;
           coords = getMouseCoordinates(evt);
           lastX = coords.x;
           lastY = coords.y;
         }
-        paintCanvas.addEventListener("mousedown", _cboojt_13);
-        function _cboojt_14(evt) {
+        paintCanvas.addEventListener("mousedown", on_mousedown);
+        function on_mousemove(evt) {
           let coords, sizeSlider, opacitySlider, baseHexColor, alphaValue, r, g, b;
           if (!isDrawing) {
             return;
@@ -680,20 +680,20 @@ if (canvas) {
           lastX = coords.x;
           lastY = coords.y;
         }
-        paintCanvas.addEventListener("mousemove", _cboojt_14);
-        function _cboojt_15() {
+        paintCanvas.addEventListener("mousemove", on_mousemove);
+        function on_mouseup() {
           isDrawing = false;
         }
-        paintCanvas.addEventListener("mouseup", _cboojt_15);
-        function _cboojt_16() {
+        paintCanvas.addEventListener("mouseup", on_mouseup);
+        function on_mouseleave() {
           isDrawing = false;
         }
-        paintCanvas.addEventListener("mouseleave", _cboojt_16);
-        function _cboojt_17() {
+        paintCanvas.addEventListener("mouseleave", on_mouseleave);
+        function on_click_6() {
           playAeroClickSound(350, 0.1);
           ctx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
         }
-        clearBtn.addEventListener("click", _cboojt_17);
+        clearBtn.addEventListener("click", on_click_6);
         const targetNode = document.createTextNode("​ ");
         consoleWrapper.parentNode.insertBefore(targetNode, consoleWrapper.nextSibling);
         const newRange = document.createRange();
@@ -707,17 +707,17 @@ if (canvas) {
     definitions = [{open: "=Y=", close: "=Y=", className: "gel-orb gel-y"}, {open: "=R=", close: "=R=", className: "gel-orb gel-r"}, {open: "=G=", close: "=G=", className: "gel-orb gel-g"}, {open: "=C=", close: "=C=", className: "gel-orb gel-c"}, {open: "=B=", close: "=B=", className: "gel-orb gel-b"}, {open: "=V=", close: "=V=", className: "gel-orb gel-v"}, {open: "=P=", close: "=P=", className: "gel-orb gel-p"}, {open: "=O=", close: "=O=", className: "gel-orb gel-o"}, {open: "=MG=", close: "=MG=", className: "gel-orb gel-mg"}, {open: "=LM=", close: "=LM=", className: "gel-orb gel-lm"}, {open: "=AQ=", close: "=AQ=", className: "gel-orb gel-aq"}, {open: "=SL=", close: "=SL=", className: "gel-orb gel-sl"}, {open: "&&", close: "&&", className: "spark-text"}, {open: "~G~", close: "~G~", className: "gel-green-flash"}, {open: "~U~", close: "~U~", className: "liquid-underline"}, {open: "~B~", close: "~B~", className: "glossy-border-badge"}, {open: "~S~", close: "~S~", className: "cyber-glow-spark"}, {open: "~L~", close: "~L~", className: "liquid-text-glow"}, {open: "~M~", close: "~M~", className: "reflected-text-block", isMirror: true}, {open: "~E~", close: "~E~", className: "embossed-glass-text"}, {open: "~W~", close: "~W~", className: "kinetic-wave-text", isWave: true}, {open: "`", close: "`", tagName: "code"}, {open: "**", close: "**", tagName: "strong"}, {open: "*", close: "*", tagName: "em", isItalic: true}, {open: "!#A#", close: "#", className: "aero-tag-chip tag-chip-a"}, {open: "!#G#", close: "#", className: "aero-tag-chip tag-chip-g"}, {open: "!#O#", close: "#", className: "aero-tag-chip tag-chip-o"}, {open: "!#R#", close: "#", className: "aero-tag-chip tag-chip-r"}, {open: "!#PR#", close: "#", className: "aero-tag-chip tag-chip-pr"}, {open: "!#PK#", close: "#", className: "aero-tag-chip tag-chip-pk"}, {open: "!#Y#", close: "#", className: "aero-tag-chip tag-chip-y"}, {open: "!#SL#", close: "#", className: "aero-tag-chip tag-chip-sl"}, {open: "#C#", close: "#", className: "gel-bubble-chip gel-chip-cyan"}, {open: "#O#", close: "#", className: "gel-bubble-chip gel-chip-orange"}, {open: "#G#", close: "#", className: "gel-bubble-chip gel-chip-green"}, {open: "#R#", close: "#", className: "gel-bubble-chip gel-chip-red"}, {open: "#PR#", close: "#", className: "gel-bubble-chip gel-chip-purple"}, {open: "#PK#", close: "#", className: "gel-bubble-chip gel-chip-pink"}, {open: "#Y#", close: "#", className: "gel-bubble-chip gel-chip-yellow"}, {open: "#B#", close: "#", className: "gel-bubble-chip gel-chip-blue"}, {open: "#L#", close: "#", className: "gel-bubble-chip gel-chip-lime"}, {open: "#T#", close: "#", className: "gel-bubble-chip gel-chip-teal"}, {open: "#GL#", close: "#", className: "gel-bubble-chip gel-chip-gold"}, {open: "#SL#", close: "#", className: "gel-bubble-chip gel-chip-slate"}, {open: "#W#", close: "#", className: "gel-bubble-chip gel-chip-white"}, {open: "#BK#", close: "#", className: "gel-bubble-chip gel-chip-black"}, {open: "#FG#", close: "#", className: "gel-bubble-chip gel-chip-fog"}, {open: "#TU#", close: "#", className: "gel-bubble-chip gel-chip-turquoise"}, {open: "~WD~", close: "~WD~", className: "gel-chip-waterdrop"}, {open: "~SF~", close: "~SF~", className: "gel-chip-solarflare"}, {open: "~AW~", close: "~AW~", className: "gel-chip-aurorawave"}, {open: "~FN~", close: "~FN~", className: "applet-foldout-tab", isFoldout: true}, {open: "~TS~", close: "~TS~", className: "applet-aqua-switch", isToggle: true}, {open: "~SM~", close: "~SM~", className: "applet-glass-stamp"}, {open: "~TB~", close: "~TB~", className: "applet-state-button state-green", isStateToggle: true}, {open: "~VD~", close: "~VD~", className: "applet-volume-dial", isVolumeDial: true}, {open: "~BC~", close: "~BC~", className: "applet-battery-cell", isBatteryCell: true}, {open: "~CD~", close: "~CD~", className: "applet-calendar-desk", isCalendarDesk: true}, {open: "~SR~", close: "~SR~", className: "applet-star-rating", isStarRating: true}, {open: "~CC~", close: "~CC~", className: "applet-counter-badge", isCounterBadge: true}, {open: "~LK~", close: "~LK~", className: "applet-security-latch", isSecurityLatch: true}, {open: "~PR~", close: "~PR~", className: "applet-playback-ribbon", isPlaybackRibbon: true}, {open: "~CR~", close: "~CR~", className: "applet-cpu-gauge", isCpuGauge: true}, {open: "~SI~", close: "~SI~", className: "applet-stepper-mesh", isStepperMesh: true}, {open: "~MP~", close: "~MP~", className: "effect-mercury-pearl"}, {open: "~PG~", close: "~PG~", className: "effect-prism-refract"}, {open: "~CB~", close: "~CB~", className: "effect-screen-cavity"}, {open: "~SR~", close: "~SR~", className: "effect-sunlight-ray"}, {open: "~OA~", close: "~OA~", className: "effect-abyssal-plate"}, {open: "~MM~", close: "~MM~", className: "effect-metallic-mesh"}, {open: "~FE~", close: "~FE~", className: "effect-fluid-expand"}, {open: "~MR~", close: "~MR~", className: "effect-metric-cavity"}, {open: "~PO~", close: "~PO~", className: "effect-pearl-orb"}, {open: "~LF~", close: "~LF~", className: "effect-lens-flare"}, {open: "~DS~", close: "~DS~", className: "effect-drop-shadow-window"}, {open: "~GL~", close: "~GL~", className: "effect-glow-tube"}, {open: "~HB~", close: "~HB~", className: "effect-hardware-bevel"}, {open: "~IS~", close: "~IS~", className: "effect-screen-segment"}, {open: "~GC~", close: "~GC~", className: "effect-gel-capsule"}, {open: "~KO~", close: "~KO~", className: "effect-fluid-orbit"}, {open: "~XG~", close: "~XG~", className: "effect-xray-glass"}, {open: "~ORB~", close: "~ORB~", className: "applet-hydro-orb orb-blue", isHydroOrb: true}, {open: "~WL~", close: "~WL~", className: "effect-waveform-line"}, {open: "~PM~", close: "~PM~", className: "effect-plasma-gel"}, {open: "~SLS~", close: "~SLS~", className: "applet-lock-slider", isLockSlider: true}, {open: "~VM~", close: "~VM~", className: "applet-gadget-clock", isGadclock: true}, {open: "~WB~", close: "~WB~", className: "effect-water-bubble"}, {open: "~GLO~", close: "~GLO~", className: "effect-glow-tracer"}, {open: "~MT~", close: "~MT~", className: "applet-metal-trigger", isMetalTrigger: true}, {open: "~IC~", close: "~IC~", className: "applet-inset-check", isInsetCheck: true}, {open: "~ST~", close: "~ST~", className: "effect-shimmer-title"}, {open: "~WD-Y~", close: "~", className: "droplet-amber"}, {open: "~WD-R~", close: "~", className: "droplet-crimson"}, {open: "~WD-PK~", close: "~", className: "droplet-fuchsia"}, {open: "~WD-PR~", close: "~", className: "droplet-amethyst"}, {open: "~WD-O~", close: "~", className: "droplet-tangerine"}, {open: "~WD-SL~", close: "~", className: "droplet-slate"}, {open: "~FUNC~", close: "~FUNC~", className: "dev-chip-function"}, {open: "~VAR~", close: "~VAR~", className: "dev-chip-variable"}, {open: "~HEX~", close: "~HEX~", className: "dev-chip-hex", isHexSwatch: true}, {open: "~STR~", close: "~STR~", className: "dev-chip-string"}, {open: "~RS~", close: "~RS~", className: "av-chip-radar-sweep"}, {open: "~HD~", close: "~HD~", className: "av-chip-heading"}, {open: "~AL~", close: "~AL~", className: "av-chip-altimeter"}, {open: "~SG~", close: "~SG~", className: "av-chip-signal", isSignalNode: true}, {open: "~PP-C~", close: "~", className: "megachip-plasma plasma-cyan"}, {open: "~PP-O~", close: "~", className: "megachip-plasma plasma-orange"}, {open: "~PP-R~", close: "~", className: "megachip-plasma plasma-crimson"}, {open: "~PP-L~", close: "~", className: "megachip-plasma plasma-lime"}, {open: "~GB-B~", close: "~", className: "megachip-glass-bracket bracket-blue"}, {open: "~GB-PR~", close: "~", className: "megachip-glass-bracket bracket-amethyst"}, {open: "~GB-PK~", close: "~", className: "megachip-glass-bracket bracket-fuchsia"}, {open: "~GB-Y~", close: "~", className: "megachip-glass-bracket bracket-amber"}, {open: "~CN-SL~", close: "~", className: "megachip-circuit-node circuit-slate", isCircuitNode: true}, {open: "~CN-T~", close: "~", className: "megachip-circuit-node circuit-teal", isCircuitNode: true}, {open: "~CN-GL~", close: "~", className: "megachip-circuit-node circuit-gold", isCircuitNode: true}, {open: "~CN-R~", close: "~", className: "megachip-circuit-node circuit-ruby", isCircuitNode: true}, {open: "~DR~", close: "~DR~", className: "jr-chip-date-plate"}, {open: "~MD~", close: "~MD~", className: "jr-chip-mood"}, {open: "~VO~", close: "~VO~", className: "jr-chip-voice-tag", isVoiceTag: true}, {open: "~WX~", close: "~WX~", className: "jr-chip-weather"}, {open: "~WS~", close: "~WS~", className: "jr-chip-wax-stamp", isWaxStamp: true}, {open: "~B-B~", close: "~", className: "aero-glass-badge-chip badge-frame-sky"}, {open: "~B-G~", close: "~", className: "aero-glass-badge-chip badge-frame-emerald"}, {open: "~B-O~", close: "~", className: "aero-glass-badge-chip badge-frame-orange"}, {open: "~B-R~", close: "~", className: "aero-glass-badge-chip badge-frame-crimson"}, {open: "~B-PR~", close: "~", className: "aero-glass-badge-chip badge-frame-amethyst"}, {open: "~B-PK~", close: "~", className: "aero-glass-badge-chip badge-frame-rose"}, {open: "~B-Y~", close: "~", className: "aero-glass-badge-chip badge-frame-gold"}, {open: "~TL~", close: "~TL~", className: "effect-tinted-lens"}, {open: "~NO~", close: "~NO~", className: "applet-neon-node node-cyan", isNeonNode: true}, {open: "~SL~", close: "~SL~", className: "effect-audio-stream-loop"}, {open: "~BG~", close: "~BG~", className: "effect-biogel-capsule"}, {open: "~LS~", close: "~LS~", className: "applet-latch-toggle", isLatchToggle: true}, {open: "~TIM~", close: "~TIM~", className: "applet-gadget-system-clock", isSystemGadclock: true}, {open: "~FT~", close: "~FT~", className: "jr-folder-tab"}, {open: "~PT~", close: "~PT~", className: "jr-progress-capsule", isProgCapsule: true}, {open: "~MC~", close: "~MC~", className: "jr-digital-counter"}, {open: "~RD~", close: "~RD~", className: "jr-dot-matrix", isDotMatrix: true}, {open: "~LL~", close: "~ST~", className: "jr-latch-lock", isLatchLock: true}, {open: "~WR~", close: "~WR~", className: "effect-neon-ribbon"}, {open: "~DH-B~", close: "~", className: "aero-duplex-input-chassis duplex-chassis-sky", isMultiDuplex: true}, {open: "~DH-G~", close: "~", className: "aero-duplex-input-chassis duplex-chassis-emerald", isMultiDuplex: true}, {open: "~DH-O~", close: "~", className: "aero-duplex-input-chassis duplex-chassis-orange", isMultiDuplex: true}, {open: "~DH-PR~", close: "~", className: "aero-duplex-input-chassis duplex-chassis-amethyst", isMultiDuplex: true}, {open: "~SH-B~", close: "~", className: "gel-chip-swayed swayed-sky"}, {open: "~SH-G~", close: "~", className: "gel-chip-swayed swayed-emerald"}, {open: "~SH-O~", close: "~", className: "gel-chip-swayed swayed-orange"}, {open: "~SH-PR~", close: "~", className: "gel-chip-swayed swayed-amethyst"}, {open: "~PH-B~", close: "~", className: "gel-chip-pill-variant pill-sky"}, {open: "~PH-G~", close: "~", className: "gel-chip-pill-variant pill-emerald"}, {open: "~PH-O~", close: "~", className: "gel-chip-pill-variant pill-orange"}, {open: "~PH-PR~", close: "~", className: "gel-chip-pill-variant pill-amethyst"}, {open: "~PC-Y~", close: "~", className: "gel-chip-pastel pastel-yellow"}, {open: "~PC-B~", close: "~", className: "gel-chip-pastel pastel-blue"}, {open: "~PC-G~", close: "~", className: "gel-chip-pastel pastel-green"}, {open: "~PC-PK~", close: "~", className: "gel-chip-pastel pastel-pink"}, {open: "~PC-PR~", close: "~", className: "gel-chip-pastel pastel-purple"}, {open: "~PC-O~", close: "~", className: "gel-chip-pastel pastel-orange"}, {open: "~DR-O~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-tangerine"}, {open: "~DR-Y~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-citrus"}, {open: "~DR-G~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-emerald"}, {open: "~DR-B~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-sapphire"}, {open: "~DR-PR~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-amethyst"}, {open: "~DR-PK~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-fuchsia"}, {open: "~DR-R~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-crimson"}, {open: "~DR-SL~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-slate"}];
     for (let def_ of definitions) {
       let openIdx = currentLineText.indexOf(def_.open);
-      if (openIdx === ((-1))) {
+      if (openIdx === (-1)) {
         continue;
       }
-      if (def_.isItalic && ((((currentLineText.charAt((openIdx + 1)) === "*")) || ((currentLineText.charAt((openIdx - 1)) === "*"))))) {
+      if (def_.isItalic && (((currentLineText.charAt((openIdx + 1)) === "*") || (currentLineText.charAt((openIdx - 1)) === "*")))) {
         continue;
       }
       let closeIdx = currentLineText.indexOf(def_.close, (openIdx + def_.open.length));
-      if (closeIdx === ((-1))) {
+      if (closeIdx === (-1)) {
         continue;
       }
-      if (def_.isItalic && ((((currentLineText.charAt((closeIdx + 1)) === "*")) || ((currentLineText.charAt((closeIdx - 1)) === "*"))))) {
+      if (def_.isItalic && (((currentLineText.charAt((closeIdx + 1)) === "*") || (currentLineText.charAt((closeIdx - 1)) === "*")))) {
         continue;
       }
       e.preventDefault();
@@ -737,7 +737,7 @@ if (canvas) {
             const charSpan = document.createElement("span");
             charSpan.className = "kinetic-wave-char";
             charSpan.innerText = targetText[i];
-            charSpan.style.animationDelay = ((i * 0.1)) + "s";
+            charSpan.style.animationDelay = (i * 0.1) + "s";
             newNode.appendChild(charSpan);
           }
         } else {
@@ -750,7 +750,7 @@ if (canvas) {
         playAeroClickSound(500, 0.05);
       }
       range.insertNode(newNode);
-      const trailingText = afterText + ((((e.key === " ")) ? " " : "\n"));
+      const trailingText = afterText + (((e.key === " ") ? " " : "\n"));
       const trailingNode = document.createTextNode(trailingText);
       newNode.parentNode.insertBefore(trailingNode, newNode.nextSibling);
       const newRange = document.createRange();
@@ -759,22 +759,22 @@ if (canvas) {
       selection.removeAllRanges();
       selection.addRange(newRange);
       if (def_.isFoldout) {
-        function _cboojt_18() {
+        function on_click_7() {
           playAeroClickSound(500, 0.15);
         }
-        newNode.addEventListener("click", _cboojt_18);
+        newNode.addEventListener("click", on_click_7);
       }
       if (def_.isToggle) {
         newNode.innerHTML = `<span>${targetText}</span><div class="switch-pill"></div>`;
-        function _cboojt_19() {
+        function on_click_8() {
           playAeroClickSound(650, 0.08);
           newNode.classList.toggle("turned-on");
         }
-        newNode.addEventListener("click", _cboojt_19);
+        newNode.addEventListener("click", on_click_8);
       }
       if (def_.isStateToggle) {
         newNode.innerText = targetText;
-        function _cboojt_20() {
+        function on_click_9() {
           if (newNode.classList.contains("state-green")) {
             playAeroClickSound(400, 0.12);
             newNode.classList.remove("state-green");
@@ -785,80 +785,80 @@ if (canvas) {
             newNode.classList.add("state-green");
           }
         }
-        newNode.addEventListener("click", _cboojt_20);
+        newNode.addEventListener("click", on_click_9);
       }
       if (def_.isVolumeDial) {
         newNode.innerHTML = `<span>${targetText}: 0%</span><div class="dial-knob"></div>`;
         let level = 0;
-        function _cboojt_21() {
+        function on_click_10() {
           level = ((level + 25)) % 125;
           newNode.querySelector("span").innerText = `${targetText}: ${level}%`;
-          newNode.querySelector(".dial-knob").style.transform = `rotate(${(((level / 100)) * 270)}deg)`;
-          playAeroClickSound((400 + ((level * 2))), 0.08);
+          newNode.querySelector(".dial-knob").style.transform = `rotate(${((level / 100) * 270)}deg)`;
+          playAeroClickSound((400 + (level * 2)), 0.08);
         }
-        newNode.addEventListener("click", _cboojt_21);
+        newNode.addEventListener("click", on_click_10);
       }
       if (def_.isBatteryCell) {
         newNode.innerHTML = `<span>${targetText}</span><div class="battery-juice-grid"><div class="juice-block"></div><div class="juice-block"></div><div class="juice-block"></div></div>`;
         let capacity = 3;
-        function _cboojt_22() {
+        function on_click_11() {
           let blocks;
-          capacity = ((capacity === 0)) ? 3 : ((capacity - 1));
-          playAeroClickSound((300 + ((capacity * 100))), 0.1);
+          capacity = (capacity === 0) ? 3 : (capacity - 1);
+          playAeroClickSound((300 + (capacity * 100)), 0.1);
           blocks = newNode.querySelectorAll(".juice-block");
-          const _cboojt_23 = (block, idx) => {
+          function each_block(block, idx) {
             if (idx < capacity) {
               block.classList.remove("drain");
             } else {
               block.classList.add("drain");
             }
-          };
-          blocks.forEach(_cboojt_23);
+          }
+          blocks.forEach(each_block);
         }
-        newNode.addEventListener("click", _cboojt_22);
+        newNode.addEventListener("click", on_click_11);
       }
       if (def_.isCalendarDesk) {
         const now = new Date();
         const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
         newNode.innerHTML = `<div class="cal-deck-top">${months[now.getMonth()]}</div><div class="cal-deck-body">${now.getDate()}</div>`;
-        function _cboojt_24() {
+        function on_click_12() {
           playAeroClickSound(700, 0.05);
         }
-        newNode.addEventListener("click", _cboojt_24);
+        newNode.addEventListener("click", on_click_12);
       }
       if (def_.isStarRating) {
         newNode.innerHTML = `<span style="margin-right:6px;">${targetText}</span><span class="rating-star-node">★</span><span class="rating-star-node">★</span><span class="rating-star-node">★</span>`;
         let rating = 0;
-        function _cboojt_25(e) {
+        function on_click_13(e) {
           let stars;
           rating = ((rating + 1)) % 4;
-          playAeroClickSound((600 + ((rating * 50))), 0.06);
+          playAeroClickSound((600 + (rating * 50)), 0.06);
           stars = newNode.querySelectorAll(".rating-star-node");
-          const _cboojt_26 = (star, idx) => {
+          function each_star(star, idx) {
             if (idx < rating) {
               star.classList.add("star-glow");
             } else {
               star.classList.remove("star-glow");
             }
-          };
-          stars.forEach(_cboojt_26);
+          }
+          stars.forEach(each_star);
         }
-        newNode.addEventListener("click", _cboojt_25);
+        newNode.addEventListener("click", on_click_13);
       }
       if (def_.isCounterBadge) {
         let count = 0;
         newNode.innerHTML = `<span>${targetText}</span><div class="badge-count-orb">${count}</div>`;
-        function _cboojt_27() {
+        function on_click_14() {
           count += 1;
           playAeroClickSound(800, 0.05);
           newNode.querySelector(".badge-count-orb").innerText = count;
         }
-        newNode.addEventListener("click", _cboojt_27);
+        newNode.addEventListener("click", on_click_14);
       }
       if (def_.isSecurityLatch) {
         newNode.innerHTML = `<span class="latch-icon-frame">🔒</span> <span>${targetText}: LOCKED</span>`;
         let locked = true;
-        function _cboojt_28() {
+        function on_click_15() {
           locked = !locked;
           if (!locked) {
             playAeroClickSound(900, 0.15);
@@ -872,53 +872,53 @@ if (canvas) {
             newNode.querySelector("span:not(.latch-icon-frame)").innerText = `${targetText}: LOCKED`;
           }
         }
-        newNode.addEventListener("click", _cboojt_28);
+        newNode.addEventListener("click", on_click_15);
       }
       if (def_.isPlaybackRibbon) {
         newNode.innerHTML = `<span>${targetText}</span><div class="playback-track-bar"><div class="playback-fill-fluid"></div></div>`;
         let activeInterval = null;
         let percent = 0;
-        function _cboojt_29() {
+        function on_click_16() {
           if (activeInterval) {
             clearInterval(activeInterval);
             activeInterval = null;
             playAeroClickSound(400, 0.05);
           } else {
             playAeroClickSound(600, 0.05);
-            const _cboojt_30 = () => {
-              percent = ((percent >= 100)) ? 0 : ((percent + 2));
+            function every_2() {
+              percent = (percent >= 100) ? 0 : (percent + 2);
               newNode.querySelector(".playback-fill-fluid").style.width = percent + "%";
-            };
-            activeInterval = setInterval(_cboojt_30, 100);
+            }
+            activeInterval = setInterval(every_2, 100);
           }
         }
-        newNode.addEventListener("click", _cboojt_29);
+        newNode.addEventListener("click", on_click_16);
       }
       if (def_.isCpuGauge) {
         newNode.innerHTML = "<div class=\"gauge-needle-vector\"></div>";
         let angles = [(-90), (-45), 0, 45, 90];
         let step = 0;
-        function _cboojt_31() {
+        function on_click_17() {
           step = ((step + 1)) % angles.length;
-          playAeroClickSound((500 + ((step * 80))), 0.06);
+          playAeroClickSound((500 + (step * 80)), 0.06);
           newNode.querySelector(".gauge-needle-vector").style.transform = `rotate(${angles[step]}deg)`;
         }
-        newNode.addEventListener("click", _cboojt_31);
+        newNode.addEventListener("click", on_click_17);
       }
       if (def_.isStepperMesh) {
         let val = 1;
         newNode.innerHTML = `<span>${targetText}: ${val}</span><div class="stepper-arrow-box">▲<br>▼</div>`;
-        function _cboojt_32(e) {
+        function on_click_18(e) {
           val += 1;
           playAeroClickSound(750, 0.04);
           newNode.querySelector("span").innerText = `${targetText}: ${val}`;
         }
-        newNode.addEventListener("click", _cboojt_32);
+        newNode.addEventListener("click", on_click_18);
       }
       if (def_.isHydroOrb) {
-        newNode.innerHTML = (("<div class=\"hydro-sphere\"></div> <span>" + targetText)) + ": SAFE</span>";
+        newNode.innerHTML = ("<div class=\"hydro-sphere\"></div> <span>" + targetText) + ": SAFE</span>";
         let state = 0;
-        function _cboojt_33() {
+        function on_click_19() {
           state = ((state + 1)) % 3;
           newNode.className = "applet-hydro-orb";
           if (state === 0) {
@@ -935,12 +935,12 @@ if (canvas) {
             newNode.querySelector("span").innerText = targetText + ": CRIT";
           }
         }
-        newNode.addEventListener("click", _cboojt_33);
+        newNode.addEventListener("click", on_click_19);
       }
       if (def_.isLockSlider) {
-        newNode.innerHTML = (("<span>" + targetText)) + "</span><div class=\"slider-chassis\"><div class=\"slider-handle-metal\"></div></div>";
+        newNode.innerHTML = ("<span>" + targetText) + "</span><div class=\"slider-chassis\"><div class=\"slider-handle-metal\"></div></div>";
         let open = false;
-        function _cboojt_34() {
+        function on_click_20() {
           open = !open;
           if (open) {
             playAeroClickSound(850, 0.1);
@@ -950,11 +950,11 @@ if (canvas) {
             newNode.classList.remove("unlocked-state");
           }
         }
-        newNode.addEventListener("click", _cboojt_34);
+        newNode.addEventListener("click", on_click_20);
       }
       if (def_.isGadclock) {
         newNode.innerHTML = "<div class=\"clock-hand-vector\"></div>";
-        const _cboojt_35 = () => {
+        function every_3() {
           let secondsAngle, hand;
           const now = new Date();
           secondsAngle = now.getSeconds() * 6;
@@ -962,13 +962,13 @@ if (canvas) {
           if (hand) {
             hand.style.transform = `rotate(${secondsAngle}deg)`;
           }
-        };
-        setInterval(_cboojt_35, 1000);
+        }
+        setInterval(every_3, 1000);
       }
       if (def_.isMetalTrigger) {
         newNode.innerHTML = `<span>▶ ${targetText}</span>`;
         let playing = false;
-        function _cboojt_36() {
+        function on_click_21() {
           playing = !playing;
           playAeroClickSound((playing ? 650 : 450), 0.08);
           newNode.className = "applet-metal-trigger";
@@ -979,28 +979,28 @@ if (canvas) {
             newNode.querySelector("span").innerText = `▶ ${targetText}`;
           }
         }
-        newNode.addEventListener("click", _cboojt_36);
+        newNode.addEventListener("click", on_click_21);
       }
       if (def_.isInsetCheck) {
-        newNode.innerHTML = (("<div class=\"check-cavity-box\"></div> <span>" + targetText)) + "</span>";
-        function _cboojt_37() {
+        newNode.innerHTML = ("<div class=\"check-cavity-box\"></div> <span>" + targetText) + "</span>";
+        function on_click_22() {
           playAeroClickSound(600, 0.05);
           newNode.classList.toggle("box-checked");
         }
-        newNode.addEventListener("click", _cboojt_37);
+        newNode.addEventListener("click", on_click_22);
       }
       if (def_.isHexSwatch) {
         newNode.innerHTML = `<div class="hex-color-orb" style="background-color: ${targetText};"></div> <span>${targetText}</span>`;
-        function _cboojt_38() {
+        function on_click_23() {
           playAeroClickSound(750, 0.05);
           newNode.classList.toggle("swatch-active");
         }
-        newNode.addEventListener("click", _cboojt_38);
+        newNode.addEventListener("click", on_click_23);
       }
       if (def_.isSignalNode) {
-        newNode.innerHTML = (("<div class=\"signal-ping-orb\"></div> <span>" + targetText)) + ": CONNECTED</span>";
+        newNode.innerHTML = ("<div class=\"signal-ping-orb\"></div> <span>" + targetText) + ": CONNECTED</span>";
         let connected = true;
-        function _cboojt_39() {
+        function on_click_24() {
           connected = !connected;
           if (connected) {
             playAeroClickSound(800, 0.05);
@@ -1012,36 +1012,36 @@ if (canvas) {
             newNode.querySelector("span").innerText = targetText + ": DISCONNECT";
           }
         }
-        newNode.addEventListener("click", _cboojt_39);
+        newNode.addEventListener("click", on_click_24);
       }
       if (def_.isCircuitNode) {
-        newNode.innerHTML = (("<div class=\"node-dot\"></div> <span>" + targetText)) + "</span>";
-        function _cboojt_40() {
+        newNode.innerHTML = ("<div class=\"node-dot\"></div> <span>" + targetText) + "</span>";
+        function on_click_25() {
           playAeroClickSound(750, 0.05);
         }
-        newNode.addEventListener("click", _cboojt_40);
+        newNode.addEventListener("click", on_click_25);
       }
       if (def_.isVoiceTag) {
         newNode.innerHTML = `<span>🔊 PLAY DICTATION: ${targetText}</span>`;
         let playing = false;
-        function _cboojt_41() {
+        function on_click_26() {
           playing = !playing;
           playAeroClickSound((playing ? 500 : 350), 0.2);
           newNode.querySelector("span").innerText = playing ? `⏳ PLAYING: ${targetText}` : `🔊 PLAY DICTATION: ${targetText}`;
         }
-        newNode.addEventListener("click", _cboojt_41);
+        newNode.addEventListener("click", on_click_26);
       }
       if (def_.isWaxStamp) {
         newNode.innerText = targetText;
-        function _cboojt_42() {
+        function on_click_27() {
           playAeroClickSound(250, 0.15);
         }
-        newNode.addEventListener("click", _cboojt_42);
+        newNode.addEventListener("click", on_click_27);
       }
       if (def_.isNeonNode) {
-        newNode.innerHTML = (("<div class=\"neon-node-sphere\"></div> <span>" + targetText)) + ": INFO</span>";
+        newNode.innerHTML = ("<div class=\"neon-node-sphere\"></div> <span>" + targetText) + ": INFO</span>";
         let cycleState = 0;
-        function _cboojt_43() {
+        function on_click_28() {
           cycleState = ((cycleState + 1)) % 3;
           newNode.className = "applet-neon-node";
           if (cycleState === 0) {
@@ -1058,12 +1058,12 @@ if (canvas) {
             newNode.querySelector("span").innerText = targetText + ": ALERT";
           }
         }
-        newNode.addEventListener("click", _cboojt_43);
+        newNode.addEventListener("click", on_click_28);
       }
       if (def_.isLatchToggle) {
-        newNode.innerHTML = (("<span>" + targetText)) + "</span><div class=\"latch-track-chassis\"><div class=\"latch-slider-handle\"></div></div>";
+        newNode.innerHTML = ("<span>" + targetText) + "</span><div class=\"latch-track-chassis\"><div class=\"latch-slider-handle\"></div></div>";
         let active = false;
-        function _cboojt_44() {
+        function on_click_29() {
           active = !active;
           playAeroClickSound((active ? 800 : 400), 0.08);
           if (active) {
@@ -1072,11 +1072,11 @@ if (canvas) {
             newNode.classList.remove("latch-active-state");
           }
         }
-        newNode.addEventListener("click", _cboojt_44);
+        newNode.addEventListener("click", on_click_29);
       }
       if (def_.isSystemGadclock) {
         newNode.innerHTML = "<div class=\"gadget-clock-hand\"></div>";
-        const _cboojt_45 = () => {
+        function every_4() {
           let angleValue, pointer;
           const now = new Date();
           angleValue = now.getSeconds() * 6;
@@ -1084,42 +1084,42 @@ if (canvas) {
           if (pointer) {
             pointer.style.transform = `rotate(${angleValue}deg)`;
           }
-        };
-        setInterval(_cboojt_45, 1000);
+        }
+        setInterval(every_4, 1000);
       }
       if (def_.isProgCapsule) {
         newNode.innerHTML = `<span>${targetText}</span><div class="capsule-fluid-bar"><div class="capsule-fluid-fill"></div></div>`;
         let fillWidth = 35;
-        function _cboojt_46() {
-          fillWidth = ((fillWidth >= 95)) ? 15 : ((fillWidth + 20));
+        function on_click_30() {
+          fillWidth = (fillWidth >= 95) ? 15 : (fillWidth + 20);
           playAeroClickSound((550 + fillWidth), 0.05);
           newNode.querySelector(".capsule-fluid-fill").style.width = fillWidth + "%";
         }
-        newNode.addEventListener("click", _cboojt_46);
+        newNode.addEventListener("click", on_click_30);
       }
       if (def_.isDotMatrix) {
         newNode.innerHTML = `<span style="margin-right:6px;">${targetText}</span><div class="matrix-bead"></div><div class="matrix-bead"></div><div class="matrix-bead"></div>`;
         let rating = 0;
-        function _cboojt_47() {
+        function on_click_31() {
           let beads;
           rating = ((rating + 1)) % 4;
           playAeroClickSound(600, 0.05);
           beads = newNode.querySelectorAll(".matrix-bead");
-          const _cboojt_48 = (bead, idx) => {
+          function each_bead(bead, idx) {
             if (idx < rating) {
               bead.classList.add("bead-glow");
             } else {
               bead.classList.remove("bead-glow");
             }
-          };
-          beads.forEach(_cboojt_48);
+          }
+          beads.forEach(each_bead);
         }
-        newNode.addEventListener("click", _cboojt_47);
+        newNode.addEventListener("click", on_click_31);
       }
       if (def_.isLatchLock) {
-        newNode.innerHTML = (("<div class=\"latch-bolt\"></div> <span>" + targetText)) + "</span>";
+        newNode.innerHTML = ("<div class=\"latch-bolt\"></div> <span>" + targetText) + "</span>";
         let secure = false;
-        function _cboojt_49() {
+        function on_click_32() {
           secure = !secure;
           playAeroClickSound((secure ? 850 : 350), 0.1);
           if (secure) {
@@ -1128,17 +1128,17 @@ if (canvas) {
             newNode.classList.remove("latch-secure");
           }
         }
-        newNode.addEventListener("click", _cboojt_49);
+        newNode.addEventListener("click", on_click_32);
       }
       if (def_.isDuplexSlot) {
         newNode.innerHTML = `
                     <div class="slot-top">${targetText}</div>
                     <div class="slot-bottom">${targetText}</div>
                 `;
-        function _cboojt_50() {
+        function on_click_33() {
           playAeroClickSound(700, 0.05);
         }
-        newNode.addEventListener("click", _cboojt_50);
+        newNode.addEventListener("click", on_click_33);
       }
       if (def_.isMultiDuplex) {
         const selectRange = document.createRange();
@@ -1163,22 +1163,22 @@ if (canvas) {
         selection.removeAllRanges();
         selection.addRange(newRange);
         leftInput.focus();
-        function _cboojt_51() {
+        function on_click_34() {
           playAeroClickSound(700, 0.05);
         }
-        leftInput.addEventListener("click", _cboojt_51);
-        function _cboojt_52() {
+        leftInput.addEventListener("click", on_click_34);
+        function on_click_35() {
           playAeroClickSound(750, 0.05);
         }
-        rightInput.addEventListener("click", _cboojt_52);
+        rightInput.addEventListener("click", on_click_35);
         break;
       }
       break;
     }
   }
-  canvas.addEventListener("keydown", _cboojt_7);
+  canvas.addEventListener("keydown", on_keydown);
 }
-function _cboojt_53() {
+function on_domcontentloaded_oojt() {
   let helpBtn, closeBtn, confirmBtn, overlay;
   helpBtn = document.getElementById("help-trigger-btn");
   closeBtn = document.getElementById("dialog-close-btn");
@@ -1206,16 +1206,16 @@ function _cboojt_53() {
     confirmBtn.addEventListener("click", closeHelpDialog);
   }
   if (overlay) {
-    function _cboojt_54(e) {
+    function on_click_36(e) {
       if (e.target === overlay) {
         closeHelpDialog();
       }
     }
-    overlay.addEventListener("click", _cboojt_54);
+    overlay.addEventListener("click", on_click_36);
   }
 }
-document.addEventListener("DOMContentLoaded", _cboojt_53);
-function _cboojt_55() {
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_oojt);
+function on_domcontentloaded_oojt_2() {
   let settingsBtn, closeBtn, confirmBtn, overlay, wipeBtn;
   settingsBtn = document.getElementById("settings-trigger-btn");
   closeBtn = document.getElementById("settings-close-btn");
@@ -1244,15 +1244,15 @@ function _cboojt_55() {
     confirmBtn.addEventListener("click", closeSettingsWindow);
   }
   if (overlay) {
-    function _cboojt_56(e) {
+    function on_click_37(e) {
       if (e.target === overlay) {
         closeSettingsWindow();
       }
     }
-    overlay.addEventListener("click", _cboojt_56);
+    overlay.addEventListener("click", on_click_37);
   }
   if (wipeBtn) {
-    function _cboojt_57() {
+    function on_click_38() {
       playAeroClickSound(250, 0.25);
       if (confirm("Are you sure you want to wipe all history? This will clear all pad contents completely.")) {
         localStorage.removeItem("waterflow_save_slot_1");
@@ -1261,17 +1261,17 @@ function _cboojt_55() {
         isInitialBootSync = true;
         loadActivePadDataStream("1");
         wipeBtn.innerText = "REGISTRY PURGED SUCCESS!";
-        const _cboojt_58 = () => {
+        function later_2() {
           wipeBtn.innerText = "WIPE ALL PAD HISTORY";
-        };
-        setTimeout(_cboojt_58, 2000);
+        }
+        setTimeout(later_2, 2000);
         closeSettingsWindow();
       }
     }
-    wipeBtn.addEventListener("click", _cboojt_57);
+    wipeBtn.addEventListener("click", on_click_38);
   }
 }
-document.addEventListener("DOMContentLoaded", _cboojt_55);
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_oojt_2);
 function exportKeydownFile() {
   let canvasInnerContentHTML, currentTimestampString, yamlConfigBlock, completePayloadContent, dataBlobPayload, phantomAnchorLink;
   if (!canvas) {
@@ -1306,12 +1306,12 @@ function importKeydownFile(inputEvent) {
     return;
   }
   fileReaderInstance = new FileReader();
-  function _cboojt_59(readEvent) {
+  function fn_readevent(readEvent) {
     let fullFileStringContent;
     fullFileStringContent = readEvent.target.result;
     if (fullFileStringContent.startsWith("---")) {
       const closingGateIndexValue = fullFileStringContent.indexOf("---", 3);
-      if (closingGateIndexValue !== ((-1))) {
+      if (closingGateIndexValue !== (-1)) {
         const pureContentTextOffset = closingGateIndexValue + 3;
         canvas.innerHTML = fullFileStringContent.substring(pureContentTextOffset).trim();
         autoSaveCanvasContent();
@@ -1321,10 +1321,10 @@ function importKeydownFile(inputEvent) {
     canvas.innerHTML = fullFileStringContent;
     autoSaveCanvasContent();
   }
-  fileReaderInstance.onload = _cboojt_59;
+  fileReaderInstance.onload = fn_readevent;
   fileReaderInstance.readAsText(fileTarget);
 }
-function _cboojt_60() {
+function on_domcontentloaded_oojt_3() {
   let exportBtn, importBtn, fileInput;
   exportBtn = document.getElementById("export-kd-btn");
   importBtn = document.getElementById("import-kd-btn");
@@ -1333,16 +1333,16 @@ function _cboojt_60() {
     exportBtn.addEventListener("click", exportKeydownFile);
   }
   if (importBtn && fileInput) {
-    function _cboojt_61() {
+    function on_click_39() {
       playAeroClickSound(650, 0.08);
       fileInput.click();
     }
-    importBtn.addEventListener("click", _cboojt_61);
-    function _cboojt_62(e) {
+    importBtn.addEventListener("click", on_click_39);
+    function on_change(e) {
       importKeydownFile(e);
       fileInput.value = "";
     }
-    fileInput.addEventListener("change", _cboojt_62);
+    fileInput.addEventListener("change", on_change);
   }
 }
-document.addEventListener("DOMContentLoaded", _cboojt_60);
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_oojt_3);

@@ -7,63 +7,56 @@
 # picture in at the caret: gradients, effects, booleans and all!
 # window.RadiiKV.toImage(text) -> Promise of { src, width, height }
 # =====================================================================
-def _cbg1qx_1():
-    js("'use strict'")
+def fn_g1qx():
+    use strict
     RENDERER = "/inkpath/render.html"
     frameReady = None
     def renderer():
         if frameReady:
             return frameReady
-        @arrow
-        def _cbg1qx_2(resolve, reject):
+        def fn_resolve(resolve, reject):
             f = document.createElement("iframe")
             f.setAttribute("aria-hidden", "true")
             f.tabIndex = -1
             f.style.cssText = "position:fixed;left:-20000px;top:0;width:1200px;height:800px;border:0;opacity:0;pointer-events:none"
-            @arrow
-            def _cbg1qx_3():
+            def fail():
                 frameReady = None
                 f.remove()
                 reject(new Error("Inkpath could not be loaded to draw this file! Check your internet connection and try again!"))
-            fail = _cbg1qx_3
             t = setTimeout(fail, 20000)
-            @arrow
-            def _cbg1qx_4():
+            def on_load():
                 clearTimeout(t)
                 fn = None
                 try:
                     fn = f.contentWindow.inkpathKvToSvg
                 except Exception as e:
                     pass
-                if (typeof(fn)) == "function":
+                if typeof(fn) == "function":
                     resolve(f)
                 else:
                     fail()
-            f.addEventListener("load", _cbg1qx_4)
+            f.addEventListener("load", on_load)
             f.src = RENDERER
             document.body.appendChild(f)
-        frameReady = new Promise(_cbg1qx_2)
+        frameReady = new Promise(fn_resolve)
         return frameReady
     def toImage(text):
-        @arrow
-        def _cbg1qx_5(f):
+        def then_f(f):
             r = f.contentWindow.inkpathKvToSvg(text)
             b64 = btoa(unescape(encodeURIComponent(r.svg)))
             return {"src": "data:image/svg+xml;base64," + b64, "width": r.width, "height": r.height}
-        return renderer().then(_cbg1qx_5)
+        return renderer().then(then_f)
     window.RadiiKV = {"toImage": toImage}
     editor = lambda: document.getElementById("wysiwyg-canvas")
     if not editor():
         return
-    isKv = lambda file: (not (not file)) and regex("\\.(kv)$", "i").test(file.name or "")
-    @arrow
-    def _cbg1qx_6(msg):
+    isKv = lambda file: not not file and regex(r"\.(kv)$", "i").test(file.name or "")
+    def toast(msg):
         try:
             if window.OfficeShell:
                 window.OfficeShell.toast(msg)
         except Exception as e:
             pass
-    toast = _cbg1qx_6
     def caret():
         try:
             const s = window.getSelection()
@@ -90,29 +83,26 @@ def _cbg1qx_1():
         img.className = "inkpath-drawing"
         img.style.width = Math.min(r.width, 640) + "px"
         holder.appendChild(img)
-        if (typeof(fmtInsertNodeAtCaret)) == "function":
+        if typeof(fmtInsertNodeAtCaret) == "function":
             fmtInsertNodeAtCaret(holder)
         else:
             ed.appendChild(holder)
         ed.dispatchEvent(new Event("input", {"bubbles": True}))
-        if (typeof(autoSaveCanvasContent)) == "function":
+        if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
     def addFile(file, saved):
         reader = new FileReader()
-        @arrow
-        def _cbg1qx_7():
-            @arrow
-            def _cbg1qx_8(r):
-                place(r, String(file.name or "").replace(regex("\\.kv$", "i"), ""), saved)
+        def fn_2():
+            def then_r(r):
+                place(r, String(file.name or "").replace(regex(r"\.kv$", "i"), ""), saved)
                 toast("Inkpath drawing added!")
-            @arrow
-            def _cbg1qx_9(e):
-                m = (e and e.message) or "That .kv file could not be drawn!"
+            def on_error(e):
+                m = e and e.message or "That .kv file could not be drawn!"
                 toast(m)
                 if not window.OfficeShell:
                     alert(m)
-            toImage(String(reader.result or "")).then(_cbg1qx_8).catch(_cbg1qx_9)
-        reader.onload = _cbg1qx_7
+            toImage(String(reader.result or "")).then(then_r).catch(on_error)
+        reader.onload = fn_2
         reader.readAsText(file)
     # a picker just for .kv files
     picker = document.createElement("input")
@@ -121,13 +111,12 @@ def _cbg1qx_1():
     picker.hidden = True
     picker.id = "insert-kv-input"
     pickSaved = None
-    @arrow
-    def _cbg1qx_10():
+    def on_change():
         file = picker.files and picker.files[0]
         if file:
             addFile(file, pickSaved)
         picker.value = ""
-    picker.addEventListener("change", _cbg1qx_10)
+    picker.addEventListener("change", on_change)
     document.body.appendChild(picker)
     def openPicker():
         pickSaved = caret()
@@ -138,25 +127,22 @@ def _cbg1qx_1():
     if imgInput:
         imgInput.setAttribute("accept", (imgInput.getAttribute("accept") or "image/*") + ",.kv")
         let imgSaved = None
-        @arrow
-        def _cbg1qx_11():
+        def on_click():
             imgSaved = caret()
-        imgInput.addEventListener("click", _cbg1qx_11, True)
-        @arrow
-        def _cbg1qx_12(e):
+        imgInput.addEventListener("click", on_click, True)
+        def on_change_2(e):
             file = imgInput.files and imgInput.files[0]
             if not isKv(file):
                 return
             e.stopImmediatePropagation()
             addFile(file, imgSaved or caret())
             imgInput.value = ""
-        imgInput.addEventListener("change", _cbg1qx_12, True)
+        imgInput.addEventListener("change", on_change_2, True)
     # dropping a .kv file on the page
-    @arrow
-    def _cbg1qx_13(e):
+    def on_drop(e):
         files = e.dataTransfer and e.dataTransfer.files
         kv = files and Array.from(files).filter(isKv)
-        if (not kv) or (not kv.length):
+        if not kv or not kv.length:
             return
         e.preventDefault()
         e.stopImmediatePropagation()
@@ -172,26 +158,26 @@ def _cbg1qx_1():
         except Exception as err:
             pass
         kv.forEach(lambda f: addFile(f, at))
-    editor().addEventListener("drop", _cbg1qx_13, True)
+    editor().addEventListener("drop", on_drop, True)
     # Classic Insert menu: "Inkpath Drawing (.kv)..." right under "Image..."!
     after = document.querySelector("#insert-menu-popup [data-insert=\"image\"]")
     if after:
         const b = after.cloneNode(True)
         b.setAttribute("data-insert", "inkpath")
-        if b.lastChild and (b.lastChild.nodeType == 3):
+        if b.lastChild and b.lastChild.nodeType == 3:
             b.lastChild.nodeValue = "Inkpath Drawing (.kv)..."
         after.after(b)
     orig = window.runInsertKind
-    if (typeof(orig)) == "function":
-        def _cbg1qx_14(kind):
+    if typeof(orig) == "function":
+        def fn_kind(kind):
             if kind == "inkpath":
                 try:
-                    if (typeof(closeInsertMenu)) == "function":
+                    if typeof(closeInsertMenu) == "function":
                         closeInsertMenu()
                 except Exception as e:
                     pass
                 openPicker()
                 return
             return orig.apply(this, arguments)
-        window.runInsertKind = _cbg1qx_14
-_cbg1qx_1()
+        window.runInsertKind = fn_kind
+fn_g1qx()

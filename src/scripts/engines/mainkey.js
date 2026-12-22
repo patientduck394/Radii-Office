@@ -11,20 +11,20 @@ export function filterRecords(records, query) {
   return records.filter((r) => rowText(r).includes(q));
 }
 export function sortRecords(records, field) {
-  const _cb61tt_1 = (a, b) => {
+  function compare_a(a, b) {
     let x, y;
     x = String((a[field] ?? ""));
     y = String((b[field] ?? ""));
-    return ((x < y)) ? ((-1)) : ((((x > y)) ? 1 : 0));
-  };
-  return [...records].sort(_cb61tt_1);
+    return (x < y) ? (-1) : (((x > y) ? 1 : 0));
+  }
+  return [...records].sort(compare_a);
 }
 export function aggregateNumeric(records, field) {
   let vals, sum;
   vals = [];
   for (let r of records) {
     const raw = r[field];
-    const v = ((((((raw === undefined)) || ((raw === null)))) || ((raw === "")))) ? NaN : Number(raw);
+    const v = (((raw === undefined) || (raw === null)) || (raw === "")) ? NaN : Number(raw);
     if (!isNaN(v)) {
       vals.push(v);
     }
@@ -38,7 +38,7 @@ export function aggregateNumeric(records, field) {
 export function buildIndex(records, fields) {
   let fieldIds, searchIndex, histograms;
   fieldIds = fields.map((f) => f.id);
-  searchIndex = records.map((r, i) => ({id: (r.id ?? ((i + 1))), text: rowText(r)}));
+  searchIndex = records.map((r, i) => ({id: (r.id ?? (i + 1)), text: rowText(r)}));
   histograms = {};
   for (let f of fields) {
     const counts = {};

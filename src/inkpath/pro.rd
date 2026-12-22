@@ -5,57 +5,44 @@
 # artboards and export (scale, selection, artboards, optimized SVG, PDF) and a keyboard shortcut sheet.
 # It hooks into Inkpath's own functions (render, applyTransform, getMousePos...) and keeps its own layer; everything is also reachable from the "Pro" panel.
 # Needs pro-path.js (geometry) and pro-icons.js (icons). Public domain.
-def _cbpse1_1():
-    js("'use strict'")
+def fn_pse1():
+    use strict
     NS = "http://www.w3.org/2000/svg"
-    def _cbpse1_2():
+    def fn_2():
         return ""
     G = window.InkGeom
-    IC = window.InkProIcon or (_cbpse1_2)
-    js(r"""const P = window.inkpathPro = {};""")
-    declare P
-    js(r"""const st = P.state = { rulers: true, grid: false, gridSize: 20, snapGrid: false, snapObjects: true, snapGuides: true, showGuides: true, guides: [], artboards: [], activeArtboard: -1, lockRatio: false, alignTo: 'selection',
-        exportScope: 'canvas', exportFormat: 'png', exportScale: 2, exportBg: 'transparent', exportBgColor: '#ffffff', simplifyTol: 2, offsetDist: 8, offsetJoin: 'miter', tab: 'arrange' };""")
-    declare st
+    IC = window.InkProIcon or (fn_2)
+    P = (window.inkpathPro := {})
+    st = (P.state := {"rulers": True, "grid": False, "gridSize": 20, "snapGrid": False, "snapObjects": True, "snapGuides": True, "showGuides": True, "guides": [], "artboards": [], "activeArtboard": -1, "lockRatio": False, "alignTo": "selection", "exportScope": "canvas", "exportFormat": "png", "exportScale": 2, "exportBg": "transparent", "exportBgColor": "#ffffff", "simplifyTol": 2, "offsetDist": 8, "offsetJoin": "miter", "tab": "arrange"})
     g = lambda name: window[name]
     $ = lambda sel, root: (root or document).querySelector(sel)
-    @arrow
-    def _cbpse1_3(tag, cls, html):
+    def el(tag, cls, html):
         n = document.createElement(tag)
         if cls:
             n.className = cls
         if html != None:
             n.innerHTML = html
         return n
-    el = _cbpse1_3
     sel = lambda: selectedIndices.filter(lambda i: objects[i])
     selObjs = lambda: sel().map(lambda i: objects[i])
-    @arrow
-    def _cbpse1_4(v, d):
+    def num(v, d):
         v = parseFloat(v)
-        return v if isFinite(v) else (d or 0)
-    num = _cbpse1_4
-    @arrow
-    def _cbpse1_5(v, p):
-        k = Math.pow(10, 2 if (p == undefined) else p)
+        return v if isFinite(v) else d or 0
+    def round(v, p):
+        k = Math.pow(10, 2 if p == undefined else p)
         return Math.round(v * k) / k
-    round = _cbpse1_5
     clone = lambda o: JSON.parse(JSON.stringify(o))
-    @arrow
-    def _cbpse1_6():
+    def history():
         try:
             pushHistory(True)
         except Exception as e:
             # ignore
             pass
-    history = _cbpse1_6
-    @arrow
-    def _cbpse1_7():
+    def redraw():
         try:
             render()
         except Exception as e:
             console.error(e)
-    redraw = _cbpse1_7
     def toast(msg):
         t = $("#pro-toast")
         if not t:
@@ -98,13 +85,13 @@ def _cbpse1_1():
         st.guides = m.guides if Array.isArray(m.guides) else []
         st.artboards = m.artboards if Array.isArray(m.artboards) else []
         if m.grid:
-            st.grid = not (not m.grid.on)
+            st.grid = not not m.grid.on
             st.gridSize = num(m.grid.size, 20) or 20
-            st.snapGrid = not (not m.grid.snap)
-        if (m.canvas and (m.canvas.w > 0)) and (m.canvas.h > 0):
+            st.snapGrid = not not m.grid.snap
+        if m.canvas and m.canvas.w > 0 and m.canvas.h > 0:
             CANVAS_BOUNDS.width = m.canvas.w
             CANVAS_BOUNDS.height = m.canvas.h
-        st.activeArtboard = 0 if st.artboards.length else (-1)
+        st.activeArtboard = 0 if st.artboards.length else -1
         refresh()
         redraw()
         syncPanel()
@@ -180,41 +167,38 @@ def _cbpse1_1():
         ensureLayers()
         proLayer.innerHTML = ""
         # artboards
-        @arrow
-        def _cbpse1_8(a, i):
+        def each_a(a, i):
             r = document.createElementNS(NS, "rect")
             r.setAttribute("x", a.x)
             r.setAttribute("y", a.y)
             r.setAttribute("width", a.w)
             r.setAttribute("height", a.h)
             r.setAttribute("fill", "none")
-            r.setAttribute("stroke", "#7c5cff" if (i == st.activeArtboard) else "rgba(124,92,255,0.55)")
-            r.setAttribute("stroke-width", 1.6 if (i == st.activeArtboard) else 1)
+            r.setAttribute("stroke", "#7c5cff" if i == st.activeArtboard else "rgba(124,92,255,0.55)")
+            r.setAttribute("stroke-width", 1.6 if i == st.activeArtboard else 1)
             r.setAttribute("vector-effect", "non-scaling-stroke")
             r.setAttribute("pointer-events", "none")
             proLayer.appendChild(r)
             t = document.createElementNS(NS, "text")
             t.setAttribute("x", a.x)
-            t.setAttribute("y", a.y - (6 / zoomLevel))
+            t.setAttribute("y", a.y - 6 / zoomLevel)
             t.setAttribute("font-size", 12 / zoomLevel)
-            t.setAttribute("fill", "#7c5cff" if (i == st.activeArtboard) else "rgba(124,92,255,0.8)")
+            t.setAttribute("fill", "#7c5cff" if i == st.activeArtboard else "rgba(124,92,255,0.8)")
             t.setAttribute("font-family", "system-ui, sans-serif")
             t.setAttribute("font-weight", "600")
             t.style.cursor = "pointer"
-            t.textContent = a.name or ("Artboard " + (i + 1))
-            @arrow
-            def _cbpse1_9(e):
+            t.textContent = a.name or "Artboard " + (i + 1)
+            def on_mousedown(e):
                 e.stopPropagation()
                 e.preventDefault()
                 st.activeArtboard = i
                 startArtboardDrag(i, e)
-            t.addEventListener("mousedown", _cbpse1_9)
+            t.addEventListener("mousedown", on_mousedown)
             proLayer.appendChild(t)
-        st.artboards.forEach(_cbpse1_8)
+        st.artboards.forEach(each_a)
         # guides
         if st.showGuides:
-            @arrow
-            def _cbpse1_10(gd, i):
+            def each_gd(gd, i):
                 vert = gd.axis == "x"
                 pos = gd.pos
                 line = lineEl(pos, 0, pos, CANVAS_BOUNDS.height, "#00b7ff") if vert else lineEl(0, pos, CANVAS_BOUNDS.width, pos, "#00b7ff")
@@ -224,45 +208,39 @@ def _cbpse1_1():
                 hit.setAttribute("stroke-width", 9)
                 hit.style.cursor = "ew-resize" if vert else "ns-resize"
                 hit.setAttribute("pointer-events", "stroke")
-                @arrow
-                def _cbpse1_11(e):
+                def on_mousedown_2(e):
                     e.stopPropagation()
                     e.preventDefault()
                     startGuideDrag(i, e)
-                hit.addEventListener("mousedown", _cbpse1_11)
-                @arrow
-                def _cbpse1_12(e):
+                hit.addEventListener("mousedown", on_mousedown_2)
+                def on_dblclick(e):
                     e.stopPropagation()
                     st.guides.splice(i, 1)
                     refresh()
-                hit.addEventListener("dblclick", _cbpse1_12)
+                hit.addEventListener("dblclick", on_dblclick)
                 proLayer.appendChild(hit)
-            st.guides.forEach(_cbpse1_10)
+            st.guides.forEach(each_gd)
         # smart guide lines (shown while moving)
-        smartLines.forEach(lambda s: proLayer.appendChild(lineEl(s.pos, 0, s.pos, CANVAS_BOUNDS.height, "#ff2d95", {"stroke-dasharray": "4 3", "pointer-events": "none"}) if (s.axis == "x") else lineEl(0, s.pos, CANVAS_BOUNDS.width, s.pos, "#ff2d95", {"stroke-dasharray": "4 3", "pointer-events": "none"})))
+        smartLines.forEach(lambda s: proLayer.appendChild(lineEl(s.pos, 0, s.pos, CANVAS_BOUNDS.height, "#ff2d95", {"stroke-dasharray": "4 3", "pointer-events": "none"}) if s.axis == "x" else lineEl(0, s.pos, CANVAS_BOUNDS.width, s.pos, "#ff2d95", {"stroke-dasharray": "4 3", "pointer-events": "none"})))
     def startGuideDrag(i, e0):
         gd = st.guides[i]
         vert = gd.axis == "x"
         moved = False
-        @arrow
-        def _cbpse1_13(e):
+        def onMove(e):
             p = worldFromClient(e.clientX, e.clientY)
             gd.pos = round(p.x if vert else p.y, 1)
             moved = True
             drawLayerContent()
             drawRulers()
-        onMove = _cbpse1_13
-        @arrow
-        def _cbpse1_14(e):
+        def onUp(e):
             document.removeEventListener("mousemove", onMove)
             document.removeEventListener("mouseup", onUp)
             r = svg.getBoundingClientRect()
-            outside = (e.clientX < (r.left + 18)) if vert else (e.clientY < (r.top + 18))
+            outside = e.clientX < r.left + 18 if vert else e.clientY < r.top + 18
             if moved and outside:
                 st.guides.splice(i, 1)
             refresh()
             syncPanel()
-        onUp = _cbpse1_14
         document.addEventListener("mousemove", onMove)
         document.addEventListener("mouseup", onUp)
     def startArtboardDrag(i, e0):
@@ -271,27 +249,23 @@ def _cbpse1_1():
         ox = a.x
         oy = a.y
         moved = False
-        @arrow
-        def _cbpse1_15(e):
+        def onMove(e):
             p = worldFromClient(e.clientX, e.clientY)
-            a.x = round((ox + p.x) - start.x, 0)
-            a.y = round((oy + p.y) - start.y, 0)
+            a.x = round(ox + p.x - start.x, 0)
+            a.y = round(oy + p.y - start.y, 0)
             moved = True
             drawLayerContent()
-        onMove = _cbpse1_15
-        @arrow
-        def _cbpse1_16():
+        def onUp():
             document.removeEventListener("mousemove", onMove)
             document.removeEventListener("mouseup", onUp)
-            js(r"""void moved;""")
+            void moved
             refresh()
             syncPanel()
-        onUp = _cbpse1_16
         document.addEventListener("mousemove", onMove)
         document.addEventListener("mouseup", onUp)
     def worldFromClient(cx, cy):
         r = svg.getBoundingClientRect()
-        return {"x": ((cx - r.left) - panOffset.x) / zoomLevel, "y": ((cy - r.top) - panOffset.y) / zoomLevel}
+        return {"x": (cx - r.left - panOffset.x) / zoomLevel, "y": (cy - r.top - panOffset.y) / zoomLevel}
     # ================= rulers =================
     let rulerH
     let rulerV
@@ -309,7 +283,7 @@ def _cbpse1_1():
         return 1000
     def ensureRulers():
         frame = $(".canvas-frame")
-        if (not frame) or (rulerH and rulerH.isConnected):
+        if not frame or rulerH and rulerH.isConnected:
             return
         if getComputedStyle(frame).position == "static":
             frame.style.position = "relative"
@@ -320,37 +294,30 @@ def _cbpse1_1():
         frame.appendChild(rulerV)
         frame.appendChild(rulerCorner)
         rulerCorner.title = "Rulers: drag from a ruler onto the page to make a guide. Double-click a guide to remove it."
-        @arrow
-        def _cbpse1_20(vert):
-            @arrow
-            def _cbpse1_21(e0):
+        def begin(vert):
+            def fn_e0_2(e0):
                 e0.preventDefault()
                 gd = {"axis": "x" if vert else "y", "pos": 0}
                 st.guides.push(gd)
                 idx = st.guides.length - 1
                 st.showGuides = True
-                @arrow
-                def _cbpse1_22(e):
+                def onMove(e):
                     p = worldFromClient(e.clientX, e.clientY)
                     gd.pos = round(p.x if vert else p.y, 1)
                     drawLayerContent()
                     drawRulers()
-                onMove = _cbpse1_22
-                @arrow
-                def _cbpse1_23(e):
+                def onUp(e):
                     document.removeEventListener("mousemove", onMove)
                     document.removeEventListener("mouseup", onUp)
                     r = svg.getBoundingClientRect()
-                    outside = (e.clientX < (r.left + 18)) if vert else (e.clientY < (r.top + 18))
+                    outside = e.clientX < r.left + 18 if vert else e.clientY < r.top + 18
                     if outside:
                         st.guides.splice(idx, 1)
                     refresh()
                     syncPanel()
-                onUp = _cbpse1_23
                 document.addEventListener("mousemove", onMove)
                 document.addEventListener("mouseup", onUp)
-            return _cbpse1_21
-        begin = _cbpse1_20
+            return fn_e0_2
         rulerH.addEventListener("mousedown", begin(False))
         rulerV.addEventListener("mousedown", begin(True))
         window.addEventListener("resize", lambda: setTimeout(drawRulers, 30))
@@ -359,25 +326,23 @@ def _cbpse1_1():
         if not rulerH:
             return
         on = st.rulers
-        @arrow
-        def _cbpse1_24(n):
+        def each_n(n):
             n.style.display = "" if on else "none"
-        [rulerH, rulerV, rulerCorner].forEach(_cbpse1_24)
+        [rulerH, rulerV, rulerCorner].forEach(each_n)
         if not on:
             return
         r = svg.getBoundingClientRect()
         dpr = window.devicePixelRatio or 1
         T = 18
-        dark = document.body.classList.contains("ik-dark") or ((window.matchMedia and matchMedia("(prefers-color-scheme: dark)").matches) and (not document.body.classList.contains("ik-light")))
+        dark = document.body.classList.contains("ik-dark") or window.matchMedia and matchMedia("(prefers-color-scheme: dark)").matches and not document.body.classList.contains("ik-light")
         bg = "#1b1f2b" if dark else "#eef0f6"
         fg = "#9aa4bd" if dark else "#5b6479"
         tick = "#3a4258" if dark else "#c5cadb"
-        @arrow
-        def _cbpse1_25(cv, len, horizontal):
-            cv.style.width = ((len - T) if horizontal else T) + "px"
-            cv.style.height = (T if horizontal else (len - T)) + "px"
-            w = Math.max(1, Math.round(((len - T) if horizontal else T) * dpr))
-            h = Math.max(1, Math.round((T if horizontal else (len - T)) * dpr))
+        def paint(cv, len, horizontal):
+            cv.style.width = (len - T if horizontal else T) + "px"
+            cv.style.height = (T if horizontal else len - T) + "px"
+            w = Math.max(1, Math.round((len - T if horizontal else T) * dpr))
+            h = Math.max(1, Math.round((T if horizontal else len - T) * dpr))
             if cv.width != w:
                 cv.width = w
             if cv.height != h:
@@ -396,15 +361,15 @@ def _cbpse1_1():
             minor = step / 5
             off = panOffset.x if horizontal else panOffset.y
             span = len - T
-            first = Math.floor(((-off) / zoomLevel) / minor) * minor
+            first = Math.floor(-off / zoomLevel / minor) * minor
             last = (span - off) / zoomLevel
-            cfor let v = first; v <= (last + minor); v += minor:
-                const pos = (off + (v * zoomLevel)) - (T if horizontal else T)
+            cfor let v = first; v <= last + minor; v += minor:
+                const pos = off + v * zoomLevel - (T if horizontal else T)
                 # ruler canvases start after the corner
                 const px = pos + T
-                const isMajor = Math.abs((v / step) - Math.round(v / step)) < 1e-6
-                const isMid = Math.abs((v / (step / 2)) - Math.round(v / (step / 2))) < 1e-6
-                if (px < T) or (px > len):
+                const isMajor = Math.abs(v / step - Math.round(v / step)) < 1e-6
+                const isMid = Math.abs(v / (step / 2) - Math.round(v / (step / 2))) < 1e-6
+                if px < T or px > len:
                     continue
                 const rel = px - T
                 const size = T if isMajor else (9 if isMid else 5)
@@ -423,19 +388,18 @@ def _cbpse1_1():
                     else:
                         c.save()
                         c.translate(1, rel + 3)
-                        c.rotate((-Math.PI) / 2)
-                        c.fillText(label, (-c.measureText(label).width) - 1, 0)
+                        c.rotate(-Math.PI / 2)
+                        c.fillText(label, -c.measureText(label).width - 1, 0)
                         c.restore()
             # where the pointer is
             if P.pointer:
                 const c2 = cv.getContext("2d")
                 c2.fillStyle = "#7c5cff"
-                const m = (((P.pointer.x if horizontal else P.pointer.y) * zoomLevel) + off) - 0
+                const m = (P.pointer.x if horizontal else P.pointer.y) * zoomLevel + off - 0
                 if horizontal:
                     c2.fillRect(m, 0, 1, T)
                 else:
                     c2.fillRect(0, m, T, 1)
-        paint = _cbpse1_25
         rulerH.style.cssText = f"position:absolute;left:{T}px;top:0;height:{T}px;"
         rulerV.style.cssText = f"position:absolute;left:0;top:{T}px;width:{T}px;"
         rulerCorner.style.cssText = f"position:absolute;left:0;top:0;width:{T}px;height:{T}px;background:{bg};"
@@ -447,35 +411,31 @@ def _cbpse1_1():
         ys = []
         thr = 6 / zoomLevel
         if st.snapGuides:
-            st.guides.forEach(lambda gd: (xs if (gd.axis == "x") else ys).push({"v": gd.pos, "kind": "guide"}))
+            st.guides.forEach(lambda gd: (xs if gd.axis == "x" else ys).push({"v": gd.pos, "kind": "guide"}))
         if st.snapObjects:
-            @arrow
-            def _cbpse1_26(o, i):
-                if ((exclude.indexOf(i) >= 0) or (not o)) or o.hidden:
+            def each_o(o, i):
+                if exclude.indexOf(i) >= 0 or not o or o.hidden:
                     return
                 b = vbox(o)
-                xs.push({"v": b.x, "kind": "obj"}, {"v": b.x + (b.w / 2), "kind": "obj"}, {"v": b.x + b.w, "kind": "obj"})
-                ys.push({"v": b.y, "kind": "obj"}, {"v": b.y + (b.h / 2), "kind": "obj"}, {"v": b.y + b.h, "kind": "obj"})
-            objects.forEach(_cbpse1_26)
-            @arrow
-            def _cbpse1_27(a):
-                xs.push({"v": a.x, "kind": "art"}, {"v": a.x + (a.w / 2), "kind": "art"}, {"v": a.x + a.w, "kind": "art"})
-                ys.push({"v": a.y, "kind": "art"}, {"v": a.y + (a.h / 2), "kind": "art"}, {"v": a.y + a.h, "kind": "art"})
-            st.artboards.forEach(_cbpse1_27)
+                xs.push({"v": b.x, "kind": "obj"}, {"v": b.x + b.w / 2, "kind": "obj"}, {"v": b.x + b.w, "kind": "obj"})
+                ys.push({"v": b.y, "kind": "obj"}, {"v": b.y + b.h / 2, "kind": "obj"}, {"v": b.y + b.h, "kind": "obj"})
+            objects.forEach(each_o)
+            def each_a_2(a):
+                xs.push({"v": a.x, "kind": "art"}, {"v": a.x + a.w / 2, "kind": "art"}, {"v": a.x + a.w, "kind": "art"})
+                ys.push({"v": a.y, "kind": "art"}, {"v": a.y + a.h / 2, "kind": "art"}, {"v": a.y + a.h, "kind": "art"})
+            st.artboards.forEach(each_a_2)
             xs.push({"v": 0, "kind": "page"}, {"v": CANVAS_BOUNDS.width / 2, "kind": "page"}, {"v": CANVAS_BOUNDS.width, "kind": "page"})
             ys.push({"v": 0, "kind": "page"}, {"v": CANVAS_BOUNDS.height / 2, "kind": "page"}, {"v": CANVAS_BOUNDS.height, "kind": "page"})
         return {"xs": xs, "ys": ys, "thr": thr}
     def bestSnap(values, targets, thr):
         best = None
-        @arrow
-        def _cbpse1_29(v):
-            @arrow
-            def _cbpse1_30(t):
+        def each_v(v):
+            def each_t_2(t):
                 d = t.v - v
-                if (Math.abs(d) <= thr) and ((not best) or (Math.abs(d) < Math.abs(best.d))):
+                if Math.abs(d) <= thr and (not best or Math.abs(d) < Math.abs(best.d)):
                     best = {"d": d, "at": t.v}
-            return targets.forEach(_cbpse1_30)
-        values.forEach(_cbpse1_29)
+            return targets.forEach(each_t_2)
+        values.forEach(each_v)
         return best
     def snapGridValue(v):
         return Math.round(v / st.gridSize) * st.gridSize
@@ -485,10 +445,10 @@ def _cbpse1_1():
         xs = T.xs.slice()
         ys = T.ys.slice()
         if st.snapGrid:
-            [b.x, b.x + (b.w / 2), b.x + b.w].forEach(lambda v: xs.push({"v": snapGridValue(v), "kind": "grid"}))
-            [b.y, b.y + (b.h / 2), b.y + b.h].forEach(lambda v: ys.push({"v": snapGridValue(v), "kind": "grid"}))
-        bx = bestSnap([b.x, b.x + (b.w / 2), b.x + b.w], xs, T.thr)
-        by = bestSnap([b.y, b.y + (b.h / 2), b.y + b.h], ys, T.thr)
+            [b.x, b.x + b.w / 2, b.x + b.w].forEach(lambda v: xs.push({"v": snapGridValue(v), "kind": "grid"}))
+            [b.y, b.y + b.h / 2, b.y + b.h].forEach(lambda v: ys.push({"v": snapGridValue(v), "kind": "grid"}))
+        bx = bestSnap([b.x, b.x + b.w / 2, b.x + b.w], xs, T.thr)
+        by = bestSnap([b.y, b.y + b.h / 2, b.y + b.h], ys, T.thr)
         lines = []
         if bx:
             lines.push({"axis": "x", "pos": bx.at})
@@ -505,19 +465,18 @@ def _cbpse1_1():
             ys.push({"v": snapGridValue(p.y), "kind": "grid"})
         bx = bestSnap([p.x], xs, T.thr)
         by = bestSnap([p.y], ys, T.thr)
-        return {"x": bx.at if bx else p.x, "y": by.at if by else p.y, "hit": not (not (bx or by))}
+        return {"x": bx.at if bx else p.x, "y": by.at if by else p.y, "hit": not not (bx or by)}
     P.snapPoint = snapPoint
     # ================= hooks into Inkpath =================
     corr = None
     def hook(name, make):
         orig = window[name]
-        if (typeof(orig)) != "function":
+        if typeof(orig) != "function":
             return
         window[name] = make(orig)
     def installHooks():
-        @arrow
-        def _cbpse1_32(orig):
-            def _cbpse1_33():
+        def hook_fn_orig(orig):
+            def fn_3():
                 orig.apply(this, arguments)
                 try:
                     setLayerTransform()
@@ -525,11 +484,10 @@ def _cbpse1_1():
                     drawRulers()
                 except Exception as e:
                     console.error(e)
-            return _cbpse1_33
-        hook("applyTransform", _cbpse1_32)
-        @arrow
-        def _cbpse1_35(orig):
-            def _cbpse1_36():
+            return fn_3
+        hook("applyTransform", hook_fn_orig)
+        def hook_fn_orig_2(orig):
+            def fn_4():
                 orig.apply(this, arguments)
                 try:
                     drawGrid()
@@ -538,14 +496,13 @@ def _cbpse1_1():
                     renderLayerListPro()
                 except Exception as e:
                     console.error(e)
-            return _cbpse1_36
-        hook("render", _cbpse1_35)
-        @arrow
-        def _cbpse1_38(orig):
-            def _cbpse1_39(obj, idx):
+            return fn_4
+        hook("render", hook_fn_orig_2)
+        def hook_fn_orig_3(orig):
+            def fn_obj(obj, idx):
                 start = drawLayer.childNodes.length
                 orig.apply(this, arguments)
-                if (obj and (obj.type == "text")) and obj.onPath:
+                if obj and obj.type == "text" and obj.onPath:
                     try:
                         applyTextPath(obj, start)
                     except Exception as e:
@@ -558,24 +515,22 @@ def _cbpse1_1():
                                 n.style.display = "none"
                             else:
                                 n.style.pointerEvents = "none"
-            return _cbpse1_39
-        hook("renderOne", _cbpse1_38)
-        @arrow
-        def _cbpse1_41(orig):
-            def _cbpse1_42(evt):
+            return fn_obj
+        hook("renderOne", hook_fn_orig_3)
+        def hook_fn_orig_4(orig):
+            def fn_evt(evt):
                 p = orig.apply(this, arguments)
                 P.pointer = {"x": p.x, "y": p.y}
-                drawing = (currentTool != "select") and (not ["zoom", "eraser", "eyedropper", "pencil"].includes(currentTool))
-                if ((drawing or dragTarget) and (st.snapGrid or st.snapGuides)) and (not (evt and (evt.metaKey or evt.ctrlKey))):
+                drawing = currentTool != "select" and not ["zoom", "eraser", "eyedropper", "pencil"].includes(currentTool)
+                if (drawing or dragTarget) and (st.snapGrid or st.snapGuides) and not (evt and (evt.metaKey or evt.ctrlKey)):
                     const s = snapPoint(p)
                     if s.hit:
                         return {"x": s.x, "y": s.y}
                 return p
-            return _cbpse1_42
-        hook("getMousePos", _cbpse1_41)
-        @arrow
-        def _cbpse1_44(orig):
-            def _cbpse1_45(evt):
+            return fn_evt
+        hook("getMousePos", hook_fn_orig_4)
+        def hook_fn_orig_5(orig):
+            def fn_evt_2(evt):
                 try:
                     if corr and isMovingShape:
                         sel().forEach(lambda i: moveObject(objects[i], -corr.x, -corr.y))
@@ -584,7 +539,7 @@ def _cbpse1_1():
                     corr = None
                 orig.apply(this, arguments)
                 try:
-                    if (isMovingShape and sel().length) and (not (evt.metaKey or evt.ctrlKey)):
+                    if isMovingShape and sel().length and not (evt.metaKey or evt.ctrlKey):
                         const exclude = sel()
                         const b = unionBox(selObjs())
                         const s = snapBox(b, exclude)
@@ -602,11 +557,10 @@ def _cbpse1_1():
                         drawRulers()
                 except Exception as e:
                     console.error(e)
-            return _cbpse1_45
-        hook("handleCanvasMouseMove", _cbpse1_44)
-        @arrow
-        def _cbpse1_47(orig):
-            def _cbpse1_48():
+            return fn_evt_2
+        hook("handleCanvasMouseMove", hook_fn_orig_5)
+        def hook_fn_orig_6(orig):
+            def fn_5():
                 corr = None
                 smartLines = []
                 r = orig.apply(this, arguments)
@@ -615,45 +569,41 @@ def _cbpse1_1():
                 except Exception as e:
                     pass
                 return r
-            return _cbpse1_48
-        hook("handleCanvasMouseUp", _cbpse1_47)
-        @arrow
-        def _cbpse1_50(orig):
-            def _cbpse1_51():
+            return fn_5
+        hook("handleCanvasMouseUp", hook_fn_orig_6)
+        def hook_fn_orig_7(orig):
+            def fn_6():
                 global selectedIndices
                 orig.apply(this, arguments)
-                selectedIndices = selectedIndices.filter(lambda i: (objects[i] and (not objects[i].locked)) and (not objects[i].hidden))
-            return _cbpse1_51
-        hook("calculateBoxMultiSelection", _cbpse1_50)
-        @arrow
-        def _cbpse1_53():
-            def _cbpse1_54():
+                selectedIndices = selectedIndices.filter(lambda i: objects[i] and not objects[i].locked and not objects[i].hidden)
+            return fn_6
+        hook("calculateBoxMultiSelection", hook_fn_orig_7)
+        def hook_fn_6():
+            def fn_7():
                 renderLayerListPro()
-            return _cbpse1_54
-        hook("renderLayerList", _cbpse1_53)
-        @arrow
-        def _cbpse1_56(orig):
-            def _cbpse1_57():
+            return fn_7
+        hook("renderLayerList", hook_fn_6)
+        def hook_fn_orig_8(orig):
+            def fn_8():
                 r = orig.apply(this, arguments)
                 try:
                     syncPanel()
                 except Exception as e:
                     pass
                 return r
-            return _cbpse1_57
-        hook("syncInspector", _cbpse1_56)
-        @arrow
-        def _cbpse1_59(orig):
-            def _cbpse1_60():
+            return fn_8
+        hook("syncInspector", hook_fn_orig_8)
+        def hook_fn_orig_9(orig):
+            def fn_9():
                 return orig.apply(this, arguments)
-            return _cbpse1_60
-        hook("exportKV", _cbpse1_59)
+            return fn_9
+        hook("exportKV", hook_fn_orig_9)
         # the drawing file carries the guides, grid and artboards too
         if window.radiiFileFormat:
             const f = window.radiiFileFormat
             const make = f.make
             const load = f.load
-            def _cbpse1_61():
+            def fn_10():
                 t = make.apply(this, arguments)
                 try:
                     const doc = jsyaml.load(t)
@@ -661,8 +611,8 @@ def _cbpse1_1():
                     return jsyaml.dump(doc)
                 except Exception as e:
                     return t
-            f.make = _cbpse1_61
-            def _cbpse1_62(text):
+            f.make = fn_10
+            def fn_text(text):
                 load.apply(this, arguments)
                 try:
                     const doc = jsyaml.load(text)
@@ -670,87 +620,85 @@ def _cbpse1_1():
                 except Exception as e:
                     # ignore
                     pass
-            f.load = _cbpse1_62
+            f.load = fn_text
     # ================= align, distribute, size =================
     def alignRef():
         objs = selObjs()
-        if (st.alignTo == "artboard") and st.artboards[st.activeArtboard]:
+        if st.alignTo == "artboard" and st.artboards[st.activeArtboard]:
             const a = st.artboards[st.activeArtboard]
             return {"x": a.x, "y": a.y, "w": a.w, "h": a.h}
-        if (st.alignTo == "canvas") or (objs.length < 2):
+        if st.alignTo == "canvas" or objs.length < 2:
             return {"x": 0, "y": 0, "w": CANVAS_BOUNDS.width, "h": CANVAS_BOUNDS.height}
         return unionBox(objs)
-    def _cbpse1_63(how):
+    def fn_how(how):
         objs = selObjs()
         if not objs.length:
             return toast("Select something to align first")
         history()
         ref = alignRef()
-        @arrow
-        def _cbpse1_64(o):
+        def each_o_2(o):
             b = vbox(o)
             dx = 0
             dy = 0
             if how == "left":
                 dx = ref.x - b.x
             elif how == "center":
-                dx = (ref.x + (ref.w / 2)) - (b.x + (b.w / 2))
+                dx = ref.x + ref.w / 2 - (b.x + b.w / 2)
             elif how == "right":
-                dx = (ref.x + ref.w) - (b.x + b.w)
+                dx = ref.x + ref.w - (b.x + b.w)
             elif how == "top":
                 dy = ref.y - b.y
             elif how == "middle":
-                dy = (ref.y + (ref.h / 2)) - (b.y + (b.h / 2))
+                dy = ref.y + ref.h / 2 - (b.y + b.h / 2)
             elif how == "bottom":
-                dy = (ref.y + ref.h) - (b.y + b.h)
+                dy = ref.y + ref.h - (b.y + b.h)
             moveObject(o, dx, dy)
-        objs.forEach(_cbpse1_64)
+        objs.forEach(each_o_2)
         redraw()
-    P.align = _cbpse1_63
-    def _cbpse1_65(axis):
+    P.align = fn_how
+    def fn_axis(axis):
         idx = sel()
         if idx.length < 3:
             return toast("Select three or more shapes to distribute")
         history()
         items = idx.map(lambda i: {"o": objects[i], "b": vbox(objects[i])})
         horiz = axis == "h"
-        items.sort(lambda a, b: (a.b.x - b.b.x) if horiz else (a.b.y - b.b.y))
+        items.sort(lambda a, b: a.b.x - b.b.x if horiz else a.b.y - b.b.y)
         first = items[0].b
         last = items[items.length - 1].b
-        start = (first.x + first.w) if horiz else (first.y + first.h)
+        start = first.x + first.w if horiz else first.y + first.h
         end = last.x if horiz else last.y
         total = items.slice(1, -1).reduce(lambda s, it: s + (it.b.w if horiz else it.b.h), 0)
-        gap = ((end - start) - total) / (items.length - 1)
+        gap = (end - start - total) / (items.length - 1)
         pos = start + gap
-        @arrow
-        def _cbpse1_66(it):
+        def each_it(it):
             cur = it.b.x if horiz else it.b.y
             if horiz:
                 moveObject(it.o, pos - cur, 0)
             else:
                 moveObject(it.o, 0, pos - cur)
             pos += (it.b.w if horiz else it.b.h) + gap
-        items.slice(1, -1).forEach(_cbpse1_66)
+        items.slice(1, -1).forEach(each_it)
         redraw()
-    P.distribute = _cbpse1_65
-    def _cbpse1_67(axis):
+    P.distribute = fn_axis
+    def fn_axis_2(axis):
         objs = selObjs()
         if not objs.length:
             return
         history()
         b = unionBox(objs)
-        sx = (-1) if (axis == "h") else 1
-        sy = (-1) if (axis == "v") else 1
-        cx = b.x + (b.w / 2)
-        cy = b.y + (b.h / 2)
+        sx = -1 if axis == "h" else 1
+        sy = -1 if axis == "v" else 1
+        cx = b.x + b.w / 2
+        cy = b.y + b.h / 2
         objs.forEach(lambda o: flipObject(o, sx, sy, cx, cy))
         redraw()
-    P.flip = _cbpse1_67
+    P.flip = fn_axis_2
     def flipObject(o, sx, sy, cx, cy):
-        fx = lambda x: (2 * cx) - x
-        fy = lambda y: (2 * cy) - y
+        fx = lambda x: 2 * cx - x
+        fy = lambda y: 2 * cy - y
         nodes = shapeToNodes(o)
-        if (o.type == "circle") or (o.type == "ellipse"):
+        if o.type == "circle" or o.type == "ellipse":
             if sx < 0:
                 o.cx = fx(o.cx)
             if sy < 0:
@@ -765,14 +713,13 @@ def _cbpse1_1():
         elif isRectLike(o):
             const bb = shapeBBox(o)
             if sx < 0:
-                o.x = (2 * cx) - (bb.x + bb.w)
+                o.x = 2 * cx - (bb.x + bb.w)
             if sy < 0:
-                o.y = (2 * cy) - (bb.y + bb.h)
-            o.flipX = (not o.flipX) if (sx < 0) else o.flipX
-            o.flipY = (not o.flipY) if (sy < 0) else o.flipY
-        elif (o.type == "path") and Array.isArray(o.nodes):
-            @arrow
-            def _cbpse1_68(n):
+                o.y = 2 * cy - (bb.y + bb.h)
+            o.flipX = not o.flipX if sx < 0 else o.flipX
+            o.flipY = not o.flipY if sy < 0 else o.flipY
+        elif o.type == "path" and Array.isArray(o.nodes):
+            def each_n_2(n):
                 if sx < 0:
                     n.x = fx(n.x)
                     n.cx1 = fx(n.cx1)
@@ -781,8 +728,8 @@ def _cbpse1_1():
                     n.y = fy(n.y)
                     n.cy1 = fy(n.cy1)
                     n.cy2 = fy(n.cy2)
-            o.nodes.forEach(_cbpse1_68)
-        elif nodes and ((o.type == "polygon") or (o.type == "star")):
+            o.nodes.forEach(each_n_2)
+        elif nodes and (o.type == "polygon" or o.type == "star"):
             Object.assign(o, {"type": "path", "pathMode": "bezier", "nodes": nodes})
             flipObject(o, sx, sy, cx, cy)
             return
@@ -799,8 +746,8 @@ def _cbpse1_1():
                 flipObject(o.mask, sx, sy, cx, cy)
         if o.rotation:
             const r = parseFloat(o.rotation) or 0
-            o.rotation = (-r) if ((sx * sy) < 0) else r
-    def _cbpse1_69(field, value):
+            o.rotation = -r if sx * sy < 0 else r
+    def fn_field(field, value):
         objs = selObjs()
         if not objs.length:
             return
@@ -816,10 +763,10 @@ def _cbpse1_1():
             objs.forEach(lambda o: moveObject(o, value - b.x, 0))
         elif field == "y":
             objs.forEach(lambda o: moveObject(o, 0, value - b.y))
-        elif (field == "w") or (field == "h"):
-            const ub = shapeBBox(objs[0]) if (objs.length == 1) else b
-            let sx = (Math.max(0.5, value) / Math.max(ub.w, 1)) if (field == "w") else 1
-            let sy = (Math.max(0.5, value) / Math.max(ub.h, 1)) if (field == "h") else 1
+        elif field == "w" or field == "h":
+            const ub = shapeBBox(objs[0]) if objs.length == 1 else b
+            let sx = Math.max(0.5, value) / Math.max(ub.w, 1) if field == "w" else 1
+            let sy = Math.max(0.5, value) / Math.max(ub.h, 1) if field == "h" else 1
             if st.lockRatio:
                 if field == "w":
                     sy = sx
@@ -827,11 +774,11 @@ def _cbpse1_1():
                     sx = sy
             objs.forEach(lambda o: scaleXYAbout(o, sx, sy, ub.x, ub.y))
         redraw()
-    P.setBox = _cbpse1_69
+    P.setBox = fn_field
     # ================= copy and paste =================
     clip = None
     pasteCount = 0
-    def _cbpse1_70(cut):
+    def fn_cut(cut):
         objs = selObjs()
         if not objs.length:
             return
@@ -844,68 +791,64 @@ def _cbpse1_1():
             pass
         if cut:
             deleteSelectedObject()
-            toast((("Cut " + objs.length) + " shape") + ("s" if (objs.length > 1) else ""))
+            toast("Cut " + objs.length + " shape" + ("s" if objs.length > 1 else ""))
         else:
-            toast((("Copied " + objs.length) + " shape") + ("s" if (objs.length > 1) else ""))
-    P.copy = _cbpse1_70
-    def _cbpse1_71(inPlace):
+            toast("Copied " + objs.length + " shape" + ("s" if objs.length > 1 else ""))
+    P.copy = fn_cut
+    def fn_inplace(inPlace):
         global selectedIndices
-        if (not clip) or (not clip.length):
+        if not clip or not clip.length:
             return toast("Nothing copied yet")
         history()
         pasteCount += 1
-        off = 0 if inPlace else (12 * pasteCount)
+        off = 0 if inPlace else 12 * pasteCount
         copies = clip.map(clone)
-        @arrow
-        def _cbpse1_72(c):
+        def each_c(c):
             if off:
                 moveObject(c, off, off)
             objects.push(c)
-        copies.forEach(_cbpse1_72)
-        selectedIndices = copies.map(lambda _, k: (objects.length - copies.length) + k)
+        copies.forEach(each_c)
+        selectedIndices = copies.map(lambda _, k: objects.length - copies.length + k)
         redraw()
         toast("Pasted")
-    P.paste = _cbpse1_71
-    def _cbpse1_73():
+    P.paste = fn_inplace
+    def fn_11():
         global selectedIndices
-        selectedIndices = objects.map(lambda _, i: i).filter(lambda i: (not objects[i].locked) and (not objects[i].hidden))
+        selectedIndices = objects.map(lambda _, i: i).filter(lambda i: not objects[i].locked and not objects[i].hidden)
         redraw()
-    P.selectAll = _cbpse1_73
-    def _cbpse1_74():
+    P.selectAll = fn_11
+    def fn_12():
         global selectedIndices
         o = selObjs()
         if not o.length:
             return
         history()
         v = not o.every(lambda x: x.hidden)
-        @arrow
-        def _cbpse1_75(x):
+        def each_x(x):
             x.hidden = v
-        o.forEach(_cbpse1_75)
+        o.forEach(each_x)
         if v:
             selectedIndices = []
         redraw()
-    P.toggleHide = _cbpse1_74
-    def _cbpse1_76():
+    P.toggleHide = fn_12
+    def fn_13():
         o = selObjs()
         if not o.length:
             return
         history()
         v = not o.every(lambda x: x.locked)
-        @arrow
-        def _cbpse1_77(x):
+        def each_x_2(x):
             x.locked = v
-        o.forEach(_cbpse1_77)
+        o.forEach(each_x_2)
         redraw()
-    P.toggleLock = _cbpse1_76
-    def _cbpse1_78():
+    P.toggleLock = fn_13
+    def fn_14():
         history()
-        @arrow
-        def _cbpse1_79(o):
+        def each_o_3(o):
             del o.hidden
-        objects.forEach(_cbpse1_79)
+        objects.forEach(each_o_3)
         redraw()
-    P.showAll = _cbpse1_78
+    P.showAll = fn_14
     # ================= path tools =================
     def pathParts(o):
         # { nodes (cubic), closed, copy } for any shape that can be a path
@@ -914,14 +857,14 @@ def _cbpse1_1():
             nodes = displayNodesFor(o)
         else:
             nodes = shapeToNodes(o)
-        if (not nodes) or (nodes.length < 2):
+        if not nodes or nodes.length < 2:
             return None
         nodes = nodes.map(lambda n: {"x": n.x, "y": n.y, "cx1": n.cx1, "cy1": n.cy1, "cx2": n.cx2, "cy2": n.cy2})
         f = nodes[0]
         l = nodes[nodes.length - 1]
-        duplicate = (nodes.length > 2) and (Math.hypot(f.x - l.x, f.y - l.y) < 0.01)
+        duplicate = nodes.length > 2 and Math.hypot(f.x - l.x, f.y - l.y) < 0.01
         # rectangles, circles, ellipses, polygons and stars are closed shapes even when their node list does not repeat the first node
-        closed = duplicate or ((o.type != "path") and regex("^(rect|image|circle|ellipse|polygon|star)$", "").test(o.type))
+        closed = duplicate or o.type != "path" and regex(r"^(rect|image|circle|ellipse|polygon|star)$", "").test(o.type)
         if duplicate:
             nodes.pop()
         return {"nodes": nodes, "closed": closed}
@@ -938,8 +881,7 @@ def _cbpse1_1():
             return 0
         history()
         done = 0
-        @arrow
-        def _cbpse1_80(i):
+        def each_i(i):
             o = objects[i]
             pp = pathParts(o)
             if not pp:
@@ -947,82 +889,75 @@ def _cbpse1_1():
             r = fn(o, pp, i)
             if r:
                 done += 1
-        idx.forEach(_cbpse1_80)
+        idx.forEach(each_i)
         if not done:
             toast(need or "That tool needs a path or shape")
             return 0
         redraw()
         return done
-    def _cbpse1_81():
+    def fn_15():
         before = 0
         after = 0
-        @arrow
-        def _cbpse1_82(o, pp):
+        def each_path_fn_o(o, pp):
             r = G.simplifyNodes(pp.nodes, pp.closed, st.simplifyTol)
             before += pp.nodes.length
             after += r.nodes.length
             Object.assign(o, {"type": "path", "pathMode": "bezier", "nodes": packNodes(r.nodes, pp.closed)})
             return True
-        n = eachPath(_cbpse1_82)
+        n = eachPath(each_path_fn_o)
         if n:
-            toast((("Simplified: " + before) + " nodes became ") + after)
-    P.simplify = _cbpse1_81
-    def _cbpse1_83():
-        @arrow
-        def _cbpse1_84(o, pp):
+            toast("Simplified: " + before + " nodes became " + after)
+    P.simplify = fn_15
+    def fn_16():
+        def each_path_fn_o_2(o, pp):
             Object.assign(o, {"type": "path", "pathMode": "bezier", "nodes": packNodes(G.smoothNodes(pp.nodes, pp.closed), pp.closed)})
             return True
-        eachPath(_cbpse1_84)
-    P.smooth = _cbpse1_83
-    def _cbpse1_85():
-        @arrow
-        def _cbpse1_86(o, pp):
+        eachPath(each_path_fn_o_2)
+    P.smooth = fn_16
+    def fn_17():
+        def each_path_fn_o_3(o, pp):
             Object.assign(o, {"type": "path", "pathMode": "bezier", "nodes": packNodes(G.sharpNodes(pp.nodes), pp.closed)})
             return True
-        eachPath(_cbpse1_86)
-    P.sharp = _cbpse1_85
-    def _cbpse1_87():
-        @arrow
-        def _cbpse1_88(o, pp):
+        eachPath(each_path_fn_o_3)
+    P.sharp = fn_17
+    def fn_18():
+        def each_path_fn_o_4(o, pp):
             Object.assign(o, {"type": "path", "pathMode": "bezier", "nodes": packNodes(G.subdivideNodes(pp.nodes.map(lambda x: Object.assign({}, x)), pp.closed), pp.closed)})
             return True
-        n = eachPath(_cbpse1_88)
+        n = eachPath(each_path_fn_o_4)
         if n:
             toast("Added a node in every segment")
-    P.addNodes = _cbpse1_87
-    def _cbpse1_89():
-        @arrow
-        def _cbpse1_90(o, pp):
+    P.addNodes = fn_18
+    def fn_19():
+        def each_path_fn_o_5(o, pp):
             Object.assign(o, {"type": "path", "pathMode": "bezier", "nodes": packNodes(G.reverseNodes(pp.nodes), pp.closed)})
             return True
-        eachPath(_cbpse1_90)
-    P.reverse = _cbpse1_89
-    def _cbpse1_91():
-        @arrow
-        def _cbpse1_92(o, pp):
+        eachPath(each_path_fn_o_5)
+    P.reverse = fn_19
+    def fn_20():
+        def each_path_fn_o_6(o, pp):
             if pp.closed:
                 return False
             Object.assign(o, {"type": "path", "pathMode": "bezier", "nodes": packNodes(pp.nodes, True)})
             return True
-        eachPath(_cbpse1_92, "Pick an open path to close")
-    P.closePath = _cbpse1_91
-    def _cbpse1_93():
-        @arrow
-        def _cbpse1_94(o, pp):
+        eachPath(each_path_fn_o_6, "Pick an open path to close")
+    P.closePath = fn_20
+    def fn_21():
+        def each_path_fn_o_7(o, pp):
             if not pp.closed:
                 return False
             Object.assign(o, {"type": "path", "pathMode": "bezier", "nodes": packNodes(pp.nodes, False)})
             return True
-        eachPath(_cbpse1_94, "Pick a closed path to open")
-    P.openPath = _cbpse1_93
-    def _cbpse1_95():
+        eachPath(each_path_fn_o_7, "Pick a closed path to open")
+    P.openPath = fn_21
+    def fn_22():
         global selectedIndices
         idx = sel().filter(lambda i: objects[i].type == "path")
         if idx.length != 2:
             return toast("Select exactly two open paths to join")
         a = pathParts(objects[idx[0]])
         b = pathParts(objects[idx[1]])
-        if (((not a) or (not b)) or a.closed) or b.closed:
+        if not a or not b or a.closed or b.closed:
             return toast("Both paths must be open")
         history()
         joined = G.joinNodes(a.nodes, b.nodes)
@@ -1033,11 +968,11 @@ def _cbpse1_1():
         selectedIndices = [keep]
         redraw()
         toast("Joined into one path")
-    P.join = _cbpse1_95
+    P.join = fn_22
     def applyPathLike(src, nodes, extra):
-        return Object.assign({"type": "path", "pathMode": "bezier", "nodes": nodes, "fill": "none", "fillType": "none", "stroke": "#000000", "strokeWidth": 0, "opacity": 1 if (src.opacity == undefined) else src.opacity, "blur": 0, "rotation": 0}, extra or {})
+        return Object.assign({"type": "path", "pathMode": "bezier", "nodes": nodes, "fill": "none", "fillType": "none", "stroke": "#000000", "strokeWidth": 0, "opacity": 1 if src.opacity == undefined else src.opacity, "blur": 0, "rotation": 0}, extra or {})
     # turn the stroke into a filled shape of its own
-    def _cbpse1_96():
+    def fn_23():
         global selectedIndices
         idx = sel()
         if not idx.length:
@@ -1045,14 +980,13 @@ def _cbpse1_1():
         history()
         made = []
         count = 0
-        @arrow
-        def _cbpse1_97(i):
+        def each_i_2(i):
             o = objects[i]
             pp = pathParts(o)
             if not pp:
                 return
             w = num(o.strokeWidth, 0)
-            if ((not (w > 0)) or (not o.stroke)) or (o.stroke == "none"):
+            if not w > 0 or not o.stroke or o.stroke == "none":
                 return
             pts = G.flattenNodes(pp.nodes, pp.closed, 0.3)
             cap = o.linecap or "butt"
@@ -1064,27 +998,26 @@ def _cbpse1_1():
             mk = lambda poly: applyPathLike(o, packNodes(G.polylineToNodes(poly), True), {"fill": colour, "fillType": "color", "stroke": "none", "strokeWidth": 0})
             let out
             if res.contours.length > 1:
-                out = {"type": "boolean", "op": "subtract", "children": [mk(res.contours[0]), mk(res.contours[1])], "opacity": 1 if (o.opacity == undefined) else o.opacity, "rotation": 0, "blur": 0}
+                out = {"type": "boolean", "op": "subtract", "children": [mk(res.contours[0]), mk(res.contours[1])], "opacity": 1 if o.opacity == undefined else o.opacity, "rotation": 0, "blur": 0}
             else:
                 out = mk(res.contours[0])
-            made.push({"at": i, "out": out, "keepFill": Object.assign(clone(o), {"stroke": "none", "strokeWidth": 0}) if ((o.fill and (o.fill != "none")) and (o.fillType != "none")) else None})
+            made.push({"at": i, "out": out, "keepFill": Object.assign(clone(o), {"stroke": "none", "strokeWidth": 0}) if o.fill and o.fill != "none" and o.fillType != "none" else None})
             count += 1
-        idx.forEach(_cbpse1_97)
+        idx.forEach(each_i_2)
         if not count:
             undoStack.pop()
             return toast("Nothing to outline: the shape needs a stroke with a width")
-        @arrow
-        def _cbpse1_98(m):
+        def each_m(m):
             objects.splice(m.at, 1, m.out)
             if m.keepFill:
                 objects.splice(m.at, 0, m.keepFill)
-        made.sort(lambda a, b: b.at - a.at).forEach(_cbpse1_98)
+        made.sort(lambda a, b: b.at - a.at).forEach(each_m)
         selectedIndices = made.map(lambda m: m.at).sort(lambda a, b: a - b)
         redraw()
         toast("Stroke turned into a shape")
-    P.outlineStroke = _cbpse1_96
+    P.outlineStroke = fn_23
     # a bigger (or smaller, with a minus) copy of the shape's outline
-    def _cbpse1_99():
+    def fn_24():
         global selectedIndices
         idx = sel()
         if not idx.length:
@@ -1092,43 +1025,41 @@ def _cbpse1_1():
         history()
         added = []
         count = 0
-        @arrow
-        def _cbpse1_100(i):
+        def each_i_3(i):
             o = objects[i]
             pp = pathParts(o)
-            if (not pp) or (not pp.closed):
+            if not pp or not pp.closed:
                 return
             pts = G.flattenNodes(pp.nodes, True, 0.3)
             r = G.offsetPolygon(pts, st.offsetDist, st.offsetJoin, 4)
             if r.length < 3:
                 return
-            smoothOut = G.pointsToNodes(G.rdp(r, 0.4, True), True, {"cornerAngle": 40}) if (st.offsetJoin == "round") else G.polylineToNodes(r)
+            smoothOut = G.pointsToNodes(G.rdp(r, 0.4, True), True, {"cornerAngle": 40}) if st.offsetJoin == "round" else G.polylineToNodes(r)
             added.push(applyPathLike(o, packNodes(smoothOut, True), {"fill": o.fill, "fillType": o.fillType, "fillAngle": o.fillAngle, "stroke": o.stroke, "strokeWidth": o.strokeWidth}))
             count += 1
-        idx.forEach(_cbpse1_100)
+        idx.forEach(each_i_3)
         if not count:
             undoStack.pop()
             return toast("Offset needs a closed shape or path")
         added.forEach(lambda a: objects.push(a))
-        selectedIndices = added.map(lambda _, k: (objects.length - added.length) + k)
+        selectedIndices = added.map(lambda _, k: objects.length - added.length + k)
         redraw()
         toast("Offset path made")
-    P.offset = _cbpse1_99
+    P.offset = fn_24
     # double-click a segment of a path in node mode to add a node there
     def installNodeAdd():
-        @arrow
-        def _cbpse1_101(e):
-            if (currentTool != "node") or (sel().length != 1):
+        def on_dblclick_2(e):
+            if currentTool != "node" or sel().length != 1:
                 return
             o = objects[sel()[0]]
-            if (not o) or (o.type != "path"):
+            if not o or o.type != "path":
                 return
             p = getMousePos(e)
             pp = pathParts(o)
             if not pp:
                 return
             hit = G.nearestOnNodes(pp.nodes if pp.closed else pp.nodes, pp.closed, p.x, p.y)
-            if (not hit) or (hit.distance > (10 / zoomLevel)):
+            if not hit or hit.distance > 10 / zoomLevel:
                 return
             e.stopPropagation()
             history()
@@ -1136,14 +1067,14 @@ def _cbpse1_1():
             o.pathMode = "bezier"
             redraw()
             toast("Node added")
-        svg.addEventListener("dblclick", _cbpse1_101)
+        svg.addEventListener("dblclick", on_dblclick_2)
     # ================= text on a path =================
     uidOf = lambda: "p" + Math.random().toString(36).slice(2, 9)
-    def _cbpse1_102():
+    def fn_25():
         idx = sel()
         t = idx.find(lambda i: objects[i].type == "text")
         p = idx.find(lambda i: objects[i].type == "path")
-        if (t == undefined) or (p == undefined):
+        if t == undefined or p == undefined:
             return toast("Select one text and one path, then press this")
         history()
         path = objects[p]
@@ -1153,23 +1084,22 @@ def _cbpse1_1():
         objects[t].pathOffset = num(st.textOffset, 0) + "%"
         redraw()
         toast("The text now follows the path")
-    P.textOnPath = _cbpse1_102
-    def _cbpse1_103():
-        o = selObjs().filter(lambda x: (x.type == "text") and x.onPath)
+    P.textOnPath = fn_25
+    def fn_26():
+        o = selObjs().filter(lambda x: x.type == "text" and x.onPath)
         if not o.length:
             return toast("Select text that sits on a path")
         history()
-        @arrow
-        def _cbpse1_104(x):
+        def each_x_3(x):
             del x.onPath
             del x.pathOffset
-        o.forEach(_cbpse1_104)
+        o.forEach(each_x_3)
         redraw()
-    P.textOffPath = _cbpse1_103
+    P.textOffPath = fn_26
     def applyTextPath(obj, start):
-        if ((not obj) or (obj.type != "text")) or (not obj.onPath):
+        if not obj or obj.type != "text" or not obj.onPath:
             return
-        tgt = objects.find(lambda o: (o and (o.uid == obj.onPath)) and (o.type == "path"))
+        tgt = objects.find(lambda o: o and o.uid == obj.onPath and o.type == "path")
         if not tgt:
             return
         pid = "pro-tp-" + obj.onPath
@@ -1180,7 +1110,7 @@ def _cbpse1_1():
             defs.appendChild(pe)
         cfor let i = start; i < drawLayer.childNodes.length; i += 1:
             const n = drawLayer.childNodes[i]
-            const te = n if (n.tagName == "text") else (n.querySelector and n.querySelector("text"))
+            const te = n if n.tagName == "text" else n.querySelector and n.querySelector("text")
             if not te:
                 continue
             const txt = String(obj.text or "")
@@ -1198,7 +1128,7 @@ def _cbpse1_1():
     knife = None
     def clipHalf(pts, a, n, keep):
         out = []
-        side = lambda p: (((p.x - a.x) * n.x) + ((p.y - a.y) * n.y)) * keep
+        side = lambda p: ((p.x - a.x) * n.x + (p.y - a.y) * n.y) * keep
         cfor let i = 0; i < pts.length; i += 1:
             const p = pts[i]
             const q = pts[(i + 1) % pts.length]
@@ -1206,44 +1136,44 @@ def _cbpse1_1():
             const sq = side(q)
             if sp >= 0:
                 out.push(p)
-            if ((sp > 0) and (sq < 0)) or ((sp < 0) and (sq > 0)):
+            if sp > 0 and sq < 0 or sp < 0 and sq > 0:
                 const t = sp / (sp - sq)
-                out.push({"x": p.x + ((q.x - p.x) * t), "y": p.y + ((q.y - p.y) * t)})
+                out.push({"x": p.x + (q.x - p.x) * t, "y": p.y + (q.y - p.y) * t})
         return out
     # how many times the polyline crosses the drawn knife segment (a vertex exactly on the line counts once)
     def crossesSegment(pts, closed, a, b):
         dx = b.x - a.x
         dy = b.y - a.y
-        l2 = ((dx * dx) + (dy * dy)) or 1
+        l2 = dx * dx + dy * dy or 1
         nrm = {"x": -dy, "y": dx}
         hits = 0
-        n = pts.length if closed else (pts.length - 1)
+        n = pts.length if closed else pts.length - 1
         cfor let i = 0; i < n; i += 1:
             const p = pts[i]
             const q = pts[(i + 1) % pts.length]
-            const sp = ((p.x - a.x) * nrm.x) + ((p.y - a.y) * nrm.y)
-            const sq = ((q.x - a.x) * nrm.x) + ((q.y - a.y) * nrm.y)
+            const sp = (p.x - a.x) * nrm.x + (p.y - a.y) * nrm.y
+            const sq = (q.x - a.x) * nrm.x + (q.y - a.y) * nrm.y
             if (sp >= 0) == (sq >= 0):
                 continue
             const t = sp / (sp - sq)
-            const x = p.x + ((q.x - p.x) * t)
-            const y = p.y + ((q.y - p.y) * t)
-            const along = (((x - a.x) * dx) + ((y - a.y) * dy)) / l2
-            if (along >= 0) and (along <= 1):
+            const x = p.x + (q.x - p.x) * t
+            const y = p.y + (q.y - p.y) * t
+            const along = ((x - a.x) * dx + (y - a.y) * dy) / l2
+            if along >= 0 and along <= 1:
                 hits += 1
         return hits
     def splitOpen(pts, a, nrm):
         pieces = []
         cur = [pts[0]]
-        side = lambda p: ((p.x - a.x) * nrm.x) + ((p.y - a.y) * nrm.y)
+        side = lambda p: (p.x - a.x) * nrm.x + (p.y - a.y) * nrm.y
         cfor let i = 1; i < pts.length; i += 1:
             const p = pts[i - 1]
             const q = pts[i]
             const sp = side(p)
             const sq = side(q)
-            if ((sp > 0) and (sq < 0)) or ((sp < 0) and (sq > 0)):
+            if sp > 0 and sq < 0 or sp < 0 and sq > 0:
                 const t = sp / (sp - sq)
-                const x = {"x": p.x + ((q.x - p.x) * t), "y": p.y + ((q.y - p.y) * t)}
+                const x = {"x": p.x + (q.x - p.x) * t, "y": p.y + (q.y - p.y) * t}
                 cur.push(x)
                 pieces.push(cur)
                 cur = [x, q]
@@ -1263,41 +1193,39 @@ def _cbpse1_1():
             const s1 = clipHalf(pts, a, nrm, 1)
             const s2 = clipHalf(pts, a, nrm, -1)
             const out = []
-            @arrow
-            def _cbpse1_105(poly):
-                if (poly.length >= 3) and (Math.abs(G.polyArea(poly)) > 1):
+            def each_poly(poly):
+                if poly.length >= 3 and Math.abs(G.polyArea(poly)) > 1:
                     const nodes = G.pointsToNodes(G.rdp(poly, 0.35, True), True, {"cornerAngle": 38})
                     out.push(Object.assign(clone(o), {"type": "path", "pathMode": "bezier", "nodes": packNodes(nodes, True), "rotation": 0}))
-            [s1, s2].forEach(_cbpse1_105)
-            return out if (out.length > 1) else None
+            [s1, s2].forEach(each_poly)
+            return out if out.length > 1 else None
         if crossesSegment(pts, False, a, b) < 1:
             return None
         pieces = splitOpen(pts, a, nrm)
         if pieces.length < 2:
             return None
         return pieces.map(lambda poly: Object.assign(clone(o), {"type": "path", "pathMode": "bezier", "nodes": packNodes(G.pointsToNodes(G.rdp(poly, 0.35, False), False, {"cornerAngle": 38}), False), "rotation": 0}))
-    def _cbpse1_106(a, b, onlySelected):
+    def fn_a(a, b, onlySelected):
         global selectedIndices
         history()
-        targets = sel() if (onlySelected and sel().length) else objects.map(lambda _, i: i).filter(lambda i: (not objects[i].locked) and (not objects[i].hidden))
+        targets = sel() if onlySelected and sel().length else objects.map(lambda _, i: i).filter(lambda i: not objects[i].locked and not objects[i].hidden)
         made = []
         cuts = 0
-        @arrow
-        def _cbpse1_107(i):
+        def each_i_4(i):
             pieces = cutObject(objects[i], a, b)
             if pieces:
                 objects.splice(i, 1, *pieces)
                 made.push(i)
                 cuts += 1
-        targets.sort(lambda x, y: y - x).forEach(_cbpse1_107)
+        targets.sort(lambda x, y: y - x).forEach(each_i_4)
         if not cuts:
             undoStack.pop()
             return toast("The line did not cross any shape")
         selectedIndices = []
         redraw()
-        toast((("Cut " + cuts) + " shape") + ("s" if (cuts > 1) else ""))
-    P.cutAlong = _cbpse1_106
-    def _cbpse1_108():
+        toast("Cut " + cuts + " shape" + ("s" if cuts > 1 else ""))
+    P.cutAlong = fn_a
+    def fn_27():
         if knife:
             return stopKnife()
         knife = {"a": None, "b": None}
@@ -1305,7 +1233,7 @@ def _cbpse1_1():
         toast("Knife: drag a line across the shapes to cut (Esc to stop)")
         document.querySelectorAll("[data-knife]").forEach(lambda b: b.classList.add("on"))
         svg.addEventListener("mousedown", knifeDown, True)
-    P.startKnife = _cbpse1_108
+    P.startKnife = fn_27
     def stopKnife():
         knife = None
         svg.style.cursor = ""
@@ -1313,80 +1241,75 @@ def _cbpse1_1():
         drawLayerContent()
         document.querySelectorAll("[data-knife]").forEach(lambda b: b.classList.remove("on"))
     def knifeDown(e):
-        if (not knife) or (e.button == 2):
+        if not knife or e.button == 2:
             return
         e.stopPropagation()
         e.preventDefault()
         a = worldFromClient(e.clientX, e.clientY)
         b = a
-        @arrow
-        def _cbpse1_109(ev):
+        def onMove(ev):
             b = worldFromClient(ev.clientX, ev.clientY)
             drawLayerContent()
             proLayer.appendChild(lineEl(a.x, a.y, b.x, b.y, "#ff2d95", {"stroke-dasharray": "6 4", "pointer-events": "none"}))
-        onMove = _cbpse1_109
-        @arrow
-        def _cbpse1_110():
+        def onUp():
             document.removeEventListener("mousemove", onMove)
             document.removeEventListener("mouseup", onUp)
-            if Math.hypot(b.x - a.x, b.y - a.y) > (4 / zoomLevel):
+            if Math.hypot(b.x - a.x, b.y - a.y) > 4 / zoomLevel:
                 P.cutAlong(a, b, False)
             stopKnife()
-        onUp = _cbpse1_110
         document.addEventListener("mousemove", onMove)
         document.addEventListener("mouseup", onUp)
-    @arrow
-    def _cbpse1_111(e):
-        if (e.key == "Escape") and knife:
+    def on_keydown(e):
+        if e.key == "Escape" and knife:
             stopKnife()
-    document.addEventListener("keydown", _cbpse1_111)
+    document.addEventListener("keydown", on_keydown)
     # ================= artboards and canvas =================
     PRESETS = {"Icon 24": [24, 24], "Icon 512": [512, 512], "Social post 1080": [1080, 1080], "Story 1080 x 1920": [1080, 1920], "HD 1920 x 1080": [1920, 1080], "A4 (595 x 842)": [595, 842], "Letter (612 x 792)": [612, 792], "Banner 1500 x 500": [1500, 500], "Phone 390 x 844": [390, 844]}
-    def _cbpse1_112(w, h, name):
+    def fn_w(w, h, name):
         history()
         w = Math.max(1, Math.round(w or 400))
         h = Math.max(1, Math.round(h or 300))
         n = st.artboards.length
-        x = (Math.max(*st.artboards.map(lambda a: a.x + a.w)) + 40) if n else 40
+        x = Math.max(*st.artboards.map(lambda a: a.x + a.w)) + 40 if n else 40
         y = 40
-        if (x + w) > CANVAS_BOUNDS.width:
-            CANVAS_BOUNDS.width = (x + w) + 40
-        if (y + h) > CANVAS_BOUNDS.height:
-            CANVAS_BOUNDS.height = (y + h) + 40
-        st.artboards.push({"name": name or ("Artboard " + (n + 1)), "x": x if n else 40, "y": y, "w": w, "h": h})
+        if x + w > CANVAS_BOUNDS.width:
+            CANVAS_BOUNDS.width = x + w + 40
+        if y + h > CANVAS_BOUNDS.height:
+            CANVAS_BOUNDS.height = y + h + 40
+        st.artboards.push({"name": name or "Artboard " + (n + 1), "x": x if n else 40, "y": y, "w": w, "h": h})
         st.activeArtboard = st.artboards.length - 1
         refresh()
         redraw()
         syncPanel()
         applyTransform()
-    P.addArtboard = _cbpse1_112
-    def _cbpse1_113():
+    P.addArtboard = fn_w
+    def fn_28():
         objs = selObjs()
         if not objs.length:
             return toast("Select something to fit an artboard around")
         b = unionBox(objs)
         pad = 20
-        a = {"name": "Artboard " + (st.artboards.length + 1), "x": Math.round(b.x - pad), "y": Math.round(b.y - pad), "w": Math.round(b.w + (pad * 2)), "h": Math.round(b.h + (pad * 2))}
+        a = {"name": "Artboard " + (st.artboards.length + 1), "x": Math.round(b.x - pad), "y": Math.round(b.y - pad), "w": Math.round(b.w + pad * 2), "h": Math.round(b.h + pad * 2)}
         st.artboards.push(a)
         st.activeArtboard = st.artboards.length - 1
         refresh()
         syncPanel()
-    P.artboardFromSelection = _cbpse1_113
-    def _cbpse1_114():
+    P.artboardFromSelection = fn_28
+    def fn_29():
         if st.activeArtboard < 0:
             return
         st.artboards.splice(st.activeArtboard, 1)
-        st.activeArtboard = 0 if st.artboards.length else (-1)
+        st.activeArtboard = 0 if st.artboards.length else -1
         refresh()
         syncPanel()
-    P.deleteArtboard = _cbpse1_114
-    def _cbpse1_115(w, h):
+    P.deleteArtboard = fn_29
+    def fn_w_2(w, h):
         CANVAS_BOUNDS.width = Math.max(100, Math.round(num(w, 1200)))
         CANVAS_BOUNDS.height = Math.max(100, Math.round(num(h, 800)))
         redraw()
         applyTransform()
-    P.setCanvas = _cbpse1_115
-    def _cbpse1_116():
+    P.setCanvas = fn_w_2
+    def fn_30():
         global zoomLevel
         r = svg.getBoundingClientRect()
         let b
@@ -1397,21 +1320,21 @@ def _cbpse1_1():
         else:
             b = {"x": 0, "y": 0, "w": CANVAS_BOUNDS.width, "h": CANVAS_BOUNDS.height}
         pad = 50
-        z = Math.max(0.2, Math.min(5, Math.min((r.width - (pad * 2)) / Math.max(b.w, 1), (r.height - (pad * 2)) / Math.max(b.h, 1))))
+        z = Math.max(0.2, Math.min(5, Math.min((r.width - pad * 2) / Math.max(b.w, 1), (r.height - pad * 2) / Math.max(b.h, 1))))
         zoomLevel = z
-        panOffset.x = ((r.width - (b.w * z)) / 2) - (b.x * z)
-        panOffset.y = ((r.height - (b.h * z)) / 2) - (b.y * z)
+        panOffset.x = (r.width - b.w * z) / 2 - b.x * z
+        panOffset.y = (r.height - b.h * z) / 2 - b.y * z
         applyTransform()
-    P.zoomFit = _cbpse1_116
-    def _cbpse1_117():
+    P.zoomFit = fn_30
+    def fn_31():
         global zoomLevel
         r = svg.getBoundingClientRect()
-        c = worldFromClient(r.left + (r.width / 2), r.top + (r.height / 2))
+        c = worldFromClient(r.left + r.width / 2, r.top + r.height / 2)
         zoomLevel = 1
-        panOffset.x = (r.width / 2) - c.x
-        panOffset.y = (r.height / 2) - c.y
+        panOffset.x = r.width / 2 - c.x
+        panOffset.y = r.height / 2 - c.y
         applyTransform()
-    P.zoom100 = _cbpse1_117
+    P.zoom100 = fn_31
     # ================= export =================
     def svgFor(region, onlyObjects, scale, bg):
         global objects, selectedIndices
@@ -1446,43 +1369,40 @@ def _cbpse1_1():
             root.insertBefore(r, root.querySelector("defs").nextSibling if root.querySelector("defs") else root.firstChild)
         return new XMLSerializer().serializeToString(doc)
     def optimize(text):
-        return text.replace(regex("(\\d+\\.\\d{3,})", "g"), lambda m: String(round(parseFloat(m), 2))).replace(regex("\\s{2,}", "g"), " ").replace(regex(">\\s+<", "g"), "><").replace(regex(" (opacity|stroke-opacity|fill-opacity)=\"1\"", "g"), "").replace(regex(" transform=\"translate\\(0, ?0\\) scale\\(1\\)\"", "g"), "")
+        return text.replace(regex(r"(\d+\.\d{3,})", "g"), lambda m: String(round(parseFloat(m), 2))).replace(regex(r"\s{2,}", "g"), " ").replace(regex(r">\s+<", "g"), "><").replace(regex(r' (opacity|stroke-opacity|fill-opacity)="1"', "g"), "").replace(regex(r' transform="translate\(0, ?0\) scale\(1\)"', "g"), "")
     def pngBlob(text, w, h):
-        @arrow
-        def _cbpse1_118(resolve, reject):
+        def fn_resolve(resolve, reject):
             img = new Image()
-            @arrow
-            def _cbpse1_119():
+            def fn_32():
                 c = document.createElement("canvas")
                 c.width = Math.round(w)
                 c.height = Math.round(h)
                 x = c.getContext("2d")
                 x.drawImage(img, 0, 0, c.width, c.height)
                 c.toBlob(lambda b: resolve(b) if b else reject(new Error("The picture could not be made")), "image/png")
-            img.onload = _cbpse1_119
+            img.onload = fn_32
             img.onerror = lambda: reject(new Error("The browser could not draw this drawing as a picture"))
             img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(text)
-        return new Promise(_cbpse1_118)
+        return new Promise(fn_resolve)
     def printPdf(text, w, h):
         const win = window.open("", "_blank")
         if not win:
             return toast("Your browser blocked the pop-up. Allow pop-ups for this page, then try again.")
-        win.document.write((((("<!doctype html><title>Inkpath PDF</title><style>@page{size:" + w) + "px ") + h) + "px;margin:0}html,body{margin:0}svg{display:block}</style>") + text.replace(regex("<\\?xml[^>]*\\?>", ""), ""))
+        win.document.write("<!doctype html><title>Inkpath PDF</title><style>@page{size:" + w + "px " + h + "px;margin:0}html,body{margin:0}svg{display:block}</style>" + text.replace(regex(r"<\?xml[^>]*\?>", ""), ""))
         win.document.close()
-        @arrow
-        def _cbpse1_120():
+        def later():
             try:
                 win.focus()
                 win.print()
             except Exception as e:
                 # the user can print by hand
                 pass
-        setTimeout(_cbpse1_120, 400)
+        setTimeout(later, 400)
         toast("Choose \"Save as PDF\" in the print window")
-    async def _cbpse1_121():
+    async def fn_33():
         try:
             const scale = num(st.exportScale, 1)
-            const bg = None if (st.exportBg == "transparent") else ("#ffffff" if (st.exportBg == "white") else st.exportBgColor)
+            const bg = None if st.exportBg == "transparent" else ("#ffffff" if st.exportBg == "white" else st.exportBgColor)
             const jobs = []
             if st.exportScope == "selection":
                 const objs = selObjs()
@@ -1490,7 +1410,7 @@ def _cbpse1_1():
                     return toast("Select something to export")
                 const b = unionBox(objs)
                 const pad = 4
-                jobs.push({"name": "selection", "region": {"x": b.x - pad, "y": b.y - pad, "w": b.w + (pad * 2), "h": b.h + (pad * 2)}, "only": objs.map(clone)})
+                jobs.push({"name": "selection", "region": {"x": b.x - pad, "y": b.y - pad, "w": b.w + pad * 2, "h": b.h + pad * 2}, "only": objs.map(clone)})
             elif st.exportScope == "artboard":
                 const a = st.artboards[st.activeArtboard]
                 if not a:
@@ -1504,38 +1424,37 @@ def _cbpse1_1():
                 jobs.push({"name": "drawing", "region": {"x": 0, "y": 0, "w": CANVAS_BOUNDS.width, "h": CANVAS_BOUNDS.height}})
             for j in jobs:
                 const text0 = svgFor(j.region, j.only, scale, bg)
-                const safe = String(j.name or "drawing").replace(regex("[^\\w\\- ]+", "g"), "").trim().replace(regex("\\s+", "g"), "-") or "drawing"
+                const safe = String(j.name or "drawing").replace(regex(r"[^\w\- ]+", "g"), "").trim().replace(regex(r"\s+", "g"), "-") or "drawing"
                 if st.exportFormat == "png":
-                    downloadFile(await pngBlob(text0, j.region.w * scale, j.region.h * scale), (safe + ((("@" + scale) + "x") if (scale != 1) else "")) + ".png")
+                    downloadFile(await pngBlob(text0, j.region.w * scale, j.region.h * scale), safe + ("@" + scale + "x" if scale != 1 else "") + ".png")
                 elif st.exportFormat == "svg":
                     downloadFile(new Blob([text0], {"type": "image/svg+xml"}), safe + ".svg")
                 elif st.exportFormat == "svgmin":
                     downloadFile(new Blob([optimize(text0)], {"type": "image/svg+xml"}), safe + ".min.svg")
                 elif st.exportFormat == "pdf":
                     printPdf(text0, Math.round(j.region.w), Math.round(j.region.h))
-            toast((("Exported " + jobs.length) + " file") + ("s" if (jobs.length > 1) else ""))
+            toast("Exported " + jobs.length + " file" + ("s" if jobs.length > 1 else ""))
         except Exception as e:
             console.error(e)
             toast("Export failed: " + e.message)
-    P.exportNow = _cbpse1_121
+    P.exportNow = fn_33
     P.svgFor = svgFor
     P.optimize = optimize
     # ================= layers panel =================
     lastLayerClick = {"i": -1, "t": 0}
     def startRename(i):
         o = objects[i]
-        row = document.querySelector((".pro-layer-row[data-i=\"" + i) + "\"]")
+        row = document.querySelector(".pro-layer-row[data-i=\"" + i + "\"]")
         nm = row and row.querySelector(".layer-name")
-        if (not o) or (not nm):
+        if not o or not nm:
             return
         inp = el("input", "pro-rename")
-        inp.value = o.name or nm.textContent.replace(regex("^\"|\"$", "g"), "")
+        inp.value = o.name or nm.textContent.replace(regex(r'^"|"$', "g"), "")
         nm.replaceWith(inp)
         inp.focus()
         inp.select()
         finished = False
-        @arrow
-        def _cbpse1_122(ok):
+        def done(ok):
             if finished:
                 return
             finished = True
@@ -1543,15 +1462,13 @@ def _cbpse1_1():
                 history()
                 o.name = inp.value.trim()
             redraw()
-        done = _cbpse1_122
-        @arrow
-        def _cbpse1_123(ev):
+        def fn_ev(ev):
             ev.stopPropagation()
             if ev.key == "Enter":
                 done(True)
             elif ev.key == "Escape":
                 done(False)
-        inp.onkeydown = _cbpse1_123
+        inp.onkeydown = fn_ev
         inp.onblur = lambda: done(True)
         inp.onclick = lambda ev: ev.stopPropagation()
         inp.ondblclick = lambda ev: ev.stopPropagation()
@@ -1567,12 +1484,11 @@ def _cbpse1_1():
         dragFrom = -1
         cfor let i = objects.length - 1; i >= 0; i -= 1:
             const o = objects[i]
-            const row = el("div", (("layer-row pro-layer-row" + (" selected" if selectedIndices.includes(i) else "")) + (" is-hidden" if o.hidden else "")) + (" is-locked" if o.locked else ""))
+            const row = el("div", "layer-row pro-layer-row" + (" selected" if selectedIndices.includes(i) else "") + (" is-hidden" if o.hidden else "") + (" is-locked" if o.locked else ""))
             row.draggable = True
             const eye = el("button", "layer-mini pro-lbtn", IC("eyeOff" if o.hidden else "eye", 14))
             eye.title = "Show" if o.hidden else "Hide"
-            @arrow
-            def _cbpse1_124(e):
+            def fn_e(e):
                 global selectedIndices
                 e.stopPropagation()
                 history()
@@ -1580,61 +1496,55 @@ def _cbpse1_1():
                 if o.hidden:
                     selectedIndices = selectedIndices.filter(lambda x: x != i)
                 redraw()
-            eye.onclick = _cbpse1_124
+            eye.onclick = fn_e
             const lock = el("button", "layer-mini pro-lbtn", IC("lock" if o.locked else "unlock", 14))
             lock.title = "Unlock" if o.locked else "Lock"
-            @arrow
-            def _cbpse1_125(e):
+            def fn_e_2(e):
                 e.stopPropagation()
                 history()
                 o.locked = not o.locked
                 redraw()
-            lock.onclick = _cbpse1_125
+            lock.onclick = fn_e_2
             const sw = el("span", "layer-swatch")
             sw.style.background = layerSwatchFor(o)
             row.dataset.i = i
             const nm = el("span", "layer-name")
             nm.textContent = layerNameFor(o, i)
             nm.title = "Double-click to rename"
-            @arrow
-            def _cbpse1_126(e):
+            def fn_e_3(e):
                 e.stopPropagation()
                 startRename(i)
-            nm.ondblclick = _cbpse1_126
+            nm.ondblclick = fn_e_3
             const up = el("button", "layer-mini", "↑")
             up.title = "Move up"
-            @arrow
-            def _cbpse1_127(e):
+            def fn_e_4(e):
                 e.stopPropagation()
                 moveLayerByIndex(i, "up")
-            up.onclick = _cbpse1_127
+            up.onclick = fn_e_4
             const down = el("button", "layer-mini", "↓")
             down.title = "Move down"
-            @arrow
-            def _cbpse1_128(e):
+            def fn_e_5(e):
                 e.stopPropagation()
                 moveLayerByIndex(i, "down")
-            down.onclick = _cbpse1_128
+            down.onclick = fn_e_5
             const del_ = el("button", "layer-mini", "✕")
             del_.title = "Delete"
-            @arrow
-            def _cbpse1_129(e):
+            def fn_e_6(e):
                 e.stopPropagation()
                 deleteObjectByIndex(i)
-            del_.onclick = _cbpse1_129
-            @arrow
-            def _cbpse1_130(e):
+            del_.onclick = fn_e_6
+            def fn_e_7(e):
                 global selectedIndices
                 # a second click on the name soon after the first is a double-click (the list is rebuilt after the first click, so the browser may not see one)
                 now = Date.now()
-                if ((e.target.classList and e.target.classList.contains("layer-name")) and (lastLayerClick.i == i)) and ((now - lastLayerClick.t) < 500):
+                if e.target.classList and e.target.classList.contains("layer-name") and lastLayerClick.i == i and now - lastLayerClick.t < 500:
                     lastLayerClick = {"i": -1, "t": 0}
                     startRename(i)
                     return
                 lastLayerClick = {"i": i, "t": now}
-                if o.locked and (not e.shiftKey):
+                if o.locked and not e.shiftKey:
                     selectedIndices = [i]
-                elif (e.shiftKey or e.metaKey) or e.ctrlKey:
+                elif e.shiftKey or e.metaKey or e.ctrlKey:
                     if selectedIndices.includes(i):
                         selectedIndices = selectedIndices.filter(lambda x: x != i)
                     else:
@@ -1642,9 +1552,8 @@ def _cbpse1_1():
                 else:
                     selectedIndices = [i]
                 redraw()
-            row.onclick = _cbpse1_130
-            @arrow
-            def _cbpse1_131(e):
+            row.onclick = fn_e_7
+            def on_dragstart(e):
                 dragFrom = i
                 row.classList.add("dragging")
                 try:
@@ -1653,32 +1562,29 @@ def _cbpse1_1():
                 except Exception as x:
                     # ignore
                     pass
-            row.addEventListener("dragstart", _cbpse1_131)
-            @arrow
-            def _cbpse1_132():
+            row.addEventListener("dragstart", on_dragstart)
+            def on_dragend():
                 dragFrom = -1
                 row.classList.remove("dragging")
                 list.querySelectorAll(".drop-above,.drop-below").forEach(lambda n: n.classList.remove("drop-above", "drop-below"))
-            row.addEventListener("dragend", _cbpse1_132)
-            @arrow
-            def _cbpse1_133(e):
+            row.addEventListener("dragend", on_dragend)
+            def on_dragover(e):
                 if dragFrom < 0:
                     return
                 e.preventDefault()
                 r = row.getBoundingClientRect()
-                above = e.clientY < (r.top + (r.height / 2))
+                above = e.clientY < r.top + r.height / 2
                 row.classList.toggle("drop-above", above)
                 row.classList.toggle("drop-below", not above)
-            row.addEventListener("dragover", _cbpse1_133)
+            row.addEventListener("dragover", on_dragover)
             row.addEventListener("dragleave", lambda: row.classList.remove("drop-above", "drop-below"))
-            @arrow
-            def _cbpse1_134(e):
+            def on_drop(e):
                 global selectedIndices
                 e.preventDefault()
-                if (dragFrom < 0) or (dragFrom == i):
+                if dragFrom < 0 or dragFrom == i:
                     return
                 r = row.getBoundingClientRect()
-                above = e.clientY < (r.top + (r.height / 2))
+                above = e.clientY < r.top + r.height / 2
                 # the top of the list is the front
                 history()
                 item = objects.splice(dragFrom, 1)[0]
@@ -1692,7 +1598,7 @@ def _cbpse1_1():
                 selectedIndices = [to]
                 dragFrom = -1
                 redraw()
-            row.addEventListener("drop", _cbpse1_134)
+            row.addEventListener("drop", on_drop)
             row.appendChild(eye)
             row.appendChild(lock)
             row.appendChild(sw)
@@ -1706,31 +1612,27 @@ def _cbpse1_1():
     tabs = [["arrange", "Arrange"], ["view", "View"], ["path", "Path"], ["pages", "Pages"]]
     def field(label, id, value, opts):
         opts = opts or {}
-        return ((((((((("<label class=\"pro-f\"><span>" + label) + "</span><input id=\"") + id) + "\" type=\"number\" step=\"") + (opts.step or 1)) + "\" value=\"") + value) + "\"") + (((" min=\"" + opts.min) + "\"") if (opts.min != undefined) else "")) + "></label>"
-    btn = lambda id, icon, label, tip: (((((("<button type=\"button\" class=\"pro-b\" id=\"" + id) + "\" title=\"") + (tip or label)) + "\">") + IC(icon, 16)) + ((("<span>" + label) + "</span>") if label else "")) + "</button>"
-    check = lambda id, label, on: ((((("<label class=\"pro-c\"><input type=\"checkbox\" id=\"" + id) + "\"") + (" checked" if on else "")) + "><span>") + label) + "</span></label>"
-    js(r"""const selectBox = (id, items, cur) => '<select id="' + id + '" class="pro-s">' + items.map((it) => '<option value="' + it[0] + '"' + (it[0] == cur ? ' selected' : '') + '>' + it[1] + '</option>').join('') + '</select>';""")
-    declare selectBox
+        return "<label class=\"pro-f\"><span>" + label + "</span><input id=\"" + id + "\" type=\"number\" step=\"" + (opts.step or 1) + "\" value=\"" + value + "\"" + (" min=\"" + opts.min + "\"" if opts.min != undefined else "") + "></label>"
+    btn = lambda id, icon, label, tip: "<button type=\"button\" class=\"pro-b\" id=\"" + id + "\" title=\"" + (tip or label) + "\">" + IC(icon, 16) + ("<span>" + label + "</span>" if label else "") + "</button>"
+    check = lambda id, label, on: "<label class=\"pro-c\"><input type=\"checkbox\" id=\"" + id + "\"" + (" checked" if on else "") + "><span>" + label + "</span></label>"
+    selectBox = lambda id, items, cur: "<select id=\"" + id + "\" class=\"pro-s\">" + items.map(lambda it: "<option value=\"" + it[0] + "\"" + (" selected" if it[0] is loosely cur else "") + ">" + it[1] + "</option>").join("") + "</select>"
     def buildWindow():
         win = el("div", "fx-window pro-window")
         win.id = "pro-window"
         win.style.display = "none"
-        win.innerHTML = ("<div class=\"fx-head pro-head\" id=\"pro-head\"><span class=\"fx-title\">Pro</span><div class=\"pro-tabs\" id=\"pro-tabs\">" + tabs.map(lambda t: ((("<button type=\"button\" class=\"pro-tab\" data-tab=\"" + t[0]) + "\">") + t[1]) + "</button>").join("")) + "</div><button type=\"button\" class=\"fx-close pro-x\" id=\"pro-close\" title=\"Close\">✕</button></div><div class=\"pro-body\" id=\"pro-body\"></div>"
+        win.innerHTML = "<div class=\"fx-head pro-head\" id=\"pro-head\"><span class=\"fx-title\">Pro</span><div class=\"pro-tabs\" id=\"pro-tabs\">" + tabs.map(lambda t: "<button type=\"button\" class=\"pro-tab\" data-tab=\"" + t[0] + "\">" + t[1] + "</button>").join("") + "</div><button type=\"button\" class=\"fx-close pro-x\" id=\"pro-close\" title=\"Close\">✕</button></div><div class=\"pro-body\" id=\"pro-body\"></div>"
         document.body.appendChild(win)
         $("#pro-close", win).onclick = lambda: P.toggle(False)
-        @arrow
-        def _cbpse1_135(b):
-            @arrow
-            def _cbpse1_136():
+        def each_b(b):
+            def fn_34():
                 st.tab = b.dataset.tab
                 buildBody()
-            b.onclick = _cbpse1_136
-        win.querySelectorAll(".pro-tab").forEach(_cbpse1_135)
+            b.onclick = fn_34
+        win.querySelectorAll(".pro-tab").forEach(each_b)
         # drag by the head
         head = $("#pro-head", win)
         drag = None
-        @arrow
-        def _cbpse1_137(e):
+        def on_pointerdown(e):
             if e.target.closest("button"):
                 return
             drag = {"x": e.clientX - win.offsetLeft, "y": e.clientY - win.offsetTop}
@@ -1739,19 +1641,17 @@ def _cbpse1_1():
             except Exception as x:
                 # ignore
                 pass
-        head.addEventListener("pointerdown", _cbpse1_137)
-        @arrow
-        def _cbpse1_138(e):
+        head.addEventListener("pointerdown", on_pointerdown)
+        def on_pointermove(e):
             if not drag:
                 return
             win.style.left = Math.max(0, e.clientX - drag.x) + "px"
             win.style.top = Math.max(0, e.clientY - drag.y) + "px"
             win.style.right = "auto"
-        head.addEventListener("pointermove", _cbpse1_138)
-        @arrow
-        def _cbpse1_139():
+        head.addEventListener("pointermove", on_pointermove)
+        def on_pointerup():
             drag = None
-        head.addEventListener("pointerup", _cbpse1_139)
+        head.addEventListener("pointerup", on_pointerup)
         buildBody()
     def buildBody():
         body = $("#pro-body", win)
@@ -1760,49 +1660,43 @@ def _cbpse1_1():
         win.querySelectorAll(".pro-tab").forEach(lambda b: b.classList.toggle("on", b.dataset.tab == st.tab))
         objs = selObjs()
         b = unionBox(objs) if objs.length else {"x": 0, "y": 0, "w": 0, "h": 0}
-        one = objs[0] if (objs.length == 1) else None
+        one = objs[0] if objs.length == 1 else None
         h = ""
         if st.tab == "arrange":
-            h += ((((((((((((((((((((((((((((((("<div class=\"pro-sec\"><div class=\"pro-cap\">Position and size</div><div class=\"pro-grid2\">" + field("X", "pro-x", round(b.x, 1))) + field("Y", "pro-y", round(b.y, 1))) + field("W", "pro-w", round(b.w, 1))) + field("H", "pro-h", round(b.h, 1))) + "</div>") + "<div class=\"pro-row\">") + field("Turn °", "pro-rot", round(parseFloat(one.rotation) or 0, 1) if one else 0)) + check("pro-ratio", "Keep shape (lock ratio)", st.lockRatio)) + "</div></div>") + "<div class=\"pro-sec\"><div class=\"pro-cap\">Align to ") + selectBox("pro-alignto", [["selection", "the selection"], ["artboard", "the artboard"], ["canvas", "the canvas"]], st.alignTo)) + "</div><div class=\"pro-btns\">") + btn("pro-al-left", "alignLeftEdge", "", "Align left edges")) + btn("pro-al-center", "alignCenterH", "", "Align centers (sideways)")) + btn("pro-al-right", "alignRightEdge", "", "Align right edges")) + btn("pro-al-top", "alignTopEdge", "", "Align tops")) + btn("pro-al-middle", "alignMiddleV", "", "Align middles (up and down)")) + btn("pro-al-bottom", "alignBottomEdge", "", "Align bottoms")) + "</div>") + "<div class=\"pro-btns\">") + btn("pro-dist-h", "distributeH", "Space across", "Even gaps from left to right (3 or more shapes)")) + btn("pro-dist-v", "distributeV", "Space down", "Even gaps from top to bottom (3 or more shapes)")) + btn("pro-flip-h", "flipHorizontal", "Flip", "Mirror left to right")) + btn("pro-flip-v", "flipVertical", "Flip", "Mirror top to bottom")) + "</div></div>") + "<div class=\"pro-sec\"><div class=\"pro-cap\">Clipboard and layers</div><div class=\"pro-btns\">") + btn("pro-copy", "copy", "Copy", ("Copy (" + mod()) + "C)")) + btn("pro-cut", "cut", "Cut", ("Cut (" + mod()) + "X)")) + btn("pro-paste", "paste", "Paste", ((("Paste (" + mod()) + "V), Paste in place (") + mod()) + "Shift V)")) + btn("pro-hide", "eyeOff", "Hide", "Hide or show the selection")) + btn("pro-lock", "lock", "Lock", "Lock or unlock the selection")) + "</div></div>"
+            h += "<div class=\"pro-sec\"><div class=\"pro-cap\">Position and size</div><div class=\"pro-grid2\">" + field("X", "pro-x", round(b.x, 1)) + field("Y", "pro-y", round(b.y, 1)) + field("W", "pro-w", round(b.w, 1)) + field("H", "pro-h", round(b.h, 1)) + "</div>" + "<div class=\"pro-row\">" + field("Turn °", "pro-rot", round(parseFloat(one.rotation) or 0, 1) if one else 0) + check("pro-ratio", "Keep shape (lock ratio)", st.lockRatio) + "</div></div>" + "<div class=\"pro-sec\"><div class=\"pro-cap\">Align to " + selectBox("pro-alignto", [["selection", "the selection"], ["artboard", "the artboard"], ["canvas", "the canvas"]], st.alignTo) + "</div><div class=\"pro-btns\">" + btn("pro-al-left", "alignLeftEdge", "", "Align left edges") + btn("pro-al-center", "alignCenterH", "", "Align centers (sideways)") + btn("pro-al-right", "alignRightEdge", "", "Align right edges") + btn("pro-al-top", "alignTopEdge", "", "Align tops") + btn("pro-al-middle", "alignMiddleV", "", "Align middles (up and down)") + btn("pro-al-bottom", "alignBottomEdge", "", "Align bottoms") + "</div>" + "<div class=\"pro-btns\">" + btn("pro-dist-h", "distributeH", "Space across", "Even gaps from left to right (3 or more shapes)") + btn("pro-dist-v", "distributeV", "Space down", "Even gaps from top to bottom (3 or more shapes)") + btn("pro-flip-h", "flipHorizontal", "Flip", "Mirror left to right") + btn("pro-flip-v", "flipVertical", "Flip", "Mirror top to bottom") + "</div></div>" + "<div class=\"pro-sec\"><div class=\"pro-cap\">Clipboard and layers</div><div class=\"pro-btns\">" + btn("pro-copy", "copy", "Copy", "Copy (" + mod() + "C)") + btn("pro-cut", "cut", "Cut", "Cut (" + mod() + "X)") + btn("pro-paste", "paste", "Paste", "Paste (" + mod() + "V), Paste in place (" + mod() + "Shift V)") + btn("pro-hide", "eyeOff", "Hide", "Hide or show the selection") + btn("pro-lock", "lock", "Lock", "Lock or unlock the selection") + "</div></div>"
         elif st.tab == "view":
-            h += ((((((((((((((((((((("<div class=\"pro-sec\"><div class=\"pro-cap\">Rulers and guides</div>" + check("pro-rulers", "Show rulers", st.rulers)) + check("pro-showguides", "Show guides", st.showGuides)) + check("pro-snapguides", "Snap to guides", st.snapGuides)) + "<div class=\"pro-row\">") + selectBox("pro-gaxis", [["x", "Vertical guide at"], ["y", "Horizontal guide at"]], "x")) + "<input id=\"pro-gpos\" type=\"number\" class=\"pro-n\" value=\"0\"><button type=\"button\" class=\"pro-b\" id=\"pro-gadd\">Add</button></div>") + "<div class=\"pro-hint\">Drag from a ruler to make a guide. Drag a guide to move it, double-click to remove it.</div><div class=\"pro-btns\">") + btn("pro-gclear", "trash", "Clear all guides")) + "</div></div>") + "<div class=\"pro-sec\"><div class=\"pro-cap\">Grid and snapping</div>") + check("pro-grid", "Show grid", st.grid)) + check("pro-snapgrid", "Snap to grid", st.snapGrid)) + check("pro-snapobj", "Smart guides (snap to other shapes)", st.snapObjects)) + "<div class=\"pro-row\">") + field("Grid size", "pro-gridsize", st.gridSize, {"min": 2})) + "</div><div class=\"pro-hint\">Hold ") + mod()) + " while dragging to move without snapping.</div></div>") + "<div class=\"pro-sec\"><div class=\"pro-cap\">Zoom</div><div class=\"pro-btns\">") + btn("pro-fit", "maximize", "Fit everything", "Zoom to fit the selection, or the whole drawing")) + btn("pro-100", "resize", "100%")) + "</div></div>"
+            h += "<div class=\"pro-sec\"><div class=\"pro-cap\">Rulers and guides</div>" + check("pro-rulers", "Show rulers", st.rulers) + check("pro-showguides", "Show guides", st.showGuides) + check("pro-snapguides", "Snap to guides", st.snapGuides) + "<div class=\"pro-row\">" + selectBox("pro-gaxis", [["x", "Vertical guide at"], ["y", "Horizontal guide at"]], "x") + "<input id=\"pro-gpos\" type=\"number\" class=\"pro-n\" value=\"0\"><button type=\"button\" class=\"pro-b\" id=\"pro-gadd\">Add</button></div>" + "<div class=\"pro-hint\">Drag from a ruler to make a guide. Drag a guide to move it, double-click to remove it.</div><div class=\"pro-btns\">" + btn("pro-gclear", "trash", "Clear all guides") + "</div></div>" + "<div class=\"pro-sec\"><div class=\"pro-cap\">Grid and snapping</div>" + check("pro-grid", "Show grid", st.grid) + check("pro-snapgrid", "Snap to grid", st.snapGrid) + check("pro-snapobj", "Smart guides (snap to other shapes)", st.snapObjects) + "<div class=\"pro-row\">" + field("Grid size", "pro-gridsize", st.gridSize, {"min": 2}) + "</div><div class=\"pro-hint\">Hold " + mod() + " while dragging to move without snapping.</div></div>" + "<div class=\"pro-sec\"><div class=\"pro-cap\">Zoom</div><div class=\"pro-btns\">" + btn("pro-fit", "maximize", "Fit everything", "Zoom to fit the selection, or the whole drawing") + btn("pro-100", "resize", "100%") + "</div></div>"
         elif st.tab == "path":
-            h += ((((((((((((((((((((((((("<div class=\"pro-sec\"><div class=\"pro-cap\">Simplify</div><div class=\"pro-row\">" + field("Tolerance (px)", "pro-tol", st.simplifyTol, {"step": 0.5, "min": 0.2})) + btn("pro-simplify", "sparkles", "Simplify", "Fewer nodes, almost the same shape")) + "</div></div>") + "<div class=\"pro-sec\"><div class=\"pro-cap\">Nodes</div><div class=\"pro-btns\">") + btn("pro-smooth", "curve", "Smooth all", "Make every node smooth")) + btn("pro-sharp", "lineTool", "Sharp all", "Remove all handles")) + btn("pro-addnodes", "anchorPlus", "Add nodes", "A node in the middle of every segment")) + btn("pro-reverse", "swapHorizontal", "Reverse")) + "</div>") + "<div class=\"pro-btns\">") + btn("pro-join", "nodePath", "Join paths", "Join two selected open paths")) + btn("pro-close2", "check", "Close path")) + btn("pro-open2", "close", "Open path")) + "</div><div class=\"pro-hint\">In Edit Nodes mode, double-click a line to add a node; double-click a node to remove it.</div></div>") + "<div class=\"pro-sec\"><div class=\"pro-cap\">Cut and text</div><div class=\"pro-btns\">") + btn("pro-knife", "knife", "Knife", "Drag a line across shapes to cut them in two")) + btn("pro-textpath", "pencil", "Text on path", "Select one text and one path")) + btn("pro-textoff", "close", "Release text")) + "</div></div>") + "<div class=\"pro-sec\"><div class=\"pro-cap\">Outline and offset</div><div class=\"pro-btns\">") + btn("pro-outline", "strokeStyle", "Outline stroke", "Turn the stroke into a filled shape")) + "</div><div class=\"pro-row\">") + field("Distance", "pro-offd", st.offsetDist, {"step": 1})) + selectBox("pro-offj", [["miter", "Sharp corners"], ["round", "Round corners"]], st.offsetJoin)) + btn("pro-offset", "pathUnite", "Offset", "A copy of a closed shape, bigger (plus) or smaller (minus)")) + "</div></div>"
+            h += "<div class=\"pro-sec\"><div class=\"pro-cap\">Simplify</div><div class=\"pro-row\">" + field("Tolerance (px)", "pro-tol", st.simplifyTol, {"step": 0.5, "min": 0.2}) + btn("pro-simplify", "sparkles", "Simplify", "Fewer nodes, almost the same shape") + "</div></div>" + "<div class=\"pro-sec\"><div class=\"pro-cap\">Nodes</div><div class=\"pro-btns\">" + btn("pro-smooth", "curve", "Smooth all", "Make every node smooth") + btn("pro-sharp", "lineTool", "Sharp all", "Remove all handles") + btn("pro-addnodes", "anchorPlus", "Add nodes", "A node in the middle of every segment") + btn("pro-reverse", "swapHorizontal", "Reverse") + "</div>" + "<div class=\"pro-btns\">" + btn("pro-join", "nodePath", "Join paths", "Join two selected open paths") + btn("pro-close2", "check", "Close path") + btn("pro-open2", "close", "Open path") + "</div><div class=\"pro-hint\">In Edit Nodes mode, double-click a line to add a node; double-click a node to remove it.</div></div>" + "<div class=\"pro-sec\"><div class=\"pro-cap\">Cut and text</div><div class=\"pro-btns\">" + btn("pro-knife", "knife", "Knife", "Drag a line across shapes to cut them in two") + btn("pro-textpath", "pencil", "Text on path", "Select one text and one path") + btn("pro-textoff", "close", "Release text") + "</div></div>" + "<div class=\"pro-sec\"><div class=\"pro-cap\">Outline and offset</div><div class=\"pro-btns\">" + btn("pro-outline", "strokeStyle", "Outline stroke", "Turn the stroke into a filled shape") + "</div><div class=\"pro-row\">" + field("Distance", "pro-offd", st.offsetDist, {"step": 1}) + selectBox("pro-offj", [["miter", "Sharp corners"], ["round", "Round corners"]], st.offsetJoin) + btn("pro-offset", "pathUnite", "Offset", "A copy of a closed shape, bigger (plus) or smaller (minus)") + "</div></div>"
         else:
             const ab = st.artboards[st.activeArtboard]
-            h += (((((((((((((((((((((((((((("<div class=\"pro-sec\"><div class=\"pro-cap\">Canvas</div><div class=\"pro-row\">" + field("W", "pro-cw", CANVAS_BOUNDS.width, {"min": 100})) + field("H", "pro-ch", CANVAS_BOUNDS.height, {"min": 100})) + btn("pro-csize", "check", "Set")) + "</div></div>") + "<div class=\"pro-sec\"><div class=\"pro-cap\">Artboards</div><div class=\"pro-list\">") + (st.artboards.map(lambda a, i: ((((((((("<button type=\"button\" class=\"pro-art" + (" on" if (i == st.activeArtboard) else "")) + "\" data-i=\"") + i) + "\">") + (a.name or "Artboard")) + " <em>") + a.w) + " x ") + a.h) + "</em></button>").join("") if st.artboards.length else "<div class=\"pro-hint\">No artboards yet. An artboard marks the part of the canvas you export.</div>")) + "</div>") + "<div class=\"pro-row\">") + selectBox("pro-preset", Object.keys(PRESETS).map(lambda k: [k, k]), "HD 1920 x 1080")) + btn("pro-addart", "plus", "Add", "Add an artboard of that size")) + "</div><div class=\"pro-btns\">") + btn("pro-artsel", "crop", "Fit to selection")) + btn("pro-artdel", "trash", "Delete")) + "</div>") + (((((((("<div class=\"pro-row\"><label class=\"pro-f\"><span>Name</span><input id=\"pro-aname\" type=\"text\" value=\"" + String(ab.name).replace(regex("\"", "g"), "&quot;")) + "\"></label></div><div class=\"pro-grid2\">") + field("X", "pro-ax", ab.x)) + field("Y", "pro-ay", ab.y)) + field("W", "pro-aw", ab.w, {"min": 1})) + field("H", "pro-ah", ab.h, {"min": 1})) + "</div>") if ab else "")) + "</div>") + "<div class=\"pro-sec\"><div class=\"pro-cap\">Export</div><div class=\"pro-row\">") + selectBox("pro-escope", [["canvas", "Whole canvas"], ["selection", "Selection"], ["artboard", "Active artboard"], ["artboards", "Every artboard"]], st.exportScope)) + selectBox("pro-efmt", [["png", "PNG"], ["svg", "SVG"], ["svgmin", "SVG (smaller)"], ["pdf", "PDF (print)"]], st.exportFormat)) + "</div>") + "<div class=\"pro-row\">") + selectBox("pro-escale", [["1", "1x"], ["2", "2x"], ["3", "3x"], ["4", "4x"]], String(st.exportScale))) + selectBox("pro-ebg", [["transparent", "Clear background"], ["white", "White"], ["color", "Color"]], st.exportBg)) + "<input id=\"pro-ebgc\" type=\"text\" class=\"pro-n\" value=\"") + st.exportBgColor) + "\" title=\"Background color\"></div>") + "<div class=\"pro-btns\">") + btn("pro-export", "export", "Export", "Make the file")) + "</div></div>"
+            h += "<div class=\"pro-sec\"><div class=\"pro-cap\">Canvas</div><div class=\"pro-row\">" + field("W", "pro-cw", CANVAS_BOUNDS.width, {"min": 100}) + field("H", "pro-ch", CANVAS_BOUNDS.height, {"min": 100}) + btn("pro-csize", "check", "Set") + "</div></div>" + "<div class=\"pro-sec\"><div class=\"pro-cap\">Artboards</div><div class=\"pro-list\">" + (st.artboards.map(lambda a, i: "<button type=\"button\" class=\"pro-art" + (" on" if i == st.activeArtboard else "") + "\" data-i=\"" + i + "\">" + (a.name or "Artboard") + " <em>" + a.w + " x " + a.h + "</em></button>").join("") if st.artboards.length else "<div class=\"pro-hint\">No artboards yet. An artboard marks the part of the canvas you export.</div>") + "</div>" + "<div class=\"pro-row\">" + selectBox("pro-preset", Object.keys(PRESETS).map(lambda k: [k, k]), "HD 1920 x 1080") + btn("pro-addart", "plus", "Add", "Add an artboard of that size") + "</div><div class=\"pro-btns\">" + btn("pro-artsel", "crop", "Fit to selection") + btn("pro-artdel", "trash", "Delete") + "</div>" + ("<div class=\"pro-row\"><label class=\"pro-f\"><span>Name</span><input id=\"pro-aname\" type=\"text\" value=\"" + String(ab.name).replace(regex(r'"', "g"), "&quot;") + "\"></label></div><div class=\"pro-grid2\">" + field("X", "pro-ax", ab.x) + field("Y", "pro-ay", ab.y) + field("W", "pro-aw", ab.w, {"min": 1}) + field("H", "pro-ah", ab.h, {"min": 1}) + "</div>" if ab else "") + "</div>" + "<div class=\"pro-sec\"><div class=\"pro-cap\">Export</div><div class=\"pro-row\">" + selectBox("pro-escope", [["canvas", "Whole canvas"], ["selection", "Selection"], ["artboard", "Active artboard"], ["artboards", "Every artboard"]], st.exportScope) + selectBox("pro-efmt", [["png", "PNG"], ["svg", "SVG"], ["svgmin", "SVG (smaller)"], ["pdf", "PDF (print)"]], st.exportFormat) + "</div>" + "<div class=\"pro-row\">" + selectBox("pro-escale", [["1", "1x"], ["2", "2x"], ["3", "3x"], ["4", "4x"]], String(st.exportScale)) + selectBox("pro-ebg", [["transparent", "Clear background"], ["white", "White"], ["color", "Color"]], st.exportBg) + "<input id=\"pro-ebgc\" type=\"text\" class=\"pro-n\" value=\"" + st.exportBgColor + "\" title=\"Background color\"></div>" + "<div class=\"pro-btns\">" + btn("pro-export", "export", "Export", "Make the file") + "</div></div>"
         body.innerHTML = h
         wireBody(body)
     def mod():
-        return "⌘" if regex("Mac|iPhone|iPad", "").test(navigator.platform) else "Ctrl+"
+        return "⌘" if regex(r"Mac|iPhone|iPad", "").test(navigator.platform) else "Ctrl+"
     def wireBody(body):
-        @arrow
-        def _cbpse1_140(id, ev, fn):
+        def on(id, ev, fn):
             n = $("#" + id, body)
             if n:
                 n.addEventListener(ev, fn)
-        on = _cbpse1_140
         click = lambda id, fn: on(id, "click", fn)
         stop = lambda e: e.stopPropagation()
-        @arrow
-        def _cbpse1_142(n):
-            @arrow
-            def _cbpse1_143(e):
+        def each_n_3(n):
+            def on_keydown_3(e):
                 stop(e)
                 if e.key == "Enter":
                     n.blur()
-            return n.addEventListener("keydown", _cbpse1_143)
-        body.querySelectorAll("input[type=number],input[type=text]").forEach(_cbpse1_142)
+            return n.addEventListener("keydown", on_keydown_3)
+        body.querySelectorAll("input[type=number],input[type=text]").forEach(each_n_3)
         ["x", "y", "w", "h"].forEach(lambda f: on("pro-" + f, "change", lambda e: P.setBox(f, e.target.value)))
         on("pro-rot", "change", lambda e: P.setBox("rotation", e.target.value))
-        @arrow
-        def _cbpse1_144(e):
+        def on_fn(e):
             st.lockRatio = e.target.checked
-        on("pro-ratio", "change", _cbpse1_144)
-        @arrow
-        def _cbpse1_145(e):
+        on("pro-ratio", "change", on_fn)
+        def on_fn_2(e):
             st.alignTo = e.target.value
-        on("pro-alignto", "change", _cbpse1_145)
+        on("pro-alignto", "change", on_fn_2)
         ["left", "center", "right", "top", "middle", "bottom"].forEach(lambda k: click("pro-al-" + k, lambda: P.align(k)))
         click("pro-dist-h", lambda: P.distribute("h"))
         click("pro-dist-v", lambda: P.distribute("v"))
@@ -1813,61 +1707,51 @@ def _cbpse1_1():
         click("pro-paste", lambda e: P.paste(e.shiftKey))
         click("pro-hide", P.toggleHide)
         click("pro-lock", P.toggleLock)
-        @arrow
-        def _cbpse1_146(e):
+        def on_fn_3(e):
             st.rulers = e.target.checked
             refresh()
-        on("pro-rulers", "change", _cbpse1_146)
-        @arrow
-        def _cbpse1_147(e):
+        on("pro-rulers", "change", on_fn_3)
+        def on_fn_4(e):
             st.showGuides = e.target.checked
             refresh()
-        on("pro-showguides", "change", _cbpse1_147)
-        @arrow
-        def _cbpse1_148(e):
+        on("pro-showguides", "change", on_fn_4)
+        def on_fn_5(e):
             st.snapGuides = e.target.checked
-        on("pro-snapguides", "change", _cbpse1_148)
-        @arrow
-        def _cbpse1_149(e):
+        on("pro-snapguides", "change", on_fn_5)
+        def on_fn_6(e):
             st.grid = e.target.checked
             refresh()
-        on("pro-grid", "change", _cbpse1_149)
-        @arrow
-        def _cbpse1_150(e):
+        on("pro-grid", "change", on_fn_6)
+        def on_fn_7(e):
             st.snapGrid = e.target.checked
-            if st.snapGrid and (not st.grid):
+            if st.snapGrid and not st.grid:
                 st.grid = True
                 refresh()
                 buildBody()
-        on("pro-snapgrid", "change", _cbpse1_150)
-        @arrow
-        def _cbpse1_151(e):
+        on("pro-snapgrid", "change", on_fn_7)
+        def on_fn_8(e):
             st.snapObjects = e.target.checked
-        on("pro-snapobj", "change", _cbpse1_151)
-        @arrow
-        def _cbpse1_152(e):
+        on("pro-snapobj", "change", on_fn_8)
+        def on_fn_9(e):
             st.gridSize = Math.max(2, num(e.target.value, 20))
             refresh()
-        on("pro-gridsize", "change", _cbpse1_152)
-        @arrow
-        def _cbpse1_153():
+        on("pro-gridsize", "change", on_fn_9)
+        def click_fn():
             ax = $("#pro-gaxis", body).value
             pos = num($("#pro-gpos", body).value, 0)
             st.guides.push({"axis": ax, "pos": pos})
             st.showGuides = True
             refresh()
-        click("pro-gadd", _cbpse1_153)
-        @arrow
-        def _cbpse1_154():
+        click("pro-gadd", click_fn)
+        def click_fn_2():
             st.guides = []
             refresh()
-        click("pro-gclear", _cbpse1_154)
+        click("pro-gclear", click_fn_2)
         click("pro-fit", P.zoomFit)
         click("pro-100", P.zoom100)
-        @arrow
-        def _cbpse1_155(e):
+        def on_fn_10(e):
             st.simplifyTol = Math.max(0.2, num(e.target.value, 2))
-        on("pro-tol", "change", _cbpse1_155)
+        on("pro-tol", "change", on_fn_10)
         click("pro-simplify", P.simplify)
         click("pro-smooth", P.smooth)
         click("pro-sharp", P.sharp)
@@ -1880,80 +1764,74 @@ def _cbpse1_1():
         click("pro-knife", P.startKnife)
         click("pro-textpath", P.textOnPath)
         click("pro-textoff", P.textOffPath)
-        @arrow
-        def _cbpse1_156(e):
+        def on_fn_11(e):
             st.offsetDist = num(e.target.value, 8)
-        on("pro-offd", "change", _cbpse1_156)
-        @arrow
-        def _cbpse1_157(e):
+        on("pro-offd", "change", on_fn_11)
+        def on_fn_12(e):
             st.offsetJoin = e.target.value
-        on("pro-offj", "change", _cbpse1_157)
+        on("pro-offj", "change", on_fn_12)
         click("pro-offset", P.offset)
         click("pro-csize", lambda: P.setCanvas($("#pro-cw", body).value, $("#pro-ch", body).value))
-        @arrow
-        def _cbpse1_159(b):
-            @arrow
-            def _cbpse1_160():
+        def each_b_2(b):
+            def on_click_2():
                 st.activeArtboard = +b.dataset.i
                 refresh()
                 buildBody()
-            return b.addEventListener("click", _cbpse1_160)
-        body.querySelectorAll(".pro-art").forEach(_cbpse1_159)
-        @arrow
-        def _cbpse1_161():
+            return b.addEventListener("click", on_click_2)
+        body.querySelectorAll(".pro-art").forEach(each_b_2)
+        def click_fn_3():
             k = $("#pro-preset", body).value
             p = PRESETS[k]
-            P.addArtboard(p[0], p[1], (k.replace(regex(" \\(.*\\)| \\d.*$", ""), "") + " ") + (st.artboards.length + 1))
+            P.addArtboard(p[0], p[1], k.replace(regex(r" \(.*\)| \d.*$", ""), "") + " " + (st.artboards.length + 1))
             buildBody()
-        click("pro-addart", _cbpse1_161)
-        @arrow
-        def _cbpse1_162():
+        click("pro-addart", click_fn_3)
+        def click_fn_4():
             P.artboardFromSelection()
             buildBody()
-        click("pro-artsel", _cbpse1_162)
-        @arrow
-        def _cbpse1_163():
+        click("pro-artsel", click_fn_4)
+        def click_fn_5():
             P.deleteArtboard()
             buildBody()
-        click("pro-artdel", _cbpse1_163)
-        js(r"""[['ax', 'x'], ['ay', 'y'], ['aw', 'w'], ['ah', 'h']].forEach(([id, k]) => on('pro-' + id, 'change', (e) => { const a = st.artboards[st.activeArtboard]; if (a) { a[k] = Math.max(k === 'w' || k === 'h' ? 1 : -1e5, num(e.target.value)); refresh(); } }));""")
-        @arrow
-        def _cbpse1_164(e):
+        click("pro-artdel", click_fn_5)
+        def each([id, k]):
+            def on_fn_14(e):
+                a = st.artboards[st.activeArtboard]
+                if a:
+                    a[k] = Math.max(1 if k == "w" or k == "h" else -1e5, num(e.target.value))
+                    refresh()
+            return on("pro-" + id, "change", on_fn_14)
+        [["ax", "x"], ["ay", "y"], ["aw", "w"], ["ah", "h"]].forEach(each)
+        def on_fn_15(e):
             a = st.artboards[st.activeArtboard]
             if a:
                 a.name = e.target.value or "Artboard"
                 refresh()
                 buildBody()
-        on("pro-aname", "change", _cbpse1_164)
-        @arrow
-        def _cbpse1_165(e):
+        on("pro-aname", "change", on_fn_15)
+        def on_fn_16(e):
             st.exportScope = e.target.value
-        on("pro-escope", "change", _cbpse1_165)
-        @arrow
-        def _cbpse1_166(e):
+        on("pro-escope", "change", on_fn_16)
+        def on_fn_17(e):
             st.exportFormat = e.target.value
-        on("pro-efmt", "change", _cbpse1_166)
-        @arrow
-        def _cbpse1_167(e):
+        on("pro-efmt", "change", on_fn_17)
+        def on_fn_18(e):
             st.exportScale = num(e.target.value, 1)
-        on("pro-escale", "change", _cbpse1_167)
-        @arrow
-        def _cbpse1_168(e):
+        on("pro-escale", "change", on_fn_18)
+        def on_fn_19(e):
             st.exportBg = e.target.value
-        on("pro-ebg", "change", _cbpse1_168)
-        @arrow
-        def _cbpse1_169(e):
+        on("pro-ebg", "change", on_fn_19)
+        def on_fn_20(e):
             st.exportBgColor = e.target.value or "#ffffff"
             st.exportBg = "color"
-        on("pro-ebgc", "change", _cbpse1_169)
+        on("pro-ebgc", "change", on_fn_20)
         click("pro-export", P.exportNow)
     def syncPanel():
-        if (not win) or (win.style.display == "none"):
+        if not win or win.style.display == "none":
             return
         # only the numbers that follow the selection are refreshed, so typing is never interrupted
-        if ((st.tab == "arrange") and document.activeElement) and (not win.contains(document.activeElement)):
+        if st.tab == "arrange" and document.activeElement and not win.contains(document.activeElement):
             buildBody()
-        elif ((st.tab == "pages") or (st.tab == "path")) or (st.tab == "view"):
+        elif st.tab == "pages" or st.tab == "path" or st.tab == "view":
             # these do not depend on the selection
             pass
     def refresh():
@@ -1964,22 +1842,22 @@ def _cbpse1_1():
         except Exception as e:
             console.error(e)
     P.refresh = refresh
-    def _cbpse1_170(force):
+    def fn_force(force):
         if not win:
             buildWindow()
-        show = (win.style.display == "none") if (force == undefined) else (not (not force))
+        show = win.style.display == "none" if force == undefined else not not force
         win.style.display = "" if show else "none"
         if show:
             buildBody()
         document.querySelectorAll("[data-pro-toggle]").forEach(lambda b: b.classList.toggle("active", show))
-    P.toggle = _cbpse1_170
-    def _cbpse1_171(t):
+    P.toggle = fn_force
+    def fn_t(t):
         st.tab = t
         if not win:
             buildWindow()
         P.toggle(True)
         buildBody()
-    P.openTab = _cbpse1_171
+    P.openTab = fn_t
     # ================= keyboard =================
     TOOL_KEYS = {"v": "select", "a": "node", "p": "bezier", "t": "text", "r": "rect", "o": "ellipse", "c": "circle", "l": "line", "y": "polygon", "g": "gradient", "e": "eraser", "i": "eyedropper", "z": "zoom"}
     SHORTCUTS = [["Tools", [["V", "Select"], ["A", "Edit nodes"], ["P", "Pen"], ["T", "Text"], ["R", "Rectangle"], ["O", "Ellipse"], ["C", "Circle"], ["L", "Line"], ["Y", "Polygon or star"], ["G", "Gradient (drag its handles; Shift snaps)"], ["E", "Eraser"], ["I", "Eyedropper"], ["Z", "Zoom"]]], ["Edit", [["⌘ Z / ⇧⌘ Z", "Undo and redo"], ["⌘ C / ⌘ X / ⌘ V", "Copy, cut, paste"], ["⇧⌘ V", "Paste in place"], ["⌘ D", "Duplicate"], ["⌘ A", "Select all"], ["Delete", "Delete"], ["Arrows", "Nudge 1 px (Shift: 10 px)"], ["Esc", "Close menus"]]], ["Arrange", [["⌘ ]  /  ⌘ [", "Forward and backward"], ["⇧⌘ ]  /  ⇧⌘ [", "To front and to back"], ["⇧⌘ H", "Hide the selection"], ["⇧⌘ L", "Lock the selection"], ["⌥⌘ H", "Show everything"]]], ["View", [["⌘ '", "Show or hide the grid"], ["⇧⌘ R", "Show or hide the rulers"], ["⇧⌘ 9", "Fit everything on screen"], ["⇧⌘ 1", "Zoom to 100%"], ["Hold ⌘", "Move without snapping"]]], ["Boolean and path", [["⌘ +", "Union"], ["⌘ −", "Subtract"], ["⇧⌘ I / X", "Intersect, exclude"], ["⇧⌘ M / C", "Clip, mask"], ["⇧⌘ P", "Convert to path"], ["⇧⌘ O", "Outline stroke"], ["⇧⌘ S", "Simplify path"], ["⇧⌘ J", "Join two paths"], ["⇧⌘ K", "Knife"]]], ["Pro panel", [["⌥ P", "Open or close the Pro tools"], ["?", "This list"]]]]
@@ -1990,28 +1868,26 @@ def _cbpse1_1():
             return
         o = el("div")
         o.id = "pro-keys"
-        m = regex("Mac|iPhone|iPad", "").test(navigator.platform)
-        fix = lambda s: s if m else s.replace(regex("⇧⌘ ?", "g"), "Ctrl+Shift+").replace(regex("⌥⌘ ?", "g"), "Ctrl+Alt+").replace(regex("⌘ ?", "g"), "Ctrl+").replace(regex("⌥ ?", "g"), "Alt+")
-        o.innerHTML = ("<div class=\"pro-keys-box\"><div class=\"pro-keys-h\"><b>Keyboard shortcuts</b><button type=\"button\" id=\"pro-keys-x\">✕</button></div><div class=\"pro-keys-grid\">" + SHORTCUTS.map(lambda s: ((("<div><h4>" + s[0]) + "</h4>") + s[1].map(lambda r: ((("<p><kbd>" + fix(r[0])) + "</kbd><span>") + r[1]) + "</span></p>").join("")) + "</div>").join("")) + "</div></div>"
+        m = regex(r"Mac|iPhone|iPad", "").test(navigator.platform)
+        fix = lambda s: s if m else s.replace(regex(r"⇧⌘ ?", "g"), "Ctrl+Shift+").replace(regex(r"⌥⌘ ?", "g"), "Ctrl+Alt+").replace(regex(r"⌘ ?", "g"), "Ctrl+").replace(regex(r"⌥ ?", "g"), "Alt+")
+        o.innerHTML = "<div class=\"pro-keys-box\"><div class=\"pro-keys-h\"><b>Keyboard shortcuts</b><button type=\"button\" id=\"pro-keys-x\">✕</button></div><div class=\"pro-keys-grid\">" + SHORTCUTS.map(lambda s: "<div><h4>" + s[0] + "</h4>" + s[1].map(lambda r: "<p><kbd>" + fix(r[0]) + "</kbd><span>" + r[1] + "</span></p>").join("") + "</div>").join("") + "</div></div>"
         document.body.appendChild(o)
-        @arrow
-        def _cbpse1_172(e):
-            if (e.target == o) or (e.target.id == "pro-keys-x"):
+        def on_click_3(e):
+            if e.target == o or e.target.id == "pro-keys-x":
                 o.remove()
-        o.addEventListener("click", _cbpse1_172)
+        o.addEventListener("click", on_click_3)
     P.shortcuts = showShortcuts
     def installKeys():
-        @arrow
-        def _cbpse1_173(e):
+        def on_keydown_4(e):
             t = e.target
             tag = t and t.tagName
-            typing = (((tag == "TEXTAREA") or (t and t.isContentEditable)) or (tag == "SELECT")) or ((tag == "INPUT") and regex("^(text|number|search|password|url|email|tel)$", "").test(String(t.type or "").toLowerCase()))
+            typing = tag == "TEXTAREA" or t and t.isContentEditable or tag == "SELECT" or tag == "INPUT" and regex(r"^(text|number|search|password|url|email|tel)$", "").test(String(t.type or "").toLowerCase())
             if typing:
                 return
             meta = e.metaKey or e.ctrlKey
             k = (e.key or "").toLowerCase()
             code = e.code
-            if ((e.key == "?") or (((e.code == "Slash") and e.shiftKey) and (not meta))) or ((e.key == "/") and meta):
+            if e.key == "?" or e.code == "Slash" and e.shiftKey and not meta or e.key == "/" and meta:
                 e.preventDefault()
                 showShortcuts()
                 return
@@ -2020,11 +1896,11 @@ def _cbpse1_1():
                 if o:
                     o.remove()
                 return
-            if (e.altKey and (not meta)) and (code == "KeyP"):
+            if e.altKey and not meta and code == "KeyP":
                 e.preventDefault()
                 P.toggle()
                 return
-            if (meta and (not e.shiftKey)) and (not e.altKey):
+            if meta and not e.shiftKey and not e.altKey:
                 if k == "c":
                     e.preventDefault()
                     P.copy(False)
@@ -2096,48 +1972,46 @@ def _cbpse1_1():
                     e.preventDefault()
                     P.startKnife()
                     return
-                if (code == "Digit9") or (k == "("):
+                if code == "Digit9" or k == "(":
                     e.preventDefault()
                     P.zoomFit()
                     return
-                if (code == "Digit1") or (k == "!"):
+                if code == "Digit1" or k == "!":
                     e.preventDefault()
                     P.zoom100()
                     return
-            if (meta and e.altKey) and (k == "h"):
+            if meta and e.altKey and k == "h":
                 e.preventDefault()
                 P.showAll()
                 return
-            if (((((not meta) and (not e.altKey)) and (not e.shiftKey)) and TOOL_KEYS[k]) and document.getElementById("btn-" + TOOL_KEYS[k])) or ((((not meta) and (not e.altKey)) and (not e.shiftKey)) and (k == "v")):
+            if not meta and not e.altKey and not e.shiftKey and TOOL_KEYS[k] and document.getElementById("btn-" + TOOL_KEYS[k]) or not meta and not e.altKey and not e.shiftKey and k == "v":
                 const tool = TOOL_KEYS[k]
-                if tool and ((typeof(setTool)) == "function"):
+                if tool and typeof(setTool) == "function":
                     e.preventDefault()
                     setTool(tool)
-        document.addEventListener("keydown", _cbpse1_173)
+        document.addEventListener("keydown", on_keydown_4)
     # ================= start =================
     def addEntryPoints():
         # classic layout: a button in the toolbar next to Filters; Nova: the dock calls inkpathPro.toggle()
         wrap = $("#fx-btn") and $("#fx-btn").parentElement
-        if wrap and (not $("#pro-btn")):
+        if wrap and not $("#pro-btn"):
             const w = el("div", "ops-wrap")
             const b = el("button", "action-btn", "Pro ▾")
             b.id = "pro-btn"
             b.setAttribute("data-pro-toggle", "")
             b.title = "Rulers, guides, align, path tools, artboards and export (Alt+P)"
-            @arrow
-            def _cbpse1_174(e):
+            def fn_e_8(e):
                 e.stopPropagation()
                 P.toggle()
-            b.onclick = _cbpse1_174
+            b.onclick = fn_e_8
             w.appendChild(b)
             wrap.parentElement.insertBefore(w, wrap.nextSibling)
             const k = el("button", "action-btn", "?")
             k.title = "Keyboard shortcuts"
-            @arrow
-            def _cbpse1_175(e):
+            def fn_e_9(e):
                 e.stopPropagation()
                 showShortcuts()
-            k.onclick = _cbpse1_175
+            k.onclick = fn_e_9
             w.appendChild(k)
     def init():
         try:
@@ -2162,4 +2036,4 @@ def _cbpse1_1():
         document.addEventListener("DOMContentLoaded", init)
     else:
         init()
-_cbpse1_1()
+fn_pse1()

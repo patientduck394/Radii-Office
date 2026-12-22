@@ -2,7 +2,7 @@
 # ========================================================
 # WRITEOUT SETTINGS — effects and restore options
 # ========================================================
-js("'use strict'")
+use strict
 # Floating background spheres on/off (persists bitbook_hide_ambient)!
 AMBIENT_HIDE_KEY = "bitbook_hide_ambient"
 def ambientHidden():
@@ -17,14 +17,14 @@ def setAmbientHidden(on):
         pass
     try:
         if document.body:
-            document.body.classList.toggle("hide-ambient", not (not on))
+            document.body.classList.toggle("hide-ambient", not not on)
     except Exception as e:
         pass
     if not on:
         # Re-showing with zero spheres left: ask the app to respawn them!
         try:
             var dots = document.querySelectorAll(".ambient-droplet") if document.querySelectorAll else []
-            if (not dots.length) and window.initializeAmbientDroplets:
+            if not dots.length and window.initializeAmbientDroplets:
                 window.initializeAmbientDroplets()
         except Exception as e:
             pass
@@ -110,7 +110,7 @@ def setFavSync(key, on):
     except Exception as e:
         pass
     # Turning Receive on brings in the Gallery stars you already have!
-    if (on and (key == FAV_RECEIVE_KEY)) and ((typeof(window.csfOnFavSettings)) == "function"):
+    if on and key == FAV_RECEIVE_KEY and typeof(window.csfOnFavSettings) == "function":
         try:
             window.csfOnFavSettings()
         except Exception as e:
@@ -136,17 +136,17 @@ def aeroUiMode():
         v = localStorage.getItem(AERO_UI_KEY) or ""
     except Exception as e:
         pass
-    def _cbsigg_1(m):
+    def any_m(m):
         return m.id == v
-    return v if AERO_UI_MODES.some(_cbsigg_1) else ""
+    return v if AERO_UI_MODES.some(any_m) else ""
 def applyAeroUi(mode):
     b = document.body
     if not b:
         return
-    def _cbsigg_2(id):
+    def each_id(id):
         b.classList.remove("aero-ui-" + id)
-    ["chrome", "liquid", "pocket", "toolbar"].forEach(_cbsigg_2)
-    b.classList.toggle("aero-ui", not (not mode))
+    ["chrome", "liquid", "pocket", "toolbar"].forEach(each_id)
+    b.classList.toggle("aero-ui", not not mode)
     if mode:
         b.classList.add("aero-ui-" + mode)
     # Follow Bitbook's own UI color (the theme-color), so the skin matches the app!
@@ -172,12 +172,12 @@ def renderAeroUi():
         return
     cur = aeroUiMode()
     box.innerHTML = ""
-    def _cbsigg_3(m):
+    def each_m(m):
         btn = document.createElement("button")
         btn.type = "button"
-        btn.className = "settings-aero-opt" + (" active" if (m.id == cur) else "")
+        btn.className = "settings-aero-opt" + (" active" if m.id == cur else "")
         btn.setAttribute("role", "radio")
-        btn.setAttribute("aria-checked", "true" if (m.id == cur) else "false")
+        btn.setAttribute("aria-checked", "true" if m.id == cur else "false")
         btn.setAttribute("data-aero-ui", m.id)
         chip = document.createElement("span")
         chip.className = m.preview or "settings-aero-off"
@@ -187,14 +187,14 @@ def renderAeroUi():
         nm.textContent = m.name
         btn.appendChild(chip)
         btn.appendChild(nm)
-        def _cbsigg_4():
+        def on_click():
             setAeroUi(m.id)
-        btn.addEventListener("click", _cbsigg_4)
+        btn.addEventListener("click", on_click)
         box.appendChild(btn)
-    AERO_UI_MODES.forEach(_cbsigg_3)
+    AERO_UI_MODES.forEach(each_m)
 # Apply right away (this script loads at the end of <body>), so there's no flash!
 applyAeroUi(aeroUiMode())
-def _cbsigg_5():
+def on_domcontentloaded():
     renderAeroUi()
     renderAmbientToggle()
     renderRestoreToggle()
@@ -202,54 +202,54 @@ def _cbsigg_5():
     renderLoadInfoToggle()
     renderClearInfoToggle()
     renderFavToggles()
-    def _cbsigg_6(pair):
+    def each_pair(pair):
         fBox = document.getElementById(pair[0])
-        if (not fBox) or fBox._bitbookFavWired:
+        if not fBox or fBox._bitbookFavWired:
             return
         fBox._bitbookFavWired = True
-        def _cbsigg_7(e):
-            setFavSync(pair[1], not (not (e.target.checked if (e and e.target) else fBox.checked)))
-        fBox.addEventListener("change", _cbsigg_7)
-    [["settings-fav-send", FAV_SEND_KEY], ["settings-fav-receive", FAV_RECEIVE_KEY]].forEach(_cbsigg_6)
+        def on_change(e):
+            setFavSync(pair[1], not not (e.target.checked if e and e.target else fBox.checked))
+        fBox.addEventListener("change", on_change)
+    [["settings-fav-send", FAV_SEND_KEY], ["settings-fav-receive", FAV_RECEIVE_KEY]].forEach(each_pair)
     rBox = document.getElementById("settings-restore-docs")
-    if rBox and (not rBox._writeoutRestoreWired):
+    if rBox and not rBox._writeoutRestoreWired:
         rBox._writeoutRestoreWired = True
-        def _cbsigg_8(e):
-            on = not (not (e.target.checked if (e and e.target) else rBox.checked))
+        def on_change_2(e):
+            on = not not (e.target.checked if e and e.target else rBox.checked)
             setRestoreDocs(on)
-        rBox.addEventListener("change", _cbsigg_8)
+        rBox.addEventListener("change", on_change_2)
     iBox = document.getElementById("settings-save-note-info")
-    if iBox and (not iBox._bitbookInfoWired):
+    if iBox and not iBox._bitbookInfoWired:
         iBox._bitbookInfoWired = True
-        def _cbsigg_9(e):
-            on = not (not (e.target.checked if (e and e.target) else iBox.checked))
+        def on_change_3(e):
+            on = not not (e.target.checked if e and e.target else iBox.checked)
             setSaveNoteInfo(on)
-        iBox.addEventListener("change", _cbsigg_9)
+        iBox.addEventListener("change", on_change_3)
     lBox = document.getElementById("settings-load-note-info")
-    if lBox and (not lBox._bitbookLoadWired):
+    if lBox and not lBox._bitbookLoadWired:
         lBox._bitbookLoadWired = True
-        def _cbsigg_10(e):
-            on = not (not (e.target.checked if (e and e.target) else lBox.checked))
+        def on_change_4(e):
+            on = not not (e.target.checked if e and e.target else lBox.checked)
             setLoadNoteInfo(on)
-        lBox.addEventListener("change", _cbsigg_10)
+        lBox.addEventListener("change", on_change_4)
     cBox = document.getElementById("settings-clear-note-info")
-    if cBox and (not cBox._bitbookClearWired):
+    if cBox and not cBox._bitbookClearWired:
         cBox._bitbookClearWired = True
-        def _cbsigg_11(e):
-            on = not (not (e.target.checked if (e and e.target) else cBox.checked))
+        def on_change_5(e):
+            on = not not (e.target.checked if e and e.target else cBox.checked)
             setClearNoteInfo(on)
-        cBox.addEventListener("change", _cbsigg_11)
+        cBox.addEventListener("change", on_change_5)
     box = document.getElementById("settings-hide-ambient")
-    if box and (not box._writeoutAmbientWired):
+    if box and not box._writeoutAmbientWired:
         box._writeoutAmbientWired = True
-        def _cbsigg_12(e):
-            on = not (not (e.target.checked if (e and e.target) else box.checked))
+        def on_change_6(e):
+            on = not not (e.target.checked if e and e.target else box.checked)
             setAmbientHidden(on)
-        box.addEventListener("change", _cbsigg_12)
+        box.addEventListener("change", on_change_6)
     # Re-render every open
     sBtn = document.getElementById("settings-trigger-btn")
     if sBtn:
-        def _cbsigg_13():
+        def on_click_2():
             renderAeroUi()
             renderAmbientToggle()
             renderRestoreToggle()
@@ -257,8 +257,8 @@ def _cbsigg_5():
             renderLoadInfoToggle()
             renderClearInfoToggle()
             renderFavToggles()
-        sBtn.addEventListener("click", _cbsigg_13)
-document.addEventListener("DOMContentLoaded", _cbsigg_5)
-def _cbsigg_14():
+        sBtn.addEventListener("click", on_click_2)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded)
+def fn():
     pass
-window.WriteoutSettings = {"refresh": _cbsigg_14, "aeroUiMode": aeroUiMode, "setAeroUi": setAeroUi, "ambientHidden": ambientHidden, "setAmbientHidden": setAmbientHidden, "restoreDocs": restoreDocs, "setRestoreDocs": setRestoreDocs, "saveNoteInfo": saveNoteInfo, "setSaveNoteInfo": setSaveNoteInfo, "loadNoteInfo": loadNoteInfo, "setLoadNoteInfo": setLoadNoteInfo, "clearNoteInfo": clearNoteInfo, "setClearNoteInfo": setClearNoteInfo}
+window.WriteoutSettings = {"refresh": fn, "aeroUiMode": aeroUiMode, "setAeroUi": setAeroUi, "ambientHidden": ambientHidden, "setAmbientHidden": setAmbientHidden, "restoreDocs": restoreDocs, "setRestoreDocs": setRestoreDocs, "saveNoteInfo": saveNoteInfo, "setSaveNoteInfo": setSaveNoteInfo, "loadNoteInfo": loadNoteInfo, "setLoadNoteInfo": setLoadNoteInfo, "clearNoteInfo": clearNoteInfo, "setClearNoteInfo": setClearNoteInfo}

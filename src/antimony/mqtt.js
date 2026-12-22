@@ -53,7 +53,7 @@ export function buildConnect(opts) {
 }
 export function buildSubscribe(packetId, topics) {
   let parts, body;
-  parts = [new Uint8Array([(((packetId >> 8)) & 0xff), (packetId & 0xff)])];
+  parts = [new Uint8Array([((packetId >> 8) & 0xff), (packetId & 0xff)])];
   for (let t of topics) {
     parts.push(encodeString(t));
     parts.push(new Uint8Array([0]));
@@ -73,7 +73,7 @@ export function buildPing() {
 }
 export function buildUnsubscribe(packetId, topics) {
   let parts, body;
-  parts = [new Uint8Array([(((packetId >> 8)) & 0xff), (packetId & 0xff)])];
+  parts = [new Uint8Array([((packetId >> 8) & 0xff), (packetId & 0xff)])];
   for (let t of topics) {
     parts.push(encodeString(t));
   }
@@ -85,7 +85,7 @@ export function parsePackets(buf) {
   packets = [];
   o = 0;
   while (o < buf.length) {
-    if (((o + 2)) > buf.length) {
+    if ((o + 2) > buf.length) {
       break;
     }
     const header = buf[o];
@@ -94,7 +94,7 @@ export function parsePackets(buf) {
     let i = 1;
     let b = 0;
     do {
-      if (((o + i)) >= buf.length) {
+      if ((o + i) >= buf.length) {
         return {packets: packets, rest: buf.slice(o)};
       }
       b = buf[(o + i)];
@@ -104,24 +104,24 @@ export function parsePackets(buf) {
       if (i > 5) {
         return {packets: packets, rest: buf.slice(o)};
       }
-    } while (((b & 128)) !== 0);
-    if (((((o + i)) + len)) > buf.length) {
+    } while ((b & 128) !== 0);
+    if (((o + i) + len) > buf.length) {
       return {packets: packets, rest: buf.slice(o)};
     }
-    packets.push({header: header, body: buf.slice((o + i), (((o + i)) + len))});
-    o = ((o + i)) + len;
+    packets.push({header: header, body: buf.slice((o + i), ((o + i) + len))});
+    o = (o + i) + len;
   }
   return {packets: packets, rest: buf.slice(o)};
 }
 export function parsePublish(packet) {
   let body, qos, tlen, topic, o, payload;
   body = packet.body;
-  qos = ((packet.header >> 1)) & 0x03;
+  qos = (packet.header >> 1) & 0x03;
   if (body.length < 2) {
     return null;
   }
-  tlen = ((body[0] << 8)) | body[1];
-  if (body.length < ((2 + tlen))) {
+  tlen = (body[0] << 8) | body[1];
+  if (body.length < (2 + tlen)) {
     return null;
   }
   topic = new TextDecoder().decode(body.slice(2, (2 + tlen)));
@@ -148,17 +148,17 @@ export class MiniMqtt {
   }
   connect() {
     let WS;
-    WS = ((((typeof WebSocket)) !== "undefined")) ? WebSocket : null;
+    WS = ((typeof WebSocket) !== "undefined") ? WebSocket : null;
     if (!WS) {
       throw new Error("No WebSocket here!");
     }
     this.ws = new WS(this.url, "mqtt");
     this.ws.binaryType = "arraybuffer";
-    const _cbswm6_1 = () => {
-      this.ws.send(buildConnect({clientId: (this.opts.clientId || (("mini_" + Math.random().toString(36).slice(2, 14)))), keepalive: (this.opts.keepalive || 60), will: this.opts.will}));
+    const fn = () => {
+      this.ws.send(buildConnect({clientId: (this.opts.clientId || ("mini_" + Math.random().toString(36).slice(2, 14))), keepalive: (this.opts.keepalive || 60), will: this.opts.will}));
     };
-    this.ws.onopen = _cbswm6_1;
-    const _cbswm6_2 = (e) => {
+    this.ws.onopen = fn;
+    const fn_e = (e) => {
       let chunk, joined;
       chunk = new Uint8Array(e.data);
       joined = new Uint8Array((this.buf.length + chunk.length));
@@ -170,31 +170,31 @@ export class MiniMqtt {
         this.handle(p);
       }
     };
-    this.ws.onmessage = _cbswm6_2;
-    const _cbswm6_3 = (e) => {
+    this.ws.onmessage = fn_e;
+    const fn_e_2 = (e) => {
       this.connected = false;
       clearInterval(this.pingTimer);
       if (this.onclose) {
         this.onclose(e);
       }
     };
-    this.ws.onclose = _cbswm6_3;
-    const _cbswm6_4 = (e) => {
+    this.ws.onclose = fn_e_2;
+    const fn_e_3 = (e) => {
       if (this.onerror) {
         this.onerror(e);
       }
     };
-    this.ws.onerror = _cbswm6_4;
+    this.ws.onerror = fn_e_3;
   }
   handle(p) {
     let type;
     type = p.header >> 4;
     if (type === 2) {
-      const ok = ((p.body.length >= 2)) && ((p.body[1] === 0));
+      const ok = (p.body.length >= 2) && (p.body[1] === 0);
       if (ok) {
         this.connected = true;
         clearInterval(this.pingTimer);
-        const _cbswm6_5 = () => {
+        const every = () => {
           try {
             this.ws.send(buildPing());
           } catch (__e1) {
@@ -203,7 +203,7 @@ export class MiniMqtt {
             }
           }
         };
-        this.pingTimer = setInterval(_cbswm6_5, 25000);
+        this.pingTimer = setInterval(every, 25000);
         if (this.onopen) {
           this.onopen();
         }
@@ -218,15 +218,17 @@ export class MiniMqtt {
     }
   }
   subscribe(topics) {
-    const id = (this.packetId++ % 60000) + 1;
+    let id;
+    id = (((this.packetId++)) % 60000) + 1;
     this.ws.send(buildSubscribe(id, (Array.isArray(topics) ? topics : [topics])));
   }
   unsubscribe(topics) {
-    const id = (this.packetId++ % 60000) + 1;
+    let id;
+    id = (((this.packetId++)) % 60000) + 1;
     this.ws.send(buildUnsubscribe(id, (Array.isArray(topics) ? topics : [topics])));
   }
   publish(topic, payload, retain) {
-    this.ws.send(buildPublish(topic, payload, (!((!retain)))));
+    this.ws.send(buildPublish(topic, payload, (!(!retain))));
   }
   close() {
     clearInterval(this.pingTimer);

@@ -23,7 +23,7 @@
     }
     try {
       if (document.body) {
-        document.body.classList.toggle("hide-ambient", (!((!on))));
+        document.body.classList.toggle("hide-ambient", (!(!on)));
       }
     } catch (__e3) {
       {
@@ -33,7 +33,7 @@
     if (!on) {
       try {
         var dots = document.querySelectorAll ? document.querySelectorAll(".ambient-droplet") : [];
-        if (((!dots.length)) && window.initializeAmbientDroplets) {
+        if ((!dots.length) && window.initializeAmbientDroplets) {
           window.initializeAmbientDroplets();
         }
       } catch (__e4) {
@@ -175,7 +175,7 @@
         const e = __e14;
       }
     }
-    if (((on && ((key === FAV_RECEIVE_KEY)))) && ((((typeof window.csfOnFavSettings)) === "function"))) {
+    if ((on && (key === FAV_RECEIVE_KEY)) && ((typeof window.csfOnFavSettings) === "function")) {
       try {
         window.csfOnFavSettings();
       } catch (__e15) {
@@ -216,10 +216,10 @@
         const e = __e16;
       }
     }
-    function _cbsigg_1(m) {
+    function any_m(m) {
       return m.id === v;
     }
-    return AERO_UI_MODES.some(_cbsigg_1) ? v : "";
+    return AERO_UI_MODES.some(any_m) ? v : "";
   }
   function applyAeroUi(mode) {
     let b;
@@ -227,11 +227,11 @@
     if (!b) {
       return;
     }
-    function _cbsigg_2(id) {
+    function each_id(id) {
       b.classList.remove(("aero-ui-" + id));
     }
-    ["chrome", "liquid", "pocket", "toolbar"].forEach(_cbsigg_2);
-    b.classList.toggle("aero-ui", (!((!mode))));
+    ["chrome", "liquid", "pocket", "toolbar"].forEach(each_id);
+    b.classList.toggle("aero-ui", (!(!mode)));
     if (mode) {
       b.classList.add(("aero-ui-" + mode));
     }
@@ -268,13 +268,13 @@
     }
     cur = aeroUiMode();
     box.innerHTML = "";
-    function _cbsigg_3(m) {
+    function each_m(m) {
       let btn, chip, nm;
       btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "settings-aero-opt" + ((((m.id === cur)) ? " active" : ""));
+      btn.className = "settings-aero-opt" + (((m.id === cur) ? " active" : ""));
       btn.setAttribute("role", "radio");
-      btn.setAttribute("aria-checked", (((m.id === cur)) ? "true" : "false"));
+      btn.setAttribute("aria-checked", ((m.id === cur) ? "true" : "false"));
       btn.setAttribute("data-aero-ui", m.id);
       chip = document.createElement("span");
       chip.className = m.preview || "settings-aero-off";
@@ -284,16 +284,16 @@
       nm.textContent = m.name;
       btn.appendChild(chip);
       btn.appendChild(nm);
-      function _cbsigg_4() {
+      function on_click() {
         setAeroUi(m.id);
       }
-      btn.addEventListener("click", _cbsigg_4);
+      btn.addEventListener("click", on_click);
       box.appendChild(btn);
     }
-    AERO_UI_MODES.forEach(_cbsigg_3);
+    AERO_UI_MODES.forEach(each_m);
   }
   applyAeroUi(aeroUiMode());
-  function _cbsigg_5() {
+  function on_domcontentloaded() {
     let rBox, iBox, lBox, cBox, box, sBtn;
     renderAeroUi();
     renderAmbientToggle();
@@ -302,72 +302,72 @@
     renderLoadInfoToggle();
     renderClearInfoToggle();
     renderFavToggles();
-    function _cbsigg_6(pair) {
+    function each_pair(pair) {
       let fBox;
       fBox = document.getElementById(pair[0]);
-      if (((!fBox)) || fBox._bitbookFavWired) {
+      if ((!fBox) || fBox._bitbookFavWired) {
         return;
       }
       fBox._bitbookFavWired = true;
-      function _cbsigg_7(e) {
-        setFavSync(pair[1], (!((!((((e && e.target)) ? e.target.checked : fBox.checked))))));
+      function on_change(e) {
+        setFavSync(pair[1], (!(!(((e && e.target) ? e.target.checked : fBox.checked)))));
       }
-      fBox.addEventListener("change", _cbsigg_7);
+      fBox.addEventListener("change", on_change);
     }
-    [["settings-fav-send", FAV_SEND_KEY], ["settings-fav-receive", FAV_RECEIVE_KEY]].forEach(_cbsigg_6);
+    [["settings-fav-send", FAV_SEND_KEY], ["settings-fav-receive", FAV_RECEIVE_KEY]].forEach(each_pair);
     rBox = document.getElementById("settings-restore-docs");
-    if (rBox && ((!rBox._writeoutRestoreWired))) {
+    if (rBox && (!rBox._writeoutRestoreWired)) {
       rBox._writeoutRestoreWired = true;
-      function _cbsigg_8(e) {
+      function on_change_2(e) {
         let on;
-        on = !((!((((e && e.target)) ? e.target.checked : rBox.checked))));
+        on = !(!(((e && e.target) ? e.target.checked : rBox.checked)));
         setRestoreDocs(on);
       }
-      rBox.addEventListener("change", _cbsigg_8);
+      rBox.addEventListener("change", on_change_2);
     }
     iBox = document.getElementById("settings-save-note-info");
-    if (iBox && ((!iBox._bitbookInfoWired))) {
+    if (iBox && (!iBox._bitbookInfoWired)) {
       iBox._bitbookInfoWired = true;
-      function _cbsigg_9(e) {
+      function on_change_3(e) {
         let on;
-        on = !((!((((e && e.target)) ? e.target.checked : iBox.checked))));
+        on = !(!(((e && e.target) ? e.target.checked : iBox.checked)));
         setSaveNoteInfo(on);
       }
-      iBox.addEventListener("change", _cbsigg_9);
+      iBox.addEventListener("change", on_change_3);
     }
     lBox = document.getElementById("settings-load-note-info");
-    if (lBox && ((!lBox._bitbookLoadWired))) {
+    if (lBox && (!lBox._bitbookLoadWired)) {
       lBox._bitbookLoadWired = true;
-      function _cbsigg_10(e) {
+      function on_change_4(e) {
         let on;
-        on = !((!((((e && e.target)) ? e.target.checked : lBox.checked))));
+        on = !(!(((e && e.target) ? e.target.checked : lBox.checked)));
         setLoadNoteInfo(on);
       }
-      lBox.addEventListener("change", _cbsigg_10);
+      lBox.addEventListener("change", on_change_4);
     }
     cBox = document.getElementById("settings-clear-note-info");
-    if (cBox && ((!cBox._bitbookClearWired))) {
+    if (cBox && (!cBox._bitbookClearWired)) {
       cBox._bitbookClearWired = true;
-      function _cbsigg_11(e) {
+      function on_change_5(e) {
         let on;
-        on = !((!((((e && e.target)) ? e.target.checked : cBox.checked))));
+        on = !(!(((e && e.target) ? e.target.checked : cBox.checked)));
         setClearNoteInfo(on);
       }
-      cBox.addEventListener("change", _cbsigg_11);
+      cBox.addEventListener("change", on_change_5);
     }
     box = document.getElementById("settings-hide-ambient");
-    if (box && ((!box._writeoutAmbientWired))) {
+    if (box && (!box._writeoutAmbientWired)) {
       box._writeoutAmbientWired = true;
-      function _cbsigg_12(e) {
+      function on_change_6(e) {
         let on;
-        on = !((!((((e && e.target)) ? e.target.checked : box.checked))));
+        on = !(!(((e && e.target) ? e.target.checked : box.checked)));
         setAmbientHidden(on);
       }
-      box.addEventListener("change", _cbsigg_12);
+      box.addEventListener("change", on_change_6);
     }
     sBtn = document.getElementById("settings-trigger-btn");
     if (sBtn) {
-      function _cbsigg_13() {
+      function on_click_2() {
         renderAeroUi();
         renderAmbientToggle();
         renderRestoreToggle();
@@ -376,11 +376,11 @@
         renderClearInfoToggle();
         renderFavToggles();
       }
-      sBtn.addEventListener("click", _cbsigg_13);
+      sBtn.addEventListener("click", on_click_2);
     }
   }
-  document.addEventListener("DOMContentLoaded", _cbsigg_5);
-  function _cbsigg_14() {
+  document.addEventListener("DOMContentLoaded", on_domcontentloaded);
+  function fn() {
   }
-  window.WriteoutSettings = {refresh: _cbsigg_14, aeroUiMode: aeroUiMode, setAeroUi: setAeroUi, ambientHidden: ambientHidden, setAmbientHidden: setAmbientHidden, restoreDocs: restoreDocs, setRestoreDocs: setRestoreDocs, saveNoteInfo: saveNoteInfo, setSaveNoteInfo: setSaveNoteInfo, loadNoteInfo: loadNoteInfo, setLoadNoteInfo: setLoadNoteInfo, clearNoteInfo: clearNoteInfo, setClearNoteInfo: setClearNoteInfo};
+  window.WriteoutSettings = {refresh: fn, aeroUiMode: aeroUiMode, setAeroUi: setAeroUi, ambientHidden: ambientHidden, setAmbientHidden: setAmbientHidden, restoreDocs: restoreDocs, setRestoreDocs: setRestoreDocs, saveNoteInfo: saveNoteInfo, setSaveNoteInfo: setSaveNoteInfo, loadNoteInfo: loadNoteInfo, setLoadNoteInfo: setLoadNoteInfo, clearNoteInfo: clearNoteInfo, setClearNoteInfo: setClearNoteInfo};
 })();

@@ -3,14 +3,14 @@
 # live: every event and every card is its own unit, and the card order inside each column is
 # merged so two people adding cards at once both keep theirs!
 # Comments ride on events and cards, and teammates show as colored dots beside the month title!
-js("'use strict'")
+use strict
 app = window.Hexa
 RC = window.RadiiCollab
-if (not app) or (not RC):
+if not app or not RC:
     return
 BACKUP_KEY = "hexa_collab_backup"
-clone = lambda x: None if ((x == undefined) or (x is null)) else JSON.parse(JSON.stringify(x))
-has = lambda x: (x != undefined) and (x is not null)
+clone = lambda x: None if x == undefined or x is null else JSON.parse(JSON.stringify(x))
+has = lambda x: x != undefined and x is not null
 picked = None
 # { kind: "e" | "k", id }
 peersNow = []
@@ -18,32 +18,27 @@ layer = None
 # ---------- Snapshot: events, boards, columns, cards ----------
 def snapshot():
     out = {"bo": app.boards().map(lambda b: b.id)}
-    @arrow
-    def _cbwagc_1(e):
+    def each_e(e):
         out["e:" + e.id] = e
-    app.events().forEach(_cbwagc_1)
-    @arrow
-    def _cbwagc_2(b):
+    app.events().forEach(each_e)
+    def each_b(b):
         out["bm:" + b.id] = {"name": b.name}
         out["bc:" + b.id] = b.columns.map(lambda c: c.id)
-        @arrow
-        def _cbwagc_3(c):
-            out[(("cm:" + b.id) + ":") + c.id] = {"name": c.name}
-            out[(("ko:" + b.id) + ":") + c.id] = c.cards.map(lambda k: k.id)
-            @arrow
-            def _cbwagc_4(k):
+        def each_c(c):
+            out["cm:" + b.id + ":" + c.id] = {"name": c.name}
+            out["ko:" + b.id + ":" + c.id] = c.cards.map(lambda k: k.id)
+            def each_k(k):
                 out["k:" + k.id] = Object.assign({"b": b.id, "c": c.id}, k)
-            c.cards.forEach(_cbwagc_4)
-        b.columns.forEach(_cbwagc_3)
-    app.boards().forEach(_cbwagc_2)
+            c.cards.forEach(each_k)
+        b.columns.forEach(each_c)
+    app.boards().forEach(each_b)
     return clone(out)
 # Puts ids from `list` that `out` is missing back in, right after their old neighbor!
 def insertMissing(out, list, exists):
     out = out.slice()
     added = False
-    @arrow
-    def _cbwagc_5(id, i):
-        if out.includes(id) or (not exists(id)):
+    def each_id(id, i):
+        if out.includes(id) or not exists(id):
             return
         at = 0
         cfor let k = i - 1; k >= 0; k -= 1:
@@ -53,20 +48,19 @@ def insertMissing(out, list, exists):
                 break
         out.splice(at, 0, id)
         added = True
-    (list or []).forEach(_cbwagc_5)
+    (list or []).forEach(each_id)
     return [out, added]
 unit = lambda k: clone(RC.unit(k))
-nameOr = lambda u, fallback: u.name if ((u and has(u.name)) and (u.name != False)) else fallback
+nameOr = lambda u, fallback: u.name if u and has(u.name) and u.name != False else fallback
 style = document.documentElement.style
-js(r"""Object.entries({ '--rc-a': '#5eead4', '--rc-b': '#14b8a6', '--rc-rim': '#99f6e4', '--rc-glow': 'rgba(20, 184, 166, 0.45)' })
-        .forEach(([k, v]) => style.setProperty(k, v));""")
+Object.entries({"--rc-a": "#5eead4", "--rc-b": "#14b8a6", "--rc-rim": "#99f6e4", "--rc-glow": "rgba(20, 184, 166, 0.45)"}).forEach(lambda [k, v]: style.setProperty(k, v))
 def where(cur):
     if not cur:
         return "Looking around"
     if cur.v == "boards":
         const b = app.boards().find(lambda x: x.id == cur.b)
-        return "On board " + ((("\"" + b.name) + "\"") if b else "")
-    return "Viewing " + (((app.MONTHS[cur.m] + " ") + cur.y) if has(cur.m) else "the calendar")
+        return "On board " + ("\"" + b.name + "\"" if b else "")
+    return "Viewing " + (app.MONTHS[cur.m] + " " + cur.y if has(cur.m) else "the calendar")
 def paint():
     host = document.querySelector(".calendar-toolbar .toolbar-hint") or document.querySelector(".calendar-toolbar")
     if not host:
@@ -76,7 +70,7 @@ def paint():
         layer.className = "rc-tabdots"
         layer.style.cssText = "display:flex;gap:5px;align-items:center;margin-left:10px"
         host.after(layer)
-    RC.keyed(layer, peersNow.map(lambda p: {"key": p.id, "tag": "i", "cls": "", "html": "", "title": (p.name + " · ") + where(p.cur), "style": ("background:" + p.color) + ";width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"}))
+    RC.keyed(layer, peersNow.map(lambda p: {"key": p.id, "tag": "i", "cls": "", "html": "", "title": p.name + " · " + where(p.cur), "style": "background:" + p.color + ";width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"}))
     document.querySelectorAll("[data-rc-id]").forEach(lambda e: e.removeAttribute("data-rc-id"))
 def redraw():
     app.render()
@@ -92,7 +86,7 @@ def findThing(kind, id):
                     return k
     return None
 def updateThing(kind, id, f):
-    swap = lambda x: f(Object.assign({}, x)) if (x.id == id) else x
+    swap = lambda x: f(Object.assign({}, x)) if x.id == id else x
     if kind == "e":
         app.state.events = app.events().map(swap)
     else:
@@ -101,13 +95,11 @@ def commit():
     app.persist()
     redraw()
 comment = lambda me, text: {"by": me.id, "name": me.name, "text": text, "at": Date.now()}
-@arrow
-def _cbwagc_6(_changed, full, lost):
+def fn_changed(_changed, full, lost):
     lost = lost or {}
     local_ = {} if full else snapshot()
     again = []
-    @arrow
-    def _cbwagc_7(key, exists):
+    def order(key, exists):
         ids = (RC.unit(key) or []).filter(exists)
         let a
         let b
@@ -119,36 +111,31 @@ def _cbwagc_6(_changed, full, lost):
         if a or b:
             again.push(key)
         return ids
-    order = _cbwagc_7
     # Cards by column, so strays (a card whose column order isn't here yet) still land!
     cardsBy = {}
-    @arrow
-    def _cbwagc_8(k):
+    def each_k_2(k):
         u = RC.unit(k)
         if u:
-            js(r"""(cardsBy[u.b + ':' + u.c] = cardsBy[u.b + ':' + u.c] || []).push(k.substring(2));""")
-    Array.from(RC.unitKeys("k:")).forEach(_cbwagc_8)
+            (cardsBy[u.b + ":" + u.c] := cardsBy[u.b + ":" + u.c] or []).push(k.substring(2))
+    Array.from(RC.unitKeys("k:")).forEach(each_k_2)
     bExists = lambda id: has(RC.unit("bm:" + id))
-    @arrow
-    def _cbwagc_9(bid):
-        cExists = lambda cid: has(RC.unit((("cm:" + bid) + ":") + cid))
-        @arrow
-        def _cbwagc_10(cid):
-            here = cardsBy[(bid + ":") + cid] or []
-            ids = order((("ko:" + bid) + ":") + cid, lambda id: here.includes(id))
+    def map_bid(bid):
+        cExists = lambda cid: has(RC.unit("cm:" + bid + ":" + cid))
+        def map_cid(cid):
+            here = cardsBy[bid + ":" + cid] or []
+            ids = order("ko:" + bid + ":" + cid, lambda id: here.includes(id))
             ids = ids.concat(here.filter(lambda id: not ids.includes(id)))
-            @arrow
-            def _cbwagc_11(id):
+            def map_id(id):
                 k = unit("k:" + id)
                 if k:
                     del k.b
                     del k.c
                 return k
-            return {"id": cid, "name": nameOr(unit((("cm:" + bid) + ":") + cid), "Column"), "cards": ids.map(_cbwagc_11)}
-        cols = order("bc:" + bid, cExists).map(_cbwagc_10)
+            return {"id": cid, "name": nameOr(unit("cm:" + bid + ":" + cid), "Column"), "cards": ids.map(map_id)}
+        cols = order("bc:" + bid, cExists).map(map_cid)
         return {"id": bid, "name": nameOr(unit("bm:" + bid), "Board"), "columns": cols}
-    nextBoards = order("bo", bExists).map(_cbwagc_9).filter(lambda b: b.columns.length)
-    evs = Array.from(RC.unitKeys("e:")).map(unit).filter(lambda e: (e and ((typeof(e.title)) == "string")) and app.parseDate(e.date))
+    nextBoards = order("bo", bExists).map(map_bid).filter(lambda b: b.columns.length)
+    evs = Array.from(RC.unitKeys("e:")).map(unit).filter(lambda e: e and typeof(e.title) == "string" and app.parseDate(e.date))
     app.state.events = evs
     app.state.boards = nextBoards
     app.ensureBoards()
@@ -161,29 +148,25 @@ def _cbwagc_6(_changed, full, lost):
     redraw()
     paint()
     return again
-@arrow
-def _cbwagc_12(mode):
+def fn_mode(mode):
     if mode == "guest":
         app.state.events = []
         app.state.boards = []
         app.ensureBoards()
         redraw()
     paint()
-@arrow
-def _cbwagc_13():
+def fn():
     try:
         localStorage.setItem(BACKUP_KEY, JSON.stringify({"events": app.events(), "boards": app.boards()}))
         return True
     except Exception as e:
         return False
-@arrow
-def _cbwagc_14():
+def fn_2():
     try:
-        return not (not localStorage.getItem(BACKUP_KEY))
+        return not not localStorage.getItem(BACKUP_KEY)
     except Exception as e:
         return False
-@arrow
-def _cbwagc_15():
+def fn_3():
     d = JSON.parse(localStorage.getItem(BACKUP_KEY) or "null")
     if not d:
         return
@@ -197,89 +180,72 @@ def _cbwagc_15():
     except Exception as e:
         # fine
         pass
-@arrow
-def _cbwagc_16():
+def fn_4():
     s = app.state
     return {"v": s.view, "d": s.selected, "y": s.year, "m": s.month, "b": s.activeBoard}
-@arrow
-def _cbwagc_17(peers):
+def fn_peers(peers):
     peersNow = Array.from(peers)
     paint()
-@arrow
-def _cbwagc_18(cur):
+def fn_cur(cur):
     if not cur:
         return
-    if cur.v and (cur.v != app.state.view):
+    if cur.v and cur.v != app.state.view:
         app.setViewMode(cur.v)
     if has(cur.y) and has(cur.m):
         app.state.year = cur.y
         app.state.month = cur.m
         app.render()
-@arrow
-def _cbwagc_19():
+def fn_5():
     out = []
-    @arrow
-    def _cbwagc_21(x):
-        @arrow
-        def _cbwagc_22(c):
-            out.push({"id": (("e|" + x.id) + "|") + c.id, "where": "Event · " + x.title, "items": c.items})
-        return (x.comments or []).forEach(_cbwagc_22)
-    app.events().forEach(_cbwagc_21)
-    @arrow
-    def _cbwagc_30(b):
-        @arrow
-        def _cbwagc_34(col):
-            @arrow
-            def _cbwagc_36(k):
-                @arrow
-                def _cbwagc_37(c):
-                    out.push({"id": (("k|" + k.id) + "|") + c.id, "where": "Card · " + k.title, "items": c.items})
-                return (k.comments or []).forEach(_cbwagc_37)
-            return col.cards.forEach(_cbwagc_36)
-        return b.columns.forEach(_cbwagc_34)
-    app.boards().forEach(_cbwagc_30)
+    def each_x(x):
+        def each_c_3(c):
+            out.push({"id": "e|" + x.id + "|" + c.id, "where": "Event · " + x.title, "items": c.items})
+        return (x.comments or []).forEach(each_c_3)
+    app.events().forEach(each_x)
+    def each_b_2(b):
+        def each_col_2(col):
+            def each_k_6(k):
+                def each_c_11(c):
+                    out.push({"id": "k|" + k.id + "|" + c.id, "where": "Card · " + k.title, "items": c.items})
+                return (k.comments or []).forEach(each_c_11)
+            return col.cards.forEach(each_k_6)
+        return b.columns.forEach(each_col_2)
+    app.boards().forEach(each_b_2)
     return out
-@arrow
-def _cbwagc_38(text, me):
-    if not ((picked and picked.kind) and findThing(picked.kind, picked.id)):
+def fn_text(text, me):
+    if not (picked and picked.kind and findThing(picked.kind, picked.id)):
         RC.toast("Open an event or a card first (click it), then comment!")
         return False
-    @arrow
-    def _cbwagc_39(t):
+    def update_thing_fn_t(t):
         t.comments = (t.comments or []).concat([{"id": "c" + RC.uid(8), "items": [comment(me, text)]}])
         return t
-    updateThing(picked.kind, picked.id, _cbwagc_39)
+    updateThing(picked.kind, picked.id, update_thing_fn_t)
     commit()
     return True
-@arrow
-def _cbwagc_40(id, text, me):
+def fn_id(id, text, me):
     kind, tid, cid = id.split("|")
-    @arrow
-    def _cbwagc_41(t):
-        t.comments = (t.comments or []).map(lambda c: Object.assign({}, c, {"items": (c.items or []).concat([comment(me, text)])}) if (c.id == cid) else c)
+    def update_thing_fn_t_2(t):
+        t.comments = (t.comments or []).map(lambda c: Object.assign({}, c, {"items": (c.items or []).concat([comment(me, text)])}) if c.id == cid else c)
         return t
-    updateThing(kind, tid, _cbwagc_41)
+    updateThing(kind, tid, update_thing_fn_t_2)
     commit()
-@arrow
-def _cbwagc_42(id):
+def fn_id_2(id):
     kind, tid, cid = id.split("|")
-    @arrow
-    def _cbwagc_43(t):
+    def update_thing_fn_t_3(t):
         cs = (t.comments or []).filter(lambda c: c.id != cid)
         if cs.length:
             t.comments = cs
         else:
             del t.comments
         return t
-    updateThing(kind, tid, _cbwagc_43)
+    updateThing(kind, tid, update_thing_fn_t_3)
     commit()
-@arrow
-def _cbwagc_44(id):
+def fn_id_3(id):
     kind, tid = id.split("|")
     t = findThing(kind, tid)
     if not t:
         return
-    if (kind == "e") and t.date:
+    if kind == "e" and t.date:
         app.state.selected = t.date
         const p = app.parseDate(t.date)
         if p:
@@ -288,43 +254,37 @@ def _cbwagc_44(id):
         if app.state.view != "calendar":
             app.setViewMode("calendar")
         app.render()
-    elif (kind == "k") and (app.state.view != "boards"):
+    elif kind == "k" and app.state.view != "boards":
         app.setViewMode("boards")
-adapter = {"snapshot": snapshot, "apply": _cbwagc_6, "mergeable": lambda k: ((k == "bo") or k.startsWith("bc:")) or k.startsWith("ko:"), "begin": _cbwagc_12, "backup": _cbwagc_13, "hasBackup": _cbwagc_14, "restore": _cbwagc_15, "cursor": _cbwagc_16, "where": where, "drawCursors": _cbwagc_17, "follow": _cbwagc_18, "comments": {"hint": "Comment on the event or card you opened", "list": _cbwagc_19, "add": _cbwagc_38, "reply": _cbwagc_40, "resolve": _cbwagc_42, "jump": _cbwagc_44}}
+adapter = {"snapshot": snapshot, "apply": fn_changed, "mergeable": lambda k: k == "bo" or k.startsWith("bc:") or k.startsWith("ko:"), "begin": fn_mode, "backup": fn, "hasBackup": fn_2, "restore": fn_3, "cursor": fn_4, "where": where, "drawCursors": fn_peers, "follow": fn_cur, "comments": {"hint": "Comment on the event or card you opened", "list": fn_5, "add": fn_text, "reply": fn_id, "resolve": fn_id_2, "jump": fn_id_3}}
 # Comments go on the event or card you last opened!
-@arrow
-def _cbwagc_45(e):
+def on_click(e):
     el = e.target.closest and e.target.closest("[onclick]")
     if not el:
         return
     code = el.getAttribute("onclick") or ""
     let m
-    js(r"""if ((m = /editEvent\('([^']+)'\)/.exec(code))) {
-            picked = { kind: 'e', id: m[1] };
-            RC.cursorMoved();
-        } else if ((m = /editCard\('[^']*',\s*'[^']*',\s*'([^']+)'\)/.exec(code))) {
-            picked = { kind: 'k', id: m[1] };
-        }""")
-document.addEventListener("click", _cbwagc_45)
-@arrow
-def _cbwagc_46(e):
+    if (m := regex(r"editEvent\('([^']+)'\)", "").exec(code)):
+        picked = {"kind": "e", "id": m[1]}
+        RC.cursorMoved()
+    elif (m := regex(r"editCard\('[^']*',\s*'[^']*',\s*'([^']+)'\)", "").exec(code)):
+        picked = {"kind": "k", "id": m[1]}
+document.addEventListener("click", on_click)
+def on_click_2(e):
     card = e.target.closest and e.target.closest(".kanban-card")
     if not card:
         return
     first = card.querySelector("div")
     t = first.textContent if first else undefined
-    @arrow
-    def _cbwagc_50(b):
-        @arrow
-        def _cbwagc_52(c):
-            @arrow
-            def _cbwagc_53(k):
+    def each_b_3(b):
+        def each_c_13(c):
+            def each_k_10(k):
                 if k.title == t:
                     picked = {"kind": "k", "id": k.id}
-            return c.cards.forEach(_cbwagc_53)
-        return b.columns.forEach(_cbwagc_52)
-    app.boards().forEach(_cbwagc_50)
-document.addEventListener("click", _cbwagc_46, True)
+            return c.cards.forEach(each_k_10)
+        return b.columns.forEach(each_c_13)
+    app.boards().forEach(each_b_3)
+document.addEventListener("click", on_click_2, True)
 RC.init({"app": "hexa", "appName": "Hexa", "docName": "calendar", "adapter": adapter})
 app.persistHooks.push(lambda: RC.changed())
 app.renderHooks.push(lambda: RC.cursorMoved())

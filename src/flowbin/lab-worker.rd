@@ -2,16 +2,16 @@
 global onmessage
 # Radii Lab worker (Unlicense / CC0): trains and runs a tiny neural language model off the main thread, so the page never lags.
 # The model reads the last N words, looks each one up in an embedding table, mixes them in one tanh layer and predicts the next word (the core idea of a language model, kept small).
-js("'use strict'")
+use strict
 stopFlag = False
 TOK = regex("[A-Za-z0-9À-ɏ]+(?:['’\\-][A-Za-z0-9À-ɏ]+)*|[.,!?;:()\"\\n]", "g")
 SIZES = {"tiny": {"V": 600, "d": 16, "h": 32, "cap": 20000}, "small": {"V": 1200, "d": 24, "h": 64, "cap": 16000}, "medium": {"V": 2500, "d": 32, "h": 96, "cap": 12000}}
 def tokenize(text):
-    return String(text).replace(regex("\\r", "g"), "").replace(regex("\\n{2,}", "g"), "\n").toLowerCase().match(TOK) or []
+    return String(text).replace(regex(r"\r", "g"), "").replace(regex(r"\n{2,}", "g"), "\n").toLowerCase().match(TOK) or []
 def rnd(n, s):
     a = new Float32Array(n)
     cfor let i = 0; i < n; i += 1:
-        a[i] = ((Math.random() * 2) - 1) * s
+        a[i] = (Math.random() * 2 - 1) * s
     return a
 def build(text, size, N):
     cfg = SIZES[size] or SIZES.small
@@ -23,18 +23,18 @@ def build(text, size, N):
     V = vocab.length
     d = cfg.d
     h = cfg.h
-    return {"cfg": {"N": N, "d": d, "h": h, "V": V, "size": size}, "vocab": vocab, "idx": idx, "toks": toks, "E": rnd(V * d, 0.3), "W1": rnd((N * d) * h, Math.sqrt(1 / (N * d))), "b1": new Float32Array(h), "W2": rnd(h * V, Math.sqrt(1 / h)), "b2": new Float32Array(V), "loss": []}
+    return {"cfg": {"N": N, "d": d, "h": h, "V": V, "size": size}, "vocab": vocab, "idx": idx, "toks": toks, "E": rnd(V * d, 0.3), "W1": rnd(N * d * h, Math.sqrt(1 / (N * d))), "b1": new Float32Array(h), "W2": rnd(h * V, Math.sqrt(1 / h)), "b2": new Float32Array(V), "loss": []}
 def step(m, ctx, y, lr, buf):
     js(r"""const { N, d, h, V } = m.cfg, E = m.E, W1 = m.W1, b1 = m.b1, W2 = m.W2, b2 = m.b2, x = buf.x, a = buf.a, lg = buf.lg, da = buf.da, dx = buf.dx, ND = N * d;""")
     declare N, d, h, V, E, W1, b1, W2, b2, x, a, lg, da, dx, ND
     cfor let j = 0; j < N; j += 1:
         const o = ctx[j] * d
         cfor let k = 0; k < d; k += 1:
-            x[(j * d) + k] = E[o + k]
+            x[j * d + k] = E[o + k]
     cfor let j = 0; j < h; j += 1:
         let s = b1[j]
         cfor let i = 0; i < ND; i += 1:
-            s += x[i] * W1[(i * h) + j]
+            s += x[i] * W1[i * h + j]
         a[j] = Math.tanh(s)
     cfor let v = 0; v < V; v += 1:
         lg[v] = b2[v]
@@ -60,8 +60,8 @@ def step(m, ctx, y, lr, buf):
         let s = 0
         cfor let v = 0; v < V; v += 1:
             s += W2[o + v] * lg[v]
-            W2[o + v] -= (lr * a[j]) * lg[v]
-        da[j] = s * (1 - (a[j] * a[j]))
+            W2[o + v] -= lr * a[j] * lg[v]
+        da[j] = s * (1 - a[j] * a[j])
     cfor let v = 0; v < V; v += 1:
         b2[v] -= lr * lg[v]
     dx.fill(0)
@@ -70,14 +70,14 @@ def step(m, ctx, y, lr, buf):
         let s = 0
         cfor let j = 0; j < h; j += 1:
             s += W1[o + j] * da[j]
-            W1[o + j] -= (lr * x[i]) * da[j]
+            W1[o + j] -= lr * x[i] * da[j]
         dx[i] = s
     cfor let j = 0; j < h; j += 1:
         b1[j] -= lr * da[j]
     cfor let j = 0; j < N; j += 1:
         const o = ctx[j] * d
         cfor let k = 0; k < d; k += 1:
-            E[o + k] -= lr * dx[(j * d) + k]
+            E[o + k] -= lr * dx[j * d + k]
     return loss
 def forwardProbs(m, ctx):
     js(r"""const { N, d, h, V } = m.cfg, x = new Float32Array(N * d), a = new Float32Array(h), lg = new Float32Array(V);""")
@@ -85,11 +85,11 @@ def forwardProbs(m, ctx):
     cfor let j = 0; j < N; j += 1:
         const o = ctx[j] * d
         cfor let k = 0; k < d; k += 1:
-            x[(j * d) + k] = m.E[o + k]
+            x[j * d + k] = m.E[o + k]
     cfor let j = 0; j < h; j += 1:
         let s = m.b1[j]
-        cfor let i = 0; i < (N * d); i += 1:
-            s += x[i] * m.W1[(i * h) + j]
+        cfor let i = 0; i < N * d; i += 1:
+            s += x[i] * m.W1[i * h + j]
         a[j] = Math.tanh(s)
     cfor let v = 0; v < V; v += 1:
         lg[v] = m.b2[v]
@@ -101,28 +101,27 @@ def forwardProbs(m, ctx):
 def detok(ws):
     out = ""
     cap = True
-    @arrow
-    def _cbxaoo_1(w):
-        if (w == "<s>") or (w == "<unk>"):
+    def each_w(w):
+        if w == "<s>" or w == "<unk>":
             return
         if w == "\n":
             out += "\n"
             cap = True
             return
-        if regex("^[.,!?;:)]$", "").test(w):
-            out = out.replace(regex("\\s+$", ""), "") + w
-            if regex("[.!?]", "").test(w):
+        if regex(r"^[.,!?;:)]$", "").test(w):
+            out = out.replace(regex(r"\s+$", ""), "") + w
+            if regex(r"[.!?]", "").test(w):
                 cap = True
             return
-        if (w == "(") or (w == "\""):
-            out += (" " if (out and (not regex("\\s$", "").test(out))) else "") + w
+        if w == "(" or w == "\"":
+            out += (" " if out and not regex(r"\s$", "").test(out) else "") + w
             return
-        t = "I" if (w == "i") else w.replace(regex("^i'", ""), "I'")
+        t = "I" if w == "i" else w.replace(regex(r"^i'", ""), "I'")
         if cap:
             t = t[0].toUpperCase() + t.slice(1)
             cap = False
-        out += (" " if (out and (not regex("[\\s(\"]$", "").test(out))) else "") + t
-    ws.forEach(_cbxaoo_1)
+        out += (" " if out and not regex(r'[\s("]$', "").test(out) else "") + t
+    ws.forEach(each_w)
     return out.trim()
 def generate(m, prompt, n, temp, topk):
     N = m.cfg.N
@@ -141,10 +140,9 @@ def generate(m, prompt, n, temp, topk):
             lg[v] /= Math.max(0.05, temp)
         lg[0] = -1e9
         lg[1] = -1e9
-        @arrow
-        def _cbxaoo_2(r):
+        def each_r(r):
             lg[r] -= 1.2
-        recent.slice(-12).forEach(_cbxaoo_2)
+        recent.slice(-12).forEach(each_r)
         const cand = []
         cfor let v = 0; v < V; v += 1:
             cand.push(v)
@@ -152,12 +150,11 @@ def generate(m, prompt, n, temp, topk):
         const top = cand.slice(0, Math.max(2, topk))
         let mx = lg[top[0]]
         let z = 0
-        @arrow
-        def _cbxaoo_3(v):
+        def map_v(v):
             p = Math.exp(lg[v] - mx)
             z += p
             return p
-        const pr = top.map(_cbxaoo_3)
+        const pr = top.map(map_v)
         let r = Math.random() * z
         let pick = top[0]
         cfor let i = 0; i < top.length; i += 1:
@@ -169,9 +166,9 @@ def generate(m, prompt, n, temp, topk):
         recent.push(pick)
         const w = m.vocab[pick]
         out.push(w)
-        if regex("^[.!?]$", "").test(w):
+        if regex(r"^[.!?]$", "").test(w):
             sentences += 1
-            if (sentences >= 3) and (s > (n * 0.6)):
+            if sentences >= 3 and s > n * 0.6:
                 break
     return detok(out)
 def sample(m):
@@ -198,20 +195,20 @@ async def train(msg):
     buf = {"x": new Float32Array(N * m.cfg.d), "a": new Float32Array(m.cfg.h), "lg": new Float32Array(m.cfg.V), "da": new Float32Array(m.cfg.h), "dx": new Float32Array(N * m.cfg.d)}
     t0 = Date.now()
     base = msg.lr or 0.06
-    cfor let ep = 0; (ep < epochs) and (not stopFlag); ep += 1:
-        const lr = (base * (1 - (ep / (epochs * 1.15)))) + 0.006
+    cfor let ep = 0; ep < epochs and not stopFlag; ep += 1:
+        const lr = base * (1 - ep / (epochs * 1.15)) + 0.006
         let sum = 0
         let cnt = 0
         const ctx = new Int32Array(N)
-        cfor let s = 0; (s < cap) and (not stopFlag); s += 1:
+        cfor let s = 0; s < cap and not stopFlag; s += 1:
             const i = N + Math.floor(Math.random() * total)
             cfor let j = 0; j < N; j += 1:
-                ctx[j] = ids[(i - N) + j]
+                ctx[j] = ids[i - N + j]
             sum += step(m, ctx, ids[i], lr, buf)
             cnt += 1
-            if (s % 400) == 399:
-                if (Date.now() - t0) > 250:
-                    postMessage({"t": "prog", "epoch": ep + 1, "epochs": epochs, "pct": (ep + (s / cap)) / epochs, "loss": sum / cnt})
+            if s % 400 == 399:
+                if Date.now() - t0 > 250:
+                    postMessage({"t": "prog", "epoch": ep + 1, "epochs": epochs, "pct": (ep + s / cap) / epochs, "loss": sum / cnt})
                     t0 = Date.now()
                 await new Promise(lambda r: setTimeout(r, 0))
         if cnt:
@@ -230,11 +227,10 @@ def hydrate(p):
     m.b2 = new Float32Array(p.b2)
     m.loss = (p.loss or []).slice()
     return m
-@arrow
-def _cbxaoo_4(ev):
+def fn_ev_xaoo(ev):
     m = ev.data
     if m.t == "train":
-        train(m).catch(lambda e: postMessage({"t": "error", "error": String((e and e.message) or e)}))
+        train(m).catch(lambda e: postMessage({"t": "error", "error": String(e and e.message or e)}))
     elif m.t == "stop":
         stopFlag = True
     elif m.t == "gen":
@@ -249,4 +245,4 @@ def _cbxaoo_4(ev):
         except Exception as e:
             # none
             pass
-onmessage = _cbxaoo_4
+onmessage = fn_ev_xaoo

@@ -9,7 +9,7 @@ bad = 0;
 for (let [n, s] of Object.entries(NS_EXAMPLES)) {
   const r = NS.compile(s);
   const v = r.ok ? WY.verify(r.program.js) : "";
-  const ok = ((r.ok && ((!r.errors.length)))) && ((!v));
+  const ok = (r.ok && (!r.errors.length)) && (!v);
   if (!ok) {
     bad += 1;
   }
@@ -17,7 +17,7 @@ for (let [n, s] of Object.entries(NS_EXAMPLES)) {
 }
 for (let [src, want] of [["page:\n    buton \"x\"\n", /Line 2/], ["state a = 1\n", /page/], ["page:\n    input\n", /needs the name/]]) {
   const r = NS.compile(src);
-  const ok = ((!r.ok)) && want.test(r.errors.join());
+  const ok = (!r.ok) && want.test(r.errors.join());
   if (!ok) {
     bad += 1;
   }

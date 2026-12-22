@@ -3,13 +3,10 @@
   'use strict';
   let APPS, app, cfg, PAL, KEY, VARS, current, bypass, MINE, GRID, menu, css;
   APPS = {imbuer: {p: "--nvi", dark: ["body", "dark"], acc: ["--nvi", "--nvi-d"]}, inkpath: {p: "--ik", dark: ["body", "ik-dark"], acc: []}, peeker: {p: "--pn", dark: ["body", "pn-dark"], acc: ["--pn-primary", "--pn-primary-d"]}, zonerider: {p: "--nv", dark: ["body", "nv-dark"], acc: ["--nv-primary", "--nv-primary-d"]}, antimony: {p: "--an", dark: ["html", "data-theme"], acc: ["--an-primary", "--an-primary-d"]}};
-  function _cbzt11_1(s) {
+  function keep_s(s) {
     return APPS[s];
   }
-  function _cbzt11_2(s) {
-    return APPS[s];
-  }
-  app = location.pathname.split("/").filter(Boolean).filter(_cbzt11_2)[0] || "";
+  app = location.pathname.split("/").filter(Boolean).filter(keep_s)[0] || "";
   if (!app) {
     return;
   }
@@ -42,20 +39,20 @@
     if (cfg.dark[0] === "html") {
       document.documentElement.setAttribute("data-theme", (d ? "dark" : "light"));
     } else {
-      document.body.classList.toggle(cfg.dark[1], (!((!d))));
+      document.body.classList.toggle(cfg.dark[1], (!(!d)));
     }
   }
   function clearVars() {
     let s;
     s = document.body.style;
-    function _cbzt11_3(v) {
-      s.removeProperty((((cfg.p + "-")) + v));
+    function each_v(v) {
+      s.removeProperty(((cfg.p + "-") + v));
     }
-    VARS.forEach(_cbzt11_3);
-    function _cbzt11_4(v) {
+    VARS.forEach(each_v);
+    function each_v_2(v) {
       s.removeProperty(v);
     }
-    cfg.acc.forEach(_cbzt11_4);
+    cfg.acc.forEach(each_v_2);
   }
   MINE = "radii_calm_themes_" + app;
   function mine() {
@@ -82,22 +79,22 @@
     x = parseInt(a.slice(1), 16);
     y = parseInt(b.slice(1), 16);
     o = 0;
-    function _cbzt11_5(s) {
-      o |= Math.round((((((((x >> s)) & 255)) * ((1 - k)))) + ((((((y >> s)) & 255)) * k)))) << s;
+    function each_s(s) {
+      o |= Math.round((((((x >> s) & 255)) * ((1 - k))) + ((((y >> s) & 255)) * k))) << s;
     }
-    [16, 8, 0].forEach(_cbzt11_5);
+    [16, 8, 0].forEach(each_s);
     return "#" + ((16777216 + o)).toString(16).slice(1);
   }
   function clean(t) {
     let hex;
-    if (((!t)) || ((((typeof t)) !== "object"))) {
+    if ((!t) || ((typeof t) !== "object")) {
       return null;
     }
     hex = /^#[0-9a-f]{6}$/i;
-    function _cbzt11_6(k) {
+    function all_k(k) {
       return hex.test(t[k]);
     }
-    if (!["desk", "card", "ink", "line", "ac"].every(_cbzt11_6)) {
+    if (!["desk", "card", "ink", "line", "ac"].every(all_k)) {
       return null;
     }
     return {id: (String((t.id || "")).replace(/[^a-z0-9]/gi, "") || Math.random().toString(36).slice(2, 8)), n: String((t.n || "My theme")).slice(0, 30), dark: (t.dark ? 1 : 0), desk: t.desk, card: t.card, ink: t.ink, line: t.line, ac: t.ac};
@@ -110,10 +107,10 @@
     if (id.indexOf("my:") !== 0) {
       return null;
     }
-    function _cbzt11_7(x) {
-      return (("my:" + x.id)) === id;
+    function keep_x(x) {
+      return ("my:" + x.id) === id;
     }
-    t = mine().filter(_cbzt11_7)[0];
+    t = mine().filter(keep_x)[0];
     if (!t) {
       return null;
     }
@@ -126,18 +123,18 @@
       return;
     }
     s = document.body.style;
-    function _cbzt11_8(v) {
+    function each_v_3(v) {
       s.removeProperty(v);
     }
-    GRID.forEach(_cbzt11_8);
+    GRID.forEach(each_v_3);
     if (!p) {
       return;
     }
     v = [p.card, p.card, p.ink, p.line, mix(p.card, p.desk, 0.6), p.line, p.dim, p.desk, p.line, p.card, p.line, p.desk, p.ink, p.dim, p.card, p.line, p.ac, p.acd, p.ac, mix(p.card, p.ac, 0.16), mix(p.card, p.ac, 0.22), p.ink, mix(p.card, p.ac, 0.34)];
-    function _cbzt11_9(name, i) {
+    function each_name(name, i) {
       s.setProperty(name, v[i]);
     }
-    GRID.forEach(_cbzt11_9);
+    GRID.forEach(each_name);
   }
   function applyPalette(id) {
     let pal, s;
@@ -148,17 +145,17 @@
       return;
     }
     s = document.body.style;
-    function _cbzt11_10(v) {
-      s.setProperty((((cfg.p + "-")) + v), pal[v]);
+    function each_v_4(v) {
+      s.setProperty(((cfg.p + "-") + v), pal[v]);
     }
-    VARS.forEach(_cbzt11_10);
+    VARS.forEach(each_v_4);
     if (cfg.acc[0]) {
       s.setProperty(cfg.acc[0], pal.ac);
     }
     if (cfg.acc[1]) {
       s.setProperty(cfg.acc[1], pal.acd);
     }
-    setDark((!((!pal.dark))));
+    setDark((!(!pal.dark)));
   }
   function choose(id) {
     let wantDark;
@@ -192,34 +189,34 @@
   function openMenu(anchor) {
     let items, cur, r, w, h, left, top;
     closeMenu();
-    function _cbzt11_11(t) {
+    function map_t(t) {
       return [("my:" + t.id), t.n];
     }
-    items = [["light", "Light"], ["dark", "Dark"], ["twilight", "Twilight"], ["graphite", "Graphite"], ["dawn", "Dawn"]].concat(mine().map(_cbzt11_11));
+    items = [["light", "Light"], ["dark", "Dark"], ["twilight", "Twilight"], ["graphite", "Graphite"], ["dawn", "Dawn"]].concat(mine().map(map_t));
     cur = current || ((isDark() ? "dark" : "light"));
     menu = document.createElement("div");
     menu.id = "radii-calm-menu";
     menu.setAttribute("role", "menu");
-    function _cbzt11_12(i) {
-      return (((((("<button type=\"button\" role=\"menuitem\" data-t=\"" + i[0])) + "\"")) + ((((i[0] === cur)) ? " class=\"on\"" : "")))) + "><i></i><span></span></button>";
+    function map_i(i) {
+      return ((("<button type=\"button\" role=\"menuitem\" data-t=\"" + i[0]) + "\"") + (((i[0] === cur) ? " class=\"on\"" : ""))) + "><i></i><span></span></button>";
     }
-    menu.innerHTML = (((("<div class=\"rc-h\">Theme</div>" + items.map(_cbzt11_12).join(""))) + "<div class=\"rc-h\">My themes</div><button type=\"button\" data-new=\"1\"><i></i><span>New theme...</span></button>")) + ((((cur.indexOf("my:") === 0)) ? "<button type=\"button\" data-edit=\"1\"><i></i><span>Edit this theme...</span></button>" : ""));
-    function _cbzt11_13(i, n) {
+    menu.innerHTML = (("<div class=\"rc-h\">Theme</div>" + items.map(map_i).join("")) + "<div class=\"rc-h\">My themes</div><button type=\"button\" data-new=\"1\"><i></i><span>New theme...</span></button>") + (((cur.indexOf("my:") === 0) ? "<button type=\"button\" data-edit=\"1\"><i></i><span>Edit this theme...</span></button>" : ""));
+    function each_i(i, n) {
       menu.querySelectorAll("[data-t] span")[n].textContent = i[1];
     }
-    items.forEach(_cbzt11_13);
+    items.forEach(each_i);
     document.body.appendChild(menu);
     r = anchor.getBoundingClientRect();
     w = menu.offsetWidth;
     h = menu.offsetHeight;
     left = r.right + 8;
-    if (((left + w)) > ((innerWidth - 8))) {
-      left = Math.max(8, (((r.left - w)) - 8));
+    if ((left + w) > (innerWidth - 8)) {
+      left = Math.max(8, ((r.left - w) - 8));
     }
-    top = Math.min(Math.max(8, r.top), (((innerHeight - h)) - 8));
+    top = Math.min(Math.max(8, r.top), ((innerHeight - h) - 8));
     menu.style.left = left + "px";
     menu.style.top = top + "px";
-    function _cbzt11_14(e) {
+    function on_click(e) {
       let b;
       b = e.target.closest("button");
       if (!b) {
@@ -233,70 +230,70 @@
       if (b.dataset.edit) {
         var id = current;
         closeMenu();
-        function _cbzt11_15(x) {
-          return (("my:" + x.id)) === id;
+        function keep_x_2(x) {
+          return ("my:" + x.id) === id;
         }
-        editor(mine().filter(_cbzt11_15)[0]);
+        editor(mine().filter(keep_x_2)[0]);
         return;
       }
       choose(b.dataset.t);
       closeMenu();
     }
-    menu.addEventListener("click", _cbzt11_14);
+    menu.addEventListener("click", on_click);
   }
   function editor(old) {
     let before, base, t, box, preview;
     before = current;
-    base = ((old || palette(current))) || PAL.twilight;
+    base = (old || palette(current)) || PAL.twilight;
     t = {id: (old ? old.id : Math.random().toString(36).slice(2, 8)), n: (old ? old.n : "My theme"), dark: base.dark, desk: base.desk, card: base.card, ink: base.ink, line: base.line, ac: base.ac};
     box = document.createElement("div");
     box.id = "radii-theme-edit";
-    function _cbzt11_16(f) {
-      return (((((((((("<label>" + f[1])) + "<input type=\"color\" data-k=\"")) + f[0])) + "\" value=\"")) + t[f[0]])) + "\"></label>";
+    function map_f(f) {
+      return ((((("<label>" + f[1]) + "<input type=\"color\" data-k=\"") + f[0]) + "\" value=\"") + t[f[0]]) + "\"></label>";
     }
-    box.innerHTML = (((((((((((((("<b>" + ((old ? "Edit theme" : "New theme")))) + "</b><input type=\"text\" maxlength=\"30\" aria-label=\"Theme name\">")) + [["desk", "Background"], ["card", "Panels"], ["ink", "Text"], ["line", "Lines"], ["ac", "Accent"]].map(_cbzt11_16).join(""))) + "<label>Dark theme<input type=\"checkbox\" data-k=\"dark\"")) + ((t.dark ? " checked" : "")))) + "></label><div class=\"rt-row\"><button type=\"button\" data-a=\"save\">Save</button><button type=\"button\" data-a=\"cancel\">Cancel</button>")) + ((old ? "<button type=\"button\" data-a=\"delete\">Delete</button>" : "")))) + "</div>";
+    box.innerHTML = ((((((("<b>" + ((old ? "Edit theme" : "New theme"))) + "</b><input type=\"text\" maxlength=\"30\" aria-label=\"Theme name\">") + [["desk", "Background"], ["card", "Panels"], ["ink", "Text"], ["line", "Lines"], ["ac", "Accent"]].map(map_f).join("")) + "<label>Dark theme<input type=\"checkbox\" data-k=\"dark\"") + ((t.dark ? " checked" : ""))) + "></label><div class=\"rt-row\"><button type=\"button\" data-a=\"save\">Save</button><button type=\"button\" data-a=\"cancel\">Cancel</button>") + ((old ? "<button type=\"button\" data-a=\"delete\">Delete</button>" : ""))) + "</div>";
     box.querySelector("input[type=text]").value = t.n;
     document.body.appendChild(box);
-    function _cbzt11_17() {
+    function fn() {
       let p, s;
       p = Object.assign({dim: mix(t.ink, t.card, 0.38), acd: mix(t.ac, "#000000", 0.18)}, t);
       s = document.body.style;
       clearVars();
       paintGrid(p);
-      function _cbzt11_18(v) {
-        s.setProperty((((cfg.p + "-")) + v), p[v]);
+      function each_v_5(v) {
+        s.setProperty(((cfg.p + "-") + v), p[v]);
       }
-      VARS.forEach(_cbzt11_18);
+      VARS.forEach(each_v_5);
       if (cfg.acc[0]) {
         s.setProperty(cfg.acc[0], p.ac);
       }
       if (cfg.acc[1]) {
         s.setProperty(cfg.acc[1], p.acd);
       }
-      setDark((!((!p.dark))));
+      setDark((!(!p.dark)));
     }
-    preview = _cbzt11_17;
-    function _cbzt11_19(e) {
+    preview = fn;
+    function on_input(e) {
       let k;
       k = e.target.dataset.k;
       if (!k) {
         t.n = e.target.value;
         return;
       }
-      t[k] = ((k === "dark")) ? ((e.target.checked ? 1 : 0)) : e.target.value;
+      t[k] = (k === "dark") ? ((e.target.checked ? 1 : 0)) : e.target.value;
       preview();
     }
-    box.addEventListener("input", _cbzt11_19);
-    function _cbzt11_20(e) {
+    box.addEventListener("input", on_input);
+    function on_click_2(e) {
       let a, list;
       a = e.target.dataset && e.target.dataset.a;
       if (!a) {
         return;
       }
-      function _cbzt11_21(x) {
+      function keep_x_3(x) {
         return x.id !== t.id;
       }
-      list = mine().filter(_cbzt11_21);
+      list = mine().filter(keep_x_3);
       if (a === "save") {
         list.push(clean(t));
         keep(list);
@@ -309,10 +306,10 @@
       }
       box.remove();
     }
-    box.addEventListener("click", _cbzt11_20);
+    box.addEventListener("click", on_click_2);
     preview();
   }
-  function _cbzt11_22(e) {
+  function on_click_3(e) {
     let b;
     if (bypass) {
       return;
@@ -328,25 +325,25 @@
       }
       return;
     }
-    if (menu && ((!e.target.closest("#radii-calm-menu")))) {
+    if (menu && (!e.target.closest("#radii-calm-menu"))) {
       closeMenu();
     }
   }
-  document.addEventListener("click", _cbzt11_22, true);
-  function _cbzt11_23(e) {
+  document.addEventListener("click", on_click_3, true);
+  function on_keydown(e) {
     if (e.key === "Escape") {
       closeMenu();
     }
   }
-  document.addEventListener("keydown", _cbzt11_23);
+  document.addEventListener("keydown", on_keydown);
   css = document.createElement("style");
-  css.textContent = (((((((((((((("#radii-calm-menu{position:fixed;z-index:2147483000;min-width:170px;padding:6px;border-radius:14px;background:#1d2132;color:#dfe3f0;border:1px solid #2c3248;box-shadow:0 16px 40px rgba(0,0,0,.35);font:600 13px system-ui,-apple-system,\"Segoe UI\",sans-serif}" + "#radii-calm-menu .rc-h{padding:6px 10px 4px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#99a1b8}")) + "#radii-calm-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:inherit;font:inherit;padding:8px 10px;border-radius:9px;cursor:pointer;text-align:left}")) + "#radii-calm-menu button:hover{background:rgba(138,164,255,.14)}")) + "#radii-calm-menu button i{width:8px;height:8px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px #99a1b8}")) + "#radii-calm-menu button.on i{background:#8aa4ff;box-shadow:none}")) + "#radii-theme-edit{position:fixed;right:16px;top:70px;z-index:2147483001;width:230px;display:grid;gap:9px;padding:14px;border-radius:16px;background:#1d2132;color:#dfe3f0;border:1px solid #2c3248;box-shadow:0 18px 44px rgba(0,0,0,.4);font:600 13px system-ui,-apple-system,\"Segoe UI\",sans-serif}")) + "#radii-theme-edit label{display:flex;justify-content:space-between;align-items:center}#radii-theme-edit input[type=text]{padding:7px 9px;border-radius:8px;border:1px solid #3a4160;background:#151824;color:inherit;font:inherit}")) + "#radii-theme-edit input[type=color]{width:44px;height:26px;border:0;padding:0;background:none;cursor:pointer}#radii-theme-edit .rt-row{display:flex;gap:6px}#radii-theme-edit button{flex:1;padding:8px;border-radius:9px;border:1px solid #3a4160;background:#262b40;color:inherit;font:inherit;cursor:pointer}";
+  css.textContent = ((((((("#radii-calm-menu{position:fixed;z-index:2147483000;min-width:170px;padding:6px;border-radius:14px;background:#1d2132;color:#dfe3f0;border:1px solid #2c3248;box-shadow:0 16px 40px rgba(0,0,0,.35);font:600 13px system-ui,-apple-system,\"Segoe UI\",sans-serif}" + "#radii-calm-menu .rc-h{padding:6px 10px 4px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#99a1b8}") + "#radii-calm-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:inherit;font:inherit;padding:8px 10px;border-radius:9px;cursor:pointer;text-align:left}") + "#radii-calm-menu button:hover{background:rgba(138,164,255,.14)}") + "#radii-calm-menu button i{width:8px;height:8px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px #99a1b8}") + "#radii-calm-menu button.on i{background:#8aa4ff;box-shadow:none}") + "#radii-theme-edit{position:fixed;right:16px;top:70px;z-index:2147483001;width:230px;display:grid;gap:9px;padding:14px;border-radius:16px;background:#1d2132;color:#dfe3f0;border:1px solid #2c3248;box-shadow:0 18px 44px rgba(0,0,0,.4);font:600 13px system-ui,-apple-system,\"Segoe UI\",sans-serif}") + "#radii-theme-edit label{display:flex;justify-content:space-between;align-items:center}#radii-theme-edit input[type=text]{padding:7px 9px;border-radius:8px;border:1px solid #3a4160;background:#151824;color:inherit;font:inherit}") + "#radii-theme-edit input[type=color]{width:44px;height:26px;border:0;padding:0;background:none;cursor:pointer}#radii-theme-edit .rt-row{display:flex;gap:6px}#radii-theme-edit button{flex:1;padding:8px;border-radius:9px;border:1px solid #3a4160;background:#262b40;color:inherit;font:inherit;cursor:pointer}";
   document.head.appendChild(css);
   function classicHere() {
     try {
       for (var i = 0; i < localStorage.length; i += 1) {
         var k = localStorage.key(i);
-        if (((/layout/i.test(k) && ((k.toLowerCase().indexOf(app) >= 0)))) && ((localStorage.getItem(k) === "classic"))) {
+        if ((/layout/i.test(k) && (k.toLowerCase().indexOf(app) >= 0)) && (localStorage.getItem(k) === "classic")) {
           return true;
         }
       }

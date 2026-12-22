@@ -1,36 +1,36 @@
 # radix: js wrap
 # The landing page: the app category tabs and the live Keydown typing demo. Uncopyright.
-js("'use strict'")
+use strict
 # ----- the tabs filter the apps -----
 tabs = [].slice.call(document.querySelectorAll(".lp-tab"))
 apps = [].slice.call(document.querySelectorAll(".lp-app"))
-def _cbnbkb_1(t):
-    def _cbnbkb_2():
+def each_t(t):
+    def on_click():
         cat = t.getAttribute("data-cat")
-        def _cbnbkb_3(x):
+        def each_x(x):
             on = x == t
             x.classList.toggle("on", on)
             x.setAttribute("aria-pressed", String(on))
-        tabs.forEach(_cbnbkb_3)
-        def _cbnbkb_4(a, i):
-            var show = (cat == "all") or (a.getAttribute("data-cat") == cat)
+        tabs.forEach(each_x)
+        def each_a(a, i):
+            var show = cat == "all" or a.getAttribute("data-cat") == cat
             a.hidden = not show
             if show:
                 a.style.animation = "none"
-                js(r"""void a.offsetWidth;""")
+                void a.offsetWidth
                 a.style.animation = "lpin .4s both"
-                a.style.animationDelay = ((i % 8) * 30) + "ms"
-        apps.forEach(_cbnbkb_4)
-    t.addEventListener("click", _cbnbkb_2)
-tabs.forEach(_cbnbkb_1)
+                a.style.animationDelay = i % 8 * 30 + "ms"
+        apps.forEach(each_a)
+    t.addEventListener("click", on_click)
+tabs.forEach(each_t)
 # ----- a few Keydown rules, drawn as someone types them -----
 inEl = document.getElementById("lp-in")
 outEl = document.getElementById("lp-out")
-if (not inEl) or (not outEl):
+if not inEl or not outEl:
     return
-def _cbnbkb_5(s):
-    return s.replace(regex("&", "g"), "&amp;").replace(regex("<", "g"), "&lt;").replace(regex(">", "g"), "&gt;")
-esc = _cbnbkb_5
+def fn_s(s):
+    return s.replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;")
+esc = fn_s
 # the real Keydown engine draws the right side (loaded when the page is idle, because it is big); until it arrives, a tiny stand-in draws the basics
 kd = None
 cur = ""
@@ -41,11 +41,11 @@ def loadKd():
     sc = document.createElement("script")
     sc.src = "/Keydown.js"
     sc.async = True
-    def _cbnbkb_6():
-        kd = not (not (window.Keydown and window.Keydown.render))
+    def fn():
+        kd = not not (window.Keydown and window.Keydown.render)
         if kd:
             show(cur)
-    sc.onload = _cbnbkb_6
+    sc.onload = fn
     document.head.appendChild(sc)
 if "requestIdleCallback" in window:
     requestIdleCallback(loadKd, {"timeout": 2500})
@@ -71,11 +71,11 @@ def real(t):
     except Exception as e:
         return None
 def render(t):
-    def _cbnbkb_7(line):
-        def _cbnbkb_8(m, a, b):
-            return ("<span class=\"chip\">" + (a or b)) + "</span>"
-        return line.replace(regex("\\*\\*([^*]+)\\*\\*", "g"), "<b>$1</b>").replace(regex("\\*([^*]+)\\*", "g"), "<i>$1</i>").replace(regex("#Y#([^#]+)#", "g"), "<mark>$1</mark>").replace(regex("\\+\\+C&#39;&#39;([^+]+)\\+\\+|\\+\\+C''([^+]+)\\+\\+", "g"), _cbnbkb_8)
-    return esc(t).split("\n").map(_cbnbkb_7).join("<br>")
+    def map_line(line):
+        def replace_m(m, a, b):
+            return "<span class=\"chip\">" + (a or b) + "</span>"
+        return line.replace(regex(r"\*\*([^*]+)\*\*", "g"), "<b>$1</b>").replace(regex(r"\*([^*]+)\*", "g"), "<i>$1</i>").replace(regex(r"#Y#([^#]+)#", "g"), "<mark>$1</mark>").replace(regex(r"\+\+C&#39;&#39;([^+]+)\+\+|\+\+C''([^+]+)\+\+", "g"), replace_m)
+    return esc(t).split("\n").map(map_line).join("<br>")
 LINES = ["Plan: **ship the quiz** by *Friday*!", "#Y#Remember:# bring the !!#C#slides# and a **big** smile", "Todo: *review* the ++C+Phosphor++ chat and **celebrate**", "#C#this is a bubble chip#", "#C#this is a highlight##", "#@C@this is an aqua chip@"]
 reduce = window.matchMedia and matchMedia("(prefers-reduced-motion: reduce)").matches
 def show(t):
@@ -83,7 +83,7 @@ def show(t):
     inEl.textContent = t
     box = shadow() if kd else None
     r = real(t) if box else None
-    if box and (r != None):
+    if box and r != None:
         box.innerHTML = r
         return
     outEl.innerHTML = render(t)
@@ -101,20 +101,20 @@ def tick():
         return
     ci += dir
     show(line.slice(0, Math.max(0, ci)))
-    if (dir == 1) and (ci >= line.length):
+    if dir == 1 and ci >= line.length:
         dir = -1
         wait = 30
-    elif (dir == (-1)) and (ci <= 0):
+    elif dir == -1 and ci <= 0:
         dir = 1
         li = (li + 1) % LINES.length
         wait = 6
-    if dir == (-1):
+    if dir == -1:
         ci -= 1
 timer = setInterval(tick, 55)
-def _cbnbkb_9():
+def on_visibilitychange():
     if document.hidden:
         clearInterval(timer)
         timer = 0
     elif not timer:
         timer = setInterval(tick, 55)
-document.addEventListener("visibilitychange", _cbnbkb_9)
+document.addEventListener("visibilitychange", on_visibilitychange)

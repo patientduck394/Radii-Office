@@ -29,14 +29,13 @@ pageCode = {"css": "", "js": "", "head": ""}
 BLOCK_STYLE_KEYS = ["width", "height", "minHeight", "maxWidth", "minWidth", "maxHeight", "fontSize", "lineHeight", "textAlign", "alignSelf", "flex", "order", "padding", "margin"]
 # One card's size + alignment, as CSS (block alignment = auto margins)!
 def blockStyleCss(item):
-    st = (item and item.style) or {}
-    kebab = lambda k: k.replace(regex("[A-Z]", "g"), lambda m: "-" + m.toLowerCase())
+    st = item and item.style or {}
+    kebab = lambda k: k.replace(regex(r"[A-Z]", "g"), lambda m: "-" + m.toLowerCase())
     css = ""
-    @arrow
-    def _cbjcon_1(k):
-        if (st[k] != undefined) and (st[k] != ""):
-            css += ((kebab(k) + ":") + String(st[k]).replace(regex("[;{}<>\"]", "g"), "")) + ";"
-    BLOCK_STYLE_KEYS.forEach(_cbjcon_1)
+    def each_k(k):
+        if st[k] != undefined and st[k] != "":
+            css += kebab(k) + ":" + String(st[k]).replace(regex(r'[;{}<>"]', "g"), "") + ";"
+    BLOCK_STYLE_KEYS.forEach(each_k)
     if st.blockAlign == "center":
         css += "margin-left:auto;margin-right:auto;"
     elif st.blockAlign == "right":
@@ -46,7 +45,7 @@ def blockStyleCss(item):
     return css
 def pageFlexCss():
     f = pageFlex or {}
-    return ((((((((("display:flex;flex-direction:" + (f.dir or "column")) + ";flex-wrap:") + (f.wrap or "nowrap")) + ";justify-content:") + (f.justify or "flex-start")) + ";align-items:") + (f.align or "stretch")) + ";gap:") + (parseInt(f.gap, 10) or 0)) + "px;"
+    return "display:flex;flex-direction:" + (f.dir or "column") + ";flex-wrap:" + (f.wrap or "nowrap") + ";justify-content:" + (f.justify or "flex-start") + ";align-items:" + (f.align or "stretch") + ";gap:" + (parseInt(f.gap, 10) or 0) + "px;"
 def applyPageLayout():
     page = document.getElementById("wysiwyg-page")
     if not page:
@@ -64,7 +63,7 @@ def applyPageLayout():
         st = document.createElement("style")
         st.id = "om-page-css"
         document.head.appendChild(st)
-    st.textContent = (("@scope (#wysiwyg-page) {\n" + pageCode.css) + "\n}") if pageCode.css else ""
+    st.textContent = "@scope (#wysiwyg-page) {\n" + pageCode.css + "\n}" if pageCode.css else ""
 # --- Autosave: your page survives reloads (omicron_doc_v1)! ---
 OMICRON_KEY = "omicron_doc_v1"
 def saveDoc():
@@ -72,7 +71,7 @@ def saveDoc():
         localStorage.setItem(OMICRON_KEY, JSON.stringify({"elementsList": elementsList, "accentColor": accentColor, "width": (document.getElementById("canvas-width-select") or {}).value, "pageFlex": pageFlex, "pageCode": pageCode}))
     except Exception as e:
         pass
-    if (typeof(window.onOmicronChange)) == "function":
+    if typeof(window.onOmicronChange) == "function":
         window.onOmicronChange()
 js(r"""(function loadDoc() {
   try {
@@ -89,29 +88,27 @@ def updateCard(id, part, html):
     if not item:
         return
     parts = String(item.content).split("|")
-    parts[part] = html.replace(regex("\\|", "g"), "&#124;")
+    parts[part] = html.replace(regex(r"\|", "g"), "&#124;")
     item.content = parts.join("|")
     saveDoc()
 def updateCanvasWidth(widthVal):
     document.getElementById("wysiwyg-page").style.width = widthVal
     sel = document.getElementById("canvas-width-select")
-    if sel and (sel.value != widthVal):
+    if sel and sel.value != widthVal:
         sel.value = widthVal
     saveDoc()
 def toggleMenu(menuId, event):
     event.stopPropagation()
-    @arrow
-    def _cbjcon_2(m):
+    def each_m(m):
         if m.id != menuId:
             m.classList.remove("active")
-    document.querySelectorAll(".variation-menu").forEach(_cbjcon_2)
+    document.querySelectorAll(".variation-menu").forEach(each_m)
     menu = document.getElementById(menuId)
     if menu:
         menu.classList.toggle("active")
-@arrow
-def _cbjcon_3():
+def on_click_jcon():
     document.querySelectorAll(".variation-menu").forEach(lambda m: m.classList.remove("active"))
-document.addEventListener("click", _cbjcon_3)
+document.addEventListener("click", on_click_jcon)
 def spawnElement(type, variant):
     playAeroClickSound(750, 0.1)
     content = "New Content"
@@ -139,7 +136,7 @@ def spawnElement(type, variant):
     renderDocument()
 # Block ids stay unique even when two people add a block in the same millisecond!
 def newBlockId():
-    return (Date.now() * 1000) + Math.floor(Math.random() * 1000)
+    return Date.now() * 1000 + Math.floor(Math.random() * 1000)
 def deleteElement(id):
     playAeroClickSound(350, 0.12)
     elementsList = elementsList.filter(lambda el: el.id != id)
@@ -151,8 +148,8 @@ def updateContent(id, newText):
     saveDoc()
 # --- Code blocks: live preview in a sandboxed frame ---
 def previewDoc(bodyHtml):
-    base = location.href.replace(regex("[^/]*$", ""), "")
-    return ((((((((("<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><base href=\"" + base) + "\"><link rel=\"stylesheet\" href=\"export-style.css\">") + (pageCode.head or "")) + "<style>body{padding:0;margin:0;display:block;background:transparent}") + (pageCode.css or "")) + "</style></head><body><div class=\"kd-content\">") + bodyHtml) + "</div><script>") + String(pageCode.js or "").replace(regex("<\\/script", "gi"), "<\\/script")) + "</script></body></html>"
+    base = location.href.replace(regex(r"[^/]*$", ""), "")
+    return "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><base href=\"" + base + "\"><link rel=\"stylesheet\" href=\"export-style.css\">" + (pageCode.head or "") + "<style>body{padding:0;margin:0;display:block;background:transparent}" + (pageCode.css or "") + "</style></head><body><div class=\"kd-content\">" + bodyHtml + "</div><script>" + String(pageCode.js or "").replace(regex(r"<\/script", "gi"), "<\\/script") + "</script></body></html>"
 def refreshCodePreview(wrapper, html):
     f = wrapper.querySelector(".om-code-prev")
     if f:
@@ -185,10 +182,10 @@ def buildBlock(item):
         wrapper.style.cssText = bs
     innerHTML = ""
     if item.type == "heading":
-        const cls = "wysiwyg-h2" if (item.variant == "h2") else ("wysiwyg-subtitle" if (item.variant == "subtitle") else "wysiwyg-h1")
-        innerHTML = ("<div class=\"" + String(cls) + "\" contenteditable=\"true\" oninput=\"updateContent(" + String(item.id) + ", this.innerHTML)\" style=\"" + String(("color:" + accentColor) if (item.variant == "h1") else "") + "\">" + String(item.content) + "</div>")
+        const cls = "wysiwyg-h2" if item.variant == "h2" else ("wysiwyg-subtitle" if item.variant == "subtitle" else "wysiwyg-h1")
+        innerHTML = ("<div class=\"" + String(cls) + "\" contenteditable=\"true\" oninput=\"updateContent(" + String(item.id) + ", this.innerHTML)\" style=\"" + String("color:" + accentColor if item.variant == "h1" else "") + "\">" + String(item.content) + "</div>")
     elif item.type == "paragraph":
-        const cls = "wysiwyg-p-lead" if (item.variant == "lead") else ("wysiwyg-p-quote" if (item.variant == "quote") else "wysiwyg-p-standard")
+        const cls = "wysiwyg-p-lead" if item.variant == "lead" else ("wysiwyg-p-quote" if item.variant == "quote" else "wysiwyg-p-standard")
         innerHTML = f"<div class=\"{cls} kd-content\" contenteditable=\"true\" oninput=\"updateContent({item.id}, this.innerHTML)\">{item.content}</div>"
     elif item.type == "button":
         if item.variant == "glass":
@@ -198,7 +195,7 @@ def buildBlock(item):
         else:
             innerHTML = f"<button class=\"btn-primary\" style=\"--om-a:{accentColor}\">{item.content}</button>"
     elif item.type == "image":
-        const cls = "img-avatar" if (item.variant == "avatar") else ("img-card" if (item.variant == "card") else "img-hero")
+        const cls = "img-avatar" if item.variant == "avatar" else ("img-card" if item.variant == "card" else "img-hero")
         innerHTML = f"<img class=\"{cls}\" src=\"{item.content}\">"
     elif item.type == "rich":
         # A Bitbook note (or any rich Keydown HTML), Skills + Tags included!
@@ -208,7 +205,7 @@ def buildBlock(item):
         innerHTML = f"<div class=\"om-code-card\"><div class=\"om-code-head\"><b>&lt;/&gt; HTML Block</b><span>Your own HTML (scripts run in the preview and the export)</span></div><textarea class=\"om-code-area\" spellcheck=\"false\" oninput=\"updateCodeBlock({item.id}, this)\"></textarea><iframe class=\"om-code-prev\" sandbox=\"allow-scripts\" title=\"Preview\"></iframe></div>"
     elif item.type == "card":
         const parts = item.content.split("|")
-        const cls = "card-glass" if (item.variant == "glass") else "card-border"
+        const cls = "card-glass" if item.variant == "glass" else "card-border"
         innerHTML = ("\n        <div class=\"" + String(cls) + "\" style=\"--om-a:" + String(accentColor) + "\">\n          <h3 contenteditable=\"true\" style=\"margin-bottom:6px; font-weight:800;\" oninput=\"updateCard(" + String(item.id) + ", 0, this.innerHTML)\">" + String(parts[0]) + "</h3>\n          <p contenteditable=\"true\" style=\"color:#64748b;\" oninput=\"updateCard(" + String(item.id) + ", 1, this.innerHTML)\">" + String(parts[1] or "") + "</p>\n        </div>\n      ")
     wrapper.innerHTML = f"\n      {innerHTML}\n      <div class=\"block-controls\">\n        <button class=\"ctrl-btn\" onclick=\"deleteElement({item.id})\">✕ Remove</button>\n      </div>\n    "
     if item.type == "html":
@@ -217,13 +214,12 @@ def buildBlock(item):
         refreshCodePreview(wrapper, item.content)
     return wrapper
 # --- ROBUST RANGE-BASED KEYDOWN PARSER & FULL TAG REGISTRY ---
-@arrow
-def _cbjcon_4():
+def on_domcontentloaded_jcon():
     pageContainer = document.getElementById("wysiwyg-page")
     if not pageContainer:
         return
-    def _cbjcon_5(e):
-        if (e.key != " ") and (e.key != "Enter"):
+    def on_keydown(e):
+        if e.key != " " and e.key != "Enter":
             return
         selection = window.getSelection()
         if not selection.rangeCount:
@@ -236,12 +232,12 @@ def _cbjcon_4():
         else:
             textContent = container.textContent or ""
         # 0. Math: type $x^2$ and press Space (double-click an equation later to edit it)!
-        if (((e.key == " ") and (container.nodeType == Node.TEXT_NODE)) and window.RadiiCollab) and window.RadiiCollab.kdRender:
-            const mm = regex("(^|[^\\w$])\\$(?=\\S)([^$\\n]*?\\S)\\$$", "").exec(textContent)
+        if e.key == " " and container.nodeType == Node.TEXT_NODE and window.RadiiCollab and window.RadiiCollab.kdRender:
+            const mm = regex(r"(^|[^\w$])\$(?=\S)([^$\n]*?\S)\$$", "").exec(textContent)
             if mm:
                 e.preventDefault()
                 const tmp = document.createElement("div")
-                tmp.innerHTML = window.RadiiCollab.kdRender(("$" + mm[2]) + "$")
+                tmp.innerHTML = window.RadiiCollab.kdRender("$" + mm[2] + "$")
                 const mathEl = tmp.firstElementChild
                 if mathEl:
                     const cut = document.createRange()
@@ -264,7 +260,7 @@ def _cbjcon_4():
         if e.key == " ":
             const trimmed = textContent.trim()
             const blockMacros = ["::pagebreak", "::glass", "::aqua", "::console", "::divider", "::bubble", "::alert", "::media", "::code", "::emerald", "::amber", "::crimson", "::amethyst", "::gsky", "::foldout", "::horizon", "::entry"]
-            const divMacro = regex("^::divider\\{([^}]*)\\}$", "").exec(trimmed)
+            const divMacro = regex(r"^::divider\{([^}]*)\}$", "").exec(trimmed)
             if blockMacros.includes(trimmed) or divMacro:
                 e.preventDefault()
                 playAeroClickSound(750, 0.15)
@@ -290,18 +286,18 @@ def _cbjcon_4():
                     const dp = divMacro[1].split("|")
                     let dst = (dp[0] or "").trim().toLowerCase()
                     const dlabel = (dp[1] or "").trim()
-                    if ["aqua", "poolside", "dual", "notched", "wavy", "dotted", "dashed", "zigzag", "glow", "ruler", "stitched", "bubbles", "scallop", "neon", "arrows", "fade", "swallow", "triple", "stepped", "crest", "ticket", "gel", "glass", "rim"].indexOf(dst) == (-1):
+                    if ["aqua", "poolside", "dual", "notched", "wavy", "dotted", "dashed", "zigzag", "glow", "ruler", "stitched", "bubbles", "scallop", "neon", "arrows", "fade", "swallow", "triple", "stepped", "crest", "ticket", "gel", "glass", "rim"].indexOf(dst) == -1:
                         dst = "aqua"
-                    const dnamed = ["aqua", "poolside", "dual", "notched", "wavy", "dotted", "dashed", "zigzag", "glow", "ruler", "stitched", "bubbles", "scallop", "neon", "arrows", "fade", "swallow", "triple", "stepped", "crest", "ticket", "gel", "glass", "rim"].indexOf((dp[0] or "").trim().toLowerCase()) != (-1)
+                    const dnamed = ["aqua", "poolside", "dual", "notched", "wavy", "dotted", "dashed", "zigzag", "glow", "ruler", "stitched", "bubbles", "scallop", "neon", "arrows", "fade", "swallow", "triple", "stepped", "crest", "ticket", "gel", "glass", "rim"].indexOf((dp[0] or "").trim().toLowerCase()) != -1
                     const dcol = (dp[2] or "").trim().toLowerCase()
-                    const dcc = (" kd-div-c-" + dcol) if (dnamed and (["red", "orange", "gold", "yellow", "lime", "green", "turquoise", "teal", "cyan", "blue", "purple", "pink", "slate", "white", "fog", "black"].indexOf(dcol) != (-1))) else ""
-                    if ((dst == "aqua") and (not dlabel)) and (not dcc):
+                    const dcc = " kd-div-c-" + dcol if dnamed and ["red", "orange", "gold", "yellow", "lime", "green", "turquoise", "teal", "cyan", "blue", "purple", "pink", "slate", "white", "fog", "black"].indexOf(dcol) != -1 else ""
+                    if dst == "aqua" and not dlabel and not dcc:
                         newEl.className = "aero-liquid-divider"
                     else:
-                        newEl.className = (("kd-div kd-div-" + dst) + dcc) + (" kd-div-labeled" if dlabel else "")
+                        newEl.className = "kd-div kd-div-" + dst + dcc + (" kd-div-labeled" if dlabel else "")
                         newEl.setAttribute("contenteditable", "false")
                         const ln = "<i class=\"kd-div-line\"></i>"
-                        newEl.innerHTML = ((ln + "<span class=\"kd-div-label\"></span>") + ln) if dlabel else ln
+                        newEl.innerHTML = ln + "<span class=\"kd-div-label\"></span>" + ln if dlabel else ln
                         if dlabel:
                             newEl.querySelector(".kd-div-label").textContent = dlabel
                 elif trimmed == "::divider":
@@ -339,15 +335,15 @@ def _cbjcon_4():
             # a lone & (&sparklet&) must hug its words, not sit inside a word (AT&T) or be part of &&: find the first pair that does
             let hugEnd = -1
             if def_.hug:
-                const hm = regex("(^|[^\\w&])&(?=[^\\s&])([^\\s&](?:[^&\\n]*[^\\s&])?)&(?![\\w&])", "").exec(textContent)
+                const hm = regex(r"(^|[^\w&])&(?=[^\s&])([^\s&](?:[^&\n]*[^\s&])?)&(?![\w&])", "").exec(textContent)
                 if not hm:
                     continue
                 openIdx = hm.index + hm[1].length
-                hugEnd = (openIdx + 1) + hm[2].length
-            if openIdx == (-1):
+                hugEnd = openIdx + 1 + hm[2].length
+            if openIdx == -1:
                 continue
-            let closeIdx = hugEnd if (hugEnd != (-1)) else textContent.indexOf(def_.close, openIdx + def_.open.length)
-            if closeIdx == (-1):
+            let closeIdx = hugEnd if hugEnd != -1 else textContent.indexOf(def_.close, openIdx + def_.open.length)
+            if closeIdx == -1:
                 continue
             e.preventDefault()
             playAeroClickSound(850, 0.12)
@@ -382,20 +378,20 @@ def _cbjcon_4():
                         const charSpan = document.createElement("span")
                         charSpan.className = "kinetic-wave-char"
                         charSpan.innerText = targetText[i]
-                        charSpan.style.animationDelay = (i * 0.1) + "s"
+                        charSpan.style.animationDelay = i * 0.1 + "s"
                         newNode.appendChild(charSpan)
                 else:
                     newNode.innerText = targetText
             # Interactive Applet Behaviors
             if def_.isToggle:
                 newNode.innerHTML = f"<span>{targetText}</span><div class=\"switch-pill\"></div>"
-                def _cbjcon_6():
+                def on_click():
                     playAeroClickSound(650, 0.08)
                     newNode.classList.toggle("turned-on")
-                newNode.addEventListener("click", _cbjcon_6)
+                newNode.addEventListener("click", on_click)
             if def_.isStateToggle:
                 newNode.innerText = targetText
-                def _cbjcon_7():
+                def on_click_2():
                     if newNode.classList.contains("state-green"):
                         playAeroClickSound(400, 0.12)
                         newNode.classList.remove("state-green")
@@ -404,35 +400,34 @@ def _cbjcon_4():
                         playAeroClickSound(650, 0.08)
                         newNode.classList.remove("state-red")
                         newNode.classList.add("state-green")
-                newNode.addEventListener("click", _cbjcon_7)
+                newNode.addEventListener("click", on_click_2)
             if def_.isVolumeDial:
                 newNode.innerHTML = f"<span>{targetText}: 0%</span><div class=\"dial-knob\"></div>"
                 let level = 0
-                def _cbjcon_8():
+                def on_click_3():
                     level = (level + 25) % 125
                     newNode.querySelector("span").innerText = f"{targetText}: {level}%"
-                    newNode.querySelector(".dial-knob").style.transform = f"rotate({(level / 100) * 270}deg)"
-                    playAeroClickSound(400 + (level * 2), 0.08)
-                newNode.addEventListener("click", _cbjcon_8)
+                    newNode.querySelector(".dial-knob").style.transform = f"rotate({level / 100 * 270}deg)"
+                    playAeroClickSound(400 + level * 2, 0.08)
+                newNode.addEventListener("click", on_click_3)
             if def_.isBatteryCell:
                 newNode.innerHTML = f"<span>{targetText}</span><div class=\"battery-juice-grid\"><div class=\"juice-block\"></div><div class=\"juice-block\"></div><div class=\"juice-block\"></div></div>"
                 let capacity = 3
-                def _cbjcon_9():
-                    capacity = 3 if (capacity == 0) else (capacity - 1)
-                    playAeroClickSound(300 + (capacity * 100), 0.1)
+                def on_click_4():
+                    capacity = 3 if capacity == 0 else capacity - 1
+                    playAeroClickSound(300 + capacity * 100, 0.1)
                     blocks = newNode.querySelectorAll(".juice-block")
-                    @arrow
-                    def _cbjcon_10(block, idx):
+                    def each_block(block, idx):
                         if idx < capacity:
                             block.classList.remove("drain")
                         else:
                             block.classList.add("drain")
-                    blocks.forEach(_cbjcon_10)
-                newNode.addEventListener("click", _cbjcon_9)
+                    blocks.forEach(each_block)
+                newNode.addEventListener("click", on_click_4)
             if def_.isSecurityLatch:
                 newNode.innerHTML = f"<span class=\"latch-icon-frame\">🔒</span> <span>{targetText}: LOCKED</span>"
                 let locked = True
-                def _cbjcon_11():
+                def on_click_5():
                     locked = not locked
                     if not locked:
                         playAeroClickSound(900, 0.15)
@@ -444,7 +439,7 @@ def _cbjcon_4():
                         newNode.classList.remove("latch-unlocked")
                         newNode.querySelector(".latch-icon-frame").innerText = "🔒"
                         newNode.querySelector("span:not(.latch-icon-frame)").innerText = f"{targetText}: LOCKED"
-                newNode.addEventListener("click", _cbjcon_11)
+                newNode.addEventListener("click", on_click_5)
             targetRange.insertNode(newNode)
             const afterRange = document.createRange()
             afterRange.setStartAfter(newNode)
@@ -455,29 +450,28 @@ def _cbjcon_4():
             if host2:
                 host2.dispatchEvent(new Event("input", {"bubbles": True}))
             break
-    pageContainer.addEventListener("keydown", _cbjcon_5)
-document.addEventListener("DOMContentLoaded", _cbjcon_4)
+    pageContainer.addEventListener("keydown", on_keydown)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_jcon)
 def clearPage():
     playAeroClickSound(400, 0.1)
     elementsList = []
     renderDocument()
 def exportBodyHTML():
     bodyHTML = ""
-    @arrow
-    def _cbjcon_12(item):
+    def each_item(item):
         inner = ""
         if item.type == "heading":
-            const tag = "h2" if (item.variant == "h2") else ("p" if (item.variant == "subtitle") else "h1")
-            const cls = "wysiwyg-h2" if (item.variant == "h2") else ("wysiwyg-subtitle" if (item.variant == "subtitle") else "wysiwyg-h1")
-            inner = ("<" + String(tag) + " class=\"" + String(cls) + "\"" + String(f" style=\"color:{accentColor}\"" if (item.variant == "h1") else "") + ">" + String(item.content) + "</" + String(tag) + ">")
+            const tag = "h2" if item.variant == "h2" else ("p" if item.variant == "subtitle" else "h1")
+            const cls = "wysiwyg-h2" if item.variant == "h2" else ("wysiwyg-subtitle" if item.variant == "subtitle" else "wysiwyg-h1")
+            inner = ("<" + String(tag) + " class=\"" + String(cls) + "\"" + String(f" style=\"color:{accentColor}\"" if item.variant == "h1" else "") + ">" + String(item.content) + "</" + String(tag) + ">")
         elif item.type == "paragraph":
-            const cls = "wysiwyg-p-lead" if (item.variant == "lead") else ("wysiwyg-p-quote" if (item.variant == "quote") else "wysiwyg-p-standard")
+            const cls = "wysiwyg-p-lead" if item.variant == "lead" else ("wysiwyg-p-quote" if item.variant == "quote" else "wysiwyg-p-standard")
             inner = f"<div class=\"{cls} kd-content\">{item.content}</div>"
         elif item.type == "button":
-            const cls = "btn-glass" if (item.variant == "glass") else ("btn-outline" if (item.variant == "outline") else "btn-primary")
+            const cls = "btn-glass" if item.variant == "glass" else ("btn-outline" if item.variant == "outline" else "btn-primary")
             inner = f"<button class=\"{cls}\" style=\"--om-a:{accentColor}\">{item.content}</button>"
         elif item.type == "image":
-            const cls = "img-avatar" if (item.variant == "avatar") else ("img-card" if (item.variant == "card") else "img-hero")
+            const cls = "img-avatar" if item.variant == "avatar" else ("img-card" if item.variant == "card" else "img-hero")
             inner = f"<img class=\"{cls}\" src=\"{item.content}\" alt=\"\">"
         elif item.type == "rich":
             inner = f"<div class=\"wysiwyg-rich kd-content\">{item.content}</div>"
@@ -485,49 +479,45 @@ def exportBodyHTML():
             inner = item.content
         elif item.type == "card":
             const parts = String(item.content).split("|")
-            const cls = "card-glass" if (item.variant == "glass") else "card-border"
+            const cls = "card-glass" if item.variant == "glass" else "card-border"
             inner = ("<div class=\"" + String(cls) + "\" style=\"--om-a:" + String(accentColor) + "\">\n    <h3>" + String(parts[0]) + "</h3>\n    <p>" + String(parts[1] or "") + "</p>\n  </div>")
         bs = blockStyleCss(item)
         bodyHTML += ("  <div class=\"omicron-block\"" + String(f" style=\"{bs}\"" if bs else "") + ">" + String(inner) + "</div>\n")
-    elementsList.forEach(_cbjcon_12)
+    elementsList.forEach(each_item)
     return bodyHTML
 # Pages holding BitLang programs carry the tiny runtime so they play when exported!
 blSrc = ""
 bbSrc = ""
-@arrow
-def _cbjcon_13(t):
+def then_t_jcon(t):
     blSrc = t
-@arrow
-def _cbjcon_14():
+def on_error_jcon():
     pass
-fetch("bitlang.js?v=20261219p").then(lambda r: r.text()).then(_cbjcon_13).catch(_cbjcon_14)
-@arrow
-def _cbjcon_15(t):
+fetch("bitlang.js?v=20261219p").then(lambda r: r.text()).then(then_t_jcon).catch(on_error_jcon)
+def then_t_jcon_2(t):
     bbSrc = t
-@arrow
-def _cbjcon_16():
+def on_error_jcon_2():
     pass
-fetch("bb-lite.js?v=20261219p").then(lambda r: r.text()).then(_cbjcon_15).catch(_cbjcon_16)
+fetch("bb-lite.js?v=20261219p").then(lambda r: r.text()).then(then_t_jcon_2).catch(on_error_jcon_2)
 def blExportScript():
     body = exportBodyHTML()
-    hasProg = regex("bl-prog", "").test(body)
-    hasSong = regex("bb-chip", "").test(body)
-    if (not hasProg) and (not hasSong):
+    hasProg = regex(r"bl-prog", "").test(body)
+    hasSong = regex(r"bb-chip", "").test(body)
+    if not hasProg and not hasSong:
         return ""
-    safe = lambda t: t.replace(regex("<\\/script", "gi"), "<\\/script")
+    safe = lambda t: t.replace(regex(r"<\/script", "gi"), "<\\/script")
     out = "\n<script>\n"
     if hasProg and blSrc:
         out += safe(blSrc) + "\n"
     # songs in exported pages load the player from the live site!
     if bbSrc:
-        out += ("window.BB_SYNTH_URL='https://radii-office.com/omicron/abyssbox_synth.min.js';\n" + safe(bbSrc)) + "\n"
+        out += "window.BB_SYNTH_URL='https://radii-office.com/omicron/abyssbox_synth.min.js';\n" + safe(bbSrc) + "\n"
     if hasProg and blSrc:
         out += "BitLang.hydrate(document);\n"
     return out + "</script>"
 def generateExportHTML(inlineCss):
     width = (document.getElementById("canvas-width-select") or {}).value or "720px"
     styleTag = f"<style>\n{inlineCss}\n</style>" if inlineCss else "<link rel=\"stylesheet\" href=\"Style.css\">"
-    return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Exported Webpage</title>\n  <link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap\">\n  " + String(styleTag) + String(f"\n  <style>\n{pageCode.css}\n  </style>" if pageCode.css else "") + String(f"\n  {pageCode.head}" if pageCode.head else "") + "\n</head>\n<body>\n<main class=\"page-paper\" style=\"width:" + String(width) + ";" + String(pageFlexCss()) + "\">\n" + String(exportBodyHTML().replace(regex("<button[^>]*class=\"bl-chip-edit\"[^>]*>[^<]*<\\/button>", "g"), "")) + "</main>" + String(blExportScript()) + String(("\n<script>\n" + String(String(pageCode.js).replace(regex("<\\/script", "gi"), "<\\/script")) + "\n</script>") if pageCode.js else "") + "\n</body>\n</html>")
+    return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Exported Webpage</title>\n  <link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap\">\n  " + String(styleTag) + String(f"\n  <style>\n{pageCode.css}\n  </style>" if pageCode.css else "") + String(f"\n  {pageCode.head}" if pageCode.head else "") + "\n</head>\n<body>\n<main class=\"page-paper\" style=\"width:" + String(width) + ";" + String(pageFlexCss()) + "\">\n" + String(exportBodyHTML().replace(regex(r'<button[^>]*class="bl-chip-edit"[^>]*>[^<]*<\/button>', "g"), "")) + "</main>" + String(blExportScript()) + String(("\n<script>\n" + String(String(pageCode.js).replace(regex(r"<\/script", "gi"), "<\\/script")) + "\n</script>") if pageCode.js else "") + "\n</body>\n</html>")
 def openExportModal():
     playAeroClickSound(750, 0.12)
     document.getElementById("export-textarea").value = generateExportHTML()
@@ -540,7 +530,7 @@ def copyCodeToClipboard():
     navigator.clipboard.writeText(textarea.value)
     btn = document.getElementById("copy-btn")
     btn.innerText = "✅ COPIED!"
-    js(r"""setTimeout(() => btn.innerText = '📋 COPY TO CLIPBOARD', 2000);""")
+    setTimeout(lambda: (btn.innerText := "📋 COPY TO CLIPBOARD"), 2000)
 # Initial Load
 if window.__omicronWidth:
     updateCanvasWidth(window.__omicronWidth)

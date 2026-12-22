@@ -12,8 +12,8 @@
   persistHooks = [];
   viewHooks = [];
   $ = (id) => document.getElementById(id);
-  isObj = (x) => (((((x !== null)) && ((((typeof x)) === "object")))) && ((!Array.isArray(x))));
-  str = (x) => (((((x === undefined)) || ((x === null)))) ? "" : String(x));
+  isObj = (x) => (((x !== null) && ((typeof x) === "object")) && (!Array.isArray(x)));
+  str = (x) => (((x === undefined) || (x === null)) ? "" : String(x));
   function clickSound(frequency = 600, duration = 0.08) {
     try {
       const C = window.AudioContext || window.webkitAudioContext;
@@ -39,7 +39,7 @@
     }
   }
   pad2 = (n) => String(n).padStart(2, "0");
-  dateStr = (y, m, d) => (((((((y + "-")) + pad2((m + 1)))) + "-")) + pad2(d));
+  dateStr = (y, m, d) => ((((y + "-") + pad2((m + 1))) + "-") + pad2(d));
   jsDateStr = (d) => dateStr(d.getFullYear(), d.getMonth(), d.getDate());
   todayStr = () => jsDateStr(new Date());
   function parseDate(s) {
@@ -64,44 +64,44 @@
       cells.push({date: jsDateStr(new Date(y, (m + 1), n)), inMonth: false});
     }
     weeks = [];
-    for (let i = 0; ((i + 7)) <= cells.length; i += 7) {
+    for (let i = 0; (i + 7) <= cells.length; i += 7) {
       weeks.push(cells.slice(i, (i + 7)));
     }
     return weeks;
   }
-  makeId = () => ((("hx_" + Date.now().toString(36))) + Math.floor((Math.random() * 1e6)).toString(36));
+  makeId = () => (("hx_" + Date.now().toString(36)) + Math.floor((Math.random() * 1e6)).toString(36));
   esc = (s) => str(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   function bubbleClass(id) {
     let h;
     h = 0;
     for (let ch of str(id)) {
-      h = ((((h * 31)) + ch.charCodeAt(0))) % 4294967296;
+      h = (((h * 31) + ch.charCodeAt(0))) % 4294967296;
     }
     return "mkt-bubble-" + SHADES[(h % SHADES.length)];
   }
-  eventBubble = (ev) => (isShade(ev.color) ? (("mkt-bubble-" + ev.color)) : bubbleClass(ev.id));
+  eventBubble = (ev) => (isShade(ev.color) ? ("mkt-bubble-" + ev.color) : bubbleClass(ev.id));
   cardBubble = eventBubble;
   events = () => state.events;
   boards = () => state.boards;
-  cmp = (a, b) => (((a < b)) ? ((-1)) : ((((a > b)) ? 1 : 0)));
+  cmp = (a, b) => ((a < b) ? (-1) : (((a > b) ? 1 : 0)));
   function eventsOn(date) {
     return events().filter((e) => (e.date === date)).sort((a, b) => cmp((a.time || "99"), (b.time || "99")));
   }
   function cardsDueOn(date) {
     let out;
     out = [];
-    const _cbwi8k_4 = (b) => {
-      const _cbwi8k_6 = (col) => {
-        const _cbwi8k_7 = (card) => {
+    function each_b(b) {
+      function each_col_2(col) {
+        function each_card_4(card) {
           if (card.due === date) {
             out.push({board: b, col: col, card: card});
           }
-        };
-        return col.cards.forEach(_cbwi8k_7);
-      };
-      return b.columns.forEach(_cbwi8k_6);
-    };
-    boards().forEach(_cbwi8k_4);
+        }
+        return col.cards.forEach(each_card_4);
+      }
+      return b.columns.forEach(each_col_2);
+    }
+    boards().forEach(each_b);
     return out;
   }
   function findCard(boardId, cardId) {
@@ -122,17 +122,17 @@
   overdue = (d) => (cmp(d, todayStr()) < 0);
   function validCard(c) {
     let due;
-    if (((!isObj(c))) || ((((typeof c.title)) !== "string"))) {
+    if ((!isObj(c)) || ((typeof c.title) !== "string")) {
       return false;
     }
-    due = ((((((c.due === undefined)) || ((c.due === null)))) || ((c.due === false)))) ? "" : c.due;
-    return ((((typeof due)) === "string")) && ((((due === "")) || ((!((!parseDate(due)))))));
+    due = (((c.due === undefined) || (c.due === null)) || (c.due === false)) ? "" : c.due;
+    return ((typeof due) === "string") && (((due === "") || (!(!parseDate(due)))));
   }
   function validBoard(b) {
-    return ((((((((isObj(b) && ((((typeof b.name)) === "string")))) && ((((typeof b.id)) === "string")))) && Array.isArray(b.columns))) && ((b.columns.length > 0)))) && b.columns.every((col) => (((((isObj(col) && ((((typeof col.name)) === "string")))) && Array.isArray(col.cards))) && col.cards.every((k) => (validCard(k) && ((((typeof k.id)) === "string"))))));
+    return ((((isObj(b) && ((typeof b.name) === "string")) && ((typeof b.id) === "string")) && Array.isArray(b.columns)) && (b.columns.length > 0)) && b.columns.every((col) => (((isObj(col) && ((typeof col.name) === "string")) && Array.isArray(col.cards)) && col.cards.every((k) => (validCard(k) && ((typeof k.id) === "string")))));
   }
   fixColor = (x) => (isShade(x.color) ? x : Object.assign({}, x, {color: ""}));
-  cleanEvents = (list) => list.filter((e) => (((isObj(e) && ((((typeof e.title)) === "string")))) && parseDate(e.date))).map(fixColor);
+  cleanEvents = (list) => list.filter((e) => ((isObj(e) && ((typeof e.title) === "string")) && parseDate(e.date))).map(fixColor);
   cleanBoards = (list) => list.filter(validBoard).map((b) => Object.assign({}, b, {columns: b.columns.map((c) => Object.assign({}, c, {cards: c.cards.map(fixColor)}))}));
   freshBoard = (name) => ({id: makeId(), name: name, columns: [{id: makeId(), name: "To Do", cards: []}, {id: makeId(), name: "Doing", cards: []}, {id: makeId(), name: "Done", cards: []}]});
   function ensureBoards() {
@@ -176,7 +176,7 @@
       }
       if (Array.isArray(doc.boards)) {
         state.boards = cleanBoards(doc.boards);
-        if (((typeof doc.activeBoardId)) === "string") {
+        if ((typeof doc.activeBoardId) === "string") {
           state.activeBoard = doc.activeBoardId;
         }
       }
@@ -213,7 +213,7 @@
   function render() {
     let evs, due;
     const { year, month, selected } = state;
-    $("month-title-text").innerText = ((MONTHS[month] + " ")) + year;
+    $("month-title-text").innerText = (MONTHS[month] + " ") + year;
     $("event-count").innerText = events().length + " Events";
     $("hexa-grid").innerHTML = monthGrid(year, month).map((week) => week.map(dayCell).join("")).join("");
     evs = eventsOn(selected);
@@ -243,10 +243,10 @@
     let cur, next;
     cur = events().find((e) => (e.id === id));
     next = cur ? Object.assign({}, cur, patch) : null;
-    if (((!next)) || ((!parseDate(next.date)))) {
+    if ((!next) || (!parseDate(next.date))) {
       return null;
     }
-    state.events = events().map((e) => (((e.id === id)) ? next : e));
+    state.events = events().map((e) => ((e.id === id) ? next : e));
     persist();
     render();
     return true;
@@ -269,17 +269,17 @@
     if (!btn) {
       return;
     }
-    btn.className = "event-chip " + ((isShade(v) ? (("mkt-bubble-" + v)) : "mkt-bubble-slate"));
+    btn.className = "event-chip " + ((isShade(v) ? ("mkt-bubble-" + v) : "mkt-bubble-slate"));
     btn.textContent = isShade(v) ? v : "auto";
   }
   function wireColorPopup() {
     let popup;
     popup = $("event-color-popup");
-    if (((!popup)) || state.popupBuilt) {
+    if ((!popup) || state.popupBuilt) {
       return;
     }
     state.popupBuilt = true;
-    const _cbwi8k_8 = (shade) => {
+    function each_shade(shade) {
       let sw;
       sw = document.createElement("button");
       sw.type = "button";
@@ -288,27 +288,27 @@
       sw.title = shade;
       sw.onclick = () => pickEventColor(shade);
       popup.appendChild(sw);
-    };
-    SHADES.forEach(_cbwi8k_8);
-    const _cbwi8k_9 = (e) => {
+    }
+    SHADES.forEach(each_shade);
+    function on_click(e) {
       let pop, inside;
       pop = $("event-color-popup");
       inside = (id) => ($(id) && $(id).contains(e.target));
-      if (((((((pop && ((pop.style.display !== "none")))) && ((!pop.contains(e.target))))) && ((!inside("event-color-btn"))))) && ((!inside("card-color-btn")))) {
+      if ((((pop && (pop.style.display !== "none")) && (!pop.contains(e.target))) && (!inside("event-color-btn"))) && (!inside("card-color-btn"))) {
         pop.style.display = "none";
       }
-    };
-    document.addEventListener("click", _cbwi8k_9);
+    }
+    document.addEventListener("click", on_click);
   }
   function toggleColorPopup(which) {
     let popup;
     clickSound(500, 0.05);
-    state.colorTarget = ((which === "card")) ? "card" : "event";
+    state.colorTarget = (which === "card") ? "card" : "event";
     wireColorPopup();
     popup = $("event-color-popup");
     if (popup) {
       const d = popup.style.display;
-      popup.style.display = ((((d === "none")) || ((d === "")))) ? "flex" : "none";
+      popup.style.display = ((d === "none") || (d === "")) ? "flex" : "none";
     }
   }
   function pickEventColor(shade) {
@@ -325,11 +325,11 @@
   }
   escapeIcs = (s) => str(s).split("\\").join("\\\\").split(";").join("\\;").split(",").join("\\,").split("\n").join("\\n");
   unescapeIcs = (s) => str(s).split("\\n").join("\n").split("\\,").join(",").split("\\;").join(";").split("\\\\").join("\\");
-  icsStamp = (d) => (((((((((((((d.getUTCFullYear() + pad2((d.getUTCMonth() + 1)))) + pad2(d.getUTCDate()))) + "T")) + pad2(d.getUTCHours()))) + pad2(d.getUTCMinutes()))) + pad2(d.getUTCSeconds()))) + "Z");
+  icsStamp = (d) => (((((((d.getUTCFullYear() + pad2((d.getUTCMonth() + 1))) + pad2(d.getUTCDate())) + "T") + pad2(d.getUTCHours())) + pad2(d.getUTCMinutes())) + pad2(d.getUTCSeconds())) + "Z");
   function eventToIcs(ev) {
     let flat, lines;
     flat = ev.date.split("-").join("");
-    lines = ["BEGIN:VEVENT", ((("UID:" + ev.id)) + "@hexa"), ("DTSTAMP:" + icsStamp(new Date())), (/^\d{2}:\d{2}$/.test(str(ev.time)) ? (((((((("DTSTART:" + flat)) + "T")) + ev.time.split(":").join(""))) + "00")) : (("DTSTART;VALUE=DATE:" + flat))), ("SUMMARY:" + escapeIcs(ev.title))];
+    lines = ["BEGIN:VEVENT", (("UID:" + ev.id) + "@hexa"), ("DTSTAMP:" + icsStamp(new Date())), (/^\d{2}:\d{2}$/.test(str(ev.time)) ? (((("DTSTART:" + flat) + "T") + ev.time.split(":").join("")) + "00") : ("DTSTART;VALUE=DATE:" + flat)), ("SUMMARY:" + escapeIcs(ev.title))];
     if (ev.desc) {
       lines.push(("DESCRIPTION:" + escapeIcs(ev.desc)));
     }
@@ -348,12 +348,12 @@
     seen = new Set(events().map((e) => e.id));
     out = [];
     cur = null;
-    const _cbwi8k_10 = (line) => {
+    function each_line(line) {
       let m;
       if (line === "BEGIN:VEVENT") {
         cur = {id: "", title: "", date: "", time: "", desc: ""};
       } else if (line === "END:VEVENT") {
-        if (((cur && parseDate(cur.date))) && ((!((cur.id && seen.has(cur.id)))))) {
+        if ((cur && parseDate(cur.date)) && (!((cur.id && seen.has(cur.id))))) {
           if (!cur.id) {
             cur.id = makeId();
           }
@@ -362,17 +362,25 @@
         }
         cur = null;
       } else if (cur) {
-        if ((m = /^UID:(.*)$/.exec(line))) cur.id = m[1].replace(/@hexa$/, '');
-                else if ((m = /^X-HEXA-COLOR:(.*)$/.exec(line))) { if (isShade(m[1])) cur.color = m[1]; }
-                else if ((m = /^SUMMARY:(.*)$/.exec(line))) cur.title = unescapeIcs(m[1]);
-                else if ((m = /^DESCRIPTION:(.*)$/.exec(line))) cur.desc = unescapeIcs(m[1]);
-                else if ((m = /^DTSTART(?:;[^:]*)?:(\d{8})(?:T(\d{4})(\d{2})?)?$/.exec(line))) {
-                    cur.date = m[1].substring(0, 4) + '-' + m[1].substring(4, 6) + '-' + m[1].substring(6, 8);
-                    if (m[2]) cur.time = m[2].substring(0, 2) + ':' + m[2].substring(2, 4);
-                }
+        if (m = /^UID:(.*)$/.exec(line)) {
+          cur.id = m[1].replace(/@hexa$/, "");
+        } else if (m = /^X-HEXA-COLOR:(.*)$/.exec(line)) {
+          if (isShade(m[1])) {
+            cur.color = m[1];
+          }
+        } else if (m = /^SUMMARY:(.*)$/.exec(line)) {
+          cur.title = unescapeIcs(m[1]);
+        } else if (m = /^DESCRIPTION:(.*)$/.exec(line)) {
+          cur.desc = unescapeIcs(m[1]);
+        } else if (m = /^DTSTART(?:;[^:]*)?:(\d{8})(?:T(\d{4})(\d{2})?)?$/.exec(line)) {
+          cur.date = (((m[1].substring(0, 4) + "-") + m[1].substring(4, 6)) + "-") + m[1].substring(6, 8);
+          if (m[2]) {
+            cur.time = (m[2].substring(0, 2) + ":") + m[2].substring(2, 4);
+          }
+        }
       }
-    };
-    unfolded.split(/\r?\n/).map((l) => l.trim()).forEach(_cbwi8k_10);
+    }
+    unfolded.split(/\r?\n/).map((l) => l.trim()).forEach(each_line);
     return out;
   }
   function shiftMonth(dir) {
@@ -411,15 +419,15 @@
   }
   function openEventModal(ev) {
     let popup;
-    ev = ((isObj(ev) && ((!((ev instanceof Event)))))) ? ev : null;
+    ev = (isObj(ev) && (!(ev instanceof Event))) ? ev : null;
     state.editingEvent = ev ? ev.id : null;
-    state.pendingColor = ((ev && isShade(ev.color))) ? ev.color : "";
+    state.pendingColor = (ev && isShade(ev.color)) ? ev.color : "";
     state.colorTarget = "event";
     $("modal-title-text").innerText = ev ? "Edit Event" : "Add Event";
-    $("event-title").value = ((ev && ev.title)) || "";
-    $("event-date").value = ((ev && ev.date)) || state.selected;
-    $("event-time").value = ((ev && ev.time)) || "";
-    $("event-desc").value = ((ev && ev.desc)) || "";
+    $("event-title").value = (ev && ev.title) || "";
+    $("event-date").value = (ev && ev.date) || state.selected;
+    $("event-time").value = (ev && ev.time) || "";
+    $("event-desc").value = (ev && ev.desc) || "";
     paintColorButton();
     popup = $("event-color-popup");
     if (popup) {
@@ -433,7 +441,7 @@
   function saveEvent() {
     let patch;
     patch = {title: $("event-title").value, date: $("event-date").value, time: $("event-time").value, desc: $("event-desc").value, color: (isShade(state.pendingColor) ? state.pendingColor : "")};
-    if (((!patch.title.trim())) || ((!parseDate(patch.date)))) {
+    if ((!patch.title.trim()) || (!parseDate(patch.date))) {
       alert("Give the event a title and a valid date!");
       return;
     }
@@ -467,10 +475,10 @@
   function setViewMode(mode) {
     let v;
     clickSound(550, 0.08);
-    v = ((mode === "boards")) ? "boards" : "calendar";
+    v = (mode === "boards") ? "boards" : "calendar";
     state.view = v;
-    $("calendar-view").style.display = ((v === "calendar")) ? "flex" : "none";
-    $("boards-view").style.display = ((v === "boards")) ? "flex" : "none";
+    $("calendar-view").style.display = (v === "calendar") ? "flex" : "none";
+    $("boards-view").style.display = (v === "boards") ? "flex" : "none";
     $("view-calendar-btn").classList.toggle("active", (v === "calendar"));
     $("view-boards-btn").classList.toggle("active", (v === "boards"));
     if (v === "boards") {
@@ -488,7 +496,7 @@
     }
   }
   function updateBoard(boardId, f) {
-    state.boards = boards().map((b) => (((b.id === boardId)) ? f(b) : b));
+    state.boards = boards().map((b) => ((b.id === boardId) ? f(b) : b));
   }
   function updateCards(boardId, f) {
     updateBoard(boardId, (b) => Object.assign({}, b, {columns: b.columns.map(f)}));
@@ -531,7 +539,7 @@
   function addColumn(boardId, name) {
     let clean, col;
     clean = str(name).trim();
-    if (((!clean)) || ((!boards().some((b) => (b.id === boardId))))) {
+    if ((!clean) || (!boards().some((b) => (b.id === boardId)))) {
       return null;
     }
     clickSound(650, 0.08);
@@ -544,17 +552,17 @@
   function deleteColumn(boardId, colId) {
     let b;
     b = boards().find((x) => (x.id === boardId));
-    if (((((!b)) || ((b.columns.length <= 1)))) || ((!b.columns.some((c) => (c.id === colId))))) {
+    if (((!b) || (b.columns.length <= 1)) || (!b.columns.some((c) => (c.id === colId)))) {
       return null;
     }
-    const _cbwi8k_11 = (bd) => {
+    function update_board_fn_bd(bd) {
       let gone, cols;
       gone = bd.columns.find((c) => (c.id === colId));
       cols = bd.columns.filter((c) => (c.id !== colId));
       cols[0] = Object.assign({}, cols[0], {cards: cols[0].cards.concat(gone.cards)});
       return Object.assign({}, bd, {columns: cols});
-    };
-    updateBoard(boardId, _cbwi8k_11);
+    }
+    updateBoard(boardId, update_board_fn_bd);
     persist();
     renderBoards();
     return true;
@@ -564,11 +572,11 @@
     title = str(fields.title).trim();
     due = fields.due || "";
     b = boards().find((x) => (x.id === boardId));
-    if (((((((!b)) || ((!b.columns.some((c) => (c.id === colId)))))) || ((!title)))) || ((!((((due === "")) || parseDate(due)))))) {
+    if ((((!b) || (!b.columns.some((c) => (c.id === colId)))) || (!title)) || (!(((due === "") || parseDate(due))))) {
       return null;
     }
     card = {id: makeId(), title: title.substring(0, 120), due: due, desc: str(fields.desc).substring(0, 2000), color: (isShade(fields.color) ? fields.color : "")};
-    updateCards(boardId, (c) => (((c.id === colId)) ? Object.assign({}, c, {cards: c.cards.concat([card])}) : c));
+    updateCards(boardId, (c) => ((c.id === colId) ? Object.assign({}, c, {cards: c.cards.concat([card])}) : c));
     persist();
     redraw();
     return card;
@@ -578,14 +586,14 @@
     if (!findCard(boardId, cardId)) {
       return null;
     }
-    has = (v) => (((v !== undefined)) && ((v !== null)));
+    has = (v) => ((v !== undefined) && (v !== null));
     title = has(fields.title) ? String(fields.title).trim() : null;
     due = fields.due;
-    if (((title === "")) || ((!((((((!has(due))) || ((due === "")))) || parseDate(due)))))) {
+    if ((title === "") || (!((((!has(due)) || (due === "")) || parseDate(due))))) {
       return null;
     }
-    const _cbwi8k_13 = (col) => {
-      const _cbwi8k_14 = (k) => {
+    function update_cards_fn_col(col) {
+      function map_k_2(k) {
         let n;
         if (k.id !== cardId) {
           return k;
@@ -604,10 +612,10 @@
           n.color = isShade(fields.color) ? fields.color : "";
         }
         return n;
-      };
-      return Object.assign({}, col, {cards: col.cards.map(_cbwi8k_14)});
-    };
-    updateCards(boardId, _cbwi8k_13);
+      }
+      return Object.assign({}, col, {cards: col.cards.map(map_k_2)});
+    }
+    updateCards(boardId, update_cards_fn_col);
     persist();
     redraw();
     return true;
@@ -624,11 +632,11 @@
   function moveCard(boardId, cardId, toColId) {
     let found;
     found = findCard(boardId, cardId);
-    if (((!found)) || ((!found.board.columns.some((c) => (c.id === toColId))))) {
+    if ((!found) || (!found.board.columns.some((c) => (c.id === toColId)))) {
       return null;
     }
     if (found.col.id !== toColId) {
-      const _cbwi8k_15 = (c) => {
+      function update_cards_fn_c(c) {
         if (c.id === found.col.id) {
           return Object.assign({}, c, {cards: c.cards.filter((k) => (k.id !== cardId))});
         }
@@ -636,8 +644,8 @@
           return Object.assign({}, c, {cards: c.cards.concat([found.card])});
         }
         return c;
-      };
-      updateCards(boardId, _cbwi8k_15);
+      }
+      updateCards(boardId, update_cards_fn_c);
       persist();
       if (state.view === "boards") {
         renderBoards();
@@ -661,17 +669,17 @@
     ensureBoards();
     board = activeBoard();
     wrap = $("board-columns");
-    $("board-select").innerHTML = boards().map((b) => ((((((((((("<option value=\"" + b.id)) + "\"")) + ((((b.id === board.id)) ? " selected" : "")))) + ">")) + esc(b.name))) + "</option>")).join("");
+    $("board-select").innerHTML = boards().map((b) => (((((("<option value=\"" + b.id) + "\"") + (((b.id === board.id) ? " selected" : ""))) + ">") + esc(b.name)) + "</option>")).join("");
     $("board-count").innerText = board.columns.reduce((n, c) => (n + c.cards.length), 0) + " Cards";
     wrap.innerHTML = "";
-    const _cbwi8k_16 = (col) => {
+    function each_col_3(col) {
       let colDiv, head, delCol, add;
       colDiv = el("div", "board-column");
-      head = el("div", "column-head", (((((col.name + " (")) + col.cards.length)) + ")"));
+      head = el("div", "column-head", (((col.name + " (") + col.cards.length) + ")"));
       delCol = el("button", null, "✕");
       add = el("button", "kanban-add", "＋ Add card");
       colDiv.ondragover = (e) => e.preventDefault();
-      const _cbwi8k_17 = (e) => {
+      function fn_e(e) {
         e.preventDefault();
         try {
           const payload = JSON.parse(e.dataTransfer.getData("text/plain"));
@@ -684,19 +692,19 @@
             const err = __e4;
           }
         }
-      };
-      colDiv.ondrop = _cbwi8k_17;
+      }
+      colDiv.ondrop = fn_e;
       delCol.title = "Delete column!";
-      const _cbwi8k_18 = () => {
+      function fn() {
         clickSound(400, 0.08);
         deleteColumn(board.id, col.id);
-      };
-      delCol.onclick = _cbwi8k_18;
+      }
+      delCol.onclick = fn;
       head.appendChild(delCol);
       colDiv.appendChild(head);
-      const _cbwi8k_19 = (card) => {
+      function each_card_5(card) {
         let late, c, title;
-        late = ((!((!card.due)))) && overdue(card.due);
+        late = (!(!card.due)) && overdue(card.due);
         c = el("div", ("kanban-card" + ((late ? " overdue" : ""))));
         title = el("div", null, card.title);
         c.draggable = true;
@@ -708,13 +716,13 @@
         }
         c.onclick = () => openCardModal(board.id, col.id, card);
         colDiv.appendChild(c);
-      };
-      col.cards.forEach(_cbwi8k_19);
+      }
+      col.cards.forEach(each_card_5);
       add.onclick = () => openCardModal(board.id, col.id, null);
       colDiv.appendChild(add);
       wrap.appendChild(colDiv);
-    };
-    board.columns.forEach(_cbwi8k_16);
+    }
+    board.columns.forEach(each_col_3);
     boardsHooks.forEach((f) => f());
   }
   function askAddBoard() {
@@ -728,7 +736,7 @@
     let b;
     b = activeBoard();
     clickSound(400, 0.08);
-    if (confirm(((("Delete board \"" + b.name)) + "\" and all its cards?"))) {
+    if (confirm((("Delete board \"" + b.name) + "\" and all its cards?"))) {
       deleteBoard(b.id);
     }
   }
@@ -747,12 +755,12 @@
     let popup;
     card = isObj(card) ? card : null;
     state.editingCard = {boardId: boardId, colId: colId, cardId: (card ? card.id : null)};
-    state.pendingCardColor = ((card && isShade(card.color))) ? card.color : "";
+    state.pendingCardColor = (card && isShade(card.color)) ? card.color : "";
     state.colorTarget = "card";
     $("card-modal-title-text").innerText = card ? "Edit Card" : "Add Card";
-    $("card-title").value = ((card && card.title)) || "";
-    $("card-due").value = ((card && card.due)) || "";
-    $("card-desc").value = ((card && card.desc)) || "";
+    $("card-title").value = (card && card.title) || "";
+    $("card-due").value = (card && card.due) || "";
+    $("card-desc").value = (card && card.desc) || "";
     paintColorButton();
     popup = $("event-color-popup");
     if (popup) {
@@ -770,7 +778,7 @@
     desc = $("card-desc").value;
     color = isShade(state.pendingCardColor) ? state.pendingCardColor : "";
     editing = state.editingCard;
-    if (((!title.trim())) || ((((due !== "")) && ((!parseDate(due)))))) {
+    if ((!title.trim()) || ((due !== "") && (!parseDate(due)))) {
       alert("Give the card a title and a valid due date!");
       return;
     }
@@ -808,8 +816,8 @@
   kh = () => ({app: "Hexa", version: "1.0", exportedAt: new Date().toISOString(), events: events(), boards: boards(), activeBoardId: state.activeBoard});
   function applyKh(doc) {
     let has;
-    has = (v) => (((v !== undefined)) && ((v !== null)));
-    if (((((((!isObj(doc))) || ((!((((((doc.app === undefined)) || ((doc.app === null)))) || ((doc.app === "Hexa")))))))) || ((!((((!has(doc.events))) || Array.isArray(doc.events))))))) || ((!((((!has(doc.boards))) || Array.isArray(doc.boards)))))) {
+    has = (v) => ((v !== undefined) && (v !== null));
+    if ((((!isObj(doc)) || (!((((doc.app === undefined) || (doc.app === null)) || (doc.app === "Hexa"))))) || (!(((!has(doc.events)) || Array.isArray(doc.events))))) || (!(((!has(doc.boards)) || Array.isArray(doc.boards))))) {
       return null;
     }
     if (has(doc.events)) {
@@ -817,7 +825,7 @@
     }
     if (has(doc.boards)) {
       state.boards = cleanBoards(doc.boards);
-      if (((typeof doc.activeBoardId)) === "string") {
+      if ((typeof doc.activeBoardId) === "string") {
         state.activeBoard = doc.activeBoardId;
       }
       ensureBoards();
@@ -828,7 +836,7 @@
     clickSound(750, 0.12);
     download(new Blob([JSON.stringify(kh(), null, 2)], {type: "application/json"}), "hexa-calendar.kh");
   }
-  const _cbwi8k_20 = (text) => {
+  function fn_text(text) {
     if (!applyKh(JSON.parse(text))) {
       throw new Error("Invalid .kh file");
     }
@@ -837,8 +845,8 @@
     if (state.view === "boards") {
       renderBoards();
     }
-  };
-  window.radiiFileFormat = {ext: ".kh", mime: "application/json", make: () => JSON.stringify(kh(), null, 2), load: _cbwi8k_20};
+  }
+  window.radiiFileFormat = {ext: ".kh", mime: "application/json", make: () => JSON.stringify(kh(), null, 2), load: fn_text};
   function readFile(evt, onText) {
     let file, reader;
     clickSound(850, 0.15);
@@ -851,7 +859,7 @@
     reader.readAsText(file);
   }
   function importKH(evt) {
-    const _cbwi8k_21 = (text) => {
+    function read_file_fn_text(text) {
       try {
         if (applyKh(JSON.parse(text))) {
           persist();
@@ -869,25 +877,25 @@
           alert("Invalid .kh file format.");
         }
       }
-    };
-    readFile(evt, _cbwi8k_21);
+    }
+    readFile(evt, read_file_fn_text);
   }
   function importICS(evt) {
-    const _cbwi8k_22 = (text) => {
+    function read_file_fn_text_2(text) {
       try {
         const incoming = parseIcs(text);
         state.events = events().concat(incoming);
         persist();
         render();
-        alert(((("Imported " + incoming.length)) + " events!"));
+        alert((("Imported " + incoming.length) + " events!"));
       } catch (__e6) {
         {
           const e = __e6;
           alert("Invalid .ics file format.");
         }
       }
-    };
-    readFile(evt, _cbwi8k_22);
+    }
+    readFile(evt, read_file_fn_text_2);
   }
   window.Hexa = {state: state, renderHooks: renderHooks, boardsHooks: boardsHooks, persistHooks: persistHooks, viewHooks: viewHooks, STORAGE_KEY: STORAGE_KEY, MONTHS: MONTHS, $: $, events: events, boards: boards, activeBoard: activeBoard, ensureBoards: ensureBoards, parseDate: parseDate, saveJson: saveJson, persist: persist, render: render, renderBoards: renderBoards, addBoard: addBoard, deleteBoard: deleteBoard, switchBoard: switchBoard, addColumn: addColumn, clearCalendar: clearCalendar, setViewMode: setViewMode, shiftMonth: shiftMonth, goToday: goToday, openEventModal: openEventModal, editEvent: editEvent, openCardModal: openCardModal, exportICS: exportICS, exportKH: exportKH};
   Object.assign(window, {shiftMonth: shiftMonth, goToday: goToday, pickDay: pickDay, openEventModal: openEventModal, closeEventModal: closeEventModal, saveEvent: saveEvent, editEvent: editEvent, askDeleteEvent: askDeleteEvent, askClearCalendar: askClearCalendar, exportICS: exportICS, importICS: importICS, exportKH: exportKH, importKH: importKH, setViewMode: setViewMode, switchBoard: switchBoard, askAddBoard: askAddBoard, askDeleteBoard: askDeleteBoard, askAddColumn: askAddColumn, askDeleteColumn: askDeleteColumn, openCardModal: openCardModal, closeCardModal: closeCardModal, saveCard: saveCard, editCard: editCard, askDeleteCard: askDeleteCard, toggleColorPopup: toggleColorPopup});

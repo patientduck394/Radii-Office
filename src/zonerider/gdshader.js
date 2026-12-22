@@ -4,13 +4,13 @@ import * as THREE from "three";
 export const LIVE = new WeakMap();
 export const gdTime = {value: 0};
 export const gdRes = {value: new THREE.Vector2(1, 1)};
-const _cb0gqx_1 = () => {
+function fn_2() {
   let t;
   t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
   t.needsUpdate = true;
   return t;
-};
-WHITE = _cb0gqx_1();
+}
+WHITE = fn_2();
 function stripComments(src) {
   return String((src || "")).replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, "");
 }
@@ -33,7 +33,7 @@ export function parseGd(src) {
           j += 1;
           break;
         }
-      } else if (((ch === ";")) && ((depth === 0))) {
+      } else if ((ch === ";") && (depth === 0)) {
         j += 1;
         break;
       }
@@ -44,28 +44,38 @@ export function parseGd(src) {
       continue;
     }
     let m;
-    if ((m = /^shader_type\s+(\w+)\s*;$/.exec(piece))) { out.type = m[1]; continue; }
-    if ((m = /^render_mode\s+([\s\S]+);$/.exec(piece))) { out.modes = m[1].split(',').map((x) => x.trim()).filter(Boolean); continue; }
+    if (m = /^shader_type\s+(\w+)\s*;$/.exec(piece)) {
+      out.type = m[1];
+      continue;
+    }
+    if (m = /^render_mode\s+([\s\S]+);$/.exec(piece)) {
+      out.modes = m[1].split(",").map((x) => x.trim()).filter(Boolean);
+      continue;
+    }
     if (/^group_uniforms\b/.test(piece) || /^#/.test(piece)) {
       continue;
     }
-    if ((m = /^(?:global\s+|instance\s+)?uniform\s+(?:(?:lowp|mediump|highp)\s+)?(\w+)\s+(\w+)\s*(?::\s*([\s\S]+?))?\s*(?:=\s*([\s\S]+?))?\s*;$/.exec(piece))) {
-            out.uniforms.push(uniformInfo(m[1], m[2], m[3] || '', m[4]));
-            continue;
-        }
+    if (m = /^(?:global\s+|instance\s+)?uniform\s+(?:(?:lowp|mediump|highp)\s+)?(\w+)\s+(\w+)\s*(?::\s*([\s\S]+?))?\s*(?:=\s*([\s\S]+?))?\s*;$/.exec(piece)) {
+      out.uniforms.push(uniformInfo(m[1], m[2], (m[3] || ""), m[4]));
+      continue;
+    }
     if ((m = /^(\w+)\s+(\w+)\s*\(([^)]*)\)\s*\{([\s\S]*)\}$/.exec(piece))) {
-            const name = m[2], body = m[4];
-            if (m[1] === 'void' && (name === 'vertex' || name === 'fragment' || name === 'light') && !m[3].trim()) { out[name] = body; continue; }
-            out.funcs.push(piece);
-            continue;
-        }
+      const name = m[2];
+      const body = m[4];
+      if (((m[1] === "void") && ((((name === "vertex") || (name === "fragment")) || (name === "light")))) && (!m[3].trim())) {
+        out[name] = body;
+        continue;
+      }
+      out.funcs.push(piece);
+      continue;
+    }
     out.globals.push(piece);
   }
   if (!out.type) {
     throw new Error("A .gdshader starts with \"shader_type spatial;\" (an object) or \"shader_type canvas_item;\" (the screen)!");
   }
-  if (((out.type !== "spatial")) && ((out.type !== "canvas_item"))) {
-    throw new Error(((("Zonerider runs spatial and canvas_item shaders (not " + out.type)) + " yet)!"));
+  if ((out.type !== "spatial") && (out.type !== "canvas_item")) {
+    throw new Error((("Zonerider runs spatial and canvas_item shaders (not " + out.type) + " yet)!"));
   }
   return out;
 }
@@ -91,11 +101,11 @@ function uniformInfo(type, name, hints, def_) {
       n = Array(size).fill(n[0]);
     }
     while (n.length < size) {
-      n.push((((((size === 4)) && ((n.length === 3)))) ? 1 : 0));
+      n.push((((size === 4) && (n.length === 3)) ? 1 : 0));
     }
     u.def = n.slice(0, size);
-  } else if (((((type === "float")) || ((type === "int")))) || ((type === "uint"))) {
-    u.def = ((def_ != null)) ? ((nums(def_)[0] || 0)) : ((((u.min != null)) ? u.min : 0));
+  } else if (((type === "float") || (type === "int")) || (type === "uint")) {
+    u.def = (def_ != null) ? (nums(def_)[0] || 0) : (((u.min != null) ? u.min : 0));
   } else {
     u.def = null;
   }
@@ -104,9 +114,9 @@ function uniformInfo(type, name, hints, def_) {
 lin = (v) => new THREE.Color(v[0], v[1], v[2]).convertSRGBToLinear();
 export function uniformValue(u, saved) {
   let v;
-  v = ((saved !== undefined)) ? saved : u.def;
+  v = (saved !== undefined) ? saved : u.def;
   if (u.type === "sampler2D") {
-    if (((((typeof v)) === "string")) && v.startsWith("data:")) {
+    if (((typeof v) === "string") && v.startsWith("data:")) {
       const t = new THREE.TextureLoader().load(v);
       t.colorSpace = u.color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -115,41 +125,41 @@ export function uniformValue(u, saved) {
     return WHITE;
   }
   if (u.type === "bool") {
-    return !((!v));
+    return !(!v);
   }
   if (Array.isArray(v)) {
     if (u.color) {
       const c = lin(v);
-      return ((v.length === 4)) ? new THREE.Vector4(c.r, c.g, c.b, v[3]) : new THREE.Vector3(c.r, c.g, c.b);
+      return (v.length === 4) ? new THREE.Vector4(c.r, c.g, c.b, v[3]) : new THREE.Vector3(c.r, c.g, c.b);
     }
-    return ((v.length === 2)) ? new THREE.Vector2(v[0], v[1]) : ((((v.length === 3)) ? new THREE.Vector3(v[0], v[1], v[2]) : new THREE.Vector4(v[0], v[1], v[2], v[3])));
+    return (v.length === 2) ? new THREE.Vector2(v[0], v[1]) : (((v.length === 3) ? new THREE.Vector3(v[0], v[1], v[2]) : new THREE.Vector4(v[0], v[1], v[2], v[3])));
   }
-  return ((((typeof v)) === "number")) ? v : 0;
+  return ((typeof v) === "number") ? v : 0;
 }
 COMMON = ["#ifndef PI", "#define PI 3.141592653589793", "#endif", "#ifndef TAU", "#define TAU 6.283185307179586", "#endif", "#ifndef E", "#define E 2.718281828459045", "#endif", "#define TIME zrTime", "#define VIEW_MATRIX viewMatrix", "#define INV_VIEW_MATRIX inverse(viewMatrix)", "#define CAMERA_POSITION_WORLD cameraPosition", "uniform float zrTime;", "uniform vec2 zrRes;"].join("\n");
 function decls(p, skip) {
-  return p.uniforms.filter((u) => (!((skip && skip(u))))).map((u) => ((((((("uniform " + u.type)) + " ")) + u.g)) + ";")).join("\n");
+  return p.uniforms.filter((u) => (!((skip && skip(u))))).map((u) => (((("uniform " + u.type) + " ") + u.g) + ";")).join("\n");
 }
 function prepare(p) {
-  let q, ren;
+  let q, ren, fix;
   q = Object.assign({}, p);
   ren = [];
-  const _cb0gqx_2 = (u) => {
+  function map_u(u) {
     let g;
-    g = u.screen ? "tDiffuse" : (("gdu_" + u.name));
+    g = u.screen ? "tDiffuse" : ("gdu_" + u.name);
     ren.push([u.name, g, false]);
     return Object.assign({}, u, {g: g});
-  };
-  q.uniforms = p.uniforms.map(_cb0gqx_2);
-  const _cb0gqx_3 = (f) => {
+  }
+  q.uniforms = p.uniforms.map(map_u);
+  function each_f(f) {
     let m;
     m = /^\w+\s+(\w+)\s*\(/.exec(f);
     if (m) {
       ren.push([m[1], ("gdf_" + m[1]), true]);
     }
-  };
-  p.funcs.forEach(_cb0gqx_3);
-  const fix = (t) => ren.reduce((acc, [from_, to, fn]) => acc.replace(new RegExp('(?<![.\\w])' + from_ + (fn ? '(?=\\s*\\()' : '\\b'), 'g'), to), t);
+  }
+  p.funcs.forEach(each_f);
+  fix = (t) => ren.reduce((acc, [from_, to, fn]) => acc.replace(new RegExp((("(?<![.\\w])" + from_) + ((fn ? "(?=\\s*\\()" : "\\b"))), "g"), to), t);
   q.vertex = fix(p.vertex);
   q.fragment = fix(p.fragment);
   q.funcs = p.funcs.map(fix);
@@ -160,29 +170,29 @@ export function applySpatial(mat, src, values) {
   let p, uniforms, unshaded, top, vertexBlock, fragOpen, key;
   p = prepare(src);
   uniforms = {zrTime: gdTime, zrRes: gdRes};
-  const _cb0gqx_4 = (u) => {
+  function each_u(u) {
     uniforms[u.g] = {value: uniformValue(u, (values && values[u.name]))};
-  };
-  p.uniforms.forEach(_cb0gqx_4);
+  }
+  p.uniforms.forEach(each_u);
   unshaded = p.modes.includes("unshaded");
   mat.side = p.modes.includes("cull_disabled") ? THREE.DoubleSide : ((p.modes.includes("cull_front") ? THREE.BackSide : THREE.FrontSide));
   mat.blending = p.modes.includes("blend_add") ? THREE.AdditiveBlending : ((p.modes.includes("blend_mul") ? THREE.MultiplyBlending : THREE.NormalBlending));
   mat.transparent = /\bALPHA\s*=/.test(p.fragment) || p.modes.includes("blend_add");
-  mat.depthWrite = ((!p.modes.includes("depth_draw_never"))) && ((!p.modes.includes("blend_add")));
+  mat.depthWrite = (!p.modes.includes("depth_draw_never")) && (!p.modes.includes("blend_add"));
   top = [COMMON, decls(p), "varying vec2 zrUv;", "varying vec3 zrViewPos;", "varying vec3 zrViewNormal;", p.globals.join("\n"), p.funcs.join("\n")].join("\n");
   vertexBlock = ["vec3 transformed = vec3(position);", "vec3 zr_n = normal;", "{", "#define MODEL_MATRIX modelMatrix", "#define PROJECTION_MATRIX projectionMatrix", "  vec3 VERTEX = transformed; vec3 NORMAL = normal; vec2 UV = uv; vec4 COLOR = vec4(1.0);", p.vertex, "  transformed = VERTEX; zr_n = NORMAL;", "#undef MODEL_MATRIX", "#undef PROJECTION_MATRIX", "}"].join("\n");
   fragOpen = ["{", "  vec3 ALBEDO = diffuseColor.rgb; float ALPHA = diffuseColor.a; vec3 EMISSION = vec3(0.0);", "  float SPECULAR = 0.5; float RIM = 0.0; float RIM_TINT = 0.5; float CLEARCOAT = 0.0; float AO = 1.0;", "  vec2 UV = zrUv; vec3 VERTEX = zrViewPos; vec3 VIEW = normalize(-zrViewPos); vec4 FRAGCOORD = gl_FragCoord;", "  vec2 SCREEN_UV = gl_FragCoord.xy / zrRes; bool FRONT_FACING = gl_FrontFacing;"].join("\n");
-  const _cb0gqx_5 = (sh) => {
+  function fn_sh(sh) {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", ("#include <common>\n" + top)).replace("#include <begin_vertex>", vertexBlock).replace("#include <project_vertex>", "#include <project_vertex>\nzrUv = uv; zrViewPos = mvPosition.xyz; zrViewNormal = normalize(normalMatrix * zr_n);");
     if (unshaded) {
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", ("#include <common>\n" + top)).replace("#include <alphahash_fragment>", ((((((("#include <alphahash_fragment>\n" + fragOpen)) + "\n  float ROUGHNESS = 1.0; float METALLIC = 0.0; vec3 NORMAL = normalize(zrViewNormal) * (gl_FrontFacing ? 1.0 : -1.0);\n")) + p.fragment)) + "\n  diffuseColor = vec4(ALBEDO + EMISSION, ALPHA);\n}"));
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", ("#include <common>\n" + top)).replace("#include <alphahash_fragment>", (((("#include <alphahash_fragment>\n" + fragOpen) + "\n  float ROUGHNESS = 1.0; float METALLIC = 0.0; vec3 NORMAL = normalize(zrViewNormal) * (gl_FrontFacing ? 1.0 : -1.0);\n") + p.fragment) + "\n  diffuseColor = vec4(ALBEDO + EMISSION, ALPHA);\n}"));
     } else {
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", ("#include <common>\n" + top)).replace("#include <normal_fragment_maps>", ((((((((("#include <normal_fragment_maps>\n" + fragOpen)) + "\n  float ROUGHNESS = roughnessFactor; float METALLIC = metalnessFactor; vec3 NORMAL = normal;\n")) + p.fragment)) + "\n  diffuseColor = vec4(ALBEDO, ALPHA); roughnessFactor = clamp(ROUGHNESS, 0.04, 1.0); metalnessFactor = clamp(METALLIC, 0.0, 1.0);")) + "\n  normal = normalize(NORMAL); totalEmissiveRadiance += EMISSION;\n}"));
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", ("#include <common>\n" + top)).replace("#include <normal_fragment_maps>", ((((("#include <normal_fragment_maps>\n" + fragOpen) + "\n  float ROUGHNESS = roughnessFactor; float METALLIC = metalnessFactor; vec3 NORMAL = normal;\n") + p.fragment) + "\n  diffuseColor = vec4(ALBEDO, ALPHA); roughnessFactor = clamp(ROUGHNESS, 0.04, 1.0); metalnessFactor = clamp(METALLIC, 0.0, 1.0);") + "\n  normal = normalize(NORMAL); totalEmissiveRadiance += EMISSION;\n}"));
     }
     LIVE.set(mat, uniforms);
-  };
-  mat.onBeforeCompile = _cb0gqx_5;
+  }
+  mat.onBeforeCompile = fn_sh;
   key = hash(JSON.stringify([p.modes, p.uniforms.map((u) => (u.type + u.name)), p.globals, p.funcs, p.vertex, p.fragment]));
   mat.customProgramCacheKey = () => ("gd" + key);
   LIVE.set(mat, uniforms);
@@ -193,19 +203,19 @@ export function screenMaterial(src, values) {
   let p, uniforms, screenNames, frag, m;
   p = prepare(src);
   uniforms = {tDiffuse: {value: null}, zrTime: gdTime, zrRes: gdRes};
-  const _cb0gqx_6 = (u) => {
+  function each_u_2(u) {
     if (!u.screen) {
       uniforms[u.g] = {value: uniformValue(u, (values && values[u.name]))};
     }
-  };
-  p.uniforms.forEach(_cb0gqx_6);
+  }
+  p.uniforms.forEach(each_u_2);
   screenNames = "";
   frag = ["uniform sampler2D tDiffuse;", COMMON, "varying vec2 vUv;", "#define SCREEN_UV vUv", "#define SCREEN_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE tDiffuse", "#define SCREEN_TEXTURE tDiffuse", screenNames, decls(p, (u) => u.screen), p.globals.join("\n"), p.funcs.join("\n"), "void main() {", "  vec2 UV = vUv; vec4 FRAGCOORD = gl_FragCoord; vec4 COLOR = texture(tDiffuse, vUv);", "  {", p.fragment, "  }", "  gl_FragColor = COLOR;", "}"].join("\n");
   m = new THREE.ShaderMaterial({uniforms: uniforms, name: "gdshader-screen", vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: frag, depthTest: false, depthWrite: false});
   LIVE.set(m, uniforms);
   return m;
 }
-export const gpuName = (u) => (u.screen ? "tDiffuse" : (("gdu_" + u.name)));
+export const gpuName = (u) => (u.screen ? "tDiffuse" : ("gdu_" + u.name));
 function hash(s) {
   let h;
   h = 2166136261;
@@ -213,7 +223,7 @@ function hash(s) {
     h ^= s.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
-  return (h >>> 0).toString(36);
+  return ((h >>> 0)).toString(36);
 }
 NOISE = "float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat noise(vec2 p) {\n\tvec2 i = floor(p), f = fract(p);\n\tf = f * f * (3.0 - 2.0 * f);\n\treturn mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);\n}";
 export const EXAMPLES = {spatial: [["Hologram", "shader_type spatial;\nrender_mode unshaded, cull_disabled, blend_add;\n\nuniform vec4 tint : source_color = vec4(0.2, 0.9, 1.0, 1.0);\nuniform float lines : hint_range(10.0, 200.0) = 80.0;\nuniform float speed : hint_range(0.0, 5.0) = 1.5;\n\nvoid fragment() {\n\tfloat scan = 0.5 + 0.5 * sin((UV.y + TIME * speed * 0.05) * lines);\n\tfloat edge = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.0);\n\tALBEDO = tint.rgb * (0.25 + scan * 0.5) + tint.rgb * edge;\n\tALPHA = 0.3 + edge * 0.7;\n}\n"], ["Lava", `shader_type spatial;

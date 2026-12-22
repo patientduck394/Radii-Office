@@ -1,12 +1,12 @@
 # radix: js
 # Flowbin plugins: the Flowbin side of Radii Plugins (radii-plugins.js). Plugins get api.flowbin to read and change the workspace,
 # plus the shared api.command / api.on / api.storage. Their commands also show in the Ctrl K palette. Uncopyright.
-def _cbbifg_1(root):
-    js("'use strict'")
+def fn_root_bifg(root):
+    use strict
     R = root.RadiiPlugins
     FB = root.Flowbin
     UI = FB and FB.ui
-    if (not R) or (not FB):
+    if not R or not FB:
         return
     EX = [{"name": "Daily note", "about": "A command that makes a page for today (or opens it if it exists).", "code": "// ==Plugin==\n// @name Daily note\n// @description A page for today, one command away\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.command({ label: \"Open today's note\", run: function () {\n  var title = \"Notes \" + new Date().toISOString().slice(0, 10);\n  var f = api.flowbin.pages().filter(function (p) { return p.title === title; })[0];\n  var p = f || api.flowbin.createPage({ title: title, body: \"# \" + title + \"\\n\\n\" });\n  api.flowbin.open(p.id);\n} });"}, {"name": "Page count", "about": "Tells you how many pages and databases you have.", "code": "// ==Plugin==\n// @name Page count\n// @description How many pages and databases are in the workspace\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.command({ label: \"How many pages do I have?\", run: function () {\n  var all = api.flowbin.pages();\n  var dbs = all.filter(function (p) { return p.type === \"database\"; }).length;\n  api.toast(all.length + \" items: \" + (all.length - dbs) + \" pages and \" + dbs + \" databases\");\n} });"}, {"name": "Page created log", "about": "Shows a toast whenever you make a new page (shows how events work).", "code": "// ==Plugin==\n// @name Page created log\n// @description Toast on new pages\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.on(\"change\", function (info) {\n  if (info && info.kind === \"page-new\") api.toast(\"New page: \" + (info.title || \"Untitled\"));\n});"}]
     # presets: ready-made plugins written in PluginScript
@@ -130,74 +130,74 @@ def tags():
 ` }
   ];""")
     declare PRESETS
-    def _cbbifg_2():
+    def fn():
         return PRESETS
-    def _cbbifg_3():
-        def _cbbifg_4():
-            m = regex("^#\\/p\\/([^/?]+)", "").exec(location.hash or "")
+    def fn_2():
+        def fn_3():
+            m = regex(r"^#\/p\/([^/?]+)", "").exec(location.hash or "")
             return m[1] if m else None
-        hashId = _cbbifg_4
-        def _cbbifg_5():
-            def _cbbifg_6(x):
+        hashId = fn_3
+        def fn_4():
+            def keep_x(x):
                 return not x.trashed
-            return Object.values(FB.pages()).filter(_cbbifg_6)
-        def _cbbifg_7(id):
+            return Object.values(FB.pages()).filter(keep_x)
+        def fn_id(id):
             return FB.get(id) or None
-        def _cbbifg_8():
+        def fn_5():
             id = hashId()
-            return (FB.get(id) or None) if id else None
-        def _cbbifg_9(title, o):
+            return FB.get(id) or None if id else None
+        def fn_title(title, o):
             o = o or {}
             return FB.createPage({"title": String(title), "body": o.body or "", "parent": o.parent or None, "icon": o.icon or ""})
-        def _cbbifg_10(id, o):
+        def fn_id_2(id, o):
             return FB.updatePage(id, o or {})
-        def _cbbifg_11(id):
+        def fn_id_3(id):
             location.hash = "#/p/" + id
             return None
-        def _cbbifg_12(id):
+        def fn_id_4(id):
             return FB.duplicate(id)
-        def _cbbifg_13(q):
+        def fn_q(q):
             return FB.search(String(q or " "), 30)
-        def _cbbifg_14(name, due):
+        def fn_name(name, due):
             db = FB.ensureTasks()
             row = {"Name": String(name)}
             if due:
                 row.Due = String(due)
             FB.addRows(db.id, [row])
             return None
-        def _cbbifg_15(dbId, rows):
+        def fn_dbid(dbId, rows):
             return FB.addRows(dbId, rows or [])
-        return {"pages": _cbbifg_5, "get_page": _cbbifg_7, "current_page": _cbbifg_8, "create_page": _cbbifg_9, "update_page": _cbbifg_10, "open_page": _cbbifg_11, "duplicate_page": _cbbifg_12, "search": _cbbifg_13, "add_task": _cbbifg_14, "add_rows": _cbbifg_15}
-    def _cbbifg_16(m):
+        return {"pages": fn_4, "get_page": fn_id, "current_page": fn_5, "create_page": fn_title, "update_page": fn_id_2, "open_page": fn_id_3, "duplicate_page": fn_id_4, "search": fn_q, "add_task": fn_name, "add_rows": fn_dbid}
+    def fn_m(m):
         if UI and UI.toast:
             UI.toast(m)
-    def _cbbifg_17():
+    def fn_6():
         return EX
-    def _cbbifg_18():
+    def fn_7():
         return "api.flowbin: pages() (not in the trash), get(id), createPage({title, body, parent}), updatePage(id, patch), open(id), search(text), addRows(databaseId, rows). Events (api.on): \"change\". Commands also appear in Ctrl K."
-    def _cbbifg_19():
-        def _cbbifg_20():
-            def _cbbifg_21(p):
+    def fn_8():
+        def fn_9():
+            def keep_p(p):
                 return not p.trashed
-            return Object.values(FB.pages()).filter(_cbbifg_21)
-        def _cbbifg_22(id):
+            return Object.values(FB.pages()).filter(keep_p)
+        def fn_id_5(id):
             return FB.get(id)
-        def _cbbifg_23(o):
+        def fn_o(o):
             return FB.createPage(o or {})
-        def _cbbifg_24(id, patch):
+        def fn_id_6(id, patch):
             return FB.updatePage(id, patch or {})
-        def _cbbifg_25(id):
+        def fn_id_7(id):
             location.hash = "#/p/" + id
-        def _cbbifg_26(q, n):
+        def fn_q_2(q, n):
             return FB.search(String(q or " "), n or 20)
-        def _cbbifg_27(dbId, rows):
+        def fn_dbid_2(dbId, rows):
             return FB.addRows(dbId, rows or [])
-        return {"flowbin": {"pages": _cbbifg_20, "get": _cbbifg_22, "createPage": _cbbifg_23, "updatePage": _cbbifg_24, "open": _cbbifg_25, "search": _cbbifg_26, "addRows": _cbbifg_27}}
-    R.init("flowbin", {"presets": _cbbifg_2, "script": _cbbifg_3, "toast": _cbbifg_16, "examples": _cbbifg_17, "docs": _cbbifg_18, "api": _cbbifg_19})
-    def _cbbifg_28(kind, info):
-        R.emit("flowbin", "change", Object.assign({"kind": kind}, ({"id": info.id, "title": info.title} if info.id else info) if (info and ((typeof(info)) == "object")) else {}))
-    FB.subscribe(_cbbifg_28)
-    def _cbbifg_29():
+        return {"flowbin": {"pages": fn_9, "get": fn_id_5, "createPage": fn_o, "updatePage": fn_id_6, "open": fn_id_7, "search": fn_q_2, "addRows": fn_dbid_2}}
+    R.init("flowbin", {"presets": fn, "script": fn_2, "toast": fn_m, "examples": fn_6, "docs": fn_7, "api": fn_8})
+    def subscribe_fn_kind(kind, info):
+        R.emit("flowbin", "change", Object.assign({"kind": kind}, ({"id": info.id, "title": info.title} if info.id else info) if info and typeof(info) == "object" else {}))
+    FB.subscribe(subscribe_fn_kind)
+    def fn_10():
         R.openManager("flowbin")
-    root.FlowbinPlugins = {"open": _cbbifg_29}
-_cbbifg_1(window)
+    root.FlowbinPlugins = {"open": fn_10}
+fn_root_bifg(window)

@@ -7,8 +7,8 @@
 # patched in place so your caret never jumps! Teammates show up as
 # glowing card outlines with name tags, and comments ride on the cards!
 # =====================================================================
-js("'use strict'")
-if (not window.RadiiCollab) or ((typeof(elementsList)) == "undefined"):
+use strict
+if not window.RadiiCollab or typeof(elementsList) == "undefined":
     return
 RC = window.RadiiCollab
 root = document.documentElement.style
@@ -28,32 +28,32 @@ def title():
     except Exception as e:
         return ""
 def snapshot():
-    def _cbtdgd_1(x):
+    def map_x(x):
         return String(x.id)
-    out = {"order": elementsList.map(_cbtdgd_1), "meta": {"accent": accentColor, "width": widthSel.value if widthSel else "720px", "title": title(), "flex": pageFlex, "code": pageCode}}
-    def _cbtdgd_2(x):
+    out = {"order": elementsList.map(map_x), "meta": {"accent": accentColor, "width": widthSel.value if widthSel else "720px", "title": title(), "flex": pageFlex, "code": pageCode}}
+    def each_x(x):
         out["b:" + x.id] = x
-    elementsList.forEach(_cbtdgd_2)
+    elementsList.forEach(each_x)
     return out
 def insertMissing(out, list, exists):
     added = False
-    def _cbtdgd_3(id, i):
-        if (out.indexOf(id) != (-1)) or (not exists(id)):
+    def each_id(id, i):
+        if out.indexOf(id) != -1 or not exists(id):
             return
         at = 0
         cfor let k = i - 1; k >= 0; k -= 1:
             const p = out.indexOf(list[k])
-            if p != (-1):
+            if p != -1:
                 at = p + 1
                 break
         out.splice(at, 0, id)
         added = True
-    (list or []).forEach(_cbtdgd_3)
+    (list or []).forEach(each_id)
     return added
 # ---------- Caret keeping (text offsets survive an innerHTML swap!) ----------
 def caretOffset(el):
     s = window.getSelection()
-    if (not s.rangeCount) or (not el.contains(s.anchorNode)):
+    if not s.rangeCount or not el.contains(s.anchorNode):
         return None
     r = s.getRangeAt(0)
     pre = document.createRange()
@@ -64,18 +64,16 @@ def setCaret(el, off):
     w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
     let n
     left = off
-    js(r"""while ((n = w.nextNode())) {
-            if (left <= n.nodeValue.length) {
-                const r = document.createRange();
-                r.setStart(n, left);
-                r.collapse(true);
-                const s = window.getSelection();
-                s.removeAllRanges();
-                s.addRange(r);
-                return;
-            }
-            left -= n.nodeValue.length;
-        }""")
+    while (n := w.nextNode()):
+        if left <= n.nodeValue.length:
+            const r = document.createRange()
+            r.setStart(n, left)
+            r.collapse(True)
+            const s = window.getSelection()
+            s.removeAllRanges()
+            s.addRange(r)
+            return
+        left -= n.nodeValue.length
     const r = document.createRange()
     r.selectNodeContents(el)
     r.collapse(False)
@@ -85,13 +83,13 @@ def setCaret(el, off):
 # Move/insert/remove card DOM to match elementsList, redrawing only what changed!
 def reconcile(dirty, all):
     have = {}
-    def _cbtdgd_4(b):
+    def call_fn_b(b):
         if b.classList.contains("wysiwyg-block"):
             have[b.dataset.id] = b
-    [].forEach.call(page.children, _cbtdgd_4)
+    [].forEach.call(page.children, call_fn_b)
     active = document.activeElement
     prev = None
-    def _cbtdgd_5(item):
+    def each_item(item):
         el = have[item.id]
         del have[item.id]
         if el and (all or dirty[item.id]):
@@ -101,16 +99,16 @@ def reconcile(dirty, all):
                 const olds = el.querySelectorAll("[contenteditable=\"true\"]")
                 const news = fresh.querySelectorAll("[contenteditable=\"true\"]")
                 const i = [].indexOf.call(olds, active)
-                if ((((olds.length == news.length) and (i != (-1))) and el.firstElementChild) and fresh.firstElementChild) and (el.firstElementChild.className == fresh.firstElementChild.className):
+                if olds.length == news.length and i != -1 and el.firstElementChild and fresh.firstElementChild and el.firstElementChild.className == fresh.firstElementChild.className:
                     if active.innerHTML != news[i].innerHTML:
                         const off = caretOffset(active)
                         active.innerHTML = news[i].innerHTML
                         if off != None:
                             setCaret(active, off)
-                    def _cbtdgd_6(o, j):
-                        if (o != active) and (o.innerHTML != news[j].innerHTML):
+                    def each_o(o, j):
+                        if o != active and o.innerHTML != news[j].innerHTML:
                             o.innerHTML = news[j].innerHTML
-                    olds.forEach(_cbtdgd_6)
+                    olds.forEach(each_o)
                     el.firstElementChild.setAttribute("style", fresh.firstElementChild.getAttribute("style") or "")
                     badge(el, item)
                     fresh.remove()
@@ -130,47 +128,46 @@ def reconcile(dirty, all):
         if el != want:
             page.insertBefore(el, want)
         prev = el
-    elementsList.forEach(_cbtdgd_5)
-    def _cbtdgd_7(k):
+    elementsList.forEach(each_item)
+    def each_k(k):
         have[k].remove()
-    Object.keys(have).forEach(_cbtdgd_7)
+    Object.keys(have).forEach(each_k)
 def apply(changed, full, lost):
     global accentColor, pageFlex, pageCode, elementsList
     lost = lost or {}
     again = []
-    def _cbtdgd_8(id):
+    def exists(id):
         return RC.unit("b:" + id) != None
-    exists = _cbtdgd_8
     order = (RC.unit("order") or []).filter(exists)
     a = insertMissing(order, lost.order, exists)
-    def _cbtdgd_9(x):
+    def map_x_2(x):
         return String(x.id)
-    b = False if full else insertMissing(order, elementsList.map(_cbtdgd_9), exists)
+    b = False if full else insertMissing(order, elementsList.map(map_x_2), exists)
     if a or b:
         again.push("order")
     byId = {}
-    def _cbtdgd_10(x):
+    def each_x_2(x):
         byId[x.id] = x
-    elementsList.forEach(_cbtdgd_10)
+    elementsList.forEach(each_x_2)
     dirty = {}
-    def _cbtdgd_11(id):
+    def map_id(id):
         k = "b:" + id
         cur = byId[id]
-        if (cur and (not full)) and (not (k in changed)):
+        if cur and not full and not k in changed:
             return cur
         dirty[id] = True
         return clone(RC.unit(k))
-    next = order.map(_cbtdgd_11)
-    all = not (not full)
+    next = order.map(map_id)
+    all = not not full
     meta = RC.unit("meta")
-    if meta and (full or ("meta" in changed)):
-        if meta.accent and (meta.accent != accentColor):
+    if meta and (full or "meta" in changed):
+        if meta.accent and meta.accent != accentColor:
             accentColor = meta.accent
             all = True
             const i = document.getElementById("accent-color")
             if i:
                 i.value = meta.accent
-        if (meta.width and widthSel) and (widthSel.value != meta.width):
+        if meta.width and widthSel and widthSel.value != meta.width:
             page.style.width = meta.width
             widthSel.value = meta.width
         if meta.flex:
@@ -178,7 +175,7 @@ def apply(changed, full, lost):
         if meta.code:
             pageCode = Object.assign({}, pageCode, meta.code)
         applyPageLayout()
-        if (meta.title != None) and (meta.title != title()):
+        if meta.title != None and meta.title != title():
             try:
                 localStorage.setItem(TITLE_KEY, meta.title)
             except Exception as e:
@@ -200,13 +197,13 @@ def backup():
         return False
 def hasBackup():
     try:
-        return not (not localStorage.getItem(BACKUP))
+        return not not localStorage.getItem(BACKUP)
     except Exception as e:
         return False
 def restore():
     global elementsList, accentColor
     d = JSON.parse(localStorage.getItem(BACKUP) or "null")
-    if (not d) or (not Array.isArray(d.elementsList)):
+    if not d or not Array.isArray(d.elementsList):
         return
     elementsList = d.elementsList
     accentColor = d.accentColor or accentColor
@@ -232,22 +229,22 @@ def begin(mode):
 def myBlock():
     s = window.getSelection()
     n = s.anchorNode if s.rangeCount else None
-    e = n and (n if (n.nodeType == 1) else n.parentElement)
-    b = e.closest(".wysiwyg-block") if (e and page.contains(e)) else None
+    e = n and (n if n.nodeType == 1 else n.parentElement)
+    b = e.closest(".wysiwyg-block") if e and page.contains(e) else None
     if b:
         return b
     return page.querySelector(".wysiwyg-block.om-cur")
 typing = 0
 def cursor():
     b = myBlock()
-    return {"b": b.dataset.id, "t": 1 if ((Date.now() - typing) < 2500) else 0} if b else {}
+    return {"b": b.dataset.id, "t": 1 if Date.now() - typing < 2500 else 0} if b else {}
 def where(cur):
-    if (not cur) or (not cur.b):
+    if not cur or not cur.b:
         return "Looking around"
-    def _cbtdgd_12(x):
+    def find_index_x(x):
         return String(x.id) == String(cur.b)
-    i = elementsList.findIndex(_cbtdgd_12)
-    return "Looking around" if (i == (-1)) else (("Typing in card " if cur.t else "On card ") + (i + 1))
+    i = elementsList.findIndex(find_index_x)
+    return "Looking around" if i == -1 else ("Typing in card " if cur.t else "On card ") + (i + 1)
 layer = None
 peersNow = []
 drawQ = False
@@ -255,10 +252,10 @@ def drawSoon():
     if drawQ:
         return
     drawQ = True
-    def _cbtdgd_13():
+    def frame():
         drawQ = False
         drawCursors(peersNow)
-    requestAnimationFrame(_cbtdgd_13)
+    requestAnimationFrame(frame)
 def drawCursors(peers):
     peersNow = peers
     if not layer:
@@ -272,46 +269,46 @@ def drawCursors(peers):
     layer.style.width = box.width + "px"
     layer.style.height = box.height + "px"
     items = []
-    def _cbtdgd_14(p):
+    def each_p(p):
         c = p.cur
-        if (not c) or (not c.b):
+        if not c or not c.b:
             return
-        b = page.querySelector((".wysiwyg-block[data-id=\"" + c.b) + "\"]")
+        b = page.querySelector(".wysiwyg-block[data-id=\"" + c.b + "\"]")
         if not b:
             return
         r = b.getBoundingClientRect()
-        items.push({"key": p.id, "cls": "rc-box", "style": ((((((((((("left:" + ((r.left - box.left) - 3)) + "px;top:") + ((r.top - box.top) - 3)) + "px;width:") + (r.width + 6)) + "px;height:") + (r.height + 6)) + "px;border-color:") + p.color) + ";box-shadow:0 0 12px ") + p.color) + "55", "html": (((("<span class=\"rc-flag\" style=\"background:" + p.color) + "\">") + RC.esc(p.name)) + (" ✎" if c.t else "")) + "</span>"})
-    peers.forEach(_cbtdgd_14)
+        items.push({"key": p.id, "cls": "rc-box", "style": "left:" + (r.left - box.left - 3) + "px;top:" + (r.top - box.top - 3) + "px;width:" + (r.width + 6) + "px;height:" + (r.height + 6) + "px;border-color:" + p.color + ";box-shadow:0 0 12px " + p.color + "55", "html": "<span class=\"rc-flag\" style=\"background:" + p.color + "\">" + RC.esc(p.name) + (" ✎" if c.t else "") + "</span>"})
+    peers.forEach(each_p)
     # Keyed: outlines glide between cards; name tags pop only when someone arrives!
     RC.keyed(layer, items)
 def follow(cur):
-    if (not cur) or (not cur.b):
+    if not cur or not cur.b:
         return
-    b = page.querySelector((".wysiwyg-block[data-id=\"" + cur.b) + "\"]")
+    b = page.querySelector(".wysiwyg-block[data-id=\"" + cur.b + "\"]")
     if b:
         b.scrollIntoView({"block": "center", "behavior": "smooth"})
 # ---------- Comments ride on the cards ----------
 def label(item, i):
-    t = String("Picture" if (item.type == "image") else (item.content or "")).replace(regex("<[^>]*>", "g"), " ").replace(regex("\\s+", "g"), " ").trim().split("|")[0]
-    return ("Card " + (i + 1)) + ((((" · “" + t.slice(0, 24)) + ("…" if (t.length > 24) else "")) + "”") if t else "")
+    t = String("Picture" if item.type == "image" else item.content or "").replace(regex(r"<[^>]*>", "g"), " ").replace(regex(r"\s+", "g"), " ").trim().split("|")[0]
+    return "Card " + (i + 1) + (" · “" + t.slice(0, 24) + ("…" if t.length > 24 else "") + "”" if t else "")
 def find(id):
-    def _cbtdgd_15(x):
+    def find_x(x):
         return String(x.id) == String(id)
-    return elementsList.find(_cbtdgd_15)
+    return elementsList.find(find_x)
 def redraw(item):
     d = {}
     d[item.id] = True
     reconcile(d, False)
     saveDoc()
-def _cbtdgd_16():
+def fn():
     out = []
-    def _cbtdgd_17(item, i):
-        def _cbtdgd_18(c):
-            out.push({"id": (item.id + "|") + c.id, "where": label(item, i), "items": c.items})
-        (item.comments or []).forEach(_cbtdgd_18)
-    elementsList.forEach(_cbtdgd_17)
+    def each_item_2(item, i):
+        def each_c(c):
+            out.push({"id": item.id + "|" + c.id, "where": label(item, i), "items": c.items})
+        (item.comments or []).forEach(each_c)
+    elementsList.forEach(each_item_2)
     return out
-def _cbtdgd_19(text, me):
+def fn_text(text, me):
     b = myBlock()
     item = b and find(b.dataset.id)
     if not item:
@@ -321,34 +318,34 @@ def _cbtdgd_19(text, me):
     item.comments.push({"id": "c" + RC.uid(8), "items": [{"by": me.id, "name": me.name, "text": text, "at": Date.now()}]})
     redraw(item)
     return True
-def _cbtdgd_20(id, text, me):
+def fn_id(id, text, me):
     p = id.split("|")
     item = find(p[0])
-    def _cbtdgd_21(x):
+    def find_x_2(x):
         return x.id == p[1]
-    c = item and (item.comments or []).find(_cbtdgd_21)
+    c = item and (item.comments or []).find(find_x_2)
     if c:
         c.items.push({"by": me.id, "name": me.name, "text": text, "at": Date.now()})
         redraw(item)
-def _cbtdgd_22(id):
+def fn_id_2(id):
     p = id.split("|")
     item = find(p[0])
     if item:
-        def _cbtdgd_23(x):
+        def keep_x(x):
             return x.id != p[1]
-        item.comments = (item.comments or []).filter(_cbtdgd_23)
+        item.comments = (item.comments or []).filter(keep_x)
         if not item.comments.length:
             del item.comments
         redraw(item)
-def _cbtdgd_24(id):
-    b = page.querySelector((".wysiwyg-block[data-id=\"" + id.split("|")[0]) + "\"]")
+def fn_id_3(id):
+    b = page.querySelector(".wysiwyg-block[data-id=\"" + id.split("|")[0] + "\"]")
     if b:
         b.scrollIntoView({"block": "center", "behavior": "smooth"})
         b.classList.add("rc-flash")
-        def _cbtdgd_25():
+        def later():
             b.classList.remove("rc-flash")
-        setTimeout(_cbtdgd_25, 1300)
-comments = {"hint": "Comment on the card you are on", "list": _cbtdgd_16, "add": _cbtdgd_19, "reply": _cbtdgd_20, "resolve": _cbtdgd_22, "jump": _cbtdgd_24}
+        setTimeout(later, 1300)
+comments = {"hint": "Comment on the card you are on", "list": fn, "add": fn_text, "reply": fn_id, "resolve": fn_id_2, "jump": fn_id_3}
 # A little 💬 badge on cards with comments (it never reaches the export)!
 def badge(el, item):
     bd = el.querySelector(":scope > .om-com-badge")
@@ -362,41 +359,41 @@ def badge(el, item):
         bd.type = "button"
         bd.className = "om-com-badge"
         bd.contentEditable = "false"
-        def _cbtdgd_26(e):
+        def on_mousedown(e):
             e.preventDefault()
-        bd.addEventListener("mousedown", _cbtdgd_26)
-        def _cbtdgd_27():
+        bd.addEventListener("mousedown", on_mousedown)
+        def on_click():
             RC.open("comments")
-        bd.addEventListener("click", _cbtdgd_27)
+        bd.addEventListener("click", on_click)
         el.appendChild(bd)
     bd.textContent = "💬 " + n
 origBuild = window.buildBlock
-def _cbtdgd_28(item):
+def fn_item(item):
     el = origBuild(item)
     badge(el, item)
     return el
-window.buildBlock = _cbtdgd_28
-def _cbtdgd_29(k):
+window.buildBlock = fn_item
+def fn_k(k):
     return k == "order"
-RC.init({"app": "omicron", "appName": "Omicron", "docName": "page", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": _cbtdgd_29, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
+RC.init({"app": "omicron", "appName": "Omicron", "docName": "page", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": fn_k, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
 # Every change ends in saveDoc(): that's our "something changed" signal!
-def _cbtdgd_30():
+def fn_2():
     RC.changed()
     RC.cursorMoved()
     drawSoon()
-window.onOmicronChange = _cbtdgd_30
-def _cbtdgd_31():
+window.onOmicronChange = fn_2
+def on_input():
     typing = Date.now()
-page.addEventListener("input", _cbtdgd_31)
-def _cbtdgd_32():
+page.addEventListener("input", on_input)
+def on_selectionchange():
     if myBlock():
         RC.cursorMoved()
-document.addEventListener("selectionchange", _cbtdgd_32)
-def _cbtdgd_33():
-    def _cbtdgd_34():
+document.addEventListener("selectionchange", on_selectionchange)
+def on_mousedown_2():
+    def later_2():
         RC.cursorMoved()
-    setTimeout(_cbtdgd_34, 0)
-page.addEventListener("mousedown", _cbtdgd_33)
+    setTimeout(later_2, 0)
+page.addEventListener("mousedown", on_mousedown_2)
 scroller.addEventListener("scroll", drawSoon)
 window.addEventListener("resize", drawSoon)
 # Share buttons: in the Sway title bar and in the Classic sidebar!

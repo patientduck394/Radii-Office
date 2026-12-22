@@ -6,11 +6,11 @@
   if (!P) {
     return;
   }
-  function _cb3bp4_1(id) {
+  function fn_id(id) {
     return document.getElementById(id);
   }
-  $ = _cb3bp4_1;
-  ON_CLOUD = ((location.hostname === "pally.radii-office.com")) || ((((location.hostname === "localhost")) && ((location.port === "8787"))));
+  $ = fn_id;
+  ON_CLOUD = (location.hostname === "pally.radii-office.com") || ((location.hostname === "localhost") && (location.port === "8787"));
   CLOUD = window.PALLY_CLOUD || ((ON_CLOUD ? location.origin : "https://pally.radii-office.com"));
   WS = CLOUD.replace(/^http/, "ws");
   function el(t, c, h) {
@@ -29,10 +29,10 @@
     }
   }
   function esc(s) {
-    function _cb3bp4_2(c) {
+    function replace_c(c) {
       return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
     }
-    return String(s).replace(/[&<>"]/g, _cb3bp4_2);
+    return String(s).replace(/[&<>"]/g, replace_c);
   }
   ws = null;
   role = "";
@@ -73,7 +73,7 @@
     }
   }
   function remember(designId, l) {
-    if (((!designId)) || ((!l))) {
+    if ((!designId) || (!l)) {
       return;
     }
     LINKS[designId] = {id: l.id, edit: (l.edit || null), view: (l.view || null)};
@@ -97,40 +97,40 @@
   function metaOf(d) {
     let o;
     o = {};
-    function _cb3bp4_3(k) {
-      if (((k !== "pages")) && ((k !== "cur"))) {
+    function each_k(k) {
+      if ((k !== "pages") && (k !== "cur")) {
         o[k] = d[k];
       }
     }
-    Object.keys(d).forEach(_cb3bp4_3);
+    Object.keys(d).forEach(each_k);
     return o;
   }
   function ppOf(p) {
     let o;
     o = {};
-    function _cb3bp4_4(k) {
+    function each_k_2(k) {
       if (k !== "els") {
         o[k] = p[k];
       }
     }
-    Object.keys(p).forEach(_cb3bp4_4);
+    Object.keys(p).forEach(each_k_2);
     return o;
   }
   function snapshot(d) {
     let s;
-    function _cb3bp4_5(p) {
+    function map_p(p) {
       let m;
       m = {};
-      function _cb3bp4_6(e) {
+      function each_e(e) {
         m[e.id] = JSON.stringify(e);
       }
-      p.els.forEach(_cb3bp4_6);
-      function _cb3bp4_7(e) {
+      p.els.forEach(each_e);
+      function map_e(e) {
         return e.id;
       }
-      return {pp: JSON.stringify(ppOf(p)), m: m, ord: p.els.map(_cb3bp4_7).join(",")};
+      return {pp: JSON.stringify(ppOf(p)), m: m, ord: p.els.map(map_e).join(",")};
     }
-    s = {meta: JSON.stringify(metaOf(d)), pages: d.pages.map(_cb3bp4_5)};
+    s = {meta: JSON.stringify(metaOf(d)), pages: d.pages.map(map_p)};
     return s;
   }
   function diff() {
@@ -144,51 +144,51 @@
     if (cur.pages.length !== last.pages.length) {
       ops.push({k: "pages", pages: d.pages});
     } else {
-      function _cb3bp4_8(p, i) {
+      function each_p(p, i) {
         let q, pg;
         q = last.pages[i];
         pg = d.pages[i];
         if (p.pp !== q.pp) {
           ops.push({k: "pp", i: i, v: ppOf(pg)});
         }
-        function _cb3bp4_9(e) {
+        function each_e_2(e) {
           if (p.m[e.id] !== q.m[e.id]) {
             ops.push({k: "el", i: i, e: e});
           }
         }
-        pg.els.forEach(_cb3bp4_9);
-        function _cb3bp4_10(id) {
-          if (!((id in p.m))) {
+        pg.els.forEach(each_e_2);
+        function each_id(id) {
+          if (!(id in p.m)) {
             ops.push({k: "del", i: i, id: id});
           }
         }
-        Object.keys(q.m).forEach(_cb3bp4_10);
-        function _cb3bp4_11(id) {
+        Object.keys(q.m).forEach(each_id);
+        function all_id(id) {
           return id in p.m;
         }
-        if (((p.ord !== q.ord)) && Object.keys(q.m).every(_cb3bp4_11)) {
-          function _cb3bp4_12(e) {
+        if ((p.ord !== q.ord) && Object.keys(q.m).every(all_id)) {
+          function map_e_2(e) {
             return e.id;
           }
-          ops.push({k: "ord", i: i, ids: pg.els.map(_cb3bp4_12)});
+          ops.push({k: "ord", i: i, ids: pg.els.map(map_e_2)});
         }
       }
-      cur.pages.forEach(_cb3bp4_8);
+      cur.pages.forEach(each_p);
     }
     imgs = P.IMG();
-    function _cb3bp4_13(k) {
+    function each_k_3(k) {
       if (!known[k]) {
         known[k] = 1;
         ops.push({k: "img", id: k, src: imgs[k]});
       }
     }
-    Object.keys(imgs).forEach(_cb3bp4_13);
+    Object.keys(imgs).forEach(each_k_3);
     last = cur;
     return ops;
   }
   function tick() {
     let ops;
-    if (((((((((!ws)) || ((ws.readyState !== 1)))) || ((!last)))) || applying)) || ((role !== "edit"))) {
+    if (((((!ws) || (ws.readyState !== 1)) || (!last)) || applying) || (role !== "edit")) {
       return;
     }
     ops = diff();
@@ -204,7 +204,7 @@
     try {
       var d = P.doc();
       var imgs = P.IMG();
-      function _cb3bp4_14(op) {
+      function each_op(op) {
         let p;
         if (op.k === "img") {
           imgs[op.id] = op.src;
@@ -213,15 +213,15 @@
           return;
         }
         if (op.k === "meta") {
-          function _cb3bp4_15(k) {
-            if (((k !== "pages")) && ((k !== "cur"))) {
+          function each_k_4(k) {
+            if ((k !== "pages") && (k !== "cur")) {
               delete d[k];
             }
           }
-          Object.keys(d).forEach(_cb3bp4_15);
+          Object.keys(d).forEach(each_k_4);
           Object.assign(d, op.v);
           var t = $("title");
-          if (t && ((document.activeElement !== t))) {
+          if (t && (document.activeElement !== t)) {
             t.value = d.name || "";
           }
           return;
@@ -238,65 +238,65 @@
           return;
         }
         if (op.k === "pp") {
-          function _cb3bp4_16(k) {
+          function each_k_5(k) {
             if (k !== "els") {
               delete p[k];
             }
           }
-          Object.keys(p).forEach(_cb3bp4_16);
+          Object.keys(p).forEach(each_k_5);
           Object.assign(p, op.v);
         } else if (op.k === "el") {
           var at = -1;
-          function _cb3bp4_17(e, j) {
+          function each_e_3(e, j) {
             if (e.id === op.e.id) {
               at = j;
             }
           }
-          p.els.forEach(_cb3bp4_17);
+          p.els.forEach(each_e_3);
           if (at >= 0) {
             p.els[at] = op.e;
           } else {
             p.els.push(op.e);
           }
         } else if (op.k === "del") {
-          function _cb3bp4_18(e) {
+          function keep_e(e) {
             return e.id !== op.id;
           }
-          p.els = p.els.filter(_cb3bp4_18);
+          p.els = p.els.filter(keep_e);
         } else if (op.k === "ord") {
           var by = {};
-          function _cb3bp4_19(e) {
+          function each_e_4(e) {
             by[e.id] = e;
           }
-          p.els.forEach(_cb3bp4_19);
+          p.els.forEach(each_e_4);
           var out = [];
-          function _cb3bp4_20(id) {
+          function each_id_2(id) {
             if (by[id]) {
               out.push(by[id]);
               delete by[id];
             }
           }
-          op.ids.forEach(_cb3bp4_20);
-          function _cb3bp4_21(id) {
+          op.ids.forEach(each_id_2);
+          function each_id_3(id) {
             out.push(by[id]);
           }
-          Object.keys(by).forEach(_cb3bp4_21);
+          Object.keys(by).forEach(each_id_3);
           p.els = out;
         }
       }
-      ops.forEach(_cb3bp4_14);
-      function _cb3bp4_22(id) {
-        function _cb3bp4_23(e) {
+      ops.forEach(each_op);
+      function keep_id(id) {
+        function any_e(e) {
           return e.id === id;
         }
-        return ((!d.pages[d.cur])) || ((!d.pages[d.cur].els.some(_cb3bp4_23)));
+        return (!d.pages[d.cur]) || (!d.pages[d.cur].els.some(any_e));
       }
-      var gone = P.sel().filter(_cb3bp4_22);
+      var gone = P.sel().filter(keep_id);
       if (gone.length) {
-        function _cb3bp4_24(id) {
+        function keep_id_2(id) {
           return gone.indexOf(id) < 0;
         }
-        P.select(P.sel().filter(_cb3bp4_24));
+        P.select(P.sel().filter(keep_id_2));
       }
       P.redrawQuiet();
       last = snapshot(d);
@@ -315,11 +315,11 @@
         }
       }
     }
-    url = ((((((((((WS + "/live/")) + id)) + "?k=")) + encodeURIComponent(key))) + "&name=")) + encodeURIComponent((myName || "Guest"));
+    url = (((((WS + "/live/") + id) + "?k=") + encodeURIComponent(key)) + "&name=") + encodeURIComponent((myName || "Guest"));
     s = new WebSocket(url);
     ws = s;
     opened = false;
-    function _cb3bp4_25(ev) {
+    function fn_ev(ev) {
       var m;
       try {
         m = JSON.parse(ev.data);
@@ -334,7 +334,7 @@
         retry = 0;
         liveDesign = P.curId ? P.curId() : "";
         if (link) {
-          if (((link.edit && ((!link.view)))) && m.view) {
+          if ((link.edit && (!link.view)) && m.view) {
             link.view = m.view;
           }
           remember(liveDesign, link);
@@ -343,10 +343,10 @@
         you = m.you;
         people = m.people || [];
         known = {};
-        function _cb3bp4_26(k) {
+        function each_k_6(k) {
           known[k] = 1;
         }
-        Object.keys((m.IMG || {})).forEach(_cb3bp4_26);
+        Object.keys((m.IMG || {})).forEach(each_k_6);
         var d = m.doc;
         d.cur = 0;
         d.name = d.name || "Shared design";
@@ -357,22 +357,22 @@
         drawPeople();
         clearInterval(poll);
         poll = setInterval(tick, 250);
-        toast((((role === "edit")) ? "You are live! Everyone with the link sees your changes!" : "You are watching this design live!"));
+        toast(((role === "edit") ? "You are live! Everyone with the link sees your changes!" : "You are watching this design live!"));
       } else if (m.t === "ops") {
         applyOps(m.ops);
       } else if (m.t === "people") {
         people = m.people;
         drawPeople();
-        function _cb3bp4_27(t) {
-          function _cb3bp4_28(p) {
+        function each_t(t) {
+          function any_p(p) {
             return p.tab === t;
           }
-          if (!people.some(_cb3bp4_28)) {
+          if (!people.some(any_p)) {
             cursors[t].n.remove();
             delete cursors[t];
           }
         }
-        Object.keys(cursors).forEach(_cb3bp4_27);
+        Object.keys(cursors).forEach(each_t);
       } else if (m.t === "cur") {
         showCursor(m);
       } else if (m.t === "stopped") {
@@ -380,26 +380,26 @@
         toast("The owner turned editing off or removed this design. Your copy stays here!");
       }
     }
-    s.onmessage = _cb3bp4_25;
-    function _cb3bp4_29() {
+    s.onmessage = fn_ev;
+    function fn() {
       if (ws !== s) {
         return;
       }
       clearInterval(poll);
-      if (((!opened)) && ((retry > 2))) {
+      if ((!opened) && (retry > 2)) {
         toast("Could not open that design. Is the link right?");
         return;
       }
       document.body.classList.remove("live");
       retry += 1;
-      function _cb3bp4_30() {
-        if (link && ((ws === s))) {
+      function later() {
+        if (link && (ws === s)) {
           connect(link.id, link.key);
         }
       }
-      setTimeout(_cb3bp4_30, Math.min(8000, (800 * retry)));
+      setTimeout(later, Math.min(8000, (800 * retry)));
     }
-    s.onclose = _cb3bp4_29;
+    s.onclose = fn;
   }
   function drawPeople() {
     let host;
@@ -408,21 +408,21 @@
       return;
     }
     host.innerHTML = "";
-    function _cb3bp4_31(p) {
+    function each_p_2(p) {
       let a;
-      a = el("span", ("pp" + ((((p.tab === you)) ? " me" : ""))), esc((((p.name || "?")).trim()[0] || "?")).toUpperCase());
+      a = el("span", ("pp" + (((p.tab === you) ? " me" : ""))), esc((((p.name || "?")).trim()[0] || "?")).toUpperCase());
       a.style.setProperty("--c", p.color);
-      a.title = ((p.name + ((((p.tab === you)) ? " (you, click to change your name)" : "")))) + ((((p.role === "view")) ? ", watching" : ""));
+      a.title = (p.name + (((p.tab === you) ? " (you, click to change your name)" : ""))) + (((p.role === "view") ? ", watching" : ""));
       if (p.tab === you) {
-        function _cb3bp4_32(e) {
+        function fn_e(e) {
           e.stopPropagation();
           namePanel(a);
         }
-        a.onclick = _cb3bp4_32;
+        a.onclick = fn_e;
       }
       host.appendChild(a);
     }
-    people.forEach(_cb3bp4_31);
+    people.forEach(each_p_2);
   }
   function showCursor(m) {
     let page, c, d;
@@ -449,9 +449,9 @@
     c.n.style.left = m.x + "px";
     c.n.style.top = m.y + "px";
   }
-  function _cb3bp4_33(e) {
+  function on_pointermove(e) {
     let page, r, d, pg;
-    if (((((!ws)) || ((ws.readyState !== 1)))) || curT) {
+    if (((!ws) || (ws.readyState !== 1)) || curT) {
       return;
     }
     page = $("page");
@@ -461,16 +461,16 @@
     r = page.getBoundingClientRect();
     d = P.doc();
     pg = d.pages[d.cur];
-    if (((!pg)) || ((!r.width))) {
+    if ((!pg) || (!r.width)) {
       return;
     }
-    function _cb3bp4_34() {
+    function later_2() {
       curT = 0;
     }
-    curT = setTimeout(_cb3bp4_34, 60);
-    ws.send(JSON.stringify({t: "cur", i: d.cur, x: Math.round((((((e.clientX - r.left)) / r.width)) * pg.w)), y: Math.round((((((e.clientY - r.top)) / r.height)) * pg.h))}));
+    curT = setTimeout(later_2, 60);
+    ws.send(JSON.stringify({t: "cur", i: d.cur, x: Math.round(((((e.clientX - r.left)) / r.width) * pg.w)), y: Math.round(((((e.clientY - r.top)) / r.height) * pg.h))}));
   }
-  document.addEventListener("pointermove", _cb3bp4_33);
+  document.addEventListener("pointermove", on_pointermove);
   function left() {
     let old;
     old = ws;
@@ -490,11 +490,11 @@
       }
     }
     document.body.classList.remove("live", "viewonly");
-    function _cb3bp4_35(t) {
+    function each_t_2(t) {
       cursors[t].n.remove();
       delete cursors[t];
     }
-    Object.keys(cursors).forEach(_cb3bp4_35);
+    Object.keys(cursors).forEach(each_t_2);
     drawPeople();
     try {
       if (/^#\/[dv]\//.test(location.hash)) {
@@ -508,21 +508,21 @@
   }
   function stopSharing(mode) {
     let del_;
-    if (((!link)) || ((!link.edit))) {
+    if ((!link) || (!link.edit)) {
       toast("Only the person with the edit link can stop sharing!");
       return Promise.resolve();
     }
     del_ = mode === "delete";
-    function _cb3bp4_36(r) {
-      function _cb3bp4_37(j) {
+    function then_r(r) {
+      function then_j(j) {
         if (!r.ok) {
           throw new Error((j.error || "Failed"));
         }
         return j;
       }
-      return r.json().then(_cb3bp4_37);
+      return r.json().then(then_j);
     }
-    function _cb3bp4_38() {
+    function then_2() {
       let dsn, vw;
       dsn = liveDesign || ((P.curId ? P.curId() : ""));
       vw = link && link.view;
@@ -535,10 +535,10 @@
       left();
       toast((del_ ? "Deleted from the cloud! None of the links work anymore, and your design stays here!" : "Editing is off. The view link keeps working forever, and your design stays here!"));
     }
-    function _cb3bp4_39(e) {
+    function on_error(e) {
       toast((e.message || "That did not work!"));
     }
-    return fetch((CLOUD + "/api/stop"), {method: "POST", headers: {"content-type": "application/json", "x-requested-with": "pally"}, body: JSON.stringify({id: link.id, key: link.edit, mode: (del_ ? "delete" : "freeze")})}).then(_cb3bp4_36).then(_cb3bp4_38).catch(_cb3bp4_39);
+    return fetch((CLOUD + "/api/stop"), {method: "POST", headers: {"content-type": "application/json", "x-requested-with": "pally"}, body: JSON.stringify({id: link.id, key: link.edit, mode: (del_ ? "delete" : "freeze")})}).then(then_r).then(then_2).catch(on_error);
   }
   function rename(n) {
     n = ((n || "")).trim().slice(0, 24) || "Guest";
@@ -550,19 +550,19 @@
         const e = __e8;
       }
     }
-    if (ws && ((ws.readyState === 1))) {
+    if (ws && (ws.readyState === 1)) {
       ws.send(JSON.stringify({t: "name", name: n}));
     }
-    toast(((("Your name is now " + n)) + "!"));
+    toast((("Your name is now " + n) + "!"));
   }
   function namePanel(anchor) {
     var X = window.PallyPro;
     if (!X) {
       return;
     }
-    function _cb3bp4_40(p) {
+    function open_fn_p(p) {
       let i, go;
-      function _cb3bp4_41() {
+      function fn_2() {
         let q;
         rename(i.value);
         q = document.querySelector(".pro-pop");
@@ -571,24 +571,24 @@
         }
       }
       i = p.querySelector("#mynm");
-      go = _cb3bp4_41;
+      go = fn_2;
       p.querySelector("#mynb").onclick = go;
-      function _cb3bp4_42(e) {
+      function fn_e_2(e) {
         if (e.key === "Enter") {
           go();
         }
       }
-      i.onkeydown = _cb3bp4_42;
-      function _cb3bp4_43() {
+      i.onkeydown = fn_e_2;
+      function later_3() {
         i.focus();
         i.select();
       }
-      setTimeout(_cb3bp4_43, 60);
+      setTimeout(later_3, 60);
     }
-    X.open(anchor, ((("<h5>Your name</h5><p class=\"pro-none\" style=\"margin-top:0\">This is what people see next to your pointer when you work together!</p><label>Name<input type=\"text\" id=\"mynm\" maxlength=\"24\" value=\"" + esc((myName || "")))) + "\" placeholder=\"Guest\"></label><button class=\"pro-go\" id=\"mynb\">Save name</button>"), _cb3bp4_40);
+    X.open(anchor, (("<h5>Your name</h5><p class=\"pro-none\" style=\"margin-top:0\">This is what people see next to your pointer when you work together!</p><label>Name<input type=\"text\" id=\"mynm\" maxlength=\"24\" value=\"" + esc((myName || ""))) + "\" placeholder=\"Guest\"></label><button class=\"pro-go\" id=\"mynb\">Save name</button>"), open_fn_p);
   }
   function askName() {
-    function _cb3bp4_44(ok) {
+    function fn_ok(ok) {
       let n;
       if (myName) {
         return ok();
@@ -604,30 +604,30 @@
       }
       ok();
     }
-    return new Promise(_cb3bp4_44);
+    return new Promise(fn_ok);
   }
   function base() {
-    return ON_CLOUD ? ((location.origin + "/app.html")) : "https://pally.radii-office.com/app.html";
+    return ON_CLOUD ? (location.origin + "/app.html") : "https://pally.radii-office.com/app.html";
   }
   function share(anchor) {
     let mine, kept;
     var X = window.PallyPro;
     function show(l) {
       let edit, view;
-      edit = ((((((base() + "#/d/")) + l.id)) + ".")) + l.edit;
-      view = ((((((base() + "#/v/")) + l.id)) + ".")) + l.view;
-      function _cb3bp4_45(p) {
-        function _cb3bp4_46() {
+      edit = (((base() + "#/d/") + l.id) + ".") + l.edit;
+      view = (((base() + "#/v/") + l.id) + ".") + l.view;
+      function open_fn_p_2(p) {
+        function fn_3() {
           rename(p.querySelector("#mynm").value);
         }
-        p.querySelector("#mynb").onclick = _cb3bp4_46;
-        function _cb3bp4_47(e) {
+        p.querySelector("#mynb").onclick = fn_3;
+        function fn_e_3(e) {
           if (e.key === "Enter") {
             rename(e.target.value);
           }
         }
-        p.querySelector("#mynm").onkeydown = _cb3bp4_47;
-        function _cb3bp4_48() {
+        p.querySelector("#mynm").onkeydown = fn_e_3;
+        function fn_4() {
           var b = p.querySelector("#stpb");
           if (b.dataset.sure) {
             stopSharing("freeze");
@@ -638,17 +638,17 @@
           } else {
             b.dataset.sure = "1";
             b.textContent = "Really stop editing? Click again";
-            function _cb3bp4_49() {
+            function later_4() {
               if (b) {
                 delete b.dataset.sure;
                 b.textContent = "Stop editing";
               }
             }
-            setTimeout(_cb3bp4_49, 4000);
+            setTimeout(later_4, 4000);
           }
         }
-        p.querySelector("#stpb").onclick = _cb3bp4_48;
-        function _cb3bp4_50() {
+        p.querySelector("#stpb").onclick = fn_4;
+        function fn_5() {
           var b = p.querySelector("#delb");
           if (b.dataset.sure) {
             stopSharing("delete");
@@ -659,100 +659,100 @@
           } else {
             b.dataset.sure = "1";
             b.textContent = "Really delete? Every link stops. Click again";
-            function _cb3bp4_51() {
+            function later_5() {
               if (b) {
                 delete b.dataset.sure;
                 b.textContent = "Delete from the cloud";
               }
             }
-            setTimeout(_cb3bp4_51, 5000);
+            setTimeout(later_5, 5000);
           }
         }
-        p.querySelector("#delb").onclick = _cb3bp4_50;
-        function _cb3bp4_52(b) {
-          function _cb3bp4_53() {
+        p.querySelector("#delb").onclick = fn_5;
+        function each_b(b) {
+          function fn_6() {
             let v;
             v = p.querySelector(("#" + b.dataset.c)).value;
-            function _cb3bp4_54() {
+            function then_3() {
               toast("Link copied!");
             }
-            function _cb3bp4_55() {
+            function then_4() {
               p.querySelector(("#" + b.dataset.c)).select();
               toast("Press Ctrl C to copy!");
             }
-            ((navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject())).then(_cb3bp4_54, _cb3bp4_55);
+            ((navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject())).then(then_3, then_4);
           }
-          b.onclick = _cb3bp4_53;
+          b.onclick = fn_6;
         }
-        p.querySelectorAll("[data-c]").forEach(_cb3bp4_52);
-        function _cb3bp4_56(i) {
-          function _cb3bp4_57() {
+        p.querySelectorAll("[data-c]").forEach(each_b);
+        function each_i(i) {
+          function fn_7() {
             i.select();
           }
-          i.onfocus = _cb3bp4_57;
+          i.onfocus = fn_7;
         }
-        p.querySelectorAll("input[type=text]").forEach(_cb3bp4_56);
+        p.querySelectorAll("input[type=text]").forEach(each_i);
       }
-      X.open(anchor, ((((((((((("<h5>Share live</h5><p class=\"pro-none\" style=\"margin-top:0\">Anyone with a link can open this design. Keep the edit link for people you trust. The view link never expires!</p><label>Can edit<input type=\"text\" readonly value=\"" + edit)) + "\" id=\"ce\"></label><button class=\"pro-go\" data-c=\"ce\">Copy edit link</button><label>Can watch<input type=\"text\" readonly value=\"")) + view)) + "\" id=\"cv\"></label><div class=\"pro-row\"><button data-c=\"cv\">Copy view link</button></div><label>Your name<input type=\"text\" id=\"mynm\" maxlength=\"24\" value=\"")) + esc((myName || "")))) + "\" placeholder=\"Guest\"></label><div class=\"pro-row\"><button id=\"mynb\">Change name</button><button class=\"pro-danger\" id=\"stpb\" title=\"Turns editing off. The view link keeps working forever.\">Stop editing</button></div><div class=\"pro-row\"><button class=\"pro-danger\" id=\"delb\" title=\"Removes the design from the cloud. Every link stops working.\">Delete from the cloud</button></div>"), _cb3bp4_45);
+      X.open(anchor, (((((("<h5>Share live</h5><p class=\"pro-none\" style=\"margin-top:0\">Anyone with a link can open this design. Keep the edit link for people you trust. The view link never expires!</p><label>Can edit<input type=\"text\" readonly value=\"" + edit) + "\" id=\"ce\"></label><button class=\"pro-go\" data-c=\"ce\">Copy edit link</button><label>Can watch<input type=\"text\" readonly value=\"") + view) + "\" id=\"cv\"></label><div class=\"pro-row\"><button data-c=\"cv\">Copy view link</button></div><label>Your name<input type=\"text\" id=\"mynm\" maxlength=\"24\" value=\"") + esc((myName || ""))) + "\" placeholder=\"Guest\"></label><div class=\"pro-row\"><button id=\"mynb\">Change name</button><button class=\"pro-danger\" id=\"stpb\" title=\"Turns editing off. The view link keeps working forever.\">Stop editing</button></div><div class=\"pro-row\"><button class=\"pro-danger\" id=\"delb\" title=\"Removes the design from the cloud. Every link stops working.\">Delete from the cloud</button></div>"), open_fn_p_2);
     }
     mine = P.curId ? P.curId() : "";
-    if (((link && liveDesign)) && ((liveDesign !== mine))) {
+    if ((link && liveDesign) && (liveDesign !== mine)) {
       left();
     }
     if (link && link.edit) {
       show(link);
       return;
     }
-    if (link && ((role !== "edit"))) {
+    if (link && (role !== "edit")) {
       toast("You can watch this design but not share it!");
       return;
     }
     kept = LINKS[mine];
     if (kept && kept.edit) {
-      function _cb3bp4_58() {
+      function then_5() {
         link = {id: kept.id, key: kept.edit, edit: kept.edit, view: kept.view};
         if (ON_CLOUD) {
-          history.replaceState(null, "", ((((("#/d/" + kept.id)) + ".")) + kept.edit));
+          history.replaceState(null, "", ((("#/d/" + kept.id) + ".") + kept.edit));
           connect(kept.id, kept.edit);
           show(link);
         } else {
-          location.href = ((((((base() + "#/d/")) + kept.id)) + ".")) + kept.edit;
+          location.href = (((base() + "#/d/") + kept.id) + ".") + kept.edit;
         }
       }
-      askName().then(_cb3bp4_58);
+      askName().then(then_5);
       return;
     }
-    function _cb3bp4_59() {
+    function then_6() {
       let d, body;
       d = P.doc();
       toast("Making a live copy...");
       body = JSON.stringify({doc: d, IMG: P.IMG()});
-      function _cb3bp4_60(r) {
-        function _cb3bp4_61(j) {
+      function then_r_2(r) {
+        function then_j_2(j) {
           if (!r.ok) {
             throw new Error((j.error || "Failed"));
           }
           return j;
         }
-        return r.json().then(_cb3bp4_61);
+        return r.json().then(then_j_2);
       }
-      function _cb3bp4_62(j) {
+      function then_j_3(j) {
         link = {id: j.id, key: j.edit, edit: j.edit, view: j.view};
         remember(mine, link);
         if (ON_CLOUD) {
-          history.replaceState(null, "", ((((("#/d/" + j.id)) + ".")) + j.edit));
+          history.replaceState(null, "", ((("#/d/" + j.id) + ".") + j.edit));
           connect(j.id, j.edit);
           show(link);
         } else {
-          location.href = ((((((base() + "#/d/")) + j.id)) + ".")) + j.edit;
+          location.href = (((base() + "#/d/") + j.id) + ".") + j.edit;
         }
       }
-      function _cb3bp4_63(e) {
+      function on_error_2(e) {
         toast((e.message || "That did not work!"));
       }
-      fetch((CLOUD + "/api/new"), {method: "POST", headers: {"content-type": "application/json", "x-requested-with": "pally"}, body: body}).then(_cb3bp4_60).then(_cb3bp4_62).catch(_cb3bp4_63);
+      fetch((CLOUD + "/api/new"), {method: "POST", headers: {"content-type": "application/json", "x-requested-with": "pally"}, body: body}).then(then_r_2).then(then_j_3).catch(on_error_2);
     }
-    askName().then(_cb3bp4_59);
+    askName().then(then_6);
   }
   manyStyled = false;
   function manyStyle() {
@@ -774,19 +774,19 @@
     i = 0;
     veil.appendChild(card);
     document.body.appendChild(veil);
-    function _cb3bp4_64() {
+    function fn_8() {
       veil.remove();
     }
-    close = _cb3bp4_64;
-    function _cb3bp4_65(e) {
-      if (((e.target === veil)) && ((i >= items.length))) {
+    close = fn_8;
+    function on_pointerdown(e) {
+      if ((e.target === veil) && (i >= items.length)) {
         close();
       }
     }
-    veil.addEventListener("pointerdown", _cb3bp4_65);
-    card.innerHTML = (((((("<h3>Sharing " + items.length)) + " design")) + ((((items.length === 1)) ? "" : "s")))) + "...</h3><p>Making a live copy of each one.</p><div class=\"pmsh-pg\"><i></i></div><div id=\"pmsh-now\">Starting...</div>";
+    veil.addEventListener("pointerdown", on_pointerdown);
+    card.innerHTML = ((("<h3>Sharing " + items.length) + " design") + (((items.length === 1) ? "" : "s"))) + "...</h3><p>Making a live copy of each one.</p><div class=\"pmsh-pg\"><i></i></div><div id=\"pmsh-now\">Starting...</div>";
     function url(l, k) {
-      return ((((((((((base() + "#/")) + ((((k === "edit")) ? "d" : "v")))) + "/")) + l.id)) + ".")) + l[k];
+      return (((((base() + "#/") + (((k === "edit") ? "d" : "v"))) + "/") + l.id) + ".") + l[k];
     }
     function finish() {
       let ok, bar, allV, allE, cl;
@@ -799,26 +799,26 @@
           }
         }
       }
-      function _cb3bp4_66(r) {
+      function keep_r(r) {
         return r.link;
       }
-      ok = results.filter(_cb3bp4_66);
-      card.innerHTML = (((((("<h3>" + ok.length)) + " of ")) + results.length)) + " shared!</h3><p>Everyone with a view link can watch (view links never expire). Keep the edit links for people you trust.</p>";
-      function _cb3bp4_67(r) {
+      ok = results.filter(keep_r);
+      card.innerHTML = ((("<h3>" + ok.length) + " of ") + results.length) + " shared!</h3><p>Everyone with a view link can watch (view links never expire). Keep the edit links for people you trust.</p>";
+      function each_r(r) {
         let row;
         row = el("div", ("pmsh-r" + ((r.link ? "" : " bad"))));
         row.appendChild(el("b", "", esc(r.name)));
         if (r.link) {
           var v = el("button", "", "Copy view link");
           var e = el("button", "", "Copy edit link");
-          function _cb3bp4_68() {
+          function fn_9() {
             copy(url(r.link, "view"), "View link copied!");
           }
-          v.onclick = _cb3bp4_68;
-          function _cb3bp4_69() {
+          v.onclick = fn_9;
+          function fn_10() {
             copy(url(r.link, "edit"), "Edit link copied!");
           }
-          e.onclick = _cb3bp4_69;
+          e.onclick = fn_10;
           row.appendChild(v);
           row.appendChild(e);
         } else {
@@ -828,25 +828,25 @@
         }
         card.appendChild(row);
       }
-      results.forEach(_cb3bp4_67);
+      results.forEach(each_r);
       bar = el("div", "pmsh-bar");
       allV = el("button", "go", "Copy all view links");
       allE = el("button", "", "Copy all edit links");
       cl = el("button", "", "Close");
-      function _cb3bp4_70() {
-        function _cb3bp4_71(r) {
-          return ((r.name + ": ")) + url(r.link, "view");
+      function fn_11() {
+        function map_r(r) {
+          return (r.name + ": ") + url(r.link, "view");
         }
-        copy(ok.map(_cb3bp4_71).join("\n"), (ok.length + " view links copied!"));
+        copy(ok.map(map_r).join("\n"), (ok.length + " view links copied!"));
       }
-      allV.onclick = _cb3bp4_70;
-      function _cb3bp4_72() {
-        function _cb3bp4_73(r) {
-          return ((r.name + ": ")) + url(r.link, "edit");
+      allV.onclick = fn_11;
+      function fn_12() {
+        function map_r_2(r) {
+          return (r.name + ": ") + url(r.link, "edit");
         }
-        copy(ok.map(_cb3bp4_73).join("\n"), (ok.length + " edit links copied!"));
+        copy(ok.map(map_r_2).join("\n"), (ok.length + " edit links copied!"));
       }
-      allE.onclick = _cb3bp4_72;
+      allE.onclick = fn_12;
       cl.onclick = close;
       bar.appendChild(allV);
       bar.appendChild(allE);
@@ -854,45 +854,48 @@
       card.appendChild(bar);
     }
     function copy(t, msg) {
-      function _cb3bp4_74() {
+      function then_7() {
         toast(msg);
       }
-      function _cb3bp4_75() {
+      function then_8() {
         prompt("Copy this:", t);
       }
-      ((navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())).then(_cb3bp4_74, _cb3bp4_75);
+      ((navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())).then(then_7, then_8);
     }
     function next() {
+      let it, pg, now;
       if (i >= items.length) {
         finish();
         return;
       }
-      var it = items[i++], pg = card.querySelector('.pmsh-pg i'), now = card.querySelector('#pmsh-now');
+      it = items[((i++))];
+      pg = card.querySelector(".pmsh-pg i");
+      now = card.querySelector("#pmsh-now");
       if (pg) {
-        pg.style.width = Math.round((((((i - 1)) / items.length)) * 100)) + "%";
+        pg.style.width = Math.round(((((i - 1)) / items.length) * 100)) + "%";
       }
       if (now) {
-        now.textContent = (((((((((("Sharing " + ((it.name || "a design")))) + " (")) + i)) + " of ")) + items.length)) + ")";
+        now.textContent = ((((("Sharing " + ((it.name || "a design"))) + " (") + i) + " of ") + items.length) + ")";
       }
-      function _cb3bp4_76(r) {
-        function _cb3bp4_77(j) {
+      function then_r_3(r) {
+        function then_j_4(j) {
           if (!r.ok) {
             throw new Error((j.error || "Failed"));
           }
           return j;
         }
-        return r.json().then(_cb3bp4_77);
+        return r.json().then(then_j_4);
       }
-      function _cb3bp4_78(j) {
+      function then_j_5(j) {
         remember(it.id, {id: j.id, edit: j.edit, view: j.view});
         results.push({id: it.id, name: (it.name || "Untitled design"), link: {id: j.id, edit: j.edit, view: j.view}});
         next();
       }
-      function _cb3bp4_79(e) {
+      function on_error_3(e) {
         results.push({id: it.id, name: (it.name || "Untitled design"), link: null, error: e.message});
         next();
       }
-      fetch((CLOUD + "/api/new"), {method: "POST", headers: {"content-type": "application/json", "x-requested-with": "pally"}, body: JSON.stringify({doc: it.doc, IMG: (it.IMG || {})})}).then(_cb3bp4_76).then(_cb3bp4_78).catch(_cb3bp4_79);
+      fetch((CLOUD + "/api/new"), {method: "POST", headers: {"content-type": "application/json", "x-requested-with": "pally"}, body: JSON.stringify({doc: it.doc, IMG: (it.IMG || {})})}).then(then_r_3).then(then_j_5).catch(on_error_3);
     }
     next();
   }
@@ -902,11 +905,11 @@
     if (!m) {
       return;
     }
-    link = {id: m[2], key: m[3], edit: (((m[1] === "d")) ? m[3] : null), view: (((m[1] === "v")) ? m[3] : null)};
-    function _cb3bp4_80() {
+    link = {id: m[2], key: m[3], edit: ((m[1] === "d") ? m[3] : null), view: ((m[1] === "v") ? m[3] : null)};
+    function then_9() {
       connect(m[2], m[3]);
     }
-    askName().then(_cb3bp4_80);
+    askName().then(then_9);
   }
   X = window.PallyPro;
   if (X) {
@@ -916,11 +919,11 @@
     b.id = "sharebtn";
     b.type = "button";
     b.title = "Work on this design together, live";
-    function _cb3bp4_81(e) {
+    function on_click(e) {
       e.stopPropagation();
       share(b);
     }
-    b.addEventListener("click", _cb3bp4_81);
+    b.addEventListener("click", on_click);
     var pl = el("div", "pplive");
     pl.id = "pplive";
     if (top && dl) {
@@ -929,31 +932,31 @@
     }
   }
   window.addEventListener("hashchange", fromHash);
-  function _cb3bp4_82(ev) {
+  function on_pally_design(ev) {
     let id, kept;
     id = ev.detail && ev.detail.id;
     if (!id) {
       return;
     }
-    if (((ws && liveDesign)) && ((id !== liveDesign))) {
+    if ((ws && liveDesign) && (id !== liveDesign)) {
       left();
     }
     kept = LINKS[id];
-    if (((((kept && ((!ws)))) && ((!link)))) && ((kept.edit || kept.view))) {
+    if (((kept && (!ws)) && (!link)) && ((kept.edit || kept.view))) {
       var key = kept.edit || kept.view;
       link = {id: kept.id, key: key, edit: (kept.edit || null), view: (kept.view || null)};
-      function _cb3bp4_83() {
-        if (link && ((link.id === kept.id))) {
+      function then_10() {
+        if (link && (link.id === kept.id)) {
           connect(kept.id, key);
         }
       }
-      askName().then(_cb3bp4_83);
+      askName().then(then_10);
     }
   }
-  window.addEventListener("pally-design", _cb3bp4_82);
+  window.addEventListener("pally-design", on_pally_design);
   setTimeout(fromHash, 60);
-  function _cb3bp4_84() {
-    return !((!((link && link.edit))));
+  function fn_13() {
+    return !(!((link && link.edit)));
   }
-  window.PallyLive = {share: share, shareMany: shareMany, stop: stopSharing, rename: rename, namePanel: namePanel, isShared: _cb3bp4_84};
+  window.PallyLive = {share: share, shareMany: shareMany, stop: stopSharing, rename: rename, namePanel: namePanel, isShared: fn_13};
 })();

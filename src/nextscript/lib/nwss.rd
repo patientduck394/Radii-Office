@@ -23,8 +23,8 @@
 #
 # NWSS.compile(text) gives { css, problems }. Only known styles and checked values become CSS, so a stylesheet can never load anything
 # or run anything (no url(), no @import, no scripts). NWSS.inline({color: "red"}) checks styles for one element. Uncopyright.
-def _cbyw4e_1(root):
-    js("'use strict'")
+def fn_root_yw4e(root):
+    use strict
     SIZE = {"tiny": "12px", "small": "14px", "normal": "16px", "medium": "18px", "big": "22px", "large": "30px", "huge": "46px", "giant": "68px"}
     SPACE = {"none": "0", "tiny": "4px", "small": "8px", "medium": "16px", "big": "24px", "large": "32px", "huge": "56px", "giant": "88px"}
     ROUND = {"none": "0", "small": "6px", "medium": "12px", "big": "24px", "round": "999px", "full": "999px", "circle": "50%"}
@@ -37,7 +37,7 @@ def _cbyw4e_1(root):
     CURSORS = "pointer default text grab move not-allowed help".split(" ")
     EASE = {"smooth": "ease", "ease": "ease", "linear": "linear", "in": "ease-in", "out": "ease-out", "in-out": "ease-in-out", "bounce": "cubic-bezier(.34,1.56,.64,1)"}
     TPROP = {"all": "all", "color": "color", "background": "background-color", "border": "border-color", "shadow": "box-shadow", "size": "font-size", "move": "transform", "transform": "transform", "opacity": "opacity", "space": "padding", "width": "width", "height": "height"}
-    COLOR = regex("^(#[0-9a-f]{3,8}|(?:rgba?|hsla?|oklab|oklch)\\([-+0-9eE., %\\/deg]+\\)|[a-z]{3,22})$", "i")
+    COLOR = regex(r"^(#[0-9a-f]{3,8}|(?:rgba?|hsla?|oklab|oklch)\([-+0-9eE., %\/deg]+\)|[a-z]{3,22})$", "i")
     def splitTop(s, sep):
         # split on a separator that is outside brackets
         out = []
@@ -49,15 +49,15 @@ def _cbyw4e_1(root):
                 d += 1
             elif c == ")":
                 d -= 1
-            if (c == sep) and (d == 0):
+            if c == sep and d == 0:
                 out.push(cur)
                 cur = ""
             else:
                 cur += c
         out.push(cur)
-        def _cbyw4e_2(x):
+        def map_x(x):
             return x.trim()
-        return out.map(_cbyw4e_2).filter(Boolean)
+        return out.map(map_x).filter(Boolean)
     def tokens(s):
         # words, keeping rgba(...) together
         out = []
@@ -69,7 +69,7 @@ def _cbyw4e_1(root):
                 d += 1
             elif c == ")":
                 d -= 1
-            if regex("\\s", "").test(c) and (d == 0):
+            if regex(r"\s", "").test(c) and d == 0:
                 if cur:
                     out.push(cur)
                 cur = ""
@@ -84,9 +84,9 @@ def _cbyw4e_1(root):
             return THEMEC[v]
         if FRIEND[v]:
             return FRIEND[v]
-        if (v == "clear") or (v == "transparent"):
+        if v == "clear" or v == "transparent":
             return "transparent"
-        fm = regex("^(lighten|darken|fade|mix)\\((.+)\\)$", "").exec(v)
+        fm = regex(r"^(lighten|darken|fade|mix)\((.+)\)$", "").exec(v)
         if fm:
             var a = splitTop(fm[2], ",")
             var base = color(a[0])
@@ -94,30 +94,30 @@ def _cbyw4e_1(root):
             if fm[1] == "mix":
                 if a.length < 2:
                     raise new Error("mix(color1, color2, percent) needs two colors")
-                return ((((("color-mix(in srgb, " + base) + " ") + (Math.max(0, Math.min(100, parseFloat(a[2]))) if isFinite(parseFloat(a[2])) else 50)) + "%, ") + color(a[1])) + ")"
-            if not ((n >= 0) and (n <= 100)):
+                return "color-mix(in srgb, " + base + " " + (Math.max(0, Math.min(100, parseFloat(a[2]))) if isFinite(parseFloat(a[2])) else 50) + "%, " + color(a[1]) + ")"
+            if not (n >= 0 and n <= 100):
                 raise new Error(fm[1] + "(color, amount) takes an amount from 0 to 100")
             if fm[1] == "lighten":
-                return ((("color-mix(in srgb, " + base) + ", white ") + n) + "%)"
+                return "color-mix(in srgb, " + base + ", white " + n + "%)"
             if fm[1] == "darken":
-                return ((("color-mix(in srgb, " + base) + ", black ") + n) + "%)"
-            return ((("color-mix(in srgb, " + base) + " ") + (100 - n)) + "%, transparent)"
+                return "color-mix(in srgb, " + base + ", black " + n + "%)"
+            return "color-mix(in srgb, " + base + " " + (100 - n) + "%, transparent)"
         if COLOR.test(v):
             return v
-        raise new Error(("\"" + v) + "\" is not a color. Try a name like orange, a code like #ff9b3d, accent, or lighten(accent, 20)")
+        raise new Error("\"" + v + "\" is not a color. Try a name like orange, a code like #ff9b3d, accent, or lighten(accent, 20)")
     def len(v, table):
         v = String(v).trim().toLowerCase()
-        if table and (table[v] != undefined):
+        if table and table[v] != undefined:
             return table[v]
-        if regex("^-?[0-9.]+$", "").test(v):
+        if regex(r"^-?[0-9.]+$", "").test(v):
             return v + "px"
-        if regex("^-?[0-9.]+(px|%|em|rem|vh|vw)$", "").test(v):
+        if regex(r"^-?[0-9.]+(px|%|em|rem|vh|vw)$", "").test(v):
             return v
-        raise new Error((("\"" + v) + "\" is not a size. Use a number like 12, or a word like ") + Object.keys(table or SPACE).slice(0, 5).join(", "))
+        raise new Error("\"" + v + "\" is not a size. Use a number like 12, or a word like " + Object.keys(table or SPACE).slice(0, 5).join(", "))
     def lens(v, table):
-        def _cbyw4e_3(x):
+        def map_x_2(x):
             return len(x, table)
-        return tokens(String(v)).slice(0, 4).map(_cbyw4e_3).join(" ")
+        return tokens(String(v)).slice(0, 4).map(map_x_2).join(" ")
     def dimen(v):
         v = String(v).trim().toLowerCase()
         if v == "full":
@@ -131,196 +131,196 @@ def _cbyw4e_1(root):
         return len(v, {})
     def time(v):
         v = String(v)
-        if regex("^[0-9.]+(s|ms)$", "").test(v):
+        if regex(r"^[0-9.]+(s|ms)$", "").test(v):
             return v
-        if regex("^[0-9.]+$", "").test(v):
+        if regex(r"^[0-9.]+$", "").test(v):
             return v + "s"
-        raise new Error(("\"" + v) + "\" is not a time. Try .3s or 200ms")
+        raise new Error("\"" + v + "\" is not a time. Try .3s or 200ms")
     # gradient [direction or 160deg] stop to stop ...   (a stop is a color and an optional percent)
     def gradient(v):
-        parts = String(v).trim().split(regex("\\s+to\\s+", "i"))
+        parts = String(v).trim().split(regex(r"\s+to\s+", "i"))
         first = tokens(parts[0])
         dir = "135deg"
-        if (first.length > 1) and (DIRS[first[0].toLowerCase()] or regex("^-?[0-9.]+deg$", "").test(first[0])):
+        if first.length > 1 and (DIRS[first[0].toLowerCase()] or regex(r"^-?[0-9.]+deg$", "").test(first[0])):
             dir = DIRS[first[0].toLowerCase()] or first[0]
             parts[0] = first.slice(1).join(" ")
         if parts.length < 2:
             raise new Error("A gradient needs two colors, like \"gradient orange to pink\"")
-        def _cbyw4e_4(p):
+        def map_p(p):
             t = tokens(p)
-            pc = (" " + t.pop()) if regex("^-?[0-9.]+%$", "").test(t[t.length - 1] or "") else ""
+            pc = " " + t.pop() if regex(r"^-?[0-9.]+%$", "").test(t[t.length - 1] or "") else ""
             return color(t.join(" ")) + pc
-        return ((("linear-gradient(" + dir) + ", ") + parts.slice(0, 6).map(_cbyw4e_4).join(", ")) + ")"
+        return "linear-gradient(" + dir + ", " + parts.slice(0, 6).map(map_p).join(", ") + ")"
     def bg(v):
-        return ("background:" + gradient(v.replace(regex("^gradient\\s+", "i"), ""))) if regex("^gradient\\s+", "i").test(v) else ("background:" + color(v))
+        return "background:" + gradient(v.replace(regex(r"^gradient\s+", "i"), "")) if regex(r"^gradient\s+", "i").test(v) else "background:" + color(v)
     # shadow lists: "0 3 6 rgba(0,0,0,.06), inset 0 1 1 white"
     def shadowList(v):
-        def _cbyw4e_5(one):
+        def map_one(one):
             t = tokens(one)
             inset = False
             nums = []
             col = None
-            def _cbyw4e_6(x):
+            def each_x(x):
                 if x.toLowerCase() == "inset":
                     inset = True
-                elif regex("^-?[0-9.]+(px)?$", "").test(x):
+                elif regex(r"^-?[0-9.]+(px)?$", "").test(x):
                     nums.push(parseFloat(x) + "px")
                 else:
                     col = color(x)
-            t.forEach(_cbyw4e_6)
-            if (nums.length < 2) or (nums.length > 4):
+            t.forEach(each_x)
+            if nums.length < 2 or nums.length > 4:
                 raise new Error("A shadow looks like \"0 4 12 black\": across, down, then optional blur and spread")
-            return ((("inset " if inset else "") + nums.join(" ")) + " ") + (col or "rgba(0,0,0,.25)")
-        return splitTop(String(v), ",").slice(0, 6).map(_cbyw4e_5).join(", ")
+            return ("inset " if inset else "") + nums.join(" ") + " " + (col or "rgba(0,0,0,.25)")
+        return splitTop(String(v), ",").slice(0, 6).map(map_one).join(", ")
     def offset(side):
-        def _cbyw4e_7(v):
-            return (side + ":") + len(v, {})
-        return _cbyw4e_7
+        def fn_v(v):
+            return side + ":" + len(v, {})
+        return fn_v
     # each style: a function from the value (true for a bare word) to a CSS declaration (or several, joined by ;)
-    def _cbyw4e_8(v):
+    def fn_v_2(v):
         return "color:" + color(v)
-    def _cbyw4e_9(v):
+    def fn_v_3(v):
         return bg(String(v))
-    def _cbyw4e_10(v):
+    def fn_v_4(v):
         return bg(String(v))
-    def _cbyw4e_11(v):
+    def fn_v_5(v):
         return "font-size:" + len(v, SIZE)
-    def _cbyw4e_12(v):
-        return "font-weight:" + (700 if ((v == True) or regex("^(yes|on|true)$", "i").test(v)) else 400)
-    def _cbyw4e_13(v):
-        if regex("^(bold|normal|[1-9]00)$", "").test(String(v)):
-            return "font-weight:" + (700 if (v == "bold") else v)
+    def fn_v_6(v):
+        return "font-weight:" + (700 if v == True or regex(r"^(yes|on|true)$", "i").test(v) else 400)
+    def fn_v_7(v):
+        if regex(r"^(bold|normal|[1-9]00)$", "").test(String(v)):
+            return "font-weight:" + (700 if v == "bold" else v)
         raise new Error("weight is bold, normal or a number like 600")
-    def _cbyw4e_14(v):
-        return "font-style:" + ("italic" if ((v == True) or regex("^(yes|on|true)$", "i").test(v)) else "normal")
-    def _cbyw4e_15(v):
-        return "text-decoration:" + ("underline" if ((v == True) or regex("^(yes|on|true)$", "i").test(v)) else "none")
-    def _cbyw4e_16():
+    def fn_v_8(v):
+        return "font-style:" + ("italic" if v == True or regex(r"^(yes|on|true)$", "i").test(v) else "normal")
+    def fn_v_9(v):
+        return "text-decoration:" + ("underline" if v == True or regex(r"^(yes|on|true)$", "i").test(v) else "none")
+    def fn_2():
         return "text-decoration:line-through"
-    def _cbyw4e_17():
+    def fn_3():
         return "text-align:center"
-    def _cbyw4e_18():
+    def fn_4():
         return "text-align:left"
-    def _cbyw4e_19():
+    def fn_5():
         return "text-align:right"
-    def _cbyw4e_20(v):
+    def fn_v_10(v):
         v = String(v).toLowerCase()
-        if regex("^(left|center|right)$", "").test(v):
+        if regex(r"^(left|center|right)$", "").test(v):
             return "text-align:" + v
         raise new Error("align is left, center or right")
-    def _cbyw4e_21(v):
+    def fn_v_11(v):
         v = String(v).toLowerCase()
         if FONTS[v]:
             return "font-family:" + FONTS[v]
         raise new Error("font is one of " + Object.keys(FONTS).join(", "))
-    def _cbyw4e_22(v):
+    def fn_v_12(v):
         return "letter-spacing:" + len(v, {})
-    def _cbyw4e_23(v):
-        if not regex("^[0-9.]+$", "").test(String(v)):
+    def fn_v_13(v):
+        if not regex(r"^[0-9.]+$", "").test(String(v)):
             raise new Error("line space is a number like 1.6")
         return "line-height:" + v
-    def _cbyw4e_24(v):
+    def fn_v_14(v):
         return "padding:" + lens(v, SPACE)
-    def _cbyw4e_25(v):
+    def fn_v_15(v):
         return "margin:" + lens(v, SPACE)
-    def _cbyw4e_26(v):
+    def fn_v_16(v):
         return "gap:" + len(v, SPACE)
-    def _cbyw4e_27(v):
-        return "border-radius:" + ("12px" if (v == True) else lens(v, ROUND))
-    def _cbyw4e_28(v):
+    def fn_v_17(v):
+        return "border-radius:" + ("12px" if v == True else lens(v, ROUND))
+    def fn_v_18(v):
         if v == True:
             return "border:1px solid var(--line)"
-        if regex("^(none|off|no)$", "i").test(v):
+        if regex(r"^(none|off|no)$", "i").test(v):
             return "border:none"
         t = tokens(String(v))
         w = "1px"
         c = "var(--line)"
         st = "solid"
-        def _cbyw4e_29(x):
-            if regex("^[0-9.]+(px)?$", "").test(x):
+        def each_x_2(x):
+            if regex(r"^[0-9.]+(px)?$", "").test(x):
                 w = parseFloat(x) + "px"
-            elif regex("^(solid|dashed|dotted)$", "i").test(x):
+            elif regex(r"^(solid|dashed|dotted)$", "i").test(x):
                 st = x.toLowerCase()
             else:
                 c = color(x)
-        t.forEach(_cbyw4e_29)
-        return (((("border:" + w) + " ") + st) + " ") + c
-    def _cbyw4e_30(v):
+        t.forEach(each_x_2)
+        return "border:" + w + " " + st + " " + c
+    def fn_v_19(v):
         if v == True:
             v = "soft"
         k = String(v).toLowerCase()
         if SHADOW[k]:
             return "box-shadow:" + SHADOW[k]
         return "box-shadow:" + shadowList(v)
-    def _cbyw4e_31(v):
-        return "text-shadow:" + shadowList(v).replace(regex("inset ", "g"), "")
-    def _cbyw4e_32(v):
+    def fn_v_20(v):
+        return "text-shadow:" + shadowList(v).replace(regex(r"inset ", "g"), "")
+    def fn_v_21(v):
         return "width:" + dimen(v)
-    def _cbyw4e_33(v):
+    def fn_v_22(v):
         return "height:" + dimen(v)
-    def _cbyw4e_34(v):
+    def fn_v_23(v):
         return "max-width:" + dimen(v)
-    def _cbyw4e_35(v):
+    def fn_v_24(v):
         return "min-width:" + dimen(v)
-    def _cbyw4e_36(v):
+    def fn_v_25(v):
         return "min-height:" + dimen(v)
-    def _cbyw4e_37(v):
+    def fn_v_26(v):
         return "max-height:" + dimen(v)
-    def _cbyw4e_38(v):
-        n = (parseFloat(v) / 100) if regex("%$", "").test(String(v)) else Number(v)
-        if not ((n >= 0) and (n <= 1)):
+    def fn_v_27(v):
+        n = parseFloat(v) / 100 if regex(r"%$", "").test(String(v)) else Number(v)
+        if not (n >= 0 and n <= 1):
             raise new Error("opacity is between 0 and 1, like 0.5, or 50%")
         return "opacity:" + n
-    def _cbyw4e_39():
+    def fn_6():
         return "display:none"
-    def _cbyw4e_40(v):
-        k = String(v).toLowerCase().replace(regex("\\s+", "g"), " ")
+    def fn_v_28(v):
+        k = String(v).toLowerCase().replace(regex(r"\s+", "g"), " ")
         map = {"inline": "inline", "block": "block", "flex": "flex", "grid": "grid", "none": "none", "inline block": "inline-block", "inline flex": "inline-flex", "inline grid": "inline-grid"}
         if not map[k]:
             raise new Error("display is one of " + Object.keys(map).join(", "))
         return "display:" + map[k]
-    def _cbyw4e_41(v):
+    def fn_v_29(v):
         v = String(v).toLowerCase()
-        if not regex("^(top|middle|bottom|baseline)$", "").test(v):
+        if not regex(r"^(top|middle|bottom|baseline)$", "").test(v):
             raise new Error("vertical is top, middle, bottom or baseline")
         return "vertical-align:" + v
-    def _cbyw4e_42():
+    def fn_7():
         return "white-space:nowrap"
-    def _cbyw4e_43():
+    def fn_8():
         return "justify-content:space-between"
-    def _cbyw4e_44():
+    def fn_9():
         return "align-items:center"
-    def _cbyw4e_45():
+    def fn_10():
         return "flex-wrap:wrap"
-    def _cbyw4e_46():
+    def fn_11():
         return "flex-wrap:nowrap"
-    def _cbyw4e_47(v):
+    def fn_v_30(v):
         v = String(v).toLowerCase()
         if CURSORS.indexOf(v) < 0:
             raise new Error("cursor is one of " + CURSORS.join(", "))
         return "cursor:" + v
-    def _cbyw4e_48():
+    def fn_12():
         return "transition:all .2s ease"
-    def _cbyw4e_49(v):
-        def _cbyw4e_50(one):
+    def fn_v_31(v):
+        def map_one_2(one):
             t = tokens(one)
             prop = "all"
             dur = ".2s"
             ease = "ease"
-            def _cbyw4e_51(x, i):
+            def each_x_3(x, i):
                 k = x.toLowerCase()
                 if TPROP[k]:
                     prop = TPROP[k]
                 elif EASE[k]:
                     ease = EASE[k]
-                elif regex("^[0-9.]+(s|ms)?$", "").test(k):
+                elif regex(r"^[0-9.]+(s|ms)?$", "").test(k):
                     dur = time(k)
                 else:
-                    raise new Error(("\"" + x) + "\" is not part of a transition. Try: transition: background .3s, move .2s bounce")
-            t.forEach(_cbyw4e_51)
-            return (((prop + " ") + dur) + " ") + ease
-        return "transition:" + splitTop(String(v), ",").slice(0, 5).map(_cbyw4e_50).join(", ")
-    def _cbyw4e_52(v):
+                    raise new Error("\"" + x + "\" is not part of a transition. Try: transition: background .3s, move .2s bounce")
+            t.forEach(each_x_3)
+            return prop + " " + dur + " " + ease
+        return "transition:" + splitTop(String(v), ",").slice(0, 5).map(map_one_2).join(", ")
+    def fn_v_32(v):
         t = tokens(String(v))
         name = None
         dur = "1s"
@@ -328,100 +328,100 @@ def _cbyw4e_1(root):
         iter = "1"
         dir = ""
         delay = ""
-        def _cbyw4e_53(x):
+        def each_x_4(x):
             k = x.toLowerCase()
-            if regex("^[0-9.]+(s|ms)$", "").test(k):
-                if (dur == "1s") and (not name):
+            if regex(r"^[0-9.]+(s|ms)$", "").test(k):
+                if dur == "1s" and not name:
                     dur = k
-                elif name and (dur != "1s"):
+                elif name and dur != "1s":
                     delay = k
                 else:
                     dur = k
             elif k == "forever":
                 iter = "infinite"
-            elif regex("^[0-9]+$", "").test(k):
+            elif regex(r"^[0-9]+$", "").test(k):
                 iter = k
             elif EASE[k]:
                 ease = EASE[k]
-            elif (k == "alternate") or (k == "reverse"):
+            elif k == "alternate" or k == "reverse":
                 dir = k
-            elif regex("^[a-z][a-z0-9-]{0,30}$", "").test(k) and (not name):
+            elif regex(r"^[a-z][a-z0-9-]{0,30}$", "").test(k) and not name:
                 name = k
             else:
-                raise new Error(("\"" + x) + "\" is not part of an animation. Try: animation: pulse 2s forever")
-        t.forEach(_cbyw4e_53)
+                raise new Error("\"" + x + "\" is not part of an animation. Try: animation: pulse 2s forever")
+        t.forEach(each_x_4)
         if not name:
             raise new Error("animation needs the name of a keyframes block, like \"animation: pulse 2s forever\"")
-        return (((((((("animation:nwk-" + name) + " ") + dur) + " ") + ease) + ((" " + delay) if delay else "")) + " ") + iter) + ((" " + dir) if dir else "")
-    def _cbyw4e_54(v):
-        n = 1.05 if (v == True) else Number(v)
-        if not ((n > 0) and (n < 4)):
+        return "animation:nwk-" + name + " " + dur + " " + ease + (" " + delay if delay else "") + " " + iter + (" " + dir if dir else "")
+    def fn_v_33(v):
+        n = 1.05 if v == True else Number(v)
+        if not (n > 0 and n < 4):
             raise new Error("grow is a number like 1.05")
-        return ("transform:scale(" + n) + ")"
-    def _cbyw4e_55(v):
+        return "transform:scale(" + n + ")"
+    def fn_v_34(v):
         n = Number(v)
         if not isFinite(n):
             raise new Error("turn is a number of degrees, like 5")
-        return ("transform:rotate(" + n) + "deg)"
-    def _cbyw4e_56(v):
-        n = 3 if (v == True) else Number(v)
+        return "transform:rotate(" + n + "deg)"
+    def fn_v_35(v):
+        n = 3 if v == True else Number(v)
         if not isFinite(n):
             raise new Error("lift is a number like 4")
-        return ("transform:translateY(" + (-n)) + "px)"
-    def _cbyw4e_57(v):
+        return "transform:translateY(" + -n + "px)"
+    def fn_v_36(v):
         n = Number(v)
-        if not ((n >= 0) and (n <= 40)):
+        if not (n >= 0 and n <= 40):
             raise new Error("blur is a number from 0 to 40")
-        return ((("backdrop-filter:blur(" + n) + "px);-webkit-backdrop-filter:blur(") + n) + "px)"
-    def _cbyw4e_58(v):
+        return "backdrop-filter:blur(" + n + "px);-webkit-backdrop-filter:blur(" + n + "px)"
+    def fn_v_37(v):
         v = String(v).toLowerCase()
-        if not regex("^(relative|absolute|sticky)$", "").test(v):
+        if not regex(r"^(relative|absolute|sticky)$", "").test(v):
             raise new Error("position is relative, absolute or sticky")
         return "position:" + v
-    def _cbyw4e_59(v):
+    def fn_v_38(v):
         return "inset:" + lens(v, {})
-    def _cbyw4e_60(v):
+    def fn_v_39(v):
         n = Number(v)
-        if not ((n >= (-10)) and (n <= 100)):
+        if not (n >= -10 and n <= 100):
             raise new Error("z is a number from -10 to 100")
         return "z-index:" + n
-    def _cbyw4e_61(v):
+    def fn_v_40(v):
         v = String(v).toLowerCase()
-        if not regex("^(hidden|auto|visible|clip)$", "").test(v):
+        if not regex(r"^(hidden|auto|visible|clip)$", "").test(v):
             raise new Error("overflow is hidden, auto, visible or clip")
         return "overflow:" + v
-    def _cbyw4e_62(v):
+    def fn_v_41(v):
         v = String(v).toLowerCase()
-        if not regex("^(none|auto)$", "").test(v):
+        if not regex(r"^(none|auto)$", "").test(v):
             raise new Error("pointer is none or auto")
         return "pointer-events:" + v
-    def _cbyw4e_63(v):
+    def fn_v_42(v):
         v = String(v).trim()
         if v == "empty":
             return "content:\"\""
-        m = regex("^\"([^\"\\\\\\n]*)\"$", "").exec(v) or regex("^'([^'\\\\\\n]*)'$", "").exec(v)
+        m = regex(r'^"([^"\\\n]*)"$', "").exec(v) or regex(r"^'([^'\\\n]*)'$", "").exec(v)
         if not m:
             raise new Error("content is text in quotes, like content: \"Hi\", or the word empty")
-        return ("content:\"" + m[1].replace(regex("[<>]", "g"), "")) + "\""
-    P = {"color": _cbyw4e_8, "background": _cbyw4e_9, "bg": _cbyw4e_10, "size": _cbyw4e_11, "bold": _cbyw4e_12, "weight": _cbyw4e_13, "italic": _cbyw4e_14, "underline": _cbyw4e_15, "strike": _cbyw4e_16, "center": _cbyw4e_17, "left": _cbyw4e_18, "right": _cbyw4e_19, "align": _cbyw4e_20, "font": _cbyw4e_21, "letter_space": _cbyw4e_22, "line_space": _cbyw4e_23, "space": _cbyw4e_24, "margin": _cbyw4e_25, "gap": _cbyw4e_26, "round": _cbyw4e_27, "border": _cbyw4e_28, "shadow": _cbyw4e_30, "text_shadow": _cbyw4e_31, "width": _cbyw4e_32, "height": _cbyw4e_33, "max_width": _cbyw4e_34, "min_width": _cbyw4e_35, "min_height": _cbyw4e_36, "max_height": _cbyw4e_37, "opacity": _cbyw4e_38, "hide": _cbyw4e_39, "display": _cbyw4e_40, "vertical": _cbyw4e_41, "nowrap": _cbyw4e_42, "spread": _cbyw4e_43, "middle": _cbyw4e_44, "wrap": _cbyw4e_45, "no_wrap": _cbyw4e_46, "cursor": _cbyw4e_47, "smooth": _cbyw4e_48, "transition": _cbyw4e_49, "animation": _cbyw4e_52, "grow": _cbyw4e_54, "turn": _cbyw4e_55, "lift": _cbyw4e_56, "blur": _cbyw4e_57, "position": _cbyw4e_58, "top": offset("top"), "bottom": offset("bottom"), "inset": _cbyw4e_59, "z": _cbyw4e_60, "overflow": _cbyw4e_61, "pointer": _cbyw4e_62, "content": _cbyw4e_63}
-    def _cbyw4e_64(d):
-        def _cbyw4e_65(v):
-            return (("padding-" + d) + ":") + len(v, SPACE)
-        P["space_" + d] = _cbyw4e_65
-        def _cbyw4e_66(v):
-            return (("margin-" + d) + ":") + len(v, SPACE)
-        P["margin_" + d] = _cbyw4e_66
-    ["top", "bottom", "left", "right"].forEach(_cbyw4e_64)
+        return "content:\"" + m[1].replace(regex(r"[<>]", "g"), "") + "\""
+    P = {"color": fn_v_2, "background": fn_v_3, "bg": fn_v_4, "size": fn_v_5, "bold": fn_v_6, "weight": fn_v_7, "italic": fn_v_8, "underline": fn_v_9, "strike": fn_2, "center": fn_3, "left": fn_4, "right": fn_5, "align": fn_v_10, "font": fn_v_11, "letter_space": fn_v_12, "line_space": fn_v_13, "space": fn_v_14, "margin": fn_v_15, "gap": fn_v_16, "round": fn_v_17, "border": fn_v_18, "shadow": fn_v_19, "text_shadow": fn_v_20, "width": fn_v_21, "height": fn_v_22, "max_width": fn_v_23, "min_width": fn_v_24, "min_height": fn_v_25, "max_height": fn_v_26, "opacity": fn_v_27, "hide": fn_6, "display": fn_v_28, "vertical": fn_v_29, "nowrap": fn_7, "spread": fn_8, "middle": fn_9, "wrap": fn_10, "no_wrap": fn_11, "cursor": fn_v_30, "smooth": fn_12, "transition": fn_v_31, "animation": fn_v_32, "grow": fn_v_33, "turn": fn_v_34, "lift": fn_v_35, "blur": fn_v_36, "position": fn_v_37, "top": offset("top"), "bottom": offset("bottom"), "inset": fn_v_38, "z": fn_v_39, "overflow": fn_v_40, "pointer": fn_v_41, "content": fn_v_42}
+    def each_d(d):
+        def fn_v_43(v):
+            return "padding-" + d + ":" + len(v, SPACE)
+        P["space_" + d] = fn_v_43
+        def fn_v_44(v):
+            return "margin-" + d + ":" + len(v, SPACE)
+        P["margin_" + d] = fn_v_44
+    ["top", "bottom", "left", "right"].forEach(each_d)
     # left and right are both a bare word (text-align) and an offset with a value
-    def _cbyw4e_67(v):
-        return "text-align:left" if (v == True) else ("left:" + len(v, {}))
-    P.left = _cbyw4e_67
-    def _cbyw4e_68(v):
-        return "text-align:right" if (v == True) else ("right:" + len(v, {}))
-    P.right = _cbyw4e_68
-    def _cbyw4e_69():
+    def fn_v_45(v):
+        return "text-align:left" if v == True else "left:" + len(v, {})
+    P.left = fn_v_45
+    def fn_v_46(v):
+        return "text-align:right" if v == True else "right:" + len(v, {})
+    P.right = fn_v_46
+    def fn_13():
         return "top:0;left:0;right:0;bottom:0"
-    P.fill = _cbyw4e_69
+    P.fill = fn_13
     NAMES = Object.keys(P)
     MEDIA = {"phone": "(max-width: 640px)", "tablet": "(max-width: 980px)", "wide": "(min-width: 1100px)", "dark": "(prefers-color-scheme: dark)", "light": "(prefers-color-scheme: light)"}
     PSEUDO = {"hover": ":hover", "focus": ":focus", "active": ":active", "disabled": ":disabled"}
@@ -429,13 +429,13 @@ def _cbyw4e_1(root):
     def near(w):
         best = None
         bd = 99
-        def _cbyw4e_70(n):
-            d = lev(w, n.replace(regex("_", "g"), " "))
+        def each_n(n):
+            d = lev(w, n.replace(regex(r"_", "g"), " "))
             if d < bd:
                 bd = d
                 best = n
-        NAMES.forEach(_cbyw4e_70)
-        return best.replace(regex("_", "g"), " ") if (bd <= 2) else None
+        NAMES.forEach(each_n)
+        return best.replace(regex(r"_", "g"), " ") if bd <= 2 else None
     def lev(a, b):
         m = []
         cfor var i = 0; i <= a.length; i += 1:
@@ -444,21 +444,21 @@ def _cbyw4e_1(root):
             m[0][j] = j
         cfor i = 1; i <= a.length; i += 1:
             cfor j = 1; j <= b.length; j += 1:
-                m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (0 if (a[i - 1] == b[j - 1]) else 1))
+                m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (0 if a[i - 1] == b[j - 1] else 1))
         return m[a.length][b.length]
     # "card heading" "button.big" ".note" "page" "nav" -> scoped selectors (without the .nw-site front)
     def selector(text, line, problems):
         out = []
-        def _cbyw4e_71(part):
-            toks = part.trim().split(regex("\\s+", "")).filter(Boolean)
+        def each_part(part):
+            toks = part.trim().split(regex(r"\s+", "")).filter(Boolean)
             css = []
             ok = True
             if not toks.length:
                 return
-            def _cbyw4e_72(t):
-                m = regex("^([a-z]*)((?:\\.[a-z0-9_-]+)*)$", "i").exec(t)
+            def each_t(t):
+                m = regex(r"^([a-z]*)((?:\.[a-z0-9_-]+)*)$", "i").exec(t)
                 if not m:
-                    problems.push(((("Line " + line) + ": \"") + t) + "\" is not something I can style")
+                    problems.push("Line " + line + ": \"" + t + "\" is not something I can style")
                     ok = False
                     return
                 base = m[1].toLowerCase()
@@ -479,111 +479,111 @@ def _cbyw4e_1(root):
                 elif COMPS.indexOf(base) >= 0:
                     s = ".c-" + base
                 else:
-                    problems.push(((((("Line " + line) + ": I do not know \"") + base) + "\". I can style page, header, nav, footer, content and ") + COMPS.join(", ")) + ", and your own .classes")
+                    problems.push("Line " + line + ": I do not know \"" + base + "\". I can style page, header, nav, footer, content and " + COMPS.join(", ") + ", and your own .classes")
                     ok = False
                     return
                 if cls:
-                    def _cbyw4e_73(x, n):
+                    def replace_x(x, n):
                         return ".u-" + n.toLowerCase()
-                    s += cls.replace(regex("\\.([a-z0-9_-]+)", "gi"), _cbyw4e_73)
+                    s += cls.replace(regex(r"\.([a-z0-9_-]+)", "gi"), replace_x)
                 css.push(s)
-            toks.forEach(_cbyw4e_72)
+            toks.forEach(each_t)
             if ok and css.length:
                 out.push(css.join(" "))
-        String(text).split(",").forEach(_cbyw4e_71)
+        String(text).split(",").forEach(each_part)
         return out
-    def _cbyw4e_74(s):
-        return ".nw-site.nw-site" if (s == ".nw-site") else (s if regex("^\\.nw-site(\\.|$)", "").test(s) else (".nw-site " + s))
-    front = _cbyw4e_74
+    def fn_s(s):
+        return ".nw-site.nw-site" if s == ".nw-site" else (s if regex(r"^\.nw-site(\.|$)", "").test(s) else ".nw-site " + s)
+    front = fn_s
     def Compiler(text):
         self = this
         self.problems = []
         self.vars = {}
         self.mixins = {}
         self.kf = ""
-        def _cbyw4e_75(line, msg):
-            self.problems.push((("Line " + line) + ": ") + msg)
-        self.add = _cbyw4e_75
-        def _cbyw4e_76(v, line):
-            def _cbyw4e_77(m, n):
+        def fn_line(line, msg):
+            self.problems.push("Line " + line + ": " + msg)
+        self.add = fn_line
+        def fn_v_47(v, line):
+            def replace_m(m, n):
                 if self.vars[n] != undefined:
                     return self.vars[n]
-                self.add(line, ((("There is no variable called $" + n) + ". Make one with \"$") + n) + ": value\" at the top")
+                self.add(line, "There is no variable called $" + n + ". Make one with \"$" + n + ": value\" at the top")
                 return m
-            return String(v).replace(regex("\\$([A-Za-z_][\\w-]*)", "g"), _cbyw4e_77)
-        self.sub = _cbyw4e_76
+            return String(v).replace(regex(r"\$([A-Za-z_][\w-]*)", "g"), replace_m)
+        self.sub = fn_v_47
         # "use name(a, b)" lines become the mixin's own lines, with the parts filled in
-        def _cbyw4e_78(kids, depth):
+        def fn_kids(kids, depth):
             out = []
             depth = depth or 0
-            def _cbyw4e_79(c):
-                um = c.key and regex("^use\\s+([\\w-]+)\\s*(?:\\((.*)\\))?\\s*$", "").exec(c.key if c.flag else (c.text or ""))
-                if ((not um) and c.text) and regex("^use\\s", "").test(c.text):
-                    um = regex("^use\\s+([\\w-]+)\\s*(?:\\((.*)\\))?\\s*$", "").exec(c.text)
+            def each_c(c):
+                um = c.key and regex(r"^use\s+([\w-]+)\s*(?:\((.*)\))?\s*$", "").exec(c.key if c.flag else c.text or "")
+                if not um and c.text and regex(r"^use\s", "").test(c.text):
+                    um = regex(r"^use\s+([\w-]+)\s*(?:\((.*)\))?\s*$", "").exec(c.text)
                 if not um:
                     out.push(c)
                     return
                 mx = self.mixins[um[1]]
                 if not mx:
-                    self.add(c.line, ((("There is no mixin called \"" + um[1]) + "\". Make one with \"mixin ") + um[1]) + "(...):\"")
+                    self.add(c.line, "There is no mixin called \"" + um[1] + "\". Make one with \"mixin " + um[1] + "(...):\"")
                     return
                 if depth > 6:
                     self.add(c.line, "Mixins use each other too deeply")
                     return
                 args = splitTop(um[2], ",") if um[2] else []
                 body = mx.body
-                def _cbyw4e_80(p, i):
-                    body = body.replace(new RegExp(("\\$" + p.replace(regex("[^\\w]", "g"), "")) + "(?![\\w-])", "g"), args[i] if (args[i] != undefined) else "")
-                mx.params.forEach(_cbyw4e_80)
+                def each_p(p, i):
+                    body = body.replace(new RegExp("\\$" + p.replace(regex(r"[^\w]", "g"), "") + "(?![\\w-])", "g"), args[i] if args[i] != undefined else "")
+                mx.params.forEach(each_p)
                 var made
                 try:
                     made = root.NWML.tree(body)
                 except Exception as e:
-                    self.add(c.line, (("The mixin \"" + um[1]) + "\" has a mistake: ") + e.message)
+                    self.add(c.line, "The mixin \"" + um[1] + "\" has a mistake: " + e.message)
                     return
-                def _cbyw4e_81(m):
+                def each_m(m):
                     shiftLines(m, c.line)
-                made.forEach(_cbyw4e_81)
-                def _cbyw4e_82(m):
+                made.forEach(each_m)
+                def each_m_2(m):
                     out.push(m)
-                self.expand(made, depth + 1).forEach(_cbyw4e_82)
-            kids.forEach(_cbyw4e_79)
+                self.expand(made, depth + 1).forEach(each_m_2)
+            kids.forEach(each_c)
             return out
-        self.expand = _cbyw4e_78
+        self.expand = fn_kids
         def shiftLines(n, line):
             n.line = line
-            def _cbyw4e_83(k):
+            def each_k(k):
                 shiftLines(k, line)
-            n.children.forEach(_cbyw4e_83)
-        def _cbyw4e_84(kids):
+            n.children.forEach(each_k)
+        def fn_kids_2(kids):
             out = []
-            def _cbyw4e_85(c):
+            def each_c_2(c):
                 if c.directive or c.dash:
                     return
                 rawKey = c.key or c.text
-                if ((not c.flag) and (c.valText == None)) and (not c.block):
+                if not c.flag and c.valText == None and not c.block:
                     return
                 # a nested block, read elsewhere
                 key = root.NWML.norm(rawKey)
-                v = True if c.flag else (root.NWML.blockText(c, True) if c.block else String("" if (c.valText == None) else c.valText).trim())
-                if ((key == "when") or PSEUDO[key]) or PSEUDOEL[key]:
+                v = True if c.flag else (root.NWML.blockText(c, True) if c.block else String("" if c.valText == None else c.valText).trim())
+                if key == "when" or PSEUDO[key] or PSEUDOEL[key]:
                     return
                 fn = P[key]
                 if not fn:
-                    var n = near(key.replace(regex("_", "g"), " "))
-                    self.add(c.line, (("I do not know the style \"" + rawKey) + "\"") + (((". Did you mean \"" + n) + "\"?") if n else ((". Styles I know: " + NAMES.slice(0, 14).join(", ").replace(regex("_", "g"), " ")) + ", and more")))
+                    var n = near(key.replace(regex(r"_", "g"), " "))
+                    self.add(c.line, "I do not know the style \"" + rawKey + "\"" + (". Did you mean \"" + n + "\"?" if n else ". Styles I know: " + NAMES.slice(0, 14).join(", ").replace(regex(r"_", "g"), " ") + ", and more"))
                     return
                 if v == "":
-                    self.add(c.line, ((("\"" + rawKey) + "\" needs a value, like \"") + rawKey) + ": big\"")
+                    self.add(c.line, "\"" + rawKey + "\" needs a value, like \"" + rawKey + ": big\"")
                     return
                 try:
-                    out.push(fn(True if (v == True) else self.sub(v, c.line)))
+                    out.push(fn(True if v == True else self.sub(v, c.line)))
                 except Exception as e:
                     self.add(c.line, e.message)
-            kids.forEach(_cbyw4e_85)
+            kids.forEach(each_c_2)
             return out
-        self.decls = _cbyw4e_84
-        def _cbyw4e_86(node, sels, depth):
+        self.decls = fn_kids_2
+        def fn_node(node, sels, depth):
             depth = depth or 0
             if depth > 8:
                 self.add(node.line, "Blocks are nested too deeply")
@@ -591,153 +591,153 @@ def _cbyw4e_1(root):
             kids = self.expand(node.children)
             css = ""
             d = self.decls(kids)
-            pseudoEl = ((depth > 0) and sels[0]) and regex("::(before|after)$", "").test(sels[0])
-            def _cbyw4e_87(k):
+            pseudoEl = depth > 0 and sels[0] and regex(r"::(before|after)$", "").test(sels[0])
+            def any_k(k):
                 return k.key == "content"
-            if pseudoEl and (not kids.some(_cbyw4e_87)):
+            if pseudoEl and not kids.some(any_k):
                 d.unshift("content:\"\"")
             if d.length:
-                css += ((sels.join(",") + "{") + d.join(";")) + "}\n"
-            def _cbyw4e_88(c):
-                if (((c.dash or c.directive) or c.flag) or (c.valText != None)) or c.block:
+                css += sels.join(",") + "{" + d.join(";") + "}\n"
+            def each_c_3(c):
+                if c.dash or c.directive or c.flag or c.valText != None or c.block:
                     return
-                var text = c.text.replace(regex(":$", ""), "").trim()
+                var text = c.text.replace(regex(r":$", ""), "").trim()
                 key = root.NWML.norm(text)
                 if PSEUDO[key]:
-                    def _cbyw4e_89(s):
+                    def map_s(s):
                         return s + PSEUDO[key]
-                    css += self.emit(c, sels.map(_cbyw4e_89), depth + 1)
+                    css += self.emit(c, sels.map(map_s), depth + 1)
                     return
                 if PSEUDOEL[key]:
-                    def _cbyw4e_90(s):
+                    def map_s_2(s):
                         return s + PSEUDOEL[key]
-                    css += self.emit(c, sels.map(_cbyw4e_90), depth + 1)
+                    css += self.emit(c, sels.map(map_s_2), depth + 1)
                     return
-                wm = regex("^when\\s+([a-z]+)$", "i").exec(text)
+                wm = regex(r"^when\s+([a-z]+)$", "i").exec(text)
                 if wm:
                     var q = MEDIA[wm[1].toLowerCase()]
                     if not q:
-                        self.add(c.line, ("I do not know \"when " + wm[1]) + "\". Try phone, tablet, wide, dark or light")
+                        self.add(c.line, "I do not know \"when " + wm[1] + "\". Try phone, tablet, wide, dark or light")
                         return
-                    css += ((("@media " + q) + "{\n") + self.emit(c, sels, depth + 1)) + "}\n"
+                    css += "@media " + q + "{\n" + self.emit(c, sels, depth + 1) + "}\n"
                     return
                 if text.charAt(0) == "&":
                     # &.big : the same element with one more class
                     var rest = text.slice(1)
-                    if not regex("^(\\.[a-z0-9_-]+)+$", "i").test(rest):
+                    if not regex(r"^(\.[a-z0-9_-]+)+$", "i").test(rest):
                         self.add(c.line, "\"&\" can be followed by a class, like &.big")
                         return
-                    def _cbyw4e_91(s):
-                        def _cbyw4e_92(x, n):
+                    def map_s_3(s):
+                        def replace_x_2(x, n):
                             return ".u-" + n.toLowerCase()
-                        return s + rest.replace(regex("\\.([a-z0-9_-]+)", "gi"), _cbyw4e_92)
-                    css += self.emit(c, sels.map(_cbyw4e_91), depth + 1)
+                        return s + rest.replace(regex(r"\.([a-z0-9_-]+)", "gi"), replace_x_2)
+                    css += self.emit(c, sels.map(map_s_3), depth + 1)
                     return
                 inner = selector(text, c.line, self.problems)
                 if not inner.length:
                     return
                 # a block inside a block means "inside it"
                 all = []
-                def _cbyw4e_93(s):
-                    def _cbyw4e_94(i):
-                        all.push((s + " ") + i.replace(regex("^\\.nw-site ", ""), ""))
-                    inner.forEach(_cbyw4e_94)
-                sels.forEach(_cbyw4e_93)
+                def each_s(s):
+                    def each_i(i):
+                        all.push(s + " " + i.replace(regex(r"^\.nw-site ", ""), ""))
+                    inner.forEach(each_i)
+                sels.forEach(each_s)
                 css += self.emit(c, all, depth + 1)
-            kids.forEach(_cbyw4e_88)
+            kids.forEach(each_c_3)
             return css
-        self.emit = _cbyw4e_86
-        def _cbyw4e_95():
+        self.emit = fn_node
+        def fn_14():
             var nodes
             try:
                 nodes = root.NWML.tree(text)
             except Exception as e:
-                return {"css": "", "problems": [(("Line " + e.line) + ": ") + e.message]}
+                return {"css": "", "problems": ["Line " + e.line + ": " + e.message]}
             # first the variables, mixins and keyframes
-            def _cbyw4e_96(n):
-                vm = regex("^\\$([A-Za-z_][\\w-]*)\\s*:\\s*(.*)$", "").exec(n.text)
+            def each_n_2(n):
+                vm = regex(r"^\$([A-Za-z_][\w-]*)\s*:\s*(.*)$", "").exec(n.text)
                 if vm:
                     if not vm[2]:
-                        self.add(n.line, ("\"$" + vm[1]) + "\" needs a value")
+                        self.add(n.line, "\"$" + vm[1] + "\" needs a value")
                     else:
-                        self.vars[vm[1]] = vm[2].replace(regex("\\s+#(\\s.*)?$", ""), "").trim()
+                        self.vars[vm[1]] = vm[2].replace(regex(r"\s+#(\s.*)?$", ""), "").trim()
                     n.done = True
                     return
-                mm = regex("^mixin\\s+([\\w-]+)\\s*(?:\\(([^)]*)\\))?\\s*:?$", "").exec(n.text)
+                mm = regex(r"^mixin\s+([\w-]+)\s*(?:\(([^)]*)\))?\s*:?$", "").exec(n.text)
                 if mm:
-                    def _cbyw4e_97(p):
-                        return p.trim().replace(regex("^\\$", ""), "")
-                    self.mixins[mm[1]] = {"params": mm[2].split(",").map(_cbyw4e_97).filter(Boolean) if mm[2] else [], "body": root.NWML.blockText({"rawLines": n.rawLines}, False)}
+                    def map_p_2(p):
+                        return p.trim().replace(regex(r"^\$", ""), "")
+                    self.mixins[mm[1]] = {"params": mm[2].split(",").map(map_p_2).filter(Boolean) if mm[2] else [], "body": root.NWML.blockText({"rawLines": n.rawLines}, False)}
                     n.done = True
-            nodes.forEach(_cbyw4e_96)
+            nodes.forEach(each_n_2)
             css = ""
-            def _cbyw4e_98(n):
+            def each_n_3(n):
                 if n.done:
                     return
                 if n.dash or n.directive:
                     self.add(n.line, "a style file is made of blocks like \"button:\" with styles indented under them")
                     return
-                km = regex("^keyframes\\s+([a-z][a-z0-9-]{0,30})\\s*:?$", "i").exec(n.text)
+                km = regex(r"^keyframes\s+([a-z][a-z0-9-]{0,30})\s*:?$", "i").exec(n.text)
                 if km:
                     var frames = ""
-                    def _cbyw4e_99(f):
-                        step = f.text.replace(regex(":$", ""), "").trim().toLowerCase()
-                        if not regex("^(from|to|[0-9]{1,3}%)$", "").test(step):
+                    def each_f(f):
+                        step = f.text.replace(regex(r":$", ""), "").trim().toLowerCase()
+                        if not regex(r"^(from|to|[0-9]{1,3}%)$", "").test(step):
                             self.add(f.line, "inside keyframes write from:, to: or a percent like 50%:")
                             return
                         d = self.decls(self.expand(f.children))
                         if d.length:
-                            frames += ((step + "{") + d.join(";")) + "}"
-                    n.children.forEach(_cbyw4e_99)
+                            frames += step + "{" + d.join(";") + "}"
+                    n.children.forEach(each_f)
                     if frames:
-                        css += ((("@keyframes nwk-" + km[1].toLowerCase()) + "{") + frames) + "}\n"
+                        css += "@keyframes nwk-" + km[1].toLowerCase() + "{" + frames + "}\n"
                     return
-                wm = regex("^when\\s+([a-z]+)\\s*:$", "i").exec(n.text)
+                wm = regex(r"^when\s+([a-z]+)\s*:$", "i").exec(n.text)
                 if wm:
                     var q = MEDIA[wm[1].toLowerCase()]
                     if not q:
-                        self.add(n.line, ("I do not know \"when " + wm[1]) + "\". Try phone, tablet, wide, dark or light")
+                        self.add(n.line, "I do not know \"when " + wm[1] + "\". Try phone, tablet, wide, dark or light")
                         return
                     var inner = ""
-                    def _cbyw4e_100(c):
-                        if ((c.valText != None) or c.flag) or c.dash:
-                            self.add(c.line, ("inside \"when " + wm[1]) + "\" write blocks like \"heading:\" with styles under them")
+                    def each_c_4(c):
+                        if c.valText != None or c.flag or c.dash:
+                            self.add(c.line, "inside \"when " + wm[1] + "\" write blocks like \"heading:\" with styles under them")
                             return
-                        sels = selector(c.text.replace(regex(":$", ""), ""), c.line, self.problems)
+                        sels = selector(c.text.replace(regex(r":$", ""), ""), c.line, self.problems)
                         if sels.length:
                             inner += self.emit(c, sels.map(front))
-                    n.children.forEach(_cbyw4e_100)
+                    n.children.forEach(each_c_4)
                     if inner:
-                        css += ((("@media " + q) + "{\n") + inner) + "}\n"
+                        css += "@media " + q + "{\n" + inner + "}\n"
                     return
-                if (n.valText != None) or n.flag:
-                    self.add(n.line, ("\"" + n.text) + "\" is outside a block. Write something like \"button:\" and put the style under it")
+                if n.valText != None or n.flag:
+                    self.add(n.line, "\"" + n.text + "\" is outside a block. Write something like \"button:\" and put the style under it")
                     return
-                sels2 = selector(n.text.replace(regex(":$", ""), ""), n.line, self.problems)
+                sels2 = selector(n.text.replace(regex(r":$", ""), ""), n.line, self.problems)
                 if sels2.length:
                     css += self.emit(n, sels2.map(front))
-            nodes.forEach(_cbyw4e_98)
+            nodes.forEach(each_n_3)
             return {"css": css, "problems": self.problems}
-        self.run = _cbyw4e_95
+        self.run = fn_14
     def compile(text):
         return new Compiler(text).run()
     # checked styles for one element: NWSS.inline({color: "red", size: "big"}) -> "color:red;font-size:22px"
     def inline(obj):
         out = []
         problems = []
-        def _cbyw4e_101(k):
+        def each_k_2(k):
             key = root.NWML.norm(k)
             fn = P[key]
             if not fn:
-                problems.push(("I do not know the style \"" + k) + "\"")
+                problems.push("I do not know the style \"" + k + "\"")
                 return
             try:
-                out.push(fn(True if (obj[k] == True) else String(obj[k])))
+                out.push(fn(True if obj[k] == True else String(obj[k])))
             except Exception as e:
                 problems.push(e.message)
-        Object.keys(obj or {}).forEach(_cbyw4e_101)
+        Object.keys(obj or {}).forEach(each_k_2)
         return {"css": out.join(";"), "problems": problems}
-    def _cbyw4e_102(n):
-        return n.replace(regex("_", "g"), " ")
-    root.NWSS = {"compile": compile, "inline": inline, "properties": NAMES.map(_cbyw4e_102)}
-_cbyw4e_1(window if ((typeof(window)) != "undefined") else globalThis)
+    def map_n(n):
+        return n.replace(regex(r"_", "g"), " ")
+    root.NWSS = {"compile": compile, "inline": inline, "properties": NAMES.map(map_n)}
+fn_root_yw4e(window if typeof(window) != "undefined" else globalThis)

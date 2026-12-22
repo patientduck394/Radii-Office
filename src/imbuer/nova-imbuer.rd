@@ -1,5 +1,5 @@
 # radix: js wrap
-js("\"use strict\"")
+use strict
 # ========================================================
 # IMBUER NOVA
 # A flat, soft layout for Imbuer: a left dock of the ribbon's tabs, a top bar, a floating format capsule,
@@ -9,8 +9,8 @@ js("\"use strict\"")
 # Icons: Vadivam first, then Gravity UI, then Lucide (nova-icons.js), then Imbuer's own icons.
 # Stored under localStorage key imbuer_layout = 'nova'.
 # ========================================================
-js("'use strict'")
-if ((typeof(runCmd)) != "function") or (not document.getElementById("ribbon")):
+use strict
+if typeof(runCmd) != "function" or not document.getElementById("ribbon"):
     return
 KEY = "imbuer_layout"
 PIN_KEY = "imbuer_nova_pin"
@@ -33,9 +33,9 @@ def el(tag, cls, html):
         n.innerHTML = html
     return n
 def esc(s):
-    def _cbusk2_1(c):
+    def replace_c(c):
         return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-    return String("" if (s == None) else s).replace(regex("[&<>\"]", "g"), _cbusk2_1)
+    return String("" if s == None else s).replace(regex(r'[&<>"]', "g"), replace_c)
 def get(k):
     try:
         return localStorage.getItem(k)
@@ -49,17 +49,17 @@ def put(k, v):
 # Nova is the default: only a person who picked Classic or Excel (that writes the key) keeps the ribbon
 def wantsNova():
     v = get(KEY)
-    return (v == "nova") or (v is null)
+    return v == "nova" or v is null
 # ---------- icons ----------
 def ic(name, cls):
     d = NI[name]
     if d:
         if d[0] == "g":
-            return ((("<svg class=\"nvi-ic nvi-g" + ((" " + cls) if cls else "")) + "\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\">") + d[1]) + "</svg>"
-        return ((("<svg class=\"nvi-ic" + ((" " + cls) if cls else "")) + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">") + d[1]) + "</svg>"
+            return "<svg class=\"nvi-ic nvi-g" + (" " + cls if cls else "") + "\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\">" + d[1] + "</svg>"
+        return "<svg class=\"nvi-ic" + (" " + cls if cls else "") + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + d[1] + "</svg>"
     try:
-        if (typeof(ico)) == "function":
-            return ico(name, "nvi-ic" + ((" " + cls) if cls else ""))
+        if typeof(ico) == "function":
+            return ico(name, "nvi-ic" + (" " + cls if cls else ""))
     except Exception as e:
         pass
     return ""
@@ -68,7 +68,7 @@ GLYPH = {"B": "bold", "I": "italic", "U": "underline", "ab": "strike", "A": "fon
 # ---------- reading the ribbon ----------
 def labelOf(btn):
     s = btn.querySelector(":scope > span")
-    return s.innerHTML.replace(regex("\\s*[▾]\\s*$", ""), "") if s else ""
+    return s.innerHTML.replace(regex(r"\s*[▾]\s*$", ""), "") if s else ""
 def iconOf(btn):
     i = btn.querySelector("svg[data-n]")
     # Imbuer's own icon keeps its name in data-n
@@ -79,29 +79,29 @@ def iconOf(btn):
         const t = g.textContent.trim()
         if GLYPH[t]:
             return ic(GLYPH[t])
-        return ("<b class=\"nvi-glyph\">" + esc(t)) + "</b>"
+        return "<b class=\"nvi-glyph\">" + esc(t) + "</b>"
     return ""
 def tile(btn, size):
     b = el("button", "nvi-t nvi-" + size)
     b.type = "button"
-    def _cbusk2_2(a):
+    def each_a(a):
         if btn.hasAttribute(a):
             b.setAttribute(a, btn.getAttribute(a))
-    ["data-cmd", "data-menu", "title"].forEach(_cbusk2_2)
-    lab = "" if (size == "ic") else labelOf(btn)
+    ["data-cmd", "data-menu", "title"].forEach(each_a)
+    lab = "" if size == "ic" else labelOf(btn)
     car = ""
-    if (btn.hasAttribute("data-menu") and (not btn.hasAttribute("data-cmd"))) and (size != "ic"):
-        car = ("<i class=\"nvi-car\">" + ic("chevDown")) + "</i>"
-    b.innerHTML = ((iconOf(btn) + ((("<span class=\"nvi-lab\">" + lab) + "</span>") if lab else "")) + car) + ("<i class=\"cbar nvi-cbar\"></i>" if btn.querySelector(".cbar") else "")
+    if btn.hasAttribute("data-menu") and not btn.hasAttribute("data-cmd") and size != "ic":
+        car = "<i class=\"nvi-car\">" + ic("chevDown") + "</i>"
+    b.innerHTML = iconOf(btn) + ("<span class=\"nvi-lab\">" + lab + "</span>" if lab else "") + car + ("<i class=\"cbar nvi-cbar\"></i>" if btn.querySelector(".cbar") else "")
     if btn.classList.contains("kd-btn"):
         b.classList.add("nvi-kd")
     const bar = btn.querySelector(".cbar")
     if bar:
-        def _cbusk2_3():
+        def push_fn():
             x = b.querySelector(".cbar")
-            if x and (bar.style.background != undefined):
+            if x and bar.style.background != undefined:
                 x.style.background = bar.style.background or bar.style.backgroundColor
-        cur.push(_cbusk2_3)
+        cur.push(push_fn)
     return b
 def sizeOf(btn):
     return "big" if btn.classList.contains("big") else ("sm" if btn.classList.contains("sm") else "ic")
@@ -129,36 +129,36 @@ def combo(c):
         a.setAttribute("data-menu", ar.getAttribute("data-menu"))
         wrap.appendChild(a)
     id = orig.id
-    def _cbusk2_4():
+    def on_focus():
         try:
             if isEditing():
                 commitEdit(0, 0)
         except Exception as e:
             pass
         inp.select()
-    inp.addEventListener("focus", _cbusk2_4)
-    def _cbusk2_5(e):
-        if (e.key == "Enter") and (id == "font-name"):
+    inp.addEventListener("focus", on_focus)
+    def on_keydown(e):
+        if e.key == "Enter" and id == "font-name":
             e.preventDefault()
             const v = inp.value.trim()
-            def _cbusk2_6(f):
+            def find_f(f):
                 return f[0].toLowerCase() == v.toLowerCase()
-            const hit = FONT_LIST.find(_cbusk2_6)
-            setFont(hit[1] if hit else ((("'" + v.replace(regex("'", "g"), "")) + "', sans-serif") if v else ""))
+            const hit = FONT_LIST.find(find_f)
+            setFont(hit[1] if hit else ("'" + v.replace(regex(r"'", "g"), "") + "', sans-serif" if v else ""))
             focusGrid()
-        elif (e.key == "Enter") and (id == "font-size"):
+        elif e.key == "Enter" and id == "font-size":
             e.preventDefault()
             setFontSize(inp.value)
             focusGrid()
         elif e.key == "Escape":
             sync(True)
             focusGrid()
-    inp.addEventListener("keydown", _cbusk2_5)
-    def _cbusk2_7():
+    inp.addEventListener("keydown", on_keydown)
+    def push_fn_2():
         if document.activeElement != inp:
             inp.value = orig.value
             inp.style.fontFamily = orig.style.fontFamily
-    cur.push(_cbusk2_7)
+    cur.push(push_fn_2)
     return wrap
 def check(lab):
     cb = lab.querySelector("input[data-pref]")
@@ -166,24 +166,24 @@ def check(lab):
     l = el("label", "nvi-check")
     box = el("input")
     box.type = "checkbox"
-    def _cbusk2_8():
+    def on_change():
         togglePref(key)
         sync(True)
-    box.addEventListener("change", _cbusk2_8)
+    box.addEventListener("change", on_change)
     l.appendChild(box)
     l.appendChild(el("span", "nvi-sw"))
     t = lab.querySelector("span, em")
     l.appendChild(el("span", "nvi-cl", t.innerHTML if t else lab.textContent.trim()))
     l.title = lab.title or ""
-    def _cbusk2_9():
-        box.checked = not (not prefs[key])
-    cur.push(_cbusk2_9)
+    def push_fn_3():
+        box.checked = not not prefs[key]
+    cur.push(push_fn_3)
     return l
 # walk one ribbon container and rebuild it as tiles, keeping its rows and stacks
 def convert(src, into):
     convertNodes(src.children, into)
 def convertNodes(list, into):
-    def _cbusk2_10(n):
+    def call_fn_n(n):
         if n.classList.contains("rsep"):
             into.appendChild(el("i", "nvi-sep"))
             return
@@ -209,22 +209,22 @@ def convertNodes(list, into):
         if n.classList.contains("rcheck"):
             into.appendChild(check(n))
             return
-        if (n.classList.contains("row") or n.classList.contains("stack")) or n.classList.contains("rg-body"):
+        if n.classList.contains("row") or n.classList.contains("stack") or n.classList.contains("rg-body"):
             const d = el("div", "nvi-" + ("row" if n.classList.contains("row") else ("stack" if n.classList.contains("stack") else ("cols" if n.classList.contains("col") else "body"))))
             convert(n, d)
             into.appendChild(d)
             return
-        if ((n.tagName == "BUTTON") or (n.tagName == "LABEL")) or (n.tagName == "INPUT"):
+        if n.tagName == "BUTTON" or n.tagName == "LABEL" or n.tagName == "INPUT":
             into.appendChild(n.cloneNode(True))
             return
         const d = el("div", "nvi-body")
         convert(n, d)
         into.appendChild(d)
-    Array.prototype.forEach.call(list, _cbusk2_10)
+    Array.prototype.forEach.call(list, call_fn_n)
 # ---------- the tabs: name, icon ----------
 TABS = [{"id": "home", "name": "Home", "icon": "home"}, {"id": "insert", "name": "Insert", "icon": "plus"}, {"id": "formulas", "name": "Formulae", "icon": "calc"}, {"id": "data", "name": "Data", "icon": "sortFilter"}, {"id": "view", "name": "View", "icon": "eye"}, {"id": "help", "name": "Help", "icon": "help"}]
 def tabLabel(id):
-    t = document.querySelector(("#ribbon-tabs [data-tab=\"" + id) + "\"]")
+    t = document.querySelector("#ribbon-tabs [data-tab=\"" + id + "\"]")
     return t.textContent.trim() if t else id
 # ---------- building ----------
 let dock
@@ -235,7 +235,7 @@ let panelBody
 let panelTitle
 let pinBtn
 def dockBtn(icon, label, title):
-    b = el("button", "nvi-d", ((ic(icon) + "<span>") + esc(label)) + "</span>")
+    b = el("button", "nvi-d", ic(icon) + "<span>" + esc(label) + "</span>")
     b.type = "button"
     b.title = title or label
     return b
@@ -243,61 +243,61 @@ def build():
     if built:
         return
     built = True
-    js(r"""document.body.appendChild(dock = el('nav', 'nvi nvi-dock'));""")
+    document.body.appendChild((dock := el("nav", "nvi nvi-dock")))
     dock.id = "nvi-dock"
     dock.setAttribute("aria-label", "Imbuer tabs")
     logo = el("button", "nvi-logo", "<img src=\"favicon-96.png\" alt=\"\">")
     logo.type = "button"
     logo.title = "Imbuer home"
-    def _cbusk2_11():
+    def on_click():
         try:
             openBackstage("home")
         except Exception as e:
             pass
-    logo.addEventListener("click", _cbusk2_11)
+    logo.addEventListener("click", on_click)
     dock.appendChild(logo)
     main = el("div", "nvi-dock-main")
     dock.appendChild(main)
-    def _cbusk2_12(t):
+    def each_t(t):
         b = dockBtn(t.icon, tabLabel(t.id), tabLabel(t.id))
         b.dataset.nvt = t.id
-        def _cbusk2_13():
+        def on_click_2():
             toggleTab(t.id)
-        b.addEventListener("click", _cbusk2_13)
+        b.addEventListener("click", on_click_2)
         main.appendChild(b)
-    TABS.forEach(_cbusk2_12)
+    TABS.forEach(each_t)
     end = el("div", "nvi-dock-end")
     dock.appendChild(end)
     file = dockBtn("file", "File", "File: new, open, save and export")
     file.classList.add("nvi-file")
-    def _cbusk2_14():
+    def on_click_3():
         closePanel()
         try:
             openBackstage("home")
         except Exception as e:
             pass
-    file.addEventListener("click", _cbusk2_14)
+    file.addEventListener("click", on_click_3)
     lay = dockBtn("layout", "Layout", "Switch layout")
     lay.setAttribute("data-menu", "layout")
     lay.classList.add("nvi-slate")
     theme = dockBtn("moon", "Theme", "Light or dark")
-    def _cbusk2_15():
+    def on_click_4():
         togglePref("dark")
         paintTheme()
-    theme.addEventListener("click", _cbusk2_15)
+    theme.addEventListener("click", on_click_4)
     theme.classList.add("nvi-theme")
     more = dockBtn("gear", "More", "Settings")
     more.setAttribute("data-cmd", "settings")
     more.classList.add("nvi-slate")
-    def _cbusk2_16(b):
+    def each_b(b):
         end.appendChild(b)
-    [file, lay, theme, more].forEach(_cbusk2_16)
+    [file, lay, theme, more].forEach(each_b)
     # the top bar: Imbuer's own name box, saved chip, search and share buttons move in while Nova is on
-    js(r"""document.body.appendChild(bar = el('header', 'nvi nvi-bar'));""")
+    document.body.appendChild((bar := el("header", "nvi nvi-bar")))
     bar.id = "nvi-bar"
     bar.innerHTML = "<div class=\"nvi-bar-l\"></div><div class=\"nvi-bar-m\"></div><div class=\"nvi-bar-r\"></div>"
     # the flyout panel
-    js(r"""document.body.appendChild(panel = el('aside', 'nvi nvi-panel'));""")
+    document.body.appendChild((panel := el("aside", "nvi nvi-panel")))
     panel.id = "nvi-panel"
     panel.hidden = True
     panel.innerHTML = "<div class=\"nvi-panel-h\"><b class=\"nvi-panel-t\"></b><span class=\"nvi-grow\"></span><button type=\"button\" class=\"nvi-t nvi-ic nvi-pin\" title=\"Keep this panel open\"></button><button type=\"button\" class=\"nvi-t nvi-ic nvi-x\" title=\"Close (Esc)\"></button></div><div class=\"nvi-panel-b\"></div>"
@@ -306,35 +306,35 @@ def build():
     pinBtn = panel.querySelector(".nvi-pin")
     pinBtn.innerHTML = ic("pin")
     panel.querySelector(".nvi-x").innerHTML = ic("close")
-    def _cbusk2_17():
+    def on_click_5():
         setPinned(not pinned)
-    pinBtn.addEventListener("click", _cbusk2_17)
-    def _cbusk2_18():
+    pinBtn.addEventListener("click", on_click_5)
+    def on_click_6():
         setPinned(False)
         closePanel()
-    panel.querySelector(".nvi-x").addEventListener("click", _cbusk2_18)
+    panel.querySelector(".nvi-x").addEventListener("click", on_click_6)
     # running a command from the panel closes it, unless it is pinned (or Shift is held)
-    def _cbusk2_19(e):
+    def on_click_7(e):
         t = e.target.closest("[data-cmd]")
-        if (t and (not pinned)) and (not e.shiftKey):
+        if t and not pinned and not e.shiftKey:
             setTimeout(closePanel, 0)
-    panel.addEventListener("click", _cbusk2_19)
-    def _cbusk2_20(e):
+    panel.addEventListener("click", on_click_7)
+    def on_mousedown(e):
         if not e.target.closest("input, select, textarea"):
             e.preventDefault()
-    panel.addEventListener("mousedown", _cbusk2_20)
+    panel.addEventListener("mousedown", on_mousedown)
     buildCapsule()
-    def _cbusk2_21(e):
-        if ((not on) or pinned) or (not openTab):
+    def on_mousedown_2(e):
+        if not on or pinned or not openTab:
             return
         if e.target.closest("#nvi-panel, #nvi-dock, .menu, .dlg, #backstage"):
             return
         closePanel()
-    document.addEventListener("mousedown", _cbusk2_21, True)
-    def _cbusk2_22(e):
-        if ((on and (e.key == "Escape")) and openTab) and (not document.querySelector(".menu.pop")):
+    document.addEventListener("mousedown", on_mousedown_2, True)
+    def on_keydown_2(e):
+        if on and e.key == "Escape" and openTab and not document.querySelector(".menu.pop"):
             closePanel()
-    document.addEventListener("keydown", _cbusk2_22)
+    document.addEventListener("keydown", on_keydown_2)
 # the floating format capsule
 def buildCapsule():
     cur = capSync
@@ -344,21 +344,17 @@ def buildCapsule():
     cap.appendChild(inn)
     document.body.appendChild(cap)
     src = document.querySelector("#ribbon [data-panel=\"home\"]")
-    def _cbusk2_23(sel):
+    def find(sel):
         return src and src.querySelector(sel)
-    find = _cbusk2_23
-    def _cbusk2_24(n):
+    def add(n):
         inn.appendChild(n)
-    add = _cbusk2_24
-    def _cbusk2_25():
+    def sep():
         add(el("i", "nvi-sep"))
-    sep = _cbusk2_25
-    def _cbusk2_26(cmd):
-        b = find(("[data-cmd=\"" + cmd) + "\"]")
+    def cmdBtn(cmd):
+        b = find("[data-cmd=\"" + cmd + "\"]")
         return tile(b, "ic") if b else None
-    cmdBtn = _cbusk2_26
-    def _cbusk2_27(cmd):
-        b = find(("[data-cmd=\"" + cmd) + "\"]")
+    def splitBtn(cmd):
+        b = find("[data-cmd=\"" + cmd + "\"]")
         if not b:
             return None
         sp = b.closest(".split")
@@ -368,11 +364,9 @@ def buildCapsule():
         if ar:
             w.appendChild(arrow(ar))
         return w
-    splitBtn = _cbusk2_27
-    def _cbusk2_28(n):
+    def put2(n):
         if n:
             add(n)
-    put2 = _cbusk2_28
     fc = find("#font-combo")
     sc = find("#size-combo")
     if fc:
@@ -382,31 +376,31 @@ def buildCapsule():
     put2(cmdBtn("shrinkFont"))
     put2(cmdBtn("growFont"))
     sep()
-    def _cbusk2_29(c):
+    def each_c(c):
         put2(cmdBtn(c))
-    ["bold", "italic", "underline", "strike"].forEach(_cbusk2_29)
+    ["bold", "italic", "underline", "strike"].forEach(each_c)
     sep()
     put2(splitBtn("borderBottom"))
     put2(splitBtn("fillColor"))
     put2(splitBtn("fontColor"))
     sep()
-    def _cbusk2_30(c):
+    def each_c_2(c):
         put2(cmdBtn(c))
-    ["alignLeft", "alignCenter", "alignRight", "wrap"].forEach(_cbusk2_30)
+    ["alignLeft", "alignCenter", "alignRight", "wrap"].forEach(each_c_2)
     sep()
-    def _cbusk2_31(c):
+    def each_c_3(c):
         put2(cmdBtn(c))
-    ["fmtCurrency", "fmtPercent", "fmtComma", "decLess", "decMore"].forEach(_cbusk2_31)
+    ["fmtCurrency", "fmtPercent", "fmtComma", "decLess", "decMore"].forEach(each_c_3)
     sep()
     put2(cmdBtn("keydownCells"))
     # the wrap button shows an icon only in the capsule
-    def _cbusk2_32(b):
+    def each_b_2(b):
         b.classList.remove("nvi-sm")
         b.classList.add("nvi-ic")
         l = b.querySelector(".nvi-lab")
         if l:
             l.remove()
-    inn.querySelectorAll(".nvi-sm").forEach(_cbusk2_32)
+    inn.querySelectorAll(".nvi-sm").forEach(each_b_2)
 # the flyout
 def toggleTab(id):
     if openTab == id:
@@ -419,14 +413,14 @@ def openPanel(id):
     panelBody.innerHTML = ""
     panelSync.length = 0
     cur = panelSync
-    src = document.querySelector(("#ribbon .rpanel[data-panel=\"" + id) + "\"]")
+    src = document.querySelector("#ribbon .rpanel[data-panel=\"" + id + "\"]")
     if src:
-        def _cbusk2_33(g):
+        def call_fn_g(g):
             card = el("section", "nvi-card")
             label = g.querySelector(".rg-label")
             card.appendChild(el("h4", "nvi-card-h", esc(label.textContent) if label else ""))
             body = el("div", "nvi-card-b")
-            def _cbusk2_34(c):
+            def call_fn_c(c):
                 if c.classList.contains("rg-label"):
                     return
                 if c.classList.contains("rg-body"):
@@ -435,17 +429,17 @@ def openPanel(id):
                     body.appendChild(d)
                 else:
                     convertNodes([c], body)
-            Array.prototype.forEach.call(g.children, _cbusk2_34)
+            Array.prototype.forEach.call(g.children, call_fn_c)
             card.appendChild(body)
             panelBody.appendChild(card)
-        Array.prototype.forEach.call(src.querySelectorAll(":scope > .rgroup"), _cbusk2_33)
+        Array.prototype.forEach.call(src.querySelectorAll(":scope > .rgroup"), call_fn_g)
     cur = capSync
     panelBody.scrollTop = 0
     panelTitle.textContent = tabLabel(id)
     panel.hidden = False
-    def _cbusk2_35(b):
+    def each_b_3(b):
         b.classList.toggle("on", b.dataset.nvt == id)
-    dock.querySelectorAll(".nvi-d[data-nvt]").forEach(_cbusk2_35)
+    dock.querySelectorAll(".nvi-d[data-nvt]").forEach(each_b_3)
     document.body.classList.add("nvi-panel-open")
     sync(True)
     if pinned:
@@ -455,45 +449,45 @@ def closePanel():
         return
     openTab = None
     panel.hidden = True
-    def _cbusk2_36(b):
+    def each_b_4(b):
         b.classList.remove("on")
-    dock.querySelectorAll(".nvi-d[data-nvt]").forEach(_cbusk2_36)
+    dock.querySelectorAll(".nvi-d[data-nvt]").forEach(each_b_4)
     document.body.classList.remove("nvi-panel-open")
     shift()
 def setPinned(v):
-    pinned = not (not v)
+    pinned = not not v
     put(PIN_KEY, "1" if pinned else "0")
     pinBtn.classList.toggle("on", pinned)
     document.body.classList.toggle("nvi-pinned", pinned)
     shift()
 # a pinned panel pushes the sheet over instead of covering it
 def shift():
-    def _cbusk2_37():
+    def later_2():
         try:
             afterLayoutShift(0)
         except Exception as e:
             window.dispatchEvent(new Event("resize"))
-    setTimeout(_cbusk2_37, 260)
+    setTimeout(later_2, 260)
 # ---------- keeping the controls in step with the sheet ----------
 timer = 0
 def sync():
     if not on:
         return
-    def _cbusk2_38(f):
+    def each_f(f):
         try:
             f()
         except Exception as e:
             pass
-    capSync.concat(panelSync).forEach(_cbusk2_38)
+    capSync.concat(panelSync).forEach(each_f)
     ss = document.querySelector("#save-state")
-    document.body.classList.toggle("nvi-saving", (not (not ss)) and regex("Saving", "").test(ss.textContent))
+    document.body.classList.toggle("nvi-saving", not not ss and regex(r"Saving", "").test(ss.textContent))
 def paintTheme():
     t = dock and dock.querySelector(".nvi-theme")
     if t:
         t.innerHTML = ic("sun" if document.body.classList.contains("dark") else "moon") + "<span>Theme</span>"
 # ---------- moving Imbuer's own parts into the bar ----------
 def moveIn(node, to, before):
-    if (not node) or node.dataset.nviMoved:
+    if not node or node.dataset.nviMoved:
         return
     moved.push([node, node.parentNode, node.nextSibling])
     node.dataset.nviMoved = "1"
@@ -505,28 +499,28 @@ def fillBar():
     l = bar.querySelector(".nvi-bar-l")
     m = bar.querySelector(".nvi-bar-m")
     r = bar.querySelector(".nvi-bar-r")
-    def _cbusk2_39(c):
-        if l.querySelector(("[data-cmd=\"" + c) + "\"]"):
+    def each_c_4(c):
+        if l.querySelector("[data-cmd=\"" + c + "\"]"):
             return
-        src = document.querySelector(("#titlebar [data-cmd=\"" + c) + "\"]")
+        src = document.querySelector("#titlebar [data-cmd=\"" + c + "\"]")
         b = el("button", "nvi-t nvi-ic nvi-qat", ic(c))
         b.type = "button"
         b.setAttribute("data-cmd", c)
         b.title = src.title if src else c
         l.appendChild(b)
-    ["undo", "redo", "save"].forEach(_cbusk2_39)
+    ["undo", "redo", "save"].forEach(each_c_4)
     moveIn(document.querySelector("#titlebar .tb-title"), l)
     moveIn(document.querySelector("#titlebar .cmd-search"), m)
-    def _cbusk2_40(n):
+    def each_n(n):
         if n.matches("[data-cmd=\"settings\"]") or n.classList.contains("cmd-search"):
             return
         moveIn(n, r)
-    document.querySelectorAll("#titlebar .tb-right > *").forEach(_cbusk2_40)
+    document.querySelectorAll("#titlebar .tb-right > *").forEach(each_n)
 def putBack():
     while moved.length:
         const m = moved.pop()
         try:
-            if m[2] and (m[2].parentNode == m[1]):
+            if m[2] and m[2].parentNode == m[1]:
                 m[1].insertBefore(m[0], m[2])
             else:
                 m[1].appendChild(m[0])
@@ -548,11 +542,11 @@ def enter():
     fillBar()
     # a Share button (or anything else) that Imbuer adds to the title bar later follows into Nova
     tr = document.querySelector("#titlebar .tb-right")
-    if tr and (not share):
-        def _cbusk2_41():
+    if tr and not share:
+        def fn():
             if on:
                 fillBar()
-        share = new MutationObserver(_cbusk2_41)
+        share = new MutationObserver(fn)
         share.observe(tr, {"childList": True})
     paintTheme()
     setPinned(get(PIN_KEY) == "1")
@@ -589,11 +583,11 @@ def setNova(v):
     syncCards()
 # ---------- the three-way layout switch ----------
 origSetLayout = window.setLayout
-def _cbusk2_42(l):
+def fn_l(l):
     if on:
         setNova(False)
         if prefs.layout == l:
-            toast("Imbuer Classic layout: glass, gel and orbs!" if (l == "classic") else "Excel layout: clean and familiar!")
+            toast("Imbuer Classic layout: glass, gel and orbs!" if l == "classic" else "Excel layout: clean and familiar!")
             try:
                 syncLayoutCards()
             except Exception as e:
@@ -602,88 +596,88 @@ def _cbusk2_42(l):
     else:
         put(KEY, "excel")
     origSetLayout(l)
-window.setLayout = _cbusk2_42
+window.setLayout = fn_l
 origSync = window.syncLayoutCards
-def _cbusk2_43():
+def fn_2():
     origSync()
     syncCards()
-window.syncLayoutCards = _cbusk2_43
+window.syncLayoutCards = fn_2
 def syncCards():
-    def _cbusk2_44(b):
-        b.classList.toggle("on", (b.dataset.layout == "nova") if on else ((b.dataset.layout != "nova") and b.classList.contains("on")))
-    document.querySelectorAll("[data-layout]").forEach(_cbusk2_44)
-def _cbusk2_45():
+    def each_b_5(b):
+        b.classList.toggle("on", b.dataset.layout == "nova" if on else b.dataset.layout != "nova" and b.classList.contains("on"))
+    document.querySelectorAll("[data-layout]").forEach(each_b_5)
+def fn_3():
     if on:
         toast("Already in Nova!")
         return
     setNova(True)
     toast("Nova layout: flat, soft and floating!")
-registerCommands({"layoutNova": {"label": "Layout: Nova", "icon": "layout", "run": _cbusk2_45}})
+registerCommands({"layoutNova": {"label": "Layout: Nova", "icon": "layout", "run": fn_3}})
 # the View tab's Layout menu and the Settings page both list Nova
 origMenu = MENUS.layout
 if origMenu:
-    def _cbusk2_46(a):
+    def fn_a(a):
         items = origMenu(a)
         if Array.isArray(items):
-            def _cbusk2_47(it):
+            def each_it(it):
                 if it and on:
                     it.checked = False
-            items.forEach(_cbusk2_47)
-            def _cbusk2_48():
+            items.forEach(each_it)
+            def fn_4():
                 if not on:
                     setNova(True)
                     toast("Nova layout: flat, soft and floating!")
-            const nv = {"label": "Nova", "icon": "layout", "checked": on, "run": _cbusk2_48}
+            const nv = {"label": "Nova", "icon": "layout", "checked": on, "run": fn_4}
             let at = -1
-            def _cbusk2_49(it, i):
-                if it and regex("Classic", "").test(it.label or ""):
+            def each_it_2(it, i):
+                if it and regex(r"Classic", "").test(it.label or ""):
                     at = i
-            items.forEach(_cbusk2_49)
+            items.forEach(each_it_2)
             if at >= 0:
                 items.splice(at + 1, 0, nv)
             else:
                 items.push(nv)
         return items
-    MENUS.layout = _cbusk2_46
+    MENUS.layout = fn_a
 def novaCard():
     b = el("button", "lay-card" + (" on" if on else ""))
     b.setAttribute("data-layout", "nova")
     b.type = "button"
     b.innerHTML = "<div class=\"lay-thumb lay-nova\"><i class=\"nt-dock\"></i><i class=\"nt-bar\"></i><i class=\"nt-cap\"></i><i class=\"nt-grid\"></i></div><b>Nova</b><span>Flat, soft tiles: a dock, a floating format capsule and a flyout of tools!</span>"
-    def _cbusk2_50(e):
+    def on_click_8(e):
         e.stopImmediatePropagation()
         if not on:
             setNova(True)
             toast("Nova layout: flat, soft and floating!")
-    b.addEventListener("click", _cbusk2_50)
+    b.addEventListener("click", on_click_8)
     return b
 bs = document.getElementById("bs-body")
 if bs:
-    def _cbusk2_51():
+    def fn_5():
         cards = bs.querySelector(".lay-cards")
-        if cards and (not cards.querySelector("[data-layout=\"nova\"]")):
+        if cards and not cards.querySelector("[data-layout=\"nova\"]"):
             cards.appendChild(novaCard())
             syncCards()
-    new MutationObserver(_cbusk2_51).observe(bs, {"childList": True})
+    new MutationObserver(fn_5).observe(bs, {"childList": True})
 # phones keep the ribbon; a window that grows wide enough can use Nova again
-def _cbusk2_52():
+def on_resize():
     want = wantsNova()
-    if on and (window.innerWidth < 720):
+    if on and window.innerWidth < 720:
         leave()
-    elif ((not on) and want) and (window.innerWidth >= 720):
+    elif not on and want and window.innerWidth >= 720:
         enter()
-window.addEventListener("resize", _cbusk2_52)
-def _cbusk2_53():
+window.addEventListener("resize", on_resize)
+def fn_6():
     return on
-window.ImbuerNova = {"on": _cbusk2_53, "set": setNova, "open": openPanel, "close": closePanel}
+window.ImbuerNova = {"on": fn_6, "set": setNova, "open": openPanel, "close": closePanel}
 if wantsNova():
     # after Imbuer's own start-up (it builds the grid on load)
-    def _cbusk2_54():
+    def fn_7():
         enter()
-    const go = _cbusk2_54
+    const go = fn_7
     if document.readyState == "complete":
         setTimeout(go, 0)
     else:
-        def _cbusk2_55():
+        def on_load():
             setTimeout(go, 0)
-        window.addEventListener("load", _cbusk2_55)
+        window.addEventListener("load", on_load)

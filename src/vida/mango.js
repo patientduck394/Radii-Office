@@ -6,22 +6,22 @@
   A = window.VidaApp;
   $ = (id) => document.getElementById(id);
   local_ = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  okOrigin = (o) => (((o === "https://mango.radii-office.com")) || ((local_ && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(o))));
-  MANGO = ((local_ && localStorage.getItem("vida_mango_origin"))) ? localStorage.getItem("vida_mango_origin") : "https://mango.radii-office.com";
+  okOrigin = (o) => ((o === "https://mango.radii-office.com") || (local_ && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(o)));
+  MANGO = (local_ && localStorage.getItem("vida_mango_origin")) ? localStorage.getItem("vida_mango_origin") : "https://mango.radii-office.com";
   q = new URLSearchParams(location.search);
   mode = q.get("mango");
   from_ = q.get("from");
   M = {linked: false, origin: null};
-  if (((((mode && window.opener)) && from_)) && okOrigin(from_)) {
+  if (((mode && window.opener) && from_) && okOrigin(from_)) {
     M.linked = true;
     M.origin = from_;
   }
   window.VidaMango = M;
   esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
-  pack = (d) => ({type: "vida-video", file: new File([d.blob], (((((d.name || "My video")).replace(/[^\w .-]+/g, "") + ".")) + d.ext), {type: d.blob.type}), name: d.name, duration: d.duration, w: d.w, h: d.h, thumb: d.thumb});
-  if (((((((mode === "render")) && ((window.parent !== window)))) && from_)) && okOrigin(from_)) {
+  pack = (d) => ({type: "vida-video", file: new File([d.blob], ((((d.name || "My video")).replace(/[^\w .-]+/g, "") + ".") + d.ext), {type: d.blob.type}), name: d.name, duration: d.duration, w: d.w, h: d.h, thumb: d.thumb});
+  if ((((mode === "render") && (window.parent !== window)) && from_) && okOrigin(from_)) {
     const tell = (d) => window.parent.postMessage(d, from_);
-    const _cbu421_1 = async () => {
+    async function on_load() {
       try {
         const H = window.VidaHub;
         const id = q.get("id");
@@ -30,14 +30,14 @@
         }
         H.id = null;
         H.quiet = true;
-        const _cbu421_2 = async () => {
-        };
-        H.keepCurrent = _cbu421_2;
-        if (!((await H.open(id)))) {
+        async function fn() {
+        }
+        H.keepCurrent = fn;
+        if (!(await H.open(id))) {
           throw new Error("missing");
         }
         H.id = null;
-        if (!((V.endTime() > 0))) {
+        if (!(V.endTime() > 0)) {
           throw new Error("empty");
         }
         await new Promise((r) => setTimeout(r, 1200));
@@ -50,44 +50,44 @@
       } catch (__e1) {
         {
           const e = __e1;
-          tell({type: "vida-failed", why: String((((e && e.message)) || e))});
+          tell({type: "vida-failed", why: String(((e && e.message) || e))});
         }
       }
-    };
-    window.addEventListener("load", _cbu421_1);
+    }
+    window.addEventListener("load", on_load);
     return;
   }
-  if (((((((mode === "lite")) && ((window.parent !== window)))) && from_)) && okOrigin(from_)) {
+  if ((((mode === "lite") && (window.parent !== window)) && from_) && okOrigin(from_)) {
     const tell = (d) => window.parent.postMessage(d, from_);
     let songs = [];
     let wanted = null;
     let loaded = false;
     let untouched = null;
     let fresh = false;
-    const _cbu421_3 = () => {
+    function fn_2() {
       let P, used, cam, tidy;
       P = V.proj;
       used = [...new Set(P.clips.map((c) => c.track))].sort((a, b) => (a - b));
       cam = P.camera;
-      tidy = (k, v) => (((((((((((((k[0] === "_")) || ((k === "id")))) || ((k === "name")))) || ((k === "film")))) || ((((((((((((k === "crop")) && v)) && ((!v.l)))) && ((!v.t)))) && ((!v.r)))) && ((!v.b)))))) || ((((((k === "kf")) && v)) && ((!Object.keys(v).length)))))) ? undefined : ((((((k === "crop")) && ((!v)))) ? undefined : v)));
-      const _cbu421_4 = (c) => {
+      tidy = (k, v) => (((((((k[0] === "_") || (k === "id")) || (k === "name")) || (k === "film")) || ((((((k === "crop") && v) && (!v.l)) && (!v.t)) && (!v.r)) && (!v.b))) || (((k === "kf") && v) && (!Object.keys(v).length))) ? undefined : ((((k === "crop") && (!v)) ? undefined : v)));
+      function map_c(c) {
         let t;
         t = P.tracks[c.track] || {};
-        return JSON.stringify(Object.assign({}, c, {track: used.indexOf(c.track), off: (!((!t.hidden))), quiet: (!((!t.muted)))}), tidy);
-      };
-      return JSON.stringify([P.w, P.h, P.bg, (!((!((P.watermark && P.watermark.on))))), (((((cam && ((cam.on !== false)))) && ((((Object.keys((cam.kf || {})).length || Object.keys((cam.p || {})).length)) || ((cam.layers || [])).length)))) ? [cam.kf, cam.p, cam.layers] : 0), P.clips.map(_cbu421_4).sort()]);
-    };
-    const shape = _cbu421_3;
-    const same = () => (fresh ? ((!V.proj.clips.length)) : ((((untouched !== null)) && ((shape() === untouched)))));
+        return JSON.stringify(Object.assign({}, c, {track: used.indexOf(c.track), off: (!(!t.hidden)), quiet: (!(!t.muted))}), tidy);
+      }
+      return JSON.stringify([P.w, P.h, P.bg, (!(!((P.watermark && P.watermark.on)))), (((cam && (cam.on !== false)) && (((Object.keys((cam.kf || {})).length || Object.keys((cam.p || {})).length) || ((cam.layers || [])).length))) ? [cam.kf, cam.p, cam.layers] : 0), P.clips.map(map_c).sort()]);
+    }
+    const shape = fn_2;
+    const same = () => (fresh ? (!V.proj.clips.length) : ((untouched !== null) && (shape() === untouched)));
     const nudge = () => A.toast((fresh ? "Add something first! Import a video or picture, add text or a song." : "Change something first! Trim it, add text, an effect or a song."));
-    const _cbu421_5 = (e) => {
-      if (((e.target.closest && e.target.closest("#export, #exm"))) && same()) {
+    function on_click(e) {
+      if ((e.target.closest && e.target.closest("#export, #exm")) && same()) {
         e.preventDefault();
         e.stopImmediatePropagation();
         nudge();
       }
-    };
-    document.addEventListener("click", _cbu421_5, true);
+    }
+    document.addEventListener("click", on_click, true);
     M.lite = true;
     document.documentElement.classList.add("lite");
     const css = document.createElement("style");
@@ -105,29 +105,29 @@
     close.textContent = "Close";
     close.onclick = () => tell({type: "vida-close"});
     $("export").after(close);
-    const _cbu421_6 = (body) => {
+    function fn_body(body) {
       let note;
       note = document.createElement("p");
       note.className = "note";
       note.textContent = songs.length ? "CC0 songs from MangoTunes. Click one to add it at the playhead. Your own sound files go in Media." : "No songs on MangoTunes yet. Add your own sound file in Media.";
       body.appendChild(note);
-      const _cbu421_7 = (x) => {
+      function each_x(x) {
         let b;
         b = document.createElement("button");
         b.className = "btn lsong";
-        b.innerHTML = ((((esc(x.title) + "<small>")) + esc(x.artist))) + "</small>";
-        const _cbu421_8 = () => {
+        b.innerHTML = ((esc(x.title) + "<small>") + esc(x.artist)) + "</small>";
+        function fn_3() {
           wanted = x.id;
           A.toast("Getting the song...");
           tell({type: "vida-song", id: x.id});
-        };
-        b.onclick = _cbu421_8;
+        }
+        b.onclick = fn_3;
         body.appendChild(b);
-      };
-      songs.forEach(_cbu421_7);
-    };
-    M.musicPanel = _cbu421_6;
-    const _cbu421_9 = (card) => {
+      }
+      songs.forEach(each_x);
+    }
+    M.musicPanel = fn_body;
+    function fn_card(card) {
       let go;
       card.querySelector("h2").textContent = fresh ? "Make my video" : "Make my remix";
       card.querySelector("#exg").hidden = true;
@@ -135,17 +135,17 @@
       go = card.querySelector("#exm");
       go.textContent = fresh ? "Make my video" : "Make my remix";
       go.classList.add("pri");
-    };
-    M.dressExport = _cbu421_9;
+    }
+    M.dressExport = fn_card;
     M.deliver = (d) => (same() ? nudge() : tell(Object.assign(pack(d), {type: "vida-remix"})));
-    const _cbu421_10 = async (e) => {
+    async function on_message(e) {
       let d;
-      if (((((e.origin !== from_)) || ((e.source !== window.parent)))) || ((!e.data))) {
+      if (((e.origin !== from_) || (e.source !== window.parent)) || (!e.data)) {
         return;
       }
       d = e.data;
       try {
-        if (((d.type === "mango-new")) && ((!loaded))) {
+        if ((d.type === "mango-new") && (!loaded)) {
           loaded = true;
           fresh = true;
           songs = Array.isArray(d.songs) ? d.songs : [];
@@ -158,7 +158,7 @@
           V.onChange();
           $("export").lastChild.textContent = "Make my video";
           tell({type: "vida-loaded"});
-        } else if (((((d.type === "mango-video")) && ((d.file instanceof Blob)))) && ((!loaded))) {
+        } else if (((d.type === "mango-video") && (d.file instanceof Blob)) && (!loaded)) {
           loaded = true;
           songs = Array.isArray(d.songs) ? d.songs : [];
           const a = await A.importFile(d.file);
@@ -167,8 +167,8 @@
           }
           if (a.w && a.h) {
             const k = Math.min(1, (1280 / Math.max(a.w, a.h)));
-            V.proj.w = Math.round((((a.w * k)) / 2)) * 2;
-            V.proj.h = Math.round((((a.h * k)) / 2)) * 2;
+            V.proj.w = Math.round(((a.w * k) / 2)) * 2;
+            V.proj.h = Math.round(((a.h * k) / 2)) * 2;
           }
           V.proj.name = String((d.name || "My remix")).slice(0, 60);
           $("title").value = V.proj.name;
@@ -177,7 +177,7 @@
           V.onChange();
           untouched = shape();
           tell({type: "vida-loaded"});
-        } else if (((((d.type === "mango-song")) && ((d.file instanceof Blob)))) && ((d.id === wanted))) {
+        } else if (((d.type === "mango-song") && (d.file instanceof Blob)) && (d.id === wanted)) {
           wanted = null;
           const a = await A.importFile(d.file);
           if (a) {
@@ -191,8 +191,8 @@
           A.toast("That could not be opened");
         }
       }
-    };
-    window.addEventListener("message", _cbu421_10);
+    }
+    window.addEventListener("message", on_message);
     const hello = () => tell({type: "vida-ready", mode: "lite"});
     if (document.readyState === "complete") {
       setTimeout(hello, 300);
@@ -201,9 +201,9 @@
     }
     return;
   }
-  function _cbu421_11(d) {
+  function fn_d(d) {
     let mb;
-    if (((M.linked && window.opener)) && ((!window.opener.closed))) {
+    if ((M.linked && window.opener) && (!window.opener.closed)) {
       window.opener.postMessage(pack(d), M.origin);
       A.toast("Sent to MangoTube!");
       const c = A.modal("<h2>Sent to MangoTube!</h2><p class=\"note\">Your video is waiting on the MangoTube upload page. Give it a title there and press Publish. You can close this window or keep editing.</p><div class=\"row\"><button class=\"btn\" id=\"mgk\">Keep editing</button><button class=\"btn pri\" id=\"mgc\">Close Vida</button></div>");
@@ -219,24 +219,24 @@
       return;
     }
     mb = ((d.blob.size / 1048576)).toFixed(1);
-    const c = A.modal(((((((((((("<h2>Ready for MangoTube</h2><p class=\"note\">Your video \"" + esc(d.name))) + "\" is ready (")) + esc(d.ext.toUpperCase()))) + ", ")) + mb)) + " MB). MangoTube opens in a new window and the video goes there by itself. You need to be signed in to Mango (it is in private beta).</p><p class=\"note\" id=\"mgs\"></p><div class=\"row\"><button class=\"btn\" id=\"mgx\">Not now</button><button class=\"btn\" id=\"mgd\">Save it as a file instead</button><button class=\"btn pri\" id=\"mgo\">Open MangoTube and send</button></div>"));
+    const c = A.modal((((((("<h2>Ready for MangoTube</h2><p class=\"note\">Your video \"" + esc(d.name)) + "\" is ready (") + esc(d.ext.toUpperCase())) + ", ") + mb) + " MB). MangoTube opens in a new window and the video goes there by itself. You need to be signed in to Mango (it is in private beta).</p><p class=\"note\" id=\"mgs\"></p><div class=\"row\"><button class=\"btn\" id=\"mgx\">Not now</button><button class=\"btn\" id=\"mgd\">Save it as a file instead</button><button class=\"btn pri\" id=\"mgo\">Open MangoTube and send</button></div>"));
     c.querySelector("#mgx").onclick = () => A.closeModal();
-    const _cbu421_12 = () => {
+    function fn_4() {
       let a;
       a = document.createElement("a");
       a.href = URL.createObjectURL(d.blob);
-      a.download = ((((d.name || "video")).replace(/[^\w .-]+/g, "") + ".")) + d.ext;
+      a.download = (((d.name || "video")).replace(/[^\w .-]+/g, "") + ".") + d.ext;
       document.body.appendChild(a);
       a.click();
-      const _cbu421_13 = () => {
+      function later() {
         URL.revokeObjectURL(a.href);
         a.remove();
-      };
-      setTimeout(_cbu421_13, 1500);
-    };
-    c.querySelector("#mgd").onclick = _cbu421_12;
-    const _cbu421_14 = () => {
-      let st, w, on, t;
+      }
+      setTimeout(later, 1500);
+    }
+    c.querySelector("#mgd").onclick = fn_4;
+    function fn_5() {
+      let st, w, t;
       st = c.querySelector("#mgs");
       w = window.open((MANGO + "/tube/upload?from=vida"), "mango-upload");
       if (!w) {
@@ -244,33 +244,32 @@
         return;
       }
       st.textContent = "Waiting for MangoTube to open...";
-      const _cbu421_15 = (e) => {
-        if (((((((e.origin !== new URL(MANGO).origin)) || ((e.source !== w)))) || ((!e.data)))) || ((e.data.type !== "mango-ready"))) {
+      function on(e) {
+        if ((((e.origin !== new URL(MANGO).origin) || (e.source !== w)) || (!e.data)) || (e.data.type !== "mango-ready")) {
           return;
         }
         window.removeEventListener("message", on);
         clearTimeout(t);
         w.postMessage(pack(d), e.origin);
         st.textContent = "Sent! Finish on the MangoTube window.";
-      };
-      on = _cbu421_15;
-      const _cbu421_16 = () => {
+      }
+      function later_2() {
         window.removeEventListener("message", on);
         st.textContent = "MangoTube did not answer. If it asked you to sign in, sign in and press the button again.";
-      };
-      t = setTimeout(_cbu421_16, 45000);
+      }
+      t = setTimeout(later_2, 45000);
       window.addEventListener("message", on);
-    };
-    c.querySelector("#mgo").onclick = _cbu421_14;
+    }
+    c.querySelector("#mgo").onclick = fn_5;
   }
-  M.deliver = M.deliver || (_cbu421_11);
-  const _cbu421_17 = async (e) => {
-    if (((((((!M.linked)) || ((e.origin !== M.origin)))) || ((e.source !== window.opener)))) || ((!e.data))) {
+  M.deliver = M.deliver || (fn_d);
+  async function on_message_2(e) {
+    if ((((!M.linked) || (e.origin !== M.origin)) || (e.source !== window.opener)) || (!e.data)) {
       return;
     }
-    if (((e.data.type === "mango-video")) && ((e.data.file instanceof Blob))) {
+    if ((e.data.type === "mango-video") && (e.data.file instanceof Blob)) {
       try {
-        const f = ((e.data.file instanceof File)) ? e.data.file : new File([e.data.file], (((e.data.name || "MangoTube video")) + ".webm"), {type: e.data.file.type});
+        const f = (e.data.file instanceof File) ? e.data.file : new File([e.data.file], (((e.data.name || "MangoTube video")) + ".webm"), {type: e.data.file.type});
         const a = await A.importFile(f);
         if (a) {
           A.addAssetClip(a);
@@ -283,13 +282,13 @@
         }
       }
     }
-  };
-  window.addEventListener("message", _cbu421_17);
+  }
+  window.addEventListener("message", on_message_2);
   if (M.linked) {
     if (window.VidaBg) {
       VidaBg.paused = true;
     }
-    const _cbu421_18 = () => {
+    function fn_6() {
       try {
         window.opener.postMessage({type: "vida-ready", mode: mode}, M.origin);
       } catch (__e5) {
@@ -297,17 +296,17 @@
           const e = __e5;
         }
       }
-    };
-    const hello = _cbu421_18;
+    }
+    const hello = fn_6;
     window.addEventListener("load", () => setTimeout(hello, 400));
     if (document.readyState === "complete") {
       setTimeout(hello, 400);
     }
     const bar = document.createElement("div");
     bar.className = "mgbar";
-    bar.innerHTML = (((((("<b>MangoTube</b><span>" + ((((mode === "pick")) ? "Pick a video from your Hub, then press Export and send to MangoTube." : ((((mode === "edit")) ? "Edit your video, then press Export and send to MangoTube." : "Make your video, then press Export and send to MangoTube.")))))) + "</span>")) + ((((mode === "pick")) ? "<button class=\"btn\" id=\"mgh\">Open my Hub</button>" : "")))) + "<button class=\"btn\" id=\"mgq\" title=\"Back to MangoTube\">Back to MangoTube</button>";
+    bar.innerHTML = ((("<b>MangoTube</b><span>" + (((mode === "pick") ? "Pick a video from your Hub, then press Export and send to MangoTube." : (((mode === "edit") ? "Edit your video, then press Export and send to MangoTube." : "Make your video, then press Export and send to MangoTube."))))) + "</span>") + (((mode === "pick") ? "<button class=\"btn\" id=\"mgh\">Open my Hub</button>" : ""))) + "<button class=\"btn\" id=\"mgq\" title=\"Back to MangoTube\">Back to MangoTube</button>";
     document.body.appendChild(bar);
-    const _cbu421_19 = () => {
+    function fn_7() {
       try {
         window.opener.focus();
       } catch (__e6) {
@@ -315,44 +314,44 @@
           const e = __e6;
         }
       }
-    };
-    bar.querySelector("#mgq").onclick = _cbu421_19;
+    }
+    bar.querySelector("#mgq").onclick = fn_7;
     const bh = bar.querySelector("#mgh");
     if (bh) {
-      const _cbu421_20 = () => {
+      function fn_8() {
         if (window.VidaHub) {
           VidaHub.show();
         }
-      };
-      bh.onclick = _cbu421_20;
+      }
+      bh.onclick = fn_8;
     }
     if (mode === "pick") {
-      const _cbu421_21 = () => {
+      function later_3() {
         if (window.VidaHub) {
           VidaHub.show();
         }
-      };
-      setTimeout(_cbu421_21, 700);
+      }
+      setTimeout(later_3, 700);
     }
   }
-  const _cbu421_22 = (e) => {
+  function on_click_2(e) {
     let b;
-    if (!((M.linked && ((mode === "pick"))))) {
+    if (!((M.linked && (mode === "pick")))) {
       return;
     }
     b = e.target.closest && e.target.closest("#hubwin .hubw-th");
     if (!b) {
       return;
     }
-    const _cbu421_23 = () => {
+    function later_4() {
       if (!$("hubwin")) {
         const x = $("export");
         if (x) {
           x.click();
         }
       }
-    };
-    setTimeout(_cbu421_23, 900);
-  };
-  document.addEventListener("click", _cbu421_22, true);
+    }
+    setTimeout(later_4, 900);
+  }
+  document.addEventListener("click", on_click_2, true);
 })();

@@ -2,7 +2,7 @@
 # ========================================================
 # WRITEOUT SETTINGS — effects and restore options
 # ========================================================
-js("'use strict'")
+use strict
 # Floating background spheres on/off (persists writeout_hide_ambient)!
 AMBIENT_HIDE_KEY = "writeout_hide_ambient"
 def ambientHidden():
@@ -17,14 +17,14 @@ def setAmbientHidden(on):
         pass
     try:
         if document.body:
-            document.body.classList.toggle("hide-ambient", not (not on))
+            document.body.classList.toggle("hide-ambient", not not on)
     except Exception as e:
         pass
     if not on:
         # Re-showing with zero spheres left: ask the app to respawn them!
         try:
             var dots = document.querySelectorAll(".ambient-droplet") if document.querySelectorAll else []
-            if (not dots.length) and window.initializeAmbientDroplets:
+            if not dots.length and window.initializeAmbientDroplets:
                 window.initializeAmbientDroplets()
         except Exception as e:
             pass
@@ -50,31 +50,31 @@ def renderRestoreToggle():
     if not box:
         return
     box.checked = restoreDocs()
-def _cbpwcf_1():
+def on_domcontentloaded():
     renderAmbientToggle()
     renderRestoreToggle()
     rBox = document.getElementById("settings-restore-docs")
-    if rBox and (not rBox._writeoutRestoreWired):
+    if rBox and not rBox._writeoutRestoreWired:
         rBox._writeoutRestoreWired = True
-        def _cbpwcf_2(e):
-            on = not (not (e.target.checked if (e and e.target) else rBox.checked))
+        def on_change(e):
+            on = not not (e.target.checked if e and e.target else rBox.checked)
             setRestoreDocs(on)
-        rBox.addEventListener("change", _cbpwcf_2)
+        rBox.addEventListener("change", on_change)
     box = document.getElementById("settings-hide-ambient")
-    if box and (not box._writeoutAmbientWired):
+    if box and not box._writeoutAmbientWired:
         box._writeoutAmbientWired = True
-        def _cbpwcf_3(e):
-            on = not (not (e.target.checked if (e and e.target) else box.checked))
+        def on_change_2(e):
+            on = not not (e.target.checked if e and e.target else box.checked)
             setAmbientHidden(on)
-        box.addEventListener("change", _cbpwcf_3)
+        box.addEventListener("change", on_change_2)
     # Re-render every open
     sBtn = document.getElementById("settings-trigger-btn")
     if sBtn:
-        def _cbpwcf_4():
+        def on_click():
             renderAmbientToggle()
             renderRestoreToggle()
-        sBtn.addEventListener("click", _cbpwcf_4)
-document.addEventListener("DOMContentLoaded", _cbpwcf_1)
-def _cbpwcf_5():
+        sBtn.addEventListener("click", on_click)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded)
+def fn():
     pass
-window.WriteoutSettings = {"refresh": _cbpwcf_5, "ambientHidden": ambientHidden, "setAmbientHidden": setAmbientHidden, "restoreDocs": restoreDocs, "setRestoreDocs": setRestoreDocs}
+window.WriteoutSettings = {"refresh": fn, "ambientHidden": ambientHidden, "setAmbientHidden": setAmbientHidden, "restoreDocs": restoreDocs, "setRestoreDocs": setRestoreDocs}

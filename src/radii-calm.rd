@@ -5,13 +5,11 @@
 # A palette is applied through each app's own color values (desk, card, ink, dim, line and the accent), so nothing else in the app has to change.
 # One identical file at the site root, loaded after the app's own Nova script!
 # =====================================================================
-js("'use strict'")
+use strict
 APPS = {"imbuer": {"p": "--nvi", "dark": ["body", "dark"], "acc": ["--nvi", "--nvi-d"]}, "inkpath": {"p": "--ik", "dark": ["body", "ik-dark"], "acc": []}, "peeker": {"p": "--pn", "dark": ["body", "pn-dark"], "acc": ["--pn-primary", "--pn-primary-d"]}, "zonerider": {"p": "--nv", "dark": ["body", "nv-dark"], "acc": ["--nv-primary", "--nv-primary-d"]}, "antimony": {"p": "--an", "dark": ["html", "data-theme"], "acc": ["--an-primary", "--an-primary-d"]}}
-def _cbzt11_1(s):
+def keep_s(s):
     return APPS[s]
-def _cbzt11_2(s):
-    return APPS[s]
-app = location.pathname.split("/").filter(Boolean).filter(_cbzt11_2)[0] or ""
+app = location.pathname.split("/").filter(Boolean).filter(keep_s)[0] or ""
 if not app:
     return
 cfg = APPS[app]
@@ -36,15 +34,15 @@ def setDark(d):
     if cfg.dark[0] == "html":
         document.documentElement.setAttribute("data-theme", "dark" if d else "light")
     else:
-        document.body.classList.toggle(cfg.dark[1], not (not d))
+        document.body.classList.toggle(cfg.dark[1], not not d)
 def clearVars():
     s = document.body.style
-    def _cbzt11_3(v):
-        s.removeProperty((cfg.p + "-") + v)
-    VARS.forEach(_cbzt11_3)
-    def _cbzt11_4(v):
+    def each_v(v):
+        s.removeProperty(cfg.p + "-" + v)
+    VARS.forEach(each_v)
+    def each_v_2(v):
         s.removeProperty(v)
-    cfg.acc.forEach(_cbzt11_4)
+    cfg.acc.forEach(each_v_2)
 # your own themes: five colors and light or dark, kept in this browser
 MINE = "radii_calm_themes_" + app
 def mine():
@@ -61,27 +59,27 @@ def mix(a, b, k):
     x = parseInt(a.slice(1), 16)
     y = parseInt(b.slice(1), 16)
     o = 0
-    def _cbzt11_5(s):
-        o |= Math.round((((x >> s) & 255) * (1 - k)) + (((y >> s) & 255) * k)) << s
-    [16, 8, 0].forEach(_cbzt11_5)
+    def each_s(s):
+        o |= Math.round((x >> s & 255) * (1 - k) + (y >> s & 255) * k) << s
+    [16, 8, 0].forEach(each_s)
     return "#" + (16777216 + o).toString(16).slice(1)
 def clean(t):
-    if (not t) or ((typeof(t)) != "object"):
+    if not t or typeof(t) != "object":
         return None
-    hex = regex("^#[0-9a-f]{6}$", "i")
-    def _cbzt11_6(k):
+    hex = regex(r"^#[0-9a-f]{6}$", "i")
+    def all_k(k):
         return hex.test(t[k])
-    if not ["desk", "card", "ink", "line", "ac"].every(_cbzt11_6):
+    if not ["desk", "card", "ink", "line", "ac"].every(all_k):
         return None
-    return {"id": String(t.id or "").replace(regex("[^a-z0-9]", "gi"), "") or Math.random().toString(36).slice(2, 8), "n": String(t.n or "My theme").slice(0, 30), "dark": 1 if t.dark else 0, "desk": t.desk, "card": t.card, "ink": t.ink, "line": t.line, "ac": t.ac}
+    return {"id": String(t.id or "").replace(regex(r"[^a-z0-9]", "gi"), "") or Math.random().toString(36).slice(2, 8), "n": String(t.n or "My theme").slice(0, 30), "dark": 1 if t.dark else 0, "desk": t.desk, "card": t.card, "ink": t.ink, "line": t.line, "ac": t.ac}
 def palette(id):
     if PAL[id]:
         return PAL[id]
     if id.indexOf("my:") != 0:
         return None
-    def _cbzt11_7(x):
-        return ("my:" + x.id) == id
-    t = mine().filter(_cbzt11_7)[0]
+    def keep_x(x):
+        return "my:" + x.id == id
+    t = mine().filter(keep_x)[0]
     if not t:
         return None
     return Object.assign({"dim": mix(t.ink, t.card, 0.38), "acd": mix(t.ac, "#000000", 0.18)}, t)
@@ -91,15 +89,15 @@ def paintGrid(p):
     if app != "imbuer":
         return
     s = document.body.style
-    def _cbzt11_8(v):
+    def each_v_3(v):
         s.removeProperty(v)
-    GRID.forEach(_cbzt11_8)
+    GRID.forEach(each_v_3)
     if not p:
         return
     v = [p.card, p.card, p.ink, p.line, mix(p.card, p.desk, 0.6), p.line, p.dim, p.desk, p.line, p.card, p.line, p.desk, p.ink, p.dim, p.card, p.line, p.ac, p.acd, p.ac, mix(p.card, p.ac, 0.16), mix(p.card, p.ac, 0.22), p.ink, mix(p.card, p.ac, 0.34)]
-    def _cbzt11_9(name, i):
+    def each_name(name, i):
         s.setProperty(name, v[i])
-    GRID.forEach(_cbzt11_9)
+    GRID.forEach(each_name)
 def applyPalette(id):
     pal = palette(id)
     clearVars()
@@ -107,14 +105,14 @@ def applyPalette(id):
     if not pal:
         return
     s = document.body.style
-    def _cbzt11_10(v):
-        s.setProperty((cfg.p + "-") + v, pal[v])
-    VARS.forEach(_cbzt11_10)
+    def each_v_4(v):
+        s.setProperty(cfg.p + "-" + v, pal[v])
+    VARS.forEach(each_v_4)
     if cfg.acc[0]:
         s.setProperty(cfg.acc[0], pal.ac)
     if cfg.acc[1]:
         s.setProperty(cfg.acc[1], pal.acd)
-    setDark(not (not pal.dark))
+    setDark(not not pal.dark)
 def choose(id):
     current = id
     store(id)
@@ -141,30 +139,30 @@ def closeMenu():
         menu = None
 def openMenu(anchor):
     closeMenu()
-    def _cbzt11_11(t):
+    def map_t(t):
         return ["my:" + t.id, t.n]
-    items = [["light", "Light"], ["dark", "Dark"], ["twilight", "Twilight"], ["graphite", "Graphite"], ["dawn", "Dawn"]].concat(mine().map(_cbzt11_11))
+    items = [["light", "Light"], ["dark", "Dark"], ["twilight", "Twilight"], ["graphite", "Graphite"], ["dawn", "Dawn"]].concat(mine().map(map_t))
     cur = current or ("dark" if isDark() else "light")
     menu = document.createElement("div")
     menu.id = "radii-calm-menu"
     menu.setAttribute("role", "menu")
-    def _cbzt11_12(i):
-        return ((("<button type=\"button\" role=\"menuitem\" data-t=\"" + i[0]) + "\"") + (" class=\"on\"" if (i[0] == cur) else "")) + "><i></i><span></span></button>"
-    menu.innerHTML = (("<div class=\"rc-h\">Theme</div>" + items.map(_cbzt11_12).join("")) + "<div class=\"rc-h\">My themes</div><button type=\"button\" data-new=\"1\"><i></i><span>New theme...</span></button>") + ("<button type=\"button\" data-edit=\"1\"><i></i><span>Edit this theme...</span></button>" if (cur.indexOf("my:") == 0) else "")
-    def _cbzt11_13(i, n):
+    def map_i(i):
+        return "<button type=\"button\" role=\"menuitem\" data-t=\"" + i[0] + "\"" + (" class=\"on\"" if i[0] == cur else "") + "><i></i><span></span></button>"
+    menu.innerHTML = "<div class=\"rc-h\">Theme</div>" + items.map(map_i).join("") + "<div class=\"rc-h\">My themes</div><button type=\"button\" data-new=\"1\"><i></i><span>New theme...</span></button>" + ("<button type=\"button\" data-edit=\"1\"><i></i><span>Edit this theme...</span></button>" if cur.indexOf("my:") == 0 else "")
+    def each_i(i, n):
         menu.querySelectorAll("[data-t] span")[n].textContent = i[1]
-    items.forEach(_cbzt11_13)
+    items.forEach(each_i)
     document.body.appendChild(menu)
     r = anchor.getBoundingClientRect()
     w = menu.offsetWidth
     h = menu.offsetHeight
     left = r.right + 8
-    if (left + w) > (innerWidth - 8):
-        left = Math.max(8, (r.left - w) - 8)
-    top = Math.min(Math.max(8, r.top), (innerHeight - h) - 8)
+    if left + w > innerWidth - 8:
+        left = Math.max(8, r.left - w - 8)
+    top = Math.min(Math.max(8, r.top), innerHeight - h - 8)
     menu.style.left = left + "px"
     menu.style.top = top + "px"
-    def _cbzt11_14(e):
+    def on_click(e):
         b = e.target.closest("button")
         if not b:
             return
@@ -175,53 +173,53 @@ def openMenu(anchor):
         if b.dataset.edit:
             var id = current
             closeMenu()
-            def _cbzt11_15(x):
-                return ("my:" + x.id) == id
-            editor(mine().filter(_cbzt11_15)[0])
+            def keep_x_2(x):
+                return "my:" + x.id == id
+            editor(mine().filter(keep_x_2)[0])
             return
         choose(b.dataset.t)
         closeMenu()
-    menu.addEventListener("click", _cbzt11_14)
+    menu.addEventListener("click", on_click)
 def editor(old):
     before = current
-    base = (old or palette(current)) or PAL.twilight
+    base = old or palette(current) or PAL.twilight
     t = {"id": old.id if old else Math.random().toString(36).slice(2, 8), "n": old.n if old else "My theme", "dark": base.dark, "desk": base.desk, "card": base.card, "ink": base.ink, "line": base.line, "ac": base.ac}
     box = document.createElement("div")
     box.id = "radii-theme-edit"
-    def _cbzt11_16(f):
-        return ((((("<label>" + f[1]) + "<input type=\"color\" data-k=\"") + f[0]) + "\" value=\"") + t[f[0]]) + "\"></label>"
-    box.innerHTML = ((((((("<b>" + ("Edit theme" if old else "New theme")) + "</b><input type=\"text\" maxlength=\"30\" aria-label=\"Theme name\">") + [["desk", "Background"], ["card", "Panels"], ["ink", "Text"], ["line", "Lines"], ["ac", "Accent"]].map(_cbzt11_16).join("")) + "<label>Dark theme<input type=\"checkbox\" data-k=\"dark\"") + (" checked" if t.dark else "")) + "></label><div class=\"rt-row\"><button type=\"button\" data-a=\"save\">Save</button><button type=\"button\" data-a=\"cancel\">Cancel</button>") + ("<button type=\"button\" data-a=\"delete\">Delete</button>" if old else "")) + "</div>"
+    def map_f(f):
+        return "<label>" + f[1] + "<input type=\"color\" data-k=\"" + f[0] + "\" value=\"" + t[f[0]] + "\"></label>"
+    box.innerHTML = "<b>" + ("Edit theme" if old else "New theme") + "</b><input type=\"text\" maxlength=\"30\" aria-label=\"Theme name\">" + [["desk", "Background"], ["card", "Panels"], ["ink", "Text"], ["line", "Lines"], ["ac", "Accent"]].map(map_f).join("") + "<label>Dark theme<input type=\"checkbox\" data-k=\"dark\"" + (" checked" if t.dark else "") + "></label><div class=\"rt-row\"><button type=\"button\" data-a=\"save\">Save</button><button type=\"button\" data-a=\"cancel\">Cancel</button>" + ("<button type=\"button\" data-a=\"delete\">Delete</button>" if old else "") + "</div>"
     box.querySelector("input[type=text]").value = t.n
     document.body.appendChild(box)
-    def _cbzt11_17():
+    def fn():
         p = Object.assign({"dim": mix(t.ink, t.card, 0.38), "acd": mix(t.ac, "#000000", 0.18)}, t)
         s = document.body.style
         clearVars()
         paintGrid(p)
-        def _cbzt11_18(v):
-            s.setProperty((cfg.p + "-") + v, p[v])
-        VARS.forEach(_cbzt11_18)
+        def each_v_5(v):
+            s.setProperty(cfg.p + "-" + v, p[v])
+        VARS.forEach(each_v_5)
         if cfg.acc[0]:
             s.setProperty(cfg.acc[0], p.ac)
         if cfg.acc[1]:
             s.setProperty(cfg.acc[1], p.acd)
-        setDark(not (not p.dark))
-    preview = _cbzt11_17
-    def _cbzt11_19(e):
+        setDark(not not p.dark)
+    preview = fn
+    def on_input(e):
         k = e.target.dataset.k
         if not k:
             t.n = e.target.value
             return
-        t[k] = (1 if e.target.checked else 0) if (k == "dark") else e.target.value
+        t[k] = (1 if e.target.checked else 0) if k == "dark" else e.target.value
         preview()
-    box.addEventListener("input", _cbzt11_19)
-    def _cbzt11_20(e):
+    box.addEventListener("input", on_input)
+    def on_click_2(e):
         a = e.target.dataset and e.target.dataset.a
         if not a:
             return
-        def _cbzt11_21(x):
+        def keep_x_3(x):
             return x.id != t.id
-        list = mine().filter(_cbzt11_21)
+        list = mine().filter(keep_x_3)
         if a == "save":
             list.push(clean(t))
             keep(list)
@@ -232,9 +230,9 @@ def editor(old):
         else:
             choose(before or ("dark" if isDark() else "light"))
         box.remove()
-    box.addEventListener("click", _cbzt11_20)
+    box.addEventListener("click", on_click_2)
     preview()
-def _cbzt11_22(e):
+def on_click_3(e):
     if bypass:
         return
     b = e.target.closest and e.target.closest("button[title=\"Light or dark\"], button[title=\"Light or dark Nova\"], #an-theme")
@@ -246,15 +244,15 @@ def _cbzt11_22(e):
         else:
             openMenu(b)
         return
-    if menu and (not e.target.closest("#radii-calm-menu")):
+    if menu and not e.target.closest("#radii-calm-menu"):
         closeMenu()
-document.addEventListener("click", _cbzt11_22, True)
-def _cbzt11_23(e):
+document.addEventListener("click", on_click_3, True)
+def on_keydown(e):
     if e.key == "Escape":
         closeMenu()
-document.addEventListener("keydown", _cbzt11_23)
+document.addEventListener("keydown", on_keydown)
 css = document.createElement("style")
-css.textContent = ((((((("#radii-calm-menu{position:fixed;z-index:2147483000;min-width:170px;padding:6px;border-radius:14px;background:#1d2132;color:#dfe3f0;border:1px solid #2c3248;box-shadow:0 16px 40px rgba(0,0,0,.35);font:600 13px system-ui,-apple-system,\"Segoe UI\",sans-serif}" + "#radii-calm-menu .rc-h{padding:6px 10px 4px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#99a1b8}") + "#radii-calm-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:inherit;font:inherit;padding:8px 10px;border-radius:9px;cursor:pointer;text-align:left}") + "#radii-calm-menu button:hover{background:rgba(138,164,255,.14)}") + "#radii-calm-menu button i{width:8px;height:8px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px #99a1b8}") + "#radii-calm-menu button.on i{background:#8aa4ff;box-shadow:none}") + "#radii-theme-edit{position:fixed;right:16px;top:70px;z-index:2147483001;width:230px;display:grid;gap:9px;padding:14px;border-radius:16px;background:#1d2132;color:#dfe3f0;border:1px solid #2c3248;box-shadow:0 18px 44px rgba(0,0,0,.4);font:600 13px system-ui,-apple-system,\"Segoe UI\",sans-serif}") + "#radii-theme-edit label{display:flex;justify-content:space-between;align-items:center}#radii-theme-edit input[type=text]{padding:7px 9px;border-radius:8px;border:1px solid #3a4160;background:#151824;color:inherit;font:inherit}") + "#radii-theme-edit input[type=color]{width:44px;height:26px;border:0;padding:0;background:none;cursor:pointer}#radii-theme-edit .rt-row{display:flex;gap:6px}#radii-theme-edit button{flex:1;padding:8px;border-radius:9px;border:1px solid #3a4160;background:#262b40;color:inherit;font:inherit;cursor:pointer}"
+css.textContent = "#radii-calm-menu{position:fixed;z-index:2147483000;min-width:170px;padding:6px;border-radius:14px;background:#1d2132;color:#dfe3f0;border:1px solid #2c3248;box-shadow:0 16px 40px rgba(0,0,0,.35);font:600 13px system-ui,-apple-system,\"Segoe UI\",sans-serif}" + "#radii-calm-menu .rc-h{padding:6px 10px 4px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#99a1b8}" + "#radii-calm-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:inherit;font:inherit;padding:8px 10px;border-radius:9px;cursor:pointer;text-align:left}" + "#radii-calm-menu button:hover{background:rgba(138,164,255,.14)}" + "#radii-calm-menu button i{width:8px;height:8px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px #99a1b8}" + "#radii-calm-menu button.on i{background:#8aa4ff;box-shadow:none}" + "#radii-theme-edit{position:fixed;right:16px;top:70px;z-index:2147483001;width:230px;display:grid;gap:9px;padding:14px;border-radius:16px;background:#1d2132;color:#dfe3f0;border:1px solid #2c3248;box-shadow:0 18px 44px rgba(0,0,0,.4);font:600 13px system-ui,-apple-system,\"Segoe UI\",sans-serif}" + "#radii-theme-edit label{display:flex;justify-content:space-between;align-items:center}#radii-theme-edit input[type=text]{padding:7px 9px;border-radius:8px;border:1px solid #3a4160;background:#151824;color:inherit;font:inherit}" + "#radii-theme-edit input[type=color]{width:44px;height:26px;border:0;padding:0;background:none;cursor:pointer}#radii-theme-edit .rt-row{display:flex;gap:6px}#radii-theme-edit button{flex:1;padding:8px;border-radius:9px;border:1px solid #3a4160;background:#262b40;color:inherit;font:inherit;cursor:pointer}"
 document.head.appendChild(css)
 # the saved choice comes back after the app has set up its own colors
 # Twilight is the starting look (an app left in its Classic layout keeps its own colors); a choice from the Theme menu always wins
@@ -262,7 +260,7 @@ def classicHere():
     try:
         cfor var i = 0; i < localStorage.length; i += 1:
             var k = localStorage.key(i)
-            if (regex("layout", "i").test(k) and (k.toLowerCase().indexOf(app) >= 0)) and (localStorage.getItem(k) == "classic"):
+            if regex(r"layout", "i").test(k) and k.toLowerCase().indexOf(app) >= 0 and localStorage.getItem(k) == "classic":
                 return True
     except Exception as e:
         pass

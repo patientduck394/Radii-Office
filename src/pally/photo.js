@@ -5,21 +5,21 @@
   X = window.PallyPro;
   P = window.Palette;
   PL = window.PL;
-  if (((((((!X)) || ((!P)))) || ((!PL)))) || ((!PL.photoProcess))) {
+  if ((((!X) || (!P)) || (!PL)) || (!PL.photoProcess)) {
     return;
   }
   el = X.el;
-  if (window.PHV_ALL && ((!PHV_ALL.photo))) {
+  if (window.PHV_ALL && (!PHV_ALL.photo)) {
     PHV_ALL.photo = "<path d=\"M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.2-2h6.6l1.2 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z\"/><circle cx=\"12\" cy=\"13\" r=\"3.6\"/>";
   }
   GROUPS = [["Light", [["ex", "Exposure", (-2), 2, 0.05], ["br", "Brightness", (-100), 100, 1], ["co", "Contrast", (-100), 100, 1], ["hi", "Highlights", (-100), 100, 1], ["sh", "Shadows", (-100), 100, 1], ["wh", "Whites", (-100), 100, 1], ["bl", "Blacks", (-100), 100, 1]]], ["Color", [["temp", "Temperature", (-100), 100, 1], ["tint", "Tint", (-100), 100, 1], ["vib", "Vibrance", (-100), 100, 1], ["sat", "Saturation", (-100), 100, 1], ["hue", "Hue", (-180), 180, 1]]], ["Detail", [["clar", "Clarity", (-100), 100, 1], ["shp", "Sharpen", 0, 100, 1], ["nr", "Noise reduction", 0, 100, 1]]], ["Effects", [["fade", "Fade", 0, 100, 1], ["vig", "Vignette", (-100), 100, 1], ["vigs", "Vignette size", 0, 100, 1], ["grain", "Grain", 0, 100, 1]]], ["Levels", [["lb", "Black point", 0, 250, 1], ["lg", "Midtones", 0.3, 3, 0.01], ["lw", "White point", 5, 255, 1]]]];
   copied = null;
   open = {Light: true, Color: true, Detail: false, Effects: false, Levels: false, Curves: false};
   function targets() {
-    function _cb9507_1(e) {
-      return ((((((e.type !== "text")) && ((e.type !== "adjust")))) && ((e.type !== "group")))) && ((e.type !== "embed"));
+    function keep_e(e) {
+      return (((e.type !== "text") && (e.type !== "adjust")) && (e.type !== "group")) && (e.type !== "embed");
     }
-    return X.sels().filter(_cb9507_1);
+    return X.sels().filter(keep_e);
   }
   function paramsOf(e) {
     return Object.assign(PL.photoNew(), JSON.parse(JSON.stringify((e.photo || {}))));
@@ -28,20 +28,20 @@
   function put(list, params, commit) {
     let on;
     on = PL.photoActive(params);
-    function _cb9507_2(e) {
+    function each_e(e) {
       e.photo = on ? JSON.parse(JSON.stringify(params)) : null;
     }
-    list.forEach(_cb9507_2);
+    list.forEach(each_e);
     if (!raf) {
-      function _cb9507_3() {
+      function frame() {
         raf = 0;
         P.drawPage();
-        function _cb9507_4(e) {
+        function map_e(e) {
           return e.id;
         }
-        P.select(X.sels().map(_cb9507_4));
+        P.select(X.sels().map(map_e));
       }
-      raf = requestAnimationFrame(_cb9507_3);
+      raf = requestAnimationFrame(frame);
     }
     if (commit) {
       P.commit();
@@ -51,15 +51,15 @@
     let list, params;
     list = targets();
     if (!list.length) {
-      function _cb9507_5(e) {
+      function keep_e_2(e) {
         return e.type === "text";
       }
-      var tx = X.sels().filter(_cb9507_5).length;
+      var tx = X.sels().filter(keep_e_2).length;
       X.toast((tx ? "Text cannot take photo edits yet. Use Text to path first, then edit it like any shape!" : "Pick a picture, a shape or a path first!"));
       return;
     }
     params = paramsOf(list[0]);
-    function _cb9507_6(p) {
+    function open_fn_p(p) {
       let root, histT, sliders;
       p.style.width = "330px";
       p.style.maxHeight = "80vh";
@@ -70,17 +70,17 @@
       sliders = {};
       function hist() {
         clearTimeout(histT);
-        function _cb9507_7() {
+        function later() {
           let e, sc;
           e = list[0];
-          if (((!histC)) || ((!histC.isConnected))) {
+          if ((!histC) || (!histC.isConnected)) {
             return;
           }
           sc = Math.min(1, (220 / Math.max(e.w, e.h, 1)));
-          function _cb9507_8(k) {
-            return P.IMG()[(((k && k.img)) ? k.img : k)];
+          function render_page_fn_k(k) {
+            return P.IMG()[((k && k.img) ? k.img : k)];
           }
-          function _cb9507_9(cv) {
+          function then_cv(cv) {
             let d, H, mx, c, W, Hh;
             d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
             H = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)];
@@ -102,19 +102,19 @@
             Hh = histC.height;
             c.clearRect(0, 0, W, Hh);
             c.globalCompositeOperation = "lighter";
-            function _cb9507_10(col, ch) {
+            function each_col(col, ch) {
               c.fillStyle = col;
               for (var x = 0; x < 256; x += 1) {
                 var hh = Math.min(1, (H[ch][x] / mx)) * ((Hh - 2));
-                c.fillRect((((x * W)) / 256), (Hh - hh), (((W / 256)) + 0.6), hh);
+                c.fillRect(((x * W) / 256), (Hh - hh), ((W / 256) + 0.6), hh);
               }
             }
-            ["rgba(255,70,70,.55)", "rgba(70,255,110,.55)", "rgba(80,140,255,.6)"].forEach(_cb9507_10);
+            ["rgba(255,70,70,.55)", "rgba(70,255,110,.55)", "rgba(80,140,255,.6)"].forEach(each_col);
             c.globalCompositeOperation = "source-over";
           }
-          PL.renderPage({w: Math.max(1, Math.round(e.w)), h: Math.max(1, Math.round(e.h)), bg: {t: "solid", c: "rgba(0,0,0,0)"}, els: [Object.assign({}, e, {x: 0, y: 0, rot: 0, opacity: 1, blend: "normal", hidden: false, shadow: null})]}, sc, _cb9507_8).then(_cb9507_9);
+          PL.renderPage({w: Math.max(1, Math.round(e.w)), h: Math.max(1, Math.round(e.h)), bg: {t: "solid", c: "rgba(0,0,0,0)"}, els: [Object.assign({}, e, {x: 0, y: 0, rot: 0, opacity: 1, blend: "normal", hidden: false, shadow: null})]}, sc, render_page_fn_k).then(then_cv);
         }
-        histT = setTimeout(_cb9507_7, 140);
+        histT = setTimeout(later, 140);
       }
       function set(patch, commit) {
         Object.assign(params, patch);
@@ -129,13 +129,13 @@
       function section(title, body) {
         let sec, hd, bd;
         sec = el("section", ("ph-sec" + ((open[title] ? " open" : ""))));
-        hd = el("button", "ph-hd", ((("<span>" + title)) + "</span><i></i>"));
+        hd = el("button", "ph-hd", (("<span>" + title) + "</span><i></i>"));
         hd.type = "button";
-        function _cb9507_11() {
+        function fn() {
           open[title] = !open[title];
           sec.classList.toggle("open", open[title]);
         }
-        hd.onclick = _cb9507_11;
+        hd.onclick = fn;
         sec.appendChild(hd);
         bd = el("div", "ph-bd");
         sec.appendChild(bd);
@@ -144,28 +144,28 @@
       }
       function slider(bd, s) {
         let row, r, o, show;
-        row = el("label", "ph-row", ((((((((((((((("<span>" + s[1])) + "</span><input type=\"range\" min=\"")) + s[2])) + "\" max=\"")) + s[3])) + "\" step=\"")) + s[4])) + "\"><output></output>"));
+        row = el("label", "ph-row", (((((((("<span>" + s[1]) + "</span><input type=\"range\" min=\"") + s[2]) + "\" max=\"") + s[3]) + "\" step=\"") + s[4]) + "\"><output></output>"));
         r = row.querySelector("input");
         o = row.querySelector("output");
         r.value = params[s[0]];
-        function _cb9507_12() {
-          o.textContent = ((((s[0] === "ex")) || ((s[0] === "lg")))) ? ((+r.value)).toFixed(2) : Math.round((+r.value));
+        function fn_2() {
+          o.textContent = ((s[0] === "ex") || (s[0] === "lg")) ? ((+r.value)).toFixed(2) : Math.round((+r.value));
         }
-        show = _cb9507_12;
+        show = fn_2;
         show();
-        function _cb9507_13() {
+        function fn_3() {
           let u;
           show();
           u = {};
           u[s[0]] = +r.value;
           set(u);
         }
-        r.oninput = _cb9507_13;
-        function _cb9507_14() {
+        r.oninput = fn_3;
+        function fn_4() {
           P.commit();
         }
-        r.onchange = _cb9507_14;
-        function _cb9507_15() {
+        r.onchange = fn_4;
+        function fn_5() {
           let u;
           r.value = PL.PHOTO_DEFAULT[s[0]];
           show();
@@ -173,7 +173,7 @@
           u[s[0]] = +r.value;
           set(u, true);
         }
-        row.ondblclick = _cb9507_15;
+        row.ondblclick = fn_5;
         sliders[s[0]] = r;
         bd.appendChild(row);
       }
@@ -186,11 +186,12 @@
         tabs = el("div", "ph-tabs", "<button type=\"button\" data-c=\"m\" class=\"on\">RGB</button><button type=\"button\" data-c=\"r\">R</button><button type=\"button\" data-c=\"g\">G</button><button type=\"button\" data-c=\"b\">B</button><button type=\"button\" data-c=\"x\" title=\"Straighten all curves\">Reset</button>");
         bd.appendChild(tabs);
         bd.appendChild(cv);
-        function _cb9507_16() {
-          var c = params.curves || (params.curves = {});
+        function fn_6() {
+          let c;
+          c = params.curves || (params.curves = {});
           return c[ch] || (c[ch] = [[0, 0], [255, 255]]);
         }
-        pts = _cb9507_16;
+        pts = fn_6;
         dragI = -1;
         function draw() {
           let c, W, L, col;
@@ -201,10 +202,10 @@
           c.lineWidth = 1;
           for (var g = 1; g < 4; g += 1) {
             c.beginPath();
-            c.moveTo((((g * W)) / 4), 0);
-            c.lineTo((((g * W)) / 4), W);
-            c.moveTo(0, (((g * W)) / 4));
-            c.lineTo(W, (((g * W)) / 4));
+            c.moveTo(((g * W) / 4), 0);
+            c.lineTo(((g * W) / 4), W);
+            c.moveTo(0, ((g * W) / 4));
+            c.lineTo(W, ((g * W) / 4));
             c.stroke();
           }
           c.strokeStyle = "rgba(255,255,255,.22)";
@@ -218,34 +219,34 @@
           c.lineWidth = 2;
           c.beginPath();
           for (var x = 0; x < 256; x += 1) {
-            var X2 = ((x / 255)) * W;
-            var Y2 = W - ((((L[x] / 255)) * W));
+            var X2 = (x / 255) * W;
+            var Y2 = W - ((L[x] / 255) * W);
             x ? c.lineTo(X2, Y2) : c.moveTo(X2, Y2);
           }
           c.stroke();
           c.fillStyle = col;
-          function _cb9507_17(q) {
+          function each_q(q) {
             c.beginPath();
-            c.arc((((q[0] / 255)) * W), (W - ((((q[1] / 255)) * W))), 5, 0, 7);
+            c.arc(((q[0] / 255) * W), (W - ((q[1] / 255) * W)), 5, 0, 7);
             c.fill();
           }
-          pts().forEach(_cb9507_17);
+          pts().forEach(each_q);
         }
         function pos(ev) {
           let r;
           r = cv.getBoundingClientRect();
-          return [clampN((((((ev.clientX - r.left)) / r.width)) * 255), 0, 255), clampN((255 - ((((((ev.clientY - r.top)) / r.height)) * 255))), 0, 255)];
+          return [clampN(((((ev.clientX - r.left)) / r.width) * 255), 0, 255), clampN((255 - ((((ev.clientY - r.top)) / r.height) * 255)), 0, 255)];
         }
         function clampN(v, a, b) {
-          return ((v < a)) ? a : ((((v > b)) ? b : v));
+          return (v < a) ? a : (((v > b) ? b : v));
         }
-        function _cb9507_18(ev) {
+        function fn_ev(ev) {
           let q, l, best;
           q = pos(ev);
           l = pts();
           best = -1;
           var bd = 14;
-          function _cb9507_19(pt, i) {
+          function each_pt(pt, i) {
             let dd;
             dd = Math.hypot((pt[0] - q[0]), (pt[1] - q[1]));
             if (dd < bd) {
@@ -253,21 +254,21 @@
               best = i;
             }
           }
-          l.forEach(_cb9507_19);
+          l.forEach(each_pt);
           if (best < 0) {
             l.push(q);
-            function _cb9507_20(a, b) {
+            function compare_a(a, b) {
               return a[0] - b[0];
             }
-            l.sort(_cb9507_20);
+            l.sort(compare_a);
             best = l.indexOf(q);
           }
           dragI = best;
           cv.setPointerCapture(ev.pointerId);
           draw();
         }
-        cv.onpointerdown = _cb9507_18;
-        function _cb9507_21(ev) {
+        cv.onpointerdown = fn_ev;
+        function fn_ev_2(ev) {
           let q, l, pt, end;
           if (dragI < 0) {
             return;
@@ -275,7 +276,7 @@
           q = pos(ev);
           l = pts();
           pt = l[dragI];
-          end = ((dragI === 0)) || ((dragI === ((l.length - 1))));
+          end = (dragI === 0) || (dragI === (l.length - 1));
           if (!end) {
             var lo = l[(dragI - 1)][0] + 2;
             var hi = l[(dragI + 1)][0] - 2;
@@ -285,19 +286,19 @@
           set({curves: params.curves});
           draw();
         }
-        cv.onpointermove = _cb9507_21;
-        function _cb9507_22() {
+        cv.onpointermove = fn_ev_2;
+        function fn_7() {
           if (dragI >= 0) {
             dragI = -1;
             P.commit();
           }
         }
-        cv.onpointerup = _cb9507_22;
-        function _cb9507_23(ev) {
+        cv.onpointerup = fn_7;
+        function fn_ev_3(ev) {
           let q, l;
           q = pos(ev);
           l = pts();
-          for (var i = 1; i < ((l.length - 1)); i += 1) {
+          for (var i = 1; i < (l.length - 1); i += 1) {
             if (Math.hypot((l[i][0] - q[0]), (l[i][1] - q[1])) < 12) {
               l.splice(i, 1);
               set({curves: params.curves}, true);
@@ -306,8 +307,8 @@
             }
           }
         }
-        cv.ondblclick = _cb9507_23;
-        function _cb9507_24(ev) {
+        cv.ondblclick = fn_ev_3;
+        function fn_ev_4(ev) {
           var b = ev.target.closest("button");
           if (!b) {
             return;
@@ -319,13 +320,13 @@
             return;
           }
           ch = b.dataset.c;
-          function _cb9507_25(x) {
+          function each_x(x) {
             x.classList.toggle("on", (x === b));
           }
-          tabs.querySelectorAll("button").forEach(_cb9507_25);
+          tabs.querySelectorAll("button").forEach(each_x);
           draw();
         }
-        tabs.onclick = _cb9507_24;
+        tabs.onclick = fn_ev_4;
         draw();
       }
       function build() {
@@ -337,92 +338,92 @@
         histC.height = 70;
         root.appendChild(histC);
         looks = el("div", "ph-looks");
-        function _cb9507_26(l) {
+        function each_l(l) {
           var b = el("button", "", l[0]);
           b.type = "button";
-          function _cb9507_27() {
+          function fn_8() {
             reload(PL.photoLook(l[0]));
           }
-          b.onclick = _cb9507_27;
+          b.onclick = fn_8;
           looks.appendChild(b);
         }
-        PL.PHOTO_LOOKS.forEach(_cb9507_26);
+        PL.PHOTO_LOOKS.forEach(each_l);
         root.appendChild(looks);
         acts = el("div", "ph-acts", "<button type=\"button\" id=\"phauto\" title=\"Set the levels and add a little life\">Auto</button><button type=\"button\" id=\"phcmp\" title=\"Hold to see the original\">Compare</button><button type=\"button\" id=\"phcopy\">Copy</button><button type=\"button\" id=\"phpaste\">Paste</button><button type=\"button\" id=\"phreset\">Reset</button>");
         root.appendChild(acts);
-        function _cb9507_28() {
+        function fn_9() {
           let e, sc;
           e = list[0];
           sc = Math.min(1, (420 / Math.max(e.w, e.h, 1)));
-          function _cb9507_29(k) {
-            return P.IMG()[(((k && k.img)) ? k.img : k)];
+          function render_page_fn_k_2(k) {
+            return P.IMG()[((k && k.img) ? k.img : k)];
           }
-          function _cb9507_30(cv) {
+          function then_cv_2(cv) {
             reload(PL.photoAuto(cv));
             X.toast("Auto done! Adjust it from there.");
           }
-          PL.renderPage({w: Math.max(1, Math.round(e.w)), h: Math.max(1, Math.round(e.h)), bg: {t: "solid", c: "rgba(0,0,0,0)"}, els: [Object.assign({}, e, {x: 0, y: 0, rot: 0, opacity: 1, blend: "normal", hidden: false, shadow: null, photo: null})]}, sc, _cb9507_29).then(_cb9507_30);
+          PL.renderPage({w: Math.max(1, Math.round(e.w)), h: Math.max(1, Math.round(e.h)), bg: {t: "solid", c: "rgba(0,0,0,0)"}, els: [Object.assign({}, e, {x: 0, y: 0, rot: 0, opacity: 1, blend: "normal", hidden: false, shadow: null, photo: null})]}, sc, render_page_fn_k_2).then(then_cv_2);
         }
-        acts.querySelector("#phauto").onclick = _cb9507_28;
-        function _cb9507_31(off) {
-          function _cb9507_32(e) {
+        acts.querySelector("#phauto").onclick = fn_9;
+        function fn_off(off) {
+          function each_e_2(e) {
             e.photo = off ? null : ((PL.photoActive(params) ? JSON.parse(JSON.stringify(params)) : null));
           }
-          list.forEach(_cb9507_32);
+          list.forEach(each_e_2);
           P.drawPage();
-          function _cb9507_33(e) {
+          function map_e_2(e) {
             return e.id;
           }
-          P.select(X.sels().map(_cb9507_33));
+          P.select(X.sels().map(map_e_2));
         }
         cmp = acts.querySelector("#phcmp");
-        hold = _cb9507_31;
-        function _cb9507_34() {
+        hold = fn_off;
+        function fn_10() {
           hold(true);
         }
-        cmp.onpointerdown = _cb9507_34;
-        function _cb9507_35() {
+        cmp.onpointerdown = fn_10;
+        function fn_11() {
           hold(false);
         }
-        cmp.onpointerup = cmp.onpointerleave = _cb9507_35;
-        function _cb9507_36() {
+        cmp.onpointerup = cmp.onpointerleave = fn_11;
+        function fn_12() {
           copied = JSON.parse(JSON.stringify(params));
           X.toast("Copied! Pick other layers and press Paste.");
         }
-        acts.querySelector("#phcopy").onclick = _cb9507_36;
-        function _cb9507_37() {
+        acts.querySelector("#phcopy").onclick = fn_12;
+        function fn_13() {
           if (!copied) {
             X.toast("Copy the settings of a layer first!");
             return;
           }
           reload(Object.assign(PL.photoNew(), JSON.parse(JSON.stringify(copied))));
         }
-        acts.querySelector("#phpaste").onclick = _cb9507_37;
-        function _cb9507_38() {
+        acts.querySelector("#phpaste").onclick = fn_13;
+        function fn_14() {
           reload(PL.photoNew());
         }
-        acts.querySelector("#phreset").onclick = _cb9507_38;
-        function _cb9507_39(g) {
-          function _cb9507_40(bd) {
-            function _cb9507_41(s) {
+        acts.querySelector("#phreset").onclick = fn_14;
+        function each_g(g) {
+          function section_fn_bd(bd) {
+            function each_s(s) {
               slider(bd, s);
             }
-            g[1].forEach(_cb9507_41);
+            g[1].forEach(each_s);
           }
-          root.appendChild(section(g[0], _cb9507_40));
+          root.appendChild(section(g[0], section_fn_bd));
         }
-        GROUPS.forEach(_cb9507_39);
+        GROUPS.forEach(each_g);
         root.appendChild(section("Curves", curves));
         root.appendChild(el("p", "ph-note", "Works on pictures, shapes, paths and chips. Double-click a slider to zero it. Everything stays editable, nothing is baked in."));
         hist();
       }
       build();
     }
-    X.open(anchor, ((((("<h5>Photo <small>" + list.length)) + ((((list.length === 1)) ? " layer" : " layers")))) + "</small></h5><div class=\"ph-root\"></div>"), _cb9507_6);
+    X.open(anchor, ((("<h5>Photo <small>" + list.length) + (((list.length === 1) ? " layer" : " layers"))) + "</small></h5><div class=\"ph-root\"></div>"), open_fn_p);
   }
   b = X.btn("auto", "Photo", panel);
   if (b && b.querySelector("svg")) {
-    b.querySelector("svg").innerHTML = ((window.PHV_ALL && PHV_ALL.photo)) || "";
+    b.querySelector("svg").innerHTML = (window.PHV_ALL && PHV_ALL.photo) || "";
   }
   window.PallyPhoto = {open: panel};
 })();

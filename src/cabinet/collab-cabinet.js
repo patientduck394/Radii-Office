@@ -3,7 +3,7 @@
   'use strict';
   let cab, RC, root, ROOT, OWN, ownId, layer, peersNow, drawQ, comments, tr, pads;
   cab = window.RadiiCabinet && window.RadiiCabinet._collab;
-  if (((!window.RadiiCollab)) || ((!cab))) {
+  if ((!window.RadiiCollab) || (!cab)) {
     return;
   }
   RC = window.RadiiCollab;
@@ -36,15 +36,15 @@
   function insertMissing(out, list, exists) {
     let added;
     added = false;
-    function _cb935p_1(id, i) {
+    function each_id(id, i) {
       let at;
-      if (((out.indexOf(id) !== ((-1)))) || ((!exists(id)))) {
+      if ((out.indexOf(id) !== (-1)) || (!exists(id))) {
         return;
       }
       at = 0;
       for (let k = i - 1; k >= 0; k -= 1) {
         const p = out.indexOf(list[k]);
-        if (p !== ((-1))) {
+        if (p !== (-1)) {
           at = p + 1;
           break;
         }
@@ -52,7 +52,7 @@
       out.splice(at, 0, id);
       added = true;
     }
-    ((list || [])).forEach(_cb935p_1);
+    ((list || [])).forEach(each_id);
     return added;
   }
   function apply(changed, full, lost) {
@@ -61,58 +61,57 @@
     again = [];
     local_ = full ? {} : snapshot();
     kids = {};
-    function _cb935p_2(k) {
+    function each_k(k) {
       let u;
       u = RC.unit(k);
-      if (((!u)) || ((!u.k))) {
+      if ((!u) || (!u.k)) {
         return;
       }
-      (kids[u.p] = kids[u.p] || []).push({ id: k.slice(2), u: u });
+      (kids[u.p] = kids[u.p] || []).push({id: k.slice(2), u: u});
     }
-    RC.unitKeys("n:").forEach(_cb935p_2);
+    RC.unitKeys("n:").forEach(each_k);
     function order(key, kind, P) {
-      let have, ids, exists, a, b;
-      function _cb935p_3(x) {
+      let have, ids, a, b;
+      function keep_x(x) {
         return x.u.k === kind;
       }
-      function _cb935p_4(x) {
+      function map_x(x) {
         return x.id;
       }
-      have = ((kids[P] || [])).filter(_cb935p_3).map(_cb935p_4);
-      function _cb935p_5(id) {
-        return have.indexOf(id) !== ((-1));
+      have = ((kids[P] || [])).filter(keep_x).map(map_x);
+      function keep_id(id) {
+        return have.indexOf(id) !== (-1);
       }
-      ids = ((RC.unit(key) || [])).filter(_cb935p_5);
-      function _cb935p_6(id) {
-        return have.indexOf(id) !== ((-1));
+      ids = ((RC.unit(key) || [])).filter(keep_id);
+      function exists(id) {
+        return have.indexOf(id) !== (-1);
       }
-      exists = _cb935p_6;
       a = insertMissing(ids, lost[key], exists);
       b = full ? false : insertMissing(ids, local_[key], exists);
       if (a || b) {
         again.push(key);
       }
-      function _cb935p_7(id) {
-        if (ids.indexOf(id) === ((-1))) {
+      function each_id_2(id) {
+        if (ids.indexOf(id) === (-1)) {
           ids.push(id);
         }
       }
-      have.forEach(_cb935p_7);
+      have.forEach(each_id_2);
       return ids;
     }
     seen = {};
     function build(P) {
       let files, folders;
-      function _cb935p_8(id) {
+      function map_id(id) {
         let n;
         n = clone(RC.unit(("n:" + id)));
         delete n.k;
         delete n.p;
         return n;
       }
-      files = order(("of:" + P), "f", P).map(_cb935p_8);
+      files = order(("of:" + P), "f", P).map(map_id);
       folders = [];
-      function _cb935p_9(id) {
+      function each_id_3(id) {
         let n, sub;
         if (seen[id]) {
           return;
@@ -128,7 +127,7 @@
         n.folders = sub.folders;
         folders.push(n);
       }
-      order(("od:" + P), "d", P).forEach(_cb935p_9);
+      order(("od:" + P), "d", P).forEach(each_id_3);
       return {files: files, folders: folders};
     }
     t = build(ROOT);
@@ -158,11 +157,11 @@
     return true;
   }
   function hasBackup() {
-    return ((((!((!ownId)))) && cab.has(ownId))) && ((cab.id() !== ownId));
+    return ((!(!ownId)) && cab.has(ownId)) && (cab.id() !== ownId);
   }
   function restore() {
     let shared;
-    if (((!ownId)) || ((!cab.has(ownId)))) {
+    if ((!ownId) || (!cab.has(ownId))) {
       return;
     }
     shared = cab.id();
@@ -189,7 +188,7 @@
   }
   function nameOf(path) {
     let id, hit;
-    if (((!path)) || ((!path.length))) {
+    if ((!path) || (!path.length)) {
       return "the top of the drawer";
     }
     id = path[(path.length - 1)];
@@ -201,7 +200,7 @@
     return {path: cab.path()};
   }
   function where(cur) {
-    return cur ? (("In " + nameOf(cur.path))) : "Browsing";
+    return cur ? ("In " + nameOf(cur.path)) : "Browsing";
   }
   layer = null;
   peersNow = [];
@@ -211,11 +210,11 @@
       return;
     }
     drawQ = true;
-    function _cb935p_10() {
+    function frame() {
       drawQ = false;
       drawCursors(peersNow);
     }
-    requestAnimationFrame(_cb935p_10);
+    requestAnimationFrame(frame);
   }
   function drawCursors(peers) {
     let head;
@@ -224,27 +223,27 @@
     if (!head) {
       return;
     }
-    if (((!layer)) || ((layer.parentNode !== head))) {
+    if ((!layer) || (layer.parentNode !== head)) {
       layer = document.createElement("div");
       layer.className = "rc-tabdots rc-cab-dots";
       layer.style.cssText = "display:flex;gap:6px;align-items:center;margin-top:8px;min-height:0";
       const h1 = head.querySelector("h1");
-      ((((h1 && h1.parentNode)) || head)).appendChild(layer);
+      (((h1 && h1.parentNode) || head)).appendChild(layer);
     }
-    function _cb935p_11(p) {
-      return {key: p.id, tag: "i", cls: "", style: ((("background:" + p.color)) + ";width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"), title: (((p.name + " · ")) + where(p.cur)), html: ""};
+    function map_p(p) {
+      return {key: p.id, tag: "i", cls: "", style: (("background:" + p.color) + ";width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"), title: ((p.name + " · ") + where(p.cur)), html: ""};
     }
-    RC.keyed(layer, peers.map(_cb935p_11));
+    RC.keyed(layer, peers.map(map_p));
   }
   function follow(cur) {
     if (cur && cur.path) {
       cab.goPath(cur.path);
     }
   }
-  function _cb935p_12() {
+  function fn() {
     RC.cursorMoved();
   }
-  new MutationObserver(_cb935p_12).observe((document.getElementById("folder-breadcrumb") || document.body), {childList: true, subtree: true});
+  new MutationObserver(fn).observe((document.getElementById("folder-breadcrumb") || document.body), {childList: true, subtree: true});
   function findFolder(id) {
     let hit, trail;
     hit = null;
@@ -253,7 +252,7 @@
     return hit ? {f: hit, trail: trail} : null;
   }
   function target(id) {
-    return ((id === ROOT)) ? cab.drawer() : ((findFolder(id) || {})).f;
+    return (id === ROOT) ? cab.drawer() : ((findFolder(id) || {})).f;
   }
   function curTarget() {
     let p;
@@ -263,18 +262,18 @@
   function commit() {
     cab.set(cab.drawer().name, cab.drawer().files, cab.drawer().folders, cab.drawer().comments);
   }
-  function _cb935p_13() {
+  function fn_2() {
     let out, d;
     out = [];
     d = cab.drawer();
-    function _cb935p_14(c) {
-      out.push({id: (((ROOT + "|")) + c.id), where: ("Drawer · " + d.name), items: c.items});
+    function each_c(c) {
+      out.push({id: ((ROOT + "|") + c.id), where: ("Drawer · " + d.name), items: c.items});
     }
-    ((d.comments || [])).forEach(_cb935p_14);
+    ((d.comments || [])).forEach(each_c);
     (function walk(list) { list.forEach(function (f) { (f.comments || []).forEach(function (c) { out.push({ id: f.id + '|' + c.id, where: 'Folder · ' + f.name, items: c.items }); }); walk(f.folders || []); }); })(d.folders);
     return out;
   }
-  function _cb935p_15(text, me) {
+  function fn_text(text, me) {
     let c;
     c = curTarget();
     if (!c.t) {
@@ -286,35 +285,35 @@
     commit();
     return true;
   }
-  function _cb935p_16(id, text, me) {
+  function fn_id(id, text, me) {
     let p, t, c;
     p = id.split("|");
     t = target(p[0]);
-    function _cb935p_17(x) {
+    function find_x(x) {
       return x.id === p[1];
     }
-    c = t && ((t.comments || [])).find(_cb935p_17);
+    c = t && ((t.comments || [])).find(find_x);
     if (c) {
       c.items.push({by: me.id, name: me.name, text: text, at: Date.now()});
       commit();
     }
   }
-  function _cb935p_18(id) {
+  function fn_id_2(id) {
     let p, t;
     p = id.split("|");
     t = target(p[0]);
     if (t) {
-      function _cb935p_19(x) {
+      function keep_x_2(x) {
         return x.id !== p[1];
       }
-      t.comments = ((t.comments || [])).filter(_cb935p_19);
+      t.comments = ((t.comments || [])).filter(keep_x_2);
       if (!t.comments.length) {
         delete t.comments;
       }
       commit();
     }
   }
-  function _cb935p_20(id) {
+  function fn_id_3(id) {
     let p;
     p = id.split("|")[0];
     if (p === ROOT) {
@@ -326,16 +325,16 @@
       }
     }
   }
-  comments = {hint: "Comment on the folder you are in (or the drawer)", list: _cb935p_13, add: _cb935p_15, reply: _cb935p_16, resolve: _cb935p_18, jump: _cb935p_20};
-  function _cb935p_21(k) {
-    return ((k.indexOf("of:") === 0)) || ((k.indexOf("od:") === 0));
+  comments = {hint: "Comment on the folder you are in (or the drawer)", list: fn_2, add: fn_text, reply: fn_id, resolve: fn_id_2, jump: fn_id_3};
+  function fn_k(k) {
+    return (k.indexOf("of:") === 0) || (k.indexOf("od:") === 0);
   }
-  RC.init({app: "cabinet", appName: "Cabinet", docName: "drawer", adapter: {snapshot: snapshot, apply: apply, mergeable: _cb935p_21, begin: begin, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
-  function _cb935p_22() {
+  RC.init({app: "cabinet", appName: "Cabinet", docName: "drawer", adapter: {snapshot: snapshot, apply: apply, mergeable: fn_k, begin: begin, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
+  function fn_3() {
     RC.changed();
     drawSoon();
   }
-  window.onCabinetChange = _cb935p_22;
+  window.onCabinetChange = fn_3;
   tr = document.querySelector("#os-title .os-tr");
   if (tr) {
     tr.insertBefore(RC.shareButton(), tr.firstChild);

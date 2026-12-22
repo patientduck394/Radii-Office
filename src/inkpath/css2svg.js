@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   let PRESETS, cvx, cssColorCache, BASE, seq, dlg, liveStyle, exp;
-  if (((typeof objects)) === "undefined") {
+  if ((typeof objects) === "undefined") {
     return;
   }
   PRESETS = [["Aero gel button", "background: linear-gradient(180deg, #ff92d8 0%, #FF60C5 100%);\nborder: 1px solid #ffb8e4;\nborder-radius: 10px;\nbox-shadow: 0 4px 15px rgba(255, 96, 197, 0.5), inset 0 1px 2px #fff;\ncolor: #fff;\nfont: bold 18px \"JetBrains Mono\";\npadding: 14px 28px;", "Inkpath!"], ["Glossy pill", "background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.1) 50%, transparent 51%), linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);\nborder: 2px solid #e0f2fe;\nborder-radius: 999px;\nbox-shadow: 0 6px 18px rgba(2, 132, 199, 0.45);\ncolor: #fff;\nfont: 800 16px \"JetBrains Mono\";\npadding: 12px 30px;", "Gel Pill"], ["Glass card", "background: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(240,249,255,0.75) 100%);\nborder: 2px solid rgba(255,255,255,0.95);\nborder-radius: 16px;\nbox-shadow: 0 15px 45px rgba(0,0,0,0.25), inset 0 1px 2px #fff;\ncolor: #334155;\nfont: 600 15px \"JetBrains Mono\";\nwidth: 220px;\nheight: 120px;", "Glass Card"], ["Lime chip", "background: linear-gradient(180deg, #98f838 0%, #54c702 100%);\nborder: 1px solid #b2fc7d;\nborder-radius: 6px;\nbox-shadow: 0 4px 12px rgba(104, 199, 2, 0.35), inset 0 1px 2px #fff;\ncolor: #fff;\nfont: bold 13px \"JetBrains Mono\";\npadding: 6px 12px;\ntext-shadow: 0 1px 2px rgba(0,0,0,0.3);", "chip"], ["Candy stripe pill", "display: inline-block;\nborder: 3px solid transparent;\nbackground: linear-gradient(var(--mx), var(--mx)) padding-box, repeating-linear-gradient(45deg, var(--m) 0 4px, var(--ml) 4px 8px) border-box;\ncolor: var(--mk);\nborder-radius: 999px;\npadding: 0px 12px;\nfont-weight: 900;\nline-height: 1.45;\n--m: #22d3ee;\n--ml: #a5f3fc;\n--mx: #f0fdff;\n--mk: #0a3a4a;", "Inkpath!"], ["Sunset orb", "background: radial-gradient(circle at 35% 30%, #fff7ed 0%, #fb923c 45%, #c2410c 100%);\nborder-radius: 50%;\nbox-shadow: 0 10px 30px rgba(194, 65, 12, 0.5), inset 0 -6px 14px rgba(0,0,0,0.25);\nwidth: 140px;\nheight: 140px;", ""]];
@@ -18,7 +18,7 @@
       if (ch === ")") {
         depth -= 1;
       }
-      if (((ch === ",")) && ((depth === 0))) {
+      if ((ch === ",") && (depth === 0)) {
         out.push(cur.trim());
         cur = "";
       } else {
@@ -47,7 +47,7 @@
     cvx.fillStyle = c;
     cvx.fillRect(0, 0, 1, 1);
     d = cvx.getImageData(0, 0, 1, 1).data;
-    return (cssColorCache[c] = 'rgba(' + d[0] + ', ' + d[1] + ', ' + d[2] + ', ' + Math.round(d[3] / 255 * 1000) / 1000 + ')');
+    return cssColorCache[c] = ((((((("rgba(" + d[0]) + ", ") + d[1]) + ", ") + d[2]) + ", ") + (Math.round(((d[3] / 255) * 1000)) / 1000)) + ")";
   }
   function plainColors(s) {
     return String(s).replace(/\b(?:color|oklch|oklab|lab|lch|hwb|hsla?)\([^()]*\)/gi, plainColor);
@@ -60,18 +60,18 @@
     c = plainColors(c);
     m = String(c).match(/rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:\s*[,\/]\s*([\d.]+%?))?\s*\)/);
     if (m) {
-      let a = ((m[4] === undefined)) ? 1 : ((((m[4].slice((-1)) === "%")) ? ((parseFloat(m[4]) / 100)) : parseFloat(m[4])));
-      return (((((("#" + hex2((+m[1])))) + hex2((+m[2])))) + hex2((+m[3])))) + hex2((a * 255));
+      let a = (m[4] === undefined) ? 1 : (((m[4].slice((-1)) === "%") ? (parseFloat(m[4]) / 100) : parseFloat(m[4])));
+      return ((("#" + hex2((+m[1]))) + hex2((+m[2]))) + hex2((+m[3]))) + hex2((a * 255));
     }
     if (/^#[0-9a-f]{3,8}$/i.test(c)) {
-      return ((c.length === 7)) ? ((c + "ff")) : c;
+      return (c.length === 7) ? (c + "ff") : c;
     }
     return null;
   }
   function alphaOf(c) {
     let h;
     h = toHex8(c);
-    return h ? ((parseInt(h.slice(7, 9), 16) / 255)) : 0;
+    return h ? (parseInt(h.slice(7, 9), 16) / 255) : 0;
   }
   function colorAt(stops, o) {
     if (o <= stops[0].o) {
@@ -81,10 +81,10 @@
       const a = stops[(i - 1)];
       const b = stops[i];
       if (o <= b.o) {
-        const t = ((b.o === a.o)) ? 1 : ((((o - a.o)) / ((b.o - a.o))));
+        const t = (b.o === a.o) ? 1 : (((o - a.o)) / ((b.o - a.o)));
         let out = "#";
         for (let k = 1; k < 9; k += 2) {
-          out += hex2((((parseInt(a.c.substr(k, 2), 16) * ((1 - t)))) + ((parseInt(b.c.substr(k, 2), 16) * t))));
+          out += hex2(((parseInt(a.c.substr(k, 2), 16) * ((1 - t))) + (parseInt(b.c.substr(k, 2), 16) * t)));
         }
         return out;
       }
@@ -94,36 +94,35 @@
   function clipStops(stops) {
     let out;
     out = [{c: colorAt(stops, 0), o: 0}];
-    function _cbymy9_1(st) {
-      if (((st.o > 0)) && ((st.o < 1))) {
+    function each_st(st) {
+      if ((st.o > 0) && (st.o < 1)) {
         out.push({c: st.c, o: st.o});
       }
     }
-    stops.forEach(_cbymy9_1);
+    stops.forEach(each_st);
     out.push({c: colorAt(stops, 1), o: 1});
     return out;
   }
   function radialGeom(head, w, h) {
-    let t, at, shapeT, posT, cx, cy, circle, sizeT, isKw, lens, kw, r4;
+    let t, at, shapeT, posT, cx, cy, circle, sizeT, lens, kw;
     t = words((head || ""));
     at = t.indexOf("at");
-    shapeT = ((at < 0)) ? t : t.slice(0, at);
-    posT = ((at < 0)) ? [] : t.slice((at + 1));
-    cx = posT.length ? evalLen(posT[0], w) : ((w / 2));
-    cy = ((posT.length > 1)) ? evalLen(posT[1], h) : ((h / 2));
+    shapeT = (at < 0) ? t : t.slice(0, at);
+    posT = (at < 0) ? [] : t.slice((at + 1));
+    cx = posT.length ? evalLen(posT[0], w) : (w / 2);
+    cy = (posT.length > 1) ? evalLen(posT[1], h) : (h / 2);
     circle = shapeT.indexOf("circle") >= 0;
-    function _cbymy9_2(x) {
-      return ((x !== "circle")) && ((x !== "ellipse"));
+    function keep_x(x) {
+      return (x !== "circle") && (x !== "ellipse");
     }
-    sizeT = shapeT.filter(_cbymy9_2);
-    function _cbymy9_3(x) {
+    sizeT = shapeT.filter(keep_x);
+    function isKw(x) {
       return /^(closest|farthest)-(side|corner)$/.test(x);
     }
-    isKw = _cbymy9_3;
-    function _cbymy9_4(x) {
+    function keep_x_2(x) {
       return !isKw(x);
     }
-    lens = sizeT.filter(_cbymy9_4);
+    lens = sizeT.filter(keep_x_2);
     kw = sizeT.find(isKw) || "farthest-corner";
     if (lens.length === 1) {
       circle = true;
@@ -132,7 +131,7 @@
     let ry;
     if (lens.length) {
       rx = evalLen(lens[0], w);
-      ry = ((lens.length > 1)) ? evalLen(lens[1], h) : rx;
+      ry = (lens.length > 1) ? evalLen(lens[1], h) : rx;
     } else {
       const far = /farthest/.test(kw);
       const pick = far ? Math.max : Math.min;
@@ -147,19 +146,19 @@
         }
       } else {
         let best = null;
-        function _cbymy9_5(c) {
+        function each_c(c) {
           let d;
           d = Math.hypot((c[0] - cx), (c[1] - cy));
-          if (((!best)) || ((far ? ((d > best.d)) : ((d < best.d))))) {
+          if ((!best) || ((far ? (d > best.d) : (d < best.d)))) {
             best = {d: d, x: (c[0] - cx), y: (c[1] - cy)};
           }
         }
-        [[0, 0], [w, 0], [w, h], [0, h]].forEach(_cbymy9_5);
-        if (((circle || ((!((sy > 0)))))) || ((!((sx > 0))))) {
+        [[0, 0], [w, 0], [w, h], [0, h]].forEach(each_c);
+        if ((circle || (!(sy > 0))) || (!(sx > 0))) {
           rx = ry = best.d;
         } else {
           const k = sx / sy;
-          const s2 = Math.sqrt((Math.pow((best.x / k), 2) + ((best.y * best.y))));
+          const s2 = Math.sqrt((Math.pow((best.x / k), 2) + (best.y * best.y)));
           ry = s2;
           rx = k * s2;
         }
@@ -167,10 +166,9 @@
     }
     rx = Math.max(0.01, (rx || 0));
     ry = Math.max(0.01, (ry || 0));
-    function _cbymy9_6(n) {
+    function r4(n) {
       return Math.round((n * 10000)) / 10000;
     }
-    r4 = _cbymy9_6;
     return {cx: r4((cx / w)), cy: r4((cy / h)), rx: r4((rx / w)), ry: r4((ry / h)), L: rx};
   }
   function angleOf(v) {
@@ -183,12 +181,12 @@
       return n * 0.9;
     }
     if (/rad$/.test(v)) {
-      return ((n * 180)) / Math.PI;
+      return (n * 180) / Math.PI;
     }
     return n;
   }
   function parseGradient(g, w, h) {
-    let m, repeating, kind, parts, isColor, angle, geom, conic, th, ux, uy, L, pos, stops, rgbOf, clear, i, period, ex, ey, len, inkAngle;
+    let m, repeating, kind, parts, angle, geom, conic, th, ux, uy, L, stops, i, period, ex, ey, len, inkAngle;
     w = w || 100;
     h = h || 100;
     g = plainColors(g);
@@ -196,17 +194,16 @@
     if (!m) {
       return null;
     }
-    repeating = !((!m[1]));
+    repeating = !(!m[1]);
     kind = m[2];
     parts = splitTop(m[3]);
-    function _cbymy9_7(p) {
+    function isColor(p) {
       return /^(rgb|#|hsl|transparent)/i.test(p);
     }
-    isColor = _cbymy9_7;
     angle = 180;
     geom = null;
     conic = null;
-    if (((((kind === "linear")) && parts.length)) && ((!isColor(parts[0])))) {
+    if (((kind === "linear") && parts.length) && (!isColor(parts[0]))) {
       const head = parts.shift();
       const deg = head.match(/(-?[\d.]+)deg/);
       const turn = head.match(/(-?[\d.]+)turn/);
@@ -216,7 +213,7 @@
       } else if (turn) {
         angle = parseFloat(turn[1]) * 360;
       } else if (rad) {
-        angle = ((parseFloat(rad[1]) * 180)) / Math.PI;
+        angle = (parseFloat(rad[1]) * 180) / Math.PI;
       } else if (/to /.test(head)) {
         const t = head.trim();
         const map = {"to top": 0, "to right": 90, "to bottom": 180, "to left": 270};
@@ -225,23 +222,23 @@
         } else {
           const up = /top/.test(t);
           const right = /right/.test(t);
-          const corner = ((Math.atan2(h, w) * 180)) / Math.PI;
-          angle = up ? ((right ? corner : ((360 - corner)))) : ((right ? ((180 - corner)) : ((180 + corner))));
+          const corner = (Math.atan2(h, w) * 180) / Math.PI;
+          angle = up ? ((right ? corner : (360 - corner))) : ((right ? (180 - corner) : (180 + corner)));
         }
       }
     } else if (kind === "radial") {
-      geom = radialGeom((((parts.length && ((!isColor(parts[0]))))) ? parts.shift() : ""), w, h);
+      geom = radialGeom(((parts.length && (!isColor(parts[0]))) ? parts.shift() : ""), w, h);
     } else if (kind === "conic") {
-      const t = words((((parts.length && ((!isColor(parts[0]))))) ? parts.shift() : ""));
+      const t = words(((parts.length && (!isColor(parts[0]))) ? parts.shift() : ""));
       const f = t.indexOf("from");
       const at = t.indexOf("at");
-      conic = {from: (((f >= 0)) ? angleOf(t[(f + 1)]) : 0), cx: (((at >= 0)) ? evalLen(t[(at + 1)], w) : ((w / 2))), cy: (((((at >= 0)) && t[(at + 2)])) ? evalLen(t[(at + 2)], h) : ((h / 2)))};
+      conic = {from: ((f >= 0) ? angleOf(t[(f + 1)]) : 0), cx: ((at >= 0) ? evalLen(t[(at + 1)], w) : (w / 2)), cy: (((at >= 0) && t[(at + 2)]) ? evalLen(t[(at + 2)], h) : (h / 2))};
     }
-    th = ((angle * Math.PI)) / 180;
+    th = (angle * Math.PI) / 180;
     ux = Math.sin(th);
     uy = -Math.cos(th);
-    L = ((kind === "linear")) ? ((((Math.abs((w * ux)) + Math.abs((h * uy)))) || 1)) : ((geom ? geom.L : 360));
-    function _cbymy9_8(v) {
+    L = (kind === "linear") ? ((Math.abs((w * ux)) + Math.abs((h * uy))) || 1) : ((geom ? geom.L : 360));
+    function pos(v) {
       let n;
       if (v === undefined) {
         return null;
@@ -255,45 +252,42 @@
       }
       return n / L;
     }
-    pos = _cbymy9_8;
     stops = [];
-    function _cbymy9_9(p) {
+    function each_p(p) {
       let cm, col;
       cm = p.match(/^(rgba?\([^)]*\)|#[0-9a-f]{3,8}|transparent)\s*(-?[\d.]+(?:%|px|deg|turn|rad|grad))?(?:\s+(-?[\d.]+(?:%|px|deg|turn|rad|grad)))?/i);
       if (!cm) {
         return;
       }
-      col = toHex8((((cm[1] === "transparent")) ? "rgba(0, 0, 0, 0)" : cm[1]));
+      col = toHex8(((cm[1] === "transparent") ? "rgba(0, 0, 0, 0)" : cm[1]));
       stops.push({c: col, o: pos(cm[2])});
       if (cm[3] !== undefined) {
         stops.push({c: col, o: pos(cm[3])});
       }
     }
-    parts.forEach(_cbymy9_9);
+    parts.forEach(each_p);
     if (stops.length < 2) {
       return null;
     }
-    function _cbymy9_10(c) {
+    function rgbOf(c) {
       return c.slice(0, 7);
     }
-    function _cbymy9_11(c) {
+    function clear(c) {
       return parseInt(c.slice(7, 9), 16) === 0;
     }
-    rgbOf = _cbymy9_10;
-    clear = _cbymy9_11;
     for (let i = 0; i < stops.length; i += 1) {
       if (!clear(stops[i].c)) {
         continue;
       }
-      function _cbymy9_12(t) {
+      function find_t(t) {
         return !clear(t.c);
       }
-      function _cbymy9_13(t) {
+      function find_t_2(t) {
         return !clear(t.c);
       }
-      const prev = stops.slice(0, i).reverse().find(_cbymy9_12);
-      const next = stops.slice((i + 1)).find(_cbymy9_13);
-      if (((prev && next)) && ((rgbOf(prev.c) !== rgbOf(next.c)))) {
+      const prev = stops.slice(0, i).reverse().find(find_t);
+      const next = stops.slice((i + 1)).find(find_t_2);
+      if ((prev && next) && (rgbOf(prev.c) !== rgbOf(next.c))) {
         stops.splice((i + 1), 0, {c: (rgbOf(next.c) + "00"), o: stops[i].o});
         stops[i] = {c: (rgbOf(prev.c) + "00"), o: stops[i].o};
         i += 1;
@@ -305,7 +299,7 @@
       stops[0].o = 0;
     }
     if (stops[(stops.length - 1)].o === null) {
-      stops[(stops.length - 1)].o = repeating ? ((stops[0].o + 1)) : 1;
+      stops[(stops.length - 1)].o = repeating ? (stops[0].o + 1) : 1;
     }
     for (let i = 1; i < stops.length; i += 1) {
       if (stops[i].o !== null) {
@@ -318,7 +312,7 @@
       const a = stops[(i - 1)].o;
       const b = stops[j].o;
       for (let k = i; k < j; k += 1) {
-        stops[k].o = a + ((((((b - a)) * ((((k - i)) + 1)))) / ((((j - i)) + 1))));
+        stops[k].o = a + ((((b - a)) * (((k - i) + 1))) / (((j - i) + 1)));
       }
     }
     for (let i = 1; i < stops.length; i += 1) {
@@ -327,14 +321,14 @@
       }
     }
     period = stops[(stops.length - 1)].o - stops[0].o;
-    if (repeating && ((period > 0.0005))) {
+    if (repeating && (period > 0.0005)) {
       const tiled = [];
       const first = Math.floor((((0 - stops[0].o)) / period));
-      for (let k = first; ((((stops[0].o + ((k * period)))) < 1)) && ((tiled.length < 1200)); k += 1) {
-        function _cbymy9_14(st) {
-          tiled.push({c: st.c, o: (st.o + ((k * period)))});
+      for (let k = first; ((stops[0].o + (k * period)) < 1) && (tiled.length < 1200); k += 1) {
+        function each_st_2(st) {
+          tiled.push({c: st.c, o: (st.o + (k * period))});
         }
-        stops.forEach(_cbymy9_14);
+        stops.forEach(each_st_2);
       }
       stops = tiled;
     }
@@ -346,69 +340,67 @@
     if (kind === "conic") {
       return {type: "conic", from: conic.from, cx: conic.cx, cy: conic.cy, stops: stops};
     }
-    ex = ((w * ux)) / L;
-    ey = ((h * uy)) / L;
+    ex = (w * ux) / L;
+    ey = (h * uy) / L;
     len = Math.hypot(ex, ey) || 1;
-    inkAngle = ((((((((Math.atan2(ey, ex) * 180)) / Math.PI)) % 360)) + 360)) % 360;
+    inkAngle = (((((Math.atan2(ey, ex) * 180) / Math.PI) % 360) + 360)) % 360;
     return {type: "linear", angle: (Math.round((inkAngle * 1000)) / 1000), scale: (Math.round((1000 / len)) / 1000), stops: stops};
   }
   function parseShadows(s) {
-    if (((!s)) || ((s === "none"))) {
+    if ((!s) || (s === "none")) {
       return [];
     }
     s = plainColors(s);
-    function _cbymy9_15(one) {
+    function map_one(one) {
       let inset, col, nums;
       inset = /\binset\b/.test(one);
       col = ((one.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/i) || ["rgba(0, 0, 0, 0.5)"]))[0];
-      function _cbymy9_16(n) {
+      function keep_n(n) {
         return !isNaN(n);
       }
-      nums = one.replace(col, "").replace("inset", "").trim().split(/\s+/).map(parseFloat).filter(_cbymy9_16);
+      nums = one.replace(col, "").replace("inset", "").trim().split(/\s+/).map(parseFloat).filter(keep_n);
       return {inset: inset, dx: (nums[0] || 0), dy: (nums[1] || 0), blur: (((nums[2] || 0)) / 2), color: (toHex8(col) || "#00000080")};
     }
-    return splitTop(s).map(_cbymy9_15);
+    return splitTop(s).map(map_one);
   }
   function parseRules(css) {
-    let src, list, seen, varsOnly, add, join, all, defined, missing, pre;
+    let src, list, seen, all, defined, missing, pre;
     src = String((css || "")).replace(/\/\*[\s\S]*?\*\//g, "");
     list = [];
     seen = {main: true};
-    function _cbymy9_17(d) {
+    function varsOnly(d) {
       let ds;
-      function _cbymy9_18(x) {
+      function map_x(x) {
         return x.trim();
       }
-      ds = d.split(";").map(_cbymy9_18).filter(Boolean);
-      function _cbymy9_19(x) {
+      ds = d.split(";").map(map_x).filter(Boolean);
+      function all_x(x) {
         return /^--/.test(x);
       }
-      return ((ds.length > 0)) && ds.every(_cbymy9_19);
+      return (ds.length > 0) && ds.every(all_x);
     }
-    varsOnly = _cbymy9_17;
-    function _cbymy9_20(t, d, spec, global_) {
+    function add(t, d, spec, global_) {
       d = String(d).replace(/[{}]/g, "").trim();
       seen[t] = true;
       if (d) {
         list.push({t: t, d: d, spec: spec, rank: (global_ ? 0 : ((varsOnly(d) ? 2 : 1))), n: list.length});
       }
     }
-    add = _cbymy9_20;
     function targets(sel, def_, base) {
       let out;
       out = {};
-      function _cbymy9_21(part) {
+      function each_part(part) {
         let t, sp;
         t = /::?before\b/i.test(part) ? "before" : ((/::?after\b/i.test(part) ? "after" : ((/::[a-z-]+/i.test(part) ? null : def_))));
         if (!t) {
           return;
         }
         sp = base + specOf(part);
-        if (((!((t in out)))) || ((sp > out[t]))) {
+        if ((!(t in out)) || (sp > out[t])) {
           out[t] = sp;
         }
       }
-      splitTop(sel).forEach(_cbymy9_21);
+      splitTop(sel).forEach(each_part);
       return out;
     }
     function walk(s, def_, base) {
@@ -431,7 +423,7 @@
           i += 1;
           continue;
         }
-        if (((c === "\"")) || ((c === "'"))) {
+        if ((c === "\"") || (c === "'")) {
           q = c;
           pending += c;
           i += 1;
@@ -449,7 +441,7 @@
         let depth = 1;
         let j = i + 1;
         let q2 = null;
-        for (; ((j < s.length)) && depth; j += 1) {
+        for (; (j < s.length) && depth; j += 1) {
           const d = s[j];
           if (q2) {
             if (d === "\\") {
@@ -459,7 +451,7 @@
             }
             continue;
           }
-          if (((d === "\"")) || ((d === "'"))) {
+          if ((d === "\"") || (d === "'")) {
             q2 = d;
           } else if (d === "{") {
             depth += 1;
@@ -467,7 +459,7 @@
             depth -= 1;
           }
         }
-        const body = s.slice((i + 1), (depth ? j : ((j - 1))));
+        const body = s.slice((i + 1), (depth ? j : (j - 1)));
         const cut = pending.lastIndexOf(";");
         if (cut >= 0) {
           add(def_, pending.slice(0, (cut + 1)), base);
@@ -482,11 +474,11 @@
           continue;
         }
         const ts = targets(head, def_, base);
-        function _cbymy9_22(x) {
+        function all_x_2(x) {
           return /^\s*(:root|html|body|\*)\s*$/i.test(x);
         }
-        const global_ = splitTop(head).every(_cbymy9_22);
-        function _cbymy9_23(t) {
+        const global_ = splitTop(head).every(all_x_2);
+        function each_t(t) {
           seen[t] = true;
           if (/\{/.test(body)) {
             walk(body, t, ts[t]);
@@ -494,49 +486,48 @@
             add(t, body, ts[t], global_);
           }
         }
-        Object.keys(ts).forEach(_cbymy9_23);
+        Object.keys(ts).forEach(each_t);
       }
       if (pending.trim()) {
         add(def_, pending, base);
       }
     }
     walk(src, "main", 0);
-    function _cbymy9_24(x, y) {
-      return ((((x.spec - y.spec)) || ((x.rank - y.rank)))) || ((x.n - y.n));
+    function compare_x(x, y) {
+      return ((x.spec - y.spec) || (x.rank - y.rank)) || (x.n - y.n);
     }
-    list.sort(_cbymy9_24);
-    function _cbymy9_25(t) {
-      function _cbymy9_26(e) {
+    list.sort(compare_x);
+    function join(t) {
+      function keep_e(e) {
         return e.t === t;
       }
-      function _cbymy9_27(e) {
-        return /;\s*$/.test(e.d) ? e.d : ((e.d + ";"));
+      function map_e(e) {
+        return /;\s*$/.test(e.d) ? e.d : (e.d + ";");
       }
-      return list.filter(_cbymy9_26).map(_cbymy9_27).join("\n");
+      return list.filter(keep_e).map(map_e).join("\n");
     }
-    join = _cbymy9_25;
-    function _cbymy9_28(e) {
+    function map_e_2(e) {
       return e.d;
     }
-    all = list.map(_cbymy9_28).join("\n");
+    all = list.map(map_e_2).join("\n");
     defined = {};
     missing = [];
-    function _cbymy9_29(m, p, n) {
+    function replace_m(m, p, n) {
       defined[n] = true;
       return m;
     }
-    all.replace(/(^|[;\s{])--([\w-]+)\s*:/g, _cbymy9_29);
-    function _cbymy9_30(m, n) {
-      if (((!defined[n])) && ((missing.indexOf(n) < 0))) {
+    all.replace(/(^|[;\s{])--([\w-]+)\s*:/g, replace_m);
+    function replace_m_2(m, n) {
+      if ((!defined[n]) && (missing.indexOf(n) < 0)) {
         missing.push(n);
       }
       return m;
     }
-    all.replace(/var\(\s*--([\w-]+)\s*\)/g, _cbymy9_30);
-    function _cbymy9_31(n) {
-      return (("--" + n)) + ": none;";
+    all.replace(/var\(\s*--([\w-]+)\s*\)/g, replace_m_2);
+    function map_n(n) {
+      return ("--" + n) + ": none;";
     }
-    pre = missing.map(_cbymy9_31).join("");
+    pre = missing.map(map_n).join("");
     return {main: (pre + join("main")), before: (seen.before ? join("before") : null), after: (seen.after ? join("after") : null)};
   }
   function specOf(sel) {
@@ -547,16 +538,16 @@
     s = s.replace(/\[[^\]]*\]/g, " ");
     classes = ((s.match(/\.[\w-]+/g) || [])).length + ((s.match(/(?<!:):(?!:)(?!before\b|after\b)[\w-]+/gi) || [])).length;
     elems = ((s.match(/(?:^|[\s>+~])[a-zA-Z][\w-]*/g) || [])).length + ((s.match(/::?(?:before|after)\b|::[\w-]+/gi) || [])).length;
-    return ((((ids * 10000)) + ((((classes + attrs)) * 100)))) + elems;
+    return ((ids * 10000) + (((classes + attrs)) * 100)) + elems;
   }
   function contentText(decls) {
     let v, out;
     v = null;
-    function _cbymy9_32(m, val) {
+    function replace_m_3(m, val) {
       v = val.trim();
       return m;
     }
-    String((decls || "")).replace(/(?:^|;|\n)\s*content\s*:\s*((?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^;"'])*)/gi, _cbymy9_32);
+    String((decls || "")).replace(/(?:^|;|\n)\s*content\s*:\s*((?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^;"'])*)/gi, replace_m_3);
     if (v === null) {
       return "";
     }
@@ -564,44 +555,44 @@
       return null;
     }
     out = "";
-    function _cbymy9_33(m, a, b) {
-      out += ((a !== undefined)) ? a : b;
+    function replace_m_4(m, a, b) {
+      out += (a !== undefined) ? a : b;
       return m;
     }
-    v.replace(/"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'/g, _cbymy9_33);
-    function _cbymy9_34(m, h) {
+    v.replace(/"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'/g, replace_m_4);
+    function replace_m_5(m, h) {
       return String.fromCodePoint(parseInt(h, 16));
     }
-    return out.replace(/\\([0-9a-fA-F]{1,6})\s?/g, _cbymy9_34).replace(/\\(.)/g, "$1");
+    return out.replace(/\\([0-9a-fA-F]{1,6})\s?/g, replace_m_5).replace(/\\(.)/g, "$1");
   }
   BASE = "display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:pre;font-family:\"JetBrains Mono\",monospace;";
   function scopedCss(R, sel, real) {
     let out;
-    out = ((((((sel + " {")) + BASE)) + R.main)) + "}\n";
-    function _cbymy9_35(k) {
+    out = (((sel + " {") + BASE) + R.main) + "}\n";
+    function each_k(k) {
       if (R[k] === null) {
         return;
       }
       if (real) {
-        out += ((((((((((sel + "::")) + k)) + " {")) + ((/(^|[;\n])\s*content\s*:/i.test(R[k]) ? "" : "content: \"\";")))) + R[k])) + "}\n";
+        out += (((((sel + "::") + k) + " {") + ((/(^|[;\n])\s*content\s*:/i.test(R[k]) ? "" : "content: \"\";"))) + R[k]) + "}\n";
       } else {
-        out += ((((((((sel + " > .c2s-p")) + k)) + " {")) + R[k])) + "}\n";
+        out += ((((sel + " > .c2s-p") + k) + " {") + R[k]) + "}\n";
       }
     }
-    ["before", "after"].forEach(_cbymy9_35);
+    ["before", "after"].forEach(each_k);
     return out;
   }
   function evalLen(v, ref) {
     let e;
-    function _cbymy9_36(m, n) {
-      return (((((("(" + n)) + "*")) + ref)) + "/100)";
+    function replace_m_6(m, n) {
+      return ((("(" + n) + "*") + ref) + "/100)";
     }
-    e = String(v).trim().replace(/calc\(/g, "(").replace(/(-?[\d.]+(?:e-?\d+)?)%/g, _cbymy9_36).replace(/(\d)px/g, "$1");
+    e = String(v).trim().replace(/calc\(/g, "(").replace(/(-?[\d.]+(?:e-?\d+)?)%/g, replace_m_6).replace(/(\d)px/g, "$1");
     if (!/^[\d.\s+\-*\/()e]*$/.test(e)) {
       return NaN;
     }
     try {
-      return Function(((("\"use strict\";return (" + e)) + ")"))();
+      return Function((("\"use strict\";return (" + e) + ")"))();
     } catch (__e1) {
       {
         const err = __e1;
@@ -621,7 +612,7 @@
       if (ch === ")") {
         depth -= 1;
       }
-      if (/\s/.test(ch) && ((depth === 0))) {
+      if (/\s/.test(ch) && (depth === 0)) {
         if (cur) {
           out.push(cur);
         }
@@ -637,9 +628,9 @@
   }
   seq = 0;
   function stage(css, text) {
-    let R, style, host, el, parts, textNode;
+    let R, cls, style, host, el, parts, textNode;
     R = parseRules(css);
-    const cls = 'c2s-m' + (++seq);
+    cls = "c2s-m" + ((++seq));
     style = document.createElement("style");
     style.textContent = scopedCss(R, ("." + cls), false);
     document.head.appendChild(style);
@@ -648,7 +639,7 @@
     el = document.createElement("div");
     el.className = cls;
     parts = {};
-    function _cbymy9_37(k) {
+    function each_k_2(k) {
       let t, sp;
       if (R[k] === null) {
         return;
@@ -662,7 +653,7 @@
       sp.textContent = t;
       parts[k] = sp;
     }
-    ["before", "after"].forEach(_cbymy9_37);
+    ["before", "after"].forEach(each_k_2);
     if (parts.before) {
       el.appendChild(parts.before);
     }
@@ -673,11 +664,11 @@
     }
     host.appendChild(el);
     document.body.appendChild(host);
-    function _cbymy9_38() {
+    function fn() {
       host.remove();
       style.remove();
     }
-    return {el: el, parts: parts, textNode: textNode, done: _cbymy9_38};
+    return {el: el, parts: parts, textNode: textNode, done: fn};
   }
   function readTransform(cs) {
     let m, v;
@@ -686,7 +677,7 @@
       return {rot: 0, dx: 0, dy: 0};
     }
     v = m[1].split(",").map(parseFloat);
-    return {rot: (Math.round((((Math.atan2(v[1], v[0]) * 18000)) / Math.PI)) / 100), dx: (v[4] || 0), dy: (v[5] || 0)};
+    return {rot: (Math.round(((Math.atan2(v[1], v[0]) * 18000) / Math.PI)) / 100), dx: (v[4] || 0), dy: (v[5] || 0)};
   }
   function measurePart(node, textNode, origin, isMain) {
     let r, cs, textLeft, textWidth, textTop, textHeight, minSize, rr, fit, radii, rawR, radiusPx;
@@ -708,29 +699,29 @@
       }
     }
     minSize = isMain ? 4 : 0;
-    function _cbymy9_39(k) {
+    function map_k(k) {
       let v;
-      v = words((cs[((("border" + k)) + "Radius")] || "0"));
-      return {x: Math.max(0, (evalLen((v[0] || "0"), r.width) || 0)), y: Math.max(0, (evalLen((((v[1] || v[0])) || "0"), r.height) || 0))};
+      v = words((cs[(("border" + k) + "Radius")] || "0"));
+      return {x: Math.max(0, (evalLen((v[0] || "0"), r.width) || 0)), y: Math.max(0, (evalLen(((v[1] || v[0]) || "0"), r.height) || 0))};
     }
-    rr = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map(_cbymy9_39);
-    fit = Math.min(1, (r.width / ((((rr[0].x + rr[1].x)) || 1e9))), (r.width / ((((rr[3].x + rr[2].x)) || 1e9))), (r.height / ((((rr[0].y + rr[3].y)) || 1e9))), (r.height / ((((rr[1].y + rr[2].y)) || 1e9))));
-    function _cbymy9_40(c) {
+    rr = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map(map_k);
+    fit = Math.min(1, (r.width / (((rr[0].x + rr[1].x) || 1e9))), (r.width / (((rr[3].x + rr[2].x) || 1e9))), (r.height / (((rr[0].y + rr[3].y) || 1e9))), (r.height / (((rr[1].y + rr[2].y) || 1e9))));
+    function map_c(c) {
       return {x: (c.x * fit), y: (c.y * fit)};
     }
-    radii = rr.map(_cbymy9_40);
+    radii = rr.map(map_c);
     rawR = String(cs.borderTopLeftRadius).split(" ")[0];
-    radiusPx = /%$/.test(rawR) ? ((((parseFloat(rawR) / 100)) * Math.min(r.width, r.height))) : ((parseFloat(rawR) || 0));
-    function _cbymy9_41(k) {
-      return /^(none|hidden)$/.test(cs[((("border" + k)) + "Style")]) ? 0 : ((parseFloat(cs[((("border" + k)) + "Width")]) || 0));
+    radiusPx = /%$/.test(rawR) ? ((parseFloat(rawR) / 100) * Math.min(r.width, r.height)) : (parseFloat(rawR) || 0);
+    function map_k_2(k) {
+      return /^(none|hidden)$/.test(cs[(("border" + k) + "Style")]) ? 0 : (parseFloat(cs[(("border" + k) + "Width")]) || 0);
     }
-    function _cbymy9_42(k) {
-      return cs[((("border" + k)) + "Color")];
+    function map_k_3(k) {
+      return cs[(("border" + k) + "Color")];
     }
-    function _cbymy9_43(k) {
+    function map_k_4(k) {
       return parseFloat(cs[("padding" + k)]) || 0;
     }
-    return {ox: (r.left - origin.left), oy: (r.top - origin.top), realW: r.width, realH: r.height, w: Math.max(minSize, r.width), h: Math.max(minSize, r.height), radius: Math.min(radiusPx, (Math.min(r.width, r.height) / 2)), radii: radii, textLeft: textLeft, textWidth: textWidth, textTop: textTop, textHeight: textHeight, bgColor: cs.backgroundColor, bgImage: cs.backgroundImage, bgSize: splitTop((cs.backgroundSize || "auto")), bgPos: splitTop((cs.backgroundPosition || "0% 0%")), bgRepeat: splitTop((cs.backgroundRepeat || "repeat")), bgOrigin: splitTop((cs.backgroundOrigin || "padding-box")), borderW: (((cs.borderTopStyle === "none")) ? 0 : ((parseFloat(cs.borderTopWidth) || 0))), borderColor: cs.borderTopColor, bw: ["Top", "Right", "Bottom", "Left"].map(_cbymy9_41), bc: ["Top", "Right", "Bottom", "Left"].map(_cbymy9_42), pad: ["Top", "Right", "Bottom", "Left"].map(_cbymy9_43), clips: splitTop((cs.backgroundClip || "border-box")), outlineW: (((cs.outlineStyle === "none")) ? 0 : ((parseFloat(cs.outlineWidth) || 0))), outlineColor: cs.outlineColor, outlineOffset: (parseFloat(cs.outlineOffset) || 0), shadows: parseShadows(cs.boxShadow), textShadows: parseShadows(cs.textShadow), opacity: parseFloat(cs.opacity), color: cs.color, fontSize: (parseFloat(cs.fontSize) || 16), fontFamily: cs.fontFamily.split(",")[0].replace(/["']/g, "").trim(), fontWeight: cs.fontWeight, textAlign: cs.textAlign, blur: ((((cs.filter || "")).match(/blur\(([\d.]+)px\)/) || [0, 0]))[1], zIndex: (parseInt(cs.zIndex, 10) || 0), hidden: (cs.display === "none")};
+    return {ox: (r.left - origin.left), oy: (r.top - origin.top), realW: r.width, realH: r.height, w: Math.max(minSize, r.width), h: Math.max(minSize, r.height), radius: Math.min(radiusPx, (Math.min(r.width, r.height) / 2)), radii: radii, textLeft: textLeft, textWidth: textWidth, textTop: textTop, textHeight: textHeight, bgColor: cs.backgroundColor, bgImage: cs.backgroundImage, bgSize: splitTop((cs.backgroundSize || "auto")), bgPos: splitTop((cs.backgroundPosition || "0% 0%")), bgRepeat: splitTop((cs.backgroundRepeat || "repeat")), bgOrigin: splitTop((cs.backgroundOrigin || "padding-box")), borderW: ((cs.borderTopStyle === "none") ? 0 : (parseFloat(cs.borderTopWidth) || 0)), borderColor: cs.borderTopColor, bw: ["Top", "Right", "Bottom", "Left"].map(map_k_2), bc: ["Top", "Right", "Bottom", "Left"].map(map_k_3), pad: ["Top", "Right", "Bottom", "Left"].map(map_k_4), clips: splitTop((cs.backgroundClip || "border-box")), outlineW: ((cs.outlineStyle === "none") ? 0 : (parseFloat(cs.outlineWidth) || 0)), outlineColor: cs.outlineColor, outlineOffset: (parseFloat(cs.outlineOffset) || 0), shadows: parseShadows(cs.boxShadow), textShadows: parseShadows(cs.textShadow), opacity: parseFloat(cs.opacity), color: cs.color, fontSize: (parseFloat(cs.fontSize) || 16), fontFamily: cs.fontFamily.split(",")[0].replace(/["']/g, "").trim(), fontWeight: cs.fontWeight, textAlign: cs.textAlign, blur: ((((cs.filter || "")).match(/blur\(([\d.]+)px\)/) || [0, 0]))[1], zIndex: (parseInt(cs.zIndex, 10) || 0), hidden: (cs.display === "none")};
   }
   function measure(css, text) {
     let S;
@@ -742,11 +733,9 @@
     }
   }
   function insetRadii(r, t, rt, b, l) {
-    let f;
-    function _cbymy9_44(v, d) {
-      return ((v > 0)) ? Math.max(0, (v - d)) : 0;
+    function f(v, d) {
+      return (v > 0) ? Math.max(0, (v - d)) : 0;
     }
-    f = _cbymy9_44;
     return [{x: f(r[0].x, l), y: f(r[0].y, t)}, {x: f(r[1].x, rt), y: f(r[1].y, t)}, {x: f(r[2].x, rt), y: f(r[2].y, b)}, {x: f(r[3].x, l), y: f(r[3].y, b)}];
   }
   function roundedNodes(x, y, w, h, r) {
@@ -757,14 +746,14 @@
     br = r[2];
     bl = r[3];
     S = {x: (x + tl.x), y: y};
-    segs = [[S.x, S.y, (((x + w)) - tr.x), y, (((x + w)) - tr.x), y], [(((((x + w)) - tr.x)) + ((k * tr.x))), y, (x + w), (((y + tr.y)) - ((k * tr.y))), (x + w), (y + tr.y)], [(x + w), (y + tr.y), (x + w), (((y + h)) - br.y), (x + w), (((y + h)) - br.y)], [(x + w), (((((y + h)) - br.y)) + ((k * br.y))), (((((x + w)) - br.x)) + ((k * br.x))), (y + h), (((x + w)) - br.x), (y + h)], [(((x + w)) - br.x), (y + h), (x + bl.x), (y + h), (x + bl.x), (y + h)], [(((x + bl.x)) - ((k * bl.x))), (y + h), x, (((((y + h)) - bl.y)) + ((k * bl.y))), x, (((y + h)) - bl.y)], [x, (((y + h)) - bl.y), x, (y + tl.y), x, (y + tl.y)], [x, (((y + tl.y)) - ((k * tl.y))), (((x + tl.x)) - ((k * tl.x))), y, S.x, S.y]];
+    segs = [[S.x, S.y, ((x + w) - tr.x), y, ((x + w) - tr.x), y], [(((x + w) - tr.x) + (k * tr.x)), y, (x + w), ((y + tr.y) - (k * tr.y)), (x + w), (y + tr.y)], [(x + w), (y + tr.y), (x + w), ((y + h) - br.y), (x + w), ((y + h) - br.y)], [(x + w), (((y + h) - br.y) + (k * br.y)), (((x + w) - br.x) + (k * br.x)), (y + h), ((x + w) - br.x), (y + h)], [((x + w) - br.x), (y + h), (x + bl.x), (y + h), (x + bl.x), (y + h)], [((x + bl.x) - (k * bl.x)), (y + h), x, (((y + h) - bl.y) + (k * bl.y)), x, ((y + h) - bl.y)], [x, ((y + h) - bl.y), x, (y + tl.y), x, (y + tl.y)], [x, ((y + tl.y) - (k * tl.y)), ((x + tl.x) - (k * tl.x)), y, S.x, S.y]];
     nodes = [{x: S.x, y: S.y, cx1: S.x, cy1: S.y, cx2: segs[0][0], cy2: segs[0][1]}];
-    function _cbymy9_45(g, i) {
+    function each_g(g, i) {
       let nx;
       nx = segs[(i + 1)];
       nodes.push({x: g[4], y: g[5], cx1: g[2], cy1: g[3], cx2: (nx ? nx[0] : g[4]), cy2: (nx ? nx[1] : g[5])});
     }
-    segs.forEach(_cbymy9_45);
+    segs.forEach(each_g);
     first = nodes[0];
     last = nodes[(nodes.length - 1)];
     first.cx1 = last.cx1;
@@ -774,28 +763,27 @@
     return nodes;
   }
   function finishBox(s) {
-    let r, near, p;
+    let r, p;
     r = s._r;
     delete s._r;
-    if (((!r)) || ((s.type !== "rect"))) {
+    if ((!r) || (s.type !== "rect")) {
       return s;
     }
-    function _cbymy9_46(a, b) {
+    function near(a, b) {
       return Math.abs((a - b)) < 0.01;
     }
-    near = _cbymy9_46;
-    function _cbymy9_47(c) {
+    function all_c(c) {
       return near(c.x, r[0].x) && near(c.y, r[0].y);
     }
-    if (r.every(_cbymy9_47) && near(r[0].x, r[0].y)) {
+    if (r.every(all_c) && near(r[0].x, r[0].y)) {
       s.rx = r[0].x;
       return s;
     }
-    function _cbymy9_48(c) {
+    function all_c_2(c) {
       return near(c.x, (s.width / 2)) && near(c.y, (s.height / 2));
     }
-    if (r.every(_cbymy9_48)) {
-      const e = Object.assign({}, s, {type: "ellipse", cx: (s.x + ((s.width / 2))), cy: (s.y + ((s.height / 2))), rx: (s.width / 2), ry: (s.height / 2)});
+    if (r.every(all_c_2)) {
+      const e = Object.assign({}, s, {type: "ellipse", cx: (s.x + (s.width / 2)), cy: (s.y + (s.height / 2)), rx: (s.width / 2), ry: (s.height / 2)});
       delete e.x;
       delete e.y;
       delete e.width;
@@ -811,33 +799,31 @@
     return p;
   }
   function conicShape(g, box, base) {
-    let cx, cy, R, N, dir, P, wedges, k, clip;
+    let cx, cy, R, N, wedges, k, clip;
     cx = box.x + g.cx;
     cy = box.y + g.cy;
-    R = Math.max(Math.hypot((box.x - cx), (box.y - cy)), Math.hypot((((box.x + box.width)) - cx), (box.y - cy)), Math.hypot((box.x - cx), (((box.y + box.height)) - cy)), Math.hypot((((box.x + box.width)) - cx), (((box.y + box.height)) - cy))) + 2;
-    function _cbymy9_49(deg) {
-      const a = ((deg * Math.PI)) / 180;
-      return {x: (cx + ((R * Math.sin(a)))), y: (cy - ((R * Math.cos(a))))};
-    }
+    R = Math.max(Math.hypot((box.x - cx), (box.y - cy)), Math.hypot(((box.x + box.width) - cx), (box.y - cy)), Math.hypot((box.x - cx), ((box.y + box.height) - cy)), Math.hypot(((box.x + box.width) - cx), ((box.y + box.height) - cy))) + 2;
     N = 120;
-    dir = _cbymy9_49;
-    function _cbymy9_50(p) {
+    function dir(deg) {
+      const a = (deg * Math.PI) / 180;
+      return {x: (cx + (R * Math.sin(a))), y: (cy - (R * Math.cos(a)))};
+    }
+    function P(p) {
       return {x: p.x, y: p.y, cx1: p.x, cy1: p.y, cx2: p.x, cy2: p.y};
     }
-    P = _cbymy9_50;
     wedges = [];
     k = 0;
     while (k < N) {
       const c = colorAt(g.stops, (((k + 0.5)) / N));
       let j = k + 1;
-      while (((j < N)) && ((colorAt(g.stops, (((j + 0.5)) / N)) === c))) {
+      while ((j < N) && (colorAt(g.stops, (((j + 0.5)) / N)) === c)) {
         j += 1;
       }
-      const a = g.from + ((((k * 360)) / N));
-      const b = ((g.from + ((((j * 360)) / N)))) + ((((j < N)) ? 0.6 : 0));
+      const a = g.from + ((k * 360) / N);
+      const b = (g.from + ((j * 360) / N)) + (((j < N) ? 0.6 : 0));
       const pts = [P({x: cx, y: cy})];
       for (let t = 0; t <= Math.ceil((((b - a)) / 30)); t += 1) {
-        pts.push(P(dir((a + ((((((b - a)) * t)) / Math.ceil((((b - a)) / 30))))))));
+        pts.push(P(dir((a + ((((b - a)) * t) / Math.ceil((((b - a)) / 30)))))));
       }
       pts.push(P({x: cx, y: cy}));
       wedges.push({type: "path", pathMode: "bezier", nodes: pts, fillType: "color", fill: c, fill2: c, strokeType: "none", stroke: "#00000000", strokeWidth: 0, opacity: 1, blur: 0, rotation: 0});
@@ -847,14 +833,13 @@
     return {type: "clip", clip: clip, children: wedges, opacity: 1, rotation: 0, blur: 0};
   }
   function sideBorders(M, x0, y0, sides, base) {
-    let k, half, line, t, r, l, O, I, col, start, runs;
+    let k, t, r, l, O, I, start, runs;
     k = 0.5522847498;
-    function _cbymy9_51(c, first) {
-      let m, p01, p12, p23, a, b2, mid;
-      function _cbymy9_52(a, b2) {
+    function half(c, first) {
+      let p01, p12, p23, a, b2, mid;
+      function m(a, b2) {
         return [(((a[0] + b2[0])) / 2), (((a[1] + b2[1])) / 2)];
       }
-      m = _cbymy9_52;
       p01 = m(c[0], c[1]);
       p12 = m(c[1], c[2]);
       p23 = m(c[2], c[3]);
@@ -863,45 +848,42 @@
       mid = m(a, b2);
       return first ? [c[0], p01, a, mid] : [mid, b2, p23, c[3]];
     }
-    half = _cbymy9_51;
-    function _cbymy9_53(p, q) {
+    function line(p, q) {
       return [p, p, q, q];
     }
-    line = _cbymy9_53;
     function outline(x, y, w, h, rr) {
       let tl, tr, br, bl;
       tl = rr[0];
       tr = rr[1];
       br = rr[2];
       bl = rr[3];
-      return {corner: [[[x, (y + tl.y)], [x, (((y + tl.y)) - ((k * tl.y)))], [(((x + tl.x)) - ((k * tl.x))), y], [(x + tl.x), y]], [[(((x + w)) - tr.x), y], [(((((x + w)) - tr.x)) + ((k * tr.x))), y], [(x + w), (((y + tr.y)) - ((k * tr.y)))], [(x + w), (y + tr.y)]], [[(x + w), (((y + h)) - br.y)], [(x + w), (((((y + h)) - br.y)) + ((k * br.y)))], [(((((x + w)) - br.x)) + ((k * br.x))), (y + h)], [(((x + w)) - br.x), (y + h)]], [[(x + bl.x), (y + h)], [(((x + bl.x)) - ((k * bl.x))), (y + h)], [x, (((((y + h)) - bl.y)) + ((k * bl.y)))], [x, (((y + h)) - bl.y)]]], edge: [line([(x + tl.x), y], [(((x + w)) - tr.x), y]), line([(x + w), (y + tr.y)], [(x + w), (((y + h)) - br.y)]), line([(((x + w)) - br.x), (y + h)], [(x + bl.x), (y + h)]), line([x, (((y + h)) - bl.y)], [x, (y + tl.y)])]};
+      return {corner: [[[x, (y + tl.y)], [x, ((y + tl.y) - (k * tl.y))], [((x + tl.x) - (k * tl.x)), y], [(x + tl.x), y]], [[((x + w) - tr.x), y], [(((x + w) - tr.x) + (k * tr.x)), y], [(x + w), ((y + tr.y) - (k * tr.y))], [(x + w), (y + tr.y)]], [[(x + w), ((y + h) - br.y)], [(x + w), (((y + h) - br.y) + (k * br.y))], [(((x + w) - br.x) + (k * br.x)), (y + h)], [((x + w) - br.x), (y + h)]], [[(x + bl.x), (y + h)], [((x + bl.x) - (k * bl.x)), (y + h)], [x, (((y + h) - bl.y) + (k * bl.y))], [x, ((y + h) - bl.y)]]], edge: [line([(x + tl.x), y], [((x + w) - tr.x), y]), line([(x + w), (y + tr.y)], [(x + w), ((y + h) - br.y)]), line([((x + w) - br.x), (y + h)], [(x + bl.x), (y + h)]), line([x, ((y + h) - bl.y)], [x, (y + tl.y)])]};
     }
     t = M.bw[0];
     r = M.bw[1];
     const b = M.bw[2];
     l = M.bw[3];
     O = outline(x0, y0, M.w, M.h, M.radii);
-    I = outline((x0 + l), (y0 + t), Math.max(0.01, (((M.w - l)) - r)), Math.max(0.01, (((M.h - t)) - b)), insetRadii(M.radii, t, r, b, l));
+    I = outline((x0 + l), (y0 + t), Math.max(0.01, ((M.w - l) - r)), Math.max(0.01, ((M.h - t) - b)), insetRadii(M.radii, t, r, b, l));
     function piece(B, run, prevHas, nextHas) {
       let out, first, last;
       out = [];
       first = run[0];
       last = run[(run.length - 1)];
       out.push((prevHas ? half(B.corner[first], false) : B.corner[first]));
-      function _cbymy9_54(i, j) {
+      function each_i(i, j) {
         out.push(B.edge[i]);
-        if (j < ((run.length - 1))) {
+        if (j < (run.length - 1)) {
           out.push(B.corner[(((i + 1)) % 4)]);
         }
       }
-      run.forEach(_cbymy9_54);
+      run.forEach(each_i);
       out.push((nextHas ? half(B.corner[(((last + 1)) % 4)], true) : B.corner[(((last + 1)) % 4)]));
       return out;
     }
-    function _cbymy9_55(i) {
+    function col(i) {
       return sides[i] ? sides[i].c : "";
     }
-    col = _cbymy9_55;
     start = 0;
     for (let i = 0; i < 4; i += 1) {
       if (col(i) !== col((((i + 3)) % 4))) {
@@ -916,29 +898,29 @@
         continue;
       }
       const prev = runs[(runs.length - 1)];
-      if (((((prev && ((col(prev[(prev.length - 1)]) === col(i))))) && ((((((prev[(prev.length - 1)] + 1)) % 4)) === i)))) && ((prev.length < 3))) {
+      if (((prev && (col(prev[(prev.length - 1)]) === col(i))) && ((((prev[(prev.length - 1)] + 1)) % 4) === i)) && (prev.length < 3)) {
         prev.push(i);
       } else {
         runs.push([i]);
       }
     }
-    function _cbymy9_56(run) {
+    function map_run(run) {
       let prevHas, nextHas, outer, inner, S, nodes, p;
-      prevHas = !((!sides[(((run[0] + 3)) % 4)]));
-      nextHas = !((!sides[(((run[(run.length - 1)] + 1)) % 4)]));
+      prevHas = !(!sides[(((run[0] + 3)) % 4)]);
+      nextHas = !(!sides[(((run[(run.length - 1)] + 1)) % 4)]);
       outer = piece(O, run, prevHas, nextHas);
-      function _cbymy9_57(c) {
+      function map_c_2(c) {
         return [c[3], c[2], c[1], c[0]];
       }
-      inner = piece(I, run, prevHas, nextHas).reverse().map(_cbymy9_57);
+      inner = piece(I, run, prevHas, nextHas).reverse().map(map_c_2);
       S = outer.concat([line(outer[(outer.length - 1)][3], inner[0][0])], inner, [line(inner[(inner.length - 1)][3], outer[0][0])]);
       nodes = [{x: S[0][0][0], y: S[0][0][1], cx1: S[0][0][0], cy1: S[0][0][1], cx2: S[0][1][0], cy2: S[0][1][1]}];
-      function _cbymy9_58(c, j) {
+      function each_c_2(c, j) {
         let nx;
         nx = S[(j + 1)];
         nodes.push({x: c[3][0], y: c[3][1], cx1: c[2][0], cy1: c[2][1], cx2: (nx ? nx[1][0] : c[3][0]), cy2: (nx ? nx[1][1] : c[3][1])});
       }
-      S.forEach(_cbymy9_58);
+      S.forEach(each_c_2);
       p = Object.assign({}, base, {type: "path", pathMode: "bezier", nodes: nodes, fillType: "color", fill: sides[run[0]].c, strokeType: "none", stroke: "#00000000", strokeWidth: 0, name: "Border"});
       delete p.x;
       delete p.y;
@@ -947,105 +929,103 @@
       delete p._r;
       return p;
     }
-    return runs.map(_cbymy9_56);
+    return runs.map(map_run);
   }
   function boxShapes(M, x0, y0, isMain) {
-    let shapes, base, layers, clipOf, drop, inner, sides, sameAll;
+    let shapes, base, layers, drop, inner, sides, sameAll;
     shapes = [];
     base = {type: "rect", x: x0, y: y0, width: M.w, height: M.h, _r: M.radii, strokeType: "none", stroke: "#ffffff00", stroke2: "#38bdf8ff", strokeAngle: 0, strokeWidth: 0, opacity: 1, blur: 0, rotation: 0, fill2: "#38bdf8ff", fillAngle: 0};
     function clipBox(clip) {
       let p, ins, w, h;
       const b = M.bw;
       p = M.pad;
-      ins = ((clip === "content-box")) ? [(b[0] + p[0]), (b[1] + p[1]), (b[2] + p[2]), (b[3] + p[3])] : ((((clip === "padding-box")) ? b : [0, 0, 0, 0]));
-      w = Math.max(1, (((M.w - ins[1])) - ins[3]));
-      h = Math.max(1, (((M.h - ins[0])) - ins[2]));
+      ins = (clip === "content-box") ? [(b[0] + p[0]), (b[1] + p[1]), (b[2] + p[2]), (b[3] + p[3])] : (((clip === "padding-box") ? b : [0, 0, 0, 0]));
+      w = Math.max(1, ((M.w - ins[1]) - ins[3]));
+      h = Math.max(1, ((M.h - ins[0]) - ins[2]));
       return {x: (x0 + ins[3]), y: (y0 + ins[0]), width: w, height: h, _r: insetRadii(M.radii, ins[0], ins[1], ins[2], ins[3])};
     }
-    if (!((((M.w > 0)) && ((M.h > 0))))) {
+    if (!(((M.w > 0) && (M.h > 0)))) {
       return shapes;
     }
     function layerBox(i, clip) {
-      let cb, at, rw, rpt, ob, sz, w, h, ps, x, y, x1, y1, x2, y2, full;
+      let cb, rw, rpt, ob, sz, w, h, ps, x, y, x1, y1, x2, y2, full;
       cb = clipBox(clip);
-      function _cbymy9_59(list) {
+      function at(list) {
         return list.length ? list[(i % list.length)] : "";
       }
-      at = _cbymy9_59;
       rw = words((at((M.bgRepeat || [])) || "repeat"));
-      rpt = ((rw[0] === "repeat-x")) ? [true, false] : ((((rw[0] === "repeat-y")) ? [false, true] : [(rw[0] !== "no-repeat"), (((rw[1] || rw[0])) !== "no-repeat")]));
+      rpt = (rw[0] === "repeat-x") ? [true, false] : (((rw[0] === "repeat-y") ? [false, true] : [(rw[0] !== "no-repeat"), (((rw[1] || rw[0])) !== "no-repeat")]));
       ob = clipBox((at((M.bgOrigin || [])) || "padding-box"));
       sz = words((at((M.bgSize || [])) || "auto"));
       w = ob.width;
       h = ob.height;
-      if (sz[0] && ((!/^(auto|cover|contain)$/.test(sz[0])))) {
+      if (sz[0] && (!/^(auto|cover|contain)$/.test(sz[0]))) {
         w = evalLen(sz[0], ob.width);
-        h = ((sz[1] && ((sz[1] !== "auto")))) ? evalLen(sz[1], ob.height) : h;
+        h = (sz[1] && (sz[1] !== "auto")) ? evalLen(sz[1], ob.height) : h;
       }
       ps = words((at((M.bgPos || [])) || "0% 0%"));
       x = ob.x + evalLen((ps[0] || "0%"), (ob.width - w));
-      y = ob.y + evalLen((((ps[1] || ps[0])) || "0%"), (ob.height - h));
-      if (((!((((((isFinite(w) && isFinite(h))) && isFinite(x))) && isFinite(y))))) || ((!((((w > 0.5)) && ((h > 0.5))))))) {
+      y = ob.y + evalLen(((ps[1] || ps[0]) || "0%"), (ob.height - h));
+      if ((!((((isFinite(w) && isFinite(h)) && isFinite(x)) && isFinite(y)))) || (!(((w > 0.5) && (h > 0.5))))) {
         return cb;
       }
-      if (((((rpt[0] || rpt[1])) && ((Math.abs((w - ob.width)) < 0.01)))) && ((Math.abs((h - ob.height)) < 0.01))) {
+      if ((((rpt[0] || rpt[1])) && (Math.abs((w - ob.width)) < 0.01)) && (Math.abs((h - ob.height)) < 0.01)) {
         return cb;
       }
       if (rpt[0] || rpt[1]) {
         const xs = [];
         const ys = [];
         if (rpt[0]) {
-          for (let tx = x - ((Math.ceil((((x - cb.x)) / w)) * w)); ((tx < ((((cb.x + cb.width)) - 0.01)))) && ((xs.length < 200)); tx += w) {
+          for (let tx = x - (Math.ceil((((x - cb.x)) / w)) * w); (tx < ((cb.x + cb.width) - 0.01)) && (xs.length < 200); tx += w) {
             xs.push(tx);
           }
         } else {
           xs.push(x);
         }
         if (rpt[1]) {
-          for (let ty = y - ((Math.ceil((((y - cb.y)) / h)) * h)); ((ty < ((((cb.y + cb.height)) - 0.01)))) && ((ys.length < 200)); ty += h) {
+          for (let ty = y - (Math.ceil((((y - cb.y)) / h)) * h); (ty < ((cb.y + cb.height) - 0.01)) && (ys.length < 200); ty += h) {
             ys.push(ty);
           }
         } else {
           ys.push(y);
         }
-        if (((((((xs.length * ys.length)) <= 1)) && ((Math.abs((w - cb.width)) < 0.01)))) && ((Math.abs((h - cb.height)) < 0.01))) {
+        if ((((xs.length * ys.length) <= 1) && (Math.abs((w - cb.width)) < 0.01)) && (Math.abs((h - cb.height)) < 0.01)) {
           return cb;
         }
-        if (((xs.length * ys.length)) > 400) {
+        if ((xs.length * ys.length) > 400) {
           return cb;
         }
         const tiles = [];
-        function _cbymy9_60(ty) {
-          function _cbymy9_61(tx) {
+        function each_ty(ty) {
+          function each_tx(tx) {
             tiles.push({x: tx, y: ty, width: w, height: h, _r: null});
           }
-          xs.forEach(_cbymy9_61);
+          xs.forEach(each_tx);
         }
-        ys.forEach(_cbymy9_60);
+        ys.forEach(each_ty);
         return Object.assign({}, cb, {tiles: tiles, gw: w, gh: h});
       }
       x1 = Math.max(x, cb.x);
       y1 = Math.max(y, cb.y);
       x2 = Math.min((x + w), (cb.x + cb.width));
       y2 = Math.min((y + h), (cb.y + cb.height));
-      if (((((x2 - x1)) <= 0.01)) || ((((y2 - y1)) <= 0.01))) {
+      if (((x2 - x1) <= 0.01) || ((y2 - y1) <= 0.01)) {
         return null;
       }
-      full = ((((((Math.abs((x1 - cb.x)) < 0.01)) && ((Math.abs((y1 - cb.y)) < 0.01)))) && ((Math.abs((((x2 - cb.x)) - cb.width)) < 0.01)))) && ((Math.abs((((y2 - cb.y)) - cb.height)) < 0.01));
+      full = (((Math.abs((x1 - cb.x)) < 0.01) && (Math.abs((y1 - cb.y)) < 0.01)) && (Math.abs(((x2 - cb.x) - cb.width)) < 0.01)) && (Math.abs(((y2 - cb.y) - cb.height)) < 0.01);
       return {x: x1, y: y1, width: (x2 - x1), height: (y2 - y1), _r: (full ? cb._r : null), gw: w, gh: h};
     }
-    layers = ((M.bgImage && ((M.bgImage !== "none")))) ? splitTop(M.bgImage) : [];
-    function _cbymy9_62(i) {
+    layers = (M.bgImage && (M.bgImage !== "none")) ? splitTop(M.bgImage) : [];
+    function clipOf(i) {
       return M.clips[Math.min(i, (M.clips.length - 1))] || "border-box";
     }
-    clipOf = _cbymy9_62;
     if (alphaOf(M.bgColor) > 0) {
-      shapes.push(Object.assign({}, base, clipBox(clipOf((layers.length ? ((layers.length - 1)) : 0))), {fillType: "color", fill: toHex8(M.bgColor), name: "Background"}));
+      shapes.push(Object.assign({}, base, clipBox(clipOf((layers.length ? (layers.length - 1) : 0))), {fillType: "color", fill: toHex8(M.bgColor), name: "Background"}));
     }
-    function _cbymy9_63(layer, i) {
+    function map_layer(layer, i) {
       return {layer: layer, clip: clipOf(i), i: i};
     }
-    function _cbymy9_64(L, i, all) {
+    function each_L(L, i, all) {
       let box, g, name, flat, fill;
       box = layerBox(L.i, L.clip);
       if (!box) {
@@ -1057,57 +1037,57 @@
       if (!g) {
         return;
       }
-      name = ((((all.length > 1)) ? ((((i === ((all.length - 1)))) ? "Gloss" : (("Gradient " + ((i + 1)))))) : "Gradient")) + ((((L.clip !== "border-box")) ? ((((" (" + L.clip.replace("-box", ""))) + ")")) : ""));
+      name = (((all.length > 1) ? (((i === (all.length - 1)) ? "Gloss" : ("Gradient " + ((i + 1))))) : "Gradient")) + (((L.clip !== "border-box") ? ((" (" + L.clip.replace("-box", "")) + ")") : ""));
       if (box.tiles) {
         const tiles = box.tiles;
         delete box.tiles;
-        function _cbymy9_65(t) {
+        function map_t(t) {
           let flat1, f1;
           if (g.type === "conic") {
             return conicShape(g, t, base);
           }
-          function _cbymy9_66(st) {
+          function all_st(st) {
             return st.c === g.stops[0].c;
           }
-          flat1 = g.stops.every(_cbymy9_66);
+          flat1 = g.stops.every(all_st);
           f1 = flat1 ? {fillType: "color", fill: g.stops[0].c} : {fillType: g.type, fill: g.stops[0].c, fill2: g.stops[(g.stops.length - 1)].c, fillStops: g.stops, fillAngle: g.angle, fillScale: g.scale};
-          if (((!flat1)) && g.radial) {
+          if ((!flat1) && g.radial) {
             f1.fillRadial = g.radial;
           }
           return finishBox(Object.assign({}, base, t, f1));
         }
-        const kids = tiles.map(_cbymy9_65);
+        const kids = tiles.map(map_t);
         const clip = finishBox(Object.assign({}, base, box, {fillType: "color", fill: "#000000ff"}));
-        shapes.push({type: "clip", clip: clip, children: kids, opacity: 1, rotation: 0, blur: 0, name: (((((name + " (")) + kids.length)) + " tiles)")});
+        shapes.push({type: "clip", clip: clip, children: kids, opacity: 1, rotation: 0, blur: 0, name: (((name + " (") + kids.length) + " tiles)")});
         return;
       }
       if (g.type === "conic") {
         shapes.push(Object.assign(conicShape(g, box, base), {name: (name + " (conic)")}));
         return;
       }
-      function _cbymy9_67(st) {
+      function all_st_2(st) {
         return st.c === g.stops[0].c;
       }
-      flat = g.stops.every(_cbymy9_67);
+      flat = g.stops.every(all_st_2);
       fill = flat ? {fillType: "color", fill: g.stops[0].c} : {fillType: g.type, fill: g.stops[0].c, fill2: g.stops[(g.stops.length - 1)].c, fillStops: g.stops, fillAngle: g.angle, fillScale: g.scale};
-      if (((!flat)) && g.radial) {
+      if ((!flat) && g.radial) {
         fill.fillRadial = g.radial;
       }
       shapes.push(Object.assign({}, base, box, fill, {name: name}));
     }
-    layers.map(_cbymy9_63).reverse().forEach(_cbymy9_64);
-    if (((!shapes.length)) && isMain) {
+    layers.map(map_layer).reverse().forEach(each_L);
+    if ((!shapes.length) && isMain) {
       shapes.push(Object.assign({}, base, {fillType: "none", fill: "#00000000", name: "Box"}));
     }
-    function _cbymy9_68(s) {
+    function find_s(s) {
       return !s.inset;
     }
-    drop = M.shadows.find(_cbymy9_68);
-    function _cbymy9_69(s) {
+    drop = M.shadows.find(find_s);
+    function find_s_2(s) {
       return s.inset;
     }
-    inner = M.shadows.find(_cbymy9_69);
-    if (((!shapes.length)) && ((drop || inner))) {
+    inner = M.shadows.find(find_s_2);
+    if ((!shapes.length) && ((drop || inner))) {
       shapes.push(Object.assign({}, base, {fillType: "color", fill: "#ffffff00", name: "Shadow"}));
     }
     if (drop && shapes.length) {
@@ -1116,35 +1096,35 @@
     if (inner && shapes.length) {
       shapes[(shapes.length - 1)].effects = Object.assign((shapes[(shapes.length - 1)].effects || {}), {inner: {dx: inner.dx, dy: inner.dy, blur: inner.blur, color: inner.color}});
     }
-    function _cbymy9_70(i) {
-      return ((((M.bw[i] > 0)) && ((alphaOf(M.bc[i]) > 0)))) ? {w: M.bw[i], c: toHex8(M.bc[i])} : null;
+    function map_i(i) {
+      return ((M.bw[i] > 0) && (alphaOf(M.bc[i]) > 0)) ? {w: M.bw[i], c: toHex8(M.bc[i])} : null;
     }
-    sides = [0, 1, 2, 3].map(_cbymy9_70);
-    function _cbymy9_71(sd) {
-      return ((sd && ((sd.w === sides[0].w)))) && ((sd.c === sides[0].c));
+    sides = [0, 1, 2, 3].map(map_i);
+    function all_sd(sd) {
+      return (sd && (sd.w === sides[0].w)) && (sd.c === sides[0].c);
     }
-    sameAll = sides.every(_cbymy9_71);
-    if (((!sameAll)) && sides.some(Boolean)) {
-      function _cbymy9_72(b) {
+    sameAll = sides.every(all_sd);
+    if ((!sameAll) && sides.some(Boolean)) {
+      function each_b(b) {
         shapes.push(b);
       }
-      sideBorders(M, x0, y0, sides, base).forEach(_cbymy9_72);
+      sideBorders(M, x0, y0, sides, base).forEach(each_b);
     } else if (sameAll) {
       const top = shapes[(shapes.length - 1)];
       const bw = sides[0].w;
-      const ring = Object.assign({}, base, {x: (x0 + ((bw / 2))), y: (y0 + ((bw / 2))), width: Math.max(1, (M.w - bw)), height: Math.max(1, (M.h - bw)), _r: insetRadii(M.radii, (bw / 2), (bw / 2), (bw / 2), (bw / 2)), fillType: "none", fill: "#00000000", strokeType: "color", stroke: sides[0].c, strokeWidth: bw, name: "Border"});
-      if (((top && ((top.type === "rect")))) && ((top.fillType === "none"))) {
+      const ring = Object.assign({}, base, {x: (x0 + (bw / 2)), y: (y0 + (bw / 2)), width: Math.max(1, (M.w - bw)), height: Math.max(1, (M.h - bw)), _r: insetRadii(M.radii, (bw / 2), (bw / 2), (bw / 2), (bw / 2)), fillType: "none", fill: "#00000000", strokeType: "color", stroke: sides[0].c, strokeWidth: bw, name: "Border"});
+      if ((top && (top.type === "rect")) && (top.fillType === "none")) {
         Object.assign(top, ring);
       } else {
         shapes.push(ring);
       }
     }
-    if (((M.outlineW > 0)) && ((alphaOf(M.outlineColor) > 0))) {
+    if ((M.outlineW > 0) && (alphaOf(M.outlineColor) > 0)) {
       const ow = M.outlineW;
-      const out = M.outlineOffset + ((ow / 2));
-      shapes.push(Object.assign({}, base, {x: (x0 - out), y: (y0 - out), width: (M.w + ((out * 2))), height: (M.h + ((out * 2))), _r: insetRadii(M.radii, (-out), (-out), (-out), (-out)), fillType: "none", fill: "#00000000", strokeType: "color", stroke: toHex8(M.outlineColor), strokeWidth: ow, name: "Outline"}));
+      const out = M.outlineOffset + (ow / 2);
+      shapes.push(Object.assign({}, base, {x: (x0 - out), y: (y0 - out), width: (M.w + (out * 2)), height: (M.h + (out * 2)), _r: insetRadii(M.radii, (-out), (-out), (-out), (-out)), fillType: "none", fill: "#00000000", strokeType: "color", stroke: toHex8(M.outlineColor), strokeWidth: ow, name: "Outline"}));
     }
-    function _cbymy9_73(s) {
+    function each_s(s) {
       if (M.opacity < 1) {
         s.opacity = M.opacity;
       }
@@ -1152,15 +1132,15 @@
         s.blur = +M.blur;
       }
     }
-    shapes.forEach(_cbymy9_73);
+    shapes.forEach(each_s);
     return shapes.map(finishBox);
   }
   function labelShape(M, x0, y0, text) {
     let ts, tx, ty, t;
     ts = M.textShadows[0];
-    tx = ((M.textLeft !== null)) ? ((((x0 + M.textLeft)) + ((M.textWidth / 2)))) : ((x0 + ((M.w / 2))));
-    ty = ((M.textTop !== null)) ? ((((((y0 + M.textTop)) + ((M.textHeight / 2)))) + ((M.fontSize * 0.35)))) : ((((y0 + ((M.h / 2)))) + ((M.fontSize * 0.35))));
-    t = {type: "text", text: text, fontSize: M.fontSize, fontFamily: (M.fontFamily || "JetBrains Mono"), fontWeight: M.fontWeight, textAlign: "middle", x: tx, y: ty, fill: (toHex8(M.color) || "#000000ff"), fillType: "color", stroke: "#ffffff00", strokeType: "none", strokeWidth: 0, opacity: (((M.opacity < 1)) ? M.opacity : 1), blur: 0, rotation: 0, name: "Label"};
+    tx = (M.textLeft !== null) ? ((x0 + M.textLeft) + (M.textWidth / 2)) : (x0 + (M.w / 2));
+    ty = (M.textTop !== null) ? (((y0 + M.textTop) + (M.textHeight / 2)) + (M.fontSize * 0.35)) : ((y0 + (M.h / 2)) + (M.fontSize * 0.35));
+    t = {type: "text", text: text, fontSize: M.fontSize, fontFamily: (M.fontFamily || "JetBrains Mono"), fontWeight: M.fontWeight, textAlign: "middle", x: tx, y: ty, fill: (toHex8(M.color) || "#000000ff"), fillType: "color", stroke: "#ffffff00", strokeType: "none", strokeWidth: 0, opacity: ((M.opacity < 1) ? M.opacity : 1), blur: 0, rotation: 0, name: "Label"};
     if (ts) {
       t.effects = {drop: {dx: ts.dx, dy: ts.dy, blur: ts.blur, color: ts.color}};
     }
@@ -1169,7 +1149,7 @@
   function turnAbout(s, deg, P) {
     let bb, local_, r0, was, now;
     bb = shapeBBox(s);
-    local_ = {x: (bb.x + ((bb.w / 2))), y: (bb.y + ((bb.h / 2)))};
+    local_ = {x: (bb.x + (bb.w / 2)), y: (bb.y + (bb.h / 2))};
     r0 = s.rotation || 0;
     was = rotPt((r0 ? rotPt(local_, r0, getCenter(s)) : local_), deg, P);
     s.rotation = Math.round((((r0 + deg)) * 100)) / 100;
@@ -1178,8 +1158,8 @@
   }
   function makesStack(cs) {
     let positioned;
-    positioned = cs.position && ((cs.position !== "static"));
-    return ((((((((((((((((((((((((cs.isolation === "isolate")) || ((positioned && ((cs.zIndex !== "auto")))))) || ((cs.position === "fixed")))) || ((cs.position === "sticky")))) || ((parseFloat(cs.opacity) < 1)))) || ((cs.transform && ((cs.transform !== "none")))))) || ((cs.filter && ((cs.filter !== "none")))))) || ((cs.backdropFilter && ((cs.backdropFilter !== "none")))))) || ((cs.mixBlendMode && ((cs.mixBlendMode !== "normal")))))) || ((cs.clipPath && ((cs.clipPath !== "none")))))) || ((cs.maskImage && ((cs.maskImage !== "none")))))) || /\b(paint|layout|strict|content)\b/.test((cs.contain || "")))) || /\b(transform|opacity|filter|z-index|isolation)\b/.test((cs.willChange || ""));
+    positioned = cs.position && (cs.position !== "static");
+    return ((((((((((((cs.isolation === "isolate") || (positioned && (cs.zIndex !== "auto"))) || (cs.position === "fixed")) || (cs.position === "sticky")) || (parseFloat(cs.opacity) < 1)) || (cs.transform && (cs.transform !== "none"))) || (cs.filter && (cs.filter !== "none"))) || (cs.backdropFilter && (cs.backdropFilter !== "none"))) || (cs.mixBlendMode && (cs.mixBlendMode !== "normal"))) || (cs.clipPath && (cs.clipPath !== "none"))) || (cs.maskImage && (cs.maskImage !== "none"))) || /\b(paint|layout|strict|content)\b/.test((cs.contain || ""))) || /\b(transform|opacity|filter|z-index|isolation)\b/.test((cs.willChange || ""));
   }
   function convert(css, text, x0, y0) {
     let S;
@@ -1187,14 +1167,14 @@
     try {
       const nodes = [S.el, S.parts.before, S.parts.after].filter(Boolean);
       const ownStack = makesStack(getComputedStyle(S.el));
-      function _cbymy9_74(n) {
+      function map_n_2(n) {
         return readTransform(getComputedStyle(n));
       }
-      const tf = nodes.map(_cbymy9_74);
-      function _cbymy9_75(n) {
+      const tf = nodes.map(map_n_2);
+      function each_n(n) {
         n.style.transform = "none";
       }
-      nodes.forEach(_cbymy9_75);
+      nodes.forEach(each_n);
       const origin = S.el.getBoundingClientRect();
       const M = measurePart(S.el, S.textNode, origin, true);
       const mainTf = tf[0];
@@ -1203,7 +1183,7 @@
       const main = boxShapes(M, x0, y0, true);
       const label = text ? [labelShape(M, x0, y0, text)] : [];
       const pseudo = {before: [], after: []};
-      function _cbymy9_76(k) {
+      function each_k_3(k) {
         let sp, P, px, py, list, own;
         sp = S.parts[k];
         if (!sp) {
@@ -1220,11 +1200,11 @@
           list.push(labelShape(P, px, py, sp.textContent));
         }
         own = tf[nodes.indexOf(sp)];
-        const mid = {x: (px + ((P.w / 2))), y: (py + ((P.h / 2)))};
-        function _cbymy9_77(s) {
-          s.name = ((((k === "before")) ? "::before " : "::after ")) + ((s.name || ""));
+        const mid = {x: (px + (P.w / 2)), y: (py + (P.h / 2))};
+        function each_s_2(s) {
+          s.name = (((k === "before") ? "::before " : "::after ")) + ((s.name || ""));
           if (M.opacity < 1) {
-            s.opacity = ((((s.opacity === undefined)) ? 1 : s.opacity)) * M.opacity;
+            s.opacity = (((s.opacity === undefined) ? 1 : s.opacity)) * M.opacity;
           }
           if (own.rot) {
             turnAbout(s, own.rot, mid);
@@ -1233,18 +1213,18 @@
             moveObject(s, own.dx, own.dy);
           }
         }
-        list.forEach(_cbymy9_77);
+        list.forEach(each_s_2);
         if (P.zIndex < 0) {
           ((ownStack ? between : below)).push.apply((ownStack ? between : below), list);
         } else {
           pseudo[k].push.apply(pseudo[k], list);
         }
       }
-      ["before", "after"].forEach(_cbymy9_76);
+      ["before", "after"].forEach(each_k_3);
       const shapes = below.concat(main, between, pseudo.before, label, pseudo.after);
-      if (((mainTf.rot || mainTf.dx)) || mainTf.dy) {
-        const mid = {x: (x0 + ((M.w / 2))), y: (y0 + ((M.h / 2)))};
-        function _cbymy9_78(s) {
+      if ((mainTf.rot || mainTf.dx) || mainTf.dy) {
+        const mid = {x: (x0 + (M.w / 2)), y: (y0 + (M.h / 2))};
+        function each_s_3(s) {
           if (mainTf.rot) {
             turnAbout(s, mainTf.rot, mid);
           }
@@ -1252,7 +1232,7 @@
             moveObject(s, mainTf.dx, mainTf.dy);
           }
         }
-        shapes.forEach(_cbymy9_78);
+        shapes.forEach(each_s_3);
       }
       const bounds = unionBBox(shapes.map(shapeBBox));
       return {shapes: shapes, w: M.w, h: M.h, bounds: bounds};
@@ -1297,49 +1277,49 @@
       }
       if (s.rotation) {
         const c = getCenter(s);
-        el.setAttribute("transform", ((((((((((("rotate(" + s.rotation)) + " ")) + c.x)) + " ")) + c.y)) + ")"));
+        el.setAttribute("transform", (((((("rotate(" + s.rotation) + " ") + c.x) + " ") + c.y) + ")"));
       }
       return el;
     }
     function one(s, parent) {
-      let fill, el;
-      const i = n++;
+      let i, fill, el;
+      i = (n++);
       if (s.type === "clip") {
         const cp = document.createElementNS(NS, "clipPath");
         cp.id = "c2s-c" + i;
         cp.appendChild(geom(s.clip));
         defs.appendChild(cp);
         const g = document.createElementNS(NS, "g");
-        g.setAttribute("clip-path", ((("url(#" + cp.id)) + ")"));
+        g.setAttribute("clip-path", (("url(#" + cp.id) + ")"));
         if (s.opacity < 1) {
           g.setAttribute("opacity", s.opacity);
         }
-        if (((typeof buildFxFilterInto)) === "function") {
+        if ((typeof buildFxFilterInto) === "function") {
           const f = buildFxFilterInto(defs, ("c2s-f" + i), (s.blur || 0), s.effects);
           if (f) {
             g.setAttribute("filter", f);
           }
         }
-        function _cbymy9_79(c) {
+        function each_c_3(c) {
           one(c, g);
         }
-        s.children.forEach(_cbymy9_79);
+        s.children.forEach(each_c_3);
         parent.appendChild(g);
         return;
       }
       fill = "none";
       if (s.fillType === "color") {
         fill = s.fill;
-      } else if (((s.fillType === "linear")) || ((s.fillType === "radial"))) {
-        const g = document.createElementNS(NS, (((s.fillType === "linear")) ? "linearGradient" : "radialGradient"));
+      } else if ((s.fillType === "linear") || (s.fillType === "radial")) {
+        const g = document.createElementNS(NS, ((s.fillType === "linear") ? "linearGradient" : "radialGradient"));
         g.id = "c2s-g" + i;
-        if (((s.fillType === "linear")) && ((((typeof applyGradientAngle)) === "function"))) {
+        if ((s.fillType === "linear") && ((typeof applyGradientAngle) === "function")) {
           applyGradientAngle(g, s.fillAngle, s.fillScale);
         }
-        if (((((s.fillType === "radial")) && s.fillRadial)) && ((((typeof applyRadialShape)) === "function"))) {
+        if (((s.fillType === "radial") && s.fillRadial) && ((typeof applyRadialShape) === "function")) {
           applyRadialShape(g, s.fillRadial);
         }
-        function _cbymy9_80(st) {
+        function each_st_3(st) {
           let stop;
           stop = document.createElementNS(NS, "stop");
           stop.setAttribute("offset", st.o);
@@ -1347,16 +1327,16 @@
           stop.setAttribute("stop-opacity", (parseInt((st.c.slice(7, 9) || "ff"), 16) / 255));
           g.appendChild(stop);
         }
-        s.fillStops.forEach(_cbymy9_80);
+        s.fillStops.forEach(each_st_3);
         defs.appendChild(g);
-        fill = (("url(#" + g.id)) + ")";
+        fill = ("url(#" + g.id) + ")";
       }
       el = geom(s);
-      el.setAttribute("fill", (((((fill.length === 9)) && ((fill[0] === "#")))) ? fill.slice(0, 7) : fill));
-      if (((fill.length === 9)) && ((fill[0] === "#"))) {
+      el.setAttribute("fill", (((fill.length === 9) && (fill[0] === "#")) ? fill.slice(0, 7) : fill));
+      if ((fill.length === 9) && (fill[0] === "#")) {
         el.setAttribute("fill-opacity", (parseInt(fill.slice(7), 16) / 255));
       }
-      if (((s.strokeType === "color")) && s.strokeWidth) {
+      if ((s.strokeType === "color") && s.strokeWidth) {
         el.setAttribute("stroke", s.stroke.slice(0, 7));
         el.setAttribute("stroke-opacity", (parseInt((s.stroke.slice(7, 9) || "ff"), 16) / 255));
         el.setAttribute("stroke-width", s.strokeWidth);
@@ -1364,7 +1344,7 @@
       if (s.opacity < 1) {
         el.setAttribute("opacity", s.opacity);
       }
-      if (((typeof buildFxFilterInto)) === "function") {
+      if ((typeof buildFxFilterInto) === "function") {
         const f = buildFxFilterInto(defs, ("c2s-f" + i), (s.blur || 0), s.effects);
         if (f) {
           el.setAttribute("filter", f);
@@ -1372,14 +1352,14 @@
       }
       parent.appendChild(el);
     }
-    function _cbymy9_81(s) {
+    function each_s_4(s) {
       one(s, svg);
     }
-    shapes.forEach(_cbymy9_81);
+    shapes.forEach(each_s_4);
   }
   dlg = null;
   function open() {
-    if (((typeof playUISound)) === "function") {
+    if ((typeof playUISound) === "function") {
       playUISound("click");
     }
     if (!dlg) {
@@ -1397,23 +1377,23 @@
     dlg = document.createElement("div");
     dlg.id = "c2s-back";
     dlg.hidden = true;
-    dlg.innerHTML = (((((((((("<div class=\"c2s-dlg\" role=\"dialog\" aria-label=\"CSS to SVG\">" + "<div class=\"c2s-head\"><b>CSS to SVG</b><button type=\"button\" class=\"c2s-x\" title=\"Close\">✕</button></div>")) + "<p class=\"c2s-sub\">Paste CSS (just the declarations, or whole rules like <code>.highlight { … }</code>: their names do not matter: every rule styles this one thing) and get real, editable Inkpath shapes! Backgrounds, gradients, borders, rounding, box-shadows, text, <code>var(--…)</code> variables and <code>::before</code> / <code>::after</code> all convert!</p>")) + "<div class=\"c2s-presets\"></div>")) + "<div class=\"c2s-grid\"><div class=\"c2s-col\"><label>CSS</label><textarea id=\"c2s-css\" spellcheck=\"false\"></textarea><label>Text (optional)</label><input id=\"c2s-text\" maxlength=\"80\" spellcheck=\"false\"></div>")) + "<div class=\"c2s-col\"><label>CSS preview</label><div class=\"c2s-stage\" id=\"c2s-html\"></div><label>SVG result <span id=\"c2s-count\"></span></label><div class=\"c2s-stage\"><svg id=\"c2s-svg\" xmlns=\"http://www.w3.org/2000/svg\"></svg></div></div></div>")) + "<div class=\"c2s-foot\"><span id=\"c2s-msg\"></span><button type=\"button\" class=\"action-btn c2s-cancel\">Cancel</button><button type=\"button\" class=\"pad-toggle-btn active c2s-go\">Insert as Shapes</button></div></div>";
+    dlg.innerHTML = ((((("<div class=\"c2s-dlg\" role=\"dialog\" aria-label=\"CSS to SVG\">" + "<div class=\"c2s-head\"><b>CSS to SVG</b><button type=\"button\" class=\"c2s-x\" title=\"Close\">✕</button></div>") + "<p class=\"c2s-sub\">Paste CSS (just the declarations, or whole rules like <code>.highlight { … }</code>: their names do not matter: every rule styles this one thing) and get real, editable Inkpath shapes! Backgrounds, gradients, borders, rounding, box-shadows, text, <code>var(--…)</code> variables and <code>::before</code> / <code>::after</code> all convert!</p>") + "<div class=\"c2s-presets\"></div>") + "<div class=\"c2s-grid\"><div class=\"c2s-col\"><label>CSS</label><textarea id=\"c2s-css\" spellcheck=\"false\"></textarea><label>Text (optional)</label><input id=\"c2s-text\" maxlength=\"80\" spellcheck=\"false\"></div>") + "<div class=\"c2s-col\"><label>CSS preview</label><div class=\"c2s-stage\" id=\"c2s-html\"></div><label>SVG result <span id=\"c2s-count\"></span></label><div class=\"c2s-stage\"><svg id=\"c2s-svg\" xmlns=\"http://www.w3.org/2000/svg\"></svg></div></div></div>") + "<div class=\"c2s-foot\"><span id=\"c2s-msg\"></span><button type=\"button\" class=\"action-btn c2s-cancel\">Cancel</button><button type=\"button\" class=\"pad-toggle-btn active c2s-go\">Insert as Shapes</button></div></div>";
     document.body.appendChild(dlg);
     pres = dlg.querySelector(".c2s-presets");
-    function _cbymy9_82(p) {
+    function each_p_2(p) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "action-btn";
       b.textContent = p[0];
-      function _cbymy9_83() {
+      function on_click() {
         dlg.querySelector("#c2s-css").value = p[1];
         dlg.querySelector("#c2s-text").value = p[2];
         update();
       }
-      b.addEventListener("click", _cbymy9_83);
+      b.addEventListener("click", on_click);
       pres.appendChild(b);
     }
-    PRESETS.forEach(_cbymy9_82);
+    PRESETS.forEach(each_p_2);
     dlg.querySelector("#c2s-css").value = PRESETS[0][1];
     dlg.querySelector("#c2s-text").value = PRESETS[0][2];
     dlg.querySelector("#c2s-css").addEventListener("input", update);
@@ -1421,19 +1401,19 @@
     dlg.querySelector(".c2s-x").addEventListener("click", close);
     dlg.querySelector(".c2s-cancel").addEventListener("click", close);
     dlg.querySelector(".c2s-go").addEventListener("click", insert);
-    function _cbymy9_84(e) {
+    function on_mousedown(e) {
       if (e.target === dlg) {
         close();
       }
     }
-    dlg.addEventListener("mousedown", _cbymy9_84);
-    function _cbymy9_85(e) {
+    dlg.addEventListener("mousedown", on_mousedown);
+    function on_keydown(e) {
       e.stopPropagation();
       if (e.key === "Escape") {
         close();
       }
     }
-    dlg.addEventListener("keydown", _cbymy9_85);
+    dlg.addEventListener("keydown", on_keydown);
   }
   liveStyle = null;
   function update() {
@@ -1471,10 +1451,10 @@
     svg = dlg.querySelector("#c2s-svg");
     const b = res.bounds;
     pad = 20;
-    svg.setAttribute("viewBox", (((((((((((Math.floor((b.x - pad)) + " ")) + Math.floor((b.y - pad)))) + " ")) + Math.ceil((b.w + ((pad * 2)))))) + " ")) + Math.ceil((b.h + ((pad * 2))))));
-    svg.setAttribute("width", Math.min(320, (b.w + ((pad * 2)))));
+    svg.setAttribute("viewBox", ((((((Math.floor((b.x - pad)) + " ") + Math.floor((b.y - pad))) + " ") + Math.ceil((b.w + (pad * 2)))) + " ") + Math.ceil((b.h + (pad * 2)))));
+    svg.setAttribute("width", Math.min(320, (b.w + (pad * 2))));
     paint(svg, res.shapes);
-    dlg.querySelector("#c2s-count").textContent = (((((("(" + res.shapes.length)) + " shape")) + ((((res.shapes.length === 1)) ? "" : "s")))) + ")";
+    dlg.querySelector("#c2s-count").textContent = ((("(" + res.shapes.length) + " shape") + (((res.shapes.length === 1) ? "" : "s"))) + ")";
     dlg.querySelector("#c2s-msg").textContent = "";
   }
   function insert() {
@@ -1487,8 +1467,8 @@
       const vp = document.getElementById("viewport").getBoundingClientRect();
       const m = document.getElementById("drawing-layer").getScreenCTM().inverse();
       const pt = document.getElementById("viewport").createSVGPoint();
-      pt.x = vp.left + ((vp.width / 2));
-      pt.y = vp.top + ((vp.height / 2));
+      pt.x = vp.left + (vp.width / 2);
+      pt.y = vp.top + (vp.height / 2);
       const q = pt.matrixTransform(m);
       cx = Math.max(0, Math.min(CANVAS_BOUNDS.width, q.x));
       cy = Math.max(0, Math.min(CANVAS_BOUNDS.height, q.y));
@@ -1499,23 +1479,23 @@
     }
     res = convert(css, text, 0, 0);
     const b = res.bounds;
-    dx = Math.round((cx - ((b.x + ((b.w / 2))))));
-    dy = Math.round((cy - ((b.y + ((b.h / 2))))));
-    function _cbymy9_86(s) {
+    dx = Math.round((cx - ((b.x + (b.w / 2)))));
+    dy = Math.round((cy - ((b.y + (b.h / 2)))));
+    function each_s_5(s) {
       moveObject(s, dx, dy);
     }
-    res.shapes.forEach(_cbymy9_86);
+    res.shapes.forEach(each_s_5);
     pushHistory(true);
     first = objects.length;
-    function _cbymy9_87(s) {
+    function each_s_6(s) {
       objects.push(s);
     }
-    res.shapes.forEach(_cbymy9_87);
-    function _cbymy9_88(_, i) {
+    res.shapes.forEach(each_s_6);
+    function map_2(_, i) {
       return first + i;
     }
-    selectedIndices = res.shapes.map(_cbymy9_88);
-    if (((typeof playUISound)) === "function") {
+    selectedIndices = res.shapes.map(map_2);
+    if ((typeof playUISound) === "function") {
       playUISound("snap");
     }
     close();
@@ -1523,10 +1503,10 @@
   }
   window.openCssToSvg = open;
   window.InkpathCssToSvg = {convert: convert, parseGradient: parseGradient};
-  function _cbymy9_89(b) {
+  function find_b(b) {
     return /Export PNG/.test(b.textContent);
   }
-  exp = [...document.querySelectorAll(".aero-sidebar .action-btn")].find(_cbymy9_89);
+  exp = [...document.querySelectorAll(".aero-sidebar .action-btn")].find(find_b);
   if (exp) {
     const b = document.createElement("button");
     b.className = "action-btn";

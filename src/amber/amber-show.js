@@ -12,78 +12,78 @@
     w = el.width || 120;
     h = el.height || 60;
     if (dir === "left") {
-      return [(-((((el.left + w)) + 30))), 0];
+      return [(-(((el.left + w) + 30))), 0];
     }
     if (dir === "right") {
-      return [(((V_W - el.left)) + 30), 0];
+      return [((V_W - el.left) + 30), 0];
     }
     if (dir === "up") {
-      return [0, (-((((el.top + h)) + 30)))];
+      return [0, (-(((el.top + h) + 30)))];
     }
-    return [0, (((V_H - el.top)) + 30)];
+    return [0, ((V_H - el.top) + 30)];
   }
   function wipeFrom(dir) {
     return {left: "inset(0 0 0 100%)", right: "inset(0 100% 0 0)", up: "inset(100% 0 0 0)", down: "inset(0 0 100% 0)"}[dir] || "inset(0 100% 0 0)";
   }
-  function _cblxsp_1() {
+  function fn() {
     return [{opacity: 0}, {opacity: 1}];
   }
-  function _cblxsp_2() {
+  function fn_2() {
     return [{opacity: 0}, {opacity: 1}];
   }
-  function _cblxsp_3(el, a) {
+  function fn_el(el, a) {
     let o;
-    o = offscreen(el, (((a.dir === "up")) ? "down" : ((((a.dir === "down")) ? "up" : ((((a.dir === "left")) ? "left" : "right"))))));
-    return [{transform: ((((((("translate(" + o[0])) + "px,")) + o[1])) + "px)")}, {transform: "translate(0,0)"}];
+    o = offscreen(el, ((a.dir === "up") ? "down" : (((a.dir === "down") ? "up" : (((a.dir === "left") ? "left" : "right"))))));
+    return [{transform: (((("translate(" + o[0]) + "px,") + o[1]) + "px)")}, {transform: "translate(0,0)"}];
   }
-  function _cblxsp_4() {
+  function fn_3() {
     return [{opacity: 0, transform: "translateY(46px)"}, {opacity: 1, transform: "translateY(0)"}];
   }
-  function _cblxsp_5() {
+  function fn_4() {
     return [{opacity: 0, transform: "scale(0.2)"}, {opacity: 1, transform: "scale(1)"}];
   }
-  function _cblxsp_6(el, a) {
+  function fn_el_2(el, a) {
     return [{clipPath: wipeFrom(a.dir)}, {clipPath: "inset(0 0 0 0)"}];
   }
-  function _cblxsp_7() {
+  function fn_5() {
     return [{opacity: 0, transform: "translateY(-260px)", offset: 0, easing: "cubic-bezier(0.5,0,1,1)"}, {opacity: 1, transform: "translateY(0)", offset: 0.5, easing: "cubic-bezier(0,0,0.5,1)"}, {transform: "translateY(-46px)", offset: 0.68, easing: "cubic-bezier(0.5,0,1,1)"}, {transform: "translateY(0)", offset: 0.82, easing: "cubic-bezier(0,0,0.5,1)"}, {transform: "translateY(-12px)", offset: 0.91, easing: "cubic-bezier(0.5,0,1,1)"}, {opacity: 1, transform: "translateY(0)", offset: 1}];
   }
-  function _cblxsp_8() {
+  function fn_6() {
     return [{opacity: 0, transform: "rotate(-360deg) scale(0.3)"}, {opacity: 1, transform: "rotate(0) scale(1)"}];
   }
-  function _cblxsp_9() {
+  function fn_7() {
     return [{opacity: 0, transform: "scale(0.1) rotate(-90deg)"}, {opacity: 1, transform: "scale(1) rotate(0)"}];
   }
-  function _cblxsp_10() {
+  function fn_8() {
     return [{transform: "scale(1)"}, {transform: "scale(1.14)", offset: 0.5}, {transform: "scale(1)"}];
   }
-  function _cblxsp_11() {
+  function fn_9() {
     return [{transform: "rotate(0)"}, {transform: "rotate(-6deg)"}, {transform: "rotate(6deg)"}, {transform: "rotate(-5deg)"}, {transform: "rotate(4deg)"}, {transform: "rotate(0)"}];
   }
-  function _cblxsp_12() {
+  function fn_10() {
     return [{transform: "rotate(0)"}, {transform: "rotate(360deg)"}];
   }
-  function _cblxsp_13() {
+  function fn_11() {
     return [{opacity: 1}, {opacity: 0.15}, {opacity: 1}, {opacity: 0.15}, {opacity: 1}];
   }
-  function _cblxsp_14() {
+  function fn_12() {
     return [{opacity: 1}, {opacity: 0}];
   }
-  function _cblxsp_15(el, a) {
+  function fn_el_3(el, a) {
     let o;
     o = offscreen(el, (a.dir || "right"));
-    return [{transform: "translate(0,0)"}, {transform: ((((((("translate(" + o[0])) + "px,")) + o[1])) + "px)")}];
+    return [{transform: "translate(0,0)"}, {transform: (((("translate(" + o[0]) + "px,") + o[1]) + "px)")}];
   }
-  function _cblxsp_16() {
+  function fn_13() {
     return [{opacity: 1, transform: "scale(1)"}, {opacity: 0, transform: "scale(0.2)"}];
   }
-  function _cblxsp_17(el, a) {
+  function fn_el_4(el, a) {
     return [{clipPath: "inset(0 0 0 0)"}, {clipPath: wipeFrom(a.dir)}];
   }
-  function _cblxsp_18() {
+  function fn_14() {
     return [{opacity: 1, transform: "scale(1) rotate(0)"}, {opacity: 0, transform: "scale(0.1) rotate(90deg)"}];
   }
-  EFFECTS = {appear: {label: "Appear", kind: "entrance", icon: "✦", frames: _cblxsp_1, dur: 0.01}, fade: {label: "Fade", kind: "entrance", icon: "◐", frames: _cblxsp_2}, fly: {label: "Fly In", kind: "entrance", icon: "➜", dirs: true, ease: SPRING, frames: _cblxsp_3}, float: {label: "Float In", kind: "entrance", icon: "⇡", ease: EASE, frames: _cblxsp_4}, zoom: {label: "Zoom", kind: "entrance", icon: "⊕", ease: SPRING, frames: _cblxsp_5}, wipe: {label: "Wipe", kind: "entrance", icon: "▤", dirs: true, frames: _cblxsp_6}, bounce: {label: "Bounce", kind: "entrance", icon: "⤓", ease: "linear", frames: _cblxsp_7, dur: 1.1}, spin: {label: "Spin In", kind: "entrance", icon: "↻", ease: SPRING, frames: _cblxsp_8, dur: 0.9}, grow: {label: "Grow & Turn", kind: "entrance", icon: "✺", ease: SPRING, frames: _cblxsp_9}, pulse: {label: "Pulse", kind: "emphasis", icon: "◎", ease: "ease-in-out", frames: _cblxsp_10}, teeter: {label: "Teeter", kind: "emphasis", icon: "⟲", ease: "ease-in-out", frames: _cblxsp_11, dur: 0.9}, emSpin: {label: "Spin", kind: "emphasis", icon: "⟳", ease: EASE, frames: _cblxsp_12, dur: 1}, flash: {label: "Flash", kind: "emphasis", icon: "ϟ", ease: "linear", frames: _cblxsp_13, dur: 0.9}, fadeOut: {label: "Fade Out", kind: "exit", icon: "◑", frames: _cblxsp_14}, flyOut: {label: "Fly Out", kind: "exit", icon: "⇢", dirs: true, ease: "cubic-bezier(0.6,0,0.9,0.5)", frames: _cblxsp_15}, zoomOut: {label: "Zoom Out", kind: "exit", icon: "⊖", ease: "cubic-bezier(0.6,0,0.9,0.5)", frames: _cblxsp_16}, wipeOut: {label: "Wipe Out", kind: "exit", icon: "▥", dirs: true, frames: _cblxsp_17}, shrinkOut: {label: "Shrink & Turn", kind: "exit", icon: "✷", ease: "cubic-bezier(0.6,0,0.9,0.5)", frames: _cblxsp_18}};
+  EFFECTS = {appear: {label: "Appear", kind: "entrance", icon: "✦", frames: fn, dur: 0.01}, fade: {label: "Fade", kind: "entrance", icon: "◐", frames: fn_2}, fly: {label: "Fly In", kind: "entrance", icon: "➜", dirs: true, ease: SPRING, frames: fn_el}, float: {label: "Float In", kind: "entrance", icon: "⇡", ease: EASE, frames: fn_3}, zoom: {label: "Zoom", kind: "entrance", icon: "⊕", ease: SPRING, frames: fn_4}, wipe: {label: "Wipe", kind: "entrance", icon: "▤", dirs: true, frames: fn_el_2}, bounce: {label: "Bounce", kind: "entrance", icon: "⤓", ease: "linear", frames: fn_5, dur: 1.1}, spin: {label: "Spin In", kind: "entrance", icon: "↻", ease: SPRING, frames: fn_6, dur: 0.9}, grow: {label: "Grow & Turn", kind: "entrance", icon: "✺", ease: SPRING, frames: fn_7}, pulse: {label: "Pulse", kind: "emphasis", icon: "◎", ease: "ease-in-out", frames: fn_8}, teeter: {label: "Teeter", kind: "emphasis", icon: "⟲", ease: "ease-in-out", frames: fn_9, dur: 0.9}, emSpin: {label: "Spin", kind: "emphasis", icon: "⟳", ease: EASE, frames: fn_10, dur: 1}, flash: {label: "Flash", kind: "emphasis", icon: "ϟ", ease: "linear", frames: fn_11, dur: 0.9}, fadeOut: {label: "Fade Out", kind: "exit", icon: "◑", frames: fn_12}, flyOut: {label: "Fly Out", kind: "exit", icon: "⇢", dirs: true, ease: "cubic-bezier(0.6,0,0.9,0.5)", frames: fn_el_3}, zoomOut: {label: "Zoom Out", kind: "exit", icon: "⊖", ease: "cubic-bezier(0.6,0,0.9,0.5)", frames: fn_13}, wipeOut: {label: "Wipe Out", kind: "exit", icon: "▥", dirs: true, frames: fn_el_4}, shrinkOut: {label: "Shrink & Turn", kind: "exit", icon: "✷", ease: "cubic-bezier(0.6,0,0.9,0.5)", frames: fn_14}};
   TRANSITIONS = {none: {label: "None"}, fade: {label: "Fade"}, push: {label: "Push", dirs: true}, wipe: {label: "Wipe", dirs: true}, split: {label: "Split", dirs: true}, reveal: {label: "Reveal", dirs: true}, cover: {label: "Cover", dirs: true}, zoom: {label: "Zoom"}, flip: {label: "Flip", dirs: true}, cube: {label: "Cube", dirs: true}, gallery: {label: "Gallery", dirs: true}, vortex: {label: "Vortex"}, morph: {label: "Morph"}};
   function renderSlide(slide) {
     let root, bg, map;
@@ -94,10 +94,10 @@
     bg.style.background = slide.background;
     root.appendChild(bg);
     map = {};
-    function _cblxsp_19(a, b) {
+    function compare_a(a, b) {
       return ((a.zIndex || 0)) - ((b.zIndex || 0));
     }
-    function _cblxsp_20(el) {
+    function each_el(el) {
       let div, span;
       div = document.createElement("div");
       div.className = "slide-element as-el";
@@ -118,16 +118,16 @@
       if (el.lineHeight) {
         div.style.lineHeight = String(el.lineHeight);
       }
-      if (((typeof applyElFx)) === "function") {
+      if ((typeof applyElFx) === "function") {
         applyElFx(div, el);
       }
-      if (((el.type === "shape")) && ((((typeof getSvgShapeMarkup)) === "function"))) {
+      if ((el.type === "shape") && ((typeof getSvgShapeMarkup) === "function")) {
         const svg = document.createElement("div");
         svg.className = "slide-svg-container";
         if (el.shapeType === "chip") {
           svg.classList.add("chip-glass");
           const r = cornerRadiiFor(el);
-          svg.style.borderRadius = ((((r.rx + "% / ")) + r.ry)) + "%";
+          svg.style.borderRadius = ((r.rx + "% / ") + r.ry) + "%";
         }
         const st = computeStrokeFor(el);
         svg.innerHTML = getSvgShapeMarkup(el.shapeType, (el.fillColor || "#38bdf8"), st.css, st.width, cornerRadiiFor(el), computeInnerFor(el));
@@ -150,7 +150,7 @@
       root.appendChild(div);
       map[el.id] = div;
     }
-    [...slide.elements].sort(_cblxsp_19).forEach(_cblxsp_20);
+    [...slide.elements].sort(compare_a).forEach(each_el);
     try {
       if (window.AmberKeydown && window.AmberKeydown.next) {
         window.AmberKeydown.next(root);
@@ -177,19 +177,19 @@
   function entries(slide) {
     let out;
     out = [];
-    function _cblxsp_21(el) {
-      function _cblxsp_22(a) {
+    function each_el_2(el) {
+      function each_a(a) {
         if (a && EFFECTS[a.effect]) {
           out.push({el: el, a: a});
         }
       }
-      ((el.anims || [])).forEach(_cblxsp_22);
+      ((el.anims || [])).forEach(each_a);
     }
-    slide.elements.forEach(_cblxsp_21);
-    function _cblxsp_23(x, y) {
+    slide.elements.forEach(each_el_2);
+    function compare_x(x, y) {
       return ((x.a.order || 0)) - ((y.a.order || 0));
     }
-    return out.sort(_cblxsp_23);
+    return out.sort(compare_x);
   }
   function buildSteps(slide) {
     let steps, cur, lastStart, lastEnd;
@@ -197,67 +197,67 @@
     cur = null;
     lastStart = 0;
     lastEnd = 0;
-    function _cblxsp_24(en) {
+    function each_en(en) {
       let el, a, base, dur, at;
       el = en.el;
       a = en.a;
-      if (((!cur)) || ((a.start === "click"))) {
-        cur = {auto: (((!steps.length)) && ((a.start !== "click"))), items: [], total: 0};
+      if ((!cur) || (a.start === "click")) {
+        cur = {auto: ((!steps.length) && (a.start !== "click")), items: [], total: 0};
         steps.push(cur);
         lastStart = 0;
         lastEnd = 0;
       }
-      base = ((a.start === "after")) ? lastEnd : ((((a.start === "with")) ? lastStart : 0));
-      dur = ((a.effect === "appear")) ? 0.01 : a.duration;
+      base = (a.start === "after") ? lastEnd : (((a.start === "with") ? lastStart : 0));
+      dur = (a.effect === "appear") ? 0.01 : a.duration;
       at = base + ((a.delay || 0));
       cur.items.push({el: el, a: a, at: at, dur: dur});
       lastStart = at;
       lastEnd = at + dur;
       cur.total = Math.max(cur.total, lastEnd);
     }
-    entries(slide).forEach(_cblxsp_24);
+    entries(slide).forEach(each_en);
     return steps;
   }
   function initialState(r, steps) {
     let seen;
     seen = {};
-    function _cblxsp_25(st) {
-      function _cblxsp_26(it) {
+    function each_st(st) {
+      function each_it(it) {
         if (seen[it.el.id]) {
           return;
         }
         seen[it.el.id] = true;
-        if (((EFFECTS[it.a.effect].kind === "entrance")) && r.map[it.el.id]) {
+        if ((EFFECTS[it.a.effect].kind === "entrance") && r.map[it.el.id]) {
           r.map[it.el.id].style.visibility = "hidden";
         }
       }
-      st.items.forEach(_cblxsp_26);
+      st.items.forEach(each_it);
     }
-    steps.forEach(_cblxsp_25);
+    steps.forEach(each_st);
   }
   function finalState(r, steps) {
     let last;
     last = {};
-    function _cblxsp_27(st) {
-      function _cblxsp_28(it) {
+    function each_st_2(st) {
+      function each_it_2(it) {
         last[it.el.id] = it;
       }
-      st.items.forEach(_cblxsp_28);
+      st.items.forEach(each_it_2);
     }
-    steps.forEach(_cblxsp_27);
-    function _cblxsp_29(id) {
+    steps.forEach(each_st_2);
+    function each_id(id) {
       let n;
       n = r.map[id];
       if (n) {
-        n.style.visibility = ((EFFECTS[last[id].a.effect].kind === "exit")) ? "hidden" : "";
+        n.style.visibility = (EFFECTS[last[id].a.effect].kind === "exit") ? "hidden" : "";
       }
     }
-    Object.keys(last).forEach(_cblxsp_29);
+    Object.keys(last).forEach(each_id);
   }
   function playStep(r, step, running) {
     let promises;
     promises = [];
-    function _cblxsp_30(it) {
+    function each_it_3(it) {
       let n, fx, anim;
       n = r.map[it.el.id];
       if (!n) {
@@ -265,50 +265,48 @@
       }
       fx = EFFECTS[it.a.effect];
       n.style.visibility = "";
-      anim = n.animate(fx.frames(it.el, it.a), {duration: Math.max(10, (it.dur * 1000)), delay: (it.at * 1000), easing: (fx.ease || EASE), fill: (((fx.kind === "exit")) ? "forwards" : "backwards")});
+      anim = n.animate(fx.frames(it.el, it.a), {duration: Math.max(10, (it.dur * 1000)), delay: (it.at * 1000), easing: (fx.ease || EASE), fill: ((fx.kind === "exit") ? "forwards" : "backwards")});
       running.push(anim);
       if (fx.kind === "exit") {
-        function _cblxsp_31() {
+        function then_2() {
           n.style.visibility = "hidden";
           anim.cancel();
         }
-        function _cblxsp_32() {
+        function on_error() {
         }
-        anim.finished.then(_cblxsp_31).catch(_cblxsp_32);
+        anim.finished.then(then_2).catch(on_error);
       }
-      function _cblxsp_33() {
+      function on_error_2() {
       }
-      promises.push(anim.finished.catch(_cblxsp_33));
+      promises.push(anim.finished.catch(on_error_2));
     }
-    step.items.forEach(_cblxsp_30);
+    step.items.forEach(each_it_3);
     return Promise.all(promises);
   }
   function morphKey(el) {
     return el.morphId || el.id;
   }
   function runTransition(stage, from_, to, tr, running) {
-    let type, dur, d, anims, A, pct;
-    type = ((tr && tr.type)) ? tr.type : "none";
-    dur = Math.max(100, (((((tr && tr.duration)) ? tr.duration : 0.8)) * 1000));
-    d = DIRS[(((tr && tr.dir)) || "left")] || DIRS.left;
+    let type, dur, d, anims;
+    type = (tr && tr.type) ? tr.type : "none";
+    dur = Math.max(100, ((((tr && tr.duration) ? tr.duration : 0.8)) * 1000));
+    d = DIRS[((tr && tr.dir) || "left")] || DIRS.left;
     anims = [];
-    function _cblxsp_34(node, frames, opts) {
+    function A(node, frames, opts) {
       let a;
       a = node.animate(frames, Object.assign({duration: dur, easing: EASE, fill: "both"}, (opts || {})));
       anims.push(a);
       running.push(a);
       return a;
     }
-    A = _cblxsp_34;
-    function _cblxsp_35(x, y) {
-      return (((((("translate(" + ((x * 100)))) + "%,")) + ((y * 100)))) + "%)";
+    function pct(x, y) {
+      return ((("translate(" + (x * 100)) + "%,") + (y * 100)) + "%)";
     }
-    pct = _cblxsp_35;
     to.root.style.zIndex = 2;
     if (from_) {
       from_.root.style.zIndex = 1;
     }
-    if (((!from_)) || ((type === "none"))) {
+    if ((!from_) || (type === "none")) {
     } else if (type === "fade") {
       A(to.root, [{opacity: 0}, {opacity: 1}], {easing: "ease-in-out"});
     } else if (type === "push") {
@@ -323,42 +321,42 @@
       const start = {"-1,0": "inset(0 0 0 100%)", "1,0": "inset(0 100% 0 0)", "0,-1": "inset(100% 0 0 0)", "0,1": "inset(0 0 100% 0)"}[d.join(",")];
       A(to.root, [{clipPath: start}, {clipPath: "inset(0 0 0 0)"}]);
     } else if (type === "split") {
-      const start = ((d[0] !== 0)) ? "inset(0 50% 0 50%)" : "inset(50% 0 50% 0)";
+      const start = (d[0] !== 0) ? "inset(0 50% 0 50%)" : "inset(50% 0 50% 0)";
       A(to.root, [{clipPath: start}, {clipPath: "inset(0 0 0 0)"}]);
     } else if (type === "zoom") {
       A(from_.root, [{transform: "scale(1)", opacity: 1}, {transform: "scale(1.35)", opacity: 0}]);
       A(to.root, [{transform: "scale(0.35)", opacity: 0}, {transform: "scale(1)", opacity: 1}], {easing: SPRING});
     } else if (type === "flip") {
-      const ax = ((d[0] !== 0)) ? "rotateY" : "rotateX";
-      const sgn = ((((d[0] + d[1])) < 0)) ? 1 : ((-1));
-      A(from_.root, [{transform: ((("perspective(1400px) " + ax)) + "(0)")}, {transform: ((((((("perspective(1400px) " + ax)) + "(")) + ((90 * sgn)))) + "deg)")}], {duration: (dur / 2), easing: "ease-in"});
-      A(to.root, [{transform: ((((((("perspective(1400px) " + ax)) + "(")) + ((((-90)) * sgn)))) + "deg)")}, {transform: ((("perspective(1400px) " + ax)) + "(0)")}], {duration: (dur / 2), delay: (dur / 2), easing: "ease-out"});
+      const ax = (d[0] !== 0) ? "rotateY" : "rotateX";
+      const sgn = ((d[0] + d[1]) < 0) ? 1 : (-1);
+      A(from_.root, [{transform: (("perspective(1400px) " + ax) + "(0)")}, {transform: (((("perspective(1400px) " + ax) + "(") + (90 * sgn)) + "deg)")}], {duration: (dur / 2), easing: "ease-in"});
+      A(to.root, [{transform: (((("perspective(1400px) " + ax) + "(") + ((-90) * sgn)) + "deg)")}, {transform: (("perspective(1400px) " + ax) + "(0)")}], {duration: (dur / 2), delay: (dur / 2), easing: "ease-out"});
     } else if (type === "cube") {
       const horiz = d[0] !== 0;
       const ax = horiz ? "rotateY" : "rotateX";
-      const s = ((((d[0] + d[1])) < 0)) ? 1 : ((-1));
-      from_.root.style.transformOrigin = horiz ? ((((s > 0)) ? "0% 50%" : "100% 50%")) : ((((s > 0)) ? "50% 0%" : "50% 100%"));
-      to.root.style.transformOrigin = horiz ? ((((s > 0)) ? "100% 50%" : "0% 50%")) : ((((s > 0)) ? "50% 100%" : "50% 0%"));
-      function _cblxsp_36(k) {
-        return horiz ? (((("translateX(" + ((k * 100)))) + "%)")) : (((("translateY(" + ((k * 100)))) + "%)"));
+      const s = ((d[0] + d[1]) < 0) ? 1 : (-1);
+      from_.root.style.transformOrigin = horiz ? (((s > 0) ? "0% 50%" : "100% 50%")) : (((s > 0) ? "50% 0%" : "50% 100%"));
+      to.root.style.transformOrigin = horiz ? (((s > 0) ? "100% 50%" : "0% 50%")) : (((s > 0) ? "50% 100%" : "50% 0%"));
+      function fn_k(k) {
+        return horiz ? (("translateX(" + (k * 100)) + "%)") : (("translateY(" + (k * 100)) + "%)");
       }
-      const mv = _cblxsp_36;
-      A(from_.root, [{transform: ((((((("perspective(1600px) " + mv(0))) + " ")) + ax)) + "(0)")}, {transform: ((((((((((("perspective(1600px) " + mv((((-s)) * ((horiz ? 1 : 1)))))) + " ")) + ax)) + "(")) + ((horiz ? ((((-90)) * s)) : ((90 * s)))))) + "deg)")}], {easing: "ease-in-out"});
-      A(to.root, [{transform: ((((((((((("perspective(1600px) " + mv(s))) + " ")) + ax)) + "(")) + ((horiz ? ((90 * s)) : ((((-90)) * s)))))) + "deg)")}, {transform: ((((((("perspective(1600px) " + mv(0))) + " ")) + ax)) + "(0)")}], {easing: "ease-in-out"});
+      const mv = fn_k;
+      A(from_.root, [{transform: (((("perspective(1600px) " + mv(0)) + " ") + ax) + "(0)")}, {transform: (((((("perspective(1600px) " + mv(((-s) * ((horiz ? 1 : 1))))) + " ") + ax) + "(") + ((horiz ? ((-90) * s) : (90 * s)))) + "deg)")}], {easing: "ease-in-out"});
+      A(to.root, [{transform: (((((("perspective(1600px) " + mv(s)) + " ") + ax) + "(") + ((horiz ? (90 * s) : ((-90) * s)))) + "deg)")}, {transform: (((("perspective(1600px) " + mv(0)) + " ") + ax) + "(0)")}], {easing: "ease-in-out"});
     } else if (type === "gallery") {
       A(from_.root, [{transform: "none"}, {transform: (pct((d[0] * 1.1), (d[1] * 1.1)) + " scale(0.78)"), offset: 1}]);
-      A(to.root, [{transform: (pct((((-d[0])) * 1.1), (((-d[1])) * 1.1)) + " scale(0.78)")}, {transform: "scale(0.78)", offset: 0.55}, {transform: "none"}]);
+      A(to.root, [{transform: (pct(((-d[0]) * 1.1), ((-d[1]) * 1.1)) + " scale(0.78)")}, {transform: "scale(0.78)", offset: 0.55}, {transform: "none"}]);
     } else if (type === "vortex") {
       A(from_.root, [{transform: "rotate(0) scale(1)", opacity: 1, filter: "blur(0)"}, {transform: "rotate(200deg) scale(0)", opacity: 0, filter: "blur(6px)"}], {easing: "ease-in"});
       A(to.root, [{transform: "rotate(-200deg) scale(0)", opacity: 0}, {transform: "rotate(0) scale(1)", opacity: 1}], {delay: (dur * 0.35), easing: SPRING});
     } else if (type === "morph") {
       const fromEls = {};
-      function _cblxsp_37(e) {
+      function each_e(e) {
         fromEls[morphKey(e)] = e;
       }
-      from_.slide.elements.forEach(_cblxsp_37);
+      from_.slide.elements.forEach(each_e);
       const matched = {};
-      function _cblxsp_38(e) {
+      function each_e_2(e) {
         let n, old;
         n = to.map[e.id];
         old = fromEls[morphKey(e)];
@@ -370,13 +368,13 @@
           const sx = ((old.width || 1)) / ((e.width || 1));
           const sy = ((old.height || 1)) / ((e.height || 1));
           n.style.transformOrigin = "0 0";
-          A(n, [{transform: ((((((((((((((("translate(" + ((old.left - e.left)))) + "px,")) + ((old.top - e.top)))) + "px) scale(")) + sx)) + ",")) + sy)) + ")"), color: (old.color || "#fff")}, {transform: "none", color: (e.color || "#fff")}], {easing: "cubic-bezier(0.45,0,0.2,1)"});
+          A(n, [{transform: (((((((("translate(" + ((old.left - e.left))) + "px,") + ((old.top - e.top))) + "px) scale(") + sx) + ",") + sy) + ")"), color: (old.color || "#fff")}, {transform: "none", color: (e.color || "#fff")}], {easing: "cubic-bezier(0.45,0,0.2,1)"});
         } else {
           A(n, [{opacity: 0}, {opacity: 1}], {delay: (dur * 0.35), duration: (dur * 0.65)});
         }
       }
-      to.slide.elements.forEach(_cblxsp_38);
-      function _cblxsp_39(e) {
+      to.slide.elements.forEach(each_e_2);
+      function each_e_3(e) {
         let n;
         n = from_.map[e.id];
         if (!n) {
@@ -388,16 +386,16 @@
           A(n, [{opacity: 1}, {opacity: 0}], {duration: (dur * 0.5)});
         }
       }
-      from_.slide.elements.forEach(_cblxsp_39);
+      from_.slide.elements.forEach(each_e_3);
       A(to.bg, [{opacity: 0}, {opacity: 1}], {easing: "ease-in-out"});
     }
-    function _cblxsp_40(a) {
-      function _cblxsp_41() {
+    function map_a(a) {
+      function on_error_3() {
       }
-      return a.finished.catch(_cblxsp_41);
+      return a.finished.catch(on_error_3);
     }
-    function _cblxsp_42() {
-      function _cblxsp_43(a) {
+    function then_3() {
+      function each_a_2(a) {
         try {
           a.cancel();
         } catch (__e4) {
@@ -406,13 +404,13 @@
           }
         }
       }
-      anims.forEach(_cblxsp_43);
+      anims.forEach(each_a_2);
       to.root.style.transformOrigin = "";
     }
-    return Promise.all(anims.map(_cblxsp_40)).then(_cblxsp_42);
+    return Promise.all(anims.map(map_a)).then(then_3);
   }
   PREF_KEY = "amber_show_prefs";
-  function _cblxsp_44() {
+  function fn_15() {
     try {
       return JSON.parse((localStorage.getItem(PREF_KEY) || "{}")) || {};
     } catch (__e5) {
@@ -422,7 +420,7 @@
       }
     }
   }
-  prefs = Object.assign({loop: false, fullscreen: true, hud: true}, _cblxsp_44());
+  prefs = Object.assign({loop: false, fullscreen: true, hud: true}, fn_15());
   function savePrefs() {
     try {
       localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
@@ -434,22 +432,22 @@
   }
   show = null;
   function deck() {
-    return ((window.Amber && window.Amber.getSlides)) ? window.Amber.getSlides() : [];
+    return (window.Amber && window.Amber.getSlides) ? window.Amber.getSlides() : [];
   }
   function visibleIndex(i, dir) {
     let s;
     s = deck();
-    while (((((i >= 0)) && ((i < s.length)))) && s[i].hidden) {
+    while (((i >= 0) && (i < s.length)) && s[i].hidden) {
       i += dir;
     }
-    return ((((i >= 0)) && ((i < s.length)))) ? i : ((-1));
+    return ((i >= 0) && (i < s.length)) ? i : (-1);
   }
   function fit(stage, box) {
     let w, h, sc;
     w = box ? box.width : window.innerWidth;
     h = box ? box.height : window.innerHeight;
     sc = Math.min((w / V_W), (h / V_H));
-    stage.style.transform = (("translate(-50%, -50%) scale(" + sc)) + ")";
+    stage.style.transform = ("translate(-50%, -50%) scale(" + sc) + ")";
   }
   function enterSlide(i, withTransition) {
     let s, slide, r, steps, from_, tr;
@@ -469,10 +467,10 @@
     show.index = i;
     show.steps = steps;
     show.step = 0;
-    show.counter.textContent = ((((i + 1)) + " / ")) + s.length;
+    show.counter.textContent = ((i + 1) + " / ") + s.length;
     tr = withTransition ? slide.transition : null;
     show.busy = true;
-    function _cblxsp_45() {
+    function then_4() {
       if (from_ && from_.root.parentNode) {
         from_.root.remove();
       }
@@ -487,7 +485,7 @@
         scheduleAdvance();
       }
     }
-    runTransition(show.stage, from_, r, tr, show.running).then(_cblxsp_45);
+    runTransition(show.stage, from_, r, tr, show.running).then(then_4);
   }
   function scheduleAdvance() {
     let slide, t;
@@ -496,19 +494,19 @@
     }
     clearTimeout(show.timer);
     slide = deck()[show.index];
-    t = ((slide && slide.transition)) && slide.transition.advanceAfter;
+    t = (slide && slide.transition) && slide.transition.advanceAfter;
     if (t != null) {
-      function _cblxsp_46() {
+      function later() {
         next();
       }
-      show.timer = setTimeout(_cblxsp_46, (t * 1000));
+      show.timer = setTimeout(later, (t * 1000));
     }
   }
   function finishRunning() {
     if (!show) {
       return;
     }
-    function _cblxsp_47(a) {
+    function each_a_3(a) {
       try {
         a.finish();
       } catch (__e7) {
@@ -517,7 +515,7 @@
         }
       }
     }
-    show.running.forEach(_cblxsp_47);
+    show.running.forEach(each_a_3);
     show.running = [];
   }
   function next() {
@@ -529,23 +527,23 @@
       exit();
       return;
     }
-    function _cblxsp_48(a) {
+    function any_a(a) {
       return a.playState === "running";
     }
-    if (show.busy || show.running.some(_cblxsp_48)) {
+    if (show.busy || show.running.some(any_a)) {
       finishRunning();
       return;
     }
     if (show.step < show.steps.length) {
-      const st = show.steps[show.step++];
+      const st = show.steps[((show.step++))];
       playStep(show.cur, st, show.running).then(scheduleAdvance);
       return;
     }
     ni = visibleIndex((show.index + 1), 1);
-    if (((ni === ((-1)))) && prefs.loop) {
+    if ((ni === (-1)) && prefs.loop) {
       ni = visibleIndex(0, 1);
     }
-    if (ni === ((-1))) {
+    if (ni === (-1)) {
       endScreen();
       return;
     }
@@ -562,7 +560,7 @@
       return;
     }
     pi = visibleIndex((show.index - 1), (-1));
-    if (pi === ((-1))) {
+    if (pi === (-1)) {
       return;
     }
     goTo(pi, true);
@@ -584,20 +582,19 @@
     show.endEl.classList.add("in");
   }
   function onKey(e) {
-    let k, stop;
+    let k;
     if (!show) {
       return;
     }
     k = e.key;
-    function _cblxsp_49() {
+    function stop() {
       e.preventDefault();
       e.stopImmediatePropagation();
     }
-    stop = _cblxsp_49;
-    if (((((((((((((k === "ArrowRight")) || ((k === "ArrowDown")))) || ((k === " ")))) || ((k === "Enter")))) || ((k === "PageDown")))) || ((k === "n")))) || ((k === "N"))) {
+    if (((((((k === "ArrowRight") || (k === "ArrowDown")) || (k === " ")) || (k === "Enter")) || (k === "PageDown")) || (k === "n")) || (k === "N")) {
       stop();
       next();
-    } else if (((((((((((k === "ArrowLeft")) || ((k === "ArrowUp")))) || ((k === "Backspace")))) || ((k === "PageUp")))) || ((k === "p")))) || ((k === "P"))) {
+    } else if ((((((k === "ArrowLeft") || (k === "ArrowUp")) || (k === "Backspace")) || (k === "PageUp")) || (k === "p")) || (k === "P")) {
       stop();
       prev();
     } else if (k === "Escape") {
@@ -606,24 +603,24 @@
     } else if (k === "Home") {
       stop();
       const f = visibleIndex(0, 1);
-      if (f !== ((-1))) {
+      if (f !== (-1)) {
         goTo(f, false);
       }
     } else if (k === "End") {
       stop();
       const l = visibleIndex((deck().length - 1), (-1));
-      if (l !== ((-1))) {
+      if (l !== (-1)) {
         goTo(l, true);
       }
-    } else if (((((k === "b")) || ((k === "B")))) || ((k === "."))) {
+    } else if (((k === "b") || (k === "B")) || (k === ".")) {
       stop();
       show.el.classList.toggle("as-black");
       show.el.classList.remove("as-white");
-    } else if (((((k === "w")) || ((k === "W")))) || ((k === ","))) {
+    } else if (((k === "w") || (k === "W")) || (k === ",")) {
       stop();
       show.el.classList.toggle("as-white");
       show.el.classList.remove("as-black");
-    } else if (((k === "F5")) || ((e.metaKey || e.ctrlKey))) {
+    } else if ((k === "F5") || ((e.metaKey || e.ctrlKey))) {
       stop();
     } else {
       stop();
@@ -639,17 +636,17 @@
       return;
     }
     i = visibleIndex(Math.max(0, Math.min((s.length - 1), (index | 0))), 1);
-    if (i === ((-1))) {
+    if (i === (-1)) {
       i = visibleIndex(0, 1);
     }
-    if (i === ((-1))) {
+    if (i === (-1)) {
       if (window.OfficeShell) {
         window.OfficeShell.toast("Every slide is hidden! Unhide one to present!");
       }
       return;
     }
     try {
-      if (((typeof playAeroClickSound)) === "function") {
+      if ((typeof playAeroClickSound) === "function") {
         playAeroClickSound(850, 0.12);
       }
     } catch (__e8) {
@@ -663,7 +660,7 @@
     document.body.appendChild(el);
     show = {el: el, stage: el.querySelector(".as-stage"), counter: el.querySelector(".as-count"), endEl: el.querySelector(".as-end"), running: [], cur: null, index: i, steps: [], step: 0, timer: null, ended: false, busy: false};
     fit(show.stage);
-    function _cblxsp_50(e) {
+    function on_click(e) {
       let b;
       b = e.target.closest("[data-as]");
       if (b) {
@@ -682,37 +679,37 @@
       }
       next();
     }
-    el.addEventListener("click", _cblxsp_50);
-    function _cblxsp_51(e) {
+    el.addEventListener("click", on_click);
+    function on_contextmenu(e) {
       e.preventDefault();
       prev();
     }
-    el.addEventListener("contextmenu", _cblxsp_51);
+    el.addEventListener("contextmenu", on_contextmenu);
     idle = null;
-    function _cblxsp_52() {
+    function on_mousemove() {
       el.classList.add("as-hud-on");
       clearTimeout(idle);
-      function _cblxsp_53() {
+      function later_2() {
         el.classList.remove("as-hud-on");
       }
-      idle = setTimeout(_cblxsp_53, 2200);
+      idle = setTimeout(later_2, 2200);
     }
-    el.addEventListener("mousemove", _cblxsp_52);
+    el.addEventListener("mousemove", on_mousemove);
     document.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", onResize);
     if (prefs.fullscreen && el.requestFullscreen) {
-      function _cblxsp_54() {
+      function then_5() {
         show && (show.fs = true);
       }
-      function _cblxsp_55() {
+      function on_error_4() {
       }
-      el.requestFullscreen().then(_cblxsp_54).catch(_cblxsp_55);
+      el.requestFullscreen().then(then_5).catch(on_error_4);
     }
     document.addEventListener("fullscreenchange", onFs);
-    function _cblxsp_56() {
+    function frame() {
       el.classList.add("in");
     }
-    requestAnimationFrame(_cblxsp_56);
+    requestAnimationFrame(frame);
     enterSlide(i, false);
   }
   function onResize() {
@@ -721,7 +718,7 @@
     }
   }
   function onFs() {
-    if (((show && show.fs)) && ((!document.fullscreenElement))) {
+    if ((show && show.fs) && (!document.fullscreenElement)) {
       exit();
     }
   }
@@ -733,7 +730,7 @@
     s = show;
     show = null;
     clearTimeout(s.timer);
-    function _cblxsp_57(a) {
+    function each_a_4(a) {
       try {
         a.cancel();
       } catch (__e9) {
@@ -742,7 +739,7 @@
         }
       }
     }
-    s.running.forEach(_cblxsp_57);
+    s.running.forEach(each_a_4);
     document.removeEventListener("keydown", onKey, true);
     window.removeEventListener("resize", onResize);
     document.removeEventListener("fullscreenchange", onFs);
@@ -756,12 +753,12 @@
       }
     }
     s.el.classList.add("out");
-    function _cblxsp_58() {
+    function later_3() {
       s.el.remove();
     }
-    setTimeout(_cblxsp_58, 260);
+    setTimeout(later_3, 260);
     try {
-      if (((typeof playAeroClickSound)) === "function") {
+      if ((typeof playAeroClickSound) === "function") {
         playAeroClickSound(450, 0.08);
       }
     } catch (__e11) {
@@ -770,7 +767,7 @@
       }
     }
     try {
-      if (((((((((typeof activeSlideIndex)) !== "undefined")) && ((s.index !== activeSlideIndex)))) && window.Amber)) && window.Amber.goToSlide) {
+      if (((((typeof activeSlideIndex) !== "undefined") && (s.index !== activeSlideIndex)) && window.Amber) && window.Amber.goToSlide) {
         window.Amber.goToSlide(s.index);
       }
     } catch (__e12) {
@@ -787,7 +784,7 @@
     }
     p = preview;
     preview = null;
-    function _cblxsp_59(a) {
+    function each_a_5(a) {
       try {
         a.cancel();
       } catch (__e13) {
@@ -796,20 +793,20 @@
         }
       }
     }
-    p.running.forEach(_cblxsp_59);
+    p.running.forEach(each_a_5);
     p.el.classList.add("out");
-    function _cblxsp_60() {
+    function later_4() {
       p.el.remove();
     }
-    setTimeout(_cblxsp_60, 220);
+    setTimeout(later_4, 220);
   }
   function previewSlide(i, opts) {
-    let canvas, s, box, el, stage, slide, r, steps, from_, go;
+    let canvas, s, box, el, stage, p, slide, r, steps, from_, go;
     opts = opts || {};
     stopPreview();
     canvas = document.getElementById("slide-canvas");
     s = deck();
-    if (((!canvas)) || ((!s[i]))) {
+    if ((!canvas) || (!s[i])) {
       return;
     }
     box = canvas.getBoundingClientRect();
@@ -823,91 +820,91 @@
     document.body.appendChild(el);
     stage = el.querySelector(".as-stage");
     fit(stage, box);
-    const p = preview = { el: el, running: [] };
+    p = preview = {el: el, running: []};
     el.addEventListener("click", stopPreview);
     slide = s[i];
     r = renderSlide(slide);
-    steps = ((opts.animations === false)) ? [] : buildSteps(slide);
+    steps = (opts.animations === false) ? [] : buildSteps(slide);
     initialState(r, steps);
     from_ = null;
-    if (((opts.transition !== false)) && slide.transition) {
-      const pi = ((i > 0)) ? ((i - 1)) : ((-1));
-      from_ = ((pi >= 0)) ? renderSlide(s[pi]) : renderSlide({background: "#000", elements: []});
+    if ((opts.transition !== false) && slide.transition) {
+      const pi = (i > 0) ? (i - 1) : (-1);
+      from_ = (pi >= 0) ? renderSlide(s[pi]) : renderSlide({background: "#000", elements: []});
       stage.appendChild(from_.root);
     }
     stage.appendChild(r.root);
-    function _cblxsp_61() {
+    function then_6() {
       from_.root.remove();
     }
-    go = from_ ? runTransition(stage, from_, r, slide.transition, p.running).then(_cblxsp_61) : Promise.resolve();
-    function _cblxsp_62() {
+    go = from_ ? runTransition(stage, from_, r, slide.transition, p.running).then(then_6) : Promise.resolve();
+    function then_7() {
       let chain;
       chain = Promise.resolve();
-      function _cblxsp_63(st, k) {
-        function _cblxsp_64() {
+      function each_st_3(st, k) {
+        function then_8() {
           if (preview !== p) {
             return;
           }
-          function _cblxsp_65(res) {
-            setTimeout(res, (((((k === 0)) && st.auto)) ? 0 : 280));
+          function fn_res(res) {
+            setTimeout(res, (((k === 0) && st.auto) ? 0 : 280));
           }
-          function _cblxsp_66() {
+          function then_9() {
             if (preview === p) {
               return playStep(r, st, p.running);
             }
           }
-          return new Promise(_cblxsp_65).then(_cblxsp_66);
+          return new Promise(fn_res).then(then_9);
         }
-        chain = chain.then(_cblxsp_64);
+        chain = chain.then(then_8);
       }
-      steps.forEach(_cblxsp_63);
+      steps.forEach(each_st_3);
       return chain;
     }
-    function _cblxsp_67() {
-      function _cblxsp_68() {
+    function then_10() {
+      function later_5() {
         if (preview === p) {
           stopPreview();
         }
       }
-      setTimeout(_cblxsp_68, 650);
+      setTimeout(later_5, 650);
     }
-    go.then(_cblxsp_62).then(_cblxsp_67);
+    go.then(then_7).then(then_10);
   }
   function previewElement(elData, a) {
     let canvas, node, fx;
     canvas = document.getElementById("slide-canvas");
-    a = a || ((((elData && elData.anims)) && elData.anims[0]));
-    if (((((!canvas)) || ((!elData)))) || ((!a))) {
+    a = a || ((elData && elData.anims) && elData.anims[0]);
+    if (((!canvas) || (!elData)) || (!a)) {
       return;
     }
-    node = canvas.querySelector((((".slide-element[data-el-id=\"" + elData.id)) + "\"]"));
+    node = canvas.querySelector(((".slide-element[data-el-id=\"" + elData.id) + "\"]"));
     fx = EFFECTS[a.effect];
-    if (((!node)) || ((!fx))) {
+    if ((!node) || (!fx)) {
       return;
     }
-    node.animate(fx.frames(elData, a), {duration: Math.max(10, (((((a.effect === "appear")) ? 0.25 : a.duration)) * 1000)), easing: (fx.ease || EASE)});
+    node.animate(fx.frames(elData, a), {duration: Math.max(10, ((((a.effect === "appear") ? 0.25 : a.duration)) * 1000)), easing: (fx.ease || EASE)});
   }
-  function _cblxsp_69() {
-    start((((((typeof activeSlideIndex)) !== "undefined")) ? activeSlideIndex : 0));
+  function fn_16() {
+    start((((typeof activeSlideIndex) !== "undefined") ? activeSlideIndex : 0));
   }
-  window.startPresentation = _cblxsp_69;
-  function _cblxsp_70() {
+  window.startPresentation = fn_16;
+  function fn_17() {
     exit();
   }
-  window.exitPresentation = _cblxsp_70;
-  function _cblxsp_71() {
+  window.exitPresentation = fn_17;
+  function fn_18() {
     next();
   }
-  window.nextSlide = _cblxsp_71;
-  function _cblxsp_72() {
+  window.nextSlide = fn_18;
+  function fn_19() {
     prev();
   }
-  window.prevSlide = _cblxsp_72;
-  function _cblxsp_73() {
-    return !((!show));
+  window.prevSlide = fn_19;
+  function fn_20() {
+    return !(!show);
   }
-  function _cblxsp_74() {
+  function fn_21() {
     return show ? {index: show.index, step: show.step, steps: show.steps.length, ended: show.ended} : null;
   }
-  window.AmberShow = {start: start, exit: exit, next: next, prev: prev, preview: previewSlide, stopPreview: stopPreview, previewElement: previewElement, EFFECTS: EFFECTS, TRANSITIONS: TRANSITIONS, buildSteps: buildSteps, entries: entries, prefs: prefs, savePrefs: savePrefs, isShowing: _cblxsp_73, state: _cblxsp_74};
+  window.AmberShow = {start: start, exit: exit, next: next, prev: prev, preview: previewSlide, stopPreview: stopPreview, previewElement: previewElement, EFFECTS: EFFECTS, TRANSITIONS: TRANSITIONS, buildSteps: buildSteps, entries: entries, prefs: prefs, savePrefs: savePrefs, isShowing: fn_20, state: fn_21};
 })();

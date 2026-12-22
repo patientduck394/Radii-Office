@@ -2,13 +2,13 @@
 (() => {
   'use strict';
   let OS, C, PREF_KEY, prefs, KINDS, backstage, tabs, stack, grid;
-  if (((!window.OfficeShell)) || ((!window.RadiiCabinet))) {
+  if ((!window.OfficeShell) || (!window.RadiiCabinet)) {
     return;
   }
   OS = window.OfficeShell;
   C = window.RadiiCabinet;
   PREF_KEY = "cabinet_explorer_prefs";
-  function _cbue04_1() {
+  function fn() {
     try {
       return JSON.parse((localStorage.getItem(PREF_KEY) || "{}")) || {};
     } catch (__e1) {
@@ -18,7 +18,7 @@
       }
     }
   }
-  prefs = Object.assign({drawers: true}, _cbue04_1());
+  prefs = Object.assign({drawers: true}, fn());
   function savePrefs() {
     try {
       localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
@@ -48,26 +48,26 @@
   KINDS = [["folder", "Standard Folder", "Lightweight storage for files!", "folder"], ["node", "Node Folder", "Notes, clone, export, power!", "duplicate"], ["connector", "Connector Folder", "Hold files + connect them!", "link"], ["linker", "Linker Folder", "Only links, never holds!", "attach"], ["log", "Log Folder", "Timestamped entries + files!", "clock"], ["branch", "Branch Folder", "Cloneable, recolorable!", "tag"], ["merge", "Merge Folder", "Absorbs Branches + Nodes!", "cards"]];
   function newFolder(kind) {
     let k;
-    function _cbue04_2(x) {
+    function find_x(x) {
       return x[0] === kind;
     }
-    k = KINDS.find(_cbue04_2) || KINDS[0];
-    function _cbue04_3(n) {
+    k = KINDS.find(find_x) || KINDS[0];
+    function then_n(n) {
       if (n && n.trim()) {
         C.createFolder(n.trim(), kind);
         OS.toast((k[1] + " created!"));
       }
     }
-    OS.prompt(k[1], "Name:", "", "Create").then(_cbue04_3);
+    OS.prompt(k[1], "Name:", "", "Create").then(then_n);
   }
   function kindsMenu() {
-    function _cbue04_4(k) {
-      function _cbue04_5() {
+    function map_k(k) {
+      function fn_2() {
         newFolder(k[0]);
       }
-      return {label: k[1], hint: k[2], icon: k[3], run: _cbue04_5};
+      return {label: k[1], hint: k[2], icon: k[3], run: fn_2};
     }
-    return KINDS.map(_cbue04_4);
+    return KINDS.map(map_k);
   }
   function upload() {
     click("drawer-upload-btn");
@@ -81,7 +81,7 @@
   }
   function shareAs(fmt) {
     let o;
-    o = document.querySelector(((("[data-share-format=\"" + fmt)) + "\"]"));
+    o = document.querySelector((("[data-share-format=\"" + fmt) + "\"]"));
     if (o) {
       o.click();
     } else if (fmt === "kc") {
@@ -91,148 +91,147 @@
     }
   }
   function setView(mode) {
-    click((((mode === "list")) ? "view-list-btn" : "view-cards-btn"));
+    click(((mode === "list") ? "view-list-btn" : "view-cards-btn"));
     OS.sync();
   }
   function tagOptions() {
     let sel;
     sel = $("tag-filter");
-    function _cbue04_6(o) {
+    function call_fn_o(o) {
       return [o.value, o.textContent];
     }
-    return sel ? [].map.call(sel.options, _cbue04_6) : [["", "All Files"]];
+    return sel ? [].map.call(sel.options, call_fn_o) : [["", "All Files"]];
   }
   function stats() {
     let d;
-    function _cbue04_7(x) {
+    function find_x_2(x) {
       return x.id === C.activeId();
     }
-    d = C.drawers().find(_cbue04_7);
+    d = C.drawers().find(find_x_2);
     return {name: C.name(), files: txt("drawer-foot-count"), size: txt("drawer-total")};
   }
   function greet() {
     let h;
     h = new Date().getHours();
-    return ((h < 12)) ? "Good morning" : ((((h < 18)) ? "Good afternoon" : "Good evening"));
+    return (h < 12) ? "Good morning" : (((h < 18) ? "Good afternoon" : "Good evening"));
   }
   function drawersPage(b) {
     let list, cards, del_;
     b.innerHTML = "<h1>Drawers</h1>";
     list = C.drawers();
-    function _cbue04_8(d) {
-      function _cbue04_9() {
+    function map_d(d) {
+      function fn_3() {
         C.switchDrawer(d.id);
         OS.closeBackstage();
       }
-      return {label: d.name, hint: (((((d.files.length + " file")) + ((((d.files.length === 1)) ? "" : "s")))) + ((((d.id === C.activeId())) ? " · open now!" : ""))), icon: "folder", run: _cbue04_9};
+      return {label: d.name, hint: (((d.files.length + " file") + (((d.files.length === 1) ? "" : "s"))) + (((d.id === C.activeId()) ? " · open now!" : ""))), icon: "folder", run: fn_3};
     }
-    cards = list.map(_cbue04_8);
-    function _cbue04_10() {
+    cards = list.map(map_d);
+    function fn_4() {
       newDrawer();
       OS.closeBackstage();
     }
-    cards.push({label: "New drawer", hint: "Start a fresh one!", icon: "plus", run: _cbue04_10});
+    cards.push({label: "New drawer", hint: "Start a fresh one!", icon: "plus", run: fn_4});
     b.appendChild(OS.bsCards(cards));
     del_ = document.createElement("div");
     del_.className = "os-opts";
-    function _cbue04_11() {
-      function _cbue04_12(ok) {
+    function fn_5() {
+      function then_ok(ok) {
         if (ok) {
           C.deleteDrawer(C.activeId());
           OS.closeBackstage();
           OS.toast("Drawer deleted!");
         }
       }
-      OS.confirm("Delete Drawer", ((("Delete \"" + C.name())) + "\" and everything inside it?"), "Delete", true).then(_cbue04_12);
+      OS.confirm("Delete Drawer", (("Delete \"" + C.name()) + "\" and everything inside it?"), "Delete", true).then(then_ok);
     }
-    b.appendChild(OS.bsCards([{label: "Delete this drawer", hint: ((("Removes \"" + C.name())) + "\" for good!"), icon: "trash", run: _cbue04_11}]));
+    b.appendChild(OS.bsCards([{label: "Delete this drawer", hint: (("Removes \"" + C.name()) + "\" for good!"), icon: "trash", run: fn_5}]));
   }
-  function _cbue04_13(b) {
+  function fn_b(b) {
     let s;
-    b.innerHTML = (("<h1>" + greet())) + "!</h1>";
-    function _cbue04_14() {
+    b.innerHTML = ("<h1>" + greet()) + "!</h1>";
+    function fn_6() {
       OS.closeBackstage();
       upload();
     }
-    function _cbue04_15() {
+    function fn_7() {
       newDrawer();
       OS.closeBackstage();
     }
-    function _cbue04_16() {
+    function fn_8() {
       OS.closeBackstage();
       openDrawerFile();
     }
-    b.appendChild(OS.bsCards([{label: "Upload files", hint: "Add files to this drawer!", icon: "import", run: _cbue04_14}, {label: "New drawer", hint: "Start a fresh one!", icon: "newDoc", run: _cbue04_15}, {label: "Open a drawer file", hint: "A .kc, or a legacy .drawer!", icon: "folder", run: _cbue04_16}]));
+    b.appendChild(OS.bsCards([{label: "Upload files", hint: "Add files to this drawer!", icon: "import", run: fn_6}, {label: "New drawer", hint: "Start a fresh one!", icon: "newDoc", run: fn_7}, {label: "Open a drawer file", hint: "A .kc, or a legacy .drawer!", icon: "folder", run: fn_8}]));
     s = stats();
-    b.insertAdjacentHTML("beforeend", ((((((((((("<h2>This drawer</h2><div class=\"bb-bs-doc cb-bs-doc\"><img src=\"favicon-96.png\" alt=\"\"><div><b>" + OS.esc(s.name))) + "</b><span>")) + OS.esc(s.files))) + " · ")) + OS.esc(s.size))) + " · saved in this browser!</span></div></div>"));
+    b.insertAdjacentHTML("beforeend", (((((("<h2>This drawer</h2><div class=\"bb-bs-doc cb-bs-doc\"><img src=\"favicon-96.png\" alt=\"\"><div><b>" + OS.esc(s.name)) + "</b><span>") + OS.esc(s.files)) + " · ") + OS.esc(s.size)) + " · saved in this browser!</span></div></div>"));
   }
-  function _cbue04_17(b) {
+  function fn_b_2(b) {
     b.innerHTML = "<h1>Open</h1>";
-    function _cbue04_18() {
+    function fn_9() {
       OS.closeBackstage();
       openDrawerFile();
     }
-    b.appendChild(OS.bsCards([{label: "Browse…", hint: "Open a .kc or .drawer file!", icon: "folder", run: _cbue04_18}]));
+    b.appendChild(OS.bsCards([{label: "Browse…", hint: "Open a .kc or .drawer file!", icon: "folder", run: fn_9}]));
   }
-  function _cbue04_19(b) {
+  function fn_b_3(b) {
     b.innerHTML = "<h1>Share as a file</h1>";
-    function _cbue04_20() {
+    function fn_10() {
       shareAs("kc");
     }
-    function _cbue04_21() {
+    function fn_11() {
       shareAs("zip");
     }
-    b.appendChild(OS.bsCards([{label: ".kc file", hint: "A readable YAML bundle, re-importable!", icon: "save", run: _cbue04_20}, {label: ".zip file", hint: "Plain files and folders!", icon: "download", run: _cbue04_21}]));
+    b.appendChild(OS.bsCards([{label: ".kc file", hint: "A readable YAML bundle, re-importable!", icon: "save", run: fn_10}, {label: ".zip file", hint: "Plain files and folders!", icon: "download", run: fn_11}]));
   }
-  function _cbue04_22(b) {
+  function fn_b_4(b) {
     let s;
     s = stats();
-    b.innerHTML = (((((((((((((("<h1>Info</h1><table class=\"bb-wc\"><tr><td>Drawer</td><td><b>" + OS.esc(s.name))) + "</b></td></tr><tr><td>Files</td><td><b>")) + OS.esc(s.files))) + "</b></td></tr><tr><td>Size</td><td><b>")) + OS.esc(s.size))) + "</b></td></tr><tr><td>Drawers</td><td><b>")) + C.drawers().length)) + "</b></td></tr></table>";
+    b.innerHTML = ((((((("<h1>Info</h1><table class=\"bb-wc\"><tr><td>Drawer</td><td><b>" + OS.esc(s.name)) + "</b></td></tr><tr><td>Files</td><td><b>") + OS.esc(s.files)) + "</b></td></tr><tr><td>Size</td><td><b>") + OS.esc(s.size)) + "</b></td></tr><tr><td>Drawers</td><td><b>") + C.drawers().length) + "</b></td></tr></table>";
   }
-  backstage = [{id: "home", label: "Home", icon: "home", render: _cbue04_13}, {id: "drawers", label: "Drawers", icon: "folder", render: drawersPage}, {id: "open", label: "Open", icon: "import", render: _cbue04_17}, {id: "export", label: "Share as a file", icon: "export", render: _cbue04_19}, {id: "info", label: "Info", icon: "info", render: _cbue04_22}];
+  backstage = [{id: "home", label: "Home", icon: "home", render: fn_b}, {id: "drawers", label: "Drawers", icon: "folder", render: drawersPage}, {id: "open", label: "Open", icon: "import", render: fn_b_2}, {id: "export", label: "Share as a file", icon: "export", render: fn_b_3}, {id: "info", label: "Info", icon: "info", render: fn_b_4}];
   function settingsExtra(b) {
     let o;
     b.insertAdjacentHTML("beforeend", "<h2>Cabinet</h2>");
     o = document.createElement("div");
     o.className = "os-opts";
-    function _cbue04_23() {
+    function opt_row_fn() {
       return prefs.drawers;
     }
-    function _cbue04_24(v) {
+    function opt_row_fn_v(v) {
       prefs.drawers = v;
       savePrefs();
       applyView();
     }
-    o.appendChild(OS.optRow("Drawer list", "Show the list of drawers on the left!", _cbue04_23, _cbue04_24));
+    o.appendChild(OS.optRow("Drawer list", "Show the list of drawers on the left!", opt_row_fn, opt_row_fn_v));
     b.appendChild(o);
   }
   function applyView() {
     document.body.classList.toggle("cb-no-drawers", (!prefs.drawers));
     OS.sync();
   }
-  function _cbue04_25() {
+  function fn_12() {
     newFolder("folder");
   }
-  function _cbue04_26(c) {
-    let l, s, fill;
+  function fn_c(c) {
+    let l, s;
     c.className += " cb-tagbox";
     l = document.createElement("label");
     l.innerHTML = "<span>Tag</span>";
     s = document.createElement("select");
     l.appendChild(s);
-    function _cbue04_27() {
+    function fill() {
       let cur;
       cur = $("tag-filter") ? $("tag-filter").value : "";
-      function _cbue04_28(o) {
-        return (((((("<option value=\"" + OS.esc(o[0]))) + "\">")) + OS.esc(o[1]))) + "</option>";
+      function map_o(o) {
+        return ((("<option value=\"" + OS.esc(o[0])) + "\">") + OS.esc(o[1])) + "</option>";
       }
-      s.innerHTML = tagOptions().map(_cbue04_28).join("");
+      s.innerHTML = tagOptions().map(map_o).join("");
       s.value = cur;
     }
-    fill = _cbue04_27;
     fill();
     s.addEventListener("mousedown", fill);
-    function _cbue04_29() {
+    function on_change() {
       let t;
       t = $("tag-filter");
       if (t) {
@@ -240,119 +239,119 @@
         t.dispatchEvent(new Event("change", {bubbles: true}));
       }
     }
-    s.addEventListener("change", _cbue04_29);
+    s.addEventListener("change", on_change);
     c.appendChild(l);
     c._fill = fill;
   }
-  function _cbue04_30() {
-    function _cbue04_31(v) {
+  function fn_13() {
+    function then_v(v) {
       if (v && v.trim()) {
         C.rename(v.trim());
       }
     }
-    OS.prompt("Rename Drawer", "Drawer name:", C.name(), "Rename").then(_cbue04_31);
+    OS.prompt("Rename Drawer", "Drawer name:", C.name(), "Rename").then(then_v);
   }
-  function _cbue04_32() {
-    function _cbue04_33(ok) {
+  function fn_14() {
+    function then_ok_2(ok) {
       if (ok) {
         C.deleteDrawer(C.activeId());
         OS.toast("Drawer deleted!");
       }
     }
-    OS.confirm("Delete Drawer", ((("Delete \"" + C.name())) + "\" and everything inside it?"), "Delete", true).then(_cbue04_33);
+    OS.confirm("Delete Drawer", (("Delete \"" + C.name()) + "\" and everything inside it?"), "Delete", true).then(then_ok_2);
   }
-  function _cbue04_34() {
+  function fn_15() {
     if (window.RadiiCollab) {
       window.RadiiCollab.open("people");
     }
   }
-  function _cbue04_35() {
+  function fn_16() {
     shareAs("kc");
   }
-  function _cbue04_36() {
+  function fn_17() {
     shareAs("zip");
   }
-  function _cbue04_37() {
+  function fn_18() {
     setView("cards");
   }
-  function _cbue04_38() {
+  function fn_19() {
     return C.viewMode() !== "list";
   }
-  function _cbue04_39() {
+  function fn_20() {
     setView("list");
   }
-  function _cbue04_40() {
+  function fn_21() {
     return C.viewMode() === "list";
   }
-  function _cbue04_41() {
+  function fn_22() {
     return prefs.drawers;
   }
-  function _cbue04_42(v) {
+  function fn_v(v) {
     prefs.drawers = v;
     savePrefs();
     applyView();
   }
-  function _cbue04_43() {
-    function _cbue04_44() {
+  function fn_23() {
+    function fn_24() {
       OS.setLayout("office");
     }
-    function _cbue04_45() {
+    function fn_25() {
       OS.setLayout("classic");
     }
-    return [{label: "Explorer", checked: true, icon: "layout", run: _cbue04_44}, {label: "Cabinet Classic", icon: "sparkle", run: _cbue04_45}];
+    return [{label: "Explorer", checked: true, icon: "layout", run: fn_24}, {label: "Cabinet Classic", icon: "sparkle", run: fn_25}];
   }
-  function _cbue04_46() {
+  function fn_26() {
     OS.dialog("Cabinet tips", "<p class=\"os-dlg-text\">Drop files anywhere to add them! Drag a file onto a folder to move it, right-click or two-finger drag to reorder, and use Share & Chat to work on a drawer together live!</p>", [{label: "Got it!", primary: true, value: true}]);
   }
-  tabs = [{id: "home", label: "Home", groups: [{label: "New", items: [{big: true, icon: "newDoc", label: "New\nDrawer", run: newDrawer}, {big: true, icon: "folder", label: "New\nFolder", title: "Standard folder (the arrow picks a kind)!", run: _cbue04_25, menu: kindsMenu}, {big: true, icon: "import", label: "Upload\nFiles", run: upload}]}, {label: "Open", items: [{big: true, icon: "folder", label: "Open\nDrawer", title: "Open a shared .kc file", run: openDrawerFile}]}, {label: "Find", items: [{custom: _cbue04_26, sync: true}]}, {label: "Drawer", items: [{stack: [{sm: true, icon: "pen", label: "Rename", run: _cbue04_30}, {sm: true, icon: "trash", label: "Delete", run: _cbue04_32}]}]}]}, {id: "share", label: "Share", groups: [{label: "Live", items: [{big: true, icon: "user", label: "Share &\nChat", title: "Work on this drawer together, live!", run: _cbue04_34}]}, {label: "As a file", items: [{big: true, icon: "save", label: ".kc\nFile", title: "A readable YAML bundle", run: _cbue04_35}, {big: true, icon: "download", label: ".zip\nFile", title: "Plain files and folders", run: _cbue04_36}]}]}, {id: "view", label: "View", groups: [{label: "Layout", items: [{big: true, icon: "cards", label: "Cards", run: _cbue04_37, checked: _cbue04_38}, {big: true, icon: "lines", label: "List", run: _cbue04_39, checked: _cbue04_40}]}, {label: "Show", items: [{stack: [{check: true, label: "Drawer List", get: _cbue04_41, set: _cbue04_42}]}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: _cbue04_43}]}]}, {id: "help", label: "Help", groups: [{label: "Tips", items: [{big: true, icon: "help", label: "Quick\nTips", run: _cbue04_46}]}]}];
-  function _cbue04_47() {
+  tabs = [{id: "home", label: "Home", groups: [{label: "New", items: [{big: true, icon: "newDoc", label: "New\nDrawer", run: newDrawer}, {big: true, icon: "folder", label: "New\nFolder", title: "Standard folder (the arrow picks a kind)!", run: fn_12, menu: kindsMenu}, {big: true, icon: "import", label: "Upload\nFiles", run: upload}]}, {label: "Open", items: [{big: true, icon: "folder", label: "Open\nDrawer", title: "Open a shared .kc file", run: openDrawerFile}]}, {label: "Find", items: [{custom: fn_c, sync: true}]}, {label: "Drawer", items: [{stack: [{sm: true, icon: "pen", label: "Rename", run: fn_13}, {sm: true, icon: "trash", label: "Delete", run: fn_14}]}]}]}, {id: "share", label: "Share", groups: [{label: "Live", items: [{big: true, icon: "user", label: "Share &\nChat", title: "Work on this drawer together, live!", run: fn_15}]}, {label: "As a file", items: [{big: true, icon: "save", label: ".kc\nFile", title: "A readable YAML bundle", run: fn_16}, {big: true, icon: "download", label: ".zip\nFile", title: "Plain files and folders", run: fn_17}]}]}, {id: "view", label: "View", groups: [{label: "Layout", items: [{big: true, icon: "cards", label: "Cards", run: fn_18, checked: fn_19}, {big: true, icon: "lines", label: "List", run: fn_20, checked: fn_21}]}, {label: "Show", items: [{stack: [{check: true, label: "Drawer List", get: fn_22, set: fn_v}]}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: fn_23}]}]}, {id: "help", label: "Help", groups: [{label: "Tips", items: [{big: true, icon: "help", label: "Quick\nTips", run: fn_26}]}]}];
+  function fn_27() {
     return null;
   }
-  function _cbue04_48() {
+  function fn_28() {
     return C.name();
   }
-  function _cbue04_49(n) {
+  function fn_n(n) {
     C.rename(n);
   }
-  function _cbue04_50() {
+  function fn_29() {
     shareAs("kc");
     OS.flashSaved("Saved!");
   }
-  function _cbue04_51() {
+  function fn_30() {
     let s;
     s = stats();
-    return [OS.esc(s.files), OS.esc(s.size), ((("Drawer <b>" + OS.esc(s.name))) + "</b>")];
+    return [OS.esc(s.files), OS.esc(s.size), (("Drawer <b>" + OS.esc(s.name)) + "</b>")];
   }
-  function _cbue04_52() {
+  function fn_31() {
     setView("cards");
   }
-  function _cbue04_53() {
+  function fn_32() {
     return C.viewMode() !== "list";
   }
-  function _cbue04_54() {
+  function fn_33() {
     setView("list");
   }
-  function _cbue04_55() {
+  function fn_34() {
     return C.viewMode() === "list";
   }
-  function _cbue04_56(q) {
+  function fn_q(q) {
     let out;
     out = [];
-    function _cbue04_57(d) {
-      if (d.name.toLowerCase().indexOf(q) !== ((-1))) {
-        function _cbue04_58() {
+    function each_d(d) {
+      if (d.name.toLowerCase().indexOf(q) !== (-1)) {
+        function fn_35() {
           C.switchDrawer(d.id);
         }
-        out.push({label: ((("Open drawer \"" + d.name)) + "\""), icon: "folder", where: "Drawers", it: {run: _cbue04_58}});
+        out.push({label: (("Open drawer \"" + d.name) + "\""), icon: "folder", where: "Drawers", it: {run: fn_35}});
       }
     }
-    C.drawers().forEach(_cbue04_57);
+    C.drawers().forEach(each_d);
     return out.slice(0, 6);
   }
-  function _cbue04_59() {
+  function fn_36() {
     applyView();
   }
-  OS.init({app: "Cabinet", officeName: "Explorer", kind: "onenote", key: "cabinet", icon: "favicon-96.png", officeHint: "A coral ribbon, a drawer list, a File screen and a status bar, like a file explorer!", classicHint: "The original Cabinet: coral glass sidebar and gel buttons!", classicToast: "Cabinet Classic: coral glass and gel!", nova: true, theme: {accent: "#FF3333", "accent-d": "#FF0000", "accent-l": "#ffe4e1", title: "#FF0000", gel1: "#FF6B5E", gel2: "#FF0000", "gel-border": "#FF8A7D", "gel-glow": "rgba(255, 0, 0, 0.45)", glow: "rgba(255, 228, 225, 0.9)", "thumb-bg": "#3b1210"}, editor: _cbue04_47, title: _cbue04_48, rename: _cbue04_49, qat: [{icon: "save", title: "Share as a .kc file", run: _cbue04_50}, {icon: "import", title: "Upload files", run: upload}, {icon: "newDoc", title: "New drawer", run: newDrawer}], tabs: tabs, backstage: backstage, settings: settingsExtra, status: _cbue04_51, views: [{icon: "cards", title: "Cards", run: _cbue04_52, active: _cbue04_53}, {icon: "lines", title: "List", run: _cbue04_54, active: _cbue04_55}], searchExtra: _cbue04_56, onLayout: _cbue04_59});
+  OS.init({app: "Cabinet", officeName: "Explorer", kind: "onenote", key: "cabinet", icon: "favicon-96.png", officeHint: "A coral ribbon, a drawer list, a File screen and a status bar, like a file explorer!", classicHint: "The original Cabinet: coral glass sidebar and gel buttons!", classicToast: "Cabinet Classic: coral glass and gel!", nova: true, theme: {accent: "#FF3333", "accent-d": "#FF0000", "accent-l": "#ffe4e1", title: "#FF0000", gel1: "#FF6B5E", gel2: "#FF0000", "gel-border": "#FF8A7D", "gel-glow": "rgba(255, 0, 0, 0.45)", glow: "rgba(255, 228, 225, 0.9)", "thumb-bg": "#3b1210"}, editor: fn_27, title: fn_28, rename: fn_n, qat: [{icon: "save", title: "Share as a .kc file", run: fn_29}, {icon: "import", title: "Upload files", run: upload}, {icon: "newDoc", title: "New drawer", run: newDrawer}], tabs: tabs, backstage: backstage, settings: settingsExtra, status: fn_30, views: [{icon: "cards", title: "Cards", run: fn_31, active: fn_32}, {icon: "lines", title: "List", run: fn_33, active: fn_34}], searchExtra: fn_q, onLayout: fn_36});
   stack = document.querySelector("#sidebar .pad-selection-stack");
   if (stack) {
     const b = document.createElement("button");
@@ -360,7 +359,7 @@
     b.className = "pad-toggle-btn cb-classic-layout";
     b.title = "Pick Explorer or Cabinet Classic";
     b.textContent = "🧩 Layout";
-    function _cbue04_60() {
+    function on_click() {
       let box;
       box = document.createElement("div");
       box.innerHTML = "<p class=\"os-dlg-text\">Pick a layout! Your drawers stay exactly the same!</p>";
@@ -368,15 +367,15 @@
       OS.dialog("Layout — Explorer or Cabinet Classic", box, [{label: "Done", primary: true, value: true}], {cls: "cb-layout-dlg"});
       setTimeout(OS.syncLayoutCards, 0);
     }
-    b.addEventListener("click", _cbue04_60);
+    b.addEventListener("click", on_click);
     stack.appendChild(b);
   }
   grid = $("file-grid");
   if (grid) {
-    function _cbue04_61() {
+    function fn_37() {
       OS.sync();
     }
-    new MutationObserver(_cbue04_61).observe(grid, {childList: true});
+    new MutationObserver(fn_37).observe(grid, {childList: true});
   }
   applyView();
   window.CabinetExplorer = {prefs: prefs, applyView: applyView};

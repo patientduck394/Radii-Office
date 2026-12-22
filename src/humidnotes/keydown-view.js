@@ -17,7 +17,7 @@
       if (c === ")") {
         d -= 1;
       }
-      if (((c === ",")) && ((d === 0))) {
+      if ((c === ",") && (d === 0)) {
         out.push(cur);
         cur = "";
       } else {
@@ -45,7 +45,7 @@
       g = +m[3];
       b = +m[4];
     }
-    return ((((r > 239)) && ((g > 239)))) && ((b > 239));
+    return ((r > 239) && (g > 239)) && (b > 239);
   }
   function whiten(css) {
     let re, out, last;
@@ -53,31 +53,78 @@
     out = "";
     last = 0;
     var m;
-    while ((m = re.exec(css))) {
-      var start = re.lastIndex, i = start, d = 1;
-      while (i < css.length && d) { if (css[i] === '(') d++; else if (css[i] === ')') d--; i++; }
-      var body = css.slice(start, i - 1); re.lastIndex = i;
-      var decl = css.slice(Math.max(css.lastIndexOf(';', m.index), css.lastIndexOf('{', m.index)), m.index);
-      if (/mask/.test(decl)) continue;
-      var ps = split(body), isClear = function (p) { return CLEAR.some(function (rx) { rx.lastIndex = 0; var t = p.trim().split(' ')[0]; var x = rx.exec(t); return x && x[0] === t; }); };
-      var solid = ps.slice(1).filter(function (p) { return /^\s*(#|rgb)/i.test(p) && !isClear(p); });
-      if (solid.length && solid.every(nearWhite)) continue;
+    while (m = re.exec(css)) {
+      var start = re.lastIndex;
+      var i = start;
+      var d = 1;
+      while ((i < css.length) && d) {
+        if (css[i] === "(") {
+          d += 1;
+        } else if (css[i] === ")") {
+          d -= 1;
+        }
+        i += 1;
+      }
+      var body = css.slice(start, (i - 1));
+      re.lastIndex = i;
+      var decl = css.slice(Math.max(css.lastIndexOf(";", m.index), css.lastIndexOf("{", m.index)), m.index);
+      if (/mask/.test(decl)) {
+        continue;
+      }
+      function fn_p(p) {
+        function any_rx(rx) {
+          let t, x;
+          rx.lastIndex = 0;
+          t = p.trim().split(" ")[0];
+          x = rx.exec(t);
+          return x && (x[0] === t);
+        }
+        return CLEAR.some(any_rx);
+      }
+      var ps = split(body);
+      var isClear = fn_p;
+      function keep_p(p) {
+        return /^\s*(#|rgb)/i.test(p) && (!isClear(p));
+      }
+      var solid = ps.slice(1).filter(keep_p);
+      if (solid.length && solid.every(nearWhite)) {
+        continue;
+      }
       var changed = false;
-      var next = ps.map(function (p) { if (/\d(?:px|em|rem)\b/.test(p)) return p; var r = p; CLEAR.forEach(function (rx) { r = r.replace(rx, function () { changed = true; return '#ffffff'; }); }); return r; });
-      if (!changed) continue;
-      out += css.slice(last, start) + next.join(',') + ')'; last = i;
+      function map_p(p) {
+        let r;
+        if (/\d(?:px|em|rem)\b/.test(p)) {
+          return p;
+        }
+        r = p;
+        function each_rx(rx) {
+          function replace_2() {
+            changed = true;
+            return "#ffffff";
+          }
+          r = r.replace(rx, replace_2);
+        }
+        CLEAR.forEach(each_rx);
+        return r;
+      }
+      var next = ps.map(map_p);
+      if (!changed) {
+        continue;
+      }
+      out += (css.slice(last, start) + next.join(",")) + ")";
+      last = i;
     }
     return out + css.slice(last);
   }
   seen = new WeakSet();
   function fixSheet(el) {
     let t;
-    if (((((!el)) || ((el.localName !== "style")))) || seen.has(el)) {
+    if (((!el) || (el.localName !== "style")) || seen.has(el)) {
       return;
     }
     seen.add(el);
     t = el.textContent;
-    if (((t && ((t.length > 2000)))) && ((t.indexOf("gradient") > ((-1))))) {
+    if ((t && (t.length > 2000)) && (t.indexOf("gradient") > (-1))) {
       var w = whiten(t);
       if (w !== t) {
         el.textContent = w;
@@ -85,13 +132,13 @@
     }
   }
   try {
-    function _cbto2w_1(l) {
-      function _cbto2w_2(r) {
+    function fn_l(l) {
+      function each_r(r) {
         r.addedNodes.forEach(fixSheet);
       }
-      l.forEach(_cbto2w_2);
+      l.forEach(each_r);
     }
-    new MutationObserver(_cbto2w_1).observe(document.head, {childList: true});
+    new MutationObserver(fn_l).observe(document.head, {childList: true});
     document.head.querySelectorAll("style").forEach(fixSheet);
   } catch (__e1) {
     {
@@ -105,51 +152,51 @@
     if (engine) {
       return engine;
     }
-    function _cbto2w_3(ok, no) {
+    function fn_ok(ok, no) {
       let s;
       window.__KeydownNoAuto = true;
       s = document.createElement("script");
       s.src = window.HN_ENGINE || "/Keydown.js?v=20261222a";
-      function _cbto2w_4() {
+      function fn() {
         window.Keydown ? ok(window.Keydown) : no(new Error("no engine"));
       }
-      s.onload = _cbto2w_4;
-      function _cbto2w_5() {
+      s.onload = fn;
+      function fn_2() {
         engine = null;
         no(new Error("offline"));
       }
-      s.onerror = _cbto2w_5;
+      s.onerror = fn_2;
       document.head.appendChild(s);
     }
-    engine = new Promise(_cbto2w_3);
+    engine = new Promise(fn_ok);
     return engine;
   }
   BAD = {script: 1, iframe: 1, frame: 1, object: 1, embed: 1, link: 1, meta: 1, style: 1, base: 1, form: 1, template: 1, noscript: 1, audio: 1, video: 1, foreignobject: 1, portal: 1, applet: 1};
   function safeUrl(v) {
     let t;
     t = String(v).replace(/[\u0000- ]+/g, "");
-    return ((!/^[a-z][a-z0-9+.-]*:/i.test(t))) || /^(https?:|mailto:|data:image\/(png|jpe?g|gif|webp);base64,)/i.test(t);
+    return (!/^[a-z][a-z0-9+.-]*:/i.test(t)) || /^(https?:|mailto:|data:image\/(png|jpe?g|gif|webp);base64,)/i.test(t);
   }
   function scrub(root) {
-    function _cbto2w_6(el) {
-      if (BAD[el.localName.toLowerCase()] || ((((el.localName === "input")) && ((el.getAttribute("type") !== "checkbox"))))) {
+    function each_el(el) {
+      if (BAD[el.localName.toLowerCase()] || ((el.localName === "input") && (el.getAttribute("type") !== "checkbox"))) {
         el.remove();
         return;
       }
-      function _cbto2w_7(a) {
+      function each_a(a) {
         let n;
         n = a.name.toLowerCase();
-        if ((((((n.indexOf("on") === 0)) || ((/^(href|src|xlink:href|action|formaction|poster|data|srcset)$/.test(n) && ((!safeUrl(a.value))))))) || ((((n === "style")) && /expression\(|javascript:|url\(/i.test(a.value))))) {
+        if ((((n.indexOf("on") === 0) || (/^(href|src|xlink:href|action|formaction|poster|data|srcset)$/.test(n) && (!safeUrl(a.value)))) || ((n === "style") && /expression\(|javascript:|url\(/i.test(a.value)))) {
           el.removeAttribute(a.name);
         }
       }
-      Array.prototype.slice.call(el.attributes).forEach(_cbto2w_7);
+      Array.prototype.slice.call(el.attributes).forEach(each_a);
       if (el.localName === "a") {
         el.setAttribute("target", "_blank");
         el.setAttribute("rel", "noopener noreferrer");
       }
     }
-    Array.prototype.slice.call(root.querySelectorAll("*")).forEach(_cbto2w_6);
+    Array.prototype.slice.call(root.querySelectorAll("*")).forEach(each_el);
   }
   function toRgb(s) {
     let m, k, a;
@@ -164,17 +211,17 @@
     if (!m) {
       return null;
     }
-    a = ((m[4] === undefined)) ? 1 : ((((m[4].slice((-1)) === "%")) ? ((parseFloat(m[4]) / 100)) : ((+m[4]))));
-    return [(((+m[1])) * k), (((+m[2])) * k), (((+m[3])) * k), a];
+    a = (m[4] === undefined) ? 1 : (((m[4].slice((-1)) === "%") ? (parseFloat(m[4]) / 100) : (+m[4])));
+    return [((+m[1]) * k), ((+m[2]) * k), ((+m[3]) * k), a];
   }
   function lumOf(c) {
     let f;
-    function _cbto2w_8(v) {
+    function map_v(v) {
       v /= 255;
-      return ((v < 0.04)) ? ((v / 12.9)) : Math.pow((((v + 0.055)) / 1.055), 2.4);
+      return (v < 0.04) ? (v / 12.9) : Math.pow((((v + 0.055)) / 1.055), 2.4);
     }
-    f = c.slice(0, 3).map(_cbto2w_8);
-    return ((((0.2126 * f[0])) + ((0.7152 * f[1])))) + ((0.0722 * f[2]));
+    f = c.slice(0, 3).map(map_v);
+    return ((0.2126 * f[0]) + (0.7152 * f[1])) + (0.0722 * f[2]);
   }
   function ratio(a, b) {
     let x, y;
@@ -189,61 +236,66 @@
     re = /(?:rgba?|color)\([^)]*\)/g;
     bi = cs.backgroundImage || "";
     var m;
-    while ((m = re.exec(bi))) { var c = toRgb(m[0]); if (c && c[3] > 0.3) found.push(c); }
+    while (m = re.exec(bi)) {
+      var c = toRgb(m[0]);
+      if (c && (c[3] > 0.3)) {
+        found.push(c);
+      }
+    }
     if (found.length) {
-      function _cbto2w_9(i) {
-        function _cbto2w_10(t, c) {
+      function map_i(i) {
+        function reduce_t(t, c) {
           return t + c[i];
         }
-        return found.reduce(_cbto2w_10, 0) / found.length;
+        return found.reduce(reduce_t, 0) / found.length;
       }
-      var avg = [0, 1, 2].map(_cbto2w_9);
-      if (bc && ((bc[3] > 0.5))) {
-        function _cbto2w_11(t, c) {
+      var avg = [0, 1, 2].map(map_i);
+      if (bc && (bc[3] > 0.5)) {
+        function reduce_t_2(t, c) {
           return t + c[3];
         }
-        var a = found.reduce(_cbto2w_11, 0) / found.length;
-        function _cbto2w_12(v, i) {
-          return ((v * a)) + ((bc[i] * ((1 - a))));
+        var a = found.reduce(reduce_t_2, 0) / found.length;
+        function map_v_2(v, i) {
+          return (v * a) + (bc[i] * ((1 - a)));
         }
-        avg = avg.map(_cbto2w_12);
+        avg = avg.map(map_v_2);
       }
       return avg.concat([1]);
     }
-    return ((bc && ((bc[3] > 0.5)))) ? bc : null;
+    return (bc && (bc[3] > 0.5)) ? bc : null;
   }
   LINES = /an-s-(ul|st|dl|du|dt|zz|sq|ub|ob|dn|dx|hc|ink|tc|ci|rg|sb|ls|br|db|cb|bs|gu)(\s|$)/;
   CHIPS = /(?:^|\s)(?:[a-z-]*chip[a-z-]*|milk-gel|jelly-bub|prism-cap)(?:\s|$)/;
   function whiteBehind(root) {
-    function _cbto2w_13(el) {
+    function each_el_2(el) {
       let cn, cs, bc;
-      cn = ((((typeof el.className)) === "string")) ? el.className : "";
-      if (((!CHIPS.test(cn))) || /an-s-/.test(cn)) {
+      cn = ((typeof el.className) === "string") ? el.className : "";
+      if ((!CHIPS.test(cn)) || /an-s-/.test(cn)) {
         return;
       }
       cs = getComputedStyle(el);
       bc = toRgb(cs.backgroundColor);
-      if (((((cs.backgroundImage || "")).indexOf("gradient") < 0)) || ((bc && ((bc[3] > 0.5))))) {
+      if ((((cs.backgroundImage || "")).indexOf("gradient") < 0) || (bc && (bc[3] > 0.5))) {
         return;
       }
       el.style.setProperty("background-color", "#ffffff");
     }
-    Array.prototype.slice.call(root.querySelectorAll("*")).forEach(_cbto2w_13);
+    Array.prototype.slice.call(root.querySelectorAll("*")).forEach(each_el_2);
   }
   function fix(root) {
     let page, paper, base;
     whiteBehind(root);
     page = toRgb(getComputedStyle(document.body).backgroundColor) || [0, 0, 0, 1];
     paper = toRgb(getComputedStyle((root.parentNode || document.body)).backgroundColor);
-    base = ((paper && ((paper[3] > 0.5)))) ? paper : page;
-    function _cbto2w_14(el) {
+    base = (paper && (paper[3] > 0.5)) ? paper : page;
+    function each_el_3(el) {
       let own, bg, fg, dark, lite, best;
       if (el.closest && el.closest(".kdx")) {
         return;
       }
       own = false;
       for (var i = 0; i < el.childNodes.length; i += 1) {
-        if (((el.childNodes[i].nodeType === 3)) && el.childNodes[i].data.trim()) {
+        if ((el.childNodes[i].nodeType === 3) && el.childNodes[i].data.trim()) {
           own = true;
           break;
         }
@@ -253,7 +305,7 @@
       }
       el.style.removeProperty("color");
       bg = null;
-      for (var n = el; n && ((n !== root.parentNode)); n = n.parentElement) {
+      for (var n = el; n && (n !== root.parentNode); n = n.parentElement) {
         if (LINES.test((n.className || ""))) {
           continue;
         }
@@ -273,16 +325,16 @@
       }
       dark = [14, 24, 32, 1];
       lite = [246, 249, 250, 1];
-      best = ((ratio(dark, bg) >= ratio(lite, bg))) ? dark : lite;
-      el.style.setProperty("color", ((((((((((("rgb(" + best[0])) + ",")) + best[1])) + ",")) + best[2])) + ")"), "important");
+      best = (ratio(dark, bg) >= ratio(lite, bg)) ? dark : lite;
+      el.style.setProperty("color", (((((("rgb(" + best[0]) + ",") + best[1]) + ",") + best[2]) + ")"), "important");
     }
-    Array.prototype.slice.call(root.querySelectorAll("*")).forEach(_cbto2w_14);
+    Array.prototype.slice.call(root.querySelectorAll("*")).forEach(each_el_3);
   }
-  function _cbto2w_15() {
+  function fn_3() {
     return load();
   }
-  function _cbto2w_16(text) {
-    function _cbto2w_17(K) {
+  function fn_text(text) {
+    function then_K(K) {
       let doc, box;
       doc = new DOMParser().parseFromString(("<!doctype html><body>" + K.render(String(text))), "text/html");
       scrub(doc.body);
@@ -304,7 +356,7 @@
       }
       return box;
     }
-    return load().then(_cbto2w_17);
+    return load().then(then_K);
   }
-  window.HNKeydown = {fix: fix, engine: _cbto2w_15, render: _cbto2w_16};
+  window.HNKeydown = {fix: fix, engine: fn_3, render: fn_text};
 })();

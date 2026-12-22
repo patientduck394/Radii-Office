@@ -1,21 +1,21 @@
 # radix: js
 # Pally plugins: the Pally side of Radii Plugins (../radii-plugins.js). Plugins get api.pally to read and change the design, plus the shared api.command / api.on / api.storage. Uncopyright.
-def _cb9xpl_1():
-    js("'use strict'")
+def fn_9xpl():
+    use strict
     P = window.Palette
     PL = window.PL
     X = window.PallyPro
     R = window.RadiiPlugins
-    if (((not P) or (not PL)) or (not X)) or (not R):
+    if not P or not PL or not X or not R:
         return
     def pg():
         d = P.doc()
         return d.pages[d.cur]
     def sel():
         ids = P.sel()
-        def _cb9xpl_2(e):
+        def keep_e(e):
             return ids.indexOf(e.id) >= 0
-        return pg().els.filter(_cb9xpl_2)
+        return pg().els.filter(keep_e)
     EX = [{"name": "Random colors", "about": "Gives every picked shape a new random color (one command).", "code": "// ==Plugin==\n// @name Random colors\n// @description Gives every picked shape a new random color\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.command({ label: \"Random colors for the picked shapes\", run: function () {\n  var els = api.pally.selection().filter(function (e) { return e.type === \"shape\"; });\n  if (!els.length) return api.toast(\"Pick some shapes first!\");\n  els.forEach(function (e) { e.fill = \"hsl(\" + Math.floor(Math.random() * 360) + \" 80% 55%)\"; });\n  api.pally.commit();\n  api.toast(\"Colored \" + els.length + \" shapes!\");\n} });"}, {"name": "Rainbow circles", "about": "Adds a row of rainbow circles to the page.", "code": "// ==Plugin==\n// @name Rainbow circles\n// @description Adds a row of rainbow circles\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.command({ label: \"Add rainbow circles\", run: function () {\n  var p = api.pally.page(), n = 7, d = Math.min(p.w / (n + 1), 160);\n  for (var i = 0; i < n; i++) api.pally.addShape(\"circle\", { x: (p.w - n * d) / 2 + i * d, y: p.h / 2 - d / 2, w: d * 0.9, h: d * 0.9, fill: \"hsl(\" + (i * 360 / n) + \" 85% 55%)\" });\n  api.pally.commit();\n} });"}, {"name": "Count things", "about": "Shows how many layers are on the page whenever you press its command.", "code": "// ==Plugin==\n// @name Count things\n// @description Counts what is on the page\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.command({ label: \"How many things are on this page?\", run: function () {\n  var els = api.pally.page().els, kinds = {};\n  els.forEach(function (e) { kinds[e.type] = (kinds[e.type] || 0) + 1; });\n  api.toast(els.length + \" layers: \" + Object.keys(kinds).map(function (k) { return kinds[k] + \" \" + k; }).join(\", \"));\n} });"}]
     # presets: ready-made plugins written in PluginScript
     js(r"""var PRESETS = [
@@ -260,17 +260,17 @@ def lorem():
 ` }
   ];""")
     declare PRESETS
-    def _cb9xpl_3(m):
+    def fn_m(m):
         X.toast(m)
-    def _cb9xpl_4():
+    def fn():
         return EX
-    def _cb9xpl_5():
+    def fn_2():
         return "api.pally: doc(), page(), selection(), select(ids), addShape(shape, props), addText(text, props), update(el, props), remove(els), commit(). Events (api.on): \"select\" and \"change\"."
-    def _cb9xpl_6():
+    def fn_3():
         return PRESETS
-    def _cb9xpl_7(api):
+    def fn_api(api):
         cc = None
-        def _cb9xpl_8(c):
+        def fn_c(c):
             if not cc:
                 cc = document.createElement("canvas").getContext("2d")
             cc.fillStyle = "#000"
@@ -278,101 +278,101 @@ def lorem():
             v = cc.fillStyle
             if v[0] == "#":
                 return [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)]
-            m = regex("rgba?\\(([^)]+)\\)", "").exec(v)
+            m = regex(r"rgba?\(([^)]+)\)", "").exec(v)
             return m[1].split(",").slice(0, 3).map(parseFloat) if m else [0, 0, 0]
-        rgbOf = _cb9xpl_8
-        def _cb9xpl_9(r):
-            def _cb9xpl_10(n):
+        rgbOf = fn_c
+        def fn_r(r):
+            def map_n(n):
                 n = Math.max(0, Math.min(255, Math.round(n)))
-                return ("0" if (n < 16) else "") + n.toString(16)
-            return "#" + r.map(_cb9xpl_10).join("")
-        hex = _cb9xpl_9
-        def _cb9xpl_11():
+                return ("0" if n < 16 else "") + n.toString(16)
+            return "#" + r.map(map_n).join("")
+        hex = fn_r
+        def fn_4():
             p = pg()
             return [p.w, p.h]
-        def _cb9xpl_12(l):
-            def _cb9xpl_13(x):
-                return x.id if (x and x.id) else x
-            P.select((l or []).map(_cb9xpl_13))
+        def fn_l(l):
+            def map_x(x):
+                return x.id if x and x.id else x
+            P.select((l or []).map(map_x))
             return None
-        def _cb9xpl_14(kind, o):
+        def fn_kind(kind, o):
             o = o or {}
-            e = PL.T.shape(String(kind), o.x or 0, o.y or 0, o.w or 200, o.h or (o.w or 200), "#ff8a1f" if (o.fill == undefined) else o.fill, o)
+            e = PL.T.shape(String(kind), o.x or 0, o.y or 0, o.w or 200, o.h or (o.w or 200), "#ff8a1f" if o.fill == undefined else o.fill, o)
             pg().els.push(e)
             return e
-        def _cb9xpl_15(text, o):
+        def fn_text(text, o):
             o = o or {}
             e = PL.T.text(String(text), o.x or 0, o.y or 0, o.w or 600, o.size or 48, o)
             pg().els.push(e)
             return e
-        def _cb9xpl_16(l):
-            def _cb9xpl_17(x):
-                return x.id if (x and x.id) else x
-            ids = (l if Array.isArray(l) else [l]).map(_cb9xpl_17)
+        def fn_l_2(l):
+            def map_x_2(x):
+                return x.id if x and x.id else x
+            ids = (l if Array.isArray(l) else [l]).map(map_x_2)
             p = pg()
-            def _cb9xpl_18(e):
+            def keep_e_2(e):
                 return ids.indexOf(e.id) < 0
-            p.els = p.els.filter(_cb9xpl_18)
+            p.els = p.els.filter(keep_e_2)
             return None
-        def _cb9xpl_19():
+        def fn_5():
             P.drawPage()
             P.commit()
             return None
-        def _cb9xpl_20(h, s, l):
-            return ((((("hsl(" + (Math.round(h) % 360)) + " ") + Math.round(s)) + "% ") + Math.round(l)) + "%)"
-        def _cb9xpl_21(a, b, t):
+        def fn_h(h, s, l):
+            return "hsl(" + Math.round(h) % 360 + " " + Math.round(s) + "% " + Math.round(l) + "%)"
+        def fn_a(a, b, t):
             x = rgbOf(a)
             y = rgbOf(b)
-            return hex([x[0] + ((y[0] - x[0]) * t), x[1] + ((y[1] - x[1]) * t), x[2] + ((y[2] - x[2]) * t)])
-        def _cb9xpl_22(c, t):
-            def _cb9xpl_23(v):
-                return v * (1 - (0.2 if (t == None) else t))
-            return hex(rgbOf(c).map(_cb9xpl_23))
-        def _cb9xpl_24(c, t):
-            def _cb9xpl_25(v):
-                return v + ((255 - v) * (0.2 if (t == None) else t))
-            return hex(rgbOf(c).map(_cb9xpl_25))
-        return {"selection": sel, "page": pg, "page_size": _cb9xpl_11, "select": _cb9xpl_12, "add_shape": _cb9xpl_14, "add_text": _cb9xpl_15, "remove": _cb9xpl_16, "commit": _cb9xpl_19, "hsl": _cb9xpl_20, "mix": _cb9xpl_21, "darker": _cb9xpl_22, "lighter": _cb9xpl_24}
-    def _cb9xpl_26(api):
-        def _cb9xpl_27():
+            return hex([x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t])
+        def fn_c_2(c, t):
+            def map_v(v):
+                return v * (1 - (0.2 if t == None else t))
+            return hex(rgbOf(c).map(map_v))
+        def fn_c_3(c, t):
+            def map_v_2(v):
+                return v + (255 - v) * (0.2 if t == None else t)
+            return hex(rgbOf(c).map(map_v_2))
+        return {"selection": sel, "page": pg, "page_size": fn_4, "select": fn_l, "add_shape": fn_kind, "add_text": fn_text, "remove": fn_l_2, "commit": fn_5, "hsl": fn_h, "mix": fn_a, "darker": fn_c_2, "lighter": fn_c_3}
+    def fn_api_2(api):
+        def fn_6():
             return P.doc()
-        def _cb9xpl_28(ids):
-            def _cb9xpl_29(x):
-                return x.id if (x and x.id) else x
-            P.select((ids or []).map(_cb9xpl_29))
-        def _cb9xpl_30(shape, o):
+        def fn_ids(ids):
+            def map_x_3(x):
+                return x.id if x and x.id else x
+            P.select((ids or []).map(map_x_3))
+        def fn_shape(shape, o):
             o = o or {}
-            e = PL.T.shape(shape, o.x or 0, o.y or 0, o.w or 200, o.h or 200, "#ff8a1f" if (o.fill == undefined) else o.fill, o)
+            e = PL.T.shape(shape, o.x or 0, o.y or 0, o.w or 200, o.h or 200, "#ff8a1f" if o.fill == undefined else o.fill, o)
             pg().els.push(e)
             P.drawPage()
             return e
-        def _cb9xpl_31(text, o):
+        def fn_text_2(text, o):
             o = o or {}
             e = PL.T.text(text, o.x or 0, o.y or 0, o.w or 400, o.size or 48, o)
             pg().els.push(e)
             P.drawPage()
             return e
-        def _cb9xpl_32(e, props):
+        def fn_e(e, props):
             Object.assign(e, props or {})
             P.drawPage()
-        def _cb9xpl_33(els):
-            def _cb9xpl_34(x):
+        def fn_els(els):
+            def map_x_4(x):
                 return x.id or x
-            ids = (els or []).map(_cb9xpl_34)
+            ids = (els or []).map(map_x_4)
             p = pg()
-            def _cb9xpl_35(e):
+            def keep_e_3(e):
                 return ids.indexOf(e.id) < 0
-            p.els = p.els.filter(_cb9xpl_35)
+            p.els = p.els.filter(keep_e_3)
             P.drawPage()
-        def _cb9xpl_36():
+        def fn_7():
             P.drawPage()
             P.commit()
-        return {"pally": {"doc": _cb9xpl_27, "page": pg, "selection": sel, "select": _cb9xpl_28, "addShape": _cb9xpl_30, "addText": _cb9xpl_31, "update": _cb9xpl_32, "remove": _cb9xpl_33, "commit": _cb9xpl_36}}
-    R.init("pally", {"toast": _cb9xpl_3, "examples": _cb9xpl_4, "docs": _cb9xpl_5, "presets": _cb9xpl_6, "script": _cb9xpl_7, "api": _cb9xpl_26})
+        return {"pally": {"doc": fn_6, "page": pg, "selection": sel, "select": fn_ids, "addShape": fn_shape, "addText": fn_text_2, "update": fn_e, "remove": fn_els, "commit": fn_7}}
+    R.init("pally", {"toast": fn_m, "examples": fn, "docs": fn_2, "presets": fn_3, "script": fn_api, "api": fn_api_2})
     # events for plugins: the design changed, the selection changed
     oc = P.commit
     os = P.select
-    def _cb9xpl_37():
+    def fn_8():
         r = oc.apply(this, arguments)
         try:
             R.emit("pally", "change", {"page": pg()})
@@ -380,8 +380,8 @@ def lorem():
             # plugins never break the app
             pass
         return r
-    P.commit = _cb9xpl_37
-    def _cb9xpl_38():
+    P.commit = fn_8
+    def fn_9():
         r = os.apply(this, arguments)
         try:
             R.emit("pally", "select", {"selection": sel()})
@@ -389,27 +389,25 @@ def lorem():
             # none
             pass
         return r
-    P.select = _cb9xpl_38
+    P.select = fn_9
     def menu(a):
         cmds = R.commands("pally")
-        def _cb9xpl_39(c, i):
-            return ((((("<button class=\"pro-go\" data-i=\"" + i) + "\" title=\"") + (c.plugin or "").replace(regex("\"", "g"), "")) + "\">") + c.label.replace(regex("<", "g"), "&lt;")) + "</button>"
-        def _cb9xpl_40(c, i):
-            return ((((("<button class=\"pro-go\" data-i=\"" + i) + "\" title=\"") + (c.plugin or "").replace(regex("\"", "g"), "")) + "\">") + c.label.replace(regex("<", "g"), "&lt;")) + "</button>"
-        def _cb9xpl_41(p):
-            def _cb9xpl_42(b):
-                def _cb9xpl_43():
+        def map_c(c, i):
+            return "<button class=\"pro-go\" data-i=\"" + i + "\" title=\"" + (c.plugin or "").replace(regex(r'"', "g"), "") + "\">" + c.label.replace(regex(r"<", "g"), "&lt;") + "</button>"
+        def open_fn_p(p):
+            def each_b(b):
+                def fn_10():
                     X.closePop and X.closePop()
                     R.runCommand("pally", cmds[+b.dataset.i].id)
-                b.onclick = _cb9xpl_43
-            p.querySelectorAll("#plc [data-i]").forEach(_cb9xpl_42)
-            def _cb9xpl_44():
+                b.onclick = fn_10
+            p.querySelectorAll("#plc [data-i]").forEach(each_b)
+            def fn_11():
                 X.closePop and X.closePop()
                 R.openManager("pally")
-            p.querySelector("#plm").onclick = _cb9xpl_44
-        X.open(a, ("<h5>Plugins</h5>" + ((("<div class=\"pro-col\" id=\"plc\">" + cmds.map(_cb9xpl_40).join("")) + "</div>") if cmds.length else "<p class=\"pro-none\" style=\"margin-top:0\">No plugin commands yet!</p>")) + "<div class=\"pro-row\"><button class=\"pro-go\" id=\"plm\">Manage plugins…</button></div>", _cb9xpl_41)
+            p.querySelector("#plm").onclick = fn_11
+        X.open(a, "<h5>Plugins</h5>" + ("<div class=\"pro-col\" id=\"plc\">" + cmds.map(map_c).join("") + "</div>" if cmds.length else "<p class=\"pro-none\" style=\"margin-top:0\">No plugin commands yet!</p>") + "<div class=\"pro-row\"><button class=\"pro-go\" id=\"plm\">Manage plugins…</button></div>", open_fn_p)
     X.btn("auto", "Plugins", menu)
-    def _cb9xpl_45():
+    def fn_12():
         R.openManager("pally")
-    window.PallyPlugins = {"open": _cb9xpl_45}
-_cb9xpl_1()
+    window.PallyPlugins = {"open": fn_12}
+fn_9xpl()

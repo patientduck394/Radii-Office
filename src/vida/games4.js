@@ -4,7 +4,7 @@
   let W, H, rnd, clamp, TAU, BX0, BLW, HITY, FALL, KEYSB, NOTES;
   W = 960;
   H = 540;
-  rnd = (a, b) => (a + ((Math.random() * ((b - a)))));
+  rnd = (a, b) => (a + (Math.random() * ((b - a))));
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   TAU = Math.PI * 2;
   function dots(g) {
@@ -38,7 +38,7 @@
     c.font = g.font(700, 14);
     c.fillText("DROPS", (W - 24), y);
     for (let i = 0; i < 3; i += 1) {
-      const x = ((W - 36)) - ((i * 30));
+      const x = (W - 36) - (i * 30);
       const on = i < n;
       c.fillStyle = on ? "#22d3ee" : "rgba(148,163,184,.45)";
       c.beginPath();
@@ -61,10 +61,10 @@
     spb = 60 / bpm;
     prev = 1;
     for (let b = 4; b < 68; b += 0.5) {
-      const p = ((((b % 1)) === 0)) ? 0.7 : 0.32;
+      const p = ((b % 1) === 0) ? 0.7 : 0.32;
       if (Math.random() < p) {
-        prev = ((((prev + 1)) + Math.floor((Math.random() * 3)))) % 4;
-        out.push({t: (2.2 + ((b * spb))), lane: prev, hit: 0, miss: false});
+        prev = (((prev + 1) + Math.floor((Math.random() * 3)))) % 4;
+        out.push({t: (2.2 + (b * spb)), lane: prev, hit: 0, miss: false});
       }
     }
     return {notes: out, spb: spb};
@@ -75,39 +75,39 @@
     if (S.cd > 0) {
       return;
     }
-    n = S.notes.find((q) => (((((((!q.hit)) && ((!q.miss)))) && ((q.lane === lane)))) && ((Math.abs((q.t - S.T)) < 0.15))));
+    n = S.notes.find((q) => ((((!q.hit) && (!q.miss)) && (q.lane === lane)) && (Math.abs((q.t - S.T)) < 0.15)));
     S.flash[lane] = 0.18;
     if (!n) {
       return;
     }
     d = Math.abs((n.t - S.T));
-    n.hit = ((d < 0.07)) ? 2 : 1;
+    n.hit = (d < 0.07) ? 2 : 1;
     S.combo += 1;
     S.best = Math.max(S.best, S.combo);
-    g.score += ((((n.hit === 2)) ? 300 : 100)) + ((Math.min(S.combo, 20) * 5));
-    S.j = [(((n.hit === 2)) ? "Perfect!" : "Good"), 0.5];
+    g.score += (((n.hit === 2) ? 300 : 100)) + (Math.min(S.combo, 20) * 5);
+    S.j = [((n.hit === 2) ? "Perfect!" : "Good"), 0.5];
     g.tone((NOTES[lane] * 1.0), 0.14, "triangle", 0.08);
-    g.burst((((BX0 + ((lane * BLW)))) + ((BLW / 2))), HITY, (((n.hit === 2)) ? 14 : 7), (((lane % 2)) ? ["#f97316", "#fff"] : ["#22d3ee", "#fff"]), 220);
+    g.burst(((BX0 + (lane * BLW)) + (BLW / 2)), HITY, ((n.hit === 2) ? 14 : 7), ((lane % 2) ? ["#f97316", "#fff"] : ["#22d3ee", "#fff"]), 220);
   }
-  const _cb9be8_8 = (onClose) => {
-    function _cb9be8_9(g) {
+  function fn_onclose(onClose) {
+    function fn_g_6(g) {
       let m;
       m = beatMap();
       g.S = {notes: m.notes, spb: m.spb, T: (-2), cd: 2, combo: 0, best: 0, flash: [0, 0, 0, 0], j: ["", 0], lastBeat: (-1)};
     }
-    function _cb9be8_10(g, k, down) {
-      if (down && ((KEYSB[k] != null))) {
+    function fn_g_7(g, k, down) {
+      if (down && (KEYSB[k] != null)) {
         beatHit(g, KEYSB[k]);
       }
     }
-    function _cb9be8_11(g, p) {
+    function fn_g_8(g, p) {
       let l;
       l = Math.floor((((p.x - BX0)) / BLW));
-      if (((l >= 0)) && ((l < 4))) {
+      if ((l >= 0) && (l < 4)) {
         beatHit(g, l);
       }
     }
-    function _cb9be8_12(g, dt) {
+    function fn_g_9(g, dt) {
       let S, bt, last;
       S = g.S;
       S.T += dt;
@@ -115,25 +115,25 @@
       S.flash = S.flash.map((f) => Math.max(0, (f - dt)));
       S.j[1] = Math.max(0, (S.j[1] - dt));
       bt = Math.floor((((S.T - 2.2)) / S.spb));
-      if (((S.T > 2.2)) && ((bt !== S.lastBeat))) {
+      if ((S.T > 2.2) && (bt !== S.lastBeat)) {
         S.lastBeat = bt;
-        g.tone((((((bt % 4)) === 0)) ? 180 : 140), 0.05, "sine", 0.03);
+        g.tone((((bt % 4) === 0) ? 180 : 140), 0.05, "sine", 0.03);
       }
-      const _cb9be8_13 = (n) => {
-        if (((((!n.hit)) && ((!n.miss)))) && ((((S.T - n.t)) > 0.15))) {
+      function each_n_3(n) {
+        if (((!n.hit) && (!n.miss)) && ((S.T - n.t) > 0.15)) {
           n.miss = true;
           S.combo = 0;
           S.j = ["Miss", 0.5];
         }
-      };
-      S.notes.forEach(_cb9be8_13);
+      }
+      S.notes.forEach(each_n_3);
       last = S.notes[(S.notes.length - 1)];
-      if (S.T > ((last.t + 1.2))) {
+      if (S.T > (last.t + 1.2)) {
         const hits = S.notes.filter((n) => n.hit).length;
-        g.over((((((((((Math.round((((hits / S.notes.length)) * 100)) + "% of the drops hit, best combo ")) + S.best)) + "  ·  ")) + g.score)) + " points"));
+        g.over((((((Math.round(((hits / S.notes.length) * 100)) + "% of the drops hit, best combo ") + S.best) + "  ·  ") + g.score) + " points"));
       }
     }
-    function _cb9be8_14(g) {
+    function fn_g_10(g) {
       let c, S, sp;
       c = g.c;
       S = g.S;
@@ -149,25 +149,25 @@
       c.fillRect(0, 0, W, H);
       dots(g);
       for (let l = 0; l < 4; l += 1) {
-        const x = BX0 + ((l * BLW));
+        const x = BX0 + (l * BLW);
         const gr = c.createLinearGradient(0, 0, 0, H);
-        gr.addColorStop(0, (((l % 2)) ? "rgba(249,115,22,.05)" : "rgba(6,182,212,.05)"));
-        gr.addColorStop(1, (((l % 2)) ? "rgba(249,115,22,.2)" : "rgba(6,182,212,.22)"));
+        gr.addColorStop(0, ((l % 2) ? "rgba(249,115,22,.05)" : "rgba(6,182,212,.05)"));
+        gr.addColorStop(1, ((l % 2) ? "rgba(249,115,22,.2)" : "rgba(6,182,212,.22)"));
         c.fillStyle = gr;
         c.fillRect(x, 0, BLW, H);
         c.strokeStyle = "rgba(6,182,212,.25)";
         c.lineWidth = 2;
         c.strokeRect(x, 0, BLW, H);
         if (S.flash[l] > 0) {
-          c.fillStyle = (("rgba(255,255,255," + ((S.flash[l] * 3)))) + ")";
+          c.fillStyle = ("rgba(255,255,255," + (S.flash[l] * 3)) + ")";
           c.fillRect(x, (HITY - 60), BLW, 120);
         }
       }
       c.fillStyle = "#0891b2";
       c.fillRect(BX0, (HITY - 3), (BLW * 4), 6);
       for (let l = 0; l < 4; l += 1) {
-        const x = ((BX0 + ((l * BLW)))) + ((BLW / 2));
-        c.strokeStyle = ((l % 2)) ? "#f97316" : "#22d3ee";
+        const x = (BX0 + (l * BLW)) + (BLW / 2);
+        c.strokeStyle = (l % 2) ? "#f97316" : "#22d3ee";
         c.lineWidth = 6;
         c.beginPath();
         c.arc(x, HITY, 36, 0, 7);
@@ -178,17 +178,17 @@
         c.fillText("DFJK"[l], x, (HITY + 70));
       }
       sp = ((HITY + 40)) / FALL;
-      const _cb9be8_15 = (n) => {
+      function each_n_4(n) {
         let y, col;
         if (n.hit) {
           return;
         }
-        y = HITY - ((((n.t - S.T)) * sp));
-        if (((y < ((-40)))) || ((y > ((H + 40))))) {
+        y = HITY - (((n.t - S.T)) * sp);
+        if ((y < (-40)) || (y > (H + 40))) {
           return;
         }
-        const x = ((BX0 + ((n.lane * BLW)))) + ((BLW / 2));
-        col = ((n.lane % 2)) ? "#f97316" : "#22d3ee";
+        const x = (BX0 + (n.lane * BLW)) + (BLW / 2);
+        col = (n.lane % 2) ? "#f97316" : "#22d3ee";
         c.globalAlpha = n.miss ? 0.3 : 1;
         c.fillStyle = col;
         c.beginPath();
@@ -201,8 +201,8 @@
         c.ellipse((x - 9), (y - 2), 5, 10, 0.3, 0, 7);
         c.fill();
         c.globalAlpha = 1;
-      };
-      S.notes.forEach(_cb9be8_15);
+      }
+      S.notes.forEach(each_n_4);
       stat(g, "POINTS", (g.score || 0), 110, 36);
       c.textAlign = "right";
       c.fillStyle = "#f97316";
@@ -214,7 +214,7 @@
         c.globalAlpha = clamp((S.j[1] * 3), 0, 1);
         c.textAlign = "center";
         c.font = g.font(700, 34);
-        c.fillStyle = ((S.j[0] === "Miss")) ? "#94a3b8" : "#f97316";
+        c.fillStyle = (S.j[0] === "Miss") ? "#94a3b8" : "#f97316";
         c.fillText(S.j[0], (W / 2), 250);
         c.globalAlpha = 1;
       }
@@ -229,7 +229,7 @@
         c.fillText(String(Math.ceil(S.cd)), (W / 2), 300);
       }
     }
-    return window.GameKit.run({title: ["Splash", "Beats"], sub: "Hit each drop as it lands on the line, in time with the beat!", bestKey: "vida_beats_best", unit: " points", onClose: onClose, help: ["Press D F J K (or the arrow keys) when a drop reaches the line  ·  or click the lane", "Perfect timing is worth the most  ·  keep the combo going for bonus points"], start: _cb9be8_9, key: _cb9be8_10, down: _cb9be8_11, update: _cb9be8_12, draw: _cb9be8_14});
-  };
-  window.GameKit.beats = _cb9be8_8;
+    return window.GameKit.run({title: ["Splash", "Beats"], sub: "Hit each drop as it lands on the line, in time with the beat!", bestKey: "vida_beats_best", unit: " points", onClose: onClose, help: ["Press D F J K (or the arrow keys) when a drop reaches the line  ·  or click the lane", "Perfect timing is worth the most  ·  keep the combo going for bonus points"], start: fn_g_6, key: fn_g_7, down: fn_g_8, update: fn_g_9, draw: fn_g_10});
+  }
+  window.GameKit.beats = fn_onclose;
 })();

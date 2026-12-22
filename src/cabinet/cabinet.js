@@ -41,7 +41,7 @@
     }
   }
   function setCabinetViewMode(mode) {
-    cabinetViewMode = ((mode === "list")) ? "list" : "cards";
+    cabinetViewMode = (mode === "list") ? "list" : "cards";
     try {
       localStorage.setItem(VIEW_MODE_KEY, cabinetViewMode);
     } catch (__e2) {
@@ -54,7 +54,7 @@
   function loadCabinetViewMode() {
     try {
       const raw = localStorage.getItem(VIEW_MODE_KEY);
-      cabinetViewMode = ((raw === "list")) ? "list" : "cards";
+      cabinetViewMode = (raw === "list") ? "list" : "cards";
     } catch (__e3) {
       {
         const e = __e3;
@@ -73,16 +73,16 @@
   localSavedAt = 0;
   function openCabinetDB() {
     try {
-      if (((typeof indexedDB)) === "undefined") {
+      if ((typeof indexedDB) === "undefined") {
         return Promise.reject(new Error("no-indexeddb"));
       }
       if (window._cabinetDBPromise) {
         return window._cabinetDBPromise;
       }
-      function _cbkc5d_1(resolve, reject) {
+      function fn_resolve(resolve, reject) {
         try {
           const req = indexedDB.open(IDB_DB, 1);
-          function _cbkc5d_2() {
+          function fn() {
             try {
               req.result.createObjectStore(IDB_STORE);
             } catch (__e4) {
@@ -91,19 +91,19 @@
               }
             }
           }
-          req.onupgradeneeded = _cbkc5d_2;
-          function _cbkc5d_3() {
+          req.onupgradeneeded = fn;
+          function fn_2() {
             resolve(req.result);
           }
-          req.onsuccess = _cbkc5d_3;
-          function _cbkc5d_4() {
+          req.onsuccess = fn_2;
+          function fn_3() {
             reject((req.error || new Error("idb-open-failed")));
           }
-          req.onerror = _cbkc5d_4;
-          function _cbkc5d_5() {
+          req.onerror = fn_3;
+          function fn_4() {
             reject(new Error("idb-blocked"));
           }
-          req.onblocked = _cbkc5d_5;
+          req.onblocked = fn_4;
         } catch (__e5) {
           {
             const e = __e5;
@@ -111,7 +111,7 @@
           }
         }
       }
-      window._cabinetDBPromise = new Promise(_cbkc5d_1);
+      window._cabinetDBPromise = new Promise(fn_resolve);
       return window._cabinetDBPromise;
     } catch (__e6) {
       {
@@ -121,20 +121,20 @@
     }
   }
   function idbSetState(state) {
-    function _cbkc5d_6(db) {
-      function _cbkc5d_7(resolve, reject) {
+    function then_db(db) {
+      function fn_resolve_2(resolve, reject) {
         try {
           const tx = db.transaction(IDB_STORE, "readwrite");
           const store = tx.objectStore(IDB_STORE);
           const req = store.put(state, IDB_KEY);
-          function _cbkc5d_8() {
+          function fn_5() {
             resolve(true);
           }
-          req.onsuccess = _cbkc5d_8;
-          function _cbkc5d_9() {
+          req.onsuccess = fn_5;
+          function fn_6() {
             reject((req.error || new Error("idb-put-failed")));
           }
-          req.onerror = _cbkc5d_9;
+          req.onerror = fn_6;
         } catch (__e7) {
           {
             const e = __e7;
@@ -142,25 +142,25 @@
           }
         }
       }
-      return new Promise(_cbkc5d_7);
+      return new Promise(fn_resolve_2);
     }
-    return openCabinetDB().then(_cbkc5d_6);
+    return openCabinetDB().then(then_db);
   }
   function idbGetState() {
-    function _cbkc5d_10(db) {
-      function _cbkc5d_11(resolve, reject) {
+    function then_db_2(db) {
+      function fn_resolve_3(resolve, reject) {
         try {
           const tx = db.transaction(IDB_STORE, "readonly");
           const store = tx.objectStore(IDB_STORE);
           const req = store.get(IDB_KEY);
-          function _cbkc5d_12() {
+          function fn_7() {
             resolve((req.result || null));
           }
-          req.onsuccess = _cbkc5d_12;
-          function _cbkc5d_13() {
+          req.onsuccess = fn_7;
+          function fn_8() {
             reject((req.error || new Error("idb-get-failed")));
           }
-          req.onerror = _cbkc5d_13;
+          req.onerror = fn_8;
         } catch (__e8) {
           {
             const e = __e8;
@@ -168,36 +168,36 @@
           }
         }
       }
-      return new Promise(_cbkc5d_11);
+      return new Promise(fn_resolve_3);
     }
-    return openCabinetDB().then(_cbkc5d_10);
+    return openCabinetDB().then(then_db_2);
   }
   function stripLargeDataUrls(drawerList, maxLen) {
-    function _cbkc5d_14(d) {
+    function map_d(d) {
       let root;
       function stripFolder(folder) {
         let kind;
         kind = normFolderKind(folder.kind);
-        function _cbkc5d_15(f) {
+        function map_f(f) {
           let url;
           url = String((f.dataUrl || ""));
-          return {id: f.id, name: f.name, type: f.type, size: f.size, tags: (f.tags || []), dataUrl: (((url.length > maxLen)) ? "" : url)};
+          return {id: f.id, name: f.name, type: f.type, size: f.size, tags: (f.tags || []), dataUrl: ((url.length > maxLen) ? "" : url)};
         }
-        return {id: folder.id, name: folder.name, kind: kind, note: String((folder.note || "")).substring(0, 280), powered: (((kind === "node")) ? ((folder.powered !== false)) : undefined), links: (kindHoldsLinks(kind) ? cleanLinks(folder.links) : []), entries: (((kind === "log")) ? cleanLogEntries(folder.entries) : []), code: (((kind === "branch")) ? cleanBranchCode(folder.code) : undefined), color: (((kind === "branch")) ? cleanBranchColor(folder.color) : undefined), notes: (((kind === "merge")) ? cleanMergeNotes(folder.notes) : []), tags: (folder.tags || []), files: ((folder.files || [])).map(_cbkc5d_15), folders: ((folder.folders || [])).map(stripFolder)};
+        return {id: folder.id, name: folder.name, kind: kind, note: String((folder.note || "")).substring(0, 280), powered: ((kind === "node") ? (folder.powered !== false) : undefined), links: (kindHoldsLinks(kind) ? cleanLinks(folder.links) : []), entries: ((kind === "log") ? cleanLogEntries(folder.entries) : []), code: ((kind === "branch") ? cleanBranchCode(folder.code) : undefined), color: ((kind === "branch") ? cleanBranchColor(folder.color) : undefined), notes: ((kind === "merge") ? cleanMergeNotes(folder.notes) : []), tags: (folder.tags || []), files: ((folder.files || [])).map(map_f), folders: ((folder.folders || [])).map(stripFolder)};
       }
       root = stripFolder({id: d.id, name: d.name, tags: [], files: d.files, folders: d.folders});
       return {id: root.id, name: root.name, files: root.files, folders: root.folders};
     }
-    return ((drawerList || [])).map(_cbkc5d_14);
+    return ((drawerList || [])).map(map_d);
   }
   function stateDataBytes(drawerList) {
     let n;
     n = 0;
     function walk(folder) {
-      function _cbkc5d_16(f) {
+      function each_f(f) {
         n += String((f.dataUrl || "")).length;
       }
-      ((folder.files || [])).forEach(_cbkc5d_16);
+      ((folder.files || [])).forEach(each_f);
       ((folder.folders || [])).forEach(walk);
     }
     ((drawerList || [])).forEach(walk);
@@ -208,11 +208,11 @@
       if (idbSaveTimer) {
         clearTimeout(idbSaveTimer);
       }
-      function _cbkc5d_17() {
+      function later_2() {
         let snapshot;
         idbSaveTimer = null;
         snapshot = {drawers: drawers, activeId: activeDrawerId, savedAt: Date.now()};
-        function _cbkc5d_18() {
+        function then_2() {
           try {
             window._cabinetIDBOk = true;
           } catch (__e9) {
@@ -222,7 +222,7 @@
           }
           updateStorageFoot();
         }
-        function _cbkc5d_19() {
+        function on_error() {
           try {
             window._cabinetIDBOk = false;
           } catch (__e10) {
@@ -232,9 +232,9 @@
           }
           updateStorageFoot();
         }
-        idbSetState(snapshot).then(_cbkc5d_18).catch(_cbkc5d_19);
+        idbSetState(snapshot).then(then_2).catch(on_error);
       }
-      idbSaveTimer = setTimeout(_cbkc5d_17, 250);
+      idbSaveTimer = setTimeout(later_2, 250);
     } catch (__e11) {
       {
         const e = __e11;
@@ -259,15 +259,15 @@
     }
   }
   function loadFromIDBAsync() {
-    function _cbkc5d_20(record) {
+    function then_record(record) {
       let idbNewer;
-      if (((((!record)) || ((!Array.isArray(record.drawers))))) || ((!record.drawers.length))) {
+      if (((!record) || (!Array.isArray(record.drawers))) || (!record.drawers.length)) {
         return;
       }
       idbNewer = ((Number(record.savedAt) || 0)) > ((localSavedAt || 0));
       if (idbNewer) {
         try {
-          function _cbkc5d_21(d) {
+          function map_d_2(d) {
             let cd;
             cd = {id: String((d.id || uid())), name: (String((d.name || "My Drawer")).substring(0, 60) || "My Drawer"), files: cleanFiles(d.files), folders: cleanFolders(d.folders)};
             if (Array.isArray(d.comments) && d.comments.length) {
@@ -275,11 +275,11 @@
             }
             return cd;
           }
-          drawers = record.drawers.map(_cbkc5d_21);
-          function _cbkc5d_22(d) {
+          drawers = record.drawers.map(map_d_2);
+          function any_d(d) {
             return d.id === record.activeId;
           }
-          if (record.activeId && drawers.some(_cbkc5d_22)) {
+          if (record.activeId && drawers.some(any_d)) {
             activeDrawerId = record.activeId;
           }
           D();
@@ -291,9 +291,9 @@
         }
       }
     }
-    function _cbkc5d_23() {
+    function on_error_2() {
     }
-    idbGetState().then(_cbkc5d_20).catch(_cbkc5d_23);
+    idbGetState().then(then_record).catch(on_error_2);
   }
   function D() {
     for (let d of drawers) {
@@ -319,17 +319,17 @@
         return null;
       }
       let ctx = window._cabinetAudioCtx;
-      if (((!ctx)) || ((ctx.state === "closed"))) {
+      if ((!ctx) || (ctx.state === "closed")) {
         ctx = new Ctx();
         window._cabinetAudioCtx = ctx;
       }
       if (ctx.state === "suspended") {
         try {
           const p = ctx.resume();
-          if (p && ((((typeof p.catch)) === "function"))) {
-            function _cbkc5d_24() {
+          if (p && ((typeof p.catch) === "function")) {
+            function on_error_3() {
             }
-            p.catch(_cbkc5d_24);
+            p.catch(on_error_3);
           }
         } catch (__e14) {
           {
@@ -352,13 +352,13 @@
         return;
       }
       let ctx = window._cabinetAudioCtx;
-      if (((!ctx)) || ((ctx.state === "closed"))) {
+      if ((!ctx) || (ctx.state === "closed")) {
         ctx = new Ctx();
         window._cabinetAudioCtx = ctx;
       }
       const freq = frequency || 600;
       const dur = duration || 0.08;
-      function _cbkc5d_25() {
+      function fn_9() {
         try {
           if (ctx.state === "suspended") {
             return;
@@ -372,7 +372,7 @@
           gainNode.gain.exponentialRampToValueAtTime(0.001, (t + dur));
           oscillator.connect(gainNode);
           gainNode.connect(ctx.destination);
-          function _cbkc5d_26() {
+          function fn_10() {
             try {
               oscillator.disconnect();
             } catch (__e16) {
@@ -388,7 +388,7 @@
               }
             }
           }
-          oscillator.onended = _cbkc5d_26;
+          oscillator.onended = fn_10;
           oscillator.start(t);
           oscillator.stop((t + dur));
         } catch (__e18) {
@@ -397,11 +397,11 @@
           }
         }
       }
-      const playTone = _cbkc5d_25;
+      const playTone = fn_9;
       if (ctx.state === "suspended") {
         try {
           const p = ctx.resume();
-          if (p && ((((typeof p.then)) === "function"))) {
+          if (p && ((typeof p.then) === "function")) {
             p.then(playTone, playTone);
           } else {
             setTimeout(playTone, 0);
@@ -422,49 +422,49 @@
     }
   }
   function uid() {
-    return (("f" + Date.now().toString(36))) + Math.floor((Math.random() * 1e9)).toString(36);
+    return ("f" + Date.now().toString(36)) + Math.floor((Math.random() * 1e9)).toString(36);
   }
   function escHtml(s) {
-    function _cbkc5d_27(ch) {
+    function replace_ch(ch) {
       return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[ch];
     }
-    return String((((s == null)) ? "" : s)).replace(/[&<>"']/g, _cbkc5d_27);
+    return String(((s == null) ? "" : s)).replace(/[&<>"']/g, replace_ch);
   }
   KD_CHIP_CLASSES = {C: "kd-chip-cyan", O: "kd-chip-orange", G: "kd-chip-green", R: "kd-chip-red", PR: "kd-chip-purple", PK: "kd-chip-pink", Y: "kd-chip-yellow", B: "kd-chip-blue", L: "kd-chip-lime", T: "kd-chip-teal", GL: "kd-chip-gold", SL: "kd-chip-slate", W: "kd-chip-white", BK: "kd-chip-black", FG: "kd-chip-fog", TU: "kd-chip-turquoise"};
   function renderKeydownNote(text) {
     let safe;
     safe = escHtml(text);
-    function _cbkc5d_28(m, code, inner) {
-      return (((((("<span class=\"kd-chip " + ((KD_CHIP_CLASSES[code] || "kd-chip-cyan")))) + "\">")) + inner)) + "</span>";
+    function replace_m(m, code, inner) {
+      return ((("<span class=\"kd-chip " + ((KD_CHIP_CLASSES[code] || "kd-chip-cyan"))) + "\">") + inner) + "</span>";
     }
-    return safe.replace(/`([^`\n]+)`/g, "<code class=\"kd-code\">$1</code>").replace(/\*\*([^\n*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<em>$2</em>").replace(/~G~([^~\n]+)~G~/g, "<span class=\"kd-gel\">$1</span>").replace(/~U~([^~\n]+)~U~/g, "<span class=\"kd-ul\">$1</span>").replace(/~B~([^~\n]+)~B~/g, "<span class=\"kd-badge\">$1</span>").replace(/~S~([^~\n]+)~S~/g, "<span class=\"kd-spark\">$1</span>").replace(/~L~([^~\n]+)~L~/g, "<span class=\"kd-glow\">$1</span>").replace(/~E~([^~\n]+)~E~/g, "<span class=\"kd-emboss\">$1</span>").replace(/#(PR|PK|GL|SL|BK|FG|TU|C|O|G|R|Y|B|L|T|W)#([^#\n]+)#/g, _cbkc5d_28);
+    return safe.replace(/`([^`\n]+)`/g, "<code class=\"kd-code\">$1</code>").replace(/\*\*([^\n*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<em>$2</em>").replace(/~G~([^~\n]+)~G~/g, "<span class=\"kd-gel\">$1</span>").replace(/~U~([^~\n]+)~U~/g, "<span class=\"kd-ul\">$1</span>").replace(/~B~([^~\n]+)~B~/g, "<span class=\"kd-badge\">$1</span>").replace(/~S~([^~\n]+)~S~/g, "<span class=\"kd-spark\">$1</span>").replace(/~L~([^~\n]+)~L~/g, "<span class=\"kd-glow\">$1</span>").replace(/~E~([^~\n]+)~E~/g, "<span class=\"kd-emboss\">$1</span>").replace(/#(PR|PK|GL|SL|BK|FG|TU|C|O|G|R|Y|B|L|T|W)#([^#\n]+)#/g, replace_m);
   }
   function normFolderKind(kind) {
-    return ((kind === "node")) ? "node" : ((((kind === "connector")) ? "connector" : ((((kind === "linker")) ? "linker" : ((((kind === "log")) ? "log" : ((((kind === "branch")) ? "branch" : ((((kind === "merge")) ? "merge" : "folder"))))))))));
+    return (kind === "node") ? "node" : (((kind === "connector") ? "connector" : (((kind === "linker") ? "linker" : (((kind === "log") ? "log" : (((kind === "branch") ? "branch" : (((kind === "merge") ? "merge" : "folder"))))))))));
   }
   function folderHoldsLinks(folder) {
     return kindHoldsLinks(normFolderKind((folder && folder.kind)));
   }
   function kindHoldsLinks(kind) {
-    return ((kind === "connector")) || ((kind === "linker"));
+    return (kind === "connector") || (kind === "linker");
   }
   function cleanLogEntries(entries) {
-    function _cbkc5d_29(e) {
-      return e && ((((typeof e.text)) === "string"));
+    function keep_e(e) {
+      return e && ((typeof e.text) === "string");
     }
-    function _cbkc5d_30(e) {
+    function map_e(e) {
       return {id: String((e.id || uid())), text: String(e.text).substring(0, 280), addedAt: (Number(e.addedAt) || Date.now())};
     }
-    return ((Array.isArray(entries) ? entries : [])).filter(_cbkc5d_29).map(_cbkc5d_30);
+    return ((Array.isArray(entries) ? entries : [])).filter(keep_e).map(map_e);
   }
   function cleanMergeNotes(notes) {
-    function _cbkc5d_31(n) {
-      return n && ((((typeof n.note)) === "string"));
+    function keep_n(n) {
+      return n && ((typeof n.note) === "string");
     }
-    function _cbkc5d_32(n) {
+    function map_n(n) {
       return {id: String((n.id || uid())), from: String((n.from || "")).substring(0, 60), note: String(n.note).substring(0, 280), at: (Number(n.at) || Date.now())};
     }
-    return ((Array.isArray(notes) ? notes : [])).filter(_cbkc5d_31).map(_cbkc5d_32);
+    return ((Array.isArray(notes) ? notes : [])).filter(keep_n).map(map_n);
   }
   BRANCH_DICT = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890";
   function genBranchCode() {
@@ -486,7 +486,9 @@
     })(D());
     code = genBranchCode();
     guard = 0;
-    while (seen[code] && guard++ < 50) code = genBranchCode();
+    while (seen[code] && (((guard++)) < 50)) {
+      code = genBranchCode();
+    }
     return code;
   }
   function cleanBranchCode(code) {
@@ -517,13 +519,13 @@
       return null;
     }
     n = parseInt(m[1], 16);
-    return {r: (((n >> 16)) & 255), g: (((n >> 8)) & 255), b: (n & 255)};
+    return {r: ((n >> 16) & 255), g: ((n >> 8) & 255), b: (n & 255)};
   }
   function rgbToHex(r, g, b) {
     r = Math.max(0, Math.min(255, Math.round((Number(r) || 0))));
     g = Math.max(0, Math.min(255, Math.round((Number(g) || 0))));
     b = Math.max(0, Math.min(255, Math.round((Number(b) || 0))));
-    return "#" + ((((((((1 << 24)) + ((r << 16)))) + ((g << 8)))) + b)).toString(16).slice(1);
+    return "#" + ((((((1 << 24)) + ((r << 16))) + ((g << 8))) + b)).toString(16).slice(1);
   }
   function branchCodeSet() {
     let out;
@@ -540,16 +542,16 @@
     let out;
     out = [];
     function walk(folder) {
-      function _cbkc5d_33(sub) {
-        function _cbkc5d_34(l) {
+      function each_sub(sub) {
+        function any_l(l) {
           return l.fileId === fileId;
         }
-        if (folderHoldsLinks(sub) && ((sub.links || [])).some(_cbkc5d_34)) {
+        if (folderHoldsLinks(sub) && ((sub.links || [])).some(any_l)) {
           out.push(sub);
         }
         walk(sub);
       }
-      ((folder.folders || [])).forEach(_cbkc5d_33);
+      ((folder.folders || [])).forEach(each_sub);
     }
     walk(D());
     return out;
@@ -558,16 +560,16 @@
     let out;
     out = [];
     function walk(folder) {
-      function _cbkc5d_35(sub) {
-        function _cbkc5d_36(l) {
+      function each_sub_2(sub) {
+        function any_l_2(l) {
           return l.folderId === folderId;
         }
-        if (((sub.kind === "connector")) && ((sub.links || [])).some(_cbkc5d_36)) {
+        if ((sub.kind === "connector") && ((sub.links || [])).some(any_l_2)) {
           out.push(sub);
         }
         walk(sub);
       }
-      ((folder.folders || [])).forEach(_cbkc5d_35);
+      ((folder.folders || [])).forEach(each_sub_2);
     }
     walk(D());
     return out;
@@ -578,13 +580,13 @@
     if (n < 1024) {
       return n + " B";
     }
-    if (n < ((1024 * 1024))) {
-      return ((Math.round((n / 102.4)) / 10)) + " KB";
+    if (n < (1024 * 1024)) {
+      return (Math.round((n / 102.4)) / 10) + " KB";
     }
-    if (n < ((((1024 * 1024)) * 1024))) {
-      return ((Math.round((n / 104857.6)) / 10)) + " MB";
+    if (n < ((1024 * 1024) * 1024)) {
+      return (Math.round((n / 104857.6)) / 10) + " MB";
     }
-    return ((Math.round((n / 107374182.4)) / 10)) + " GB";
+    return (Math.round((n / 107374182.4)) / 10) + " GB";
   }
   function isImageFile(type, name) {
     if (/^image\//.test((type || ""))) {
@@ -623,7 +625,7 @@
     if (ext === "kb") {
       return "kb";
     }
-    if (((((ext === "kfe")) || ((ext === "kfv")))) || ((ext === "kfa"))) {
+    if (((ext === "kfe") || (ext === "kfv")) || (ext === "kfa")) {
       return "kf";
     }
     return "";
@@ -636,23 +638,23 @@
   function totalBytes() {
     function countFolder(folder) {
       let total;
-      function _cbkc5d_37(a, f) {
+      function reduce_a(a, f) {
         return a + ((Number(f.size) || 0));
       }
-      total = ((folder.files || [])).reduce(_cbkc5d_37, 0);
-      function _cbkc5d_38(f) {
+      total = ((folder.files || [])).reduce(reduce_a, 0);
+      function each_f_2(f) {
         total += countFolder(f);
       }
-      ((folder.folders || [])).forEach(_cbkc5d_38);
+      ((folder.folders || [])).forEach(each_f_2);
       return total;
     }
     return countFolder(D());
   }
   function cleanFiles(files) {
-    function _cbkc5d_39(f) {
-      return f && ((((typeof f.name)) === "string"));
+    function keep_f(f) {
+      return f && ((typeof f.name) === "string");
     }
-    function _cbkc5d_40(f) {
+    function map_f_2(f) {
       let out;
       out = {id: String((f.id || uid())), name: f.name, type: String((f.type || "")), size: (Number(f.size) || 0), dataUrl: String((f.dataUrl || "")), tags: (Array.isArray(f.tags) ? f.tags : [])};
       if (Array.isArray(f.comments) && f.comments.length) {
@@ -660,39 +662,39 @@
       }
       return out;
     }
-    return ((Array.isArray(files) ? files : [])).filter(_cbkc5d_39).map(_cbkc5d_40);
+    return ((Array.isArray(files) ? files : [])).filter(keep_f).map(map_f_2);
   }
   function cleanLinks(links) {
-    function _cbkc5d_41(l) {
-      return l && ((((((((typeof l.fileId)) === "string")) && l.fileId)) || ((((((typeof l.folderId)) === "string")) && l.folderId))));
+    function keep_l(l) {
+      return l && (((((typeof l.fileId) === "string") && l.fileId) || (((typeof l.folderId) === "string") && l.folderId)));
     }
-    function _cbkc5d_42(l) {
+    function map_l(l) {
       let out;
       out = {id: String((l.id || uid())), addedAt: (Number(l.addedAt) || Date.now())};
-      if (((((typeof l.fileId)) === "string")) && l.fileId) {
+      if (((typeof l.fileId) === "string") && l.fileId) {
         out.fileId = l.fileId;
       }
-      if (((((typeof l.folderId)) === "string")) && l.folderId) {
+      if (((typeof l.folderId) === "string") && l.folderId) {
         out.folderId = l.folderId;
       }
       return out;
     }
-    return ((Array.isArray(links) ? links : [])).filter(_cbkc5d_41).map(_cbkc5d_42);
+    return ((Array.isArray(links) ? links : [])).filter(keep_l).map(map_l);
   }
   function cleanFolders(folders) {
-    function _cbkc5d_43(f) {
-      return f && ((((typeof f.name)) === "string"));
+    function keep_f_2(f) {
+      return f && ((typeof f.name) === "string");
     }
-    function _cbkc5d_44(f) {
+    function map_f_3(f) {
       let kind, cf;
       kind = normFolderKind(f.kind);
-      cf = {id: String((f.id || uid())), name: f.name, kind: kind, note: String((f.note || "")).substring(0, 280), powered: (((kind === "node")) ? ((f.powered !== false)) : undefined), links: (kindHoldsLinks(kind) ? cleanLinks(f.links) : []), entries: (((kind === "log")) ? cleanLogEntries(f.entries) : []), code: (((kind === "branch")) ? cleanBranchCode(f.code) : undefined), color: (((kind === "branch")) ? cleanBranchColor(f.color) : undefined), notes: (((kind === "merge")) ? cleanMergeNotes(f.notes) : []), tags: (Array.isArray(f.tags) ? f.tags : []), files: cleanFiles(f.files), folders: cleanFolders(f.folders)};
+      cf = {id: String((f.id || uid())), name: f.name, kind: kind, note: String((f.note || "")).substring(0, 280), powered: ((kind === "node") ? (f.powered !== false) : undefined), links: (kindHoldsLinks(kind) ? cleanLinks(f.links) : []), entries: ((kind === "log") ? cleanLogEntries(f.entries) : []), code: ((kind === "branch") ? cleanBranchCode(f.code) : undefined), color: ((kind === "branch") ? cleanBranchColor(f.color) : undefined), notes: ((kind === "merge") ? cleanMergeNotes(f.notes) : []), tags: (Array.isArray(f.tags) ? f.tags : []), files: cleanFiles(f.files), folders: cleanFolders(f.folders)};
       if (Array.isArray(f.comments) && f.comments.length) {
         cf.comments = f.comments;
       }
       return cf;
     }
-    return ((Array.isArray(folders) ? folders : [])).filter(_cbkc5d_43).map(_cbkc5d_44);
+    return ((Array.isArray(folders) ? folders : [])).filter(keep_f_2).map(map_f_3);
   }
   function saveDrawer() {
     let payload, ok;
@@ -743,7 +745,7 @@
     queueIDBSave();
     updateStorageFoot();
     try {
-      if (((typeof window.onCabinetChange)) === "function") {
+      if ((typeof window.onCabinetChange) === "function") {
         window.onCabinetChange();
       }
     } catch (__e26) {
@@ -758,8 +760,8 @@
       const raw = localStorage.getItem(DRAWERS_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (((parsed && Array.isArray(parsed.drawers))) && parsed.drawers.length) {
-          function _cbkc5d_45(d) {
+        if ((parsed && Array.isArray(parsed.drawers)) && parsed.drawers.length) {
+          function map_d_3(d) {
             let cd;
             cd = {id: String((d.id || uid())), name: (String((d.name || "My Drawer")).substring(0, 60) || "My Drawer"), files: cleanFiles(d.files), folders: cleanFolders(d.folders)};
             if (Array.isArray(d.comments) && d.comments.length) {
@@ -767,10 +769,10 @@
             }
             return cd;
           }
-          drawers = parsed.drawers.map(_cbkc5d_45);
+          drawers = parsed.drawers.map(map_d_3);
           activeDrawerId = parsed.activeId || drawers[0].id;
           localSavedAt = Number(parsed.savedAt) || 0;
-          lastPersistOverflow = !((!parsed.lite));
+          lastPersistOverflow = !(!parsed.lite);
           D();
           updateStorageFoot();
           return true;
@@ -804,40 +806,40 @@
     return false;
   }
   function yamlEscape(s) {
-    s = String((((s == null)) ? "" : s));
-    if (((((s === "")) || ((s !== s.trim())))) || ((s.length > 120))) {
-      return (("\"" + s.replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/\n/g, "\\n").replace(/\t/g, "\\t").replace(/\r/g, "\\r"))) + "\"";
+    s = String(((s == null) ? "" : s));
+    if (((s === "") || (s !== s.trim())) || (s.length > 120)) {
+      return ("\"" + s.replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/\n/g, "\\n").replace(/\t/g, "\\t").replace(/\r/g, "\\r")) + "\"";
     }
-    if (((((((/^[A-Za-z0-9][A-Za-z0-9 _.\/+~|-]*$/.test(s) && ((!/^(true|false|null|~|[-+]?[0-9][0-9.,]*)$/i.test(s))))) && ((s.indexOf(": ") === ((-1)))))) && ((s.indexOf(" #") === ((-1)))))) && ((s.indexOf(",") === ((-1))))) {
+    if ((((/^[A-Za-z0-9][A-Za-z0-9 _.\/+~|-]*$/.test(s) && (!/^(true|false|null|~|[-+]?[0-9][0-9.,]*)$/i.test(s))) && (s.indexOf(": ") === (-1))) && (s.indexOf(" #") === (-1))) && (s.indexOf(",") === (-1))) {
       return s;
     }
-    return (("\"" + s.replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/\n/g, "\\n").replace(/\t/g, "\\t").replace(/\r/g, "\\r"))) + "\"";
+    return ("\"" + s.replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/\n/g, "\\n").replace(/\t/g, "\\t").replace(/\r/g, "\\r")) + "\"";
   }
   function yamlUnquote(s) {
-    s = String((((s == null)) ? "" : s)).trim();
-    if (((((s.length >= 2)) && ((s[0] === "\"")))) && ((s[(s.length - 1)] === "\""))) {
-      function _cbkc5d_46(m, c) {
-        return ((c === "n")) ? "\n" : ((((c === "t")) ? "\t" : ((((c === "r")) ? "\r" : c))));
+    s = String(((s == null) ? "" : s)).trim();
+    if (((s.length >= 2) && (s[0] === "\"")) && (s[(s.length - 1)] === "\"")) {
+      function replace_m_2(m, c) {
+        return (c === "n") ? "\n" : (((c === "t") ? "\t" : (((c === "r") ? "\r" : c))));
       }
-      return s.slice(1, (-1)).replace(/\\(\\|"|n|t|r)/g, _cbkc5d_46);
+      return s.slice(1, (-1)).replace(/\\(\\|"|n|t|r)/g, replace_m_2);
     }
     return s;
   }
   function yamlFlowTags(tags) {
     let arr;
     arr = Array.isArray(tags) ? tags : [];
-    function _cbkc5d_47(t) {
+    function map_t(t) {
       return yamlEscape(t);
     }
-    return (("[" + arr.map(_cbkc5d_47).join(", "))) + "]";
+    return ("[" + arr.map(map_t).join(", ")) + "]";
   }
   function yamlFlowItems(s) {
     let inner, out, cur, inQ, res;
-    s = String((((s == null)) ? "" : s)).trim();
-    if (((s === "")) || ((s === "[]"))) {
+    s = String(((s == null) ? "" : s)).trim();
+    if ((s === "") || (s === "[]")) {
       return [];
     }
-    if (((s[0] !== "[")) || ((s[(s.length - 1)] !== "]"))) {
+    if ((s[0] !== "[") || (s[(s.length - 1)] !== "]")) {
       return [];
     }
     inner = s.slice(1, (-1)).trim();
@@ -849,10 +851,10 @@
     inQ = false;
     for (let i = 0; i < inner.length; i += 1) {
       const ch = inner[i];
-      if (((ch === "\"")) && ((((i === 0)) || ((inner[(i - 1)] !== "\\"))))) {
+      if ((ch === "\"") && (((i === 0) || (inner[(i - 1)] !== "\\")))) {
         inQ = !inQ;
         cur += ch;
-      } else if (((ch === ",")) && ((!inQ))) {
+      } else if ((ch === ",") && (!inQ)) {
         out.push(cur.trim());
         cur = "";
       } else {
@@ -884,23 +886,23 @@
       return;
     }
     out.push((kcPad(indent) + "files:"));
-    function _cbkc5d_48(f) {
+    function each_f_3(f) {
       let pad, data;
       pad = kcPad((indent + 2));
-      out.push((((pad + "- id: ")) + yamlEscape(f.id)));
-      out.push((((pad + "  name: ")) + yamlEscape(f.name)));
-      out.push((((pad + "  type: ")) + yamlEscape(f.type)));
-      out.push((((pad + "  size: ")) + ((Number(f.size) || 0))));
-      out.push((((pad + "  tags: ")) + yamlFlowTags(f.tags)));
+      out.push(((pad + "- id: ") + yamlEscape(f.id)));
+      out.push(((pad + "  name: ") + yamlEscape(f.name)));
+      out.push(((pad + "  type: ") + yamlEscape(f.type)));
+      out.push(((pad + "  size: ") + ((Number(f.size) || 0))));
+      out.push(((pad + "  tags: ") + yamlFlowTags(f.tags)));
       data = String((f.dataUrl || ""));
       if (data) {
         out.push((pad + "  data: |-"));
-        out.push((((pad + "    ")) + data));
+        out.push(((pad + "    ") + data));
       } else {
         out.push((pad + "  data: \"\""));
       }
     }
-    files.forEach(_cbkc5d_48);
+    files.forEach(each_f_3);
   }
   function kcEmitLinks(links, indent, out) {
     links = Array.isArray(links) ? links : [];
@@ -909,19 +911,19 @@
       return;
     }
     out.push((kcPad(indent) + "links:"));
-    function _cbkc5d_49(l) {
+    function each_l(l) {
       let pad;
       pad = kcPad((indent + 2));
-      out.push((((pad + "- id: ")) + yamlEscape(l.id)));
+      out.push(((pad + "- id: ") + yamlEscape(l.id)));
       if (l.fileId) {
-        out.push((((pad + "  fileId: ")) + yamlEscape(l.fileId)));
+        out.push(((pad + "  fileId: ") + yamlEscape(l.fileId)));
       }
       if (l.folderId) {
-        out.push((((pad + "  folderId: ")) + yamlEscape(l.folderId)));
+        out.push(((pad + "  folderId: ") + yamlEscape(l.folderId)));
       }
-      out.push((((pad + "  addedAt: ")) + ((Number(l.addedAt) || 0))));
+      out.push(((pad + "  addedAt: ") + ((Number(l.addedAt) || 0))));
     }
-    links.forEach(_cbkc5d_49);
+    links.forEach(each_l);
   }
   function kcEmitEntries(entries, indent, out) {
     entries = Array.isArray(entries) ? entries : [];
@@ -930,14 +932,14 @@
       return;
     }
     out.push((kcPad(indent) + "entries:"));
-    function _cbkc5d_50(en) {
+    function each_en(en) {
       let pad;
       pad = kcPad((indent + 2));
-      out.push((((pad + "- id: ")) + yamlEscape(en.id)));
-      out.push((((pad + "  text: ")) + yamlEscape(en.text)));
-      out.push((((pad + "  addedAt: ")) + ((Number(en.addedAt) || 0))));
+      out.push(((pad + "- id: ") + yamlEscape(en.id)));
+      out.push(((pad + "  text: ") + yamlEscape(en.text)));
+      out.push(((pad + "  addedAt: ") + ((Number(en.addedAt) || 0))));
     }
-    entries.forEach(_cbkc5d_50);
+    entries.forEach(each_en);
   }
   function kcEmitMergeNotes(notes, indent, out) {
     notes = Array.isArray(notes) ? notes : [];
@@ -946,15 +948,15 @@
       return;
     }
     out.push((kcPad(indent) + "notes:"));
-    function _cbkc5d_51(n) {
+    function each_n(n) {
       let pad;
       pad = kcPad((indent + 2));
-      out.push((((pad + "- id: ")) + yamlEscape(n.id)));
-      out.push((((pad + "  from: ")) + yamlEscape(n.from)));
-      out.push((((pad + "  note: ")) + yamlEscape(n.note)));
-      out.push((((pad + "  at: ")) + ((Number(n.at) || 0))));
+      out.push(((pad + "- id: ") + yamlEscape(n.id)));
+      out.push(((pad + "  from: ") + yamlEscape(n.from)));
+      out.push(((pad + "  note: ") + yamlEscape(n.note)));
+      out.push(((pad + "  at: ") + ((Number(n.at) || 0))));
     }
-    notes.forEach(_cbkc5d_51);
+    notes.forEach(each_n);
   }
   function kcEmitFolders(folders, indent, out) {
     folders = Array.isArray(folders) ? folders : [];
@@ -963,26 +965,26 @@
       return;
     }
     out.push((kcPad(indent) + "folders:"));
-    function _cbkc5d_52(f) {
+    function each_f_4(f) {
       let kind, pad;
       kind = normFolderKind(f.kind);
       pad = kcPad((indent + 2));
-      out.push((((pad + "- id: ")) + yamlEscape(f.id)));
-      out.push((((pad + "  name: ")) + yamlEscape(f.name)));
-      out.push((((pad + "  kind: ")) + kind));
+      out.push(((pad + "- id: ") + yamlEscape(f.id)));
+      out.push(((pad + "  name: ") + yamlEscape(f.name)));
+      out.push(((pad + "  kind: ") + kind));
       if (f.note) {
-        out.push((((pad + "  note: ")) + yamlEscape(f.note)));
+        out.push(((pad + "  note: ") + yamlEscape(f.note)));
       }
       if (kind === "node") {
-        out.push((((pad + "  powered: ")) + ((((f.powered === false)) ? "false" : "true"))));
+        out.push(((pad + "  powered: ") + (((f.powered === false) ? "false" : "true"))));
       }
       if (kind === "branch") {
-        out.push((((pad + "  code: ")) + yamlEscape((f.code || ""))));
+        out.push(((pad + "  code: ") + yamlEscape((f.code || ""))));
         if (f.color) {
-          out.push((((pad + "  color: ")) + yamlEscape(f.color)));
+          out.push(((pad + "  color: ") + yamlEscape(f.color)));
         }
       }
-      out.push((((pad + "  tags: ")) + yamlFlowTags(f.tags)));
+      out.push(((pad + "  tags: ") + yamlFlowTags(f.tags)));
       kcEmitFiles(f.files, (indent + 4), out);
       kcEmitFolders(f.folders, (indent + 4), out);
       if (kindHoldsLinks(kind)) {
@@ -995,11 +997,11 @@
         kcEmitMergeNotes(f.notes, (indent + 4), out);
       }
     }
-    folders.forEach(_cbkc5d_52);
+    folders.forEach(each_f_4);
   }
   function kcStringifyDrawer(name, files, folders) {
     let out;
-    out = ["---", "app: \"Radii Cabinet\"", ((("format: \"" + DRAWER_FORMAT)) + "\""), "version: 1", ("name: " + yamlEscape(name)), ((("exported_at: \"" + new Date().toISOString())) + "\""), "---", ""];
+    out = ["---", "app: \"Radii Cabinet\"", (("format: \"" + DRAWER_FORMAT) + "\""), "version: 1", ("name: " + yamlEscape(name)), (("exported_at: \"" + new Date().toISOString()) + "\""), "---", ""];
     kcEmitFiles(files, 0, out);
     kcEmitFolders(folders, 0, out);
     return out.join("\n") + "\n";
@@ -1013,14 +1015,14 @@
     return m ? m[0].length : 0;
   }
   function kcScalar(key, val) {
-    return ((key === "tags")) ? val : yamlUnquote(val);
+    return (key === "tags") ? val : yamlUnquote(val);
   }
   function kcParseBlock(lines, pos, baseIndent) {
     let obj;
     obj = {};
     while (pos < lines.length) {
       const raw = lines[pos];
-      if (((raw.trim() === "")) || raw.trim().startsWith("#")) {
+      if ((raw.trim() === "") || raw.trim().startsWith("#")) {
         pos += 1;
         continue;
       }
@@ -1042,10 +1044,10 @@
         pos = r.pos;
       } else if (val === "") {
         let p2 = pos;
-        while (((p2 < lines.length)) && ((lines[p2].trim() === ""))) {
+        while ((p2 < lines.length) && (lines[p2].trim() === "")) {
           p2 += 1;
         }
-        if (((p2 < lines.length)) && /^\s*-\s/.test(lines[p2])) {
+        if ((p2 < lines.length) && /^\s*-\s/.test(lines[p2])) {
           const r = kcParseList(lines, p2, kcYamlIndent(lines[p2]));
           obj[key] = r.items;
           pos = r.pos;
@@ -1079,7 +1081,7 @@
       buf.push(l2.slice(strip));
       pos += 1;
     }
-    while (buf.length && ((buf[(buf.length - 1)] === ""))) {
+    while (buf.length && (buf[(buf.length - 1)] === "")) {
       buf.pop();
     }
     return {text: buf.join("\n"), pos: pos};
@@ -1089,7 +1091,7 @@
     items = [];
     while (pos < lines.length) {
       const raw = lines[pos];
-      if (((raw.trim() === "")) || raw.trim().startsWith("#")) {
+      if ((raw.trim() === "") || raw.trim().startsWith("#")) {
         pos += 1;
         continue;
       }
@@ -1098,10 +1100,10 @@
         break;
       }
       const t = raw.trim();
-      if (((t !== "-")) && ((!t.startsWith("- ")))) {
+      if ((t !== "-") && (!t.startsWith("- "))) {
         break;
       }
-      const rest = ((t === "-")) ? "" : t.slice(2);
+      const rest = (t === "-") ? "" : t.slice(2);
       pos += 1;
       const item = {};
       if (rest !== "") {
@@ -1112,7 +1114,7 @@
       }
       while (pos < lines.length) {
         const r2 = lines[pos];
-        if (((r2.trim() === "")) || r2.trim().startsWith("#")) {
+        if ((r2.trim() === "") || r2.trim().startsWith("#")) {
           pos += 1;
           continue;
         }
@@ -1134,10 +1136,10 @@
           pos = r.pos;
         } else if (v2 === "") {
           let p3 = pos;
-          while (((p3 < lines.length)) && ((lines[p3].trim() === ""))) {
+          while ((p3 < lines.length) && (lines[p3].trim() === "")) {
             p3 += 1;
           }
-          if (((p3 < lines.length)) && /^\s*-\s/.test(lines[p3])) {
+          if ((p3 < lines.length) && /^\s*-\s/.test(lines[p3])) {
             const rr = kcParseList(lines, p3, kcYamlIndent(lines[p3]));
             item[k2] = rr.items;
             pos = rr.pos;
@@ -1156,7 +1158,7 @@
     if (Array.isArray(v)) {
       return v;
     }
-    if (((((typeof v)) === "string")) && ((v.trim() === "[]"))) {
+    if (((typeof v) === "string") && (v.trim() === "[]")) {
       return [];
     }
     return [];
@@ -1165,13 +1167,13 @@
     if (Array.isArray(v)) {
       const out = [];
       for (let i = 0; i < v.length; i += 1) {
-        if (((((typeof v[i])) === "string")) && ((v[i] !== ""))) {
+        if (((typeof v[i]) === "string") && (v[i] !== "")) {
           out.push(v[i]);
         }
       }
       return out;
     }
-    if (((typeof v)) === "string") {
+    if ((typeof v) === "string") {
       return yamlFlowItems(v);
     }
     return [];
@@ -1185,12 +1187,12 @@
       if (!l) {
         continue;
       }
-      const hasFile = ((((typeof l.fileId)) === "string")) && l.fileId;
-      const hasFolder = ((((typeof l.folderId)) === "string")) && l.folderId;
-      if (((!hasFile)) && ((!hasFolder))) {
+      const hasFile = ((typeof l.fileId) === "string") && l.fileId;
+      const hasFolder = ((typeof l.folderId) === "string") && l.folderId;
+      if ((!hasFile) && (!hasFolder)) {
         continue;
       }
-      const entry = {id: (((((((typeof l.id)) === "string")) && l.id)) ? l.id : uid()), addedAt: (Number(l.addedAt) || Date.now())};
+      const entry = {id: ((((typeof l.id) === "string") && l.id) ? l.id : uid()), addedAt: (Number(l.addedAt) || Date.now())};
       if (hasFile) {
         entry.fileId = l.fileId;
       }
@@ -1207,10 +1209,10 @@
     arr = kcAsList(list);
     for (let i = 0; i < arr.length; i += 1) {
       const f = arr[i];
-      if (((((!f)) || ((((typeof f.name)) !== "string")))) || ((((typeof f.data)) !== "string"))) {
+      if (((!f) || ((typeof f.name) !== "string")) || ((typeof f.data) !== "string")) {
         return null;
       }
-      out.push({id: (((((((typeof f.id)) === "string")) && f.id)) ? f.id : uid()), name: f.name, type: (((((typeof f.type)) === "string")) ? f.type : ""), size: (Number(f.size) || 0), dataUrl: String(f.data).replace(/\s+/g, ""), tags: kcConvertTags(f.tags)});
+      out.push({id: ((((typeof f.id) === "string") && f.id) ? f.id : uid()), name: f.name, type: (((typeof f.type) === "string") ? f.type : ""), size: (Number(f.size) || 0), dataUrl: String(f.data).replace(/\s+/g, ""), tags: kcConvertTags(f.tags)});
     }
     return out;
   }
@@ -1220,10 +1222,10 @@
     arr = kcAsList(list);
     for (let i = 0; i < arr.length; i += 1) {
       const e = arr[i];
-      if (((!e)) || ((((typeof e.text)) !== "string"))) {
+      if ((!e) || ((typeof e.text) !== "string")) {
         continue;
       }
-      out.push({id: (((((((typeof e.id)) === "string")) && e.id)) ? e.id : uid()), text: e.text.substring(0, 280), addedAt: (Number(e.addedAt) || Date.now())});
+      out.push({id: ((((typeof e.id) === "string") && e.id) ? e.id : uid()), text: e.text.substring(0, 280), addedAt: (Number(e.addedAt) || Date.now())});
     }
     return out;
   }
@@ -1233,10 +1235,10 @@
     arr = kcAsList(list);
     for (let i = 0; i < arr.length; i += 1) {
       const n = arr[i];
-      if (((!n)) || ((((typeof n.note)) !== "string"))) {
+      if ((!n) || ((typeof n.note) !== "string")) {
         continue;
       }
-      out.push({id: (((((((typeof n.id)) === "string")) && n.id)) ? n.id : uid()), from: (((((typeof n.from)) === "string")) ? n.from.substring(0, 60) : ""), note: n.note.substring(0, 280), at: (Number(n.at) || Date.now())});
+      out.push({id: ((((typeof n.id) === "string") && n.id) ? n.id : uid()), from: (((typeof n.from) === "string") ? n.from.substring(0, 60) : ""), note: n.note.substring(0, 280), at: (Number(n.at) || Date.now())});
     }
     return out;
   }
@@ -1246,16 +1248,16 @@
     arr = kcAsList(list);
     for (let i = 0; i < arr.length; i += 1) {
       const f = arr[i];
-      if (((!f)) || ((((typeof f.name)) !== "string"))) {
+      if ((!f) || ((typeof f.name) !== "string")) {
         continue;
       }
       const kind = normFolderKind(f.kind);
-      function _cbkc5d_53() {
+      function fn_11() {
         let c;
         c = kcConvertFiles(f.files);
-        return ((c === null)) ? [] : c;
+        return (c === null) ? [] : c;
       }
-      out.push({id: (((((((typeof f.id)) === "string")) && f.id)) ? f.id : uid()), name: (String(f.name).substring(0, 60) || "Folder"), kind: kind, note: (((((typeof f.note)) === "string")) ? f.note.substring(0, 280) : ""), powered: (((kind === "node")) ? ((((((f.powered === false)) || ((f.powered === "false")))) ? false : true)) : undefined), code: (((kind === "branch")) ? cleanBranchCode(f.code) : undefined), color: (((kind === "branch")) ? cleanBranchColor(f.color) : undefined), links: (kindHoldsLinks(kind) ? kcConvertLinks(f.links) : []), entries: (((kind === "log")) ? kcConvertEntries(f.entries) : []), notes: (((kind === "merge")) ? kcConvertMergeNotes(f.notes) : []), tags: kcConvertTags(f.tags), files: _cbkc5d_53(), folders: kcConvertFolders(f.folders)});
+      out.push({id: ((((typeof f.id) === "string") && f.id) ? f.id : uid()), name: (String(f.name).substring(0, 60) || "Folder"), kind: kind, note: (((typeof f.note) === "string") ? f.note.substring(0, 280) : ""), powered: ((kind === "node") ? ((((f.powered === false) || (f.powered === "false")) ? false : true)) : undefined), code: ((kind === "branch") ? cleanBranchCode(f.code) : undefined), color: ((kind === "branch") ? cleanBranchColor(f.color) : undefined), links: (kindHoldsLinks(kind) ? kcConvertLinks(f.links) : []), entries: ((kind === "log") ? kcConvertEntries(f.entries) : []), notes: ((kind === "merge") ? kcConvertMergeNotes(f.notes) : []), tags: kcConvertTags(f.tags), files: fn_11(), folders: kcConvertFolders(f.folders)});
     }
     return out;
   }
@@ -1263,17 +1265,17 @@
     let lines, pos, front, body, files;
     lines = String(str).replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
     pos = 0;
-    while (((pos < lines.length)) && ((lines[pos].trim() === ""))) {
+    while ((pos < lines.length) && (lines[pos].trim() === "")) {
       pos += 1;
     }
-    if (((pos >= lines.length)) || ((lines[pos].trim() !== "---"))) {
+    if ((pos >= lines.length) || (lines[pos].trim() !== "---")) {
       return null;
     }
     pos += 1;
     front = {};
-    while (((pos < lines.length)) && ((lines[pos].trim() !== "---"))) {
+    while ((pos < lines.length) && (lines[pos].trim() !== "---")) {
       const line = lines[pos];
-      if (((line.trim() !== "")) && ((!line.trim().startsWith("#")))) {
+      if ((line.trim() !== "") && (!line.trim().startsWith("#"))) {
         const m = line.match(/^([A-Za-z0-9_]+):\s*(.*)$/);
         if (m) {
           front[m[1]] = yamlUnquote(m[2]);
@@ -1285,7 +1287,7 @@
       return null;
     }
     pos += 1;
-    if (((front.format !== DRAWER_FORMAT)) && ((front.format !== DRAWER_FORMAT_LEGACY))) {
+    if ((front.format !== DRAWER_FORMAT) && (front.format !== DRAWER_FORMAT_LEGACY)) {
       return null;
     }
     body = kcParseBlock(lines, pos, 0).obj;
@@ -1297,7 +1299,7 @@
   }
   function cabinetParseDrawer(text) {
     let str, parsed, files;
-    str = String((((text == null)) ? "" : text));
+    str = String(((text == null) ? "" : text));
     if (/^\s*---/.test(str)) {
       return kcParseYamlDrawer(str);
     }
@@ -1310,32 +1312,29 @@
         return null;
       }
     }
-    if (((((!parsed)) || ((((parsed.format !== DRAWER_FORMAT)) && ((parsed.format !== DRAWER_FORMAT_LEGACY)))))) || ((!Array.isArray(parsed.files)))) {
+    if (((!parsed) || ((parsed.format !== DRAWER_FORMAT) && (parsed.format !== DRAWER_FORMAT_LEGACY))) || (!Array.isArray(parsed.files))) {
       return null;
     }
     function parseFolders(folders) {
-      function _cbkc5d_54(f) {
-        return f && ((((typeof f.name)) === "string"));
+      function keep_f_3(f) {
+        return f && ((typeof f.name) === "string");
       }
-      function _cbkc5d_55(f) {
+      function map_f_4(f) {
         let kind;
         kind = normFolderKind(f.kind);
-        function _cbkc5d_56(ff) {
-          return ((ff && ((((typeof ff.name)) === "string")))) && ((((typeof ff.dataUrl)) === "string"));
+        function keep_ff(ff) {
+          return (ff && ((typeof ff.name) === "string")) && ((typeof ff.dataUrl) === "string");
         }
-        function _cbkc5d_57(ff) {
-          return ((ff && ((((typeof ff.name)) === "string")))) && ((((typeof ff.dataUrl)) === "string"));
-        }
-        function _cbkc5d_58(ff) {
+        function map_ff(ff) {
           return {id: uid(), name: ff.name, type: String((ff.type || "")), size: (Number(ff.size) || 0), dataUrl: ff.dataUrl, tags: (Array.isArray(ff.tags) ? ff.tags : [])};
         }
-        return {id: uid(), name: String((f.name || "Folder")).substring(0, 60), kind: kind, note: String((f.note || "")).substring(0, 280), powered: (((kind === "node")) ? ((f.powered !== false)) : undefined), links: (kindHoldsLinks(kind) ? cleanLinks(f.links) : []), entries: (((kind === "log")) ? cleanLogEntries(f.entries) : []), code: (((kind === "branch")) ? cleanBranchCode(f.code) : undefined), color: (((kind === "branch")) ? cleanBranchColor(f.color) : undefined), notes: (((kind === "merge")) ? cleanMergeNotes(f.notes) : []), tags: (Array.isArray(f.tags) ? f.tags : []), files: ((f.files || [])).filter(_cbkc5d_57).map(_cbkc5d_58), folders: parseFolders((f.folders || []))};
+        return {id: uid(), name: String((f.name || "Folder")).substring(0, 60), kind: kind, note: String((f.note || "")).substring(0, 280), powered: ((kind === "node") ? (f.powered !== false) : undefined), links: (kindHoldsLinks(kind) ? cleanLinks(f.links) : []), entries: ((kind === "log") ? cleanLogEntries(f.entries) : []), code: ((kind === "branch") ? cleanBranchCode(f.code) : undefined), color: ((kind === "branch") ? cleanBranchColor(f.color) : undefined), notes: ((kind === "merge") ? cleanMergeNotes(f.notes) : []), tags: (Array.isArray(f.tags) ? f.tags : []), files: ((f.files || [])).filter(keep_ff).map(map_ff), folders: parseFolders((f.folders || []))};
       }
-      return ((Array.isArray(folders) ? folders : [])).filter(_cbkc5d_54).map(_cbkc5d_55);
+      return ((Array.isArray(folders) ? folders : [])).filter(keep_f_3).map(map_f_4);
     }
     files = [];
     for (let f of parsed.files) {
-      if (((((!f)) || ((((typeof f.name)) !== "string")))) || ((((typeof f.dataUrl)) !== "string"))) {
+      if (((!f) || ((typeof f.name) !== "string")) || ((typeof f.dataUrl) !== "string")) {
         return null;
       }
       files.push({id: uid(), name: f.name, type: String((f.type || "")), size: (Number(f.size) || 0), dataUrl: f.dataUrl, tags: (Array.isArray(f.tags) ? f.tags : [])});
@@ -1350,7 +1349,7 @@
       a.download = filename;
       document.body.appendChild(a);
       a.click();
-      function _cbkc5d_59() {
+      function later_3() {
         try {
           a.remove();
         } catch (__e30) {
@@ -1368,7 +1367,7 @@
           }
         }
       }
-      setTimeout(_cbkc5d_59, 100);
+      setTimeout(later_3, 100);
       return true;
     } catch (__e32) {
       {
@@ -1381,17 +1380,17 @@
     return String((name || "drawer")).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").substring(0, 40) || "drawer";
   }
   function readFileAsDataURL(file) {
-    function _cbkc5d_60(resolve, reject) {
+    function fn_resolve_4(resolve, reject) {
       try {
         const reader = new FileReader();
-        function _cbkc5d_61() {
+        function fn_12() {
           resolve(String((reader.result || "")));
         }
-        reader.onload = _cbkc5d_61;
-        function _cbkc5d_62() {
+        reader.onload = fn_12;
+        function fn_13() {
           reject(new Error("unreadable"));
         }
-        reader.onerror = _cbkc5d_62;
+        reader.onerror = fn_13;
         reader.readAsDataURL(file);
       } catch (__e33) {
         {
@@ -1400,7 +1399,7 @@
         }
       }
     }
-    return new Promise(_cbkc5d_60);
+    return new Promise(fn_resolve_4);
   }
   function cabinetAddFiles(fileList) {
     let files, target;
@@ -1419,19 +1418,19 @@
       }
       return Promise.resolve([]);
     }
-    function _cbkc5d_63(file) {
-      function _cbkc5d_64(dataUrl) {
+    function map_file(file) {
+      function then_dataUrl(dataUrl) {
         return {id: uid(), name: (file.name || "untitled"), type: (file.type || ""), size: (file.size || 0), dataUrl: dataUrl, tags: []};
       }
-      return readFileAsDataURL(file).then(_cbkc5d_64);
+      return readFileAsDataURL(file).then(then_dataUrl);
     }
-    function _cbkc5d_65(entries) {
+    function then_entries(entries) {
       target.files = ((target.files || [])).concat(entries);
       saveDrawer();
       renderDrawer();
       return entries;
     }
-    return Promise.all(files.map(_cbkc5d_63)).then(_cbkc5d_65);
+    return Promise.all(files.map(map_file)).then(then_entries);
   }
   function findFileRecursive(folder, id) {
     for (let f of (folder.files || [])) {
@@ -1479,10 +1478,10 @@
     if (!parent) {
       return;
     }
-    function _cbkc5d_66(f) {
+    function keep_f_4(f) {
       return f.id !== id;
     }
-    parent.files = parent.files.filter(_cbkc5d_66);
+    parent.files = parent.files.filter(keep_f_4);
     saveDrawer();
     renderDrawer();
   }
@@ -1492,10 +1491,10 @@
     if (!f) {
       return;
     }
-    function _cbkc5d_67(t) {
+    function keep_t(t) {
       return t !== tagName;
     }
-    f.tags = ((f.tags || [])).filter(_cbkc5d_67);
+    f.tags = ((f.tags || [])).filter(keep_t);
     saveDrawer();
     renderDrawer();
   }
@@ -1528,7 +1527,7 @@
   }
   function cabinetMoveFileToFolder(fileId, folderId) {
     let target, source, idx, entry;
-    if (((!fileId)) || ((!folderId))) {
+    if ((!fileId) || (!folderId)) {
       return false;
     }
     target = findFolderById(D(), folderId);
@@ -1542,11 +1541,11 @@
     if (source.id === target.id) {
       return false;
     }
-    function _cbkc5d_68(f) {
+    function find_index_f(f) {
       return f.id === fileId;
     }
-    idx = source.files.findIndex(_cbkc5d_68);
-    if (idx === ((-1))) {
+    idx = source.files.findIndex(find_index_f);
+    if (idx === (-1)) {
       return false;
     }
     entry = source.files[idx];
@@ -1574,11 +1573,11 @@
     if (source === target) {
       return false;
     }
-    function _cbkc5d_69(f) {
+    function find_index_f_2(f) {
       return f.id === fileId;
     }
-    idx = ((source.files || [])).findIndex(_cbkc5d_69);
-    if (idx === ((-1))) {
+    idx = ((source.files || [])).findIndex(find_index_f_2);
+    if (idx === (-1)) {
       return false;
     }
     entry = source.files[idx];
@@ -1594,10 +1593,10 @@
     current = D();
     current.folders = current.folders || [];
     for (let folderId of (path || [])) {
-      function _cbkc5d_70(f) {
+      function find_f(f) {
         return f.id === folderId;
       }
-      const folder = ((current.folders || [])).find(_cbkc5d_70);
+      const folder = ((current.folders || [])).find(find_f);
       if (!folder) {
         return null;
       }
@@ -1629,8 +1628,8 @@
     folder = getCurrentFolder() || D();
     folder.folders = folder.folders || [];
     normKind = normFolderKind(kind);
-    defaultName = ((normKind === "node")) ? "New Node" : ((((normKind === "connector")) ? "New Connector" : ((((normKind === "linker")) ? "New Linker" : ((((normKind === "log")) ? "New Log" : ((((normKind === "branch")) ? "New Branch" : ((((normKind === "merge")) ? "New Merge" : "New Folder"))))))))));
-    newFolder = {id: uid(), name: (String((name || defaultName)).substring(0, 60) || defaultName), kind: normKind, note: "", powered: (((normKind === "node")) ? true : undefined), links: (kindHoldsLinks(normKind) ? [] : []), entries: (((normKind === "log")) ? [] : []), code: (((normKind === "branch")) ? uniqueBranchCode() : undefined), color: undefined, notes: (((normKind === "merge")) ? [] : []), tags: [], files: [], folders: []};
+    defaultName = (normKind === "node") ? "New Node" : (((normKind === "connector") ? "New Connector" : (((normKind === "linker") ? "New Linker" : (((normKind === "log") ? "New Log" : (((normKind === "branch") ? "New Branch" : (((normKind === "merge") ? "New Merge" : "New Folder"))))))))));
+    newFolder = {id: uid(), name: (String((name || defaultName)).substring(0, 60) || defaultName), kind: normKind, note: "", powered: ((normKind === "node") ? true : undefined), links: (kindHoldsLinks(normKind) ? [] : []), entries: ((normKind === "log") ? [] : []), code: ((normKind === "branch") ? uniqueBranchCode() : undefined), color: undefined, notes: ((normKind === "merge") ? [] : []), tags: [], files: [], folders: []};
     folder.folders.push(newFolder);
     saveDrawer();
     renderDrawer();
@@ -1644,11 +1643,11 @@
   }
   function cabinetLinkFileToConnector(fileId, connectorId) {
     let target, entry, source;
-    if (((!fileId)) || ((!connectorId))) {
+    if ((!fileId) || (!connectorId)) {
       return false;
     }
     target = findFolderById(D(), connectorId);
-    if (((!target)) || ((!folderHoldsLinks(target)))) {
+    if ((!target) || (!folderHoldsLinks(target))) {
       return false;
     }
     entry = findFileRecursive(D(), fileId);
@@ -1656,14 +1655,14 @@
       return false;
     }
     source = findParentOfFile(D(), fileId);
-    if (source && ((source.id === target.id))) {
+    if (source && (source.id === target.id)) {
       return false;
     }
     target.links = target.links || [];
-    function _cbkc5d_71(l) {
+    function any_l_3(l) {
       return l.fileId === fileId;
     }
-    if (target.links.some(_cbkc5d_71)) {
+    if (target.links.some(any_l_3)) {
       return false;
     }
     target.links.push({id: uid(), fileId: fileId, addedAt: Date.now()});
@@ -1674,11 +1673,11 @@
   }
   function cabinetLinkFolder(connectorId, folderId) {
     let target, entry;
-    if (((((!connectorId)) || ((!folderId)))) || ((connectorId === folderId))) {
+    if (((!connectorId) || (!folderId)) || (connectorId === folderId)) {
       return false;
     }
     target = findFolderById(D(), connectorId);
-    if (((!target)) || ((target.kind !== "connector"))) {
+    if ((!target) || (target.kind !== "connector")) {
       return false;
     }
     entry = findFolderById(D(), folderId);
@@ -1686,10 +1685,10 @@
       return false;
     }
     target.links = target.links || [];
-    function _cbkc5d_72(l) {
+    function any_l_4(l) {
       return l.folderId === folderId;
     }
-    if (target.links.some(_cbkc5d_72)) {
+    if (target.links.some(any_l_4)) {
       return false;
     }
     target.links.push({id: uid(), folderId: folderId, addedAt: Date.now()});
@@ -1701,13 +1700,13 @@
   function cabinetUnlinkFile(connectorId, linkId) {
     let target;
     target = findFolderById(D(), connectorId);
-    if (((!target)) || ((!folderHoldsLinks(target)))) {
+    if ((!target) || (!folderHoldsLinks(target))) {
       return false;
     }
-    function _cbkc5d_73(l) {
+    function keep_l_2(l) {
       return l.id !== linkId;
     }
-    target.links = ((target.links || [])).filter(_cbkc5d_73);
+    target.links = ((target.links || [])).filter(keep_l_2);
     saveDrawer();
     renderDrawer();
     return true;
@@ -1715,21 +1714,21 @@
   function cabinetBringLinkInside(connectorId, linkId) {
     let target, link;
     target = findFolderById(D(), connectorId);
-    if (((!target)) || ((target.kind !== "connector"))) {
+    if ((!target) || (target.kind !== "connector")) {
       return false;
     }
-    function _cbkc5d_74(l) {
+    function find_l(l) {
       return l.id === linkId;
     }
-    link = ((target.links || [])).find(_cbkc5d_74);
+    link = ((target.links || [])).find(find_l);
     if (!link) {
       return false;
     }
     if (cabinetMoveFileToFolder(link.fileId, connectorId)) {
-      function _cbkc5d_75(l) {
+      function keep_l_3(l) {
         return l.id !== linkId;
       }
-      target.links = ((target.links || [])).filter(_cbkc5d_75);
+      target.links = ((target.links || [])).filter(keep_l_3);
       saveDrawer();
       renderDrawer();
       return true;
@@ -1738,37 +1737,37 @@
   }
   function cabinetReorderFile(sourceId, targetId) {
     let parent, entry, sIdx, tIdx;
-    if (((((!sourceId)) || ((!targetId)))) || ((sourceId === targetId))) {
+    if (((!sourceId) || (!targetId)) || (sourceId === targetId)) {
       return false;
     }
-    parent = ((findParentOfFile(D(), targetId) || getCurrentFolder())) || D();
+    parent = (findParentOfFile(D(), targetId) || getCurrentFolder()) || D();
     parent.files = parent.files || [];
     entry = null;
-    function _cbkc5d_76(f) {
+    function find_index_f_3(f) {
       return f.id === sourceId;
     }
-    sIdx = parent.files.findIndex(_cbkc5d_76);
-    if (sIdx !== ((-1))) {
+    sIdx = parent.files.findIndex(find_index_f_3);
+    if (sIdx !== (-1)) {
       entry = parent.files.splice(sIdx, 1)[0];
     } else {
       const elsewhere = findParentOfFile(D(), sourceId);
       if (!elsewhere) {
         return false;
       }
-      function _cbkc5d_77(f) {
+      function find_index_f_4(f) {
         return f.id === sourceId;
       }
-      const eIdx = ((elsewhere.files || [])).findIndex(_cbkc5d_77);
-      if (eIdx === ((-1))) {
+      const eIdx = ((elsewhere.files || [])).findIndex(find_index_f_4);
+      if (eIdx === (-1)) {
         return false;
       }
       entry = elsewhere.files.splice(eIdx, 1)[0];
     }
-    function _cbkc5d_78(f) {
+    function find_index_f_5(f) {
       return f.id === targetId;
     }
-    tIdx = parent.files.findIndex(_cbkc5d_78);
-    if (tIdx === ((-1))) {
+    tIdx = parent.files.findIndex(find_index_f_5);
+    if (tIdx === (-1)) {
       return false;
     }
     parent.files.splice(tIdx, 0, entry);
@@ -1782,7 +1781,7 @@
   function armPickInside(connectorId) {
     let target;
     target = findFolderById(D(), connectorId);
-    if (((!target)) || ((target.kind !== "connector"))) {
+    if ((!target) || (target.kind !== "connector")) {
       return false;
     }
     cabinetPickInsideId = connectorId;
@@ -1796,7 +1795,7 @@
       const hint = document.getElementById("pick-hint");
       const hintText = document.getElementById("pick-hint-text");
       if (hintText) {
-        hintText.textContent = (("Click a file or folder to move it inside \"" + target.name)) + "\" — Esc to cancel!";
+        hintText.textContent = ("Click a file or folder to move it inside \"" + target.name) + "\" — Esc to cancel!";
       }
       if (hint) {
         hint.classList.add("open");
@@ -1812,7 +1811,7 @@
   function armPickLink(connectorId) {
     let target;
     target = findFolderById(D(), connectorId);
-    if (((!target)) || ((!folderHoldsLinks(target)))) {
+    if ((!target) || (!folderHoldsLinks(target))) {
       return false;
     }
     cabinetPickLinkId = connectorId;
@@ -1827,7 +1826,7 @@
       const hint = document.getElementById("pick-hint");
       const hintText = document.getElementById("pick-hint-text");
       if (hintText) {
-        hintText.textContent = (("Click a file or folder to link it to \"" + target.name)) + "\" — Esc to cancel!";
+        hintText.textContent = ("Click a file or folder to link it to \"" + target.name) + "\" — Esc to cancel!";
       }
       if (hint) {
         hint.classList.add("open");
@@ -1843,7 +1842,7 @@
   function armPickMerge(mergeId) {
     let target;
     target = findFolderById(D(), mergeId);
-    if (((!target)) || ((target.kind !== "merge"))) {
+    if ((!target) || (target.kind !== "merge")) {
       return false;
     }
     cabinetPickMergeId = mergeId;
@@ -1857,7 +1856,7 @@
       const hint = document.getElementById("pick-hint");
       const hintText = document.getElementById("pick-hint-text");
       if (hintText) {
-        hintText.textContent = (("Click a Branch or Node to merge it into \"" + target.name)) + "\" — Esc to cancel!";
+        hintText.textContent = ("Click a Branch or Node to merge it into \"" + target.name) + "\" — Esc to cancel!";
       }
       if (hint) {
         hint.classList.add("open");
@@ -1872,15 +1871,15 @@
   }
   function cabinetMergeInto(mergeId, sourceId) {
     let merge, source, host, mergePath;
-    if (((((!mergeId)) || ((!sourceId)))) || ((mergeId === sourceId))) {
+    if (((!mergeId) || (!sourceId)) || (mergeId === sourceId)) {
       return false;
     }
     merge = findFolderById(D(), mergeId);
-    if (((!merge)) || ((merge.kind !== "merge"))) {
+    if ((!merge) || (merge.kind !== "merge")) {
       return false;
     }
     source = findFolderById(D(), sourceId);
-    if (((!source)) || ((((source.kind !== "branch")) && ((source.kind !== "node"))))) {
+    if ((!source) || ((source.kind !== "branch") && (source.kind !== "node"))) {
       return false;
     }
     if (folderContainsFolder(source, mergeId)) {
@@ -1888,13 +1887,13 @@
     }
     host = findParentFolderOf(D(), sourceId) || D();
     function tagTree(folder) {
-      function _cbkc5d_79(f) {
+      function each_f_5(f) {
         f.tags = f.tags || [];
         if (!f.tags.includes(merge.name)) {
           f.tags.push(merge.name);
         }
       }
-      ((folder.files || [])).forEach(_cbkc5d_79);
+      ((folder.files || [])).forEach(each_f_5);
       ((folder.folders || [])).forEach(tagTree);
     }
     tagTree(source);
@@ -1904,23 +1903,23 @@
         merge.tags.push(source.code);
       }
     }
-    function _cbkc5d_80(t) {
+    function each_t(t) {
       merge.tags = merge.tags || [];
       if (!merge.tags.includes(t)) {
         merge.tags.push(t);
       }
     }
-    ((source.tags || [])).forEach(_cbkc5d_80);
-    if (((source.kind === "node")) && source.note) {
+    ((source.tags || [])).forEach(each_t);
+    if ((source.kind === "node") && source.note) {
       merge.notes = merge.notes || [];
       merge.notes.push({id: uid(), from: source.name, note: source.note, at: Date.now()});
     }
     merge.files = ((merge.files || [])).concat((source.files || []));
     merge.folders = ((merge.folders || [])).concat((source.folders || []));
-    function _cbkc5d_81(f) {
+    function keep_f_5(f) {
       return f.id !== sourceId;
     }
-    host.folders = ((host.folders || [])).filter(_cbkc5d_81);
+    host.folders = ((host.folders || [])).filter(keep_f_5);
     openDetailIds[mergeId] = true;
     mergePath = findPathToFolder(D(), mergeId, []);
     if (mergePath) {
@@ -1981,7 +1980,7 @@
     return found;
   }
   function disarmPickInside() {
-    if (((((!cabinetPickInsideId)) && ((!cabinetPickLinkId)))) && ((!cabinetPickMergeId))) {
+    if (((!cabinetPickInsideId) && (!cabinetPickLinkId)) && (!cabinetPickMergeId)) {
       return;
     }
     cabinetPickInsideId = null;
@@ -1996,10 +1995,10 @@
       if (hint) {
         hint.classList.remove("open");
       }
-      function _cbkc5d_82(el) {
+      function each_el(el) {
         el.classList.remove("pick-armed");
       }
-      document.querySelectorAll(".folder-card.pick-armed").forEach(_cbkc5d_82);
+      document.querySelectorAll(".folder-card.pick-armed").forEach(each_el);
     } catch (__e39) {
       {
         const e = __e39;
@@ -2060,21 +2059,21 @@
     if (!target) {
       return Promise.resolve([]);
     }
-    function _cbkc5d_83(file) {
-      function _cbkc5d_84(dataUrl) {
+    function map_file_2(file) {
+      function then_dataUrl_2(dataUrl) {
         return {id: uid(), name: (file.name || "untitled"), type: (file.type || ""), size: (file.size || 0), dataUrl: dataUrl, tags: []};
       }
-      return readFileAsDataURL(file).then(_cbkc5d_84);
+      return readFileAsDataURL(file).then(then_dataUrl_2);
     }
-    function _cbkc5d_85(entries) {
+    function then_entries_2(entries) {
       if (target.kind === "linker") {
         const host = findParentFolderOf(D(), folderId) || D();
         host.files = ((host.files || [])).concat(entries);
         target.links = target.links || [];
-        function _cbkc5d_86(en) {
+        function each_en_2(en) {
           target.links.push({id: uid(), fileId: en.id, addedAt: Date.now()});
         }
-        entries.forEach(_cbkc5d_86);
+        entries.forEach(each_en_2);
         saveDrawer();
         renderDrawer();
         return entries;
@@ -2084,7 +2083,7 @@
       renderDrawer();
       return entries;
     }
-    return Promise.all(files.map(_cbkc5d_83)).then(_cbkc5d_85);
+    return Promise.all(files.map(map_file_2)).then(then_entries_2);
   }
   function cloneFolderDeep(folder, nameSuffix) {
     let idMap, clonedFiles, clonedSubs, k, root;
@@ -2093,44 +2092,44 @@
       return normFolderKind(f.kind);
     }
     function cloneFiles(files) {
-      function _cbkc5d_87(f) {
+      function map_f_5(f) {
         let nid;
         nid = uid();
         idMap[f.id] = nid;
         return {id: nid, name: f.name, type: f.type, size: f.size, dataUrl: f.dataUrl, tags: ((f.tags || [])).slice()};
       }
-      return ((files || [])).map(_cbkc5d_87);
+      return ((files || [])).map(map_f_5);
     }
     function cloneSubs(folders) {
-      function _cbkc5d_88(sub) {
+      function map_sub(sub) {
         const k = kindOf(sub);
-        return {id: uid(), name: sub.name, kind: k, note: String((sub.note || "")).substring(0, 280), powered: (((k === "node")) ? ((sub.powered !== false)) : undefined), links: [], entries: (((k === "log")) ? cloneEntries(sub.entries) : []), code: (((k === "branch")) ? genBranchCode() : undefined), color: (((k === "branch")) ? cleanBranchColor(sub.color) : undefined), notes: (((k === "merge")) ? cloneMergeNotes(sub.notes) : []), tags: ((sub.tags || [])).slice(), files: cloneFiles(sub.files), folders: cloneSubs(sub.folders)};
+        return {id: uid(), name: sub.name, kind: k, note: String((sub.note || "")).substring(0, 280), powered: ((k === "node") ? (sub.powered !== false) : undefined), links: [], entries: ((k === "log") ? cloneEntries(sub.entries) : []), code: ((k === "branch") ? genBranchCode() : undefined), color: ((k === "branch") ? cleanBranchColor(sub.color) : undefined), notes: ((k === "merge") ? cloneMergeNotes(sub.notes) : []), tags: ((sub.tags || [])).slice(), files: cloneFiles(sub.files), folders: cloneSubs(sub.folders)};
       }
-      return ((folders || [])).map(_cbkc5d_88);
+      return ((folders || [])).map(map_sub);
     }
     function cloneEntries(entries) {
-      function _cbkc5d_89(e) {
+      function map_e_2(e) {
         return {id: uid(), text: String((e.text || "")).substring(0, 280), addedAt: (Number(e.addedAt) || Date.now())};
       }
-      return ((entries || [])).map(_cbkc5d_89);
+      return ((entries || [])).map(map_e_2);
     }
     function cloneMergeNotes(notes) {
-      function _cbkc5d_90(n) {
+      function map_n_2(n) {
         return {id: uid(), from: String((n.from || "")).substring(0, 60), note: String((n.note || "")).substring(0, 280), at: (Number(n.at) || Date.now())};
       }
-      return ((notes || [])).map(_cbkc5d_90);
+      return ((notes || [])).map(map_n_2);
     }
     clonedFiles = cloneFiles(folder.files);
     clonedSubs = cloneSubs(folder.folders);
     function remapLinks(subs, origSubs) {
-      function _cbkc5d_91(cs, i) {
+      function each_cs(cs, i) {
         let os;
         os = ((origSubs || []))[i];
         if (!os) {
           return;
         }
         if (kindHoldsLinks(kindOf(cs))) {
-          function _cbkc5d_92(l) {
+          function map_l_2(l) {
             let out;
             out = {id: uid(), addedAt: (l.addedAt || Date.now())};
             if (l.fileId) {
@@ -2141,16 +2140,16 @@
             }
             return out;
           }
-          cs.links = ((os.links || [])).map(_cbkc5d_92);
+          cs.links = ((os.links || [])).map(map_l_2);
         }
         remapLinks(cs.folders, os.folders);
       }
-      ((subs || [])).forEach(_cbkc5d_91);
+      ((subs || [])).forEach(each_cs);
     }
     k = kindOf(folder);
-    root = {id: uid(), name: String((folder.name + ((nameSuffix || " copy")))).substring(0, 60), kind: k, note: String((folder.note || "")).substring(0, 280), powered: (((k === "node")) ? ((folder.powered !== false)) : undefined), entries: (((k === "log")) ? cloneEntries(folder.entries) : []), code: (((k === "branch")) ? genBranchCode() : undefined), color: (((k === "branch")) ? cleanBranchColor(folder.color) : undefined), notes: (((k === "merge")) ? cloneMergeNotes(folder.notes) : []), tags: ((folder.tags || [])).slice(), files: clonedFiles, folders: clonedSubs};
+    root = {id: uid(), name: String((folder.name + ((nameSuffix || " copy")))).substring(0, 60), kind: k, note: String((folder.note || "")).substring(0, 280), powered: ((k === "node") ? (folder.powered !== false) : undefined), entries: ((k === "log") ? cloneEntries(folder.entries) : []), code: ((k === "branch") ? genBranchCode() : undefined), color: ((k === "branch") ? cleanBranchColor(folder.color) : undefined), notes: ((k === "merge") ? cloneMergeNotes(folder.notes) : []), tags: ((folder.tags || [])).slice(), files: clonedFiles, folders: clonedSubs};
     if (kindHoldsLinks(k)) {
-      function _cbkc5d_93(l) {
+      function map_l_3(l) {
         let out;
         out = {id: uid(), addedAt: (l.addedAt || Date.now())};
         if (l.fileId) {
@@ -2161,7 +2160,7 @@
         }
         return out;
       }
-      root.links = ((folder.links || [])).map(_cbkc5d_93);
+      root.links = ((folder.links || [])).map(map_l_3);
     } else {
       root.links = [];
     }
@@ -2171,17 +2170,17 @@
   function cabinetDuplicateFolder(folderId) {
     let parent, target, host;
     parent = getCurrentFolder() || D();
-    function _cbkc5d_94(f) {
+    function find_f_2(f) {
       return f.id === folderId;
     }
-    target = ((parent.folders || [])).find(_cbkc5d_94) || findFolderById(D(), folderId);
+    target = ((parent.folders || [])).find(find_f_2) || findFolderById(D(), folderId);
     if (!target) {
       return false;
     }
-    function _cbkc5d_95(f) {
+    function any_f(f) {
       return f.id === folderId;
     }
-    host = ((parent.folders || [])).some(_cbkc5d_95) ? parent : ((findParentFolderOf(D(), folderId) || parent));
+    host = ((parent.folders || [])).some(any_f) ? parent : (findParentFolderOf(D(), folderId) || parent);
     host.folders = host.folders || [];
     host.folders.push(cloneFolderDeep(target, " copy"));
     saveDrawer();
@@ -2191,13 +2190,13 @@
   function cabinetBranchClone(folderId) {
     let target, host, clone;
     target = findFolderById(D(), folderId);
-    if (((!target)) || ((target.kind !== "branch"))) {
+    if ((!target) || (target.kind !== "branch")) {
       return false;
     }
     host = findParentFolderOf(D(), folderId) || D();
     clone = cloneFolderDeep(target, " branch");
     clone.tags = clone.tags || [];
-    if (target.code && ((!clone.tags.includes(target.code)))) {
+    if (target.code && (!clone.tags.includes(target.code))) {
       clone.tags.unshift(target.code);
     }
     host.folders = host.folders || [];
@@ -2210,7 +2209,7 @@
   function cabinetSetBranchColor(folderId, hex) {
     let target;
     target = findFolderById(D(), folderId);
-    if (((!target)) || ((target.kind !== "branch"))) {
+    if ((!target) || (target.kind !== "branch")) {
       return false;
     }
     target.color = cleanBranchColor(hex);
@@ -2265,7 +2264,7 @@
   }
   function cabinetMoveFolderToFolder(folderId, targetFolderId) {
     let dragged, target, host;
-    if (((((!folderId)) || ((!targetFolderId)))) || ((folderId === targetFolderId))) {
+    if (((!folderId) || (!targetFolderId)) || (folderId === targetFolderId)) {
       return false;
     }
     dragged = findFolderById(D(), folderId);
@@ -2283,10 +2282,10 @@
     if (host === target) {
       return false;
     }
-    function _cbkc5d_96(f) {
+    function keep_f_6(f) {
       return f.id !== folderId;
     }
-    host.folders = ((host.folders || [])).filter(_cbkc5d_96);
+    host.folders = ((host.folders || [])).filter(keep_f_6);
     target.folders = target.folders || [];
     target.folders.push(dragged);
     saveDrawer();
@@ -2314,10 +2313,10 @@
     if (host === target) {
       return false;
     }
-    function _cbkc5d_97(f) {
+    function keep_f_7(f) {
       return f.id !== folderId;
     }
-    host.folders = ((host.folders || [])).filter(_cbkc5d_97);
+    host.folders = ((host.folders || [])).filter(keep_f_7);
     target.folders = target.folders || [];
     target.folders.push(dragged);
     saveDrawer();
@@ -2326,37 +2325,37 @@
   }
   function cabinetGroupFilesIntoFolder(sourceId, targetId, name) {
     let targetParent, tIdx, sourceParent, sIdx, label, targetEntry, sourceEntry, tIdx2, group;
-    if (((((!sourceId)) || ((!targetId)))) || ((sourceId === targetId))) {
+    if (((!sourceId) || (!targetId)) || (sourceId === targetId)) {
       return false;
     }
-    targetParent = ((findParentOfFile(D(), targetId) || getCurrentFolder())) || D();
-    function _cbkc5d_98(f) {
+    targetParent = (findParentOfFile(D(), targetId) || getCurrentFolder()) || D();
+    function find_index_f_6(f) {
       return f.id === targetId;
     }
-    tIdx = ((targetParent.files || [])).findIndex(_cbkc5d_98);
-    if (tIdx === ((-1))) {
+    tIdx = ((targetParent.files || [])).findIndex(find_index_f_6);
+    if (tIdx === (-1)) {
       return false;
     }
     sourceParent = findParentOfFile(D(), sourceId);
     if (!sourceParent) {
       return false;
     }
-    function _cbkc5d_99(f) {
+    function find_index_f_7(f) {
       return f.id === sourceId;
     }
-    sIdx = ((sourceParent.files || [])).findIndex(_cbkc5d_99);
-    if (sIdx === ((-1))) {
+    sIdx = ((sourceParent.files || [])).findIndex(find_index_f_7);
+    if (sIdx === (-1)) {
       return false;
     }
     label = String((name || "")).trim().substring(0, 60) || "New Folder";
     targetEntry = targetParent.files[tIdx];
     sourceEntry = sourceParent.files[sIdx];
     sourceParent.files.splice(sIdx, 1);
-    function _cbkc5d_100(f) {
+    function find_index_f_8(f) {
       return f.id === targetId;
     }
-    tIdx2 = ((targetParent.files || [])).findIndex(_cbkc5d_100);
-    if (tIdx2 === ((-1))) {
+    tIdx2 = ((targetParent.files || [])).findIndex(find_index_f_8);
+    if (tIdx2 === (-1)) {
       return false;
     }
     targetParent.files.splice(tIdx2, 1);
@@ -2381,10 +2380,10 @@
   function cabinetToggleFolderPower(folderId) {
     let target;
     target = findFolderById(D(), folderId);
-    if (((!target)) || ((target.kind !== "node"))) {
+    if ((!target) || (target.kind !== "node")) {
       return false;
     }
-    target.powered = ((target.powered === false)) ? true : false;
+    target.powered = (target.powered === false) ? true : false;
     saveDrawer();
     renderDrawer();
     return target.powered;
@@ -2392,7 +2391,7 @@
   function cabinetLogEntry(folderId, text) {
     let target, clean;
     target = findFolderById(D(), folderId);
-    if (((!target)) || ((target.kind !== "log"))) {
+    if ((!target) || (target.kind !== "log")) {
       return false;
     }
     clean = String((text || "")).trim().substring(0, 280);
@@ -2411,13 +2410,13 @@
   function cabinetDeleteLogEntry(folderId, entryId) {
     let target;
     target = findFolderById(D(), folderId);
-    if (((!target)) || ((target.kind !== "log"))) {
+    if ((!target) || (target.kind !== "log")) {
       return false;
     }
-    function _cbkc5d_101(e) {
+    function keep_e_2(e) {
       return e.id !== entryId;
     }
-    target.entries = ((target.entries || [])).filter(_cbkc5d_101);
+    target.entries = ((target.entries || [])).filter(keep_e_2);
     saveDrawer();
     renderDrawer();
     return true;
@@ -2435,10 +2434,10 @@
   function cabinetRemoveFolder(folderId) {
     let folder;
     folder = getCurrentFolder() || D();
-    function _cbkc5d_102(f) {
+    function keep_f_8(f) {
       return f.id !== folderId;
     }
-    folder.folders = ((folder.folders || [])).filter(_cbkc5d_102);
+    folder.folders = ((folder.folders || [])).filter(keep_f_8);
     saveDrawer();
     renderDrawer();
   }
@@ -2474,10 +2473,10 @@
     let target;
     target = findFolderById(D(), folderId);
     if (target) {
-      function _cbkc5d_103(t) {
+      function keep_t_2(t) {
         return t !== tagName;
       }
-      target.tags = ((target.tags || [])).filter(_cbkc5d_103);
+      target.tags = ((target.tags || [])).filter(keep_t_2);
       saveDrawer();
       renderDrawer();
     }
@@ -2485,7 +2484,7 @@
   function cabinetDownloadFile(id) {
     let f, bytes, parts, mime;
     f = cabinetFindFile(id);
-    if (((!f)) || ((!f.dataUrl))) {
+    if ((!f) || (!f.dataUrl)) {
       return false;
     }
     bytes = dataUrlToBytes(f.dataUrl);
@@ -2535,21 +2534,21 @@
     }
     crc = 0xFFFFFFFF;
     for (let i = 0; i < bytes.length; i += 1) {
-      crc = ZIP_CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      crc = ZIP_CRC_TABLE[(((crc ^ bytes[i])) & 0xFF)] ^ (crc >>> 8);
     }
-    return (crc ^ 0xFFFFFFFF) >>> 0;
+    return ((crc ^ 0xFFFFFFFF)) >>> 0;
   }
   function zipDosTime(date) {
     let d, time, day;
     d = date || new Date();
-    time = ((((((d.getHours() & 31)) << 11)) | ((((d.getMinutes() & 63)) << 5)))) | ((Math.floor((d.getSeconds() / 2)) & 31));
-    day = ((((((d.getFullYear() - 1980)) << 9)) | ((((((d.getMonth() + 1)) & 15)) << 5)))) | ((d.getDate() & 31));
+    time = ((((d.getHours() & 31)) << 11) | (((d.getMinutes() & 63)) << 5)) | (Math.floor((d.getSeconds() / 2)) & 31);
+    day = (((d.getFullYear() - 1980) << 9) | ((((d.getMonth() + 1) & 15)) << 5)) | (d.getDate() & 31);
     return {time: time, date: day};
   }
   function zipEncodeName(name) {
     let bytes;
     try {
-      if (((typeof TextEncoder)) !== "undefined") {
+      if ((typeof TextEncoder) !== "undefined") {
         return new TextEncoder().encode(name);
       }
     } catch (__e43) {
@@ -2563,9 +2562,9 @@
       if (code < 128) {
         bytes.push(code);
       } else if (code < 2048) {
-        bytes.push((192 | ((code >> 6))), (128 | ((code & 63))));
+        bytes.push((192 | (code >> 6)), (128 | (code & 63)));
       } else {
-        bytes.push((224 | ((code >> 12))), (128 | ((((code >> 6)) & 63))), (128 | ((code & 63))));
+        bytes.push((224 | (code >> 12)), (128 | ((code >> 6) & 63)), (128 | (code & 63)));
       }
     }
     return new Uint8Array(bytes);
@@ -2577,7 +2576,7 @@
     let entries, seenKey, folders, files;
     entries = [];
     seen = seen || {};
-    seenKey = "__folder__" + String((((folder && folder.id)) || ""));
+    seenKey = "__folder__" + String(((folder && folder.id) || ""));
     if (seen[seenKey]) {
       return entries;
     }
@@ -2592,37 +2591,35 @@
       while (seen[filePath]) {
         const seg = zipSanitizeSegment(name);
         const dot = seg.lastIndexOf(".");
-        filePath = dot > 0
-          ? basePath + seg.substring(0, dot) + ' (' + (n++) + ')' + seg.substring(dot)
-          : basePath + seg + ' (' + (n++) + ')';
+        filePath = (dot > 0) ? (((((basePath + seg.substring(0, dot)) + " (") + ((n++))) + ")") + seg.substring(dot)) : ((((basePath + seg) + " (") + ((n++))) + ")");
       }
       seen[filePath] = true;
       entries.push({path: filePath, dir: false, bytes: bytes});
     }
     folders = folder.folders || [];
     files = folder.files || [];
-    function _cbkc5d_104(sub) {
+    function each_sub_3(sub) {
       let dirPath, uniqueDir, n;
-      dirPath = ((basePath + zipSanitizeSegment(sub.name))) + "/";
+      dirPath = (basePath + zipSanitizeSegment(sub.name)) + "/";
       uniqueDir = dirPath;
       n = 1;
       while (seen[uniqueDir]) {
-        uniqueDir = basePath + zipSanitizeSegment(sub.name) + ' (' + (n++) + ')/';
+        uniqueDir = (((basePath + zipSanitizeSegment(sub.name)) + " (") + ((n++))) + ")/";
       }
       seen[uniqueDir] = true;
       entries.push({path: uniqueDir, dir: true, bytes: null});
-      function _cbkc5d_105(e) {
+      function each_e(e) {
         entries.push(e);
       }
-      collectFolderZipEntries(sub, uniqueDir, seen).forEach(_cbkc5d_105);
+      collectFolderZipEntries(sub, uniqueDir, seen).forEach(each_e);
     }
-    folders.forEach(_cbkc5d_104);
-    function _cbkc5d_106(f) {
+    folders.forEach(each_sub_3);
+    function each_f_6(f) {
       pushFile(f.name, dataUrlToBytes(f.dataUrl));
     }
-    files.forEach(_cbkc5d_106);
-    if (((folder.kind === "log")) && ((folder.entries || [])).length) {
-      function _cbkc5d_107(en) {
+    files.forEach(each_f_6);
+    if ((folder.kind === "log") && ((folder.entries || [])).length) {
+      function map_en(en) {
         let stamp;
         stamp = "";
         try {
@@ -2633,31 +2630,31 @@
             stamp = "";
           }
         }
-        return ((stamp ? (((("[" + stamp)) + "] ")) : "")) + String((en.text || ""));
+        return ((stamp ? (("[" + stamp) + "] ") : "")) + String((en.text || ""));
       }
-      const text = ((folder.entries || [])).map(_cbkc5d_107).join("\n") + "\n";
+      const text = ((folder.entries || [])).map(map_en).join("\n") + "\n";
       pushFile("_log.txt", zipEncodeName(text));
     }
     if (folderHoldsLinks(folder)) {
-      function _cbkc5d_108(l) {
+      function each_l_2(l) {
         let target, bytes, filePath;
         if (l.folderId) {
           const linked = findFolderById(D(), l.folderId);
           if (!linked) {
             return;
           }
-          const linkDir = ((((basePath + "_links/")) + zipSanitizeSegment(linked.name))) + "/";
+          const linkDir = ((basePath + "_links/") + zipSanitizeSegment(linked.name)) + "/";
           let uniqueDir = linkDir;
           let n = 1;
           while (seen[uniqueDir]) {
-            uniqueDir = basePath + '_links/' + zipSanitizeSegment(linked.name) + ' (' + (n++) + ')/';
+            uniqueDir = ((((basePath + "_links/") + zipSanitizeSegment(linked.name)) + " (") + ((n++))) + ")/";
           }
           seen[uniqueDir] = true;
           entries.push({path: uniqueDir, dir: true, bytes: null});
-          function _cbkc5d_109(e) {
+          function each_e_2(e) {
             entries.push(e);
           }
-          collectFolderZipEntries(linked, uniqueDir, seen).forEach(_cbkc5d_109);
+          collectFolderZipEntries(linked, uniqueDir, seen).forEach(each_e_2);
           return;
         }
         target = findFileRecursive(D(), l.fileId);
@@ -2678,40 +2675,38 @@
         while (seen[filePath]) {
           const seg = zipSanitizeSegment(target.name);
           const dot = seg.lastIndexOf(".");
-          filePath = dot > 0
-            ? linkDir + seg.substring(0, dot) + ' (' + (n++) + ')' + seg.substring(dot)
-            : linkDir + seg + ' (' + (n++) + ')';
+          filePath = (dot > 0) ? (((((linkDir + seg.substring(0, dot)) + " (") + ((n++))) + ")") + seg.substring(dot)) : ((((linkDir + seg) + " (") + ((n++))) + ")");
         }
         seen[filePath] = true;
         entries.push({path: filePath, dir: false, bytes: bytes});
       }
-      ((folder.links || [])).forEach(_cbkc5d_108);
+      ((folder.links || [])).forEach(each_l_2);
     }
     return entries;
   }
   function zipBuild(entries) {
     let dos, encNames, totalSize, centralSize, buf, view, out, offset, offsets, centralStart, centralLen;
     dos = zipDosTime(new Date());
-    function _cbkc5d_110(e) {
+    function map_e_3(e) {
       return zipEncodeName(e.path);
     }
-    encNames = entries.map(_cbkc5d_110);
+    encNames = entries.map(map_e_3);
     totalSize = 0;
     centralSize = 0;
-    function _cbkc5d_111(e, i) {
+    function each_e_3(e, i) {
       let nameLen;
       nameLen = encNames[i].length;
-      totalSize += ((30 + nameLen)) + ((e.dir ? 0 : e.bytes.length));
+      totalSize += (30 + nameLen) + ((e.dir ? 0 : e.bytes.length));
       centralSize += 46 + nameLen;
     }
-    entries.forEach(_cbkc5d_111);
+    entries.forEach(each_e_3);
     totalSize += centralSize + 22;
     buf = new ArrayBuffer(totalSize);
     view = new DataView(buf);
     out = new Uint8Array(buf);
     offset = 0;
     offsets = [];
-    function _cbkc5d_112(e, i) {
+    function each_e_4(e, i) {
       let nameBytes, crc, size;
       nameBytes = encNames[i];
       crc = e.dir ? 0 : zipCrc32(e.bytes);
@@ -2746,9 +2741,9 @@
         offset += e.bytes.length;
       }
     }
-    entries.forEach(_cbkc5d_112);
+    entries.forEach(each_e_4);
     centralStart = offset;
-    function _cbkc5d_113(e, i) {
+    function each_e_5(e, i) {
       let nameBytes, crc, size;
       nameBytes = encNames[i];
       crc = e.dir ? 0 : zipCrc32(e.bytes);
@@ -2783,14 +2778,14 @@
       offset += 2;
       view.setUint16(offset, 0, true);
       offset += 2;
-      view.setUint32(offset, (e.dir ? ((0x10 << 16)) : 0), true);
+      view.setUint32(offset, (e.dir ? (0x10 << 16) : 0), true);
       offset += 4;
       view.setUint32(offset, offsets[i], true);
       offset += 4;
       out.set(nameBytes, offset);
       offset += nameBytes.length;
     }
-    entries.forEach(_cbkc5d_113);
+    entries.forEach(each_e_5);
     centralLen = offset - centralStart;
     view.setUint32(offset, 0x06054b50, true);
     offset += 4;
@@ -2851,10 +2846,10 @@
     if (!file) {
       return Promise.resolve(false);
     }
-    function _cbkc5d_114(resolve) {
+    function fn_resolve_5(resolve) {
       let reader;
       reader = new FileReader();
-      function _cbkc5d_115() {
+      function fn_14() {
         let parsed;
         parsed = cabinetParseDrawer(reader.result);
         if (!parsed) {
@@ -2867,11 +2862,11 @@
         renderDrawer();
         resolve(true);
       }
-      reader.onload = _cbkc5d_115;
-      function _cbkc5d_116() {
+      reader.onload = fn_14;
+      function fn_15() {
         resolve(false);
       }
-      reader.onerror = _cbkc5d_116;
+      reader.onerror = fn_15;
       try {
         reader.readAsText(file);
       } catch (__e47) {
@@ -2881,12 +2876,12 @@
         }
       }
     }
-    return new Promise(_cbkc5d_114);
+    return new Promise(fn_resolve_5);
   }
-  function _cbkc5d_117() {
+  function fn_16() {
     return cabinetSerializeDrawer();
   }
-  function _cbkc5d_118(text) {
+  function fn_text(text) {
     let parsed, d;
     parsed = cabinetParseDrawer(text);
     if (!parsed) {
@@ -2899,7 +2894,7 @@
     saveDrawer();
     renderDrawer();
   }
-  window.radiiFileFormat = {ext: ".kc", mime: "text/yaml", make: _cbkc5d_117, load: _cbkc5d_118};
+  window.radiiFileFormat = {ext: ".kc", mime: "text/yaml", make: fn_16, load: fn_text};
   function cabinetNewDrawer() {
     let d;
     d = {id: uid(), name: ("Drawer " + ((drawers.length + 1))), files: [], folders: []};
@@ -2924,10 +2919,10 @@
     renderDrawer();
   }
   function cabinetSwitchDrawer(id) {
-    function _cbkc5d_119(d) {
+    function any_d_2(d) {
       return d.id === id;
     }
-    if (!drawers.some(_cbkc5d_119)) {
+    if (!drawers.some(any_d_2)) {
       return false;
     }
     activeDrawerId = id;
@@ -2944,10 +2939,10 @@
       cabinetFreshDrawer();
       return true;
     }
-    function _cbkc5d_120(d) {
+    function keep_d(d) {
       return d.id !== id;
     }
-    drawers = drawers.filter(_cbkc5d_120);
+    drawers = drawers.filter(keep_d);
     if (activeDrawerId === id) {
       activeDrawerId = drawers[0].id;
     }
@@ -2975,7 +2970,7 @@
     previewClass = "file-preview";
     kind = radiiFileKind(f.name);
     if (isImageFile(f.type, f.name) && f.dataUrl) {
-      previewContent = (("<img src=\"" + f.dataUrl)) + "\" alt=\"\">";
+      previewContent = ("<img src=\"" + f.dataUrl) + "\" alt=\"\">";
     } else if (isAudioFile(f.type, f.name)) {
       previewContent = ICON_MUSIC;
       previewClass = "file-preview audio-preview";
@@ -3005,21 +3000,21 @@
     branchCodes = branchCodeSet();
     mergeNames = mergeNameSet();
     inMerge = fileLivesInMerge(f.id);
-    function _cbkc5d_121(t) {
+    function map_t_2(t) {
       let branchCls;
-      branchCls = ((mergeNames[t] || inMerge)) ? " merge-tag" : ((branchCodes[t] ? " branch-tag" : ""));
-      return (((((((((("<span class=\"tag-chip" + branchCls)) + "\" data-tag=\"")) + escHtml(t))) + "\">")) + escHtml(t))) + "<span class=\"tag-close\">×</span></span>";
+      branchCls = (mergeNames[t] || inMerge) ? " merge-tag" : ((branchCodes[t] ? " branch-tag" : ""));
+      return ((((("<span class=\"tag-chip" + branchCls) + "\" data-tag=\"") + escHtml(t)) + "\">") + escHtml(t)) + "<span class=\"tag-close\">×</span></span>";
     }
-    tagChips = tags.map(_cbkc5d_121).join(" ");
+    tagChips = tags.map(map_t_2).join(" ");
     linkedBy = findLinkingFolders(f.id);
-    function _cbkc5d_122(c) {
+    function map_c(c) {
       let linkerCls;
-      linkerCls = ((c.kind === "linker")) ? " linker-tag" : "";
-      return (((((((((((((("<span class=\"linked-tag" + linkerCls)) + "\" title=\"Linked in ")) + ((((c.kind === "linker")) ? "Linker" : "Connector")))) + ": ")) + escHtml(c.name))) + "\">⇄ ")) + escHtml(c.name))) + "</span>";
+      linkerCls = (c.kind === "linker") ? " linker-tag" : "";
+      return ((((((("<span class=\"linked-tag" + linkerCls) + "\" title=\"Linked in ") + (((c.kind === "linker") ? "Linker" : "Connector"))) + ": ") + escHtml(c.name)) + "\">⇄ ") + escHtml(c.name)) + "</span>";
     }
-    linkedChips = linkedBy.map(_cbkc5d_122).join(" ");
-    tagDisplay = ((((tags.length > 0)) ? ((tagChips + " ")) : "")) + linkedChips;
-    return (((((((((((((((((((((((((((((((((((((((((((((((((((((((("<div class=\"" + previewClass)) + "\" data-preview=\"")) + escHtml(f.id))) + "\">")) + previewContent)) + "</div>")) + "<div class=\"file-tags\">")) + tagDisplay)) + "<button type=\"button\" class=\"add-tag-btn\" data-add-tag=\"")) + escHtml(f.id))) + "\">+ Tag</button></div>")) + "<div class=\"file-meta\"><div class=\"file-name\" data-rename-file=\"")) + escHtml(f.id))) + "\" title=\"")) + escHtml(f.name))) + " (double-click to rename!)\">")) + escHtml(f.name))) + "</div>")) + "<div class=\"file-sub\">")) + escHtml(fileExt(f.name)))) + " · ")) + escHtml(fmtSize(f.size)))) + "</div></div>")) + "<div class=\"file-actions\"><button type=\"button\" data-download=\"")) + escHtml(f.id))) + "\">Download</button>")) + "<button type=\"button\" class=\"danger\" data-remove=\"")) + escHtml(f.id))) + "\">Delete</button></div>";
+    linkedChips = linkedBy.map(map_c).join(" ");
+    tagDisplay = (((tags.length > 0) ? (tagChips + " ") : "")) + linkedChips;
+    return (((((((((((((((((((((((((((("<div class=\"" + previewClass) + "\" data-preview=\"") + escHtml(f.id)) + "\">") + previewContent) + "</div>") + "<div class=\"file-tags\">") + tagDisplay) + "<button type=\"button\" class=\"add-tag-btn\" data-add-tag=\"") + escHtml(f.id)) + "\">+ Tag</button></div>") + "<div class=\"file-meta\"><div class=\"file-name\" data-rename-file=\"") + escHtml(f.id)) + "\" title=\"") + escHtml(f.name)) + " (double-click to rename!)\">") + escHtml(f.name)) + "</div>") + "<div class=\"file-sub\">") + escHtml(fileExt(f.name))) + " · ") + escHtml(fmtSize(f.size))) + "</div></div>") + "<div class=\"file-actions\"><button type=\"button\" data-download=\"") + escHtml(f.id)) + "\">Download</button>") + "<button type=\"button\" class=\"danger\" data-remove=\"") + escHtml(f.id)) + "\">Delete</button></div>";
   }
   function renderDrawer() {
     let grid, empty, title, sub, total, foot, nameInput, tagFilter, breadcrumb, currentFolder, allTags, filesToShow, foldersToShow, totalItems, shownFiles, shownFolders;
@@ -3039,58 +3034,58 @@
     function collectTags(folder) {
       let tags;
       tags = new Set();
-      function _cbkc5d_123(f) {
-        function _cbkc5d_124(t) {
+      function each_f_7(f) {
+        function each_t_2(t) {
           tags.add(t);
         }
-        ((f.tags || [])).forEach(_cbkc5d_124);
+        ((f.tags || [])).forEach(each_t_2);
       }
-      ((folder.files || [])).forEach(_cbkc5d_123);
-      function _cbkc5d_125(f) {
-        function _cbkc5d_126(t) {
+      ((folder.files || [])).forEach(each_f_7);
+      function each_f_8(f) {
+        function each_t_3(t) {
           tags.add(t);
         }
-        ((f.tags || [])).forEach(_cbkc5d_126);
-        function _cbkc5d_127(l) {
+        ((f.tags || [])).forEach(each_t_3);
+        function each_l_3(l) {
           if (l.fileId) {
             const target = findFileRecursive(D(), l.fileId);
             if (target) {
-              function _cbkc5d_128(t) {
+              function each_t_4(t) {
                 tags.add(t);
               }
-              ((target.tags || [])).forEach(_cbkc5d_128);
+              ((target.tags || [])).forEach(each_t_4);
             }
           } else if (l.folderId) {
             const linked = findFolderById(D(), l.folderId);
             if (linked) {
-              function _cbkc5d_129(t) {
+              function each_t_5(t) {
                 tags.add(t);
               }
-              ((linked.tags || [])).forEach(_cbkc5d_129);
+              ((linked.tags || [])).forEach(each_t_5);
             }
           }
         }
-        ((f.links || [])).forEach(_cbkc5d_127);
-        function _cbkc5d_130(t) {
+        ((f.links || [])).forEach(each_l_3);
+        function each_t_6(t) {
           tags.add(t);
         }
-        collectTags(f).forEach(_cbkc5d_130);
+        collectTags(f).forEach(each_t_6);
       }
-      ((folder.folders || [])).forEach(_cbkc5d_125);
+      ((folder.folders || [])).forEach(each_f_8);
       return tags;
     }
     allTags = collectTags(D());
     if (tagFilter) {
       const currentValue = tagFilter.value;
       tagFilter.innerHTML = "<option value=\"\">All Files</option>";
-      function _cbkc5d_131(tag) {
+      function each_tag(tag) {
         let opt;
         opt = document.createElement("option");
         opt.value = tag;
         opt.textContent = tag;
         tagFilter.appendChild(opt);
       }
-      Array.from(allTags).sort().forEach(_cbkc5d_131);
+      Array.from(allTags).sort().forEach(each_tag);
       tagFilter.value = allTags.has(currentValue) ? currentValue : "";
       currentTagFilter = tagFilter.value;
     }
@@ -3101,7 +3096,7 @@
       root.textContent = D().name;
       root.setAttribute("data-path", "");
       breadcrumb.appendChild(root);
-      function _cbkc5d_132(folderId, index) {
+      function each_folderId(folderId, index) {
         let folder;
         folder = findFolder(currentFolderPath.slice(0, (index + 1)));
         if (folder) {
@@ -3116,27 +3111,27 @@
           breadcrumb.appendChild(item);
         }
       }
-      currentFolderPath.forEach(_cbkc5d_132);
+      currentFolderPath.forEach(each_folderId);
     }
     filesToShow = currentFolder.files || [];
     foldersToShow = currentFolder.folders || [];
     if (currentTagFilter) {
-      function _cbkc5d_133(f) {
+      function keep_f_9(f) {
         return ((f.tags || [])).includes(currentTagFilter);
       }
-      filesToShow = filesToShow.filter(_cbkc5d_133);
-      function _cbkc5d_134(f) {
+      filesToShow = filesToShow.filter(keep_f_9);
+      function keep_f_10(f) {
         if (((f.tags || [])).includes(currentTagFilter)) {
           return true;
         }
         function folderHasTag(folder) {
-          function _cbkc5d_135(ff) {
+          function any_ff(ff) {
             return ((ff.tags || [])).includes(currentTagFilter);
           }
-          if (((folder.files || [])).some(_cbkc5d_135)) {
+          if (((folder.files || [])).some(any_ff)) {
             return true;
           }
-          function _cbkc5d_136(l) {
+          function any_l_5(l) {
             if (l.fileId) {
               const target = findFileRecursive(D(), l.fileId);
               return target && ((target.tags || [])).includes(currentTagFilter);
@@ -3147,23 +3142,23 @@
             }
             return false;
           }
-          if (((folder.links || [])).some(_cbkc5d_136)) {
+          if (((folder.links || [])).some(any_l_5)) {
             return true;
           }
-          function _cbkc5d_137(ff) {
+          function any_ff_2(ff) {
             return folderHasTag(ff);
           }
-          return ((folder.folders || [])).some(_cbkc5d_137);
+          return ((folder.folders || [])).some(any_ff_2);
         }
         return folderHasTag(f);
       }
-      foldersToShow = foldersToShow.filter(_cbkc5d_134);
+      foldersToShow = foldersToShow.filter(keep_f_10);
     }
     grid.innerHTML = "";
-    function _cbkc5d_138(f) {
+    function each_f_9(f) {
       let card;
       card = document.createElement("div");
-      card.className = (((((((((((((("folder-card" + ((((f.kind === "node")) ? " node-card" : "")))) + ((((f.kind === "connector")) ? " connector-card" : "")))) + ((((f.kind === "linker")) ? " linker-card" : "")))) + ((((f.kind === "log")) ? " log-card" : "")))) + ((((f.kind === "branch")) ? " branch-card" : "")))) + ((((f.kind === "merge")) ? " merge-card" : "")))) + ((((((f.kind === "node")) && ((f.powered === false)))) ? " node-off" : "")))) + ((((((((cabinetPickInsideId && ((f.id === cabinetPickInsideId)))) || ((cabinetPickLinkId && ((f.id === cabinetPickLinkId)))))) || ((cabinetPickMergeId && ((f.id === cabinetPickMergeId)))))) ? " pick-armed" : ""));
+      card.className = ((((((("folder-card" + (((f.kind === "node") ? " node-card" : ""))) + (((f.kind === "connector") ? " connector-card" : ""))) + (((f.kind === "linker") ? " linker-card" : ""))) + (((f.kind === "log") ? " log-card" : ""))) + (((f.kind === "branch") ? " branch-card" : ""))) + (((f.kind === "merge") ? " merge-card" : ""))) + ((((f.kind === "node") && (f.powered === false)) ? " node-off" : ""))) + (((((cabinetPickInsideId && (f.id === cabinetPickInsideId)) || (cabinetPickLinkId && (f.id === cabinetPickLinkId))) || (cabinetPickMergeId && (f.id === cabinetPickMergeId))) ? " pick-armed" : ""));
       card.setAttribute("draggable", "true");
       card.setAttribute("data-folder-card", f.id);
       if (f.kind === "node") {
@@ -3175,8 +3170,8 @@
       card.innerHTML = folderCardHTML(f);
       grid.appendChild(card);
     }
-    foldersToShow.forEach(_cbkc5d_138);
-    function _cbkc5d_139(f) {
+    foldersToShow.forEach(each_f_9);
+    function each_f_10(f) {
       let card;
       card = document.createElement("div");
       card.className = "file-card";
@@ -3185,12 +3180,12 @@
       card.innerHTML = cardHTML(f);
       grid.appendChild(card);
     }
-    filesToShow.forEach(_cbkc5d_139);
+    filesToShow.forEach(each_f_10);
     totalItems = countItems(D());
     shownFiles = filesToShow.length;
     shownFolders = foldersToShow.length;
     if (empty) {
-      empty.hidden = ((filesToShow.length + foldersToShow.length)) > 0;
+      empty.hidden = (filesToShow.length + foldersToShow.length) > 0;
     }
     if (title) {
       title.textContent = currentFolder.name || D().name;
@@ -3198,15 +3193,15 @@
     if (sub) {
       if (currentFolderPath.length > 0) {
         if (currentTagFilter) {
-          sub.textContent = ((((((((((((((((shownFolders + " folder")) + ((((shownFolders !== 1)) ? "s" : "")))) + ", ")) + shownFiles)) + " file")) + ((((shownFiles !== 1)) ? "s" : "")))) + " in \"")) + currentFolder.name)) + "\"";
+          sub.textContent = ((((((((shownFolders + " folder") + (((shownFolders !== 1) ? "s" : ""))) + ", ") + shownFiles) + " file") + (((shownFiles !== 1) ? "s" : ""))) + " in \"") + currentFolder.name) + "\"";
         } else {
-          sub.textContent = ((((((((((((((((shownFolders + " folder")) + ((((shownFolders !== 1)) ? "s" : "")))) + ", ")) + shownFiles)) + " file")) + ((((shownFiles !== 1)) ? "s" : "")))) + " in \"")) + currentFolder.name)) + "\"";
+          sub.textContent = ((((((((shownFolders + " folder") + (((shownFolders !== 1) ? "s" : ""))) + ", ") + shownFiles) + " file") + (((shownFiles !== 1) ? "s" : ""))) + " in \"") + currentFolder.name) + "\"";
         }
       } else {
         if (currentTagFilter) {
-          sub.textContent = ((((((((((((shownFiles + " file")) + ((((shownFiles === 1)) ? "" : "s")))) + " tagged \"")) + currentTagFilter)) + "\" — ")) + totalItems)) + " items total";
+          sub.textContent = ((((((shownFiles + " file") + (((shownFiles === 1) ? "" : "s"))) + " tagged \"") + currentTagFilter) + "\" — ") + totalItems) + " items total";
         } else {
-          sub.textContent = ((((totalItems + " item")) + ((((totalItems === 1)) ? "" : "s")))) + " in this drawer — drop more here or press Upload Files!";
+          sub.textContent = ((totalItems + " item") + (((totalItems === 1) ? "" : "s"))) + " in this drawer — drop more here or press Upload Files!";
         }
       }
     }
@@ -3214,9 +3209,9 @@
       total.textContent = fmtSize(totalBytes());
     }
     if (foot) {
-      foot.textContent = totalItems + ((((totalItems === 1)) ? " item" : " items"));
+      foot.textContent = totalItems + (((totalItems === 1) ? " item" : " items"));
     }
-    if (((nameInput && ((document.activeElement !== nameInput)))) && ((nameInput.value !== D().name))) {
+    if ((nameInput && (document.activeElement !== nameInput)) && (nameInput.value !== D().name)) {
       nameInput.value = D().name;
     }
     renderDrawerList();
@@ -3224,19 +3219,19 @@
   function countFiles(folder) {
     let count;
     count = ((folder.files || [])).length;
-    function _cbkc5d_140(f) {
+    function each_f_11(f) {
       count += countFiles(f);
     }
-    ((folder.folders || [])).forEach(_cbkc5d_140);
+    ((folder.folders || [])).forEach(each_f_11);
     return count;
   }
   function countItems(folder) {
     let count;
     count = ((folder.files || [])).length + ((folder.folders || [])).length;
-    function _cbkc5d_141(f) {
+    function each_f_12(f) {
       count += countItems(f);
     }
-    ((folder.folders || [])).forEach(_cbkc5d_141);
+    ((folder.folders || [])).forEach(each_f_12);
     return count;
   }
   ICON_FOLDER = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 16 16\"><path d=\"M0 0h16v16H0z\" fill=\"none\" /><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M.5 4.5a3 3 0 0 1 3-3h1.257a3 3 0 0 1 2.122.879L7.5 3h5a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3zm4.25 2a.75.75 0 0 0 0 1.5h6.5a.75.75 0 0 0 0-1.5z\" clip-rule=\"evenodd\" /></svg>";
@@ -3258,55 +3253,55 @@
     branchCodes = branchCodeSet();
     mergeNames = mergeNameSet();
     inMerge = folderLivesInMerge(f.id);
-    function _cbkc5d_142(t) {
+    function map_t_3(t) {
       let branchCls;
-      branchCls = ((mergeNames[t] || inMerge)) ? " merge-tag" : ((branchCodes[t] ? " branch-tag" : ""));
-      return (((((((((("<span class=\"tag-chip" + branchCls)) + "\" data-tag=\"")) + escHtml(t))) + "\">")) + escHtml(t))) + "<span class=\"tag-close\">×</span></span>";
+      branchCls = (mergeNames[t] || inMerge) ? " merge-tag" : ((branchCodes[t] ? " branch-tag" : ""));
+      return ((((("<span class=\"tag-chip" + branchCls) + "\" data-tag=\"") + escHtml(t)) + "\">") + escHtml(t)) + "<span class=\"tag-close\">×</span></span>";
     }
-    tagChips = tags.map(_cbkc5d_142).join(" ");
-    tagDisplay = ((tags.length > 0)) ? ((tagChips + " ")) : "";
+    tagChips = tags.map(map_t_3).join(" ");
+    tagDisplay = (tags.length > 0) ? (tagChips + " ") : "";
     linkedByFolders = findFoldersLinkingFolder(f.id);
-    function _cbkc5d_143(c) {
-      return (((((("<span class=\"linked-tag\" title=\"Linked in Connector: " + escHtml(c.name))) + "\">⇄ ")) + escHtml(c.name))) + "</span>";
+    function map_c_2(c) {
+      return ((("<span class=\"linked-tag\" title=\"Linked in Connector: " + escHtml(c.name)) + "\">⇄ ") + escHtml(c.name)) + "</span>";
     }
-    linkedFolderChips = linkedByFolders.map(_cbkc5d_143).join(" ");
-    folderTagDisplay = tagDisplay + ((linkedFolderChips ? ((linkedFolderChips + " ")) : ""));
+    linkedFolderChips = linkedByFolders.map(map_c_2).join(" ");
+    folderTagDisplay = tagDisplay + ((linkedFolderChips ? (linkedFolderChips + " ") : ""));
     fileCount = countItems(f);
     icon = isNode ? ICON_NODE : ((isConnector ? ICON_CONNECTOR : ((isLinker ? ICON_LINKER : ((isLog ? ICON_LOG : ((isBranch ? ICON_BRANCH : ((isMerge ? ICON_MERGE : ICON_FOLDER))))))))));
-    previewClass = (((((((((("file-preview" + ((isNode ? " node-preview" : "")))) + ((isConnector ? " connector-preview" : "")))) + ((isLinker ? " linker-preview" : "")))) + ((isLog ? " log-preview" : "")))) + ((isBranch ? " branch-preview" : "")))) + ((isMerge ? " merge-preview" : ""));
-    badge = isNode ? "<span class=\"node-badge\">NODE</span>" : ((isConnector ? "<span class=\"connector-badge\">CONNECTOR</span>" : ((isLinker ? "<span class=\"linker-badge\">LINKER</span>" : ((isLog ? "<span class=\"log-badge\">LOG</span>" : ((isBranch ? (((("<span class=\"branch-badge\">" + escHtml((f.code || "BRANCH")))) + "</span>")) : ((isMerge ? "<span class=\"merge-badge\">MERGE</span>" : ""))))))))));
-    note = ((isNode && f.note)) ? (((((((("<div class=\"node-note\" title=\"" + escHtml(f.note))) + "\">")) + renderKeydownNote(f.note))) + "</div>")) : "";
-    powerLabel = isNode ? ((((f.powered === false)) ? "Power On" : "Power Off")) : "";
+    previewClass = ((((("file-preview" + ((isNode ? " node-preview" : ""))) + ((isConnector ? " connector-preview" : ""))) + ((isLinker ? " linker-preview" : ""))) + ((isLog ? " log-preview" : ""))) + ((isBranch ? " branch-preview" : ""))) + ((isMerge ? " merge-preview" : ""));
+    badge = isNode ? "<span class=\"node-badge\">NODE</span>" : ((isConnector ? "<span class=\"connector-badge\">CONNECTOR</span>" : ((isLinker ? "<span class=\"linker-badge\">LINKER</span>" : ((isLog ? "<span class=\"log-badge\">LOG</span>" : ((isBranch ? (("<span class=\"branch-badge\">" + escHtml((f.code || "BRANCH"))) + "</span>") : ((isMerge ? "<span class=\"merge-badge\">MERGE</span>" : ""))))))))));
+    note = (isNode && f.note) ? (((("<div class=\"node-note\" title=\"" + escHtml(f.note)) + "\">") + renderKeydownNote(f.note)) + "</div>") : "";
+    powerLabel = isNode ? (((f.powered === false) ? "Power On" : "Power Off")) : "";
     detailOpen = openDetailIds[f.id] ? true : false;
     detailArrow = detailOpen ? "▴" : "▾";
-    nodeExtra = isNode ? (((((((((((((((((((((((((((((((((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle node-toggle\" data-detail-toggle=\"" + escHtml(f.id))) + "\">Node actions ")) + detailArrow)) + "</button></div>")) + "<div class=\"folder-detail")) + ((detailOpen ? " open" : "")))) + "\"><div class=\"node-btn-grid\">")) + "<button type=\"button\" data-node-note=\"")) + escHtml(f.id))) + "\">Note</button>")) + "<button type=\"button\" data-node-duplicate=\"")) + escHtml(f.id))) + "\">Clone</button>")) + "<button type=\"button\" data-node-export=\"")) + escHtml(f.id))) + "\">Export</button>")) + "<button type=\"button\" data-node-power=\"")) + escHtml(f.id))) + "\">")) + powerLabel)) + "</button>")) + "</div></div>")) : "";
+    nodeExtra = isNode ? (((((((((((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle node-toggle\" data-detail-toggle=\"" + escHtml(f.id)) + "\">Node actions ") + detailArrow) + "</button></div>") + "<div class=\"folder-detail") + ((detailOpen ? " open" : ""))) + "\"><div class=\"node-btn-grid\">") + "<button type=\"button\" data-node-note=\"") + escHtml(f.id)) + "\">Note</button>") + "<button type=\"button\" data-node-duplicate=\"") + escHtml(f.id)) + "\">Clone</button>") + "<button type=\"button\" data-node-export=\"") + escHtml(f.id)) + "\">Export</button>") + "<button type=\"button\" data-node-power=\"") + escHtml(f.id)) + "\">") + powerLabel) + "</button>") + "</div></div>") : "";
     connectorExtra = "";
     if (isConnector || isLinker) {
       const links = f.links || [];
-      function _cbkc5d_144(l) {
+      function map_l_4(l) {
         let target, insideBtn;
         if (l.folderId) {
           const linked = findFolderById(D(), l.folderId);
           if (!linked) {
-            return (((((((("<div class=\"link-row link-broken\"><div class=\"link-top\"><span class=\"link-name\" title=\"Linked folder is missing!\">Missing folder</span></div>" + "<div class=\"link-btns\"><button type=\"button\" class=\"link-btn\" data-link-unlink=\"")) + escHtml(f.id))) + ":")) + escHtml(l.id))) + "\">Unlink</button></div></div>";
+            return (((("<div class=\"link-row link-broken\"><div class=\"link-top\"><span class=\"link-name\" title=\"Linked folder is missing!\">Missing folder</span></div>" + "<div class=\"link-btns\"><button type=\"button\" class=\"link-btn\" data-link-unlink=\"") + escHtml(f.id)) + ":") + escHtml(l.id)) + "\">Unlink</button></div></div>";
           }
-          return (((((((((((((((((((((((((((((((((((("<div class=\"link-row\"><div class=\"link-top\"><span class=\"link-name\" data-link-open-folder=\"" + escHtml(f.id))) + ":")) + escHtml(l.id))) + "\" title=\"")) + escHtml(linked.name))) + " (click to open!)\">")) + escHtml(linked.name))) + "</span>")) + "<span class=\"link-sub\">Folder · ")) + countItems(linked))) + " item")) + ((((countItems(linked) !== 1)) ? "s" : "")))) + "</span></div>")) + "<div class=\"link-btns\">")) + "<button type=\"button\" class=\"link-btn\" data-link-unlink=\"")) + escHtml(f.id))) + ":")) + escHtml(l.id))) + "\">Unlink</button></div></div>";
+          return (((((((((((((((((("<div class=\"link-row\"><div class=\"link-top\"><span class=\"link-name\" data-link-open-folder=\"" + escHtml(f.id)) + ":") + escHtml(l.id)) + "\" title=\"") + escHtml(linked.name)) + " (click to open!)\">") + escHtml(linked.name)) + "</span>") + "<span class=\"link-sub\">Folder · ") + countItems(linked)) + " item") + (((countItems(linked) !== 1) ? "s" : ""))) + "</span></div>") + "<div class=\"link-btns\">") + "<button type=\"button\" class=\"link-btn\" data-link-unlink=\"") + escHtml(f.id)) + ":") + escHtml(l.id)) + "\">Unlink</button></div></div>";
         }
         target = findFileRecursive(D(), l.fileId);
         if (!target) {
-          return (((((((("<div class=\"link-row link-broken\"><div class=\"link-top\"><span class=\"link-name\" title=\"Linked file is missing!\">Missing file</span></div>" + "<div class=\"link-btns\"><button type=\"button\" class=\"link-btn\" data-link-unlink=\"")) + escHtml(f.id))) + ":")) + escHtml(l.id))) + "\">Unlink</button></div></div>";
+          return (((("<div class=\"link-row link-broken\"><div class=\"link-top\"><span class=\"link-name\" title=\"Linked file is missing!\">Missing file</span></div>" + "<div class=\"link-btns\"><button type=\"button\" class=\"link-btn\" data-link-unlink=\"") + escHtml(f.id)) + ":") + escHtml(l.id)) + "\">Unlink</button></div></div>";
         }
-        insideBtn = isLinker ? "" : (((((((("<button type=\"button\" class=\"link-btn\" data-link-inside=\"" + escHtml(f.id))) + ":")) + escHtml(l.id))) + "\" title=\"Move the real file inside!\">Move</button>"));
-        return (((((((((((((((((((((((((((((((((((((("<div class=\"link-row\"><div class=\"link-top\"><span class=\"link-name\" data-link-open=\"" + escHtml(f.id))) + ":")) + escHtml(l.id))) + "\" title=\"")) + escHtml(target.name))) + " (click to open!)\">")) + escHtml(target.name))) + "</span>")) + "<span class=\"link-sub\">")) + escHtml(fileExt(target.name)))) + " · ")) + escHtml(fmtSize(target.size)))) + "</span></div>")) + "<div class=\"link-btns\">")) + insideBtn)) + "<button type=\"button\" class=\"link-btn\" data-link-unlink=\"")) + escHtml(f.id))) + ":")) + escHtml(l.id))) + "\">Unlink</button></div></div>";
+        insideBtn = isLinker ? "" : (((("<button type=\"button\" class=\"link-btn\" data-link-inside=\"" + escHtml(f.id)) + ":") + escHtml(l.id)) + "\" title=\"Move the real file inside!\">Move</button>");
+        return ((((((((((((((((((("<div class=\"link-row\"><div class=\"link-top\"><span class=\"link-name\" data-link-open=\"" + escHtml(f.id)) + ":") + escHtml(l.id)) + "\" title=\"") + escHtml(target.name)) + " (click to open!)\">") + escHtml(target.name)) + "</span>") + "<span class=\"link-sub\">") + escHtml(fileExt(target.name))) + " · ") + escHtml(fmtSize(target.size))) + "</span></div>") + "<div class=\"link-btns\">") + insideBtn) + "<button type=\"button\" class=\"link-btn\" data-link-unlink=\"") + escHtml(f.id)) + ":") + escHtml(l.id)) + "\">Unlink</button></div></div>";
       }
-      const linkRows = links.map(_cbkc5d_144).join("");
-      const moveBtn = isLinker ? "" : (((("<button type=\"button\" data-connector-pick=\"" + escHtml(f.id))) + "\" title=\"Pick an existing file to move inside!\">Move</button>"));
-      connectorExtra = (((((((((((((((((((((((((((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle " + ((isLinker ? "linker-toggle" : "connector-toggle")))) + "\" data-detail-toggle=\"")) + escHtml(f.id))) + "\" title=\"Linked files live here!\">Links (")) + links.length)) + ") ")) + detailArrow)) + "</button></div>")) + "<div class=\"folder-detail")) + ((detailOpen ? " open" : "")))) + "\"><div class=\"connector-link-list\">")) + ((linkRows || "<div class=\"connector-empty\">No links yet! Use “Link” below to connect one!</div>")))) + "</div>")) + "<div class=\"connector-detail-btns\"><button type=\"button\" data-connector-add=\"")) + escHtml(f.id))) + "\" title=\"Upload files!\">Add…</button>")) + moveBtn)) + "<button type=\"button\" data-connector-link=\"")) + escHtml(f.id))) + "\" title=\"Pick an existing file to link without moving!\">Link</button></div></div>";
+      const linkRows = links.map(map_l_4).join("");
+      const moveBtn = isLinker ? "" : (("<button type=\"button\" data-connector-pick=\"" + escHtml(f.id)) + "\" title=\"Pick an existing file to move inside!\">Move</button>");
+      connectorExtra = ((((((((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle " + ((isLinker ? "linker-toggle" : "connector-toggle"))) + "\" data-detail-toggle=\"") + escHtml(f.id)) + "\" title=\"Linked files live here!\">Links (") + links.length) + ") ") + detailArrow) + "</button></div>") + "<div class=\"folder-detail") + ((detailOpen ? " open" : ""))) + "\"><div class=\"connector-link-list\">") + ((linkRows || "<div class=\"connector-empty\">No links yet! Use “Link” below to connect one!</div>"))) + "</div>") + "<div class=\"connector-detail-btns\"><button type=\"button\" data-connector-add=\"") + escHtml(f.id)) + "\" title=\"Upload files!\">Add…</button>") + moveBtn) + "<button type=\"button\" data-connector-link=\"") + escHtml(f.id)) + "\" title=\"Pick an existing file to link without moving!\">Link</button></div></div>";
     }
     logExtra = "";
     if (isLog) {
       const entries = f.entries || [];
-      function _cbkc5d_145(en) {
+      function map_en_2(en) {
         let stamp;
         stamp = "";
         try {
@@ -3317,10 +3312,10 @@
             stamp = "";
           }
         }
-        return (((((((((((((((((((((("<div class=\"log-row\"><div class=\"log-top\"><span class=\"log-text\" title=\"" + escHtml(en.text))) + "\">")) + renderKeydownNote(en.text))) + "</span>")) + "<button type=\"button\" class=\"log-del\" data-log-del=\"")) + escHtml(f.id))) + ":")) + escHtml(en.id))) + "\" title=\"Delete entry!\">×</button></div>")) + "<div class=\"log-stamp\">")) + escHtml(stamp))) + "</div></div>";
+        return ((((((((((("<div class=\"log-row\"><div class=\"log-top\"><span class=\"log-text\" title=\"" + escHtml(en.text)) + "\">") + renderKeydownNote(en.text)) + "</span>") + "<button type=\"button\" class=\"log-del\" data-log-del=\"") + escHtml(f.id)) + ":") + escHtml(en.id)) + "\" title=\"Delete entry!\">×</button></div>") + "<div class=\"log-stamp\">") + escHtml(stamp)) + "</div></div>";
       }
-      const entryRows = entries.map(_cbkc5d_145).join("");
-      logExtra = (((((((((((((((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle log-toggle\" data-detail-toggle=\"" + escHtml(f.id))) + "\" title=\"Timestamped log entries live here!\">Log (")) + entries.length)) + ") ")) + detailArrow)) + "</button></div>")) + "<div class=\"folder-detail")) + ((detailOpen ? " open" : "")))) + "\"><div class=\"log-list\">")) + ((entryRows || "<div class=\"log-empty\">No entries yet! Log one below!</div>")))) + "</div>")) + "<div class=\"log-add-row\"><button type=\"button\" data-log-add=\"")) + escHtml(f.id))) + "\" title=\"Append a timestamped entry!\">Log entry…</button></div></div>";
+      const entryRows = entries.map(map_en_2).join("");
+      logExtra = ((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle log-toggle\" data-detail-toggle=\"" + escHtml(f.id)) + "\" title=\"Timestamped log entries live here!\">Log (") + entries.length) + ") ") + detailArrow) + "</button></div>") + "<div class=\"folder-detail") + ((detailOpen ? " open" : ""))) + "\"><div class=\"log-list\">") + ((entryRows || "<div class=\"log-empty\">No entries yet! Log one below!</div>"))) + "</div>") + "<div class=\"log-add-row\"><button type=\"button\" data-log-add=\"") + escHtml(f.id)) + "\" title=\"Append a timestamped entry!\">Log entry…</button></div></div>";
     }
     branchExtra = "";
     if (isBranch) {
@@ -3328,25 +3323,25 @@
       const cr = rgb ? rgb.r : 59;
       const cg = rgb ? rgb.g : 255;
       const cb = rgb ? rgb.b : 65;
-      branchExtra = (((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle branch-toggle\" data-detail-toggle=\"" + escHtml(f.id))) + "\" title=\"Branch superpowers live here!\">Branch ")) + escHtml((f.code || "????")))) + " ")) + detailArrow)) + "</button></div>")) + "<div class=\"folder-detail")) + ((detailOpen ? " open" : "")))) + "\"><div class=\"node-btn-grid\">")) + "<button type=\"button\" data-branch-clone=\"")) + escHtml(f.id))) + "\" title=\"Clone this Branch (stamps your code as a tag)!\">Clone</button>")) + "<button type=\"button\" data-branch-export=\"")) + escHtml(f.id))) + "\" title=\"Export this Branch as .kc!\">Export</button>")) + "</div><div class=\"branch-color-row\"><button type=\"button\" data-branch-color=\"")) + escHtml(f.id))) + "\" title=\"Pick a custom preview color!\">Color…</button></div>")) + "<div class=\"branch-color-menu\" data-branch-panel=\"")) + escHtml(f.id))) + "\" hidden>")) + "<div class=\"branch-color-row\"><span>R</span><input type=\"range\" min=\"0\" max=\"255\" value=\"")) + cr)) + "\" data-branch-r=\"")) + escHtml(f.id))) + "\"><b data-branch-rv=\"")) + escHtml(f.id))) + "\">")) + cr)) + "</b></div>")) + "<div class=\"branch-color-row\"><span>G</span><input type=\"range\" min=\"0\" max=\"255\" value=\"")) + cg)) + "\" data-branch-g=\"")) + escHtml(f.id))) + "\"><b data-branch-gv=\"")) + escHtml(f.id))) + "\">")) + cg)) + "</b></div>")) + "<div class=\"branch-color-row\"><span>B</span><input type=\"range\" min=\"0\" max=\"255\" value=\"")) + cb)) + "\" data-branch-b=\"")) + escHtml(f.id))) + "\"><b data-branch-bv=\"")) + escHtml(f.id))) + "\">")) + cb)) + "</b></div>")) + "<div class=\"branch-color-row\"><span class=\"branch-swatch\" data-branch-swatch=\"")) + escHtml(f.id))) + "\"></span><span class=\"branch-hex\" data-branch-hex=\"")) + escHtml(f.id))) + "\">")) + escHtml(rgbToHex(cr, cg, cb)))) + "</span></div>")) + "<div class=\"branch-color-row\"><button type=\"button\" data-branch-save=\"")) + escHtml(f.id))) + "\">Save</button>")) + "<button type=\"button\" data-branch-reset=\"")) + escHtml(f.id))) + "\" title=\"Back to default green!\">Reset</button></div>")) + "</div></div>";
+      branchExtra = ((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle branch-toggle\" data-detail-toggle=\"" + escHtml(f.id)) + "\" title=\"Branch superpowers live here!\">Branch ") + escHtml((f.code || "????"))) + " ") + detailArrow) + "</button></div>") + "<div class=\"folder-detail") + ((detailOpen ? " open" : ""))) + "\"><div class=\"node-btn-grid\">") + "<button type=\"button\" data-branch-clone=\"") + escHtml(f.id)) + "\" title=\"Clone this Branch (stamps your code as a tag)!\">Clone</button>") + "<button type=\"button\" data-branch-export=\"") + escHtml(f.id)) + "\" title=\"Export this Branch as .kc!\">Export</button>") + "</div><div class=\"branch-color-row\"><button type=\"button\" data-branch-color=\"") + escHtml(f.id)) + "\" title=\"Pick a custom preview color!\">Color…</button></div>") + "<div class=\"branch-color-menu\" data-branch-panel=\"") + escHtml(f.id)) + "\" hidden>") + "<div class=\"branch-color-row\"><span>R</span><input type=\"range\" min=\"0\" max=\"255\" value=\"") + cr) + "\" data-branch-r=\"") + escHtml(f.id)) + "\"><b data-branch-rv=\"") + escHtml(f.id)) + "\">") + cr) + "</b></div>") + "<div class=\"branch-color-row\"><span>G</span><input type=\"range\" min=\"0\" max=\"255\" value=\"") + cg) + "\" data-branch-g=\"") + escHtml(f.id)) + "\"><b data-branch-gv=\"") + escHtml(f.id)) + "\">") + cg) + "</b></div>") + "<div class=\"branch-color-row\"><span>B</span><input type=\"range\" min=\"0\" max=\"255\" value=\"") + cb) + "\" data-branch-b=\"") + escHtml(f.id)) + "\"><b data-branch-bv=\"") + escHtml(f.id)) + "\">") + cb) + "</b></div>") + "<div class=\"branch-color-row\"><span class=\"branch-swatch\" data-branch-swatch=\"") + escHtml(f.id)) + "\"></span><span class=\"branch-hex\" data-branch-hex=\"") + escHtml(f.id)) + "\">") + escHtml(rgbToHex(cr, cg, cb))) + "</span></div>") + "<div class=\"branch-color-row\"><button type=\"button\" data-branch-save=\"") + escHtml(f.id)) + "\">Save</button>") + "<button type=\"button\" data-branch-reset=\"") + escHtml(f.id)) + "\" title=\"Back to default green!\">Reset</button></div>") + "</div></div>";
     }
     mergeExtra = "";
     if (isMerge) {
       const notes = f.notes || [];
-      function _cbkc5d_146(n) {
-        return (((((((((((("<div class=\"merge-note-row\"><div class=\"merge-note-from\">from " + escHtml((n.from || "unknown")))) + "</div>")) + "<div class=\"merge-note-text\" title=\"")) + escHtml(n.note))) + "\">")) + renderKeydownNote(n.note))) + "</div></div>";
+      function map_n_3(n) {
+        return (((((("<div class=\"merge-note-row\"><div class=\"merge-note-from\">from " + escHtml((n.from || "unknown"))) + "</div>") + "<div class=\"merge-note-text\" title=\"") + escHtml(n.note)) + "\">") + renderKeydownNote(n.note)) + "</div></div>";
       }
-      const noteRows = notes.map(_cbkc5d_146).join("");
-      mergeExtra = (((((((((((((((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle merge-toggle\" data-detail-toggle=\"" + escHtml(f.id))) + "\" title=\"Absorbed notes live here!\">Merge (")) + notes.length)) + ") ")) + detailArrow)) + "</button></div>")) + "<div class=\"folder-detail")) + ((detailOpen ? " open" : "")))) + "\"><div class=\"merge-note-list\">")) + ((noteRows || "<div class=\"merge-empty\">Nothing absorbed yet! Absorb a Branch or Node below!</div>")))) + "</div>")) + "<div class=\"merge-absorb-row\"><button type=\"button\" data-merge-pick=\"")) + escHtml(f.id))) + "\" title=\"Pick a Branch or Node to absorb!\">Absorb…</button></div></div>";
+      const noteRows = notes.map(map_n_3).join("");
+      mergeExtra = ((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle merge-toggle\" data-detail-toggle=\"" + escHtml(f.id)) + "\" title=\"Absorbed notes live here!\">Merge (") + notes.length) + ") ") + detailArrow) + "</button></div>") + "<div class=\"folder-detail") + ((detailOpen ? " open" : ""))) + "\"><div class=\"merge-note-list\">") + ((noteRows || "<div class=\"merge-empty\">Nothing absorbed yet! Absorb a Branch or Node below!</div>"))) + "</div>") + "<div class=\"merge-absorb-row\"><button type=\"button\" data-merge-pick=\"") + escHtml(f.id)) + "\" title=\"Pick a Branch or Node to absorb!\">Absorb…</button></div></div>";
     }
     previewStyle = "";
     if (isBranch && f.color) {
       const bottom = shadeHex(f.color, 0.72);
       if (bottom) {
-        previewStyle = ((((((" style=\"background: linear-gradient(180deg, " + escHtml(f.color))) + " 0%, ")) + escHtml(bottom))) + " 100%);\"";
+        previewStyle = (((" style=\"background: linear-gradient(180deg, " + escHtml(f.color)) + " 0%, ") + escHtml(bottom)) + " 100%);\"";
       }
     }
-    return (((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("<div class=\"" + previewClass)) + "\" data-folder=\"")) + escHtml(f.id))) + "\"")) + previewStyle)) + ">")) + badge)) + icon)) + "</div>")) + "<div class=\"file-tags\">")) + folderTagDisplay)) + "<button type=\"button\" class=\"add-tag-btn\" data-add-folder-tag=\"")) + escHtml(f.id))) + "\">+ Tag</button></div>")) + "<div class=\"file-meta\"><div class=\"file-name\" data-rename-folder=\"")) + escHtml(f.id))) + "\" title=\"")) + escHtml(f.name))) + " (double-click to rename!)\">")) + escHtml(f.name))) + "</div>")) + note)) + "<div class=\"file-sub\">")) + fileCount)) + " item")) + ((((fileCount !== 1)) ? "s" : "")))) + "</div></div>")) + connectorExtra)) + nodeExtra)) + logExtra)) + branchExtra)) + mergeExtra)) + "<div class=\"file-actions\"><button type=\"button\" data-download-folder=\"")) + escHtml(f.id))) + "\">Download</button>")) + "<button type=\"button\" class=\"danger\" data-remove-folder=\"")) + escHtml(f.id))) + "\">Delete</button></div>";
+    return ((((((((((((((((((((((((((((((((((((("<div class=\"" + previewClass) + "\" data-folder=\"") + escHtml(f.id)) + "\"") + previewStyle) + ">") + badge) + icon) + "</div>") + "<div class=\"file-tags\">") + folderTagDisplay) + "<button type=\"button\" class=\"add-tag-btn\" data-add-folder-tag=\"") + escHtml(f.id)) + "\">+ Tag</button></div>") + "<div class=\"file-meta\"><div class=\"file-name\" data-rename-folder=\"") + escHtml(f.id)) + "\" title=\"") + escHtml(f.name)) + " (double-click to rename!)\">") + escHtml(f.name)) + "</div>") + note) + "<div class=\"file-sub\">") + fileCount) + " item") + (((fileCount !== 1) ? "s" : ""))) + "</div></div>") + connectorExtra) + nodeExtra) + logExtra) + branchExtra) + mergeExtra) + "<div class=\"file-actions\"><button type=\"button\" data-download-folder=\"") + escHtml(f.id)) + "\">Download</button>") + "<button type=\"button\" class=\"danger\" data-remove-folder=\"") + escHtml(f.id)) + "\">Delete</button></div>";
   }
   function renderDrawerList() {
     let list;
@@ -3355,7 +3350,7 @@
       return;
     }
     list.innerHTML = "";
-    function _cbkc5d_147(d) {
+    function each_d(d) {
       let open, row, pick, ico, nm, ct, del_;
       open = d.id === activeDrawerId;
       row = document.createElement("div");
@@ -3387,19 +3382,19 @@
       row.appendChild(del_);
       list.appendChild(row);
     }
-    drawers.forEach(_cbkc5d_147);
+    drawers.forEach(each_d);
   }
   function openLightbox(id) {
     let f, overlay, img, title;
     f = cabinetFindFile(id);
-    if (((((!f)) || ((!isImageFile(f.type, f.name))))) || ((!f.dataUrl))) {
+    if (((!f) || (!isImageFile(f.type, f.name))) || (!f.dataUrl)) {
       return false;
     }
     lightboxFileId = id;
     overlay = document.getElementById("lightbox-overlay");
     img = document.getElementById("lightbox-img");
     title = document.getElementById("lightbox-title");
-    if (((!overlay)) || ((!img))) {
+    if ((!overlay) || (!img)) {
       return false;
     }
     img.src = f.dataUrl;
@@ -3418,7 +3413,7 @@
     }
   }
   function initCabinet() {
-    let unlockAudio, byId, newBtn, upBtn, newFolderBtn, shareBtn, impBtn, fileInput, drawerFileInput, nameInput, grid, drawerList, zone, overlay, folderMenu, shareMenu, tagFilter, pickCancel, viewListBtn, viewCardsBtn, closeBtn, dlBtn, toggle, breadcrumb;
+    let newBtn, upBtn, newFolderBtn, shareBtn, impBtn, fileInput, drawerFileInput, nameInput, grid, drawerList, zone, overlay, folderMenu, shareMenu, tagFilter, pickCancel, viewListBtn, viewCardsBtn, closeBtn, dlBtn, toggle, breadcrumb;
     loadDrawer();
     loadCabinetViewMode();
     renderDrawer();
@@ -3433,11 +3428,10 @@
       return;
     }
     initCabinet._done = true;
-    function _cbkc5d_148() {
+    function unlockAudio() {
       ensureCabinetAudioCtx();
     }
-    unlockAudio = _cbkc5d_148;
-    function _cbkc5d_149(t) {
+    function each_t_7(t) {
       try {
         document.addEventListener(t, unlockAudio, {once: true, passive: true});
       } catch (__e50) {
@@ -3453,11 +3447,10 @@
         }
       }
     }
-    ["pointerdown", "keydown", "touchstart"].forEach(_cbkc5d_149);
-    function _cbkc5d_150(id) {
+    ["pointerdown", "keydown", "touchstart"].forEach(each_t_7);
+    function byId(id) {
       return document.getElementById(id);
     }
-    byId = _cbkc5d_150;
     newBtn = byId("drawer-new-btn");
     upBtn = byId("drawer-upload-btn");
     newFolderBtn = byId("folder-new-btn");
@@ -3471,18 +3464,18 @@
     zone = byId("drop-zone");
     overlay = byId("lightbox-overlay");
     if (newBtn) {
-      function _cbkc5d_151() {
+      function on_click() {
         playCabinetSound(550, 0.1);
         cabinetNewDrawer();
       }
-      newBtn.addEventListener("click", _cbkc5d_151);
+      newBtn.addEventListener("click", on_click);
     }
     if (upBtn && fileInput) {
-      function _cbkc5d_152() {
+      function on_click_2() {
         playCabinetSound(750, 0.1);
         fileInput.click();
       }
-      upBtn.addEventListener("click", _cbkc5d_152);
+      upBtn.addEventListener("click", on_click_2);
     }
     folderMenu = byId("folder-type-menu");
     function closeFolderMenu() {
@@ -3491,7 +3484,7 @@
       }
     }
     if (newFolderBtn) {
-      function _cbkc5d_153(e) {
+      function on_click_3(e) {
         e.stopPropagation();
         playCabinetSound(550, 0.1);
         closeShareMenu();
@@ -3499,10 +3492,10 @@
           folderMenu.classList.toggle("open");
         }
       }
-      newFolderBtn.addEventListener("click", _cbkc5d_153);
+      newFolderBtn.addEventListener("click", on_click_3);
     }
     if (folderMenu) {
-      function _cbkc5d_154(e) {
+      function on_click_4(e) {
         let opt, rawKind, kind, label, name;
         opt = e.target.closest ? e.target.closest("[data-folder-kind]") : null;
         if (!opt) {
@@ -3510,16 +3503,16 @@
         }
         e.stopPropagation();
         rawKind = opt.getAttribute("data-folder-kind");
-        kind = ((rawKind === "node")) ? "node" : ((((rawKind === "connector")) ? "connector" : ((((rawKind === "linker")) ? "linker" : ((((rawKind === "log")) ? "log" : ((((rawKind === "branch")) ? "branch" : ((((rawKind === "merge")) ? "merge" : "folder"))))))))));
+        kind = (rawKind === "node") ? "node" : (((rawKind === "connector") ? "connector" : (((rawKind === "linker") ? "linker" : (((rawKind === "log") ? "log" : (((rawKind === "branch") ? "branch" : (((rawKind === "merge") ? "merge" : "folder"))))))))));
         closeFolderMenu();
         playCabinetSound(550, 0.1);
-        label = ((kind === "node")) ? "Node name:" : ((((kind === "connector")) ? "Connector name:" : ((((kind === "linker")) ? "Linker name:" : ((((kind === "log")) ? "Log name:" : ((((kind === "branch")) ? "Branch name:" : ((((kind === "merge")) ? "Merge name:" : "Folder name:"))))))))));
+        label = (kind === "node") ? "Node name:" : (((kind === "connector") ? "Connector name:" : (((kind === "linker") ? "Linker name:" : (((kind === "log") ? "Log name:" : (((kind === "branch") ? "Branch name:" : (((kind === "merge") ? "Merge name:" : "Folder name:"))))))))));
         name = prompt(label);
         if (name && name.trim()) {
           cabinetCreateFolder(name.trim(), kind);
         }
       }
-      folderMenu.addEventListener("click", _cbkc5d_154);
+      folderMenu.addEventListener("click", on_click_4);
     }
     shareMenu = byId("share-type-menu");
     function closeShareMenu() {
@@ -3528,7 +3521,7 @@
       }
     }
     if (shareBtn) {
-      function _cbkc5d_155(e) {
+      function on_click_5(e) {
         e.stopPropagation();
         playCabinetSound(550, 0.1);
         closeFolderMenu();
@@ -3536,10 +3529,10 @@
           shareMenu.classList.toggle("open");
         }
       }
-      shareBtn.addEventListener("click", _cbkc5d_155);
+      shareBtn.addEventListener("click", on_click_5);
     }
     if (shareMenu) {
-      function _cbkc5d_156(e) {
+      function on_click_6(e) {
         let opt, fmt;
         opt = e.target.closest ? e.target.closest("[data-share-format]") : null;
         if (!opt) {
@@ -3555,40 +3548,40 @@
           cabinetExportDrawer();
         }
       }
-      shareMenu.addEventListener("click", _cbkc5d_156);
+      shareMenu.addEventListener("click", on_click_6);
     }
-    function _cbkc5d_157(e) {
+    function on_click_7(e) {
       if (folderMenu && folderMenu.classList.contains("open")) {
         const wrap = byId("folder-new-wrap");
-        if (((!wrap)) || ((!wrap.contains(e.target)))) {
+        if ((!wrap) || (!wrap.contains(e.target))) {
           closeFolderMenu();
         }
       }
       if (shareMenu && shareMenu.classList.contains("open")) {
         const wrap = byId("share-wrap");
-        if (((!wrap)) || ((!wrap.contains(e.target)))) {
+        if ((!wrap) || (!wrap.contains(e.target))) {
           closeShareMenu();
         }
       }
     }
-    document.addEventListener("click", _cbkc5d_157);
-    function _cbkc5d_158(e) {
-      if (((e.key === "Escape")) && folderMenu) {
+    document.addEventListener("click", on_click_7);
+    function on_keydown(e) {
+      if ((e.key === "Escape") && folderMenu) {
         closeFolderMenu();
       }
-      if (((e.key === "Escape")) && shareMenu) {
+      if ((e.key === "Escape") && shareMenu) {
         closeShareMenu();
       }
-      if (((e.key === "Escape")) && cabinetPickInsideId) {
+      if ((e.key === "Escape") && cabinetPickInsideId) {
         disarmPickInside();
       }
     }
-    document.addEventListener("keydown", _cbkc5d_158);
+    document.addEventListener("keydown", on_keydown);
     if (fileInput) {
-      function _cbkc5d_159() {
-        function _cbkc5d_160() {
+      function on_change() {
+        function on_error_4() {
         }
-        cabinetAddFiles(fileInput.files).catch(_cbkc5d_160);
+        cabinetAddFiles(fileInput.files).catch(on_error_4);
         try {
           fileInput.value = "";
         } catch (__e52) {
@@ -3597,20 +3590,20 @@
           }
         }
       }
-      fileInput.addEventListener("change", _cbkc5d_159);
+      fileInput.addEventListener("change", on_change);
     }
     if (impBtn && drawerFileInput) {
-      function _cbkc5d_161() {
+      function on_click_8() {
         playCabinetSound(650, 0.1);
         drawerFileInput.click();
       }
-      impBtn.addEventListener("click", _cbkc5d_161);
+      impBtn.addEventListener("click", on_click_8);
     }
     if (drawerFileInput) {
-      function _cbkc5d_162() {
-        function _cbkc5d_163() {
+      function on_change_2() {
+        function on_error_5() {
         }
-        cabinetImportDrawer(drawerFileInput.files[0]).catch(_cbkc5d_163);
+        cabinetImportDrawer(drawerFileInput.files[0]).catch(on_error_5);
         try {
           drawerFileInput.value = "";
         } catch (__e53) {
@@ -3619,49 +3612,49 @@
           }
         }
       }
-      drawerFileInput.addEventListener("change", _cbkc5d_162);
+      drawerFileInput.addEventListener("change", on_change_2);
     }
     if (nameInput) {
-      function _cbkc5d_164() {
+      function on_input() {
         cabinetRename(nameInput.value);
       }
-      nameInput.addEventListener("input", _cbkc5d_164);
+      nameInput.addEventListener("input", on_input);
     }
     tagFilter = byId("tag-filter");
     if (tagFilter) {
-      function _cbkc5d_165() {
+      function on_change_3() {
         playCabinetSound(600, 0.08);
         currentTagFilter = tagFilter.value;
         renderDrawer();
       }
-      tagFilter.addEventListener("change", _cbkc5d_165);
+      tagFilter.addEventListener("change", on_change_3);
     }
     pickCancel = byId("pick-cancel");
     if (pickCancel) {
-      function _cbkc5d_166() {
+      function on_click_9() {
         playCabinetSound(350, 0.08);
         disarmPickInside();
       }
-      pickCancel.addEventListener("click", _cbkc5d_166);
+      pickCancel.addEventListener("click", on_click_9);
     }
     viewListBtn = byId("view-list-btn");
     if (viewListBtn) {
-      function _cbkc5d_167() {
+      function on_click_10() {
         playCabinetSound(600, 0.08);
         setCabinetViewMode("list");
       }
-      viewListBtn.addEventListener("click", _cbkc5d_167);
+      viewListBtn.addEventListener("click", on_click_10);
     }
     viewCardsBtn = byId("view-cards-btn");
     if (viewCardsBtn) {
-      function _cbkc5d_168() {
+      function on_click_11() {
         playCabinetSound(600, 0.08);
         setCabinetViewMode("cards");
       }
-      viewCardsBtn.addEventListener("click", _cbkc5d_168);
+      viewCardsBtn.addEventListener("click", on_click_11);
     }
     if (drawerList) {
-      function _cbkc5d_169(e) {
+      function on_click_12(e) {
         let del_, pick;
         del_ = e.target.closest ? e.target.closest("[data-del-drawer]") : null;
         if (del_) {
@@ -3675,22 +3668,22 @@
           cabinetSwitchDrawer(pick.getAttribute("data-drawer"));
         }
       }
-      drawerList.addEventListener("click", _cbkc5d_169);
-      function _cbkc5d_170(e) {
+      drawerList.addEventListener("click", on_click_12);
+      function on_mousedown(e) {
         if (e.target.closest && e.target.closest("button")) {
           e.preventDefault();
         }
       }
-      drawerList.addEventListener("mousedown", _cbkc5d_170);
+      drawerList.addEventListener("mousedown", on_mousedown);
     }
     if (grid) {
-      function _cbkc5d_171(e) {
+      function on_click_13(e) {
         let dl, dlFolder, rm, rmFolder, detailToggle, connPick, logAdd, branchClone, branchExport, branchColorBtn, branchSave, branchReset, logDel, connLink, mergePick, nodeNote, nodeDup, nodeExp, nodePow, tagClose, addTagBtn, addFolderTagBtn, connAdd, linkOpen, linkOpenFolder, linkInside, linkUnlink, folderPreview, pv;
-        if (((cabinetPickInsideId || cabinetPickLinkId)) || cabinetPickMergeId) {
+        if ((cabinetPickInsideId || cabinetPickLinkId) || cabinetPickMergeId) {
           const onBtn = e.target.closest ? e.target.closest("button, a, input, select, .tag-chip, .link-row") : null;
           if (!onBtn) {
             const pickCard = e.target.closest ? e.target.closest("[data-file-card]") : null;
-            if (pickCard && ((!cabinetPickMergeId))) {
+            if (pickCard && (!cabinetPickMergeId)) {
               e.preventDefault();
               e.stopPropagation();
               const fid = pickCard.getAttribute("data-file-card");
@@ -3708,8 +3701,8 @@
               return;
             }
             const pickFolder = e.target.closest ? e.target.closest("[data-folder-card]") : null;
-            const armedId = ((cabinetPickInsideId || cabinetPickLinkId)) || cabinetPickMergeId;
-            if (pickFolder && ((pickFolder.getAttribute("data-folder-card") !== armedId))) {
+            const armedId = (cabinetPickInsideId || cabinetPickLinkId) || cabinetPickMergeId;
+            if (pickFolder && (pickFolder.getAttribute("data-folder-card") !== armedId)) {
               e.preventDefault();
               e.stopPropagation();
               const fid = pickFolder.getAttribute("data-folder-card");
@@ -3720,7 +3713,7 @@
                 cabinetLinkFolder(tid, fid);
               } else if (cabinetPickMergeId) {
                 const cand = findFolderById(D(), fid);
-                if (cand && ((((cand.kind === "branch")) || ((cand.kind === "node"))))) {
+                if (cand && (((cand.kind === "branch") || (cand.kind === "node")))) {
                   const tid = cabinetPickMergeId;
                   disarmPickInside();
                   playCabinetSound(650, 0.12);
@@ -3734,7 +3727,7 @@
               }
               return;
             }
-            if (pickFolder && ((pickFolder.getAttribute("data-folder-card") === armedId))) {
+            if (pickFolder && (pickFolder.getAttribute("data-folder-card") === armedId)) {
               e.preventDefault();
               e.stopPropagation();
               disarmPickInside();
@@ -3867,7 +3860,7 @@
           e.stopPropagation();
           playCabinetSound(500, 0.1);
           const target = findFolderById(D(), nodeNote.getAttribute("data-node-note"));
-          const cur = ((target && target.note)) ? target.note : "";
+          const cur = (target && target.note) ? target.note : "";
           const val = prompt("Node note (Keydown: **bold** *italic* `code` ~G~gel~G~ #C#chip#):", cur);
           if (val !== null) {
             cabinetSetFolderNote(nodeNote.getAttribute("data-node-note"), val.trim());
@@ -3899,7 +3892,7 @@
           e.stopPropagation();
           playCabinetSound(350, 0.08);
           const chip = tagClose.closest ? tagClose.closest(".tag-chip") : tagClose.parentNode;
-          const tagName = ((chip && chip.getAttribute)) ? chip.getAttribute("data-tag") : null;
+          const tagName = (chip && chip.getAttribute) ? chip.getAttribute("data-tag") : null;
           if (tagName) {
             const folderCard = tagClose.closest ? tagClose.closest("[data-folder-card]") : null;
             const fileCard = tagClose.closest ? tagClose.closest("[data-file-card]") : null;
@@ -3908,7 +3901,7 @@
             } else if (fileCard) {
               cabinetRemoveTag(fileCard.getAttribute("data-file-card"), tagName);
             } else {
-              const gridItem = chip.closest ? ((chip.closest(".file-card") || chip.closest(".folder-card"))) : null;
+              const gridItem = chip.closest ? (chip.closest(".file-card") || chip.closest(".folder-card")) : null;
               if (gridItem) {
                 const innerFile = gridItem.querySelector ? gridItem.querySelector("[data-preview]") : null;
                 const innerFolder = gridItem.querySelector ? gridItem.querySelector("[data-folder]") : null;
@@ -3960,12 +3953,12 @@
           const picker = document.createElement("input");
           picker.type = "file";
           picker.multiple = true;
-          function _cbkc5d_172() {
-            function _cbkc5d_173() {
+          function fn_17() {
+            function on_error_6() {
             }
-            cabinetAddFilesToFolder(targetId, picker.files).catch(_cbkc5d_173);
+            cabinetAddFilesToFolder(targetId, picker.files).catch(on_error_6);
           }
-          picker.onchange = _cbkc5d_172;
+          picker.onchange = fn_17;
           try {
             picker.click();
           } catch (__e54) {
@@ -4000,11 +3993,11 @@
           const linkId = parts.slice(1).join(":");
           const card = linkOpenFolder.closest ? linkOpenFolder.closest("[data-folder-card]") : null;
           const host = card ? findFolderById(D(), card.getAttribute("data-folder-card")) : null;
-          function _cbkc5d_174(x) {
+          function find_x(x) {
             return x.id === linkId;
           }
-          const link = host ? ((host.links || [])).find(_cbkc5d_174) : null;
-          if (((!link)) || ((!link.folderId))) {
+          const link = host ? ((host.links || [])).find(find_x) : null;
+          if ((!link) || (!link.folderId)) {
             return;
           }
           const path = findPathToFolder(D(), link.folderId, []);
@@ -4054,23 +4047,23 @@
           openLightbox(pv.getAttribute("data-preview"));
         }
       }
-      grid.addEventListener("click", _cbkc5d_171);
-      function _cbkc5d_175(e) {
+      grid.addEventListener("click", on_click_13);
+      function on_mousedown_2(e) {
         if (e.target.closest && e.target.closest("button")) {
           e.preventDefault();
         }
         try {
           touchReorderArmed = false;
-          if (((!e.buttons)) || ((e.buttons === 1))) {
+          if ((!e.buttons) || (e.buttons === 1)) {
             touchReorderId = null;
             touchReorderTarget = null;
-            if (((!cabinetDragFileId)) && ((!cabinetDragFolderId))) {
+            if ((!cabinetDragFileId) && (!cabinetDragFolderId)) {
               cabinetReorderMode = false;
             }
           }
-          const card = e.target.closest ? ((e.target.closest("[data-file-card]") || e.target.closest("[data-folder-card]"))) : null;
-          cabinetDragButton = ((card && ((((typeof e.button)) === "number")))) ? e.button : 0;
-          if (card && ((e.button === 1))) {
+          const card = e.target.closest ? (e.target.closest("[data-file-card]") || e.target.closest("[data-folder-card]")) : null;
+          cabinetDragButton = (card && ((typeof e.button) === "number")) ? e.button : 0;
+          if (card && (e.button === 1)) {
             e.preventDefault();
           }
         } catch (__e55) {
@@ -4080,8 +4073,8 @@
           }
         }
       }
-      grid.addEventListener("mousedown", _cbkc5d_175);
-      function _cbkc5d_176(e) {
+      grid.addEventListener("mousedown", on_mousedown_2);
+      function on_contextmenu(e) {
         try {
           if (e.target.closest && ((e.target.closest("[data-file-card]") || e.target.closest("[data-folder-card]")))) {
             e.preventDefault();
@@ -4092,8 +4085,8 @@
           }
         }
       }
-      grid.addEventListener("contextmenu", _cbkc5d_176);
-      function _cbkc5d_177(e) {
+      grid.addEventListener("contextmenu", on_contextmenu);
+      function on_input_2(e) {
         try {
           const slider = e.target.closest ? e.target.closest("[data-branch-r], [data-branch-g], [data-branch-b]") : null;
           if (!slider) {
@@ -4114,12 +4107,12 @@
           }
         }
       }
-      grid.addEventListener("input", _cbkc5d_177);
-      function _cbkc5d_178(e) {
+      grid.addEventListener("input", on_input_2);
+      function on_touchstart(e) {
         try {
-          if (e.touches && ((e.touches.length >= 2))) {
+          if (e.touches && (e.touches.length >= 2)) {
             const card = e.target.closest ? e.target.closest("[data-file-card]") : null;
-            if (card && ((!touchReorderId))) {
+            if (card && (!touchReorderId)) {
               touchReorderId = card.getAttribute("data-file-card");
               touchReorderArmed = true;
               cabinetReorderMode = true;
@@ -4132,8 +4125,8 @@
           }
         }
       }
-      grid.addEventListener("touchstart", _cbkc5d_178, {passive: false});
-      function _cbkc5d_179(e) {
+      grid.addEventListener("touchstart", on_touchstart, {passive: false});
+      function on_touchmove(e) {
         let el, card;
         if (!touchReorderId) {
           return;
@@ -4148,7 +4141,7 @@
         el = null;
         try {
           const t = e.touches && e.touches[0];
-          if (t && ((((typeof document.elementFromPoint)) === "function"))) {
+          if (t && ((typeof document.elementFromPoint) === "function")) {
             el = document.elementFromPoint(t.clientX, t.clientY);
           }
         } catch (__e60) {
@@ -4156,24 +4149,24 @@
             const err = __e60;
           }
         }
-        function _cbkc5d_180(x) {
+        function each_x(x) {
           x.classList.remove("drop-reorder");
         }
-        document.querySelectorAll(".file-card.drop-reorder").forEach(_cbkc5d_180);
+        document.querySelectorAll(".file-card.drop-reorder").forEach(each_x);
         touchReorderTarget = null;
-        card = ((el && el.closest)) ? el.closest("[data-file-card]") : null;
-        if (card && ((card.getAttribute("data-file-card") !== touchReorderId))) {
+        card = (el && el.closest) ? el.closest("[data-file-card]") : null;
+        if (card && (card.getAttribute("data-file-card") !== touchReorderId)) {
           card.classList.add("drop-reorder");
           touchReorderTarget = card.getAttribute("data-file-card");
         }
       }
-      grid.addEventListener("touchmove", _cbkc5d_179, {passive: false});
-      function _cbkc5d_181(e) {
+      grid.addEventListener("touchmove", on_touchmove, {passive: false});
+      function on_touchend(e) {
         if (!touchReorderId) {
           return;
         }
         try {
-          if (e.touches && ((e.touches.length === 0))) {
+          if (e.touches && (e.touches.length === 0)) {
             if (touchReorderTarget) {
               playCabinetSound(650, 0.12);
               cabinetReorderFile(touchReorderId, touchReorderTarget);
@@ -4182,10 +4175,10 @@
             touchReorderTarget = null;
             touchReorderArmed = false;
             cabinetReorderMode = false;
-            function _cbkc5d_182(x) {
+            function each_x_2(x) {
               x.classList.remove("drop-reorder");
             }
-            document.querySelectorAll(".file-card.drop-reorder").forEach(_cbkc5d_182);
+            document.querySelectorAll(".file-card.drop-reorder").forEach(each_x_2);
           }
         } catch (__e61) {
           {
@@ -4193,8 +4186,8 @@
           }
         }
       }
-      grid.addEventListener("touchend", _cbkc5d_181);
-      function _cbkc5d_183(e) {
+      grid.addEventListener("touchend", on_touchend);
+      function on_dblclick(e) {
         let nameEl, folderNameEl;
         nameEl = e.target.closest ? e.target.closest("[data-rename-file]") : null;
         if (nameEl) {
@@ -4228,27 +4221,27 @@
           }
         }
       }
-      grid.addEventListener("dblclick", _cbkc5d_183);
+      grid.addEventListener("dblclick", on_dblclick);
       function clearFolderHighlights() {
-        function _cbkc5d_184(el) {
+        function each_el_2(el) {
           el.classList.remove("drag-over-folder");
           el.classList.remove("drag-over-node");
           el.classList.remove("drag-over-connector");
           el.classList.remove("drag-over-branch");
           el.classList.remove("drag-over-merge");
         }
-        document.querySelectorAll(".folder-card.drag-over-folder").forEach(_cbkc5d_184);
+        document.querySelectorAll(".folder-card.drag-over-folder").forEach(each_el_2);
       }
       function clearMergeHighlights() {
-        function _cbkc5d_185(el) {
+        function each_el_3(el) {
           el.classList.remove("drop-merge");
           el.classList.remove("drop-reorder");
         }
-        document.querySelectorAll(".file-card.drop-merge, .file-card.drop-reorder").forEach(_cbkc5d_185);
+        document.querySelectorAll(".file-card.drop-merge, .file-card.drop-reorder").forEach(each_el_3);
       }
       function hoverTargetEl(e) {
         try {
-          if (((((((typeof document.elementFromPoint)) === "function")) && ((e.clientX !== undefined)))) && ((e.clientY !== undefined))) {
+          if ((((typeof document.elementFromPoint) === "function") && (e.clientX !== undefined)) && (e.clientY !== undefined)) {
             const el = document.elementFromPoint(e.clientX, e.clientY);
             if (el && el.closest) {
               const t = el.closest("[data-folder-card], [data-file-card]");
@@ -4272,7 +4265,7 @@
       }
       function dragTypes(e) {
         let out;
-        out = {file: (!((!cabinetDragFileId))), folder: (!((!cabinetDragFolderId))), os: false, reorder: cabinetReorderMode};
+        out = {file: (!(!cabinetDragFileId)), folder: (!(!cabinetDragFolderId)), os: false, reorder: cabinetReorderMode};
         try {
           const types = e.dataTransfer ? e.dataTransfer.types : [];
           for (let i = 0; i < types.length; i += 1) {
@@ -4287,8 +4280,8 @@
             }
           }
           if (!types.length) {
-            out.file = out.file || ((!((!cabinetDragFileId))));
-            out.folder = out.folder || ((!((!cabinetDragFolderId))));
+            out.file = out.file || (!(!cabinetDragFileId));
+            out.folder = out.folder || (!(!cabinetDragFolderId));
           }
         } catch (__e63) {
           {
@@ -4297,7 +4290,7 @@
         }
         return out;
       }
-      function _cbkc5d_186(e) {
+      function on_dragstart(e) {
         let fileCard, folderCard;
         if (e.target.closest && e.target.closest("input, select, textarea")) {
           return;
@@ -4307,7 +4300,7 @@
         if (fileCard) {
           cabinetDragFileId = fileCard.getAttribute("data-file-card");
           cabinetDragFolderId = null;
-          cabinetReorderMode = ((((cabinetDragButton === 2)) || ((cabinetDragButton === 1)))) || touchReorderArmed;
+          cabinetReorderMode = ((cabinetDragButton === 2) || (cabinetDragButton === 1)) || touchReorderArmed;
           try {
             e.dataTransfer.setData("text/cabinet-file-id", cabinetDragFileId);
             e.dataTransfer.effectAllowed = "move";
@@ -4333,13 +4326,13 @@
           }
         }
       }
-      grid.addEventListener("dragstart", _cbkc5d_186);
-      function _cbkc5d_187(e) {
+      grid.addEventListener("dragstart", on_dragstart);
+      function on_dragover(e) {
         let hovered, dt, mergeCard, folderCard;
         hovered = hoverTargetEl(e);
         dt = dragTypes(e);
-        mergeCard = ((hovered && hovered.closest)) ? hovered.closest("[data-file-card]") : null;
-        if (((mergeCard && cabinetDragFileId)) && ((mergeCard.getAttribute("data-file-card") !== cabinetDragFileId))) {
+        mergeCard = (hovered && hovered.closest) ? hovered.closest("[data-file-card]") : null;
+        if ((mergeCard && cabinetDragFileId) && (mergeCard.getAttribute("data-file-card") !== cabinetDragFileId)) {
           e.preventDefault();
           e.stopPropagation();
           try {
@@ -4352,12 +4345,12 @@
           mergeCard.classList.add((dt.reorder ? "drop-reorder" : "drop-merge"));
           return;
         }
-        folderCard = ((hovered && hovered.closest)) ? hovered.closest("[data-folder-card]") : null;
+        folderCard = (hovered && hovered.closest) ? hovered.closest("[data-folder-card]") : null;
         if (folderCard) {
           const hasFileId = dt.file;
           const hasFolderId = dt.folder;
           const hasOsFiles = dt.os;
-          if (((((hasFileId || hasFolderId)) || hasOsFiles)) || ((((e.dataTransfer && e.dataTransfer.types)) && ((e.dataTransfer.types.length === 0))))) {
+          if (((hasFileId || hasFolderId) || hasOsFiles) || ((e.dataTransfer && e.dataTransfer.types) && (e.dataTransfer.types.length === 0))) {
             const fid = folderCard.getAttribute("data-folder-card");
             let kind = "";
             try {
@@ -4368,7 +4361,7 @@
                 const err = __e67;
               }
             }
-            if (hasFolderId && ((!hasFileId))) {
+            if (hasFolderId && (!hasFileId)) {
               const draggedId = cabinetDragFolderId;
               let dragged = null;
               try {
@@ -4378,14 +4371,14 @@
                   const err = __e68;
                 }
               }
-              if (((((((!draggedId)) || ((fid === draggedId)))) || ((kind === "linker")))) || ((dragged && folderContainsFolder(dragged, fid)))) {
+              if ((((!draggedId) || (fid === draggedId)) || (kind === "linker")) || (dragged && folderContainsFolder(dragged, fid))) {
                 return;
               }
             }
             e.preventDefault();
-            const linking = ((((((kind === "linker")) && hasFileId)) && ((!hasOsFiles)))) && ((!hasFolderId));
+            const linking = (((kind === "linker") && hasFileId) && (!hasOsFiles)) && (!hasFolderId);
             try {
-              e.dataTransfer.dropEffect = linking ? "link" : ((((((hasOsFiles && ((!hasFileId)))) && ((!hasFolderId)))) ? "copy" : "move"));
+              e.dataTransfer.dropEffect = linking ? "link" : ((((hasOsFiles && (!hasFileId)) && (!hasFolderId)) ? "copy" : "move"));
             } catch (__e69) {
               {
                 const err = __e69;
@@ -4395,7 +4388,7 @@
             if (kind === "node") {
               folderCard.classList.add("drag-over-node");
             }
-            if (((kind === "connector")) || ((kind === "linker"))) {
+            if ((kind === "connector") || (kind === "linker")) {
               folderCard.classList.add("drag-over-connector");
             }
             if (kind === "branch") {
@@ -4407,8 +4400,8 @@
           }
         }
       }
-      grid.addEventListener("dragover", _cbkc5d_187);
-      function _cbkc5d_188(e) {
+      grid.addEventListener("dragover", on_dragover);
+      function on_dragleave(e) {
         let folderCard, mergeCard;
         folderCard = e.target.closest ? e.target.closest("[data-folder-card]") : null;
         if (folderCard) {
@@ -4424,11 +4417,11 @@
           mergeCard.classList.remove("drop-reorder");
         }
       }
-      grid.addEventListener("dragleave", _cbkc5d_188);
-      function _cbkc5d_189(e) {
+      grid.addEventListener("dragleave", on_dragleave);
+      function on_drop(e) {
         function elAtPoint() {
           try {
-            if (((((((typeof document.elementFromPoint)) === "function")) && ((e.clientX !== undefined)))) && ((e.clientY !== undefined))) {
+            if ((((typeof document.elementFromPoint) === "function") && (e.clientX !== undefined)) && (e.clientY !== undefined)) {
               const el = document.elementFromPoint(e.clientX, e.clientY);
               if (el) {
                 return el;
@@ -4490,33 +4483,33 @@
           }
         }
         function dropOsFiles() {
-          return ((((e.dataTransfer && e.dataTransfer.files)) && e.dataTransfer.files.length)) ? e.dataTransfer.files : null;
+          return ((e.dataTransfer && e.dataTransfer.files) && e.dataTransfer.files.length) ? e.dataTransfer.files : null;
         }
         try {
           const hit = dropTargetEl();
           const reorderMode = cabinetReorderMode;
-          const folderCard = ((hit && hit.closest)) ? hit.closest("[data-folder-card]") : null;
+          const folderCard = (hit && hit.closest) ? hit.closest("[data-folder-card]") : null;
           if (folderCard) {
             const osFiles = dropOsFiles();
             const fileId = dropFileId();
             const dragFolderId = dropFolderId();
             const folderId = folderCard.getAttribute("data-folder-card");
             const target = findFolderById(D(), folderId);
-            if (((((!fileId)) && ((!dragFolderId)))) && osFiles) {
+            if (((!fileId) && (!dragFolderId)) && osFiles) {
               e.preventDefault();
               e.stopPropagation();
               clearFolderHighlights();
               playCabinetSound(650, 0.12);
-              function _cbkc5d_190() {
+              function on_error_7() {
               }
-              cabinetAddFilesToFolder(folderId, osFiles).catch(_cbkc5d_190);
+              cabinetAddFilesToFolder(folderId, osFiles).catch(on_error_7);
               return;
             }
             if (fileId) {
               e.preventDefault();
               e.stopPropagation();
               clearFolderHighlights();
-              if (target && ((target.kind === "linker"))) {
+              if (target && (target.kind === "linker")) {
                 if (cabinetLinkFileToConnector(fileId, folderId)) {
                   playCabinetSound(650, 0.12);
                 }
@@ -4529,12 +4522,12 @@
               e.preventDefault();
               e.stopPropagation();
               clearFolderHighlights();
-              if (target && ((target.kind === "linker"))) {
+              if (target && (target.kind === "linker")) {
                 return;
               }
-              if (target && ((target.kind === "merge"))) {
+              if (target && (target.kind === "merge")) {
                 const dragged = findFolderById(D(), dragFolderId);
-                if (dragged && ((((dragged.kind === "branch")) || ((dragged.kind === "node"))))) {
+                if (dragged && (((dragged.kind === "branch") || (dragged.kind === "node")))) {
                   if (cabinetMergeInto(folderId, dragFolderId)) {
                     playCabinetSound(650, 0.12);
                   }
@@ -4547,11 +4540,11 @@
               return;
             }
           }
-          const mergeHit = ((hit && hit.closest)) ? hit.closest("[data-file-card]") : null;
+          const mergeHit = (hit && hit.closest) ? hit.closest("[data-file-card]") : null;
           if (mergeHit) {
             const targetFileId = mergeHit.getAttribute("data-file-card");
             const sourceFileId = dropFileId();
-            if (((sourceFileId && targetFileId)) && ((sourceFileId !== targetFileId))) {
+            if ((sourceFileId && targetFileId) && (sourceFileId !== targetFileId)) {
               e.preventDefault();
               e.stopPropagation();
               if (reorderMode) {
@@ -4562,7 +4555,7 @@
               }
               playCabinetSound(550, 0.1);
               const targetEntry = findFileRecursive(D(), targetFileId);
-              const suggested = targetEntry ? ((targetEntry.name.replace(/\.[a-z0-9]{1,8}$/i, "") + " Folder")) : "New Folder";
+              const suggested = targetEntry ? (targetEntry.name.replace(/\.[a-z0-9]{1,8}$/i, "") + " Folder") : "New Folder";
               const name = prompt("Folder name for these 2 files:", suggested);
               if (name !== null) {
                 if (cabinetGroupFilesIntoFolder(sourceFileId, targetFileId, name)) {
@@ -4581,8 +4574,8 @@
         clearFolderHighlights();
         clearMergeHighlights();
       }
-      grid.addEventListener("drop", _cbkc5d_189);
-      function _cbkc5d_191() {
+      grid.addEventListener("drop", on_drop);
+      function on_dragend() {
         cabinetDragFileId = null;
         cabinetDragFolderId = null;
         cabinetReorderMode = false;
@@ -4590,8 +4583,8 @@
         clearFolderHighlights();
         clearMergeHighlights();
       }
-      grid.addEventListener("dragend", _cbkc5d_191);
-      function _cbkc5d_192() {
+      grid.addEventListener("dragend", on_dragend);
+      function on_drop_2() {
         cabinetDragFileId = null;
         cabinetDragFolderId = null;
         cabinetReorderMode = false;
@@ -4611,80 +4604,80 @@
           }
         }
       }
-      document.addEventListener("drop", _cbkc5d_192);
+      document.addEventListener("drop", on_drop_2);
     }
     if (zone) {
-      function _cbkc5d_193(t) {
-        function _cbkc5d_194(e) {
+      function each_t_8(t) {
+        function on_e(e) {
           e.preventDefault();
           zone.classList.add("drag-over");
         }
-        zone.addEventListener(t, _cbkc5d_194);
+        zone.addEventListener(t, on_e);
       }
-      ["dragenter", "dragover"].forEach(_cbkc5d_193);
-      function _cbkc5d_195(t) {
-        function _cbkc5d_196(e) {
+      ["dragenter", "dragover"].forEach(each_t_8);
+      function each_t_9(t) {
+        function on_e_2(e) {
           e.preventDefault();
           zone.classList.remove("drag-over");
         }
-        zone.addEventListener(t, _cbkc5d_196);
+        zone.addEventListener(t, on_e_2);
       }
-      ["dragleave", "drop"].forEach(_cbkc5d_195);
-      function _cbkc5d_197(e) {
-        if (((e.dataTransfer && e.dataTransfer.files)) && e.dataTransfer.files.length) {
-          function _cbkc5d_198() {
+      ["dragleave", "drop"].forEach(each_t_9);
+      function on_drop_3(e) {
+        if ((e.dataTransfer && e.dataTransfer.files) && e.dataTransfer.files.length) {
+          function on_error_8() {
           }
-          cabinetAddFiles(e.dataTransfer.files).catch(_cbkc5d_198);
+          cabinetAddFiles(e.dataTransfer.files).catch(on_error_8);
         }
       }
-      zone.addEventListener("drop", _cbkc5d_197);
+      zone.addEventListener("drop", on_drop_3);
     }
     closeBtn = byId("lightbox-close-btn");
     if (closeBtn) {
-      function _cbkc5d_199() {
+      function on_click_14() {
         playCabinetSound(450, 0.08);
         closeLightbox();
       }
-      closeBtn.addEventListener("click", _cbkc5d_199);
+      closeBtn.addEventListener("click", on_click_14);
     }
     dlBtn = byId("lightbox-download-btn");
     if (dlBtn) {
-      function _cbkc5d_200() {
+      function on_click_15() {
         playCabinetSound(700, 0.08);
         if (lightboxFileId) {
           cabinetDownloadFile(lightboxFileId);
         }
       }
-      dlBtn.addEventListener("click", _cbkc5d_200);
+      dlBtn.addEventListener("click", on_click_15);
     }
     if (overlay) {
-      function _cbkc5d_201(e) {
+      function on_click_16(e) {
         if (e.target === overlay) {
           closeLightbox();
         }
       }
-      overlay.addEventListener("click", _cbkc5d_201);
+      overlay.addEventListener("click", on_click_16);
     }
-    function _cbkc5d_202(e) {
+    function on_keydown_2(e) {
       if (e.key === "Escape") {
         closeLightbox();
       }
     }
-    document.addEventListener("keydown", _cbkc5d_202);
+    document.addEventListener("keydown", on_keydown_2);
     toggle = byId("toggle-zone");
     if (toggle) {
-      function _cbkc5d_203() {
+      function on_click_17() {
         let sb;
         sb = byId("sidebar");
         if (sb) {
           sb.classList.toggle("collapsed");
         }
       }
-      toggle.addEventListener("click", _cbkc5d_203);
+      toggle.addEventListener("click", on_click_17);
     }
     breadcrumb = byId("folder-breadcrumb");
     if (breadcrumb) {
-      function _cbkc5d_204(e) {
+      function on_click_18(e) {
         let item;
         item = e.target.closest ? e.target.closest(".breadcrumb-item") : null;
         if (item) {
@@ -4698,13 +4691,13 @@
           renderDrawer();
         }
       }
-      breadcrumb.addEventListener("click", _cbkc5d_204);
-      function _cbkc5d_205(e) {
+      breadcrumb.addEventListener("click", on_click_18);
+      function on_dragover_2(e) {
         let item;
         item = e.target.closest ? e.target.closest(".breadcrumb-item") : null;
         if (item) {
-          let hasFileId = !((!cabinetDragFileId));
-          let hasFolderId = !((!cabinetDragFolderId));
+          let hasFileId = !(!cabinetDragFileId);
+          let hasFolderId = !(!cabinetDragFolderId);
           try {
             const types = e.dataTransfer ? e.dataTransfer.types : [];
             for (let i = 0; i < types.length; i += 1) {
@@ -4720,7 +4713,7 @@
               const err = __e76;
             }
           }
-          if (((hasFileId || hasFolderId)) || ((((e.dataTransfer && e.dataTransfer.types)) && ((e.dataTransfer.types.length === 0))))) {
+          if ((hasFileId || hasFolderId) || ((e.dataTransfer && e.dataTransfer.types) && (e.dataTransfer.types.length === 0))) {
             e.preventDefault();
             e.stopPropagation();
             e.dataTransfer.dropEffect = "move";
@@ -4728,16 +4721,16 @@
           }
         }
       }
-      breadcrumb.addEventListener("dragover", _cbkc5d_205);
-      function _cbkc5d_206(e) {
+      breadcrumb.addEventListener("dragover", on_dragover_2);
+      function on_dragleave_2(e) {
         let item;
         item = e.target.closest ? e.target.closest(".breadcrumb-item") : null;
         if (item) {
           item.classList.remove("drag-over-path");
         }
       }
-      breadcrumb.addEventListener("dragleave", _cbkc5d_206);
-      function _cbkc5d_207(e) {
+      breadcrumb.addEventListener("dragleave", on_dragleave_2);
+      function on_drop_4(e) {
         let item;
         item = e.target.closest ? e.target.closest(".breadcrumb-item") : null;
         if (item) {
@@ -4763,7 +4756,7 @@
           }
           const pathStr = item.getAttribute("data-path");
           let targetPath = [];
-          if (pathStr && ((pathStr !== ""))) {
+          if (pathStr && (pathStr !== "")) {
             try {
               targetPath = JSON.parse(pathStr);
             } catch (__e79) {
@@ -4792,32 +4785,32 @@
             return;
           }
         }
-        function _cbkc5d_208(el) {
+        function each_el_4(el) {
           el.classList.remove("drag-over-path");
         }
-        breadcrumb.querySelectorAll(".drag-over-path").forEach(_cbkc5d_208);
+        breadcrumb.querySelectorAll(".drag-over-path").forEach(each_el_4);
       }
-      breadcrumb.addEventListener("drop", _cbkc5d_207);
+      breadcrumb.addEventListener("drop", on_drop_4);
     }
   }
   document.addEventListener("DOMContentLoaded", initCabinet);
-  function _cbkc5d_209() {
+  function fn_18() {
     return D();
   }
-  function _cbkc5d_210() {
+  function fn_19() {
     return activeDrawerId;
   }
-  function _cbkc5d_211() {
+  function fn_20() {
     return currentFolderPath.slice();
   }
-  function _cbkc5d_212(p) {
+  function fn_p(p) {
     currentFolderPath = p.slice();
-    if (currentFolderPath.length && ((!getCurrentFolder()))) {
+    if (currentFolderPath.length && (!getCurrentFolder())) {
       currentFolderPath = [];
     }
     renderDrawer();
   }
-  function _cbkc5d_213(name, files, folders, comments) {
+  function fn_name(name, files, folders, comments) {
     let d;
     d = D();
     d.name = name;
@@ -4828,13 +4821,13 @@
     } else {
       delete d.comments;
     }
-    if (currentFolderPath.length && ((!getCurrentFolder()))) {
+    if (currentFolderPath.length && (!getCurrentFolder())) {
       currentFolderPath = [];
     }
     renderDrawer();
     saveDrawer();
   }
-  function _cbkc5d_214(name) {
+  function fn_name_2(name) {
     let d;
     d = {id: uid(), name: (name || "Shared Drawer"), files: [], folders: []};
     drawers.push(d);
@@ -4846,11 +4839,11 @@
     renderDrawer();
     return d.id;
   }
-  function _cbkc5d_215(id) {
-    function _cbkc5d_216(x) {
+  function fn_id(id) {
+    function any_x(x) {
       return x.id === id;
     }
-    if (!drawers.some(_cbkc5d_216)) {
+    if (!drawers.some(any_x)) {
       return false;
     }
     activeDrawerId = id;
@@ -4861,45 +4854,45 @@
     renderDrawer();
     return true;
   }
-  function _cbkc5d_217(id) {
-    function _cbkc5d_218(x) {
+  function fn_id_2(id) {
+    function any_x_2(x) {
       return x.id === id;
     }
-    return drawers.some(_cbkc5d_218);
+    return drawers.some(any_x_2);
   }
-  function _cbkc5d_219(id) {
-    function _cbkc5d_220(x) {
+  function fn_id_3(id) {
+    function keep_x(x) {
       return x.id !== id;
     }
-    drawers = drawers.filter(_cbkc5d_220);
+    drawers = drawers.filter(keep_x);
   }
-  function _cbkc5d_221() {
+  function fn_21() {
     let cur;
     cur = getCurrentFolder() || D();
     return ((cur.files || [])).slice();
   }
-  function _cbkc5d_222() {
+  function fn_22() {
     return D().name;
   }
-  function _cbkc5d_223() {
-    function _cbkc5d_224(d) {
+  function fn_23() {
+    function map_d_4(d) {
       return {id: d.id, name: d.name, files: d.files.slice()};
     }
-    return drawers.map(_cbkc5d_224);
+    return drawers.map(map_d_4);
   }
-  function _cbkc5d_225() {
+  function fn_24() {
     return activeDrawerId;
   }
-  function _cbkc5d_226(name) {
+  function fn_name_3(name) {
     return cabinetCreateFolder((name || "New Branch"), "branch");
   }
-  function _cbkc5d_227() {
+  function fn_25() {
     return cabinetViewMode;
   }
-  function _cbkc5d_228() {
+  function fn_26() {
     return {overflow: lastPersistOverflow, localBytes: stateDataBytes(drawers), localSavedAt: localSavedAt};
   }
-  function _cbkc5d_229() {
+  function fn_27() {
     try {
       if (idbSaveTimer) {
         clearTimeout(idbSaveTimer);
@@ -4913,5 +4906,5 @@
       }
     }
   }
-  window.RadiiCabinet = {_collab: {drawer: _cbkc5d_209, id: _cbkc5d_210, path: _cbkc5d_211, goPath: _cbkc5d_212, set: _cbkc5d_213, fresh: _cbkc5d_214, switchTo: _cbkc5d_215, has: _cbkc5d_217, remove: _cbkc5d_219}, init: initCabinet, render: renderDrawer, files: _cbkc5d_221, name: _cbkc5d_222, addFiles: cabinetAddFiles, removeFile: cabinetRemoveFile, renameFile: cabinetRenameFile, renameFolder: cabinetRenameFolder, rename: cabinetRename, fresh: cabinetFreshDrawer, newDrawer: cabinetNewDrawer, switchDrawer: cabinetSwitchDrawer, deleteDrawer: cabinetDeleteDrawer, drawers: _cbkc5d_223, activeId: _cbkc5d_225, serialize: cabinetSerializeDrawer, parse: cabinetParseDrawer, exportDrawer: cabinetExportDrawer, exportZip: cabinetExportZip, importDrawer: cabinetImportDrawer, downloadFile: cabinetDownloadFile, downloadFolder: cabinetDownloadFolder, lightbox: openLightbox, sound: playCabinetSound, fmtSize: fmtSize, createFolder: cabinetCreateFolder, createBranch: _cbkc5d_226, branchClone: cabinetBranchClone, setBranchColor: cabinetSetBranchColor, renameFolder: cabinetRenameFolder, createNode: cabinetCreateNode, createConnector: cabinetCreateConnector, linkFileToConnector: cabinetLinkFileToConnector, linkFolder: cabinetLinkFolder, mergeInto: cabinetMergeInto, armPickMerge: armPickMerge, unlinkFile: cabinetUnlinkFile, bringLinkInside: cabinetBringLinkInside, jumpToFile: cabinetJumpToFile, addFilesToFolder: cabinetAddFilesToFolder, removeFolder: cabinetRemoveFolder, duplicateFolder: cabinetDuplicateFolder, setFolderNote: cabinetSetFolderNote, toggleFolderPower: cabinetToggleFolderPower, exportFolder: cabinetExportFolder, addFolderTag: cabinetAddFolderTag, removeFolderTag: cabinetRemoveFolderTag, moveFileToFolder: cabinetMoveFileToFolder, moveFileToPath: cabinetMoveFileToPath, reorderFile: cabinetReorderFile, armPickInside: armPickInside, armPickLink: armPickLink, disarmPickInside: disarmPickInside, viewMode: _cbkc5d_227, setViewMode: setCabinetViewMode, moveFolderToFolder: cabinetMoveFolderToFolder, moveFolderToPath: cabinetMoveFolderToPath, groupFilesIntoFolder: cabinetGroupFilesIntoFolder, navigateFolder: cabinetNavigateFolder, currentFolder: getCurrentFolder, storageInfo: _cbkc5d_228, flushStorage: _cbkc5d_229};
+  window.RadiiCabinet = {_collab: {drawer: fn_18, id: fn_19, path: fn_20, goPath: fn_p, set: fn_name, fresh: fn_name_2, switchTo: fn_id, has: fn_id_2, remove: fn_id_3}, init: initCabinet, render: renderDrawer, files: fn_21, name: fn_22, addFiles: cabinetAddFiles, removeFile: cabinetRemoveFile, renameFile: cabinetRenameFile, renameFolder: cabinetRenameFolder, rename: cabinetRename, fresh: cabinetFreshDrawer, newDrawer: cabinetNewDrawer, switchDrawer: cabinetSwitchDrawer, deleteDrawer: cabinetDeleteDrawer, drawers: fn_23, activeId: fn_24, serialize: cabinetSerializeDrawer, parse: cabinetParseDrawer, exportDrawer: cabinetExportDrawer, exportZip: cabinetExportZip, importDrawer: cabinetImportDrawer, downloadFile: cabinetDownloadFile, downloadFolder: cabinetDownloadFolder, lightbox: openLightbox, sound: playCabinetSound, fmtSize: fmtSize, createFolder: cabinetCreateFolder, createBranch: fn_name_3, branchClone: cabinetBranchClone, setBranchColor: cabinetSetBranchColor, renameFolder: cabinetRenameFolder, createNode: cabinetCreateNode, createConnector: cabinetCreateConnector, linkFileToConnector: cabinetLinkFileToConnector, linkFolder: cabinetLinkFolder, mergeInto: cabinetMergeInto, armPickMerge: armPickMerge, unlinkFile: cabinetUnlinkFile, bringLinkInside: cabinetBringLinkInside, jumpToFile: cabinetJumpToFile, addFilesToFolder: cabinetAddFilesToFolder, removeFolder: cabinetRemoveFolder, duplicateFolder: cabinetDuplicateFolder, setFolderNote: cabinetSetFolderNote, toggleFolderPower: cabinetToggleFolderPower, exportFolder: cabinetExportFolder, addFolderTag: cabinetAddFolderTag, removeFolderTag: cabinetRemoveFolderTag, moveFileToFolder: cabinetMoveFileToFolder, moveFileToPath: cabinetMoveFileToPath, reorderFile: cabinetReorderFile, armPickInside: armPickInside, armPickLink: armPickLink, disarmPickInside: disarmPickInside, viewMode: fn_25, setViewMode: setCabinetViewMode, moveFolderToFolder: cabinetMoveFolderToFolder, moveFolderToPath: cabinetMoveFolderToPath, groupFilesIntoFolder: cabinetGroupFilesIntoFolder, navigateFolder: cabinetNavigateFolder, currentFolder: getCurrentFolder, storageInfo: fn_26, flushStorage: fn_27};
 })();

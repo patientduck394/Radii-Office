@@ -6,14 +6,14 @@
     if (!window.RadiiImages) {
       return;
     }
-    function _cbyy9w_1(r) {
+    function fn_r(r) {
       let w, h, credit, id;
       saveState();
       w = Math.min(420, Math.max(160, (r.width || 420)));
       h = Math.round((w * ((((r.height || 3)) / ((r.width || 4))))));
-      credit = r.withCredit ? (((("<div style=\"font-size:11px;line-height:1.3;margin-top:4px;opacity:.9\">" + r.creditHtml)) + "</div>")) : "";
-      id = (((("el-" + Date.now().toString(36))) + "-")) + Math.random().toString(36).slice(2, 6);
-      slides[activeSlideIndex].elements.push({id: id, type: "text", content: ((((((((("<img src=\"" + r.loaded.replace(/"/g, "&quot;"))) + "\" alt=\"")) + String(r.alt).replace(/"/g, "&quot;"))) + "\" style=\"width:100%;display:block;border-radius:6px\">")) + credit), top: 70, left: 90, width: w, height: (h + ((r.withCredit ? 48 : 0))), zIndex: (slides[activeSlideIndex].elements.length + 1), fontSize: "11px", color: "#ffffff"});
+      credit = r.withCredit ? (("<div style=\"font-size:11px;line-height:1.3;margin-top:4px;opacity:.9\">" + r.creditHtml) + "</div>") : "";
+      id = (("el-" + Date.now().toString(36)) + "-") + Math.random().toString(36).slice(2, 6);
+      slides[activeSlideIndex].elements.push({id: id, type: "text", content: ((((("<img src=\"" + r.loaded.replace(/"/g, "&quot;")) + "\" alt=\"") + String(r.alt).replace(/"/g, "&quot;")) + "\" style=\"width:100%;display:block;border-radius:6px\">") + credit), top: 70, left: 90, width: w, height: (h + ((r.withCredit ? 48 : 0))), zIndex: (slides[activeSlideIndex].elements.length + 1), fontSize: "11px", color: "#ffffff"});
       activeElementId = id;
       editingElementId = null;
       renderThumbnails();
@@ -29,7 +29,7 @@
         }
       }
     }
-    window.RadiiImages.open({title: "OpenDB Images", accent: "#d97706", accent2: "#fbbf24", glow: "rgba(217,119,6,.3)", onPick: _cbyy9w_1});
+    window.RadiiImages.open({title: "OpenDB Images", accent: "#d97706", accent2: "#fbbf24", glow: "rgba(217,119,6,.3)", onPick: fn_r});
   }
   window.openOnlinePictures = open;
   tb = document.querySelector(".style-tool-btn[onclick=\"addTextBox()\"]");

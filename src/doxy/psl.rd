@@ -8,34 +8,31 @@
 # PSL.onChange(fn)              runs when favorites change here or in another app or tab
 # Needs psl-data.js first. Written <id-N words> in Poolside Keydown, @id-N@words@ in Keydown.
 # =====================================================================
-def _cbk0pv_1(root):
-    js("'use strict'")
+def fn_root_k0pv(root):
+    use strict
     DATA = root.PSL_DATA
     if not DATA:
         return
     KEY = "radii_psl_favorites_v1"
-    SCRIPT = (document.currentScript and document.currentScript.src) or ""
+    SCRIPT = document.currentScript and document.currentScript.src or ""
     STYLES = []
-    @arrow
-    def _cbk0pv_3(f):
-        @arrow
-        def _cbk0pv_4(pal, i):
-            id = (f[0] + "-") + (i + 1)
-            STYLES.push({"id": id, "fam": f[0], "famName": f[1], "name": pal, "col": f[3], "colName": DATA.cols[f[3]] or f[3], "n": i + 1, "cls": (("us-chip us-" + f[0]) + " us-") + id, "kd": ("@" + id) + "@Text@", "hay": ((((((f[1] + " ") + pal) + " ") + id) + " ") + (DATA.cols[f[3]] or "")).toLowerCase()})
-        return f[2].forEach(_cbk0pv_4)
-    DATA.fams.forEach(_cbk0pv_3)
+    def each_f(f):
+        def each_pal_2(pal, i):
+            id = f[0] + "-" + (i + 1)
+            STYLES.push({"id": id, "fam": f[0], "famName": f[1], "name": pal, "col": f[3], "colName": DATA.cols[f[3]] or f[3], "n": i + 1, "cls": "us-chip us-" + f[0] + " us-" + id, "kd": "@" + id + "@Text@", "hay": (f[1] + " " + pal + " " + id + " " + (DATA.cols[f[3]] or "")).toLowerCase()})
+        return f[2].forEach(each_pal_2)
+    DATA.fams.forEach(each_f)
     BY_ID = {}
-    @arrow
-    def _cbk0pv_5(s):
+    def each_s(s):
         BY_ID[s.id] = s
-    STYLES.forEach(_cbk0pv_5)
+    STYLES.forEach(each_s)
     # ---------- favorites, shared by every app on this address ----------
     favs = []
     listeners = []
     def read():
         try:
             const a = JSON.parse(localStorage.getItem(KEY) or "[]")
-            return a.filter(lambda id: ((typeof(id)) == "string") and BY_ID[id]) if Array.isArray(a) else []
+            return a.filter(lambda id: typeof(id) == "string" and BY_ID[id]) if Array.isArray(a) else []
         except Exception as e:
             return []
     def write():
@@ -44,52 +41,49 @@ def _cbk0pv_1(root):
         except Exception as e:
             pass
     def fire():
-        @arrow
-        def _cbk0pv_6(f):
+        def each_f_2(f):
             try:
                 f(favs.slice())
             except Exception as e:
                 pass
-        listeners.forEach(_cbk0pv_6)
+        listeners.forEach(each_f_2)
     favs = read()
-    @arrow
-    def _cbk0pv_7(ev):
-        if (ev.key == KEY) or (ev.key is null):
+    def on_storage(ev):
+        if ev.key == KEY or ev.key is null:
             favs = read()
             fire()
             refresh()
-    window.addEventListener("storage", _cbk0pv_7)
-    def _cbk0pv_8(id):
+    window.addEventListener("storage", on_storage)
+    def fn_id(id):
         if not BY_ID[id]:
             return False
         favs = read()
         # (pick up a star made in another app a moment ago)
         i = favs.indexOf(id)
-        if i == (-1):
+        if i == -1:
             favs.push(id)
         else:
             favs.splice(i, 1)
         write()
         fire()
         refresh()
-        return i == (-1)
-    def _cbk0pv_9(ids):
+        return i == -1
+    def fn_ids(ids):
         favs = read()
         changed = False
-        @arrow
-        def _cbk0pv_10(id):
-            if BY_ID[id] and (favs.indexOf(id) == (-1)):
+        def each_id(id):
+            if BY_ID[id] and favs.indexOf(id) == -1:
                 favs.push(id)
                 changed = True
-        (ids or []).forEach(_cbk0pv_10)
+        (ids or []).forEach(each_id)
         if changed:
             write()
             fire()
             refresh()
         return changed
-    def _cbk0pv_11(fn):
+    def fn_fn(fn):
         listeners.push(fn)
-    api = {"styles": STYLES, "find": lambda id: BY_ID[id] or None, "favs": lambda: favs.slice(), "isFav": lambda id: favs.indexOf(id) != (-1), "toggle": _cbk0pv_8, "add": _cbk0pv_9, "onChange": _cbk0pv_11, "open": open, "close": close}
+    api = {"styles": STYLES, "find": lambda id: BY_ID[id] or None, "favs": lambda: favs.slice(), "isFav": lambda id: favs.indexOf(id) != -1, "toggle": fn_id, "add": fn_ids, "onChange": fn_fn, "open": open, "close": close}
     root.PSL = api
     # ---------- the lookup window ----------
     box = None
@@ -101,8 +95,8 @@ def _cbk0pv_1(root):
             const l = document.createElement("link")
             l.id = "psl-us-css"
             l.rel = "stylesheet"
-            const v = regex("[?&]v=([\\w]+)", "").exec(SCRIPT)
-            l.href = SCRIPT.replace(regex("psl\\.js[^/]*$", ""), "unique-styles.css") + (("?v=" + v[1]) if v else "")
+            const v = regex(r"[?&]v=([\w]+)", "").exec(SCRIPT)
+            l.href = SCRIPT.replace(regex(r"psl\.js[^/]*$", ""), "unique-styles.css") + ("?v=" + v[1] if v else "")
             document.head.appendChild(l)
         if not document.getElementById("psl-style"):
             const st = document.createElement("style")
@@ -111,89 +105,80 @@ def _cbk0pv_1(root):
             document.head.appendChild(st)
     STAR = "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z\"/></svg>"
     def matches():
-        words = state.q.toLowerCase().split(regex("\\s+", "")).filter(Boolean)
-        @arrow
-        def _cbk0pv_12(s):
+        words = state.q.toLowerCase().split(regex(r"\s+", "")).filter(Boolean)
+        def keep_s(s):
             if state.col == "fav":
-                if favs.indexOf(s.id) == (-1):
+                if favs.indexOf(s.id) == -1:
                     return False
-            elif (state.col != "all") and (s.col != state.col):
+            elif state.col != "all" and s.col != state.col:
                 return False
-            return words.every(lambda w: s.hay.indexOf(w) != (-1))
-        return STYLES.filter(_cbk0pv_12)
+            return words.every(lambda w: s.hay.indexOf(w) != -1)
+        return STYLES.filter(keep_s)
     def esc(t):
-        return String(t).replace(regex("[&<>\"]", "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
+        return String(t).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
     def refresh():
         if not box:
             return
         list = matches()
         cols = box.querySelector(".psl-cols")
         cols.innerHTML = ""
-        @arrow
-        def _cbk0pv_13(c):
+        def each_c(c):
             b = document.createElement("button")
             b.type = "button"
-            b.className = "psl-col" + (" on" if (state.col == c[0]) else "")
-            b.textContent = ("★ " if (c[0] == "fav") else "") + c[1]
-            @arrow
-            def _cbk0pv_14():
+            b.className = "psl-col" + (" on" if state.col == c[0] else "")
+            b.textContent = ("★ " if c[0] == "fav" else "") + c[1]
+            def on_click():
                 state.col = c[0]
                 state.shown = PAGE
                 refresh()
-            b.addEventListener("click", _cbk0pv_14)
+            b.addEventListener("click", on_click)
             cols.appendChild(b)
-        [["all", "All"], ["fav", ("Favorites (" + favs.length) + ")"]].concat(Object.keys(DATA.cols).map(lambda k: [k, DATA.cols[k]])).forEach(_cbk0pv_13)
+        [["all", "All"], ["fav", "Favorites (" + favs.length + ")"]].concat(Object.keys(DATA.cols).map(lambda k: [k, DATA.cols[k]])).forEach(each_c)
         count = document.createElement("span")
         count.className = "psl-count"
-        count.textContent = (list.length + " style") + ("" if (list.length == 1) else "s")
+        count.textContent = list.length + " style" + ("" if list.length == 1 else "s")
         cols.appendChild(count)
         grid = box.querySelector(".psl-grid")
         keepScroll = grid.scrollTop
         grid.innerHTML = ""
-        @arrow
-        def _cbk0pv_15(s):
+        def each_s_2(s):
             card = document.createElement("div")
             card.className = "psl-card"
             card.setAttribute("role", "button")
             card.tabIndex = 0
-            card.title = ("Insert: <" + s.id) + " words>"
-            card.innerHTML = (((((((((((((("<div class=\"psl-stage\"><span class=\"" + s.cls) + "\">Text</span></div><div class=\"psl-name\">") + esc(s.famName)) + "</div><div class=\"psl-sub\">") + esc(s.name)) + " · ") + esc(s.colName)) + "</div>") + "<button type=\"button\" class=\"psl-star") + (" on" if (favs.indexOf(s.id) != (-1)) else "")) + "\" title=\"") + ("Remove from favorites" if (favs.indexOf(s.id) != (-1)) else "Add to favorites")) + "\" aria-label=\"Favorite\">") + STAR) + "</button>"
-            @arrow
-            def _cbk0pv_16():
+            card.title = "Insert: <" + s.id + " words>"
+            card.innerHTML = "<div class=\"psl-stage\"><span class=\"" + s.cls + "\">Text</span></div><div class=\"psl-name\">" + esc(s.famName) + "</div><div class=\"psl-sub\">" + esc(s.name) + " · " + esc(s.colName) + "</div>" + "<button type=\"button\" class=\"psl-star" + (" on" if favs.indexOf(s.id) != -1 else "") + "\" title=\"" + ("Remove from favorites" if favs.indexOf(s.id) != -1 else "Add to favorites") + "\" aria-label=\"Favorite\">" + STAR + "</button>"
+            def pick():
                 close()
                 if opts and opts.insert:
                     opts.insert(s)
-            pick = _cbk0pv_16
-            @arrow
-            def _cbk0pv_17(ev):
+            def on_click_2(ev):
                 if ev.target.closest(".psl-star"):
                     api.toggle(s.id)
                     ev.stopPropagation()
                     return
                 pick()
-            card.addEventListener("click", _cbk0pv_17)
-            @arrow
-            def _cbk0pv_18(ev):
-                if (ev.key == "Enter") and (not ev.target.closest(".psl-star")):
+            card.addEventListener("click", on_click_2)
+            def on_keydown(ev):
+                if ev.key == "Enter" and not ev.target.closest(".psl-star"):
                     ev.preventDefault()
                     pick()
-            card.addEventListener("keydown", _cbk0pv_18)
+            card.addEventListener("keydown", on_keydown)
             grid.appendChild(card)
-        list.slice(0, state.shown).forEach(_cbk0pv_15)
+        list.slice(0, state.shown).forEach(each_s_2)
         if not list.length:
             const n = document.createElement("div")
             n.className = "psl-none"
-            n.textContent = "No favorites yet! Press the star on a style to keep it here." if (state.col == "fav") else "No styles match that search!"
+            n.textContent = "No favorites yet! Press the star on a style to keep it here." if state.col == "fav" else "No styles match that search!"
             grid.appendChild(n)
         elif list.length > state.shown:
             const m = document.createElement("div")
             m.className = "psl-more"
-            m.innerHTML = ("<button type=\"button\">Show more (" + (list.length - state.shown)) + " left)</button>"
-            @arrow
-            def _cbk0pv_19():
+            m.innerHTML = "<button type=\"button\">Show more (" + (list.length - state.shown) + " left)</button>"
+            def on_click_3():
                 state.shown += PAGE * 2
                 refresh()
-            m.firstChild.addEventListener("click", _cbk0pv_19)
+            m.firstChild.addEventListener("click", on_click_3)
             grid.appendChild(m)
         grid.scrollTop = keepScroll
     def open(o):
@@ -204,31 +189,28 @@ def _cbk0pv_1(root):
         state = {"q": "", "col": "fav" if favs.length else "all", "shown": PAGE}
         box = document.createElement("div")
         box.className = "psl-back"
-        box.innerHTML = (((("<div class=\"psl-box\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Poolside Style Lookup\"><div class=\"psl-head\"><h3>Poolside Style Lookup</h3><button type=\"button\" class=\"psl-x\" aria-label=\"Close\">×</button></div>" + "<div class=\"psl-tools\"><input class=\"psl-q\" type=\"search\" placeholder=\"Search 8,550 Poolside styles (ripple, gold, tag, wave...)\" autocomplete=\"off\" spellcheck=\"false\" aria-label=\"Search Poolside styles\"></div>") + "<div class=\"psl-cols\"></div><div class=\"psl-grid\"></div>") + "<div class=\"psl-foot\">Click a style to ") + (opts.verb or "use it")) + ". Star the ones you love: favorites are shared by every Radii Office app! In Poolside Keydown a style is written <b>&lt;style-id words&gt;</b>.</div></div>"
+        box.innerHTML = "<div class=\"psl-box\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Poolside Style Lookup\"><div class=\"psl-head\"><h3>Poolside Style Lookup</h3><button type=\"button\" class=\"psl-x\" aria-label=\"Close\">×</button></div>" + "<div class=\"psl-tools\"><input class=\"psl-q\" type=\"search\" placeholder=\"Search 8,550 Poolside styles (ripple, gold, tag, wave...)\" autocomplete=\"off\" spellcheck=\"false\" aria-label=\"Search Poolside styles\"></div>" + "<div class=\"psl-cols\"></div><div class=\"psl-grid\"></div>" + "<div class=\"psl-foot\">Click a style to " + (opts.verb or "use it") + ". Star the ones you love: favorites are shared by every Radii Office app! In Poolside Keydown a style is written <b>&lt;style-id words&gt;</b>.</div></div>"
         document.body.appendChild(box)
         q = box.querySelector(".psl-q")
-        @arrow
-        def _cbk0pv_20():
+        def on_input():
             state.q = q.value
             state.shown = PAGE
             refresh()
-        q.addEventListener("input", _cbk0pv_20)
+        q.addEventListener("input", on_input)
         box.querySelector(".psl-x").addEventListener("click", close)
-        @arrow
-        def _cbk0pv_21(ev):
+        def on_mousedown(ev):
             if ev.target == box:
                 close()
-        box.addEventListener("mousedown", _cbk0pv_21)
-        @arrow
-        def _cbk0pv_22(ev):
+        box.addEventListener("mousedown", on_mousedown)
+        def on_keydown_2(ev):
             if ev.key == "Escape":
                 ev.stopPropagation()
                 close()
-        box.addEventListener("keydown", _cbk0pv_22)
+        box.addEventListener("keydown", on_keydown_2)
         refresh()
         setTimeout(lambda: q.focus(), 30)
     def close():
         if box:
             box.remove()
             box = None
-_cbk0pv_1(window)
+fn_root_k0pv(window)

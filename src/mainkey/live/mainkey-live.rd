@@ -19,19 +19,19 @@
 #
 # Reading YAML .kb files uses js-yaml (loaded from cdnjs on demand if it isn't
 # on the page already). JSON .kb files need nothing extra!
-def _cbxtlh_1(root):
-    js("'use strict'")
+def fn_root_xtlh(root):
+    use strict
     VERSION = "1.1.0"
     YAML_CDN = "https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"
     FIELD_TYPES = ["text", "number", "tag"]
     STORE_PREFIX = "mainkey-live:"
-    hasDOM = (typeof(document)) != "undefined"
+    hasDOM = typeof(document) != "undefined"
     registry = {}
     # storage key -> Promise<Database>, so widgets share one live db!
     yamlPromise = None
     # ---------- small helpers ----------
     def escapeHtml(s):
-        return String("" if ((s == undefined) or (s is null)) else s).replace(regex("&", "g"), "&amp;").replace(regex("<", "g"), "&lt;").replace(regex(">", "g"), "&gt;").replace(regex("\"", "g"), "&quot;").replace(regex("'", "g"), "&#39;")
+        return String("" if s == undefined or s is null else s).replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;").replace(regex(r'"', "g"), "&quot;").replace(regex(r"'", "g"), "&#39;")
     def clone(v):
         return JSON.parse(JSON.stringify(v))
     # FNV-1a hash: tells us when the site owner publishes a new .kb file!
@@ -39,7 +39,7 @@ def _cbxtlh_1(root):
         h = 0x811c9dc5
         cfor var i = 0; i < str.length; i += 1:
             h ^= str.charCodeAt(i)
-            js(r"""h = Math.imul(h, 0x01000193) >>> 0;""")
+            h = Math.imul(h, 0x01000193) >>> 0
         return h.toString(36)
     def storage():
         try:
@@ -51,35 +51,35 @@ def _cbxtlh_1(root):
         except Exception as e:
             return None
     def csvCell(v):
-        s = String("" if ((v == undefined) or (v is null)) else v)
-        return (("\"" + s.replace(regex("\"", "g"), "\"\"")) + "\"") if regex("[\",\\n\\r]", "").test(s) else s
+        s = String("" if v == undefined or v is null else v)
+        return "\"" + s.replace(regex(r'"', "g"), "\"\"") + "\"" if regex(r'[",\n\r]', "").test(s) else s
     def slug(name):
-        return String(name).toLowerCase().replace(regex("\\s+", "g"), "_").replace(regex("[^a-z0-9_]", "g"), "")
+        return String(name).toLowerCase().replace(regex(r"\s+", "g"), "_").replace(regex(r"[^a-z0-9_]", "g"), "")
     def isBlank(v):
-        return ((v == undefined) or (v is null)) or (v == "")
+        return v == undefined or v is null or v == ""
     def loadYaml():
         if root.jsyaml:
             return Promise.resolve(root.jsyaml)
         if yamlPromise:
             return yamlPromise
-        def _cbxtlh_2(resolve, reject):
+        def fn_resolve(resolve, reject):
             if not hasDOM:
                 return reject(new Error("Mainkey: YAML .kb files need js-yaml (set globalThis.jsyaml) outside the browser!"))
             s = document.createElement("script")
             s.src = YAML_CDN
-            def _cbxtlh_3():
+            def fn_2():
                 resolve(root.jsyaml) if root.jsyaml else reject(new Error("Mainkey: js-yaml loaded but jsyaml is missing!"))
-            s.onload = _cbxtlh_3
-            def _cbxtlh_4():
+            s.onload = fn_2
+            def fn_3():
                 yamlPromise = None
                 reject(new Error("Mainkey: could not load js-yaml to read this YAML .kb file! Add js-yaml to the page, or export the file as JSON!"))
-            s.onerror = _cbxtlh_4
+            s.onerror = fn_3
             document.head.appendChild(s)
-        yamlPromise = new Promise(_cbxtlh_2)
+        yamlPromise = new Promise(fn_resolve)
         return yamlPromise
     # ---------- parsing & normalizing ----------
     def parseKB(text):
-        t = String(text).replace(regex("^\\uFEFF", ""), "").trim()
+        t = String(text).replace(regex(r"^\uFEFF", ""), "").trim()
         if not t:
             return Promise.reject(new Error("Mainkey: the .kb file is empty!"))
         if t.charAt(0) == "{":
@@ -88,48 +88,47 @@ def _cbxtlh_1(root):
             except Exception as e:
                 # not JSON, try YAML!
                 pass
-        def _cbxtlh_5(y):
+        def then_y(y):
             return y.load(t)
-        return loadYaml().then(_cbxtlh_5)
+        return loadYaml().then(then_y)
     def normalize(doc):
-        if (not doc) or ((typeof(doc)) != "object"):
+        if not doc or typeof(doc) != "object":
             raise new Error("Mainkey: this is not a Mainkey database!")
-        if (not Array.isArray(doc.fields)) or (not Array.isArray(doc.records)):
+        if not Array.isArray(doc.fields) or not Array.isArray(doc.records):
             raise new Error("Mainkey: a .kb file needs \"fields\" and \"records\" lists!")
         seen = {}
         fields = []
-        def _cbxtlh_6(f):
-            if (not f) or ((typeof(f)) != "object"):
+        def each_f(f):
+            if not f or typeof(f) != "object":
                 return
             id = String(slug(f.name or "") if isBlank(f.id) else f.id)
-            if (not id) or seen[id]:
+            if not id or seen[id]:
                 return
             seen[id] = True
-            fields.push({"id": id, "name": String(id if isBlank(f.name) else f.name), "type": f.type if (FIELD_TYPES.indexOf(f.type) >= 0) else "text"})
-        doc.fields.forEach(_cbxtlh_6)
+            fields.push({"id": id, "name": String(id if isBlank(f.name) else f.name), "type": f.type if FIELD_TYPES.indexOf(f.type) >= 0 else "text"})
+        doc.fields.forEach(each_f)
         if fields.length == 0:
             raise new Error("Mainkey: the database has no fields!")
         ids = {}
         records = []
-        def _cbxtlh_7(r):
-            if ((not r) or ((typeof(r)) != "object")) or Array.isArray(r):
+        def each_r(r):
+            if not r or typeof(r) != "object" or Array.isArray(r):
                 return
             rec = clone(r)
             if isBlank(rec.id) or ids[String(rec.id)]:
                 rec.id = nextId(ids)
             ids[String(rec.id)] = True
             records.push(rec)
-        doc.records.forEach(_cbxtlh_7)
+        doc.records.forEach(each_r)
         return {"app": doc.app or "Radii Base", "version": String(doc.version or "1.0"), "fields": fields, "records": records}
     idCounter = 0
     def nextId(taken):
-        js(r"""var id = Date.now() * 100 + (idCounter++ % 100);""")
-        declare id
+        id = Date.now() * 100 + (idCounter++) % 100
         while taken[String(id)]:
             id += 1
         return id
     def readSource(source):
-        if source and ((typeof(source)) == "object"):
+        if source and typeof(source) == "object":
             return Promise.resolve({"doc": source, "text": JSON.stringify(source)})
         src = String(source or "")
         if not src:
@@ -138,33 +137,33 @@ def _cbxtlh_1(root):
             # Inline data: <script type="application/json" id="my-db">…</script>
             var el = document.querySelector(src) if hasDOM else None
             if not el:
-                return Promise.reject(new Error(("Mainkey: no element matches " + src) + "!"))
+                return Promise.reject(new Error("Mainkey: no element matches " + src + "!"))
             var inline = el.textContent or ""
-            def _cbxtlh_8(doc):
+            def then_doc(doc):
                 return {"doc": doc, "text": inline}
-            return parseKB(inline).then(_cbxtlh_8)
-        if (typeof(fetch)) != "function":
+            return parseKB(inline).then(then_doc)
+        if typeof(fetch) != "function":
             return Promise.reject(new Error("Mainkey: fetch() is not available here!"))
-        def _cbxtlh_9(res):
+        def then_res(res):
             if not res.ok:
-                raise new Error(((("Mainkey: could not load " + src) + " (HTTP ") + res.status) + ")!")
+                raise new Error("Mainkey: could not load " + src + " (HTTP " + res.status + ")!")
             return res.text()
-        def _cbxtlh_10():
-            local_ = (hasDOM and root.location) and (root.location.protocol == "file:")
-            raise new Error((("Mainkey: could not load " + src) + "!") + (" Pages opened straight from your disk cannot fetch files, so serve the folder from a website (or use the one-file HTML export)!" if local_ else ""))
-        def _cbxtlh_11(text):
-            def _cbxtlh_12(doc):
+        def then_2():
+            local_ = hasDOM and root.location and root.location.protocol == "file:"
+            raise new Error("Mainkey: could not load " + src + "!" + (" Pages opened straight from your disk cannot fetch files, so serve the folder from a website (or use the one-file HTML export)!" if local_ else ""))
+        def then_text(text):
+            def then_doc_2(doc):
                 return {"doc": doc, "text": text}
-            return parseKB(text).then(_cbxtlh_12)
-        return fetch(src, {"cache": "no-cache"}).then(_cbxtlh_9, _cbxtlh_10).then(_cbxtlh_11)
+            return parseKB(text).then(then_doc_2)
+        return fetch(src, {"cache": "no-cache"}).then(then_res, then_2).then(then_text)
     def storeKeyFor(source, options):
         if options.key:
             return STORE_PREFIX + options.key
-        if source and ((typeof(source)) == "object"):
+        if source and typeof(source) == "object":
             return None
         # objects have no stable name!
         src = String(source)
-        if (src.charAt(0) != "#") and hasDOM:
+        if src.charAt(0) != "#" and hasDOM:
             try:
                 src = new URL(src, document.baseURI).href
             except Exception as e:
@@ -183,11 +182,11 @@ def _cbxtlh_1(root):
         this._base = meta.base
         # hash of the published file!
         this._storeKey = meta.storeKey
-        this._persist = meta.persist and (not (not meta.storeKey))
+        this._persist = meta.persist and not not meta.storeKey
         this._listeners = []
         this._onChange = meta.onChange
         this.source = meta.source
-        this.edited = not (not meta.edited)
+        this.edited = not not meta.edited
         this._watchOtherTabs()
     js(r"""Database.prototype = {
         // --- reading ---
@@ -523,19 +522,19 @@ def _cbxtlh_1(root):
         options = options or {}
         storeKey = storeKeyFor(source, options)
         persist = options.persist != False
-        regKey = ((storeKey + ("" if persist else "#nopersist")) + (("#host=" + options.host) if options.host else "")) if storeKey else None
+        regKey = storeKey + ("" if persist else "#nopersist") + ("#host=" + options.host if options.host else "") if storeKey else None
         if regKey and registry[regKey]:
             return registry[regKey]
-        def _cbxtlh_13(got):
+        def then_got(got):
             original = normalize(got.doc)
             base = hash(JSON.stringify(original))
             state = clone(original)
             edited = False
-            ls = (persist and storeKey) and storage()
+            ls = persist and storeKey and storage()
             if ls:
                 try:
                     var saved = JSON.parse(ls.getItem(storeKey) or "null")
-                    if saved and (saved.base == base):
+                    if saved and saved.base == base:
                         var n = normalize(saved)
                         state.fields = n.fields
                         state.records = n.records
@@ -545,22 +544,22 @@ def _cbxtlh_1(root):
                         # the site published a new file, start fresh!
                 except Exception as e:
                     pass
-            db = new Database(state, {"original": original, "base": base, "storeKey": storeKey, "persist": persist, "onChange": options.onChange, "source": source if ((typeof(source)) == "string") else None, "edited": edited})
+            db = new Database(state, {"original": original, "base": base, "storeKey": storeKey, "persist": persist, "onChange": options.onChange, "source": source if typeof(source) == "string" else None, "edited": edited})
             if options.host:
                 attachRemote(db, options.host)
             # (a hosted database: the host tab is the server!)
             return db
-        p = readSource(source).then(_cbxtlh_13)
+        p = readSource(source).then(then_got)
         if regKey:
             registry[regKey] = p
-            def _cbxtlh_14():
+            def on_error():
                 del registry[regKey]
-            p.catch(_cbxtlh_14)
+            p.catch(on_error)
         return p
     # ---------- the widget ----------
     CSS = [".mk-live{--mk-accent:#a305ff;--mk-accent-2:#c45eff;--mk-ink:#1e293b;--mk-muted:#64748b;--mk-line:rgba(163,5,255,.18);", "font-family:\"JetBrains Mono\",ui-monospace,\"Segoe UI\",monospace;font-size:13px;color:var(--mk-ink);box-sizing:border-box;", "background:linear-gradient(180deg,#fff 0%,#f6e6ff 100%);border:1px solid var(--mk-line);border-radius:14px;", "box-shadow:0 10px 30px rgba(40,0,70,.15);padding:12px;display:flex;flex-direction:column;gap:10px;position:relative;text-align:left}", ".mk-live *,.mk-live *::before,.mk-live *::after{box-sizing:border-box}", ".mk-live [hidden]{display:none!important}", ".mk-live.mk-ro [data-act=\"add\"],.mk-live.mk-ro [data-act=\"edit\"],.mk-live.mk-ro [data-act=\"del\"],.mk-live.mk-ro [data-act=\"ask-del\"],.mk-live.mk-ro [data-act=\"dup\"],.mk-live.mk-ro [data-act=\"revert\"]{display:none!important}", ".mk-title{margin:0 2px;font-size:16px;font-weight:800;color:var(--mk-accent)}", ".mk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}", ".mk-search{flex:1 1 180px;min-width:0;font:inherit;color:inherit;background:#fff;border:1px solid var(--mk-line);border-radius:8px;padding:7px 10px;outline:none}", ".mk-search:focus,.mk-input:focus{border-color:var(--mk-accent);box-shadow:0 0 0 3px rgba(163,5,255,.15)}", ".mk-count{font-size:11px;color:var(--mk-muted);white-space:nowrap}", ".mk-btn{font:inherit;font-size:12px;font-weight:700;color:var(--mk-ink);background:#fff;border:1px solid var(--mk-line);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}", ".mk-btn:hover{border-color:var(--mk-accent)}", ".mk-btn.mk-primary,.mk-btn[aria-pressed=\"true\"]{color:#fff;border-color:transparent;background:linear-gradient(180deg,var(--mk-accent-2),var(--mk-accent));box-shadow:0 3px 10px rgba(163,5,255,.35)}", ".mk-btn.mk-danger{color:#b91c1c;border-color:rgba(239,68,68,.4)}", ".mk-seg{display:inline-flex;gap:4px}", ".mk-menu-wrap{position:relative}", ".mk-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1px solid var(--mk-line);border-radius:10px;box-shadow:0 10px 25px rgba(40,0,70,.2);padding:4px;display:flex;flex-direction:column;min-width:190px}", ".mk-menu button{font:inherit;font-size:12px;text-align:left;background:none;border:0;border-radius:6px;padding:7px 10px;cursor:pointer;color:var(--mk-ink)}", ".mk-menu button:hover{background:rgba(163,5,255,.1)}", ".mk-body{overflow:auto;max-height:var(--mk-height,none);border-radius:10px}", ".mk-table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}", ".mk-table th{background:linear-gradient(180deg,var(--mk-accent-2),var(--mk-accent));color:#fff;font-size:12px;text-align:left;padding:8px 10px;white-space:nowrap}", ".mk-table th button{all:unset;cursor:pointer;display:block;width:100%}", ".mk-table th button:focus-visible{outline:2px solid #fff;outline-offset:2px}", ".mk-table td{padding:7px 10px;border-bottom:1px solid var(--mk-line);vertical-align:top;overflow-wrap:anywhere}", ".mk-table tr:last-child td{border-bottom:0}", ".mk-table td.mk-num{text-align:right;font-variant-numeric:tabular-nums}", ".mk-acts{white-space:nowrap;text-align:right;width:1%}", ".mk-icon{font:inherit;background:none;border:0;cursor:pointer;padding:2px 4px;border-radius:5px}", ".mk-icon:hover{background:rgba(163,5,255,.12)}", ".mk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}", ".mk-card{background:#fff;border:1px solid var(--mk-line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:5px;box-shadow:0 3px 10px rgba(40,0,70,.06)}", ".mk-card-title{font-weight:800;font-size:14px;overflow-wrap:anywhere}", ".mk-card-row{font-size:11px;color:var(--mk-muted);overflow-wrap:anywhere}", ".mk-card-row strong{color:var(--mk-ink)}", ".mk-card .mk-acts{text-align:left;margin-top:4px}", ".mk-tag{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:hsl(var(--h),70%,30%);background:hsl(var(--h),85%,92%);border:1px solid hsl(var(--h),60%,80%)}", ".mk-empty{padding:22px;text-align:center;color:var(--mk-muted);background:#fff;border-radius:10px}", ".mk-stats{font-size:11px;color:var(--mk-muted)}", ".mk-error{padding:14px;border-radius:10px;background:#fff1f2;color:#9f1239;border:1px solid #fecdd3;font-size:13px}", ".mk-modal{position:fixed;inset:0;z-index:2147483000;background:rgba(15,0,30,.45);display:flex;align-items:center;justify-content:center;padding:16px}", ".mk-dialog{width:min(420px,100%);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#fff,#f6e6ff);border-radius:14px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}", ".mk-dialog h3{margin:0;font-size:15px;color:var(--mk-accent)}", ".mk-label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:var(--mk-muted)}", ".mk-input{font:inherit;font-size:13px;color:var(--mk-ink);background:#fff;border:1px solid var(--mk-line);border-radius:8px;padding:7px 10px;outline:none}", ".mk-dialog-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}", ".mk-dialog-acts .mk-danger{margin-right:auto}", ".mk-confirm{font-size:12px;color:#9f1239}"].join("\n")
     def injectCSS():
-        if (not hasDOM) or document.getElementById("mainkey-live-css"):
+        if not hasDOM or document.getElementById("mainkey-live-css"):
             return
         s = document.createElement("style")
         s.id = "mainkey-live-css"
@@ -570,19 +569,19 @@ def _cbxtlh_1(root):
         h = 0
         s = String(v)
         cfor var i = 0; i < s.length; i += 1:
-            h = ((h * 31) + s.charCodeAt(i)) % 360
+            h = (h * 31 + s.charCodeAt(i)) % 360
         return h
     def round(n):
         return Math.round(n * 100) / 100
     def attrBool(v, dflt):
-        if (v == undefined) or (v is null):
+        if v == undefined or v is null:
             return dflt
-        return not regex("^(false|0|no|off)$", "i").test(String(v).trim())
+        return not regex(r"^(false|0|no|off)$", "i").test(String(v).trim())
     def Widget(el, db, opts):
         this.el = el
         this.db = db
         this.opts = opts
-        this.view = "cards" if (opts.view == "cards") else "table"
+        this.view = "cards" if opts.view == "cards" else "table"
         this.search = ""
         this.sort = None
         this.dir = "asc"
@@ -590,141 +589,141 @@ def _cbxtlh_1(root):
         # null = closed, '' = new record, otherwise a record id!
         this._build()
         self = this
-        def _cbxtlh_15():
+        def subscribe_fn():
             self.render()
-        this._unsub = db.subscribe(_cbxtlh_15)
+        this._unsub = db.subscribe(subscribe_fn)
         this.render()
-    def _cbxtlh_16():
+    def fn_4():
         o = this.opts
         el = this.el
         el.classList.add("mk-live")
         if o.accent:
             js(r"""el.style.setProperty('--mk-accent', o.accent), el.style.setProperty('--mk-accent-2', o.accent);""")
         if o.height:
-            el.style.setProperty("--mk-height", (o.height + "px") if regex("^\\d+$", "").test(String(o.height)) else o.height)
-        el.innerHTML = ((((((((((((((("<h2 class=\"mk-title\">" + escapeHtml(o.title)) + "</h2>") if o.title else "") + "<div class=\"mk-bar\">") + ("<input class=\"mk-search\" type=\"search\" placeholder=\"Search records!\" aria-label=\"Search records\">" if o.search else "")) + "<span class=\"mk-count\" aria-live=\"polite\"></span>") + "<span class=\"mk-seg\" role=\"group\" aria-label=\"View\">") + "<button type=\"button\" class=\"mk-btn\" data-act=\"view\" data-view=\"table\">Table</button>") + "<button type=\"button\" class=\"mk-btn\" data-act=\"view\" data-view=\"cards\">Cards</button>") + "</span>") + ("<button type=\"button\" class=\"mk-btn mk-primary\" data-act=\"add\">+ Add</button>" if o.editable else "")) + ((((("<span class=\"mk-menu-wrap\"><button type=\"button\" class=\"mk-btn\" data-act=\"menu\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"More\">⋯</button>" + "<div class=\"mk-menu\" hidden>") + ("<button type=\"button\" data-act=\"dl-kb\">Download .kb</button><button type=\"button\" data-act=\"dl-csv\">Download .csv</button>" if o.downloads else "")) + ("<button type=\"button\" data-act=\"revert\">Undo all my changes</button>" if o.editable else "")) + "</div></span>") if (o.downloads or o.editable) else "")) + "</div>") + "<div class=\"mk-body\"></div>") + "<div class=\"mk-stats\"></div>") + "<div class=\"mk-modal\" hidden></div>"
-        def _cbxtlh_17(sel):
+            el.style.setProperty("--mk-height", o.height + "px" if regex(r"^\d+$", "").test(String(o.height)) else o.height)
+        el.innerHTML = ("<h2 class=\"mk-title\">" + escapeHtml(o.title) + "</h2>" if o.title else "") + "<div class=\"mk-bar\">" + ("<input class=\"mk-search\" type=\"search\" placeholder=\"Search records!\" aria-label=\"Search records\">" if o.search else "") + "<span class=\"mk-count\" aria-live=\"polite\"></span>" + "<span class=\"mk-seg\" role=\"group\" aria-label=\"View\">" + "<button type=\"button\" class=\"mk-btn\" data-act=\"view\" data-view=\"table\">Table</button>" + "<button type=\"button\" class=\"mk-btn\" data-act=\"view\" data-view=\"cards\">Cards</button>" + "</span>" + ("<button type=\"button\" class=\"mk-btn mk-primary\" data-act=\"add\">+ Add</button>" if o.editable else "") + ("<span class=\"mk-menu-wrap\"><button type=\"button\" class=\"mk-btn\" data-act=\"menu\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"More\">⋯</button>" + "<div class=\"mk-menu\" hidden>" + ("<button type=\"button\" data-act=\"dl-kb\">Download .kb</button><button type=\"button\" data-act=\"dl-csv\">Download .csv</button>" if o.downloads else "") + ("<button type=\"button\" data-act=\"revert\">Undo all my changes</button>" if o.editable else "") + "</div></span>" if o.downloads or o.editable else "") + "</div>" + "<div class=\"mk-body\"></div>" + "<div class=\"mk-stats\"></div>" + "<div class=\"mk-modal\" hidden></div>"
+        def fn_sel(sel):
             return el.querySelector(sel)
-        this.$ = _cbxtlh_17
+        this.$ = fn_sel
         self = this
-        def _cbxtlh_18(e):
+        def fn_e(e):
             self._click(e)
-        this._onClick = _cbxtlh_18
-        def _cbxtlh_19(e):
+        this._onClick = fn_e
+        def fn_e_2(e):
             if e.target.classList.contains("mk-search"):
                 self.search = e.target.value
                 self.render()
-        this._onInput = _cbxtlh_19
-        def _cbxtlh_20(e):
+        this._onInput = fn_e_2
+        def fn_e_3(e):
             if e.key == "Escape":
                 self._closeMenu()
                 if self.editing is not null:
                     self._closeForm()
-        this._onKey = _cbxtlh_20
-        def _cbxtlh_21(e):
+        this._onKey = fn_e_3
+        def fn_e_4(e):
             if not el.contains(e.target):
                 self._closeMenu()
-        this._onDocClick = _cbxtlh_21
-        def _cbxtlh_22(e):
+        this._onDocClick = fn_e_4
+        def fn_e_5(e):
             e.preventDefault()
             self._saveForm()
-        this._onSubmit = _cbxtlh_22
+        this._onSubmit = fn_e_5
         el.addEventListener("click", this._onClick)
         el.addEventListener("input", this._onInput)
         el.addEventListener("keydown", this._onKey)
         el.addEventListener("submit", this._onSubmit)
         document.addEventListener("click", this._onDocClick)
-    def _cbxtlh_23():
+    def fn_5():
         db = this.db
         rows = db.query({"search": this.search, "sort": this.sort, "dir": this.dir})
         fields = db.fields
         self = this
-        def _cbxtlh_24(b):
+        def each_b(b):
             b.setAttribute("aria-pressed", String(b.getAttribute("data-view") == self.view))
-        this.el.querySelectorAll("[data-act=\"view\"]").forEach(_cbxtlh_24)
-        this.$(".mk-count").textContent = ((db.count + (" record" if (db.count == 1) else " records")) if (rows.length == db.count) else (((rows.length + " of ") + db.count) + " records")) + ((((" · " + ({"live": "● live (hosted)", "shared": "● live (shared)", "away": "host away: last shared copy", "waiting": "waiting for the host…", "offline": "offline: your changes are sent when you are back", "connecting": "connecting…"}[db.remote.state] or db.remote.state)) + (" · read-only" if db.remote.readOnly else "")) + ((" · " + db.remote.error) if db.remote.error else "")) if db.remote else "")
-        this.el.classList.toggle("mk-ro", not (not (db.remote and db.remote.readOnly)))
+        this.el.querySelectorAll("[data-act=\"view\"]").forEach(each_b)
+        this.$(".mk-count").textContent = (db.count + (" record" if db.count == 1 else " records") if rows.length == db.count else rows.length + " of " + db.count + " records") + (" · " + ({"live": "● live (hosted)", "shared": "● live (shared)", "away": "host away: last shared copy", "waiting": "waiting for the host…", "offline": "offline: your changes are sent when you are back", "connecting": "connecting…"}[db.remote.state] or db.remote.state) + (" · read-only" if db.remote.readOnly else "") + (" · " + db.remote.error if db.remote.error else "") if db.remote else "")
+        this.el.classList.toggle("mk-ro", not not (db.remote and db.remote.readOnly))
         body = this.$(".mk-body")
         if rows.length == 0:
-            body.innerHTML = ("<div class=\"mk-empty\">" + (("No records yet!" + (" Click + Add to make one!" if this.opts.editable else "")) if (db.count == 0) else "No matching records! Try a different search!")) + "</div>"
+            body.innerHTML = "<div class=\"mk-empty\">" + ("No records yet!" + (" Click + Add to make one!" if this.opts.editable else "") if db.count == 0 else "No matching records! Try a different search!") + "</div>"
         else:
-            body.innerHTML = this._cards(rows, fields) if (this.view == "cards") else this._table(rows, fields)
+            body.innerHTML = this._cards(rows, fields) if this.view == "cards" else this._table(rows, fields)
         this._stats(rows, fields)
-        if (((this.editing is not null) and (this.editing != "")) and (this.editing != "__revert__")) and (not db.get(this.editing)):
+        if this.editing is not null and this.editing != "" and this.editing != "__revert__" and not db.get(this.editing):
             this._closeForm()
-    def _cbxtlh_25(rec, f):
+    def fn_rec(rec, f):
         v = rec[f.id]
         if isBlank(v):
             return ""
         if f.type == "tag":
-            return ((("<span class=\"mk-tag\" style=\"--h:" + tagHue(v)) + "\">") + escapeHtml(v)) + "</span>"
-        if (typeof(v)) == "object":
+            return "<span class=\"mk-tag\" style=\"--h:" + tagHue(v) + "\">" + escapeHtml(v) + "</span>"
+        if typeof(v) == "object":
             return escapeHtml(JSON.stringify(v))
         return escapeHtml(v)
-    def _cbxtlh_26(id):
+    def fn_id(id):
         if not this.opts.editable:
             return ""
         i = escapeHtml(id)
-        return ((((((((("<span class=\"mk-acts\">" + "<button type=\"button\" class=\"mk-icon\" data-act=\"edit\" data-id=\"") + i) + "\" title=\"Edit\" aria-label=\"Edit\">✏️</button>") + "<button type=\"button\" class=\"mk-icon\" data-act=\"dup\" data-id=\"") + i) + "\" title=\"Duplicate\" aria-label=\"Duplicate\">📋</button>") + "<button type=\"button\" class=\"mk-icon\" data-act=\"del\" data-id=\"") + i) + "\" title=\"Delete\" aria-label=\"Delete\">🗑️</button>") + "</span>"
-    def _cbxtlh_27(rows, fields):
+        return "<span class=\"mk-acts\">" + "<button type=\"button\" class=\"mk-icon\" data-act=\"edit\" data-id=\"" + i + "\" title=\"Edit\" aria-label=\"Edit\">✏️</button>" + "<button type=\"button\" class=\"mk-icon\" data-act=\"dup\" data-id=\"" + i + "\" title=\"Duplicate\" aria-label=\"Duplicate\">📋</button>" + "<button type=\"button\" class=\"mk-icon\" data-act=\"del\" data-id=\"" + i + "\" title=\"Delete\" aria-label=\"Delete\">🗑️</button>" + "</span>"
+    def fn_rows(rows, fields):
         self = this
-        def _cbxtlh_28(f):
-            arrow = (" ▲" if (self.dir == "asc") else " ▼") if (self.sort == f.id) else ""
-            aria = ("ascending" if (self.dir == "asc") else "descending") if (self.sort == f.id) else "none"
-            return (((((("<th aria-sort=\"" + aria) + "\"><button type=\"button\" data-act=\"sort\" data-field=\"") + escapeHtml(f.id)) + "\" title=\"Sort\">") + escapeHtml(f.name)) + arrow) + "</button></th>"
-        head = fields.map(_cbxtlh_28).join("") + ("<th aria-label=\"Actions\"></th>" if this.opts.editable else "")
-        def _cbxtlh_29(r):
-            def _cbxtlh_30(f):
-                return ((("<td" + (" class=\"mk-num\"" if (f.type == "number") else "")) + ">") + self._cell(r, f)) + "</td>"
-            return (("<tr>" + fields.map(_cbxtlh_30).join("")) + ((("<td class=\"mk-acts\">" + self._actions(r.id)) + "</td>") if self.opts.editable else "")) + "</tr>"
-        body = rows.map(_cbxtlh_29).join("")
-        return ((("<table class=\"mk-table\"><thead><tr>" + head) + "</tr></thead><tbody>") + body) + "</tbody></table>"
-    def _cbxtlh_31(rows, fields):
+        def map_f(f):
+            arrow = (" ▲" if self.dir == "asc" else " ▼") if self.sort == f.id else ""
+            aria = ("ascending" if self.dir == "asc" else "descending") if self.sort == f.id else "none"
+            return "<th aria-sort=\"" + aria + "\"><button type=\"button\" data-act=\"sort\" data-field=\"" + escapeHtml(f.id) + "\" title=\"Sort\">" + escapeHtml(f.name) + arrow + "</button></th>"
+        head = fields.map(map_f).join("") + ("<th aria-label=\"Actions\"></th>" if this.opts.editable else "")
+        def map_r(r):
+            def map_f_2(f):
+                return "<td" + (" class=\"mk-num\"" if f.type == "number" else "") + ">" + self._cell(r, f) + "</td>"
+            return "<tr>" + fields.map(map_f_2).join("") + ("<td class=\"mk-acts\">" + self._actions(r.id) + "</td>" if self.opts.editable else "") + "</tr>"
+        body = rows.map(map_r).join("")
+        return "<table class=\"mk-table\"><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>"
+    def fn_rows_2(rows, fields):
         self = this
-        def _cbxtlh_32(f):
+        def keep_f(f):
             return f.id == "title"
-        def _cbxtlh_33(f):
+        def keep_f_2(f):
             return f.type == "text"
-        titleField = (fields.filter(_cbxtlh_32)[0] or fields.filter(_cbxtlh_33)[0]) or fields[0]
-        def _cbxtlh_34(r):
-            def _cbxtlh_35(f):
+        titleField = fields.filter(keep_f)[0] or fields.filter(keep_f_2)[0] or fields[0]
+        def map_r_2(r):
+            def keep_f_3(f):
                 return f != titleField
-            rest = fields.filter(_cbxtlh_35)
-            def _cbxtlh_36(f):
+            rest = fields.filter(keep_f_3)
+            def map_f_3(f):
                 if f.type == "tag":
-                    return "" if isBlank(r[f.id]) else (("<div>" + self._cell(r, f)) + "</div>")
-                return ((("<div class=\"mk-card-row\"><strong>" + escapeHtml(f.name)) + ":</strong> ") + self._cell(r, f)) + "</div>"
-            return ((((("<div class=\"mk-card\">" + "<div class=\"mk-card-title\">") + (self._cell(r, titleField) or "Untitled")) + "</div>") + rest.map(_cbxtlh_36).join("")) + self._actions(r.id)) + "</div>"
-        return ("<div class=\"mk-cards\">" + rows.map(_cbxtlh_34).join("")) + "</div>"
-    def _cbxtlh_37(rows, fields):
+                    return "" if isBlank(r[f.id]) else "<div>" + self._cell(r, f) + "</div>"
+                return "<div class=\"mk-card-row\"><strong>" + escapeHtml(f.name) + ":</strong> " + self._cell(r, f) + "</div>"
+            return "<div class=\"mk-card\">" + "<div class=\"mk-card-title\">" + (self._cell(r, titleField) or "Untitled") + "</div>" + rest.map(map_f_3).join("") + self._actions(r.id) + "</div>"
+        return "<div class=\"mk-cards\">" + rows.map(map_r_2).join("") + "</div>"
+    def fn_rows_3(rows, fields):
         bar = this.$(".mk-stats")
         db = this.db
         if rows.length == 0:
             bar.textContent = ""
             return
         parts = []
-        def _cbxtlh_38(f):
+        def each_f_2(f):
             if f.type != "number":
                 return
             s = db.stats(f.id, rows)
             if s.count:
-                parts.push((((((f.name + ": sum ") + round(s.sum)) + " / avg ") + round(s.avg)) + " / median ") + round(s.median))
-        fields.forEach(_cbxtlh_38)
-        def _cbxtlh_39(f):
+                parts.push(f.name + ": sum " + round(s.sum) + " / avg " + round(s.avg) + " / median " + round(s.median))
+        fields.forEach(each_f_2)
+        def keep_f_4(f):
             return f.type == "tag"
-        tag = fields.filter(_cbxtlh_39)[0]
+        tag = fields.filter(keep_f_4)[0]
         if tag:
             var c = db.counts(tag.id, rows)
             del c[""]
-            def _cbxtlh_40(a, b):
+            def compare_a(a, b):
                 return c[b] - c[a]
-            var top = Object.keys(c).sort(_cbxtlh_40)[0]
+            var top = Object.keys(c).sort(compare_a)[0]
             if top != undefined:
-                parts.push(((((("top " + tag.name.toLowerCase()) + ": ") + top) + " (") + c[top]) + ")")
+                parts.push("top " + tag.name.toLowerCase() + ": " + top + " (" + c[top] + ")")
         bar.textContent = parts.join("  •  ")
-    def _cbxtlh_41(e):
+    def fn_e_6(e):
         t = e.target.closest("[data-act]")
-        if (not t) or (not this.el.contains(t)):
+        if not t or not this.el.contains(t):
             return
         act = t.getAttribute("data-act")
         id = t.getAttribute("data-id")
@@ -737,16 +736,18 @@ def _cbxtlh_1(root):
                 this.render()
                 break
             case "sort":
-                js(r"""{
-                    var f = t.getAttribute('data-field');
-                    if (this.sort === f) this.dir = this.dir === 'asc' ? 'desc' : 'asc';
-                    else { this.sort = f; this.dir = 'asc'; }
-                    this.render();
-                    var again = this.el.querySelector('[data-act="sort"][data-field="' + cssEscape(f) + '"]');
-                    if (again) again.focus();
-                    break;
-                }""")
-                declare f, again
+                block:
+                    var f = t.getAttribute("data-field")
+                    if this.sort == f:
+                        this.dir = "desc" if this.dir == "asc" else "asc"
+                    else:
+                        this.sort = f
+                        this.dir = "asc"
+                    this.render()
+                    var again = this.el.querySelector("[data-act=\"sort\"][data-field=\"" + cssEscape(f) + "\"]")
+                    if again:
+                        again.focus()
+                    break
             case "add":
                 this._openForm("")
                 break
@@ -785,70 +786,70 @@ def _cbxtlh_1(root):
             case "ask-del":
                 this._openConfirm(this.editing)
                 break
-    def _cbxtlh_42(btn):
+    def fn_btn(btn):
         m = this.$(".mk-menu")
         m.hidden = not m.hidden
         btn.setAttribute("aria-expanded", String(not m.hidden))
-    def _cbxtlh_43():
+    def fn_6():
         m = this.$(".mk-menu")
-        if m and (not m.hidden):
+        if m and not m.hidden:
             m.hidden = True
             this.$("[data-act=\"menu\"]").setAttribute("aria-expanded", "false")
-    def _cbxtlh_44(html):
+    def fn_html(html):
         m = this.$(".mk-modal")
-        m.innerHTML = ("<div class=\"mk-dialog\" role=\"dialog\" aria-modal=\"true\">" + html) + "</div>"
+        m.innerHTML = "<div class=\"mk-dialog\" role=\"dialog\" aria-modal=\"true\">" + html + "</div>"
         m.hidden = False
         this._lastFocus = document.activeElement
         first = m.querySelector("input, button.mk-primary, button")
         if first:
             first.focus()
-    def _cbxtlh_45(id):
-        rec = None if (id == "") else this.db.get(id)
-        if (id != "") and (not rec):
+    def fn_id_2(id):
+        rec = None if id == "" else this.db.get(id)
+        if id != "" and not rec:
             return
         this.editing = id
-        def _cbxtlh_46(f, i):
-            v = rec[f.id] if (rec and (not isBlank(rec[f.id]))) else ""
-            if (typeof(v)) == "object":
+        def map_f_4(f, i):
+            v = rec[f.id] if rec and not isBlank(rec[f.id]) else ""
+            if typeof(v) == "object":
                 v = JSON.stringify(v)
-            return ((((((((("<label class=\"mk-label\">" + escapeHtml(f.name)) + "<input class=\"mk-input\" name=\"f") + i) + "\" type=\"") + ("number" if (f.type == "number") else "text")) + "\"") + (" step=\"any\"" if (f.type == "number") else "")) + " value=\"") + escapeHtml(v)) + "\"></label>"
-        inputs = this.db.fields.map(_cbxtlh_46).join("")
-        this._modal(((((((((("<form><h3>" + ("Edit record" if rec else "Add record")) + "</h3>") + "<div style=\"display:flex;flex-direction:column;gap:8px;margin:10px 0\">") + inputs) + "</div>") + "<div class=\"mk-dialog-acts\">") + ("<button type=\"button\" class=\"mk-btn mk-danger\" data-act=\"ask-del\">Delete</button>" if rec else "")) + "<button type=\"button\" class=\"mk-btn\" data-act=\"cancel\">Cancel</button>") + "<button type=\"submit\" class=\"mk-btn mk-primary\">Save</button>") + "</div></form>")
-    def _cbxtlh_47():
+            return "<label class=\"mk-label\">" + escapeHtml(f.name) + "<input class=\"mk-input\" name=\"f" + i + "\" type=\"" + ("number" if f.type == "number" else "text") + "\"" + (" step=\"any\"" if f.type == "number" else "") + " value=\"" + escapeHtml(v) + "\"></label>"
+        inputs = this.db.fields.map(map_f_4).join("")
+        this._modal("<form><h3>" + ("Edit record" if rec else "Add record") + "</h3>" + "<div style=\"display:flex;flex-direction:column;gap:8px;margin:10px 0\">" + inputs + "</div>" + "<div class=\"mk-dialog-acts\">" + ("<button type=\"button\" class=\"mk-btn mk-danger\" data-act=\"ask-del\">Delete</button>" if rec else "") + "<button type=\"button\" class=\"mk-btn\" data-act=\"cancel\">Cancel</button>" + "<button type=\"submit\" class=\"mk-btn mk-primary\">Save</button>" + "</div></form>")
+    def fn_7():
         form = this.$(".mk-modal form")
         if not form:
             return
         data = {}
-        def _cbxtlh_48(f, i):
-            input = form.querySelector(("[name=\"f" + i) + "\"]")
+        def each_f_3(f, i):
+            input = form.querySelector("[name=\"f" + i + "\"]")
             if input:
                 data[f.id] = input.value
-        this.db.fields.forEach(_cbxtlh_48)
+        this.db.fields.forEach(each_f_3)
         id = this.editing
         this._closeForm()
         if id == "":
             this.db.insert(data)
         else:
             this.db.update(id, data)
-    def _cbxtlh_49(id):
+    def fn_id_3(id):
         rec = this.db.get(id)
         if not rec:
             return
         this.editing = id
         fields = this.db.fields
-        name = rec.title if (not isBlank(rec.title)) else rec[fields[0].id]
-        this._modal((((((("<h3>Delete this record?</h3>" + "<div class=\"mk-confirm\">") + ("This record" if isBlank(name) else (("“" + escapeHtml(name)) + "”"))) + " will be removed!</div>") + "<div class=\"mk-dialog-acts\">") + "<button type=\"button\" class=\"mk-btn\" data-act=\"cancel\">Keep it</button>") + "<button type=\"button\" class=\"mk-btn mk-primary\" data-act=\"confirm-del\">Delete</button>") + "</div>")
-    def _cbxtlh_50():
+        name = rec.title if not isBlank(rec.title) else rec[fields[0].id]
+        this._modal("<h3>Delete this record?</h3>" + "<div class=\"mk-confirm\">" + ("This record" if isBlank(name) else "“" + escapeHtml(name) + "”") + " will be removed!</div>" + "<div class=\"mk-dialog-acts\">" + "<button type=\"button\" class=\"mk-btn\" data-act=\"cancel\">Keep it</button>" + "<button type=\"button\" class=\"mk-btn mk-primary\" data-act=\"confirm-del\">Delete</button>" + "</div>")
+    def fn_8():
         this.editing = "__revert__"
-        this._modal((((("<h3>Undo all your changes?</h3>" + "<div class=\"mk-confirm\">This brings back the original published database!</div>") + "<div class=\"mk-dialog-acts\">") + "<button type=\"button\" class=\"mk-btn\" data-act=\"cancel\">Keep my changes</button>") + "<button type=\"button\" class=\"mk-btn mk-primary\" data-act=\"confirm-revert\">Undo changes</button>") + "</div>")
-    def _cbxtlh_51():
+        this._modal("<h3>Undo all your changes?</h3>" + "<div class=\"mk-confirm\">This brings back the original published database!</div>" + "<div class=\"mk-dialog-acts\">" + "<button type=\"button\" class=\"mk-btn\" data-act=\"cancel\">Keep my changes</button>" + "<button type=\"button\" class=\"mk-btn mk-primary\" data-act=\"confirm-revert\">Undo changes</button>" + "</div>")
+    def fn_9():
         m = this.$(".mk-modal")
         m.hidden = True
         m.innerHTML = ""
         this.editing = None
-        if (this._lastFocus and this._lastFocus.focus) and document.contains(this._lastFocus):
+        if this._lastFocus and this._lastFocus.focus and document.contains(this._lastFocus):
             this._lastFocus.focus()
-    def _cbxtlh_52():
+    def fn_10():
         this._unsub()
         this.el.removeEventListener("click", this._onClick)
         this.el.removeEventListener("input", this._onInput)
@@ -858,58 +859,58 @@ def _cbxtlh_1(root):
         this.el.classList.remove("mk-live")
         this.el.innerHTML = ""
         del this.el.mainkey
-    Widget.prototype = {"_build": _cbxtlh_16, "render": _cbxtlh_23, "_cell": _cbxtlh_25, "_actions": _cbxtlh_26, "_table": _cbxtlh_27, "_cards": _cbxtlh_31, "_stats": _cbxtlh_37, "_click": _cbxtlh_41, "_toggleMenu": _cbxtlh_42, "_closeMenu": _cbxtlh_43, "_modal": _cbxtlh_44, "_openForm": _cbxtlh_45, "_saveForm": _cbxtlh_47, "_openConfirm": _cbxtlh_49, "_openRevert": _cbxtlh_50, "_closeForm": _cbxtlh_51, "destroy": _cbxtlh_52}
+    Widget.prototype = {"_build": fn_4, "render": fn_5, "_cell": fn_rec, "_actions": fn_id, "_table": fn_rows, "_cards": fn_rows_2, "_stats": fn_rows_3, "_click": fn_e_6, "_toggleMenu": fn_btn, "_closeMenu": fn_6, "_modal": fn_html, "_openForm": fn_id_2, "_saveForm": fn_7, "_openConfirm": fn_id_3, "_openRevert": fn_8, "_closeForm": fn_9, "destroy": fn_10}
     def cssEscape(s):
-        return root.CSS.escape(s) if (root.CSS and root.CSS.escape) else String(s).replace(regex("[\"\\\\]", "g"), "\\$&")
+        return root.CSS.escape(s) if root.CSS and root.CSS.escape else String(s).replace(regex(r'["\\]', "g"), "\\$&")
     def widgetOptions(el, opts):
         d = el.dataset or {}
         opts = opts or {}
-        return {"view": (opts.view or d.mainkeyView) or "table", "editable": (not (not opts.editable)) if (opts.editable != undefined) else attrBool(d.mainkeyEditable, True), "search": (not (not opts.search)) if (opts.search != undefined) else attrBool(d.mainkeySearch, True), "downloads": (not (not opts.downloads)) if (opts.downloads != undefined) else attrBool(d.mainkeyDownloads, True), "title": opts.title if (opts.title != undefined) else (d.mainkeyTitle or ""), "accent": (opts.accent or d.mainkeyAccent) or "", "height": (opts.height or d.mainkeyHeight) or "", "key": (opts.key or d.mainkeyKey) or undefined, "persist": opts.persist if (opts.persist != undefined) else attrBool(d.mainkeyPersist, True), "host": (opts.host or d.mainkeyHost) or "", "onChange": opts.onChange}
+        return {"view": opts.view or d.mainkeyView or "table", "editable": not not opts.editable if opts.editable != undefined else attrBool(d.mainkeyEditable, True), "search": not not opts.search if opts.search != undefined else attrBool(d.mainkeySearch, True), "downloads": not not opts.downloads if opts.downloads != undefined else attrBool(d.mainkeyDownloads, True), "title": opts.title if opts.title != undefined else d.mainkeyTitle or "", "accent": opts.accent or d.mainkeyAccent or "", "height": opts.height or d.mainkeyHeight or "", "key": opts.key or d.mainkeyKey or undefined, "persist": opts.persist if opts.persist != undefined else attrBool(d.mainkeyPersist, True), "host": opts.host or d.mainkeyHost or "", "onChange": opts.onChange}
     # mount(target, source | db, options) → Promise<Widget>!
     def mount(target, source, opts):
         if not hasDOM:
             return Promise.reject(new Error("Mainkey: mount() needs a browser!"))
-        el = document.querySelector(target) if ((typeof(target)) == "string") else target
+        el = document.querySelector(target) if typeof(target) == "string" else target
         if not el:
-            return Promise.reject(new Error(("Mainkey: no element matches " + target) + "!"))
+            return Promise.reject(new Error("Mainkey: no element matches " + target + "!"))
         if el.mainkey and el.mainkey.widget:
             return Promise.resolve(el.mainkey.widget)
         injectCSS()
         o = widgetOptions(el, opts)
-        src = source if ((source != undefined) and (source is not null)) else el.getAttribute("data-mainkey")
-        dbp = Promise.resolve(src) if (src instanceof Database) else load(src, {"key": o.key, "persist": o.persist, "onChange": o.onChange, "host": o.host or undefined})
+        src = source if source != undefined and source is not null else el.getAttribute("data-mainkey")
+        dbp = Promise.resolve(src) if src instanceof Database else load(src, {"key": o.key, "persist": o.persist, "onChange": o.onChange, "host": o.host or undefined})
         pending = {"widget": None}
         el.mainkey = pending
         el.classList.add("mk-live")
         el.setAttribute("aria-busy", "true")
         if not el.innerHTML.trim():
             el.innerHTML = "<div class=\"mk-empty\">Loading database!</div>"
-        def _cbxtlh_53(db):
+        def then_db(db):
             el.removeAttribute("aria-busy")
             w = new Widget(el, db, o)
             pending.widget = w
             pending.db = db
             return w
-        def _cbxtlh_54(err):
+        def then_err(err):
             el.removeAttribute("aria-busy")
-            el.innerHTML = ("<div class=\"mk-error\">" + escapeHtml(err.message if (err and err.message) else err)) + "</div>"
+            el.innerHTML = "<div class=\"mk-error\">" + escapeHtml(err.message if err and err.message else err) + "</div>"
             del el.mainkey
             raise err
-        return dbp.then(_cbxtlh_53, _cbxtlh_54)
+        return dbp.then(then_db, then_err)
     # Mount every [data-mainkey] element on the page that isn't live yet!
     def scan(rootEl):
         if not hasDOM:
             return []
         els = (rootEl or document).querySelectorAll("[data-mainkey]")
-        def _cbxtlh_55(el):
+        def call_fn_el(el):
             if el.mainkey:
                 return Promise.resolve(el.mainkey.widget)
-            def _cbxtlh_56(err):
+            def on_error_2(err):
                 if root.console:
                     console.error(err)
                 return None
-            return mount(el).catch(_cbxtlh_56)
-        return Array.prototype.map.call(els, _cbxtlh_55)
+            return mount(el).catch(on_error_2)
+        return Array.prototype.map.call(els, call_fn_el)
     # ---------- Hosting: a browser tab IS the database server (peer to peer, no cloud server of your own) ----------
     #
     # The owner opens the database in Mainkey and clicks Host. Every visitor of a static page with
@@ -921,8 +922,8 @@ def _cbxtlh_1(root):
     # the host tab comes back it merges in everything that changed while it was away.
     MK_BROKERS = ["wss://mqtt.eclipseprojects.io:443/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"]
     # ---------- Tiny MQTT 3.1.1 over WebSocket (a port of Phosphor's mqtt.js!) ----------
-    mkEnc = new TextEncoder() if ((typeof(TextEncoder)) != "undefined") else None
-    mkDec = new TextDecoder() if ((typeof(TextDecoder)) != "undefined") else None
+    mkEnc = new TextEncoder() if typeof(TextEncoder) != "undefined" else None
+    mkDec = new TextDecoder() if typeof(TextDecoder) != "undefined" else None
     def mStr(s):
         b = mkEnc.encode(s)
         o = new Uint8Array(2 + b.length)
@@ -942,15 +943,15 @@ def _cbxtlh_1(root):
         return new Uint8Array(o)
     def cat(parts):
         n = 0
-        def _cbxtlh_57(p):
+        def each_p(p):
             n += p.length
-        parts.forEach(_cbxtlh_57)
+        parts.forEach(each_p)
         o = new Uint8Array(n)
         i = 0
-        def _cbxtlh_58(p):
+        def each_p_2(p):
             o.set(p, i)
             i += p.length
-        parts.forEach(_cbxtlh_58)
+        parts.forEach(each_p_2)
         return o
     def pkt(head, body):
         return cat([new Uint8Array([head]), mLen(body.length), body])
@@ -961,11 +962,11 @@ def _cbxtlh_1(root):
         this.buf = new Uint8Array(0)
         this.pid = 1
         this.connected = False
-    def _cbxtlh_59():
+    def fn_11():
         self = this
         this.ws = new WebSocket(this.url, "mqtt")
         this.ws.binaryType = "arraybuffer"
-        def _cbxtlh_60():
+        def fn_12():
             flags = 0x02
             if self.will:
                 flags |= 0x04 | (0x20 if self.will.retain else 0)
@@ -974,20 +975,20 @@ def _cbxtlh_1(root):
                 parts.push(mStr(self.will.topic))
                 parts.push(mStr(self.will.message))
             self.ws.send(pkt(0x10, cat(parts)))
-        this.ws.onopen = _cbxtlh_60
-        def _cbxtlh_61(e):
+        this.ws.onopen = fn_12
+        def fn_e_7(e):
             chunk = new Uint8Array(e.data)
             j = new Uint8Array(self.buf.length + chunk.length)
             j.set(self.buf, 0)
             j.set(chunk, self.buf.length)
             o = 0
-            while (o + 2) <= j.length:
+            while o + 2 <= j.length:
                 let mult = 1
                 let len = 0
                 let i = 1
                 let b = 0
                 do:
-                    if (o + i) >= j.length:
+                    if o + i >= j.length:
                         len = -1
                         break
                     b = j[o + i]
@@ -995,71 +996,69 @@ def _cbxtlh_1(root):
                     mult *= 128
                     i += 1
                 while b & 128
-                if (len < 0) or (((o + i) + len) > j.length):
+                if len < 0 or o + i + len > j.length:
                     break
-                self.handle(j[o], j.slice(o + i, (o + i) + len))
+                self.handle(j[o], j.slice(o + i, o + i + len))
                 o += i + len
             self.buf = j.slice(o)
-        this.ws.onmessage = _cbxtlh_61
-        def _cbxtlh_62():
+        this.ws.onmessage = fn_e_7
+        def fn_13():
             self.connected = False
             clearInterval(self.ping)
             if self.onclose:
                 self.onclose()
-        this.ws.onclose = _cbxtlh_62
-        def _cbxtlh_63():
+        this.ws.onclose = fn_13
+        def fn_14():
             if self.onerror:
                 self.onerror()
-        this.ws.onerror = _cbxtlh_63
-    MkMqtt.prototype.connect = _cbxtlh_59
-    def _cbxtlh_64(head, body):
+        this.ws.onerror = fn_14
+    MkMqtt.prototype.connect = fn_11
+    def fn_head(head, body):
         type = head >> 4
         if type == 2:
             if body[1] == 0:
                 this.connected = True
                 const self = this
-                def _cbxtlh_65():
+                def every_2():
                     try:
                         self.ws.send(new Uint8Array([0xc0, 0]))
                     except Exception as e:
                         pass
-                this.ping = setInterval(_cbxtlh_65, 25000)
+                this.ping = setInterval(every_2, 25000)
                 if this.onopen:
                     this.onopen()
             elif this.onerror:
                 this.onerror()
         elif type == 3:
-            const qos = (head >> 1) & 3
-            const tl = (body[0] << 8) | body[1]
+            const qos = head >> 1 & 3
+            const tl = body[0] << 8 | body[1]
             const topic = mkDec.decode(body.slice(2, 2 + tl))
-            const payload = mkDec.decode(body.slice((2 + tl) + (2 if qos else 0)))
+            const payload = mkDec.decode(body.slice(2 + tl + (2 if qos else 0)))
             if this.onmessage:
-                this.onmessage(topic, payload, not (not (head & 1)))
+                this.onmessage(topic, payload, not not head & 1)
             # (the last flag: a copy the relay kept)
-    MkMqtt.prototype.handle = _cbxtlh_64
-    def _cbxtlh_66(topics):
-        js(r"""const id = (this.pid++ % 60000) + 1;""")
-        declare id
+    MkMqtt.prototype.handle = fn_head
+    def fn_topics(topics):
+        id = (this.pid++) % 60000 + 1
         parts = [new Uint8Array([id >> 8, id & 255])]
-        def _cbxtlh_67(t):
+        def each_t(t):
             parts.push(mStr(t))
             parts.push(new Uint8Array([0]))
-        topics.forEach(_cbxtlh_67)
+        topics.forEach(each_t)
         this.ws.send(pkt(0x82, cat(parts)))
-    MkMqtt.prototype.subscribe = _cbxtlh_66
-    def _cbxtlh_68(topics):
-        js(r"""const id = (this.pid++ % 60000) + 1;""")
-        declare id
+    MkMqtt.prototype.subscribe = fn_topics
+    def fn_topics_2(topics):
+        id = (this.pid++) % 60000 + 1
         parts = [new Uint8Array([id >> 8, id & 255])]
-        def _cbxtlh_69(t):
+        def each_t_2(t):
             parts.push(mStr(t))
-        topics.forEach(_cbxtlh_69)
+        topics.forEach(each_t_2)
         this.ws.send(pkt(0xa2, cat(parts)))
-    MkMqtt.prototype.unsubscribe = _cbxtlh_68
-    def _cbxtlh_70(topic, payload, retain):
+    MkMqtt.prototype.unsubscribe = fn_topics_2
+    def fn_topic(topic, payload, retain):
         this.ws.send(pkt(0x30 | (1 if retain else 0), cat([mStr(topic), mkEnc.encode(payload)])))
-    MkMqtt.prototype.publish = _cbxtlh_70
-    def _cbxtlh_71():
+    MkMqtt.prototype.publish = fn_topic
+    def fn_15():
         clearInterval(this.ping)
         try:
             this.ws.send(new Uint8Array([0xe0, 0]))
@@ -1069,7 +1068,7 @@ def _cbxtlh_1(root):
             this.ws.close()
         except Exception as e:
             pass
-    MkMqtt.prototype.close = _cbxtlh_71
+    MkMqtt.prototype.close = fn_15
     # A link to every relay at once: messages go out on all live ones, and each copy is only used once!
     def MkRelay():
         this.links = []
@@ -1078,18 +1077,18 @@ def _cbxtlh_1(root):
         this.want = False
         this.seen = {}
         this.seenN = 0
-    def _cbxtlh_72():
+    def fn_16():
         if this.want:
             return
         this.want = True
         self = this
-        def _cbxtlh_73(url):
+        def map_url(url):
             return {"url": url, "mq": None, "live": False, "tries": 0, "timer": None}
-        this.links = MK_BROKERS.map(_cbxtlh_73)
-        def _cbxtlh_74(L):
+        this.links = MK_BROKERS.map(map_url)
+        def each_L(L):
             self._open(L)
-        this.links.forEach(_cbxtlh_74)
-    def _cbxtlh_75(L):
+        this.links.forEach(each_L)
+    def fn_l(L):
         self = this
         clearTimeout(L.timer)
         if not this.want:
@@ -1102,57 +1101,59 @@ def _cbxtlh_1(root):
             this._retry(L)
             return
         L.mq = mq
-        def _cbxtlh_76():
+        def later_2():
             if not mq.connected:
                 try:
                     mq.close()
                 except Exception as e:
                     pass
-        giveUp = setTimeout(_cbxtlh_76, 9000)
-        def _cbxtlh_77():
+        giveUp = setTimeout(later_2, 9000)
+        def fn_17():
             clearTimeout(giveUp)
             L.live = True
             L.tries = 0
             t = Object.keys(self.subs)
             if t.length:
                 mq.subscribe(t)
-            def _cbxtlh_78(h):
+            def each_h(h):
                 if h.open:
                     h.open()
-            self.handlers.forEach(_cbxtlh_78)
-        mq.onopen = _cbxtlh_77
-        def _cbxtlh_79(topic, payload, retained):
-            k = (topic + "|") + payload.slice(0, 48)
+            self.handlers.forEach(each_h)
+        mq.onopen = fn_17
+        def fn_topic_2(topic, payload, retained):
+            k = topic + "|" + payload.slice(0, 48)
             if self.seen[k]:
                 return
             self.seen[k] = 1
-            js(r"""if (++self.seenN > 1500) { self.seen = {}; self.seenN = 0; }""")
-            def _cbxtlh_80(h):
+            if (++self.seenN) > 1500:
+                self.seen = {}
+                self.seenN = 0
+            def each_h_2(h):
                 if h.msg:
                     h.msg(topic, payload, retained)
-            self.handlers.forEach(_cbxtlh_80)
-        mq.onmessage = _cbxtlh_79
-        def _cbxtlh_81():
+            self.handlers.forEach(each_h_2)
+        mq.onmessage = fn_topic_2
+        def fn_18():
             clearTimeout(giveUp)
             L.live = False
             if L.mq == mq:
                 L.mq = None
                 self._retry(L)
-        mq.onclose = _cbxtlh_81
-        def _cbxtlh_82():
+        mq.onclose = fn_18
+        def fn_19():
             pass
-        mq.onerror = _cbxtlh_82
-    def _cbxtlh_83(L):
+        mq.onerror = fn_19
+    def fn_l_2(L):
         if not this.want:
             return
         L.tries += 1
         self = this
-        def _cbxtlh_84():
+        def later_3():
             self._open(L)
-        L.timer = setTimeout(_cbxtlh_84, Math.min(30000, 1500 * L.tries))
-    def _cbxtlh_85():
+        L.timer = setTimeout(later_3, Math.min(30000, 1500 * L.tries))
+    def fn_20():
         this.want = False
-        def _cbxtlh_86(L):
+        def each_L_2(L):
             clearTimeout(L.timer)
             if L.mq:
                 var m = L.mq
@@ -1162,184 +1163,199 @@ def _cbxtlh_1(root):
                     m.close()
                 except Exception as e:
                     pass
-        this.links.forEach(_cbxtlh_86)
-    def _cbxtlh_87():
-        def _cbxtlh_88(L):
-            return (L.live and L.mq) and L.mq.connected
-        return this.links.filter(_cbxtlh_88)
-    def _cbxtlh_89(topics):
+        this.links.forEach(each_L_2)
+    def fn_21():
+        def keep_L(L):
+            return L.live and L.mq and L.mq.connected
+        return this.links.filter(keep_L)
+    def fn_topics_3(topics):
         self = this
-        def _cbxtlh_90(t):
+        def each_t_3(t):
             self.subs[t] = 1
-        topics.forEach(_cbxtlh_90)
-        def _cbxtlh_91(L):
+        topics.forEach(each_t_3)
+        def each_L_3(L):
             try:
                 L.mq.subscribe(topics)
             except Exception as e:
                 pass
-        this.live().forEach(_cbxtlh_91)
-    def _cbxtlh_92(topic, payload, retain):
+        this.live().forEach(each_L_3)
+    def fn_topic_3(topic, payload, retain):
         ok = False
-        def _cbxtlh_93(L):
+        def each_L_4(L):
             try:
                 L.mq.publish(topic, payload, retain)
                 ok = True
             except Exception as e:
                 pass
-        this.live().forEach(_cbxtlh_93)
+        this.live().forEach(each_L_4)
         return ok
-    MkRelay.prototype = {"start": _cbxtlh_72, "_open": _cbxtlh_75, "_retry": _cbxtlh_83, "stop": _cbxtlh_85, "live": _cbxtlh_87, "sub": _cbxtlh_89, "pub": _cbxtlh_92}
+    MkRelay.prototype = {"start": fn_16, "_open": fn_l, "_retry": fn_l_2, "stop": fn_20, "live": fn_21, "sub": fn_topics_3, "pub": fn_topic_3}
     def b64uEnc(bytes):
         s = ""
         cfor var i = 0; i < bytes.length; i += 0x8000:
             s += String.fromCharCode.apply(None, bytes.subarray(i, i + 0x8000))
-        return btoa(s).replace(regex("\\+", "g"), "-").replace(regex("\\/", "g"), "_").replace(regex("=+$", ""), "")
+        return btoa(s).replace(regex(r"\+", "g"), "-").replace(regex(r"\/", "g"), "_").replace(regex(r"=+$", ""), "")
     def b64uDec(str):
-        s = atob(String(str).replace(regex("-", "g"), "+").replace(regex("_", "g"), "/"))
+        s = atob(String(str).replace(regex(r"-", "g"), "+").replace(regex(r"_", "g"), "/"))
         o = new Uint8Array(s.length)
         cfor var i = 0; i < s.length; i += 1:
             o[i] = s.charCodeAt(i)
         return o
     def mkGz(bytes, inflate):
-        if (typeof(CompressionStream)) == "undefined":
+        if typeof(CompressionStream) == "undefined":
             return Promise.resolve(None)
         stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip") if inflate else new CompressionStream("gzip"))
-        def _cbxtlh_94(b):
+        def then_b(b):
             return new Uint8Array(b)
-        return new Response(stream).arrayBuffer().then(_cbxtlh_94)
+        return new Response(stream).arrayBuffer().then(then_b)
     # A room is "id.key": the id names the relay topic, the key (never sent anywhere) locks every message!
     def parseRoom(spec):
-        m = regex("^([A-Za-z0-9_-]{6,40})\\.([A-Za-z0-9_-]{20,44})$", "").exec(String(spec or "").trim())
+        m = regex(r"^([A-Za-z0-9_-]{6,40})\.([A-Za-z0-9_-]{20,44})$", "").exec(String(spec or "").trim())
         if not m:
             raise new Error("Mainkey: that host room is not valid (it looks like abc123.XXXXXXXXXXXXXXXXXXXXXX)!")
         return {"id": m[1], "rawKey": b64uDec(m[2])}
     def makeRoom():
         id = b64uEnc(crypto.getRandomValues(new Uint8Array(9)))
-        return (id + ".") + b64uEnc(crypto.getRandomValues(new Uint8Array(16)))
+        return id + "." + b64uEnc(crypto.getRandomValues(new Uint8Array(16)))
     def Sealer(room):
         this.keyP = crypto.subtle.importKey("raw", room.rawKey, "AES-GCM", False, ["encrypt", "decrypt"])
-    def _cbxtlh_95(obj):
+    def fn_obj(obj):
         data = mkEnc.encode(JSON.stringify(obj))
-        zp = mkGz(data) if (data.length > 600) else Promise.resolve(None)
+        zp = mkGz(data) if data.length > 600 else Promise.resolve(None)
         keyP = this.keyP
-        def _cbxtlh_96(z):
+        def then_z(z):
             flag = 0
-            if z and (z.length < data.length):
+            if z and z.length < data.length:
                 data = z
                 flag = 1
             iv = crypto.getRandomValues(new Uint8Array(12))
-            def _cbxtlh_97(key):
+            def then_key(key):
                 return crypto.subtle.encrypt({"name": "AES-GCM", "iv": iv}, key, data)
-            def _cbxtlh_98(ct):
-                return (((flag + ".") + b64uEnc(iv)) + ".") + b64uEnc(new Uint8Array(ct))
-            return keyP.then(_cbxtlh_97).then(_cbxtlh_98)
-        return zp.then(_cbxtlh_96)
-    Sealer.prototype.seal = _cbxtlh_95
-    def _cbxtlh_99(str):
+            def then_ct(ct):
+                return flag + "." + b64uEnc(iv) + "." + b64uEnc(new Uint8Array(ct))
+            return keyP.then(then_key).then(then_ct)
+        return zp.then(then_z)
+    Sealer.prototype.seal = fn_obj
+    def fn_str(str):
         p = String(str).split(".")
         if p.length != 3:
             return Promise.resolve(None)
-        def _cbxtlh_100(key):
+        def then_key_2(key):
             return crypto.subtle.decrypt({"name": "AES-GCM", "iv": b64uDec(p[1])}, key, b64uDec(p[2]))
-        def _cbxtlh_101(buf):
+        def then_buf(buf):
             data = new Uint8Array(buf)
-            def _cbxtlh_102(d):
+            def then_d(d):
                 return JSON.parse(mkDec.decode(d))
-            return (mkGz(data, True) if (p[0] == "1") else Promise.resolve(data)).then(_cbxtlh_102)
-        def _cbxtlh_103():
+            return (mkGz(data, True) if p[0] == "1" else Promise.resolve(data)).then(then_d)
+        def on_error_3():
             return None
-        return this.keyP.then(_cbxtlh_100).then(_cbxtlh_101).catch(_cbxtlh_103)
-    Sealer.prototype.open = _cbxtlh_99
+        return this.keyP.then(then_key_2).then(then_buf).catch(on_error_3)
+    Sealer.prototype.open = fn_str
     def topics(room):
-        b = ("rmk1/" + room.id) + "/"
+        b = "rmk1/" + room.id + "/"
         return {"state": b + "state", "op": b + "op", "beat": b + "beat", "ack": b + "ack"}
     # Cleans what a visitor asks for, so a page can never push junk into the host!
     def cleanValue(v):
-        if (typeof(v)) == "number":
+        if typeof(v) == "number":
             return v if isFinite(v) else ""
-        if (v is null) or (v == undefined):
+        if v is null or v == undefined:
             return ""
-        if (typeof(v)) == "boolean":
+        if typeof(v) == "boolean":
             return "true" if v else "false"
         return String(v).slice(0, 4000)
     def cleanRecord(r, fieldsList, partial):
         out = {}
-        if (not r) or ((typeof(r)) != "object"):
+        if not r or typeof(r) != "object":
             return out
-        def _cbxtlh_104(f):
-            if not (f.id in r):
+        def each_f_4(f):
+            if not f.id in r:
                 if not partial:
                     out[f.id] = ""
                 return
             v = cleanValue(r[f.id])
             if f.type == "number":
-                v = "" if ((v == "") or isNaN(Number(v))) else Number(v)
+                v = "" if v == "" or isNaN(Number(v)) else Number(v)
             out[f.id] = v
-        fieldsList.forEach(_cbxtlh_104)
+        fieldsList.forEach(each_f_4)
         return out
     # Applies one visitor change to a document { fields, records } (returns an error message or null)!
     def applyOp(doc, op):
-        if (not op) or ((typeof(op)) != "object"):
+        if not op or typeof(op) != "object":
             return "That change was empty!"
-        if (doc.records.length > 20000) and (op.type == "insert"):
+        if doc.records.length > 20000 and op.type == "insert":
             return "The database is full (20000 records)!"
-        def _cbxtlh_105(id):
+        def fn_id_4(id):
             cfor var i = 0; i < doc.records.length; i += 1:
                 if String(doc.records[i].id) == String(id):
                     return i
             return -1
-        find = _cbxtlh_105
+        find = fn_id_4
         switch op.type:
             case "insert":
-                js(r"""{
-                var rec = cleanRecord(op.record, doc.fields, false);
-                var taken = {}; doc.records.forEach(function (r) { taken[String(r.id)] = true; });
-                rec.id = op.record && !isBlank(op.record.id) && !taken[String(op.record.id)] && String(op.record.id).length < 64 ? op.record.id : nextId(taken);
-                doc.records.push(rec);
-                return null;
-            }""")
-                declare rec, taken
+                block:
+                    var rec = cleanRecord(op.record, doc.fields, False)
+                    var taken = {}
+                    def each_r_2(r):
+                        taken[String(r.id)] = True
+                    doc.records.forEach(each_r_2)
+                    rec.id = op.record.id if op.record and not isBlank(op.record.id) and not taken[String(op.record.id)] and String(op.record.id).length < 64 else nextId(taken)
+                    doc.records.push(rec)
+                    return None
             case "update":
-                js(r"""{
-                var i = find(op.id); if (i < 0) return 'That record is gone!';
-                var patch = cleanRecord(op.patch, doc.fields, true);
-                Object.keys(patch).forEach(function (k) { doc.records[i][k] = patch[k]; });
-                return null;
-            }""")
-                declare i, patch
+                block:
+                    var i = find(op.id)
+                    if i < 0:
+                        return "That record is gone!"
+                    var patch = cleanRecord(op.patch, doc.fields, True)
+                    def each_k(k):
+                        doc.records[i][k] = patch[k]
+                    Object.keys(patch).forEach(each_k)
+                    return None
             case "remove":
-                js(r"""{ var j = find(op.id); if (j < 0) return null; doc.records.splice(j, 1); return null; }""")
-                declare j
+                block:
+                    var j = find(op.id)
+                    if j < 0:
+                        return None
+                    doc.records.splice(j, 1)
+                    return None
             case "clear":
                 doc.records = []
                 return None
             case "addField":
-                js(r"""{
-                var label = String(op.name || '').trim().slice(0, 60), base = slug(label);
-                if (!base) return 'A field needs a name!';
-                if (doc.fields.length >= 60) return 'Too many fields!';
-                var id = base, n = 2;
-                while (doc.fields.some(function (f) { return f.id === id; })) id = base + '_' + n++;
-                doc.fields.push({ id: id, name: label, type: FIELD_TYPES.indexOf(op.ftype) >= 0 ? op.ftype : 'text' });
-                return null;
-            }""")
-                declare label, base, id, n
+                block:
+                    var label = String(op.name or "").trim().slice(0, 60)
+                    var base = slug(label)
+                    if not base:
+                        return "A field needs a name!"
+                    if doc.fields.length >= 60:
+                        return "Too many fields!"
+                    var id = base
+                    var n = 2
+                    def any_f(f):
+                        return f.id == id
+                    while doc.fields.some(any_f):
+                        id = base + "_" + (n++)
+                    doc.fields.push({"id": id, "name": label, "type": op.ftype if FIELD_TYPES.indexOf(op.ftype) >= 0 else "text"})
+                    return None
             case "removeField":
-                js(r"""{
-                if (doc.fields.length <= 1) return 'Keep at least one field!';
-                var fid = String(op.id);
-                doc.fields = doc.fields.filter(function (f) { return f.id !== fid; });
-                doc.records.forEach(function (r) { delete r[fid]; });
-                return null;
-            }""")
-                declare fid
+                block:
+                    if doc.fields.length <= 1:
+                        return "Keep at least one field!"
+                    var fid = String(op.id)
+                    def keep_f_5(f):
+                        return f.id != fid
+                    doc.fields = doc.fields.filter(keep_f_5)
+                    def each_r_3(r):
+                        del r[fid]
+                    doc.records.forEach(each_r_3)
+                    return None
         return "Unknown change!"
     # Remembers which visitor changes are already in the data, so a change that is sent twice is only made once!
     def doneList(list):
         d = {"list": list.slice(-300).map(String) if Array.isArray(list) else [], "set": {}}
-        def _cbxtlh_106(k):
+        def each_k_2(k):
             d.set[k] = 1
-        d.list.forEach(_cbxtlh_106)
+        d.list.forEach(each_k_2)
         return d
     def doneAdd(d, k):
         if d.set[k]:
@@ -1349,69 +1365,69 @@ def _cbxtlh_1(root):
         if d.list.length > 300:
             del d.set[d.list.shift()]
     def canon(r):
-        def _cbxtlh_107(k):
+        def map_k(k):
             return [k, r[k]]
-        return JSON.stringify(Object.keys(r).sort().map(_cbxtlh_107))
+        return JSON.stringify(Object.keys(r).sort().map(map_k))
     # Three-way merge: "base" is the copy both sides started from! For each record, whichever side changed it wins
     # (mine, if both did), records added on either side are kept, and fields the visitors added or removed follow along!
     def merge3(base, mine, theirs):
         if not base:
             return clone(theirs)
-        def _cbxtlh_108(doc):
+        def fn_doc(doc):
             m = {}
-            def _cbxtlh_109(r):
+            def each_r_4(r):
                 m[String(r.id)] = canon(r)
-            (doc.records or []).forEach(_cbxtlh_109)
+            (doc.records or []).forEach(each_r_4)
             return m
-        map = _cbxtlh_108
+        map = fn_doc
         raw = {}
-        def _cbxtlh_110(r):
-            raw[(String(r.id) + "|") + canon(r)] = r
-        mine.records.concat(theirs.records).forEach(_cbxtlh_110)
+        def each_r_5(r):
+            raw[String(r.id) + "|" + canon(r)] = r
+        mine.records.concat(theirs.records).forEach(each_r_5)
         B = map(base)
         M = map(mine)
         T = map(theirs)
-        def _cbxtlh_111(list, id):
-            def _cbxtlh_112(f):
+        def fn_list(list, id):
+            def any_f_2(f):
                 return f.id == id
-            return list.some(_cbxtlh_112)
-        has = _cbxtlh_111
+            return list.some(any_f_2)
+        has = fn_list
         fields = clone(mine.fields)
-        def _cbxtlh_113(f):
-            if (not has(fields, f.id)) and (not has(base.fields, f.id)):
+        def each_f_5(f):
+            if not has(fields, f.id) and not has(base.fields, f.id):
                 fields.push(clone(f))
-        theirs.fields.forEach(_cbxtlh_113)
-        def _cbxtlh_114(f):
-            return not (has(base.fields, f.id) and (not has(theirs.fields, f.id)))
-        kept = fields.filter(_cbxtlh_114)
+        theirs.fields.forEach(each_f_5)
+        def keep_f_6(f):
+            return not (has(base.fields, f.id) and not has(theirs.fields, f.id))
+        kept = fields.filter(keep_f_6)
         if kept.length:
             fields = kept
         order = []
         seen = {}
-        def _cbxtlh_115(r):
+        def each_r_6(r):
             k = String(r.id)
             if not seen[k]:
                 seen[k] = 1
                 order.push(k)
-        mine.records.concat(theirs.records).forEach(_cbxtlh_115)
+        mine.records.concat(theirs.records).forEach(each_r_6)
         records = []
-        def _cbxtlh_116(k):
-            pick = T[k] if (M[k] == B[k]) else (M[k] if (T[k] == B[k]) else (M[k] if (M[k] != undefined) else T[k]))
+        def each_k_3(k):
+            pick = T[k] if M[k] == B[k] else (M[k] if T[k] == B[k] else (M[k] if M[k] != undefined else T[k]))
             if pick == undefined:
                 return
-            r = raw[(k + "|") + pick]
+            r = raw[k + "|" + pick]
             out = {"id": r.id}
-            def _cbxtlh_117(f):
-                out[f.id] = r[f.id] if (f.id in r) else ""
-            fields.forEach(_cbxtlh_117)
+            def each_f_6(f):
+                out[f.id] = r[f.id] if f.id in r else ""
+            fields.forEach(each_f_6)
             records.push(out)
-        order.forEach(_cbxtlh_116)
+        order.forEach(each_k_3)
         return {"app": mine.app or "Radii Base", "version": mine.version or "1.0", "fields": fields, "records": records}
     # host(source, options) → Host! source is a Database, or { getDoc, setDoc } for apps with their own data!
     # options: { room: 'id.key' (or one is made), readOnly: false, onStatus(info), onChange(change), onMerge(info) }
     def host(source, options):
         options = options or {}
-        if ((not hasDOM) or ((typeof(crypto)) == "undefined")) or (not crypto.subtle):
+        if not hasDOM or typeof(crypto) == "undefined" or not crypto.subtle:
             raise new Error("Mainkey: hosting needs a modern browser (on https or localhost)!")
         spec = options.room or makeRoom()
         room = parseRoom(spec)
@@ -1421,14 +1437,14 @@ def _cbxtlh_1(root):
         var getDoc
         var setDoc
         if source instanceof Database:
-            def _cbxtlh_118():
+            def fn_22():
                 return source.toJSON()
-            getDoc = _cbxtlh_118
-            def _cbxtlh_119(doc):
+            getDoc = fn_22
+            def fn_doc_2(doc):
                 source._fields = doc.fields
                 source._records = doc.records
                 source._commit({"type": "replace", "fromVisitor": True})
-            setDoc = _cbxtlh_119
+            setDoc = fn_doc_2
         else:
             getDoc = source.getDoc
             setDoc = source.setDoc
@@ -1437,12 +1453,12 @@ def _cbxtlh_1(root):
         baseKey = "mainkey-host:" + room.id
         saved = None
         try:
-            saved = JSON.parse((ls and ls.getItem(baseKey)) or "null")
+            saved = JSON.parse(ls and ls.getItem(baseKey) or "null")
         except Exception as e:
             pass
-        version = (saved and saved.v) or 0
+        version = saved and saved.v or 0
         done = doneList(saved and saved.done)
-        base = saved.doc if (saved and saved.doc) else None
+        base = saved.doc if saved and saved.doc else None
         visitors = {}
         timer = None
         beat = None
@@ -1451,39 +1467,39 @@ def _cbxtlh_1(root):
         ready = False
         settleTimer = None
         best = None
-        def _cbxtlh_120():
+        def fn_23():
             now = Date.now()
-            def _cbxtlh_121(k):
-                if (now - visitors[k]) > 70000:
+            def each_k_4(k):
+                if now - visitors[k] > 70000:
                     del visitors[k]
-            Object.keys(visitors).forEach(_cbxtlh_121)
-            return {"room": spec, "relays": relay.live().length, "visitors": Object.keys(visitors).length, "readOnly": not (not h.readOnly), "version": version}
-        info = _cbxtlh_120
-        def _cbxtlh_122():
-            if (typeof(options.onStatus)) == "function":
+            Object.keys(visitors).forEach(each_k_4)
+            return {"room": spec, "relays": relay.live().length, "visitors": Object.keys(visitors).length, "readOnly": not not h.readOnly, "version": version}
+        info = fn_23
+        def fn_24():
+            if typeof(options.onStatus) == "function":
                 try:
                     options.onStatus(info())
                 except Exception as e:
                     pass
-        status = _cbxtlh_122
-        def _cbxtlh_123():
+        status = fn_24
+        def fn_25():
             d = getDoc()
             return {"app": d.app or "Radii Base", "version": d.version or "1.0", "fields": d.fields, "records": d.records}
-        snapshot = _cbxtlh_123
-        def _cbxtlh_124(doc):
+        snapshot = fn_25
+        def fn_doc_3(doc):
             base = clone(doc)
             if ls:
                 try:
                     ls.setItem(baseKey, JSON.stringify({"v": version, "doc": base, "done": done.list}))
                 except Exception as e:
                     pass
-        remember = _cbxtlh_124
-        def _cbxtlh_125():
-            if stopped or (not ready):
+        remember = fn_doc_3
+        def fn_26():
+            if stopped or not ready:
                 return
             doc = clone(snapshot())
-            body = {"t": "state", "v": version, "ro": not (not h.readOnly), "by": "host", "at": Date.now(), "done": done.list.slice(), "doc": doc}
-            def _cbxtlh_126(sealed):
+            body = {"t": "state", "v": version, "ro": not not h.readOnly, "by": "host", "at": Date.now(), "done": done.list.slice(), "doc": doc}
+            def then_sealed(sealed):
                 if stopped:
                     return
                 if sealed.length > 900000:
@@ -1494,28 +1510,28 @@ def _cbxtlh_1(root):
                 relay.pub(T.state, sealed, True)
                 # (kept by the relays, so the data is there even while this tab is closed)
                 remember(doc)
-            sealer.seal(body).then(_cbxtlh_126)
-        broadcast = _cbxtlh_125
+            sealer.seal(body).then(then_sealed)
+        broadcast = fn_26
         # take in a copy that visitors changed while this tab was away
-        def _cbxtlh_127(m):
+        def fn_m(m):
             merged = merge3(base, snapshot(), normalize(m.doc))
             setDoc(merged)
-            def _cbxtlh_128(k):
+            def each_k_5(k):
                 doneAdd(done, String(k))
-            (m.done or []).forEach(_cbxtlh_128)
+            (m.done or []).forEach(each_k_5)
             version = Math.max(version, m.v or 0)
-            if (typeof(options.onMerge)) == "function":
+            if typeof(options.onMerge) == "function":
                 try:
                     options.onMerge({"version": m.v, "at": m.at, "records": merged.records.length})
                 except Exception as e:
                     pass
-        mergeIn = _cbxtlh_127
+        mergeIn = fn_m
         # Before sending anything, look at the copy the relays kept: visitors may have changed it while this tab was closed!
-        def _cbxtlh_129():
+        def fn_27():
             if ready or stopped:
                 return
             ready = True
-            if best and (best.v > version):
+            if best and best.v > version:
                 try:
                     mergeIn(best)
                 except Exception as e:
@@ -1523,31 +1539,31 @@ def _cbxtlh_1(root):
             version += 1
             broadcast()
             status()
-        settle = _cbxtlh_129
-        def _cbxtlh_130():
+        settle = fn_27
+        def fn_28():
             # tell the host its data changed (call this after your own edits)!
             version += 1
             clearTimeout(timer)
             timer = setTimeout(broadcast, 120)
-        def _cbxtlh_131(ro):
-            h.readOnly = not (not ro)
+        def fn_ro(ro):
+            h.readOnly = not not ro
             h.changed()
             status()
-        def _cbxtlh_132():
+        def fn_29():
             stopped = True
             clearInterval(beat)
             clearTimeout(settleTimer)
             relay.stop()
             status()
-        def _cbxtlh_133(src):
-            return ((("<div data-mainkey=\"" + escapeHtml(src or "database.kb")) + "\" data-mainkey-host=\"") + spec) + "\"></div>"
-        h = {"room": spec, "readOnly": not (not options.readOnly), "changed": _cbxtlh_130, "setReadOnly": _cbxtlh_131, "info": info, "stop": _cbxtlh_132, "link": _cbxtlh_133}
-        def _cbxtlh_134():
-            def _cbxtlh_135(x):
+        def fn_src(src):
+            return "<div data-mainkey=\"" + escapeHtml(src or "database.kb") + "\" data-mainkey-host=\"" + spec + "\"></div>"
+        h = {"room": spec, "readOnly": not not options.readOnly, "changed": fn_28, "setReadOnly": fn_ro, "info": info, "stop": fn_29, "link": fn_src}
+        def fn_30():
+            def then_x(x):
                 relay.pub(T.beat, x, False)
-            sealer.seal({"t": "beat", "by": "host", "v": version, "ro": not (not h.readOnly), "at": Date.now()}).then(_cbxtlh_135)
-        sendBeat = _cbxtlh_134
-        def _cbxtlh_136():
+            sealer.seal({"t": "beat", "by": "host", "v": version, "ro": not not h.readOnly, "at": Date.now()}).then(then_x)
+        sendBeat = fn_30
+        def fn_31():
             if not ready:
                 if not settleTimer:
                     settleTimer = setTimeout(settle, 3000)
@@ -1555,13 +1571,13 @@ def _cbxtlh_1(root):
                 broadcast()
             sendBeat()
             status()
-        def _cbxtlh_137(topic, payload):
+        def fn_topic_4(topic, payload):
             if topic == T.state:
-                def _cbxtlh_138(m):
-                    if ((((not m) or stopped) or (m.t != "state")) or (not m.doc)) or (not (m.v > version)):
+                def then_m(m):
+                    if not m or stopped or m.t != "state" or not m.doc or not m.v > version:
                         return
                     if not ready:
-                        if (not best) or (m.v > best.v):
+                        if not best or m.v > best.v:
                             best = m
                         return
                     # a visitor stood in for a moment (say, while this tab was reconnecting): take their changes too
@@ -1572,12 +1588,12 @@ def _cbxtlh_1(root):
                             return
                         version += 1
                         broadcast()
-                sealer.open(payload).then(_cbxtlh_138)
+                sealer.open(payload).then(then_m)
                 return
             if topic != T.op:
                 return
-            def _cbxtlh_139(m):
-                if (not m) or stopped:
+            def then_m_2(m):
+                if not m or stopped:
                     return
                 if m.from:
                     visitors[String(m.from).slice(0, 40)] = Date.now()
@@ -1587,10 +1603,10 @@ def _cbxtlh_1(root):
                         broadcast()
                     status()
                     return
-                if (m.t != "op") or (not ready):
+                if m.t != "op" or not ready:
                     return
                 # (not ready yet: the visitor sends it again in a moment)
-                k = (String(m.from) + ":") + m.rid
+                k = String(m.from) + ":" + m.rid
                 err = None
                 if done.set[k]:
                     broadcast()
@@ -1606,23 +1622,23 @@ def _cbxtlh_1(root):
                             doneAdd(done, k)
                             version += 1
                             broadcast()
-                            if (typeof(options.onChange)) == "function":
+                            if typeof(options.onChange) == "function":
                                 try:
                                     options.onChange(m.op)
                                 except Exception as e:
                                     pass
-                def _cbxtlh_140(x):
+                def then_x_2(x):
                     relay.pub(T.ack, x, False)
-                sealer.seal({"t": "ack", "to": m.from, "rid": m.rid, "ok": not err, "err": err, "v": version, "nv": 1}).then(_cbxtlh_140)
+                sealer.seal({"t": "ack", "to": m.from, "rid": m.rid, "ok": not err, "err": err, "v": version, "nv": 1}).then(then_x_2)
                 status()
-            sealer.open(payload).then(_cbxtlh_139)
-        relay.handlers.push({"open": _cbxtlh_136, "msg": _cbxtlh_137})
+            sealer.open(payload).then(then_m_2)
+        relay.handlers.push({"open": fn_31, "msg": fn_topic_4})
         relay.sub([T.op, T.state])
         relay.start()
-        def _cbxtlh_141():
+        def every_3():
             sendBeat()
             status()
-        beat = setInterval(_cbxtlh_141, 10000)
+        beat = setInterval(every_3, 10000)
         return h
     # A visitor's Database follows the shared copy: reads come from it, changes go to the host!
     # When no host is around, the visitor with the smallest id stands in for it, so the database always works!
@@ -1637,7 +1653,7 @@ def _cbxtlh_1(root):
         cacheKey = "mainkey-hosted:" + room.id
         cache = None
         try:
-            cache = JSON.parse((ls and ls.getItem(cacheKey)) or "null")
+            cache = JSON.parse(ls and ls.getItem(cacheKey) or "null")
         except Exception as e:
             pass
         # the shared copy ("auth"), plus this visitor's changes that are still on their way ("pending")
@@ -1645,12 +1661,12 @@ def _cbxtlh_1(root):
         if cache and cache.doc:
             try:
                 var c = normalize(cache.doc)
-                auth = {"v": cache.v or 0, "ro": not (not cache.ro), "done": doneList(cache.done), "doc": {"fields": c.fields, "records": c.records}}
+                auth = {"v": cache.v or 0, "ro": not not cache.ro, "done": doneList(cache.done), "doc": {"fields": c.fields, "records": c.records}}
             except Exception as e:
                 pass
-        def _cbxtlh_142(p):
-            return (p and p.k) and p.op
-        pending = cache.pending.filter(_cbxtlh_142) if (cache and Array.isArray(cache.pending)) else []
+        def keep_p(p):
+            return p and p.k and p.op
+        pending = cache.pending.filter(keep_p) if cache and Array.isArray(cache.pending) else []
         hostSeen = 0
         openedAt = 0
         peers = {}
@@ -1659,55 +1675,55 @@ def _cbxtlh_1(root):
         db._persist = False
         # (the shared copy is kept below, per room)
         db.remote = {"state": "connecting", "readOnly": auth.ro, "room": room.id, "error": "", "version": auth.v, "standIn": False}
-        def _cbxtlh_143(st):
+        def fn_st(st):
             if db.remote.state == st:
                 return
             db.remote.state = st
             db._emit({"type": "remote", "state": st}, False)
-        setState = _cbxtlh_143
-        def _cbxtlh_144():
+        setState = fn_st
+        def fn_32():
             if not ls:
                 return
             try:
                 ls.setItem(cacheKey, JSON.stringify({"v": auth.v, "ro": auth.ro, "done": auth.done.list, "doc": auth.doc, "pending": pending}))
             except Exception as e:
                 pass
-        saveCache = _cbxtlh_144
-        def _cbxtlh_145(quiet):
+        saveCache = fn_32
+        def fn_quiet(quiet):
             work = {"fields": clone(auth.doc.fields), "records": clone(auth.doc.records)}
-            def _cbxtlh_146(p):
+            def each_p_3(p):
                 applyOp(work, p.op)
-            pending.forEach(_cbxtlh_146)
+            pending.forEach(each_p_3)
             db._fields = work.fields
             db._records = work.records
             db.remote.readOnly = auth.ro
             db.remote.version = auth.v
             if not quiet:
                 db._emit({"type": "sync", "fromHost": True}, False)
-        show = _cbxtlh_145
+        show = fn_quiet
         # a change counts as made once it shows up in the shared copy
-        def _cbxtlh_147():
-            def _cbxtlh_148(p):
+        def fn_33():
+            def keep_p_2(p):
                 return not auth.done.set[p.k]
-            pending = pending.filter(_cbxtlh_148)
+            pending = pending.filter(keep_p_2)
             saveCache()
             show()
-        settled = _cbxtlh_147
-        def _cbxtlh_149():
+        settled = fn_33
+        def fn_34():
             return {"app": "Radii Base", "version": "1.0", "fields": auth.doc.fields, "records": auth.doc.records}
-        docOut = _cbxtlh_149
-        def _cbxtlh_150(retain):
-            def _cbxtlh_151(x):
+        docOut = fn_34
+        def fn_retain(retain):
+            def then_x_3(x):
                 if x.length <= 900000:
                     relay.pub(T.state, x, retain)
-            sealer.seal({"t": "state", "v": auth.v, "ro": auth.ro, "by": me, "at": Date.now(), "done": auth.done.list.slice(), "doc": docOut()}).then(_cbxtlh_151)
-        publishState = _cbxtlh_150
-        def _cbxtlh_152(m):
+            sealer.seal({"t": "state", "v": auth.v, "ro": auth.ro, "by": me, "at": Date.now(), "done": auth.done.list.slice(), "doc": docOut()}).then(then_x_3)
+        publishState = fn_retain
+        def fn_m_2(m):
             i = -1
-            def _cbxtlh_153(p, j):
-                if (p.from == m.to) and (p.rid == m.rid):
+            def each_p_4(p, j):
+                if p.from == m.to and p.rid == m.rid:
                     i = j
-            pending.forEach(_cbxtlh_153)
+            pending.forEach(each_p_4)
             if i < 0:
                 return
             if not m.ok:
@@ -1717,10 +1733,10 @@ def _cbxtlh_1(root):
             elif not m.nv:
                 pending.splice(i, 1)
                 settled()
-        onAck = _cbxtlh_152
+        onAck = fn_m_2
         # While no host is around, the stand-in makes everyone's changes and leaves the result on the relays!
-        def _cbxtlh_154(m):
-            k = (String(m.from) + ":") + m.rid
+        def fn_m_3(m):
+            k = String(m.from) + ":" + m.rid
             err = None
             if auth.done.set[k]:
                 publishState(False)
@@ -1739,35 +1755,34 @@ def _cbxtlh_1(root):
                 var ack = {"t": "ack", "to": m.from, "rid": m.rid, "ok": False, "err": err, "nv": 1}
                 if m.from == me:
                     onAck(ack)
-                def _cbxtlh_155(x):
+                def then_x_4(x):
                     relay.pub(T.ack, x, False)
-                sealer.seal(ack).then(_cbxtlh_155)
+                sealer.seal(ack).then(then_x_4)
             settled()
-        standOp = _cbxtlh_154
-        def _cbxtlh_156(p):
+        standOp = fn_m_3
+        def fn_p(p):
             p.at = Date.now()
             if standIn:
                 standOp(p)
                 return
-            def _cbxtlh_157(x):
+            def then_x_5(x):
                 relay.pub(T.op, x, False)
-            sealer.seal({"t": "op", "from": p.from, "rid": p.rid, "op": p.op}).then(_cbxtlh_157)
-        sendOp = _cbxtlh_156
-        def _cbxtlh_158(op):
+            sealer.seal({"t": "op", "from": p.from, "rid": p.rid, "op": p.op}).then(then_x_5)
+        sendOp = fn_p
+        def fn_op(op):
             if db.remote.readOnly:
                 db.remote.error = "This database is read-only!"
                 db._emit({"type": "remote", "state": db.remote.state, "error": db.remote.error}, False)
                 raise new Error("Mainkey: this hosted database is read-only!")
-            js(r"""var p = { k: me + ':' + (++rid), from: me, rid: rid, op: op, at: 0 };""")
-            declare p
+            p = {"k": me + ":" + (++rid), "from": me, "rid": rid, "op": op, "at": 0}
             pending.push(p)
             saveCache()
             sendOp(p)
-        send = _cbxtlh_158
+        send = fn_op
         # every change is tried here first (so it shows at once), then sent; the shared copy replaces it
-        def _cbxtlh_159(name, toOp):
+        def fn_name(name, toOp):
             orig = db[name]
-            def _cbxtlh_160():
+            def fn_35():
                 args = arguments
                 if db.remote.readOnly:
                     send(None)
@@ -1777,101 +1792,99 @@ def _cbxtlh_1(root):
                 if op:
                     send(op)
                 return res
-            db[name] = _cbxtlh_160
-        wrap = _cbxtlh_159
-        def _cbxtlh_161(res):
+            db[name] = fn_35
+        wrap = fn_name
+        def wrap_fn_res(res):
             return {"type": "insert", "record": res}
-        wrap("insert", _cbxtlh_161)
-        def _cbxtlh_162(res, id, patch):
+        wrap("insert", wrap_fn_res)
+        def wrap_fn_res_2(res, id, patch):
             return {"type": "update", "id": id, "patch": patch} if res else None
-        wrap("update", _cbxtlh_162)
-        def _cbxtlh_163(res, id):
+        wrap("update", wrap_fn_res_2)
+        def wrap_fn_res_3(res, id):
             return {"type": "remove", "id": id} if res else None
-        wrap("remove", _cbxtlh_163)
-        def _cbxtlh_164():
+        wrap("remove", wrap_fn_res_3)
+        def wrap_fn():
             return {"type": "clear"}
-        wrap("clear", _cbxtlh_164)
-        def _cbxtlh_165(res, name, type):
+        wrap("clear", wrap_fn)
+        def wrap_fn_res_4(res, name, type):
             return {"type": "addField", "name": name, "ftype": type}
-        wrap("addField", _cbxtlh_165)
-        def _cbxtlh_166(res, id):
+        wrap("addField", wrap_fn_res_4)
+        def wrap_fn_res_5(res, id):
             return {"type": "removeField", "id": id} if res else None
-        wrap("removeField", _cbxtlh_166)
-        def _cbxtlh_167():
-            def _cbxtlh_168(x):
+        wrap("removeField", wrap_fn_res_5)
+        def fn_36():
+            def then_x_6(x):
                 relay.pub(T.op, x, False)
-            sealer.seal({"t": "hello", "from": me}).then(_cbxtlh_168)
-        hello = _cbxtlh_167
-        def _cbxtlh_169():
+            sealer.seal({"t": "hello", "from": me}).then(then_x_6)
+        hello = fn_36
+        def fn_37():
             lastVbeat = Date.now()
-            def _cbxtlh_170(x):
+            def then_x_7(x):
                 relay.pub(T.beat, x, False)
-            sealer.seal({"t": "vbeat", "from": me}).then(_cbxtlh_170)
-        vbeat = _cbxtlh_169
-        def _cbxtlh_171():
+            sealer.seal({"t": "vbeat", "from": me}).then(then_x_7)
+        vbeat = fn_37
+        def fn_38():
             pending = []
             db.remote.error = ""
             saveCache()
             show()
             hello()
-        db.revert = _cbxtlh_171
-        def _cbxtlh_172():
+        db.revert = fn_38
+        def fn_39():
             now = Date.now()
-            def _cbxtlh_173(k):
-                if (now - peers[k]) > 15000:
+            def each_k_6(k):
+                if now - peers[k] > 15000:
                     del peers[k]
-            Object.keys(peers).forEach(_cbxtlh_173)
-            hostHere = (now - hostSeen) < 25000
+            Object.keys(peers).forEach(each_k_6)
+            hostHere = now - hostSeen < 25000
             connected = relay.live().length > 0
-            settledIn = openedAt and ((now - openedAt) > 5000)
+            settledIn = openedAt and now - openedAt > 5000
             was = standIn
-            def _cbxtlh_174(id):
+            def all_id(id):
                 return id > me
-            def _cbxtlh_175(id):
-                return id > me
-            standIn = not (not (((connected and (not hostHere)) and settledIn) and Object.keys(peers).every(_cbxtlh_175)))
+            standIn = not not (connected and not hostHere and settledIn and Object.keys(peers).every(all_id))
             db.remote.standIn = standIn
-            if standIn and (not was):
+            if standIn and not was:
                 if not auth.v:
                     auth.v = 1
                 publishState(True)
                 # (refreshes the relays' copy, in case one of them forgot it)
                 pending.slice().forEach(standOp)
-            setState(("offline" if openedAt else "connecting") if (not connected) else ("live" if hostHere else ("shared" if settledIn else "connecting")))
-            if (connected and (not hostHere)) and ((now - lastVbeat) > 4000):
+            setState(("offline" if openedAt else "connecting") if not connected else ("live" if hostHere else ("shared" if settledIn else "connecting")))
+            if connected and not hostHere and now - lastVbeat > 4000:
                 vbeat()
             # changes still on their way are sent again (a host or a stand-in may have just turned up)
-            if (not standIn) and connected:
-                def _cbxtlh_176(p):
-                    if (now - (p.at or 0)) > 4000:
+            if not standIn and connected:
+                def each_p_5(p):
+                    if now - (p.at or 0) > 4000:
                         sendOp(p)
-                pending.forEach(_cbxtlh_176)
-        tick = _cbxtlh_172
-        def _cbxtlh_177():
+                pending.forEach(each_p_5)
+        tick = fn_39
+        def fn_40():
             if not openedAt:
                 openedAt = Date.now()
             hello()
             vbeat()
-        def _cbxtlh_178(topic, payload, retained):
-            if (((topic != T.state) and (topic != T.beat)) and (topic != T.ack)) and (topic != T.op):
+        def fn_topic_5(topic, payload, retained):
+            if topic != T.state and topic != T.beat and topic != T.ack and topic != T.op:
                 return
-            def _cbxtlh_179(m):
+            def then_m_3(m):
                 if not m:
                     return
                 if m.t == "beat":
                     hostSeen = Date.now()
-                    if auth.ro != (not (not m.ro)):
-                        auth.ro = not (not m.ro)
+                    if auth.ro != (not not m.ro):
+                        auth.ro = not not m.ro
                         saveCache()
                         show()
                     setState("live")
                     return
                 if m.t == "vbeat":
-                    if m.from and (m.from != me):
+                    if m.from and m.from != me:
                         peers[String(m.from).slice(0, 40)] = Date.now()
                     return
                 if m.t == "hello":
-                    if hostSeen and ((Date.now() - hostSeen) < 25000):
+                    if hostSeen and Date.now() - hostSeen < 25000:
                         return
                     vbeat()
                     if standIn:
@@ -1884,23 +1897,23 @@ def _cbxtlh_1(root):
                 if m.t == "ack":
                     onAck(m)
                     return
-                if (m.t == "state") and m.doc:
-                    var fromHost = (m.by == "host") or (not m.by)
-                    if fromHost and (not retained):
+                if m.t == "state" and m.doc:
+                    var fromHost = m.by == "host" or not m.by
+                    if fromHost and not retained:
                         hostSeen = Date.now()
                     if m.by == me:
                         return
-                    if not (((m.v > auth.v) or ((m.v == auth.v) and m.by)) or ((not m.by) and (not retained))):
+                    if not (m.v > auth.v or m.v == auth.v and m.by or not m.by and not retained):
                         return
                     try:
                         var n = normalize(m.doc)
-                        auth = {"v": m.v or 0, "ro": not (not m.ro), "done": doneList(m.done) if m.done else auth.done, "doc": {"fields": n.fields, "records": n.records}}
+                        auth = {"v": m.v or 0, "ro": not not m.ro, "done": doneList(m.done) if m.done else auth.done, "doc": {"fields": n.fields, "records": n.records}}
                         db.remote.error = ""
                         settled()
                     except Exception as e:
                         pass
-            sealer.open(payload).then(_cbxtlh_179)
-        relay.handlers.push({"open": _cbxtlh_177, "msg": _cbxtlh_178})
+            sealer.open(payload).then(then_m_3)
+        relay.handlers.push({"open": fn_40, "msg": fn_topic_5})
         if cache and cache.doc:
             show(True)
         # (the last shared copy shows at once, even with no internet)
@@ -1908,21 +1921,21 @@ def _cbxtlh_1(root):
         relay.start()
         setInterval(tick, 2000)
         return db
-    def _cbxtlh_180():
+    def fn_41():
         return makeRoom()
-    def _cbxtlh_181(text):
+    def fn_text(text):
         return parseKB(text).then(normalize)
-    Mainkey = {"version": VERSION, "host": host, "makeRoom": _cbxtlh_180, "load": load, "mount": mount, "scan": scan, "parse": _cbxtlh_181, "Database": Database}
+    Mainkey = {"version": VERSION, "host": host, "makeRoom": fn_41, "load": load, "mount": mount, "scan": scan, "parse": fn_text, "Database": Database}
     root.Mainkey = Mainkey
-    if ((typeof(module)) != "undefined") and module.exports:
+    if typeof(module) != "undefined" and module.exports:
         module.exports = Mainkey
     if hasDOM:
         if document.readyState == "loading":
-            def _cbxtlh_182():
+            def on_domcontentloaded():
                 scan()
-            document.addEventListener("DOMContentLoaded", _cbxtlh_182)
+            document.addEventListener("DOMContentLoaded", on_domcontentloaded)
         else:
-            def _cbxtlh_183():
+            def later_4():
                 scan()
-            setTimeout(_cbxtlh_183, 0)
-_cbxtlh_1(globalThis if ((typeof(globalThis)) != "undefined") else this)
+            setTimeout(later_4, 0)
+fn_root_xtlh(globalThis if typeof(globalThis) != "undefined" else this)

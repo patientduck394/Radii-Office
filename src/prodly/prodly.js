@@ -2,25 +2,25 @@
 (() => {
   'use strict';
   let D, $, COLORS, PLAT, PRICE, API, byId, LEVEL, store, state, TOPICS, cats, BL, words, wi, STOP, SYN, ICON, last;
-  function _cbspmb_1(id) {
+  function fn_id(id) {
     return document.getElementById(id);
   }
   D = window.PRODLY_DATA;
-  $ = _cbspmb_1;
+  $ = fn_id;
   COLORS = [["red", "#ff3b4e"], ["orange", "#ff8a1f"], ["yellow", "#ffd60a"], ["green", "#30d158"], ["cyan", "#22d3ee"], ["blue", "#3b82f6"], ["purple", "#a855f7"], ["magenta", "#e81ce8"], ["fuchsia", "#ff2e93"]];
   PLAT = {web: "In the browser", win: "Windows", mac: "Mac", linux: "Linux", ios: "iPhone and iPad", android: "Android"};
   PRICE = {free: "Free", oss: "Free and open source", freemium: "Free to start", paid: "Paid", unknown: "Check the maker's site"};
-  API = ((/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]api=/.test(location.search))) ? decodeURIComponent(location.search.split("api=")[1].split("&")[0]) : "https://prodly.radii-office.com";
+  API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]api=/.test(location.search)) ? decodeURIComponent(location.search.split("api=")[1].split("&")[0]) : "https://prodly.radii-office.com";
   byId = {};
-  function _cbspmb_2(p) {
+  function each_p(p) {
     byId[p.id] = p;
   }
-  D.forEach(_cbspmb_2);
+  D.forEach(each_p);
   LEVEL = {1: "Easy to pick up", 2: "Takes a little learning", 3: "For experienced people"};
-  function _cbspmb_3(k, d) {
+  function fn_k(k, d) {
     try {
       var v = localStorage.getItem(("prodly_" + k));
-      return ((v == null)) ? d : JSON.parse(v);
+      return (v == null) ? d : JSON.parse(v);
     } catch (__e1) {
       {
         const e = __e1;
@@ -28,7 +28,7 @@
       }
     }
   }
-  function _cbspmb_4(k, v) {
+  function fn_k_2(k, v) {
     try {
       localStorage.setItem(("prodly_" + k), JSON.stringify(v));
     } catch (__e2) {
@@ -37,46 +37,46 @@
       }
     }
   }
-  store = {get: _cbspmb_3, set: _cbspmb_4};
+  store = {get: fn_k, set: fn_k_2};
   state = {plat: [], free: false, level: 3, who: "any", from: "any", saved: store.get("saved", [])};
   TOPICS = window.PRODLY_TOPICS;
   cats = [];
   function hue(i) {
-    return COLORS[(((((i % 9)) + 9)) % 9)][1];
+    return COLORS[((((i % 9) + 9)) % 9)][1];
   }
   function catColor(c) {
     let i;
     i = TOPICS.indexOf(c);
-    return ["#ff8a1f", "#3b82f6", "#ff2e93", "#30d158", "#a855f7", "#ffd60a", "#ff3b4e"][(((i < 0)) ? 6 : ((i % 7)))];
+    return ["#ff8a1f", "#3b82f6", "#ff2e93", "#30d158", "#a855f7", "#ffd60a", "#ff3b4e"][((i < 0) ? 6 : (i % 7))];
   }
   function topics() {
-    function _cbspmb_5(t) {
-      function _cbspmb_6(p) {
+    function keep_t(t) {
+      function any_p(p) {
         return p.cat === t;
       }
-      return D.some(_cbspmb_6);
+      return D.some(any_p);
     }
-    cats = TOPICS.filter(_cbspmb_5);
+    cats = TOPICS.filter(keep_t);
   }
   topics();
-  function _cbspmb_7() {
+  function fn_2() {
     let d;
     d = new Date();
     $("date").textContent = d.toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"});
   }
-  _cbspmb_7();
+  fn_2();
   BL = document.querySelectorAll(".blobs i");
-  function _cbspmb_8(c, i) {
+  function each_c(c, i) {
     if (BL[i]) {
       BL[i].style.background = c;
     }
   }
-  ["#22d3ee", "#0891b2", "#67e8f9", "#0ea5e9", "#22d3ee", "#14b8a6", "#0891b2", "#a855f7", "#22d3ee"].forEach(_cbspmb_8);
+  ["#22d3ee", "#0891b2", "#67e8f9", "#0ea5e9", "#22d3ee", "#14b8a6", "#0891b2", "#a855f7", "#22d3ee"].forEach(each_c);
   function nav() {
     let n;
     n = $("sections");
     n.textContent = "";
-    function _cbspmb_9(c) {
+    function each_c_2(c) {
       let b;
       b = document.createElement("button");
       b.type = "button";
@@ -84,54 +84,54 @@
       b.style.setProperty("--c", catColor(c));
       b.innerHTML = "<i></i>";
       b.appendChild(document.createTextNode(c));
-      function _cbspmb_10() {
+      function fn_3() {
         run("", c);
       }
-      b.onclick = _cbspmb_10;
+      b.onclick = fn_3;
       n.appendChild(b);
     }
-    cats.forEach(_cbspmb_9);
+    cats.forEach(each_c_2);
   }
   nav();
-  function _cbspmb_11(e) {
+  function on_pointermove(e) {
     let b, r;
     b = e.target.closest && e.target.closest(".liquid-btn");
     if (!b) {
       return;
     }
     r = b.getBoundingClientRect();
-    b.style.setProperty("--x", (((e.clientX - r.left)) + "px"));
-    b.style.setProperty("--y", (((e.clientY - r.top)) + "px"));
+    b.style.setProperty("--x", ((e.clientX - r.left) + "px"));
+    b.style.setProperty("--y", ((e.clientY - r.top) + "px"));
   }
-  document.addEventListener("pointermove", _cbspmb_11);
+  document.addEventListener("pointermove", on_pointermove);
   words = ["get done", "build", "write", "organize", "design", "learn", "record", "protect", "automate", "share"];
   wi = 0;
-  function _cbspmb_12() {
+  function every_2() {
     let f;
     f = $("flow");
-    if (((document.activeElement === $("q"))) && $("q").value) {
+    if ((document.activeElement === $("q")) && $("q").value) {
       return;
     }
     f.classList.add("out");
-    function _cbspmb_13() {
+    function later() {
       wi = ((wi + 1)) % words.length;
       f.textContent = words[wi];
       f.classList.remove("out");
     }
-    setTimeout(_cbspmb_13, 420);
+    setTimeout(later, 420);
   }
-  setInterval(_cbspmb_12, 2800);
+  setInterval(every_2, 2800);
   function chip(label, on, fn) {
     let b;
     b = document.createElement("button");
     b.type = "button";
     b.className = "chip";
     b.textContent = label;
-    b.setAttribute("aria-pressed", String((!((!on)))));
-    function _cbspmb_14() {
+    b.setAttribute("aria-pressed", String((!(!on))));
+    function fn_4() {
       fn(b);
     }
-    b.onclick = _cbspmb_14;
+    b.onclick = fn_4;
     return b;
   }
   function group(title) {
@@ -155,35 +155,35 @@
   STOP = "a an and the to for of in on at my me i we you want need like with that is it be can do how what some something something to get make use using app apps tool tools software program good best easy simple help looking find need want would please that this are or but so just really very also into from your our their".split(" ");
   SYN = {picture: "photo image", pictures: "photo image", photo: "image design", photos: "image", draw: "drawing illustration", paint: "painting", movie: "video", movies: "video", film: "video", youtube: "video", stream: "streaming", podcast: "audio", song: "music", songs: "music", beat: "music", code: "programming", coding: "programming", develop: "programming", developer: "programming", website: "web hosting", site: "website", blog: "writing", book: "writing", novel: "writing", essay: "writing", paper: "research writing", school: "students learning", study: "learning students", homework: "students", todo: "tasks", list: "tasks", remind: "reminders", schedule: "calendar scheduling", meeting: "meetings calls", meet: "meetings", call: "calls video", talk: "chat", message: "messaging chat", texting: "messaging", email: "email", mail: "email", password: "passwords security", safe: "security privacy", secure: "security", private: "privacy", hide: "privacy", vpn: "vpn network", backup: "backup sync", cloud: "cloud storage", file: "files", money: "budget finance", budget: "budget finance", bill: "invoices", invoice: "invoices", company: "business", startup: "business", game: "gamedev games", games: "gamedev", "3d": "3d modeling", animate: "animation", animation: "animation", ai: "ai", gpt: "ai llm", chatbot: "ai chat", local: "offline open-source", offline: "offline", free: "free open-source", cheap: "free", open: "open-source", collaborate: "collaboration teams", together: "collaboration", team: "teams", project: "projects", kanban: "kanban boards", spreadsheet: "spreadsheet", excel: "spreadsheet", data: "data analytics", chart: "charts analytics", database: "database", sql: "sql database", notes: "notes", note: "notes", diary: "journal", journal: "journal", learn: "learning", language: "language learning", flashcard: "flashcards", server: "self-host servers", host: "hosting", deploy: "deploy hosting", terminal: "terminal command-line", browser: "browser", ads: "adblock", smart: "smart-home", home: "smart-home", automate: "automation", automation: "automation workflows", shortcut: "shortcuts", edit: "editing", record: "recording", screen: "screen-capture", design: "design", logo: "logo vector", icon: "icons vector", poster: "posters templates", slide: "slides", presentation: "slides"};
   function stem(w) {
-    function _cbspmb_15(m, s, off, str) {
-      return ((((str.length - m.length)) >= 3)) ? "" : m;
+    function replace_m(m, s, off, str) {
+      return ((str.length - m.length) >= 3) ? "" : m;
     }
-    return w.replace(/(ing|ers|er|ed|es|s)$/, _cbspmb_15);
+    return w.replace(/(ing|ers|er|ed|es|s)$/, replace_m);
   }
   function tokens(text) {
-    function _cbspmb_16(w) {
-      return ((STOP.indexOf(w) < 0)) && ((w.length > 1));
+    function keep_w(w) {
+      return (STOP.indexOf(w) < 0) && (w.length > 1);
     }
-    return ((String(text).toLowerCase().match(/[a-z0-9+#-]+/g) || [])).filter(_cbspmb_16);
+    return ((String(text).toLowerCase().match(/[a-z0-9+#-]+/g) || [])).filter(keep_w);
   }
   function expand(ws) {
     let main, extra;
     main = {};
     extra = {};
-    function _cbspmb_17(w) {
+    function each_w(w) {
       main[stem(w)] = 1;
-      function _cbspmb_18(s) {
-        if (s && ((!main[stem(s)]))) {
+      function each_s(s) {
+        if (s && (!main[stem(s)])) {
           extra[stem(s)] = 1;
         }
       }
-      ((SYN[w] || "")).split(" ").forEach(_cbspmb_18);
+      ((SYN[w] || "")).split(" ").forEach(each_s);
     }
-    ws.forEach(_cbspmb_17);
-    function _cbspmb_19(k) {
+    ws.forEach(each_w);
+    function keep_k(k) {
       return !main[k];
     }
-    return {main: Object.keys(main), extra: Object.keys(extra).filter(_cbspmb_19)};
+    return {main: Object.keys(main), extra: Object.keys(extra).filter(keep_k)};
   }
   function score(p, ex, catOnly) {
     let s, why, name, cat, desc, tags;
@@ -196,13 +196,13 @@
     function one(t, wgt, isMain) {
       let hit;
       hit = 0;
-      if (((name === t)) || ((stem(name) === t))) {
+      if ((name === t) || (stem(name) === t)) {
         hit += 6;
       } else if (name.indexOf(t) >= 0) {
         hit += 4;
       }
-      function _cbspmb_20(g) {
-        return ((g.indexOf(t) === 0)) || ((((t.indexOf(g) === 0)) && ((g.length > 3))));
+      function any_g(g) {
+        return (g.indexOf(t) === 0) || ((t.indexOf(g) === 0) && (g.length > 3));
       }
       if (tags.indexOf(t) >= 0) {
         hit += 3;
@@ -210,7 +210,7 @@
         if (why.indexOf(orig) < 0) {
           why.push(orig);
         }
-      } else if (((t.length > 3)) && tags.some(_cbspmb_20)) {
+      } else if ((t.length > 3) && tags.some(any_g)) {
         hit += 1.6;
       }
       if (cat.indexOf(t) >= 0) {
@@ -221,39 +221,39 @@
       }
       s += hit * wgt;
     }
-    function _cbspmb_21(t) {
+    function each_t(t) {
       one(t, 1, true);
     }
-    ex.main.forEach(_cbspmb_21);
-    function _cbspmb_22(t) {
+    ex.main.forEach(each_t);
+    function each_t_2(t) {
       one(t, 0.55, false);
     }
-    ex.extra.forEach(_cbspmb_22);
-    if (catOnly && ((p.cat === catOnly))) {
+    ex.extra.forEach(each_t_2);
+    if (catOnly && (p.cat === catOnly)) {
       s += 20;
     }
     return {s: s, why: why};
   }
   function passes(p) {
-    function _cbspmb_23(k) {
+    function any_k(k) {
       return p.plat.indexOf(k) >= 0;
     }
-    if (state.plat.length && ((!state.plat.some(_cbspmb_23)))) {
+    if (state.plat.length && (!state.plat.some(any_k))) {
       return false;
     }
-    if (((state.free && ((p.price !== "free")))) && ((p.price !== "oss"))) {
+    if ((state.free && (p.price !== "free")) && (p.price !== "oss")) {
       return false;
     }
-    if (((state.from !== "any")) && ((p.by !== state.from))) {
+    if ((state.from !== "any") && (p.by !== state.from)) {
       return false;
     }
     if (p.level > state.level) {
       return false;
     }
-    if (((state.who === "solo")) && ((p.who === "team"))) {
+    if ((state.who === "solo") && (p.who === "team")) {
       return false;
     }
-    if (((state.who === "team")) && ((p.who === "solo"))) {
+    if ((state.who === "team") && (p.who === "solo")) {
       return false;
     }
     return true;
@@ -263,7 +263,7 @@
     ex = expand(tokens(text));
     n = ex.main.length;
     out = [];
-    function _cbspmb_24(p) {
+    function each_p_2(p) {
       let r, best, ratio, pct;
       if (!passes(p)) {
         return;
@@ -273,59 +273,59 @@
         if (r.s <= 0) {
           return;
         }
-      } else if (!((((((((state.plat.length || state.free)) || ((state.level < 3)))) || ((state.who !== "any")))) || ((state.from !== "any"))))) {
+      } else if (!(((((state.plat.length || state.free) || (state.level < 3)) || (state.who !== "any")) || (state.from !== "any")))) {
         return;
       }
-      best = n ? ((n * 5.5)) : 20;
+      best = n ? (n * 5.5) : 20;
       ratio = Math.min(1, (r.s / best));
-      if (/\b(team|teams|colleagues|coworkers|company|staff|together|group)\b/i.test(text) && ((p.who === "solo"))) {
+      if (/\b(team|teams|colleagues|coworkers|company|staff|together|group)\b/i.test(text) && (p.who === "solo")) {
         r.s *= 0.6;
       }
-      if (/\b(personal|myself|just me|alone|solo|my own)\b/i.test(text) && ((p.who === "team"))) {
+      if (/\b(personal|myself|just me|alone|solo|my own)\b/i.test(text) && (p.who === "team")) {
         r.s *= 0.6;
       }
-      pct = Math.round((38 + ((61 * Math.pow(ratio, 0.75)))));
-      out.push({p: p, pct: (((n || cat)) ? pct : 70), why: r.why, s: r.s});
+      pct = Math.round((38 + (61 * Math.pow(ratio, 0.75))));
+      out.push({p: p, pct: ((n || cat) ? pct : 70), why: r.why, s: r.s});
     }
-    D.forEach(_cbspmb_24);
-    function _cbspmb_25(a, b) {
-      return ((((b.s - a.s)) || ((((a.p.price === "paid")) - ((b.p.price === "paid")))))) || a.p.name.localeCompare(b.p.name);
+    D.forEach(each_p_2);
+    function compare_a(a, b) {
+      return ((b.s - a.s) || (((a.p.price === "paid")) - ((b.p.price === "paid")))) || a.p.name.localeCompare(b.p.name);
     }
-    out.sort(_cbspmb_25);
+    out.sort(compare_a);
     return out.slice(0, 12);
   }
   function reasons(r) {
     let w, bits;
-    function _cbspmb_26(t) {
-      return ((t !== "free")) && ((t !== "open-source"));
+    function keep_t_2(t) {
+      return (t !== "free") && (t !== "open-source");
     }
-    function _cbspmb_27(t) {
+    function map_t(t) {
       return "Good for " + t.replace(/-/g, " ");
     }
-    w = r.why.filter(_cbspmb_26).slice(0, 4).map(_cbspmb_27);
+    w = r.why.filter(keep_t_2).slice(0, 4).map(map_t);
     bits = [];
     if (state.plat.length) {
-      function _cbspmb_28(k) {
+      function keep_k_2(k) {
         return r.p.plat.indexOf(k) >= 0;
       }
-      function _cbspmb_29(k) {
+      function map_k(k) {
         return PLAT[k];
       }
-      bits.push(("Works on " + state.plat.filter(_cbspmb_28).map(_cbspmb_29).join(", ")));
+      bits.push(("Works on " + state.plat.filter(keep_k_2).map(map_k).join(", ")));
     }
-    if (state.free && ((((r.p.price === "free")) || ((r.p.price === "oss"))))) {
+    if (state.free && (((r.p.price === "free") || (r.p.price === "oss")))) {
       bits.push("Free to use");
     }
-    if (((state.level < 3)) || ((r.p.level === 1))) {
+    if ((state.level < 3) || (r.p.level === 1)) {
       bits.push(LEVEL[r.p.level]);
     }
     if (r.p.price === "oss") {
       bits.push("Open source");
     }
-    function _cbspmb_30(x, i, a) {
+    function keep_x(x, i, a) {
       return a.indexOf(x) === i;
     }
-    return w.concat(bits).filter(_cbspmb_30).slice(0, 5);
+    return w.concat(bits).filter(keep_x).slice(0, 5);
   }
   function el(tag, cls, text) {
     let e;
@@ -346,20 +346,20 @@
     if (first) {
       b.push([first, "#ffd60a"]);
     }
-    b.push((((p.by === "user")) ? ["Community", "#ff8a1f"] : ["Radii Office", "#22d3ee"]));
+    b.push(((p.by === "user") ? ["Community", "#ff8a1f"] : ["Radii Office", "#22d3ee"]));
     if (p.by !== "user") {
       b.push(["Free", "#30d158"]);
     }
-    if (((p.level === 1)) && ((p.by !== "user"))) {
+    if ((p.level === 1) && (p.by !== "user")) {
       b.push(["Easy", "#3b82f6"]);
     }
     if (p.level === 3) {
       b.push(["Pro", "#ff8a1f"]);
     }
-    if (((p.who === "team")) && ((p.by !== "user"))) {
+    if ((p.who === "team") && (p.by !== "user")) {
       b.push(["Team", "#ff3b4e"]);
     }
-    if (((t.indexOf("collaboration") >= 0)) || ((t.indexOf("live") >= 0))) {
+    if ((t.indexOf("collaboration") >= 0) || (t.indexOf("live") >= 0)) {
       b.push(["Live together", "#ff2e93"]);
     }
     if (t.indexOf("keydown") >= 0) {
@@ -376,7 +376,7 @@
   function badgeRow(p, first) {
     let r;
     r = el("div", "badges");
-    function _cbspmb_31(x) {
+    function each_x(x) {
       let s;
       s = el("span", "badge");
       s.style.setProperty("--b", x[1]);
@@ -384,7 +384,7 @@
       s.appendChild(document.createTextNode(x[0]));
       r.appendChild(s);
     }
-    badges(p, first).forEach(_cbspmb_31);
+    badges(p, first).forEach(each_x);
     return r;
   }
   function actions(p) {
@@ -392,32 +392,32 @@
     a = el("div", "acts");
     go = el("a", "btn go");
     go.href = p.url;
-    go.target = ((p.by === "user")) ? "_blank" : "_self";
+    go.target = (p.by === "user") ? "_blank" : "_self";
     go.rel = "noopener noreferrer";
-    go.innerHTML = ((((((p.by === "user")) ? "Visit" : "Open")) + " ")) + ICON.out;
+    go.innerHTML = ((((p.by === "user") ? "Visit" : "Open")) + " ") + ICON.out;
     a.appendChild(go);
     on0 = state.saved.indexOf(p.id) >= 0;
     sv = el("button", ("btn" + ((on0 ? " on" : ""))));
     sv.type = "button";
-    sv.innerHTML = ((((ICON.save + "<span>")) + ((on0 ? "Saved" : "Save")))) + "</span>";
-    function _cbspmb_32() {
+    sv.innerHTML = ((ICON.save + "<span>") + ((on0 ? "Saved" : "Save"))) + "</span>";
+    function fn_5() {
       let on;
       toggleSave(p.id);
       on = state.saved.indexOf(p.id) >= 0;
       sv.classList.toggle("on", on);
       sv.querySelector("span").textContent = on ? "Saved" : "Save";
     }
-    sv.onclick = _cbspmb_32;
+    sv.onclick = fn_5;
     a.appendChild(sv);
     if (p.by === "user") {
       var rp = el("button", "btn rep");
       rp.type = "button";
       rp.textContent = "Report";
       rp.title = "Report this product if it is spam or does not belong here";
-      function _cbspmb_33() {
+      function fn_6() {
         report(p, rp);
       }
-      rp.onclick = _cbspmb_33;
+      rp.onclick = fn_6;
       a.appendChild(rp);
     }
     return a;
@@ -425,7 +425,7 @@
   function ringEl(pct) {
     let ring;
     ring = el("div", "ring");
-    ring.innerHTML = (("<svg viewBox=\"0 0 54 54\"><circle class=\"bg\" cx=\"27\" cy=\"27\" r=\"24\" /><circle class=\"fg\" cx=\"27\" cy=\"27\" r=\"24\" style=\"--off:" + ((150.8 * ((1 - ((pct / 100)))))).toFixed(1))) + "\"/></svg>";
+    ring.innerHTML = ("<svg viewBox=\"0 0 54 54\"><circle class=\"bg\" cx=\"27\" cy=\"27\" r=\"24\" /><circle class=\"fg\" cx=\"27\" cy=\"27\" r=\"24\" style=\"--off:" + ((150.8 * ((1 - (pct / 100))))).toFixed(1)) + "\"/></svg>";
     ring.appendChild(el("b", "", (pct + "%")));
     ring.title = pct + "% match";
     return ring;
@@ -446,18 +446,18 @@
       head.appendChild(ringEl(r.pct));
     }
     c.appendChild(head);
-    c.appendChild(badgeRow(p, (r.pct ? ((lead ? "Best match" : ((((r.pct >= 85)) ? "Top pick" : "")))) : "")));
+    c.appendChild(badgeRow(p, (r.pct ? ((lead ? "Best match" : (((r.pct >= 85) ? "Top pick" : "")))) : "")));
     c.appendChild(el("p", "desc", p.desc));
     why = el("div", "why");
-    function _cbspmb_34(x) {
+    function each_x_2(x) {
       why.appendChild(el("span", "", x));
     }
-    reasons(r).forEach(_cbspmb_34);
+    reasons(r).forEach(each_x_2);
     if (why.children.length) {
       c.appendChild(why);
     }
     m = el("div", "meta");
-    m.appendChild(el("span", "", (((p.by === "user")) ? "Shared by the community. Check the site before you use it." : "Made by Radii Office · runs in your browser")));
+    m.appendChild(el("span", "", ((p.by === "user") ? "Shared by the community. Check the site before you use it." : "Made by Radii Office · runs in your browser")));
     c.appendChild(m);
     c.appendChild(actions(p));
     return c;
@@ -467,15 +467,15 @@
     box = $("front");
     box.textContent = "";
     d = new Date();
-    seed = ((((d.getFullYear() * 372)) + ((d.getMonth() * 31)))) + d.getDate();
-    function _cbspmb_35(p) {
-      return ((p.by === "radii")) && ((p.name !== "Prodly"));
+    seed = ((d.getFullYear() * 372) + (d.getMonth() * 31)) + d.getDate();
+    function keep_p(p) {
+      return (p.by === "radii") && (p.name !== "Prodly");
     }
-    function _cbspmb_36(k) {
-      return OFF[(((((seed * 7919)) + ((k * 37)))) % OFF.length)];
+    function fn_k_3(k) {
+      return OFF[((((seed * 7919) + (k * 37))) % OFF.length)];
     }
-    OFF = D.filter(_cbspmb_35);
-    pick = _cbspmb_36;
+    OFF = D.filter(keep_p);
+    pick = fn_k_3;
     top = el("div", "top-story");
     lp = pick(0);
     lead = el("article", "card lead story");
@@ -493,7 +493,7 @@
     side.appendChild(el("h4", "", "Also worth a look"));
     seen = {};
     seen[lp.id] = 1;
-    for (var k = 1, n = 0; ((n < 4)) && ((k < 40)); k += 1) {
+    for (var k = 1, n = 0; (n < 4) && (k < 40); k += 1) {
       var q = pick(k);
       if (seen[q.id]) {
         continue;
@@ -514,26 +514,26 @@
     top.appendChild(side);
     box.appendChild(top);
     cols = el("div", "cols");
-    function _cbspmb_37(c) {
+    function each_c_3(c) {
       let all, off, com, sec, show, s, want, hd;
-      function _cbspmb_38(p) {
+      function keep_p_2(p) {
         return p.cat === c;
       }
-      function _cbspmb_39(p) {
+      function keep_p_3(p) {
         return p.by === "radii";
       }
-      function _cbspmb_40(p) {
+      function keep_p_4(p) {
         return p.by === "user";
       }
-      all = D.filter(_cbspmb_38);
-      off = all.filter(_cbspmb_39);
-      com = all.filter(_cbspmb_40);
+      all = D.filter(keep_p_2);
+      off = all.filter(keep_p_3);
+      com = all.filter(keep_p_4);
       sec = el("section", "col");
       sec.style.setProperty("--c", catColor(c));
       show = [];
-      s = off.length ? ((seed % off.length)) : 0;
+      s = off.length ? (seed % off.length) : 0;
       want = com.length ? 2 : 3;
-      for (var i = 0; ((i < want)) && ((i < off.length)); i += 1) {
+      for (var i = 0; (i < want) && (i < off.length); i += 1) {
         show.push(off[(((s + i)) % off.length)]);
       }
       if (com.length) {
@@ -542,13 +542,13 @@
       hd = el("button", "colh");
       hd.type = "button";
       hd.appendChild(el("span", "", c));
-      hd.appendChild(el("em", "", (((((all.length + " pick")) + ((((all.length === 1)) ? "" : "s")))) + " →")));
-      function _cbspmb_41() {
+      hd.appendChild(el("em", "", (((all.length + " pick") + (((all.length === 1) ? "" : "s"))) + " →")));
+      function fn_7() {
         run("", c);
       }
-      hd.onclick = _cbspmb_41;
+      hd.onclick = fn_7;
       sec.appendChild(hd);
-      function _cbspmb_42(p) {
+      function each_p_3(p) {
         let it;
         it = el("a", "item");
         it.href = p.url;
@@ -561,17 +561,17 @@
         it.appendChild(badgeRow(p));
         sec.appendChild(it);
       }
-      show.forEach(_cbspmb_42);
+      show.forEach(each_p_3);
       cols.appendChild(sec);
     }
-    cats.forEach(_cbspmb_37);
+    cats.forEach(each_c_3);
     box.appendChild(cols);
-    function _cbspmb_43(p) {
+    function keep_p_5(p) {
       return p.by === "user";
     }
     cm = el("section", "community");
     ch = el("div", "cmhead");
-    fresh = D.filter(_cbspmb_43);
+    fresh = D.filter(keep_p_5);
     ct = el("div");
     ct.appendChild(el("h3", "", "Fresh from the community"));
     ct.appendChild(el("p", "", "Software that people like you shared. Made something, or found something great?"));
@@ -583,10 +583,10 @@
     ch.appendChild(sb);
     cm.appendChild(ch);
     cg = el("div", "cmgrid");
-    function _cbspmb_44(p, i) {
+    function each_p_4(p, i) {
       cg.appendChild(card({p: p, pct: 0, why: []}, (i + 1), true));
     }
-    fresh.slice(0, 6).forEach(_cbspmb_44);
+    fresh.slice(0, 6).forEach(each_p_4);
     if (!fresh.length) {
       cg.appendChild(el("div", "empty", "Nothing here yet. Be the first to submit a product!"));
     }
@@ -604,36 +604,36 @@
     box.hidden = false;
     $("front").hidden = true;
     $("rtitle").textContent = res.length ? ((cat ? cat : "Software that fits")) : "Nothing fits that yet";
-    $("rsub").textContent = res.length ? ((((((((res.length + " pick")) + ((((res.length === 1)) ? "" : "s")))) + ((text ? ((((((" for “" + text.slice(0, 80))) + ((((text.length > 80)) ? "…" : "")))) + "”")) : "")))) + ", best match first.")) : "Try other words, or loosen a filter above.";
+    $("rsub").textContent = res.length ? ((((res.length + " pick") + (((res.length === 1) ? "" : "s"))) + ((text ? (((" for “" + text.slice(0, 80)) + (((text.length > 80) ? "…" : ""))) + "”") : ""))) + ", best match first.") : "Try other words, or loosen a filter above.";
     if (!res.length) {
       grid.appendChild(el("div", "empty", "No software matched. Try describing the job in a few simple words, like “edit photos” or “manage tasks for a team”."));
     }
-    function _cbspmb_45(r, i) {
+    function each_r(r, i) {
       grid.appendChild(card(r, i));
     }
-    res.forEach(_cbspmb_45);
+    res.forEach(each_r);
     box.scrollIntoView({behavior: (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "start"});
   }
-  function _cbspmb_46() {
+  function fn_8() {
     $("results").hidden = true;
     $("front").hidden = false;
     last = {text: "", cat: ""};
     $("q").value = "";
     window.scrollTo({top: 0, behavior: "smooth"});
   }
-  $("backBtn").onclick = _cbspmb_46;
-  function _cbspmb_47(e) {
+  $("backBtn").onclick = fn_8;
+  function on_submit(e) {
     e.preventDefault();
     run($("q").value.trim(), "");
   }
-  $("ask").addEventListener("submit", _cbspmb_47);
-  function _cbspmb_48(e) {
-    if (((e.key === "Enter")) && ((!e.shiftKey))) {
+  $("ask").addEventListener("submit", on_submit);
+  function on_keydown(e) {
+    if ((e.key === "Enter") && (!e.shiftKey)) {
       e.preventDefault();
       $("ask").requestSubmit();
     }
   }
-  $("q").addEventListener("keydown", _cbspmb_48);
+  $("q").addEventListener("keydown", on_keydown);
   function toggleSave(id) {
     let i;
     i = state.saved.indexOf(id);
@@ -649,10 +649,10 @@
     }
   }
   function savedNow() {
-    function _cbspmb_49(id) {
+    function keep_id(id) {
       return byId[id];
     }
-    return state.saved.filter(_cbspmb_49);
+    return state.saved.filter(keep_id);
   }
   function counts() {
     $("savedCount").textContent = savedNow().length;
@@ -664,16 +664,16 @@
     if (!savedNow().length) {
       l.appendChild(el("div", "empty", "Nothing saved yet. Press Save on a pick to keep it here!"));
     }
-    function _cbspmb_50(id) {
+    function keep_id_2(id) {
       return byId[id];
     }
-    function _cbspmb_51(id) {
+    function each_id(id) {
       let p, r, d, go, rm;
       p = byId[id];
       r = el("div", "srow");
       d = el("div");
       d.appendChild(el("b", "", p.name));
-      d.appendChild(el("small", "", (((p.cat + " · ")) + ((((p.by === "user")) ? "Community" : "Radii Office")))));
+      d.appendChild(el("small", "", ((p.cat + " · ") + (((p.by === "user") ? "Community" : "Radii Office")))));
       r.appendChild(d);
       go = el("a", "btn");
       go.href = p.url;
@@ -685,75 +685,75 @@
       rm = el("button", "btn");
       rm.type = "button";
       rm.textContent = "Remove";
-      function _cbspmb_52() {
+      function fn_9() {
         toggleSave(id);
       }
-      rm.onclick = _cbspmb_52;
+      rm.onclick = fn_9;
       r.appendChild(rm);
       l.appendChild(r);
     }
-    state.saved.filter(_cbspmb_50).forEach(_cbspmb_51);
-    $("compareBtn").style.display = ((savedNow().length > 1)) ? "" : "none";
+    state.saved.filter(keep_id_2).forEach(each_id);
+    $("compareBtn").style.display = (savedNow().length > 1) ? "" : "none";
   }
-  function _cbspmb_53() {
+  function fn_10() {
     $("drawer").hidden = false;
     drawSaved();
   }
-  $("savedBtn").onclick = _cbspmb_53;
-  function _cbspmb_54() {
+  $("savedBtn").onclick = fn_10;
+  function fn_11() {
     $("drawer").hidden = true;
     if (last.text || last.cat) {
       run(last.text, last.cat);
     }
   }
-  $("drawerX").onclick = _cbspmb_54;
-  function _cbspmb_55() {
+  $("drawerX").onclick = fn_11;
+  function fn_12() {
     let ps, b, t, h, th, rows, tb;
-    function _cbspmb_56(i) {
+    function map_i(i) {
       return byId[i];
     }
-    ps = savedNow().slice((-4)).map(_cbspmb_56);
+    ps = savedNow().slice((-4)).map(map_i);
     b = $("modalBody");
     b.textContent = "";
     b.appendChild(el("h2", "", "Side by side"));
     t = el("table", "cmp");
     h = el("tr");
     h.appendChild(el("th"));
-    function _cbspmb_57(p) {
+    function each_p_5(p) {
       h.appendChild(el("th", "", p.name));
     }
-    ps.forEach(_cbspmb_57);
+    ps.forEach(each_p_5);
     th = el("thead");
     th.appendChild(h);
     t.appendChild(th);
-    function _cbspmb_58(p) {
+    function fn_p(p) {
       return p.desc;
     }
-    function _cbspmb_59(p) {
+    function fn_p_2(p) {
       return p.cat;
     }
-    function _cbspmb_60(p) {
-      return ((p.by === "user")) ? "The community" : "Radii Office";
+    function fn_p_3(p) {
+      return (p.by === "user") ? "The community" : "Radii Office";
     }
-    function _cbspmb_61(p) {
-      return ((p.by === "user")) ? "Check the maker's site" : LEVEL[p.level];
+    function fn_p_4(p) {
+      return (p.by === "user") ? "Check the maker's site" : LEVEL[p.level];
     }
-    function _cbspmb_62(p) {
-      return ((p.by === "user")) ? "Check the maker's site" : ((((p.who === "both")) ? "One person or a team" : ((((p.who === "solo")) ? "One person" : "Teams"))));
+    function fn_p_5(p) {
+      return (p.by === "user") ? "Check the maker's site" : (((p.who === "both") ? "One person or a team" : (((p.who === "solo") ? "One person" : "Teams"))));
     }
-    rows = [["What it is", _cbspmb_58], ["Topic", _cbspmb_59], ["From", _cbspmb_60], ["Skill", _cbspmb_61], ["Best for", _cbspmb_62]];
+    rows = [["What it is", fn_p], ["Topic", fn_p_2], ["From", fn_p_3], ["Skill", fn_p_4], ["Best for", fn_p_5]];
     tb = el("tbody");
-    function _cbspmb_63(r) {
+    function each_r_2(r) {
       let tr;
       tr = el("tr");
       tr.appendChild(el("th", "", r[0]));
-      function _cbspmb_64(p) {
+      function each_p_6(p) {
         tr.appendChild(el("td", "", r[1](p)));
       }
-      ps.forEach(_cbspmb_64);
+      ps.forEach(each_p_6);
       tb.appendChild(tr);
     }
-    rows.forEach(_cbspmb_63);
+    rows.forEach(each_r_2);
     t.appendChild(tb);
     b.appendChild(t);
     if (savedNow().length > 4) {
@@ -761,35 +761,35 @@
     }
     $("modal").hidden = false;
   }
-  $("compareBtn").onclick = _cbspmb_55;
-  function _cbspmb_65() {
+  $("compareBtn").onclick = fn_12;
+  function fn_13() {
     $("modal").hidden = true;
   }
-  $("modalX").onclick = _cbspmb_65;
-  function _cbspmb_66(e) {
+  $("modalX").onclick = fn_13;
+  function on_click(e) {
     if (e.target === $("modal")) {
       $("modal").hidden = true;
     }
   }
-  $("modal").addEventListener("click", _cbspmb_66);
-  function _cbspmb_67(e) {
+  $("modal").addEventListener("click", on_click);
+  function on_keydown_2(e) {
     if (e.key === "Escape") {
       $("modal").hidden = true;
       $("drawer").hidden = true;
     }
   }
-  document.addEventListener("keydown", _cbspmb_67);
+  document.addEventListener("keydown", on_keydown_2);
   function addCommunity(it) {
     let t, p;
     var words = {};
     t = [];
-    function _cbspmb_68(w) {
-      if (((((w.length > 2)) && ((STOP.indexOf(w) < 0)))) && ((!words[w]))) {
+    function each_w_2(w) {
+      if (((w.length > 2) && (STOP.indexOf(w) < 0)) && (!words[w])) {
         words[w] = 1;
         t.push(w);
       }
     }
-    ((((((((it.name + " ")) + it.desc)) + " ")) + it.topic)).toLowerCase().replace(/[^a-z0-9+#\- ]/g, " ").split(/\s+/).forEach(_cbspmb_68);
+    (((((it.name + " ") + it.desc) + " ") + it.topic)).toLowerCase().replace(/[^a-z0-9+#\- ]/g, " ").split(/\s+/).forEach(each_w_2);
     p = {id: ("u" + it.id), uid: it.id, name: it.name, cat: it.topic, desc: it.desc, tags: t, plat: [], price: "unknown", url: it.url, level: 1, who: "both", by: "user"};
     if (byId[p.id]) {
       return null;
@@ -799,11 +799,11 @@
     return p;
   }
   function loadCommunity() {
-    function _cbspmb_69(r) {
+    function then_r(r) {
       return r.ok ? r.json() : null;
     }
-    function _cbspmb_70(d) {
-      if (((!d)) || ((!d.items))) {
+    function then_d(d) {
+      if ((!d) || (!d.items)) {
         return;
       }
       d.items.slice().reverse().forEach(addCommunity);
@@ -816,31 +816,31 @@
         front();
       }
     }
-    function _cbspmb_71() {
+    function on_error() {
     }
-    fetch((API + "/api/products")).then(_cbspmb_69).then(_cbspmb_70).catch(_cbspmb_71);
+    fetch((API + "/api/products")).then(then_r).then(then_d).catch(on_error);
   }
   function toast(t) {
     let n;
     n = el("div", "toast", t);
     document.body.appendChild(n);
-    function _cbspmb_72() {
+    function later_2() {
       n.classList.add("out");
-      function _cbspmb_73() {
+      function later_3() {
         n.remove();
       }
-      setTimeout(_cbspmb_73, 400);
+      setTimeout(later_3, 400);
     }
-    setTimeout(_cbspmb_72, 3200);
+    setTimeout(later_2, 3200);
   }
   function report(p, btn) {
-    if (!confirm(((("Report " + p.name)) + "? Do this for spam or anything that is not real software."))) {
+    if (!confirm((("Report " + p.name) + "? Do this for spam or anything that is not real software."))) {
       return;
     }
-    function _cbspmb_74(r) {
+    function then_r_2(r) {
       return r.json();
     }
-    function _cbspmb_75(d) {
+    function then_d_2(d) {
       if (d.error) {
         toast(d.error);
         return;
@@ -849,10 +849,10 @@
       btn.textContent = "Reported";
       toast("Thank you! We will look at it.");
     }
-    function _cbspmb_76() {
+    function on_error_2() {
       toast("That did not go through. Try again in a bit!");
     }
-    fetch((API + "/api/report"), {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: p.uid})}).then(_cbspmb_74).then(_cbspmb_75).catch(_cbspmb_76);
+    fetch((API + "/api/report"), {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: p.uid})}).then(then_r_2).then(then_d_2).catch(on_error_2);
   }
   function submitForm() {
     let b, f, name, topic, desc, url, hp, err, go;
@@ -876,13 +876,13 @@
     name.placeholder = "Product name";
     field("Name", name);
     topic = el("select");
-    function _cbspmb_77(t) {
+    function each_t_3(t) {
       let o;
       o = el("option", "", t);
       o.value = t;
       topic.appendChild(o);
     }
-    TOPICS.forEach(_cbspmb_77);
+    TOPICS.forEach(each_t_3);
     field("Topic", topic);
     desc = el("textarea");
     desc.maxLength = 200;
@@ -907,14 +907,14 @@
     go.type = "submit";
     go.appendChild(el("span", "", "Submit"));
     f.appendChild(go);
-    function _cbspmb_78(e) {
+    function fn_e(e) {
       e.preventDefault();
       err.textContent = "";
       go.disabled = true;
-      function _cbspmb_79(r) {
+      function then_r_3(r) {
         return r.json();
       }
-      function _cbspmb_80(d) {
+      function then_d_3(d) {
         go.disabled = false;
         if (d.error) {
           err.textContent = d.error;
@@ -924,13 +924,13 @@
         toast("Thank you! Your product is in Prodly.");
         loadCommunity();
       }
-      function _cbspmb_81() {
+      function on_error_3() {
         go.disabled = false;
         err.textContent = "That did not go through. Check your connection and try again!";
       }
-      fetch((API + "/api/submit"), {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({name: name.value, topic: topic.value, desc: desc.value, url: url.value, website: hp.value})}).then(_cbspmb_79).then(_cbspmb_80).catch(_cbspmb_81);
+      fetch((API + "/api/submit"), {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({name: name.value, topic: topic.value, desc: desc.value, url: url.value, website: hp.value})}).then(then_r_3).then(then_d_3).catch(on_error_3);
     }
-    f.onsubmit = _cbspmb_78;
+    f.onsubmit = fn_e;
     b.appendChild(f);
     $("modal").hidden = false;
     name.focus();

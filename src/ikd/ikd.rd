@@ -19,34 +19,31 @@
 # the first heading is the title.
 #
 # This file: parse, serialize, and a Session that runs JavaScript cells one after another in a Web Worker, sharing variables.
-def _cboyel_1(root):
-    js("'use strict'")
-    FENCE = regex("^```\\s*([\\w+-]*)\\s*(\\{[^}]*\\})?\\s*$", "")
+def fn_root_oyel(root):
+    use strict
+    FENCE = regex(r"^```\s*([\w+-]*)\s*(\{[^}]*\})?\s*$", "")
     def flagsOf(s):
         f = {}
-        @arrow
-        def _cboyel_2(x):
+        def each_x(x):
             f[x.toLowerCase()] = True
-        (s or "").replace(regex("[{}]", "g"), "").split(regex("[\\s,]+", "")).filter(Boolean).forEach(_cboyel_2)
+        (s or "").replace(regex(r"[{}]", "g"), "").split(regex(r"[\s,]+", "")).filter(Boolean).forEach(each_x)
         return f
     def parse(text):
-        L = String(text or "").replace(regex("\\r", "g"), "").split("\n")
+        L = String(text or "").replace(regex(r"\r", "g"), "").split("\n")
         cells = []
         buf = []
         imports = []
-        @arrow
-        def _cboyel_3():
-            while buf.length and (not buf[buf.length - 1].trim()):
+        def flush():
+            while buf.length and not buf[buf.length - 1].trim():
                 buf.pop()
-            while buf.length and (not buf[0].trim()):
+            while buf.length and not buf[0].trim():
                 buf.shift()
             if buf.length:
                 cells.push({"type": "text", "src": buf.join("\n")})
             buf = []
-        flush = _cboyel_3
         cfor let i = 0; i < L.length; i += 1:
             const line = L[i]
-            if ((not cells.length) and (not buf.length)) and regex("^\\{import\\s+[^}]*\\}\\s*$", "").test(line):
+            if not cells.length and not buf.length and regex(r"^\{import\s+[^}]*\}\s*$", "").test(line):
                 imports.push(line.trim())
                 continue
             const m = FENCE.exec(line)
@@ -54,16 +51,16 @@ def _cboyel_1(root):
                 flush()
                 let j = i + 1
                 const body = []
-                while (j < L.length) and (not regex("^```\\s*$", "").test(L[j])):
-                    js(r"""body.push(L[j++]);""")
+                while j < L.length and not regex(r"^```\s*$", "").test(L[j]):
+                    body.push(L[(j++)])
                 const cell = {"type": "code", "lang": m[1].toLowerCase(), "flags": flagsOf(m[2]), "src": body.join("\n"), "out": []}
                 let k = j + 1
-                while (k < L.length) and (not L[k].trim()):
+                while k < L.length and not L[k].trim():
                     k += 1
-                if (k < L.length) and regex("^::result\\s*$", "").test(L[k]):
+                if k < L.length and regex(r"^::result\s*$", "").test(L[k]):
                     k += 1
-                    while (k < L.length) and (not regex("^::end\\s*$", "").test(L[k])):
-                        const o = regex("^(log|err|val|html|table)\\| ?(.*)$", "").exec(L[k])
+                    while k < L.length and not regex(r"^::end\s*$", "").test(L[k]):
+                        const o = regex(r"^(log|err|val|html|table)\| ?(.*)$", "").exec(L[k])
                         if o:
                             cell.out.push({"k": o[1], "t": o[2]})
                         k += 1
@@ -75,46 +72,43 @@ def _cboyel_1(root):
         flush()
         return {"imports": imports if imports.length else ["{import ikd}"], "cells": cells}
     def serialize(nb):
-        parts = [(nb.imports if (nb.imports and nb.imports.length) else ["{import ikd}"]).join("\n")]
-        @arrow
-        def _cboyel_4(c):
+        parts = [(nb.imports if nb.imports and nb.imports.length else ["{import ikd}"]).join("\n")]
+        def each_c(c):
             if c.type == "text":
-                parts.push(c.src.replace(regex("\\s+$", ""), ""))
+                parts.push(c.src.replace(regex(r"\s+$", ""), ""))
                 return
             fl = Object.keys(c.flags or {}).filter(lambda k: c.flags[k])
-            s = (((("```" + (c.lang or "js")) + (((" {" + fl.join(" ")) + "}") if fl.length else "")) + "\n") + c.src.replace(regex("\\n$", ""), "")) + "\n```"
+            s = "```" + (c.lang or "js") + (" {" + fl.join(" ") + "}" if fl.length else "") + "\n" + c.src.replace(regex(r"\n$", ""), "") + "\n```"
             if c.out and c.out.length:
-                s += ("\n::result\n" + c.out.map(lambda o: (o.k + "| ") + String(o.t).replace(regex("\\n", "g"), " ")).join("\n")) + "\n::end"
+                s += "\n::result\n" + c.out.map(lambda o: o.k + "| " + String(o.t).replace(regex(r"\n", "g"), " ")).join("\n") + "\n::end"
             parts.push(s)
-        nb.cells.forEach(_cboyel_4)
+        nb.cells.forEach(each_c)
         return parts.join("\n\n") + "\n"
-    @arrow
-    def _cboyel_5(nb):
+    def title(nb):
         for c in nb.cells:
             if c.type == "text":
-                const m = regex("^#{1,6}\\s+(.+)$", "m").exec(c.src)
+                const m = regex(r"^#{1,6}\s+(.+)$", "m").exec(c.src)
                 if m:
-                    return m[1].replace(regex("[#*`]", "g"), "").trim()
+                    return m[1].replace(regex(r"[#*`]", "g"), "").trim()
         return "Untitled notebook"
-    title = _cboyel_5
     # A cell's code becomes a function body whose top level variables stay alive for the next cell: let, const, var, function and class
     # at the start of a line turn into plain assignments to the worker's global scope; the last line, when it is an expression, is returned as the cell's value.
     def rewrite(code):
-        src = code.replace(regex("\\r", "g"), "")
-        src = src.replace(regex("^(?:export\\s+)?(?:const|let|var)\\s+(\\{[^}\\n]*\\})\\s*=\\s*(.*?);?\\s*$", "gm"), ";($1 = $2)").replace(regex("^(?:export\\s+)?(?:const|let|var)\\s+(\\[[^\\]\\n]*\\])\\s*=", "gm"), ";$1 =").replace(regex("^(?:export\\s+)?(?:const|let|var)\\s+", "gm"), "").replace(regex("^(?:export\\s+)?(async\\s+)?function(\\s*\\*?)\\s+([A-Za-z_$][\\w$]*)\\s*\\(", "gm"), lambda m, a, s, n: ((((((n + " = ") + (a or "")) + "function") + s) + " ") + n) + "(").replace(regex("^(?:export\\s+)?class\\s+([A-Za-z_$][\\w$]*)", "gm"), lambda m, n: (n + " = class ") + n)
+        src = code.replace(regex(r"\r", "g"), "")
+        src = src.replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+(\{[^}\n]*\})\s*=\s*(.*?);?\s*$", "gm"), ";($1 = $2)").replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+(\[[^\]\n]*\])\s*=", "gm"), ";$1 =").replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+", "gm"), "").replace(regex(r"^(?:export\s+)?(async\s+)?function(\s*\*?)\s+([A-Za-z_$][\w$]*)\s*\(", "gm"), lambda m, a, s, n: n + " = " + (a or "") + "function" + s + " " + n + "(").replace(regex(r"^(?:export\s+)?class\s+([A-Za-z_$][\w$]*)", "gm"), lambda m, n: n + " = class " + n)
         lines = src.split("\n")
         li = lines.length - 1
-        while (li >= 0) and (not lines[li].trim()):
+        while li >= 0 and not lines[li].trim():
             li -= 1
         if li >= 0:
-            const last = lines[li].trim().replace(regex(";$", ""), "")
-            if (((regex("^[A-Za-z_$(\\[\\d\"'`!+-]", "").test(last) and (not regex("^(if|for|while|do|switch|try|return|throw|break|continue|import|await\\s+\\w+\\s*;?$|\\}|else|case|default)\\b", "").test(last))) and (not regex("[{,]$", "").test(last))) and (not regex("^[\\w$.]+\\s*(=|\\+=|-=|\\*=|\\/=)[^=]", "").test(last))) and (not regex("^[\\w$.]+\\s*(\\+\\+|--)$", "").test(last)):
+            const last = lines[li].trim().replace(regex(r";$", ""), "")
+            if regex("^[A-Za-z_$(\\[\\d\"'`!+-]", "").test(last) and not regex(r"^(if|for|while|do|switch|try|return|throw|break|continue|import|await\s+\w+\s*;?$|\}|else|case|default)\b", "").test(last) and not regex(r"[{,]$", "").test(last) and not regex(r"^[\w$.]+\s*(=|\+=|-=|\*=|\/=)[^=]", "").test(last) and not regex(r"^[\w$.]+\s*(\+\+|--)$", "").test(last):
                 const body = lines.slice(0, li).join("\n")
-                const cand = ((body + "\nreturn (") + last) + "\n);"
+                const cand = body + "\nreturn (" + last + "\n);"
                 try:
-                    async def _cboyel_6():
+                    async def get_prototype_of_fn():
                         pass
-                    const AF = Object.getPrototypeOf(_cboyel_6).constructor
+                    const AF = Object.getPrototypeOf(get_prototype_of_fn).constructor
                     new AF("console", "display", cand)
                     return cand
                 except Exception as e:
@@ -130,39 +124,37 @@ def _cboyel_1(root):
             this.w = new Worker(URL.createObjectURL(new Blob([WORKER], {"type": "text/javascript"})))
             this.pending = new Map()
             @arrow
-            def _cboyel_7(e):
+            def fn_e(e):
                 p = this.pending.get(e.data.id)
                 if p:
                     clearTimeout(p.t)
                     this.pending.delete(e.data.id)
                     p.ok(e.data)
-            this.w.onmessage = _cboyel_7
+            this.w.onmessage = fn_e
         def restart():
             try:
                 this.w.terminate()
             except Exception as e:
                 # gone
                 pass
-            @arrow
-            def _cboyel_8(p):
+            def each_p(p):
                 clearTimeout(p.t)
                 p.ok({"ok": False, "out": [{"k": "err", "t": "Stopped by a restart"}]})
-            this.pending.forEach(_cboyel_8)
+            this.pending.forEach(each_p)
             this.start()
         def run(code, ms):
-            js(r"""const id = ++this.n;""")
-            declare id
+            id = (++this.n)
             @arrow
-            def _cboyel_9(ok):
+            def fn_ok(ok):
                 @arrow
-                def _cboyel_10():
+                def later():
                     this.pending.delete(id)
                     this.restart()
-                    ok({"ok": False, "out": [{"k": "err", "t": ("Stopped after " + ((ms or 10000) / 1000)) + " seconds. The session was restarted, so earlier variables are gone"}], "timeout": True})
-                t = setTimeout(_cboyel_10, ms or 10000)
+                    ok({"ok": False, "out": [{"k": "err", "t": "Stopped after " + (ms or 10000) / 1000 + " seconds. The session was restarted, so earlier variables are gone"}], "timeout": True})
+                t = setTimeout(later, ms or 10000)
                 this.pending.set(id, {"ok": ok, "t": t})
                 this.w.postMessage({"id": id, "code": rewrite(code)})
-            return new Promise(_cboyel_9)
+            return new Promise(fn_ok)
         def close():
             try:
                 this.w.terminate()
@@ -170,4 +162,4 @@ def _cboyel_1(root):
                 # gone
                 pass
     root.iKD = {"parse": parse, "serialize": serialize, "title": title, "rewrite": rewrite, "Session": Session, "flagsOf": flagsOf}
-_cboyel_1(window if ((typeof(window)) != "undefined") else globalThis)
+fn_root_oyel(window if typeof(window) != "undefined" else globalThis)

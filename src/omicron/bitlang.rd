@@ -9,8 +9,8 @@
 # `.bl-prog` block in a note or page comes alive when you click it!
 # Identical copy in Bitbook and Omicron.
 # =====================================================================
-def _cb8wyl_1():
-    js("'use strict'")
+def fn_8wyl():
+    use strict
     # ================= Errors =================
     def BitError(msg, line):
         this.message = msg
@@ -23,11 +23,11 @@ def _cb8wyl_1():
     # off is either a number (lines before this text) or a list giving the real source line of every line of it
     def lineAt(off, n):
         if Array.isArray(off):
-            return off[n] if (off[n] != undefined) else ((off[off.length - 1] + ((n - off.length) + 1)) if off.length else (n + 1))
-        return ((off or 0) + n) + 1
+            return off[n] if off[n] != undefined else (off[off.length - 1] + (n - off.length + 1) if off.length else n + 1)
+        return (off or 0) + n + 1
     def lex(src, off):
         tokens = []
-        lines = String(src).replace(regex("\\r\\n?", "g"), "\n").split("\n")
+        lines = String(src).replace(regex(r"\r\n?", "g"), "\n").split("\n")
         stack = [0]
         depth = 0
         # brackets: newlines inside them don't end a statement
@@ -39,16 +39,16 @@ def _cb8wyl_1():
             let i = 0
             const joining = cont
             cont = False
-            if joining and regex("^\\s*(#.*)?$", "").test(line):
+            if joining and regex(r"^\s*(#.*)?$", "").test(line):
                 cont = True
                 continue
-            if (depth == 0) and (not joining):
+            if depth == 0 and not joining:
                 # blank or comment-only lines are ignored
-                if regex("^\\s*(#.*)?$", "").test(line):
+                if regex(r"^\s*(#.*)?$", "").test(line):
                     continue
                 let ind = 0
-                while (i < line.length) and ((line[i] == " ") or (line[i] == "\t")):
-                    ind += 4 if (line[i] == "\t") else 1
+                while i < line.length and (line[i] == " " or line[i] == "\t"):
+                    ind += 4 if line[i] == "\t" else 1
                     i += 1
                 if ind > stack[stack.length - 1]:
                     stack.push(ind)
@@ -61,65 +61,65 @@ def _cb8wyl_1():
                         fail(lineNo, "The indentation does not line up with an earlier line!")
             while i < line.length:
                 const c = line[i]
-                if (c == " ") or (c == "\t"):
+                if c == " " or c == "\t":
                     i += 1
                     continue
                 if c == "#":
                     break
                 # A bare link is a string: https://example.com/#song
-                if (c == "h") and regex("^https?:\\/\\/", "").test(line.slice(i)):
-                    const m = regex("^https?:\\/\\/[^\\s,)\\]}]*", "").exec(line.slice(i))
+                if c == "h" and regex(r"^https?:\/\/", "").test(line.slice(i)):
+                    const m = regex(r"^https?:\/\/[^\s,)\]}]*", "").exec(line.slice(i))
                     tokens.push({"t": "STR", "v": m[0], "line": lineNo})
                     i += m[0].length
                     continue
-                if regex("[0-9]", "").test(c) or ((c == ".") and regex("[0-9]", "").test(line[i + 1] or "")):
-                    const m = regex("^(0x[0-9a-fA-F]+|\\d*\\.?\\d+(?:[eE][+-]?\\d+)?)", "").exec(line.slice(i))
+                if regex(r"[0-9]", "").test(c) or c == "." and regex(r"[0-9]", "").test(line[i + 1] or ""):
+                    const m = regex(r"^(0x[0-9a-fA-F]+|\d*\.?\d+(?:[eE][+-]?\d+)?)", "").exec(line.slice(i))
                     tokens.push({"t": "NUM", "v": Number(m[0]), "line": lineNo})
                     i += m[0].length
                     continue
-                if regex("[A-Za-z_]", "").test(c):
-                    const m = regex("^[A-Za-z_][A-Za-z0-9_]*", "").exec(line.slice(i))
+                if regex(r"[A-Za-z_]", "").test(c):
+                    const m = regex(r"^[A-Za-z_][A-Za-z0-9_]*", "").exec(line.slice(i))
                     const w = m[0]
                     tokens.push({"t": "KW", "v": w, "line": lineNo} if KEYWORDS[w] else {"t": "NAME", "v": w, "line": lineNo})
                     i += w.length
                     continue
-                if (((((c == "\"") and (line[i + 1] == ">")) and tokens.length) and (tokens[tokens.length - 1].t == "OP")) and (tokens[tokens.length - 1].v == "]")) and (tokens[tokens.length - 1].line == lineNo):
+                if c == "\"" and line[i + 1] == ">" and tokens.length and tokens[tokens.length - 1].t == "OP" and tokens[tokens.length - 1].v == "]" and tokens[tokens.length - 1].line == lineNo:
                     tokens.push({"t": "OP", "v": "\">", "line": lineNo})
                     # the mouse operator: matc Name ["old" ~> "x"] "> ["new" ~> "y"]
                     i += 2
                     continue
-                if (c == "\"") or (c == "'"):
+                if c == "\"" or c == "'":
                     let j = i + 1
                     let out = ""
-                    while (j < line.length) and (line[j] != c):
-                        if (line[j] == "\\") and ((j + 1) < line.length):
+                    while j < line.length and line[j] != c:
+                        if line[j] == "\\" and j + 1 < line.length:
                             const n = line[j + 1]
-                            out += "\n" if (n == "n") else ("\t" if (n == "t") else n)
+                            out += "\n" if n == "n" else ("\t" if n == "t" else n)
                             j += 2
                         else:
-                            js(r"""out += line[j++];""")
+                            out += line[(j++)]
                     if j >= line.length:
                         fail(lineNo, "This text is missing its closing quote!")
                     tokens.push({"t": "STR", "v": out, "line": lineNo})
                     i = j + 1
                     continue
                 const two = line.slice(i, i + 2)
-                if (((((((((((two == "~>") or (two == "<|")) or (two == "|>")) or (two == "**")) or (two == "==")) or (two == "!=")) or (two == "<=")) or (two == ">=")) or (two == "+=")) or (two == "-=")) or (two == "*=")) or (two == "/="):
+                if two == "~>" or two == "<|" or two == "|>" or two == "**" or two == "==" or two == "!=" or two == "<=" or two == ">=" or two == "+=" or two == "-=" or two == "*=" or two == "/=":
                     tokens.push({"t": "OP", "v": two, "line": lineNo})
                     i += 2
                     continue
-                if "+-*/%<>=()[]{},.:&;".indexOf(c) != (-1):
-                    if "([{".indexOf(c) != (-1):
+                if "+-*/%<>=()[]{},.:&;".indexOf(c) != -1:
+                    if "([{".indexOf(c) != -1:
                         depth += 1
-                    if ")]}".indexOf(c) != (-1):
+                    if ")]}".indexOf(c) != -1:
                         depth = Math.max(0, depth - 1)
                     tokens.push({"t": "OP", "v": c, "line": lineNo})
                     i += 1
                     continue
-                fail(lineNo, ("I do not know what \"" + c) + "\" means here!")
+                fail(lineNo, "I do not know what \"" + c + "\" means here!")
             if depth == 0:
                 const last = tokens[tokens.length - 1]
-                if ((last and (last.t == "OP")) and (last.v == "&")) and (last.line == lineNo):
+                if last and last.t == "OP" and last.v == "&" and last.line == lineNo:
                     cont = True
                 else:
                     # (& at the end of a line: the next line joins this one)
@@ -137,28 +137,28 @@ def _cb8wyl_1():
         depth = 0
         cfor ; i < src.length; i += 1:
             const c = src[i]
-            if ((c == "\"") and (src[i + 1] == ">")) and regex("\\]\\s*$", "").test(src.slice(Math.max(0, i - 40), i)):
+            if c == "\"" and src[i + 1] == ">" and regex(r"\]\s*$", "").test(src.slice(Math.max(0, i - 40), i)):
                 i += 1
                 continue
-            if (c == "\"") or (c == "'"):
+            if c == "\"" or c == "'":
                 const q = c
                 i += 1
-                while ((i < src.length) and (src[i] != q)) and (src[i] != "\n"):
+                while i < src.length and src[i] != q and src[i] != "\n":
                     if src[i] == "\\":
                         i += 1
                     i += 1
                 continue
             if c == "#":
-                while (i < src.length) and (src[i] != "\n"):
+                while i < src.length and src[i] != "\n":
                     i += 1
                 continue
-            if ((c == "h") and regex("^https?:\\/\\/", "").test(src.slice(i, i + 8))) and (not regex("\\w", "").test(src[i - 1] or " ")):
-                const m = regex("^https?:\\/\\/[^\\s,)\\]}]*", "").exec(src.slice(i))
+            if c == "h" and regex(r"^https?:\/\/", "").test(src.slice(i, i + 8)) and not regex(r"\w", "").test(src[i - 1] or " "):
+                const m = regex(r"^https?:\/\/[^\s,)\]}]*", "").exec(src.slice(i))
                 i += m[0].length - 1
                 continue
-            if ((c == "(") or (c == "[")) or (c == "{"):
+            if c == "(" or c == "[" or c == "{":
                 depth += 1
-            elif ((c == ")") or (c == "]")) or (c == "}"):
+            elif c == ")" or c == "]" or c == "}":
                 if depth == 0:
                     return i
                 depth -= 1
@@ -169,30 +169,30 @@ def _cb8wyl_1():
         depth = 0
         cfor let i = 0; i < inner.length; i += 1:
             const c = inner[i]
-            if ((c == "\"") and (inner[i + 1] == ">")) and regex("\\]\\s*$", "").test(inner.slice(Math.max(0, i - 40), i)):
+            if c == "\"" and inner[i + 1] == ">" and regex(r"\]\s*$", "").test(inner.slice(Math.max(0, i - 40), i)):
                 i += 1
                 continue
-            if (c == "\"") or (c == "'"):
+            if c == "\"" or c == "'":
                 const q = c
                 i += 1
-                while ((i < inner.length) and (inner[i] != q)) and (inner[i] != "\n"):
+                while i < inner.length and inner[i] != q and inner[i] != "\n":
                     if inner[i] == "\\":
                         i += 1
                     i += 1
                 continue
             if c == "#":
-                while (i < inner.length) and (inner[i] != "\n"):
+                while i < inner.length and inner[i] != "\n":
                     i += 1
                 continue
-            if ((c == "h") and regex("^https?:\\/\\/", "").test(inner.slice(i, i + 8))) and (not regex("\\w", "").test(inner[i - 1] or " ")):
-                const m = regex("^https?:\\/\\/[^\\s,)\\]}]*", "").exec(inner.slice(i))
+            if c == "h" and regex(r"^https?:\/\/", "").test(inner.slice(i, i + 8)) and not regex(r"\w", "").test(inner[i - 1] or " "):
+                const m = regex(r"^https?:\/\/[^\s,)\]}]*", "").exec(inner.slice(i))
                 i += m[0].length - 1
                 continue
-            if ((c == "(") or (c == "[")) or (c == "{"):
+            if c == "(" or c == "[" or c == "{":
                 depth += 1
-            elif ((c == ")") or (c == "]")) or (c == "}"):
+            elif c == ")" or c == "]" or c == "}":
                 depth -= 1
-            elif (c == ";") and (depth == 0):
+            elif c == ";" and depth == 0:
                 out.push({"t": inner.slice(start, i), "s": start})
                 start = i + 1
         out.push({"t": inner.slice(start), "s": start})
@@ -206,56 +206,65 @@ def _cb8wyl_1():
                     i += 1
                 elif c == q:
                     q = ""
-            elif ((c == "\"") and (text[i + 1] == ">")) and regex("\\]\\s*$", "").test(text.slice(0, i)):
+            elif c == "\"" and text[i + 1] == ">" and regex(r"\]\s*$", "").test(text.slice(0, i)):
                 i += 1
-            elif (c == "\"") or (c == "'"):
+            elif c == "\"" or c == "'":
                 q = c
             elif c == "#":
                 return True
-        return not (not q)
+        return not not q
     def preLam(src, ctx, off):
-        if src.indexOf("lam") == (-1):
+        if src.indexOf("lam") == -1:
             return src
         out = ""
         last = 0
-        re = regex("(^|[^\\w.])lam\\s*\\(", "g")
+        re = regex(r"(^|[^\w.])lam\s*\(", "g")
         let m
-        js(r"""while ((m = re.exec(src))) {
-            const open = m.index + m[0].length - 1;
-            // make sure the match is not inside a string or a comment on its line
-            const lineStart = src.lastIndexOf('\n', m.index) + 1;
-            const before = src.slice(lineStart, m.index + m[1].length);
-            if (inStringOrComment(before)) continue; // inside a quote or after a # on its line: leave it alone
-            const close = scanTo(src, open + 1);
-            if (close === -1) continue; // lex/parse will report the unclosed bracket
-            const inner = src.slice(open + 1, close);
-            const nlCount = function (upto) { return (src.slice(0, upto).match(/\n/g) || []).length; };
-            const pieces = [], lineMap = [];
-            splitStatements(inner).forEach(function (pc) {
-                const lead = pc.t.length - pc.t.replace(/^\s+/, '').length;
-                const text = pc.t.trim();
-                if (!text) return;
-                const startAbs = open + 1 + pc.s + lead;
-                const startLine = lineAt(off || 0, nlCount(startAbs));
-                text.split('\n').forEach(function (_, kk) { lineMap.push(startLine + kk); });
-                pieces.push(text);
-            });
-            const idx = ctx.lams.length;
-            ctx.lams.push([]);
-            ctx.lams[idx] = parse(pieces.join('\n'), ctx, lineMap);
-            const nlIn = (inner.match(/\n/g) || []).length;
-            out += src.slice(last, m.index + m[1].length) + 'lam(' + idx + new Array(nlIn + 1).join('\n') + ')';
-            last = close + 1;
-            re.lastIndex = close + 1;
-        }""")
+        while (m := re.exec(src)):
+            const open = m.index + m[0].length - 1
+            # make sure the match is not inside a string or a comment on its line
+            const lineStart = src.lastIndexOf("\n", m.index) + 1
+            const before = src.slice(lineStart, m.index + m[1].length)
+            if inStringOrComment(before):
+                continue
+            # inside a quote or after a # on its line: leave it alone
+            const close = scanTo(src, open + 1)
+            if close == -1:
+                continue
+            # lex/parse will report the unclosed bracket
+            const inner = src.slice(open + 1, close)
+            def fn_upto(upto):
+                return (src.slice(0, upto).match(regex(r"\n", "g")) or []).length
+            const nlCount = fn_upto
+            const pieces = []
+            const lineMap = []
+            def each_pc(pc):
+                lead = pc.t.length - pc.t.replace(regex(r"^\s+", ""), "").length
+                text = pc.t.trim()
+                if not text:
+                    return
+                startAbs = open + 1 + pc.s + lead
+                startLine = lineAt(off or 0, nlCount(startAbs))
+                def each_2(_, kk):
+                    lineMap.push(startLine + kk)
+                text.split("\n").forEach(each_2)
+                pieces.push(text)
+            splitStatements(inner).forEach(each_pc)
+            const idx = ctx.lams.length
+            ctx.lams.push([])
+            ctx.lams[idx] = parse(pieces.join("\n"), ctx, lineMap)
+            const nlIn = (inner.match(regex(r"\n", "g")) or []).length
+            out += src.slice(last, m.index + m[1].length) + "lam(" + idx + new Array(nlIn + 1).join("\n") + ")"
+            last = close + 1
+            re.lastIndex = close + 1
         return out + src.slice(last)
     # A drawing made with ✏️ Draw sits in the code as its own line, @@ink="strokes='...'": it runs as ink("...")
     def preInk(src):
-        if src.indexOf("@@ink=") == (-1):
+        if src.indexOf("@@ink=") == -1:
             return src
-        def _cb8wyl_2(m, ind, strokes):
-            return ((ind + "ink(\"") + strokes) + "\")"
-        return src.replace(regex("^([ \\t]*)@@ink=\"strokes='([^'\"\\n]*)'\"[ \\t]*$", "gm"), _cb8wyl_2)
+        def replace_m(m, ind, strokes):
+            return ind + "ink(\"" + strokes + "\")"
+        return src.replace(regex("^([ \\t]*)@@ink=\"strokes='([^'\"\\n]*)'\"[ \\t]*$", "gm"), replace_m)
     def parse(src, ctx, off):
         if not ctx:
             ctx = {"lams": []}
@@ -263,31 +272,27 @@ def _cb8wyl_1():
         src = preLam(src, ctx, off or 0)
         toks = lex(src, off or 0)
         p = 0
-        def _cb8wyl_3():
+        def peek():
             return toks[p]
-        peek = _cb8wyl_3
-        def _cb8wyl_4():
-            js(r"""return toks[p++];""")
-        next = _cb8wyl_4
-        def _cb8wyl_5(v):
+        def next():
+            return toks[(p++)]
+        def isOp(v):
             t = toks[p]
-            return (t.t == "OP") and (t.v == v)
-        isOp = _cb8wyl_5
-        def _cb8wyl_6(v):
+            return t.t == "OP" and t.v == v
+        def isKw(v):
             t = toks[p]
-            return (t.t == "KW") and (t.v == v)
-        isKw = _cb8wyl_6
+            return t.t == "KW" and t.v == v
         def expectOp(v):
             t = next()
-            if (t.t != "OP") or (t.v != v):
-                fail(t.line, ("I expected \"" + v) + "\" here!")
+            if t.t != "OP" or t.v != v:
+                fail(t.line, "I expected \"" + v + "\" here!")
             return t
         def expectNL():
             t = peek()
             if t.t == "NL":
                 p += 1
                 return
-            if (t.t == "EOF") or (t.t == "DEDENT"):
+            if t.t == "EOF" or t.t == "DEDENT":
                 return
             fail(t.line, "There is something extra at the end of this line!")
         def block():
@@ -299,7 +304,7 @@ def _cb8wyl_1():
             if ind.t != "INDENT":
                 fail(ind.line, "This needs indented lines under it!")
             const body = []
-            while (peek().t != "DEDENT") and (peek().t != "EOF"):
+            while peek().t != "DEDENT" and peek().t != "EOF":
                 body.push(statement())
             if peek().t == "DEDENT":
                 p += 1
@@ -307,11 +312,11 @@ def _cb8wyl_1():
         def statement():
             t = peek()
             line = t.line
-            if ((((t.t == "NAME") and (t.v == "matc")) and (toks[p + 1].t == "NAME")) and (toks[p + 2].t == "OP")) and (toks[p + 2].v == "["):
+            if t.t == "NAME" and t.v == "matc" and toks[p + 1].t == "NAME" and toks[p + 2].t == "OP" and toks[p + 2].v == "[":
                 # matc Name ["old key" ~> old value] "> ["new key" ~> new value]   - changes one pair of a matcher
                 p += 1
                 const name = next().v
-                def _cb8wyl_7():
+                def fn_2():
                     expectOp("[")
                     k = expr()
                     if not isOp("~>"):
@@ -320,7 +325,7 @@ def _cb8wyl_1():
                     const v = expr()
                     expectOp("]")
                     return {"k": k, "v": v}
-                const pairIn = _cb8wyl_7
+                const pairIn = fn_2
                 const from_ = pairIn()
                 if not isOp("\">"):
                     fail(peek().line, "matc needs the mouse operator \"> between the old pair and the new one!")
@@ -328,7 +333,7 @@ def _cb8wyl_1():
                 const to = pairIn()
                 expectNL()
                 return {"k": "matc", "name": name, "from": from_, "to": to, "line": line}
-            if ((((t.t == "NAME") and (t.v == "mat")) and (toks[p + 1].t == "NAME")) and (toks[p + 2].t == "OP")) and (toks[p + 2].v == ":"):
+            if t.t == "NAME" and t.v == "mat" and toks[p + 1].t == "NAME" and toks[p + 2].t == "OP" and toks[p + 2].v == ":":
                 # mat Name: ( "key" ~> value   "other" ~> value ... )  - a matcher
                 p += 1
                 const name = next().v
@@ -350,14 +355,14 @@ def _cb8wyl_1():
                 expectOp(")")
                 expectNL()
                 return {"k": "matcher", "name": name, "pairs": pairs, "line": line}
-            if (((t.t == "NAME") and (t.v == "use")) and (toks[p + 1].t == "NAME")) and (((((toks[p + 2].t == "NL") or (toks[p + 2].t == "EOF")) or (toks[p + 2].t == "DEDENT")) or (toks[p + 2].t == "NAME")) or ((toks[p + 2].t == "OP") and (toks[p + 2].v == ","))):
+            if t.t == "NAME" and t.v == "use" and toks[p + 1].t == "NAME" and (toks[p + 2].t == "NL" or toks[p + 2].t == "EOF" or toks[p + 2].t == "DEDENT" or toks[p + 2].t == "NAME" or toks[p + 2].t == "OP" and toks[p + 2].v == ","):
                 # use python / use sqlite / use lua   (python can name extra packages: use python numpy, pandas)
                 p += 1
                 const lib = next().v
                 if ["python", "sqlite", "lua"].indexOf(lib) < 0:
-                    fail(line, ("I do not know the library \"" + lib) + "\" (try: use python, use sqlite or use lua)!")
+                    fail(line, "I do not know the library \"" + lib + "\" (try: use python, use sqlite or use lua)!")
                 const pkgs = []
-                while (peek().t == "NAME") or isOp(","):
+                while peek().t == "NAME" or isOp(","):
                     if isOp(","):
                         p += 1
                         continue
@@ -429,20 +434,20 @@ def _cb8wyl_1():
                 if t.v == "return":
                     p += 1
                     let e = None
-                    if ((peek().t != "NL") and (peek().t != "EOF")) and (peek().t != "DEDENT"):
+                    if peek().t != "NL" and peek().t != "EOF" and peek().t != "DEDENT":
                         e = expr()
                     expectNL()
                     return {"k": "return", "e": e, "line": line}
-                if ((t.v == "break") or (t.v == "continue")) or (t.v == "pass"):
+                if t.v == "break" or t.v == "continue" or t.v == "pass":
                     p += 1
                     expectNL()
                     return {"k": t.v, "line": line}
             # assignment or expression statement
             const e = expr()
             nx = peek()
-            if (nx.t == "OP") and (((((nx.v == "=") or (nx.v == "+=")) or (nx.v == "-=")) or (nx.v == "*=")) or (nx.v == "/=")):
+            if nx.t == "OP" and (nx.v == "=" or nx.v == "+=" or nx.v == "-=" or nx.v == "*=" or nx.v == "/="):
                 p += 1
-                if ((e.k != "name") and (e.k != "index")) and (e.k != "member"):
+                if e.k != "name" and e.k != "index" and e.k != "member":
                     fail(nx.line, "You can only put a value into a variable, a list slot or a map key!")
                 const v = expr()
                 expectNL()
@@ -472,10 +477,10 @@ def _cb8wyl_1():
             l = add()
             cfor ; ; :
                 const t = peek()
-                if (t.t == "OP") and ((((((t.v == "==") or (t.v == "!=")) or (t.v == "<")) or (t.v == ">")) or (t.v == "<=")) or (t.v == ">=")):
+                if t.t == "OP" and (t.v == "==" or t.v == "!=" or t.v == "<" or t.v == ">" or t.v == "<=" or t.v == ">="):
                     p += 1
                     l = {"k": "bin", "op": t.v, "l": l, "r": add(), "line": t.line}
-                elif (t.t == "KW") and (t.v == "in"):
+                elif t.t == "KW" and t.v == "in":
                     p += 1
                     l = {"k": "bin", "op": "in", "l": l, "r": add(), "line": t.line}
                 else:
@@ -485,7 +490,7 @@ def _cb8wyl_1():
             l = mul()
             cfor ; ; :
                 const t = peek()
-                if (t.t == "OP") and (((t.v == "+") or (t.v == "-")) or (t.v == "&")):
+                if t.t == "OP" and (t.v == "+" or t.v == "-" or t.v == "&"):
                     p += 1
                     l = {"k": "bin", "op": t.v, "l": l, "r": mul(), "line": t.line}
                 else:
@@ -495,7 +500,7 @@ def _cb8wyl_1():
             l = unary()
             cfor ; ; :
                 const t = peek()
-                if (t.t == "OP") and (((t.v == "*") or (t.v == "/")) or (t.v == "%")):
+                if t.t == "OP" and (t.v == "*" or t.v == "/" or t.v == "%"):
                     p += 1
                     l = {"k": "bin", "op": t.v, "l": l, "r": unary(), "line": t.line}
                 else:
@@ -520,7 +525,7 @@ def _cb8wyl_1():
                     const args = []
                     while not isOp(")"):
                         let name = None
-                        if ((peek().t == "NAME") and (toks[p + 1].t == "OP")) and (toks[p + 1].v == "="):
+                        if peek().t == "NAME" and toks[p + 1].t == "OP" and toks[p + 1].v == "=":
                             name = next().v
                             p += 1
                         args.push({"name": name, "e": expr()})
@@ -538,7 +543,7 @@ def _cb8wyl_1():
                 elif isOp("."):
                     const line = next().line
                     const n = next()
-                    if (n.t != "NAME") and (n.t != "KW"):
+                    if n.t != "NAME" and n.t != "KW":
                         fail(n.line, "A dot needs a name after it!")
                     e = {"k": "member", "e": e, "name": n.v, "line": line}
                 else:
@@ -561,11 +566,11 @@ def _cb8wyl_1():
                     return {"k": "lit", "v": None, "line": t.line}
                 if t.v == "temp":
                     return {"k": "name", "name": "temp", "line": t.line}
-            if (t.t == "OP") and (t.v == "("):
+            if t.t == "OP" and t.v == "(":
                 const e = expr()
                 expectOp(")")
                 return e
-            if (t.t == "OP") and (t.v == "<|"):
+            if t.t == "OP" and t.v == "<|":
                 const items = []
                 while not isOp("|>"):
                     items.push(expr())
@@ -575,7 +580,7 @@ def _cb8wyl_1():
                         break
                 expectOp("|>")
                 return {"k": "vec", "items": items, "line": t.line}
-            if (t.t == "OP") and (t.v == "["):
+            if t.t == "OP" and t.v == "[":
                 # [1 2; 3 4] is a matrix (a ; between rows, spaces between numbers); [1, 2] is a list
                 let depth = 0
                 let semi = False
@@ -583,30 +588,30 @@ def _cb8wyl_1():
                 cfor let q = p; q < toks.length; q += 1:
                     const tk = toks[q]
                     if tk.t == "OP":
-                        if (((tk.v == "(") or (tk.v == "[")) or (tk.v == "{")) or (tk.v == "<|"):
+                        if tk.v == "(" or tk.v == "[" or tk.v == "{" or tk.v == "<|":
                             depth += 1
-                        elif ((tk.v == ")") or (tk.v == "}")) or (tk.v == "|>"):
+                        elif tk.v == ")" or tk.v == "}" or tk.v == "|>":
                             depth -= 1
                         elif tk.v == "]":
                             if depth == 0:
                                 break
                             depth -= 1
-                        elif (depth == 0) and (tk.v == ";"):
+                        elif depth == 0 and tk.v == ";":
                             semi = True
-                        elif (depth == 0) and (tk.v == ","):
+                        elif depth == 0 and tk.v == ",":
                             comma = True
                     if tk.t == "EOF":
                         break
-                def _cb8wyl_8():
+                def fn_3():
                     x = peek()
-                    return ((((x.t == "NUM") or (x.t == "NAME")) or (x.t == "STR")) or ((x.t == "KW") and (((x.v == "true") or (x.v == "false")) or (x.v == "null")))) or ((x.t == "OP") and ((((x.v == "(") or (x.v == "[")) or (x.v == "-")) or (x.v == "<|")))
-                const startsElement = _cb8wyl_8
+                    return x.t == "NUM" or x.t == "NAME" or x.t == "STR" or x.t == "KW" and (x.v == "true" or x.v == "false" or x.v == "null") or x.t == "OP" and (x.v == "(" or x.v == "[" or x.v == "-" or x.v == "<|")
+                const startsElement = fn_3
                 let matrix = semi
-                if ((not semi) and (not comma)) and (not isOp("]")):
+                if not semi and not comma and not isOp("]"):
                     const save = p
                     try:
                         unary()
-                        if (not isOp("]")) and startsElement():
+                        if not isOp("]") and startsElement():
                             matrix = True
                     except Exception as er:
                         matrix = False
@@ -637,11 +642,11 @@ def _cb8wyl_1():
                         break
                 expectOp("]")
                 return {"k": "list", "items": items, "line": t.line}
-            if (t.t == "OP") and (t.v == "{"):
+            if t.t == "OP" and t.v == "{":
                 const items = []
                 while not isOp("}"):
                     const kt = next()
-                    if (kt.t != "NAME") and (kt.t != "STR"):
+                    if kt.t != "NAME" and kt.t != "STR":
                         fail(kt.line, "A map key must be a name or text!")
                     expectOp(":")
                     items.push([kt.v, expr()])
@@ -655,15 +660,15 @@ def _cb8wyl_1():
         body = []
         body.lams = ctx.lams
         while peek().t != "EOF":
-            if (peek().t == "NL") or (peek().t == "DEDENT"):
+            if peek().t == "NL" or peek().t == "DEDENT":
                 p += 1
                 continue
             body.push(statement())
         return body
     # ================= Interpreter =================
-    def _cb8wyl_9():
+    def fn_4():
         return "inherit"
-    INHERIT = {"__inherit": True, "toString": _cb8wyl_9}
+    INHERIT = {"__inherit": True, "toString": fn_4}
     def Signal(kind, v):
         this.kind = kind
         this.v = v
@@ -680,57 +685,57 @@ def _cb8wyl_1():
     def BitMat(r):
         this.r = r
     def anyValues(list, line, what):
-        def _cb8wyl_10(x):
-            if (x instanceof BitFn) or ((typeof(x)) == "function"):
+        def each_x(x):
+            if x instanceof BitFn or typeof(x) == "function":
                 fail(line, what + " cannot hold a function!")
-        list.forEach(_cb8wyl_10)
+        list.forEach(each_x)
         return list
     def arith(op, x, y, line):
-        if ((typeof(x)) == "number") and ((typeof(y)) == "number"):
-            return (x + y) if (op == "+") else ((x - y) if (op == "-") else ((x * y) if (op == "*") else (x / y)))
-        if (op == "+") and (((typeof(x)) == "string") or ((typeof(y)) == "string")):
-            return (x if ((typeof(x)) == "string") else show(x)) + (y if ((typeof(y)) == "string") else show(y))
-        if ((op == "*") and ((typeof(x)) == "string")) and ((typeof(y)) == "number"):
+        if typeof(x) == "number" and typeof(y) == "number":
+            return x + y if op == "+" else (x - y if op == "-" else (x * y if op == "*" else x / y))
+        if op == "+" and (typeof(x) == "string" or typeof(y) == "string"):
+            return (x if typeof(x) == "string" else show(x)) + (y if typeof(y) == "string" else show(y))
+        if op == "*" and typeof(x) == "string" and typeof(y) == "number":
             return x.repeat(Math.max(0, Math.min(1000, Math.floor(y))))
-        if ((op == "*") and ((typeof(y)) == "string")) and ((typeof(x)) == "number"):
+        if op == "*" and typeof(y) == "string" and typeof(x) == "number":
             return y.repeat(Math.max(0, Math.min(1000, Math.floor(x))))
-        fail(line, ((("A vector slot with " + ("text" if (((typeof(x)) == "string") or ((typeof(y)) == "string")) else "that kind of value")) + " cannot be used with ") + op) + " like that (only + joins text, * repeats it)!")
+        fail(line, "A vector slot with " + ("text" if typeof(x) == "string" or typeof(y) == "string" else "that kind of value") + " cannot be used with " + op + " like that (only + joins text, * repeats it)!")
     def numVec(v, line, who):
-        def _cb8wyl_11(x):
-            if (typeof(x)) != "number":
+        def each_x_2(x):
+            if typeof(x) != "number":
                 fail(line, who + " needs a vector of numbers!")
-        v.a.forEach(_cb8wyl_11)
+        v.a.forEach(each_x_2)
         return v
     def numOnly(list, line, what):
-        def _cb8wyl_12(x):
-            if (typeof(x)) != "number":
+        def each_x_3(x):
+            if typeof(x) != "number":
                 fail(line, what + " can only hold numbers!")
-        list.forEach(_cb8wyl_12)
+        list.forEach(each_x_3)
         return list
     def revive(v):
         if Array.isArray(v):
             return v.map(revive)
-        if (((v and ((typeof(v)) == "object")) and (not (v instanceof BitFn))) and (not (v instanceof BitVec))) and (not (v instanceof BitMat)):
+        if v and typeof(v) == "object" and not v instanceof BitFn and not v instanceof BitVec and not v instanceof BitMat:
             if Array.isArray(v.$vec):
                 return new BitVec(v.$vec.slice())
             if Array.isArray(v.$mat):
-                def _cb8wyl_13(r):
+                def map_r(r):
                     return r.slice()
-                return new BitMat(v.$mat.map(_cb8wyl_13))
+                return new BitMat(v.$mat.map(map_r))
             const o = {}
-            def _cb8wyl_14(k):
+            def each_k(k):
                 o[k] = revive(v[k])
-            Object.keys(v).forEach(_cb8wyl_14)
+            Object.keys(v).forEach(each_k)
             return o
         return v
     def dimStr(m):
-        return (m.r.length + "×") + (m.r[0].length if m.r[0] else 0)
+        return m.r.length + "×" + (m.r[0].length if m.r[0] else 0)
     def matMul(A, B, line):
         n = A.r.length
         k = A.r[0].length
         m = B.r[0].length
         if B.r.length != k:
-            fail(line, ((("These matrices do not fit: " + dimStr(A)) + " times ") + dimStr(B)) + " (the columns of the first must match the rows of the second)!")
+            fail(line, "These matrices do not fit: " + dimStr(A) + " times " + dimStr(B) + " (the columns of the first must match the rows of the second)!")
         out = []
         cfor let i = 0; i < n; i += 1:
             const row = []
@@ -754,16 +759,16 @@ def _cb8wyl_1():
         cfor let i = 0; i < n; i += 1:
             const row = []
             cfor let j = 0; j < n; j += 1:
-                row.push(1 if (i == j) else 0)
+                row.push(1 if i == j else 0)
             out.push(row)
         return new BitMat(out)
     def det(M, line):
         if M.r.length != M.r[0].length:
             fail(line, "Only square matrices have a determinant!")
-        def _cb8wyl_15(r):
+        def map_r_2(r):
             return r.slice()
         n = M.r.length
-        a = M.r.map(_cb8wyl_15)
+        a = M.r.map(map_r_2)
         d = 1
         cfor let c = 0; c < n; c += 1:
             let piv = c
@@ -786,10 +791,10 @@ def _cb8wyl_1():
     def inverse(M, line):
         if M.r.length != M.r[0].length:
             fail(line, "Only square matrices can be inverted!")
-        def _cb8wyl_16(r, i):
+        def map_r_3(r, i):
             return r.concat(identity(n).r[i])
         n = M.r.length
-        a = M.r.map(_cb8wyl_16)
+        a = M.r.map(map_r_3)
         cfor let c = 0; c < n; c += 1:
             let piv = c
             cfor let i = c + 1; i < n; i += 1:
@@ -801,173 +806,169 @@ def _cb8wyl_1():
             a[piv] = a[c]
             a[c] = t
             const d = a[c][c]
-            cfor let j = 0; j < (2 * n); j += 1:
+            cfor let j = 0; j < 2 * n; j += 1:
                 a[c][j] /= d
             cfor let i = 0; i < n; i += 1:
                 if i != c:
                     const f = a[i][c]
-                    cfor let j = 0; j < (2 * n); j += 1:
+                    cfor let j = 0; j < 2 * n; j += 1:
                         a[i][j] -= f * a[c][j]
-        def _cb8wyl_17(r):
+        def map_r_4(r):
             return r.slice(n)
-        return new BitMat(a.map(_cb8wyl_17))
+        return new BitMat(a.map(map_r_4))
     def vecMathOp(op, l, r, line):
-        def _cb8wyl_18(x):
+        def isV(x):
             return x instanceof BitVec
-        def _cb8wyl_19(x):
+        def isM(x):
             return x instanceof BitMat
-        def _cb8wyl_20(x):
-            return ((typeof(x)) == "number") or ((typeof(x)) == "string")
-        isV = _cb8wyl_18
-        isM = _cb8wyl_19
-        isN = _cb8wyl_20
-        def _cb8wyl_21(a, b, f):
-            def _cb8wyl_22(x, i):
+        def isN(x):
+            return typeof(x) == "number" or typeof(x) == "string"
+        def each(a, b, f):
+            def map_x(x, i):
                 return f(x, b[i])
-            return a.map(_cb8wyl_22)
-        each = _cb8wyl_21
+            return a.map(map_x)
         if op == "==":
             return same(l, r)
         if op == "!=":
             return not same(l, r)
         if op == "in":
             fail(line, "Use contains(list, x) to look inside a list; vectors and matrices have no \"in\"!")
-        if (((op == "<") or (op == ">")) or (op == "<=")) or (op == ">="):
-            fail(line, ("Vectors and matrices cannot be compared with " + op) + "!")
+        if op == "<" or op == ">" or op == "<=" or op == ">=":
+            fail(line, "Vectors and matrices cannot be compared with " + op + "!")
         if isV(l) and isV(r):
             if l.a.length != r.a.length:
-                fail(line, ((("These vectors have different lengths (" + l.a.length) + " and ") + r.a.length) + ")!")
-            if (((op == "+") or (op == "-")) or (op == "*")) or (op == "/"):
-                def _cb8wyl_23(x, y):
+                fail(line, "These vectors have different lengths (" + l.a.length + " and " + r.a.length + ")!")
+            if op == "+" or op == "-" or op == "*" or op == "/":
+                def each_fn_x(x, y):
                     return arith(op, x, y, line)
-                return new BitVec(each(l.a, r.a, _cb8wyl_23))
+                return new BitVec(each(l.a, r.a, each_fn_x))
             # slot by slot (use dot() for the dot product)
         if isM(l) and isM(r):
             if op == "*":
                 return matMul(l, r, line)
-            if (l.r.length != r.r.length) or (l.r[0].length != r.r[0].length):
-                fail(line, ((("These matrices have different sizes (" + dimStr(l)) + " and ") + dimStr(r)) + ")!")
+            if l.r.length != r.r.length or l.r[0].length != r.r[0].length:
+                fail(line, "These matrices have different sizes (" + dimStr(l) + " and " + dimStr(r) + ")!")
             if op == "+":
-                def _cb8wyl_24(row, i):
-                    def _cb8wyl_25(x, y):
+                def map_row(row, i):
+                    def each_fn_x_2(x, y):
                         return x + y
-                    return each(row, r.r[i], _cb8wyl_25)
-                return new BitMat(l.r.map(_cb8wyl_24))
+                    return each(row, r.r[i], each_fn_x_2)
+                return new BitMat(l.r.map(map_row))
             if op == "-":
-                def _cb8wyl_26(row, i):
-                    def _cb8wyl_27(x, y):
+                def map_row_2(row, i):
+                    def each_fn_x_3(x, y):
                         return x - y
-                    return each(row, r.r[i], _cb8wyl_27)
-                return new BitMat(l.r.map(_cb8wyl_26))
-        if (isM(l) and isV(r)) and (op == "*"):
+                    return each(row, r.r[i], each_fn_x_3)
+                return new BitMat(l.r.map(map_row_2))
+        if isM(l) and isV(r) and op == "*":
             numVec(r, line, "A matrix times a vector")
-            def _cb8wyl_28(x):
+            def map_x_2(x):
                 return [x]
-            const out = matMul(l, new BitMat(r.a.map(_cb8wyl_28)), line)
-            def _cb8wyl_29(row):
+            const out = matMul(l, new BitMat(r.a.map(map_x_2)), line)
+            def map_row_3(row):
                 return row[0]
-            return new BitVec(out.r.map(_cb8wyl_29))
-        if (isV(l) and isM(r)) and (op == "*"):
+            return new BitVec(out.r.map(map_row_3))
+        if isV(l) and isM(r) and op == "*":
             numVec(l, line, "A vector times a matrix")
             const out = matMul(new BitMat([l.a]), r, line)
             return new BitVec(out.r[0])
         if isN(r) and (isV(l) or isM(l)):
-            def _cb8wyl_30(x):
+            def fn_x(x):
                 return arith("+", x, r, line)
-            def _cb8wyl_31(x):
+            def fn_x_2(x):
                 return arith("-", x, r, line)
-            def _cb8wyl_32(x):
+            def fn_x_3(x):
                 return arith("*", x, r, line)
-            def _cb8wyl_33(x):
+            def fn_x_4(x):
                 return arith("/", x, r, line)
-            const f = {"+": _cb8wyl_30, "-": _cb8wyl_31, "*": _cb8wyl_32, "/": _cb8wyl_33}[op]
+            const f = {"+": fn_x, "-": fn_x_2, "*": fn_x_3, "/": fn_x_4}[op]
             if f:
-                def _cb8wyl_34(row):
+                def map_row_4(row):
                     return row.map(f)
-                return new BitVec(l.a.map(f)) if isV(l) else new BitMat(l.r.map(_cb8wyl_34))
-            if (op == "**") and isM(l):
+                return new BitVec(l.a.map(f)) if isV(l) else new BitMat(l.r.map(map_row_4))
+            if op == "**" and isM(l):
                 if l.r.length != l.r[0].length:
                     fail(line, "Only square matrices can be raised to a power!")
-                if ((r != Math.floor(r)) or (r < 0)) or (r > 64):
+                if r != Math.floor(r) or r < 0 or r > 64:
                     fail(line, "A matrix power must be a whole number from 0 to 64!")
                 let out = identity(l.r.length)
                 cfor let i = 0; i < r; i += 1:
                     out = matMul(out, l, line)
                 return out
         if isN(l) and (isV(r) or isM(r)):
-            def _cb8wyl_35(x):
+            def fn_x_5(x):
                 return arith("+", l, x, line)
-            def _cb8wyl_36(x):
+            def fn_x_6(x):
                 return arith("-", l, x, line)
-            def _cb8wyl_37(x):
+            def fn_x_7(x):
                 return arith("*", l, x, line)
-            const f = {"+": _cb8wyl_35, "-": _cb8wyl_36, "*": _cb8wyl_37}[op]
+            const f = {"+": fn_x_5, "-": fn_x_6, "*": fn_x_7}[op]
             if f:
-                def _cb8wyl_38(row):
+                def map_row_5(row):
                     return row.map(f)
-                return new BitVec(r.a.map(f)) if isV(r) else new BitMat(r.r.map(_cb8wyl_38))
-        fail(line, ((((("I cannot do " + op) + " with these (") + ("a vector" if isV(l) else ("a matrix" if isM(l) else ("a " + (typeof(l)))))) + " and ") + ("a vector" if isV(r) else ("a matrix" if isM(r) else ("a " + (typeof(r)))))) + ")!")
+                return new BitVec(r.a.map(f)) if isV(r) else new BitMat(r.r.map(map_row_5))
+        fail(line, "I cannot do " + op + " with these (" + ("a vector" if isV(l) else ("a matrix" if isM(l) else "a " + typeof(l))) + " and " + ("a vector" if isV(r) else ("a matrix" if isM(r) else "a " + typeof(r))) + ")!")
     def Scope(parent):
         this.vars = Object.create(None)
         this.parent = parent or None
-    def _cb8wyl_39(n):
+    def fn_n(n):
         cfor let s = this; s; s = s.parent:
             if n in s.vars:
                 return s
         return None
-    Scope.prototype.find = _cb8wyl_39
+    Scope.prototype.find = fn_n
     def truthy(v):
-        return not ((((((v == False) or (v is null)) or (v == undefined)) or (v == 0)) or (v == "")) or (Array.isArray(v) and (not v.length)))
+        return not (v == False or v is null or v == undefined or v == 0 or v == "" or Array.isArray(v) and not v.length)
     def show(v):
-        if (v is null) or (v == undefined):
+        if v is null or v == undefined:
             return "null"
         if v == True:
             return "true"
         if v == False:
             return "false"
-        if (typeof(v)) == "number":
+        if typeof(v) == "number":
             return String(v) if Number.isInteger(v) else String(Math.round(v * 1e6) / 1e6)
         if Array.isArray(v):
-            def _cb8wyl_40(x):
-                return JSON.stringify(x) if ((typeof(x)) == "string") else show(x)
-            return ("[" + v.map(_cb8wyl_40).join(", ")) + "]"
+            def map_x_3(x):
+                return JSON.stringify(x) if typeof(x) == "string" else show(x)
+            return "[" + v.map(map_x_3).join(", ") + "]"
         if v instanceof BitFn:
-            return ("<fn " + v.def.name) + ">"
+            return "<fn " + v.def.name + ">"
         if v instanceof BitMatcher:
-            return ("<matcher " + v.name) + ">"
+            return "<matcher " + v.name + ">"
         if v instanceof BitVec:
-            def _cb8wyl_41(x):
-                return JSON.stringify(x) if ((typeof(x)) == "string") else show(x)
-            return ("<| " + v.a.map(_cb8wyl_41).join(", ")) + " |>"
+            def map_x_4(x):
+                return JSON.stringify(x) if typeof(x) == "string" else show(x)
+            return "<| " + v.a.map(map_x_4).join(", ") + " |>"
         if v instanceof BitMat:
-            def _cb8wyl_42(r):
+            def map_r_5(r):
                 return r.map(show).join(" ")
-            return ("[" + v.r.map(_cb8wyl_42).join("; ")) + "]"
+            return "[" + v.r.map(map_r_5).join("; ") + "]"
         if v == INHERIT:
             return "inherit"
-        if (typeof(v)) == "object":
-            def _cb8wyl_43(k):
-                return (k + ": ") + (JSON.stringify(v[k]) if ((typeof(v[k])) == "string") else show(v[k]))
-            return ("{" + Object.keys(v).map(_cb8wyl_43).join(", ")) + "}"
+        if typeof(v) == "object":
+            def map_k(k):
+                return k + ": " + (JSON.stringify(v[k]) if typeof(v[k]) == "string" else show(v[k]))
+            return "{" + Object.keys(v).map(map_k).join(", ") + "}"
         return String(v)
     def Runtime(code, host):
         this.host = host or {}
         this.ast = parse(code)
         this.lams = this.ast.lams or []
         this.libs = []
-        def _cb8wyl_44(st):
+        def each_st(st):
             if st.k == "use":
-                def _cb8wyl_45(x):
+                def find_x(x):
                     return x.lib == st.lib
-                let l = this.libs.find(_cb8wyl_45)
+                let l = this.libs.find(find_x)
                 if not l:
                     l = {"lib": st.lib, "pkgs": [], "line": st.line}
                     this.libs.push(l)
-                def _cb8wyl_46(n):
+                def each_n(n):
                     if l.pkgs.indexOf(n) < 0:
                         l.pkgs.push(n)
-                st.pkgs.forEach(_cb8wyl_46)
-        this.ast.forEach(_cb8wyl_44, this)
+                st.pkgs.forEach(each_n)
+        this.ast.forEach(each_st, this)
         this.globals = new Scope(None)
         this.steps = 0
         this.budget = 400000
@@ -977,19 +978,20 @@ def _cb8wyl_1():
         this.skills = []
         this.btns = []
         this.inputs = []
-        this.waits = regex("\\bwait\\s*\\(", "").test(code or "")
+        this.waits = regex(r"\bwait\s*\(", "").test(code or "")
         this.timers = []
         installBuiltins(this)
-    def _cb8wyl_47(line):
-        js(r"""if (++this.steps > this.budget) fail(line, 'This program took too long without a break (an endless loop?)! I stopped it.');""")
-    Runtime.prototype.tick = _cb8wyl_47
-    def _cb8wyl_48(scope, name, line):
+    def fn_line(line):
+        if (++this.steps) > this.budget:
+            fail(line, "This program took too long without a break (an endless loop?)! I stopped it.")
+    Runtime.prototype.tick = fn_line
+    def fn_scope(scope, name, line):
         s = scope.find(name)
         if s:
             return s.vars[name]
-        fail(line, ("I do not know a \"" + name) + "\" (check the spelling, or create it with var)!")
-    Runtime.prototype.lookup = _cb8wyl_48
-    def _cb8wyl_49(e, scope):
+        fail(line, "I do not know a \"" + name + "\" (check the spelling, or create it with var)!")
+    Runtime.prototype.lookup = fn_scope
+    def fn_e(e, scope):
         this.tick(e.line)
         switch e.k:
             case "lit":
@@ -997,69 +999,104 @@ def _cb8wyl_1():
             case "name":
                 return this.lookup(scope, e.name, e.line)
             case "list":
-                def _cb8wyl_50(x):
+                def map_x_5(x):
                     return this.evalE(x, scope)
-                return e.items.map(_cb8wyl_50, this)
+                return e.items.map(map_x_5, this)
             case "vec":
-                def _cb8wyl_51(x):
+                def map_x_6(x):
                     return this.evalE(x, scope)
-                return new BitVec(anyValues(e.items.map(_cb8wyl_51, this), e.line, "A vector"))
+                return new BitVec(anyValues(e.items.map(map_x_6, this), e.line, "A vector"))
             case "mat":
-                js(r"""{
-                const rows = e.rows.map(function (r) { return numOnly(r.map(function (x) { return this.evalE(x, scope); }, this), e.line, 'A matrix'); }, this);
-                if (!rows.length || !rows[0].length) fail(e.line, 'A matrix needs at least one number!');
-                rows.forEach(function (r) { if (r.length !== rows[0].length) fail(e.line, 'Every row of a matrix needs the same number of values (this one has ' + r.length + ' and the first has ' + rows[0].length + ')!'); });
-                return new BitMat(rows);
-            }""")
+                block:
+                    def map_r_6(r):
+                        def map_x_7(x):
+                            return this.evalE(x, scope)
+                        return numOnly(r.map(map_x_7, this), e.line, "A matrix")
+                    const rows = e.rows.map(map_r_6, this)
+                    if not rows.length or not rows[0].length:
+                        fail(e.line, "A matrix needs at least one number!")
+                    def each_r(r):
+                        if r.length != rows[0].length:
+                            fail(e.line, "Every row of a matrix needs the same number of values (this one has " + r.length + " and the first has " + rows[0].length + ")!")
+                    rows.forEach(each_r)
+                    return new BitMat(rows)
             case "map":
-                js(r"""{ const o = {}; e.items.forEach(function (kv) { o[kv[0]] = this.evalE(kv[1], scope); }, this); return o; }""")
+                block:
+                    const o = {}
+                    def each_kv(kv):
+                        o[kv[0]] = this.evalE(kv[1], scope)
+                    e.items.forEach(each_kv, this)
+                    return o
             case "neg":
-                js(r"""{ const v = this.evalE(e.e, scope); if (v instanceof BitVec) return new BitVec(numVec(v, e.line, 'Negating a vector').a.map(function (x) { return -x; })); if (v instanceof BitMat) return new BitMat(v.r.map(function (r) { return r.map(function (x) { return -x; }); })); if (typeof v !== 'number') fail(e.line, 'Only numbers can be negated!'); return -v; }""")
+                block:
+                    const v = this.evalE(e.e, scope)
+                    if v instanceof BitVec:
+                        def map_x_8(x):
+                            return -x
+                        return new BitVec(numVec(v, e.line, "Negating a vector").a.map(map_x_8))
+                    if v instanceof BitMat:
+                        def map_r_7(r):
+                            def map_x_9(x):
+                                return -x
+                            return r.map(map_x_9)
+                        return new BitMat(v.r.map(map_r_7))
+                    if typeof(v) != "number":
+                        fail(e.line, "Only numbers can be negated!")
+                    return -v
             case "not":
                 return not truthy(this.evalE(e.e, scope))
             case "bin":
                 return this.binary(e, scope)
             case "index":
-                js(r"""{
-                const o = this.evalE(e.e, scope), i = this.evalE(e.i, scope);
-                if (o instanceof BitVec || o instanceof BitMat) {
-                    if (typeof i !== 'number') fail(e.line, 'A position must be a number!');
-                    const n = o instanceof BitVec ? o.a.length : o.r.length, k = i < 0 ? n + i : i;
-                    if (k < 0 || k >= n) return null;
-                    return o instanceof BitVec ? o.a[k] : new BitVec(o.r[k]); // a matrix row is a live vector: m[1][0] = 5 works
-                }
-                if (Array.isArray(o) || typeof o === 'string') {
-                    if (typeof i !== 'number') fail(e.line, 'A position must be a number!');
-                    const k = i < 0 ? o.length + i : i;
-                    return k >= 0 && k < o.length ? o[k] : null;
-                }
-                if (o && typeof o === 'object') return Object.prototype.hasOwnProperty.call(o, i) ? o[i] : null;
-                fail(e.line, 'You can only use [ ] on lists, text and maps!');
-            }""")
+                block:
+                    const o = this.evalE(e.e, scope)
+                    const i = this.evalE(e.i, scope)
+                    if o instanceof BitVec or o instanceof BitMat:
+                        if typeof(i) != "number":
+                            fail(e.line, "A position must be a number!")
+                        const n = o.a.length if o instanceof BitVec else o.r.length
+                        const k = n + i if i < 0 else i
+                        if k < 0 or k >= n:
+                            return None
+                        return o.a[k] if o instanceof BitVec else new BitVec(o.r[k])
+                        # a matrix row is a live vector: m[1][0] = 5 works
+                    if Array.isArray(o) or typeof(o) == "string":
+                        if typeof(i) != "number":
+                            fail(e.line, "A position must be a number!")
+                        const k = o.length + i if i < 0 else i
+                        return o[k] if k >= 0 and k < o.length else None
+                    if o and typeof(o) == "object":
+                        return o[i] if Object.prototype.hasOwnProperty.call(o, i) else None
+                    fail(e.line, "You can only use [ ] on lists, text and maps!")
             case "member":
-                js(r"""{
-                const o = this.evalE(e.e, scope);
-                if (o instanceof BitVec) {
-                    const ix = { x: 0, y: 1, z: 2, w: 3 }[e.name];
-                    if (ix !== undefined) return ix < o.a.length ? o.a[ix] : null;
-                    if (e.name === 'length' || e.name === 'len') return o.a.length;
-                    fail(e.line, 'A vector has .x .y .z .w and .length!');
-                }
-                if (o instanceof BitMat) {
-                    if (e.name === 'rows') return o.r.length;
-                    if (e.name === 'cols') return o.r[0].length;
-                    if (e.name === 'T') return transpose(o);
-                    fail(e.line, 'A matrix has .rows .cols and .T (transpose)!');
-                }
-                if (o && typeof o === 'object' && !Array.isArray(o)) return Object.prototype.hasOwnProperty.call(o, e.name) ? o[e.name] : null;
-                if (Array.isArray(o) || typeof o === 'string') { if (e.name === 'length' || e.name === 'len') return o.length; }
-                fail(e.line, 'Only maps have .names!');
-            }""")
+                block:
+                    const o = this.evalE(e.e, scope)
+                    if o instanceof BitVec:
+                        const ix = {"x": 0, "y": 1, "z": 2, "w": 3}[e.name]
+                        if ix != undefined:
+                            return o.a[ix] if ix < o.a.length else None
+                        if e.name == "length" or e.name == "len":
+                            return o.a.length
+                        fail(e.line, "A vector has .x .y .z .w and .length!")
+                    if o instanceof BitMat:
+                        if e.name == "rows":
+                            return o.r.length
+                        if e.name == "cols":
+                            return o.r[0].length
+                        if e.name == "T":
+                            return transpose(o)
+                        fail(e.line, "A matrix has .rows .cols and .T (transpose)!")
+                    if o and typeof(o) == "object" and not Array.isArray(o):
+                        return o[e.name] if Object.prototype.hasOwnProperty.call(o, e.name) else None
+                    if Array.isArray(o) or typeof(o) == "string":
+                        if e.name == "length" or e.name == "len":
+                            return o.length
+                    fail(e.line, "Only maps have .names!")
             case "call":
                 return this.callE(e, scope)
         fail(e.line, "Unknown expression!")
-    Runtime.prototype.evalE = _cb8wyl_49
-    def _cb8wyl_52(e, scope):
+    Runtime.prototype.evalE = fn_e
+    def fn_e_2(e, scope):
         op = e.op
         if op == "and":
             const l = this.evalE(e.l, scope)
@@ -1076,30 +1113,39 @@ def _cb8wyl_1():
             r = this.evalE(e.r, scope)
         finally:
             this.depth -= 1
-        if (op != "&") and ((((l instanceof BitVec) or (l instanceof BitMat)) or (r instanceof BitVec)) or (r instanceof BitMat)):
+        if op != "&" and (l instanceof BitVec or l instanceof BitMat or r instanceof BitVec or r instanceof BitMat):
             return vecMathOp(op, l, r, e.line)
         switch op:
             case "&":
                 return show0(l) + show0(r)
             case "+":
                 # joins pieces into one line (buttons in a row!)
-                if ((typeof(l)) == "number") and ((typeof(r)) == "number"):
+                if typeof(l) == "number" and typeof(r) == "number":
                     return l + r
                 if Array.isArray(l) and Array.isArray(r):
                     return l.concat(r)
-                if ((typeof(l)) == "string") or ((typeof(r)) == "string"):
+                if typeof(l) == "string" or typeof(r) == "string":
                     return show0(l) + show0(r)
                 fail(e.line, "I cannot add these two things together!")
             case "-", "*", "/", "%", "**":
-                js(r"""{
-                if (op === '*' && typeof l === 'string' && typeof r === 'number') return l.repeat(Math.max(0, Math.min(1000, Math.floor(r))));
-                if (typeof l !== 'number' || typeof r !== 'number') fail(e.line, 'The ' + op + ' sign needs two numbers!');
-                if (op === '-') return l - r;
-                if (op === '*') return l * r;
-                if (op === '/') { if (r === 0) fail(e.line, 'You cannot divide by zero!'); return l / r; }
-                if (op === '%') { if (r === 0) fail(e.line, 'You cannot divide by zero!'); return ((l % r) + r) % r; }
-                return Math.pow(l, r);
-            }""")
+                block:
+                    if op == "*" and typeof(l) == "string" and typeof(r) == "number":
+                        return l.repeat(Math.max(0, Math.min(1000, Math.floor(r))))
+                    if typeof(l) != "number" or typeof(r) != "number":
+                        fail(e.line, "The " + op + " sign needs two numbers!")
+                    if op == "-":
+                        return l - r
+                    if op == "*":
+                        return l * r
+                    if op == "/":
+                        if r == 0:
+                            fail(e.line, "You cannot divide by zero!")
+                        return l / r
+                    if op == "%":
+                        if r == 0:
+                            fail(e.line, "You cannot divide by zero!")
+                        return (l % r + r) % r
+                    return Math.pow(l, r)
             case "==":
                 return same(l, r)
             case "!=":
@@ -1114,44 +1160,44 @@ def _cb8wyl_1():
                 return cmpv(l, r, e) >= 0
             case "in":
                 if Array.isArray(r):
-                    def _cb8wyl_53(x):
+                    def any_x(x):
                         return same(x, l)
-                    return r.some(_cb8wyl_53)
-                if (typeof(r)) == "string":
-                    return r.indexOf(String(l)) != (-1)
-                if r and ((typeof(r)) == "object"):
+                    return r.some(any_x)
+                if typeof(r) == "string":
+                    return r.indexOf(String(l)) != -1
+                if r and typeof(r) == "object":
                     return Object.prototype.hasOwnProperty.call(r, l)
                 fail(e.line, "You can only use in with lists, text and maps!")
-    Runtime.prototype.binary = _cb8wyl_52
+    Runtime.prototype.binary = fn_e_2
     def show0(v):
-        return v if ((typeof(v)) == "string") else show(v)
+        return v if typeof(v) == "string" else show(v)
     def same(a, b):
-        if (a instanceof BitVec) and (b instanceof BitVec):
+        if a instanceof BitVec and b instanceof BitVec:
             return same(a.a, b.a)
-        if (a instanceof BitMat) and (b instanceof BitMat):
+        if a instanceof BitMat and b instanceof BitMat:
             return same(a.r, b.r)
         if Array.isArray(a) and Array.isArray(b):
-            def _cb8wyl_54(x, i):
+            def all_x(x, i):
                 return same(x, b[i])
-            return (a.length == b.length) and a.every(_cb8wyl_54)
+            return a.length == b.length and a.every(all_x)
         return a == b
     def cmpv(a, b, e):
-        if (((typeof(a)) == "number") and ((typeof(b)) == "number")) or (((typeof(a)) == "string") and ((typeof(b)) == "string")):
-            return (-1) if (a < b) else (1 if (a > b) else 0)
+        if typeof(a) == "number" and typeof(b) == "number" or typeof(a) == "string" and typeof(b) == "string":
+            return -1 if a < b else (1 if a > b else 0)
         fail(e.line, "I can only compare two numbers or two pieces of text!")
-    def _cb8wyl_55(e, scope):
-        if ((((e.f.k == "name") and (e.f.name == "remvar")) and (e.args.length == 1)) and (e.args[0].e.k == "name")) and (not this.fns.remvar):
+    def fn_e_3(e, scope):
+        if e.f.k == "name" and e.f.name == "remvar" and e.args.length == 1 and e.args[0].e.k == "name" and not this.fns.remvar:
             # remvar(x): x is the variable's NAME (not its value), and it has to be a "var temp"
             const nm = e.args[0].e.name
             const sc = scope.find(nm)
             if not sc:
-                fail(e.line, ("remvar: I do not know a \"" + nm) + "\"!")
-            if (not sc.temps) or (not sc.temps[nm]):
-                fail(e.line, ("remvar only removes \"var temp\" variables (and \"" + nm) + "\" is not one)!")
+                fail(e.line, "remvar: I do not know a \"" + nm + "\"!")
+            if not sc.temps or not sc.temps[nm]:
+                fail(e.line, "remvar only removes \"var temp\" variables (and \"" + nm + "\" is not one)!")
             del sc.vars[nm]
             del sc.temps[nm]
             return None
-        if ((((e.f.k == "name") and (e.f.name == "lam")) and (e.args.length == 1)) and (e.args[0].e.k == "lit")) and this.lams[e.args[0].e.v]:
+        if e.f.k == "name" and e.f.name == "lam" and e.args.length == 1 and e.args[0].e.k == "lit" and this.lams[e.args[0].e.v]:
             # lam(...): a function made of the statements inside (called later, like a button's function)
             return new BitFn({"name": "lam", "params": [], "body": this.lams[e.args[0].e.v], "line": e.line}, scope)
         f = this.evalE(e.f, scope)
@@ -1160,47 +1206,47 @@ def _cb8wyl_1():
         this.depth = (this.depth or 0) + 1
         # (a call inside another call's arguments is "nested")
         try:
-            def _cb8wyl_56(a):
+            def each_a(a):
                 v = this.evalE(a.e, scope)
                 if a.name:
                     kw[a.name] = v
                 else:
                     args.push(v)
-            e.args.forEach(_cb8wyl_56, this)
+            e.args.forEach(each_a, this)
         finally:
             this.depth -= 1
-        if (e.f.k == "name") and ((e.f.name == "textbox") or (e.f.name == "counter")):
+        if e.f.k == "name" and (e.f.name == "textbox" or e.f.name == "counter"):
             # variable=score binds the box to a variable: it needs the variable itself (not its value)
             # the short form works too: textbox("Text here", sentence) and counter(score)
-            def _cb8wyl_57(x):
+            def any_x_2(x):
                 return x.name == "variable"
-            if not e.args.some(_cb8wyl_57):
-                const posIdx = 1 if (e.f.name == "textbox") else 0
-                def _cb8wyl_58(x):
+            if not e.args.some(any_x_2):
+                const posIdx = 1 if e.f.name == "textbox" else 0
+                def keep_x(x):
                     return not x.name
-                const posEx = e.args.filter(_cb8wyl_58)[posIdx]
-                if (((posEx and (posEx.e.k == "name")) and scope.find(posEx.e.name)) and (not (scope.find(posEx.e.name).vars[posEx.e.name] instanceof BitFn))) and ((typeof(scope.find(posEx.e.name).vars[posEx.e.name])) != "function"):
+                const posEx = e.args.filter(keep_x)[posIdx]
+                if posEx and posEx.e.k == "name" and scope.find(posEx.e.name) and not scope.find(posEx.e.name).vars[posEx.e.name] instanceof BitFn and typeof(scope.find(posEx.e.name).vars[posEx.e.name]) != "function":
                     args.splice(posIdx, 1)
                     kw.variable = {"bindName": posEx.e.name, "bindScope": scope.find(posEx.e.name)}
-            def _cb8wyl_59(x):
+            def find_x_2(x):
                 return x.name == "variable"
-            const ve = e.args.find(_cb8wyl_59)
+            const ve = e.args.find(find_x_2)
             if ve:
-                const nm = ve.e.name if (ve.e.k == "name") else (kw.variable if ((typeof(kw.variable)) == "string") else None)
+                const nm = ve.e.name if ve.e.k == "name" else (kw.variable if typeof(kw.variable) == "string" else None)
                 const sc = scope.find(nm) if nm else None
                 if not sc:
-                    fail(e.line, ((e.f.name + ": the variable \"") + ("?" if (nm is null) else nm)) + "\" does not exist yet (create it with var first)!")
+                    fail(e.line, e.f.name + ": the variable \"" + ("?" if nm is null else nm) + "\" does not exist yet (create it with var first)!")
                 kw.variable = {"bindName": nm, "bindScope": sc}
         return this.callFn(f, args, kw, e.line, e.f.name)
-    Runtime.prototype.callE = _cb8wyl_55
-    def _cb8wyl_60(f, args, kw, line, label):
-        if (typeof(f)) == "function":
+    Runtime.prototype.callE = fn_e_3
+    def fn_f(f, args, kw, line, label):
+        if typeof(f) == "function":
             try:
                 return f.call(this, args, kw, line)
             except Exception as err:
                 if err instanceof BitError:
                     raise err
-                raise new BitError(String((err and err.message) or err), line)
+                raise new BitError(String(err and err.message or err), line)
         if f instanceof BitFn:
             const sc = this.bindArgs(f, args, kw, line, label)
             const keepDepth = this.depth
@@ -1209,58 +1255,70 @@ def _cb8wyl_1():
             try:
                 this.execBlock(f.def.body, sc)
             except Exception as s:
-                if (s instanceof Signal) and (s.kind == "return"):
+                if s instanceof Signal and s.kind == "return":
                     return s.v
                 raise s
             finally:
                 this.depth = keepDepth
             return None
         fail(line, "That is not something you can call!")
-    Runtime.prototype.callFn = _cb8wyl_60
-    def _cb8wyl_61(f, args, kw, line, label):
-        js(r"""{
-            const sc = new Scope(f.closure);
-            const defs = f.def.params;
-            defs.forEach(function (pr, i) {
-                if (i < args.length) sc.vars[pr.name] = args[i];
-                else if (pr.name in kw) sc.vars[pr.name] = kw[pr.name];
-                else if (pr.def) sc.vars[pr.name] = this.evalE(pr.def, f.closure);
-                else fail(line, (label || f.def.name) + ' needs a value for "' + pr.name + '"!');
-            }, this);
-            if (args.length > defs.length) fail(line, (label || f.def.name) + ' only takes ' + defs.length + ' value' + (defs.length === 1 ? '' : 's') + '!');
-            return sc;
-        }""")
-    Runtime.prototype.bindArgs = _cb8wyl_61
-    def _cb8wyl_62(body, scope):
+    Runtime.prototype.callFn = fn_f
+    def fn_f_2(f, args, kw, line, label):
+        block:
+            const sc = new Scope(f.closure)
+            const defs = f.def.params
+            def each_pr(pr, i):
+                if i < args.length:
+                    sc.vars[pr.name] = args[i]
+                elif pr.name in kw:
+                    sc.vars[pr.name] = kw[pr.name]
+                elif pr.def:
+                    sc.vars[pr.name] = this.evalE(pr.def, f.closure)
+                else:
+                    fail(line, (label or f.def.name) + " needs a value for \"" + pr.name + "\"!")
+            defs.forEach(each_pr, this)
+            if args.length > defs.length:
+                fail(line, (label or f.def.name) + " only takes " + defs.length + " value" + ("" if defs.length == 1 else "s") + "!")
+            return sc
+    Runtime.prototype.bindArgs = fn_f_2
+    def fn_body(body, scope):
         cfor let i = 0; i < body.length; i += 1:
             this.exec(body[i], scope)
-    Runtime.prototype.execBlock = _cb8wyl_62
-    def _cb8wyl_63(s, scope):
+    Runtime.prototype.execBlock = fn_body
+    def fn_s(s, scope):
         this.tick(s.line)
         switch s.k:
             case "var":
-                js(r"""{
-                if (s.temp || !(s.name in this.persist)) scope.vars[s.name] = this.evalE(s.e, scope);
-                else scope.vars[s.name] = revive(this.persist[s.name]);
-                if (!s.temp && scope === this.globals) this.savedNames[s.name] = true;
-                if (s.temp) { const hs = scope; (hs.temps = hs.temps || {})[s.name] = true; }
-                return;
-            }""")
+                block:
+                    if s.temp or not s.name in this.persist:
+                        scope.vars[s.name] = this.evalE(s.e, scope)
+                    else:
+                        scope.vars[s.name] = revive(this.persist[s.name])
+                    if not s.temp and scope == this.globals:
+                        this.savedNames[s.name] = True
+                    if s.temp:
+                        const hs = scope
+                        (hs.temps := hs.temps or {})[s.name] = True
+                    return
             case "matcher":
                 scope.vars[s.name] = new BitMatcher(s.name, s.pairs, scope)
                 return
             case "matc":
-                js(r"""{
-                const sc = scope.find(s.name);
-                const m = sc ? sc.vars[s.name] : null;
-                if (!(m instanceof BitMatcher)) fail(s.line, '"' + s.name + '" is not a matcher (make one with: mat ' + s.name + ': ( "find" ~> "becomes" ))!');
-                const oldK = this.evalE(s.from.k, scope), oldV = this.evalE(s.from.v, scope);
-                const i = m.pairs.findIndex(function (pr) { return same(this.evalE(pr.k, m.scope), oldK) && same(this.evalE(pr.v, m.scope), oldV); }, this);
-                if (i < 0) fail(s.line, s.name + ' has no pair ' + show(oldK) + ' ~> ' + show(oldV) + ' to change!');
-                // the new pair is worked out now, so it keeps the values it has at this moment
-                m.pairs[i] = { k: { k: 'lit', v: this.evalE(s.to.k, scope), line: s.line }, v: { k: 'lit', v: this.evalE(s.to.v, scope), line: s.line } };
-                return;
-            }""")
+                block:
+                    const sc = scope.find(s.name)
+                    const m = sc.vars[s.name] if sc else None
+                    if not m instanceof BitMatcher:
+                        fail(s.line, "\"" + s.name + "\" is not a matcher (make one with: mat " + s.name + ": ( \"find\" ~> \"becomes\" ))!")
+                    const oldK = this.evalE(s.from.k, scope)
+                    const oldV = this.evalE(s.from.v, scope)
+                    def find_index_pr(pr):
+                        return same(this.evalE(pr.k, m.scope), oldK) and same(this.evalE(pr.v, m.scope), oldV)
+                    const i = m.pairs.findIndex(find_index_pr, this)
+                    if i < 0:
+                        fail(s.line, s.name + " has no pair " + show(oldK) + " ~> " + show(oldV) + " to change!")
+                    # the new pair is worked out now, so it keeps the values it has at this moment
+                    m.pairs[i] = {"k": {"k": "lit", "v": this.evalE(s.to.k, scope), "line": s.line}, "v": {"k": "lit", "v": this.evalE(s.to.v, scope), "line": s.line}}
+                    return
             case "use":
                 return
             case "fn":
@@ -1274,27 +1332,40 @@ def _cb8wyl_1():
                 this.shown(s, this.evalE(s.e, scope))
                 return
             case "if":
-                js(r"""{
-                for (let i = 0; i < s.arms.length; i++) if (truthy(this.evalE(s.arms[i].c, scope))) { this.execBlock(s.arms[i].body, scope); return; }
-                if (s.els) this.execBlock(s.els, scope);
-                return;
-            }""")
+                block:
+                    cfor let i = 0; i < s.arms.length; i += 1:
+                        if truthy(this.evalE(s.arms[i].c, scope)):
+                            this.execBlock(s.arms[i].body, scope)
+                            return
+                    if s.els:
+                        this.execBlock(s.els, scope)
+                    return
             case "while":
-                js(r"""{
-                while (truthy(this.evalE(s.c, scope))) {
-                    try { this.execBlock(s.body, scope); } catch (g) { if (g instanceof Signal && g.kind === 'break') break; if (g instanceof Signal && g.kind === 'continue') continue; throw g; }
-                }
-                return;
-            }""")
+                block:
+                    while truthy(this.evalE(s.c, scope)):
+                        try:
+                            this.execBlock(s.body, scope)
+                        except Exception as g:
+                            if g instanceof Signal and g.kind == "break":
+                                break
+                            if g instanceof Signal and g.kind == "continue":
+                                continue
+                            raise g
+                    return
             case "for":
-                js(r"""{
-                const list = this.loopList(s, scope);
-                for (let i = 0; i < list.length; i++) {
-                    scope.vars[s.name] = list[i];
-                    try { this.execBlock(s.body, scope); } catch (g) { if (g instanceof Signal && g.kind === 'break') break; if (g instanceof Signal && g.kind === 'continue') continue; throw g; }
-                }
-                return;
-            }""")
+                block:
+                    const list = this.loopList(s, scope)
+                    cfor let i = 0; i < list.length; i += 1:
+                        scope.vars[s.name] = list[i]
+                        try:
+                            this.execBlock(s.body, scope)
+                        except Exception as g:
+                            if g instanceof Signal and g.kind == "break":
+                                break
+                            if g instanceof Signal and g.kind == "continue":
+                                continue
+                            raise g
+                    return
             case "return":
                 raise new Signal("return", this.evalE(s.e, scope) if s.e else None)
             case "break":
@@ -1304,104 +1375,108 @@ def _cb8wyl_1():
             case "pass":
                 return
         fail(s.line, "Unknown statement!")
-    Runtime.prototype.exec = _cb8wyl_63
+    Runtime.prototype.exec = fn_s
     # a quick command (annotate_bubble(...), beepbox(...), btn(...)) on its own line shows itself right away!
-    def _cb8wyl_64(s, v):
-        if (((typeof(v)) == "string") and this.host.renderRT) and (((s.e.k == "call") and (v.indexOf("⁣") != (-1))) or ((s.e.k == "bin") and (s.e.op == "&"))):
+    def fn_s_2(s, v):
+        if typeof(v) == "string" and this.host.renderRT and (s.e.k == "call" and v.indexOf("⁣") != -1 or s.e.k == "bin" and s.e.op == "&"):
             this.host.renderRT(v, None, this, s.line)
-    Runtime.prototype.shown = _cb8wyl_64
-    def _cb8wyl_65(s, scope):
+    Runtime.prototype.shown = fn_s_2
+    def fn_s_3(s, scope):
         it = this.evalE(s.it, scope)
-        def _cb8wyl_66(r):
+        def map_r_8(r):
             return new BitVec(r.slice())
-        list = it.a.slice() if (it instanceof BitVec) else (it.r.map(_cb8wyl_66) if (it instanceof BitMat) else (it.slice() if Array.isArray(it) else (it.split("") if ((typeof(it)) == "string") else (Object.keys(it) if (it and ((typeof(it)) == "object")) else None))))
+        list = it.a.slice() if it instanceof BitVec else (it.r.map(map_r_8) if it instanceof BitMat else (it.slice() if Array.isArray(it) else (it.split("") if typeof(it) == "string" else (Object.keys(it) if it and typeof(it) == "object" else None))))
         if not list:
             fail(s.line, "You can only loop over a list, text or a map!")
         return list
-    Runtime.prototype.loopList = _cb8wyl_65
+    Runtime.prototype.loopList = fn_s_3
     # wait(seconds): a program that waits runs through these generators, which hand back the seconds at each wait()
     # (lines, ifs, loops and calls of your own functions on a line of their own can pause; everything else is exec)
     @generator
-    def _cb8wyl_67(body, scope):
+    def fn_body_2(body, scope):
         cfor let i = 0; i < body.length; i += 1:
             yield from this.execG(body[i], scope)
-    Runtime.prototype.execBlockG = _cb8wyl_67
+    Runtime.prototype.execBlockG = fn_body_2
     @generator
-    def _cb8wyl_68(s, scope):
-        def _cb8wyl_69(g):
-            if (g instanceof Signal) and (g.kind == "break"):
+    def fn_s_4(s, scope):
+        def loop(g):
+            if g instanceof Signal and g.kind == "break":
                 return "break"
-            if (g instanceof Signal) and (g.kind == "continue"):
+            if g instanceof Signal and g.kind == "continue":
                 return "continue"
             raise g
-        loop = _cb8wyl_69
         switch s.k:
             case "expr":
-                js(r"""{
-                const e = s.e;
-                const f = e.k === 'call' && e.f.k === 'name' && scope.find(e.f.name) ? scope.find(e.f.name).vars[e.f.name] : null;
-                if (f === this.waitFn) {
-                    this.tick(s.line);
-                    const a = this.argsOf(e, scope);
-                    const sec = a.args.length ? a.args[0] : a.kw.seconds;
-                    if (typeof sec !== 'number' || !(sec >= 0)) fail(s.line, 'wait needs a number of seconds (like wait(2) or wait(0.5))!');
-                    yield Math.min(sec, 86400);
-                    return;
-                }
-                if (f instanceof BitFn) {
-                    this.tick(s.line);
-                    const a = this.argsOf(e, scope);
-                    this.shown(s, yield* this.callFnG(f, a.args, a.kw, e.line, e.f.name));
-                    return;
-                }
-                break;
-            }""")
+                block:
+                    const e = s.e
+                    const f = scope.find(e.f.name).vars[e.f.name] if e.k == "call" and e.f.k == "name" and scope.find(e.f.name) else None
+                    if f == this.waitFn:
+                        this.tick(s.line)
+                        const a = this.argsOf(e, scope)
+                        const sec = a.args[0] if a.args.length else a.kw.seconds
+                        if typeof(sec) != "number" or not sec >= 0:
+                            fail(s.line, "wait needs a number of seconds (like wait(2) or wait(0.5))!")
+                        yield Math.min(sec, 86400)
+                        return
+                    if f instanceof BitFn:
+                        this.tick(s.line)
+                        const a = this.argsOf(e, scope)
+                        this.shown(s, yield from this.callFnG(f, a.args, a.kw, e.line, e.f.name))
+                        return
+                    break
             case "if":
-                js(r"""{
-                this.tick(s.line);
-                for (let i = 0; i < s.arms.length; i++) if (truthy(this.evalE(s.arms[i].c, scope))) { yield* this.execBlockG(s.arms[i].body, scope); return; }
-                if (s.els) yield* this.execBlockG(s.els, scope);
-                return;
-            }""")
+                block:
+                    this.tick(s.line)
+                    cfor let i = 0; i < s.arms.length; i += 1:
+                        if truthy(this.evalE(s.arms[i].c, scope)):
+                            yield from this.execBlockG(s.arms[i].body, scope)
+                            return
+                    if s.els:
+                        yield from this.execBlockG(s.els, scope)
+                    return
             case "while":
-                js(r"""{
-                this.tick(s.line);
-                while (truthy(this.evalE(s.c, scope))) {
-                    try { yield* this.execBlockG(s.body, scope); } catch (g) { if (loop(g) === 'break') break; }
-                }
-                return;
-            }""")
+                block:
+                    this.tick(s.line)
+                    while truthy(this.evalE(s.c, scope)):
+                        try:
+                            yield from this.execBlockG(s.body, scope)
+                        except Exception as g:
+                            if loop(g) == "break":
+                                break
+                    return
             case "for":
-                js(r"""{
-                this.tick(s.line);
-                const list = this.loopList(s, scope);
-                for (let i = 0; i < list.length; i++) {
-                    scope.vars[s.name] = list[i];
-                    try { yield* this.execBlockG(s.body, scope); } catch (g) { if (loop(g) === 'break') break; }
-                }
-                return;
-            }""")
+                block:
+                    this.tick(s.line)
+                    const list = this.loopList(s, scope)
+                    cfor let i = 0; i < list.length; i += 1:
+                        scope.vars[s.name] = list[i]
+                        try:
+                            yield from this.execBlockG(s.body, scope)
+                        except Exception as g:
+                            if loop(g) == "break":
+                                break
+                    return
         this.exec(s, scope)
-    Runtime.prototype.execG = _cb8wyl_68
-    def _cb8wyl_70(e, scope):
+    Runtime.prototype.execG = fn_s_4
+    def fn_e_4(e, scope):
         args = []
         kw = {}
         this.depth = (this.depth or 0) + 1
         try:
-            def _cb8wyl_71(a):
+            def each_a_2(a):
                 v = this.evalE(a.e, scope)
                 if a.name:
                     kw[a.name] = v
                 else:
                     args.push(v)
-            e.args.forEach(_cb8wyl_71, this)
+            e.args.forEach(each_a_2, this)
         finally:
             this.depth -= 1
         return {"args": args, "kw": kw}
-    Runtime.prototype.argsOf = _cb8wyl_70
+    Runtime.prototype.argsOf = fn_e_4
     @generator
-    def _cb8wyl_72(f, args, kw, line, label):
-        if not (f instanceof BitFn):
+    def fn_f_3(f, args, kw, line, label):
+        if not f instanceof BitFn:
             return this.callFn(f, args, kw, line, label)
         sc = this.bindArgs(f, args, kw, line, label)
         keepDepth = this.depth
@@ -1409,139 +1484,129 @@ def _cb8wyl_1():
         try:
             yield from this.execBlockG(f.def.body, sc)
         except Exception as g:
-            if (g instanceof Signal) and (g.kind == "return"):
+            if g instanceof Signal and g.kind == "return":
                 return g.v
             raise g
         finally:
             this.depth = keepDepth
         return None
-    Runtime.prototype.callFnG = _cb8wyl_72
+    Runtime.prototype.callFnG = fn_f_3
     # Runs a generator to its end: each wait() is a timer (wrap runs each stretch, catching errors like the player's run)
-    def _cb8wyl_73(gen, done, wrap):
+    def fn_gen(gen, done, wrap):
         rt = this
-        def _cb8wyl_74():
+        def step():
             if rt.halted:
                 return
             r = None
             rt.steps = 0
             # (every stretch between waits gets the whole step budget: a loop with a wait never runs out)
-            def _cb8wyl_75(fn):
+            def fn_fn(fn):
                 fn()
-            def _cb8wyl_76(fn):
-                fn()
-            def _cb8wyl_77():
+            def fn_5():
                 r = gen.next()
-            (wrap or (_cb8wyl_76))(_cb8wyl_77)
-            if (not r) or rt.halted:
+            (wrap or (fn_fn))(fn_5)
+            if not r or rt.halted:
                 return
             if r.done:
                 if done:
                     done(r.value)
                 return
-            def _cb8wyl_78():
+            def later_2():
                 rt.timers.splice(rt.timers.indexOf(t), 1)
                 step()
-            t = setTimeout(_cb8wyl_78, r.value * 1000)
+            t = setTimeout(later_2, r.value * 1000)
             rt.timers.push(t)
-        step = _cb8wyl_74
         step()
-    Runtime.prototype.drive = _cb8wyl_73
-    def _cb8wyl_79():
+    Runtime.prototype.drive = fn_gen
+    def fn_6():
         this.halted = True
         this.timers.forEach(clearTimeout)
         this.timers = []
-    Runtime.prototype.halt = _cb8wyl_79
+    Runtime.prototype.halt = fn_6
     # Calls one of the program's functions: right away, or step by step when the program waits
-    def _cb8wyl_80(f, args, label, wrap):
-        if not (f instanceof BitFn):
+    def fn_f_4(f, args, label, wrap):
+        if not f instanceof BitFn:
             return
         if not this.waits:
             const rt = this
-            def _cb8wyl_81(fn):
+            def fn_fn_2(fn):
                 fn()
-            def _cb8wyl_82(fn):
-                fn()
-            def _cb8wyl_83():
+            def fn_7():
                 rt.steps = 0
                 rt.callFn(f, args or [], {}, 0, label)
-            (wrap or (_cb8wyl_82))(_cb8wyl_83)
+            (wrap or (fn_fn_2))(fn_7)
             return
         this.drive(this.callFnG(f, args or [], {}, 0, label), None, wrap)
-    Runtime.prototype.go = _cb8wyl_80
-    def _cb8wyl_84(s, scope):
+    Runtime.prototype.go = fn_f_4
+    def fn_s_5(s, scope):
         t = s.target
         v = this.evalE(s.e, scope)
-        def _cb8wyl_85(cur):
+        def fn_cur(cur):
             if s.op == "=":
                 return v
             fake = {"k": "bin", "op": s.op[0], "l": {"k": "lit", "v": cur, "line": s.line}, "r": {"k": "lit", "v": v, "line": s.line}, "line": s.line}
             return this.binary(fake, scope)
-        def _cb8wyl_86(cur):
-            if s.op == "=":
-                return v
-            fake = {"k": "bin", "op": s.op[0], "l": {"k": "lit", "v": cur, "line": s.line}, "r": {"k": "lit", "v": v, "line": s.line}, "line": s.line}
-            return this.binary(fake, scope)
-        combine = (_cb8wyl_86).bind(this)
+        combine = (fn_cur).bind(this)
         if t.k == "name":
             const sc = scope.find(t.name)
             if not sc:
-                fail(s.line, ("Create \"" + t.name) + "\" with var before changing it!")
+                fail(s.line, "Create \"" + t.name + "\" with var before changing it!")
             sc.vars[t.name] = combine(sc.vars[t.name])
             return
-        o = this.evalE(t.e if (t.k == "index") else t.e, scope)
-        key = this.evalE(t.i, scope) if (t.k == "index") else t.name
+        o = this.evalE(t.e if t.k == "index" else t.e, scope)
+        key = this.evalE(t.i, scope) if t.k == "index" else t.name
         if o instanceof BitVec:
-            if (typeof(key)) != "number":
+            if typeof(key) != "number":
                 fail(s.line, "A vector position must be a number!")
-            const k = (o.a.length + key) if (key < 0) else key
-            if (k < 0) or (k >= o.a.length):
+            const k = o.a.length + key if key < 0 else key
+            if k < 0 or k >= o.a.length:
                 fail(s.line, "That vector position does not exist!")
             const nv = combine(o.a[k])
-            if (nv instanceof BitFn) or ((typeof(nv)) == "function"):
+            if nv instanceof BitFn or typeof(nv) == "function":
                 fail(s.line, "A vector cannot hold a function!")
             o.a[k] = nv
             return
         if o instanceof BitMat:
-            if (typeof(key)) != "number":
+            if typeof(key) != "number":
                 fail(s.line, "A matrix row must be a number!")
-            const k = (o.r.length + key) if (key < 0) else key
-            if (k < 0) or (k >= o.r.length):
+            const k = o.r.length + key if key < 0 else key
+            if k < 0 or k >= o.r.length:
                 fail(s.line, "That matrix row does not exist!")
             const nv = combine(new BitVec(o.r[k]))
-            const row = nv.a if (nv instanceof BitVec) else (nv if Array.isArray(nv) else None)
-            if (not row) or (row.length != o.r[0].length):
-                fail(s.line, ("A row needs " + o.r[0].length) + " numbers!")
+            const row = nv.a if nv instanceof BitVec else (nv if Array.isArray(nv) else None)
+            if not row or row.length != o.r[0].length:
+                fail(s.line, "A row needs " + o.r[0].length + " numbers!")
             o.r[k] = numOnly(row.slice(), s.line, "A matrix")
             return
         if Array.isArray(o):
-            if (typeof(key)) != "number":
+            if typeof(key) != "number":
                 fail(s.line, "A list position must be a number!")
-            const k = (o.length + key) if (key < 0) else key
-            if (k < 0) or (k > o.length):
+            const k = o.length + key if key < 0 else key
+            if k < 0 or k > o.length:
                 fail(s.line, "That list position does not exist!")
-            o[k] = combine(None if (o[k] == undefined) else o[k])
-        elif o and ((typeof(o)) == "object"):
+            o[k] = combine(None if o[k] == undefined else o[k])
+        elif o and typeof(o) == "object":
             o[key] = combine(o[key] if Object.prototype.hasOwnProperty.call(o, key) else None)
         else:
             fail(s.line, "You can only set slots in lists and maps!")
-    Runtime.prototype.assign = _cb8wyl_84
+    Runtime.prototype.assign = fn_s_5
     # Runs the program's top level (defining functions + vars); returns the event functions!
-    def _cb8wyl_87():
+    def fn_8():
         this.savedNames = {}
         this.execBlock(this.ast, this.globals)
-    Runtime.prototype.start = _cb8wyl_87
-    def _cb8wyl_88(name):
+    Runtime.prototype.start = fn_8
+    def fn_name(name):
         return this.fns[name] instanceof BitFn
-    Runtime.prototype.has = _cb8wyl_88
-    def _cb8wyl_89(name, args):
+    Runtime.prototype.has = fn_name
+    def fn_name_2(name, args):
         if not this.has(name):
             return None
         this.steps = 0
         return this.callFn(this.fns[name], args or [], {}, 0, name)
-    Runtime.prototype.call = _cb8wyl_89
-    def _cb8wyl_90():
+    Runtime.prototype.call = fn_name_2
+    def fn_9():
         out = {}
-        def _cb8wyl_91(n):
+        def each_n_2(n):
             v = this.globals.vars[n]
             if v instanceof BitVec:
                 out[n] = {"$vec": v.a}
@@ -1549,77 +1614,75 @@ def _cb8wyl_1():
             if v instanceof BitMat:
                 out[n] = {"$mat": v.r}
                 return
-            if (((((v is null) or ((typeof(v)) == "number")) or ((typeof(v)) == "string")) or ((typeof(v)) == "boolean")) or Array.isArray(v)) or ((v and ((typeof(v)) == "object")) and (not (v instanceof BitFn))):
+            if v is null or typeof(v) == "number" or typeof(v) == "string" or typeof(v) == "boolean" or Array.isArray(v) or v and typeof(v) == "object" and not v instanceof BitFn:
                 out[n] = v
-        Object.keys(this.savedNames or {}).forEach(_cb8wyl_91, this)
+        Object.keys(this.savedNames or {}).forEach(each_n_2, this)
         return out
-    Runtime.prototype.saveVars = _cb8wyl_90
+    Runtime.prototype.saveVars = fn_9
     # ================= Built-ins =================
     def installBuiltins(rt):
         g = rt.globals.vars
         host = rt.host
-        def _cb8wyl_92(v, line, what):
-            if (typeof(v)) != "number":
+        def num(v, line, what):
+            if typeof(v) != "number":
                 fail(line, what + " needs a number!")
             return v
-        num = _cb8wyl_92
-        def _cb8wyl_93(name, fn):
+        def def_(name, fn):
             g[name] = fn
-        def_ = _cb8wyl_93
         g.PI = Math.PI
         g.inherit = INHERIT
         # ---- math ----
-        def _cb8wyl_94(n):
-            def _cb8wyl_95(a, k, line):
+        def each_n_3(n):
+            def def_fn_a(a, k, line):
                 return Math[n](num(a[0], line, n))
-            def_(n, _cb8wyl_95)
-        ["floor", "ceil", "round", "abs", "sqrt", "sin", "cos", "tan"].forEach(_cb8wyl_94)
-        def _cb8wyl_96(a, k, line):
+            def_(n, def_fn_a)
+        ["floor", "ceil", "round", "abs", "sqrt", "sin", "cos", "tan"].forEach(each_n_3)
+        def def_fn_a_2(a, k, line):
             return Math.atan2(num(a[0], line, "atan2"), num(a[1], line, "atan2"))
-        def_("atan2", _cb8wyl_96)
-        def _cb8wyl_97(a, k, line):
+        def_("atan2", def_fn_a_2)
+        def def_fn_a_3(a, k, line):
             return Math.pow(num(a[0], line, "pow"), num(a[1], line, "pow"))
-        def_("pow", _cb8wyl_97)
-        def _cb8wyl_98(a):
-            l = a[0] if ((a.length == 1) and Array.isArray(a[0])) else a
+        def_("pow", def_fn_a_3)
+        def def_fn_a_4(a):
+            l = a[0] if a.length == 1 and Array.isArray(a[0]) else a
             return Math.min.apply(None, l)
-        def_("min", _cb8wyl_98)
-        def _cb8wyl_99(a):
-            l = a[0] if ((a.length == 1) and Array.isArray(a[0])) else a
+        def_("min", def_fn_a_4)
+        def def_fn_a_5(a):
+            l = a[0] if a.length == 1 and Array.isArray(a[0]) else a
             return Math.max.apply(None, l)
-        def_("max", _cb8wyl_99)
-        def _cb8wyl_100(a):
-            return (a[0] + (Math.random() * (a[1] - a[0]))) if (a.length >= 2) else Math.random()
-        def_("random", _cb8wyl_100)
-        def _cb8wyl_101(a, k, line):
+        def_("max", def_fn_a_5)
+        def def_fn_a_6(a):
+            return a[0] + Math.random() * (a[1] - a[0]) if a.length >= 2 else Math.random()
+        def_("random", def_fn_a_6)
+        def def_fn_a_7(a, k, line):
             lo = Math.ceil(num(a[0], line, "randint"))
             hi = Math.floor(num(a[1], line, "randint"))
-            return lo + Math.floor(Math.random() * ((hi - lo) + 1))
-        def_("randint", _cb8wyl_101)
-        def _cb8wyl_102(a):
+            return lo + Math.floor(Math.random() * (hi - lo + 1))
+        def_("randint", def_fn_a_7)
+        def def_fn_a_8(a):
             return Math.max(a[1], Math.min(a[2], a[0]))
-        def_("clamp", _cb8wyl_102)
+        def_("clamp", def_fn_a_8)
         # ---- text + lists ----
-        def _cb8wyl_103(a):
+        def def_fn_a_9(a):
             return show0(a[0])
-        def_("str", _cb8wyl_103)
-        def _cb8wyl_104(a):
+        def_("str", def_fn_a_9)
+        def def_fn_a_10(a):
             n = Number(a[0])
             return n if isFinite(n) else None
-        def_("num", _cb8wyl_104)
-        def _cb8wyl_105(a, k, line):
+        def_("num", def_fn_a_10)
+        def def_fn_a_11(a, k, line):
             v = a[0]
             if v instanceof BitVec:
                 return v.a.length
             if v instanceof BitMat:
                 return v.r.length
-            if Array.isArray(v) or ((typeof(v)) == "string"):
+            if Array.isArray(v) or typeof(v) == "string":
                 return v.length
-            if v and ((typeof(v)) == "object"):
+            if v and typeof(v) == "object":
                 return Object.keys(v).length
             fail(line, "len needs a list, text or map!")
-        def_("len", _cb8wyl_105)
-        def _cb8wyl_106(a, k, line):
+        def_("len", def_fn_a_11)
+        def def_fn_a_12(a, k, line):
             lo = 0
             let hi
             st = 1
@@ -1635,395 +1698,381 @@ def _cb8wyl_1():
             if not st:
                 fail(line, "range cannot step by zero!")
             out = []
-            cfor let x = lo; (x < hi) if (st > 0) else (x > hi); x += st:
+            cfor let x = lo; x < hi if st > 0 else x > hi; x += st:
                 out.push(x)
                 if out.length > 100000:
                     fail(line, "That range is too big!")
             return out
-        def_("range", _cb8wyl_106)
-        def _cb8wyl_107(a, k, line):
+        def_("range", def_fn_a_12)
+        def def_fn_a_13(a, k, line):
             if not Array.isArray(a[0]):
                 fail(line, "push needs a list first!")
             a[0].push(a[1])
             return a[0]
-        def_("push", _cb8wyl_107)
-        def _cb8wyl_108(a, k, line):
+        def_("push", def_fn_a_13)
+        def def_fn_a_14(a, k, line):
             if not Array.isArray(a[0]):
                 fail(line, "pop needs a list!")
             v = a[0].pop()
-            return None if (v == undefined) else v
-        def_("pop", _cb8wyl_108)
-        def _cb8wyl_109(a, k, line):
+            return None if v == undefined else v
+        def_("pop", def_fn_a_14)
+        def def_fn_a_15(a, k, line):
             if not Array.isArray(a[0]):
                 fail(line, "remove needs a list first!")
-            def _cb8wyl_110(x):
+            def find_index_x(x):
                 return same(x, a[1])
-            i = a[0].findIndex(_cb8wyl_110)
-            if i != (-1):
+            i = a[0].findIndex(find_index_x)
+            if i != -1:
                 a[0].splice(i, 1)
             return a[0]
-        def_("remove", _cb8wyl_109)
-        def _cb8wyl_111(a):
-            return (a[0] or []).map(show0).join(String(a[1]) if (a.length > 1) else "")
-        def_("join", _cb8wyl_111)
-        def _cb8wyl_112(a):
-            return String(a[0]).split(String(a[1]) if (a.length > 1) else "")
-        def_("split", _cb8wyl_112)
-        def _cb8wyl_113(a):
+        def_("remove", def_fn_a_15)
+        def def_fn_a_16(a):
+            return (a[0] or []).map(show0).join(String(a[1]) if a.length > 1 else "")
+        def_("join", def_fn_a_16)
+        def def_fn_a_17(a):
+            return String(a[0]).split(String(a[1]) if a.length > 1 else "")
+        def_("split", def_fn_a_17)
+        def def_fn_a_18(a):
             return String(a[0]).toUpperCase()
-        def_("upper", _cb8wyl_113)
-        def _cb8wyl_114(a):
+        def_("upper", def_fn_a_18)
+        def def_fn_a_19(a):
             return String(a[0]).toLowerCase()
-        def_("lower", _cb8wyl_114)
-        def _cb8wyl_115(a):
-            def _cb8wyl_116(x):
+        def_("lower", def_fn_a_19)
+        def def_fn_a_20(a):
+            def any_x_3(x):
                 return same(x, a[1])
-            return a[0].some(_cb8wyl_116) if Array.isArray(a[0]) else (String(a[0]).indexOf(String(a[1])) != (-1))
-        def_("contains", _cb8wyl_115)
-        def _cb8wyl_117(a):
-            return Object.keys(a[0]) if (a[0] and ((typeof(a[0])) == "object")) else []
-        def_("keys", _cb8wyl_117)
-        def _cb8wyl_118():
+            return a[0].some(any_x_3) if Array.isArray(a[0]) else String(a[0]).indexOf(String(a[1])) != -1
+        def_("contains", def_fn_a_20)
+        def def_fn_a_21(a):
+            return Object.keys(a[0]) if a[0] and typeof(a[0]) == "object" else []
+        def_("keys", def_fn_a_21)
+        def def_fn():
             return (performance.now() - (host.t0 or 0)) / 1000
-        def_("time", _cb8wyl_118)
+        def_("time", def_fn)
         # ---- output ----
-        def _cb8wyl_119(a):
+        def def_fn_a_22(a):
             if host.print:
                 host.print(a.map(show0).join(" "))
             return None
-        def_("print", _cb8wyl_119)
+        def_("print", def_fn_a_22)
         # onhover: while the mouse is over the thing, its contents are swapped for others (both sizes are kept, so nothing jumps around)
         # (transition=0 or false turns the fade between the two off; transition=0.5 makes it half a second)
-        def _cb8wyl_120(t, d):
-            if (t == undefined) or (t is null):
+        def trSecs(t, d):
+            if t == undefined or t is null:
                 return d
-            if (t == False) or (((typeof(t)) == "string") and regex("^(none|off|false|no|0)$", "i").test(t.trim())):
+            if t == False or typeof(t) == "string" and regex(r"^(none|off|false|no|0)$", "i").test(t.trim()):
                 return 0
-            return Math.max(0, Math.min(10, t)) if (((typeof(t)) == "number") and isFinite(t)) else d
-        trSecs = _cb8wyl_120
-        def _cb8wyl_121(t):
+            return Math.max(0, Math.min(10, t)) if typeof(t) == "number" and isFinite(t) else d
+        def hvStyle(t):
             v = trSecs(t, None)
-            return "" if (v is null) else ((" style=\"--bl-hvt: " + v) + "s;\"")
-        hvStyle = _cb8wyl_121
-        def _cb8wyl_122(shown, hovered, t):
-            return ((((("<span class=\"bl-hv\"" + hvStyle(t)) + "><span class=\"bl-hv-a\">") + shown) + "</span><span class=\"bl-hv-b\">") + hovered) + "</span></span>"
-        hvWrap = _cb8wyl_122
+            return "" if v is null else " style=\"--bl-hvt: " + v + "s;\""
+        def hvWrap(shown, hovered, t):
+            return "<span class=\"bl-hv\"" + hvStyle(t) + "><span class=\"bl-hv-a\">" + shown + "</span><span class=\"bl-hv-b\">" + hovered + "</span></span>"
         # hover(contents, onhover): any rich text or element changes on hover, like renderRT(hover("**Hi**", "**Bye**"))
-        def _cb8wyl_123(a, k, line):
+        def def_fn_a_23(a, k, line):
             c = a[0] if a.length else k.content
-            h = a[1] if (a.length > 1) else k.onhover
-            if (c == undefined) or (h == undefined):
+            h = a[1] if a.length > 1 else k.onhover
+            if c == undefined or h == undefined:
                 fail(line, "hover needs the contents and then what to show on hover, like hover(\"Hello\", \"Goodbye\")!")
-            if ((((typeof(c)) == "function") or (c instanceof BitFn)) or ((typeof(h)) == "function")) or (h instanceof BitFn):
+            if typeof(c) == "function" or c instanceof BitFn or typeof(h) == "function" or h instanceof BitFn:
                 fail(line, "hover wraps text or an element: put the btn(...) or the text inside it!")
             return hvWrap(show0(c), show0(h), k.transition)
-        def_("hover", _cb8wyl_123)
-        def _cb8wyl_124(a, k, line):
+        def_("hover", def_fn_a_23)
+        def def_fn_a_24(a, k, line):
             html = show0(a[0] if a.length else k.html)
             if k.onhover != undefined:
                 html = hvWrap(html, show0(k.onhover), k.transition)
-            explicit = (k.line != undefined) or (a[1] != undefined)
+            explicit = k.line != undefined or a[1] != undefined
             # renderRT inside another call (like skill(content=renderRT("..."))) just hands back its rich text; on its own it shows it!
-            if (rt.depth > 0) and (not explicit):
+            if rt.depth > 0 and not explicit:
                 return html
             # line="N" always takes over line N (whatever was written there before); with no line it adds the next free line
             if host.renderRT:
-                host.renderRT(html, String(k.line if (k.line != undefined) else a[1]) if explicit else None, rt, line)
+                host.renderRT(html, String(k.line if k.line != undefined else a[1]) if explicit else None, rt, line)
             return None
-        def_("renderRT", _cb8wyl_124)
+        def_("renderRT", def_fn_a_24)
         # renderPT: plain text (no Keydown, no HTML), on a line the same way renderRT picks lines
-        def _cb8wyl_125(a, k, line):
-            strokes = String(a[0] if a.length else (k.strokes or "")).replace(regex("['\"\\n]", "g"), "")
+        def def_fn_a_25(a, k, line):
+            strokes = String(a[0] if a.length else k.strokes or "").replace(regex("['\"\\n]", "g"), "")
             if strokes and host.renderRT:
-                host.renderRT(("@@ink=\"strokes='" + strokes) + "'\"", None, rt, line)
+                host.renderRT("@@ink=\"strokes='" + strokes + "'\"", None, rt, line)
             return None
-        def_("ink", _cb8wyl_125)
-        def _cb8wyl_126():
+        def_("ink", def_fn_a_25)
+        def def_fn_2():
             if host.clearInk:
                 host.clearInk()
             return None
-        def_("inkc", _cb8wyl_126)
-        def _cb8wyl_127(a, k, line):
+        def_("inkc", def_fn_2)
+        def def_fn_a_26(a, k, line):
             txt = show0(a[0] if a.length else k.text)
             # (inside renderPT the hover text is plain too: no Keydown)
-            html = hvWrap(("<span class=\"bl-pt\">" + esc(txt)) + "</span>", ("<span class=\"bl-pt\">" + esc(show0(k.onhover))) + "</span>", k.transition) if (k.onhover != undefined) else (("<span class=\"bl-pt\">" + esc(txt)) + "</span>")
-            explicit = (k.line != undefined) or (a[1] != undefined)
-            if (rt.depth > 0) and (not explicit):
+            html = hvWrap("<span class=\"bl-pt\">" + esc(txt) + "</span>", "<span class=\"bl-pt\">" + esc(show0(k.onhover)) + "</span>", k.transition) if k.onhover != undefined else "<span class=\"bl-pt\">" + esc(txt) + "</span>"
+            explicit = k.line != undefined or a[1] != undefined
+            if rt.depth > 0 and not explicit:
                 return html
             if host.renderRT:
-                host.renderRT(html, String(k.line if (k.line != undefined) else a[1]) if explicit else None, rt, line)
+                host.renderRT(html, String(k.line if k.line != undefined else a[1]) if explicit else None, rt, line)
             return None
-        def_("renderPT", _cb8wyl_127)
+        def_("renderPT", def_fn_a_26)
         # ---- skills: skill(skill="beepbox", get=link, content=inherit) -> text you can show with renderRT ----
         AN_TYPES = {"highlight": "hl", "hl": "hl", "underline": "ul", "ul": "ul", "strikethrough": "st", "strike": "st", "st": "st", "box": "bx", "bx": "bx", "halo": "ha", "ha": "ha", "brackets": "cb", "corners": "cb", "cb": "cb", "spotlight": "gf", "gf": "gf", "accent": "ga", "ga": "ga", "bubble": "gb", "gb": "gb", "dusk": "dk", "dk": "dk", "prism": "pr", "pr": "pr", "complement": "cm", "cm": "cm", "ticket": "tk", "tk": "tk", "neon": "nn", "nn": "nn", "stamp": "sm", "sm": "sm", "tape": "tp", "tp": "tp", "checker": "ck", "ck": "ck", "halftone": "ht", "ht": "ht", "aurora": "au", "au": "au", "mild": "ml", "ml": "ml", "wrap": "gw", "gelwrap": "gw", "gw": "gw", "belt": "bt", "bt": "bt", "bucket": "bk", "bk": "bk", "torpedo": "tr", "tr": "tr", "bottle": "bo", "bo": "bo", "packet": "pk", "pk": "pk", "select": "sl", "sl": "sl", "capsule": "cs", "cs": "cs", "frost": "fr", "fr": "fr", "pixel": "px", "px": "px", "flag": "fl", "fl": "fl", "gem": "gm", "gm": "gm"}
         AN_COLORS = ["red", "orange", "gold", "yellow", "lime", "green", "turquoise", "teal", "cyan", "blue", "purple", "pink", "slate"]
         # color can be a name ("pink") or a number (1 = red ... 13 = slate)
-        def _cb8wyl_128(line, type, color, content):
+        def annotateToken(line, type, color, content):
             ty = String(type).toLowerCase()
             if not AN_TYPES[ty]:
-                fail(line, ("The annotate type \"" + ty) + "\" is not known! Try highlight, underline, strikethrough, box, halo, brackets, spotlight, accent, bubble, dusk, prism, complement, ticket, neon, stamp, tape, checker, halftone, aurora, mild, wrap, belt, bucket, torpedo, bottle, packet, select, capsule, frost, pixel, flag or gem.")
-            col = "yellow" if ((color == undefined) or (color is null)) else (AN_COLORS[Math.round(color) - 1] if ((typeof(color)) == "number") else String(color).toLowerCase())
+                fail(line, "The annotate type \"" + ty + "\" is not known! Try highlight, underline, strikethrough, box, halo, brackets, spotlight, accent, bubble, dusk, prism, complement, ticket, neon, stamp, tape, checker, halftone, aurora, mild, wrap, belt, bucket, torpedo, bottle, packet, select, capsule, frost, pixel, flag or gem.")
+            col = "yellow" if color == undefined or color is null else (AN_COLORS[Math.round(color) - 1] if typeof(color) == "number" else String(color).toLowerCase())
             if AN_COLORS.indexOf(col) < 0:
-                fail(line, ((("The annotate color \"" + color) + "\" is not known! Use 1 to 13 or one of: ") + AN_COLORS.join(", ")) + ".")
+                fail(line, "The annotate color \"" + color + "\" is not known! Use 1 to 13 or one of: " + AN_COLORS.join(", ") + ".")
             rt.skills.push({"skill": "annotate", "style": AN_TYPES[ty], "color": col, "content": show0(content)})
-            return ("⁣skill:" + (rt.skills.length - 1)) + "⁣"
-        annotateToken = _cb8wyl_128
+            return "⁣skill:" + (rt.skills.length - 1) + "⁣"
         # quick commands: annotate_bubble("text", color=1), annotate_box("text", "blue")...
-        def _cb8wyl_129(t):
-            def _cb8wyl_130(a, k, line):
-                if ((not a.length) and (k.content == undefined)) and (k.text == undefined):
-                    fail(line, ((("annotate_" + t) + " needs the text to mark, like annotate_") + t) + "(\"Some **text**\")!")
-                return annotateToken(line, t, k.color if (k.color != undefined) else a[1], a[0] if a.length else (k.content if (k.content != undefined) else k.text))
-            def_("annotate_" + t, _cb8wyl_130)
-        ["highlight", "underline", "strikethrough", "box", "halo", "brackets", "spotlight", "accent", "bubble", "dusk", "prism", "complement", "ticket", "neon", "stamp", "tape", "checker", "halftone", "aurora", "mild", "wrap", "belt", "bucket", "torpedo", "bottle", "packet", "select", "capsule", "frost", "pixel", "flag", "gem"].forEach(_cb8wyl_129)
-        def _cb8wyl_131(a, k, line):
-            link = k.get if (k.get != undefined) else (a[0] if a.length else undefined)
+        def each_t(t):
+            def def_fn_a_27(a, k, line):
+                if not a.length and k.content == undefined and k.text == undefined:
+                    fail(line, "annotate_" + t + " needs the text to mark, like annotate_" + t + "(\"Some **text**\")!")
+                return annotateToken(line, t, k.color if k.color != undefined else a[1], a[0] if a.length else (k.content if k.content != undefined else k.text))
+            def_("annotate_" + t, def_fn_a_27)
+        ["highlight", "underline", "strikethrough", "box", "halo", "brackets", "spotlight", "accent", "bubble", "dusk", "prism", "complement", "ticket", "neon", "stamp", "tape", "checker", "halftone", "aurora", "mild", "wrap", "belt", "bucket", "torpedo", "bottle", "packet", "select", "capsule", "frost", "pixel", "flag", "gem"].forEach(each_t)
+        def def_fn_a_28(a, k, line):
+            link = k.get if k.get != undefined else (a[0] if a.length else undefined)
             if link == undefined:
                 fail(line, "beepbox needs the song link, like beepbox(link)!")
-            label = String(k.label) if (k.label != undefined) else (String(a[1]) if (a[1] != undefined) else "")
+            label = String(k.label) if k.label != undefined else (String(a[1]) if a[1] != undefined else "")
             lk = String(link)
-            def _cb8wyl_132(x):
-                return ((x.skill == "beepbox") and (x.get == lk)) and (x.label == label)
-            si = rt.skills.findIndex(_cb8wyl_132)
+            def find_index_x_2(x):
+                return x.skill == "beepbox" and x.get == lk and x.label == label
+            si = rt.skills.findIndex(find_index_x_2)
             if si < 0:
                 rt.skills.push({"skill": "beepbox", "get": lk, "label": label})
                 si = rt.skills.length - 1
-            return ("⁣skill:" + si) + "⁣"
-        def_("beepbox", _cb8wyl_131)
-        def _cb8wyl_133(a, k, line):
-            name = String(k.skill if (k.skill != undefined) else (a[0] or "")).toLowerCase()
+            return "⁣skill:" + si + "⁣"
+        def_("beepbox", def_fn_a_28)
+        def def_fn_a_29(a, k, line):
+            name = String(k.skill if k.skill != undefined else a[0] or "").toLowerCase()
             if name == "annotate":
-                if (k.content == undefined) and (a[1] == undefined):
+                if k.content == undefined and a[1] == undefined:
                     fail(line, "The annotate skill needs content=the text to mark, like content=renderRT(\"Some **text**\")!")
-                return annotateToken(line, k.type if (k.type != undefined) else "highlight", k.color, k.content if (k.content != undefined) else a[1])
+                return annotateToken(line, k.type if k.type != undefined else "highlight", k.color, k.content if k.content != undefined else a[1])
             if name != "beepbox":
-                fail(line, ("The \"" + name) + "\" skill is not available in BitLang (only \"beepbox\" and \"annotate\")!")
-            if (k.get == undefined) and (a[1] == undefined):
+                fail(line, "The \"" + name + "\" skill is not available in BitLang (only \"beepbox\" and \"annotate\")!")
+            if k.get == undefined and a[1] == undefined:
                 fail(line, "The beepbox skill needs get=the song link!")
-            link = String(k.get if (k.get != undefined) else a[1])
-            if (k.content != undefined) and (k.content != INHERIT):
+            link = String(k.get if k.get != undefined else a[1])
+            if k.content != undefined and k.content != INHERIT:
                 fail(line, "content can only be inherit (the beepbox song is taken from the link)!")
-            label = String(k.label) if (k.label != undefined) else ""
-            def _cb8wyl_134(x):
-                return ((x.skill == "beepbox") and (x.get == link)) and (x.label == label)
-            si = rt.skills.findIndex(_cb8wyl_134)
+            label = String(k.label) if k.label != undefined else ""
+            def find_index_x_3(x):
+                return x.skill == "beepbox" and x.get == link and x.label == label
+            si = rt.skills.findIndex(find_index_x_3)
             if si < 0:
                 rt.skills.push({"skill": name, "get": link, "label": label})
                 si = rt.skills.length - 1
-            return ("⁣skill:" + si) + "⁣"
-        def_("skill", _cb8wyl_133)
+            return "⁣skill:" + si + "⁣"
+        def_("skill", def_fn_a_29)
         # ---- textbox / counter: things the person playing can type into ----
-        def _cb8wyl_135(kind, a2, k2, line):
-            bind = k2.variable if ((k2.variable and ((typeof(k2.variable)) == "object")) and k2.variable.bindName) else None
-            ph = show0(k2.placeholder) if (k2.placeholder != undefined) else (show0(a2[0]) if a2.length else "")
-            ent = {"kind": kind, "placeholder": ph, "name": bind.bindName if bind else "", "sc": bind.bindScope if bind else None, "value": show0(k2.value) if (k2.value != undefined) else "", "min": num(k2.min, line, kind) if (k2.min != undefined) else None, "max": num(k2.max, line, kind) if (k2.max != undefined) else None}
+        def inputToken(kind, a2, k2, line):
+            bind = k2.variable if k2.variable and typeof(k2.variable) == "object" and k2.variable.bindName else None
+            ph = show0(k2.placeholder) if k2.placeholder != undefined else (show0(a2[0]) if a2.length else "")
+            ent = {"kind": kind, "placeholder": ph, "name": bind.bindName if bind else "", "sc": bind.bindScope if bind else None, "value": show0(k2.value) if k2.value != undefined else "", "min": num(k2.min, line, kind) if k2.min != undefined else None, "max": num(k2.max, line, kind) if k2.max != undefined else None}
             key = JSON.stringify([ent.kind, ent.placeholder, ent.name, ent.value, ent.min, ent.max, 1 if ent.sc else 0])
-            def _cb8wyl_136(x):
-                return (x.key == key) and (x.sc == ent.sc)
-            i = rt.inputs.findIndex(_cb8wyl_136)
+            def find_index_x_4(x):
+                return x.key == key and x.sc == ent.sc
+            i = rt.inputs.findIndex(find_index_x_4)
             if i < 0:
                 ent.key = key
                 ent.last = ent.sc.vars[ent.name] if ent.sc else undefined
                 rt.inputs.push(ent)
                 i = rt.inputs.length - 1
-            return ("⁣input:" + i) + "⁣"
-        inputToken = _cb8wyl_135
-        def _cb8wyl_137(a2, k2, line):
+            return "⁣input:" + i + "⁣"
+        def def_fn_a2(a2, k2, line):
             return inputToken("text", a2, k2, line)
-        def_("textbox", _cb8wyl_137)
-        def _cb8wyl_138(a2, k2, line):
+        def_("textbox", def_fn_a2)
+        def def_fn_a2_2(a2, k2, line):
             return inputToken("number", a2, k2, line)
-        def_("counter", _cb8wyl_138)
+        def_("counter", def_fn_a2_2)
         # ---- btn(function, contents): a clickable button for renderRT ----
-        def _cb8wyl_139(a, k, line):
+        def def_fn_a_30(a, k, line):
             f = a[0] if a.length else k.fn
-            if not (((typeof(f)) == "function") or (f instanceof BitFn)):
+            if not (typeof(f) == "function" or f instanceof BitFn):
                 fail(line, "btn needs a function first (what happens on click), then the contents!")
-            c = show0(a[1] if (a.length > 1) else (k.content if (k.content != undefined) else "Button"))
-            hv = show0(k.onhover) if (k.onhover != undefined) else None
+            c = show0(a[1] if a.length > 1 else (k.content if k.content != undefined else "Button"))
+            hv = show0(k.onhover) if k.onhover != undefined else None
             tr = trSecs(k.transition, None)
-            def _cb8wyl_140(b):
-                return (((b.fn == f) and (b.content == c)) and (b.hover == hv)) and (b.tr == tr)
-            i = rt.btns.findIndex(_cb8wyl_140)
+            def find_index_b(b):
+                return b.fn == f and b.content == c and b.hover == hv and b.tr == tr
+            i = rt.btns.findIndex(find_index_b)
             if i < 0:
                 rt.btns.push({"fn": f, "content": c, "hover": hv, "tr": tr})
                 i = rt.btns.length - 1
-            return ("⁣btn:" + i) + "⁣"
-        def_("btn", _cb8wyl_139)
+            return "⁣btn:" + i + "⁣"
+        def_("btn", def_fn_a_30)
         # ---- effects: effect_saturation("++R+Text++", 0) wraps rich text (Keydown formatting) or an element (btn, textbox, skill...) in a CSS filter ----
         # renderRT(effect_saturation("++R+Text++ ", 0) + "Normal text"): the chip turns gray, the rest stays as it is; effects can sit inside each other!
         FX = {"saturation": {"css": "saturate", "def": 0, "min": 0, "max": 20, "what": "0 is gray, 1 is normal, 2 is extra vivid"}, "brightness": {"css": "brightness", "def": 1.5, "min": 0, "max": 10, "what": "0 is black, 1 is normal, 2 is twice as bright"}, "contrast": {"css": "contrast", "def": 1.5, "min": 0, "max": 10, "what": "0 is flat gray, 1 is normal, 2 is punchy"}, "grayscale": {"css": "grayscale", "def": 1, "min": 0, "max": 1, "what": "0 keeps the colors, 1 is fully gray"}, "sepia": {"css": "sepia", "def": 1, "min": 0, "max": 1, "what": "0 is normal, 1 is an old brown photo"}, "invert": {"css": "invert", "def": 1, "min": 0, "max": 1, "what": "0 is normal, 1 flips every color"}, "hue": {"css": "hue-rotate", "unit": "deg", "def": 180, "min": -3600, "max": 3600, "what": "the number of degrees to turn the colors around the color wheel"}, "blur": {"css": "blur", "unit": "px", "def": 2, "min": 0, "max": 40, "what": "how many pixels soft it gets"}, "opacity": {"css": "opacity", "def": 0.5, "min": 0, "max": 1, "what": "0 is invisible, 1 is normal"}}
         # every effect fades in over a quarter of a second when it changes (like on a hover); transition=0 (or false) makes it instant, transition=1 takes a second
-        def _cb8wyl_141(k, prop):
+        def fxTr(k, prop):
             t = trSecs(k and k.transition, 0.25)
-            return (" transition: " + ("none" if (t == 0) else (((prop + " ") + t) + "s ease"))) + ";"
-        fxTr = _cb8wyl_141
-        def _cb8wyl_142(inner, filter, k):
-            return ((((("<span class=\"bl-fx\" style=\"filter: " + filter) + ";") + fxTr(k, "filter")) + "\">") + inner) + "</span>"
-        fxWrap = _cb8wyl_142
-        def _cb8wyl_143(a, k, line, fname, example):
-            c = a[0] if a.length else (k.content if (k.content != undefined) else None)
-            if (c is null) or (c == undefined):
-                fail(line, ((fname + " needs the content first (text with Keydown, or a btn, textbox...), like ") + example) + "!")
-            if ((typeof(c)) == "function") or (c instanceof BitFn):
+            return " transition: " + ("none" if t == 0 else prop + " " + t + "s ease") + ";"
+        def fxWrap(inner, filter, k):
+            return "<span class=\"bl-fx\" style=\"filter: " + filter + ";" + fxTr(k, "filter") + "\">" + inner + "</span>"
+        def fxContent(a, k, line, fname, example):
+            c = a[0] if a.length else (k.content if k.content != undefined else None)
+            if c is null or c == undefined:
+                fail(line, fname + " needs the content first (text with Keydown, or a btn, textbox...), like " + example + "!")
+            if typeof(c) == "function" or c instanceof BitFn:
                 fail(line, fname + " wraps text or an element: put the btn(...) or the text inside it!")
             return show0(c)
-        fxContent = _cb8wyl_143
-        def _cb8wyl_144(name):
+        def each_name(name):
             fx = FX[name]
-            def _cb8wyl_145(a, k, line):
+            def def_fn_a_31(a, k, line):
                 fname = "effect_" + name
-                inner = fxContent(a, k, line, fname, ((fname + "(\"Text\", ") + fx.def) + ")")
-                raw = a[1] if (a.length > 1) else (k.amount if (k.amount != undefined) else fx.def)
-                if ((typeof(raw)) != "number") or (not isFinite(raw)):
-                    fail(line, ((fname + " needs a number after the content (") + fx.what) + ")!")
+                inner = fxContent(a, k, line, fname, fname + "(\"Text\", " + fx.def + ")")
+                raw = a[1] if a.length > 1 else (k.amount if k.amount != undefined else fx.def)
+                if typeof(raw) != "number" or not isFinite(raw):
+                    fail(line, fname + " needs a number after the content (" + fx.what + ")!")
                 v = Math.max(fx.min, Math.min(fx.max, raw))
-                return fxWrap(inner, (((fx.css + "(") + v) + (fx.unit or "")) + ")", k)
-            def_("effect_" + name, _cb8wyl_145)
-        Object.keys(FX).forEach(_cb8wyl_144)
+                return fxWrap(inner, fx.css + "(" + v + (fx.unit or "") + ")", k)
+            def_("effect_" + name, def_fn_a_31)
+        Object.keys(FX).forEach(each_name)
         # effect_size(content, scale, transition): bigger (2) or smaller (0.5) than normal, growing smoothly; it does not push the words around it.
         # Inside onhover it grows when the mouse arrives, like btn(go, "Play", onhover=effect_size("Play", 1.3))
-        def _cb8wyl_146(a, k, line):
+        def def_fn_a_32(a, k, line):
             inner = fxContent(a, k, line, "effect_size", "effect_size(\"Text\", 1.5)")
-            raw = a[1] if (a.length > 1) else (k.scale if (k.scale != undefined) else (k.amount if (k.amount != undefined) else 1.5))
-            if ((typeof(raw)) != "number") or (not isFinite(raw)):
+            raw = a[1] if a.length > 1 else (k.scale if k.scale != undefined else (k.amount if k.amount != undefined else 1.5))
+            if typeof(raw) != "number" or not isFinite(raw):
                 fail(line, "effect_size needs a number after the content (1 is normal, 2 is twice as big, 0.5 is half)!")
             v = Math.max(0.1, Math.min(8, raw))
-            t = a[2] if (a.length > 2) else k.transition
-            return ((((("<span class=\"bl-fx bl-fx-size\" style=\"--bl-sz: " + v) + ";") + fxTr({"transition": t}, "transform")) + "\">") + inner) + "</span>"
-        def_("effect_size", _cb8wyl_146)
+            t = a[2] if a.length > 2 else k.transition
+            return "<span class=\"bl-fx bl-fx-size\" style=\"--bl-sz: " + v + ";" + fxTr({"transition": t}, "transform") + "\">" + inner + "</span>"
+        def_("effect_size", def_fn_a_32)
         # effect_shadow(content, x, y, blur, color): a soft shadow that follows the shape of the text or element
-        def _cb8wyl_147(a, k, line):
+        def def_fn_a_33(a, k, line):
             inner = fxContent(a, k, line, "effect_shadow", "effect_shadow(\"Text\", 2, 2, 4, \"rgba(0,0,0,0.5)\")")
-            def _cb8wyl_148(i, key, d):
-                v = a[i] if (a.length > i) else (k[key] if (k[key] != undefined) else d)
-                if ((typeof(v)) != "number") or (not isFinite(v)):
+            def n(i, key, d):
+                v = a[i] if a.length > i else (k[key] if k[key] != undefined else d)
+                if typeof(v) != "number" or not isFinite(v):
                     fail(line, "effect_shadow needs numbers for the x, y and blur!")
                 return Math.max(-100, Math.min(100, v))
-            n = _cb8wyl_148
-            color = String(a[4] if (a.length > 4) else (k.color if (k.color != undefined) else "rgba(0,0,0,0.5)"))
-            if not regex("^[#a-zA-Z0-9(),.% -]{1,40}$", "").test(color):
+            color = String(a[4] if a.length > 4 else (k.color if k.color != undefined else "rgba(0,0,0,0.5)"))
+            if not regex(r"^[#a-zA-Z0-9(),.% -]{1,40}$", "").test(color):
                 fail(line, "effect_shadow needs a color like \"red\", \"#336699\" or \"rgba(0,0,0,0.5)\"!")
-            return fxWrap(inner, ((((((("drop-shadow(" + n(1, "x", 2)) + "px ") + n(2, "y", 2)) + "px ") + Math.max(0, n(3, "blur", 4))) + "px ") + color) + ")", k)
-        def_("effect_shadow", _cb8wyl_147)
+            return fxWrap(inner, "drop-shadow(" + n(1, "x", 2) + "px " + n(2, "y", 2) + "px " + Math.max(0, n(3, "blur", 4)) + "px " + color + ")", k)
+        def_("effect_shadow", def_fn_a_33)
         # effect_tint(content, color, amount): the content takes on a color (its light and dark parts stay, like a colored glass over it);
         # amount 0 is the original, 1 (the default) is fully tinted. The color is a name ("red", "slate"), a number (1 red ... 13 slate like annotate),
         # "#336699" or "rgb(51, 102, 153)". A tiny SVG color filter does it, built right inside the text.
         TINTS = {"red": "#ff2222", "orange": "#ff7f22", "gold": "#ffb300", "yellow": "#ffd122", "lime": "#9be000", "green": "#04db00", "turquoise": "#00d6a8", "teal": "#00a8a8", "cyan": "#00cedb", "blue": "#2277ff", "purple": "#9b30ff", "pink": "#ff2fa8", "slate": "#7f8ea3", "white": "#ffffff", "black": "#000000", "gray": "#888888", "grey": "#888888", "silver": "#c0c0c0", "brown": "#8b5a2b", "navy": "#10246b", "magenta": "#ff00ff", "violet": "#8a2be2", "indigo": "#4b0082", "maroon": "#800000", "olive": "#808000", "salmon": "#fa8072", "coral": "#ff7f50", "sky": "#38bdf8", "mint": "#7dffc4", "peach": "#ffb88c", "lavender": "#b9a5ff"}
-        def _cb8wyl_149(v, line):
-            s = (AN_COLORS[Math.round(v) - 1] or "") if ((typeof(v)) == "number") else String(v).trim().toLowerCase()
+        def tintRGB(v, line):
+            s = AN_COLORS[Math.round(v) - 1] or "" if typeof(v) == "number" else String(v).trim().toLowerCase()
             if TINTS[s]:
                 s = TINTS[s]
-            m = regex("^#([0-9a-f]{3}|[0-9a-f]{6})$", "").exec(s)
+            m = regex(r"^#([0-9a-f]{3}|[0-9a-f]{6})$", "").exec(s)
             if m:
-                const h = m[1].replace(regex(".", "g"), "$&$&") if (m[1].length == 3) else m[1]
+                const h = m[1].replace(regex(r".", "g"), "$&$&") if m[1].length == 3 else m[1]
                 return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]
-            m = regex("^rgb\\(\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*\\)$", "").exec(s)
+            m = regex(r"^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$", "").exec(s)
             if m:
                 return [Math.min(255, +m[1]), Math.min(255, +m[2]), Math.min(255, +m[3])]
             fail(line, "effect_tint needs a color like \"red\", \"slate\", 4 (a number 1 to 13), \"#336699\" or \"rgb(51, 102, 153)\"!")
-        tintRGB = _cb8wyl_149
-        def _cb8wyl_150(a, k, line):
+        def def_fn_a_34(a, k, line):
             inner = fxContent(a, k, line, "effect_tint", "effect_tint(\"Text\", \"red\")")
-            col = a[1] if (a.length > 1) else (k.color if (k.color != undefined) else None)
+            col = a[1] if a.length > 1 else (k.color if k.color != undefined else None)
             if col is null:
                 fail(line, "effect_tint needs a color after the content, like effect_tint(\"Text\", \"red\")!")
             rgb = tintRGB(col, line)
-            amt = a[2] if (a.length > 2) else (k.amount if (k.amount != undefined) else 1)
-            if ((typeof(amt)) != "number") or (not isFinite(amt)):
+            amt = a[2] if a.length > 2 else (k.amount if k.amount != undefined else 1)
+            if typeof(amt) != "number" or not isFinite(amt):
                 fail(line, "effect_tint needs a number from 0 to 1 for the amount!")
             amt = Math.max(0, Math.min(1, amt))
             # the color at full brightness (its strongest channel is 1), so a white part of the content becomes exactly that color
             mx = Math.max(rgb[0], rgb[1], rgb[2], 1)
-            def _cb8wyl_151(c):
+            def map_c(c):
                 return c / mx
-            t = rgb.map(_cb8wyl_151)
-            def _cb8wyl_152(n):
+            t = rgb.map(map_c)
+            def f(n):
                 return (Math.round(n * 10000) / 10000).toString()
-            f = _cb8wyl_152
-            def _cb8wyl_153(c, i):
+            def row(c, i):
                 const L = [0.2126, 0.7152, 0.0722]
-                def _cb8wyl_154(j):
-                    return f(((1 - amt) if (i == j) else 0) + ((amt * t[i]) * L[j]))
-                return [0, 1, 2].map(_cb8wyl_154).join(" ") + " 0 0"
-            row = _cb8wyl_153
-            def _cb8wyl_155(c):
+                def map_j(j):
+                    return f((1 - amt if i == j else 0) + amt * t[i] * L[j])
+                return [0, 1, 2].map(map_j).join(" ") + " 0 0"
+            def map_c_2(c):
                 return ("0" + c.toString(16)).slice(-2)
-            id = (("bl-tint-" + rgb.map(_cb8wyl_155).join("")) + "-") + Math.round(amt * 100)
-            defs = ((((((("<svg class=\"bl-fx-defs\" width=\"0\" height=\"0\" aria-hidden=\"true\" focusable=\"false\" style=\"position:absolute\"><filter id=\"" + id) + "\" color-interpolation-filters=\"sRGB\"><feColorMatrix type=\"matrix\" values=\"") + row(0, 0)) + " ") + row(1, 1)) + " ") + row(2, 2)) + " 0 0 0 1 0\"/></filter></svg>"
-            return (((((("<span class=\"bl-fx\" style=\"filter: url(#" + id) + ");") + fxTr(k, "filter")) + "\">") + defs) + inner) + "</span>"
-        def_("effect_tint", _cb8wyl_150)
+            id = "bl-tint-" + rgb.map(map_c_2).join("") + "-" + Math.round(amt * 100)
+            defs = "<svg class=\"bl-fx-defs\" width=\"0\" height=\"0\" aria-hidden=\"true\" focusable=\"false\" style=\"position:absolute\"><filter id=\"" + id + "\" color-interpolation-filters=\"sRGB\"><feColorMatrix type=\"matrix\" values=\"" + row(0, 0) + " " + row(1, 1) + " " + row(2, 2) + " 0 0 0 1 0\"/></filter></svg>"
+            return "<span class=\"bl-fx\" style=\"filter: url(#" + id + ");" + fxTr(k, "filter") + "\">" + defs + inner + "</span>"
+        def_("effect_tint", def_fn_a_34)
         # effect(content, "saturate(0.5) blur(1px)"): several of the effects at once, written as a CSS filter (only the filter functions below)
-        def _cb8wyl_156(a, k, line):
+        def def_fn_a_35(a, k, line):
             inner = fxContent(a, k, line, "effect", "effect(\"Text\", \"saturate(0.5) blur(1px)\")")
-            css = String(a[1] if (a.length > 1) else (k.filter if (k.filter != undefined) else "")).trim()
-            if ((not css) or (not regex("^(\\s*(blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia|drop-shadow)\\(\\s*[#a-zA-Z0-9., %-]*(\\(\\s*[0-9., %-]*\\)\\s*)?[#a-zA-Z0-9., %-]*\\)\\s*)+$", "i").test(css))) or regex("url|expression", "i").test(css):
+            css = String(a[1] if a.length > 1 else (k.filter if k.filter != undefined else "")).trim()
+            if not css or not regex(r"^(\s*(blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia|drop-shadow)\(\s*[#a-zA-Z0-9., %-]*(\(\s*[0-9., %-]*\)\s*)?[#a-zA-Z0-9., %-]*\)\s*)+$", "i").test(css) or regex(r"url|expression", "i").test(css):
                 fail(line, "effect needs a filter like \"saturate(0.5) blur(1px)\": blur, brightness, contrast, grayscale, hue-rotate, invert, opacity, saturate, sepia or drop-shadow!")
-            return fxWrap(inner, css.replace(regex("\"", "g"), ""), k)
-        def_("effect", _cb8wyl_156)
+            return fxWrap(inner, css.replace(regex(r'"', "g"), ""), k)
+        def_("effect", def_fn_a_35)
         # ---- input ----
         # the old screen (canvas) is gone: programs only change the document
-        def _cb8wyl_157(n):
-            def _cb8wyl_158(a2, k2, line):
+        def each_n_4(n):
+            def def_fn_a2_3(a2, k2, line):
                 fail(line, n + "() is gone: programs only change the document now. Use renderRT, btn and print instead!")
-            def_(n, _cb8wyl_158)
-        ["size", "width", "height", "clear", "rect", "circle", "line", "text", "mouse_x", "mouse_y", "mouse_down"].forEach(_cb8wyl_157)
-        def _cb8wyl_159(a):
-            return not (not (host.keys and host.keys[String(a[0]).toLowerCase()]))
-        def_("key", _cb8wyl_159)
-        def _cb8wyl_160():
+            def_(n, def_fn_a2_3)
+        ["size", "width", "height", "clear", "rect", "circle", "line", "text", "mouse_x", "mouse_y", "mouse_down"].forEach(each_n_4)
+        def def_fn_a_36(a):
+            return not not (host.keys and host.keys[String(a[0]).toLowerCase()])
+        def_("key", def_fn_a_36)
+        def def_fn_3():
             return host.mouse.x if host.mouse else 0
-        def_("mouse_x", _cb8wyl_160)
-        def _cb8wyl_161():
+        def_("mouse_x", def_fn_3)
+        def def_fn_4():
             return host.mouse.y if host.mouse else 0
-        def_("mouse_y", _cb8wyl_161)
-        def _cb8wyl_162():
-            return not (not (host.mouse and host.mouse.down))
-        def_("mouse_down", _cb8wyl_162)
-        def _cb8wyl_163(a, k):
+        def_("mouse_y", def_fn_4)
+        def def_fn_5():
+            return not not (host.mouse and host.mouse.down)
+        def_("mouse_down", def_fn_5)
+        def def_fn_a_37(a, k):
             if host.beep:
-                host.beep(a[0] if a.length else (k.freq or 440), a[1] if (a.length > 1) else (k.ms or 100))
+                host.beep(a[0] if a.length else k.freq or 440, a[1] if a.length > 1 else k.ms or 100)
             return None
-        def_("beep", _cb8wyl_163)
-        def _cb8wyl_164(a, k, line):
+        def_("beep", def_fn_a_37)
+        def def_fn_a_38(a, k, line):
             fail(line, "remvar needs the name of a var temp variable, like remvar(score)!")
-        def_("remvar", _cb8wyl_164)
-        def _cb8wyl_165(a, k, line):
+        def_("remvar", def_fn_a_38)
+        def def_fn_a_39(a, k, line):
             fail(line, "lam needs statements inside, separated by \";\", like lam(renderRT(\"hi\"); btn(stop, \"Exit\"))!")
-        def_("lam", _cb8wyl_165)
+        def_("lam", def_fn_a_39)
         # ---- saved data (the browser's localStorage, one private shelf per program; shared=true uses a shelf all programs share) ----
-        def _cb8wyl_166(v, line, d):
+        def plain(v, line, d):
             if d > 8:
                 fail(line, "That is nested too deeply to save!")
-            if (((v is null) or ((typeof(v)) == "number")) or ((typeof(v)) == "string")) or ((typeof(v)) == "boolean"):
+            if v is null or typeof(v) == "number" or typeof(v) == "string" or typeof(v) == "boolean":
                 return v
             if v instanceof BitVec:
                 return {"$vec": v.a.slice()}
             if v instanceof BitMat:
-                def _cb8wyl_167(r):
+                def map_r_9(r):
                     return r.slice()
-                return {"$mat": v.r.map(_cb8wyl_167)}
+                return {"$mat": v.r.map(map_r_9)}
             if Array.isArray(v):
-                def _cb8wyl_168(x):
+                def map_x_10(x):
                     return plain(x, line, (d or 0) + 1)
-                return v.map(_cb8wyl_168)
-            if (v and ((typeof(v)) == "object")) and (not (v instanceof BitFn)):
+                return v.map(map_x_10)
+            if v and typeof(v) == "object" and not v instanceof BitFn:
                 const o = {}
-                def _cb8wyl_169(kk):
+                def each_kk(kk):
                     o[kk] = plain(v[kk], line, (d or 0) + 1)
-                Object.keys(v).forEach(_cb8wyl_169)
+                Object.keys(v).forEach(each_kk)
                 return o
             fail(line, "Functions cannot be saved, only numbers, text, true/false, lists and maps!")
-        plain = _cb8wyl_166
-        def _cb8wyl_170(key, k, line):
-            kk = String("" if (key == undefined) else key)
-            if (not kk) or (kk.length > 100):
+        def lsKey(key, k, line):
+            kk = String("" if key == undefined else key)
+            if not kk or kk.length > 100:
                 fail(line, "A storage key needs 1 to 100 characters!")
-            return ("bitlang_ls:shared:" if k.shared else (host.lsPrefix or "bitlang_ls:x:")) + kk
-        lsKey = _cb8wyl_170
-        def _cb8wyl_171(a, k, line):
-            json = JSON.stringify(plain(a[1] if (a.length > 1) else k.value, line, 0))
-            if (json == undefined) or (json.length > 200000):
+            return ("bitlang_ls:shared:" if k.shared else host.lsPrefix or "bitlang_ls:x:") + kk
+        def def_fn_a_40(a, k, line):
+            json = JSON.stringify(plain(a[1] if a.length > 1 else k.value, line, 0))
+            if json == undefined or json.length > 200000:
                 fail(line, "That is too big to save!")
             try:
                 localStorage.setItem(lsKey(a[0], k, line), json)
@@ -2031,28 +2080,28 @@ def _cb8wyl_1():
                 if e instanceof BitError:
                     raise e
                 fail(line, "Could not save (the browser storage is full or blocked)!")
-            return a[1] if (a.length > 1) else None
-        def_("ls_set", _cb8wyl_171)
-        def _cb8wyl_172(a, k, line):
-            dflt = a[1] if (a.length > 1) else (k.default if (k.default != undefined) else None)
+            return a[1] if a.length > 1 else None
+        def_("ls_set", def_fn_a_40)
+        def def_fn_a_41(a, k, line):
+            dflt = a[1] if a.length > 1 else (k.default if k.default != undefined else None)
             try:
                 const t = localStorage.getItem(lsKey(a[0], k, line))
-                return dflt if (t is null) else revive(JSON.parse(t))
+                return dflt if t is null else revive(JSON.parse(t))
             except Exception as e:
                 if e instanceof BitError:
                     raise e
                 return dflt
-        def_("ls_get", _cb8wyl_172)
-        def _cb8wyl_173(a, k, line):
+        def_("ls_get", def_fn_a_41)
+        def def_fn_a_42(a, k, line):
             try:
                 localStorage.removeItem(lsKey(a[0], k, line))
             except Exception as e:
                 if e instanceof BitError:
                     raise e
             return None
-        def_("ls_remove", _cb8wyl_173)
-        def _cb8wyl_174(a, k):
-            pre = "bitlang_ls:shared:" if k.shared else (host.lsPrefix or "bitlang_ls:x:")
+        def_("ls_remove", def_fn_a_42)
+        def def_fn_a_43(a, k):
+            pre = "bitlang_ls:shared:" if k.shared else host.lsPrefix or "bitlang_ls:x:"
             out = []
             try:
                 cfor let i = 0; i < localStorage.length; i += 1:
@@ -2062,305 +2111,299 @@ def _cb8wyl_1():
             except Exception as e:
                 pass
             return out.sort()
-        def_("ls_keys", _cb8wyl_174)
-        def _cb8wyl_175(a, k):
-            pre = "bitlang_ls:shared:" if k.shared else (host.lsPrefix or "bitlang_ls:x:")
+        def_("ls_keys", def_fn_a_43)
+        def def_fn_a_44(a, k):
+            pre = "bitlang_ls:shared:" if k.shared else host.lsPrefix or "bitlang_ls:x:"
             try:
                 const del_ = []
                 cfor let i = 0; i < localStorage.length; i += 1:
                     const n = localStorage.key(i)
                     if n.indexOf(pre) == 0:
                         del_.push(n)
-                def _cb8wyl_176(n):
+                def each_n_5(n):
                     localStorage.removeItem(n)
-                del_.forEach(_cb8wyl_176)
+                del_.forEach(each_n_5)
             except Exception as e:
                 pass
             return None
-        def_("ls_clear", _cb8wyl_175)
-        def _cb8wyl_177(a, k, line):
+        def_("ls_clear", def_fn_a_44)
+        def def_fn_a_45(a, k, line):
             return JSON.stringify(plain(a[0], line, 0), None, 2 if k.pretty else 0)
-        def_("to_json", _cb8wyl_177)
-        def _cb8wyl_178(a, k, line):
+        def_("to_json", def_fn_a_45)
+        def def_fn_a_46(a, k, line):
             try:
                 return JSON.parse(String(a[0]))
             except Exception as e:
-                return a[1] if (a.length > 1) else (k.default if (k.default != undefined) else None)
-        def_("from_json", _cb8wyl_178)
+                return a[1] if a.length > 1 else (k.default if k.default != undefined else None)
+        def_("from_json", def_fn_a_46)
         # ---- files: export_file(name, text) saves a file; import_file(fn) lets the person pick one and calls fn(name, text) ----
-        def _cb8wyl_179(a, k, line):
-            name = String(a[0] if a.length else (k.name or "file.txt")).replace(regex("[\\\\\\/:*?\"<>|\\u0000-\\u001f]", "g"), "_").slice(0, 100) or "file.txt"
-            text = show0(a[1] if (a.length > 1) else (k.content if (k.content != undefined) else ""))
+        def def_fn_a_47(a, k, line):
+            name = String(a[0] if a.length else k.name or "file.txt").replace(regex(r'[\\\/:*?"<>|\u0000-\u001f]', "g"), "_").slice(0, 100) or "file.txt"
+            text = show0(a[1] if a.length > 1 else (k.content if k.content != undefined else ""))
             if text.length > 5000000:
                 fail(line, "That file is too big to export!")
             if host.exportFile:
                 host.exportFile(name, text)
             return None
-        def_("export_file", _cb8wyl_179)
-        def _cb8wyl_180(a, k, line):
+        def_("export_file", def_fn_a_47)
+        def def_fn_a_48(a, k, line):
             cb = a[0] if a.length else k.fn
-            if not (((typeof(cb)) == "function") or (cb instanceof BitFn)):
+            if not (typeof(cb) == "function" or cb instanceof BitFn):
                 fail(line, "import_file needs a function first: it receives the file name and its text, like fn got(name, text)!")
             if host.importFile:
-                host.importFile(cb, String(k.accept if (k.accept != undefined) else (a[1] if (a[1] != undefined) else ".txt,.csv,.json,.md,.log,text/*")))
+                host.importFile(cb, String(k.accept if k.accept != undefined else (a[1] if a[1] != undefined else ".txt,.csv,.json,.md,.log,text/*")))
             return None
-        def_("import_file", _cb8wyl_180)
+        def_("import_file", def_fn_a_48)
         # ---- regex: patterns work like JavaScript's (flags: i = ignore case, m, s, g in regex_all/replace is automatic) ----
-        def _cb8wyl_181(pat, flags, line, extra):
+        def rx(pat, flags, line, extra):
             ps = String(pat)
             if ps.length > 500:
                 fail(line, "That pattern is too long (500 characters at most)!")
-            fl = String("" if ((flags == undefined) or (flags is null)) else flags).replace(regex("[^imsu]", "g"), "")
-            fl = fl.replace(regex("(.)(?=.*\\1)", "g"), "")
-            if extra and (fl.indexOf(extra) == (-1)):
+            fl = String("" if flags == undefined or flags is null else flags).replace(regex(r"[^imsu]", "g"), "")
+            fl = fl.replace(regex(r"(.)(?=.*\1)", "g"), "")
+            if extra and fl.indexOf(extra) == -1:
                 fl += extra
             try:
                 return new RegExp(ps, fl)
             except Exception as e:
-                fail(line, ("That pattern is not valid: " + String(e.message or e).replace(regex("^Invalid regular expression: ", ""), "")) + "!")
-        rx = _cb8wyl_181
-        def _cb8wyl_182(t, line):
+                fail(line, "That pattern is not valid: " + String(e.message or e).replace(regex(r"^Invalid regular expression: ", ""), "") + "!")
+        def rtext(t, line):
             x = show0(t)
             if x.length > 200000:
                 fail(line, "That text is too long for a regex (200000 characters at most)!")
             return x
-        rtext = _cb8wyl_182
-        def _cb8wyl_183(m):
-            def _cb8wyl_184(g):
-                return None if (g == undefined) else g
-            o = {"text": m[0], "index": m.index, "groups": m.slice(1).map(_cb8wyl_184)}
+        def mapOf(m):
+            def map_g(g):
+                return None if g == undefined else g
+            o = {"text": m[0], "index": m.index, "groups": m.slice(1).map(map_g)}
             if m.groups:
                 o.named = {}
-                def _cb8wyl_185(n):
-                    o.named[n] = None if (m.groups[n] == undefined) else m.groups[n]
-                Object.keys(m.groups).forEach(_cb8wyl_185)
+                def each_n_6(n):
+                    o.named[n] = None if m.groups[n] == undefined else m.groups[n]
+                Object.keys(m.groups).forEach(each_n_6)
             return o
-        mapOf = _cb8wyl_183
-        def _cb8wyl_186(a, k, line):
-            return rx(a[0], k.flags if (k.flags != undefined) else a[2], line).test(rtext(a[1], line))
-        def_("regex_test", _cb8wyl_186)
-        def _cb8wyl_187(a, k, line):
-            m = rx(a[0], k.flags if (k.flags != undefined) else a[2], line).exec(rtext(a[1], line))
+        def def_fn_a_49(a, k, line):
+            return rx(a[0], k.flags if k.flags != undefined else a[2], line).test(rtext(a[1], line))
+        def_("regex_test", def_fn_a_49)
+        def def_fn_a_50(a, k, line):
+            m = rx(a[0], k.flags if k.flags != undefined else a[2], line).exec(rtext(a[1], line))
             return mapOf(m) if m else None
-        def_("regex_match", _cb8wyl_187)
-        def _cb8wyl_188(a, k, line):
-            r = rx(a[0], k.flags if (k.flags != undefined) else a[2], line, "g")
+        def_("regex_match", def_fn_a_50)
+        def def_fn_a_51(a, k, line):
+            r = rx(a[0], k.flags if k.flags != undefined else a[2], line, "g")
             t = rtext(a[1], line)
             out = []
             let m
             guard = 0
-            js(r"""while ((m = r.exec(t)) && guard++ < 20000) { out.push(k.full ? mapOf(m) : m[0]); if (m[0] === '') r.lastIndex++; }""")
+            while (m := r.exec(t)) and (guard++) < 20000:
+                out.push(mapOf(m) if k.full else m[0])
+                if m[0] == "":
+                    r.lastIndex += 1
             return out
-        def_("regex_all", _cb8wyl_188)
-        def _cb8wyl_189(a, k, line):
-            return rtext(a[1], line).replace(rx(a[0], k.flags if (k.flags != undefined) else a[3], line, "g"), show0(a[2]))
-        def_("regex_replace", _cb8wyl_189)
-        def _cb8wyl_190(a, k, line):
-            return rtext(a[1], line).split(rx(a[0], k.flags if (k.flags != undefined) else a[2], line))
-        def_("regex_split", _cb8wyl_190)
+        def_("regex_all", def_fn_a_51)
+        def def_fn_a_52(a, k, line):
+            return rtext(a[1], line).replace(rx(a[0], k.flags if k.flags != undefined else a[3], line, "g"), show0(a[2]))
+        def_("regex_replace", def_fn_a_52)
+        def def_fn_a_53(a, k, line):
+            return rtext(a[1], line).split(rx(a[0], k.flags if k.flags != undefined else a[2], line))
+        def_("regex_split", def_fn_a_53)
         # ---- vectors and matrices:  <| 1, 2, 3 |>   and   [1 2; 3 4]  ----
-        def _cb8wyl_191(v, line, who):
+        def asVec(v, line, who):
             if v instanceof BitVec:
                 return numVec(v, line, who)
             if Array.isArray(v):
                 return numVec(new BitVec(v.slice()), line, who)
             fail(line, who + " needs a vector (like <| 1, 2 |>)!")
-        asVec = _cb8wyl_191
-        def _cb8wyl_192(v, line, who):
+        def asMat(v, line, who):
             if v instanceof BitMat:
                 return v
             fail(line, who + " needs a matrix (like [1 2; 3 4])!")
-        asMat = _cb8wyl_192
-        def _cb8wyl_193(a, k, line):
-            return new BitVec(anyValues(a[0].slice() if ((a.length == 1) and Array.isArray(a[0])) else a.slice(), line, "A vector"))
-        def_("vec", _cb8wyl_193)
-        def _cb8wyl_194(a, k, line):
-            rows = a[0] if ((a.length == 1) and Array.isArray(a[0])) else a
-            def _cb8wyl_195(r):
-                return numOnly((r.a if (r instanceof BitVec) else (r if Array.isArray(r) else [r])).slice(), line, "A matrix")
-            out = rows.map(_cb8wyl_195)
-            if (not out.length) or (not out[0].length):
+        def def_fn_a_54(a, k, line):
+            return new BitVec(anyValues(a[0].slice() if a.length == 1 and Array.isArray(a[0]) else a.slice(), line, "A vector"))
+        def_("vec", def_fn_a_54)
+        def def_fn_a_55(a, k, line):
+            rows = a[0] if a.length == 1 and Array.isArray(a[0]) else a
+            def map_r_10(r):
+                return numOnly((r.a if r instanceof BitVec else (r if Array.isArray(r) else [r])).slice(), line, "A matrix")
+            out = rows.map(map_r_10)
+            if not out.length or not out[0].length:
                 fail(line, "A matrix needs at least one number!")
-            def _cb8wyl_196(r):
+            def each_r_2(r):
                 if r.length != out[0].length:
                     fail(line, "Every row of a matrix needs the same number of values!")
-            out.forEach(_cb8wyl_196)
+            out.forEach(each_r_2)
             return new BitMat(out)
-        def_("mat", _cb8wyl_194)
-        def _cb8wyl_197(a, k, line):
+        def_("mat", def_fn_a_55)
+        def def_fn_a_56(a, k, line):
             x = asVec(a[0], line, "dot")
             y = asVec(a[1], line, "dot")
             if x.a.length != y.a.length:
                 fail(line, "dot needs two vectors of the same length!")
-            def _cb8wyl_198(t, v, i):
-                return t + (v * y.a[i])
-            return x.a.reduce(_cb8wyl_198, 0)
-        def_("dot", _cb8wyl_197)
-        def _cb8wyl_199(a, k, line):
+            def reduce_t(t, v, i):
+                return t + v * y.a[i]
+            return x.a.reduce(reduce_t, 0)
+        def_("dot", def_fn_a_56)
+        def def_fn_a_57(a, k, line):
             x = asVec(a[0], line, "cross")
             y = asVec(a[1], line, "cross")
-            if (x.a.length != 3) or (y.a.length != 3):
+            if x.a.length != 3 or y.a.length != 3:
                 fail(line, "cross needs two vectors with 3 numbers each!")
-            return new BitVec([(x.a[1] * y.a[2]) - (x.a[2] * y.a[1]), (x.a[2] * y.a[0]) - (x.a[0] * y.a[2]), (x.a[0] * y.a[1]) - (x.a[1] * y.a[0])])
-        def_("cross", _cb8wyl_199)
-        def _cb8wyl_200(a, k, line):
+            return new BitVec([x.a[1] * y.a[2] - x.a[2] * y.a[1], x.a[2] * y.a[0] - x.a[0] * y.a[2], x.a[0] * y.a[1] - x.a[1] * y.a[0]])
+        def_("cross", def_fn_a_57)
+        def def_fn_a_58(a, k, line):
             x = asVec(a[0], line, "norm")
-            def _cb8wyl_201(t, v):
-                return t + (v * v)
-            return Math.sqrt(x.a.reduce(_cb8wyl_201, 0))
-        def_("norm", _cb8wyl_200)
-        def _cb8wyl_202(a, k, line):
+            def reduce_t_2(t, v):
+                return t + v * v
+            return Math.sqrt(x.a.reduce(reduce_t_2, 0))
+        def_("norm", def_fn_a_58)
+        def def_fn_a_59(a, k, line):
             x = asVec(a[0], line, "normalize")
-            def _cb8wyl_203(t, v):
-                return t + (v * v)
-            n = Math.sqrt(x.a.reduce(_cb8wyl_203, 0))
+            def reduce_t_3(t, v):
+                return t + v * v
+            n = Math.sqrt(x.a.reduce(reduce_t_3, 0))
             if not n:
                 fail(line, "A vector of zeros cannot be normalized!")
-            def _cb8wyl_204(v):
+            def map_v(v):
                 return v / n
-            return new BitVec(x.a.map(_cb8wyl_204))
-        def_("normalize", _cb8wyl_202)
-        def _cb8wyl_205(a, k, line):
+            return new BitVec(x.a.map(map_v))
+        def_("normalize", def_fn_a_59)
+        def def_fn_a_60(a, k, line):
             return det(asMat(a[0], line, "det"), line)
-        def_("det", _cb8wyl_205)
-        def _cb8wyl_206(a, k, line):
+        def_("det", def_fn_a_60)
+        def def_fn_a_61(a, k, line):
             m = a[0]
             if m instanceof BitVec:
-                def _cb8wyl_207(x):
+                def map_x_11(x):
                     return [x]
-                return new BitMat(numVec(m, line, "transpose").a.map(_cb8wyl_207))
+                return new BitMat(numVec(m, line, "transpose").a.map(map_x_11))
             return transpose(asMat(m, line, "transpose"))
-        def_("transpose", _cb8wyl_206)
-        def _cb8wyl_208(a, k, line):
+        def_("transpose", def_fn_a_61)
+        def def_fn_a_62(a, k, line):
             return inverse(asMat(a[0], line, "inverse"), line)
-        def_("inverse", _cb8wyl_208)
-        def _cb8wyl_209(a, k, line):
+        def_("inverse", def_fn_a_62)
+        def def_fn_a_63(a, k, line):
             n = num(a[0], line, "identity")
-            if ((n < 1) or (n > 64)) or (n != Math.floor(n)):
+            if n < 1 or n > 64 or n != Math.floor(n):
                 fail(line, "identity needs a whole number from 1 to 64!")
             return identity(n)
-        def_("identity", _cb8wyl_209)
-        def _cb8wyl_210(a, k, line):
+        def_("identity", def_fn_a_63)
+        def def_fn_a_64(a, k, line):
             r = num(a[0], line, "zeros")
-            c = num(a[1], line, "zeros") if (a.length > 1) else None
-            if (((r < 1) or (r > 256)) or (r != Math.floor(r))) or ((c is not null) and (((c < 1) or (c > 256)) or (c != Math.floor(c)))):
+            c = num(a[1], line, "zeros") if a.length > 1 else None
+            if r < 1 or r > 256 or r != Math.floor(r) or c is not null and (c < 1 or c > 256 or c != Math.floor(c)):
                 fail(line, "zeros needs sizes from 1 to 256!")
             if c is null:
                 return new BitVec(new Array(r).fill(0))
-            def _cb8wyl_211():
+            def from_fn():
                 return new Array(c).fill(0)
-            return new BitMat(Array.from({"length": r}, _cb8wyl_211))
-        def_("zeros", _cb8wyl_210)
-        def _cb8wyl_212(a, k, line):
+            return new BitMat(Array.from({"length": r}, from_fn))
+        def_("zeros", def_fn_a_64)
+        def def_fn_a_65(a, k, line):
             m = asMat(a[0], line, "trace")
             t = 0
             cfor let i = 0; i < Math.min(m.r.length, m.r[0].length); i += 1:
                 t += m.r[i][i]
             return t
-        def_("trace", _cb8wyl_212)
-        def _cb8wyl_213(a, k, line):
+        def_("trace", def_fn_a_65)
+        def def_fn_a_66(a, k, line):
             return asMat(a[0], line, "rows").r.length
-        def_("rows", _cb8wyl_213)
-        def _cb8wyl_214(a, k, line):
+        def_("rows", def_fn_a_66)
+        def def_fn_a_67(a, k, line):
             return asMat(a[0], line, "cols").r[0].length
-        def_("cols", _cb8wyl_214)
-        def _cb8wyl_215(a, k, line):
+        def_("cols", def_fn_a_67)
+        def def_fn_a_68(a, k, line):
             v = a[0]
             if v instanceof BitVec:
                 return v.a.slice()
             if v instanceof BitMat:
-                def _cb8wyl_216(r):
+                def map_r_11(r):
                     return r.slice()
-                return v.r.map(_cb8wyl_216)
+                return v.r.map(map_r_11)
             fail(line, "to_list needs a vector or a matrix!")
-        def_("to_list", _cb8wyl_215)
+        def_("to_list", def_fn_a_68)
         # ---- libraries (use python / use sqlite / use lua) ----
-        def _cb8wyl_217(name, line):
+        def L(name, line):
             lib = host.libs and host.libs[name]
             if not lib:
-                fail(line, ((("Add \"use " + name) + "\" at the top of your program before using ") + {"python": "python()", "sqlite": "sql()", "lua": "lua()"}[name]) + "!")
+                fail(line, "Add \"use " + name + "\" at the top of your program before using " + {"python": "python()", "sqlite": "sql()", "lua": "lua()"}[name] + "!")
             return lib
-        L = _cb8wyl_217
-        def _cb8wyl_218(v):
-            if (v == undefined) or (v is null):
+        def fromJs(v):
+            if v == undefined or v is null:
                 return None
-            if (typeof(v)) == "bigint":
+            if typeof(v) == "bigint":
                 return Number(v)
-            if (((typeof(v)) == "number") or ((typeof(v)) == "string")) or ((typeof(v)) == "boolean"):
+            if typeof(v) == "number" or typeof(v) == "string" or typeof(v) == "boolean":
                 return v
             if v instanceof Set:
                 return Array.from(v).map(fromJs)
             if v instanceof Map:
                 const o = {}
-                def _cb8wyl_219(x, kk):
+                def each_x_4(x, kk):
                     o[String(kk)] = fromJs(x)
-                v.forEach(_cb8wyl_219)
+                v.forEach(each_x_4)
                 return o
-            if Array.isArray(v) or (((typeof(ArrayBuffer)) != "undefined") and ArrayBuffer.isView(v)):
+            if Array.isArray(v) or typeof(ArrayBuffer) != "undefined" and ArrayBuffer.isView(v):
                 return Array.from(v).map(fromJs)
-            if (typeof(v)) == "object":
+            if typeof(v) == "object":
                 const o = {}
-                def _cb8wyl_220(kk):
+                def each_kk_2(kk):
                     o[kk] = fromJs(v[kk])
-                Object.keys(v).forEach(_cb8wyl_220)
+                Object.keys(v).forEach(each_kk_2)
                 return o
             return String(v)
-        fromJs = _cb8wyl_218
-        def _cb8wyl_221(v):
+        def toJs(v):
             if v instanceof BitVec:
                 return v.a.slice()
             if v instanceof BitMat:
-                def _cb8wyl_222(r):
+                def map_r_12(r):
                     return r.slice()
-                return v.r.map(_cb8wyl_222)
+                return v.r.map(map_r_12)
             if Array.isArray(v):
                 return v.map(toJs)
-            if (v instanceof BitFn) or ((typeof(v)) == "function"):
+            if v instanceof BitFn or typeof(v) == "function":
                 return None
-            if v and ((typeof(v)) == "object"):
+            if v and typeof(v) == "object":
                 const o = {}
-                def _cb8wyl_223(kk):
+                def each_kk_3(kk):
                     o[kk] = toJs(v[kk])
-                Object.keys(v).forEach(_cb8wyl_223)
+                Object.keys(v).forEach(each_kk_3)
                 return o
             return v
-        toJs = _cb8wyl_221
-        def _cb8wyl_224(k, skip):
+        def kwVars(k, skip):
             o = {}
-            def _cb8wyl_225(n):
-                if (skip.indexOf(n) < 0) and regex("^[A-Za-z_]\\w*$", "").test(n):
+            def each_n_7(n):
+                if skip.indexOf(n) < 0 and regex(r"^[A-Za-z_]\w*$", "").test(n):
                     o[n] = toJs(k[n])
-            Object.keys(k).forEach(_cb8wyl_225)
+            Object.keys(k).forEach(each_n_7)
             return o
-        kwVars = _cb8wyl_224
         # python(code, name=value, ...): runs Python (Pyodide) and gives back the last expression's value
-        def _cb8wyl_226(a, k, line):
+        def def_fn_a_69(a, k, line):
             lib = L("python", line)
             py = lib.py
             raw = a[0] if a.length else k.code
             # python(print("hi")) runs BitLang's print first and hands Python its result (null): the code has to be text in quotes
-            if (typeof(raw)) != "string":
-                fail(line, ("python() needs Python code as text in quotes, like python(\"print('Hello!')\"); it got " + show(raw)) + " instead!")
+            if typeof(raw) != "string":
+                fail(line, "python() needs Python code as text in quotes, like python(\"print('Hello!')\"); it got " + show(raw) + " instead!")
             code = raw
             if code.length > 100000:
                 fail(line, "That Python code is too long!")
             try:
                 const vars = kwVars(k, ["code"])
-                def _cb8wyl_227(n):
+                def each_n_8(n):
                     v = vars[n]
-                    lib.ns.set(n, py.toPy(v) if ((v is not null) and ((typeof(v)) == "object")) else v)
-                Object.keys(vars).forEach(_cb8wyl_227)
-                def _cb8wyl_228(t):
+                    lib.ns.set(n, py.toPy(v) if v is not null and typeof(v) == "object" else v)
+                Object.keys(vars).forEach(each_n_8)
+                def fn_t(t):
                     if host.print:
                         host.print(t)
-                py.setStdout({"batched": _cb8wyl_228})
-                def _cb8wyl_229(t):
+                py.setStdout({"batched": fn_t})
+                def fn_t_2(t):
                     if host.print:
                         host.print(t)
-                py.setStderr({"batched": _cb8wyl_229})
+                py.setStderr({"batched": fn_t_2})
                 const r = py.runPython(code, {"globals": lib.ns})
                 py.runPython("import sys\nsys.stdout.flush()\nsys.stderr.flush()")
-                if (r and ((typeof(r)) == "object")) and ((typeof(r.toJs)) == "function"):
+                if r and typeof(r) == "object" and typeof(r.toJs) == "function":
                     const js_ = r.toJs({"dict_converter": Object.fromEntries, "create_pyproxies": False})
                     if r.destroy:
                         r.destroy()
@@ -2369,43 +2412,42 @@ def _cb8wyl_1():
             except Exception as e:
                 if e instanceof BitError:
                     raise e
-                const lines = String((e and e.message) or e).trim().split("\n")
-                fail(line, ("Python: " + (lines[lines.length - 1] or "something went wrong")) + "!")
-        def_("python", _cb8wyl_226)
+                const lines = String(e and e.message or e).trim().split("\n")
+                fail(line, "Python: " + (lines[lines.length - 1] or "something went wrong") + "!")
+        def_("python", def_fn_a_69)
         # sql(query, params): runs SQLite; SELECT gives a list of maps, anything else gives how many rows changed
-        def _cb8wyl_230(a, k, line):
+        def def_fn_a_70(a, k, line):
             lib = L("sqlite", line)
             q = show0(a[0] if a.length else k.query)
-            params = a[1] if (a.length > 1) else (k.params if (k.params != undefined) else None)
+            params = a[1] if a.length > 1 else (k.params if k.params != undefined else None)
             try:
-                if (params is not null) and (params != undefined):
+                if params is not null and params != undefined:
                     const st = lib.db.prepare(q)
                     st.bind(toJs(params if Array.isArray(params) else [params]))
                     const rows = []
                     while st.step():
                         rows.push(fromJs(st.getAsObject()))
                     st.free()
-                    return rows if (rows.length or regex("^\\s*select", "i").test(q)) else lib.db.getRowsModified()
+                    return rows if rows.length or regex(r"^\s*select", "i").test(q) else lib.db.getRowsModified()
                 const res = lib.db.exec(q)
                 if not res.length:
                     return lib.db.getRowsModified()
                 const last = res[res.length - 1]
-                def _cb8wyl_231(vals):
+                def map_vals(vals):
                     o = {}
-                    def _cb8wyl_232(c, i):
+                    def each_c(c, i):
                         o[c] = fromJs(vals[i])
-                    last.columns.forEach(_cb8wyl_232)
+                    last.columns.forEach(each_c)
                     return o
-                return last.values.map(_cb8wyl_231)
+                return last.values.map(map_vals)
             except Exception as e:
                 if e instanceof BitError:
                     raise e
-                fail(line, ("SQLite: " + String((e and e.message) or e).replace(regex("^Error: ", ""), "")) + "!")
-        def_("sql", _cb8wyl_230)
-        def _cb8wyl_233(k):
-            return ("bitlang_sqldb:" + (host.lsPrefix.replace(regex("^bitlang_ls:", ""), "") if host.lsPrefix else "x:")) + String(k.name if (k.name != undefined) else "main")
-        dbKey = _cb8wyl_233
-        def _cb8wyl_234(a, k, line):
+                fail(line, "SQLite: " + String(e and e.message or e).replace(regex(r"^Error: ", ""), "") + "!")
+        def_("sql", def_fn_a_70)
+        def dbKey(k):
+            return "bitlang_sqldb:" + (host.lsPrefix.replace(regex(r"^bitlang_ls:", ""), "") if host.lsPrefix else "x:") + String(k.name if k.name != undefined else "main")
+        def def_fn_a_71(a, k, line):
             lib = L("sqlite", line)
             bytes = lib.db.export()
             if bytes.length > 3000000:
@@ -2418,8 +2460,8 @@ def _cb8wyl_1():
             except Exception as e:
                 fail(line, "Could not save the database (the browser storage is full or blocked)!")
             return None
-        def_("sql_save", _cb8wyl_234)
-        def _cb8wyl_235(a, k, line):
+        def_("sql_save", def_fn_a_71)
+        def def_fn_a_72(a, k, line):
             lib = L("sqlite", line)
             t = None
             try:
@@ -2438,9 +2480,9 @@ def _cb8wyl_1():
                 return True
             except Exception as e:
                 fail(line, "That saved database could not be opened!")
-        def_("sql_load", _cb8wyl_235)
+        def_("sql_load", def_fn_a_72)
         # lua(code, name=value, ...): runs Lua (Fengari) in its own sealed box and gives back the result
-        def _cb8wyl_236(a, k, line):
+        def def_fn_a_73(a, k, line):
             lib = L("lua", line)
             fg = lib.fg
             lua = fg.lua
@@ -2448,41 +2490,40 @@ def _cb8wyl_1():
             S = fg.to_luastring
             Ls = lib.L
             raw = a[0] if a.length else k.code
-            if (typeof(raw)) != "string":
-                fail(line, ("lua() needs Lua code as text in quotes, like lua(\"print('Hello!')\"); it got " + show(raw)) + " instead!")
+            if typeof(raw) != "string":
+                fail(line, "lua() needs Lua code as text in quotes, like lua(\"print('Hello!')\"); it got " + show(raw) + " instead!")
             if raw.length > 100000:
                 fail(line, "That Lua code is too long!")
-            def _cb8wyl_237(t):
+            def fn_t_3(t):
                 if host.print:
                     host.print(t)
-            lib.out = _cb8wyl_237
-            def _cb8wyl_238(v, d):
-                if ((v is null) or (v == undefined)) or (d > 20):
+            lib.out = fn_t_3
+            def pushLua(v, d):
+                if v is null or v == undefined or d > 20:
                     lua.lua_pushnil(Ls)
-                elif (typeof(v)) == "boolean":
+                elif typeof(v) == "boolean":
                     lua.lua_pushboolean(Ls, v)
-                elif (typeof(v)) == "number":
+                elif typeof(v) == "number":
                     lua.lua_pushnumber(Ls, v)
-                elif (typeof(v)) == "string":
+                elif typeof(v) == "string":
                     lua.lua_pushstring(Ls, S(v))
                 elif Array.isArray(v):
                     lua.lua_createtable(Ls, v.length, 0)
-                    def _cb8wyl_239(x, i):
+                    def each_x_5(x, i):
                         pushLua(x, d + 1)
                         lua.lua_rawseti(Ls, -2, i + 1)
-                    v.forEach(_cb8wyl_239)
-                elif (typeof(v)) == "object":
+                    v.forEach(each_x_5)
+                elif typeof(v) == "object":
                     lua.lua_createtable(Ls, 0, 0)
-                    def _cb8wyl_240(kk):
+                    def each_kk_4(kk):
                         pushLua(v[kk], d + 1)
                         lua.lua_setfield(Ls, -2, S(kk))
-                    Object.keys(v).forEach(_cb8wyl_240)
+                    Object.keys(v).forEach(each_kk_4)
                 else:
                     lua.lua_pushnil(Ls)
-            pushLua = _cb8wyl_238
-            def _cb8wyl_241(idx, d):
+            def readLua(idx, d):
                 t = lua.lua_type(Ls, idx)
-                if (t == lua.LUA_TNIL) or (t == lua.LUA_TNONE):
+                if t == lua.LUA_TNIL or t == lua.LUA_TNONE:
                     return None
                 if t == lua.LUA_TBOOLEAN:
                     return lua.lua_toboolean(Ls, idx)
@@ -2499,40 +2540,38 @@ def _cb8wyl_1():
                     lua.lua_pushnil(Ls)
                     while lua.lua_next(Ls, abs) != 0:
                         const kt = lua.lua_type(Ls, -2)
-                        keys.push(lua.lua_tonumber(Ls, -2) if (kt == lua.LUA_TNUMBER) else (lua.lua_tojsstring(Ls, -2) if (kt == lua.LUA_TSTRING) else None))
+                        keys.push(lua.lua_tonumber(Ls, -2) if kt == lua.LUA_TNUMBER else (lua.lua_tojsstring(Ls, -2) if kt == lua.LUA_TSTRING else None))
                         vals.push(readLua(-1, d + 1))
                         lua.lua_pop(Ls, 1)
                         if keys.length > 100000:
                             lua.lua_pop(Ls, 1)
                             break
                     # 1, 2, 3 ... with nothing else is a list; anything else is a map
-                    def _cb8wyl_242(kk):
-                        return ((((typeof(kk)) == "number") and (kk >= 1)) and (kk == Math.floor(kk))) and (kk <= keys.length)
-                    const isList = keys.every(_cb8wyl_242)
+                    def all_kk(kk):
+                        return typeof(kk) == "number" and kk >= 1 and kk == Math.floor(kk) and kk <= keys.length
+                    const isList = keys.every(all_kk)
                     if isList:
                         const arr = new Array(keys.length)
-                        def _cb8wyl_243(kk, i):
+                        def each_kk_5(kk, i):
                             arr[kk - 1] = vals[i]
-                        keys.forEach(_cb8wyl_243)
+                        keys.forEach(each_kk_5)
                         return arr
                     const o = {}
-                    def _cb8wyl_244(kk, i):
+                    def each_kk_6(kk, i):
                         if kk is not null:
                             o[String(kk)] = vals[i]
-                    keys.forEach(_cb8wyl_244)
+                    keys.forEach(each_kk_6)
                     return o
                 return "<lua value>"
-            readLua = _cb8wyl_241
-            def _cb8wyl_245(m):
-                return String(m or "something went wrong").replace(regex("^lua:(\\d+):\\s*", ""), "line $1: ")
-            clean = _cb8wyl_245
+            def clean(m):
+                return String(m or "something went wrong").replace(regex(r"^lua:(\d+):\s*", ""), "line $1: ")
             top = lua.lua_gettop(Ls)
             try:
                 const vars = kwVars(k, ["code"])
-                def _cb8wyl_246(n):
+                def each_n_9(n):
                     pushLua(vars[n], 0)
                     lua.lua_setglobal(Ls, S(n))
-                Object.keys(vars).forEach(_cb8wyl_246)
+                Object.keys(vars).forEach(each_n_9)
                 # like python(), a lone expression gives its value back: try "return <code>" first
                 let buf = S("return " + raw)
                 let st = la.luaL_loadbufferx(Ls, buf, buf.length, S("=lua"), None)
@@ -2543,18 +2582,19 @@ def _cb8wyl_1():
                 if st != lua.LUA_OK:
                     const msg = lua.lua_tojsstring(Ls, -1)
                     lua.lua_settop(Ls, top)
-                    fail(line, ("Lua: " + clean(msg)) + "!")
+                    fail(line, "Lua: " + clean(msg) + "!")
                 let ticks = 0
-                def _cb8wyl_247(L2):
-                    js(r"""if (++ticks > 3000) la.luaL_error(L2, S('this Lua code took too long (an endless loop?), so it was stopped'));""")
-                lua.lua_sethook(Ls, _cb8wyl_247, lua.LUA_MASKCOUNT, 1000)
+                def lua_sethook_fn_L2(L2):
+                    if (++ticks) > 3000:
+                        la.luaL_error(L2, S("this Lua code took too long (an endless loop?), so it was stopped"))
+                lua.lua_sethook(Ls, lua_sethook_fn_L2, lua.LUA_MASKCOUNT, 1000)
                 st = lua.lua_pcall(Ls, 0, lua.LUA_MULTRET, 0)
                 lua.lua_sethook(Ls, None, 0, 0)
                 if st != lua.LUA_OK:
                     const msg = lua.lua_tojsstring(Ls, -1)
                     lua.lua_settop(Ls, top)
-                    fail(line, ("Lua: " + clean(msg)) + "!")
-                const v = readLua(top + 1, 0) if (lua.lua_gettop(Ls) > top) else None
+                    fail(line, "Lua: " + clean(msg) + "!")
+                const v = readLua(top + 1, 0) if lua.lua_gettop(Ls) > top else None
                 lua.lua_settop(Ls, top)
                 return v
             except Exception as e:
@@ -2564,38 +2604,37 @@ def _cb8wyl_1():
                     pass
                 if e instanceof BitError:
                     raise e
-                fail(line, ("Lua: " + String((e and e.message) or e)) + "!")
-        def_("lua", _cb8wyl_236)
+                fail(line, "Lua: " + String(e and e.message or e) + "!")
+        def_("lua", def_fn_a_73)
         # ---- matchers: mat Name: ( "find" ~> "becomes" ... ) ----
-        def _cb8wyl_248(m, line, who):
-            if not (m instanceof BitMatcher):
+        def pairsOf(m, line, who):
+            if not m instanceof BitMatcher:
                 fail(line, who + " needs a matcher (made with: mat Name: ( \"find\" ~> \"becomes\" ))!")
             # keys and values are read now, so they always use the variables' current values
-            def _cb8wyl_249(pr):
+            def map_pr(pr):
                 return {"k": rt.evalE(pr.k, m.scope), "v": rt.evalE(pr.v, m.scope)}
-            return m.pairs.map(_cb8wyl_249)
-        pairsOf = _cb8wyl_248
-        def _cb8wyl_250(input, pairs):
+            return m.pairs.map(map_pr)
+        def matchOne(input, pairs):
             cfor let i = 0; i < pairs.length; i += 1:
                 if same(input, pairs[i].k):
                     return {"hit": True, "v": pairs[i].v}
-            if (typeof(input)) == "string":
+            if typeof(input) == "string":
                 # inside text: every key is found and swapped in ONE pass (left to right, longest key first),
                 # so a replacement is never matched again (no endless chains like a -> b -> a)
-                def _cb8wyl_251(pr):
-                    return ((typeof(pr.k)) == "string") and pr.k.length
-                def _cb8wyl_252(x, y):
+                def keep_pr(pr):
+                    return typeof(pr.k) == "string" and pr.k.length
+                def compare_x(x, y):
                     return y.k.length - x.k.length
-                const keys = pairs.filter(_cb8wyl_251).sort(_cb8wyl_252)
+                const keys = pairs.filter(keep_pr).sort(compare_x)
                 if not keys.length:
                     return {"hit": False, "v": input}
                 let out = ""
                 let i = 0
                 let hit = False
                 while i < input.length:
-                    def _cb8wyl_253(x):
+                    def find_x_3(x):
                         return input.startsWith(x.k, i)
-                    const pr = keys.find(_cb8wyl_253)
+                    const pr = keys.find(find_x_3)
                     if pr:
                         out += show0(pr.v)
                         i += pr.k.length
@@ -2605,48 +2644,46 @@ def _cb8wyl_1():
                         i += 1
                 return {"hit": hit, "v": out}
             return {"hit": False, "v": input}
-        matchOne = _cb8wyl_250
-        def _cb8wyl_254(a, k, line):
+        def def_fn_a_74(a, k, line):
             pairs = pairsOf(a[1], line, "mat_match")
             input = a[0]
             if Array.isArray(input):
-                def _cb8wyl_255(x):
+                def map_x_12(x):
                     return matchOne(x, pairs).v
-                return input.map(_cb8wyl_255)
+                return input.map(map_x_12)
             if input instanceof BitVec:
-                def _cb8wyl_256(x):
+                def map_x_13(x):
                     return matchOne(x, pairs).v
-                return new BitVec(input.a.map(_cb8wyl_256))
+                return new BitVec(input.a.map(map_x_13))
             return matchOne(input, pairs).v
-        def_("mat_match", _cb8wyl_254)
-        def _cb8wyl_257(a, k, line):
+        def_("mat_match", def_fn_a_74)
+        def def_fn_a_75(a, k, line):
             return matchOne(a[0], pairsOf(a[1], line, "mat_has")).hit
-        def_("mat_has", _cb8wyl_257)
-        def _cb8wyl_258(a, k, line):
-            def _cb8wyl_259(pr):
+        def_("mat_has", def_fn_a_75)
+        def def_fn_a_76(a, k, line):
+            def map_pr_2(pr):
                 return pr.k
-            return pairsOf(a[0], line, "mat_keys").map(_cb8wyl_259)
-        def_("mat_keys", _cb8wyl_258)
-        def _cb8wyl_260():
+            return pairsOf(a[0], line, "mat_keys").map(map_pr_2)
+        def_("mat_keys", def_fn_a_76)
+        def def_fn_6():
             rt.stopped = True
             return None
-        def_("stop", _cb8wyl_260)
-        def _cb8wyl_261(a, k, line):
+        def_("stop", def_fn_6)
+        def def_fn_a_77(a, k, line):
             fail(line, "wait() goes on a line of its own (like wait(2)), not inside a calculation or in onend!")
-        def_("wait", _cb8wyl_261)
+        def_("wait", def_fn_a_77)
         rt.waitFn = g.wait
     # ================= Playing a program in a block =================
-    def _cb8wyl_262(e):
-        return "space" if (e.key == " ") else String(e.key).toLowerCase()
-    KEYNAME = _cb8wyl_262
+    def KEYNAME(e):
+        return "space" if e.key == " " else String(e.key).toLowerCase()
     SAMPLE = "var best = 0\nvar temp target = 1\nvar temp tries = 0\n\nfn onstart():\n    renderRT(\"=Y=BitLang=Y= **Guess the number!** I picked 1 to 9. Press a number key!\", line=\"1\")\n    newGame()\n\nfn newGame():\n    target = randint(1, 9)\n    tries = 0\n    renderRT(\"Make a guess!\", line=\"3\")\n    renderRT(btn(newGame, \"#C#New game#\") + \"\", line=\"4\")\n    showBest()\n\nfn showBest():\n    if best == 0:\n        renderRT(\"Best: no wins yet\", line=\"5\")\n    else:\n        renderRT(\"Best: \" + best + \" tries\", line=\"5\")\n\nfn onkey(k):\n    if len(k) == 1 and contains(\"123456789\", k):\n        guess(num(k))\n\nfn guess(n):\n    tries += 1\n    if n == target:\n        beep(880, 80)\n        renderRT(\"=Y=Yes!=Y= It was \" + n + \" after \" + tries + \" tries!\", line=\"3\")\n        if best == 0 or tries < best:\n            best = tries\n        showBest()\n    elif n < target:\n        renderRT(\"**\" + n + \"** is too low!\", line=\"3\")\n    else:\n        renderRT(\"**\" + n + \"** is too high!\", line=\"3\")\n"
     PROG_STYLE_NOTE = "bl-prog"
     def esc(s):
-        def _cb8wyl_263(c):
+        def replace_c(c):
             return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]
-        return String("" if (s == None) else s).replace(regex("[&<>\"']", "g"), _cb8wyl_263)
+        return String("" if s == None else s).replace(regex("[&<>\"']", "g"), replace_c)
     def newId():
-        return ("bl" + Date.now().toString(36)) + Math.random().toString(36).slice(2, 7)
+        return "bl" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
     # Syntax colors (editor + guide)!
     HL_BUILTINS = "pow min max random randint clamp str num len range push pop remove join split upper lower contains keys time print renderRT hover effect_size skill btn remvar key beep stop floor ceil round abs sqrt sin cos tan atan2 PI inherit textbox counter beepbox annotate_highlight annotate_underline annotate_strikethrough annotate_box annotate_halo annotate_brackets annotate_spotlight annotate_accent annotate_bubble annotate_dusk annotate_prism annotate_complement annotate_ticket annotate_neon annotate_stamp annotate_tape annotate_checker annotate_halftone annotate_aurora annotate_mild annotate_wrap annotate_belt annotate_bucket annotate_torpedo annotate_bottle annotate_packet annotate_select annotate_capsule annotate_frost annotate_pixel annotate_flag annotate_gem lua mat_match mat_has mat_keys renderPT python sql sql_save sql_load lam vec mat dot cross norm normalize det transpose inverse identity zeros trace rows cols to_list ls_set ls_get ls_remove ls_keys ls_clear to_json from_json export_file import_file regex_test regex_match regex_all regex_replace regex_split effect effect_saturation effect_brightness effect_contrast effect_grayscale effect_sepia effect_invert effect_hue effect_blur effect_opacity effect_shadow effect_tint".split(" ")
     HL_EVENTS = ["onstart", "onkey", "onkeyup", "onend"]
@@ -2657,22 +2694,32 @@ def _cb8wyl_1():
         prevKw = ""
         let m
         HL_RE.lastIndex = 0
-        js(r"""while ((m = HL_RE.exec(code))) {
-            out += esc(code.slice(last, m.index));
-            last = m.index + m[0].length;
-            let c = '';
-            if (m[1]) c = 'c'; else if (m[3]) c = 'k'; /* the mouse operator "> and the matcher arrow ~> */ else if (m[2] || m[4]) c = 's'; else if (m[5]) c = 'n';
-            else {
-                const w = m[6];
-                if (KEYWORDS[w] || ((w === 'mat' || w === 'matc') && /^\s*(mat\s+\w+\s*:|matc\s+\w+\s*\[)/.test(code.slice(Math.max(0, code.lastIndexOf('\n', m.index) + 1)))) || (w === 'use' && /^\s*use\s+(python|sqlite|lua)\b/.test(code.slice(Math.max(0, code.lastIndexOf('\n', m.index) + 1))))) c = 'k';
-                else if (prevKw === 'fn') c = HL_EVENTS.indexOf(w) >= 0 ? 'e' : 'f';
-                else if (HL_EVENTS.indexOf(w) >= 0) c = 'e';
-                else if (HL_BUILTINS.indexOf(w) >= 0) c = 'b';
-                prevKw = w === 'fn' ? 'fn' : '';
-            }
-            if (!m[6]) prevKw = '';
-            out += c ? '<span class="bl-t-' + c + '">' + esc(m[0]) + '</span>' : esc(m[0]);
-        }""")
+        while (m := HL_RE.exec(code)):
+            out += esc(code.slice(last, m.index))
+            last = m.index + m[0].length
+            let c = ""
+            if m[1]:
+                c = "c"
+            elif m[3]:
+                c = "k"
+            elif m[2] or m[4]:
+                c = "s"
+            elif m[5]:
+                c = "n"
+            else:
+                const w = m[6]
+                if KEYWORDS[w] or (w == "mat" or w == "matc") and regex(r"^\s*(mat\s+\w+\s*:|matc\s+\w+\s*\[)", "").test(code.slice(Math.max(0, code.lastIndexOf("\n", m.index) + 1))) or w == "use" and regex(r"^\s*use\s+(python|sqlite|lua)\b", "").test(code.slice(Math.max(0, code.lastIndexOf("\n", m.index) + 1))):
+                    c = "k"
+                elif prevKw == "fn":
+                    c = "e" if HL_EVENTS.indexOf(w) >= 0 else "f"
+                elif HL_EVENTS.indexOf(w) >= 0:
+                    c = "e"
+                elif HL_BUILTINS.indexOf(w) >= 0:
+                    c = "b"
+                prevKw = "fn" if w == "fn" else ""
+            if not m[6]:
+                prevKw = ""
+            out += "<span class=\"bl-t-" + c + "\">" + esc(m[0]) + "</span>" if c else esc(m[0])
         return out + esc(code.slice(last))
     # ================= BBML: a little markup that sets up the page before onstart =================
     # <line>Hello **{name}**</line>  <btn do="go">#G#Go#</btn>  <textbox var="name">Your name</textbox> ...
@@ -2686,17 +2733,15 @@ def _cb8wyl_1():
         line = 1
         text = ""
         textLine = 1
-        def _cb8wyl_264():
+        def flush():
             if text:
                 stack[stack.length - 1].kids.push({"t": "text", "v": text, "line": textLine})
                 text = ""
-        flush = _cb8wyl_264
-        def _cb8wyl_265(msg, ln):
+        def bad(msg, ln):
             raise new BitError(msg, BB_LINE + (ln or line))
-        bad = _cb8wyl_265
         while i < src.length:
             const c = src[i]
-            if (c == "\\") and ((((src[i + 1] == "<") or (src[i + 1] == "{")) or (src[i + 1] == "}")) or (src[i + 1] == "\\")):
+            if c == "\\" and (src[i + 1] == "<" or src[i + 1] == "{" or src[i + 1] == "}" or src[i + 1] == "\\"):
                 if not text:
                     textLine = line
                 text += c + src[i + 1]
@@ -2704,34 +2749,34 @@ def _cb8wyl_1():
                 continue
             if src.startsWith("<!--", i):
                 const e = src.indexOf("-->", i + 4)
-                const end = src.length if (e < 0) else (e + 3)
-                line += (src.slice(i, end).match(regex("\\n", "g")) or []).length
+                const end = src.length if e < 0 else e + 3
+                line += (src.slice(i, end).match(regex(r"\n", "g")) or []).length
                 i = end
                 continue
-            if (c == "<") and regex("[A-Za-z\\/]", "").test(src[i + 1] or ""):
+            if c == "<" and regex(r"[A-Za-z\/]", "").test(src[i + 1] or ""):
                 flush()
                 const startLine = line
                 if src[i + 1] == "/":
-                    const m = regex("^<\\/([A-Za-z][\\w-]*)\\s*>", "").exec(src.slice(i))
+                    const m = regex(r"^<\/([A-Za-z][\w-]*)\s*>", "").exec(src.slice(i))
                     if not m:
                         bad("A closing tag should look like </line>!")
                     const top = stack[stack.length - 1]
-                    if (stack.length < 2) or (top.name != m[1].toLowerCase()):
-                        bad(((("</" + m[1]) + "> closes ") + ("nothing" if (stack.length < 2) else (("the wrong tag (the open one is <" + top.name) + ">)"))) + "!")
+                    if stack.length < 2 or top.name != m[1].toLowerCase():
+                        bad("</" + m[1] + "> closes " + ("nothing" if stack.length < 2 else "the wrong tag (the open one is <" + top.name + ">)") + "!")
                     stack.pop()
                     i += m[0].length
                     continue
-                const nm = regex("^<([A-Za-z][\\w-]*)", "").exec(src.slice(i))
+                const nm = regex(r"^<([A-Za-z][\w-]*)", "").exec(src.slice(i))
                 const el = {"t": "el", "name": nm[1].toLowerCase(), "attrs": {}, "kids": [], "line": startLine}
                 i += nm[0].length
                 let closed = False
                 cfor ; ; :
-                    while (i < src.length) and regex("\\s", "").test(src[i]):
+                    while i < src.length and regex(r"\s", "").test(src[i]):
                         if src[i] == "\n":
                             line += 1
                         i += 1
                     if i >= src.length:
-                        bad(("The <" + el.name) + "> tag is missing its closing >!", startLine)
+                        bad("The <" + el.name + "> tag is missing its closing >!", startLine)
                     if src.startsWith("/>", i):
                         i += 2
                         closed = True
@@ -2739,35 +2784,38 @@ def _cb8wyl_1():
                     if src[i] == ">":
                         i += 1
                         break
-                    const an = regex("^[A-Za-z_][\\w:-]*", "").exec(src.slice(i))
+                    const an = regex(r"^[A-Za-z_][\w:-]*", "").exec(src.slice(i))
                     if not an:
-                        bad(("I do not understand this part of the <" + el.name) + "> tag!", line)
+                        bad("I do not understand this part of the <" + el.name + "> tag!", line)
                     i += an[0].length
                     let val = True
                     if src[i] == "=":
                         i += 1
                         const q = src[i]
-                        if (q == "\"") or (q == "'"):
+                        if q == "\"" or q == "'":
                             const e = src.indexOf(q, i + 1)
                             if e < 0:
                                 bad("An attribute value is missing its closing quote!")
                             val = {"s": src.slice(i + 1, e)}
-                            line += (val.s.match(regex("\\n", "g")) or []).length
+                            line += (val.s.match(regex(r"\n", "g")) or []).length
                             i = e + 1
                         elif q == "{":
                             let d = 0
                             let j = i
                             cfor ; j < src.length; j += 1:
-                                js(r"""if (src[j] === '{') d++; else if (src[j] === '}' && --d === 0) break;""")
+                                if src[j] == "{":
+                                    d += 1
+                                elif src[j] == "}" and (--d) == 0:
+                                    break
                             val = {"x": src.slice(i + 1, j)}
                             i = j + 1
                         else:
-                            const bw = regex("^[^\\s>]+", "").exec(src.slice(i))
-                            val = {"s": bw[0].replace(regex("\\/$", ""), "") if bw else ""}
-                            i += (bw[0].length - (1 if regex("\\/$", "").test(bw[0]) else 0)) if bw else 0
+                            const bw = regex(r"^[^\s>]+", "").exec(src.slice(i))
+                            val = {"s": bw[0].replace(regex(r"\/$", ""), "") if bw else ""}
+                            i += bw[0].length - (1 if regex(r"\/$", "").test(bw[0]) else 0) if bw else 0
                     el.attrs[an[0].toLowerCase()] = val
                 stack[stack.length - 1].kids.push(el)
-                if (not closed) and (el.name != "br"):
+                if not closed and el.name != "br":
                     stack.push(el)
                 continue
             if not text:
@@ -2778,17 +2826,17 @@ def _cb8wyl_1():
             i += 1
         flush()
         if stack.length > 1:
-            bad(((("<" + stack[stack.length - 1].name) + "> is never closed (add </") + stack[stack.length - 1].name) + ">)!", stack[stack.length - 1].line)
+            bad("<" + stack[stack.length - 1].name + "> is never closed (add </" + stack[stack.length - 1].name + ">)!", stack[stack.length - 1].line)
         return root
     def bbStr(t):
-        return ("\"" + String(t).replace(regex("\\\\", "g"), "\\\\").replace(regex("\"", "g"), "\\\"").replace(regex("\\n", "g"), "\\n")) + "\""
+        return "\"" + String(t).replace(regex("\\\\", "g"), "\\\\").replace(regex(r'"', "g"), "\\\"").replace(regex(r"\n", "g"), "\\n") + "\""
     # text with {expressions}: "Hi " & (name) & "!"
     def bbText(t):
         parts = []
         i = 0
         buf = ""
         while i < t.length:
-            if ((t[i] == "\\") and ((i + 1) < t.length)) and ("<{}\\".indexOf(t[i + 1]) >= 0):
+            if t[i] == "\\" and i + 1 < t.length and "<{}\\".indexOf(t[i + 1]) >= 0:
                 buf += t[i + 1]
                 i += 2
                 continue
@@ -2796,7 +2844,10 @@ def _cb8wyl_1():
                 let d = 0
                 let j = i
                 cfor ; j < t.length; j += 1:
-                    js(r"""if (t[j] === '{') d++; else if (t[j] === '}' && --d === 0) break;""")
+                    if t[j] == "{":
+                        d += 1
+                    elif t[j] == "}" and (--d) == 0:
+                        break
                 if j >= t.length:
                     buf += t.slice(i)
                     break
@@ -2813,14 +2864,14 @@ def _cb8wyl_1():
                             x += 1
                         elif ch == q:
                             q = ""
-                    elif (ch == "\"") or (ch == "'"):
+                    elif ch == "\"" or ch == "'":
                         q = ch
                     elif ch == "#":
                         raise new BitError("Inside {...} is BitLang code, so text needs \"quotes\" (a # there starts a comment), like {mat_match(\"#O#Mango#\", Mango)}!", BB_LINE + (bbText.line or 0))
-                parts.push(("(" + ex) + ")")
+                parts.push("(" + ex + ")")
                 i = j + 1
                 continue
-            js(r"""buf += t[i++];""")
+            buf += t[(i++)]
         if buf:
             parts.push(bbStr(buf))
         return parts
@@ -2829,169 +2880,184 @@ def _cb8wyl_1():
         if a == undefined:
             return None
         if a == True:
-            return None if (kind == "code") else "true"
+            return None if kind == "code" else "true"
         if a.x != undefined:
-            return ("(" + a.x) + ")"
+            return "(" + a.x + ")"
         if kind == "code":
             return a.s
         # do="go", var="name", n="5", min="0": BitLang itself
         if kind == "num":
-            return a.s if regex("^-?\\d+(\\.\\d+)?$", "").test(a.s) else bbStr(a.s)
+            return a.s if regex(r"^-?\d+(\.\d+)?$", "").test(a.s) else bbStr(a.s)
         return bbStr(a.s)
     def bbContent(kids, inline):
         # joins every child into one BitLang expression (pieces joined with &)
         parts = []
-        def _cb8wyl_266(k, idx):
+        def each_k_2(k, idx):
             if k.t == "text":
-                let v = k.v.replace(regex("\\s*\\n\\s*", "g"), " ")
+                let v = k.v.replace(regex(r"\s*\n\s*", "g"), " ")
                 if idx == 0:
-                    v = v.replace(regex("^\\s+", ""), "")
-                if idx == (kids.length - 1):
-                    v = v.replace(regex("\\s+$", ""), "")
+                    v = v.replace(regex(r"^\s+", ""), "")
+                if idx == kids.length - 1:
+                    v = v.replace(regex(r"\s+$", ""), "")
                 bbText.line = k.line
                 if v:
                     parts.push.apply(parts, bbText(v))
             else:
                 parts.push(bbElement(k))
-        kids.forEach(_cb8wyl_266)
+        kids.forEach(each_k_2)
         return parts.join(" & ") if parts.length else "\"\""
     def bbElement(el):
-        def _cb8wyl_267(msg):
+        def bad(msg):
             raise new BitError(msg, BB_LINE + el.line)
-        bad = _cb8wyl_267
-        def _cb8wyl_268():
+        def content():
             return bbContent(el.kids, True)
-        content = _cb8wyl_268
         switch el.name:
             case "line", "row", "span":
-                js(r"""{ const oh = bbAttr(el, 'onhover', 'text'); return oh !== null ? 'hover(' + content() + ', ' + oh + ')' : content(); }""")
+                block:
+                    const oh = bbAttr(el, "onhover", "text")
+                    return "hover(" + content() + ", " + oh + ")" if oh is not null else content()
             case "effect", "fx":
-                js(r"""{
-                // <effect saturation="0" blur="2">...</effect>: the same effects as effect_saturation and friends, around everything inside
-                let ex = content();
-                const tr = bbAttr(el, 'transition', 'num'), trs = tr !== null ? ', transition=' + tr : '';
-                ['saturation', 'brightness', 'contrast', 'grayscale', 'sepia', 'invert', 'hue', 'blur', 'opacity', 'size'].forEach(function (n) {
-                    const v = bbAttr(el, n, 'num');
-                    if (v !== null) ex = 'effect_' + n + '(' + ex + ', ' + v + trs + ')';
-                });
-                const tn = bbAttr(el, 'tint', 'text');
-                if (tn !== null) { const ta = bbAttr(el, 'tintamount', 'num'); ex = 'effect_tint(' + ex + ', ' + tn + (ta !== null ? ', ' + ta : '') + trs + ')'; }
-                const f = bbAttr(el, 'filter', 'text');
-                if (f !== null) ex = 'effect(' + ex + ', ' + f + trs + ')';
-                return ex;
-            }""")
+                block:
+                    # <effect saturation="0" blur="2">...</effect>: the same effects as effect_saturation and friends, around everything inside
+                    let ex = content()
+                    const tr = bbAttr(el, "transition", "num")
+                    const trs = ", transition=" + tr if tr is not null else ""
+                    def each_n_10(n):
+                        const v = bbAttr(el, n, "num")
+                        if v is not null:
+                            ex = "effect_" + n + "(" + ex + ", " + v + trs + ")"
+                    ["saturation", "brightness", "contrast", "grayscale", "sepia", "invert", "hue", "blur", "opacity", "size"].forEach(each_n_10)
+                    const tn = bbAttr(el, "tint", "text")
+                    if tn is not null:
+                        const ta = bbAttr(el, "tintamount", "num")
+                        ex = "effect_tint(" + ex + ", " + tn + (", " + ta if ta is not null else "") + trs + ")"
+                    const f = bbAttr(el, "filter", "text")
+                    if f is not null:
+                        ex = "effect(" + ex + ", " + f + trs + ")"
+                    return ex
             case "br":
                 return "\"<br>\""
             case "pt":
-                js(r"""{ const oh = bbAttr(el, 'onhover', 'text'); return 'renderPT(' + content() + (oh !== null ? ', onhover=' + oh : '') + ')'; }""")
+                block:
+                    const oh = bbAttr(el, "onhover", "text")
+                    return "renderPT(" + content() + (", onhover=" + oh if oh is not null else "") + ")"
             case "btn", "button":
-                js(r"""{
-                const d = bbAttr(el, 'do', 'code') || bbAttr(el, 'onclick', 'code');
-                if (!d) bad('<btn> needs do="the function to run", like <btn do="start">Start</btn>!');
-                const oh = bbAttr(el, 'onhover', 'text');
-                const bt = bbAttr(el, 'transition', 'num');
-                return 'btn(' + d + ', ' + content() + (oh !== null ? ', onhover=' + oh : '') + (oh !== null && bt !== null ? ', transition=' + bt : '') + ')';
-            }""")
+                block:
+                    const d = bbAttr(el, "do", "code") or bbAttr(el, "onclick", "code")
+                    if not d:
+                        bad("<btn> needs do=\"the function to run\", like <btn do=\"start\">Start</btn>!")
+                    const oh = bbAttr(el, "onhover", "text")
+                    const bt = bbAttr(el, "transition", "num")
+                    return "btn(" + d + ", " + content() + (", onhover=" + oh if oh is not null else "") + (", transition=" + bt if oh is not null and bt is not null else "") + ")"
             case "textbox", "counter":
-                js(r"""{
-                const v = bbAttr(el, 'var', 'code');
-                if (v !== null && !/^[A-Za-z_]\w*$/.test(v)) bad('<' + el.name + ' var="..."> needs the name of a variable!');
-                const args = [content()];
-                if (v) args.push('variable=' + v);
-                ['min', 'max'].forEach(function (n) { const x = bbAttr(el, n, 'code'); if (x !== null) args.push(n + '=' + x); });
-                const val = bbAttr(el, 'value', 'text'); if (val !== null) args.push('value=' + val);
-                return el.name + '(' + args.join(', ') + ')';
-            }""")
+                block:
+                    const v = bbAttr(el, "var", "code")
+                    if v is not null and not regex(r"^[A-Za-z_]\w*$", "").test(v):
+                        bad("<" + el.name + " var=\"...\"> needs the name of a variable!")
+                    const args = [content()]
+                    if v:
+                        args.push("variable=" + v)
+                    def each_n_11(n):
+                        x = bbAttr(el, n, "code")
+                        if x is not null:
+                            args.push(n + "=" + x)
+                    ["min", "max"].forEach(each_n_11)
+                    const val = bbAttr(el, "value", "text")
+                    if val is not null:
+                        args.push("value=" + val)
+                    return el.name + "(" + args.join(", ") + ")"
             case "annotate", "mark":
-                js(r"""{
-                const ty = bbAttr(el, 'type', 'text') || '"highlight"', co = bbAttr(el, 'color', 'num');
-                return 'skill(skill="annotate", type=' + ty + (co !== null ? ', color=' + co : '') + ', content=' + content() + ')';
-            }""")
+                block:
+                    const ty = bbAttr(el, "type", "text") or "\"highlight\""
+                    const co = bbAttr(el, "color", "num")
+                    return "skill(skill=\"annotate\", type=" + ty + (", color=" + co if co is not null else "") + ", content=" + content() + ")"
             case "beepbox", "song":
-                js(r"""{
-                const src = el.attrs.src || el.attrs.href || el.attrs.get;
-                if (!src) bad('<beepbox> needs src="the song link"!');
-                const link = src.x !== undefined ? '(' + src.x + ')' : bbStr(src.s);
-                const lb = bbAttr(el, 'label', 'text');
-                return 'beepbox(' + link + (lb !== null ? ', label=' + lb : '') + ')';
-            }""")
+                block:
+                    const src = el.attrs.src or el.attrs.href or el.attrs.get
+                    if not src:
+                        bad("<beepbox> needs src=\"the song link\"!")
+                    const link = "(" + src.x + ")" if src.x != undefined else bbStr(src.s)
+                    const lb = bbAttr(el, "label", "text")
+                    return "beepbox(" + link + (", label=" + lb if lb is not null else "") + ")"
             default:
-                js(r"""{
-                // anything else is plain HTML (like <b> or <i>), passed through as it is
-                let open = '<' + el.name;
-                Object.keys(el.attrs).forEach(function (n) { const a = el.attrs[n]; open += a === true ? ' ' + n : ' ' + n + '="' + String(a.s !== undefined ? a.s : '').replace(/"/g, '&quot;') + '"'; });
-                return bbStr(open + '>') + ' & ' + content() + ' & ' + bbStr('</' + el.name + '>');
-            }""")
+                block:
+                    # anything else is plain HTML (like <b> or <i>), passed through as it is
+                    let open = "<" + el.name
+                    def each_n_12(n):
+                        a = el.attrs[n]
+                        open += " " + n if a == True else " " + n + "=\"" + String(a.s if a.s != undefined else "").replace(regex(r'"', "g"), "&quot;") + "\""
+                    Object.keys(el.attrs).forEach(each_n_12)
+                    return bbStr(open + ">") + " & " + content() + " & " + bbStr("</" + el.name + ">")
     def compileBBML(src):
         root = parseBBML(String(src or ""))
         code = []
         map = []
-        def _cb8wyl_269(stmt, ln):
+        def emit(stmt, ln):
             code.push(stmt)
             map.push(BB_LINE + ln)
-        emit = _cb8wyl_269
-        def _cb8wyl_270(k):
+        def each_k_3(k):
             if k.t == "text":
                 # loose text: every non-empty line becomes its own line on the page
-                def _cb8wyl_271(ln, j):
+                def each_ln(ln, j):
                     t = ln.trim()
                     bbText.line = k.line + j
                     if t:
-                        emit(("renderRT(" + bbText(t).join(" & ")) + ")", k.line + j)
-                k.v.split("\n").forEach(_cb8wyl_271)
+                        emit("renderRT(" + bbText(t).join(" & ") + ")", k.line + j)
+                k.v.split("\n").forEach(each_ln)
                 return
-            if (k.name == "line") or (k.name == "row"):
+            if k.name == "line" or k.name == "row":
                 const n = bbAttr(k, "n", "code") or bbAttr(k, "line", "code")
                 const kh = bbAttr(k, "onhover", "text")
-                emit(((("renderRT(" + bbContent(k.kids)) + ((", line=" + n) if n else "")) + ((", onhover=" + kh) if (kh is not null) else "")) + ")", k.line)
+                emit("renderRT(" + bbContent(k.kids) + (", line=" + n if n else "") + (", onhover=" + kh if kh is not null else "") + ")", k.line)
                 return
             if k.name == "pt":
                 const ph = bbAttr(k, "onhover", "text")
-                emit((("renderPT(" + bbContent(k.kids)) + ((", onhover=" + ph) if (ph is not null) else "")) + ")", k.line)
+                emit("renderPT(" + bbContent(k.kids) + (", onhover=" + ph if ph is not null else "") + ")", k.line)
                 return
-            emit(("renderRT(" + bbElement(k)) + ")", k.line)
-        root.kids.forEach(_cb8wyl_270)
+            emit("renderRT(" + bbElement(k) + ")", k.line)
+        root.kids.forEach(each_k_3)
         return {"code": code.join("\n"), "map": map}
     def highlightBBML(src):
         out = ""
         i = 0
-        def _cb8wyl_272(t):
+        def plain(t):
             out += esc(t)
-        plain = _cb8wyl_272
-        def _cb8wyl_273(t):
-            out += ("{" + highlight(t)) + "}"
-        expr = _cb8wyl_273
+        def expr(t):
+            out += "{" + highlight(t) + "}"
         while i < src.length:
             if src.startsWith("<!--", i):
                 const e = src.indexOf("-->", i + 4)
-                const end = src.length if (e < 0) else (e + 3)
-                out += ("<span class=\"bl-t-c\">" + esc(src.slice(i, end))) + "</span>"
+                const end = src.length if e < 0 else e + 3
+                out += "<span class=\"bl-t-c\">" + esc(src.slice(i, end)) + "</span>"
                 i = end
                 continue
-            const tag = regex("^<(\\/?)([A-Za-z][\\w-]*)", "").exec(src.slice(i, i + 64))
+            const tag = regex(r"^<(\/?)([A-Za-z][\w-]*)", "").exec(src.slice(i, i + 64))
             if tag:
                 plain("<" + tag[1])
-                out += ("<span class=\"bl-t-tag\">" + esc(tag[2])) + "</span>"
+                out += "<span class=\"bl-t-tag\">" + esc(tag[2]) + "</span>"
                 i += tag[0].length
-                while (i < src.length) and (src[i] != ">"):
+                while i < src.length and src[i] != ">":
                     const c = src[i]
-                    if (c == "\"") or (c == "'"):
+                    if c == "\"" or c == "'":
                         const e = src.indexOf(c, i + 1)
-                        const end = src.length if (e < 0) else (e + 1)
-                        out += ("<span class=\"bl-t-s\">" + esc(src.slice(i, end))) + "</span>"
+                        const end = src.length if e < 0 else e + 1
+                        out += "<span class=\"bl-t-s\">" + esc(src.slice(i, end)) + "</span>"
                         i = end
                         continue
                     if c == "{":
                         let d = 0
                         let j = i
                         cfor ; j < src.length; j += 1:
-                            js(r"""if (src[j] === '{') d++; else if (src[j] === '}' && --d === 0) break;""")
+                            if src[j] == "{":
+                                d += 1
+                            elif src[j] == "}" and (--d) == 0:
+                                break
                         expr(src.slice(i + 1, j))
                         i = j + 1
                         continue
-                    const an = regex("^[A-Za-z_][\\w:-]*", "").exec(src.slice(i))
+                    const an = regex(r"^[A-Za-z_][\w:-]*", "").exec(src.slice(i))
                     if an:
-                        out += ("<span class=\"bl-t-b\">" + esc(an[0])) + "</span>"
+                        out += "<span class=\"bl-t-b\">" + esc(an[0]) + "</span>"
                         i += an[0].length
                         continue
                     plain(c)
@@ -3004,7 +3070,10 @@ def _cb8wyl_1():
                 let d = 0
                 let j = i
                 cfor ; j < src.length; j += 1:
-                    js(r"""if (src[j] === '{') d++; else if (src[j] === '}' && --d === 0) break;""")
+                    if src[j] == "{":
+                        d += 1
+                    elif src[j] == "}" and (--d) == 0:
+                        break
                 if j < src.length:
                     expr(src.slice(i + 1, j))
                     i = j + 1
@@ -3014,7 +3083,7 @@ def _cb8wyl_1():
         return out
     # The markup of a program block (static, so notes + exports keep it and Omicron can run it too)!
     def blockHTML(code, id, title):
-        return ((((((((("<span class=\"bl-prog\" contenteditable=\"false\" data-bl-id=\"" + esc(id or newId())) + "\" data-bl-title=\"") + esc(title or "Program")) + "\" title=\"Click to play the program\"><span class=\"bl-chip-icon\" aria-hidden=\"true\"></span><span class=\"bl-chip-text\">") + esc(title or "Program")) + "</span><button type=\"button\" class=\"bl-chip-edit\" title=\"Edit the code\" aria-label=\"Edit program\">✎</button><textarea class=\"bl-code\" hidden spellcheck=\"false\">\n") + esc(SAMPLE if (code == None) else code)) + "</textarea><textarea class=\"bl-bbml\" hidden spellcheck=\"false\">\n") + esc(arguments[3] or "")) + "</textarea></span>"
+        return "<span class=\"bl-prog\" contenteditable=\"false\" data-bl-id=\"" + esc(id or newId()) + "\" data-bl-title=\"" + esc(title or "Program") + "\" title=\"Click to play the program\"><span class=\"bl-chip-icon\" aria-hidden=\"true\"></span><span class=\"bl-chip-text\">" + esc(title or "Program") + "</span><button type=\"button\" class=\"bl-chip-edit\" title=\"Edit the code\" aria-label=\"Edit program\">✎</button><textarea class=\"bl-code\" hidden spellcheck=\"false\">\n" + esc(SAMPLE if code == None else code) + "</textarea><textarea class=\"bl-bbml\" hidden spellcheck=\"false\">\n" + esc(arguments[3] or "") + "</textarea></span>"
     live = new WeakMap()
     # prog element -> running state
     def stateKey(prog):
@@ -3032,7 +3101,7 @@ def _cb8wyl_1():
     audio = None
     def beepNow(freq, ms):
         try:
-            js(r"""audio = audio || new (window.AudioContext || window.webkitAudioContext)();""")
+            audio = audio or new (window.AudioContext or window.webkitAudioContext)()
             const o = audio.createOscillator()
             const g = audio.createGain()
             o.type = "square"
@@ -3041,88 +3110,101 @@ def _cb8wyl_1():
             o.connect(g)
             g.connect(audio.destination)
             o.start()
-            o.stop(audio.currentTime + (Math.max(10, Math.min(1000, Number(ms) or 100)) / 1000))
+            o.stop(audio.currentTime + Math.max(10, Math.min(1000, Number(ms) or 100)) / 1000)
         except Exception as e:
             pass
     # Sanitized rich text + Keydown (=Y=gel=Y=, **bold**, #C#chip#…) when the Keydown renderer is around!
     def richText(html):
         # ;;pk{ Poolside Keydown } parts are set aside first (PK's < > would be read as HTML tags) and drawn at the end!
         pkParts = []
-        if ((((((typeof(html)) == "string") and (html.indexOf(";;pk{") >= 0)) and window.PK) and window.PK.toKD) and window.kdDoc) and window.kdDoc.textToHtml:
+        if typeof(html) == "string" and html.indexOf(";;pk{") >= 0 and window.PK and window.PK.toKD and window.kdDoc and window.kdDoc.textToHtml:
             let out = ""
             let at = 0
             let i
-            js(r"""while ((i = html.indexOf(';;pk{', at)) >= 0) {
-                let depth = 0, end = -1;
-                for (let k = i + 4; k < html.length; k++) { const c = html[k]; if (c === '\\') { k++; continue; } if (c === '{') depth++; else if (c === '}') { depth--; if (!depth) { end = k; break; } } }
-                if (end < 0) break;
-                out += html.slice(at, i) + '\uE000' + pkParts.length + '\uE001';
-                pkParts.push(html.slice(i + 5, end).replace(/^\s*\n/, '').replace(/\n\s*$/, '').trim());
-                at = end + 1;
-            }""")
+            while (i := html.indexOf(";;pk{", at)) >= 0:
+                let depth = 0
+                let end = -1
+                cfor let k = i + 4; k < html.length; k += 1:
+                    const c = html[k]
+                    if c == "\\":
+                        k += 1
+                        continue
+                    if c == "{":
+                        depth += 1
+                    elif c == "}":
+                        depth -= 1
+                        if not depth:
+                            end = k
+                            break
+                if end < 0:
+                    break
+                out += html.slice(at, i) + "" + pkParts.length + ""
+                pkParts.push(html.slice(i + 5, end).replace(regex(r"^\s*\n", ""), "").replace(regex(r"\n\s*$", ""), "").trim())
+                at = end + 1
             html = out + html.slice(at)
-        d = new DOMParser().parseFromString(("<body>" + html) + "</body>", "text/html")
-        def _cb8wyl_274(n):
+        d = new DOMParser().parseFromString("<body>" + html + "</body>", "text/html")
+        def each_n_13(n):
             n.remove()
-        d.querySelectorAll("script, iframe, object, embed, link, meta, style").forEach(_cb8wyl_274)
-        def _cb8wyl_275(n):
-            def _cb8wyl_276(a):
-                if regex("^on", "i").test(a.name) or (regex("^(href|src|xlink:href)$", "i").test(a.name) and regex("^\\s*javascript:", "i").test(a.value)):
+        d.querySelectorAll("script, iframe, object, embed, link, meta, style").forEach(each_n_13)
+        def each_n_14(n):
+            def each_a_3(a):
+                if regex(r"^on", "i").test(a.name) or regex(r"^(href|src|xlink:href)$", "i").test(a.name) and regex(r"^\s*javascript:", "i").test(a.value):
                     n.removeAttribute(a.name)
-            [].slice.call(n.attributes).forEach(_cb8wyl_276)
-        d.querySelectorAll("*").forEach(_cb8wyl_275)
-        def _cb8wyl_277(t):
-            return t.replace(regex("=[A-Za-z]=(.+?)=[A-Za-z]=", "g"), "<mark>$1</mark>").replace(regex("\\*\\*(.+?)\\*\\*", "g"), "<b>$1</b>")
-        kdOld = (window.RadiiCollab and window.RadiiCollab.kdRender) or (_cb8wyl_277)
+            [].slice.call(n.attributes).forEach(each_a_3)
+        d.querySelectorAll("*").forEach(each_n_14)
+        def fn_t_4(t):
+            return t.replace(regex(r"=[A-Za-z]=(.+?)=[A-Za-z]=", "g"), "<mark>$1</mark>").replace(regex(r"\*\*(.+?)\*\*", "g"), "<b>$1</b>")
+        kdOld = window.RadiiCollab and window.RadiiCollab.kdRender or (fn_t_4)
         # (plain pages get a small stand-in)
         # Where the editor's full Keydown is loaded (Bitbook), it goes first: the newest styles (Gel Speech, the Annotate
         # endings, \ escapes, math, links...) all work; then the chat renderer adds the older styles to the plain text left over!
         full = window.kdDoc and window.kdDoc.inlineHtml
-        def _cb8wyl_278(t):
+        def fn_t_5(t):
             box = d.createElement("span")
             box.innerHTML = full(t)
             w2 = d.createTreeWalker(box, NodeFilter.SHOW_TEXT)
             left = []
             cfor let x = w2.nextNode(); x; x = w2.nextNode():
                 left.push(x)
-            def _cb8wyl_279(n):
+            def each_n_15(n):
                 if n.parentElement and n.parentElement.closest("code, pre, .kd-esc, .kd-math"):
                     return
-                if not regex("[=*`~#&!%^+:;@]", "").test(n.nodeValue):
+                if not regex(r"[=*`~#&!%^+:;@]", "").test(n.nodeValue):
                     return
                 sp = d.createElement("span")
                 sp.innerHTML = kdOld(n.nodeValue)
                 n.replaceWith.apply(n, [].slice.call(sp.childNodes))
-            left.forEach(_cb8wyl_279)
+            left.forEach(each_n_15)
             return box.innerHTML
-        kd = kdOld if (not full) else (_cb8wyl_278)
+        kd = kdOld if not full else (fn_t_5)
         if kd:
             const w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT)
             const hits = []
             let t
-            js(r"""while ((t = w.nextNode())) hits.push(t);""")
+            while (t := w.nextNode()):
+                hits.push(t)
             # ``` fences: text between them is never formatted, even when the closing ``` comes in a later piece of text
             let fenced = False
-            def _cb8wyl_280(text):
-                def _cb8wyl_281(part, i, all):
+            def fn_text(text):
+                def map_part(part, i, all):
                     if i > 0:
                         fenced = not fenced
-                    ticks = "```" if (i > 0) else ""
-                    return esc(ticks + part) if fenced else ((esc(ticks) if ((fenced == False) and (i > 0)) else "") + kd(part))
-                return text.split("```").map(_cb8wyl_281).join("")
-            const fmt = _cb8wyl_280
-            def _cb8wyl_282(n):
-                if (n.parentNode and n.parentNode.closest) and n.parentNode.closest(".bl-pt"):
+                    ticks = "```" if i > 0 else ""
+                    return esc(ticks + part) if fenced else (esc(ticks) if fenced == False and i > 0 else "") + kd(part)
+                return text.split("```").map(map_part).join("")
+            const fmt = fn_text
+            def each_n_16(n):
+                if n.parentNode and n.parentNode.closest and n.parentNode.closest(".bl-pt"):
                     return
-                if (not fenced) and (not regex("[=*`~#&$[{!@%^+:;\\\\]", "").test(n.nodeValue)):
+                if not fenced and not regex(r"[=*`~#&$[{!@%^+:;\\]", "").test(n.nodeValue):
                     return
                 sp = d.createElement("span")
                 sp.innerHTML = fmt(n.nodeValue)
                 n.replaceWith.apply(n, [].slice.call(sp.childNodes))
-            hits.forEach(_cb8wyl_282)
+            hits.forEach(each_n_16)
         result = d.body.innerHTML
         if pkParts.length:
-            def _cb8wyl_283(m0, n):
+            def replace_m0(m0, n):
                 src = pkParts[+n]
                 if src == undefined:
                     return ""
@@ -3131,12 +3213,12 @@ def _cb8wyl_1():
                     const box = document.createElement("div")
                     box.innerHTML = h
                     # one plain line stays inline, so ;;pk{<tip Hi>} can sit in the middle of a sentence
-                    if ((box.children.length == 1) and regex("^(DIV|P)$", "").test(box.firstElementChild.tagName)) and (not box.firstElementChild.className):
+                    if box.children.length == 1 and regex(r"^(DIV|P)$", "").test(box.firstElementChild.tagName) and not box.firstElementChild.className:
                         h = box.firstElementChild.innerHTML
-                    return ("<span class=\"bl-pk\">" + h) + "</span>"
+                    return "<span class=\"bl-pk\">" + h + "</span>"
                 except Exception as e:
-                    return esc((";;pk{" + src) + "}")
-            result = result.replace(regex("\\uE000(\\d+)\\uE001", "g"), _cb8wyl_283)
+                    return esc(";;pk{" + src + "}")
+            result = result.replace(regex(r"\uE000(\d+)\uE001", "g"), replace_m0)
         return result
     # ================= Libraries: sqlite (sql.js), python (Pyodide), lua (Fengari) =================
     SQLJS = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"
@@ -3145,14 +3227,14 @@ def _cb8wyl_1():
     luaP = None
     def loadLua():
         if not luaP:
-            def _cb8wyl_284():
+            def then_2():
                 if not window.fengari:
                     raise new Error("Lua did not load")
                 return window.fengari
-            def _cb8wyl_285(e):
+            def on_error(e):
                 luaP = None
                 raise e
-            luaP = (Promise.resolve() if window.fengari else loadScript(FENGARI)).then(_cb8wyl_284).catch(_cb8wyl_285)
+            luaP = (Promise.resolve() if window.fengari else loadScript(FENGARI)).then(then_2).catch(on_error)
         return luaP
     # A fresh Lua world for each run, with only the safe standard libraries (no files, no page, no JavaScript)
     def newLua(fg, lib):
@@ -3161,7 +3243,7 @@ def _cb8wyl_1():
         S = fg.to_luastring
         Ls = la.luaL_newstate()
         fg.lualib.luaL_openlibs(Ls)
-        def _cb8wyl_286(L2):
+        def lua_pushcfunction_fn_L2(L2):
             n = lua.lua_gettop(L2)
             parts = []
             cfor let i = 1; i <= n; i += 1:
@@ -3171,7 +3253,7 @@ def _cb8wyl_1():
             if lib.out:
                 lib.out(parts.join("\t"))
             return 0
-        lua.lua_pushcfunction(Ls, _cb8wyl_286)
+        lua.lua_pushcfunction(Ls, lua_pushcfunction_fn_L2)
         lua.lua_setglobal(Ls, S("print"))
         seal = S("io = nil; dofile = nil; loadfile = nil; require = nil; package = nil; if os then os.exit = nil; os.execute = nil; os.remove = nil; os.rename = nil; os.tmpname = nil; os.getenv = nil end")
         if la.luaL_loadbufferx(Ls, seal, seal.length, S("=seal"), None) == lua.LUA_OK:
@@ -3182,81 +3264,80 @@ def _cb8wyl_1():
     sqlP = None
     pyP = None
     def loadScript(src):
-        def _cb8wyl_287(res, rej):
+        def fn_res(res, rej):
             sc = document.createElement("script")
             sc.src = src
             sc.onload = res
-            def _cb8wyl_288():
+            def fn_10():
                 sc.remove()
-                rej(new Error(("Could not load " + src) + " (are you online?)"))
-            sc.onerror = _cb8wyl_288
+                rej(new Error("Could not load " + src + " (are you online?)"))
+            sc.onerror = fn_10
             document.head.appendChild(sc)
-        return new Promise(_cb8wyl_287)
+        return new Promise(fn_res)
     def loadSQL():
         if not sqlP:
-            def _cb8wyl_289():
-                def _cb8wyl_290(f):
+            def then_3():
+                def fn_f_5(f):
                     return SQLJS + f
-                return window.initSqlJs({"locateFile": _cb8wyl_290})
-            def _cb8wyl_291(e):
+                return window.initSqlJs({"locateFile": fn_f_5})
+            def on_error_2(e):
                 sqlP = None
                 raise e
-            sqlP = (Promise.resolve() if window.initSqlJs else loadScript(SQLJS + "sql-wasm.js")).then(_cb8wyl_289).catch(_cb8wyl_291)
+            sqlP = (Promise.resolve() if window.initSqlJs else loadScript(SQLJS + "sql-wasm.js")).then(then_3).catch(on_error_2)
         return sqlP
     PY_GUARD = "import sys, importlib.abc\\nclass _BitLangGuard(importlib.abc.MetaPathFinder):\\n    def find_spec(self, name, path=None, target=None):\\n        if name.split(\".\")[0] in (\"js\", \"pyodide_js\") or name == \"pyodide.code\":\\n            raise ImportError(\"BitLang programs cannot use the page (\" + name + \")\")\\n        return None\\nsys.meta_path.insert(0, _BitLangGuard())\\nfor _m in (\"js\", \"pyodide_js\", \"pyodide.code\"):\\n    sys.modules.pop(_m, None)\\ndel _BitLangGuard\\n"
     def loadPy(pkgs):
         if not pyP:
-            def _cb8wyl_292():
+            def then_4():
                 return window.loadPyodide({"indexURL": PYODIDE})
-            def _cb8wyl_293(py):
-                py.runPython(PY_GUARD.replace(regex("\\\\n", "g"), "\n"))
+            def then_py(py):
+                py.runPython(PY_GUARD.replace(regex(r"\\n", "g"), "\n"))
                 return py
-            def _cb8wyl_294(e):
+            def on_error_3(e):
                 pyP = None
                 raise e
-            pyP = (Promise.resolve() if window.loadPyodide else loadScript(PYODIDE + "pyodide.js")).then(_cb8wyl_292).then(_cb8wyl_293).catch(_cb8wyl_294)
-        def _cb8wyl_295(py):
-            def _cb8wyl_296(n):
-                return regex("^[A-Za-z0-9_.-]+$", "").test(n)
-            want = pkgs.filter(_cb8wyl_296)
-            def _cb8wyl_297():
+            pyP = (Promise.resolve() if window.loadPyodide else loadScript(PYODIDE + "pyodide.js")).then(then_4).then(then_py).catch(on_error_3)
+        def then_py_2(py):
+            def keep_n(n):
+                return regex(r"^[A-Za-z0-9_.-]+$", "").test(n)
+            want = pkgs.filter(keep_n)
+            def then_5():
                 return py
-            return py.loadPackage(want).then(_cb8wyl_297) if want.length else py
-        return pyP.then(_cb8wyl_295)
+            return py.loadPackage(want).then(then_5) if want.length else py
+        return pyP.then(then_py_2)
     def hashOf(t):
         h = 5381
         cfor let i = 0; i < t.length; i += 1:
-            h = (((h << 5) + h) + t.charCodeAt(i)) | 0
-        js(r"""return (h >>> 0).toString(36) + t.length;""")
+            h = (h << 5) + h + t.charCodeAt(i) | 0
+        return (h >>> 0).toString(36) + t.length
     def dialog(html, onReady):
-        def _cb8wyl_298(resolve):
+        def fn_resolve(resolve):
             back = document.createElement("div")
             back.className = "bl-edit-back"
-            back.innerHTML = ("<div class=\"bl-edit-dlg\" role=\"dialog\" style=\"max-width:520px\">" + html) + "</div>"
+            back.innerHTML = "<div class=\"bl-edit-dlg\" role=\"dialog\" style=\"max-width:520px\">" + html + "</div>"
             document.body.appendChild(back)
-            def _cb8wyl_299(v):
+            def done(v):
                 back.remove()
                 resolve(v)
-            done = _cb8wyl_299
             if onReady:
                 onReady(back, done)
-            def _cb8wyl_300(e):
+            def on_keydown(e):
                 e.stopPropagation()
                 if e.key == "Escape":
                     done(None)
-            back.addEventListener("keydown", _cb8wyl_300)
-        return new Promise(_cb8wyl_298)
+            back.addEventListener("keydown", on_keydown)
+        return new Promise(fn_resolve)
     # Python can reach beyond the program, so the person is asked first (remembered for this exact program)
     def askTrust(kind, code):
-        key = (("bitlang_trust:" + kind) + ":") + hashOf(code)
+        key = "bitlang_trust:" + kind + ":" + hashOf(code)
         try:
             if localStorage.getItem(key):
                 return Promise.resolve(True)
         except Exception as e:
             pass
         msg = "This program uses <b>Python</b>. Python runs inside this page with much more freedom than BitLang itself, so only allow programs you trust (for example, one you wrote or read)."
-        def _cb8wyl_301(back, done):
-            def _cb8wyl_302(e):
+        def dialog_fn_back(back, done):
+            def on_click(e):
                 b = e.target.closest and e.target.closest("[data-a]")
                 if not b:
                     return
@@ -3269,46 +3350,46 @@ def _cb8wyl_1():
                     done(True)
                 else:
                     done(False)
-            back.addEventListener("click", _cb8wyl_302)
-        return dialog(("<div class=\"bl-docs-head\"><b>Allow Python?</b></div><div class=\"bl-edit-body\"><p style=\"margin:0;line-height:1.5\">" + msg) + "</p><label style=\"display:flex;gap:8px;align-items:center;font-size:13px\"><input type=\"checkbox\" class=\"bl-trust-always\"> Always allow this exact program</label></div><div class=\"bl-edit-foot\"><span class=\"bl-sp\"></span><button type=\"button\" class=\"bl-btn bl-cancel\" data-a=\"no\">Cancel</button><button type=\"button\" class=\"bl-btn bl-run\" data-a=\"yes\">Allow</button></div>", _cb8wyl_301)
+            back.addEventListener("click", on_click)
+        return dialog("<div class=\"bl-docs-head\"><b>Allow Python?</b></div><div class=\"bl-edit-body\"><p style=\"margin:0;line-height:1.5\">" + msg + "</p><label style=\"display:flex;gap:8px;align-items:center;font-size:13px\"><input type=\"checkbox\" class=\"bl-trust-always\"> Always allow this exact program</label></div><div class=\"bl-edit-foot\"><span class=\"bl-sp\"></span><button type=\"button\" class=\"bl-btn bl-cancel\" data-a=\"no\">Cancel</button><button type=\"button\" class=\"bl-btn bl-run\" data-a=\"yes\">Allow</button></div>", dialog_fn_back)
     # loads what the program asked for with "use ..."; resolves to { python: {...}, sqlite: {...}, lua: {...} }
     def loadLibs(prog, code, libs, note):
         out = {}
         chain = Promise.resolve()
-        def _cb8wyl_303(l):
-            def _cb8wyl_304():
+        def each_l(l):
+            def then_6():
                 if l.lib == "lua":
                     note("Loading Lua (Fengari)…")
-                    def _cb8wyl_305(fg):
+                    def then_fg(fg):
                         lib = {"fg": fg, "out": None}
                         lib.L = newLua(fg, lib)
                         out.lua = lib
-                    return loadLua().then(_cb8wyl_305)
+                    return loadLua().then(then_fg)
                 if l.lib == "sqlite":
                     note("Loading SQLite…")
-                    def _cb8wyl_306(SQL):
+                    def then_SQL(SQL):
                         out.sqlite = {"SQL": SQL, "db": new SQL.Database()}
-                    return loadSQL().then(_cb8wyl_306)
+                    return loadSQL().then(then_SQL)
                 if l.lib == "python":
-                    def _cb8wyl_307(ok):
+                    def then_ok(ok):
                         if not ok:
                             raise new Error("Python was not allowed, so the program did not start")
                         note("Loading Python… (about 10 MB the first time)")
-                        def _cb8wyl_308(py):
+                        def then_py_3(py):
                             out.python = {"py": py, "ns": py.globals.get("dict")()}
-                        return loadPy(l.pkgs).then(_cb8wyl_308)
-                    return askTrust("python", code).then(_cb8wyl_307)
-            chain = chain.then(_cb8wyl_304)
-        libs.forEach(_cb8wyl_303)
-        def _cb8wyl_309():
+                        return loadPy(l.pkgs).then(then_py_3)
+                    return askTrust("python", code).then(then_ok)
+            chain = chain.then(then_6)
+        libs.forEach(each_l)
+        def then_7():
             return out
-        return chain.then(_cb8wyl_309)
+        return chain.then(then_7)
     current = None
     # the program that has taken over the document
     def play(prog):
         BitLang.lastChange = performance.now()
         # (the page rearranges itself now: other parts of the page leave it alone for a moment)
-        if current and (current != prog):
+        if current and current != prog:
             stop(current, True, "another program was started")
         stop(prog, True)
         ta = prog.querySelector(".bl-code")
@@ -3328,141 +3409,132 @@ def _cb8wyl_1():
         cont.appendChild(over)
         prevEdit = cont.getAttribute("contenteditable")
         swapped = False
-        def _cb8wyl_310():
-            if swapped or (not over.isConnected):
+        def swap():
+            if swapped or not over.isConnected:
                 return
             swapped = True
             over.style.cssText = ""
             over.classList.remove("bl-pre")
-            def _cb8wyl_311(n):
+            def each_n_17(n):
                 if n != over:
                     frag.appendChild(n)
-            [].slice.call(cont.childNodes).forEach(_cb8wyl_311)
+            [].slice.call(cont.childNodes).forEach(each_n_17)
             if prevEdit is not null:
                 cont.setAttribute("contenteditable", "false")
             try:
                 over.scrollIntoView({"block": "nearest"})
             except Exception as e:
                 pass
-        swap = _cb8wyl_310
         # Anything that saves the page by reading its HTML gets the REAL content (never the program's view), so a reload can never save the view into the note
-        js(r"""const liveViews = BitLang.__views || (BitLang.__views = new WeakSet());""")
-        declare liveViews
+        liveViews = BitLang.__views or (BitLang.__views := new WeakSet())
         liveViews.add(over)
         over.__prog = prog
         patched = False
         if cont != document.body:
             try:
-                def _cb8wyl_312():
+                def fn_11():
                     d = document.createElement("div")
-                    def _cb8wyl_313(n):
+                    def call_fn_n(n):
                         if n != over:
                             d.appendChild(n.cloneNode(True))
-                    [].forEach.call(frag.childNodes if swapped else cont.childNodes, _cb8wyl_313)
-                    def _cb8wyl_314(x):
+                    [].forEach.call(frag.childNodes if swapped else cont.childNodes, call_fn_n)
+                    def call_fn_x(x):
                         x.classList.remove("bl-playing")
-                    [].forEach.call(d.querySelectorAll(".bl-playing"), _cb8wyl_314)
+                    [].forEach.call(d.querySelectorAll(".bl-playing"), call_fn_x)
                     return d.innerHTML
-                def _cb8wyl_315(v):
+                def fn_v(v):
                     stop(prog, True, "the page replaced its own content")
                     cont.innerHTML = v
-                Object.defineProperty(cont, "innerHTML", {"configurable": True, "get": _cb8wyl_312, "set": _cb8wyl_315})
+                Object.defineProperty(cont, "innerHTML", {"configurable": True, "get": fn_11, "set": fn_v})
                 patched = True
             except Exception as e:
                 pass
-        def _cb8wyl_316():
+        def onHide():
             stop(prog, True, "the page was closing or reloading")
-        onHide = _cb8wyl_316
         window.addEventListener("pagehide", onHide)
         window.addEventListener("beforeunload", onHide)
         noSave = None
-        if (typeof(window.autoSaveCanvasContent)) == "function":
-            def _cb8wyl_317():
+        if typeof(window.autoSaveCanvasContent) == "function":
+            def fn_12():
                 pass
-            noSave = _cb8wyl_317
+            noSave = fn_12
             window.savedAutoSave = window.autoSaveCanvasContent
             window.autoSaveCanvasContent = noSave
         # (the playing view is never saved into the note)
         out = over.querySelector(".bl-out")
         st = {"raf": 0, "keys": {}, "mouse": {"x": 0, "y": 0, "down": False}, "rt": None, "off": [], "t0": performance.now(), "over": over, "cont": cont, "frag": frag, "noSave": noSave, "prevEdit": prevEdit, "dead": False, "patched": patched, "onHide": onHide}
         # If the page gets reset behind the program's back (another note opens, the page redraws...), the program stops by itself, so nobody is ever trapped in it!
-        def _cb8wyl_318():
-            return ((not over.isConnected) or (over.parentNode != cont)) or (not cont.isConnected)
-        gone = _cb8wyl_318
-        def _cb8wyl_319():
-            return "the page area was removed" if (not cont.isConnected) else ("the program view was removed from the page" if (not over.isConnected) else "the program view was moved out of the page area")
-        goneWhy = _cb8wyl_319
+        def gone():
+            return not over.isConnected or over.parentNode != cont or not cont.isConnected
+        def goneWhy():
+            return "the page area was removed" if not cont.isConnected else ("the program view was removed from the page" if not over.isConnected else "the program view was moved out of the page area")
         mo = None
         try:
-            def _cb8wyl_320():
-                if (live.get(prog) == st) and gone():
+            def fn_13():
+                if live.get(prog) == st and gone():
                     stop(prog, True, goneWhy())
-            mo = new MutationObserver(_cb8wyl_320)
+            mo = new MutationObserver(fn_13)
             mo.observe(cont, {"childList": True})
         except Exception as e:
             pass
-        def _cb8wyl_321():
+        def every_2():
             if live.get(prog) != st:
                 clearInterval(watch)
                 return
             if gone():
                 stop(prog, True, goneWhy())
-        watch = setInterval(_cb8wyl_321, 400)
-        def _cb8wyl_322():
+        watch = setInterval(every_2, 400)
+        def push_fn():
             clearInterval(watch)
             if mo:
                 mo.disconnect()
-        st.off.push(_cb8wyl_322)
+        st.off.push(push_fn)
         live.set(prog, st)
         current = prog
-        def _cb8wyl_323():
-            if (live.get(prog) == st) and (not st.dead):
+        def later_3():
+            if live.get(prog) == st and not st.dead:
                 swap()
-        swapTimer = setTimeout(_cb8wyl_323, 90)
+        swapTimer = setTimeout(later_3, 90)
         # (programs that wait or run longer than a moment take the page over after 90 ms)
-        def _cb8wyl_324():
+        def push_fn_2():
             clearTimeout(swapTimer)
-        st.off.push(_cb8wyl_324)
+        st.off.push(push_fn_2)
         prog.classList.add("bl-playing")
         lines = {}
-        def _cb8wyl_325(n):
+        def lineEl(n):
             if not lines[n]:
                 const d = document.createElement("div")
                 d.className = "bl-line"
                 d.setAttribute("data-line", n)
-                def _cb8wyl_326(c):
+                def call_fn_c(c):
                     return parseFloat(c.getAttribute("data-line")) > parseFloat(n)
-                const after = [].find.call(out.children, _cb8wyl_326)
+                const after = [].find.call(out.children, call_fn_c)
                 out.insertBefore(d, after or None)
                 lines[n] = d
             return lines[n]
-        lineEl = _cb8wyl_325
         # numbered lines: line="N" takes over line N; with no line, each statement gets the next free number (and keeps it)
         autoNext = 1
         autoMap = {}
-        def _cb8wyl_327(ln, srcLine):
-            if (ln is not null) and (ln != undefined):
+        def resolveLine(ln, srcLine):
+            if ln is not null and ln != undefined:
                 const n = parseFloat(ln)
-                if (not isNaN(n)) and (n >= autoNext):
+                if not isNaN(n) and n >= autoNext:
                     autoNext = Math.floor(n) + 1
                 return String(ln)
             if autoMap[srcLine] == undefined:
-                js(r"""autoMap[srcLine] = autoNext++;""")
+                autoMap[srcLine] = (autoNext++)
             return String(autoMap[srcLine])
-        resolveLine = _cb8wyl_327
-        def _cb8wyl_328():
+        def halt():
             st.dead = True
             cancelAnimationFrame(st.raf)
-        halt = _cb8wyl_328
-        def _cb8wyl_329(err):
+        def showError(err):
             l = lineEl("error")
             l.className = "bl-line bl-error"
             swap()
             # (an error has to be seen)
-            l.textContent = ((((("BBML line " + (err.line - BB_LINE)) if (err.line > BB_LINE) else ("Line " + err.line)) + ": ") if err.line else "") if (err instanceof BitError) else "Oops: ") + ((err and err.message) or err)
+            l.textContent = ((("BBML line " + (err.line - BB_LINE) if err.line > BB_LINE else "Line " + err.line) + ": " if err.line else "") if err instanceof BitError else "Oops: ") + (err and err.message or err)
             halt()
-        showError = _cb8wyl_329
-        def _cb8wyl_330(name, text):
+        def fn_name_3(name, text):
             blob = new Blob([text], {"type": "text/plain;charset=utf-8"})
             url = URL.createObjectURL(blob)
             a = document.createElement("a")
@@ -3471,152 +3543,149 @@ def _cb8wyl_1():
             a.style.display = "none"
             document.body.appendChild(a)
             a.click()
-            def _cb8wyl_331():
+            def later_4():
                 a.remove()
                 URL.revokeObjectURL(url)
-            setTimeout(_cb8wyl_331, 1000)
-        def _cb8wyl_332(cb, accept):
+            setTimeout(later_4, 1000)
+        def fn_cb(cb, accept):
             inp = document.createElement("input")
             inp.type = "file"
             inp.accept = accept
             inp.style.display = "none"
-            def _cb8wyl_333():
+            def on_change():
                 f = inp.files and inp.files[0]
                 inp.remove()
-                if (not f) or (live.get(prog) != st):
+                if not f or live.get(prog) != st:
                     return
                 if f.size > 1000000:
                     showError(new BitError("That file is too big to import (1 MB at most)!", 0))
                     return
                 fr = new FileReader()
-                def _cb8wyl_334():
+                def fn_14():
                     if live.get(prog) != st:
                         return
-                    st.rt.go(cb, [f.name, String(fr.result)].slice(0, cb.def.params.length if (cb instanceof BitFn) else 2), "import", run)
-                fr.onload = _cb8wyl_334
-                def _cb8wyl_335():
+                    st.rt.go(cb, [f.name, String(fr.result)].slice(0, cb.def.params.length if cb instanceof BitFn else 2), "import", run)
+                fr.onload = fn_14
+                def fn_15():
                     showError(new BitError("I could not read that file!", 0))
-                fr.onerror = _cb8wyl_335
+                fr.onerror = fn_15
                 fr.readAsText(f)
-            inp.addEventListener("change", _cb8wyl_333)
+            inp.addEventListener("change", on_change)
             document.body.appendChild(inp)
             inp.click()
-        def _cb8wyl_336():
+        def fn_16():
             # inkc(): every drawing goes; a line that only held a drawing goes too (ink() can draw it again later)
-            def _cb8wyl_337(n):
+            def each_n_18(n):
                 el = lines[n]
                 inks = el.querySelectorAll("svg.an-ink-layer")
                 if not inks.length:
                     return
-                def _cb8wyl_338(k):
+                def call_fn_k(k):
                     k.remove()
-                [].forEach.call(inks, _cb8wyl_338)
-                if (not el.textContent.trim()) and (not el.querySelector("img, button, input, svg, video, canvas, iframe")):
+                [].forEach.call(inks, call_fn_k)
+                if not el.textContent.trim() and not el.querySelector("img, button, input, svg, video, canvas, iframe"):
                     el.remove()
                     del lines[n]
-            Object.keys(lines).forEach(_cb8wyl_337)
-        def _cb8wyl_339(s):
-            js(r"""const d = lineEl(String(autoNext++));""")
-            declare d
+            Object.keys(lines).forEach(each_n_18)
+        def fn_s_6(s):
+            d = lineEl(String((autoNext++)))
             d.className = "bl-line bl-print"
             d.textContent = s
-        def _cb8wyl_340(html, ln, rt, srcLine):
+        def fn_html(html, ln, rt, srcLine):
             ln = resolveLine(ln, srcLine)
             el = lineEl(ln)
-            def _cb8wyl_341():
+            def expandAll():
                 cfor let n = 0; n < 8; n += 1:
                     const before = html
                     # annotate skills turn into highlight marks right away (their text can hold buttons, boxes or songs too)!
-                    def _cb8wyl_342(m, i):
+                    def replace_m_2(m, i):
                         sk = rt.skills[+i]
-                        return ((((("<mark class=\"an-hl an-hl-" + sk.color) + ("" if (sk.style == "hl") else (" an-s-" + sk.style))) + "\">") + sk.content) + "</mark>") if (sk and (sk.skill == "annotate")) else m
-                    html = html.replace(regex("⁣skill:(\\d+)⁣", "g"), _cb8wyl_342)
-                    def _cb8wyl_343(m, i):
+                        return "<mark class=\"an-hl an-hl-" + sk.color + ("" if sk.style == "hl" else " an-s-" + sk.style) + "\">" + sk.content + "</mark>" if sk and sk.skill == "annotate" else m
+                    html = html.replace(regex(r"⁣skill:(\d+)⁣", "g"), replace_m_2)
+                    def replace_m_3(m, i):
                         b = rt.btns[+i]
-                        return (((((((("<button type=\"button\" class=\"bl-ubtn" + (" bl-hv" if ((b.hover is not null) and (b.hover != undefined)) else "")) + "\" data-bl-btn=\"") + i) + "\"") + (((" style=\"--bl-hvt: " + b.tr) + "s;\"") if ((((b.hover is not null) and (b.hover != undefined)) and (b.tr is not null)) and (b.tr != undefined)) else "")) + ">") + ((((("<span class=\"bl-hv-a\">" + b.content) + "</span><span class=\"bl-hv-b\">") + b.hover) + "</span>") if ((b.hover is not null) and (b.hover != undefined)) else b.content)) + "</button>") if b else ""
-                    html = html.replace(regex("⁣btn:(\\d+)⁣", "g"), _cb8wyl_343)
-                    def _cb8wyl_344(m, i):
+                        return "<button type=\"button\" class=\"bl-ubtn" + (" bl-hv" if b.hover is not null and b.hover != undefined else "") + "\" data-bl-btn=\"" + i + "\"" + (" style=\"--bl-hvt: " + b.tr + "s;\"" if b.hover is not null and b.hover != undefined and b.tr is not null and b.tr != undefined else "") + ">" + ("<span class=\"bl-hv-a\">" + b.content + "</span><span class=\"bl-hv-b\">" + b.hover + "</span>" if b.hover is not null and b.hover != undefined else b.content) + "</button>" if b else ""
+                    html = html.replace(regex(r"⁣btn:(\d+)⁣", "g"), replace_m_3)
+                    def replace_m_4(m, i):
                         en = rt.inputs[+i]
                         if not en:
                             return ""
                         num2 = en.kind == "number"
-                        return ((((((("<span class=\"bl-tb" + (" bl-ct" if num2 else "")) + "\"><span class=\"bl-ph\" aria-hidden=\"true\">") + en.placeholder) + "</span><input class=\"bl-in\" data-bl-in=\"") + i) + "\" type=\"text\"") + (" inputmode=\"decimal\"" if num2 else "")) + " autocomplete=\"off\" spellcheck=\"false\"></span>"
-                    html = html.replace(regex("⁣input:(\\d+)⁣", "g"), _cb8wyl_344)
+                        return "<span class=\"bl-tb" + (" bl-ct" if num2 else "") + "\"><span class=\"bl-ph\" aria-hidden=\"true\">" + en.placeholder + "</span><input class=\"bl-in\" data-bl-in=\"" + i + "\" type=\"text\"" + (" inputmode=\"decimal\"" if num2 else "") + " autocomplete=\"off\" spellcheck=\"false\"></span>"
+                    html = html.replace(regex(r"⁣input:(\d+)⁣", "g"), replace_m_4)
                     if html == before:
                         break
-            expandAll = _cb8wyl_341
             expandAll()
             # inputs: keep what is typed; show a value the program changed; remember focus when a line is redrawn
-            def _cb8wyl_345(focusIdx, selS, selE):
-                def _cb8wyl_346(inp):
+            def syncInputs(focusIdx, selS, selE):
+                def call_fn_inp(inp):
                     en = rt.inputs[+inp.getAttribute("data-bl-in")]
                     if not en:
                         return
                     let shown
                     if en.sc:
                         const cur = en.sc.vars[en.name]
-                        if (cur == en.last) and ((typeof(en.raw)) == "string"):
+                        if cur == en.last and typeof(en.raw) == "string":
                             shown = en.raw
                         else:
                             # (nothing in the program changed it: keep what was typed)
-                            shown = "" if ((cur is null) or (cur == undefined)) else String(cur)
+                            shown = "" if cur is null or cur == undefined else String(cur)
                             en.raw = shown
                             en.last = cur
                     else:
-                        shown = en.raw if ((typeof(en.raw)) == "string") else en.value
+                        shown = en.raw if typeof(en.raw) == "string" else en.value
                     fresh = inp.getAttribute("data-bl-init") is null
-                    if (inp.value != shown) and (fresh or (document.activeElement != inp)):
+                    if inp.value != shown and (fresh or document.activeElement != inp):
                         inp.value = shown
                     inp.setAttribute("data-bl-init", "1")
                     wrap = inp.parentNode
                     if wrap and wrap.classList:
                         wrap.classList.toggle("bl-empty", inp.value == "")
-                [].forEach.call(el.querySelectorAll("input[data-bl-in]"), _cb8wyl_346)
+                [].forEach.call(el.querySelectorAll("input[data-bl-in]"), call_fn_inp)
                 if focusIdx is not null:
-                    const again = el.querySelector(("input[data-bl-in=\"" + focusIdx) + "\"]")
+                    const again = el.querySelector("input[data-bl-in=\"" + focusIdx + "\"]")
                     if again:
                         again.focus()
                         try:
                             again.setSelectionRange(selS, selE)
                         except Exception as e:
                             pass
-            syncInputs = _cb8wyl_345
             if el._bl == html:
                 syncInputs(None)
                 return
             # (same picture: leave it alone so buttons keep working)
             ae = document.activeElement
-            hadFocus = ae if (((ae and ae.getAttribute) and el.contains(ae)) and (ae.getAttribute("data-bl-in") is not null)) else None
+            hadFocus = ae if ae and ae.getAttribute and el.contains(ae) and ae.getAttribute("data-bl-in") is not null else None
             fIdx = hadFocus.getAttribute("data-bl-in") if hadFocus else None
             fS = hadFocus.selectionStart if hadFocus else 0
             fE = hadFocus.selectionEnd if hadFocus else 0
             el._bl = html
-            tokens = html.match(regex("⁣skill:\\d+⁣", "g")) or []
+            tokens = html.match(regex(r"⁣skill:\d+⁣", "g")) or []
             shown = html
-            def _cb8wyl_347(tk):
+            def each_tk(tk):
                 shown = shown.replace(tk, "<span class=\"bl-skill-wait\">…</span>")
-            tokens.forEach(_cb8wyl_347)
+            tokens.forEach(each_tk)
             el.innerHTML = richText(shown)
             syncInputs(fIdx, fS, fE)
-            def _cb8wyl_348(tk):
-                sk = rt.skills[+regex("\\d+", "").exec(tk)[0]]
+            def each_tk_2(tk):
+                sk = rt.skills[+regex(r"\d+", "").exec(tk)[0]]
                 hook = BitLang.host and BitLang.host.skill
-                def _cb8wyl_349(h):
+                def then_h(h):
                     html = html.replace(tk, h or "")
-                    if (el._bl != undefined) and (lines[ln] == el):
+                    if el._bl != undefined and lines[ln] == el:
                         el.innerHTML = richText(html)
                     try:
                         if BitLang.host and BitLang.host.afterSkill:
                             BitLang.host.afterSkill(el)
                     except Exception as e:
                         pass
-                def _cb8wyl_350(e):
-                    html = html.replace(tk, ("<span class=\"bl-error\">(" + esc((e and e.message) or "skill failed")) + ")</span>")
+                def on_error_4(e):
+                    html = html.replace(tk, "<span class=\"bl-error\">(" + esc(e and e.message or "skill failed") + ")</span>")
                     el.innerHTML = richText(html)
-                Promise.resolve(hook(sk.skill, sk) if hook else (((("<span class=\"bl-skill-miss\">♪ <a href=\"" + esc(sk.get)) + "\" target=\"_blank\" rel=\"noopener noreferrer\">") + esc(sk.label or "Open the song")) + "</a></span>")).then(_cb8wyl_349).catch(_cb8wyl_350)
-            tokens.forEach(_cb8wyl_348)
-        host = {"keys": st.keys, "mouse": st.mouse, "t0": st.t0, "vars": loadVars(prog), "lsPrefix": ("bitlang_ls:" + (prog.getAttribute("data-bl-id") or "x")) + ":", "exportFile": _cb8wyl_330, "importFile": _cb8wyl_332, "clearInk": _cb8wyl_336, "print": _cb8wyl_339, "beep": beepNow, "renderRT": _cb8wyl_340}
-        def _cb8wyl_351(fn):
+                Promise.resolve(hook(sk.skill, sk) if hook else "<span class=\"bl-skill-miss\">♪ <a href=\"" + esc(sk.get) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + esc(sk.label or "Open the song") + "</a></span>").then(then_h).catch(on_error_4)
+            tokens.forEach(each_tk_2)
+        host = {"keys": st.keys, "mouse": st.mouse, "t0": st.t0, "vars": loadVars(prog), "lsPrefix": "bitlang_ls:" + (prog.getAttribute("data-bl-id") or "x") + ":", "exportFile": fn_name_3, "importFile": fn_cb, "clearInk": fn_16, "print": fn_s_6, "beep": beepNow, "renderRT": fn_html}
+        def run(fn):
             if st.dead:
                 return
             try:
@@ -3625,8 +3694,7 @@ def _cb8wyl_1():
                 showError(err)
             if st.rt and st.rt.stopped:
                 stop(prog)
-        run = _cb8wyl_351
-        def _cb8wyl_352(e):
+        def kd(e):
             if live.get(prog) != st:
                 return
             k = KEYNAME(e)
@@ -3637,36 +3705,33 @@ def _cb8wyl_1():
             # (Esc always leaves, even from inside a textbox)
             if e.target.closest and e.target.closest("textarea, input, select"):
                 return
-            if regex("^(arrow|space)", "i").test(k) or (k == " "):
+            if regex(r"^(arrow|space)", "i").test(k) or k == " ":
                 e.preventDefault()
             st.keys[k] = True
             if st.rt:
                 st.rt.go(st.rt.fns.onkey, [k], "onkey", run)
-        kd = _cb8wyl_352
-        def _cb8wyl_353(e):
+        def ku(e):
             k = KEYNAME(e)
             st.keys[k] = False
             if st.rt:
                 st.rt.go(st.rt.fns.onkeyup, [k], "onkeyup", run)
-        ku = _cb8wyl_353
-        def _cb8wyl_354(e):
+        def bc(e):
             # BeepBox song chips in the document play and stop when clicked (Bitbook's player)!
             chip = e.target.closest and e.target.closest(".bb-chip")
             if chip:
                 e.preventDefault()
                 e.stopPropagation()
-                if (typeof(window.bbToggleChip)) == "function":
+                if typeof(window.bbToggleChip) == "function":
                     window.bbToggleChip(chip)
                 return
             b = e.target.closest and e.target.closest("[data-bl-btn]")
-            if (not b) or (not st.rt):
+            if not b or not st.rt:
                 return
             o = st.rt.btns[+b.getAttribute("data-bl-btn")]
             if o:
                 st.rt.go(o.fn, [], "button", run)
-        bc = _cb8wyl_354
         # typing into textbox() / counter(): the variable follows live, but only when the text really changed
-        def _cb8wyl_355(text):
+        def plainKd(text):
             kdr = window.RadiiCollab and window.RadiiCollab.kdRender
             d = document.createElement("span")
             if kdr:
@@ -3675,31 +3740,30 @@ def _cb8wyl_1():
                     return d.textContent
                 except Exception as e:
                     pass
-            return text.replace(regex("=[A-Za-z]=(.+?)=[A-Za-z]=", "g"), "$1").replace(regex("\\*\\*(.+?)\\*\\*", "g"), "$1").replace(regex("#[A-Za-z]#(.+?)#", "g"), "$1")
-        plainKd = _cb8wyl_355
-        def _cb8wyl_356(e, commit):
+            return text.replace(regex(r"=[A-Za-z]=(.+?)=[A-Za-z]=", "g"), "$1").replace(regex(r"\*\*(.+?)\*\*", "g"), "$1").replace(regex(r"#[A-Za-z]#(.+?)#", "g"), "$1")
+        def onType(e, commit):
             inp = e.target
-            if ((not inp.getAttribute) or (inp.getAttribute("data-bl-in") is null)) or (not st.rt):
+            if not inp.getAttribute or inp.getAttribute("data-bl-in") is null or not st.rt:
                 return
             en = st.rt.inputs[+inp.getAttribute("data-bl-in")]
             if not en:
                 return
-            raw = inp.value.replace(regex("\\u2063", "g"), "")
+            raw = inp.value.replace(regex(r"\u2063", "g"), "")
             let val
             if en.kind == "number":
-                let t = raw.replace(regex("[^0-9.\\-]", "g"), "")
-                t = ("-" if (t.charAt(0) == "-") else "") + t.replace(regex("-", "g"), "")
+                let t = raw.replace(regex(r"[^0-9.\-]", "g"), "")
+                t = ("-" if t.charAt(0) == "-" else "") + t.replace(regex(r"-", "g"), "")
                 const dot = t.indexOf(".")
-                if dot != (-1):
-                    t = t.slice(0, dot + 1) + t.slice(dot + 1).replace(regex("\\.", "g"), "")
+                if dot != -1:
+                    t = t.slice(0, dot + 1) + t.slice(dot + 1).replace(regex(r"\.", "g"), "")
                 raw = t
-                val = Number(t) if regex("\\d", "").test(t) else 0
+                val = Number(t) if regex(r"\d", "").test(t) else 0
                 if commit:
-                    if (en.min is not null) and (val < en.min):
+                    if en.min is not null and val < en.min:
                         val = en.min
-                    if (en.max is not null) and (val > en.max):
+                    if en.max is not null and val > en.max:
                         val = en.max
-                    if regex("\\d", "").test(t):
+                    if regex(r"\d", "").test(t):
                         raw = String(val)
             else:
                 val = plainKd(raw.slice(0, 2000))
@@ -3708,36 +3772,35 @@ def _cb8wyl_1():
             en.raw = raw
             if inp.parentNode and inp.parentNode.classList:
                 inp.parentNode.classList.toggle("bl-empty", raw == "")
-            if en.sc and (val != en.last):
+            if en.sc and val != en.last:
                 en.sc.vars[en.name] = val
                 en.last = val
-        onType = _cb8wyl_356
-        def _cb8wyl_357(e):
+        def on_input(e):
             onType(e, False)
-        out.addEventListener("input", _cb8wyl_357)
-        def _cb8wyl_358(e):
+        out.addEventListener("input", on_input)
+        def on_change_2(e):
             onType(e, True)
-        out.addEventListener("change", _cb8wyl_358)
-        def _cb8wyl_359(e):
-            if (e.target.closest and e.target.closest(".bl-ct")) and e.target.select:
-                def _cb8wyl_360():
+        out.addEventListener("change", on_change_2)
+        def on_focusin(e):
+            if e.target.closest and e.target.closest(".bl-ct") and e.target.select:
+                def later_5():
                     try:
                         e.target.select()
                     except Exception as err:
                         pass
-                setTimeout(_cb8wyl_360, 0)
-        out.addEventListener("focusin", _cb8wyl_359)
+                setTimeout(later_5, 0)
+        out.addEventListener("focusin", on_focusin)
         # (a counter selects its number, so typing replaces it)
         document.addEventListener("keydown", kd, True)
         document.addEventListener("keyup", ku, True)
         out.addEventListener("click", bc)
-        def _cb8wyl_361():
+        def on_click_2():
             stop(prog)
-        over.querySelector(".bl-over-stop").addEventListener("click", _cb8wyl_361)
-        def _cb8wyl_362():
+        over.querySelector(".bl-over-stop").addEventListener("click", on_click_2)
+        def push_fn_3():
             document.removeEventListener("keydown", kd, True)
             document.removeEventListener("keyup", ku, True)
-        st.off.push(_cb8wyl_362)
+        st.off.push(push_fn_3)
         let rt
         try:
             rt = new Runtime(ta.value if ta else "", host)
@@ -3745,7 +3808,7 @@ def _cb8wyl_1():
         except Exception as err:
             showError(err)
             return
-        def _cb8wyl_363():
+        def setup():
             bbEl = prog.querySelector(".bl-bbml")
             if bbEl and bbEl.value.trim():
                 # BBML: the page's starting lines, set up before onstart runs
@@ -3753,22 +3816,21 @@ def _cb8wyl_1():
                 rt.execBlock(parse(comp.code, {"lams": rt.lams}, comp.map), rt.globals)
             if rt.has("onclick"):
                 fail(0, "onclick is gone: programs only change the document now (use btn to make something clickable)!")
-        setup = _cb8wyl_363
-        def _cb8wyl_364():
-            if (live.get(prog) != st) or st.dead:
+        def begin():
+            if live.get(prog) != st or st.dead:
                 return
             if rt.waits:
                 # with wait(): the top level, then onstart, then the frames, each once the one before has finished waiting
                 rt.savedNames = {}
-                def _cb8wyl_365():
+                def drive_fn():
                     run(setup)
-                    if st.dead or (live.get(prog) != st):
+                    if st.dead or live.get(prog) != st:
                         return
                     if rt.has("onstart"):
                         rt.drive(rt.callFnG(rt.fns.onstart, [], {}, 0, "onstart"), frames, run)
                     else:
                         frames()
-                rt.drive(rt.execBlockG(rt.ast, rt.globals), _cb8wyl_365, run)
+                rt.drive(rt.execBlockG(rt.ast, rt.globals), drive_fn, run)
                 return
             try:
                 rt.start()
@@ -3778,9 +3840,8 @@ def _cb8wyl_1():
                 showError(err)
                 return
             frames()
-        begin = _cb8wyl_364
-        def _cb8wyl_366():
-            if (live.get(prog) != st) or st.dead:
+        def frames():
+            if live.get(prog) != st or st.dead:
                 return
             if st.rt.stopped:
                 stop(prog)
@@ -3789,24 +3850,23 @@ def _cb8wyl_1():
             # (the program is staying: now it takes the page over)
             if st.rt.has("onframe"):
                 let last = performance.now()
-                def _cb8wyl_367(now):
-                    if (live.get(prog) != st) or st.dead:
+                def fn_now(now):
+                    if live.get(prog) != st or st.dead:
                         return
                     dt = Math.min(0.1, (now - last) / 1000)
                     last = now
                     st.rt.go(st.rt.fns.onframe, [dt], "onframe", run)
-                    if (live.get(prog) == st) and (not st.dead):
+                    if live.get(prog) == st and not st.dead:
                         st.raf = requestAnimationFrame(frame)
-                const frame = _cb8wyl_367
+                const frame = fn_now
                 st.raf = requestAnimationFrame(frame)
-        frames = _cb8wyl_366
         if rt.libs.length:
-            def _cb8wyl_368(t):
+            def fn_t_6(t):
                 l = lineEl("lib")
                 l.className = "bl-line bl-print"
                 l.textContent = t
-            const note = _cb8wyl_368
-            def _cb8wyl_369(got):
+            const note = fn_t_6
+            def then_got(got):
                 if live.get(prog) != st:
                     return
                 host.libs = got
@@ -3814,16 +3874,16 @@ def _cb8wyl_1():
                     lines.lib.remove()
                     del lines.lib
                 begin()
-            def _cb8wyl_370(e):
+            def on_error_5(e):
                 if live.get(prog) == st:
-                    showError(new BitError(String((e and e.message) or e) + "!", 0))
-            loadLibs(prog, ta.value if ta else "", rt.libs, note).then(_cb8wyl_369).catch(_cb8wyl_370)
+                    showError(new BitError(String(e and e.message or e) + "!", 0))
+            loadLibs(prog, ta.value if ta else "", rt.libs, note).then(then_got).catch(on_error_5)
         else:
             begin()
     # When a program is stopped by the page (not by you) soon after it starts, say so and why: the reason also goes to the console
     def earlyNote(why, ms):
         try:
-            console.warn(((("[BitLang] The program was stopped after " + Math.round(ms)) + " ms because ") + why) + "!", new Error().stack)
+            console.warn("[BitLang] The program was stopped after " + Math.round(ms) + " ms because " + why + "!", new Error().stack)
         except Exception as e:
             pass
         try:
@@ -3831,17 +3891,17 @@ def _cb8wyl_1():
             n.className = "bl-whynote"
             n.setAttribute("role", "status")
             n.style.cssText = "position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#1c1c28;color:#fff;border:1px solid #f87171;border-radius:12px;padding:8px 14px;font:13px system-ui,sans-serif;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.4)"
-            n.textContent = ((("The program was stopped after " + Math.round(ms)) + " ms because ") + why) + "!"
+            n.textContent = "The program was stopped after " + Math.round(ms) + " ms because " + why + "!"
             document.body.appendChild(n)
-            def _cb8wyl_371():
+            def later_6():
                 n.remove()
-            setTimeout(_cb8wyl_371, 9000)
+            setTimeout(later_6, 9000)
         except Exception as e:
             pass
     def stop(prog, quiet, why):
         st = live.get(prog)
         BitLang.lastChange = performance.now()
-        if (why and st) and ((performance.now() - st.t0) < 5000):
+        if why and st and performance.now() - st.t0 < 5000:
             earlyNote(why, performance.now() - st.t0)
         if not st:
             prog.classList.remove("bl-playing")
@@ -3850,11 +3910,11 @@ def _cb8wyl_1():
         if current == prog:
             current = None
         cancelAnimationFrame(st.raf)
-        def _cb8wyl_372(f):
+        def each_f(f):
             f()
-        st.off.forEach(_cb8wyl_372)
+        st.off.forEach(each_f)
         try:
-            if ((st.over and window.bbOwner) and st.over.contains(window.bbOwner)) and ((typeof(window.bbStop)) == "function"):
+            if st.over and window.bbOwner and st.over.contains(window.bbOwner) and typeof(window.bbStop) == "function":
                 window.bbStop()
         except Exception as e:
             pass
@@ -3866,20 +3926,20 @@ def _cb8wyl_1():
         # (back to the normal innerHTML)
         window.removeEventListener("pagehide", st.onHide)
         window.removeEventListener("beforeunload", st.onHide)
-        if st.over and (st.over.parentNode == st.cont):
+        if st.over and st.over.parentNode == st.cont:
             st.over.remove()
             st.cont.appendChild(st.frag)
         elif st.over and st.over.parentNode:
             st.over.remove()
-        if ((st.prevEdit is not null) and (st.prevEdit != undefined)) and st.cont:
+        if st.prevEdit is not null and st.prevEdit != undefined and st.cont:
             st.cont.setAttribute("contenteditable", st.prevEdit)
-        if st.noSave and (window.autoSaveCanvasContent == st.noSave):
+        if st.noSave and window.autoSaveCanvasContent == st.noSave:
             window.autoSaveCanvasContent = window.savedAutoSave
         prog.classList.remove("bl-playing")
         if st.rt:
             st.rt.halt()
             # (no more waiting lines)
-            if (not quiet) and (not st.dead):
+            if not quiet and not st.dead:
                 try:
                     st.rt.call("onend")
                 except Exception as e:
@@ -3890,30 +3950,27 @@ def _cb8wyl_1():
                 pass
     # Tab + Enter that behave in a code box!
     def codeKeys(ta):
-        def _cb8wyl_373(e):
+        def on_keydown_2(e):
             e.stopPropagation()
             # A "tab" is 4 spaces of indentation: Tab, Backspace, Delete and the arrow keys treat it as ONE piece
             v = ta.value
             a = ta.selectionStart
             z = ta.selectionEnd
             lineStart = v.lastIndexOf("\n", a - 1) + 1
-            indentEnd = lineStart + regex("^ *", "").exec(v.slice(lineStart))[0].length
+            indentEnd = lineStart + regex(r"^ *", "").exec(v.slice(lineStart))[0].length
             # end of this line's leading spaces
-            def _cb8wyl_374():
+            def changed():
                 ta.dispatchEvent(new Event("input", {"bubbles": True}))
-            changed = _cb8wyl_374
-            def _cb8wyl_375(pos):
+            def prevStop(pos):
                 const col = pos - lineStart
-                return pos - ((col % 4) or 4)
-            prevStop = _cb8wyl_375
-            def _cb8wyl_376(pos):
+                return pos - (col % 4 or 4)
+            def nextStop(pos):
                 const col = pos - lineStart
-                return Math.min(indentEnd, pos + (4 - (col % 4)))
-            nextStop = _cb8wyl_376
-            if (e.key == "Tab") and e.shiftKey:
+                return Math.min(indentEnd, pos + (4 - col % 4))
+            if e.key == "Tab" and e.shiftKey:
                 # Shift+Tab: one tab less on this line
                 e.preventDefault()
-                const cut = Math.min(4, indentEnd - lineStart) and (((indentEnd - lineStart) % 4) or 4)
+                const cut = Math.min(4, indentEnd - lineStart) and ((indentEnd - lineStart) % 4 or 4)
                 if cut:
                     ta.setRangeText("", lineStart, lineStart + cut, "preserve")
                     ta.setSelectionRange(Math.max(lineStart, a - cut), Math.max(lineStart, z - cut))
@@ -3921,32 +3978,32 @@ def _cb8wyl_1():
             elif e.key == "Tab":
                 e.preventDefault()
                 const col = a - lineStart
-                ta.setRangeText("    ".slice(0, 4 - (col % 4)), a, z, "end")
+                ta.setRangeText("    ".slice(0, 4 - col % 4), a, z, "end")
                 changed()
-            elif ((((((e.key == "Backspace") and (a == z)) and (a > lineStart)) and (a <= indentEnd)) and (not e.altKey)) and (not e.metaKey)) and (not e.ctrlKey):
+            elif e.key == "Backspace" and a == z and a > lineStart and a <= indentEnd and not e.altKey and not e.metaKey and not e.ctrlKey:
                 e.preventDefault()
                 ta.setRangeText("", prevStop(a), a, "end")
                 changed()
-            elif ((((((e.key == "Delete") and (a == z)) and (a >= lineStart)) and (a < indentEnd)) and (not e.altKey)) and (not e.metaKey)) and (not e.ctrlKey):
+            elif e.key == "Delete" and a == z and a >= lineStart and a < indentEnd and not e.altKey and not e.metaKey and not e.ctrlKey:
                 e.preventDefault()
                 ta.setRangeText("", a, nextStop(a), "start")
                 changed()
-            elif ((((e.key == "ArrowLeft") or (e.key == "ArrowRight")) and (not e.altKey)) and (not e.metaKey)) and (not e.ctrlKey):
+            elif (e.key == "ArrowLeft" or e.key == "ArrowRight") and not e.altKey and not e.metaKey and not e.ctrlKey:
                 # the moving end of the selection (the caret) jumps a whole tab inside the indentation
                 const back = ta.selectionDirection == "backward"
-                const caret = (a if back else z) if e.shiftKey else (a if (e.key == "ArrowLeft") else z)
-                if (not e.shiftKey) and (a != z):
+                const caret = (a if back else z) if e.shiftKey else (a if e.key == "ArrowLeft" else z)
+                if not e.shiftKey and a != z:
                     return
                 # (a plain arrow with a selection just collapses it, as usual)
                 const cs = v.lastIndexOf("\n", caret - 1) + 1
-                const ce = cs + regex("^ *", "").exec(v.slice(cs))[0].length
+                const ce = cs + regex(r"^ *", "").exec(v.slice(cs))[0].length
                 let to = None
-                if ((e.key == "ArrowLeft") and (caret > cs)) and (caret <= ce):
+                if e.key == "ArrowLeft" and caret > cs and caret <= ce:
                     const col = caret - cs
-                    to = caret - ((col % 4) or 4)
-                if ((e.key == "ArrowRight") and (caret >= cs)) and (caret < ce):
+                    to = caret - (col % 4 or 4)
+                if e.key == "ArrowRight" and caret >= cs and caret < ce:
                     const col = caret - cs
-                    to = Math.min(ce, caret + (4 - (col % 4)))
+                    to = Math.min(ce, caret + (4 - col % 4))
                 if to is null:
                     return
                 e.preventDefault()
@@ -3954,22 +4011,22 @@ def _cb8wyl_1():
                     ta.setSelectionRange(to, to)
                 else:
                     const anchor = z if back else a
-                    ta.setSelectionRange(Math.min(anchor, to), Math.max(anchor, to), "backward" if (to < anchor) else "forward")
+                    ta.setSelectionRange(Math.min(anchor, to), Math.max(anchor, to), "backward" if to < anchor else "forward")
             elif e.key == "Enter":
                 const s = ta.selectionStart
                 const before = ta.value.slice(0, s)
                 const ln = before.slice(before.lastIndexOf("\n") + 1)
-                const ind = regex("^\\s*", "").exec(ln)[0] + ("    " if regex(":\\s*$", "").test(ln) else "")
+                const ind = regex(r"^\s*", "").exec(ln)[0] + ("    " if regex(r":\s*$", "").test(ln) else "")
                 e.preventDefault()
                 ta.setRangeText("\n" + ind, s, ta.selectionEnd, "end")
                 ta.dispatchEvent(new Event("input", {"bubbles": True}))
                 # (so the colored copy behind the box updates right away)
-        ta.addEventListener("keydown", _cb8wyl_373)
-        def _cb8wyl_377(ev):
-            def _cb8wyl_378(e):
+        ta.addEventListener("keydown", on_keydown_2)
+        def each_ev(ev):
+            def on_e(e):
                 e.stopPropagation()
-            ta.addEventListener(ev, _cb8wyl_378)
-        ["keyup", "keypress"].forEach(_cb8wyl_377)
+            ta.addEventListener(ev, on_e)
+        ["keyup", "keypress"].forEach(each_ev)
     CODE_THEMES = [["monokai", "Monokai"], ["poolside", "Poolside"], ["poolside-light", "Poolside Light"]]
     # ✏️ Draw: a blank page the size of the note (where the program will play), with Annotate's inks; Done hands back
     # the drawing as an @@ink="strokes='...'" line (nothing is drawn: nothing comes back)
@@ -3980,29 +4037,29 @@ def _cb8wyl_1():
         # (the program's page is the note inside its margins, so the blank page is exactly that size, and a stroke lands where you drew it)
         cs = getComputedStyle(cont)
         pad = lambda k: parseFloat(cs[k]) or 0
-        w = Math.max(240, ((cont.clientWidth or 800) - pad("paddingLeft")) - pad("paddingRight"))
-        h = Math.max(240, ((cont.clientHeight or 600) - pad("paddingTop")) - pad("paddingBottom"))
+        w = Math.max(240, (cont.clientWidth or 800) - pad("paddingLeft") - pad("paddingRight"))
+        h = Math.max(240, (cont.clientHeight or 600) - pad("paddingTop") - pad("paddingBottom"))
         back = document.createElement("div")
         back.className = "bl-draw-back"
-        back.innerHTML = (((("<div class=\"bl-draw-head\"><b>✏️ Draw</b><span>A blank page the size of your note’s page! Draw with the inks below, then press <b>Done</b> to put the drawing into your code!</span></div>" + "<div class=\"bl-draw-page\" style=\"width:") + w) + "px;height:") + h) + "px\"></div>"
+        back.innerHTML = "<div class=\"bl-draw-head\"><b>✏️ Draw</b><span>A blank page the size of your note’s page! Draw with the inks below, then press <b>Done</b> to put the drawing into your code!</span></div>" + "<div class=\"bl-draw-page\" style=\"width:" + w + "px;height:" + h + "px\"></div>"
         document.body.appendChild(back)
         page = back.querySelector(".bl-draw-page")
-        def _cb8wyl_379():
+        def fn_17():
             layer = page.querySelector("svg.an-ink-layer")
             list = window.AnnotateInk.strokesOf(layer) if layer else []
             back.remove()
             if list.length:
-                def _cb8wyl_380(k):
-                    return (((((k.t + ":") + k.c) + ":") + k.w) + ":") + k.d
-                done(("@@ink=\"strokes='" + list.map(_cb8wyl_380).join("|")) + "'\"")
-        window.AnnotateInk.start(page, {"onStop": _cb8wyl_379})
+                def map_k_2(k):
+                    return k.t + ":" + k.c + ":" + k.w + ":" + k.d
+                done("@@ink=\"strokes='" + list.map(map_k_2).join("|") + "'\"")
+        window.AnnotateInk.start(page, {"onStop": fn_17})
     # The ✎ editor: name + code!
     def openEditor(prog):
         stop(prog, True)
         ta = prog.querySelector(".bl-code")
         back = document.createElement("div")
         back.className = "bl-edit-back"
-        back.innerHTML = ("<div class=\"bl-edit-dlg\" role=\"dialog\" aria-label=\"Edit program\"><div class=\"bl-docs-head\"><b>Edit program</b><button type=\"button\" class=\"bl-docs-x\" title=\"Close\">✕</button></div>" + "<div class=\"bl-edit-body\"><label class=\"bl-edit-lbl\">Name<input class=\"bl-edit-name\" type=\"text\" maxlength=\"40\" spellcheck=\"false\"></label><div class=\"bl-edit-lbl\">Code<span class=\"bl-seg\" role=\"tablist\" aria-label=\"Code language\"><button type=\"button\" class=\"bl-seg-b on\" data-mode=\"bitlang\" role=\"tab\" aria-selected=\"true\">BitLang</button><button type=\"button\" class=\"bl-seg-b\" data-mode=\"bbml\" role=\"tab\" aria-selected=\"false\">BBML</button></span><span class=\"bl-edit-wrap\"><pre class=\"bl-hl\" aria-hidden=\"true\"></pre><textarea class=\"bl-edit-code\" spellcheck=\"false\" autocomplete=\"off\" autocapitalize=\"off\"></textarea></span><span class=\"bl-seg-note\" hidden>BBML sets up the page before <b>onstart</b> runs: <code>&lt;line&gt;</code>, <code>&lt;btn do=\"fn\"&gt;</code>, <code>&lt;textbox var=\"x\"&gt;</code>, <code>{expressions}</code>… (see the Guide)</span></div></div>") + "<div class=\"bl-edit-foot\"><button type=\"button\" class=\"bl-btn bl-docs\" data-a=\"docs\" title=\"BitLang guide\">? Guide</button><button type=\"button\" class=\"bl-btn bl-draw\" data-a=\"draw\" title=\"Draw on a blank page the size of this note: Done puts the drawing into your code\">✏️ Draw</button><span class=\"bl-sp\"></span><label class=\"bl-theme\">Theme <select class=\"bl-theme-sel\" aria-label=\"Code theme\"></select></label><button type=\"button\" class=\"bl-btn bl-cancel\" data-a=\"cancel\">Cancel</button><button type=\"button\" class=\"bl-btn\" data-a=\"save\">Save</button><button type=\"button\" class=\"bl-btn bl-run\" data-a=\"play\">Save &amp; ▶ Play</button></div></div>"
+        back.innerHTML = "<div class=\"bl-edit-dlg\" role=\"dialog\" aria-label=\"Edit program\"><div class=\"bl-docs-head\"><b>Edit program</b><button type=\"button\" class=\"bl-docs-x\" title=\"Close\">✕</button></div>" + "<div class=\"bl-edit-body\"><label class=\"bl-edit-lbl\">Name<input class=\"bl-edit-name\" type=\"text\" maxlength=\"40\" spellcheck=\"false\"></label><div class=\"bl-edit-lbl\">Code<span class=\"bl-seg\" role=\"tablist\" aria-label=\"Code language\"><button type=\"button\" class=\"bl-seg-b on\" data-mode=\"bitlang\" role=\"tab\" aria-selected=\"true\">BitLang</button><button type=\"button\" class=\"bl-seg-b\" data-mode=\"bbml\" role=\"tab\" aria-selected=\"false\">BBML</button></span><span class=\"bl-edit-wrap\"><pre class=\"bl-hl\" aria-hidden=\"true\"></pre><textarea class=\"bl-edit-code\" spellcheck=\"false\" autocomplete=\"off\" autocapitalize=\"off\"></textarea></span><span class=\"bl-seg-note\" hidden>BBML sets up the page before <b>onstart</b> runs: <code>&lt;line&gt;</code>, <code>&lt;btn do=\"fn\"&gt;</code>, <code>&lt;textbox var=\"x\"&gt;</code>, <code>{expressions}</code>… (see the Guide)</span></div></div>" + "<div class=\"bl-edit-foot\"><button type=\"button\" class=\"bl-btn bl-docs\" data-a=\"docs\" title=\"BitLang guide\">? Guide</button><button type=\"button\" class=\"bl-btn bl-draw\" data-a=\"draw\" title=\"Draw on a blank page the size of this note: Done puts the drawing into your code\">✏️ Draw</button><span class=\"bl-sp\"></span><label class=\"bl-theme\">Theme <select class=\"bl-theme-sel\" aria-label=\"Code theme\"></select></label><button type=\"button\" class=\"bl-btn bl-cancel\" data-a=\"cancel\">Cancel</button><button type=\"button\" class=\"bl-btn\" data-a=\"save\">Save</button><button type=\"button\" class=\"bl-btn bl-run\" data-a=\"play\">Save &amp; ▶ Play</button></div></div>"
         document.body.appendChild(back)
         # (✏️ Draw needs Annotate's inks: pages without them get no Draw button)
         if not window.AnnotateInk:
@@ -4019,65 +4076,62 @@ def _cb8wyl_1():
         mode = "bitlang"
         hlEl = back.querySelector(".bl-hl")
         # the code theme (Monokai, Poolside, Poolside Light): the same choice Writeout's Source mode uses
-        def _cb8wyl_381():
+        def fn_18():
             sel = back.querySelector(".bl-theme-sel")
             if not sel:
                 return
-            def _cb8wyl_382(t):
-                return ((((("<option value=\"" + t[0]) + "\"") + (" selected" if (codeTheme() == t[0]) else "")) + ">") + t[1]) + "</option>"
-            sel.innerHTML = CODE_THEMES.map(_cb8wyl_382).join("")
-            def _cb8wyl_383():
+            def map_t(t):
+                return "<option value=\"" + t[0] + "\"" + (" selected" if codeTheme() == t[0] else "") + ">" + t[1] + "</option>"
+            sel.innerHTML = CODE_THEMES.map(map_t).join("")
+            def on_change_3():
                 setCodeTheme(sel.value)
-            sel.addEventListener("change", _cb8wyl_383)
-        _cb8wyl_381()
-        def _cb8wyl_384():
-            hlEl.innerHTML = (highlightBBML(code.value) if (mode == "bbml") else highlight(code.value)) + "\n"
+            sel.addEventListener("change", on_change_3)
+        fn_18()
+        def paint():
+            hlEl.innerHTML = (highlightBBML(code.value) if mode == "bbml" else highlight(code.value)) + "\n"
             hlEl.scrollTop = code.scrollTop
             hlEl.scrollLeft = code.scrollLeft
-        paint = _cb8wyl_384
-        def _cb8wyl_385(b):
-            def _cb8wyl_386():
+        def each_b(b):
+            def on_click_3():
                 to = b.getAttribute("data-mode")
                 if to == mode:
                     return
                 bufs[mode] = code.value
                 mode = to
                 code.value = bufs[mode]
-                def _cb8wyl_387(x):
+                def each_x_6(x):
                     on = x == b
                     x.classList.toggle("on", on)
                     x.setAttribute("aria-selected", "true" if on else "false")
-                back.querySelectorAll(".bl-seg-b").forEach(_cb8wyl_387)
+                back.querySelectorAll(".bl-seg-b").forEach(each_x_6)
                 back.querySelector(".bl-seg-note").hidden = mode != "bbml"
-                code.setAttribute("aria-label", "BBML markup" if (mode == "bbml") else "BitLang code")
+                code.setAttribute("aria-label", "BBML markup" if mode == "bbml" else "BitLang code")
                 code.focus()
                 code.setSelectionRange(0, 0)
                 code.scrollTop = 0
                 code.scrollLeft = 0
                 paint()
-            b.addEventListener("click", _cb8wyl_386)
-        back.querySelectorAll(".bl-seg-b").forEach(_cb8wyl_385)
+            b.addEventListener("click", on_click_3)
+        back.querySelectorAll(".bl-seg-b").forEach(each_b)
         code.addEventListener("input", paint)
-        def _cb8wyl_388():
+        def on_scroll():
             hlEl.scrollTop = code.scrollTop
             hlEl.scrollLeft = code.scrollLeft
-        code.addEventListener("scroll", _cb8wyl_388)
+        code.addEventListener("scroll", on_scroll)
         paint()
-        def _cb8wyl_389(e):
+        def on_keydown_3(e):
             e.stopPropagation()
-        name.addEventListener("keydown", _cb8wyl_389)
-        def _cb8wyl_390():
+        name.addEventListener("keydown", on_keydown_3)
+        def close():
             back.remove()
             document.removeEventListener("keydown", onKey, True)
-        close = _cb8wyl_390
-        def _cb8wyl_391(e):
+        def onKey(e):
             if e.key == "Escape":
                 e.preventDefault()
                 e.stopPropagation()
                 close()
-        onKey = _cb8wyl_391
         document.addEventListener("keydown", onKey, True)
-        def _cb8wyl_392():
+        def save():
             t = (name.value or "Program").trim().slice(0, 40) or "Program"
             prog.setAttribute("data-bl-title", t)
             tx = prog.querySelector(".bl-chip-text")
@@ -4085,7 +4139,7 @@ def _cb8wyl_1():
                 tx.textContent = t
             bufs[mode] = code.value
             bbBox = prog.querySelector(".bl-bbml")
-            if (not bbBox) and bufs.bbml:
+            if not bbBox and bufs.bbml:
                 bbBox = document.createElement("textarea")
                 bbBox.className = "bl-bbml"
                 bbBox.hidden = True
@@ -4099,13 +4153,12 @@ def _cb8wyl_1():
                 ta.textContent = "\n" + bufs.bitlang
                 ta.value = bufs.bitlang
                 ta.dispatchEvent(new Event("input", {"bubbles": True}))
-        save = _cb8wyl_392
-        def _cb8wyl_393(e):
+        def on_mousedown(e):
             if e.target == back:
                 close()
-        back.addEventListener("mousedown", _cb8wyl_393)
+        back.addEventListener("mousedown", on_mousedown)
         back.querySelector(".bl-docs-x").addEventListener("click", close)
-        def _cb8wyl_394(e):
+        def on_click_4(e):
             a = e.target.closest and e.target.closest("[data-a]")
             if not a:
                 return
@@ -4113,19 +4166,19 @@ def _cb8wyl_1():
             if act == "docs":
                 openDocs()
             elif act == "draw":
-                def _cb8wyl_395(line):
+                def open_draw_fn_line(line):
                     # the drawing goes in at the caret, on a line of its own
                     # (with the same indent as the line the caret is on, so a drawing made inside onstart() stays in it)
                     at = code.selectionStart
                     before = code.value.slice(0, at)
                     cur = before.slice(before.lastIndexOf("\n") + 1)
                     prev = before.split("\n").reverse().find(lambda ln: ln.trim()) or ""
-                    ind = regex("^\\s*", "").exec(cur if cur.trim() else prev)[0] + ("    " if ((not cur.trim()) and regex(":\\s*$", "").test(prev)) else "")
-                    text = ((("\n" if cur.trim() else "") + ind) + line) + "\n"
+                    ind = regex(r"^\s*", "").exec(cur if cur.trim() else prev)[0] + ("    " if not cur.trim() and regex(r":\s*$", "").test(prev) else "")
+                    text = ("\n" if cur.trim() else "") + ind + line + "\n"
                     code.focus()
                     code.setRangeText(text, at, code.selectionEnd, "end")
                     code.dispatchEvent(new Event("input", {"bubbles": True}))
-                openDraw(prog, _cb8wyl_395)
+                openDraw(prog, open_draw_fn_line)
             elif act == "cancel":
                 close()
             elif act == "save":
@@ -4135,30 +4188,30 @@ def _cb8wyl_1():
                 save()
                 close()
                 play(prog)
-        back.addEventListener("click", _cb8wyl_394)
-        def _cb8wyl_396():
+        back.addEventListener("click", on_click_4)
+        def later_7():
             code.focus()
             code.setSelectionRange(0, 0)
             code.scrollTop = 0
             paint()
-        setTimeout(_cb8wyl_396, 0)
+        setTimeout(later_7, 0)
     wired = new WeakSet()
     def hydrate(root):
         scope = root or document
         # a program view that is saved inside a note but not running (left by an older version, or a crash) is just clutter: remove it
-        def _cb8wyl_397(v):
-            if not ((((BitLang.__views and BitLang.__views.has(v)) and v.isConnected) and v.querySelector(".bl-over-stop")) and live.get(v.__prog)):
+        def call_fn_v(v):
+            if not (BitLang.__views and BitLang.__views.has(v) and v.isConnected and v.querySelector(".bl-over-stop") and live.get(v.__prog)):
                 v.remove()
-        [].forEach.call(scope.querySelectorAll(".bl-view"), _cb8wyl_397)
+        [].forEach.call(scope.querySelectorAll(".bl-view"), call_fn_v)
         # programs saved by the first version (a big block) become chips!
-        def _cb8wyl_398(h):
+        def each_h(h):
             old = h.closest(".bl-prog")
             oc = old.querySelector(".bl-code")
             t = document.createElement("div")
             t.innerHTML = blockHTML(oc.value if oc else "", old.getAttribute("data-bl-id"))
             old.replaceWith(t.firstElementChild)
-        scope.querySelectorAll(".bl-prog .bl-head").forEach(_cb8wyl_398)
-        def _cb8wyl_399(prog):
+        scope.querySelectorAll(".bl-prog .bl-head").forEach(each_h)
+        def each_prog(prog):
             if wired.has(prog):
                 return
             wired.add(prog)
@@ -4167,16 +4220,16 @@ def _cb8wyl_1():
                 prog.setAttribute("data-bl-id", newId())
             ta = prog.querySelector(".bl-code")
             if ta:
-                def _cb8wyl_400():
+                def on_input_2():
                     v = ta.value
                     ta.textContent = "\n" + v
                     ta.value = v
-                ta.addEventListener("input", _cb8wyl_400)
-            def _cb8wyl_401(e):
+                ta.addEventListener("input", on_input_2)
+            def on_mousedown_2(e):
                 e.preventDefault()
                 e.stopPropagation()
-            prog.addEventListener("mousedown", _cb8wyl_401)
-            def _cb8wyl_402(e):
+            prog.addEventListener("mousedown", on_mousedown_2)
+            def on_click_5(e):
                 e.preventDefault()
                 e.stopPropagation()
                 if e.target.closest and e.target.closest(".bl-chip-edit"):
@@ -4185,8 +4238,8 @@ def _cb8wyl_1():
                     stop(prog)
                 else:
                     play(prog)
-            prog.addEventListener("click", _cb8wyl_402)
-        scope.querySelectorAll(".bl-prog").forEach(_cb8wyl_399)
+            prog.addEventListener("click", on_click_5)
+        scope.querySelectorAll(".bl-prog").forEach(each_prog)
     # ================= Guide =================
     DOCS = "\n<h1>BitLang</h1>\n<p>BitLang is a tiny language for making little programs and games inside Bitbook notes (and Omicron pages). Add a <b>Programs</b> skill to a note and it becomes a chip, just like a BeepBox song: press <b>✎</b> on the chip to edit the code, and click the chip to play! While a program plays it <b>takes over the whole document</b> (text, buttons and songs), and the <b>■ Stop</b> button at the top-right (or Esc) brings your document back. Bitbook is the editor; the same chip also plays in Omicron.</p>\n\n<h2>Your first program</h2>\n<pre>fn onstart():\n    renderRT(\"=Y=Hello=Y= from **BitLang**!\", line=\"1\")</pre>\n<p><code>fn onstart():</code> runs once when the program starts. Indentation (4 spaces) shows what belongs to a function, an <code>if</code> or a loop, like in Python.</p>\n\n<h2>Variables</h2>\n<pre>var best = 0              # saved between plays (great for high scores!)\nvar temp score = 0        # temporary: starts fresh every play\nscore = score + 1\nscore += 1\nvar name = \"Ava\"\nvar pos = {x: 10, y: 20} # a map\nvar items = [1, 2, 3]    # a list</pre>\n<ul><li><code>var</code> keeps its value after you stop, and comes back next time you play.</li><li><code>var temp</code> is reset on every play.</li><li>Values: numbers, <code>\"text\"</code>, <code>true</code>/<code>false</code>, <code>null</code>, lists <code>[ ]</code>, maps <code>{ }</code>.</li><li>A bare link is text: <code>var song = https://example.com/#abc</code></li><li>Comments start with <code>#</code>.</li></ul>\n\n<h2>Functions and events</h2>\n<pre>fn add(a, b=1):\n    return a + b\n\nfn onstart():     # once, when the program starts\nfn onframe(dt):   # about 60 times a second while it plays; dt = seconds since the last frame\nfn onkey(k):      # a key goes down (\"a\", \"arrowleft\", \"space\"...)\nfn onkeyup(k):    # a key goes up\nfn onend():       # when the program stops</pre>\n<p>In the code editor, <b>Tab</b> indents to the next step of 4 spaces, <b>Shift+Tab</b> takes one step away, and inside the indentation <b>Backspace</b>, <b>Delete</b> and the <b>arrow keys</b> treat each 4 spaces as one tab.</p>\n<p>Call a function with <code>add(2, 3)</code> or by name: <code>add(2, b=5)</code>.</p>\n\n<p><code>onframe</code> only changes the document (<code>renderRT</code>, <code>print</code>, buttons...). Rewriting the same text is free, so a clock or a counter can update every frame:</p>\n<pre>var temp t = 0\n\nfn onframe(dt):\n    t += dt\n    renderRT(\"Seconds: **\" + floor(t) + \"**\", line=\"1\")</pre>\n\n<h2>Choices and loops</h2>\n<pre>if score > 10:\n    print(\"Great!\")\nelif score > 5:\n    print(\"Nice\")\nelse:\n    print(\"Keep going\")\n\nwhile lives > 0:\n    lives -= 1\n\nfor i in range(5):        # 0, 1, 2, 3, 4\n    print(i)\nfor item in items:\n    print(item)\n# break  continue  pass  return</pre>\n<p>Operators: <code>+ - * / % **</code>, comparisons <code>== != &lt; &gt; &lt;= &gt;=</code>, <code>and or not</code>, and <code>in</code> (<code>3 in items</code>). Text + anything joins: <code>\"Score \" + score</code>.</p>\n\n<h2>Input and sound</h2>\n<table>\n<tr><td><code>key(\"ArrowLeft\")</code></td><td><code>true</code> while that key is held (<code>key(\"a\")</code>, <code>key(\"space\")</code>)</td></tr>\n<tr><td><code>beep(freq, ms)</code></td><td>A little square-wave beep</td></tr>\n<tr><td><code>remvar(name)</code></td><td>Removes a <code>var temp</code> variable (give its name, like <code>remvar(score)</code>). Using it afterwards is an error until you create it again with <code>var temp</code>. Saved <code>var</code> variables can't be removed!</td></tr>\n<tr><td><code>stop()</code></td><td>End the program</td></tr>\n<tr><td><code>time()</code></td><td>Seconds since you pressed Play</td></tr>\n</table>\n\n<h2>Text output</h2>\n<table>\n<tr><td><code>print(a, b, ...)</code></td><td>Adds a line of plain text</td></tr>\n<tr><td><code>renderRT(html, line=\"1\")</code></td><td>Shows <b>rich text</b> on a numbered line. <code>line=\"2\"</code> <b>takes over</b> line 2, replacing whatever was written there before (by <code>renderRT</code>, a quick command, or <code>print</code>). Leave <code>line</code> out and it adds the next free line instead (the same statement keeps its own line, so a loop or <code>onframe</code> updates it in place). It understands HTML and Keydown: <code>=Y=gel=Y=</code>, <code>**bold**</code>, <code>#C#chip#</code>… Where Poolside Keydown is loaded (Bitbook, Waterflow, Writeout, OpenDB), a part of the text can be written in it with <code>;;pk{ ... }</code>, like <code>renderRT(\"Score: ;;pk{ &lt;tip Nice!&gt; }\")</code> (use single quotes for any quotes inside).</td></tr>\n<tr><td><code>ink(\"gel:red:9:M10 10L80 40\")</code></td><td>Draws on the program's page with Bitbook's Annotate inks, over everything else. The easy way: press <b>✏️ Draw</b> in the editor, draw, and press <b>Done</b>: the drawing goes into your code as an <code>@@ink=\"strokes='...'\"</code> line, which runs just like <code>ink(...)</code>!</td></tr>\n<tr><td><code>wait(2)</code></td><td><b>Pauses</b> the program for that many seconds (<code>wait(0.5)</code> is half a second), then carries on with the next line! It works on a line of its own: at the top level, in <code>onstart</code>, buttons, keys, and functions of your own called on their own line. A <code>while true:</code> loop with a <code>wait</code> inside never runs out of time, and <b>Stop</b> ends the waiting.</td></tr>\n<tr><td><code>inkc()</code></td><td><b>Clears the ink</b>: every drawing made with <code>ink(...)</code> (or an <code>@@ink</code> line) leaves the page. Draw again any time with <code>ink(...)</code>!</td></tr>\n<tr><td><code>renderPT(text, line=\"1\")</code></td><td>Like <code>renderRT</code>, but <b>plain text</b>: no Keydown, no HTML, shown exactly as written (<code>**stars**</code> stay as stars). Same line rules: <code>line=N</code> takes over line N, no <code>line</code> adds the next free line, and inside another call or a <code>&amp;</code> row it just hands back its text.</td></tr>\n<tr><td><code>btn(function, contents)</code></td><td>A clickable button! The <b>function</b> runs when it is clicked; the <b>contents</b> can be anything <code>renderRT</code> understands. A button has <b>no style of its own</b>, so whatever you put inside becomes the button: a Keydown chip (<code>#C#Play#</code>), an Annotate highlight, an image, plain text… Show it with <code>renderRT(btn(restart, \"↻ Again\") + \"\", line=\"2\")</code>. You can mix buttons, text and skills in one line.</td></tr>\n</table>\n\n<h2>BBML: set up the page without renderRT</h2>\n<p>BBML is a little markup (it looks like HTML) for a program's <b>starting page</b>. In the ✎ editor, switch the <b>BitLang | BBML</b> button to write it. When the program plays, the BBML lines appear first (right after your top-level code), then <code>onstart</code> runs and keeps adding lines after them.</p>\n<pre class=\"bbml\">&lt;!-- comments look like this --&gt;\n&lt;line&gt;Welcome, **{name}**! Next year you are {age + 1}.&lt;/line&gt;\nA loose line of text becomes its own line too.\n&lt;row&gt;\n    &lt;btn do=\"start\"&gt;#G#Start#&lt;/btn&gt;\n    &lt;btn do=\"stop\"&gt;#R#Exit#&lt;/btn&gt;\n&lt;/row&gt;\n&lt;line&gt;Name: &lt;textbox var=\"name\"&gt;Your name&lt;/textbox&gt; Age: &lt;counter var=\"age\" min=\"0\" max=\"120\"/&gt;&lt;/line&gt;\n&lt;line n=\"9\"&gt;&lt;annotate type=\"bubble\" color=\"pink\"&gt;Line 9, in a bubble&lt;/annotate&gt;&lt;/line&gt;\n&lt;pt&gt;Plain text: **these stars stay**&lt;/pt&gt;</pre>\n<table>\n<tr><td><code>&lt;line&gt;…&lt;/line&gt;</code> <code>&lt;row&gt;</code></td><td>One line of rich text (Keydown works). <code>n=\"9\"</code> puts it on line 9. Everything inside, buttons included, sits on that one line.</td></tr>\n<tr><td><code>{expression}</code></td><td>Any BitLang expression, worked out when the page is set up: <code>{name}</code>, <code>{age + 1}</code>, <code>{upper(name)}</code>. Write <code>{</code> for a real brace and <code>&lt;</code> for a real &lt;.</td></tr>\n<tr><td><code>&lt;btn do=\"fn\"&gt;…&lt;/btn&gt;</code></td><td>A button that runs a function (or <code>stop</code>, or <code>do=\"lam(...)\"</code>). Its contents are what it looks like.</td></tr>\n<tr><td><code>&lt;textbox var=\"x\"&gt;hint&lt;/textbox&gt;</code></td><td>A textbox tied to a variable (<code>value=\"...\"</code> to start with text).</td></tr>\n<tr><td><code>&lt;counter var=\"x\" min=\"0\" max=\"9\"/&gt;</code></td><td>A number box tied to a variable.</td></tr>\n<tr><td><code>&lt;effect saturation=\"0\" blur=\"1\"&gt;…&lt;/effect&gt;</code></td><td>An effect around everything inside (saturation, brightness, contrast, grayscale, sepia, invert, hue, blur, opacity, tint=\"red\" with tintamount=\"0.5\", or filter=\"a CSS filter\").</td></tr>\n<tr><td><code>&lt;annotate type=\"box\" color=\"3\"&gt;…&lt;/annotate&gt;</code></td><td>An Annotate highlight (any type, color by number or name).</td></tr>\n<tr><td><code>&lt;beepbox src=\"link\" label=\"Song\"/&gt;</code></td><td>A BeepBox song chip.</td></tr>\n<tr><td><code>&lt;pt&gt;…&lt;/pt&gt;</code></td><td>Plain text (no Keydown).</td></tr>\n<tr><td><code>&lt;b&gt;</code> <code>&lt;i&gt;</code> <code>&lt;br&gt;</code>…</td><td>Any other tag is passed through as HTML.</td></tr>\n</table>\n<p>Variables and functions come from your BitLang code, so declare them there (<code>var name = \"\"</code>, <code>fn start():</code>). Mistakes show as <b>BBML line N</b>. In the editor, BBML tag names are bright green, attribute names blue, values and text in quotes green, and <code>{expressions}</code> are colored like BitLang.</p>\n\n<h2>Lines: writing and overwriting</h2>\n<pre>fn onstart():\n    renderRT(\"first\")                  # no line: takes the next free line (1)\n    renderRT(\"second\")                 # line 2\n    renderRT(\"OVERRIDDEN\", line=1)     # line 1 now says OVERRIDDEN\n    annotate_bubble(\"quick commands count as lines too\")   # line 3\n    print(\"so does print\")                                  # line 4</pre>\n<p>Every piece of output sits on a numbered line, in order. <code>renderRT(\"text\", line=N)</code> always <b>replaces</b> line N, even when it has been written on already, so you can redraw one line (a score, a status) without touching the rest. Without <code>line</code>, a new line is added at the end.</p>\n\n<h2>Rows: several things on one line</h2>\n<p>End a line with <code>&amp;</code> and the next line joins it, so quick commands and buttons sit side by side. They can be stacked as long as you like:</p>\n<pre>fn onstart():\n    btn(submit, renderRT(\"#C#Submit#\")) &amp;\n    btn(stop, renderRT(\"#R#Exit#\")) &amp;\n    btn(go, renderRT(\"#G#Go#\"))\n\nfn submit():\n    renderRT(\"Submitted!\", line=9)\n\nfn go():\n    renderRT(\"Going!\", line=9)</pre>\n<p>The three buttons appear in one row (one output line). <code>&amp;</code> also works inside <code>renderRT(...)</code> to join text pieces, and the next component can be indented however you like. The last line of a row has no <code>&amp;</code>.</p>\n\n<h2>onhover: change what shows when the mouse is over it</h2>\n<p>Give <code>btn</code>, <code>renderRT</code> or <code>renderPT</code> an <b>onhover</b> and its contents are swapped for the new ones while the mouse is over it (it keeps the room for both, so nothing jumps around). The hover contents are <b>Keydown</b> too, like <code>renderRT(\"**Hi**\", onhover=\"=Y=Bye=Y=\")</code>, and can be a <code>renderRT(...)</code> result as well. Inside <code>renderPT</code> they stay plain text, no Keydown. The swap fades (add <code>transition=0</code> to make it instant), and the hover contents can hold <b>effects</b>, like <code>onhover=effect_size(\"Play\", 1.3)</code> to grow while the mouse is over it:</p>\n<pre>fn onstart():\n    renderRT(btn(go, \"#C#Play#\", onhover=\"#G#Let's go!#\"), line=\"1\")\n    renderRT(\"Move the mouse here\", onhover=\"**Hello!** =Y=Nice to meet you=Y=\", line=\"2\")\n    renderPT(\"Plain text\", onhover=\"**stars** stay stars\", line=\"3\")\n    renderRT(hover(btn(go, \"Open\"), \"Opens the door\"), line=\"4\")   # hover(contents, onhover) works on anything\n\nfn go():\n    print(\"clicked\")</pre>\n<p>In BBML, write <code>onhover=\"...\"</code> on <code>&lt;btn&gt;</code>, <code>&lt;pt&gt;</code>, <code>&lt;line&gt;</code>, <code>&lt;row&gt;</code> or <code>&lt;span&gt;</code>, like <code>&lt;btn do=\"go\" onhover=\"#G#Go!#\"&gt;#C#Play#&lt;/btn&gt;</code>.</p>\n\n<h2>Effects: saturation, brightness, blur and more</h2>\n<p>An effect wraps text with Keydown formatting, or an element like a button or a text box, and changes how it looks. Everything outside it stays as it is:</p>\n<pre>fn onstart():\n    renderRT(effect_saturation(\"++R+Text++ \", 0) + \"Normal text\")     # the red chip turns gray\n    renderRT(effect_blur(\"**soft** words\", 1.5) + \" and sharp ones\")\n    renderRT(effect_grayscale(btn(go, \"#G#Go#\"), 1) &amp; btn(go, \"#G#Go#\"))   # an element: the first button turns gray\n    renderRT(effect_brightness(effect_hue(\"++B+Hue turned++\", 120), 1.4))   # effects can sit inside each other\n\nfn go():\n    print(\"clicked\")</pre>\n<table>\n<tr><td><code>effect_saturation(x, n)</code></td><td>0 is gray, 1 is normal, 2 is extra vivid.</td></tr>\n<tr><td><code>effect_brightness(x, n)</code></td><td>0 is black, 1 is normal, 2 is twice as bright.</td></tr>\n<tr><td><code>effect_contrast(x, n)</code></td><td>0 is flat gray, 1 is normal, 2 is punchy.</td></tr>\n<tr><td><code>effect_grayscale(x, n)</code> <code>effect_sepia(x, n)</code> <code>effect_invert(x, n)</code></td><td>0 is normal, 1 is fully gray, brown or flipped.</td></tr>\n<tr><td><code>effect_hue(x, degrees)</code></td><td>Turns every color around the color wheel.</td></tr>\n<tr><td><code>effect_blur(x, pixels)</code></td><td>Makes it soft.</td></tr>\n<tr><td><code>effect_opacity(x, n)</code></td><td>0 is invisible, 1 is normal.</td></tr>\n<tr><td><code>effect_tint(x, color, n)</code></td><td>Colors it, like a colored glass over it: the light and dark parts stay. The color is a name (<code>\"red\"</code>, <code>\"slate\"</code>), a number 1 to 13 (like annotate), <code>\"#336699\"</code> or <code>\"rgb(51, 102, 153)\"</code>. <code>n</code> is how strong, from 0 (the original) to 1 (all the way, the default).</td></tr>\n<tr><td><code>effect_size(x, n, seconds)</code></td><td>Makes it bigger or smaller: 1 is normal, 1.5 is half as big again, 0.5 is half the size. It grows smoothly and does not push the words around it. Made for <code>onhover</code>, like <code>btn(go, \"Play\", onhover=effect_size(\"Play\", 1.3))</code>.</td></tr>\n<tr><td><code>effect_shadow(x, dx, dy, blur, color)</code></td><td>A soft shadow that follows the shape, like <code>effect_shadow(\"Hi\", 2, 2, 4, \"red\")</code>.</td></tr>\n<tr><td><code>effect(x, \"saturate(0.5) blur(1px)\")</code></td><td>Several at once, written as a CSS filter (blur, brightness, contrast, grayscale, hue-rotate, invert, opacity, saturate, sepia, drop-shadow).</td></tr>\n</table>\n<p><b>Turning transitions off:</b> add <code>transition=0</code> (or <code>transition=false</code>, <code>transition=\"off\"</code>) to the button, text or effect that you do not want to animate, like <code>btn(go, \"Play\", onhover=effect_size(\"Play\", 1.3, transition=0), transition=0)</code>: the first <code>transition=0</code> stops the growing, the second stops the fade between the two. Leave it out for the smooth default.</p>\n<p><b>Transitions:</b> every effect eases in over a quarter of a second when it changes (like when the mouse arrives). Add <code>transition=0</code> (or <code>transition=false</code>) to make it instant, or <code>transition=1</code> for a slow second: <code>effect_size(\"Hi\", 2, transition=0)</code>. <code>effect_size</code> also takes the seconds as its third number. The swap of <code>onhover</code> fades the same way and takes <code>transition=</code> too. Hover contents can hold effects, so a button can grow while the mouse is over it.</p>\n<p>The thing inside can be a text, a button (<code>btn</code>), a text box, a skill and so on: write the amount after it. In BBML, <code>&lt;effect saturation=\"0\" blur=\"1\"&gt;…&lt;/effect&gt;</code> does the same around everything inside it. Numbers outside the sensible range are kept inside it. If a Keydown tag starts before an effect and ends after it, it cannot be drawn: put the whole tag inside the effect.</p>\n\n<h2>Lambdas: lam(...)</h2>\n<p>A lambda is a little function written in one place. Put statements inside <code>lam(...)</code>, separated by <code>;</code>, and keep it in a variable (or hand it straight to a button):</p>\n<pre>var done = lam(renderRT(\"Good job! You did it\", line=1); btn(stop, renderRT(\"#R#Exit#\")) &amp;; btn(submit, renderRT(\"#G#Submit#\")))\n\nfn onstart():\n    done()                  # runs every statement, in order\n\nfn later():\n    btn(lam(renderPT(\"clicked\", line=5); beep(660, 80)), \"#C#Click me#\")   # a lambda as a button's function</pre>\n<ul>\n<li>Each <code>;</code> starts the next statement, exactly like a new line.</li>\n<li>A <code>&amp;</code> right before a <code>;</code> keeps the next statement on the same line of output (the <code>&amp;</code> row rule), so the Exit and Submit buttons sit side by side.</li>\n<li>A lambda takes no values. It sees your variables, and <code>return</code> works inside it.</li>\n</ul>\n\n<h2>Saving data (browser storage)</h2>\n<table>\n<tr><td><code>ls_set(key, value)</code></td><td>Saves a number, text, true/false, list or map under a name. It is still there next time (even after closing the page).</td></tr>\n<tr><td><code>ls_get(key, default)</code></td><td>Reads it back (or <code>default</code>, or <code>null</code>, when nothing is saved).</td></tr>\n<tr><td><code>ls_remove(key)</code></td><td>Forgets one key.</td></tr>\n<tr><td><code>ls_keys()</code></td><td>A list of every key this program saved.</td></tr>\n<tr><td><code>ls_clear()</code></td><td>Forgets all of this program's keys.</td></tr>\n<tr><td><code>to_json(x)</code> <code>from_json(text, default)</code></td><td>Turn a list/map into text and back (handy with files).</td></tr>\n</table>\n<pre>var temp visits = ls_get(\"visits\", 0)\nfn onstart():\n    ls_set(\"visits\", visits + 1)\n    renderPT(\"You have been here \" + (visits + 1) + \" times\", line=1)</pre>\n<p>Every program has its own private shelf. Add <code>shared=true</code> (like <code>ls_get(\"name\", \"\", shared=true)</code>) to use a shelf all programs share. (<code>var</code> variables are also saved for you, but <code>ls_</code> gives you named keys, lists and maps.)</p>\n\n<h2>Files: export_file and import_file</h2>\n<table>\n<tr><td><code>export_file(name, text)</code></td><td>Saves a text file to the person's computer (their browser downloads it).</td></tr>\n<tr><td><code>import_file(fn)</code></td><td>Opens the file picker. When a file is chosen, <code>fn(name, text)</code> runs with its name and text. Add <code>accept=\".csv,.json\"</code> to limit the types. Files up to 1 MB.</td></tr>\n</table>\n<pre>fn onstart():\n    btn(pick, \"#C#Open a file#\") &amp;\n    btn(save, \"#G#Save a file#\")\n\nfn pick():\n    import_file(got)\n\nfn got(name, text):\n    renderPT(name + \" has \" + len(text) + \" letters\", line=3)\n\nfn save():\n    export_file(\"hello.txt\", \"Hello from BitLang!\")</pre>\n<p>The browser only opens the picker (or a download) after a click, so call these from a button's function. Programs can only read a file the person picks, and only save through a normal download.</p>\n\n<h2>Regex (patterns for text)</h2>\n<table>\n<tr><td><code>regex_test(pattern, text)</code></td><td><code>true</code> if the pattern is found anywhere in the text.</td></tr>\n<tr><td><code>regex_match(pattern, text)</code></td><td>The first match as a map (<code>m.text</code>, <code>m.index</code>, <code>m.groups</code> = the (...) parts, <code>m.named</code> for (?&lt;name&gt;...) parts) or <code>null</code>.</td></tr>\n<tr><td><code>regex_all(pattern, text)</code></td><td>A list of every match (add <code>full=true</code> for maps like regex_match).</td></tr>\n<tr><td><code>regex_replace(pattern, text, with)</code></td><td>Replaces every match. <code>$1</code> in <code>with</code> is the first (...) part.</td></tr>\n<tr><td><code>regex_split(pattern, text)</code></td><td>Cuts the text at each match into a list.</td></tr>\n</table>\n<pre>regex_test(\"^[A-Z]\", \"Hello\")                       # true\nregex_all(\"\\d+\", \"a1 b22 c333\")                      # [\"1\", \"22\", \"333\"]\nregex_replace(\"(\\w+)@(\\w+)\", \"me@site\", \"$2/$1\")    # \"site/me\"\nregex_match(\"(?&lt;y&gt;\\d{4})-(\\d\\d)\", \"on 2026-10\").named.y   # \"2026\"</pre>\n<p>Patterns work like JavaScript's. Write a backslash twice inside quotes (<code>\"\\d\"</code> for a digit). Add <code>flags=\"i\"</code> to ignore case (also <code>m</code>, <code>s</code>). Patterns up to 500 letters and texts up to 200,000 letters; a bad pattern shows a plain error.</p>\n\n<h2>Buttons (step by step)</h2>\n<p>A button runs one of your functions when someone clicks it. You need two things: <b>a function</b> that says what happens, and a <code>btn(...)</code> that puts a clickable thing on the page.</p>\n\n<h3>1. The smallest button</h3>\n<pre>fn onstart():\n    btn(hello, \"Click me\")\n\nfn hello():\n    renderRT(\"You clicked it! =Y=Hooray=Y=\", line=\"2\")</pre>\n<ul>\n<li><code>btn(hello, \"Click me\")</code> has <b>two parts</b>: first the function's name, then what the button looks like.</li>\n<li>Write the function name <b>without brackets</b>: <code>hello</code>, not <code>hello()</code>. With brackets you would run it right now instead of giving it to the button.</li>\n<li>On a line of its own, <code>btn(...)</code> shows itself. Inside other text, use <code>renderRT</code> (see 3).</li>\n</ul>\n\n<h3>2. A button that changes something (a counter)</h3>\n<pre>var temp clicks = 0\n\nfn onstart():\n    draw()\n\nfn draw():\n    renderRT(\"Clicks: **\" + clicks + \"** \" + btn(add, \"#C#+1#\"), line=\"1\")\n\nfn add():\n    clicks += 1\n    draw()</pre>\n<ul>\n<li>A button's function takes <b>no values</b>, so keep what you need in a <code>var</code> or <code>var temp</code> (here <code>clicks</code>).</li>\n<li>Pressing the button changes <code>clicks</code>, then <code>draw()</code> writes the same line again with the new number. Writing a line again <b>replaces</b> it, so the button stays in place.</li>\n</ul>\n\n<h3>3. Buttons inside text, and several at once</h3>\n<pre>fn onstart():\n    renderRT(\"Pick one: \" + btn(red, \"Red\") + \" \" + btn(blue, \"Blue\"), line=\"1\")\n\nfn red():\n    renderRT(\"You picked **red**!\", line=\"2\")\n\nfn blue():\n    renderRT(\"You picked **blue**!\", line=\"2\")</pre>\n<p>Join buttons with <code>+</code> and text, like any other text. Each <code>btn</code> needs its own function.</p>\n\n<h3>4. Make the button look like anything</h3>\n<p>A button has <b>no style of its own</b>: whatever you put inside becomes the button. Try a Keydown chip, an Annotate highlight (the quick commands are perfect), or an image:</p>\n<pre>fn onstart():\n    renderRT(btn(go, \"#C#Go!#\") + \" \" + btn(go, annotate_bubble(\"Or this\", color=6)) + \" \" + btn(go, annotate_accent(\"Or this\", 10)), line=\"1\")\n\nfn go():\n    renderRT(\"Went!\", line=\"2\")</pre>\n\n<h3>5. A button that stops the program</h3>\n<pre>fn onstart():\n    btn(stop, \"Quit\")</pre>\n<p>Built-in commands like <code>stop</code> work as the function too. (The ■ Stop button, or Esc, always works as well.)</p>\n\n<h3>If your button does nothing</h3>\n<ul>\n<li>Did you write <code>btn(hello, ...)</code> and not <code>btn(hello(), ...)</code>?</li>\n<li>Is there a <code>fn hello():</code> in your code with the same spelling?</li>\n<li>Is it on a line of its own, or inside <code>renderRT(...)</code>? A button saved in a variable is not shown until you give it to <code>renderRT</code>.</li>\n<li>Did the program stop before you clicked? A program with only <code>onstart</code> keeps running until you press ■ Stop, but an error stops everything: read the red message!</li>\n<li>Buttons cannot hand values to the function (<code>btn(add(5), ...)</code> will not work). Put the value in a <code>var</code> first.</li>\n</ul>\n\n<h2>Typing: textbox() and counter()</h2>\n<p>While a program plays, the page can't be edited, so nobody can change your text by accident. The exceptions are boxes you add yourself:</p>\n<pre>var name = \"\"\nvar temp age = 0\n\nfn onstart():\n    renderRT(\"Name: \" + textbox(\"Type your name\", variable=name), line=\"1\")\n    renderRT(\"Age: \" + counter(variable=age, min=0, max=120), line=\"2\")\n    renderRT(btn(hello, \"#C#Say hi#\"), line=\"3\")\n\nfn hello():\n    renderRT(\"Hi **\" + name + \"**, you are \" + age + \"!\", line=\"4\")</pre>\n<table>\n<tr><td><code>textbox(placeholder, variable=x)</code></td><td>A box to type in. <code>variable=x</code> (no quotes) updates the variable <b>while the person types</b>. The short form <code>textbox(\"Text here\", x)</code> does the same. The placeholder is the dimmed hint; it understands <b>Keydown and skills</b> (<code>textbox(annotate_box(\"Name\"))</code>, even songs). <code>value=\"...\"</code> sets what it starts with.</td></tr>\n<tr><td><code>counter(variable=x, min=0, max=10)</code></td><td>(Short form: <code>counter(x)</code>.) A smaller box for <b>numbers only</b> (digits, one dot, a leading minus). The variable gets a real number. Empty counts as 0. <code>min</code> and <code>max</code> are applied when the person leaves the box. It takes a placeholder too, but no Keydown typing.</td></tr>\n</table>\n<ul>\n<li>People <b>can type Keydown</b> into a textbox (<code>**bold**</code>, <code>=Y=gel=Y=</code>), but the variable gets its <b>plain text</b> (\"bold\", \"gel\"). They <b>cannot</b> add skills: anything typed is only text.</li>\n<li>A variable only changes when the text really changed, so typing stays smooth.</li>\n<li>If your program changes the variable (<code>name = \"\"</code>), the box shows the new value. Create the variable with <code>var</code> or <code>var temp</code> before using it in <code>variable=...</code>.</li>\n<li>Like buttons, boxes need <code>renderRT</code> (or a line of their own) to appear. Keys typed inside a box don't trigger <code>onkey</code>.</li>\n</ul>\n\n<h2>Skills inside programs</h2>\n<pre>var temp song = https://ultraabox.github.io/#u5N0btuff...\n\nfn onstart():\n    renderRT(skill(skill=\"beepbox\", get=song, content=inherit) + \"\", line=\"1\")</pre>\n<p><code>skill(skill=\"beepbox\", get=link, content=inherit)</code> builds a BeepBox song player. <code>content=inherit</code> means the song data is taken from the link itself (<b>inherit only works with the BeepBox skill</b>). Add <code>label=\"My song\"</code> to name the chip. In Bitbook the chip plays the song; in Omicron it opens the link.</p>\n\n<h2>Annotate: highlights in your text</h2>\n<pre>renderRT(\"Look: \" + skill(skill=\"annotate\", type=\"bubble\", color=\"pink\", content=renderRT(\"Some **totally random** text here\")), line=\"1\")</pre>\n<p><code>skill(skill=\"annotate\", type=..., color=..., content=...)</code> wraps text in one of Bitbook's Annotate highlights. <code>content</code> can be <code>renderRT(\"...\")</code>: used inside another call, <code>renderRT</code> just hands back its rich text instead of showing it. <b>type</b> is <code>highlight</code>, <code>underline</code>, <code>strikethrough</code>, <code>box</code>, <code>halo</code>, <code>brackets</code>, <code>spotlight</code>, <code>accent</code>, <code>bubble</code> or one of the colorful ones: <code>dusk</code> <code>prism</code> <code>complement</code> <code>ticket</code> <code>neon</code> <code>stamp</code> <code>tape</code> <code>checker</code> <code>halftone</code> <code>aurora</code> <code>mild</code> (pale versions of every color) <code>wrap</code> <code>belt</code> <code>bucket</code> <code>torpedo</code> <code>bottle</code> <code>packet</code> <code>select</code> <code>capsule</code> <code>frost</code> <code>pixel</code> <code>flag</code> <code>gem</code>. <b>color</b> (default <code>yellow</code>) is red, orange, gold, yellow, lime, green, turquoise, teal, cyan, blue, purple, pink or slate. Annotate highlights make great <code>btn</code> contents!</p>\n\n<h2>Quick commands</h2>\n<p>The long <code>skill(...)</code> forms have short versions:</p>\n<table>\n<tr><td><code>annotate_bubble(\"Some **totally cool** text here\", color=1)</code></td><td>The same as <code>skill(skill=\"annotate\", type=\"bubble\", color=..., content=...)</code>. There is one for every type: <code>annotate_highlight</code> <code>annotate_underline</code> <code>annotate_strikethrough</code> <code>annotate_box</code> <code>annotate_halo</code> <code>annotate_brackets</code> <code>annotate_spotlight</code> <code>annotate_accent</code> <code>annotate_bubble</code> and <code>annotate_dusk</code> <code>annotate_prism</code> <code>annotate_complement</code> <code>annotate_ticket</code> <code>annotate_neon</code> <code>annotate_stamp</code> <code>annotate_tape</code> <code>annotate_checker</code> <code>annotate_halftone</code> <code>annotate_aurora</code> <code>annotate_mild</code> <code>annotate_wrap</code> <code>annotate_belt</code> <code>annotate_bucket</code> <code>annotate_torpedo</code> <code>annotate_bottle</code> <code>annotate_packet</code> <code>annotate_select</code> <code>annotate_capsule</code> <code>annotate_frost</code> <code>annotate_pixel</code> <code>annotate_flag</code> <code>annotate_gem</code></td></tr>\n<tr><td><code>color=1</code> … <code>color=13</code></td><td>Colors by number: 1 red, 2 orange, 3 gold, 4 yellow, 5 lime, 6 green, 7 turquoise, 8 teal, 9 cyan, 10 blue, 11 purple, 12 pink, 13 slate. Names work too: <code>color=\"pink\"</code>, or put it second: <code>annotate_box(\"text\", \"blue\")</code></td></tr>\n<tr><td><code>beepbox(link, label=\"My song\")</code></td><td>The same as <code>skill(skill=\"beepbox\", get=link, content=inherit)</code></td></tr>\n</table>\n<p>On a line of their own they show themselves right away. Inside <code>renderRT(...)</code> you can mix them with other text:</p>\n<pre>annotate_bubble(\"Some **totally cool** text here\", color=1)\nrenderRT(\"Hi \" + annotate_box(\"there\", \"blue\") + \" \" + beepbox(song), line=\"9\")</pre>\n\n<h2>Lists, maps and text</h2>\n<table>\n<tr><td><code>len(x)</code></td><td>How many items / letters</td></tr>\n<tr><td><code>push(list, x)</code> <code>pop(list)</code> <code>remove(list, x)</code></td><td>Change a list</td></tr>\n<tr><td><code>list[0]</code> <code>list[-1]</code> <code>map.key</code> <code>map[\"key\"]</code></td><td>Read (or set) a slot; a missing one is <code>null</code></td></tr>\n<tr><td><code>range(n)</code> <code>range(a, b)</code> <code>range(a, b, step)</code></td><td>Lists of numbers</td></tr>\n<tr><td><code>str(x)</code> <code>num(x)</code> <code>join(list, sep)</code> <code>split(text, sep)</code> <code>upper</code> <code>lower</code> <code>contains</code> <code>keys</code></td><td>Handy tools</td></tr>\n</table>\n\n<h2>Matchers: find and swap</h2>\n<pre>var who = \"Text\"\n\nmat Censor: (\n    \"badword\"        ~> \"*******\"\n    \"just some text\" ~> 1\n)\n\nmat Swap: (\n    \"matchme\"    ~> \"replaceme\"\n    \"a_variable\" ~> who          # a value can be a variable\n    who          ~> \"a_variable\" # and so can what you look for\n)\n\nfn onstart():\n    renderRT(mat_match(\"a_variable\", Swap), line=1)          # Text\n    renderRT(mat_match(\"no badword here\", Censor), line=2)   # no ******* here\n    renderPT(mat_match(\"just some text\", Censor), line=3)    # 1</pre>\n<ul>\n<li><code>mat Name: ( ... )</code> makes a matcher: one <code>\"what to find\" ~&gt; what it becomes</code> per line (commas are fine too, and <code>#</code> comments work inside).</li>\n<li><code>mat_match(x, Name)</code>: if <code>x</code> <b>is exactly</b> one of the keys, you get its value (any kind: text, a number, a list...). Otherwise, if <code>x</code> is text, every key found <b>inside</b> it is swapped (longest first).</li>\n<li>Swapping happens <b>once</b>: a replacement is never matched again, so <code>\"a_variable\"</code> becomes <code>\"Text\"</code> and stays <code>\"Text\"</code> even though <code>\"Text\"</code> is also a key.</li>\n<li>Keys and values are read when you match, so they always use the variables' current values.</li>\n<li><code>mat_match(list, Name)</code> matches every item. <code>mat_has(x, Name)</code> is <code>true</code> when anything matched, and <code>mat_keys(Name)</code> lists the keys.</li>\n<li><b>Change a pair</b> with <code>matc</code> and the mouse operator <code>\"&gt;</code>: <code>matc Censor [\"badword\" ~&gt; \"*******\"] \"&gt; [\"badword\" ~&gt; \"(oops)\"]</code>. The first <code>[...]</code> is the pair as it is now (key and value), the second is what it becomes. The new key and value are read right then.</li>\n<li>Not to be confused with <code>mat(...)</code>, which makes a matrix: a matcher is <code>mat</code>, a name, then a colon.</li>\n</ul>\n\n<h2>Vectors and matrices</h2>\n<pre>var v = &lt;| 1, 2, 3 |&gt;        # a vector: &lt;| numbers, separated by commas |&gt;\nvar m = [1 2; 3 4]            # a matrix: numbers with spaces, ; starts a new row\nvar id = identity(2)          # [1 0; 0 1]</pre>\n<ul>\n<li><b>Vector</b> <code>&lt;| 1, 2, 3 |&gt;</code> (or <code>vec(1, 2, 3)</code>). Read parts with <code>v[0]</code> or <code>v.x</code> <code>v.y</code> <code>v.z</code> <code>v.w</code>, count with <code>v.length</code> or <code>len(v)</code>, change with <code>v[1] = 9</code> or <code>v[1] += 5</code>, and loop with <code>for x in v:</code>.</li>\n<li><b>Matrix</b> <code>[1 2; 3 4]</code> (or <code>mat([[1, 2], [3, 4]])</code>). Spaces separate the numbers, so use brackets for sums: <code>[(1 + 2) 4]</code>, and <code>[1 -2]</code> is two numbers. <code>m[1]</code> is a row (a live vector), <code>m[1][0]</code> one number, <code>m.rows</code> <code>m.cols</code> and <code>m.T</code> (the transpose) work. <code>[1, 2; 3, 4]</code> with commas is fine too, and then each part can be a full sum.</li>\n<li>Plain <code>[1, 2, 3]</code> with commas and no <code>;</code> is still a normal list.</li>\n</ul>\n<table>\n<tr><td><code>v + w</code> <code>v - w</code></td><td>Add or subtract vectors (or matrices) of the same size.</td></tr>\n<tr><td><code>v * 2</code> <code>2 * v</code> <code>v / 2</code></td><td>Scale. A number with <code>+</code> or <code>-</code> goes into every slot.</td></tr>\n<tr><td><code>v * w</code></td><td>Vectors multiply slot by slot. For the dot product use <code>dot(v, w)</code>.</td></tr>\n<tr><td><code>m * n</code> <code>m * v</code> <code>m ** 3</code></td><td>Matrix times matrix, matrix times vector (the vector stands up as a column), and matrix power.</td></tr>\n<tr><td><code>dot(v, w)</code> <code>cross(v, w)</code> <code>norm(v)</code> <code>normalize(v)</code></td><td>Dot product, cross product (3 numbers each), length, and the same direction with length 1.</td></tr>\n<tr><td><code>det(m)</code> <code>inverse(m)</code> <code>transpose(m)</code> <code>trace(m)</code></td><td>Determinant, inverse, transpose, and the sum of the diagonal.</td></tr>\n<tr><td><code>identity(n)</code> <code>zeros(n)</code> <code>zeros(r, c)</code></td><td>The identity matrix, a vector of zeros, and a matrix of zeros.</td></tr>\n<tr><td><code>rows(m)</code> <code>cols(m)</code> <code>to_list(x)</code></td><td>Sizes, and turn a vector or matrix into plain lists.</td></tr>\n<tr><td><code>v == w</code></td><td>Are they the same numbers? (Vectors and matrices cannot be compared with &lt; or &gt;.)</td></tr>\n</table>\n<pre>var temp m = [2 0; 0 2]\nfn onstart():\n    renderPT(\"m * &lt;| 1, 3 |&gt; = \" + str(m * &lt;| 1, 3 |&gt;), line=1)     # &lt;| 2, 6 |&gt;</pre>\n<p>They show up as <code>&lt;| 1, 2, 3 |&gt;</code> and <code>[1 2; 3 4]</code> in text. Saved <code>var</code>s and <code>ls_set</code> keep them. A <b>matrix</b> only holds numbers. A <b>vector</b> can hold numbers, text, true/false and variables, like a list that also does vector math: <code>&lt;| name, \"hi\", 3, ok |&gt;</code> (the variables <code>name</code> and <code>ok</code> are read when the vector is made). <code>+</code> <code>*</code> still work slot by slot on text (<code>+</code> joins, <code>* 3</code> repeats); the number-only tools (<code>dot</code>, <code>cross</code>, <code>norm</code>, <code>normalize</code>, matrix products) ask for numbers.</p>\n\n<h2>Libraries: use python, use sqlite, use lua</h2>\n<p>Put <code>use</code> lines at the very top of your program to load a library. They load before the program starts (you will see a loading message the first time).</p>\n<pre>use sqlite\nuse python\nuse python numpy, pandas      # extra Python packages from Pyodide's list\nuse lua</pre>\n\n<h3>python(code)  (Pyodide)</h3>\n<pre>use python\n\nfn onstart():\n    var temp total = python(\"sum(range(10)) * k\", k=2)     # 90\n    renderPT(\"total = \" + total, line=1)\n    python(\"import math\\nroots = [math.sqrt(x) for x in range(4)]\")\n    renderPT(to_json(python(\"roots\")), line=2)             # variables stay for the next python() call\n    python(\"print('hello from Python')\")                   # prints show up as lines</pre>\n<ul>\n<li><code>python(\"code\")</code> runs the code and gives back the value of its <b>last expression</b> (numbers, text, true/false, <code>None</code> = <code>null</code>, lists, and dicts become maps). Extra <code>name=value</code> pieces become Python variables first (<code>k=2</code> above).</li>\n<li>Python keeps its variables between calls while the program runs. Errors show the Python message and the line of your BitLang program.</li>\n<li>The first run downloads Pyodide (about 10 MB) from the internet; after that it is cached by the browser.</li>\n<li><b>Python is more powerful than BitLang</b>, so the first time you play a program that uses it you are asked to <b>Allow</b> it (you can tick \"Always allow this exact program\"). BitLang blocks Python's <code>js</code> module (the way into the page), but treat this as a safety net, not a wall: only allow programs you trust.</li>\n</ul>\n\n<h3>sql(query, params)  (SQLite)</h3>\n<pre>use sqlite\n\nfn onstart():\n    sql(\"create table scores (name text, points integer)\")\n    sql(\"insert into scores values (?, ?)\", [\"Ann\", 12])\n    sql(\"insert into scores values ('Bob', 7)\")\n    var temp rows = sql(\"select * from scores order by points desc\")\n    renderPT(rows[0].name + \" leads with \" + rows[0].points, line=1)\n    sql_save()          # keeps the database in this browser; sql_load() brings it back later</pre>\n<ul>\n<li><code>sql(query)</code> gives a <b>list of maps</b> for a SELECT (one map per row, columns as names) and the number of changed rows for anything else. Put <code>?</code> in the query and a list as the second value to fill them safely.</li>\n<li>The database starts empty each time the program plays (it lives in memory). <code>sql_save()</code> stores it (up to 3 MB) and <code>sql_load()</code> returns <code>true</code> when it found a saved one. Use <code>name=\"other\"</code> for more than one.</li>\n<li>SQLite runs in a sealed box (sql.js), so it needs no permission.</li>\n</ul>\n\n<h3>lua(code)  (Fengari)</h3>\n<pre>use lua\n\nfn onstart():\n    renderPT(\"sum = \" + lua(\"local t = 0 for i = 1, n do t = t + i end return t\", n=5), line=1)   # 15\n    renderPT(lua(\"string.upper('hi')\"), line=2)        # a single expression gives its value back\n    lua(\"print('Hello from Lua!')\")                     # prints show up as lines</pre>\n<ul>\n<li><code>lua(\"code\")</code> runs Lua 5.3 (Fengari, a Lua written in JavaScript). Use <code>return</code> to give a value back, or pass just an expression. Tables like <code>{1, 2, 3}</code> become lists and <code>{name = \"Ann\"}</code> becomes a map; <code>nil</code> is <code>null</code>.</li>\n<li><code>name=value</code> pieces become Lua variables first, and Lua's own variables stay between calls while the program runs.</li>\n<li>Lua runs in a <b>sealed box</b>: no files, no <code>require</code>, and no way into the page or JavaScript, so it needs no permission. An endless loop is stopped for you.</li>\n<li>Strings in Lua can use single quotes, which is handy inside BitLang's double quotes: <code>lua(\"print('hi')\")</code>.</li>\n</ul>\n\n<h2>Math</h2>\n<p><code>floor ceil round abs sqrt sin cos tan atan2 pow min max clamp(v, lo, hi)</code>, <code>PI</code>, <code>random()</code> (0 to 1), <code>random(a, b)</code>, <code>randint(a, b)</code>.</p>\n\n<h2>A bigger example</h2>\n<p>The Programs skill starts you with <b>Guess the number</b>: <code>onkey</code> reads the number keys, <code>renderRT</code> shows the hints, <code>btn</code> makes the New game button, and a <code>var</code> remembers your best score.</p>\n\n<h2>If something goes wrong</h2>\n<p>BitLang shows the line number and a plain-English message in the document. An endless loop is stopped for you after a moment. Programs can't touch the rest of your note or your files: they only change the document you are playing in.</p>\n"
     docsEl = None
@@ -4195,38 +4248,36 @@ def _cb8wyl_1():
             docsEl.remove()
         docsEl = document.createElement("div")
         docsEl.className = "bl-docs-back"
-        docsEl.innerHTML = ("<div class=\"bl-docs-dlg\" role=\"dialog\" aria-label=\"BitLang guide\"><div class=\"bl-docs-head\"><b>BitLang Guide</b><button type=\"button\" class=\"bl-docs-x\" title=\"Close\">✕</button></div><div class=\"bl-docs-body\">" + DOCS) + "</div></div>"
+        docsEl.innerHTML = "<div class=\"bl-docs-dlg\" role=\"dialog\" aria-label=\"BitLang guide\"><div class=\"bl-docs-head\"><b>BitLang Guide</b><button type=\"button\" class=\"bl-docs-x\" title=\"Close\">✕</button></div><div class=\"bl-docs-body\">" + DOCS + "</div></div>"
         document.body.appendChild(docsEl)
-        def _cb8wyl_403(pr):
+        def each_pr_2(pr):
             pr.innerHTML = highlightBBML(pr.textContent) if pr.classList.contains("bbml") else highlight(pr.textContent)
-        docsEl.querySelectorAll(".bl-docs-body pre").forEach(_cb8wyl_403)
-        def _cb8wyl_404():
+        docsEl.querySelectorAll(".bl-docs-body pre").forEach(each_pr_2)
+        def close():
             if docsEl:
                 docsEl.remove()
                 docsEl = None
             document.removeEventListener("keydown", onKey, True)
-        close = _cb8wyl_404
-        def _cb8wyl_405(e):
+        def onKey(e):
             if e.key == "Escape":
                 e.preventDefault()
                 e.stopPropagation()
                 close()
-        onKey = _cb8wyl_405
         document.addEventListener("keydown", onKey, True)
-        def _cb8wyl_406(e):
+        def on_mousedown_3(e):
             if e.target == docsEl:
                 close()
-        docsEl.addEventListener("mousedown", _cb8wyl_406)
+        docsEl.addEventListener("mousedown", on_mousedown_3)
         docsEl.querySelector(".bl-docs-x").addEventListener("click", close)
     BL_CSS = "\n.bl-hv, .bl-ubtn.bl-hv { display: inline-grid; align-items: center; vertical-align: baseline; } .bl-hv { justify-items: start; } .bl-ubtn.bl-hv { justify-items: center; } .bl-hv > .bl-hv-a, .bl-hv > .bl-hv-b { grid-area: 1 / 1; transition: opacity var(--bl-hvt, 0.2s) ease; } .bl-hv > .bl-hv-b { opacity: 0; pointer-events: none; } .bl-hv:hover > .bl-hv-a { opacity: 0; pointer-events: none; } .bl-hv:hover > .bl-hv-b { opacity: 1; pointer-events: auto; } .bl-hv:not(:hover) > .bl-hv-b .bl-fx { filter: none !important; --bl-sz: 1 !important; } .bl-fx-size { display: inline-block; transform: scale(var(--bl-sz, 1)); transform-origin: center; }\n.bl-prog { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; margin: 2px 3px; padding: 3px 5px 3px 4px; border-radius: 7px; border: 1px solid #3b4a63; border-bottom-color: #0b1220; background: linear-gradient(180deg, #243247 0%, #111b2c 55%, #0b1220 100%); color: #e2e8f0; font: 700 13px/1.3 'JetBrains Mono', monospace; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(56,189,248,0.1), 0 2px 6px rgba(2,6,23,0.4); cursor: pointer; user-select: none; white-space: nowrap; transition: filter 0.15s, box-shadow 0.15s; }\n.bl-prog:hover { filter: brightness(1.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 0 0 1px rgba(74,222,128,0.35), 0 2px 10px rgba(74,222,128,0.25); }\n.bl-prog.bl-playing { border-color: #f87171; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 0 0 2px rgba(248,113,113,0.35), 0 2px 10px rgba(248,113,113,0.4); }\n.bl-chip-icon { width: 20px; height: 20px; border-radius: 5px; display: inline-grid; place-items: center; background: linear-gradient(180deg, #86efac 0%, #16a34a 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 2px rgba(0,0,0,0.4); }\n.bl-chip-icon::before { content: \"▶\"; color: #052e16; font-size: 9px; margin-left: 1px; }\n.bl-prog.bl-playing .bl-chip-icon { background: linear-gradient(180deg, #fca5a5 0%, #dc2626 100%); }\n.bl-prog.bl-playing .bl-chip-icon::before { content: \"■\"; color: #450a0a; margin-left: 0; }\n.bl-chip-text { padding: 0 1px; }\n.bl-chip-text::before { content: \"</> \"; color: #38bdf8; font-weight: 800; }\n.bl-chip-text::after { content: \"▍\"; color: #4ade80; margin-left: 2px; animation: bl-blink 1.1s steps(1) infinite; }\n@keyframes bl-blink { 50% { opacity: 0; } }\n.bl-chip-edit { width: 21px; height: 21px; padding: 0; border-radius: 5px; border: 1px solid #475569; background: linear-gradient(180deg, #334155, #1e293b); color: #cbd5e1; font-size: 12px; line-height: 1; cursor: pointer; }\n.bl-chip-edit:hover { color: #fff; border-color: #38bdf8; }\n.bl-prog .bl-code { display: none; }\n.bl-view { position: relative; display: block; width: 100%; flex: 1 1 100%; box-sizing: border-box; min-height: 120px; }\n.bl-over-stop { position: absolute; top: 4px; right: 4px; z-index: 3; font: 800 12px 'JetBrains Mono', monospace; color: #fff; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.8); background: linear-gradient(180deg, #fca5a5 0%, #dc2626 100%); text-shadow: 0 1px 2px rgba(0,0,0,0.35); box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 2px 8px rgba(0,0,0,0.35); cursor: pointer; }\n.bl-over-stop:hover { filter: brightness(1.1); }\n.bl-out { font-size: 15px; line-height: 1.6; }\n.bl-line { margin: 4px 0; }\n.bl-print { font-family: 'JetBrains Mono', monospace; opacity: 0.85; }\n.bl-error { color: #b91c1c; font-weight: 700; background: #fee2e2; border-radius: 6px; padding: 4px 8px; }\n.bl-skill-wait { opacity: 0.6; }\n.bl-btn { font: 800 13px 'JetBrains Mono', monospace; color: #fff; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.75); background: linear-gradient(180deg, #86efac 0%, #16a34a 100%); text-shadow: 0 1px 2px rgba(0,0,0,0.3); box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 2px 6px rgba(0,0,0,0.25); cursor: pointer; transition: transform 0.12s, filter 0.15s; }\n.bl-ubtn { all: unset; display: inline; cursor: pointer; -webkit-tap-highlight-color: transparent; }\n.bl-ubtn:focus-visible { outline: 2px solid #0284c7; outline-offset: 2px; border-radius: 4px; }\n.bl-ubtn:hover { filter: brightness(1.08); }\n.bl-ubtn:active { filter: brightness(0.92); }\n.bl-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }\n.bl-btn:active { transform: translateY(1px); }\n.bl-cancel { background: linear-gradient(180deg, #fca5a5 0%, #dc2626 100%); }\n.bl-docs { background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%); color: #075985; text-shadow: none; }\n.bl-sp { flex: 1; }\n.bl-edit-back { position: fixed; inset: 0; z-index: 2147483000; background: rgba(15,23,42,0.6); display: grid; place-items: center; padding: 16px; backdrop-filter: blur(3px); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }\n.bl-edit-dlg { width: min(760px, 100%); max-height: 94vh; display: flex; flex-direction: column; background: #fff; color: #1e293b; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,0.4); }\n.bl-edit-body { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }\n.bl-edit-lbl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 800; color: #075985; }\n.bl-edit-name { font: 14px system-ui, sans-serif; padding: 7px 10px; border: 1px solid #94a3b8; border-radius: 8px; }\n.bl-edit-foot { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-top: 1px solid #e2e8f0; background: #f1f5f9; }\n.bl-docs { background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%); color: #075985; text-shadow: none; padding: 5px 10px; }\n.bl-docs-back { position: fixed; inset: 0; z-index: 2147483000; background: rgba(15, 23, 42, 0.6); display: grid; place-items: center; padding: 16px; backdrop-filter: blur(3px); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }\n.bl-docs-dlg { width: min(860px, 100%); max-height: 92vh; display: flex; flex-direction: column; background: #fff; color: #1e293b; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,0.4); }\n.bl-docs-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; color: #fff; font-weight: 800; background: linear-gradient(180deg, #38bdf8, #0369a1); }\n.bl-docs-x { border: 0; background: rgba(255,255,255,0.22); color: #fff; width: 28px; height: 28px; border-radius: 6px; font-size: 15px; cursor: pointer; }\n.bl-docs-body { padding: 6px 22px 22px; overflow: auto; line-height: 1.55; font-size: 14px; }\n.bl-docs-body h1 { margin: 14px 0 6px; font-size: 26px; color: #0369a1; }\n.bl-docs-body h2 { margin: 22px 0 6px; font-size: 17px; color: #075985; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }\n.bl-docs-body pre { background: var(--kc-bg); color: var(--kc-fg); padding: 12px 14px; border-radius: 10px; overflow: auto; font: 12.5px/1.55 'JetBrains Mono', monospace; }\n.bl-docs-body code { font-family: 'JetBrains Mono', monospace; background: #e0f2fe; color: #075985; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }\n.bl-docs-body pre code { background: transparent; color: inherit; padding: 0; }\n.bl-docs-body table { border-collapse: collapse; width: 100%; margin: 8px 0; }\n.bl-docs-body td { border-bottom: 1px solid #e2e8f0; padding: 6px 8px; vertical-align: top; }\n.bl-docs-body td:first-child { white-space: nowrap; }\n\n.bl-edit-wrap { position: relative; display: block; background: var(--kc-bg); border: 1px solid var(--kc-line); border-radius: 10px; overflow: hidden; }\n.bl-hl, .bl-edit-code { margin: 0; border: 0; padding: 12px 14px; font: 12.5px/1.6 'JetBrains Mono', monospace; tab-size: 4; white-space: pre; letter-spacing: 0; box-sizing: border-box; width: 100%; height: 340px; }\n.bl-hl { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--kc-fg); }\n.bl-edit-code { position: relative; display: block; background: transparent !important; color: transparent !important; caret-color: var(--kc-caret); resize: none; outline: none; overflow: auto; min-height: 0; border: 0 !important; border-radius: 0 !important; }\n.bl-edit-code::selection { background: var(--kc-sel); color: transparent; }\n.bl-t-k { color: var(--kc-k); font-weight: 700; }\n.bl-t-s { color: var(--kc-s); }\n.bl-t-n { color: var(--kc-n); }\n.bl-t-c { color: var(--kc-c); font-style: italic; }\n.bl-t-b { color: var(--kc-t); }\n.bl-t-f { color: var(--kc-b); font-weight: 700; }\n.bl-t-e { color: var(--kc-h); font-weight: 700; }\n.bl-view { user-select: text; }\n.bl-tb { position: relative; display: inline-block; vertical-align: middle; min-width: 12em; margin: 2px 4px; }\n.bl-in { font: inherit; color: inherit; width: 100%; box-sizing: border-box; padding: 5px 10px; border: 1.5px solid rgba(100,116,139,0.55); border-radius: 8px; background: rgba(255,255,255,0.65); box-shadow: inset 0 1px 3px rgba(0,0,0,0.12); outline: none; position: relative; z-index: 1; }\n.bl-in:focus { border-color: #0284c7; box-shadow: inset 0 1px 3px rgba(0,0,0,0.12), 0 0 0 3px rgba(2,132,199,0.25); }\n.bl-ph { position: absolute; left: 11px; right: 8px; top: 50%; transform: translateY(-50%); z-index: 2; pointer-events: none; opacity: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n.bl-tb.bl-empty .bl-ph { opacity: 0.45; }\n.bl-tb.bl-empty .bl-in:focus + .bl-ph, .bl-tb.bl-empty:focus-within .bl-ph { opacity: 0.3; }\n.bl-ct { min-width: 0; width: 6.5em; }\n.bl-ct .bl-in { padding: 2px 6px; font-size: 0.9em; text-align: right; border-radius: 6px; }\n.bl-ct .bl-ph { left: 7px; right: 7px; text-align: right; font-size: 0.9em; }\n.bl-pt { white-space: pre-wrap; }\n.bl-prog .bl-bbml { display: none; }\n.bl-t-tag { color: var(--kc-p); font-weight: 700; }\n.bl-seg { display: inline-flex; align-self: flex-start; margin: 2px 0 2px; vertical-align: middle; border: 1px solid #0369a1; border-radius: 999px; overflow: hidden; box-shadow: inset 0 1px 1px rgba(255,255,255,0.7); }\n.bl-seg-b { font: 800 11px 'JetBrains Mono', monospace; padding: 3px 12px; border: 0; background: linear-gradient(180deg, #ffffff, #e0f2fe); color: #075985; cursor: pointer; }\n.bl-seg-b + .bl-seg-b { border-left: 1px solid #0369a1; }\n.bl-seg-b.on { background: linear-gradient(180deg, #38bdf8, #0369a1); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.3); }\n.bl-seg-note { font-size: 12px; font-weight: 500; color: #334155; }\n.bl-seg-note[hidden] { display: none; }\n.bl-draw { background: linear-gradient(180deg, #d8b4fe 0%, #9333ea 100%); }\n.bl-draw-back { position: fixed; inset: 0; z-index: 2147483200; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 16px 120px; background: rgba(15,23,42,0.72); backdrop-filter: blur(3px); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }\n.bl-draw-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; justify-content: center; color: #fff; font-size: 13px; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }\n.bl-draw-head b { font-size: 16px; }\n.bl-draw-page { flex: none; background: #fff; border-radius: 6px; box-shadow: 0 20px 60px rgba(0,0,0,0.45); }\n\n:root { --kc-bg: #06323d; --kc-line: #0f6a7d; --kc-fg: #d6f4fa; --kc-caret: #ffa94d; --kc-sel: #0f7a90; --kc-h: #2ee6ff; --kc-k: #ff9b3d; --kc-s: #a8f1ff; --kc-n: #5aa9ff; --kc-c: #4f93a3; --kc-t: #6fe7ff; --kc-p: #7cc0ff; --kc-b: #ffb066; }\nbody[data-kd-code=\"poolside-light\"] { --kc-bg: #f2fcff; --kc-line: #36cdee; --kc-fg: #0b2a44; --kc-caret: #f97316; --kc-sel: #b9ecf7; --kc-h: #0a93b2; --kc-k: #c85f00; --kc-s: #0e7490; --kc-n: #1b6fe0; --kc-c: #6b8fa0; --kc-t: #0a93b2; --kc-p: #1b6fe0; --kc-b: #c85f00; }\nbody[data-kd-code=\"monokai\"] { --kc-bg: #272822; --kc-line: #3e3d32; --kc-fg: #f8f8f2; --kc-caret: #f8f8f0; --kc-sel: #49483e; --kc-h: #a6e22e; --kc-k: #f92672; --kc-s: #e6db74; --kc-n: #ae81ff; --kc-c: #75715e; --kc-t: #66d9ef; --kc-p: #fd971f; --kc-b: #fd971f; }\n.bl-theme { display: inline-flex; align-items: center; gap: 6px; font: 700 12px system-ui, sans-serif; color: #475569; } .bl-theme select { font: inherit; padding: 2px 8px; border: 1px solid #94a3b8; border-radius: 999px; background: #fff; color: #1e293b; }"
-    def _cb8wyl_407():
+    def fn_19():
         if document.getElementById("bitlang-style"):
             return
         st = document.createElement("style")
         st.id = "bitlang-style"
         st.textContent = BL_CSS
         document.head.appendChild(st)
-    _cb8wyl_407()
+    fn_19()
     # Code themes, shared with Writeout's Source mode (one choice, stored under the same key): Monokai, Poolside (default) and Poolside Light
     def codeTheme():
         t = "poolside"
@@ -4234,13 +4285,13 @@ def _cb8wyl_1():
             t = localStorage.getItem("writeout_code_theme") or "poolside"
         except Exception as e:
             pass
-        def _cb8wyl_408(x):
+        def any_x_4(x):
             return x[0] == t
-        return t if CODE_THEMES.some(_cb8wyl_408) else "poolside"
+        return t if CODE_THEMES.some(any_x_4) else "poolside"
     def setCodeTheme(t):
-        def _cb8wyl_409(x):
+        def any_x_5(x):
             return x[0] == t
-        if not CODE_THEMES.some(_cb8wyl_409):
+        if not CODE_THEMES.some(any_x_5):
             t = "poolside"
         if window.KdModes and window.KdModes.setCodeTheme:
             window.KdModes.setCodeTheme(t)
@@ -4251,7 +4302,7 @@ def _cb8wyl_1():
                 pass
         if document.body:
             document.body.setAttribute("data-kd-code", t)
-    if document.body and (not document.body.getAttribute("data-kd-code")):
+    if document.body and not document.body.getAttribute("data-kd-code"):
         document.body.setAttribute("data-kd-code", codeTheme())
     BitLang = {"codeTheme": codeTheme, "setCodeTheme": setCodeTheme, "themes": CODE_THEMES, "parse": parse, "Runtime": Runtime, "BitError": BitError, "sample": SAMPLE, "blockHTML": blockHTML, "hydrate": hydrate, "compileBBML": compileBBML, "highlightBBML": highlightBBML, "highlight": highlight, "codeKeys": codeKeys, "openDraw": openDraw, "play": play, "stop": stop, "docs": DOCS, "openDocs": openDocs, "host": None}
     window.BitLang = BitLang
@@ -4259,7 +4310,7 @@ def _cb8wyl_1():
     if document.readyState != "loading":
         hydrate(document)
     else:
-        def _cb8wyl_410():
+        def on_domcontentloaded():
             hydrate(document)
-        document.addEventListener("DOMContentLoaded", _cb8wyl_410)
-_cb8wyl_1()
+        document.addEventListener("DOMContentLoaded", on_domcontentloaded)
+fn_8wyl()

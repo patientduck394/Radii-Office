@@ -2,7 +2,7 @@
 # Pally Color Picker (Unlicense / CC0): a small popup (not the browser's window) with a color square, a hue slider, an alpha (transparency) slider, a hex box (#RRGGBB or #RRGGBBAA), H S V A boxes, swatches and an eyedropper.
 # Inputs that carry data-alpha also keep their transparency: it is stored in input.dataset.a (0 to 1), and PallyColor.val(input) gives the whole color ("#rrggbb" or "#rrggbbaa").
 # Every <input type="color"> in Pally is upgraded to a swatch button that opens it, and it still fires the input's own "input" and "change" events.
-js("'use strict'")
+use strict
 def el(t, c, h):
     var e = document.createElement(t)
     if c:
@@ -17,7 +17,7 @@ try:
 except Exception as e:
     pass
 def hexOk(c):
-    return c.toLowerCase() if regex("^#[0-9a-f]{6}$", "i").test(c) else ((((((("#" + c[1]) + c[1]) + c[2]) + c[2]) + c[3]) + c[3]).toLowerCase() if regex("^#[0-9a-f]{3}$", "i").test(c) else "#888888")
+    return c.toLowerCase() if regex(r"^#[0-9a-f]{6}$", "i").test(c) else (("#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]).toLowerCase() if regex(r"^#[0-9a-f]{3}$", "i").test(c) else "#888888")
 def toHsv(hex):
     r = parseInt(hex.slice(1, 3), 16) / 255
     g = parseInt(hex.slice(3, 5), 16) / 255
@@ -27,14 +27,14 @@ def toHsv(hex):
     d = mx - mn
     h = 0
     if d:
-        h = (((g - b) / d) % 6) if (mx == r) else ((((b - r) / d) + 2) if (mx == g) else (((r - g) / d) + 4))
+        h = (g - b) / d % 6 if mx == r else ((b - r) / d + 2 if mx == g else (r - g) / d + 4)
         h *= 60
         if h < 0:
             h += 360
-    return [h, (d / mx) if mx else 0, mx]
+    return [h, d / mx if mx else 0, mx]
 def toHex(h, s, v):
     c = v * s
-    x = c * (1 - Math.abs(((h / 60) % 2) - 1))
+    x = c * (1 - Math.abs(h / 60 % 2 - 1))
     m = v - c
     r = 0
     g = 0
@@ -57,10 +57,10 @@ def toHex(h, s, v):
     else:
         r = c
         b = x
-    def _cbs5tx_1(n):
+    def fn_n(n):
         return ("0" + Math.round((n + m) * 255).toString(16)).slice(-2)
-    f = _cbs5tx_1
-    return (("#" + f(r)) + f(g)) + f(b)
+    f = fn_n
+    return "#" + f(r) + f(g) + f(b)
 pop = None
 off = None
 def close():
@@ -69,9 +69,9 @@ def close():
     p = pop
     pop = None
     p.classList.add("out")
-    def _cbs5tx_2():
+    def later():
         p.remove()
-    setTimeout(_cbs5tx_2, 150)
+    setTimeout(later, 150)
     document.removeEventListener("pointerdown", off, True)
     document.removeEventListener("keydown", keyOff, True)
 def keyOff(e):
@@ -82,18 +82,18 @@ def keyOff(e):
 def open(anchor, start, live, done, useA):
     close()
     P = window.PallyPicker
-    p0 = (P and P.parse(start)) or {"r": 136, "g": 136, "b": 136, "a": 1}
+    p0 = P and P.parse(start) or {"r": 136, "g": 136, "b": 136, "a": 1}
     hex = toHex.apply(None, toHsv(P.fmt(p0.r, p0.g, p0.b, 1) if P else "#888888"))
     hsv = toHsv(hex)
     h = hsv[0]
     s = hsv[1]
     v = hsv[2]
     al = p0.a if useA else 1
-    def _cbs5tx_3():
-        return hex + (("0" + Math.round(al * 255).toString(16)).slice(-2) if (al < 0.996) else "")
-    full = _cbs5tx_3
+    def fn_2():
+        return hex + (("0" + Math.round(al * 255).toString(16)).slice(-2) if al < 0.996 else "")
+    full = fn_2
     pop = el("div", "cpp")
-    pop.innerHTML = ((((("<div class=\"cpsv\"><i class=\"cph\"></i></div><div class=\"cprow\"><div class=\"cphue\"><i></i></div><button class=\"cpeye\" type=\"button\" title=\"Pick a color from the screen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4l6 6M4 20l1-4 9-9 3 3-9 9zM13 5l-2-2\"/></svg></button></div>" + ("<div class=\"cpalpha\"><b></b><i></i></div>" if useA else "")) + "<div class=\"cphex\"><i class=\"cpprev\"></i><input class=\"cphx\" type=\"text\" maxlength=\"") + (9 if useA else 7)) + "\" spellcheck=\"false\" aria-label=\"Hex color") + (", with two more digits for transparency" if useA else "")) + "\"></div><div class=\"cpnums\"></div><div class=\"cpsw\"></div>"
+    pop.innerHTML = "<div class=\"cpsv\"><i class=\"cph\"></i></div><div class=\"cprow\"><div class=\"cphue\"><i></i></div><button class=\"cpeye\" type=\"button\" title=\"Pick a color from the screen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4l6 6M4 20l1-4 9-9 3 3-9 9zM13 5l-2-2\"/></svg></button></div>" + ("<div class=\"cpalpha\"><b></b><i></i></div>" if useA else "") + "<div class=\"cphex\"><i class=\"cpprev\"></i><input class=\"cphx\" type=\"text\" maxlength=\"" + (9 if useA else 7) + "\" spellcheck=\"false\" aria-label=\"Hex color" + (", with two more digits for transparency" if useA else "") + "\"></div><div class=\"cpnums\"></div><div class=\"cpsw\"></div>"
     document.body.appendChild(pop)
     sv = pop.querySelector(".cpsv")
     hh = pop.querySelector(".cph")
@@ -105,10 +105,10 @@ def open(anchor, start, live, done, useA):
     ab = pop.querySelector(".cpalpha")
     nums = pop.querySelector(".cpnums")
     nb = {}
-    def _cbs5tx_4(f):
-        if (f[0] == "a") and (not useA):
+    def each_f(f):
+        if f[0] == "a" and not useA:
             return
-        lab = el("label", "", ("<span>" + f[1]) + "</span>")
+        lab = el("label", "", "<span>" + f[1] + "</span>")
         i = el("input")
         i.type = "number"
         i.min = 0
@@ -118,7 +118,7 @@ def open(anchor, start, live, done, useA):
         nb[f[0]] = i
         lab.appendChild(i)
         nums.appendChild(lab)
-        def _cbs5tx_5():
+        def fn_3():
             n = parseFloat(i.value)
             if isNaN(n):
                 return
@@ -132,35 +132,35 @@ def open(anchor, start, live, done, useA):
             else:
                 al = n / 100
             paint(True, True)
-        i.oninput = _cbs5tx_5
-        def _cbs5tx_6():
+        i.oninput = fn_3
+        def fn_4():
             commit()
-        i.onchange = _cbs5tx_6
-    [["h", "H", 360], ["s", "S", 100], ["v", "V", 100], ["a", "A", 100]].forEach(_cbs5tx_4)
+        i.onchange = fn_4
+    [["h", "H", 360], ["s", "S", 100], ["v", "V", 100], ["a", "A", 100]].forEach(each_f)
     if not useA:
         nums.style.gridTemplateColumns = "repeat(3, 1fr)"
     def paint(fire, skipNums):
         hex = toHex(h, s, v)
         chk = "repeating-conic-gradient(#555 0 25%, #888 0 50%) 0 0 / 10px 10px"
-        sv.style.background = ("linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(" + h) + ", 100%, 50%))"
-        hh.style.left = (s * 100) + "%"
-        hh.style.top = ((1 - v) * 100) + "%"
+        sv.style.background = "linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(" + h + ", 100%, 50%))"
+        hh.style.left = s * 100 + "%"
+        hh.style.top = (1 - v) * 100 + "%"
         hh.style.background = hex
-        hi.style.left = ((h / 360) * 100) + "%"
-        hi.style.background = ("hsl(" + h) + ", 100%, 50%)"
+        hi.style.left = h / 360 * 100 + "%"
+        hi.style.background = "hsl(" + h + ", 100%, 50%)"
         f = full()
-        pv.style.background = ((((("linear-gradient(" + f) + ",") + f) + "), ") + chk) if (al < 0.996) else hex
+        pv.style.background = "linear-gradient(" + f + "," + f + "), " + chk if al < 0.996 else hex
         if ab:
-            ab.firstChild.style.background = (((("linear-gradient(to right, " + hex) + "00, ") + hex) + "), ") + chk
-            ab.lastChild.style.left = (al * 100) + "%"
-            ab.lastChild.style.background = ((((("linear-gradient(" + f) + ",") + f) + "), ") + chk) if (al < 0.996) else hex
+            ab.firstChild.style.background = "linear-gradient(to right, " + hex + "00, " + hex + "), " + chk
+            ab.lastChild.style.left = al * 100 + "%"
+            ab.lastChild.style.background = "linear-gradient(" + f + "," + f + "), " + chk if al < 0.996 else hex
         if document.activeElement != hx:
             hx.value = f.toUpperCase()
         if not skipNums:
-            def _cbs5tx_7(k, x):
-                if nb[k] and (document.activeElement != nb[k]):
+            def fn_k(k, x):
+                if nb[k] and document.activeElement != nb[k]:
                     nb[k].value = Math.round(x)
-            var set = _cbs5tx_7
+            var set = fn_k
             set("h", h)
             set("s", s * 100)
             set("v", v * 100)
@@ -168,32 +168,32 @@ def open(anchor, start, live, done, useA):
         if fire and live:
             live(f)
     def drag(node, fn):
-        def _cbs5tx_8(e):
+        def fn_e(e):
             e.preventDefault()
             node.setPointerCapture(e.pointerId)
-            def _cbs5tx_9(m):
+            def fn_m(m):
                 var r = node.getBoundingClientRect()
                 fn(Math.max(0, Math.min(1, (m.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (m.clientY - r.top) / r.height)))
                 paint(True)
-            mv = _cbs5tx_9
+            mv = fn_m
             mv(e)
             node.onpointermove = mv
-            def _cbs5tx_10():
+            def fn_5():
                 node.onpointermove = None
                 commit()
-            node.onpointerup = _cbs5tx_10
-        node.onpointerdown = _cbs5tx_8
-    def _cbs5tx_11(x, y):
+            node.onpointerup = fn_5
+        node.onpointerdown = fn_e
+    def drag_fn_x(x, y):
         s = x
         v = 1 - y
-    drag(sv, _cbs5tx_11)
-    def _cbs5tx_12(x):
-        h = (x * 360) - (0.01 if (x == 1) else 0)
-    drag(hue, _cbs5tx_12)
+    drag(sv, drag_fn_x)
+    def drag_fn_x_2(x):
+        h = x * 360 - (0.01 if x == 1 else 0)
+    drag(hue, drag_fn_x_2)
     if ab:
-        def _cbs5tx_13(x):
+        def drag_fn_x_3(x):
             al = Math.round(x * 100) / 100
-        drag(ab, _cbs5tx_13)
+        drag(ab, drag_fn_x_3)
     def commit():
         f = full()
         if done:
@@ -216,35 +216,35 @@ def open(anchor, start, live, done, useA):
         if useA:
             al = q.a
         paint(True)
-    def _cbs5tx_14():
+    def fn_6():
         t = hx.value.trim().replace("#", "")
-        if regex("^([0-9a-f]{6}|[0-9a-f]{8})$", "i").test(t) and (useA or (t.length == 6)):
+        if regex(r"^([0-9a-f]{6}|[0-9a-f]{8})$", "i").test(t) and (useA or t.length == 6):
             setCol("#" + t)
-    hx.oninput = _cbs5tx_14
-    def _cbs5tx_15():
+    hx.oninput = fn_6
+    def fn_7():
         t = hx.value.trim().replace("#", "")
-        if regex("^([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$", "i").test(t) and (useA or (t.length != 8)):
+        if regex(r"^([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$", "i").test(t) and (useA or t.length != 8):
             setCol("#" + t)
         commit()
         hx.value = full().toUpperCase()
-    hx.onchange = _cbs5tx_15
-    doc = ((window.Palette and Palette.doc) and Palette.doc().colorStyles) or []
-    def _cbs5tx_16(c):
+    hx.onchange = fn_7
+    doc = window.Palette and Palette.doc and Palette.doc().colorStyles or []
+    def each_c(c):
         b = el("button", "cpswb")
         b.type = "button"
         b.style.background = P.paint(c) if P else c
         b.title = c
-        def _cbs5tx_17():
+        def fn_8():
             setCol(c)
             commit()
-        b.onclick = _cbs5tx_17
+        b.onclick = fn_8
         sw.appendChild(b)
-    DEF.concat(doc, recent).slice(0, 32).forEach(_cbs5tx_16)
-    def _cbs5tx_18():
+    DEF.concat(doc, recent).slice(0, 32).forEach(each_c)
+    def fn_9():
         if not window.EyeDropper:
             hx.value = "No eyedropper here"
             return
-        def _cbs5tx_19(r):
+        def then_r(r):
             q = P.parse(r.sRGBHex)
             if q:
                 var t = toHsv(P.fmt(q.r, q.g, q.b, 1))
@@ -253,41 +253,41 @@ def open(anchor, start, live, done, useA):
                 v = t[2]
                 paint(True)
                 commit()
-        def _cbs5tx_20():
+        def on_error():
             pass
-        new EyeDropper().open().then(_cbs5tx_19).catch(_cbs5tx_20)
-    pop.querySelector(".cpeye").onclick = _cbs5tx_18
+        new EyeDropper().open().then(then_r).catch(on_error)
+    pop.querySelector(".cpeye").onclick = fn_9
     paint(False)
     r = anchor.getBoundingClientRect()
     pw = 252
     ph = pop.offsetHeight or 330
     x = r.left
     y = r.bottom + 8
-    if (x + pw) > (innerWidth - 10):
+    if x + pw > innerWidth - 10:
         x = Math.max(10, r.right - pw)
-    if r.left > (innerWidth - 400):
-        x = Math.max(10, (r.left - pw) - 10)
-    if (y + ph) > (innerHeight - 10):
-        y = Math.max(10, (r.top - ph) - 8)
-    if r.left > (innerWidth - 400):
-        y = Math.max(10, Math.min((innerHeight - ph) - 10, r.top - 20))
+    if r.left > innerWidth - 400:
+        x = Math.max(10, r.left - pw - 10)
+    if y + ph > innerHeight - 10:
+        y = Math.max(10, r.top - ph - 8)
+    if r.left > innerWidth - 400:
+        y = Math.max(10, Math.min(innerHeight - ph - 10, r.top - 20))
     pop.style.left = x + "px"
     pop.style.top = y + "px"
-    def _cbs5tx_21(e):
-        if (pop and (not pop.contains(e.target))) and (not (e.target.closest and e.target.closest(".cpb"))):
+    def fn_e_2(e):
+        if pop and not pop.contains(e.target) and not (e.target.closest and e.target.closest(".cpb")):
             close()
-    off = _cbs5tx_21
-    def _cbs5tx_22():
+    off = fn_e_2
+    def later_2():
         document.addEventListener("pointerdown", off, True)
-    setTimeout(_cbs5tx_22, 0)
+    setTimeout(later_2, 0)
     document.addEventListener("keydown", keyOff, True)
 # upgrade every native color input
 # the whole color of an input: "#rrggbb", or "#rrggbbaa" when it keeps transparency (data-alpha) and is see-through
 def val(inp):
-    a = parseFloat(inp.dataset.a) if (((inp.dataset.alpha != undefined) and (inp.dataset.a != None)) and (inp.dataset.a != "")) else 1
+    a = parseFloat(inp.dataset.a) if inp.dataset.alpha != undefined and inp.dataset.a != None and inp.dataset.a != "" else 1
     if isNaN(a):
         a = 1
-    return hexOk(inp.value) + (("0" + Math.round(Math.max(0, a) * 255).toString(16)).slice(-2) if (a < 0.996) else "")
+    return hexOk(inp.value) + (("0" + Math.round(Math.max(0, a) * 255).toString(16)).slice(-2) if a < 0.996 else "")
 def paintBtn(b, inp):
     f = val(inp)
     P = window.PallyPicker
@@ -303,47 +303,47 @@ def upgrade(inp):
     inp.classList.add("cpnative")
     paintBtn(b, inp)
     b._in = inp
-    def _cbs5tx_23(e):
+    def fn_e_3(e):
         e.preventDefault()
         e.stopPropagation()
         useA = inp.dataset.alpha != undefined
-        def _cbs5tx_24(c):
+        def open_fn_c(c):
             inp.value = c.slice(0, 7)
             if useA:
-                inp.dataset.a = String(Math.round((parseInt(c.slice(7, 9), 16) / 255) * 100) / 100) if (c.length > 7) else "1"
+                inp.dataset.a = String(Math.round(parseInt(c.slice(7, 9), 16) / 255 * 100) / 100) if c.length > 7 else "1"
             paintBtn(b, inp)
             inp.dispatchEvent(new Event("input", {"bubbles": True}))
             t = b.parentNode.querySelector("i")
-            if t and regex("^#?[0-9a-f]{6}$", "i").test(t.textContent.trim()):
+            if t and regex(r"^#?[0-9a-f]{6}$", "i").test(t.textContent.trim()):
                 t.textContent = c.slice(0, 7).toUpperCase()
-        def _cbs5tx_25():
+        def open_fn():
             inp.dispatchEvent(new Event("change", {"bubbles": True}))
-        open(b, val(inp), _cbs5tx_24, _cbs5tx_25, useA)
-    b.onclick = _cbs5tx_23
+        open(b, val(inp), open_fn_c, open_fn, useA)
+    b.onclick = fn_e_3
 def scan(root):
     (root or document).querySelectorAll("input[type=color]:not([data-cp])").forEach(upgrade)
-def _cbs5tx_26(ms):
-    def _cbs5tx_27(m):
-        def _cbs5tx_28(n):
+def fn_ms(ms):
+    def each_m(m):
+        def each_n(n):
             if n.nodeType != 1:
                 return
             if n.matches and n.matches("input[type=color]"):
                 upgrade(n)
             elif n.querySelectorAll:
                 scan(n)
-        m.addedNodes.forEach(_cbs5tx_28)
-    ms.forEach(_cbs5tx_27)
-new MutationObserver(_cbs5tx_26).observe(document.body, {"childList": True, "subtree": True})
-def _cbs5tx_29():
-    def _cbs5tx_30(b):
+        m.addedNodes.forEach(each_n)
+    ms.forEach(each_m)
+new MutationObserver(fn_ms).observe(document.body, {"childList": True, "subtree": True})
+def every_2():
+    def each_b(b):
         if b._in and b._in.isConnected:
             var c = val(b._in)
             if b._c != c:
                 b._c = c
                 paintBtn(b, b._in)
-        elif (not b._in) or (not b._in.isConnected):
+        elif not b._in or not b._in.isConnected:
             b.remove()
-    document.querySelectorAll(".cpb").forEach(_cbs5tx_30)
-setInterval(_cbs5tx_29, 300)
+    document.querySelectorAll(".cpb").forEach(each_b)
+setInterval(every_2, 300)
 scan()
 window.PallyColor = {"open": open, "close": close, "val": val}

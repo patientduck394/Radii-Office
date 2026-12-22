@@ -7,10 +7,10 @@
   if (!P) {
     return;
   }
-  function _cbhupe_1(id) {
+  function fn_id(id) {
     return document.getElementById(id);
   }
-  $ = _cbhupe_1;
+  $ = fn_id;
   function el(t, c, h) {
     var e = document.createElement(t);
     if (c) {
@@ -22,10 +22,10 @@
     return e;
   }
   function esc(s) {
-    function _cbhupe_2(c) {
+    function replace_c(c) {
       return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
     }
-    return String(s).replace(/[&<>"]/g, _cbhupe_2);
+    return String(s).replace(/[&<>"]/g, replace_c);
   }
   main = $("main");
   if (!main) {
@@ -41,7 +41,7 @@
   function V(n, w) {
     let p;
     p = window.PHV_ALL && window.PHV_ALL[n];
-    return (((((("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"" + ((w || 1.6)))) + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">")) + ((p || "")))) + "</svg>";
+    return ((("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"" + ((w || 1.6))) + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">") + ((p || ""))) + "</svg>";
   }
   function setIcon(btn, name) {
     if (btn) {
@@ -59,33 +59,33 @@
   function sels() {
     let ids;
     ids = P.sel();
-    function _cbhupe_3(e) {
+    function keep_e(e) {
       return ids.indexOf(e.id) >= 0;
     }
-    return pg().els.filter(_cbhupe_3);
+    return pg().els.filter(keep_e);
   }
   function hex(c) {
     let p;
-    p = ((((((typeof c)) === "string")) && window.PallyPicker)) ? PallyPicker.parse(c) : null;
+    p = (((typeof c) === "string") && window.PallyPicker) ? PallyPicker.parse(c) : null;
     return p ? PallyPicker.fmt(p.r, p.g, p.b, 1) : "#888888";
   }
   function al(c) {
     let p;
-    p = ((((((typeof c)) === "string")) && window.PallyPicker)) ? PallyPicker.parse(c) : null;
-    return p ? ((Math.round((p.a * 100)) / 100)) : 1;
+    p = (((typeof c) === "string") && window.PallyPicker) ? PallyPicker.parse(c) : null;
+    return p ? (Math.round((p.a * 100)) / 100) : 1;
   }
   function gbtn(tip) {
-    return (((((("<button class=\"imini gbtn\" data-gp title=\"" + tip)) + "\">")) + ((((window.Palette && Palette.ico)) ? Palette.ico("gradient", 15) : "Gradient")))) + "</button>";
+    return ((("<button class=\"imini gbtn\" data-gp title=\"" + tip) + "\">") + (((window.Palette && Palette.ico) ? Palette.ico("gradient", 15) : "Gradient"))) + "</button>";
   }
   function ftxt(c) {
     let p;
-    p = ((((((typeof c)) === "string")) && window.PallyPicker)) ? PallyPicker.parse(c) : null;
+    p = (((typeof c) === "string") && window.PallyPicker) ? PallyPicker.parse(c) : null;
     return p ? PallyPicker.fmt(p.r, p.g, p.b, p.a).slice(1).toUpperCase() : "";
   }
   function sig() {
     let l;
     l = sels();
-    return ((((((((((((((((((((((((((((((((((((((P.doc().name || "")) + swTab)) + lyTab)) + "|")) + P.sel().join(","))) + "|")) + JSON.stringify(l))) + "|")) + pg().els.length)) + "|")) + pg().w)) + "x")) + pg().h)) + "|")) + JSON.stringify(pg().bg))) + "|")) + P.doc().cur)) + "|")) + JSON.stringify((pg().gp || {})))) + JSON.stringify((pg().gn || {}));
+    return ((((((((((((((((((((P.doc().name || "")) + swTab) + lyTab) + "|") + P.sel().join(",")) + "|") + JSON.stringify(l)) + "|") + pg().els.length) + "|") + pg().w) + "x") + pg().h) + "|") + JSON.stringify(pg().bg)) + "|") + P.doc().cur) + "|") + JSON.stringify((pg().gp || {}))) + JSON.stringify((pg().gn || {}));
   }
   function apply(props) {
     P.setProps(props);
@@ -93,13 +93,13 @@
   function apply2(props, quiet) {
     let l;
     l = sels();
-    function _cbhupe_4(e) {
-      function _cbhupe_5(k) {
+    function each_e(e) {
+      function each_k(k) {
         e[k] = props[k];
       }
-      Object.keys(props).forEach(_cbhupe_5);
+      Object.keys(props).forEach(each_k);
     }
-    l.forEach(_cbhupe_4);
+    l.forEach(each_e);
     P.drawPage();
     P.select(P.sel());
     if (!quiet) {
@@ -107,69 +107,66 @@
     }
   }
   function num(label, key, v, dis, step) {
-    return (((((((((((((((("<label class=\"ifd\"><i>" + label)) + "</i><input type=\"number\" data-k=\"")) + key)) + "\" value=\"")) + ((((v == null)) ? "" : ((Math.round((v * 100)) / 100)))))) + "\"")) + ((dis ? " disabled" : "")))) + ((step ? ((((" step=\"" + step)) + "\"")) : "")))) + "></label>";
+    return (((((((("<label class=\"ifd\"><i>" + label) + "</i><input type=\"number\" data-k=\"") + key) + "\" value=\"") + (((v == null) ? "" : (Math.round((v * 100)) / 100)))) + "\"") + ((dis ? " disabled" : ""))) + ((step ? ((" step=\"" + step) + "\"") : ""))) + "></label>";
   }
   function section(t, body, plus) {
-    return (((((((("<section class=\"isec\"><h6>" + t)) + ((plus || "")))) + "</h6>")) + body)) + "</section>";
+    return (((("<section class=\"isec\"><h6>" + t) + ((plus || ""))) + "</h6>") + body) + "</section>";
   }
   ALIGN = [["l", "M5 4v16M9 8h10M9 14h6"], ["c", "M12 4v16M6 8h12M8 14h8"], ["r", "M19 4v16M5 8h10M9 14h6"], ["t", "M4 5h16M8 9v10M14 9v6"], ["m", "M4 12h16M8 6v12M14 8v8"], ["b", "M4 19h16M8 5v10M14 9v6"]];
   PRESETS_HS = [["Custom", null], ["Vivid", {hue: 0, sat: 40, light: 0}], ["Muted", {hue: 0, sat: (-45), light: 0}], ["Warm", {hue: (-12), sat: 15, light: 4}], ["Cool", {hue: 14, sat: 10, light: 0}], ["Dusk", {hue: 160, sat: (-10), light: (-12)}], ["Faded", {hue: 0, sat: (-30), light: 14}]];
   function adjRow(label, key, e, min, max, cls, unit) {
     let v;
-    v = ((e[key] == null)) ? 0 : e[key];
-    return (((((((((((((((((((((((((((((((((("<div class=\"adr\"><span>" + label)) + "</span><label class=\"adn\"><input type=\"number\" data-adn=\"")) + key)) + "\" value=\"")) + Math.round(v))) + "\"><i>")) + ((unit || "")))) + "</i></label></div><input type=\"range\" class=\"")) + ((cls || "")))) + "\" data-adr=\"")) + key)) + "\" min=\"")) + min)) + "\" max=\"")) + max)) + "\" value=\"")) + v)) + "\">";
+    v = (e[key] == null) ? 0 : e[key];
+    return ((((((((((((((((("<div class=\"adr\"><span>" + label) + "</span><label class=\"adn\"><input type=\"number\" data-adn=\"") + key) + "\" value=\"") + Math.round(v)) + "\"><i>") + ((unit || ""))) + "</i></label></div><input type=\"range\" class=\"") + ((cls || ""))) + "\" data-adr=\"") + key) + "\" min=\"") + min) + "\" max=\"") + max) + "\" value=\"") + v) + "\">";
   }
   function adjustPanel(e) {
     let A, h, body, pgp, idx, below, ap;
     A = window.PL.ADJ[e.kind] || {name: "Adjustment"};
-    h = (((((("<div class=\"adh\"><span class=\"adi\">" + V("settings"))) + "</span><b>")) + A.name)) + " Properties</b></div>";
+    h = ((("<div class=\"adh\"><span class=\"adi\">" + V("settings")) + "</span><b>") + A.name) + " Properties</b></div>";
     body = "";
     if (e.kind === "clear") {
-      return ((((h + "<div class=\"adbody\"><p class=\"ihint\" style=\"padding:0\">A Clear layer is a wall. Adjustment layers placed above it do not change the layers below it. Put it right under the layers you want to protect!</p><div class=\"adt\"><label class=\"sw\"><input type=\"checkbox\" data-adv")) + ((e.hidden ? "" : " checked")))) + "><i></i></label><span>Clear is on</span></div></div>";
+      return ((h + "<div class=\"adbody\"><p class=\"ihint\" style=\"padding:0\">A Clear layer is a wall. Adjustment layers placed above it do not change the layers below it. Put it right under the layers you want to protect!</p><div class=\"adt\"><label class=\"sw\"><input type=\"checkbox\" data-adv") + ((e.hidden ? "" : " checked"))) + "><i></i></label><span>Clear is on</span></div></div>";
     }
     if (e.kind === "huesat") {
       var cur = 0;
-      function _cbhupe_6(p, i) {
-        if (((((p[1] && ((p[1].hue === e.hue)))) && ((p[1].sat === e.sat)))) && ((p[1].light === e.light))) {
+      function each_p(p, i) {
+        if (((p[1] && (p[1].hue === e.hue)) && (p[1].sat === e.sat)) && (p[1].light === e.light)) {
           cur = i;
         }
       }
-      PRESETS_HS.forEach(_cbhupe_6);
-      function _cbhupe_7(p, i) {
-        return (((((((((("<option value=\"" + i)) + "\"")) + ((((i === cur)) ? " selected" : "")))) + ">")) + p[0])) + "</option>";
+      PRESETS_HS.forEach(each_p);
+      function map_p(p, i) {
+        return ((((("<option value=\"" + i) + "\"") + (((i === cur) ? " selected" : ""))) + ">") + p[0]) + "</option>";
       }
-      body += (((((((((((((("<div class=\"adr2\"><span>Preset</span><select data-adp>" + PRESETS_HS.map(_cbhupe_7).join(""))) + "</select></div><button class=\"adbtn\" data-adsave>Save adjustment preset...</button><div class=\"adr2\"><span>Color range</span><select disabled><option>Master</option></select></div>")) + adjRow("Hue", "hue", e, (-180), 180, "rbw", ""))) + adjRow("Saturation", "sat", e, (-100), 100, "sat2", ""))) + adjRow("Lightness", "light", e, (-100), 100, "lig2", ""))) + "<label class=\"oc adc\"><input type=\"checkbox\" data-adc=\"colorize\"")) + ((e.colorize ? " checked" : "")))) + "><span class=\"cbx2\"></span>Colorize</label><div class=\"rbar\"></div>";
+      body += ((((((("<div class=\"adr2\"><span>Preset</span><select data-adp>" + PRESETS_HS.map(map_p).join("")) + "</select></div><button class=\"adbtn\" data-adsave>Save adjustment preset...</button><div class=\"adr2\"><span>Color range</span><select disabled><option>Master</option></select></div>") + adjRow("Hue", "hue", e, (-180), 180, "rbw", "")) + adjRow("Saturation", "sat", e, (-100), 100, "sat2", "")) + adjRow("Lightness", "light", e, (-100), 100, "lig2", "")) + "<label class=\"oc adc\"><input type=\"checkbox\" data-adc=\"colorize\"") + ((e.colorize ? " checked" : ""))) + "><span class=\"cbx2\"></span>Colorize</label><div class=\"rbar\"></div>";
     } else if (e.kind === "bc") {
       body += adjRow("Brightness", "br", e, (-100), 100, "lig2", "") + adjRow("Contrast", "co", e, (-100), 100, "", "");
     } else if (e.kind === "bw") {
       body += adjRow("Amount", "amt", e, 0, 100, "lig2", "%") + adjRow("Contrast", "co", e, (-50), 100, "", "");
-    } else if (((e.kind === "invert")) || ((e.kind === "sepia"))) {
+    } else if ((e.kind === "invert") || (e.kind === "sepia")) {
       body += adjRow("Amount", "amt", e, 0, 100, "lig2", "%");
     } else if (e.kind === "blur") {
       body += adjRow("Radius", "r", e, 0, 60, "", "px");
     }
-    function _cbhupe_8(x) {
+    function keep_x(x) {
       return x.type !== "adjust";
     }
     pgp = pg();
     idx = pgp.els.indexOf(e);
-    below = pgp.els.slice(0, idx).filter(_cbhupe_8).reverse();
+    below = pgp.els.slice(0, idx).filter(keep_x).reverse();
     ap = e.apply || "below";
-    function _cbhupe_9(a) {
-      return (((((((((("<button data-v=\"" + a[0])) + "\"")) + ((((ap === a[0])) ? " class=\"on\"" : "")))) + ">")) + a[1])) + "</button>";
+    function map_a(a) {
+      return ((((("<button data-v=\"" + a[0]) + "\"") + (((ap === a[0]) ? " class=\"on\"" : ""))) + ">") + a[1]) + "</button>";
     }
-    body += (("<div class=\"adapp\"><span>Applies to</span><div class=\"pro-seg\" data-adapp>" + [["below", "Everything below"], ["layer", "Layer below"], ["pick", "Picked layers"]].map(_cbhupe_9).join(""))) + "</div></div>";
+    body += ("<div class=\"adapp\"><span>Applies to</span><div class=\"pro-seg\" data-adapp>" + [["below", "Everything below"], ["layer", "Layer below"], ["pick", "Picked layers"]].map(map_a).join("")) + "</div></div>";
     if (ap === "pick") {
-      function _cbhupe_10(x) {
-        return (((((((((("<label class=\"oc\"><input type=\"checkbox\" data-adpk=\"" + x.id)) + "\"")) + ((((((e.pick || [])).indexOf(x.id) >= 0)) ? " checked" : "")))) + "><span class=\"cbx2\"></span>")) + esc(nameOf(x)))) + "</label>";
+      function map_x(x) {
+        return ((((("<label class=\"oc\"><input type=\"checkbox\" data-adpk=\"" + x.id) + "\"") + (((((e.pick || [])).indexOf(x.id) >= 0) ? " checked" : ""))) + "><span class=\"cbx2\"></span>") + esc(nameOf(x))) + "</label>";
       }
-      function _cbhupe_11(x) {
-        return (((((((((("<label class=\"oc\"><input type=\"checkbox\" data-adpk=\"" + x.id)) + "\"")) + ((((((e.pick || [])).indexOf(x.id) >= 0)) ? " checked" : "")))) + "><span class=\"cbx2\"></span>")) + esc(nameOf(x)))) + "</label>";
-      }
-      body += (("<div class=\"adpick\">" + ((below.length ? below.map(_cbhupe_11).join("") : "<small class=\"ihint\" style=\"padding:0\">There are no layers below this one.</small>")))) + "</div>";
+      body += ("<div class=\"adpick\">" + ((below.length ? below.map(map_x).join("") : "<small class=\"ihint\" style=\"padding:0\">There are no layers below this one.</small>"))) + "</div>";
     }
-    body += (("<p class=\"adnote\">It never changes the page background.</p><div class=\"adt\"><label class=\"sw\"><input type=\"checkbox\" data-adv" + ((e.hidden ? "" : " checked")))) + "><i></i></label><span>Adjustment visible</span></div>";
-    return ((((h + "<div class=\"adbody\">")) + body)) + "</div>";
+    body += ("<p class=\"adnote\">It never changes the page background.</p><div class=\"adt\"><label class=\"sw\"><input type=\"checkbox\" data-adv" + ((e.hidden ? "" : " checked"))) + "><i></i></label><span>Adjustment visible</span></div>";
+    return ((h + "<div class=\"adbody\">") + body) + "</div>";
   }
   function design() {
     let l, one, h, bb, kind, fl;
@@ -177,86 +174,83 @@
     var e = l[0];
     one = l.length === 1;
     h = "";
-    if (one && ((e.type === "adjust"))) {
+    if (one && (e.type === "adjust")) {
       return adjustPanel(e);
     }
     if (!l.length) {
       var p = pg();
-      var bg = ((p.bg && ((p.bg.t === "solid")))) ? p.bg.c : "#ffffff";
-      h += section("Page", ((((("<div class=\"irow\">" + num("W", "pw", p.w, true))) + num("H", "ph", p.h, true))) + "<button class=\"imini\" id=\"irs\" title=\"Change the page size\">Resize</button></div>"));
-      h += section("Background", ((((((((((("<div class=\"ifill\"><input type=\"color\" id=\"ibg\" data-alpha data-a=\"" + al(bg))) + "\" value=\"")) + hex(bg))) + "\"><input type=\"text\" id=\"ibgt\" value=\"")) + ftxt(bg))) + "\" maxlength=\"8\"></div>"));
+      var bg = (p.bg && (p.bg.t === "solid")) ? p.bg.c : "#ffffff";
+      h += section("Page", ((("<div class=\"irow\">" + num("W", "pw", p.w, true)) + num("H", "ph", p.h, true)) + "<button class=\"imini\" id=\"irs\" title=\"Change the page size\">Resize</button></div>"));
+      h += section("Background", (((((("<div class=\"ifill\"><input type=\"color\" id=\"ibg\" data-alpha data-a=\"" + al(bg)) + "\" value=\"") + hex(bg)) + "\"><input type=\"text\" id=\"ibgt\" value=\"") + ftxt(bg)) + "\" maxlength=\"8\"></div>"));
       var st = P.doc().colorStyles || [];
-      function _cbhupe_12(c) {
-        return (((((("<i style=\"background:" + c)) + "\" title=\"")) + c)) + "\"></i>";
+      function map_c(c) {
+        return ((("<i style=\"background:" + c) + "\" title=\"") + c) + "\"></i>";
       }
-      function _cbhupe_13(c) {
-        return (((((("<i style=\"background:" + c)) + "\" title=\"")) + c)) + "\"></i>";
-      }
-      h += section("Color styles", ((("<div class=\"isw\">" + ((st.length ? st.map(_cbhupe_13).join("") : "<small>Save colors from the Styles button below the canvas.</small>")))) + "</div>"));
+      h += section("Color styles", (("<div class=\"isw\">" + ((st.length ? st.map(map_c).join("") : "<small>Save colors from the Styles button below the canvas.</small>"))) + "</div>"));
       h += "<p class=\"ihint\">Pick something on the page to edit it here. Press <kbd>P</kbd> for the Pen!</p>";
       return h;
     }
-    function _cbhupe_14(q) {
+    function map_q(q) {
       return q.x;
     }
-    function _cbhupe_15(q) {
+    function map_q_2(q) {
       return q.y;
     }
-    function _cbhupe_16(q) {
+    function map_q_3(q) {
       return q.x + q.w;
     }
-    function _cbhupe_17(q) {
+    function map_q_4(q) {
       return q.y + q.h;
     }
-    bb = {x: Math.min.apply(0, l.map(_cbhupe_14)), y: Math.min.apply(0, l.map(_cbhupe_15)), x2: Math.max.apply(0, l.map(_cbhupe_16)), y2: Math.max.apply(0, l.map(_cbhupe_17))};
-    kind = ((e.type === "text")) ? "Text" : ((((e.type === "image")) ? "Picture" : ((((e.type === "chip")) ? ((e.name || "Chip")) : ((((e.shape === "path")) ? "Path" : "Shape"))))));
-    h += (((((("<div class=\"ihead\"><b>" + ((one ? kind : ((l.length + " things")))))) + "</b><span>")) + ((((one && e.locked)) ? "Locked" : "")))) + "</span></div>";
-    function _cbhupe_18(a) {
-      return (((((((((("<button data-al=\"" + a[0])) + "\" title=\"Align ")) + {l: "left", c: "center", r: "right", t: "top", m: "middle", b: "bottom"}[a[0]])) + "\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"")) + a[1])) + "\"/></svg></button>";
+    bb = {x: Math.min.apply(0, l.map(map_q)), y: Math.min.apply(0, l.map(map_q_2)), x2: Math.max.apply(0, l.map(map_q_3)), y2: Math.max.apply(0, l.map(map_q_4))};
+    kind = (e.type === "text") ? "Text" : (((e.type === "image") ? "Picture" : (((e.type === "chip") ? (e.name || "Chip") : (((e.shape === "path") ? "Path" : "Shape"))))));
+    h += ((("<div class=\"ihead\"><b>" + ((one ? kind : (l.length + " things")))) + "</b><span>") + (((one && e.locked) ? "Locked" : ""))) + "</span></div>";
+    function map_a_2(a) {
+      return ((((("<button data-al=\"" + a[0]) + "\" title=\"Align ") + {l: "left", c: "center", r: "right", t: "top", m: "middle", b: "bottom"}[a[0]]) + "\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"") + a[1]) + "\"/></svg></button>";
     }
-    h += section("Position", ((((((((((((("<div class=\"ialign\">" + ALIGN.map(_cbhupe_18).join(""))) + "</div><div class=\"irow\">")) + num("X", "x", (one ? e.x : bb.x), (!one)))) + num("Y", "y", (one ? e.y : bb.y), (!one)))) + "</div><div class=\"irow\">")) + num("°", "rot", (one ? ((e.rot || 0)) : 0), (!one)))) + "<button class=\"imini\" data-fl=\"x\" title=\"Flip left to right\">Flip H</button><button class=\"imini\" data-fl=\"y\" title=\"Flip top to bottom\">Flip V</button></div>"));
-    h += section("Size", ((((("<div class=\"irow\">" + num("W", "w", (one ? e.w : ((bb.x2 - bb.x))), (!one)))) + num("H", "h", (one ? e.h : ((bb.y2 - bb.y))), (!one)))) + "</div>"));
-    function _cbhupe_19(b) {
-      return (((((("<option" + ((((((e.blend || "normal")) === b)) ? " selected" : "")))) + ">")) + b)) + "</option>";
+    h += section("Position", ((((((("<div class=\"ialign\">" + ALIGN.map(map_a_2).join("")) + "</div><div class=\"irow\">") + num("X", "x", (one ? e.x : bb.x), (!one))) + num("Y", "y", (one ? e.y : bb.y), (!one))) + "</div><div class=\"irow\">") + num("°", "rot", (one ? (e.rot || 0) : 0), (!one))) + "<button class=\"imini\" data-fl=\"x\" title=\"Flip left to right\">Flip H</button><button class=\"imini\" data-fl=\"y\" title=\"Flip top to bottom\">Flip V</button></div>"));
+    h += section("Size", ((("<div class=\"irow\">" + num("W", "w", (one ? e.w : (bb.x2 - bb.x)), (!one))) + num("H", "h", (one ? e.h : (bb.y2 - bb.y)), (!one))) + "</div>"));
+    function map_b(b) {
+      return ((("<option" + (((((e.blend || "normal")) === b) ? " selected" : ""))) + ">") + b) + "</option>";
     }
-    h += section("Appearance", ((((((((("<div class=\"irow\">" + num("Opacity %", "opacity", Math.round((((((e.opacity == null)) ? 1 : e.opacity)) * 100)), false))) + ((((e.type !== "text")) ? num("Radius", "radius", (Array.isArray(e.radius) ? Math.max.apply(null, e.radius) : ((e.radius || 0))), (e.shape === "path")) : "")))) + "</div><label class=\"ifd wide\"><i>Blend</i><select data-k=\"blend\">")) + ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"].map(_cbhupe_19).join(""))) + "</select></label>"));
-    if (((((one && ((((e.type === "shape")) || ((e.type === "image")))))) && ((!e.open)))) && PL.isTrans) {
+    h += section("Appearance", ((((("<div class=\"irow\">" + num("Opacity %", "opacity", Math.round(((((e.opacity == null) ? 1 : e.opacity)) * 100)), false)) + (((e.type !== "text") ? num("Radius", "radius", (Array.isArray(e.radius) ? Math.max.apply(null, e.radius) : (e.radius || 0)), (e.shape === "path")) : ""))) + "</div><label class=\"ifd wide\"><i>Blend</i><select data-k=\"blend\">") + ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"].map(map_b).join("")) + "</select></label>"));
+    if (((one && (((e.type === "shape") || (e.type === "image")))) && (!e.open)) && PL.isTrans) {
       var on = PL.isTrans(e);
       var dz = on ? "" : " disabled";
       var bo = PL.bgOf(e);
       var tn = bo.tintFx ? bo.tintFx.c : "#ffffff";
-      h += section("Glass", ((((((((((((((((((((((((((((((((("<div class=\"irow\"><label class=\"ifd\"><i>Bg blur</i><input type=\"number\" data-bg=\"blur\" min=\"0\" max=\"100\" value=\"" + ((((bo.blurFx && ((bo.blurFx.on !== false)))) ? bo.blurFx.r : 0)))) + "\"")) + dz)) + "></label><label class=\"ifd\"><i>Tint %</i><input type=\"number\" data-bg=\"tinto\" min=\"0\" max=\"100\" step=\"5\" value=\"")) + ((bo.tint ? Math.round((bo.tint.o * 100)) : 0)))) + "\"")) + dz)) + "></label></div><div class=\"ifill\"><input type=\"color\" data-bg=\"tintc\" value=\"")) + hex(tn))) + "\"")) + dz)) + "><input type=\"text\" data-bg=\"tintt\" value=\"")) + ((bo.tint ? ftxt(tn) : "")))) + "\" placeholder=\"no tint\" maxlength=\"6\"")) + dz)) + "></div>")) + ((on ? "<small class=\"ihint\">These are effects too: open Effects to turn them on or off!</small>" : "<small class=\"ihint\">Lower Opacity or the fill transparency to use these!</small>"))));
+      h += section("Glass", ((((((((((((((((("<div class=\"irow\"><label class=\"ifd\"><i>Bg blur</i><input type=\"number\" data-bg=\"blur\" min=\"0\" max=\"100\" value=\"" + (((bo.blurFx && (bo.blurFx.on !== false)) ? bo.blurFx.r : 0))) + "\"") + dz) + "></label><label class=\"ifd\"><i>Tint %</i><input type=\"number\" data-bg=\"tinto\" min=\"0\" max=\"100\" step=\"5\" value=\"") + ((bo.tint ? Math.round((bo.tint.o * 100)) : 0))) + "\"") + dz) + "></label></div><div class=\"ifill\"><input type=\"color\" data-bg=\"tintc\" value=\"") + hex(tn)) + "\"") + dz) + "><input type=\"text\" data-bg=\"tintt\" value=\"") + ((bo.tint ? ftxt(tn) : ""))) + "\" placeholder=\"no tint\" maxlength=\"6\"") + dz) + "></div>") + ((on ? "<small class=\"ihint\">These are effects too: open Effects to turn them on or off!</small>" : "<small class=\"ihint\">Lower Opacity or the fill transparency to use these!</small>"))));
     }
     if (e.type === "text") {
-      function _cbhupe_20(a) {
-        return (((((((((((("<button data-ta=\"" + a)) + "\"")) + ((((((e.align || "left")) === a)) ? " class=\"on\"" : "")))) + ">")) + a[0].toUpperCase())) + a.slice(1))) + "</button>";
+      function map_a_3(a) {
+        return (((((("<button data-ta=\"" + a) + "\"") + (((((e.align || "left")) === a) ? " class=\"on\"" : ""))) + ">") + a[0].toUpperCase()) + a.slice(1)) + "</button>";
       }
-      h += section("Text", ((((((((((((((("<div class=\"irow\">" + num("Size", "size", e.size, false))) + "<button class=\"imini")) + ((e.bold ? " on" : "")))) + "\" data-tg=\"bold\">Bold</button><button class=\"imini")) + ((e.italic ? " on" : "")))) + "\" data-tg=\"italic\">Italic</button></div><div class=\"ialign two\">")) + ["left", "center", "right"].map(_cbhupe_20).join(""))) + "</div>"));
-      var gct = ((e.color && ((((typeof e.color)) === "object")))) ? e.color : null;
-      h += section("Color", ((("<div class=\"ifill\">" + ((gct ? (((((((("<span class=\"gsw\" style=\"background:" + PL.cssGrad(gct, 100, 100))) + "\"></span><span class=\"gtx\">Gradient</span>")) + gbtn("Change the gradient"))) + "<button class=\"imini\" data-solid-t>Solid</button>")) : (((((((((((((("<input type=\"color\" data-c=\"color\" data-alpha data-a=\"" + al(e.color))) + "\" value=\"")) + hex(e.color))) + "\"><input type=\"text\" data-ct=\"color\" value=\"")) + ftxt(e.color))) + "\" maxlength=\"8\">")) + gbtn("Gradient text: fill the letters with a gradient"))))))) + "</div>"));
-      function _cbhupe_21(f) {
+      h += section("Text", (((((((("<div class=\"irow\">" + num("Size", "size", e.size, false)) + "<button class=\"imini") + ((e.bold ? " on" : ""))) + "\" data-tg=\"bold\">Bold</button><button class=\"imini") + ((e.italic ? " on" : ""))) + "\" data-tg=\"italic\">Italic</button></div><div class=\"ialign two\">") + ["left", "center", "right"].map(map_a_3).join("")) + "</div>"));
+      var gct = (e.color && ((typeof e.color) === "object")) ? e.color : null;
+      h += section("Color", (("<div class=\"ifill\">" + ((gct ? (((("<span class=\"gsw\" style=\"background:" + PL.cssGrad(gct, 100, 100)) + "\"></span><span class=\"gtx\">Gradient</span>") + gbtn("Change the gradient")) + "<button class=\"imini\" data-solid-t>Solid</button>") : ((((((("<input type=\"color\" data-c=\"color\" data-alpha data-a=\"" + al(e.color)) + "\" value=\"") + hex(e.color)) + "\"><input type=\"text\" data-ct=\"color\" value=\"") + ftxt(e.color)) + "\" maxlength=\"8\">") + gbtn("Gradient text: fill the letters with a gradient"))))) + "</div>"));
+      function keep_f(f) {
         return f.k === "outline";
       }
-      var so = ((e.fxs || [])).filter(_cbhupe_21)[0];
-      h += section("Stroke", (so ? (((((((("<div class=\"ifill\"><input type=\"color\" data-stk=\"c\" value=\"" + hex(so.c))) + "\"><input type=\"number\" data-stk=\"w\" min=\"0\" max=\"80\" step=\"1\" value=\"")) + so.w)) + "\" title=\"Stroke width\"><button class=\"imini\" data-stk-off>Remove</button></div>")) : "<div class=\"irow\"><button class=\"imini\" data-stk-add title=\"Draw a line around the letters\">Add stroke</button></div>"));
+      var so = ((e.fxs || [])).filter(keep_f)[0];
+      h += section("Stroke", (so ? (((("<div class=\"ifill\"><input type=\"color\" data-stk=\"c\" value=\"" + hex(so.c)) + "\"><input type=\"number\" data-stk=\"w\" min=\"0\" max=\"80\" step=\"1\" value=\"") + so.w) + "\" title=\"Stroke width\"><button class=\"imini\" data-stk-off>Remove</button></div>") : "<div class=\"irow\"><button class=\"imini\" data-stk-add title=\"Draw a line around the letters\">Add stroke</button></div>"));
     } else if (e.type === "shape") {
       var f = e.fill;
-      var grad = f && ((((typeof f)) === "object"));
-      h += section("Fill", (e.open ? "<small class=\"ihint\">Open paths have a line only.</small>" : (((("<div class=\"ifill\">" + ((grad ? (((((((("<span class=\"gsw\" style=\"background:" + PL.cssGrad(f, 100, 100))) + "\"></span><span class=\"gtx\">Gradient</span>")) + gbtn("Change the gradient"))) + "<button class=\"imini\" data-solid>Solid</button>")) : (((((((((((((("<input type=\"color\" data-c=\"fill\" data-alpha data-a=\"" + al(f))) + "\" value=\"")) + hex(f))) + "\"><input type=\"text\" data-ct=\"fill\" value=\"")) + ((f ? ftxt(f) : "")))) + "\" placeholder=\"none\" maxlength=\"8\"><button class=\"imini\" data-nofill title=\"No fill\">None</button>")) + gbtn("Gradient fill"))))))) + "</div>"))));
-      h += section("Stroke", ((((((((((((((("<div class=\"ifill\"><input type=\"color\" data-c=\"stroke\" data-alpha data-a=\"" + al(e.stroke))) + "\" value=\"")) + hex(e.stroke))) + "\"><input type=\"text\" data-ct=\"stroke\" value=\"")) + ((((((typeof e.stroke)) === "string")) ? ftxt(e.stroke) : "")))) + "\" placeholder=\"none\" maxlength=\"8\">")) + num("Weight", "sw", (e.sw || 0), false, 1))) + "</div>"));
+      var grad = f && ((typeof f) === "object");
+      h += section("Fill", (e.open ? "<small class=\"ihint\">Open paths have a line only.</small>" : (("<div class=\"ifill\">" + ((grad ? (((("<span class=\"gsw\" style=\"background:" + PL.cssGrad(f, 100, 100)) + "\"></span><span class=\"gtx\">Gradient</span>") + gbtn("Change the gradient")) + "<button class=\"imini\" data-solid>Solid</button>") : ((((((("<input type=\"color\" data-c=\"fill\" data-alpha data-a=\"" + al(f)) + "\" value=\"") + hex(f)) + "\"><input type=\"text\" data-ct=\"fill\" value=\"") + ((f ? ftxt(f) : ""))) + "\" placeholder=\"none\" maxlength=\"8\"><button class=\"imini\" data-nofill title=\"No fill\">None</button>") + gbtn("Gradient fill"))))) + "</div>")));
+      h += section("Stroke", (((((((("<div class=\"ifill\"><input type=\"color\" data-c=\"stroke\" data-alpha data-a=\"" + al(e.stroke)) + "\" value=\"") + hex(e.stroke)) + "\"><input type=\"text\" data-ct=\"stroke\" value=\"") + ((((typeof e.stroke) === "string") ? ftxt(e.stroke) : ""))) + "\" placeholder=\"none\" maxlength=\"8\">") + num("Weight", "sw", (e.sw || 0), false, 1)) + "</div>"));
     }
     if (e.type === "image") {
-      h += section("Picture", ((("<div class=\"irow\"><button class=\"imini\" data-rmbg title=\"Make the background see-through: green screen, white backdrop, any plain color\">Remove background</button>" + ((e.orig ? "<button class=\"imini\" data-restorebg>Bring back the original</button>" : "")))) + "</div>"));
+      h += section("Picture", (("<div class=\"irow\"><button class=\"imini\" data-rmbg title=\"Make the background see-through: green screen, white backdrop, any plain color\">Remove background</button>" + ((e.orig ? "<button class=\"imini\" data-restorebg>Bring back the original</button>" : ""))) + "</div>"));
     }
-    if (one && ((((((e.type === "text")) || ((e.type === "image")))) || ((e.type === "shape"))))) {
+    if (one && ((((e.type === "text") || (e.type === "image")) || (e.type === "shape")))) {
       var wo = PL.warpOn && PL.warpOn(e);
-      h += section("Warp", ((((((((((("<div class=\"irow\"><button class=\"imini" + ((wo ? " on" : "")))) + "\" data-warp-edit title=\"Bend it with a net of points you drag on the picture\">")) + ((wo ? "Edit warp" : "Warp...")))) + "</button>")) + ((wo ? "<button class=\"imini\" data-warp-clear>Remove warp</button>" : "")))) + "</div>"));
+      h += section("Warp", (((((("<div class=\"irow\"><button class=\"imini" + ((wo ? " on" : ""))) + "\" data-warp-edit title=\"Bend it with a net of points you drag on the picture\">") + ((wo ? "Edit warp" : "Warp..."))) + "</button>") + ((wo ? "<button class=\"imini\" data-warp-clear>Remove warp</button>" : ""))) + "</div>"));
     }
-    function _cbhupe_22(f) {
-      return (((((("<span class=\"ifx" + ((((f.on === false)) ? " off" : "")))) + "\">")) + ((window.PL.FXKINDS[f.k] ? window.PL.FXKINDS[f.k].name : f.k)))) + "</span>";
+    function map_f(f) {
+      return ((("<span class=\"ifx" + (((f.on === false) ? " off" : ""))) + "\">") + ((window.PL.FXKINDS[f.k] ? window.PL.FXKINDS[f.k].name : f.k))) + "</span>";
     }
-    fl = ((e.fxs || [])).map(_cbhupe_22).join("");
-    h += section("Effects", (((((((fl ? (((("<div class=\"ifxl\">" + fl)) + "</div>")) : "")) + "<div class=\"irow\"><button class=\"imini\" data-openfx>")) + ((fl ? "Edit effects" : "Add effects")))) + "</button></div>"));
+    fl = ((e.fxs || [])).map(map_f).join("");
+    h += section("Effects", (((((fl ? (("<div class=\"ifxl\">" + fl) + "</div>") : "")) + "<div class=\"irow\"><button class=\"imini\" data-openfx>") + ((fl ? "Edit effects" : "Add effects"))) + "</button></div>"));
     if (one && window.PallyProto) {
       h += PallyProto.panel(e);
     }
@@ -269,26 +263,26 @@
     if (!e) {
       return "#ff8a1f";
     }
-    c = ((e.type === "text")) ? e.color : e.fill;
-    return ((((typeof c)) === "string")) ? c : "#ff8a1f";
+    c = (e.type === "text") ? e.color : e.fill;
+    return ((typeof c) === "string") ? c : "#ff8a1f";
   }
   function setColor(c) {
     let l;
     l = sels();
     if (!l.length) {
-      ((X && X.toast)) && X.toast("Pick something to paint first!");
+      (X && X.toast) && X.toast("Pick something to paint first!");
       return;
     }
-    function _cbhupe_23(e) {
+    function each_e_2(e) {
       if (e.type === "text") {
         e.color = c;
-      } else if (((e.type === "shape")) && ((!e.open))) {
+      } else if ((e.type === "shape") && (!e.open)) {
         e.fill = c;
-      } else if (((e.type === "shape")) && e.open) {
+      } else if ((e.type === "shape") && e.open) {
         e.stroke = c;
       }
     }
-    l.forEach(_cbhupe_23);
+    l.forEach(each_e_2);
     P.drawPage();
     P.select(P.sel());
     P.commit();
@@ -305,8 +299,8 @@
     s = 0;
     if (mx !== mn) {
       var d = mx - mn;
-      s = ((l > 0.5)) ? ((d / ((((2 - mx)) - mn)))) : ((d / ((mx + mn))));
-      h = ((mx === r)) ? ((((((g - b)) / d)) + ((((g < b)) ? 6 : 0)))) : ((((mx === g)) ? ((((((b - r)) / d)) + 2)) : ((((((r - g)) / d)) + 4))));
+      s = (l > 0.5) ? (d / (((2 - mx) - mn))) : (d / ((mx + mn)));
+      h = (mx === r) ? ((((g - b)) / d) + (((g < b) ? 6 : 0))) : (((mx === g) ? ((((b - r)) / d) + 2) : ((((r - g)) / d) + 4)));
       h *= 60;
     }
     return [Math.round(h), Math.round((s * 100)), Math.round((l * 100))];
@@ -315,56 +309,56 @@
     let k, a, f, x;
     s /= 100;
     l /= 100;
-    function _cbhupe_24(n) {
-      return ((n + ((h / 30)))) % 12;
+    function fn_n(n) {
+      return ((n + (h / 30))) % 12;
     }
-    function _cbhupe_25(n) {
-      return l - ((a * Math.max((-1), Math.min((k(n) - 3), Math.min((9 - k(n)), 1)))));
+    function fn_n_2(n) {
+      return l - (a * Math.max((-1), Math.min((k(n) - 3), Math.min((9 - k(n)), 1))));
     }
-    k = _cbhupe_24;
+    k = fn_n;
     a = s * Math.min(l, (1 - l));
-    f = _cbhupe_25;
-    function _cbhupe_26(v) {
+    f = fn_n_2;
+    function fn_v(v) {
       return (("0" + Math.round((v * 255)).toString(16))).slice((-2));
     }
-    x = _cbhupe_26;
-    return (((("#" + x(f(0)))) + x(f(8)))) + x(f(4));
+    x = fn_v;
+    return (("#" + x(f(0))) + x(f(8))) + x(f(4));
   }
   function swatches() {
     let st, h;
-    function _cbhupe_27(c) {
-      return (((((((((("<button class=\"swb\" data-sw=\"" + c)) + "\" title=\"")) + c)) + "\" style=\"--c:")) + c)) + "\"></button>";
+    function map_c_2(c) {
+      return ((((("<button class=\"swb\" data-sw=\"" + c) + "\" title=\"") + c) + "\" style=\"--c:") + c) + "\"></button>";
     }
     st = P.doc().colorStyles || [];
-    h = (("<div class=\"swg\">" + DEF.concat(st).map(_cbhupe_27).join(""))) + "<button class=\"swb add\" data-swadd title=\"Save the color of the picked thing\">+</button></div>";
+    h = ("<div class=\"swg\">" + DEF.concat(st).map(map_c_2).join("")) + "<button class=\"swb add\" data-swadd title=\"Save the color of the picked thing\">+</button></div>";
     return h;
   }
   function colorTab() {
     let c, t;
     c = curColor();
     t = hsl(c);
-    return (((((((((((((((((((((((((((((((((((((("<div class=\"clr\"><div class=\"clrrow\"><span>Hue</span><input type=\"range\" class=\"hue\" data-hsl=\"0\" min=\"0\" max=\"360\" value=\"" + t[0])) + "\"><b>")) + t[0])) + "</b></div><div class=\"clrrow\"><span>Saturation</span><input type=\"range\" class=\"sat\" data-hsl=\"1\" min=\"0\" max=\"100\" value=\"")) + t[1])) + "\" style=\"--h:")) + t[0])) + "\"><b>")) + t[1])) + "</b></div><div class=\"clrrow\"><span>Lightness</span><input type=\"range\" class=\"lig\" data-hsl=\"2\" min=\"0\" max=\"100\" value=\"")) + t[2])) + "\" style=\"--h:")) + t[0])) + "\"><b>")) + t[2])) + "</b></div><div class=\"ifill\" style=\"margin-top:10px\"><input type=\"color\" data-pick value=\"")) + hex(c))) + "\"><input type=\"text\" data-hexin value=\"")) + hex(c).toUpperCase().slice(1))) + "\" maxlength=\"6\"></div></div>";
+    return ((((((((((((((((((("<div class=\"clr\"><div class=\"clrrow\"><span>Hue</span><input type=\"range\" class=\"hue\" data-hsl=\"0\" min=\"0\" max=\"360\" value=\"" + t[0]) + "\"><b>") + t[0]) + "</b></div><div class=\"clrrow\"><span>Saturation</span><input type=\"range\" class=\"sat\" data-hsl=\"1\" min=\"0\" max=\"100\" value=\"") + t[1]) + "\" style=\"--h:") + t[0]) + "\"><b>") + t[1]) + "</b></div><div class=\"clrrow\"><span>Lightness</span><input type=\"range\" class=\"lig\" data-hsl=\"2\" min=\"0\" max=\"100\" value=\"") + t[2]) + "\" style=\"--h:") + t[0]) + "\"><b>") + t[2]) + "</b></div><div class=\"ifill\" style=\"margin-top:10px\"><input type=\"color\" data-pick value=\"") + hex(c)) + "\"><input type=\"text\" data-hexin value=\"") + hex(c).toUpperCase().slice(1)) + "\" maxlength=\"6\"></div></div>";
   }
   function navTab() {
     let z;
-    z = $("zoom") ? ((+$("zoom").value)) : 100;
-    return (((((((((((((("<div class=\"nav\"><canvas id=\"navc\" width=\"250\" height=\"150\"></canvas></div><div class=\"navz\"><button class=\"ib sm\" data-nz=\"out\" title=\"Zoom out\">" + V("minus"))) + "</button><input type=\"range\" id=\"navzr\" min=\"1\" max=\"400\" value=\"")) + z)) + "\"><b id=\"navzp\">")) + z)) + "%</b><button class=\"ib sm\" data-nz=\"in\" title=\"Zoom in\">")) + V("plus"))) + "</button></div>";
+    z = $("zoom") ? (+$("zoom").value) : 100;
+    return ((((((("<div class=\"nav\"><canvas id=\"navc\" width=\"250\" height=\"150\"></canvas></div><div class=\"navz\"><button class=\"ib sm\" data-nz=\"out\" title=\"Zoom out\">" + V("minus")) + "</button><input type=\"range\" id=\"navzr\" min=\"1\" max=\"400\" value=\"") + z) + "\"><b id=\"navzp\">") + z) + "%</b><button class=\"ib sm\" data-nz=\"in\" title=\"Zoom in\">") + V("plus")) + "</button></div>";
   }
   navTimer = 0;
   function drawNav() {
     let c, p, k, w, h;
     c = $("navc");
-    if (((((!c)) || ((!window.PL)))) || ((!PL.renderPage))) {
+    if (((!c) || (!window.PL)) || (!PL.renderPage)) {
       return;
     }
     p = pg();
     k = Math.min((250 / p.w), (150 / p.h));
     w = Math.max(1, Math.round((p.w * k)));
     h = Math.max(1, Math.round((p.h * k)));
-    function _cbhupe_28(id) {
+    function render_page_fn_id(id) {
       return ((P.IMG() || {}))[id];
     }
-    function _cbhupe_29(cv) {
+    function then_cv(cv) {
       let cc;
       cc = $("navc");
       if (!cc) {
@@ -374,55 +368,55 @@
       cc.height = h;
       cc.getContext("2d").drawImage(cv, 0, 0);
     }
-    function _cbhupe_30() {
+    function on_error() {
     }
-    PL.renderPage(p, k, _cbhupe_28).then(_cbhupe_29).catch(_cbhupe_30);
+    PL.renderPage(p, k, render_page_fn_id).then(then_cv).catch(on_error);
   }
   function libTab() {
     let cs, ks;
-    cs = ((X && X.comps)) ? X.comps() : {};
+    cs = (X && X.comps) ? X.comps() : {};
     ks = Object.keys(cs);
-    function _cbhupe_31(k) {
-      return (((((((((((((((((("<button class=\"lib\" data-lib=\"" + k)) + "\"><span class=\"th t\">")) + V("component"))) + "</span><b>")) + esc(cs[k].name))) + "</b><small>")) + Math.round(cs[k].w))) + " × ")) + Math.round(cs[k].h))) + "</small></button>";
+    function map_k(k) {
+      return ((((((((("<button class=\"lib\" data-lib=\"" + k) + "\"><span class=\"th t\">") + V("component")) + "</span><b>") + esc(cs[k].name)) + "</b><small>") + Math.round(cs[k].w)) + " × ") + Math.round(cs[k].h)) + "</small></button>";
     }
-    return ks.length ? (((("<div class=\"libl\">" + ks.map(_cbhupe_31).join(""))) + "</div>")) : "<p class=\"ihint\" style=\"padding:6px\">Components you make with the Components tool live here. Click one to place a copy!</p>";
+    return ks.length ? (("<div class=\"libl\">" + ks.map(map_k).join("")) + "</div>") : "<p class=\"ihint\" style=\"padding:6px\">Components you make with the Components tool live here. Click one to place a copy!</p>";
   }
   function thumb(e) {
     let f, bg;
     if (e.type === "adjust") {
-      return ((e.kind === "clear")) ? "<span class=\"th adjth\"><i style=\"background:#1e1e21;border-style:dashed\"></i></span>" : "<span class=\"th adjth\"><i></i></span>";
+      return (e.kind === "clear") ? "<span class=\"th adjth\"><i style=\"background:#1e1e21;border-style:dashed\"></i></span>" : "<span class=\"th adjth\"><i></i></span>";
     }
     if (e.type === "text") {
       return "<span class=\"th t\">T</span>";
     }
     if (e.type === "image") {
       var src = e.src || ((P.IMG() || {}))[e.img];
-      return (("<span class=\"th\" style=\"background-image:url(" + ((src ? src : "")))) + ")\"></span>";
+      return ("<span class=\"th\" style=\"background-image:url(" + ((src ? src : ""))) + ")\"></span>";
     }
     if (e.type === "chip") {
-      function _cbhupe_32(p) {
-        return ((p.type === "shape")) && p.fill;
+      function keep_p(p) {
+        return (p.type === "shape") && p.fill;
       }
-      var f0 = ((e.parts || [])).filter(_cbhupe_32)[0];
+      var f0 = ((e.parts || [])).filter(keep_p)[0];
       e = {fill: (f0 ? f0.fill : null), stroke: null, shape: "rect"};
     }
     f = e.fill;
-    bg = ((((typeof f)) === "string")) ? f : ((((f && ((f.c1 || ((f.kind === "pattern")))))) ? window.PL.cssGrad(f, 100, 100) : "transparent"));
-    return (((((((("<span class=\"th\" style=\"background:" + bg)) + ";")) + ((((e.stroke && ((((typeof e.stroke)) === "string")))) ? (((("box-shadow:inset 0 0 0 2px " + e.stroke)) + ";")) : "")))) + ((((e.shape === "circle")) ? "border-radius:50%" : "")))) + "\"></span>";
+    bg = ((typeof f) === "string") ? f : (((f && ((f.c1 || (f.kind === "pattern")))) ? window.PL.cssGrad(f, 100, 100) : "transparent"));
+    return (((("<span class=\"th\" style=\"background:" + bg) + ";") + (((e.stroke && ((typeof e.stroke) === "string")) ? (("box-shadow:inset 0 0 0 2px " + e.stroke) + ";") : ""))) + (((e.shape === "circle") ? "border-radius:50%" : ""))) + "\"></span>";
   }
   kindF = "all";
   collapsedG = {};
   lyAnchor = null;
   function kindOf(e) {
-    return ((e.type === "text")) ? "text" : ((((e.type === "image")) ? "image" : ((((e.type === "adjust")) ? "adjust" : ((((e.shape === "path")) ? "path" : "shape"))))));
+    return (e.type === "text") ? "text" : (((e.type === "image") ? "image" : (((e.type === "adjust") ? "adjust" : (((e.shape === "path") ? "path" : "shape"))))));
   }
   function nameOf(e) {
-    return e.name ? String(e.name).slice(0, 40) : ((((e.type === "adjust")) ? "Adjustment" : ((((e.type === "text")) ? ((e.text || "Text")).replace(/\s+/g, " ").slice(0, 26) : ((((e.type === "image")) ? "Picture" : ((((e.shape === "path")) ? "Path" : ((((window.PL.SHAPES[e.shape] || {})).name || "Shape"))))))))));
+    return e.name ? String(e.name).slice(0, 40) : (((e.type === "adjust") ? "Adjustment" : (((e.type === "text") ? ((e.text || "Text")).replace(/\s+/g, " ").slice(0, 26) : (((e.type === "image") ? "Picture" : (((e.shape === "path") ? "Path" : (((window.PL.SHAPES[e.shape] || {})).name || "Shape")))))))));
   }
   function row(e, ids, ind) {
     let dp;
-    dp = ((ind === true)) ? 1 : ((((+ind)) || 0));
-    return (((((((((((((((((((((((((((((((((("<div class=\"lyr" + ((((ids.indexOf(e.id) >= 0)) ? " on" : "")))) + ((e.hidden ? " hid" : "")))) + ((dp ? " ind" : "")))) + "\"")) + ((dp ? ((((" style=\"margin-left:" + ((dp * 16)))) + "px\"")) : "")))) + " draggable=\"true\" data-id=\"")) + e.id)) + "\"><button class=\"eye\" data-hid title=\"Hide or show\">")) + V("eye"))) + "</button>")) + thumb(e))) + "<span class=\"nm\">")) + esc(nameOf(e)))) + "</span><button class=\"lk")) + ((e.locked ? " on" : "")))) + "\" data-lk title=\"Lock or unlock\">")) + V((e.locked ? "lock" : "lock-open")))) + "</button></div>";
+    dp = (ind === true) ? 1 : ((+ind) || 0);
+    return ((((((((((((((((("<div class=\"lyr" + (((ids.indexOf(e.id) >= 0) ? " on" : ""))) + ((e.hidden ? " hid" : ""))) + ((dp ? " ind" : ""))) + "\"") + ((dp ? ((" style=\"margin-left:" + (dp * 16)) + "px\"") : ""))) + " draggable=\"true\" data-id=\"") + e.id) + "\"><button class=\"eye\" data-hid title=\"Hide or show\">") + V("eye")) + "</button>") + thumb(e)) + "<span class=\"nm\">") + esc(nameOf(e))) + "</span><button class=\"lk") + ((e.locked ? " on" : ""))) + "\" data-lk title=\"Lock or unlock\">") + V((e.locked ? "lock" : "lock-open"))) + "</button></div>";
   }
   function layers() {
     let p, ids, e0, list, seenG, gi, h, folderIdx, folder, rootSeen;
@@ -432,34 +426,41 @@
     list = p.els.slice().reverse();
     seenG = {};
     gi = 0;
-    function _cbhupe_33(k) {
-      return (((((((((("<option value=\"" + k[0])) + "\"")) + ((((kindF === k[0])) ? " selected" : "")))) + ">")) + k[1])) + "</option>";
+    function map_k_2(k) {
+      return ((((("<option value=\"" + k[0]) + "\"") + (((kindF === k[0]) ? " selected" : ""))) + ">") + k[1]) + "</option>";
     }
-    h = (("<div class=\"lyk\"><label class=\"ifd\"><i>Kind</i><select id=\"lykind\">" + [["all", "All"], ["shape", "Shapes"], ["path", "Paths"], ["text", "Text"], ["image", "Pictures"], ["adjust", "Adjustments"]].map(_cbhupe_33).join(""))) + "</select></label></div>";
-    function _cbhupe_34(b) {
-      return (((((("<option" + ((((e0 && ((((e0.blend || "normal")) === b)))) ? " selected" : "")))) + ">")) + b)) + "</option>";
+    h = ("<div class=\"lyk\"><label class=\"ifd\"><i>Kind</i><select id=\"lykind\">" + [["all", "All"], ["shape", "Shapes"], ["path", "Paths"], ["text", "Text"], ["image", "Pictures"], ["adjust", "Adjustments"]].map(map_k_2).join("")) + "</select></label></div>";
+    function map_b_2(b) {
+      return ((("<option" + (((e0 && (((e0.blend || "normal")) === b)) ? " selected" : ""))) + ">") + b) + "</option>";
     }
-    h += (((((((((((((("<div class=\"lybar\"><label class=\"ifd\"><i>Blend</i><select data-k=\"blend\"" + ((((e0 && ((e0.type !== "adjust")))) ? "" : " disabled")))) + ">")) + ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"].map(_cbhupe_34).join(""))) + "</select></label><label class=\"ifd\"><i>Opacity</i><input type=\"number\" data-k=\"opacity\" value=\"")) + ((e0 ? Math.round((((((e0.opacity == null)) ? 1 : e0.opacity)) * 100)) : 100)))) + "\"")) + ((e0 ? "" : " disabled")))) + "><i>%</i></label></div>";
-    h += (((((((((((((("<div class=\"lylock\"><span>Lock</span><button data-lockall class=\"" + ((((e0 && e0.locked)) ? "on" : "")))) + "\" title=\"Lock everything about the picked layers\">")) + V("lock"))) + "</button><button data-lockpos class=\"")) + ((((e0 && e0.lockPos)) ? "on" : "")))) + "\" title=\"Lock the position only\">")) + V("move"))) + "</button></div><div class=\"ilist\" id=\"lylist\">";
+    h += ((((((("<div class=\"lybar\"><label class=\"ifd\"><i>Blend</i><select data-k=\"blend\"" + (((e0 && (e0.type !== "adjust")) ? "" : " disabled"))) + ">") + ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"].map(map_b_2).join("")) + "</select></label><label class=\"ifd\"><i>Opacity</i><input type=\"number\" data-k=\"opacity\" value=\"") + ((e0 ? Math.round(((((e0.opacity == null) ? 1 : e0.opacity)) * 100)) : 100))) + "\"") + ((e0 ? "" : " disabled"))) + "><i>%</i></label></div>";
+    h += ((((((("<div class=\"lylock\"><span>Lock</span><button data-lockall class=\"" + (((e0 && e0.locked) ? "on" : ""))) + "\" title=\"Lock everything about the picked layers\">") + V("lock")) + "</button><button data-lockpos class=\"") + (((e0 && e0.lockPos) ? "on" : ""))) + "\" title=\"Lock the position only\">") + V("move")) + "</button></div><div class=\"ilist\" id=\"lylist\">";
     if (PL.gRepair) {
       PL.gRepair(p);
     }
     folderIdx = 0;
-    function _cbhupe_35(g, depth) {
-      let seen;
-      var mem = list.filter(function (x) { return PL.gHas(p, x, g); }), col = !!collapsedG[g], anyOn = mem.some(function (x) { return ids.indexOf(x.id) >= 0; }), nm = (p.gn && p.gn[g]) || ('Group ' + (++folderIdx)), out = '';
-      function _cbhupe_38(x) {
+    function fn_g(g, depth) {
+      let mem, col, anyOn, nm, out, seen;
+      function keep_x_2(x) {
+        return PL.gHas(p, x, g);
+      }
+      function any_x(x) {
+        return ids.indexOf(x.id) >= 0;
+      }
+      mem = list.filter(keep_x_2);
+      col = !(!collapsedG[g]);
+      anyOn = mem.some(any_x);
+      nm = (p.gn && p.gn[g]) || ("Group " + ((++folderIdx)));
+      out = "";
+      function all_x(x) {
         return x.hidden;
       }
-      function _cbhupe_39(x) {
-        return x.hidden;
-      }
-      out += (((((((((((((((((((((((((((("<div class=\"lyr fold" + ((anyOn ? " on" : "")))) + ((mem.every(_cbhupe_39) ? " hid" : "")))) + "\" draggable=\"true\" style=\"margin-left:")) + ((depth * 16)))) + "px\" data-g=\"")) + g)) + "\"><button class=\"eye\" data-ghid title=\"Hide or show the group\">")) + V("eye"))) + "</button><button class=\"chev")) + ((col ? " c" : "")))) + "\" data-gcol title=\"Open or close\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9l6 6 6-6\"/></svg></button><span class=\"th t\">")) + V("folder"))) + "</span><span class=\"nm\" data-gname><b>")) + esc(nm))) + "</b></span></div>";
+      out += (((((((((((((("<div class=\"lyr fold" + ((anyOn ? " on" : ""))) + ((mem.every(all_x) ? " hid" : ""))) + "\" draggable=\"true\" style=\"margin-left:") + (depth * 16)) + "px\" data-g=\"") + g) + "\"><button class=\"eye\" data-ghid title=\"Hide or show the group\">") + V("eye")) + "</button><button class=\"chev") + ((col ? " c" : ""))) + "\" data-gcol title=\"Open or close\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9l6 6 6-6\"/></svg></button><span class=\"th t\">") + V("folder")) + "</span><span class=\"nm\" data-gname><b>") + esc(nm)) + "</b></span></div>";
       if (col) {
         return out;
       }
       seen = {};
-      function _cbhupe_40(m) {
+      function each_m(m) {
         let c, k, child;
         if (m.g === g) {
           out += row(m, ids, (depth + 1));
@@ -467,23 +468,23 @@
         }
         c = PL.gChain(p, m);
         k = c.indexOf(g);
-        child = ((k > 0)) ? c[(k - 1)] : null;
-        if (((!child)) || seen[child]) {
+        child = (k > 0) ? c[(k - 1)] : null;
+        if ((!child) || seen[child]) {
           return;
         }
         seen[child] = 1;
         out += folder(child, (depth + 1));
       }
-      mem.forEach(_cbhupe_40);
+      mem.forEach(each_m);
       return out;
     }
-    folder = _cbhupe_35;
+    folder = fn_g;
     rootSeen = {};
-    function _cbhupe_41(e) {
-      if (((kindF !== "all")) && ((kindOf(e) !== kindF))) {
+    function each_e_3(e) {
+      if ((kindF !== "all") && (kindOf(e) !== kindF)) {
         return;
       }
-      if (e.g && ((kindF === "all"))) {
+      if (e.g && (kindF === "all")) {
         var o = PL.gOuter(p, e);
         if (rootSeen[o]) {
           return;
@@ -494,27 +495,27 @@
       }
       h += row(e, ids, false);
     }
-    list.forEach(_cbhupe_41);
+    list.forEach(each_e_3);
     h += "</div>" + ((p.els.length ? "" : "<p class=\"ihint\">Nothing on this page yet. Draw something with the tools on the left!</p>"));
-    h += (((((((((((((((((((((("<div class=\"lyact\"><button data-la=\"group\" title=\"Group the picked layers\">" + V("folder"))) + "</button><button data-la=\"fx\" title=\"Layer Style (effects)\">")) + V("sparkles"))) + "</button><button data-la=\"adj\" title=\"New adjustment layer\">")) + V("contrast"))) + "</button><button data-la=\"new\" title=\"New rectangle\">")) + V("plus"))) + "</button><button data-la=\"dup\" title=\"Duplicate\">")) + V("copy"))) + "</button><button data-la=\"del\" title=\"Delete\">")) + V("trash"))) + "</button></div>";
+    h += ((((((((((("<div class=\"lyact\"><button data-la=\"group\" title=\"Group the picked layers\">" + V("folder")) + "</button><button data-la=\"fx\" title=\"Layer Style (effects)\">") + V("sparkles")) + "</button><button data-la=\"adj\" title=\"New adjustment layer\">") + V("contrast")) + "</button><button data-la=\"new\" title=\"New rectangle\">") + V("plus")) + "</button><button data-la=\"dup\" title=\"Duplicate\">") + V("copy")) + "</button><button data-la=\"del\" title=\"Delete\">") + V("trash")) + "</button></div>";
     return h;
   }
   function pagesTab() {
     let d, p, bg, h;
     d = P.doc();
     p = pg();
-    bg = ((p.bg && ((p.bg.t === "solid")))) ? p.bg.c : "#ffffff";
-    h = (("<div class=\"ihd\"><b>Pages</b><button class=\"iadd\" id=\"ipadd\" title=\"Add a page\">" + V("plus"))) + "</button></div><div class=\"ilist\">";
-    function _cbhupe_42(q, i) {
-      h += (((((((((((((("<div class=\"lyr pgrow" + ((((i === d.cur)) ? " on" : "")))) + "\" data-pg=\"")) + i)) + "\"><span class=\"th t\">")) + ((i + 1)))) + "</span><span class=\"nm\">Page ")) + ((i + 1)))) + "</span></div>";
+    bg = (p.bg && (p.bg.t === "solid")) ? p.bg.c : "#ffffff";
+    h = ("<div class=\"ihd\"><b>Pages</b><button class=\"iadd\" id=\"ipadd\" title=\"Add a page\">" + V("plus")) + "</button></div><div class=\"ilist\">";
+    function each_q(q, i) {
+      h += ((((((("<div class=\"lyr pgrow" + (((i === d.cur) ? " on" : ""))) + "\" data-pg=\"") + i) + "\"><span class=\"th t\">") + ((i + 1))) + "</span><span class=\"nm\">Page ") + ((i + 1))) + "</span></div>";
     }
-    d.pages.forEach(_cbhupe_42);
-    return ((((h + "</div>")) + section("Page", ((((((((((((("<div class=\"irow\">" + num("W", "pw", p.w, true))) + num("H", "ph", p.h, true))) + "<button class=\"imini\" id=\"irs\" title=\"Change the page size\">Resize</button></div><div class=\"ifill\" style=\"margin-top:8px\"><input type=\"color\" id=\"ibg\" value=\"")) + hex(bg))) + "\"><input type=\"text\" id=\"ibgt\" value=\"")) + hex(bg).toUpperCase().slice(1))) + "\" maxlength=\"6\"></div>")))) + ((window.PallyProto ? PallyProto.panel(null) : ""));
+    d.pages.forEach(each_q);
+    return ((h + "</div>") + section("Page", ((((((("<div class=\"irow\">" + num("W", "pw", p.w, true)) + num("H", "ph", p.h, true)) + "<button class=\"imini\" id=\"irs\" title=\"Change the page size\">Resize</button></div><div class=\"ifill\" style=\"margin-top:8px\"><input type=\"color\" id=\"ibg\" value=\"") + hex(bg)) + "\"><input type=\"text\" id=\"ibgt\" value=\"") + hex(bg).toUpperCase().slice(1)) + "\" maxlength=\"6\"></div>"))) + ((window.PallyProto ? PallyProto.panel(null) : ""));
   }
   work = $("work");
   props = el("div", "props");
   props.id = "props";
-  props.innerHTML = (("<div class=\"pph\"><b>Properties</b><span class=\"ppk\"></span><button class=\"ppb\" data-pc title=\"Collapse\">" + V("minus"))) + "</button></div><div class=\"ppb2\"></div>";
+  props.innerHTML = ("<div class=\"pph\"><b>Properties</b><span class=\"ppk\"></span><button class=\"ppb\" data-pc title=\"Collapse\">" + V("minus")) + "</button></div><div class=\"ppb2\"></div>";
   document.body.appendChild(props);
   propsBody = props.querySelector(".ppb2");
   propsKind = props.querySelector(".ppk");
@@ -528,7 +529,7 @@
     b = t.querySelector("button.on");
     if (b) {
       i.style.width = b.offsetWidth + "px";
-      i.style.transform = (("translateX(" + b.offsetLeft)) + "px)";
+      i.style.transform = ("translateX(" + b.offsetLeft) + "px)";
     }
   }
   collapsed = false;
@@ -547,26 +548,26 @@
     if (has) {
       var l = sels();
       var e = l[0];
-      propsKind.textContent = ((l.length > 1)) ? ((l.length + " things")) : ((((e.type === "adjust")) ? "Adjustment" : ((((e.type === "text")) ? "Text" : ((((e.type === "image")) ? "Picture" : ((((e.shape === "path")) ? "Path" : "Shape"))))))));
+      propsKind.textContent = (l.length > 1) ? (l.length + " things") : (((e.type === "adjust") ? "Adjustment" : (((e.type === "text") ? "Text" : (((e.type === "image") ? "Picture" : (((e.shape === "path") ? "Path" : "Shape"))))))));
       propsBody.innerHTML = design().replace(/<div class="ihead">.*?<\/div>/, "");
       wire(props);
     }
   }
   function renderSw() {
-    function _cbhupe_43(b) {
+    function each_b(b) {
       b.classList.toggle("on", (b.dataset.st === swTab));
     }
-    swBox.querySelectorAll("[data-st]").forEach(_cbhupe_43);
-    swBox.querySelector(".ibody").innerHTML = ((swTab === "swatches")) ? swatches() : ((((swTab === "color")) ? colorTab() : ((((swTab === "navigator")) ? navTab() : libTab()))));
+    swBox.querySelectorAll("[data-st]").forEach(each_b);
+    swBox.querySelector(".ibody").innerHTML = (swTab === "swatches") ? swatches() : (((swTab === "color") ? colorTab() : (((swTab === "navigator") ? navTab() : libTab()))));
     ind(swBox);
     wireSw();
   }
   function renderLy() {
-    function _cbhupe_44(b) {
+    function each_b_2(b) {
       b.classList.toggle("on", (b.dataset.lt === lyTab));
     }
-    lyBox.querySelectorAll("[data-lt]").forEach(_cbhupe_44);
-    lyBox.querySelector(".ibody").innerHTML = ((lyTab === "layers")) ? layers() : pagesTab();
+    lyBox.querySelectorAll("[data-lt]").forEach(each_b_2);
+    lyBox.querySelector(".ibody").innerHTML = (lyTab === "layers") ? layers() : pagesTab();
     ind(lyBox);
     wire(lyBox);
     wireLy();
@@ -587,27 +588,27 @@
     renderLy();
     d = P.doc();
     p = pg();
-    dtab.innerHTML = ((((esc((d.name || "Untitled design")) + " <i>")) + ((p.wb ? "Whiteboard" : ((p.sl ? (((((("Slide " + ((d.cur + 1)))) + " of ")) + d.pages.length)) : ((((p.w + " × ")) + p.h)))))))) + "</i>";
-    zi.textContent = p.wb ? "Whiteboard · endless canvas" : ((((((((((((((p.w + " × ")) + p.h)) + " px · ")) + ((p.sl ? "Slide " : "Page ")))) + ((d.cur + 1)))) + " of ")) + d.pages.length));
+    dtab.innerHTML = ((esc((d.name || "Untitled design")) + " <i>") + ((p.wb ? "Whiteboard" : ((p.sl ? ((("Slide " + ((d.cur + 1))) + " of ") + d.pages.length) : ((p.w + " × ") + p.h)))))) + "</i>";
+    zi.textContent = p.wb ? "Whiteboard · endless canvas" : (((((((p.w + " × ") + p.h) + " px · ") + ((p.sl ? "Slide " : "Page "))) + ((d.cur + 1))) + " of ") + d.pages.length);
     lastSig = sig();
   }
-  function _cbhupe_45(b) {
-    function _cbhupe_46() {
+  function each_b_3(b) {
+    function fn_2() {
       swTab = b.dataset.st;
       renderSw();
     }
-    b.onclick = _cbhupe_46;
+    b.onclick = fn_2;
   }
-  swBox.querySelectorAll("[data-st]").forEach(_cbhupe_45);
-  function _cbhupe_47(b) {
-    function _cbhupe_48() {
+  swBox.querySelectorAll("[data-st]").forEach(each_b_3);
+  function each_b_4(b) {
+    function fn_3() {
       lyTab = b.dataset.lt;
       renderLy();
     }
-    b.onclick = _cbhupe_48;
+    b.onclick = fn_3;
   }
-  lyBox.querySelectorAll("[data-lt]").forEach(_cbhupe_47);
-  function _cbhupe_49() {
+  lyBox.querySelectorAll("[data-lt]").forEach(each_b_4);
+  function fn_4() {
     collapsed = !collapsed;
     props.classList.toggle("collapsed", collapsed);
     try {
@@ -618,8 +619,8 @@
       }
     }
   }
-  props.querySelector("[data-pc]").onclick = _cbhupe_49;
-  function _cbhupe_50() {
+  props.querySelector("[data-pc]").onclick = fn_4;
+  function fn_5() {
     let h, pos;
     h = props.querySelector(".pph");
     pos = null;
@@ -633,7 +634,7 @@
     function clamp() {
       let r, x, y;
       r = props.getBoundingClientRect();
-      x = Math.max(6, Math.min((((innerWidth - Math.min(r.width, 300))) - 6), r.left));
+      x = Math.max(6, Math.min(((innerWidth - Math.min(r.width, 300)) - 6), r.left));
       y = Math.max(6, Math.min((innerHeight - 50), r.top));
       props.style.left = x + "px";
       props.style.top = y + "px";
@@ -641,8 +642,8 @@
     function home() {
       let w;
       w = work ? work.getBoundingClientRect() : {right: innerWidth, top: 120};
-      props.style.left = Math.max(6, (((w.right - 300)) - 64)) + "px";
-      props.style.top = ((w.top + 52)) + "px";
+      props.style.left = Math.max(6, ((w.right - 300) - 64)) + "px";
+      props.style.top = (w.top + 52) + "px";
     }
     if (pos) {
       props.style.left = pos.x + "px";
@@ -652,14 +653,14 @@
     }
     props.style.right = "auto";
     setTimeout(clamp, 0);
-    function _cbhupe_51() {
+    function on_resize() {
       if (!pos) {
         home();
       }
       clamp();
     }
-    window.addEventListener("resize", _cbhupe_51);
-    function _cbhupe_52(ev) {
+    window.addEventListener("resize", on_resize);
+    function fn_ev(ev) {
       let r, ox, oy;
       if (ev.target.closest("button")) {
         return;
@@ -669,12 +670,12 @@
       oy = ev.clientY - r.top;
       h.setPointerCapture(ev.pointerId);
       props.classList.add("drag");
-      function _cbhupe_53(e) {
-        props.style.left = Math.max(6, Math.min((((innerWidth - r.width)) - 6), (e.clientX - ox))) + "px";
+      function fn_e(e) {
+        props.style.left = Math.max(6, Math.min(((innerWidth - r.width) - 6), (e.clientX - ox))) + "px";
         props.style.top = Math.max(6, Math.min((innerHeight - 50), (e.clientY - oy))) + "px";
       }
-      h.onpointermove = _cbhupe_53;
-      function _cbhupe_54() {
+      h.onpointermove = fn_e;
+      function fn_6() {
         h.onpointermove = null;
         props.classList.remove("drag");
         pos = {x: parseInt(props.style.left, 10), y: parseInt(props.style.top, 10)};
@@ -686,10 +687,10 @@
           }
         }
       }
-      h.onpointerup = _cbhupe_54;
+      h.onpointerup = fn_6;
     }
-    h.onpointerdown = _cbhupe_52;
-    function _cbhupe_55() {
+    h.onpointerdown = fn_ev;
+    function fn_7() {
       pos = null;
       try {
         localStorage.removeItem("pally_props_pos2");
@@ -700,88 +701,88 @@
       }
       home();
     }
-    h.ondblclick = _cbhupe_55;
+    h.ondblclick = fn_7;
   }
-  _cbhupe_50();
+  fn_5();
   function wireSw() {
     let zr, add, rg, pk, he;
-    function _cbhupe_56(b) {
-      function _cbhupe_57() {
+    function each_b_5(b) {
+      function fn_8() {
         setColor(b.dataset.sw);
       }
-      b.onclick = _cbhupe_57;
+      b.onclick = fn_8;
     }
-    swBox.querySelectorAll("[data-sw]").forEach(_cbhupe_56);
-    function _cbhupe_58(b) {
-      function _cbhupe_59() {
+    swBox.querySelectorAll("[data-sw]").forEach(each_b_5);
+    function each_b_6(b) {
+      function fn_9() {
         let c, p;
         c = X.comps()[b.dataset.lib];
         p = pg();
-        X.place(b.dataset.lib, {x: Math.round((((p.w / 2)) - ((c.w / 2)))), y: Math.round((((p.h / 2)) - ((c.h / 2))))});
+        X.place(b.dataset.lib, {x: Math.round(((p.w / 2) - (c.w / 2))), y: Math.round(((p.h / 2) - (c.h / 2)))});
       }
-      b.onclick = _cbhupe_59;
+      b.onclick = fn_9;
     }
-    swBox.querySelectorAll("[data-lib]").forEach(_cbhupe_58);
+    swBox.querySelectorAll("[data-lib]").forEach(each_b_6);
     zr = $("navzr");
     if (zr) {
       var zz = $("zoom");
-      function _cbhupe_60() {
+      function fn_10() {
         if (zz) {
           zz.value = zr.value;
           zz.dispatchEvent(new Event("input", {bubbles: true}));
         }
         $("navzp").textContent = zr.value + "%";
       }
-      zr.oninput = _cbhupe_60;
-      function _cbhupe_61(b) {
-        function _cbhupe_62() {
+      zr.oninput = fn_10;
+      function each_b_7(b) {
+        function fn_11() {
           let bt;
-          bt = $((((b.dataset.nz === "in")) ? "zin" : "zout"));
+          bt = $(((b.dataset.nz === "in") ? "zin" : "zout"));
           if (bt) {
             bt.click();
           }
-          function _cbhupe_63() {
+          function later() {
             let v;
             v = zz ? zz.value : 100;
             zr.value = v;
             $("navzp").textContent = Math.round(v) + "%";
           }
-          setTimeout(_cbhupe_63, 60);
+          setTimeout(later, 60);
         }
-        b.onclick = _cbhupe_62;
+        b.onclick = fn_11;
       }
-      swBox.querySelectorAll("[data-nz]").forEach(_cbhupe_61);
+      swBox.querySelectorAll("[data-nz]").forEach(each_b_7);
       drawNav();
     }
     add = swBox.querySelector("[data-swadd]");
     if (add) {
-      function _cbhupe_64() {
+      function fn_12() {
         let c, d;
         c = curColor();
         d = P.doc();
         d.colorStyles = d.colorStyles || [];
-        if (((d.colorStyles.indexOf(c) < 0)) && ((DEF.indexOf(c) < 0))) {
+        if ((d.colorStyles.indexOf(c) < 0) && (DEF.indexOf(c) < 0)) {
           d.colorStyles.push(c);
         }
         P.commit();
         renderSw();
       }
-      add.onclick = _cbhupe_64;
+      add.onclick = fn_12;
     }
     rg = swBox.querySelectorAll("[data-hsl]");
-    function _cbhupe_65(r) {
-      function _cbhupe_66() {
+    function each_r(r) {
+      function fn_13() {
         let v, c;
         v = [];
-        function _cbhupe_67(x) {
+        function each_x(x) {
           v.push((+x.value));
         }
-        rg.forEach(_cbhupe_67);
-        function _cbhupe_68(x) {
+        rg.forEach(each_x);
+        function each_x_2(x) {
           x.style.setProperty("--h", v[0]);
           x.nextSibling.textContent = x.value;
         }
-        rg.forEach(_cbhupe_68);
+        rg.forEach(each_x_2);
         c = fromHsl(v[0], v[1], v[2]);
         var he = swBox.querySelector("[data-hexin]");
         var pk = swBox.querySelector("[data-pick]");
@@ -793,19 +794,19 @@
         }
         setColor(c);
       }
-      r.oninput = _cbhupe_66;
+      r.oninput = fn_13;
     }
-    rg.forEach(_cbhupe_65);
+    rg.forEach(each_r);
     pk = swBox.querySelector("[data-pick]");
     if (pk) {
-      function _cbhupe_69() {
+      function fn_14() {
         setColor(pk.value);
       }
-      pk.oninput = _cbhupe_69;
+      pk.oninput = fn_14;
     }
     he = swBox.querySelector("[data-hexin]");
     if (he) {
-      function _cbhupe_70() {
+      function fn_15() {
         let v;
         v = he.value.replace("#", "");
         if (/^[0-9a-f]{6}$/i.test(v)) {
@@ -813,50 +814,50 @@
           renderSw();
         }
       }
-      he.onchange = _cbhupe_70;
+      he.onchange = fn_15;
     }
   }
   function adjMenu(anchor) {
-    if (((!X)) || ((!X.open))) {
+    if ((!X) || (!X.open)) {
       return;
     }
-    function _cbhupe_71(k) {
-      return (((((("<button data-adj=\"" + k)) + "\"><i></i>")) + PL.ADJ[k].name)) + "</button>";
+    function map_k_3(k) {
+      return ((("<button data-adj=\"" + k) + "\"><i></i>") + PL.ADJ[k].name) + "</button>";
     }
-    function _cbhupe_72(pp) {
-      function _cbhupe_73(b) {
-        function _cbhupe_74() {
+    function open_fn_pp(pp) {
+      function each_b_8(b) {
+        function fn_16() {
           addAdjust(b.dataset.adj);
           X.closePop();
         }
-        b.onclick = _cbhupe_74;
+        b.onclick = fn_16;
       }
-      pp.querySelectorAll("[data-adj]").forEach(_cbhupe_73);
+      pp.querySelectorAll("[data-adj]").forEach(each_b_8);
     }
-    X.open(anchor, ((("<h5>New adjustment layer</h5><div class=\"pro-list\">" + PL.ADJLIST.map(_cbhupe_71).join(""))) + "<button data-adj=\"clear\"><i style=\"background:#8a8a92\"></i>Clear<small>stops effects above</small></button></div><p class=\"pro-none\">With layers picked, the adjustment changes only those layers. With nothing picked it changes everything below it, never the page background. A Clear layer stops adjustments above it from reaching the layers under it!</p>"), _cbhupe_72);
+    X.open(anchor, (("<h5>New adjustment layer</h5><div class=\"pro-list\">" + PL.ADJLIST.map(map_k_3).join("")) + "<button data-adj=\"clear\"><i style=\"background:#8a8a92\"></i>Clear<small>stops effects above</small></button></div><p class=\"pro-none\">With layers picked, the adjustment changes only those layers. With nothing picked it changes everything below it, never the page background. A Clear layer stops adjustments above it from reaching the layers under it!</p>"), open_fn_pp);
   }
   function addAdjust(kind) {
     let p, ids, at;
-    function _cbhupe_75(id) {
+    function keep_id(id) {
       let x;
-      function _cbhupe_76(q) {
+      function keep_q(q) {
         return q.id === id;
       }
-      x = p.els.filter(_cbhupe_76)[0];
-      return x && ((x.type !== "adjust"));
+      x = p.els.filter(keep_q)[0];
+      return x && (x.type !== "adjust");
     }
     p = pg();
     var e = PL.adjNew(kind, p);
-    ids = P.sel().filter(_cbhupe_75);
+    ids = P.sel().filter(keep_id);
     at = p.els.length;
     if (ids.length) {
-      function _cbhupe_77(id) {
-        function _cbhupe_78(x) {
+      function map_id(id) {
+        function map_x_2(x) {
           return x.id;
         }
-        return p.els.map(_cbhupe_78).indexOf(id);
+        return p.els.map(map_x_2).indexOf(id);
       }
-      var i = Math.max.apply(0, ids.map(_cbhupe_77));
+      var i = Math.max.apply(0, ids.map(map_id));
       if (i >= 0) {
         at = i + 1;
       }
@@ -877,14 +878,14 @@
     let ks, list, drag, zone, clearOver;
     ks = lyBox.querySelector("#lykind");
     if (ks) {
-      function _cbhupe_79() {
+      function fn_17() {
         kindF = ks.value;
         renderLy();
       }
-      ks.onchange = _cbhupe_79;
+      ks.onchange = fn_17;
     }
-    function _cbhupe_80(b) {
-      function _cbhupe_81() {
+    function each_b_9(b) {
+      function fn_18() {
         let a;
         a = b.dataset.la;
         if (a === "adj") {
@@ -912,48 +913,48 @@
           document.dispatchEvent(new KeyboardEvent("keydown", {key: "Delete", bubbles: true}));
         }
       }
-      b.onclick = _cbhupe_81;
+      b.onclick = fn_18;
     }
-    lyBox.querySelectorAll("[data-la]").forEach(_cbhupe_80);
-    function _cbhupe_82(b) {
-      function _cbhupe_83() {
+    lyBox.querySelectorAll("[data-la]").forEach(each_b_9);
+    function each_b_10(b) {
+      function fn_19() {
         let l, to;
-        function _cbhupe_84(e) {
+        function all_e(e) {
           return e.locked;
         }
         l = sels();
-        to = !l.every(_cbhupe_84);
-        function _cbhupe_85(e) {
+        to = !l.every(all_e);
+        function each_e_4(e) {
           e.locked = to;
         }
-        l.forEach(_cbhupe_85);
+        l.forEach(each_e_4);
         P.drawPage();
         P.commit();
         render();
       }
-      b.onclick = _cbhupe_83;
+      b.onclick = fn_19;
     }
-    lyBox.querySelectorAll("[data-lockall]").forEach(_cbhupe_82);
-    function _cbhupe_86(b) {
-      function _cbhupe_87() {
+    lyBox.querySelectorAll("[data-lockall]").forEach(each_b_10);
+    function each_b_11(b) {
+      function fn_20() {
         let l, to;
-        function _cbhupe_88(e) {
+        function all_e_2(e) {
           return e.lockPos;
         }
         l = sels();
-        to = !l.every(_cbhupe_88);
-        function _cbhupe_89(e) {
+        to = !l.every(all_e_2);
+        function each_e_5(e) {
           e.lockPos = to;
         }
-        l.forEach(_cbhupe_89);
+        l.forEach(each_e_5);
         P.commit();
         render();
       }
-      b.onclick = _cbhupe_87;
+      b.onclick = fn_20;
     }
-    lyBox.querySelectorAll("[data-lockpos]").forEach(_cbhupe_86);
-    function _cbhupe_90(r) {
-      function _cbhupe_91(ev) {
+    lyBox.querySelectorAll("[data-lockpos]").forEach(each_b_11);
+    function each_r_2(r) {
+      function fn_ev_2(ev) {
         let g, p, l, ids, cur;
         g = r.dataset.g;
         p = pg();
@@ -964,54 +965,54 @@
         }
         l = PL.gMembers(p, g);
         if (ev.target.closest("[data-ghid]")) {
-          function _cbhupe_92(x) {
+          function all_x_2(x) {
             return x.hidden;
           }
-          var to = !l.every(_cbhupe_92);
-          function _cbhupe_93(x) {
+          var to = !l.every(all_x_2);
+          function each_x_3(x) {
             x.hidden = to;
           }
-          l.forEach(_cbhupe_93);
+          l.forEach(each_x_3);
           P.drawPage();
           P.commit();
           render();
           return;
         }
-        function _cbhupe_94(x) {
+        function map_x_3(x) {
           return x.id;
         }
-        ids = l.map(_cbhupe_94);
+        ids = l.map(map_x_3);
         cur = P.sel();
-        function _cbhupe_95(i) {
+        function keep_i(i) {
           return cur.indexOf(i) < 0;
         }
-        P.select((((((ev.shiftKey || ev.ctrlKey)) || ev.metaKey)) ? cur.concat(ids.filter(_cbhupe_95)) : ids));
+        P.select((((ev.shiftKey || ev.ctrlKey) || ev.metaKey) ? cur.concat(ids.filter(keep_i)) : ids));
       }
-      r.onclick = _cbhupe_91;
+      r.onclick = fn_ev_2;
     }
-    lyBox.querySelectorAll(".fold").forEach(_cbhupe_90);
+    lyBox.querySelectorAll(".fold").forEach(each_r_2);
     wireRename(lyBox);
     list = lyBox.querySelector("#lylist");
     if (!list) {
       return;
     }
     drag = null;
-    function _cbhupe_96(r, ev) {
+    function fn_r(r, ev) {
       let rc, y;
       rc = r.getBoundingClientRect();
       y = ((ev.clientY - rc.top)) / rc.height;
-      return ((y < 0.25)) ? "t" : ((((y > 0.75)) ? "b" : "in"));
+      return (y < 0.25) ? "t" : (((y > 0.75) ? "b" : "in"));
     }
-    zone = _cbhupe_96;
-    function _cbhupe_97() {
-      function _cbhupe_98(x) {
+    zone = fn_r;
+    function fn_21() {
+      function each_x_4(x) {
         x.classList.remove("over-t", "over-b", "over-in");
       }
-      list.querySelectorAll(".lyr").forEach(_cbhupe_98);
+      list.querySelectorAll(".lyr").forEach(each_x_4);
     }
-    clearOver = _cbhupe_97;
-    function _cbhupe_99(r) {
-      function _cbhupe_100(ev) {
+    clearOver = fn_21;
+    function each_r_3(r) {
+      function fn_ev_3(ev) {
         drag = r.dataset.g ? {g: r.dataset.g} : {id: r.dataset.id};
         r.classList.add("dragging");
         ev.dataTransfer.effectAllowed = "move";
@@ -1023,14 +1024,14 @@
           }
         }
       }
-      r.ondragstart = _cbhupe_100;
-      function _cbhupe_101() {
+      r.ondragstart = fn_ev_3;
+      function fn_22() {
         r.classList.remove("dragging");
         clearOver();
         drag = null;
       }
-      r.ondragend = _cbhupe_101;
-      function _cbhupe_102(ev) {
+      r.ondragend = fn_22;
+      function fn_ev_4(ev) {
         let z;
         ev.preventDefault();
         z = zone(r, ev);
@@ -1038,12 +1039,12 @@
         r.classList.toggle("over-b", (z === "b"));
         r.classList.toggle("over-in", (z === "in"));
       }
-      r.ondragover = _cbhupe_102;
-      function _cbhupe_103() {
+      r.ondragover = fn_ev_4;
+      function fn_23() {
         r.classList.remove("over-t", "over-b", "over-in");
       }
-      r.ondragleave = _cbhupe_103;
-      function _cbhupe_104(ev) {
+      r.ondragleave = fn_23;
+      function fn_ev_5(ev) {
         let z, d;
         ev.preventDefault();
         z = zone(r, ev);
@@ -1055,20 +1056,20 @@
         drag = null;
         layerDrop(d, (r.dataset.g ? {g: r.dataset.g} : {id: r.dataset.id}), z);
       }
-      r.ondrop = _cbhupe_104;
+      r.ondrop = fn_ev_5;
     }
-    list.querySelectorAll(".lyr").forEach(_cbhupe_99);
+    list.querySelectorAll(".lyr").forEach(each_r_3);
   }
   function layerDrop(d, t, z) {
     let p, byId, dragEls, tEls, inside, joinG, makeNew, tIdx, lo, hi, at;
-    function _cbhupe_105(id) {
-      function _cbhupe_106(x) {
+    function fn_id_2(id) {
+      function keep_x_3(x) {
         return x.id === id;
       }
-      return p.els.filter(_cbhupe_106)[0];
+      return p.els.filter(keep_x_3)[0];
     }
     p = pg();
-    byId = _cbhupe_105;
+    byId = fn_id_2;
     p.gp = p.gp || {};
     p.gn = p.gn || {};
     dragEls = d.g ? PL.gMembers(p, d.g) : [byId(d.id)].filter(Boolean);
@@ -1079,25 +1080,30 @@
     if (!tEls.length) {
       return;
     }
-    function _cbhupe_107(g, of) {
+    function fn_g_2(g, of) {
       let n;
       n = 0;
-      while (g && n++ < 60) { if (g === of) return true; g = p.gp[g]; }
+      while (g && (((n++)) < 60)) {
+        if (g === of) {
+          return true;
+        }
+        g = p.gp[g];
+      }
       return false;
     }
-    inside = _cbhupe_107;
-    if (d.g && ((((d.g === t.g)) || ((t.g && inside(t.g, d.g)))))) {
+    inside = fn_g_2;
+    if (d.g && (((d.g === t.g) || (t.g && inside(t.g, d.g))))) {
       if (z === "in") {
         return;
       }
     }
-    if (((!d.g)) && ((t.id === d.id))) {
+    if ((!d.g) && (t.id === d.id)) {
       return;
     }
-    if (((d.g && ((!t.g)))) && ((dragEls.indexOf(tEls[0]) >= 0))) {
+    if ((d.g && (!t.g)) && (dragEls.indexOf(tEls[0]) >= 0)) {
       return;
     }
-    if (((d.g && t.id)) && PL.gHas(p, tEls[0], d.g)) {
+    if ((d.g && t.id) && PL.gHas(p, tEls[0], d.g)) {
       return;
     }
     joinG = null;
@@ -1111,34 +1117,34 @@
         makeNew = true;
       }
     } else {
-      joinG = t.g ? ((p.gp[t.g] || null)) : ((tEls[0].g || null));
+      joinG = t.g ? (p.gp[t.g] || null) : (tEls[0].g || null);
     }
-    if (((joinG && d.g)) && inside(joinG, d.g)) {
+    if ((joinG && d.g) && inside(joinG, d.g)) {
       return;
     }
-    function _cbhupe_108(x) {
+    function keep_x_4(x) {
       return dragEls.indexOf(x) < 0;
     }
-    p.els = p.els.filter(_cbhupe_108);
-    function _cbhupe_109(x) {
+    p.els = p.els.filter(keep_x_4);
+    function map_x_4(x) {
       return p.els.indexOf(x);
     }
-    function _cbhupe_110(i) {
+    function keep_i_2(i) {
       return i >= 0;
     }
-    tIdx = tEls.map(_cbhupe_109).filter(_cbhupe_110);
+    tIdx = tEls.map(map_x_4).filter(keep_i_2);
     lo = Math.min.apply(null, tIdx);
     hi = Math.max.apply(null, tIdx);
-    at = ((z === "t")) ? ((hi + 1)) : ((((z === "b")) ? lo : ((hi + 1))));
+    at = (z === "t") ? (hi + 1) : (((z === "b") ? lo : (hi + 1)));
     p.els.splice(at, 0, ...dragEls);
     if (makeNew) {
       var G = PL.uid();
-      function _cbhupe_111(x) {
+      function each_x_5(x) {
         if (!x.g) {
           x.g = G;
         }
       }
-      tEls.forEach(_cbhupe_111);
+      tEls.forEach(each_x_5);
       if (d.g) {
         p.gp[d.g] = G;
       } else {
@@ -1159,30 +1165,30 @@
     }
     PL.gNormalize(p);
     P.drawPage();
-    function _cbhupe_112(x) {
+    function map_x_5(x) {
       return x.id;
     }
-    P.select(dragEls.map(_cbhupe_112));
+    P.select(dragEls.map(map_x_5));
     P.commit();
     renderLy();
   }
   function wireRename(box) {
-    function _cbhupe_113(nm) {
-      function _cbhupe_114(ev) {
+    function each_nm(nm) {
+      function fn_ev_6(ev) {
         let r, g, p, cur, inp, done, finish;
         ev.stopPropagation();
         ev.preventDefault();
-        function _cbhupe_115(x) {
+        function keep_x_5(x) {
           return x.id === r.dataset.id;
         }
         r = nm.closest(".lyr");
         g = r.dataset.g;
         p = pg();
-        var e = g ? null : p.els.filter(_cbhupe_115)[0];
-        if (((!g)) && ((!e))) {
+        var e = g ? null : p.els.filter(keep_x_5)[0];
+        if ((!g) && (!e)) {
           return;
         }
-        cur = g ? ((((p.gn && p.gn[g])) || nm.textContent)) : nameOf(e);
+        cur = g ? ((p.gn && p.gn[g]) || nm.textContent) : nameOf(e);
         inp = document.createElement("input");
         inp.type = "text";
         inp.className = "lyrename";
@@ -1194,7 +1200,7 @@
         inp.focus();
         inp.select();
         done = false;
-        function _cbhupe_116(ok) {
+        function fn_ok(ok) {
           let v;
           if (done) {
             return;
@@ -1209,7 +1215,7 @@
               } else {
                 delete p.gn[g];
               }
-            } else if (v && ((v !== nameOf(e)))) {
+            } else if (v && (v !== nameOf(e))) {
               e.name = v;
             } else if (!v) {
               delete e.name;
@@ -1218,8 +1224,8 @@
           }
           renderLy();
         }
-        finish = _cbhupe_116;
-        function _cbhupe_117(k) {
+        finish = fn_ok;
+        function fn_k(k) {
           k.stopPropagation();
           if (k.key === "Enter") {
             finish(true);
@@ -1227,27 +1233,27 @@
             finish(false);
           }
         }
-        inp.onkeydown = _cbhupe_117;
-        function _cbhupe_118() {
+        inp.onkeydown = fn_k;
+        function fn_24() {
           finish(true);
         }
-        inp.onblur = _cbhupe_118;
-        function _cbhupe_119(k) {
+        inp.onblur = fn_24;
+        function fn_k_2(k) {
           k.stopPropagation();
         }
-        inp.onclick = _cbhupe_119;
-        function _cbhupe_120(k) {
+        inp.onclick = fn_k_2;
+        function fn_k_3(k) {
           k.stopPropagation();
         }
-        inp.ondblclick = _cbhupe_120;
-        function _cbhupe_121(k) {
+        inp.ondblclick = fn_k_3;
+        function fn_k_4(k) {
           k.stopPropagation();
         }
-        inp.onmousedown = _cbhupe_121;
+        inp.onmousedown = fn_k_4;
       }
-      nm.ondblclick = _cbhupe_114;
+      nm.ondblclick = fn_ev_6;
     }
-    box.querySelectorAll(".lyr:not(.pgrow) .nm").forEach(_cbhupe_113);
+    box.querySelectorAll(".lyr:not(.pgrow) .nm").forEach(each_nm);
   }
   function alignSel(a) {
     let l, p, bb;
@@ -1256,25 +1262,25 @@
     if (!l.length) {
       return;
     }
-    function _cbhupe_122(q) {
+    function map_q_5(q) {
       return q.x;
     }
-    function _cbhupe_123(q) {
+    function map_q_6(q) {
       return q.y;
     }
-    function _cbhupe_124(q) {
+    function map_q_7(q) {
       return q.x + q.w;
     }
-    function _cbhupe_125(q) {
+    function map_q_8(q) {
       return q.y + q.h;
     }
-    bb = ((l.length > 1)) ? {x: Math.min.apply(0, l.map(_cbhupe_122)), y: Math.min.apply(0, l.map(_cbhupe_123)), x2: Math.max.apply(0, l.map(_cbhupe_124)), y2: Math.max.apply(0, l.map(_cbhupe_125))} : {x: 0, y: 0, x2: p.w, y2: p.h};
-    function _cbhupe_126(e) {
+    bb = (l.length > 1) ? {x: Math.min.apply(0, l.map(map_q_5)), y: Math.min.apply(0, l.map(map_q_6)), x2: Math.max.apply(0, l.map(map_q_7)), y2: Math.max.apply(0, l.map(map_q_8))} : {x: 0, y: 0, x2: p.w, y2: p.h};
+    function each_e_6(e) {
       if (a === "l") {
         e.x = bb.x;
       }
       if (a === "c") {
-        e.x = Math.round((((((bb.x + bb.x2)) / 2)) - ((e.w / 2))));
+        e.x = Math.round(((((bb.x + bb.x2)) / 2) - (e.w / 2)));
       }
       if (a === "r") {
         e.x = bb.x2 - e.w;
@@ -1283,13 +1289,13 @@
         e.y = bb.y;
       }
       if (a === "m") {
-        e.y = Math.round((((((bb.y + bb.y2)) / 2)) - ((e.h / 2))));
+        e.y = Math.round(((((bb.y + bb.y2)) / 2) - (e.h / 2)));
       }
       if (a === "b") {
         e.y = bb.y2 - e.h;
       }
     }
-    l.forEach(_cbhupe_126);
+    l.forEach(each_e_6);
     P.drawPage();
     P.select(P.sel());
     P.commit();
@@ -1297,104 +1303,104 @@
   }
   function wire(box) {
     let ae, av, aa, ap, asv, nf, st2, so, rmb, rsb, stkSet, stA, stO, wpe, wpc, ofx, rs, bg, bt, pa;
-    function _cbhupe_127() {
+    function fn_25() {
       return sels()[0];
     }
-    ae = _cbhupe_127;
-    function _cbhupe_128(r) {
-      function _cbhupe_129() {
+    ae = fn_25;
+    function each_r_4(r) {
+      function fn_26() {
         let o, n;
         o = {};
         o[r.dataset.adr] = +r.value;
         apply2(o, true);
-        n = box.querySelector(((("[data-adn=\"" + r.dataset.adr)) + "\"]"));
+        n = box.querySelector((("[data-adn=\"" + r.dataset.adr) + "\"]"));
         if (n) {
           n.value = r.value;
         }
       }
-      r.oninput = _cbhupe_129;
-      function _cbhupe_130() {
+      r.oninput = fn_26;
+      function fn_27() {
         P.commit();
       }
-      r.onchange = _cbhupe_130;
+      r.onchange = fn_27;
     }
-    box.querySelectorAll("[data-adr]").forEach(_cbhupe_128);
-    function _cbhupe_131(n) {
-      function _cbhupe_132() {
+    box.querySelectorAll("[data-adr]").forEach(each_r_4);
+    function each_n(n) {
+      function fn_28() {
         let o, r;
         o = {};
         o[n.dataset.adn] = +n.value;
         apply2(o);
-        r = box.querySelector(((("[data-adr=\"" + n.dataset.adn)) + "\"]"));
+        r = box.querySelector((("[data-adr=\"" + n.dataset.adn) + "\"]"));
         if (r) {
           r.value = n.value;
         }
       }
-      n.onchange = _cbhupe_132;
+      n.onchange = fn_28;
     }
-    box.querySelectorAll("[data-adn]").forEach(_cbhupe_131);
-    function _cbhupe_133(c) {
-      function _cbhupe_134() {
+    box.querySelectorAll("[data-adn]").forEach(each_n);
+    function each_c(c) {
+      function fn_29() {
         let o;
         o = {};
         o[c.dataset.adc] = c.checked;
         apply2(o);
       }
-      c.onchange = _cbhupe_134;
+      c.onchange = fn_29;
     }
-    box.querySelectorAll("[data-adc]").forEach(_cbhupe_133);
+    box.querySelectorAll("[data-adc]").forEach(each_c);
     av = box.querySelector("[data-adv]");
     if (av) {
-      function _cbhupe_135() {
+      function fn_30() {
         apply2({hidden: (!av.checked)});
       }
-      av.onchange = _cbhupe_135;
+      av.onchange = fn_30;
     }
     aa = box.querySelector("[data-adapp]");
     if (aa) {
-      function _cbhupe_136(ev) {
+      function fn_ev_7(ev) {
         let b, o;
         b = ev.target.closest("button");
         if (!b) {
           return;
         }
         o = {apply: b.dataset.v};
-        if (((b.dataset.v === "pick")) && ((!((ae().pick || [])).length))) {
+        if ((b.dataset.v === "pick") && (!((ae().pick || [])).length)) {
           var pp = pg();
           var at = pp.els.indexOf(ae());
-          function _cbhupe_137(x) {
+          function keep_x_6(x) {
             return x.type !== "adjust";
           }
-          function _cbhupe_138(x) {
+          function map_x_6(x) {
             return x.id;
           }
-          o.pick = pp.els.slice(0, at).filter(_cbhupe_137).slice((-1)).map(_cbhupe_138);
+          o.pick = pp.els.slice(0, at).filter(keep_x_6).slice((-1)).map(map_x_6);
         }
         apply2(o);
         render();
       }
-      aa.onclick = _cbhupe_136;
+      aa.onclick = fn_ev_7;
     }
-    function _cbhupe_139(c) {
-      function _cbhupe_140() {
+    function each_c_2(c) {
+      function fn_31() {
         let pk, i;
         var e = ae();
         pk = ((e.pick || [])).slice();
         i = pk.indexOf(c.dataset.adpk);
-        if (c.checked && ((i < 0))) {
+        if (c.checked && (i < 0)) {
           pk.push(c.dataset.adpk);
         }
-        if (((!c.checked)) && ((i >= 0))) {
+        if ((!c.checked) && (i >= 0)) {
           pk.splice(i, 1);
         }
         apply2({pick: pk});
       }
-      c.onchange = _cbhupe_140;
+      c.onchange = fn_31;
     }
-    box.querySelectorAll("[data-adpk]").forEach(_cbhupe_139);
+    box.querySelectorAll("[data-adpk]").forEach(each_c_2);
     ap = box.querySelector("[data-adp]");
     if (ap) {
-      function _cbhupe_141() {
+      function fn_32() {
         let p;
         p = PRESETS_HS[(+ap.value)][1];
         if (p) {
@@ -1402,32 +1408,32 @@
           render();
         }
       }
-      ap.onchange = _cbhupe_141;
+      ap.onchange = fn_32;
     }
     asv = box.querySelector("[data-adsave]");
     if (asv) {
-      function _cbhupe_142() {
+      function fn_33() {
         var e = ae();
         PRESETS_HS.push([("Preset " + PRESETS_HS.length), {hue: e.hue, sat: e.sat, light: e.light}]);
-        ((X && X.toast)) && X.toast("Preset saved!");
+        (X && X.toast) && X.toast("Preset saved!");
         render();
       }
-      asv.onclick = _cbhupe_142;
+      asv.onclick = fn_33;
     }
-    function _cbhupe_143(i) {
-      function _cbhupe_144() {
+    function each_i(i) {
+      function fn_34() {
         let k, v, o;
         k = i.dataset.k;
-        v = ((i.tagName === "SELECT")) ? i.value : ((+i.value));
-        if (((i.tagName !== "SELECT")) && isNaN(v)) {
+        v = (i.tagName === "SELECT") ? i.value : (+i.value);
+        if ((i.tagName !== "SELECT") && isNaN(v)) {
           return;
         }
         o = {};
         if (k === "opacity") {
           o.opacity = Math.max(0, Math.min(1, (v / 100)));
-        } else if (((k === "w")) || ((k === "h"))) {
+        } else if ((k === "w") || (k === "h")) {
           o[k] = Math.max(1, v);
-        } else if (((((k === "sw")) || ((k === "radius")))) || ((k === "size"))) {
+        } else if (((k === "sw") || (k === "radius")) || (k === "size")) {
           o[k] = Math.max(0, v);
         } else if (k === "bgblur") {
           o[k] = Math.max(0, Math.min(100, v));
@@ -1438,12 +1444,12 @@
         }
         apply(o);
       }
-      i.onchange = _cbhupe_144;
+      i.onchange = fn_34;
     }
-    box.querySelectorAll("input[type=number][data-k], select[data-k]").forEach(_cbhupe_143);
-    function _cbhupe_145(i) {
+    box.querySelectorAll("input[type=number][data-k], select[data-k]").forEach(each_i);
+    function each_i_2(i) {
       let kind, set;
-      function _cbhupe_146(quiet) {
+      function fn_quiet(quiet) {
         let patch, v;
         var e = sels()[0];
         patch = {};
@@ -1452,9 +1458,9 @@
           return;
         }
         if (kind === "blur") {
-          patch.blur = Math.max(0, Math.min(100, (((+v)) || 0)));
+          patch.blur = Math.max(0, Math.min(100, ((+v) || 0)));
         } else if (kind === "tinto") {
-          patch.tinto = Math.max(0, Math.min(100, (((+v)) || 0))) / 100;
+          patch.tinto = Math.max(0, Math.min(100, ((+v) || 0))) / 100;
         } else if (kind === "tintc") {
           patch.tintc = hex(v);
         } else {
@@ -1464,43 +1470,43 @@
           }
           patch.tintc = "#" + t.toLowerCase();
         }
-        if (((((kind === "blur")) && ((!patch.blur)))) && ((!PL.bgOf(e).blurFx))) {
+        if (((kind === "blur") && (!patch.blur)) && (!PL.bgOf(e).blurFx)) {
           return;
         }
-        P.setProps({fxs: PL.bgSet(e, patch)}, (!((!quiet))));
+        P.setProps({fxs: PL.bgSet(e, patch)}, (!(!quiet)));
       }
       kind = i.dataset.bg;
-      set = _cbhupe_146;
-      function _cbhupe_147() {
+      set = fn_quiet;
+      function fn_35() {
         set(true);
       }
-      i.oninput = _cbhupe_147;
-      function _cbhupe_148() {
+      i.oninput = fn_35;
+      function fn_36() {
         set(false);
         if (kind === "tintt") {
           render();
         }
       }
-      i.onchange = _cbhupe_148;
+      i.onchange = fn_36;
     }
-    box.querySelectorAll("[data-bg]").forEach(_cbhupe_145);
-    function _cbhupe_149(c) {
-      function _cbhupe_150() {
+    box.querySelectorAll("[data-bg]").forEach(each_i_2);
+    function each_c_3(c) {
+      function fn_37() {
         let o, full, t;
         o = {};
         full = window.PallyColor ? PallyColor.val(c) : c.value;
         o[c.dataset.c] = full;
         apply(o);
-        t = box.querySelector(((("[data-ct=" + c.dataset.c)) + "]"));
+        t = box.querySelector((("[data-ct=" + c.dataset.c) + "]"));
         if (t) {
           t.value = ftxt(full);
         }
       }
-      c.oninput = _cbhupe_150;
+      c.oninput = fn_37;
     }
-    box.querySelectorAll("[data-c]").forEach(_cbhupe_149);
-    function _cbhupe_151(t) {
-      function _cbhupe_152() {
+    box.querySelectorAll("[data-c]").forEach(each_c_3);
+    function each_t(t) {
+      function fn_38() {
         let v, o;
         v = t.value.trim().replace("#", "");
         o = {};
@@ -1514,44 +1520,44 @@
         apply(o);
         render();
       }
-      t.onchange = _cbhupe_152;
+      t.onchange = fn_38;
     }
-    box.querySelectorAll("[data-ct]").forEach(_cbhupe_151);
+    box.querySelectorAll("[data-ct]").forEach(each_t);
     nf = box.querySelector("[data-nofill]");
     if (nf) {
-      function _cbhupe_153() {
+      function fn_39() {
         apply({fill: null});
         render();
       }
-      nf.onclick = _cbhupe_153;
+      nf.onclick = fn_39;
     }
-    function _cbhupe_154(g) {
-      function _cbhupe_155() {
+    function each_g(g) {
+      function fn_40() {
         if (window.PallyGradPop) {
           PallyGradPop(g);
         }
       }
-      g.onclick = _cbhupe_155;
+      g.onclick = fn_40;
     }
-    box.querySelectorAll("[data-gp]").forEach(_cbhupe_154);
+    box.querySelectorAll("[data-gp]").forEach(each_g);
     st2 = box.querySelector("[data-solid-t]");
     if (st2) {
-      function _cbhupe_156() {
+      function fn_41() {
         apply({color: "#ffffff"});
         render();
       }
-      st2.onclick = _cbhupe_156;
+      st2.onclick = fn_41;
     }
     so = box.querySelector("[data-solid]");
     if (so) {
-      function _cbhupe_157() {
+      function fn_42() {
         apply({fill: "#ff8a1f"});
         render();
       }
-      so.onclick = _cbhupe_157;
+      so.onclick = fn_42;
     }
-    function _cbhupe_158(b) {
-      function _cbhupe_159() {
+    function each_b_12(b) {
+      function fn_43() {
         let o;
         o = {};
         var e = sels()[0];
@@ -1559,19 +1565,19 @@
         apply(o);
         render();
       }
-      b.onclick = _cbhupe_159;
+      b.onclick = fn_43;
     }
-    box.querySelectorAll("[data-tg]").forEach(_cbhupe_158);
-    function _cbhupe_160(b) {
-      function _cbhupe_161() {
+    box.querySelectorAll("[data-tg]").forEach(each_b_12);
+    function each_b_13(b) {
+      function fn_44() {
         apply({align: b.dataset.ta});
         render();
       }
-      b.onclick = _cbhupe_161;
+      b.onclick = fn_44;
     }
-    box.querySelectorAll("[data-ta]").forEach(_cbhupe_160);
-    function _cbhupe_162(b) {
-      function _cbhupe_163() {
+    box.querySelectorAll("[data-ta]").forEach(each_b_13);
+    function each_b_14(b) {
+      function fn_45() {
         let o;
         var e = sels()[0];
         o = {};
@@ -1582,72 +1588,72 @@
         }
         apply(o);
       }
-      b.onclick = _cbhupe_163;
+      b.onclick = fn_45;
     }
-    box.querySelectorAll("[data-fl]").forEach(_cbhupe_162);
+    box.querySelectorAll("[data-fl]").forEach(each_b_14);
     var sh = box.querySelector("[data-sh]");
     if (sh) {
-      function _cbhupe_164() {
+      function fn_46() {
         var e = sels()[0];
         apply({shadow: (e.shadow ? null : {x: 0, y: 10, b: 28, c: "rgba(0,0,0,.35)"})});
         render();
       }
-      sh.onclick = _cbhupe_164;
+      sh.onclick = fn_46;
     }
-    function _cbhupe_165(b) {
-      function _cbhupe_166() {
+    function each_b_15(b) {
+      function fn_47() {
         alignSel(b.dataset.al);
       }
-      b.onclick = _cbhupe_166;
+      b.onclick = fn_47;
     }
-    box.querySelectorAll("[data-al]").forEach(_cbhupe_165);
+    box.querySelectorAll("[data-al]").forEach(each_b_15);
     rmb = box.querySelector("[data-rmbg]");
     if (rmb) {
-      function _cbhupe_167() {
+      function fn_48() {
         if (window.Palette && window.Palette.removeBg) {
           window.Palette.removeBg();
         }
       }
-      rmb.onclick = _cbhupe_167;
+      rmb.onclick = fn_48;
     }
     rsb = box.querySelector("[data-restorebg]");
     if (rsb) {
-      function _cbhupe_168() {
+      function fn_49() {
         if (window.Palette && window.Palette.restoreOriginal) {
           window.Palette.restoreOriginal();
         }
       }
-      rsb.onclick = _cbhupe_168;
+      rsb.onclick = fn_49;
     }
-    function _cbhupe_169(fn) {
+    function fn_fn(fn) {
       let l;
       l = sels();
-      function _cbhupe_170(o) {
+      function each_o(o) {
         let fx, at;
         fx = ((o.fxs || [])).slice();
         at = -1;
-        function _cbhupe_171(f, q) {
+        function each_f(f, q) {
           if (f.k === "outline") {
             at = q;
           }
         }
-        fx.forEach(_cbhupe_171);
+        fx.forEach(each_f);
         fn(fx, at);
         o.fxs = fx;
       }
-      l.forEach(_cbhupe_170);
+      l.forEach(each_o);
       P.drawPage();
       P.commit();
-      function _cbhupe_172(o) {
+      function map_o(o) {
         return o.id;
       }
-      P.select(l.map(_cbhupe_172));
+      P.select(l.map(map_o));
     }
-    stkSet = _cbhupe_169;
+    stkSet = fn_fn;
     stA = box.querySelector("[data-stk-add]");
     if (stA) {
-      function _cbhupe_173() {
-        function _cbhupe_174(fx, at) {
+      function fn_50() {
+        function stk_set_fn_fx(fx, at) {
           if (at < 0) {
             var n = PL.fxNew("outline");
             n.c = "#000000";
@@ -1655,103 +1661,103 @@
             fx.push(n);
           }
         }
-        stkSet(_cbhupe_174);
+        stkSet(stk_set_fn_fx);
       }
-      stA.onclick = _cbhupe_173;
+      stA.onclick = fn_50;
     }
     stO = box.querySelector("[data-stk-off]");
     if (stO) {
-      function _cbhupe_175() {
-        function _cbhupe_176(fx, at) {
+      function fn_51() {
+        function stk_set_fn_fx_2(fx, at) {
           if (at >= 0) {
             fx.splice(at, 1);
           }
         }
-        stkSet(_cbhupe_176);
+        stkSet(stk_set_fn_fx_2);
       }
-      stO.onclick = _cbhupe_175;
+      stO.onclick = fn_51;
     }
-    function _cbhupe_177(inp) {
-      function _cbhupe_178() {
+    function each_inp(inp) {
+      function fn_52() {
         let key, v;
         key = inp.dataset.stk;
-        v = ((key === "w")) ? Math.max(0, Math.min(80, (((+inp.value)) || 0))) : inp.value;
-        function _cbhupe_179(fx, at) {
+        v = (key === "w") ? Math.max(0, Math.min(80, ((+inp.value) || 0))) : inp.value;
+        function stk_set_fn_fx_3(fx, at) {
           if (at >= 0) {
             fx[at] = Object.assign({}, fx[at]);
             fx[at][key] = v;
           }
         }
-        stkSet(_cbhupe_179);
+        stkSet(stk_set_fn_fx_3);
       }
-      inp.onchange = _cbhupe_178;
+      inp.onchange = fn_52;
     }
-    box.querySelectorAll("[data-stk]").forEach(_cbhupe_177);
+    box.querySelectorAll("[data-stk]").forEach(each_inp);
     wpe = box.querySelector("[data-warp-edit]");
     if (wpe) {
-      function _cbhupe_180() {
+      function fn_53() {
         if (window.PallyWarp) {
           PallyWarp.start(sels()[0]);
         }
       }
-      wpe.onclick = _cbhupe_180;
+      wpe.onclick = fn_53;
     }
     wpc = box.querySelector("[data-warp-clear]");
     if (wpc) {
-      function _cbhupe_181() {
+      function fn_54() {
         let l;
         l = sels();
-        function _cbhupe_182(o) {
+        function each_o_2(o) {
           delete o.warp;
         }
-        l.forEach(_cbhupe_182);
+        l.forEach(each_o_2);
         P.drawPage();
         P.commit();
-        function _cbhupe_183(o) {
+        function map_o_2(o) {
           return o.id;
         }
-        P.select(l.map(_cbhupe_183));
+        P.select(l.map(map_o_2));
       }
-      wpc.onclick = _cbhupe_181;
+      wpc.onclick = fn_54;
     }
     ofx = box.querySelector("[data-openfx]");
     if (ofx) {
-      function _cbhupe_184() {
+      function fn_55() {
         let b;
         b = document.querySelector("#rail button[title=Effects]");
         if (b) {
           b.click();
         }
       }
-      ofx.onclick = _cbhupe_184;
+      ofx.onclick = fn_55;
     }
     rs = $("irs");
     if (rs) {
-      function _cbhupe_185() {
+      function fn_56() {
         $("resize").click();
       }
-      rs.onclick = _cbhupe_185;
+      rs.onclick = fn_56;
     }
     bg = $("ibg");
     if (bg) {
-      function _cbhupe_186() {
+      function fn_57() {
         let full;
         full = window.PallyColor ? PallyColor.val(bg) : bg.value;
         pg().bg = {t: "solid", c: full};
         P.drawPage();
         $("ibgt").value = ftxt(full);
       }
-      bg.oninput = _cbhupe_186;
+      bg.oninput = fn_57;
     }
     if (bg) {
-      function _cbhupe_187() {
+      function fn_58() {
         P.commit();
       }
-      bg.onchange = _cbhupe_187;
+      bg.onchange = fn_58;
     }
     bt = $("ibgt");
     if (bt) {
-      function _cbhupe_188() {
+      function fn_59() {
         let v;
         v = bt.value.replace("#", "");
         if (/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(v)) {
@@ -1761,10 +1767,10 @@
           render();
         }
       }
-      bt.onchange = _cbhupe_188;
+      bt.onchange = fn_59;
     }
-    function _cbhupe_189(r) {
-      function _cbhupe_190() {
+    function each_r_5(r) {
+      function fn_60() {
         let b;
         b = $("pages").querySelectorAll(".pg")[(+r.dataset.pg)];
         if (b) {
@@ -1772,12 +1778,12 @@
         }
         setTimeout(render, 80);
       }
-      r.onclick = _cbhupe_190;
+      r.onclick = fn_60;
     }
-    box.querySelectorAll("[data-pg]").forEach(_cbhupe_189);
+    box.querySelectorAll("[data-pg]").forEach(each_r_5);
     pa = $("ipadd");
     if (pa) {
-      function _cbhupe_191() {
+      function fn_61() {
         let b;
         b = $("pages").querySelector(".addpg");
         if (b) {
@@ -1785,100 +1791,100 @@
         }
         setTimeout(render, 120);
       }
-      pa.onclick = _cbhupe_191;
+      pa.onclick = fn_61;
     }
-    function _cbhupe_192(r) {
-      function _cbhupe_193(ev) {
+    function each_r_6(r) {
+      function fn_ev_8(ev) {
         let id, cur, anc0;
         id = r.dataset.id;
         if (ev.target.closest("[data-hid],[data-lk],.lyrename")) {
           return;
         }
         cur = P.sel();
-        anc0 = ((lyAnchor && lyBox.querySelector((((".lyr[data-id=\"" + lyAnchor)) + "\"]")))) ? lyAnchor : cur[(cur.length - 1)];
-        if (((ev.shiftKey && anc0)) && ((anc0 !== id))) {
-          function _cbhupe_194(x) {
+        anc0 = (lyAnchor && lyBox.querySelector(((".lyr[data-id=\"" + lyAnchor) + "\"]"))) ? lyAnchor : cur[(cur.length - 1)];
+        if ((ev.shiftKey && anc0) && (anc0 !== id)) {
+          function call_fn_x(x) {
             return x.dataset.id;
           }
-          var rows = [].map.call(lyBox.querySelectorAll(".lyr:not(.pgrow):not(.fold)"), _cbhupe_194);
+          var rows = [].map.call(lyBox.querySelectorAll(".lyr:not(.pgrow):not(.fold)"), call_fn_x);
           var a = rows.indexOf(anc0);
           var b = rows.indexOf(id);
-          if (((a >= 0)) && ((b >= 0))) {
+          if ((a >= 0) && (b >= 0)) {
             var rng = rows.slice(Math.min(a, b), (Math.max(a, b) + 1));
-            function _cbhupe_195(x) {
+            function keep_x_7(x) {
               return cur.indexOf(x) < 0;
             }
-            P.select((((ev.ctrlKey || ev.metaKey)) ? cur.concat(rng.filter(_cbhupe_195)) : rng));
+            P.select(((ev.ctrlKey || ev.metaKey) ? cur.concat(rng.filter(keep_x_7)) : rng));
             return;
           }
         }
-        if (((ev.ctrlKey || ev.metaKey)) || ev.shiftKey) {
+        if ((ev.ctrlKey || ev.metaKey) || ev.shiftKey) {
           lyAnchor = id;
-          function _cbhupe_196(x) {
+          function keep_x_8(x) {
             return x !== id;
           }
-          P.select((((cur.indexOf(id) >= 0)) ? cur.filter(_cbhupe_196) : cur.concat(id)));
+          P.select(((cur.indexOf(id) >= 0) ? cur.filter(keep_x_8) : cur.concat(id)));
           return;
         }
         lyAnchor = id;
         P.select([id]);
       }
-      r.onclick = _cbhupe_193;
-      function _cbhupe_197(ev) {
+      r.onclick = fn_ev_8;
+      function fn_ev_9(ev) {
         ev.stopPropagation();
-        function _cbhupe_198(x) {
+        function keep_x_9(x) {
           return x.id === r.dataset.id;
         }
-        var e = pg().els.filter(_cbhupe_198)[0];
+        var e = pg().els.filter(keep_x_9)[0];
         e.hidden = !e.hidden;
         P.drawPage();
         P.commit();
         render();
       }
-      r.querySelector("[data-hid]").onclick = _cbhupe_197;
-      function _cbhupe_199(ev) {
+      r.querySelector("[data-hid]").onclick = fn_ev_9;
+      function fn_ev_10(ev) {
         ev.stopPropagation();
-        function _cbhupe_200(x) {
+        function keep_x_10(x) {
           return x.id === r.dataset.id;
         }
-        var e = pg().els.filter(_cbhupe_200)[0];
+        var e = pg().els.filter(keep_x_10)[0];
         e.locked = !e.locked;
         P.drawPage();
         P.commit();
         render();
       }
-      r.querySelector("[data-lk]").onclick = _cbhupe_199;
+      r.querySelector("[data-lk]").onclick = fn_ev_10;
     }
-    box.querySelectorAll(".lyr:not(.pgrow):not(.fold)").forEach(_cbhupe_192);
-    function _cbhupe_201(i) {
-      function _cbhupe_202() {
+    box.querySelectorAll(".lyr:not(.pgrow):not(.fold)").forEach(each_r_6);
+    function each_i_3(i) {
+      function fn_62() {
         navigator.clipboard && navigator.clipboard.writeText(i.title);
       }
-      i.onclick = _cbhupe_202;
+      i.onclick = fn_62;
     }
-    box.querySelectorAll(".isw i").forEach(_cbhupe_201);
+    box.querySelectorAll(".isw i").forEach(each_i_3);
     if (window.PallyProto) {
       PallyProto.bind(box, render);
     }
   }
   draggingUI = false;
-  function _cbhupe_203(e) {
+  function on_pointerdown(e) {
     if (e.target.closest && e.target.closest(".props input[type=range], #insp input[type=range], .cpb")) {
       draggingUI = true;
     }
   }
-  document.addEventListener("pointerdown", _cbhupe_203, true);
-  function _cbhupe_204() {
-    function _cbhupe_205() {
+  document.addEventListener("pointerdown", on_pointerdown, true);
+  function on_pointerup() {
+    function later_2() {
       draggingUI = false;
     }
-    setTimeout(_cbhupe_205, 60);
+    setTimeout(later_2, 60);
   }
-  document.addEventListener("pointerup", _cbhupe_204, true);
-  function _cbhupe_206() {
+  document.addEventListener("pointerup", on_pointerup, true);
+  function every_2() {
     let a;
     a = document.activeElement;
-    if (draggingUI || ((((a && ((props.contains(a) || box.contains(a))))) && /^(INPUT|SELECT)$/.test(a.tagName)))) {
+    if (draggingUI || ((a && ((props.contains(a) || box.contains(a)))) && /^(INPUT|SELECT)$/.test(a.tagName))) {
       return;
     }
     var s;
@@ -1908,7 +1914,7 @@
       }
     }
   }
-  setInterval(_cbhupe_206, 180);
+  setInterval(every_2, 180);
   strip = el("div", "rstrip");
   if (work) {
     work.appendChild(strip);
@@ -1918,11 +1924,11 @@
     b = el("button", "", V(icon));
     b.type = "button";
     b.title = title;
-    function _cbhupe_207(e) {
+    function fn_e_2(e) {
       e.stopPropagation();
       fn(b);
     }
-    b.onclick = _cbhupe_207;
+    b.onclick = fn_e_2;
     strip.appendChild(b);
     return b;
   }
@@ -1935,7 +1941,7 @@
     }
   }
   props.classList.toggle("closed", closedProps);
-  function _cbhupe_208(b) {
+  function sbtn_fn_b(b) {
     closedProps = !closedProps;
     props.classList.toggle("closed", closedProps);
     b.classList.toggle("on", (!closedProps));
@@ -1947,85 +1953,85 @@
       }
     }
   }
-  pb = sbtn("settings", "Properties", _cbhupe_208);
+  pb = sbtn("settings", "Properties", sbtn_fn_b);
   pb.classList.toggle("on", (!closedProps));
-  function _cbhupe_209(b) {
+  function sbtn_fn_b_2(b) {
     adjMenu(b);
   }
-  sbtn("contrast", "Adjustments", _cbhupe_209);
+  sbtn("contrast", "Adjustments", sbtn_fn_b_2);
   function texts() {
-    function _cbhupe_210(e) {
+    function keep_e_2(e) {
       return e.type === "text";
     }
-    return sels().filter(_cbhupe_210);
+    return sels().filter(keep_e_2);
   }
   function setT(o, quiet) {
-    function _cbhupe_211(e) {
-      function _cbhupe_212(k) {
+    function each_e_7(e) {
+      function each_k_2(k) {
         e[k] = o[k];
       }
-      Object.keys(o).forEach(_cbhupe_212);
+      Object.keys(o).forEach(each_k_2);
     }
-    texts().forEach(_cbhupe_211);
+    texts().forEach(each_e_7);
     P.drawPage();
     P.select(P.sel());
     if (!quiet) {
       P.commit();
     }
   }
-  function _cbhupe_213(b) {
+  function sbtn_fn_b_3(b) {
     let t, fonts;
     t = texts();
     if (!t.length) {
       X.toast("Pick some text first!");
       return;
     }
-    function _cbhupe_214(f) {
+    function map_f_2(f) {
       return f[0];
     }
     var e = t[0];
-    fonts = ((window.PL.FONTS || [])).map(_cbhupe_214);
-    function _cbhupe_215(f) {
-      return (((((("<option" + ((((e.font === f)) ? " selected" : "")))) + ">")) + f)) + "</option>";
+    fonts = ((window.PL.FONTS || [])).map(map_f_2);
+    function map_f_3(f) {
+      return ((("<option" + (((e.font === f) ? " selected" : ""))) + ">") + f) + "</option>";
     }
-    function _cbhupe_216(p) {
-      function _cbhupe_217(ev) {
+    function open_fn_p(p) {
+      function fn_ev_11(ev) {
         setT({font: ev.target.value});
       }
-      p.querySelector("#chf").onchange = _cbhupe_217;
-      function _cbhupe_218(ev) {
-        setT({size: Math.max(4, (((+ev.target.value)) || 16))});
+      p.querySelector("#chf").onchange = fn_ev_11;
+      function fn_ev_12(ev) {
+        setT({size: Math.max(4, ((+ev.target.value) || 16))});
       }
-      p.querySelector("#chs").onchange = _cbhupe_218;
-      function _cbhupe_219(k) {
-        function _cbhupe_220(ev) {
+      p.querySelector("#chs").onchange = fn_ev_12;
+      function each_k_3(k) {
+        function fn_ev_13(ev) {
           let on;
           on = !texts()[0][k[1]];
-          function _cbhupe_221() {
+          function fn_63() {
             let o;
             o = {};
             o[k[1]] = on;
             return o;
           }
-          setT(_cbhupe_221());
+          setT(fn_63());
           ev.currentTarget.classList.toggle("on", on);
         }
-        p.querySelector(("#" + k[0])).onclick = _cbhupe_220;
+        p.querySelector(("#" + k[0])).onclick = fn_ev_13;
       }
-      [["chb", "bold"], ["chi", "italic"], ["chu", "upper"]].forEach(_cbhupe_219);
-      function _cbhupe_222(ev) {
+      [["chb", "bold"], ["chi", "italic"], ["chu", "upper"]].forEach(each_k_3);
+      function fn_ev_14(ev) {
         setT({color: ev.target.value}, true);
       }
-      p.querySelector("#chc").oninput = _cbhupe_222;
-      function _cbhupe_223() {
+      p.querySelector("#chc").oninput = fn_ev_14;
+      function fn_64() {
         P.commit();
       }
-      p.querySelector("#chc").onchange = _cbhupe_223;
+      p.querySelector("#chc").onchange = fn_64;
     }
-    X.open(b, ((((((((((((((((((((((("<h5>Character</h5><label>Font<select id=\"chf\">" + fonts.map(_cbhupe_215).join(""))) + "</select></label><label>Size<input type=\"number\" id=\"chs\" value=\"")) + Math.round(e.size))) + "\"></label><div class=\"pro-row\"><button id=\"chb\" class=\"")) + ((e.bold ? "on" : "")))) + "\"><b>B</b></button><button id=\"chi\" class=\"")) + ((e.italic ? "on" : "")))) + "\"><i>I</i></button><button id=\"chu\" class=\"")) + ((e.upper ? "on" : "")))) + "\">AA</button></div><label>Color<input type=\"color\" id=\"chc\" value=\"")) + hex(e.color))) + "\"></label>"), _cbhupe_216);
+    X.open(b, (((((((((((("<h5>Character</h5><label>Font<select id=\"chf\">" + fonts.map(map_f_3).join("")) + "</select></label><label>Size<input type=\"number\" id=\"chs\" value=\"") + Math.round(e.size)) + "\"></label><div class=\"pro-row\"><button id=\"chb\" class=\"") + ((e.bold ? "on" : ""))) + "\"><b>B</b></button><button id=\"chi\" class=\"") + ((e.italic ? "on" : ""))) + "\"><i>I</i></button><button id=\"chu\" class=\"") + ((e.upper ? "on" : ""))) + "\">AA</button></div><label>Color<input type=\"color\" id=\"chc\" value=\"") + hex(e.color)) + "\"></label>"), open_fn_p);
   }
-  sbtn("type", "Character", _cbhupe_213);
-  function _cbhupe_224(b) {
+  sbtn("type", "Character", sbtn_fn_b_3);
+  function sbtn_fn_b_4(b) {
     let t;
     t = texts();
     if (!t.length) {
@@ -2033,31 +2039,31 @@
       return;
     }
     var e = t[0];
-    function _cbhupe_225(a) {
-      return (((((((((((("<button data-v=\"" + a)) + "\"")) + ((((((e.align || "left")) === a)) ? " class=\"on\"" : "")))) + ">")) + a[0].toUpperCase())) + a.slice(1))) + "</button>";
+    function map_a_4(a) {
+      return (((((("<button data-v=\"" + a) + "\"") + (((((e.align || "left")) === a) ? " class=\"on\"" : ""))) + ">") + a[0].toUpperCase()) + a.slice(1)) + "</button>";
     }
-    function _cbhupe_226(p) {
-      function _cbhupe_227(ev) {
+    function open_fn_p_2(p) {
+      function fn_ev_15(ev) {
         let bt;
         bt = ev.target.closest("button");
         if (!bt) {
           return;
         }
-        function _cbhupe_228(x) {
+        function each_x_6(x) {
           x.classList.toggle("on", (x === bt));
         }
-        p.querySelectorAll("#pal button").forEach(_cbhupe_228);
+        p.querySelectorAll("#pal button").forEach(each_x_6);
         setT({align: bt.dataset.v});
       }
-      p.querySelector("#pal").onclick = _cbhupe_227;
-      function _cbhupe_229(ev) {
-        setT({lh: Math.max(0.6, (((+ev.target.value)) || 1.2))});
+      p.querySelector("#pal").onclick = fn_ev_15;
+      function fn_ev_16(ev) {
+        setT({lh: Math.max(0.6, ((+ev.target.value) || 1.2))});
       }
-      p.querySelector("#pal2").onchange = _cbhupe_229;
+      p.querySelector("#pal2").onchange = fn_ev_16;
     }
-    X.open(b, ((((((("<h5>Paragraph</h5><div class=\"pro-seg\" id=\"pal\">" + ["left", "center", "right"].map(_cbhupe_225).join(""))) + "</div><label>Line height<input type=\"number\" id=\"pal2\" step=\"0.1\" min=\"0.6\" max=\"3\" value=\"")) + ((e.lh || 1.2)))) + "\"></label>"), _cbhupe_226);
+    X.open(b, (((("<h5>Paragraph</h5><div class=\"pro-seg\" id=\"pal\">" + ["left", "center", "right"].map(map_a_4).join("")) + "</div><label>Line height<input type=\"number\" id=\"pal2\" step=\"0.1\" min=\"0.6\" max=\"3\" value=\"") + ((e.lh || 1.2))) + "\"></label>"), open_fn_p_2);
   }
-  sbtn("scroll-text", "Paragraph", _cbhupe_224);
+  sbtn("scroll-text", "Paragraph", sbtn_fn_b_4);
   sh = document.getElementById("sharebtn");
   if (sh) {
     var sp = sh.querySelector("span[data-i]");

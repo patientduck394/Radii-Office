@@ -24,12 +24,12 @@
   function clean(o) {
     let r;
     r = {};
-    function _cbpbu1_1(k) {
-      if (((k in o)) && ((((typeof o[k])) === ((typeof DEF[k]))))) {
+    function each_k(k) {
+      if ((k in o) && ((typeof o[k]) === (typeof DEF[k]))) {
         r[k] = o[k];
       }
     }
-    Object.keys(DEF).forEach(_cbpbu1_1);
+    Object.keys(DEF).forEach(each_k);
     return r;
   }
   function save() {
@@ -44,19 +44,19 @@
   function diff() {
     let r;
     r = {};
-    function _cbpbu1_2(k) {
+    function each_k_2(k) {
       if (cfg[k] !== DEF[k]) {
         r[k] = cfg[k];
       }
     }
-    Object.keys(DEF).forEach(_cbpbu1_2);
+    Object.keys(DEF).forEach(each_k_2);
     return r;
   }
   HEX = /^#[0-9a-f]{6}$/i;
-  function _cbpbu1_3(v) {
+  function fn_v(v) {
     return HEX.test(v) ? v : "";
   }
-  c = _cbpbu1_3;
+  c = fn_v;
   tag = document.createElement("style");
   tag.id = "wc-style";
   document.head.appendChild(tag);
@@ -67,7 +67,7 @@
       var h = /^\s*#([0-9a-f]{6})\s*$/i.exec((v || ""));
       return h ? [parseInt(h[1].slice(0, 2), 16), parseInt(h[1].slice(2, 4), 16), parseInt(h[1].slice(4, 6), 16), 1] : null;
     }
-    a = ((m[4] == null)) ? 1 : ((/%$/.test(m[4]) ? ((parseFloat(m[4]) / 100)) : parseFloat(m[4])));
+    a = (m[4] == null) ? 1 : ((/%$/.test(m[4]) ? (parseFloat(m[4]) / 100) : parseFloat(m[4])));
     return [Math.round(m[1]), Math.round(m[2]), Math.round(m[3]), a];
   }
   function css() {
@@ -76,43 +76,43 @@
     C = "#wysiwyg-canvas";
     k = cfg;
     if (k.font) {
-      s.push((((((((((((((((((C + ",")) + C)) + " p,")) + C)) + " li,")) + C)) + " td{font-family:")) + k.font.replace(/[{};<]/g, ""))) + " !important}"));
+      s.push((((((((((C + ",") + C) + " p,") + C) + " li,") + C) + " td{font-family:") + k.font.replace(/[{};<]/g, "")) + " !important}"));
     }
     if (k.size) {
-      s.push((((((C + "{font-size:")) + ((14 + k.size)))) + "px !important}"));
+      s.push((((C + "{font-size:") + ((14 + k.size))) + "px !important}"));
     }
     if (k.lh) {
-      s.push((((((((((((((C + ",")) + C)) + " p,")) + C)) + " li{line-height:")) + ((k.lh / 10)))) + " !important}"));
+      s.push((((((((C + ",") + C) + " p,") + C) + " li{line-height:") + (k.lh / 10)) + " !important}"));
     }
     if (k.ls) {
-      s.push((((((C + "{letter-spacing:")) + ((k.ls / 100)))) + "em}"));
+      s.push((((C + "{letter-spacing:") + (k.ls / 100)) + "em}"));
     }
     if (k.para >= 0) {
-      s.push((((((((((C + " p,")) + C)) + " div:not([class]){margin-top:0 !important;margin-bottom:")) + ((k.para / 10)))) + "em !important}"));
+      s.push((((((C + " p,") + C) + " div:not([class]){margin-top:0 !important;margin-bottom:") + (k.para / 10)) + "em !important}"));
     }
     if (c(k.ink)) {
-      s.push((((((((((((((C + ",")) + C)) + " p,")) + C)) + " li{color:")) + k.ink)) + "}"));
+      s.push((((((((C + ",") + C) + " p,") + C) + " li{color:") + k.ink) + "}"));
     }
     if (c(k.link)) {
-      s.push((((((C + " a{color:")) + k.link)) + " !important}"));
+      s.push((((C + " a{color:") + k.link) + " !important}"));
     }
     if (c(k.bold)) {
-      s.push((((((((((C + " b,")) + C)) + " strong{color:")) + k.bold)) + "}"));
+      s.push((((((C + " b,") + C) + " strong{color:") + k.bold) + "}"));
     }
     if (c(k.mark)) {
-      s.push((((((C + " mark{background:")) + k.mark)) + " !important;color:#1a1a1a}"));
+      s.push((((C + " mark{background:") + k.mark) + " !important;color:#1a1a1a}"));
     }
     if (k.hfont) {
-      s.push((((((C + " :is(h1,h2,h3,h4,h5,h6){font-family:")) + k.hfont.replace(/[{};<]/g, ""))) + " !important}"));
+      s.push((((C + " :is(h1,h2,h3,h4,h5,h6){font-family:") + k.hfont.replace(/[{};<]/g, "")) + " !important}"));
     }
     if (c(k.hcolor)) {
-      s.push((((((C + " :is(h1,h2,h3,h4,h5,h6){color:")) + k.hcolor)) + " !important}"));
+      s.push((((C + " :is(h1,h2,h3,h4,h5,h6){color:") + k.hcolor) + " !important}"));
     }
     if (k.hweight) {
-      s.push((((((C + " :is(h1,h2,h3,h4,h5,h6){font-weight:")) + k.hweight)) + " !important}"));
+      s.push((((C + " :is(h1,h2,h3,h4,h5,h6){font-weight:") + k.hweight) + " !important}"));
     }
     if (k.indent) {
-      s.push((((((C + " p{text-indent:")) + ((k.indent / 10)))) + "em}"));
+      s.push((((C + " p{text-indent:") + (k.indent / 10)) + "em}"));
     }
     if (k.justify) {
       s.push((C + " p{text-align:justify}"));
@@ -121,16 +121,16 @@
       s.push((C + "{hyphens:auto;-webkit-hyphens:auto}"));
     }
     if (k.width) {
-      s.push(((((((("body:not(.wo-pages) " + C)) + "{max-width:")) + k.width)) + "ch !important;margin-left:auto !important;margin-right:auto !important}"));
+      s.push((((("body:not(.wo-pages) " + C) + "{max-width:") + k.width) + "ch !important;margin-left:auto !important;margin-right:auto !important}"));
     }
     if (c(k.caret)) {
-      s.push((((((C + "{caret-color:")) + k.caret)) + "}"));
+      s.push((((C + "{caret-color:") + k.caret) + "}"));
     }
     if (c(k.sel)) {
-      s.push((((((((((C + " ::selection,")) + C)) + "::selection{background:")) + k.sel)) + " !important;color:#fff}"));
+      s.push((((((C + " ::selection,") + C) + "::selection{background:") + k.sel) + " !important;color:#fff}"));
     }
     if (c(k.paper)) {
-      s.push((((((((((((((".wo-sheet{background:" + k.paper)) + " !important}")) + "body:not(.wo-pages) ")) + C)) + "{background:")) + k.paper)) + " !important}"));
+      s.push((((((((".wo-sheet{background:" + k.paper) + " !important}") + "body:not(.wo-pages) ") + C) + "{background:") + k.paper) + " !important}"));
     }
     if (k.shadow === "none") {
       s.push(".wo-sheet{box-shadow:none !important}");
@@ -140,13 +140,13 @@
       s.push(".wo-sheet{box-shadow:0 18px 60px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.25) !important}");
     }
     if (k.pradius >= 0) {
-      s.push((((".wo-sheet{border-radius:" + k.pradius)) + "px !important}"));
+      s.push(((".wo-sheet{border-radius:" + k.pradius) + "px !important}"));
     }
     if (k.pborder) {
       s.push(".wo-sheet{outline:1px solid rgba(128,128,128,.4)}");
     }
     if (k.pagepad) {
-      s.push(((((((("body:not(.wo-pages) " + C)) + "{padding:")) + k.pagepad)) + "px !important}"));
+      s.push((((("body:not(.wo-pages) " + C) + "{padding:") + k.pagepad) + "px !important}"));
     }
     if (!k.pagein) {
       s.push("#wo-zoomer{animation:none !important}");
@@ -164,44 +164,44 @@
     if (k.pattern === "paper") {
       bg.push("linear-gradient(rgba(60,140,200,.22) 1px, transparent 1px) 0 0/20px 20px", "linear-gradient(90deg, rgba(60,140,200,.22) 1px, transparent 1px) 0 0/20px 20px");
     }
-    if (((k.grad !== "none")) && GRADS[k.grad]) {
+    if ((k.grad !== "none") && GRADS[k.grad]) {
       bg.push(GRADS[k.grad]);
     }
     if (bg.length || c(k.desk)) {
-      s.push((((((".canvas-scrollbox,#wo-stage{" + ((c(k.desk) ? (((("background-color:" + k.desk)) + " !important;")) : "")))) + ((bg.length ? (((("background-image:" + bg.join(","))) + " !important;background-attachment:local;")) : "")))) + "}"));
+      s.push((((".canvas-scrollbox,#wo-stage{" + ((c(k.desk) ? (("background-color:" + k.desk) + " !important;") : ""))) + ((bg.length ? (("background-image:" + bg.join(",")) + " !important;background-attachment:local;") : ""))) + "}"));
     }
     if (c(k.accent)) {
-      s.push(((((((((((("body{--tw-accent:" + k.accent)) + " !important;--nv-primary:")) + k.accent)) + " !important;--os-accent:")) + k.accent)) + " !important}"));
+      s.push((((((("body{--tw-accent:" + k.accent) + " !important;--nv-primary:") + k.accent) + " !important;--os-accent:") + k.accent) + " !important}"));
     }
     if (k.uiscale !== 100) {
-      s.push(((("#tw-pill,#tw-tray,#tw-foot{zoom:" + ((k.uiscale / 100)))) + "}"));
+      s.push((("#tw-pill,#tw-tray,#tw-foot{zoom:" + (k.uiscale / 100)) + "}"));
     }
     if (k.uiradius >= 0) {
-      s.push(((((((("#tw-tray,#sidebar,#format-sidebar{border-radius:" + k.uiradius)) + "px !important}#tw-pill{border-radius:")) + Math.max(k.uiradius, 6))) + "px !important}"));
+      s.push((((("#tw-tray,#sidebar,#format-sidebar{border-radius:" + k.uiradius) + "px !important}#tw-pill{border-radius:") + Math.max(k.uiradius, 6)) + "px !important}"));
     }
     if (k.uiopacity !== 100) {
-      s.push(((("#tw-pill,#tw-tray{background:color-mix(in srgb,var(--tw-card,#222) " + k.uiopacity)) + "%,transparent) !important}"));
+      s.push((("#tw-pill,#tw-tray{background:color-mix(in srgb,var(--tw-card,#222) " + k.uiopacity) + "%,transparent) !important}"));
     }
     if (k.uiblur >= 0) {
-      s.push(((((((("#tw-pill,#tw-tray{-webkit-backdrop-filter:blur(" + k.uiblur)) + "px) !important;backdrop-filter:blur(")) + k.uiblur)) + "px) !important}"));
+      s.push((((("#tw-pill,#tw-tray{-webkit-backdrop-filter:blur(" + k.uiblur) + "px) !important;backdrop-filter:blur(") + k.uiblur) + "px) !important}"));
     }
     AREAS = {tool: "#tw-pill,#tw-tray", side: "#sidebar,#format-sidebar", foot: "#tw-foot .tw-chip,#tw-foot > *", menu: ".nv-pop,.wc-panel"};
     FR = "#tw-pill,#tw-tray,#sidebar,#format-sidebar,.nv-pop,.wc-panel";
     amount = {tool: k.uiopacity, side: k.trSide, foot: k.trFoot, menu: k.trMenu};
-    if (((((k.frost || ((amount.side < 100)))) || ((amount.foot < 100)))) || ((amount.menu < 100))) {
+    if (((k.frost || (amount.side < 100)) || (amount.foot < 100)) || (amount.menu < 100)) {
       tag.media = "not all";
-      function _cbpbu1_4(a) {
+      function each_a(a) {
         let e, cs, line;
         if (a === "menu") {
           if (amount.menu < 100) {
-            s.push((((((AREAS.menu + "{background:color-mix(in srgb,var(--tw-card,#222) ")) + amount.menu)) + "%,transparent) !important}"));
+            s.push((((AREAS.menu + "{background:color-mix(in srgb,var(--tw-card,#222) ") + amount.menu) + "%,transparent) !important}"));
           }
           return;
         }
-        if (((a === "tool")) && ((!k.frost))) {
+        if ((a === "tool") && (!k.frost)) {
           return;
         }
-        if (((amount[a] >= 100)) && ((!k.frost))) {
+        if ((amount[a] >= 100) && (!k.frost)) {
           return;
         }
         e = document.querySelector(AREAS[a].split(",")[0]) || document.querySelector(AREAS[a].split(",").pop());
@@ -211,25 +211,25 @@
         cs = getComputedStyle(e);
         var bg = rgba(cs.backgroundColor);
         line = rgba(cs.borderTopColor);
-        if (((((a !== "tool")) && ((amount[a] < 100)))) && bg) {
-          s.push((((((((((((((((((AREAS[a] + "{background:rgba(")) + bg[0])) + ",")) + bg[1])) + ",")) + bg[2])) + ",")) + ((((bg[3] * amount[a])) / 100)).toFixed(3))) + ") !important}"));
+        if (((a !== "tool") && (amount[a] < 100)) && bg) {
+          s.push((((((((((AREAS[a] + "{background:rgba(") + bg[0]) + ",") + bg[1]) + ",") + bg[2]) + ",") + (((bg[3] * amount[a]) / 100)).toFixed(3)) + ") !important}"));
         }
-        if (k.frost && ((a !== "foot"))) {
-          var lc = ((line && ((line[3] > 0.05)))) ? line : ((rgba(getComputedStyle(document.body).getPropertyValue("--tw-accent")) || [120, 190, 255, 1]));
-          s.push((((((((((((((((((((((((((AREAS[a] + "{box-shadow:inset 0 0 16px 1px rgba(")) + lc[0])) + ",")) + lc[1])) + ",")) + lc[2])) + ",.55),inset 0 0 0 1px rgba(")) + lc[0])) + ",")) + lc[1])) + ",")) + lc[2])) + ",.35),0 8px 28px rgba(0,0,0,.22) !important}"));
+        if (k.frost && (a !== "foot")) {
+          var lc = (line && (line[3] > 0.05)) ? line : (rgba(getComputedStyle(document.body).getPropertyValue("--tw-accent")) || [120, 190, 255, 1]);
+          s.push((((((((((((((AREAS[a] + "{box-shadow:inset 0 0 16px 1px rgba(") + lc[0]) + ",") + lc[1]) + ",") + lc[2]) + ",.55),inset 0 0 0 1px rgba(") + lc[0]) + ",") + lc[1]) + ",") + lc[2]) + ",.35),0 8px 28px rgba(0,0,0,.22) !important}"));
         }
       }
-      Object.keys(AREAS).forEach(_cbpbu1_4);
+      Object.keys(AREAS).forEach(each_a);
       tag.media = "";
       if (k.frost) {
-        s.push((((((((((FR + ",#tw-foot > *{-webkit-backdrop-filter:blur(")) + ((((k.uiblur >= 0)) ? k.uiblur : 14)))) + "px) saturate(1.4) !important;backdrop-filter:blur(")) + ((((k.uiblur >= 0)) ? k.uiblur : 14)))) + "px) saturate(1.4) !important}"));
+        s.push((((((FR + ",#tw-foot > *{-webkit-backdrop-filter:blur(") + (((k.uiblur >= 0) ? k.uiblur : 14))) + "px) saturate(1.4) !important;backdrop-filter:blur(") + (((k.uiblur >= 0) ? k.uiblur : 14))) + "px) saturate(1.4) !important}"));
       }
-      if (((((k.frost && ((k.grad === "none")))) && ((k.pattern === "none")))) && ((!c(k.desk)))) {
+      if (((k.frost && (k.grad === "none")) && (k.pattern === "none")) && (!c(k.desk))) {
         s.push(".canvas-scrollbox,#wo-stage{background-image:radial-gradient(60% 50% at 18% 12%,rgba(120,170,255,.22),transparent 70%),radial-gradient(55% 50% at 85% 85%,rgba(255,150,200,.18),transparent 70%) !important;background-attachment:local}");
       }
     }
     if (k.uifont) {
-      s.push(((((((("body{--tw-font:" + k.uifont.replace(/[{};<]/g, ""))) + " !important}#tw-pill,#tw-tray,#tw-foot,#sidebar{font-family:")) + k.uifont.replace(/[{};<]/g, ""))) + " !important}"));
+      s.push((((("body{--tw-font:" + k.uifont.replace(/[{};<]/g, "")) + " !important}#tw-pill,#tw-tray,#tw-foot,#sidebar{font-family:") + k.uifont.replace(/[{};<]/g, "")) + " !important}"));
     }
     if (!k.chips) {
       s.push("#tw-foot{display:none !important}");
@@ -253,15 +253,15 @@
       s.push("#tw-tray .tw-group h4{display:none !important}");
     }
     tag.textContent = s.join("\n");
-    document.body.classList.toggle("wc-zen", (!((!zen))));
+    document.body.classList.toggle("wc-zen", (!(!zen)));
     ed = document.getElementById("wysiwyg-canvas");
     if (ed) {
-      ed.spellcheck = !((!k.spell));
+      ed.spellcheck = !(!k.spell);
     }
   }
   zen = false;
   function setZen(v) {
-    zen = !((!v));
+    zen = !(!v);
     css();
     if (zen) {
       hint("Zen mode: press Esc to bring everything back");
@@ -274,14 +274,14 @@
     h.className = "wc-hint";
     h.textContent = t;
     document.body.appendChild(h);
-    function _cbpbu1_5() {
+    function later() {
       h.classList.add("out");
-      function _cbpbu1_6() {
+      function later_2() {
         h.remove();
       }
-      setTimeout(_cbpbu1_6, 400);
+      setTimeout(later_2, 400);
     }
-    setTimeout(_cbpbu1_5, 2400);
+    setTimeout(later, 2400);
   }
   TABS = [["text", "Text"], ["page", "Page"], ["color", "Colors"], ["ui", "Interface"], ["focus", "Focus"], ["presets", "Presets"]];
   panel = null;
@@ -318,27 +318,27 @@
     i.min = min;
     i.max = max;
     i.step = step;
-    i.value = ((cfg[key] < min)) ? ((((def_ != null)) ? def_ : min)) : cfg[key];
-    function _cbpbu1_7() {
-      o.textContent = ((cfg[key] === DEF[key])) ? "auto" : fmt(cfg[key]);
+    i.value = (cfg[key] < min) ? (((def_ != null) ? def_ : min)) : cfg[key];
+    function fn() {
+      o.textContent = (cfg[key] === DEF[key]) ? "auto" : fmt(cfg[key]);
     }
-    show = _cbpbu1_7;
-    function _cbpbu1_8() {
+    show = fn;
+    function fn_2() {
       cfg[key] = Number(i.value);
       show();
       css();
       save();
     }
-    i.oninput = _cbpbu1_8;
+    i.oninput = fn_2;
     o.title = "Click to reset";
-    function _cbpbu1_9() {
+    function fn_3() {
       cfg[key] = DEF[key];
-      i.value = ((DEF[key] < min)) ? ((((def_ != null)) ? def_ : min)) : DEF[key];
+      i.value = (DEF[key] < min) ? (((def_ != null) ? def_ : min)) : DEF[key];
       show();
       css();
       save();
     }
-    o.onclick = _cbpbu1_9;
+    o.onclick = fn_3;
     show();
     w.append(i, o);
     return w;
@@ -346,23 +346,23 @@
   function select(key, map) {
     let s;
     s = el("select", "wc-sel");
-    function _cbpbu1_10(v) {
+    function each_v(v) {
       let o;
       o = el("option");
       o.value = v;
-      o.textContent = ((((((typeof map[v])) === "string")) && ((!GRADS[v])))) ? map[v] : ((((v === "none")) ? "None" : ((v[0].toUpperCase() + v.slice(1)))));
+      o.textContent = (((typeof map[v]) === "string") && (!GRADS[v])) ? map[v] : (((v === "none") ? "None" : (v[0].toUpperCase() + v.slice(1))));
       if (v === cfg[key]) {
         o.selected = true;
       }
       s.appendChild(o);
     }
-    Object.keys(map).forEach(_cbpbu1_10);
-    function _cbpbu1_11() {
+    Object.keys(map).forEach(each_v);
+    function fn_4() {
       cfg[key] = s.value;
       css();
       save();
     }
-    s.onchange = _cbpbu1_11;
+    s.onchange = fn_4;
     return s;
   }
   function colour(key) {
@@ -374,20 +374,20 @@
     i.value = c(cfg[key]) || "#888888";
     b.type = "button";
     b.title = "Back to automatic";
-    function _cbpbu1_12() {
+    function fn_5() {
       cfg[key] = i.value;
       w.classList.add("set");
       css();
       save();
     }
-    i.oninput = _cbpbu1_12;
-    function _cbpbu1_13() {
+    i.oninput = fn_5;
+    function fn_6() {
       cfg[key] = "";
       w.classList.remove("set");
       css();
       save();
     }
-    b.onclick = _cbpbu1_13;
+    b.onclick = fn_6;
     if (c(cfg[key])) {
       w.classList.add("set");
     }
@@ -399,142 +399,142 @@
     l = el("label", "wc-sw");
     i = el("input");
     i.type = "checkbox";
-    i.checked = !((!cfg[key]));
-    function _cbpbu1_14() {
+    i.checked = !(!cfg[key]);
+    function fn_7() {
       cfg[key] = i.checked;
       css();
       save();
     }
-    i.onchange = _cbpbu1_14;
+    i.onchange = fn_7;
     l.append(i, el("span"));
     return l;
   }
   function seg(key, opts) {
     let w;
     w = el("div", "wc-seg");
-    function _cbpbu1_15(v) {
+    function each_v_2(v) {
       let b;
-      b = el("button", (((cfg[key] === v)) ? "on" : ""), opts[v]);
+      b = el("button", ((cfg[key] === v) ? "on" : ""), opts[v]);
       b.type = "button";
-      function _cbpbu1_16() {
+      function fn_8() {
         cfg[key] = v;
-        function _cbpbu1_17(x) {
+        function call_fn_x(x) {
           x.classList.remove("on");
         }
-        [].forEach.call(w.children, _cbpbu1_17);
+        [].forEach.call(w.children, call_fn_x);
         b.classList.add("on");
         css();
         save();
       }
-      b.onclick = _cbpbu1_16;
+      b.onclick = fn_8;
       w.appendChild(b);
     }
-    Object.keys(opts).forEach(_cbpbu1_15);
+    Object.keys(opts).forEach(each_v_2);
     return w;
   }
   fontsHeading = FONTS;
-  function _cbpbu1_18(p) {
-    function _cbpbu1_19(v) {
-      return ((14 + v)) + " px";
+  function fn_p(p) {
+    function range_fn_v(v) {
+      return (14 + v) + " px";
     }
-    function _cbpbu1_20(v) {
+    function range_fn_v_2(v) {
       return ((v / 10)).toFixed(1);
     }
-    function _cbpbu1_21(v) {
+    function range_fn_v_3(v) {
       return ((v / 100)).toFixed(2) + " em";
     }
-    function _cbpbu1_22(v) {
+    function range_fn_v_4(v) {
       return ((v / 10)).toFixed(1) + " em";
     }
-    function _cbpbu1_23(v) {
+    function range_fn_v_5(v) {
       return ((v / 10)).toFixed(1) + " em";
     }
-    function _cbpbu1_24(v) {
+    function range_fn_v_6(v) {
       return v + " chars";
     }
-    function _cbpbu1_25(v) {
+    function range_fn_v_7(v) {
       return String(v);
     }
-    p.append(row("Font", select("font", FONTS)), row("Text size", range("size", (-4), 14, 1, _cbpbu1_19)), row("Line height", range("lh", 10, 30, 1, _cbpbu1_20, 16)), row("Letter spacing", range("ls", (-5), 20, 1, _cbpbu1_21, 0)), row("Space after paragraphs", range("para", 0, 30, 1, _cbpbu1_22, 6)), row("First line indent", range("indent", 0, 40, 1, _cbpbu1_23)), row("Justify text", toggle("justify")), row("Hyphenate words", toggle("hyphens")), row("Reading width", range("width", 30, 120, 1, _cbpbu1_24, 70), "Only for the plain (no pages) view"), row("Spell check underlines", toggle("spell")), el("div", "wc-h", "Headings"), row("Heading font", select("hfont", fontsHeading)), row("Heading weight", range("hweight", 300, 900, 100, _cbpbu1_25, 700)), row("Heading color", colour("hcolor")));
+    p.append(row("Font", select("font", FONTS)), row("Text size", range("size", (-4), 14, 1, range_fn_v)), row("Line height", range("lh", 10, 30, 1, range_fn_v_2, 16)), row("Letter spacing", range("ls", (-5), 20, 1, range_fn_v_3, 0)), row("Space after paragraphs", range("para", 0, 30, 1, range_fn_v_4, 6)), row("First line indent", range("indent", 0, 40, 1, range_fn_v_5)), row("Justify text", toggle("justify")), row("Hyphenate words", toggle("hyphens")), row("Reading width", range("width", 30, 120, 1, range_fn_v_6, 70), "Only for the plain (no pages) view"), row("Spell check underlines", toggle("spell")), el("div", "wc-h", "Headings"), row("Heading font", select("hfont", fontsHeading)), row("Heading weight", range("hweight", 300, 900, 100, range_fn_v_7, 700)), row("Heading color", colour("hcolor")));
   }
-  function _cbpbu1_26(p) {
-    function _cbpbu1_27(v) {
+  function fn_p_2(p) {
+    function range_fn_v_8(v) {
       return v + " px";
     }
-    function _cbpbu1_28(v) {
+    function range_fn_v_9(v) {
       return v + " px";
     }
-    p.append(row("Paper color", colour("paper")), row("Page shadow", seg("shadow", {none: "None", soft: "Soft", default: "Normal", strong: "Deep"})), row("Page corners", range("pradius", 0, 28, 1, _cbpbu1_27, 0)), row("Page outline", toggle("pborder")), row("Padding (plain view)", range("pagepad", 0, 120, 4, _cbpbu1_28)), row("Page slide-in animation", toggle("pagein")), el("div", "wc-h", "Desk behind the page"), row("Desk color", colour("desk")), row("Pattern", select("pattern", PATTERNS)), row("Gradient", select("grad", GRADS)));
+    p.append(row("Paper color", colour("paper")), row("Page shadow", seg("shadow", {none: "None", soft: "Soft", default: "Normal", strong: "Deep"})), row("Page corners", range("pradius", 0, 28, 1, range_fn_v_8, 0)), row("Page outline", toggle("pborder")), row("Padding (plain view)", range("pagepad", 0, 120, 4, range_fn_v_9)), row("Page slide-in animation", toggle("pagein")), el("div", "wc-h", "Desk behind the page"), row("Desk color", colour("desk")), row("Pattern", select("pattern", PATTERNS)), row("Gradient", select("grad", GRADS)));
   }
-  function _cbpbu1_29(p) {
+  function fn_p_3(p) {
     p.append(row("Text color", colour("ink")), row("Bold text color", colour("bold")), row("Link color", colour("link")), row("Highlighter color", colour("mark")), row("Cursor color", colour("caret")), row("Selection color", colour("sel")), el("div", "wc-h", "Interface"), row("Accent color", colour("accent")));
   }
-  function _cbpbu1_30(p) {
-    function _cbpbu1_31(v) {
+  function fn_p_4(p) {
+    function range_fn_v_10(v) {
       return v + "%";
     }
-    function _cbpbu1_32(v) {
+    function range_fn_v_11(v) {
       return v + " px";
     }
-    function _cbpbu1_33(v) {
+    function range_fn_v_12(v) {
       return v + "%";
     }
-    function _cbpbu1_34(v) {
+    function range_fn_v_13(v) {
       return v + "%";
     }
-    function _cbpbu1_35(v) {
+    function range_fn_v_14(v) {
       return v + "%";
     }
-    function _cbpbu1_36(v) {
+    function range_fn_v_15(v) {
       return v + "%";
     }
-    function _cbpbu1_37(v) {
+    function range_fn_v_16(v) {
       return v + " px";
     }
-    p.append(row("Interface size", range("uiscale", 75, 140, 5, _cbpbu1_31)), row("Corner roundness", range("uiradius", 0, 36, 1, _cbpbu1_32, 14)), el("div", "wc-h", "Frosted glass and see-through panels"), row("Frosted glass", toggle("frost"), "A soft inner glow in the color of each panel outline, a blur behind the panels and a gentle glow on the desk"), row("Toolbar solidity", range("uiopacity", 30, 100, 5, _cbpbu1_33), "100% is solid, lower lets the page show through"), row("Side pane solidity", range("trSide", 20, 100, 5, _cbpbu1_34)), row("Status chips solidity", range("trFoot", 20, 100, 5, _cbpbu1_35)), row("Menus and windows solidity", range("trMenu", 40, 100, 5, _cbpbu1_36)), row("Blur behind panels", range("uiblur", 0, 40, 1, _cbpbu1_37, 14)), el("div", "wc-h", "Interface"), row("Interface font", select("uifont", FONTS)), row("Toolbar spacing", seg("density", {compact: "Tight", default: "Normal", roomy: "Roomy"})), row("Group names in the toolbar", toggle("labels")), row("Status chips", toggle("chips")), row("Side pane", toggle("sidebar")), row("Scrollbars", toggle("scroll")), row("Animations", toggle("motion")));
+    p.append(row("Interface size", range("uiscale", 75, 140, 5, range_fn_v_10)), row("Corner roundness", range("uiradius", 0, 36, 1, range_fn_v_11, 14)), el("div", "wc-h", "Frosted glass and see-through panels"), row("Frosted glass", toggle("frost"), "A soft inner glow in the color of each panel outline, a blur behind the panels and a gentle glow on the desk"), row("Toolbar solidity", range("uiopacity", 30, 100, 5, range_fn_v_12), "100% is solid, lower lets the page show through"), row("Side pane solidity", range("trSide", 20, 100, 5, range_fn_v_13)), row("Status chips solidity", range("trFoot", 20, 100, 5, range_fn_v_14)), row("Menus and windows solidity", range("trMenu", 40, 100, 5, range_fn_v_15)), row("Blur behind panels", range("uiblur", 0, 40, 1, range_fn_v_16, 14)), el("div", "wc-h", "Interface"), row("Interface font", select("uifont", FONTS)), row("Toolbar spacing", seg("density", {compact: "Tight", default: "Normal", roomy: "Roomy"})), row("Group names in the toolbar", toggle("labels")), row("Status chips", toggle("chips")), row("Side pane", toggle("sidebar")), row("Scrollbars", toggle("scroll")), row("Animations", toggle("motion")));
   }
-  function _cbpbu1_38(p) {
+  function fn_p_5(p) {
     let z, t;
     z = el("button", "wc-big", "Start Zen mode");
     z.type = "button";
-    function _cbpbu1_39() {
+    function fn_9() {
       setZen(true);
     }
-    z.onclick = _cbpbu1_39;
+    z.onclick = fn_9;
     p.append(el("p", "wc-note", "Zen mode hides the toolbar, side pane and chips so only your writing is left. Press Esc to bring them back. Shortcut: Ctrl+Shift+Z."), z);
     t = el("button", "wc-big alt", "Typewriter column");
     t.type = "button";
     t.title = "Narrow centered column, big serif text, no side pane";
-    function _cbpbu1_40() {
+    function fn_10() {
       apply(PRESETS.typewriter);
       render();
     }
-    t.onclick = _cbpbu1_40;
+    t.onclick = fn_10;
     p.append(t, el("p", "wc-note", "The Typewriter column is a ready-made preset. More on the Presets tab!"));
   }
-  function _cbpbu1_41(p) {
+  function fn_p_6(p) {
     let g, ex, imp, rs;
     g = el("div", "wc-presets");
-    function _cbpbu1_42(n) {
+    function each_n(n) {
       let b;
-      b = el("button", "wc-preset", ((((((("<b>" + PRESETS[n].name)) + "</b><span>")) + PRESETS[n].about)) + "</span>"));
+      b = el("button", "wc-preset", (((("<b>" + PRESETS[n].name) + "</b><span>") + PRESETS[n].about) + "</span>"));
       b.type = "button";
-      function _cbpbu1_43() {
+      function fn_11() {
         apply(PRESETS[n]);
         render();
         hint((PRESETS[n].name + " applied"));
       }
-      b.onclick = _cbpbu1_43;
+      b.onclick = fn_11;
       g.appendChild(b);
     }
-    Object.keys(PRESETS).forEach(_cbpbu1_42);
+    Object.keys(PRESETS).forEach(each_n);
     p.appendChild(g);
     ex = el("textarea", "wc-json");
     ex.placeholder = "Settings code: copy it to share, or paste one here and press Import";
     ex.value = JSON.stringify(diff());
     imp = el("button", "wc-big alt", "Import");
     imp.type = "button";
-    function _cbpbu1_44() {
+    function fn_12() {
       try {
         var o = clean(JSON.parse((ex.value || "{}")));
         cfg = Object.assign({}, DEF, o);
@@ -549,20 +549,20 @@
         }
       }
     }
-    imp.onclick = _cbpbu1_44;
+    imp.onclick = fn_12;
     rs = el("button", "wc-big dng", "Reset everything");
     rs.type = "button";
-    function _cbpbu1_45() {
+    function fn_13() {
       cfg = Object.assign({}, DEF);
       css();
       save();
       render();
       hint("Back to the defaults");
     }
-    rs.onclick = _cbpbu1_45;
+    rs.onclick = fn_13;
     p.append(ex, imp, rs);
   }
-  BUILD = {text: _cbpbu1_18, page: _cbpbu1_26, color: _cbpbu1_29, ui: _cbpbu1_30, focus: _cbpbu1_38, presets: _cbpbu1_41};
+  BUILD = {text: fn_p, page: fn_p_2, color: fn_p_3, ui: fn_p_4, focus: fn_p_5, presets: fn_p_6};
   PRESETS = {manuscript: {name: "Manuscript", about: "Serif, indented, justified", v: {font: "Georgia, \"Times New Roman\", serif", size: 2, lh: 18, indent: 15, justify: true, hyphens: true, para: 0, paper: "#fbf7ee", ink: "#2a2118"}}, midnight: {name: "Midnight focus", about: "Dark page, blue accent", v: {paper: "#161a26", ink: "#d9deef", desk: "#0d1018", hcolor: "#9db4ff", link: "#8aa4ff", caret: "#8aa4ff", sel: "#3a4b8f", accent: "#8aa4ff", shadow: "strong"}}, typewriter: {name: "Typewriter", about: "Mono, narrow column, calm", v: {font: "\"Courier New\", Courier, monospace", size: 3, lh: 19, width: 62, pattern: "none", sidebar: false, chips: false, paper: "#f4efe3", ink: "#2b2b2b", caret: "#c0392b", shadow: "none"}}, softpaper: {name: "Soft paper", about: "Warm and gentle", v: {paper: "#fffaf0", ink: "#3d352b", desk: "#efe6d4", pattern: "dots", pradius: 10, shadow: "soft", accent: "#b9824a", hcolor: "#8a5a2c"}}, contrast: {name: "High contrast", about: "Big, black on white", v: {size: 5, lh: 18, ink: "#000000", paper: "#ffffff", desk: "#d8d8d8", link: "#0033cc", hweight: 900, shadow: "none", pborder: true, uiscale: 115}}, bigcalm: {name: "Big and calm", about: "Large text, no clutter", v: {size: 6, lh: 20, para: 10, width: 60, chips: false, sidebar: false, labels: false, motion: false}}, sunset: {name: "Sunset desk", about: "Gradient desk, rounded", v: {grad: "sunset", pradius: 14, shadow: "strong", uiradius: 24, uiopacity: 70, uiblur: 24, accent: "#ff8a5c"}}, frosted: {name: "Frosted glass", about: "See-through panels with a glowing edge", v: {frost: true, uiopacity: 60, trSide: 55, trFoot: 55, trMenu: 75, uiblur: 18, uiradius: 22, grad: "aurora"}}, graph: {name: "Graph paper", about: "Squared desk, tidy UI", v: {pattern: "paper", desk: "#f3f7fb", paper: "#ffffff", shadow: "soft", accent: "#3a86c8", uiradius: 8, density: "compact"}}};
   function apply(p) {
     cfg = Object.assign({}, DEF, clean(p.v));
@@ -576,10 +576,10 @@
     }
     body = panel.querySelector(".wc-body");
     body.innerHTML = "";
-    function _cbpbu1_46(t) {
+    function call_fn_t(t) {
       t.classList.toggle("on", (t.dataset.t === tabNow));
     }
-    [].forEach.call(panel.querySelectorAll(".wc-tab"), _cbpbu1_46);
+    [].forEach.call(panel.querySelectorAll(".wc-tab"), call_fn_t);
     BUILD[tabNow](body);
   }
   function openPanel() {
@@ -598,19 +598,19 @@
     x.onclick = closePanel;
     head.appendChild(x);
     tabs = el("div", "wc-tabs");
-    function _cbpbu1_47(t) {
+    function each_t(t) {
       let b;
       b = el("button", "wc-tab", t[1]);
       b.type = "button";
       b.dataset.t = t[0];
-      function _cbpbu1_48() {
+      function fn_14() {
         tabNow = t[0];
         render();
       }
-      b.onclick = _cbpbu1_48;
+      b.onclick = fn_14;
       tabs.appendChild(b);
     }
-    TABS.forEach(_cbpbu1_47);
+    TABS.forEach(each_t);
     panel.append(head, tabs, el("div", "wc-body"));
     document.body.appendChild(panel);
     render();
@@ -626,10 +626,10 @@
     p = panel;
     panel = null;
     p.classList.add("out");
-    function _cbpbu1_49() {
+    function later_3() {
       p.remove();
     }
-    setTimeout(_cbpbu1_49, 200);
+    setTimeout(later_3, 200);
     if (btn) {
       btn.classList.remove("on");
     }
@@ -640,55 +640,55 @@
     btn.type = "button";
     btn.title = "Customize Writeout (Ctrl+Shift+,)";
     btn.setAttribute("aria-label", "Customize Writeout");
-    function _cbpbu1_50() {
+    function fn_15() {
       panel ? closePanel() : openPanel();
     }
-    btn.onclick = _cbpbu1_50;
+    btn.onclick = fn_15;
     document.body.appendChild(btn);
   }
-  function _cbpbu1_51(e) {
-    if (((e.key === "Escape")) && zen) {
+  function on_keydown(e) {
+    if ((e.key === "Escape") && zen) {
       e.stopPropagation();
       setZen(false);
       return;
     }
-    if (((((e.key === "Escape")) && panel)) && ((!/^(INPUT|TEXTAREA|SELECT)$/.test((((document.activeElement || {})).tagName || ""))))) {
+    if (((e.key === "Escape") && panel) && (!/^(INPUT|TEXTAREA|SELECT)$/.test((((document.activeElement || {})).tagName || "")))) {
       closePanel();
       return;
     }
-    if (((((e.ctrlKey || e.metaKey)) && e.shiftKey)) && ((((((e.key === ",")) || ((e.key === "<")))) || ((e.code === "Comma"))))) {
+    if ((((e.ctrlKey || e.metaKey)) && e.shiftKey) && ((((e.key === ",") || (e.key === "<")) || (e.code === "Comma")))) {
       e.preventDefault();
       panel ? closePanel() : openPanel();
     }
-    if (((((((e.ctrlKey || e.metaKey)) && e.shiftKey)) && ((e.code === "KeyZ")))) && ((!e.altKey))) {
+    if (((((e.ctrlKey || e.metaKey)) && e.shiftKey) && (e.code === "KeyZ")) && (!e.altKey)) {
       e.preventDefault();
       setZen((!zen));
     }
   }
-  document.addEventListener("keydown", _cbpbu1_51, true);
+  document.addEventListener("keydown", on_keydown, true);
   function boot() {
     let last;
     makeButton();
     css();
     setTimeout(css, 1500);
     last = document.body.className;
-    function _cbpbu1_52() {
+    function fn_16() {
       if (document.body.className !== last) {
         last = document.body.className;
-        if (((((cfg.frost || ((cfg.trSide < 100)))) || ((cfg.trFoot < 100)))) || ((cfg.trMenu < 100))) {
+        if (((cfg.frost || (cfg.trSide < 100)) || (cfg.trFoot < 100)) || (cfg.trMenu < 100)) {
           setTimeout(css, 60);
         }
       }
     }
-    new MutationObserver(_cbpbu1_52).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+    new MutationObserver(fn_16).observe(document.body, {attributes: true, attributeFilter: ["class"]});
   }
   if (document.body) {
     boot();
   } else {
     document.addEventListener("DOMContentLoaded", boot);
   }
-  function _cbpbu1_53() {
+  function fn_17() {
     return Object.assign({}, cfg);
   }
-  window.WriteoutCustom = {open: openPanel, close: closePanel, zen: setZen, get: _cbpbu1_53};
+  window.WriteoutCustom = {open: openPanel, close: closePanel, zen: setZen, get: fn_17};
 })();

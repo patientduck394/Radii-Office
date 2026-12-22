@@ -11,14 +11,14 @@ def jsCubicLen(x0, y0, c1x, c1y, c2x, c2y, x1, y1):
     cfor let i = 1; i <= n; i += 1:
         const t = i / n
         const u = 1.0 - t
-        const x = ((((u ** 3) * x0) + (((3 * (u ** 2)) * t) * c1x)) + (((3 * u) * (t ** 2)) * c2x)) + ((t ** 3) * x1)
-        const y = ((((u ** 3) * y0) + (((3 * (u ** 2)) * t) * c1y)) + (((3 * u) * (t ** 2)) * c2y)) + ((t ** 3) * y1)
+        const x = u ** 3 * x0 + 3 * u ** 2 * t * c1x + 3 * u * t ** 2 * c2x + t ** 3 * x1
+        const y = u ** 3 * y0 + 3 * u ** 2 * t * c1y + 3 * u * t ** 2 * c2y + t ** 3 * y1
         total += Math.hypot(x - px, y - py)
         px = x
         py = y
     return total
 api = {"cubicLen": jsCubicLen, "engine": "js-fallback", "ready": Promise.resolve(False)}
-if ((typeof(fetch)) != "undefined") and ((typeof(WebAssembly)) != "undefined"):
+if typeof(fetch) != "undefined" and typeof(WebAssembly) != "undefined":
     js(r"""api.ready = fetch("bezmath.wasm")
             .then((res) => {
                 if (!res.ok) throw new Error("http " + res.status);

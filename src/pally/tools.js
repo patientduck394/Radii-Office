@@ -5,13 +5,13 @@
   P = window.Palette;
   X = window.PallyPro;
   PLg = window.PL;
-  if (((!P)) || ((!X))) {
+  if ((!P) || (!X)) {
     return;
   }
-  function _cbv232_1(id) {
+  function fn_id(id) {
     return document.getElementById(id);
   }
-  $ = _cbv232_1;
+  $ = fn_id;
   el = X.el;
   uid = X.uid;
   function pg() {
@@ -22,18 +22,18 @@
   function sels() {
     let ids;
     ids = P.sel();
-    function _cbv232_2(e) {
+    function keep_e(e) {
       return ids.indexOf(e.id) >= 0;
     }
-    return pg().els.filter(_cbv232_2);
+    return pg().els.filter(keep_e);
   }
-  if (window.PHV_ALL && ((!window.PHV_ALL.squircle))) {
+  if (window.PHV_ALL && (!window.PHV_ALL.squircle)) {
     window.PHV_ALL.squircle = "<path d=\"M12 3.5c6.2 0 8.5 2.3 8.5 8.5s-2.3 8.5-8.5 8.5S3.5 18.2 3.5 12 5.8 3.5 12 3.5z\"/>";
   }
   function V(n) {
     let p;
     p = window.PHV_ALL && window.PHV_ALL[n];
-    return (("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + ((p || "")))) + "</svg>";
+    return ("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + ((p || ""))) + "</svg>";
   }
   function apply(o) {
     P.setProps(o);
@@ -49,39 +49,39 @@
     return JSON.parse(JSON.stringify(e));
   }
   function range(label, key, v, min, max, step, unit) {
-    return (((((((((((((((((((((((((((("<label>" + label)) + "<input type=\"range\" data-r=\"")) + key)) + "\" min=\"")) + min)) + "\" max=\"")) + max)) + "\" step=\"")) + ((step || 1)))) + "\" value=\"")) + v)) + "\"><b>")) + v)) + ((unit || "")))) + "</b></label>";
+    return (((((((((((((("<label>" + label) + "<input type=\"range\" data-r=\"") + key) + "\" min=\"") + min) + "\" max=\"") + max) + "\" step=\"") + ((step || 1))) + "\" value=\"") + v) + "\"><b>") + v) + ((unit || ""))) + "</b></label>";
   }
   function bindRanges(p, fn, commit) {
-    function _cbv232_3(r) {
-      function _cbv232_4() {
+    function each_r(r) {
+      function fn_2() {
         r.nextSibling.textContent = r.value + ((r.dataset.u || ""));
         fn(r.dataset.r, (+r.value));
       }
-      r.oninput = _cbv232_4;
-      function _cbv232_5() {
+      r.oninput = fn_2;
+      function fn_3() {
         if (commit) {
           commit();
         }
       }
-      r.onchange = _cbv232_5;
+      r.onchange = fn_3;
     }
-    p.querySelectorAll("input[data-r]").forEach(_cbv232_3);
+    p.querySelectorAll("input[data-r]").forEach(each_r);
   }
   current = "select";
   function mark(name) {
-    function _cbv232_6() {
+    function later() {
       let r;
       r = $("rail");
       if (r) {
         moveRailInd();
       }
     }
-    setTimeout(_cbv232_6, 0);
-    current = ((name || ((window.PallyDraw && PallyDraw.mode())))) || ((((((window.PallyPen && PallyPen.isOn)) && PallyPen.isOn())) ? "pen" : "select"));
-    function _cbv232_7(b) {
+    setTimeout(later, 0);
+    current = (name || (window.PallyDraw && PallyDraw.mode())) || ((((window.PallyPen && PallyPen.isOn) && PallyPen.isOn()) ? "pen" : "select"));
+    function call_fn_b(b) {
       b.classList.toggle("on", (b.dataset.tool === current));
     }
-    [].forEach.call(document.querySelectorAll("#rail [data-tool]"), _cbv232_7);
+    [].forEach.call(document.querySelectorAll("#rail [data-tool]"), call_fn_b);
   }
   function set(name) {
     if (window.PallyPen && PallyPen.isOn()) {
@@ -90,7 +90,7 @@
     if (window.PallyDraw) {
       PallyDraw.stop();
     }
-    if (window.PallyNode && ((name !== "node"))) {
+    if (window.PallyNode && (name !== "node")) {
       PallyNode.stop();
     }
     if (name === "node") {
@@ -99,15 +99,15 @@
       }
     } else if (name === "pen") {
       PallyPen.start();
-    } else if (((name !== "select")) && window.PallyDraw) {
+    } else if ((name !== "select") && window.PallyDraw) {
       PallyDraw.start(name);
     }
-    mark((((name === "eyedrop")) ? null : ((((name === "select")) ? "select" : name))));
+    mark(((name === "eyedrop") ? null : (((name === "select") ? "select" : name))));
   }
-  function _cbv232_8(e) {
+  function on_keydown(e) {
     let t, k, m;
     t = e.target;
-    if (((((((t && ((/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)))) || e.ctrlKey)) || e.metaKey)) || e.altKey) {
+    if ((((t && ((/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable))) || e.ctrlKey) || e.metaKey) || e.altKey) {
       return;
     }
     k = e.key.toLowerCase();
@@ -123,81 +123,81 @@
       set(m);
     }
   }
-  document.addEventListener("keydown", _cbv232_8);
+  document.addEventListener("keydown", on_keydown);
   PRESETS = [["Soft shadow", [["drop", {y: 10, b: 28, o: 0.35}]]], ["Hard shadow", [["drop", {x: 8, y: 8, b: 0, o: 0.55}]]], ["Lifted", [["drop", {y: 18, b: 34, o: 0.3}], ["inner", {y: 2, b: 3, c: "#ffffff", o: 0.5}]]], ["Sticker", [["outline", {w: 8, c: "#ffffff"}], ["drop", {y: 6, b: 12, o: 0.35}]]], ["Emboss", [["bevel", {d: 5, b: 5}]]], ["Glass", [["iglow", {b: 18, c: "#ffffff", o: 0.6}], ["inner", {y: 3, b: 4, c: "#ffffff", o: 0.5}], ["drop", {y: 8, b: 20, o: 0.25}]]], ["Neon", [["oglow", {b: 20, i: 2, c: "#ff8a1f", o: 0.9}], ["outline", {w: 2, c: "#ffd199"}]]], ["Pressed", [["inner", {y: 5, b: 9, o: 0.5}]]], ["Long shadow", [["lshadow", {a: 45, l: 90, o: 0.28}]]], ["3D block", [["extrude", {a: 50, l: 24, c: "#334155"}]]], ["Gloss", [["shine", {}], ["iglow", {b: 10, c: "#ffffff", o: 0.35}]]], ["Glitch", [["glitch", {}]]], ["Retro print", [["duotone", {}], ["grain", {amt: 0.35}]]], ["Pixel art", [["pixel", {s: 10}]]], ["Mirror floor", [["reflect", {}]]], ["Speed", [["motion", {a: 0, l: 56}]]]];
   function fxRows(f) {
     let C, Rg, O;
-    function _cbv232_9(key, label) {
-      return (((((((((("<label>" + label)) + "<input type=\"color\" data-c=\"")) + key)) + "\" value=\"")) + f[key])) + "\"></label>";
+    function fn_key(key, label) {
+      return ((((("<label>" + label) + "<input type=\"color\" data-c=\"") + key) + "\" value=\"") + f[key]) + "\"></label>";
     }
-    C = _cbv232_9;
-    function _cbv232_10(key, label, min, max, step, unit) {
-      return (((((((((((((((((((((((((((("<label>" + label)) + "<input type=\"range\" data-r=\"")) + key)) + "\" min=\"")) + min)) + "\" max=\"")) + max)) + "\" step=\"")) + ((step || 1)))) + "\" value=\"")) + ((((f[key] == null)) ? 0 : f[key])))) + "\"><b>")) + ((((f[key] == null)) ? 0 : f[key])))) + ((unit || "")))) + "</b></label>";
+    C = fn_key;
+    function fn_key_2(key, label, min, max, step, unit) {
+      return (((((((((((((("<label>" + label) + "<input type=\"range\" data-r=\"") + key) + "\" min=\"") + min) + "\" max=\"") + max) + "\" step=\"") + ((step || 1))) + "\" value=\"") + (((f[key] == null) ? 0 : f[key]))) + "\"><b>") + (((f[key] == null) ? 0 : f[key]))) + ((unit || ""))) + "</b></label>";
     }
-    Rg = _cbv232_10;
-    function _cbv232_11() {
+    Rg = fn_key_2;
+    function fn_4() {
       return Rg("o", "Opacity", 0, 1, 0.01);
     }
-    O = _cbv232_11;
+    O = fn_4;
     if (f.k === "drop") {
-      return ((((((((Rg("x", "X", (-80), 80) + Rg("y", "Y", (-80), 80))) + Rg("b", "Blur", 0, 100))) + Rg("s", "Spread", 0, 40))) + C("c", "Color"))) + O();
+      return ((((Rg("x", "X", (-80), 80) + Rg("y", "Y", (-80), 80)) + Rg("b", "Blur", 0, 100)) + Rg("s", "Spread", 0, 40)) + C("c", "Color")) + O();
     }
     if (f.k === "inner") {
-      return ((((((Rg("x", "X", (-60), 60) + Rg("y", "Y", (-60), 60))) + Rg("b", "Blur", 0, 80))) + C("c", "Color"))) + O();
+      return (((Rg("x", "X", (-60), 60) + Rg("y", "Y", (-60), 60)) + Rg("b", "Blur", 0, 80)) + C("c", "Color")) + O();
     }
     if (f.k === "oglow") {
-      return ((((Rg("b", "Size", 1, 100) + Rg("i", "Strength", 1, 4))) + C("c", "Color"))) + O();
+      return ((Rg("b", "Size", 1, 100) + Rg("i", "Strength", 1, 4)) + C("c", "Color")) + O();
     }
     if (f.k === "iglow") {
-      return ((Rg("b", "Size", 1, 80) + C("c", "Color"))) + O();
+      return (Rg("b", "Size", 1, 80) + C("c", "Color")) + O();
     }
     if (f.k === "outline") {
-      return ((Rg("w", "Width", 1, 40) + C("c", "Color"))) + O();
+      return (Rg("w", "Width", 1, 40) + C("c", "Color")) + O();
     }
     if (f.k === "overlay") {
       return C("c", "Color") + O();
     }
     if (f.k === "bevel") {
-      return ((((((Rg("d", "Depth", 1, 30) + Rg("b", "Soften", 0, 30))) + C("hi", "Light"))) + C("sh", "Dark"))) + O();
+      return (((Rg("d", "Depth", 1, 30) + Rg("b", "Soften", 0, 30)) + C("hi", "Light")) + C("sh", "Dark")) + O();
     }
     if (f.k === "blur") {
       return Rg("r", "Radius", 1, 60);
     }
     if (f.k === "lshadow") {
-      return ((((Rg("a", "Angle", 0, 360, 1, "°") + Rg("l", "Length", 4, 200))) + C("c", "Color"))) + O();
+      return ((Rg("a", "Angle", 0, 360, 1, "°") + Rg("l", "Length", 4, 200)) + C("c", "Color")) + O();
     }
     if (f.k === "extrude") {
-      return ((((Rg("a", "Angle", 0, 360, 1, "°") + Rg("l", "Depth", 2, 80))) + C("c", "Color"))) + O();
+      return ((Rg("a", "Angle", 0, 360, 1, "°") + Rg("l", "Depth", 2, 80)) + C("c", "Color")) + O();
     }
     if (f.k === "istroke") {
-      return ((Rg("w", "Width", 1, 40) + C("c", "Color"))) + O();
+      return (Rg("w", "Width", 1, 40) + C("c", "Color")) + O();
     }
     if (f.k === "glitch") {
-      return ((((Rg("d", "Split", 1, 40) + C("c", "Color 1"))) + C("c2", "Color 2"))) + O();
+      return ((Rg("d", "Split", 1, 40) + C("c", "Color 1")) + C("c2", "Color 2")) + O();
     }
     if (f.k === "motion") {
-      return ((Rg("a", "Angle", 0, 360, 1, "°") + Rg("l", "Length", 2, 120))) + O();
+      return (Rg("a", "Angle", 0, 360, 1, "°") + Rg("l", "Length", 2, 120)) + O();
     }
     if (f.k === "reflect") {
-      return ((Rg("g", "Gap", 0, 40) + Rg("h", "Height", 10, 100, 1, "%"))) + O();
+      return (Rg("g", "Gap", 0, 40) + Rg("h", "Height", 10, 100, 1, "%")) + O();
     }
     if (f.k === "shine") {
-      return ((((((Rg("a", "Angle", 0, 360, 1, "°") + Rg("w", "Width", 5, 100, 1, "%"))) + Rg("p", "Position", 0, 100, 1, "%"))) + C("c", "Color"))) + O();
+      return (((Rg("a", "Angle", 0, 360, 1, "°") + Rg("w", "Width", 5, 100, 1, "%")) + Rg("p", "Position", 0, 100, 1, "%")) + C("c", "Color")) + O();
     }
     if (f.k === "pattern") {
-      return ((((((Rg("t", "Pattern (1 lines, 2 dots, 3 grid)", 1, 3) + Rg("s", "Size", 3, 60))) + Rg("a", "Angle", 0, 180, 1, "°"))) + C("c", "Color"))) + O();
+      return (((Rg("t", "Pattern (1 lines, 2 dots, 3 grid)", 1, 3) + Rg("s", "Size", 3, 60)) + Rg("a", "Angle", 0, 180, 1, "°")) + C("c", "Color")) + O();
     }
     if (f.k === "grain") {
-      return ((Rg("amt", "Amount", 0, 1, 0.01) + Rg("s", "Grain size", 1, 6, 0.5))) + C("c", "Dark color");
+      return (Rg("amt", "Amount", 0, 1, 0.01) + Rg("s", "Grain size", 1, 6, 0.5)) + C("c", "Dark color");
     }
     if (f.k === "pixel") {
       return Rg("s", "Pixel size", 2, 40);
     }
     if (f.k === "filter") {
-      return ((((((Rg("br", "Brightness", 0, 200, 1, "%") + Rg("ct", "Contrast", 0, 200, 1, "%"))) + Rg("sa", "Saturation", 0, 300, 1, "%"))) + Rg("hue", "Hue", 0, 360, 1, "°"))) + Rg("gray", "Gray", 0, 100, 1, "%");
+      return (((Rg("br", "Brightness", 0, 200, 1, "%") + Rg("ct", "Contrast", 0, 200, 1, "%")) + Rg("sa", "Saturation", 0, 300, 1, "%")) + Rg("hue", "Hue", 0, 360, 1, "°")) + Rg("gray", "Gray", 0, 100, 1, "%");
     }
     if (f.k === "duotone") {
-      return ((C("c", "Shadows") + C("c2", "Lights"))) + O();
+      return (C("c", "Shadows") + C("c2", "Lights")) + O();
     }
     return "";
   }
@@ -214,13 +214,13 @@
     win = el("div", "ls");
     back.appendChild(win);
     document.body.appendChild(back);
-    function _cbv232_12() {
+    function frame_2() {
       back.classList.add("in");
     }
-    requestAnimationFrame(_cbv232_12);
-    cur = ((((((typeof first)) === "string")) && PLg.FXKINDS[first])) ? first : "drop";
+    requestAnimationFrame(frame_2);
+    cur = (((typeof first) === "string") && PLg.FXKINDS[first]) ? first : "drop";
     function list() {
-      return ((sels()[0] && sels()[0].fxs)) || [];
+      return (sels()[0] && sels()[0].fxs) || [];
     }
     function find(k) {
       let ls;
@@ -233,24 +233,24 @@
       return null;
     }
     function save(ls, quiet) {
-      function _cbv232_13(f) {
+      function map_f(f) {
         return JSON.parse(JSON.stringify(f));
       }
-      P.setProps({fxs: (ls.length ? ls.map(_cbv232_13) : null), shadow: null}, (!((!quiet))));
+      P.setProps({fxs: (ls.length ? ls.map(map_f) : null), shadow: null}, (!(!quiet)));
     }
     function update(k, patch, quiet) {
       let ls, f;
-      function _cbv232_14(f) {
+      function map_f_2(f) {
         return Object.assign({}, f);
       }
-      ls = list().map(_cbv232_14);
+      ls = list().map(map_f_2);
       f = null;
-      function _cbv232_15(x) {
+      function each_x(x) {
         if (x.k === k) {
           f = x;
         }
       }
-      ls.forEach(_cbv232_15);
+      ls.forEach(each_x);
       if (!f) {
         f = PLg.fxNew(k);
         ls.push(f);
@@ -260,8 +260,8 @@
     }
     function row(label, key, f, min, max, step, unit) {
       let v, pct;
-      v = ((f[key] == null)) ? 0 : f[key];
-      pct = ((key === "o")) && ((max === 1));
+      v = (f[key] == null) ? 0 : f[key];
+      pct = (key === "o") && (max === 1);
       if (pct) {
         v = Math.round((v * 100));
         min = 0;
@@ -269,84 +269,84 @@
         step = 1;
         unit = "%";
       }
-      return (((((((((((((((((((((((((((((((((((((((((((((("<div class=\"lsr\"><span>" + label)) + "</span><input type=\"range\"")) + ((pct ? " data-pct" : "")))) + " data-r=\"")) + key)) + "\" min=\"")) + min)) + "\" max=\"")) + max)) + "\" step=\"")) + ((step || 1)))) + "\" value=\"")) + v)) + "\"><label class=\"lsn\"><input type=\"number\"")) + ((pct ? " data-pct" : "")))) + " data-n=\"")) + key)) + "\" step=\"")) + ((step || 1)))) + "\" value=\"")) + ((Math.round((v * 100)) / 100)))) + "\"><i>")) + ((unit || "")))) + "</i></label></div>";
+      return ((((((((((((((((((((((("<div class=\"lsr\"><span>" + label) + "</span><input type=\"range\"") + ((pct ? " data-pct" : ""))) + " data-r=\"") + key) + "\" min=\"") + min) + "\" max=\"") + max) + "\" step=\"") + ((step || 1))) + "\" value=\"") + v) + "\"><label class=\"lsn\"><input type=\"number\"") + ((pct ? " data-pct" : ""))) + " data-n=\"") + key) + "\" step=\"") + ((step || 1))) + "\" value=\"") + (Math.round((v * 100)) / 100)) + "\"><i>") + ((unit || ""))) + "</i></label></div>";
     }
     function colorRow(label, key, f) {
-      return (((((((((((((("<div class=\"lsr\"><span>" + label)) + "</span><label class=\"lsc\"><input type=\"color\" data-c=\"")) + key)) + "\" value=\"")) + f[key])) + "\"><i>")) + String(f[key]).toUpperCase())) + "</i></label></div>";
+      return ((((((("<div class=\"lsr\"><span>" + label) + "</span><label class=\"lsc\"><input type=\"color\" data-c=\"") + key) + "\" value=\"") + f[key]) + "\"><i>") + String(f[key]).toUpperCase()) + "</i></label></div>";
     }
     function angleRow(f) {
       let a, d;
-      a = Math.round((((Math.atan2(f.y, f.x) * 180)) / Math.PI));
+      a = Math.round(((Math.atan2(f.y, f.x) * 180) / Math.PI));
       d = Math.round(Math.hypot(f.x, f.y));
-      return (((((((((((((((("<div class=\"lsr\"><span>Angle</span><div class=\"dial\" data-dial style=\"--a:" + a)) + "deg\"><i></i></div><label class=\"lsn\"><input type=\"number\" data-ang value=\"")) + a)) + "\"><i>°</i></label></div>")) + "<div class=\"lsr\"><span>Distance</span><input type=\"range\" data-dist min=\"0\" max=\"120\" value=\"")) + d)) + "\"><label class=\"lsn\"><input type=\"number\" data-distn value=\"")) + d)) + "\"><i>px</i></label></div>";
+      return (((((((("<div class=\"lsr\"><span>Angle</span><div class=\"dial\" data-dial style=\"--a:" + a) + "deg\"><i></i></div><label class=\"lsn\"><input type=\"number\" data-ang value=\"") + a) + "\"><i>°</i></label></div>") + "<div class=\"lsr\"><span>Distance</span><input type=\"range\" data-dist min=\"0\" max=\"120\" value=\"") + d) + "\"><label class=\"lsn\"><input type=\"number\" data-distn value=\"") + d) + "\"><i>px</i></label></div>";
     }
     function pane() {
       let k, f, on, h;
       k = cur;
       f = find(k) || PLg.fxNew(k);
-      on = ((!((!find(k))))) && ((find(k).on !== false));
-      h = (((((("<div class=\"lsh\"><b>" + PLg.FXKINDS[k].name)) + "</b></div><div class=\"lsb")) + ((find(k) ? "" : " dim")))) + "\">";
+      on = (!(!find(k))) && (find(k).on !== false);
+      h = ((("<div class=\"lsh\"><b>" + PLg.FXKINDS[k].name) + "</b></div><div class=\"lsb") + ((find(k) ? "" : " dim"))) + "\">";
       if (k === "drop") {
-        h += ((((((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, ""))) + angleRow(f))) + row("Spread", "s", f, 0, 40, 1, "px"))) + row("Size", "b", f, 0, 100, 1, "px");
+        h += (((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, "")) + angleRow(f)) + row("Spread", "s", f, 0, 40, 1, "px")) + row("Size", "b", f, 0, 100, 1, "px");
       } else if (k === "inner") {
-        h += ((((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, ""))) + angleRow(f))) + row("Size", "b", f, 0, 80, 1, "px");
+        h += ((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, "")) + angleRow(f)) + row("Size", "b", f, 0, 80, 1, "px");
       } else if (k === "oglow") {
-        h += ((((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, ""))) + row("Size", "b", f, 1, 100, 1, "px"))) + row("Strength", "i", f, 1, 4, 1, "");
+        h += ((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, "")) + row("Size", "b", f, 1, 100, 1, "px")) + row("Strength", "i", f, 1, 4, 1, "");
       } else if (k === "iglow") {
-        h += ((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, ""))) + row("Size", "b", f, 1, 80, 1, "px");
+        h += (colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, "")) + row("Size", "b", f, 1, 80, 1, "px");
       } else if (k === "outline") {
-        h += ((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, ""))) + row("Width", "w", f, 1, 40, 1, "px");
+        h += (colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, "")) + row("Width", "w", f, 1, 40, 1, "px");
       } else if (k === "overlay") {
         h += colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, "");
       } else if (k === "bevel") {
-        h += ((((((colorRow("Light", "hi", f) + colorRow("Dark", "sh", f))) + row("Opacity", "o", f, 0, 1, 0.01, ""))) + row("Depth", "d", f, 1, 30, 1, "px"))) + row("Soften", "b", f, 0, 30, 1, "px");
+        h += (((colorRow("Light", "hi", f) + colorRow("Dark", "sh", f)) + row("Opacity", "o", f, 0, 1, 0.01, "")) + row("Depth", "d", f, 1, 30, 1, "px")) + row("Soften", "b", f, 0, 30, 1, "px");
       } else if (k === "blur") {
         h += row("Radius", "r", f, 1, 60, 1, "px");
       } else if (k === "lshadow") {
-        h += ((((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, ""))) + row("Angle", "a", f, 0, 360, 1, "°"))) + row("Length", "l", f, 4, 200, 1, "px");
+        h += ((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, "")) + row("Angle", "a", f, 0, 360, 1, "°")) + row("Length", "l", f, 4, 200, 1, "px");
       } else if (k === "extrude") {
-        h += ((((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, ""))) + row("Angle", "a", f, 0, 360, 1, "°"))) + row("Depth", "l", f, 2, 80, 1, "px");
+        h += ((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, "")) + row("Angle", "a", f, 0, 360, 1, "°")) + row("Depth", "l", f, 2, 80, 1, "px");
       } else if (k === "istroke") {
-        h += ((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, ""))) + row("Width", "w", f, 1, 40, 1, "px");
+        h += (colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, "")) + row("Width", "w", f, 1, 40, 1, "px");
       } else if (k === "glitch") {
-        h += ((((colorRow("Color 1", "c", f) + colorRow("Color 2", "c2", f))) + row("Opacity", "o", f, 0, 1, 0.01, ""))) + row("Split", "d", f, 1, 40, 1, "px");
+        h += ((colorRow("Color 1", "c", f) + colorRow("Color 2", "c2", f)) + row("Opacity", "o", f, 0, 1, 0.01, "")) + row("Split", "d", f, 1, 40, 1, "px");
       } else if (k === "motion") {
         h += row("Angle", "a", f, 0, 360, 1, "°") + row("Length", "l", f, 2, 120, 1, "px");
       } else if (k === "reflect") {
-        h += ((row("Opacity", "o", f, 0, 1, 0.01, "") + row("Gap", "g", f, 0, 40, 1, "px"))) + row("Height", "h", f, 10, 100, 1, "%");
+        h += (row("Opacity", "o", f, 0, 1, 0.01, "") + row("Gap", "g", f, 0, 40, 1, "px")) + row("Height", "h", f, 10, 100, 1, "%");
       } else if (k === "shine") {
-        h += ((((((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, ""))) + row("Angle", "a", f, 0, 360, 1, "°"))) + row("Width", "w", f, 5, 100, 1, "%"))) + row("Position", "p", f, 0, 100, 1, "%");
+        h += (((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, "")) + row("Angle", "a", f, 0, 360, 1, "°")) + row("Width", "w", f, 5, 100, 1, "%")) + row("Position", "p", f, 0, 100, 1, "%");
       } else if (k === "pattern") {
-        h += ((((((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, ""))) + row("Pattern 1 lines 2 dots 3 grid", "t", f, 1, 3, 1, ""))) + row("Size", "s", f, 3, 60, 1, "px"))) + row("Angle", "a", f, 0, 180, 1, "°");
+        h += (((colorRow("Color", "c", f) + row("Opacity", "o", f, 0, 1, 0.01, "")) + row("Pattern 1 lines 2 dots 3 grid", "t", f, 1, 3, 1, "")) + row("Size", "s", f, 3, 60, 1, "px")) + row("Angle", "a", f, 0, 180, 1, "°");
       } else if (k === "grain") {
-        h += ((colorRow("Dark color", "c", f) + row("Amount", "amt", f, 0, 1, 0.01, ""))) + row("Grain size", "s", f, 1, 6, 0.5, "");
+        h += (colorRow("Dark color", "c", f) + row("Amount", "amt", f, 0, 1, 0.01, "")) + row("Grain size", "s", f, 1, 6, 0.5, "");
       } else if (k === "pixel") {
         h += row("Pixel size", "s", f, 2, 40, 1, "px");
       } else if (k === "filter") {
-        h += ((((((row("Brightness", "br", f, 0, 200, 1, "%") + row("Contrast", "ct", f, 0, 200, 1, "%"))) + row("Saturation", "sa", f, 0, 300, 1, "%"))) + row("Hue", "hue", f, 0, 360, 1, "°"))) + row("Gray", "gray", f, 0, 100, 1, "%");
+        h += (((row("Brightness", "br", f, 0, 200, 1, "%") + row("Contrast", "ct", f, 0, 200, 1, "%")) + row("Saturation", "sa", f, 0, 300, 1, "%")) + row("Hue", "hue", f, 0, 360, 1, "°")) + row("Gray", "gray", f, 0, 100, 1, "%");
       } else if (k === "duotone") {
-        h += ((colorRow("Shadows", "c", f) + colorRow("Lights", "c2", f))) + row("Opacity", "o", f, 0, 1, 0.01, "");
+        h += (colorRow("Shadows", "c", f) + colorRow("Lights", "c2", f)) + row("Opacity", "o", f, 0, 1, 0.01, "");
       } else if (k === "bgblur") {
         h += row("Blur", "r", f, 0, 100, 1, "px") + "<div class=\"lshint\" style=\"position:static;margin-top:8px\">Blurs what is behind this. It only shows when the thing is see-through (lower its Opacity or the fill transparency)!</div>";
       } else if (k === "bgtint") {
-        h += ((colorRow("Color", "c", f) + row("Amount", "o", f, 0, 1, 0.01, ""))) + "<div class=\"lshint\" style=\"position:static;margin-top:8px\">Colors the area behind this. It only shows when the thing is see-through!</div>";
+        h += (colorRow("Color", "c", f) + row("Amount", "o", f, 0, 1, 0.01, "")) + "<div class=\"lshint\" style=\"position:static;margin-top:8px\">Colors the area behind this. It only shows when the thing is see-through!</div>";
       }
       h += "</div>" + ((find(k) ? "" : "<div class=\"lshint\">Turn it on with the box on the left to use it</div>"));
       return h;
     }
     function draw() {
       let okT, nav;
-      function _cbv232_16(r) {
-        return ((((!/^bg/.test(r[0]))) || ((okT === "shape")))) || ((okT === "image"));
+      function keep_r(r) {
+        return ((!/^bg/.test(r[0])) || (okT === "shape")) || (okT === "image");
       }
-      function _cbv232_17(r) {
+      function map_r(r) {
         let f;
         f = find(r[0]);
-        return (((((((((((((((((("<button class=\"lsi" + ((((cur === r[0])) ? " on" : "")))) + "\" data-k=\"")) + r[0])) + "\"><span class=\"cbx")) + ((((f && ((f.on !== false)))) ? " on" : "")))) + "\" data-cb=\"")) + r[0])) + "\"></span>")) + r[1])) + "</button>";
+        return ((((((((("<button class=\"lsi" + (((cur === r[0]) ? " on" : ""))) + "\" data-k=\"") + r[0]) + "\"><span class=\"cbx") + (((f && (f.on !== false)) ? " on" : ""))) + "\" data-cb=\"") + r[0]) + "\"></span>") + r[1]) + "</button>";
       }
       okT = ((sels()[0] || {})).type;
-      nav = LS_ROWS.filter(_cbv232_16).map(_cbv232_17).join("");
-      win.innerHTML = (((((((((("<div class=\"lst\"><b>Layer Style</b><button class=\"lsx\" data-close title=\"Close\">" + V("x"))) + "</button></div><div class=\"lsm\"><nav class=\"lsl\">")) + nav)) + "</nav><section class=\"lsp\" id=\"lsp\">")) + pane())) + "</section></div><div class=\"lsf\"><span>Changes apply as you move the controls</span><button class=\"btn pri\" data-close>Done</button></div>";
+      nav = LS_ROWS.filter(keep_r).map(map_r).join("");
+      win.innerHTML = ((((("<div class=\"lst\"><b>Layer Style</b><button class=\"lsx\" data-close title=\"Close\">" + V("x")) + "</button></div><div class=\"lsm\"><nav class=\"lsl\">") + nav) + "</nav><section class=\"lsp\" id=\"lsp\">") + pane()) + "</section></div><div class=\"lsf\"><span>Changes apply as you move the controls</span><button class=\"btn pri\" data-close>Done</button></div>";
       wire();
     }
     function paneOnly() {
@@ -354,12 +354,12 @@
       wirePane();
     }
     function wire() {
-      function _cbv232_18(b) {
+      function each_b(b) {
         b.onclick = closeLS;
       }
-      win.querySelectorAll("[data-close]").forEach(_cbv232_18);
-      function _cbv232_19(b) {
-        function _cbv232_20(ev) {
+      win.querySelectorAll("[data-close]").forEach(each_b);
+      function each_b_2(b) {
+        function fn_ev(ev) {
           let cb, k, p;
           cb = ev.target.closest("[data-cb]");
           k = b.dataset.k;
@@ -375,19 +375,19 @@
             return;
           }
           cur = k;
-          function _cbv232_21(x) {
+          function each_x_2(x) {
             x.classList.toggle("on", (x === b));
           }
-          win.querySelectorAll(".lsi").forEach(_cbv232_21);
+          win.querySelectorAll(".lsi").forEach(each_x_2);
           p = $("lsp");
           p.classList.remove("swap");
           void p.offsetWidth;
           p.classList.add("swap");
           paneOnly();
         }
-        b.onclick = _cbv232_20;
+        b.onclick = fn_ev;
       }
-      win.querySelectorAll(".lsi").forEach(_cbv232_19);
+      win.querySelectorAll(".lsi").forEach(each_b_2);
       wirePane();
     }
     function wirePane() {
@@ -396,7 +396,7 @@
       function ensure() {
         if (!find(cur)) {
           update(cur, {}, true);
-          win.querySelector((((".lsi[data-k=" + cur)) + "] .cbx")).classList.add("on");
+          win.querySelector(((".lsi[data-k=" + cur) + "] .cbx")).classList.add("on");
           p.querySelector(".lsb").classList.remove("dim");
           var h = p.querySelector(".lshint");
           if (h) {
@@ -404,43 +404,43 @@
           }
         }
       }
-      function _cbv232_22(r) {
+      function each_r_2(r) {
         let n;
         n = r.parentNode.querySelector("[data-n]");
-        function _cbv232_23() {
+        function fn_5() {
           let o;
           ensure();
           o = {};
-          o[r.dataset.r] = r.hasAttribute("data-pct") ? ((((+r.value)) / 100)) : ((+r.value));
+          o[r.dataset.r] = r.hasAttribute("data-pct") ? ((+r.value) / 100) : (+r.value);
           update(cur, o, true);
           if (n) {
             n.value = r.value;
           }
         }
-        r.oninput = _cbv232_23;
-        function _cbv232_24() {
+        r.oninput = fn_5;
+        function fn_6() {
           P.commit();
         }
-        r.onchange = _cbv232_24;
+        r.onchange = fn_6;
       }
-      p.querySelectorAll("input[data-r]").forEach(_cbv232_22);
-      function _cbv232_25(n) {
-        function _cbv232_26() {
+      p.querySelectorAll("input[data-r]").forEach(each_r_2);
+      function each_n(n) {
+        function fn_7() {
           let o, r;
           ensure();
           o = {};
-          o[n.dataset.n] = n.hasAttribute("data-pct") ? ((((+n.value)) / 100)) : ((+n.value));
+          o[n.dataset.n] = n.hasAttribute("data-pct") ? ((+n.value) / 100) : (+n.value);
           update(cur, o);
           r = n.parentNode.parentNode.querySelector("[data-r]");
           if (r) {
             r.value = n.value;
           }
         }
-        n.onchange = _cbv232_26;
+        n.onchange = fn_7;
       }
-      p.querySelectorAll("input[data-n]").forEach(_cbv232_25);
-      function _cbv232_27(c) {
-        function _cbv232_28() {
+      p.querySelectorAll("input[data-n]").forEach(each_n);
+      function each_c(c) {
+        function fn_8() {
           let o, lb;
           ensure();
           o = {};
@@ -451,16 +451,16 @@
             lb.textContent = ((window.PallyColor ? PallyColor.val(c) : c.value)).toUpperCase();
           }
         }
-        c.oninput = _cbv232_28;
-        function _cbv232_29() {
+        c.oninput = fn_8;
+        function fn_9() {
           P.commit();
         }
-        c.onchange = _cbv232_29;
+        c.onchange = fn_9;
       }
-      p.querySelectorAll("input[data-c]").forEach(_cbv232_27);
+      p.querySelectorAll("input[data-c]").forEach(each_c);
       function polar(a, d) {
         let r;
-        r = ((a * Math.PI)) / 180;
+        r = (a * Math.PI) / 180;
         update(cur, {x: Math.round((Math.cos(r) * d)), y: Math.round((Math.sin(r) * d))}, true);
       }
       dial = p.querySelector("[data-dial]");
@@ -468,66 +468,66 @@
       dr = p.querySelector("[data-dist]");
       dn = p.querySelector("[data-distn]");
       if (dial) {
-        function _cbv232_30() {
+        function fn_10() {
           return +dr.value;
         }
-        function _cbv232_31(a) {
-          a = ((((Math.round(a) % 360)) + 360)) % 360;
+        function fn_a(a) {
+          a = (((Math.round(a) % 360) + 360)) % 360;
           dial.style.setProperty("--a", (a + "deg"));
           an.value = a;
           ensure();
           polar(a, getD());
         }
-        var getD = _cbv232_30;
-        var setA = _cbv232_31;
-        function _cbv232_32(ev) {
+        var getD = fn_10;
+        var setA = fn_a;
+        function fn_ev_2(ev) {
           let mv;
           dial.setPointerCapture(ev.pointerId);
-          function _cbv232_33(e) {
+          function fn_e(e) {
             let r;
             r = dial.getBoundingClientRect();
-            setA((((Math.atan2((((e.clientY - r.top)) - ((r.height / 2))), (((e.clientX - r.left)) - ((r.width / 2)))) * 180)) / Math.PI));
+            setA(((Math.atan2(((e.clientY - r.top) - (r.height / 2)), ((e.clientX - r.left) - (r.width / 2))) * 180) / Math.PI));
           }
-          mv = _cbv232_33;
+          mv = fn_e;
           mv(ev);
           dial.onpointermove = mv;
-          function _cbv232_34() {
+          function fn_11() {
             dial.onpointermove = null;
             P.commit();
           }
-          dial.onpointerup = _cbv232_34;
+          dial.onpointerup = fn_11;
         }
-        dial.onpointerdown = _cbv232_32;
-        function _cbv232_35() {
-          setA((((+an.value)) || 0));
+        dial.onpointerdown = fn_ev_2;
+        function fn_12() {
+          setA(((+an.value) || 0));
           P.commit();
         }
-        an.onchange = _cbv232_35;
-        function _cbv232_36() {
+        an.onchange = fn_12;
+        function fn_13() {
           dn.value = dr.value;
           ensure();
           polar((+an.value), (+dr.value));
         }
-        dr.oninput = _cbv232_36;
-        function _cbv232_37() {
+        dr.oninput = fn_13;
+        function fn_14() {
           P.commit();
         }
-        dr.onchange = _cbv232_37;
-        function _cbv232_38() {
+        dr.onchange = fn_14;
+        function fn_15() {
           dr.value = dn.value;
           ensure();
           polar((+an.value), (+dn.value));
           P.commit();
         }
-        dn.onchange = _cbv232_38;
+        dn.onchange = fn_15;
       }
     }
-    function _cbv232_39(e) {
+    function on_pointerdown(e) {
       if (e.target === back) {
         closeLS();
       }
     }
-    back.addEventListener("pointerdown", _cbv232_39);
+    back.addEventListener("pointerdown", on_pointerdown);
     document.addEventListener("keydown", lsKey, true);
     draw();
   }
@@ -544,85 +544,85 @@
     if (b) {
       b.classList.remove("in");
       b.classList.add("out");
-      function _cbv232_40() {
+      function later_2() {
         b.remove();
       }
-      setTimeout(_cbv232_40, 160);
+      setTimeout(later_2, 160);
     }
   }
-  function _cbv232_41(a) {
+  function btn_fn_a(a) {
     layerStyle();
   }
-  X.btn("auto", "Effects", _cbv232_41);
+  X.btn("auto", "Effects", btn_fn_a);
   window.PallyLayerStyle = layerStyle;
-  function _cbv232_42(a) {
+  function btn_fn_a_2(a) {
     let l;
     l = sels();
     if (!l.length) {
       X.toast("Pick something to transform!");
       return;
     }
-    function _cbv232_43(p) {
+    function open_fn_p(p) {
       let base;
-      function _cbv232_44(b) {
-        function _cbv232_45() {
+      function each_b_3(b) {
+        function fn_16() {
           let t;
           t = b.dataset.t;
           l = sels();
-          function _cbv232_46(e) {
+          function each_e(e) {
             if (t[0] === "r") {
-              e.rot = ((((((e.rot || 0)) + parseInt(t.slice(1), 10))) + 360)) % 360;
+              e.rot = (((((e.rot || 0)) + parseInt(t.slice(1), 10)) + 360)) % 360;
             } else if (t === "fx") {
               e.flipX = !e.flipX;
             } else {
               e.flipY = !e.flipY;
             }
           }
-          l.forEach(_cbv232_46);
+          l.forEach(each_e);
           redraw();
           P.commit();
         }
-        b.onclick = _cbv232_45;
+        b.onclick = fn_16;
       }
-      p.querySelectorAll("[data-t]").forEach(_cbv232_44);
+      p.querySelectorAll("[data-t]").forEach(each_b_3);
       base = null;
-      function _cbv232_47(k, v) {
+      function bind_ranges_fn_k(k, v) {
         if (!base) {
-          function _cbv232_48(e) {
-            return {e: e, x: (e.x + ((e.w / 2))), y: (e.y + ((e.h / 2))), w: e.w, h: e.h, s: e.size};
+          function map_e(e) {
+            return {e: e, x: (e.x + (e.w / 2)), y: (e.y + (e.h / 2)), w: e.w, h: e.h, s: e.size};
           }
-          base = sels().map(_cbv232_48);
+          base = sels().map(map_e);
         }
-        function _cbv232_49(b) {
-          b.e.w = Math.max(2, Math.round((((b.w * v)) / 100)));
-          b.e.h = Math.max(2, Math.round((((b.h * v)) / 100)));
+        function each_b_4(b) {
+          b.e.w = Math.max(2, Math.round(((b.w * v) / 100)));
+          b.e.h = Math.max(2, Math.round(((b.h * v) / 100)));
           if (b.s) {
-            b.e.size = Math.round((((b.s * v)) / 100));
+            b.e.size = Math.round(((b.s * v) / 100));
           }
-          b.e.x = Math.round((b.x - ((b.e.w / 2))));
-          b.e.y = Math.round((b.y - ((b.e.h / 2))));
+          b.e.x = Math.round((b.x - (b.e.w / 2)));
+          b.e.y = Math.round((b.y - (b.e.h / 2)));
         }
-        base.forEach(_cbv232_49);
+        base.forEach(each_b_4);
         redraw();
       }
-      function _cbv232_50() {
+      function bind_ranges_fn() {
         base = null;
         P.commit();
       }
-      bindRanges(p, _cbv232_47, _cbv232_50);
-      function _cbv232_51(ev) {
-        apply({rot: (((+ev.target.value)) || 0)});
+      bindRanges(p, bind_ranges_fn_k, bind_ranges_fn);
+      function fn_ev_3(ev) {
+        apply({rot: ((+ev.target.value) || 0)});
       }
-      p.querySelector("#trot").onchange = _cbv232_51;
-      function _cbv232_52() {
+      p.querySelector("#trot").onchange = fn_ev_3;
+      function fn_17() {
         apply({rot: 0, flipX: false, flipY: false});
         X.closePop();
       }
-      p.querySelector("#treset").onclick = _cbv232_52;
+      p.querySelector("#treset").onclick = fn_17;
     }
-    X.open(a, ((((((("<h5>Transform</h5><div class=\"pro-row\"><button data-t=\"r-90\">Rotate -90</button><button data-t=\"r90\">Rotate 90</button><button data-t=\"r180\">Rotate 180</button></div><div class=\"pro-row\"><button data-t=\"fx\">Flip left to right</button><button data-t=\"fy\">Flip top to bottom</button></div>" + range("Scale", "sc", 100, 10, 300, 1, "%"))) + "<label>Rotation<input type=\"number\" id=\"trot\" value=\"")) + Math.round((l[0].rot || 0)))) + "\"></label><button class=\"pro-go\" id=\"treset\">Reset rotation and flips</button>"), _cbv232_43);
+    X.open(a, (((("<h5>Transform</h5><div class=\"pro-row\"><button data-t=\"r-90\">Rotate -90</button><button data-t=\"r90\">Rotate 90</button><button data-t=\"r180\">Rotate 180</button></div><div class=\"pro-row\"><button data-t=\"fx\">Flip left to right</button><button data-t=\"fy\">Flip top to bottom</button></div>" + range("Scale", "sc", 100, 10, 300, 1, "%")) + "<label>Rotation<input type=\"number\" id=\"trot\" value=\"") + Math.round((l[0].rot || 0))) + "\"></label><button class=\"pro-go\" id=\"treset\">Reset rotation and flips</button>"), open_fn_p);
   }
-  X.btn("auto", "Transform", _cbv232_42);
+  X.btn("auto", "Transform", btn_fn_a_2);
   function moveZ(how) {
     let p, ids, l, rest;
     p = pg();
@@ -631,22 +631,22 @@
     if (!l.length) {
       return;
     }
-    function _cbv232_53(e) {
+    function keep_e_2(e) {
       return ids.indexOf(e.id) < 0;
     }
-    rest = p.els.filter(_cbv232_53);
+    rest = p.els.filter(keep_e_2);
     if (how === "front") {
       p.els = rest.concat(l);
     } else if (how === "back") {
       p.els = l.concat(rest);
     } else {
-      var idx = p.els.indexOf(l[(((how === "up")) ? ((l.length - 1)) : 0)]);
+      var idx = p.els.indexOf(l[((how === "up") ? (l.length - 1) : 0)]);
       var arr = p.els.slice();
-      function _cbv232_54(e) {
+      function each_e_2(e) {
         arr.splice(arr.indexOf(e), 1);
       }
-      l.forEach(_cbv232_54);
-      var at = Math.max(0, Math.min(arr.length, (idx + ((((how === "up")) ? ((1 - ((l.length - 1)))) : ((-1)))))));
+      l.forEach(each_e_2);
+      var at = Math.max(0, Math.min(arr.length, (idx + (((how === "up") ? (1 - ((l.length - 1))) : (-1))))));
       arr.splice.apply(arr, [at, 0].concat(l));
       p.els = arr;
     }
@@ -656,22 +656,22 @@
   }
   function distribute(axis) {
     let l, b, tot, gap, pos;
-    function _cbv232_55(a, b) {
-      return ((axis === "x")) ? ((a.x - b.x)) : ((a.y - b.y));
+    function compare_a(a, b) {
+      return (axis === "x") ? (a.x - b.x) : (a.y - b.y);
     }
-    l = sels().slice().sort(_cbv232_55);
+    l = sels().slice().sort(compare_a);
     if (l.length < 3) {
       X.toast("Pick three or more things to distribute!");
       return;
     }
-    function _cbv232_56(s, e) {
-      return s + ((((axis === "x")) ? e.w : e.h));
+    function reduce_s(s, e) {
+      return s + (((axis === "x") ? e.w : e.h));
     }
     b = bbox(l);
-    tot = l.reduce(_cbv232_56, 0);
-    gap = ((((((axis === "x")) ? b.w : b.h)) - tot)) / ((l.length - 1));
-    pos = ((axis === "x")) ? b.x : b.y;
-    function _cbv232_57(e) {
+    tot = l.reduce(reduce_s, 0);
+    gap = (((((axis === "x") ? b.w : b.h)) - tot)) / ((l.length - 1));
+    pos = (axis === "x") ? b.x : b.y;
+    function each_e_3(e) {
       if (axis === "x") {
         e.x = Math.round(pos);
         pos += e.w + gap;
@@ -680,19 +680,19 @@
         pos += e.h + gap;
       }
     }
-    l.forEach(_cbv232_57);
+    l.forEach(each_e_3);
     redraw();
     P.commit();
   }
   function pageAlign(how) {
     let p;
     p = pg();
-    function _cbv232_58(e) {
+    function each_e_4(e) {
       if (how === "l") {
         e.x = 0;
       }
       if (how === "c") {
-        e.x = Math.round((((p.w / 2)) - ((e.w / 2))));
+        e.x = Math.round(((p.w / 2) - (e.w / 2)));
       }
       if (how === "r") {
         e.x = p.w - e.w;
@@ -701,44 +701,44 @@
         e.y = 0;
       }
       if (how === "m") {
-        e.y = Math.round((((p.h / 2)) - ((e.h / 2))));
+        e.y = Math.round(((p.h / 2) - (e.h / 2)));
       }
       if (how === "b") {
         e.y = p.h - e.h;
       }
     }
-    sels().forEach(_cbv232_58);
+    sels().forEach(each_e_4);
     redraw();
     P.commit();
   }
-  function _cbv232_59(a) {
+  function btn_fn_a_3(a) {
     if (!sels().length) {
       X.toast("Pick something to arrange!");
       return;
     }
-    function _cbv232_60(p) {
-      function _cbv232_61(b) {
-        function _cbv232_62() {
+    function open_fn_p_2(p) {
+      function each_b_5(b) {
+        function fn_18() {
           moveZ(b.dataset.z);
         }
-        b.onclick = _cbv232_62;
+        b.onclick = fn_18;
       }
-      p.querySelectorAll("[data-z]").forEach(_cbv232_61);
-      function _cbv232_63(b) {
-        function _cbv232_64() {
+      p.querySelectorAll("[data-z]").forEach(each_b_5);
+      function each_b_6(b) {
+        function fn_19() {
           pageAlign(b.dataset.a);
         }
-        b.onclick = _cbv232_64;
+        b.onclick = fn_19;
       }
-      p.querySelectorAll("[data-a]").forEach(_cbv232_63);
-      function _cbv232_65(b) {
-        function _cbv232_66() {
+      p.querySelectorAll("[data-a]").forEach(each_b_6);
+      function each_b_7(b) {
+        function fn_20() {
           distribute(b.dataset.d);
         }
-        b.onclick = _cbv232_66;
+        b.onclick = fn_20;
       }
-      p.querySelectorAll("[data-d]").forEach(_cbv232_65);
-      function _cbv232_67() {
+      p.querySelectorAll("[data-d]").forEach(each_b_7);
+      function fn_21() {
         let l, g;
         l = sels();
         if (l.length < 2) {
@@ -746,45 +746,45 @@
           return;
         }
         g = uid();
-        function _cbv232_68(e) {
+        function each_e_5(e) {
           e.g = g;
         }
-        l.forEach(_cbv232_68);
+        l.forEach(each_e_5);
         redraw();
         P.commit();
         X.closePop();
       }
-      p.querySelector("[data-g=\"1\"]").onclick = _cbv232_67;
-      function _cbv232_69() {
-        function _cbv232_70(e) {
+      p.querySelector("[data-g=\"1\"]").onclick = fn_21;
+      function fn_22() {
+        function each_e_6(e) {
           delete e.g;
         }
-        sels().forEach(_cbv232_70);
+        sels().forEach(each_e_6);
         redraw();
         P.commit();
         X.closePop();
       }
-      p.querySelector("[data-g=\"0\"]").onclick = _cbv232_69;
-      function _cbv232_71() {
+      p.querySelector("[data-g=\"0\"]").onclick = fn_22;
+      function fn_23() {
         let l, to;
-        function _cbv232_72(e) {
+        function all_e(e) {
           return e.locked;
         }
         l = sels();
-        to = !l.every(_cbv232_72);
-        function _cbv232_73(e) {
+        to = !l.every(all_e);
+        function each_e_7(e) {
           e.locked = to;
         }
-        l.forEach(_cbv232_73);
+        l.forEach(each_e_7);
         redraw();
         P.commit();
         X.closePop();
       }
-      p.querySelector("[data-k=\"1\"]").onclick = _cbv232_71;
+      p.querySelector("[data-k=\"1\"]").onclick = fn_23;
     }
-    X.open(a, "<h5>Arrange</h5><div class=\"pro-row\"><button data-z=\"front\">To front</button><button data-z=\"up\">Forward</button></div><div class=\"pro-row\"><button data-z=\"down\">Backward</button><button data-z=\"back\">To back</button></div><h5 style=\"margin-top:12px\">Align to the page</h5><div class=\"pro-row\"><button data-a=\"l\">Left</button><button data-a=\"c\">Center</button><button data-a=\"r\">Right</button></div><div class=\"pro-row\"><button data-a=\"t\">Top</button><button data-a=\"m\">Middle</button><button data-a=\"b\">Bottom</button></div><h5 style=\"margin-top:12px\">Space evenly</h5><div class=\"pro-row\"><button data-d=\"x\">Across</button><button data-d=\"y\">Down</button></div><div class=\"pro-row\"><button data-g=\"1\">Group</button><button data-g=\"0\">Ungroup</button><button data-k=\"1\">Lock</button></div>", _cbv232_60);
+    X.open(a, "<h5>Arrange</h5><div class=\"pro-row\"><button data-z=\"front\">To front</button><button data-z=\"up\">Forward</button></div><div class=\"pro-row\"><button data-z=\"down\">Backward</button><button data-z=\"back\">To back</button></div><h5 style=\"margin-top:12px\">Align to the page</h5><div class=\"pro-row\"><button data-a=\"l\">Left</button><button data-a=\"c\">Center</button><button data-a=\"r\">Right</button></div><div class=\"pro-row\"><button data-a=\"t\">Top</button><button data-a=\"m\">Middle</button><button data-a=\"b\">Bottom</button></div><h5 style=\"margin-top:12px\">Space evenly</h5><div class=\"pro-row\"><button data-d=\"x\">Across</button><button data-d=\"y\">Down</button></div><div class=\"pro-row\"><button data-g=\"1\">Group</button><button data-g=\"0\">Ungroup</button><button data-k=\"1\">Lock</button></div>", open_fn_p_2);
   }
-  X.btn("auto", "Arrange", _cbv232_59);
+  X.btn("auto", "Arrange", btn_fn_a_3);
   function repeat(o) {
     let l, b, p, made, n;
     l = sels();
@@ -805,17 +805,17 @@
         dy = i * ((b.h + o.gap));
       } else if (o.mode === "grid") {
         var c = Math.max(1, o.cols);
-        dx = ((i % c)) * ((b.w + o.gap));
+        dx = (i % c) * ((b.w + o.gap));
         dy = Math.floor((i / c)) * ((b.h + o.gap));
       } else if (o.mode === "circle") {
-        var a = ((((i * 2)) * Math.PI)) / n;
+        var a = ((i * 2) * Math.PI) / n;
         var r = o.radius;
         dx = Math.sin(a) * r;
-        dy = r - ((Math.cos(a) * r));
-        rot = o.turn ? ((((a * 180)) / Math.PI)) : 0;
+        dy = r - (Math.cos(a) * r);
+        rot = o.turn ? ((a * 180) / Math.PI) : 0;
       }
       var g = uid();
-      function _cbv232_74(e) {
+      function each_e_8(e) {
         let c2;
         c2 = copyOf(e);
         c2.id = "e" + uid();
@@ -830,7 +830,7 @@
         p.els.push(c2);
         made.push(c2.id);
       }
-      l.forEach(_cbv232_74);
+      l.forEach(each_e_8);
     }
     P.drawPage();
     P.select(made);
@@ -845,132 +845,132 @@
     if (!l.length) {
       return;
     }
-    function _cbv232_75(e) {
+    function each_e_9(e) {
       let c;
       c = copyOf(e);
       c.id = "e" + uid();
       if (axis === "x") {
-        c.x = Math.round((((b.x + b.w)) + ((((b.x + b.w)) - ((e.x + e.w))))));
+        c.x = Math.round(((b.x + b.w) + (((b.x + b.w) - ((e.x + e.w))))));
         c.flipX = !e.flipX;
       } else {
-        c.y = Math.round((((b.y + b.h)) + ((((b.y + b.h)) - ((e.y + e.h))))));
+        c.y = Math.round(((b.y + b.h) + (((b.y + b.h) - ((e.y + e.h))))));
         c.flipY = !e.flipY;
       }
       delete c.g;
       p.els.push(c);
       made.push(c.id);
     }
-    l.forEach(_cbv232_75);
+    l.forEach(each_e_9);
     P.drawPage();
     P.select(made);
     P.commit();
   }
-  function _cbv232_76(a) {
+  function btn_fn_a_4(a) {
     if (!sels().length) {
       X.toast("Pick something to repeat!");
       return;
     }
-    function _cbv232_77(p) {
+    function open_fn_p_3(p) {
       let o;
       o = {mode: "row", count: 5, gap: 20, cols: 3, radius: 240, turn: true};
-      function _cbv232_78(ev) {
+      function fn_ev_4(ev) {
         let b;
         b = ev.target.closest("button");
         if (!b) {
           return;
         }
-        function _cbv232_79(x) {
+        function each_x_3(x) {
           x.classList.toggle("on", (x === b));
         }
-        p.querySelectorAll("[data-k=m] button").forEach(_cbv232_79);
+        p.querySelectorAll("[data-k=m] button").forEach(each_x_3);
         o.mode = b.dataset.v;
       }
-      p.querySelector("[data-k=m]").onclick = _cbv232_78;
-      function _cbv232_80(k, v) {
+      p.querySelector("[data-k=m]").onclick = fn_ev_4;
+      function bind_ranges_fn_k_2(k, v) {
         o[k] = v;
       }
-      bindRanges(p, _cbv232_80);
-      function _cbv232_81(ev) {
+      bindRanges(p, bind_ranges_fn_k_2);
+      function fn_ev_5(ev) {
         o.turn = ev.target.checked;
       }
-      p.querySelector("#rturn").onchange = _cbv232_81;
-      function _cbv232_82() {
+      p.querySelector("#rturn").onchange = fn_ev_5;
+      function fn_24() {
         repeat(o);
         X.closePop();
       }
-      p.querySelector("#rgo").onclick = _cbv232_82;
-      function _cbv232_83(b) {
-        function _cbv232_84() {
+      p.querySelector("#rgo").onclick = fn_24;
+      function each_b_8(b) {
+        function fn_25() {
           mirror(b.dataset.mi);
           X.closePop();
         }
-        b.onclick = _cbv232_84;
+        b.onclick = fn_25;
       }
-      p.querySelectorAll("[data-mi]").forEach(_cbv232_83);
+      p.querySelectorAll("[data-mi]").forEach(each_b_8);
     }
-    X.open(a, ((((((((("<h5>Repeat</h5><div class=\"pro-seg\" data-k=\"m\"><button class=\"on\" data-v=\"row\">Row</button><button data-v=\"column\">Column</button><button data-v=\"grid\">Grid</button><button data-v=\"circle\">Circle</button></div>" + range("Copies", "count", 5, 2, 40))) + range("Gap", "gap", 20, 0, 200))) + range("Columns", "cols", 3, 1, 10))) + range("Radius", "radius", 240, 40, 700))) + "<label>Turn each copy<input type=\"checkbox\" id=\"rturn\" checked></label><button class=\"pro-go\" id=\"rgo\">Repeat</button><div class=\"pro-row\"><button data-mi=\"x\">Mirror right</button><button data-mi=\"y\">Mirror down</button></div>"), _cbv232_77);
+    X.open(a, ((((("<h5>Repeat</h5><div class=\"pro-seg\" data-k=\"m\"><button class=\"on\" data-v=\"row\">Row</button><button data-v=\"column\">Column</button><button data-v=\"grid\">Grid</button><button data-v=\"circle\">Circle</button></div>" + range("Copies", "count", 5, 2, 40)) + range("Gap", "gap", 20, 0, 200)) + range("Columns", "cols", 3, 1, 10)) + range("Radius", "radius", 240, 40, 700)) + "<label>Turn each copy<input type=\"checkbox\" id=\"rturn\" checked></label><button class=\"pro-go\" id=\"rgo\">Repeat</button><div class=\"pro-row\"><button data-mi=\"x\">Mirror right</button><button data-mi=\"y\">Mirror down</button></div>"), open_fn_p_3);
   }
-  X.btn("auto", "Repeat", _cbv232_76);
-  function _cbv232_85(a) {
+  X.btn("auto", "Repeat", btn_fn_a_4);
+  function btn_fn_a_5(a) {
     let l;
-    function _cbv232_86(e) {
-      return ((e.type === "image")) || ((e.type === "shape"));
+    function keep_e_3(e) {
+      return (e.type === "image") || (e.type === "shape");
     }
-    l = sels().filter(_cbv232_86);
+    l = sels().filter(keep_e_3);
     if (!l.length) {
       X.toast("Pick a picture or a shape to mask!");
       return;
     }
-    function _cbv232_87(p) {
-      function _cbv232_88(b) {
-        function _cbv232_89() {
-          function _cbv232_90(e) {
+    function open_fn_p_4(p) {
+      function each_b_9(b) {
+        function fn_26() {
+          function each_e_10(e) {
             let m;
             m = Math.min(e.w, e.h);
-            e.radius = ((((b.dataset.m === "circle")) || ((b.dataset.m === "pill")))) ? Math.round((m / 2)) : ((((b.dataset.m === "round")) ? Math.round((m * 0.18)) : 0));
+            e.radius = ((b.dataset.m === "circle") || (b.dataset.m === "pill")) ? Math.round((m / 2)) : (((b.dataset.m === "round") ? Math.round((m * 0.18)) : 0));
           }
-          sels().forEach(_cbv232_90);
+          sels().forEach(each_e_10);
           redraw();
           P.commit();
         }
-        b.onclick = _cbv232_89;
+        b.onclick = fn_26;
       }
-      p.querySelectorAll("[data-m]").forEach(_cbv232_88);
-      function _cbv232_91(k, v) {
-        function _cbv232_92(e) {
+      p.querySelectorAll("[data-m]").forEach(each_b_9);
+      function bind_ranges_fn_k_3(k, v) {
+        function each_e_11(e) {
           e.radius = v;
         }
-        sels().forEach(_cbv232_92);
+        sels().forEach(each_e_11);
         redraw();
       }
-      function _cbv232_93() {
+      function bind_ranges_fn_2() {
         P.commit();
       }
-      bindRanges(p, _cbv232_91, _cbv232_93);
-      function _cbv232_94() {
-        function _cbv232_95(e) {
+      bindRanges(p, bind_ranges_fn_k_3, bind_ranges_fn_2);
+      function fn_27() {
+        function each_e_12(e) {
           let m;
           m = Math.min(e.w, e.h);
           e.x += ((e.w - m)) / 2;
           e.y += ((e.h - m)) / 2;
           e.w = e.h = m;
         }
-        sels().forEach(_cbv232_95);
+        sels().forEach(each_e_12);
         redraw();
         P.commit();
       }
-      p.querySelector("[data-sq]").onclick = _cbv232_94;
+      p.querySelector("[data-sq]").onclick = fn_27;
     }
-    X.open(a, ((("<h5>Mask</h5><div class=\"af-bool\"><button data-m=\"circle\">Circle</button><button data-m=\"pill\">Pill</button><button data-m=\"round\">Rounded</button><button data-m=\"square\">Square</button></div>" + range("Corners", "rad", Math.round((l[0].radius || 0)), 0, 300))) + "<div class=\"pro-row\"><button data-sq=\"1\">Make it square</button></div>"), _cbv232_87);
+    X.open(a, (("<h5>Mask</h5><div class=\"af-bool\"><button data-m=\"circle\">Circle</button><button data-m=\"pill\">Pill</button><button data-m=\"round\">Rounded</button><button data-m=\"square\">Square</button></div>" + range("Corners", "rad", Math.round((l[0].radius || 0)), 0, 300)) + "<div class=\"pro-row\"><button data-sq=\"1\">Make it square</button></div>"), open_fn_p_4);
   }
-  X.btn("auto", "Mask", _cbv232_85);
-  if (window.PHV_ALL && ((!PHV_ALL.photo))) {
+  X.btn("auto", "Mask", btn_fn_a_5);
+  if (window.PHV_ALL && (!PHV_ALL.photo)) {
     PHV_ALL.photo = "<path d=\"M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.2-2h6.6l1.2 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z\"/><circle cx=\"12\" cy=\"13\" r=\"3.6\"/>";
   }
-  if (window.PHV_ALL && ((!PHV_ALL.nodecursor))) {
+  if (window.PHV_ALL && (!PHV_ALL.nodecursor)) {
     PHV_ALL.nodecursor = "<path d=\"M6 3.2l12.4 8.1-5.4 1.2 3.3 6.2-2.4 1.3-3.3-6.2L6 17.3z\" fill=\"currentColor\"/>";
   }
-  if (window.PHV_ALL && ((!PHV_ALL.kdinsert))) {
+  if (window.PHV_ALL && (!PHV_ALL.kdinsert)) {
     PHV_ALL.kdinsert = "<rect x=\"2.5\" y=\"7.5\" width=\"19\" height=\"9\" rx=\"4.5\"/><path d=\"M12 10v4M10 12h4\"/><path d=\"M6.5 5.2l.5 1M17.5 5.2l-.5 1M12 3.6v1.3\" opacity=\".6\"/>";
   }
   DRAW = [["select", "Select (V)", "move"], ["node", "Node editor (A)", "nodecursor"], ["hand", "Hand (H)", "hand"], ["pen", "Pen (P)", "spline"], ["rect", "Rectangle (R)", "square"], ["ellipse", "Ellipse (O)", "circle"], ["squircle", "Squircle (Q)", "squircle"], ["line", "Line (L)", "minus"], ["shapekit", "Shape Kit: lots of shapes to click", "shapes"], ["text", "Text (T)", "type"], ["image", "Image (U)", "image"], ["brush", "Brush (B)", "paintbrush"], ["eraser", "Eraser (E)", "eraser"], ["crop", "Crop (C)", "frame"], ["zoom", "Zoom (Z)", "search"], ["eyedrop", "Eyedropper (I)", "pipette"]];
@@ -994,19 +994,19 @@
     ind.style.opacity = 1;
     ind.style.width = on.offsetWidth + "px";
     ind.style.height = on.offsetHeight + "px";
-    ind.style.transform = (((((("translate(" + ((on.offsetLeft - 8)))) + "px,")) + on.offsetTop)) + "px)";
+    ind.style.transform = ((("translate(" + ((on.offsetLeft - 8))) + "px,") + on.offsetTop) + "px)";
   }
-  function _cbv232_96(rail) {
+  function fn_rail(rail) {
     let by;
     rail.appendChild(el("i", "rail-ind"));
     setTimeout(moveRailInd, 30);
-    function _cbv232_97(t) {
+    function each_t(t) {
       let b;
-      b = el("button", ("tool" + ((((t[0] === current)) ? " on" : ""))), V(t[2]));
+      b = el("button", ("tool" + (((t[0] === current) ? " on" : ""))), V(t[2]));
       b.type = "button";
       b.title = t[1];
       b.dataset.tool = t[0];
-      function _cbv232_98(ev) {
+      function on_click(ev) {
         ev.stopPropagation();
         X.closePop();
         if (t[0] === "shapekit") {
@@ -1025,18 +1025,18 @@
         }
         set(t[0]);
       }
-      b.addEventListener("click", _cbv232_98);
+      b.addEventListener("click", on_click);
       rail.appendChild(b);
     }
-    DRAW.forEach(_cbv232_97);
+    DRAW.forEach(each_t);
     by = {};
-    function _cbv232_99(r) {
+    function each_r_3(r) {
       by[r.label] = r;
     }
-    X.reg.forEach(_cbv232_99);
-    function _cbv232_100(g) {
+    X.reg.forEach(each_r_3);
+    function each_g(g) {
       rail.appendChild(el("hr", "rsep"));
-      function _cbv232_101(n) {
+      function each_n_2(n) {
         let r, b;
         r = by[n];
         if (!r) {
@@ -1045,23 +1045,23 @@
         b = el("button", "", V((IC[n] || "sparkles")));
         b.type = "button";
         b.title = n;
-        function _cbv232_102(ev) {
+        function on_click_2(ev) {
           ev.stopPropagation();
           r.fn(b);
         }
-        b.addEventListener("click", _cbv232_102);
+        b.addEventListener("click", on_click_2);
         rail.appendChild(b);
       }
-      g.forEach(_cbv232_101);
+      g.forEach(each_n_2);
     }
-    ORDER.forEach(_cbv232_100);
+    ORDER.forEach(each_g);
   }
-  window.PallyRail = _cbv232_96;
+  window.PallyRail = fn_rail;
   window.PallyTools = {set: set, mark: mark, distribute: distribute, pageAlign: pageAlign};
-  function _cbv232_103() {
+  function later_3() {
     if (P.render) {
       P.render();
     }
   }
-  setTimeout(_cbv232_103, 30);
+  setTimeout(later_3, 30);
 })();

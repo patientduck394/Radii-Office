@@ -32,13 +32,13 @@ function tcLeftLabel(ms) {
   }
   m = Math.ceil((ms / 60000));
   d = Math.floor((m / 1440));
-  h = Math.floor((((m % 1440)) / 60));
+  h = Math.floor(((m % 1440) / 60));
   mm = m % 60;
   if (d >= 1) {
-    return ((((d + "d ")) + h)) + "h";
+    return ((d + "d ") + h) + "h";
   }
   if (h >= 1) {
-    return ((((h + "h ")) + mm)) + "m";
+    return ((h + "h ") + mm) + "m";
   }
   return mm + "m";
 }
@@ -53,23 +53,22 @@ function tcFormatDate(ms) {
   }
 }
 function tcLocalInputValue(ms) {
-  let d, p;
+  let d;
   d = new Date(ms);
-  function _cby1l3_1(n) {
+  function p(n) {
     return String(n).padStart(2, "0");
   }
-  p = _cby1l3_1;
-  return ((((((((((((((d.getFullYear() + "-")) + p((d.getMonth() + 1)))) + "-")) + p(d.getDate()))) + "T")) + p(d.getHours()))) + ":")) + p(d.getMinutes());
+  return (((((((d.getFullYear() + "-") + p((d.getMonth() + 1))) + "-") + p(d.getDate())) + "T") + p(d.getHours())) + ":") + p(d.getMinutes());
 }
 function tcRefreshChip(chip, now) {
   let open, ready, count, t;
   open = parseInt(chip.getAttribute("data-tc-open"), 10) || 0;
   ready = now >= open;
   count = chip.querySelector(".tc-chip-count");
-  if (ready && ((!chip.classList.contains("tc-ready")))) {
+  if (ready && (!chip.classList.contains("tc-ready"))) {
     chip.classList.add("tc-ready");
   }
-  if (((!ready)) && chip.classList.contains("tc-ready")) {
+  if ((!ready) && chip.classList.contains("tc-ready")) {
     chip.classList.remove("tc-ready");
   }
   if (count) {
@@ -78,7 +77,7 @@ function tcRefreshChip(chip, now) {
       count.textContent = want;
     }
   }
-  t = ((((ready ? "Opened on " : "Sealed until ")) + tcFormatDate(open))) + "!";
+  t = (((ready ? "Opened on " : "Sealed until ")) + tcFormatDate(open)) + "!";
   if (chip.title !== t) {
     chip.title = t;
   }
@@ -87,10 +86,10 @@ function tcSweep() {
   let now;
   now = Date.now();
   try {
-    function _cby1l3_2(chip) {
+    function each_chip(chip) {
       tcRefreshChip(chip, now);
     }
-    document.querySelectorAll("#wysiwyg-canvas .tc-chip").forEach(_cby1l3_2);
+    document.querySelectorAll("#wysiwyg-canvas .tc-chip").forEach(each_chip);
   } catch (__e3) {
     {
       const e = __e3;
@@ -124,12 +123,12 @@ function tcToggleChip(chip) {
     chip.classList.remove("tc-shake");
     void chip.offsetWidth;
     chip.classList.add("tc-shake");
-    function _cby1l3_3() {
+    function later() {
       chip.classList.remove("tc-shake");
     }
-    setTimeout(_cby1l3_3, 500);
+    setTimeout(later, 500);
     try {
-      if (((typeof playAeroClickSound)) === "function") {
+      if ((typeof playAeroClickSound) === "function") {
         playAeroClickSound(220, 0.08);
       }
     } catch (__e4) {
@@ -150,7 +149,7 @@ function tcToggleChip(chip) {
     chip.appendChild(m);
     chip.classList.add("tc-opened");
     try {
-      if (((typeof playAeroClickSound)) === "function") {
+      if ((typeof playAeroClickSound) === "function") {
         playAeroClickSound(990, 0.1);
       }
     } catch (__e5) {
@@ -180,7 +179,7 @@ function flBuildChip(front, back) {
 function flFlip(chip) {
   chip.classList.toggle("fl-flipped");
   try {
-    if (((typeof playAeroClickSound)) === "function") {
+    if ((typeof playAeroClickSound) === "function") {
       playAeroClickSound((chip.classList.contains("fl-flipped") ? 820 : 620), 0.06);
     }
   } catch (__e6) {
@@ -197,7 +196,7 @@ function pmFormat(ms) {
   t = Math.max(0, Math.ceil((ms / 1000)));
   m = Math.floor((t / 60));
   s = t % 60;
-  return ((m + ":")) + String(s).padStart(2, "0");
+  return (m + ":") + String(s).padStart(2, "0");
 }
 function pmRefreshChip(chip, now) {
   let mins, end, count, ring;
@@ -216,16 +215,16 @@ function pmRefreshChip(chip, now) {
     txt = pmFormat((end - now));
     state = "run";
   }
-  if (count && ((count.textContent !== txt))) {
+  if (count && (count.textContent !== txt)) {
     count.textContent = txt;
   }
   ring = chip.querySelector(".pm-chip-ring");
   if (ring) {
-    const left = ((state === "run")) ? ((((end - now)) / ((mins * 60000)))) : ((((state === "done")) ? 0 : 1));
+    const left = (state === "run") ? (((end - now)) / ((mins * 60000))) : (((state === "done") ? 0 : 1));
     ring.style.setProperty("--pm-left", String(Math.max(0, Math.min(1, left))));
   }
   if (chip.getAttribute("data-pm-state") !== state) {
-    if (((state === "done")) && ((chip.getAttribute("data-pm-state") === "run"))) {
+    if ((state === "done") && (chip.getAttribute("data-pm-state") === "run")) {
       pmChime();
     }
     chip.setAttribute("data-pm-state", state);
@@ -234,16 +233,16 @@ function pmRefreshChip(chip, now) {
 }
 function pmChime() {
   try {
-    if (((typeof playAeroClickSound)) !== "function") {
+    if ((typeof playAeroClickSound) !== "function") {
       return;
     }
-    function _cby1l3_4(f, i) {
-      function _cby1l3_5() {
+    function each_f(f, i) {
+      function later_2() {
         playAeroClickSound(f, 0.18);
       }
-      setTimeout(_cby1l3_5, (i * 180));
+      setTimeout(later_2, (i * 180));
     }
-    [880, 1175, 1568].forEach(_cby1l3_4);
+    [880, 1175, 1568].forEach(each_f);
   } catch (__e7) {
     {
       const e = __e7;
@@ -254,16 +253,16 @@ function pmSweep() {
   let now, running;
   now = Date.now();
   running = false;
-  function _cby1l3_6(chip) {
+  function each_chip_2(chip) {
     if (pmRefreshChip(chip, now) === "run") {
       running = true;
     }
   }
-  document.querySelectorAll("#wysiwyg-canvas .pm-chip").forEach(_cby1l3_6);
-  if (running && ((!pmTimer))) {
+  document.querySelectorAll("#wysiwyg-canvas .pm-chip").forEach(each_chip_2);
+  if (running && (!pmTimer)) {
     pmTimer = setInterval(pmSweep, 500);
   }
-  if (((!running)) && pmTimer) {
+  if ((!running) && pmTimer) {
     clearInterval(pmTimer);
     pmTimer = null;
   }
@@ -293,9 +292,9 @@ function pmToggle(chip) {
   state = chip.getAttribute("data-pm-state");
   if (state === "idle") {
     const mins = parseFloat(chip.getAttribute("data-pm-min")) || 25;
-    chip.setAttribute("data-pm-end", String((Date.now() + ((mins * 60000)))));
+    chip.setAttribute("data-pm-end", String((Date.now() + (mins * 60000))));
     try {
-      if (((typeof playAeroClickSound)) === "function") {
+      if ((typeof playAeroClickSound) === "function") {
         playAeroClickSound(880, 0.08);
       }
     } catch (__e8) {
@@ -306,7 +305,7 @@ function pmToggle(chip) {
   } else {
     chip.removeAttribute("data-pm-end");
     try {
-      if (((typeof playAeroClickSound)) === "function") {
+      if ((typeof playAeroClickSound) === "function") {
         playAeroClickSound(440, 0.08);
       }
     } catch (__e9) {
@@ -327,7 +326,7 @@ function dcRandInt(n) {
     do {
       crypto.getRandomValues(a);
     } while (a[0] >= lim);
-    return ((a[0] % n)) + 1;
+    return (a[0] % n) + 1;
   } catch (__e10) {
     {
       const e = __e10;
@@ -345,36 +344,36 @@ function dcRoll(n, s) {
 }
 function dcRender(chip, rolls) {
   let total, res, sides;
-  function _cby1l3_7(a, b) {
+  function reduce_a(a, b) {
     return a + b;
   }
-  total = rolls.reduce(_cby1l3_7, 0);
+  total = rolls.reduce(reduce_a, 0);
   res = chip.querySelector(".dc-chip-result");
   if (res) {
     res.textContent = String(total);
   }
-  chip.title = ((((((((chip.getAttribute("data-dc") || "")) + " rolled ")) + rolls.join(" + "))) + ((((rolls.length > 1)) ? ((" = " + total)) : "")))) + " (click to roll again!)";
+  chip.title = (((((chip.getAttribute("data-dc") || "")) + " rolled ") + rolls.join(" + ")) + (((rolls.length > 1) ? (" = " + total) : ""))) + " (click to roll again!)";
   sides = parseInt(((chip.getAttribute("data-dc") || "1d20")).split("d")[1], 10) || 20;
-  function _cby1l3_8(r) {
+  function all_r(r) {
     return r === sides;
   }
-  chip.classList.toggle("dc-max", rolls.every(_cby1l3_8));
-  function _cby1l3_9(r) {
+  chip.classList.toggle("dc-max", rolls.every(all_r));
+  function all_r_2(r) {
     return r === 1;
   }
-  chip.classList.toggle("dc-min", rolls.every(_cby1l3_9));
+  chip.classList.toggle("dc-min", rolls.every(all_r_2));
 }
 function dcBuildChip(n, s) {
   let chip, die, lab, res;
   chip = document.createElement("span");
   chip.className = "dc-chip";
   chip.setAttribute("contenteditable", "false");
-  chip.setAttribute("data-dc", (((n + "d")) + s));
+  chip.setAttribute("data-dc", ((n + "d") + s));
   die = document.createElement("span");
   die.className = "dc-chip-die";
   lab = document.createElement("span");
   lab.className = "dc-chip-label";
-  lab.textContent = ((n + "d")) + s;
+  lab.textContent = (n + "d") + s;
   res = document.createElement("span");
   res.className = "dc-chip-result";
   chip.appendChild(die);
@@ -391,14 +390,14 @@ function dcRollChip(chip) {
   chip.classList.remove("dc-rolling");
   void chip.offsetWidth;
   chip.classList.add("dc-rolling");
-  function _cby1l3_10() {
+  function later_3() {
     chip.classList.remove("dc-rolling");
   }
-  setTimeout(_cby1l3_10, 450);
+  setTimeout(later_3, 450);
   dcRender(chip, dcRoll(n, s));
   try {
-    if (((typeof playAeroClickSound)) === "function") {
-      playAeroClickSound((520 + ((Math.random() * 300))), 0.06);
+    if ((typeof playAeroClickSound) === "function") {
+      playAeroClickSound((520 + (Math.random() * 300)), 0.06);
     }
   } catch (__e11) {
     {
@@ -406,14 +405,14 @@ function dcRollChip(chip) {
     }
   }
 }
-function _cby1l3_11() {
+function fn_y1l3() {
   'use strict';
-  let $, cv, click, save, lastRange, SHEETS, hide, onOk, check, esc, field, ICON, TAGS, pills, SKILLS;
+  let $, cv, lastRange, SHEETS, hide, onOk, check, esc, field, ICON, TAGS, pills, SKILLS;
   $ = (id) => document.getElementById(id);
   cv = () => $("wysiwyg-canvas");
-  const _cby1l3_12 = (f, v) => {
+  function click(f, v) {
     try {
-      if (((typeof playAeroClickSound)) === "function") {
+      if ((typeof playAeroClickSound) === "function") {
         playAeroClickSound(f, (v || 0.08));
       }
     } catch (__e12) {
@@ -421,11 +420,10 @@ function _cby1l3_11() {
         const e = __e12;
       }
     }
-  };
-  click = _cby1l3_12;
-  const _cby1l3_13 = () => {
+  }
+  function save() {
     try {
-      if (((typeof autoSaveCanvasContent)) === "function") {
+      if ((typeof autoSaveCanvasContent) === "function") {
         autoSaveCanvasContent();
       }
     } catch (__e13) {
@@ -433,14 +431,13 @@ function _cby1l3_11() {
         const e = __e13;
       }
     }
-  };
-  save = _cby1l3_13;
+  }
   lastRange = null;
-  function _cby1l3_14() {
+  function on_selectionchange() {
     try {
       const sel = window.getSelection();
       const c = cv();
-      if (((sel.rangeCount && c)) && c.contains(sel.anchorNode)) {
+      if ((sel.rangeCount && c) && c.contains(sel.anchorNode)) {
         lastRange = sel.getRangeAt(0).cloneRange();
       }
     } catch (__e14) {
@@ -449,14 +446,14 @@ function _cby1l3_11() {
       }
     }
   }
-  document.addEventListener("selectionchange", _cby1l3_14);
+  document.addEventListener("selectionchange", on_selectionchange);
   function insertChip(chip) {
     let c, range, sp;
     c = cv();
     if (!c) {
       return;
     }
-    range = ((lastRange && c.contains(lastRange.startContainer))) ? lastRange : null;
+    range = (lastRange && c.contains(lastRange.startContainer)) ? lastRange : null;
     if (!range) {
       range = document.createRange();
       range.selectNodeContents(c);
@@ -489,16 +486,16 @@ function _cby1l3_11() {
   }
   SHEETS = ["sl-tags-sheet", "sl-skills-sheet", "sl-form-sheet"];
   function show(id) {
-    const _cby1l3_15 = (s) => {
+    function each_s(s) {
       let el;
       el = $(s);
       if (el) {
         el.hidden = s !== id;
       }
-    };
-    SHEETS.forEach(_cby1l3_15);
+    }
+    SHEETS.forEach(each_s);
     $("sl-shield").hidden = !id;
-    if (id && ((id !== "sl-form-sheet"))) {
+    if (id && (id !== "sl-form-sheet")) {
       try {
         document.activeElement && document.activeElement.blur();
       } catch (__e16) {
@@ -525,7 +522,7 @@ function _cby1l3_11() {
     }
     first = $("sl-form-body").querySelector("input, textarea");
     if (first) {
-      const _cby1l3_16 = () => {
+      function later_4() {
         try {
           first.focus();
         } catch (__e17) {
@@ -533,31 +530,31 @@ function _cby1l3_11() {
             const e = __e17;
           }
         }
-      };
-      setTimeout(_cby1l3_16, 60);
+      }
+      setTimeout(later_4, 60);
     }
   }
   esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[ch]));
-  field = (id, label, value, type) => ((((("<label>" + esc(label))) + ((((type === "area")) ? (((((((("<textarea id=\"" + id)) + "\">")) + esc((value || "")))) + "</textarea>")) : (((((((((((("<input id=\"" + id)) + "\" type=\"")) + ((type || "text")))) + "\" value=\"")) + esc((value || "")))) + "\" autocomplete=\"off\">")))))) + "</label>");
+  field = (id, label, value, type) => ((("<label>" + esc(label)) + (((type === "area") ? (((("<textarea id=\"" + id) + "\">") + esc((value || ""))) + "</textarea>") : (((((("<input id=\"" + id) + "\" type=\"") + ((type || "text"))) + "\" value=\"") + esc((value || ""))) + "\" autocomplete=\"off\">")))) + "</label>");
   function textForm(title, label, value, make) {
-    function _cby1l3_17(body) {
+    function form_fn_body(body) {
       let inp;
       inp = body.querySelector("#sl-f1");
-      const _cby1l3_18 = () => {
+      function fn_2() {
         $("sl-form-ok").disabled = !inp.value.trim();
-      };
-      check = _cby1l3_18;
+      }
+      check = fn_2;
       inp.addEventListener("input", check);
-      const _cby1l3_19 = (e) => {
+      function on_keydown(e) {
         if (e.key === "Enter") {
           e.preventDefault();
           $("sl-form-ok").click();
         }
-      };
-      inp.addEventListener("keydown", _cby1l3_19);
+      }
+      inp.addEventListener("keydown", on_keydown);
       onOk = () => make(inp.value.trim());
     }
-    form(title, "Insert", field("sl-f1", label, value), _cby1l3_17);
+    form(title, "Insert", field("sl-f1", label, value), form_fn_body);
   }
   ICON = {important: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\"><path d=\"M0 0h24v24H0z\" fill=\"none\" /><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M7.629 8.662a1.22 1.22 0 0 0 1.136-.826a30.3 30.3 0 0 1 2.286-5.295c.409-.73 1.499-.712 1.898 0a30 30 0 0 1 2.285 5.295c.164.476.634.818 1.137.826a32 32 0 0 1 4.741.473c.861.15 1.184 1.132.572 1.73a35 35 0 0 1-3.789 3.216a1.14 1.14 0 0 0-.42 1.28a30.3 30.3 0 0 1 1.267 5.48c.111.839-.788 1.431-1.567 1.031a31.7 31.7 0 0 1-4.422-2.749a1.3 1.3 0 0 0-1.507 0a32 32 0 0 1-4.422 2.749c-.78.4-1.678-.192-1.566-1.032c.25-1.862.674-3.696 1.266-5.478a1.14 1.14 0 0 0-.42-1.281a34.5 34.5 0 0 1-3.789-3.216c-.61-.598-.287-1.58.573-1.73a33 33 0 0 1 4.74-.473\" /></svg>", idea: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\"><path d=\"M9 18h6M10 21h4\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"2\" /><path d=\"M12 3a6 6 0 0 0-3.5 10.9c.8.6 1.5 1.6 1.5 2.6h4c0-1 .7-2 1.5-2.6A6 6 0 0 0 12 3\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" /></svg>"};
   function span(cls, text) {
@@ -570,28 +567,28 @@ function _cby1l3_11() {
     }
     return s;
   }
-  const _cby1l3_21 = () => {
-    const _cby1l3_22 = (v) => {
+  function fn_3() {
+    function text_form_fn_v_2(v) {
       let s;
       s = span("tag-important-chip");
       s.insertAdjacentHTML("afterbegin", ICON.important);
       s.appendChild(document.createTextNode(v));
       return s;
-    };
-    return textForm("Important", "Important:", "", _cby1l3_22);
-  };
-  const _cby1l3_24 = () => {
-    const _cby1l3_25 = (v) => {
+    }
+    return textForm("Important", "Important:", "", text_form_fn_v_2);
+  }
+  function fn_4() {
+    function text_form_fn_v_4(v) {
       let s;
       s = span("tag-idea-chip");
       s.insertAdjacentHTML("afterbegin", ICON.idea);
       s.appendChild(document.createTextNode(v));
       return s;
-    };
-    return textForm("Idea", "Idea:", "", _cby1l3_25);
-  };
-  const _cby1l3_27 = () => {
-    const _cby1l3_28 = (v) => {
+    }
+    return textForm("Idea", "Idea:", "", text_form_fn_v_4);
+  }
+  function fn_5() {
+    function text_form_fn_v_6(v) {
       let box, tick;
       box = span("tag-check-chip");
       box.setAttribute("contenteditable", "false");
@@ -602,11 +599,11 @@ function _cby1l3_11() {
       box.appendChild(span("tag-check-label", v));
       box.lastChild.removeAttribute("spellcheck");
       return box;
-    };
-    return textForm("Checkbox", "Checkbox label:", "Task", _cby1l3_28);
-  };
-  const _cby1l3_31 = () => {
-    const _cby1l3_32 = (v) => {
+    }
+    return textForm("Checkbox", "Checkbox label:", "Task", text_form_fn_v_6);
+  }
+  function fn_6() {
+    function text_form_fn_v_8(v) {
       let opts, wrap, sel;
       opts = v.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 20);
       if (!opts.length) {
@@ -616,113 +613,111 @@ function _cby1l3_11() {
       wrap.setAttribute("contenteditable", "false");
       sel = document.createElement("select");
       sel.className = "tag-drop-select";
-      const _cby1l3_33 = (o) => {
+      function each_o_2(o) {
         let op;
         op = document.createElement("option");
         op.value = o;
         op.textContent = o;
         sel.appendChild(op);
-      };
-      opts.forEach(_cby1l3_33);
+      }
+      opts.forEach(each_o_2);
       wrap.appendChild(sel);
       return wrap;
-    };
-    return textForm("Dropdown chip", "Options (comma-separated):", "To do, Doing, Done", _cby1l3_32);
-  };
-  const _cby1l3_34 = () => {
+    }
+    return textForm("Dropdown chip", "Options (comma-separated):", "To do, Doing, Done", text_form_fn_v_8);
+  }
+  function fn_7() {
     hide();
     insertChip(span("tag-date-chip", new Date().toLocaleDateString()));
-  };
-  const _cby1l3_36 = () => {
-    const _cby1l3_37 = (v) => {
+  }
+  function fn_8() {
+    function text_form_fn_v_10(v) {
       let t;
       t = v.replace(/^#+/, "");
       return t ? span("tag-hash-chip", ("#" + t)) : null;
-    };
-    return textForm("Hashtag", "Hashtag:", "", _cby1l3_37);
-  };
-  TAGS = {important: _cby1l3_21, idea: _cby1l3_24, checkbox: _cby1l3_27, user: () => textForm("User tag", "Tag user:", "", (v) => span("tag-user-chip", ("@" + v))), dropdown: _cby1l3_31, date: _cby1l3_34, hashtag: _cby1l3_36, contact: () => textForm("Contact", "Contact info (name, phone, email...):", "", (v) => span("tag-contact-chip", v))};
-  pills = (attr, vals, cur, fmt) => ((("<div class=\"sl-pills\">" + vals.map((v) => ((((((((((((((("<button type=\"button\" class=\"sl-pill" + ((((v === cur)) ? " active" : "")))) + "\" ")) + attr)) + "=\"")) + v)) + "\">")) + ((fmt ? fmt(v) : v)))) + "</button>")).join(""))) + "</div>");
+    }
+    return textForm("Hashtag", "Hashtag:", "", text_form_fn_v_10);
+  }
+  TAGS = {important: fn_3, idea: fn_4, checkbox: fn_5, user: () => textForm("User tag", "Tag user:", "", (v) => span("tag-user-chip", ("@" + v))), dropdown: fn_6, date: fn_7, hashtag: fn_8, contact: () => textForm("Contact", "Contact info (name, phone, email...):", "", (v) => span("tag-contact-chip", v))};
+  pills = (attr, vals, cur, fmt) => (("<div class=\"sl-pills\">" + vals.map((v) => (((((((("<button type=\"button\" class=\"sl-pill" + (((v === cur) ? " active" : ""))) + "\" ") + attr) + "=\"") + v) + "\">") + ((fmt ? fmt(v) : v))) + "</button>")).join("")) + "</div>");
   function pickPills(body, attr, set) {
-    const _cby1l3_39 = (b) => {
-      function _cby1l3_40() {
-        body.querySelectorAll(((("[" + attr)) + "]")).forEach((x) => x.classList.toggle("active", (x === b)));
+    function each_b(b) {
+      function on_click_2() {
+        body.querySelectorAll((("[" + attr) + "]")).forEach((x) => x.classList.toggle("active", (x === b)));
         set(parseFloat(b.getAttribute(attr)));
       }
-      return b.addEventListener("click", _cby1l3_40);
-    };
-    body.querySelectorAll(((("[" + attr)) + "]")).forEach(_cby1l3_39);
+      return b.addEventListener("click", on_click_2);
+    }
+    body.querySelectorAll((("[" + attr) + "]")).forEach(each_b);
   }
-  const _cby1l3_45 = () => {
-    function _cby1l3_46(body) {
-      let prev;
-      const _cby1l3_47 = () => {
-        body.querySelector("#sl-dc-prev").textContent = (((((("Rolls " + dcCount)) + "d")) + dcSides)) + "! Tap the chip to roll again!";
-      };
-      prev = _cby1l3_47;
-      const _cby1l3_48 = (v) => {
+  function fn_9() {
+    function form_fn_body_3(body) {
+      function prev() {
+        body.querySelector("#sl-dc-prev").textContent = ((("Rolls " + dcCount) + "d") + dcSides) + "! Tap the chip to roll again!";
+      }
+      function pick_pills_fn_v_3(v) {
         dcCount = v;
         prev();
-      };
-      pickPills(body, "data-n", _cby1l3_48);
-      const _cby1l3_49 = (v) => {
+      }
+      pickPills(body, "data-n", pick_pills_fn_v_3);
+      function pick_pills_fn_v_4(v) {
         dcSides = v;
         prev();
-      };
-      pickPills(body, "data-s", _cby1l3_49);
+      }
+      pickPills(body, "data-s", pick_pills_fn_v_4);
       prev();
       onOk = () => dcBuildChip(dcCount, dcSides);
     }
-    return form("Dice Roller", "Insert", ((((((("<label>How many dice" + pills("data-n", [1, 2, 3, 4, 5, 6], dcCount))) + "</label><label>Sides")) + pills("data-s", [4, 6, 8, 10, 12, 20, 100], dcSides, (v) => ("d" + v)))) + "</label><div class=\"sl-status\" id=\"sl-dc-prev\"></div>"), _cby1l3_46);
-  };
-  const _cby1l3_54 = () => {
-    function _cby1l3_55(body) {
+    return form("Dice Roller", "Insert", (((("<label>How many dice" + pills("data-n", [1, 2, 3, 4, 5, 6], dcCount)) + "</label><label>Sides") + pills("data-s", [4, 6, 8, 10, 12, 20, 100], dcSides, (v) => ("d" + v))) + "</label><div class=\"sl-status\" id=\"sl-dc-prev\"></div>"), form_fn_body_3);
+  }
+  function fn_11() {
+    function form_fn_body_5(body) {
       let min;
       min = body.querySelector("#sl-pm-min");
-      const _cby1l3_56 = (v) => {
+      function pick_pills_fn_v_6(v) {
         min.value = String(v);
         check();
-      };
-      pickPills(body, "data-m", _cby1l3_56);
-      const _cby1l3_57 = () => {
+      }
+      pickPills(body, "data-m", pick_pills_fn_v_6);
+      function fn_12() {
         let v;
         v = parseFloat(min.value);
-        $("sl-form-ok").disabled = !((isFinite(v) && ((v > 0))));
-      };
-      check = _cby1l3_57;
-      const _cby1l3_58 = () => {
+        $("sl-form-ok").disabled = !((isFinite(v) && (v > 0)));
+      }
+      check = fn_12;
+      function on_input_2() {
         body.querySelectorAll("[data-m]").forEach((x) => x.classList.toggle("active", (parseFloat(x.getAttribute("data-m")) === parseFloat(min.value))));
         check();
-      };
-      min.addEventListener("input", _cby1l3_58);
+      }
+      min.addEventListener("input", on_input_2);
       onOk = () => pmBuildChip((body.querySelector("#sl-pm-label").value.trim() || "Focus"), Math.max(1, Math.min(180, (parseFloat(min.value) || 25))));
     }
-    return form("Focus Timer", "Insert", (((((((field("sl-pm-label", "Label", "Focus") + "<label>Minutes")) + pills("data-m", [5, 10, 15, 25, 45, 60], 25))) + "</label>")) + field("sl-pm-min", "Or type minutes (1 to 180)", "25", "number")), _cby1l3_55);
-  };
-  const _cby1l3_61 = () => {
-    function _cby1l3_62(body) {
+    return form("Focus Timer", "Insert", ((((field("sl-pm-label", "Label", "Focus") + "<label>Minutes") + pills("data-m", [5, 10, 15, 25, 45, 60], 25)) + "</label>") + field("sl-pm-min", "Or type minutes (1 to 180)", "25", "number")), form_fn_body_5);
+  }
+  function fn_14() {
+    function form_fn_body_7(body) {
       let f, b;
       f = body.querySelector("#sl-fl-front");
       b = body.querySelector("#sl-fl-back");
-      const _cby1l3_63 = () => {
-        $("sl-form-ok").disabled = ((!f.value.trim())) || ((!b.value.trim()));
-      };
-      check = _cby1l3_63;
+      function fn_15() {
+        $("sl-form-ok").disabled = (!f.value.trim()) || (!b.value.trim());
+      }
+      check = fn_15;
       f.addEventListener("input", check);
       b.addEventListener("input", check);
       onOk = () => flBuildChip(f.value.trim(), b.value.trim());
     }
-    return form("Flashcard", "Insert", (field("sl-fl-front", "Front (question)", "", "area") + field("sl-fl-back", "Back (answer)", "", "area")), _cby1l3_62);
-  };
-  const _cby1l3_69 = () => {
-    function _cby1l3_70(body) {
+    return form("Flashcard", "Insert", (field("sl-fl-front", "Front (question)", "", "area") + field("sl-fl-back", "Back (answer)", "", "area")), form_fn_body_7);
+  }
+  function fn_17() {
+    function form_fn_body_9(body) {
       let msg, when, st;
       msg = body.querySelector("#sl-tc-msg");
       when = body.querySelector("#sl-tc-when");
       st = body.querySelector("#sl-tc-status");
       when.min = tcLocalInputValue((Date.now() + 60000));
-      const _cby1l3_72 = (b) => {
-        function _cby1l3_73() {
+      function each_b_3(b) {
+        function on_click_6() {
           let d, a;
           d = new Date();
           a = b.getAttribute("data-add");
@@ -739,10 +734,10 @@ function _cby1l3_11() {
           body.querySelectorAll("[data-add]").forEach((x) => x.classList.toggle("active", (x === b)));
           check();
         }
-        return b.addEventListener("click", _cby1l3_73);
-      };
-      body.querySelectorAll("[data-add]").forEach(_cby1l3_72);
-      const _cby1l3_74 = () => {
+        return b.addEventListener("click", on_click_6);
+      }
+      body.querySelectorAll("[data-add]").forEach(each_b_3);
+      function fn_18() {
         let t, ok, bad;
         t = when.value ? new Date(when.value).getTime() : NaN;
         ok = false;
@@ -757,22 +752,22 @@ function _cby1l3_11() {
           text = "Pick a time in the future!";
           bad = true;
         } else {
-          text = (((((("Opens " + tcFormatDate(t))) + " (in ")) + tcLeftLabel((t - Date.now())))) + ")!";
+          text = ((("Opens " + tcFormatDate(t)) + " (in ") + tcLeftLabel((t - Date.now()))) + ")!";
           ok = true;
         }
         st.textContent = text;
         st.classList.toggle("bad", bad);
         $("sl-form-ok").disabled = !ok;
-      };
-      check = _cby1l3_74;
+      }
+      check = fn_18;
       msg.addEventListener("input", check);
       when.addEventListener("input", check);
       when.addEventListener("change", check);
       onOk = () => tcBuildChip((body.querySelector("#sl-tc-label").value.trim() || "Time Capsule"), msg.value.trim(), new Date(when.value).getTime());
     }
-    return form("Time Capsule", "Seal it", (((((field("sl-tc-label", "Label", "Time Capsule") + field("sl-tc-msg", "A message for the future", "", "area"))) + field("sl-tc-when", "Opens on", tcLocalInputValue((Date.now() + ((7 * 86400000)))), "datetime-local"))) + "<div class=\"sl-pills\"><button type=\"button\" class=\"sl-pill\" data-add=\"day\">+1 day</button><button type=\"button\" class=\"sl-pill active\" data-add=\"week\">+1 week</button><button type=\"button\" class=\"sl-pill\" data-add=\"month\">+1 month</button><button type=\"button\" class=\"sl-pill\" data-add=\"year\">+1 year</button></div><div class=\"sl-status\" id=\"sl-tc-status\"></div>"), _cby1l3_70);
-  };
-  SKILLS = {dice: _cby1l3_45, timer: _cby1l3_54, flashcard: _cby1l3_61, capsule: _cby1l3_69};
+    return form("Time Capsule", "Seal it", (((field("sl-tc-label", "Label", "Time Capsule") + field("sl-tc-msg", "A message for the future", "", "area")) + field("sl-tc-when", "Opens on", tcLocalInputValue((Date.now() + (7 * 86400000))), "datetime-local")) + "<div class=\"sl-pills\"><button type=\"button\" class=\"sl-pill\" data-add=\"day\">+1 day</button><button type=\"button\" class=\"sl-pill active\" data-add=\"week\">+1 week</button><button type=\"button\" class=\"sl-pill\" data-add=\"month\">+1 month</button><button type=\"button\" class=\"sl-pill\" data-add=\"year\">+1 year</button></div><div class=\"sl-status\" id=\"sl-tc-status\"></div>"), form_fn_body_9);
+  }
+  SKILLS = {dice: fn_9, timer: fn_11, flashcard: fn_14, capsule: fn_17};
   function toNewStyle() {
     try {
       localStorage.setItem("radii-mobile-style-bitbook", "new");
@@ -784,7 +779,7 @@ function _cby1l3_11() {
     location.href = "new/";
   }
   function start() {
-    let tagsBtn, skillsBtn, c, ACT, chipAt;
+    let tagsBtn, skillsBtn, c, ACT;
     if (!$("sl-tags-sheet")) {
       return;
     }
@@ -792,41 +787,41 @@ function _cby1l3_11() {
     skillsBtn = $("sl-skills-btn");
     [tagsBtn, skillsBtn].forEach((b) => (b && b.addEventListener("mousedown", (e) => e.preventDefault())));
     if (tagsBtn) {
-      const _cby1l3_75 = () => {
+      function on_click_7() {
         click(700);
         show(($("sl-tags-sheet").hidden ? "sl-tags-sheet" : null));
-      };
-      tagsBtn.addEventListener("click", _cby1l3_75);
+      }
+      tagsBtn.addEventListener("click", on_click_7);
     }
     if (skillsBtn) {
-      const _cby1l3_76 = () => {
+      function on_click_8() {
         click(700);
         show(($("sl-skills-sheet").hidden ? "sl-skills-sheet" : null));
-      };
-      skillsBtn.addEventListener("click", _cby1l3_76);
+      }
+      skillsBtn.addEventListener("click", on_click_8);
     }
     $("sl-shield").addEventListener("click", hide);
     document.querySelectorAll(".sl-sheet .sl-x").forEach((x) => x.addEventListener("click", hide));
     $("sl-form-cancel").addEventListener("click", hide);
-    const _cby1l3_77 = (e) => {
-      if (((e.key === "Escape")) && ((!$("sl-shield").hidden))) {
+    function on_keydown_2(e) {
+      if ((e.key === "Escape") && (!$("sl-shield").hidden)) {
         hide();
       }
-    };
-    document.addEventListener("keydown", _cby1l3_77);
-    const _cby1l3_79 = (b) => {
-      const _cby1l3_80 = () => {
+    }
+    document.addEventListener("keydown", on_keydown_2);
+    function each_b_4(b) {
+      function on_click_10() {
         let f;
         f = TAGS[b.getAttribute("data-tag")];
         if (f) {
           f();
         }
-      };
-      return b.addEventListener("click", _cby1l3_80);
-    };
-    document.querySelectorAll("#sl-tags-sheet [data-tag]").forEach(_cby1l3_79);
-    const _cby1l3_82 = (b) => {
-      function _cby1l3_83() {
+      }
+      return b.addEventListener("click", on_click_10);
+    }
+    document.querySelectorAll("#sl-tags-sheet [data-tag]").forEach(each_b_4);
+    function each_b_5(b) {
+      function on_click_12() {
         let f;
         f = SKILLS[b.getAttribute("data-skill")];
         if (f) {
@@ -835,12 +830,12 @@ function _cby1l3_11() {
           toNewStyle();
         }
       }
-      return b.addEventListener("click", _cby1l3_83);
-    };
-    document.querySelectorAll("#sl-skills-sheet [data-skill]").forEach(_cby1l3_82);
-    function _cby1l3_84() {
+      return b.addEventListener("click", on_click_12);
+    }
+    document.querySelectorAll("#sl-skills-sheet [data-skill]").forEach(each_b_5);
+    function on_click_13() {
       let chip;
-      if (this.disabled || ((!onOk))) {
+      if (this.disabled || (!onOk)) {
         return;
       }
       chip = onOk();
@@ -850,29 +845,28 @@ function _cby1l3_11() {
       hide();
       insertChip(chip);
     }
-    $("sl-form-ok").addEventListener("click", _cby1l3_84);
+    $("sl-form-ok").addEventListener("click", on_click_13);
     c = cv();
     if (!c) {
       return;
     }
     ACT = [[".fl-chip", flFlip], [".pm-chip", pmToggle], [".dc-chip", dcRollChip], [".tc-chip", tcToggleChip]];
-    const _cby1l3_85 = (t) => {
+    function chipAt(t) {
       for (let [sel, fn] of ACT) {
-        const el = ((t && t.closest)) ? t.closest(sel) : null;
+        const el = (t && t.closest) ? t.closest(sel) : null;
         if (el && c.contains(el)) {
           return [el, fn];
         }
       }
       return null;
-    };
-    chipAt = _cby1l3_85;
-    const _cby1l3_86 = (e) => {
+    }
+    function on_mousedown(e) {
       if (chipAt(e.target)) {
         e.preventDefault();
       }
-    };
-    c.addEventListener("mousedown", _cby1l3_86);
-    function _cby1l3_87(e) {
+    }
+    c.addEventListener("mousedown", on_mousedown);
+    function on_click_14(e) {
       let hit, box;
       hit = chipAt(e.target);
       if (hit) {
@@ -881,7 +875,7 @@ function _cby1l3_11() {
         save();
         return;
       }
-      box = ((e.target && e.target.closest)) ? e.target.closest(".tag-check-box") : null;
+      box = (e.target && e.target.closest) ? e.target.closest(".tag-check-box") : null;
       if (box) {
         if (box.checked) {
           box.setAttribute("checked", "");
@@ -891,38 +885,38 @@ function _cby1l3_11() {
         save();
       }
     }
-    c.addEventListener("click", _cby1l3_87);
-    function _cby1l3_88(e) {
+    c.addEventListener("click", on_click_14);
+    function on_change(e) {
       let s;
       s = e.target;
-      if (((((!s)) || ((!s.classList)))) || ((!s.classList.contains("tag-drop-select")))) {
+      if (((!s) || (!s.classList)) || (!s.classList.contains("tag-drop-select"))) {
         return;
       }
-      const _cby1l3_89 = (o) => {
+      function each_o_3(o) {
         if (o.selected) {
           o.setAttribute("selected", "");
         } else {
           o.removeAttribute("selected");
         }
-      };
-      Array.from(s.options).forEach(_cby1l3_89);
+      }
+      Array.from(s.options).forEach(each_o_3);
       save();
     }
-    c.addEventListener("change", _cby1l3_88);
+    c.addEventListener("change", on_change);
     pmSweep();
     tcSweep();
     setInterval(tcSweep, 30000);
     try {
-      function _cby1l3_90(recs) {
+      function fn_recs(recs) {
         for (let r of recs) {
-          if (((r.type === "childList")) && r.addedNodes.length) {
+          if ((r.type === "childList") && r.addedNodes.length) {
             pmSweep();
             tcSweep();
             return;
           }
         }
       }
-      new MutationObserver(_cby1l3_90).observe(c, {childList: true, subtree: true});
+      new MutationObserver(fn_recs).observe(c, {childList: true, subtree: true});
     } catch (__e19) {
       {
         const e = __e19;
@@ -935,4 +929,4 @@ function _cby1l3_11() {
     start();
   }
 }
-_cby1l3_11();
+fn_y1l3();
