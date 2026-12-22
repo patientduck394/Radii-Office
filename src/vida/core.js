@@ -161,7 +161,7 @@
   V.camAt = (T) => {
     const c = V.proj.camera; if (!c || c.on === false) return null;
     const v = {}; V.CAMPROPS.forEach((k) => { v[k] = V.valueAt(c, k, T); });
-    const st = { x: v.cx, y: v.cy, z: Math.max(0.05, v.cz), r: v.cr, b: v.cb, c: v.cc, s: v.cs, bl: Math.max(0, v.cbl), h: v.ch };
+    const st = { x: -v.cx || 0, y: -v.cy || 0, z: Math.max(0.05, v.cz), r: v.cr, b: v.cb, c: v.cc, s: v.cs, bl: Math.max(0, v.cbl), h: v.ch };
     return (st.x || st.y || st.z !== 1 || st.r || st.b !== 1 || st.c !== 1 || st.s !== 1 || st.bl || st.h) ? st : null;
   };
   V.defaultFx = () => ({ brightness: 1, contrast: 1, saturate: 1, blur: 0, hue: 0, grayscale: 0, sepia: 0, invert: 0 });

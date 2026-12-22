@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '0443828408b6';
+const VERSION = '73b5ec76a866';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","53512da20d"],
@@ -812,7 +812,7 @@ const CORE = [["/","53512da20d"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
   ["/pluginscript.js?v=20261219p","d454bf380c"],
-  ["/plume/Plume.zip","b73f53aa35"],
+  ["/plume/Plume.zip","cf79d249e3"],
   ["/poolside-site.css?v=20261219p","dd16f2faeb"],
   ["/prodly/","d25f5b4e32"],
   ["/prodly/data.js?v=20261219p","2918b5772b"],
@@ -885,14 +885,14 @@ const CORE = [["/","53512da20d"],
   ["/ui-motion.js?v=20261219p","626d9e0a20"],
   ["/vadivam-all.js?v=20261219p","d224b036ce"],
   ["/vadivam-all.js?v=20261220u","d224b036ce"],
-  ["/vida/","8ba88d250d"],
+  ["/vida/","ef1e449ab7"],
   ["/vida/app.js?v=20261221o","a13e8921b0"],
   ["/vida/apple-touch-icon.png","7b68e11ca8"],
   ["/vida/bg.js?v=20261219p","25df8e14a8"],
   ["/vida/bridge.html","10567fed0c"],
   ["/vida/bridge.js","5e060721f8"],
   ["/vida/collab-vida.js?v=20261219p","1b3c7522f1"],
-  ["/vida/core.js?v=20261221i","4c67172280"],
+  ["/vida/core.js?v=20261221j","18e35cd9fc"],
   ["/vida/dodge.js?v=20261219p","4cec5d0b54"],
   ["/vida/favicon.svg","5791f5595f"],
   ["/vida/fx.js?v=20261221w","507845c721"],
@@ -905,7 +905,7 @@ const CORE = [["/","53512da20d"],
   ["/vida/games6.js?v=20261219p","9b65811b51"],
   ["/vida/games7.js?v=20261219p","e9085eea07"],
   ["/vida/hub.js?v=20261221b","e375dd574f"],
-  ["/vida/index.html","8ba88d250d"],
+  ["/vida/index.html","ef1e449ab7"],
   ["/vida/mango.js?v=20261221j","cbedc07a47"],
   ["/vida/manifest.json","6f2ebb3ee6"],
   ["/vida/radii-collab.css?v=20261219p","8b8ee6cb67"],
