@@ -350,6 +350,36 @@
   function dup() { var out = [], made = []; selEls().forEach(function (e) { var c = JSON.parse(JSON.stringify(e)); c.id = PL.uid(); c.x += 24; c.y += 24; made.push(c); pg().els.push(c); out.push(c.id); }); remapGroups(made); sel = out; drawPage(); drawSel(); drawBar(); renderLayers(); commit(); }
   function copy() { clip = selEls().map(function (e) { return JSON.parse(JSON.stringify(e)); }); if (clip.length) toast('Copied!'); }
   function paste() { if (!clip.length) return; var out = [], made = []; clip.forEach(function (e) { var c = JSON.parse(JSON.stringify(e)); c.id = PL.uid(); c.x += 24; c.y += 24; made.push(c); pg().els.push(c); out.push(c.id); }); remapGroups(made); clip = clip.map(function (e) { var c = JSON.parse(JSON.stringify(e)); c.x += 24; c.y += 24; return c; }); sel = out; drawPage(); drawSel(); drawBar(); renderLayers(); commit(); }
+  // Paste style (Cmd/Ctrl+Shift+V): the look of the copied object goes onto the selected ones, with the same shadow and effect distances and directions
+  // (the numbers are copied as they are) and the same gradient placement (gradients are measured in fractions of the box, so they land the same way on the new object)
+  // a gradient keeps its real size (never shrunk to fit) and, on pieces that touch the copied object, its place on the page: its line is worked out in pixels from the copied object, then measured again against the new object
+  // (fractions of the box that may sit outside it), so the pieces of a logo that get the same style still share one gradient across the whole logo
+  function carryGrad(g, src, d) {
+    var c = JSON.parse(JSON.stringify(g)); if (!g || typeof g !== 'object' || g.kind === 'pattern' || !(src.w > 0) || !(src.h > 0) || !(d.w > 0) || !(d.h > 0)) return c;
+    // touching or overlapping the copied object (parts of one logo): the gradient stays at its place on the page.
+    // far away from it: the gradient keeps its full size and is centered on the new object, so it never ends up shrunk, stretched or out of sight
+    var over = d.x < src.x + src.w && d.x + d.w > src.x && d.y < src.y + src.h && d.y + d.h > src.y;
+    function to(x, y) { return over ? [(x + src.x - d.x) / d.w, (y + src.y - d.y) / d.h] : [(x - src.w / 2 + d.w / 2) / d.w, (y - src.h / 2 + d.h / 2) / d.h]; }
+    if (g.kind === 'radial') { var G = PL.radialGeo(g, src.w, src.h); c.p0 = to(G.cx, G.cy); c.p1 = to(G.cx + Math.cos(G.ang) * G.R, G.cy + Math.sin(G.ang) * G.R); }
+    else { var l = PL.gradLine(g.a, src.w, src.h, g); c.p0 = to(l[0], l[1]); c.p1 = to(l[2], l[3]); }
+    return c;
+  }
+  var STYLE_KEYS = ['stroke', 'sw', 'dash', 'opacity', 'blend', 'shadow', 'fxs', 'blur', 'fx'];
+  function pasteStyle() {
+    var src = clip[0]; if (!src) { toast('Copy something first, then select what should get its style!'); return; }
+    var list = selEls().filter(function (e) { return !e.locked; }); if (!list.length) { toast('Select something to paste the style onto!'); return; }
+    var look = src.type === 'text' ? src.color : src.fill;
+    list.forEach(function (d) {
+      if (d.id === src.id) return;
+      var key = d.type === 'text' ? 'color' : d.type === 'shape' ? 'fill' : null;
+      if (key && look != null) d[key] = carryGrad(look, src, d);
+      else if (key && look == null && d.type === 'shape') d.fill = null;
+      STYLE_KEYS.forEach(function (k) { if (d.type === 'text' && (k === 'stroke' || k === 'sw' || k === 'dash')) return; if (src[k] === undefined) delete d[k]; else d[k] = k === 'stroke' ? carryGrad(src[k], src, d) : JSON.parse(JSON.stringify(src[k])); });
+      if (d.type === 'text' && src.type === 'text') ['font', 'bold', 'italic', 'underline', 'align', 'lh', 'ls'].forEach(function (k) { if (src[k] !== undefined) d[k] = src[k]; });
+      if (d.type === 'image' && src.type === 'image' && src.photo !== undefined) d.photo = JSON.parse(JSON.stringify(src.photo));
+    });
+    drawPage(); drawSel(); drawBar(); renderLayers(); commit(); toast('Style pasted!');
+  }
   function order(how) { var p = pg(), list = selEls(); if (!list.length) return; var ids = list.map(function (e) { return e.id; }); if (how === 'front') { p.els = p.els.filter(function (e) { return ids.indexOf(e.id) < 0; }).concat(list); } else if (how === 'back') { p.els = list.concat(p.els.filter(function (e) { return ids.indexOf(e.id) < 0; })); } else { var arr = p.els; for (var i = how === 'up' ? arr.length - 2 : 1; how === 'up' ? i >= 0 : i < arr.length; i += how === 'up' ? -1 : 1) { var j = i + (how === 'up' ? 1 : -1); if (ids.indexOf(arr[i].id) >= 0 && ids.indexOf(arr[j].id) < 0) { var t = arr[i]; arr[i] = arr[j]; arr[j] = t; } } } drawPage(); drawSel(); renderLayers(); commit(); }
   function alignTo(how) { var p = pg(), list = selEls(); if (!list.length) return; var b = list.length > 1 ? bboxOf(list) : { x: 0, y: 0, w: p.w, h: p.h }; if (list.length === 1) { b = { x: 0, y: 0, w: p.w, h: p.h }; } list.forEach(function (e) { if (how === 'l') e.x = b.x; if (how === 'c') e.x = b.x + (b.w - e.w) / 2; if (how === 'r') e.x = b.x + b.w - e.w; if (how === 't') e.y = b.y; if (how === 'm') e.y = b.y + (b.h - e.h) / 2; if (how === 'b') e.y = b.y + b.h - e.h; }); drawPage(); drawSel(); commit(); }
   function toggleLock() { var l = selEls(); var to = !l.every(function (e) { return e.locked; }); l.forEach(function (e) { e.locked = to; }); drawPage(); drawSel(); drawBar(); renderLayers(); commit(); }
@@ -362,7 +392,7 @@
   function menuAt(x, y, items) { var m = el('div', 'menu'); items.forEach(function (it) { if (it === '-') { m.appendChild(el('hr')); return; } if (it.sub) { m.appendChild(el('div', 'sub', esc(it.sub))); return; } var b = el('button', '', (it.icon ? ico(it.icon) : '') + '<span>' + esc(it.label) + '</span>'); b.type = 'button'; b.addEventListener('click', function () { closeMenu(); it.run(); }); m.appendChild(b); }); showMenu(m, x, y); }
   function menuFor(btn, items) { var r = btn.getBoundingClientRect(); menuAt(r.left, r.bottom + 6, items); }
   function popFor(btn, build) { var m = el('div', 'menu pop'); build(m); var r = btn.getBoundingClientRect(); showMenu(m, r.left, r.bottom + 6); return m; }
-  function elementMenu() { return [{ label: 'Copy', icon: 'copy', run: copy }, { label: 'Duplicate', icon: 'copy', run: dup }, '-', { label: 'Bring to front', icon: 'front', run: function () { order('front'); } }, { label: 'Send to back', icon: 'back', run: function () { order('back'); } }, '-', { label: 'Lock or unlock', icon: 'lock', run: toggleLock }, { label: 'Delete', icon: 'trash', run: del }]; }
+  function elementMenu() { return [{ label: 'Copy', icon: 'copy', run: copy }, { label: 'Paste style (Cmd/Ctrl+Shift+V)', icon: 'copy', run: pasteStyle }, { label: 'Duplicate', icon: 'copy', run: dup }, '-', { label: 'Bring to front', icon: 'front', run: function () { order('front'); } }, { label: 'Send to back', icon: 'back', run: function () { order('back'); } }, '-', { label: 'Lock or unlock', icon: 'lock', run: toggleLock }, { label: 'Delete', icon: 'trash', run: del }]; }
   function slider(m, label, min, max, step, val, on, fmt) { var r = el('div', 'row', '<label>' + label + '</label>'), i = el('input'), o = el('output'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = val; o.textContent = fmt ? fmt(+val) : val; i.addEventListener('input', function () { o.textContent = fmt ? fmt(+i.value) : i.value; on(+i.value, false); }); i.addEventListener('change', function () { on(+i.value, true); }); r.append(i, o); m.appendChild(r); return i; }
 
   // ---------- the bar above the page ----------
@@ -698,7 +728,7 @@
   $('scroll').addEventListener('dragover', function (e) { e.preventDefault(); }); $('scroll').addEventListener('drop', function (e) { e.preventDefault(); var at = pt(e); [].forEach.call(e.dataTransfer.files, function (f) { if (/^image\//.test(f.type)) readImage(f, at); }); });
   document.addEventListener('keydown', function (e) {
     var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; var mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
-    if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); } else if (mod && k === 'y') { e.preventDefault(); redo(); } else if (mod && k === 'c') { copy(); } else if (mod && k === 'v') { if (clip.length) { e.preventDefault(); paste(); } } else if (mod && k === 'x') { copy(); del(); } else if (mod && k === 'd') { e.preventDefault(); dup(); } else if (mod && k === 'g') { e.preventDefault(); e.shiftKey ? ungroup() : group(); } else if (mod && k === 'a') { e.preventDefault(); sel = pg().els.filter(function (x) { return !x.hidden; }).map(function (x) { return x.id; }); drawSel(); drawBar(); renderLayers(); }
+    if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); } else if (mod && k === 'y') { e.preventDefault(); redo(); } else if (mod && k === 'c') { copy(); } else if (mod && k === 'v' && e.shiftKey) { e.preventDefault(); pasteStyle(); } else if (mod && k === 'v') { if (clip.length) { e.preventDefault(); paste(); } } else if (mod && k === 'x') { copy(); del(); } else if (mod && k === 'd') { e.preventDefault(); dup(); } else if (mod && k === 'g') { e.preventDefault(); e.shiftKey ? ungroup() : group(); } else if (mod && k === 'a') { e.preventDefault(); sel = pg().els.filter(function (x) { return !x.hidden; }).map(function (x) { return x.id; }); drawSel(); drawBar(); renderLayers(); }
     else if (k === 'delete' || k === 'backspace') { if (sel.length) { e.preventDefault(); del(); } } else if (k === 'escape') { sel = []; drawSel(); drawBar(); renderLayers(); closeMenu(); } else if (mod && k === ']') { e.preventDefault(); order(e.shiftKey ? 'front' : 'up'); } else if (mod && k === '[') { e.preventDefault(); order(e.shiftKey ? 'back' : 'down'); }
     else if (k.indexOf('arrow') === 0 && sel.length) { e.preventDefault(); var d = e.shiftKey ? 10 : 1; selEls().forEach(function (x) { if (x.locked) return; if (k === 'arrowleft') x.x -= d; if (k === 'arrowright') x.x += d; if (k === 'arrowup') x.y -= d; if (k === 'arrowdown') x.y += d; redrawOne(x); }); drawSel(); clearTimeout(nudgeT); nudgeT = setTimeout(commit, 400); }
   });
