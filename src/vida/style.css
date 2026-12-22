@@ -402,3 +402,12 @@ body.fs #viewport #fsbar.show { opacity: 1; pointer-events: auto; transform: tra
 .trow.camtrow { background-color: rgba(37, 99, 235, .04) !important; background-image: linear-gradient(90deg, rgba(37, 99, 235, .09) 1px, transparent 1px); }
 .clip.camclip { --cap: #2563eb; --ln: #60a5fa; background-color: #e3eeff; color: #1e3a8a; cursor: grab; } .clip.camclip.core { cursor: pointer; background-color: #d6e6ff; --ln: #2563eb; } .clip.camclip.off { opacity: .45; filter: grayscale(.6); }
 .clip.camclip .camk.sum { background: #2563eb; border-color: #fff; z-index: 2; }
+
+/* camera layers exactly like a normal layer (name cell and strap clip), just in blue */
+.tname.camlay { padding: 0 6px 0 12px; font-weight: 700; color: inherit; box-shadow: none; background: transparent; }
+.tname.camlay.sel { background: rgba(37, 99, 235, .1); } .tname.camlay .camli { display: none; } .tname.camlay.off { opacity: .6; }
+.trow.camtrow { background-color: transparent !important; background-image: linear-gradient(90deg, rgba(6, 182, 212, .07) 1px, transparent 1px); }
+.trow.camtrow::after, .tname.camlay::after { background: repeating-linear-gradient(90deg, #93c5fd 0 14px, #ffffff 14px 18px, #bfdbfe 18px 32px, #ffffff 32px 36px); }
+.clip.camclip { --cap: #2563eb; --ln: #93c5fd; background-color: #eef5ff; color: #1e3a8a; } .clip.camclip.core { background-color: #eef5ff; --ln: #93c5fd; }
+.clip.camclip.core .edge { pointer-events: none; cursor: default; }
+.tname.camlay.camcore, .tname.camlay { color: var(--ink, #0f172a); font-weight: 700; }

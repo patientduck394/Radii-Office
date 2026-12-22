@@ -472,7 +472,7 @@
       const lk = el('button', 'ib', V.icon('lock')); lk.title = 'The camera cannot be deleted'; lk.onclick = (e) => { e.stopPropagation(); camRefuse(); }; nm.appendChild(lk);
       nm.onclick = () => select('camera'); names.appendChild(nm);
       const row = el('div', 'trow camtrow'); row.onpointerdown = (e) => { if (e.target === row) select('camera'); };
-      const bar = el('div', 'clip camclip core' + (sel === 'camera' ? ' sel' : '') + (cam.on === false ? ' off' : ''), '<span>Camera</span>'); bar.style.left = '0px'; bar.style.width = Math.max(30, cam.dur * pps) + 'px';
+      const bar = el('div', 'clip camclip core' + (sel === 'camera' ? ' sel' : '') + (cam.on === false ? ' off' : ''), '<span>Camera</span><i class="edge l"></i><i class="edge r"></i>'); bar.style.left = '0px'; bar.style.width = Math.max(30, cam.dur * pps) + 'px';
       const seen = {}; CAMROWS.forEach(([, props]) => V.kfList(cam, props[0]).forEach((k) => { const key = Math.round(k.t * 1000); if (!seen[key]) { seen[key] = 1; const d = el('i', 'camk sum'); d.style.left = k.t * pps + 'px'; d.title = 'A camera keyframe at ' + r2(k.t) + 's'; bar.appendChild(d); } }));
       bar.onpointerdown = (e) => { e.stopPropagation(); const r = bar.getBoundingClientRect(); seek(Math.max(0, Math.min(cam.dur, (e.clientX - r.left) / pps))); select('camera'); };
       row.appendChild(bar); lane.appendChild(row); h += ROWH;
