@@ -31,7 +31,7 @@
     return c;
   }
   function send(c, o) { if (c.ws && c.ws.readyState === 1) c.ws.send(JSON.stringify(o)); }
-  function ta() { return document.getElementById('body') || document.getElementById('vbody'); }
+  function ta() { return document.getElementById('body') || document.getElementById('vbody') || document.getElementById('vrich'); }
 
   function setText(n, text, ops) {      // puts new text in the note; the caret moves with the text
     if (H.isOpen(n.id) && H.state().ui.mode === 'visual' && window.HNVisual) { n.body = text; H.touch(n); window.HNVisual.replace(n, text, ops); H.drawList(); return; }
@@ -165,11 +165,11 @@
   function start() {
     H = window.Humidnotes; OT = window.HNOT; if (!H || !H.dialog || !OT) return;
     document.addEventListener('click', function (e) { var b = e.target.closest('[data-live=panel]'); if (b) { var n = H.note(H.state().ui.sel); if (n && n.live) panel(n); } });
-    document.addEventListener('input', function (e) { if (e.target.id === 'body' || e.target.id === 'vbody' || e.target.id === 'title') check(); });
+    document.addEventListener('input', function (e) { if (e.target.id === 'body' || e.target.id === 'vbody' || e.target.id === 'vrich' || e.target.id === 'title') check(); });
     setInterval(check, 250);
     document.addEventListener('selectionchange', function () {
       var t = ta(); if (!t || document.activeElement !== t) return; var n = H.note(H.state().ui.sel); if (!n || !n.live) return; var c = conns[n.live.id]; if (!c || !c.ready) return;
-      clearTimeout(c.cu); c.cu = setTimeout(function () { var o = t.id === 'vbody' ? window.HNVisual.caretAbs() - t.selectionStart : 0; send(c, { t: 'cur', a: o + t.selectionStart, b: o + t.selectionEnd }); }, 150);
+      clearTimeout(c.cu); c.cu = setTimeout(function () { var sa = t.id === 'body' ? [t.selectionStart, t.selectionEnd] : window.HNVisual.selAbs(); send(c, { t: 'cur', a: sa[0], b: sa[1] }); }, 150);
     });
     H.state().notes.filter(function (n) { return n.live; }).slice(0, 8).forEach(function (n) { connect(n); });
     addEventListener('online', function () { H.state().notes.forEach(function (n) { if (n.live) { var c = conns[n.live.id]; if (!c || !c.ws || c.ws.readyState > 1) connect(n); } }); });
