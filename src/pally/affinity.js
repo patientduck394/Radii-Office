@@ -82,7 +82,7 @@
     l.sort(function (a, b) { return pg.els.indexOf(a) - pg.els.indexOf(b); });
     var base = l[0], rest = l.slice(1);
     if (rest.every(function (e) { return e.clip === base.id; })) { rest.forEach(function (e) { delete e.clip; }); P.drawPage(); P.commit(); X.toast('Clipping released!'); return; }
-    if (base.type !== 'shape' || base.open) { X.toast('The lowest one has to be a closed shape, because it becomes the frame!'); return; }
+    if (base.type !== 'shape') { X.toast('The lowest one has to be a shape or a line, because it becomes the frame!'); return; }
     rest.forEach(function (e) { e.clip = base.id; }); P.drawPage(); P.commit(); X.toast('Clipped! Everything above the bottom shape now shows only inside it. Press Ctrl+M again to release!');
   }
   mk('clip', 'Clip', function () { clipSel(); });
