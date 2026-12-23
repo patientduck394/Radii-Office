@@ -60,13 +60,13 @@
   // ---------- the open block: inline "break open" ----------
   // Only the piece your caret touches (a bold word, a chip, a link, the # of a heading) shows its Keydown marks. Everything else stays formatted.
   // The editing surface is a contenteditable whose truth is the block's raw text: formatted pieces are locked chips that remember their raw text (data-raw).
-  var TOK = /`[^`\n]+`|\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|~_[^\n]+?_~|-_[^\n]+?_-|(?<![*\w])\*[^*\s][^*\n]*\*(?!\*)|%[a-z]+\.[A-Za-z0-9]+\([^)\n]*\)|#[A-Z]{1,3}\.[a-z]+\([^)\n]*\)|#[A-Z]{1,3}\([^)\n]*\)|#[A-Z]{1,3}#[^#\n]*#[#_~=\]\-]?|\[[^\]\n]+\]\([^)\n]+\)|\{badge[^}\n]*\}/g;
+  var TOK = /\[\[[^\[\]\n]+\]\]|`[^`\n]+`|\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|~_[^\n]+?_~|-_[^\n]+?_-|(?<![*\w])\*[^*\s][^*\n]*\*(?!\*)|%[a-z]+\.[A-Za-z0-9]+\([^)\n]*\)|#[A-Z]{1,3}\.[a-z]+\([^)\n]*\)|#[A-Z]{1,3}\([^)\n]*\)|#[A-Z]{1,3}#[^#\n]*#[#_~=\]\-]?|\[[^\]\n]+\]\([^)\n]+\)|\{badge[^}\n]*\}/g;
   var NOT_SIMPLE = /^\s*(```|~~~|::|\||@@|\$\$|\{[a-z]|<|---|===|\+\+\+|\[\[)|^ {4,}\S|^\t/;
   var simple = function (t) { return !t.split('\n').some(function (l) { return NOT_SIMPLE.test(l); }); };
   function tokens(text) {
     var out = [], m; TOK.lastIndex = 0;
     while ((m = TOK.exec(text))) {
-      var html = ''; try { html = String(window.kdDoc.inlineHtml(m[0])); } catch (e) { html = ''; }
+      var html = ''; try { html = m[0].slice(0, 2) === '[[' ? (window.HNLinks ? window.HNLinks.inline(m[0]) : '') : String(window.kdDoc.inlineHtml(m[0])); } catch (e) { html = ''; }
       if (html && html.indexOf('<') >= 0 && html !== esc(m[0])) out.push({ s: m.index, e: m.index + m[0].length, raw: m[0], html: html });
       else TOK.lastIndex = m.index + 1;
     }
@@ -364,6 +364,11 @@
     drawAll(open, 0);
     window.getSelection().removeAllRanges();
   }
+  // for the [[ suggestions: the open block's text, the caret in it, a way to change it, and where the caret is on screen
+  function blockText() { var ta = vbody(); if (ta) return ta.value; return R ? R.value : null; }
+  function blockCaret() { var ta = vbody(); if (ta) return ta.selectionStart; var sl = rawSel(); return sl ? sl[0] : null; }
+  function blockReplace(a, b, ins) { var ta = vbody(); if (ta) { ta.focus(); ta.setRangeText(ins, a, b, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); } else if (R) insertRaw(ins, a, b); }
+  function caretRect() { var ta = vbody(); if (ta) { var r = ta.getBoundingClientRect(); return { x: r.left + 20, y: r.top + 24 }; } var s = window.getSelection(); if (!s.rangeCount) return null; var rc = s.getRangeAt(0).getClientRects()[0] || (s.anchorNode && s.anchorNode.nodeType === 1 ? s.anchorNode.getBoundingClientRect() : s.anchorNode && s.anchorNode.parentElement.getBoundingClientRect()); return rc ? { x: rc.left, y: rc.bottom } : null; }
   function caretAbs() { var ta = vbody(); if (ta) return starts[active] + ta.selectionStart; var sl = rawSel(); return sl ? starts[active] + sl[0] : lastCaret; }
   function selAbs() { var ta = vbody(); if (ta) return [starts[active] + ta.selectionStart, starts[active] + ta.selectionEnd]; var sl = rawSel(); return sl ? [starts[active] + sl[0], starts[active] + sl[1]] : [lastCaret, lastCaret]; }
   function vbody() { return document.getElementById('vbody'); }
@@ -393,7 +398,7 @@
 
   function start() {
     H = window.Humidnotes; if (!H || !H.dialog || !window.HNKeydown) return;
-    window.HNVisual = { mount: mount, textarea: textarea, goto: goto, replace: replace, refreshLock: refreshLock, caretAbs: caretAbs, selAbs: selAbs };
+    window.HNVisual = { mount: mount, textarea: textarea, goto: goto, replace: replace, refreshLock: refreshLock, caretAbs: caretAbs, selAbs: selAbs, blockText: blockText, blockCaret: blockCaret, blockReplace: blockReplace, caretRect: caretRect };
     document.addEventListener('selectionchange', onSelection);
     if (H.state().ui.mode === 'visual') H.drawPage();
   }

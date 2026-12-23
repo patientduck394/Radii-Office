@@ -354,6 +354,7 @@
       body.appendChild(el('div', 'h', 'Text'));
       const g = el('div', 'grid2'); [['Title', { text: 'Big Title', size: 140 }], ['Subtitle', { text: 'A smaller line', size: 64, bold: false }], ['Caption', { text: 'Caption text', size: 48, bg: 'rgba(0,0,0,.6)', bold: false }], ['Outlined', { text: 'OUTLINE', size: 150, color: 'rgba(0,0,0,0)', stroke: 6, strokeColor: '#22d3ee', font: 'Display' }]].forEach(([n, o]) => { const t = el('button', 'tile', '<span class="pv">' + V.icon('text') + '</span>' + n); t.onclick = () => addText(o); g.appendChild(t); }); body.appendChild(g);
       body.appendChild(el('div', 'h', 'Shapes')); const s = el('div', 'grid2'); [['Rectangle', 'rect', 'rect'], ['Circle', 'circle', 'circle'], ['Triangle', 'tri', 'tri'], ['Star', 'star', 'star'], ['Heart', 'heart', 'heart'], ['Arrow', 'arrow', 'arrow'], ['Line', 'line', 'line']].forEach(([n, k, i]) => { const t = el('button', 'tile or', '<span class="pv">' + V.icon(i) + '</span>' + n); t.onclick = () => addShape(k); s.appendChild(t); }); body.appendChild(s);
+      const kh = el('div', 'h', 'Animations'); kh.className += ' lite-only'; body.appendChild(kh); const kg = el('div', 'grid2 lite-only'); { const t = el('button', 'tile or', '<span class="pv">' + V.icon('keys') + '</span>Press U and O'); t.onclick = () => { const k = V.makeClip('keys', { keys: V.defaultKeys(), dur: 4.6, name: 'Press U and O' }); k.p.y = P().h * (P().h > P().w ? 0.5 : 0.62); k.p.sc = Math.min(1, P().w / 1000); addClip(k); }; kg.appendChild(t); } body.appendChild(kg);
       body.appendChild(el('div', 'h', 'Backgrounds')); const b = el('div', 'grid2'); [['Cyan', '#0e7490'], ['Orange', '#c2410c'], ['Night', '#050a12'], ['White', '#f5fafc']].forEach(([n, col]) => { const t = el('button', 'tile', '<span class="pv" style="background:' + col + '"></span>' + n); t.onclick = () => addClip(V.makeClip('solid', { color: col, dur: 5, name: n + ' color' })); b.appendChild(t); }); body.appendChild(b);
     } else if (ltab === 'music') {
       if (window.VidaMango && VidaMango.musicPanel) VidaMango.musicPanel(body);
@@ -755,7 +756,7 @@
       const ak = el('p', 'note', 'The orange diamond makes a keyframe at the playhead. Move the playhead, change a value, and Vida animates between the keyframes.'); rbody.appendChild(ak);
     }
     // type-specific
-    if (c.type === 'text') textSection(c); else if (c.type === 'shape') shapeSection(c); else if (c.type === 'solid') { const s = sec('Color'); const i = el('input'); i.type = 'color'; i.value = c.color || '#22d3ee'; i.oninput = () => { c.color = i.value; touchC(); }; s.appendChild(fr('Fill', i)); rbody.appendChild(s); }
+    if (c.type === 'text') textSection(c); else if (c.type === 'shape') shapeSection(c); else if (c.type === 'keys') keysSection(c); else if (c.type === 'solid') { const s = sec('Color'); const i = el('input'); i.type = 'color'; i.value = c.color || '#22d3ee'; i.oninput = () => { c.color = i.value; touchC(); }; s.appendChild(fr('Fill', i)); rbody.appendChild(s); }
     else { const s = sec(c.type === 'audio' ? 'Sound' : 'Media'); s.appendChild(mediaRow(c, 'speed', { lo: 0, hi: 4, box: true, min: 0, max: 8 }));
       // high-pass (cuts the low rumble) and low-pass (cuts the hiss and the highs); the slider is spaced by pitch, so the middle feels even
       if (c.type !== 'image') { s.appendChild(mediaRow(c, 'hp', {})); s.appendChild(mediaRow(c, 'lp', {})); s.appendChild(mediaRow(c, 'vol', { lo: 0, hi: 2, box: true, min: 0, max: 2 })); }
@@ -826,6 +827,12 @@
     s.appendChild(fr('Spacing', sld(t.spacing || 0, -5, 40, 0.5, (v) => { t.spacing = v; touchC(); }))); s.appendChild(fr('Outline', sld(t.stroke, 0, 30, 0.5, (v) => { t.stroke = v; touchC(); })));
     const sc = el('input'); sc.type = 'color'; sc.value = t.strokeColor; sc.oninput = () => { t.strokeColor = sc.value; touchC(); }; s.appendChild(fr('Outline color', sc)); s.appendChild(fr('Shadow', sld(t.shadow, 0, 60, 1, (v) => { t.shadow = v; touchC(); })));
     const bgOn = el('input'); bgOn.type = 'checkbox'; bgOn.checked = !!t.bg; const bgc = el('input'); bgc.type = 'color'; bgc.value = /^#/.test(t.bg) ? t.bg : '#000000'; const bgw = el('div', 'ctl'); bgw.append(bgOn, bgc); bgOn.onchange = () => { t.bg = bgOn.checked ? bgc.value : ''; touchC(); }; bgc.oninput = () => { if (bgOn.checked) { t.bg = bgc.value; touchC(); } }; s.appendChild(fr('Box', bgw)); rbody.appendChild(s);
+  }
+  function keysSection(c) {
+    const k = c.keys = Object.assign(V.defaultKeys(), c.keys || {}), s = sec('Keycaps'), tx = (key, label) => { const i = el('input'); i.type = 'text'; i.value = k[key]; i.maxLength = 14; i.oninput = () => { k[key] = i.value; touchC(); }; s.appendChild(fr(label, i)); }, co = (key, label) => { const i = el('input'); i.type = 'color'; i.value = k[key]; i.oninput = () => { k[key] = i.value; touchC(); }; s.appendChild(fr(label, i)); };
+    tx('title', 'Top words'); tx('a', 'First key'); tx('la', 'Its label'); tx('da', 'After the press'); co('ca', 'Its color'); s.appendChild(fr('Pressed at (s)', sld(k.t1, 0.3, 8, 0.05, (v) => { k.t1 = v; touchC(); })));
+    tx('b', 'Second key'); tx('lb', 'Its label'); tx('db', 'After the press'); co('cb', 'Its color'); s.appendChild(fr('Pressed at (s)', sld(k.t2, 0.3, 8, 0.05, (v) => { k.t2 = v; touchC(); })));
+    s.appendChild(el('p', 'note', 'Tip: in MangoTube U likes a video and O subscribes. The keys press themselves at the times above.')); rbody.appendChild(s);
   }
   function shapeSection(c) {
     const s0 = c.shape, s = sec('Shape'); s.appendChild(fr('Kind', sel2([['rect', 'Rectangle'], ['circle', 'Circle'], ['tri', 'Triangle'], ['star', 'Star'], ['heart', 'Heart'], ['arrow', 'Arrow'], ['line', 'Line']], s0.kind, (v) => { s0.kind = v; touchC(); })));

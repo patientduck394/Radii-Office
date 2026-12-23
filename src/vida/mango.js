@@ -66,7 +66,11 @@
       songs.forEach((x) => { const b = document.createElement('button'); b.className = 'btn lsong'; b.innerHTML = esc(x.title) + '<small>' + esc(x.artist) + '</small>'; b.onclick = () => { wanted = x.id; A.toast('Getting the song...'); tell({ type: 'vida-song', id: x.id }); }; body.appendChild(b); });
     };
     M.dressExport = (card) => { card.querySelector('h2').textContent = fresh ? 'Make my video' : 'Make my remix'; card.querySelector('#exg').hidden = true; card.querySelector('#exf').hidden = true; const go = card.querySelector('#exm'); go.textContent = fresh ? 'Make my video' : 'Make my remix'; go.classList.add('pri'); };
-    M.deliver = (d) => (same() ? nudge() : tell(Object.assign(pack(d), { type: 'vida-remix' })));
+    M.deliver = async (d) => {
+      if (same()) return nudge();
+      let project = null; try { project = await V.toPack(); if (project.size > 140 * 1048576) project = null; } catch (x) { project = null; }   // what the video is made of, so it can be edited again later
+      tell(Object.assign(pack(d), { type: 'vida-remix', project: project }));
+    };
     window.addEventListener('message', async (e) => {
       if (e.origin !== from || e.source !== window.parent || !e.data) return;
       const d = e.data;
@@ -93,9 +97,10 @@
   }
 
   // the export is done: hand the video to MangoTube
-  M.deliver = M.deliver || function (d) {
+  M.deliver = M.deliver || async function (d) {
     if (M.linked && window.opener && !window.opener.closed) {
-      window.opener.postMessage(pack(d), M.origin);
+      let project = null; if (M.fromProject) { try { project = await V.toPack(); if (project.size > 140 * 1048576) project = null; } catch (x) { project = null; } }
+      window.opener.postMessage(Object.assign(pack(d), { project: project }), M.origin);
       A.toast('Sent to MangoTube!');
       const c = A.modal('<h2>Sent to MangoTube!</h2><p class="note">Your video is waiting on the MangoTube upload page. Give it a title there and press Publish. You can close this window or keep editing.</p><div class="row"><button class="btn" id="mgk">Keep editing</button><button class="btn pri" id="mgc">Close Vida</button></div>');
       c.querySelector('#mgk').onclick = () => A.closeModal(); c.querySelector('#mgc').onclick = () => window.close();
@@ -120,7 +125,10 @@
   // MangoTube asks to edit one of its videos: it arrives as a clip on the timeline
   window.addEventListener('message', async (e) => {
     if (!M.linked || e.origin !== M.origin || e.source !== window.opener || !e.data) return;
-    if (e.data.type === 'mango-video' && e.data.file instanceof Blob) {
+    if (e.data.type === 'mango-project' && e.data.file instanceof Blob) {
+      try { const o = await V.fromPack(e.data.file); if (window.RadiiFonts && o.fonts) RadiiFonts.adopt(o.fonts); A.loadProject(o.project, o.assets); M.fromProject = true; A.toast('Your video is open with everything it was made of!'); }
+      catch (x) { A.toast('That project could not be opened'); }
+    } else if (e.data.type === 'mango-video' && e.data.file instanceof Blob) {
       try {
         const f = e.data.file instanceof File ? e.data.file : new File([e.data.file], (e.data.name || 'MangoTube video') + '.webm', { type: e.data.file.type });
         const a = await A.importFile(f);

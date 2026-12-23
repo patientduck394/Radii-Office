@@ -411,3 +411,7 @@ body.fs #viewport #fsbar.show { opacity: 1; pointer-events: auto; transform: tra
 .clip.camclip { --cap: #2563eb; --ln: #93c5fd; background-color: #eef5ff; color: #1e3a8a; } .clip.camclip.core { background-color: #eef5ff; --ln: #93c5fd; }
 .clip.camclip.core .edge { pointer-events: none; cursor: default; }
 .tname.camlay.camcore, .tname.camlay { color: var(--ink, #0f172a); font-weight: 700; }
+
+/* Press U and O keycaps */
+.clip.keys { background-color: #e6f9fd; --cap: #22d3ee; --ln: #ff8a1f; color: #0e5668; }
+html:not(.lite) .lite-only { display: none !important; }

@@ -8,7 +8,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- Vadivam icons ----------
-  const NAMES = { note: 'sticky-note', book: 'notebook', pin: 'pin', trash: 'trash', search: 'search', plus: 'plus', theme: 'palette', down: 'download', up: 'upload', eye: 'eye', edit: 'pencil', visual: 'wand', split: 'split', back: 'arrow-left', more: 'ellipsis', style: 'sparkles', copy: 'copy', print: 'printer', x: 'x', check: 'check', restore: 'undo', menu: 'menu', list: 'list', quote: 'quote', code: 'code', head: 'type', italic: 'italic', vol: 'volume-2', voloff: 'volume', max: 'maximize', min: 'minimize', outline: 'list-checks', bot: 'bot', folder: 'folder', file: 'sticky-note', tag: 'tag', gear: 'settings', hash: 'hash', chev: 'arrow-down', pen: 'pen', marker: 'highlighter', eraser: 'eraser', undo: 'undo', redo: 'redo', clock: 'clock', cloud: 'cloud', users: 'users', user: 'user', share: 'share', phone: 'smartphone', lock: 'lock', key: 'key', layers: 'layers', hand: 'hand', sync: 'refresh-cw', link: 'link', image: 'image' };
+  const NAMES = { note: 'sticky-note', book: 'notebook', pin: 'pin', trash: 'trash', search: 'search', plus: 'plus', theme: 'palette', down: 'download', up: 'upload', eye: 'eye', edit: 'pencil', visual: 'wand', split: 'split', back: 'arrow-left', more: 'ellipsis', style: 'sparkles', copy: 'copy', print: 'printer', x: 'x', check: 'check', restore: 'undo', menu: 'menu', list: 'list', quote: 'quote', code: 'code', head: 'type', italic: 'italic', vol: 'volume-2', voloff: 'volume', max: 'maximize', min: 'minimize', outline: 'list-checks', bot: 'bot', folder: 'folder', file: 'sticky-note', tag: 'tag', gear: 'settings', hash: 'hash', chev: 'arrow-down', pen: 'pen', marker: 'highlighter', eraser: 'eraser', undo: 'undo', redo: 'redo', clock: 'clock', cloud: 'cloud', users: 'users', user: 'user', share: 'share', phone: 'smartphone', lock: 'lock', key: 'key', layers: 'layers', hand: 'hand', sync: 'refresh-cw', link: 'link', image: 'image', graph: 'network', cal: 'calendar', cmd: 'command', random: 'shuffle', pub: 'book' };
   const ico = (n, s = 18) => {
     const set = window.PHV_ALL || {}, inner = set[NAMES[n]] || '';
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
@@ -44,9 +44,10 @@
 
   // ---------- Keydown syntax colors for the writing box ----------
   const HLC = { R: '#f25555', O: '#ff9b3d', GL: '#e3a600', Y: '#f0d400', L: '#8ad21a', G: '#22b573', TU: '#1fd0b4', T: '#0e9aa7', C: '#17c8e8', B: '#3b82f6', PR: '#a35cf2', PK: '#ec5fa5', SL: '#8497ad' };
-  const TOKEN = /(\{import [^}\n]*\})|(\\.)|(`[^`\n]+`)|(%[a-z]+\.[A-Za-z0-9]+\()([^)\n]*)(\))|(#[A-Z]{1,2}\.[a-z]+\()([^)\n]*)(\))|(#[A-Z]{1,2}#)([^#\n]*)(#[#_~=\]\-]?)|(\*\*[^*\n]+\*\*)|((?:^|[^*])\*[^*\n]+\*(?!\*))|(&amp;&amp;[^&\n]+&amp;&amp;)/g;
+  const TOKEN = /(\{import [^}\n]*\})|(\\.)|(`[^`\n]+`)|(%[a-z]+\.[A-Za-z0-9]+\()([^)\n]*)(\))|(#[A-Z]{1,2}\.[a-z]+\()([^)\n]*)(\))|(#[A-Z]{1,2}#)([^#\n]*)(#[#_~=\]\-]?)|(\*\*[^*\n]+\*\*)|((?:^|[^*])\*[^*\n]+\*(?!\*))|(&amp;&amp;[^&\n]+&amp;&amp;)|(!?\[\[[^\]\n]+\]\])/g;
   function inline(t) {
-    return t.replace(TOKEN, (all, imp, esc1, code, chipO, chipT, chipC, penO, penT, penC, tagO, tagT, tagC, bold, ital, spark) => {
+    return t.replace(TOKEN, (all, imp, esc1, code, chipO, chipT, chipC, penO, penT, penC, tagO, tagT, tagC, bold, ital, spark, wiki) => {
+      if (wiki) return '<span class="s-wl">' + wiki + '</span>';
       if (imp) return '<span class="s-mod">' + imp + '</span>';
       if (esc1) return '<span class="s-x">' + esc1 + '</span>';
       if (code) return '<span class="s-c">' + code + '</span>';
@@ -287,11 +288,13 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
       const heads = []; let pos = 0;
       n.body.split('\n').forEach((l) => { const m = /^(#{1,6})=? (.+)$/.exec(l); if (m) heads.push({ lvl: m[1].length, text: m[2].replace(/#[A-Z]{1,2}#|[*`]/g, '').trim(), pos }); pos += l.length + 1; });
       body = '<div class="rh">Outline</div>' + (heads.length ? heads.map((h) => '<button class="ol" data-a="ogo" data-pos="' + h.pos + '" data-len="' + h.text.length + '" style="padding-left:' + (10 + (h.lvl - 1) * 14) + 'px">' + esc(h.text) + '</button>').join('') : '<div class="emp pad">No headings yet. Start a line with # to add one.</div>');
+    } else if (rt === 'links') {
+      body = window.HNLinks ? window.HNLinks.panelHtml(n) : '';
     } else {
       const b = nbOf(n.nb), kv = (k, v) => '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>';
       body = '<div class="rh">Note info</div>' + kv('Notebook', b ? esc(b.name) : '-') + kv('Words', words(n.body)) + kv('Characters', n.body.length) + kv('Lines', n.body.split('\n').length) + kv('Created', new Date(n.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })) + kv('Edited', ago(n.updated)) + kv('Pinned', n.pinned ? 'Yes' : 'No') + '<div class="rh">Tags</div><div class="chips2">' + (n.tags.length ? n.tags.map((t) => '<span>#' + esc(t) + '</span>').join('') : '<span class="emp">None</span>') + '</div>';
     }
-    rs.innerHTML = '<div class="otabs">' + ot('outline', 'outline', 'Outline') + ot('info', 'file', 'Note info') + '</div><div class="rbody">' + body + '</div>';
+    rs.innerHTML = '<div class="otabs">' + ot('outline', 'outline', 'Outline') + ot('links', 'link', 'Links and backlinks') + ot('info', 'file', 'Note info') + '</div><div class="rbody">' + body + '</div>';
   }
   function obsClick(t, e) {
     if (!obs()) return false;
@@ -531,7 +534,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     const a = t.closest('[data-a]'); if (!a || a.closest('.pop')) return;
     const act = a.dataset.a, n = note(S.ui.sel);
     if (act === 'newnb') ask('New notebook', '', (name) => { const b = { id: uid(), name, color: SHELF[S.notebooks.length % SHELF.length] }; S.notebooks.push(b); S.ui.view = 'nb:' + b.id; save(); drawAll(); });
-    else if (act === 'nbmenu') { const b = nbOf(S.ui.view.slice(3)); if (b) pop(a, '<button class="mi" data-a="ren"><span class="ico">' + ico('edit', 16) + '</span>Rename</button><div class="cap">Spine color</div><div class="sw">' + SHELF.map((c) => '<button data-a="col" data-c="' + c + '" style="--c:' + c + '" class="' + (c === b.color ? 'on' : '') + '" aria-label="Color"></button>').join('') + '</div><hr><button class="mi warn" data-a="delnb"><span class="ico">' + ico('trash', 16) + '</span>Delete notebook</button>', (x, el) => { closeAll(); if (x === 'ren') ask('Rename notebook', b.name, (v2) => { b.name = v2; save(); drawAll(); }); else if (x === 'col') { b.color = el.dataset.c; save(); drawAll(); } else if (x === 'delnb') { if (S.notebooks.length < 2) return toast('Keep at least one notebook'); sure('Delete "' + b.name + '"?', 'Its notes move to another notebook.', 'Delete', () => { const to = S.notebooks.find((y) => y.id !== b.id); S.notes.forEach((q) => { if (q.nb === b.id) q.nb = to.id; }); S.notebooks = S.notebooks.filter((y) => y.id !== b.id); S.ui.view = 'all'; save(); drawAll(); }); } }, 230); }
+    else if (act === 'nbmenu') { const b = nbOf(S.ui.view.slice(3)); if (b) pop(a, '<button class="mi" data-a="ren"><span class="ico">' + ico('edit', 16) + '</span>Rename</button><div class="cap">Spine color</div><div class="sw">' + SHELF.map((c) => '<button data-a="col" data-c="' + c + '" style="--c:' + c + '" class="' + (c === b.color ? 'on' : '') + '" aria-label="Color"></button>').join('') + '</div><button class="mi" data-a="book"><span class="ico">' + ico('pub', 16) + '</span>Publish as a book...</button><hr><button class="mi warn" data-a="delnb"><span class="ico">' + ico('trash', 16) + '</span>Delete notebook</button>', (x, el) => { closeAll(); if (x === 'ren') ask('Rename notebook', b.name, (v2) => { b.name = v2; save(); drawAll(); }); else if (x === 'col') { b.color = el.dataset.c; save(); drawAll(); } else if (x === 'book') { if (window.HNBooks) window.HNBooks.open(b.id); } else if (x === 'delnb') { if (S.notebooks.length < 2) return toast('Keep at least one notebook'); sure('Delete "' + b.name + '"?', 'Its notes move to another notebook.', 'Delete', () => { const to = S.notebooks.find((y) => y.id !== b.id); S.notes.forEach((q) => { if (q.nb === b.id) q.nb = to.id; }); S.notebooks = S.notebooks.filter((y) => y.id !== b.id); S.ui.view = 'all'; save(); drawAll(); }); } }, 230); }
     else if (act === 'backup') { download('humidnotes-backup.json', JSON.stringify({ app: 'humidnotes', v: 2, notebooks: S.notebooks, notes: S.notes }, null, 1), 'application/json'); toast('Backup saved'); sfx('done'); }
     else if (act === 'import') pickFiles();
     else if (act === 'focus') { document.body.classList.toggle('focus'); drawPage(); sfx('pick'); }
@@ -607,6 +610,6 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   $('#q').value = S.ui.q;
   if (!S.ui.sel || !note(S.ui.sel)) { const r = visible(); S.ui.sel = r[0] ? r[0].id : ''; }
   drawAll();
-  window.Humidnotes = { hl: hlText, bodyEl, state: () => S, newNote, note, touch, save, flush, drawAll, drawPage, drawList, drawShelf, drawRead, drawRside, paintHl, count, titleOf, pane, pop, dialog, closeAll, ask, sure, toast, ico, esc, uid, ago, paintIcons, obs, sfx, isOpen: (id) => S.ui.sel === id };
+  window.Humidnotes = { open: openNote, hl: hlText, bodyEl, state: () => S, newNote, note, touch, save, flush, drawAll, drawPage, drawList, drawShelf, drawRead, drawRside, paintHl, count, titleOf, pane, pop, dialog, closeAll, ask, sure, toast, ico, esc, uid, ago, paintIcons, obs, sfx, isOpen: (id) => S.ui.sel === id };
   document.dispatchEvent(new Event('hn-ready'));
 })();

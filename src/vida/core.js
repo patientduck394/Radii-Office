@@ -9,6 +9,7 @@
 
   // ---------- icons (strokes only, one family) ----------
   const I = {
+    keys: '<rect x="2.5" y="6" width="8" height="10" rx="2"/><rect x="13.5" y="6" width="8" height="10" rx="2"/><path d="M5 20h3M16 20h3"/>',
     logo: '<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs><rect x="2" y="3" width="28" height="26" rx="8" fill="url(#lg)" stroke="none"/><path d="M13 10.5v11l9-5.5z" fill="#ff8a1f" stroke="none"/>',
     undo: '<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>', redo: '<path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>',
     size: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M17 9v6"/>', open: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -203,6 +204,20 @@
     for (const id of Object.keys(V.assets)) { if (!used.has(id)) continue; const a = V.assets[id]; assets.push({ id: a.id, name: a.name, type: a.type, w: a.w, h: a.h, dur: a.dur, data: await toData(a.blob) }); }
     const fnames = V.proj.clips.map((c) => c.text && c.text.font).filter(Boolean), fonts = window.RadiiFonts ? RadiiFonts.used(fnames) : [];
     return JSON.stringify({ format: 'vida', v: 1, project: V.proj, assets: assets, fonts: fonts });
+  };
+  // a "pack" is the project for MangoTube: VIDP + header length + header JSON + the media files, raw (no base64), so what a Lite video was made of stays editable
+  V.toPack = async () => {
+    const used = new Set(V.proj.clips.map((c) => c.asset).filter(Boolean)), metas = [], blobs = [];
+    for (const id of Object.keys(V.assets)) { if (!used.has(id)) continue; const a = V.assets[id]; metas.push({ id: a.id, name: a.name, type: a.type, w: a.w, h: a.h, dur: a.dur, size: a.blob.size, mime: a.blob.type }); blobs.push(a.blob); }
+    const fnames = V.proj.clips.map((c) => c.text && c.text.font).filter(Boolean), fonts = window.RadiiFonts ? RadiiFonts.used(fnames) : [];
+    const head = new TextEncoder().encode(JSON.stringify({ project: V.proj, assets: metas, fonts: fonts })), n = new Uint8Array(4); new DataView(n.buffer).setUint32(0, head.length);
+    return new Blob([new TextEncoder().encode('VIDP'), n, head].concat(blobs), { type: 'application/octet-stream' });
+  };
+  V.fromPack = async (blob) => {
+    const top = new Uint8Array(await blob.slice(0, 8).arrayBuffer()); if (String.fromCharCode(top[0], top[1], top[2], top[3]) !== 'VIDP') throw new Error('not a pack');
+    const hl = new DataView(top.buffer).getUint32(4), o = JSON.parse(new TextDecoder().decode(new Uint8Array(await blob.slice(8, 8 + hl).arrayBuffer())));
+    let at = 8 + hl; const assets = o.assets.map((m) => { const b = blob.slice(at, at + m.size, m.mime || ''); at += m.size; return { id: m.id, name: m.name, type: m.type, w: m.w, h: m.h, dur: m.dur, blob: b }; });
+    return { project: o.project, assets: assets, fonts: o.fonts || [] };
   };
   V.fromData = (data) => { const [h, b] = data.split(','); const mime = /data:([^;]+)/.exec(h)[1], bin = atob(b), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new Blob([arr], { type: mime }); };
 })();
