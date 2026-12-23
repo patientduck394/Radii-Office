@@ -88,13 +88,13 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
 
 -# Notes save by themselves in this browser. Use Backup on the shelf to keep a copy!
 `;
-  const DEF = { view: 'all', tag: '', q: '', sel: '', mode: 'split', sort: 'updated', left: true, right: true, lt: 'files', rt: 'outline', tabs: [], fold: {} };
+  const DEF = { view: 'all', tag: '', q: '', sel: '', mode: 'visual', sort: 'updated', left: true, right: true, lt: 'files', rt: 'outline', tabs: [], fold: {} };
   function fresh() {
     const nb = { id: uid(), name: 'My notes', color: SHELF[0] }, now = Date.now();
     return { v: 2, notebooks: [nb], notes: [{ id: uid(), title: 'Welcome to Humidnotes', body: WELCOME, nb: nb.id, tags: ['welcome'], pinned: true, created: now, updated: now, trashed: 0 }], ui: Object.assign({}, DEF) };
   }
   function load() {
-    try { const t = localStorage.getItem(KEY); if (t) { const d = JSON.parse(t); if (d && Array.isArray(d.notes) && Array.isArray(d.notebooks)) { d.ui = Object.assign({}, DEF, d.ui); d.notebooks.forEach((b) => { if (!/^#[0-9a-f]{6}$/i.test(b.color)) b.color = SHELF[0]; }); return d; } } } catch (e) { /* start fresh */ }
+    try { const t = localStorage.getItem(KEY); if (t) { const d = JSON.parse(t); if (d && Array.isArray(d.notes) && Array.isArray(d.notebooks)) { d.ui = Object.assign({}, DEF, d.ui); if (d.ui.mode === 'edit') d.ui.mode = 'source'; else if (d.ui.mode !== 'view' && d.ui.mode !== 'source') d.ui.mode = 'visual'; d.notebooks.forEach((b) => { if (!/^#[0-9a-f]{6}$/i.test(b.color)) b.color = SHELF[0]; }); return d; } } } catch (e) { /* start fresh */ }
     return fresh();
   }
   const S = load();
@@ -103,6 +103,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   function flush() { try { localStorage.setItem(KEY, JSON.stringify(S)); const sv = $('#saved'); if (sv) { sv.textContent = 'Saved'; sv.classList.remove('pulse'); void sv.offsetWidth; sv.classList.add('pulse'); } } catch (e) { toast('This browser is full or blocks storage. Make a backup!'); } }
 
   // ---------- helpers ----------
+  const bodyEl = () => (S.ui.mode === 'visual' ? (window.HNVisual ? window.HNVisual.textarea() : null) : $('#body'));   // the box the toolbar types into: the Source box, or the paragraph that is open in Visual
   const note = (id) => S.notes.find((n) => n.id === id);
   const nbOf = (id) => S.notebooks.find((b) => b.id === id);
   const titleOf = (n) => n.title.trim() || (n.body.split('\n').map((l) => l.replace(/^[#>*\-\s]+/, '').trim()).find(Boolean) || 'Untitled').slice(0, 60);
@@ -198,33 +199,6 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     } catch (e) { if (tok === viewTok) box.innerHTML = '<pre style="white-space:pre-wrap">' + esc(n.body) + '</pre>'; }
   }
 
-  // ---------- visual editing: the formatted note is the editing surface (Keydown's own live editor), and what you do is written back as Keydown text ----------
-  let visT = 0;
-  async function drawVis(focus) {
-    const n = note(S.ui.sel), box = $('#vis'); if (!n || !box) return;
-    try {
-      const K = await window.HNKeydown.engine(); if (!box.isConnected || note(S.ui.sel) !== n) return;
-      if (n.trashed) { box.replaceChildren(await window.HNKeydown.render(n.body)); return; }
-      K.editor(box, { value: n.body, delay: 300, spellcheck: false, onChange: (t) => {
-        if (note(S.ui.sel) !== n || t === n.body) return;
-        n.body = t; touch(n); count(); clearTimeout(visT); visT = setTimeout(() => { drawList(); if (obs()) drawRside(); }, 500);
-      } });
-      box.querySelectorAll('.kd-tick').forEach((t) => { t.tabIndex = 0; });
-      try { window.HNKeydown.fix(box); } catch (e) { /* colors stay */ }
-      if (focus) box.focus();
-    } catch (e) { box.textContent = n.body; }
-  }
-  // the toolbar in visual mode works on the selection in the formatted note
-  function visFormat(k) {
-    const box = $('#vis'); if (!box) return; const sl = window.getSelection(); if (!(sl.rangeCount && box.contains(sl.anchorNode))) box.focus();
-    const ex = (c, v) => document.execCommand(c, false, v);
-    if (k === 'b') ex('bold'); else if (k === 'i') ex('italic');
-    else if (k === 'h1') { const cur = (document.queryCommandValue('formatBlock') || '').toLowerCase(); ex('formatBlock', cur === 'h2' ? 'div' : 'h2'); }
-    else if (k === 'ul') ex('insertUnorderedList');
-    else if (k === 'quote') { const cur = (document.queryCommandValue('formatBlock') || '').toLowerCase(); ex('formatBlock', cur === 'blockquote' ? 'div' : 'blockquote'); }
-    else if (k === 'code') { const sel = String(window.getSelection() || ''); if (sel) ex('insertHTML', '<code>' + esc(sel) + '</code>'); }
-    box.dispatchEvent(new Event('input', { bubbles: true }));
-  }
   const words = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
   function drawPage(focus) {
     const n = note(S.ui.sel), ed = $('#ed');
@@ -232,14 +206,14 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     const tr = n.trashed, m = S.ui.mode;
     const bt = (f, label, inner) => '<button data-f="' + f + '" title="' + label + '" aria-label="' + label + '">' + inner + '</button>';
     ed.innerHTML = (obs() ? tabsHtml() : '') + '<div class="phead"><button class="ib back" data-a="tolist" aria-label="Notes">' + ico('back') + '</button><input class="title" id="title" type="text" placeholder="Untitled" maxlength="120" value="' + esc(n.title) + '" aria-label="Title"' + (tr ? ' disabled' : '') + '>' +
-      '<div class="seg" role="group" aria-label="View"><button data-m="edit" class="' + (m === 'edit' ? 'on' : '') + '" title="Write" aria-label="Write">' + ico('edit', 16) + '</button><button data-m="split" class="' + (m === 'split' ? 'on' : '') + '" title="Write and read" aria-label="Write and read">' + ico('split', 16) + '</button><button data-m="view" class="' + (m === 'view' ? 'on' : '') + '" title="Read" aria-label="Read">' + ico('eye', 16) + '</button><button data-m="visual" class="' + (m === 'visual' ? 'on' : '') + '" title="Visual: edit the formatted note directly" aria-label="Visual editing">' + ico('visual', 16) + '</button></div>' +
+      '<div class="seg" role="group" aria-label="Mode"><button data-m="visual" class="' + (m === 'visual' ? 'on' : '') + '" title="Visual: write on the formatted page. The paragraph you are in opens up to show its Keydown" aria-label="Visual">' + ico('visual', 16) + '<span class="ml">Visual</span></button><button data-m="view" class="' + (m === 'view' ? 'on' : '') + '" title="View: read the finished note" aria-label="View">' + ico('eye', 16) + '<span class="ml">View</span></button><button data-m="source" class="' + (m === 'source' ? 'on' : '') + '" title="Source: the note as Keydown text" aria-label="Source">' + ico('code', 16) + '<span class="ml">Source</span></button></div>' +
       '<button class="ib" data-a="focus" title="Focus mode" aria-label="Focus mode">' + ico(document.body.classList.contains('focus') ? 'min' : 'max') + '</button>' + (tr ? '<button class="btn sm solid" data-a="restore"><span class="ico">' + ico('restore', 15) + '</span>Restore</button><button class="btn sm warn" data-a="purge">Delete forever</button>' : '<button class="ib' + (n.pinned ? ' on' : '') + '" data-a="pin" title="Pin" aria-label="Pin">' + ico('pin') + '</button><button class="ib" data-a="more" aria-label="More">' + ico('more') + '</button>') + '</div>' +
       '<div class="info"><select id="nbsel" aria-label="Notebook"' + (tr ? ' disabled' : '') + '>' + S.notebooks.map((b) => '<option value="' + b.id + '"' + (b.id === n.nb ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('') + '</select><div class="chips">' + n.tags.map((t) => '<span class="chip">' + esc(t) + (tr ? '' : '<button data-rt="' + esc(t) + '" aria-label="Remove tag">' + ico('x', 12) + '</button>') + '</span>').join('') + (tr ? '' : '<input class="addtag" id="tagin" type="text" placeholder="+ tag" maxlength="24" aria-label="Add tag">') + '</div></div>' +
-      (tr ? '' : '<div class="bar" role="toolbar" aria-label="Formatting">' + bt('h1', 'Heading', ico('head', 16)) + bt('b', 'Bold (Ctrl+B)', '<b>B</b>') + bt('i', 'Italic (Ctrl+I)', ico('italic', 16)) + bt('code', 'Code', ico('code', 16)) + '<span class="gap"></span>' + bt('ul', 'Bullet list', ico('list', 16)) + bt('quote', 'Quote', ico('quote', 16)) + (m === 'visual' ? '' : bt('sub', 'Subtext', '-#') + '<span class="gap"></span><button data-f="style" data-keep title="Highlights and chips">' + ico('style', 16) + 'Style</button><button data-f="outline" data-keep title="Jump to a heading">' + ico('outline', 16) + 'Outline</button><button data-f="draw" data-keep title="Draw in this note">' + ico('pen', 16) + 'Draw</button>') + '</div>') +
+      (tr ? '' : '<div class="bar" role="toolbar" aria-label="Formatting">' + bt('h1', 'Heading', ico('head', 16)) + bt('b', 'Bold (Ctrl+B)', '<b>B</b>') + bt('i', 'Italic (Ctrl+I)', ico('italic', 16)) + bt('code', 'Code', ico('code', 16)) + '<span class="gap"></span>' + bt('ul', 'Bullet list', ico('list', 16)) + bt('quote', 'Quote', ico('quote', 16)) + (bt('sub', 'Subtext', '-#') + '<span class="gap"></span><button data-f="style" data-keep title="Highlights and chips">' + ico('style', 16) + 'Style</button><button data-f="outline" data-keep title="Jump to a heading">' + ico('outline', 16) + 'Outline</button><button data-f="draw" data-keep title="Draw in this note">' + ico('pen', 16) + 'Draw</button>') + '</div>') +
       '<div class="panes" data-mode="' + m + '"><div class="src"><div class="wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="body" spellcheck="false" placeholder="Write in Keydown..." aria-label="Note"' + (tr ? ' readonly' : '') + '>' + esc(n.body) + '</textarea></div></div><div class="read">' + (m === 'visual' ? '<div id="vis" class="kd-out" role="textbox" aria-multiline="true" aria-label="Note, visual editing"></div>' : '<div id="read" class="dim">Loading...</div>') + '</div></div>' +
       '<div class="status"><span id="wc"></span><span class="sp"></span><span id="saved"></span><span>Edited ' + ago(n.updated) + '</span></div>';
     count(); drawRside();
-    if (m === 'visual') drawVis(focus); else { paintHl(); drawRead(); if (focus && !tr) $('#body').focus(); }
+    if (m === 'visual') { if (window.HNVisual) window.HNVisual.mount($('#vis'), n, focus); } else { paintHl(); drawRead(); if (focus && !tr && m === 'source') $('#body').focus(); }
   }
   const count = () => { const n = note(S.ui.sel), w = $('#wc'); if (n && w) w.textContent = words(n.body) + ' words, ' + n.body.length + ' characters'; };
   const drawAll = () => { applyLayout(); drawShelf(); drawList(); drawPage(); drawRside(); };
@@ -342,7 +316,8 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
       if (act === 'otpl') { $('#newbtn').dispatchEvent(new CustomEvent('click', { detail: { anchor: a } })); return true; }
       if (act === 'foldall') { const open = S.notebooks.some((b) => !S.ui.fold[b.id]); S.notebooks.forEach((b) => { S.ui.fold[b.id] = open; }); save(); drawTree(); return true; }
       if (act === 'nbmenu' && a.dataset.id) S.ui.view = 'nb:' + a.dataset.id;
-      if (act === 'ogo') { const ta = $('#body'); if (ta) { const p = +a.dataset.pos, len = +a.dataset.len; ta.focus(); ta.setSelectionRange(p, p + len + 2); const lh = parseFloat(getComputedStyle(ta).lineHeight) || 24; ta.scrollTop = Math.max(0, ta.value.slice(0, p).split('\n').length * lh - 80); paintHl(); } else toast('Switch to Write or Split to jump there'); return true; }
+      if (act === 'ogo' && S.ui.mode === 'visual' && window.HNVisual) { window.HNVisual.goto(+a.dataset.pos, +a.dataset.len + 2); return true; }
+      if (act === 'ogo') { const ta = $('#body'); if (ta) { const p = +a.dataset.pos, len = +a.dataset.len; ta.focus(); ta.setSelectionRange(p, p + len + 2); const lh = parseFloat(getComputedStyle(ta).lineHeight) || 24; ta.scrollTop = Math.max(0, ta.value.slice(0, p).split('\n').length * lh - 80); paintHl(); } else toast('Switch to Visual or Source to jump there'); return true; }
     }
     const fd = !a && t.closest('[data-fd]'); if (fd) { const id = fd.dataset.fd; S.ui.fold[id] = !S.ui.fold[id]; if (!id.startsWith('_')) S.ui.view = 'nb:' + id; save(); drawTree(); return true; }
     const tg = t.closest('[data-tg2]'); if (tg) { const k = tg.dataset.tg2; tagOpen[k] = !tagOpen[k]; drawTree(); return true; }
@@ -415,9 +390,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     n.body = lines.join('\n'); const ta = $('#body'); if (ta) ta.value = n.body; touch(n); paintHl(); count();
   });
   // in visual mode the box is part of the editable note: flip it and let the editor write the change back
-  function flipVisTick(t) { const item = t.parentElement, on = !item.classList.contains('done'); item.classList.toggle('done', on); t.setAttribute('aria-checked', String(on)); const box = $('#vis'); if (box) box.dispatchEvent(new Event('input', { bubbles: true })); }
-  document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('#vis .kd-tick'); if (t) { e.preventDefault(); flipVisTick(t); } });
-  document.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && e.target.classList && e.target.classList.contains('kd-tick') && e.target.closest('#read')) { e.preventDefault(); flipTask(e.target); } else if ((e.key === ' ' || e.key === 'Enter') && e.target.classList && e.target.classList.contains('kd-tick') && e.target.closest('#vis')) { e.preventDefault(); flipVisTick(e.target); } });
+  document.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && e.target.classList && e.target.classList.contains('kd-tick') && e.target.closest('#read')) { e.preventDefault(); flipTask(e.target); } });
 
   function trashNote(n) { n.trashed = Date.now(); n.pinned = false; S.ui.tabs = S.ui.tabs.filter((id) => id !== n.id); touch(n); const r = visible(); S.ui.sel = r[0] ? r[0].id : ''; drawAll(); pane('list'); toast('Moved to Trash'); sfx('trash'); }
   function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
@@ -503,7 +476,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   }
   function linePre(t, p) { const s = t.selectionStart, ls = t.value.lastIndexOf('\n', s - 1) + 1; t.focus(); t.setRangeText(p, ls, ls, 'end'); t.setSelectionRange(s + p.length, s + p.length); t.dispatchEvent(new Event('input', { bubbles: true })); }
   function stylePicker(btn) {
-    const t = $('#body'); if (!t) return;
+    const t = bodyEl(); if (!t) return;
     let fam = 0, cm = false, pref = penPref(), ptok = 0;
     const ALL = PENS.concat(CHIPPENS), tipOf = () => ALL.find((p) => p[0] === pref.tip) || ALL[0], hlOf = () => HL.find((h) => h[0] === pref.col) || HL[8];
     const tile = (p) => '<button class="tip' + (p[0] === pref.tip ? ' on' : '') + '" data-a="tip" data-tip="' + p[0] + '" title="' + p[0] + '">' + penSvg(p[1], p[2], hlOf()[2]) + '<span>' + p[0] + '</span></button>';
@@ -537,7 +510,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   }
 
   function outline(btn) {
-    const t = $('#body'); if (!t) return;
+    const t = bodyEl(); if (!t) return;
     const heads = []; let pos = 0;
     t.value.split('\n').forEach((l) => { const m = /^(#{1,6})=? (.+)$/.exec(l); if (m) heads.push({ lvl: m[1].length, text: m[2], pos }); pos += l.length + 1; });
     pop(btn, '<div class="cap">Outline</div>' + (heads.length ? heads.map((h, i) => '<button class="mi" data-a="go" data-i="' + i + '" style="padding-left:' + (10 + (h.lvl - 1) * 14) + 'px">' + esc(h.text) + '</button>').join('') : '<div class="void" style="padding:14px 18px">Add a # heading to see it here!</div>'), (x, b) => {
@@ -554,7 +527,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     const c = t.closest('[data-n]'); if (c) { S.ui.sel = c.dataset.n; save(); drawList(); drawPage(); pane('ed'); return; }
     const m = t.closest('[data-m]'); if (m) { S.ui.mode = m.dataset.m; save(); drawPage(); return; }
     const rt = t.closest('[data-rt]'); if (rt) { const n = note(S.ui.sel); n.tags = n.tags.filter((x) => x !== rt.dataset.rt); touch(n); drawAll(); return; }
-    const f = t.closest('[data-f]'); if (f) { if (S.ui.mode === 'visual') { visFormat(f.dataset.f); return; } const ta = $('#body'); if (!ta) return; const k = f.dataset.f; if (k === 'style') { stylePicker(f); return; } if (k === 'draw') { window.HNSketch && window.HNSketch.menu(f); return; } if (k === 'outline') { outline(f); return; } if (k === 'b') wrap(ta, '**', '**', 'bold'); else if (k === 'i') wrap(ta, '*', '*', 'italic'); else if (k === 'code') wrap(ta, '`', '`', 'code'); else if (k === 'h1') linePre(ta, '## '); else if (k === 'ul') linePre(ta, '* '); else if (k === 'quote') linePre(ta, '> '); else if (k === 'sub') linePre(ta, '-# '); return; }
+    const f = t.closest('[data-f]'); if (f) { const ta = bodyEl(); if (!ta) return; const k = f.dataset.f; if (k === 'style') { stylePicker(f); return; } if (k === 'draw') { window.HNSketch && window.HNSketch.menu(f); return; } if (k === 'outline') { outline(f); return; } if (k === 'b') wrap(ta, '**', '**', 'bold'); else if (k === 'i') wrap(ta, '*', '*', 'italic'); else if (k === 'code') wrap(ta, '`', '`', 'code'); else if (k === 'h1') linePre(ta, '## '); else if (k === 'ul') linePre(ta, '* '); else if (k === 'quote') linePre(ta, '> '); else if (k === 'sub') linePre(ta, '-# '); return; }
     const a = t.closest('[data-a]'); if (!a || a.closest('.pop')) return;
     const act = a.dataset.a, n = note(S.ui.sel);
     if (act === 'newnb') ask('New notebook', '', (name) => { const b = { id: uid(), name, color: SHELF[S.notebooks.length % SHELF.length] }; S.notebooks.push(b); S.ui.view = 'nb:' + b.id; save(); drawAll(); });
@@ -574,7 +547,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
       else if (x === 'dup') { const c2 = Object.assign({}, n, { id: uid(), title: (n.title || titleOf(n)) + ' copy', tags: n.tags.slice(), created: Date.now(), updated: Date.now(), pinned: false }); delete c2.live; S.notes.unshift(c2); S.ui.sel = c2.id; save(); drawAll(); }
       else if (x === 'exp') download(fname(n) + '.kd', n.body);
       else if (x === 'cp') { try { navigator.clipboard.writeText(n.body); toast('Copied'); } catch (er) { toast('Copy failed'); } }
-      else if (x === 'prt') { if (S.ui.mode === 'edit' || S.ui.mode === 'visual') { S.ui.mode = 'split'; drawPage(); } setTimeout(() => print(), 450); }
+      else if (x === 'prt') { if (S.ui.mode !== 'view') { S.ui.mode = 'view'; drawPage(); } setTimeout(() => print(), 450); }
       else if (x === 'del') trashNote(n);
     }, 250);
   });
@@ -603,8 +576,8 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     if (k === 'n') { e.preventDefault(); newNote(); }
     else if (k === 'k' && !obs()) { e.preventDefault(); $('#q').focus(); }
     else if ((k === 'o' || k === 'k') && obs()) { e.preventDefault(); const r = $('[data-r=find]'); if (r) r.click(); }
-    else if (k === '/') { e.preventDefault(); S.ui.mode = S.ui.mode === 'split' ? 'view' : S.ui.mode === 'view' ? 'edit' : 'split'; save(); drawPage(true); }
-    else if ((k === 'b' || k === 'i') && e.target.id === 'body') { e.preventDefault(); if (k === 'b') wrap(e.target, '**', '**', 'bold'); else wrap(e.target, '*', '*', 'italic'); }
+    else if (k === '/') { e.preventDefault(); S.ui.mode = S.ui.mode === 'visual' ? 'view' : S.ui.mode === 'view' ? 'source' : 'visual'; save(); drawPage(true); }
+    else if ((k === 'b' || k === 'i') && (e.target.id === 'body' || e.target.id === 'vbody')) { e.preventDefault(); if (k === 'b') wrap(e.target, '**', '**', 'bold'); else wrap(e.target, '*', '*', 'italic'); }
   });
   addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
   addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); importFiles(e.dataTransfer.files); } });
@@ -634,6 +607,6 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   $('#q').value = S.ui.q;
   if (!S.ui.sel || !note(S.ui.sel)) { const r = visible(); S.ui.sel = r[0] ? r[0].id : ''; }
   drawAll();
-  window.Humidnotes = { state: () => S, newNote, note, touch, save, flush, drawAll, drawPage, drawList, drawShelf, drawRead, drawRside, paintHl, count, titleOf, pane, pop, dialog, closeAll, ask, sure, toast, ico, esc, uid, ago, paintIcons, obs, sfx, isOpen: (id) => S.ui.sel === id };
+  window.Humidnotes = { hl: hlText, bodyEl, state: () => S, newNote, note, touch, save, flush, drawAll, drawPage, drawList, drawShelf, drawRead, drawRside, paintHl, count, titleOf, pane, pop, dialog, closeAll, ask, sure, toast, ico, esc, uid, ago, paintIcons, obs, sfx, isOpen: (id) => S.ui.sel === id };
   document.dispatchEvent(new Event('hn-ready'));
 })();

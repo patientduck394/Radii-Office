@@ -76,6 +76,7 @@
   function sketchLines(body) { var out = [], pos = 0; body.split('\n').forEach(function (l) { var m = LINE.exec(l); if (m && parse(m[1])) out.push({ at: pos, len: l.length, d: parse(m[1]) }); pos += l.length + 1; }); return out; }
   function setBody(n, text, caret) {
     var ta = document.getElementById('body');
+    if (H.state().ui.mode === 'visual' && window.HNVisual && H.isOpen(n.id)) { n.body = text; H.touch(n); window.HNVisual.replace(n, text, null, null); return; }
     if (ta && H.isOpen(n.id)) { ta.value = text; ta.dispatchEvent(new Event('input', { bubbles: true })); if (caret != null) { ta.focus(); ta.setSelectionRange(caret, caret); } }
     else { n.body = text; H.touch(n); H.drawAll(); }
   }
@@ -140,7 +141,7 @@
       if (!d.strokes.length && !cur) { close(); return; }
       if (cur) { var all = sketchLines(text), c = all[which]; text = text.slice(0, c.at) + l + text.slice(c.at + c.len); setBody(n, text); }
       else {
-        var ta = document.getElementById('body'), at = ta && H.isOpen(n.id) ? ta.selectionEnd : text.length; at = Math.min(at, text.length);
+        var ta = document.getElementById('body'), vis = H.state().ui.mode === 'visual' && window.HNVisual, at = vis ? window.HNVisual.caretAbs() : ta && H.isOpen(n.id) ? ta.selectionEnd : text.length; at = Math.max(0, Math.min(at, text.length));
         var ls = text.lastIndexOf('\n', at - 1) + 1, le = text.indexOf('\n', at); if (le < 0) le = text.length;
         var onBlank = !text.slice(ls, le).trim(), ins = onBlank ? l : '\n\n' + l + '\n', pos = onBlank ? ls : le;
         text = text.slice(0, pos) + ins + (onBlank ? '' : '') + text.slice(pos + (onBlank ? (le - ls) : 0)); setBody(n, text, pos + ins.length);
@@ -173,7 +174,7 @@
   function drawOn(n) {
     var S = H.state();
     if (!window.AnnotateInk) { H.toast('Keydown is still loading. Try again in a moment!'); return; }
-    if (S.ui.mode === 'edit' || S.ui.mode === 'visual') { S.ui.mode = 'view'; H.save(); H.drawPage(); }
+    if (S.ui.mode !== 'view') { S.ui.mode = 'view'; H.save(); H.drawPage(); }
     var wait = 0;
     (function go() {
       var read = document.getElementById('read'), has = read && read.querySelector('.kd-out, p, h1, h2, ul, pre, figure, svg');
@@ -192,7 +193,7 @@
 
   function menu(anchor) {
     var n = H.note(H.state().ui.sel); if (!n || n.trashed) return;
-    var ta = document.getElementById('body'), lines = sketchLines(n.body), at = ta ? ta.selectionStart : -1, near = lines.findIndex(function (l) { return at >= l.at && at <= l.at + l.len; });
+    var ta = document.getElementById('body'), lines = sketchLines(n.body), at = H.state().ui.mode === 'visual' && window.HNVisual ? window.HNVisual.caretAbs() : ta ? ta.selectionStart : -1, near = lines.findIndex(function (l) { return at >= l.at && at <= l.at + l.len; });
     H.pop(anchor, '<div class="cap">Draw in this note</div><button class="mi" data-a="block"><span class="ico">' + H.ico('image', 16) + '</span>Draw a block here<span class="sub">a drawing in the text</span></button>' +
       (near >= 0 ? '<button class="mi" data-a="edit"><span class="ico">' + H.ico('pen', 16) + '</span>Edit this drawing</button>' : '') +
       '<button class="mi" data-a="on"><span class="ico">' + H.ico('marker', 16) + '</span>Draw on the note<span class="sub">ink over the page</span></button>', function (a) {

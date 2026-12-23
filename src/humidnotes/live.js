@@ -31,9 +31,10 @@
     return c;
   }
   function send(c, o) { if (c.ws && c.ws.readyState === 1) c.ws.send(JSON.stringify(o)); }
-  function ta() { return document.getElementById('body'); }
+  function ta() { return document.getElementById('body') || document.getElementById('vbody'); }
 
   function setText(n, text, ops) {      // puts new text in the note; the caret moves with the text
+    if (H.isOpen(n.id) && H.state().ui.mode === 'visual' && window.HNVisual) { n.body = text; H.touch(n); window.HNVisual.replace(n, text, ops); H.drawList(); return; }
     var t = ta(), open = H.isOpen(n.id), a = 0, b = 0, focus = false;
     n.body = text;
     if (t && open) {
@@ -109,7 +110,7 @@
       '<button class="btn sm" data-live="panel">' + H.ico('share', 14) + 'Share</button>';
     if (!old) { old = document.createElement('div'); old.id = 'hn-live'; old.className = 'hn-live'; page.after(old); }
     old.innerHTML = html;
-    var t = ta(); if (t) t.readOnly = !!(c && c.mode !== 'edit') || !!n.trashed;
+    var t = ta(); if (t) t.readOnly = !!(c && c.mode !== 'edit') || !!n.trashed; if (window.HNVisual) window.HNVisual.refreshLock();
   }
   new MutationObserver(function () { var n = H.note(H.state().ui.sel); if (n && n.live && !document.getElementById('hn-live') && document.querySelector('#ed .phead')) paint(); else if (n && !n.live && document.getElementById('hn-live')) paint(); }).observe(document.documentElement, { childList: true, subtree: true });
 
@@ -164,16 +165,16 @@
   function start() {
     H = window.Humidnotes; OT = window.HNOT; if (!H || !H.dialog || !OT) return;
     document.addEventListener('click', function (e) { var b = e.target.closest('[data-live=panel]'); if (b) { var n = H.note(H.state().ui.sel); if (n && n.live) panel(n); } });
-    document.addEventListener('input', function (e) { if (e.target.id === 'body' || e.target.id === 'title' || e.target.id === 'vis') check(); });
+    document.addEventListener('input', function (e) { if (e.target.id === 'body' || e.target.id === 'vbody' || e.target.id === 'title') check(); });
     setInterval(check, 250);
     document.addEventListener('selectionchange', function () {
       var t = ta(); if (!t || document.activeElement !== t) return; var n = H.note(H.state().ui.sel); if (!n || !n.live) return; var c = conns[n.live.id]; if (!c || !c.ready) return;
-      clearTimeout(c.cu); c.cu = setTimeout(function () { send(c, { t: 'cur', a: t.selectionStart, b: t.selectionEnd }); }, 150);
+      clearTimeout(c.cu); c.cu = setTimeout(function () { var o = t.id === 'vbody' ? window.HNVisual.caretAbs() - t.selectionStart : 0; send(c, { t: 'cur', a: o + t.selectionStart, b: o + t.selectionEnd }); }, 150);
     });
     H.state().notes.filter(function (n) { return n.live; }).slice(0, 8).forEach(function (n) { connect(n); });
     addEventListener('online', function () { H.state().notes.forEach(function (n) { if (n.live) { var c = conns[n.live.id]; if (!c || !c.ws || c.ws.readyState > 1) connect(n); } }); });
     addEventListener('hashchange', join);
-    window.HNLive = { share: share, refresh: function () { H.state().notes.filter(function (n) { return n.live && !conns[n.live.id]; }).slice(0, 8).forEach(connect); paint(); }, join: join };
+    window.HNLive = { readOnly: function (n) { var c = n && n.live && conns[n.live.id]; return !!(c && c.mode !== 'edit'); }, share: share, refresh: function () { H.state().notes.filter(function (n) { return n.live && !conns[n.live.id]; }).slice(0, 8).forEach(connect); paint(); }, join: join };
     join();
   }
   if (window.Humidnotes && window.HNOT) start(); else document.addEventListener('hn-ready', start);
