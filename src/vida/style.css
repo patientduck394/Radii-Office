@@ -413,5 +413,5 @@ body.fs #viewport #fsbar.show { opacity: 1; pointer-events: auto; transform: tra
 .tname.camlay.camcore, .tname.camlay { color: var(--ink, #0f172a); font-weight: 700; }
 
 /* Press U and O keycaps */
-.clip.keys { background-color: #e6f9fd; --cap: #22d3ee; --ln: #ff8a1f; color: #0e5668; }
+.clip.keys { background-color: #f3ffe0; --cap: #80ff00; --ln: #ff8000; color: #2f5200; }
 html:not(.lite) .lite-only { display: none !important; }

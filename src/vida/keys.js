@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V = window.Vida;
-  V.defaultKeys = () => ({ title: 'Press', a: 'U', b: 'O', la: 'Like', lb: 'Subscribe', da: 'Liked!', db: 'Subscribed!', ca: '#22d3ee', cb: '#ff8a1f', t1: 1.3, t2: 2.1 });
+  V.defaultKeys = () => ({ title: 'Press', a: 'U', b: 'O', la: 'Like', lb: 'Subscribe', da: 'Liked!', db: 'Subscribed!', ca: '#80ff00', cb: '#ff8000', t1: 1.3, t2: 2.1 });
   V.KEYS_W = 920; V.KEYS_H = 440;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), E = () => V.EASE || {};
   const back = (t) => { t = clamp(t, 0, 1); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
@@ -13,36 +13,42 @@
   // how far a key is pushed down (0 up, 1 down) around its press time
   const push = (t, at) => { const d = t - at; if (d < 0 || d > 0.5) return 0; return d < 0.09 ? d / 0.09 : d < 0.3 ? 1 : 1 - (d - 0.3) / 0.2; };
 
-  function key(c, x, y, letter, col, t, inT, at, label, done, labelDone) {
-    const S = 190, depth = 26, enter = back((t - inT) / 0.55), p = push(t, at), age = t - at, pressed = age >= 0;
-    if (t < inT) return;
-    const drop = (1 - enter) * -260, bob = Math.sin(t * 2.4 + x * 0.01) * (pressed ? 0 : 5), down = p * (depth - 6), glow = pressed ? clamp(1 - age / 1.6, 0, 1) : 0;
-    c.save(); c.translate(x, y + drop + bob); c.globalAlpha = clamp(enter * 1.6, 0, 1);
-    // a soft shadow on the "table"
-    c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, S / 2 + depth + 28, S * 0.62 - down, 16, 0, 0, 7); c.fill();
-    // a glow that follows the press
-    if (glow > 0) { const g = c.createRadialGradient(0, 0, 10, 0, 0, S * 1.2); g.addColorStop(0, col + 'aa'); g.addColorStop(1, col + '00'); c.globalAlpha *= glow * 0.8; c.fillStyle = g; c.fillRect(-S * 1.3, -S * 1.3, S * 2.6, S * 2.6); c.globalAlpha = clamp(enter * 1.6, 0, 1); }
-    // the key's body (the part that does not move) and the cap on top (this moves down)
-    rr(c, -S / 2 - 6, -S / 2 + 12, S + 12, S + depth - 6, 34); c.fillStyle = shade(col, -0.62); c.fill();
-    c.save(); c.translate(0, down);
-    rr(c, -S / 2, -S / 2, S, S + depth - down, 30); c.fillStyle = shade(col, -0.35); c.fill();
-    rr(c, -S / 2, -S / 2, S, S, 30); const gr = c.createLinearGradient(0, -S / 2, 0, S / 2); gr.addColorStop(0, shade(col, 0.55)); gr.addColorStop(0.5, shade(col, 0.1)); gr.addColorStop(1, shade(col, -0.12)); c.fillStyle = gr; c.fill();
-    rr(c, -S / 2 + 10, -S / 2 + 8, S - 20, S * 0.42, 22); const sh = c.createLinearGradient(0, -S / 2, 0, 0); sh.addColorStop(0, 'rgba(255,255,255,.55)'); sh.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = sh; c.fill();
-    c.fillStyle = shade(col, -0.7); c.font = '900 ' + (letter.length > 1 ? 84 : 122) + 'px "Segoe UI", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(letter, 0, 6);
+  // a damped wobble: starts at 1, swings around 0 and settles (like jelly)
+  const jig = (x, f, d) => (x < 0 ? 0 : Math.exp(-d * x) * Math.cos(f * x));
+  const heart = (c, r) => { c.beginPath(); c.moveTo(0, r * 0.9); c.bezierCurveTo(-r * 1.6, -r * 0.2, -r * 0.7, -r * 1.3, 0, -r * 0.45); c.bezierCurveTo(r * 0.7, -r * 1.3, r * 1.6, -r * 0.2, 0, r * 0.9); c.fill(); };
+  const star = (c, r) => { c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * 0.38 : r; c.lineTo(Math.sin(a) * q, -Math.cos(a) * q); } c.closePath(); c.fill(); };
+  const FONT = '"Arial Rounded MT Bold", "Nunito", ui-rounded, "Hiragino Maru Gothic ProN", "Segoe UI", system-ui, sans-serif';
+
+  // like the big round pop-ups in the MangoTube player (pause, skip): a glossy disc with a yellow highlight, a dark symbol, and a ring that spreads out and fades
+  function key(c, x, y, letter, col, t, inT, at, label, done, side, shape) {
+    const D = 190, lt0 = t - inT;
+    if (lt0 < 0) return;
+    const pressed = t >= at, age = t - at, enter = clamp(lt0 / 0.25, 0, 1);
+    // pops in from 55% size with a little overshoot (the player's burst), then floats softly
+    const popIn = 0.55 + 0.45 * back(enter);
+    const p = push(t, at), squish = 1 - 0.13 * p + (pressed && age > 0.3 ? 0.06 * jig(age - 0.3, 15, 6) : 0);
+    const sc = popIn * squish, bob = Math.sin(t * 2 + side * 2) * 5, glow = pressed ? clamp(1 - age / 1.4, 0, 1) : 0;
+    c.save(); c.translate(x, y + bob); c.rotate(side * 0.03 + Math.sin(t * 1.5 + side) * 0.015); c.globalAlpha = clamp(lt0 / 0.15, 0, 1);
+    // rings that spread out and fade (the player's box-shadow pulse, two of them)
+    if (pressed) for (let i = 0; i < 2; i++) { const a = age - i * 0.16; if (a < 0 || a > 0.75) continue; const k = out3(a / 0.75); c.save(); c.globalAlpha *= (1 - k) * 0.85; c.strokeStyle = col; c.lineWidth = 16 * (1 - k) + 2; c.beginPath(); c.arc(0, 0, D / 2 + 6 + k * 92, 0, 7); c.stroke(); c.restore(); }
+    if (glow > 0) { const g = c.createRadialGradient(0, 0, D / 3, 0, 0, D * 1.1); g.addColorStop(0, col + '88'); g.addColorStop(1, col + '00'); c.save(); c.globalAlpha *= glow * 0.7; c.fillStyle = g; c.fillRect(-D * 1.2, -D * 1.2, D * 2.4, D * 2.4); c.restore(); }
+    c.save(); c.scale(sc, sc);
+    c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 30; c.shadowOffsetY = 8;
+    const gr = c.createRadialGradient(-D * 0.2, -D * 0.25, 4, 0, 0, D * 0.62); gr.addColorStop(0, '#ffff00'); gr.addColorStop(0.7, col); gr.addColorStop(1, shade(col, -0.15));
+    c.fillStyle = gr; c.beginPath(); c.arc(0, 0, D / 2, 0, 7); c.fill(); c.shadowColor = 'transparent';
+    c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(0, 0, D / 2 - 5, 0, 7); c.stroke();
+    c.fillStyle = shade(col, -0.82); c.font = '900 ' + (letter.length > 1 ? 80 : 118) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(letter, 0, 6 + p * 3);
     c.restore();
-    // rings and sparks when the key lands
-    if (pressed && age < 0.9) {
-      for (let i = 0; i < 2; i++) { const a = age - i * 0.14; if (a < 0) continue; const k = out3(a / 0.7); c.globalAlpha = (1 - k) * 0.8; c.strokeStyle = col; c.lineWidth = 8 * (1 - k) + 1; rr(c, -S / 2 - k * 90, -S / 2 - k * 90 + 14, S + k * 180, S + k * 180, 30 + k * 60); c.stroke(); }
-      for (let i = 0; i < 10; i++) { const an = i / 10 * 6.2832 + 0.3, k = out3(age / 0.8), r = 120 + (i % 3) * 36; c.globalAlpha = (1 - k) * 0.9; c.fillStyle = i % 2 ? '#ffffff' : col; c.beginPath(); c.arc(Math.cos(an) * r * k * 1.4, Math.sin(an) * r * k * 1.4 + 10, 7 * (1 - k) + 1, 0, 7); c.fill(); }
-    }
-    c.globalAlpha = 1;
-    // the label chip under the key: changes to "done" after the press
-    const lt = pressed ? t - at - 0.05 : t - inT - 0.35;
+    // little hearts (like) or stars (subscribe) rise from the disc
+    if (pressed && age < 1.4) for (let i = 0; i < 8; i++) { const k = clamp((age - i * 0.04) / 1.1, 0, 1); if (k <= 0 || k >= 1) continue; const dx = (i - 3.5) * 28 + Math.sin(k * 6 + i) * 18, dy = -D * 0.4 - out3(k) * (85 + (i % 3) * 28), r = 11 + (i % 3) * 4;
+      c.save(); c.globalAlpha = (1 - k * k) * 0.95; c.translate(dx, dy); c.rotate(Math.sin(k * 5 + i) * 0.5); const z = 0.4 + back(k * 2) * 0.6; c.scale(z, z); c.fillStyle = ['#ffff00', '#ffffff', col][i % 3]; if (shape === 'heart') heart(c, r); else star(c, r * 1.2); c.restore(); }
+    // the label sits in a dark glass pill like the player's little messages, and lights up after the press
+    const lt = pressed ? age - 0.05 : lt0 - 0.4;
     if (lt > 0) {
-      const pop = back(lt / 0.4), txt = pressed ? done : label; c.save(); c.translate(0, S / 2 + depth + 78); c.scale(pop, pop);
-      c.font = '800 44px "Segoe UI", system-ui, sans-serif'; const w = c.measureText(txt).width + 70;
-      rr(c, -w / 2, -34, w, 68, 34); c.fillStyle = pressed ? col : 'rgba(255,255,255,.14)'; c.fill(); c.lineWidth = 3; c.strokeStyle = pressed ? shade(col, 0.4) : 'rgba(255,255,255,.35)'; c.stroke();
-      c.fillStyle = pressed ? shade(col, -0.75) : '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 0, 3); c.restore();
+      const pop = clamp(back(lt / 0.4), 0, 1.3) * (1 + (pressed ? 0.12 * jig(lt, 14, 6) : 0)), txt = pressed ? done : label;
+      c.save(); c.translate(0, D / 2 + 62); c.scale(pop, pop); c.font = '700 40px ' + FONT; const w = c.measureText(txt).width + 64;
+      rr(c, -w / 2, -34, w, 68, 34); c.fillStyle = 'rgba(16,14,8,.8)'; c.fill(); c.lineWidth = 3; c.strokeStyle = pressed ? col : 'rgba(255,255,0,.35)'; c.stroke();
+      c.fillStyle = pressed ? col : '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 0, 3); c.restore();
     }
     c.restore();
   }
@@ -50,16 +56,16 @@
   // draws the whole thing centered on (0, 0), V.KEYS_W by V.KEYS_H big
   V.drawKeys = (c, clip, sz) => {
     const k = Object.assign(V.defaultKeys(), clip.keys || {}), t = Math.max(0, V._t || 0), end = Math.max(1, clip.dur), leave = clamp((t - (end - 0.45)) / 0.45, 0, 1);
-    c.save(); c.translate(0, -30); if (leave > 0) { const s = 1 - leave * 0.25; c.scale(s, s); c.globalAlpha *= 1 - leave; }
-    // the title on top: "Press  U  and  O"
-    const tt = out3((t - 0.05) / 0.5);
-    c.save(); c.globalAlpha *= tt; c.translate(0, -V.KEYS_H / 2 + 20 + (1 - tt) * -30); c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '800 54px "Segoe UI", system-ui, sans-serif'; c.lineJoin = 'round'; c.lineWidth = 10; c.strokeStyle = 'rgba(0,0,0,.55)';
+    c.save(); c.translate(0, -30); if (leave > 0) { const s = 1 + leave * 0.3; c.scale(s, s); c.globalAlpha *= 1 - leave; }
+    // the title on top, in a dark glass pill: "Press  U  and  O"
+    const tt = out3((t - 0.05) / 0.4);
+    c.save(); c.globalAlpha *= tt; c.translate(0, -V.KEYS_H / 2 + 24 + (1 - tt) * -24); c.textBaseline = 'middle'; c.font = '700 48px ' + FONT;
     const parts = [[k.title + '  ', '#ffffff'], [k.a, k.ca], ['  and  ', '#ffffff'], [k.b, k.cb]]; let tw = 0; parts.forEach((p) => { p[2] = c.measureText(p[0]).width; tw += p[2]; });
-    let x = -tw / 2; c.textAlign = 'left'; parts.forEach((p) => { c.strokeText(p[0], x, 0); c.fillStyle = p[1]; c.fillText(p[0], x, 0); x += p[2]; });
+    rr(c, -tw / 2 - 36, -40, tw + 72, 80, 40); c.fillStyle = 'rgba(16,14,8,.8)'; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,0,.35)'; c.stroke();
+    let x = -tw / 2; c.textAlign = 'left'; parts.forEach((p) => { c.fillStyle = p[1]; c.fillText(p[0], x, 3); x += p[2]; });
     c.restore();
-    key(c, -170, 40, k.a, k.ca, t, 0.15, k.t1, k.la, k.da);
-    key(c, 170, 40, k.b, k.cb, t, 0.3, k.t2, k.lb, k.db);
+    key(c, -170, 40, k.a, k.ca, t, 0.15, k.t1, k.la, k.da, -1, 'heart');
+    key(c, 170, 40, k.b, k.cb, t, 0.3, k.t2, k.lb, k.db, 1, 'star');
     c.restore();
   };
 })();
