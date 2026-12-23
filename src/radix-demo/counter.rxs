@@ -1,17 +1,17 @@
 # @license = Unlicense
-page("Counter")
-look("light")
-accent("blue")
+page "Counter"
+look light
+accent blue
 
-title("Counter")
-number = heading("0")
-less = button("-")
-more = button("+")
-again = button("Start again")
-row(less, more, again)
+title "Counter"
+number: heading "0"
+less: button "-"
+more: button "+"
+again: button "Start again"
+row less, more, again
 
 def show_count(n):
-    edit(number, str(n))
+    number.text = str(n)
 
 @click(more)
 def up(ev):

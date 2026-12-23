@@ -1,28 +1,28 @@
 # @license = Unlicense
-page("Quick Notes")
+page "Quick Notes"
+title "Quick Notes"
 
-title("Quick Notes")
-count = text("")
-note = input("Write a note")
-add_button = button("Add")
-row(note, add_button)
-shown = items()
+count: text ""
+note: input "Write a note"
+add: button "Add"
+row note, add
+shown: items
 
 notes = store_get("notes", [])
 
 def redraw():
-    fill(shown, notes)
-    edit(count, "You have " + str(len(notes)) + " notes. Click a note to remove it.")
+    shown.items = notes
+    count.text = "You have " + str(len(notes)) + " notes. Click a note to remove it."
 
 def add_note():
-    words = read(note).strip()
+    words = note.value.strip()
     if words != "":
         notes.append(words)
         store_set("notes", notes)
-        clear(note)
+        note.clear()
         redraw()
 
-@click(add_button)
+@click(add)
 def add_clicked(ev):
     add_note()
 
