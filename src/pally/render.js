@@ -230,9 +230,12 @@
   /* the area a shape covers for erasing and clipping: its fill, or, for a line (open path, or a shape with no fill), the thickness of its outline */
   PL.areaOf = function (o) {
     var sw = o.sw > 0 && o.stroke ? o.sw : 0;
-    if (o.open) return { fill: false, stroke: sw || 1 };
+    if (o.open) {   // a line that comes back to where it began (a leaf, a loop) also covers the space inside it
+      var pn = o.pn, loop = false; if (pn && pn.length > 2) { var f = pn[0], l = pn[pn.length - 1], gap = Math.hypot((f[0] - l[0]) * o.w, (f[1] - l[1]) * o.h); loop = gap <= Math.max(o.w, o.h) * 0.2 + (sw || 1) * 1.5; }
+      return { fill: loop, stroke: sw || 1 };
+    }
     if (PL.lineMode && PL.lineMode(o)) return { fill: !!o.fill, stroke: sw || 1 };
-    if (!o.fill && sw) return { fill: false, stroke: sw };
+    if (!o.fill && sw) return { fill: true, stroke: sw };
     return { fill: true, stroke: 0 };
   };
   PL.erasersFor = function (pg, t) {
@@ -265,7 +268,11 @@
     var cv = ctx.canvas, tr = ctx.getTransform(), tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; var tc = tmp.getContext('2d'); tc.setTransform(tr);
     drawEl0(tc, e, imgs);
     var sil = function (o) { tc.save(); tc.translate(o.x + o.w / 2, o.y + o.h / 2); tc.rotate(rad(o.rot || 0)); if (o.flipX || o.flipY) tc.scale(o.flipX ? -1 : 1, o.flipY ? -1 : 1); tc.translate(-o.w / 2, -o.h / 2); try { var pp = new Path2D(PL.shapeD(o)), ar = PL.areaOf(o); if (ar.fill) tc.fill(pp, PL.evenOdd(o) ? 'evenodd' : 'nonzero'); if (ar.stroke) { tc.strokeStyle = '#000'; tc.lineWidth = ar.stroke; tc.lineCap = 'round'; tc.lineJoin = 'round'; tc.stroke(pp); } } catch (x) { } tc.restore(); };
-    if (cb) { tc.globalCompositeOperation = 'destination-in'; tc.globalAlpha = 1; tc.fillStyle = '#000'; sil(cb); }
+    if (cb) {   // the frame (its fill and its outline together) is drawn on its own sheet, then only what lies inside it is kept
+      var fr = document.createElement('canvas'); fr.width = tmp.width; fr.height = tmp.height; var fc = fr.getContext('2d'); fc.setTransform(tr); fc.fillStyle = '#000';
+      var tcSave = tc; tc = fc; sil(cb); tc = tcSave;
+      tc.save(); tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalCompositeOperation = 'destination-in'; tc.drawImage(fr, 0, 0); tc.restore();
+    }
     tc.globalCompositeOperation = 'destination-out'; tc.globalAlpha = 1; tc.fillStyle = '#000';
     er.forEach(sil);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(tmp, 0, 0); ctx.restore();
