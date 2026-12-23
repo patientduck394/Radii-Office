@@ -4,69 +4,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quick Notes</title>
-<style>
-:root { --bg: #12161c; --card: #1b212a; --ink: #eef1f5; --soft: #8d99a8; --line: #2b3440; --accent: #ff8a1f; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 560px; margin: 0 auto; padding: 48px 20px; display: flex; flex-direction: column; gap: 14px; }
-h1 { margin: 0; font-size: 34px; } h2 { margin: 0; font-size: 22px; } p { margin: 0; color: var(--soft); }
-input { width: 100%; padding: 12px 14px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
-input:focus { outline: 2px solid var(--accent); border-color: transparent; }
-button { padding: 12px 18px; font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 10px; cursor: pointer; }
-button:hover { filter: brightness(1.08); }
-ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-li { padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
-li:hover { border-color: var(--accent); }
-a { color: var(--accent); } hr { width: 100%; border: 0; border-top: 1px solid var(--line); } img { max-width: 100%; border-radius: 10px; }
-.box { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
-.row { display: flex; gap: 10px; align-items: center; } .row > input { flex: 1; }
-</style>
+<title>Radix site</title>
 </head>
 <body>
-  <main>
-    <h1>Quick Notes</h1>
-    <p id="t2"></p>
-    <div class="row">
-      <input id="note" placeholder="Write a note" autocomplete="off">
-      <button id="add">Add</button>
-    </div>
-    <ul id="list-notes"></ul>
-  </main>
-<script>
-const ID = (n) => document.getElementById(n), LIST = (n) => ID("list-" + n), STR = (v) => (v == null ? "" : String(v));
-const EMPTY = (v) => v == null || (typeof v === "string" ? !v.trim() : Array.isArray(v) ? !v.length : false);
-const IN = {}; document.querySelectorAll("input").forEach((i) => { IN[i.id] = i; });
-const KEY = "notes:";
-const LOAD = (n, d) => { try { const s = localStorage.getItem(KEY + n); return s == null ? d : JSON.parse(s); } catch (e) { return d; } };
-let notes = LOAD("notes", []);
-function addNote() {
-if (!EMPTY(IN.note.value)) {
-notes.push(IN.note.value);
-IN.note.value = "";
-}
-}
-function DRAW() {
-  { const ul = LIST("notes"); ul.innerHTML = ""; notes.forEach((v, i) => { const li = document.createElement("li"); li.textContent = STR(v); li.dataset.i = i; ul.appendChild(li); }); }
-  ID("t2").textContent = "You have " + STR(notes.length) + " notes. Click a note to remove it.";
-}
-function CHANGED() {
-  try { localStorage.setItem(KEY + "notes", JSON.stringify(notes)); } catch (e) {}
-  DRAW();
-}
-ID("add").addEventListener("click", function () {
-addNote();
-CHANGED();
-});
-ID("note").addEventListener("keydown", function (e) { if (e.key !== "Enter") return;
-addNote();
-CHANGED();
-});
-LIST("notes").addEventListener("click", function (e) { const li = e.target.closest("li"); if (!li) return; const index = +li.dataset.i, item = notes[index];
-notes.splice(index, 1);
-CHANGED();
-});
-DRAW();
-</script>
+<script src="/pluginscript.js"></script>
+<script>window.RADIX_SITE = { code: "# @license = Unlicense\npage(\"Quick Notes\")\n\ntitle(\"Quick Notes\")\ncount = text(\"\")\nnote = input(\"Write a note\")\nadd_button = button(\"Add\")\nrow(note, add_button)\nshown = items()\n\nnotes = store_get(\"notes\", [])\n\ndef redraw():\n    fill(shown, notes)\n    edit(count, \"You have \" + str(len(notes)) + \" notes. Click a note to remove it.\")\n\ndef add_note():\n    words = read(note).strip()\n    if words != \"\":\n        notes.append(words)\n        store_set(\"notes\", notes)\n        clear(note)\n        redraw()\n\n@click(add_button)\ndef add_clicked(ev):\n    add_note()\n\n@enter(note)\ndef entered(ev):\n    add_note()\n\n@click(shown)\ndef remove(ev):\n    notes.pop(ev.index)\n    store_set(\"notes\", notes)\n    redraw()\n\n@on(\"open\")\ndef start(ev):\n    redraw()\n" };</script>
+<script src="/radix-site.js"></script>
 </body>
 </html>
