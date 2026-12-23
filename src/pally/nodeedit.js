@@ -50,6 +50,7 @@
     return { nodes: nodes, closed: closed };
   }
   function toPath(e) {
+    if (e.shape === 'compound' && e.subs) return true;   // shapes with holes (and combined paths) keep all their outlines: each one is edited as its own loop
     if (e.shape === 'path' && e.pn) return true; var sh = PL.SHAPES[e.shape]; if (!sh || e.type !== 'shape') return false;
     var d = sh.d(e.w, e.h, e.radius, e), r = parseD(d); if (!r) return false;
     e.pn = r.nodes.map(function (n) { var row = [n.x / e.w, n.y / e.h, n.o[0] / e.w, n.o[1] / e.h]; if (Math.abs(n.i[0] - n.o[0]) > 1e-6 || Math.abs(n.i[1] - n.o[1]) > 1e-6) { row.push(n.i[0] / e.w, n.i[1] / e.h); } return row; }); e.open = !r.closed; e.shape = 'path'; return true;
@@ -63,25 +64,47 @@
   function p2v(F, vx, vy) { return [(vx * F.c + vy * F.s) * F.fx, (-vx * F.s + vy * F.c) * F.fy]; }
 
   var active = false, layer = null, svg = null, el = null, nodes = [], closed = false, sel = [], drag = null, guides = [], bar = null, hover = null, sticky = false;
+  var subClosed = [];
+  function isCmp() { return !!(el && el.shape === 'compound' && el.subs); }
+  /* the outlines being edited: a plain path is one group; a shape with holes has one group per outline */
+  function groups() {
+    var out = [], i = 0; while (i < nodes.length) { var k = nodes[i].sub || 0, j = i; while (j < nodes.length && (nodes[j].sub || 0) === k) j++; out.push({ s: i, c: j - i, sub: k, closed: isCmp() ? subClosed[k] !== false : closed }); i = j; } return out;
+  }
+  function grpOf(i) { var g = groups(); for (var k = 0; k < g.length; k++) if (i >= g[k].s && i < g[k].s + g[k].c) return g[k]; return g[0]; }
+  function nextI(i) { var g = grpOf(i); return i + 1 < g.s + g.c ? i + 1 : (g.closed ? g.s : -1); }
+  function prevI(i) { var g = grpOf(i); return i > g.s ? i - 1 : (g.closed ? g.s + g.c - 1 : -1); }
+  function curClosed() { return isCmp() ? (nodes.length ? grpOf(sel.length ? sel[0] : 0).closed : true) : closed; }
   function loadNodes() {
     var e = el, F = frame(e); closed = !e.open;
+    if (isCmp()) {
+      nodes = []; subClosed = []; closed = true;
+      e.subs.forEach(function (pn, k) { subClosed[k] = !(e.sopen && e.sopen[k]); PL.pnPix(pn, e.w, e.h, null).forEach(function (n) { var p = l2p(F, n[0] - e.w / 2, n[1] - e.h / 2), o = v2p(F, n[2], n[3]), i = v2p(F, n[4], n[5]); nodes.push({ x: p[0], y: p[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1], sub: k }); }); });
+      return;
+    }
     var rs = {}; if (e.rest && e.rest.i) e.rest.i.forEach(function (k) { rs[k] = 1; });
     nodes = PL.pnPix(e.pn, e.w, e.h, e.rest).map(function (n, k) { var p = l2p(F, n[0] - e.w / 2, n[1] - e.h / 2), o = v2p(F, n[2], n[3]), i = v2p(F, n[4], n[5]); return { x: p[0], y: p[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1], rest: !!rs[k] }; });
   }
   function bezier(a, b, t) { var u = 1 - t, p0 = [a.x, a.y], p1 = [a.x + a.ox, a.y + a.oy], p2 = [b.x - b.ix, b.y - b.iy], p3 = [b.x, b.y]; return [u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]; }
-  function segs() { var n = nodes.length, out = []; for (var i = 0; i < n - (closed ? 0 : 1); i++) out.push([nodes[i], nodes[(i + 1) % n], i]); return out; }
+  function segs() { var out = []; groups().forEach(function (g) { for (var i = g.s; i < g.s + g.c - (g.closed ? 0 : 1); i++) out.push([nodes[i], nodes[i + 1 < g.s + g.c ? i + 1 : g.s], i]); }); return out; }
   function writeBack() {
-    var e = el, F = frame(e), L = nodes.map(function (n) { var q = p2l(F, n.x, n.y), o = p2v(F, n.ox, n.oy), i = p2v(F, n.ix, n.iy); return { x: q[0], y: q[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1] }; });
-    var x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9, n = L.length, sc = closed ? n : n - 1;
-    for (var s = 0; s < sc; s++) { var a = L[s], b = L[(s + 1) % n]; for (var t = 0; t <= 1.0001; t += 1 / 24) { var u = 1 - t, px = u * u * u * a.x + 3 * u * u * t * (a.x + a.ox) + 3 * u * t * t * (b.x - b.ix) + t * t * t * b.x, py = u * u * u * a.y + 3 * u * u * t * (a.y + a.oy) + 3 * u * t * t * (b.y - b.iy) + t * t * t * b.y; x1 = Math.min(x1, px); y1 = Math.min(y1, py); x2 = Math.max(x2, px); y2 = Math.max(y2, py); } }
-    if (sc < 1) { x1 = x2 = L[0].x; y1 = y2 = L[0].y; }
+    var e = el, F = frame(e), L = nodes.map(function (n) { var q = p2l(F, n.x, n.y), o = p2v(F, n.ox, n.oy), i = p2v(F, n.ix, n.iy); return { x: q[0], y: q[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1], sub: n.sub || 0 }; });
+    var grps = groups(), x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9, any = false;
+    grps.forEach(function (g) { var sc = g.closed ? g.c : g.c - 1; if (sc < 1) { x1 = Math.min(x1, L[g.s].x); x2 = Math.max(x2, L[g.s].x); y1 = Math.min(y1, L[g.s].y); y2 = Math.max(y2, L[g.s].y); any = true; return; }
+      for (var s = 0; s < sc; s++) { var a = L[g.s + s], b = L[g.s + (s + 1) % g.c]; for (var t = 0; t <= 1.0001; t += 1 / 24) { var u = 1 - t, px = u * u * u * a.x + 3 * u * u * t * (a.x + a.ox) + 3 * u * t * t * (b.x - b.ix) + t * t * t * b.x, py = u * u * u * a.y + 3 * u * u * t * (a.y + a.oy) + 3 * u * t * t * (b.y - b.iy) + t * t * t * b.y; x1 = Math.min(x1, px); y1 = Math.min(y1, py); x2 = Math.max(x2, px); y2 = Math.max(y2, py); any = true; } } });
+    if (!any) { x1 = x2 = L[0].x; y1 = y2 = L[0].y; }
     var bw = Math.max(1, x2 - x1), bh = Math.max(1, y2 - y1), cl = l2p(F, (x1 + x2) / 2, (y1 + y2) / 2);
-    e.pn = L.map(function (q) { var row = [(q.x - x1) / bw, (q.y - y1) / bh, q.ox / bw, q.oy / bh]; if (Math.abs(q.ix - q.ox) > 1e-6 || Math.abs(q.iy - q.oy) > 1e-6) row.push(q.ix / bw, q.iy / bh); return row; });
+    var rowsOf = function (list) { return list.map(function (q) { var row = [(q.x - x1) / bw, (q.y - y1) / bh, q.ox / bw, q.oy / bh]; if (Math.abs(q.ix - q.ox) > 1e-6 || Math.abs(q.iy - q.oy) > 1e-6) row.push(q.ix / bw, q.iy / bh); return row; }); };
+    if (isCmp()) {
+      e.subs = grps.map(function (g) { return rowsOf(L.slice(g.s, g.s + g.c)); });
+      var op = grps.map(function (g) { return !g.closed; }); if (op.some(Boolean)) e.sopen = op; else delete e.sopen;
+      e.w = bw; e.h = bh; e.x = cl[0] - bw / 2; e.y = cl[1] - bh / 2; return;
+    }
+    e.pn = rowsOf(L);
     var ri = []; nodes.forEach(function (q, k) { if (q.rest) ri.push(k); }); if (ri.length) e.rest = { w: bw, h: bh, i: ri }; else delete e.rest;
     e.w = bw; e.h = bh; e.x = cl[0] - bw / 2; e.y = cl[1] - bh / 2; e.open = !closed;
     // after the box changed, the page positions are the same, so only the stored frame has to be refreshed
   }
-  function dStr() { var d = ''; nodes.forEach(function (n, i) { d += (i ? '' : 'M') + (i ? '' : n.x + ' ' + n.y); }); var n = nodes.length; d = 'M' + nodes[0].x + ' ' + nodes[0].y; segs().forEach(function (s) { var a = s[0], b = s[1]; if (!a.ox && !a.oy && !b.ix && !b.iy) d += 'L' + b.x + ' ' + b.y; else d += 'C' + (a.x + a.ox) + ' ' + (a.y + a.oy) + ' ' + (b.x - b.ix) + ' ' + (b.y - b.iy) + ' ' + b.x + ' ' + b.y; }); return d + (closed ? 'Z' : ''); }
+  function dStr() { var d = ''; groups().forEach(function (g) { d += 'M' + nodes[g.s].x + ' ' + nodes[g.s].y; for (var i = g.s; i < g.s + g.c - (g.closed ? 0 : 1); i++) { var a = nodes[i], b = nodes[i + 1 < g.s + g.c ? i + 1 : g.s]; if (!a.ox && !a.oy && !b.ix && !b.iy) d += 'L' + b.x + ' ' + b.y; else d += 'C' + (a.x + a.ox) + ' ' + (a.y + a.oy) + ' ' + (b.x - b.ix) + ' ' + (b.y - b.iy) + ' ' + b.x + ' ' + b.y; } d += g.closed ? 'Z' : ''; }); return d; }
 
   /* ---------- drawing the editor ---------- */
   function draw() {
@@ -116,19 +139,19 @@
 
   /* ---------- changing nodes ---------- */
   function insertNode(segI, t) {
-    var a = nodes[segI], b = nodes[(segI + 1) % nodes.length], mix = function (p, q) { return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
+    var a = nodes[segI], b = nodes[nextI(segI)], mix = function (p, q) { return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
     var P0 = [a.x, a.y], P1 = [a.x + a.ox, a.y + a.oy], P2 = [b.x - b.ix, b.y - b.iy], P3 = [b.x, b.y], P01 = mix(P0, P1), P12 = mix(P1, P2), P23 = mix(P2, P3), P012 = mix(P01, P12), P123 = mix(P12, P23), M = mix(P012, P123);
     var straight = !a.ox && !a.oy && !b.ix && !b.iy, m = { x: M[0], y: M[1], ox: straight ? 0 : P123[0] - M[0], oy: straight ? 0 : P123[1] - M[1], ix: straight ? 0 : M[0] - P012[0], iy: straight ? 0 : M[1] - P012[1] };
     if (!straight) { a.ox = P01[0] - a.x; a.oy = P01[1] - a.y; b.ix = b.x - P23[0]; b.iy = b.y - P23[1]; }
-    nodes.splice(segI + 1, 0, m); return segI + 1;
+    m.sub = a.sub; nodes.splice(segI + 1, 0, m); return segI + 1;
   }
-  function removeSel() { if (!sel.length) return; var keep = nodes.length - sel.length; if (keep < 2) return; nodes = nodes.filter(function (n, i) { return sel.indexOf(i) < 0; }); sel = []; flush(true); }
+  function removeSel() { if (!sel.length) return; var bad = groups().some(function (g) { return g.c - sel.filter(function (i) { return i >= g.s && i < g.s + g.c; }).length < 2; }); if (bad) { X.toast && X.toast('Every outline needs at least two points!'); return; } nodes = nodes.filter(function (n, i) { return sel.indexOf(i) < 0; }); sel = []; flush(true); }
   function makeRest() { if (!sel.length) return; var all = sel.every(function (i) { return nodes[i].rest; }); sel.forEach(function (i) { nodes[i].rest = !all; }); flush(true); X.toast && X.toast(all ? 'Those points stretch with the shape again!' : 'Resting points! They keep their size and stay put near the edge when you resize!'); }
   function makeCorner() { sel.forEach(function (i) { var n = nodes[i]; n.ox = n.oy = n.ix = n.iy = 0; }); flush(true); }
   function makeSmooth() {
-    var N = nodes.length; sel.forEach(function (i) { var n = nodes[i], pv = nodes[(i - 1 + N) % N], nx = nodes[(i + 1) % N]; if (!closed && (i === 0 || i === N - 1)) { var o = i === 0 ? nx : pv, dx = (o.x - n.x) / 3, dy = (o.y - n.y) / 3; if (i === 0) { n.ox = dx; n.oy = dy; n.ix = dx; n.iy = dy; } else { n.ox = -dx; n.oy = -dy; n.ix = -dx; n.iy = -dy; } return; } var dx = (nx.x - pv.x) / 6, dy = (nx.y - pv.y) / 6; n.ox = n.ix = dx; n.oy = n.iy = dy; }); flush(true);
+    sel.forEach(function (i) { var n = nodes[i], pi = prevI(i), ni = nextI(i); if (pi < 0 || ni < 0) { var o = pi < 0 ? nodes[ni] : nodes[pi]; if (!o) return; var dx = (o.x - n.x) / 3, dy = (o.y - n.y) / 3; if (pi < 0) { n.ox = dx; n.oy = dy; n.ix = dx; n.iy = dy; } else { n.ox = -dx; n.oy = -dy; n.ix = -dx; n.iy = -dy; } return; } var ex = (nodes[ni].x - nodes[pi].x) / 6, ey = (nodes[ni].y - nodes[pi].y) / 6; n.ox = n.ix = ex; n.oy = n.iy = ey; }); flush(true);
   }
-  function toggleClose() { closed = !closed; flush(true); }
+  function toggleClose() { if (isCmp()) { var g = grpOf(sel.length ? sel[0] : 0); subClosed[g.sub] = !g.closed; } else closed = !closed; flush(true); }
   function flush(commit) { writeBack(); P.drawPage(); draw(); if (commit) { P.commit(); P.select([el.id]); updateBar(); } }
 
   /* ---------- the pointer ---------- */
@@ -178,7 +201,7 @@
 
   /* ---------- starting, stopping, the bar ---------- */
   function select(e) { el = e; P.select([e.id]); loadNodes(); sel = []; hover = null; updateBar(); draw(); }
-  function updateBar() { if (!bar) return; bar.classList.toggle('has', !!el); bar.querySelector('[data-a=del]').disabled = !sel.length || nodes.length - sel.length < 2; bar.querySelector('[data-a=cor]').disabled = !sel.length; bar.querySelector('[data-a=smo]').disabled = !sel.length; var rb = bar.querySelector('[data-a=rest]'); rb.disabled = !sel.length; rb.classList.toggle('on', !!sel.length && sel.every(function (i) { return nodes[i].rest; })); bar.querySelector('[data-a=close] span').textContent = closed ? 'Open path' : 'Close path'; bar.querySelector('em').textContent = el ? nodes.length + ' nodes' + (sel.length ? ', ' + sel.length + ' selected' : '') : 'Click a shape'; }
+  function updateBar() { if (!bar) return; bar.classList.toggle('has', !!el); bar.querySelector('[data-a=del]').disabled = !sel.length || nodes.length - sel.length < 2; bar.querySelector('[data-a=cor]').disabled = !sel.length; bar.querySelector('[data-a=smo]').disabled = !sel.length; var rb = bar.querySelector('[data-a=rest]'); rb.disabled = !sel.length; rb.classList.toggle('on', !!sel.length && sel.every(function (i) { return nodes[i].rest; })); bar.querySelector('[data-a=close] span').textContent = curClosed() ? 'Open path' : 'Close path'; bar.querySelector('em').textContent = el ? nodes.length + ' nodes' + (sel.length ? ', ' + sel.length + ' selected' : '') : 'Click a shape'; }
   function start(target) {
     if (active) { if (target) select(target); return; }
     var ids = P.sel(), cand = target || pg().els.filter(function (e) { return ids.indexOf(e.id) >= 0 && e.type === 'shape'; })[0];
@@ -191,7 +214,7 @@
     if (window.PallyTools) PallyTools.mark('node'); draw();
   }
   function stop() { if (!active) return; active = false; if (layer) layer.remove(); if (bar) bar.remove(); layer = svg = bar = null; el = null; nodes = []; sel = []; drag = null; hover = null; guides = []; document.body.classList.remove('pen-on', 'ne-on'); if (window.PallyTools && document.querySelector('#rail .tool.on[data-tool=node]')) PallyTools.mark('select'); }
-  function refresh() { if (!active || !el) return; var f = pg().els.filter(function (o) { return o.id === el.id; })[0]; if (!f || !f.pn) { el = null; nodes = []; sel = []; updateBar(); draw(); return; } el = f; loadNodes(); sel = sel.filter(function (i) { return i < nodes.length; }); updateBar(); draw(); }
+  function refresh() { if (!active || !el) return; var f = pg().els.filter(function (o) { return o.id === el.id; })[0]; if (!f || !(f.pn || f.subs)) { el = null; nodes = []; sel = []; updateBar(); draw(); return; } el = f; loadNodes(); sel = sel.filter(function (i) { return i < nodes.length; }); updateBar(); draw(); }
   window.addEventListener('keydown', function (e) {
     if (!active) return; var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; var k = e.key;
     if ((e.ctrlKey || e.metaKey) && (k.toLowerCase() === 'z' || k.toLowerCase() === 'y')) { setTimeout(refresh, 40); return; }

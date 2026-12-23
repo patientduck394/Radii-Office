@@ -35,6 +35,10 @@
     if (e.type === 'shape') {
       var sd = PL.shapeD(e), eo = PL.evenOdd(e) ? ' fill-rule="evenodd"' : '', fill = paint(e.fill, 'f' + id, w, h, defs), stroke = e.stroke ? paint(e.stroke, 's' + id, w, h, defs) : 'none';
       if (e.open) body = e.sw > 0 && e.stroke ? '<path d="' + sd + '" fill="none" stroke="' + esc(stroke) + '" stroke-width="' + n2(e.sw) + '" stroke-linecap="' + (e.dash === 'dashed' ? 'butt' : 'round') + '" stroke-linejoin="round"' + (e.dash ? ' stroke-dasharray="' + PL.dashArr(e).map(n2).join(' ') + '"' : '') + '/>' : '';
+      else if (PL.lineMode(e)) {
+        if (e.fill) body += '<path d="' + sd + '" fill="' + esc(fill) + '"' + eo + '/>';
+        if (e.sw > 0 && e.stroke) body += '<path d="' + sd + '" fill="none" stroke="' + esc(stroke) + '" stroke-width="' + n2(e.sw) + '" stroke-linecap="round" stroke-linejoin="round"' + (e.dash ? ' stroke-dasharray="' + PL.dashArr(e).map(n2).join(' ') + '"' : '') + '/>';
+      }
       else {
         if (e.sw > 0 && e.stroke && !e.fill) body += '<path d="' + sd + '" fill="none" stroke="' + esc(stroke) + '" stroke-width="' + n2(e.sw) + '" stroke-linejoin="round"' + (e.dash ? ' stroke-dasharray="' + PL.dashArr(e).map(n2).join(' ') + '"' + (e.dash === 'dotted' ? ' stroke-linecap="round"' : '') : '') + '/>';
         else
