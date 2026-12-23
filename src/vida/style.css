@@ -413,6 +413,7 @@ body.fs #viewport #fsbar.show { opacity: 1; pointer-events: auto; transform: tra
 .tname.camlay.camcore, .tname.camlay { color: var(--ink, #0f172a); font-weight: 700; }
 
 /* Press U and O keycaps */
+.clip.pop { background-color: #fff3e3; --cap: #ff8000; --ln: #80ff00; color: #7a3d00; }
 .clip.keys { background-color: #f3ffe0; --cap: #80ff00; --ln: #ff8000; color: #2f5200; }
 html:not(.lite) .lite-only { display: none !important; }
 .cc0n { opacity: .8; font-size: 12px; margin-top: 10px; }

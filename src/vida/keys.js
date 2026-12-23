@@ -60,6 +60,8 @@
     c.restore();
   }
 
+  V._kh = { clamp, back, out3, rr, shade, push, jig, heart, star, FONT };
+
   // draws the whole thing centered on (0, 0), V.KEYS_W by V.KEYS_H big
   V.drawKeys = (c, clip, sz) => {
     const k = Object.assign(V.defaultKeys(), clip.keys || {}), t = Math.max(0, V._t || 0), end = Math.max(1, clip.dur);

@@ -211,7 +211,7 @@
     if (clip.type === 'text') { const m = V.measureText(clip); return { w: m.w, h: m.h }; }
     if (clip.type === 'shape') return { w: clip.shape.w, h: clip.shape.h };
     if (clip.type === 'solid') return { w: V.proj.w, h: V.proj.h };
-    if (clip.type === 'keys') return { w: V.KEYS_W || 920, h: V.KEYS_H || 440 };
+    if (clip.type === 'keys' || clip.type === 'pop') return { w: V.KEYS_W || 920, h: V.KEYS_H || 440 };
     const a = V.assets[clip.asset]; if (!a || !a.w) return { w: V.proj.w, h: V.proj.h };
     const k = Math.min(V.proj.w / a.w, V.proj.h / a.h); return { w: a.w * k, h: a.h * k };
   };
@@ -235,6 +235,7 @@
         const paint = (cc) => {
           if (clip.type === 'text') drawText(cc, clip, st.ch); else if (clip.type === 'shape') drawShape(cc, clip, sz);
           else if (clip.type === 'keys') { if (V.drawKeys) V.drawKeys(cc, clip, sz); }
+          else if (clip.type === 'pop') { if (V.drawPop) V.drawPop(cc, clip, sz); }
           else if (clip.type === 'solid') { cc.fillStyle = clip.color || '#22d3ee'; cc.fillRect(-P.w / 2, -P.h / 2, P.w, P.h); }
           else { const e = pictureOf(clip), held = e && e.tagName === 'CANVAS'; if (e && (held || (((e.videoWidth || e.naturalWidth) > 0) && (clip.type === 'image' || e.readyState >= 2)))) { cc.save(); const cp = V.cropOf(clip), iw = held ? e.width : e.videoWidth || e.naturalWidth, ih = held ? e.height : e.videoHeight || e.naturalHeight, rad = Math.max(0, V.valueAt(clip, 'round', T - clip.start));
             if (cp) {
