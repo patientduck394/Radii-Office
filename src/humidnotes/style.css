@@ -427,3 +427,16 @@ figure.hn-sk:hover .hn-sk-edit, .hn-sk-edit:focus-visible { opacity: 1; } @media
 .vrich .vt:not(.on) { cursor: text; }
 .vrich .vl > br:only-child { display: block; }
 .read #vis .vb.open.rich { box-shadow: none; background: none; }
+
+/* Visual mode reads as one page: no sections, no boxes, and nothing animates when you click into text */
+.read #vis, .read #vis * { animation: none !important; }
+.read #vis .vb, .read #vis .vb.open, .read #vis .vb.rich, .read #vis .vb:not(.open):hover { background: none !important; box-shadow: none !important; border-radius: 0; margin: 0; padding: 0; }
+.read #vis .vb.vb-pending { opacity: 1; }
+.read #vis .vb > .kd-out, .read #vis .vrich { margin: 0; padding: 0; }
+.read #vis .vb-gap { min-height: 0; }
+.read #vis .vb.open .vraw pre, .read #vis .vb.open .vraw textarea { padding: 0; }
+.read #vis .vrich .vl:last-child, .read #vis .vb > .kd-out > :last-child { margin-bottom: 0; }
+.read #vis .vb { margin-bottom: .9em; }
+.read #vis .vb:last-child { margin-bottom: 0; }
+.read #vis .vb > .kd-out > :first-child { margin-top: 0 !important; } .read #vis .vb > .kd-out > :last-child { margin-bottom: 0 !important; }
+.read #vis .vrich .vl-h1, .read #vis .vrich .vl-h2, .read #vis .vrich .vl-h3, .read #vis .vrich .vl-h4, .read #vis .vrich .vl-h5, .read #vis .vrich .vl-h6 { margin: 0; }
