@@ -75,7 +75,12 @@
       if (e.origin !== from || e.source !== window.parent || !e.data) return;
       const d = e.data;
       try {
-        if (d.type === 'mango-new' && !loaded) {
+        if (d.type === 'mango-project' && d.file instanceof Blob && !loaded) {   // a video made here before: open the clips, text, effects and music it was made of
+          loaded = true; songs = Array.isArray(d.songs) ? d.songs : [];
+          const o = await V.fromPack(d.file); if (window.RadiiFonts && o.fonts) RadiiFonts.adopt(o.fonts);
+          A.loadProject(o.project, o.assets); V.proj.name = String(d.name || o.project.name || 'My video').slice(0, 60); $('title').value = V.proj.name; V.onChange(); untouched = shape();
+          tell({ type: 'vida-loaded' });
+        } else if (d.type === 'mango-new' && !loaded) {
           loaded = true; fresh = true; songs = Array.isArray(d.songs) ? d.songs : [];
           V.proj.name = 'My new video'; $('title').value = V.proj.name; if (d.tall) { V.proj.w = 720; V.proj.h = 1280; } V.onChange();
           $('export').lastChild.textContent = 'Make my video'; tell({ type: 'vida-loaded' });
