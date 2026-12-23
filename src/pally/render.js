@@ -231,24 +231,35 @@
     if (!pg || !t || t.type === 'adjust') return []; var at = pg.els.indexOf(t); if (at < 0) return [];
     return pg.els.filter(function (o, i) { return i > at && !o.hidden && o.type === 'shape' && o.erase && o.erase.ids && o.erase.ids.indexOf(t.id) >= 0 && !o.open; });
   };
+  /* Clipping (Ctrl+M): t.clip = the id of the shape underneath it; only the part of t that lies inside that shape shows (like trimming) */
+  PL.clipOf = function (pg, t) {
+    if (!pg || !t || !t.clip || t.type === 'adjust') return null; var at = pg.els.indexOf(t), b = pg.els.filter(function (o) { return o.id === t.clip; })[0];
+    return b && b.type === 'shape' && !b.hidden && !b.open && pg.els.indexOf(b) < at ? b : null;
+  };
   PL.eraseMap = function (pg) { var m = {}; pg.els.forEach(function (t) { var l = PL.erasersFor(pg, t); if (l.length) m[t.id] = l; }); return m; };
   PL.eraseHidden = function (e) { return !!(e.erase && e.erase.hide && e.erase.ids && e.erase.ids.length); };
   PL.eraseCss = function (pg, t) {
-    var er = PL.erasersFor(pg, t); if (!er.length) return ''; var m = 160, W = Math.ceil(t.w + 2 * m), H = Math.ceil(t.h + 2 * m), rd = function (n) { return +n.toFixed(3); };
+    var er = PL.erasersFor(pg, t), cb = PL.clipOf(pg, t); if (!er.length && !cb) return ''; var m = 160, W = Math.ceil(t.w + 2 * m), H = Math.ceil(t.h + 2 * m), rd = function (n) { return +n.toFixed(3); };
     var outer = 'translate(' + rd(t.w / 2) + ' ' + rd(t.h / 2) + ') scale(' + (t.flipX ? -1 : 1) + ' ' + (t.flipY ? -1 : 1) + ') rotate(' + rd(-(t.rot || 0)) + ') translate(' + rd(-(t.x + t.w / 2)) + ' ' + rd(-(t.y + t.h / 2)) + ')';
-    var body = er.map(function (o) { return '<g transform="translate(' + rd(o.x + o.w / 2) + ' ' + rd(o.y + o.h / 2) + ') rotate(' + rd(o.rot || 0) + ') scale(' + (o.flipX ? -1 : 1) + ' ' + (o.flipY ? -1 : 1) + ') translate(' + rd(-o.w / 2) + ' ' + rd(-o.h / 2) + ')"><path d="' + PL.shapeD(o) + '"' + (PL.evenOdd(o) ? ' fill-rule="evenodd"' : '') + '/></g>'; }).join('');
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="' + -m + ' ' + -m + ' ' + W + ' ' + H + '"><defs><mask id="k" maskUnits="userSpaceOnUse" x="' + -m + '" y="' + -m + '" width="' + W + '" height="' + H + '"><rect x="' + -m + '" y="' + -m + '" width="' + W + '" height="' + H + '" fill="#fff"/><g fill="#000" transform="' + outer + '">' + body + '</g></mask></defs><rect x="' + -m + '" y="' + -m + '" width="' + W + '" height="' + H + '" fill="#fff" mask="url(#k)"/></svg>';
+    var shapeG = function (o) { return '<g transform="translate(' + rd(o.x + o.w / 2) + ' ' + rd(o.y + o.h / 2) + ') rotate(' + rd(o.rot || 0) + ') scale(' + (o.flipX ? -1 : 1) + ' ' + (o.flipY ? -1 : 1) + ') translate(' + rd(-o.w / 2) + ' ' + rd(-o.h / 2) + ')"><path d="' + PL.shapeD(o) + '"' + (PL.evenOdd(o) ? ' fill-rule="evenodd"' : '') + '/></g>'; };
+    var box = 'x="' + -m + '" y="' + -m + '" width="' + W + '" height="' + H + '"', body = '<rect ' + box + ' fill="' + (cb ? '#000' : '#fff') + '"/>';
+    if (cb) body += '<g fill="#fff" transform="' + outer + '">' + shapeG(cb) + '</g>';
+    if (er.length) body += '<g fill="#000" transform="' + outer + '">' + er.map(shapeG).join('') + '</g>';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="' + -m + ' ' + -m + ' ' + W + ' ' + H + '"><defs><mask id="k" maskUnits="userSpaceOnUse" ' + box + '>' + body + '</mask></defs><rect ' + box + ' fill="#fff" mask="url(#k)"/></svg>';
     var u = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
     return '-webkit-mask-image:' + u + ';mask-image:' + u + ';-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:' + W + 'px ' + H + 'px;mask-size:' + W + 'px ' + H + 'px;-webkit-mask-position:' + -m + 'px ' + -m + 'px;mask-position:' + -m + 'px ' + -m + 'px;-webkit-mask-clip:no-clip;mask-clip:no-clip;';
   };
   function drawEl(ctx, e, imgs) {
     if (PL.eraseHidden(e)) return;
-    var er = PL._er && PL._er[e.id];
-    if (!er || !er.length || !ctx.getTransform) { drawEl0(ctx, e, imgs); return; }
+    var er = PL._er && PL._er[e.id], cb = PL._pg ? PL.clipOf(PL._pg, e) : null;
+    if (((!er || !er.length) && !cb) || !ctx.getTransform) { drawEl0(ctx, e, imgs); return; }
+    er = er || [];
     var cv = ctx.canvas, tr = ctx.getTransform(), tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; var tc = tmp.getContext('2d'); tc.setTransform(tr);
     drawEl0(tc, e, imgs);
+    var sil = function (o) { tc.save(); tc.translate(o.x + o.w / 2, o.y + o.h / 2); tc.rotate(rad(o.rot || 0)); if (o.flipX || o.flipY) tc.scale(o.flipX ? -1 : 1, o.flipY ? -1 : 1); tc.translate(-o.w / 2, -o.h / 2); try { tc.fill(new Path2D(PL.shapeD(o)), PL.evenOdd(o) ? 'evenodd' : 'nonzero'); } catch (x) { } tc.restore(); };
+    if (cb) { tc.globalCompositeOperation = 'destination-in'; tc.globalAlpha = 1; tc.fillStyle = '#000'; sil(cb); }
     tc.globalCompositeOperation = 'destination-out'; tc.globalAlpha = 1; tc.fillStyle = '#000';
-    er.forEach(function (o) { tc.save(); tc.translate(o.x + o.w / 2, o.y + o.h / 2); tc.rotate(rad(o.rot || 0)); if (o.flipX || o.flipY) tc.scale(o.flipX ? -1 : 1, o.flipY ? -1 : 1); tc.translate(-o.w / 2, -o.h / 2); try { tc.fill(new Path2D(PL.shapeD(o)), PL.evenOdd(o) ? 'evenodd' : 'nonzero'); } catch (x) { } tc.restore(); });
+    er.forEach(sil);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(tmp, 0, 0); ctx.restore();
   }
   PL.drawEl = drawEl;
@@ -309,11 +320,11 @@
       if (t2.type === 'image' && !imgs[t2.id]) { var isrc = t2.src || (imgSrc ? (imgSrc(t2) || imgSrc(t2.img)) : null); if (isrc) { try { imgs[t2.id] = await PL.loadImg(t2.src ? t2.id : (t2.img || t2.id), isrc); } catch (x) { } } }
       else if (t2.type === 'chip' && PL.chipParts) { var ps = PL.chipParts(t2); for (var q = 0; q < ps.length; q++) if (ps[q].type === 'image' && ps[q].src) { try { imgs[ps[q].id] = await PL.loadImg(ps[q].id, ps[q].src); } catch (x) { } } }
     }
-    PL._er = PL.eraseMap(pg);
+    PL._er = PL.eraseMap(pg); PL._pg = pg;
     PL.paintBg(ctx, pg);
     var iso = PL.isoPlan && PL.isoPlan(pg);   // blend modes only mix inside their own group
     if (PL.adjPlan && pg.els.some(function (e) { return e.type === 'adjust'; })) PL.adjDraw(ctx, PL.adjPlan(pg), imgs, pg, scale, drawEl); else if (iso) PL.isoDraw(ctx, iso, imgs, scale, drawEl, pg); else pg.els.forEach(function (e) { if (!e.hidden && e.type !== 'adjust') drawEl(ctx, e, imgs); });
-    PL._er = null;
+    PL._er = null; PL._pg = null;
     return cv;
   };
   PL.FONTS = [

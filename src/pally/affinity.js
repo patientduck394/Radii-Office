@@ -4,7 +4,7 @@
   'use strict';
   var X = window.PallyPro, P = window.Palette, PLg = window.PL; if (!X || !P) return;
   var $ = function (id) { return document.getElementById(id); };
-  var ICO = { erase: '<path d="M4 16 13 7l6 6-6 6H8z"/><path d="M10 19h10"/>', blend: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>', adj: '<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="18" r="2" fill="currentColor"/>', bool: '<circle cx="9" cy="12" r="5.5"/><rect x="11" y="6.5" width="10" height="11" rx="2"/>', grid: '<path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>' };
+  var ICO = { clip: '<path d="M5 5h14v14H5z" opacity=".4"/><path d="M9 9h10v10H9z"/>', erase: '<path d="M4 16 13 7l6 6-6 6H8z"/><path d="M10 19h10"/>', blend: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>', adj: '<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="18" r="2" fill="currentColor"/>', bool: '<circle cx="9" cy="12" r="5.5"/><rect x="11" y="6.5" width="10" height="11" rx="2"/>', grid: '<path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>' };
   function mk(ic, label, fn) { var b = X.btn('auto', label, fn); b.querySelector('svg').innerHTML = ICO[ic]; return b; }
   function redraw() { P.drawPage(); P.select(X.sels().map(function (e) { return e.id; })); }
 
@@ -74,6 +74,22 @@
   mk('bool', 'Shape math', function (a) {
     X.open(a, '<h5>Shape math</h5><div class="af-bool"><button data-o="add"><svg viewBox="0 0 40 40"><circle cx="15" cy="20" r="11"/><circle cx="25" cy="20" r="11"/></svg>Add</button><button data-o="subtract"><svg viewBox="0 0 40 40"><path d="M15 9a11 11 0 1 0 6 20 11 11 0 0 1 0-20z"/></svg>Subtract</button><button data-o="intersect"><svg viewBox="0 0 40 40"><path d="M20 10a11 11 0 0 1 0 20 11 11 0 0 1 0-20z"/></svg>Intersect</button><button data-o="xor"><svg viewBox="0 0 40 40"><path fill-rule="evenodd" d="M15 9a11 11 0 1 0 0 22 11 11 0 0 0 5-1.2A11 11 0 0 0 25 31a11 11 0 1 0 0-22 11 11 0 0 0-5 1.2A11 11 0 0 0 15 9z"/></svg>Exclude</button><button data-o="combine"><svg viewBox="0 0 40 40"><path d="M7 7h16v10h10v16H17V23H7z"/></svg>Combine</button><button data-o="divide"><svg viewBox="0 0 40 40"><path d="M8 8h13v13H8z"/><path d="M23 14h9v9h-9zM14 23h9v9h-9z" opacity=".55"/></svg>Divide</button><button data-o="minusback"><svg viewBox="0 0 40 40"><path fill-rule="evenodd" d="M6 6h20v20H6zM17 17h17v17H17z" opacity=".9"/></svg>Minus back</button></div><p class="pro-none">The lowest shape is the base. Add, Subtract, Intersect or Exclude with the shapes above it. Lines work too, so a line can cut right through a shape. Combine joins the outlines into one path without cutting them (overlaps stay filled), Divide makes every overlapping region its own shape, and Minus back cuts the lower shapes out of the top one. Shapes stay shapes!</p>', function (p) { p.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { X.closePop(); boolOp(b.dataset.o); }; }); });
   });
+
+  /* ---------- Clipping (Ctrl+M): the lowest picked shape is the frame, and everything picked above it shows only inside that frame ---------- */
+  function clipSel() {
+    var l = X.sels().filter(function (e) { return e.type !== 'adjust'; }), d = P.doc(), pg = d.pages[d.cur];
+    if (l.length < 2) { X.toast('Pick two or more things, with a shape at the bottom to be the frame!'); return; }
+    l.sort(function (a, b) { return pg.els.indexOf(a) - pg.els.indexOf(b); });
+    var base = l[0], rest = l.slice(1);
+    if (rest.every(function (e) { return e.clip === base.id; })) { rest.forEach(function (e) { delete e.clip; }); P.drawPage(); P.commit(); X.toast('Clipping released!'); return; }
+    if (base.type !== 'shape' || base.open) { X.toast('The lowest one has to be a closed shape, because it becomes the frame!'); return; }
+    rest.forEach(function (e) { e.clip = base.id; }); P.drawPage(); P.commit(); X.toast('Clipped! Everything above the bottom shape now shows only inside it. Press Ctrl+M again to release!');
+  }
+  mk('clip', 'Clip', function () { clipSel(); });
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || String(e.key).toLowerCase() !== 'm') return; var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    e.preventDefault(); clipSel();
+  }, true);
 
   /* ---------- Erase fills: the picked shape cuts its own fill area out of the layers you tick behind it ---------- */
   mk('erase', 'Erase fills', function (a) {
