@@ -88,7 +88,7 @@
   PL.tileList = function (g) { var t = g.tile; return t == null ? [] : Array.isArray(t) ? t : [t]; };
   function chk2(t) { return !t.c2 || t.c2 === 'none' ? 'rgba(0,0,0,0)' : t.c2; }
   PL.cssGrad = function (g, w, h) {
-    if (g.kind === 'pattern') { var layers = PL.tileList(g).map(function (t) { var css = typeof t === 'string' ? 'linear-gradient(' + t + ',' + t + ')' : t && t.chk ? 'conic-gradient(' + t.c1 + ' 0 25%, ' + chk2(t) + ' 0 50%, ' + t.c1 + ' 0 75%, ' + chk2(t) + ' 0)' : PL.cssGrad(t, g.tw, g.th); return css + ' ' + (g.ox || 0) + 'px ' + (g.oy || 0) + 'px / ' + g.tw + 'px ' + g.th + 'px repeat'; }); return layers.join(','); }
+    if (g.kind === 'pattern') { var layers = PL.tileList(g).map(function (t) { var css = typeof t === 'string' ? 'linear-gradient(' + t + ',' + t + ')' : t && t.src ? 'url("' + t.src + '")' : t && t.chk ? 'conic-gradient(' + t.c1 + ' 0 25%, ' + chk2(t) + ' 0 50%, ' + t.c1 + ' 0 75%, ' + chk2(t) + ' 0)' : PL.cssGrad(t, g.tw, g.th); return css + ' ' + (g.ox || 0) + 'px ' + (g.oy || 0) + 'px / ' + g.tw + 'px ' + g.th + 'px repeat'; }); return layers.join(','); }
     var st = PL.gradStops(g);
     if (g.kind === 'radial') { var G = PL.radialGeo(g, w, h), swap = Math.abs(Math.sin(G.ang)) > 0.7071, rx = swap ? G.R * G.rr : G.R, ry = swap ? G.R : G.R * G.rr, f2 = function (n) { return +n.toFixed(2); }; return 'radial-gradient(' + f2(rx) + 'px ' + f2(ry) + 'px at ' + f2(G.cx) + 'px ' + f2(G.cy) + 'px,' + st.map(function (s) { return s[1] + ' ' + +(s[0] * 100).toFixed(2) + '%'; }).join(',') + ')'; }
     if (!(g.p0 && g.p1 && w && h)) return 'linear-gradient(' + (g.a || 0) + 'deg,' + st.map(function (s) { return s[1] + ' ' + +(s[0] * 100).toFixed(2) + '%'; }).join(',') + ')';
