@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'b9012f0b5384';
+const VERSION = 'e6b16129115f';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","41db6f4ee9"],
@@ -437,7 +437,7 @@ const CORE = [["/","41db6f4ee9"],
   ["/humidnotes/icon-192.png?v=2","857b40d10d"],
   ["/humidnotes/index.html","0da2ae5bad"],
   ["/humidnotes/keydown-view.js?v=20261222x","941722b212"],
-  ["/humidnotes/lite.html","4297bdef48"],
+  ["/humidnotes/lite.html","35caa710e2"],
   ["/humidnotes/manifest.json","4ace85b5ed"],
   ["/humidnotes/recall.js?v=20261222x","b52e80bbab"],
   ["/humidnotes/style.css?v=20261221f","28329b015b"],
@@ -812,9 +812,8 @@ const CORE = [["/","41db6f4ee9"],
   ["/phosphor/radii-file.js?v=20261222x","18841bea44"],
   ["/phosphor/sound.js","3e55d6c566"],
   ["/phosphor/styles.css","60a243a650"],
-  ["/pluginscript.js","20908993d7"],
   ["/pluginscript.js?v=20261222x","20908993d7"],
-  ["/plume/Plume.zip","a446e1cb6b"],
+  ["/plume/Plume.zip","da8073c30a"],
   ["/poolside-site.css?v=20261219p","dd16f2faeb"],
   ["/prodly/","2e6138756b"],
   ["/prodly/data.js?v=20261222x","e316da76f1"],
@@ -825,9 +824,8 @@ const CORE = [["/","41db6f4ee9"],
   ["/products.html","1a31e447cd"],
   ["/radii-calm.js?v=20261222x","3f37b17014"],
   ["/radii-plugins.js?v=20261222x","b41022cfd5"],
-  ["/radix-demo/counter.html","2fe7043330"],
-  ["/radix-demo/notes.html","1ce98a6ffe"],
-  ["/radix-site.js","4c989c80bd"],
+  ["/radix-demo/counter.html","c8d7b0ee3a"],
+  ["/radix-demo/notes.html","1adc5fb91c"],
   ["/signing/README.md","e3c6e9e572"],
   ["/site-dark.css?v=20261219p","42bd545980"],
   ["/source.html","b0a129cdb6"],
