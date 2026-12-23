@@ -415,3 +415,4 @@ body.fs #viewport #fsbar.show { opacity: 1; pointer-events: auto; transform: tra
 /* Press U and O keycaps */
 .clip.keys { background-color: #f3ffe0; --cap: #80ff00; --ln: #ff8000; color: #2f5200; }
 html:not(.lite) .lite-only { display: none !important; }
+.cc0n { opacity: .8; font-size: 12px; margin-top: 10px; }

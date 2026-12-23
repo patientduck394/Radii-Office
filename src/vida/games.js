@@ -25,7 +25,7 @@
   function launch(i) { close(true); GAMES[i].go(); }
   function open() {
     if (root) return; root = document.createElement('div'); root.className = 'hub';
-    root.innerHTML = '<div class="hubcard"><button class="ib hubx" aria-label="Close" title="Back to editing (Esc)">' + window.Vida.icon('x') + '</button><h2><i>Take a</i> <u>break</u></h2><p class="note">Pick a game. Your project stays exactly as it is.</p><div class="hubgrid"></div></div>';
+    root.innerHTML = '<div class="hubcard"><button class="ib hubx" aria-label="Close" title="Back to editing (Esc)">' + window.Vida.icon('x') + '</button><h2><i>Take a</i> <u>break</u></h2><p class="note">Pick a game. Your project stays exactly as it is.</p><div class="hubgrid"></div><p class="note cc0n">All the games, their art, sounds and animations are CC0: free for anyone to use, copy and change, no credit needed.</p></div>';
     const grid = root.querySelector('.hubgrid'); GAMES.forEach((g, i) => { const b = best(g.key), c = document.createElement('button'); c.className = 'gcard'; c.innerHTML = '<span class="gpv">' + window.Vida.icon(g.icon) + '</span><b>' + g.name + '</b><span class="gd">' + g.desc + '</span><span class="gb">' + (b ? 'Best: ' + b + g.unit : 'Not played yet') + '</span><kbd>' + HK[i].toUpperCase() + '</kbd>'; c.onclick = () => launch(i); grid.appendChild(c); });
     root.querySelector('.hubx').onclick = () => close(); root.addEventListener('pointerdown', (e) => { if (e.target === root) close(); });
     document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKey, true); document.body.appendChild(root); if (window.VidaBg) VidaBg.paused = true;

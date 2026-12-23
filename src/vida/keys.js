@@ -52,7 +52,7 @@
       rr(c, -w / 2, -34, w, 68, 34); c.fillStyle = 'rgba(16,14,8,.8)'; c.fill(); c.lineWidth = 3; c.strokeStyle = pressed ? col : 'rgba(255,255,0,.35)'; c.stroke();
       c.fillStyle = pressed ? col : '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 0, 3); c.restore();
     }
-    if (popped) {   // the burst: a thin ring and little drops flying out, then gone
+    if (popped && pb < 1) {   // the burst: a thin ring and little drops flying out, then gone
       c.globalAlpha = 1; c.strokeStyle = col; c.lineWidth = 12 * (1 - pb) + 1; c.beginPath(); c.arc(0, 0, D / 2 * 1.2 + out3(pb) * 70, 0, 7); c.stroke();
       for (let i = 0; i < 12; i++) { const an = i / 12 * 6.2832 + side, r = D / 2 * 1.2 + out3(pb) * (60 + (i % 3) * 34); c.fillStyle = ['#ffff00', '#ffffff', col][i % 3]; c.beginPath(); c.arc(Math.cos(an) * r, Math.sin(an) * r, 11 * (1 - pb) + 1.5, 0, 7); c.fill(); }
       const lp = pb; for (let i = 0; i < 6; i++) { const an = i / 6 * 6.2832 + 0.5, r = 70 + out3(lp) * 46; c.fillStyle = col; c.beginPath(); c.arc(Math.cos(an) * r * 1.3, D / 2 + 62 + Math.sin(an) * r * 0.5, 7 * (1 - lp) + 1, 0, 7); c.fill(); }
@@ -66,8 +66,8 @@
     c.save(); c.translate(0, -30);
     // the title on top, in a dark glass pill: "Press  U  and  O"
     const tt = out3((t - 0.05) / 0.4);
-    const tl = clamp((t - (end - 0.25)) / 0.25, 0, 1), tgone = tl >= 0.7;   // the title swells a little, then pops away
-    c.save(); c.globalAlpha *= tgone ? 0 : tt; c.translate(0, -V.KEYS_H / 2 + 24 + (1 - tt) * -24); c.scale(1 + 0.12 * out3(tl / 0.7), 1 + 0.12 * out3(tl / 0.7)); c.textBaseline = 'middle'; c.font = '700 48px ' + FONT;
+    const tl = clamp((t - (end - 0.3)) / 0.3, 0, 1), tgone = tl >= 0.5;   // the title swells a little, then pops away
+    c.save(); c.globalAlpha *= tgone ? 0 : tt; c.translate(0, -V.KEYS_H / 2 + 24 + (1 - tt) * -24); c.scale(1 + 0.12 * out3(tl / 0.5), 1 + 0.12 * out3(tl / 0.5)); c.textBaseline = 'middle'; c.font = '700 48px ' + FONT;
     const parts = [[k.title + '  ', '#ffffff'], [k.a, k.ca], ['  and  ', '#ffffff'], [k.b, k.cb]]; let tw = 0; parts.forEach((p) => { p[2] = c.measureText(p[0]).width; tw += p[2]; });
     rr(c, -tw / 2 - 36, -40, tw + 72, 80, 40); c.fillStyle = 'rgba(16,14,8,.8)'; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,0,.35)'; c.stroke();
     let x = -tw / 2; c.textAlign = 'left'; parts.forEach((p) => { c.fillStyle = p[1]; c.fillText(p[0], x, 3); x += p[2]; });
