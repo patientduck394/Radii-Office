@@ -25,8 +25,8 @@
     if (lt0 < 0) return;
     const pressed = t >= at, age = t - at, enter = clamp(lt0 / 0.25, 0, 1);
     // pops in from 55% size with a little overshoot (the player's burst), then floats softly
-    // the way out is the way in played backwards: it swells a hair, then shrinks to 55% and fades (no zooming in)
-    const ex = clamp((t - outAt) / 0.4, 0, 1), outS = ex > 0 ? 0.55 + 0.45 * back(1 - ex) : 1, outA = 1 - clamp((ex - 0.35) / 0.65, 0, 1);
+    // the way out is a POP like a bubble: it swells for a moment, then bursts into a ring and droplets (nothing fades)
+    const ex = clamp((t - outAt) / 0.4, 0, 1), popped = ex >= 0.6, pb = clamp((ex - 0.6) / 0.4, 0, 1), outS = ex <= 0 ? 1 : popped ? 0.0001 : 1 + 0.2 * out3(ex / 0.6) + Math.sin(ex * 40) * 0.015, outA = popped ? 0 : 1;
     const popIn = ex > 0 ? outS : 0.55 + 0.45 * back(enter);
     const p = push(t, at), squish = 1 - 0.13 * p + (pressed && age > 0.3 ? 0.06 * jig(age - 0.3, 15, 6) : 0);
     const sc = popIn * squish, bob = Math.sin(t * 2 + side * 2) * 5, glow = pressed ? clamp(1 - age / 1.4, 0, 1) : 0;
@@ -52,6 +52,11 @@
       rr(c, -w / 2, -34, w, 68, 34); c.fillStyle = 'rgba(16,14,8,.8)'; c.fill(); c.lineWidth = 3; c.strokeStyle = pressed ? col : 'rgba(255,255,0,.35)'; c.stroke();
       c.fillStyle = pressed ? col : '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 0, 3); c.restore();
     }
+    if (popped) {   // the burst: a thin ring and little drops flying out, then gone
+      c.globalAlpha = 1; c.strokeStyle = col; c.lineWidth = 12 * (1 - pb) + 1; c.beginPath(); c.arc(0, 0, D / 2 * 1.2 + out3(pb) * 70, 0, 7); c.stroke();
+      for (let i = 0; i < 12; i++) { const an = i / 12 * 6.2832 + side, r = D / 2 * 1.2 + out3(pb) * (60 + (i % 3) * 34); c.fillStyle = ['#ffff00', '#ffffff', col][i % 3]; c.beginPath(); c.arc(Math.cos(an) * r, Math.sin(an) * r, 11 * (1 - pb) + 1.5, 0, 7); c.fill(); }
+      const lp = pb; for (let i = 0; i < 6; i++) { const an = i / 6 * 6.2832 + 0.5, r = 70 + out3(lp) * 46; c.fillStyle = col; c.beginPath(); c.arc(Math.cos(an) * r * 1.3, D / 2 + 62 + Math.sin(an) * r * 0.5, 7 * (1 - lp) + 1, 0, 7); c.fill(); }
+    }
     c.restore();
   }
 
@@ -61,14 +66,14 @@
     c.save(); c.translate(0, -30);
     // the title on top, in a dark glass pill: "Press  U  and  O"
     const tt = out3((t - 0.05) / 0.4);
-    const tl = clamp((t - (end - 0.3)) / 0.3, 0, 1);   // the title slides back up and fades
-    c.save(); c.globalAlpha *= tt * (1 - tl); c.translate(0, -V.KEYS_H / 2 + 24 + (1 - tt) * -24 - tl * tl * 26); c.textBaseline = 'middle'; c.font = '700 48px ' + FONT;
+    const tl = clamp((t - (end - 0.25)) / 0.25, 0, 1), tgone = tl >= 0.7;   // the title swells a little, then pops away
+    c.save(); c.globalAlpha *= tgone ? 0 : tt; c.translate(0, -V.KEYS_H / 2 + 24 + (1 - tt) * -24); c.scale(1 + 0.12 * out3(tl / 0.7), 1 + 0.12 * out3(tl / 0.7)); c.textBaseline = 'middle'; c.font = '700 48px ' + FONT;
     const parts = [[k.title + '  ', '#ffffff'], [k.a, k.ca], ['  and  ', '#ffffff'], [k.b, k.cb]]; let tw = 0; parts.forEach((p) => { p[2] = c.measureText(p[0]).width; tw += p[2]; });
     rr(c, -tw / 2 - 36, -40, tw + 72, 80, 40); c.fillStyle = 'rgba(16,14,8,.8)'; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,0,.35)'; c.stroke();
     let x = -tw / 2; c.textAlign = 'left'; parts.forEach((p) => { c.fillStyle = p[1]; c.fillText(p[0], x, 3); x += p[2]; });
     c.restore();
-    key(c, -170, 40, k.a, k.ca, t, 0.15, k.t1, k.la, k.da, -1, 'heart', end - 0.5);
-    key(c, 170, 40, k.b, k.cb, t, 0.3, k.t2, k.lb, k.db, 1, 'star', end - 0.4);
+    key(c, -170, 40, k.a, k.ca, t, 0.15, k.t1, k.la, k.da, -1, 'heart', end - 0.7);
+    key(c, 170, 40, k.b, k.cb, t, 0.3, k.t2, k.lb, k.db, 1, 'star', end - 0.6);
     c.restore();
   };
 })();
