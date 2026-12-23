@@ -57,7 +57,8 @@
     document.head.appendChild(css);
     document.querySelector('#ltabs [data-t=music]').hidden = false;
     const brand = document.querySelector('.brand b'); if (brand) brand.insertAdjacentHTML('beforeend', ' <small>Lite</small>');
-    $('export').lastChild.textContent = 'Make my remix';
+    const upd = q.get('update') === '1';   // Edit in Vida from a video of yours: the result replaces that video
+    $('export').lastChild.textContent = upd ? 'Update my video' : 'Make my remix';
     const close = document.createElement('button'); close.className = 'btn'; close.id = 'lclose'; close.textContent = 'Close'; close.onclick = () => tell({ type: 'vida-close' });
     $('export').after(close);
     M.musicPanel = (body) => {
@@ -65,7 +66,7 @@
       body.appendChild(note);
       songs.forEach((x) => { const b = document.createElement('button'); b.className = 'btn lsong'; b.innerHTML = esc(x.title) + '<small>' + esc(x.artist) + '</small>'; b.onclick = () => { wanted = x.id; A.toast('Getting the song...'); tell({ type: 'vida-song', id: x.id }); }; body.appendChild(b); });
     };
-    M.dressExport = (card) => { card.querySelector('h2').textContent = fresh ? 'Make my video' : 'Make my remix'; card.querySelector('#exg').hidden = true; card.querySelector('#exf').hidden = true; const go = card.querySelector('#exm'); go.textContent = fresh ? 'Make my video' : 'Make my remix'; go.classList.add('pri'); };
+    M.dressExport = (card) => { card.querySelector('h2').textContent = fresh ? 'Make my video' : upd ? 'Update my video' : 'Make my remix'; card.querySelector('#exg').hidden = true; card.querySelector('#exf').hidden = true; const go = card.querySelector('#exm'); go.textContent = fresh ? 'Make my video' : upd ? 'Update my video' : 'Make my remix'; go.classList.add('pri'); };
     M.deliver = async (d) => {
       if (same()) return nudge();
       let project = null; try { project = await V.toPack(); if (project.size > 140 * 1048576) project = null; } catch (x) { project = null; }   // what the video is made of, so it can be edited again later
