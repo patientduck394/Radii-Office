@@ -76,7 +76,16 @@
   async function make(pg, opt) {
     opt = opt || {}; var ctx = { imgSrc: opt.imgSrc, skipped: {} }, defs = [], bg = '', pgd = pg.gp || {};
     if (opt.bg !== false) { var b = pg.bg || { t: 'solid', c: '#ffffff' }; if (b.t === 'grad') { var d = PL.svgGradDef('pbg', b, pg.w, pg.h); defs.push(d.replace(/^<defs>|<\/defs>$/g, '')); bg = '<rect width="' + pg.w + '" height="' + pg.h + '" fill="url(#pbg)"/>'; } else bg = '<rect width="' + pg.w + '" height="' + pg.h + '" fill="' + esc(b.c || '#ffffff') + '"/>'; }
-    var out = ''; for (var i = 0; i < pg.els.length; i++) out += await one(pg.els[i], ctx, false);
+    var out = '';
+    for (var i = 0; i < pg.els.length; i++) {
+      var te = pg.els[i]; if (PL.eraseHidden && PL.eraseHidden(te)) continue;
+      var er = PL.erasersFor ? PL.erasersFor(pg, te) : [], cb = PL.clipOf ? PL.clipOf(pg, te) : null, piece = await one(te, ctx, false);
+      if (piece && (er.length || cb)) {   // erasing and clipping become a mask on the layer, drawn in page coordinates
+        var mid = 'em' + i; defs.push('<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + n2(pg.w) + '" height="' + n2(pg.h) + '"><rect width="' + n2(pg.w) + '" height="' + n2(pg.h) + '" fill="' + (cb ? '#000' : '#fff') + '"/>' + (cb ? PL.areaG(cb, '#fff') : '') + er.map(function (o) { return PL.areaG(o, '#000'); }).join('') + '</mask>');
+        piece = '<g mask="url(#' + mid + ')">' + piece + '</g>';
+      }
+      out += piece;
+    }
     var skipped = Object.keys(ctx.skipped);
     return alphaAttrs('<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + n2(pg.w) + '" height="' + n2(pg.h) + '" viewBox="0 0 ' + n2(pg.w) + ' ' + n2(pg.h) + '">' + (skipped.length ? '<!-- Pally could not write these effects as vectors: ' + skipped.join(', ') + ' -->' : '') + (defs.length ? '<defs>' + defs.join('') + '</defs>' : '') + bg + out + '</svg>');
   }
