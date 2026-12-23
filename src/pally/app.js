@@ -470,7 +470,7 @@
   /* a combined path (from Shape math) becomes one normal, editable path per outline */
   function releaseCompound() {
     var e = selEls()[0]; if (!e || e.shape !== 'compound' || !e.subs) return; var p = pg(), at = p.els.indexOf(e), made = [];
-    e.subs.forEach(function (pn) { var c = JSON.parse(JSON.stringify(e)); delete c.subs; c.id = PL.uid(); c.shape = 'path'; c.pn = JSON.parse(JSON.stringify(pn)); c.open = false; made.push(c); });
+    e.subs.forEach(function (pn, si) { var c = JSON.parse(JSON.stringify(e)); delete c.subs; c.id = PL.uid(); c.shape = 'path'; c.pn = JSON.parse(JSON.stringify(pn)); c.open = !!(e.sopen && e.sopen[si]); delete c.sopen; made.push(c); });
     p.els.splice.apply(p.els, [at, 1].concat(made)); sel = made.map(function (c) { return c.id; }); renderAll(); commit(); toast('Released! Each outline is its own path now.');
   }
   function group() { var l = selEls(); if (l.length < 2) { toast('Pick two or more things to group them!'); return; } PL.groupEls(pg(), l); PL.gNormalize(pg()); drawSel(); drawBar(); renderLayers(); commit(); toast('Grouped! Click one and they all move together.'); }

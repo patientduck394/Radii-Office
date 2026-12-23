@@ -50,7 +50,7 @@
         P.drawPage(); P.select(ne0.map(function (e) { return e.id; })); P.commit(); X.toast('Divided into ' + ne0.length + ' pieces! They are still paths!'); return;
       }
       if (ne0) { var ids0 = l.map(function (e) { return e.id; }), at = Math.max.apply(null, l.map(function (e) { return pg.els.indexOf(e); })) - (l.length - 1); pg.els = pg.els.filter(function (e) { return ids0.indexOf(e.id) < 0; }); pg.els.splice(Math.max(0, Math.min(at, pg.els.length)), 0, ne0); P.drawPage(); P.select([ne0.id]); P.commit(); X.toast((op === 'minusback' ? 'Minus back' : op[0].toUpperCase() + op.slice(1)) + ' done! It is still a path!'); return; }
-      if (op === 'combine' || op === 'divide' || op === 'minusback') { X.toast(op === 'combine' ? 'Combine needs closed shapes (not open lines or pictures)!' : 'That did not work on these shapes!'); return; }
+      if (op === 'combine' || op === 'divide' || op === 'minusback') { X.toast(op === 'combine' ? 'Combine works on shapes and lines, not pictures!' : 'That did not work on these shapes!'); return; }
     }
     if (op === 'combine' || op === 'divide' || op === 'minusback') { X.toast('This one needs shapes, not pictures!'); return; }
     var b = X.bbox(l), pad = 2, W = Math.ceil(b.w + pad * 2), H = Math.ceil(b.h + pad * 2);

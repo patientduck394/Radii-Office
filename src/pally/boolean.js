@@ -1130,7 +1130,8 @@
     }
     return a / 2;
   }
-  function write(e, loops) {
+  function write(e, loops, opens) {
+    opens = opens || [];
     let x1, y1, x2, y2, w, h, mk;
     x1 = 1e9;
     y1 = 1e9;
@@ -1149,6 +1150,7 @@
       l.forEach(each_g_2);
     }
     loops.forEach(each_l_7);
+    opens.forEach(each_l_7);
     function fn_l(l) {
       return toPn(l, x1, y1, w, h);
     }
@@ -1164,13 +1166,15 @@
     e.flipY = false;
     e.open = false;
     e.radius = 0;
-    if (loops.length === 1) {
+    delete e.sopen;
+    if ((loops.length + opens.length) === 1) {
       e.shape = "path";
-      e.pn = mk(loops[0]);
+      if (opens.length) { e.pn = toPnOpen(opens[0], x1, y1, w, h); e.open = true; } else { e.pn = mk(loops[0]); }
       delete e.subs;
     } else {
       e.shape = "compound";
-      e.subs = loops.map(mk);
+      e.subs = loops.map(mk).concat(opens.map(function (s) { return toPnOpen(s, x1, y1, w, h); }));
+      if (opens.length) { e.sopen = loops.map(function () { return false; }).concat(opens.map(function () { return true; })); }
       delete e.pn;
     }
   }
@@ -1217,8 +1221,8 @@
     let subs;
     subs = (e && e.subs) || [];
     if (e && e.nz) {
-      function map_pn_6(pn) {
-        return PL.pathD(pn, true, w, h);
+      function map_pn_6(pn, i) {
+        return PL.pathD(pn, !(e.sopen && e.sopen[i]), w, h);
       }
       return subs.map(map_pn_6).join("");
     }
@@ -1311,26 +1315,86 @@
     }
     return segs.slice().reverse().map(map_g);
   }
-  function combine(els) {
-    let loops, ne;
-    loops = [];
-    for (var i = 0; i < els.length; i += 1) {
-      var ls = exactLoops(els[i]);
-      if (!ls) {
-        return null;
+  /* open lines keep their ends: the segments of an open path with no closing piece */
+  function exactOpen(t) {
+    let N, out;
+    N = window.PallyOffset._nodes(t);
+    out = [];
+    for (var i = 0; i < N.length - 1; i += 1) {
+      var a = N[i], b = N[i + 1], p = [a.x, a.y], q = [b.x, b.y];
+      if ((((!a.ox) && (!a.oy)) && (!b.ix)) && (!b.iy)) {
+        if (len(sub(q, p)) > 1e-6) { out.push([p, null, null, q]); }
+      } else {
+        out.push([p, [(a.x + a.ox), (a.y + a.oy)], [(b.x - b.ix), (b.y - b.iy)], q]);
       }
+    }
+    return out;
+  }
+  function toPnOpen(segs, x1, y1, w, h) {
+    let o;
+    o = segs.map(function (s, i) {
+      let prev, out, inn;
+      prev = i ? segs[i - 1] : null;
+      out = s[1] ? sub(s[1], s[0]) : [0, 0];
+      inn = (prev && prev[2]) ? sub(prev[3], prev[2]) : [0, 0];
+      return [((s[0][0] - x1) / w), ((s[0][1] - y1) / h), (out[0] / w), (out[1] / h), (inn[0] / w), (inn[1] / h)];
+    });
+    let last = segs[segs.length - 1];
+    o.push([((last[3][0] - x1) / w), ((last[3][1] - y1) / h), 0, 0, (last[2] ? (last[3][0] - last[2][0]) / w : 0), (last[2] ? (last[3][1] - last[2][1]) / h : 0)]);
+    return o;
+  }
+  /* an open line as segments (or null when it is not an open line) */
+  function openSegs(e) {
+    let c;
+    if ((e.type !== "shape") || !window.PallyOffset) { return null; }
+    c = clone(e);
+    if ((c.shape === "path") && c.pn) { /* already a path */ }
+    else if (!(window.PallyNode && PallyNode.toPath(c))) { return null; }
+    if (!c.open) { return null; }
+    let s = exactOpen(c);
+    return s.length ? s : null;
+  }
+  function combine(els) {
+    let loops, opens, ne, base, lineEl;
+    loops = [];
+    opens = [];
+    for (var i = 0; i < els.length; i += 1) {
+      var e = els[i];
+      if ((e.type === "shape") && (e.shape === "compound") && e.subs && e.sopen && e.sopen.some(Boolean)) {
+        for (var k = 0; k < e.subs.length; k += 1) {
+          var piece = Object.assign(clone(e), {shape: "path", pn: e.subs[k], open: !!e.sopen[k]});
+          delete piece.subs;
+          if (piece.open) { var os = openSegs(piece); if (!os) { return null; } opens.push(os); lineEl = lineEl || e; }
+          else { var cl = exactLoops(piece); if (!cl) { return null; } cl.forEach(function (l) { loops.push(((turnArea(l) < 0) ? flip(l) : l)); }); }
+        }
+        continue;
+      }
+      var o1 = openSegs(e);
+      if (o1) {
+        opens.push(o1);
+        lineEl = lineEl || e;
+        continue;
+      }
+      var ls = exactLoops(e);
+      if (!ls) { return null; }
       function each_l_8(l) {
         loops.push(((turnArea(l) < 0) ? flip(l) : l));
       }
       ls.forEach(each_l_8);
     }
-    if (loops.length < 2) {
+    if ((loops.length + opens.length) < 2) {
       return null;
     }
-    ne = clone(els[(els.length - 1)]);
+    base = els[(els.length - 1)];
+    ne = clone(base);
     ne.id = PL.uid();
-    write(ne, loops);
+    write(ne, loops, opens);
     ne.nz = true;
+    if (opens.length && !((ne.stroke) && (ne.sw > 0)) && lineEl) {   // lines need an outline to be seen: borrow the first line's
+      ne.stroke = lineEl.stroke || '#14161f';
+      ne.sw = lineEl.sw > 0 ? lineEl.sw : 4;
+      if (lineEl.dash) { ne.dash = lineEl.dash; }
+    }
     return ne;
   }
   function divide(els) {

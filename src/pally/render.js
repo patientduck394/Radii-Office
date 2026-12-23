@@ -72,7 +72,7 @@
   /* Combine (a combined path with nz): the outline is drawn centered over the fill, so the outlines of the pieces stay visible where they overlap */
   PL.strokeOver = function (e) { return e.shape === 'compound' && !!e.nz && !!e.fill && e.sw > 0 && !!e.stroke && !e.open; };
   PL.evenOdd = function (e) { var s = SHAPES[e.shape] || {}; return !!s.evenodd && !(e.shape === 'compound' && e.nz); };
-  SHAPES.compound = { name: 'Combined path', evenodd: true, d: function (w, h, r, e) { return ((e && e.subs) || []).map(function (pn) { return PL.pathD(pn, true, w, h); }).join(''); } };
+  SHAPES.compound = { name: 'Combined path', evenodd: true, d: function (w, h, r, e) { return ((e && e.subs) || []).map(function (pn, i) { return PL.pathD(pn, !(e.sopen && e.sopen[i]), w, h); }).join(''); } };
   SHAPES.path = { name: 'Path', d: function (w, h, r, e) { return PL.pathD(e && e.pn, e && !e.open, w, h, e && e.rest); } };
   PL.shapeD = function (e) { var s = SHAPES[e.shape] || SHAPES.rect; return s.d(Math.max(1, e.w), Math.max(1, e.h), e.radius, e); };
   // ---------- gradients ----------
