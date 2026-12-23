@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Amber's PowerPoint layout! A ribbon (Home, Insert, Design, Transitions,
 # Animations, Slide Show, View), a big zoomed slide, a Notes pane, an
@@ -7,7 +6,7 @@
 # Loaded after slides-app.js, office-shell.js and
 # amber-show.js!
 # =====================================================================
-def fn_uhkq():
+def fn_fkye():
     use strict
     if not window.OfficeShell or not window.AmberShow or typeof(slides) == "undefined":
         return
@@ -1489,4 +1488,4 @@ def fn_uhkq():
     renderThumbnails()
     renderActiveSlide()
     applyView()
-fn_uhkq()
+fn_fkye()

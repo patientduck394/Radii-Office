@@ -1,10 +1,10 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Audy: the studio (piano roll, tracks, sounds, mixer, keyboard, save and export). Sounds come from engine.js, which asks Suave.
 A = window.AudyEngine
 def $(s, r):
     return (r or document).querySelector(s)
 def $$(s, r):
-    return [*(r or document).querySelectorAll(s)]
+    return list((r or document).querySelectorAll(s))
 ICONS = {"undo": "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", "redo": "M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3", "plus": "M12 5v14M5 12h14", "open": "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z", "save": "M5 3h11l4 4v13a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1zM8 3v6h8M8 21v-7h8v7", "export": "M12 3v12M7 8l5-5 5 5M5 21h14", "spark": "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z", "pencil": "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", "select": "M4 4h4M10 4h4M16 4h4v4M20 10v4M20 16v4h-4M14 20h-4M8 20H4v-4M4 14v-4M4 8V4", "eraser": "M7 20h13M5 15l8-8 6 6-5 5H8zM9 11l6 6", "lock": "M6 11h12v9H6zM8 11V8a4 4 0 018 0v3", "zoomin": "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5M8 11h6M11 8v6", "zoomout": "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5M8 11h6", "start": "M6 5v14M18 5L9 12l9 7z", "play": "M7 4l13 8-13 8z", "stop": "M6 6h12v12H6z", "rec": "M12 7a5 5 0 100 10 5 5 0 000-10z", "loop": "M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3", "metro": "M8 21h8l-2-17h-4zM12 14l5-7", "trash": "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", "copy": "M9 9h11v11H9zM5 15V4h11", "mic": "M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4", "file": "M6 3h9l4 4v14H6zM14 3v5h5"}
 def each_e(e):
     p = ICONS[e.dataset.i]
@@ -18,9 +18,7 @@ def toast(m):
     t.textContent = m
     t.classList.add("on")
     clearTimeout(toast.t)
-    def later():
-        return t.classList.remove("on")
-    toast.t = setTimeout(later, 2400)
+    toast.t = setTimeout(lambda: t.classList.remove("on"), 2400)
 def uid():
     return Math.random().toString(36).slice(2, 9)
 COLORS = ["#06b6d4", "#f97316", "#38bdf8", "#fb923c", "#0891b2", "#fdba74", "#22d3ee", "#ea580c"]
@@ -70,9 +68,7 @@ def redo():
     undoStack.push(lastSnap)
     restore(redoStack.pop())
 def track(id):
-    def find_t(t):
-        return t.id == (id or sel)
-    return proj.tracks.find(find_t)
+    return proj.tracks.find(lambda t: t.id == (id or sel))
 def len():
     return proj.bars * 4
 saveT = 0
@@ -88,20 +84,12 @@ def changed(rebuild):
 def idb(mode, fn):
     def fn_ok(ok, no):
         r = indexedDB.open("audy", 1)
-        def onupgradeneeded_2():
-            return r.result.createObjectStore("kv")
-        r.onupgradeneeded = onupgradeneeded_2
-        def onerror_2():
-            return no(r.error)
-        r.onerror = onerror_2
+        r.onupgradeneeded = lambda: r.result.createObjectStore("kv")
+        r.onerror = lambda: no(r.error)
         def onsuccess_2():
             q = fn(r.result.transaction("kv", mode).objectStore("kv"))
-            def onsuccess_3():
-                return ok(q.result)
-            q.onsuccess = onsuccess_3
-            def onerror_3():
-                return no(q.error)
-            q.onerror = onerror_3
+            q.onsuccess = lambda: ok(q.result)
+            q.onerror = lambda: no(q.error)
         r.onsuccess = onsuccess_2
     return Promise(fn_ok)
 def assetsOut():
@@ -140,11 +128,9 @@ async def load(txt):
     focusTrack()
 def autosave():
     try:
-        def idb_fn_s(s):
-            return s.put(fileOut(), "song")
         def on_error():
             pass
-        idb("readwrite", idb_fn_s).catch(on_error)
+        idb("readwrite", lambda s: s.put(fileOut(), "song")).catch(on_error)
     except Exception as e:
         # private mode
         pass
@@ -154,10 +140,10 @@ def download(name, data, type):
     a.download = name
     document.body.appendChild(a)
     a.click()
-    def later_2():
+    def later():
         URL.revokeObjectURL(a.href)
         a.remove()
-    setTimeout(later_2, 500)
+    setTimeout(later, 500)
 def fname():
     return (proj.name or "song").replace(regex(r"[^\w\- ]+", "g"), "").trim() or "song"
 # ---------- demo ----------
@@ -250,21 +236,17 @@ def chordPitches(p):
         return [p, p + 7]
     degs = [0, 2, 4, 6] if S.chord == 2 else [0, 2, 4]
     if not S.scale:
-        def map_d(d, i):
-            return p + [0, 4, 7, 11][i]
-        return degs.map(map_d)
+        return degs.map(lambda d, i: p + [0, 4, 7, 11][i])
     n = S.scale.length
     rel = ((p - S.key) % 12 + 12) % 12
     idx = S.scale.indexOf(rel)
     if idx < 0:
-        def map_d_2(d, i):
-            return p + [0, 4, 7, 11][i]
-        return degs.map(map_d_2)
-    def map_d_3(d):
+        return degs.map(lambda d, i: p + [0, 4, 7, 11][i])
+    def map_d(d):
         j = idx + d
         oct = Math.floor(j / n)
         return p - rel + oct * 12 + S.scale[j % n]
-    return degs.map(map_d_3)
+    return degs.map(map_d)
 def isDrum(t):
     return t and t.inst == "drumkit"
 # ---------- the roll ----------
@@ -321,11 +303,7 @@ def focusTrack():
         return
     let m = A.byId[t.inst].home if A.byId[t.inst] else 60
     if t.notes.length:
-        def map_n(n):
-            return n.p
-        def compare_a(a, b):
-            return a - b
-        ps = t.notes.map(map_n).sort(compare_a)
+        ps = t.notes.map(lambda n: n.p).sort(lambda a, b: a - b)
         m = ps[ps.length >> 1]
     scroller.scrollTop = 0 if isDrum(t) else Math.max(0, RH + rowOf(m) * rowH() - H / 2)
     dirty = True
@@ -524,12 +502,8 @@ def audition(p, ms):
         return
     stop = A.fire(t, p, 0.9, 0.7)
     if stop:
-        def later_3():
-            return stop()
-        setTimeout(later_3, ms or 260)
-def on_contextmenu(e):
-    return e.preventDefault()
-cv.addEventListener("contextmenu", on_contextmenu)
+        setTimeout(lambda: stop(), ms or 260)
+cv.addEventListener("contextmenu", lambda e: e.preventDefault())
 def on_pointerdown(e):
     t = track()
     if not t:
@@ -571,9 +545,7 @@ def on_pointerdown(e):
             dirty = True
             return
         edge = x > bx(nt.s + nt.l) - 7 and nt.l * S.ppb > 14
-        def map_n_2(n):
-            return [n, {"s": n.s, "l": n.l, "p": n.p}]
-        orig = Map([*S.notes].map(map_n_2))
+        orig = Map(list(S.notes).map(lambda n: [n, {"s": n.s, "l": n.l, "p": n.p}]))
         drag = {"kind": "resize" if edge else "move", "b0": beatAt(x), "r0": rowAt(y), "orig": orig, "main": nt, "moved": False}
         if not edge:
             audition(nt.p)
@@ -594,17 +566,13 @@ def on_pointerdown(e):
         p = Math.max(LO, Math.min(HI, toScale(p)))
     if s >= len():
         return
-    def map_q(q):
-        return {"s": s, "l": S.lastLen, "p": q, "v": S.vel}
-    made = ([p] if drum() else chordPitches(p)).map(map_q)
+    made = ([p] if drum() else chordPitches(p)).map(lambda q: {"s": s, "l": S.lastLen, "p": q, "v": S.vel})
     def each_n(n):
         t.notes.push(n)
         S.notes.add(n)
     made.forEach(each_n)
     audition(p)
-    def map_n_3(n):
-        return [n, {"s": n.s, "l": n.l, "p": n.p}]
-    drag = {"kind": "resize", "b0": s + S.lastLen, "r0": rowAt(y), "orig": Map(made.map(map_n_3)), "main": made[0], "moved": False, "fresh": True}
+    drag = {"kind": "resize", "b0": s + S.lastLen, "r0": rowAt(y), "orig": Map(made.map(lambda n: [n, {"s": n.s, "l": n.l, "p": n.p}])), "main": made[0], "moved": False, "fresh": True}
     dirty = True
 cv.addEventListener("pointerdown", on_pointerdown)
 def drum():
@@ -708,12 +676,8 @@ cv.addEventListener("wheel", on_wheel, {"passive": False})
 def zoom(f):
     S.ppb = Math.max(14, Math.min(220, S.ppb * f))
     sizeRoll()
-def onclick_2():
-    return zoom(1.25)
-$("#zin").onclick = onclick_2
-def onclick_3():
-    return zoom(0.8)
-$("#zout").onclick = onclick_3
+$("#zin").onclick = lambda: zoom(1.25)
+$("#zout").onclick = lambda: zoom(0.8)
 def seek(b):
     A.state.from = b
     if A.state.playing:
@@ -744,30 +708,28 @@ async def play():
         VidaBg.mode("orange")
 $("#play").innerHTML = svg("play")
 $("#play").onclick = play
-def onclick_4():
-    return seek(0)
-$("#tostart").onclick = onclick_4
-def onclick_5():
+$("#tostart").onclick = lambda: seek(0)
+def onclick_2():
     S.rec = not S.rec
     $("#rec").classList.toggle("on", S.rec)
     if S.rec:
         toast("Recording: play the keyboard on your computer or the one below!")
         if not A.state.playing:
             play()
-$("#rec").onclick = onclick_5
-def onclick_6():
+$("#rec").onclick = onclick_2
+def onclick_3():
     S.loop = not S.loop
     $("#loop").classList.toggle("on", S.loop)
     if A.state.playing:
         A.start(proj, A.beat(), {"loop": S.loop, "metro": S.metro, "onStop": stopped})
-$("#loop").onclick = onclick_6
+$("#loop").onclick = onclick_3
 $("#loop").classList.add("on")
-def onclick_7():
+def onclick_4():
     S.metro = not S.metro
     $("#metro").classList.toggle("on", S.metro)
     if A.state.playing:
         A.state.metro = S.metro
-$("#metro").onclick = onclick_7
+$("#metro").onclick = onclick_4
 def onchange_2(e):
     v = Math.max(40, Math.min(240, +e.target.value or 110))
     e.target.value = v
@@ -780,9 +742,7 @@ def onchange_3(e):
     e.target.value = v
     proj.bars = v
     for t in proj.tracks:
-        def keep_n(n):
-            return n.s < v * 4
-        t.notes = t.notes.filter(keep_n)
+        t.notes = t.notes.filter(lambda n: n.s < v * 4)
     sizeRoll()
     commit()
 $("#bars").onchange = onchange_3
@@ -808,31 +768,23 @@ def onchange_5():
     if S.notes.size:
         commit()
 $("#vel").onchange = onchange_5
-def onclick_8():
+def onclick_5():
     S.lock = not S.lock
     $("#lockscale").classList.toggle("on", S.lock)
     if S.lock and not S.scale:
         toast("Pick a key and a scale first!")
-$("#lockscale").onclick = onclick_8
+$("#lockscale").onclick = onclick_5
 def onchange_6(e):
     S.chord = +e.target.value
 $("#chord").onchange = onchange_6
-def each_b(b):
-    def fn_2():
-        return setTool(b.dataset.tool)
-    return (b.onclick := fn_2)
-$$("#tools button").forEach(each_b)
+$$("#tools button").forEach(lambda b: (b.onclick := lambda: setTool(b.dataset.tool)))
 def setTool(n):
     S.tool = n
-    def each_b_2(b):
-        return b.classList.toggle("on", b.dataset.tool == n)
-    $$("#tools button").forEach(each_b_2)
+    $$("#tools button").forEach(lambda b: b.classList.toggle("on", b.dataset.tool == n))
 def each_n_2(n, i):
     $("#key").insertAdjacentHTML("beforeend", "<option value=\"" + i + "\">" + n + "</option>")
 A.NOTE_NAMES.forEach(each_n_2)
-def each_n_3(n):
-    return $("#scale").insertAdjacentHTML("beforeend", "<option>" + n + "</option>")
-Object.keys(SCALES).forEach(each_n_3)
+Object.keys(SCALES).forEach(lambda n: $("#scale").insertAdjacentHTML("beforeend", "<option>" + n + "</option>"))
 def onchange_7(e):
     S.key = +e.target.value
     dirty = True
@@ -987,9 +939,7 @@ def on_pointerup():
     kbDown = None
     liveOff("mouse")
 kb.addEventListener("pointerup", on_pointerup)
-def on_resize():
-    return drawKb()
-addEventListener("resize", on_resize)
+addEventListener("resize", lambda: drawKb())
 def on_keydown(e):
     tag = (e.target.tagName or "").toLowerCase()
     if tag == "input" or tag == "textarea" or tag == "select" or e.target.isContentEditable:
@@ -1014,17 +964,13 @@ def on_keydown(e):
             e.preventDefault()
             const t = track()
             if t:
-                def each_n_4(n):
-                    return S.notes.add(n)
-                t.notes.forEach(each_n_4)
+                t.notes.forEach(lambda n: S.notes.add(n))
                 dirty = True
         elif k == "d":
             e.preventDefault()
             dupNotes()
         elif k == "c":
-            def map_n_4(n):
-                return {**n}
-            clip = [*S.notes].map(map_n_4)
+            clip = list(S.notes).map(lambda n: {**n})
         elif k == "v":
             pasteNotes()
         return
@@ -1037,9 +983,7 @@ def on_keydown(e):
     if k == "delete" or k == "backspace":
         const t = track()
         if t and S.notes.size:
-            def keep_n_2(n):
-                return not S.notes.has(n)
-            t.notes = t.notes.filter(keep_n_2)
+            t.notes = t.notes.filter(lambda n: not S.notes.has(n))
             S.notes.clear()
             commit()
             dirty = True
@@ -1077,13 +1021,9 @@ def dupNotes():
     t = track()
     if not t or not S.notes.size:
         return
-    def map_n_5(n):
-        return n.s
-    def map_n_6(n):
-        return n.s + n.l
-    ns = [*S.notes]
-    a = Math.min(*ns.map(map_n_5))
-    b = Math.max(*ns.map(map_n_6))
+    ns = list(S.notes)
+    a = Math.min(*ns.map(lambda n: n.s))
+    b = Math.max(*ns.map(lambda n: n.s + n.l))
     d = Math.ceil((b - a) / 1)
     S.notes.clear()
     for n in ns:
@@ -1097,9 +1037,7 @@ def pasteNotes():
     t = track()
     if not t or not clip.length:
         return
-    def map_n_7(n):
-        return n.s
-    a = Math.min(*clip.map(map_n_7))
+    a = Math.min(*clip.map(lambda n: n.s))
     at = A.state.from
     S.notes.clear()
     for n in clip:
@@ -1111,19 +1049,15 @@ def pasteNotes():
     dirty = True
 # ---------- left panel ----------
 lbody = $("#lbody")
-def each_b_3(b):
-    def fn_3():
+def each_b(b):
+    def fn_2():
         S.ltab = b.dataset.t
-        def each_x_2(x):
-            return x.classList.toggle("on", x == b)
-        $$("#ltabs button").forEach(each_x_2)
+        $$("#ltabs button").forEach(lambda x: x.classList.toggle("on", x == b))
         drawLeft()
-    return (b.onclick := fn_3)
-$$("#ltabs button").forEach(each_b_3)
+    return (b.onclick := fn_2)
+$$("#ltabs button").forEach(each_b)
 def addTrack(inst, swap):
-    def keep_t(t):
-        return t.inst == inst
-    same = proj.tracks.filter(keep_t).length
+    same = proj.tracks.filter(lambda t: t.inst == inst).length
     if swap and track():
         const t = track()
         t.inst = inst
@@ -1138,26 +1072,18 @@ def addTrack(inst, swap):
     commit()
     focusTrack()
     S.ltab = "tracks"
-    def each_x_3(x):
-        return x.classList.toggle("on", x.dataset.t == "tracks")
-    $$("#ltabs button").forEach(each_x_3)
+    $$("#ltabs button").forEach(lambda x: x.classList.toggle("on", x.dataset.t == "tracks"))
     changed()
     nt = track()
     if nt and not A.byId[nt.inst].kind == "sampler":
         stop = A.fire(nt, 0 if A.byId[nt.inst].kind == "drumkit" else A.byId[nt.inst].home or 60, 0.8, 0.7)
-        def later_4():
-            return stop()
-        stop and setTimeout(later_4, 600)
+        stop and setTimeout(lambda: stop(), 600)
 filter = ""
 def drawLeft():
     if S.ltab == "sounds":
         lbody.innerHTML = "<input class=\"srch\" placeholder=\"Search " + A.CATALOG.length + " sounds\" value=\"" + filter.replace(regex(r'"', "g"), "") + "\"><div class=\"hint\">Click a sound to hear it. Add makes a new track; Swap changes the sound of the selected track.</div>"
         groups = {}
-        def keep_c(c):
-            return not filter or (c.name + " " + c.group + " " + c.hint).toLowerCase().includes(filter.toLowerCase())
-        def each_c(c):
-            return (groups[c.group] := groups[c.group] or []).push(c)
-        A.CATALOG.filter(keep_c).forEach(each_c)
+        A.CATALOG.filter(lambda c: not filter or (c.name + " " + c.group + " " + c.hint).toLowerCase().includes(filter.toLowerCase())).forEach(lambda c: (groups[c.group] := groups[c.group] or []).push(c))
         forin gname in groups:
             lbody.insertAdjacentHTML("beforeend", "<div class=\"h\">" + gname + "</div>")
             for c in groups[gname]:
@@ -1172,7 +1098,7 @@ def drawLeft():
             n.setSelectionRange(p, p)
         si.oninput = oninput_4
         def each_r(r):
-            def onclick_9(e):
+            def onclick_6(e):
                 const c = A.byId[r.dataset.id]
                 if e.target.dataset.a == "add":
                     addTrack(c.id, False)
@@ -1181,13 +1107,9 @@ def drawLeft():
                 tmp = {"id": "_prev", "inst": c.id, "fx": {}, "vol": 0.8, "pan": 0, "notes": []}
                 A.updateTracks([tmp])
                 st = A.fire(tmp, 0 if c.kind == "drumkit" else c.home or 60, 0.8, 0.8)
-                def later_5():
-                    return st()
-                st and setTimeout(later_5, 700)
-            r.onclick = onclick_9
-            def ondblclick_2():
-                return addTrack(r.dataset.id, True)
-            r.ondblclick = ondblclick_2
+                st and setTimeout(lambda: st(), 700)
+            r.onclick = onclick_6
+            r.ondblclick = lambda: addTrack(r.dataset.id, True)
         $$(".snd", lbody).forEach(each_r)
         return
     lbody.innerHTML = ""
@@ -1197,52 +1119,48 @@ def drawLeft():
         el.style.setProperty("--c", t.color)
         el.innerHTML = "<span class=\"dot\"></span><span class=\"nm\"></span><span class=\"ms\"><button class=\"m" + (" on" if t.mute else "") + "\" title=\"Mute\">M</button><button class=\"s" + (" on" if t.solo else "") + "\" title=\"Solo\">S</button></span><span class=\"sub\">" + (A.byId[t.inst] or {}).name + " · " + t.notes.length + " notes</span><canvas class=\"mini-roll\" width=\"240\" height=\"22\"></canvas>"
         $(".nm", el).textContent = t.name
-        def onclick_10(e):
+        def onclick_7(e):
             if e.target.closest(".ms"):
                 return
             sel = t.id
             S.notes.clear()
             changed()
             focusTrack()
-        el.onclick = onclick_10
-        def ondblclick_3():
+        el.onclick = onclick_7
+        def ondblclick_2():
             n = prompt("Track name", t.name)
             if n:
                 t.name = n.slice(0, 30)
                 commit()
-        $(".nm", el).ondblclick = ondblclick_3
-        def onclick_11():
+        $(".nm", el).ondblclick = ondblclick_2
+        def onclick_8():
             t.mute = not t.mute
             changed()
             commit()
-        $(".ms .m", el).onclick = onclick_11
-        def onclick_12():
+        $(".ms .m", el).onclick = onclick_8
+        def onclick_9():
             t.solo = not t.solo
             changed()
             commit()
-        $(".ms .s", el).onclick = onclick_12
+        $(".ms .s", el).onclick = onclick_9
         lbody.appendChild(el)
         miniRoll($("canvas", el), t)
     proj.tracks.forEach(each_t)
     add = document.createElement("div")
     add.className = "addrow"
     add.textContent = "+ Add a sound"
-    def onclick_13():
+    def onclick_10():
         S.ltab = "sounds"
-        def each_x_4(x):
-            return x.classList.toggle("on", x.dataset.t == "sounds")
-        $$("#ltabs button").forEach(each_x_4)
+        $$("#ltabs button").forEach(lambda x: x.classList.toggle("on", x.dataset.t == "sounds"))
         drawLeft()
-    add.onclick = onclick_13
+    add.onclick = onclick_10
     lbody.appendChild(add)
 def miniRoll(c, t):
     x = c.getContext("2d")
     x.clearRect(0, 0, c.width, c.height)
     if not t.notes.length:
         return
-    def map_n_8(n):
-        return n.p
-    ps = t.notes.map(map_n_8)
+    ps = t.notes.map(lambda n: n.p)
     lo = Math.min(*ps)
     hi = Math.max(*ps)
     rng = Math.max(6, hi - lo + 1)
@@ -1251,21 +1169,17 @@ def miniRoll(c, t):
         x.fillRect(n.s / len() * c.width, c.height - 3 - (n.p - lo) / rng * (c.height - 6), Math.max(1.5, n.l / len() * c.width), 3)
 # ---------- right panel ----------
 rbody = $("#rbody")
-def each_b_4(b):
-    def fn_4():
+def each_b_2(b):
+    def fn_3():
         S.rtab = b.dataset.t
-        def each_x_5(x):
-            return x.classList.toggle("on", x == b)
-        $$("#rtabs button").forEach(each_x_5)
+        $$("#rtabs button").forEach(lambda x: x.classList.toggle("on", x == b))
         drawRight()
-    return (b.onclick := fn_4)
-$$("#rtabs button").forEach(each_b_4)
+    return (b.onclick := fn_3)
+$$("#rtabs button").forEach(each_b_2)
 def slider(label, val, min, max, step, on, done, fmt):
     w = document.createElement("div")
     w.className = "sw"
-    def fn_v(v):
-        return (+v).toFixed(2)
-    fmt = fmt or (fn_v)
+    fmt = fmt or (lambda v: (+v).toFixed(2))
     w.innerHTML = "<span>" + label + "</span><input type=\"range\" min=\"" + min + "\" max=\"" + max + "\" step=\"" + step + "\" value=\"" + val + "\"><output>" + fmt(val) + "</output>"
     r = $("input", w)
     o = $("output", w)
@@ -1273,49 +1187,43 @@ def slider(label, val, min, max, step, on, done, fmt):
         o.textContent = fmt(r.value)
         on(+r.value)
     r.oninput = oninput_5
-    def onchange_9():
-        return done(+r.value)
-    r.onchange = onchange_9
+    r.onchange = lambda: done(+r.value)
     return w
 def drawRight():
     t = track()
     rbody.innerHTML = ""
     if S.rtab == "mixer":
-        def each_x_6(x):
+        def each_x_2(x):
             const m = document.createElement("div")
             m.className = "mx"
             m.style.setProperty("--c", x.color)
             m.innerHTML = "<span class=\"dot\"></span><span class=\"nm\"></span><button class=\"ms-b m" + (" on" if x.mute else "") + "\">M</button><button class=\"ms-b s" + (" on" if x.solo else "") + "\">S</button><input type=\"range\" min=\"0\" max=\"1.2\" step=\"0.01\" value=\"" + x.vol + "\"><div class=\"meter\"><i></i></div>"
             $(".nm", m).textContent = x.name
-            def onclick_14():
+            def onclick_11():
                 x.mute = not x.mute
                 changed()
                 commit()
-            $(".m", m).onclick = onclick_14
-            def onclick_15():
+            $(".m", m).onclick = onclick_11
+            def onclick_12():
                 x.solo = not x.solo
                 changed()
                 commit()
-            $(".s", m).onclick = onclick_15
+            $(".s", m).onclick = onclick_12
             r = $("input", m)
             def oninput_6():
                 x.vol = +r.value
                 A.updateTracks(proj.tracks)
             r.oninput = oninput_6
-            def onchange_10():
-                return commit()
-            r.onchange = onchange_10
+            r.onchange = lambda: commit()
             x._m = $(".meter i", m)
             rbody.appendChild(m)
-        proj.tracks.forEach(each_x_6)
+        proj.tracks.forEach(each_x_2)
         mm = document.createElement("div")
         mm.innerHTML = "<div class=\"h\" style=\"margin-top:16px\">Master</div>"
         rbody.appendChild(mm)
-        def slider_fn_v(v):
-            return A.setMaster(v)
         def slider_fn():
             pass
-        rbody.appendChild(slider("Volume", 0.9, 0, 1.2, 0.01, slider_fn_v, slider_fn))
+        rbody.appendChild(slider("Volume", 0.9, 0, 1.2, 0.01, lambda v: A.setMaster(v), slider_fn))
         return
     if not t:
         rbody.innerHTML = "<div class=\"hint\">No track yet. Open the Sounds tab and add one!</div>"
@@ -1327,15 +1235,13 @@ def drawRight():
     row.className = "row"
     row.innerHTML = "<button class=\"btn\" data-a=\"swap\">Change sound</button><button class=\"btn\" data-a=\"dup\" title=\"Duplicate this track\">" + svg("copy") + "</button><button class=\"btn\" data-a=\"del\" title=\"Delete this track\">" + svg("trash") + "</button>"
     rbody.appendChild(row)
-    def onclick_16(e):
+    def onclick_13(e):
         a = e.target.closest("button")
         if not a:
             return
         if a.dataset.a == "swap":
             S.ltab = "sounds"
-            def each_x_7(x):
-                return x.classList.toggle("on", x.dataset.t == "sounds")
-            $$("#ltabs button").forEach(each_x_7)
+            $$("#ltabs button").forEach(lambda x: x.classList.toggle("on", x.dataset.t == "sounds"))
             drawLeft()
         elif a.dataset.a == "dup":
             d = JSON.parse(JSON.stringify(t))
@@ -1353,78 +1259,56 @@ def drawRight():
             commit()
             changed()
             focusTrack()
-    row.onclick = onclick_16
+    row.onclick = onclick_13
     pk = document.createElement("div")
     pk.className = "pick"
     def each_col(col):
         b = document.createElement("button")
         b.style.setProperty("--c", col)
         b.className = "on" if col == t.color else ""
-        def onclick_17():
+        def onclick_14():
             t.color = col
             commit()
-        b.onclick = onclick_17
+        b.onclick = onclick_14
         pk.appendChild(b)
     COLORS.forEach(each_col)
     rbody.appendChild(pk)
     rbody.insertAdjacentHTML("beforeend", "<div class=\"h\">Level</div>")
-    def slider_fn_v_2(v):
+    def slider_fn_v(v):
         t.vol = v
         A.updateTracks(proj.tracks)
-    def slider_fn_2():
-        return commit()
-    rbody.appendChild(slider("Volume", t.vol, 0, 1.2, 0.01, slider_fn_v_2, slider_fn_2))
-    def slider_fn_v_3(v):
+    rbody.appendChild(slider("Volume", t.vol, 0, 1.2, 0.01, slider_fn_v, lambda: commit()))
+    def slider_fn_v_2(v):
         t.pan = v
         A.updateTracks(proj.tracks)
-    def slider_fn_3():
-        return commit()
-    def slider_fn_v_4(v):
-        return "L" + Math.round(-v * 100) if v < -0.02 else ("R" + Math.round(v * 100) if v > 0.02 else "C")
-    rbody.appendChild(slider("Pan", t.pan, -1, 1, 0.01, slider_fn_v_3, slider_fn_3, slider_fn_v_4))
+    rbody.appendChild(slider("Pan", t.pan, -1, 1, 0.01, slider_fn_v_2, lambda: commit(), lambda v: "L" + Math.round(-v * 100) if v < -0.02 else ("R" + Math.round(v * 100) if v > 0.02 else "C")))
     if c.kind == "sampler":
         rbody.insertAdjacentHTML("beforeend", "<div class=\"h\">Sample</div><div class=\"hint\" id=\"asn\">" + ("Loaded: " + t.assetName if t.assetName else "No sample yet. Load a sound file or record one!") + "</div><div class=\"row\"><button class=\"btn\" data-a=\"file\">" + svg("file") + "Load file</button><button class=\"btn\" data-a=\"mic\">" + svg("mic") + ("Stop" if recMic else "Record") + "</button></div>")
-        def slider_fn_v_5(v):
+        def slider_fn_v_3(v):
             t.root = v
-        def slider_fn_4():
-            return commit()
-        def slider_fn_v_6(v):
-            return A.noteName(v)
-        rbody.appendChild(slider("Root note", t.root or 60, 36, 84, 1, slider_fn_v_5, slider_fn_4, slider_fn_v_6))
+        rbody.appendChild(slider("Root note", t.root or 60, 36, 84, 1, slider_fn_v_3, lambda: commit(), lambda v: A.noteName(v)))
         rbody.lastElementChild.previousElementSibling
-        def onclick_18():
-            return pickFile()
-        $$("[data-a=file]", rbody)[0].onclick = onclick_18
-        def onclick_19():
-            return micToggle()
-        $$("[data-a=mic]", rbody)[0].onclick = onclick_19
+        $$("[data-a=file]", rbody)[0].onclick = lambda: pickFile()
+        $$("[data-a=mic]", rbody)[0].onclick = lambda: micToggle()
     rbody.insertAdjacentHTML("beforeend", "<div class=\"h\">Effects (made by Suave)</div>")
     t.fx = t.fx or {}
     for k, label, min, max, step, def_ in A.FX:
         val = (0 if def_ == None else def_) if t.fx[k] == None else t.fx[k]
-        def fn_v_2(v):
-            return "off" if v >= 19999 else Math.round(v) + ""
-        def fn_v_3(v):
-            return v + "" if +v else "off"
-        def fn_v_4(v):
-            return (+v).toFixed(2) if +v else "off"
-        fmt = (fn_v_2) if k == "lowpass" else ((fn_v_3) if k == "bitcrush" else (fn_v_4))
-        def slider_fn_v_7(v):
+        fmt = (lambda v: "off" if v >= 19999 else Math.round(v) + "") if k == "lowpass" else ((lambda v: v + "" if +v else "off") if k == "bitcrush" else (lambda v: (+v).toFixed(2) if +v else "off"))
+        def slider_fn_v_4(v):
             t.fx[k] = v
-        def slider_fn_5():
+        def slider_fn_2():
             A.clearCache()
             commit()
             st = A.fire(t, 0 if c.kind == "drumkit" else c.home or 60, 0.8, 0.7)
-            def later_6():
-                return st()
-            st and setTimeout(later_6, 600)
-        rbody.appendChild(slider(label, val, min, max, step, slider_fn_v_7, slider_fn_5, fmt))
+            st and setTimeout(lambda: st(), 600)
+        rbody.appendChild(slider(label, val, min, max, step, slider_fn_v_4, slider_fn_2, fmt))
     rbody.insertAdjacentHTML("beforeend", "<div class=\"h\">Notes</div>")
     nr = document.createElement("div")
     nr.className = "row"
     nr.innerHTML = "<button class=\"btn\" data-n=\"-12\">-12</button><button class=\"btn\" data-n=\"-1\">-1</button><button class=\"btn\" data-n=\"1\">+1</button><button class=\"btn\" data-n=\"12\">+12</button><button class=\"btn\" data-n=\"clear\">Clear</button>"
     rbody.appendChild(nr)
-    def onclick_20(e):
+    def onclick_15(e):
         b = e.target.closest("button")
         if not b:
             return
@@ -1442,12 +1326,12 @@ def drawRight():
             n.p = Math.max(LO, Math.min(HI, n.p + d))
         commit()
         dirty = True
-    nr.onclick = onclick_20
+    nr.onclick = onclick_15
 async def pickFile():
     i = document.createElement("input")
     i.type = "file"
     i.accept = "audio/*"
-    async def onchange_11():
+    async def onchange_9():
         f = i.files[0]
         if not f:
             return
@@ -1456,7 +1340,7 @@ async def pickFile():
             setAsset(b, f.name)
         except Exception as e:
             toast("That file could not be read as sound!")
-    i.onchange = onchange_11
+    i.onchange = onchange_9
     i.click()
 def setAsset(b, name):
     t = track()
@@ -1478,13 +1362,9 @@ async def micToggle():
         st = await navigator.mediaDevices.getUserMedia({"audio": True})
         mr = MediaRecorder(st)
         parts = []
-        def ondataavailable_2(e):
-            return parts.push(e.data)
-        mr.ondataavailable = ondataavailable_2
+        mr.ondataavailable = lambda e: parts.push(e.data)
         async def onstop_2():
-            def each_x_8(x):
-                return x.stop()
-            st.getTracks().forEach(each_x_8)
+            st.getTracks().forEach(lambda x: x.stop())
             recMic = None
             drawRight()
             try:
@@ -1503,11 +1383,11 @@ def saveFile():
     download(fname() + ".audy", fileOut(), "application/json")
     toast("Saved " + fname() + ".audy!")
 $("#save").onclick = saveFile
-def onclick_21():
+def onclick_16():
     i = document.createElement("input")
     i.type = "file"
     i.accept = ".audy,application/json"
-    async def onchange_12():
+    async def onchange_10():
         f = i.files[0]
         if not f:
             return
@@ -1516,40 +1396,30 @@ def onclick_21():
             toast("Opened " + f.name + "!")
         except Exception as e:
             toast(e.message or "That file could not be opened!")
-    i.onchange = onchange_12
+    i.onchange = onchange_10
     i.click()
-$("#open").onclick = onclick_21
-def onclick_22():
-    def any_t(t):
-        return t.notes.length
-    if proj.tracks.some(any_t) and not confirm("Start a new song? Save the current one first if you want to keep it."):
+$("#open").onclick = onclick_16
+def onclick_17():
+    if proj.tracks.some(lambda t: t.notes.length) and not confirm("Start a new song? Save the current one first if you want to keep it."):
         return
     adopt({"name": "Untitled song", "bpm": 110, "bars": 8, "tracks": []})
     S.ltab = "sounds"
-    def each_x_9(x):
-        return x.classList.toggle("on", x.dataset.t == "sounds")
-    $$("#ltabs button").forEach(each_x_9)
+    $$("#ltabs button").forEach(lambda x: x.classList.toggle("on", x.dataset.t == "sounds"))
     drawLeft()
-$("#new").onclick = onclick_22
-def onclick_23():
-    def any_t_2(t):
-        return t.notes.length
-    if proj.tracks.some(any_t_2) and not confirm("Replace this song with the demo?"):
+$("#new").onclick = onclick_17
+def onclick_18():
+    if proj.tracks.some(lambda t: t.notes.length) and not confirm("Replace this song with the demo?"):
         return
     adopt(demo())
     toast("The demo song is ready: press Space!")
-$("#demo").onclick = onclick_23
+$("#demo").onclick = onclick_18
 async def exportWav():
-    def any_t_3(t):
-        return t.notes.length
-    if not proj.tracks.some(any_t_3):
+    if not proj.tracks.some(lambda t: t.notes.length):
         toast("Write some notes first!")
         return
     A.stop()
     toast("Rendering your song with Suave...")
-    def fn_r(r):
-        return setTimeout(r, 60)
-    await Promise(fn_r)
+    await Promise(lambda r: setTimeout(r, 60))
     const m = A.mixdown(proj)
     download(fname() + ".wav", A.wavBytes([m.left, m.right], A.RATE), "audio/wav")
     toast("Exported " + fname() + ".wav!")

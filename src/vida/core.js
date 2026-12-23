@@ -3,34 +3,13 @@
   'use strict';
   let V, I, TAU, c2, travel, STEP, TWIN, saveT;
   V = window.Vida = {};
-  function uid_2() {
-    return Math.random().toString(36).slice(2, 9);
-  }
-  V.uid = uid_2;
-  function clamp_2(v, a, b) {
-    return Math.max(a, Math.min(b, v));
-  }
-  V.clamp = clamp_2;
-  function lerp_2(a, b, t) {
-    return a + (((b - a)) * t);
-  }
-  V.lerp = lerp_2;
-  function esc_2(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(((s == null) ? "" : s)).replace(/[&<>"]/g, replace_c);
-  }
-  V.esc = esc_2;
+  V.uid = () => Math.random().toString(36).slice(2, 9);
+  V.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  V.lerp = (a, b, t) => (a + (((b - a)) * t));
+  V.esc = (s) => String(((s == null) ? "" : s)).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   I = {logo: "<defs><linearGradient id=\"lg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#67e8f9\"/><stop offset=\"1\" stop-color=\"#0891b2\"/></linearGradient></defs><rect x=\"2\" y=\"3\" width=\"28\" height=\"26\" rx=\"8\" fill=\"url(#lg)\" stroke=\"none\"/><path d=\"M13 10.5v11l9-5.5z\" fill=\"#ff8a1f\" stroke=\"none\"/>", undo: "<path d=\"M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3\"/>", redo: "<path d=\"m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3\"/>", size: "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 9v6M17 9v6\"/>", open: "<path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", hub: "<ellipse cx=\"12\" cy=\"6\" rx=\"7\" ry=\"3\"/><path d=\"M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6\"/>", save: "<path d=\"M5 4h11l3 3v13H5z\"/><path d=\"M8 4v5h7V4M8 20v-6h8v6\"/>", export: "<path d=\"M12 4v11M7 9l5-5 5 5M5 20h14\"/>", play: "<path d=\"M7 4.5v15l12-7.5z\"/>", pause: "<rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/>", fullscreen: "<path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\"/>", fsexit: "<path d=\"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5\"/>", start: "<path d=\"M6 5v14M19 5l-9 7 9 7z\"/>", end: "<path d=\"M18 5v14M5 5l9 7-9 7z\"/>", stepb: "<path d=\"m15 6-6 6 6 6\"/>", stepf: "<path d=\"m9 6 6 6-6 6\"/>", loop: "<path d=\"M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3\"/>", hand: "<path d=\"M8 13V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5a1.5 1.5 0 0 1 3 0v5.5M14 10.5V6.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.6-2.2L4.5 15a1.6 1.6 0 0 1 2.4-2.1L8 14\"/>", target: "<circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3\"/>", center: "<rect x=\"4\" y=\"6\" width=\"16\" height=\"12\" rx=\"2\"/><path d=\"M12 9v6M9 12h6\"/>", actual: "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M10 9l-2 1.5V15M14.5 9.5h1.5v5.5\"/>", zoomin: "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m16 16 4.5 4.5M11 8.5v5M8.5 11h5\"/>", zoomout: "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m16 16 4.5 4.5M8.5 11h5\"/>", split: "<path d=\"M12 3v18M7 7l-3 3 3 3M17 7l3 3-3 3\"/>", copy: "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/>", trash: "<path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3\"/>", plus: "<path d=\"M12 5v14M5 12h14\"/>", magnet: "<path d=\"M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3zM6 7h4M14 7h4\"/>", key: "<path d=\"m12 3 8 9-8 9-8-9z\"/>", upload: "<path d=\"M12 16V4M7 9l5-5 5 5M4 20h16\"/>", video: "<rect x=\"3\" y=\"6\" width=\"13\" height=\"12\" rx=\"2\"/><path d=\"m16 10 5-3v10l-5-3\"/>", image: "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"14\" rx=\"2.5\"/><circle cx=\"9\" cy=\"10\" r=\"1.6\"/><path d=\"m4 17 5-4 4 3 3-2 4 3\"/>", audio: "<path d=\"M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2\"/>", text: "<path d=\"M5 6h14M12 6v13M9 19h6\"/>", rect: "<rect x=\"4\" y=\"6\" width=\"16\" height=\"12\" rx=\"2\"/>", circle: "<circle cx=\"12\" cy=\"12\" r=\"8\"/>", tri: "<path d=\"M12 4 21 20H3z\"/>", star: "<path d=\"m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z\"/>", line: "<path d=\"M4 18 20 6\"/>", solid: "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\" fill=\"currentColor\" stroke=\"none\"/>", arrow: "<path d=\"M4 12h15M13 6l6 6-6 6\"/>", heart: "<path d=\"M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z\"/>", check: "<path d=\"m5 12 5 5 9-10\"/>", eye: "<path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", eyeoff: "<path d=\"M3 3l18 18M10 6a9.7 9.7 0 0 1 2-.2c6 0 10 6.2 10 6.2a17 17 0 0 1-3.2 3.7M6.2 7.6A17 17 0 0 0 2 12s4 7 10 7a9.5 9.5 0 0 0 4-.9\"/>", mute: "<path d=\"M11 5 6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6\"/>", vol: "<path d=\"M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12\"/>", lock: "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", x: "<path d=\"M6 6l12 12M18 6 6 18\"/>", curve: "<path d=\"M3 19c5 0 4-14 9-14s4 14 9 14\"/>", fight: "<path d=\"M4 20L17 7\"/><circle cx=\"19\" cy=\"5\" r=\"2.4\"/><path d=\"M5 6h6M5 10h4\"/>", echo: "<circle cx=\"9\" cy=\"12\" r=\"5\"/><circle cx=\"15\" cy=\"12\" r=\"5\" stroke-dasharray=\"2 2.5\"/>", tune: "<path d=\"M3 18c4 0 3-12 8-12s4 12 10 12\"/>", ripple: "<circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>", swing: "<circle cx=\"6\" cy=\"5\" r=\"2\"/><path d=\"M6 7c0 8 6 10 12 10\"/><circle cx=\"18\" cy=\"17\" r=\"3\"/>", ink: "<path d=\"M4 20l4-1 11-11-3-3L5 16z\"/><path d=\"M14 6l3 3\"/>", mine: "<circle cx=\"12\" cy=\"12\" r=\"5\"/><path d=\"M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2\"/>", beat: "<path d=\"M9 18V6l10-2v12\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"16\" cy=\"16\" r=\"3\"/>", stack: "<rect x=\"6\" y=\"15\" width=\"12\" height=\"5\" rx=\"2\"/><rect x=\"8\" y=\"9\" width=\"10\" height=\"5\" rx=\"2\"/><rect x=\"5\" y=\"3\" width=\"9\" height=\"5\" rx=\"2\"/>", code: "<path d=\"M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16\"/>", memory: "<rect x=\"3\" y=\"4\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"13\" y=\"12\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M13 7h8M3 17h8\"/>", duck: "<circle cx=\"10\" cy=\"8\" r=\"4\"/><path d=\"M14 8l5 1.5-5 1.5M4 19c0-4 3.5-6 7-6s7 2 7 6z\"/>", slide: "<path d=\"M4 4c9 0 3 8 8 8s-2 8 8 8\"/><path d=\"M4 9c5 0 2 6 5 6\"/>", hop: "<rect x=\"4\" y=\"15\" width=\"16\" height=\"5\" rx=\"2.5\"/><path d=\"M12 12V4M8 8l4-4 4 4\"/>", cannon: "<path d=\"M3 9h11M6 9v11M14 9l7 3M3 20h18\"/><circle cx=\"9\" cy=\"5\" r=\"2\"/>", bucket: "<path d=\"M5 9h14l-2 11H7z\"/><path d=\"M5 9c0-2 3-3 7-3s7 1 7 3\"/><path d=\"M12 3v3\"/>", drop: "<path d=\"M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z\"/><path d=\"M9.5 14.5a2.6 2.6 0 0 0 2.5 2.5\"/>", cup: "<path d=\"M6 5h12l-1.6 15H7.6z\"/><path d=\"M9 11h6M13 5l3-3\"/>", dodge: "<circle cx=\"9\" cy=\"14\" r=\"6\"/><path d=\"M3 14h12M9 8v12M17 7l4-2M18 12h4M17 17l4 2\"/>", swim: "<circle cx=\"17\" cy=\"6\" r=\"2.4\"/><path d=\"M4 19c2-1.4 3.5-1.4 5.5 0s3.5 1.4 5.5 0 3.5-1.4 5.5 0M5 14l5-3.5 3.5 2.5 3-2\"/>", ball: "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3.5 8.5c4 1.2 8 1.2 17 0M3.5 15.5c4-1.2 8-1.2 17 0M12 3c-3 4-3 14 0 18\"/>", gradient: "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"4.5\"/><g fill=\"currentColor\" stroke=\"none\"><circle cx=\"8\" cy=\"8\" r=\".7\"/><circle cx=\"12\" cy=\"8\" r=\"1\"/><circle cx=\"16\" cy=\"8\" r=\"1.3\"/><circle cx=\"8\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1.35\"/><circle cx=\"16\" cy=\"12\" r=\"1.7\"/><circle cx=\"8\" cy=\"16\" r=\"1.3\"/><circle cx=\"12\" cy=\"16\" r=\"1.7\"/><circle cx=\"16\" cy=\"16\" r=\"2.1\"/></g>", motion: "<path d=\"M3 17c4 0 4-10 9-10s5 10 9 10\"/><circle cx=\"3\" cy=\"17\" r=\"1.4\"/><circle cx=\"21\" cy=\"17\" r=\"1.4\"/>"};
-  function icon_2(n) {
-    return ("<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">" + ((I[n] || ""))) + "</svg>";
-  }
-  V.icon = icon_2;
-  function icon32_2(n) {
-    return ("<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\">" + ((I[n] || ""))) + "</svg>";
-  }
-  V.icon32 = icon32_2;
+  V.icon = (n) => (("<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">" + ((I[n] || ""))) + "</svg>");
+  V.icon32 = (n) => (("<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\">" + ((I[n] || ""))) + "</svg>");
   V.ICONS = I;
   function bounce(t) {
     let n, d;
@@ -47,18 +26,6 @@
     }
     return ((n * (t -= 2.625 / d)) * t) + 0.984375;
   }
-  function linear_2(t) {
-    return t;
-  }
-  function ease_in(t) {
-    return (t * t) * t;
-  }
-  function ease_out(t) {
-    return 1 - Math.pow((1 - t), 3);
-  }
-  function ease_in_out(t) {
-    return (t < 0.5) ? (((4 * t) * t) * t) : (1 - (Math.pow((((-2) * t) + 2), 3) / 2));
-  }
   function back_out(t) {
     let c1, c3;
     c1 = 1.70158;
@@ -71,47 +38,11 @@
     c3 = c1 + 1;
     return (((c3 * t) * t) * t) - ((c1 * t) * t);
   }
-  function elastic_2(t) {
-    return ((t === 0) || (t === 1)) ? t : ((Math.pow(2, ((-10) * t)) * Math.sin(((((t * 10) - 0.75)) * (((2 * Math.PI) / 3))))) + 1);
-  }
-  function hold_2(t) {
-    return (t >= 1) ? 1 : 0;
-  }
-  V.EASE = {linear: linear_2, easeIn: ease_in, easeOut: ease_out, easeInOut: ease_in_out, backOut: back_out, backIn: back_in, bounce: bounce, elastic: elastic_2, hold: hold_2};
+  V.EASE = {linear: (t) => t, easeIn: (t) => ((t * t) * t), easeOut: (t) => (1 - Math.pow((1 - t), 3)), easeInOut: (t) => ((t < 0.5) ? (((4 * t) * t) * t) : (1 - (Math.pow((((-2) * t) + 2), 3) / 2))), backOut: back_out, backIn: back_in, bounce: bounce, elastic: (t) => (((t === 0) || (t === 1)) ? t : ((Math.pow(2, ((-10) * t)) * Math.sin(((((t * 10) - 0.75)) * (((2 * Math.PI) / 3))))) + 1)), hold: (t) => ((t >= 1) ? 1 : 0)};
   V.EASE_NAMES = [["linear", "Linear"], ["easeIn", "Ease in"], ["easeOut", "Ease out"], ["easeInOut", "Ease in-out"], ["backOut", "Overshoot"], ["backIn", "Anticipate"], ["bounce", "Bounce"], ["elastic", "Elastic"], ["hold", "Hold"]];
   TAU = Math.PI * 2;
   c2 = 1.70158 * 1.525;
-  function sine_in(t) {
-    return 1 - Math.cos(((t * Math.PI) / 2));
-  }
-  function sine_out(t) {
-    return Math.sin(((t * Math.PI) / 2));
-  }
-  function sine_in_out(t) {
-    return (-((Math.cos((Math.PI * t)) - 1))) / 2;
-  }
-  function expo_in(t) {
-    return (t === 0) ? 0 : Math.pow(2, ((10 * t) - 10));
-  }
-  function expo_out(t) {
-    return (t === 1) ? 1 : (1 - Math.pow(2, ((-10) * t)));
-  }
-  function circ_in(t) {
-    return 1 - Math.sqrt((1 - (t * t)));
-  }
-  function circ_out(t) {
-    return Math.sqrt((1 - (((t - 1)) * ((t - 1)))));
-  }
-  function smooth_2(t) {
-    return ((t * t) * t) * (((t * (((6 * t) - 15))) + 10));
-  }
-  function back_in_out(t) {
-    return (t < 0.5) ? ((Math.pow((2 * t), 2) * ((((((c2 + 1)) * 2) * t) - c2))) / 2) : ((((Math.pow(((2 * t) - 2), 2) * (((((c2 + 1)) * (((2 * t) - 2))) + c2))) + 2)) / 2);
-  }
-  function bounce_in(t) {
-    return 1 - bounce((1 - t));
-  }
-  Object.assign(V.EASE, {sineIn: sine_in, sineOut: sine_out, sineInOut: sine_in_out, expoIn: expo_in, expoOut: expo_out, circIn: circ_in, circOut: circ_out, smooth: smooth_2, backInOut: back_in_out, bounceIn: bounce_in});
+  Object.assign(V.EASE, {sineIn: (t) => (1 - Math.cos(((t * Math.PI) / 2))), sineOut: (t) => Math.sin(((t * Math.PI) / 2)), sineInOut: (t) => ((-((Math.cos((Math.PI * t)) - 1))) / 2), expoIn: (t) => ((t === 0) ? 0 : Math.pow(2, ((10 * t) - 10))), expoOut: (t) => ((t === 1) ? 1 : (1 - Math.pow(2, ((-10) * t)))), circIn: (t) => (1 - Math.sqrt((1 - (t * t)))), circOut: (t) => Math.sqrt((1 - (((t - 1)) * ((t - 1))))), smooth: (t) => (((t * t) * t) * (((t * (((6 * t) - 15))) + 10))), backInOut: (t) => ((t < 0.5) ? ((Math.pow((2 * t), 2) * ((((((c2 + 1)) * 2) * t) - c2))) / 2) : ((((Math.pow(((2 * t) - 2), 2) * (((((c2 + 1)) * (((2 * t) - 2))) + c2))) + 2)) / 2)), bounceIn: (t) => (1 - bounce((1 - t)))});
   function cubic(x1, y1, x2, y2) {
     let cx, bx, ax, cy, by, ay;
     cx = 3 * x1;
@@ -194,9 +125,6 @@
     return p.amp * ((1 - cubic(p.fx1, p.fy1, p.fx2, p.fy2)((((q - pk)) / ((1 - pk))))));
   }
   function fn_5(u, p) {
-    return cubic(p.x1, p.y1, p.x2, p.y2)(u);
-  }
-  function fn_6(u, p) {
     let k, w;
     if (u <= 0) {
       return 0;
@@ -211,90 +139,48 @@
     }
     return raw(u) + ((((1 - raw(1))) * u) * u);
   }
-  function fn_7(u, p) {
-    return (u >= 1) ? 1 : (Math.floor((u * Math.round(p.n))) / Math.round(p.n));
-  }
-  function fn_8(u, p) {
+  function fn_6(u, p) {
     let e, m;
     e = p.p;
     m = Math.round(p.mode);
     return (m === 0) ? Math.pow(u, e) : (((m === 1) ? (1 - Math.pow((1 - u), e)) : (((u < 0.5) ? (0.5 * Math.pow((2 * u), e)) : (1 - (0.5 * Math.pow((2 - (2 * u)), e)))))));
   }
-  V.EASE_TYPES = {wave: {label: "Wave wiggle", def: {amp: 0.25, wl: 0.5, round: 1, skew: 0}, ps: [["amp", "Wave height", (-1), 1, 0.01], ["wl", "Wavelength", 0.1, 1, 0.01], ["round", "Roundness", 0, 1, 0.01], ["skew", "Skew", (-1), 1, 0.01]], fn: fn_2}, waveloop: {label: "Wave loop", def: {wl: 0.5, round: 1, skew: 0}, ps: [["wl", "Wavelength", 0.1, 1, 0.01], ["round", "Roundness", 0, 1, 0.01], ["skew", "Skew", (-1), 1, 0.01]], fn: fn_3}, cyclic: {label: "Cyclic wave", def: {period: 0.45, peak: 0.71, amp: 1, rx1: 0.42, ry1: 0, rx2: 0.58, ry2: 1, fx1: 0.2, fy1: 0, fx2: 0.8, fy2: 1}, ps: [["period", "Cycle length", 0.05, 1, 0.01], ["peak", "Peak position", 0.05, 0.95, 0.01], ["amp", "Peak height", (-2), 3, 0.01]], fn: fn_4}, bezier: {label: "Custom curve", def: {x1: 0.25, y1: 0.1, x2: 0.25, y2: 1}, ps: [["x1", "Handle 1 X", 0, 1, 0.01], ["y1", "Handle 1 Y", (-1), 2, 0.01], ["x2", "Handle 2 X", 0, 1, 0.01], ["y2", "Handle 2 Y", (-1), 2, 0.01]], fn: fn_5}, spring: {label: "Spring", def: {damp: 0.4, freq: 3}, ps: [["damp", "Damping", 0.05, 1, 0.01], ["freq", "Bounces", 1, 8, 0.1]], fn: fn_6}, steps: {label: "Steps", def: {n: 5}, ps: [["n", "Steps", 2, 20, 1]], fn: fn_7}, power: {label: "Power", def: {p: 3, mode: 2}, ps: [["p", "Strength", 1, 8, 0.1], ["mode", "Mode (0 in, 1 out, 2 both)", 0, 2, 1]], fn: fn_8}};
+  V.EASE_TYPES = {wave: {label: "Wave wiggle", def: {amp: 0.25, wl: 0.5, round: 1, skew: 0}, ps: [["amp", "Wave height", (-1), 1, 0.01], ["wl", "Wavelength", 0.1, 1, 0.01], ["round", "Roundness", 0, 1, 0.01], ["skew", "Skew", (-1), 1, 0.01]], fn: fn_2}, waveloop: {label: "Wave loop", def: {wl: 0.5, round: 1, skew: 0}, ps: [["wl", "Wavelength", 0.1, 1, 0.01], ["round", "Roundness", 0, 1, 0.01], ["skew", "Skew", (-1), 1, 0.01]], fn: fn_3}, cyclic: {label: "Cyclic wave", def: {period: 0.45, peak: 0.71, amp: 1, rx1: 0.42, ry1: 0, rx2: 0.58, ry2: 1, fx1: 0.2, fy1: 0, fx2: 0.8, fy2: 1}, ps: [["period", "Cycle length", 0.05, 1, 0.01], ["peak", "Peak position", 0.05, 0.95, 0.01], ["amp", "Peak height", (-2), 3, 0.01]], fn: fn_4}, bezier: {label: "Custom curve", def: {x1: 0.25, y1: 0.1, x2: 0.25, y2: 1}, ps: [["x1", "Handle 1 X", 0, 1, 0.01], ["y1", "Handle 1 Y", (-1), 2, 0.01], ["x2", "Handle 2 X", 0, 1, 0.01], ["y2", "Handle 2 Y", (-1), 2, 0.01]], fn: (u, p) => cubic(p.x1, p.y1, p.x2, p.y2)(u)}, spring: {label: "Spring", def: {damp: 0.4, freq: 3}, ps: [["damp", "Damping", 0.05, 1, 0.01], ["freq", "Bounces", 1, 8, 0.1]], fn: fn_5}, steps: {label: "Steps", def: {n: 5}, ps: [["n", "Steps", 2, 20, 1]], fn: (u, p) => ((u >= 1) ? 1 : (Math.floor((u * Math.round(p.n))) / Math.round(p.n)))}, power: {label: "Power", def: {p: 3, mode: 2}, ps: [["p", "Strength", 1, 8, 0.1], ["mode", "Mode (0 in, 1 out, 2 both)", 0, 2, 1]], fn: fn_6}};
   function each_2([n, p]) {
-    function fn_t_2(t) {
-      return Math.pow(t, p);
-    }
-    V.EASE[(n + "In")] = fn_t_2;
-    function fn_t_3(t) {
-      return 1 - Math.pow((1 - t), p);
-    }
-    V.EASE[(n + "Out")] = fn_t_3;
-    function fn_t_4(t) {
-      return (t < 0.5) ? (Math.pow(2, (p - 1)) * Math.pow(t, p)) : (1 - (Math.pow((((-2) * t) + 2), p) / 2));
-    }
-    V.EASE[(n + "InOut")] = fn_t_4;
+    V.EASE[(n + "In")] = (t) => Math.pow(t, p);
+    V.EASE[(n + "Out")] = (t) => (1 - Math.pow((1 - t), p));
+    V.EASE[(n + "InOut")] = (t) => ((t < 0.5) ? (Math.pow(2, (p - 1)) * Math.pow(t, p)) : (1 - (Math.pow((((-2) * t) + 2), p) / 2)));
   }
   [["quad", 2], ["cubic", 3], ["quart", 4], ["quint", 5]].forEach(each_2);
   V.EASE_BEZ = {linear: [0, 0, 1, 1], easeIn: [0.32, 0, 0.67, 0], easeOut: [0.33, 1, 0.68, 1], easeInOut: [0.65, 0, 0.35, 1], quadIn: [0.11, 0, 0.5, 0], quadOut: [0.5, 1, 0.89, 1], quadInOut: [0.45, 0, 0.55, 1], cubicIn: [0.32, 0, 0.67, 0], cubicOut: [0.33, 1, 0.68, 1], cubicInOut: [0.65, 0, 0.35, 1], quartIn: [0.5, 0, 0.75, 0], quartOut: [0.25, 1, 0.5, 1], quartInOut: [0.76, 0, 0.24, 1], quintIn: [0.64, 0, 0.78, 0], quintOut: [0.22, 1, 0.36, 1], quintInOut: [0.83, 0, 0.17, 1], sineIn: [0.12, 0, 0.39, 0], sineOut: [0.61, 1, 0.88, 1], sineInOut: [0.37, 0, 0.63, 1], expoIn: [0.7, 0, 0.84, 0], expoOut: [0.16, 1, 0.3, 1], circIn: [0.55, 0, 1, 0.45], circOut: [0, 0.55, 0.45, 1], backIn: [0.36, 0, 0.66, (-0.56)], backOut: [0.34, 1.56, 0.64, 1], backInOut: [0.68, (-0.6), 0.32, 1.6], smooth: [0.5, 0, 0.5, 1]};
   V.EASE_GROUPS = [["Basic", ["linear", "hold"], ""], ["In", ["easeIn", "quadIn", "cubicIn", "quartIn", "quintIn", "sineIn", "expoIn", "circIn", "backIn", "bounceIn"], "in"], ["Out", ["easeOut", "quadOut", "cubicOut", "quartOut", "quintOut", "sineOut", "expoOut", "circOut", "backOut", "bounce", "elastic"], "out"], ["In and out", ["easeInOut", "quadInOut", "cubicInOut", "quartInOut", "quintInOut", "sineInOut", "backInOut", "smooth"], "inout"], ["Shape it yourself", ["bezier", "cyclic", "power", "spring", "steps", "wave", "waveloop"], ""]];
-  function ease_params(k) {
-    return Object.assign({}, ((V.EASE_TYPES[k.e] || {def: {}})).def, (k.ep || {}));
-  }
-  V.easeParams = ease_params;
+  V.easeParams = (k) => Object.assign({}, ((V.EASE_TYPES[k.e] || {def: {}})).def, (k.ep || {}));
   function ease_fn(k) {
     let t, p;
     t = V.EASE_TYPES[k.e];
     if (t) {
       p = V.easeParams(k);
-      function fn_u(u) {
-        return t.fn(u, p);
-      }
-      return fn_u;
+      return (u) => t.fn(u, p);
     }
     return V.EASE[k.e] || V.EASE.easeInOut;
   }
   V.easeFn = ease_fn;
-  function map_n(n) {
-    return [n, V.EASE_TYPES[n].label];
-  }
-  V.EASE_NAMES = V.EASE_NAMES.concat([["cyclic", "Cyclic wave"], ["quadIn", "Quad in"], ["quadOut", "Quad out"], ["quadInOut", "Quad in-out"], ["cubicIn", "Cubic in"], ["cubicOut", "Cubic out"], ["cubicInOut", "Cubic in-out"], ["quartIn", "Quart in"], ["quartOut", "Quart out"], ["quartInOut", "Quart in-out"], ["quintIn", "Quint in"], ["quintOut", "Quint out"], ["quintInOut", "Quint in-out"]]).concat([["sineIn", "Sine in"], ["sineOut", "Sine out"], ["sineInOut", "Sine in-out"], ["expoIn", "Expo in"], ["expoOut", "Expo out"], ["circIn", "Circle in"], ["circOut", "Circle out"], ["smooth", "Extra smooth"], ["backInOut", "Overshoot both"], ["bounceIn", "Bounce in"]]).concat(Object.keys(V.EASE_TYPES).map(map_n));
+  V.EASE_NAMES = V.EASE_NAMES.concat([["cyclic", "Cyclic wave"], ["quadIn", "Quad in"], ["quadOut", "Quad out"], ["quadInOut", "Quad in-out"], ["cubicIn", "Cubic in"], ["cubicOut", "Cubic out"], ["cubicInOut", "Cubic in-out"], ["quartIn", "Quart in"], ["quartOut", "Quart out"], ["quartInOut", "Quart in-out"], ["quintIn", "Quint in"], ["quintOut", "Quint out"], ["quintInOut", "Quint in-out"]]).concat([["sineIn", "Sine in"], ["sineOut", "Sine out"], ["sineInOut", "Sine in-out"], ["expoIn", "Expo in"], ["expoOut", "Expo out"], ["circIn", "Circle in"], ["circOut", "Circle out"], ["smooth", "Extra smooth"], ["backInOut", "Overshoot both"], ["bounceIn", "Bounce in"]]).concat(Object.keys(V.EASE_TYPES).map((n) => [n, V.EASE_TYPES[n].label]));
   V.PROPS = {x: {label: "Position X", def: 0, step: 1}, y: {label: "Position Y", def: 0, step: 1}, sc: {label: "Scale", def: 1, step: 0.01}, sx: {label: "Scale X", def: 1, step: 0.01}, sy: {label: "Scale Y", def: 1, step: 0.01}, w: {label: "Width", def: 100, step: 1}, h: {label: "Height", def: 100, step: 1}, rot: {label: "Rotation", def: 0, step: 1}, op: {label: "Opacity", def: 1, step: 0.01}};
   Object.assign(V.PROPS, {cx: {label: "Move X", def: 0, step: 1}, cy: {label: "Move Y", def: 0, step: 1}, cz: {label: "Zoom", def: 1, step: 0.01}, cr: {label: "Rotation", def: 0, step: 0.5}, cb: {label: "Brightness", def: 1, step: 0.01}, cc: {label: "Contrast", def: 1, step: 0.01}, cs: {label: "Saturation", def: 1, step: 0.01}, cbl: {label: "Blur", def: 0, step: 0.5}, ch: {label: "Hue turn", def: 0, step: 1}});
   Object.assign(V.PROPS, {speed: {label: "Speed", def: 1, step: 0.05}, hp: {label: "High-pass", def: 20, step: 1, log: true}, lp: {label: "Low-pass", def: 20000, step: 1, log: true}, vol: {label: "Volume", def: 1, step: 0.05}, round: {label: "Corners", def: 0, step: 1}});
-  function speed_2(c) {
-    return (c.speed == null) ? 1 : c.speed;
-  }
-  function hp_2(c) {
-    return c.hp || V.FILTER_MIN;
-  }
-  function lp_2(c) {
-    return c.lp || V.FILTER_MAX;
-  }
-  function vol_2(c) {
-    return (c.vol == null) ? 1 : c.vol;
-  }
-  function round_2(c) {
-    return c.round || 0;
-  }
-  V.MEDIA = {speed: speed_2, hp: hp_2, lp: lp_2, vol: vol_2, round: round_2};
+  V.MEDIA = {speed: (c) => ((c.speed == null) ? 1 : c.speed), hp: (c) => (c.hp || V.FILTER_MIN), lp: (c) => (c.lp || V.FILTER_MAX), vol: (c) => ((c.vol == null) ? 1 : c.vol), round: (c) => (c.round || 0)};
   V.FXKEYS = [["Brightness", "brightness", 0, 2, 0.01], ["Contrast", "contrast", 0, 2, 0.01], ["Saturation", "saturate", 0, 3, 0.01], ["Blur", "blur", 0, 30, 0.5], ["Hue", "hue", (-180), 180, 1], ["Black and white", "grayscale", 0, 1, 0.01], ["Sepia", "sepia", 0, 1, 0.01], ["Invert", "invert", 0, 1, 0.01]];
   function each_3([label, k, lo, hi, step]) {
     let def_;
     def_ = (((k === "brightness") || (k === "contrast")) || (k === "saturate")) ? 1 : 0;
     V.PROPS[("fx_" + k)] = {label: label, def: def_, step: step};
-    function fn_c(c) {
-      return (c.fx && (c.fx[k] != null)) ? c.fx[k] : def_;
-    }
-    V.MEDIA[("fx_" + k)] = fn_c;
+    V.MEDIA[("fx_" + k)] = (c) => ((c.fx && (c.fx[k] != null)) ? c.fx[k] : def_);
   }
   V.FXKEYS.forEach(each_3);
   function fx_at(clip, tl) {
     let o;
-    function any_f(f) {
-      return V.kfList(clip, ("fx_" + f[1])).length;
-    }
-    if ((!clip.kf) || (!V.FXKEYS.some(any_f))) {
+    if ((!clip.kf) || (!V.FXKEYS.some((f) => V.kfList(clip, ("fx_" + f[1])).length))) {
       return clip.fx;
     }
     o = Object.assign({}, clip.fx);
@@ -302,14 +188,8 @@
     return o;
   }
   V.fxAt = fx_at;
-  function base_2(clip, prop) {
-    return V.MEDIA[prop] ? V.MEDIA[prop](clip) : ((((((prop === "w") || (prop === "h"))) && clip.shape) ? clip.shape[prop] : (((clip.p[prop] != null) ? clip.p[prop] : V.PROPS[prop].def))));
-  }
-  V.base = base_2;
-  function kf_list(clip, prop) {
-    return (clip.kf && clip.kf[prop]) || [];
-  }
-  V.kfList = kf_list;
+  V.base = (clip, prop) => (V.MEDIA[prop] ? V.MEDIA[prop](clip) : ((((((prop === "w") || (prop === "h"))) && clip.shape) ? clip.shape[prop] : (((clip.p[prop] != null) ? clip.p[prop] : V.PROPS[prop].def)))));
+  V.kfList = (clip, prop) => ((clip.kf && clip.kf[prop]) || []);
   function value_at(clip, prop, tl) {
     let ks, last, a, b, u, e;
     ks = V.kfList(clip, prop);
@@ -366,13 +246,7 @@
     return (at + m.sum[n]) + (V.speedAt(clip, tl) * ((tl - (n * STEP))));
   }
   V.srcTime = src_time;
-  function key_at(clip, prop, tl, eps) {
-    function find_k(k) {
-      return Math.abs((k.t - tl)) <= ((eps || (0.5 / V.proj.fps)));
-    }
-    return V.kfList(clip, prop).find(find_k);
-  }
-  V.keyAt = key_at;
+  V.keyAt = (clip, prop, tl, eps) => V.kfList(clip, prop).find((k) => (Math.abs((k.t - tl)) <= ((eps || (0.5 / V.proj.fps)))));
   TWIN = {x: "y", y: "x", cx: "cy", cy: "cx"};
   V.TWIN = TWIN;
   function set_key(clip, prop, tl, v, e, solo) {
@@ -390,10 +264,7 @@
     } else {
       k = {t: Math.max(0, tl), v: v, e: (e || "easeInOut")};
       ks.push(k);
-      function compare_a(a, b) {
-        return a.t - b.t;
-      }
-      ks.sort(compare_a);
+      ks.sort((a, b) => (a.t - b.t));
     }
     tw = TWIN[prop];
     if (tw && (!solo)) {
@@ -407,10 +278,7 @@
     return k;
   }
   V.setKey = set_key;
-  function twin_key(clip, prop, k) {
-    return TWIN[prop] ? V.keyAt(clip, TWIN[prop], k.t) : null;
-  }
-  V.twinKey = twin_key;
+  V.twinKey = (clip, prop, k) => (TWIN[prop] ? V.keyAt(clip, TWIN[prop], k.t) : null);
   function del_key(clip, prop, k, solo) {
     let tw, ks, i;
     tw = (!solo) && V.twinKey(clip, prop, k);
@@ -456,10 +324,7 @@
     return ((((((((st.x || st.y) || (st.z !== 1)) || st.r) || (st.b !== 1)) || (st.c !== 1)) || (st.s !== 1)) || st.bl) || st.h) ? st : null;
   }
   V.camAt = cam_at;
-  function default_fx() {
-    return {brightness: 1, contrast: 1, saturate: 1, blur: 0, hue: 0, grayscale: 0, sepia: 0, invert: 0};
-  }
-  V.defaultFx = default_fx;
+  V.defaultFx = () => ({brightness: 1, contrast: 1, saturate: 1, blur: 0, hue: 0, grayscale: 0, sepia: 0, invert: 0});
   function make_clip(type, o) {
     let P, c;
     P = V.proj;
@@ -467,25 +332,10 @@
     return Object.assign(c, (o || {}));
   }
   V.makeClip = make_clip;
-  function end_time() {
-    function reduce_m(m, c) {
-      return Math.max(m, (c.start + c.dur));
-    }
-    return V.proj.clips.reduce(reduce_m, 0);
-  }
-  V.endTime = end_time;
-  function clip_of(id) {
-    function find_c(c) {
-      return c.id === id;
-    }
-    return V.proj.clips.find(find_c);
-  }
-  V.clipOf = clip_of;
+  V.endTime = () => V.proj.clips.reduce((m, c) => Math.max(m, (c.start + c.dur)), 0);
+  V.clipOf = (id) => V.proj.clips.find((c) => (c.id === id));
   V.assets = {};
-  function new_project(o) {
-    return {name: "Untitled video", w: 1280, h: 720, fps: 30, bg: "#05080d", tracks: [{id: V.uid(), name: "Layer 3"}, {id: V.uid(), name: "Layer 2"}, {id: V.uid(), name: "Layer 1"}, {id: V.uid(), name: "Audio"}], clips: [], ...((o || {}))};
-  }
-  V.newProject = new_project;
+  V.newProject = (o) => ({name: "Untitled video", w: 1280, h: 720, fps: 30, bg: "#05080d", tracks: [{id: V.uid(), name: "Layer 3"}, {id: V.uid(), name: "Layer 2"}, {id: V.uid(), name: "Layer 1"}, {id: V.uid(), name: "Audio"}], clips: [], ...((o || {}))});
   V.proj = V.newProject();
   V.SIZES = [["1280 × 720", 1280, 720, "HD landscape"], ["1920 × 1080", 1920, 1080, "Full HD"], ["1080 × 1920", 1080, 1920, "Vertical (Reels, Shorts, TikTok)"], ["1080 × 1080", 1080, 1080, "Square"], ["1080 × 1350", 1080, 1350, "Portrait post"], ["854 × 480", 854, 480, "Small and fast"]];
   V.hist = [];
@@ -507,14 +357,8 @@
     }
   }
   V.snap = snap_2;
-  function undo_2() {
-    return V.goHist((-1));
-  }
-  V.undo = undo_2;
-  function redo_2() {
-    return V.goHist(1);
-  }
-  V.redo = redo_2;
+  V.undo = () => V.goHist((-1));
+  V.redo = () => V.goHist(1);
   function go_hist(d) {
     let i;
     i = V.histI + d;
@@ -540,14 +384,8 @@
         r.result.createObjectStore("proj");
       }
       r.onupgradeneeded = onupgradeneeded_2;
-      function onsuccess_2() {
-        return ok(r.result);
-      }
-      r.onsuccess = onsuccess_2;
-      function onerror_2() {
-        return no(r.error);
-      }
-      r.onerror = onerror_2;
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => no(r.error);
     }
     return new Promise(fn_ok);
   }
@@ -557,97 +395,49 @@
       t = db.transaction(st, mode);
       s = t.objectStore(st);
       r = f(s);
-      function oncomplete_2() {
-        return ok((r && r.result));
-      }
-      t.oncomplete = oncomplete_2;
-      function onerror_3() {
-        return no(t.error);
-      }
-      t.onerror = onerror_3;
+      t.oncomplete = () => ok((r && r.result));
+      t.onerror = () => no(t.error);
     }
     return new Promise(fn_ok_2);
   }
   function save_asset(a) {
-    function then_db(db) {
-      function tx_fn_s(s) {
-        return s.put({id: a.id, name: a.name, type: a.type, blob: a.blob, w: a.w, h: a.h, dur: a.dur});
-      }
-      return tx(db, "assets", "readwrite", tx_fn_s);
-    }
-    function on_error() {
-    }
-    return DB().then(then_db).catch(on_error);
-  }
-  function del_asset(id) {
-    function then_db_2(db) {
-      function tx_fn_s_2(s) {
-        return s.delete(id);
-      }
-      return tx(db, "assets", "readwrite", tx_fn_s_2);
-    }
     function on_error_2() {
     }
-    return DB().then(then_db_2).catch(on_error_2);
+    return DB().then((db) => tx(db, "assets", "readwrite", (s) => s.put({id: a.id, name: a.name, type: a.type, blob: a.blob, w: a.w, h: a.h, dur: a.dur}))).catch(on_error_2);
+  }
+  function del_asset(id) {
+    function on_error_4() {
+    }
+    return DB().then((db) => tx(db, "assets", "readwrite", (s) => s.delete(id))).catch(on_error_4);
   }
   function save_proj() {
-    function then_db_3(db) {
-      function tx_fn_s_3(s) {
-        return s.put(JSON.stringify(V.proj), "main");
-      }
-      return tx(db, "proj", "readwrite", tx_fn_s_3);
+    function on_error_6() {
     }
-    function on_error_3() {
-    }
-    return DB().then(then_db_3).catch(on_error_3);
+    return DB().then((db) => tx(db, "proj", "readwrite", (s) => s.put(JSON.stringify(V.proj), "main"))).catch(on_error_6);
   }
   function load_2() {
-    async function then_db_4(db) {
-      function tx_fn_s_4(s) {
-        return s.get("main");
-      }
-      function tx_fn_s_5(s) {
-        return s.getAll();
-      }
-      return {proj: (await tx(db, "proj", "readonly", tx_fn_s_4)), assets: (await tx(db, "assets", "readonly", tx_fn_s_5))};
+    async function then_db_2(db) {
+      return {proj: (await tx(db, "proj", "readonly", (s) => s.get("main"))), assets: (await tx(db, "assets", "readonly", (s) => s.getAll()))};
     }
-    function on_error_4() {
-      return {proj: null, assets: []};
-    }
-    return DB().then(then_db_4).catch(on_error_4);
+    return DB().then(then_db_2).catch(() => ({proj: null, assets: []}));
   }
   function clear_2() {
-    function then_db_5(db) {
-      function tx_fn_s_6(s) {
-        return s.clear();
-      }
-      function tx_fn_s_7(s) {
-        return s.clear();
-      }
-      return Promise.all([tx(db, "assets", "readwrite", tx_fn_s_6), tx(db, "proj", "readwrite", tx_fn_s_7)]);
+    function on_error_8() {
     }
-    function on_error_5() {
-    }
-    return DB().then(then_db_5).catch(on_error_5);
+    return DB().then((db) => Promise.all([tx(db, "assets", "readwrite", (s) => s.clear()), tx(db, "proj", "readwrite", (s) => s.clear())])).catch(on_error_8);
   }
   V.store = {saveAsset: save_asset, delAsset: del_asset, saveProj: save_proj, load: load_2, clear: clear_2};
   saveT = 0;
   function autosave_2() {
     clearTimeout(saveT);
-    function later() {
-      return V.store.saveProj();
-    }
-    saveT = setTimeout(later, 700);
+    saveT = setTimeout(() => V.store.saveProj(), 700);
   }
   V.autosave = autosave_2;
   function toData(blob) {
     function fn_ok_3(ok, no) {
       let r;
       r = new FileReader();
-      function onload_2() {
-        return ok(r.result);
-      }
-      r.onload = onload_2;
+      r.onload = () => ok(r.result);
       r.onerror = no;
       r.readAsDataURL(blob);
     }
@@ -655,10 +445,7 @@
   }
   async function to_file() {
     let used, assets, a, fnames, fonts;
-    function map_c(c) {
-      return c.asset;
-    }
-    used = new Set(V.proj.clips.map(map_c).filter(Boolean));
+    used = new Set(V.proj.clips.map((c) => c.asset).filter(Boolean));
     assets = [];
     for (let id of Object.keys(V.assets)) {
       if (!used.has(id)) {
@@ -667,10 +454,7 @@
       a = V.assets[id];
       assets.push({id: a.id, name: a.name, type: a.type, w: a.w, h: a.h, dur: a.dur, data: (await toData(a.blob))});
     }
-    function map_c_2(c) {
-      return c.text && c.text.font;
-    }
-    fnames = V.proj.clips.map(map_c_2).filter(Boolean);
+    fnames = V.proj.clips.map((c) => (c.text && c.text.font)).filter(Boolean);
     fonts = window.RadiiFonts ? RadiiFonts.used(fnames) : [];
     return JSON.stringify({format: "vida", v: 1, project: V.proj, assets: assets, fonts: fonts});
   }

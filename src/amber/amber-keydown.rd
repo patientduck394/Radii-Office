@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Keydown in Amber! The same Keydown as Writeout and Bitbook, on slides:
 # - type Keydown in any text box (**bold**, *italic*, =B=gel orb=B=, #R(ink),
@@ -10,7 +9,7 @@
 # Uses writeout/keydown-doc.js (window.kdDoc) and the Keydown style sheets.
 # window.AmberKeydown
 # =====================================================================
-def fn_mghj():
+def fn_4j6j():
     use strict
     if typeof(slides) == "undefined":
         return
@@ -381,4 +380,4 @@ def fn_mghj():
             return KD().reformat(b)
         return work(html, work_fn_b).html
     window.AmberKeydown = {"reformat": reformat, "unformat": unformat, "textBox": textBoxDialog, "stylesMenu": stylesMenu, "guide": guide, "onBlur": on_blur, "format": format_2, "next": next}
-fn_mghj()
+fn_4j6j()

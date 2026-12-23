@@ -1,10 +1,9 @@
-# radix: js
 # PluginScript: a small Python-like language for Radii plugins. Written for Radii Office (no outside code). A script can only use what the app hands it
 # (toast, command, the document, the design...). It cannot reach the page, the network or the browser by itself, and it stops when it runs too long.
 # Supported: numbers, strings (and f-strings), True/False/None, lists, dicts, if/elif/else, while, for, break/continue, def (defaults, keyword arguments, *args),
 # lambda, return, try/except, raise, decorators (@command("Label")), list and dict comprehensions, slices, unpacking, in/not in/is, and/or/not, ternary, and a good
 # set of Python methods and built-ins. Indentation makes blocks, exactly like Python. Uncopyright.
-def fn_root_rul4(root):
+def fn_root_0hys(root):
     use strict
     PS = (root.PluginScript := root.PluginScript or {})
     @function
@@ -1923,4 +1922,4 @@ def fn_root_rul4(root):
             return False
         return regex(r"^\s*#", "m").test(code) or regex(r"^\s*(def |@command|command\(|on\(|for \w+ in |if .*:\s*$)", "m").test(code)
     PS.looksLike = looks_like
-fn_root_rul4(window if typeof(window) != "undefined" else globalThis)
+fn_root_0hys(window if typeof(window) != "undefined" else globalThis)

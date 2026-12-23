@@ -36,10 +36,7 @@ function blockStyleCss(item) {
   let st, css;
   st = (item && item.style) || {};
   function kebab(k) {
-    function replace_m(m) {
-      return "-" + m.toLowerCase();
-    }
-    return k.replace(/[A-Z]/g, replace_m);
+    return k.replace(/[A-Z]/g, (m) => ("-" + m.toLowerCase()));
   }
   css = "";
   function each_k(k) {
@@ -108,10 +105,7 @@ function updateAccent(color) {
 }
 function updateCard(id, part, html) {
   let item, parts;
-  function find_el(el) {
-    return el.id === id;
-  }
-  item = elementsList.find(find_el);
+  item = elementsList.find((el) => (el.id === id));
   if (!item) {
     return;
   }
@@ -143,13 +137,10 @@ function toggleMenu(menuId, event) {
     menu.classList.toggle("active");
   }
 }
-function on_click_jcon() {
-  function each_m_2(m) {
-    return m.classList.remove("active");
-  }
-  document.querySelectorAll(".variation-menu").forEach(each_m_2);
+function on_click_ip7f() {
+  document.querySelectorAll(".variation-menu").forEach((m) => m.classList.remove("active"));
 }
-document.addEventListener("click", on_click_jcon);
+document.addEventListener("click", on_click_ip7f);
 function spawnElement(type, variant) {
   let content;
   playAeroClickSound(750, 0.1);
@@ -189,18 +180,12 @@ function newBlockId() {
 }
 function deleteElement(id) {
   playAeroClickSound(350, 0.12);
-  function keep_el(el) {
-    return el.id !== id;
-  }
-  elementsList = elementsList.filter(keep_el);
+  elementsList = elementsList.filter((el) => (el.id !== id));
   renderDocument();
 }
 function updateContent(id, newText) {
   let item;
-  function find_el_2(el) {
-    return el.id === id;
-  }
-  item = elementsList.find(find_el_2);
+  item = elementsList.find((el) => (el.id === id));
   if (item) {
     item.content = newText;
   }
@@ -221,29 +206,20 @@ function refreshCodePreview(wrapper, html) {
 codeTimers = {};
 function updateCodeBlock(id, ta) {
   let item;
-  function find_el_3(el) {
-    return el.id === id;
-  }
-  item = elementsList.find(find_el_3);
+  item = elementsList.find((el) => (el.id === id));
   if (!item) {
     return;
   }
   item.content = ta.value;
   saveDoc();
   clearTimeout(codeTimers[id]);
-  function later_2() {
-    return refreshCodePreview(ta.closest(".wysiwyg-block"), ta.value);
-  }
-  codeTimers[id] = setTimeout(later_2, 350);
+  codeTimers[id] = setTimeout(() => refreshCodePreview(ta.closest(".wysiwyg-block"), ta.value), 350);
 }
 function renderDocument() {
   let page;
   page = document.getElementById("wysiwyg-page");
   page.innerHTML = "";
-  function each_item(item) {
-    return page.appendChild(buildBlock(item));
-  }
-  elementsList.forEach(each_item);
+  elementsList.forEach((item) => page.appendChild(buildBlock(item)));
   applyPageLayout();
   if (window.BitLang) {
     BitLang.hydrate(page);
@@ -299,7 +275,7 @@ function buildBlock(item) {
   }
   return wrapper;
 }
-function on_domcontentloaded_jcon() {
+function on_domcontentloaded_ip7f() {
   let pageContainer;
   pageContainer = document.getElementById("wysiwyg-page");
   if (!pageContainer) {
@@ -574,7 +550,7 @@ function on_domcontentloaded_jcon() {
   }
   pageContainer.addEventListener("keydown", on_keydown);
 }
-document.addEventListener("DOMContentLoaded", on_domcontentloaded_jcon);
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_ip7f);
 function clearPage() {
   playAeroClickSound(400, 0.1);
   elementsList = [];
@@ -583,7 +559,7 @@ function clearPage() {
 function exportBodyHTML() {
   let bodyHTML;
   bodyHTML = "";
-  function each_item_2(item) {
+  function each_item(item) {
     let inner, tag, parts, bs;
     inner = "";
     if (item.type === "heading") {
@@ -611,29 +587,23 @@ function exportBodyHTML() {
     bs = blockStyleCss(item);
     bodyHTML += (((("  <div class=\"omicron-block\"" + String((bs ? ` style="${bs}"` : ""))) + ">") + String(inner)) + "</div>\n");
   }
-  elementsList.forEach(each_item_2);
+  elementsList.forEach(each_item);
   return bodyHTML;
 }
 blSrc = "";
 bbSrc = "";
-function then_r_jcon(r) {
-  return r.text();
-}
-function then_t_jcon(t) {
+function then_t_ip7f(t) {
   blSrc = t;
 }
-function on_error_jcon() {
+function on_error_ip7f() {
 }
-fetch("bitlang.js?v=20261219p").then(then_r_jcon).then(then_t_jcon).catch(on_error_jcon);
-function then_r_jcon_2(r) {
-  return r.text();
-}
-function then_t_jcon_2(t) {
+fetch("bitlang.js?v=20261219p").then((r) => r.text()).then(then_t_ip7f).catch(on_error_ip7f);
+function then_t_ip7f_2(t) {
   bbSrc = t;
 }
-function on_error_jcon_2() {
+function on_error_ip7f_2() {
 }
-fetch("bb-lite.js?v=20261219p").then(then_r_jcon_2).then(then_t_jcon_2).catch(on_error_jcon_2);
+fetch("bb-lite.js?v=20261219p").then((r) => r.text()).then(then_t_ip7f_2).catch(on_error_ip7f_2);
 function blExportScript() {
   let body, hasProg, hasSong, out;
   body = exportBodyHTML();
@@ -684,10 +654,7 @@ function copyCodeToClipboard() {
   navigator.clipboard.writeText(textarea.value);
   btn = document.getElementById("copy-btn");
   btn.innerText = "✅ COPIED!";
-  function later_3() {
-    return btn.innerText = "📋 COPY TO CLIPBOARD";
-  }
-  setTimeout(later_3, 2000);
+  setTimeout(() => (btn.innerText = "📋 COPY TO CLIPBOARD"), 2000);
 }
 if (window.__omicronWidth) {
   updateCanvasWidth(window.__omicronWidth);

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Command search (Unlicense / CC0): press Ctrl K (or /) to find any tool or command by name. Arrow keys move, Enter runs, Esc closes.
 P = window.Palette
 X = window.PallyPro

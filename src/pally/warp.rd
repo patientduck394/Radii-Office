@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Warp (Unlicense): bend text, pictures and shapes with a net of control points. e.warp = { n, p, on }: n points a side, p = n*n pairs of
 # offsets (dx, dy) as fractions of the width and height. The surface between the points is a smooth bicubic (Catmull-Rom) one, and the picture of the element is
 # redrawn over it as small triangles. It runs on the plain picture of the element, before shadows and glows, so everything after it follows the new shape.

@@ -1,4 +1,3 @@
-# radix: js
 # Tiny MQTT 3.1.1 client over WebSockets! No dependencies, no signup brokers!
 # Enough protocol to CONNECT (with a Will!), SUBSCRIBE, PUBLISH, and PING!
 # Works in browsers (WebSocket) and imports cleanly in Node for tests!

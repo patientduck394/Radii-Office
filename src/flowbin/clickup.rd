@@ -1,8 +1,7 @@
-# radix: js
 # Flowbin work management (Unlicense / CC0): the data side of the ClickUp-style features.
 # Spaces, folders and lists made of task databases; richer task fields (priority flags, start date, estimate, points, sprint, tags, subtasks,
 # dependencies, tracked time, closed date); a time tracker; sprints and goals; dashboards. The screens live in clickup-ui.js.
-def fn_root_zyb9(root):
+def fn_root_jmhl(root):
     use strict
     FB = root.Flowbin
     CU = (FB.clickup := {})
@@ -13,18 +12,12 @@ def fn_root_zyb9(root):
     def lc(s):
         return String(s or "").toLowerCase()
     # ---------- task lists ----------
-    def lists_2():
-        def keep_p(p):
-            return p.type == "database" and p.kind == "tasks" and not p.trashed
-        return Object.values(FB.pages()).filter(keep_p)
-    CU.lists = lists_2
+    CU.lists = lambda: Object.values(FB.pages()).filter(lambda p: p.type == "database" and p.kind == "tasks" and not p.trashed)
     def me_2():
         u = FB.cloud and FB.cloud.user
         return u.display or u.username if u else "You"
     CU.me = me_2
-    def status_prop(db):
-        return FB.propBy(db, "Status")
-    CU.statusProp = status_prop
+    CU.statusProp = lambda db: FB.propBy(db, "Status")
     def is_done(db, r):
         p = CU.statusProp(db)
         if not p:
@@ -39,11 +32,7 @@ def fn_root_zyb9(root):
     # every task of every list, as { db, r }
     def all_tasks():
         out = []
-        def each_db(db):
-            def each_r(r):
-                return out.push({"db": db, "r": r})
-            return db.rows.forEach(each_r)
-        CU.lists().forEach(each_db)
+        CU.lists().forEach(lambda db: db.rows.forEach(lambda r: out.push({"db": db, "r": r})))
         return out
     CU.allTasks = all_tasks
     # gives a task database the ClickUp fields (safe to call again)
@@ -61,39 +50,29 @@ def fn_root_zyb9(root):
                     pass
         pri = FB.propBy(db, "Priority")
         if not pri:
-            def map_2([name, color]):
-                return {"name": name, "color": color}
-            add({"name": "Priority", "type": "select", "options": PRI.map(map_2)})
+            add({"name": "Priority", "type": "select", "options": PRI.map(lambda [name, color]: {"name": name, "color": color})})
         elif pri.type == "select":
             for name, color in PRI:
-                def any_o(o):
-                    return lc(o.name) == lc(name)
-                if not pri.options.some(any_o):
+                if not pri.options.some(lambda o: lc(o.name) == lc(name)):
                     pri.options.push({"name": name, "color": color})
                     changed = True
         if not FB.propBy(db, "Assignee"):
             add({"name": "Assignee", "type": "select", "options": []})
-        def each([name, type]):
-            return add({"name": name, "type": type, "options": [] if type == "select" or type == "multi" else undefined})
-        FIELDS.forEach(each)
+        FIELDS.forEach(lambda [name, type]: add({"name": name, "type": type, "options": [] if type == "select" or type == "multi" else undefined}))
         add({"name": "Subtasks", "type": "relation", "db": db.id})
         add({"name": "Blocked by", "type": "relation", "db": db.id})
         if changed:
             FB.changed("db-edit", db.id)
         return db
     CU.upgrade = upgrade_2
-    def upgrade_all():
-        return CU.lists().forEach(CU.upgrade)
-    CU.upgradeAll = upgrade_all
+    CU.upgradeAll = lambda: CU.lists().forEach(CU.upgrade)
     # a Closed date is stamped when a task reaches Done and cleared when it is reopened
     baseUpdate = FB.updateRow
     stamping = False
     @function
     def update_row(dbId, rowId, set, quiet):
         r = baseUpdate.apply(this, arguments)
-        def any_k(k):
-            return lc(k) == "status"
-        if not stamping and set and Object.keys(set).some(any_k):
+        if not stamping and set and Object.keys(set).some(lambda k: lc(k) == "status"):
             try:
                 db = FB.get(dbId)
                 cp = FB.propBy(db, "Closed") if db and db.kind == "tasks" else None
@@ -115,18 +94,12 @@ def fn_root_zyb9(root):
     FB.updateRow = update_row
     # ---------- spaces, folders and lists ----------
     def LIST_PROPS():
-        def map_3([name, color]):
-            return {"name": name, "color": color}
-        def map_4([name, color]):
-            return {"name": name, "color": color}
-        return [{"name": "Name", "type": "title"}, {"name": "Status", "type": "status", "options": STATUSES.map(map_3)}, {"name": "Assignee", "type": "select", "options": []}, {"name": "Priority", "type": "select", "options": PRI.map(map_4)}, {"name": "Due", "type": "date"}]
+        return [{"name": "Name", "type": "title"}, {"name": "Status", "type": "status", "options": STATUSES.map(lambda [name, color]: {"name": name, "color": color})}, {"name": "Assignee", "type": "select", "options": []}, {"name": "Priority", "type": "select", "options": PRI.map(lambda [name, color]: {"name": name, "color": color})}, {"name": "Due", "type": "date"}]
     def create_list(name, parent, rows):
         db = FB.createDatabase({"title": name, "icon": "list-checks", "kind": "tasks", "parent": parent or None, "properties": LIST_PROPS()})
         CU.upgrade(db)
         st = FB.propBy(db, "Status")
-        def find_v(v):
-            return v.type == "board"
-        bd = db.views.find(find_v)
+        bd = db.views.find(lambda v: v.type == "board")
         if bd and st:
             bd.group = st.id
         if rows and rows.length:
@@ -140,9 +113,7 @@ def fn_root_zyb9(root):
     CU.SPACE_COLORS = ["green", "orange", "cyan", "purple", "pink", "yellow", "blue", "red"]
     CU.SPACE_HEX = {"green": "#6fd42f", "orange": "#ff8a1f", "cyan": "#22d3ee", "purple": "#a78bfa", "pink": "#f472b6", "yellow": "#facc15", "blue": "#60a5fa", "red": "#f87171"}
     def sample(names):
-        def map_n(n, i):
-            return {"Name": n, "Status": "In progress" if i == 0 else "To do", "Priority": ["High", "Normal", "Low"][i % 3], "Due": "+" + (i * 2 + 1) + "d"}
-        return names.map(map_n)
+        return names.map(lambda n, i: {"Name": n, "Status": "In progress" if i == 0 else "To do", "Priority": ["High", "Normal", "Low"][i % 3], "Due": "+" + (i * 2 + 1) + "d"})
     CU.SPACE_TEMPLATES = {"Software team": {"icon": "rocket", "folders": [["Sprints", [["Sprint backlog", ["Plan the first sprint", "Set up the repository", "Write the release notes"]], ["Current sprint", []]]], ["Product", [["Roadmap", ["Define the next milestone"]], ["Bugs", []]]]], "lists": []}, "Marketing": {"icon": "target", "folders": [["Campaigns", [["Campaign tasks", ["Write the launch post", "Design the banner", "Schedule the newsletter"]], ["Content calendar", []]]]], "lists": [["Requests", ["Review the brand kit"]]]}, "Personal": {"icon": "home", "folders": [], "lists": [["Inbox", ["Plan the week", "Call the dentist"]], ["Today", []], ["Someday", []]]}, "Blank space": {"icon": "folder", "folders": [], "lists": [["List", ["My first task"]]]}}
     def create_space(name, color, tmpl):
         t = CU.SPACE_TEMPLATES[tmpl] or CU.SPACE_TEMPLATES["Blank space"]
@@ -153,36 +124,18 @@ def fn_root_zyb9(root):
             db = CU.createList(title, parent, sample(tasks or []))
             made.push(db)
             return db
-        def each_2([fname, lists]):
+        def each([fname, lists]):
             f = FB.createPage({"title": fname, "icon": "folder", "parent": sp.id, "body": ""})
             f.folder = True
-            def each_3([ln, tasks]):
-                return mkList(ln, f.id, tasks)
-            lists.forEach(each_3)
-        (t.folders or []).forEach(each_2)
-        def each_4([ln, tasks]):
-            return mkList(ln, sp.id, tasks)
-        (t.lists or []).forEach(each_4)
-        def map_d(d):
-            return "- [[" + d.title + "]]"
-        sp.body = "# " + sp.title + "\n\nThis space holds your folders and lists.\n\n" + made.map(map_d).join("\n") + "\n"
+            lists.forEach(lambda [ln, tasks]: mkList(ln, f.id, tasks))
+        (t.folders or []).forEach(each)
+        (t.lists or []).forEach(lambda [ln, tasks]: mkList(ln, sp.id, tasks))
+        sp.body = "# " + sp.title + "\n\nThis space holds your folders and lists.\n\n" + made.map(lambda d: "- [[" + d.title + "]]").join("\n") + "\n"
         FB.changed("page-edit", sp.id)
         return {"space": sp, "lists": made}
     CU.createSpace = create_space
-    def spaces_2():
-        def keep_p_2(p):
-            return p.space and not p.trashed
-        def compare_a(a, b):
-            return (a.pos or 0) - (b.pos or 0)
-        return Object.values(FB.pages()).filter(keep_p_2).sort(compare_a)
-    CU.spaces = spaces_2
-    def lists_in(id):
-        def map_x(x):
-            return FB.get(x)
-        def keep_p_3(p):
-            return p and p.type == "database" and p.kind == "tasks" and not p.trashed
-        return FB.descendants(id).map(map_x).filter(keep_p_3)
-    CU.listsIn = lists_in
+    CU.spaces = lambda: Object.values(FB.pages()).filter(lambda p: p.space and not p.trashed).sort(lambda a, b: (a.pos or 0) - (b.pos or 0))
+    CU.listsIn = lambda id: FB.descendants(id).map(lambda x: FB.get(x)).filter(lambda p: p and p.type == "database" and p.kind == "tasks" and not p.trashed)
     # ---------- time tracking ----------
     def S():
         return FB.settings()
@@ -204,11 +157,7 @@ def fn_root_zyb9(root):
             # no storage
             pass
     CU.setTimer = set_timer
-    def log_2():
-        def compare_a_2(a, b):
-            return b.start - a.start
-        return (S().timeLog or []).slice().sort(compare_a_2)
-    CU.log = log_2
+    CU.log = lambda: (S().timeLog or []).slice().sort(lambda a, b: b.start - a.start)
     def pushLog(e):
         l = (S().timeLog or []).slice()
         l.push(e)
@@ -218,9 +167,7 @@ def fn_root_zyb9(root):
             db = FB.get(dbId)
             if not db or not FB.propBy(db, "Tracked"):
                 return
-            def find_x(x):
-                return x.id == rowId
-            r = db.rows.find(find_x)
+            r = db.rows.find(lambda x: x.id == rowId)
             if not r:
                 return
             cur = Number(CU.cell(db, "Tracked", r)) or 0
@@ -230,9 +177,7 @@ def fn_root_zyb9(root):
             pass
     def title_of(dbId, rowId):
         db = FB.get(dbId)
-        def find_x_2(x):
-            return x.id == rowId
-        r = db and db.rows and db.rows.find(find_x_2)
+        r = db and db.rows and db.rows.find(lambda x: x.id == rowId)
         return FB.rowTitle(db, r) if r else "Deleted task"
     CU.titleOf = title_of
     def stop_2():
@@ -269,9 +214,7 @@ def fn_root_zyb9(root):
         return e
     CU.addManual = add_manual
     def delete_entry(id):
-        def keep_e(e):
-            return e.id != id
-        l = (S().timeLog or []).filter(keep_e)
+        l = (S().timeLog or []).filter(lambda e: e.id != id)
         FB.setSetting("timeLog", l)
     CU.deleteEntry = delete_entry
     def fmt_2(ms):
@@ -281,18 +224,10 @@ def fn_root_zyb9(root):
         ss = s % 60
         return (hh + ":" + String(mm).padStart(2, "0") if hh else mm) + ":" + String(ss).padStart(2, "0")
     CU.fmt = fmt_2
-    def hours_2(ms):
-        return Math.round(ms / 36000) / 100
-    CU.hours = hours_2
+    CU.hours = lambda ms: Math.round(ms / 36000) / 100
     # ---------- sprints ----------
-    def sprints_2():
-        def compare_a_3(a, b):
-            return (a.start or "").localeCompare(b.start or "")
-        return (S().sprints or []).slice().sort(compare_a_3)
-    CU.sprints = sprints_2
-    def save_sprints(l):
-        return FB.setSetting("sprints", l)
-    CU.saveSprints = save_sprints
+    CU.sprints = lambda: (S().sprints or []).slice().sort(lambda a, b: (a.start or "").localeCompare(b.start or ""))
+    CU.saveSprints = lambda l: FB.setSetting("sprints", l)
     def add_sprint(o):
         l = CU.sprints()
         n = l.length + 1
@@ -302,42 +237,30 @@ def fn_root_zyb9(root):
         sp = {"id": FB.uid("sp"), "name": o and o.name or "Sprint " + n, "start": start, "end": o and o.end or FB.iso(d), "goal": o and o.goal or ""}
         l.push(sp)
         CU.saveSprints(l)
-        def each_db_2(db):
+        def each_db(db):
             p = FB.propBy(db, "Sprint")
-            def any_x(x):
-                return x.name == sp.name
-            if p and not p.options.some(any_x):
+            if p and not p.options.some(lambda x: x.name == sp.name):
                 p.options.push({"name": sp.name, "color": "blue"})
-        CU.lists().forEach(each_db_2)
+        CU.lists().forEach(each_db)
         return sp
     CU.addSprint = add_sprint
     def active_sprint():
         t = FB.today()
         l = CU.sprints()
-        def find_s(s):
-            return s.start <= t and t <= s.end
-        return l.find(find_s) or l[l.length - 1] or None
+        return l.find(lambda s: s.start <= t and t <= s.end) or l[l.length - 1] or None
     CU.activeSprint = active_sprint
-    def sprint_tasks(name):
-        return js("CU.allTasks().filter(({ db, r }) => lc(CU.cell(db, 'Sprint', r)) === lc(name))")
-    CU.sprintTasks = sprint_tasks
+    js(r"""CU.sprintTasks = (name) => CU.allTasks().filter(({ db, r }) => lc(CU.cell(db, 'Sprint', r)) === lc(name));""")
     js(r"""CU.points = ({ db, r }) => Number(CU.cell(db, 'Points', r)) || 0;""")
     # ---------- goals ----------
-    def goals_2():
-        return S().goals or []
-    CU.goals = goals_2
-    def save_goals(l):
-        return FB.setSetting("goals", l)
-    CU.saveGoals = save_goals
+    CU.goals = lambda: S().goals or []
+    CU.saveGoals = lambda l: FB.setSetting("goals", l)
     def goal_progress(g):
         if g.kind == "tasks":
             db = FB.get(g.list)
             if not db or not db.rows:
                 return {"cur": 0, "target": 0, "pct": 0}
             total = db.rows.length
-            def keep_r(r):
-                return CU.isDone(db, r)
-            done = db.rows.filter(keep_r).length
+            done = db.rows.filter(lambda r: CU.isDone(db, r)).length
             return {"cur": done, "target": total, "pct": Math.round(done / total * 100) if total else 0}
         target = Number(g.target) or 0
         cur = Number(g.current) or 0
@@ -350,9 +273,7 @@ def fn_root_zyb9(root):
             s.dash = [{"id": FB.uid("d"), "name": "Overview", "widgets": [{"id": FB.uid("w"), "type": "count", "title": "Open tasks", "filter": "open"}, {"id": FB.uid("w"), "type": "count", "title": "Overdue", "filter": "overdue"}, {"id": FB.uid("w"), "type": "count", "title": "Due this week", "filter": "week"}, {"id": FB.uid("w"), "type": "count", "title": "Done", "filter": "done"}, {"id": FB.uid("w"), "type": "bar", "title": "Tasks by status", "by": "Status", "wide": True}, {"id": FB.uid("w"), "type": "donut", "title": "By priority", "by": "Priority"}, {"id": FB.uid("w"), "type": "list", "title": "Overdue tasks", "filter": "overdue", "wide": True}, {"id": FB.uid("w"), "type": "bar", "title": "Open tasks per person", "by": "Assignee", "filter": "open"}, {"id": FB.uid("w"), "type": "time", "title": "Time tracked this week", "wide": True}]}]
         return s.dash
     CU.dashboards = dashboards_2
-    def save_dash(l):
-        return FB.setSetting("dash", l)
-    CU.saveDash = save_dash
+    CU.saveDash = lambda l: FB.setSetting("dash", l)
     # the first run: bring older task lists up to date
     def subscribe_fn_k(k):
         if k == "restore":
@@ -369,4 +290,4 @@ def fn_root_zyb9(root):
             # later
             pass
     setTimeout(later_2, 0)
-fn_root_zyb9(window if typeof(window) != "undefined" else globalThis)
+fn_root_jmhl(window if typeof(window) != "undefined" else globalThis)

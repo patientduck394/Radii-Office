@@ -3,15 +3,9 @@
   'use strict';
   let INLINE, NAMES, FORWARD, PSL_SET, PSL_FWD, PSL_BACK, ZW, DIVIDERS, FENCES, FENCE_BACK, DIV_BACK, QUOTE_MARKS, SKIP, GUIDE, NOTES;
   INLINE = [["b", "**", "**", /\*\*([^*<>\n]+)\*\*/g], ["ring", "!!:O#", "#", /!!:O#([^#<>\n]+)#(?![_~=.])/g], ["lap", "!!:C#", "#", /!!:C#([^#<>\n]+)#(?![_~=.])/g], ["reef", "!!:B#", "#", /!!:B#([^#<>\n]+)#(?![_~=.])/g], ["buoy", "#O#", "#", /(?<![#:!\w])#O#([^#<>\n]+)#(?![_~=.])/g], ["foam", "#C#", "#", /(?<![#:!\w])#C#([^#<>\n]+)#(?![_~=.])/g], ["deep", "#B#", "#", /(?<![#:!\w])#B#([^#<>\n]+)#(?![_~=.])/g], ["sun", "++O~", "++", /\+\+O~([^+<>\n]+)\+\+/g], ["lagoon", "++C~", "++", /\+\+C~([^+<>\n]+)\+\+/g], ["tile", "++B~", "++", /\+\+B~([^+<>\n]+)\+\+/g], ["drop", "~WD~", "~WD~", /~WD~([^~<>\n]+)~WD~/g], ["halo", "#C.halo(", ")", /#C\.halo\(([^()<>\n]+)\)/g], ["sunhalo", "#O.halo(", ")", /#O\.halo\(([^()<>\n]+)\)/g], ["mark", "#C.marker(", ")", /#C\.marker\(([^()<>\n]+)\)/g], ["flag", "#O.marker(", ")", /#O\.marker\(([^()<>\n]+)\)/g], ["ink", "#B(", ")", /(?<![.\w])#B\(([^()<>\n]+)\)/g], ["fire", "#O(", ")", /(?<![.\w])#O\(([^()<>\n]+)\)/g], ["bubble", "++C!", "++", /\+\+C!([^+<>\n]+)\+\+/g], ["pennant", "++O?", "++", /\+\+O\?([^+<>\n]+)\+\+/g], ["sign", "++B%", "++", /\+\+B%([^+<>\n]+)\+\+/g], ["hoop", "++O:", "++", /\+\+O:([^+<>\n]+)\+\+/g], ["beam", "++B^", "++", /\+\+B\^([^+<>\n]+)\+\+/g], ["mist", "++C+", "++", /\+\+C\+([^+<>\n]+)\+\+/g], ["pearl", "=C=", "=C=", /(?<![=\w])=C=([^=<>\n]+)=C=/g], ["badge", ";;O;", ";;", /;;O;([^;<>\n]+);;/g], ["pass", "!!B!", "!!", /!!B!([^!<>\n]+)!!/g], ["say", "^^C^", "^^", /\^\^C\^([^^<>\n]+)\^\^/g], ["capsule", "%C%", "%", /(?<![%\w#])%C%([^%<>\n]+)%(?![\w])/g], ["banner", "#%O%", "%", /#%O%([^%<>\n]+)%(?![\w])/g], ["tab", "#^B^", "^", /#\^B\^([^^<>\n]+)\^/g], ["splash", "#+C+", "+", /#\+C\+([^+<>\n]+)\+/g], ["split", "#:O:", ":", /#:O:([^:<>\n]+):/g], ["lens", "#;C;", ";", /#;C;([^;<>\n]+);/g], ["dots", "!!;C#", "#", /!!;C#([^#<>\n]+)#(?![_~=.])/g], ["cone", "!!~O#", "#", /!!~O#([^#<>\n]+)#(?![_~=.])/g], ["frost", "!!%C#", "#", /!!%C#([^#<>\n]+)#(?![_~=.])/g], ["neon", "!!+B#", "#", /!!\+B#([^#<>\n]+)#(?![_~=.])/g], ["shimmer", "!!/C#", "#", /!!\/C#([^#<>\n]+)#(?![_~=.])/g], ["under", "#C#", "#_", /(?<![#:!\w])#C#([^#<>\n]+)#_/g], ["strike", "#O#", "#~", /(?<![#:!\w])#O#([^#<>\n]+)#~/g], ["frame", "#B#", "#=", /(?<![#:!\w])#B#([^#<>\n]+)#=/g], ["cover", "*sp(", ")", /\*sp\(([^()<>\n]+)\)/g], ["i", "*", "*", /(?<![*\w])\*([^*\s<>][^*<>\n]*?)\*(?![*\w(])/g]];
-  function map_r(r) {
-    return r[0];
-  }
-  NAMES = INLINE.map(map_r).concat(["blank", "box", "link", "pic"]);
+  NAMES = INLINE.map((r) => r[0]).concat(["blank", "box", "link", "pic"]);
   FORWARD = RegExp((("<(" + NAMES.join("|")) + ")\\s([^<>\\n]+)>(?=(<)?)"), "g");
-  function map_f(f) {
-    return f[0];
-  }
-  PSL_SET = new Set((window.PSL_DATA ? window.PSL_DATA.fams.map(map_f) : []));
+  PSL_SET = new Set((window.PSL_DATA ? window.PSL_DATA.fams.map((f) => f[0]) : []));
   PSL_FWD = /<([a-z][a-z0-9]*)-([1-5])\s([^<>\n]+)>(?=(<)?)/g;
   PSL_BACK = /@([a-z][a-z0-9]*)-([1-5])@([^@\n]+)@/g;
   ZW = "​";
@@ -42,13 +36,7 @@
     return String(text).split("\n").map(map_l).join("\n");
   }
   function fenceStyle(map) {
-    function fn_l(l) {
-      function replace_all(all, head, st, rest) {
-        return (((head + "{") + ((map[st.trim()] || st))) + rest) + "}";
-      }
-      return l.replace(/^(\s*```[\w+#.-]*)\{([^}|]*)((?:\|[^}]*)?)\}/, replace_all);
-    }
-    return fn_l;
+    return (l) => l.replace(/^(\s*```[\w+#.-]*)\{([^}|]*)((?:\|[^}]*)?)\}/, (all, head, st, rest) => ((((head + "{") + ((map[st.trim()] || st))) + rest) + "}"));
   }
   function outside(line, fn) {
     let out, last;
@@ -66,7 +54,7 @@
     let prev;
     do {
       prev = s;
-      function replace_all_2(all, name, body, next) {
+      function replace_all(all, name, body, next) {
         let r;
         if (name === "link") {
           const m = /^(\S+)\s+(.+)$/.exec(body);
@@ -84,18 +72,12 @@
           const m = /^(\d+)(?:\|(.*))?$/.exec(body);
           return m ? ((("[##" + m[1]) + ((m[2] ? ("|" + m[2]) : ""))) + "]") : all;
         }
-        function find_x(x) {
-          return x[0] === name;
-        }
-        r = INLINE.find(find_x);
+        r = INLINE.find((x) => (x[0] === name));
         return ((r[1] + body) + r[2]) + ((next ? ZW : ""));
       }
-      s = s.replace(FORWARD, replace_all_2);
+      s = s.replace(FORWARD, replace_all);
       if (PSL_SET.size) {
-        function replace_all_3(all, id, n, body, next) {
-          return PSL_SET.has(id) ? ((((((("@" + id) + "-") + n) + "@") + body) + "@") + ((next ? ZW : ""))) : all;
-        }
-        s = s.replace(PSL_FWD, replace_all_3);
+        s = s.replace(PSL_FWD, (all, id, n, body, next) => (PSL_SET.has(id) ? ((((((("@" + id) + "-") + n) + "@") + body) + "@") + ((next ? ZW : ""))) : all));
       }
     } while (s !== prev);
     return s;
@@ -119,10 +101,7 @@
       return ((m[1] + ((m[2] || "-"))) + " ") + m[3];
     }
     if (m = /^(\s*)\/~\s+(.*)$/.exec(l)) {
-      function map_x(x) {
-        return x.trim();
-      }
-      p = m[2].split("|").map(map_x);
+      p = m[2].split("|").map((x) => x.trim());
       p[0] = DIVIDERS[p[0]] || p[0];
       return ((m[1] + "::divider{") + p.join("|")) + "}";
     }
@@ -134,54 +113,27 @@
     }
     if (m = /^(\s*)\[=\s(.*)\s=\]\s*$/.exec(l)) {
       cells = m[2].split("|");
-      function map_c(c) {
-        return c.trim();
-      }
-      function map_2() {
-        return " --- |";
-      }
-      return (((((m[1] + "| ") + cells.map(map_c).join(" | ")) + " |\n") + m[1]) + "|") + cells.map(map_2).join("");
+      return (((((m[1] + "| ") + cells.map((c) => c.trim()).join(" | ")) + " |\n") + m[1]) + "|") + cells.map(() => " --- |").join("");
     }
     if (m = /^(\s*)\[\s(.*\|.*)\s\]\s*$/.exec(l)) {
-      function map_c_2(c) {
-        return c.trim();
-      }
-      return ((m[1] + "| ") + m[2].split("|").map(map_c_2).join(" | ")) + " |";
+      return ((m[1] + "| ") + m[2].split("|").map((c) => c.trim()).join(" | ")) + " |";
     }
     return l;
   }
   function toKD(text) {
-    function lines_fn_l(l) {
-      return outside(blockToKD(l), inlineToKD);
-    }
-    return lines(text, lines_fn_l, fenceStyle(FENCES));
+    return lines(text, (l) => outside(blockToKD(l), inlineToKD), fenceStyle(FENCES));
   }
   function inlineToPK(s) {
     function each_r(r) {
-      function replace_all_4(all, body) {
-        return ((("<" + r[0]) + " ") + body) + ">";
-      }
-      s = s.replace(r[3], replace_all_4);
+      s = s.replace(r[3], (all, body) => (((("<" + r[0]) + " ") + body) + ">"));
     }
     INLINE.forEach(each_r);
     if (PSL_SET.size) {
-      function replace_all_5(all, id, n, body) {
-        return PSL_SET.has(id) ? (((((("<" + id) + "-") + n) + " ") + body) + ">") : all;
-      }
-      s = s.replace(PSL_BACK, replace_all_5);
+      s = s.replace(PSL_BACK, (all, id, n, body) => (PSL_SET.has(id) ? (((((("<" + id) + "-") + n) + " ") + body) + ">") : all));
     }
-    function replace_a(a, w, u) {
-      return ((("<link " + u) + " ") + w) + ">";
-    }
-    s = s.replace(/(?<!!)\[([^\]<>\n]+)\]\((https?:\/\/[^)\s]+)\)/g, replace_a);
+    s = s.replace(/(?<!!)\[([^\]<>\n]+)\]\((https?:\/\/[^)\s]+)\)/g, (a, w, u) => (((("<link " + u) + " ") + w) + ">"));
     s = s.replace(/\u200b(?=<)/g, "");
-    function replace_a_2(a, n, ans) {
-      return (("<blank " + n) + ((ans ? ("|" + ans) : ""))) + ">";
-    }
-    function replace_a_3(a, n, ans) {
-      return (("<box " + n) + ((ans ? ("|" + ans) : ""))) + ">";
-    }
-    return s.replace(/\[__(\d+)(?:\|([^\]<>\n]*))?\]/g, replace_a_2).replace(/\[##(\d+)(?:\|([^\]<>\n]*))?\]/g, replace_a_3);
+    return s.replace(/\[__(\d+)(?:\|([^\]<>\n]*))?\]/g, (a, n, ans) => ((("<blank " + n) + ((ans ? ("|" + ans) : ""))) + ">")).replace(/\[##(\d+)(?:\|([^\]<>\n]*))?\]/g, (a, n, ans) => ((("<box " + n) + ((ans ? ("|" + ans) : ""))) + ">"));
   }
   function blockToPK(l) {
     let m;
@@ -204,10 +156,7 @@
       return (((m[1] + "(") + (((m[2] === "-") ? "" : m[2]))) + ") ") + m[3];
     }
     if (((m = /^(\s*)::divider\{([^}|]*)((?:\|[^}|]*){0,2})\}\s*$/.exec(l)) && DIV_BACK[m[2].trim()])) {
-      function map_x_2(x) {
-        return " | " + x.trim();
-      }
-      return ((m[1] + "/~ ") + DIV_BACK[m[2].trim()]) + m[3].split("|").slice(1).map(map_x_2).join("");
+      return ((m[1] + "/~ ") + DIV_BACK[m[2].trim()]) + m[3].split("|").slice(1).map((x) => (" | " + x.trim())).join("");
     }
     if ((m = /^(\s*)::blank\{([^}]*)\}\s*$/.exec(l))) {
       return ((m[1] + "(_ ") + m[2]) + " _)";
@@ -231,10 +180,7 @@
       }
       row = (!fence) && /^(\s*)\|(.*)\|\s*$/.exec(l);
       if (row && (!/^\s*\|[\s:|-]+\|\s*$/.test(l))) {
-        function map_c_3(c) {
-          return c.trim();
-        }
-        cells = row[2].split("|").map(map_c_3);
+        cells = row[2].split("|").map((c) => c.trim());
         next = L[(i + 1)];
         if ((next && /^\s*\|[\s:|-]+\|\s*$/.test(next)) && /---/.test(next)) {
           out.push((((row[1] + "[= ") + cells.join(" | ")) + " =]"));
@@ -249,29 +195,17 @@
     return out.join("\n");
   }
   function toPK(text) {
-    function lines_fn_l_2(l) {
-      return inlineToPK0(blockToPK(l));
-    }
-    return lines(tablesToPK(text), lines_fn_l_2, fenceStyle(FENCE_BACK));
+    return lines(tablesToPK(text), (l) => inlineToPK0(blockToPK(l)), fenceStyle(FENCE_BACK));
   }
   function inlineToPK0(l) {
     return outside(l, inlineToPK);
   }
   GUIDE = [["Headings", [["/ A big title", ""], ["// A section", ""], ["/// A small heading", ""]]], ["Quotes and callouts", [["<< A quiet quote", ""], ["<! Heads up, a callout", ""], ["<? A question to think about", ""], ["<: A note in blue", ""], ["<> A pulled quote", ""]]], ["More notes", [["<* A marker note, highlighted", ""], ["<+ A tip", ""], ["<- A stop note", ""], ["<= A lane box", ""], ["<~ A whisper", ""], ["<$ A sticky note", ""], ["<# A console note", ""], ["<^ A ribbon note", ""], ["<@ A speech bubble", ""], ["<& A tile card", ""]]], ["Lists", [["() First lane", ""], ["() Second lane", ""], ["(+) A plus item", ""]]], ["Bold, italic and drops", [["Some <b bold> and <i italic> and a <drop water drop>", ""]]], ["Chips", [["<ring orange ring> <lap cyan ring> <reef blue ring>", ""], ["<buoy buoy> <foam foam> <deep deep>", ""], ["<sun sun> <lagoon lagoon> <tile tile>", ""]]], ["More chips: signs and flags", [["<bubble bubble> <pennant pennant> <sign sign> <banner banner> <tab tab> <pass pass>", ""]]], ["More chips: water and light", [["<pearl pearl> <hoop hoop> <beam beam> <mist mist> <lens lens> <splash splash> <say say>", ""]]], ["More chips: badges and frames", [["<badge badge> <capsule capsule> <split split> <dots dots> <cone cone> <frost frost> <neon neon> <shimmer shimmer>", ""]]], ["Underline, strike and frame", [["<under underlined> <strike struck> <frame framed>", ""]]], ["Marks and inks", [["<halo halo> <sunhalo sunhalo> <mark marker> <flag flag> <ink ink> <fire fire>", ""]]], ["Every Poolside style (find them with Styles)", [["<plripple-2 Pool Ripples> <plclear-3 Clear> <pvdotlead-5 Dot Leader>", ""]]], ["Blanks to write in", [["Water is <blank 8|wet> and a box is <box 6>", ""], ["(_ box|2|Write here _)", ""]]], ["Dividers", [["/~ rope | Lane one | blue", ""], ["/~ ring | Lane two | orange", ""], ["/~ glass | Lane three | cyan", ""], ["/~ ripple | Ripple | blue", ""], ["/~ dots | Dots | cyan", ""], ["/~ dash | Dash | orange", ""], ["/~ zigzag | Zigzag | blue", ""], ["/~ glow | Glow | cyan", ""], ["/~ ruler | Ruler | blue", ""], ["/~ stitch | Stitch | orange", ""], ["/~ bubbles | Bubbles | cyan", ""], ["/~ scallop | Scallop | blue", ""], ["/~ beacon | Beacon | orange", ""], ["/~ arrows | Arrows | blue", ""], ["/~ fade | Fade | cyan", ""], ["/~ crest | Crest | orange", ""], ["/~ ticket | Ticket | blue", ""]]], ["Code styles", [["```js{deep|Deep}\nlet a = 1;\n```", ""], ["```js{foam|Foam}\nlet a = 1;\n```", ""], ["```js{buoy|Buoy}\nlet a = 1;\n```", ""], ["```js{lane|Lane}\nls -la\n```", ""], ["```js{tile|Tile}\nlet a = 1;\n```", ""], ["```js{night|Night}\nlet a = 1;\n```", ""], ["```js{glow|Glow}\nlet a = 1;\n```", ""], ["```js{drop|Drop}\nlet a = 1;\n```", ""]]], ["Covers, links and pictures", [["A <cover pool cover> hides a secret until you click it", ""], ["Visit <link https://radii-office.com the Radii Office site>", ""], ["<pic https://radii-office.com/logo.png the logo>", ""]]], ["Tables", [["[= Lane | Swimmer | Time =]\n[ 1 | Ada | 52.3 ]\n[ 2 | Bo | 53.0 ]", ""]]]];
   function ESC(t) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c];
-    }
-    return String(t).replace(/[&<>]/g, replace_c);
+    return String(t).replace(/[&<>]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
   }
   function guide(render) {
-    function map_g(g) {
-      function map_r_2(r) {
-        return ((("<div class=\"pk-row\"><code>" + ESC(r[0])) + "</code><div class=\"pk-draw keydown-doc\">") + render(toKD(r[0]))) + "</div></div>";
-      }
-      return (("<h4>" + g[0]) + "</h4>") + g[1].map(map_r_2).join("");
-    }
-    return ("<div class=\"pk-guide\"><p class=\"pk-lead\">Poolside Keydown has its own marks. Anything it has no mark for (tables, equations, code fences) is written the Keydown way inside it.</p>" + GUIDE.map(map_g).join("")) + "</div>";
+    return ("<div class=\"pk-guide\"><p class=\"pk-lead\">Poolside Keydown has its own marks. Anything it has no mark for (tables, equations, code fences) is written the Keydown way inside it.</p>" + GUIDE.map((g) => ((("<h4>" + g[0]) + "</h4>") + g[1].map((r) => (((("<div class=\"pk-row\"><code>" + ESC(r[0])) + "</code><div class=\"pk-draw keydown-doc\">") + render(toKD(r[0]))) + "</div></div>")).join(""))).join("")) + "</div>";
   }
   NOTES = [["Quiet quote", "<<"], ["Alert", "<!"], ["Question", "<?"], ["Blue note", "<:"], ["Pulled quote", "<>"], ["Marker note", "<*"], ["Tip", "<+"], ["Stop note", "<-"], ["Lane box", "<="], ["Whisper", "<~"], ["Sticky note", "<$"], ["Console note", "<#"], ["Ribbon note", "<^"], ["Speech bubble", "<@"], ["Tile card", "<&"]];
   window.PK = {PSL_SET: PSL_SET, toKD: toKD, toPK: toPK, guide: guide, NAMES: NAMES, DIVIDERS: DIVIDERS, FENCES: FENCES, NOTES: NOTES, QUOTE_MARKS: QUOTE_MARKS};

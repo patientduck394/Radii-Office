@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Palette: a design studio in the browser. Pages of text, shapes and pictures that you place, resize, rotate and style, with templates, gradients, layers and downloads.
 # Data model: doc = { name, pages: [{ id, w, h, bg, els: [ {id, type: 'text'|'shape'|'image', x, y, w, h, rot, opacity, ...} ] }], cur }. Pictures live in IMG (id -> data URL) so history stays small.
 def fn_id(id):

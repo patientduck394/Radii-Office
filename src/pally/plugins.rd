@@ -1,6 +1,5 @@
-# radix: js
 # Pally plugins: the Pally side of Radii Plugins (../radii-plugins.js). Plugins get api.pally to read and change the design, plus the shared api.command / api.on / api.storage. Uncopyright.
-def fn_9xpl():
+def fn_88p9():
     use strict
     P = window.Palette
     PL = window.PL
@@ -412,4 +411,4 @@ def lorem():
     def open_2():
         R.openManager("pally")
     window.PallyPlugins = {"open": open_2}
-fn_9xpl()
+fn_88p9()

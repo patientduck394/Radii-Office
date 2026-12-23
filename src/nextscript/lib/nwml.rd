@@ -1,4 +1,3 @@
-# radix: js
 # NWML: the page language of Nextweb. It looks like YAML but needs less: no dashes in front of components, the same key can repeat,
 # "if" and "for" are real blocks, and a bare word on a line is a switch that turns something on. Example:
 #
@@ -16,7 +15,7 @@
 #
 # NWML.parse(text) gives the same page object the renderer has always drawn (title, state, body, ...).
 # NWML.tree(text) is the shared line reader that NWSS (styles) uses as well. Uncopyright.
-def fn_root_jnnj(root):
+def fn_root_1qcj(root):
     use strict
     def Err(msg, line):
         e = Error(msg)
@@ -409,4 +408,4 @@ def fn_root_jnnj(root):
         nodes.forEach(each_n_2)
         return page
     root.NWML = {"parse": parse, "tree": tree, "comps": COMP, "blockText": blockText, "norm": norm, "scalar": scalar}
-fn_root_jnnj(window if typeof(window) != "undefined" else globalThis)
+fn_root_1qcj(window if typeof(window) != "undefined" else globalThis)

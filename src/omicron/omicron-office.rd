@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Omicron's Sway layout! A teal ribbon (Home, Insert, Design, View, Help),
 # a File screen with a ZIP export (index.html + Style.css), Bitbook note
@@ -6,7 +5,7 @@
 # Omicron Classic one click away in Settings!
 # Loaded after app.js and office-shell.js!
 # =====================================================================
-def fn_qc4m():
+def fn_pz5u():
     use strict
     if not window.OfficeShell or typeof(elementsList) == "undefined":
         return
@@ -680,7 +679,7 @@ def fn_qc4m():
                     c = 0xEDB88320 ^ c >>> 1 if c & 1 else c >>> 1
                 crcT[n] = c >>> 0
         let c = 0xFFFFFFFF
-        cfor let i = 0; i < b.length; i += 1:
+        for i in range(b.length):
             c = crcT[(c ^ b[i]) & 0xFF] ^ c >>> 8
         return (c ^ 0xFFFFFFFF) >>> 0
     # Stored (uncompressed) ZIP: [{ name, data }] -> Uint8Array!
@@ -2008,13 +2007,13 @@ def fn_qc4m():
         setPane(True)
     soonHandles()
     window.OmicronSway = {"prefs": prefs, "addBlock": addBlock, "importBitbook": importBitbook, "exportZip": exportZip, "buildZip": buildZip, "pageHTML": pageHTML, "parseKn": parseKn, "skill": skill, "tag": tag, "wrap": wrap, "focusBlock": focusBlock, "docTitle": docTitle, "setTitle": setTitle, "setAccent": setAccent}
-fn_qc4m()
+fn_pz5u()
 # Programs pasted/imported/co-edited into cards come alive too!
-def fn_qc4m_2():
+def fn_pz5u_2():
     page = document.getElementById("wysiwyg-page")
     if not page or not window.BitLang or not window.MutationObserver:
         return
     def fn_9():
         BitLang.hydrate(page)
     MutationObserver(fn_9).observe(page, {"childList": True, "subtree": True})
-fn_qc4m_2()
+fn_pz5u_2()

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # ========================================================
 # ZONERIDER: THE NOVA LAYOUT
 # Its own dock, bar, capsule, flyout panels, palette and status pill, drawn on top of the same editor.

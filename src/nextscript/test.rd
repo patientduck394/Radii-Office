@@ -1,4 +1,3 @@
-# radix: js
 # run: node test.js
 globalThis.window = globalThis
 fs = require("fs")

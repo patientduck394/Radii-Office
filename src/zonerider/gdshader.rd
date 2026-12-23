@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Godot shaders (.gdshader) in Zonerider!
 # shader_type spatial;      an object's material: vertex() moves vertices, fragment() sets ALBEDO, ALPHA,
@@ -54,9 +53,7 @@ export def parseGd(src):
             out.type = m[1]
             continue
         if (m := regex(r"^render_mode\s+([\s\S]+);$", "").exec(piece)):
-            def map_x(x):
-                return x.trim()
-            out.modes = m[1].split(",").map(map_x).filter(Boolean)
+            out.modes = m[1].split(",").map(lambda x: x.trim()).filter(Boolean)
             continue
         if regex(r"^group_uniforms\b", "").test(piece) or regex(r"^#", "").test(piece):
             continue
@@ -127,30 +124,24 @@ export def uniformValue(u, saved):
 # ---------- the GLSL pieces ----------
 COMMON = ["#ifndef PI", "#define PI 3.141592653589793", "#endif", "#ifndef TAU", "#define TAU 6.283185307179586", "#endif", "#ifndef E", "#define E 2.718281828459045", "#endif", "#define TIME zrTime", "#define VIEW_MATRIX viewMatrix", "#define INV_VIEW_MATRIX inverse(viewMatrix)", "#define CAMERA_POSITION_WORLD cameraPosition", "uniform float zrTime;", "uniform vec2 zrRes;"].join("\n")
 def decls(p, skip):
-    def keep_u(u):
-        return not (skip and skip(u))
-    def map_u(u):
-        return "uniform " + u.type + " " + u.g + ";"
-    return p.uniforms.filter(keep_u).map(map_u).join("\n")
+    return p.uniforms.filter(lambda u: not (skip and skip(u))).map(lambda u: "uniform " + u.type + " " + u.g + ";").join("\n")
 # Godot names can clash with names three.js already uses (roughness, color, rand...): every uniform becomes gdu_<name>
 # and every helper function gdf_<name> in the translated code (a screen texture simply becomes the picture, tDiffuse)
 def prepare(p):
     q = Object.assign({}, p)
     ren = []
-    def map_u_2(u):
+    def map_u(u):
         g = "tDiffuse" if u.screen else "gdu_" + u.name
         ren.push([u.name, g, False])
         return Object.assign({}, u, {"g": g})
-    q.uniforms = p.uniforms.map(map_u_2)
+    q.uniforms = p.uniforms.map(map_u)
     def each_f(f):
         m = regex(r"^\w+\s+(\w+)\s*\(", "").exec(f)
         if m:
             ren.push([m[1], "gdf_" + m[1], True])
     p.funcs.forEach(each_f)
     def fix(t):
-        def reduce_acc(acc, [from_, to, fn]):
-            return acc.replace(RegExp("(?<![.\\w])" + from_ + ("(?=\\s*\\()" if fn else "\\b"), "g"), to)
-        return ren.reduce(reduce_acc, t)
+        return ren.reduce(lambda acc, [from_, to, fn]: acc.replace(RegExp("(?<![.\\w])" + from_ + ("(?=\\s*\\()" if fn else "\\b"), "g"), to), t)
     q.vertex = fix(p.vertex)
     q.fragment = fix(p.fragment)
     q.funcs = p.funcs.map(fix)
@@ -181,12 +172,8 @@ export def applySpatial(mat, src, values):
             sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + top).replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + fragOpen + "\n  float ROUGHNESS = roughnessFactor; float METALLIC = metalnessFactor; vec3 NORMAL = normal;\n" + p.fragment + "\n  diffuseColor = vec4(ALBEDO, ALPHA); roughnessFactor = clamp(ROUGHNESS, 0.04, 1.0); metalnessFactor = clamp(METALLIC, 0.0, 1.0);" + "\n  normal = normalize(NORMAL); totalEmissiveRadiance += EMISSION;\n}")
         LIVE.set(mat, uniforms)
     mat.onBeforeCompile = on_before_compile
-    def map_u_3(u):
-        return u.type + u.name
-    key = hash(JSON.stringify([p.modes, p.uniforms.map(map_u_3), p.globals, p.funcs, p.vertex, p.fragment]))
-    def custom_program_cache_key():
-        return "gd" + key
-    mat.customProgramCacheKey = custom_program_cache_key
+    key = hash(JSON.stringify([p.modes, p.uniforms.map(lambda u: u.type + u.name), p.globals, p.funcs, p.vertex, p.fragment]))
+    mat.customProgramCacheKey = lambda: "gd" + key
     LIVE.set(mat, uniforms)
     mat.needsUpdate = True
     return uniforms
@@ -199,16 +186,13 @@ export def screenMaterial(src, values):
             uniforms[u.g] = {"value": uniformValue(u, values and values[u.name])}
     p.uniforms.forEach(each_u_2)
     screenNames = ""
-    def decls_fn_u(u):
-        return u.screen
-    frag = ["uniform sampler2D tDiffuse;", COMMON, "varying vec2 vUv;", "#define SCREEN_UV vUv", "#define SCREEN_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE tDiffuse", "#define SCREEN_TEXTURE tDiffuse", screenNames, decls(p, decls_fn_u), p.globals.join("\n"), p.funcs.join("\n"), "void main() {", "  vec2 UV = vUv; vec4 FRAGCOORD = gl_FragCoord; vec4 COLOR = texture(tDiffuse, vUv);", "  {", p.fragment, "  }", "  gl_FragColor = COLOR;", "}"].join("\n")
+    frag = ["uniform sampler2D tDiffuse;", COMMON, "varying vec2 vUv;", "#define SCREEN_UV vUv", "#define SCREEN_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE tDiffuse", "#define SCREEN_TEXTURE tDiffuse", screenNames, decls(p, lambda u: u.screen), p.globals.join("\n"), p.funcs.join("\n"), "void main() {", "  vec2 UV = vUv; vec4 FRAGCOORD = gl_FragCoord; vec4 COLOR = texture(tDiffuse, vUv);", "  {", p.fragment, "  }", "  gl_FragColor = COLOR;", "}"].join("\n")
     m = new THREE.ShaderMaterial({"uniforms": uniforms, "name": "gdshader-screen", "vertexShader": "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", "fragmentShader": frag, "depthTest": False, "depthWrite": False})
     LIVE.set(m, uniforms)
     return m
 # a uniform's GPU name (for live updates from the panel)
-def fn_u(u):
+export def gpuName(u):
     return "tDiffuse" if u.screen else "gdu_" + u.name
-export const gpuName = fn_u
 def hash(s):
     h = 2166136261
     for i in range(s.length):

@@ -1,4 +1,3 @@
-# radix: js
 # Nova icons: the icons of Writeout's Nova layout. Each icon comes from one of three open-source sets, in this order of preference:
 # 1. Vadivam (https://github.com/praveenjuge/vadivam), MIT License, Copyright (c) Praveen Juge
 # 2. Gravity UI Icons (https://github.com/gravity-ui/icons), MIT License, Copyright (c) 2022 YANDEX LLC

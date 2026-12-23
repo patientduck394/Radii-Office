@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Radii Lab (Unlicense / CC0): create, train and use your own small AI in the browser. Training runs in lab-worker.js. Models live in IndexedDB.
 def $(id):
     return document.getElementById(id)
@@ -12,22 +12,14 @@ sents = []
 mode = "write"
 genId = 0
 def esc(s):
-    def replace_c(c):
-        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-    return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
+    return String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
 # ---------- storage ----------
 def DB():
     def fn_ok(ok, no):
         r = indexedDB.open("radii-lab", 1)
-        def onupgradeneeded_2():
-            return r.result.createObjectStore("models", {"keyPath": "id"})
-        r.onupgradeneeded = onupgradeneeded_2
-        def onsuccess_2():
-            return ok(r.result)
-        r.onsuccess = onsuccess_2
-        def onerror_2():
-            return no(r.error)
-        r.onerror = onerror_2
+        r.onupgradeneeded = lambda: r.result.createObjectStore("models", {"keyPath": "id"})
+        r.onsuccess = lambda: ok(r.result)
+        r.onerror = lambda: no(r.error)
     return Promise(fn_ok)
 async def tx(mode_, fn):
     db = await DB()
@@ -35,36 +27,26 @@ async def tx(mode_, fn):
         t = db.transaction("models", mode_)
         s = t.objectStore("models")
         r = fn(s)
-        def oncomplete_2():
-            return ok(r and r.result)
-        t.oncomplete = oncomplete_2
-        def onerror_3():
-            return no(t.error)
-        t.onerror = onerror_3
+        t.oncomplete = lambda: ok(r and r.result)
+        t.onerror = lambda: no(t.error)
     return Promise(fn_ok_2)
 def all():
-    def tx_fn_s(s):
-        return s.getAll()
-    return tx("readonly", tx_fn_s)
+    return tx("readonly", lambda s: s.getAll())
 def put(m):
-    def tx_fn_s_2(s):
-        return s.put(m)
-    return tx("readwrite", tx_fn_s_2)
+    return tx("readwrite", lambda s: s.put(m))
 def rem(id):
-    def tx_fn_s_3(s):
-        return s.delete(id)
-    return tx("readwrite", tx_fn_s_3)
+    return tx("readwrite", lambda s: s.delete(id))
 # ---------- text ----------
 def tokensOf(t):
     return String(t).toLowerCase().match(regex(r"[a-z0-9À-ɏ]+(?:['’\-][a-z0-9À-ɏ]+)*", "g")) or []
 def sentencesOf(text):
     out = []
     def each_p(p):
-        def each_s(s):
+        def each_s_2(s):
             s = s.trim().replace(regex(r"\s+", "g"), " ")
             if s.split(" ").length >= 4 and s.length < 400:
                 out.push(s)
-        return p.split(regex(r"(?<=[.!?])\s+", "")).forEach(each_s)
+        return p.split(regex(r"(?<=[.!?])\s+", "")).forEach(each_s_2)
     String(text).replace(regex(r"\r", "g"), "").split(regex(r"\n+", "")).forEach(each_p)
     return out.slice(0, 4000)
 def clean(t):
@@ -79,11 +61,11 @@ def startWorker():
         return worker
     worker = Worker("lab-worker.js?v=20261219p")
     worker.onmessage = onMsg
-    def onerror_4(e):
+    def onerror_2(e):
         $("err").textContent = "The worker stopped: " + (e.message or "unknown")
         busy = False
         ui()
-    worker.onerror = onerror_4
+    worker.onerror = onerror_2
     return worker
 pending = {}
 def onMsg(ev):
@@ -168,9 +150,7 @@ def train(more):
 def idfRank(q):
     if not current or not current.sents:
         return []
-    def keep_w(w):
-        return w.length > 2
-    qt = tokensOf(q).filter(keep_w)
+    qt = tokensOf(q).filter(lambda w: w.length > 2)
     if not qt.length:
         return []
     df = {}
@@ -186,18 +166,12 @@ def idfRank(q):
         sc = 0
         hit = 0
         def each_w_2(w):
-            def any_x(x):
-                return x.startsWith(w.slice(0, 5)) and w.length > 4
-            if st.has(w) or [*st].some(any_x):
+            if st.has(w) or list(st).some(lambda x: x.startsWith(w.slice(0, 5)) and w.length > 4):
                 sc += Math.log(1 + n / (1 + (df[w] or 0)))
                 hit += 1
         qt.forEach(each_w_2)
         return {"i": i, "sc": sc / Math.sqrt(Math.max(5, st.size)) * (0.6 + 0.4 * hit / qt.length), "hit": hit}
-    def keep_r(r):
-        return r.hit
-    def compare_a(a, b):
-        return b.sc - a.sc
-    return sets.map(map_st).filter(keep_r).sort(compare_a)
+    return sets.map(map_st).filter(lambda r: r.hit).sort(lambda a, b: b.sc - a.sc)
 def gen(prompt, n, temp):
     def fn_ok_3(ok):
         id = (++genId)
@@ -215,9 +189,7 @@ async def go():
     if mode == "ask":
         r = idfRank(p)
         if r.length and r[0].hit >= 1:
-            def map_x(x):
-                return esc(current.sents[x.i])
-            top = r.slice(0, 2).map(map_x)
+            top = r.slice(0, 2).map(lambda x: esc(current.sents[x.i]))
             $("out").innerHTML = "<span class=\"q\">From what you taught it:</span>\n<em>" + top.join("\n\n") + "</em>"
         else:
             const g = await gen(p.replace(regex(r"\?+$", ""), ""), Math.min(n, 30), t)
@@ -229,12 +201,8 @@ async def go():
 # ---------- the model list and the page ----------
 async def refreshList():
     ms = await all() or []
-    def compare_a_2(a, b):
-        return b.updated - a.updated
-    ms.sort(compare_a_2)
-    def map_m(m):
-        return "<option value=\"" + m.id + "\">" + esc(m.name) + "</option>"
-    $("models").innerHTML = "<option value=\"\">New model</option>" + ms.map(map_m).join("")
+    ms.sort(lambda a, b: b.updated - a.updated)
+    $("models").innerHTML = "<option value=\"\">New model</option>" + ms.map(lambda m: "<option value=\"" + m.id + "\">" + esc(m.name) + "</option>").join("")
     return ms
 async def load(id):
     if not id:
@@ -247,9 +215,7 @@ async def load(id):
         drawChart()
         return
     ms = await all()
-    def find_x(x):
-        return x.id == id
-    m = ms.find(find_x)
+    m = ms.find(lambda x: x.id == id)
     if not m:
         return
     current = m
@@ -264,9 +230,7 @@ async def load(id):
     ui()
     drawChart()
 def sizeUi():
-    def each_b(b):
-        return b.classList.toggle("on", b.dataset.v == size)
-    document.querySelectorAll("#size button").forEach(each_b)
+    document.querySelectorAll("#size button").forEach(lambda b: b.classList.toggle("on", b.dataset.v == size))
     $("sizeNote").textContent = SIZES[size][0] + ": " + SIZES[size][1]
 def ui():
     has = not not (current and current.E)
@@ -320,12 +284,12 @@ def importModel(file):
     fr.readAsText(file)
 # wiring
 $("data").addEventListener("input", stats)
-def each_b_2(b):
-    def on_click():
+def each_b(b):
+    def on_click_2():
         size = b.dataset.v
         sizeUi()
-    return b.addEventListener("click", on_click)
-document.querySelectorAll("#size button").forEach(each_b_2)
+    return b.addEventListener("click", on_click_2)
+document.querySelectorAll("#size button").forEach(each_b)
 def on_input(e):
     $("epv").textContent = e.target.value
 $("epochs").addEventListener("input", on_input)
@@ -335,22 +299,14 @@ $("temp").addEventListener("input", on_input_2)
 def on_input_3(e):
     $("lv").textContent = e.target.value
 $("len").addEventListener("input", on_input_3)
-def on_click_2():
-    return train(False)
-$("train").addEventListener("click", on_click_2)
+$("train").addEventListener("click", lambda: train(False))
+$("more").addEventListener("click", lambda: train(True))
+$("stop").addEventListener("click", lambda: worker and worker.postMessage({"t": "stop"}))
 def on_click_3():
-    return train(True)
-$("more").addEventListener("click", on_click_3)
-def on_click_4():
-    return worker and worker.postMessage({"t": "stop"})
-$("stop").addEventListener("click", on_click_4)
-def on_click_5():
     $("data").value = ""
     stats()
-$("clear").addEventListener("click", on_click_5)
-def on_click_6():
-    return $("fileIn").click()
-$("files").addEventListener("click", on_click_6)
+$("clear").addEventListener("click", on_click_3)
+$("files").addEventListener("click", lambda: $("fileIn").click())
 async def on_change(e):
     t = ""
     for f in e.target.files:
@@ -359,75 +315,63 @@ async def on_change(e):
     stats()
     e.target.value = ""
 $("fileIn").addEventListener("change", on_change)
-def on_click_7():
+def on_click_4():
     try:
         ws = JSON.parse(localStorage.getItem("flowbin_workspace_v1") or "null")
-        def keep_p(p):
-            return p.type == "page" and not p.trashed and p.body
-        ps = Object.values(ws.pages).filter(keep_p) if ws and ws.pages else []
+        ps = Object.values(ws.pages).filter(lambda p: p.type == "page" and not p.trashed and p.body) if ws and ws.pages else []
         if not ps.length:
             $("err").textContent = "No Flowbin pages were found on this address."
             return
-        def map_p(p):
-            return p.title + ".\n" + clean(p.body)
-        $("data").value = ($("data").value + "\n\n" + ps.map(map_p).join("\n\n")).trim()
+        $("data").value = ($("data").value + "\n\n" + ps.map(lambda p: p.title + ".\n" + clean(p.body)).join("\n\n")).trim()
         stats()
     except Exception as e:
         $("err").textContent = "Could not read your pages."
-$("pages").addEventListener("click", on_click_7)
-async def on_click_8():
+$("pages").addEventListener("click", on_click_4)
+async def on_click_5():
     try:
         j = await (await fetch("libfacts.json?v=20261214b")).json()
-        def map_x_2(x):
-            return x.a
-        $("data").value = ($("data").value + "\n\n" + j.items.map(map_x_2).join("\n")).trim()
+        $("data").value = ($("data").value + "\n\n" + j.items.map(lambda x: x.a).join("\n")).trim()
         stats()
     except Exception as e:
         $("err").textContent = "Could not load the fact shelf."
-$("shelf").addEventListener("click", on_click_8)
-def on_click_9(e):
+$("shelf").addEventListener("click", on_click_5)
+def on_click_6(e):
     b = e.target.closest("button")
     if not b:
         return
     mode = b.dataset.t
-    def each_x(x):
-        return x.classList.toggle("on", x == b)
-    document.querySelectorAll("#tabs button").forEach(each_x)
+    document.querySelectorAll("#tabs button").forEach(lambda x: x.classList.toggle("on", x == b))
     $("prompt").placeholder = "What is a bear?" if mode == "ask" else "Once upon a time"
     ui()
-$("tabs").addEventListener("click", on_click_9)
+$("tabs").addEventListener("click", on_click_6)
 $("go").addEventListener("click", go)
 def on_keydown(e):
     if e.key == "Enter" and not $("go").disabled:
         go()
 $("prompt").addEventListener("keydown", on_keydown)
-def on_click_10():
+def on_click_7():
     navigator.clipboard and navigator.clipboard.writeText($("out").textContent)
-$("copy").addEventListener("click", on_click_10)
-def on_change_2(e):
-    return load(e.target.value)
-$("models").addEventListener("change", on_change_2)
-def on_click_11():
+$("copy").addEventListener("click", on_click_7)
+$("models").addEventListener("change", lambda e: load(e.target.value))
+def on_click_8():
     $("models").value = ""
     load("")
-$("newm").addEventListener("click", on_click_11)
+$("newm").addEventListener("click", on_click_8)
 $("export").addEventListener("click", exportModel)
-def on_click_12():
-    return $("impIn").click()
-$("import").addEventListener("click", on_click_12)
-def on_change_3(e):
+$("import").addEventListener("click", lambda: $("impIn").click())
+def on_change_2(e):
     if e.target.files[0]:
         importModel(e.target.files[0])
     e.target.value = ""
-$("impIn").addEventListener("change", on_change_3)
-async def on_click_13():
+$("impIn").addEventListener("change", on_change_2)
+async def on_click_9():
     if current and current.id and confirm("Delete \"" + current.name + "\"?"):
         await rem(current.id)
         current = None
         await refreshList()
         $("models").value = ""
         load("")
-$("del").addEventListener("click", on_click_13)
+$("del").addEventListener("click", on_click_9)
 stats()
 sizeUi()
 ui()

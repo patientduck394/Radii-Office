@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Options (Unlicense / CC0): the options bar under the title bar (Auto-select, Show Transform Controls, Snap, align and distribute, workspaces) and the units of the status line.
 P = window.Palette
 if not P:

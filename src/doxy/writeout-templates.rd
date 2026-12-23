@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Writeout Templates! Snippets of Keydown (the same text Source mode shows) that you can save and paste back in.
 # Pre-made   Meeting Notes, Weekly Planner, Project Brief, Pros and Cons, Cornell Notes, a Letter, a Recipe... (edit before you paste!)

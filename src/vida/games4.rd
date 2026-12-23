@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Vida games, part 9: Splash Beats, a rhythm game (hit each drop on the line in time with the beat).
 W = 960
 H = 540
@@ -61,9 +61,7 @@ def beatHit(g, lane):
     S = g.S
     if S.cd > 0:
         return
-    def find_q(q):
-        return not q.hit and not q.miss and q.lane == lane and Math.abs(q.t - S.T) < 0.15
-    n = S.notes.find(find_q)
+    n = S.notes.find(lambda q: not q.hit and not q.miss and q.lane == lane and Math.abs(q.t - S.T) < 0.15)
     S.flash[lane] = 0.18
     if not n:
         return
@@ -76,41 +74,37 @@ def beatHit(g, lane):
     g.tone(NOTES[lane] * 1.0, 0.14, "triangle", 0.08)
     g.burst(BX0 + lane * BLW + BLW / 2, HITY, 14 if n.hit == 2 else 7, ["#f97316", "#fff"] if lane % 2 else ["#22d3ee", "#fff"], 220)
 def beats_2(onClose):
-    def start_2(g):
+    def start_3(g):
         m = beatMap()
         g.S = {"notes": m.notes, "spb": m.spb, "T": -2, "cd": 2, "combo": 0, "best": 0, "flash": [0, 0, 0, 0], "j": ["", 0], "lastBeat": -1}
-    def key_2(g, k, down):
+    def key_3(g, k, down):
         if down and KEYSB[k] != None:
             beatHit(g, KEYSB[k])
-    def down_2(g, p):
+    def down_3(g, p):
         l = Math.floor((p.x - BX0) / BLW)
         if l >= 0 and l < 4:
             beatHit(g, l)
-    def update_2(g, dt):
+    def update_3(g, dt):
         S = g.S
         S.T += dt
         S.cd = Math.max(0, S.cd - dt)
-        def map_f(f):
-            return Math.max(0, f - dt)
-        S.flash = S.flash.map(map_f)
+        S.flash = S.flash.map(lambda f: Math.max(0, f - dt))
         S.j[1] = Math.max(0, S.j[1] - dt)
         bt = Math.floor((S.T - 2.2) / S.spb)
         if S.T > 2.2 and bt != S.lastBeat:
             S.lastBeat = bt
             g.tone(180 if bt % 4 == 0 else 140, 0.05, "sine", 0.03)
-        def each_n(n):
+        def each_n_3(n):
             if not n.hit and not n.miss and S.T - n.t > 0.15:
                 n.miss = True
                 S.combo = 0
                 S.j = ["Miss", 0.5]
-        S.notes.forEach(each_n)
+        S.notes.forEach(each_n_3)
         last = S.notes[S.notes.length - 1]
         if S.T > last.t + 1.2:
-            def keep_n(n):
-                return n.hit
-            hits = S.notes.filter(keep_n).length
+            hits = S.notes.filter(lambda n: n.hit).length
             g.over(Math.round(hits / S.notes.length * 100) + "% of the drops hit, best combo " + S.best + "  ·  " + g.score + " points")
-    def draw_2(g):
+    def draw_3(g):
         c = g.c
         S = g.S
         if not S.notes:
@@ -150,7 +144,7 @@ def beats_2(onClose):
             c.textAlign = "center"
             c.fillText("DFJK"[l], x, HITY + 70)
         sp = (HITY + 40) / FALL
-        def each_n_2(n):
+        def each_n_4(n):
             if n.hit:
                 return
             y = HITY - (n.t - S.T) * sp
@@ -170,7 +164,7 @@ def beats_2(onClose):
             c.ellipse(x - 9, y - 2, 5, 10, 0.3, 0, 7)
             c.fill()
             c.globalAlpha = 1
-        S.notes.forEach(each_n_2)
+        S.notes.forEach(each_n_4)
         stat(g, "POINTS", g.score or 0, 110, 36)
         c.textAlign = "right"
         c.fillStyle = "#f97316"
@@ -193,5 +187,5 @@ def beats_2(onClose):
             c.lineJoin = "round"
             c.strokeText(String(Math.ceil(S.cd)), W / 2, 300)
             c.fillText(String(Math.ceil(S.cd)), W / 2, 300)
-    return window.GameKit.run({"title": ["Splash", "Beats"], "sub": "Hit each drop as it lands on the line, in time with the beat!", "bestKey": "vida_beats_best", "unit": " points", "onClose": onClose, "help": ["Press D F J K (or the arrow keys) when a drop reaches the line  ·  or click the lane", "Perfect timing is worth the most  ·  keep the combo going for bonus points"], "start": start_2, "key": key_2, "down": down_2, "update": update_2, "draw": draw_2})
+    return window.GameKit.run({"title": ["Splash", "Beats"], "sub": "Hit each drop as it lands on the line, in time with the beat!", "bestKey": "vida_beats_best", "unit": " points", "onClose": onClose, "help": ["Press D F J K (or the arrow keys) when a drop reaches the line  ·  or click the lane", "Perfect timing is worth the most  ·  keep the combo going for bonus points"], "start": start_3, "key": key_3, "down": down_3, "update": update_3, "draw": draw_3})
 window.GameKit.beats = beats_2

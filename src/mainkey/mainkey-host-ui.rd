@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Mainkey Host: this browser tab becomes the database "server" for every visitor of your site!
 # It uses mainkey-live.js's Mainkey.host(): visitors reach this tab through public relays,
 # and every message is sealed with a key that only your page snippet knows.
@@ -71,8 +71,6 @@ def start_hosting():
         setStatus("The hosting library did not load!")
         return
     try:
-        def get_doc():
-            return {"app": "Radii Base", "version": "1.0", "fields": fields, "records": records}
         def set_doc(doc):
             global fields, records
             # a visitor changed something: take the new data, save it here, and redraw
@@ -84,7 +82,7 @@ def start_hosting():
             # visitors kept using the site while this tab was closed: their changes are merged in!
             merged = "Merged in the changes visitors made while you were away! "
             paint(hostObj.info() if hostObj else None)
-        hostObj = window.Mainkey.host({"getDoc": get_doc, "setDoc": set_doc}, {"room": room(), "readOnly": not ($("host-edit").checked if $("host-edit") else True), "onStatus": paint, "onMerge": on_merge})
+        hostObj = window.Mainkey.host({"getDoc": lambda: {"app": "Radii Base", "version": "1.0", "fields": fields, "records": records}, "setDoc": set_doc}, {"room": room(), "readOnly": not ($("host-edit").checked if $("host-edit") else True), "onStatus": paint, "onMerge": on_merge})
     except Exception as e:
         setStatus(e.message)
         return
@@ -116,9 +114,7 @@ def copy_host_snippet():
     def ok():
         return setStatus("Snippet copied! Paste it into your page, next to database.kb and mainkey-live.js!")
     try:
-        def then_2():
-            return setStatus("Select the snippet and copy it yourself!")
-        navigator.clipboard.writeText(t).then(ok, then_2)
+        navigator.clipboard.writeText(t).then(ok, lambda: setStatus("Select the snippet and copy it yourself!"))
     except Exception as e:
         setStatus("Select the snippet and copy it yourself!")
 window.copyHostSnippet = copy_host_snippet

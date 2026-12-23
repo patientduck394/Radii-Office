@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # ========================================================
 # KEYDOWN STYLE PACKS
 # Every extra Keydown style (23 packs, ~400 styles) is built in now:

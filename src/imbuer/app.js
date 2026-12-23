@@ -109,10 +109,7 @@ function applyKeydownFormatting(text) {
     }
   }
   keydownDefinitions.forEach(each_def);
-  function replace_m_2(m, i) {
-    return kept[(+i)];
-  }
-  html = html.replace(PH_RE, replace_m_2);
+  html = html.replace(PH_RE, (m, i) => kept[(+i)]);
   return html;
 }
 function keydownMarkersFor(className) {
@@ -121,10 +118,7 @@ function keydownMarkersFor(className) {
   if (line) {
     return {open: line, close: ""};
   }
-  function find_d(d) {
-    return d.className === className;
-  }
-  def_ = keydownDefinitions.find(find_d);
+  def_ = keydownDefinitions.find((d) => (d.className === className));
   return def_ ? {open: def_.open, close: def_.close} : null;
 }
 BOOK_KEY = "imbuer-book-v2";
@@ -772,17 +766,11 @@ function initGrid() {
     foot = document.createElement("tfoot");
     foot.innerHTML = "<tr class=\"addr-row\"><th class=\"rh addr\" title=\"Add a row\">+</th></tr>";
     table.appendChild(foot);
-    function on_click() {
-      return limGrow("r");
-    }
-    foot.querySelector(".addr").addEventListener("click", on_click);
+    foot.querySelector(".addr").addEventListener("click", () => limGrow("r"));
   }
   addc = headRow.querySelector(".addc");
   if (addc) {
-    function on_click_2() {
-      return limGrow("c");
-    }
-    addc.addEventListener("click", on_click_2);
+    addc.addEventListener("click", () => limGrow("c"));
   }
   applyFreezeChrome();
   document.getElementById("grid-inner").style.width = (L.colX[s.cols] + (((limCur && (limCur.c < MAX_COLS)) ? 34 : 0))) + "px";
@@ -1037,10 +1025,7 @@ function queueFit() {
 function fitChips() {
   let CH, tds, fits;
   CH = ".ct > :is(span, mark)[class]";
-  function map_e(e) {
-    return e.closest("td");
-  }
-  tds = [...new Set([...document.querySelectorAll(("#grid td " + CH))].map(map_e))];
+  tds = Array.from(new Set(Array.from(document.querySelectorAll(("#grid td " + CH))).map((e) => e.closest("td"))));
   if (!tds.length) {
     return;
   }
@@ -1104,10 +1089,7 @@ function renderAll(flash, skipId) {
     }
   }
   if (flash) {
-    function each_2([r, c]) {
-      return animCell(r, c, "flash");
-    }
-    changed.slice(0, 200).forEach(each_2);
+    changed.slice(0, 200).forEach(([r, c]) => animCell(r, c, "flash"));
   }
   if ((typeof renderCharts) === "function") {
     renderCharts(false);
@@ -1137,22 +1119,13 @@ function animCell(r, c, name, delay) {
 }
 function recalc() {
   let sheets;
-  function map_s(s) {
-    return {name: s.name, data: s.data, rows: s.rows, cols: s.cols};
-  }
-  sheets = book.sheets.map(map_s);
+  sheets = book.sheets.map((s) => ({name: s.name, data: s.data, rows: s.rows, cols: s.cols}));
   try {
     calc = FormulaEngine.evaluateWorkbook(sheets);
   } catch (__e5) {
     {
       const e = __e5;
-      function map_2() {
-        return {};
-      }
-      function map_3() {
-        return {};
-      }
-      calc = {values: book.sheets.map(map_2), hints: book.sheets.map(map_3)};
+      calc = {values: book.sheets.map(() => ({})), hints: book.sheets.map(() => ({}))};
     }
   }
   if ((typeof cfPrepare) === "function") {
@@ -1180,14 +1153,8 @@ function pushUndo() {
   updateUndoButtons();
 }
 function updateUndoButtons() {
-  function each_b(b) {
-    return b.disabled = !undoStack.length;
-  }
-  document.querySelectorAll("[data-cmd=\"undo\"]").forEach(each_b);
-  function each_b_2(b) {
-    return b.disabled = !redoStack.length;
-  }
-  document.querySelectorAll("[data-cmd=\"redo\"]").forEach(each_b_2);
+  document.querySelectorAll("[data-cmd=\"undo\"]").forEach((b) => (b.disabled = !undoStack.length));
+  document.querySelectorAll("[data-cmd=\"redo\"]").forEach((b) => (b.disabled = !redoStack.length));
 }
 function restoreSnap(snap) {
   let before, beforeData, beforeId, S, now, keys, n, p;
@@ -1456,10 +1423,7 @@ function removeAfterAnim(el, backstop) {
     }
   }
   el.addEventListener("animationend", on_animationend);
-  function later_3() {
-    return el.remove();
-  }
-  setTimeout(later_3, (backstop || 3000));
+  setTimeout(() => el.remove(), (backstop || 3000));
 }
 lastDragRange = null;
 function shimmerNewCells(R) {
@@ -1483,10 +1447,7 @@ function shimmerNewCells(R) {
       void td.offsetWidth;
       td.classList.add("fx-tick");
       clearTimeout(td._tickT);
-      function later_4() {
-        return td.classList.remove("fx-tick");
-      }
-      td._tickT = setTimeout(later_4, 420);
+      td._tickT = setTimeout(() => td.classList.remove("fx-tick"), 420);
       n += 1;
     }
   }
@@ -1670,10 +1631,11 @@ function hasData(r, c) {
   return (v !== undefined) && (v !== "");
 }
 function jumpEdge(dr, dc, extend) {
-  let s, from_, nr, nc;
+  let s, from_, r, c, nr, nc;
   s = sh();
   from_ = extend ? sel.focus : sel.act;
-  let { r, c } = from_;
+  r = from_.r;
+  c = from_.c;
   function inb(rr, cc) {
     return (((rr >= 1) && (rr <= s.rows)) && (cc >= 0)) && (cc < s.cols);
   }
@@ -1870,10 +1832,7 @@ function poof(R) {
   el.className = "fx-poof";
   placeBox(el, rangeRect(R));
   ov.appendChild(el);
-  function later_5() {
-    return el.remove();
-  }
-  setTimeout(later_5, 520);
+  setTimeout(() => el.remove(), 520);
 }
 function deleteSelection() {
   let ranges, s, any;
@@ -1894,10 +1853,7 @@ function deleteSelection() {
     return;
   }
   ranges.forEach(poof);
-  function change_fn() {
-    return clearContents(null, "contents");
-  }
-  change(change_fn);
+  change(() => clearContents(null, "contents"));
 }
 edit = null;
 pointRef = null;
@@ -2072,10 +2028,7 @@ function paintHighlight(input, hl) {
   }
   toks.forEach(each_t);
   marks = [];
-  function each_x(x) {
-    return marks.push({s: x.s, e: x.e, style: `color:${x.color}`});
-  }
-  refs.forEach(each_x);
+  refs.forEach((x) => marks.push({s: x.s, e: x.e, style: `color:${x.color}`}));
   function each_t_2(t) {
     if (t.t === "str") {
       marks.push({s: t.s, e: t.e, cls: "tk-str"});
@@ -2088,10 +2041,7 @@ function paintHighlight(input, hl) {
     }
   }
   toks.forEach(each_t_2);
-  function compare_a(a, b) {
-    return a.s - b.s;
-  }
-  marks.sort(compare_a);
+  marks.sort((a, b) => (a.s - b.s));
   for (let m of marks) {
     if (m.s < last) {
       continue;
@@ -2120,7 +2070,7 @@ function drawRefBoxes() {
   editName = book.sheets[edit.si].name.toLowerCase();
   s = sh();
   seen = new Set();
-  function each_x_2(x) {
+  function each_x(x) {
     let target, key, R, el;
     target = x.ref.sheet ? x.ref.sheet.toLowerCase() : editName;
     if (target !== curName) {
@@ -2141,7 +2091,7 @@ function drawRefBoxes() {
     placeBox(el, rangeRect(R));
     layer.appendChild(el);
   }
-  formulaRefs(text).forEach(each_x_2);
+  formulaRefs(text).forEach(each_x);
 }
 function edInput(fromBar) {
   if (!isEditing()) {
@@ -2270,7 +2220,7 @@ function commitEdit(dr, dc, allCells) {
     move();
     return;
   }
-  function change_fn_2() {
+  function change_fn() {
     let v;
     if (multi) {
       for (let Q of ranges) {
@@ -2287,7 +2237,7 @@ function commitEdit(dr, dc, allCells) {
       autoFormat(s, E.r, E.c, val);
     }
   }
-  change(change_fn_2, {skipFlash: idOf(E.r, E.c)});
+  change(change_fn, {skipFlash: idOf(E.r, E.c)});
   if (multi) {
     for (let Q of ranges) {
       for (let r = Q.r0; r <= Q.r1; r += 1) {
@@ -2355,10 +2305,7 @@ function toggleCheckbox(r, c) {
     toast("That checkbox is driven by a formula!");
     return;
   }
-  function change_fn_3() {
-    return setRaw(s, r, c, (on ? "FALSE" : "TRUE"));
-  }
-  change(change_fn_3);
+  change(() => setRaw(s, r, c, (on ? "FALSE" : "TRUE")));
   animCell(r, c, "pop");
   playAeroClickSound((on ? 500 : 760), 0.06);
 }
@@ -2568,10 +2515,7 @@ function toggleAbsolute() {
   text = inp.value;
   caret = inp.selectionStart;
   refs = FormulaEngine.refsIn(text);
-  function find_x(x) {
-    return (caret >= x.s) && (caret <= x.e);
-  }
-  hit = refs.find(find_x);
+  hit = refs.find((x) => ((caret >= x.s) && (caret <= x.e)));
   if ((!hit) || (hit.ref.kind !== "cell")) {
     return;
   }
@@ -2618,10 +2562,7 @@ function ripple(e) {
   dot.style.width = dot.style.height = size + "px";
   host.appendChild(dot);
   document.getElementById("ov").appendChild(host);
-  function later_6() {
-    return host.remove();
-  }
-  setTimeout(later_6, 600);
+  setTimeout(() => host.remove(), 600);
 }
 function onGridMouseDown(e) {
   let t, rz, fb, corner, ch, rh, idx, inside, s, c, r, td, p;
@@ -2753,10 +2694,7 @@ function onGridMouseDown(e) {
     return;
   }
   if (e.button === 2) {
-    function any_R_2(R) {
-      return inRange(R, p.r, p.c);
-    }
-    if (allRanges().some(any_R_2)) {
+    if (allRanges().some((R) => inRange(R, p.r, p.c))) {
       return;
     }
     selectCell(p.r, p.c, {scroll: false});
@@ -2802,13 +2740,14 @@ function bindDrag() {
   document.addEventListener("mouseup", onDragUp, {once: true});
 }
 function autoScroll() {
-  let sc, box, dx, dy, edge;
+  let sc, box, x, y, dx, dy, edge;
   if ((!drag) || (!lastPointer)) {
     return;
   }
   sc = scroller();
   box = sc.getBoundingClientRect();
-  const { x, y } = lastPointer;
+  x = lastPointer.x;
+  y = lastPointer.y;
   dx = 0;
   dy = 0;
   edge = 24;
@@ -2984,82 +2923,40 @@ SERIES_LISTS = [MONTHS_SHORT, MONTHS_LONG, ["Sun", "Mon", "Tue", "Wed", "Thu", "
 function seriesFor(raws) {
   let n, allNum, nums, lit, t, m, ms, a;
   n = raws.length;
-  function all_x(x) {
-    return (((x !== undefined) && (x !== "")) && (x[0] !== "=")) && ((typeof FormulaEngine.parseLiteral(x).value) === "number");
-  }
-  allNum = raws.every(all_x);
+  allNum = raws.every((x) => ((((x !== undefined) && (x !== "")) && (x[0] !== "=")) && ((typeof FormulaEngine.parseLiteral(x).value) === "number")));
   if (allNum && (n >= 2)) {
-    function map_x_2(x) {
-      return FormulaEngine.parseLiteral(x).value;
-    }
-    nums = raws.map(map_x_2);
+    nums = raws.map((x) => FormulaEngine.parseLiteral(x).value);
     const step = ((nums[(n - 1)] - nums[0])) / ((n - 1));
-    function fn_k(k) {
-      return fmtSeriesNum((nums[0] + (step * k)), raws[0]);
-    }
-    return fn_k;
+    return (k) => fmtSeriesNum((nums[0] + (step * k)), raws[0]);
   }
   if (allNum && (n === 1)) {
     lit = FormulaEngine.parseLiteral(raws[0]);
     if (lit.fmt === "date") {
-      function fn_k_2(k) {
-        return fmtSeriesNum((lit.value + k), raws[0]);
-      }
-      return fn_k_2;
+      return (k) => fmtSeriesNum((lit.value + k), raws[0]);
     }
     return null;
   }
   if (((n === 1) && raws[0]) && (raws[0][0] !== "=")) {
     t = raws[0];
     for (let list of SERIES_LISTS) {
-      function find_index_x(x) {
-        return x.toLowerCase() === t.toLowerCase();
-      }
-      const i = list.findIndex(find_index_x);
+      const i = list.findIndex((x) => (x.toLowerCase() === t.toLowerCase()));
       if (i >= 0) {
-        function fn_x(x) {
-          return x.toUpperCase();
-        }
-        function fn_x_2(x) {
-          return x.toLowerCase();
-        }
-        function fn_x_3(x) {
-          return x;
-        }
-        const caseFn = (t === t.toUpperCase()) ? (fn_x) : (((t === t.toLowerCase()) ? (fn_x_2) : (fn_x_3)));
-        function fn_k_3(k) {
-          return caseFn(list[((((((i + k)) % list.length) + list.length)) % list.length)]);
-        }
-        return fn_k_3;
+        const caseFn = (t === t.toUpperCase()) ? ((x) => x.toUpperCase()) : (((t === t.toLowerCase()) ? ((x) => x.toLowerCase()) : ((x) => x)));
+        return (k) => caseFn(list[((((((i + k)) % list.length) + list.length)) % list.length)]);
       }
     }
     m = /^(.*?)(\d+)(\D*)$/.exec(t);
     if (m && (!/^\d+$/.test(t))) {
-      function fn_k_4(k) {
-        return (m[1] + String(Math.max(0, ((+m[2]) + k))).padStart(m[2].length, "0")) + m[3];
-      }
-      return fn_k_4;
+      return (k) => ((m[1] + String(Math.max(0, ((+m[2]) + k))).padStart(m[2].length, "0")) + m[3]);
     }
   }
-  function all_x_2(x) {
-    return x && (x[0] !== "=");
-  }
-  if ((n >= 2) && raws.every(all_x_2)) {
-    function map_x_3(x) {
-      return /^(.*?)(\d+)(\D*)$/.exec(x);
-    }
-    ms = raws.map(map_x_3);
-    function all_m(m) {
-      return (m && (m[1] === ms[0][1])) && (m[3] === ms[0][3]);
-    }
-    if (ms.every(all_m)) {
+  if ((n >= 2) && raws.every((x) => (x && (x[0] !== "=")))) {
+    ms = raws.map((x) => /^(.*?)(\d+)(\D*)$/.exec(x));
+    if (ms.every((m) => ((m && (m[1] === ms[0][1])) && (m[3] === ms[0][3])))) {
       a = +ms[0][2];
       const step = (((+ms[(n - 1)][2]) - a)) / ((n - 1));
       if (Number.isInteger(step)) {
-        function fn_k_5(k) {
-          return (ms[0][1] + ((a + (step * k)))) + ms[0][3];
-        }
-        return fn_k_5;
+        return (k) => ((ms[0][1] + ((a + (step * k)))) + ms[0][3]);
       }
     }
   }
@@ -3189,7 +3086,7 @@ function applyFill(S, T) {
   }
   plan = planFill(S, T);
   s = sh();
-  function change_fn_4() {
+  function change_fn_2() {
     let id;
     for (let w of plan) {
       setRaw(s, w.r, w.c, w.raw);
@@ -3204,7 +3101,7 @@ function applyFill(S, T) {
     sel.focus = {r: T.r1, c: T.c1};
     sel.act = {r: S.r0, c: S.c0};
   }
-  change(change_fn_4);
+  change(change_fn_2);
   function each_w(w) {
     let dist;
     dist = Math.max(Math.abs((w.r - (((w.r > S.r1) ? S.r1 : S.r0)))), Math.abs((w.c - (((w.c > S.c1) ? S.c1 : S.c0)))));
@@ -3278,10 +3175,7 @@ async function finishMove(d) {
     }
   }
   flyBlock(S, D);
-  function change_fn_5() {
-    return moveBlock(s, S, D, d.copy);
-  }
-  change(change_fn_5);
+  change(() => moveBlock(s, S, D, d.copy));
   sel = {anchor: {r: D.r0, c: D.c0}, focus: {r: D.r1, c: D.c1}, act: {r: (D.r0 + ((sel.act.r - S.r0))), c: (D.c0 + ((sel.act.c - S.c0)))}};
   drawSel({shine: true});
   playAeroClickSound(700, 0.08);
@@ -3371,10 +3265,7 @@ function flyBlock(S, D) {
     ghost.classList.add("go");
   }
   requestAnimationFrame(frame_3);
-  function later_7() {
-    return ghost.remove();
-  }
-  setTimeout(later_7, 520);
+  setTimeout(() => ghost.remove(), 520);
 }
 function startResize(e, rz) {
   let isCol, idx, guide;
@@ -3436,7 +3327,7 @@ function finishResize(d) {
   if (((((!d.isCol) && (R.c0 === 0)) && (R.c1 === lastCol())) && (d.idx >= R.r0)) && (d.idx <= R.r1)) {
     targets = range(R.r0, R.r1);
   }
-  function change_fn_6() {
+  function change_fn_3() {
     for (let i of targets) {
       if (d.isCol) {
         if (d.cur === DEF_W) {
@@ -3453,7 +3344,7 @@ function finishResize(d) {
       }
     }
   }
-  change(change_fn_6, {rebuild: true});
+  change(change_fn_3, {rebuild: true});
 }
 function measureText(text, st) {
   let meas;
@@ -3577,10 +3468,7 @@ function toast(msg) {
   void t.offsetWidth;
   t.classList.add("show");
   clearTimeout(toast.t);
-  function later_8() {
-    return t.classList.remove("show");
-  }
-  toast.t = setTimeout(later_8, 1800);
+  toast.t = setTimeout(() => t.classList.remove("show"), 1800);
 }
 function boot() {
   let s;
@@ -3604,10 +3492,7 @@ function boot() {
   focusGrid();
   drawSel({animate: false, scroll: true});
   if (firstVisit) {
-    function later_9() {
-      return toast("Welcome to the new Imbuer! File → New has templates to try!");
-    }
-    setTimeout(later_9, 700);
+    setTimeout(() => toast("Welcome to the new Imbuer! File → New has templates to try!"), 700);
   }
 }
 function applyPrefs() {
@@ -3689,10 +3574,7 @@ function wireCore() {
     }
   }
   ed.addEventListener("mouseup", on_mouseup);
-  function on_scroll() {
-    return paintHighlight(ed, document.getElementById("editor-hl"));
-  }
-  ed.addEventListener("scroll", on_scroll);
+  ed.addEventListener("scroll", () => paintHighlight(ed, document.getElementById("editor-hl")));
   fi = document.getElementById("formula-input");
   function on_focus() {
     if (!isEditing()) {
@@ -3737,11 +3619,8 @@ function wireCore() {
     }
   }
   fi.addEventListener("select", on_select_2);
-  function on_scroll_2() {
-    return paintHighlight(fi, document.getElementById("fbar-hl"));
-  }
-  fi.addEventListener("scroll", on_scroll_2);
-  function on_scroll_3() {
+  fi.addEventListener("scroll", () => paintHighlight(fi, document.getElementById("fbar-hl")));
+  function on_scroll() {
     let f;
     f = sh().freeze;
     if (f.table) {
@@ -3758,7 +3637,7 @@ function wireCore() {
       onGridScroll();
     }
   }
-  sc.addEventListener("scroll", on_scroll_3);
+  sc.addEventListener("scroll", on_scroll);
   function on_resize() {
     if (isEditing()) {
       placeEditor();
@@ -3784,14 +3663,14 @@ function wireCore() {
   }
   document.addEventListener("paste", on_paste);
   function on_mouseup_2() {
-    function later_10() {
+    function later_3() {
       let a;
       a = document.activeElement;
       if ((!isEditing()) && (((!a) || (a === document.body)))) {
         focusGrid();
       }
     }
-    setTimeout(later_10, 0);
+    setTimeout(later_3, 0);
   }
   document.addEventListener("mouseup", on_mouseup_2);
   window.addEventListener("beforeunload", saveNow);
@@ -3806,7 +3685,7 @@ if ((typeof document) !== "undefined") {
 if (((typeof module) !== "undefined") && module.exports) {
   module.exports = {getColumnName: getColumnName, parseCellId: parseCellId, applyKeydownFormatting: applyKeydownFormatting, keydownDefinitions: keydownDefinitions, keydownMarkersFor: keydownMarkersFor, formatValue: formatValue, fmtGeneral: fmtGeneral, seriesFor: seriesFor, escapeHtml: escapeHtml};
 }
-function fn_w2hi() {
+function fn_sc1e() {
   let grid, tag, last;
   grid = document.getElementById("grid");
   if (!grid) {
@@ -3817,14 +3696,8 @@ function fn_w2hi() {
   last = "";
   function paint() {
     let cols, css;
-    function from_fn_th(th) {
-      return +th.dataset.c;
-    }
-    cols = document.body.classList.contains("xl-cross") ? Array.from(grid.querySelectorAll("thead th.on[data-c]"), from_fn_th) : [];
-    function map_c(c) {
-      return ("body.xl-cross #grid td[data-c=\"" + c) + "\"]";
-    }
-    css = cols.map(map_c).join(",");
+    cols = document.body.classList.contains("xl-cross") ? Array.from(grid.querySelectorAll("thead th.on[data-c]"), (th) => (+th.dataset.c)) : [];
+    css = cols.map((c) => (("body.xl-cross #grid td[data-c=\"" + c) + "\"]")).join(",");
     if (css !== last) {
       last = css;
       tag.textContent = css ? (css + "{box-shadow:inset 0 0 0 100vmax var(--sel-fill)}") : "";
@@ -3834,4 +3707,4 @@ function fn_w2hi() {
   new MutationObserver(paint).observe(document.body, {attributes: true, attributeFilter: ["class"]});
   paint();
 }
-fn_w2hi();
+fn_sc1e();

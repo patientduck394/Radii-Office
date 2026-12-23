@@ -1,4 +1,3 @@
-# radix: js
 # ==========================================
 # KEYDOWN FULL ENGINE (ported from Writeout!)!
 # 172 core triggers + 412 style-pack triggers + 22 ::blocks!
@@ -23,41 +22,21 @@ KD_MKT = [{"o": "~AU10~", "c": "~AU10~", "cls": "mkt-autumn-orchard"}, {"o": "~A
 # Gel highlights, the Annotator's first three tools, in its 13 colors: #R#text## highlights, #R#text#_ is the
 # gel underline and #R#text#~ the gel strike (they go first, so #R#chip# never takes them)!
 KD_HL_COLORS = [["R", "red"], ["O", "orange"], ["GL", "gold"], ["Y", "yellow"], ["L", "lime"], ["G", "green"], ["TU", "turquoise"], ["T", "teal"], ["C", "cyan"], ["B", "blue"], ["PR", "purple"], ["PK", "pink"], ["SL", "slate"]]
-def map_vj5v([c, style]):
-    def map_2([k, color]):
-        return {"o": "#" + k + "#", "c": c, "cls": "an-hl an-hl-" + color + style, "tag": "mark", "flags": []}
-    return KD_HL_COLORS.map(map_2)
-KD_HL = [].concat(*[["##", ""], ["#_", " an-s-ul"], ["#~", " an-s-st"], ["#=", " an-s-bx"], ["#]", " an-s-cb"], ["#-", " an-s-sl"], ["#[", " an-s-br"], ["#>", " an-s-gu"], ["#[[", " an-s-db"]].map(map_vj5v))
+KD_HL = [].concat(*[["##", ""], ["#_", " an-s-ul"], ["#~", " an-s-st"], ["#=", " an-s-bx"], ["#]", " an-s-cb"], ["#-", " an-s-sl"], ["#[", " an-s-br"], ["#>", " an-s-gu"], ["#[[", " an-s-db"]].map(lambda [c, style]: KD_HL_COLORS.map(lambda [k, color]: {"o": "#" + k + "#", "c": c, "cls": "an-hl an-hl-" + color + style, "tag": "mark", "flags": []})))
 # each highlight pairs with its NEAREST ending (## #_ #~), and its text has no #, just like a chip's!
-def map_x_vj5v(x):
-    return x[0]
-def compare_a_vj5v(a, b):
-    return b.length - a.length
-KD_HL_RE = RegExp("#(" + KD_HL_COLORS.map(map_x_vj5v).sort(compare_a_vj5v).join("|") + ")#([^#]+?)#(\\[\\[|[#_~=\\]\\[>-])", "g")
+KD_HL_RE = RegExp("#(" + KD_HL_COLORS.map(lambda x: x[0]).sort(lambda a, b: b.length - a.length).join("|") + ")#([^#]+?)#(\\[\\[|[#_~=\\]\\[>-])", "g")
 # Color Ink, the Annotator's Color Ink pen: #R(text) writes the words in the color (no strip, no box)! Its text has no parentheses.
-def each_vj5v([k, color]):
-    return KD_HL.push({"o": "#" + k + "(", "c": ")", "cls": "an-hl an-hl-" + color + " an-s-ink", "tag": "mark", "flags": []})
-KD_HL_COLORS.forEach(each_vj5v)
-def map_x_vj5v_2(x):
-    return x[0]
-def compare_a_vj5v_2(a, b):
-    return b.length - a.length
-KD_INK_RE = RegExp("#(" + KD_HL_COLORS.map(map_x_vj5v_2).sort(compare_a_vj5v_2).join("|") + ")\\(([^()]+?)\\)", "g")
+KD_HL_COLORS.forEach(lambda [k, color]: KD_HL.push({"o": "#" + k + "(", "c": ")", "cls": "an-hl an-hl-" + color + " an-s-ink", "tag": "mark", "flags": []}))
+KD_INK_RE = RegExp("#(" + KD_HL_COLORS.map(lambda x: x[0]).sort(lambda a, b: b.length - a.length).join("|") + ")\\(([^()]+?)\\)", "g")
 # Every Annotate style by name: #R.halo(text), #B.neon(text), #Y.marker(text)... ([name, class, label])
 KD_AN = [["highlight", "", "Highlight"], ["underline", " an-s-ul", "Gel Underline"], ["strike", " an-s-st", "Gel Strike"], ["box", " an-s-bx", "Gel Box"], ["brackets", " an-s-cb", "Corner Brackets"], ["select", " an-s-sl", "Gel Select"], ["ink", " an-s-ink", "Color Ink"], ["marker", " an-s-mk", "Marker"], ["glow", " an-s-gl", "Glow Pen"], ["lasso", " an-s-ls", "Lasso"], ["halo", " an-s-ha", "Halo"], ["spotlight", " an-s-gf", "Spotlight"], ["accent", " an-s-ga", "Gel Accent"], ["bubble", " an-s-gb", "Gel Bubble"], ["dusk", " an-s-dk", "Dusk"], ["prism", " an-s-pr", "Prism"], ["complement", " an-s-cm", "Complement"], ["ticket", " an-s-tk", "Ticket"], ["neon", " an-s-nn", "Neon"], ["stamp", " an-s-sm", "Stamp"], ["washi", " an-s-tp", "Washi Tape"], ["checker", " an-s-ck", "Checker"], ["halftone", " an-s-ht", "Halftone"], ["aurora", " an-s-au", "Aurora"], ["mild", " an-s-ml", "Mild"], ["wrap", " an-s-gw", "Gel Wrap"], ["belt", " an-s-bt", "Highlight Belt"], ["bucket", " an-s-bk", "Gel Bucket"], ["torpedo", " an-s-tr", "Gel Torpedo"], ["bottle", " an-s-bo", "Gel Bottle"], ["packet", " an-s-pk", "Gel Packet"], ["capsule", " an-s-cs", "Gel Capsule"], ["frost", " an-s-fr", "Frost"], ["pixel", " an-s-px", "Pixel"], ["flag", " an-s-fl", "Gel Flag"], ["gem", " an-s-gm", "Gel Gem"], ["bracket", " an-s-br", "Gel Bracket"], ["guillemets", " an-s-gu", "Gel Guillemets"], ["dbracket", " an-s-db", "Gel Double Brackets"], ["half", " an-s-hf", "Half"], ["sweep", " an-s-sw", "Sweep"], ["pop", " an-s-po", "Pop"], ["tick", " an-s-tc", "Tick"], ["hatch", " an-s-hc", "Hatch"], ["grid", " an-s-gr", "Grid"], ["dashbox", " an-s-dx", "Dashbox"], ["stitch", " an-s-sh", "Stitch"], ["squiggle", " an-s-sq", "Squiggle"], ["double", " an-s-dl", "Double Underline"], ["spot", " an-s-sp", "Spot"], ["leaf", " an-s-lf", "Leaf"], ["underbar", " an-s-ub", "Underbar"], ["overbar", " an-s-ob", "Overbar"], ["zigzag", " an-s-zz", "Zigzag"], ["dotted", " an-s-dt", "Dotted"], ["sunken", " an-s-sk", "Sunken"], ["glass", " an-s-gs", "Glass"], ["pinstripe", " an-s-pn", "Pinstripe"], ["band", " an-s-bn", "Band"], ["misprint", " an-s-mp", "Misprint"], ["ring", " an-s-rg", "Ring"], ["dashline", " an-s-dn", "Dashline"], ["weave", " an-s-wv", "Weave"], ["todo", " an-s-td", "To do"], ["question", " an-s-qn", "Question"], ["idea", " an-s-id", "Idea"], ["warning", " an-s-wn", "Warning"], ["source", " an-s-sn", "Source needed"], ["done", " an-s-dd", "Done"], ["important", " an-s-ip", "Important"], ["note", " an-s-nt", "Note"], ["grain", " an-s-gn", "Grain"], ["linen", " an-s-ln", "Linen"], ["crosshatch", " an-s-xh", "Crosshatch"], ["fade", " an-s-fd", "Fade"], ["speckle", " an-s-sx", "Speckle"], ["corrugated", " an-s-cg", "Corrugated"], ["terrazzo", " an-s-tz", "Terrazzo"], ["pastel", " an-s-pt", "Pastel"], ["electric", " an-s-el", "Electric"], ["hipen", " an-s-hp", "Hi-pen"], ["vintage", " an-s-vt", "Vintage"], ["midnight", " an-s-mn", "Midnight"], ["circle", " an-s-ci", "Circle"], ["scribble", " an-s-sb", "Scribble"], ["doubleunder", " an-s-du", "Double under"], ["bracketspan", " an-s-bs", "Bracket span"], ["pill", " an-s-pl", "Pill"], ["slant", " an-s-sv", "Slant"], ["chisel", " an-s-ch", "Chisel"], ["fatmarker", " an-s-fm", "Fat marker"], ["drybrush", " an-s-dr", "Dry brush"], ["crayon", " an-s-cr", "Crayon"], ["watercolor", " an-s-wc", "Watercolor"], ["pencil", " an-s-pc", "Pencil"], ["chalk", " an-s-cl", "Chalk"], ["felt", " an-s-ft", "Felt tip"], ["lacquer", " an-s-lq", "Lacquer"], ["papercut", " an-s-pp", "Papercut"]]
-def map_x_vj5v_3(x):
-    return [x[0], x[1]]
-KD_AN_BY = Object.fromEntries(KD_AN.map(map_x_vj5v_3))
-def map_x_vj5v_4(x):
-    return x[0]
-def compare_a_vj5v_3(a, b):
-    return b.length - a.length
-KD_AN_RE = RegExp("#(" + KD_HL_COLORS.map(map_x_vj5v_4).sort(compare_a_vj5v_3).join("|") + ")\\.([a-z]+)\\(([^()]+?)\\)", "g")
+KD_AN_BY = Object.fromEntries(KD_AN.map(lambda x: [x[0], x[1]]))
+KD_AN_RE = RegExp("#(" + KD_HL_COLORS.map(lambda x: x[0]).sort(lambda a, b: b.length - a.length).join("|") + ")\\.([a-z]+)\\(([^()]+?)\\)", "g")
 # (the guide shows each named style once, the colors taking turns)
-def map_x_vj5v_5(x, i):
+def map_x_hogv(x, i):
     c = KD_HL_COLORS[i % KD_HL_COLORS.length]
     return {"o": "#" + c[0] + "." + x[0] + "(", "c": ")", "cls": "an-hl an-hl-" + c[1] + x[1], "tag": "mark", "flags": [], "label": x[2]}
-KD_AN_GUIDE = KD_AN.map(map_x_vj5v_5)
+KD_AN_GUIDE = KD_AN.map(map_x_hogv)
 # Unique Styles Gallery as Keydown: @family-N@text@ (colorway 1 to 5)! Its 520 KB of styles load only when a page uses one.
 KD_US_FAMS = Set("neontube lava holo retrosun vapor sprinkles jelly puffy comic graffiti circuit blueprint led crt pixel aurora galaxy gem foil marble wood washi postit dymo enamel neumorph glassblob ring element origami bubblewrap denim leather chrome window receipt brick scales plaid gingham chevron cyber camo barber sunburst topo glitch hud hazard typewriter crayon brickneon marquee polaroid film brush watercolor stained tiedye popart riso scroll wax banner notebook capsule battery loading cloud glowtext patch softinset clay layers longshadow engraved webtwo retrodesk coderain bokeh ombre mesh swoosh circled spoiler gradtext shimmer extruded diecut letterpress faaqua fabubble faglass fameadow fawater faleaf faflare faswoosh facrystal faunderwater faorb fafrost fadew faeco fasunrise fapinstripe faclouds fataskbar faaquarium faribbon faluna fataskband fagadget fachannel famediawave fablade fapocket fablackglass fatoolbar faprogress fasearch fagltab faballoon fagrass fahorizon farainbow fasunbeam fapetals fawavecrest faripples farainglass faicecube fasnowglobe fashafts faglobe faveins fabamboo faskytext faliquidchrome faliquid faprism fasmoked faneonedge fahologlass fagelring fajellybean facandygloss famarble fawaterdrop fareflect faorbs fabrightribbon faswirl fabanner fabadge fatoggle faicontile fadunes fasunsetsea fatropical fawaterfall facluster fawaveline faecoleaf farecycle fasolar faenergy fapebble fashard faripplering falightleak faicetext fawatertext faglosstext fachrometext faleaftext faskypill famusicnote faflowcard faslider fbcapsule fbwand fbtitlebar fbvalley fbcaustic fbpetal fbstreak fbtwinswoosh fbfacet fbsoda fbpearl fbstacked fbdewbeads fbstatus fbsundisc fbbrushed fbcloudbank fbdockitem fbtank fbsash fbtaskpane fbtray fbgauge fbmenububble fbvisualizer fbhubtile fbclickwheel fbpiano fbribbongroup fbmarquee fbaddress fbdocktab fbtooltip fbflowers fbisland fbrainstreak fbskybeams fbdaisy fbsurf fbpuddle fbmisted fbfrostcorner fbsnowcap fbdappled fbplanet fbfern fbmat fbcloudtext fbchromerim fbleveltube fbprismedge fbgrille fbneonring fbiridescent fbtwinring fbgummy fbpeppermint fbsuperball fbwaterbead fbmirrorpill fbbokeh fbsilk fbflourish fbweb2 fbstarburst fbradio fbrunapp fbpastellayers fbmoonpath fbpalmshade fbrainshower fbfizztrail fbsignalwave fbdropbadge fbcycle fbbattery fbsignalbars fbfroststone fbbevel fbbreathe fbbloom fbfroststroke fbbubbletext fbstickertext fbglasstext fbmeadowtext fbskywindow fbpeel fbsideflow fbcheckbox fckeycap fctwinbubble fcthumb fchillsil fcbelow fcwillow fcsparkle fcvistaglow fccolumn fccurtain fcjewel fcfrostheader fcdewcorner fcecocap fcdawnbands fcgraph fccotton fcstartbar fcfishbowl fccornerribbon fclunawindow fcquicklaunch fcweather fcconsolecard fclightbars fcarrow fcminiscreen fcblackpearl fcsplit fcblocks fclens fcfoldertab fcchat fclawn fcsail fcrainbowrim fcsunburst fcblossomrow fcoceanbands fclilypad fcdrips fcicicle fcsnowflake fcpines fcmoon fcleaffan fcgrove fchorizontext fcsilver fcwavefill fcprismfan fcvisor fcunderglow fcfoil fcbrackets fcjellycube fcwrapper fcgumball fcsplash fcshelf fcspheres fctwist fcrings fcpricetag fcaward fcstepper fcnotify fcwindripple fcretrosun fcvines fccurrent fcfoam fcarc fcsprout fcloop fcplug fcbarchart fcstonestack fcbrick fccorona fcstreak fcglaciertext fcrippletext fccandytext fcmetaltext fcspringtext fccontrail fcpatch fcheadercard fcrange plripple plcaustic plsurface plscallop plsplash plbubbles pldeep plshimmer plclear plrays pldrop plshore plwake plmist plsunref pltiles plmosaic pllane plrope plbuoy pldepth plnodive plcoping plgutter pldrain plladder plboard plblock pllight plskimmer pldeck plterrazzo plwaterline plnighttile plpenny plring plbeachball plnoodle pltube plkick plgoggles plcap plfloatie plraft plwhistle plrescue pltower plflags plumbrella plcabana pltowel plweave plflipflop plsunscreen plshades plicepop plsoda plslush plcitrus plcocktail plmotel plneon plpalms platomic plpostcard plsunset plmorning plheat plchlorine plscore plpace plcaution plslide plcannon plpass plband plsticker plpatch plpin plvarsity plstencil plinflate plgel plfade plsplashtext plripplet plpolaroid pltape plradio plwaveedge pwcrest pwrefract pwshallows pwringlet pwdroptrail pwfoam pwwhirl pwjets pwburst pwglass pwwetglass pwshine pwundertow pwmistglow pwtidegrad pwbigtile pwsubway pwhexpenny pwbullnose pwlanenum pwdraincover pwsteps pwhandrail pwchevron pwdashrope pwplanks pwconcrete pwgate pwlattice pwgauge pwpleats pwthermo pwcover pwinfinity pwarc pwdivering pwdivestick pwsquirt pwballoon pwsnorkel pwflippers pwdonut pwmattress pwducky pwbuckethat pwvisor pwtowelroll pwbagweave pwcooler pwstraw pwsmoothie pwfreezepop pwsnowcone pwtwistrim pwsunhat pwsandal pwroundshades pwdrip pwwatch pwmegaphone pwneontube pwarrowsign pwmarquee pwsnackbar pwpolka pwstripesuit pwgingham pwhalfsun pwriso pwbadge pwribbon pwpennant pwstamp pwmedal pwtrophy pwlcd pwlapcount pwpixelwave pwglitch pwholo pwjelly pwmarble pwbubble pwlongshadow pwoutline pwdotted pwwavyline pwhighlight pwduo pwsunsetmono ptglitter ptdapple ptcrown ptcolumn pttarget ptwaveunder ptombre ptrain ptnightglow ptsunbeam pthorizon pticecube ptsteam ptfizz ptwavegloss ptkidney ptlapfloats ptdivewell ptspajets ptchecker ptorangegrout ptmosaicstrip ptdepthtile ptstones ptswag ptdeckdiag ptpickets ptwaterfall ptguardseat ptbeacon ptpipes ptporthole ptshower ptrules ptstripering ptwings ptvolley ptpolocap ptpaddles pttorpedo pthoop ptlounge ptbucket ptmask ptstrap ptvtowel ptaviator ptsqueeze ptorangeade ptlolly ptfloat ptshaved ptjuicebox ptbitten ptlanyard ptziplock ptbagtag ptcap ptrescueboard ptnoodles ptfirstaid ptscript ptinvite ptneonwave ptboomerang ptgoogie ptboomprint pttileletters ptsleeve ptjersey ptsplitflap ptadmit ptbooth ptslide ptwavestamp ptcalendar ptmixtape ptspeakers ptsurf ptgumbubble ptpopdots ptcomicburst ptextrude ptoutlineduo ptvgrad ptchrome ptfrosted ptcapsule pttoggle ptsunring pfcaustics pfwhitecap pfeddy pfrippleedge pftidepool pfseafoam pfmisting pfwakewash pfsurfline pfdewdrop pfglassy pfmoonbeam pfcurrentarrow pfbubbletrail pfdepthfade pfsparkleswim pfmosaicfade pfzigtile pfhexpave pfbrickborder pfcolumns pfarchway pfbalcony pfcabanastripe pfpergola pfstairrail pfdrain pfskimmer pflightbulb pfwallart pfterrazzo pfgateway pffountain pfflippers pfsnorkelset pfswimcap pfgoggles pfkickboard pfpullbuoy pfwhistle pfrescuetube pfpoolnet pfhose pfchlorine pftestkit pfthermo pftimer pflemonade pfpunch pfpopsicle pficecream pfwatermelon pfcoconut pfsmoothie pfchips pfseasonpass pfwristtag pflessoncard pflockerkey pfcheckin pfnametag pfmembercard pfstamp pfretrosun pfpostcard pfdinerstripe pfatomic pfpalmprint pfsunsetband pfmotelsign pfpennant pfbadge pfpatch pflongshadow pfstacktext pfgloweredge pfsplashtext pfwettext pfdashoutline pfinline pfglasstext pfcutpaper pfdoublewave pfpillswitch pfcornerdot pfpoolcard pfticker pfdivewave pfsplitgrad pfhalo fewindowrim fedialog fewizard fedesktopicon fetray fejump fetile fegadgetframe fethumbnail fealttab feribbontab fequickbar feprogressring fenotice fehelp fetoolkit fecontext feexplorer fesearchglass felock fespringrain fesummerglare feautumnleaf fewinterfrost fesnowdrift fethunder fefog fesunshower fehailglass fedewdawn feharvest feaurora fetwilight fesandstorm fetide fecherry felemon felime fegrape fekiwi fepeach feberry fejellybean fesprinkle fecaramel fesoda fegummy fecandycane fetaffy femarsh fecircuit fechip fedrive feusb fesd feled feantenna fewifi fefiber fecable fekeys fetouch feplay feeq fescanner feframeglass feticketaero felabelgel fecorners fenotch fecapsulebar fedoublebar fearcade fesheen fehalfmoon feaquatext fechromeink feglowink fegelink fewetink fefoilink feneoninkaero fedripink fefrostink feshineink fesplitink feoutlineink feblurink fehaloink feglassink pvlane pvdive pvsurge pvbrine pvriptide pvspray pvflow pvglint pvtrickle pvpuddle pvdew pvwaterline pvbubbly pvkelp pvtidal pvvortex pvtilemix pvharlequin pvstripetile pvcheckerlane pvbalustrade pvawning pvshutters pvlattice pvbeam pvstep pvgutter pvplank pvgravel pvmarble pvgrout pvarchrow pvpillar pvmaskstrap pvfinset pvfloatvest pvtubeinfl pvboardrail pvbuoyline pvanchor pvoar pvsup pvsail pvlifering pvflagbuoy pvdrybag pvcoolbox pvlollyswirl pvshavedcone pvmango pvlimeade pvcherrysoda pvpineslice pvwaffle pvsundae pvwristband pvtokens pvvoucher pvlogbook pvbadgepin pvclipboard pvlabeltape pvsignpost pvsunsetgrid pvpalmstripe pvdeco pvpoolparty pvbeachtowel pvsurfboard pvtikipattern pvpostage pvmatchbook pvbingo pvfloattext pvripplefill pvduotone pvlineart pvshadowstep pvbeadtext pvstamptext pvcutout pvhaloedge pvsplashbar pvdashrule pvtwocap pvtagline pvflagtext pvribbonrule pvbracketpool pvdotlead pxvolleyballnetmesh pxwaterpologoal pxrelaybaton pxdivingplatformedge pxsurfwaxbar pxpaddleboardrail pxkayakhullstripe pxcanoepaddleblade pxjetskihandle pxsailbatten pxsnorkeltubebend pxboogieboarddeck pxwakeboardbinding pxoarlockring pxlifejacketbuckle pxrashguardseam pxwetsuitzipper pxdivefinrubber pxtowropehandle pxwaterskitip pxtagbeltflag pxpaddleballface pxpoolfrisbeerim pxdartboardrings pxringtosspost pxsinkinggemtoy pxwaterpistolnozzle pxpoolbasketballnet pxkickballseams pxsandbaganchor pxbuoyancybelt pxfoambarbell pxaquajoggerbelt pxstepplatform pxwaterbikepedal pxpaceboardmarker pxaquaaerobicspole pxteamcapnumber pxscorenetcorner pxspikesplash pxdiveentryrip pxlapwakefan pxwaveballbounce pxtagtidering pxracelaneshimmer pxpoolpartybubbles pxkickturnfoam pxunderwatercheer pxgoalsplashcrest pxmatchpointglint pxscoreflipcard pxmatchclockbezel pxteamrosterstrip pxgamedaypass pxcaptainarmband pxrefereewhistletag pxwinnerbannerfold pxscoreboarddigits pxroundrobinchart pxpoolgametab pxmedalcountpill pxsportstenciltext pxteamslidetext pxgoallinetext pxscorechalktext pxbounceechotext pxrallyoutlinetext pxcourtmarkpill pxtimeouttoggle pxlevelupbadge pxmatchnotetag pxlaneracestrip pxdeckgamechalk pxsplashdodgeball pxtreasuredivechest pxpoolobstaclearch pxswimthroughhoop pxtugropeknot pxsprintstartmark pxpoolconestack pxdunktankseat pxraftracenumber pxpennantrelay pxsplashzonerope pxfairplayseal pxunderwaterhockeypu pxkidsrelaybib pxnetpostcap pxwavemachinepanel pxbeachcourtline pyterracottapot pyplanterbox pyhangingbasket pyfernfrondedge pysucculentrosette pyseedpacket pyplantmarkerstake pytrowelblade pywateringcanspout pygardenhosecoil pywheelbarrowtray pycompostbinslats pyflowerbededge pywindowbox pybirdbathripple pyraingaugetube pywindchimebars pysunstakelight pydewdropleaf pysteppingstonepath pygravelborder pyhedgetrim pytrellisdiamonds pypergolashade pymosaictabletop pypatioumbrellapole pycafechairback pyironscrollrail pybrickedging pyfountaintier pyrainchaincups pygardengatebars pypicketrow pydeckboardrun pylawnstripe pypoolfencepost pylatticescreen pyarborarch pygardenbenchslats pypaversbasketweave pytiledbacksplash pyoutdoorshowerpipe pypoolhouseroof pygardenlanterncage pystringlightbulbs pyhammockstand pydripline pysprinklerrow pyrainshowerstreaks pypuddlereflection pymorningmist pypondlilyring pywaterfallwallii pygardenpondedge pysundapplegrass pybreezesway pyeveningglowfade pygardenwelcomesign pyplantlabeltab pygardenjournalline pybrasshosetap pypotstandtag pybloomschedule pypationumberplate pyterracetab pyseedlingslidetext pyclayglazetext pygardenscript pystakeunderline pyleafshadowtext pychalkgardenboard pydewdroppill pyterracetoggle pyplantedstripecap pybirdhouseroof pyherbspiral pyraisedbedcorner pygardensundial pygazingball pypottingbenchtop pytwinespool pyprunerhandle pymulchchips pyvinetendril pymossstone pyfencerailcap pyclaysaucer pydownspoutrun pypondfountainspray pyhoneypotlid pzhotdogbun pzsoftpretzeltwist pznachochip pzfrybasketcone pzcorncobrows pzburgerstack pzpizzaslicewedge pzcorndogstick pzpopcornboxstripes pztacoshellfold pzgrilledskewer pzsandwichwedge pzchipbagcrimp pzwafflefrygrid pzeggrollcut pzbreadbasketcloth pzsnowconepaper pzmilkshakeglass pzsodafloatfoam pzsundaeboat pzpopsiclebite pzicecreamscoopdrip pzfrozenyogurtswirl pzicepopduo pzslushmachinewindow pzfrostedcuprim pzshavedicemound pzcandyappleglaze pzcottoncandycloud pzfunnelcakeswirl pzchurroridges pzwaffleconelattice pzlemonwheel pzorangeslicefan pzcherrystempair pzbendystrawbend pzcupliddome pzcocktailpickflag pzsodafountainnozzle pzfizzytonic pzsparklingsodapop pzlayeredpunch pzbluecuracaorim pzicedteaglass pzjuiceboxstraw pzsmoothiecupstripe pzwaterpitcherhandle pzcoconutwaterstraw pzicecubetray pzmenuboardchalk pzpricetagtie pzorderticketperf pzservingtrayrim pznapkindispenser pzcounterstoolseat pzorderwindowawning pzspecialboardbanner pzreceipttape pzloyaltypunchcard pzdailyspecialtab pzcombomealbadge pzcashdrawerslot pztipjarlid pzsundaescript pzsodapoptext pzfrostingtext pzsyrupdriptext pzorderuppill pzmenuitemrow pzkitchentimerdial pzallergydotbadge pzsnackcountdigits pzchefhatband pzpantrylabel pzdessertforktine pztraynumbertent pzfreshsqueezedseal pzcoldtab pzhottab pzberryskewer pzwatermelonrind pzpineapplecrown pzbananasplitdish pzlollipopspiral pzgummyring pzpoprockspack pzsprinkledust pzchocolatedipedge pzwhippedcreampeak pzpuddingcupfoil pqadmitticketperf pqrafflestub pqcoatchecktag pqlanyardbadge pqlostandfoundtag pqsigninsheet pqpunchcardholes pqstampcardgrid pqgiftcardstripe pqdaypassstrap pqfamilypassfold pqguestpasscorner pqseasonpassseal pqlockercombodial pqvaultkeytag pqziptietag pqluggagestraptag pqbookmarkribbon pqstickyflag pqindextab pqfoldertabedge pqlabelmakerstrip pqbarcodestrip pqcornermarkframe pqledgerline pqinvoiceheader pqtimesheetrow pqshiftcardslot pqrosterclip pqcalendarpagetop pqpartyinvitefold pqthankyounote pqenvelopeflap pqpostageperfedge pqhandstampsmudge pqcertificateborder pqawardrosettetail pqreportcardgrid pqswimtestcard pqlevelbadgepatch pqlessonschedulechar pqpoolrulescard pqclassrollcheck pqparentpickupsign pqwaiverline pqtearawaywristband pqwaterparkband pqeventbandwave pqvipbandfoil pqkidsbanddots pqdivestickerround pqsplashstickerburst pqhellonamelabel pqteachergoldstar pqhonorrollribbon pqminipennanttag pqeventwavebanner pqraffledrumnumber pqprizeticketstrip pqpassportpagemark pqclubcardcorner pqticketnumbertext pqstampedsealtext pqhandwrittenfill pqtypedformtext pqblackoutstrip pqhighlightpasstext pqdatestamprow pqpassslidetext pqlabelshadowtext pqclipframetext pqpinnotetext pqmemotab pqcheckedpill pquncheckedpill pqpriorityflagtext pqarchivefoldertab pqringbinderedge pqspiralnotebookedge pqgraphpapercell pqblueprintsheettick pqtornpageedge pqstickersheetrow pqwashitapedots pqwashitapestripe pqpapercliploop pqrubberbandloop pqstapleline pqholepunchstrip pqdesknameplate pjseigaihawavesprint pjginghamtowel pjhoundstoothdeck pjtropicalleafprint pjsunsetstripes pjshellprintfan pjfishscaleprint pjlatticediamondprin pjargylebeach pjterrazzochips pjmoirewaves pjopartrings pjmemphissquiggle pjconfettiburst pjpinstripecabana pjbuntingtriangles pjatomicstarburstpop pjboomerangwave pjbeachsidechecker pjpoolhalldiamonds pjrainbowarcprint pjretrosunrise pjwavepennantprint pjtickerstripe pjsailboatrow pjpostcardstamprow pjtoggleswitchon pjtoggleswitchoff pjslidertrack pjstepperdots pjsegmentedleft pjsegmentedright pjtooltipbubble pjnotificationtoast pjsearchfieldrim pjinputfocusglow pjcheckboxtile pjradiofloat pjtabpillactive pjtabpillidle pjbreadcrumbchevron pjpaginationdot pjcountbadge pjavatarring pjprogressringchip pjskeletonloader pjratingstars pjribbonbannerfold pjaccordionheader pjmenuitemhover pjdropdownchip pjdatechip pjtaginputpill pjcommandkeycap pjloadingbar pjdialogtitlebar pjstatusdotonline pjstatusdotbusy pjretromarqueetext pjsunsetgradienttext pjwavefilltext pjblockprintshadow pjoffsetprinttext pjinktraptext pjhairlinecaps pjpostercapstext pjneonprinttext pjlinocuttext pjgoogieboomerangbar pjmotelarrowsign pjdinercounterchrome pjjukeboxglowstripe pjsurfrockheader pjtikitotemband pjpolkadotsuit pjsunglasseslensrow pjparlourstripeawnin pjrollerrinkcarpet pjdriveinscreenframe pjbowlingpanelchevro pjhotrodflameedge pjscooterracingstrip pjseasidecarouselpol pjferriswheelspokes pjcottonstripecloud pjlidodeckrail pjcarnivalticketroll pjpoolhallsigntube pjpastelpapercut pjlinenweaveprint qacannonballcrown qatidalstripes qaskippingstone qaraindroprows qasprinklerfan qalapwake qafogbank qapondrings qawaterlinescallop qapuddleedge qadockreflection qaaquaprism qaladderrungs qadivingboardgrip qalanehook qaskimmerbasket qapoolwallclock qaconcretesteppingst qapoolumbrellastand qaslattedfence qapoolfloordots qadraincross qatileborderstrip qahottubcover qapoolgatelatch qalifeguardchairleg qapoolnoodleends qabeachballwedges qapoolloungerback qatubevalve qawatergunbarrel qasandpailhandle qashovelblade qakitetailbows qapoolraftseams qagogglestrapclip qabathtoyboat qadivebrick qawaterbombknot qaflipflopthong qaswimtrunkswaistban qarashvestpanels qawidebrimhat qasunblockbottle qatanlineband qazincnosestripe qaseashellridges qaanchortattoopatch qasandcastlecrenels qapalmfrondfan qacoconutshellhalves qaicedteacubes qalimewheel qapretzelsalt qacorndogskewer qanachocheesedrizzle qapizzasliceedge qafrankbunsplit qaicepopstick qasundaecherry qaslushielayers qahoneydipper qawaterbottlecap qaswimtestsign qabewaretriangle qahoursboard qaarrowpost qashowerheadplate qanumberdisc qawaxsealstamp qafoldedcornertag qaluggagestrap qaropeframe qaseigaihawaves qalifebuoybands qasunburstpanel qafishscaletiles qatropicalleafrows qacrosshatchtowel qadotmatrixsun qaargylefloat qaaquabead qafrostedlens qawaterlevelgauge qadigitaldepthsign qapagerdisplay qawetglasspane qadashunderglow qadoubleunderlinewav qacornerbrackets qbcafelightstrand qbpaperlanternribs qbglowsticksnap qbdiscoballfacets qbspotlightbeam qbneontubearc qbledstripsegments qbsparklerrays qbfireworkburst qbfloatingcandle qblaserfan qblavadotgrid qbballoonarchbubbles qbconfettipop qbstreamercurl qbpartyhorncone qbpinatafringe qbcupcakelinerpleats qbbirthdaycandlestri qbgiftribboncross qbpennantbunting qbcakelayers qbnapkintrianglefold qbphotopropmustache qbvinylgrooves qbequalizerbars qbspeakerconerings qbcassettewindow qbheadphoneband qbmicwindscreen qbpianokeyrow qbtapereelspokes qbpineapplerindscale qbmangoslicehatch qbcottoncandyfluff qbgummybearring qbjellybeanspeckle qbmarshmallowpillow qbcandiedpeeltwist qbbobapearls qbswirlpopcandy qbwafflebowlgrid qbwristbandloop qbticketstubperforat qbrafflerolledge qbboardingpassstrip qblanyardclip qbstickersheetpeel qbembossedlabeltape qbindexcardruling qbmaskingtapestrip qbstickynotecurl qbreceiptzigzag qbpostmarkcircles qbrescuebinocularlen qbraftvalvecap qbdrybagrolltop qbseascootergrip qbkelpribbon qbchannelmarkerbuoy qbfishingbobber qbnetfloatbeads qbanchorchainlinks qbhullwaterline qbshipwheelspokes qbmemphissquiggles qbatomicorbitrings qbcheckerflag qbzigzagchevronroll qbbauhausshapes qbstarburstbadge qbpolkaringdots qbsunrayposter qbplaidblanket qbquiltsquares qbdoilylace qbrickracktrim qbneonscriptunderlin qbblockshadowstack qbstencilcut qbwobbleoutline qbmarkerscribbleunde qbstickerhalotext qbchalkboardtext qbembossedlettering qbombresplitletters qbtickerhighlightbar qbunderconstructiont qbcloudbubble qbconfetticannonstre qcwrenchjaw qctapemeasureticks qchexbolthead qcscrewslot qcpaintchipstrip qcsawtoothedge qcpegboardholes qctoolboxlatch qclevelbubble qcclampjaw qcrivetplate qcworkbenchgrain qctentpeak qcsleepingbagquilt qccampfirelogs qccompassrose qctrailmarkerblaze qclanternmesh qccanteenstrap qcropecoil qcbinocularcord qcpinetreerow qcmarshmallowskewer qccampmugenamel qcfishbonespine qcsunriseoverhills qcwhittlestick qcboardwalkplanks qcobservationwheelsp qcskeeballrings qcarcadetoken qcclawmachineglass qcpinballbumper qcredemptionticketst qccarouselstripe qccottoncandycone qcrollercoastertrack qcbumpercarrail qcdunktanktarget qcsouvenirpennypress qcpipingedge qcribbontails qcscallopvalance qcfringetassels qcbindingtapeedge qcbuttonrow qczipteeth qcgrommetedge qcbasketweaveband qcherringbonestrip qcstitchedpatch qcwovenlabeledge qcriverbendlines qclakeglasssheen qccreekstonepath qcreedbed qcdragonflywing qclilypadnotch qctidechartwave qcpebblebeachdots qcwaterfallstreaks qcmoonlitwater qcdewonglass qcsaltsprayfleck qcthermosband qccoolerlidridge qciceblockchill qclemonwedge qcjuicepouchstraw qcpicniccheckcloth qcbasketlidhandle qccoffeesteam qcfieldguidetab qcmapfoldcrease qcmeritbadgeedge qcluggagetaghole qcpassportstampring qcseedpacketfold qctrailsigncarve qcreflectiontext qcneonoutlinesign qcpennantbannertext qcstrikeinkpen qcboldunderlinebar qcrubberstampslant qcgradientruletext qcledgerlinepaper qcfishingnetmesh qcweathervanearrow qcbarndoorbrace qllagoonripples qlrollingswell qlfoamlace qlunderwatersunrays qlpoolfloorglow qlglasssurface qlwavecomb qlrisingbeads qlchlorinecloud qlaquamarinefade qltidalladder qlsplashring qllappingfringe qldewbeads qllightlattice qlraintaps qlripplestack qlglimmerrow qlmoondip qlsunglare qlsparklewake qlseafoamcap qlwhitewaterstreaks qlshallowshimmer qldeepbluecore qlbluehourline qlsunsetripple qldropletpair qlpuddlegleam qlsurfcurl qlcrestingwave qlreeflight qltidechartlines qlwaterlevelmark qlslowcurrent qljetstream qlmirrorpool qlcoolmistband qlseaglass qlmaelstrommini qlrippleletters qldrippingletters qlfrostedink qlaquaoutline qltidemarktext qlwaterslidetext qlsparkletext qlwetedgepill qlherringbonefloor qlbasketweavetile qlharlequindiamonds qloctagondottile qlchevronmosaic qlpebblemosaic qlquatrefoiltile qlwidegroutgrid qltrianglemosaic qlgreekkeyband qlplustilegrid qlrunningbondbrick qlcobblestones qlrippletile qlpinwheeltile qlcornercuttiles qlstripetileedge qlwavetileband qlarchtilerow qldotgridtile qlstarbursttile qldoubletileborder qllanefloorline qldepthnumbertile qlantislipdots qlminicheckfill qldiamondlatticetile qlnestedsquares qlpatchworksquares qlgraphpaperpool qlwavebrickrow qlportholerow qlstainedpoolglass qlropetwist qlchainlinkfence qlpoolmatgrip qlwaffletowel qlreedweave qlglassbrick qlterracesteps qlmosaictext qlgroutlinetext qlstencilcuttext qltileshadowtext qlsquarelabeltile qldivingboardspring qlblocknumberplate qlfloatdiscrope qlturnmarkerbunting qlvacuumhose qlpumpdial qlheaterfins qlreturnjetnozzle qlladderhandrailarch qldeckdrainslots qlexpansionjoint qlcoverreel qlsunshelfsteps qltanningledge qlretainingwallblock qlplantertrough qlcabanacurtain qlsailshade qlumbrellapanels qlcedardeckgrain qlboardwalknails qlrailingposts qlstonewallcourses qlhingebar qlpadlockplate qllampcage qlstringlightbulb qllanternframe qltikitorch qlfirepitring qlspajetsrow qlspastephandle qlsaunabenchslats qlsteamvent qlrinseshowerstalk qlfootrinsebasin qlwaterspigot qlhosereelcoil qltelescopicpole qlchemicaldrumstripe qlnetframe qlbrushbristles qlstampedplatetext qlflamingofloatneck qlunicornhornfloat qlpizzaslicefloat qldonutsprinklefloat qlpineapplefloat qlavocadohalffloat qlsharkfinfloat qldolphinwavetoy qlwhalespout qlstarfishtoy qlcrabclawpincer qlturtleshellfloat qltoysailboat qlpaddlewheelboat qlsubmarineporthole qlrafthandleloop qlslidechutecurve qlsprayringpad qlwigglesprinkler qlflyingdisc qlboomerangtoy qljumpropegrip qlhulahoopstripes qlhoopnet qlringtosspegs qldivegem qlbubblewand qlbubbleblowerfoam qlsidewalkchalk qltoybuckethandle qlvolleyballseams qlpaddleballracket qlnoodleslicering qlinnertubering qltireswing qlfloatingduckrow qltoyblockstuds qlwatertablebasin qlpartyhatcone qlconfettipopper qlballoonletters qlfoamletters qltoyblockletters qlgumballspiral qlnoseclip qlearplugpair qlswimparachute qldragsuitmesh qltechsuitseams qlracingbriefstripe qlcentersnorkeltube qlmeshswimbag qltowelhook qlcombinationdial qlsportsdrinksqueeze qlpaceclockface qlpaceclockticks qlwhistlecord qlstarterhorn qllanerulerticks qlledgewedge qltouchpadplate qlmeetboarddigits qlheatsheetrows qlpodiumsteps qlrelaybatongrip qlbuoyband qlresistanceband qltempobeeper qlheartratestrap qltrackerscreen qlfitnessring qlyogamatroll qlaquajogbelt qlaquadumbbell qlpooltreadmillbelt qlnoodlebend qlzipsealstrip qlsurfleashcoil qlskimboardedge qlbodyboardgrip qlwetsuitpanels qldiveweightbelt qldepthgaugedial qlracebib qlracingnumerals qlscoreboardtext qlsunscreensqueeze qllipbalmstick qlbeachtowelstripes qltowelfringe qlbeachblanketplaid qlsandduneripples qlseashellspiral qlscallopshellfan qlconchhorn qlstarfishdots qlsandpailstripe qlbeachumbrellapole qlsunvisorbrim qlstrawhatweave qlhatbandribbon qlsunglassesframe qllensgradientshades qlflipflopstrap qlsandalbuckle qlcoolerlatch qlpicnicbasketweave qlcheckernapkin qlbeachchairslings qlhammockcurve qlpalmfrondstrip qlcoconuthusk qlsunrayburst qltanlinefade qlheatshimmer qllighthousebeam qlpierposts qldriftwoodplank qlmessageinbottle qltreasuremapedge qlcompassrosedot qlanchorropeknot qllifeguardflagpair qlsaltspray qlbeachhutroof qlsunsetpostcardbeac qlsunbathetext qlsandwriting qlsaltwaterlabel qlbeachdayticket qlmocktailumbrella qltropicalpunchlayer qlbluelagoonglass qlsunrisestripes qlfoamtoppedcup qlcoconutwatercarton qlsparklingbubbles qlseltzercan qlcanpulltab qltoniclabel qlicedcoffeefoam qltapiocapearls qlbubbleteadome qlmilkshakewhip qlpairedstraws qllemonwedgerim qlsaltrim qlsugarrimsparkle qlcubetraygrid qlicebucketrim qlthermosflask qlwaterjugspout qlcoolerbubble qlpitcherhandle qlmasonjarlid qlstrawwrappertwist qlcocktailshaker qlpapercupsleeve qlbentstraw qlcitrussqueezer qlfruitskewer qlicepopdrip qlfrozenslushcup qlsmoothiebowltoppin qljuicebarmenu qltaphandle qlcoasterround qlcrownbottlecap qlfizzletters qlstrawletters qlicecubetext qlsoftserveswirl qlwaffleconegrid qlsprinkledonut qlcupcakeliner qlcookiechips qlmacaronlayers qlcandyflosspuff qlcornkernelrows qlpopcornbucket qlfrycarton qlburgerlayers qlmustardzigzag qltacofold qltortillachip qlsandwichcut qlpizzaboxlid qlpicklechips qlorangeslicering qlpineappleround qlberrycluster qlcherrypair qlgrapebunch qlmangoslice qlkiwislice qlfruitsaladcup qlyogurtparfait qlgranolabar qlhoneycombcells qllollywhorl qlgumdroprow qljellybeanpair qlchocolatesquares qlcandywrappertwist qlcandystripepole qlicecreamsandwich qlfrozenyogurtcup qlsnacktraydivider qllunchboxlatch qlbentocompartments qlcheesewedgeholes qlcrackerdots qlgummyletters qlsprinkletext qlfrostingdriptext qlicingpipeedge qldaypassstub qlholepunchcard qllanyardclasp qlhangtagstring qlpricestickerburst qlsalebannercorner qlgiftcardstrip qlloyaltystampsrow qlmembershipchipcard qlmagneticstripe qlparkingticket qlraffletickettear qlboardingpasscut qlmovieticketnotch qlconcertwristband qlglowwristband qlidbadgewindow qlvisitorlabel qlnamestickerhello qllibrarycardpocket qlbustransfer qltollreceipt qlluggagelabel qlkeytagring qlroomkeycard qldogtagchain qlhouserulescard qlswimlessonlevel qlprogressstickercha qlreportcardedge qlbusinesscardstack qlindexcardlines qlfoldertablabel qlstickynotecorner qlpaperclipcorner qlbinderringholes qlwaxtagtie qlbarcodelabelbar qlqrcornermarks qlserialnumbertext qlstampdatetext qladmitwristlettext qlnodivingroundel qlwalkdonotrun qlwetfloorwedge qldepthmarkerpost qlshallowendplate qldeependplate qlguardondutyflag qlbeachclosedflag qlcheckindesk qllockerroomarrow qlrestroomsquare qlshowerfirstsign qltowelsheresign qlexitdoorsign qlemergencyphonestri qlrescuecrosspanel qlaedheartbox qlcapacityplate qldoorhangerhours qltrailmarkerpost qlstreetnameblade qlbusstopflag qldirectionfingerpos qlwelcomematstripe qlchevronwayband qlparkingbaynumber qlbikerackloops qlconestripeband qlbarriertape qlhazardedge qlspeedbumphumps qlcrosswalkzebra qlroadedgedash qlbuntingstring qltwintriangleflags qlwindsockstripes qlhangingbannerpole qlsandwichboard qlchalkboardmenu qlfrostwindowdecal qlopenneonsign qllightboxpanel qlbillboardframe qlstreetlampglow qlstencilsignletters qlmarqueeletters qlmemphistriangles qlconfettiprint qlwavystripeprint qlscallopprint qlhoundstoothpool qlpooltartan qlpinstripesuit qlcandycheck qlhibiscusspot qlpalmshadowstripes qltikiband qlmidcenturystarburs qlatomicorbit qlspaceagedots qlmodsquares qlopringtarget qlgroovywaves qlrainbowarch qlrecordgrooves qlrecordsleeve qlcassettelabel qlvhsstripe qlinstantphotoframe qlfilmstripborder qldriveinmarquee qlneonpalm qlsynthgridhorizon qlglossyorbpill qleightbitwater qlcrossstitchborder qlrunningstitch qlmacramefringe qlknitrib qlquilteddiamonds qldenimstitch qlflannelplaid qllinenweave qlburlapsack qlpaperdoilylace qlwallpaperdots qlbandanadots qlbatikwaves qltiedyerings qldipdyeombre qlikatblurstripes qlkilimdiamonds qlmudclothmarks qlretroscripttext qlgoogieletters qlvinyldecaltext qlpennantscripttext qlgoldstarseal qlrosetteribbon qlparticipationribbo qlfirstplaceband qlmedalribbonv qllaurelsides qlshieldcrest qlrankchevrons qlmeritbadgestar qlsashdiagonal qlvarsitypatch qlembroideredoval qlirononpatch qlscallopseal qlstarburststicker qlnotarysealring qlpostmarkcircle qlairmailframe qlpostageperforation qlcustomsovalstamp qlrubberstampbox qlinkpadedge qldatestampwheel qlapprovedtilt qlcertifiedtails qlhonorrollbar qltrophycuphandles qlmedalhangerloop qlpinbackbutton qlenamelpinoutline qllapelflagpin qlnameplaque qlplaquescrews qlengravedplate qlcrestbannercurl qlmonogramcircle qlheraldicbar qlhalloffameframe qlwalkoffamestar qlchampionbeltplate qllanewinnerflag qlrecordholdertag qlperfectscorebadge qlstreakflametag qllevelupchevron qlachievementbar qlembossedsealtext qlfoilstamptext fdglassbtn fdtaskbar fdtitlebar fdaddress fdtab fdtooltip fdmenuitem fdscroll fdslider fdswitch fdcheck fdradio fdprogress fdspinner fdbadge fdsearchbox fdcombo fdtoolbar fdstatus fdsidebar fdmeadow fdrainbow fdcloudbank fddaisy fdsunrise fdreeds fdpebble fddewleaf fdseedling fdbutterfly fdladybug fdfireflies fdstarfield fdwaves fdcanyon fdtulips fdbirch fdmoss fdskyline fdrss fdcalendar fdclock fdbattery fdsignal fdvolume fddial fdtoggle fdnotepad fdcpu fddisk fdmail fdraindrop fdthermo fdcompass fdradar fdcamera fdmic fdspeaker fdremote fdpillduo fdhexgel fdoval fdtabletop fdgelstripe fdmirror fdbevel fdsoftbox fdemboss fdchrome fdpearlstrip fdruby fdcrystal fdlamp fdglasstxt fdreflect fdglowtxt fdgeltxt fdshadowtxt fdoutlinetxt fdgradtxt fdembosstxt fdneontxt fdwatertxt fdstripetxt fdbubbletxt fdfrosttxt fdmarkertxt fdcaps fdbreadcrumb fdlinkhover".split(" "))
 KD_US_RE = regex(r"@([a-z0-9]+)(?:-([1-5]))?@([^@\n]+?)@", "g")
@@ -70,15 +49,11 @@ def kdEnsureUniqueStyles():
     l.rel = "stylesheet"
     l.href = KD_US_CSS
     document.head.appendChild(l)
-def compare_a_vj5v_4(a, b):
-    return b.o.length - a.o.length
-KD_ALL = KD_CORE.concat(KD_MKT).slice().sort(compare_a_vj5v_4)
+KD_ALL = KD_CORE.concat(KD_MKT).slice().sort(lambda a, b: b.o.length - a.o.length)
 # Timer registry: playback ribbons register intervals, cleared on every render!
 kdTimers = Set()
 def kdClearTimers():
-    def each_id(id):
-        return clearInterval(id)
-    kdTimers.forEach(each_id)
+    kdTimers.forEach(lambda id: clearInterval(id))
     kdTimers.clear()
 def kdBlip(freq, dur):
     try:
@@ -208,9 +183,7 @@ def kdHandleAppletClick(el):
                 cap = 3 if cap == 0 else cap - 1
                 st.kdCap = String(cap)
                 kdBlip(300 + cap * 100, 0.1)
-                def each_b(b, i):
-                    return b.classList.toggle("drain", i >= cap)
-                el.querySelectorAll(".juice-block").forEach(each_b)
+                el.querySelectorAll(".juice-block").forEach(lambda b, i: b.classList.toggle("drain", i >= cap))
                 break
         case "calendar":
             kdBlip(700, 0.05)
@@ -220,9 +193,7 @@ def kdHandleAppletClick(el):
                 const r = (parseInt(st.kdRating or "0", 10) + 1) % 4
                 st.kdRating = String(r)
                 kdBlip(600 + r * 50, 0.06)
-                def each_s(s, i):
-                    return s.classList.toggle("star-glow", i < r)
-                el.querySelectorAll(".rating-star-node").forEach(each_s)
+                el.querySelectorAll(".rating-star-node").forEach(lambda s, i: s.classList.toggle("star-glow", i < r))
                 break
         case "counter":
             block:
@@ -378,9 +349,7 @@ def kdHandleAppletClick(el):
                 const r = (parseInt(st.kdRating or "0", 10) + 1) % 4
                 st.kdRating = String(r)
                 kdBlip(600, 0.05)
-                def each_b_2(b, i):
-                    return b.classList.toggle("bead-glow", i < r)
-                el.querySelectorAll(".matrix-bead").forEach(each_b_2)
+                el.querySelectorAll(".matrix-bead").forEach(lambda b, i: b.classList.toggle("bead-glow", i < r))
                 break
         case "latchlock":
             block:
@@ -430,9 +399,7 @@ def kdBlockMarkup(name, data, fmt):
     def f(i, dflt):
         return fmt(parts[i].trim() if parts[i] != undefined and parts[i].trim() != "" else dflt)
     def lines(dflt):
-        def map_t(t):
-            return t.replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;")
-        return (parts if parts.length else dflt).map(map_t).join("\n")
+        return (parts if parts.length else dflt).map(lambda t: t.replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;")).join("\n")
     if KD_BLOCK_BOXES[name]:
         return "<div class=\"aqua-aero-box" + (" " + KD_BLOCK_BOXES[name][0] if KD_BLOCK_BOXES[name][0] else "") + "\"><div class=\"aqua-box-content\">" + f(0, KD_BLOCK_BOXES[name][1]) + "</div></div>"
     if KD_BLOCK_PANELS[name]:
@@ -457,10 +424,10 @@ def kdBlockMarkup(name, data, fmt):
         case "console":
             return "<div class=\"writedown-console-block\"><div class=\"console-block-header\"><span>⚠️ SYSTEM DEBUG CONSOLE</span></div><pre class=\"console-block-content\">" + lines(["error: Undefined reference tracking index bounds fault."]) + "</pre></div>"
         case "diff":
-            def map_t_2(t):
+            def map_t(t):
                 t = t.trim()
                 return "<p" + (" class=\"diff-add\"" if t[0] == "+" else (" class=\"diff-del\"" if t[0] == "-" else "")) + ">" + fmt(t) + "</p>"
-            return "<div class=\"writedown-diff-block\"><div class=\"diff-row-content\">" + (parts if parts.length else ["+ function initializeWorkspace() {", "- function setupOldEngine() {"]).map(map_t_2).join("") + "</div></div>"
+            return "<div class=\"writedown-diff-block\"><div class=\"diff-row-content\">" + (parts if parts.length else ["+ function initializeWorkspace() {", "- function setupOldEngine() {"]).map(map_t).join("") + "</div></div>"
         case "horizon":
             return "<div class=\"writedown-horizon-block\"><div class=\"horizon-pitch-line\"></div></div>"
         case "waypoint":
@@ -472,9 +439,7 @@ def kdBlockMarkup(name, data, fmt):
         default:
             return None
 def kdRenderBlock(name, data):
-    def kd_block_markup_fn_t(t):
-        return kdRender(t)
-    return kdBlockMarkup(name, data, kd_block_markup_fn_t) or ""
+    return kdBlockMarkup(name, data, lambda t: kdRender(t)) or ""
 # Flag -> applet kind mapping!
 def kdKindFor(def_):
     f = def_.flags or []
@@ -644,19 +609,11 @@ def kdRender(raw):
         store.push(html)
         return "\u0000" + (store.length - 1) + "\u0000"
     # \$ keeps a dollar sign, then math comes before the backslash rule so LaTeX like \{ and \, stays whole
-    def replace_2():
-        return stash("$")
-    mtext = text.replace(regex(r"\\\$", "g"), replace_2)
-    def replace_m(m, t):
-        return stash(kdMathHtml(t.trim(), True))
-    mtext = mtext.replace(regex(r"\$\$([\s\S]+?)\$\$", "g"), replace_m)
-    def replace_m_2(m, pre, t):
-        return pre + stash(kdMathHtml(t, False))
-    mtext = mtext.replace(regex(r"(^|[^\w$])\$(?=\S)([^$\n]*?\S)\$(?![\w$])", "g"), replace_m_2)
+    mtext = text.replace(regex(r"\\\$", "g"), lambda: stash("$"))
+    mtext = mtext.replace(regex(r"\$\$([\s\S]+?)\$\$", "g"), lambda m, t: stash(kdMathHtml(t.trim(), True)))
+    mtext = mtext.replace(regex(r"(^|[^\w$])\$(?=\S)([^$\n]*?\S)\$(?![\w$])", "g"), lambda m, pre, t: pre + stash(kdMathHtml(t, False)))
     # &sparklet&: a lone & on each side, hugging the words (not inside a word like AT&T, and never part of &&)
-    def replace_m_3(m, pre, inner):
-        return pre + stash("<span class=\"sparklet-text\">" + kdEscapeHtml(inner) + "</span>")
-    mtext = mtext.replace(regex(r"(^|[^\w&])&(?=[^\s&])([^\s&](?:[^&\n]*[^\s&])?)&(?![\w&])", "g"), replace_m_3)
+    mtext = mtext.replace(regex(r"(^|[^\w&])&(?=[^\s&])([^\s&](?:[^&\n]*[^\s&])?)&(?![\w&])", "g"), lambda m, pre, inner: pre + stash("<span class=\"sparklet-text\">" + kdEscapeHtml(inner) + "</span>"))
     # [color]__underline__, [color]~_wavy underline_~ and [color]-_strike_-, hugging the words (the [color] is optional: a code like R or a #hex; the old single _underline_ works too)
     KD_DECO_PAL = {"R": "#ef4444", "O": "#f97316", "GL": "#ea9f08", "Y": "#ead708", "L": "#84cc16", "G": "#10b981", "TU": "#30e5cd", "T": "#06b6d4", "C": "#30d3e5", "B": "#3b82f6", "PR": "#a855f7", "PK": "#ec4899", "SL": "#b4b4b4"}
     def kdDeco(kind, c, inner, pre):
@@ -665,48 +622,28 @@ def kdRender(raw):
             return None
         st = " style=\"text-decoration-color:" + col + "\"" if col else ""
         return pre + stash(("<s" + st + ">" if kind == "s" else ("<u class=\"kd-wavy\"" + st + ">" if kind == "w" else "<u" + st + ">")) + kdEscapeHtml(inner) + ("</s>" if kind == "s" else "</u>"))
-    def replace_m_4(m, pre, c, inner):
-        return kdDeco("w", c, inner, pre) or m
-    mtext = mtext.replace(regex(r"(^|[^\w\[])(?:\[(#[0-9a-fA-F]{3,8}|[A-Z]{1,2})\])?~_(?=[^\s_])([^\n]*?[^\s_])_~(?!\w)", "g"), replace_m_4)
-    def replace_m_5(m, pre, c, inner):
-        return kdDeco("s", c, inner, pre) or m
-    mtext = mtext.replace(regex(r"(^|[^\w\[-])(?:\[(#[0-9a-fA-F]{3,8}|[A-Z]{1,2})\])?-_(?=[^\s_])([^\n]*?[^\s_])_-(?!\w)", "g"), replace_m_5)
-    def replace_m_6(m, pre, c, inner):
-        return kdDeco("u", c, inner, pre) or m
-    mtext = mtext.replace(regex(r"(^|[^\w_\[])(?:\[(#[0-9a-fA-F]{3,8}|[A-Z]{1,2})\])?__(?=[^\s_])([^\n]*?[^\s_])__(?![\w_\]])", "g"), replace_m_6)
-    def replace_m_7(m, pre, inner):
-        return pre + stash("<u>" + kdEscapeHtml(inner) + "</u>")
-    mtext = mtext.replace(regex(r"(^|[^\w_\[])_(?=[^\s_])([^_\n]*?[^\s_])_(?![\w_\]])", "g"), replace_m_7)
+    mtext = mtext.replace(regex(r"(^|[^\w\[])(?:\[(#[0-9a-fA-F]{3,8}|[A-Z]{1,2})\])?~_(?=[^\s_])([^\n]*?[^\s_])_~(?!\w)", "g"), lambda m, pre, c, inner: kdDeco("w", c, inner, pre) or m)
+    mtext = mtext.replace(regex(r"(^|[^\w\[-])(?:\[(#[0-9a-fA-F]{3,8}|[A-Z]{1,2})\])?-_(?=[^\s_])([^\n]*?[^\s_])_-(?!\w)", "g"), lambda m, pre, c, inner: kdDeco("s", c, inner, pre) or m)
+    mtext = mtext.replace(regex(r"(^|[^\w_\[])(?:\[(#[0-9a-fA-F]{3,8}|[A-Z]{1,2})\])?__(?=[^\s_])([^\n]*?[^\s_])__(?![\w_\]])", "g"), lambda m, pre, c, inner: kdDeco("u", c, inner, pre) or m)
+    mtext = mtext.replace(regex(r"(^|[^\w_\[])_(?=[^\s_])([^_\n]*?[^\s_])_(?![\w_\]])", "g"), lambda m, pre, inner: pre + stash("<u>" + kdEscapeHtml(inner) + "</u>"))
     # a backslash keeps the next symbol as itself (\#R#x# shows "#R#x#"), and \\ shows one backslash; letters and digits are never touched
-    def replace_m_8(m, c):
-        return stash(kdEscapeHtml(c))
-    s = kdEscapeHtml(mtext.replace(regex(r"\\([^A-Za-z0-9\s])", "g"), replace_m_8))
+    s = kdEscapeHtml(mtext.replace(regex(r"\\([^A-Za-z0-9\s])", "g"), lambda m, c: stash(kdEscapeHtml(c))))
     def escRe(t):
         return t.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
     # Unique Styles: their text still gets bold, chips and the rest below!
-    def replace_m_9(m, fam, n, inner):
+    def replace_m(m, fam, n, inner):
         if not KD_US_FAMS.has(fam):
             return m
         kdEnsureUniqueStyles()
         return stash("<span class=\"us-chip us-" + fam + " us-" + fam + "-" + (n or 1) + "\">") + inner + stash("</span>")
-    s = s.replace(KD_US_RE, replace_m_9)
+    s = s.replace(KD_US_RE, replace_m)
     # gel highlights first; the text inside them still gets bold, chips and the rest below!
-    def replace_m_10(m, k, inner, end):
-        def find_x(x):
-            return x[0] == k
-        color = KD_HL_COLORS.find(find_x)[1]
+    def replace_m_2(m, k, inner, end):
+        color = KD_HL_COLORS.find(lambda x: x[0] == k)[1]
         return stash("<mark class=\"an-hl an-hl-" + color + ({"_": " an-s-ul", "~": " an-s-st", "=": " an-s-bx", "]": " an-s-cb", "-": " an-s-sl", "[": " an-s-br", ">": " an-s-gu", "[[": " an-s-db"}[end] or "") + "\">") + inner + stash("</mark>")
-    s = s.replace(KD_HL_RE, replace_m_10)
-    def replace_m_11(m, k, name, inner):
-        def find_x_2(x):
-            return x[0] == k
-        return stash("<mark class=\"an-hl an-hl-" + KD_HL_COLORS.find(find_x_2)[1] + KD_AN_BY[name] + "\">") + inner + stash("</mark>") if name in KD_AN_BY else m
-    s = s.replace(KD_AN_RE, replace_m_11)
-    def replace_m_12(m, k, inner):
-        def find_x_3(x):
-            return x[0] == k
-        return stash("<mark class=\"an-hl an-hl-" + KD_HL_COLORS.find(find_x_3)[1] + " an-s-ink\">") + inner + stash("</mark>")
-    s = s.replace(KD_INK_RE, replace_m_12)
+    s = s.replace(KD_HL_RE, replace_m_2)
+    s = s.replace(KD_AN_RE, lambda m, k, name, inner: stash("<mark class=\"an-hl an-hl-" + KD_HL_COLORS.find(lambda x: x[0] == k)[1] + KD_AN_BY[name] + "\">") + inner + stash("</mark>") if name in KD_AN_BY else m)
+    s = s.replace(KD_INK_RE, lambda m, k, inner: stash("<mark class=\"an-hl an-hl-" + KD_HL_COLORS.find(lambda x: x[0] == k)[1] + " an-s-ink\">") + inner + stash("</mark>"))
     def each_def(def_):
         kind = kdKindFor(def_)
         # the text is already HTML-escaped, so tags made of & < > " (like &&spark&&) are looked up in their escaped form
@@ -731,42 +668,28 @@ def kdRender(raw):
             elif kind == "mirror":
                 html = "<span class=\"reflected-text-block\" data-text=\"" + inner + "\">" + inner + "</span>"
             elif kind == "wave":
-                def map_ch(ch, i):
-                    return "<span class=\"kinetic-wave-char\" style=\"animation-delay:" + i * 90 + "ms\">" + ch + "</span>"
-                html = "<span class=\"kinetic-wave-text\">" + inner.split("").map(map_ch).join("") + "</span>"
+                html = "<span class=\"kinetic-wave-text\">" + inner.split("").map(lambda ch, i: "<span class=\"kinetic-wave-char\" style=\"animation-delay:" + i * 90 + "ms\">" + ch + "</span>").join("") + "</span>"
             elif kind == "hex":
-                def get_attribute(k):
-                    return "hex" if k == "data-kd" else inner
-                html = "<span class=\"" + def_.cls + "\" data-kd=\"hex\" data-label=\"" + inner + "\">" + kdAppletInner({"getAttribute": get_attribute, "dataset": {}}, inner) + "</span>"
+                html = "<span class=\"" + def_.cls + "\" data-kd=\"hex\" data-label=\"" + inner + "\">" + kdAppletInner({"getAttribute": lambda k: "hex" if k == "data-kd" else inner, "dataset": {}}, inner) + "</span>"
             elif kind and kind != "duplex":
-                def get_attribute_2(k):
-                    return kind if k == "data-kd" else inner
-                html = "<span class=\"" + def_.cls + "\" data-kd=\"" + kind + "\" data-label=\"" + inner + "\">" + kdAppletInner({"getAttribute": get_attribute_2, "dataset": {}}, inner) + "</span>"
+                html = "<span class=\"" + def_.cls + "\" data-kd=\"" + kind + "\" data-label=\"" + inner + "\">" + kdAppletInner({"getAttribute": lambda k: kind if k == "data-kd" else inner, "dataset": {}}, inner) + "</span>"
             elif kind == "duplex":
                 # ~DH-B~one|two|three~ : every | starts another box (two boxes at least)!
-                def map_t_3(t):
-                    return t.trim()
-                const parts = inner.split("|").map(map_t_3)
+                const parts = inner.split("|").map(lambda t: t.trim())
                 if parts.length < 2:
                     parts.push("")
-                def map_t_4(t, i):
-                    return "<span class=\"" + ("input-left" if i < parts.length - 1 else "input-right") + "\">" + (t or "&#8203;") + "</span>"
-                html = "<span class=\"" + def_.cls + "\">" + parts.map(map_t_4).join("") + "</span>"
+                html = "<span class=\"" + def_.cls + "\">" + parts.map(lambda t, i: "<span class=\"" + ("input-left" if i < parts.length - 1 else "input-right") + "\">" + (t or "&#8203;") + "</span>").join("") + "</span>"
             else:
                 html = "<span class=\"" + def_.cls + "\">" + inner + "</span>"
             s = s.slice(0, idx) + stash(html) + s.slice(j + dClose.length)
             idx = s.indexOf(dOpen)
     KD_ALL.forEach(each_def)
-    def replace_m_13(m, n):
-        return store[parseInt(n, 10)]
-    s = s.replace(regex(r"\u0000(\d+)\u0000", "g"), replace_m_13)
+    s = s.replace(regex(r"\u0000(\d+)\u0000", "g"), lambda m, n: store[parseInt(n, 10)])
     return s
 # Guide content builder for the Help Deck modal!
 KD_OLD_LINE_TRIGGERS = ["~H1~", "~H2~", "~H3~", "~MH~", "~BUL~"]
 def kdGuideSection(title, items):
-    def keep_d(d):
-        return not KD_OLD_LINE_TRIGGERS.includes(d.o)
-    items = items.filter(keep_d)
+    items = items.filter(lambda d: not KD_OLD_LINE_TRIGGERS.includes(d.o))
     def map_d(d):
         code = kdEscapeHtml(d.o + "text" + ("" if d.c == d.o else d.c))
         preview = ""
@@ -777,837 +700,13 @@ def kdGuideSection(title, items):
         return "<div class=\"kd-guide-row\"><code>" + code + "</code><span>" + preview + "</span></div>"
     return "<div class=\"kd-guide-group\"><div class=\"kd-guide-title\">" + title + " (" + items.length + ")" + "</div>" + items.map(map_d).join("") + "</div>"
 def kdBuildGuideHTML():
-    def keep_d_2(d):
-        return (d.cls or "").startsWith("gel-orb")
-    gels = KD_CORE.filter(keep_d_2)
-    def keep_d_3(d):
-        return (d.cls or "").startsWith("gel-bubble-chip")
-    chips = KD_CORE.filter(keep_d_3)
-    def keep_d_4(d):
-        return (d.cls or "").startsWith("aero-tag-chip")
-    tags = KD_CORE.filter(keep_d_4)
-    def keep_d_5(d):
-        return ["gel-green-flash", "liquid-underline", "glossy-border-badge", "cyber-glow-spark", "liquid-text-glow", "reflected-text-block", "embossed-glass-text", "kinetic-wave-text"].includes(d.cls)
-    fx = KD_CORE.filter(keep_d_5)
-    def keep_d_6(d):
-        return (d.cls or "").startsWith("applet-")
-    applets = KD_CORE.filter(keep_d_6)
-    def keep_d_7(d):
-        return (d.cls or "").startsWith("effect-") or (d.cls or "").startsWith("mega") or (d.cls or "").startsWith("aero-glass-badge") or (d.cls or "").startsWith("aero-duplex") or (d.cls or "").startsWith("gel-chip-") or (d.cls or "").startsWith("droplet")
-    eff = KD_CORE.filter(keep_d_7)
-    def keep_d_8(d):
-        return (d.cls or "").startsWith("dev-") or (d.cls or "").startsWith("av-") or (d.cls or "").startsWith("jr-")
-    dev = KD_CORE.filter(keep_d_8)
-    def map_b(b):
-        return {"o": "::" + b, "c": "", "cls": ""}
-    blocks = KD_BLOCKS.map(map_b)
+    gels = KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-orb"))
+    chips = KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-bubble-chip"))
+    tags = KD_CORE.filter(lambda d: (d.cls or "").startsWith("aero-tag-chip"))
+    fx = KD_CORE.filter(lambda d: ["gel-green-flash", "liquid-underline", "glossy-border-badge", "cyber-glow-spark", "liquid-text-glow", "reflected-text-block", "embossed-glass-text", "kinetic-wave-text"].includes(d.cls))
+    applets = KD_CORE.filter(lambda d: (d.cls or "").startsWith("applet-"))
+    eff = KD_CORE.filter(lambda d: (d.cls or "").startsWith("effect-") or (d.cls or "").startsWith("mega") or (d.cls or "").startsWith("aero-glass-badge") or (d.cls or "").startsWith("aero-duplex") or (d.cls or "").startsWith("gel-chip-") or (d.cls or "").startsWith("droplet"))
+    dev = KD_CORE.filter(lambda d: (d.cls or "").startsWith("dev-") or (d.cls or "").startsWith("av-") or (d.cls or "").startsWith("jr-"))
+    blocks = KD_BLOCKS.map(lambda b: {"o": "::" + b, "c": "", "cls": ""})
     lineRows = [["# ", "Heading 1"], ["## ", "Heading 2"], ["### ", "Heading 3"], ["#### ", "Heading 4"], ["##### ", "Heading 5"], ["###### ", "Heading 6"], ["#= ", "Mega header"], ["* ", "Bullet point"]]
-    def map_r(r):
-        return "<div class=\"kd-guide-row\"><code>" + kdEscapeHtml(r[0] + r[1]) + "</code><span>" + kdRender(r[0] + r[1]) + "</span></div>"
-    def keep_d_9(d):
-        return d.c == "##"
-    def keep_d_10(d):
-        return d.c == "#_"
-    def keep_d_11(d):
-        return d.c == "#~"
-    def keep_d_12(d):
-        return d.c == "#="
-    def keep_d_13(d):
-        return d.c == "#]"
-    def keep_d_14(d):
-        return d.c == "#-"
-    def keep_d_15(d):
-        return d.c == ")"
-    def keep_d_16(d):
-        return (d.cls or "").startsWith("gel-stone ")
-    def map_f(f):
-        return "<div class=\"kd-guide-row\"><code>@" + f[0] + "-1@text@</code><span>" + kdRender("@" + f[0] + "-1@" + f[1] + "@") + "</span></div>"
-    def keep_d_17(d):
-        return (d.cls or "").startsWith("gel-flag-chip")
-    def keep_d_18(d):
-        return (d.cls or "").startsWith("gel-tab-chip")
-    def keep_d_19(d):
-        return (d.cls or "").startsWith("gel-drop-chip")
-    def keep_d_20(d):
-        return (d.cls or "").startsWith("gel-split-chip")
-    def keep_d_21(d):
-        return (d.cls or "").startsWith("gel-lens-chip")
-    def keep_d_22(d):
-        return (d.cls or "").startsWith("jelly-chip")
-    def keep_d_23(d):
-        return (d.cls or "").startsWith("gel-jbean-chip")
-    def keep_d_24(d):
-        return (d.cls or "").startsWith("gel-gummy-chip")
-    def keep_d_25(d):
-        return (d.cls or "").startsWith("gel-jlayer-chip")
-    def keep_d_26(d):
-        return (d.cls or "").startsWith("gel-jcube-chip")
-    def keep_d_27(d):
-        return (d.cls or "").startsWith("gel-jfruit-chip")
-    def keep_d_28(d):
-        return (d.cls or "").startsWith("gel-jdrop-chip")
-    def keep_d_29(d):
-        return (d.cls or "").startsWith("gel-jswirl-chip")
-    def keep_d_30(d):
-        return (d.cls or "").startsWith("gel-jtart-chip")
-    def keep_d_31(d):
-        return (d.cls or "").startsWith("gel-jwobble-chip")
-    def keep_d_32(d):
-        return (d.cls or "").startsWith("gel-jglit-chip")
-    def keep_d_33(d):
-        return (d.cls or "").startsWith("gel-jstar-chip")
-    def keep_d_34(d):
-        return (d.cls or "").startsWith("gel-jegg-chip")
-    def keep_d_35(d):
-        return (d.cls or "").startsWith("gel-jworm-chip")
-    def keep_d_36(d):
-        return (d.cls or "").startsWith("gel-jcitrus-chip")
-    def keep_d_37(d):
-        return (d.cls or "").startsWith("gel-jstripe-chip")
-    def keep_d_38(d):
-        return (d.cls or "").startsWith("gel-jheart-chip")
-    def keep_d_39(d):
-        return (d.cls or "").startsWith("gel-jpill-chip")
-    def keep_d_40(d):
-        return (d.cls or "").startsWith("gel-jboba-chip")
-    def keep_d_41(d):
-        return (d.cls or "").startsWith("gel-jmold-chip")
-    def keep_d_42(d):
-        return (d.cls or "").startsWith("gel-jsplat-chip")
-    def keep_d_43(d):
-        return (d.cls or "").startsWith("gel-jfrost-chip")
-    def keep_d_44(d):
-        return (d.cls or "").startsWith("gel-jice-chip")
-    def keep_d_45(d):
-        return (d.cls or "").startsWith("gel-jglow-chip")
-    def keep_d_46(d):
-        return (d.cls or "").startsWith("gel-jmarble-chip")
-    def keep_d_47(d):
-        return (d.cls or "").startsWith("gel-jdusk-chip")
-    def keep_d_48(d):
-        return (d.cls or "").startsWith("gel-jdring-chip")
-    def keep_d_49(d):
-        return (d.cls or "").startsWith("gel-jdash-chip")
-    def keep_d_50(d):
-        return (d.cls or "").startsWith("gel-jdrip-chip")
-    def keep_d_51(d):
-        return (d.cls or "").startsWith("gel-jbead-chip")
-    def keep_d_52(d):
-        return (d.cls or "").startsWith("gel-label-chip")
-    def keep_d_53(d):
-        return (d.cls or "").startsWith("gel-aqua-chip")
-    def keep_d_54(d):
-        return (d.cls or "").startsWith("gel-glacier-chip")
-    def keep_d_55(d):
-        return (d.cls or "").startsWith("prism-cap")
-    def keep_d_56(d):
-        return (d.cls or "").startsWith("jelly-bub")
-    def keep_d_57(d):
-        return (d.cls or "").startsWith("gel-sweep-chip")
-    def keep_d_58(d):
-        return (d.cls or "").startsWith("gel-stripey-chip")
-    def keep_d_59(d):
-        return (d.cls or "").startsWith("gel-dotty-chip")
-    def keep_d_60(d):
-        return (d.cls or "").startsWith("gel-cushion-chip")
-    def keep_d_61(d):
-        return (d.cls or "").startsWith("gel-aurora-chip")
-    def keep_d_62(d):
-        return (d.cls or "").startsWith("gel-sorbet-chip")
-    def keep_d_63(d):
-        return (d.cls or "").startsWith("gel-marble-chip")
-    def keep_d_64(d):
-        return (d.cls or "").startsWith("gel-pop-chip")
-    def keep_d_65(d):
-        return (d.cls or "").startsWith("gel-keyline-chip")
-    def keep_d_66(d):
-        return (d.cls or "").startsWith("gel-leaf-chip")
-    def keep_d_67(d):
-        return (d.cls or "").startsWith("gel-sachet-chip")
-    def keep_d_68(d):
-        return (d.cls or "").startsWith("gel-satin-chip")
-    def keep_d_69(d):
-        return (d.cls or "").startsWith("gel-gmist-chip")
-    def keep_d_70(d):
-        return (d.cls or "").startsWith("gel-glens-chip")
-    def keep_d_71(d):
-        return (d.cls or "").startsWith("gel-gglass-chip")
-    def keep_d_72(d):
-        return (d.cls or "").startsWith("gel-gpearl-chip")
-    def keep_d_73(d):
-        return (d.cls or "").startsWith("gel-gpool-chip")
-    def keep_d_74(d):
-        return (d.cls or "").startsWith("gel-gwave-chip")
-    def keep_d_75(d):
-        return (d.cls or "").startsWith("gel-gfrost-chip")
-    def keep_d_76(d):
-        return (d.cls or "").startsWith("gel-halo-chip")
-    def keep_d_77(d):
-        return (d.cls or "").startsWith("gel-cell-chip")
-    def keep_d_78(d):
-        return (d.cls or "").startsWith("gel-flow-chip")
-    def keep_d_79(d):
-        return (d.cls or "").startsWith("gel-gdew-chip")
-    def keep_d_80(d):
-        return (d.cls or "").startsWith("gel-gair-chip")
-    def keep_d_81(d):
-        return (d.cls or "").startsWith("gel-pearl-chip")
-    def keep_d_82(d):
-        return (d.cls or "").startsWith("gel-peppermint-chip")
-    def keep_d_83(d):
-        return (d.cls or "").startsWith("gel-neon-chip")
-    def keep_d_84(d):
-        return (d.cls or "").startsWith("gel-facet-chip")
-    def keep_d_85(d):
-        return (d.cls or "").startsWith("gel-lumen-chip")
-    def keep_d_86(d):
-        return (d.cls or "").startsWith("gel-sunray-chip")
-    def keep_d_87(d):
-        return (d.cls or "").startsWith("gel-gleam-chip")
-    def keep_d_88(d):
-        return (d.cls or "").startsWith("gel-crescent-chip")
-    def keep_d_89(d):
-        return (d.cls or "").startsWith("gel-cabochon-chip")
-    def keep_d_90(d):
-        return (d.cls or "").startsWith("gel-glassbar-chip")
-    def keep_d_91(d):
-        return (d.cls or "").startsWith("gel-glimmer-chip")
-    def keep_d_92(d):
-        return (d.cls or "").startsWith("gel-visor-chip")
-    def keep_d_93(d):
-        return (d.cls or "").startsWith("gel-dewdrop-chip")
-    def keep_d_94(d):
-        return (d.cls or "").startsWith("gel-chrome-chip")
-    def keep_d_95(d):
-        return (d.cls or "").startsWith("gel-gem-chip")
-    def keep_d_96(d):
-        return (d.cls or "").startsWith("gel-ember-chip")
-    def keep_d_97(d):
-        return (d.cls or "").startsWith("gel-syrup-chip")
-    def keep_d_98(d):
-        return (d.cls or "").startsWith("gel-enamel-chip")
-    def keep_d_99(d):
-        return (d.cls or "").startsWith("gel-soda-chip")
-    def keep_d_100(d):
-        return (d.cls or "").startsWith("gel-ripple-chip")
-    def keep_d_101(d):
-        return (d.cls or "").startsWith("gel-peel-chip")
-    def keep_d_102(d):
-        return (d.cls or "").startsWith("gel-opal-chip")
-    def keep_d_103(d):
-        return (d.cls or "").startsWith("gel-quilt-chip")
-    def keep_d_104(d):
-        return (d.cls or "").startsWith("gel-polka-chip")
-    def keep_d_105(d):
-        return (d.cls or "").startsWith("gel-silk-chip")
-    def keep_d_106(d):
-        return (d.cls or "").startsWith("gel-vignette-chip")
-    def keep_d_107(d):
-        return (d.cls or "").startsWith("gel-pane-chip")
-    def keep_d_108(d):
-        return (d.cls or "").startsWith("gel-flare-chip")
-    def keep_d_109(d):
-        return (d.cls or "").startsWith("gel-cap-chip")
-    def keep_d_110(d):
-        return (d.cls or "").startsWith("gel-rain-chip")
-    def keep_d_111(d):
-        return (d.cls or "").startsWith("gel-slide-chip")
-    def keep_d_112(d):
-        return (d.cls or "").startsWith("gel-bokeh-chip")
-    def keep_d_113(d):
-        return (d.cls or "").startsWith("gel-glint-chip")
-    def keep_d_114(d):
-        return (d.cls or "").startsWith("gel-backlit-chip")
-    def keep_d_115(d):
-        return (d.cls or "").startsWith("gel-ring-chip")
-    def keep_d_116(d):
-        return (d.cls or "").startsWith("gel-obsidian-chip")
-    def keep_d_117(d):
-        return (d.cls or "").startsWith("gel-prism-chip")
-    def keep_d_118(d):
-        return (d.cls or "").startsWith("gel-tide-chip")
-    def keep_d_119(d):
-        return (d.cls or "").startsWith("gel-well-chip")
-    def keep_d_120(d):
-        return (d.cls or "").startsWith("gel-satin-chip")
-    def keep_d_121(d):
-        return (d.cls or "").startsWith("gel-glaze-chip")
-    def keep_d_122(d):
-        return regex(r"^gel-sx-chip gel-sx-\d+ gel-sx-blue$", "").test(d.cls or "")
-    def keep_d_123(d):
-        return (d.cls or "").startsWith("gel-speech-chip")
-    def keep_d_124(d):
-        return (d.cls or "").startsWith("gel-beacon-chip")
-    def keep_d_125(d):
-        return (d.cls or "").startsWith("gel-ticket-chip")
-    def keep_d_126(d):
-        return (d.cls or "").startsWith("gel-arrow-chip")
-    def keep_d_127(d):
-        return (d.cls or "").startsWith("gel-dogear-chip")
-    def keep_d_128(d):
-        return (d.cls or "").startsWith("gel-keycap-chip")
-    def keep_d_129(d):
-        return (d.cls or "").startsWith("gel-aero-chip")
-    def keep_d_130(d):
-        return (d.cls or "").startsWith("gel-aeroglass-chip")
-    def keep_d_131(d):
-        return (d.cls or "").startsWith("gel-aeroorb-chip")
-    def keep_d_132(d):
-        return (d.cls or "").startsWith("gel-aeroglow-chip")
-    def keep_d_133(d):
-        return (d.cls or "").startsWith("gel-aeroring-chip")
-    def keep_d_134(d):
-        return (d.cls or "").startsWith("gel-aerobubble-chip")
-    def keep_d_135(d):
-        return (d.cls or "").startsWith("gel-aerotoast-chip")
-    def keep_d_136(d):
-        return (d.cls or "").startsWith("gel-aeronotice-chip")
-    def keep_d_137(d):
-        return (d.cls or "").startsWith("gel-aeromark-chip")
-    def keep_d_138(d):
-        return (d.cls or "").startsWith("gel-amcheck-chip")
-    def keep_d_139(d):
-        return (d.cls or "").startsWith("gel-ampin-chip")
-    def keep_d_140(d):
-        return (d.cls or "").startsWith("gel-amruler-chip")
-    def keep_d_141(d):
-        return (d.cls or "").startsWith("gel-amtag-chip")
-    def keep_d_142(d):
-        return (d.cls or "").startsWith("gel-amarrow-chip")
-    def keep_d_143(d):
-        return (d.cls or "").startsWith("gel-ambook-chip")
-    def keep_d_144(d):
-        return (d.cls or "").startsWith("gel-amdog-chip")
-    def keep_d_145(d):
-        return (d.cls or "").startsWith("gel-ambrack-chip")
-    def keep_d_146(d):
-        return (d.cls or "").startsWith("gel-amcrop-chip")
-    def keep_d_147(d):
-        return (d.cls or "").startsWith("gel-amstamp-chip")
-    def keep_d_148(d):
-        return (d.cls or "").startsWith("gel-amsquig-chip")
-    def keep_d_149(d):
-        return (d.cls or "").startsWith("gel-amquote-chip")
-    def keep_d_150(d):
-        return (d.cls or "").startsWith("gel-amstar-chip")
-    def keep_d_151(d):
-        return (d.cls or "").startsWith("gel-amcircle-chip")
-    def keep_d_152(d):
-        return (d.cls or "").startsWith("gel-ampunch-chip")
-    def keep_d_153(d):
-        return (d.cls or "").startsWith("gel-hlband-chip")
-    def keep_d_154(d):
-        return (d.cls or "").startsWith("gel-hlrule-chip")
-    def keep_d_155(d):
-        return (d.cls or "").startsWith("gel-hlbrush-chip")
-    def keep_d_156(d):
-        return (d.cls or "").startsWith("gel-hlneon-chip")
-    def keep_d_157(d):
-        return (d.cls or "").startsWith("gel-hlpencil-chip")
-    def keep_d_158(d):
-        return (d.cls or "").startsWith("gel-hltorn-chip")
-    def keep_d_159(d):
-        return (d.cls or "").startsWith("gel-hlspot-chip")
-    def keep_d_160(d):
-        return (d.cls or "").startsWith("gel-hlsel-chip")
-    def keep_d_161(d):
-        return (d.cls or "").startsWith("gel-hlstrike-chip")
-    def keep_d_162(d):
-        return (d.cls or "").startsWith("gel-hldots-chip")
-    def keep_d_163(d):
-        return (d.cls or "").startsWith("gel-hlfade-chip")
-    def keep_d_164(d):
-        return (d.cls or "").startsWith("gel-hlchalk-chip")
-    def keep_d_165(d):
-        return (d.cls or "").startsWith("gel-hxscrib-chip")
-    def keep_d_166(d):
-        return (d.cls or "").startsWith("gel-hxdouble-chip")
-    def keep_d_167(d):
-        return (d.cls or "").startsWith("gel-hxbleed-chip")
-    def keep_d_168(d):
-        return (d.cls or "").startsWith("gel-hxdot-chip")
-    def keep_d_169(d):
-        return (d.cls or "").startsWith("gel-hxcorner-chip")
-    def keep_d_170(d):
-        return (d.cls or "").startsWith("gel-hxwave-chip")
-    def keep_d_171(d):
-        return (d.cls or "").startsWith("gel-hxribbon-chip")
-    def keep_d_172(d):
-        return (d.cls or "").startsWith("gel-hxbox-chip")
-    def keep_d_173(d):
-        return (d.cls or "").startsWith("gel-hxdotted-chip")
-    def keep_d_174(d):
-        return (d.cls or "").startsWith("gel-hxsunrise-chip")
-    def keep_d_175(d):
-        return (d.cls or "").startsWith("gel-hxlens-chip")
-    def keep_d_176(d):
-        return (d.cls or "").startsWith("gel-hxcrayon-chip")
-    def keep_d_177(d):
-        return (d.cls or "").startsWith("gel-hxfelt-chip")
-    def keep_d_178(d):
-        return (d.cls or "").startsWith("gel-hxgrid-chip")
-    def keep_d_179(d):
-        return (d.cls or "").startsWith("gel-hxroller-chip")
-    def keep_d_180(d):
-        return (d.cls or "").startsWith("gel-hxpixel-chip")
-    def keep_d_181(d):
-        return (d.cls or "").startsWith("gel-hxsticky-chip")
-    def keep_d_182(d):
-        return (d.cls or "").startsWith("gel-hxspray-chip")
-    def keep_d_183(d):
-        return (d.cls or "").startsWith("gel-hxblot-chip")
-    def keep_d_184(d):
-        return (d.cls or "").startsWith("gel-hxfoil-chip")
-    def keep_d_185(d):
-        return (d.cls or "").startsWith("gel-hyneon-chip")
-    def keep_d_186(d):
-        return (d.cls or "").startsWith("gel-hycolor-chip")
-    def keep_d_187(d):
-        return (d.cls or "").startsWith("gel-hyarrow-chip")
-    def keep_d_188(d):
-        return (d.cls or "").startsWith("gel-hytape-chip")
-    def keep_d_189(d):
-        return (d.cls or "").startsWith("gel-hylasso-chip")
-    def keep_d_190(d):
-        return (d.cls or "").startsWith("gel-hyglit-chip")
-    def keep_d_191(d):
-        return (d.cls or "").startsWith("gel-hyglass-chip")
-    def keep_d_192(d):
-        return (d.cls or "").startsWith("gel-hyfrost-chip")
-    def keep_d_193(d):
-        return (d.cls or "").startsWith("gel-hyruled-chip")
-    def keep_d_194(d):
-        return (d.cls or "").startsWith("gel-hysplat-chip")
-    def keep_d_195(d):
-        return (d.cls or "").startsWith("gel-hystamp-chip")
-    def keep_d_196(d):
-        return (d.cls or "").startsWith("gel-hyrain-chip")
-    def keep_d_197(d):
-        return (d.cls or "").startsWith("gel-hycut-chip")
-    def keep_d_198(d):
-        return (d.cls or "").startsWith("gel-hyemboss-chip")
-    def keep_d_199(d):
-        return (d.cls or "").startsWith("gel-hyscan-chip")
-    def keep_d_200(d):
-        return (d.cls or "").startsWith("gel-hzbub-chip")
-    def keep_d_201(d):
-        return (d.cls or "").startsWith("gel-hzsplit-chip")
-    def keep_d_202(d):
-        return (d.cls or "").startsWith("gel-hzarrow-chip")
-    def keep_d_203(d):
-        return (d.cls or "").startsWith("gel-hzcloud-chip")
-    def keep_d_204(d):
-        return (d.cls or "").startsWith("gel-hzzebra-chip")
-    def keep_d_205(d):
-        return (d.cls or "").startsWith("gel-hzdrops-chip")
-    def keep_d_206(d):
-        return (d.cls or "").startsWith("gel-hzoffset-chip")
-    def keep_d_207(d):
-        return (d.cls or "").startsWith("gel-hzchev-chip")
-    def keep_d_208(d):
-        return (d.cls or "").startsWith("gel-hzpatch-chip")
-    def keep_d_209(d):
-        return (d.cls or "").startsWith("gel-hzmesh-chip")
-    def keep_d_210(d):
-        return (d.cls or "").startsWith("gel-hwshine-chip")
-    def keep_d_211(d):
-        return (d.cls or "").startsWith("gel-hwlow-chip")
-    def keep_d_212(d):
-        return (d.cls or "").startsWith("gel-hwrim-chip")
-    def keep_d_213(d):
-        return (d.cls or "").startsWith("gel-hwtab-chip")
-    def keep_d_214(d):
-        return (d.cls or "").startsWith("gel-hwsplit-chip")
-    def keep_d_215(d):
-        return (d.cls or "").startsWith("gel-hwbead-chip")
-    def keep_d_216(d):
-        return (d.cls or "").startsWith("gel-hwsweep-chip")
-    def keep_d_217(d):
-        return (d.cls or "").startsWith("gel-hwmirror-chip")
-    def keep_d_218(d):
-        return (d.cls or "").startsWith("gel-hwpearl-chip")
-    def keep_d_219(d):
-        return (d.cls or "").startsWith("gel-hwpin-chip")
-    def keep_d_220(d):
-        return (d.cls or "").startsWith("gel-hwcap-chip")
-    def keep_d_221(d):
-        return (d.cls or "").startsWith("gel-hwtide-chip")
-    def keep_d_222(d):
-        return (d.cls or "").startsWith("gel-hwfrost-chip")
-    def keep_d_223(d):
-        return (d.cls or "").startsWith("gel-hwspot-chip")
-    def keep_d_224(d):
-        return (d.cls or "").startsWith("gel-hwrib-chip")
-    def keep_d_225(d):
-        return (d.cls or "").startsWith("gel-hvbar-chip")
-    def keep_d_226(d):
-        return (d.cls or "").startsWith("gel-hvdome-chip")
-    def keep_d_227(d):
-        return (d.cls or "").startsWith("gel-hvring-chip")
-    def keep_d_228(d):
-        return (d.cls or "").startsWith("gel-hvglint-chip")
-    def keep_d_229(d):
-        return (d.cls or "").startsWith("gel-hvbevel-chip")
-    def keep_d_230(d):
-        return (d.cls or "").startsWith("gel-hvunder-chip")
-    def keep_d_231(d):
-        return (d.cls or "").startsWith("gel-hvhalo-chip")
-    def keep_d_232(d):
-        return (d.cls or "").startsWith("gel-hvbubble-chip")
-    def keep_d_233(d):
-        return (d.cls or "").startsWith("gel-hvflag-chip")
-    def keep_d_234(d):
-        return (d.cls or "").startsWith("gel-hvcard-chip")
-    def keep_d_235(d):
-        return (d.cls or "").startsWith("gel-hvdots-chip")
-    def keep_d_236(d):
-        return (d.cls or "").startsWith("gel-hvfade-chip")
-    def keep_d_237(d):
-        return (d.cls or "").startsWith("gel-hvspark-chip")
-    def keep_d_238(d):
-        return (d.cls or "").startsWith("gel-hvlens-chip")
-    def keep_d_239(d):
-        return (d.cls or "").startsWith("gel-hvgem-chip")
-    def keep_d_240(d):
-        return (d.cls or "").startsWith("gel-mkdouble-chip")
-    def keep_d_241(d):
-        return (d.cls or "").startsWith("gel-mkchisel-chip")
-    def keep_d_242(d):
-        return (d.cls or "").startsWith("gel-mkbrush-chip")
-    def keep_d_243(d):
-        return (d.cls or "").startsWith("gel-mktorn-chip")
-    def keep_d_244(d):
-        return (d.cls or "").startsWith("gel-mkpencil-chip")
-    def keep_d_245(d):
-        return (d.cls or "").startsWith("gel-mkdash-chip")
-    def keep_d_246(d):
-        return (d.cls or "").startsWith("gel-mkneon-chip")
-    def keep_d_247(d):
-        return (d.cls or "").startsWith("gel-mkwash-chip")
-    def keep_d_248(d):
-        return (d.cls or "").startsWith("gel-mkcross-chip")
-    def keep_d_249(d):
-        return (d.cls or "").startsWith("gel-mkdog-chip")
-    def keep_d_250(d):
-        return (d.cls or "").startsWith("gel-mkpin-chip")
-    def keep_d_251(d):
-        return (d.cls or "").startsWith("gel-mkstamp-chip")
-    def keep_d_252(d):
-        return (d.cls or "").startsWith("gel-mktriple-chip")
-    def keep_d_253(d):
-        return (d.cls or "").startsWith("gel-mkbracket-chip")
-    def keep_d_254(d):
-        return (d.cls or "").startsWith("gel-mkblot-chip")
-    def keep_d_255(d):
-        return (d.cls or "").startsWith("gel-mksweep-chip")
-    def keep_d_256(d):
-        return (d.cls or "").startsWith("gel-mksweepr-chip")
-    def keep_d_257(d):
-        return (d.cls or "").startsWith("gel-mkcandy-chip")
-    def keep_d_258(d):
-        return (d.cls or "").startsWith("gel-mkruled-chip")
-    def keep_d_259(d):
-        return (d.cls or "").startsWith("gel-mkgrid-chip")
-    def keep_d_260(d):
-        return (d.cls or "").startsWith("gel-mkdots-chip")
-    def keep_d_261(d):
-        return (d.cls or "").startsWith("gel-mkzig-chip")
-    def keep_d_262(d):
-        return (d.cls or "").startsWith("gel-mkwave-chip")
-    def keep_d_263(d):
-        return (d.cls or "").startsWith("gel-mkwaveup-chip")
-    def keep_d_264(d):
-        return (d.cls or "").startsWith("gel-mktick-chip")
-    def keep_d_265(d):
-        return (d.cls or "").startsWith("gel-mkarrow-chip")
-    def keep_d_266(d):
-        return (d.cls or "").startsWith("gel-mkarrowl-chip")
-    def keep_d_267(d):
-        return (d.cls or "").startsWith("gel-mkhex-chip")
-    def keep_d_268(d):
-        return (d.cls or "").startsWith("gel-mktab-chip")
-    def keep_d_269(d):
-        return (d.cls or "").startsWith("gel-mkfolder-chip")
-    def keep_d_270(d):
-        return (d.cls or "").startsWith("gel-mknotch-chip")
-    def keep_d_271(d):
-        return (d.cls or "").startsWith("gel-mkticket-chip")
-    def keep_d_272(d):
-        return (d.cls or "").startsWith("gel-mkoutline-chip")
-    def keep_d_273(d):
-        return (d.cls or "").startsWith("gel-mkoffset-chip")
-    def keep_d_274(d):
-        return (d.cls or "").startsWith("gel-mkmisprint-chip")
-    def keep_d_275(d):
-        return (d.cls or "").startsWith("gel-mkframe-chip")
-    def keep_d_276(d):
-        return (d.cls or "").startsWith("gel-mkglowline-chip")
-    def keep_d_277(d):
-        return (d.cls or "").startsWith("gel-mkblock-chip")
-    def keep_d_278(d):
-        return (d.cls or "").startsWith("gel-mkhalf-chip")
-    def keep_d_279(d):
-        return (d.cls or "").startsWith("gel-mkspot-chip")
-    def keep_d_280(d):
-        return (d.cls or "").startsWith("gel-mkglass-chip")
-    def keep_d_281(d):
-        return (d.cls or "").startsWith("gel-mkpen-chip")
-    def keep_d_282(d):
-        return (d.cls or "").startsWith("gel-mkquote-chip")
-    def keep_d_283(d):
-        return (d.cls or "").startsWith("gel-mkstar-chip")
-    def keep_d_284(d):
-        return (d.cls or "").startsWith("gel-mkrough-chip")
-    def keep_d_285(d):
-        return (d.cls or "").startsWith("gel-mkhatch-chip")
-    def keep_d_286(d):
-        return (d.cls or "").startsWith("gel-mkfade-chip")
-    def keep_d_287(d):
-        return (d.cls or "").startsWith("gel-mkcapsule-chip")
-    def keep_d_288(d):
-        return (d.cls or "").startsWith("gel-mkribbon-chip")
-    def keep_d_289(d):
-        return (d.cls or "").startsWith("gel-mksticker-chip")
-    def keep_d_290(d):
-        return (d.cls or "").startsWith("gel-eozipper-chip")
-    def keep_d_291(d):
-        return (d.cls or "").startsWith("gel-eobattery-chip")
-    def keep_d_292(d):
-        return (d.cls or "").startsWith("gel-wtwave-chip")
-    def keep_d_293(d):
-        return (d.cls or "").startsWith("gel-wtclown-chip")
-    def keep_d_294(d):
-        return (d.cls or "").startsWith("gel-wtroad-chip")
-    def keep_d_295(d):
-        return (d.cls or "").startsWith("gel-wttitle-chip")
-    def keep_d_296(d):
-        return (d.cls or "").startsWith("gel-wtdrops-chip")
-    def keep_d_297(d):
-        return (d.cls or "").startsWith("gel-wtshell-chip")
-    def keep_d_298(d):
-        return (d.cls or "").startsWith("gel-wtcoral-chip")
-    def keep_d_299(d):
-        return (d.cls or "").startsWith("gel-wtlily-chip")
-    def keep_d_300(d):
-        return (d.cls or "").startsWith("gel-wtsun-chip")
-    def keep_d_301(d):
-        return (d.cls or "").startsWith("gel-wtpebble-chip")
-    def keep_d_302(d):
-        return (d.cls or "").startsWith("gel-wtsparkle-chip")
-    def keep_d_303(d):
-        return (d.cls or "").startsWith("gel-wtskyline-chip")
-    def keep_d_304(d):
-        return (d.cls or "").startsWith("gel-wtripple-chip")
-    def keep_d_305(d):
-        return (d.cls or "").startsWith("gel-wtarch-chip")
-    def keep_d_306(d):
-        return (d.cls or "").startsWith("gel-wtweed-chip")
-    def keep_d_307(d):
-        return (d.cls or "").startsWith("gel-wtfish-chip")
-    def keep_d_308(d):
-        return (d.cls or "").startsWith("gel-wtmenu-chip")
-    def keep_d_309(d):
-        return (d.cls or "").startsWith("gel-wtfilm-chip")
-    def keep_d_310(d):
-        return (d.cls or "").startsWith("gel-wtcloud-chip")
-    def keep_d_311(d):
-        return (d.cls or "").startsWith("gel-wtbeam-chip")
-    def keep_d_312(d):
-        return (d.cls or "").startsWith("gel-wtterra-chip")
-    def keep_d_313(d):
-        return (d.cls or "").startsWith("gel-wtbubble-chip")
-    def keep_d_314(d):
-        return (d.cls or "").startsWith("gel-wtpad-chip")
-    def keep_d_315(d):
-        return (d.cls or "").startsWith("gel-wtfolder-chip")
-    def keep_d_316(d):
-        return (d.cls or "").startsWith("gel-mqcloud-chip")
-    def keep_d_317(d):
-        return (d.cls or "").startsWith("gel-mqscroll-chip")
-    def keep_d_318(d):
-        return (d.cls or "").startsWith("gel-mqcut-chip")
-    def keep_d_319(d):
-        return (d.cls or "").startsWith("gel-mqbrick-chip")
-    def keep_d_320(d):
-        return (d.cls or "").startsWith("gel-mqslant-chip")
-    def keep_d_321(d):
-        return (d.cls or "").startsWith("gel-mqband-chip")
-    def keep_d_322(d):
-        return (d.cls or "").startsWith("gel-mqglint-chip")
-    def keep_d_323(d):
-        return (d.cls or "").startsWith("gel-mqfoam-chip")
-    def keep_d_324(d):
-        return (d.cls or "").startsWith("gel-mqnote-chip")
-    def keep_d_325(d):
-        return (d.cls or "").startsWith("gel-mqpunch-chip")
-    def keep_d_326(d):
-        return (d.cls or "").startsWith("gel-mqcheck-chip")
-    def keep_d_327(d):
-        return (d.cls or "").startsWith("gel-mqscan-chip")
-    def keep_d_328(d):
-        return (d.cls or "").startsWith("gel-mqroller-chip")
-    def keep_d_329(d):
-        return (d.cls or "").startsWith("gel-mqtide-chip")
-    def keep_d_330(d):
-        return (d.cls or "").startsWith("gel-mqcurl-chip")
-    def keep_d_331(d):
-        return (d.cls or "").startsWith("gel-mqseal-chip")
-    def keep_d_332(d):
-        return (d.cls or "").startsWith("gel-mqhalo-chip")
-    def keep_d_333(d):
-        return (d.cls or "").startsWith("gel-mqpebble-chip")
-    def keep_d_334(d):
-        return (d.cls or "").startsWith("gel-mqlaser-chip")
-    def keep_d_335(d):
-        return (d.cls or "").startsWith("gel-mqdusk-chip")
-    def keep_d_336(d):
-        return (d.cls or "").startsWith("gel-gloss-chip")
-    def keep_d_337(d):
-        return (d.cls or "").startsWith("gel-glosstube-chip")
-    def keep_d_338(d):
-        return (d.cls or "").startsWith("gel-glossdew-chip")
-    def keep_d_339(d):
-        return (d.cls or "").startsWith("gel-aeropane-chip")
-    def keep_d_340(d):
-        return (d.cls or "").startsWith("gel-aerowindow-chip")
-    def keep_d_341(d):
-        return (d.cls or "").startsWith("gel-aerotab-chip")
-    def keep_d_342(d):
-        return (d.cls or "").startsWith("gel-aerometer-chip")
-    def keep_d_343(d):
-        return (d.cls or "").startsWith("gel-aerobevel-chip")
-    def keep_d_344(d):
-        return (d.cls or "").startsWith("gel-aeroswipe-chip")
-    def keep_d_345(d):
-        return (d.cls or "").startsWith("gel-aerotape-chip")
-    def keep_d_346(d):
-        return (d.cls or "").startsWith("gel-aerotail-chip")
-    def keep_d_347(d):
-        return (d.cls or "").startsWith("gel-aerostack-chip")
-    def keep_d_348(d):
-        return (d.cls or "").startsWith("gel-rim-chip")
-    def keep_d_349(d):
-        return (d.cls or "").startsWith("gel-rimliquid-chip")
-    def keep_d_350(d):
-        return (d.cls or "").startsWith("gel-rimstripe-chip")
-    def keep_d_351(d):
-        return (d.cls or "").startsWith("gel-rimaccent-chip")
-    def keep_d_352(d):
-        return (d.cls or "").startsWith("gel-rimneon-chip")
-    def keep_d_353(d):
-        return (d.cls or "").startsWith("gel-rimfrost-chip")
-    def keep_d_354(d):
-        return (d.cls or "").startsWith("gel-rimdouble-chip")
-    def keep_d_355(d):
-        return (d.cls or "").startsWith("gel-rimdots-chip")
-    def keep_d_356(d):
-        return (d.cls or "").startsWith("gel-rimpearl-chip")
-    def keep_d_357(d):
-        return (d.cls or "").startsWith("gel-rimsteel-chip")
-    def keep_d_358(d):
-        return (d.cls or "").startsWith("gel-rimaurora-chip")
-    def keep_d_359(d):
-        return (d.cls or "").startsWith("gel-rimjelly-chip")
-    def keep_d_360(d):
-        return (d.cls or "").startsWith("gel-rimhail-chip")
-    def keep_d_361(d):
-        return (d.cls or "").startsWith("gel-rhwash-chip")
-    def keep_d_362(d):
-        return (d.cls or "").startsWith("gel-rhneon-chip")
-    def keep_d_363(d):
-        return (d.cls or "").startsWith("gel-rhpencil-chip")
-    def keep_d_364(d):
-        return (d.cls or "").startsWith("gel-rhbrush-chip")
-    def keep_d_365(d):
-        return (d.cls or "").startsWith("gel-rhtape-chip")
-    def keep_d_366(d):
-        return (d.cls or "").startsWith("gel-rhbars-chip")
-    def keep_d_367(d):
-        return (d.cls or "").startsWith("gel-rhdots-chip")
-    def keep_d_368(d):
-        return (d.cls or "").startsWith("gel-rhsel-chip")
-    def keep_d_369(d):
-        return (d.cls or "").startsWith("gel-rhspot-chip")
-    def keep_d_370(d):
-        return (d.cls or "").startsWith("gel-rhchalk-chip")
-    def keep_d_371(d):
-        return (d.cls or "").startsWith("gel-rhcrayon-chip")
-    def keep_d_372(d):
-        return (d.cls or "").startsWith("gel-rhglit-chip")
-    def keep_d_373(d):
-        return (d.cls or "").startsWith("gel-rhwater-chip")
-    def keep_d_374(d):
-        return (d.cls or "").startsWith("gel-rhscrib-chip")
-    def keep_d_375(d):
-        return (d.cls or "").startsWith("gel-rhsticky-chip")
-    def keep_d_376(d):
-        return (d.cls or "").startsWith("gel-rhglow-chip")
-    def keep_d_377(d):
-        return (d.cls or "").startsWith("gel-rhsun-chip")
-    def keep_d_378(d):
-        return (d.cls or "").startsWith("gel-rhbleed-chip")
-    def keep_d_379(d):
-        return (d.cls or "").startsWith("gel-rhcut-chip")
-    def keep_d_380(d):
-        return (d.cls or "").startsWith("gel-rhscan-chip")
-    def keep_d_381(d):
-        return (d.cls or "").startsWith("gel-rharrow-chip")
-    def keep_d_382(d):
-        return (d.cls or "").startsWith("gel-rhgrid-chip")
-    def keep_d_383(d):
-        return (d.cls or "").startsWith("gel-rhhalf-chip")
-    def keep_d_384(d):
-        return (d.cls or "").startsWith("gel-rhwavy-chip")
-    def keep_d_385(d):
-        return (d.cls or "").startsWith("gel-rhbrack-chip")
-    def keep_d_386(d):
-        return (d.cls or "").startsWith("gel-rhribbon-chip")
-    def keep_d_387(d):
-        return (d.cls or "").startsWith("gel-rhburst-chip")
-    def keep_d_388(d):
-        return (d.cls or "").startsWith("gel-rhfoil-chip")
-    def keep_d_389(d):
-        return (d.cls or "").startsWith("gel-rhstamp-chip")
-    def keep_d_390(d):
-        return (d.cls or "").startsWith("gel-rhlens-chip")
-    def keep_d_391(d):
-        return (d.cls or "").startsWith("gel-rimbadge-chip")
-    def keep_d_392(d):
-        return (d.cls or "").startsWith("gel-tape-chip")
-    def keep_d_393(d):
-        return (d.cls or "").startsWith("gel-wax-chip")
-    def keep_d_394(d):
-        return (d.cls or "").startsWith("gel-pixel-chip")
-    def keep_d_395(d):
-        return (d.cls or "").startsWith("gel-candy-chip")
-    def keep_d_396(d):
-        return (d.cls or "").startsWith("gel-tube-chip")
-    def keep_d_397(d):
-        return (d.cls or "").startsWith("gel-marquee-chip")
-    def keep_d_398(d):
-        return (d.cls or "").startsWith("gel-crystal-chip")
-    def keep_d_399(d):
-        return (d.cls or "").startsWith("gel-washi-chip")
-    def keep_d_400(d):
-        return (d.cls or "").startsWith("gel-sticker-chip")
-    def keep_d_401(d):
-        return (d.cls or "").startsWith("gel-foil-chip")
-    def keep_d_402(d):
-        return (d.cls or "").startsWith("gel-blueprint-chip")
-    def keep_d_403(d):
-        return (d.cls or "").startsWith("gel-pebble-chip")
-    def keep_d_404(d):
-        return (d.cls or "").startsWith("gel-stub-chip")
-    def keep_d_405(d):
-        return (d.cls or "").startsWith("gel-logo-chip")
-    def keep_d_406(d):
-        return (d.cls or "").startsWith("gel-logoglass-chip")
-    def keep_d_407(d):
-        return (d.cls or "").startsWith("gel-logoribbon-chip")
-    def keep_d_408(d):
-        return (d.cls or "").startsWith("gel-pill-chip")
-    def keep_d_409(d):
-        return d.o != "!#A#"
-    def map_b_2(b):
-        return "<div class=\"kd-guide-row\"><code>::" + b.o.slice(2) + "</code><span>" + kdRenderBlock(b.o.slice(2)) + "</span></div>"
-    return "<div class=\"kd-guide-note\">Type any trigger around your text — it renders live in every view! Click applets to play with them!</div>" + "<div class=\"kd-guide-group\"><div class=\"kd-guide-title\">Lines — start a line with these (5)</div>" + lineRows.map(map_r).join("") + "</div>" + kdGuideSection("Gel Highlights (#color#text##)", KD_HL.filter(keep_d_9)) + kdGuideSection("Gel Underlines (#color#text#_)", KD_HL.filter(keep_d_10)) + kdGuideSection("Gel Strikes (#color#text#~)", KD_HL.filter(keep_d_11)) + kdGuideSection("Gel Boxes (#color#text#=)", KD_HL.filter(keep_d_12)) + kdGuideSection("Corner Brackets (#color#text#])", KD_HL.filter(keep_d_13)) + kdGuideSection("Gel Selects (#color#text#-)", KD_HL.filter(keep_d_14)) + kdGuideSection("Color Inks (#color(text))", KD_HL.filter(keep_d_15)) + kdGuideSection("Annotate styles by name (#color.name(text))", KD_AN_GUIDE) + kdGuideSection("Basics (!! ** * ` &&)", [{"o": "**", "c": "**"}, {"o": "*", "c": "*"}, {"o": "`", "c": "`", "tag": "code"}, {"o": "&&", "c": "&&", "cls": "spark-text"}]) + kdGuideSection("Gel Orbs", gels) + kdGuideSection("Gel Stones (;XX;text;XX; with its own 14 gem colors)", KD_CORE.filter(keep_d_16)) + kdGuideSection("Bubble Chips", chips) + "<div class=\"kd-guide-group\"><div class=\"kd-guide-title\">Unique Styles (@family-N@text@, 4050 styles)</div>" + [["neontube", "Neon Tube"], ["lava", "Lava Lamp"], ["faaqua", "Aqua Gel"], ["fabubble", "Soap Bubble"], ["fbcapsule", "Gel Capsule"], ["fbwand", "Bubble Wand"], ["fckeycap", "Gel Keycap"], ["fctwinbubble", "Bubble Twins"], ["plripple", "Pool Ripples"], ["plcaustic", "Caustic Light"], ["pwcrest", "Wave Crest"], ["pwrefract", "Refraction"], ["ptglitter", "Glitter Water"], ["ptdapple", "Sun Dapples"]].map(map_f).join("") + "<div class=\"kd-guide-row\"><span>…and 796 more families, each in 5 colorways! See the Unique Styles Gallery in Bitbook for all of them!</span></div></div>" + kdGuideSection("Gel Flags (#%color%text%)", KD_CORE.filter(keep_d_17)) + kdGuideSection("Gel Tabs (#^color^text^)", KD_CORE.filter(keep_d_18)) + kdGuideSection("Gel Drops (#+color+text+)", KD_CORE.filter(keep_d_19)) + kdGuideSection("Gel Splits (#:color:text:)", KD_CORE.filter(keep_d_20)) + kdGuideSection("Gel Lenses (#;color;text;)", KD_CORE.filter(keep_d_21)) + kdGuideSection("Jelly Chips (#/color/text/)", KD_CORE.filter(keep_d_22)) + kdGuideSection("Jelly Bean Chips (#/color=text=)", KD_CORE.filter(keep_d_23)) + kdGuideSection("Gummy Chips (#/color~text~)", KD_CORE.filter(keep_d_24)) + kdGuideSection("Layered Jelly Chips (#/color+text+)", KD_CORE.filter(keep_d_25)) + kdGuideSection("Jelly Cube Chips (#/color^text^)", KD_CORE.filter(keep_d_26)) + kdGuideSection("Fruit Jelly Chips (#/color%text%)", KD_CORE.filter(keep_d_27)) + kdGuideSection("Jelly Drop Chips (#/color!text!)", KD_CORE.filter(keep_d_28)) + kdGuideSection("Swirl Jelly Chips (#/color?text?)", KD_CORE.filter(keep_d_29)) + kdGuideSection("Jelly Tart Chips (#/color#text#)", KD_CORE.filter(keep_d_30)) + kdGuideSection("Wobble Ring Chips (#/color-text-)", KD_CORE.filter(keep_d_31)) + kdGuideSection("Glitter Jelly Chips (#/color.text.)", KD_CORE.filter(keep_d_32)) + kdGuideSection("Star Jelly Chips (#/color*text*)", KD_CORE.filter(keep_d_33)) + kdGuideSection("Jelly Egg Chips (#/color@text@)", KD_CORE.filter(keep_d_34)) + kdGuideSection("Jelly Worm Chips (#/color&text&)", KD_CORE.filter(keep_d_35)) + kdGuideSection("Citrus Jelly Chips (#/color$text$)", KD_CORE.filter(keep_d_36)) + kdGuideSection("Stripe Jelly Chips (#/color|text|)", KD_CORE.filter(keep_d_37)) + kdGuideSection("Heart Jelly Chips (#/color<text<)", KD_CORE.filter(keep_d_38)) + kdGuideSection("Jelly Capsule Chips (#/color>text>)", KD_CORE.filter(keep_d_39)) + kdGuideSection("Boba Jelly Chips (#/color_text_)", KD_CORE.filter(keep_d_40)) + kdGuideSection("Molded Jelly Chips (#/color[text[)", KD_CORE.filter(keep_d_41)) + kdGuideSection("Jelly Splat Chips (#/color]text])", KD_CORE.filter(keep_d_42)) + kdGuideSection("Frosted Jelly Chips (#/color{text{)", KD_CORE.filter(keep_d_43)) + kdGuideSection("Ice Jelly Chips (#/color}text})", KD_CORE.filter(keep_d_44)) + kdGuideSection("Glow Jelly Chips (#/color(text()", KD_CORE.filter(keep_d_45)) + kdGuideSection("Marbled Jelly Chips (#/color)text))", KD_CORE.filter(keep_d_46)) + kdGuideSection("Dusk Jelly Chips (#/color\"text\")", KD_CORE.filter(keep_d_47)) + kdGuideSection("Double Wobble Chips (#/color1text1)", KD_CORE.filter(keep_d_48)) + kdGuideSection("Dashed Wobble Chips (#/color2text2)", KD_CORE.filter(keep_d_49)) + kdGuideSection("Drippy Wobble Chips (#/color3text3)", KD_CORE.filter(keep_d_50)) + kdGuideSection("Beaded Wobble Chips (#/color4text4)", KD_CORE.filter(keep_d_51)) + kdGuideSection("Gel Labels (#&color&text&)", KD_CORE.filter(keep_d_52)) + kdGuideSection("Gel Aqua (#@color@text@)", KD_CORE.filter(keep_d_53)) + kdGuideSection("Gel Glacier (-#color#text#)", KD_CORE.filter(keep_d_54)) + kdGuideSection("Aero Prism Capsule (%prism.color(text))", KD_CORE.filter(keep_d_55)) + kdGuideSection("Aero Jelly Bubble (%jelly.color(text))", KD_CORE.filter(keep_d_56)) + kdGuideSection("Gel Sweep (#];color];text];)", KD_CORE.filter(keep_d_57)) + kdGuideSection("Gel Stripey (#,;color,;text,;)", KD_CORE.filter(keep_d_58)) + kdGuideSection("Gel Dotty (#_;color_;text_;)", KD_CORE.filter(keep_d_59)) + kdGuideSection("Gel Cushion (#>;color>;text>;)", KD_CORE.filter(keep_d_60)) + kdGuideSection("Gel Aurora (#-;color-;text-;)", KD_CORE.filter(keep_d_61)) + kdGuideSection("Gel Sorbet (#?;color?;text?;)", KD_CORE.filter(keep_d_62)) + kdGuideSection("Gel Marble (#.;color.;text.;)", KD_CORE.filter(keep_d_63)) + kdGuideSection("Gel Pop (#(;color(;text(;)", KD_CORE.filter(keep_d_64)) + kdGuideSection("Gel Keyline (#/;color/;text/;)", KD_CORE.filter(keep_d_65)) + kdGuideSection("Gel Leaf (#<;color<;text<;)", KD_CORE.filter(keep_d_66)) + kdGuideSection("Gel Sachet (#@;color@;text@;)", KD_CORE.filter(keep_d_67)) + kdGuideSection("Gel Satin (#:,color:,text:,)", KD_CORE.filter(keep_d_68)) + kdGuideSection("Gel Mist (#;,color;,text;,)", KD_CORE.filter(keep_d_69)) + kdGuideSection("Gel Lens (#?,color?,text?,)", KD_CORE.filter(keep_d_70)) + kdGuideSection("Gel Glass (#|,color|,text|,)", KD_CORE.filter(keep_d_71)) + kdGuideSection("Gel Pearl (#$,color$,text(,)", KD_CORE.filter(keep_d_72)) + kdGuideSection("Gel Pool (#/,color/,text/,)", KD_CORE.filter(keep_d_73)) + kdGuideSection("Gel Wave (#_,color_,text_,)", KD_CORE.filter(keep_d_74)) + kdGuideSection("Gel Frost (#<,color<,text<,)", KD_CORE.filter(keep_d_75)) + kdGuideSection("Gel Halo (#>,color>,text>,)", KD_CORE.filter(keep_d_76)) + kdGuideSection("Gel Cell (#-,color-,text-,)", KD_CORE.filter(keep_d_77)) + kdGuideSection("Gel Flow (#.,color.,text.,)", KD_CORE.filter(keep_d_78)) + kdGuideSection("Gel Dewdrop (#=,color=,text=,)", KD_CORE.filter(keep_d_79)) + kdGuideSection("Gel Air (#~,color~,text~,)", KD_CORE.filter(keep_d_80)) + kdGuideSection("Pearl (#%,color%,text%,)", KD_CORE.filter(keep_d_81)) + kdGuideSection("Peppermint (#&,color&,text&,)", KD_CORE.filter(keep_d_82)) + kdGuideSection("Neon (#^,color^,text^,)", KD_CORE.filter(keep_d_83)) + kdGuideSection("Facet (#+,color+,text+,)", KD_CORE.filter(keep_d_84)) + kdGuideSection("Lumen (#!,color!,text!,)", KD_CORE.filter(keep_d_85)) + kdGuideSection("Sunray (#*,color*,text*,)", KD_CORE.filter(keep_d_86)) + kdGuideSection("Gleam (#^;color^;text^;)", KD_CORE.filter(keep_d_87)) + kdGuideSection("Crescent (#&;color&;text&;)", KD_CORE.filter(keep_d_88)) + kdGuideSection("Cabochon (#%;color%;text%;)", KD_CORE.filter(keep_d_89)) + kdGuideSection("Glassbar (#+;color+;text+;)", KD_CORE.filter(keep_d_90)) + kdGuideSection("Glimmer (#!;color!;text!;)", KD_CORE.filter(keep_d_91)) + kdGuideSection("Visor (#:;color:;text:;)", KD_CORE.filter(keep_d_92)) + kdGuideSection("Dewdrop (#||color||text||)", KD_CORE.filter(keep_d_93)) + kdGuideSection("Chrome (#==color==text==)", KD_CORE.filter(keep_d_94)) + kdGuideSection("Gem (#<<color<<text<<)", KD_CORE.filter(keep_d_95)) + kdGuideSection("Ember (#>>color>>text>>)", KD_CORE.filter(keep_d_96)) + kdGuideSection("Syrup (#~~color~~text~~)", KD_CORE.filter(keep_d_97)) + kdGuideSection("Enamel (#!!color!!text!!)", KD_CORE.filter(keep_d_98)) + kdGuideSection("Soda (#::color::text::)", KD_CORE.filter(keep_d_99)) + kdGuideSection("Ripple (#^^color^^text^^)", KD_CORE.filter(keep_d_100)) + kdGuideSection("Peel (#&&color&&text&&)", KD_CORE.filter(keep_d_101)) + kdGuideSection("Opal (#++color++text++)", KD_CORE.filter(keep_d_102)) + kdGuideSection("Quilt (#((color((text(()", KD_CORE.filter(keep_d_103)) + kdGuideSection("Polka (#))color))text)))", KD_CORE.filter(keep_d_104)) + kdGuideSection("Silk (#%%color%%text%%)", KD_CORE.filter(keep_d_105)) + kdGuideSection("Vignette (#|;color|;text|;)", KD_CORE.filter(keep_d_106)) + kdGuideSection("Pane (#=;color=;text=;)", KD_CORE.filter(keep_d_107)) + kdGuideSection("Flare (#}}color}}text}})", KD_CORE.filter(keep_d_108)) + kdGuideSection("Cap (#~;color~;text~;)", KD_CORE.filter(keep_d_109)) + kdGuideSection("Rain (#,,color,,text,,)", KD_CORE.filter(keep_d_110)) + kdGuideSection("Slide (#--color--text--)", KD_CORE.filter(keep_d_111)) + kdGuideSection("Bokeh (#]]color]]text]])", KD_CORE.filter(keep_d_112)) + kdGuideSection("Glint (#|color|text|)", KD_CORE.filter(keep_d_113)) + kdGuideSection("Backlit (#=color=text=)", KD_CORE.filter(keep_d_114)) + kdGuideSection("Ring (#<color<text<)", KD_CORE.filter(keep_d_115)) + kdGuideSection("Obsidian (#_color_text_)", KD_CORE.filter(keep_d_116)) + kdGuideSection("Prism (#$color$text$)", KD_CORE.filter(keep_d_117)) + kdGuideSection("Tide (#!color!text!)", KD_CORE.filter(keep_d_118)) + kdGuideSection("Well (#~color~text~)", KD_CORE.filter(keep_d_119)) + kdGuideSection("Satin (#!color!text!)", KD_CORE.filter(keep_d_120)) + kdGuideSection("Gel Satin (#?color?text?)", KD_CORE.filter(keep_d_121)) + kdGuideSection("Gel Series (%number%color%text%##, 20 styles in 16 colors; shown in blue)", KD_CORE.filter(keep_d_122)) + kdGuideSection("Gel Speech (^^color^text^^)", KD_CORE.filter(keep_d_123)) + kdGuideSection("Gel Beacons (=+color+=text=+color+=)", KD_CORE.filter(keep_d_124)) + kdGuideSection("Gel Tickets (!!color!text!!)", KD_CORE.filter(keep_d_125)) + kdGuideSection("Gel Arrows (??color?text??)", KD_CORE.filter(keep_d_126)) + kdGuideSection("Gel Dogears (,,color,text,,)", KD_CORE.filter(keep_d_127)) + kdGuideSection("Gel Keycaps (__color_text__)", KD_CORE.filter(keep_d_128)) + kdGuideSection("Aero Chips (++color+text++)", KD_CORE.filter(keep_d_129)) + kdGuideSection("Aero Glass Chips (++color=text++)", KD_CORE.filter(keep_d_130)) + kdGuideSection("Aero Orb Chips (++color*text++)", KD_CORE.filter(keep_d_131)) + kdGuideSection("Aero Glow Chips (++color^text++)", KD_CORE.filter(keep_d_132)) + kdGuideSection("Aero Ring Chips (++color:text++)", KD_CORE.filter(keep_d_133)) + kdGuideSection("Aero Bubble Chips (++color!text++)", KD_CORE.filter(keep_d_134)) + kdGuideSection("Aero Toast Chips (++color~text++)", KD_CORE.filter(keep_d_135)) + kdGuideSection("Aero Notice Chips (++color%text++)", KD_CORE.filter(keep_d_136)) + kdGuideSection("Aero Mark Chips (++color?text++)", KD_CORE.filter(keep_d_137)) + kdGuideSection("Check Mark Chips (++color$text++)", KD_CORE.filter(keep_d_138)) + kdGuideSection("Pushpin Mark Chips (++color'text++)", KD_CORE.filter(keep_d_139)) + kdGuideSection("Ruler Mark Chips (++color|text++)", KD_CORE.filter(keep_d_140)) + kdGuideSection("Price Tag Mark Chips (++color<text++)", KD_CORE.filter(keep_d_141)) + kdGuideSection("Arrow Mark Chips (++color>text++)", KD_CORE.filter(keep_d_142)) + kdGuideSection("Bookmark Mark Chips (++color(text++)", KD_CORE.filter(keep_d_143)) + kdGuideSection("Dog-ear Mark Chips (++color)text++)", KD_CORE.filter(keep_d_144)) + kdGuideSection("Bracket Mark Chips (++color[text++)", KD_CORE.filter(keep_d_145)) + kdGuideSection("Crop Mark Chips (++color]text++)", KD_CORE.filter(keep_d_146)) + kdGuideSection("Stamp Mark Chips (++color{text++)", KD_CORE.filter(keep_d_147)) + kdGuideSection("Squiggle Mark Chips (++color}text++)", KD_CORE.filter(keep_d_148)) + kdGuideSection("Quote Mark Chips (++color\"text++)", KD_CORE.filter(keep_d_149)) + kdGuideSection("Star Mark Chips (++color1text++)", KD_CORE.filter(keep_d_150)) + kdGuideSection("Circled Mark Chips (++color2text++)", KD_CORE.filter(keep_d_151)) + kdGuideSection("Ticket Punch Mark Chips (++color3text++)", KD_CORE.filter(keep_d_152)) + kdGuideSection("Marker Band Chips (++color4text++)", KD_CORE.filter(keep_d_153)) + kdGuideSection("Double Rule Chips (++color5text++)", KD_CORE.filter(keep_d_154)) + kdGuideSection("Brush Wash Chips (++color6text++)", KD_CORE.filter(keep_d_155)) + kdGuideSection("Neon Marker Chips (++color7text++)", KD_CORE.filter(keep_d_156)) + kdGuideSection("Pencil Shade Chips (++color8text++)", KD_CORE.filter(keep_d_157)) + kdGuideSection("Torn Strip Chips (++color9text++)", KD_CORE.filter(keep_d_158)) + kdGuideSection("Spotlight Chips (++color0text++)", KD_CORE.filter(keep_d_159)) + kdGuideSection("Selection Bar Chips (++color==text++)", KD_CORE.filter(keep_d_160)) + kdGuideSection("Strike Marker Chips (++color~~text++)", KD_CORE.filter(keep_d_161)) + kdGuideSection("Halftone Dots Chips (++color^^text++)", KD_CORE.filter(keep_d_162)) + kdGuideSection("Fade Swipe Chips (++color!!text++)", KD_CORE.filter(keep_d_163)) + kdGuideSection("Chalk Smudge Chips (++color%%text++)", KD_CORE.filter(keep_d_164)) + kdGuideSection("Scribble Fill Chips (++color??text++)", KD_CORE.filter(keep_d_165)) + kdGuideSection("Double Marker Chips (++color##text++)", KD_CORE.filter(keep_d_166)) + kdGuideSection("Ink Bleed Chips (++color..text++)", KD_CORE.filter(keep_d_167)) + kdGuideSection("Dot Pill Chips (++color--text++)", KD_CORE.filter(keep_d_168)) + kdGuideSection("Corner Frame Chips (++color,,text++)", KD_CORE.filter(keep_d_169)) + kdGuideSection("Wave Glow Chips (++color||text++)", KD_CORE.filter(keep_d_170)) + kdGuideSection("Ribbon Banner Chips (++color<<text++)", KD_CORE.filter(keep_d_171)) + kdGuideSection("Hand Box Chips (++color>>text++)", KD_CORE.filter(keep_d_172)) + kdGuideSection("Dotted Pen Chips (++color((text++)", KD_CORE.filter(keep_d_173)) + kdGuideSection("Sunrise Wash Chips (++color))text++)", KD_CORE.filter(keep_d_174)) + kdGuideSection("Magnifier Chips (++color\"\"text++)", KD_CORE.filter(keep_d_175)) + kdGuideSection("Crayon Chips (++color''text++)", KD_CORE.filter(keep_d_176)) + kdGuideSection("Felt Dashes Chips (++color]]text++)", KD_CORE.filter(keep_d_177)) + kdGuideSection("Blueprint Grid Chips (++color}}text++)", KD_CORE.filter(keep_d_178)) + kdGuideSection("Paint Roller Chips (++color::text++)", KD_CORE.filter(keep_d_179)) + kdGuideSection("Pixel Blocks Chips (++color//text++)", KD_CORE.filter(keep_d_180)) + kdGuideSection("Sticky Tint Chips (++color;;text++)", KD_CORE.filter(keep_d_181)) + kdGuideSection("Spray Glow Chips (++color**text++)", KD_CORE.filter(keep_d_182)) + kdGuideSection("Ink Blot Chips (++color__text++)", KD_CORE.filter(keep_d_183)) + kdGuideSection("Foil Bar Chips (++color&&text++)", KD_CORE.filter(keep_d_184)) + kdGuideSection("Neon Tube Underline Chips (++color@@text++)", KD_CORE.filter(keep_d_185)) + kdGuideSection("Watercolor Chips (++color=]text++)", KD_CORE.filter(keep_d_186)) + kdGuideSection("Pointer Marker Chips (++color~]text++)", KD_CORE.filter(keep_d_187)) + kdGuideSection("Fluorescent Tape Chips (++color^]text++)", KD_CORE.filter(keep_d_188)) + kdGuideSection("Lasso Loop Chips (++color!]text++)", KD_CORE.filter(keep_d_189)) + kdGuideSection("Glitter Chips (++color%]text++)", KD_CORE.filter(keep_d_190)) + kdGuideSection("Stained Glass Chips (++color?]text++)", KD_CORE.filter(keep_d_191)) + kdGuideSection("Frosted Label Chips (++color*]text++)", KD_CORE.filter(keep_d_192)) + kdGuideSection("Ruled Line Chips (++color#]text++)", KD_CORE.filter(keep_d_193)) + kdGuideSection("Ink Splatter Chips (++color-]text++)", KD_CORE.filter(keep_d_194)) + kdGuideSection("Rubber Stamp Chips (++color/]text++)", KD_CORE.filter(keep_d_195)) + kdGuideSection("Gradient Marker Chips (++color:]text++)", KD_CORE.filter(keep_d_196)) + kdGuideSection("Paper Cut-out Chips (++color.]text++)", KD_CORE.filter(keep_d_197)) + kdGuideSection("Letterpress Chips (++color,]text++)", KD_CORE.filter(keep_d_198)) + kdGuideSection("Scanner Beam Chips (++color;]text++)", KD_CORE.filter(keep_d_199)) + kdGuideSection("Bubble Highlight Chips (++color<]text++)", KD_CORE.filter(keep_d_200)) + kdGuideSection("Two-Tone Split Chips (++color>]text++)", KD_CORE.filter(keep_d_201)) + kdGuideSection("Span Arrow Chips (++color|]text++)", KD_CORE.filter(keep_d_202)) + kdGuideSection("Cloud Chips (++color_]text++)", KD_CORE.filter(keep_d_203)) + kdGuideSection("Caution Stripes Chips (++color+]text++)", KD_CORE.filter(keep_d_204)) + kdGuideSection("Droplets Chips (++color$]text++)", KD_CORE.filter(keep_d_205)) + kdGuideSection("Offset Shadow Bar Chips (++color)]text++)", KD_CORE.filter(keep_d_206)) + kdGuideSection("Chevron Wipe Chips (++color}]text++)", KD_CORE.filter(keep_d_207)) + kdGuideSection("Stitched Patch Chips (++color@]text++)", KD_CORE.filter(keep_d_208)) + kdGuideSection("Aurora Mesh Chips (++color(]text++)", KD_CORE.filter(keep_d_209)) + kdGuideSection("Shine Wash Chips (++color&]text++)", KD_CORE.filter(keep_d_210)) + kdGuideSection("Lower Wash Chips (++color\"]text++)", KD_CORE.filter(keep_d_211)) + kdGuideSection("Rim Light Chips (++color']text++)", KD_CORE.filter(keep_d_212)) + kdGuideSection("Glass Tab Chips (++color{]text++)", KD_CORE.filter(keep_d_213)) + kdGuideSection("Split Capsule Chips (++color1]text++)", KD_CORE.filter(keep_d_214)) + kdGuideSection("Specular Bead Chips (++color2]text++)", KD_CORE.filter(keep_d_215)) + kdGuideSection("Light Sweep Chips (++color3]text++)", KD_CORE.filter(keep_d_216)) + kdGuideSection("Mirror Floor Chips (++color4]text++)", KD_CORE.filter(keep_d_217)) + kdGuideSection("Pearl Chips (++color5]text++)", KD_CORE.filter(keep_d_218)) + kdGuideSection("Aqua Pinstripe Chips (++color6]text++)", KD_CORE.filter(keep_d_219)) + kdGuideSection("Round Cap Chips (++color7]text++)", KD_CORE.filter(keep_d_220)) + kdGuideSection("Water Level Chips (++color8]text++)", KD_CORE.filter(keep_d_221)) + kdGuideSection("Frost Glow Chips (++color9]text++)", KD_CORE.filter(keep_d_222)) + kdGuideSection("Spotlight Chips (++color0]text++)", KD_CORE.filter(keep_d_223)) + kdGuideSection("Ribbed Gloss Chips (++color[]text++)", KD_CORE.filter(keep_d_224)) + kdGuideSection("Split Gel Bar Chips (++color=)text++)", KD_CORE.filter(keep_d_225)) + kdGuideSection("Dome Shine Chips (++color~)text++)", KD_CORE.filter(keep_d_226)) + kdGuideSection("Inner Ring Chips (++color^)text++)", KD_CORE.filter(keep_d_227)) + kdGuideSection("Corner Glints Chips (++color!)text++)", KD_CORE.filter(keep_d_228)) + kdGuideSection("Bevel Button Chips (++color%)text++)", KD_CORE.filter(keep_d_229)) + kdGuideSection("Glossy Underline Chips (++color?)text++)", KD_CORE.filter(keep_d_230)) + kdGuideSection("Halo Chips (++color*)text++)", KD_CORE.filter(keep_d_231)) + kdGuideSection("Speech Pill Chips (++color#)text++)", KD_CORE.filter(keep_d_232)) + kdGuideSection("Swallowtail Flag Chips (++color-)text++)", KD_CORE.filter(keep_d_233)) + kdGuideSection("Gloss Card Chips (++color/)text++)", KD_CORE.filter(keep_d_234)) + kdGuideSection("Dotted Gloss Chips (++color:)text++)", KD_CORE.filter(keep_d_235)) + kdGuideSection("Fading Gloss Chips (++color.)text++)", KD_CORE.filter(keep_d_236)) + kdGuideSection("Sparkle Pill Chips (++color,)text++)", KD_CORE.filter(keep_d_237)) + kdGuideSection("Lens Chips (++color;)text++)", KD_CORE.filter(keep_d_238)) + kdGuideSection("Cut Gem Chips (++color&)text++)", KD_CORE.filter(keep_d_239)) + kdGuideSection("Double Stroke Chips (++color=}text++)", KD_CORE.filter(keep_d_240)) + kdGuideSection("Chisel Tip Chips (++color~}text++)", KD_CORE.filter(keep_d_241)) + kdGuideSection("Brush Ends Chips (++color^}text++)", KD_CORE.filter(keep_d_242)) + kdGuideSection("Torn Ends Chips (++color!}text++)", KD_CORE.filter(keep_d_243)) + kdGuideSection("Pencil Underline Chips (++color%}text++)", KD_CORE.filter(keep_d_244)) + kdGuideSection("Dashed Marker Chips (++color?}text++)", KD_CORE.filter(keep_d_245)) + kdGuideSection("Neon Marker Chips (++color*}text++)", KD_CORE.filter(keep_d_246)) + kdGuideSection("Soft Wash Chips (++color#}text++)", KD_CORE.filter(keep_d_247)) + kdGuideSection("Crossed Out Chips (++color-}text++)", KD_CORE.filter(keep_d_248)) + kdGuideSection("Dog Ear Chips (++color/}text++)", KD_CORE.filter(keep_d_249)) + kdGuideSection("Pinned Chips (++color.}text++)", KD_CORE.filter(keep_d_250)) + kdGuideSection("Stamp Mark Chips (++color,}text++)", KD_CORE.filter(keep_d_251)) + kdGuideSection("Triple Underline Chips (++color;}text++)", KD_CORE.filter(keep_d_252)) + kdGuideSection("Bracket Edges Chips (++color&}text++)", KD_CORE.filter(keep_d_253)) + kdGuideSection("Ink Blot Chips (++color+}text++)", KD_CORE.filter(keep_d_254)) + kdGuideSection("Sweep Out Chips (++color$}text++)", KD_CORE.filter(keep_d_255)) + kdGuideSection("Sweep In Chips (++color@}text++)", KD_CORE.filter(keep_d_256)) + kdGuideSection("Candy Stripe Chips (++color_}text++)", KD_CORE.filter(keep_d_257)) + kdGuideSection("Ruled Paper Chips (++color1}text++)", KD_CORE.filter(keep_d_258)) + kdGuideSection("Graph Paper Chips (++color2}text++)", KD_CORE.filter(keep_d_259)) + kdGuideSection("Dot Marker Chips (++color3}text++)", KD_CORE.filter(keep_d_260)) + kdGuideSection("Zigzag Under Chips (++color4}text++)", KD_CORE.filter(keep_d_261)) + kdGuideSection("Wavy Under Chips (++color5}text++)", KD_CORE.filter(keep_d_262)) + kdGuideSection("Wavy Over Chips (++color6}text++)", KD_CORE.filter(keep_d_263)) + kdGuideSection("Measure Ticks Chips (++color7}text++)", KD_CORE.filter(keep_d_264)) + kdGuideSection("Arrow Right Chips (++color=:text++)", KD_CORE.filter(keep_d_265)) + kdGuideSection("Arrow Left Chips (++color~:text++)", KD_CORE.filter(keep_d_266)) + kdGuideSection("Hexagon Ends Chips (++color^:text++)", KD_CORE.filter(keep_d_267)) + kdGuideSection("Round Tab Chips (++color!:text++)", KD_CORE.filter(keep_d_268)) + kdGuideSection("Folder Tab Chips (++color%:text++)", KD_CORE.filter(keep_d_269)) + kdGuideSection("Ribbon Notch Chips (++color?:text++)", KD_CORE.filter(keep_d_270)) + kdGuideSection("Ticket Ends Chips (++color*:text++)", KD_CORE.filter(keep_d_271)) + kdGuideSection("Pill Outline Chips (++color#:text++)", KD_CORE.filter(keep_d_272)) + kdGuideSection("Offset Shadow Chips (++color-:text++)", KD_CORE.filter(keep_d_273)) + kdGuideSection("Misprint Chips (++color/:text++)", KD_CORE.filter(keep_d_274)) + kdGuideSection("Inset Frame Chips (++color.:text++)", KD_CORE.filter(keep_d_275)) + kdGuideSection("Glow Underline Chips (++color,:text++)", KD_CORE.filter(keep_d_276)) + kdGuideSection("Heavy Base Chips (++color;:text++)", KD_CORE.filter(keep_d_277)) + kdGuideSection("Top Half Chips (++color&:text++)", KD_CORE.filter(keep_d_278)) + kdGuideSection("Spot Corner Chips (++color+:text++)", KD_CORE.filter(keep_d_279)) + kdGuideSection("Glass Marker Chips (++color$:text++)", KD_CORE.filter(keep_d_280)) + kdGuideSection("Pen Dot Chips (++color@:text++)", KD_CORE.filter(keep_d_281)) + kdGuideSection("Quote Bar Chips (++color_:text++)", KD_CORE.filter(keep_d_282)) + kdGuideSection("Star Glint Chips (++color1:text++)", KD_CORE.filter(keep_d_283)) + kdGuideSection("Rough Hand Chips (++color2:text++)", KD_CORE.filter(keep_d_284)) + kdGuideSection("Hatch Band Chips (++color3:text++)", KD_CORE.filter(keep_d_285)) + kdGuideSection("Faded Ends Chips (++color4:text++)", KD_CORE.filter(keep_d_286)) + kdGuideSection("Capsule Bar Chips (++color5:text++)", KD_CORE.filter(keep_d_287)) + kdGuideSection("Ribbon Bar Chips (++color6:text++)", KD_CORE.filter(keep_d_288)) + kdGuideSection("Sticker Mark Chips (++color7:text++)", KD_CORE.filter(keep_d_289)) + kdGuideSection("Zipper Chips (++color:(text++)", KD_CORE.filter(keep_d_290)) + kdGuideSection("Battery Cell Chips (++color.(text++)", KD_CORE.filter(keep_d_291)) + kdGuideSection("Wave Crest Chips (++color=(text++)", KD_CORE.filter(keep_d_292)) + kdGuideSection("Clownfish Chips (++color~(text++)", KD_CORE.filter(keep_d_293)) + kdGuideSection("Grass Road Chips (++color^(text++)", KD_CORE.filter(keep_d_294)) + kdGuideSection("Title Bar Chips (++color!(text++)", KD_CORE.filter(keep_d_295)) + kdGuideSection("Droplets Chips (++color%(text++)", KD_CORE.filter(keep_d_296)) + kdGuideSection("Seashell Chips (++color?(text++)", KD_CORE.filter(keep_d_297)) + kdGuideSection("Coral Reef Chips (++color*(text++)", KD_CORE.filter(keep_d_298)) + kdGuideSection("Lily Pad Chips (++color#(text++)", KD_CORE.filter(keep_d_299)) + kdGuideSection("Sun Glint Chips (++color-(text++)", KD_CORE.filter(keep_d_300)) + kdGuideSection("Pebble Shore Chips (++color/(text++)", KD_CORE.filter(keep_d_301)) + kdGuideSection("Sparkle Water Chips (++color5(text++)", KD_CORE.filter(keep_d_302)) + kdGuideSection("City Skyline Chips (++color6(text++)", KD_CORE.filter(keep_d_303)) + kdGuideSection("Ripple Pool Chips (++color7(text++)", KD_CORE.filter(keep_d_304)) + kdGuideSection("Glass Arch Chips (++color8(text++)", KD_CORE.filter(keep_d_305)) + kdGuideSection("Seaweed Chips (++color9(text++)", KD_CORE.filter(keep_d_306)) + kdGuideSection("Goldfish Chips (++color0(text++)", KD_CORE.filter(keep_d_307)) + kdGuideSection("Menu Arrow Chips (++color+(text++)", KD_CORE.filter(keep_d_308)) + kdGuideSection("Film Road Chips (++color$(text++)", KD_CORE.filter(keep_d_309)) + kdGuideSection("Cloud Sky Chips (++color@(text++)", KD_CORE.filter(keep_d_310)) + kdGuideSection("Sunbeam Chips (++color_(text++)", KD_CORE.filter(keep_d_311)) + kdGuideSection("Terrarium Chips (++color1(text++)", KD_CORE.filter(keep_d_312)) + kdGuideSection("Bubble Water Chips (++color2(text++)", KD_CORE.filter(keep_d_313)) + kdGuideSection("Gel Pad Chips (++color3(text++)", KD_CORE.filter(keep_d_314)) + kdGuideSection("Folder Tab Chips (++color4(text++)", KD_CORE.filter(keep_d_315)) + kdGuideSection("Cloud Wash Chips (++color+)text++)", KD_CORE.filter(keep_d_316)) + kdGuideSection("Scroll Ends Chips (++color$)text++)", KD_CORE.filter(keep_d_317)) + kdGuideSection("Cut Corners Chips (++color@)text++)", KD_CORE.filter(keep_d_318)) + kdGuideSection("Brick Wall Chips (++color_)text++)", KD_CORE.filter(keep_d_319)) + kdGuideSection("Slant Slab Chips (++color1)text++)", KD_CORE.filter(keep_d_320)) + kdGuideSection("Band Under Chips (++color2)text++)", KD_CORE.filter(keep_d_321)) + kdGuideSection("Glint Sweep Chips (++color3)text++)", KD_CORE.filter(keep_d_322)) + kdGuideSection("Foam Ends Chips (++color4)text++)", KD_CORE.filter(keep_d_323)) + kdGuideSection("Notebook Page Chips (++color5)text++)", KD_CORE.filter(keep_d_324)) + kdGuideSection("Punch Card Chips (++color6)text++)", KD_CORE.filter(keep_d_325)) + kdGuideSection("Checker Base Chips (++color7)text++)", KD_CORE.filter(keep_d_326)) + kdGuideSection("Scan Lines Chips (++color8)text++)", KD_CORE.filter(keep_d_327)) + kdGuideSection("Paint Roller Chips (++color9)text++)", KD_CORE.filter(keep_d_328)) + kdGuideSection("Tide Line Chips (++color0)text++)", KD_CORE.filter(keep_d_329)) + kdGuideSection("Page Curl Chips (++color8}text++)", KD_CORE.filter(keep_d_330)) + kdGuideSection("Seal Stamp Chips (++color9}text++)", KD_CORE.filter(keep_d_331)) + kdGuideSection("Halo Glow Chips (++color0}text++)", KD_CORE.filter(keep_d_332)) + kdGuideSection("Pebble Chips (++color8:text++)", KD_CORE.filter(keep_d_333)) + kdGuideSection("Laser Line Chips (++color9:text++)", KD_CORE.filter(keep_d_334)) + kdGuideSection("Dusk Fade Chips (++color0:text++)", KD_CORE.filter(keep_d_335)) + kdGuideSection("Gloss Chips (%%color%text%%)", KD_CORE.filter(keep_d_336)) + kdGuideSection("Gloss Tube Chips (%%color+text%%)", KD_CORE.filter(keep_d_337)) + kdGuideSection("Gloss Dew Chips (%%color=text%%)", KD_CORE.filter(keep_d_338)) + kdGuideSection("Aero Pane Chips (++color#text++)", KD_CORE.filter(keep_d_339)) + kdGuideSection("Aero Window Chips (++color&text++)", KD_CORE.filter(keep_d_340)) + kdGuideSection("Aero Tab Chips (++color.text++)", KD_CORE.filter(keep_d_341)) + kdGuideSection("Aero Meter Chips (++color,text++)", KD_CORE.filter(keep_d_342)) + kdGuideSection("Aero Bevel Chips (++color_text++)", KD_CORE.filter(keep_d_343)) + kdGuideSection("Aero Swipe Chips (++color/text++)", KD_CORE.filter(keep_d_344)) + kdGuideSection("Aero Tape Chips (++color-text++)", KD_CORE.filter(keep_d_345)) + kdGuideSection("Aero Tail Chips (++color@text++)", KD_CORE.filter(keep_d_346)) + kdGuideSection("Aero Stack Chips (++color;text++)", KD_CORE.filter(keep_d_347)) + kdGuideSection("Rim Chips (!!#color#text#)", KD_CORE.filter(keep_d_348)) + kdGuideSection("Rim Liquid Chips (!!^color#text#)", KD_CORE.filter(keep_d_349)) + kdGuideSection("Rim Stripe Chips (!!~color#text#)", KD_CORE.filter(keep_d_350)) + kdGuideSection("Accent Rim Chips (!!=color#text#)", KD_CORE.filter(keep_d_351)) + kdGuideSection("Rim Neon Chips (!!+color#text#)", KD_CORE.filter(keep_d_352)) + kdGuideSection("Rim Frost Chips (!!%color#text#)", KD_CORE.filter(keep_d_353)) + kdGuideSection("Rim Double Chips (!!:color#text#)", KD_CORE.filter(keep_d_354)) + kdGuideSection("Rim Dots Chips (!!;color#text#)", KD_CORE.filter(keep_d_355)) + kdGuideSection("Rim Pearl Chips (!!-color#text#)", KD_CORE.filter(keep_d_356)) + kdGuideSection("Rim Steel Chips (!!?color#text#)", KD_CORE.filter(keep_d_357)) + kdGuideSection("Rim Aurora Chips (!!/color#text#)", KD_CORE.filter(keep_d_358)) + kdGuideSection("Rim Jelly Chips (!!*color#text#)", KD_CORE.filter(keep_d_359)) + kdGuideSection("Rim Hail Chips (!!@color#text#)", KD_CORE.filter(keep_d_360)) + kdGuideSection("Rim Marker Wash Chips (!!&color#text#)", KD_CORE.filter(keep_d_361)) + kdGuideSection("Rim Neon Tube Chips (!!<color#text#)", KD_CORE.filter(keep_d_362)) + kdGuideSection("Rim Pencil Shade Chips (!!>color#text#)", KD_CORE.filter(keep_d_363)) + kdGuideSection("Rim Brush Stroke Chips (!!(color#text#)", KD_CORE.filter(keep_d_364)) + kdGuideSection("Rim Torn Tape Chips (!!)color#text#)", KD_CORE.filter(keep_d_365)) + kdGuideSection("Rim Double Bars Chips (!![color#text#)", KD_CORE.filter(keep_d_366)) + kdGuideSection("Rim Dotted Pen Chips (!!]color#text#)", KD_CORE.filter(keep_d_367)) + kdGuideSection("Rim Selection Chips (!!{color#text#)", KD_CORE.filter(keep_d_368)) + kdGuideSection("Rim Spotlight Chips (!!}color#text#)", KD_CORE.filter(keep_d_369)) + kdGuideSection("Rim Chalk Chips (!!|color#text#)", KD_CORE.filter(keep_d_370)) + kdGuideSection("Rim Crayon Chips (!!_color#text#)", KD_CORE.filter(keep_d_371)) + kdGuideSection("Rim Glitter Marker Chips (!!,color#text#)", KD_CORE.filter(keep_d_372)) + kdGuideSection("Rim Watercolor Chips (!!.color#text#)", KD_CORE.filter(keep_d_373)) + kdGuideSection("Rim Scribble Chips (!!\"color#text#)", KD_CORE.filter(keep_d_374)) + kdGuideSection("Rim Sticky Tint Chips (!!'color#text#)", KD_CORE.filter(keep_d_375)) + kdGuideSection("Rim Fluorescent Chips (!!1color#text#)", KD_CORE.filter(keep_d_376)) + kdGuideSection("Rim Sunrise Chips (!!2color#text#)", KD_CORE.filter(keep_d_377)) + kdGuideSection("Rim Ink Bleed Chips (!!3color#text#)", KD_CORE.filter(keep_d_378)) + kdGuideSection("Rim Paper Cut-out Chips (!!4color#text#)", KD_CORE.filter(keep_d_379)) + kdGuideSection("Rim Scanner Beam Chips (!!5color#text#)", KD_CORE.filter(keep_d_380)) + kdGuideSection("Rim Arrow Tip Chips (!!6color#text#)", KD_CORE.filter(keep_d_381)) + kdGuideSection("Rim Graph Paper Chips (!!7color#text#)", KD_CORE.filter(keep_d_382)) + kdGuideSection("Rim Halftone Chips (!!8color#text#)", KD_CORE.filter(keep_d_383)) + kdGuideSection("Rim Wavy Pen Chips (!!9color#text#)", KD_CORE.filter(keep_d_384)) + kdGuideSection("Rim Corner Brackets Chips (!!0color#text#)", KD_CORE.filter(keep_d_385)) + kdGuideSection("Rim Ribbon Chips (!!<]color#text#)", KD_CORE.filter(keep_d_386)) + kdGuideSection("Rim Comic Burst Chips (!!>]color#text#)", KD_CORE.filter(keep_d_387)) + kdGuideSection("Rim Foil Chips (!!|]color#text#)", KD_CORE.filter(keep_d_388)) + kdGuideSection("Rim Stamp Ink Chips (!!_]color#text#)", KD_CORE.filter(keep_d_389)) + kdGuideSection("Rim Lens Chips (!!,]color#text#)", KD_CORE.filter(keep_d_390)) + kdGuideSection("Rim Badge Chips (!!!color#text#)", KD_CORE.filter(keep_d_391)) + kdGuideSection("Tape Chips (==color^text==)", KD_CORE.filter(keep_d_392)) + kdGuideSection("Wax Seal Chips (~~color~text~~)", KD_CORE.filter(keep_d_393)) + kdGuideSection("Pixel Chips (~~color=text~~)", KD_CORE.filter(keep_d_394)) + kdGuideSection("Candy Cane Chips (~~color.text~~)", KD_CORE.filter(keep_d_395)) + kdGuideSection("Neon Tube Chips (==color=text==)", KD_CORE.filter(keep_d_396)) + kdGuideSection("Marquee Chips (==color~text==)", KD_CORE.filter(keep_d_397)) + kdGuideSection("Crystal Chips (==color.text==)", KD_CORE.filter(keep_d_398)) + kdGuideSection("Washi Tape Chips (//color/text//)", KD_CORE.filter(keep_d_399)) + kdGuideSection("Sticker Chips (//color~text//)", KD_CORE.filter(keep_d_400)) + kdGuideSection("Holo Foil Chips (//color.text//)", KD_CORE.filter(keep_d_401)) + kdGuideSection("Blueprint Chips (((color(text)))", KD_CORE.filter(keep_d_402)) + kdGuideSection("Pebble Chips (((color=text)))", KD_CORE.filter(keep_d_403)) + kdGuideSection("Ticket Stub Chips (((color.text)))", KD_CORE.filter(keep_d_404)) + kdGuideSection("Logo Chips (;;color;text;;)", KD_CORE.filter(keep_d_405)) + kdGuideSection("Logo Glass Chips (;;color:text;;)", KD_CORE.filter(keep_d_406)) + kdGuideSection("Logo Ribbon Chips (;;color~text;;)", KD_CORE.filter(keep_d_407)) + kdGuideSection("Gloss Pills (%color%text%)", KD_CORE.filter(keep_d_408)) + kdGuideSection("Tag Chips (!#color#text#)", tags.filter(keep_d_409)) + kdGuideSection("Text FX", fx) + kdGuideSection("Applets (clickable!)", applets) + kdGuideSection("Effects + Megachips", eff) + kdGuideSection("Dev / Avionics / Journal", dev) + "<div class=\"kd-guide-group\"><div class=\"kd-guide-title\">Blocks — whole cell is ::name (22)</div>" + blocks.map(map_b_2).join("") + "</div>" + kdGuideSection("Style Packs", KD_MKT)
+    return "<div class=\"kd-guide-note\">Type any trigger around your text — it renders live in every view! Click applets to play with them!</div>" + "<div class=\"kd-guide-group\"><div class=\"kd-guide-title\">Lines — start a line with these (5)</div>" + lineRows.map(lambda r: "<div class=\"kd-guide-row\"><code>" + kdEscapeHtml(r[0] + r[1]) + "</code><span>" + kdRender(r[0] + r[1]) + "</span></div>").join("") + "</div>" + kdGuideSection("Gel Highlights (#color#text##)", KD_HL.filter(lambda d: d.c == "##")) + kdGuideSection("Gel Underlines (#color#text#_)", KD_HL.filter(lambda d: d.c == "#_")) + kdGuideSection("Gel Strikes (#color#text#~)", KD_HL.filter(lambda d: d.c == "#~")) + kdGuideSection("Gel Boxes (#color#text#=)", KD_HL.filter(lambda d: d.c == "#=")) + kdGuideSection("Corner Brackets (#color#text#])", KD_HL.filter(lambda d: d.c == "#]")) + kdGuideSection("Gel Selects (#color#text#-)", KD_HL.filter(lambda d: d.c == "#-")) + kdGuideSection("Color Inks (#color(text))", KD_HL.filter(lambda d: d.c == ")")) + kdGuideSection("Annotate styles by name (#color.name(text))", KD_AN_GUIDE) + kdGuideSection("Basics (!! ** * ` &&)", [{"o": "**", "c": "**"}, {"o": "*", "c": "*"}, {"o": "`", "c": "`", "tag": "code"}, {"o": "&&", "c": "&&", "cls": "spark-text"}]) + kdGuideSection("Gel Orbs", gels) + kdGuideSection("Gel Stones (;XX;text;XX; with its own 14 gem colors)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-stone "))) + kdGuideSection("Bubble Chips", chips) + "<div class=\"kd-guide-group\"><div class=\"kd-guide-title\">Unique Styles (@family-N@text@, 4050 styles)</div>" + [["neontube", "Neon Tube"], ["lava", "Lava Lamp"], ["faaqua", "Aqua Gel"], ["fabubble", "Soap Bubble"], ["fbcapsule", "Gel Capsule"], ["fbwand", "Bubble Wand"], ["fckeycap", "Gel Keycap"], ["fctwinbubble", "Bubble Twins"], ["plripple", "Pool Ripples"], ["plcaustic", "Caustic Light"], ["pwcrest", "Wave Crest"], ["pwrefract", "Refraction"], ["ptglitter", "Glitter Water"], ["ptdapple", "Sun Dapples"]].map(lambda f: "<div class=\"kd-guide-row\"><code>@" + f[0] + "-1@text@</code><span>" + kdRender("@" + f[0] + "-1@" + f[1] + "@") + "</span></div>").join("") + "<div class=\"kd-guide-row\"><span>…and 796 more families, each in 5 colorways! See the Unique Styles Gallery in Bitbook for all of them!</span></div></div>" + kdGuideSection("Gel Flags (#%color%text%)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-flag-chip"))) + kdGuideSection("Gel Tabs (#^color^text^)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-tab-chip"))) + kdGuideSection("Gel Drops (#+color+text+)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-drop-chip"))) + kdGuideSection("Gel Splits (#:color:text:)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-split-chip"))) + kdGuideSection("Gel Lenses (#;color;text;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-lens-chip"))) + kdGuideSection("Jelly Chips (#/color/text/)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("jelly-chip"))) + kdGuideSection("Jelly Bean Chips (#/color=text=)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jbean-chip"))) + kdGuideSection("Gummy Chips (#/color~text~)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-gummy-chip"))) + kdGuideSection("Layered Jelly Chips (#/color+text+)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jlayer-chip"))) + kdGuideSection("Jelly Cube Chips (#/color^text^)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jcube-chip"))) + kdGuideSection("Fruit Jelly Chips (#/color%text%)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jfruit-chip"))) + kdGuideSection("Jelly Drop Chips (#/color!text!)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jdrop-chip"))) + kdGuideSection("Swirl Jelly Chips (#/color?text?)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jswirl-chip"))) + kdGuideSection("Jelly Tart Chips (#/color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jtart-chip"))) + kdGuideSection("Wobble Ring Chips (#/color-text-)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jwobble-chip"))) + kdGuideSection("Glitter Jelly Chips (#/color.text.)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jglit-chip"))) + kdGuideSection("Star Jelly Chips (#/color*text*)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jstar-chip"))) + kdGuideSection("Jelly Egg Chips (#/color@text@)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jegg-chip"))) + kdGuideSection("Jelly Worm Chips (#/color&text&)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jworm-chip"))) + kdGuideSection("Citrus Jelly Chips (#/color$text$)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jcitrus-chip"))) + kdGuideSection("Stripe Jelly Chips (#/color|text|)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jstripe-chip"))) + kdGuideSection("Heart Jelly Chips (#/color<text<)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jheart-chip"))) + kdGuideSection("Jelly Capsule Chips (#/color>text>)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jpill-chip"))) + kdGuideSection("Boba Jelly Chips (#/color_text_)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jboba-chip"))) + kdGuideSection("Molded Jelly Chips (#/color[text[)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jmold-chip"))) + kdGuideSection("Jelly Splat Chips (#/color]text])", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jsplat-chip"))) + kdGuideSection("Frosted Jelly Chips (#/color{text{)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jfrost-chip"))) + kdGuideSection("Ice Jelly Chips (#/color}text})", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jice-chip"))) + kdGuideSection("Glow Jelly Chips (#/color(text()", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jglow-chip"))) + kdGuideSection("Marbled Jelly Chips (#/color)text))", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jmarble-chip"))) + kdGuideSection("Dusk Jelly Chips (#/color\"text\")", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jdusk-chip"))) + kdGuideSection("Double Wobble Chips (#/color1text1)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jdring-chip"))) + kdGuideSection("Dashed Wobble Chips (#/color2text2)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jdash-chip"))) + kdGuideSection("Drippy Wobble Chips (#/color3text3)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jdrip-chip"))) + kdGuideSection("Beaded Wobble Chips (#/color4text4)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-jbead-chip"))) + kdGuideSection("Gel Labels (#&color&text&)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-label-chip"))) + kdGuideSection("Gel Aqua (#@color@text@)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aqua-chip"))) + kdGuideSection("Gel Glacier (-#color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-glacier-chip"))) + kdGuideSection("Aero Prism Capsule (%prism.color(text))", KD_CORE.filter(lambda d: (d.cls or "").startsWith("prism-cap"))) + kdGuideSection("Aero Jelly Bubble (%jelly.color(text))", KD_CORE.filter(lambda d: (d.cls or "").startsWith("jelly-bub"))) + kdGuideSection("Gel Sweep (#];color];text];)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-sweep-chip"))) + kdGuideSection("Gel Stripey (#,;color,;text,;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-stripey-chip"))) + kdGuideSection("Gel Dotty (#_;color_;text_;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-dotty-chip"))) + kdGuideSection("Gel Cushion (#>;color>;text>;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-cushion-chip"))) + kdGuideSection("Gel Aurora (#-;color-;text-;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aurora-chip"))) + kdGuideSection("Gel Sorbet (#?;color?;text?;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-sorbet-chip"))) + kdGuideSection("Gel Marble (#.;color.;text.;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-marble-chip"))) + kdGuideSection("Gel Pop (#(;color(;text(;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-pop-chip"))) + kdGuideSection("Gel Keyline (#/;color/;text/;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-keyline-chip"))) + kdGuideSection("Gel Leaf (#<;color<;text<;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-leaf-chip"))) + kdGuideSection("Gel Sachet (#@;color@;text@;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-sachet-chip"))) + kdGuideSection("Gel Satin (#:,color:,text:,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-satin-chip"))) + kdGuideSection("Gel Mist (#;,color;,text;,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-gmist-chip"))) + kdGuideSection("Gel Lens (#?,color?,text?,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-glens-chip"))) + kdGuideSection("Gel Glass (#|,color|,text|,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-gglass-chip"))) + kdGuideSection("Gel Pearl (#$,color$,text(,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-gpearl-chip"))) + kdGuideSection("Gel Pool (#/,color/,text/,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-gpool-chip"))) + kdGuideSection("Gel Wave (#_,color_,text_,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-gwave-chip"))) + kdGuideSection("Gel Frost (#<,color<,text<,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-gfrost-chip"))) + kdGuideSection("Gel Halo (#>,color>,text>,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-halo-chip"))) + kdGuideSection("Gel Cell (#-,color-,text-,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-cell-chip"))) + kdGuideSection("Gel Flow (#.,color.,text.,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-flow-chip"))) + kdGuideSection("Gel Dewdrop (#=,color=,text=,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-gdew-chip"))) + kdGuideSection("Gel Air (#~,color~,text~,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-gair-chip"))) + kdGuideSection("Pearl (#%,color%,text%,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-pearl-chip"))) + kdGuideSection("Peppermint (#&,color&,text&,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-peppermint-chip"))) + kdGuideSection("Neon (#^,color^,text^,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-neon-chip"))) + kdGuideSection("Facet (#+,color+,text+,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-facet-chip"))) + kdGuideSection("Lumen (#!,color!,text!,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-lumen-chip"))) + kdGuideSection("Sunray (#*,color*,text*,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-sunray-chip"))) + kdGuideSection("Gleam (#^;color^;text^;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-gleam-chip"))) + kdGuideSection("Crescent (#&;color&;text&;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-crescent-chip"))) + kdGuideSection("Cabochon (#%;color%;text%;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-cabochon-chip"))) + kdGuideSection("Glassbar (#+;color+;text+;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-glassbar-chip"))) + kdGuideSection("Glimmer (#!;color!;text!;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-glimmer-chip"))) + kdGuideSection("Visor (#:;color:;text:;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-visor-chip"))) + kdGuideSection("Dewdrop (#||color||text||)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-dewdrop-chip"))) + kdGuideSection("Chrome (#==color==text==)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-chrome-chip"))) + kdGuideSection("Gem (#<<color<<text<<)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-gem-chip"))) + kdGuideSection("Ember (#>>color>>text>>)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-ember-chip"))) + kdGuideSection("Syrup (#~~color~~text~~)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-syrup-chip"))) + kdGuideSection("Enamel (#!!color!!text!!)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-enamel-chip"))) + kdGuideSection("Soda (#::color::text::)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-soda-chip"))) + kdGuideSection("Ripple (#^^color^^text^^)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-ripple-chip"))) + kdGuideSection("Peel (#&&color&&text&&)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-peel-chip"))) + kdGuideSection("Opal (#++color++text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-opal-chip"))) + kdGuideSection("Quilt (#((color((text(()", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-quilt-chip"))) + kdGuideSection("Polka (#))color))text)))", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-polka-chip"))) + kdGuideSection("Silk (#%%color%%text%%)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-silk-chip"))) + kdGuideSection("Vignette (#|;color|;text|;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-vignette-chip"))) + kdGuideSection("Pane (#=;color=;text=;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-pane-chip"))) + kdGuideSection("Flare (#}}color}}text}})", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-flare-chip"))) + kdGuideSection("Cap (#~;color~;text~;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-cap-chip"))) + kdGuideSection("Rain (#,,color,,text,,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rain-chip"))) + kdGuideSection("Slide (#--color--text--)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-slide-chip"))) + kdGuideSection("Bokeh (#]]color]]text]])", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-bokeh-chip"))) + kdGuideSection("Glint (#|color|text|)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-glint-chip"))) + kdGuideSection("Backlit (#=color=text=)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-backlit-chip"))) + kdGuideSection("Ring (#<color<text<)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-ring-chip"))) + kdGuideSection("Obsidian (#_color_text_)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-obsidian-chip"))) + kdGuideSection("Prism (#$color$text$)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-prism-chip"))) + kdGuideSection("Tide (#!color!text!)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-tide-chip"))) + kdGuideSection("Well (#~color~text~)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-well-chip"))) + kdGuideSection("Satin (#!color!text!)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-satin-chip"))) + kdGuideSection("Gel Satin (#?color?text?)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-glaze-chip"))) + kdGuideSection("Gel Series (%number%color%text%##, 20 styles in 16 colors; shown in blue)", KD_CORE.filter(lambda d: regex(r"^gel-sx-chip gel-sx-\d+ gel-sx-blue$", "").test(d.cls or ""))) + kdGuideSection("Gel Speech (^^color^text^^)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-speech-chip"))) + kdGuideSection("Gel Beacons (=+color+=text=+color+=)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-beacon-chip"))) + kdGuideSection("Gel Tickets (!!color!text!!)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-ticket-chip"))) + kdGuideSection("Gel Arrows (??color?text??)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-arrow-chip"))) + kdGuideSection("Gel Dogears (,,color,text,,)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-dogear-chip"))) + kdGuideSection("Gel Keycaps (__color_text__)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-keycap-chip"))) + kdGuideSection("Aero Chips (++color+text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aero-chip"))) + kdGuideSection("Aero Glass Chips (++color=text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aeroglass-chip"))) + kdGuideSection("Aero Orb Chips (++color*text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aeroorb-chip"))) + kdGuideSection("Aero Glow Chips (++color^text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aeroglow-chip"))) + kdGuideSection("Aero Ring Chips (++color:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aeroring-chip"))) + kdGuideSection("Aero Bubble Chips (++color!text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aerobubble-chip"))) + kdGuideSection("Aero Toast Chips (++color~text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aerotoast-chip"))) + kdGuideSection("Aero Notice Chips (++color%text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aeronotice-chip"))) + kdGuideSection("Aero Mark Chips (++color?text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aeromark-chip"))) + kdGuideSection("Check Mark Chips (++color$text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-amcheck-chip"))) + kdGuideSection("Pushpin Mark Chips (++color'text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-ampin-chip"))) + kdGuideSection("Ruler Mark Chips (++color|text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-amruler-chip"))) + kdGuideSection("Price Tag Mark Chips (++color<text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-amtag-chip"))) + kdGuideSection("Arrow Mark Chips (++color>text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-amarrow-chip"))) + kdGuideSection("Bookmark Mark Chips (++color(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-ambook-chip"))) + kdGuideSection("Dog-ear Mark Chips (++color)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-amdog-chip"))) + kdGuideSection("Bracket Mark Chips (++color[text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-ambrack-chip"))) + kdGuideSection("Crop Mark Chips (++color]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-amcrop-chip"))) + kdGuideSection("Stamp Mark Chips (++color{text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-amstamp-chip"))) + kdGuideSection("Squiggle Mark Chips (++color}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-amsquig-chip"))) + kdGuideSection("Quote Mark Chips (++color\"text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-amquote-chip"))) + kdGuideSection("Star Mark Chips (++color1text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-amstar-chip"))) + kdGuideSection("Circled Mark Chips (++color2text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-amcircle-chip"))) + kdGuideSection("Ticket Punch Mark Chips (++color3text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-ampunch-chip"))) + kdGuideSection("Marker Band Chips (++color4text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hlband-chip"))) + kdGuideSection("Double Rule Chips (++color5text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hlrule-chip"))) + kdGuideSection("Brush Wash Chips (++color6text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hlbrush-chip"))) + kdGuideSection("Neon Marker Chips (++color7text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hlneon-chip"))) + kdGuideSection("Pencil Shade Chips (++color8text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hlpencil-chip"))) + kdGuideSection("Torn Strip Chips (++color9text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hltorn-chip"))) + kdGuideSection("Spotlight Chips (++color0text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hlspot-chip"))) + kdGuideSection("Selection Bar Chips (++color==text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hlsel-chip"))) + kdGuideSection("Strike Marker Chips (++color~~text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hlstrike-chip"))) + kdGuideSection("Halftone Dots Chips (++color^^text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hldots-chip"))) + kdGuideSection("Fade Swipe Chips (++color!!text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hlfade-chip"))) + kdGuideSection("Chalk Smudge Chips (++color%%text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hlchalk-chip"))) + kdGuideSection("Scribble Fill Chips (++color??text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxscrib-chip"))) + kdGuideSection("Double Marker Chips (++color##text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxdouble-chip"))) + kdGuideSection("Ink Bleed Chips (++color..text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxbleed-chip"))) + kdGuideSection("Dot Pill Chips (++color--text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxdot-chip"))) + kdGuideSection("Corner Frame Chips (++color,,text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxcorner-chip"))) + kdGuideSection("Wave Glow Chips (++color||text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxwave-chip"))) + kdGuideSection("Ribbon Banner Chips (++color<<text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxribbon-chip"))) + kdGuideSection("Hand Box Chips (++color>>text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxbox-chip"))) + kdGuideSection("Dotted Pen Chips (++color((text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxdotted-chip"))) + kdGuideSection("Sunrise Wash Chips (++color))text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxsunrise-chip"))) + kdGuideSection("Magnifier Chips (++color\"\"text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxlens-chip"))) + kdGuideSection("Crayon Chips (++color''text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxcrayon-chip"))) + kdGuideSection("Felt Dashes Chips (++color]]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxfelt-chip"))) + kdGuideSection("Blueprint Grid Chips (++color}}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxgrid-chip"))) + kdGuideSection("Paint Roller Chips (++color::text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxroller-chip"))) + kdGuideSection("Pixel Blocks Chips (++color//text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxpixel-chip"))) + kdGuideSection("Sticky Tint Chips (++color;;text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxsticky-chip"))) + kdGuideSection("Spray Glow Chips (++color**text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxspray-chip"))) + kdGuideSection("Ink Blot Chips (++color__text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxblot-chip"))) + kdGuideSection("Foil Bar Chips (++color&&text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hxfoil-chip"))) + kdGuideSection("Neon Tube Underline Chips (++color@@text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hyneon-chip"))) + kdGuideSection("Watercolor Chips (++color=]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hycolor-chip"))) + kdGuideSection("Pointer Marker Chips (++color~]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hyarrow-chip"))) + kdGuideSection("Fluorescent Tape Chips (++color^]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hytape-chip"))) + kdGuideSection("Lasso Loop Chips (++color!]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hylasso-chip"))) + kdGuideSection("Glitter Chips (++color%]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hyglit-chip"))) + kdGuideSection("Stained Glass Chips (++color?]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hyglass-chip"))) + kdGuideSection("Frosted Label Chips (++color*]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hyfrost-chip"))) + kdGuideSection("Ruled Line Chips (++color#]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hyruled-chip"))) + kdGuideSection("Ink Splatter Chips (++color-]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hysplat-chip"))) + kdGuideSection("Rubber Stamp Chips (++color/]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hystamp-chip"))) + kdGuideSection("Gradient Marker Chips (++color:]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hyrain-chip"))) + kdGuideSection("Paper Cut-out Chips (++color.]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hycut-chip"))) + kdGuideSection("Letterpress Chips (++color,]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hyemboss-chip"))) + kdGuideSection("Scanner Beam Chips (++color;]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hyscan-chip"))) + kdGuideSection("Bubble Highlight Chips (++color<]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hzbub-chip"))) + kdGuideSection("Two-Tone Split Chips (++color>]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hzsplit-chip"))) + kdGuideSection("Span Arrow Chips (++color|]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hzarrow-chip"))) + kdGuideSection("Cloud Chips (++color_]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hzcloud-chip"))) + kdGuideSection("Caution Stripes Chips (++color+]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hzzebra-chip"))) + kdGuideSection("Droplets Chips (++color$]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hzdrops-chip"))) + kdGuideSection("Offset Shadow Bar Chips (++color)]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hzoffset-chip"))) + kdGuideSection("Chevron Wipe Chips (++color}]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hzchev-chip"))) + kdGuideSection("Stitched Patch Chips (++color@]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hzpatch-chip"))) + kdGuideSection("Aurora Mesh Chips (++color(]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hzmesh-chip"))) + kdGuideSection("Shine Wash Chips (++color&]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwshine-chip"))) + kdGuideSection("Lower Wash Chips (++color\"]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwlow-chip"))) + kdGuideSection("Rim Light Chips (++color']text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwrim-chip"))) + kdGuideSection("Glass Tab Chips (++color{]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwtab-chip"))) + kdGuideSection("Split Capsule Chips (++color1]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwsplit-chip"))) + kdGuideSection("Specular Bead Chips (++color2]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwbead-chip"))) + kdGuideSection("Light Sweep Chips (++color3]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwsweep-chip"))) + kdGuideSection("Mirror Floor Chips (++color4]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwmirror-chip"))) + kdGuideSection("Pearl Chips (++color5]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwpearl-chip"))) + kdGuideSection("Aqua Pinstripe Chips (++color6]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwpin-chip"))) + kdGuideSection("Round Cap Chips (++color7]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwcap-chip"))) + kdGuideSection("Water Level Chips (++color8]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwtide-chip"))) + kdGuideSection("Frost Glow Chips (++color9]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwfrost-chip"))) + kdGuideSection("Spotlight Chips (++color0]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwspot-chip"))) + kdGuideSection("Ribbed Gloss Chips (++color[]text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hwrib-chip"))) + kdGuideSection("Split Gel Bar Chips (++color=)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvbar-chip"))) + kdGuideSection("Dome Shine Chips (++color~)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvdome-chip"))) + kdGuideSection("Inner Ring Chips (++color^)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvring-chip"))) + kdGuideSection("Corner Glints Chips (++color!)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvglint-chip"))) + kdGuideSection("Bevel Button Chips (++color%)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvbevel-chip"))) + kdGuideSection("Glossy Underline Chips (++color?)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvunder-chip"))) + kdGuideSection("Halo Chips (++color*)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvhalo-chip"))) + kdGuideSection("Speech Pill Chips (++color#)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvbubble-chip"))) + kdGuideSection("Swallowtail Flag Chips (++color-)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvflag-chip"))) + kdGuideSection("Gloss Card Chips (++color/)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvcard-chip"))) + kdGuideSection("Dotted Gloss Chips (++color:)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvdots-chip"))) + kdGuideSection("Fading Gloss Chips (++color.)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvfade-chip"))) + kdGuideSection("Sparkle Pill Chips (++color,)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvspark-chip"))) + kdGuideSection("Lens Chips (++color;)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvlens-chip"))) + kdGuideSection("Cut Gem Chips (++color&)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-hvgem-chip"))) + kdGuideSection("Double Stroke Chips (++color=}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkdouble-chip"))) + kdGuideSection("Chisel Tip Chips (++color~}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkchisel-chip"))) + kdGuideSection("Brush Ends Chips (++color^}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkbrush-chip"))) + kdGuideSection("Torn Ends Chips (++color!}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mktorn-chip"))) + kdGuideSection("Pencil Underline Chips (++color%}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkpencil-chip"))) + kdGuideSection("Dashed Marker Chips (++color?}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkdash-chip"))) + kdGuideSection("Neon Marker Chips (++color*}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkneon-chip"))) + kdGuideSection("Soft Wash Chips (++color#}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkwash-chip"))) + kdGuideSection("Crossed Out Chips (++color-}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkcross-chip"))) + kdGuideSection("Dog Ear Chips (++color/}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkdog-chip"))) + kdGuideSection("Pinned Chips (++color.}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkpin-chip"))) + kdGuideSection("Stamp Mark Chips (++color,}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkstamp-chip"))) + kdGuideSection("Triple Underline Chips (++color;}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mktriple-chip"))) + kdGuideSection("Bracket Edges Chips (++color&}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkbracket-chip"))) + kdGuideSection("Ink Blot Chips (++color+}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkblot-chip"))) + kdGuideSection("Sweep Out Chips (++color$}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mksweep-chip"))) + kdGuideSection("Sweep In Chips (++color@}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mksweepr-chip"))) + kdGuideSection("Candy Stripe Chips (++color_}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkcandy-chip"))) + kdGuideSection("Ruled Paper Chips (++color1}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkruled-chip"))) + kdGuideSection("Graph Paper Chips (++color2}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkgrid-chip"))) + kdGuideSection("Dot Marker Chips (++color3}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkdots-chip"))) + kdGuideSection("Zigzag Under Chips (++color4}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkzig-chip"))) + kdGuideSection("Wavy Under Chips (++color5}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkwave-chip"))) + kdGuideSection("Wavy Over Chips (++color6}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkwaveup-chip"))) + kdGuideSection("Measure Ticks Chips (++color7}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mktick-chip"))) + kdGuideSection("Arrow Right Chips (++color=:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkarrow-chip"))) + kdGuideSection("Arrow Left Chips (++color~:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkarrowl-chip"))) + kdGuideSection("Hexagon Ends Chips (++color^:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkhex-chip"))) + kdGuideSection("Round Tab Chips (++color!:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mktab-chip"))) + kdGuideSection("Folder Tab Chips (++color%:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkfolder-chip"))) + kdGuideSection("Ribbon Notch Chips (++color?:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mknotch-chip"))) + kdGuideSection("Ticket Ends Chips (++color*:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkticket-chip"))) + kdGuideSection("Pill Outline Chips (++color#:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkoutline-chip"))) + kdGuideSection("Offset Shadow Chips (++color-:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkoffset-chip"))) + kdGuideSection("Misprint Chips (++color/:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkmisprint-chip"))) + kdGuideSection("Inset Frame Chips (++color.:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkframe-chip"))) + kdGuideSection("Glow Underline Chips (++color,:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkglowline-chip"))) + kdGuideSection("Heavy Base Chips (++color;:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkblock-chip"))) + kdGuideSection("Top Half Chips (++color&:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkhalf-chip"))) + kdGuideSection("Spot Corner Chips (++color+:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkspot-chip"))) + kdGuideSection("Glass Marker Chips (++color$:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkglass-chip"))) + kdGuideSection("Pen Dot Chips (++color@:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkpen-chip"))) + kdGuideSection("Quote Bar Chips (++color_:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkquote-chip"))) + kdGuideSection("Star Glint Chips (++color1:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkstar-chip"))) + kdGuideSection("Rough Hand Chips (++color2:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkrough-chip"))) + kdGuideSection("Hatch Band Chips (++color3:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkhatch-chip"))) + kdGuideSection("Faded Ends Chips (++color4:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkfade-chip"))) + kdGuideSection("Capsule Bar Chips (++color5:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkcapsule-chip"))) + kdGuideSection("Ribbon Bar Chips (++color6:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mkribbon-chip"))) + kdGuideSection("Sticker Mark Chips (++color7:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mksticker-chip"))) + kdGuideSection("Zipper Chips (++color:(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-eozipper-chip"))) + kdGuideSection("Battery Cell Chips (++color.(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-eobattery-chip"))) + kdGuideSection("Wave Crest Chips (++color=(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtwave-chip"))) + kdGuideSection("Clownfish Chips (++color~(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtclown-chip"))) + kdGuideSection("Grass Road Chips (++color^(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtroad-chip"))) + kdGuideSection("Title Bar Chips (++color!(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wttitle-chip"))) + kdGuideSection("Droplets Chips (++color%(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtdrops-chip"))) + kdGuideSection("Seashell Chips (++color?(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtshell-chip"))) + kdGuideSection("Coral Reef Chips (++color*(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtcoral-chip"))) + kdGuideSection("Lily Pad Chips (++color#(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtlily-chip"))) + kdGuideSection("Sun Glint Chips (++color-(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtsun-chip"))) + kdGuideSection("Pebble Shore Chips (++color/(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtpebble-chip"))) + kdGuideSection("Sparkle Water Chips (++color5(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtsparkle-chip"))) + kdGuideSection("City Skyline Chips (++color6(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtskyline-chip"))) + kdGuideSection("Ripple Pool Chips (++color7(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtripple-chip"))) + kdGuideSection("Glass Arch Chips (++color8(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtarch-chip"))) + kdGuideSection("Seaweed Chips (++color9(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtweed-chip"))) + kdGuideSection("Goldfish Chips (++color0(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtfish-chip"))) + kdGuideSection("Menu Arrow Chips (++color+(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtmenu-chip"))) + kdGuideSection("Film Road Chips (++color$(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtfilm-chip"))) + kdGuideSection("Cloud Sky Chips (++color@(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtcloud-chip"))) + kdGuideSection("Sunbeam Chips (++color_(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtbeam-chip"))) + kdGuideSection("Terrarium Chips (++color1(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtterra-chip"))) + kdGuideSection("Bubble Water Chips (++color2(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtbubble-chip"))) + kdGuideSection("Gel Pad Chips (++color3(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtpad-chip"))) + kdGuideSection("Folder Tab Chips (++color4(text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wtfolder-chip"))) + kdGuideSection("Cloud Wash Chips (++color+)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqcloud-chip"))) + kdGuideSection("Scroll Ends Chips (++color$)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqscroll-chip"))) + kdGuideSection("Cut Corners Chips (++color@)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqcut-chip"))) + kdGuideSection("Brick Wall Chips (++color_)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqbrick-chip"))) + kdGuideSection("Slant Slab Chips (++color1)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqslant-chip"))) + kdGuideSection("Band Under Chips (++color2)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqband-chip"))) + kdGuideSection("Glint Sweep Chips (++color3)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqglint-chip"))) + kdGuideSection("Foam Ends Chips (++color4)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqfoam-chip"))) + kdGuideSection("Notebook Page Chips (++color5)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqnote-chip"))) + kdGuideSection("Punch Card Chips (++color6)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqpunch-chip"))) + kdGuideSection("Checker Base Chips (++color7)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqcheck-chip"))) + kdGuideSection("Scan Lines Chips (++color8)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqscan-chip"))) + kdGuideSection("Paint Roller Chips (++color9)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqroller-chip"))) + kdGuideSection("Tide Line Chips (++color0)text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqtide-chip"))) + kdGuideSection("Page Curl Chips (++color8}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqcurl-chip"))) + kdGuideSection("Seal Stamp Chips (++color9}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqseal-chip"))) + kdGuideSection("Halo Glow Chips (++color0}text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqhalo-chip"))) + kdGuideSection("Pebble Chips (++color8:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqpebble-chip"))) + kdGuideSection("Laser Line Chips (++color9:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqlaser-chip"))) + kdGuideSection("Dusk Fade Chips (++color0:text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-mqdusk-chip"))) + kdGuideSection("Gloss Chips (%%color%text%%)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-gloss-chip"))) + kdGuideSection("Gloss Tube Chips (%%color+text%%)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-glosstube-chip"))) + kdGuideSection("Gloss Dew Chips (%%color=text%%)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-glossdew-chip"))) + kdGuideSection("Aero Pane Chips (++color#text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aeropane-chip"))) + kdGuideSection("Aero Window Chips (++color&text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aerowindow-chip"))) + kdGuideSection("Aero Tab Chips (++color.text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aerotab-chip"))) + kdGuideSection("Aero Meter Chips (++color,text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aerometer-chip"))) + kdGuideSection("Aero Bevel Chips (++color_text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aerobevel-chip"))) + kdGuideSection("Aero Swipe Chips (++color/text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aeroswipe-chip"))) + kdGuideSection("Aero Tape Chips (++color-text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aerotape-chip"))) + kdGuideSection("Aero Tail Chips (++color@text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aerotail-chip"))) + kdGuideSection("Aero Stack Chips (++color;text++)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-aerostack-chip"))) + kdGuideSection("Rim Chips (!!#color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rim-chip"))) + kdGuideSection("Rim Liquid Chips (!!^color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rimliquid-chip"))) + kdGuideSection("Rim Stripe Chips (!!~color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rimstripe-chip"))) + kdGuideSection("Accent Rim Chips (!!=color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rimaccent-chip"))) + kdGuideSection("Rim Neon Chips (!!+color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rimneon-chip"))) + kdGuideSection("Rim Frost Chips (!!%color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rimfrost-chip"))) + kdGuideSection("Rim Double Chips (!!:color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rimdouble-chip"))) + kdGuideSection("Rim Dots Chips (!!;color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rimdots-chip"))) + kdGuideSection("Rim Pearl Chips (!!-color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rimpearl-chip"))) + kdGuideSection("Rim Steel Chips (!!?color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rimsteel-chip"))) + kdGuideSection("Rim Aurora Chips (!!/color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rimaurora-chip"))) + kdGuideSection("Rim Jelly Chips (!!*color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rimjelly-chip"))) + kdGuideSection("Rim Hail Chips (!!@color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rimhail-chip"))) + kdGuideSection("Rim Marker Wash Chips (!!&color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhwash-chip"))) + kdGuideSection("Rim Neon Tube Chips (!!<color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhneon-chip"))) + kdGuideSection("Rim Pencil Shade Chips (!!>color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhpencil-chip"))) + kdGuideSection("Rim Brush Stroke Chips (!!(color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhbrush-chip"))) + kdGuideSection("Rim Torn Tape Chips (!!)color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhtape-chip"))) + kdGuideSection("Rim Double Bars Chips (!![color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhbars-chip"))) + kdGuideSection("Rim Dotted Pen Chips (!!]color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhdots-chip"))) + kdGuideSection("Rim Selection Chips (!!{color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhsel-chip"))) + kdGuideSection("Rim Spotlight Chips (!!}color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhspot-chip"))) + kdGuideSection("Rim Chalk Chips (!!|color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhchalk-chip"))) + kdGuideSection("Rim Crayon Chips (!!_color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhcrayon-chip"))) + kdGuideSection("Rim Glitter Marker Chips (!!,color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhglit-chip"))) + kdGuideSection("Rim Watercolor Chips (!!.color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhwater-chip"))) + kdGuideSection("Rim Scribble Chips (!!\"color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhscrib-chip"))) + kdGuideSection("Rim Sticky Tint Chips (!!'color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhsticky-chip"))) + kdGuideSection("Rim Fluorescent Chips (!!1color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhglow-chip"))) + kdGuideSection("Rim Sunrise Chips (!!2color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhsun-chip"))) + kdGuideSection("Rim Ink Bleed Chips (!!3color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhbleed-chip"))) + kdGuideSection("Rim Paper Cut-out Chips (!!4color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhcut-chip"))) + kdGuideSection("Rim Scanner Beam Chips (!!5color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhscan-chip"))) + kdGuideSection("Rim Arrow Tip Chips (!!6color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rharrow-chip"))) + kdGuideSection("Rim Graph Paper Chips (!!7color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhgrid-chip"))) + kdGuideSection("Rim Halftone Chips (!!8color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhhalf-chip"))) + kdGuideSection("Rim Wavy Pen Chips (!!9color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhwavy-chip"))) + kdGuideSection("Rim Corner Brackets Chips (!!0color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhbrack-chip"))) + kdGuideSection("Rim Ribbon Chips (!!<]color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhribbon-chip"))) + kdGuideSection("Rim Comic Burst Chips (!!>]color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhburst-chip"))) + kdGuideSection("Rim Foil Chips (!!|]color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhfoil-chip"))) + kdGuideSection("Rim Stamp Ink Chips (!!_]color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhstamp-chip"))) + kdGuideSection("Rim Lens Chips (!!,]color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rhlens-chip"))) + kdGuideSection("Rim Badge Chips (!!!color#text#)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-rimbadge-chip"))) + kdGuideSection("Tape Chips (==color^text==)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-tape-chip"))) + kdGuideSection("Wax Seal Chips (~~color~text~~)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-wax-chip"))) + kdGuideSection("Pixel Chips (~~color=text~~)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-pixel-chip"))) + kdGuideSection("Candy Cane Chips (~~color.text~~)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-candy-chip"))) + kdGuideSection("Neon Tube Chips (==color=text==)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-tube-chip"))) + kdGuideSection("Marquee Chips (==color~text==)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-marquee-chip"))) + kdGuideSection("Crystal Chips (==color.text==)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-crystal-chip"))) + kdGuideSection("Washi Tape Chips (//color/text//)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-washi-chip"))) + kdGuideSection("Sticker Chips (//color~text//)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-sticker-chip"))) + kdGuideSection("Holo Foil Chips (//color.text//)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-foil-chip"))) + kdGuideSection("Blueprint Chips (((color(text)))", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-blueprint-chip"))) + kdGuideSection("Pebble Chips (((color=text)))", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-pebble-chip"))) + kdGuideSection("Ticket Stub Chips (((color.text)))", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-stub-chip"))) + kdGuideSection("Logo Chips (;;color;text;;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-logo-chip"))) + kdGuideSection("Logo Glass Chips (;;color:text;;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-logoglass-chip"))) + kdGuideSection("Logo Ribbon Chips (;;color~text;;)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-logoribbon-chip"))) + kdGuideSection("Gloss Pills (%color%text%)", KD_CORE.filter(lambda d: (d.cls or "").startsWith("gel-pill-chip"))) + kdGuideSection("Tag Chips (!#color#text#)", tags.filter(lambda d: d.o != "!#A#")) + kdGuideSection("Text FX", fx) + kdGuideSection("Applets (clickable!)", applets) + kdGuideSection("Effects + Megachips", eff) + kdGuideSection("Dev / Avionics / Journal", dev) + "<div class=\"kd-guide-group\"><div class=\"kd-guide-title\">Blocks — whole cell is ::name (22)</div>" + blocks.map(lambda b: "<div class=\"kd-guide-row\"><code>::" + b.o.slice(2) + "</code><span>" + kdRenderBlock(b.o.slice(2)) + "</span></div>").join("") + "</div>" + kdGuideSection("Style Packs", KD_MKT)

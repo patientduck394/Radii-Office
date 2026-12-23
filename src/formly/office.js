@@ -16,10 +16,7 @@
   function stats() {
     let fs;
     fs = app.fields();
-    function keep_f(f) {
-      return (((f.value !== undefined) && (f.value !== null)) && (f.value !== "")) && (f.value !== false);
-    }
-    return {n: fs.length, answered: fs.filter(keep_f).length};
+    return {n: fs.length, answered: fs.filter((f) => ((((f.value !== undefined) && (f.value !== null)) && (f.value !== "")) && (f.value !== false))).length};
   }
   function plural(n, word) {
     return ((n + " ") + word) + (((n !== 1) ? "s" : ""));
@@ -50,13 +47,7 @@
     return app.locked();
   }
   function fieldMenu() {
-    function map_2([t, label, icon]) {
-      function run_2() {
-        return addField(t);
-      }
-      return {label: label, icon: icon, disabled: lockedOut, run: run_2};
-    }
-    return FIELD_KINDS.map(map_2);
+    return FIELD_KINDS.map(([t, label, icon]) => ({label: label, icon: icon, disabled: lockedOut, run: () => addField(t)}));
   }
   function setMode(m) {
     app.setMode(m);
@@ -82,24 +73,24 @@
   }
   function render_2(b) {
     b.innerHTML = ("<h1>" + greet()) + "!</h1>";
-    function run_3() {
+    function run_2() {
       OS.closeBackstage();
       askReset();
     }
-    function run_4() {
+    function run_3() {
       OS.closeBackstage();
       openFile();
     }
-    b.appendChild(cards([{label: "New form", hint: "Start with a blank builder!", icon: "newDoc", run: run_3}, {label: "Open a form", hint: "A .kfe, .kfv or .kfa file!", icon: "folder", run: run_4}, {label: "Download editable", hint: "A .kfe others can edit!", icon: "save", run: app.downloadKfe}]));
+    b.appendChild(cards([{label: "New form", hint: "Start with a blank builder!", icon: "newDoc", run: run_2}, {label: "Open a form", hint: "A .kfe, .kfv or .kfa file!", icon: "folder", run: run_3}, {label: "Download editable", hint: "A .kfe others can edit!", icon: "save", run: app.downloadKfe}]));
     b.insertAdjacentHTML("beforeend", (((("<h2>This form</h2><div class=\"bb-bs-doc fm-bs-doc\"><img src=\"favicon.svg\" alt=\"\"><div><b>" + OS.esc((app.form().title || "Untitled Form"))) + "</b><span>") + plural(stats().n, "field")) + " · saved automatically in this browser!</span></div></div>"));
   }
   function render_3(b) {
     b.innerHTML = "<h1>Open</h1>";
-    function run_5() {
+    function run_4() {
       OS.closeBackstage();
       openFile();
     }
-    b.appendChild(cards([{label: "Browse…", hint: ".kfe (editable), .kfv (viewable) or .kfa (answers)!", icon: "folder", run: run_5}]));
+    b.appendChild(cards([{label: "Browse…", hint: ".kfe (editable), .kfv (viewable) or .kfa (answers)!", icon: "folder", run: run_4}]));
   }
   function render_4(b) {
     b.innerHTML = "<h1>Export</h1>";
@@ -111,66 +102,12 @@
     b.innerHTML = ((((("<h1>Info</h1><table class=\"bb-wc\"><tr><td>Fields</td><td><b>" + s.n) + "</b></td></tr><tr><td>Answered</td><td><b>") + s.answered) + "</b></td></tr><tr><td>Mode</td><td><b>") + OS.esc(app.mode())) + "</b></td></tr></table>";
   }
   backstage = [{id: "home", label: "Home", icon: "home", render: render_2}, {id: "open", label: "Open", icon: "folder", render: render_3}, {id: "export", label: "Export", icon: "export", render: render_4}, {id: "info", label: "Info", icon: "info", render: render_5}];
-  function run_6() {
-    return addField("text");
-  }
-  function run_7() {
-    return addField("text");
-  }
-  function run_8() {
-    return addField("textarea");
-  }
-  function run_9() {
-    return addField("select");
-  }
-  function run_10() {
-    return addField("chip");
-  }
-  function run_11() {
-    return addField("optrow");
-  }
-  function run_12() {
-    return addField("rating");
-  }
-  function run_13() {
-    return addField("checkbox");
-  }
-  function run_14() {
-    return setMode("builder");
-  }
-  function run_15() {
-    return setMode("view");
-  }
-  function checked_2() {
-    return app.mode() === "view";
-  }
-  function menu_2() {
-    function run_16() {
-      return OS.setLayout("office");
-    }
-    function run_17() {
-      return OS.setLayout("classic");
-    }
-    return [{label: "Forms", checked: true, icon: "layout", run: run_16}, {label: "Formly Classic", icon: "sparkle", run: run_17}];
-  }
-  function run_18() {
+  function run_5() {
     if (window.RadiiCollab) {
       window.RadiiCollab.open("people");
     }
   }
-  function run_19() {
-    return OS.dialog("Keydown Guide", (("<div class=\"fm-kd-guide\">" + kdBuildGuideHTML()) + "</div>"), [{label: "Done!", primary: true, value: true}]);
-  }
-  function run_20() {
-    return OS.dialog("Formly tips", "<p class=\"os-dlg-text\">Add fields, type their questions, and use Keydown like <code>#G#Your Name#</code> or <code>%3%B%Gel Halo%##</code> for glossy labels (Keydown Guide shows them all)! Preview shows what a visitor sees. Share &amp; Chat lets everyone build the form together, and each form has its own ID in the link (<code>?file=…</code>)!</p>", [{label: "Got it!", primary: true, value: true}]);
-  }
-  tabs = [{id: "home", label: "Home", groups: [{label: "Form", items: [{big: true, icon: "newDoc", label: "New\nForm", run: askReset}, {big: true, icon: "plus", label: "Add\nField", title: "Short answer, paragraph, dropdown, chips, option row, rating, checkbox!", disabled: lockedOut, run: run_6, menu: fieldMenu}]}, {label: "Fields", items: [{rows: [[{sm: true, icon: "pen", label: "Short", disabled: lockedOut, run: run_7}, {sm: true, icon: "page", label: "Paragraph", disabled: lockedOut, run: run_8}, {sm: true, icon: "tag", label: "Dropdown", disabled: lockedOut, run: run_9}], [{sm: true, icon: "bubble", label: "Chips", disabled: lockedOut, run: run_10}, {sm: true, icon: "aCenter", label: "Option Row", disabled: lockedOut, run: run_11}, {sm: true, icon: "star", label: "Rating", disabled: lockedOut, run: run_12}, {sm: true, icon: "check", label: "Checkbox", disabled: lockedOut, run: run_13}]]}]}, {label: "Mode", items: [{big: true, icon: "pen", label: "Builder", disabled: lockedOut, run: run_14, checked: app.builder}, {big: true, icon: "eye", label: "Preview", title: "Fill the form out like a visitor!", run: run_15, checked: checked_2}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: menu_2}]}]}, {id: "share", label: "Share", groups: [{label: "Live", items: [{big: true, icon: "user", label: "Share &\nChat", title: "Build the form together, live!", disabled: lockedOut, run: run_18}]}, {label: "Send", items: [{big: true, icon: "save", label: "Editable\n.kfe", disabled: lockedOut, run: app.downloadKfe}, {big: true, icon: "download", label: "Viewable\n.kfv", run: app.downloadKfv}, {big: true, icon: "check", label: "Answers\n.kfa", run: app.exportKfa}]}, {label: "Open", items: [{big: true, icon: "folder", label: "Open\nFile", run: openFile}]}]}, {id: "help", label: "Help", groups: [{label: "Keydown", items: [{big: true, icon: "sparkle", label: "Keydown\nGuide", title: "Every Keydown style you can type in a label!", run: run_19}]}, {label: "Tips", items: [{big: true, icon: "help", label: "Quick\nTips", run: run_20}]}]}];
-  function editor_2() {
-    return null;
-  }
-  function title_2() {
-    return app.form().title || "Untitled Form";
-  }
+  tabs = [{id: "home", label: "Home", groups: [{label: "Form", items: [{big: true, icon: "newDoc", label: "New\nForm", run: askReset}, {big: true, icon: "plus", label: "Add\nField", title: "Short answer, paragraph, dropdown, chips, option row, rating, checkbox!", disabled: lockedOut, run: () => addField("text"), menu: fieldMenu}]}, {label: "Fields", items: [{rows: [[{sm: true, icon: "pen", label: "Short", disabled: lockedOut, run: () => addField("text")}, {sm: true, icon: "page", label: "Paragraph", disabled: lockedOut, run: () => addField("textarea")}, {sm: true, icon: "tag", label: "Dropdown", disabled: lockedOut, run: () => addField("select")}], [{sm: true, icon: "bubble", label: "Chips", disabled: lockedOut, run: () => addField("chip")}, {sm: true, icon: "aCenter", label: "Option Row", disabled: lockedOut, run: () => addField("optrow")}, {sm: true, icon: "star", label: "Rating", disabled: lockedOut, run: () => addField("rating")}, {sm: true, icon: "check", label: "Checkbox", disabled: lockedOut, run: () => addField("checkbox")}]]}]}, {label: "Mode", items: [{big: true, icon: "pen", label: "Builder", disabled: lockedOut, run: () => setMode("builder"), checked: app.builder}, {big: true, icon: "eye", label: "Preview", title: "Fill the form out like a visitor!", run: () => setMode("view"), checked: () => (app.mode() === "view")}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: () => [{label: "Forms", checked: true, icon: "layout", run: () => OS.setLayout("office")}, {label: "Formly Classic", icon: "sparkle", run: () => OS.setLayout("classic")}]}]}]}, {id: "share", label: "Share", groups: [{label: "Live", items: [{big: true, icon: "user", label: "Share &\nChat", title: "Build the form together, live!", disabled: lockedOut, run: run_5}]}, {label: "Send", items: [{big: true, icon: "save", label: "Editable\n.kfe", disabled: lockedOut, run: app.downloadKfe}, {big: true, icon: "download", label: "Viewable\n.kfv", run: app.downloadKfv}, {big: true, icon: "check", label: "Answers\n.kfa", run: app.exportKfa}]}, {label: "Open", items: [{big: true, icon: "folder", label: "Open\nFile", run: openFile}]}]}, {id: "help", label: "Help", groups: [{label: "Keydown", items: [{big: true, icon: "sparkle", label: "Keydown\nGuide", title: "Every Keydown style you can type in a label!", run: () => OS.dialog("Keydown Guide", (("<div class=\"fm-kd-guide\">" + kdBuildGuideHTML()) + "</div>"), [{label: "Done!", primary: true, value: true}])}]}, {label: "Tips", items: [{big: true, icon: "help", label: "Quick\nTips", run: () => OS.dialog("Formly tips", "<p class=\"os-dlg-text\">Add fields, type their questions, and use Keydown like <code>#G#Your Name#</code> or <code>%3%B%Gel Halo%##</code> for glossy labels (Keydown Guide shows them all)! Preview shows what a visitor sees. Share &amp; Chat lets everyone build the form together, and each form has its own ID in the link (<code>?file=…</code>)!</p>", [{label: "Got it!", primary: true, value: true}])}]}]}];
   function rename_2(n) {
     let input;
     app.state.form = Object.assign({}, app.state.form, {title: n});
@@ -180,32 +117,17 @@
     }
     app.save();
   }
-  function run_21() {
+  function run_6() {
     if (app.downloadKfe()) {
       OS.flashSaved("Saved!");
     }
-  }
-  function run_22() {
-    return addField("text");
-  }
-  function run_23() {
-    return setMode((app.builder() ? "view" : "builder"));
   }
   function status_2() {
     let s;
     s = stats();
     return [plural(s.n, "field"), (("<b>" + OS.esc((app.builder() ? "Builder" : (((app.mode() === "view") ? "Preview" : "Answers"))))) + "</b>"), (s.answered + " answered")];
   }
-  function run_24() {
-    return setMode("builder");
-  }
-  function run_25() {
-    return setMode("view");
-  }
-  function active_2() {
-    return app.mode() === "view";
-  }
-  OS.init({app: "Formly", officeName: "Forms", kind: "word", key: "formly", icon: "favicon.svg", officeHint: "A violet ribbon with fields, preview, a Keydown Guide, a File screen and a status bar, like Forms!", classicHint: "The original Formly: violet glass sidebar and gel buttons!", classicToast: "Formly Classic: violet glass and gel!", nova: true, theme: {accent: "#8b5cf6", "accent-d": "#6d3fe0", "accent-l": "#ede9fe", title: "#7c4ff0", gel1: "#c4b5fd", gel2: "#8b5cf6", "gel-border": "#ddd6fe", "gel-glow": "rgba(139, 92, 246, 0.45)", glow: "rgba(237, 233, 254, 0.9)", "thumb-bg": "#2e1065"}, editor: editor_2, title: title_2, rename: rename_2, qat: [{icon: "save", title: "Download editable (.kfe)", run: run_21}, {icon: "plus", title: "Add a field", disabled: lockedOut, run: run_22}, {icon: "eye", title: "Preview / Builder", run: run_23}], tabs: tabs, backstage: backstage, status: status_2, views: [{icon: "pen", title: "Builder", run: run_24, active: app.builder}, {icon: "eye", title: "Preview", run: run_25, active: active_2}], onLayout: sync});
+  OS.init({app: "Formly", officeName: "Forms", kind: "word", key: "formly", icon: "favicon.svg", officeHint: "A violet ribbon with fields, preview, a Keydown Guide, a File screen and a status bar, like Forms!", classicHint: "The original Formly: violet glass sidebar and gel buttons!", classicToast: "Formly Classic: violet glass and gel!", nova: true, theme: {accent: "#8b5cf6", "accent-d": "#6d3fe0", "accent-l": "#ede9fe", title: "#7c4ff0", gel1: "#c4b5fd", gel2: "#8b5cf6", "gel-border": "#ddd6fe", "gel-glow": "rgba(139, 92, 246, 0.45)", glow: "rgba(237, 233, 254, 0.9)", "thumb-bg": "#2e1065"}, editor: () => null, title: () => (app.form().title || "Untitled Form"), rename: rename_2, qat: [{icon: "save", title: "Download editable (.kfe)", run: run_6}, {icon: "plus", title: "Add a field", disabled: lockedOut, run: () => addField("text")}, {icon: "eye", title: "Preview / Builder", run: () => setMode((app.builder() ? "view" : "builder"))}], tabs: tabs, backstage: backstage, status: status_2, views: [{icon: "pen", title: "Builder", run: () => setMode("builder"), active: app.builder}, {icon: "eye", title: "Preview", run: () => setMode("view"), active: () => (app.mode() === "view")}], onLayout: sync});
   stack = document.querySelector(".aero-sidebar .pad-selection-stack");
   if (stack) {
     b = document.createElement("button");

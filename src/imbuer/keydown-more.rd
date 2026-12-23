@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # ========================================================
 # IMBUER: THE REST OF THE KEYDOWN STYLES
 # Every Keydown style Writeout has (chips, tapes, tags, pills, packs...) that Imbuer did not know yet.

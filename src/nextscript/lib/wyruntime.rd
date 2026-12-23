@@ -1,6 +1,5 @@
-# radix: js
 # The small toolbox every Wython program can use (len, range, str, ...). It runs inside the sealed runner frame, and in the tests. Uncopyright.
-def fn_root_lgi9(root):
+def fn_root_oxt9(root):
     use strict
     def make(S, out):
         H = {}
@@ -934,4 +933,4 @@ def fn_root_lgi9(root):
         H.console = {"log": H.print}
         return H
     root.WYRT = {"make": make}
-fn_root_lgi9(window if typeof(window) != "undefined" else globalThis)
+fn_root_oxt9(window if typeof(window) != "undefined" else globalThis)

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Keydown to Chip: draws a Keydown style (a chip, orb, badge, label...) with the real Keydown engine, reads what the browser decided about it
 # (backgrounds, gradients, borders, shadows, the shine pieces, the text) and rebuilds it as separate Pally pieces inside one Chip element. Unlicense.
 PL = window.PL

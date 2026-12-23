@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Image on top of the document! Puts a picture (from your computer or from OpenDB) in front of the text,
 # anywhere on the page. Click it to select it, drag it to move it, pull the 8 handles to resize it
@@ -7,7 +6,7 @@
 # ![alt](data:...){overlay x=120 y=60 w=240 h=180 r=30}.
 # window.DocOverlay = { add, pickFile, pickOpenDB }
 # =====================================================================
-def fn_tege():
+def fn_t1hm():
     use strict
     canvas = document.getElementById("wysiwyg-canvas")
     if not canvas:
@@ -437,4 +436,4 @@ def fn_tege():
                 return
             return orig.apply(this, arguments)
         window.runInsertKind = run_insert_kind
-fn_tege()
+fn_t1hm()

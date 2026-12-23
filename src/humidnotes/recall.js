@@ -18,46 +18,16 @@
     function dyn(cat, name, fn) {
       return add(cat, name, fn(), {dyn: fn});
     }
-    function dyn_fn() {
-      return D().toLocaleDateString(undefined, {weekday: "long", year: "numeric", month: "long", day: "numeric"});
-    }
-    dyn("Dates and time", "Today's date", dyn_fn);
-    function dyn_fn_2() {
-      return D().toLocaleDateString();
-    }
-    dyn("Dates and time", "Short date", dyn_fn_2);
-    function dyn_fn_3() {
-      return (((D().getFullYear() + "-") + pad((D().getMonth() + 1))) + "-") + pad(D().getDate());
-    }
-    dyn("Dates and time", "Date as 2026-12-31", dyn_fn_3);
-    function dyn_fn_4() {
-      return D().toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"});
-    }
-    dyn("Dates and time", "Time now", dyn_fn_4);
-    function dyn_fn_5() {
-      return D().toLocaleString(undefined, {dateStyle: "medium", timeStyle: "short"});
-    }
-    dyn("Dates and time", "Date and time", dyn_fn_5);
-    function dyn_fn_6() {
-      return D().toLocaleDateString(undefined, {weekday: "long"});
-    }
-    dyn("Dates and time", "Weekday", dyn_fn_6);
-    function dyn_fn_7() {
-      return D().toLocaleDateString(undefined, {month: "long", year: "numeric"});
-    }
-    dyn("Dates and time", "Month and year", dyn_fn_7);
-    function dyn_fn_8() {
-      return new Date((Date.now() + 864e5)).toLocaleDateString(undefined, {weekday: "long", month: "short", day: "numeric"});
-    }
-    dyn("Dates and time", "Tomorrow", dyn_fn_8);
-    function dyn_fn_9() {
-      return new Date((Date.now() + (7 * 864e5))).toLocaleDateString(undefined, {weekday: "long", month: "short", day: "numeric"});
-    }
-    dyn("Dates and time", "Next week", dyn_fn_9);
-    function each([w, c]) {
-      return add("Labels", (w + " label"), (((("#" + c) + "#") + w) + "#"));
-    }
-    [["TODO", "O"], ["NOTE", "B"], ["IDEA", "Y"], ["WARNING", "R"], ["DONE", "G"], ["IMPORTANT", "PR"], ["FIXME", "R"], ["DRAFT", "SL"], ["NEW", "C"], ["BETA", "PK"], ["FYI", "T"], ["REVIEW", "GL"], ["BLOCKED", "R"], ["IN PROGRESS", "O"], ["LATER", "FG"]].forEach(each);
+    dyn("Dates and time", "Today's date", () => D().toLocaleDateString(undefined, {weekday: "long", year: "numeric", month: "long", day: "numeric"}));
+    dyn("Dates and time", "Short date", () => D().toLocaleDateString());
+    dyn("Dates and time", "Date as 2026-12-31", () => ((((D().getFullYear() + "-") + pad((D().getMonth() + 1))) + "-") + pad(D().getDate())));
+    dyn("Dates and time", "Time now", () => D().toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}));
+    dyn("Dates and time", "Date and time", () => D().toLocaleString(undefined, {dateStyle: "medium", timeStyle: "short"}));
+    dyn("Dates and time", "Weekday", () => D().toLocaleDateString(undefined, {weekday: "long"}));
+    dyn("Dates and time", "Month and year", () => D().toLocaleDateString(undefined, {month: "long", year: "numeric"}));
+    dyn("Dates and time", "Tomorrow", () => new Date((Date.now() + 864e5)).toLocaleDateString(undefined, {weekday: "long", month: "short", day: "numeric"}));
+    dyn("Dates and time", "Next week", () => new Date((Date.now() + (7 * 864e5))).toLocaleDateString(undefined, {weekday: "long", month: "short", day: "numeric"}));
+    [["TODO", "O"], ["NOTE", "B"], ["IDEA", "Y"], ["WARNING", "R"], ["DONE", "G"], ["IMPORTANT", "PR"], ["FIXME", "R"], ["DRAFT", "SL"], ["NEW", "C"], ["BETA", "PK"], ["FYI", "T"], ["REVIEW", "GL"], ["BLOCKED", "R"], ["IN PROGRESS", "O"], ["LATER", "FG"]].forEach(([w, c]) => add("Labels", (w + " label"), (((("#" + c) + "#") + w) + "#")));
     add("Templates", "Action item", "- [ ] Name: what needs doing (due Friday)", {ph: "what needs doing"});
     add("Templates", "Meeting line", "**Meeting:** Title · Date · Who is there", {ph: "Title"});
     add("Templates", "Pros and cons", "**Pros:** this is good · **Cons:** this is not", {ph: "this is good"});
@@ -74,10 +44,7 @@
     add("Templates", "Placeholder name", "Alex Morgan");
     add("Templates", "Zero width break", "​");
     function sym(cat, list) {
-      function each_s(s) {
-        return add(cat, (s + " symbol"), s);
-      }
-      return list.split(" ").forEach(each_s);
+      return list.split(" ").forEach((s) => add(cat, (s + " symbol"), s));
     }
     sym("Arrows", "→ ← ↑ ↓ ↔ ⇒ ⇐ ⇔ ➜ ↩ ↪ ⟶ ⟵ ↗ ↘");
     sym("Symbols", "✓ ✔ ✗ ✘ ★ ☆ ♥ ♡ • ◦ … — – © ® ™ § ¶ † ‡ № ✦ ✧ ❖ ☀ ☾ ☁ ✿");
@@ -110,10 +77,7 @@
         e.setAttribute(k, v);
       }
     }
-    function each_c(c) {
-      return (c != null) && e.append(c);
-    }
-    kids.flat().forEach(each_c);
+    kids.flat().forEach((c) => ((c != null) && e.append(c)));
     return e;
   }
   function loadData() {
@@ -127,10 +91,7 @@
       let s;
       s = document.createElement("script");
       s.src = "recall-data.js?v=" + ((window.HN_RECALL_V || "1"));
-      function onload_2() {
-        return window.PHRECALL ? ok(window.PHRECALL) : no(Error("no data"));
-      }
-      s.onload = onload_2;
+      s.onload = () => (window.PHRECALL ? ok(window.PHRECALL) : no(Error("no data")));
       function onerror_2() {
         loadingData = null;
         no(Error("Could not load the style list!"));
@@ -150,37 +111,16 @@
     function add(src, name, cat, syn, extra) {
       return out.push(Object.assign({src: src, name: name, cat: cat, syn: syn, hay: lower(((((name + " ") + cat) + " ") + syn))}, extra));
     }
-    function each_2([n, c, o, cl]) {
-      return add("Styles", n, d.cats[c], ((o + "text") + cl), {open: o, close: cl});
-    }
-    d.st.forEach(each_2);
-    function each_3([n, syn, sample, ph]) {
-      return add("Core syntax", n, "Core syntax", syn, {sample: sample, ph: ph});
-    }
-    d.sy.forEach(each_3);
-    function any_x(x) {
-      return x[1] === "- [ ] text";
-    }
-    if (!d.sy.some(any_x)) {
+    d.st.forEach(([n, c, o, cl]) => add("Styles", n, d.cats[c], ((o + "text") + cl), {open: o, close: cl}));
+    d.sy.forEach(([n, syn, sample, ph]) => add("Core syntax", n, "Core syntax", syn, {sample: sample, ph: ph}));
+    if (!d.sy.some((x) => (x[1] === "- [ ] text"))) {
       add("Core syntax", "Checkbox (to do)", "Core syntax", "- [ ] text", {sample: "- [ ] Buy milk"});
       add("Core syntax", "Checkbox (done)", "Core syntax", "- [x] text", {sample: "- [x] Buy milk"});
     }
-    function each_4([n, c, syn]) {
-      return add("Poolside", n, d.cats[c], syn, {});
-    }
-    d.ps.forEach(each_4);
-    function each_5([n, c, syn]) {
-      return add("Unique", n, d.cats[c], syn, {});
-    }
-    d.us.forEach(each_5);
-    function each_6([n, c, syn, o, cl, ph, sample]) {
-      return add("Tags", n, d.cats[c], syn, {open: o, close: cl, ph: ph, sample: sample});
-    }
-    d.dc.forEach(each_6);
-    function each_c_2(c) {
-      return out.push({src: "Snippets", name: c.name, cat: c.cat, syn: c.syn, hay: lower(((((c.name + " ") + c.cat) + " snippet ") + c.syn)), sample: ((c.syn.length > 80) ? (c.syn.slice(0, 80) + "…") : c.syn), ph: (c.ph || null), dyn: (c.dyn || null)});
-    }
-    SNIPPETS.forEach(each_c_2);
+    d.ps.forEach(([n, c, syn]) => add("Poolside", n, d.cats[c], syn, {}));
+    d.us.forEach(([n, c, syn]) => add("Unique", n, d.cats[c], syn, {}));
+    d.dc.forEach(([n, c, syn, o, cl, ph, sample]) => add("Tags", n, d.cats[c], syn, {open: o, close: cl, ph: ph, sample: sample}));
+    SNIPPETS.forEach((c) => out.push({src: "Snippets", name: c.name, cat: c.cat, syn: c.syn, hay: lower(((((c.name + " ") + c.cat) + " snippet ") + c.syn)), sample: ((c.syn.length > 80) ? (c.syn.slice(0, 80) + "…") : c.syn), ph: (c.ph || null), dyn: (c.dyn || null)}));
     index = out;
     return out;
   }
@@ -201,10 +141,7 @@
     } else if (name.startsWith(ql)) {
       s = Math.max(s, 80);
     }
-    function all_t(t) {
-      return e.hay.indexOf(t) >= 0;
-    }
-    if ((!s) && tokens.every(all_t)) {
+    if ((!s) && tokens.every((t) => (e.hay.indexOf(t) >= 0))) {
       s = (40 + (((name.indexOf(tokens[0]) === 0) ? 20 : 0))) - ((((e.src === "Poolside") || (e.src === "Unique")) ? 5 : 0));
     }
     return s;
@@ -223,10 +160,7 @@
   }
   function remember(syn) {
     try {
-      function keep_x(x) {
-        return x !== syn;
-      }
-      localStorage.setItem(RECENT, JSON.stringify([syn].concat(recent().filter(keep_x)).slice(0, 12)));
+      localStorage.setItem(RECENT, JSON.stringify([syn].concat(recent().filter((x) => (x !== syn))).slice(0, 12)));
     } catch (__e2) {
       {
         const e = __e2;
@@ -371,12 +305,9 @@
       let b;
       remember(e.syn);
       if (copyOnly) {
-        function then_2() {
-          return (window.PH && window.PH.toast) ? 0 : 0;
-        }
         function on_error() {
         }
-        navigator.clipboard.writeText((e.dyn ? e.dyn() : (e.full || e.syn))).then(then_2).catch(on_error);
+        navigator.clipboard.writeText((e.dyn ? e.dyn() : (e.full || e.syn))).then(() => ((window.PH && window.PH.toast) ? 0 : 0)).catch(on_error);
         b = bg.querySelector(".rcl-item.sel .rcl-copy");
         if (b) {
           b.textContent = "Copied!";
@@ -397,32 +328,11 @@
       }
       if (!q) {
         rec = recent();
-        function map_s(s) {
-          function find_e(e) {
-            return e.syn === s;
-          }
-          return all.find(find_e);
-        }
-        byRec = rec.map(map_s).filter(Boolean).filter(inGroup);
-        function keep_e(e) {
-          return ((e.src === "Core syntax") && inGroup(e)) && (!byRec.includes(e));
-        }
-        core = all.filter(keep_e);
+        byRec = rec.map((s) => all.find((e) => (e.syn === s))).filter(Boolean).filter(inGroup);
+        core = all.filter((e) => (((e.src === "Core syntax") && inGroup(e)) && (!byRec.includes(e))));
         results = ((group === "All") || (group === "Core syntax")) ? byRec.concat(core) : all.filter(inGroup).slice(0, 400);
       } else {
-        function map_e(e) {
-          return [e, score(e, q, ql, tokens)];
-        }
-        function keep_x_2(x) {
-          return x[1] > 0;
-        }
-        function compare_a(a, b) {
-          return b[1] - a[1];
-        }
-        function map_x(x) {
-          return x[0];
-        }
-        results = all.filter(inGroup).map(map_e).filter(keep_x_2).sort(compare_a).map(map_x);
+        results = all.filter(inGroup).map((e) => [e, score(e, q, ql, tokens)]).filter((x) => (x[1] > 0)).sort((a, b) => (b[1] - a[1])).map((x) => x[0]);
       }
       if (sel >= results.length) {
         sel = 0;
@@ -438,14 +348,11 @@
       function each_e(e, i) {
         let pv, row;
         pv = el("div", {class: "rcl-prev"});
-        function onclick_3() {
-          return pick(e);
-        }
-        function onclick_4(ev) {
+        function onclick_3(ev) {
           ev.stopPropagation();
           pick(e);
         }
-        function onclick_5(ev) {
+        function onclick_4(ev) {
           ev.stopPropagation();
           sel = i;
           function on_error_2() {
@@ -454,17 +361,17 @@
           remember(e.syn);
           ev.currentTarget.textContent = "Copied!";
         }
-        row = el("div", {class: ("rcl-item" + (((i === sel) ? " sel" : ""))), onclick: onclick_3}, pv, el("div", {class: "rcl-info"}, el("div", {class: "rcl-name", text: e.name}), el("div", {class: "rcl-cat", text: e.cat}), el("code", {class: "rcl-syn", text: e.syn})), el("div", {class: "rcl-acts"}, el("button", {class: "btn sm primary rcl-add", type: "button", text: "Add", onclick: onclick_4}), el("button", {class: "btn sm rcl-copy", type: "button", text: "Copy", onclick: onclick_5})));
+        row = el("div", {class: ("rcl-item" + (((i === sel) ? " sel" : ""))), onclick: () => pick(e)}, pv, el("div", {class: "rcl-info"}, el("div", {class: "rcl-name", text: e.name}), el("div", {class: "rcl-cat", text: e.cat}), el("code", {class: "rcl-syn", text: e.syn})), el("div", {class: "rcl-acts"}, el("button", {class: "btn sm primary rcl-add", type: "button", text: "Add", onclick: onclick_3}), el("button", {class: "btn sm rcl-copy", type: "button", text: "Copy", onclick: onclick_4})));
         list.append(row);
         preview(pv, e);
       }
       results.slice(0, shown).forEach(each_e);
       if (results.length > shown) {
-        function onclick_6() {
+        function onclick_5() {
           shown += PAGE;
           draw();
         }
-        list.append(el("div", {class: "rcl-more"}, el("button", {class: "btn sm", type: "button", text: (((("Show " + Math.min(PAGE, (results.length - shown))) + " more (") + ((results.length - shown))) + " left)"), onclick: onclick_6})));
+        list.append(el("div", {class: "rcl-more"}, el("button", {class: "btn sm", type: "button", text: (((("Show " + Math.min(PAGE, (results.length - shown))) + " more (") + ((results.length - shown))) + " left)"), onclick: onclick_5})));
       }
     }
     function drawTabs() {
@@ -489,10 +396,7 @@
         return;
       }
       sel = Math.max(0, Math.min((rows.length - 1), (sel + d)));
-      function each_r(r, i) {
-        return r.classList.toggle("sel", (i === sel));
-      }
-      rows.forEach(each_r);
+      rows.forEach((r, i) => r.classList.toggle("sel", (i === sel)));
       rows[sel].scrollIntoView({block: "nearest"});
     }
     function onKey(ev) {

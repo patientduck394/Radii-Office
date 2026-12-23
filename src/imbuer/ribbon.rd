@@ -1,4 +1,3 @@
-# radix: js
 # ribbon.js — Imbuer's Excel-style chrome: icons, ribbon commands, menus,
 # color palettes, dialogs, clipboard, Keydown toolbar, formula autocomplete,
 # sheet tabs, status bar, find & replace and the File backstage!
@@ -27,9 +26,7 @@ def hexToRgb(h):
     n = parseInt(m[1], 16)
     return [n >> 16 & 255, n >> 8 & 255, n & 255]
 def rgbToHex(r, g, b):
-    def map_x(x):
-        return Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0")
-    return "#" + [r, g, b].map(map_x).join("")
+    return "#" + [r, g, b].map(lambda x: Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0")).join("")
 def mixHex(a, b, t):
     A = hexToRgb(a)
     B = hexToRgb(b)
@@ -54,9 +51,7 @@ FONT_SIZES = [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60, 72]
 def fontLabel(css):
     if not css:
         return FONT_LIST[0][0].replace(" (Default)", "")
-    def find_f(f):
-        return f[1] == css
-    hit = FONT_LIST.find(find_f)
+    hit = FONT_LIST.find(lambda f: f[1] == css)
     if hit:
         return hit[0]
     return css.split(",")[0].replace(regex("['\"]", "g"), "").trim()
@@ -75,9 +70,7 @@ def closeMenus(level):
         m = menuStack.pop()
         m.el.classList.add("closing")
         const el = m.el
-        def later():
-            return el.remove()
-        setTimeout(later, 110)
+        setTimeout(lambda: el.remove(), 110)
         if m.anchor:
             m.anchor.classList.remove("menu-on")
         if m.onClose:
@@ -151,9 +144,7 @@ def openMenu(anchor, items, opts):
             b.title = it.title
         iconHtml = (ico(it.icon) if ICONS[it.icon] else it.icon) if it.icon else ("<span class=\"m-check\">✓</span>" if it.checked else "")
         b.innerHTML = ("<span class=\"m-ico\">" + String(iconHtml) + "</span><span class=\"m-label\"" + String(f" style=\"{it.style}\"" if it.style else "") + ">" + String(it.html or escapeHtml(it.label)) + "</span>" + String(f"<span class=\"m-kbd\">{it.kbd}</span>" if it.kbd else "") + String("<span class=\"m-arrow\">›</span>" if it.sub else ""))
-        def on_mousedown(e):
-            return e.preventDefault()
-        b.addEventListener("mousedown", on_mousedown)
+        b.addEventListener("mousedown", lambda e: e.preventDefault())
         if it.sub:
             def fn_2():
                 if menuStack[level + 1] and menuStack[level + 1].anchor == b:
@@ -165,9 +156,7 @@ def openMenu(anchor, items, opts):
                 clearTimeout(b._t)
                 b._t = setTimeout(openSub, 120)
             b.addEventListener("mouseenter", on_mouseenter)
-            def on_mouseleave():
-                return clearTimeout(b._t)
-            b.addEventListener("mouseleave", on_mouseleave)
+            b.addEventListener("mouseleave", lambda: clearTimeout(b._t))
             b.addEventListener("click", openSub)
             b._openSub = openSub
         else:
@@ -192,9 +181,7 @@ def openMenu(anchor, items, opts):
     if anchor and level == 0:
         anchor.classList.add("menu-on")
     def on_keydown(e):
-        def keep_b(b):
-            return not b.disabled
-        list = btns.filter(keep_b)
+        list = btns.filter(lambda b: not b.disabled)
         if e.key == "ArrowDown" or e.key == "ArrowUp":
             e.preventDefault()
             focusIdx = (focusIdx + (1 if e.key == "ArrowDown" else -1) + list.length) % list.length
@@ -211,28 +198,26 @@ def openMenu(anchor, items, opts):
             focusGrid()
     el.addEventListener("keydown", on_keydown)
     if opts.focus:
-        def later_2():
-            def find_b(b):
-                return not b.disabled
-            f = btns.find(find_b)
+        def later():
+            f = btns.find(lambda b: not b.disabled)
             if f:
                 f.focus()
-        setTimeout(later_2, 0)
+        setTimeout(later, 0)
     return el
 # Escape closes open menus even when focus stayed on the grid!
-def on_keydown_0bgh(e):
+def on_keydown_ymg5(e):
     if e.key == "Escape" and menuStack.length and not (document.activeElement and document.activeElement.closest(".menu")):
         e.preventDefault()
         e.stopPropagation()
         closeMenus(0)
-document.addEventListener("keydown", on_keydown_0bgh, True)
-def on_mousedown_0bgh(e):
+document.addEventListener("keydown", on_keydown_ymg5, True)
+def on_mousedown_ymg5(e):
     if not menuStack.length:
         return
     if e.target.closest(".menu") or e.target.closest(".menu-on"):
         return
     closeMenus(0)
-document.addEventListener("mousedown", on_mousedown_0bgh)
+document.addEventListener("mousedown", on_mousedown_ymg5)
 # Color palette dropdown (theme grid + standard + gel + custom)!
 def paletteMenu(anchor, opts):
     grid = themeGrid()
@@ -258,10 +243,10 @@ def paletteMenu(anchor, opts):
         html += "</div>"
     html += "<label class=\"pal-more\"><span class=\"pal-rain\"></span>More Colors…<input type=\"color\" value=\"#4472c4\"></label></div>"
     def wire_2(d):
-        def on_mousedown_2(e):
+        def on_mousedown(e):
             if not e.target.closest("input"):
                 e.preventDefault()
-        d.addEventListener("mousedown", on_mousedown_2)
+        d.addEventListener("mousedown", on_mousedown)
         def on_click_2(e):
             b = e.target.closest("[data-c]")
             if not b:
@@ -283,18 +268,14 @@ def openDialog(o):
         back = document.createElement("div")
         back.className = "dlg-back"
         btns = o.buttons or [{"label": "OK", "value": "ok", "primary": True}, {"label": "Cancel", "value": None}]
-        def map_b(b, i):
-            return ("<button class=\"dlg-btn" + String(" primary" if b.primary else "") + String(" danger" if b.danger else "") + "\" data-i=\"" + String(i) + "\">" + String(escapeHtml(b.label)) + "</button>")
-        back.innerHTML = ("<div class=\"dlg\" role=\"dialog\" aria-modal=\"true\" style=\"" + String("width:" + o.width + "px" if o.width else "") + "\">\n            <div class=\"dlg-head\"><span>" + String(escapeHtml(o.title or "")) + "</span><button class=\"dlg-x\" data-v=\"__x\" title=\"Close\">" + String(ico("x")) + "</button></div>\n            <div class=\"dlg-body\">" + String(o.body or "") + "</div>\n            <div class=\"dlg-foot\">" + String(btns.map(map_b).join("")) + "</div>\n        </div>")
+        back.innerHTML = ("<div class=\"dlg\" role=\"dialog\" aria-modal=\"true\" style=\"" + String("width:" + o.width + "px" if o.width else "") + "\">\n            <div class=\"dlg-head\"><span>" + String(escapeHtml(o.title or "")) + "</span><button class=\"dlg-x\" data-v=\"__x\" title=\"Close\">" + String(ico("x")) + "</button></div>\n            <div class=\"dlg-body\">" + String(o.body or "") + "</div>\n            <div class=\"dlg-foot\">" + String(btns.map(lambda b, i: ("<button class=\"dlg-btn" + String(" primary" if b.primary else "") + String(" danger" if b.danger else "") + "\" data-i=\"" + String(i) + "\">" + String(escapeHtml(b.label)) + "</button>")).join("")) + "</div>\n        </div>")
         host.appendChild(back)
         dlg = back.querySelector(".dlg")
         def done(val):
             if o.validate and val is not null and val != undefined and o.validate(dlg, val) == False:
                 return
             back.classList.add("closing")
-            def later_3():
-                return back.remove()
-            setTimeout(later_3, 160)
+            setTimeout(lambda: back.remove(), 160)
             document.removeEventListener("keydown", onKey, True)
             resolve({"value": val, "el": dlg})
             setTimeout(focusGrid, 0)
@@ -304,30 +285,22 @@ def openDialog(o):
                 e.stopPropagation()
                 done(None)
             if e.key == "Enter" and not e.shiftKey and e.target.tagName != "TEXTAREA" and not e.target.closest(".dlg-btn"):
-                def find_b_2(b):
-                    return b.primary
-                p = btns.find(find_b_2)
+                p = btns.find(lambda b: b.primary)
                 if p:
                     e.preventDefault()
                     e.stopPropagation()
                     done(p.value)
         document.addEventListener("keydown", onKey, True)
-        def on_mousedown_3(e):
+        def on_mousedown_2(e):
             if e.target == back:
                 done(None)
-        back.addEventListener("mousedown", on_mousedown_3)
-        def on_click_3():
-            return done(None)
-        dlg.querySelector(".dlg-x").addEventListener("click", on_click_3)
-        def each_b(b):
-            def on_click_4():
-                return done(btns[+b.dataset.i].value)
-            return b.addEventListener("click", on_click_4)
-        dlg.querySelectorAll(".dlg-btn").forEach(each_b)
+        back.addEventListener("mousedown", on_mousedown_2)
+        dlg.querySelector(".dlg-x").addEventListener("click", lambda: done(None))
+        dlg.querySelectorAll(".dlg-btn").forEach(lambda b: b.addEventListener("click", lambda: done(btns[+b.dataset.i].value)))
         if o.onOpen:
             o.onOpen(dlg, done)
         first = dlg.querySelector("input:not([type=checkbox]):not([type=radio]), select, textarea")
-        def later_4():
+        def later_2():
             if first:
                 first.focus()
                 if first.select:
@@ -336,7 +309,7 @@ def openDialog(o):
                 p = dlg.querySelector(".dlg-btn.primary")
                 if p:
                     p.focus()
-        setTimeout(later_4, 30)
+        setTimeout(later_2, 30)
     return Promise(fn_resolve)
 async def confirmDialog(title, text, okLabel, danger):
     r = await openDialog({"title": title, "body": f"<p class=\"dlg-text\">{escapeHtml(text)}</p>", "buttons": [{"label": okLabel or "OK", "value": "ok", "primary": True, "danger": danger}, {"label": "Cancel", "value": None}]})
@@ -369,9 +342,7 @@ def pulseSelection():
         el.className = "fx-pulse"
         placeBox(el, rangeRect(R))
         ov.appendChild(el)
-        def later_5():
-            return el.remove()
-        setTimeout(later_5, 520)
+        setTimeout(lambda: el.remove(), 520)
 def setBorders(kind, color):
     color = color or "#000000"
     s = sh()
@@ -502,13 +473,9 @@ def growFont(dir):
     cur = curStyle().size or 13
     let next
     if dir > 0:
-        def find_s(s):
-            return s > cur
-        next = FONT_SIZES.find(find_s) or cur + 8
+        next = FONT_SIZES.find(lambda s: s > cur) or cur + 8
     else:
-        def find_s_2(s):
-            return s < cur
-        next = [*FONT_SIZES].reverse().find(find_s_2) or Math.max(4, cur - 1)
+        next = list(FONT_SIZES).reverse().find(lambda s: s < cur) or Math.max(4, cur - 1)
     setFontSize(next)
 def setFont(css):
     styleAll("font", css or None)
@@ -518,153 +485,33 @@ def needSingleRange():
         toast("That command can't be used on multiple selections!")
         return False
     return True
-def run_0bgh():
+def run_ymg5():
     saveNow()
     flashSaved()
     toast("Saved in this browser! Use File → Save a Copy for a file!")
-def run_0bgh_2():
-    return pasteFromButton("all")
-def run_0bgh_3():
-    return doCopy(True)
-def run_0bgh_4():
-    return doCopy(False)
-def run_0bgh_5(el, e):
-    return startPainter(e and e.detail == 2)
-def run_0bgh_6():
-    return growFont(1)
-def run_0bgh_7():
-    return growFont(-1)
-def run_0bgh_8():
-    return toggleStyleKey("b")
-def run_0bgh_9():
-    return toggleStyleKey("i")
-def run_0bgh_10():
-    return toggleStyleKey("u")
-def run_0bgh_11():
-    return toggleStyleKey("s")
-def run_0bgh_12():
-    return setBorders(lastBorder)
-def run_0bgh_13():
+def run_ymg5_2():
     styleAll("fill", lastFill)
     pulseSelection()
-def run_0bgh_14():
+def run_ymg5_3():
     styleAll("color", lastFontColor)
     pulseSelection()
-def run_0bgh_15():
-    return styleAll("valign", None if curStyle().valign == "top" else "top")
-def run_0bgh_16():
-    return styleAll("valign", None if curStyle().valign == "middle" else "middle")
-def run_0bgh_17():
-    return styleAll("valign", None)
-def run_0bgh_18():
-    return styleAll("align", None if curStyle().align == "left" else "left")
-def run_0bgh_19():
-    return styleAll("align", None if curStyle().align == "center" else "center")
-def run_0bgh_20():
-    return styleAll("align", None if curStyle().align == "right" else "right")
-def run_0bgh_21():
+def run_ymg5_4():
     toggleStyleKey("wrap")
     R = rng()
     cfor let r = R.r0; r <= Math.min(R.r1, R.r0 + 200); r += 1:
         autoGrowRowAll(r)
-def run_0bgh_22():
-    return styleAll("indent", Math.min(15, (curStyle().indent or 0) + 1))
-def run_0bgh_23():
-    return styleAll("indent", Math.max(0, (curStyle().indent or 0) - 1) or None)
-def run_0bgh_24():
-    return setNumFormat("currency", 2)
-def run_0bgh_25():
-    return setNumFormat("percent", 0)
-def run_0bgh_26():
-    return setNumFormat("comma", 2)
-def run_0bgh_27():
-    return bumpDecimals(1)
-def run_0bgh_28():
-    return bumpDecimals(-1)
-def run_0bgh_29():
-    return formatCellsDialog()
-def run_0bgh_30(el):
-    return showKeydownBarForCells(el)
-def run_0bgh_31():
-    return autoSum("SUM")
-def run_0bgh_32():
-    return insertFunctionDialog()
-def run_0bgh_33():
-    return togglePref("showFormulas")
-def run_0bgh_34():
-    return togglePref("limited")
-def run_0bgh_35():
+def run_ymg5_5():
     evaluateFormulas()
     toast("Recalculated!")
-def run_0bgh_36():
-    return editNote(sel.act.r, sel.act.c)
-def run_0bgh_37():
-    return insertNowValue("date")
-def run_0bgh_38():
-    return insertNowValue("time")
-def run_0bgh_39():
-    return openFind(False)
-def run_0bgh_40():
-    return openFind(True)
-def run_0bgh_41():
-    return addSheet()
-def run_0bgh_42():
-    return switchSheet(Math.max(0, book.active - 1))
-def run_0bgh_43():
-    return switchSheet(Math.min(book.sheets.length - 1, book.active + 1))
-def run_0bgh_44():
-    return setZoom(Math.round((zf() + 0.1) * 100) / 100)
-def run_0bgh_45():
-    return setZoom(Math.round((zf() - 0.1) * 100) / 100)
-def run_0bgh_46():
-    return setZoom(1)
-def run_0bgh_47():
-    return document.body.classList.toggle("ribbon-min")
-def run_0bgh_48():
-    return helpDialog("overview")
-def run_0bgh_49():
-    return helpDialog("keys")
-def run_0bgh_50():
-    return helpDialog("functions")
-def run_0bgh_51():
-    return insertRowsAtSel()
-def run_0bgh_52():
-    return insertColsAtSel()
-def run_0bgh_53():
-    return deleteRowsAtSel()
-def run_0bgh_54():
-    return deleteColsAtSel()
-def run_0bgh_55():
+def run_ymg5_6():
     allRanges().forEach(poof)
-    def change_fn_6():
-        return clearContents(None, "all")
-    change(change_fn_6)
-def run_0bgh_56():
-    def change_fn_7():
-        return clearContents(None, "formats")
-    return change(change_fn_7)
-def run_0bgh_57():
-    return fillDir("down")
-def run_0bgh_58():
-    return fillDir("right")
-def run_0bgh_59():
-    return fillDir("up")
-def run_0bgh_60():
-    return fillDir("left")
-def run_0bgh_61():
-    return openBackstage("options")
-def run_0bgh_62():
-    return openBackstage("new")
-def run_0bgh_63():
-    return setLayout("excel")
-def run_0bgh_64():
-    return setLayout("classic")
-def run_0bgh_65():
+    change(lambda: clearContents(None, "all"))
+def run_ymg5_7():
     prefs.sideCollapsed = not prefs.sideCollapsed
     savePrefs()
     applyPrefs()
     afterLayoutShift(380)
-CMD = {"save": {"label": "Save", "icon": "save", "run": run_0bgh}, "undo": {"label": "Undo", "icon": "undo", "run": undo, "edit": True}, "redo": {"label": "Redo", "icon": "redo", "run": redo}, "paste": {"label": "Paste", "icon": "paste", "run": run_0bgh_2}, "cut": {"label": "Cut", "icon": "cut", "run": run_0bgh_3}, "copy": {"label": "Copy", "icon": "copy", "run": run_0bgh_4}, "painter": {"label": "Format Painter", "icon": "brush", "run": run_0bgh_5}, "growFont": {"label": "Increase Font Size", "icon": "growFont", "run": run_0bgh_6}, "shrinkFont": {"label": "Decrease Font Size", "icon": "shrinkFont", "run": run_0bgh_7}, "bold": {"label": "Bold", "run": run_0bgh_8}, "italic": {"label": "Italic", "run": run_0bgh_9}, "underline": {"label": "Underline", "run": run_0bgh_10}, "strike": {"label": "Strikethrough", "run": run_0bgh_11}, "borderBottom": {"label": "Borders", "icon": "borders", "run": run_0bgh_12}, "fillColor": {"label": "Fill Color", "icon": "bucket", "run": run_0bgh_13}, "fontColor": {"label": "Font Color", "run": run_0bgh_14}, "alignTop": {"label": "Top Align", "icon": "vTop", "run": run_0bgh_15}, "alignMiddle": {"label": "Middle Align", "icon": "vMid", "run": run_0bgh_16}, "alignBottom": {"label": "Bottom Align", "icon": "vBot", "run": run_0bgh_17}, "alignLeft": {"label": "Align Left", "icon": "aLeft", "run": run_0bgh_18}, "alignCenter": {"label": "Center", "icon": "aCenter", "run": run_0bgh_19}, "alignRight": {"label": "Align Right", "icon": "aRight", "run": run_0bgh_20}, "wrap": {"label": "Wrap Text", "icon": "wrap", "run": run_0bgh_21}, "indent": {"label": "Increase Indent", "icon": "indent", "run": run_0bgh_22}, "outdent": {"label": "Decrease Indent", "icon": "outdent", "run": run_0bgh_23}, "checkbox": {"label": "Insert Checkboxes", "icon": "checkbox", "run": insertCheckboxes}, "fmtCurrency": {"label": "Currency Format", "run": run_0bgh_24}, "fmtPercent": {"label": "Percent Style", "run": run_0bgh_25}, "fmtComma": {"label": "Comma Style", "run": run_0bgh_26}, "decMore": {"label": "Increase Decimal", "icon": "decMore", "run": run_0bgh_27}, "decLess": {"label": "Decrease Decimal", "icon": "decLess", "run": run_0bgh_28}, "formatCellsDialog": {"label": "Format Cells…", "icon": "format", "run": run_0bgh_29}, "keydownCells": {"label": "Keydown Styles", "icon": "sparkle", "run": run_0bgh_30, "edit": True}, "autoSum": {"label": "AutoSum", "icon": "sigma", "run": run_0bgh_31}, "insertFunction": {"label": "Insert Function", "run": run_0bgh_32, "edit": True}, "showFormulas": {"label": "Show Formulas", "icon": "showFormulas", "run": run_0bgh_33}, "limited": {"label": "Limited Grid", "icon": "table", "run": run_0bgh_34}, "calcNow": {"label": "Calculate Now", "icon": "calc", "run": run_0bgh_35}, "traceRefs": {"label": "Trace Precedents", "icon": "trace", "run": tracePrecedents}, "newNote": {"label": "New Note", "icon": "note", "run": run_0bgh_36}, "insertDate": {"label": "Insert Today's Date", "icon": "calendar", "run": run_0bgh_37}, "insertTime": {"label": "Insert Current Time", "icon": "clock", "run": run_0bgh_38}, "find": {"label": "Find", "icon": "find", "run": run_0bgh_39}, "replace": {"label": "Replace", "icon": "find", "run": run_0bgh_40}, "goTo": {"label": "Go To", "icon": "goto", "run": goToDialog}, "addSheet": {"label": "New Sheet", "icon": "plus", "run": run_0bgh_41}, "prevSheet": {"label": "Previous Sheet", "icon": "arrowL", "run": run_0bgh_42}, "nextSheet": {"label": "Next Sheet", "icon": "arrowR", "run": run_0bgh_43}, "zoomIn": {"label": "Zoom In", "icon": "zoom", "run": run_0bgh_44}, "zoomOut": {"label": "Zoom Out", "icon": "zoom", "run": run_0bgh_45}, "zoom100": {"label": "Zoom to 100%", "run": run_0bgh_46}, "zoomSel": {"label": "Zoom to Selection", "icon": "zoomSel", "run": zoomToSelection}, "toggleRibbon": {"label": "Collapse the Ribbon", "icon": "chevUp", "run": run_0bgh_47}, "help": {"label": "Help Deck", "icon": "help", "run": run_0bgh_48}, "shortcuts": {"label": "Keyboard Shortcuts", "icon": "keyboard", "run": run_0bgh_49}, "functionList": {"label": "Function List", "run": run_0bgh_50}, "insertRows": {"label": "Insert Sheet Rows", "icon": "insertRow", "run": run_0bgh_51}, "insertCols": {"label": "Insert Sheet Columns", "icon": "insertRow", "run": run_0bgh_52}, "deleteRows": {"label": "Delete Sheet Rows", "icon": "deleteRow", "run": run_0bgh_53}, "deleteCols": {"label": "Delete Sheet Columns", "icon": "deleteRow", "run": run_0bgh_54}, "clearAll": {"label": "Clear All", "icon": "eraser", "run": run_0bgh_55}, "clearFormats": {"label": "Clear Formats", "icon": "eraser", "run": run_0bgh_56}, "clearContents": {"label": "Clear Contents", "icon": "eraser", "run": deleteSelection}, "fillDown": {"label": "Fill Down", "icon": "fillDown", "run": run_0bgh_57}, "fillRight": {"label": "Fill Right", "icon": "fillDown", "run": run_0bgh_58}, "fillUp": {"label": "Fill Up", "icon": "fillDown", "run": run_0bgh_59}, "fillLeft": {"label": "Fill Left", "icon": "fillDown", "run": run_0bgh_60}, "selectAll": {"label": "Select All", "run": selectAllSmart}, "settings": {"label": "Settings", "icon": "gear", "run": run_0bgh_61}, "templates": {"label": "Templates", "icon": "sparkle", "run": run_0bgh_62}, "layoutExcel": {"label": "Layout: Excel", "icon": "layout", "run": run_0bgh_63}, "layoutClassic": {"label": "Layout: Imbuer Classic", "icon": "layout", "run": run_0bgh_64}, "toggleSide": {"label": "Collapse the Sidebar", "icon": "arrowL", "run": run_0bgh_65}}
+CMD = {"save": {"label": "Save", "icon": "save", "run": run_ymg5}, "undo": {"label": "Undo", "icon": "undo", "run": undo, "edit": True}, "redo": {"label": "Redo", "icon": "redo", "run": redo}, "paste": {"label": "Paste", "icon": "paste", "run": lambda: pasteFromButton("all")}, "cut": {"label": "Cut", "icon": "cut", "run": lambda: doCopy(True)}, "copy": {"label": "Copy", "icon": "copy", "run": lambda: doCopy(False)}, "painter": {"label": "Format Painter", "icon": "brush", "run": lambda el, e: startPainter(e and e.detail == 2)}, "growFont": {"label": "Increase Font Size", "icon": "growFont", "run": lambda: growFont(1)}, "shrinkFont": {"label": "Decrease Font Size", "icon": "shrinkFont", "run": lambda: growFont(-1)}, "bold": {"label": "Bold", "run": lambda: toggleStyleKey("b")}, "italic": {"label": "Italic", "run": lambda: toggleStyleKey("i")}, "underline": {"label": "Underline", "run": lambda: toggleStyleKey("u")}, "strike": {"label": "Strikethrough", "run": lambda: toggleStyleKey("s")}, "borderBottom": {"label": "Borders", "icon": "borders", "run": lambda: setBorders(lastBorder)}, "fillColor": {"label": "Fill Color", "icon": "bucket", "run": run_ymg5_2}, "fontColor": {"label": "Font Color", "run": run_ymg5_3}, "alignTop": {"label": "Top Align", "icon": "vTop", "run": lambda: styleAll("valign", None if curStyle().valign == "top" else "top")}, "alignMiddle": {"label": "Middle Align", "icon": "vMid", "run": lambda: styleAll("valign", None if curStyle().valign == "middle" else "middle")}, "alignBottom": {"label": "Bottom Align", "icon": "vBot", "run": lambda: styleAll("valign", None)}, "alignLeft": {"label": "Align Left", "icon": "aLeft", "run": lambda: styleAll("align", None if curStyle().align == "left" else "left")}, "alignCenter": {"label": "Center", "icon": "aCenter", "run": lambda: styleAll("align", None if curStyle().align == "center" else "center")}, "alignRight": {"label": "Align Right", "icon": "aRight", "run": lambda: styleAll("align", None if curStyle().align == "right" else "right")}, "wrap": {"label": "Wrap Text", "icon": "wrap", "run": run_ymg5_4}, "indent": {"label": "Increase Indent", "icon": "indent", "run": lambda: styleAll("indent", Math.min(15, (curStyle().indent or 0) + 1))}, "outdent": {"label": "Decrease Indent", "icon": "outdent", "run": lambda: styleAll("indent", Math.max(0, (curStyle().indent or 0) - 1) or None)}, "checkbox": {"label": "Insert Checkboxes", "icon": "checkbox", "run": insertCheckboxes}, "fmtCurrency": {"label": "Currency Format", "run": lambda: setNumFormat("currency", 2)}, "fmtPercent": {"label": "Percent Style", "run": lambda: setNumFormat("percent", 0)}, "fmtComma": {"label": "Comma Style", "run": lambda: setNumFormat("comma", 2)}, "decMore": {"label": "Increase Decimal", "icon": "decMore", "run": lambda: bumpDecimals(1)}, "decLess": {"label": "Decrease Decimal", "icon": "decLess", "run": lambda: bumpDecimals(-1)}, "formatCellsDialog": {"label": "Format Cells…", "icon": "format", "run": lambda: formatCellsDialog()}, "keydownCells": {"label": "Keydown Styles", "icon": "sparkle", "run": lambda el: showKeydownBarForCells(el), "edit": True}, "autoSum": {"label": "AutoSum", "icon": "sigma", "run": lambda: autoSum("SUM")}, "insertFunction": {"label": "Insert Function", "run": lambda: insertFunctionDialog(), "edit": True}, "showFormulas": {"label": "Show Formulas", "icon": "showFormulas", "run": lambda: togglePref("showFormulas")}, "limited": {"label": "Limited Grid", "icon": "table", "run": lambda: togglePref("limited")}, "calcNow": {"label": "Calculate Now", "icon": "calc", "run": run_ymg5_5}, "traceRefs": {"label": "Trace Precedents", "icon": "trace", "run": tracePrecedents}, "newNote": {"label": "New Note", "icon": "note", "run": lambda: editNote(sel.act.r, sel.act.c)}, "insertDate": {"label": "Insert Today's Date", "icon": "calendar", "run": lambda: insertNowValue("date")}, "insertTime": {"label": "Insert Current Time", "icon": "clock", "run": lambda: insertNowValue("time")}, "find": {"label": "Find", "icon": "find", "run": lambda: openFind(False)}, "replace": {"label": "Replace", "icon": "find", "run": lambda: openFind(True)}, "goTo": {"label": "Go To", "icon": "goto", "run": goToDialog}, "addSheet": {"label": "New Sheet", "icon": "plus", "run": lambda: addSheet()}, "prevSheet": {"label": "Previous Sheet", "icon": "arrowL", "run": lambda: switchSheet(Math.max(0, book.active - 1))}, "nextSheet": {"label": "Next Sheet", "icon": "arrowR", "run": lambda: switchSheet(Math.min(book.sheets.length - 1, book.active + 1))}, "zoomIn": {"label": "Zoom In", "icon": "zoom", "run": lambda: setZoom(Math.round((zf() + 0.1) * 100) / 100)}, "zoomOut": {"label": "Zoom Out", "icon": "zoom", "run": lambda: setZoom(Math.round((zf() - 0.1) * 100) / 100)}, "zoom100": {"label": "Zoom to 100%", "run": lambda: setZoom(1)}, "zoomSel": {"label": "Zoom to Selection", "icon": "zoomSel", "run": zoomToSelection}, "toggleRibbon": {"label": "Collapse the Ribbon", "icon": "chevUp", "run": lambda: document.body.classList.toggle("ribbon-min")}, "help": {"label": "Help Deck", "icon": "help", "run": lambda: helpDialog("overview")}, "shortcuts": {"label": "Keyboard Shortcuts", "icon": "keyboard", "run": lambda: helpDialog("keys")}, "functionList": {"label": "Function List", "run": lambda: helpDialog("functions")}, "insertRows": {"label": "Insert Sheet Rows", "icon": "insertRow", "run": lambda: insertRowsAtSel()}, "insertCols": {"label": "Insert Sheet Columns", "icon": "insertRow", "run": lambda: insertColsAtSel()}, "deleteRows": {"label": "Delete Sheet Rows", "icon": "deleteRow", "run": lambda: deleteRowsAtSel()}, "deleteCols": {"label": "Delete Sheet Columns", "icon": "deleteRow", "run": lambda: deleteColsAtSel()}, "clearAll": {"label": "Clear All", "icon": "eraser", "run": run_ymg5_6}, "clearFormats": {"label": "Clear Formats", "icon": "eraser", "run": lambda: change(lambda: clearContents(None, "formats"))}, "clearContents": {"label": "Clear Contents", "icon": "eraser", "run": deleteSelection}, "fillDown": {"label": "Fill Down", "icon": "fillDown", "run": lambda: fillDir("down")}, "fillRight": {"label": "Fill Right", "icon": "fillDown", "run": lambda: fillDir("right")}, "fillUp": {"label": "Fill Up", "icon": "fillDown", "run": lambda: fillDir("up")}, "fillLeft": {"label": "Fill Left", "icon": "fillDown", "run": lambda: fillDir("left")}, "selectAll": {"label": "Select All", "run": selectAllSmart}, "settings": {"label": "Settings", "icon": "gear", "run": lambda: openBackstage("options")}, "templates": {"label": "Templates", "icon": "sparkle", "run": lambda: openBackstage("new")}, "layoutExcel": {"label": "Layout: Excel", "icon": "layout", "run": lambda: setLayout("excel")}, "layoutClassic": {"label": "Layout: Imbuer Classic", "icon": "layout", "run": lambda: setLayout("classic")}, "toggleSide": {"label": "Collapse the Sidebar", "icon": "arrowL", "run": run_ymg5_7}}
 # Two looks, one Imbuer: the Excel layout, or the original glassy Imbuer Classic!
 def setLayout(l):
     if prefs.layout == l:
@@ -684,11 +531,11 @@ def setLayout(l):
         return
     app = document.getElementById("app")
     app.classList.add("layout-out")
-    def later_6():
+    def later_3():
         swap()
         app.classList.remove("layout-out")
         restartAnim(app, "layout-in")
-    setTimeout(later_6, 200)
+    setTimeout(later_3, 200)
 # The grid area changed size, so re-measure everything that tracks it!
 def afterLayoutShift(delay):
     def run():
@@ -698,9 +545,7 @@ def afterLayoutShift(delay):
     if delay:
         setTimeout(run, delay)
 def syncLayoutCards():
-    def each_b_2(b):
-        return b.classList.toggle("on", b.dataset.layout == prefs.layout)
-    document.querySelectorAll("[data-layout]").forEach(each_b_2)
+    document.querySelectorAll("[data-layout]").forEach(lambda b: b.classList.toggle("on", b.dataset.layout == prefs.layout))
 # The rest of the commands come from features.js (charts, sorting, filters...)!
 def registerCommands(more):
     Object.assign(CMD, more)
@@ -780,14 +625,14 @@ def insertNowValue(kind):
         edInput(inp.id == "formula-input")
         return
     s = sh()
-    def change_fn_8():
+    def change_fn_6():
         setRaw(s, sel.act.r, sel.act.c, val)
         autoFormat(s, sel.act.r, sel.act.c, val)
-    change(change_fn_8)
+    change(change_fn_6)
     animCell(sel.act.r, sel.act.c, "in")
 def insertCheckboxes():
     s = sh()
-    def change_fn_9():
+    def change_fn_7():
         def for_each_selected_fn_r(r, c):
             id = idOf(r, c)
             st = Object.assign({}, s.styles[id] or {})
@@ -798,10 +643,8 @@ def insertCheckboxes():
                 if v == undefined or v == "":
                     s.data[id] = "FALSE"
         forEachSelected(for_each_selected_fn_r)
-    change(change_fn_9)
-    def for_each_selected_fn_r_2(r, c):
-        return animCell(r, c, "pop", (r - rng().r0 + (c - rng().c0)) * 25)
-    forEachSelected(for_each_selected_fn_r_2)
+    change(change_fn_7)
+    forEachSelected(lambda r, c: animCell(r, c, "pop", (r - rng().r0 + (c - rng().c0)) * 25))
 def autoGrowRowAll(r):
     s = sh()
     need = DEF_H
@@ -845,7 +688,7 @@ def fillDir(dir):
 # Ctrl+D / Ctrl+R copy (never series), shifting formulas!
 def copyFill(src, R):
     s = sh()
-    def change_fn_10():
+    def change_fn_8():
         cfor let r = R.r0; r <= R.r1; r += 1:
             cfor let c = R.c0; c <= R.c1; c += 1:
                 if inRange(src, r, c):
@@ -859,7 +702,7 @@ def copyFill(src, R):
                     s.styles[idOf(r, c)] = JSON.parse(JSON.stringify(st))
                 else:
                     del s.styles[idOf(r, c)]
-    change(change_fn_10)
+    change(change_fn_8)
     cfor let r = R.r0; r <= R.r1; r += 1:
         cfor let c = R.c0; c <= R.c1; c += 1:
             if not inRange(src, r, c):
@@ -889,7 +732,7 @@ def painterApply():
     s = sh()
     h = p.m.length
     w = p.m[0].length
-    def change_fn_11():
+    def change_fn_9():
         rows = Math.max(R.r1 - R.r0 + 1, h)
         cols = Math.max(R.c1 - R.c0 + 1, w)
         cfor let i = 0; i < rows; i += 1:
@@ -902,7 +745,7 @@ def painterApply():
                     s.styles[id] = JSON.parse(JSON.stringify(st))
                 else:
                     del s.styles[id]
-    change(change_fn_11)
+    change(change_fn_9)
     pulseSelection()
     playAeroClickSound(820, 0.08)
     if not p.sticky:
@@ -1053,23 +896,19 @@ def pasteExternal(text):
     r0 = rng().r0
     c0 = rng().c0
     grew = False
-    def change_fn_12():
-        def map_r(r):
-            return r.length
-        grew = ensureSize(s, r0 + rows.length - 1, c0 + Math.max(*rows.map(map_r)))
+    def change_fn_10():
+        grew = ensureSize(s, r0 + rows.length - 1, c0 + Math.max(*rows.map(lambda r: r.length)))
         def each_row_2(row, i):
-            def each_v(v, j):
+            def each_v_2(v, j):
                 if r0 + i > s.rows or c0 + j >= s.cols:
                     return
                 setRaw(s, r0 + i, c0 + j, v)
                 autoFormat(s, r0 + i, c0 + j, v)
-            return row.forEach(each_v)
+            return row.forEach(each_v_2)
         rows.forEach(each_row_2)
         sel.anchor = {"r": r0, "c": c0}
-        def map_r_2(r):
-            return r.length
-        sel.focus = clampCell({"r": r0 + rows.length - 1, "c": c0 + Math.max(*rows.map(map_r_2)) - 1})
-    change(change_fn_12, {"rebuild": grew})
+        sel.focus = clampCell({"r": r0 + rows.length - 1, "c": c0 + Math.max(*rows.map(lambda r: r.length)) - 1})
+    change(change_fn_10, {"rebuild": grew})
     cascadeIn(rng())
 def cascadeIn(R):
     n = 0
@@ -1081,9 +920,7 @@ def pasteClip(modeName):
     if not clip:
         return
     s = sh()
-    def find_x(x):
-        return x.id == clip.sheetId
-    src = book.sheets.find(find_x)
+    src = book.sheets.find(lambda x: x.id == clip.sheetId)
     D = rng()
     h = clip.cells.length
     w = clip.cells[0].length
@@ -1099,7 +936,7 @@ def pasteClip(modeName):
     tilesC = dw / w if dw % w == 0 else 1
     target = {"r0": D.r0, "c0": D.c0, "r1": D.r0 + h * tilesR - 1, "c1": D.c0 + w * tilesC - 1}
     grew = False
-    def change_fn_13():
+    def change_fn_11():
         grew = ensureSize(s, target.r1, target.c1 + 1)
         if clip.cut and src:
             cfor let r = clip.R.r0; r <= clip.R.r1; r += 1:
@@ -1140,7 +977,7 @@ def pasteClip(modeName):
         sel.anchor = {"r": target.r0, "c": target.c0}
         sel.focus = clampCell({"r": target.r1, "c": target.c1})
         sel.act = {"r": target.r0, "c": target.c0}
-    change(change_fn_13, {"rebuild": grew})
+    change(change_fn_11, {"rebuild": grew})
     cascadeIn(target)
     if clip.cut:
         clearClip()
@@ -1153,9 +990,7 @@ def syncRibbonState():
         return
     st = curStyle()
     def on(cmd, v):
-        def each_b_3(b):
-            return b.classList.toggle("on", not not v)
-        return document.querySelectorAll(f"[data-cmd=\"{cmd}\"]").forEach(each_b_3)
+        return document.querySelectorAll(f"[data-cmd=\"{cmd}\"]").forEach(lambda b: b.classList.toggle("on", not not v))
     on("bold", st.b)
     on("italic", st.i)
     on("underline", st.u)
@@ -1184,9 +1019,7 @@ def wireCombos():
         if e.key == "Enter":
             e.preventDefault()
             v = fn.value.trim()
-            def find_f_2(f):
-                return f[0].toLowerCase() == v.toLowerCase()
-            hit = FONT_LIST.find(find_f_2)
+            hit = FONT_LIST.find(lambda f: f[0].toLowerCase() == v.toLowerCase())
             setFont(hit[1] if hit else (("'" + String(v.replace(regex(r"'", "g"), "")) + "', sans-serif") if v else ""))
             focusGrid()
         if e.key == "Escape":
@@ -1230,21 +1063,17 @@ def wireCombos():
             updateNameBox()
             focusGrid()
     nb.addEventListener("keydown", on_keydown_4)
-    def on_blur():
-        return setTimeout(updateNameBox, 0)
-    nb.addEventListener("blur", on_blur)
-    def on_mousedown_4(e):
+    nb.addEventListener("blur", lambda: setTimeout(updateNameBox, 0))
+    def on_mousedown_3(e):
         e.preventDefault()
         cancelEdit()
-    document.getElementById("fx-cancel").addEventListener("mousedown", on_mousedown_4)
-    def on_mousedown_5(e):
+    document.getElementById("fx-cancel").addEventListener("mousedown", on_mousedown_3)
+    def on_mousedown_4(e):
         e.preventDefault()
         if isEditing():
             commitEdit(0, 0)
-    document.getElementById("fx-enter").addEventListener("mousedown", on_mousedown_5)
-    def on_click_5():
-        return document.body.classList.toggle("fbar-tall")
-    document.getElementById("fbar-expand").addEventListener("click", on_click_5)
+    document.getElementById("fx-enter").addEventListener("mousedown", on_mousedown_4)
+    document.getElementById("fbar-expand").addEventListener("click", lambda: document.body.classList.toggle("fbar-tall"))
     bn = document.getElementById("book-name")
     syncBookName()
     def on_input():
@@ -1286,9 +1115,7 @@ def goToRef(text):
         sheetName = text.slice(0, bang).replace(regex(r"^'|'$", "g"), "").replace(regex(r"''", "g"), "'")
         ref = text.slice(bang + 1)
     if sheetName:
-        def find_index_s(s):
-            return s.name.toLowerCase() == sheetName.toLowerCase()
-        i = book.sheets.findIndex(find_index_s)
+        i = book.sheets.findIndex(lambda s: s.name.toLowerCase() == sheetName.toLowerCase())
         if i < 0:
             toast("There is no sheet named " + sheetName + "!")
             return False
@@ -1316,221 +1143,53 @@ async def goToDialog():
 # MENU DEFINITIONS
 # ==========================================
 def fnMenu(cat):
-    def keep_f(f):
-        return f.cat == cat
-    def map_f(f):
-        def run_2():
-            return insertFunctionName(f.name)
-        return {"label": f.name, "title": f.sig + " — " + f.desc, "run": run_2}
-    return FormulaEngine.functionList().filter(keep_f).map(map_f)
-def layout_0bgh():
-    def run_3():
-        return setLayout("excel")
-    def run_4():
-        return setLayout("classic")
-    def run_5():
-        return openBackstage("options")
-    return [{"label": "Excel", "icon": "layout", "checked": prefs.layout != "classic", "run": run_3}, {"label": "Imbuer Classic", "icon": "sparkle", "checked": prefs.layout == "classic", "run": run_4}, {"sep": True}, {"label": "Settings…", "icon": "gear", "run": run_5}]
-def paste_0bgh():
-    def run_6():
-        return pasteFromButton("all")
-    def run_7():
-        return pasteFromButton("values")
-    def run_8():
-        return pasteFromButton("formulas")
-    def run_9():
-        return pasteFromButton("formats")
-    def run_10():
-        return pasteFromButton("transpose")
-    return [{"label": "Paste", "icon": "paste", "kbd": "⌘V", "run": run_6}, {"label": "Paste Values", "icon": "paste", "run": run_7}, {"label": "Paste Formulas", "icon": "paste", "run": run_8}, {"label": "Paste Formatting", "icon": "brush", "run": run_9}, {"label": "Transpose", "icon": "refresh", "run": run_10}]
-def fonts_0bgh():
-    def map_f_2(f):
-        def run_11():
-            return setFont(f[1])
-        return {"label": f[0], "style": ("font-family:" + String(f[1] or "inherit")), "checked": (curStyle().font or "") == f[1], "run": run_11}
-    return FONT_LIST.map(map_f_2)
-def sizes_0bgh():
-    def map_sz(sz):
-        def run_12():
-            return setFontSize(sz)
-        return {"label": String(sz), "checked": (curStyle().size or 13) == sz, "run": run_12}
-    return FONT_SIZES.map(map_sz)
-def borders_0bgh():
+    return FormulaEngine.functionList().filter(lambda f: f.cat == cat).map(lambda f: {"label": f.name, "title": f.sig + " — " + f.desc, "run": lambda: insertFunctionName(f.name)})
+def borders_ymg5():
     def b(label, kind):
-        def run_13():
-            return setBorders(kind)
-        return {"label": label, "icon": "borders", "run": run_13}
-    def run_14():
-        def on_pick(c):
-            return setBorders("all" if lastBorder == "none" else lastBorder, c or "#000000")
-        return paletteMenu(document.querySelector("[data-menu=\"borders\"]"), {"onPick": on_pick})
-    return [b("Bottom Border", "bottom"), b("Top Border", "top"), b("Left Border", "left"), b("Right Border", "right"), {"sep": True}, b("No Border", "none"), b("All Borders", "all"), b("Outside Borders", "outside"), b("Thick Outside Borders", "thickOutside"), {"sep": True}, b("Bottom Double Border", "doubleBottom"), b("Thick Bottom Border", "thickBottom"), b("Top and Bottom Border", "topBottom"), {"sep": True}, {"label": "Border Color…", "icon": "droplet", "run": run_14}]
-def num_formats_0bgh():
-    def map_k(k):
-        def run_15():
-            return setNumFormat(k)
-        return {"html": f"<span class=\"nf-name\">{FORMATS[k].label}</span><span class=\"nf-sample\">{escapeHtml(sampleFor(k))}</span>", "label": FORMATS[k].label, "checked": (curStyle().fmt or "general") == k, "run": run_15}
-    def run_16():
-        return formatCellsDialog()
-    return Object.keys(FORMATS).map(map_k).concat([{"sep": True}, {"label": "More Number Formats…", "icon": "format", "run": run_16}])
-def auto_sum_0bgh():
-    def run_17():
-        return autoSum("SUM")
-    def run_18():
-        return autoSum("AVERAGE")
-    def run_19():
-        return autoSum("COUNT")
-    def run_20():
-        return autoSum("MAX")
-    def run_21():
-        return autoSum("MIN")
-    def run_22():
-        return insertFunctionDialog()
-    return [{"html": "<b class=\"glyph sigma\">Σ</b> Sum", "label": "Sum", "run": run_17}, {"label": "Average", "run": run_18}, {"label": "Count Numbers", "run": run_19}, {"label": "Max", "run": run_20}, {"label": "Min", "run": run_21}, {"sep": True}, {"label": "More Functions…", "run": run_22}]
-def fill_0bgh():
-    def run_23():
-        return fillDir("down")
-    def run_24():
-        return fillDir("right")
-    def run_25():
-        return fillDir("up")
-    def run_26():
-        return fillDir("left")
-    def run_27():
-        return runCmd("fillSeries")
-    return [{"label": "Down", "icon": "fillDown", "kbd": "⌘D", "run": run_23}, {"label": "Right", "icon": "arrowR", "kbd": "⌘R", "run": run_24}, {"label": "Up", "icon": "chevUp", "run": run_25}, {"label": "Left", "icon": "arrowL", "run": run_26}, {"sep": True}, {"label": "Series…", "icon": "fillDown", "run": run_27}]
-def clear_0bgh():
-    def run_28():
-        return runCmd("clearAll")
-    def run_29():
-        return runCmd("clearFormats")
-    def run_30():
-        return runCmd("clearContents")
-    def run_31():
-        def change_fn_14():
-            return clearContents(None, "notes")
-        return change(change_fn_14)
-    return [{"label": "Clear All", "icon": "eraser", "run": run_28}, {"label": "Clear Formats", "icon": "eraser", "run": run_29}, {"label": "Clear Contents", "icon": "eraser", "kbd": "Del", "run": run_30}, {"label": "Clear Notes", "icon": "note", "run": run_31}]
-def find_select_0bgh():
-    def run_32():
-        return openFind(False)
-    def run_33():
-        return openFind(True)
-    def run_34():
-        def select_where_fn_raw(raw):
-            return raw[0] == "="
-        return selectWhere(select_where_fn_raw)
-    def run_35():
-        def select_where_fn_raw_2(raw, id):
-            return not not sh().notes[id]
-        return selectWhere(select_where_fn_raw_2, True)
-    def run_36():
-        def select_where_fn_raw_3(raw):
-            return raw[0] != "="
-        return selectWhere(select_where_fn_raw_3)
-    return [{"label": "Find…", "icon": "find", "kbd": "⌘F", "run": run_32}, {"label": "Replace…", "icon": "refresh", "kbd": "⌃H", "run": run_33}, {"label": "Go To…", "icon": "goto", "kbd": "⌘G", "run": goToDialog}, {"sep": True}, {"label": "Select Formulas", "icon": "showFormulas", "run": run_34}, {"label": "Select Notes", "icon": "note", "run": run_35}, {"label": "Select Constants", "icon": "calc", "run": run_36}]
-def insert_cells_0bgh():
-    def run_37():
-        return runCmd("insertRows")
-    def run_38():
-        return runCmd("insertCols")
-    def run_39():
-        return addSheet()
-    return [{"label": "Insert Sheet Rows", "icon": "insertRow", "run": run_37}, {"label": "Insert Sheet Columns", "icon": "insertRow", "run": run_38}, {"sep": True}, {"label": "Insert Sheet", "icon": "plus", "kbd": "⇧F11", "run": run_39}]
-def delete_cells_0bgh():
-    def run_40():
-        return runCmd("deleteRows")
-    def run_41():
-        return runCmd("deleteCols")
-    def run_42():
-        return deleteSheet(book.active)
-    return [{"label": "Delete Sheet Rows", "icon": "deleteRow", "run": run_40}, {"label": "Delete Sheet Columns", "icon": "deleteRow", "run": run_41}, {"sep": True}, {"label": "Delete Sheet", "icon": "trash", "run": run_42}]
-def format_cells_0bgh():
-    def run_43():
+        return {"label": label, "icon": "borders", "run": lambda: setBorders(kind)}
+    return [b("Bottom Border", "bottom"), b("Top Border", "top"), b("Left Border", "left"), b("Right Border", "right"), {"sep": True}, b("No Border", "none"), b("All Borders", "all"), b("Outside Borders", "outside"), b("Thick Outside Borders", "thickOutside"), {"sep": True}, b("Bottom Double Border", "doubleBottom"), b("Thick Bottom Border", "thickBottom"), b("Top and Bottom Border", "topBottom"), {"sep": True}, {"label": "Border Color…", "icon": "droplet", "run": lambda: paletteMenu(document.querySelector("[data-menu=\"borders\"]"), {"onPick": lambda c: setBorders("all" if lastBorder == "none" else lastBorder, c or "#000000")})}]
+def format_cells_ymg5():
+    def run_2():
         R = rng()
-        def change_fn_15():
+        def change_fn_14():
             cfor let r = R.r0; r <= R.r1; r += 1:
                 autoFit("row", r, True)
-        change(change_fn_15, {"rebuild": True})
-    def run_44():
+        change(change_fn_14, {"rebuild": True})
+    def run_3():
         R = rng()
-        def change_fn_16():
+        def change_fn_15():
             cfor let c = R.c0; c <= R.c1; c += 1:
                 autoFit("col", c, True)
-        change(change_fn_16, {"rebuild": True})
-    def sub_2():
-        def run_45():
-            return hideRows(True)
-        def run_46():
-            return hideCols(True)
-        def run_47():
-            return hideRows(False)
-        def run_48():
-            return hideCols(False)
-        return [{"label": "Hide Rows", "icon": "eyeOff", "run": run_45}, {"label": "Hide Columns", "icon": "eyeOff", "run": run_46}, {"label": "Unhide Rows", "icon": "eye", "run": run_47}, {"label": "Unhide Columns", "icon": "eye", "run": run_48}]
-    def run_49():
-        return renameSheetInline(book.active)
-    def run_50():
-        def on_pick_2(c):
-            return setTabColor(book.active, c)
-        return paletteMenu(document.querySelector("[data-menu=\"formatCells\"]"), {"auto": "No Color", "onPick": on_pick_2})
-    def run_51():
-        return formatCellsDialog()
-    return [{"header": "Cell Size"}, {"label": "Row Height…", "icon": "rowH", "run": rowHeightDialog}, {"label": "AutoFit Row Height", "icon": "rowH", "run": run_43}, {"label": "Column Width…", "icon": "colW", "run": colWidthDialog}, {"label": "AutoFit Column Width", "icon": "colW", "run": run_44}, {"label": "Default Width…", "icon": "colW", "run": colWidthDialog}, {"header": "Visibility"}, {"label": "Hide & Unhide", "icon": "eyeOff", "sub": sub_2}, {"header": "Organize Sheets"}, {"label": "Rename Sheet", "icon": "pencil", "run": run_49}, {"label": "Tab Color", "icon": "droplet", "run": run_50}, {"sep": True}, {"label": "Format Cells…", "icon": "format", "kbd": "⌘1", "run": run_51}]
-def fill_color_0bgh(el):
-    def on_pick_3(c):
+        change(change_fn_15, {"rebuild": True})
+    return [{"header": "Cell Size"}, {"label": "Row Height…", "icon": "rowH", "run": rowHeightDialog}, {"label": "AutoFit Row Height", "icon": "rowH", "run": run_2}, {"label": "Column Width…", "icon": "colW", "run": colWidthDialog}, {"label": "AutoFit Column Width", "icon": "colW", "run": run_3}, {"label": "Default Width…", "icon": "colW", "run": colWidthDialog}, {"header": "Visibility"}, {"label": "Hide & Unhide", "icon": "eyeOff", "sub": lambda: [{"label": "Hide Rows", "icon": "eyeOff", "run": lambda: hideRows(True)}, {"label": "Hide Columns", "icon": "eyeOff", "run": lambda: hideCols(True)}, {"label": "Unhide Rows", "icon": "eye", "run": lambda: hideRows(False)}, {"label": "Unhide Columns", "icon": "eye", "run": lambda: hideCols(False)}]}, {"header": "Organize Sheets"}, {"label": "Rename Sheet", "icon": "pencil", "run": lambda: renameSheetInline(book.active)}, {"label": "Tab Color", "icon": "droplet", "run": lambda: paletteMenu(document.querySelector("[data-menu=\"formatCells\"]"), {"auto": "No Color", "onPick": lambda c: setTabColor(book.active, c)})}, {"sep": True}, {"label": "Format Cells…", "icon": "format", "kbd": "⌘1", "run": lambda: formatCellsDialog()}]
+def fill_color_ymg5(el):
+    def on_pick(c):
         if c:
             lastFill = c
         updateColorBars()
         styleAll("fill", c)
         pulseSelection()
-    return paletteMenu(el, {"auto": "No Fill", "gel": True, "onPick": on_pick_3})
-def font_color_0bgh(el):
-    def on_pick_4(c):
+    return paletteMenu(el, {"auto": "No Fill", "gel": True, "onPick": on_pick})
+def font_color_ymg5(el):
+    def on_pick_2(c):
         if c:
             lastFontColor = c
         updateColorBars()
         styleAll("color", c)
         pulseSelection()
-    return paletteMenu(el, {"auto": "Automatic", "onPick": on_pick_4})
-def zoom_0bgh():
-    def map_z(z):
-        def run_52():
-            return setZoom(z / 100)
-        return {"label": z + "%", "checked": Math.round(zf() * 100) == z, "run": run_52}
-    return [25, 50, 75, 100, 125, 150, 200, 300].map(map_z).concat([{"sep": True}, {"label": "Zoom to Selection", "icon": "zoomSel", "run": zoomToSelection}])
-def goto_0bgh():
-    def map_s(s, i):
-        def run_53():
-            return switchSheet(i)
-        return {"label": s.name, "icon": "table", "checked": i == book.active, "run": run_53}
-    return [{"label": "Go To…", "icon": "goto", "kbd": "⌘G", "run": goToDialog}, {"sep": True}].concat(book.sheets.map(map_s))
-def symbols_0bgh():
+    return paletteMenu(el, {"auto": "Automatic", "onPick": on_pick_2})
+def symbols_ymg5():
     sy = ["©", "®", "™", "°", "±", "×", "÷", "≈", "≠", "≤", "≥", "∞", "√", "π", "Σ", "Δ", "µ", "€", "£", "¥", "¢", "§", "¶", "•", "→", "←", "↑", "↓", "★", "☆", "✓", "✗", "♥", "☀", "☁", "⚡"]
-    def map_c_2(c):
-        return f"<button data-sym=\"{c}\">{c}</button>"
     def wire_3(d):
-        def on_click_6(e):
+        def on_click_4(e):
             b = e.target.closest("[data-sym]")
             if not b:
                 return
             closeMenus()
             insertSymbol(b.dataset.sym)
-        return d.addEventListener("click", on_click_6)
-    return [{"html": ("<div class=\"sym-grid\">" + String(sy.map(map_c_2).join("")) + "</div>"), "wire": wire_3}]
-def fn_math_0bgh():
-    return fnMenu("Math")
-def fn_statistical_0bgh():
-    return fnMenu("Statistical")
-def fn_logical_0bgh():
-    return fnMenu("Logical").concat([{"sep": True}], fnMenu("Information"))
-def fn_text_0bgh():
-    return fnMenu("Text")
-def fn_lookup_0bgh():
-    return fnMenu("Lookup")
-def fn_date_0bgh():
-    return fnMenu("Date")
-MENUS = {"layout": layout_0bgh, "paste": paste_0bgh, "fonts": fonts_0bgh, "sizes": sizes_0bgh, "borders": borders_0bgh, "numFormats": num_formats_0bgh, "autoSum": auto_sum_0bgh, "fill": fill_0bgh, "clear": clear_0bgh, "findSelect": find_select_0bgh, "insertCells": insert_cells_0bgh, "deleteCells": delete_cells_0bgh, "formatCells": format_cells_0bgh, "fillColor": fill_color_0bgh, "fontColor": font_color_0bgh, "zoom": zoom_0bgh, "goto": goto_0bgh, "symbols": symbols_0bgh, "fnMath": fn_math_0bgh, "fnStatistical": fn_statistical_0bgh, "fnLogical": fn_logical_0bgh, "fnText": fn_text_0bgh, "fnLookup": fn_lookup_0bgh, "fnDate": fn_date_0bgh}
+        return d.addEventListener("click", on_click_4)
+    return [{"html": ("<div class=\"sym-grid\">" + String(sy.map(lambda c: f"<button data-sym=\"{c}\">{c}</button>").join("")) + "</div>"), "wire": wire_3}]
+MENUS = {"layout": lambda: [{"label": "Excel", "icon": "layout", "checked": prefs.layout != "classic", "run": lambda: setLayout("excel")}, {"label": "Imbuer Classic", "icon": "sparkle", "checked": prefs.layout == "classic", "run": lambda: setLayout("classic")}, {"sep": True}, {"label": "Settings…", "icon": "gear", "run": lambda: openBackstage("options")}], "paste": lambda: [{"label": "Paste", "icon": "paste", "kbd": "⌘V", "run": lambda: pasteFromButton("all")}, {"label": "Paste Values", "icon": "paste", "run": lambda: pasteFromButton("values")}, {"label": "Paste Formulas", "icon": "paste", "run": lambda: pasteFromButton("formulas")}, {"label": "Paste Formatting", "icon": "brush", "run": lambda: pasteFromButton("formats")}, {"label": "Transpose", "icon": "refresh", "run": lambda: pasteFromButton("transpose")}], "fonts": lambda: FONT_LIST.map(lambda f: {"label": f[0], "style": ("font-family:" + String(f[1] or "inherit")), "checked": (curStyle().font or "") == f[1], "run": lambda: setFont(f[1])}), "sizes": lambda: FONT_SIZES.map(lambda sz: {"label": String(sz), "checked": (curStyle().size or 13) == sz, "run": lambda: setFontSize(sz)}), "borders": borders_ymg5, "numFormats": lambda: Object.keys(FORMATS).map(lambda k: {"html": f"<span class=\"nf-name\">{FORMATS[k].label}</span><span class=\"nf-sample\">{escapeHtml(sampleFor(k))}</span>", "label": FORMATS[k].label, "checked": (curStyle().fmt or "general") == k, "run": lambda: setNumFormat(k)}).concat([{"sep": True}, {"label": "More Number Formats…", "icon": "format", "run": lambda: formatCellsDialog()}]), "autoSum": lambda: [{"html": "<b class=\"glyph sigma\">Σ</b> Sum", "label": "Sum", "run": lambda: autoSum("SUM")}, {"label": "Average", "run": lambda: autoSum("AVERAGE")}, {"label": "Count Numbers", "run": lambda: autoSum("COUNT")}, {"label": "Max", "run": lambda: autoSum("MAX")}, {"label": "Min", "run": lambda: autoSum("MIN")}, {"sep": True}, {"label": "More Functions…", "run": lambda: insertFunctionDialog()}], "fill": lambda: [{"label": "Down", "icon": "fillDown", "kbd": "⌘D", "run": lambda: fillDir("down")}, {"label": "Right", "icon": "arrowR", "kbd": "⌘R", "run": lambda: fillDir("right")}, {"label": "Up", "icon": "chevUp", "run": lambda: fillDir("up")}, {"label": "Left", "icon": "arrowL", "run": lambda: fillDir("left")}, {"sep": True}, {"label": "Series…", "icon": "fillDown", "run": lambda: runCmd("fillSeries")}], "clear": lambda: [{"label": "Clear All", "icon": "eraser", "run": lambda: runCmd("clearAll")}, {"label": "Clear Formats", "icon": "eraser", "run": lambda: runCmd("clearFormats")}, {"label": "Clear Contents", "icon": "eraser", "kbd": "Del", "run": lambda: runCmd("clearContents")}, {"label": "Clear Notes", "icon": "note", "run": lambda: change(lambda: clearContents(None, "notes"))}], "findSelect": lambda: [{"label": "Find…", "icon": "find", "kbd": "⌘F", "run": lambda: openFind(False)}, {"label": "Replace…", "icon": "refresh", "kbd": "⌃H", "run": lambda: openFind(True)}, {"label": "Go To…", "icon": "goto", "kbd": "⌘G", "run": goToDialog}, {"sep": True}, {"label": "Select Formulas", "icon": "showFormulas", "run": lambda: selectWhere(lambda raw: raw[0] == "=")}, {"label": "Select Notes", "icon": "note", "run": lambda: selectWhere(lambda raw, id: not not sh().notes[id], True)}, {"label": "Select Constants", "icon": "calc", "run": lambda: selectWhere(lambda raw: raw[0] != "=")}], "insertCells": lambda: [{"label": "Insert Sheet Rows", "icon": "insertRow", "run": lambda: runCmd("insertRows")}, {"label": "Insert Sheet Columns", "icon": "insertRow", "run": lambda: runCmd("insertCols")}, {"sep": True}, {"label": "Insert Sheet", "icon": "plus", "kbd": "⇧F11", "run": lambda: addSheet()}], "deleteCells": lambda: [{"label": "Delete Sheet Rows", "icon": "deleteRow", "run": lambda: runCmd("deleteRows")}, {"label": "Delete Sheet Columns", "icon": "deleteRow", "run": lambda: runCmd("deleteCols")}, {"sep": True}, {"label": "Delete Sheet", "icon": "trash", "run": lambda: deleteSheet(book.active)}], "formatCells": format_cells_ymg5, "fillColor": fill_color_ymg5, "fontColor": font_color_ymg5, "zoom": lambda: [25, 50, 75, 100, 125, 150, 200, 300].map(lambda z: {"label": z + "%", "checked": Math.round(zf() * 100) == z, "run": lambda: setZoom(z / 100)}).concat([{"sep": True}, {"label": "Zoom to Selection", "icon": "zoomSel", "run": zoomToSelection}]), "goto": lambda: [{"label": "Go To…", "icon": "goto", "kbd": "⌘G", "run": goToDialog}, {"sep": True}].concat(book.sheets.map(lambda s, i: {"label": s.name, "icon": "table", "checked": i == book.active, "run": lambda: switchSheet(i)})), "symbols": symbols_ymg5, "fnMath": lambda: fnMenu("Math"), "fnStatistical": lambda: fnMenu("Statistical"), "fnLogical": lambda: fnMenu("Logical").concat([{"sep": True}], fnMenu("Information")), "fnText": lambda: fnMenu("Text"), "fnLookup": lambda: fnMenu("Lookup"), "fnDate": lambda: fnMenu("Date")}
 def registerMenus(more):
     Object.assign(MENUS, more)
 def sampleFor(fmt):
@@ -1557,9 +1216,7 @@ def selectWhere(test, includeEmpty):
     hits = []
     keys = Set(Object.keys(s.data))
     if includeEmpty:
-        def each_k(k):
-            return keys.add(k)
-        Object.keys(s.notes).forEach(each_k)
+        Object.keys(s.notes).forEach(lambda k: keys.add(k))
     for k in keys:
         raw = s.data[k] or ""
         if (raw != "" or includeEmpty) and test(raw, k):
@@ -1567,14 +1224,10 @@ def selectWhere(test, includeEmpty):
     if not hits.length:
         toast("No cells were found!")
         return
-    def compare_a(a, b):
-        return a.r - b.r or a.c - b.c
-    hits.sort(compare_a)
+    hits.sort(lambda a, b: a.r - b.r or a.c - b.c)
     first = hits[0]
     sel = {"anchor": {**first}, "focus": {**first}, "act": {**first}}
-    def map_p(p):
-        return {"r0": p.r, "r1": p.r, "c0": p.c, "c1": p.c}
-    extras = hits.slice(1, 400).map(map_p)
+    extras = hits.slice(1, 400).map(lambda p: {"r0": p.r, "r1": p.r, "c0": p.c, "c1": p.c})
     drawSel({"scroll": True})
     toast(hits.length + " cell" + ("" if hits.length == 1 else "s") + " selected!")
 def updateColorBars():
@@ -1591,9 +1244,7 @@ async def formatCellsDialog():
     st = curStyle()
     cur = st.fmt or "general"
     v = valueAt(sel.act.r, sel.act.c)
-    def map_k_2(k):
-        return ("<button class=\"fc-opt" + String(" on" if k == cur else "") + "\" data-f=\"" + String(k) + "\">" + String(FORMATS[k].label) + "</button>")
-    body = ("<div class=\"fc-grid\">\n        <div class=\"fc-list\" role=\"listbox\">" + String(Object.keys(FORMATS).map(map_k_2).join("")) + "</div>\n        <div class=\"fc-side\">\n            <div class=\"fc-sample-label\">Sample</div>\n            <div class=\"fc-sample\" id=\"fc-sample\"></div>\n            <label class=\"dlg-field inline\"><span>Decimal places</span><input type=\"number\" id=\"fc-dec\" min=\"0\" max=\"12\" value=\"" + String(st.dec if st.dec != undefined else ((0 if cur == "percent" else FORMATS[cur].dec) if FORMATS[cur].dec != undefined else 2)) + "\"></label>\n            <label class=\"dlg-check\"><input type=\"checkbox\" id=\"fc-sep\"" + String(" checked" if st.sep else "") + "> Use 1000 separator (,)</label>\n            <p class=\"dlg-hint\" id=\"fc-desc\"></p>\n        </div>\n    </div>")
+    body = ("<div class=\"fc-grid\">\n        <div class=\"fc-list\" role=\"listbox\">" + String(Object.keys(FORMATS).map(lambda k: ("<button class=\"fc-opt" + String(" on" if k == cur else "") + "\" data-f=\"" + String(k) + "\">" + String(FORMATS[k].label) + "</button>")).join("")) + "</div>\n        <div class=\"fc-side\">\n            <div class=\"fc-sample-label\">Sample</div>\n            <div class=\"fc-sample\" id=\"fc-sample\"></div>\n            <label class=\"dlg-field inline\"><span>Decimal places</span><input type=\"number\" id=\"fc-dec\" min=\"0\" max=\"12\" value=\"" + String(st.dec if st.dec != undefined else ((0 if cur == "percent" else FORMATS[cur].dec) if FORMATS[cur].dec != undefined else 2)) + "\"></label>\n            <label class=\"dlg-check\"><input type=\"checkbox\" id=\"fc-sep\"" + String(" checked" if st.sep else "") + "> Use 1000 separator (,)</label>\n            <p class=\"dlg-hint\" id=\"fc-desc\"></p>\n        </div>\n    </div>")
     chosen = cur
     DESC = {"general": "General cells have no specific number format!", "number": "For general display of numbers!", "currency": "For money values, with a $ sign!", "accounting": "Lines up currency symbols and decimal points!", "date": "Shows date serial numbers as dates!", "longdate": "Dates with the weekday spelled out!", "time": "Shows the time of day!", "percent": "Multiplies by 100 and adds a % sign!", "comma": "Thousands separators and decimals!", "fraction": "Shows decimals as the nearest fraction!", "scientific": "Exponent notation for really big or tiny numbers!", "text": "Treats the cell as text, even numbers!"}
     def on_open(d):
@@ -1606,18 +1257,16 @@ async def formatCellsDialog():
             decOk = ["number", "currency", "accounting", "percent", "comma", "scientific"].includes(chosen)
             d.querySelector("#fc-dec").disabled = not decOk
             d.querySelector("#fc-sep").disabled = chosen != "number"
-        def each_b_4(b):
-            def on_click_7():
-                def each_x(x):
-                    return x.classList.remove("on")
-                d.querySelectorAll(".fc-opt").forEach(each_x)
+        def each_b(b):
+            def on_click_6():
+                d.querySelectorAll(".fc-opt").forEach(lambda x: x.classList.remove("on"))
                 b.classList.add("on")
                 chosen = b.dataset.f
                 if FORMATS[chosen].dec != undefined and st.fmt != chosen:
                     d.querySelector("#fc-dec").value = 0 if chosen == "percent" else FORMATS[chosen].dec
                 upd()
-            return b.addEventListener("click", on_click_7)
-        d.querySelectorAll(".fc-opt").forEach(each_b_4)
+            return b.addEventListener("click", on_click_6)
+        d.querySelectorAll(".fc-opt").forEach(each_b)
         d.querySelector("#fc-dec").addEventListener("input", upd)
         d.querySelector("#fc-sep").addEventListener("change", upd)
         upd()
@@ -1626,12 +1275,12 @@ async def formatCellsDialog():
         return
     dec = +r.el.querySelector("#fc-dec").value
     sep = r.el.querySelector("#fc-sep").checked
-    def change_fn_17():
+    def change_fn_16():
         for R in allRanges():
             setStyleProp(R, "fmt", None if chosen == "general" else chosen)
             setStyleProp(R, "dec", dec if FORMATS[chosen].dec != undefined else None)
             setStyleProp(R, "sep", True if chosen == "number" and sep else None)
-    change(change_fn_17)
+    change(change_fn_16)
     pulseSelection()
 # ==========================================
 # ROWS & COLUMNS (insert/delete keep formulas pointing at the right cells)
@@ -1640,8 +1289,8 @@ def shiftKeyed(obj, axis, at, n):
     out = {}
     for k in Object.keys(obj):
         p = rcOf(k)
-        js(r"""let { r, c } = p;""")
-        declare r, c
+        r = p.r
+        c = p.c
         if axis == "row":
             if n < 0 and r >= at and r < at - n:
                 continue
@@ -1758,9 +1407,7 @@ def insertRowsAtSel():
     if sh().rows + n > MAX_ROWS:
         toast("That would go past " + MAX_ROWS + " rows!")
         return
-    def change_fn_18():
-        return structuralChange("row", R.r0, n)
-    change(change_fn_18, {"rebuild": True})
+    change(lambda: structuralChange("row", R.r0, n), {"rebuild": True})
     cfor let r = R.r0; r < R.r0 + n; r += 1:
         cfor let c = 0; c < Math.min(sh().cols, 30); c += 1:
             animCell(r, c, "in", c * 12)
@@ -1771,9 +1418,7 @@ def insertColsAtSel():
     if sh().cols + n > MAX_COLS:
         toast("That would go past " + MAX_COLS + " columns!")
         return
-    def change_fn_19():
-        return structuralChange("col", R.c0, n)
-    change(change_fn_19, {"rebuild": True})
+    change(lambda: structuralChange("col", R.c0, n), {"rebuild": True})
     cfor let c = R.c0; c < R.c0 + n; c += 1:
         cfor let r = 1; r <= Math.min(sh().rows, 40); r += 1:
             animCell(r, c, "in", r * 10)
@@ -1786,12 +1431,10 @@ def deleteRowsAtSel():
         toast("You can't delete every row!")
         return
     poof({"r0": R.r0, "r1": R.r1, "c0": 0, "c1": s.cols - 1})
-    def later_7():
-        def change_fn_20():
-            return structuralChange("row", R.r0, -n)
-        change(change_fn_20, {"rebuild": True})
+    def later_4():
+        change(lambda: structuralChange("row", R.r0, -n), {"rebuild": True})
         selectCell(Math.min(R.r0, sh().rows), sel.act.c, {"scroll": False})
-    setTimeout(later_7, 160 if prefs.anim else 0)
+    setTimeout(later_4, 160 if prefs.anim else 0)
 def deleteColsAtSel():
     R = rng()
     s = sh()
@@ -1800,16 +1443,14 @@ def deleteColsAtSel():
         toast("You can't delete every column!")
         return
     poof({"r0": 1, "r1": s.rows, "c0": R.c0, "c1": R.c1})
-    def later_8():
-        def change_fn_21():
-            return structuralChange("col", R.c0, -n)
-        change(change_fn_21, {"rebuild": True})
+    def later_5():
+        change(lambda: structuralChange("col", R.c0, -n), {"rebuild": True})
         selectCell(sel.act.r, Math.min(R.c0, sh().cols - 1), {"scroll": False})
-    setTimeout(later_8, 160 if prefs.anim else 0)
+    setTimeout(later_5, 160 if prefs.anim else 0)
 def hideRows(hide):
     R = rng()
     s = sh()
-    def change_fn_22():
+    def change_fn_17():
         if hide:
             cfor let r = R.r0; r <= R.r1; r += 1:
                 s.hiddenRows[r] = 1
@@ -1818,7 +1459,7 @@ def hideRows(hide):
         else:
             cfor let r = R.r0; r <= R.r1; r += 1:
                 del s.hiddenRows[r]
-    change(change_fn_22, {"rebuild": True})
+    change(change_fn_17, {"rebuild": True})
     toast("Rows hidden! Select around them and Unhide to bring them back!" if hide else "Rows unhidden!")
 def hideCols(hide):
     R = rng()
@@ -1826,7 +1467,7 @@ def hideCols(hide):
     if hide and R.c1 - R.c0 + 1 >= s.cols:
         toast("You can't hide every column!")
         return
-    def change_fn_23():
+    def change_fn_18():
         if hide:
             cfor let c = R.c0; c <= R.c1; c += 1:
                 s.hiddenCols[c] = 1
@@ -1835,26 +1476,26 @@ def hideCols(hide):
         else:
             cfor let c = R.c0; c <= R.c1; c += 1:
                 del s.hiddenCols[c]
-    change(change_fn_23, {"rebuild": True})
+    change(change_fn_18, {"rebuild": True})
     toast("Columns hidden!" if hide else "Columns unhidden!")
 async def rowHeightDialog():
     R = rng()
     v = await promptDialog("Row Height", "Row height (pixels)", sh().rowH[R.r0] or DEF_H)
     if v is null or not +v > 0:
         return
-    def change_fn_24():
+    def change_fn_19():
         cfor let r = R.r0; r <= R.r1; r += 1:
             sh().rowH[r] = Math.min(400, Math.round(+v))
-    change(change_fn_24, {"rebuild": True})
+    change(change_fn_19, {"rebuild": True})
 async def colWidthDialog():
     R = rng()
     v = await promptDialog("Column Width", "Column width (pixels)", colWidth(R.c0))
     if v is null or not +v > 0:
         return
-    def change_fn_25():
+    def change_fn_20():
         cfor let c = R.c0; c <= R.c1; c += 1:
             sh().colW[c] = Math.min(800, Math.round(+v))
-    change(change_fn_25, {"rebuild": True})
+    change(change_fn_20, {"rebuild": True})
 # ==========================================
 # SHEET TABS
 # ==========================================
@@ -1864,21 +1505,13 @@ def drawSheetTabs():
         return
     ink = document.getElementById("sheet-ink")
     # Same tabs? Just move the highlight (so double-click to rename still lands)!
-    existing = [*host.querySelectorAll(".stab")]
-    def all_b(b, i):
-        return b.textContent == book.sheets[i].name and (b.style.getPropertyValue("--tab") or "") == (book.sheets[i].tabColor or "")
-    if existing.length == book.sheets.length and existing.every(all_b):
-        def each_b_5(b, i):
-            return b.classList.toggle("on", i == book.active)
-        existing.forEach(each_b_5)
+    existing = list(host.querySelectorAll(".stab"))
+    if existing.length == book.sheets.length and existing.every(lambda b, i: b.textContent == book.sheets[i].name and (b.style.getPropertyValue("--tab") or "") == (book.sheets[i].tabColor or "")):
+        existing.forEach(lambda b, i: b.classList.toggle("on", i == book.active))
         requestAnimationFrame(moveSheetInk)
         return
-    def each_b_6(b):
-        return b.remove()
-    existing.forEach(each_b_6)
-    def each_b_7(b):
-        return b.remove()
-    host.querySelectorAll(".stab-edit").forEach(each_b_7)
+    existing.forEach(lambda b: b.remove())
+    host.querySelectorAll(".stab-edit").forEach(lambda b: b.remove())
     def each_s(s, i):
         b = document.createElement("button")
         b.className = "stab" + (" on" if i == book.active else "")
@@ -1902,9 +1535,7 @@ def moveSheetInk():
 def uniqueSheetName(base):
     i = 1
     name = base
-    def map_s_2(s):
-        return s.name.toLowerCase()
-    taken = Set(book.sheets.map(map_s_2))
+    taken = Set(book.sheets.map(lambda s: s.name.toLowerCase()))
     if regex(r"\d+$", "").test(base):
         m = regex(r"^(.*?)(\d+)$", "").exec(base)
         base = m[1]
@@ -1917,9 +1548,7 @@ def addSheet(sheet, at):
         commitEdit(0, 0)
     pushUndo()
     n = book.sheets.length + 1
-    def any_s(s):
-        return s.name.toLowerCase() == "sheet" + n
-    while book.sheets.some(any_s):
+    while book.sheets.some(lambda s: s.name.toLowerCase() == "sheet" + n):
         n += 1
     s = sheet or newSheet("Sheet" + n)
     idx = Math.max(0, Math.min(book.sheets.length, book.active + 1 if at == undefined else at))
@@ -1946,9 +1575,7 @@ async def deleteSheet(i):
     tab = document.querySelector(f".stab[data-i=\"{i}\"]")
     if tab and prefs.anim:
         tab.classList.add("tab-out")
-        def fn_r(r):
-            return setTimeout(r, 180)
-        await Promise(fn_r)
+        await Promise(lambda r: setTimeout(r, 180))
     pushUndo()
     book.sheets.splice(i, 1)
     book.active = Math.min(book.active - 1 if book.active > i else book.active, book.sheets.length - 1)
@@ -1967,9 +1594,7 @@ def validSheetName(name, except_):
         return "Sheet names need 1 to 31 characters!"
     if regex(r"[\\/?*[\]:]", "").test(name):
         return "Sheet names can't use \\ / ? * [ ] or :!"
-    def any_s_2(s, i):
-        return i != except_ and s.name.toLowerCase() == name.toLowerCase()
-    if book.sheets.some(any_s_2):
+    if book.sheets.some(lambda s, i: i != except_ and s.name.toLowerCase() == name.toLowerCase()):
         return "That name is already taken!"
     return None
 def renameSheet(i, name):
@@ -2021,9 +1646,7 @@ def renameSheetInline(i):
         if e.key == "Escape":
             finish(False)
     inp.addEventListener("keydown", on_keydown_6)
-    def on_blur_2():
-        return finish(True)
-    inp.addEventListener("blur", on_blur_2)
+    inp.addEventListener("blur", lambda: finish(True))
 def setTabColor(i, c):
     pushUndo()
     book.sheets[i].tabColor = c or None
@@ -2036,9 +1659,7 @@ def moveSheet(from_, to):
     activeId = sh().id
     const [s] = book.sheets.splice(from_, 1)
     book.sheets.splice(to, 0, s)
-    def find_index_x(x):
-        return x.id == activeId
-    book.active = book.sheets.findIndex(find_index_x)
+    book.active = book.sheets.findIndex(lambda x: x.id == activeId)
     recalc()
     renderAll(False)
     # FLIP: tabs slide to their new spots!
@@ -2065,27 +1686,11 @@ def moveSheet(from_, to):
         host.querySelectorAll(".stab").forEach(each_t_3)
     persistSheets()
 def sheetTabMenu(i, point):
-    def run_54():
-        return addSheet(undefined, i + 1)
-    def run_55():
-        return deleteSheet(i)
-    def run_56():
-        return renameSheetInline(i)
-    def run_57():
-        return duplicateSheet(i)
-    def run_58():
-        return moveSheet(i, i - 1)
-    def run_59():
-        return moveSheet(i, i + 1)
-    def run_60():
-        def on_pick_5(c):
-            return setTabColor(i, c)
-        return paletteMenu(document.querySelector(f".stab[data-i=\"{i}\"]"), {"auto": "No Color", "onPick": on_pick_5})
-    openMenu(None, [{"label": "Insert Sheet", "icon": "plus", "run": run_54}, {"label": "Delete", "icon": "trash", "disabled": book.sheets.length <= 1, "run": run_55}, {"label": "Rename", "icon": "pencil", "run": run_56}, {"label": "Duplicate", "icon": "duplicate", "run": run_57}, {"sep": True}, {"label": "Move Left", "icon": "arrowL", "disabled": i == 0, "run": run_58}, {"label": "Move Right", "icon": "arrowR", "disabled": i == book.sheets.length - 1, "run": run_59}, {"sep": True}, {"label": "Tab Color", "icon": "droplet", "run": run_60}], {"point": point})
+    openMenu(None, [{"label": "Insert Sheet", "icon": "plus", "run": lambda: addSheet(undefined, i + 1)}, {"label": "Delete", "icon": "trash", "disabled": book.sheets.length <= 1, "run": lambda: deleteSheet(i)}, {"label": "Rename", "icon": "pencil", "run": lambda: renameSheetInline(i)}, {"label": "Duplicate", "icon": "duplicate", "run": lambda: duplicateSheet(i)}, {"sep": True}, {"label": "Move Left", "icon": "arrowL", "disabled": i == 0, "run": lambda: moveSheet(i, i - 1)}, {"label": "Move Right", "icon": "arrowR", "disabled": i == book.sheets.length - 1, "run": lambda: moveSheet(i, i + 1)}, {"sep": True}, {"label": "Tab Color", "icon": "droplet", "run": lambda: paletteMenu(document.querySelector(f".stab[data-i=\"{i}\"]"), {"auto": "No Color", "onPick": lambda c: setTabColor(i, c)})}], {"point": point})
 def wireSheetTabs():
     host = document.getElementById("sheet-tabs")
     tdrag = None
-    def on_mousedown_6(e):
+    def on_mousedown_5(e):
         t = e.target.closest(".stab")
         if not t or e.button != 0:
             return
@@ -2105,29 +1710,25 @@ def wireSheetTabs():
             if not tdrag.moved:
                 return
             document.body.classList.add("tab-dragging")
-            tabs = [*host.querySelectorAll(".stab")]
+            tabs = list(host.querySelectorAll(".stab"))
             to = tabs.length - 1
             cfor let k = 0; k < tabs.length; k += 1:
                 r = tabs[k].getBoundingClientRect()
                 if ev.clientX < r.left + r.width / 2:
                     to = k
                     break
-            def each_x_2(x):
-                return x.classList.toggle("drop-here", +x.dataset.i == to and to != tdrag.i)
-            host.querySelectorAll(".stab").forEach(each_x_2)
+            host.querySelectorAll(".stab").forEach(lambda x: x.classList.toggle("drop-here", +x.dataset.i == to and to != tdrag.i))
             tdrag.to = to
         def up():
             document.removeEventListener("mousemove", move)
             document.body.classList.remove("tab-dragging")
-            def each_x_3(x):
-                return x.classList.remove("drop-here")
-            host.querySelectorAll(".drop-here").forEach(each_x_3)
+            host.querySelectorAll(".drop-here").forEach(lambda x: x.classList.remove("drop-here"))
             if tdrag and tdrag.moved and tdrag.to != undefined:
                 moveSheet(tdrag.i, tdrag.to)
             tdrag = None
         document.addEventListener("mousemove", move)
         document.addEventListener("mouseup", up, {"once": True})
-    host.addEventListener("mousedown", on_mousedown_6)
+    host.addEventListener("mousedown", on_mousedown_5)
     def on_dblclick(e):
         t = e.target.closest(".stab")
         if t:
@@ -2214,9 +1815,7 @@ def hideKeydownBar():
     if not bar:
         return
     bar.classList.remove("show")
-    def each_d(d):
-        return d.classList.remove("active")
-    bar.querySelectorAll(".aero-dropdown").forEach(each_d)
+    bar.querySelectorAll(".aero-dropdown").forEach(lambda d: d.classList.remove("active"))
     kdMode = None
 def checkKeydownBar():
     if not isEditing():
@@ -2275,8 +1874,8 @@ def wrapEditorSelection(open, close):
 def wrapCells(open, close):
     s = sh()
     n = 0
-    def change_fn_26():
-        def for_each_selected_fn_r_3(r, c):
+    def change_fn_21():
+        def for_each_selected_fn_r_2(r, c):
             id = idOf(r, c)
             raw = s.data[id]
             if raw == undefined or raw == "" or FormulaEngine.isFormulaText(raw):
@@ -2286,14 +1885,12 @@ def wrapCells(open, close):
             else:
                 s.data[id] = open + raw + close
             n += 1
-        forEachSelected(for_each_selected_fn_r_3)
-    change(change_fn_26)
+        forEachSelected(for_each_selected_fn_r_2)
+    change(change_fn_21)
     if not n:
         toast("Type some text into the cells first!")
     else:
-        def for_each_selected_fn_r_4(r, c):
-            return animCell(r, c, "pop", (r - rng().r0 + (c - rng().c0)) * 20)
-        forEachSelected(for_each_selected_fn_r_4)
+        forEachSelected(lambda r, c: animCell(r, c, "pop", (r - rng().r0 + (c - rng().c0)) * 20))
 def markersForButton(btn):
     style = btn.getAttribute("data-style")
     if style:
@@ -2307,10 +1904,8 @@ def wireKeydownBar():
     bar = kdBar()
     if not bar:
         return
-    def on_mousedown_7(e):
-        return e.preventDefault()
-    bar.addEventListener("mousedown", on_mousedown_7)
-    def on_click_8(e):
+    bar.addEventListener("mousedown", lambda e: e.preventDefault())
+    def on_click_7(e):
         btn = e.target.closest("button, .color-swatch-item, .chip-swatch-item, .effect-swatch-item")
         if not btn:
             return
@@ -2318,10 +1913,10 @@ def wireKeydownBar():
             e.stopPropagation()
             playAeroClickSound(500, 0.05)
             parent = btn.parentElement
-            def each_d_2(d):
+            def each_d(d):
                 if d != parent:
                     d.classList.remove("active")
-            bar.querySelectorAll(".aero-dropdown").forEach(each_d_2)
+            bar.querySelectorAll(".aero-dropdown").forEach(each_d)
             parent.classList.toggle("active")
             return
         playAeroClickSound(600, 0.08)
@@ -2336,15 +1931,13 @@ def wireKeydownBar():
                 toggleStyleKey({"bold": "b", "italic": "i", "underline": "u", "strike": "s"}[style])
             else:
                 wrapCells(marks[0], marks[1])
-        def each_d_3(d):
-            return d.classList.remove("active")
-        bar.querySelectorAll(".aero-dropdown").forEach(each_d_3)
-    bar.addEventListener("click", on_click_8)
-    def on_mousedown_8(e):
+        bar.querySelectorAll(".aero-dropdown").forEach(lambda d: d.classList.remove("active"))
+    bar.addEventListener("click", on_click_7)
+    def on_mousedown_6(e):
         if kdMode == "cells" and not e.target.closest("#aero-selection-toolbar") and not e.target.closest(".kd-btn"):
             if not e.target.closest("#grid-inner"):
                 hideKeydownBar()
-    document.addEventListener("mousedown", on_mousedown_8)
+    document.addEventListener("mousedown", on_mousedown_6)
 # ==========================================
 # FORMULA AUTOCOMPLETE + ARGUMENT TIPS
 # ==========================================
@@ -2358,9 +1951,7 @@ def hideAutocomplete():
         t.hidden = True
     acState.items = []
 def enclosingCall(text, caret):
-    def keep_t(t):
-        return t.s < caret
-    toks = FormulaEngine.tokensOf(text).filter(keep_t)
+    toks = FormulaEngine.tokensOf(text).filter(lambda t: t.s < caret)
     stack = []
     cfor let i = 0; i < toks.length; i += 1:
         const t = toks[i]
@@ -2388,17 +1979,11 @@ def updateAutocomplete(inp):
     fns = FormulaEngine.functionList()
     if m and not regex(r"^[A-Za-z]{1,3}\d+$", "").test(m[2]) and not regex(r"^[A-Za-z0-9.]", "").test(text.slice(caret)):
         pre = m[2].toUpperCase()
-        def keep_f_2(f):
-            return f.name.startsWith(pre)
-        items = fns.filter(keep_f_2).slice(0, 9)
+        items = fns.filter(lambda f: f.name.startsWith(pre)).slice(0, 9)
         if items.length and not (items.length == 1 and items[0].name == pre and text[caret] == "("):
-            def find_x_2(x):
-                return x.name == acState.items[acState.idx].name
-            keep = acState.inp == inp and acState.items.length and acState.items[acState.idx] and items.find(find_x_2)
+            keep = acState.inp == inp and acState.items.length and acState.items[acState.idx] and items.find(lambda x: x.name == acState.items[acState.idx].name)
             acState = {"items": items, "idx": items.indexOf(keep) if keep else 0, "inp": inp, "start": caret - m[2].length, "end": caret}
-            def map_f_3(f, i):
-                return ("<button class=\"ac-item" + String(" on" if i == acState.idx else "") + "\" data-i=\"" + String(i) + "\"><b>" + String(f.name) + "</b><span>" + String(escapeHtml(f.desc)) + "</span></button>")
-            list.innerHTML = items.map(map_f_3).join("") + "<div class=\"ac-foot\">Tab to insert!</div>"
+            list.innerHTML = items.map(lambda f, i: ("<button class=\"ac-item" + String(" on" if i == acState.idx else "") + "\" data-i=\"" + String(i) + "\"><b>" + String(f.name) + "</b><span>" + String(escapeHtml(f.desc)) + "</span></button>")).join("") + "<div class=\"ac-foot\">Tab to insert!</div>"
             list.hidden = False
             list.style.left = Math.min(window.innerWidth - 330, box.left) + "px"
             list.style.top = box.bottom + 2 + "px"
@@ -2408,9 +1993,7 @@ def updateAutocomplete(inp):
     acState.items = []
     call = enclosingCall(text, caret)
     if call:
-        def find_x_3(x):
-            return x.name == call.name
-        f = fns.find(find_x_3)
+        f = fns.find(lambda x: x.name == call.name)
         if f:
             sig = f.sig
             open = sig.indexOf("(")
@@ -2419,9 +2002,7 @@ def updateAutocomplete(inp):
             idx = call.arg
             if repeat and idx >= args.length - 1:
                 idx = args.length - 2
-            def map_a(a, i):
-                return f"<u>{escapeHtml(a)}</u>" if i == idx else escapeHtml(a)
-            tip.innerHTML = ("<b>" + String(f.name) + "</b>(" + String(args.map(map_a).join(", ")) + ")")
+            tip.innerHTML = ("<b>" + String(f.name) + "</b>(" + String(args.map(lambda a, i: f"<u>{escapeHtml(a)}</u>" if i == idx else escapeHtml(a)).join(", ")) + ")")
             tip.hidden = False
             tip.style.left = Math.min(window.innerWidth - 320, box.left) + "px"
             tip.style.top = box.bottom + 2 + "px"
@@ -2448,9 +2029,7 @@ def autocompleteKey(e):
     if e.key == "ArrowDown" or e.key == "ArrowUp":
         e.preventDefault()
         acState.idx = (acState.idx + (1 if e.key == "ArrowDown" else -1) + acState.items.length) % acState.items.length
-        def each_b_8(b, i):
-            return b.classList.toggle("on", i == acState.idx)
-        list.querySelectorAll(".ac-item").forEach(each_b_8)
+        list.querySelectorAll(".ac-item").forEach(lambda b, i: b.classList.toggle("on", i == acState.idx))
         return True
     if e.key == "Tab":
         e.preventDefault()
@@ -2482,14 +2061,8 @@ def insertFunctionName(name):
     edInput(inp.id == "formula-input")
 async def insertFunctionDialog():
     fns = FormulaEngine.functionList()
-    def map_f_4(f):
-        return f.cat
-    cats = ["All", *Set(fns.map(map_f_4))]
-    def find_f_3(f):
-        return f.name == "SUM"
-    chosen = fns.find(find_f_3)
-    def map_c_3(c):
-        return f"<option>{c}</option>"
+    cats = ["All", *Set(fns.map(lambda f: f.cat))]
+    chosen = fns.find(lambda f: f.name == "SUM")
     def on_open_2(d, done):
         q = d.querySelector("#if-q")
         cat = d.querySelector("#if-cat")
@@ -2499,28 +2072,20 @@ async def insertFunctionDialog():
             desc.innerHTML = f"<code>{escapeHtml(chosen.sig)}</code><p>{escapeHtml(chosen.desc)}</p>" if chosen else ""
         def draw():
             t = q.value.trim().toLowerCase()
-            def keep_f_3(f):
-                return (cat.value == "All" or f.cat == cat.value) and (not t or f.name.toLowerCase().includes(t) or f.desc.toLowerCase().includes(t))
-            items = fns.filter(keep_f_3)
-            def map_f_5(f):
-                return ("<button class=\"if-item" + String(" on" if chosen and f.name == chosen.name else "") + "\" data-n=\"" + String(f.name) + "\"><b>" + String(f.name) + "</b><span>" + String(f.cat) + "</span></button>")
-            list.innerHTML = items.map(map_f_5).join("") or "<p class=\"dlg-hint\">Nothing matches!</p>"
+            items = fns.filter(lambda f: (cat.value == "All" or f.cat == cat.value) and (not t or f.name.toLowerCase().includes(t) or f.desc.toLowerCase().includes(t)))
+            list.innerHTML = items.map(lambda f: ("<button class=\"if-item" + String(" on" if chosen and f.name == chosen.name else "") + "\" data-n=\"" + String(f.name) + "\"><b>" + String(f.name) + "</b><span>" + String(f.cat) + "</span></button>")).join("") or "<p class=\"dlg-hint\">Nothing matches!</p>"
             if items.length and (not chosen or not items.includes(chosen)):
                 chosen = items[0]
                 list.firstChild.classList.add("on")
             show()
-        def on_click_9(e):
+        def on_click_8(e):
             b = e.target.closest(".if-item")
             if not b:
                 return
-            def find_f_4(f):
-                return f.name == b.dataset.n
-            chosen = fns.find(find_f_4)
-            def each_x_4(x):
-                return x.classList.toggle("on", x == b)
-            list.querySelectorAll(".if-item").forEach(each_x_4)
+            chosen = fns.find(lambda f: f.name == b.dataset.n)
+            list.querySelectorAll(".if-item").forEach(lambda x: x.classList.toggle("on", x == b))
             show()
-        list.addEventListener("click", on_click_9)
+        list.addEventListener("click", on_click_8)
         def on_dblclick_2(e):
             if e.target.closest(".if-item"):
                 done("ok")
@@ -2528,7 +2093,7 @@ async def insertFunctionDialog():
         q.addEventListener("input", draw)
         cat.addEventListener("change", draw)
         draw()
-    r = await openDialog({"title": "Insert Function", "width": 520, "body": ("<div class=\"if-top\"><input class=\"dlg-input\" id=\"if-q\" placeholder=\"Search for a function (like average, lookup, date)…\" spellcheck=\"false\"><select id=\"if-cat\">" + String(cats.map(map_c_3).join("")) + "</select></div>\n            <div class=\"if-list\" id=\"if-list\"></div><div class=\"if-desc\" id=\"if-desc\"></div>"), "buttons": [{"label": "Insert", "value": "ok", "primary": True}, {"label": "Cancel", "value": None}], "onOpen": on_open_2})
+    r = await openDialog({"title": "Insert Function", "width": 520, "body": ("<div class=\"if-top\"><input class=\"dlg-input\" id=\"if-q\" placeholder=\"Search for a function (like average, lookup, date)…\" spellcheck=\"false\"><select id=\"if-cat\">" + String(cats.map(lambda c: f"<option>{c}</option>").join("")) + "</select></div>\n            <div class=\"if-list\" id=\"if-list\"></div><div class=\"if-desc\" id=\"if-desc\"></div>"), "buttons": [{"label": "Insert", "value": "ok", "primary": True}, {"label": "Cancel", "value": None}], "onOpen": on_open_2})
     if r.value == "ok" and chosen:
         insertFunctionName(chosen.name)
 # ==========================================
@@ -2548,10 +2113,10 @@ def autoSum(fn):
         if row > s.rows:
             toast("There is no room below the selection!")
             return
-        def change_fn_27():
+        def change_fn_22():
             cfor let c = R.c0; c <= R.c1; c += 1:
                 setRaw(s, row, c, f"={fn}({idOf(R.r0, c)}:{idOf(R.r1, c)})")
-        change(change_fn_27)
+        change(change_fn_22)
         cfor let c = R.c0; c <= R.c1; c += 1:
             animCell(row, c, "in", (c - R.c0) * 40)
         return
@@ -2591,15 +2156,13 @@ def tracePrecedents():
     if not raw or raw[0] != "=":
         toast("Pick a cell with a formula first!")
         return
-    def keep_x(x):
-        return not x.ref.sheet or x.ref.sheet.toLowerCase() == sh().name.toLowerCase()
-    refs = formulaRefs(raw).filter(keep_x)
+    refs = formulaRefs(raw).filter(lambda x: not x.ref.sheet or x.ref.sheet.toLowerCase() == sh().name.toLowerCase())
     if not refs.length:
         toast("That formula doesn't use any cells on this sheet!")
         return
     to = cellRect(sel.act.r, sel.act.c)
     svg = f"<svg class=\"trace-svg\" width=\"{layout.colX[sh().cols]}\" height=\"{layout.rowY[sh().rows + 1]}\">"
-    def each_x_5(x, i):
+    def each_x(x, i):
         R = {"r0": x.ref.r0, "r1": Math.min(sh().rows, x.ref.r1), "c0": x.ref.c0, "c1": Math.min(sh().cols - 1, x.ref.c1)}
         rr = rangeRect(R)
         el = document.createElement("div")
@@ -2613,13 +2176,13 @@ def tracePrecedents():
         tx = to.x + 8
         ty = to.y + to.h / 2
         svg += f"<path d=\"M{fx} {fy} C {(fx + tx) / 2} {fy}, {(fx + tx) / 2} {ty}, {tx} {ty}\" stroke=\"{x.color}\" style=\"animation-delay:{i * 90}ms\" pathLength=\"1\"/><circle cx=\"{fx}\" cy=\"{fy}\" r=\"3\" fill=\"{x.color}\"/>"
-    refs.forEach(each_x_5)
+    refs.forEach(each_x)
     svg += f"<path d=\"M{to.x + 8} {to.y + to.h / 2} l-7 -4 v8z\" fill=\"#444\"/></svg>"
     layer.insertAdjacentHTML("beforeend", svg)
     clearTimeout(tracePrecedents.t)
-    def later_9():
+    def later_6():
         layer.innerHTML = ""
-    tracePrecedents.t = setTimeout(later_9, 6000)
+    tracePrecedents.t = setTimeout(later_6, 6000)
 # ==========================================
 # FIND & REPLACE
 # ==========================================
@@ -2629,10 +2192,10 @@ def closeFind():
     if not p or p.hidden:
         return
     p.classList.add("closing")
-    def later_10():
+    def later_7():
         p.hidden = True
         p.classList.remove("closing")
-    setTimeout(later_10, 150)
+    setTimeout(later_7, 150)
     findState.open = False
 def openFind(replace):
     if isEditing():
@@ -2651,19 +2214,15 @@ def openFind(replace):
     q.focus()
     q.select()
     p.querySelector(".fp-x").addEventListener("click", closeFind)
-    def each_b_9(b):
+    def each_b_2(b):
         def on_click_10():
             rep = b.dataset.ft == "replace"
-            def each_x_6(x):
-                return x.classList.toggle("on", x == b)
-            p.querySelectorAll("[data-ft]").forEach(each_x_6)
+            p.querySelectorAll("[data-ft]").forEach(lambda x: x.classList.toggle("on", x == b))
             p.querySelector("#fp-rep-row").hidden = not rep
             p.querySelector(".fp-rep-btns").hidden = not rep
         return b.addEventListener("click", on_click_10)
-    p.querySelectorAll("[data-ft]").forEach(each_b_9)
-    def on_click_11():
-        return findNext()
-    p.querySelector("#fp-next").addEventListener("click", on_click_11)
+    p.querySelectorAll("[data-ft]").forEach(each_b_2)
+    p.querySelector("#fp-next").addEventListener("click", lambda: findNext())
     p.querySelector("#fp-all").addEventListener("click", findAll)
     p.querySelector("#fp-one").addEventListener("click", replaceOne)
     p.querySelector("#fp-rall").addEventListener("click", replaceAll)
@@ -2694,14 +2253,10 @@ def cellMatches(si, r, c, o):
     return text == q if o.whole else text.includes(q)
 def allMatches(o):
     out = []
-    def map_s_3(s, i):
-        return i
-    sheets = book.sheets.map(map_s_3) if o.book else [book.active]
+    sheets = book.sheets.map(lambda s, i: i) if o.book else [book.active]
     for si in sheets:
         s = book.sheets[si]
-        def compare_a_2(a, b):
-            return a.r - b.r or a.c - b.c
-        keys = Object.keys(s.data).map(rcOf).sort(compare_a_2)
+        keys = Object.keys(s.data).map(rcOf).sort(lambda a, b: a.r - b.r or a.c - b.c)
         for p in keys:
             if cellMatches(si, p.r, p.c, o):
                 out.push({"si": si, "r": p.r, "c": p.c})
@@ -2721,11 +2276,7 @@ def findNext(dir):
     def key(h):
         return h.si * 1e9 + h.r * 1e4 + h.c
     ck = key(cur)
-    def find_h(h):
-        return key(h) > ck
-    def find_h_2(h):
-        return key(h) < ck
-    hit = hits.find(find_h) or hits[0] if dir > 0 else [*hits].reverse().find(find_h_2) or hits[hits.length - 1]
+    hit = hits.find(lambda h: key(h) > ck) or hits[0] if dir > 0 else list(hits).reverse().find(lambda h: key(h) < ck) or hits[hits.length - 1]
     if hit.si != book.active:
         switchSheet(hit.si)
     selectCell(hit.r, hit.c)
@@ -2739,24 +2290,20 @@ def findAll():
     if not hits.length:
         res.innerHTML = "<p class=\"fp-none\">We couldn't find what you were looking for!</p>"
         return
-    def map_h(h, i):
-        return f"<button data-h=\"{i}\"><span>{escapeHtml(book.sheets[h.si].name)}</span><b>{idOf(h.r, h.c)}</b><em>{escapeHtml(String(book.sheets[h.si].data[idOf(h.r, h.c)]).slice(0, 60))}</em></button>"
-    res.innerHTML = ("<p class=\"fp-count\">" + String(hits.length) + " cell" + String("" if hits.length == 1 else "s") + " found!</p><div class=\"fp-list\">" + String(hits.slice(0, 300).map(map_h).join("")) + "</div>")
-    def each_b_10(b):
+    res.innerHTML = ("<p class=\"fp-count\">" + String(hits.length) + " cell" + String("" if hits.length == 1 else "s") + " found!</p><div class=\"fp-list\">" + String(hits.slice(0, 300).map(lambda h, i: f"<button data-h=\"{i}\"><span>{escapeHtml(book.sheets[h.si].name)}</span><b>{idOf(h.r, h.c)}</b><em>{escapeHtml(String(book.sheets[h.si].data[idOf(h.r, h.c)]).slice(0, 60))}</em></button>").join("")) + "</div>")
+    def each_b_3(b):
         def on_click_12():
             h = hits[+b.dataset.h]
             if h.si != book.active:
                 switchSheet(h.si)
             selectCell(h.r, h.c)
         return b.addEventListener("click", on_click_12)
-    res.querySelectorAll("[data-h]").forEach(each_b_10)
+    res.querySelectorAll("[data-h]").forEach(each_b_3)
 def replaceIn(raw, o):
     if o.whole:
         return o.rep
     re = RegExp(escapeRegExp(o.q), "g" if o.matchCase else "gi")
-    def replace_2():
-        return o.rep
-    return String(raw).replace(re, replace_2)
+    return String(raw).replace(re, lambda: o.rep)
 def replaceOne():
     o = findOpts()
     if not o.q:
@@ -2765,9 +2312,9 @@ def replaceOne():
     o2 = Object.assign({}, o, {"formulas": True})
     if cellMatches(book.active, sel.act.r, sel.act.c, o2):
         id = idOf(sel.act.r, sel.act.c)
-        def change_fn_28():
+        def change_fn_23():
             s.data[id] = replaceIn(s.data[id], o2)
-        change(change_fn_28)
+        change(change_fn_23)
         animCell(sel.act.r, sel.act.c, "pop")
     findNext(1)
 def replaceAll():
@@ -2778,17 +2325,13 @@ def replaceAll():
     if not hits.length:
         document.getElementById("fp-results").innerHTML = "<p class=\"fp-none\">Nothing to replace!</p>"
         return
-    def change_fn_29():
+    def change_fn_24():
         for h in hits:
             s = book.sheets[h.si]
             id = idOf(h.r, h.c)
             s.data[id] = replaceIn(s.data[id], o)
-    change(change_fn_29)
-    def keep_h(h):
-        return h.si == book.active
-    def each_h(h, i):
-        return animCell(h.r, h.c, "pop", i * 15)
-    hits.filter(keep_h).slice(0, 300).forEach(each_h)
+    change(change_fn_24)
+    hits.filter(lambda h: h.si == book.active).slice(0, 300).forEach(lambda h, i: animCell(h.r, h.c, "pop", i * 15))
     document.getElementById("fp-results").innerHTML = ("<p class=\"fp-count\">All done! We made " + String(hits.length) + " replacement" + String("" if hits.length == 1 else "s") + "!</p>")
 # ==========================================
 # CONTEXT MENUS
@@ -2802,103 +2345,27 @@ def cellContextMenu(e):
     R = rng()
     fullRows = R.c0 == 0 and R.c1 == lastCol()
     fullCols = R.r0 == 1 and R.r1 == lastRow()
-    def run_61():
-        return doCopy(True)
-    def run_62():
-        return doCopy(False)
-    def run_63():
-        return pasteFromButton("all")
-    def sub_3():
-        return MENUS.paste().slice(1)
-    items = [{"label": "Cut", "icon": "cut", "kbd": "⌘X", "run": run_61}, {"label": "Copy", "icon": "copy", "kbd": "⌘C", "run": run_62}, {"label": "Paste", "icon": "paste", "kbd": "⌘V", "run": run_63}, {"label": "Paste Special", "icon": "paste", "sub": sub_3}, {"sep": True}]
+    items = [{"label": "Cut", "icon": "cut", "kbd": "⌘X", "run": lambda: doCopy(True)}, {"label": "Copy", "icon": "copy", "kbd": "⌘C", "run": lambda: doCopy(False)}, {"label": "Paste", "icon": "paste", "kbd": "⌘V", "run": lambda: pasteFromButton("all")}, {"label": "Paste Special", "icon": "paste", "sub": lambda: MENUS.paste().slice(1)}, {"sep": True}]
     if fullCols and not fullRows:
-        def run_64():
-            return ImbuerXL.insertCols("left")
-        def run_65():
-            return ImbuerXL.insertCols("right")
-        def run_66():
-            def change_fn_30():
+        def run_4():
+            def change_fn_26():
                 cfor let c = R.c0; c <= R.c1; c += 1:
                     autoFit("col", c, True)
-            return change(change_fn_30, {"rebuild": True})
-        def run_67():
-            return hideCols(True)
-        def run_68():
-            return hideCols(False)
-        items.push({"label": "Insert Columns", "icon": "insertRow", "run": insertColsAtSel}, {"label": "Insert Several Columns Left…", "icon": "insertRow", "run": run_64}, {"label": "Insert Several Columns Right…", "icon": "insertRow", "run": run_65}, {"label": "Delete Columns", "icon": "deleteRow", "run": deleteColsAtSel}, {"label": "Clear Contents", "icon": "eraser", "run": deleteSelection}, {"sep": True}, {"label": "Column Width…", "icon": "colW", "run": colWidthDialog}, {"label": "AutoFit Width", "icon": "colW", "run": run_66}, {"label": "Hide", "icon": "eyeOff", "run": run_67}, {"label": "Unhide", "icon": "eye", "run": run_68})
+            return change(change_fn_26, {"rebuild": True})
+        items.push({"label": "Insert Columns", "icon": "insertRow", "run": insertColsAtSel}, {"label": "Insert Several Columns Left…", "icon": "insertRow", "run": lambda: ImbuerXL.insertCols("left")}, {"label": "Insert Several Columns Right…", "icon": "insertRow", "run": lambda: ImbuerXL.insertCols("right")}, {"label": "Delete Columns", "icon": "deleteRow", "run": deleteColsAtSel}, {"label": "Clear Contents", "icon": "eraser", "run": deleteSelection}, {"sep": True}, {"label": "Column Width…", "icon": "colW", "run": colWidthDialog}, {"label": "AutoFit Width", "icon": "colW", "run": run_4}, {"label": "Hide", "icon": "eyeOff", "run": lambda: hideCols(True)}, {"label": "Unhide", "icon": "eye", "run": lambda: hideCols(False)})
     elif fullRows:
-        def run_69():
-            return ImbuerXL.insertRows("above")
-        def run_70():
-            return ImbuerXL.insertRows("below")
-        def run_71():
-            def change_fn_31():
+        def run_5():
+            def change_fn_28():
                 cfor let r = R.r0; r <= R.r1; r += 1:
                     autoFit("row", r, True)
-            return change(change_fn_31, {"rebuild": True})
-        def run_72():
-            return hideRows(True)
-        def run_73():
-            return hideRows(False)
-        items.push({"label": "Insert Rows", "icon": "insertRow", "run": insertRowsAtSel}, {"label": "Insert Several Rows Above…", "icon": "insertRow", "run": run_69}, {"label": "Insert Several Rows Below…", "icon": "insertRow", "run": run_70}, {"label": "Delete Rows", "icon": "deleteRow", "run": deleteRowsAtSel}, {"label": "Clear Contents", "icon": "eraser", "run": deleteSelection}, {"sep": True}, {"label": "Row Height…", "icon": "rowH", "run": rowHeightDialog}, {"label": "AutoFit Height", "icon": "rowH", "run": run_71}, {"label": "Hide", "icon": "eyeOff", "run": run_72}, {"label": "Unhide", "icon": "eye", "run": run_73})
+            return change(change_fn_28, {"rebuild": True})
+        items.push({"label": "Insert Rows", "icon": "insertRow", "run": insertRowsAtSel}, {"label": "Insert Several Rows Above…", "icon": "insertRow", "run": lambda: ImbuerXL.insertRows("above")}, {"label": "Insert Several Rows Below…", "icon": "insertRow", "run": lambda: ImbuerXL.insertRows("below")}, {"label": "Delete Rows", "icon": "deleteRow", "run": deleteRowsAtSel}, {"label": "Clear Contents", "icon": "eraser", "run": deleteSelection}, {"sep": True}, {"label": "Row Height…", "icon": "rowH", "run": rowHeightDialog}, {"label": "AutoFit Height", "icon": "rowH", "run": run_5}, {"label": "Hide", "icon": "eyeOff", "run": lambda: hideRows(True)}, {"label": "Unhide", "icon": "eye", "run": lambda: hideRows(False)})
     else:
-        def sub_4():
-            def run_74():
-                return ImbuerXL.insertRows("above")
-            def run_75():
-                return ImbuerXL.insertRows("below")
-            def run_76():
-                return ImbuerXL.insertCols("left")
-            def run_77():
-                return ImbuerXL.insertCols("right")
-            return [{"label": "Rows Above", "icon": "insertRow", "run": insertRowsAtSel}, {"label": "Columns Left", "icon": "insertRow", "run": insertColsAtSel}, {"label": "Several Rows Above…", "icon": "insertRow", "run": run_74}, {"label": "Several Rows Below…", "icon": "insertRow", "run": run_75}, {"label": "Several Columns Left…", "icon": "insertRow", "run": run_76}, {"label": "Several Columns Right…", "icon": "insertRow", "run": run_77}]
-        def sub_5():
-            return [{"label": "Rows", "icon": "deleteRow", "run": deleteRowsAtSel}, {"label": "Columns", "icon": "deleteRow", "run": deleteColsAtSel}]
-        def run_78():
-            return ImbuerXL.pullTo()
-        def sub_6():
-            def run_79():
-                return ImbuerXL.drDialog()
-            def run_80():
-                return ImbuerXL.form()
-            return [{"label": "Set Up Data Range…", "icon": "table", "run": run_79}, {"label": "Form View…", "icon": "table", "run": run_80}]
-        def run_81():
-            return ImbuerXL.queryWindow()
-        def run_82():
-            return ImbuerXL.listsDialog()
-        def run_83():
-            return ImbuerXL.reactDialog()
-        def sub_7():
-            def run_84():
-                return runCmd("sortAsc")
-            def run_85():
-                return runCmd("sortDesc")
-            def run_86():
-                return runCmd("customSort")
-            return [{"label": "Sort A to Z", "icon": "sortAsc", "run": run_84}, {"label": "Sort Z to A", "icon": "sortDesc", "run": run_85}, {"label": "Custom Sort…", "icon": "sortFilter", "run": run_86}]
-        def run_87():
-            return runCmd("filterByValue")
-        def run_88():
-            return editNote(sel.act.r, sel.act.c)
-        def run_89():
-            return editNote(sel.act.r, sel.act.c)
-        def run_90():
-            def change_fn_32():
+        def run_6():
+            def change_fn_30():
                 del s.notes[id]
-            return change(change_fn_32)
-        def run_91():
-            return showKeydownBarForCells(None)
-        def sub_8():
-            def run_92():
-                return runCmd("chartColumn")
-            def run_93():
-                return runCmd("chartLine")
-            def run_94():
-                return runCmd("chartPie")
-            def run_95():
-                return runCmd("chartBar")
-            return [{"label": "Column", "icon": "chartColumn", "run": run_92}, {"label": "Line", "icon": "chartLine", "run": run_93}, {"label": "Pie", "icon": "chartPie", "run": run_94}, {"label": "Bar", "icon": "chartBar", "run": run_95}]
-        items.push({"label": "Insert", "icon": "insertRow", "sub": sub_4}, {"label": "Delete", "icon": "deleteRow", "sub": sub_5}, {"label": "Clear Contents", "icon": "eraser", "kbd": "Del", "run": deleteSelection}, {"label": "Pull to…", "icon": "fillDown", "run": run_78}, {"label": "Data Range", "icon": "table", "sub": sub_6}, {"label": "Query Window (SQL)…", "icon": "table", "run": run_81}, {"label": "Dropdown Lists…", "icon": "validation", "run": run_82}, {"label": "React to Click…", "icon": "link", "run": run_83}, {"sep": True}, {"label": "Sort", "icon": "sortFilter", "sub": sub_7}, {"label": "Filter by This Value", "icon": "funnel", "run": run_87}, {"sep": True}, {"label": "Edit Note", "icon": "note", "run": run_88} if hasNote else {"label": "New Note", "icon": "note", "run": run_89}, {"label": "Delete Note", "icon": "trash", "run": run_90} if hasNote else None, {"sep": True}, {"label": "Format Cells…", "icon": "format", "kbd": "⌘1", "run": formatCellsDialog}, {"label": "Keydown Styles…", "icon": "sparkle", "run": run_91}, {"label": "Insert Chart", "icon": "chartColumn", "sub": sub_8})
+            return change(change_fn_30)
+        items.push({"label": "Insert", "icon": "insertRow", "sub": lambda: [{"label": "Rows Above", "icon": "insertRow", "run": insertRowsAtSel}, {"label": "Columns Left", "icon": "insertRow", "run": insertColsAtSel}, {"label": "Several Rows Above…", "icon": "insertRow", "run": lambda: ImbuerXL.insertRows("above")}, {"label": "Several Rows Below…", "icon": "insertRow", "run": lambda: ImbuerXL.insertRows("below")}, {"label": "Several Columns Left…", "icon": "insertRow", "run": lambda: ImbuerXL.insertCols("left")}, {"label": "Several Columns Right…", "icon": "insertRow", "run": lambda: ImbuerXL.insertCols("right")}]}, {"label": "Delete", "icon": "deleteRow", "sub": lambda: [{"label": "Rows", "icon": "deleteRow", "run": deleteRowsAtSel}, {"label": "Columns", "icon": "deleteRow", "run": deleteColsAtSel}]}, {"label": "Clear Contents", "icon": "eraser", "kbd": "Del", "run": deleteSelection}, {"label": "Pull to…", "icon": "fillDown", "run": lambda: ImbuerXL.pullTo()}, {"label": "Data Range", "icon": "table", "sub": lambda: [{"label": "Set Up Data Range…", "icon": "table", "run": lambda: ImbuerXL.drDialog()}, {"label": "Form View…", "icon": "table", "run": lambda: ImbuerXL.form()}]}, {"label": "Query Window (SQL)…", "icon": "table", "run": lambda: ImbuerXL.queryWindow()}, {"label": "Dropdown Lists…", "icon": "validation", "run": lambda: ImbuerXL.listsDialog()}, {"label": "React to Click…", "icon": "link", "run": lambda: ImbuerXL.reactDialog()}, {"sep": True}, {"label": "Sort", "icon": "sortFilter", "sub": lambda: [{"label": "Sort A to Z", "icon": "sortAsc", "run": lambda: runCmd("sortAsc")}, {"label": "Sort Z to A", "icon": "sortDesc", "run": lambda: runCmd("sortDesc")}, {"label": "Custom Sort…", "icon": "sortFilter", "run": lambda: runCmd("customSort")}]}, {"label": "Filter by This Value", "icon": "funnel", "run": lambda: runCmd("filterByValue")}, {"sep": True}, {"label": "Edit Note", "icon": "note", "run": lambda: editNote(sel.act.r, sel.act.c)} if hasNote else {"label": "New Note", "icon": "note", "run": lambda: editNote(sel.act.r, sel.act.c)}, {"label": "Delete Note", "icon": "trash", "run": run_6} if hasNote else None, {"sep": True}, {"label": "Format Cells…", "icon": "format", "kbd": "⌘1", "run": formatCellsDialog}, {"label": "Keydown Styles…", "icon": "sparkle", "run": lambda: showKeydownBarForCells(None)}, {"label": "Insert Chart", "icon": "chartColumn", "sub": lambda: [{"label": "Column", "icon": "chartColumn", "run": lambda: runCmd("chartColumn")}, {"label": "Line", "icon": "chartLine", "run": lambda: runCmd("chartLine")}, {"label": "Pie", "icon": "chartPie", "run": lambda: runCmd("chartPie")}, {"label": "Bar", "icon": "chartBar", "run": lambda: runCmd("chartBar")}]})
     openMenu(None, items, {"point": {"x": e.clientX, "y": e.clientY}})
 # ==========================================
 # SHORTCUTS
@@ -3018,37 +2485,13 @@ def wireCommandSearch():
         if not q:
             res.hidden = True
             return
-        def keep_k(k):
-            return CMD[k].label and CMD[k].label.toLowerCase().includes(q)
-        def map_k_3(k):
-            def run_96():
-                return runCmd(k)
-            return {"label": CMD[k].label, "icon": CMD[k].icon, "run": run_96}
-        cmds = Object.keys(CMD).filter(keep_k).map(map_k_3)
-        def keep_f_4(f):
-            return f.name.toLowerCase().startsWith(q)
-        def map_f_6(f):
-            def run_97():
-                return insertFunctionName(f.name)
-            return {"label": "Insert " + f.name + "()", "sub": f.desc, "icon": "calc", "run": run_97}
-        fns = FormulaEngine.functionList().filter(keep_f_4).slice(0, 4).map(map_f_6)
-        def map_s_4(s, i):
-            return {"s": s, "i": i}
-        def keep_x_2(x):
-            return x.s.name.toLowerCase().includes(q)
-        def map_x_2(x):
-            def run_98():
-                return switchSheet(x.i)
-            return {"label": "Go to sheet " + x.s.name, "icon": "table", "run": run_98}
-        sheets = book.sheets.map(map_s_4).filter(keep_x_2).map(map_x_2)
-        def run_99():
-            return goToRef(q)
-        ref = [{"label": "Go to " + q.toUpperCase(), "icon": "goto", "run": run_99}] if regex(r"^('?[^!]+'?!)?\$?[a-z]{1,3}\$?\d+(:\$?[a-z]{1,3}\$?\d+)?$", "i").test(q) else []
+        cmds = Object.keys(CMD).filter(lambda k: CMD[k].label and CMD[k].label.toLowerCase().includes(q)).map(lambda k: {"label": CMD[k].label, "icon": CMD[k].icon, "run": lambda: runCmd(k)})
+        fns = FormulaEngine.functionList().filter(lambda f: f.name.toLowerCase().startsWith(q)).slice(0, 4).map(lambda f: {"label": "Insert " + f.name + "()", "sub": f.desc, "icon": "calc", "run": lambda: insertFunctionName(f.name)})
+        sheets = book.sheets.map(lambda s, i: {"s": s, "i": i}).filter(lambda x: x.s.name.toLowerCase().includes(q)).map(lambda x: {"label": "Go to sheet " + x.s.name, "icon": "table", "run": lambda: switchSheet(x.i)})
+        ref = [{"label": "Go to " + q.toUpperCase(), "icon": "goto", "run": lambda: goToRef(q)}] if regex(r"^('?[^!]+'?!)?\$?[a-z]{1,3}\$?\d+(:\$?[a-z]{1,3}\$?\d+)?$", "i").test(q) else []
         items = ref.concat(cmds.slice(0, 8), sheets.slice(0, 3), fns)
         idx = 0
-        def map_it(it, i):
-            return ("<button class=\"m-item" + String(" kb" if i == 0 else "") + "\" data-i=\"" + String(i) + "\"><span class=\"m-ico\">" + String(ico(it.icon) if it.icon and ICONS[it.icon] else "") + "</span><span class=\"m-label\">" + String(escapeHtml(it.label)) + String(f"<small>{escapeHtml(it.sub)}</small>" if it.sub else "") + "</span></button>")
-        res.innerHTML = items.map(map_it).join("") if items.length else "<div class=\"m-head\">No matching tools!</div>"
+        res.innerHTML = items.map(lambda it, i: ("<button class=\"m-item" + String(" kb" if i == 0 else "") + "\" data-i=\"" + String(i) + "\"><span class=\"m-ico\">" + String(ico(it.icon) if it.icon and ICONS[it.icon] else "") + "</span><span class=\"m-label\">" + String(escapeHtml(it.label)) + String(f"<small>{escapeHtml(it.sub)}</small>" if it.sub else "") + "</span></button>")).join("") if items.length else "<div class=\"m-head\">No matching tools!</div>"
         res.hidden = False
     def go(i):
         it = items[i]
@@ -3064,18 +2507,16 @@ def wireCommandSearch():
             commitEdit(0, 0)
         draw()
     inp.addEventListener("focus", on_focus_4)
-    def on_blur_3():
-        def later_11():
+    def on_blur():
+        def later_9():
             res.hidden = True
-        return setTimeout(later_11, 150)
-    inp.addEventListener("blur", on_blur_3)
+        return setTimeout(later_9, 150)
+    inp.addEventListener("blur", on_blur)
     def on_keydown_8(e):
         if e.key == "ArrowDown" or e.key == "ArrowUp":
             e.preventDefault()
             idx = (idx + (1 if e.key == "ArrowDown" else -1) + items.length) % Math.max(1, items.length)
-            def each_b_11(b, i):
-                return b.classList.toggle("kb", i == idx)
-            res.querySelectorAll(".m-item").forEach(each_b_11)
+            res.querySelectorAll(".m-item").forEach(lambda b, i: b.classList.toggle("kb", i == idx))
         if e.key == "Enter":
             e.preventDefault()
             go(idx)
@@ -3085,9 +2526,7 @@ def wireCommandSearch():
             inp.blur()
             focusGrid()
     inp.addEventListener("keydown", on_keydown_8)
-    def on_mousedown_9(e):
-        return e.preventDefault()
-    res.addEventListener("mousedown", on_mousedown_9)
+    res.addEventListener("mousedown", lambda e: e.preventDefault())
     def on_click_13(e):
         b = e.target.closest("[data-i]")
         if b:
@@ -3120,9 +2559,7 @@ def buildUi():
             return
         if document.body.classList.contains("ribbon-min"):
             document.body.classList.remove("ribbon-min")
-        def each_x_7(x):
-            return x.classList.toggle("on", x == t)
-        tabs.querySelectorAll(".rtab").forEach(each_x_7)
+        tabs.querySelectorAll(".rtab").forEach(lambda x: x.classList.toggle("on", x == t))
         def each_p(p):
             on = p.dataset.panel == t.dataset.tab
             p.classList.toggle("on", on)
@@ -3140,12 +2577,8 @@ def buildUi():
         if saved and saved != "file":
             t = tabs.querySelector(f"[data-tab=\"{saved}\"]")
             if t:
-                def each_x_8(x):
-                    return x.classList.toggle("on", x == t)
-                tabs.querySelectorAll(".rtab").forEach(each_x_8)
-                def each_p_2(p):
-                    return p.classList.toggle("on", p.dataset.panel == saved)
-                document.querySelectorAll(".rpanel").forEach(each_p_2)
+                tabs.querySelectorAll(".rtab").forEach(lambda x: x.classList.toggle("on", x == t))
+                document.querySelectorAll(".rpanel").forEach(lambda p: p.classList.toggle("on", p.dataset.panel == saved))
     except Exception as err:
         pass
     requestAnimationFrame(moveInk)
@@ -3154,11 +2587,11 @@ def buildUi():
         moveSheetInk()
     window.addEventListener("resize", on_resize)
     # Buttons → commands, arrows → menus!
-    def on_mousedown_10(e):
+    def on_mousedown_7(e):
         b = e.target.closest("[data-cmd], [data-menu]")
         if b and not b.closest(".dlg") and not b.matches("input"):
             e.preventDefault()
-    document.addEventListener("mousedown", on_mousedown_10)
+    document.addEventListener("mousedown", on_mousedown_7)
     def on_click_15(e):
         m = e.target.closest("[data-menu]")
         if m and not m.closest(".menu"):
@@ -3180,11 +2613,7 @@ def buildUi():
         if c and not c.closest(".menu") and not c.disabled:
             runCmd(c.dataset.cmd, c, e)
     document.addEventListener("click", on_click_15)
-    def each_cb_2(cb):
-        def on_change_3():
-            return togglePref(cb.dataset.pref)
-        return cb.addEventListener("change", on_change_3)
-    document.querySelectorAll("[data-pref]").forEach(each_cb_2)
+    document.querySelectorAll("[data-pref]").forEach(lambda cb: cb.addEventListener("change", lambda: togglePref(cb.dataset.pref)))
     syncPrefChecks()
     wireCombos()
     updateColorBars()
@@ -3194,12 +2623,12 @@ def buildUi():
     if typeof(wireFeatures) == "function":
         wireFeatures()
     ac = document.getElementById("ac-list")
-    def on_mousedown_11(e):
+    def on_mousedown_8(e):
         e.preventDefault()
         b = e.target.closest(".ac-item")
         if b:
             acceptAutocomplete(+b.dataset.i)
-    ac.addEventListener("mousedown", on_mousedown_11)
+    ac.addEventListener("mousedown", on_mousedown_8)
     # Right-click menus on cells and headers!
     def on_contextmenu_2(e):
         if e.target.closest(".chart-obj"):
@@ -3213,9 +2642,7 @@ def buildUi():
     zs = document.getElementById("zoom-slider")
     zs.value = Math.round(zf() * 100)
     document.getElementById("zoom-label").textContent = Math.round(zf() * 100) + "%"
-    def on_input_2():
-        return setZoom(+zs.value / 100)
-    zs.addEventListener("input", on_input_2)
+    zs.addEventListener("input", lambda: setZoom(+zs.value / 100))
     def on_wheel(e):
         if not e.ctrlKey and not e.metaKey:
             return
@@ -3246,28 +2673,22 @@ def openBackstage(page):
 def closeBackstage():
     bs = document.getElementById("backstage")
     bs.classList.add("bs-out")
-    def later_12():
+    def later_10():
         bs.hidden = True
         bs.classList.remove("bs-out")
         focusGrid()
-    setTimeout(later_12, 200)
+    setTimeout(later_10, 200)
 def showBackstagePage(page):
-    def each_b_12(b):
-        return b.classList.toggle("on", b.dataset.bs == page)
-    document.querySelectorAll(".bs-nav [data-bs]").forEach(each_b_12)
+    document.querySelectorAll(".bs-nav [data-bs]").forEach(lambda b: b.classList.toggle("on", b.dataset.bs == page))
     body = document.getElementById("bs-body")
     # Documents: every workbook saved in this browser (open, new, copy, rename, delete)
     if page == "docs" and window.RadiiDocs:
-        def set_title_fn():
-            return book and book.name or ""
-        window.RadiiDocs.setTitle(set_title_fn)
+        window.RadiiDocs.setTitle(lambda: book and book.name or "")
         body.innerHTML = ""
         window.RadiiDocs.mount(body)
         return
     tpl = TEMPLATES if typeof(TEMPLATES) != "undefined" else []
-    def map_t(t, i):
-        return ("<button class=\"tpl\" data-tpl=\"" + String(i) + "\"><div class=\"tpl-thumb\" style=\"--a:" + String(t.color) + "\">" + String(t.thumb or "") + "</div><b>" + String(escapeHtml(t.name)) + "</b><span>" + String(escapeHtml(t.desc)) + "</span></button>")
-    tplCards = tpl.map(map_t).join("")
+    tplCards = tpl.map(lambda t, i: ("<button class=\"tpl\" data-tpl=\"" + String(i) + "\"><div class=\"tpl-thumb\" style=\"--a:" + String(t.color) + "\">" + String(t.thumb or "") + "</div><b>" + String(escapeHtml(t.name)) + "</b><span>" + String(escapeHtml(t.desc)) + "</span></button>")).join("")
     blank = "<button class=\"tpl\" data-new=\"1\"><div class=\"tpl-thumb blank\"><div class=\"tpl-grid\"></div></div><b>Blank workbook</b><span>Start fresh!</span></button>"
     hour = Date().getHours()
     greet = "Good morning" if hour < 12 else ("Good afternoon" if hour < 18 else "Good evening")
@@ -3275,9 +2696,7 @@ def showBackstagePage(page):
     if page == "home" or page == "new":
         html = ("<h1>" + String(greet + "!" if page == "home" else "New") + "</h1><div class=\"tpl-row\">" + String(blank) + String(tplCards) + "</div>")
         if page == "home":
-            def reduce_n(n, x):
-                return n + Object.keys(x.data).length
-            s = book.sheets.reduce(reduce_n, 0)
+            s = book.sheets.reduce(lambda n, x: n + Object.keys(x.data).length, 0)
             # every saved workbook lives right here (open, rename, copy, delete), like Writeout's Home
             if window.RadiiDocs:
                 html += "<h2>Your documents</h2><div class=\"rd-embed\" id=\"bs-docs\"></div>"
@@ -3290,21 +2709,15 @@ def showBackstagePage(page):
     elif page == "export":
         html = ("<h1>Export</h1><div class=\"bs-actions\">\n            <button class=\"bs-big\" data-act=\"exportCsv\">" + String(ico("export")) + "<b>CSV</b><span>Comma-separated values of this sheet!</span></button>\n            <button class=\"bs-big\" data-act=\"exportTsv\">" + String(ico("export")) + "<b>TSV</b><span>Tab-separated values of this sheet!</span></button>\n            <button class=\"bs-big\" data-act=\"exportHtml\">" + String(ico("table")) + "<b>HTML Table</b><span>A web page of this sheet, with its colors!</span></button>\n        </div>")
     elif page == "options":
-        def fn_k(k, label, hint):
-            return ("<label class=\"bs-opt\"><input type=\"checkbox\" data-pref=\"" + String(k) + "\"" + String(" checked" if prefs[k] else "") + "><span><b>" + String(label) + "</b><em>" + String(hint) + "</em></span></label>")
-        opt = fn_k
-        def fn_id(id, name, hint):
-            return ("<button class=\"lay-card" + String(" on" if prefs.layout == id or id == "excel" and prefs.layout != "classic" else "") + "\" data-layout=\"" + String(id) + "\">\n            <div class=\"lay-thumb lay-" + String(id) + "\"><i class=\"lt-side\"></i><i class=\"lt-bar\"></i><i class=\"lt-grid\"></i><i class=\"lt-orb\"></i></div>\n            <b>" + String(name) + "</b><span>" + String(hint) + "</span></button>")
-        card = fn_id
+        opt = lambda k, label, hint: ("<label class=\"bs-opt\"><input type=\"checkbox\" data-pref=\"" + String(k) + "\"" + String(" checked" if prefs[k] else "") + "><span><b>" + String(label) + "</b><em>" + String(hint) + "</em></span></label>")
+        card = lambda id, name, hint: ("<button class=\"lay-card" + String(" on" if prefs.layout == id or id == "excel" and prefs.layout != "classic" else "") + "\" data-layout=\"" + String(id) + "\">\n            <div class=\"lay-thumb lay-" + String(id) + "\"><i class=\"lt-side\"></i><i class=\"lt-bar\"></i><i class=\"lt-grid\"></i><i class=\"lt-orb\"></i></div>\n            <b>" + String(name) + "</b><span>" + String(hint) + "</span></button>")
         html = ("<h1>Settings</h1><h2 class=\"first\">Layout</h2><div class=\"lay-cards\">\n            " + String(card("excel", "Excel", "A ribbon, a title bar and a clean grid, like the spreadsheet you know!")) + "\n            " + String(card("classic", "Imbuer Classic", "The original Imbuer: a glass sidebar, lime gel headers and drifting orbs!")) + "\n        </div><h2>Options</h2><div class=\"bs-opts\">\n            " + String(opt("anim", "Animations", "The gliding selection box, ripples, cascades and chart animations!")) + "\n            " + String(opt("sound", "Sounds", "Soft Aero clicks on buttons!")) + "\n            " + String(opt("dark", "Dark Mode", "Easy on the eyes at night!")) + "\n            " + String(opt("gridlines", "Gridlines", "The light lines between cells!")) + "\n            " + String(opt("headings", "Headings", "Column letters and row numbers!")) + "\n            " + String(opt("formulaBar", "Formula Bar", "The name box and fx bar above the grid!")) + "\n            " + String(opt("limited", "Limited Grid", "Only the rows and columns you use show up, and + adds more (the sheet keeps all of them)!")) + "\n            " + String(opt("showFormulas", "Show Formulas", "Cells show formulas instead of results!")) + "\n        </div><h2>Danger zone</h2><button class=\"bs-danger\" data-act=\"reset\">" + String(ico("trash")) + " Erase this workbook</button>")
     elif page == "about":
         html = f"<h1>About Imbuer</h1><div class=\"bs-about\"><img src=\"favicon-96.png\" alt=\"\"><div><b>Imbuer</b><span>Radii Office's spreadsheet, now with {FormulaEngine.functionList().length} functions, charts, sparklines, conditional formatting, filters, multiple sheets and Keydown styles!</span><span>Formulas run in a TypeScript engine (with a silent Lua cross-check)!</span></div></div>"
     body.innerHTML = html
     docsBox = body.querySelector("#bs-docs")
     if docsBox and window.RadiiDocs:
-        def set_title_fn_2():
-            return book and book.name or ""
-        window.RadiiDocs.setTitle(set_title_fn_2)
+        window.RadiiDocs.setTitle(lambda: book and book.name or "")
         window.RadiiDocs.mount(docsBox)
     if window.RadiiDocs and window.RadiiDocs.onRename:
         def on_rename_fn(n):
@@ -3313,19 +2726,11 @@ def showBackstagePage(page):
             persistSheets()
         window.RadiiDocs.onRename(on_rename_fn)
     restartAnim(body, "panel-in")
-    def each_cb_3(cb):
-        def on_change_4():
-            return togglePref(cb.dataset.pref)
-        return cb.addEventListener("change", on_change_4)
-    body.querySelectorAll("[data-pref]").forEach(each_cb_3)
-    def each_b_13(b):
-        def on_click_16():
-            return setLayout(b.dataset.layout)
-        return b.addEventListener("click", on_click_16)
-    body.querySelectorAll("[data-layout]").forEach(each_b_13)
+    body.querySelectorAll("[data-pref]").forEach(lambda cb: cb.addEventListener("change", lambda: togglePref(cb.dataset.pref)))
+    body.querySelectorAll("[data-layout]").forEach(lambda b: b.addEventListener("click", lambda: setLayout(b.dataset.layout)))
 def wireBackstage():
     bs = document.getElementById("backstage")
-    def on_click_17(e):
+    def on_click_16(e):
         b = e.target.closest("[data-bs]")
         if not b:
             return
@@ -3333,12 +2738,12 @@ def wireBackstage():
             closeBackstage()
         else:
             showBackstagePage(b.dataset.bs)
-    bs.querySelector(".bs-nav").addEventListener("click", on_click_17)
+    bs.querySelector(".bs-nav").addEventListener("click", on_click_16)
     def on_keydown_9(e):
         if e.key == "Escape":
             closeBackstage()
     bs.addEventListener("keydown", on_keydown_9)
-    async def on_click_18(e):
+    async def on_click_17(e):
         global book
         t = e.target.closest("[data-tpl]")
         if t:
@@ -3349,9 +2754,7 @@ def wireBackstage():
             return
         if e.target.closest("[data-new]"):
             closeBackstage()
-            def any_s_3(s):
-                return Object.keys(s.data).length
-            hasData = book.sheets.some(any_s_3)
+            hasData = book.sheets.some(lambda s: Object.keys(s.data).length)
             if hasData and not await confirmDialog("New Workbook", "Start a new blank workbook? The one you have now is kept in File > Documents!", "Start New"):
                 return
             if hasData and window.RadiiDocs:
@@ -3390,14 +2793,14 @@ def wireBackstage():
                 syncBookName()
                 persistSheets()
                 closeBackstage()
-    document.getElementById("bs-body").addEventListener("click", on_click_18)
-    def on_change_5(e):
+    document.getElementById("bs-body").addEventListener("click", on_click_17)
+    def on_change_3(e):
         importSheetsFile(e)
         closeBackstage()
-    document.getElementById("file-loader-gate").addEventListener("change", on_change_5)
+    document.getElementById("file-loader-gate").addEventListener("change", on_change_3)
     # Drag & drop files onto the app!
     def on_dragover(e):
-        if e.dataTransfer and [*e.dataTransfer.types].includes("Files"):
+        if e.dataTransfer and list(e.dataTransfer.types).includes("Files"):
             e.preventDefault()
             document.body.classList.add("drop-on")
     document.addEventListener("dragover", on_dragover)
@@ -3420,14 +2823,14 @@ def download(name, text, type):
     a.download = name
     document.body.appendChild(a)
     a.click()
-    def later_13():
+    def later_11():
         URL.revokeObjectURL(a.href)
         a.remove()
-    setTimeout(later_13, 500)
+    setTimeout(later_11, 500)
 # The file "Keep a file on this computer" writes and reads: an Imbuer workbook (.ks), the same as Save a copy
-def make_0bgh():
+def make_ymg5():
     return JSON.stringify({"imbuer": 2, "book": book})
-def load_0bgh(text):
+def load_ymg5(text):
     global book
     parsed = JSON.parse(text)
     if not parsed or parsed.imbuer != 2 or not parsed.book or not Array.isArray(parsed.book.sheets):
@@ -3441,7 +2844,7 @@ def load_0bgh(text):
     drawSheetTabs()
     syncBookName()
     persistSheets()
-window.radiiFileFormat = {"ext": ".ks", "mime": "application/json", "make": make_0bgh, "load": load_0bgh}
+window.radiiFileFormat = {"ext": ".ks", "mime": "application/json", "make": make_ymg5, "load": load_ymg5}
 def safeFileName(n):
     return (n or "Book1").replace(regex(r'[\\/:*?"<>|]+', "g"), "_")
 def exportSheetsFile():
@@ -3524,28 +2927,22 @@ def importDelimitedSheet(text, delim, name):
     rows = parseDelimited(text.replace(regex(r"\r?\n$", ""), ""), delim)
     s = newSheet(uniqueSheetName((name or "Imported").slice(0, 31).replace(regex(r"[\\/?*[\]:]", "g"), "") or "Imported"))
     s.rows = Math.max(100, Math.min(MAX_ROWS, rows.length + 20))
-    def map_r_3(r):
-        return r.length
-    s.cols = Math.max(26, Math.min(MAX_COLS, Math.max(*rows.map(map_r_3)) + 2))
+    s.cols = Math.max(26, Math.min(MAX_COLS, Math.max(*rows.map(lambda r: r.length)) + 2))
     def each_row_3(row, i):
-        def each_v_2(v, j):
+        def each_v_4(v, j):
             if i + 1 <= s.rows and j < s.cols and v != "":
                 s.data[idOf(i + 1, j)] = v
                 autoFormat(s, i + 1, j, v)
-        return row.forEach(each_v_2)
+        return row.forEach(each_v_4)
     rows.forEach(each_row_3)
-    def all_v(v):
-        return v and typeof(FormulaEngine.parseLiteral(v).value) == "string"
-    if rows.length > 1 and rows[0].every(all_v):
-        def each_v_3(v, j):
+    if rows.length > 1 and rows[0].every(lambda v: v and typeof(FormulaEngine.parseLiteral(v).value) == "string"):
+        def each_v_5(v, j):
             s.styles[idOf(1, j)] = Object.assign({}, s.styles[idOf(1, j)] or {}, {"b": True})
-        rows[0].forEach(each_v_3)
+        rows[0].forEach(each_v_5)
         s.freeze = {"r": 1, "c": 0}
     addSheet(s, book.sheets.length)
     cfor let c = 0; c < Math.min(s.cols, 30); c += 1:
-        def any_k(k):
-            return rcOf(k).c == c
-        if Object.keys(s.data).some(any_k):
+        if Object.keys(s.data).some(lambda k: rcOf(k).c == c):
             autoFit("col", c, True)
     initGrid()
     toast("Imported " + rows.length + " rows!")
@@ -3556,35 +2953,23 @@ def helpDialog(tab):
     fns = FormulaEngine.functionList()
     keys = [["Move around", "Arrows, Tab, Enter"], ["Jump to the edge of data", "⌘ + Arrow"], ["Select a range", "Shift + Arrow, or drag"], ["Add another range", "⌘ + click"], ["Edit the cell", "F2 or double-click"], ["Fill the whole selection", "⌘ + Enter while typing"], ["New line in a cell", "⌥ + Enter"], ["Absolute reference ($A$1)", "F4 while typing"], ["Insert a function name", "Tab in the suggestions"], ["Undo / Redo", "⌘Z / ⌘⇧Z"], ["Cut / Copy / Paste", "⌘X / ⌘C / ⌘V"], ["Bold / Italic / Underline", "⌘B / ⌘I / ⌘U"], ["Fill Down / Right", "⌘D / ⌘R"], ["Today / Now", "⌘; / ⌘⇧;"], ["Find / Replace", "⌘F / ⌃H"], ["Go To", "⌘G or F5"], ["AutoSum", "⌥="], ["Show formulas", "⌘`"], ["Filter", "⌘⇧L"], ["Format Cells", "⌘1"], ["Select all / region", "⌘A"], ["Whole row / column", "⇧Space / ⌃Space"], ["Next / previous sheet", "⌘PgDn / ⌘PgUp"], ["New sheet", "⇧F11"], ["Zoom", "⌘ + scroll"], ["Search tools", "⌘K"], ["Move a block", "Drag the selection border (⌥ to copy)"], ["Series fill", "Drag the little square"]]
     tabs = {"overview": "Overview", "keys": "Shortcuts", "functions": "Functions", "keydown": "Keydown"}
-    def map_k_4(k):
-        return ("<button data-ht=\"" + String(k) + "\" class=\"" + String("on" if k == tab else "") + "\">" + String(tabs[k]) + "</button>")
-    def map_k_5(k):
-        return f"<tr><td>{k[0]}</td><td><kbd>{escapeHtml(k[1])}</kbd></td></tr>"
-    def map_x_3(x):
-        return f"<tr><td><code>{escapeHtml(x[0])}</code></td><td>{applyKeydownFormatting(x[0])}</td></tr>"
-    body = ("<div class=\"help-tabs\">" + String(Object.keys(tabs).map(map_k_4).join("")) + "</div>\n    <div class=\"help-page\" data-hp=\"overview\" " + String("" if tab == "overview" else "hidden") + ">\n        <div class=\"help-cards\">\n            <div><b>Formulas</b><span>Start with =, like <code>=SUM(A1:A5)</code> or <code>=IF(B2&gt;10,\"big\",\"small\")</code>! Click cells while typing to drop in references!</span></div>\n            <div><b>Fill handle</b><span>Drag the square on the selection corner to continue 1, 2, 3…, Jan, Feb…, Mon, Tue… or copy formulas!</span></div>\n            <div><b>Many sheets</b><span>Use + at the bottom! Reference other sheets like <code>=Sheet2!A1</code>!</span></div>\n            <div><b>Charts &amp; sparklines</b><span>Select data, then Insert → Column, Line, Pie and more! Drag charts around!</span></div>\n            <div><b>Conditional formatting</b><span>Data bars, color scales, icon sets and highlight rules in Home!</span></div>\n            <div><b>Keydown styles</b><span>Select text while editing a cell to style it with gel orbs, chips and effects!</span></div>\n        </div>\n    </div>\n    <div class=\"help-page\" data-hp=\"keys\" " + String("" if tab == "keys" else "hidden") + "><table class=\"help-keys\">" + String(keys.map(map_k_5).join("")) + "</table></div>\n    <div class=\"help-page\" data-hp=\"functions\" " + String("" if tab == "functions" else "hidden") + "><input class=\"dlg-input\" id=\"help-fq\" placeholder=\"Search " + String(fns.length) + " functions…\"><div class=\"help-fns\" id=\"help-fns\"></div></div>\n    <div class=\"help-page\" data-hp=\"keydown\" " + String("" if tab == "keydown" else "hidden") + ">\n        <p class=\"dlg-hint\">Type these markers around text in any cell, or select text while editing and pick a style!</p>\n        <table class=\"help-keys\">" + String([["**bold**", "**"], ["*italic*", "*"], ["`code`", "`"], ["=Y=gel orb=Y=", "=Y="], ["#C#bubble chip#", "#C#"], ["~GL~glow tube~GL~", "~GL~"], ["&&sparkle&&", "&&"], ["# heading", "# "], ["* bullet point", "* "]].map(map_x_3).join("")) + "</table>\n    </div>")
+    body = ("<div class=\"help-tabs\">" + String(Object.keys(tabs).map(lambda k: ("<button data-ht=\"" + String(k) + "\" class=\"" + String("on" if k == tab else "") + "\">" + String(tabs[k]) + "</button>")).join("")) + "</div>\n    <div class=\"help-page\" data-hp=\"overview\" " + String("" if tab == "overview" else "hidden") + ">\n        <div class=\"help-cards\">\n            <div><b>Formulas</b><span>Start with =, like <code>=SUM(A1:A5)</code> or <code>=IF(B2&gt;10,\"big\",\"small\")</code>! Click cells while typing to drop in references!</span></div>\n            <div><b>Fill handle</b><span>Drag the square on the selection corner to continue 1, 2, 3…, Jan, Feb…, Mon, Tue… or copy formulas!</span></div>\n            <div><b>Many sheets</b><span>Use + at the bottom! Reference other sheets like <code>=Sheet2!A1</code>!</span></div>\n            <div><b>Charts &amp; sparklines</b><span>Select data, then Insert → Column, Line, Pie and more! Drag charts around!</span></div>\n            <div><b>Conditional formatting</b><span>Data bars, color scales, icon sets and highlight rules in Home!</span></div>\n            <div><b>Keydown styles</b><span>Select text while editing a cell to style it with gel orbs, chips and effects!</span></div>\n        </div>\n    </div>\n    <div class=\"help-page\" data-hp=\"keys\" " + String("" if tab == "keys" else "hidden") + "><table class=\"help-keys\">" + String(keys.map(lambda k: f"<tr><td>{k[0]}</td><td><kbd>{escapeHtml(k[1])}</kbd></td></tr>").join("")) + "</table></div>\n    <div class=\"help-page\" data-hp=\"functions\" " + String("" if tab == "functions" else "hidden") + "><input class=\"dlg-input\" id=\"help-fq\" placeholder=\"Search " + String(fns.length) + " functions…\"><div class=\"help-fns\" id=\"help-fns\"></div></div>\n    <div class=\"help-page\" data-hp=\"keydown\" " + String("" if tab == "keydown" else "hidden") + ">\n        <p class=\"dlg-hint\">Type these markers around text in any cell, or select text while editing and pick a style!</p>\n        <table class=\"help-keys\">" + String([["**bold**", "**"], ["*italic*", "*"], ["`code`", "`"], ["=Y=gel orb=Y=", "=Y="], ["#C#bubble chip#", "#C#"], ["~GL~glow tube~GL~", "~GL~"], ["&&sparkle&&", "&&"], ["# heading", "# "], ["* bullet point", "* "]].map(lambda x: f"<tr><td><code>{escapeHtml(x[0])}</code></td><td>{applyKeydownFormatting(x[0])}</td></tr>").join("")) + "</table>\n    </div>")
     def on_open_3(d):
-        def each_b_14(b):
+        def each_b_4(b):
             def on_click_19():
-                def each_x_9(x):
-                    return x.classList.toggle("on", x == b)
-                d.querySelectorAll("[data-ht]").forEach(each_x_9)
+                d.querySelectorAll("[data-ht]").forEach(lambda x: x.classList.toggle("on", x == b))
                 def each_p_3(p):
                     p.hidden = p.dataset.hp != b.dataset.ht
                     if not p.hidden:
                         restartAnim(p, "panel-in")
                 d.querySelectorAll("[data-hp]").forEach(each_p_3)
             return b.addEventListener("click", on_click_19)
-        d.querySelectorAll("[data-ht]").forEach(each_b_14)
+        d.querySelectorAll("[data-ht]").forEach(each_b_4)
         q = d.querySelector("#help-fq")
         list = d.querySelector("#help-fns")
         def draw():
             t = q.value.trim().toLowerCase()
-            def keep_f_5(f):
-                return not t or f.name.toLowerCase().includes(t) or f.desc.toLowerCase().includes(t)
-            def map_f_7(f):
-                return f"<div><code>{escapeHtml(f.sig)}</code><span>{escapeHtml(f.desc)}</span><em>{f.cat}</em></div>"
-            list.innerHTML = fns.filter(keep_f_5).map(map_f_7).join("")
+            list.innerHTML = fns.filter(lambda f: not t or f.name.toLowerCase().includes(t) or f.desc.toLowerCase().includes(t)).map(lambda f: f"<div><code>{escapeHtml(f.sig)}</code><span>{escapeHtml(f.desc)}</span><em>{f.cat}</em></div>").join("")
         q.addEventListener("input", draw)
         draw()
     openDialog({"title": "Imbuer Help Deck", "body": body, "width": 640, "buttons": [{"label": "Dismiss", "value": "ok", "primary": True}], "onOpen": on_open_3})
@@ -3593,24 +2978,20 @@ def toggleModal(show):
     if show:
         helpDialog("overview")
 def addNewRow():
-    def change_fn_33():
+    def change_fn_31():
         sh().rows = Math.min(MAX_ROWS, sh().rows + 1)
-    change(change_fn_33, {"rebuild": True})
+    change(change_fn_31, {"rebuild": True})
 def addNewColumn():
-    def change_fn_34():
+    def change_fn_32():
         sh().cols = Math.min(MAX_COLS, sh().cols + 1)
-    change(change_fn_34, {"rebuild": True})
+    change(change_fn_32, {"rebuild": True})
 def deleteLastRow():
     if sh().rows <= 1:
         return
-    def change_fn_35():
-        return structuralChange("row", sh().rows, -1)
-    change(change_fn_35, {"rebuild": True})
+    change(lambda: structuralChange("row", sh().rows, -1), {"rebuild": True})
 def deleteLastColumn():
     if sh().cols <= 1:
         return
-    def change_fn_36():
-        return structuralChange("col", sh().cols - 1, -1)
-    change(change_fn_36, {"rebuild": True})
+    change(lambda: structuralChange("col", sh().cols - 1, -1), {"rebuild": True})
 if typeof(globalThis) != "undefined":
     Object.assign(globalThis, {"persistSheets": persistSheets, "restoreSheets": restoreSheets, "deleteLastRow": deleteLastRow, "deleteLastColumn": deleteLastColumn, "addNewRow": addNewRow, "addNewColumn": addNewColumn, "initGrid": initGrid, "evaluateFormulas": evaluateFormulas, "computeFormula": computeFormula})

@@ -21,10 +21,7 @@ function applyWorkspace(d) {
   if (((!d) || (!Array.isArray(d.expressions))) || (!d.expressions.length)) {
     return false;
   }
-  function map_e(e, i) {
-    return {id: (((typeof e.id) === "number") ? e.id : (Date.now() + i)), fn: String((e.fn || "")), latex: String(((e.latex !== undefined) ? e.latex : (e.fn || ""))), color: (e.color || plotColors[(i % plotColors.length)]), fillEnabled: (!(!e.fillEnabled)), fillOpacity: ((+e.fillOpacity) || 0.3), strokeWidth: ((+e.strokeWidth) || 2), strokeOpacity: ((e.strokeOpacity === undefined) ? 1 : (+e.strokeOpacity)), lineStyle: (["solid", "dashed", "dotted"].includes(e.lineStyle) ? e.lineStyle : "solid"), slider: ((e.slider && ((typeof e.slider.min) === "number")) ? {min: e.slider.min, max: e.slider.max} : undefined)};
-  }
-  expressions = d.expressions.map(map_e);
+  expressions = d.expressions.map((e, i) => ({id: (((typeof e.id) === "number") ? e.id : (Date.now() + i)), fn: String((e.fn || "")), latex: String(((e.latex !== undefined) ? e.latex : (e.fn || ""))), color: (e.color || plotColors[(i % plotColors.length)]), fillEnabled: (!(!e.fillEnabled)), fillOpacity: ((+e.fillOpacity) || 0.3), strokeWidth: ((+e.strokeWidth) || 2), strokeOpacity: ((e.strokeOpacity === undefined) ? 1 : (+e.strokeOpacity)), lineStyle: (["solid", "dashed", "dotted"].includes(e.lineStyle) ? e.lineStyle : "solid"), slider: ((e.slider && ((typeof e.slider.min) === "number")) ? {min: e.slider.min, max: e.slider.max} : undefined)}));
   gridOn = d.grid !== false;
   latexEl = document.getElementById("latex-input");
   if (latexEl && ((typeof d.latex) === "string")) {
@@ -64,14 +61,8 @@ function switchMode(modeId) {
   if (window.OfficeShell) {
     OfficeShell.sync();
   }
-  function each_panel(panel) {
-    return panel.classList.remove("active");
-  }
-  document.querySelectorAll(".view-panel").forEach(each_panel);
-  function each_btn(btn) {
-    return btn.classList.remove("active");
-  }
-  document.querySelectorAll(".nav-btn").forEach(each_btn);
+  document.querySelectorAll(".view-panel").forEach((panel) => panel.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach((btn) => btn.classList.remove("active"));
   selectedPanel = document.getElementById(`panel-${modeId}`);
   if (selectedPanel) {
     selectedPanel.classList.add("active");
@@ -89,10 +80,7 @@ function switchMode(modeId) {
 }
 function updateExpression(id, value, latex) {
   let target;
-  function find_e(e) {
-    return e.id === id;
-  }
-  target = expressions.find(find_e);
+  target = expressions.find((e) => (e.id === id));
   if (target) {
     target.fn = value;
     if (latex !== undefined) {
@@ -117,10 +105,7 @@ function removeExpressionRow(id) {
   if (expressions.length <= 1) {
     return;
   }
-  function keep_e(e) {
-    return e.id !== id;
-  }
-  expressions = expressions.filter(keep_e);
+  expressions = expressions.filter((e) => (e.id !== id));
   renderExpressionRows();
   renderGraph();
 }
@@ -150,10 +135,7 @@ function splitTopLevel(str) {
     }
   }
   parts.push(str.slice(start));
-  function map_p(p) {
-    return p.trim();
-  }
-  return parts.map(map_p);
+  return parts.map((p) => p.trim());
 }
 function evalNumber(expr, scope) {
   let value;
@@ -220,10 +202,7 @@ function explainDefinitionError(err, name, defs, pendingErrors) {
   if ((sym === "x") || (sym === "y")) {
     return `${name} must be a number, so it can't use ${sym}`;
   }
-  function find_d(d) {
-    return d.name === sym;
-  }
-  other = defs.find(find_d);
+  other = defs.find((d) => (d.name === sym));
   if (!other) {
     return `${sym} is not defined`;
   }
@@ -250,10 +229,7 @@ function evaluateDefinitions() {
     if (!def_.rhs) {
       return;
     }
-    function any_d(d) {
-      return d.name === def_.name;
-    }
-    if (defs.some(any_d)) {
+    if (defs.some((d) => (d.name === def_.name))) {
       rowInfo[e.id] = {kind: "error", msg: `${def_.name} is already defined above`};
       return;
     }
@@ -263,15 +239,12 @@ function evaluateDefinitions() {
   function isCollection(d) {
     return /^[\[{]/.test(d.rhs);
   }
-  function keep_d(d) {
-    return !isCollection(d);
-  }
-  pending = defs.filter(keep_d);
+  pending = defs.filter((d) => (!isCollection(d)));
   errors = {};
   progressed = true;
   while (pending.length && progressed) {
     progressed = false;
-    function keep_d_2(d) {
+    function keep_d(d) {
       let value;
       try {
         value = evalNumber(d.rhs, numberVars);
@@ -287,7 +260,7 @@ function evaluateDefinitions() {
         }
       }
     }
-    pending = pending.filter(keep_d_2);
+    pending = pending.filter(keep_d);
   }
   function each_d(d) {
     rowInfo[d.expr.id] = {kind: "error", msg: explainDefinitionError(errors[d.name], d.name, defs, errors)};
@@ -327,7 +300,7 @@ function sliderRangeFor(expr, value) {
 }
 function updateRowExtras() {
   function each_expr(expr) {
-    let el, info, kind, range, count, what, open, close, preview, btn;
+    let el, info, kind, range, coll, count, what, open, close, preview, btn;
     el = document.getElementById(`expr-extra-${expr.id}`);
     if (!el) {
       return;
@@ -346,10 +319,7 @@ function updateRowExtras() {
                     </div>
                     <div class="expr-computed"></div>`;
         const slider = el.querySelector(".expr-slider");
-        function on_input() {
-          return onRowSliderInput(expr.id, slider.value);
-        }
-        slider.addEventListener("input", on_input);
+        slider.addEventListener("input", () => onRowSliderInput(expr.id, slider.value));
       }
       const slider = el.querySelector(".expr-slider");
       slider.min = range.min;
@@ -364,7 +334,7 @@ function updateRowExtras() {
       el.querySelector(".expr-computed").textContent = (kind === "value") ? `${info.name} = ${formatNumber(info.value)}` : "";
       el.querySelector(".expr-computed").hidden = kind !== "value";
     } else if (kind === "collection") {
-      const { coll } = info;
+      coll = info.coll;
       count = coll.items.length;
       what = (coll.kind === "set") ? (((("Set · " + String(count)) + " element") + String(((count === 1) ? "" : "s")))) : ((((("List · " + String(count)) + " ") + String((coll.points ? "point" : "number"))) + String(((count === 1) ? "" : "s"))));
       open = (coll.kind === "set") ? "{" : "[";
@@ -386,10 +356,7 @@ function updateRowExtras() {
         btn = document.createElement("button");
         btn.className = "expr-add-slider-btn";
         btn.textContent = `+ slider for ${info.addVar}`;
-        function on_click() {
-          return addSliderRow(info.addVar);
-        }
-        btn.addEventListener("click", on_click);
+        btn.addEventListener("click", () => addSliderRow(info.addVar));
         el.appendChild(btn);
       }
     } else {
@@ -401,10 +368,7 @@ function updateRowExtras() {
 }
 function onRowSliderInput(id, rawValue) {
   let expr, info, text, mathField;
-  function find_e_2(e) {
-    return e.id === id;
-  }
-  expr = expressions.find(find_e_2);
+  expr = expressions.find((e) => (e.id === id));
   info = rowInfo[id];
   if (((!expr) || (!info)) || (info.kind !== "number")) {
     return;
@@ -433,10 +397,7 @@ function openStylePopover(event, id) {
   let targetExpr, popover, badgeRect, parentRect;
   event.stopPropagation();
   activeExprIdForStyle = id;
-  function find_e_3(e) {
-    return e.id === id;
-  }
-  targetExpr = expressions.find(find_e_3);
+  targetExpr = expressions.find((e) => (e.id === id));
   if (!targetExpr) {
     return;
   }
@@ -458,10 +419,7 @@ function updateActiveExprColor(color) {
   if (!activeExprIdForStyle) {
     return;
   }
-  function find_e_4(e) {
-    return e.id === activeExprIdForStyle;
-  }
-  expr = expressions.find(find_e_4);
+  expr = expressions.find((e) => (e.id === activeExprIdForStyle));
   if (expr) {
     expr.color = color;
     renderExpressionRows();
@@ -481,10 +439,7 @@ function toggleActiveExprFill(enabled) {
   if (!activeExprIdForStyle) {
     return;
   }
-  function find_e_5(e) {
-    return e.id === activeExprIdForStyle;
-  }
-  expr = expressions.find(find_e_5);
+  expr = expressions.find((e) => (e.id === activeExprIdForStyle));
   if (expr) {
     expr.fillEnabled = enabled;
     renderGraph();
@@ -495,10 +450,7 @@ function updateActiveExprFillOpacity(opacity) {
   if (!activeExprIdForStyle) {
     return;
   }
-  function find_e_6(e) {
-    return e.id === activeExprIdForStyle;
-  }
-  expr = expressions.find(find_e_6);
+  expr = expressions.find((e) => (e.id === activeExprIdForStyle));
   if (expr) {
     expr.fillOpacity = parseFloat(opacity);
     if ((expr.fillOpacity > 0) && (!expr.fillEnabled)) {
@@ -516,10 +468,7 @@ function updateActiveExprStrokeWidth(width) {
   if (!activeExprIdForStyle) {
     return;
   }
-  function find_e_7(e) {
-    return e.id === activeExprIdForStyle;
-  }
-  expr = expressions.find(find_e_7);
+  expr = expressions.find((e) => (e.id === activeExprIdForStyle));
   if (expr) {
     expr.strokeWidth = parseInt(width);
     renderGraph();
@@ -530,10 +479,7 @@ function updateActiveExprStrokeOpacity(opacity) {
   if (!activeExprIdForStyle) {
     return;
   }
-  function find_e_8(e) {
-    return e.id === activeExprIdForStyle;
-  }
-  expr = expressions.find(find_e_8);
+  expr = expressions.find((e) => (e.id === activeExprIdForStyle));
   if (expr) {
     expr.strokeOpacity = parseFloat(opacity);
     renderGraph();
@@ -544,23 +490,20 @@ function updateActiveExprLineStyle(style) {
   if (!activeExprIdForStyle) {
     return;
   }
-  function find_e_9(e) {
-    return e.id === activeExprIdForStyle;
-  }
-  expr = expressions.find(find_e_9);
+  expr = expressions.find((e) => (e.id === activeExprIdForStyle));
   if (expr) {
     expr.lineStyle = style;
     renderGraph();
   }
 }
-function on_click_kvi0(e) {
+function on_click_69i4(e) {
   let popover;
   popover = document.getElementById("expr-style-popover");
   if ((popover && (!popover.contains(e.target))) && (!e.target.classList.contains("expr-color-badge"))) {
     popover.classList.add("hidden");
   }
 }
-document.addEventListener("click", on_click_kvi0);
+document.addEventListener("click", on_click_69i4);
 instance = null;
 plottedExprs = [];
 function applyCustomStyles() {
@@ -657,10 +600,7 @@ function polygonPoints(inner) {
     if (!coll.points) {
       throw Error(`polygon needs points, like ${name} = [(0,0),(1,0),(1,1)]`);
     }
-    function map_p_2(p) {
-      return [...p];
-    }
-    return coll.items.map(map_p_2);
+    return coll.items.map((p) => Array.from(p));
   }
   body = /^[\[{].*[\]}]$/.test(name) ? name : `[${name}]`;
   const coll = evalCollection(body, numberVars);
@@ -704,7 +644,7 @@ function renderGraph() {
           throw Error("polygon needs at least 2 points");
         }
         rowInfo[e.id] = {kind: "polygon", n: points.length};
-        points.push([...points[0]]);
+        points.push(Array.from(points[0]));
         funcData.push({points: points, fnType: "points", graphType: "polyline", color: e.color});
         plottedExprs.push(e);
       } catch (__e5) {
@@ -833,7 +773,7 @@ function solveCalc() {
   }
   updateCalcDisplay();
 }
-function on_domcontentloaded_kvi0() {
+function on_domcontentloaded_69i4() {
   let latexInput0, latexInput, resizeT, listEl;
   latexInput0 = document.getElementById("latex-input");
   if (latexInput0 && ((typeof window.__deltaLatex) === "string")) {
@@ -843,14 +783,14 @@ function on_domcontentloaded_kvi0() {
   renderGraph();
   latexInput = document.getElementById("latex-input");
   if (latexInput) {
-    function on_input_2() {
+    function on_input() {
       renderLaTeX();
       persist();
       if (window.OfficeShell) {
         OfficeShell.sync();
       }
     }
-    latexInput.addEventListener("input", on_input_2);
+    latexInput.addEventListener("input", on_input);
   }
   if (window.__deltaMode && (window.__deltaMode !== "home")) {
     switchMode(window.__deltaMode);
@@ -888,10 +828,7 @@ function on_domcontentloaded_kvi0() {
       }
       ev.preventDefault();
       id = +row.dataset.id;
-      function find_index_e(e) {
-        return e.id === id;
-      }
-      moveExpression(id, (expressions.findIndex(find_index_e) + (((ev.key === "ArrowUp") ? (-1) : 1))));
+      moveExpression(id, (expressions.findIndex((e) => (e.id === id)) + (((ev.key === "ArrowUp") ? (-1) : 1))));
       function later_3() {
         if (mathFields[id]) {
           mathFields[id].focus();
@@ -902,7 +839,7 @@ function on_domcontentloaded_kvi0() {
     listEl.addEventListener("keydown", on_keydown);
   }
 }
-document.addEventListener("DOMContentLoaded", on_domcontentloaded_kvi0);
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_69i4);
 MQ = MathQuill.getInterface(2);
 MQ_FN_NAMES = "sin cos tan sec csc cot arcsin arccos arctan sinh cosh tanh ln log exp abs floor ceil sign min max polygon";
 mathFields = {};
@@ -921,10 +858,7 @@ function renderExpressionRows() {
     row.dataset.id = expr.id;
     row.innerHTML = (((((((((("\n            <span class=\"expr-grip\" title=\"Drag to reorder (the top function is drawn on top!)\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01\"/></svg></span>\n            <span class=\"expr-color-badge\" style=\"background: " + String(expr.color)) + "\" onclick=\"openStylePopover(event, ") + String(expr.id)) + ")\"></span>\n            <span id=\"mq-input-") + String(expr.id)) + "\" class=\"mq-math-field\" style=\"flex: 1; border: none; padding: 4px;\"></span>\n            ") + String(((expressions.length > 1) ? `<button class="expr-remove-btn" title="Remove" onclick="removeExpressionRow(${expr.id})"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ""))) + "\n            <div id=\"expr-extra-") + String(expr.id)) + "\" class=\"expr-extra\" hidden></div>\n        ");
     listEl.appendChild(row);
-    function on_pointerdown(ev) {
-      return startRowDrag(ev, row);
-    }
-    row.querySelector(".expr-grip").addEventListener("pointerdown", on_pointerdown);
+    row.querySelector(".expr-grip").addEventListener("pointerdown", (ev) => startRowDrag(ev, row));
     mathFieldEl = document.getElementById(`mq-input-${expr.id}`);
     mathField = MQ.MathField(mathFieldEl, {autoCommands: "pi sqrt", autoOperatorNames: MQ_FN_NAMES});
     mathField.latex(((expr.latex !== undefined) ? expr.latex : expr.fn));
@@ -1159,14 +1093,8 @@ function toggleGrid() {
 }
 function nextFreeLetter() {
   let used;
-  function map_e_2(e) {
-    return ((definitionOf(e.fn) || {})).name;
-  }
-  used = new Set(expressions.map(map_e_2).filter(Boolean));
-  function find_c(c) {
-    return !used.has(c);
-  }
-  return "abcdefghijklmnopqrstuvw".split("").find(find_c) || "a";
+  used = new Set(expressions.map((e) => ((definitionOf(e.fn) || {})).name).filter(Boolean));
+  return "abcdefghijklmnopqrstuvw".split("").find((c) => (!used.has(c))) || "a";
 }
 function graphSvgText() {
   let svg, clone, a, b, keys, w, h, bg;
@@ -1212,10 +1140,7 @@ function saveBlob(blob, name) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  function later_4() {
-    return URL.revokeObjectURL(a.href);
-  }
-  setTimeout(later_4, 4000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 function exportGraph(kind) {
   let g, img;
@@ -1237,10 +1162,7 @@ function exportGraph(kind) {
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(img, 0, 0, c.width, c.height);
-    function to_blob_fn_bl(bl) {
-      return bl && saveBlob(bl, "delta-graph.png");
-    }
-    c.toBlob(to_blob_fn_bl, "image/png");
+    c.toBlob((bl) => (bl && saveBlob(bl, "delta-graph.png")), "image/png");
   }
   img.onload = onload_2;
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(g.text);
@@ -1316,31 +1238,10 @@ function latexText() {
   t = document.getElementById("latex-input");
   return t ? t.value : "";
 }
-function mode_kvi0() {
-  return currentMode;
-}
-function expressions_kvi0() {
-  return expressions;
-}
-function grid_kvi0() {
-  return gridOn;
-}
-function calc_kvi0() {
-  return calcExpr;
-}
-function focused_id_kvi0() {
-  return focusedExprId;
-}
-function instance_kvi0() {
-  return instance;
-}
-window.Delta = {mode: mode_kvi0, switchMode: switchMode, addExpressionRow: addExpressionRow, addSliderRow: addSliderRow, nextFreeLetter: nextFreeLetter, removeExpressionRow: removeExpressionRow, expressions: expressions_kvi0, renderGraph: renderGraph, zoomGraph: zoomGraph, resetView: resetView, toggleGrid: toggleGrid, grid: grid_kvi0, exportGraph: exportGraph, exportWorkspace: exportWorkspace, importWorkspaceText: importWorkspaceText, newWorkspace: newWorkspace, insertLatex: insertLatex, setLatex: setLatex, latexText: latexText, clearCalc: clearCalc, backCalc: backCalc, appendCalc: appendCalc, solveCalc: solveCalc, calc: calc_kvi0, moveExpression: moveExpression, focusedId: focused_id_kvi0, workspaceData: workspaceData, instance: instance_kvi0};
+window.Delta = {mode: () => currentMode, switchMode: switchMode, addExpressionRow: addExpressionRow, addSliderRow: addSliderRow, nextFreeLetter: nextFreeLetter, removeExpressionRow: removeExpressionRow, expressions: () => expressions, renderGraph: renderGraph, zoomGraph: zoomGraph, resetView: resetView, toggleGrid: toggleGrid, grid: () => gridOn, exportGraph: exportGraph, exportWorkspace: exportWorkspace, importWorkspaceText: importWorkspaceText, newWorkspace: newWorkspace, insertLatex: insertLatex, setLatex: setLatex, latexText: latexText, clearCalc: clearCalc, backCalc: backCalc, appendCalc: appendCalc, solveCalc: solveCalc, calc: () => calcExpr, moveExpression: moveExpression, focusedId: () => focusedExprId, workspaceData: workspaceData, instance: () => instance};
 function moveExpression(id, to) {
   let from_;
-  function find_index_e_2(e) {
-    return e.id === id;
-  }
-  from_ = expressions.findIndex(find_index_e_2);
+  from_ = expressions.findIndex((e) => (e.id === id));
   if (from_ < 0) {
     return false;
   }
@@ -1365,10 +1266,7 @@ function startRowDrag(ev, row) {
   list.classList.add("dragging-list");
   function move(e) {
     let others, before, b, box;
-    function keep_r(r) {
-      return r !== row;
-    }
-    others = Array.from(list.children).filter(keep_r);
+    others = Array.from(list.children).filter((r) => (r !== row));
     before = null;
     for (let r of others) {
       b = r.getBoundingClientRect();
@@ -1394,18 +1292,9 @@ function startRowDrag(ev, row) {
     document.removeEventListener("pointercancel", end);
     row.classList.remove("dragging");
     list.classList.remove("dragging-list");
-    function map_e_3(e) {
-      return [e.id, e];
-    }
-    byId = new Map(expressions.map(map_e_3));
-    function map_r(r) {
-      return byId.get((+r.dataset.id));
-    }
-    next = Array.from(list.children).map(map_r).filter(Boolean);
-    function any_e(e, i) {
-      return e !== expressions[i];
-    }
-    if ((next.length === expressions.length) && next.some(any_e)) {
+    byId = new Map(expressions.map((e) => [e.id, e]));
+    next = Array.from(list.children).map((r) => byId.get((+r.dataset.id))).filter(Boolean);
+    if ((next.length === expressions.length) && next.some((e, i) => (e !== expressions[i]))) {
       expressions = next;
       renderExpressionRows();
       renderGraph();

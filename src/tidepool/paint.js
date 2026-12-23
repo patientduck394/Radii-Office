@@ -11,10 +11,7 @@
     return window.TPIcons.svg(n, (s || 18));
   }
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(s).replace(/[&<>"]/g, replace_c);
+    return String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   }
   function clamp(v, a, b) {
     return Math.max(a, Math.min(b, v));
@@ -59,10 +56,7 @@
       return "";
     }
     if ((!o.smooth) || (p.length < 3)) {
-      function map_q(q) {
-        return (f3(q[0]) + " ") + f3(q[1]);
-      }
-      return ("M" + p.map(map_q).join("L")) + ((o.closed ? "Z" : ""));
+      return ("M" + p.map((q) => ((f3(q[0]) + " ") + f3(q[1]))).join("L")) + ((o.closed ? "Z" : ""));
     }
     n = p.length;
     function at(i) {
@@ -105,10 +99,7 @@
         return "";
       }
       lines = String(o.s).split("\n");
-      function map_l(l, i) {
-        return ((((("<tspan x=\"" + f3(o.x)) + "\" dy=\"") + ((i ? (o.size * 1.15) : 0))) + "\">") + esc((l || " "))) + "</tspan>";
-      }
-      return ((((((((((("<text x=\"" + f3(o.x)) + "\" y=\"") + f3(o.y)) + "\" font-size=\"") + o.size) + "\" font-family=\"") + esc(o.font)) + "\" font-weight=\"700\"") + a) + ">") + lines.map(map_l).join("")) + "</text>";
+      return ((((((((((("<text x=\"" + f3(o.x)) + "\" y=\"") + f3(o.y)) + "\" font-size=\"") + o.size) + "\" font-family=\"") + esc(o.font)) + "\" font-weight=\"700\"") + a) + ">") + lines.map((l, i) => (((((("<tspan x=\"" + f3(o.x)) + "\" dy=\"") + ((i ? (o.size * 1.15) : 0))) + "\">") + esc((l || " "))) + "</tspan>")).join("")) + "</text>";
     }
     return "";
   }
@@ -152,10 +143,7 @@
     let n, i;
     n = base;
     i = 2;
-    function any_c(c) {
-      return c.name === n;
-    }
-    while (t.costumes.some(any_c)) {
+    while (t.costumes.some((c) => (c.name === n))) {
       n = base + ((i++));
     }
     return n;
@@ -223,10 +211,7 @@
     $("#ptname").oninput = oninput_2;
     bindCanvas();
     window.addEventListener("keydown", onKey, true);
-    function fn_2() {
-      return fit();
-    }
-    new ResizeObserver(fn_2).observe($("#ptview"));
+    new ResizeObserver(() => fit()).observe($("#ptview"));
     function on_wheel(e) {
       if (e.ctrlKey) {
         e.preventDefault();
@@ -271,10 +256,7 @@
     c = t.costumes[i];
     kind = c.vec ? "vector" : "raster";
     S = {t: t, c: c, kind: kind, tool: ((kind === "vector") ? P.vtool : P.rtool), undo: [], redo: [], dirty: false, sel: [], doc: null, cx: (PW / 2), cy: (PH / 2), rs: null, poly: null};
-    function any_x(x) {
-      return x[0] === S.tool;
-    }
-    if (!tools(kind).some(any_x)) {
+    if (!tools(kind).some((x) => (x[0] === S.tool))) {
       S.tool = tools(kind)[0][0];
     }
     $("#ptname").value = c.name;
@@ -311,10 +293,7 @@
     setTimeout(fit, 0);
   }
   function tools(kind) {
-    function keep_x(x) {
-      return !((E.target.isStage && (x[0] === "center")));
-    }
-    return (((kind === "vector") ? VT : RT)).filter(keep_x);
+    return (((kind === "vector") ? VT : RT)).filter((x) => (!((E.target.isStage && (x[0] === "center")))));
   }
   function drawAllUi() {
     let k;
@@ -361,10 +340,7 @@
       b.title = d[2];
       b.setAttribute("aria-label", d[2]);
       b.innerHTML = I(d[1], 18);
-      function onclick_5() {
-        return setTool(d[0]);
-      }
-      b.onclick = onclick_5;
+      b.onclick = () => setTool(d[0]);
       box.appendChild(b);
     }
     tools(S.kind).forEach(each_d);
@@ -380,10 +356,7 @@
       P.rtool = t;
     }
     S.poly = null;
-    function each_b(b) {
-      return b.classList.toggle("on", (b.dataset.t === t));
-    }
-    document.querySelectorAll(".pttool[data-t]").forEach(each_b);
+    document.querySelectorAll(".pttool[data-t]").forEach((b) => b.classList.toggle("on", (b.dataset.t === t)));
     $("#ptview").dataset.tool = t;
     if (S.kind === "vector") {
       drawUi();
@@ -433,7 +406,7 @@
       }
     }
     c.addEventListener("change", on_change);
-    function onclick_6() {
+    function onclick_5() {
       P[onKey] = !P[onKey];
       no.classList.toggle("on", (!P[onKey]));
       if (S) {
@@ -441,7 +414,7 @@
       }
       applyStyle();
     }
-    no.onclick = onclick_6;
+    no.onclick = onclick_5;
     w.append(lab, c, no);
     return w;
   }
@@ -522,54 +495,27 @@
     if (v) {
       box.appendChild(opt("copy", "Copy", "Duplicate the selected shapes (Ctrl+D)", vDuplicate));
       box.appendChild(opt("trash", "", "Delete the selected shapes (Delete)", vDelete));
-      function opt_fn() {
-        return vOrder(1);
-      }
-      box.appendChild(opt("arrow-up", "Front", "Bring to front", opt_fn));
-      function opt_fn_2() {
-        return vOrder((-1));
-      }
-      box.appendChild(opt("arrow-down", "Back", "Send to back", opt_fn_2));
-      function opt_fn_3() {
-        return vFlip(true);
-      }
-      box.appendChild(opt("split", "Flip", "Flip left and right", opt_fn_3));
-      function flip_v_fn() {
-        return vFlip(false);
-      }
-      box.appendChild(flipV(flip_v_fn));
+      box.appendChild(opt("arrow-up", "Front", "Bring to front", () => vOrder(1)));
+      box.appendChild(opt("arrow-down", "Back", "Send to back", () => vOrder((-1))));
+      box.appendChild(opt("split", "Flip", "Flip left and right", () => vFlip(true)));
+      box.appendChild(flipV(() => vFlip(false)));
       box.appendChild(opt("spline", "Smooth", "Smooth or sharpen the selected line", vSmooth));
     } else {
-      function opt_fn_4() {
-        return rFlip(true);
-      }
-      box.appendChild(opt("split", "Flip", "Flip left and right", opt_fn_4));
-      function flip_v_fn_2() {
-        return rFlip(false);
-      }
-      box.appendChild(flipV(flip_v_fn_2));
-      function opt_fn_5() {
+      box.appendChild(opt("split", "Flip", "Flip left and right", () => rFlip(true)));
+      box.appendChild(flipV(() => rFlip(false)));
+      function opt_fn() {
         dropSel();
         rSnap();
         S.ctx.clearRect(0, 0, PW, PH);
         rCommit();
       }
-      box.appendChild(opt("trash", "Clear", "Clear the whole picture", opt_fn_5));
+      box.appendChild(opt("trash", "Clear", "Clear the whole picture", opt_fn));
     }
     sep();
     box.appendChild(opt((v ? "image" : "spline"), (v ? "To bitmap" : "To vector"), (v ? "Turn this costume into a bitmap picture" : "Turn this costume into a vector shape"), convert));
     z = document.createElement("span");
     z.className = "zoomrow";
-    function opt_fn_6() {
-      return setZoom((P.zoom / 1.25));
-    }
-    function opt_fn_7() {
-      return setZoom((P.zoom * 1.25));
-    }
-    function opt_fn_8() {
-      return setZoom(1);
-    }
-    z.append(opt("minus", "", "Zoom out", opt_fn_6), Object.assign(document.createElement("b"), {id: "ptzoom", textContent: (Math.round((P.zoom * 100)) + "%")}), opt("plus", "", "Zoom in", opt_fn_7), opt("focus", "", "Fit to window", opt_fn_8));
+    z.append(opt("minus", "", "Zoom out", () => setZoom((P.zoom / 1.25))), Object.assign(document.createElement("b"), {id: "ptzoom", textContent: (Math.round((P.zoom * 100)) + "%")}), opt("plus", "", "Zoom in", () => setZoom((P.zoom * 1.25))), opt("focus", "", "Fit to window", () => setZoom(1)));
     box.appendChild(z);
   }
   function applyStyle() {
@@ -611,10 +557,7 @@
     vSaveSoon();
   }
   function selObjs() {
-    function keep_o(o) {
-      return S.sel.includes(o.id);
-    }
-    return S.doc.objs.filter(keep_o);
+    return S.doc.objs.filter((o) => S.sel.includes(o.id));
   }
   function svgEl() {
     return $("#ptsvg");
@@ -628,10 +571,7 @@
     return [(((((e.clientX - r.left)) / r.width) * 480) - 240), (((((e.clientY - r.top)) / r.height) * 360) - 180)];
   }
   function renderVec() {
-    function map_o(o) {
-      return objSvg(o, true);
-    }
-    $("#ptcontent").innerHTML = S.doc.objs.map(map_o).join("");
+    $("#ptcontent").innerHTML = S.doc.objs.map((o) => objSvg(o, true)).join("");
     drawUi();
   }
   function lbox(o) {
@@ -649,14 +589,8 @@
       }
     }
     if (o.t === "path") {
-      function map_p(p) {
-        return p[0];
-      }
-      function map_p_2(p) {
-        return p[1];
-      }
-      xs = o.pts.map(map_p);
-      ys = o.pts.map(map_p_2);
+      xs = o.pts.map((p) => p[0]);
+      ys = o.pts.map((p) => p[1]);
       return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
     }
     return [0, 0, 1, 1];
@@ -664,22 +598,13 @@
   function corners(o) {
     let b;
     b = lbox(o);
-    function map_p_3(p) {
-      return ap(o.m, p[0], p[1]);
-    }
-    return [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map(map_p_3);
+    return [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map((p) => ap(o.m, p[0], p[1]));
   }
   function aabb(o) {
     let c, xs, ys;
-    function map_p_4(p) {
-      return p[0];
-    }
-    function map_p_5(p) {
-      return p[1];
-    }
     c = corners(o);
-    xs = c.map(map_p_4);
-    ys = c.map(map_p_5);
+    xs = c.map((p) => p[0]);
+    ys = c.map((p) => p[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   }
   function frame() {
@@ -696,7 +621,7 @@
     v0 = 1e9;
     v1 = -1e9;
     function each_o_4(o) {
-      function each_p(p) {
+      function each_p_2(p) {
         let u, v;
         u = (p[0] * ex[0]) + (p[1] * ex[1]);
         v = (p[0] * ey[0]) + (p[1] * ey[1]);
@@ -705,13 +630,10 @@
         v0 = Math.min(v0, v);
         v1 = Math.max(v1, v);
       }
-      return corners(o).forEach(each_p);
+      return corners(o).forEach(each_p_2);
     }
     sel.forEach(each_o_4);
-    function at_2(a, b) {
-      return [((ex[0] * ((u0 + (a * ((u1 - u0)))))) + (ey[0] * ((v0 + (b * ((v1 - v0))))))), ((ex[1] * ((u0 + (a * ((u1 - u0)))))) + (ey[1] * ((v0 + (b * ((v1 - v0)))))))];
-    }
-    return {th: th, ex: ex, ey: ey, u0: u0, v0: v0, w: (u1 - u0), h: (v1 - v0), at: at_2};
+    return {th: th, ex: ex, ey: ey, u0: u0, v0: v0, w: (u1 - u0), h: (v1 - v0), at: (a, b) => [((ex[0] * ((u0 + (a * ((u1 - u0)))))) + (ey[0] * ((v0 + (b * ((v1 - v0))))))), ((ex[1] * ((u0 + (a * ((u1 - u0)))))) + (ey[1] * ((v0 + (b * ((v1 - v0)))))))]};
   }
   function drawUi() {
     let ui, k, r, h, sel, f, top, m;
@@ -728,21 +650,18 @@
         if (o.t !== "path") {
           return;
         }
-        function each_p_2(p, i) {
+        function each_p_3(p, i) {
           let w;
           w = ap(o.m, p[0], p[1]);
           h += ((((((((((("<circle data-node=\"" + o.id) + ":") + i) + "\" cx=\"") + w[0]) + "\" cy=\"") + w[1]) + "\" r=\"") + (r * 1.1)) + "\" fill=\"#fff\" stroke=\"#0891b2\" stroke-width=\"") + (2 * k)) + "\"/>";
         }
-        o.pts.forEach(each_p_2);
+        o.pts.forEach(each_p_3);
       }
       sel.forEach(each_o_5);
     } else if (sel.length && (S.tool === "select")) {
       f = frame();
       const p = [f.at(0, 0), f.at(1, 0), f.at(1, 1), f.at(0, 1)];
-      function map_q_2(q) {
-        return q.join(",");
-      }
-      h += ((((((("<polygon points=\"" + p.map(map_q_2).join(" ")) + "\" fill=\"none\" stroke=\"#0891b2\" stroke-width=\"") + (1.5 * k)) + "\" stroke-dasharray=\"") + (5 * k)) + " ") + (3 * k)) + "\" pointer-events=\"none\"/>";
+      h += ((((((("<polygon points=\"" + p.map((q) => q.join(",")).join(" ")) + "\" fill=\"none\" stroke=\"#0891b2\" stroke-width=\"") + (1.5 * k)) + "\" stroke-dasharray=\"") + (5 * k)) + " ") + (3 * k)) + "\" pointer-events=\"none\"/>";
       function each_q(q) {
         let w;
         w = f.at(q[0], q[1]);
@@ -759,13 +678,7 @@
     }
     if (S.poly) {
       const p = S.poly.pts.concat((S.poly.hover ? [S.poly.hover] : []));
-      function map_q_3(q) {
-        return q.join(",");
-      }
-      function map_q_4(q, i) {
-        return ((((((("<circle cx=\"" + q[0]) + "\" cy=\"") + q[1]) + "\" r=\"") + (((i ? 3 : 5)) * k)) + "\" fill=\"#fff\" stroke=\"#0891b2\" stroke-width=\"") + k) + "\" pointer-events=\"none\"/>";
-      }
-      h += (((((((("<polyline points=\"" + p.map(map_q_3).join(" ")) + "\" fill=\"none\" stroke=\"#0891b2\" stroke-width=\"") + (2 * k)) + "\" stroke-dasharray=\"") + (5 * k)) + " ") + (3 * k)) + "\" pointer-events=\"none\"/>") + S.poly.pts.map(map_q_4).join("");
+      h += (((((((("<polyline points=\"" + p.map((q) => q.join(",")).join(" ")) + "\" fill=\"none\" stroke=\"#0891b2\" stroke-width=\"") + (2 * k)) + "\" stroke-dasharray=\"") + (5 * k)) + " ") + (3 * k)) + "\" pointer-events=\"none\"/>") + S.poly.pts.map((q, i) => (((((((("<circle cx=\"" + q[0]) + "\" cy=\"") + q[1]) + "\" r=\"") + (((i ? 3 : 5)) * k)) + "\" fill=\"#fff\" stroke=\"#0891b2\" stroke-width=\"") + k) + "\" pointer-events=\"none\"/>")).join("");
     }
     if (S.preview) {
       h += S.preview;
@@ -814,10 +727,7 @@
   function hitObj(e) {
     let g;
     g = e.target.closest && e.target.closest("[data-id]");
-    function find_o(o) {
-      return o.id === g.dataset.id;
-    }
-    return g ? S.doc.objs.find(find_o) : null;
+    return g ? S.doc.objs.find((o) => (o.id === g.dataset.id)) : null;
   }
   function bindCanvas() {
     let box, down;
@@ -894,10 +804,7 @@
         const f = frame();
         key = hd.dataset.h;
         vPush();
-        function map_o_2(o) {
-          return [o, o.m.slice()];
-        }
-        orig = selObjs().map(map_o_2);
+        orig = selObjs().map((o) => [o, o.m.slice()]);
         if (key === "rot") {
           const c = f.at(0.5, 0.5);
           return {type: "rot", f: f, c: c, a0: Math.atan2((p[1] - c[1]), (p[0] - c[0])), orig: orig};
@@ -907,10 +814,7 @@
       }
       if (nd) {
         const [id, i] = nd.dataset.node.split(":");
-        function find_x(x) {
-          return x.id === id;
-        }
-        const o = S.doc.objs.find(find_x);
+        const o = S.doc.objs.find((x) => (x.id === id));
         vPush();
         return {type: "node", o: o, i: (+i)};
       }
@@ -929,20 +833,14 @@
       }
       if (o) {
         if (e.shiftKey) {
-          function keep_x_2(x) {
-            return x !== o.id;
-          }
-          S.sel = S.sel.includes(o.id) ? S.sel.filter(keep_x_2) : S.sel.concat(o.id);
+          S.sel = S.sel.includes(o.id) ? S.sel.filter((x) => (x !== o.id)) : S.sel.concat(o.id);
         } else if (!S.sel.includes(o.id)) {
           S.sel = [o.id];
         }
         drawOptsSoon();
         vPush();
         drawUi();
-        function map_x(x) {
-          return [x, x.m.slice()];
-        }
-        return {type: "move", p: p, orig: selObjs().map(map_x), moved: false};
+        return {type: "move", p: p, orig: selObjs().map((x) => [x, x.m.slice()]), moved: false};
       }
       if (!e.shiftKey) {
         S.sel = [];
@@ -1060,16 +958,10 @@
     for (let el of els) {
       const g = el.closest && el.closest("[data-id]");
       if (g) {
-        function find_index_o(o) {
-          return o.id === g.dataset.id;
-        }
-        i = S.doc.objs.findIndex(find_index_o);
+        i = S.doc.objs.findIndex((o) => (o.id === g.dataset.id));
         if (i >= 0) {
           S.doc.objs.splice(i, 1);
-          function keep_x_3(x) {
-            return x !== g.dataset.id;
-          }
-          S.sel = S.sel.filter(keep_x_3);
+          S.sel = S.sel.filter((x) => (x !== g.dataset.id));
           d.n += 1;
           renderVec();
         }
@@ -1160,10 +1052,7 @@
       l = d.pts[(d.pts.length - 1)];
       if (Math.hypot((p[0] - l[0]), (p[1] - l[1])) > (0.8 * k)) {
         d.pts.push(p);
-        function map_q_5(q) {
-          return q.join(" ");
-        }
-        S.preview = ((((("<path d=\"M" + d.pts.map(map_q_5).join("L")) + "\" fill=\"none\" stroke=\"") + P.fill) + "\" stroke-width=\"") + P.sw) + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\" pointer-events=\"none\"/>";
+        S.preview = ((((("<path d=\"M" + d.pts.map((q) => q.join(" ")).join("L")) + "\" fill=\"none\" stroke=\"") + P.fill) + "\" stroke-width=\"") + P.sw) + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\" pointer-events=\"none\"/>";
         drawUi();
       }
     } else if (d.type === "shape") {
@@ -1224,16 +1113,13 @@
       x1 = Math.max(m[0], m[2]);
       y0 = Math.min(m[1], m[3]);
       y1 = Math.max(m[1], m[3]);
-      function keep_o_2(o) {
+      function keep_o(o) {
         let b;
         b = aabb(o);
         return (((b[0] <= x1) && (b[2] >= x0)) && (b[1] <= y1)) && (b[3] >= y0);
       }
-      function map_o_3(o) {
-        return o.id;
-      }
-      hit = S.doc.objs.filter(keep_o_2).map(map_o_3);
-      S.sel = e.shiftKey ? [...new Set(S.sel.concat(hit))] : hit;
+      hit = S.doc.objs.filter(keep_o).map((o) => o.id);
+      S.sel = e.shiftKey ? Array.from(new Set(S.sel.concat(hit))) : hit;
       drawUi();
       drawOptsSoon();
       return;
@@ -1302,10 +1188,7 @@
       const o = selObjs()[0];
       if (nd) {
         const [id, i] = nd.dataset.node.split(":");
-        function find_x_2(x) {
-          return x.id === id;
-        }
-        ob = S.doc.objs.find(find_x_2);
+        ob = S.doc.objs.find((x) => (x.id === id));
         if (ob.pts.length > 2) {
           vPush();
           ob.pts.splice((+i), 1);
@@ -1389,19 +1272,13 @@
       pts = [[o.x, o.y], [(o.x + o.w), o.y], [(o.x + o.w), (o.y + o.h)], [o.x, (o.y + o.h)]];
     } else if (o.t === "ellipse") {
       smooth = true;
-      function from_fn(_, i) {
-        return [(o.cx + (Math.cos(((i * Math.PI) / 4)) * o.rx)), (o.cy + (Math.sin(((i * Math.PI) / 4)) * o.ry))];
-      }
-      pts = Array.from({length: 8}, from_fn);
+      pts = Array.from({length: 8}, (_, i) => [(o.cx + (Math.cos(((i * Math.PI) / 4)) * o.rx)), (o.cy + (Math.sin(((i * Math.PI) / 4)) * o.ry))]);
     } else {
       return;
     }
     vPush();
     keep = {id: o.id, fill: o.fill, stroke: o.stroke, sw: o.sw};
-    function each_k(k) {
-      return delete o[k];
-    }
-    Object.keys(o).forEach(each_k);
+    Object.keys(o).forEach((k) => delete o[k]);
     Object.assign(o, keep, {t: "path", pts: pts, closed: true, smooth: smooth, m: m});
     vDirty();
   }
@@ -1412,7 +1289,7 @@
       return;
     }
     vPush();
-    function map_o_4(o) {
+    function map_o(o) {
       let c;
       c = JSON.parse(JSON.stringify(o));
       c.id = newId();
@@ -1420,7 +1297,7 @@
       S.doc.objs.push(c);
       return c.id;
     }
-    S.sel = sel.map(map_o_4);
+    S.sel = sel.map(map_o);
     vDirty();
   }
   function vDelete() {
@@ -1428,10 +1305,7 @@
       return;
     }
     vPush();
-    function keep_o_3(o) {
-      return !S.sel.includes(o.id);
-    }
-    S.doc.objs = S.doc.objs.filter(keep_o_3);
+    S.doc.objs = S.doc.objs.filter((o) => (!S.sel.includes(o.id)));
     S.sel = [];
     vDirty();
   }
@@ -1442,10 +1316,7 @@
       return;
     }
     vPush();
-    function keep_o_4(o) {
-      return !sel.includes(o);
-    }
-    rest = S.doc.objs.filter(keep_o_4);
+    rest = S.doc.objs.filter((o) => (!sel.includes(o)));
     S.doc.objs = (dir > 0) ? rest.concat(sel) : sel.concat(rest);
     vDirty();
   }
@@ -1480,10 +1351,7 @@
   }
   function vSmooth() {
     let sel, to;
-    function keep_o_5(o) {
-      return o.t === "path";
-    }
-    sel = selObjs().filter(keep_o_5);
+    sel = selObjs().filter((o) => (o.t === "path"));
     if (!sel.length) {
       return E.toast("Pick a line or polygon first!");
     }
@@ -1535,10 +1403,7 @@
     let h;
     let cx;
     let cy;
-    function map_o_5(o) {
-      return objSvg(o, false);
-    }
-    body = S.doc.objs.map(map_o_5).join("");
+    body = S.doc.objs.map((o) => objSvg(o, false)).join("");
     if (t.isStage) {
       vb = [(-240), (-180), 480, 360];
       w = 480;
@@ -1552,10 +1417,7 @@
       cx = 1;
       cy = 1;
     } else {
-      function map_o_6(o) {
-        return ((((o.sw || 0)) * Math.max(1, Math.hypot(o.m[0], o.m[1]))) / 2) + 2;
-      }
-      pad = Math.max(2, ...S.doc.objs.map(map_o_6));
+      pad = Math.max(2, ...S.doc.objs.map((o) => (((((o.sw || 0)) * Math.max(1, Math.hypot(o.m[0], o.m[1]))) / 2) + 2)));
       vb = [(bb.x - pad), (bb.y - pad), (bb.width + (2 * pad)), (bb.height + (2 * pad))];
       w = vb[2];
       h = vb[3];
@@ -1621,10 +1483,7 @@
     if (tl === "pick") {
       const d = ctx.getImageData(Math.round(clamp(p[0], 0, (PW - 1))), Math.round(clamp(p[1], 0, (PH - 1))), 1, 1).data;
       if (d[3]) {
-        function map_x_2(x) {
-          return x.toString(16).padStart(2, "0");
-        }
-        P.fill = "#" + [d[0], d[1], d[2]].map(map_x_2).join("");
+        P.fill = "#" + [d[0], d[1], d[2]].map((x) => x.toString(16).padStart(2, "0")).join("");
         P.fillOn = true;
         drawOpts();
       }
@@ -1650,10 +1509,7 @@
         ctx.fillStyle = P.fill;
         ctx.font = (("700 " + (P.fsize * 2)) + "px ") + P.font;
         ctx.textBaseline = "alphabetic";
-        function each_l(l, i) {
-          return ctx.fillText(l, p[0], (p[1] + ((i * P.fsize) * 2.3)));
-        }
-        s.split("\n").forEach(each_l);
+        s.split("\n").forEach((l, i) => ctx.fillText(l, p[0], (p[1] + ((i * P.fsize) * 2.3))));
         ctx.restore();
         rCommit();
       }
@@ -2041,20 +1897,14 @@
     let body, uri, im, ctx, c, t, b;
     flush();
     if (S.kind === "vector") {
-      function map_o_7(o) {
-        return objSvg(o, false);
-      }
-      body = S.doc.objs.map(map_o_7).join("");
+      body = S.doc.objs.map((o) => objSvg(o, false)).join("");
       uri = toUri(svgDoc([(-240), (-180), 480, 360], PW, PH, body));
       const ox = S.doc.ox;
       const oy = S.doc.oy;
       function fn_res(res, rej) {
         let i;
         i = new Image();
-        function onload_2() {
-          return res(i);
-        }
-        i.onload = onload_2;
+        i.onload = () => res(i);
         i.onerror = rej;
         i.src = uri;
       }
@@ -2128,13 +1978,7 @@
       }
       S.redo.push(JSON.stringify(S.doc));
       S.doc = JSON.parse(S.undo.pop());
-      function keep_id(id) {
-        function any_o(o) {
-          return o.id === id;
-        }
-        return S.doc.objs.some(any_o);
-      }
-      S.sel = S.sel.filter(keep_id);
+      S.sel = S.sel.filter((id) => S.doc.objs.some((o) => (o.id === id)));
       vDirty();
       return;
     }
@@ -2196,10 +2040,7 @@
         vDuplicate();
       } else if ((k === "a") && (S.kind === "vector")) {
         e.preventDefault();
-        function map_o_8(o) {
-          return o.id;
-        }
-        S.sel = S.doc.objs.map(map_o_8);
+        S.sel = S.doc.objs.map((o) => o.id);
         drawUi();
       } else if (((k === "c") && (S.kind === "raster")) && S.rs) {
         rs = S.rs;
@@ -2267,10 +2108,7 @@
       vDirty();
       return;
     }
-    function find_x_3(x) {
-      return x[3] === k;
-    }
-    t = tools(S.kind).find(find_x_3);
+    t = tools(S.kind).find((x) => (x[3] === k));
     if (t && (!e.altKey)) {
       setTool(t[0]);
     }
@@ -2310,7 +2148,7 @@
       d = document.createElement("div");
       d.className = "citem" + (((i === t.cur) ? " on" : ""));
       d.innerHTML = ((((("<b>" + ((i + 1))) + "</b><div class=\"th\"><img alt=\"\" src=\"") + c.src) + "\"></div><span>") + esc(c.name)) + "</span>";
-      function onclick_7() {
+      function onclick_6() {
         if (i !== t.cur) {
           flush();
           open(i);
@@ -2318,10 +2156,10 @@
           E.rt.render();
         }
       }
-      d.onclick = onclick_7;
+      d.onclick = onclick_6;
       function oncontextmenu_2(e) {
         e.preventDefault();
-        function fn_3() {
+        function fn_2() {
           let n;
           flush();
           E.pushUndo();
@@ -2335,7 +2173,7 @@
           E.rt.preload(t).then(then_6);
           E.changed();
         }
-        function fn_4() {
+        function fn_3() {
           if (t.costumes.length < 2) {
             return;
           }
@@ -2348,7 +2186,7 @@
           E.rt.render();
           E.changed();
         }
-        E.ctxMenu(e, [["Duplicate", fn_3], ["Delete", fn_4]]);
+        E.ctxMenu(e, [["Duplicate", fn_2], ["Delete", fn_3]]);
       }
       d.oncontextmenu = oncontextmenu_2;
       box.appendChild(d);
@@ -2362,28 +2200,13 @@
     body = document.createElement("div");
     body.className = "libgrid";
     L = window.TidepoolLib;
-    function map_d(d) {
-      function fn_5() {
-        return L.backdrop(d[0]);
-      }
-      return [d[0], L.svgUri(d[1]), fn_5];
-    }
-    function flat_map_d(d) {
-      function map_cd(cd) {
-        function fn_6() {
-          return L.costumeOf(cd);
-        }
-        return [cd[0], L.costumeOf(cd).src, fn_6];
-      }
-      return d[1].map(map_cd);
-    }
-    items = t.isStage ? L.BACKDROPS.map(map_d) : L.SPRITES.flatMap(flat_map_d);
+    items = t.isStage ? L.BACKDROPS.map((d) => [d[0], L.svgUri(d[1]), () => L.backdrop(d[0])]) : L.SPRITES.flatMap((d) => d[1].map((cd) => [cd[0], L.costumeOf(cd).src, () => L.costumeOf(cd)]));
     function each_it(it) {
       let b;
       b = document.createElement("button");
       b.className = "libitem" + ((t.isStage ? " wide" : ""));
       b.innerHTML = ((("<img alt=\"\" src=\"" + it[1]) + "\"><span>") + esc(it[0])) + "</span>";
-      function onclick_8() {
+      function onclick_7() {
         let c;
         back.remove();
         E.pushUndo();
@@ -2399,7 +2222,7 @@
         E.rt.preload(t).then(then_7);
         E.changed();
       }
-      b.onclick = onclick_8;
+      b.onclick = onclick_7;
       body.appendChild(b);
     }
     items.forEach(each_it);
@@ -2420,32 +2243,23 @@
       row = document.createElement("div");
       row.className = "sditem";
       row.innerHTML = ((((("<button class=\"btn play\" aria-label=\"Play\">" + I("play", 16)) + "</button><input type=\"text\" value=\"") + esc(s.name)) + "\" maxlength=\"30\"><button class=\"btn del\" aria-label=\"Delete\">") + I("trash", 16)) + "</button>";
-      function onclick_9() {
-        function then_b(b) {
-          return E.rt.playBuffer(b, t);
-        }
-        function on_error_2() {
-          return E.toast("That sound could not be played");
-        }
-        return E.rt.soundBuffer(s).then(then_b).catch(on_error_2);
-      }
-      row.querySelector(".play").onclick = onclick_9;
+      row.querySelector(".play").onclick = () => E.rt.soundBuffer(s).then((b) => E.rt.playBuffer(b, t)).catch(() => E.toast("That sound could not be played"));
       function oninput_5(e) {
         s.name = e.target.value || "sound";
         E.changed();
       }
       row.querySelector("input").oninput = oninput_5;
-      function onclick_10() {
+      function onclick_8() {
         E.pushUndo();
         t.sounds.splice(i, 1);
         showSounds(E);
         E.changed();
       }
-      row.querySelector(".del").onclick = onclick_10;
+      row.querySelector(".del").onclick = onclick_8;
       list.appendChild(row);
     }
     t.sounds.forEach(each_s);
-    function onclick_11() {
+    function onclick_9() {
       let body, back;
       body = document.createElement("div");
       body.className = "libgrid";
@@ -2454,21 +2268,21 @@
         b = document.createElement("button");
         b.className = "libitem";
         b.innerHTML = ((("<span class=\"snd\">" + I("volume-2", 22)) + "</span><span>") + d[0]) + "</span>";
-        function onclick_12() {
+        function onclick_10() {
           back.remove();
           E.pushUndo();
           t.sounds.push(window.TidepoolLib.soundOf(d[0]));
           showSounds(E);
           E.changed();
         }
-        b.onclick = onclick_12;
+        b.onclick = onclick_10;
         body.appendChild(b);
       }
       window.TidepoolLib.SOUNDS.forEach(each_d_2);
       back = E.modal("Choose a sound", body, [{label: "Close"}]);
     }
-    $("#sdLib").onclick = onclick_11;
-    function onclick_13() {
+    $("#sdLib").onclick = onclick_9;
+    function onclick_11() {
       let inp;
       inp = document.createElement("input");
       inp.type = "file";
@@ -2484,10 +2298,7 @@
           function fn_r(r) {
             let fr;
             fr = new FileReader();
-            function onload_3() {
-              return r(fr.result);
-            }
-            fr.onload = onload_3;
+            fr.onload = () => r(fr.result);
             fr.readAsDataURL(f);
           }
           src = await new Promise(fn_r);
@@ -2500,7 +2311,7 @@
       inp.onchange = onchange_5;
       inp.click();
     }
-    $("#sdUp").onclick = onclick_13;
+    $("#sdUp").onclick = onclick_11;
     $("#sdRec").onclick = record;
   }
   async function record() {
@@ -2517,34 +2328,25 @@
       record.rec = rec;
       btn.querySelector("span").textContent = "Stop recording";
       btn.classList.add("rec");
-      function ondataavailable_2(e) {
-        return chunks.push(e.data);
-      }
-      rec.ondataavailable = ondataavailable_2;
+      rec.ondataavailable = (e) => chunks.push(e.data);
       function onstop_2() {
         let fr;
-        function each_x(x) {
-          return x.stop();
-        }
-        stream.getTracks().forEach(each_x);
+        stream.getTracks().forEach((x) => x.stop());
         record.rec = null;
         btn.classList.remove("rec");
         fr = new FileReader();
-        function onload_4() {
+        function onload_2() {
           let n;
           E.pushUndo();
           n = 1;
-          function any_s(s) {
-            return s.name === ("recording" + n);
-          }
-          while (E.target.sounds.some(any_s)) {
+          while (E.target.sounds.some((s) => (s.name === ("recording" + n)))) {
             n += 1;
           }
           E.target.sounds.push({name: ("recording" + n), src: fr.result});
           showSounds(E);
           E.changed();
         }
-        fr.onload = onload_4;
+        fr.onload = onload_2;
         fr.readAsDataURL(new Blob(chunks, {type: rec.mimeType}));
       }
       rec.onstop = onstop_2;
@@ -2556,8 +2358,5 @@
       }
     }
   }
-  function state_2() {
-    return S;
-  }
-  window.TidepoolPaint = {show: show, showSounds: showSounds, flush: flush, undo: undo, redo: redo, state: state_2, P: P, convert: convert};
+  window.TidepoolPaint = {show: show, showSounds: showSounds, flush: flush, undo: undo, redo: redo, state: () => S, P: P, convert: convert};
 })();

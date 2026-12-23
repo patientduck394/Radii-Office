@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Keydown Applets! The little working chips of Keydown (~VD~volume~VD~ is a dial you click, ~BC~power~BC~ a battery
 # that drains, ~SR~rate~SR~ stars that light up, clocks, switches, progress bars...).

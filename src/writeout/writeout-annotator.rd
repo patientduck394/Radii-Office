@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Writeout's Annotator! Like a pen tray on your desk: pick a pen and a
 # color, then just select text and it is marked the moment you let go.

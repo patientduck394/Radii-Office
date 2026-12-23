@@ -11,10 +11,7 @@
   }
   AI = (window.AnnotateInk && window.AnnotateInk.strokeSvg) ? window.AnnotateInk : null;
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c];
-    }
-    return String(s).replace(/[&<>"']/g, replace_c);
+    return String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]));
   }
   function uid() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -58,10 +55,7 @@
       let s;
       s = document.createElement("script");
       s.src = src;
-      function onload_2() {
-        return res();
-      }
-      s.onload = onload_2;
+      s.onload = () => res();
       function onerror_2() {
         s.remove();
         rej(Error(src));
@@ -126,21 +120,9 @@
         let r;
         try {
           r = indexedDB.open("peeker", 1);
-          function onupgradeneeded_2() {
-            function each_n(n) {
-              return r.result.createObjectStore(n);
-            }
-            return ["meta", "docs", "blobs"].forEach(each_n);
-          }
-          r.onupgradeneeded = onupgradeneeded_2;
-          function onsuccess_2() {
-            return res(r.result);
-          }
-          r.onsuccess = onsuccess_2;
-          function onerror_3() {
-            return rej(r.error);
-          }
-          r.onerror = onerror_3;
+          r.onupgradeneeded = () => ["meta", "docs", "blobs"].forEach((n) => r.result.createObjectStore(n));
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
         } catch (__e3) {
           {
             const e = __e3;
@@ -154,31 +136,16 @@
   }
   function done(t) {
     function fn_res_3(res, rej) {
-      function oncomplete_2() {
-        return res();
-      }
-      t.oncomplete = oncomplete_2;
-      function onerror_4() {
-        return rej(t.error);
-      }
-      t.onerror = onerror_4;
-      function onabort_2() {
-        return rej(t.error);
-      }
-      t.onabort = onabort_2;
+      t.oncomplete = () => res();
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error);
     }
     return new Promise(fn_res_3);
   }
   function req(r) {
     function fn_res_4(res, rej) {
-      function onsuccess_3() {
-        return res(r.result);
-      }
-      r.onsuccess = onsuccess_3;
-      function onerror_5() {
-        return rej(r.error);
-      }
-      r.onerror = onerror_5;
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
     }
     return new Promise(fn_res_4);
   }
@@ -190,7 +157,7 @@
     } catch (__e4) {
       {
         const e = __e4;
-        return [...mem.meta.values()];
+        return Array.from(mem.meta.values());
       }
     }
   }
@@ -244,10 +211,7 @@
       t = d.transaction(["meta", "docs", "blobs"], "readwrite");
       t.objectStore("meta").delete(doc.id);
       t.objectStore("docs").delete(doc.id);
-      function each_sid(sid) {
-        return t.objectStore("blobs").delete(((doc.id + ":") + sid));
-      }
-      ((doc.sids || [])).forEach(each_sid);
+      ((doc.sids || [])).forEach((sid) => t.objectStore("blobs").delete(((doc.id + ":") + sid)));
       await done(t);
     } catch (__e8) {
       {
@@ -291,10 +255,7 @@
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toastTimer);
-    function later() {
-      return t.classList.remove("show");
-    }
-    toastTimer = setTimeout(later, (ms || 2600));
+    toastTimer = setTimeout(() => t.classList.remove("show"), (ms || 2600));
   }
   async function getPdf(sid) {
     let p;
@@ -315,10 +276,7 @@
         return task.promise;
       }
       p = loadPdfjs().then(then_lib);
-      function on_error() {
-        return pdfDocs.delete(sid);
-      }
-      p.catch(on_error);
+      p.catch(() => pdfDocs.delete(sid));
       pdfDocs.set(sid, p);
     }
     return pdfDocs.get(sid);
@@ -343,10 +301,7 @@
   }
   async function openFiles(files) {
     let list, id, prevBytes, doc;
-    function keep_f(f) {
-      return f && ((/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)));
-    }
-    list = [...files].filter(keep_f);
+    list = [...files].filter((f) => (f && ((/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)))));
     if (!list.length) {
       toast("That is not a PDF!");
       return;
@@ -418,10 +373,7 @@
     for (let sid of doc.sids) {
       b[sid] = await db.get("blobs", ((id + ":") + sid));
     }
-    function any_s(s) {
-      return !b[s];
-    }
-    if (doc.sids.some(any_s)) {
+    if (doc.sids.some((s) => (!b[s]))) {
       toast("Some pages of this document are missing!");
     }
     await showDoc(doc, b);
@@ -429,12 +381,9 @@
   }
   async function showDoc(doc, b) {
     for (let p of pdfDocs.values()) {
-      function then_d(d) {
-        return d.destroy();
+      function on_error() {
       }
-      function on_error_2() {
-      }
-      p.then(then_d).catch(on_error_2);
+      p.then((d) => d.destroy()).catch(on_error);
     }
     pdfDocs.clear();
     textCache.clear();
@@ -458,10 +407,7 @@
   }
   async function deleteDoc(id) {
     let meta, doc;
-    function find_m(m) {
-      return m.id === id;
-    }
-    meta = ((await db.list())).find(find_m);
+    meta = ((await db.list())).find((m) => (m.id === id));
     if ((!meta) || (!confirm((("Delete \"" + meta.name) + "\" from Peeker? (Your original file on disk stays!)")))) {
       return;
     }
@@ -484,28 +430,22 @@
     cur.updated = Date.now();
     clearTimeout(saveTimer);
     doc = cur;
-    function later_2() {
+    function later() {
       db.putDoc(doc).then(renderDocList);
     }
-    saveTimer = setTimeout(later_2, 400);
+    saveTimer = setTimeout(later, 400);
     updateInfo();
   }
   DOC_ICON = "<svg viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4\"/></svg>";
   async function renderDocList() {
     let list, box;
-    function compare_a(a, b) {
-      return b.updated - a.updated;
-    }
-    list = ((await db.list())).sort(compare_a);
+    list = ((await db.list())).sort((a, b) => (b.updated - a.updated));
     box = $("doc-list");
     if (!list.length) {
       box.innerHTML = "<div class=\"doc-empty\">No documents yet! Open a PDF!</div>";
       return;
     }
-    function map_m(m) {
-      return (((((("<div class=\"doc-item" + String(((cur && (cur.id === m.id)) ? " active" : ""))) + "\" data-id=\"") + String(esc(m.id))) + "\">")) + `<button class="doc-pick" title="${esc(m.name)}">${DOC_ICON}<span class="doc-name">${esc(m.name)}</span><span class="doc-count">${m.pages}</span></button>`) + "<button class=\"doc-del\" title=\"Delete from Peeker\">✖</button></div>";
-    }
-    box.innerHTML = list.map(map_m).join("");
+    box.innerHTML = list.map((m) => ((((((("<div class=\"doc-item" + String(((cur && (cur.id === m.id)) ? " active" : ""))) + "\" data-id=\"") + String(esc(m.id))) + "\">")) + `<button class="doc-pick" title="${esc(m.name)}">${DOC_ICON}<span class="doc-name">${esc(m.name)}</span><span class="doc-count">${m.pages}</span></button>`) + "<button class=\"doc-del\" title=\"Delete from Peeker\">✖</button></div>")).join("");
   }
   function updateInfo() {
     let name, n, marks;
@@ -515,10 +455,7 @@
       name.value = cur ? cur.name : "";
     }
     n = cur ? cur.pages.length : 0;
-    function reduce_s(s, p) {
-      return s + p.annots.length;
-    }
-    marks = cur ? cur.pages.reduce(reduce_s, 0) : 0;
+    marks = cur ? cur.pages.reduce((s, p) => (s + p.annots.length), 0) : 0;
     $("doc-info").textContent = cur ? (((((((n + " page") + (((n === 1) ? "" : "s"))) + " · ") + marks) + " mark") + (((marks === 1) ? "" : "s"))) + "!") : "Nothing open yet!";
     $("page-info").textContent = ((("Page " + ((n ? (curPage + 1) : 0))) + " of ") + n) + (((picked.size > 1) ? ((" · " + picked.size) + " picked") : ""));
     function each_b(b) {
@@ -582,10 +519,7 @@
     if ((!cur) || (!cur.pages.length)) {
       return 1;
     }
-    function map_p(p) {
-      return dims(p)[0];
-    }
-    widest = Math.max(...cur.pages.map(map_p));
+    widest = Math.max(...cur.pages.map((p) => dims(p)[0]));
     return Math.max(0.25, Math.min(3, (((viewer.clientWidth - 56)) / widest)));
   }
   function rebuild() {
@@ -609,12 +543,12 @@
       io.disconnect();
     }
     function fn_ents(ents) {
-      function each_e(e) {
+      function each_e_2(e) {
         if (e.isIntersecting) {
           renderPage((+e.target.dataset.i));
         }
       }
-      return ents.forEach(each_e);
+      return ents.forEach(each_e_2);
     }
     io = new IntersectionObserver(fn_ents, {root: viewer, rootMargin: "800px 0px"});
     pagesEl.innerHTML = "";
@@ -806,15 +740,12 @@
       return;
     }
     curPage = Math.max(0, Math.min(i, (cur.pages.length - 1)));
+    Array.from(pagesEl.children).forEach((el, k) => el.classList.toggle("current", (k === curPage)));
     function each_el(el, k) {
-      return el.classList.toggle("current", (k === curPage));
-    }
-    [...pagesEl.children].forEach(each_el);
-    function each_el_2(el, k) {
       el.classList.toggle("current", (k === curPage));
       el.classList.toggle("picked", picked.has(k));
     }
-    [...thumbsEl.children].forEach(each_el_2);
+    Array.from(thumbsEl.children).forEach(each_el);
     if (scroll) {
       scrollToPage(curPage);
     }
@@ -904,10 +835,7 @@
       return;
     }
     e.preventDefault();
-    function each_c(c) {
-      return c.classList.remove("drop-before");
-    }
-    [...thumbsEl.children].forEach(each_c);
+    Array.from(thumbsEl.children).forEach((c) => c.classList.remove("drop-before"));
     t = e.target.closest(".pk-thumb");
     if (t) {
       t.classList.add("drop-before");
@@ -944,23 +872,14 @@
   thumbsEl.addEventListener("drop", on_drop);
   function on_dragend() {
     dragFrom = -1;
-    function each_c_2(c) {
-      return c.classList.remove("drop-before");
-    }
-    [...thumbsEl.children].forEach(each_c_2);
+    Array.from(thumbsEl.children).forEach((c) => c.classList.remove("drop-before"));
   }
   thumbsEl.addEventListener("dragend", on_dragend);
   function rebuildThumbsOnly() {
-    function each_c_3(c) {
-      return c.classList.remove("drop-before");
-    }
-    [...thumbsEl.children].forEach(each_c_3);
+    Array.from(thumbsEl.children).forEach((c) => c.classList.remove("drop-before"));
   }
   function pickedPages() {
-    function compare_a_2(a, b) {
-      return a - b;
-    }
-    return (picked.size > 1) ? [...picked].sort(compare_a_2) : [curPage];
+    return (picked.size > 1) ? Array.from(picked).sort((a, b) => (a - b)) : [curPage];
   }
   function on_click_2(e) {
     let b, act, list, j, copy, p;
@@ -1030,10 +949,7 @@
     }
     tool = t;
     document.body.dataset.tool = t;
-    function each_b_2(b) {
-      return b.classList.toggle("active", (b.dataset.tool === t));
-    }
-    document.querySelectorAll("#tools [data-tool]").forEach(each_b_2);
+    document.querySelectorAll("#tools [data-tool]").forEach((b) => b.classList.toggle("active", (b.dataset.tool === t)));
     if (t !== "select") {
       select(null);
     }
@@ -1065,30 +981,15 @@
     if (kindSel) {
       kindSel.hidden = (k !== "ink") || (!AI);
       if (AI && (!kindSel.options.length)) {
-        function map_n(n) {
-          return `<option value="${n[0]}">${esc(n[1])}</option>`;
-        }
-        function map_pk(pk) {
-          function map_st(st) {
-            return `<option value="${st[0]}">${esc(st[1])}</option>`;
-          }
-          return (`<optgroup label="${esc(pk[1])}">` + pk[2].map(map_st).join("")) + "</optgroup>";
-        }
-        kindSel.innerHTML = (("<option value=\"plain\">Plain pen</option><optgroup label=\"Annotate inks\">" + AI.INKS.map(map_n).join("")) + "</optgroup>") + AI.PACKS.map(map_pk).join("");
+        kindSel.innerHTML = (("<option value=\"plain\">Plain pen</option><optgroup label=\"Annotate inks\">" + AI.INKS.map((n) => `<option value="${n[0]}">${esc(n[1])}</option>`).join("")) + "</optgroup>") + AI.PACKS.map((pk) => ((`<optgroup label="${esc(pk[1])}">` + pk[2].map((st) => `<option value="${st[0]}">${esc(st[1])}</option>`).join("")) + "</optgroup>")).join("");
       }
       kindSel.value = kind;
     }
     if ((kind !== "plain") && AI) {
       ic = ((sa && (sa.t === "ink")) && sa.kind) ? sa.ic : style.ink.ic;
-      function map_c(c) {
-        return (((((((((("<button class=\"swatch" + String(((c[0] === ic) ? " on" : ""))) + "\" data-acolor=\"") + String(c[0])) + "\" style=\"background:linear-gradient(180deg,") + String(c[3])) + ",") + String(c[1])) + ")\" title=\"") + String(c[0])) + "\"></button>");
-      }
-      $("swatches").innerHTML = AI.COLORS.map(map_c).join("");
+      $("swatches").innerHTML = AI.COLORS.map((c) => ((((((((((("<button class=\"swatch" + String(((c[0] === ic) ? " on" : ""))) + "\" data-acolor=\"") + String(c[0])) + "\" style=\"background:linear-gradient(180deg,") + String(c[3])) + ",") + String(c[1])) + ")\" title=\"") + String(c[0])) + "\"></button>"))).join("");
     } else {
-      function map_c_2(c) {
-        return (((((((("<button class=\"swatch" + String(((c === s.color) ? " on" : ""))) + "\" data-color=\"") + String(c)) + "\" style=\"background:") + String(c)) + "\" title=\"") + String(c)) + "\"></button>");
-      }
-      $("swatches").innerHTML = COLORS.map(map_c_2).join("");
+      $("swatches").innerHTML = COLORS.map((c) => ((((((((("<button class=\"swatch" + String(((c === s.color) ? " on" : ""))) + "\" data-color=\"") + String(c)) + "\" style=\"background:") + String(c)) + "\" title=\"") + String(c)) + "\"></button>"))).join("");
     }
     inp = $("size-input");
     inp.disabled = k === "hl";
@@ -1097,13 +998,13 @@
     t = style.text;
     $("font-group").hidden = k !== "text";
     $("font-select").value = t.font;
-    function each_b_3(b) {
+    function each_b_2(b) {
       let on;
       on = !(!t[b.dataset.fmt]);
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", String(on));
     }
-    document.querySelectorAll("#font-group [data-fmt]").forEach(each_b_3);
+    document.querySelectorAll("#font-group [data-fmt]").forEach(each_b_2);
   }
   function setTextStyle(key, value) {
     let a;
@@ -1117,10 +1018,7 @@
     }
     renderStyle();
   }
-  function on_change() {
-    return setTextStyle("font", $("font-select").value);
-  }
-  $("font-select").addEventListener("change", on_change);
+  $("font-select").addEventListener("change", () => setTextStyle("font", $("font-select").value));
   function on_click_3(e) {
     let b;
     b = e.target.closest("[data-fmt]");
@@ -1168,7 +1066,7 @@
     renderStyle();
   }
   $("swatches").addEventListener("click", on_click_5);
-  function on_change_2() {
+  function on_change() {
     let v, a;
     v = $("ink-kind").value;
     style.ink.kind = v;
@@ -1193,8 +1091,8 @@
     }
     renderStyle();
   }
-  $("ink-kind").addEventListener("change", on_change_2);
-  function on_change_3() {
+  $("ink-kind").addEventListener("change", on_change);
+  function on_change_2() {
     let k, v, a;
     k = styleKey();
     v = Math.max(1, Math.min(96, (parseFloat($("size-input").value) || style[k].size)));
@@ -1207,17 +1105,14 @@
       save();
     }
   }
-  $("size-input").addEventListener("change", on_change_3);
+  $("size-input").addEventListener("change", on_change_2);
   function findMark(id) {
     let a;
     if ((!cur) || (!id)) {
       return null;
     }
     for (let i = 0; i < cur.pages.length; i += 1) {
-      function find_x(x) {
-        return x.id === id;
-      }
-      a = cur.pages[i].annots.find(find_x);
+      a = cur.pages[i].annots.find((x) => (x.id === id));
       if (a) {
         return {a: a, i: i};
       }
@@ -1260,10 +1155,7 @@
       return;
     }
     pushUndo();
-    function keep_a(a) {
-      return a.id !== selId;
-    }
-    cur.pages[f.i].annots = cur.pages[f.i].annots.filter(keep_a);
+    cur.pages[f.i].annots = cur.pages[f.i].annots.filter((a) => (a.id !== selId));
     selId = null;
     renderLayer(f.i);
     save();
@@ -1394,10 +1286,7 @@
       o = drag.orig;
       if (drag.kind === "move") {
         if (a.t === "ink") {
-          function map_2([x, y]) {
-            return [(x + dx), (y + dy)];
-          }
-          a.pts = o.pts.map(map_2);
+          a.pts = o.pts.map(([x, y]) => [(x + dx), (y + dy)]);
         } else {
           a.x = o.x + dx;
           a.y = o.y + dy;
@@ -1511,21 +1400,12 @@
         } else {
           undoStack.pop();
         }
-        function keep_x(x) {
-          return x.id !== id;
-        }
-        page.annots = page.annots.filter(keep_x);
+        page.annots = page.annots.filter((x) => (x.id !== id));
         selId = null;
       } else if ((((a.orig !== undefined) && (text === a.orig)) && (a.x === a.ox)) && (a.y === a.oy)) {
         undoStack.pop();
-        function keep_x_2(x) {
-          return (x.id !== id) && (x.id !== a.cover);
-        }
-        page.annots = page.annots.filter(keep_x_2);
-        function keep_k(k) {
-          return k !== a.exKey;
-        }
-        page.ex = ((page.ex || [])).filter(keep_k);
+        page.annots = page.annots.filter((x) => ((x.id !== id) && (x.id !== a.cover)));
+        page.ex = ((page.ex || [])).filter((k) => (k !== a.exKey));
         selId = null;
       } else if (text !== before) {
         if (!a.fresh) {
@@ -1606,10 +1486,7 @@
           runs.push({str: it.str, x: tr[4], base: tr[5], size: size, w: Math.max(0, it.width), font: it.fontName});
         }
         tc.items.forEach(each_it);
-        function compare_a_3(a, b) {
-          return (Math.round(a.base) - Math.round(b.base)) || (a.x - b.x);
-        }
-        runs.sort(compare_a_3);
+        runs.sort((a, b) => ((Math.round(a.base) - Math.round(b.base)) || (a.x - b.x)));
         lines = [];
         ln = null;
         function each_r(r) {
@@ -1655,10 +1532,7 @@
           }
         }
         O = lib.OPS;
-        function keep_v(v) {
-          return v !== undefined;
-        }
-        isImg = new Set([O.paintImageXObject, O.paintInlineImageXObject, O.paintImageMaskXObject, O.paintJpegXObject].filter(keep_v));
+        isImg = new Set([O.paintImageXObject, O.paintInlineImageXObject, O.paintImageMaskXObject, O.paintJpegXObject].filter((v) => (v !== undefined)));
         ctm = [1, 0, 0, 1, 0, 0];
         stack = [];
         n = 0;
@@ -1684,26 +1558,11 @@
             }
           } else if (isImg.has(fn)) {
             const m = lib.Util.transform(vp.transform, ctm);
-            function map_p_2(p) {
-              return [(((m[0] * p[0]) + (m[2] * p[1])) + m[4]), (((m[1] * p[0]) + (m[3] * p[1])) + m[5])];
-            }
-            pts = [[0, 0], [1, 0], [0, 1], [1, 1]].map(map_p_2);
-            function map_p_3(p) {
-              return p[0];
-            }
-            function map_p_4(p) {
-              return p[0];
-            }
-            x0 = Math.min(...pts.map(map_p_3));
-            x1 = Math.max(...pts.map(map_p_4));
-            function map_p_5(p) {
-              return p[1];
-            }
-            function map_p_6(p) {
-              return p[1];
-            }
-            y0 = Math.min(...pts.map(map_p_5));
-            y1 = Math.max(...pts.map(map_p_6));
+            pts = [[0, 0], [1, 0], [0, 1], [1, 1]].map((p) => [(((m[0] * p[0]) + (m[2] * p[1])) + m[4]), (((m[1] * p[0]) + (m[3] * p[1])) + m[5])]);
+            x0 = Math.min(...pts.map((p) => p[0]));
+            x1 = Math.max(...pts.map((p) => p[0]));
+            y0 = Math.min(...pts.map((p) => p[1]));
+            y1 = Math.max(...pts.map((p) => p[1]));
             w = x1 - x0;
             h = y1 - y0;
             if (((w < 6) || (h < 6)) || ((w * h) > ((vp.width * vp.height) * 0.9))) {
@@ -1714,12 +1573,12 @@
         }
         return out;
       }
-      function on_error_3(e) {
+      function on_error_2(e) {
         exCache.delete(key);
         console.warn("Peeker could not read the page for editing:", e);
         return [];
       }
-      exCache.set(key, fn_5().catch(on_error_3));
+      exCache.set(key, fn_5().catch(on_error_2));
     }
     return exCache.get(key);
   }
@@ -1745,13 +1604,7 @@
         return;
       }
       const used = pg.ex || [];
-      function keep_it(it) {
-        return !used.includes(it.key);
-      }
-      function map_it(it) {
-        return (((((((((((((("<div class=\"pk-ex-hit " + String(it.kind)) + "\" data-k=\"") + String(it.key)) + "\" title=\"") + String(((it.kind === "text") ? "Click to edit this text" : "Click to move, resize or delete this picture"))) + "\" style=\"left:") + String(((it.x * zoom) - 1))) + "px;top:") + String(((it.y * zoom) - 1))) + "px;width:") + String(((it.w * zoom) + 2))) + "px;height:") + String(((it.h * zoom) + 2))) + "px\"></div>");
-      }
-      box.innerHTML = items.filter(keep_it).map(map_it).join("");
+      box.innerHTML = items.filter((it) => (!used.includes(it.key))).map((it) => ((((((((((((((("<div class=\"pk-ex-hit " + String(it.kind)) + "\" data-k=\"") + String(it.key)) + "\" title=\"") + String(((it.kind === "text") ? "Click to edit this text" : "Click to move, resize or delete this picture"))) + "\" style=\"left:") + String(((it.x * zoom) - 1))) + "px;top:") + String(((it.y * zoom) - 1))) + "px;width:") + String(((it.w * zoom) + 2))) + "px;height:") + String(((it.h * zoom) + 2))) + "px\"></div>"))).join("");
     }
   }
   function sampleColors(canvas, px, it) {
@@ -1780,13 +1633,7 @@
       edge.push(at(0, y), at((w - 1), y));
     }
     function med(k) {
-      function map_p_7(p) {
-        return p[k];
-      }
-      function compare_a_4(a, b) {
-        return a - b;
-      }
-      return edge.map(map_p_7).sort(compare_a_4)[(edge.length >> 1)];
+      return edge.map((p) => p[k]).sort((a, b) => (a - b))[(edge.length >> 1)];
     }
     bg = [med(0), med(1), med(2)];
     best = null;
@@ -1802,20 +1649,14 @@
       }
     }
     function hx(p) {
-      function map_v(v) {
-        return v.toString(16).padStart(2, "0");
-      }
-      return "#" + p.map(map_v).join("");
+      return "#" + p.map((v) => v.toString(16).padStart(2, "0")).join("");
     }
     return {bg: hx(bg), fg: (((bd > 60) && best) ? hx(best) : "#111111")};
   }
   async function takeExisting(i, key) {
     let pg, it, canvas, px, col, cover, c;
     pg = cur.pages[i];
-    function find_x_2(x) {
-      return x.key === key;
-    }
-    it = ((await existingOf(pg))).find(find_x_2);
+    it = ((await existingOf(pg))).find((x) => (x.key === key));
     if ((!it) || ((pg.ex || [])).includes(key)) {
       return;
     }
@@ -1883,7 +1724,7 @@
     function fn_res_5(res, rej) {
       let im;
       im = new Image();
-      function onload_3() {
+      function onload_2() {
         let max, k, c, jpg;
         max = 1600;
         k = Math.min(1, (max / Math.max(im.naturalWidth, im.naturalHeight)));
@@ -1894,13 +1735,13 @@
         jpg = /^data:image\/jpe?g/i.test(src);
         res({data: c.toDataURL((jpg ? "image/jpeg" : "image/png"), 0.9), w: c.width, h: c.height});
       }
-      im.onload = onload_3;
+      im.onload = onload_2;
       im.onerror = rej;
       im.src = src;
     }
     return new Promise(fn_res_5);
   }
-  async function on_change_4(e) {
+  async function on_change_3(e) {
     let f, url, p;
     f = e.target.files[0];
     e.target.value = "";
@@ -1910,10 +1751,7 @@
     function fn_r(r) {
       let fr;
       fr = new FileReader();
-      function onload_4() {
-        return r(fr.result);
-      }
-      fr.onload = onload_4;
+      fr.onload = () => r(fr.result);
       fr.readAsDataURL(f);
     }
     url = await new Promise(fn_r);
@@ -1927,7 +1765,7 @@
       }
     }
   }
-  $("file-img").addEventListener("change", on_change_4);
+  $("file-img").addEventListener("change", on_change_3);
   pad = $("sign-pad");
   padInk = [];
   function openSign() {
@@ -1955,10 +1793,7 @@
     c.lineJoin = "round";
     for (let s of padInk) {
       c.beginPath();
-      function each_2([x, y], k) {
-        return k ? c.lineTo(x, y) : c.moveTo(x, y);
-      }
-      s.forEach(each_2);
+      s.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y)));
       c.stroke();
     }
   }
@@ -1999,13 +1834,13 @@
     y0 = Infinity;
     x1 = -Infinity;
     y1 = -Infinity;
-    function each_3([x, y]) {
+    function each_2([x, y]) {
       x0 = Math.min(x0, x);
       y0 = Math.min(y0, y);
       x1 = Math.max(x1, x);
       y1 = Math.max(y1, y);
     }
-    padInk.flat().forEach(each_3);
+    padInk.flat().forEach(each_2);
     m = 6;
     w = Math.ceil(((x1 - x0) + (m * 2)));
     h = Math.ceil(((y1 - y0) + (m * 2)));
@@ -2021,10 +1856,7 @@
     g.lineJoin = "round";
     for (let s of padInk) {
       g.beginPath();
-      function each_4([x, y], k) {
-        return k ? g.lineTo(x, y) : g.moveTo(x, y);
-      }
-      s.forEach(each_4);
+      s.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y)));
       g.stroke();
     }
     $("sign-modal").hidden = true;
@@ -2037,11 +1869,11 @@
     $("panel-body").innerHTML = html;
     $("panel").hidden = false;
     if (fitMode) {
-      function later_3() {
+      function later_2() {
         zoom = fitZoom();
         rebuild();
       }
-      setTimeout(later_3, 0);
+      setTimeout(later_2, 0);
     }
   }
   function closePanel() {
@@ -2063,10 +1895,7 @@
     if (!textCache.has(key)) {
       doc = await getPdf(pg.sid);
       tc = await textContentOf((await doc.getPage((pg.index + 1))));
-      function map_it_2(it) {
-        return it.str + ((it.hasEOL ? "\n" : ""));
-      }
-      textCache.set(key, tc.items.map(map_it_2).join("").replace(/\s+/g, " "));
+      textCache.set(key, tc.items.map((it) => (it.str + ((it.hasEOL ? "\n" : "")))).join("").replace(/\s+/g, " "));
     }
     return textCache.get(key);
   }
@@ -2149,13 +1978,7 @@
         return;
       }
     }
-    function map_p_8(p) {
-      return p.sid;
-    }
-    function keep_s(s) {
-      return (s !== "blank") && bytes[s];
-    }
-    used = [...new Set(cur.pages.map(map_p_8).filter(keep_s))];
+    used = Array.from(new Set(cur.pages.map((p) => p.sid).filter((s) => ((s !== "blank") && bytes[s]))));
     html = "";
     for (let sid of used) {
       try {
@@ -2177,10 +2000,7 @@
           } else if (((f instanceof lib.PDFDropdown) || (f instanceof lib.PDFRadioGroup)) || (f instanceof lib.PDFOptionList)) {
             opts = f.getOptions();
             const curV = (vals[name] !== undefined) ? vals[name] : ([].concat((f.getSelected ? f.getSelected() : []))[0] || "");
-            function map_o(o) {
-              return (((("<option" + String(((o === curV) ? " selected" : ""))) + ">") + String(esc(o))) + "</option>");
-            }
-            html += (((((("<label class=\"pk-field\"><span>" + String(esc(name))) + "</span><select class=\"aero-input\" data-sid=\"") + String(k)) + "\"><option value=\"\">(none)</option>") + String(opts.map(map_o).join(""))) + "</select></label>");
+            html += (((((("<label class=\"pk-field\"><span>" + String(esc(name))) + "</span><select class=\"aero-input\" data-sid=\"") + String(k)) + "\"><option value=\"\">(none)</option>") + String(opts.map((o) => ((((("<option" + String(((o === curV) ? " selected" : ""))) + ">") + String(esc(o))) + "</option>"))).join(""))) + "</select></label>");
           } else {
             void kind;
           }
@@ -2218,19 +2038,10 @@
     if (window.htmlToImage) {
       return Promise.resolve(window.htmlToImage);
     }
-    function reduce_p(p, u) {
-      function on_error_4() {
-        return loadScript(u);
-      }
-      return p.catch(on_error_4);
-    }
-    function then_2() {
-      return window.htmlToImage;
-    }
-    function on_error_5() {
+    function on_error_3() {
       throw new EngineError("Peeker could not download html-to-image, which saves Keydown text! Check your internet connection!");
     }
-    return H2I_URLS.reduce(reduce_p, Promise.reject(Error("start"))).then(then_2).catch(on_error_5);
+    return H2I_URLS.reduce((p, u) => p.catch(() => loadScript(u)), Promise.reject(Error("start"))).then(() => window.htmlToImage).catch(on_error_3);
   }
   function densePath(d, step) {
     let out, x, y, re, v, n, t, u;
@@ -2295,10 +2106,7 @@
       c.width = Math.ceil((b.w * S));
       c.height = Math.ceil((b.h * S));
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      function fn_res_6(res) {
-        return c.toBlob(res, "image/png");
-      }
-      blob = await new Promise(fn_res_6);
+      blob = await new Promise((res) => c.toBlob(res, "image/png"));
       return {png: new Uint8Array((await blob.arrayBuffer())), x: b.x, y: b.y, w: b.w, h: b.h};
     } finally {
       URL.revokeObjectURL(url);
@@ -2367,15 +2175,9 @@
         n.style.backgroundImage = layers.join(", ");
       }
       if (cs.boxShadow && (cs.boxShadow !== "none")) {
-        function keep_s_2(s) {
-          return /\binset\b/.test(s);
-        }
-        function keep_s_3(s) {
-          return !/\binset\b/.test(s);
-        }
         sh = splitTop(cs.boxShadow);
-        inset = sh.filter(keep_s_2);
-        outer = sh.filter(keep_s_3);
+        inset = sh.filter((s) => /\binset\b/.test(s));
+        outer = sh.filter((s) => (!/\binset\b/.test(s)));
         if (!outer.length) {
           continue;
         }
@@ -2391,10 +2193,7 @@
   }
   FIREFOX = /Firefox\//.test(navigator.userAgent);
   function toRgba(c) {
-    function replace_2(_, r, g, b, al) {
-      return ((((((("rgba(" + Math.round((r * 255))) + ", ") + Math.round((g * 255))) + ", ") + Math.round((b * 255))) + ", ") + (((al === undefined) ? 1 : ((/%$/.test(al) ? (parseFloat(al) / 100) : al))))) + ")";
-    }
-    return c.replace(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.e-]+%?))?\)/g, replace_2);
+    return c.replace(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.e-]+%?))?\)/g, (_, r, g, b, al) => (((((((("rgba(" + Math.round((r * 255))) + ", ") + Math.round((g * 255))) + ", ") + Math.round((b * 255))) + ", ") + (((al === undefined) ? 1 : ((/%$/.test(al) ? (parseFloat(al) / 100) : al))))) + ")"));
   }
   function gradStops(parts, len) {
     let stops, m, rest, last;
@@ -2412,10 +2211,7 @@
       if (!rest.length) {
         stops.push({c: col, p: null});
       }
-      function each_r_2(r) {
-        return stops.push({c: col, p: pos(r)});
-      }
-      rest.forEach(each_r_2);
+      rest.forEach((r) => stops.push({c: col, p: pos(r)}));
     }
     if (!stops.length) {
       return stops;
@@ -2471,10 +2267,7 @@
       sy = -Math.cos(r);
       L = Math.abs((w * sx)) + Math.abs((h * sy));
       g = x.createLinearGradient(((w / 2) - ((sx * L) / 2)), ((h / 2) - ((sy * L) / 2)), ((w / 2) + ((sx * L) / 2)), ((h / 2) + ((sy * L) / 2)));
-      function each_s(s) {
-        return g.addColorStop(Math.min(1, Math.max(0, s.p)), s.c);
-      }
-      gradStops(parts, L).forEach(each_s);
+      gradStops(parts, L).forEach((s) => g.addColorStop(Math.min(1, Math.max(0, s.p)), s.c));
       x.fillStyle = g;
       x.fillRect(0, 0, w, h);
     } else {
@@ -2488,10 +2281,7 @@
       if ((!/^(rgba?|hsla?|#|transparent)/.test(first)) && /^(circle|ellipse|closest|farthest|at |-?[\d.])/.test(first)) {
         parts = parts.slice(1);
         const [shape, at] = first.split(/\s*\bat\b\s*/);
-        function fn_v(v, len) {
-          return ((v === "left") || (v === "top")) ? 0 : ((((v === "right") || (v === "bottom")) ? len : (((v === "center") ? (len / 2) : ((/%$/.test(v) ? ((parseFloat(v) / 100) * len) : parseFloat(v)))))));
-        }
-        coord = fn_v;
+        coord = (v, len) => (((v === "left") || (v === "top")) ? 0 : ((((v === "right") || (v === "bottom")) ? len : (((v === "center") ? (len / 2) : ((/%$/.test(v) ? ((parseFloat(v) / 100) * len) : parseFloat(v))))))));
         if (at) {
           let [px, py] = at.trim().split(/\s+/);
           if ((px === "top") || (px === "bottom")) {
@@ -2505,10 +2295,7 @@
         if (kw) {
           size = kw[0];
         }
-        function keep_v_2(v) {
-          return /^-?[\d.]/.test(v);
-        }
-        lens = ((shape || "")).split(/\s+/).filter(keep_v_2);
+        lens = ((shape || "")).split(/\s+/).filter((v) => /^-?[\d.]/.test(v));
         if (lens.length) {
           rx = /%$/.test(lens[0]) ? ((parseFloat(lens[0]) / 100) * w) : parseFloat(lens[0]);
           ry = lens[1] ? ((/%$/.test(lens[1]) ? ((parseFloat(lens[1]) / 100) * h) : parseFloat(lens[1]))) : rx;
@@ -2540,10 +2327,7 @@
       x.translate(cx, cy);
       x.scale(1, (ry / rx));
       g = x.createRadialGradient(0, 0, 0, 0, 0, rx);
-      function each_s_2(s) {
-        return g.addColorStop(Math.min(1, Math.max(0, s.p)), s.c);
-      }
-      gradStops(parts, rx).forEach(each_s_2);
+      gradStops(parts, rx).forEach((s) => g.addColorStop(Math.min(1, Math.max(0, s.p)), s.c));
       x.fillStyle = g;
       x.fillRect((-cx), (((-cy) * rx) / ry), w, ((h * rx) / ry));
     }
@@ -2652,10 +2436,7 @@
     try {
       us = document.getElementById("kd-unique-styles");
       for (let k = 0; (us && (!us.sheet)) && (k < 60); k += 1) {
-        function fn_r_2(r) {
-          return setTimeout(r, 50);
-        }
-        await new Promise(fn_r_2);
+        await new Promise((r) => setTimeout(r, 50));
       }
       if (document.fonts && document.fonts.ready) {
         await document.fonts.ready;
@@ -2676,9 +2457,13 @@
     }
   }
   async function buildPdf(indices) {
-    let lib, out, fontCache, font, srcs, images, pg, bl, sx, sy;
+    let lib, PDFDocument, StandardFonts, degrees, BlendMode, LineCapStyle, out, fontCache, font, srcs, images, pg, bl, sx, sy;
     lib = await loadPdfLib();
-    const { PDFDocument, StandardFonts, degrees, BlendMode, LineCapStyle } = lib;
+    PDFDocument = lib.PDFDocument;
+    StandardFonts = lib.StandardFonts;
+    degrees = lib.degrees;
+    BlendMode = lib.BlendMode;
+    LineCapStyle = lib.LineCapStyle;
     out = await PDFDocument.create();
     fontCache = {};
     async function embed(name) {
@@ -2742,7 +2527,7 @@
           }
         }
       }
-      return [...t].map(map_ch).join("");
+      return Array.from(t).map(map_ch).join("");
     }
     for (let i of indices) {
       pg = cur.pages[i];
@@ -2755,14 +2540,8 @@
       }
       page.setRotation(degrees(pg.rot));
       const cb = (pg.sid === "blank") ? {x: 0, y: 0, width: pg.w, height: pg.h} : page.getCropBox();
-      function fn_x(x) {
-        return cb.x + x;
-      }
-      function fn_y(y) {
-        return (cb.y + cb.height) - y;
-      }
-      const X = fn_x;
-      const Y = fn_y;
+      const X = (x) => (cb.x + x);
+      const Y = (y) => ((cb.y + cb.height) - y);
       for (let a of pg.annots) {
         if (a.t === "hl") {
           page.drawRectangle({x: X(a.x), y: Y((a.y + a.h)), width: a.w, height: a.h, color: hex(lib, a.color), opacity: 0.42, blendMode: BlendMode.Multiply});
@@ -2780,10 +2559,7 @@
           const r = ((-((a.rot || 0))) * Math.PI) / 180;
           const c = Math.cos(r);
           const sn = Math.sin(r);
-          function fn_dx(dx, dy) {
-            return {x: X(((a.x + (dx * c)) - (dy * sn))), y: Y(((a.y + (dx * sn)) + (dy * c)))};
-          }
-          const at = fn_dx;
+          const at = (dx, dy) => ({x: X(((a.x + (dx * c)) - (dy * sn))), y: Y(((a.y + (dx * sn)) + (dy * c)))});
           const f = await embed(((FONTS[a.font] || FONTS.sans)).pdf[(((a.bold ? 1 : 0)) + ((a.italic ? 2 : 0)))]);
           const lh = a.size * 1.2;
           const base = a.size * 0.94;
@@ -2848,10 +2624,7 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      function later_4() {
-        return URL.revokeObjectURL(url);
-      }
-      setTimeout(later_4, 5000);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
       toast((("Saved " + a.download) + "!"));
     } catch (__e27) {
       {
@@ -2872,50 +2645,26 @@
     rebuild();
     viewer.scrollTop = anchor * pagesEl.scrollHeight;
   }
-  function onclick_6() {
-    return setZoom((zoom * 1.2));
-  }
-  $("zoom-in").onclick = onclick_6;
-  function onclick_7() {
-    return setZoom((zoom / 1.2));
-  }
-  $("zoom-out").onclick = onclick_7;
-  function onclick_8() {
-    return setZoom(0, true);
-  }
-  $("zoom-fit").onclick = onclick_8;
+  $("zoom-in").onclick = () => setZoom((zoom * 1.2));
+  $("zoom-out").onclick = () => setZoom((zoom / 1.2));
+  $("zoom-fit").onclick = () => setZoom(0, true);
   resizeTimer = null;
   function on_resize() {
     clearTimeout(resizeTimer);
-    function later_5() {
+    function later_3() {
       if (cur && fitMode) {
         setZoom(0, true);
       }
     }
-    resizeTimer = setTimeout(later_5, 200);
+    resizeTimer = setTimeout(later_3, 200);
   }
   window.addEventListener("resize", on_resize);
-  function onclick_9() {
-    return $("file-open").click();
-  }
-  $("open-btn").onclick = onclick_9;
-  function onclick_10() {
-    return $("file-open").click();
-  }
-  $("empty-open").onclick = onclick_10;
+  $("open-btn").onclick = () => $("file-open").click();
+  $("empty-open").onclick = () => $("file-open").click();
   $("blank-btn").onclick = newBlank;
-  function onclick_11() {
-    return $("file-merge").click();
-  }
-  $("merge-btn").onclick = onclick_11;
-  function onclick_12() {
-    function map_3(_, i) {
-      return i;
-    }
-    return download(cur.pages.map(map_3), "-edited");
-  }
-  $("save-btn").onclick = onclick_12;
-  function onclick_13() {
+  $("merge-btn").onclick = () => $("file-merge").click();
+  $("save-btn").onclick = () => download(cur.pages.map((_, i) => i), "-edited");
+  function onclick_6() {
     let list;
     list = pickedPages();
     download(list, ((list.length === 1) ? ("-page" + ((list[0] + 1))) : "-pages"));
@@ -2923,20 +2672,20 @@
       toast("Tip: Ctrl+click thumbnails to extract several pages!");
     }
   }
-  $("extract-btn").onclick = onclick_13;
+  $("extract-btn").onclick = onclick_6;
   $("forms-btn").onclick = openForms;
   $("find-btn").onclick = openFind;
   $("undo-btn").onclick = undo;
   $("redo-btn").onclick = redo;
   $("del-mark-btn").onclick = deleteSelected;
-  function on_change_5(e) {
+  function on_change_4(e) {
     let f;
-    f = [...e.target.files];
+    f = Array.from(e.target.files);
     e.target.value = "";
     openFiles(f);
   }
-  $("file-open").addEventListener("change", on_change_5);
-  function on_change_6(e) {
+  $("file-open").addEventListener("change", on_change_4);
+  function on_change_5(e) {
     let f;
     f = e.target.files[0];
     e.target.value = "";
@@ -2944,7 +2693,7 @@
       mergeFile(f);
     }
   }
-  $("file-merge").addEventListener("change", on_change_6);
+  $("file-merge").addEventListener("change", on_change_5);
   function on_click_6(e) {
     let item;
     item = e.target.closest(".doc-item");
@@ -2968,7 +2717,7 @@
   $("doc-name").addEventListener("input", on_input);
   dragDepth = 0;
   function hasFiles(e) {
-    return e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+    return e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files");
   }
   function on_dragenter(e) {
     if (hasFiles(e)) {
@@ -3095,28 +2844,16 @@
       }
     }
     list = await db.list();
-    function any_m(m) {
-      return m.id === last;
-    }
-    if (last && list.some(any_m)) {
+    if (last && list.some((m) => (m.id === last))) {
       await openDoc(last);
     } else {
       rebuild();
     }
-    function on_error_6(e) {
+    function on_error_4(e) {
       $("empty-msg").textContent = why(e);
     }
-    loadPdfjs().catch(on_error_6);
+    loadPdfjs().catch(on_error_4);
   }
   fn_6();
-  function build_pdf(idx) {
-    function map_4(_, i) {
-      return i;
-    }
-    return buildPdf((idx || cur.pages.map(map_4)));
-  }
-  function state_2() {
-    return {cur: cur, zoom: zoom, tool: tool, selId: selId, curPage: curPage};
-  }
-  window.Peeker = {openFiles: openFiles, newBlank: newBlank, buildPdf: build_pdf, state: state_2, setTool: setTool, undo: undo, redo: redo};
+  window.Peeker = {openFiles: openFiles, newBlank: newBlank, buildPdf: (idx) => buildPdf((idx || cur.pages.map((_, i) => i))), state: () => ({cur: cur, zoom: zoom, tool: tool, selId: selId, curPage: curPage}), setTool: setTool, undo: undo, redo: redo};
 })();

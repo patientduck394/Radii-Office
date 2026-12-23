@@ -159,10 +159,7 @@
     l = Math.hypot(ax, ay) || 1;
     ax = ((ax / l) * ESP) * ESTEP;
     ay = ((ay / l) * ESP) * ESTEP;
-    function map_2(_, i) {
-      return plateOn(S, i);
-    }
-    open = L.gates.map(map_2);
+    open = L.gates.map((_, i) => plateOn(S, i));
     nx = clamp((S.p.x + ax), ER, (W - ER));
     ny = clamp((S.p.y + ay), (ETOP + ER), (EBOT - ER));
     function each_gx(gx, i) {
@@ -190,23 +187,23 @@
     }
   }
   function echo_2(onClose) {
-    function start_2(g) {
+    function start_3(g) {
       g.S = {md: false};
       g.score = 0;
       echoNew(g, 1);
     }
-    function key_2(g, k, down) {
+    function key_3(g, k, down) {
       if (down && (((k === " ") || (k === "Enter")))) {
         echoEnd(g);
       }
     }
-    function down_2(g) {
+    function down_3(g) {
       g.S.md = true;
     }
-    function up_2(g) {
+    function up_3(g) {
       g.S.md = false;
     }
-    function update_2(g, dt) {
+    function update_3(g, dt) {
       let S;
       S = g.S;
       S.acc += dt;
@@ -215,7 +212,7 @@
         echoStep(g);
       }
     }
-    function draw_2(g) {
+    function draw_3(g) {
       let c, S, t, L, wg;
       c = g.c;
       S = g.S;
@@ -249,7 +246,7 @@
         }
         c.stroke();
       }
-      function each_pl(pl, i) {
+      function each_pl_2(pl, i) {
         let on;
         on = S.open && S.open[i];
         c.fillStyle = "rgba(8,80,110,.25)";
@@ -268,8 +265,8 @@
         c.textAlign = "center";
         c.fillText(String((i + 1)), pl.x, (pl.y + 7));
       }
-      L.plates.forEach(each_pl);
-      function each_gx_2(gx, i) {
+      L.plates.forEach(each_pl_2);
+      function each_gx_3(gx, i) {
         let on;
         on = S.open && S.open[i];
         if (on) {
@@ -294,7 +291,7 @@
         c.textAlign = "center";
         c.fillText(("GATE " + ((i + 1))), gx, (ETOP - 10));
       }
-      L.gates.forEach(each_gx_2);
+      L.gates.forEach(each_gx_3);
       for (let k = 0; k < 8; k += 1) {
         c.fillStyle = (k % 2) ? "#fff" : "#f97316";
         c.beginPath();
@@ -307,7 +304,7 @@
       c.beginPath();
       c.arc(L.exit.x, L.exit.y, 14, 0, 7);
       c.fill();
-      function each_gh(gh, i) {
+      function each_gh_2(gh, i) {
         const q = ghostPos(gh, S.f);
         swimmer(c, q[0], q[1], ["#7dd3fc", "#fdba74", "#a7f3d0"][(i % 3)], 0.55);
         c.fillStyle = "#0c2f3f";
@@ -315,7 +312,7 @@
         c.textAlign = "center";
         c.fillText(("echo " + ((i + 1))), q[0], (q[1] - 22));
       }
-      S.ghosts.forEach(each_gh);
+      S.ghosts.forEach(each_gh_2);
       swimmer(c, S.p.x, S.p.y, "#0891b2");
       c.fillStyle = "#f97316";
       c.beginPath();
@@ -339,7 +336,7 @@
       c.font = "600 14px Inter, system-ui, sans-serif";
       c.fillText("Space ends this run and turns it into an echo that repeats it", (W / 2), 526);
     }
-    return window.GameKit.run({title: ["Echo", "Swimmers"], sub: "Your last runs come back as echoes. Team up with yourself!", bestKey: "vida_echo_best", unit: " levels", onClose: onClose, help: ["Swim with the arrow keys or WASD  ·  stand on a plate to open its gate  ·  reach the ring", "Press Space to end a run: it replays as an echo, so an echo can hold a plate while you swim through"], start: start_2, key: key_2, down: down_2, up: up_2, update: update_2, draw: draw_2});
+    return window.GameKit.run({title: ["Echo", "Swimmers"], sub: "Your last runs come back as echoes. Team up with yourself!", bestKey: "vida_echo_best", unit: " levels", onClose: onClose, help: ["Swim with the arrow keys or WASD  ·  stand on a plate to open its gate  ·  reach the ring", "Press Space to end a run: it replays as an echo, so an echo can hold a plate while you swim through"], start: start_3, key: key_3, down: down_3, up: up_3, update: update_3, draw: draw_3});
   }
   window.GameKit.echo = echo_2;
   TUNES = [{kind: "power", sl: [["p", "Strength", 1, 6, 0.25], ["mode", "Mode (0 in, 1 out, 2 both)", 0, 2, 1]]}, {kind: "spring", sl: [["damp", "Damping", 0.1, 1, 0.05], ["freq", "Bounces", 1, 8, 0.5]]}, {kind: "wave", sl: [["amp", "Wave height", (-0.6), 0.6, 0.05], ["cyc", "Waves", 1, 5, 1]]}, {kind: "wave", sl: [["amp", "Wave height", (-0.6), 0.6, 0.05], ["cyc", "Waves", 1, 5, 1], ["round", "Roundness", 0, 1, 0.1]]}, {kind: "wave", sl: [["amp", "Wave height", (-0.6), 0.6, 0.05], ["cyc", "Waves", 1, 5, 1], ["round", "Roundness", 0, 1, 0.1], ["skew", "Skew", (-1), 1, 0.1]]}];
@@ -366,10 +363,7 @@
     let T, p;
     T = window.Vida.EASE_TYPES[kind];
     p = tuneParams(kind, vals);
-    function fn_u(u) {
-      return T.fn(u, p);
-    }
-    return fn_u;
+    return (u) => T.fn(u, p);
   }
   function tuneRound(g, n) {
     let S, d;
@@ -431,12 +425,12 @@
     c.setLineDash([]);
   }
   function tune_2(onClose) {
-    function start_3(g) {
+    function start_5(g) {
       g.S = {};
       g.score = 0;
       tuneRound(g, 0);
     }
-    function key_3(g, k, down) {
+    function key_5(g, k, down) {
       let S;
       S = g.S;
       if (!down) {
@@ -449,7 +443,7 @@
         S.hint = true;
       }
     }
-    function down_3(g, p) {
+    function down_5(g, p) {
       let S;
       S = g.S;
       if (S.phase !== "play") {
@@ -468,17 +462,17 @@
         tuneLock(g);
       }
     }
-    function move_2(g, p) {
+    function move_3(g, p) {
       let S;
       S = g.S;
       if (S.drag >= 0) {
         tuneDrag(S, S.drag, p.x);
       }
     }
-    function up_3(g) {
+    function up_5(g) {
       g.S.drag = -1;
     }
-    function update_3(g, dt) {
+    function update_5(g, dt) {
       let S;
       S = g.S;
       S.peek = Math.max(0, (S.peek - dt));
@@ -493,7 +487,7 @@
         }
       }
     }
-    function draw_3(g) {
+    function draw_5(g) {
       let c, S, t, ft, fm, cyc, u, TX0, TX1;
       c = g.c;
       S = g.S;
@@ -517,7 +511,7 @@
       u = clamp((((cyc - 0.5)) / 2), 0, 1);
       TX0 = 90;
       TX1 = 470;
-      function each([lab, y, col, v]) {
+      function each_3([lab, y, col, v]) {
         let x;
         c.fillStyle = "rgba(15,23,42,.07)";
         g.rr((TX0 - 30), (y - 20), ((TX1 - TX0) + 60), 40, 20);
@@ -536,17 +530,17 @@
         c.ellipse((x - 5), (y - 6), 6, 3.5, (-0.5), 0, 7);
         c.fill();
       }
-      [["TARGET", 180, "#f97316", ft(u)], ["YOURS", 270, "#0891b2", fm(u)]].forEach(each);
+      [["TARGET", 180, "#f97316", ft(u)], ["YOURS", 270, "#0891b2", fm(u)]].forEach(each_3);
       c.strokeStyle = "rgba(100,116,139,.35)";
       c.lineWidth = 2;
       c.setLineDash([5, 6]);
-      function each_x(x) {
+      function each_x_2(x) {
         c.beginPath();
         c.moveTo(x, 150);
         c.lineTo(x, 300);
         c.stroke();
       }
-      [TX0, TX1].forEach(each_x);
+      [TX0, TX1].forEach(each_x_2);
       c.setLineDash([]);
       c.fillStyle = "#fff";
       g.rr(60, 330, 420, 180, 18);
@@ -570,7 +564,7 @@
       c.font = "600 12px Inter, system-ui, sans-serif";
       c.textAlign = "left";
       c.fillText("your curve", 76, 346);
-      function each_2([k, lab, lo, hi, st], i) {
+      function each_4([k, lab, lo, hi, st], i) {
         let y, v, f;
         y = SLY(i);
         v = S.mine[k];
@@ -596,7 +590,7 @@
         c.fill();
         c.stroke();
       }
-      S.d.sl.forEach(each_2);
+      S.d.sl.forEach(each_4);
       if (S.phase === "play") {
         c.fillStyle = "#f97316";
         g.rr((SLX0 + 40), 432, 250, 52, 26);
@@ -614,7 +608,7 @@
       stat(g, "ROUND", (((S.n + 1) + " / ") + TUNES.length), 110, 36);
       stat(g, "POINTS", (g.score || 0), (W - 24), 36, true);
     }
-    return window.GameKit.run({title: ["Tween", "Tuner"], sub: "Make your ball move exactly like the orange one!", bestKey: "vida_tune_best", unit: " points", onClose: onClose, help: ["Drag the sliders until your ball (blue) copies the orange ball, then press Space to lock in", "These are the same curves Vida uses to animate  ·  press H to peek at the answer (-20 points)"], start: start_3, key: key_3, down: down_3, move: move_2, up: up_3, update: update_3, draw: draw_3});
+    return window.GameKit.run({title: ["Tween", "Tuner"], sub: "Make your ball move exactly like the orange one!", bestKey: "vida_tune_best", unit: " points", onClose: onClose, help: ["Drag the sliders until your ball (blue) copies the orange ball, then press Space to lock in", "These are the same curves Vida uses to animate  ·  press H to peek at the answer (-20 points)"], start: start_5, key: key_5, down: down_5, move: move_3, up: up_5, update: update_5, draw: draw_5});
   }
   window.GameKit.tune = tune_2;
   function tuneDrag(S, i, x) {
@@ -636,24 +630,21 @@
       let x;
       let y;
       tries = 0;
-      function any_k(k) {
-        return Math.hypot((k.x - x), (k.y - y)) < (k.r + 30);
-      }
       do {
         x = rnd(60, 520);
         y = rnd(70, 470);
         tries += 1;
-      } while ((tries < 30) && rocks.some(any_k));
+      } while ((tries < 30) && rocks.some((k) => (Math.hypot((k.x - x), (k.y - y)) < (k.r + 30))));
       ducks.push({x: x, y: y, vx: 0, vy: 0});
     }
     return {ducks: ducks, rocks: rocks, clicks: ((nd * 3) + 3), rip: [], done: 0};
   }
   function ripple_2(onClose) {
-    function start_4(g) {
+    function start_7(g) {
       g.S = {n: 1, L: ripLevel(1), win: 0};
       g.score = 0;
     }
-    function down_4(g, p) {
+    function down_7(g, p) {
       let S, L;
       S = g.S;
       L = S.L;
@@ -664,14 +655,14 @@
       L.rip.push({x: p.x, y: p.y, r: 8, hit: new Set()});
       g.tone(260, 0.2, "sine", 0.06);
     }
-    function update_4(g, dt) {
+    function update_7(g, dt) {
       let S, L, inside;
       S = g.S;
       L = S.L;
       for (let i = L.rip.length - 1; i >= 0; i -= 1) {
         const r = L.rip[i];
         r.r += RSPEED * dt;
-        function each_d(d, j) {
+        function each_d_4(d, j) {
           let dist, k, nx, ny;
           dist = Math.hypot((d.x - r.x), (d.y - r.y));
           if ((!r.hit.has(j)) && (Math.abs((dist - r.r)) < 16)) {
@@ -683,13 +674,13 @@
             d.vy += ny * k;
           }
         }
-        L.ducks.forEach(each_d);
+        L.ducks.forEach(each_d_4);
         if (r.r > RMAX) {
           L.rip.splice(i, 1);
         }
       }
       inside = 0;
-      function each_d_2(d) {
+      function each_d_5(d) {
         let calm, fr;
         d.x += d.vx * dt;
         d.y += d.vy * dt;
@@ -713,7 +704,7 @@
           d.y = H - 22;
           d.vy = (-Math.abs(d.vy)) * 0.6;
         }
-        function each_k_2(k) {
+        function each_k_4(k) {
           let dx, dy, dd, m, nx, ny, vn;
           dx = d.x - k.x;
           dy = d.y - k.y;
@@ -731,12 +722,12 @@
             }
           }
         }
-        L.rocks.forEach(each_k_2);
+        L.rocks.forEach(each_k_4);
         if (Math.hypot((d.x - RGOAL.x), (d.y - RGOAL.y)) < (RGOAL.r - 10)) {
           inside += 1;
         }
       }
-      L.ducks.forEach(each_d_2);
+      L.ducks.forEach(each_d_5);
       L.done = inside;
       if (S.win > 0) {
         S.win -= dt;
@@ -746,20 +737,17 @@
         }
         return;
       }
-      function all_d(d) {
-        return Math.hypot(d.vx, d.vy) < 8;
-      }
       if (inside === L.ducks.length) {
         g.score = S.n;
         S.win = 1.4;
         g.say("Everyone is safe!", 1.3);
         g.tone(880, 0.3, "sine", 0.08);
         g.burst(RGOAL.x, RGOAL.y, 30, ["#22d3ee", "#f97316", "#fff"], 340);
-      } else if (((L.clicks <= 0) && (L.rip.length === 0)) && L.ducks.every(all_d)) {
+      } else if (((L.clicks <= 0) && (L.rip.length === 0)) && L.ducks.every((d) => (Math.hypot(d.vx, d.vy) < 8))) {
         g.over(((("Out of ripples on level " + S.n) + ". Levels cleared: ") + g.score));
       }
     }
-    function draw_4(g) {
+    function draw_7(g) {
       let c, S, t, L, wg, y;
       c = g.c;
       S = g.S;
@@ -804,7 +792,7 @@
       c.font = g.font(700, 14);
       c.textAlign = "center";
       c.fillText("CALM WATER", RGOAL.x, (RGOAL.y + 5));
-      function each_k_3(k) {
+      function each_k_5(k) {
         c.fillStyle = "rgba(8,80,110,.25)";
         c.beginPath();
         c.arc((k.x + 4), (k.y + 6), k.r, 0, 7);
@@ -818,8 +806,8 @@
         c.arc((k.x - (k.r * 0.25)), (k.y - (k.r * 0.25)), (k.r * 0.4), 0, 7);
         c.fill();
       }
-      L.rocks.forEach(each_k_3);
-      function each_r(r) {
+      L.rocks.forEach(each_k_5);
+      function each_r_2(r) {
         let a;
         a = clamp((1 - (r.r / RMAX)), 0, 1);
         c.strokeStyle = ("rgba(255,255,255," + ((0.25 + (a * 0.6)))) + ")";
@@ -833,8 +821,8 @@
         c.arc(r.x, r.y, (r.r - 8), 0, 7);
         c.stroke();
       }
-      L.rip.forEach(each_r);
-      function each_d_3(d) {
+      L.rip.forEach(each_r_2);
+      function each_d_6(d) {
         c.fillStyle = "rgba(8,80,110,.22)";
         c.beginPath();
         c.ellipse((d.x + 3), (d.y + 7), 17, 13, 0, 0, 7);
@@ -858,7 +846,7 @@
         c.arc((d.x + 4), (d.y - 11), 2, 0, 7);
         c.fill();
       }
-      L.ducks.forEach(each_d_3);
+      L.ducks.forEach(each_d_6);
       stat(g, "LEVEL", S.n, 110, 36);
       c.textAlign = "center";
       c.fillStyle = "#0c2f3f";
@@ -872,7 +860,7 @@
       c.font = g.font(700, 30);
       c.fillText(String(L.clicks), (W - 24), 68);
     }
-    return window.GameKit.run({title: ["Duck", "Ripples"], sub: "Make waves to herd every duckling into the safe ring!", bestKey: "vida_ripple_best", unit: " levels", onClose: onClose, help: ["Click on the water to send out a ripple  ·  the wave pushes ducklings away from where you clicked", "Click on the far side of a duckling to nudge it toward the ring  ·  the ring is calm water, ducklings stop there"], start: start_4, down: down_4, update: update_4, draw: draw_4});
+    return window.GameKit.run({title: ["Duck", "Ripples"], sub: "Make waves to herd every duckling into the safe ring!", bestKey: "vida_ripple_best", unit: " levels", onClose: onClose, help: ["Click on the water to send out a ripple  ·  the wave pushes ducklings away from where you clicked", "Click on the far side of a duckling to nudge it toward the ring  ·  the ring is calm water, ducklings stop there"], start: start_7, down: down_7, update: update_7, draw: draw_7});
   }
   window.GameKit.ripple = ripple_2;
   WATER = 480;
@@ -917,12 +905,12 @@
     g.tone(520, 0.08, "triangle", 0.05);
   }
   function swing_2(onClose) {
-    function start_5(g) {
+    function start_9(g) {
       g.S = {hk: [{x: 260, y: 120}, {x: 440, y: 150}], p: {x: 160, y: 320, vx: 130, vy: 0}, rope: null, cam: 0, best: 0};
       hooks(g.S);
       attach(g);
     }
-    function key_4(g, k, down) {
+    function key_7(g, k, down) {
       if (k === " ") {
         if (down) {
           attach(g);
@@ -931,13 +919,13 @@
         }
       }
     }
-    function down_5(g) {
+    function down_9(g) {
       attach(g);
     }
-    function up_4(g) {
+    function up_7(g) {
       g.S.rope = null;
     }
-    function update_5(g, dt) {
+    function update_9(g, dt) {
       let S, p, h, a, dx, dy, d, nx, ny, vn;
       S = g.S;
       p = S.p;
@@ -983,7 +971,7 @@
       S.cam += (((p.x - 300) - S.cam)) * Math.min(1, (dt * 6));
       hooks(S);
     }
-    function draw_5(g) {
+    function draw_9(g) {
       let c, S, t, cam, p, sky, wg, tgt, px, from_, hx;
       c = g.c;
       S = g.S;
@@ -1024,7 +1012,7 @@
         c.stroke();
       }
       tgt = (!S.rope) ? nearest(S) : null;
-      function each_h_2(h) {
+      function each_h_3(h) {
         const x = h.x - cam;
         if ((x < (-40)) || (x > (W + 40))) {
           return;
@@ -1045,7 +1033,7 @@
         c.fillStyle = "#0891b2";
         c.fillRect((x - 3), 0, 6, (h.y - 14));
       }
-      S.hk.forEach(each_h_2);
+      S.hk.forEach(each_h_3);
       px = p.x - cam;
       from_ = S.rope ? S.rope.h : tgt;
       if (from_) {
@@ -1081,7 +1069,7 @@
       c.font = "600 14px Inter, system-ui, sans-serif";
       c.fillText((S.rope ? "Let go to fly!" : "Hold to grab the hook"), (W - 24), 36);
     }
-    return window.GameKit.run({title: ["Noodle", "Swing"], sub: "Swing on your pool noodle from hook to hook, and never touch the water!", bestKey: "vida_swing_best", unit: " metres", onClose: onClose, help: ["Hold the mouse button (or Space) to grab the nearest hook  ·  let go to fly", "Let go at the bottom of the swing to fly far  ·  the hooks get farther apart the longer you swim"], start: start_5, key: key_4, down: down_5, up: up_4, update: update_5, draw: draw_5});
+    return window.GameKit.run({title: ["Noodle", "Swing"], sub: "Swing on your pool noodle from hook to hook, and never touch the water!", bestKey: "vida_swing_best", unit: " metres", onClose: onClose, help: ["Hold the mouse button (or Space) to grab the nearest hook  ·  let go to fly", "Let go at the bottom of the swing to fly far  ·  the hooks get farther apart the longer you swim"], start: start_9, key: key_7, down: down_9, up: up_7, update: update_9, draw: draw_9});
   }
   window.GameKit.swing = swing_2;
 })();

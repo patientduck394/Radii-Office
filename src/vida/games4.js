@@ -79,10 +79,7 @@
     if (S.cd > 0) {
       return;
     }
-    function find_q(q) {
-      return (((!q.hit) && (!q.miss)) && (q.lane === lane)) && (Math.abs((q.t - S.T)) < 0.15);
-    }
-    n = S.notes.find(find_q);
+    n = S.notes.find((q) => ((((!q.hit) && (!q.miss)) && (q.lane === lane)) && (Math.abs((q.t - S.T)) < 0.15)));
     S.flash[lane] = 0.18;
     if (!n) {
       return;
@@ -97,56 +94,50 @@
     g.burst(((BX0 + (lane * BLW)) + (BLW / 2)), HITY, ((n.hit === 2) ? 14 : 7), ((lane % 2) ? ["#f97316", "#fff"] : ["#22d3ee", "#fff"]), 220);
   }
   function beats_2(onClose) {
-    function start_2(g) {
+    function start_3(g) {
       let m;
       m = beatMap();
       g.S = {notes: m.notes, spb: m.spb, T: (-2), cd: 2, combo: 0, best: 0, flash: [0, 0, 0, 0], j: ["", 0], lastBeat: (-1)};
     }
-    function key_2(g, k, down) {
+    function key_3(g, k, down) {
       if (down && (KEYSB[k] != null)) {
         beatHit(g, KEYSB[k]);
       }
     }
-    function down_2(g, p) {
+    function down_3(g, p) {
       let l;
       l = Math.floor((((p.x - BX0)) / BLW));
       if ((l >= 0) && (l < 4)) {
         beatHit(g, l);
       }
     }
-    function update_2(g, dt) {
+    function update_3(g, dt) {
       let S, bt, last, hits;
       S = g.S;
       S.T += dt;
       S.cd = Math.max(0, (S.cd - dt));
-      function map_f(f) {
-        return Math.max(0, (f - dt));
-      }
-      S.flash = S.flash.map(map_f);
+      S.flash = S.flash.map((f) => Math.max(0, (f - dt)));
       S.j[1] = Math.max(0, (S.j[1] - dt));
       bt = Math.floor((((S.T - 2.2)) / S.spb));
       if ((S.T > 2.2) && (bt !== S.lastBeat)) {
         S.lastBeat = bt;
         g.tone((((bt % 4) === 0) ? 180 : 140), 0.05, "sine", 0.03);
       }
-      function each_n(n) {
+      function each_n_3(n) {
         if (((!n.hit) && (!n.miss)) && ((S.T - n.t) > 0.15)) {
           n.miss = true;
           S.combo = 0;
           S.j = ["Miss", 0.5];
         }
       }
-      S.notes.forEach(each_n);
+      S.notes.forEach(each_n_3);
       last = S.notes[(S.notes.length - 1)];
       if (S.T > (last.t + 1.2)) {
-        function keep_n(n) {
-          return n.hit;
-        }
-        hits = S.notes.filter(keep_n).length;
+        hits = S.notes.filter((n) => n.hit).length;
         g.over((((((Math.round(((hits / S.notes.length) * 100)) + "% of the drops hit, best combo ") + S.best) + "  ·  ") + g.score) + " points"));
       }
     }
-    function draw_2(g) {
+    function draw_3(g) {
       let c, S, gr, sp;
       c = g.c;
       S = g.S;
@@ -191,7 +182,7 @@
         c.fillText("DFJK"[l], x, (HITY + 70));
       }
       sp = ((HITY + 40)) / FALL;
-      function each_n_2(n) {
+      function each_n_4(n) {
         let y, col;
         if (n.hit) {
           return;
@@ -215,7 +206,7 @@
         c.fill();
         c.globalAlpha = 1;
       }
-      S.notes.forEach(each_n_2);
+      S.notes.forEach(each_n_4);
       stat(g, "POINTS", (g.score || 0), 110, 36);
       c.textAlign = "right";
       c.fillStyle = "#f97316";
@@ -242,7 +233,7 @@
         c.fillText(String(Math.ceil(S.cd)), (W / 2), 300);
       }
     }
-    return window.GameKit.run({title: ["Splash", "Beats"], sub: "Hit each drop as it lands on the line, in time with the beat!", bestKey: "vida_beats_best", unit: " points", onClose: onClose, help: ["Press D F J K (or the arrow keys) when a drop reaches the line  ·  or click the lane", "Perfect timing is worth the most  ·  keep the combo going for bonus points"], start: start_2, key: key_2, down: down_2, update: update_2, draw: draw_2});
+    return window.GameKit.run({title: ["Splash", "Beats"], sub: "Hit each drop as it lands on the line, in time with the beat!", bestKey: "vida_beats_best", unit: " points", onClose: onClose, help: ["Press D F J K (or the arrow keys) when a drop reaches the line  ·  or click the lane", "Perfect timing is worth the most  ·  keep the combo going for bonus points"], start: start_3, key: key_3, down: down_3, update: update_3, draw: draw_3});
   }
   window.GameKit.beats = beats_2;
 })();

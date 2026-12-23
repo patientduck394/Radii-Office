@@ -356,8 +356,11 @@
     c.fillRect(124, 356, 6, 120);
   }
   function pool() {
-    let wg, px, py;
-    const { x, y, w, h } = POOL;
+    let x, y, w, h, wg, px, py;
+    x = POOL.x;
+    y = POOL.y;
+    w = POOL.w;
+    h = POOL.h;
     c.fillStyle = "rgba(15,23,42,.12)";
     rr((x - 4), (y + 8), (w + 8), (h + 6), 26);
     c.fill();

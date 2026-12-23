@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Palette: shapes, fills and the canvas renderer. The page on screen (DOM) and the picture you download (canvas) are drawn from the same data and the same shape paths.
 PL = (window.PL := window.PL or {})
 # ---------- shapes: each makes an SVG path string in pixels for a box of w x h ----------

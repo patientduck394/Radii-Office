@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Bitbook's Programs skill! Skills > Programs drops a BitLang program
 # chip into the note: ✎ edits the code, and clicking the chip plays it over

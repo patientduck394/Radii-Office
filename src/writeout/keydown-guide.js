@@ -8,10 +8,7 @@
   text = null;
   back = null;
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(s).replace(/[&<>"]/g, replace_c);
+    return String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   }
   function strip(src) {
     return String(src).replace(/\r/g, "").replace(/^---\n[\s\S]*?\n---\n/, "");
@@ -29,9 +26,6 @@
       }
       return fetch(u, {cache: "no-cache"}).then(then_r);
     }
-    function on_error() {
-      return grab(ABS);
-    }
     function then_t(t) {
       text = strip(t);
       try {
@@ -43,7 +37,7 @@
       }
       return text;
     }
-    function on_error_2(err) {
+    function on_error(err) {
       let kept;
       kept = null;
       try {
@@ -59,7 +53,7 @@
       }
       throw err;
     }
-    return grab(REL).catch(on_error).then(then_t).catch(on_error_2);
+    return grab(REL).catch(() => grab(ABS)).then(then_t).catch(on_error);
   }
   CSS = (((((((((((".kg-back{position:fixed;inset:0;z-index:2147482000;background:rgba(15,23,42,.5);display:grid;place-items:center;padding:14px;backdrop-filter:blur(3px);font-family:system-ui,-apple-system,\"Segoe UI\",sans-serif}" + ".kg-dlg{color-scheme:light;width:min(1100px,100%);height:min(86vh,860px);display:flex;flex-direction:column;background:var(--kg-bg,#fff);color:var(--kg-ink,#10243a);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.4);overflow:hidden}") + ".kg-head{display:flex;align-items:center;gap:12px;padding:10px 14px;color:#fff;background:linear-gradient(180deg,var(--kg-a1,#38bdf8),var(--kg-a2,#0284c7));font-weight:800;font-size:15px}") + ".kg-head b{white-space:nowrap}.kg-head input{flex:1;min-width:0;border:0;border-radius:999px;padding:7px 14px;font:14px system-ui,sans-serif;color:#10243a;background:rgba(255,255,255,.95)}") + ".kg-x{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:6px;width:28px;height:28px;font-size:15px;cursor:pointer}") + ".kg-main{flex:1;display:flex;min-height:0}.kg-toc{flex:0 0 220px;overflow:auto;padding:10px 6px;border-right:1px solid rgba(100,116,139,.25);font-size:13px}") + ".kg-toc a{display:block;padding:4px 10px;border-radius:6px;color:inherit;text-decoration:none;cursor:pointer;line-height:1.3}.kg-toc a:hover{background:rgba(2,132,199,.12)}") + ".kg-body{flex:1;overflow:auto;padding:6px 26px 30px;font-size:15px;line-height:1.55}") + ".kg-body h2{font-size:22px;margin:26px 0 8px;padding-bottom:4px;border-bottom:1px solid rgba(100,116,139,.3)}.kg-body ul{padding-left:22px}.kg-body li{margin:3px 0}") + ".kg-body code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:rgba(100,116,139,.16);border-radius:5px;padding:1px 5px}") + ".kg-msg{padding:40px;text-align:center;color:#64748b}.kg-foot{padding:6px 14px;font-size:11px;color:#64748b;border-top:1px solid rgba(100,116,139,.25)}.kg-foot a{color:inherit}") + ".kg-hide{display:none!important}") + "@media (max-width:760px){.kg-toc{display:none}.kg-body{padding:6px 16px 24px}}";
   function close() {
@@ -95,10 +89,7 @@
     }
     lines.forEach(each_l);
     parts.push(cur);
-    function keep_p(p) {
-      return p.lines.join("").trim();
-    }
-    return parts.filter(keep_p);
+    return parts.filter((p) => p.lines.join("").trim());
   }
   function draw(src, box, toc, q) {
     let secs, shown;
@@ -128,10 +119,7 @@
       box.appendChild(sec);
       a = document.createElement("a");
       a.textContent = s.title;
-      function on_click() {
-        return sec.scrollIntoView({behavior: "smooth", block: "start"});
-      }
-      a.addEventListener("click", on_click);
+      a.addEventListener("click", () => sec.scrollIntoView({behavior: "smooth", block: "start"}));
       toc.appendChild(a);
     }
     secs.forEach(each_s);
@@ -195,10 +183,7 @@
       let t;
       function on_input() {
         clearTimeout(t);
-        function later() {
-          return draw(src, box, toc, inp.value.trim().toLowerCase());
-        }
-        t = setTimeout(later, 160);
+        t = setTimeout(() => draw(src, box, toc, inp.value.trim().toLowerCase()), 160);
       }
       inp.addEventListener("input", on_input);
       if (opts.q) {
@@ -207,12 +192,12 @@
       }
       inp.focus();
     }
-    function on_error_3() {
+    function on_error_2() {
       if (box) {
         box.innerHTML = "<p class=\"kg-msg\">The Guide could not be fetched! It needs an internet connection the first time (it is kept for offline use after that). Close this and try again!</p>";
       }
     }
-    load().then(then_src).catch(on_error_3);
+    load().then(then_src).catch(on_error_2);
   }
   window.openKeydownGuide = open;
   function on_domcontentloaded() {
@@ -223,10 +208,7 @@
       b.id = "keydown-guide-btn";
       b.className = hb.className;
       b.textContent = "Keydown Guide";
-      function on_click_2() {
-        return open();
-      }
-      b.addEventListener("click", on_click_2);
+      b.addEventListener("click", () => open());
       hb.insertAdjacentElement("afterend", b);
     }
   }

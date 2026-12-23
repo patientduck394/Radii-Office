@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Twilight, Graphite and Dawn for the apps that have their own Nova (Imbuer, Inkpath, Peeker, Zonerider, Antimony)!
 # Their Theme button used to flip between light and dark. Now it opens a small menu: Light, Dark, Twilight, Graphite, Dawn, and your own themes.

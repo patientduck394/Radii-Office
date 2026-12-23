@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # ========================================================
 # CABINET — file drawer: upload, cards, share-as-a-file!
 # Persisted via localStorage: cabinet_drawer_v1

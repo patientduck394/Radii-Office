@@ -1,13 +1,11 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Yuzu! Real email in your browser: sign in with Google or Microsoft, read your inbox, and send mail for real, with Keydown in
 # every message you write (bold, gel orbs, highlights, links...) and a .YZ file for backing up your drafts and local messages!
 # The mail itself lives at Gmail or Outlook: Yuzu loads it into this page and never keeps a copy of other people's messages on this device.
 def $(id):
     return document.getElementById(id)
 def esc(s):
-    def replace_c(c):
-        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]
-    return String("" if s == None else s).replace(regex("[&<>\"']", "g"), replace_c)
+    return String("" if s == None else s).replace(regex("[&<>\"']", "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c])
 def uid(p):
     return p + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7)
 STORAGE_KEY = "yuzu_mail_v1"
@@ -35,9 +33,7 @@ def load():
         if raw:
             data = JSON.parse(raw)
             if Array.isArray(data.emails):
-                def keep_m(m):
-                    return not isDemo(m)
-                state.local = data.emails if data.demoRemoved else data.emails.filter(keep_m)
+                state.local = data.emails if data.demoRemoved else data.emails.filter(lambda m: not isDemo(m))
                 if data.account and data.account.email and data.account.provider:
                     state.account = data.account
                 if not data.demoRemoved:
@@ -63,14 +59,12 @@ def rebuild():
         return
     map = Map()
     def each_f(f):
-        def each_m(m):
+        def each_m_2(m):
             if not map.has(m.id):
                 map.set(m.id, m)
-        return (remote[f] or []).forEach(each_m)
+        return (remote[f] or []).forEach(each_m_2)
     Object.keys(remote).forEach(each_f)
-    def keep_m_2(m):
-        return m.folder == "drafts"
-    state.emails = Array.from(map.values()).concat(state.local.filter(keep_m_2))
+    state.emails = Array.from(map.values()).concat(state.local.filter(lambda m: m.folder == "drafts"))
 # ---------- little helpers the ribbon (office.js) also needs ----------
 renderHooks = []
 def render():
@@ -94,23 +88,15 @@ def toast(msg):
     t.textContent = msg
     t.classList.add("on")
     clearTimeout(toast._t)
-    def later_2():
-        return t.classList.remove("on")
-    toast._t = setTimeout(later_2, 2600)
+    toast._t = setTimeout(lambda: t.classList.remove("on"), 2600)
 def emails():
     return state.emails
 def byId(id):
-    def find_m(m):
-        return m.id == id
-    return state.emails.find(find_m)
+    return state.emails.find(lambda m: m.id == id)
 def inFolder(f):
-    def keep_m_3(m):
-        return m.folder == f
-    return state.emails.filter(keep_m_3)
+    return state.emails.filter(lambda m: m.folder == f)
 def unreadCount(f):
-    def keep_m_4(m):
-        return not m.read
-    return inFolder(f).filter(keep_m_4).length
+    return inFolder(f).filter(lambda m: not m.read).length
 def myEmail():
     return state.account.email if state.account else ""
 def dateStr(iso):
@@ -179,9 +165,7 @@ async def connect(provider, creds):
         acct = await YuzuMail.connect(provider, creds)
         state.account = acct
         state.error = ""
-        def each_k(k):
-            return js("delete remote[k]")
-        Object.keys(remote).forEach(each_k)
+        js(r"""Object.keys(remote).forEach((k) => delete remote[k]);""")
         save()
         rebuild()
         closeModal()
@@ -198,9 +182,7 @@ def disconnect():
     state.account = None
     state.error = ""
     state.activeId = None
-    def each_k_2(k):
-        return js("delete remote[k]")
-    Object.keys(remote).forEach(each_k_2)
+    js(r"""Object.keys(remote).forEach((k) => delete remote[k]);""")
     save()
     rebuild()
     closeModal()
@@ -248,26 +230,20 @@ def threadOf(m):
     if not m or m.folder == "trash" or m.folder == "drafts":
         return [m] if m else []
     k = threadKey(m)
-    def keep_x(x):
-        return x.folder != "trash" and x.folder != "drafts" and threadKey(x) == k
-    def compare_a(a, b):
-        return Date(a.date) - Date(b.date)
-    return state.emails.filter(keep_x).sort(compare_a)
+    return state.emails.filter(lambda x: x.folder != "trash" and x.folder != "drafts" and threadKey(x) == k).sort(lambda a, b: Date(a.date) - Date(b.date))
 # replies live in Sent as well as the Inbox, so load both quietly when a conversation opens
 def ensureThread():
     if not online():
         return
-    def keep_f(f):
-        return not remote[f]
     def each_f_2(f):
-        def then_l(l):
+        def then_l_2(l):
             remote[f] = l
             rebuild()
             render()
-        def on_error():
+        def on_error_2():
             pass
-        return YuzuMail.list(state.account.provider, f).then(then_l).catch(on_error)
-    ["inbox", "sent"].filter(keep_f).forEach(each_f_2)
+        return YuzuMail.list(state.account.provider, f).then(then_l_2).catch(on_error_2)
+    ["inbox", "sent"].filter(lambda f: not remote[f]).forEach(each_f_2)
 # ---------- reading and managing mail ----------
 def setFolder(f):
     state.folder = f
@@ -280,19 +256,11 @@ def setQuery(q):
     state.query = q
     render()
 def visibleEmails():
-    def keep_m_5(m):
-        return m.starred and m.folder != "trash"
-    list = state.emails.filter(keep_m_5) if state.folder == "starred" else inFolder(state.folder)
+    list = state.emails.filter(lambda m: m.starred and m.folder != "trash") if state.folder == "starred" else inFolder(state.folder)
     q = state.query.trim().toLowerCase()
     if q:
-        def keep_m_6(m):
-            return m.folder != "trash"
-        def keep_m_7(m):
-            return (m.subject + " " + m.from + " " + m.to + " " + bodyText(m)).toLowerCase().includes(q)
-        list = state.emails.filter(keep_m_6).filter(keep_m_7)
-    def compare_a_2(a, b):
-        return Date(b.date) - Date(a.date)
-    return list.slice().sort(compare_a_2)
+        list = state.emails.filter(lambda m: m.folder != "trash").filter(lambda m: (m.subject + " " + m.from + " " + m.to + " " + bodyText(m)).toLowerCase().includes(q))
+    return list.slice().sort(lambda a, b: Date(b.date) - Date(a.date))
 def remoteDo(m, fn):
     return fn() if online() else Promise.reject(new YuzuMail.Expired("Sign in again to do that!"))
 def openEmail(id):
@@ -302,9 +270,7 @@ def openEmail(id):
     if m and not m.read:
         m.read = True
         if m.remote:
-            def remote_do_fn():
-                return YuzuMail.setRead(state.account.provider, m, True)
-            remoteDo(m, remote_do_fn).catch(showError)
+            remoteDo(m, lambda: YuzuMail.setRead(state.account.provider, m, True)).catch(showError)
         else:
             save()
     render()
@@ -314,20 +280,16 @@ def toggleStar(id):
         return
     m.starred = not m.starred
     if m.remote:
-        def remote_do_fn_2():
-            return YuzuMail.setStar(state.account.provider, m, m.starred)
-        def on_error_2(e):
+        def on_error_3(e):
             m.starred = not m.starred
             render()
             showError(e)
-        remoteDo(m, remote_do_fn_2).catch(on_error_2)
+        remoteDo(m, lambda: YuzuMail.setStar(state.account.provider, m, m.starred)).catch(on_error_3)
     else:
         save()
     render()
 def dropLocal(id):
-    def keep_x_2(x):
-        return x.id != id
-    state.local = state.local.filter(keep_x_2)
+    state.local = state.local.filter(lambda x: x.id != id)
     if not state.account:
         state.emails = state.local
     else:
@@ -341,21 +303,17 @@ def deleteEmail(id):
     if m.remote:
         prov = state.account.provider
         wasTrash = m.folder == "trash"
-        def remote_do_fn_3():
-            return YuzuMail.remove(prov, m) if wasTrash else YuzuMail.trash(prov, m)
         def then_2():
-            def each_k_3(k):
-                def keep_x_3(x):
-                    return x.id != m.id
-                remote[k] = (remote[k] or []).filter(keep_x_3)
-            Object.keys(remote).forEach(each_k_3)
+            def each_k(k):
+                remote[k] = (remote[k] or []).filter(lambda x: x.id != m.id)
+            Object.keys(remote).forEach(each_k)
             if not wasTrash:
                 m.folder = "trash"
                 (remote.trash := remote.trash or []).unshift(m)
             rebuild()
             render()
             toast("Deleted for good!" if wasTrash else "Moved to Trash!")
-        remoteDo(m, remote_do_fn_3).then(then_2).catch(showError)
+        remoteDo(m, lambda: YuzuMail.remove(prov, m) if wasTrash else YuzuMail.trash(prov, m)).then(then_2).catch(showError)
         return
     if m.folder == "trash" or m.folder == "drafts":
         dropLocal(id)
@@ -370,14 +328,12 @@ def restoreEmail(id):
     if not m:
         return
     if m.remote:
-        def remote_do_fn_4():
-            return YuzuMail.untrash(state.account.provider, m)
         def then_3():
             m.folder = "inbox"
             state.activeId = None
             loadFolder("trash")
             toast("Restored to your Inbox!")
-        remoteDo(m, remote_do_fn_4).then(then_3).catch(showError)
+        remoteDo(m, lambda: YuzuMail.untrash(state.account.provider, m)).then(then_3).catch(showError)
         return
     m.folder = "inbox"
     save()
@@ -389,22 +345,14 @@ def emptyTrash():
         if not list.length:
             toast("Trash is already empty!")
             return
-        def map_m(m):
-            def remote_do_fn_5():
-                return YuzuMail.remove(state.account.provider, m)
-            def on_error_3():
-                return None
-            return remoteDo(m, remote_do_fn_5).catch(on_error_3)
         def then_4():
             remote.trash = []
             rebuild()
             render()
             toast("Trash emptied!")
-        Promise.all(list.map(map_m)).then(then_4)
+        Promise.all(list.map(lambda m: remoteDo(m, lambda: YuzuMail.remove(state.account.provider, m)).catch(lambda: None))).then(then_4)
         return
-    def keep_m_8(m):
-        return m.folder != "trash"
-    state.local = state.local.filter(keep_m_8)
+    state.local = state.local.filter(lambda m: m.folder != "trash")
     state.emails = state.local
     state.activeId = None
     save()
@@ -416,11 +364,11 @@ def openCompose(opts):
     state.compose = {"id": opts.draftId or None, "to": opts.to or "", "subject": opts.subject or "", "body": opts.body or "", "reply": opts.reply or None}
     state.view = "compose"
     render()
-    def later_3():
+    def later_2():
         el = $("yz-compose-to")
         if el:
             el.focus()
-    setTimeout(later_3, 30)
+    setTimeout(later_2, 30)
 def closeCompose():
     state.compose = None
     state.view = "list"
@@ -437,9 +385,7 @@ def saveDraft(silent):
     c = state.compose
     if not c:
         return
-    def find_x(x):
-        return x.id == c.id
-    m = state.local.find(find_x) if c.id else None
+    m = state.local.find(lambda x: x.id == c.id) if c.id else None
     if not m:
         m = {"id": uid("m"), "folder": "drafts", "read": True, "starred": False}
         state.local.unshift(m)
@@ -476,17 +422,13 @@ async def send():
     if not to.length:
         toast("Add someone to send it to first!")
         return
-    def find_a(a):
-        return not regex(r"^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$", "").test(a.email)
-    bad = to.find(find_a)
+    bad = to.find(lambda a: not regex(r"^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$", "").test(a.email))
     if bad:
         toast("\"" + bad.email + "\" does not look like an email address!")
         return
     parts = YuzuMail.fromKeydown(c.body)
     # between name@radii-office.com addresses the message travels as Keydown itself (Yuzu draws it when it arrives); other mail apps get the plain and simple HTML versions
-    def all_a(a):
-        return regex(r"@radii-office\.com$", "i").test(a.email)
-    if state.account.provider == "yuzu" and to.every(all_a):
+    if state.account.provider == "yuzu" and to.every(lambda a: regex(r"@radii-office\.com$", "i").test(a.email)):
         parts.text = String(c.body or "")
     state.sending = True
     btn = $("yz-compose-send")
@@ -499,9 +441,7 @@ async def send():
             dropLocal(c.id)
         state.sending = False
         closeCompose()
-        def map_a(a):
-            return a.email
-        toast("Sent to " + to.map(map_a).join(", ") + "!")
+        toast("Sent to " + to.map(lambda a: a.email).join(", ") + "!")
         if state.folder == "sent":
             loadFolder("sent")
         else:
@@ -519,17 +459,13 @@ def reply(id):
     if not m:
         return
     who = m.to if m.folder == "sent" else m.from
-    def map_l(l):
-        return "> " + l
-    quoted = bodyText(m).split("\n").map(map_l).join("\n")
+    quoted = bodyText(m).split("\n").map(lambda l: "> " + l).join("\n")
     openCompose({"to": who, "subject": m.subject if regex(r"^Re:", "i").test(m.subject) else "Re: " + m.subject, "body": "\n\n" + nameOf(who) + " wrote:\n" + quoted, "reply": {"threadId": m.threadId, "msgId": m.msgId} if m.remote else None})
 def forward(id):
     m = byId(id)
     if not m:
         return
-    def map_l_2(l):
-        return "> " + l
-    quoted = bodyText(m).split("\n").map(map_l_2).join("\n")
+    quoted = bodyText(m).split("\n").map(lambda l: "> " + l).join("\n")
     openCompose({"to": "", "subject": m.subject if regex(r"^Fwd:", "i").test(m.subject) else "Fwd: " + m.subject, "body": "\n\n---- Forwarded message ----\nFrom: " + m.from + "\nSubject: " + m.subject + "\n\n" + quoted})
 def editDraft(id):
     m = byId(id)
@@ -543,9 +479,7 @@ def download(name, text, type):
     document.body.appendChild(a)
     a.click()
     a.remove()
-    def later_4():
-        return URL.revokeObjectURL(a.href)
-    setTimeout(later_4, 4000)
+    setTimeout(lambda: URL.revokeObjectURL(a.href), 4000)
 def exportYZ():
     download("yuzu-drafts.yz", JSON.stringify({"format": "yuzu", "version": 1, "emails": state.local}, None, 2), "application/json")
     toast("Saved yuzu-drafts.yz (the messages kept on this device)!")
@@ -564,9 +498,7 @@ def importYZ(ev):
         if not data or not Array.isArray(data.emails):
             toast("That does not look like a Yuzu file!")
             return
-        def map_m_2(m):
-            return Object.assign({}, m, {"id": uid("m"), "remote": False})
-        state.local = state.local.concat(data.emails.map(map_m_2))
+        state.local = state.local.concat(data.emails.map(lambda m: Object.assign({}, m, {"id": uid("m"), "remote": False})))
         rebuild()
         save()
         render()
@@ -609,9 +541,7 @@ document.addEventListener("keydown", on_keydown)
 def yuzuButtons():
     return "<button type=\"button\" class=\"yz-signin yz-signin-yuzu\" data-yuzu=\"create\">" + LOGO.yuzu + "<span>Get your @" + esc(DOMAIN) + " address</span></button>" + "<button type=\"button\" class=\"yz-signin\" data-yuzu=\"login\">" + LOGO.yuzu + "<span>Sign in with a Yuzu address</span></button>"
 def signInButtons():
-    def map_p(p):
-        return "<button type=\"button\" class=\"yz-signin\" data-signin=\"" + p + "\">" + LOGO[p] + "<span>Sign in with " + PROVIDERS[p] + "</span></button>"
-    return yuzuButtons() + ["google", "microsoft"].map(map_p).join("")
+    return yuzuButtons() + ["google", "microsoft"].map(lambda p: "<button type=\"button\" class=\"yz-signin\" data-signin=\"" + p + "\">" + LOGO[p] + "<span>Sign in with " + PROVIDERS[p] + "</span></button>").join("")
 def openAccounts():
     a = state.account
     m = modal("Your mail account", ("<div class=\"yz-acct-card\"><span class=\"yz-avatar\" style=\"background:#0065ff\">" + esc(initials(a.name or a.email)) + "</span><div><b>" + esc(a.name or a.email) + "</b><span class=\"yz-read-addr\">" + esc(a.email) + " · " + PROVIDERS[a.provider] + "</span></div></div>" + "<p class=\"yz-note\">" + ("Connected! Your mail is loaded straight from " + PROVIDERS[a.provider] + " and is not kept on this device." if online() else "Your connection ran out (it only lasts while this tab is open), so sign in again to load your mail!") + "</p>" + "<div class=\"yz-modal-actions\">" + ("" if online() else "<button type=\"button\" class=\"yz-signin\" data-signin=\"" + a.provider + "\">" + LOGO[a.provider] + "<span>Sign in again</span></button>") + "<button type=\"button\" class=\"yz-btn\" data-out>Sign out</button></div>" if a else "<p class=\"yz-note\">Sign in with your own account to read and send real email! Yuzu never sees your password: Google or Microsoft asks you in their own window.</p><div class=\"yz-modal-actions col\">" + signInButtons() + "</div>") + "<p class=\"yz-note small\"><button type=\"button\" class=\"yz-link\" data-setup>Set up sign-in</button> (the one-time settings that let this copy of Yuzu talk to Google and Microsoft)</p>")
@@ -651,16 +581,16 @@ def openYuzu(mode):
                 return
             av.className = "yz-note small"
             av.textContent = "Checking…"
-            def later_5():
-                def then_r(r):
+            def later_3():
+                def then_r_2(r):
                     if userName() != u:
                         return
                     av.className = "yz-note small " + ("yz-ok" if r.available else "yz-error")
                     av.innerHTML = ico("check") + " " + esc(r.email) + " is free!" if r.available else esc(r.reason)
-                def on_error_4():
+                def on_error_5():
                     av.textContent = " "
-                return YuzuMail.yuzuAvailable(u).then(then_r).catch(on_error_4)
-            t = setTimeout(later_5, 350)
+                return YuzuMail.yuzuAvailable(u).then(then_r_2).catch(on_error_5)
+            t = setTimeout(later_3, 350)
         user.addEventListener("input", on_input)
     def on_click_3(e):
         if e.target.closest("[data-switch]"):
@@ -676,9 +606,7 @@ def openYuzu(mode):
             acct = await YuzuMail.connect("yuzu", {"create": create, "username": userName(), "password": m.querySelector("#yz-yz-pass").value, "name": m.querySelector("#yz-yz-name").value if create else ""})
             state.account = acct
             state.error = ""
-            def each_k_4(k):
-                return js("delete remote[k]")
-            Object.keys(remote).forEach(each_k_4)
+            js(r"""Object.keys(remote).forEach((k) => delete remote[k]);""")
             save()
             rebuild()
             closeModal()
@@ -721,9 +649,7 @@ def renderSidebar():
     if not el:
         return
     def map_f(f):
-        def keep_m_9(m):
-            return m.starred and m.folder != "trash"
-        n = state.emails.filter(keep_m_9).length if f == "starred" else (unreadCount(f) if f == "inbox" or f == "drafts" else 0)
+        n = state.emails.filter(lambda m: m.starred and m.folder != "trash").length if f == "starred" else (unreadCount(f) if f == "inbox" or f == "drafts" else 0)
         return "<button type=\"button\" class=\"yz-folder" + (" on" if state.folder == f and not state.query else "") + "\" data-folder=\"" + f + "\">" + "<span class=\"yz-folder-icon\" aria-hidden=\"true\">" + folderIcon(f) + "</span><span class=\"yz-folder-name\">" + FOLDERS[f] + "</span>" + ("<span class=\"yz-folder-count\">" + n + "</span>" if n else "") + "</button>"
     el.innerHTML = Object.keys(FOLDERS).map(map_f).join("")
 def avatarColor(addr):
@@ -746,14 +672,12 @@ def renderList():
         el.innerHTML = "<div class=\"yz-empty\">" + ("Loading your mail…" if state.loading else "Nothing here!" + ("" if state.folder == "trash" else " <button type=\"button\" class=\"yz-link\" id=\"yz-empty-compose\">Write something?</button>")) + "</div>"
         b = $("yz-empty-compose")
         if b:
-            def onclick_2():
-                return openCompose()
-            b.onclick = onclick_2
+            b.onclick = lambda: openCompose()
         return
-    def map_m_3(m):
+    def map_m(m):
         who = m.to if m.folder == "sent" else m.from
         return "<button type=\"button\" class=\"yz-row" + (" unread" if not m.read else "") + (" on" if m.id == state.activeId else "") + "\" data-id=\"" + esc(m.id) + "\">" + "<span class=\"yz-avatar\" style=\"background:" + avatarColor(who) + "\">" + esc(initials(who)) + "</span>" + "<span class=\"yz-row-mid\"><span class=\"yz-row-top\"><span class=\"yz-row-from\">" + esc(nameOf(who) or "(no recipient)") + "</span><span class=\"yz-row-date\">" + dateStr(m.date) + "</span></span>" + "<span class=\"yz-row-subject\">" + esc(m.subject or "(No subject)") + (" <span class=\"yz-thread-count\" title=\"Messages in this conversation\">" + threadOf(m).length + "</span>" if threadOf(m).length > 1 else "") + "</span><span class=\"yz-row-snip\">" + esc(bodyText(m).replace(regex(r"\s+", "g"), " ").slice(0, 90)) + "</span></span>" + "<span role=\"button\" tabindex=\"0\" class=\"yz-star" + (" on" if m.starred else "") + "\" data-star=\"" + esc(m.id) + "\" aria-label=\"" + ("Remove star" if m.starred else "Star this message") + "\" aria-pressed=\"" + m.starred + "\">" + ico("star", m.starred) + "</span>" + "</button>"
-    el.innerHTML = list.map(map_m_3).join("")
+    el.innerHTML = list.map(map_m).join("")
 # ---------- real email content: a message that came with a formatted (HTML) version is shown as it was sent ----------
 # (inside a sandboxed frame that cannot run anything, with its own rules for what it may load: pictures from the internet stay blocked until you press Load images)
 htmlPrefs = {}
@@ -768,10 +692,8 @@ def htmlCard(x):
 # the email's own HTML, cleaned once more here (the frame and its rules already stop anything from running)
 def emailDoc(html, images):
     doc = DOMParser().parseFromString(String(html), "text/html")
+    doc.querySelectorAll("script,iframe,frame,frameset,object,embed,applet,form,link,base,meta,noscript").forEach(lambda n: n.remove())
     def each_n(n):
-        return n.remove()
-    doc.querySelectorAll("script,iframe,frame,frameset,object,embed,applet,form,link,base,meta,noscript").forEach(each_n)
-    def each_n_2(n):
         def each_a(a):
             nm = a.name.toLowerCase()
             if nm.indexOf("on") == 0:
@@ -782,11 +704,9 @@ def emailDoc(html, images):
         if n.tagName == "A":
             n.setAttribute("target", "_blank")
             n.setAttribute("rel", "noopener noreferrer nofollow")
-    doc.querySelectorAll("*").forEach(each_n_2)
+    doc.querySelectorAll("*").forEach(each_n)
     csp = "default-src 'none'; img-src data:" + (" https: http:" if images else "") + "; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'"
-    def map_n(n):
-        return n.outerHTML
-    styles = Array.from(doc.head.querySelectorAll("style")).map(map_n).join("")
+    styles = Array.from(doc.head.querySelectorAll("style")).map(lambda n: n.outerHTML).join("")
     bs = doc.body.getAttribute("style")
     bg = doc.body.getAttribute("bgcolor")
     return "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"" + csp + "\"><base target=\"_blank\">" + "<style>html{color-scheme:light}body{margin:0;padding:14px;background:#fff;color:#1f2937;font:14px/1.5 -apple-system,\"Segoe UI\",Roboto,sans-serif;overflow-wrap:anywhere}img{max-width:100%;height:auto}table{max-width:100%}</style>" + styles + "</head><body><div" + (" style=\"" + esc(bs) + "\"" if bs else "") + (" bgcolor=\"" + esc(bg) + "\"" if bg else "") + ">" + doc.body.innerHTML + "</div></body></html>"
@@ -800,9 +720,7 @@ def fitFrame(fr):
         # the frame is gone
         pass
 def mountHtml(el, x):
-    def find_w(w):
-        return w.dataset.hid == x.id
-    wrap = Array.from(el.querySelectorAll(".yz-html-wrap")).find(find_w)
+    wrap = Array.from(el.querySelectorAll(".yz-html-wrap")).find(lambda w: w.dataset.hid == x.id)
     if not wrap:
         return
     if not x.html:
@@ -810,10 +728,10 @@ def mountHtml(el, x):
             def then_5():
                 if byId(state.activeId):
                     renderReading()
-            def on_error_5():
+            def on_error_6():
                 (htmlPrefs[x.id] := htmlPrefs[x.id] or {}).plain = True
                 renderReading()
-            YuzuMail.loadHtml(state.account.provider, x).then(then_5).catch(on_error_5)
+            YuzuMail.loadHtml(state.account.provider, x).then(then_5).catch(on_error_6)
         return
     fr = wrap.querySelector("iframe")
     if not fr:
@@ -824,14 +742,10 @@ def mountHtml(el, x):
             d = fr.contentDocument
             def each_im(im):
                 if not im.complete:
-                    def on_load_2():
-                        return fitFrame(fr)
-                    im.addEventListener("load", on_load_2, {"once": True})
+                    im.addEventListener("load", lambda: fitFrame(fr), {"once": True})
             Array.from(d.images).forEach(each_im)
             if window.ResizeObserver:
-                def fn_3():
-                    return fitFrame(fr)
-                ResizeObserver(fn_3).observe(d.documentElement)
+                ResizeObserver(lambda: fitFrame(fr)).observe(d.documentElement)
         except Exception as e:
             # fine
             pass
@@ -861,36 +775,16 @@ def renderReading():
         b = el.querySelector("[data-act=\"" + a + "\"]")
         if b:
             b.addEventListener("click", fn)
-    def on_fn():
-        return reply(m.id)
-    on("reply", on_fn)
-    def on_fn_2():
-        return forward(m.id)
-    on("forward", on_fn_2)
-    def on_fn_3():
-        return toggleStar(m.id)
-    on("star", on_fn_3)
-    def on_fn_4():
-        return exportEML(m.id)
-    on("eml", on_fn_4)
-    def on_fn_5():
-        return deleteEmail(m.id)
-    on("delete", on_fn_5)
-    def on_fn_6():
-        return restoreEmail(m.id)
-    on("restore", on_fn_6)
-    def on_fn_7():
-        return editDraft(m.id)
-    on("edit", on_fn_7)
+    on("reply", lambda: reply(m.id))
+    on("forward", lambda: forward(m.id))
+    on("star", lambda: toggleStar(m.id))
+    on("eml", lambda: exportEML(m.id))
+    on("delete", lambda: deleteEmail(m.id))
+    on("restore", lambda: restoreEmail(m.id))
+    on("edit", lambda: editDraft(m.id))
     # clicking another message of the conversation makes it the one Reply, Star and Delete work on
-    def each_c(c):
-        def on_click_5():
-            return openEmail(c.dataset.msg)
-        return c.addEventListener("click", on_click_5)
-    el.querySelectorAll(".yz-msg:not(.on)").forEach(each_c)
-    def each_x(x):
-        return mountHtml(el, x)
-    thread.forEach(each_x)
+    el.querySelectorAll(".yz-msg:not(.on)").forEach(lambda c: c.addEventListener("click", lambda: openEmail(c.dataset.msg)))
+    thread.forEach(lambda x: mountHtml(el, x))
     def each_b(b):
         def on_click_6(e):
             e.stopPropagation()
@@ -899,18 +793,18 @@ def renderReading():
         return b.addEventListener("click", on_click_6)
     el.querySelectorAll("[data-plain]").forEach(each_b)
     def each_b_2(b):
-        def on_click_7(e):
+        def on_click_8(e):
             e.stopPropagation()
             (htmlPrefs[b.dataset.formatted] := htmlPrefs[b.dataset.formatted] or {}).plain = False
             renderReading()
-        return b.addEventListener("click", on_click_7)
+        return b.addEventListener("click", on_click_8)
     el.querySelectorAll("[data-formatted]").forEach(each_b_2)
     def each_b_3(b):
-        def on_click_8(e):
+        def on_click_10(e):
             e.stopPropagation()
             (htmlPrefs[b.dataset.images] := htmlPrefs[b.dataset.images] or {}).images = True
             renderReading()
-        return b.addEventListener("click", on_click_8)
+        return b.addEventListener("click", on_click_10)
     el.querySelectorAll("[data-images]").forEach(each_b_3)
     here = el.querySelector(".yz-msg.on")
     if here and thread.length > 1 and here != el.querySelector(".yz-msg"):
@@ -925,9 +819,7 @@ def renderComposeInto(el):
     $("yz-compose-close").addEventListener("click", closeCompose)
     $("yz-compose-cancel").addEventListener("click", closeCompose)
     $("yz-compose-send").addEventListener("click", send)
-    def on_click_9():
-        return saveDraft(False)
-    $("yz-compose-save").addEventListener("click", on_click_9)
+    $("yz-compose-save").addEventListener("click", lambda: saveDraft(False))
     def on_input_2():
         $("yz-compose-preview").innerHTML = kdHtml($("yz-compose-body").value)
     $("yz-compose-body").addEventListener("input", on_input_2)
@@ -943,7 +835,7 @@ def fixStatic():
     set("yz-import-btn", "upload", "Import .YZ")
 def wire():
     fixStatic()
-    def on_click_10(e):
+    def on_click_11(e):
         if e.target.closest("#yz-modal"):
             return
         so = e.target.closest("[data-signin]")
@@ -977,7 +869,7 @@ def wire():
             state.view = "list"
             openEmail(row.dataset.id)
             return
-    document.addEventListener("click", on_click_10)
+    document.addEventListener("click", on_click_11)
     def on_keydown_2(e):
         st = e.target.closest and e.target.closest("[data-star]")
         if st and (e.key == "Enter" or e.key == " "):
@@ -986,14 +878,10 @@ def wire():
     document.addEventListener("keydown", on_keydown_2)
     search = $("yz-search")
     if search:
-        def on_input_3():
-            return setQuery(search.value)
-        search.addEventListener("input", on_input_3)
+        search.addEventListener("input", lambda: setQuery(search.value))
     composeBtn = $("yz-compose-btn")
     if composeBtn:
-        def on_click_11():
-            return openCompose()
-        composeBtn.addEventListener("click", on_click_11)
+        composeBtn.addEventListener("click", lambda: openCompose())
     importInput = $("yz-import-input")
     if importInput:
         importInput.addEventListener("change", importYZ)
@@ -1002,25 +890,21 @@ def wire():
         exportBtn.addEventListener("click", exportYZ)
     importBtn = $("yz-import-btn")
     if importBtn and importInput:
-        def on_click_12():
-            return importInput.click()
-        importBtn.addEventListener("click", on_click_12)
+        importBtn.addEventListener("click", lambda: importInput.click())
     syncBtn = $("yz-sync-btn")
     if syncBtn:
-        def on_click_13():
-            return sync()
-        syncBtn.addEventListener("click", on_click_13)
+        syncBtn.addEventListener("click", lambda: sync())
     # fresh mail every couple of minutes while the tab is open and showing
     def every_2():
         if online() and not document.hidden and state.view != "compose" and not state.loading and state.folder != "drafts":
             f = state.folder
-            def then_l_2(l):
+            def then_l_3(l):
                 remote[f] = l
                 rebuild()
                 render()
-            def on_error_6():
+            def on_error_7():
                 pass
-            YuzuMail.list(state.account.provider, f).then(then_l_2).catch(on_error_6)
+            YuzuMail.list(state.account.provider, f).then(then_l_3).catch(on_error_7)
     setInterval(every_2, 120000)
 def renderAll():
     renderSidebar()

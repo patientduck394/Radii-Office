@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Block Editor (Writeout + Bitbook)! Every line, heading and list item is
 # its OWN text box, exactly like Omicron's cards, but the boxes sit flush

@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # PRINT RASTER for Firefox: chips and divider lines print as sharp, high-resolution pictures!
 # Chrome prints these soft, glowy styles sharply when they wear a do-nothing filter. Firefox prints a filtered box as a 72 dpi picture instead (and slices
@@ -8,7 +7,7 @@
 # KdPrintRaster.prepare(root)  draws (or refreshes) the pictures, returns a promise: it takes a moment, so it runs in the background
 # KdPrintRaster.on() / off()   put the pictures in / take them out (wired to beforeprint and afterprint)
 # =====================================================================
-def fn_root_e7yd(root):
+def fn_root_2yg9(root):
     use strict
     if not regex(r"Firefox\/", "").test(navigator.userAgent):
         def prepare_2():
@@ -190,4 +189,4 @@ def fn_root_e7yd(root):
         return placed.length
     root.KdPrintRaster = {"prepare": prepare, "on": on, "off": off, "active": True, "count": count_2}
     window.addEventListener("afterprint", off)
-fn_root_e7yd(window)
+fn_root_2yg9(window)

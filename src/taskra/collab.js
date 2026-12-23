@@ -14,10 +14,7 @@
   picked = null;
   peersNow = [];
   function updateTask(id, f) {
-    function map_t(t) {
-      return (t.id === id) ? f(Object.assign({}, t)) : t;
-    }
-    app.state.tasks = app.tasks().map(map_t);
+    app.state.tasks = app.tasks().map((t) => ((t.id === id) ? f(Object.assign({}, t)) : t));
   }
   function idFromRow(row) {
     let c, m;
@@ -26,10 +23,7 @@
     return m ? m[1] : null;
   }
   style = document.documentElement.style;
-  function each([k, v]) {
-    return style.setProperty(k, v);
-  }
-  Object.entries({"--rc-a": "#a5b4fc", "--rc-b": "#6366f1", "--rc-rim": "#c7d2fe", "--rc-glow": "rgba(99, 102, 241, 0.45)"}).forEach(each);
+  Object.entries({"--rc-a": "#a5b4fc", "--rc-b": "#6366f1", "--rc-rim": "#c7d2fe", "--rc-glow": "rgba(99, 102, 241, 0.45)"}).forEach(([k, v]) => style.setProperty(k, v));
   function paint() {
     let list;
     list = app.$("tasks-list");
@@ -49,13 +43,7 @@
       t = app.findTask(id);
       n = (((t && t.comments) || [])).length;
       badge = row.querySelector(".rc-count");
-      function keep_p(p) {
-        return p.cur && (p.cur.t === id);
-      }
-      function map_p(p) {
-        return {key: p.id, tag: "i", cls: "", title: p.name, html: "", style: (("background:" + p.color) + ";width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)")};
-      }
-      RC.keyed(layer, peersNow.filter(keep_p).map(map_p));
+      RC.keyed(layer, peersNow.filter((p) => (p.cur && (p.cur.t === id))).map((p) => ({key: p.id, tag: "i", cls: "", title: p.name, html: "", style: (("background:" + p.color) + ";width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)")})));
       row.classList.toggle("rc-picked", (id === picked));
       if ((n > 0) && badge) {
         badge.textContent = "💬 " + n;
@@ -97,10 +85,7 @@
   }
   function apply_2() {
     let next;
-    function map_k(k) {
-      return clone(RC.unit(k));
-    }
-    next = Array.from(RC.unitKeys("t:")).map(map_k).filter(app.validTask);
+    next = Array.from(RC.unitKeys("t:")).map((k) => clone(RC.unit(k))).filter(app.validTask);
     app.state.tasks = next;
     try {
       localStorage.setItem(app.STORAGE_KEY, JSON.stringify({tasks: next}));
@@ -112,9 +97,6 @@
     app.render();
     paint();
     return [];
-  }
-  function mergeable_2() {
-    return false;
   }
   function begin_2(mode) {
     if (mode === "guest") {
@@ -159,9 +141,6 @@
       }
     }
   }
-  function cursor_2() {
-    return {t: picked};
-  }
   function where_2(cur) {
     let n;
     n = (cur && cur.t) ? titleOf(cur.t) : "";
@@ -171,17 +150,14 @@
     peersNow = Array.from(peers);
     paint();
   }
-  function follow_2() {
-    return null;
-  }
   function list_2() {
     let out;
     out = [];
     function each_t_2(t) {
-      function each_c(c) {
+      function each_c_2(c) {
         out.push({id: ((t.id + "|") + c.id), where: label(t), items: c.items});
       }
-      return ((t.comments || [])).forEach(each_c);
+      return ((t.comments || [])).forEach(each_c_2);
     }
     app.tasks().forEach(each_t_2);
     return out;
@@ -203,10 +179,7 @@
     let tid, cid;
     [tid, cid] = id.split("|");
     function update_task_fn_t_2(t) {
-      function map_c(c) {
-        return (c.id === cid) ? Object.assign({}, c, {items: ((c.items || [])).concat([comment(me, text)])}) : c;
-      }
-      t.comments = ((t.comments || [])).map(map_c);
+      t.comments = ((t.comments || [])).map((c) => ((c.id === cid) ? Object.assign({}, c, {items: ((c.items || [])).concat([comment(me, text)])}) : c));
       return t;
     }
     updateTask(tid, update_task_fn_t_2);
@@ -217,10 +190,7 @@
     [tid, cid] = id.split("|");
     function update_task_fn_t_3(t) {
       let cs;
-      function keep_c(c) {
-        return c.id !== cid;
-      }
-      cs = ((t.comments || [])).filter(keep_c);
+      cs = ((t.comments || [])).filter((c) => (c.id !== cid));
       if (cs.length) {
         t.comments = cs;
       } else {
@@ -240,14 +210,11 @@
       }
       r.scrollIntoView({block: "center", behavior: "smooth"});
       r.classList.add("rc-flash");
-      function later() {
-        return r.classList.remove("rc-flash");
-      }
-      setTimeout(later, 1300);
+      setTimeout(() => r.classList.remove("rc-flash"), 1300);
     }
     document.querySelectorAll("#tasks-list .task-row").forEach(each_r);
   }
-  adapter = {snapshot: snapshot_2, apply: apply_2, mergeable: mergeable_2, begin: begin_2, backup: backup_2, hasBackup: has_backup, restore: restore_2, cursor: cursor_2, where: where_2, drawCursors: draw_cursors, follow: follow_2, comments: {hint: "Comment on the task you clicked", list: list_2, add: add_2, reply: reply_2, resolve: resolve_2, jump: jump_2}};
+  adapter = {snapshot: snapshot_2, apply: apply_2, mergeable: () => false, begin: begin_2, backup: backup_2, hasBackup: has_backup, restore: restore_2, cursor: () => ({t: picked}), where: where_2, drawCursors: draw_cursors, follow: () => null, comments: {hint: "Comment on the task you clicked", list: list_2, add: add_2, reply: reply_2, resolve: resolve_2, jump: jump_2}};
   function on_click(e) {
     let row;
     row = e.target.closest && e.target.closest(".task-row");
@@ -260,10 +227,7 @@
   }
   document.addEventListener("click", on_click);
   RC.init({app: "taskra", appName: "Taskra", docName: "task list", adapter: adapter});
-  function push_fn() {
-    return RC.changed();
-  }
-  app.persistHooks.push(push_fn);
+  app.persistHooks.push(() => RC.changed());
   app.renderHooks.push(paint);
   tr = document.querySelector("#os-title .os-tr");
   if (tr) {

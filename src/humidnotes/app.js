@@ -11,10 +11,7 @@
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c];
-    }
-    return String(s).replace(/[&<>"']/g, replace_c);
+    return String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]));
   }
   NAMES = {note: "sticky-note", book: "notebook", pin: "pin", trash: "trash", search: "search", plus: "plus", theme: "palette", down: "download", up: "upload", eye: "eye", edit: "pencil", visual: "wand", split: "split", back: "arrow-left", more: "ellipsis", style: "sparkles", copy: "copy", print: "printer", x: "x", check: "check", restore: "undo", menu: "menu", list: "list", quote: "quote", code: "code", head: "type", italic: "italic", vol: "volume-2", voloff: "volume", max: "maximize", min: "minimize", outline: "list-checks", bot: "bot", folder: "folder", file: "sticky-note", tag: "tag", gear: "settings", hash: "hash", chev: "arrow-down"};
   function ico(n, s = 18) {
@@ -69,40 +66,19 @@
       }
     }
   }
-  function tap_2() {
-    return tone(1180, 0.05, "triangle", 0.035);
-  }
   function pick_2() {
     tone(660, 0.07, "sine", 0.05);
     tone(990, 0.09, "sine", 0.04, 0.05);
-  }
-  function fresh_2() {
-    function each_f(f, i) {
-      return tone(f, 0.16, "triangle", 0.05, (i * 0.06));
-    }
-    return [523, 659, 784, 1047].forEach(each_f);
   }
   function pin_2() {
     tone(880, 0.1, "sine", 0.06);
     tone(1320, 0.18, "sine", 0.05, 0.08);
   }
-  function trash_2() {
-    return tone(520, 0.22, "sawtooth", 0.035, 0, 140);
-  }
-  function restore_2() {
-    return tone(300, 0.2, "triangle", 0.05, 0, 760);
-  }
-  function theme_2() {
-    function each_f_2(f, i) {
-      return tone(f, 0.14, "sine", 0.05, (i * 0.05));
-    }
-    return [392, 494, 587].forEach(each_f_2);
-  }
   function done_2() {
     tone(784, 0.1, "triangle", 0.05);
     tone(1175, 0.2, "triangle", 0.05, 0.09);
   }
-  SFX = {tap: tap_2, pick: pick_2, fresh: fresh_2, pin: pin_2, trash: trash_2, restore: restore_2, theme: theme_2, done: done_2};
+  SFX = {tap: () => tone(1180, 0.05, "triangle", 0.035), pick: pick_2, fresh: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, "triangle", 0.05, (i * 0.06))), pin: pin_2, trash: () => tone(520, 0.22, "sawtooth", 0.035, 0, 140), restore: () => tone(300, 0.2, "triangle", 0.05, 0, 760), theme: () => [392, 494, 587].forEach((f, i) => tone(f, 0.14, "sine", 0.05, (i * 0.05))), done: done_2};
   function sfx(n) {
     if (SFX[n]) {
       SFX[n]();
@@ -233,22 +209,13 @@
     }
   }
   function note(id) {
-    function find_n(n) {
-      return n.id === id;
-    }
-    return S.notes.find(find_n);
+    return S.notes.find((n) => (n.id === id));
   }
   function nbOf(id) {
-    function find_b(b) {
-      return b.id === id;
-    }
-    return S.notebooks.find(find_b);
+    return S.notebooks.find((b) => (b.id === id));
   }
   function titleOf(n) {
-    function map_l(l) {
-      return l.replace(/^[#>*\-\s]+/, "").trim();
-    }
-    return n.title.trim() || ((n.body.split("\n").map(map_l).find(Boolean) || "Untitled")).slice(0, 60);
+    return n.title.trim() || ((n.body.split("\n").map((l) => l.replace(/^[#>*\-\s]+/, "").trim()).find(Boolean) || "Untitled")).slice(0, 60);
   }
   function plain(b) {
     return b.replace(/%[a-z]+\.[A-Za-z0-9]+\(([^)]*)\)/g, "$1").replace(/#[A-Z]{1,2}\.[a-z]+\(([^)]*)\)/g, "$1").replace(/#[A-Z]{1,2}#([^#]*)#[#_~=\]\-]?/g, "$1").replace(/^[#>*\-\s]+/gm, "").replace(/[*`_]/g, "").replace(/\s+/g, " ").trim();
@@ -274,66 +241,39 @@
     t.className = "toast";
     t.textContent = m;
     document.body.append(t);
-    function later_2() {
-      return t.remove();
-    }
-    setTimeout(later_2, 2600);
+    setTimeout(() => t.remove(), 2600);
   }
   function visible() {
     let q, v, k;
     q = S.ui.q.trim().toLowerCase();
     v = S.ui.view;
-    function keep_n(n) {
-      return (v === "trash") ? n.trashed : (!n.trashed);
-    }
-    let r = S.notes.filter(keep_n);
+    let r = S.notes.filter((n) => ((v === "trash") ? n.trashed : (!n.trashed)));
     if (v === "pinned") {
-      function keep_n_2(n) {
-        return n.pinned;
-      }
-      r = r.filter(keep_n_2);
+      r = r.filter((n) => n.pinned);
     } else if (v.startsWith("nb:")) {
-      function keep_n_3(n) {
-        return n.nb === v.slice(3);
-      }
-      r = r.filter(keep_n_3);
+      r = r.filter((n) => (n.nb === v.slice(3)));
     }
     if (S.ui.tag) {
-      function keep_n_4(n) {
-        return n.tags.includes(S.ui.tag);
-      }
-      r = r.filter(keep_n_4);
+      r = r.filter((n) => n.tags.includes(S.ui.tag));
     }
     if (q) {
-      function keep_n_5(n) {
-        return (((((n.title + "\n") + n.body) + "\n") + n.tags.join(" "))).toLowerCase().includes(q);
-      }
-      r = r.filter(keep_n_5);
+      r = r.filter((n) => (((((n.title + "\n") + n.body) + "\n") + n.tags.join(" "))).toLowerCase().includes(q));
     }
     k = S.ui.sort;
-    function compare_a(a, b) {
-      return (b.pinned - a.pinned) || (((k === "title") ? titleOf(a).localeCompare(titleOf(b)) : (((k === "created") ? (b.created - a.created) : (b.updated - a.updated)))));
-    }
-    r.sort(compare_a);
+    r.sort((a, b) => ((b.pinned - a.pinned) || (((k === "title") ? titleOf(a).localeCompare(titleOf(b)) : (((k === "created") ? (b.created - a.created) : (b.updated - a.updated)))))));
     return r;
   }
   function allTags() {
     let m;
     m = {};
-    function keep_n_6(n) {
-      return !n.trashed;
-    }
     function each_n(n) {
-      function each_t(t) {
+      function each_t_2(t) {
         m[t] = ((m[t] || 0)) + 1;
       }
-      return n.tags.forEach(each_t);
+      return n.tags.forEach(each_t_2);
     }
-    S.notes.filter(keep_n_6).forEach(each_n);
-    function compare_a_2(a, b) {
-      return m[b] - m[a];
-    }
-    return Object.keys(m).sort(compare_a_2);
+    S.notes.filter((n) => (!n.trashed)).forEach(each_n);
+    return Object.keys(m).sort((a, b) => (m[b] - m[a]));
   }
   function dayLabel(n) {
     let d, t, days;
@@ -459,31 +399,13 @@
   }
   function drawShelfClassic() {
     let live, v, tags;
-    function keep_n_7(n) {
-      return !n.trashed;
-    }
-    live = S.notes.filter(keep_n_7);
+    live = S.notes.filter((n) => (!n.trashed));
     v = S.ui.view;
     tags = allTags();
     function ln(id, icon, name, n) {
       return ((((((((("<button class=\"ln" + ((((v === id) && (!S.ui.tag)) ? " on" : ""))) + "\" data-v=\"") + id) + "\"><span class=\"ico\">") + ico(icon)) + "</span><span>") + name) + "</span><span class=\"ct\">") + n) + "</span></button>";
     }
-    function keep_n_8(n) {
-      return n.pinned;
-    }
-    function map_b(b) {
-      function keep_n_9(n) {
-        return n.nb === b.id;
-      }
-      return ((((((((("<button class=\"spine" + ((((v === ("nb:" + b.id)) && (!S.ui.tag)) ? " on" : ""))) + "\" data-v=\"nb:") + b.id) + "\" style=\"--c:") + b.color) + "\"><i></i><span>") + esc(b.name)) + "</span><b>") + live.filter(keep_n_9).length) + "</b></button>";
-    }
-    function map_t(t) {
-      return ((((("<button class=\"tg" + (((S.ui.tag === t) ? " on" : ""))) + "\" data-t=\"") + esc(t)) + "\">#") + esc(t)) + "</button>";
-    }
-    function keep_n_10(n) {
-      return n.trashed;
-    }
-    $("#shelf").innerHTML = ((((((((((((ln("all", "note", "All notes", live.length) + ln("pinned", "pin", "Pinned", live.filter(keep_n_8).length)) + "<div class=\"cap\"><span>Notebooks</span><button class=\"ib\" data-a=\"newnb\" title=\"New notebook\" aria-label=\"New notebook\">") + ico("plus", 15)) + "</button></div>") + S.notebooks.map(map_b).join("")) + ((tags.length ? (("<div class=\"cap\"><span>Tags</span></div><div class=\"tags\">" + tags.map(map_t).join("")) + "</div>") : ""))) + "<div class=\"cap\"></div>") + ln("trash", "trash", "Trash", S.notes.filter(keep_n_10).length)) + "<div class=\"foot-btns\"><button class=\"btn sm\" data-a=\"backup\"><span class=\"ico\">") + ico("down", 15)) + "</span>Backup</button><button class=\"btn sm\" data-a=\"import\"><span class=\"ico\">") + ico("up", 15)) + "</span>Import</button></div>";
+    $("#shelf").innerHTML = ((((((((((((ln("all", "note", "All notes", live.length) + ln("pinned", "pin", "Pinned", live.filter((n) => n.pinned).length)) + "<div class=\"cap\"><span>Notebooks</span><button class=\"ib\" data-a=\"newnb\" title=\"New notebook\" aria-label=\"New notebook\">") + ico("plus", 15)) + "</button></div>") + S.notebooks.map((b) => (((((((((("<button class=\"spine" + ((((v === ("nb:" + b.id)) && (!S.ui.tag)) ? " on" : ""))) + "\" data-v=\"nb:") + b.id) + "\" style=\"--c:") + b.color) + "\"><i></i><span>") + esc(b.name)) + "</span><b>") + live.filter((n) => (n.nb === b.id)).length) + "</b></button>")).join("")) + ((tags.length ? (("<div class=\"cap\"><span>Tags</span></div><div class=\"tags\">" + tags.map((t) => (((((("<button class=\"tg" + (((S.ui.tag === t) ? " on" : ""))) + "\" data-t=\"") + esc(t)) + "\">#") + esc(t)) + "</button>")).join("")) + "</div>") : ""))) + "<div class=\"cap\"></div>") + ln("trash", "trash", "Trash", S.notes.filter((n) => n.trashed).length)) + "<div class=\"foot-btns\"><button class=\"btn sm\" data-a=\"backup\"><span class=\"ico\">") + ico("down", 15)) + "</span>Backup</button><button class=\"btn sm\" data-a=\"import\"><span class=\"ico\">") + ico("up", 15)) + "</span>Import</button></div>";
   }
   function viewName() {
     let v, b;
@@ -543,10 +465,10 @@
       out = await window.HNKeydown.render(n.body);
       if (tok === viewTok) {
         box.replaceChildren(out);
-        function each_t_2(t) {
+        function each_t_3(t) {
           t.tabIndex = 0;
         }
-        out.querySelectorAll(".kd-tick").forEach(each_t_2);
+        out.querySelectorAll(".kd-tick").forEach(each_t_3);
         try {
           window.HNKeydown.fix(out);
         } catch (__e5) {
@@ -589,19 +511,19 @@
         touch(n);
         count();
         clearTimeout(visT);
-        function later_3() {
+        function later_2() {
           drawList();
           if (obs()) {
             drawRside();
           }
         }
-        visT = setTimeout(later_3, 500);
+        visT = setTimeout(later_2, 500);
       }
       K.editor(box, {value: n.body, delay: 300, spellcheck: false, onChange: on_change});
-      function each_t_3(t) {
+      function each_t_4(t) {
         t.tabIndex = 0;
       }
-      box.querySelectorAll(".kd-tick").forEach(each_t_3);
+      box.querySelectorAll(".kd-tick").forEach(each_t_4);
       try {
         window.HNKeydown.fix(box);
       } catch (__e7) {
@@ -668,13 +590,7 @@
     function bt(f, label, inner) {
       return ((((((("<button data-f=\"" + f) + "\" title=\"") + label) + "\" aria-label=\"") + label) + "\">") + inner) + "</button>";
     }
-    function map_b_2(b) {
-      return ((((("<option value=\"" + b.id) + "\"") + (((b.id === n.nb) ? " selected" : ""))) + ">") + esc(b.name)) + "</option>";
-    }
-    function map_t_2(t) {
-      return (("<span class=\"chip\">" + esc(t)) + ((tr ? "" : (((("<button data-rt=\"" + esc(t)) + "\" aria-label=\"Remove tag\">") + ico("x", 12)) + "</button>")))) + "</span>";
-    }
-    ed.innerHTML = (((((((((((((((((((((((((((((((((((((((((((((((((((obs() ? tabsHtml() : "")) + "<div class=\"phead\"><button class=\"ib back\" data-a=\"tolist\" aria-label=\"Notes\">") + ico("back")) + "</button><input class=\"title\" id=\"title\" type=\"text\" placeholder=\"Untitled\" maxlength=\"120\" value=\"") + esc(n.title)) + "\" aria-label=\"Title\"") + ((tr ? " disabled" : ""))) + ">") + "<div class=\"seg\" role=\"group\" aria-label=\"View\"><button data-m=\"edit\" class=\"") + (((m === "edit") ? "on" : ""))) + "\" title=\"Write\" aria-label=\"Write\">") + ico("edit", 16)) + "</button><button data-m=\"split\" class=\"") + (((m === "split") ? "on" : ""))) + "\" title=\"Write and read\" aria-label=\"Write and read\">") + ico("split", 16)) + "</button><button data-m=\"view\" class=\"") + (((m === "view") ? "on" : ""))) + "\" title=\"Read\" aria-label=\"Read\">") + ico("eye", 16)) + "</button><button data-m=\"visual\" class=\"") + (((m === "visual") ? "on" : ""))) + "\" title=\"Visual: edit the formatted note directly\" aria-label=\"Visual editing\">") + ico("visual", 16)) + "</button></div>") + "<button class=\"ib\" data-a=\"focus\" title=\"Focus mode\" aria-label=\"Focus mode\">") + ico((document.body.classList.contains("focus") ? "min" : "max"))) + "</button>") + ((tr ? (("<button class=\"btn sm solid\" data-a=\"restore\"><span class=\"ico\">" + ico("restore", 15)) + "</span>Restore</button><button class=\"btn sm warn\" data-a=\"purge\">Delete forever</button>") : (((((("<button class=\"ib" + ((n.pinned ? " on" : ""))) + "\" data-a=\"pin\" title=\"Pin\" aria-label=\"Pin\">") + ico("pin")) + "</button><button class=\"ib\" data-a=\"more\" aria-label=\"More\">") + ico("more")) + "</button>")))) + "</div>") + "<div class=\"info\"><select id=\"nbsel\" aria-label=\"Notebook\"") + ((tr ? " disabled" : ""))) + ">") + S.notebooks.map(map_b_2).join("")) + "</select><div class=\"chips\">") + n.tags.map(map_t_2).join("")) + ((tr ? "" : "<input class=\"addtag\" id=\"tagin\" type=\"text\" placeholder=\"+ tag\" maxlength=\"24\" aria-label=\"Add tag\">"))) + "</div></div>") + ((tr ? "" : ((((((((("<div class=\"bar\" role=\"toolbar\" aria-label=\"Formatting\">" + bt("h1", "Heading", ico("head", 16))) + bt("b", "Bold (Ctrl+B)", "<b>B</b>")) + bt("i", "Italic (Ctrl+I)", ico("italic", 16))) + bt("code", "Code", ico("code", 16))) + "<span class=\"gap\"></span>") + bt("ul", "Bullet list", ico("list", 16))) + bt("quote", "Quote", ico("quote", 16))) + (((m === "visual") ? "" : (((((bt("sub", "Subtext", "-#") + "<span class=\"gap\"></span><button data-f=\"style\" data-keep title=\"Highlights and chips\">") + ico("style", 16)) + "Style</button><button data-f=\"outline\" data-keep title=\"Jump to a heading\">") + ico("outline", 16)) + "Outline</button>")))) + "</div>")))) + "<div class=\"panes\" data-mode=\"") + m) + "\"><div class=\"src\"><div class=\"wrap\"><pre id=\"hl\" aria-hidden=\"true\"></pre><textarea id=\"body\" spellcheck=\"false\" placeholder=\"Write in Keydown...\" aria-label=\"Note\"") + ((tr ? " readonly" : ""))) + ">") + esc(n.body)) + "</textarea></div></div><div class=\"read\">") + (((m === "visual") ? "<div id=\"vis\" class=\"kd-out\" role=\"textbox\" aria-multiline=\"true\" aria-label=\"Note, visual editing\"></div>" : "<div id=\"read\" class=\"dim\">Loading...</div>"))) + "</div></div>") + "<div class=\"status\"><span id=\"wc\"></span><span class=\"sp\"></span><span id=\"saved\"></span><span>Edited ") + ago(n.updated)) + "</span></div>";
+    ed.innerHTML = (((((((((((((((((((((((((((((((((((((((((((((((((((obs() ? tabsHtml() : "")) + "<div class=\"phead\"><button class=\"ib back\" data-a=\"tolist\" aria-label=\"Notes\">") + ico("back")) + "</button><input class=\"title\" id=\"title\" type=\"text\" placeholder=\"Untitled\" maxlength=\"120\" value=\"") + esc(n.title)) + "\" aria-label=\"Title\"") + ((tr ? " disabled" : ""))) + ">") + "<div class=\"seg\" role=\"group\" aria-label=\"View\"><button data-m=\"edit\" class=\"") + (((m === "edit") ? "on" : ""))) + "\" title=\"Write\" aria-label=\"Write\">") + ico("edit", 16)) + "</button><button data-m=\"split\" class=\"") + (((m === "split") ? "on" : ""))) + "\" title=\"Write and read\" aria-label=\"Write and read\">") + ico("split", 16)) + "</button><button data-m=\"view\" class=\"") + (((m === "view") ? "on" : ""))) + "\" title=\"Read\" aria-label=\"Read\">") + ico("eye", 16)) + "</button><button data-m=\"visual\" class=\"") + (((m === "visual") ? "on" : ""))) + "\" title=\"Visual: edit the formatted note directly\" aria-label=\"Visual editing\">") + ico("visual", 16)) + "</button></div>") + "<button class=\"ib\" data-a=\"focus\" title=\"Focus mode\" aria-label=\"Focus mode\">") + ico((document.body.classList.contains("focus") ? "min" : "max"))) + "</button>") + ((tr ? (("<button class=\"btn sm solid\" data-a=\"restore\"><span class=\"ico\">" + ico("restore", 15)) + "</span>Restore</button><button class=\"btn sm warn\" data-a=\"purge\">Delete forever</button>") : (((((("<button class=\"ib" + ((n.pinned ? " on" : ""))) + "\" data-a=\"pin\" title=\"Pin\" aria-label=\"Pin\">") + ico("pin")) + "</button><button class=\"ib\" data-a=\"more\" aria-label=\"More\">") + ico("more")) + "</button>")))) + "</div>") + "<div class=\"info\"><select id=\"nbsel\" aria-label=\"Notebook\"") + ((tr ? " disabled" : ""))) + ">") + S.notebooks.map((b) => (((((("<option value=\"" + b.id) + "\"") + (((b.id === n.nb) ? " selected" : ""))) + ">") + esc(b.name)) + "</option>")).join("")) + "</select><div class=\"chips\">") + n.tags.map((t) => ((("<span class=\"chip\">" + esc(t)) + ((tr ? "" : (((("<button data-rt=\"" + esc(t)) + "\" aria-label=\"Remove tag\">") + ico("x", 12)) + "</button>")))) + "</span>")).join("")) + ((tr ? "" : "<input class=\"addtag\" id=\"tagin\" type=\"text\" placeholder=\"+ tag\" maxlength=\"24\" aria-label=\"Add tag\">"))) + "</div></div>") + ((tr ? "" : ((((((((("<div class=\"bar\" role=\"toolbar\" aria-label=\"Formatting\">" + bt("h1", "Heading", ico("head", 16))) + bt("b", "Bold (Ctrl+B)", "<b>B</b>")) + bt("i", "Italic (Ctrl+I)", ico("italic", 16))) + bt("code", "Code", ico("code", 16))) + "<span class=\"gap\"></span>") + bt("ul", "Bullet list", ico("list", 16))) + bt("quote", "Quote", ico("quote", 16))) + (((m === "visual") ? "" : (((((bt("sub", "Subtext", "-#") + "<span class=\"gap\"></span><button data-f=\"style\" data-keep title=\"Highlights and chips\">") + ico("style", 16)) + "Style</button><button data-f=\"outline\" data-keep title=\"Jump to a heading\">") + ico("outline", 16)) + "Outline</button>")))) + "</div>")))) + "<div class=\"panes\" data-mode=\"") + m) + "\"><div class=\"src\"><div class=\"wrap\"><pre id=\"hl\" aria-hidden=\"true\"></pre><textarea id=\"body\" spellcheck=\"false\" placeholder=\"Write in Keydown...\" aria-label=\"Note\"") + ((tr ? " readonly" : ""))) + ">") + esc(n.body)) + "</textarea></div></div><div class=\"read\">") + (((m === "visual") ? "<div id=\"vis\" class=\"kd-out\" role=\"textbox\" aria-multiline=\"true\" aria-label=\"Note, visual editing\"></div>" : "<div id=\"read\" class=\"dim\">Loading...</div>"))) + "</div></div>") + "<div class=\"status\"><span id=\"wc\"></span><span class=\"sp\"></span><span id=\"saved\"></span><span>Edited ") + ago(n.updated)) + "</span></div>";
     count();
     drawRside();
     if (m === "visual") {
@@ -710,14 +626,8 @@
   function applyLayout() {
     app.classList.toggle("noleft", (!S.ui.left));
     app.classList.toggle("noright", (!S.ui.right));
-    function each_b_2(b) {
-      return b.classList.toggle("on", S.ui.left);
-    }
-    document.querySelectorAll("[data-r=left]").forEach(each_b_2);
-    function each_b_3(b) {
-      return b.classList.toggle("on", S.ui.right);
-    }
-    document.querySelectorAll("[data-r=right]").forEach(each_b_3);
+    document.querySelectorAll("[data-r=left]").forEach((b) => b.classList.toggle("on", S.ui.left));
+    document.querySelectorAll("[data-r=right]").forEach((b) => b.classList.toggle("on", S.ui.right));
     if (obs() && (app.dataset.pane === "list")) {
       app.dataset.pane = "nav";
     }
@@ -734,10 +644,7 @@
     paintSnd();
   }
   function tabsHtml() {
-    function keep_id(id, i, a) {
-      return note(id) && (a.indexOf(id) === i);
-    }
-    S.ui.tabs = S.ui.tabs.filter(keep_id);
+    S.ui.tabs = S.ui.tabs.filter((id, i, a) => (note(id) && (a.indexOf(id) === i)));
     if ((S.ui.sel && note(S.ui.sel)) && (!S.ui.tabs.includes(S.ui.sel))) {
       S.ui.tabs.push(S.ui.sel);
     }
@@ -786,57 +693,33 @@
     if (!sh) {
       return;
     }
-    function keep_n_11(n) {
-      return !n.trashed;
-    }
     lt = S.ui.lt;
-    live = S.notes.filter(keep_n_11);
+    live = S.notes.filter((n) => (!n.trashed));
     function ot(k, i, l) {
       return ((((((((("<button class=\"ot" + (((lt === k) ? " on" : ""))) + "\" data-lt=\"") + k) + "\" title=\"") + l) + "\" aria-label=\"") + l) + "\">") + ico(i, 17)) + "</button>";
     }
     body = "";
     if (lt === "files") {
-      function fn_n(n) {
-        return ((((((((("<button class=\"tn" + (((S.ui.sel === n.id) ? " on" : ""))) + "\" data-n=\"") + n.id) + "\" title=\"") + esc(titleOf(n))) + "\"><span class=\"tt\">") + esc(titleOf(n))) + "</span>") + ((n.pinned ? (("<span class=\"pn\">" + ico("pin", 12)) + "</span>") : ""))) + "</button>";
-      }
-      row = fn_n;
+      row = (n) => (((((((((("<button class=\"tn" + (((S.ui.sel === n.id) ? " on" : ""))) + "\" data-n=\"") + n.id) + "\" title=\"") + esc(titleOf(n))) + "\"><span class=\"tt\">") + esc(titleOf(n))) + "</span>") + ((n.pinned ? (("<span class=\"pn\">" + ico("pin", 12)) + "</span>") : ""))) + "</button>");
       function fn_id(id, name, list, color, menu) {
         let closed;
         closed = !(!S.ui.fold[id]);
         return ((((((((((((((("<div class=\"fd" + ((closed ? " closed" : ""))) + "\"><div class=\"fh") + (((S.ui.view === ("nb:" + id)) ? " cur" : ""))) + "\" data-fd=\"") + id) + "\"><i class=\"ch\"></i>") + ((color ? (("<i class=\"dot\" style=\"background:" + color) + "\"></i>") : ""))) + "<span class=\"fn\">") + esc(name)) + "</span><span class=\"ct\">") + list.length) + "</span>") + ((menu ? (((("<button class=\"fm\" data-a=\"nbmenu\" data-id=\"" + id) + "\" aria-label=\"Folder options\">") + ico("more", 14)) + "</button>") : ""))) + "</div>") + ((closed ? "" : (("<div class=\"fc\">" + ((list.length ? list.slice().sort(byTitle).map(row).join("") : "<div class=\"emp\">Empty</div>"))) + "</div>")))) + "</div>";
       }
       folder = fn_id;
-      function keep_n_12(n) {
-        return n.pinned;
-      }
-      function keep_n_13(n) {
-        return n.trashed;
-      }
-      pinned = live.filter(keep_n_12);
-      trash = S.notes.filter(keep_n_13);
-      function map_b_3(b) {
-        function keep_n_14(n) {
-          return n.nb === b.id;
-        }
-        return folder(b.id, b.name, live.filter(keep_n_14), b.color, true);
-      }
-      body = ((((((((((("<div class=\"otool\"><button data-a=\"onew\" title=\"New note\" aria-label=\"New note\">" + ico("plus", 16)) + "</button><button data-a=\"otpl\" title=\"New note from a template\" aria-label=\"New note from a template\">") + ico("file", 16)) + "</button><button data-a=\"newnb\" title=\"New notebook\" aria-label=\"New notebook\">") + ico("folder", 16)) + "</button><button data-a=\"foldall\" title=\"Collapse or expand all\" aria-label=\"Collapse or expand all\">") + ico("list", 16)) + "</button></div><div class=\"tree\">") + ((pinned.length ? folder("_pin", "Pinned", pinned) : ""))) + S.notebooks.map(map_b_3).join("")) + ((trash.length ? folder("_trash", "Trash", trash) : ""))) + "</div>";
+      pinned = live.filter((n) => n.pinned);
+      trash = S.notes.filter((n) => n.trashed);
+      body = ((((((((((("<div class=\"otool\"><button data-a=\"onew\" title=\"New note\" aria-label=\"New note\">" + ico("plus", 16)) + "</button><button data-a=\"otpl\" title=\"New note from a template\" aria-label=\"New note from a template\">") + ico("file", 16)) + "</button><button data-a=\"newnb\" title=\"New notebook\" aria-label=\"New notebook\">") + ico("folder", 16)) + "</button><button data-a=\"foldall\" title=\"Collapse or expand all\" aria-label=\"Collapse or expand all\">") + ico("list", 16)) + "</button></div><div class=\"tree\">") + ((pinned.length ? folder("_pin", "Pinned", pinned) : ""))) + S.notebooks.map((b) => folder(b.id, b.name, live.filter((n) => (n.nb === b.id)), b.color, true)).join("")) + ((trash.length ? folder("_trash", "Trash", trash) : ""))) + "</div>";
     } else if (lt === "search") {
       body = ("<div class=\"sp\"><input id=\"oq\" type=\"search\" placeholder=\"Search notes\" aria-label=\"Search notes\" value=\"" + esc(oq)) + "\" autocomplete=\"off\"></div><div class=\"tree\" id=\"oqr\"></div>";
     } else {
       tags = allTags();
-      function map_t_3(t) {
+      function map_t(t) {
         let list;
-        function keep_n_15(n) {
-          return n.tags.includes(t);
-        }
-        list = live.filter(keep_n_15);
-        function map_n(n) {
-          return ((((("<button class=\"tn" + (((S.ui.sel === n.id) ? " on" : ""))) + "\" data-n=\"") + n.id) + "\"><span class=\"tt\">") + esc(titleOf(n))) + "</span></button>";
-        }
-        return ((((((((("<div class=\"fd" + ((tagOpen[t] ? "" : " closed"))) + "\"><div class=\"fh\" data-tg2=\"") + esc(t)) + "\"><i class=\"ch\"></i><span class=\"fn\">#") + esc(t)) + "</span><span class=\"ct\">") + list.length) + "</span></div>") + ((tagOpen[t] ? (("<div class=\"fc\">" + list.sort(byTitle).map(map_n).join("")) + "</div>") : ""))) + "</div>";
+        list = live.filter((n) => n.tags.includes(t));
+        return ((((((((("<div class=\"fd" + ((tagOpen[t] ? "" : " closed"))) + "\"><div class=\"fh\" data-tg2=\"") + esc(t)) + "\"><i class=\"ch\"></i><span class=\"fn\">#") + esc(t)) + "</span><span class=\"ct\">") + list.length) + "</span></div>") + ((tagOpen[t] ? (("<div class=\"fc\">" + list.sort(byTitle).map((n) => (((((("<button class=\"tn" + (((S.ui.sel === n.id) ? " on" : ""))) + "\" data-n=\"") + n.id) + "\"><span class=\"tt\">") + esc(titleOf(n))) + "</span></button>")).join("")) + "</div>") : ""))) + "</div>";
       }
-      body = ("<div class=\"tree\">" + ((tags.length ? tags.map(map_t_3).join("") : "<div class=\"emp pad\">No tags yet. Add one in a note.</div>"))) + "</div>";
+      body = ("<div class=\"tree\">" + ((tags.length ? tags.map(map_t).join("") : "<div class=\"emp pad\">No tags yet. Add one in a note.</div>"))) + "</div>";
     }
     sh.innerHTML = ((((((((((("<div class=\"otabs\">" + ot("files", "folder", "Files")) + ot("search", "search", "Search")) + ot("tags", "tag", "Tags")) + "</div>") + body) + "<div class=\"lfoot\"><span class=\"vn\">") + ico("book", 15)) + "Humidnotes</span><button data-a=\"backup\" title=\"Backup\" aria-label=\"Backup\">") + ico("down", 15)) + "</button><button data-a=\"import\" title=\"Import\" aria-label=\"Import\">") + ico("up", 15)) + "</button></div>";
     if (lt === "search") {
@@ -854,18 +737,15 @@
       box.innerHTML = "<div class=\"emp pad\">Type to search every note.</div>";
       return;
     }
-    function keep_n_16(n) {
-      return (!n.trashed) && (((((n.title + "\n") + n.body) + "\n") + n.tags.join(" "))).toLowerCase().includes(q);
-    }
-    hits = S.notes.filter(keep_n_16).sort(byTitle).slice(0, 80);
-    function map_n_2(n) {
+    hits = S.notes.filter((n) => ((!n.trashed) && (((((n.title + "\n") + n.body) + "\n") + n.tags.join(" "))).toLowerCase().includes(q))).sort(byTitle).slice(0, 80);
+    function map_n(n) {
       let p, i, sn;
       p = plain(n.body);
       i = p.toLowerCase().indexOf(q);
       sn = (i < 0) ? p.slice(0, 80) : ((((i > 30) ? "…" : "")) + p.slice(Math.max(0, (i - 30)), (i + 60)));
       return ((((((("<button class=\"tn hit" + (((S.ui.sel === n.id) ? " on" : ""))) + "\" data-n=\"") + n.id) + "\"><span class=\"tt\">") + esc(titleOf(n))) + "</span><span class=\"sn\">") + esc(sn)) + "</span></button>";
     }
-    box.innerHTML = hits.length ? hits.map(map_n_2).join("") : "<div class=\"emp pad\">Nothing found.</div>";
+    box.innerHTML = hits.length ? hits.map(map_n).join("") : "<div class=\"emp pad\">Nothing found.</div>";
   }
   function drawRside() {
     let rs, n, rt, body, heads, pos, b, kv;
@@ -893,20 +773,11 @@
         pos += l.length + 1;
       }
       n.body.split("\n").forEach(each_l);
-      function map_h(h) {
-        return ((((((("<button class=\"ol\" data-a=\"ogo\" data-pos=\"" + h.pos) + "\" data-len=\"") + h.text.length) + "\" style=\"padding-left:") + ((10 + (((h.lvl - 1)) * 14)))) + "px\">") + esc(h.text)) + "</button>";
-      }
-      body = "<div class=\"rh\">Outline</div>" + ((heads.length ? heads.map(map_h).join("") : "<div class=\"emp pad\">No headings yet. Start a line with # to add one.</div>"));
+      body = "<div class=\"rh\">Outline</div>" + ((heads.length ? heads.map((h) => (((((((("<button class=\"ol\" data-a=\"ogo\" data-pos=\"" + h.pos) + "\" data-len=\"") + h.text.length) + "\" style=\"padding-left:") + ((10 + (((h.lvl - 1)) * 14)))) + "px\">") + esc(h.text)) + "</button>")).join("") : "<div class=\"emp pad\">No headings yet. Start a line with # to add one.</div>"));
     } else {
-      function fn_k(k, v) {
-        return ((("<div class=\"kv\"><span>" + k) + "</span><b>") + v) + "</b></div>";
-      }
       b = nbOf(n.nb);
-      kv = fn_k;
-      function map_t_4(t) {
-        return ("<span>#" + esc(t)) + "</span>";
-      }
-      body = ((((((((("<div class=\"rh\">Note info</div>" + kv("Notebook", (b ? esc(b.name) : "-"))) + kv("Words", words(n.body))) + kv("Characters", n.body.length)) + kv("Lines", n.body.split("\n").length)) + kv("Created", new Date(n.created).toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"}))) + kv("Edited", ago(n.updated))) + kv("Pinned", (n.pinned ? "Yes" : "No"))) + "<div class=\"rh\">Tags</div><div class=\"chips2\">") + ((n.tags.length ? n.tags.map(map_t_4).join("") : "<span class=\"emp\">None</span>"))) + "</div>";
+      kv = (k, v) => (((("<div class=\"kv\"><span>" + k) + "</span><b>") + v) + "</b></div>");
+      body = ((((((((("<div class=\"rh\">Note info</div>" + kv("Notebook", (b ? esc(b.name) : "-"))) + kv("Words", words(n.body))) + kv("Characters", n.body.length)) + kv("Lines", n.body.split("\n").length)) + kv("Created", new Date(n.created).toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"}))) + kv("Edited", ago(n.updated))) + kv("Pinned", (n.pinned ? "Yes" : "No"))) + "<div class=\"rh\">Tags</div><div class=\"chips2\">") + ((n.tags.length ? n.tags.map((t) => (("<span>#" + esc(t)) + "</span>")).join("") : "<span class=\"emp\">None</span>"))) + "</div>";
     }
     rs.innerHTML = (((("<div class=\"otabs\">" + ot("outline", "outline", "Outline")) + ot("info", "file", "Note info")) + "</div><div class=\"rbody\">") + body) + "</div>";
   }
@@ -991,14 +862,11 @@
         return true;
       }
       if (act === "foldall") {
-        function any_b(b) {
-          return !S.ui.fold[b.id];
-        }
-        open = S.notebooks.some(any_b);
-        function each_b_4(b) {
+        open = S.notebooks.some((b) => (!S.ui.fold[b.id]));
+        function each_b_2(b) {
           S.ui.fold[b.id] = open;
         }
-        S.notebooks.forEach(each_b_4);
+        S.notebooks.forEach(each_b_2);
         save();
         drawTree();
         return true;
@@ -1056,13 +924,7 @@
       return ("<span class=\"ico\">" + ((on ? ico("check", 16) : "<span style=\"width:16px;display:inline-block\"></span>"))) + "</span>";
     }
     function html() {
-      function map_a(a) {
-        return ((((((((("<button data-a=\"acc\" data-c=\"" + a[0]) + "\" style=\"--c:") + a[2]) + "\" class=\"") + (((L.accent() === a[0]) ? "on" : ""))) + "\" title=\"") + a[1]) + "\" aria-label=\"") + a[1]) + "\"></button>";
-      }
-      function map_x(x) {
-        return (((("<button class=\"mi\" data-a=\"th\" data-k=\"" + x.id) + "\">") + mark((document.documentElement.dataset.theme === x.id))) + x.n) + "</button>";
-      }
-      return ((((((((((((("<div class=\"cap\">Layout</div><button class=\"mi\" data-a=\"lay\" data-k=\"obs\">" + mark((L.layout() === "obs"))) + "Obsidian</button><button class=\"mi\" data-a=\"lay\" data-k=\"classic\">") + mark((L.layout() === "classic"))) + "Classic</button>") + "<div class=\"cap\">Accent color</div><div class=\"sw acc\">") + L.accents.map(map_a).join("")) + "</div>") + "<div class=\"accrow\"><button class=\"mi\" data-a=\"acc\" data-c=\"theme\">") + mark((L.accent() === "theme"))) + "Theme color</button><label class=\"mi cust\" title=\"Pick any color\">Custom <input type=\"color\" id=\"accin\" value=\"") + ((L.accentColor(L.accent()) || "#8b6cef"))) + "\"></label></div>") + "<div class=\"cap\">Theme</div>") + L.list.map(map_x).join("");
+      return ((((((((((((("<div class=\"cap\">Layout</div><button class=\"mi\" data-a=\"lay\" data-k=\"obs\">" + mark((L.layout() === "obs"))) + "Obsidian</button><button class=\"mi\" data-a=\"lay\" data-k=\"classic\">") + mark((L.layout() === "classic"))) + "Classic</button>") + "<div class=\"cap\">Accent color</div><div class=\"sw acc\">") + L.accents.map((a) => (((((((((("<button data-a=\"acc\" data-c=\"" + a[0]) + "\" style=\"--c:") + a[2]) + "\" class=\"") + (((L.accent() === a[0]) ? "on" : ""))) + "\" title=\"") + a[1]) + "\" aria-label=\"") + a[1]) + "\"></button>")).join("")) + "</div>") + "<div class=\"accrow\"><button class=\"mi\" data-a=\"acc\" data-c=\"theme\">") + mark((L.accent() === "theme"))) + "Theme color</button><label class=\"mi cust\" title=\"Pick any color\">Custom <input type=\"color\" id=\"accin\" value=\"") + ((L.accentColor(L.accent()) || "#8b6cef"))) + "\"></label></div>") + "<div class=\"cap\">Theme</div>") + L.list.map((x) => ((((("<button class=\"mi\" data-a=\"th\" data-k=\"" + x.id) + "\">") + mark((document.documentElement.dataset.theme === x.id))) + x.n) + "</button>")).join("");
     }
     function pop_fn_x(x, b, root) {
       if (x === "th") {
@@ -1278,10 +1140,7 @@
   function trashNote(n) {
     n.trashed = Date.now();
     n.pinned = false;
-    function keep_id_2(id) {
-      return id !== n.id;
-    }
-    S.ui.tabs = S.ui.tabs.filter(keep_id_2);
+    S.ui.tabs = S.ui.tabs.filter((id) => (id !== n.id));
     touch(n);
     const r = visible();
     S.ui.sel = r[0] ? r[0].id : "";
@@ -1297,17 +1156,17 @@
     a.download = name;
     document.body.append(a);
     a.click();
-    function later_4() {
+    function later_3() {
       URL.revokeObjectURL(a.href);
       a.remove();
     }
-    setTimeout(later_4, 500);
+    setTimeout(later_3, 500);
   }
   function fname(n) {
     return titleOf(n).replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "note";
   }
   function importFiles(files) {
-    function each_f_3(f) {
+    function each_f(f) {
       let rd;
       rd = new FileReader();
       function onload_2() {
@@ -1319,20 +1178,14 @@
             if ((!d) || (!Array.isArray(d.notes))) {
               throw Error("x");
             }
-            function map_b_4(b) {
-              return b.id;
-            }
-            ids = new Set(S.notebooks.map(map_b_4));
-            function each_b_5(b) {
+            ids = new Set(S.notebooks.map((b) => b.id));
+            function each_b_3(b) {
               if (!ids.has(b.id)) {
                 S.notebooks.push({id: String(b.id), name: String((b.name || "Notebook")), color: (/^#[0-9a-f]{6}$/i.test(b.color) ? b.color : SHELF[0])});
               }
             }
-            ((d.notebooks || [])).forEach(each_b_5);
-            function map_n_3(n) {
-              return n.id;
-            }
-            have = new Set(S.notes.map(map_n_3));
+            ((d.notebooks || [])).forEach(each_b_3);
+            have = new Set(S.notes.map((n) => n.id));
             c = 0;
             function each_n_3(n) {
               if (!have.has(n.id)) {
@@ -1364,7 +1217,7 @@
       rd.onload = onload_2;
       rd.readAsText(f);
     }
-    [...files].forEach(each_f_3);
+    Array.from(files).forEach(each_f);
   }
   function pickFiles() {
     let i;
@@ -1372,107 +1225,23 @@
     i.type = "file";
     i.multiple = true;
     i.accept = ".kd,.kn,.md,.txt,.json,text/plain";
-    function onchange_2() {
-      return importFiles(i.files);
-    }
-    i.onchange = onchange_2;
+    i.onchange = () => importFiles(i.files);
     i.click();
   }
   HL = [["R", "Red", "#f25555"], ["O", "Orange", "#ff9b3d"], ["GL", "Gold", "#e3a600"], ["Y", "Yellow", "#f0d400"], ["L", "Lime", "#8ad21a"], ["G", "Green", "#22b573"], ["TU", "Turquoise", "#1fd0b4"], ["T", "Teal", "#0e9aa7"], ["C", "Cyan", "#17c8e8"], ["B", "Blue", "#3b82f6"], ["PR", "Purple", "#a35cf2"], ["PK", "Pink", "#ec5fa5"], ["SL", "Slate", "#8497ad"]];
   C8 = "red orange amber green cyan blue purple pink";
-  function fn_c(c) {
-    return ("#" + c) + "#";
-  }
-  function fn_c_2(c) {
-    return ("%milk." + c) + "(";
-  }
-  function fn_c_3(c) {
-    return ("%prism." + c) + "(";
-  }
-  function from_fn(_, i) {
-    return String((i + 1));
-  }
-  function fn_c_4(c) {
-    return ("%jelly." + c) + "(";
-  }
-  function fn_c_5(c) {
-    return ("%game." + c) + "(";
-  }
-  function fn_c_6(c) {
-    return ("%cling." + c) + "(";
-  }
-  function fn_c_7(c) {
-    return ("%floor." + c) + "(";
-  }
-  function fn_c_8(c) {
-    return ("%edge." + c) + "(";
-  }
-  function fn_c_9(c) {
-    return ("%bingo." + c) + "(";
-  }
-  function fn_c_10(c) {
-    return ("%sea." + c) + "(";
-  }
-  FAMS = [["Gel Bubble", fn_c, "HL"], ["Milky Gel", fn_c_2, "R CR CO O GL Y V L M G TU C S B IN PR MG PK W SL"], ["Aero Prism", fn_c_3, Array.from({length: 20}, from_fn).join(" ")], ["Aero Jelly", fn_c_4, "R CR CO O AM Y V LM M EM T AQ S B IN PU MG P SL IC"], ["Gel Game", fn_c_5, C8], ["Gel Cling", fn_c_6, C8], ["Liquid Pool", fn_c_7, C8], ["Glass Lens", fn_c_8, C8], ["Gel Bingo", fn_c_9, (C8 + " gold lime turquoise teal quartz foggy slate void")], ["Sea-Glass", fn_c_10, (C8 + " gold lime turquoise teal quartz foggy slate rose")]];
+  FAMS = [["Gel Bubble", (c) => (("#" + c) + "#"), "HL"], ["Milky Gel", (c) => (("%milk." + c) + "("), "R CR CO O GL Y V L M G TU C S B IN PR MG PK W SL"], ["Aero Prism", (c) => (("%prism." + c) + "("), Array.from({length: 20}, (_, i) => String((i + 1))).join(" ")], ["Aero Jelly", (c) => (("%jelly." + c) + "("), "R CR CO O AM Y V LM M EM T AQ S B IN PU MG P SL IC"], ["Gel Game", (c) => (("%game." + c) + "("), C8], ["Gel Cling", (c) => (("%cling." + c) + "("), C8], ["Liquid Pool", (c) => (("%floor." + c) + "("), C8], ["Glass Lens", (c) => (("%edge." + c) + "("), C8], ["Gel Bingo", (c) => (("%bingo." + c) + "("), (C8 + " gold lime turquoise teal quartz foggy slate void")], ["Sea-Glass", (c) => (("%sea." + c) + "("), (C8 + " gold lime turquoise teal quartz foggy slate rose")]];
   BINGO = {R: "red", O: "orange", GL: "gold", Y: "amber", L: "lime", G: "green", TU: "turquoise", T: "teal", C: "cyan", B: "blue", PR: "purple", PK: "pink", SL: "slate"};
-  function fn_c_11(c) {
-    return ("#" + c) + "#";
-  }
-  function fn_c_12(c) {
-    return ("#" + c) + "#";
-  }
-  function fn_c_13(c) {
-    return ("#" + c) + "#";
-  }
-  function fn_c_14(c) {
-    return ("#" + c) + "#";
-  }
-  function fn_c_15(c) {
-    return ("#" + c) + ".lacquer(";
-  }
-  function fn_c_16(c) {
-    return ("#" + c) + ".papercut(";
-  }
-  function fn_c_17(c) {
-    return ("#" + c) + ".marker(";
-  }
-  function fn_c_18(c) {
-    return ("#" + c) + ".glow(";
-  }
-  PENS = [["Highlight", "chisel", "wash", fn_c_11, "##"], ["Underline", "fine", "under", fn_c_12, "#_"], ["Strike", "fine", "strike", fn_c_13, "#~"], ["Box", "felt", "box", fn_c_14, "#="], ["Lacquer", "chisel", "lens", fn_c_15, ")"], ["Papercut", "felt", "cut", fn_c_16, ")"], ["Marker", "chisel", "rough", fn_c_17, ")"], ["Glow", "brush", "glow", fn_c_18, ")"]];
-  function fn_c_19(c) {
-    return ("#" + c) + "#";
-  }
-  function fn_c_20(c) {
-    return ("!!#" + c) + "#";
-  }
-  function fn_c_21(c) {
-    return ("++" + c) + "+";
-  }
-  function fn_c_22(c) {
-    return ("#@" + c) + "@";
-  }
-  function fn_c_23(c) {
-    return ("%bingo." + BINGO[c]) + "(";
-  }
-  function fn_c_24(c) {
-    return ("#.," + c) + ".,";
-  }
-  CHIPPENS = [["Bubble chip", "felt", "bubble", fn_c_19, "#"], ["Rim chip", "brush", "rim", fn_c_20, "#"], ["Aero chip", "chisel", "aero", fn_c_21, "++"], ["Aqua chip", "brush", "aqua", fn_c_22, "@"], ["Bingo chip", "felt", "bingo", fn_c_23, ")"], ["Gel Flow", "brush", "flow", fn_c_24, ".,"]];
+  PENS = [["Highlight", "chisel", "wash", (c) => (("#" + c) + "#"), "##"], ["Underline", "fine", "under", (c) => (("#" + c) + "#"), "#_"], ["Strike", "fine", "strike", (c) => (("#" + c) + "#"), "#~"], ["Box", "felt", "box", (c) => (("#" + c) + "#"), "#="], ["Lacquer", "chisel", "lens", (c) => (("#" + c) + ".lacquer("), ")"], ["Papercut", "felt", "cut", (c) => (("#" + c) + ".papercut("), ")"], ["Marker", "chisel", "rough", (c) => (("#" + c) + ".marker("), ")"], ["Glow", "brush", "glow", (c) => (("#" + c) + ".glow("), ")"]];
+  CHIPPENS = [["Bubble chip", "felt", "bubble", (c) => (("#" + c) + "#"), "#"], ["Rim chip", "brush", "rim", (c) => (("!!#" + c) + "#"), "#"], ["Aero chip", "chisel", "aero", (c) => (("++" + c) + "+"), "++"], ["Aqua chip", "brush", "aqua", (c) => (("#@" + c) + "@"), "@"], ["Bingo chip", "felt", "bingo", (c) => (("%bingo." + BINGO[c]) + "("), ")"], ["Gel Flow", "brush", "flow", (c) => (("#.," + c) + ".,"), ".,"]];
   function mixHex(a, b, t) {
     let x, y;
     function p(h) {
-      function map_i(i) {
-        return parseInt(h.slice(i, (i + 2)), 16);
-      }
-      return [1, 3, 5].map(map_i);
+      return [1, 3, 5].map((i) => parseInt(h.slice(i, (i + 2)), 16));
     }
     x = p(a);
     y = p(b);
-    function map_v(v, i) {
-      return (("0" + Math.round((v + (((y[i] - v)) * t))).toString(16))).slice((-2));
-    }
-    return "#" + x.map(map_v).join("");
+    return "#" + x.map((v, i) => (("0" + Math.round((v + (((y[i] - v)) * t))).toString(16))).slice((-2))).join("");
   }
   penUid = 0;
   function penSvg(nib, look, col) {
@@ -1483,10 +1252,7 @@
     nibs = {chisel: (("<path d=\"M21 31h14l-2 16-10-3z\" fill=\"" + col) + "\"/><path d=\"M23 33h4l-1 9z\" fill=\"#fff\" opacity=\".35\"/>"), fine: (("<path d=\"M23 31h10l-5 19z\" fill=\"" + col) + "\"/><path d=\"M25 33h2l-1 8z\" fill=\"#fff\" opacity=\".4\"/>"), felt: (("<path d=\"M21 31h14v9a7 7 0 0 1-14 0z\" fill=\"" + col) + "\"/><path d=\"M24 33h3v6h-3z\" fill=\"#fff\" opacity=\".35\"/>"), brush: (("<path d=\"M21 31h14c0 8-3.5 14-7 19-3.5-5-7-11-7-19z\" fill=\"" + col) + "\"/><path d=\"M24 33h3c0 5-1 9-2.5 12-.4-4-.5-8-.5-12z\" fill=\"#fff\" opacity=\".35\"/>")};
     W = 18;
     H = 54;
-    function map_x_2(x) {
-      return ("<circle cx=\"" + x) + "\" cy=\"7.5\" r=\"1.5\" fill=\"#fff\" opacity=\".6\"/>";
-    }
-    marks = {wash: (("<rect x=\"2\" y=\"3\" width=\"52\" height=\"9\" rx=\"1.5\" fill=\"" + col) + "\" opacity=\".55\"/>"), under: (("<rect x=\"2\" y=\"9\" width=\"52\" height=\"3.6\" rx=\"1.8\" fill=\"" + col) + "\"/>"), strike: (("<rect x=\"2\" y=\"6.4\" width=\"52\" height=\"3.2\" rx=\"1.6\" fill=\"" + col) + "\"/>"), box: (("<rect x=\"3\" y=\"2.5\" width=\"50\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"" + col) + "\" stroke-width=\"2.4\"/>"), lens: (("<rect x=\"2\" y=\"2\" width=\"52\" height=\"11\" rx=\"5.5\" fill=\"url(#" + u) + "a)\"/><rect x=\"5\" y=\"3.4\" width=\"46\" height=\"3.6\" rx=\"1.8\" fill=\"#fff\" opacity=\".6\"/>"), cut: (("<path d=\"M2 3h52v2.2l-1.6 1.4 1.6 1.4v1.6l-1.6 1.4 1.6 1.4V13H2v-2l1.6-1.4L2 8.2V6.6l1.6-1.4L2 3.8z\" fill=\"" + col) + "\"/>"), rough: (("<path d=\"M2 5l6-2 8 1.4 9-1.6 10 1.6 9-1.4 8 1.6v8l-9 1-9-1.4-10 1.4-9-1.2-6 1z\" fill=\"" + col) + "\" opacity=\".8\"/>"), glow: (((("<rect x=\"4\" y=\"4\" width=\"48\" height=\"8\" rx=\"4\" fill=\"" + col) + "\" filter=\"url(#") + u) + "f)\"/><rect x=\"10\" y=\"6.5\" width=\"36\" height=\"3\" rx=\"1.5\" fill=\"#fff\" opacity=\".75\"/>"), bubble: (("<rect x=\"2\" y=\"2\" width=\"52\" height=\"11\" rx=\"5.5\" fill=\"" + col) + "\"/><rect x=\"6\" y=\"3.4\" width=\"44\" height=\"3.4\" rx=\"1.7\" fill=\"#fff\" opacity=\".55\"/>"), rim: (((("<rect x=\"2.8\" y=\"2.8\" width=\"50.4\" height=\"9.4\" rx=\"4.7\" fill=\"" + col) + "\" opacity=\".22\"/><rect x=\"2.8\" y=\"2.8\" width=\"50.4\" height=\"9.4\" rx=\"4.7\" fill=\"none\" stroke=\"") + col) + "\" stroke-width=\"2\"/><rect x=\"5\" y=\"5\" width=\"46\" height=\"5\" rx=\"2.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\".8\" opacity=\".5\"/>"), aero: (((("<rect x=\"2\" y=\"2\" width=\"52\" height=\"11\" rx=\"3.5\" fill=\"url(#" + u) + "a)\" stroke=\"") + dk) + "\" stroke-width=\".9\"/><path d=\"M3 3.2h50a2 2 0 0 1 2 2v1.6c-9 2.6-45 2.6-54 0V5.2a2 2 0 0 1 2-2z\" fill=\"#fff\" opacity=\".5\"/>"), aqua: (("<rect x=\"2\" y=\"2\" width=\"52\" height=\"11\" rx=\"5.5\" fill=\"url(#" + u) + "r)\"/><ellipse cx=\"17\" cy=\"5.2\" rx=\"11\" ry=\"2.1\" fill=\"#fff\" opacity=\".7\"/>"), bingo: ((("<rect x=\"2\" y=\"2\" width=\"52\" height=\"11\" rx=\"2\" fill=\"" + col) + "\"/><circle cx=\"2\" cy=\"7.5\" r=\"2.6\" fill=\"var(--pop)\"/><circle cx=\"54\" cy=\"7.5\" r=\"2.6\" fill=\"var(--pop)\"/>") + [12, 20, 28, 36, 44].map(map_x_2).join("")), flow: (("<path d=\"M3 8c5-7 8 7 13 0s8 7 13 0 8 7 13 0 8 5 11 1\" fill=\"none\" stroke=\"" + col) + "\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M3 7c5-7 8 7 13 0s8 7 13 0 8 7 13 0 8 5 11 1\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\".45\"/>")};
+    marks = {wash: (("<rect x=\"2\" y=\"3\" width=\"52\" height=\"9\" rx=\"1.5\" fill=\"" + col) + "\" opacity=\".55\"/>"), under: (("<rect x=\"2\" y=\"9\" width=\"52\" height=\"3.6\" rx=\"1.8\" fill=\"" + col) + "\"/>"), strike: (("<rect x=\"2\" y=\"6.4\" width=\"52\" height=\"3.2\" rx=\"1.6\" fill=\"" + col) + "\"/>"), box: (("<rect x=\"3\" y=\"2.5\" width=\"50\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"" + col) + "\" stroke-width=\"2.4\"/>"), lens: (("<rect x=\"2\" y=\"2\" width=\"52\" height=\"11\" rx=\"5.5\" fill=\"url(#" + u) + "a)\"/><rect x=\"5\" y=\"3.4\" width=\"46\" height=\"3.6\" rx=\"1.8\" fill=\"#fff\" opacity=\".6\"/>"), cut: (("<path d=\"M2 3h52v2.2l-1.6 1.4 1.6 1.4v1.6l-1.6 1.4 1.6 1.4V13H2v-2l1.6-1.4L2 8.2V6.6l1.6-1.4L2 3.8z\" fill=\"" + col) + "\"/>"), rough: (("<path d=\"M2 5l6-2 8 1.4 9-1.6 10 1.6 9-1.4 8 1.6v8l-9 1-9-1.4-10 1.4-9-1.2-6 1z\" fill=\"" + col) + "\" opacity=\".8\"/>"), glow: (((("<rect x=\"4\" y=\"4\" width=\"48\" height=\"8\" rx=\"4\" fill=\"" + col) + "\" filter=\"url(#") + u) + "f)\"/><rect x=\"10\" y=\"6.5\" width=\"36\" height=\"3\" rx=\"1.5\" fill=\"#fff\" opacity=\".75\"/>"), bubble: (("<rect x=\"2\" y=\"2\" width=\"52\" height=\"11\" rx=\"5.5\" fill=\"" + col) + "\"/><rect x=\"6\" y=\"3.4\" width=\"44\" height=\"3.4\" rx=\"1.7\" fill=\"#fff\" opacity=\".55\"/>"), rim: (((("<rect x=\"2.8\" y=\"2.8\" width=\"50.4\" height=\"9.4\" rx=\"4.7\" fill=\"" + col) + "\" opacity=\".22\"/><rect x=\"2.8\" y=\"2.8\" width=\"50.4\" height=\"9.4\" rx=\"4.7\" fill=\"none\" stroke=\"") + col) + "\" stroke-width=\"2\"/><rect x=\"5\" y=\"5\" width=\"46\" height=\"5\" rx=\"2.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\".8\" opacity=\".5\"/>"), aero: (((("<rect x=\"2\" y=\"2\" width=\"52\" height=\"11\" rx=\"3.5\" fill=\"url(#" + u) + "a)\" stroke=\"") + dk) + "\" stroke-width=\".9\"/><path d=\"M3 3.2h50a2 2 0 0 1 2 2v1.6c-9 2.6-45 2.6-54 0V5.2a2 2 0 0 1 2-2z\" fill=\"#fff\" opacity=\".5\"/>"), aqua: (("<rect x=\"2\" y=\"2\" width=\"52\" height=\"11\" rx=\"5.5\" fill=\"url(#" + u) + "r)\"/><ellipse cx=\"17\" cy=\"5.2\" rx=\"11\" ry=\"2.1\" fill=\"#fff\" opacity=\".7\"/>"), bingo: ((("<rect x=\"2\" y=\"2\" width=\"52\" height=\"11\" rx=\"2\" fill=\"" + col) + "\"/><circle cx=\"2\" cy=\"7.5\" r=\"2.6\" fill=\"var(--pop)\"/><circle cx=\"54\" cy=\"7.5\" r=\"2.6\" fill=\"var(--pop)\"/>") + [12, 20, 28, 36, 44].map((x) => (("<circle cx=\"" + x) + "\" cy=\"7.5\" r=\"1.5\" fill=\"#fff\" opacity=\".6\"/>")).join("")), flow: (("<path d=\"M3 8c5-7 8 7 13 0s8 7 13 0 8 7 13 0 8 5 11 1\" fill=\"none\" stroke=\"" + col) + "\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M3 7c5-7 8 7 13 0s8 7 13 0 8 7 13 0 8 5 11 1\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\".45\"/>")};
     return ((((((((((((((((((((((((((((("<svg viewBox=\"0 0 " + 56) + " ") + 68) + "\" width=\"56\" height=\"68\" aria-hidden=\"true\"><defs><linearGradient id=\"") + u) + "b\" x1=\"0\" x2=\"1\"><stop offset=\"0\" stop-color=\"#d7dbe3\"/><stop offset=\".55\" stop-color=\"#9aa3b2\"/><stop offset=\"1\" stop-color=\"#6a7283\"/></linearGradient><linearGradient id=\"") + u) + "a\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"") + lt) + "\"/><stop offset=\"1\" stop-color=\"") + col) + "\"/></linearGradient><radialGradient id=\"") + u) + "r\" cx=\".3\" cy=\".25\" r=\".9\"><stop offset=\"0\" stop-color=\"") + lt) + "\"/><stop offset=\"1\" stop-color=\"") + col) + "\"/></radialGradient><filter id=\"") + u) + "f\" x=\"-20%\" y=\"-80%\" width=\"140%\" height=\"260%\"><feGaussianBlur stdDeviation=\"2.2\"/></filter></defs>") + "<g transform=\"translate(6 -2) rotate(-24 28 30) scale(.74)\"><rect x=\"21\" y=\"2\" width=\"14\" height=\"30\" rx=\"3\" fill=\"url(#") + u) + "b)\"/><rect x=\"21\" y=\"24\" width=\"14\" height=\"7\" fill=\"") + col) + "\"/><rect x=\"21\" y=\"24\" width=\"14\" height=\"2\" fill=\"#000\" opacity=\".16\"/>") + ((nibs[nib] || nibs.felt))) + "</g>") + "<g transform=\"translate(0 50)\">") + ((marks[look] || marks.bubble))) + "</g></svg>";
   }
   function penPref() {
@@ -1532,16 +1298,10 @@
     ptok = 0;
     ALL = PENS.concat(CHIPPENS);
     function tipOf() {
-      function find_p(p) {
-        return p[0] === pref.tip;
-      }
-      return ALL.find(find_p) || ALL[0];
+      return ALL.find((p) => (p[0] === pref.tip)) || ALL[0];
     }
     function hlOf() {
-      function find_h(h) {
-        return h[0] === pref.col;
-      }
-      return HL.find(find_h) || HL[8];
+      return HL.find((h) => (h[0] === pref.col)) || HL[8];
     }
     function tile(p) {
       return ((((((((("<button class=\"tip" + (((p[0] === pref.tip) ? " on" : ""))) + "\" data-a=\"tip\" data-tip=\"") + p[0]) + "\" title=\"") + p[0]) + "\">") + penSvg(p[1], p[2], hlOf()[2])) + "<span>") + p[0]) + "</span></button>";
@@ -1585,22 +1345,10 @@
     }
     function draw(el) {
       let f, codes, h;
-      function map_h_2(h) {
-        return h[0];
-      }
       f = FAMS[fam];
-      codes = (f[2] === "HL") ? HL.map(map_h_2) : f[2].split(" ");
+      codes = (f[2] === "HL") ? HL.map((h) => h[0]) : f[2].split(" ");
       h = hlOf();
-      function map_x_3(x) {
-        return ((((((((("<button data-a=\"col\" data-c=\"" + x[0]) + "\" style=\"--c:") + x[2]) + "\" class=\"") + (((x[0] === pref.col) ? "on" : ""))) + "\" title=\"") + x[1]) + "\" aria-label=\"") + x[1]) + "\"></button>";
-      }
-      function map_x_4(x, i) {
-        return ((((("<button data-a=\"fam\" data-i=\"" + i) + "\" class=\"") + (((i === fam) ? "on" : ""))) + "\">") + x[0]) + "</button>";
-      }
-      function map_c(c) {
-        return ((("<button data-a=\"chip\" data-c=\"" + c) + "\">") + c) + "</button>";
-      }
-      el.innerHTML = ((((((((((((((((((((((((((((("<div class=\"cap\">Highlighters</div><div class=\"tray t4\">" + PENS.map(tile).join("")) + "</div>") + "<div class=\"cap\">Chip pens</div><div class=\"tray t3\">") + CHIPPENS.map(tile).join("")) + "</div>") + "<div class=\"cap\">Color</div><button class=\"cmenu\" data-a=\"cm\" aria-expanded=\"") + cm) + "\"><i style=\"--c:") + h[2]) + "\"></i><b>") + h[1]) + "</b><em>") + h[0]) + "</em><span class=\"chev") + ((cm ? " up" : ""))) + "\">") + ico("chev", 14)) + "</span></button>") + ((cm ? (("<div class=\"cgrid\">" + HL.map(map_x_3).join("")) + "</div>") : ""))) + "<div class=\"penprev\" aria-label=\"Preview\"></div><div class=\"penrow\"><button class=\"btn solid\" data-a=\"apply\">") + ico("check", 16)) + "Apply ") + tipOf()[0]) + "</button></div><hr>") + "<div class=\"cap\">Modules</div><div class=\"codes\"><button data-a=\"mod\" data-m=\"int\" title=\"Turns on tooltips, expandable text, copy chips, flashcards, slides, folds, tabs, polls and more\">{import int} Interactive</button></div><hr>") + "<div class=\"cap\">More chips</div><div class=\"fam\">") + FAMS.map(map_x_4).join("")) + "</div><div class=\"codes\">") + codes.map(map_c).join("")) + "</div>";
+      el.innerHTML = ((((((((((((((((((((((((((((("<div class=\"cap\">Highlighters</div><div class=\"tray t4\">" + PENS.map(tile).join("")) + "</div>") + "<div class=\"cap\">Chip pens</div><div class=\"tray t3\">") + CHIPPENS.map(tile).join("")) + "</div>") + "<div class=\"cap\">Color</div><button class=\"cmenu\" data-a=\"cm\" aria-expanded=\"") + cm) + "\"><i style=\"--c:") + h[2]) + "\"></i><b>") + h[1]) + "</b><em>") + h[0]) + "</em><span class=\"chev") + ((cm ? " up" : ""))) + "\">") + ico("chev", 14)) + "</span></button>") + ((cm ? (("<div class=\"cgrid\">" + HL.map((x) => (((((((((("<button data-a=\"col\" data-c=\"" + x[0]) + "\" style=\"--c:") + x[2]) + "\" class=\"") + (((x[0] === pref.col) ? "on" : ""))) + "\" title=\"") + x[1]) + "\" aria-label=\"") + x[1]) + "\"></button>")).join("")) + "</div>") : ""))) + "<div class=\"penprev\" aria-label=\"Preview\"></div><div class=\"penrow\"><button class=\"btn solid\" data-a=\"apply\">") + ico("check", 16)) + "Apply ") + tipOf()[0]) + "</button></div><hr>") + "<div class=\"cap\">Modules</div><div class=\"codes\"><button data-a=\"mod\" data-m=\"int\" title=\"Turns on tooltips, expandable text, copy chips, flashcards, slides, folds, tabs, polls and more\">{import int} Interactive</button></div><hr>") + "<div class=\"cap\">More chips</div><div class=\"fam\">") + FAMS.map((x, i) => (((((("<button data-a=\"fam\" data-i=\"" + i) + "\" class=\"") + (((i === fam) ? "on" : ""))) + "\">") + x[0]) + "</button>")).join("")) + "</div><div class=\"codes\">") + codes.map((c) => (((("<button data-a=\"chip\" data-c=\"" + c) + "\">") + c) + "</button>")).join("")) + "</div>";
       preview(el);
     }
     function pop_fn_a(a, b, root) {
@@ -1667,9 +1415,6 @@
       pos += l.length + 1;
     }
     t.value.split("\n").forEach(each_l_2);
-    function map_h_3(h, i) {
-      return ((((("<button class=\"mi\" data-a=\"go\" data-i=\"" + i) + "\" style=\"padding-left:") + ((10 + (((h.lvl - 1)) * 14)))) + "px\">") + esc(h.text)) + "</button>";
-    }
     function pop_fn_x_2(x, b) {
       let h, lh;
       h = heads[(+b.dataset.i)];
@@ -1680,7 +1425,7 @@
       t.scrollTop = Math.max(0, ((t.value.slice(0, h.pos).split("\n").length * lh) - 80));
       paintHl();
     }
-    pop(btn, ("<div class=\"cap\">Outline</div>" + ((heads.length ? heads.map(map_h_3).join("") : "<div class=\"void\" style=\"padding:14px 18px\">Add a # heading to see it here!</div>"))), pop_fn_x_2, 260);
+    pop(btn, ("<div class=\"cap\">Outline</div>" + ((heads.length ? heads.map((h, i) => (((((("<button class=\"mi\" data-a=\"go\" data-i=\"" + i) + "\" style=\"padding-left:") + ((10 + (((h.lvl - 1)) * 14)))) + "px\">") + esc(h.text)) + "</button>")).join("") : "<div class=\"void\" style=\"padding:14px 18px\">Add a # heading to see it here!</div>"))), pop_fn_x_2, 260);
   }
   function on_click_6(e) {
     let t, v, tg, c, m, rt, f, ta, k, a, act, b;
@@ -1726,10 +1471,7 @@
     rt = t.closest("[data-rt]");
     if (rt) {
       const n = note(S.ui.sel);
-      function keep_x(x) {
-        return x !== rt.dataset.rt;
-      }
-      n.tags = n.tags.filter(keep_x);
+      n.tags = n.tags.filter((x) => (x !== rt.dataset.rt));
       touch(n);
       drawAll();
       return;
@@ -1788,9 +1530,6 @@
     } else if (act === "nbmenu") {
       b = nbOf(S.ui.view.slice(3));
       if (b) {
-        function map_c_2(c) {
-          return ((((("<button data-a=\"col\" data-c=\"" + c) + "\" style=\"--c:") + c) + "\" class=\"") + (((c === b.color) ? "on" : ""))) + "\" aria-label=\"Color\"></button>";
-        }
         function pop_fn_x_3(x, el) {
           closeAll();
           if (x === "ren") {
@@ -1810,20 +1549,14 @@
             }
             function sure_fn() {
               let to;
-              function find_y(y) {
-                return y.id !== b.id;
-              }
-              to = S.notebooks.find(find_y);
+              to = S.notebooks.find((y) => (y.id !== b.id));
               function each_q(q) {
                 if (q.nb === b.id) {
                   q.nb = to.id;
                 }
               }
               S.notes.forEach(each_q);
-              function keep_y(y) {
-                return y.id !== b.id;
-              }
-              S.notebooks = S.notebooks.filter(keep_y);
+              S.notebooks = S.notebooks.filter((y) => (y.id !== b.id));
               S.ui.view = "all";
               save();
               drawAll();
@@ -1831,7 +1564,7 @@
             sure((("Delete \"" + b.name) + "\"?"), "Its notes move to another notebook.", "Delete", sure_fn);
           }
         }
-        pop(a, (((((("<button class=\"mi\" data-a=\"ren\"><span class=\"ico\">" + ico("edit", 16)) + "</span>Rename</button><div class=\"cap\">Spine color</div><div class=\"sw\">") + SHELF.map(map_c_2).join("")) + "</div><hr><button class=\"mi warn\" data-a=\"delnb\"><span class=\"ico\">") + ico("trash", 16)) + "</span>Delete notebook</button>"), pop_fn_x_3, 230);
+        pop(a, (((((("<button class=\"mi\" data-a=\"ren\"><span class=\"ico\">" + ico("edit", 16)) + "</span>Rename</button><div class=\"cap\">Spine color</div><div class=\"sw\">") + SHELF.map((c) => (((((("<button data-a=\"col\" data-c=\"" + c) + "\" style=\"--c:") + c) + "\" class=\"") + (((c === b.color) ? "on" : ""))) + "\" aria-label=\"Color\"></button>")).join("")) + "</div><hr><button class=\"mi warn\" data-a=\"delnb\"><span class=\"ico\">") + ico("trash", 16)) + "</span>Delete notebook</button>"), pop_fn_x_3, 230);
       }
     } else if (act === "backup") {
       download("humidnotes-backup.json", JSON.stringify({app: "humidnotes", v: 2, notebooks: S.notebooks, notes: S.notes}, null, 1), "application/json");
@@ -1849,10 +1582,7 @@
       pane((obs() ? "nav" : "list"));
     } else if (act === "empty") {
       function sure_fn_2() {
-        function keep_q(q) {
-          return !q.trashed;
-        }
-        S.notes = S.notes.filter(keep_q);
+        S.notes = S.notes.filter((q) => (!q.trashed));
         S.ui.sel = "";
         save();
         drawAll();
@@ -1872,10 +1602,7 @@
       sfx("restore");
     } else if (n && (act === "purge")) {
       function sure_fn_3() {
-        function keep_q_2(q) {
-          return q !== n;
-        }
-        S.notes = S.notes.filter(keep_q_2);
+        S.notes = S.notes.filter((q) => (q !== n));
         S.ui.sel = "";
         save();
         drawAll();
@@ -1909,10 +1636,7 @@
             S.ui.mode = "split";
             drawPage();
           }
-          function later_5() {
-            return print();
-          }
-          setTimeout(later_5, 450);
+          setTimeout(() => print(), 450);
         } else if (x === "del") {
           trashNote(n);
         }
@@ -1922,24 +1646,15 @@
   }
   document.addEventListener("click", on_click_6);
   function on_click_7(e) {
-    function map_2([k, l]) {
-      return ((((("<button class=\"mi\" data-a=\"tpl\" data-k=\"" + k) + "\"><span class=\"ico\">") + ico("note", 16)) + "</span>") + l) + "</button>";
-    }
-    function pop_fn_x_5(x, b) {
+    function pop_fn_x_6(x, b) {
       closeAll();
       newNote(b.dataset.k);
     }
-    return pop(((e.detail && e.detail.anchor) || e.currentTarget), ("<div class=\"cap\">New note</div>" + Object.entries({blank: "Blank note", daily: "Daily note", meeting: "Meeting notes", todo: "To-do list", idea: "Idea"}).map(map_2).join("")), pop_fn_x_5, 220);
+    return pop(((e.detail && e.detail.anchor) || e.currentTarget), ("<div class=\"cap\">New note</div>" + Object.entries({blank: "Blank note", daily: "Daily note", meeting: "Meeting notes", todo: "To-do list", idea: "Idea"}).map(([k, l]) => (((((("<button class=\"mi\" data-a=\"tpl\" data-k=\"" + k) + "\"><span class=\"ico\">") + ico("note", 16)) + "</span>") + l) + "</button>")).join("")), pop_fn_x_6, 220);
   }
   $("#newbtn").addEventListener("click", on_click_7);
-  function on_click_8(e) {
-    return themePop(((e.detail && e.detail.anchor) || e.currentTarget));
-  }
-  $("#themebtn").addEventListener("click", on_click_8);
-  function on_click_9() {
-    return pane("nav");
-  }
-  $("#menu").addEventListener("click", on_click_9);
+  $("#themebtn").addEventListener("click", (e) => themePop(((e.detail && e.detail.anchor) || e.currentTarget)));
+  $("#menu").addEventListener("click", () => pane("nav"));
   function on_input_2(e) {
     S.ui.q = e.target.value;
     save();
@@ -1963,18 +1678,18 @@
       count();
       scheduleView();
       clearTimeout(inp.t);
-      function later_6() {
+      function later_4() {
         drawList();
         if (obs()) {
           drawRside();
         }
       }
-      inp.t = setTimeout(later_6, 500);
+      inp.t = setTimeout(later_4, 500);
     } else if (n && (t.id === "title")) {
       n.title = t.value;
       touch(n);
       clearTimeout(inp.t);
-      function later_7() {
+      function later_5() {
         let tt;
         drawList();
         if (obs()) {
@@ -1985,7 +1700,7 @@
           }
         }
       }
-      inp.t = setTimeout(later_7, 400);
+      inp.t = setTimeout(later_5, 400);
     }
   }
   document.addEventListener("input", on_input_3);
@@ -2073,7 +1788,7 @@
   }
   document.addEventListener("keydown", on_keydown_3);
   function on_dragover(e) {
-    if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files")) {
       e.preventDefault();
     }
   }
@@ -2086,7 +1801,7 @@
   }
   addEventListener("drop", on_drop);
   addEventListener("beforeunload", flush);
-  function on_click_10(e) {
+  function on_click_8(e) {
     let b;
     b = e.target.closest("button, .row, .ln, .spine");
     if (!b) {
@@ -2098,7 +1813,7 @@
       sfx("tap");
     }
   }
-  document.addEventListener("click", on_click_10);
+  document.addEventListener("click", on_click_8);
   snd = $("#sndbtn");
   function paintSnd() {
     let rs;
@@ -2113,7 +1828,7 @@
     }
     snd.title = soundOn ? "Sounds are on" : "Sounds are off";
   }
-  function on_click_11() {
+  function on_click_9() {
     soundOn = !soundOn;
     try {
       localStorage.setItem("hn-sound", (soundOn ? "on" : "off"));
@@ -2127,7 +1842,7 @@
       sfx("done");
     }
   }
-  snd.addEventListener("click", on_click_11);
+  snd.addEventListener("click", on_click_9);
   paintSnd();
   libLoading = null;
   function openLib() {
@@ -2184,8 +1899,5 @@
     S.ui.sel = r[0] ? r[0].id : "";
   }
   drawAll();
-  function state_2() {
-    return S;
-  }
-  window.Humidnotes = {state: state_2, newNote: newNote};
+  window.Humidnotes = {state: () => S, newNote: newNote};
 })();

@@ -1,4 +1,3 @@
-# radix: js
 # The call stage: video tiles, talking rings and the call buttons! Drawn from calls.state().
 export def mountCallUI(calls, h):
     # h: { me(), activeCode(), esc(s) }
@@ -78,20 +77,14 @@ export def mountCallUI(calls, h):
     def render():
         code = h.activeCode()
         c = calls.state()
-        def keep_p(p):
-            return p.id != h.me().clientId
-        here = calls.inCallHere(code).filter(keep_p) if code else []
+        here = calls.inCallHere(code).filter(lambda p: p.id != h.me().clientId) if code else []
         inThis = not not c and c.code == code
         btns.hidden = not code
-        def each_b(b):
-            return b.classList.toggle("on", inThis and (not not c.video if b.getAttribute("data-call") == "video" else True))
-        btns.querySelectorAll("[data-call]").forEach(each_b)
+        btns.querySelectorAll("[data-call]").forEach(lambda b: b.classList.toggle("on", inThis and (not not c.video if b.getAttribute("data-call") == "video" else True)))
         # somebody is talking in this Space and I am not in it: a banner to jump in
         if not inThis and here.length:
             banner.hidden = False
-            def map_p(p):
-                return p.name
-            banner.innerHTML = "<span class=\"pulse\"></span><b>" + here.length + (" person is" if here.length == 1 else " people are") + " in a call</b> <span class=\"who\">" + h.esc(here.map(map_p).join(", ")) + "</span><button type=\"button\" data-join=\"voice\">Join voice</button><button type=\"button\" data-join=\"video\">Join video</button>"
+            banner.innerHTML = "<span class=\"pulse\"></span><b>" + here.length + (" person is" if here.length == 1 else " people are") + " in a call</b> <span class=\"who\">" + h.esc(here.map(lambda p: p.name).join(", ")) + "</span><button type=\"button\" data-join=\"voice\">Join voice</button><button type=\"button\" data-join=\"video\">Join video</button>"
         else:
             banner.hidden = True
         stage.hidden = not inThis
@@ -106,9 +99,7 @@ export def mountCallUI(calls, h):
             return
         want = Set(["me"])
         meTile = tile("me", h.me().name + " (you)", c.screen or c.stream, True)
-        def any_t(t):
-            return t.enabled
-        meHasVideo = not not (c.screen or c.video and not c.camOff and c.stream.getVideoTracks().some(any_t))
+        meHasVideo = not not (c.screen or c.video and not c.camOff and c.stream.getVideoTracks().some(lambda t: t.enabled))
         meTile.el.classList.toggle("has-video", meHasVideo)
         meTile.el.classList.toggle("talking", not not c.me.talking and not c.muted)
         meTile.el.classList.toggle("muted", not not c.muted)
@@ -119,9 +110,7 @@ export def mountCallUI(calls, h):
             want.add(p.id)
             t = tile(p.id, p.name, p.stream, False)
             vt = p.stream.getVideoTracks()
-            def any_x(x):
-                return x.readyState == "live" and not x.muted
-            t.el.classList.toggle("has-video", vt.length > 0 and vt.some(any_x))
+            t.el.classList.toggle("has-video", vt.length > 0 and vt.some(lambda x: x.readyState == "live" and not x.muted))
             t.el.classList.toggle("talking", not not p.talking)
             t.el.classList.toggle("connecting", p.state != "connected")
             t.el.querySelector(".call-name").textContent = p.name + ("" if p.state == "connected" else " · " + ("could not connect" if p.state == "failed" else "connecting…"))

@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Radii Collab adapter for Vida! Every CLIP is its own synced unit (plus
 # the video settings, the track list and the stacking order), so two
@@ -7,7 +6,7 @@
 # on request, straight from whoever has them. A "view link" joins
 # without being able to change anything!
 # =====================================================================
-def fn_rm57():
+def fn_drg7():
     use strict
     V = window.Vida
     APP = window.VidaApp
@@ -35,9 +34,7 @@ def fn_rm57():
         return s
     def snapshot():
         P = V.proj
-        def map_c(c):
-            return c.id
-        out = {"meta": {"name": P.name, "w": P.w, "h": P.h, "fps": P.fps, "bg": P.bg}, "tracks": P.tracks, "corder": P.clips.map(map_c)}
+        out = {"meta": {"name": P.name, "w": P.w, "h": P.h, "fps": P.fps, "bg": P.bg}, "tracks": P.tracks, "corder": P.clips.map(lambda c: c.id)}
         def each_c_2(c):
             out["c:" + c.id] = c
         P.clips.forEach(each_c_2)
@@ -87,9 +84,7 @@ def fn_rm57():
             return RC.unit("c:" + id) != None
         order = (RC.unit("corder") or []).filter(exists)
         a = insertMissing(order, lost.corder, exists)
-        def map_c_2(c):
-            return c.id
-        b = False if full else insertMissing(order, P.clips.map(map_c_2), exists)
+        b = False if full else insertMissing(order, P.clips.map(lambda c: c.id), exists)
         if a or b:
             again.push("corder")
         # the clip you are dragging right now keeps YOUR version until you let go
@@ -145,9 +140,7 @@ def fn_rm57():
     def readData(blob):
         def fn_ok(ok, no):
             r = FileReader()
-            def onload_2():
-                return ok(r.result)
-            r.onload = onload_2
+            r.onload = lambda: ok(r.result)
             r.onerror = no
             r.readAsDataURL(blob)
         return Promise(fn_ok)
@@ -305,9 +298,7 @@ def fn_rm57():
         s = Math.floor(t % 60)
         return m + ":" + String(s).padStart(2, "0")
     def clipName(id):
-        def find_x(x):
-            return x.id == id
-        c = V.proj.clips.find(find_x)
+        c = V.proj.clips.find(lambda x: x.id == id)
         return (String(c.text and c.text.text or "Text").split("\n")[0].slice(0, 24) if c.type == "text" else c.name or c.type) if c else ""
     def cursor():
         return {"sel": selId(), "t": Math.round(APP.T * 20) / 20}
@@ -379,9 +370,7 @@ def fn_rm57():
             lastCur = s
             RC.cursorMoved()
     setInterval(every_3, 300)
-    def mergeable_2(k):
-        return k == "corder"
-    RC.init({"app": "vida", "appName": "Vida", "docName": "video", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": mergeable_2, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "follow": follow, "drawCursors": drawCursors, "setViewer": setViewer, "onApp": onApp}})
+    RC.init({"app": "vida", "appName": "Vida", "docName": "video", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": lambda k: k == "corder", "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "follow": follow, "drawCursors": drawCursors, "setViewer": setViewer, "onApp": onApp}})
     # a Share button in the header, right before Break
     top = $("top")
     brk = $("break")
@@ -389,4 +378,4 @@ def fn_rm57():
     if top:
         top.insertBefore(share, brk or $("settings"))
         top.insertBefore(badge, share)
-fn_rm57()
+fn_drg7()

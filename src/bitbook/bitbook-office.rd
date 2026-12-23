@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Bitbook's OneNote layout! A purple ribbon (Home with a Tags gallery,
 # Insert, Skills, View), a page list, a OneNote-style page header with

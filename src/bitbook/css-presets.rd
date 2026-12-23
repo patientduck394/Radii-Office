@@ -1,9 +1,8 @@
-# radix: js
 # Bitbook Custom CSS chip presets: 110 chip styles in 11 categories (Highlights: 10 favorites from 25 styles x 4 colors)!
 # Each preset's css is plain declarations, so it can live in the chip's own style=""
 # and travel with the note! Animated ones use the bbcss-* keyframes in style.css!
 var CSS_CHIP_CATEGORIES = [["gel", "Gel & Aero"], ["neon", "Neon"], ["pastel", "Pastel"], ["retro", "Retro"], ["metal", "Metal & Gems"], ["paper", "Paper & Craft"], ["minimal", "Minimal"], ["nature", "Nature"], ["text", "Text Effects"], ["highlight", "Highlights"], ["anim", "Animated"]]
-def fn_80sx():
+def fn_q3hx():
     list = []
     def p(cat, id, name, tags, css):
         list.push({"id": id, "name": name, "cat": cat, "tags": tags, "css": css})
@@ -197,4 +196,4 @@ def fn_80sx():
         p("highlight", "hl-" + st[0] + "-" + c.id, c.name + " " + st[1], st[2] + " " + c.id + " highlight highlighter", HL_BASE + st[3](c))
     HL_PICKS.forEach(each_pick)
     return list
-var CSS_CHIP_PRESETS = fn_80sx()
+var CSS_CHIP_PRESETS = fn_q3hx()

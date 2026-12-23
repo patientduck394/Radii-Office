@@ -68,10 +68,7 @@
         S.missing.push(key);
       }
     } else {
-      function keep_k(k) {
-        return k !== key;
-      }
-      S.missing = S.missing.filter(keep_k);
+      S.missing = S.missing.filter((k) => (k !== key));
       if (OH.mirror[key] !== value) {
         OH.mirrorSet(key, value);
       }
@@ -99,10 +96,7 @@
           changed += 1;
         }
       }
-      function keep_k_2(k) {
-        return !(k in keys);
-      }
-      S.missing = Object.keys(OH.mirror).filter(keep_k_2);
+      S.missing = Object.keys(OH.mirror).filter((k) => (!(k in keys)));
       S.siteCount = Object.keys(keys).length;
       OH.state.lastSync = Date.now();
       OH.save();
@@ -123,10 +117,7 @@
     }
     S.busy = false;
   }
-  function import_all() {
-    return importAll(false);
-  }
-  S.importAll = import_all;
+  S.importAll = () => importAll(false);
   async function push_2(k, v) {
     await call("set", {key: k, value: v});
     OH.mirrorSet(k, v);
@@ -160,10 +151,7 @@
     return n;
   }
   S.restore = restore_2;
-  function backup_data() {
-    return {format: "onehub-backup", version: 1, at: Date.now(), saves: OH.mirror, onehub: {notes: OH.state.notes, web: OH.state.web, installed: OH.state.installed, theme: OH.state.theme, alarms: OH.state.alarms}};
-  }
-  S.backupData = backup_data;
+  S.backupData = () => ({format: "onehub-backup", version: 1, at: Date.now(), saves: OH.mirror, onehub: {notes: OH.state.notes, web: OH.state.web, installed: OH.state.installed, theme: OH.state.theme, alarms: OH.state.alarms}});
   async function import_backup(data, pushToApps) {
     let n, o;
     if ((!data) || (data.format !== "onehub-backup")) {
@@ -214,9 +202,6 @@
     S.frame = f;
     tries = 0;
     function hello() {
-      function then_2() {
-        return importAll(true);
-      }
       function on_error(e) {
         if (((++tries)) < 4) {
           setTimeout(hello, 1500);
@@ -224,12 +209,9 @@
           setStatus("error", e.message);
         }
       }
-      return call("hello").then(then_2).catch(on_error);
+      return call("hello").then(() => importAll(true)).catch(on_error);
     }
-    function on_load() {
-      return setTimeout(hello, 100);
-    }
-    f.addEventListener("load", on_load);
+    f.addEventListener("load", () => setTimeout(hello, 100));
     document.body.appendChild(f);
     function every_2() {
       if ((S.status === "ok") && (!document.hidden)) {

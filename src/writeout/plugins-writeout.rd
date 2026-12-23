@@ -1,7 +1,6 @@
-# radix: js
 # Writeout plugins: the Writeout side of Radii Plugins (../radii-plugins.js). Plugins get api.writeout to read and change the document,
 # plus the shared api.command / api.on / api.storage. Uncopyright.
-def fn_4fs6():
+def fn_byfe():
     use strict
     R = window.RadiiPlugins
     if not R:
@@ -814,4 +813,4 @@ on("change", refresh)
     def menu_2():
         return R.commandMenu("writeout")
     window.WriteoutPlugins = {"open": open_2, "menu": menu_2}
-fn_4fs6()
+fn_byfe()

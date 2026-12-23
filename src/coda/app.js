@@ -8,10 +8,7 @@
   C = window.Coda;
   LS = window.LibSkills;
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(s).replace(/[&<>"]/g, replace_c);
+    return String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   }
   log = $("#log");
   code = $("#code");
@@ -25,10 +22,7 @@
     t.className = "toast";
     t.textContent = m;
     document.body.append(t);
-    function later() {
-      return t.remove();
-    }
-    setTimeout(later, 2200);
+    setTimeout(() => t.remove(), 2200);
   }
   function hl(src, lang) {
     let toks, o, at, lines, pos, i, cls, j, kws, rx;
@@ -38,10 +32,7 @@
       at = 0;
       lines = src.split("\n");
       pos = [0];
-      function each_l(l) {
-        return pos.push(((pos[(pos.length - 1)] + l.length) + 1));
-      }
-      lines.forEach(each_l);
+      lines.forEach((l) => pos.push(((pos[(pos.length - 1)] + l.length) + 1)));
       i = 0;
       cls = {kw: "k", str: "s", tpl: "s", num: "n", com: "c", re: "r"};
       for (let t of toks) {
@@ -57,10 +48,7 @@
     }
     kws = {py: "def class return if elif else for while in not and or is import from as with try except finally raise yield lambda pass break continue None True False async await global", sql: "SELECT FROM WHERE JOIN LEFT RIGHT INNER ON GROUP BY ORDER HAVING LIMIT OFFSET INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE WITH AS UNION ALL AND OR NOT NULL IN OVER PARTITION CONFLICT DO RECURSIVE", sh: "if then else fi for do done while in echo cd ls grep find sed xargs mv rm mkdir", css: "", html: ""}[lang] || "";
     rx = RegExp((("(\\/\\/.*|#.*|--.*|\\/\\*[\\s\\S]*?\\*\\/)|(\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*')|(\\b\\d+(?:\\.\\d+)?\\b)|(\\b(?:" + ((kws ? kws.split(" ").join("|") : "(?!)"))) + ")\\b)"), "gi");
-    function replace_m(m, c, s, n, k) {
-      return c ? (("<span class=\"c\">" + c) + "</span>") : ((s ? (("<span class=\"s\">" + s) + "</span>") : ((n ? (("<span class=\"n\">" + n) + "</span>") : (("<span class=\"k\">" + k) + "</span>")))));
-    }
-    return esc(src).replace(/&quot;/g, "\"").replace(rx, replace_m);
+    return esc(src).replace(/&quot;/g, "\"").replace(rx, (m, c, s, n, k) => (c ? (("<span class=\"c\">" + c) + "</span>") : ((s ? (("<span class=\"s\">" + s) + "</span>") : ((n ? (("<span class=\"n\">" + n) + "</span>") : (("<span class=\"k\">" + k) + "</span>")))))));
   }
   function codeBlock(src, lang) {
     let box, nm;
@@ -127,7 +115,7 @@
       function inline(t) {
         return esc(t).replace(/`([^`]+)`/g, "<code class=\"i\">$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
       }
-      function each_l_2(l) {
+      function each_l(l) {
         let li, pp;
         if (/^\s*[-*]\s+/.test(l)) {
           if (!list) {
@@ -146,7 +134,7 @@
           }
         }
       }
-      lines.forEach(each_l_2);
+      lines.forEach(each_l);
     }
     parts.forEach(each_p);
     return wrap;
@@ -222,10 +210,7 @@
     gut.innerHTML = h;
     gut.scrollTop = code.scrollTop;
   }
-  function on_input() {
-    return gutter();
-  }
-  code.addEventListener("input", on_input);
+  code.addEventListener("input", () => gutter());
   function on_scroll() {
     gut.scrollTop = code.scrollTop;
   }
@@ -258,10 +243,7 @@
     out.scrollTop = 0;
   }
   function consoleHtml(lines) {
-    function map_l(l) {
-      return ((("<div class=\"" + (((l.k === "err") ? "e" : (((l.k === "warn") ? "w" : ""))))) + "\">") + esc(l.t)) + "</div>";
-    }
-    return lines.length ? (("<div class=\"cons\">" + lines.map(map_l).join("")) + "</div>") : "";
+    return lines.length ? (("<div class=\"cons\">" + lines.map((l) => (((("<div class=\"" + (((l.k === "err") ? "e" : (((l.k === "warn") ? "w" : ""))))) + "\">") + esc(l.t)) + "</div>")).join("")) + "</div>") : "";
   }
   async function runCode() {
     let src, lang, r, h, d;
@@ -314,10 +296,7 @@
     issues.forEach(each_x_2);
     gutter(marks);
     function cnt(s) {
-      function keep_x(x) {
-        return x.sev === s;
-      }
-      return issues.filter(keep_x).length;
+      return issues.filter((x) => (x.sev === s)).length;
     }
     h = ("<h4>Review (" + ((LANGS[lang] || lang))) + ")</h4>";
     if ((lang !== "js") && (lang !== "py")) {
@@ -325,10 +304,7 @@
     } else if (!issues.length) {
       h += "<div class=\"ok\">Nothing found! No obvious mistakes, unused names or risky patterns.</div>";
     } else {
-      function map_x(x) {
-        return ((((((((("<div class=\"iss\"><span class=\"sev " + x.sev) + "\">") + x.sev) + "</span><div>") + esc(x.msg)) + " <a data-l=\"") + x.line) + "\">line ") + x.line) + "</a></div></div>";
-      }
-      h += (((((("<div style=\"margin-bottom:6px\">" + cnt("error")) + " errors, ") + cnt("warn")) + " warnings, ") + cnt("info")) + " hints</div>") + issues.map(map_x).join("");
+      h += (((((("<div style=\"margin-bottom:6px\">" + cnt("error")) + " errors, ") + cnt("warn")) + " warnings, ") + cnt("info")) + " hints</div>") + issues.map((x) => (((((((((("<div class=\"iss\"><span class=\"sev " + x.sev) + "\">") + x.sev) + "</span><div>") + esc(x.msg)) + " <a data-l=\"") + x.line) + "\">line ") + x.line) + "</a></div></div>")).join("");
     }
     setOut(h);
     return {lang: lang, issues: issues};
@@ -356,10 +332,7 @@
       return null;
     }
     r = C.explain(src, curLang());
-    function map_x_2(x) {
-      return ((((((("<tr><td><a data-l=\"" + x.line) + "\" style=\"color:var(--hi);cursor:pointer\">") + x.line) + "</a></td><td>") + esc(((x.code.length > 60) ? (x.code.slice(0, 58) + "...") : x.code))) + "</td><td style=\"font-family:var(--ui)\">") + esc(x.text)) + "</td></tr>";
-    }
-    setOut(("<h4>Explain, line by line</h4>" + ((r.length ? (("<table class=\"t\">" + r.map(map_x_2).join("")) + "</table>") : "<div class=\"hint\">I could not read that code. Is it JavaScript or Python?</div>"))));
+    setOut(("<h4>Explain, line by line</h4>" + ((r.length ? (("<table class=\"t\">" + r.map((x) => (((((((("<tr><td><a data-l=\"" + x.line) + "\" style=\"color:var(--hi);cursor:pointer\">") + x.line) + "</a></td><td>") + esc(((x.code.length > 60) ? (x.code.slice(0, 58) + "...") : x.code))) + "</td><td style=\"font-family:var(--ui)\">") + esc(x.text)) + "</td></tr>")).join("")) + "</table>") : "<div class=\"hint\">I could not read that code. Is it JavaScript or Python?</div>"))));
     return r;
   }
   function big() {
@@ -374,10 +347,7 @@
       return [];
     }
     r = C.complexity(src);
-    function map_x_3(x) {
-      return ((((("<tr><td><b>" + esc(x.name)) + "</b></td><td>") + esc(x.big)) + "</td><td style=\"font-family:var(--ui)\">") + esc(x.why)) + "</td></tr>";
-    }
-    setOut(("<h4>How fast does it grow?</h4>" + ((r.length ? (("<table class=\"t\">" + r.map(map_x_3).join("")) + "</table><div class=\"hint\">An estimate from the shape of the code (loops, recursion, sorts). It does not know how big your data is.</div>") : "<div class=\"hint\">I found no named functions to look at.</div>"))));
+    setOut(("<h4>How fast does it grow?</h4>" + ((r.length ? (("<table class=\"t\">" + r.map((x) => (((((("<tr><td><b>" + esc(x.name)) + "</b></td><td>") + esc(x.big)) + "</td><td style=\"font-family:var(--ui)\">") + esc(x.why)) + "</td></tr>")).join("")) + "</table><div class=\"hint\">An estimate from the shape of the code (loops, recursion, sorts). It does not know how big your data is.</div>") : "<div class=\"hint\">I found no named functions to look at.</div>"))));
     return r;
   }
   async function tests() {
@@ -401,14 +371,8 @@
       setOut((("<h4>Tests</h4><div class=\"cons\"><div class=\"e\">" + esc(r.error)) + "</div></div>"));
       return r;
     }
-    function map_x_4(x) {
-      return (((((("<tr><td>" + esc((((x.name + "(") + x.args) + ")"))) + "</td><td class=\"") + ((x.err ? "bad" : (((x.same === false) ? "warn" : ""))))) + "\">") + esc((x.err ? ("throws " + x.err) : x.res))) + ((((x.same === false) && (!x.err)) ? " (a different answer the second time!)" : ""))) + "</td></tr>";
-    }
-    h = ("<h4>What your functions really do</h4><table class=\"t\"><tr><th>Call</th><th>Result</th></tr>" + r.rows.map(map_x_4).join("")) + "</table>";
-    function keep_x_2(x) {
-      return ((x.err || (x.res === "undefined")) || (x.res === "null")) || /NaN/.test((x.res || ""));
-    }
-    odd = r.rows.filter(keep_x_2);
+    h = ("<h4>What your functions really do</h4><table class=\"t\"><tr><th>Call</th><th>Result</th></tr>" + r.rows.map((x) => ((((((("<tr><td>" + esc((((x.name + "(") + x.args) + ")"))) + "</td><td class=\"") + ((x.err ? "bad" : (((x.same === false) ? "warn" : ""))))) + "\">") + esc((x.err ? ("throws " + x.err) : x.res))) + ((((x.same === false) && (!x.err)) ? " (a different answer the second time!)" : ""))) + "</td></tr>")).join("")) + "</table>";
+    odd = r.rows.filter((x) => (((x.err || (x.res === "undefined")) || (x.res === "null")) || /NaN/.test((x.res || ""))));
     if (odd.length) {
       h += ((("<div style=\"margin-bottom:8px\"><b>Look at these:</b> " + odd.length) + " call") + (((odd.length === 1) ? "" : "s"))) + " threw an error or gave undefined, null or NaN. Is that what you want for those inputs?</div>";
     }
@@ -427,19 +391,16 @@
   }
   out.addEventListener("click", on_click_3);
   function each_b(b) {
-    function on_click_4() {
+    function on_click_5() {
       let t;
       t = b.dataset.t;
       if (t === "lm") {
-        function on_error(e) {
-          return setOut((("<h4>Language model</h4><div class=\"hint\">" + esc(e.message)) + "</div>"));
-        }
-        completeLM().catch(on_error);
+        completeLM().catch((e) => setOut((("<h4>Language model</h4><div class=\"hint\">" + esc(e.message)) + "</div>")));
         return;
       }
       ({ run: runCode, review, fix, explain: explainIt, tests, big })[t]();
     }
-    return b.addEventListener("click", on_click_4);
+    return b.addEventListener("click", on_click_5);
   }
   document.querySelectorAll(".bar .b").forEach(each_b);
   lmModel = null;
@@ -495,14 +456,8 @@
         notes = [];
         if (lang === "js") {
           const r = C.lint(full, "js");
-          function keep_x_3(x) {
-            return x.sev === "error";
-          }
-          function keep_x_4(x) {
-            return (x.sev === "warn") && (x.rule !== "unused");
-          }
-          const e = r.issues.filter(keep_x_3).length;
-          w = r.issues.filter(keep_x_4).length;
+          const e = r.issues.filter((x) => (x.sev === "error")).length;
+          w = r.issues.filter((x) => ((x.sev === "warn") && (x.rule !== "unused"))).length;
           score = (e * 5) + w;
           if (e) {
             notes.push(((e + " error") + (((e === 1) ? "" : "s"))));
@@ -512,10 +467,7 @@
           }
         } else if (lang === "py") {
           const r = C.lint(full, "py");
-          function keep_x_5(x) {
-            return x.sev === "error";
-          }
-          const e = r.issues.filter(keep_x_5).length;
+          const e = r.issues.filter((x) => (x.sev === "error")).length;
           score = e * 5;
           if (e) {
             notes.push(((e + " problem") + (((e === 1) ? "" : "s"))));
@@ -526,18 +478,12 @@
         }
         cands.push({text: text, score: score, notes: notes});
       }
-      function compare_a(a, b) {
-        return a.score - b.score;
-      }
-      cands.sort(compare_a);
+      cands.sort((a, b) => (a.score - b.score));
       h = ("<h4>Language model options (best first)</h4><div class=\"hint\" style=\"margin-bottom:8px\">I wrote " + N) + " versions and ranked them with my own checks. A small model makes mistakes, so read before you keep.</div>";
-      function map_c(c, i) {
-        return (((((("<div class=\"code\" style=\"margin-bottom:10px\"><div class=\"ch\"><span>Option " + ((i + 1))) + ((c.notes.length ? ((" (" + esc(c.notes.join(", "))) + ")") : ((((lang === "js") || (lang === "py")) ? " (my checks found nothing)" : ""))))) + "</span><button data-ins=\"") + i) + "\">Insert</button></div><pre>") + hl(c.text, lang)) + "</pre></div>";
-      }
-      h += cands.map(map_c).join("");
+      h += cands.map((c, i) => ((((((("<div class=\"code\" style=\"margin-bottom:10px\"><div class=\"ch\"><span>Option " + ((i + 1))) + ((c.notes.length ? ((" (" + esc(c.notes.join(", "))) + ")") : ((((lang === "js") || (lang === "py")) ? " (my checks found nothing)" : ""))))) + "</span><button data-ins=\"") + i) + "\">Insert</button></div><pre>") + hl(c.text, lang)) + "</pre></div>")).join("");
       setOut(h);
       function each_b_2(b) {
-        function on_click_5() {
+        function on_click_7() {
           let t, at;
           t = cands[(+b.dataset.ins)].text;
           at = (document.activeElement === code) ? code.selectionStart : code.value.length;
@@ -545,7 +491,7 @@
           gutter();
           toast("Inserted");
         }
-        return b.addEventListener("click", on_click_5);
+        return b.addEventListener("click", on_click_7);
       }
       out.querySelectorAll("[data-ins]").forEach(each_b_2);
       return cands;
@@ -555,27 +501,18 @@
   }
   STOP = new Set("a an the to of in on for and or with how do i can you me my is it that this write make create show give need want please code function using use of from as be what some".split(" "));
   function stem(w) {
-    function replace_m_2(m, x, off) {
-      return (off > 3) ? "" : m;
-    }
-    return w.replace(/(ing|ed|es|s)$/, replace_m_2);
+    return w.replace(/(ing|ed|es|s)$/, (m, x, off) => ((off > 3) ? "" : m));
   }
   function words(t) {
     return t.toLowerCase().replace(/[^a-z0-9+#' ]+/g, " ").split(/\s+/).filter(Boolean);
   }
   function find(text) {
     let qw, qs, content, res;
-    function keep_w(w) {
-      return !STOP.has(w);
-    }
     qw = words(text).map(stem);
     qs = new Set(qw);
-    content = qw.filter(keep_w);
+    content = qw.filter((w) => (!STOP.has(w)));
     function has(w) {
-      function any_x(x) {
-        return ((x.length > 3) && (w.length > 3)) && ((x.startsWith(w) || w.startsWith(x)));
-      }
-      return qs.has(w) || qw.some(any_x);
+      return qs.has(w) || qw.some((x) => (((x.length > 3) && (w.length > 3)) && ((x.startsWith(w) || w.startsWith(x)))));
     }
     function map_p(p) {
       let sc;
@@ -583,10 +520,7 @@
       function each_k(k) {
         let kw, real, m;
         kw = words(k).map(stem);
-        function keep_w_2(w) {
-          return !STOP.has(w);
-        }
-        real = kw.filter(keep_w_2);
+        real = kw.filter((w) => (!STOP.has(w)));
         if (real.length) {
           kw = real;
         }
@@ -612,13 +546,7 @@
       }
       return {p: p, sc: sc};
     }
-    function keep_x_6(x) {
-      return x.sc > 0;
-    }
-    function compare_a_2(a, b) {
-      return b.sc - a.sc;
-    }
-    res = LS.shelf.map(map_p).filter(keep_x_6).sort(compare_a_2);
+    res = LS.shelf.map(map_p).filter((x) => (x.sc > 0)).sort((a, b) => (b.sc - a.sc));
     return res;
   }
   function wantLang(t) {
@@ -643,10 +571,7 @@
     }
     top = found[0].p;
     lang = forceLang || wantLang(text);
-    function keep_l(l) {
-      return top[l];
-    }
-    have = ["js", "py", "html", "css", "sql", "sh"].filter(keep_l);
+    have = ["js", "py", "html", "css", "sql", "sh"].filter((l) => top[l]);
     if ((!lang) || (!top[lang])) {
       lang = top.js ? "js" : have[0];
     }
@@ -659,20 +584,8 @@
       src = src.split(RegExp((("\\b" + old) + "\\b"), "g")).join(nm[1]);
     }
     lastGen = {p: top, lang: lang};
-    function keep_x_7(x) {
-      return x.sc >= Math.max(4, (found[0].sc * 0.5));
-    }
-    others = found.slice(1, 4).filter(keep_x_7);
-    function keep_l_2(l) {
-      return l !== lang;
-    }
-    function map_l_2(l) {
-      return {label: ("In " + LANGS[l]), ask: ("now in " + {js: "javascript", py: "python", html: "html", css: "css", sql: "sql", sh: "bash"}[l])};
-    }
-    function map_x_5(x) {
-      return {label: x.p.title, ask: ("write " + x.p.title.toLowerCase())};
-    }
-    acts = have.filter(keep_l_2).map(map_l_2).concat(others.map(map_x_5));
+    others = found.slice(1, 4).filter((x) => (x.sc >= Math.max(4, (found[0].sc * 0.5))));
+    acts = have.filter((l) => (l !== lang)).map((l) => ({label: ("In " + LANGS[l]), ask: ("now in " + {js: "javascript", py: "python", html: "html", css: "css", sql: "sql", sh: "bash"}[l])})).concat(others.map((x) => ({label: x.p.title, ask: ("write " + x.p.title.toLowerCase())})));
     return {md: (((((((((((((missing ? (((("I do not have a " + LANGS[missing]) + " version of this one yet, so here is the ") + LANGS[lang]) + " one.\n\n") : "")) + "**") + top.title) + "** in ") + LANGS[lang]) + ". ") + top.note) + "\n\n```") + lang) + "\n") + src) + "\n```"), actions: acts};
   }
   CAPS = {md: "I am **Coda**, a coding assistant that shows its work. Here is what I do:\n\n- **Write code** from a shelf of about 100 patterns in JavaScript, Python, HTML, CSS, SQL and the shell (ask \"write a debounce function\", \"binary search in python\", \"sql window function\")\n- **Review** code and find real mistakes: undefined names, unused variables, == instead of ===, missing await, endless loops, off-by-one loops, unreachable code (JavaScript and Python)\n- **Fix** the safe ones automatically\n- **Explain** code line by line\n- **Run** JavaScript safely in your browser, with a time limit\n- **Write tests** by actually running your functions with many inputs and checking the answers stay the same\n- **Estimate speed** (Big-O) from the shape of your code\n- **Decode error messages** from JavaScript, Python, SQL and Node: paste the error\n\nI am not a language model. I can only write code that is on my shelf, and I say so when it is not, instead of guessing!", actions: [{label: "Write a debounce function", ask: "Write a debounce function"}, {label: "Binary search in Python", ask: "binary search in python"}, {label: "Explain an error", ask: "TypeError: Cannot read properties of undefined (reading 'name')"}]};
@@ -713,23 +626,14 @@
     }
     d = C.decodeError(t);
     if ((d && (t.length < 400)) && /error|exception|traceback|undefined|not defined|cannot|failed|unexpected|invalid|denied|ENOENT|EADDR|NaN|no such|syntax/i.test(t)) {
-      function map_x_6(x) {
-        return "- " + x;
-      }
-      function fn_2() {
-        return code.focus();
-      }
-      return {md: ((((("**" + d.t) + "**\n\n") + d.why) + "\n\n**Try this:**\n") + d.fix.map(map_x_6).join("\n")), actions: [{label: "Open the editor", fn: fn_2}]};
+      return {md: ((((("**" + d.t) + "**\n\n") + d.why) + "\n\n**Try this:**\n") + d.fix.map((x) => ("- " + x)).join("\n")), actions: [{label: "Open the editor", fn: () => code.focus()}]};
     }
     g = answerGen(t);
     if (g) {
       return g;
     }
     if (d) {
-      function map_x_7(x) {
-        return "- " + x;
-      }
-      return {md: ((((("**" + d.t) + "**\n\n") + d.why) + "\n\n**Try this:**\n") + d.fix.map(map_x_7).join("\n")), actions: []};
+      return {md: ((((("**" + d.t) + "**\n\n") + d.why) + "\n\n**Try this:**\n") + d.fix.map((x) => ("- " + x)).join("\n")), actions: []};
     }
     if (/\b(continue|complete|finish|autocomplete)\b.*\b(code|this|it|function)\b|^\/lm\b|\b(language model|lm)\b/.test(low) && code.value.trim()) {
       try {
@@ -742,30 +646,18 @@
         }
       }
     }
-    function map_x_8(x) {
-      return x.p;
-    }
-    near = find(t).slice(0, 4).map(map_x_8);
-    function fn_3() {
+    near = find(t).slice(0, 4).map((x) => x.p);
+    function fn_2() {
       let cm;
       const lang = (curLang() === "py") ? "py" : "js";
       cm = (lang === "py") ? "# " : "// ";
       setCode(((cm + t.replace(/\n/g, " ")) + "\n"), lang);
       code.focus();
-      function on_error_2(e) {
-        return setOut((("<h4>Language model</h4><div class=\"hint\">" + esc(e.message)) + "</div>"));
-      }
-      completeLM(((cm + t.replace(/\n/g, " ")) + "\n")).catch(on_error_2);
+      completeLM(((cm + t.replace(/\n/g, " ")) + "\n")).catch((e) => setOut((("<h4>Language model</h4><div class=\"hint\">" + esc(e.message)) + "</div>")));
     }
-    lmAct = {label: "Let the language model try", fn: fn_3};
-    function compare() {
-      return Math.random() - 0.5;
-    }
-    sample = LS.shelf.slice().sort(compare).slice(0, 5);
-    function map_p_2(p) {
-      return {label: p.title, ask: ("write " + p.title.toLowerCase())};
-    }
-    return {md: ((("I do not have a pattern for that yet, and I would rather tell you than make something up! I write from a shelf of **" + LS.shelf.length) + " patterns**") + ((near.length ? ", and the closest ones I have are:" : ". A few I know:"))), actions: ((near.length ? near : sample)).map(map_p_2).concat([lmAct, {label: "What can you do?", ask: "What can you do?"}])};
+    lmAct = {label: "Let the language model try", fn: fn_2};
+    sample = LS.shelf.slice().sort(() => (Math.random() - 0.5)).slice(0, 5);
+    return {md: ((("I do not have a pattern for that yet, and I would rather tell you than make something up! I write from a shelf of **" + LS.shelf.length) + " patterns**") + ((near.length ? ", and the closest ones I have are:" : ". A few I know:"))), actions: ((near.length ? near : sample)).map((p) => ({label: p.title, ask: ("write " + p.title.toLowerCase())})).concat([lmAct, {label: "What can you do?", ask: "What can you do?"}])};
   }
   function decodeLike(t) {
     return ((!(!C.decodeError(t))) && (t.length < 300)) && (!/\n.*\n/.test(t));
@@ -781,14 +673,8 @@
       if (!r) {
         return {md: "Nothing to review yet!"};
       }
-      function keep_x_8(x) {
-        return x.sev === "error";
-      }
-      function keep_x_9(x) {
-        return x.sev === "warn";
-      }
-      e = r.issues.filter(keep_x_8).length;
-      w = r.issues.filter(keep_x_9).length;
+      e = r.issues.filter((x) => (x.sev === "error")).length;
+      w = r.issues.filter((x) => (x.sev === "warn")).length;
       return {md: (r.issues.length ? ((((((((((((((("I looked through your " + ((LANGS[lang] || lang))) + " code and found **") + e) + " error") + (((e === 1) ? "" : "s"))) + "**, **") + w) + " warning") + (((w === 1) ? "" : "s"))) + "** and ") + (((r.issues.length - e) - w))) + " hint") + (((((r.issues.length - e) - w) === 1) ? "" : "s"))) + ". The list is in the Review panel, and the problem lines are marked in the editor margin!") + ((r.issues[0] ? (((("\n\nFirst up, line " + r.issues[0].line) + ": ") + r.issues[0].msg) + ".") : ""))) : "I looked through your code and found nothing wrong. It is clean as far as my checks go (they catch common mistakes, not every bug)!"), actions: [{label: "Fix what you can", ask: "fix it"}, {label: "Explain it", ask: "explain it"}, {label: "Run it", ask: "run it"}]};
     }
     if (v === "fix") {
@@ -812,10 +698,7 @@
     }
     if (v === "big") {
       const r = big();
-      function map_x_9(x) {
-        return ((((("**" + x.name) + "**: ") + x.big) + ", ") + x.why) + ".";
-      }
-      return {md: ((r && r.length) ? r.map(map_x_9).join("\n\n") : "I found no named functions to look at."), actions: []};
+      return {md: ((r && r.length) ? r.map((x) => (((((("**" + x.name) + "**: ") + x.big) + ", ") + x.why) + ".")).join("\n\n") : "I found no named functions to look at."), actions: []};
     }
     return null;
   }
@@ -860,29 +743,23 @@
     }
   }
   q.addEventListener("keydown", on_keydown_2);
-  function on_input_2() {
+  function on_input() {
     q.style.height = "auto";
     q.style.height = Math.min(160, q.scrollHeight) + "px";
   }
-  q.addEventListener("input", on_input_2);
+  q.addEventListener("input", on_input);
   function each_s(s) {
     let b;
     b = document.createElement("button");
     b.className = "chip";
     b.textContent = (s.length > 38) ? (s.slice(0, 36) + "...") : s;
-    function on_click_6() {
-      return send(s);
-    }
-    b.addEventListener("click", on_click_6);
+    b.addEventListener("click", () => send(s));
     $("#sug").append(b);
   }
   ["Write a debounce function", "Binary search in Python", "Make a click counter in HTML", "SQL window function", "TypeError: Cannot read properties of undefined (reading 'x')", "What can you do?"].forEach(each_s);
-  function on_click_7(e) {
+  function on_click_8(e) {
     let p, r;
-    function each_p_2(p) {
-      return p.remove();
-    }
-    document.querySelectorAll(".pop").forEach(each_p_2);
+    document.querySelectorAll(".pop").forEach((p) => p.remove());
     p = document.createElement("div");
     p.className = "pop";
     r = e.currentTarget.getBoundingClientRect();
@@ -891,24 +768,18 @@
       let b;
       b = document.createElement("button");
       b.textContent = x.n;
-      function on_click_8() {
+      function on_click_9() {
         window.CodaTheme.set(x.id);
         p.remove();
       }
-      b.addEventListener("click", on_click_8);
+      b.addEventListener("click", on_click_9);
       p.append(b);
     }
     window.CodaTheme.list.forEach(each_x_3);
     document.body.append(p);
-    function later_2() {
-      function on_click_9() {
-        return p.remove();
-      }
-      return document.addEventListener("click", on_click_9, {once: true});
-    }
-    setTimeout(later_2, 0);
+    setTimeout(() => document.addEventListener("click", () => p.remove(), {once: true}), 0);
   }
-  $("#themebtn").addEventListener("click", on_click_7);
+  $("#themebtn").addEventListener("click", on_click_8);
   addBot({md: (("Hi, I am **Coda**! I write code from a shelf of " + LS.shelf.length) + " patterns, and I review, explain, run, test and speed-check code you paste in. I am not a language model: when I do not know something I say so. Try one of the buttons below, or paste some code!"), actions: [{label: "What can you do?", ask: "What can you do?"}]});
   gutter();
   window.CodaApp = {brain: brain, find: find, run: runCode};

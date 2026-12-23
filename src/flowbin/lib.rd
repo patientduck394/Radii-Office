@@ -1,9 +1,8 @@
-# radix: js
 # Ask Lib (Unlicense / CC0): Lib, the nerdy bear, answers questions about Keydown.
 # Lib "trains" on Keydown when you first open him: he reads the chip catalog (kdcatalog.js, made from Keydown.guide()) and a set of hand-written Keydown topics,
 # builds a small search index, and then answers by name ("Gel Bubble Chip"), by syntax (#C#text# or ++R+text++) or by topic ("how do I make a heading").
 # Every answer is written in Keydown and drawn with the real Keydown engine, so the examples are live chips. Nothing leaves your browser.
-def fn_root_j1oz(root):
+def fn_root_mg6v(root):
     use strict
     FB = root.Flowbin
     UI = FB.ui
@@ -19,9 +18,7 @@ def fn_root_j1oz(root):
     def words(s):
         return String(s or "").toLowerCase().replace(regex(r"[^a-z0-9 ]+", "g"), " ").split(regex(r"\s+", "")).filter(Boolean)
     def keyWords(s):
-        def keep_w(w):
-            return not STOP.has(w)
-        return words(s).filter(keep_w)
+        return words(s).filter(lambda w: not STOP.has(w))
     def esc(s):
         return String(s).replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
     index = None
@@ -78,15 +75,11 @@ def fn_root_j1oz(root):
         async def fn():
             async def say(t, n):
                 onStep and onStep(t, n)
-                def fn_r(r):
-                    return setTimeout(r, 70)
-                await Promise(fn_r)
+                await Promise(lambda r: setTimeout(r, 70))
             entries = []
             cats = Map()
             await say("Reading the Keydown topics", TOPICS.length)
-            def each_t(t):
-                return entries.push({"kind": "topic", "name": t.name, "keys": Set(keyWords(t.name + " " + t.keys)), "topic": t})
-            TOPICS.forEach(each_t)
+            TOPICS.forEach(lambda t: entries.push({"kind": "topic", "name": t.name, "keys": Set(keyWords(t.name + " " + t.keys)), "topic": t}))
             cat = FB.kdUI.catalog() if typeof(FB.kdUI) != "undefined" and FB.kdUI.catalog else []
             n = 0
             seen = Set()
@@ -110,16 +103,10 @@ def fn_root_j1oz(root):
                         cats.set(home, [])
                     cats.get(home).push(e)
             await say("Learning the badges", 11)
-            def each_s(s):
-                return entries.push({"kind": "style", "name": s + " badge", "cat": "Badges", "codes": ["{badge text | blue | " + s + "}"], "pat": None, "keys": Set(["badge", "badges", s])})
-            ["soft", "solid", "outline", "dashed", "pill", "square", "tag", "glow", "gradient", "glass", "dot"].forEach(each_s)
+            ["soft", "solid", "outline", "dashed", "pill", "square", "tag", "glow", "gradient", "glass", "dot"].forEach(lambda s: entries.push({"kind": "style", "name": s + " badge", "cat": "Badges", "codes": ["{badge text | blue | " + s + "}"], "pat": None, "keys": Set(["badge", "badges", s])}))
             # document frequency for weighting
             df = Map()
-            def each_e(e):
-                def each_k(k):
-                    return df.set(k, (df.get(k) or 0) + 1)
-                return e.keys.forEach(each_k)
-            entries.forEach(each_e)
+            entries.forEach(lambda e: e.keys.forEach(lambda k: df.set(k, (df.get(k) or 0) + 1)))
             index = {"entries": entries, "cats": cats, "df": df, "styles": n, "topics": TOPICS.length}
             await say("All done", 0)
             return index
@@ -157,9 +144,7 @@ def fn_root_j1oz(root):
                 # just the opening part, for example #C#
                 op = e.pat.pre.replace(e.pat.tok, "\u0001")
                 if op.length > 1 and raw.length >= 2:
-                    def map_c(c):
-                        return "([A-Z]{1,2})" if c == "\u0001" else esc(c)
-                    r2 = RegExp("^" + op.split("").map(map_c).join("") + "$")
+                    r2 = RegExp("^" + op.split("").map(lambda c: "([A-Z]{1,2})" if c == "\u0001" else esc(c)).join("") + "$")
                     m2 = r2.exec(raw)
                     if m2:
                         const sc = e.pat.fixed - 2
@@ -195,7 +180,7 @@ def fn_root_j1oz(root):
         joined = " " + words(q).join(" ") + " "
         def map_e(e):
             sc = 0
-            def each_t_2(t):
+            def each_t(t):
                 if e.keys.has(t):
                     sc += Math.log(1 + N / (index.df.get(t) or 1))
                 else:
@@ -203,28 +188,20 @@ def fn_root_j1oz(root):
                         if k.length > 3 and t.length > 3 and (k.startsWith(t) or t.startsWith(k)):
                             sc += 0.6 * Math.log(1 + N / (index.df.get(k) or 1))
                             break
-            toks.forEach(each_t_2)
+            toks.forEach(each_t)
             nm = " " + words(e.name).join(" ") + " "
             if joined.includes(nm.replace(regex(r" chips? $", ""), " ")) and words(e.name).length > 1:
                 sc += 6
             if joined.includes(nm):
                 sc += 3
             return {"e": e, "sc": sc}
-        def keep_x(x):
-            return x.sc > 0
-        def compare_a(a, b):
-            return b.sc - a.sc
-        res = index.entries.map(map_e).filter(keep_x).sort(compare_a)
+        res = index.entries.map(map_e).filter(lambda x: x.sc > 0).sort(lambda a, b: b.sc - a.sc)
         return res
     # the first eight colors of the style, in rainbow order (red, orange, gold, yellow, lime, green, turquoise, teal)
     def chipLine(e, n):
-        def map_c_2(c):
-            return c.replace(regex(r"text", ""), "Aa")
-        return e.codes.slice(0, n or 8).map(map_c_2).join(" ")
+        return e.codes.slice(0, n or 8).map(lambda c: c.replace(regex(r"text", ""), "Aa")).join(" ")
     def letters(e):
-        def map_c_3(c):
-            return colorToken(c)
-        return e.codes.map(map_c_3).filter(Boolean)
+        return e.codes.map(lambda c: colorToken(c)).filter(Boolean)
     def fmtSyntax(e):
         return e.pat.shape if e.pat else e.codes[0]
     # ---------- writing the answer (in Keydown) ----------
@@ -242,9 +219,7 @@ def fn_root_j1oz(root):
             md += "\n(Swap `C` for a color letter and `text` for your words.)\n"
         md += "\n**Try it:** " + (codes[0].replace(regex(r"text", ""), "Aa") if e.tag else chipLine(e, 8)) + "\n"
         if cl.length > 1:
-            def map_c_4(c):
-                return "`" + c + "`"
-            md += "\n**Colors (" + cl.length + "):** " + cl.map(map_c_4).join(" ") + " in rainbow order.\n"
+            md += "\n**Colors (" + cl.length + "):** " + cl.map(lambda c: "`" + c + "`").join(" ") + " in rainbow order.\n"
         if hit.text:
             raw = codes[0].replace(regex(r"text", ""), hit.text) if e.tag else e.codes[0].split(colorToken(e.codes[0])).join(hit.color or colorToken(e.codes[0])).replace(regex(r"text", ""), hit.text)
             md += "\n**Your version:** `" + raw + "`\n\n**Live:** " + raw + "\n"
@@ -259,14 +234,10 @@ def fn_root_j1oz(root):
         return {"md": md, "actions": [{"label": "Insert example", "icon": "plus", "kind": "insert", "text": t.sample}, {"label": "Copy", "icon": "copy", "kind": "copy", "text": t.sample}] if t.sample else []}
     def overview():
         lines = []
-        def each_l(l, c):
-            return lines.push("- **" + c + "** (" + l.length + "): " + (CATINFO[c] or ""))
-        index.cats.forEach(each_l)
+        index.cats.forEach(lambda l, c: lines.push("- **" + c + "** (" + l.length + "): " + (CATINFO[c] or "")))
         return {"md": "I have studied **" + index.styles + " chip styles** in " + index.cats.size + " shelves and **" + index.topics + " Keydown topics**. Ask me about any of them!\n\n" + lines.join("\n") + "\n\nTry: *what is a Gel Bubble Chip*, `#C#text#`, *how do I make a table* or *surprise me*.", "actions": []}
     def surprise(seed):
-        def keep_e(e):
-            return e.kind == "style" and e.cat != "Style packs" and e.cat != "Badges"
-        pool = index.entries.filter(keep_e)
+        pool = index.entries.filter(lambda e: e.kind == "style" and e.cat != "Style packs" and e.cat != "Badges")
         e = pool[(seed + Date.now()) % pool.length]
         r = styleAnswer({"e": e}, "", seed)
         r.md = "Here is a surprise from the shelf!\n\n" + r.md.replace(regex(r"^[^]*?\n\n", ""), "")
@@ -340,21 +311,15 @@ def fn_root_j1oz(root):
         top = res[0]
         if top and top.sc >= 2:
             main = topicAnswer(top.e.topic, seed) if top.e.kind == "topic" else styleAnswer({"e": top.e}, q, seed)
-            def keep_r(r):
-                return r.sc >= top.sc * 0.62 and r.e != top.e and r.e.kind == "style"
-            more = res.slice(1, 6).filter(keep_r)
+            more = res.slice(1, 6).filter(lambda r: r.sc >= top.sc * 0.62 and r.e != top.e and r.e.kind == "style")
             if more.length:
-                def map_r(r):
-                    return "- " + r.e.codes[0].replace(regex(r"text", ""), "Aa") + " " + r.e.name + " `" + fmtSyntax(r.e) + "`"
-                main.md += "\n\n**You might also like:**\n" + more.slice(0, 4).map(map_r).join("\n")
+                main.md += "\n\n**You might also like:**\n" + more.slice(0, 4).map(lambda r: "- " + r.e.codes[0].replace(regex(r"text", ""), "Aa") + " " + r.e.name + " `" + fmtSyntax(r.e) + "`").join("\n")
             return main
         if syn and syn.near:
             r = styleAnswer({"e": syn.e}, q, seed)
             r.md = "I do not know that exact syntax, but this is the closest one I have studied:\n\n" + r.md
             return r
-        def map_r_2(r):
-            return "- " + r.e.name
-        close = res.slice(0, 4).map(map_r_2).join("\n")
+        close = res.slice(0, 4).map(lambda r: "- " + r.e.name).join("\n")
         return {"md": pick(["Hmm, my shelves are quiet on that one!", "I could not find that in ++C}Keydown++!", "That one ++Y##stumped this bear++!"], seed) + " Try the name of a chip (like *Aero chip*), a syntax (like `++R+text++`) or a topic (like *tables*)." + ("\n\nMaybe:\n" + close if close else ""), "actions": [{"label": "What do you know?", "icon": "lightbulb", "kind": "ask", "text": "what can you do"}]}
     Lib.reply = reply
     Lib.SUGGEST = ["What can you do?", "Create a glossy red pill style", "Write a debounce function", "Write a project plan for a school garden", "What is a Gel Bubble Chip?", "Tell me a joke", "/guide", "Can I train my own AI?"]
@@ -366,9 +331,7 @@ def fn_root_j1oz(root):
     PRE_WRITE = regex(r"^\s*(\/write\b|(?:please |kindly |can you |could you |would you |help me |i need |i want |i would like |i'd like |let's |lets )?(?:write|draft|create|make|prepare|compose|generate|put together|build|produce|give me|plan|outline|summari[sz]e|compare)\b|(?:a|an|my|the)\s+(?:readme|changelog|cover letter|press release|faq)\b)", "i")
     AGAIN = regex(r"^\s*(?:make it |try |do it |write it |give me )?(shorter|longer|more formal|formal|friendlier|more casual|casual|another|again|a different|different|redo|rewrite)\b", "i")
     lastWrite = None
-    def ensure_writer():
-        return root.LibWrite.load(MODEL_URL()) if root.LibWrite else Promise.reject(Error("The writer is not here."))
-    Lib.ensureWriter = ensure_writer
+    Lib.ensureWriter = lambda: root.LibWrite.load(MODEL_URL()) if root.LibWrite else Promise.reject(Error("The writer is not here."))
     # ---------- small helpers: arithmetic, unit conversion, dates ----------
     def smart(q):
         LW = root.LibWrite
@@ -383,9 +346,7 @@ def fn_root_j1oz(root):
             return {"md": "Converting! " + v.line.replace(regex(r" is (.+)$", ""), " is ++Y##$1++") + "!", "actions": [{"kind": "copy", "label": "Copy answer", "icon": "copy", "text": v.text}]}
         d = LW.dateQ(q)
         if d:
-            def replace_x(x):
-                return x.toUpperCase()
-            return {"md": "#C#" + d.name.replace(regex(r"^.", ""), replace_x) + "#: ++Y##" + d.text + "++!" if d.name else "It is ++Y##" + d.text + "++!", "actions": []}
+            return {"md": "#C#" + d.name.replace(regex(r"^.", ""), lambda x: x.toUpperCase()) + "#: ++Y##" + d.text + "++!" if d.name else "It is ++Y##" + d.text + "++!", "actions": []}
         return None
     # ---------- summaries of your document (only your own sentences are used) ----------
     lastSelText = ""
@@ -401,9 +362,7 @@ def fn_root_j1oz(root):
             lastSelText = t
     document.addEventListener("selectionchange", on_selectionchange)
     SUM_RE = regex(r"^\s*(\/summari[sz]e\b|(?:please |can you |could you |kindly )?(?:summari[sz]e|sum up|give me (?:a |the )?(?:summary|tl;?dr)|tl;?dr|shorten)\b|what(?:'s| is) (?:this|the|my) (?:document|page|doc|note|text|file) about)", "i")
-    def wants_summary(q):
-        return SUM_RE.test(q)
-    Lib.wantsSummary = wants_summary
+    Lib.wantsSummary = lambda q: SUM_RE.test(q)
     def currentDocText(inline):
         if inline and inline.length >= 160:
             return {"text": inline, "from": "what you pasted"}
@@ -459,30 +418,20 @@ def fn_root_j1oz(root):
         st = r.stats
         lines = ["Here is a " + "#C#" + opts.length + "# summary of " + src.from + (" (++C}" + r.title.replace(regex(r"[+#]", "g"), "") + "++)" if r.title and src.from.indexOf(r.title) < 0 else "") + "! I only used ++Y##your own sentences++, so nothing in it is made up.", ""]
         lines.push("**In short:** " + r.sentences[0], "")
-        def each_x(x):
-            return lines.push("- " + x)
-        r.sentences.slice(1).forEach(each_x)
+        r.sentences.slice(1).forEach(lambda x: lines.push("- " + x))
         if r.terms.length:
-            def map_t(t):
-                return "++C}" + t + "++"
-            lines.push("", "**Key terms:** " + r.terms.map(map_t).join(" "))
+            lines.push("", "**Key terms:** " + r.terms.map(lambda t: "++C}" + t + "++").join(" "))
         if r.heads.length > 1:
             lines.push("", "**Sections:** " + r.heads.slice(1, 9).join(", "))
         lines.push("", "-# " + st.words + " words, about " + st.minutes + " min to read, " + st.sections + " section" + ("" if st.sections == 1 else "s") + (", " + st.tasks + " open task" + ("" if st.tasks == 1 else "s") if st.tasks else "") + (", " + st.placeholders + " yellow chip" + ("" if st.placeholders == 1 else "s") + " still to fill in" if st.placeholders else ""))
-        def map_x(x):
-            return "- " + x
-        plain = "## Summary\n\n" + r.sentences.map(map_x).join("\n") + ("\n\nKey terms: " + r.terms.join(", ") if r.terms.length else "") + "\n"
+        plain = "## Summary\n\n" + r.sentences.map(lambda x: "- " + x).join("\n") + ("\n\nKey terms: " + r.terms.join(", ") if r.terms.length else "") + "\n"
         return {"md": lines.join("\n"), "actions": [{"kind": "insert", "label": "Insert", "icon": "plus", "text": plain}, {"kind": "copy", "label": "Copy", "icon": "copy", "text": plain}, {"kind": "sum", "label": "Shorter", "icon": "minus", "len": "short"}, {"kind": "sum", "label": "Longer", "icon": "plus", "len": "long"}]}
     Lib.summaryFlow = summary_flow
     # ---------- general facts: only from his small checked shelf, otherwise he says he does not know ----------
     def FACTS_URL():
         return root.__LIBBASE + "libfacts.json" if root.__LIBBASE else "libfacts.json?v=20261214b"
-    def ensure_facts():
-        return root.LibWrite.loadFacts(FACTS_URL()) if root.LibWrite else Promise.reject(Error("no writer"))
-    Lib.ensureFacts = ensure_facts
-    def is_social(q):
-        return not not social(q, 0)
-    Lib.isSocial = is_social
+    Lib.ensureFacts = lambda: root.LibWrite.loadFacts(FACTS_URL()) if root.LibWrite else Promise.reject(Error("no writer"))
+    Lib.isSocial = lambda q: not not social(q, 0)
     lastFact = None
     def doc_flow(text):
         LW = root.LibWrite
@@ -495,9 +444,7 @@ def fn_root_j1oz(root):
         if not r or not r.length:
             return None
         seed = hash(text.toLowerCase())
-        def map_x_2(x):
-            return "> " + x
-        return {"md": pick(["Here is what I found in ", "From ", "Looking through "], seed) + "#C#" + src.from + "#" + (", the closest sentences:" if r.length > 1 else ", the closest sentence:") + "\n\n" + r.map(map_x_2).join("\n\n") + "\n\nI only quote your own words, so nothing is made up!", "actions": [{"kind": "ask", "label": "Summarize it", "icon": "sparkle", "text": "summarize this"}]}
+        return {"md": pick(["Here is what I found in ", "From ", "Looking through "], seed) + "#C#" + src.from + "#" + (", the closest sentences:" if r.length > 1 else ", the closest sentence:") + "\n\n" + r.map(lambda x: "> " + x).join("\n\n") + "\n\nI only quote your own words, so nothing is made up!", "actions": [{"kind": "ask", "label": "Summarize it", "icon": "sparkle", "text": "summarize this"}]}
     Lib.docFlow = doc_flow
     def fact_flow(text):
         LW = root.LibWrite
@@ -522,21 +469,15 @@ def fn_root_j1oz(root):
             lastFact = {"q": text, "shown": [f.i]}
             return {"md": pick(["Good question! %bingo.C(Fact) ", "Ooh, I know this one! %bingo.C(Fact) ", "Let me check my shelf... %bingo.C(Fact) "], seed) + f.a, "actions": [{"kind": "ask", "label": "Tell me more", "icon": "sparkle", "text": "tell me more"}]}
         if LW.generalQuestion(text):
-            def keep_x_2(x):
-                return x.score >= 0.34
-            near = LW.factNear(LW.fixTypos(text)).filter(keep_x_2).slice(0, 2)
+            near = LW.factNear(LW.fixTypos(text)).filter(lambda x: x.score >= 0.34).slice(0, 2)
             if near.length:
-                def map_x_3(x):
-                    return {"kind": "ask", "label": LW.factQuestion(x.i) if LW.factQuestion else "This one", "icon": "help", "text": LW.factQuestion(x.i) if LW.factQuestion else text}
-                return {"md": "I am not sure I understood that one! " + "Did you mean one of these?", "actions": near.map(map_x_3)}
+                return {"md": "I am not sure I understood that one! " + "Did you mean one of these?", "actions": near.map(lambda x: {"kind": "ask", "label": LW.factQuestion(x.i) if LW.factQuestion else "This one", "icon": "help", "text": LW.factQuestion(x.i) if LW.factQuestion else text})}
             return {"md": pick(["Hmm, that one is not on my shelves!", "I do not know that one, and I would rather say so than guess!"], seed) + " I mostly know ++C}Keydown++, the Radii Office apps and ++Y##writing documents++, plus a shelf of facts about bears, animals, space, the body, science, history and computers. I can also ++Y##calculate++, ++Y##convert units++ and ++Y##summarize your document++. For anything else, a search engine will do better than a small bear!", "actions": [{"kind": "ask", "label": "What do you know?", "icon": "help", "text": "What can you do?"}, {"kind": "ask", "label": "A bear fact", "icon": "sparkle", "text": "Tell me a bear fact"}]}
         return None
     Lib.factFlow = fact_flow
     # ---------- skills: the style maker, the code helper and the chatty side (see libskills.js) ----------
     def esc2(t):
-        def replace_c(c):
-            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-        return String(t).replace(regex(r'[&<>"]', "g"), replace_c)
+        return String(t).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
     def skill_flow(text, kind):
         SK = root.LibSkills
         if not SK:
@@ -545,9 +486,7 @@ def fn_root_j1oz(root):
         if kind == "style":
             const r = SK.style(text)
             if r.ask:
-                def map_t_2(t):
-                    return {"kind": "ask", "label": t.replace(regex(r"^(Create|Make|Design) an? ", ""), ""), "icon": "sparkle", "text": t}
-                return {"md": "I would love to design a style with you! Describe it in your own words, with a ++C}color++, a ++C}finish++ (glossy, flat, glass, neon, outline, striped, dotted, rainbow, gradient, paper, 3D, sunken) and a ++C}shape++ (pill, square, leaf, blob). For example:", "actions": ["Create a glossy red pill style", "Make a neon cyan chip called night owl", "Design a striped orange badge", "Create a frosted glass lavender label", "Make a paper sticker style in yellow"].map(map_t_2)}
+                return {"md": "I would love to design a style with you! Describe it in your own words, with a ++C}color++, a ++C}finish++ (glossy, flat, glass, neon, outline, striped, dotted, rainbow, gradient, paper, 3D, sunken) and a ++C}shape++ (pill, square, leaf, blob). For example:", "actions": ["Create a glossy red pill style", "Make a neon cyan chip called night owl", "Design a striped orange badge", "Create a frosted glass lavender label", "Make a paper sticker style in yellow"].map(lambda t: {"kind": "ask", "label": t.replace(regex(r"^(Create|Make|Design) an? ", ""), ""), "icon": "sparkle", "text": t})}
             const md = pick(["Ooh, fun! Here is your new style: ", "Done! Meet your new style: ", "I designed it for you! "], seed) + "++C}" + r.name.replace(regex(r"-", "g"), " ") + "++\n\n" + "This is a real Keydown `@style` definition. Put the line below **once** on a page, then wrap your words in `{!" + r.name + "}` and `{/" + r.name + "}` anywhere on that page:\n\n```\n" + r.def + "\n```\n\n**Use it:** `" + r.use + "`\n\n-# Tweak it by saying \"bigger\", \"rounder\", \"darker\", \"more glow\", \"another color\" or \"flatter\"!"
             full = r.def + "\n\n" + r.use.replace("Your words", "Your words here") + "\n"
             def node_2():
@@ -559,24 +498,16 @@ def fn_root_j1oz(root):
                 [["#f4f7f9", "#1c2733"], ["#0f1a1f", "#e6f1f4"]].forEach(each_2)
                 wrap.style.cssText = "display:flex;gap:8px;margin:8px 0"
                 return wrap
-            def map_t_3(t):
-                return {"kind": "ask", "label": t, "icon": "sparkle", "text": t}
-            return {"md": md, "node": node_2, "actions": [{"kind": "insert", "label": "Insert", "icon": "plus", "text": full}, {"kind": "copy", "label": "Copy definition", "icon": "copy", "text": r.def}, {"kind": "copy", "label": "Copy as CSS", "icon": "copy", "text": r.css}].concat(["Make it bigger", "Make it rounder", "More glow", "Flatter", "Another color"].map(map_t_3))}
+            return {"md": md, "node": node_2, "actions": [{"kind": "insert", "label": "Insert", "icon": "plus", "text": full}, {"kind": "copy", "label": "Copy definition", "icon": "copy", "text": r.def}, {"kind": "copy", "label": "Copy as CSS", "icon": "copy", "text": r.css}].concat(["Make it bigger", "Make it rounder", "More glow", "Flatter", "Another color"].map(lambda t: {"kind": "ask", "label": t, "icon": "sparkle", "text": t}))}
         if kind == "code":
             const r = SK.code(text)
             if not r:
-                def compare_2():
-                    return Math.random() - 0.5
-                ts = SK.codeTitles().sort(compare_2).slice(0, 8)
-                def map_t_4(t):
-                    return {"kind": "ask", "label": t, "icon": "file", "text": "Write " + t.toLowerCase()}
-                return {"md": "I write code from a shelf of **" + SK.codeCount() + " patterns** that I know well (JavaScript, Python, HTML and CSS), and that one is not on it yet! I would rather say so than write something broken. Here are a few I can do:", "actions": ts.map(map_t_4)}
+                ts = SK.codeTitles().sort(lambda: Math.random() - 0.5).slice(0, 8)
+                return {"md": "I write code from a shelf of **" + SK.codeCount() + " patterns** that I know well (JavaScript, Python, HTML and CSS), and that one is not on it yet! I would rather say so than write something broken. Here are a few I can do:", "actions": ts.map(lambda t: {"kind": "ask", "label": t, "icon": "file", "text": "Write " + t.toLowerCase()})}
             fl = {"js": "javascript", "py": "python", "html": "html"}[r.lang]
             nice = {"js": "JavaScript", "py": "Python", "html": "HTML"}[r.lang]
             let md = pick(["Here you go! ", "Easy one! ", "Coming right up! "], seed) + "**" + r.title + "** in " + nice + ". " + r.note + ("\n\n-# I only write JavaScript, Python and HTML, so here is the " + nice + " version of the same idea!" if r.other else "") + "\n\n```" + fl + "\n" + r.src + "\n```"
-            def map_l2(l2):
-                return {"kind": "ask", "label": "In " + {"js": "JavaScript", "py": "Python", "html": "HTML"}[l2], "icon": "file", "text": "now in " + {"js": "javascript", "py": "python", "html": "html"}[l2]}
-            acts = [{"kind": "copy", "label": "Copy code", "icon": "copy", "text": r.src}, {"kind": "insert", "label": "Insert", "icon": "plus", "text": "```" + fl + "\n" + r.src + "\n```\n"}].concat(r.langs.map(map_l2))
+            acts = [{"kind": "copy", "label": "Copy code", "icon": "copy", "text": r.src}, {"kind": "insert", "label": "Insert", "icon": "plus", "text": "```" + fl + "\n" + r.src + "\n```\n"}].concat(r.langs.map(lambda l2: {"kind": "ask", "label": "In " + {"js": "JavaScript", "py": "Python", "html": "HTML"}[l2], "icon": "file", "text": "now in " + {"js": "javascript", "py": "python", "html": "html"}[l2]}))
             out = {"md": md, "actions": acts}
             if r.lang == "html":
                 def node_3():
@@ -590,9 +521,7 @@ def fn_root_j1oz(root):
             return r or None
         return None
     Lib.skillFlow = skill_flow
-    def wants_write(q):
-        return PRE_WRITE.test(q) or lastWrite and AGAIN.test(q)
-    Lib.wantsWrite = wants_write
+    Lib.wantsWrite = lambda q: PRE_WRITE.test(q) or lastWrite and AGAIN.test(q)
     def writeDoc(request, opts):
         LW = root.LibWrite
         opts = Object.assign({}, opts or {})
@@ -614,16 +543,8 @@ def fn_root_j1oz(root):
     def typePicker(topic, msg, guesses):
         list = root.LibWrite.types()
         g = guesses or []
-        def map_id(id):
-            def find_t(t):
-                return t.id == id
-            return list.find(find_t)
-        def keep_t(t):
-            return g.indexOf(t.id) < 0
-        sorted = g.map(map_id).filter(Boolean).concat(list.filter(keep_t))
-        def map_t_5(t):
-            return {"kind": "write", "label": t.name, "icon": "file", "request": "write " + ("about " + topic if topic else "a document"), "opts": {"type": t.id}}
-        return {"md": msg, "actions": sorted.slice(0, 12).map(map_t_5)}
+        sorted = g.map(lambda id: list.find(lambda t: t.id == id)).filter(Boolean).concat(list.filter(lambda t: g.indexOf(t.id) < 0))
+        return {"md": msg, "actions": sorted.slice(0, 12).map(lambda t: {"kind": "write", "label": t.name, "icon": "file", "request": "write " + ("about " + topic if topic else "a document"), "opts": {"type": t.id}})}
     def write_flow(text, extra):
         LW = root.LibWrite
         if not LW or not LW.ready():
@@ -676,43 +597,31 @@ def fn_root_j1oz(root):
             pv = h("div", {"class": "libs-pv kd-doc"})
             UI.kd(pv, shown(x.code))
             nm = h("input", {"class": "libs-name", "placeholder": "Name it", "aria-label": "Name"})
-            def on_change():
-                return root.LibSheet.update(x.id, {"name": nm.value}).catch(fail)
-            nm.addEventListener("change", on_change)
+            nm.addEventListener("change", lambda: root.LibSheet.update(x.id, {"name": nm.value}).catch(fail))
             nt = h("input", {"class": "libs-memo", "placeholder": "Add a note...", "aria-label": "Note"})
-            def on_change_2():
-                return root.LibSheet.update(x.id, {"note": nt.value}).catch(fail)
-            nt.addEventListener("change", on_change_2)
+            nt.addEventListener("change", lambda: root.LibSheet.update(x.id, {"note": nt.value}).catch(fail))
             def tool_fn():
-                return act({"kind": "insert", "text": x.code})
-            def tool_fn_2():
-                return act({"kind": "copy", "text": x.code})
-            def tool_fn_3():
                 el.classList.add("out")
                 def later_2():
-                    def on_error(e):
+                    def on_error_2(e):
                         el.classList.remove("out")
                         fail(e)
-                    return root.LibSheet.remove(x.id).catch(on_error)
+                    return root.LibSheet.remove(x.id).catch(on_error_2)
                 setTimeout(later_2, 190)
-            def onclick_2():
-                return act({"kind": "copy", "text": x.code})
-            el = h("div", {"class": "libs-row"}, h("div", {"class": "libs-top"}, pv, nm, h("div", {"class": "libs-btns"}, tool("plus", "Insert", tool_fn), tool("copy", "Copy", tool_fn_2), tool("trash", "Remove", tool_fn_3, "del"))), h("button", {"class": "libs-code", "type": "button", "title": "Copy", "onclick": onclick_2}, x.code), nt)
+            el = h("div", {"class": "libs-row"}, h("div", {"class": "libs-top"}, pv, nm, h("div", {"class": "libs-btns"}, tool("plus", "Insert", lambda: act({"kind": "insert", "text": x.code})), tool("copy", "Copy", lambda: act({"kind": "copy", "text": x.code})), tool("trash", "Remove", tool_fn, "del"))), h("button", {"class": "libs-code", "type": "button", "title": "Copy", "onclick": lambda: act({"kind": "copy", "text": x.code})}, x.code), nt)
             return {"el": el, "nm": nm, "nt": nt}
         def draw():
             q = find.value.trim().toLowerCase()
             shownCount = 0
             at = 0
             note.textContent = items.length + " saved" if items.length else ""
-            def map_x_4(x):
-                return x.id
-            ids = Set(items.map(map_x_4))
+            ids = Set(items.map(lambda x: x.id))
             def each_r(r, id):
                 if not ids.has(id):
                     r.el.remove()
                     rows.delete(id)
             rows.forEach(each_r)
-            def each_x_2(x):
+            def each_x(x):
                 r = rows.get(x.id)
                 if not r:
                     r = make(x)
@@ -729,7 +638,7 @@ def fn_root_j1oz(root):
                 r.el.hidden = not hit
                 if hit:
                     shownCount += 1
-            items.forEach(each_x_2)
+            items.forEach(each_x)
             empty.textContent = "Nothing saved yet! Press Save to Cheatsheet under a style, or tap the stars in /guide." if not items.length else ("Nothing matches that!" if not shownCount else "")
             empty.hidden = not empty.textContent
             find.hidden = items.length < 2 and not q
@@ -749,14 +658,8 @@ def fn_root_j1oz(root):
         own.addEventListener("keydown", on_keydown)
         find.addEventListener("input", draw)
         def page():
-            def map_x_5(x):
-                return "- " + ("**" + x.name.replace(regex(r"\*", "g"), "") + "** " if x.name else "") + shown(x.code) + " `" + x.code.replace(regex(r"`", "g"), "") + "`" + (" " + x.note if x.note else "")
-            return "# My Cheatsheet\n\n" + items.map(map_x_5).join("\n")
-        def onclick_3():
-            return act({"kind": "copy", "text": page()})
-        def onclick_4():
-            return act({"kind": "insert", "text": page()})
-        foot = h("div", {"class": "libs-foot"}, h("button", {"class": "libs-link", "type": "button", "onclick": onclick_3}, ico("copy"), "Copy as a page"), h("button", {"class": "libs-link", "type": "button", "onclick": onclick_4}, ico("plus"), "Insert as a page"))
+            return "# My Cheatsheet\n\n" + items.map(lambda x: "- " + ("**" + x.name.replace(regex(r"\*", "g"), "") + "** " if x.name else "") + shown(x.code) + " `" + x.code.replace(regex(r"`", "g"), "") + "`" + (" " + x.note if x.note else "")).join("\n")
+        foot = h("div", {"class": "libs-foot"}, h("button", {"class": "libs-link", "type": "button", "onclick": lambda: act({"kind": "copy", "text": page()})}, ico("copy"), "Copy as a page"), h("button", {"class": "libs-link", "type": "button", "onclick": lambda: act({"kind": "insert", "text": page()})}, ico("plus"), "Insert as a page"))
         foot.hidden = True
         find.hidden = True
         empty.hidden = True
@@ -774,11 +677,7 @@ def fn_root_j1oz(root):
         root.LibSheet.list().then(then_l).catch(fail)
         return box
     def keep(code, name):
-        def then_2():
-            return UI.toast("Saved to My Cheatsheet!")
-        def on_error_2(e):
-            return UI.toast(e.message or "That did not save!", {"bad": True})
-        return root.LibSheet.add({"code": code, "name": name or ""}).then(then_2).catch(on_error_2)
+        return root.LibSheet.add({"code": code, "name": name or ""}).then(lambda: UI.toast("Saved to My Cheatsheet!")).catch(lambda e: UI.toast(e.message or "That did not save!", {"bad": True}))
     # ---------- /guide: browse the styles by category ----------
     guideCache = Map()
     def sample(code):
@@ -793,48 +692,40 @@ def fn_root_j1oz(root):
         guideCache.set(k, el.innerHTML)
         return el.innerHTML
     def guideEl(ask, start):
-        def keep_e_2(e):
-            return e.kind == "style" and e.core
-        cats = [["Core", index.entries.filter(keep_e_2)]].concat([*index.cats.entries()])
+        cats = [["Core", index.entries.filter(lambda e: e.kind == "style" and e.core)]].concat(list(index.cats.entries()))
         box = h("div", {"class": "libguide"})
         tabs = h("div", {"class": "libg-tabs"})
         grid = h("div", {"class": "libg-grid"})
         more = h("div", {"class": "libg-more"})
-        def find_index([n]):
-            return start and n.toLowerCase().includes(String(start).toLowerCase())
-        cur = Math.max(0, cats.findIndex(find_index))
+        cur = Math.max(0, cats.findIndex(lambda [n]: start and n.toLowerCase().includes(String(start).toLowerCase())))
         limit = 48
         def draw():
             tabs.textContent = ""
             def each_3([n, l], i):
-                def onclick_5():
+                def onclick_3():
                     cur = i
                     limit = 48
                     draw()
-                return tabs.append(h("button", {"class": "libg-tab" + (" on" if i == cur else ""), "onclick": onclick_5}, n, h("small", {"text": String(l.length)})))
+                return tabs.append(h("button", {"class": "libg-tab" + (" on" if i == cur else ""), "onclick": onclick_3}, n, h("small", {"text": String(l.length)})))
             cats.forEach(each_3)
             grid.textContent = ""
             more.textContent = ""
             name, list = cats[cur]
             box.dataset.cat = name
-            def each_e_2(e, i):
-                def onclick_6():
-                    return ask(e.name)
-                b = h("button", {"class": "libg-item", "title": e.name + "  " + (tagForm(e)[0] if e.tag else fmtSyntax(e)), "style": "--i:" + i % 24, "onclick": onclick_6})
+            def each_e(e, i):
+                b = h("button", {"class": "libg-item", "title": e.name + "  " + (tagForm(e)[0] if e.tag else fmtSyntax(e)), "style": "--i:" + i % 24, "onclick": lambda: ask(e.name)})
                 s = h("span", {"class": "libg-s"})
                 s.innerHTML = sample(tagForm(e)[0] if e.tag else e.codes[0])
                 b.append(s, h("small", {"text": e.name.replace(regex(r" Chips?$", ""), "")}))
                 code = tagForm(e)[0] if e.tag else e.codes[0]
-                def onclick_7():
-                    return keep(code, e.name.replace(regex(r" Chips?$", ""), ""))
-                star = h("button", {"class": "libg-star", "type": "button", "title": "Save " + e.name + " to My Cheatsheet", "aria-label": "Save to My Cheatsheet", "onclick": onclick_7}, ico("star"))
+                star = h("button", {"class": "libg-star", "type": "button", "title": "Save " + e.name + " to My Cheatsheet", "aria-label": "Save to My Cheatsheet", "onclick": lambda: keep(code, e.name.replace(regex(r" Chips?$", ""), ""))}, ico("star"))
                 grid.append(h("div", {"class": "libg-cell"}, b, star))
-            list.slice(0, limit).forEach(each_e_2)
+            list.slice(0, limit).forEach(each_e)
             if list.length > limit:
-                def onclick_8():
+                def onclick_4():
                     limit += 60
                     draw()
-                more.append(h("button", {"class": "btn sm", "onclick": onclick_8}, "Show more (" + (list.length - limit) + " left)"))
+                more.append(h("button", {"class": "btn sm", "onclick": onclick_4}, "Show more (" + (list.length - limit) + " left)"))
         box.append(tabs, grid, more)
         draw()
         return box
@@ -923,30 +814,20 @@ def fn_root_j1oz(root):
             prev = h("div", {"class": "libdoc-b kd-doc"})
             UI.kd(prev, d.md)
             refine = [["Shorter", {"length": "short"}], ["Longer", {"length": "long"}], ["More formal", {"tone": "formal"}], ["Friendlier", {"tone": "friendly"}], ["Another take", {"seed": (d.opts.seed or 0) + 1}]]
-            def map_t_6(t):
-                return h("option", {"value": t.id}, t.name)
-            types = h("select", {"class": "libtype", "aria-label": "Change the kind of document", "title": "Change the kind of document"}, h("option", {"value": ""}, "Change type..."), root.LibWrite.types().map(map_t_6))
-            def on_change_3():
+            types = h("select", {"class": "libtype", "aria-label": "Change the kind of document", "title": "Change the kind of document"}, h("option", {"value": ""}, "Change type..."), root.LibWrite.types().map(lambda t: h("option", {"value": t.id}, t.name)))
+            def on_change():
                 if types.value:
                     id = types.value
-                    def find_t_2(t):
-                        return t.id == id
-                    nm = root.LibWrite.types().find(find_t_2).name
+                    nm = root.LibWrite.types().find(lambda t: t.id == id).name
                     add("me", h("div", {"class": "libmsg", "text": "As a " + nm.toLowerCase()}))
                     say(writeDoc(d.request, Object.assign({}, d.opts, {"type": id})))
-            types.addEventListener("change", on_change_3)
-            def onclick_9():
-                return act({"kind": "insert", "text": d.md})
-            def onclick_10():
-                return act({"kind": "copy", "text": d.md})
-            def onclick_11():
-                return act({"kind": "page", "title": d.title, "text": d.md})
-            bar = h("div", {"class": "libact libdoc-act"}, h("button", {"class": "btn sm", "onclick": onclick_9}, ico("plus"), "Insert"), h("button", {"class": "btn sm", "onclick": onclick_10}, ico("copy"), "Copy Keydown"), h("button", {"class": "btn sm", "onclick": onclick_11}, ico("file-plus"), "Make a page") if FB.createPage else None)
+            types.addEventListener("change", on_change)
+            bar = h("div", {"class": "libact libdoc-act"}, h("button", {"class": "btn sm", "onclick": lambda: act({"kind": "insert", "text": d.md})}, ico("plus"), "Insert"), h("button", {"class": "btn sm", "onclick": lambda: act({"kind": "copy", "text": d.md})}, ico("copy"), "Copy Keydown"), h("button", {"class": "btn sm", "onclick": lambda: act({"kind": "page", "title": d.title, "text": d.md})}, ico("file-plus"), "Make a page") if FB.createPage else None)
             def map_2([l, ex]):
-                def onclick_12():
+                def onclick_6():
                     add("me", h("div", {"class": "libmsg", "text": l}))
                     say(writeDoc(d.request, Object.assign({}, d.opts, ex, {} if ex.seed else {"seed": (d.opts.seed or 0) + 1})))
-                return h("button", {"class": "libchip", "onclick": onclick_12}, l)
+                return h("button", {"class": "libchip", "onclick": onclick_6}, l)
             bar2 = h("div", {"class": "libact libdoc-act"}, refine.map(map_2), types)
             return h("div", {"class": "libdoc"}, h("div", {"class": "libdoc-h"}, h("b", {"text": d.typeName}), h("small", {"text": d.words + " words, " + d.placeholders + " yellow chips to fill in"})), prev, bar, bar2)
         def say(r):
@@ -959,20 +840,12 @@ def fn_root_j1oz(root):
                     # preview not available
                     pass
             if r.guide != None:
-                def guide_el_fn_n(n):
-                    return send(n)
-                body.append(guideEl(guide_el_fn_n, r.guide))
+                body.append(guideEl(lambda n: send(n), r.guide))
             if r.sheet:
                 openSheet()
             if r.save:
                 keep(r.save.code, r.save.name)
-            def keep_a(a):
-                return a.kind != "chips" or o.chips
-            def map_a(a):
-                def onclick_13():
-                    return act(a)
-                return h("button", {"class": "btn sm", "onclick": onclick_13}, ico(a.icon or "check"), a.label)
-            acts = h("div", {"class": "libact"}, r.actions.filter(keep_a).map(map_a)) if r.actions and r.actions.length else None
+            acts = h("div", {"class": "libact"}, r.actions.filter(lambda a: a.kind != "chips" or o.chips).map(lambda a: h("button", {"class": "btn sm", "onclick": lambda: act(a)}, ico(a.icon or "check"), a.label))) if r.actions and r.actions.length else None
             card = docCard(r.doc) if r.doc else None
             bub = add("lib", h("div", {"class": "libcol"}, body, card, acts))
             bub.classList.add("in")
@@ -1035,25 +908,15 @@ def fn_root_j1oz(root):
                     # ok
                     pass
                 wr = Lib.docFlow(text)
-            def fn_r_2(r):
-                return setTimeout(r, 380 + Math.min(500, text.length * 8))
-            await Promise(fn_r_2)
+            await Promise(lambda r: setTimeout(r, 380 + Math.min(500, text.length * 8)))
             dots.remove()
             say(wr or reply(text))
         def on_keydown_3(e):
             if e.key == "Enter":
                 send()
         inp.addEventListener("keydown", on_keydown_3)
-        def onclick_14():
-            return openSheet()
-        def onclick_15():
-            return send()
-        form = h("div", {"class": "libin"}, h("button", {"class": "btn libsheetbtn", "type": "button", "title": "My Cheatsheet", "aria-label": "My Cheatsheet", "onclick": onclick_14}, ico("book")), inp, h("button", {"class": "btn libgo", "onclick": onclick_15}, ico("send"), "Ask"))
-        def each_s_2(s):
-            def onclick_16():
-                return send(s)
-            return sug.append(h("button", {"class": "libchip", "onclick": onclick_16}, s))
-        Lib.SUGGEST.forEach(each_s_2)
+        form = h("div", {"class": "libin"}, h("button", {"class": "btn libsheetbtn", "type": "button", "title": "My Cheatsheet", "aria-label": "My Cheatsheet", "onclick": lambda: openSheet()}, ico("book")), inp, h("button", {"class": "btn libgo", "onclick": lambda: send()}, ico("send"), "Ask"))
+        Lib.SUGGEST.forEach(lambda s: sug.append(h("button", {"class": "libchip", "onclick": lambda: send(s)}, s)))
         el.append(log, sug, form)
         # first time: Lib studies Keydown, then says hello
         study = h("div", {"class": "libstudy"}, h("b", {"text": "Lib is studying Keydown..."}), h("div", {"class": "gbar"}, h("i")), h("small", {"class": "muted", "text": "Reading the guide"}))
@@ -1066,18 +929,16 @@ def fn_root_j1oz(root):
                 done += 1
                 study.querySelector("i").style.width = Math.min(100, Math.round(done / total * 100)) + "%"
                 study.lastChild.textContent = t
-            def then_3():
+            def then_2():
                 study.closest(".libb").remove()
                 greet()
-            Lib.train(train_fn_t).then(then_3)
+            Lib.train(train_fn_t).then(then_2)
         else:
             greet()
         def greet():
             say({"md": "Hi, I am %bingo.C(Lib)! I have studied ++C}" + index.styles + " chip styles++ and ++C}" + index.topics + " Keydown topics++. Ask me by name (*Gel Bubble Chip*), by syntax (`#C#text#`) or by topic (*how do I make a heading*). I can also ++Y##write documents++, ++Y##design new styles++ with you, ++Y##write code++ and ++Y##chat++! Ask me *what can you do*!", "actions": []})
             sug.style.display = ""
-            def later_5():
-                return inp.focus()
-            setTimeout(later_5, 50)
+            setTimeout(lambda: inp.focus(), 50)
         el.send = send
         return el
     UI.libChat = lib_chat
@@ -1174,18 +1035,14 @@ def fn_root_j1oz(root):
                 else:
                     UI.toast("Open a page in edit mode and press Chips!")
             quick = {"chat": UI.libChat({"insert": insert_2, "chips": (fn_n) if FB.kdUI and FB.kdUI.chipPicker else None})}
-        def onclick_17():
-            return quick.close()
-        el = h("div", {"class": "libquick", "role": "dialog", "aria-label": "Ask Lib"}, h("div", {"class": "libqh"}, h("img", {"class": "libmini", "src": "brand/assets/lib-cyan.svg", "width": 28, "height": 20, "alt": ""}), h("b", {"text": "Ask Lib"}), h("small", {"text": "Ctrl J"}), h("span", {"class": "grow"}), h("button", {"class": "ibtn", "title": "Close", "aria-label": "Close", "onclick": onclick_17}, ico("x"))), quick.chat)
+        el = h("div", {"class": "libquick", "role": "dialog", "aria-label": "Ask Lib"}, h("div", {"class": "libqh"}, h("img", {"class": "libmini", "src": "brand/assets/lib-cyan.svg", "width": 28, "height": 20, "alt": ""}), h("b", {"text": "Ask Lib"}), h("small", {"text": "Ctrl J"}), h("span", {"class": "grow"}), h("button", {"class": "ibtn", "title": "Close", "aria-label": "Close", "onclick": lambda: quick.close()}, ico("x"))), quick.chat)
         quick.el = el
         document.body.append(el)
-        def frame():
-            return el.classList.add("in")
-        requestAnimationFrame(frame)
-        def later_6():
+        requestAnimationFrame(lambda: el.classList.add("in"))
+        def later_5():
             i = quick.chat.querySelector(".libin input")
             i and i.focus()
-        setTimeout(later_6, 60)
+        setTimeout(later_5, 60)
         def fn_e(e):
             if e.key == "Escape":
                 e.stopPropagation()
@@ -1195,9 +1052,7 @@ def fn_root_j1oz(root):
         def close_2():
             document.removeEventListener("keydown", esc, True)
             el.classList.remove("in")
-            def later_7():
-                return el.remove()
-            setTimeout(later_7, 160)
+            setTimeout(lambda: el.remove(), 160)
         quick.close = close_2
     UI.libQuick = lib_quick
     def on_keydown_4(e):
@@ -1214,4 +1069,4 @@ def fn_root_j1oz(root):
     UI.libView = lib_view
     UI.extraRoutes = Object.assign(UI.extraRoutes or {}, {"lib": UI.libView})
     UI.extraTitles = Object.assign(UI.extraTitles or {}, {"lib": "Ask Lib"})
-fn_root_j1oz(window if typeof(window) != "undefined" else globalThis)
+fn_root_mg6v(window if typeof(window) != "undefined" else globalThis)

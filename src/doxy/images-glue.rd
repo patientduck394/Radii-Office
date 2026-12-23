@@ -1,9 +1,8 @@
-# radix: js
 # OpenDB Images for the document editor (Writeout + Bitbook)! Opens the
 # Radii Images picker and drops the chosen OpenDB picture (and a source line,
 # if you ask for one) at your caret. Works from the ribbon (Insert > OpenDB
 # Images) and from the Classic Insert menu!
-def fn_6btu():
+def fn_ez7i():
     use strict
     KEY = window.RADII_COLLAB_APP and window.RADII_COLLAB_APP.key or ("bitbook" if location.pathname.indexOf("bitbook") != -1 else "writeout")
     THEME = {"accent": "#9333ea", "accent2": "#d946ef", "glow": "rgba(147,51,234,.3)"} if KEY == "bitbook" else {"accent": "#0284c7", "accent2": "#38bdf8", "glow": "rgba(2,132,199,.3)"}
@@ -68,4 +67,4 @@ def fn_6btu():
                 return
             return orig.apply(this, arguments)
         window.runInsertKind = run_insert_kind
-fn_6btu()
+fn_ez7i()

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Amber + radii-table.js: a table sits in a text box on the slide! Double-click it to type in the cells,
 # and while you do, the bar above it adds or removes rows and columns.
 if not window.RadiiTable:

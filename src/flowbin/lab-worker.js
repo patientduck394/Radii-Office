@@ -20,21 +20,9 @@ function build(text, size, N) {
   cfg = SIZES[size] || SIZES.small;
   toks = tokenize(text);
   freq = new Map();
-  function each_t(t) {
-    return freq.set(t, (((freq.get(t) || 0)) + 1));
-  }
-  toks.forEach(each_t);
-  function compare_a(a, b) {
-    return b[1] - a[1];
-  }
-  function map_x(x) {
-    return x[0];
-  }
-  function map_w(w, i) {
-    return [w, i];
-  }
-  vocab = ["<s>", "<unk>", ...[...freq.entries()].sort(compare_a).slice(0, (cfg.V - 2)).map(map_x)];
-  idx = new Map(vocab.map(map_w));
+  toks.forEach((t) => freq.set(t, (((freq.get(t) || 0)) + 1)));
+  vocab = ["<s>", "<unk>", ...Array.from(freq.entries()).sort((a, b) => (b[1] - a[1])).slice(0, (cfg.V - 2)).map((x) => x[0])];
+  idx = new Map(vocab.map((w, i) => [w, i]));
   V = vocab.length;
   d = cfg.d;
   h = cfg.h;
@@ -179,23 +167,14 @@ function detok(ws) {
 }
 function generate(m, prompt, n, temp, topk) {
   let N, idx, ids, out, recent, sentences, V, cand, top, pr, pick;
-  function map_w_2(w, i) {
-    return [w, i];
-  }
   N = m.cfg.N;
-  idx = new Map(m.vocab.map(map_w_2));
+  idx = new Map(m.vocab.map((w, i) => [w, i]));
   ids = [];
   for (let i = 0; i < N; i += 1) {
     ids.push(0);
   }
-  function each_t_2(t) {
-    return ids.push((idx.has(t) ? idx.get(t) : 1));
-  }
-  tokenize(prompt).forEach(each_t_2);
-  function map_t(t) {
-    return t;
-  }
-  out = tokenize(prompt).map(map_t);
+  tokenize(prompt).forEach((t) => ids.push((idx.has(t) ? idx.get(t) : 1)));
+  out = tokenize(prompt).map((t) => t);
   recent = [];
   sentences = 0;
   for (let s = 0; s < n; s += 1) {
@@ -214,10 +193,7 @@ function generate(m, prompt, n, temp, topk) {
     for (let v = 0; v < V; v += 1) {
       cand.push(v);
     }
-    function compare_a_2(a, b) {
-      return lg[b] - lg[a];
-    }
-    cand.sort(compare_a_2);
+    cand.sort((a, b) => (lg[b] - lg[a]));
     top = cand.slice(0, Math.max(2, topk));
     let mx = lg[top[0]];
     let z = 0;
@@ -272,10 +248,7 @@ async function train(msg) {
   for (let i = 0; i < N; i += 1) {
     ids.push(0);
   }
-  function each_t_3(t) {
-    return ids.push((m.idx.has(t) ? m.idx.get(t) : 1));
-  }
-  m.toks.forEach(each_t_3);
+  m.toks.forEach((t) => ids.push((m.idx.has(t) ? m.idx.get(t) : 1)));
   total = ids.length - N;
   if (total < 50) {
     postMessage({t: "error", error: "That is too little text to learn from. Add a few paragraphs (at least a few hundred words)!"});
@@ -303,10 +276,7 @@ async function train(msg) {
           postMessage({t: "prog", epoch: (ep + 1), epochs: epochs, pct: (((ep + (s / cap))) / epochs), loss: (sum / cnt)});
           t0 = Date.now();
         }
-        function fn_r(r) {
-          return setTimeout(r, 0);
-        }
-        await new Promise(fn_r);
+        await new Promise((r) => setTimeout(r, 0));
       }
     }
     if (cnt) {
@@ -314,10 +284,7 @@ async function train(msg) {
       postMessage({t: "prog", epoch: (ep + 1), epochs: epochs, pct: (((ep + 1)) / epochs), loss: (sum / cnt), sample: sample(m), epochDone: true});
     }
   }
-  function keep_b(b, i, a) {
-    return a.indexOf(b) === i;
-  }
-  postMessage({t: "done", model: pack(m), stopped: stopFlag}, [m.E.buffer, m.W1.buffer, m.b1.buffer, m.W2.buffer, m.b2.buffer].filter(keep_b));
+  postMessage({t: "done", model: pack(m), stopped: stopFlag}, [m.E.buffer, m.W1.buffer, m.b1.buffer, m.W2.buffer, m.b2.buffer].filter((b, i, a) => (a.indexOf(b) === i)));
 }
 function pack(m) {
   return {cfg: m.cfg, vocab: m.vocab, E: m.E, W1: m.W1, b1: m.b1, W2: m.W2, b2: m.b2, loss: m.loss};
@@ -325,10 +292,7 @@ function pack(m) {
 function hydrate(p) {
   let m;
   m = Object.assign({}, p);
-  function map_w_3(w, i) {
-    return [w, i];
-  }
-  m.idx = new Map(p.vocab.map(map_w_3));
+  m.idx = new Map(p.vocab.map((w, i) => [w, i]));
   m.E = new Float32Array(p.E);
   m.W1 = new Float32Array(p.W1);
   m.b1 = new Float32Array(p.b1);
@@ -337,14 +301,11 @@ function hydrate(p) {
   m.loss = ((p.loss || [])).slice();
   return m;
 }
-function onmessage_xaoo(ev) {
+function onmessage_ie2c(ev) {
   let m, mm;
   m = ev.data;
   if (m.t === "train") {
-    function on_error(e) {
-      return postMessage({t: "error", error: String(((e && e.message) || e))});
-    }
-    train(m).catch(on_error);
+    train(m).catch((e) => postMessage({t: "error", error: String(((e && e.message) || e))}));
   } else if (m.t === "stop") {
     stopFlag = true;
   } else if (m.t === "gen") {
@@ -367,4 +328,4 @@ function onmessage_xaoo(ev) {
     }
   }
 }
-onmessage = onmessage_xaoo;
+onmessage = onmessage_ie2c;

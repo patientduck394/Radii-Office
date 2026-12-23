@@ -17,10 +17,7 @@ function start() {
     let name;
     name = APPS[b.getAttribute("data-download-app")];
     if (name) {
-      function on_click() {
-        return popup.open(name);
-      }
-      b.addEventListener("click", on_click);
+      b.addEventListener("click", () => popup.open(name));
     }
   }
   document.querySelectorAll("[data-download-app]").forEach(each_b);

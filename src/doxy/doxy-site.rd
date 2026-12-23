@@ -1,15 +1,12 @@
-# radix: js
 # Doxy (Unlicense / CC0): turns the pages of a Writeout-style document into a documentation site.
 # Every page of the document (a page break starts a new one) becomes a page of the site: sidebar with sections, search, dark mode,
 # on-page table of contents and previous/next links. Export gives a ZIP of plain HTML files you can host anywhere (GitHub Pages, Netlify, Cloudflare Pages...).
 # Only the CSS that the pages really use is copied from Keydown, so the site stays small.
-def fn_root_c39j(root):
+def fn_root_7pwj(root):
     use strict
     Doxy = (root.DoxySite := {})
     def esc(s):
-        def replace_c(c):
-            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-        return String("" if s == None else s).replace(regex(r'[&<>"]', "g"), replace_c)
+        return String("" if s == None else s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
     def slugify(s):
         return String(s or "").toLowerCase().normalize("NFKD").replace(regex(r"[^a-z0-9]+", "g"), "-").replace(regex(r"^-+|-+$", "g"), "").slice(0, 60) or "page"
     def KEY():
@@ -50,9 +47,7 @@ def fn_root_c39j(root):
             return ""
     def pages_2():
         text = String(docText() or "").replace(regex(r"^(?:\{\{[^}\n]*\}\}[ \t]*\n)+", ""), "")
-        def map_p(p):
-            return p.trim()
-        parts = text.split(regex(r"^[ \t]*::pagebreak[ \t]*$", "m")).map(map_p).filter(Boolean)
+        parts = text.split(regex(r"^[ \t]*::pagebreak[ \t]*$", "m")).map(lambda p: p.trim()).filter(Boolean)
         used = Set()
         cfg = Doxy.config()
         def map_src(src, i):
@@ -83,17 +78,15 @@ def fn_root_c39j(root):
             # the blocks stay as text
             pass
         # callouts, cards, tabs and the other document blocks
+        d.querySelectorAll("script, style, link, iframe, object, embed").forEach(lambda n: n.remove())
         def each_n(n):
-            return n.remove()
-        d.querySelectorAll("script, style, link, iframe, object, embed").forEach(each_n)
-        def each_n_2(n):
             n.removeAttribute("contenteditable")
             n.removeAttribute("spellcheck")
             def each_a(a):
                 if regex(r"^on", "i").test(a.name):
                     n.removeAttribute(a.name)
-            [*n.attributes].forEach(each_a)
-        d.querySelectorAll("*").forEach(each_n_2)
+            list(n.attributes).forEach(each_a)
+        d.querySelectorAll("*").forEach(each_n)
         heads = []
         ids = Set()
         def each_h(h):
@@ -110,18 +103,12 @@ def fn_root_c39j(root):
             heads.push({"level": level, "id": id, "text": t})
         d.querySelectorAll("h1, h2, h3, .header-1, .header-2, .header-3").forEach(each_h)
         classes = Set()
-        def each_n_3(n):
-            def each_c(c):
-                return c and classes.add(c)
-            return String(n.getAttribute("class")).split(regex(r"\s+", "")).forEach(each_c)
-        d.querySelectorAll("[class]").forEach(each_n_3)
+        d.querySelectorAll("[class]").forEach(lambda n: String(n.getAttribute("class")).split(regex(r"\s+", "")).forEach(lambda c: c and classes.add(c)))
         first = d.querySelector("h1, .header-1")
         if first and first.textContent.trim() == p.title:
             first.remove()
         # the page title is drawn by the site itself
-        def keep_h(h):
-            return h.text != p.title
-        return {"html": d.innerHTML, "heads": heads.filter(keep_h), "classes": classes, "text": d.textContent.replace(regex(r"\s+", "g"), " ").trim()}
+        return {"html": d.innerHTML, "heads": heads.filter(lambda h: h.text != p.title), "classes": classes, "text": d.textContent.replace(regex(r"\s+", "g"), " ").trim()}
     # only the Keydown rules that these pages use (plus the keyframes they point at)
     # top-level comma split for selectors (a comma inside :not(a, b) does not split)
     def splitSel(sel):
@@ -143,28 +130,22 @@ def fn_root_c39j(root):
         return out
     # only the Keydown rules that these pages use (plus the keyframes they point at). prefix 'html.dk ' turns a Dark Keydown sheet into the dark-theme layer.
     def usedFrom(sheets, classes, prefix):
-        names = [*classes]
+        names = list(classes)
         if not names.length:
             return ""
-        def map_c(c):
-            return c.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
-        re = RegExp("\\.(?:" + names.map(map_c).join("|") + ")(?![\\w-])")
+        re = RegExp("\\.(?:" + names.map(lambda c: c.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")).join("|") + ")(?![\\w-])")
         out = []
         frames = Set()
         def walk(rules):
             for r in rules:
                 if r.type == 1:
                     if re.test(r.selectorText) or not prefix and r.selectorText == ":root":
-                        def map_x(x):
-                            return prefix + x
-                        t = splitSel(r.selectorText).map(map_x).join(", ") + " { " + r.style.cssText + " }" if prefix else r.cssText
+                        t = splitSel(r.selectorText).map(lambda x: prefix + x).join(", ") + " { " + r.style.cssText + " }" if prefix else r.cssText
                         out.push(t)
                         m = regex(r"animation(?:-name)?:\s*([^;}]*)", "g")
                         let a
                         while (a := m.exec(r.style.cssText)):
-                            def each_w(w):
-                                return w and frames.add(w)
-                            a[1].split(regex(r"[\s,]+", "")).forEach(each_w)
+                            a[1].split(regex(r"[\s,]+", "")).forEach(lambda w: w and frames.add(w))
                 elif r.type == 4 or r.type == 12:
                     before = out.length
                     walk(r.cssRules)
@@ -196,7 +177,7 @@ def fn_root_c39j(root):
                     out.push(r.cssText)
         return out.join("\n")
     def usedCss(classes):
-        return usedFrom([*document.styleSheets], classes, "")
+        return usedFrom(list(document.styleSheets), classes, "")
     # Dark Keydown: the same styles from the dark sheets (their fades go to white instead of see-through), used on the dark theme
     async def darkSheets():
         out = []
@@ -224,11 +205,7 @@ def fn_root_c39j(root):
                 secs.set(k, [])
             secs.get(k).push(p)
         pages.forEach(each_p)
-        def map_2([k, l]):
-            def map_p_2(p):
-                return "<a href=\"" + href(p) + "\"" + (" aria-current=\"page\"" if p == current and mode != "spa" else "") + ">" + esc(p.title) + "</a>"
-            return ("<h4>" + esc(k) + "</h4>" if k else "") + l.map(map_p_2).join("")
-        nav = [*secs.entries()].map(map_2).join("")
+        nav = list(secs.entries()).map(lambda [k, l]: ("<h4>" + esc(k) + "</h4>" if k else "") + l.map(lambda p: "<a href=\"" + href(p) + "\"" + (" aria-current=\"page\"" if p == current and mode != "spa" else "") + ">" + esc(p.title) + "</a>").join("")).join("")
         brand = "<a class=\"dx-brand\" href=\"" + href(pages[0]) + "\">" + ("<img src=\"" + esc(cfg.logo) + "\" alt=\"\">" if cfg.logo else "") + "<span>" + esc(cfg.name) + "</span></a>"
         top = "<header class=\"dx-top\"><button class=\"dx-btn dx-menu\" data-dx=\"menu\" aria-label=\"Menu\">Menu</button>" + brand + "<span class=\"dx-grow\"></span><div class=\"dx-search\"><input id=\"dx-q\" type=\"search\" placeholder=\"Search ( / )\" aria-label=\"Search the docs\" autocomplete=\"off\"><div class=\"dx-res\" id=\"dx-res\"></div></div><button class=\"dx-btn\" data-dx=\"theme\" aria-label=\"Switch light and dark\">Light / Dark</button></header>"
         def one(p):
@@ -236,19 +213,17 @@ def fn_root_c39j(root):
             i = pages.indexOf(p)
             prev = pages[i - 1]
             next = pages[i + 1]
-            def map_h(h):
-                return "<a class=\"l" + h.level + "\" href=\"#" + ("" if mode == "spa" else "") + h.id + "\" data-h=\"" + h.id + "\">" + esc(h.text) + "</a>"
-            toc = "<aside class=\"dx-toc\"><h4>On this page</h4>" + r.heads.map(map_h).join("") + "</aside>" if r.heads.length else "<aside class=\"dx-toc\"></aside>"
+            toc = "<aside class=\"dx-toc\"><h4>On this page</h4>" + r.heads.map(lambda h: "<a class=\"l" + h.level + "\" href=\"#" + ("" if mode == "spa" else "") + h.id + "\" data-h=\"" + h.id + "\">" + esc(h.text) + "</a>").join("") + "</aside>" if r.heads.length else "<aside class=\"dx-toc\"></aside>"
             pn = "<div class=\"dx-pn\">" + ("<a href=\"" + href(prev) + "\"><small>Previous</small>" + esc(prev.title) + "</a>" if prev else "<span></span>") + ("<a class=\"nx\" href=\"" + href(next) + "\"><small>Next</small>" + esc(next.title) + "</a>" if next else "<span></span>") + "</div>"
             return {"main": "<main class=\"dx-main\"><article class=\"dx-card\"><h1 class=\"dx-title\">" + esc(p.title) + "</h1>" + r.html + "</article>" + pn + "</main>", "toc": toc}
         foot = "<footer class=\"dx-foot\">" + esc(cfg.footer or cfg.tagline or "") + "<br><small>Made with Doxy</small></footer>"
         def head(title):
             return "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + esc(title) + "</title><meta name=\"description\" content=\"" + esc(cfg.tagline) + "\"><meta name=\"theme-color\" content=\"" + esc(cfg.accent) + "\">"
         if mode == "spa":
-            def map_p_3(p):
+            def map_p(p):
                 const o = one(p)
                 return "<section class=\"dx-page\" id=\"p-" + p.slug + "\" data-title=\"" + esc(p.title) + "\" hidden><div class=\"dx-wrap\"><nav class=\"dx-nav\" aria-label=\"Pages\">" + nav + "</nav>" + o.main + o.toc + "</div></section>"
-            body = pages.map(map_p_3).join("")
+            body = pages.map(map_p).join("")
             return head(cfg.name) + "<style>" + (rendered.css or "") + "</style><script>window.DOXY_SPA=1;window.DOXY_NAME=" + JSON.stringify(cfg.name) + ";window.DOXY_THEME=" + JSON.stringify(cfg.theme) + ";window.DOXY_SEARCH=" + JSON.stringify(rendered.search).replace(regex(r"<", "g"), "\\u003c") + ";</script></head><body>" + top + body + foot + "<script>" + SITE_JS + "</script></body></html>"
         o = one(current)
         return head(cfg.name if current == pages[0] else current.title + " | " + cfg.name) + "<link rel=\"stylesheet\" href=\"doxy.css\"><script>window.DOXY_THEME=" + JSON.stringify(cfg.theme) + ";</script><script src=\"search.js\"></script></head><body>" + top + "<div class=\"dx-wrap\"><nav class=\"dx-nav\" aria-label=\"Pages\">" + nav + "</nav>" + o.main + o.toc + "</div>" + foot + "<script src=\"doxy.js\"></script></body></html>"
@@ -256,19 +231,13 @@ def fn_root_c39j(root):
     async def darkBlocks():
         try:
             t = await (await fetch("doxy-dark.css")).text()
-            def replace_all(all, sel):
-                def map_s(s):
-                    return "html.dk " + s.trim()
-                return sel.split(",").map(map_s).join(", ") + "{"
-            return t.replace(regex(r"\/\*[\s\S]*?\*\/", "g"), "").replace(regex(r"([^{}]+)\{", "g"), replace_all)
+            return t.replace(regex(r"\/\*[\s\S]*?\*\/", "g"), "").replace(regex(r"([^{}]+)\{", "g"), lambda all, sel: sel.split(",").map(lambda s: "html.dk " + s.trim()).join(", ") + "{")
         except Exception as e:
             return ""
     async def build_2(mode):
         cfg = Doxy.config()
         all = Doxy.pages()
-        def keep_p(p):
-            return not p.hidden
-        pages = all.filter(keep_p)
+        pages = all.filter(lambda p: not p.hidden)
         if not pages.length:
             raise Error("Write at least one page first!")
         rendered = Map()
@@ -277,9 +246,7 @@ def fn_root_c39j(root):
         for p in pages:
             r = await renderPage(p)
             rendered.set(p, r)
-            def each_c_2(c):
-                return classes.add(c)
-            r.classes.forEach(each_c_2)
+            r.classes.forEach(lambda c: classes.add(c))
             search.push({"t": p.title, "u": "#" + p.slug if mode == "spa" else ("index.html" if p.slug == "index" else p.slug + ".html"), "x": r.text.slice(0, 1800)})
         css = SITE_CSS(cfg.accent) + "\n/* Keydown styles used by these pages */\n" + usedCss(classes) + "\n/* Dark Keydown for the dark theme */\n" + usedFrom(await darkSheets(), classes, "html.dk ") + "\n" + await darkBlocks()
         rendered.css = css
@@ -328,9 +295,7 @@ def fn_root_c39j(root):
             parts.push(lh, nb, data)
             cen.push(Uint8Array([0x50, 0x4b, 1, 2, 20, 0, 20, 0, 0, 8, 0, 0, *u16(tm), *u16(dt), *u32(crc), *u32(data.length), *u32(data.length), *u16(nb.length), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, *u32(off)]), nb)
             off += lh.length + nb.length + data.length
-        def reduce_s(s, x):
-            return s + x.length
-        cl = cen.reduce(reduce_s, 0)
+        cl = cen.reduce(lambda s, x: s + x.length, 0)
         end = Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0, *u16(Object.keys(files).length), *u16(Object.keys(files).length), *u32(cl), *u32(off), 0, 0])
         return Blob([*parts, *cen, end], {"type": "application/zip"})
     Doxy.zip = zip_2
@@ -359,9 +324,7 @@ def fn_root_c39j(root):
             else:
                 e.setAttribute(k, v)
         Object.entries(attrs or {}).forEach(each)
-        def each_c_3(c):
-            return c != None and e.append(c if c.nodeType else document.createTextNode(String(c)))
-        kids.flat().forEach(each_c_3)
+        kids.flat().forEach(lambda c: c != None and e.append(c if c.nodeType else document.createTextNode(String(c))))
         return e
     def field(label, input, hint):
         return el("label", {"class": "dx-f", "style": "display:grid;gap:4px;margin:0 0 12px"}, el("span", {"text": label, "style": "font-weight:700;font-size:13px"}), input, el("small", {"text": hint, "style": "opacity:.7"}) if hint else None)
@@ -392,13 +355,13 @@ def fn_root_c39j(root):
         pages = Doxy.pages()
         c = Doxy.config()
         rows = []
-        def map_p_4(p):
+        def map_p_2(p):
             sec = el("input", {"value": p.section, "placeholder": "Section (optional)", "style": inputCss + ";max-width:220px"})
             hid = el("input", {"type": "checkbox"})
             hid.checked = p.hidden
             rows.push([p, sec, hid])
             return el("div", {"style": "display:grid;grid-template-columns:1fr 220px auto;gap:10px;align-items:center"}, el("div", {}, el("b", {"text": p.title}), el("small", {"text": "  /" + ("" if p.slug == "index" else p.slug + ".html"), "style": "opacity:.6"})), sec, el("label", {"style": "font-size:13px;display:flex;gap:5px;align-items:center"}, hid, "Hide"))
-        tbl = el("div", {"style": "display:grid;gap:8px;max-height:52vh;overflow:auto"}, pages.map(map_p_4) if pages.length else [el("p", {"text": "Your document has no pages yet. Write something, and press New Page (Insert or Home) to start the next page!"})])
+        tbl = el("div", {"style": "display:grid;gap:8px;max-height:52vh;overflow:auto"}, pages.map(map_p_2) if pages.length else [el("p", {"text": "Your document has no pages yet. Write something, and press New Page (Insert or Home) to start the next page!"})])
         intro = el("p", {"text": "Every page of your document is a page of the site, in the same order. Give pages the same section name to group them in the sidebar. The first page is the home page!", "style": "margin:0 0 12px"})
         def value_3():
             n = Doxy.config()
@@ -433,9 +396,7 @@ def fn_root_c39j(root):
             f = await Doxy.build("multi")
             c = Doxy.config()
             download(slugify(c.name) + "-site.zip", Doxy.zip(f))
-            def keep_k(k):
-                return regex(r"\.html$", "").test(k)
-            toast("Your site is ready: " + Object.keys(f).filter(keep_k).length + " pages in a ZIP!")
+            toast("Your site is ready: " + Object.keys(f).filter(lambda k: regex(r"\.html$", "").test(k)).length + " pages in a ZIP!")
         except Exception as e:
             toast(e.message or "Could not build the site!")
     Doxy.exportZip = export_zip
@@ -451,4 +412,4 @@ def fn_root_c39j(root):
         b = el("div", {"style": "line-height:1.6"}, el("p", {"text": "Export gives you a ZIP of plain files. Unzip it and upload the folder anywhere that hosts static websites:"}), el("ul", {}, el("li", {"text": "GitHub Pages: put the files in a repository and turn on Pages."}), el("li", {"text": "Netlify or Cloudflare Pages: drag the folder onto the dashboard."}), el("li", {"text": "Your own server: copy the files into the public folder."})), el("p", {"text": "Open index.html to look at it on your computer first. Search, dark mode and the sidebar all work without a server!"}))
         OfficeShell.dialog("How to Publish a Doxy Site", b, [{"label": "Got it", "primary": True, "value": True}])
     Doxy.howTo = how_to
-fn_root_c39j(window if typeof(window) != "undefined" else globalThis)
+fn_root_7pwj(window if typeof(window) != "undefined" else globalThis)

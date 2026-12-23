@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Formly! Build a form, preview it like a visitor, and trade .kfe (editable), .kfv (viewable)
 # and .kfa (answers) files. Plain JavaScript, no build step!
 # The whole form lives in one state object as plain data, and becomes JSON only at the edges!
@@ -38,9 +38,7 @@ LOCKED_MSG = "This is a view-only form: you can fill it in, but not edit it!"
 def filled(s):
     return s != undefined and s is not null and s != ""
 def updateField(id, f):
-    def map_x(x):
-        return f(Object.assign({}, x)) if x.id == id else x
-    state.form = Object.assign({}, state.form, {"fields": fields().map(map_x)})
+    state.form = Object.assign({}, state.form, {"fields": fields().map(lambda x: f(Object.assign({}, x)) if x.id == id else x)})
 # --- Web Audio synthesizer ---
 def clickSound(frequency=600, duration=0.08):
     try:
@@ -75,9 +73,7 @@ def save():
     except Exception as e:
         # storage full or blocked
         pass
-    def each_f(f):
-        return f()
-    changeHooks.forEach(each_f)
+    changeHooks.forEach(lambda f: f())
 # --- Little DOM helpers ---
 def el(tag, css):
     e = document.createElement(tag)
@@ -86,9 +82,7 @@ def el(tag, css):
     return e
 MONO = "font-family: 'JetBrains Mono', monospace;"
 def optionsOf(field, fallback):
-    def map_s(s):
-        return s.trim()
-    return (field.options or fallback).split(",").map(map_s)
+    return (field.options or fallback).split(",").map(lambda s: s.trim())
 # --- Chip Select chips: each option gets its own gel color, in order ---
 CHIP_COLORS = ["blue", "green", "purple", "orange", "pink", "teal", "gold", "red", "cyan", "lime"]
 justPicked = ""
@@ -128,9 +122,7 @@ def optionRow(field, locked):
         def onclick_2():
             clickSound(620 + i * 50, 0.06)
             justPicked = key
-            def update_field_fn_f(f):
-                return Object.assign(f, {"value": o})
-            updateField(field.id, update_field_fn_f)
+            updateField(field.id, lambda f: Object.assign(f, {"value": o}))
             render()
         b.onclick = onclick_2
         row.appendChild(b)
@@ -151,9 +143,7 @@ def buttonCount(field):
             list.push("Option " + (list.length + 1))
         list.length = want
         clickSound(760 if d > 0 else 520, 0.05)
-        def update_field_fn_f_2(f):
-            return Object.assign(f, {"options": list.join(", "), "value": f.value if list.includes(f.value) else ""})
-        updateField(field.id, update_field_fn_f_2)
+        updateField(field.id, lambda f: Object.assign(f, {"options": list.join(", "), "value": f.value if list.includes(f.value) else ""}))
         render()
     label = el("span")
     label.textContent = "Buttons"
@@ -167,16 +157,10 @@ def buttonCount(field):
     plus.setAttribute("aria-label", "More buttons")
     minus.disabled = n <= ROW_MIN
     plus.disabled = n >= ROW_MAX
-    def onclick_3():
-        return step(-1)
-    minus.onclick = onclick_3
-    def onclick_4():
-        return step(1)
-    plus.onclick = onclick_4
+    minus.onclick = lambda: step(-1)
+    plus.onclick = lambda: step(1)
     count.textContent = String(n)
-    def each_x(x):
-        return wrap.appendChild(x)
-    [label, minus, count, plus].forEach(each_x)
+    [label, minus, count, plus].forEach(lambda x: wrap.appendChild(x))
     return wrap
 # --- One field card ---
 def builderHeader(field):
@@ -188,9 +172,7 @@ def builderHeader(field):
     typeSelect = el("select", MONO + "font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; background: #fff; outline: none; cursor: pointer; color: #334155;")
     del_ = el("button", "background: #ef4444; color: #fff; border: none; border-radius: 50%; width: 24px; height: 24px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center;")
     def labelNow():
-        def find_x(x):
-            return x.id == id
-        f = fields().find(find_x)
+        f = fields().find(lambda x: x.id == id)
         return f.label if f else undefined
     title.contentEditable = True
     title.innerHTML = keydownHTML(field.label)
@@ -199,9 +181,7 @@ def builderHeader(field):
     badge.title = "Valid Keydown syntax detected!"
     def oninput_2():
         text = title.textContent
-        def update_field_fn_f_3(f):
-            return Object.assign(f, {"label": text})
-        updateField(id, update_field_fn_f_3)
+        updateField(id, lambda f: Object.assign(f, {"label": text}))
         badge.style.display = "block" if keydown(text) else "none"
     title.oninput = oninput_2
     def onblur_2():
@@ -223,23 +203,21 @@ def builderHeader(field):
     def onchange_2(e):
         clickSound(500, 0.05)
         t = e.target.value
-        def update_field_fn_f_4(f):
+        def update_field_fn_f(f):
             f.type = t
             if t == "checkbox":
                 f.value = False
             return f
-        updateField(id, update_field_fn_f_4)
+        updateField(id, update_field_fn_f)
         render()
     typeSelect.onchange = onchange_2
     del_.innerHTML = "&times;"
     del_.title = "Remove Field"
-    def onclick_5():
+    def onclick_3():
         clickSound(300, 0.08)
-        def keep_x(x):
-            return x.id != id
-        state.form = Object.assign({}, state.form, {"fields": fields().filter(keep_x)})
+        state.form = Object.assign({}, state.form, {"fields": fields().filter(lambda x: x.id != id)})
         render()
-    del_.onclick = onclick_5
+    del_.onclick = onclick_3
     row.appendChild(box)
     row.appendChild(typeSelect)
     row.appendChild(del_)
@@ -251,18 +229,14 @@ def optionsInput(field):
     input.placeholder = "Options separated by comma (e.g. Option 1, Option 2)"
     def oninput_3(e):
         v = e.target.value
-        def update_field_fn_f_5(f):
-            return Object.assign(f, {"options": v})
-        updateField(field.id, update_field_fn_f_5)
+        updateField(field.id, lambda f: Object.assign(f, {"options": v}))
     input.oninput = oninput_3
     return input
 def answerInput(field):
     id = field.id
     const locked = builder()
     def setValue(v):
-        def update_field_fn_f_6(f):
-            return Object.assign(f, {"value": v})
-        return updateField(id, update_field_fn_f_6)
+        return updateField(id, lambda f: Object.assign(f, {"value": v}))
     def text(v):
         return "" if v == undefined or v is null or v == False else String(v)
     boxCss = MONO + "width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: rgba(255,255,255,0.9); outline: none; box-sizing: border-box; color: #334155;"
@@ -292,9 +266,7 @@ def answerInput(field):
                 input.value = text(field.value)
                 input.placeholder = field.placeholder or "Enter value..."
                 input.disabled = locked
-                def oninput_4(e):
-                    return setValue(e.target.value)
-                input.oninput = oninput_4
+                input.oninput = lambda e: setValue(e.target.value)
                 return input
         case "textarea":
             block:
@@ -302,9 +274,7 @@ def answerInput(field):
                 area.value = text(field.value)
                 area.placeholder = field.placeholder or "Enter detailed text..."
                 area.disabled = locked
-                def oninput_5(e):
-                    return setValue(e.target.value)
-                area.oninput = oninput_5
+                area.oninput = lambda e: setValue(e.target.value)
                 return area
         case "select":
             return choices("Option 1, Option 2", 650, False)
@@ -339,11 +309,11 @@ def answerInput(field):
                     star.type = "button"
                     star.innerHTML = "★" if i <= current else "☆"
                     star.disabled = locked
-                    def onclick_6():
+                    def onclick_4():
                         clickSound(750 + i * 30, 0.06)
                         setValue(String(i))
                         render()
-                    star.onclick = onclick_6
+                    star.onclick = onclick_4
                     row.appendChild(star)
                 return row
         case "checkbox":
@@ -444,13 +414,9 @@ def render():
     badge.style.color = ACCENT
     list = $("form-fields-list")
     list.innerHTML = ""
-    def each_f_2(f):
-        return list.appendChild(fieldCard(f))
-    fields().forEach(each_f_2)
+    fields().forEach(lambda f: list.appendChild(fieldCard(f)))
     save()
-    def each_f_3(f):
-        return f()
-    renderHooks.forEach(each_f_3)
+    renderHooks.forEach(lambda f: f())
 # --- Building ---
 def addField(type):
     if locked():
@@ -536,8 +502,6 @@ def loadFileText(text):
     except Exception as e:
         alert("Error parsing file: Invalid format.")
 # The file "Keep a file on this computer" writes and reads: a .kfe editable form
-def make_2():
-    return pretty({"format": "kfe", "version": "1.0", "form": form()})
 def load_2(text):
     doc = JSON.parse(text)
     f = doc.form or (doc if Array.isArray(doc.fields) else None)
@@ -547,7 +511,7 @@ def load_2(text):
     state.mode = "builder"
     state.locked = False
     render()
-window.radiiFileFormat = {"ext": ".kfe", "mime": "application/json", "make": make_2, "load": load_2}
+window.radiiFileFormat = {"ext": ".kfe", "mime": "application/json", "make": lambda: pretty({"format": "kfe", "version": "1.0", "form": form()}), "load": load_2}
 # --- Wiring the page ---
 def on(id, ev, f):
     e = $(id)
@@ -564,11 +528,7 @@ def wire():
     def on_fn_3(e):
         state.form = Object.assign({}, state.form, {"description": e.target.value})
     on("form-desc-input", "input", on_fn_3)
-    def each_btn(btn):
-        def on_click():
-            return addField(btn.dataset.type)
-        return btn.addEventListener("click", on_click)
-    document.querySelectorAll(".add-field-btn").forEach(each_btn)
+    document.querySelectorAll(".add-field-btn").forEach(lambda btn: btn.addEventListener("click", lambda: addField(btn.dataset.type)))
     def on_fn_4():
         clickSound(750, 0.08)
         setMode("builder")
@@ -589,18 +549,16 @@ def wire():
         file = e.target.files[0]
         if file:
             reader = FileReader()
-            def onload_2(ev):
-                return loadFileText(ev.target.result)
-            reader.onload = onload_2
+            reader.onload = lambda ev: loadFileText(ev.target.result)
             reader.readAsText(file)
         $("hidden-file-input").value = ""
     on("hidden-file-input", "change", on_fn_7)
     # typing anywhere in the form saves it (without redrawing under your cursor)
     def each_ev(ev):
-        def on_e(e):
+        def on_e_2(e):
             if e.target and e.target.closest and e.target.closest("#form-builder-root"):
                 save()
-        return document.addEventListener(ev, on_e)
+        return document.addEventListener(ev, on_e_2)
     ["input", "change"].forEach(each_ev)
     def on_focusout(e):
         if e.target.closest and e.target.closest("#form-fields-list"):

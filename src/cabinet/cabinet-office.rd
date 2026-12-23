@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Cabinet's Explorer layout! A coral ribbon (Home, Share, View, Help), a
 # drawer list on the left, a File screen with the drawer's export options

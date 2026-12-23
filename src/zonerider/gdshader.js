@@ -49,10 +49,7 @@ export function parseGd(src) {
       continue;
     }
     if (m = /^render_mode\s+([\s\S]+);$/.exec(piece)) {
-      function map_x(x) {
-        return x.trim();
-      }
-      out.modes = m[1].split(",").map(map_x).filter(Boolean);
+      out.modes = m[1].split(",").map((x) => x.trim()).filter(Boolean);
       continue;
     }
     if (/^group_uniforms\b/.test(piece) || /^#/.test(piece)) {
@@ -143,25 +140,19 @@ export function uniformValue(u, saved) {
 }
 COMMON = ["#ifndef PI", "#define PI 3.141592653589793", "#endif", "#ifndef TAU", "#define TAU 6.283185307179586", "#endif", "#ifndef E", "#define E 2.718281828459045", "#endif", "#define TIME zrTime", "#define VIEW_MATRIX viewMatrix", "#define INV_VIEW_MATRIX inverse(viewMatrix)", "#define CAMERA_POSITION_WORLD cameraPosition", "uniform float zrTime;", "uniform vec2 zrRes;"].join("\n");
 function decls(p, skip) {
-  function keep_u(u) {
-    return !((skip && skip(u)));
-  }
-  function map_u(u) {
-    return ((("uniform " + u.type) + " ") + u.g) + ";";
-  }
-  return p.uniforms.filter(keep_u).map(map_u).join("\n");
+  return p.uniforms.filter((u) => (!((skip && skip(u))))).map((u) => (((("uniform " + u.type) + " ") + u.g) + ";")).join("\n");
 }
 function prepare(p) {
   let q, ren;
   q = Object.assign({}, p);
   ren = [];
-  function map_u_2(u) {
+  function map_u(u) {
     let g;
     g = u.screen ? "tDiffuse" : ("gdu_" + u.name);
     ren.push([u.name, g, false]);
     return Object.assign({}, u, {g: g});
   }
-  q.uniforms = p.uniforms.map(map_u_2);
+  q.uniforms = p.uniforms.map(map_u);
   function each_f(f) {
     let m;
     m = /^\w+\s+(\w+)\s*\(/.exec(f);
@@ -171,10 +162,7 @@ function prepare(p) {
   }
   p.funcs.forEach(each_f);
   function fix(t) {
-    function reduce_acc(acc, [from_, to, fn]) {
-      return acc.replace(RegExp((("(?<![.\\w])" + from_) + ((fn ? "(?=\\s*\\()" : "\\b"))), "g"), to);
-    }
-    return ren.reduce(reduce_acc, t);
+    return ren.reduce((acc, [from_, to, fn]) => acc.replace(RegExp((("(?<![.\\w])" + from_) + ((fn ? "(?=\\s*\\()" : "\\b"))), "g"), to), t);
   }
   q.vertex = fix(p.vertex);
   q.fragment = fix(p.fragment);
@@ -209,14 +197,8 @@ export function applySpatial(mat, src, values) {
     LIVE.set(mat, uniforms);
   }
   mat.onBeforeCompile = on_before_compile;
-  function map_u_3(u) {
-    return u.type + u.name;
-  }
-  key = hash(JSON.stringify([p.modes, p.uniforms.map(map_u_3), p.globals, p.funcs, p.vertex, p.fragment]));
-  function custom_program_cache_key() {
-    return "gd" + key;
-  }
-  mat.customProgramCacheKey = custom_program_cache_key;
+  key = hash(JSON.stringify([p.modes, p.uniforms.map((u) => (u.type + u.name)), p.globals, p.funcs, p.vertex, p.fragment]));
+  mat.customProgramCacheKey = () => ("gd" + key);
   LIVE.set(mat, uniforms);
   mat.needsUpdate = true;
   return uniforms;
@@ -232,18 +214,14 @@ export function screenMaterial(src, values) {
   }
   p.uniforms.forEach(each_u_2);
   screenNames = "";
-  function decls_fn_u(u) {
-    return u.screen;
-  }
-  frag = ["uniform sampler2D tDiffuse;", COMMON, "varying vec2 vUv;", "#define SCREEN_UV vUv", "#define SCREEN_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE tDiffuse", "#define SCREEN_TEXTURE tDiffuse", screenNames, decls(p, decls_fn_u), p.globals.join("\n"), p.funcs.join("\n"), "void main() {", "  vec2 UV = vUv; vec4 FRAGCOORD = gl_FragCoord; vec4 COLOR = texture(tDiffuse, vUv);", "  {", p.fragment, "  }", "  gl_FragColor = COLOR;", "}"].join("\n");
+  frag = ["uniform sampler2D tDiffuse;", COMMON, "varying vec2 vUv;", "#define SCREEN_UV vUv", "#define SCREEN_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE tDiffuse", "#define SCREEN_TEXTURE tDiffuse", screenNames, decls(p, (u) => u.screen), p.globals.join("\n"), p.funcs.join("\n"), "void main() {", "  vec2 UV = vUv; vec4 FRAGCOORD = gl_FragCoord; vec4 COLOR = texture(tDiffuse, vUv);", "  {", p.fragment, "  }", "  gl_FragColor = COLOR;", "}"].join("\n");
   m = new THREE.ShaderMaterial({uniforms: uniforms, name: "gdshader-screen", vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: frag, depthTest: false, depthWrite: false});
   LIVE.set(m, uniforms);
   return m;
 }
-function fn_u(u) {
+export function gpuName(u) {
   return u.screen ? "tDiffuse" : ("gdu_" + u.name);
 }
-export const gpuName = fn_u;
 function hash(s) {
   let h;
   h = 2166136261;

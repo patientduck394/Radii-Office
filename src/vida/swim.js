@@ -41,15 +41,12 @@
     return {obs: obs, toks: toks};
   }
   function swim_2(onClose) {
-    function start_2(g) {
+    function start_3(g) {
       let w;
       w = build();
-      function map_ln(ln, i) {
-        return {me: false, x: 0, y: LY(ln), lane: ln, v: 0, cap: CAPS[(i + 1)], ph: (Math.random() * 6), fin: 0, base: ((285 + (i * 14)) + rnd((-10), 10)), burst: (Math.random() * 6)};
-      }
-      g.S = {obs: w.obs, toks: w.toks, t: 0, cd: 3.4, tokens: 0, done: false, finishT: 0, order: [], useMouse: false, side: 0, lastTap: (-9), sw: [{me: true, x: 0, y: LY(1), lane: 1, v: 0, cap: CAPS[0], ph: 0, fin: 0}, ...[0, 2, 3].map(map_ln)]};
+      g.S = {obs: w.obs, toks: w.toks, t: 0, cd: 3.4, tokens: 0, done: false, finishT: 0, order: [], useMouse: false, side: 0, lastTap: (-9), sw: [{me: true, x: 0, y: LY(1), lane: 1, v: 0, cap: CAPS[0], ph: 0, fin: 0}, ...[0, 2, 3].map((ln, i) => ({me: false, x: 0, y: LY(ln), lane: ln, v: 0, cap: CAPS[(i + 1)], ph: (Math.random() * 6), fin: 0, base: ((285 + (i * 14)) + rnd((-10), 10)), burst: (Math.random() * 6)}))]};
     }
-    function key_2(g, k, down) {
+    function key_3(g, k, down) {
       let S, me;
       S = g.S;
       if ((!down) || (S.cd > 0)) {
@@ -68,7 +65,7 @@
         stroke(g, 1);
       }
     }
-    function down_2(g) {
+    function down_3(g) {
       let S;
       S = g.S;
       if (S.cd > 0) {
@@ -76,7 +73,7 @@
       }
       stroke(g, ((-S.side) || 1));
     }
-    function move_2(g, p) {
+    function move_3(g, p) {
       let S;
       S = g.S;
       if (!S) {
@@ -85,7 +82,7 @@
       S.useMouse = true;
       S.mouseLane = rr(Math.floor((((p.y - TOPY)) / 100)), 0, 3);
     }
-    function update_2(g, dt) {
+    function update_3(g, dt) {
       let S, me, before;
       S = g.S;
       me = S.sw[0];
@@ -105,7 +102,7 @@
       if (S.useMouse && (S.mouseLane != null)) {
         me.lane = S.mouseLane;
       }
-      function each_s(s, i) {
+      function each_s_4(s, i) {
         let tgt, near, opts, place, pts;
         if (s.fin) {
           s.v *= Math.pow(0.4, dt);
@@ -119,18 +116,9 @@
             s.burst = rnd(2, 5);
           }
           s.v += ((tgt - s.v)) * Math.min(1, (dt * 2.4));
-          function find_o(o) {
-            return ((o.lane === s.lane) && ((o.x - s.x) > 30)) && ((o.x - s.x) < 200);
-          }
-          near = S.obs.find(find_o);
+          near = S.obs.find((o) => (((o.lane === s.lane) && ((o.x - s.x) > 30)) && ((o.x - s.x) < 200)));
           if (near && (Math.random() < (dt * 3))) {
-            function keep_l(l) {
-              function any_o(o) {
-                return (o.lane === l) && (Math.abs((o.x - near.x)) < 120);
-              }
-              return ((l >= 0) && (l < LANES)) && (!S.obs.some(any_o));
-            }
-            opts = [(s.lane - 1), (s.lane + 1)].filter(keep_l);
+            opts = [(s.lane - 1), (s.lane + 1)].filter((l) => (((l >= 0) && (l < LANES)) && (!S.obs.some((o) => ((o.lane === l) && (Math.abs((o.x - near.x)) < 120))))));
             if (opts.length) {
               s.lane = opts[Math.floor((Math.random() * opts.length))];
             }
@@ -143,7 +131,7 @@
         s.v = rr(s.v, 0, 470);
         s.x += s.v * dt;
         s.ph += (s.v * dt) * 0.045;
-        function each_o(o) {
+        function each_o_4(o) {
           if ((((o.lane === s.lane) && (Math.abs((o.x - s.x)) < 40)) && (Math.abs((s.y - LY(o.lane))) < 40)) && (!((o.hitBy && o.hitBy.includes(s))))) {
             (o.hitBy = o.hitBy || []).push(s);
             s.v *= 0.3;
@@ -155,9 +143,9 @@
             }
           }
         }
-        S.obs.forEach(each_o);
+        S.obs.forEach(each_o_4);
         if (s.me) {
-          function each_tk(tk) {
+          function each_tk_3(tk) {
             if (((!tk.taken) && (tk.lane === s.lane)) && (Math.abs((tk.x - s.x)) < 34)) {
               tk.taken = true;
               s.v = Math.min(470, (s.v + 120));
@@ -166,7 +154,7 @@
               g.burst(640, s.y, 12, ["#f97316", "#fff"], 220);
             }
           }
-          S.toks.forEach(each_tk);
+          S.toks.forEach(each_tk_3);
         }
         if ((s.x >= TRACK) && (!s.fin)) {
           s.fin = S.t;
@@ -176,22 +164,22 @@
             pts = Math.max(0, Math.round((((1200 - (S.t * 45)) + (S.tokens * 20)) + (((4 - place)) * 120))));
             g.score = pts;
             S.done = true;
-            function later() {
+            function later_2() {
               if (g.mode === "play") {
                 g.over((((((["1st", "2nd", "3rd", "4th"][(place - 1)] + " place in ") + S.t.toFixed(1)) + "s  ·  ") + pts) + " points"));
               }
             }
-            setTimeout(later, 900);
+            setTimeout(later_2, 900);
           }
         }
       }
-      S.sw.forEach(each_s);
-      function each_o_2(o) {
+      S.sw.forEach(each_s_4);
+      function each_o_5(o) {
         o.hit = Math.max(0, (o.hit - dt));
       }
-      S.obs.forEach(each_o_2);
+      S.obs.forEach(each_o_5);
     }
-    function draw_2(g) {
+    function draw_3(g) {
       let c, S, W, H, tm, me, cx, wg, yy, fx, sp, n;
       c = g.c;
       S = g.S;
@@ -273,7 +261,7 @@
         c.fillStyle = "#fff";
         c.fillRect((fx + 28), TOPY, W, (BOTY - TOPY));
       }
-      function each_tk_2(tk) {
+      function each_tk_4(tk) {
         if (tk.taken) {
           return;
         }
@@ -293,8 +281,8 @@
         c.arc(x, y, 15, 0.3, 1.8);
         c.stroke();
       }
-      S.toks.forEach(each_tk_2);
-      function each_o_3(o) {
+      S.toks.forEach(each_tk_4);
+      function each_o_6(o) {
         const x = o.x - cx;
         const y = LY(o.lane) + (Math.sin(((tm * 2) + o.x)) * 3);
         if ((x < (-60)) || (x > (W + 60))) {
@@ -338,11 +326,8 @@
           c.restore();
         }
       }
-      S.obs.forEach(each_o_3);
-      function compare_a(a, b) {
-        return a.y - b.y;
-      }
-      function each_s_2(s) {
+      S.obs.forEach(each_o_6);
+      function each_s_5(s) {
         let sw;
         const x = s.x - cx;
         const y = s.y;
@@ -396,14 +381,14 @@
         }
         c.restore();
       }
-      S.sw.slice().sort(compare_a).forEach(each_s_2);
+      S.sw.slice().sort((a, b) => (a.y - b.y)).forEach(each_s_5);
       c.restore();
       c.fillStyle = "#fff";
       c.fillRect(0, (BOTY + 4), W, (H - BOTY));
       c.fillStyle = "rgba(15,23,42,.12)";
       g.rr(40, 36, (W - 80), 10, 5);
       c.fill();
-      function each_s_3(s) {
+      function each_s_6(s) {
         c.fillStyle = s.cap;
         c.strokeStyle = "#0891b2";
         c.lineWidth = 2;
@@ -412,7 +397,7 @@
         c.fill();
         c.stroke();
       }
-      S.sw.forEach(each_s_3);
+      S.sw.forEach(each_s_6);
       c.textAlign = "left";
       c.fillStyle = "#0c2f3f";
       c.font = g.font(700, 14);
@@ -449,7 +434,7 @@
         c.fillText(((S.cd > 3) ? "Ready" : n), (W / 2), 330);
       }
     }
-    return window.GameKit.run({title: ["Lap", "Splash"], sub: "Swim to the wall before your rivals!", bestKey: "vida_swim_best", unit: " points", onClose: onClose, help: ["Tap Left and Right (or A and D, or click) in rhythm to swim", "Up and Down (or the mouse) change lanes  ·  dodge floaties, grab the orange rings"], start: start_2, key: key_2, down: down_2, move: move_2, update: update_2, draw: draw_2});
+    return window.GameKit.run({title: ["Lap", "Splash"], sub: "Swim to the wall before your rivals!", bestKey: "vida_swim_best", unit: " points", onClose: onClose, help: ["Tap Left and Right (or A and D, or click) in rhythm to swim", "Up and Down (or the mouse) change lanes  ·  dodge floaties, grab the orange rings"], start: start_3, key: key_3, down: down_3, move: move_3, update: update_3, draw: draw_3});
   }
   window.GameKit.swim = swim_2;
   function stroke(g, side) {

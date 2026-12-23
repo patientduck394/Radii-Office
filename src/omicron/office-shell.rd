@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Radii Office Shell! The Office-style layout (title bar, ribbon, File
 # screen, status bar, menus, toasts) shared by Writeout, Amber and Bitbook!

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Delta's symbol keyboard! In Graph it types into the equation box you last clicked (numbers, powers, roots,
 # pi, functions, lists), and in LaTeX it inserts commands at the cursor (math, Greek letters, logic and sets).
 # Pressing a key never steals focus from the box you are typing in!
@@ -27,11 +27,7 @@ def tex(cmd, ins):
     return key("\\" + cmd, ins or "\\" + cmd + " ", {"tex": "\\" + cmd})
 def texOf(shown, ins):
     return key(shown, ins, {"tex": shown.replace("@", "\\square")})
-def map_g(g):
-    return tex(g)
-def map_g_2(g):
-    return tex(g)
-LATEX_TABS = [{"id": "math", "label": "Math", "cols": 10, "keys": [texOf("\\frac{@}{\\square}", "\\frac{@}{}"), texOf("\\sqrt{@}", "\\sqrt{@}"), texOf("x^{@}", "^{@}"), texOf("x_{@}", "_{@}"), texOf("\\sum_{n}^{@}", "\\sum_{n=1}^{@}"), texOf("\\int_a^b", "\\int_{a}^{b} @\\,dx"), texOf("\\lim_{x\\to a}", "\\lim_{x \\to a} @"), texOf("\\prod", "\\prod_{n=1}^{@}"), tex("infty"), tex("partial"), tex("nabla"), tex("pm"), tex("times"), tex("div"), tex("cdot"), tex("le"), tex("ge"), tex("ne"), tex("approx"), tex("equiv"), tex("to"), tex("Rightarrow"), tex("Leftrightarrow"), tex("mapsto"), tex("degree", "^\\circ "), texOf("\\vec{@}", "\\vec{@}"), texOf("\\hat{@}", "\\hat{@}"), texOf("\\bar{@}", "\\bar{@}"), texOf("\\dot{@}", "\\dot{@}"), texOf("|@|", "\\left| @ \\right|"), texOf("(@)", "\\left( @ \\right)"), texOf("[@]", "\\left[ @ \\right]"), texOf("\\{@\\}", "\\left\\{ @ \\right\\}"), texOf("\\langle @\\rangle", "\\langle @ \\rangle"), key("M", "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}", {"tex": "\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}"}), texOf("\\sin", "\\sin "), texOf("\\cos", "\\cos "), texOf("\\ln", "\\ln "), texOf("\\log", "\\log "), texOf("\\exp", "\\exp ")]}, {"id": "greek", "label": "αβγ", "cols": 12, "keys": GREEK_LOWER.map(map_g).concat(GREEK_UPPER.map(map_g_2), [tex("hbar"), tex("ell"), tex("varepsilon"), tex("varphi")])}, {"id": "logic", "label": "Sets", "cols": 10, "keys": [tex("in"), tex("notin"), tex("subset"), tex("subseteq"), tex("supset"), tex("cup"), tex("cap"), tex("emptyset"), tex("setminus"), tex("forall"), tex("exists"), tex("nexists"), tex("neg"), tex("land"), tex("lor"), tex("implies"), tex("iff"), tex("therefore"), tex("because"), tex("top"), texOf("\\mathbb{R}", "\\mathbb{R}"), texOf("\\mathbb{N}", "\\mathbb{N}"), texOf("\\mathbb{Z}", "\\mathbb{Z}"), texOf("\\mathbb{Q}", "\\mathbb{Q}"), texOf("\\mathbb{C}", "\\mathbb{C}"), tex("perp"), tex("parallel"), tex("angle"), tex("triangle"), tex("propto"), tex("sim"), tex("cong"), tex("oplus"), tex("otimes"), tex("ldots")]}]
+LATEX_TABS = [{"id": "math", "label": "Math", "cols": 10, "keys": [texOf("\\frac{@}{\\square}", "\\frac{@}{}"), texOf("\\sqrt{@}", "\\sqrt{@}"), texOf("x^{@}", "^{@}"), texOf("x_{@}", "_{@}"), texOf("\\sum_{n}^{@}", "\\sum_{n=1}^{@}"), texOf("\\int_a^b", "\\int_{a}^{b} @\\,dx"), texOf("\\lim_{x\\to a}", "\\lim_{x \\to a} @"), texOf("\\prod", "\\prod_{n=1}^{@}"), tex("infty"), tex("partial"), tex("nabla"), tex("pm"), tex("times"), tex("div"), tex("cdot"), tex("le"), tex("ge"), tex("ne"), tex("approx"), tex("equiv"), tex("to"), tex("Rightarrow"), tex("Leftrightarrow"), tex("mapsto"), tex("degree", "^\\circ "), texOf("\\vec{@}", "\\vec{@}"), texOf("\\hat{@}", "\\hat{@}"), texOf("\\bar{@}", "\\bar{@}"), texOf("\\dot{@}", "\\dot{@}"), texOf("|@|", "\\left| @ \\right|"), texOf("(@)", "\\left( @ \\right)"), texOf("[@]", "\\left[ @ \\right]"), texOf("\\{@\\}", "\\left\\{ @ \\right\\}"), texOf("\\langle @\\rangle", "\\langle @ \\rangle"), key("M", "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}", {"tex": "\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}"}), texOf("\\sin", "\\sin "), texOf("\\cos", "\\cos "), texOf("\\ln", "\\ln "), texOf("\\log", "\\log "), texOf("\\exp", "\\exp ")]}, {"id": "greek", "label": "αβγ", "cols": 12, "keys": GREEK_LOWER.map(lambda g: tex(g)).concat(GREEK_UPPER.map(lambda g: tex(g)), [tex("hbar"), tex("ell"), tex("varepsilon"), tex("varphi")])}, {"id": "logic", "label": "Sets", "cols": 10, "keys": [tex("in"), tex("notin"), tex("subset"), tex("subseteq"), tex("supset"), tex("cup"), tex("cap"), tex("emptyset"), tex("setminus"), tex("forall"), tex("exists"), tex("nexists"), tex("neg"), tex("land"), tex("lor"), tex("implies"), tex("iff"), tex("therefore"), tex("because"), tex("top"), texOf("\\mathbb{R}", "\\mathbb{R}"), texOf("\\mathbb{N}", "\\mathbb{N}"), texOf("\\mathbb{Z}", "\\mathbb{Z}"), texOf("\\mathbb{Q}", "\\mathbb{Q}"), texOf("\\mathbb{C}", "\\mathbb{C}"), tex("perp"), tex("parallel"), tex("angle"), tex("triangle"), tex("propto"), tex("sim"), tex("cong"), tex("oplus"), tex("otimes"), tex("ldots")]}]
 open = False
 tab = {"graph": "num", "latex": "math"}
 try:
@@ -48,9 +44,7 @@ def keyboardMode():
 def targetField():
     id = D.focusedId()
     rows = D.expressions()
-    def find_e(e):
-        return e.id == id
-    chosen = rows.find(find_e) or rows[rows.length - 1]
+    chosen = rows.find(lambda e: e.id == id) or rows[rows.length - 1]
     return {"id": chosen.id, "mf": mathFields[chosen.id]} if chosen else None
 def press(def_):
     if mode() == "latex":
@@ -83,9 +77,7 @@ def label(def_):
     return None
 def build():
     tabs = tabsFor()
-    def find_t(t):
-        return t.id == tab[mode()]
-    cur = tabs.find(find_t) or tabs[0]
+    cur = tabs.find(lambda t: t.id == tab[mode()]) or tabs[0]
     kb.innerHTML = ""
     head = document.createElement("div")
     head.className = "dl-kb-head"
@@ -109,9 +101,7 @@ def build():
     close.className = "dl-kb-close"
     close.title = "Hide the keyboard"
     close.innerHTML = "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>"
-    def on_click_2():
-        return api.show(False)
-    close.addEventListener("click", on_click_2)
+    close.addEventListener("click", lambda: api.show(False))
     head.appendChild(close)
     kb.appendChild(head)
     grid = document.createElement("div")
@@ -129,9 +119,7 @@ def build():
             b.innerHTML = html
         else:
             b.textContent = def_.label
-        def on_click_3():
-            return press(def_)
-        b.addEventListener("click", on_click_3)
+        b.addEventListener("click", lambda: press(def_))
         grid.appendChild(b)
     cur.keys.forEach(each_def)
     kb.appendChild(grid)
@@ -147,9 +135,7 @@ def place():
         want.appendChild(kb)
     if show:
         build()
-    def each_b(b):
-        return b.classList.toggle("active", show)
-    document.querySelectorAll(".dl-kb-toggle").forEach(each_b)
+    document.querySelectorAll(".dl-kb-toggle").forEach(lambda b: b.classList.toggle("active", show))
 # Keys must not take focus away from the box being typed in
 def on_pointerdown(ev):
     if ev.target.closest("button"):
@@ -159,13 +145,7 @@ def on_mousedown(ev):
     if ev.target.closest("button"):
         ev.preventDefault()
 kb.addEventListener("mousedown", on_mousedown)
-def each_b_2(b):
-    def on_click_4():
-        return api.toggle()
-    return b.addEventListener("click", on_click_4)
-document.querySelectorAll(".dl-kb-toggle").forEach(each_b_2)
-def is_open():
-    return open and keyboardMode()
+document.querySelectorAll(".dl-kb-toggle").forEach(lambda b: b.addEventListener("click", lambda: api.toggle()))
 def show_2(v):
     open = not not v
     try:
@@ -177,14 +157,12 @@ def show_2(v):
         OfficeShell.sync()
     # the graph got shorter or taller: redraw it to fit
     if mode() == "graph":
-        def later():
-            return D.renderGraph()
-        setTimeout(later, 30)
+        setTimeout(lambda: D.renderGraph(), 30)
 def toggle_2():
     if not keyboardMode():
         D.switchMode("graph")
     api.show(not open)
-api = {"isOpen": is_open, "show": show_2, "toggle": toggle_2, "place": place}
+api = {"isOpen": lambda: open and keyboardMode(), "show": show_2, "toggle": toggle_2, "place": place}
 D.keyboard = api
 # follow mode changes
 origSwitch = window.switchMode

@@ -1,8 +1,7 @@
-# radix: js
 # Lattice engine (Unlicense / CC0): the maths of diagrams. No page code here.
 # A diagram is { nodes: [{id, kind, x, y, w, h, text, color}], edges: [{id, from, to, text, route, arrow}] }.
 # kinds: box, round, diamond, ellipse, para (parallelogram), cylinder, note, text.
-def fn_root_mw4x(root):
+def fn_root_egst(root):
     use strict
     def uid(p):
         return (p or "n") + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 5)
@@ -66,14 +65,10 @@ def fn_root_mw4x(root):
             c2 = {"x": (p.x + q.x) / 2, "y": q.y} if h else {"x": q.x, "y": (p.y + q.y) / 2}
             return {"pts": [p, q], "d": "M" + p.x + " " + p.y + "C" + c1.x + " " + c1.y + "," + c2.x + " " + c2.y + "," + q.x + " " + q.y, "label": {"x": (p.x + q.x) / 2, "y": (p.y + q.y) / 2}}
         # drop pointless middle points when the shapes line up
-        def keep_pt(pt, i):
-            return i == 0 or i == pts.length - 1 or not (Math.abs(pts[i - 1].x - pt.x) < 0.5 and Math.abs(pts[i - 1].y - pt.y) < 0.5)
-        clean = pts.filter(keep_pt)
+        clean = pts.filter(lambda pt, i: i == 0 or i == pts.length - 1 or not (Math.abs(pts[i - 1].x - pt.x) < 0.5 and Math.abs(pts[i - 1].y - pt.y) < 0.5))
         mid = clean[Math.floor((clean.length - 1) / 2)]
         nxt = clean[Math.floor((clean.length - 1) / 2) + 1] or mid
-        def map_pt(pt, i):
-            return ("L" if i else "M") + pt.x + " " + pt.y
-        return {"pts": clean, "d": clean.map(map_pt).join(""), "label": {"x": (mid.x + nxt.x) / 2, "y": (mid.y + nxt.y) / 2}}
+        return {"pts": clean, "d": clean.map(lambda pt, i: ("L" if i else "M") + pt.x + " " + pt.y).join(""), "label": {"x": (mid.x + nxt.x) / 2, "y": (mid.y + nxt.y) / 2}}
     # arrow head at the end of a polyline: three points
     def arrowHead(pts, size):
         size = size or 10
@@ -84,9 +79,7 @@ def fn_root_mw4x(root):
     # layered layout: each node sits one column (or row) after its furthest parent; cycles are cut at the first back edge
     def layout(d, dir):
         dir = dir or "down"
-        def map_n(n):
-            return n.id
-        ids = d.nodes.map(map_n)
+        ids = d.nodes.map(lambda n: n.id)
         level = {}
         kids = {}
         parents = {}
@@ -104,22 +97,16 @@ def fn_root_mw4x(root):
             state[i] = 1
             def each_k(k):
                 if state[k] == 1:
-                    def keep_x(x):
-                        return x != k
-                    kids[i] = kids[i].filter(keep_x)
-                    def keep_x_2(x):
-                        return x != i
-                    parents[k] = parents[k].filter(keep_x_2)
+                    kids[i] = kids[i].filter(lambda x: x != k)
+                    parents[k] = parents[k].filter(lambda x: x != i)
                 elif not state[k]:
                     dfs(k)
             kids[i].slice().forEach(each_k)
             state[i] = 2
-        def keep_i(i):
-            return not parents[i].length
         def each_i_2(i):
             if not state[i]:
                 dfs(i)
-        ids.filter(keep_i).concat(ids).forEach(each_i_2)
+        ids.filter(lambda i: not parents[i].length).concat(ids).forEach(each_i_2)
         def lv(i):
             if level[i] != None:
                 return level[i]
@@ -131,36 +118,22 @@ def fn_root_mw4x(root):
         def each_i_3(i):
             (byLevel[level[i]] := byLevel[level[i]] or []).push(i)
         ids.forEach(each_i_3)
-        def map_n_2(n):
-            return [n.id, n]
-        nodes = Object.fromEntries(d.nodes.map(map_n_2))
+        nodes = Object.fromEntries(d.nodes.map(lambda n: [n.id, n]))
         gapA = 70
         gapB = 40
         off = 0
-        def map_l(l):
-            def reduce_s(s, i):
-                return s + (nodes[i].w if dir == "down" else nodes[i].h) + gapB
-            return l.reduce(reduce_s, -gapB)
-        maxW = Math.max(*Object.values(byLevel).map(map_l), 0)
-        def compare_a(a, b):
-            return a - b
+        maxW = Math.max(*Object.values(byLevel).map(lambda l: l.reduce(lambda s, i: s + (nodes[i].w if dir == "down" else nodes[i].h) + gapB, -gapB)), 0)
         def each_L(L):
             row = byLevel[L]
             # keep children near their parents: order by the average position of the parents already placed
-            def compare_a_2(a, b):
+            def compare_a(a, b):
                 def avg(i):
-                    def reduce_s_2(s, p):
-                        return s + (nodes[p].x if dir == "down" else nodes[p].y)
-                    return parents[i].reduce(reduce_s_2, 0) / parents[i].length if parents[i].length else 0
+                    return parents[i].reduce(lambda s, p: s + (nodes[p].x if dir == "down" else nodes[p].y), 0) / parents[i].length if parents[i].length else 0
                 return avg(a) - avg(b)
-            row.sort(compare_a_2)
-            def reduce_s_3(s, i):
-                return s + (nodes[i].w if dir == "down" else nodes[i].h) + gapB
-            total = row.reduce(reduce_s_3, -gapB)
+            row.sort(compare_a)
+            total = row.reduce(lambda s, i: s + (nodes[i].w if dir == "down" else nodes[i].h) + gapB, -gapB)
             pos = (maxW - total) / 2
-            def map_i(i):
-                return nodes[i].h if dir == "down" else nodes[i].w
-            thick = Math.max(*row.map(map_i))
+            thick = Math.max(*row.map(lambda i: nodes[i].h if dir == "down" else nodes[i].w))
             def each_i_4(i):
                 n = nodes[i]
                 if dir == "down":
@@ -173,7 +146,7 @@ def fn_root_mw4x(root):
                     pos += n.h + gapB
             row.forEach(each_i_4)
             off += thick + gapA
-        Object.keys(byLevel).map(Number).sort(compare_a).forEach(each_L)
+        Object.keys(byLevel).map(Number).sort(lambda a, b: a - b).forEach(each_L)
         return d
     # Text to diagram. One idea per line:
     #   Start -> Check mail -> Done          a chain
@@ -240,9 +213,7 @@ def fn_root_mw4x(root):
         if n.kind == "ellipse":
             o += "<ellipse cx=\"" + (n.x + n.w / 2) + "\" cy=\"" + (n.y + n.h / 2) + "\" rx=\"" + n.w / 2 + "\" ry=\"" + n.h / 2 + "\" " + st + "/>"
         elif n.kind == "diamond":
-            def reduce_s_4(s, v, i):
-                return s + ("," if i % 2 else " ") + v
-            o += "<polygon points=\"" + [n.x + n.w / 2, n.y, n.x + n.w, n.y + n.h / 2, n.x + n.w / 2, n.y + n.h, n.x, n.y + n.h / 2].reduce(reduce_s_4, "").trim() + "\" " + st + "/>"
+            o += "<polygon points=\"" + [n.x + n.w / 2, n.y, n.x + n.w, n.y + n.h / 2, n.x + n.w / 2, n.y + n.h, n.x, n.y + n.h / 2].reduce(lambda s, v, i: s + ("," if i % 2 else " ") + v, "").trim() + "\" " + st + "/>"
         elif n.kind == "round":
             o += "<rect x=\"" + n.x + "\" y=\"" + n.y + "\" width=\"" + n.w + "\" height=\"" + n.h + "\" rx=\"" + n.h / 2 + "\" " + st + "/>"
         elif n.kind == "para":
@@ -256,9 +227,7 @@ def fn_root_mw4x(root):
         return o
     def toSVG(d, theme):
         theme = theme or {"ink": "#1a1a1a", "fill": "#ffffff", "line": "#444"}
-        def map_n_3(n):
-            return [n.id, n]
-        idx = Object.fromEntries(d.nodes.map(map_n_3))
+        idx = Object.fromEntries(d.nodes.map(lambda n: [n.id, n]))
         x0 = 1e9
         y0 = 1e9
         x1 = -1e9
@@ -274,9 +243,7 @@ def fn_root_mw4x(root):
             x1 = y1 = 100
         pad = 30
         def esc(s):
-            def replace_c(c):
-                return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-            return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
+            return String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
         o = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"" + (x0 - pad) + " " + (y0 - pad) + " " + (x1 - x0 + pad * 2) + " " + (y1 - y0 + pad * 2) + "\" font-family=\"system-ui,sans-serif\" font-size=\"14\">"
         def each_e_2(e):
             a = idx[e.from]
@@ -287,9 +254,7 @@ def fn_root_mw4x(root):
             o += "<path d=\"" + r.d + "\" fill=\"none\" stroke=\"" + theme.line + "\" stroke-width=\"2\"/>"
             if e.arrow:
                 h = arrowHead(r.pts)
-                def map_p(p):
-                    return p.x + "," + p.y
-                o += "<polygon points=\"" + h.map(map_p).join(" ") + "\" fill=\"" + theme.line + "\"/>"
+                o += "<polygon points=\"" + h.map(lambda p: p.x + "," + p.y).join(" ") + "\" fill=\"" + theme.line + "\"/>"
             if e.text:
                 o += "<text x=\"" + r.label.x + "\" y=\"" + (r.label.y - 5) + "\" text-anchor=\"middle\" fill=\"" + theme.ink + "\">" + esc(e.text) + "</text>"
         d.edges.forEach(each_e_2)
@@ -302,4 +267,4 @@ def fn_root_mw4x(root):
         d.nodes.forEach(each_n_2)
         return o + "</svg>"
     root.LatticeEngine = {"shape": shape, "SIZE": SIZE, "uid": uid, "node": node, "edge": edge, "center": center, "edgePoint": edgePoint, "route": route, "arrowHead": arrowHead, "layout": layout, "fromText": fromText, "toSVG": toSVG}
-fn_root_mw4x(window if typeof(window) != "undefined" else globalThis)
+fn_root_egst(window if typeof(window) != "undefined" else globalThis)

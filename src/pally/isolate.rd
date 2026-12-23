@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Blend isolation (Unlicense / CC0): a blend mode only mixes with its SIBLINGS, the things in the same group (the page itself counts as the group of everything that
 # is not in a group). A group is drawn on its own clear layer first and then put on the page as one piece, so what is inside a group can never blend with what is outside.
 # Used by the page on screen (every group gets an isolated wrapper) and by every picture of the page (PNG, PDF, thumbnails, bots).

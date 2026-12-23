@@ -100,9 +100,6 @@
       return;
     }
     try {
-      function get_doc() {
-        return {app: "Radii Base", version: "1.0", fields: fields, records: records};
-      }
       function set_doc(doc) {
         fields = doc.fields;
         records = doc.records;
@@ -113,7 +110,7 @@
         merged = "Merged in the changes visitors made while you were away! ";
         paint((hostObj ? hostObj.info() : null));
       }
-      hostObj = window.Mainkey.host({getDoc: get_doc, setDoc: set_doc}, {room: room(), readOnly: (!(($("host-edit") ? $("host-edit").checked : true))), onStatus: paint, onMerge: on_merge});
+      hostObj = window.Mainkey.host({getDoc: () => ({app: "Radii Base", version: "1.0", fields: fields, records: records}), setDoc: set_doc}, {room: room(), readOnly: (!(($("host-edit") ? $("host-edit").checked : true))), onStatus: paint, onMerge: on_merge});
     } catch (__e3) {
       {
         const e = __e3;
@@ -159,10 +156,7 @@
       return setStatus("Snippet copied! Paste it into your page, next to database.kb and mainkey-live.js!");
     }
     try {
-      function then_2() {
-        return setStatus("Select the snippet and copy it yourself!");
-      }
-      navigator.clipboard.writeText(t).then(ok, then_2);
+      navigator.clipboard.writeText(t).then(ok, () => setStatus("Select the snippet and copy it yourself!"));
     } catch (__e4) {
       {
         const e = __e4;

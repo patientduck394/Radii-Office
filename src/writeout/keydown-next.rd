@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Keydown Next: three new things Keydown can do, on top of every Keydown engine (Writeout, Bitbook, Amber, OpenDB,
 # Keydown.js and the Svelte components). It runs after Keydown has drawn a page: KeydownNext.apply(root).
@@ -23,15 +22,13 @@
 # Everything it makes keeps its Keydown text in data-kd-src, so Un-format and saving give the text back:
 # KeydownNext.restore(root). KeydownNext.recalc(root) recomputes the live values.
 # =====================================================================
-def fn_root_udlv(root):
+def fn_root_n62v(root):
     use strict
     if root.KeydownNext:
         return
     doc = root.document
     def esc(s):
-        def replace_c(c):
-            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]
-        return String("" if s == None else s).replace(regex("[&<>\"']", "g"), replace_c)
+        return String("" if s == None else s).replace(regex("[&<>\"']", "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c])
     def hash(s):
         h = 5381
         cfor let i = 0; i < s.length; i += 1:
@@ -68,9 +65,7 @@ def fn_root_udlv(root):
             if not t.nodeValue.trim():
                 a = t.previousSibling
                 b = t.nextSibling
-                def fn_n(n):
-                    return n and n.nodeType == 1 and (BLOCK.test(n.tagName) or n.classList.contains("kdx-block"))
-                block = fn_n
+                block = lambda n: n and n.nodeType == 1 and (BLOCK.test(n.tagName) or n.classList.contains("kdx-block"))
                 if block(a) or block(b) or not a and not b:
                     continue
             hits.push(t)
@@ -100,12 +95,8 @@ def fn_root_udlv(root):
                         walk(n)
                         cur = None
                         continue
-                    def any_c(c):
-                        return BLOCK.test(c.tagName) or c.classList.contains("kdx-block")
-                    hasBlocks = Array.from(n.children).some(any_c)
-                    def any_c_2(c):
-                        return c.tagName == "BR" and c != n.lastChild
-                    hasBr = Array.from(n.children).some(any_c_2)
+                    hasBlocks = Array.from(n.children).some(lambda c: BLOCK.test(c.tagName) or c.classList.contains("kdx-block"))
+                    hasBr = Array.from(n.children).some(lambda c: c.tagName == "BR" and c != n.lastChild)
                     if (hasBlocks or hasBr) and not regex(r"^(PRE|TABLE|HR)$", "").test(n.tagName):
                         walk(n)
                         cur = None
@@ -301,12 +292,8 @@ def fn_root_udlv(root):
         return "{mark " + o.kind + " " + o.color + (" " + o.look if o.look != "flat" else "") + (" right" if o.side == "right" else "") + (" " + o.size if o.size != "medium" else "") + (" " + o.pos if o.pos != "top" else "") + ("|" + o.text.replace(regex(r"[{}\n]+", "g"), " ") if o.text else "") + "}"
     def paintBar(box, o):
         if not o:
-            def each_c(c):
-                return box.classList.remove(c)
-            ["kdx-hasbar"].forEach(each_c)
-            def each_k(k):
-                return box.removeAttribute("data-kdx-bar-" + k)
-            ["style", "look", "side", "size"].forEach(each_k)
+            ["kdx-hasbar"].forEach(lambda c: box.classList.remove(c))
+            ["style", "look", "side", "size"].forEach(lambda k: box.removeAttribute("data-kdx-bar-" + k))
             box.style.removeProperty("--kdx-bar-c")
             if not box.getAttribute("style"):
                 box.removeAttribute("style")
@@ -320,9 +307,7 @@ def fn_root_udlv(root):
     def paintMark(box, o):
         if not o:
             box.classList.remove("kdx-hasmk")
-            def each_k_2(k):
-                return box.removeAttribute("data-kdx-mk-" + k)
-            ["kind", "look", "side", "size", "pos", "g"].forEach(each_k_2)
+            ["kind", "look", "side", "size", "pos", "g"].forEach(lambda k: box.removeAttribute("data-kdx-mk-" + k))
             box.style.removeProperty("--kdx-mk-c")
             box.style.removeProperty("--kdx-mk-t")
             if not box.getAttribute("style"):
@@ -342,9 +327,7 @@ def fn_root_udlv(root):
     def setBar(box, o):
         if not box:
             return
-        def each_m(m):
-            return m.remove()
-        box.querySelectorAll(":scope > .kdx-barmark").forEach(each_m)
+        box.querySelectorAll(":scope > .kdx-barmark").forEach(lambda m: m.remove())
         if not o:
             paintBar(box, None)
             return
@@ -357,9 +340,7 @@ def fn_root_udlv(root):
     def setMark(box, o):
         if not box:
             return
-        def each_m_2(m):
-            return m.remove()
-        box.querySelectorAll(":scope > .kdx-mkmark").forEach(each_m_2)
+        box.querySelectorAll(":scope > .kdx-mkmark").forEach(lambda m: m.remove())
         if not o:
             paintMark(box, None)
             return
@@ -476,9 +457,7 @@ def fn_root_udlv(root):
             while (m := CHIP_RE.exec(L.text)):
                 if not seen.has(m[0]):
                     const o = parseChip(m[1])
-                    def after_2(span):
-                        return styleChip(span, o)
-                    seen.set(m[0], {"open": m[0], "close": "{/chip}", "cls": "kdx-chipwrap", "css": "", "after": after_2})
+                    seen.set(m[0], {"open": m[0], "close": "{/chip}", "cls": "kdx-chipwrap", "css": "", "after": lambda span: styleChip(span, o)})
         lines(rootEl).forEach(each_L_3)
         return Array.from(seen.values())
     # a span for the ribbon: KeydownNext.chipSpan({ color, look })
@@ -510,9 +489,7 @@ def fn_root_udlv(root):
                     const o = parseTip(m[1])
                     const text = m[2].trim()
                     open = m[0]
-                    def after_3(span):
-                        return styleTip(span, o, text)
-                    seen.set(open, {"open": open, "close": "{/tip}", "cls": "kdx-tip", "css": "", "after": after_3})
+                    seen.set(open, {"open": open, "close": "{/tip}", "cls": "kdx-tip", "css": "", "after": lambda span: styleTip(span, o, text)})
         lines(rootEl).forEach(each_L_4)
         return Array.from(seen.values())
     # a span for the ribbon: KeydownNext.tipSpan({ color, style, text })
@@ -558,9 +535,7 @@ def fn_root_udlv(root):
         if before and before.nodeType == 3 and before.nodeValue.endsWith(d.open):
             before.nodeValue = before.nodeValue.slice(0, -d.open.length)
         if container == None:
-            def keep_x(x):
-                return x.parentNode
-            L.nodes = Array.from(Set(L.nodes.filter(keep_x).concat([span])))
+            L.nodes = Array.from(Set(L.nodes.filter(lambda x: x.parentNode).concat([span])))
         return True
     # Styles made by plugins (PluginScript keydown_style) and by hand: a style from CSS, known in every document, with no @style line needed.
     # Also the inline form  [text]{css='background:#ff4400; &::before{content:"★"}'}  that carries its CSS along.
@@ -575,9 +550,7 @@ def fn_root_udlv(root):
         d = parseDef("@style " + open + " " + close + " {" + String(css or "") + "}")
         if not d:
             raise Error("That style could not be read")
-        def find_index_g(g):
-            return g.open == d.open
-        i = GLOBALS.findIndex(find_index_g)
+        i = GLOBALS.findIndex(lambda g: g.open == d.open)
         if i >= 0:
             GLOBALS[i] = d
         else:
@@ -586,9 +559,7 @@ def fn_root_udlv(root):
         refreshAll()
         return d
     def removeStyle(open):
-        def find_index_g_2(g):
-            return g.open == open
-        i = GLOBALS.findIndex(find_index_g_2)
+        i = GLOBALS.findIndex(lambda g: g.open == open)
         if i < 0:
             return False
         GLOBALS.splice(i, 1)
@@ -734,56 +705,10 @@ def fn_root_udlv(root):
     def round_2(x, d):
         k = Math.pow(10, num(d) if d else 0)
         return Math.round(num(x) * k) / k
-    def floor_2(x):
-        return Math.floor(num(x))
-    def ceil_2(x):
-        return Math.ceil(num(x))
-    def abs_2(x):
-        return Math.abs(num(x))
-    def sqrt_2(x):
-        return Math.sqrt(num(x))
-    def pow_2(a, b):
-        return Math.pow(num(a), num(b))
-    def min_2(*a):
-        return Math.min(*a.map(num))
-    def max_2(*a):
-        return Math.max(*a.map(num))
-    def sum_2(*a):
-        def reduce_s(s, x):
-            return s + num(x)
-        return a.reduce(reduce_s, 0)
-    def avg_2(*a):
-        def reduce_s_2(s, x):
-            return s + num(x)
-        return a.reduce(reduce_s_2, 0) / a.length if a.length else 0
-    def money_2(x, sym):
-        return ("" if sym == undefined else String(sym)) + num(x).toLocaleString(undefined, {"minimumFractionDigits": 2, "maximumFractionDigits": 2})
-    def fixed_2(x, d):
-        return num(x).toFixed(2 if d == undefined else num(d))
-    def percent_2(x, d):
-        return (num(x) * 100).toFixed(0 if d == undefined else num(d)) + "%"
-    def if_2(c, a, b):
-        return a if c and c != "0" else b
-    def upper_2(s):
-        return String(s).toUpperCase()
-    def lower_2(s):
-        return String(s).toLowerCase()
-    def today_2():
-        return Date().toLocaleDateString(undefined, {"year": "numeric", "month": "long", "day": "numeric"})
     def now_2():
         d = Date()
         return pad2(d.getHours()) + ":" + pad2(d.getMinutes())
-    def year_2():
-        return Date().getFullYear()
-    def weekday_2():
-        return Date().toLocaleDateString(undefined, {"weekday": "long"})
-    def days_until_2(s):
-        return Math.round((dateOf(s) - midnight()) / dayMs)
-    def days_since_2(s):
-        return Math.round((midnight() - dateOf(s)) / dayMs)
-    def pi_2():
-        return Math.PI
-    FUNCS = {"round": round_2, "floor": floor_2, "ceil": ceil_2, "abs": abs_2, "sqrt": sqrt_2, "pow": pow_2, "min": min_2, "max": max_2, "sum": sum_2, "avg": avg_2, "money": money_2, "fixed": fixed_2, "percent": percent_2, "if": if_2, "upper": upper_2, "lower": lower_2, "today": today_2, "now": now_2, "year": year_2, "weekday": weekday_2, "days_until": days_until_2, "days_since": days_since_2, "pi": pi_2}
+    FUNCS = {"round": round_2, "floor": lambda x: Math.floor(num(x)), "ceil": lambda x: Math.ceil(num(x)), "abs": lambda x: Math.abs(num(x)), "sqrt": lambda x: Math.sqrt(num(x)), "pow": lambda a, b: Math.pow(num(a), num(b)), "min": lambda *a: Math.min(*a.map(num)), "max": lambda *a: Math.max(*a.map(num)), "sum": lambda *a: a.reduce(lambda s, x: s + num(x), 0), "avg": lambda *a: a.reduce(lambda s, x: s + num(x), 0) / a.length if a.length else 0, "money": lambda x, sym: ("" if sym == undefined else String(sym)) + num(x).toLocaleString(undefined, {"minimumFractionDigits": 2, "maximumFractionDigits": 2}), "fixed": lambda x, d: num(x).toFixed(2 if d == undefined else num(d)), "percent": lambda x, d: (num(x) * 100).toFixed(0 if d == undefined else num(d)) + "%", "if": lambda c, a, b: a if c and c != "0" else b, "upper": lambda s: String(s).toUpperCase(), "lower": lambda s: String(s).toLowerCase(), "today": lambda: Date().toLocaleDateString(undefined, {"year": "numeric", "month": "long", "day": "numeric"}), "now": now_2, "year": lambda: Date().getFullYear(), "weekday": lambda: Date().toLocaleDateString(undefined, {"weekday": "long"}), "days_until": lambda s: Math.round((dateOf(s) - midnight()) / dayMs), "days_since": lambda s: Math.round((midnight() - dateOf(s)) / dayMs), "pi": lambda: Math.PI}
     BARE = Set(["today", "now", "year", "weekday", "pi"])
     def parseExpr(src):
         T = tokenize(src)
@@ -899,9 +824,7 @@ def fn_root_udlv(root):
                     f = FUNCS[e.f]
                     if not f or not Object.prototype.hasOwnProperty.call(FUNCS, e.f):
                         raise Error("There is no \"" + e.f + "()\"")
-                    def map_a(a):
-                        return evaluate(a, vars)
-                    return f(*e.args.map(map_a))
+                    return f(*e.args.map(lambda a: evaluate(a, vars)))
             case "bin":
                 block:
                     l = evaluate(e.l, vars)
@@ -1019,15 +942,11 @@ def fn_root_udlv(root):
             for m in String(s).matchAll(regex(r"\{\{\s*(?:check|counter|slider)\s+([A-Za-z_]\w*)", "g")):
                 names.add(m[1])
         scan(rootEl.textContent)
-        def each_el_2(el):
-            return scan("{{" + el.getAttribute("data-kd-tpl") + "}}")
-        rootEl.querySelectorAll("[data-kd-tpl]").forEach(each_el_2)
-        def each_el_3(el):
-            return scan(el.getAttribute("data-kd-src"))
-        rootEl.querySelectorAll(".kdx-set[data-kd-src], .kdx-input[data-kd-src]").forEach(each_el_3)
+        rootEl.querySelectorAll("[data-kd-tpl]").forEach(lambda el: scan("{{" + el.getAttribute("data-kd-tpl") + "}}"))
+        rootEl.querySelectorAll(".kdx-set[data-kd-src], .kdx-input[data-kd-src]").forEach(lambda el: scan(el.getAttribute("data-kd-src")))
         n = 0
         # (a line that is only {{x = 3}} comes out of Keydown as an orange notice block with a flag: it becomes a plain line with the value instead)
-        def each_el_4(el):
+        def each_el_2(el):
             inner = el.getAttribute("data-kd-tpl") if el.hasAttribute("data-kd-tpl") else el.textContent.replace(regex(r"^[^{]*\{\{|\}\}$", "g"), "")
             if not looksLive(inner, names):
                 return
@@ -1039,7 +958,7 @@ def fn_root_udlv(root):
             else:
                 el.replaceWith(live)
             n += 1
-        rootEl.querySelectorAll("span.kd-tpl[data-kd-tpl], div.kd-tpl[data-kd-tpl], .tpl-unknown").forEach(each_el_4)
+        rootEl.querySelectorAll("span.kd-tpl[data-kd-tpl], div.kd-tpl[data-kd-tpl], .tpl-unknown").forEach(each_el_2)
         w = doc.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT)
         hits = []
         cfor let t = w.nextNode(); t; t = w.nextNode():
@@ -1068,23 +987,19 @@ def fn_root_udlv(root):
         return n
     # a line that is only {{x = 3}} settings shows nothing at all, not even an empty line
     def hideSetLines(rootEl):
-        def each_l(l):
-            return l.classList.remove("kdx-line-hidden")
-        rootEl.querySelectorAll(".kdx-line-hidden").forEach(each_l)
-        def each_el_5(el):
+        rootEl.querySelectorAll(".kdx-line-hidden").forEach(lambda l: l.classList.remove("kdx-line-hidden"))
+        def each_el_3(el):
             p = el.parentElement
             if not p or p == rootEl or not regex(r"^(DIV|P|LI)$", "").test(p.tagName) or p.classList.contains("kdx-line-hidden"):
                 return
-            def all_c(c):
-                return c == el or c.nodeType == 3 and not c.nodeValue.replace(regex(r"[\u200b\u00a0\s]", "g"), "") or c.nodeType == 1 and (c.classList.contains("kdx-set") or c.tagName == "BR")
-            only = Array.from(p.childNodes).every(all_c)
+            only = Array.from(p.childNodes).every(lambda c: c == el or c.nodeType == 3 and not c.nodeValue.replace(regex(r"[\u200b\u00a0\s]", "g"), "") or c.nodeType == 1 and (c.classList.contains("kdx-set") or c.tagName == "BR"))
             if only:
                 p.classList.add("kdx-line-hidden")
-        rootEl.querySelectorAll(".kdx-set").forEach(each_el_5)
+        rootEl.querySelectorAll(".kdx-set").forEach(each_el_3)
     # work every value out again: settings in page order (a few passes, so order does not matter), then the displays
     def recalc(rootEl):
         vars = {}
-        def each_el_6(el):
+        def each_el_4(el):
             name = el.getAttribute("data-kdx-name")
             if el.classList.contains("kdx-check"):
                 vars[name] = 1 if el.querySelector("input").checked else 0
@@ -1092,7 +1007,7 @@ def fn_root_udlv(root):
                 vars[name] = parseFloat(el.querySelector("input").value)
             else:
                 vars[name] = parseFloat(el.getAttribute("data-kdx-value") or readLive(el.getAttribute("data-kd-src").slice(2, -2)).value)
-        rootEl.querySelectorAll(".kdx-input[data-kdx-name]").forEach(each_el_6)
+        rootEl.querySelectorAll(".kdx-input[data-kdx-name]").forEach(each_el_4)
         def map_el(el):
             try:
                 return {"el": el, "L": readLive(el.getAttribute("data-kd-src").slice(2, -2))}
@@ -1120,7 +1035,7 @@ def fn_root_udlv(root):
             # (hidden: it only holds the value for readers of the markup)
             s.el.title = s.err or ""
         sets.forEach(each_s_2)
-        def each_el_7(el):
+        def each_el_5(el):
             try:
                 L = readLive(el.getAttribute("data-kd-src").slice(2, -2))
                 el.textContent = show(evaluate(L.expr, vars))
@@ -1130,11 +1045,11 @@ def fn_root_udlv(root):
                 el.textContent = el.getAttribute("data-kd-src")
                 el.classList.add("kdx-err")
                 el.title = e.message
-        rootEl.querySelectorAll(".kdx-val[data-kd-src]").forEach(each_el_7)
+        rootEl.querySelectorAll(".kdx-val[data-kd-src]").forEach(each_el_5)
         return vars
     # the things to click: they change their own Keydown text too, so the page saves what was clicked
     def wireInputs(rootEl, editing):
-        def each_el_8(el):
+        def each_el_6(el):
             if el._kdx:
                 return
             el._kdx = True
@@ -1152,9 +1067,7 @@ def fn_root_udlv(root):
                 if editing:
                     changed(el)
             if L.kind == "check":
-                def on_change(e):
-                    return write(1 if e.target.checked else 0)
-                el.querySelector("input").addEventListener("change", on_change)
+                el.querySelector("input").addEventListener("change", lambda e: write(1 if e.target.checked else 0))
             elif L.kind == "slider":
                 def on_input(e):
                     el.querySelector("b").textContent = show(parseFloat(e.target.value))
@@ -1183,7 +1096,7 @@ def fn_root_udlv(root):
                 if e.target.closest("button"):
                     e.preventDefault()
             el.addEventListener("mousedown", on_mousedown)
-        rootEl.querySelectorAll(".kdx-input[data-kdx-name]").forEach(each_el_8)
+        rootEl.querySelectorAll(".kdx-input[data-kdx-name]").forEach(each_el_6)
     # ==================================================================
     # 3. INTERACTIVE BLOCKS
     # ==================================================================
@@ -1193,18 +1106,12 @@ def fn_root_udlv(root):
         rows = []
         def each_L_7(L):
             if L.table:
-                def each_tr(tr):
-                    def map_c(c):
-                        return c.textContent.trim()
-                    return rows.push(Array.from(tr.children).map(map_c))
-                L.table.querySelectorAll("tr").forEach(each_tr)
+                L.table.querySelectorAll("tr").forEach(lambda tr: rows.push(Array.from(tr.children).map(lambda c: c.textContent.trim())))
                 return
             t = L.text.trim()
             if not t or regex(r"^\|?\s*:?-{2,}", "").test(t):
                 return
-            def map_c_2(c):
-                return c.trim()
-            rows.push(t.replace(regex(r"^\|", ""), "").replace(regex(r"\|$", ""), "").split("|").map(map_c_2))
+            rows.push(t.replace(regex(r"^\|", ""), "").replace(regex(r"\|$", ""), "").split("|").map(lambda c: c.trim()))
         ls.forEach(each_L_7)
         return rows
     def numOf(s):
@@ -1222,14 +1129,8 @@ def fn_root_udlv(root):
         head = rows[0]
         data = rows.slice(1)
         series = head.slice(1) if head.slice(1).length else ["Value"]
-        def map_r(r):
-            return r[0]
-        labels = data.map(map_r)
-        def map_r_2(r):
-            def map_2(_, j):
-                return numOf(r[j + 1])
-            return series.map(map_2)
-        vals = data.map(map_r_2)
+        labels = data.map(lambda r: r[0])
+        vals = data.map(lambda r: series.map(lambda _, j: numOf(r[j + 1])))
         W = 480
         H = 260
         L = 44
@@ -1238,12 +1139,8 @@ def fn_root_udlv(root):
         R = 12
         svg = "<svg viewBox=\"0 0 " + W + " " + H + "\" role=\"img\" aria-label=\"" + esc((title + ": " if title else "") + kind + " chart") + "\">"
         if kind == "pie" or kind == "donut":
-            def map_r_3(r):
-                return Math.max(0, r[0])
-            def reduce_a(a, b):
-                return a + b
-            const v = vals.map(map_r_3)
-            total = v.reduce(reduce_a, 0) or 1
+            const v = vals.map(lambda r: Math.max(0, r[0]))
+            total = v.reduce(lambda a, b: a + b, 0) or 1
             a0 = -Math.PI / 2
             cx = W / 2
             cy = H / 2
@@ -1260,37 +1157,27 @@ def fn_root_udlv(root):
             v.forEach(each_x)
             if ir:
                 svg += "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"" + ir + "\" fill=\"#fff\"/><text x=\"" + cx + "\" y=\"" + (cy + 6) + "\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"800\" fill=\"#075985\">" + esc(show(total)) + "</text>"
-            def map_l(l, i):
-                return "<span><i style=\"background:" + PALETTE[i % PALETTE.length] + "\"></i>" + esc(l) + "</span>"
-            svg += "</svg><div class=\"kdx-legend\">" + labels.map(map_l).join("") + "</div>"
+            svg += "</svg><div class=\"kdx-legend\">" + labels.map(lambda l, i: "<span><i style=\"background:" + PALETTE[i % PALETTE.length] + "\"></i>" + esc(l) + "</span>").join("") + "</div>"
         else:
             all = vals.flat()
             max = niceMax(Math.max(0, *all))
             min = Math.min(0, *all)
-            def fn_v(v):
-                return T + (H - T - B) * (1 - (v - min) / (max - min or 1))
-            y = fn_v
+            y = lambda v: T + (H - T - B) * (1 - (v - min) / (max - min or 1))
             cfor let k = 0; k <= 4; k += 1:
                 const v = min + (max - min) * k / 4
                 yy = y(v)
                 svg += "<line x1=\"" + L + "\" x2=\"" + (W - R) + "\" y1=\"" + yy.toFixed(1) + "\" y2=\"" + yy.toFixed(1) + "\" stroke=\"#e0f2fe\"/><text x=\"" + (L - 6) + "\" y=\"" + (yy + 4).toFixed(1) + "\" text-anchor=\"end\" font-size=\"11\" fill=\"#4b7a94\">" + esc(show(v)) + "</text>"
             slot = (W - L - R) / Math.max(1, labels.length)
-            def each_l_2(l, i):
+            def each_l(l, i):
                 svg += "<text x=\"" + (L + slot * i + slot / 2).toFixed(1) + "\" y=\"" + (H - 12) + "\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#0c4a6e\">" + esc(String(l).slice(0, 14)) + "</text>"
-            labels.forEach(each_l_2)
+            labels.forEach(each_l)
             if kind == "line" or kind == "area":
                 def each_sName(sName, j):
-                    def map_r_4(r, i):
-                        return [L + slot * i + slot / 2, y(r[j])]
-                    pts = vals.map(map_r_4)
+                    pts = vals.map(lambda r, i: [L + slot * i + slot / 2, y(r[j])])
                     col = PALETTE[j % PALETTE.length]
                     if kind == "area":
-                        def map_p(p):
-                            return p[0].toFixed(1) + " " + p[1].toFixed(1)
-                        svg += "<path d=\"M" + pts.map(map_p).join("L") + "L" + pts[pts.length - 1][0].toFixed(1) + " " + y(Math.max(0, min)).toFixed(1) + "L" + pts[0][0].toFixed(1) + " " + y(Math.max(0, min)).toFixed(1) + "Z\" fill=\"" + col + "\" fill-opacity=\".18\"/>"
-                    def map_p_2(p):
-                        return p[0].toFixed(1) + "," + p[1].toFixed(1)
-                    svg += "<polyline points=\"" + pts.map(map_p_2).join(" ") + "\" fill=\"none\" stroke=\"" + col + "\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+                        svg += "<path d=\"M" + pts.map(lambda p: p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "L" + pts[pts.length - 1][0].toFixed(1) + " " + y(Math.max(0, min)).toFixed(1) + "L" + pts[0][0].toFixed(1) + " " + y(Math.max(0, min)).toFixed(1) + "Z\" fill=\"" + col + "\" fill-opacity=\".18\"/>"
+                    svg += "<polyline points=\"" + pts.map(lambda p: p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") + "\" fill=\"none\" stroke=\"" + col + "\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
                     def each_p_2(p, i):
                         svg += "<circle cx=\"" + p[0].toFixed(1) + "\" cy=\"" + p[1].toFixed(1) + "\" r=\"4.5\" fill=\"#fff\" stroke=\"" + col + "\" stroke-width=\"2.5\"><title>" + esc(labels[i] + ", " + sName + ": " + show(vals[i][j])) + "</title></circle>"
                     pts.forEach(each_p_2)
@@ -1299,29 +1186,19 @@ def fn_root_udlv(root):
                 gw = slot * 0.72
                 bw = gw / series.length
                 def each_r_2(r, i):
-                    def each_v(v, j):
+                    def each_v_2(v, j):
                         x = L + slot * i + (slot - gw) / 2 + bw * j
                         y0 = y(Math.max(0, min))
                         y1 = y(v)
                         svg += "<rect x=\"" + x.toFixed(1) + "\" y=\"" + Math.min(y0, y1).toFixed(1) + "\" width=\"" + Math.max(1, bw - 3).toFixed(1) + "\" height=\"" + Math.abs(y0 - y1).toFixed(1) + "\" rx=\"4\" fill=\"" + PALETTE[j % PALETTE.length] + "\"><title>" + esc(labels[i] + ", " + series[j] + ": " + show(v)) + "</title></rect>"
-                    return r.forEach(each_v)
+                    return r.forEach(each_v_2)
                 vals.forEach(each_r_2)
-            def map_s(s, j):
-                return "<span><i style=\"background:" + PALETTE[j % PALETTE.length] + "\"></i>" + esc(s) + "</span>"
-            svg += "</svg>" + ("<div class=\"kdx-legend\">" + series.map(map_s).join("") + "</div>" if series.length > 1 else "")
+            svg += "</svg>" + ("<div class=\"kdx-legend\">" + series.map(lambda s, j: "<span><i style=\"background:" + PALETTE[j % PALETTE.length] + "\"></i>" + esc(s) + "</span>").join("") + "</div>" if series.length > 1 else "")
         # the same numbers as a table, for screen readers
-        def map_h(h):
-            return "<th>" + esc(h) + "</th>"
-        def map_r_5(r):
-            def map_c_3(c):
-                return "<td>" + esc(c) + "</td>"
-            return "<tr>" + r.map(map_c_3).join("") + "</tr>"
-        table = "<table class=\"kdx-sr\"><caption>" + esc(title or "Chart") + "</caption><tr>" + head.map(map_h).join("") + "</tr>" + data.map(map_r_5).join("") + "</table>"
+        table = "<table class=\"kdx-sr\"><caption>" + esc(title or "Chart") + "</caption><tr>" + head.map(lambda h: "<th>" + esc(h) + "</th>").join("") + "</tr>" + data.map(lambda r: "<tr>" + r.map(lambda c: "<td>" + esc(c) + "</td>").join("") + "</tr>").join("") + "</table>"
         return svg + table
     # poll and quiz options: "* text", "* [x] text" (the right answer), "* text [3]" (votes so far)
     def optionsOf(ls):
-        def keep_t(t):
-            return regex(r"^\*\s+", "").test(t)
         def map_t_2(t):
             s = t.replace(regex(r"^\*\s+", ""), "")
             right = False
@@ -1334,7 +1211,7 @@ def fn_root_udlv(root):
                 votes = parseInt(m[1], 10)
                 s = s.slice(0, m.index)
             return {"text": s, "right": right, "votes": votes}
-        return ls.map(typed).filter(keep_t).map(map_t_2)
+        return ls.map(typed).filter(lambda t: regex(r"^\*\s+", "").test(t)).map(map_t_2)
     def store(key, val):
         try:
             if val == undefined:
@@ -1347,18 +1224,14 @@ def fn_root_udlv(root):
             pass
         return None
     def buildPoll(el, head, opts, editing):
-        def map_o(o):
-            return o.text
-        key = "kdx-poll-" + hash(head + "|" + opts.map(map_o).join("|"))
+        key = "kdx-poll-" + hash(head + "|" + opts.map(lambda o: o.text).join("|"))
         def draw():
             mine = store(key)
-            def reduce_s_3(s, o):
-                return s + o.votes
-            total = opts.reduce(reduce_s_3, 0)
-            def map_o_2(o, i):
+            total = opts.reduce(lambda s, o: s + o.votes, 0)
+            def map_o(o, i):
                 pct = Math.round(o.votes / total * 100) if total else 0
                 return "<button type=\"button\" class=\"kdx-opt" + (" kdx-mine" if String(i) == mine else "") + "\" data-i=\"" + i + "\" aria-pressed=\"" + (String(i) == mine) + "\"><span class=\"kdx-fill\" style=\"width:" + (pct if mine is not null else 0) + "%\"></span><span>" + esc(o.text) + "</span>" + ("<span class=\"kdx-n\">" + o.votes + " · " + pct + "%</span>" if mine is not null else "") + "</button>"
-            el.innerHTML = "<div class=\"kdx-title\">" + esc(head or "Poll") + "</div>" + opts.map(map_o_2).join("") + "<div class=\"kdx-note\" role=\"status\">" + (total + " vote" + ("" if total == 1 else "s") + "! Click another answer to change yours!" if mine is not null else "Pick an answer to vote and see the results!") + ("" if editing else " (Votes made here are kept in this browser.)") + "</div>"
+            el.innerHTML = "<div class=\"kdx-title\">" + esc(head or "Poll") + "</div>" + opts.map(map_o).join("") + "<div class=\"kdx-note\" role=\"status\">" + (total + " vote" + ("" if total == 1 else "s") + "! Click another answer to change yours!" if mine is not null else "Pick an answer to vote and see the results!") + ("" if editing else " (Votes made here are kept in this browser.)") + "</div>"
         def on_click_3(e):
             b = e.target.closest(".kdx-opt")
             if not b:
@@ -1374,9 +1247,7 @@ def fn_root_udlv(root):
             store(key, String(i))
             # in an editor the votes are written into the poll's own text, so they are saved with the document
             if editing:
-                def map_o_3(o):
-                    return "* " + o.text + (" [" + o.votes + "]" if o.votes else "")
-                el.setAttribute("data-kd-src", "::poll " + head + "\n" + opts.map(map_o_3).join("\n") + "\n::end")
+                el.setAttribute("data-kd-src", "::poll " + head + "\n" + opts.map(lambda o: "* " + o.text + (" [" + o.votes + "]" if o.votes else "")).join("\n") + "\n::end")
                 changed(el)
             draw()
             again = el.querySelector(".kdx-opt[data-i=\"" + i + "\"]")
@@ -1387,13 +1258,11 @@ def fn_root_udlv(root):
     def buildQuiz(el, head, opts):
         picked = -1
         def draw():
-            def find_index_o(o):
-                return o.right
-            right = opts.findIndex(find_index_o)
-            def map_o_4(o, i):
+            right = opts.findIndex(lambda o: o.right)
+            def map_o_2(o, i):
                 cls = "" if picked < 0 else (" kdx-right" if o.right else (" kdx-wrong" if i == picked else ""))
                 return "<button type=\"button\" class=\"kdx-opt" + cls + "\" data-i=\"" + i + "\"" + (" aria-disabled=\"true\"" if picked >= 0 else "") + "><span>" + esc(o.text) + "</span>" + ("<span class=\"kdx-n\">✓</span>" if picked >= 0 and o.right else ("<span class=\"kdx-n\">✗</span>" if picked == i and not o.right else "")) + "</button>"
-            el.innerHTML = "<div class=\"kdx-title\">" + esc(head or "Quiz") + "</div>" + opts.map(map_o_4).join("") + "<div class=\"kdx-note\" role=\"status\">" + (("Mark the right answer with [x], like \"* [x] Lisbon\"!" if right < 0 else "Pick an answer!") if picked < 0 else ("Right!" if opts[picked].right else "Not quite! The right answer is “" + esc(opts[right].text if opts[right] else "?") + "”!")) + "</div>" + ("<button type=\"button\" class=\"kdx-btn kdx-ghost\" data-act=\"again\">Try again</button>" if picked >= 0 else "")
+            el.innerHTML = "<div class=\"kdx-title\">" + esc(head or "Quiz") + "</div>" + opts.map(map_o_2).join("") + "<div class=\"kdx-note\" role=\"status\">" + (("Mark the right answer with [x], like \"* [x] Lisbon\"!" if right < 0 else "Pick an answer!") if picked < 0 else ("Right!" if opts[picked].right else "Not quite! The right answer is “" + esc(opts[right].text if opts[right] else "?") + "”!")) + "</div>" + ("<button type=\"button\" class=\"kdx-btn kdx-ghost\" data-act=\"again\">Try again</button>" if picked >= 0 else "")
         def on_click_4(e):
             b = e.target.closest("button")
             if not b:
@@ -1514,9 +1383,7 @@ def fn_root_udlv(root):
         label = m[4] or ""
         dx = 360 / Math.pow(2, z) * 0.9
         dy = dx * 0.55
-        def map_v(v):
-            return v.toFixed(5)
-        src = "https://www.openstreetmap.org/export/embed.html?bbox=" + [lon - dx, lat - dy, lon + dx, lat + dy].map(map_v).join("%2C") + "&layer=mapnik&marker=" + lat + "%2C" + lon
+        src = "https://www.openstreetmap.org/export/embed.html?bbox=" + [lon - dx, lat - dy, lon + dx, lat + dy].map(lambda v: v.toFixed(5)).join("%2C") + "&layer=mapnik&marker=" + lat + "%2C" + lon
         el.innerHTML = ("<div class=\"kdx-title\">" + esc(label) + "</div>" if label else "") + "<iframe class=\"kdx-frame\" title=\"" + esc("Map" + (" of " + label if label else "")) + "\" loading=\"lazy\" referrerpolicy=\"no-referrer\" src=\"" + src + "\"></iframe>" + "<div class=\"kdx-note\"><a href=\"https://www.openstreetmap.org/?mlat=" + lat + "&mlon=" + lon + "#map=" + z + "/" + lat + "/" + lon + "\" target=\"_blank\" rel=\"noopener noreferrer\">Open the bigger map</a> · map data © OpenStreetMap contributors</div>"
     # a 3D view in a sandboxed frame (three.js from a CDN, like ZoneriderView): the scene text, or a link to one
     def buildScene(el, head, body):
@@ -1634,9 +1501,7 @@ def fn_root_udlv(root):
         el.className = "kdx kdx-block kdx-" + kind
         el.setAttribute("contenteditable", "false")
         el.setAttribute("data-kd-src", src)
-        def map_t_3(t):
-            return {"text": t, "li": False}
-        fakeLines = bodyLines.map(map_t_3)
+        fakeLines = bodyLines.map(lambda t: {"text": t, "li": False})
         if kind == "chart":
             am = regex(r"^(bar|line|area|pie|donut)?\s*(.*)$", "i").exec(arg.trim())
             type = (am[1] or "bar").toLowerCase()
@@ -1712,9 +1577,7 @@ def fn_root_udlv(root):
             s -= h * 3600
             mi = Math.floor(s / 60)
             s -= mi * 60
-            def map_c_4(c):
-                return "<div class=\"kdx-cd-cell\"><b>" + String(c[0]).padStart(2, "0") + "</b><span>" + c[1] + "</span></div>"
-            box.innerHTML = [[d, "days"], [h, "hours"], [mi, "minutes"], [s, "seconds"]].map(map_c_4).join("")
+            box.innerHTML = [[d, "days"], [h, "hours"], [mi, "minutes"], [s, "seconds"]].map(lambda c: "<div class=\"kdx-cd-cell\"><b>" + String(c[0]).padStart(2, "0") + "</b><span>" + c[1] + "</span></div>").join("")
         paint(True)
         t = setInterval(paint, 1000)
     def buildRating(el, arg):
@@ -1727,11 +1590,7 @@ def fn_root_udlv(root):
         row = "★".repeat(max)
         el.innerHTML = "<div class=\"kdx-rate\"><span class=\"kdx-stars\" role=\"img\" aria-label=\"" + v + " out of " + max + " stars\">" + row + "<i style=\"width:" + (v / max * 100).toFixed(1) + "%\">" + row + "</i></span>" + ("<span>" + esc(m[3]) + "</span>" if m[3] else "") + "</div>"
     def buildSteps(el, arg, bodyLines):
-        def map_t_4(t):
-            return t.trim()
-        def keep_t_2(t):
-            return regex(r"^[*-]\s+", "").test(t)
-        def map_t_5(t):
+        def map_t_3(t):
             s = t.replace(regex(r"^[*-]\s+", ""), "")
             done = False
             let m
@@ -1739,42 +1598,26 @@ def fn_root_udlv(root):
                 done = m[1] != " "
                 s = s.slice(m[0].length)
             return {"text": s, "done": done}
-        items = bodyLines.map(map_t_4).filter(keep_t_2).map(map_t_5)
-        def find_index_i(i):
-            return not i.done
-        now = items.findIndex(find_index_i)
-        def map_i(i, k):
-            return "<li class=\"" + ("kdx-done" if i.done else ("kdx-now" if k == now else "")) + "\"><span class=\"kdx-step-dot\">" + ("✓" if i.done else k + 1) + "</span><span class=\"kdx-step-t\">" + esc(i.text) + "</span></li>"
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<ol class=\"kdx-steplist\">" + items.map(map_i).join("") + "</ol>"
+        items = bodyLines.map(lambda t: t.trim()).filter(lambda t: regex(r"^[*-]\s+", "").test(t)).map(map_t_3)
+        now = items.findIndex(lambda i: not i.done)
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<ol class=\"kdx-steplist\">" + items.map(lambda i, k: "<li class=\"" + ("kdx-done" if i.done else ("kdx-now" if k == now else "")) + "\"><span class=\"kdx-step-dot\">" + ("✓" if i.done else k + 1) + "</span><span class=\"kdx-step-t\">" + esc(i.text) + "</span></li>").join("") + "</ol>"
     def buildStats(el, arg, bodyLines):
-        def map_t_6(t):
-            return {"text": t, "li": False}
-        rows = rowsOf(bodyLines.map(map_t_6))
-        def keep_r(r):
-            return r.length >= 2
-        def map_r_6(r):
+        rows = rowsOf(bodyLines.map(lambda t: {"text": t, "li": False}))
+        def map_r(r):
             d = r[2] or ""
             return "<div class=\"kdx-stat\"><b>" + esc(r[1]) + "</b><span>" + esc(r[0]) + "</span>" + ("<em class=\"" + ("kdx-down" if regex(r"^\s*[-\u2212\u2193]", "").test(d) else ("kdx-up" if regex(r"^\s*[+\u2191]", "").test(d) else "")) + "\">" + esc(d) + "</em>" if d else "") + "</div>"
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<div class=\"kdx-statgrid\">" + rows.filter(keep_r).map(map_r_6).join("") + "</div>"
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<div class=\"kdx-statgrid\">" + rows.filter(lambda r: r.length >= 2).map(map_r).join("") + "</div>"
     def buildFold(el, arg, bodyLines):
         open = regex(r"^open\s+", "i").test(arg)
         title = arg.replace(regex(r"^open\s+", "i"), "") if open else arg
-        def map_t_7(t):
-            return esc(t)
-        el.innerHTML = "<details class=\"kdx-foldbox\"" + (" open" if open else "") + "><summary>" + esc(title or "More") + "</summary><div class=\"kdx-fold-body\">" + bodyLines.map(map_t_7).join("<br>") + "</div></details>"
+        el.innerHTML = "<details class=\"kdx-foldbox\"" + (" open" if open else "") + "><summary>" + esc(title or "More") + "</summary><div class=\"kdx-fold-body\">" + bodyLines.map(lambda t: esc(t)).join("<br>") + "</div></details>"
     def buildTimeline(el, arg, bodyLines):
-        def map_t_8(t):
-            return t.trim()
-        def keep_t_3(t):
-            return regex(r"^[*-]\s+", "").test(t)
-        def map_t_9(t):
+        def map_t_4(t):
             s = t.replace(regex(r"^[*-]\s+", ""), "")
             m = regex(r"^(.{1,24}?)\s+[\u2014\u2013-]\s+(.*)$", "").exec(s) or regex(r"^([^:]{1,24}):\s+(.*)$", "").exec(s)
             return {"when": m[1], "text": m[2]} if m else {"when": "", "text": s}
-        items = bodyLines.map(map_t_8).filter(keep_t_3).map(map_t_9)
-        def map_i_2(i):
-            return "<li>" + ("<b>" + esc(i.when) + "</b>" if i.when else "") + esc(i.text) + "</li>"
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<ul class=\"kdx-tl\">" + items.map(map_i_2).join("") + "</ul>"
+        items = bodyLines.map(lambda t: t.trim()).filter(lambda t: regex(r"^[*-]\s+", "").test(t)).map(map_t_4)
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<ul class=\"kdx-tl\">" + items.map(lambda i: "<li>" + ("<b>" + esc(i.when) + "</b>" if i.when else "") + esc(i.text) + "</li>").join("") + "</ul>"
     # ==================================================================
     # KEYDOWN FOR DOCUMENTS: blocks and marks for reports, papers, letters, manuals and covers
     # single line:  ::toc  ::wordcount  ::date  ::lorem  ::space  ::stamp  ::watermark  ::footnotes  ::lof  ::lot  ::sign  ::signatures
@@ -1789,9 +1632,7 @@ def fn_root_udlv(root):
     # a little inline markup that works inside the new blocks: **bold** *italic* `code` ==mark== [link](https://…)
     def miniInline(s):
         t = esc(s)
-        def replace_m(m, a, u):
-            return "<a href=\"" + u + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + a + "</a>"
-        t = t.replace(regex(r"`([^`\n]+)`", "g"), "<code>$1</code>").replace(regex(r"\*\*([^*\n]+)\*\*", "g"), "<b>$1</b>").replace(regex(r"(^|[^*\w])\*([^*\s][^*\n]*?)\*(?![*\w])", "g"), "$1<i>$2</i>").replace(regex(r"==([^=\n]+)==", "g"), "<mark>$1</mark>").replace(regex(r"\[((?:[^[\]\n]|\[[^[\]\n]*\]\{[^}\n]*\})+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)", "g"), replace_m)
+        t = t.replace(regex(r"`([^`\n]+)`", "g"), "<code>$1</code>").replace(regex(r"\*\*([^*\n]+)\*\*", "g"), "<b>$1</b>").replace(regex(r"(^|[^*\w])\*([^*\s][^*\n]*?)\*(?![*\w])", "g"), "$1<i>$2</i>").replace(regex(r"==([^=\n]+)==", "g"), "<mark>$1</mark>").replace(regex(r"\[((?:[^[\]\n]|\[[^[\]\n]*\]\{[^}\n]*\})+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)", "g"), lambda m, a, u: "<a href=\"" + u + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + a + "</a>")
         return t
     # lines of text -> paragraphs, lists, tables, pictures and code (what most of the new blocks hold)
     def renderBody(ls):
@@ -1804,9 +1645,7 @@ def fn_root_udlv(root):
                 para = []
         def endList():
             if list:
-                def map_i_3(i):
-                    return "<li>" + miniInline(i) + "</li>"
-                out.push("<" + list.tag + ">" + list.items.map(map_i_3).join("") + "</" + list.tag + ">")
+                out.push("<" + list.tag + ">" + list.items.map(lambda i: "<li>" + miniInline(i) + "</li>").join("") + "</" + list.tag + ">")
                 list = None
         cfor let i = 0; i < ls.length; i += 1:
             raw = ls[i]
@@ -1836,20 +1675,10 @@ def fn_root_udlv(root):
                 cfor ; i < ls.length and regex(r"^\|.*\|$", "").test(ls[i].trim()); i += 1:
                     rows.push(ls[i].trim())
                 i -= 1
-                def fn_r(r):
-                    def map_c_5(c):
-                        return c.trim()
-                    return r.replace(regex(r"^\||\|$", "g"), "").split("|").map(map_c_5)
-                const cells = fn_r
+                const cells = lambda r: r.replace(regex(r"^\||\|$", "g"), "").split("|").map(lambda c: c.trim())
                 const sep = rows.length > 1 and regex(r"^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$", "").test(rows[1])
-                def keep_r_2(r, k):
-                    return not (sep and k == 1)
-                body = rows.filter(keep_r_2)
-                def map_r_7(r, k):
-                    def map_c_6(c):
-                        return ("<th>" if sep and k == 0 else "<td>") + miniInline(c) + ("</th>" if sep and k == 0 else "</td>")
-                    return "<tr>" + cells(r).map(map_c_6).join("") + "</tr>"
-                out.push("<table class=\"kdx-tbl\">" + body.map(map_r_7).join("") + "</table>")
+                body = rows.filter(lambda r, k: not (sep and k == 1))
+                out.push("<table class=\"kdx-tbl\">" + body.map(lambda r, k: "<tr>" + cells(r).map(lambda c: ("<th>" if sep and k == 0 else "<td>") + miniInline(c) + ("</th>" if sep and k == 0 else "</td>")).join("") + "</tr>").join("") + "</table>")
                 continue
             if (m := regex(r"^(?:[*-]|\d+[.)])\s+(.*)$", "").exec(t)):
                 flush()
@@ -1893,9 +1722,7 @@ def fn_root_udlv(root):
     def badUse(el, kind, example):
         el.innerHTML = "<div class=\"kdx-note\">Write it like <code>" + esc(example) + "</code>!</div>"
     def parts3(arg):
-        def map_x(x):
-            return x.trim()
-        return String(arg or "").split("|").map(map_x)
+        return String(arg or "").split("|").map(lambda x: x.trim())
     def colorOf(name, dflt):
         c = String(name or "").trim().toLowerCase()
         return BAR_COLORS[c] or (c if regex(r"^#[0-9a-f]{3,8}$", "i").test(c) else dflt)
@@ -1915,9 +1742,7 @@ def fn_root_udlv(root):
         el.innerHTML = "<span class=\"kdx-date\">" + esc(text) + "</span>"
     def lorem_2(el, arg):
         n = Math.max(1, Math.min(12, parseInt(arg, 10) or 1))
-        def from_fn(_, i):
-            return "<p>" + LOREM[i % LOREM.length] + (" " + LOREM[(i + 2) % LOREM.length] if i >= LOREM.length else "") + "</p>"
-        el.innerHTML = Array.from({"length": n}, from_fn).join("")
+        el.innerHTML = Array.from({"length": n}, lambda _, i: "<p>" + LOREM[i % LOREM.length] + (" " + LOREM[(i + 2) % LOREM.length] if i >= LOREM.length else "") + "</p>").join("")
     def space_2(el, arg):
         n = Math.max(1, Math.min(20, parseInt(arg, 10) or 1))
         el.style.height = n * 1.5 + "em"
@@ -1942,9 +1767,7 @@ def fn_root_udlv(root):
         el.innerHTML = "<div class=\"kdx-sign\"><i></i><b>" + esc(p[0] or "Name") + "</b>" + ("<span>" + esc(p[1]) + "</span>" if p[1] else "") + "</div>"
     def signatures_2(el, arg):
         names = parts3(arg).filter(Boolean)
-        def map_n(n):
-            return "<div class=\"kdx-sign\"><i></i><b>" + esc(n) + "</b><span>Date: ____ / ____ / ________</span></div>"
-        el.innerHTML = "<div class=\"kdx-signs\">" + (names if names.length else ["Name"]).map(map_n).join("") + "</div>"
+        el.innerHTML = "<div class=\"kdx-signs\">" + (names if names.length else ["Name"]).map(lambda n: "<div class=\"kdx-sign\"><i></i><b>" + esc(n) + "</b><span>Date: ____ / ____ / ________</span></div>").join("") + "</div>"
     def banner_2(el, arg):
         p = parts3(arg)
         c = colorOf(p[2], "#0284c7")
@@ -1954,11 +1777,7 @@ def fn_root_udlv(root):
         p = parts3(arg)
         el.innerHTML = "<div class=\"kdx-cover-t\">" + esc(p[0] or "Title") + "</div>" + ("<div class=\"kdx-cover-s\">" + esc(p[1]) + "</div>" if p[1] else "") + "<div class=\"kdx-cover-rule\"></div>" + ("<div class=\"kdx-cover-a\">" + esc(p[2]) + "</div>" if p[2] else "") + ("<div class=\"kdx-cover-d\">" + esc(p[3]) + "</div>" if p[3] else "")
     def keywords_2(el, arg):
-        def map_k(k):
-            return k.trim()
-        def map_k_2(k):
-            return "<span class=\"kdx-kw\">" + esc(k) + "</span>"
-        el.innerHTML = "<b class=\"kdx-kw-h\">Keywords</b> " + arg.split(regex(r"[,;]", "")).map(map_k).filter(Boolean).map(map_k_2).join("")
+        el.innerHTML = "<b class=\"kdx-kw-h\">Keywords</b> " + arg.split(regex(r"[,;]", "")).map(lambda k: k.trim()).filter(Boolean).map(lambda k: "<span class=\"kdx-kw\">" + esc(k) + "</span>").join("")
     def columns_2(el, arg, body):
         # ----- blocks with a body -----
         m = regex(r"^(\d)?\s*(.*)$", "").exec(arg)
@@ -1973,9 +1792,7 @@ def fn_root_udlv(root):
         el.style.setProperty("--kn", n)
         if cols.length > 1:
             el.classList.add("kdx-cols-grid")
-            def map_c_7(c):
-                return "<div class=\"kdx-col\">" + renderBody(c) + "</div>"
-            el.innerHTML = cols.map(map_c_7).join("")
+            el.innerHTML = cols.map(lambda c: "<div class=\"kdx-col\">" + renderBody(c) + "</div>").join("")
         else:
             el.classList.add("kdx-cols-flow")
             el.innerHTML = renderBody(body)
@@ -1995,11 +1812,7 @@ def fn_root_udlv(root):
         if not tabs.length:
             return badUse(el, "tabs", "::tabs\n@tab First\ntext\n@tab Second\nmore text\n::end")
         id = "kt" + Math.random().toString(36).slice(2, 7)
-        def map_t_10(t, i):
-            return "<button type=\"button\" role=\"tab\" class=\"kdx-tabbtn" + ("" if i else " kdx-on") + "\" data-i=\"" + i + "\" id=\"" + id + "b" + i + "\" aria-selected=\"" + ("false" if i else "true") + "\">" + esc(t.title or "Tab " + (i + 1)) + "</button>"
-        def map_t_11(t, i):
-            return "<div role=\"tabpanel\" class=\"kdx-tabpanel" + ("" if i else " kdx-on") + "\" data-i=\"" + i + "\" aria-labelledby=\"" + id + "b" + i + "\"><div class=\"kdx-tabprint\">" + esc(t.title) + "</div>" + renderBody(t.lines) + "</div>"
-        el.innerHTML = "<div class=\"kdx-tabbar\" role=\"tablist\">" + tabs.map(map_t_10).join("") + "</div>" + tabs.map(map_t_11).join("")
+        el.innerHTML = "<div class=\"kdx-tabbar\" role=\"tablist\">" + tabs.map(lambda t, i: "<button type=\"button\" role=\"tab\" class=\"kdx-tabbtn" + ("" if i else " kdx-on") + "\" data-i=\"" + i + "\" id=\"" + id + "b" + i + "\" aria-selected=\"" + ("false" if i else "true") + "\">" + esc(t.title or "Tab " + (i + 1)) + "</button>").join("") + "</div>" + tabs.map(lambda t, i: "<div role=\"tabpanel\" class=\"kdx-tabpanel" + ("" if i else " kdx-on") + "\" data-i=\"" + i + "\" aria-labelledby=\"" + id + "b" + i + "\"><div class=\"kdx-tabprint\">" + esc(t.title) + "</div>" + renderBody(t.lines) + "</div>").join("")
         def on_click_6(e):
             b = e.target.closest and e.target.closest(".kdx-tabbtn")
             if not b:
@@ -2008,9 +1821,7 @@ def fn_root_udlv(root):
                 x.classList.toggle("kdx-on", x == b)
                 x.setAttribute("aria-selected", "true" if x == b else "false")
             el.querySelectorAll(".kdx-tabbtn").forEach(each_x_2)
-            def each_x_3(x):
-                return x.classList.toggle("kdx-on", x.getAttribute("data-i") == b.getAttribute("data-i"))
-            el.querySelectorAll(".kdx-tabpanel").forEach(each_x_3)
+            el.querySelectorAll(".kdx-tabpanel").forEach(lambda x: x.classList.toggle("kdx-on", x.getAttribute("data-i") == b.getAttribute("data-i")))
         el.addEventListener("click", on_click_6)
     def accordion_2(el, arg, body, kind):
         let items
@@ -2027,9 +1838,7 @@ def fn_root_udlv(root):
             items = splitAt(body, regex(r"^@item\s+(.*)$", "i"))
         if not items.length:
             return badUse(el, kind, "::faq\nQ: A question?\nA: The answer.\n::end" if kind == "faq" else "::accordion\n@item Title\ntext\n::end")
-        def map_it(it, i):
-            return "<details class=\"kdx-acc\"" + (" open" if i == 0 and regex(r"open", "i").test(arg) else "") + "><summary>" + miniInline(it.title) + "</summary><div>" + renderBody(it.lines) + "</div></details>"
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + items.map(map_it).join("")
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + items.map(lambda it, i: "<details class=\"kdx-acc\"" + (" open" if i == 0 and regex(r"open", "i").test(arg) else "") + "><summary>" + miniInline(it.title) + "</summary><div>" + renderBody(it.lines) + "</div></details>").join("")
         # opening one closes the others
         def on_toggle(e):
             if e.target.open:
@@ -2041,19 +1850,13 @@ def fn_root_udlv(root):
     def cards_2(el, arg, body):
         m = regex(r"^(\d)?\s*(.*)$", "").exec(arg)
         n = Math.max(1, Math.min(5, parseInt(m[1], 10) or 3))
-        def map_t_12(t):
-            return t.trim()
-        def keep_t_4(t):
-            return regex(r"^[*-]\s+", "").test(t)
-        def map_t_13(t):
+        def map_t_5(t):
             s = t.replace(regex(r"^[*-]\s+", ""), "")
             p = regex(r"^(.{1,60}?)\s+[\u2014\u2013-]\s+(.*)$", "").exec(s) or regex(r"^([^:]{1,60}):\s+(.*)$", "").exec(s)
             return {"h": p[1], "t": p[2]} if p else {"h": "", "t": s}
-        items = body.map(map_t_12).filter(keep_t_4).map(map_t_13)
+        items = body.map(lambda t: t.trim()).filter(lambda t: regex(r"^[*-]\s+", "").test(t)).map(map_t_5)
         el.style.setProperty("--kn", n)
-        def map_c_8(c):
-            return "<div class=\"kdx-card\">" + ("<b>" + miniInline(c.h) + "</b>" if c.h else "") + "<span>" + miniInline(c.t) + "</span></div>"
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(m[2]) + "</div>" if m[2] else "") + "<div class=\"kdx-cardgrid\">" + items.map(map_c_8).join("") + "</div>"
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(m[2]) + "</div>" if m[2] else "") + "<div class=\"kdx-cardgrid\">" + items.map(lambda c: "<div class=\"kdx-card\">" + ("<b>" + miniInline(c.h) + "</b>" if c.h else "") + "<span>" + miniInline(c.t) + "</span></div>").join("") + "</div>"
     def quote_2(el, arg, body, kind):
         el.classList.add("kdx-pull" if kind == "pullquote" else "kdx-bq")
         el.innerHTML = "<blockquote>" + renderBody(body) + "</blockquote>" + ("<cite>— " + miniInline(arg) + "</cite>" if arg else "")
@@ -2074,50 +1877,28 @@ def fn_root_udlv(root):
     def abstract_2(el, arg, body):
         el.innerHTML = "<div class=\"kdx-abs-h\">" + esc(arg or "Abstract") + "</div>" + renderBody(body)
     def glossary_2(el, arg, body):
-        def map_t_14(t):
-            return t.trim()
-        def map_t_15(t):
+        def map_t_6(t):
             m = regex(r"^(.{1,60}?)\s*(?::|\u2014|\u2013| - )\s+(.*)$", "").exec(t.replace(regex(r"^[*-]\s+", ""), ""))
             return {"t": m[1], "d": m[2]} if m else None
-        items = body.map(map_t_14).filter(Boolean).map(map_t_15).filter(Boolean)
-        def compare_a(a, b):
-            return a.t.toLowerCase().localeCompare(b.t.toLowerCase())
-        items.sort(compare_a)
-        def map_i_4(i):
-            return "<dt>" + miniInline(i.t) + "</dt><dd>" + miniInline(i.d) + "</dd>"
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<dl class=\"kdx-gloss\">" + items.map(map_i_4).join("") + "</dl>"
+        items = body.map(lambda t: t.trim()).filter(Boolean).map(map_t_6).filter(Boolean)
+        items.sort(lambda a, b: a.t.toLowerCase().localeCompare(b.t.toLowerCase()))
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<dl class=\"kdx-gloss\">" + items.map(lambda i: "<dt>" + miniInline(i.t) + "</dt><dd>" + miniInline(i.d) + "</dd>").join("") + "</dl>"
     def bibliography_2(el, arg, body):
-        def map_t_16(t):
-            return t.trim().replace(regex(r"^[*-]\s+", ""), "")
-        items = body.map(map_t_16).filter(Boolean)
+        items = body.map(lambda t: t.trim().replace(regex(r"^[*-]\s+", ""), "")).filter(Boolean)
         sorted = regex(r"^sorted\b", "i").test(arg)
         title = arg.replace(regex(r"^sorted\s*", "i"), "")
         if sorted:
-            def compare_a_2(a, b):
-                return a.toLowerCase().localeCompare(b.toLowerCase())
-            items.sort(compare_a_2)
-        def map_i_5(i):
-            return "<li>" + miniInline(i) + "</li>"
-        el.innerHTML = "<div class=\"kdx-title\">" + esc(title or "References") + "</div><ol class=\"kdx-bib\">" + items.map(map_i_5).join("") + "</ol>"
+            items.sort(lambda a, b: a.toLowerCase().localeCompare(b.toLowerCase()))
+        el.innerHTML = "<div class=\"kdx-title\">" + esc(title or "References") + "</div><ol class=\"kdx-bib\">" + items.map(lambda i: "<li>" + miniInline(i) + "</li>").join("") + "</ol>"
     def checklist_2(el, arg, body, kind, editing, src):
-        def map_t_17(t, i):
-            return {"t": t.trim(), "i": i}
-        def keep_o(o):
-            return regex(r"^[*-]\s+\[[ xX]\]", "").test(o.t) or regex(r"^\[[ xX]\]", "").test(o.t)
-        def map_o_5(o):
-            return {"done": regex(r"\[[xX]\]", "").test(o.t), "text": o.t.replace(regex(r"^[*-]?\s*\[[ xX]\]\s*", ""), ""), "line": o.i}
-        items = body.map(map_t_17).filter(keep_o).map(map_o_5)
+        items = body.map(lambda t, i: {"t": t.trim(), "i": i}).filter(lambda o: regex(r"^[*-]\s+\[[ xX]\]", "").test(o.t) or regex(r"^\[[ xX]\]", "").test(o.t)).map(lambda o: {"done": regex(r"\[[xX]\]", "").test(o.t), "text": o.t.replace(regex(r"^[*-]?\s*\[[ xX]\]\s*", ""), ""), "line": o.i})
         def paint():
-            def keep_x_2(x):
-                return x.done
-            d = items.filter(keep_x_2).length
+            d = items.filter(lambda x: x.done).length
             el.querySelector(".kdx-cl-n").textContent = d + " of " + items.length
             el.querySelector(".kdx-cl-bar i").style.width = (d / items.length * 100 if items.length else 0) + "%"
-        def map_x_2(x, k):
-            return "<label class=\"kdx-cl-i" + (" kdx-done" if x.done else "") + "\"><input type=\"checkbox\" data-k=\"" + k + "\"" + (" checked" if x.done else "") + "><span>" + miniInline(x.text) + "</span></label>"
-        el.innerHTML = "<div class=\"kdx-cl-h\"><b>" + esc(arg or "Checklist") + "</b><span class=\"kdx-cl-n\"></span></div><div class=\"kdx-cl-bar\"><i></i></div>" + items.map(map_x_2).join("")
+        el.innerHTML = "<div class=\"kdx-cl-h\"><b>" + esc(arg or "Checklist") + "</b><span class=\"kdx-cl-n\"></span></div><div class=\"kdx-cl-bar\"><i></i></div>" + items.map(lambda x, k: "<label class=\"kdx-cl-i" + (" kdx-done" if x.done else "") + "\"><input type=\"checkbox\" data-k=\"" + k + "\"" + (" checked" if x.done else "") + "><span>" + miniInline(x.text) + "</span></label>").join("")
         paint()
-        def on_change_2(e):
+        def on_change(e):
             cb = e.target
             if not cb or cb.tagName != "INPUT":
                 return
@@ -2130,20 +1911,16 @@ def fn_root_udlv(root):
             el.setAttribute("data-kd-src", lines.join("\n"))
             paint()
             changed(el)
-        el.addEventListener("change", on_change_2)
+        el.addEventListener("change", on_change)
     def agenda_2(el, arg, body):
         mins = 0
-        def map_t_18(t):
-            return t.trim().replace(regex(r"^[*-]\s+", ""), "")
-        def map_t_19(t):
+        def map_t_7(t):
             m = regex(r"^(\d{1,2}[:.]\d{2}(?:\s*[ap]m)?)\s+(.*?)(?:\s*\((\d+)\s*m(?:in)?\))?$", "i").exec(t)
             if m and m[3]:
                 mins += +m[3]
             return {"when": m[1], "what": m[2], "len": m[3] + " min" if m[3] else ""} if m else {"when": "", "what": t, "len": ""}
-        rows = body.map(map_t_18).filter(Boolean).map(map_t_19)
-        def map_r_8(r):
-            return "<tr><td class=\"kdx-ag-t\">" + esc(r.when) + "</td><td>" + miniInline(r.what) + "</td><td class=\"kdx-ag-l\">" + esc(r.len) + "</td></tr>"
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<table class=\"kdx-tbl kdx-agenda\">" + rows.map(map_r_8).join("") + "</table>" + ("<div class=\"kdx-note\">Total planned time: " + (Math.floor(mins / 60) + " h " + (mins % 60 + " min" if mins % 60 else "") if mins >= 60 else mins + " min") + "</div>" if mins else "")
+        rows = body.map(lambda t: t.trim().replace(regex(r"^[*-]\s+", ""), "")).filter(Boolean).map(map_t_7)
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<table class=\"kdx-tbl kdx-agenda\">" + rows.map(lambda r: "<tr><td class=\"kdx-ag-t\">" + esc(r.when) + "</td><td>" + miniInline(r.what) + "</td><td class=\"kdx-ag-l\">" + esc(r.len) + "</td></tr>").join("") + "</table>" + ("<div class=\"kdx-note\">Total planned time: " + (Math.floor(mins / 60) + " h " + (mins % 60 + " min" if mins % 60 else "") if mins >= 60 else mins + " min") + "</div>" if mins else "")
     def proscons_2(el, arg, body):
         pros = []
         cons = []
@@ -2154,35 +1931,21 @@ def fn_root_udlv(root):
             elif regex(r"^[-\u2212]\s+", "").test(s):
                 cons.push(s.replace(regex(r"^[-\u2212]\s+", ""), ""))
         body.forEach(each_t_7)
-        def map_p_3(p):
-            return "<li>" + miniInline(p) + "</li>"
-        def map_p_4(p):
-            return "<li>" + miniInline(p) + "</li>"
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<div class=\"kdx-pc\"><div class=\"kdx-pro\"><b>Pros</b><ul>" + pros.map(map_p_3).join("") + "</ul></div><div class=\"kdx-con\"><b>Cons</b><ul>" + cons.map(map_p_4).join("") + "</ul></div></div>"
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<div class=\"kdx-pc\"><div class=\"kdx-pro\"><b>Pros</b><ul>" + pros.map(lambda p: "<li>" + miniInline(p) + "</li>").join("") + "</ul></div><div class=\"kdx-con\"><b>Cons</b><ul>" + cons.map(lambda p: "<li>" + miniInline(p) + "</li>").join("") + "</ul></div></div>"
     def contact_2(el, arg, body):
-        def map_t_20(t):
-            return t.trim()
-        ls = body.map(map_t_20).filter(Boolean)
+        ls = body.map(lambda t: t.trim()).filter(Boolean)
         name = arg or ls.shift() or "Contact"
-        def map_w(w):
-            return w[0]
-        init = name.split(regex(r"\s+", "")).map(map_w).join("").slice(0, 2).toUpperCase()
-        def map_l_2(l):
-            return "<a href=\"mailto:" + esc(l) + "\">" + esc(l) + "</a>" if regex(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", "").test(l) else ("<a href=\"tel:" + esc(l.replace(regex(r"[^\d+]", "g"), "")) + "\">" + esc(l) + "</a>" if regex(r"^\+?[\d][\d\s().-]{5,}$", "").test(l) else ("<a href=\"" + esc(l) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + esc(l.replace(regex(r"^https?:\/\/", ""), "")) + "</a>" if regex(r"^https?:\/\/\S+$", "").test(l) else "<span>" + esc(l) + "</span>"))
-        el.innerHTML = "<div class=\"kdx-ct\"><div class=\"kdx-ct-av\" aria-hidden=\"true\">" + esc(init) + "</div><div><b>" + esc(name) + "</b>" + ls.map(map_l_2).join("") + "</div></div>"
+        init = name.split(regex(r"\s+", "")).map(lambda w: w[0]).join("").slice(0, 2).toUpperCase()
+        el.innerHTML = "<div class=\"kdx-ct\"><div class=\"kdx-ct-av\" aria-hidden=\"true\">" + esc(init) + "</div><div><b>" + esc(name) + "</b>" + ls.map(lambda l: "<a href=\"mailto:" + esc(l) + "\">" + esc(l) + "</a>" if regex(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", "").test(l) else ("<a href=\"tel:" + esc(l.replace(regex(r"[^\d+]", "g"), "")) + "\">" + esc(l) + "</a>" if regex(r"^\+?[\d][\d\s().-]{5,}$", "").test(l) else ("<a href=\"" + esc(l) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + esc(l.replace(regex(r"^https?:\/\/", ""), "")) + "</a>" if regex(r"^https?:\/\/\S+$", "").test(l) else "<span>" + esc(l) + "</span>"))).join("") + "</div></div>"
     def address_2(el, arg, body):
-        def keep_t_5(t):
-            return t.trim()
-        def map_t_21(t):
-            return esc(t.trim())
-        el.innerHTML = "<address>" + body.filter(keep_t_5).map(map_t_21).join("<br>") + "</address>"
+        el.innerHTML = "<address>" + body.filter(lambda t: t.trim()).map(lambda t: esc(t.trim())).join("<br>") + "</address>"
     DOC_BUILD = {"toc": toc_2, "wordcount": wordcount_2, "date": date_2, "lorem": lorem_2, "space": space_2, "stamp": stamp_2, "watermark": watermark_2, "footnotes": footnotes_2, "lof": lof_2, "lot": lot_2, "sign": sign_2, "signatures": signatures_2, "banner": banner_2, "cover": cover_2, "keywords": keywords_2, "columns": columns_2, "callout": callout_2, "tabs": tabs_2, "accordion": accordion_2, "cards": cards_2, "quote": quote_2, "aside": aside_2, "figure": figure_2, "theorem": theorem_2, "abstract": abstract_2, "glossary": glossary_2, "bibliography": bibliography_2, "checklist": checklist_2, "agenda": agenda_2, "proscons": proscons_2, "contact": contact_2, "address": address_2}
     # which words open which builder
     DOC_SINGLE = ["toc", "wordcount", "date", "lorem", "space", "stamp", "watermark", "footnotes", "lof", "lot", "sign", "signatures", "banner", "cover", "keywords"]
     DOC_MULTI = {"columns": "columns", "note": "callout", "tip": "callout", "info": "callout", "warning": "callout", "danger": "callout", "success": "callout", "important": "callout", "callout": "callout", "tabs": "tabs", "accordion": "accordion", "faq": "accordion", "cards": "cards", "quote": "quote", "pullquote": "quote", "aside": "aside", "figure": "figure", "tablecap": "figure", "listing": "figure", "abstract": "abstract", "glossary": "glossary", "bibliography": "bibliography", "checklist": "checklist", "agenda": "agenda", "proscons": "proscons", "contact": "contact", "address": "address"}
-    def each_k_3(k):
+    def each_k(k):
         DOC_MULTI[k] = "theorem"
-    Object.keys(THEOREMS).forEach(each_k_3)
+    Object.keys(THEOREMS).forEach(each_k)
     def buildDocBlock(el, kind, arg, bodyLines, editing):
         if DOC_SINGLE.indexOf(kind) >= 0:
             DOC_BUILD[kind](el, arg)
@@ -2269,14 +2032,10 @@ def fn_root_udlv(root):
         h = m[1]
         if h.length == 3:
             h = h.replace(regex(r".", "g"), "$&$&")
-        def map_i_6(i):
-            return parseInt(h.substr(i, 2), 16)
-        v = [0, 2, 4].map(map_i_6)
+        v = [0, 2, 4].map(lambda i: parseInt(h.substr(i, 2), 16))
         return "#111827" if 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2] > 160 else "#fff"
     def parseBadge(arg):
-        def map_x_3(x):
-            return x.trim()
-        parts = arg.split("|").map(map_x_3)
+        parts = arg.split("|").map(lambda x: x.trim())
         out = {"text": parts[0], "color": "blue", "style": "soft", "icon": "", "radius": "", "size": ""}
         def each_w_5(w):
             l = w.toLowerCase()
@@ -2299,7 +2058,7 @@ def fn_root_udlv(root):
                 out.radius = m[1] + (m[2] or "px")
             elif l == "none" or l == "no-icon":
                 out.icon = ""
-            elif [*w].length <= 2:
+            elif list(w).length <= 2:
                 out.icon = w
         parts.slice(1).forEach(each_w_5)
         if not out.text and not out.icon:
@@ -2335,9 +2094,7 @@ def fn_root_udlv(root):
                 if m[2] == "fn":
                     return inlineEl("sup", "kdx-fnref kdx-fninline", m[0], "<a href=\"#\" data-note=\"" + esc(m[3].trim()) + "\"></a>")
                 if m[2] == "key":
-                    def map_k_3(k):
-                        return "<kbd>" + esc(k) + "</kbd>"
-                    return inlineEl("span", "kdx-keys", m[0], m[3].trim().split(regex(r"\s*\+\s*", "")).map(map_k_3).join("<i>+</i>"))
+                    return inlineEl("span", "kdx-keys", m[0], m[3].trim().split(regex(r"\s*\+\s*", "")).map(lambda k: "<kbd>" + esc(k) + "</kbd>").join("<i>+</i>"))
                 if m[2] == "cite":
                     return inlineEl("span", "kdx-cite", m[0], "(" + esc(m[3].trim()) + ")")
                 if m[2] == "badge":
@@ -2360,7 +2117,7 @@ def fn_root_udlv(root):
     def numberThings(rootEl):
         counts = {}
         listed = {"fig": [], "tab": []}
-        def each_el_9(el):
+        def each_el_7(el):
             k = el.getAttribute("data-kdx-count")
             counts[k] = (counts[k] or 0) + 1
             label = el.getAttribute("data-kdx-word") + " " + counts[k] + ("." if k == "thm" or k == "rem" or k == "ex" or k == "exe" else ":")
@@ -2370,7 +2127,7 @@ def fn_root_udlv(root):
             if listed[k]:
                 cap = el.querySelector(".kdx-fig-cap")
                 listed[k].push({"label": label.replace(regex(r":$", ""), ""), "text": cap.textContent.replace(regex(r"^[^:]*:?\s*", ""), "") if cap else "", "el": el})
-        rootEl.querySelectorAll(".kdx-doc[data-kdx-count]").forEach(each_el_9)
+        rootEl.querySelectorAll(".kdx-doc[data-kdx-count]").forEach(each_el_7)
         return listed
     def fillFootnotes(rootEl):
         notes = []
@@ -2398,14 +2155,10 @@ def fn_root_udlv(root):
                 a.title = text
         rootEl.querySelectorAll(".kdx-fnref a").forEach(each_a)
         def each_ol(ol):
-            def map_n_2(n):
-                return "<li value=\"" + n.n + "\">" + miniInline(n.text or "") + "</li>"
-            ol.innerHTML = notes.map(map_n_2).join("")
+            ol.innerHTML = notes.map(lambda n: "<li value=\"" + n.n + "\">" + miniInline(n.text or "") + "</li>").join("")
         rootEl.querySelectorAll(".kdx-d-footnotes .kdx-fnlist").forEach(each_ol)
     def fillToc(rootEl, listed):
-        def keep_h(h):
-            return not h.closest(".kdx-block") and h.textContent.trim()
-        heads = Array.from(rootEl.querySelectorAll("h1,h2,h3,h4,h5,h6")).filter(keep_h)
+        heads = Array.from(rootEl.querySelectorAll("h1,h2,h3,h4,h5,h6")).filter(lambda h: not h.closest(".kdx-block") and h.textContent.trim())
         def each_h(h, i):
             if not h.id:
                 h.id = "kdx-h" + i + "-" + slugOf(h.textContent).slice(0, 24)
@@ -2415,24 +2168,18 @@ def fn_root_udlv(root):
             numbered = box.hasAttribute("data-toc-num")
             nav = box.querySelector(".kdx-toc-list")
             c = [0, 0, 0, 0, 0, 0]
-            def keep_h_2(h):
-                return +h.tagName[1] <= depth
-            def map_h_2(h):
+            def map_h(h):
                 lvl = +h.tagName[1]
                 c[lvl - 1] += 1
                 cfor let j = lvl; j < 6; j += 1:
                     c[j] = 0
-                def keep_x_3(x):
-                    return x
-                const num = c.slice(0, lvl).filter(keep_x_3).join(".") + " " if numbered else ""
+                const num = c.slice(0, lvl).filter(lambda x: x).join(".") + " " if numbered else ""
                 return "<a href=\"#" + esc(h.id) + "\" data-t=\"" + esc(h.id) + "\" class=\"kdx-toc-l" + lvl + "\">" + ("<i>" + num + "</i>" if num else "") + esc(h.textContent.trim()) + "</a>"
-            nav.innerHTML = heads.filter(keep_h_2).map(map_h_2).join("") or "<span class=\"kdx-note\">Add headings (# Title) and they show up here!</span>"
+            nav.innerHTML = heads.filter(lambda h: +h.tagName[1] <= depth).map(map_h).join("") or "<span class=\"kdx-note\">Add headings (# Title) and they show up here!</span>"
         rootEl.querySelectorAll(".kdx-d-toc").forEach(each_box)
         def each_box_2(box):
             items = listed and listed[box.getAttribute("data-listof")] or []
-            def map_i_7(i):
-                return "<a href=\"#\" class=\"kdx-lof-i\" data-fig=\"" + esc(String(items.indexOf(i))) + "\"><b>" + esc(i.label) + "</b> " + esc(i.text) + "</a>"
-            box.querySelector(".kdx-lof").innerHTML = items.map(map_i_7).join("") or "<span class=\"kdx-note\">Nothing to list yet: add ::figure or ::tablecap blocks!</span>"
+            box.querySelector(".kdx-lof").innerHTML = items.map(lambda i: "<a href=\"#\" class=\"kdx-lof-i\" data-fig=\"" + esc(String(items.indexOf(i))) + "\"><b>" + esc(i.label) + "</b> " + esc(i.text) + "</a>").join("") or "<span class=\"kdx-note\">Nothing to list yet: add ::figure or ::tablecap blocks!</span>"
             box._items = items
         rootEl.querySelectorAll("[data-listof]").forEach(each_box_2)
         if not rootEl._kdxNav:
@@ -2457,9 +2204,7 @@ def fn_root_udlv(root):
         if not boxes.length:
             return
         clone = rootEl.cloneNode(True)
-        def each_x_4(x):
-            return x.remove()
-        clone.querySelectorAll(".kdx-wc, .kdx-fndef, .kdx-def, .kdx-set, script, style").forEach(each_x_4)
+        clone.querySelectorAll(".kdx-wc, .kdx-fndef, .kdx-def, .kdx-set, script, style").forEach(lambda x: x.remove())
         text = clone.textContent.replace(regex(r"\u200b", "g"), " ")
         words = (text.match(regex(r"[\p{L}\p{N}][\p{L}\p{N}'\u2019-]*", "gu")) or []).length
         mins = Math.max(1, Math.round(words / 230))
@@ -2546,13 +2291,7 @@ def fn_root_udlv(root):
             if j >= ls.length:
                 continue
             # not closed yet (still being typed)
-            def map_L(L):
-                def map_tr(tr):
-                    def map_c_9(c):
-                        return c.textContent.trim()
-                    return "| " + Array.from(tr.children).map(map_c_9).join(" | ") + " |"
-                return Array.from(L.table.querySelectorAll("tr")).map(map_tr).join("\n") if L.table else typed(L)
-            src = [t].concat(ls.slice(i + 1, j).map(map_L)).concat(["::end"]).join("\n")
+            src = [t].concat(ls.slice(i + 1, j).map(lambda L: Array.from(L.table.querySelectorAll("tr")).map(lambda tr: "| " + Array.from(tr.children).map(lambda c: c.textContent.trim()).join(" | ") + " |").join("\n") if L.table else typed(L))).concat(["::end"]).join("\n")
             const el = buildBlock(src, editing)
             el._kdx = True
             insertBefore(ls[i], el)
@@ -2585,16 +2324,10 @@ def fn_root_udlv(root):
         if INT_OLD.indexOf(kind) >= 0:
             return legacyOn()
         return True
-    def list_2():
-        def map_k_4(k):
-            return {"name": k, "title": MODULES[k].title, "blurb": MODULES[k].blurb, "items": MODULES[k].items}
-        return Object.keys(MODULES).map(map_k_4)
     def define_2(name, def_):
         if regex(r"^[a-z][a-z0-9_-]{0,23}$", "").test(name):
             MODULES[name] = Object.assign({"title": name, "blurb": "", "items": []}, def_)
-    def active_2(el):
-        return String(el and el.getAttribute and el.getAttribute("data-kd-modules") or "").split(",").filter(Boolean)
-    MODS_API = {"list": list_2, "define": define_2, "active": active_2}
+    MODS_API = {"list": lambda: Object.keys(MODULES).map(lambda k: {"name": k, "title": MODULES[k].title, "blurb": MODULES[k].blurb, "items": MODULES[k].items}), "define": define_2, "active": lambda el: String(el and el.getAttribute and el.getAttribute("data-kd-modules") or "").split(",").filter(Boolean)}
     def importChip(name, bad):
         c = doc.createElement("span")
         c.className = "kdx kdx-mod" + (" kdx-mod-bad" if bad else "")
@@ -2624,20 +2357,18 @@ def fn_root_udlv(root):
             if not m:
                 break
             const frag = doc.createDocumentFragment()
-            def map_x_4(x):
-                return x.trim().toLowerCase()
             def each_nm(nm):
                 frag.appendChild(importChip(nm, not MODULES[nm]))
                 frag.appendChild(doc.createTextNode(" "))
-            m[1].split(regex(r"[,\s]+", "")).map(map_x_4).filter(Boolean).forEach(each_nm)
+            m[1].split(regex(r"[,\s]+", "")).map(lambda x: x.trim().toLowerCase()).filter(Boolean).forEach(each_nm)
             t.nodeValue = t.nodeValue.slice(m[0].length)
             t.parentNode.insertBefore(frag, t)
         # the chips made now and the ones made on an earlier pass
-        def each_c_2(c):
+        def each_c(c):
             nm = (c.getAttribute("data-kd-src") or "").replace(regex(r"^\{import\s+|\}$", "g"), "")
             if MODULES[nm]:
                 mods.add(nm)
-        rootEl.querySelectorAll(".kdx-mod").forEach(each_c_2)
+        rootEl.querySelectorAll(".kdx-mod").forEach(each_c)
         CUR = mods
         rootEl.setAttribute("data-kd-modules", Array.from(mods).join(","))
         return mods
@@ -2735,23 +2466,13 @@ def fn_root_udlv(root):
         return el
     # ::flashcards  (* question | answer)  and  ::slides  (slides separated by a line with ---)
     def buildFlashcards(el, arg, bodyLines):
-        def map_t_22(t):
-            return t.trim()
-        def keep_t_6(t):
-            return regex(r"^[*-]\s+", "").test(t)
-        def map_t_23(t):
+        def map_t_8(t):
             s = t.replace(regex(r"^[*-]\s+", ""), "")
             i = s.indexOf("|")
             return [s, ""] if i < 0 else [s.slice(0, i).trim(), s.slice(i + 1).trim()]
-        cards = bodyLines.map(map_t_22).filter(keep_t_6).map(map_t_23)
-        def map_c_10(c):
-            return "<button type=\"button\" class=\"kdx-fc\" aria-label=\"Flip card\"><span class=\"ff\">" + esc(c[0]) + "</span><span class=\"fb\">" + esc(c[1] or "...") + "</span></button>"
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<div class=\"kdx-flash\">" + (cards.map(map_c_10).join("") if cards.length else "<div class=\"kdx-note\">Write cards like <code>* Question | Answer</code>, one per line!</div>") + "</div>"
-        def each_b_4(b):
-            def on_click_10():
-                return b.classList.toggle("flip")
-            return b.addEventListener("click", on_click_10)
-        el.querySelectorAll(".kdx-fc").forEach(each_b_4)
+        cards = bodyLines.map(lambda t: t.trim()).filter(lambda t: regex(r"^[*-]\s+", "").test(t)).map(map_t_8)
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<div class=\"kdx-flash\">" + (cards.map(lambda c: "<button type=\"button\" class=\"kdx-fc\" aria-label=\"Flip card\"><span class=\"ff\">" + esc(c[0]) + "</span><span class=\"fb\">" + esc(c[1] or "...") + "</span></button>").join("") if cards.length else "<div class=\"kdx-note\">Write cards like <code>* Question | Answer</code>, one per line!</div>") + "</div>"
+        el.querySelectorAll(".kdx-fc").forEach(lambda b: b.addEventListener("click", lambda: b.classList.toggle("flip")))
     def buildSlides(el, arg, bodyLines):
         slides = []
         cur = []
@@ -2763,9 +2484,7 @@ def fn_root_udlv(root):
                 cur.push(t)
         bodyLines.forEach(each_t_11)
         slides.push(cur)
-        def map_l_3(l):
-            return l.join("\n").trim()
-        list = slides.map(map_l_3).filter(Boolean)
+        list = slides.map(lambda l: l.join("\n").trim()).filter(Boolean)
         i = 0
         if not list.length:
             el.innerHTML = "<div class=\"kdx-note\">Write slides one after another and put a line with <code>---</code> between them!</div>"
@@ -2775,27 +2494,23 @@ def fn_root_udlv(root):
         dots = el.querySelector(".kdx-sl-dots")
         prev = el.querySelector("[data-d=\"-1\"]")
         next = el.querySelector("[data-d=\"1\"]")
-        def map_3():
-            return "<i></i>"
-        dots.innerHTML = list.map(map_3).join("")
+        dots.innerHTML = list.map(lambda: "<i></i>").join("")
         def fn_3():
             view.style.animation = "none"
             void view.offsetWidth
             view.style.animation = ""
             view.innerHTML = esc(list[i]).replace(regex(r"\n", "g"), "<br>")
-            def each_d_5(d, k):
-                return d.classList.toggle("on", k == i)
-            dots.querySelectorAll("i").forEach(each_d_5)
+            dots.querySelectorAll("i").forEach(lambda d, k: d.classList.toggle("on", k == i))
             prev.disabled = i == 0
             next.disabled = i == list.length - 1
         const show = fn_3
-        def on_click_11(e):
+        def on_click_10(e):
             b = e.target.closest("[data-d]")
             if not b:
                 return
             i = Math.max(0, Math.min(list.length - 1, i + +b.getAttribute("data-d")))
             show()
-        el.addEventListener("click", on_click_11)
+        el.addEventListener("click", on_click_10)
         show()
     # ==================================================================
     # apply / restore
@@ -2816,21 +2531,17 @@ def fn_root_udlv(root):
             if i >= 0:
                 return {"list": CYC_DEFAULT.slice(), "cur": i, "std": True}
             return {"list": [t], "cur": 0, "std": False}
-        def map_x_5(x):
-            return x.trim()
-        items = t.split("|").map(map_x_5).filter(Boolean)
+        items = t.split("|").map(lambda x: x.trim()).filter(Boolean)
         cur = 0
-        def map_x_6(x, i):
+        def map_x(x, i):
             if x[0] == "*":
                 cur = i
                 return x.slice(1).trim()
             return x
-        list = items.map(map_x_6)
+        list = items.map(map_x)
         return {"list": list, "cur": cur, "std": False}
     def cycleText(C):
-        def map_x_7(x, i):
-            return ("*" if i == C.cur else "") + x
-        return "[?" + C.list[C.cur] + "]" if C.std else "[?" + C.list.map(map_x_7).join("|") + "]"
+        return "[?" + C.list[C.cur] + "]" if C.std else "[?" + C.list.map(lambda x, i: ("*" if i == C.cur else "") + x).join("|") + "]"
     def widEl(src):
         m = regex(r"^\[(on|off)\]$", "i").exec(src) or None
         el = doc.createElement("span")
@@ -2884,10 +2595,10 @@ def fn_root_udlv(root):
                 el.setAttribute("aria-checked", String(on))
                 widChange(el, "[on]" if on else "[off]", editing)
             flip = fn_4
-            def on_click_12(e):
+            def on_click_11(e):
                 e.preventDefault()
                 flip()
-            el.addEventListener("click", on_click_12)
+            el.addEventListener("click", on_click_11)
             def on_keydown(e):
                 if e.key == " " or e.key == "Enter":
                     e.preventDefault()
@@ -2901,14 +2612,14 @@ def fn_root_udlv(root):
                 b.textContent = v
                 widChange(el, "[+" + v + "]", editing)
             step = fn_d_2
-            def on_click_13(e):
+            def on_click_12(e):
                 e.preventDefault()
                 step(-1)
-            less.addEventListener("click", on_click_13)
-            def on_click_14(e):
+            less.addEventListener("click", on_click_12)
+            def on_click_13(e):
                 e.preventDefault()
                 step(1)
-            more.addEventListener("click", on_click_14)
+            more.addEventListener("click", on_click_13)
             def on_mousedown_2(e):
                 if e.target.closest("button"):
                     e.preventDefault()
@@ -2923,18 +2634,16 @@ def fn_root_udlv(root):
                 drawCycle(el, C)
                 widChange(el, cycleText(C), editing)
             next = fn_5
-            def on_click_15(e):
+            def on_click_14(e):
                 e.preventDefault()
                 next()
-            el.addEventListener("click", on_click_15)
+            el.addEventListener("click", on_click_14)
             def on_keydown_2(e):
                 if e.key == " " or e.key == "Enter":
                     e.preventDefault()
                     next()
             el.addEventListener("keydown", on_keydown_2)
-            def on_mousedown_3(e):
-                return e.preventDefault()
-            el.addEventListener("mousedown", on_mousedown_3)
+            el.addEventListener("mousedown", lambda e: e.preventDefault())
     def makeWidgets(rootEl, editing):
         n = 0
         w = doc.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT)
@@ -2960,9 +2669,7 @@ def fn_root_udlv(root):
             frag.appendChild(doc.createTextNode(s.slice(last)))
             t.parentNode.replaceChild(frag, t)
         hits.forEach(each_t_12)
-        def each_el_10(el):
-            return wireWid(el, editing)
-        rootEl.querySelectorAll(".kdx-wid").forEach(each_el_10)
+        rootEl.querySelectorAll(".kdx-wid").forEach(lambda el: wireWid(el, editing))
         return n
     def apply(rootEl, opts):
         if not rootEl or not rootEl.nodeType:
@@ -2995,12 +2702,12 @@ def fn_root_udlv(root):
     # everything back to its Keydown text (for Un-format, saving and Source view); returns how many were turned back
     def restoreTags(rootEl):
         n = 0
-        def each_el_11(el):
+        def each_el_8(el):
             # (a mark made at the caret and never typed into holds only a zero-width character: it writes nothing)
-            def each_c_3(c):
+            def each_c_2(c):
                 if c.nodeType == 3 and c.nodeValue.includes("​"):
                     c.nodeValue = c.nodeValue.replace(regex(r"\u200b", "g"), "")
-            Array.from(el.childNodes).forEach(each_c_3)
+            Array.from(el.childNodes).forEach(each_c_2)
             if not el.textContent:
                 el.remove()
                 return
@@ -3008,16 +2715,14 @@ def fn_root_udlv(root):
             el.appendChild(doc.createTextNode(el.getAttribute("data-kd-close")))
             el.replaceWith(*Array.from(el.childNodes))
             n += 1
-        rootEl.querySelectorAll(".kdx-tag[data-kd-open]").forEach(each_el_11)
+        rootEl.querySelectorAll(".kdx-tag[data-kd-open]").forEach(each_el_8)
         return n
     def restore(rootEl):
         if not rootEl or not rootEl.querySelectorAll:
             return 0
-        def each_l_3(l):
-            return l.classList.remove("kdx-line-hidden")
-        rootEl.querySelectorAll(".kdx-line-hidden").forEach(each_l_3)
+        rootEl.querySelectorAll(".kdx-line-hidden").forEach(lambda l: l.classList.remove("kdx-line-hidden"))
         n = restoreTags(rootEl)
-        def each_el_12(el):
+        def each_el_9(el):
             src = el.getAttribute("data-kd-src")
             if el.tagName == "DIV" and src.includes("\n"):
                 # one line each, the way the page around it keeps its lines
@@ -3035,17 +2740,11 @@ def fn_root_udlv(root):
             else:
                 el.replaceWith(doc.createTextNode(src))
             n += 1
-        rootEl.querySelectorAll("[data-kd-src].kdx").forEach(each_el_12)
+        rootEl.querySelectorAll("[data-kd-src].kdx").forEach(each_el_9)
         if rootEl.normalize:
             rootEl.normalize()
         return n
-    def styles_2():
-        def map_g(g):
-            return {"open": g.open, "close": g.close}
-        return GLOBALS.map(map_g)
-    def evaluate_2(s, vars):
-        return evaluate(parseExpr(s), vars or {})
-    root.KeydownNext = {"modules": MODS_API, "strict": False, "defineStyle": defineStyle, "removeStyle": removeStyle, "styles": styles_2, "apply": apply, "restore": restore, "recalc": recalc, "builtins": BUILTINS, "useDef": useDef, "chipSpan": chipSpan, "retagChip": retagChip, "parseChip": parseChip, "CHIP_LOOKS": CHIP_LOOKS, "tipSpan": tipSpan, "parseTip": parseTip, "tipOpen": tipOpen, "TIP_STYLES": TIP_STYLES, "BADGE_COLORS": BADGE_COLORS, "BADGE_STYLES": BADGE_STYLES, "BADGE_SIZES": BADGE_SIZES, "BADGE_ICONS": BADGE_ICONS, "parseBadge": parseBadge, "setBar": setBar, "parseBar": parseBar, "barText": barText, "BAR_COLORS": BAR_COLORS, "BAR_STYLES": BAR_STYLES, "BAR_LOOKS": BAR_LOOKS, "setMark": setMark, "parseMark": parseMark, "markText": markText, "MARK_KINDS": MARK_KINDS, "MARK_LOOKS": MARK_LOOKS, "MARK_SIZES": MARK_SIZES, "MARK_POS": MARK_POS, "evaluate": evaluate_2, "parseDef": parseDef, "docs": DOC_BUILD, "renderBody": renderBody, "version": "1.1.0", "FUNCS": Object.keys(FUNCS)}
+    root.KeydownNext = {"modules": MODS_API, "strict": False, "defineStyle": defineStyle, "removeStyle": removeStyle, "styles": lambda: GLOBALS.map(lambda g: {"open": g.open, "close": g.close}), "apply": apply, "restore": restore, "recalc": recalc, "builtins": BUILTINS, "useDef": useDef, "chipSpan": chipSpan, "retagChip": retagChip, "parseChip": parseChip, "CHIP_LOOKS": CHIP_LOOKS, "tipSpan": tipSpan, "parseTip": parseTip, "tipOpen": tipOpen, "TIP_STYLES": TIP_STYLES, "BADGE_COLORS": BADGE_COLORS, "BADGE_STYLES": BADGE_STYLES, "BADGE_SIZES": BADGE_SIZES, "BADGE_ICONS": BADGE_ICONS, "parseBadge": parseBadge, "setBar": setBar, "parseBar": parseBar, "barText": barText, "BAR_COLORS": BAR_COLORS, "BAR_STYLES": BAR_STYLES, "BAR_LOOKS": BAR_LOOKS, "setMark": setMark, "parseMark": parseMark, "markText": markText, "MARK_KINDS": MARK_KINDS, "MARK_LOOKS": MARK_LOOKS, "MARK_SIZES": MARK_SIZES, "MARK_POS": MARK_POS, "evaluate": lambda s, vars: evaluate(parseExpr(s), vars or {}), "parseDef": parseDef, "docs": DOC_BUILD, "renderBody": renderBody, "version": "1.1.0", "FUNCS": Object.keys(FUNCS)}
     # Writeout, Bitbook and Amber: the new things are made after Enter, after Re-format and when a page opens,
     # and Un-format / saving as text give their Keydown back
     def hookDocEngine():
@@ -3123,7 +2822,5 @@ def fn_root_udlv(root):
     if doc.readyState == "complete":
         setTimeout(wakeEditors, 600)
     else:
-        def on_load():
-            return setTimeout(wakeEditors, 600)
-        root.addEventListener("load", on_load)
-fn_root_udlv(window if typeof(window) != "undefined" else this)
+        root.addEventListener("load", lambda: setTimeout(wakeEditors, 600))
+fn_root_n62v(window if typeof(window) != "undefined" else this)

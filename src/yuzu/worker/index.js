@@ -25,17 +25,11 @@ async function ensureSchema(env) {
 function b64(buf) {
   let s;
   s = "";
-  function each_b(b) {
-    return s += String.fromCharCode(b);
-  }
-  new Uint8Array(buf).forEach(each_b);
+  new Uint8Array(buf).forEach((b) => (s += String.fromCharCode(b)));
   return btoa(s);
 }
 function unb64(s) {
-  function from_fn_c(c) {
-    return c.charCodeAt(0);
-  }
-  return Uint8Array.from(atob(s), from_fn_c);
+  return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 }
 function b64u(s) {
   return s.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -67,10 +61,7 @@ function bareEmail(s) {
 function corsHeaders(req, env) {
   let origin, ok, allowed;
   origin = req.headers.get("Origin") || "";
-  function map_x(x) {
-    return x.trim();
-  }
-  ok = String((env.ORIGINS || "")).split(",").map(map_x).filter(Boolean);
+  ok = String((env.ORIGINS || "")).split(",").map((x) => x.trim()).filter(Boolean);
   allowed = ok.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
   return {"Access-Control-Allow-Origin": (allowed ? origin : (ok[0] || "")), "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS", "Access-Control-Max-Age": "86400", Vary: "Origin"};
 }
@@ -251,20 +242,14 @@ function store(env, m) {
 }
 async function send(env, acct, body) {
   let bad, subject, text, html, used, from_, fromFull, dom, inside, outside, writes, u;
-  function map_a(a) {
-    return {email: String(((a && a.email) || "")).trim().toLowerCase(), name: clean((a && a.name), 80).replace(/[<>"\r\n]/g, "")};
-  }
-  const list = ((Array.isArray(body.to) ? body.to : [])).map(map_a);
+  const list = ((Array.isArray(body.to) ? body.to : [])).map((a) => ({email: String(((a && a.email) || "")).trim().toLowerCase(), name: clean((a && a.name), 80).replace(/[<>"\r\n]/g, "")}));
   if (!list.length) {
     throw new Problem("Add someone to send it to first!");
   }
   if (list.length > 20) {
     throw new Problem("That is too many people for one message (the limit is 20)!");
   }
-  function find_a(a) {
-    return ((!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(a.email)) || (a.email.length > 200));
-  }
-  bad = list.find(find_a);
+  bad = list.find((a) => ((!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(a.email)) || (a.email.length > 200)));
   if (bad) {
     throw new Problem((("\"" + bad.email) + "\" does not look like an email address!"));
   }
@@ -278,22 +263,13 @@ async function send(env, acct, body) {
   from_ = addressOf(env, acct.username);
   fromFull = ((acct.name + " <") + from_) + ">";
   dom = "@" + env.DOMAIN;
-  function keep_a(a) {
-    return a.email.endsWith(dom);
-  }
-  function keep_a_2(a) {
-    return !a.email.endsWith(dom);
-  }
-  inside = list.filter(keep_a);
-  outside = list.filter(keep_a_2);
+  inside = list.filter((a) => a.email.endsWith(dom));
+  outside = list.filter((a) => (!a.email.endsWith(dom)));
   writes = [];
   for (let a of inside) {
     u = a.email.slice(0, (-dom.length));
     if (await env.DB.prepare("SELECT 1 AS x FROM accounts WHERE username = ?").bind(u).first()) {
-      function map_x_2(x) {
-        return x.email;
-      }
-      writes.push(store(env, {username: u, folder: "inbox", from: fromFull, to: list.map(map_x_2).join(", "), subject: subject, body: text}));
+      writes.push(store(env, {username: u, folder: "inbox", from: fromFull, to: list.map((x) => x.email).join(", "), subject: subject, body: text}));
     } else {
       throw new Problem((("Nobody has " + a.email) + " yet!"));
     }
@@ -303,10 +279,7 @@ async function send(env, acct, body) {
       throw new Problem((("Sending to addresses outside " + env.DOMAIN) + " is not turned on yet!"), 501);
     }
     try {
-      function map_a_2(a) {
-        return a.name ? {email: a.email, name: a.name} : a.email;
-      }
-      await env.EMAIL.send({from: {email: from_, name: acct.name}, to: outside.map(map_a_2), subject: subject, text: (text || htmlToText(html)), html: (html || undefined), replyTo: from_});
+      await env.EMAIL.send({from: {email: from_, name: acct.name}, to: outside.map((a) => (a.name ? {email: a.email, name: a.name} : a.email)), subject: subject, text: (text || htmlToText(html)), html: (html || undefined), replyTo: from_});
     } catch (__e4) {
       {
         const e = __e4;
@@ -314,10 +287,7 @@ async function send(env, acct, body) {
       }
     }
   }
-  function map_a_3(a) {
-    return a.name ? (((a.name + " <") + a.email) + ">") : a.email;
-  }
-  writes.push(store(env, {username: acct.username, folder: "sent", from: fromFull, to: list.map(map_a_3).join(", "), subject: subject, body: text, read: true}));
+  writes.push(store(env, {username: acct.username, folder: "sent", from: fromFull, to: list.map((a) => (a.name ? (((a.name + " <") + a.email) + ">") : a.email)).join(", "), subject: subject, body: text, read: true}));
   await env.DB.batch(writes);
   return {ok: true};
 }

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Radii Collab adapter for Omicron! Every CARD is its own synced unit,
 # plus one unit for the card order (merged, so two people adding cards

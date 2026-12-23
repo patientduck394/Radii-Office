@@ -1,8 +1,7 @@
-# radix: js
 # Flowbin + Pally (Unlicense / CC0): a "Design" page is a live Pally document inside a Flowbin page. Everyone who opens the page works in the same design
 # at the same time (Pally's own live room does the syncing, with cursors and names), and the page remembers the link, so the design is always there.
 # People who may edit the workspace get the edit link, everyone else (viewers and commenters) gets the view link.
-def fn_root_n6ev(root):
+def fn_root_89sj(root):
     use strict
     FB = root.Flowbin
     if not FB or not FB.ui:
@@ -44,14 +43,12 @@ def fn_root_n6ev(root):
     # asks what kind of design, makes it in Pally (or reads a pasted link) and makes the page
     def new_design(parent, go):
         size = 0
-        def map_s(s, i):
-            return h("option", {"value": i, "text": s[0] + ("" if s[3] == "wb" else "  (" + s[1] + " x " + s[2] + ")")})
-        sel = h("select", {"class": "sel", "aria-label": "Design size"}, SIZES.map(map_s))
+        sel = h("select", {"class": "sel", "aria-label": "Design size"}, SIZES.map(lambda s, i: h("option", {"value": i, "text": s[0] + ("" if s[3] == "wb" else "  (" + s[1] + " x " + s[2] + ")")})))
         name = h("input", {"class": "inp", "placeholder": "Design name", "value": "Untitled design", "aria-label": "Design name", "maxlength": 60})
         link = h("input", {"class": "inp", "placeholder": "Or paste a Pally link to a design that already exists", "aria-label": "Pally link"})
         busy = h("p", {"class": "muted sm", "text": ""})
         def footer_2(close):
-            async def onclick_2(e):
+            async def onclick_3(e):
                 btn = e.currentTarget
                 btn.disabled = True
                 busy.textContent = "Making it..."
@@ -62,9 +59,7 @@ def fn_root_n6ev(root):
                     if not d:
                         s = SIZES[+sel.value]
                         r = await fetch(PALLY + "/api/new", {"method": "POST", "headers": {"content-type": "application/json", "x-requested-with": "pally"}, "body": JSON.stringify({"doc": docFor(name.value.trim() or "Untitled design", s[1], s[2], s[3]), "IMG": {}})})
-                        def on_error():
-                            return {}
-                        j = await r.json().catch(on_error)
+                        j = await r.json().catch(lambda: {})
                         if not r.ok or not j.id:
                             raise Error(j.error or "Pally could not start the design.")
                         d = {"id": j.id, "edit": j.edit, "view": j.view}
@@ -74,7 +69,7 @@ def fn_root_n6ev(root):
                 except Exception as x:
                     busy.textContent = x.message or String(x)
                     btn.disabled = False
-            return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Create", "onclick": onclick_2})]
+            return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Create", "onclick": onclick_3})]
         UI.modal("New Pally design", h("div", {"class": "form"}, h("p", {"class": "mtext", "text": "A live Pally design inside this page. Everyone in the workspace can open it and work on it together."}), name, sel, link, busy), {"footer": footer_2})
     UI.newDesign = new_design
     # the page itself: a toolbar and the live design
@@ -86,12 +81,8 @@ def fn_root_n6ev(root):
             return wrap
         edit = canEdit() and not not d.edit
         frame = h("iframe", {"class": "dzf", "title": p.title + " (live Pally design)", "src": urlOf(d, True, edit), "allow": "clipboard-read; clipboard-write; fullscreen", "sandbox": "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals", "referrerpolicy": "no-referrer-when-downgrade"})
-        def onclick_3():
-            return copy(urlOf(d, False, False))
-        def onclick_4():
-            return copy(urlOf(d, False, True))
-        bar = h("div", {"class": "dzbar"}, ico("palette"), h("b", {"text": "Live Pally design"}), h("span", {"class": "tagc " + ("c-green" if edit else "c-gray"), "text": "You can edit" if edit else "View only"}), h("span", {"class": "grow"}), h("a", {"class": "btn sm", "href": urlOf(d, False, edit), "target": "_blank", "rel": "noopener"}, ico("globe"), "Open in Pally"), h("button", {"class": "btn sm", "onclick": onclick_3}, ico("link"), "Copy view link"), h("button", {"class": "btn sm", "onclick": onclick_4}, ico("link"), "Copy edit link") if edit else None)
+        bar = h("div", {"class": "dzbar"}, ico("palette"), h("b", {"text": "Live Pally design"}), h("span", {"class": "tagc " + ("c-green" if edit else "c-gray"), "text": "You can edit" if edit else "View only"}), h("span", {"class": "grow"}), h("a", {"class": "btn sm", "href": urlOf(d, False, edit), "target": "_blank", "rel": "noopener"}, ico("globe"), "Open in Pally"), h("button", {"class": "btn sm", "onclick": lambda: copy(urlOf(d, False, False))}, ico("link"), "Copy view link"), h("button", {"class": "btn sm", "onclick": lambda: copy(urlOf(d, False, True))}, ico("link"), "Copy edit link") if edit else None)
         wrap.append(bar, frame, h("p", {"class": "muted sm", "text": "Changes are saved by Pally as you work, and everyone with this page open sees them live."}))
         return wrap
     UI.designPage = design_page
-fn_root_n6ev(window if typeof(window) != "undefined" else globalThis)
+fn_root_89sj(window if typeof(window) != "undefined" else globalThis)

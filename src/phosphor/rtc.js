@@ -30,21 +30,21 @@ export function createCalls(h) {
     let now;
     now = Date.now();
     function each_m(m) {
-      function each_p(p, id) {
+      function each_p_2(p, id) {
         if ((now - p.at) > GONE_MS) {
           m.delete(id);
         }
       }
-      return m.forEach(each_p);
+      return m.forEach(each_p_2);
     }
     seen.forEach(each_m);
     if (call) {
-      function each_p_2(p, id) {
+      function each_p_3(p, id) {
         if ((now - p.at) > GONE_MS) {
           dropPeer(id);
         }
       }
-      call.peers.forEach(each_p_2);
+      call.peers.forEach(each_p_3);
     }
     h.onChange();
   }
@@ -72,10 +72,7 @@ export function createCalls(h) {
     pc = new RTCPeerConnection({iceServers: ICE});
     peer = {id: id, name: (name || "Someone"), pc: pc, stream: new MediaStream(), at: Date.now(), state: "connecting", talking: false};
     call.peers.set(id, peer);
-    function each_t(t) {
-      return pc.addTrack(t, call.stream);
-    }
-    call.stream.getTracks().forEach(each_t);
+    call.stream.getTracks().forEach((t) => pc.addTrack(t, call.stream));
     function onicecandidate_2(e) {
       if (e.candidate) {
         send(call.code, {t: "ice", to: id, c: e.candidate.toJSON()});
@@ -83,12 +80,12 @@ export function createCalls(h) {
     }
     pc.onicecandidate = onicecandidate_2;
     function ontrack_2(e) {
-      function each_t_2(t) {
+      function each_t(t) {
         if (!peer.stream.getTracks().includes(t)) {
           peer.stream.addTrack(t);
         }
       }
-      e.streams[0] ? e.streams[0].getTracks().forEach(each_t_2) : peer.stream.addTrack(e.track);
+      e.streams[0] ? e.streams[0].getTracks().forEach(each_t) : peer.stream.addTrack(e.track);
       watchLevel(peer, peer.stream);
       h.onChange();
     }
@@ -202,9 +199,9 @@ export function createCalls(h) {
         await peer.pc.setLocalDescription(a);
         send(code, {t: "answer", to: m.from, sdp: peer.pc.localDescription.sdp});
         function each_c(c) {
-          function on_error() {
+          function on_error_2() {
           }
-          return peer.pc.addIceCandidate(c).catch(on_error);
+          return peer.pc.addIceCandidate(c).catch(on_error_2);
         }
         ((peer.pending || [])).forEach(each_c);
         peer.pending = [];
@@ -222,9 +219,9 @@ export function createCalls(h) {
       try {
         await peer.pc.setRemoteDescription({type: "answer", sdp: String(m.sdp)});
         function each_c_2(c) {
-          function on_error_2() {
+          function on_error_4() {
           }
-          return peer.pc.addIceCandidate(c).catch(on_error_2);
+          return peer.pc.addIceCandidate(c).catch(on_error_4);
         }
         ((peer.pending || [])).forEach(each_c_2);
         peer.pending = [];
@@ -237,9 +234,9 @@ export function createCalls(h) {
     } else if ((m.t === "ice") && m.c) {
       const peer = call.peers.get(m.from) || makePeer(m.from, m.name);
       if (peer.pc.remoteDescription) {
-        function on_error_3() {
+        function on_error_5() {
         }
-        peer.pc.addIceCandidate(m.c).catch(on_error_3);
+        peer.pc.addIceCandidate(m.c).catch(on_error_5);
       } else {
         (peer.pending = peer.pending || []).push(m.c);
       }
@@ -353,7 +350,7 @@ export function createCalls(h) {
       return;
     }
     send(call.code, {t: "bye"});
-    function each_p_3(p) {
+    function each_p_4(p) {
       try {
         p.pc.close();
       } catch (__e11) {
@@ -365,16 +362,10 @@ export function createCalls(h) {
         p.meter.stop();
       }
     }
-    call.peers.forEach(each_p_3);
-    function each_t_3(t) {
-      return t.stop();
-    }
-    call.stream.getTracks().forEach(each_t_3);
+    call.peers.forEach(each_p_4);
+    call.stream.getTracks().forEach((t) => t.stop());
     if (call.screen) {
-      function each_t_4(t) {
-        return t.stop();
-      }
-      call.screen.getTracks().forEach(each_t_4);
+      call.screen.getTracks().forEach((t) => t.stop());
     }
     if (call.me.meter) {
       call.me.meter.stop();
@@ -394,24 +385,24 @@ export function createCalls(h) {
       return;
     }
     call.muted = !call.muted;
-    function each_t_5(t) {
+    function each_t_2(t) {
       t.enabled = !call.muted;
     }
-    call.stream.getAudioTracks().forEach(each_t_5);
+    call.stream.getAudioTracks().forEach(each_t_2);
     h.onChange();
   }
   function senders(kind) {
     let out;
     out = [];
-    function each_p_4(p) {
-      function each_s(s) {
+    function each_p_5(p) {
+      function each_s_2(s) {
         if (s.track && (s.track.kind === kind)) {
           out.push(s);
         }
       }
-      return p.pc.getSenders().forEach(each_s);
+      return p.pc.getSenders().forEach(each_s_2);
     }
-    call.peers.forEach(each_p_4);
+    call.peers.forEach(each_p_5);
     return out;
   }
   async function setCamera(on) {
@@ -441,11 +432,11 @@ export function createCalls(h) {
       call.stream.addTrack(t);
       call.video = true;
       call.camOff = false;
-      function each_p_5(p) {
+      function each_p_6(p) {
         p.pc.addTrack(t, call.stream);
         offerTo(p);
       }
-      call.peers.forEach(each_p_5);
+      call.peers.forEach(each_p_6);
       h.onChange();
     } catch (__e12) {
       {
@@ -469,16 +460,13 @@ export function createCalls(h) {
       call.screen = s;
       cams = senders("video");
       if (cams.length) {
-        function each_snd(snd) {
-          return snd.replaceTrack(t);
-        }
-        cams.forEach(each_snd);
+        cams.forEach((snd) => snd.replaceTrack(t));
       } else {
-        function each_p_6(p) {
+        function each_p_7(p) {
           p.pc.addTrack(t, s);
           offerTo(p);
         }
-        call.peers.forEach(each_p_6);
+        call.peers.forEach(each_p_7);
       }
       t.onended = stopScreen;
       h.toast("Sharing your screen!");
@@ -495,16 +483,13 @@ export function createCalls(h) {
       return;
     }
     cam = call.stream.getVideoTracks()[0] || null;
-    function each_snd_2(snd) {
+    function each_snd(snd) {
       if (call.screen.getTracks().includes(snd.track)) {
         snd.replaceTrack(cam);
       }
     }
-    senders("video").forEach(each_snd_2);
-    function each_t_6(t) {
-      return t.stop();
-    }
-    call.screen.getTracks().forEach(each_t_6);
+    senders("video").forEach(each_snd);
+    call.screen.getTracks().forEach((t) => t.stop());
     call.screen = null;
     h.onChange();
   }
@@ -515,17 +500,5 @@ export function createCalls(h) {
     }
   }
   window.addEventListener("beforeunload", on_beforeunload);
-  function state_2() {
-    return call;
-  }
-  function in_call_here(code) {
-    function map_2([id, p]) {
-      return Object.assign({id: id}, p);
-    }
-    return [...roster(code).entries()].map(map_2);
-  }
-  function is_in(code) {
-    return (!(!call)) && (call.code === code);
-  }
-  return {watch: watch, onSignal: onSignal, join: join, leave: leave, toggleMute: toggleMute, setCamera: setCamera, toggleScreen: toggleScreen, state: state_2, inCallHere: in_call_here, isIn: is_in};
+  return {watch: watch, onSignal: onSignal, join: join, leave: leave, toggleMute: toggleMute, setCamera: setCamera, toggleScreen: toggleScreen, state: () => call, inCallHere: (code) => Array.from(roster(code).entries()).map(([id, p]) => Object.assign({id: id}, p)), isIn: (code) => ((!(!call)) && (call.code === code))};
 }

@@ -976,10 +976,48 @@ def exactLoops(e):
         def keep_l_3(l):
             return l.length > 1
         return c.subs.map(map_pn_8).filter(keep_l_3)
-    if not window.PallyNode or not PallyNode.toPath(c):
+    if window.PallyNode and PallyNode.toPath(c):
+        one = exact(c)
+        return [one] if one.length > 1 else None
+    return outlineLoops(e)
+# shapes made of several pieces (ring, frame, gear, eye...) have no single node path, so every piece is walked along its edge and turned into short straight segments
+def outlineLoops(e):
+    sh = PL.SHAPES[e.shape]
+    if not sh or e.type != "shape":
         return None
-    one = exact(c)
-    return [one] if one.length > 1 else None
+    d = String(sh.d(e.w, e.h, e.radius, e) or "")
+    if not d or d.indexOf("m") >= 0:
+        return None
+    r = (e.rot or 0) * Math.PI / 180
+    c = Math.cos(r)
+    s = Math.sin(r)
+    fx = -1 if e.flipX else 1
+    fy = -1 if e.flipY else 1
+    cx = e.x + e.w / 2
+    cy = e.y + e.h / 2
+    loops = []
+    for piece in d.split(regex(r"(?=M)")):
+        if not piece.trim():
+            continue
+        if not regex(r"z\s*$", "i").test(piece.trim()):
+            return None
+        el = document.createElementNS("http://www.w3.org/2000/svg", "path")
+        el.setAttribute("d", piece)
+        total = el.getTotalLength()
+        if not total > 0:
+            continue
+        n = Math.max(24, Math.min(400, Math.round(total / 3)))
+        pts = []
+        for k in range(n):
+            q = el.getPointAtLength(total * k / n)
+            x = (q.x - e.w / 2) * fx
+            y = (q.y - e.h / 2) * fy
+            pts.push([cx + x * c - y * s, cy + x * s + y * c])
+        segs = []
+        for k in range(n):
+            segs.push([pts[k], None, None, pts[(k + 1) % n]])
+        loops.push(segs)
+    return loops if loops.length else None
 def turnArea(segs):
     a = 0
     def each_g_3(g):

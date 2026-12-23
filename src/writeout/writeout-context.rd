@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Writeout right-click menu: a menu in the layout's own colors for the page text. Cut, Copy and Paste, bold, italic and the other marks, links, "Copy as Keydown",
 # and Quick Highlights: small gel circles, one for each of your highlighters (Utensils tab), that paint their Keydown style on the selected words with the tool
 # animation. Hold Shift while you right-click to get the browser's own menu.

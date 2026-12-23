@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # OpenDB Images for Amber! Pick a free OpenDB picture and drop it on the
 # current slide as a resizable object (with a source line underneath, if you ask)!
 def open():

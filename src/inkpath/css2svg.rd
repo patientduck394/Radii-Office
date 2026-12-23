@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Inkpath CSS to SVG! Paste CSS (a button, a gel chip, a Keydown style,
 # anything with backgrounds, gradients, borders, rounding, shadows and
@@ -1233,7 +1233,7 @@ window.InkpathCssToSvg = {"convert": convert, "parseGradient": parseGradient}
 # A sidebar button, right under the export buttons!
 def find_b(b):
     return regex(r"Export PNG", "").test(b.textContent)
-exp = [*document.querySelectorAll(".aero-sidebar .action-btn")].find(find_b)
+exp = list(document.querySelectorAll(".aero-sidebar .action-btn")).find(find_b)
 if exp:
     b = document.createElement("button")
     b.className = "action-btn"

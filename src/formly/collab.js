@@ -42,10 +42,7 @@
   }
   function labelOf(id) {
     let f;
-    function find_x(x) {
-      return x.id === id;
-    }
-    f = app.fields().find(find_x);
+    f = app.fields().find((x) => (x.id === id));
     if (!f) {
       return "";
     }
@@ -57,10 +54,7 @@
     return !(!((((a && a.closest) && a.closest("#form-fields-list")) && ((((a.tagName === "INPUT") || (a.tagName === "TEXTAREA")) || a.isContentEditable)))));
   }
   style = document.documentElement.style;
-  function each([k, v]) {
-    return style.setProperty(k, v);
-  }
-  Object.entries({"--rc-a": "#c4b5fd", "--rc-b": "#8b5cf6", "--rc-rim": "#ddd6fe", "--rc-glow": "rgba(139, 92, 246, 0.45)"}).forEach(each);
+  Object.entries({"--rc-a": "#c4b5fd", "--rc-b": "#8b5cf6", "--rc-rim": "#ddd6fe", "--rc-glow": "rgba(139, 92, 246, 0.45)"}).forEach(([k, v]) => style.setProperty(k, v));
   function paint() {
     let cards, fs;
     cards = Array.from(listEl().children);
@@ -77,13 +71,7 @@
       }
       n = ((f.comments || [])).length;
       badge = card.querySelector(":scope > .rc-count");
-      function keep_p(p) {
-        return p.cur && (p.cur.f === f.id);
-      }
-      function map_p(p) {
-        return {key: p.id, tag: "i", cls: "", title: p.name, html: "", style: (("background:" + p.color) + ";width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)")};
-      }
-      RC.keyed(layer, peersNow.filter(keep_p).map(map_p));
+      RC.keyed(layer, peersNow.filter((p) => (p.cur && (p.cur.f === f.id))).map((p) => ({key: p.id, tag: "i", cls: "", title: p.name, html: "", style: (("background:" + p.color) + ";width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)")})));
       if ((n > 0) && badge) {
         badge.textContent = "💬 " + n;
       } else if (n > 0) {
@@ -92,10 +80,7 @@
         b.className = "rc-count";
         b.style.cssText = "position:absolute;top:-9px;left:14px;border:0;border-radius:999px;padding:1px 8px;font:700 11px \"JetBrains Mono\",monospace;color:#fff;background:linear-gradient(180deg,#c4b5fd,#8b5cf6);cursor:pointer";
         b.textContent = "💬 " + n;
-        function on_click() {
-          return RC.open("comments");
-        }
-        b.addEventListener("click", on_click);
+        b.addEventListener("click", () => RC.open("comments"));
         card.appendChild(b);
       } else if (badge) {
         badge.remove();
@@ -106,10 +91,7 @@
   function redraw() {
     if (typingInside()) {
       clearTimeout(deferTimer);
-      function later() {
-        return typingInside() ? redraw() : app.render();
-      }
-      deferTimer = setTimeout(later, 900);
+      deferTimer = setTimeout(() => (typingInside() ? redraw() : app.render()), 900);
     } else {
       app.render();
     }
@@ -133,10 +115,7 @@
     if ((!cur) || (!cur.f)) {
       return;
     }
-    function find_index_f(f) {
-      return f.id === cur.f;
-    }
-    i = app.fields().findIndex(find_index_f);
+    i = app.fields().findIndex((f) => (f.id === cur.f));
     c = (i >= 0) ? listEl().children[i] : null;
     if (c) {
       c.scrollIntoView({block: "center", behavior: "smooth"});
@@ -151,10 +130,7 @@
   function snapshot_2() {
     let f, snap;
     f = app.form();
-    function map_x(x) {
-      return x.id;
-    }
-    snap = {meta: {title: f.title, description: f.description}, order: f.fields.map(map_x)};
+    snap = {meta: {title: f.title, description: f.description}, order: f.fields.map((x) => x.id)};
     function each_x(x) {
       snap[("f:" + x.id)] = clone(x);
     }
@@ -174,10 +150,7 @@
     if (full) {
       b = false;
     } else {
-      function map_x_2(x) {
-        return x.id;
-      }
-      [ids, b] = insertMissing(ids, app.fields().map(map_x_2), exists);
+      [ids, b] = insertMissing(ids, app.fields().map((x) => x.id), exists);
     }
     mine = {};
     function each_x_2(x) {
@@ -203,9 +176,6 @@
     app.save();
     redraw();
     return (a || b) ? ["order"] : [];
-  }
-  function mergeable_2(k) {
-    return k === "order";
   }
   function begin_2(mode) {
     if (mode === "guest") {
@@ -254,9 +224,6 @@
       }
     }
   }
-  function cursor_2() {
-    return {f: picked, m: app.mode()};
-  }
   function where_2(cur) {
     let n;
     n = (cur && cur.f) ? labelOf(cur.f) : "";
@@ -270,19 +237,16 @@
     let out;
     out = [];
     function each_f(f) {
-      function each_c(c) {
+      function each_c_2(c) {
         out.push({id: ((f.id + "|") + c.id), where: ("Field · " + labelOf(f.id)), items: c.items});
       }
-      return ((f.comments || [])).forEach(each_c);
+      return ((f.comments || [])).forEach(each_c_2);
     }
     app.fields().forEach(each_f);
     return out;
   }
   function add_2(text, me) {
-    function any_f(f) {
-      return f.id === picked;
-    }
-    if (!app.fields().some(any_f)) {
+    if (!app.fields().some((f) => (f.id === picked))) {
       RC.toast("Click a field first, then write your comment!");
       return false;
     }
@@ -298,10 +262,7 @@
     let fid, cid;
     [fid, cid] = id.split("|");
     function update_field_fn_f_2(f) {
-      function map_c(c) {
-        return (c.id === cid) ? Object.assign({}, c, {items: ((c.items || [])).concat([comment(me, text)])}) : c;
-      }
-      f.comments = ((f.comments || [])).map(map_c);
+      f.comments = ((f.comments || [])).map((c) => ((c.id === cid) ? Object.assign({}, c, {items: ((c.items || [])).concat([comment(me, text)])}) : c));
       return f;
     }
     app.updateField(fid, update_field_fn_f_2);
@@ -312,10 +273,7 @@
     [fid, cid] = id.split("|");
     function update_field_fn_f_3(f) {
       let cs;
-      function keep_c(c) {
-        return c.id !== cid;
-      }
-      cs = ((f.comments || [])).filter(keep_c);
+      cs = ((f.comments || [])).filter((c) => (c.id !== cid));
       if (cs.length) {
         f.comments = cs;
       } else {
@@ -330,7 +288,7 @@
     picked = id.split("|")[0];
     follow({f: picked});
   }
-  adapter = {snapshot: snapshot_2, apply: apply_2, mergeable: mergeable_2, begin: begin_2, backup: backup_2, hasBackup: has_backup, restore: restore_2, cursor: cursor_2, where: where_2, drawCursors: draw_cursors, follow: follow, comments: {hint: "Comment on the field you are on", list: list_2, add: add_2, reply: reply_2, resolve: resolve_2, jump: jump_2}};
+  adapter = {snapshot: snapshot_2, apply: apply_2, mergeable: (k) => (k === "order"), begin: begin_2, backup: backup_2, hasBackup: has_backup, restore: restore_2, cursor: () => ({f: picked, m: app.mode()}), where: where_2, drawCursors: draw_cursors, follow: follow, comments: {hint: "Comment on the field you are on", list: list_2, add: add_2, reply: reply_2, resolve: resolve_2, jump: jump_2}};
   listEl().addEventListener("focusin", pick);
   listEl().addEventListener("click", pick);
   RC.init({app: "formly", appName: "Formly", docName: "form", adapter: adapter});

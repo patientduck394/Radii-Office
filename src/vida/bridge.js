@@ -16,27 +16,12 @@
     r.result.createObjectStore("media", {keyPath: "key"}).createIndex("vid", "vid");
   }
   r.onupgradeneeded = onupgradeneeded_2;
-  function onerror_2() {
-    return send({error: true, videos: []});
-  }
-  r.onerror = onerror_2;
+  r.onerror = () => send({error: true, videos: []});
   function onsuccess_2() {
     let q;
     q = r.result.transaction("videos", "readonly").objectStore("videos").getAll();
-    function onerror_3() {
-      return send({error: true, videos: []});
-    }
-    q.onerror = onerror_3;
-    function onsuccess_3() {
-      function compare_a(a, b) {
-        return b.saved - a.saved;
-      }
-      function map_v(v) {
-        return {id: v.id, name: v.name, dur: v.dur, w: v.w, h: v.h, thumb: v.thumb, clips: v.clips};
-      }
-      return send({videos: q.result.sort(compare_a).map(map_v)});
-    }
-    q.onsuccess = onsuccess_3;
+    q.onerror = () => send({error: true, videos: []});
+    q.onsuccess = () => send({videos: q.result.sort((a, b) => (b.saved - a.saved)).map((v) => ({id: v.id, name: v.name, dur: v.dur, w: v.w, h: v.h, thumb: v.thumb, clips: v.clips}))});
   }
   r.onsuccess = onsuccess_2;
 })();

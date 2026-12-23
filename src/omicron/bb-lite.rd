@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # BeepBox songs outside Bitbook (Omicron pages + exports)! The same chips
 # Bitbook makes (data-bb-song / data-bb-z) play and stop when clicked,
@@ -76,7 +76,7 @@ def bytesToB64(bytes):
 def b64ToBytes(b64):
     bin = atob(b64)
     b = Uint8Array(bin.length)
-    cfor let i = 0; i < bin.length; i += 1:
+    for i in range(bin.length):
         b[i] = bin.charCodeAt(i)
     return b
 def pipe(bytes, stream):

@@ -139,11 +139,8 @@
   }
   function cycleMelee(g) {
     let S, own;
-    function keep_k(k) {
-      return meleeLv(S.sv, k) > 0;
-    }
     S = g.S;
-    own = MELEE_ORDER.filter(keep_k);
+    own = MELEE_ORDER.filter((k) => (meleeLv(S.sv, k) > 0));
     if (own.length < 2) {
       return;
     }
@@ -210,29 +207,20 @@
       return NCOL[(lv - 1)];
     }
     g = c.createLinearGradient(x0, y0, x1, y1);
-    function each_col(col, i) {
-      return g.addColorStop((i / 4), col);
-    }
-    ["#f43f5e", "#f97316", "#fcd34d", "#34d399", "#22d3ee"].forEach(each_col);
+    ["#f43f5e", "#f97316", "#fcd34d", "#34d399", "#22d3ee"].forEach((col, i) => g.addColorStop((i / 4), col));
     return g;
   }
   BOOTH = {x: 380, y: 96, w: 200, h: 74};
   DUM0 = {x: 250, y: 340};
   POOL = {x: 30, y: 390, w: 300, h: 120};
   BOOTHS = [{id: "snack", x: 60, y: 96, w: 190, h: 74, name: "SNACK BAR", col: "#f43f5e", top: ["#f43f5e", "#fff"]}, Object.assign({id: "guns", name: "COACH WAVE'S SHOP", col: "#f97316", top: ["#f97316", "#fff"]}, BOOTH), {id: "locker", x: 710, y: 96, w: 190, h: 74, name: "LIFEGUARD LOCKER", col: "#8b5cf6", top: ["#8b5cf6", "#fff"]}];
-  function map_q(q, i) {
-    return Object.assign(q, {x: (100 + (i * 172)), y: 96, w: 120, h: 96});
-  }
   REST = {x: 560, y: 400, w: 190, h: 90};
-  CABS = [{k: "snake", n: "SNAKE", col: "#22c55e"}, {k: "invaders", n: "INVADERS", col: "#22d3ee"}, {k: "breakout", n: "BREAKOUT", col: "#fb923c"}, {k: "runner", n: "RUNNER", col: "#3b82f6"}, {k: "pong", n: "PONG", col: "#f472b6"}].map(map_q);
+  CABS = [{k: "snake", n: "SNAKE", col: "#22c55e"}, {k: "invaders", n: "INVADERS", col: "#22d3ee"}, {k: "breakout", n: "BREAKOUT", col: "#fb923c"}, {k: "runner", n: "RUNNER", col: "#3b82f6"}, {k: "pong", n: "PONG", col: "#f472b6"}].map((q, i) => Object.assign(q, {x: (100 + (i * 172)), y: 96, w: 120, h: 96}));
   function nearDoor(S) {
     return (((S.p.x > (REST.x - 20)) && (S.p.x < ((REST.x + REST.w) + 20))) && (S.p.y > (REST.y - 30))) && (S.p.y < ((REST.y + REST.h) + 30));
   }
   function nearCab(S) {
-    function find_q(q) {
-      return Math.hypot((S.p.x - ((q.x + (q.w / 2)))), (S.p.y - (((q.y + q.h) + 20)))) < 80;
-    }
-    return CABS.find(find_q) || null;
+    return CABS.find((q) => (Math.hypot((S.p.x - ((q.x + (q.w / 2)))), (S.p.y - (((q.y + q.h) + 20)))) < 80)) || null;
   }
   SHOPNAME = {guns: "Coach Wave's Shop", snack: "Snack Bar", locker: "Lifeguard Locker"};
   ITEMS = {lemonade: {name: "Lemonade", desc: "Press Z in a fight: heal 60 health.", price: 30, col: "#fde047"}, icepop: {name: "Ice Pop", desc: "Press X: 20 seconds of 50% more damage.", price: 60, col: "#f43f5e"}, drink: {name: "Sports Drink", desc: "Press C: 20 seconds of 35% more speed.", price: 50, col: "#22d3ee"}};
@@ -350,10 +338,7 @@
     if ((n % 5) === 0) {
       S.q.push("captain");
     }
-    function compare() {
-      return Math.random() - 0.5;
-    }
-    S.q.sort(compare);
+    S.q.sort(() => (Math.random() - 0.5));
     S.qt = 0.6;
     S.ban = 2.2;
     S.bt = "Wave " + n;
@@ -608,10 +593,7 @@
       rad = (s.kind === "tidal") ? s.w : (s.r || 5);
       many = ((s.kind === "boom") || (s.kind === "tidal")) || (s.kind === "bubble");
       if (s.kind === "tidal") {
-        function keep_q(q) {
-          return Math.hypot((q.x - s.x), (q.y - s.y)) > s.w;
-        }
-        S.es = S.es.filter(keep_q);
+        S.es = S.es.filter((q) => (Math.hypot((q.x - s.x), (q.y - s.y)) > s.w));
       }
       if ((!gone) || many) {
         for (let e of S.en) {
@@ -688,10 +670,7 @@
         m.arm -= dt;
         continue;
       }
-      function any_e(e) {
-        return (!e.dead) && (Math.hypot((e.x - m.x), (e.y - m.y)) < (46 + e.r));
-      }
-      near = S.en.some(any_e) || ((S.scene === "hub") && (Math.hypot((S.dummy.x - m.x), (S.dummy.y - m.y)) < 70));
+      near = S.en.some((e) => ((!e.dead) && (Math.hypot((e.x - m.x), (e.y - m.y)) < (46 + e.r)))) || ((S.scene === "hub") && (Math.hypot((S.dummy.x - m.x), (S.dummy.y - m.y)) < 70));
       if (near || (m.t > 30)) {
         explode(g, {tx: m.x, ty: m.y, splash: m.splash, dmg: m.dmg});
         S.mines.splice(i, 1);
@@ -730,7 +709,7 @@
         }
       }
       S.en.forEach(each_e_2);
-      function keep_q_2(q) {
+      function keep_q(q) {
         let dx, dy, d;
         dx = w.x - q.x;
         dy = w.y - q.y;
@@ -744,7 +723,7 @@
         }
         return true;
       }
-      S.es = S.es.filter(keep_q_2);
+      S.es = S.es.filter(keep_q);
       if ((tickNow && (S.scene === "hub")) && (Math.hypot((S.dummy.x - w.x), (S.dummy.y - w.y)) < 100)) {
         hitDummy(g, w.dmg);
       }
@@ -769,10 +748,7 @@
     }
   }
   function nearBooth(S) {
-    function find_b(b) {
-      return Math.hypot((S.p.x - ((b.x + (b.w / 2)))), (S.p.y - ((b.y + b.h)))) < 120;
-    }
-    return BOOTHS.find(find_b) || null;
+    return BOOTHS.find((b) => (Math.hypot((S.p.x - ((b.x + (b.w / 2)))), (S.p.y - ((b.y + b.h)))) < 120)) || null;
   }
   function poolSpot(S) {
     return (((S.p.x > (POOL.x - 10)) && (S.p.x < ((POOL.x + POOL.w) + 10))) && (S.p.y > (POOL.y - 34))) && (S.p.y < ((POOL.y + POOL.h) + 10));
@@ -1196,10 +1172,7 @@
       q.y -= 30 * dt;
     }
     S.pops.forEach(each_q_3);
-    function keep_q_3(q) {
-      return q.life > 0;
-    }
-    S.pops = S.pops.filter(keep_q_3);
+    S.pops = S.pops.filter((q) => (q.life > 0));
     S.diveCd = Math.max(0, (((S.diveCd || 0)) - dt));
     S.buff.dmg = Math.max(0, (S.buff.dmg - dt));
     S.buff.speed = Math.max(0, (S.buff.speed - dt));
@@ -1239,13 +1212,7 @@
       p.face = (m.x >= p.x) ? 1 : (-1);
     }
     function blocked(x, y) {
-      function any_b(b) {
-        return (((x > (b.x - 14)) && (x < ((b.x + b.w) + 14))) && (y > (b.y - 14))) && (y < ((b.y + b.h) + 14));
-      }
-      function any_b_2(b) {
-        return (((x > (b.x - 14)) && (x < ((b.x + b.w) + 14))) && (y > (b.y - 14))) && (y < ((b.y + b.h) + 14));
-      }
-      return (((S.scene === "rest") && CABS.some(any_b)) || ((S.scene === "hub") && ((((((x > REST.x) && (x < (REST.x + REST.w))) && (y > REST.y)) && (y < ((REST.y + REST.h) - 20))) || false)))) || ((S.scene === "hub") && BOOTHS.some(any_b_2));
+      return (((S.scene === "rest") && CABS.some((b) => ((((x > (b.x - 14)) && (x < ((b.x + b.w) + 14))) && (y > (b.y - 14))) && (y < ((b.y + b.h) + 14))))) || ((S.scene === "hub") && ((((((x > REST.x) && (x < (REST.x + REST.w))) && (y > REST.y)) && (y < ((REST.y + REST.h) - 20))) || false)))) || ((S.scene === "hub") && BOOTHS.some((b) => ((((x > (b.x - 14)) && (x < ((b.x + b.w) + 14))) && (y > (b.y - 14))) && (y < ((b.y + b.h) + 14)))));
     }
     if (!blocked((p.x + ax), p.y)) {
       p.x = clamp((p.x + ax), 18, (W - 18));
@@ -1335,10 +1302,7 @@
       S.en.forEach(each_e_4);
     }
     ((S.pud || [])).forEach(each_q_4);
-    function keep_q_4(q) {
-      return q.t > 0;
-    }
-    S.pud = ((S.pud || [])).filter(keep_q_4);
+    S.pud = ((S.pud || [])).filter((q) => (q.t > 0));
     function each_e_5(e) {
       let sp0, f, dx, dy, d, ux, uy;
       if (e.dead) {
@@ -1430,10 +1394,7 @@
       e.sp = sp0;
     }
     S.en.forEach(each_e_5);
-    function keep_e(e) {
-      return !e.dead;
-    }
-    S.en = S.en.filter(keep_e);
+    S.en = S.en.filter((e) => (!e.dead));
     for (let i = S.es.length - 1; i >= 0; i -= 1) {
       const s = S.es[i];
       s.x += s.vx * dt;
@@ -2147,10 +2108,7 @@
     c.textAlign = "center";
     c.fillText("training floaty", d.x, (d.y + 50));
     drawGadgets(g);
-    function each_s(s) {
-      return drawShot(g, s);
-    }
-    S.ps.forEach(each_s);
+    S.ps.forEach((s) => drawShot(g, s));
     drawPlayer(g);
     hud(g);
     c.textAlign = "center";
@@ -2494,25 +2452,16 @@
       c.stroke();
     }
     S.ring.forEach(each_r);
-    function compare_a(a, b) {
-      return a.y - b.y;
-    }
-    function each_e_6(e) {
-      return drawEnemy(g, e);
-    }
-    S.en.slice().sort(compare_a).forEach(each_e_6);
-    function each_s_2(s) {
+    S.en.slice().sort((a, b) => (a.y - b.y)).forEach((e) => drawEnemy(g, e));
+    function each_s(s) {
       c.fillStyle = "#fb923c";
       c.beginPath();
       c.arc(s.x, s.y, 6, 0, 7);
       c.fill();
     }
-    S.es.forEach(each_s_2);
+    S.es.forEach(each_s);
     drawGadgets(g);
-    function each_s_3(s) {
-      return drawShot(g, s);
-    }
-    S.ps.forEach(each_s_3);
+    S.ps.forEach((s) => drawShot(g, s));
     drawPlayer(g);
     if (S.state === "clear") {
       function each_3([x, lab], i) {
@@ -2845,10 +2794,10 @@
       return;
     }
     function each_n(n, i) {
-      function btn_fn_6() {
+      function btn_fn_7() {
         S.tab = i;
       }
-      return btn(((px + 30) + (i * 170)), (py + 70), 160, 36, n, btn_fn_6, true, ((S.tab === i) ? "#0891b2" : "#94a3b8"));
+      return btn(((px + 30) + (i * 170)), (py + 70), 160, 36, n, btn_fn_7, true, ((S.tab === i) ? "#0891b2" : "#94a3b8"));
     }
     ["Melee weapons", "Water guns"].forEach(each_n);
     if (S.tab === 0) {
@@ -2889,24 +2838,24 @@
         c.font = "600 12px Inter, system-ui, sans-serif";
         c.fillText(((("dmg " + dmgTxt) + " · reach ") + (((k === "noodle") ? (64 + (((Math.max(1, lv) - 1)) * 10)) : (M.reach + (((Math.max(1, lv) - 1)) * 8))))), (((px + 130) + w2) + 14), (y + 24));
         if (!own) {
-          function btn_fn_7() {
+          function btn_fn_8() {
             sv.coins -= M.price;
             sv.melees[k] = 1;
             sv.melee = k;
             save(S);
             g.tone(880, 0.2, "sine", 0.07);
           }
-          btn(((px + pw) - 190), (y + 14), 150, 34, ("Buy  " + M.price), btn_fn_7, (sv.coins >= M.price));
+          btn(((px + pw) - 190), (y + 14), 150, 34, ("Buy  " + M.price), btn_fn_8, (sv.coins >= M.price));
         } else {
-          function btn_fn_8() {
+          function btn_fn_9() {
             sv.melee = k;
             save(S);
             g.tone(520, 0.06, "triangle", 0.05);
           }
-          btn(((px + pw) - 340), (y + 14), 100, 34, (eq ? "Equipped" : "Equip"), btn_fn_8, (!eq), "#0891b2");
+          btn(((px + pw) - 340), (y + 14), 100, 34, (eq ? "Equipped" : "Equip"), btn_fn_9, (!eq), "#0891b2");
           if (lv < meleeMax(k)) {
             cost = meleeUp(sv, k);
-            function btn_fn_9() {
+            function btn_fn_10() {
               sv.coins -= cost;
               if (k === "noodle") {
                 sv.noodle += 1;
@@ -2916,7 +2865,7 @@
               save(S);
               g.tone(760, 0.2, "sine", 0.07);
             }
-            btn(((px + pw) - 230), (y + 14), 190, 34, ("Upgrade  " + cost), btn_fn_9, (sv.coins >= cost));
+            btn(((px + pw) - 230), (y + 14), 190, 34, ("Upgrade  " + cost), btn_fn_10, (sv.coins >= cost));
           } else {
             c.fillStyle = "#f97316";
             c.font = g.font(700, 14);
@@ -2926,14 +2875,14 @@
         }
       }
       MELEE_ORDER.slice((S.mpage * per), ((S.mpage * per) + per)).forEach(each_k_2);
-      function btn_fn_10() {
+      function btn_fn_11() {
         S.mpage = Math.max(0, (S.mpage - 1));
       }
-      btn((px + 30), (py + 392), 110, 34, "< Back", btn_fn_10, (S.mpage > 0), "#0891b2");
-      function btn_fn_11() {
+      btn((px + 30), (py + 392), 110, 34, "< Back", btn_fn_11, (S.mpage > 0), "#0891b2");
+      function btn_fn_12() {
         S.mpage = Math.min((pages - 1), (S.mpage + 1));
       }
-      btn(((px + pw) - 140), (py + 392), 110, 34, "More >", btn_fn_11, (S.mpage < (pages - 1)), "#0891b2");
+      btn(((px + pw) - 140), (py + 392), 110, 34, "More >", btn_fn_12, (S.mpage < (pages - 1)), "#0891b2");
       c.textAlign = "center";
       c.fillStyle = "#64748b";
       c.font = "600 13px Inter, system-ui, sans-serif";
@@ -2971,19 +2920,16 @@
         c.font = "500 12.5px Inter, system-ui, sans-serif";
         c.fillText(G.desc, (px + 98), (y + 40));
         if (!own) {
-          function btn_fn_12() {
+          function btn_fn_13() {
             sv.coins -= GUNS[k].price;
             sv.guns[k] = 1;
             sv.gun = k;
             save(S);
             g.tone(880, 0.2, "sine", 0.07);
           }
-          btn(((px + pw) - 190), (y + 8), 150, 34, ("Buy  " + GUNS[k].price), btn_fn_12, (sv.coins >= GUNS[k].price));
+          btn(((px + pw) - 190), (y + 8), 150, 34, ("Buy  " + GUNS[k].price), btn_fn_13, (sv.coins >= GUNS[k].price));
         } else {
-          function btn_fn_13() {
-            return selectGun(g, k);
-          }
-          btn(((px + pw) - 340), (y + 8), 100, 34, ((sv.gun === k) ? "Equipped" : "Equip"), btn_fn_13, (sv.gun !== k), "#0891b2");
+          btn(((px + pw) - 340), (y + 8), 100, 34, ((sv.gun === k) ? "Equipped" : "Equip"), () => selectGun(g, k), (sv.gun !== k), "#0891b2");
           cost = upCost(k, G.lv);
           if (G.lv < 4) {
             function btn_fn_14() {
@@ -3017,11 +2963,11 @@
     }
   }
   function fight_2(onClose) {
-    function start_2(g) {
+    function start_3(g) {
       g.S = newState();
       g.score = 0;
     }
-    function key_2(g, k, down) {
+    function key_3(g, k, down) {
       let S, m, q, nb, own;
       S = g.S;
       if (!down) {
@@ -3085,16 +3031,13 @@
       } else if (k === "v") {
         cycleMelee(g);
       } else if (k === "q") {
-        function keep_q_5(q) {
-          return S.sv.guns[q];
-        }
-        own = ORDER.filter(keep_q_5);
+        own = ORDER.filter((q) => S.sv.guns[q]);
         selectGun(g, own[(((own.indexOf(S.sv.gun) + 1)) % own.length)]);
       } else if ((k >= "0") && (k <= "9")) {
         selectGun(g, ORDER[((k === "0") ? 9 : ((+k) - 1))]);
       }
     }
-    function down_2(g, p, e) {
+    function down_3(g, p, e) {
       let S, u;
       S = g.S;
       if (S.shop) {
@@ -3116,10 +3059,10 @@
         S.md = true;
       }
     }
-    function up_2(g) {
+    function up_3(g) {
       g.S.md = false;
     }
-    function draw_2(g) {
+    function draw_3(g) {
       let S;
       S = g.S;
       if (!S.sv) {
@@ -3137,7 +3080,7 @@
       } else {
         drawArena(g);
       }
-      function each_q_7(q) {
+      function each_q_8(q) {
         let c;
         c = g.c;
         c.globalAlpha = clamp((q.life * 2), 0, 1);
@@ -3150,12 +3093,12 @@
         c.fillText(q.t, q.x, q.y);
         c.globalAlpha = 1;
       }
-      S.pops.forEach(each_q_7);
+      S.pops.forEach(each_q_8);
       if (S.shop) {
         drawShop(g);
       }
     }
-    return window.GameKit.run({title: ["Pool", "fight"], sub: "Gear up in the plaza, then fight wave after wave of water-fight rivals!", bestKey: "vida_fight_best", unit: " waves", onClose: onClose, help: ["Walk with WASD or the arrows  ·  click to shoot  ·  Space or right click swings your melee weapon (V switches it)", "Visit the shops (E) for guns, snacks and gear  ·  dive for coins in the pool  ·  Q or 1-0 switch guns  ·  the gate on the right leads to the arena"], start: start_2, key: key_2, down: down_2, up: up_2, update: update, draw: draw_2});
+    return window.GameKit.run({title: ["Pool", "fight"], sub: "Gear up in the plaza, then fight wave after wave of water-fight rivals!", bestKey: "vida_fight_best", unit: " waves", onClose: onClose, help: ["Walk with WASD or the arrows  ·  click to shoot  ·  Space or right click swings your melee weapon (V switches it)", "Visit the shops (E) for guns, snacks and gear  ·  dive for coins in the pool  ·  Q or 1-0 switch guns  ·  the gate on the right leads to the arena"], start: start_3, key: key_3, down: down_3, up: up_3, update: update, draw: draw_3});
   }
   window.GameKit.fight = fight_2;
 })();

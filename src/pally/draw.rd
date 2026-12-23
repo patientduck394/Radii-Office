@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Draw (Unlicense / CC0): the drawing tools of the left toolbar: Hand, Rectangle, Ellipse, Line, Text and the Eyedropper.
 # Drag on the page to draw (Shift keeps a square or circle, Alt draws from the center). Snaps follow the Pen's snap settings (Alt switches them off).
 P = window.Palette

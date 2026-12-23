@@ -1,15 +1,12 @@
-# radix: js
 # Coda's extra shelf of patterns (Unlicense / CC0). It adds to the shelf that flowbin/libskills.js starts with. Each pattern: id, kw (what people call it),
 # title, note and code in any of js, py, html, css, sql, sh. Every JavaScript example runs in Coda's own sandbox, and the test page runs them all.
-def fn_root_3oso(root):
+def fn_root_vwdg(root):
     use strict
     S = root.LibSkills
     if not S or not S.addPattern:
         return
     block:
-        def find_x(x):
-            return x.id == "sqlselect"
-        q = S.shelf.find(find_x)
+        q = S.shelf.find(lambda x: x.id == "sqlselect")
         if q and q.js:
             q.sql = q.js.replace(regex(r"^-- \(SQL\)\n", ""), "")
             del q.js
@@ -71,4 +68,4 @@ def fn_root_3oso(root):
     P("regexrecipes", ["regex", "regular expression", "regex recipes", "extract numbers", "match pattern"], "Regex recipes", "The patterns people look up most!", {"js": "const text = \"Call 555-1234 or email sam@example.com on 2026-12-13\";\nconsole.log(text.match(/\\d+/g));                              // all numbers\nconsole.log(text.match(/[\\w.+-]+@[\\w-]+\\.[\\w.]+/)[0]);       // an email\nconsole.log(text.match(/(\\d{4})-(\\d{2})-(\\d{2})/).slice(1)); // date parts\nconsole.log(\"a  b   c\".split(/\\s+/), \"x\".padStart(3, \"0\"));\nconsole.log([...\"a1b22c333\".matchAll(/\\d+/g)].map((m) => m[0]));", "py": "import re\ntext = \"Call 555-1234 or email sam@example.com on 2026-12-13\"\nprint(re.findall(r\"\\d+\", text))\nprint(re.search(r\"[\\w.+-]+@[\\w-]+\\.[\\w.]+\", text).group())\nprint(re.search(r\"(\\d{4})-(\\d{2})-(\\d{2})\", text).groups())"})
     P("websocket", ["websocket", "realtime", "live connection", "socket client"], "A WebSocket client that reconnects", "It waits a moment and reconnects when the connection drops!", {"js": "function connect(url, onMessage) {\n  let ws, tries = 0, closed = false;\n  const open = () => {\n    ws = new WebSocket(url);\n    ws.onopen = () => { tries = 0; };\n    ws.onmessage = (e) => onMessage(JSON.parse(e.data));\n    ws.onclose = () => { if (!closed) setTimeout(open, Math.min(10000, 500 * 2 ** tries++)); };\n  };\n  open();\n  return { send: (d) => ws.readyState === 1 && ws.send(JSON.stringify(d)), close: () => { closed = true; ws.close(); } };\n}"})
     P("nodeserver", ["http server", "node server", "web server", "api server", "rest api"], "A tiny Node.js web server", "No packages needed, just the built-in `http` module!", {"js": "import { createServer } from \"node:http\";\n\ncreateServer((req, res) => {\n  const url = new URL(req.url, \"http://localhost\");\n  if (url.pathname === \"/api/hello\") {\n    res.writeHead(200, { \"content-type\": \"application/json\" });\n    return res.end(JSON.stringify({ hello: url.searchParams.get(\"name\") || \"world\" }));\n  }\n  res.writeHead(404).end(\"Not found\");\n}).listen(3000, () => console.log(\"http://localhost:3000\"));", "py": "from http.server import BaseHTTPRequestHandler, HTTPServer\nimport json\n\nclass H(BaseHTTPRequestHandler):\n    def do_GET(self):\n        self.send_response(200)\n        self.send_header(\"content-type\", \"application/json\")\n        self.end_headers()\n        self.wfile.write(json.dumps({\"hello\": \"world\"}).encode())\n\nHTTPServer((\"\", 3000), H).serve_forever()"})
-fn_root_3oso(window if typeof(window) != "undefined" else globalThis)
+fn_root_vwdg(window if typeof(window) != "undefined" else globalThis)

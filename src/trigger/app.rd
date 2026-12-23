@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Radii Trigger! Type rules like  #!trigger-[sync]-Mainkey->Inkpath!#  and glowing pods react.
 # Events come from two places: documents changing in this browser (other Radii tabs write to the same storage),
 # and a watched folder of .radii files (the files each app keeps up to date from Share > Keep a file on this computer).
@@ -42,18 +42,14 @@ def parse(text):
         if not em and not regex(r"^(change|save|sync|start)$", "").test(ev):
             out.push({"line": i + 1, "bad": "Unknown event " + ev, "raw": t})
             return
-        def map_a(a):
-            return a.trim()
-        acts = m[3].split(",").map(map_a).filter(Boolean)
+        acts = m[3].split(",").map(lambda a: a.trim()).filter(Boolean)
         out.push({"line": i + 1, "raw": t, "event": "every" if em else ev, "every": Number(em[1]) * (60 if em[2] == "m" else 1) if em else 0, "src": m[2], "acts": acts, "id": "r" + i})
     String(text).split("\n").forEach(each_line)
     return out
 def norm(s):
     return String(s or "").toLowerCase().replace(regex(r"[^a-z0-9]", "g"), "")
 def podColor(r):
-    def find_x(x):
-        return regex(r"^pod:", "i").test(x)
-    a = (r.acts or []).find(find_x)
+    a = (r.acts or []).find(lambda x: regex(r"^pod:", "i").test(x))
     n = a and a.slice(4).trim().toLowerCase()
     return COLORS[n] or (a.slice(4) if a and regex(r"^#[0-9a-f]{6}$", "i").test(a.slice(4)) else "") or COLORS.cyan
 def draw():
@@ -73,9 +69,7 @@ def draw():
             d.children[2].textContent = r.acts.join(", ")
         pods.appendChild(d)
     rules.forEach(each_r)
-    def keep_r(r):
-        return not r.bad
-    $("tg-count").textContent = rules.filter(keep_r).length + " rules"
+    $("tg-count").textContent = rules.filter(lambda r: not r.bad).length + " rules"
 def flash(r):
     d = document.querySelector(".tg-pod[data-id=\"" + r.id + "\"]")
     if not d:
@@ -119,9 +113,7 @@ async def act(r, a, info):
         return
     if lower.indexOf("pod:") == 0:
         return
-    def find_x_2(x):
-        return norm(x) == norm(arg if lower.indexOf("open:") == 0 else a)
-    appName = APPS.find(find_x_2)
+    appName = APPS.find(lambda x: norm(x) == norm(arg if lower.indexOf("open:") == 0 else a))
     if appName:
         log("Opening " + appName + " (from " + label + ")")
         if opened.has(appName) and lower.indexOf("open:") != 0:
@@ -172,9 +164,7 @@ def on_storage(e):
     if not e.key:
         return
     k = e.key.replace(regex(r"@.*$", ""), "")
-    def find_p(p):
-        return p[0].test(k)
-    hit = KEYAPP.find(find_p)
+    hit = KEYAPP.find(lambda p: p[0].test(k))
     if not hit or regex(r"collab_backup|_ts$|_path$", "").test(k):
         return
     app = hit[1]
@@ -187,52 +177,34 @@ window.addEventListener("storage", on_storage)
 def idb():
     def fn_res(res, rej):
         r = indexedDB.open("radii-disk", 1)
-        def onupgradeneeded_2():
-            return r.result.createObjectStore("h")
-        r.onupgradeneeded = onupgradeneeded_2
-        def onsuccess_2():
-            return res(r.result)
-        r.onsuccess = onsuccess_2
-        def onerror_2():
-            return rej(r.error)
-        r.onerror = onerror_2
+        r.onupgradeneeded = lambda: r.result.createObjectStore("h")
+        r.onsuccess = lambda: res(r.result)
+        r.onerror = lambda: rej(r.error)
     return Promise(fn_res)
 def idbGet(k):
     def then_d(d):
-        def fn_res_2(res):
+        def fn_res_3(res):
             q = d.transaction("h").objectStore("h").get(k)
-            def onsuccess_3():
-                return res(q.result or None)
-            q.onsuccess = onsuccess_3
-            def onerror_3():
-                return res(None)
-            q.onerror = onerror_3
-        return Promise(fn_res_2)
-    def on_error():
-        return None
-    return idb().then(then_d).catch(on_error)
+            q.onsuccess = lambda: res(q.result or None)
+            q.onerror = lambda: res(None)
+        return Promise(fn_res_3)
+    return idb().then(then_d).catch(lambda: None)
 def idbSet(k, v):
     def then_d_2(d):
-        def fn_res_3(res):
+        def fn_res_5(res):
             t = d.transaction("h", "readwrite")
             t.objectStore("h").put(v, k)
-            def oncomplete_2():
-                return res()
-            t.oncomplete = oncomplete_2
-            def onerror_4():
-                return res()
-            t.onerror = onerror_4
-        return Promise(fn_res_3)
-    def on_error_2():
+            t.oncomplete = lambda: res()
+            t.onerror = lambda: res()
+        return Promise(fn_res_5)
+    def on_error():
         pass
-    return idb().then(then_d_2).catch(on_error_2)
+    return idb().then(then_d_2).catch(on_error)
 def inv(c, a):
     return TI.invoke(c, a or {})
 async def listFolder():
     if TI:
-        def keep_f(f):
-            return regex(r"\.radii$", "i").test(f.name)
-        return (await inv("radii_list", {"path": folder})).filter(keep_f)
+        return (await inv("radii_list", {"path": folder})).filter(lambda f: regex(r"\.radii$", "i").test(f.name))
     out = []
     js(r"""for await (const [name, h] of folder.entries()) if (h.kind === 'file' && /\.radii$/i.test(name)) out.push({ name: name, mtime: (await h.getFile()).lastModified, h: h });""")
     return out
@@ -274,9 +246,7 @@ async def scan(first):
                 app = o.app
         except Exception as e:
             continue
-        def find_x_3(x):
-            return norm(x) == norm(app)
-        app = APPS.find(find_x_3) or app
+        app = APPS.find(lambda x: norm(x) == norm(app)) or app
         emit("sync", app, {"file": f.name, "text": text})
 def setFolderLabel():
     $("tg-folder").textContent = ("Reconnect " + folderName if needPerm else "Watching " + folderName) if folder else "Watch a folder…"
@@ -346,18 +316,14 @@ def arm():
             if not running:
                 return
             flash(r)
-            def each_a_2(a):
-                return act(r, a, {"event": "every " + r.every + "s", "app": r.src})
-            r.acts.forEach(each_a_2)
+            r.acts.forEach(lambda a: act(r, a, {"event": "every " + r.every + "s", "app": r.src}))
         timers.push(setInterval(every_2, Math.max(1, r.every) * 1000))
     rules.forEach(each_r_3)
 def fireStart():
     def each_r_4(r):
         if not r.bad and r.event == "start":
             flash(r)
-            def each_a_3(a):
-                return act(r, a, {"event": "start", "app": r.src})
-            r.acts.forEach(each_a_3)
+            r.acts.forEach(lambda a: act(r, a, {"event": "start", "app": r.src}))
     rules.forEach(each_r_4)
 def load():
     rules = parse($("tg-rules").value)

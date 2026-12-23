@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Pen (Unlicense / CC0): draw your own shapes with points and curves, with snapping.
 # Click for a corner point, click and drag for a smooth curve, click the first point to close the shape, Enter or double-click to leave it open.
 # Snaps (hold Alt to switch them off for a moment): other things' corners, edges and centers, the page edges and center, the grid, your own points,

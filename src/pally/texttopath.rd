@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Text to Path: turns text into ONE path whose parts are the letters (an "ultrapath": a combined path with many outlines, holes included).
 # The text is drawn exactly like Pally draws it (any font, size, weight, spacing, wrapping and underline), every letter's outline is traced from that picture
 # and fitted with smooth curves, and all the outlines become the parts of a single shape you can fill, stroke, resize and edit. The tracing code is Inkpath's
@@ -67,11 +67,7 @@ def traceLoops(a, W, H):
                 ["tl", "tr", "br", "bl"].forEach(each_c)
                 continue
             # one or three corners differ: cut off the odd corner
-            def find_c(c):
-                return C[c][2]
-            def find_c_2(c):
-                return not C[c][2]
-            odd = ["tl", "tr", "br", "bl"].find(find_c) if n == 1 else ["tl", "tr", "br", "bl"].find(find_c_2)
+            odd = ["tl", "tr", "br", "bl"].find(lambda c: C[c][2]) if n == 1 else ["tl", "tr", "br", "bl"].find(lambda c: not C[c][2])
             const around = {"tl": ["T", "L"], "tr": ["T", "R"], "br": ["R", "B"], "bl": ["B", "L"]}[odd]
             if n == 1 or n == 3:
                 add(around[0], around[1], C[odd][0], C[odd][1], C[odd][2])
@@ -93,9 +89,7 @@ def traceLoops(a, W, H):
             pts.push(pointOf(k))
             k = next.get(k)
         if pts.length > 8:
-            def map_p(p):
-                return {"x": p[0], "y": p[1]}
-            loops.push(pts.map(map_p))
+            loops.push(pts.map(lambda p: {"x": p[0], "y": p[1]}))
     return loops
 # ---------- 3. simplify and fit smooth curves (Schneider's algorithm) ----------
 def sub(a, b):
@@ -150,16 +144,12 @@ def rdp(pts, eps, closed):
         run(0, far)
         tail = pts.slice(far).concat([pts[0]])
         kept2 = rdpOpen(tail, eps)
-        def keep_2(_, m):
-            return keep[m]
-        first = pts.filter(keep_2)
+        first = pts.filter(lambda _, m: keep[m])
         return first.concat(kept2.slice(1, -1))
     keep[0] = 1
     keep[pts.length - 1] = 1
     run(0, pts.length - 1)
-    def keep_3(_, m):
-        return keep[m]
-    return pts.filter(keep_3)
+    return pts.filter(lambda _, m: keep[m])
 def rdpOpen(pts, eps):
     return rdp(pts, eps, False)
 def bezAt(b, t):
@@ -176,9 +166,7 @@ def chordParams(pts):
     for i in range(1, pts.length):
         u.push(u[i - 1] + len(sub(pts[i], pts[i - 1])))
     total = u[u.length - 1] or 1
-    def map_v(v):
-        return v / total
-    return u.map(map_v)
+    return u.map(lambda v: v / total)
 def generateBezier(pts, u, t1, t2):
     p0 = pts[0]
     p3 = pts[pts.length - 1]
@@ -298,11 +286,7 @@ def fitLoop(loop, eps, err):
             continue
         if dot(unit(v1), unit(v2)) < CORNER:
             corner[i] = True
-    def map_c(c, i):
-        return i if c else -1
-    def keep_i(i):
-        return i >= 0
-    cornerIdx = corner.map(map_c).filter(keep_i)
+    cornerIdx = corner.map(lambda c, i: i if c else -1).filter(lambda i: i >= 0)
     segs = []
     def closedPts(from_, to):
         # points from index "from" around to index "to" (inclusive), wrapping
@@ -433,11 +417,11 @@ async def ultrapathOf(e):
     parts.forEach(each_p)
     w = Math.max(1, box.x2 - box.x1)
     h = Math.max(1, box.y2 - box.y1)
-    def map_p_2(p):
+    def map_p(p):
         def map_n_3(n):
             return [(n.x - box.x1) / w, (n.y - box.y1) / h, (n.ox - n.x) / w, (n.oy - n.y) / h, (n.x - n.ix) / w, (n.y - n.iy) / h]
         return p.map(map_n_3)
-    subs = parts.map(map_p_2)
+    subs = parts.map(map_p)
     ne = JSON.parse(JSON.stringify(e))
     def each_k(k):
         del ne[k]

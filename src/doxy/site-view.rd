@@ -1,8 +1,7 @@
-# radix: js
 # Doxy site view (Unlicense / CC0): the document is the site preview.
 # The page you are editing sits inside the real site layout (header with search, sidebar of pages, on-page table of contents).
 # One page is shown at a time (a ::pagebreak ends a page) and Page Source shows the Keydown text of just that page.
-def fn_root_ey90(root):
+def fn_root_6iww(root):
     use strict
     D = root.DoxySite
     ed = document.getElementById("wysiwyg-canvas")
@@ -13,9 +12,7 @@ def fn_root_ey90(root):
     def slugify(s):
         return String(s or "").toLowerCase().normalize("NFKD").replace(regex(r"[^a-z0-9]+", "g"), "-").replace(regex(r"^-+|-+$", "g"), "").slice(0, 60) or "page"
     def esc(s):
-        def replace_c(c):
-            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-        return String("" if s == None else s).replace(regex(r'[&<>"]', "g"), replace_c)
+        return String("" if s == None else s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
     def toast(t):
         try:
             root.OfficeShell.toast(t)
@@ -46,9 +43,7 @@ def fn_root_ey90(root):
         used = Set()
         cfg = D.config()
         def each_g(g, i):
-            def find_e(e):
-                return e.matches and e.matches(HEAD)
-            h = g.els.find(find_e) or None
+            h = g.els.find(lambda e: e.matches and e.matches(HEAD)) or None
             g.head = h
             t = h.textContent.replace(regex(r"\s+", "g"), " ").trim() if h else ""
             g.title = t or "Page " + (i + 1)
@@ -59,23 +54,17 @@ def fn_root_ey90(root):
             g.slug = slug
             g.section = cfg.nav[slug] or ""
             g.hidden = not not cfg.hidden[slug]
-            def any_e(e):
-                return (e.textContent or "").trim() or e.querySelector and e.querySelector("img,svg,canvas,table")
-            g.empty = not g.els.some(any_e)
+            g.empty = not g.els.some(lambda e: (e.textContent or "").trim() or e.querySelector and e.querySelector("img,svg,canvas,table"))
         gs.forEach(each_g)
         return gs
     def mark():
         def each_g_2(g, i):
-            def each_e(e):
-                return e.classList.toggle("dx-hide", i != cur)
-            g.els.forEach(each_e)
+            g.els.forEach(lambda e: e.classList.toggle("dx-hide", i != cur))
             if g.brk:
                 g.brk.classList.add("dx-hide")
         groups.forEach(each_g_2)
     def unmark():
-        def each_e_2(e):
-            return e.classList.remove("dx-hide")
-        ed.querySelectorAll(".dx-hide").forEach(each_e_2)
+        ed.querySelectorAll(".dx-hide").forEach(lambda e: e.classList.remove("dx-hide"))
     # ---------- the chrome around the page ----------
     def build():
         if ui:
@@ -90,23 +79,17 @@ def fn_root_ey90(root):
                 e.innerHTML = html
             return e
         ui = {"top": mk("header", "dx-top", "", "<a class=\"dx-brand\" id=\"dx-brand\" href=\"#\"></a><div class=\"dx-grow\"></div><div class=\"dx-search\"><input id=\"dx-q\" type=\"search\" placeholder=\"Search the site\" aria-label=\"Search the site\" autocomplete=\"off\"><div id=\"dx-res\" class=\"dx-res\"></div></div><button class=\"dx-btn\" id=\"dx-srcbtn\" type=\"button\" title=\"The Keydown text of just this page\">Page source</button><button class=\"dx-btn\" id=\"dx-theme\" type=\"button\" title=\"Preview the dark theme\">Dark</button><button class=\"dx-btn\" id=\"dx-set\" type=\"button\" title=\"Name, logo and colors\">Settings</button>"), "nav": mk("nav", "dx-nav", "", ""), "toc": mk("aside", "dx-toc", "", ""), "src": mk("section", "dx-src", "", "<div class=\"dx-srchead\"><b id=\"dx-srct\"></b><small>Keydown text of this page only</small></div><textarea id=\"dx-srcta\" spellcheck=\"false\" aria-label=\"Page source\"></textarea>")}
-        def each_e_3(e):
-            return body.appendChild(e)
-        [ui.top, ui.nav, ui.toc, ui.src].forEach(each_e_3)
+        [ui.top, ui.nav, ui.toc, ui.src].forEach(lambda e: body.appendChild(e))
+        ui.top.querySelector("#dx-srcbtn").addEventListener("click", lambda: toggleSource())
         def on_click():
-            return toggleSource()
-        ui.top.querySelector("#dx-srcbtn").addEventListener("click", on_click)
-        def on_click_2():
             dark = not isDark()
             paint()
-        ui.top.querySelector("#dx-theme").addEventListener("click", on_click_2)
-        def on_click_3():
-            return D.openSettings()
-        ui.top.querySelector("#dx-set").addEventListener("click", on_click_3)
-        def on_click_4(e):
+        ui.top.querySelector("#dx-theme").addEventListener("click", on_click)
+        ui.top.querySelector("#dx-set").addEventListener("click", lambda: D.openSettings())
+        def on_click_2(e):
             e.preventDefault()
             go(0)
-        ui.top.querySelector("#dx-brand").addEventListener("click", on_click_4)
+        ui.top.querySelector("#dx-brand").addEventListener("click", on_click_2)
         q = ui.top.querySelector("#dx-q")
         res = ui.top.querySelector("#dx-res")
         def on_input():
@@ -116,22 +99,16 @@ def fn_root_ey90(root):
                 return
             hits = []
             def each_g_3(g, i):
-                def map_e(e):
-                    return e.textContent
-                text = g.els.map(map_e).join(" ").replace(regex(r"\s+", "g"), " ")
+                text = g.els.map(lambda e: e.textContent).join(" ").replace(regex(r"\s+", "g"), " ")
                 low = (g.title + " " + text).toLowerCase()
-                def all_w(w):
-                    return low.includes(w)
-                if words.every(all_w):
+                if words.every(lambda w: low.includes(w)):
                     at = Math.max(0, low.indexOf(words[0]) - g.title.length - 1)
                     hits.push([i, text.slice(at, at + 90)])
             groups.forEach(each_g_3)
-            def map_h(h):
-                return "<a href=\"#\" data-i=\"" + h[0] + "\"><b>" + esc(groups[h[0]].title) + "</b><small>" + esc(h[1]) + "</small></a>"
-            res.innerHTML = hits.slice(0, 8).map(map_h).join("") if hits.length else "<p>Nothing found</p>"
+            res.innerHTML = hits.slice(0, 8).map(lambda h: "<a href=\"#\" data-i=\"" + h[0] + "\"><b>" + esc(groups[h[0]].title) + "</b><small>" + esc(h[1]) + "</small></a>").join("") if hits.length else "<p>Nothing found</p>"
             res.classList.add("on")
         q.addEventListener("input", on_input)
-        def on_click_5(e):
+        def on_click_3(e):
             a = e.target.closest("a[data-i]")
             if not a:
                 return
@@ -139,12 +116,12 @@ def fn_root_ey90(root):
             res.classList.remove("on")
             q.value = ""
             go(+a.dataset.i)
-        res.addEventListener("click", on_click_5)
+        res.addEventListener("click", on_click_3)
         def on_pointerdown(e):
             if not e.target.closest(".dx-search"):
                 res.classList.remove("on")
         document.addEventListener("pointerdown", on_pointerdown)
-        def on_click_6(e):
+        def on_click_4(e):
             a = e.target.closest("[data-i]")
             del_ = e.target.closest("[data-del]")
             add = e.target.closest("[data-add]")
@@ -165,8 +142,8 @@ def fn_root_ey90(root):
             if a:
                 e.preventDefault()
                 go(+a.dataset.i)
-        ui.nav.addEventListener("click", on_click_6)
-        def on_click_7(e):
+        ui.nav.addEventListener("click", on_click_4)
+        def on_click_5(e):
             a = e.target.closest("a[data-k]")
             if not a:
                 return
@@ -175,7 +152,7 @@ def fn_root_ey90(root):
             h = g and g.tocs and g.tocs[+a.dataset.k]
             if h:
                 h.scrollIntoView({"block": "start", "behavior": "smooth"})
-        ui.toc.addEventListener("click", on_click_7)
+        ui.toc.addEventListener("click", on_click_5)
         ta = ui.src.querySelector("#dx-srcta")
         def on_input_2():
             clearTimeout(srcTimer)
@@ -202,11 +179,7 @@ def fn_root_ey90(root):
         darkCss = ""
         try:
             t = await (await fetch("doxy-dark.css")).text()
-            def replace_all(all, sel):
-                def map_s(s):
-                    return "body.dx-dark " + s.trim()
-                return sel.split(",").map(map_s).join(", ") + "{"
-            css = t.replace(regex(r"\/\*[\s\S]*?\*\/", "g"), "").replace(regex(r"([^{}]+)\{", "g"), replace_all)
+            css = t.replace(regex(r"\/\*[\s\S]*?\*\/", "g"), "").replace(regex(r"([^{}]+)\{", "g"), lambda all, sel: sel.split(",").map(lambda s: "body.dx-dark " + s.trim()).join(", ") + "{")
             st = document.createElement("style")
             st.id = "dx-darkcss"
             st.textContent = css
@@ -246,12 +219,8 @@ def fn_root_ey90(root):
         if not g:
             ui.toc.innerHTML = ""
             return
-        def keep_e(e):
-            return e.matches and e.matches("h2,h3,.header-2,.header-3") and e != g.head
-        g.tocs = g.els.filter(keep_e)
-        def map_h_2(h, k):
-            return "<a href=\"#\" data-k=\"" + k + "\" class=\"l" + (3 if regex(r"3", "").test(h.tagName + h.className) else 2) + "\">" + esc(h.textContent.trim()) + "</a>"
-        ui.toc.innerHTML = "<h4>On this page</h4>" + g.tocs.map(map_h_2).join("") if g.tocs.length else ""
+        g.tocs = g.els.filter(lambda e: e.matches and e.matches("h2,h3,.header-2,.header-3") and e != g.head)
+        ui.toc.innerHTML = "<h4>On this page</h4>" + g.tocs.map(lambda h, k: "<a href=\"#\" data-k=\"" + k + "\" class=\"l" + (3 if regex(r"3", "").test(h.tagName + h.className) else 2) + "\">" + esc(h.textContent.trim()) + "</a>").join("") if g.tocs.length else ""
     def refresh():
         if not on or building:
             return
@@ -323,9 +292,7 @@ def fn_root_ey90(root):
             applySourceNow()
         nodes = await htmlNodes("::pagebreak\n# New page\n\nWrite this page here!")
         building = True
-        def each_n(n):
-            return ed.appendChild(n)
-        nodes.forEach(each_n)
+        nodes.forEach(lambda n: ed.appendChild(n))
         building = False
         touch()
         groups = scan()
@@ -354,9 +321,7 @@ def fn_root_ey90(root):
             return
         def doIt():
             building = True
-            def each_e_4(e):
-                return e.remove()
-            g.els.forEach(each_e_4)
+            g.els.forEach(lambda e: e.remove())
             if g.brk:
                 g.brk.remove()
             elif groups[i - 1] and groups[i - 1].brk:
@@ -399,23 +364,17 @@ def fn_root_ey90(root):
         frag = []
         lastIsB = b == groups.length - 1
         def mkBrk():
-            def map_g(g):
-                return g.brk
-            n = A.brk or B.brk or groups.map(map_g).find(Boolean)
+            n = A.brk or B.brk or groups.map(lambda g: g.brk).find(Boolean)
             return n.cloneNode(True) if n else None
         first = A.els[0] or A.brk
         anchor = first.previousSibling if first else None
         parent = ed
-        def each_n_2(n):
-            return n.remove()
-        [*A.els, *([A.brk] if A.brk else []), *B.els, *([B.brk] if B.brk else [])].forEach(each_n_2)
+        [*A.els, *([A.brk] if A.brk else []), *B.els, *([B.brk] if B.brk else [])].forEach(lambda n: n.remove())
         brkAB = A.brk or mkBrk()
         brkBA = B.brk or (None if lastIsB else mkBrk())
         seq = [*B.els, *([brkAB] if brkAB else []), *A.els, *([brkBA] if brkBA else [])]
         ref = anchor.nextSibling if anchor else parent.firstChild
-        def each_n_3(n):
-            return parent.insertBefore(n, ref)
-        seq.forEach(each_n_3)
+        seq.forEach(lambda n: parent.insertBefore(n, ref))
         building = False
         touch()
         cur = j
@@ -486,9 +445,7 @@ def fn_root_ey90(root):
             srcOn = True
             fillSource()
             body.classList.add("dx-src-on")
-            def later_2():
-                return ui.src.querySelector("#dx-srcta").focus()
-            setTimeout(later_2, 30)
+            setTimeout(lambda: ui.src.querySelector("#dx-srcta").focus(), 30)
         else:
             applySourceNow()
             srcOn = False
@@ -531,16 +488,12 @@ def fn_root_ey90(root):
         except Exception as e:
             # ok
             pass
-    def view_on():
-        return on
-    D.viewOn = view_on
+    D.viewOn = lambda: on
     def toggle_view(force):
         want = not on if force == None else not not force
         enable() if want else disable()
     D.toggleView = toggle_view
-    def toggle_page_source():
-        return toggleSource()
-    D.togglePageSource = toggle_page_source
+    D.togglePageSource = lambda: toggleSource()
     def refresh_view():
         paint()
         refresh()
@@ -548,9 +501,7 @@ def fn_root_ey90(root):
     save0 = D.saveConfig
     def save_config(c):
         save0(c)
-        def later_3():
-            return D.refreshView()
-        setTimeout(later_3, 0)
+        setTimeout(lambda: D.refreshView(), 0)
     D.saveConfig = save_config
     # keep it in step with the document
     def fn_2():
@@ -572,9 +523,7 @@ def fn_root_ey90(root):
             n = n.parentNode
         if not n:
             return
-        def find_index_g(g):
-            return g.els.includes(n)
-        i = groups.findIndex(find_index_g)
+        i = groups.findIndex(lambda g: g.els.includes(n))
         if i >= 0 and i != cur:
             cur = i
             mark()
@@ -615,9 +564,7 @@ def fn_root_ey90(root):
         nodes = await htmlNodes(STARTER)
         building = True
         ed.innerHTML = ""
-        def each_n_4(n):
-            return ed.appendChild(n)
-        nodes.forEach(each_n_4)
+        nodes.forEach(lambda n: ed.appendChild(n))
         building = False
         touch()
         try:
@@ -626,7 +573,7 @@ def fn_root_ey90(root):
             # ok
             pass
     # after opening a document that has no page break the whole text is one page
-    async def later_4():
+    async def later_2():
         await maybeStarter()
         want = True
         try:
@@ -636,9 +583,9 @@ def fn_root_ey90(root):
             pass
         if want:
             enable()
-    setTimeout(later_4, 900)
+    setTimeout(later_2, 900)
     def on_resize():
         if on and innerWidth < 900:
             disable()
     addEventListener("resize", on_resize)
-fn_root_ey90(window if typeof(window) != "undefined" else globalThis)
+fn_root_6iww(window if typeof(window) != "undefined" else globalThis)

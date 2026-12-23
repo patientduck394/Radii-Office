@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Photo engine (Unlicense / CC0): non-destructive photo adjustments for ANY element (pictures, shapes, paths, chips). The element is drawn to a canvas first
 # (vectors included), then this engine changes its pixels: exposure, contrast, highlights, shadows, whites, blacks, levels, curves, white balance, vibrance, saturation,
 # hue, fade, clarity, sharpen, noise reduction, vignette and grain. Settings live in e.photo and are applied wherever the element is drawn (screen, PNG, PDF, bots).

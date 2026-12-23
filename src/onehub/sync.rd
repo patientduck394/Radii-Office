@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Onehub sync: talks to the bridge page on radii-office.com (a hidden frame) to import every save of every Radii app, keep the copy up to date the moment an app saves,
 # and write changes back (so renaming a document in Onehub changes it in the app too). It also makes backups and can bring saves back into a new browser.
 OH = window.OH
@@ -53,9 +53,7 @@ def onStorage(key, value):
         if OH.mirror[key] != None and not S.missing.includes(key):
             S.missing.push(key)
     else:
-        def keep_k(k):
-            return k != key
-        S.missing = S.missing.filter(keep_k)
+        S.missing = S.missing.filter(lambda k: k != key)
         if OH.mirror[key] != value:
             OH.mirrorSet(key, value)
     OH.state.lastSync = Date.now()
@@ -76,9 +74,7 @@ async def importAll(quiet):
                     added += 1
                 OH.mirrorSet(k, keys[k])
                 changed += 1
-        def keep_k_2(k):
-            return not k in keys
-        S.missing = Object.keys(OH.mirror).filter(keep_k_2)
+        S.missing = Object.keys(OH.mirror).filter(lambda k: not k in keys)
         S.siteCount = Object.keys(keys).length
         OH.state.lastSync = Date.now()
         OH.save()
@@ -92,9 +88,7 @@ async def importAll(quiet):
     except Exception as e:
         setStatus("error", e.message)
     S.busy = False
-def import_all():
-    return importAll(False)
-S.importAll = import_all
+S.importAll = lambda: importAll(False)
 async def push_2(k, v):
     await call("set", {"key": k, "value": v})
     OH.mirrorSet(k, v)
@@ -119,9 +113,7 @@ async def restore_2(keys):
     OH.emit("saves", {})
     return n
 S.restore = restore_2
-def backup_data():
-    return {"format": "onehub-backup", "version": 1, "at": Date.now(), "saves": OH.mirror, "onehub": {"notes": OH.state.notes, "web": OH.state.web, "installed": OH.state.installed, "theme": OH.state.theme, "alarms": OH.state.alarms}}
-S.backupData = backup_data
+S.backupData = lambda: {"format": "onehub-backup", "version": 1, "at": Date.now(), "saves": OH.mirror, "onehub": {"notes": OH.state.notes, "web": OH.state.web, "installed": OH.state.installed, "theme": OH.state.theme, "alarms": OH.state.alarms}}
 async def import_backup(data, pushToApps):
     if not data or data.format != "onehub-backup":
         raise Error("That is not a Onehub backup file")
@@ -158,17 +150,13 @@ def connect_2():
     S.frame = f
     tries = 0
     def hello():
-        def then_2():
-            return importAll(True)
         def on_error(e):
             if (++tries) < 4:
                 setTimeout(hello, 1500)
             else:
                 setStatus("error", e.message)
-        return call("hello").then(then_2).catch(on_error)
-    def on_load():
-        return setTimeout(hello, 100)
-    f.addEventListener("load", on_load)
+        return call("hello").then(lambda: importAll(True)).catch(on_error)
+    f.addEventListener("load", lambda: setTimeout(hello, 100))
     document.body.appendChild(f)
     def every_2():
         if S.status == "ok" and not document.hidden:

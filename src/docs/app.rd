@@ -1,11 +1,9 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Radii Office documentation app: reads docs/nav.json, loads each page (Keydown text), and draws it with Dark Keydown (kd-dark.js)!
 def $(s, r=document):
     return r.querySelector(s)
 def esc(s):
-    def replace_c(c):
-        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-    return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
+    return String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
 V = window.DOCS_V or "1"
 def get_2(k):
     try:
@@ -27,12 +25,8 @@ def setTheme(t):
         m.content = "#f1fafc" if t == "light" else "#04282f"
 setTheme("light" if store.get("docs-theme") == "light" else "dark")
 # dark unless you chose light
-def on_click():
-    return setTheme("dark" if document.documentElement.getAttribute("data-theme") == "light" else "light")
-$("#theme-btn").addEventListener("click", on_click)
-def on_click_2():
-    return document.body.classList.toggle("menu")
-$("#menu-btn").addEventListener("click", on_click_2)
+$("#theme-btn").addEventListener("click", lambda: setTheme("dark" if document.documentElement.getAttribute("data-theme") == "light" else "light"))
+$("#menu-btn").addEventListener("click", lambda: document.body.classList.toggle("menu"))
 nav = []
 flat = []
 cur = None
@@ -54,15 +48,9 @@ async def getText(u):
     return r.text()
 # ---------- sidebar ----------
 def drawSide():
-    def map_g(g):
-        def map_p(p):
-            return "<a href=\"#/" + p.id + "\" data-id=\"" + p.id + "\">" + esc(p.title) + "</a>"
-        return "<h4>" + esc(g.group) + "</h4>" + g.pages.map(map_p).join("")
-    side.innerHTML = nav.map(map_g).join("")
+    side.innerHTML = nav.map(lambda g: "<h4>" + esc(g.group) + "</h4>" + g.pages.map(lambda p: "<a href=\"#/" + p.id + "\" data-id=\"" + p.id + "\">" + esc(p.title) + "</a>").join("")).join("")
 def markSide():
-    def each_a(a):
-        return a.classList.toggle("on", cur and a.dataset.id == cur.id)
-    side.querySelectorAll("a").forEach(each_a)
+    side.querySelectorAll("a").forEach(lambda a: a.classList.toggle("on", cur and a.dataset.id == cur.id))
     on = side.querySelector("a.on")
     if on:
         on.scrollIntoView({"block": "nearest"})
@@ -71,7 +59,7 @@ def slug(t):
     return t.toLowerCase().replace(regex(r"<[^>]+>", "g"), "").replace(regex(r"[^a-z0-9]+", "g"), "-").replace(regex(r"^-|-$", "g"), "") or "section"
 def decorate(root):
     used = Set()
-    heads = [*root.querySelectorAll("h1, h2, h3")]
+    heads = list(root.querySelectorAll("h1, h2, h3"))
     for h in heads:
         id = slug(h.textContent)
         let n = 2
@@ -91,17 +79,15 @@ def decorate(root):
         b.className = "copy"
         b.type = "button"
         b.textContent = "Copy"
-        def on_click_3():
+        def on_click():
             t = (pre.querySelector("code") or pre).textContent
             def then_2():
                 b.textContent = "Copied!"
-                def later():
-                    return (b.textContent := "Copy")
-                setTimeout(later, 1400)
+                setTimeout(lambda: (b.textContent := "Copy"), 1400)
             def then_3():
                 b.textContent = "Press Ctrl+C"
             (navigator.clipboard.writeText(t) if navigator.clipboard else Promise.reject()).then(then_2, then_3)
-        b.addEventListener("click", on_click_3)
+        b.addEventListener("click", on_click)
         pre.append(b)
     root.querySelectorAll("pre").forEach(each_pre)
     def each_t(t):
@@ -112,7 +98,7 @@ def decorate(root):
             w.append(t)
     root.querySelectorAll("table").forEach(each_t)
     # Keydown has no numbered lists: lines that start with "1. " become a real ordered list
-    for d in [*root.querySelectorAll(":scope > div")]:
+    for d in list(root.querySelectorAll(":scope > div")):
         if not regex(r"^\d+\.\s", "").test(d.textContent) or d.querySelector("br") or d.dataset.ol:
             continue
         run = [d]
@@ -127,9 +113,7 @@ def decorate(root):
             li.firstChild and li.firstChild.nodeType == 3 and (li.firstChild.data := li.firstChild.data.replace(regex(r"^\d+\.\s", ""), ""))
             ol.append(li)
         run[0].replaceWith(ol)
-        def each_r(r):
-            return r.remove()
-        run.slice(1).forEach(each_r)
+        run.slice(1).forEach(lambda r: r.remove())
     # the contrast fixer is for chips and highlights: headings, tables and code take the page's own colors
     def each_e(e):
         if e.hasAttribute("data-kd-fix"):
@@ -137,7 +121,7 @@ def decorate(root):
             e.removeAttribute("data-kd-fix")
     root.querySelectorAll("h1,h2,h3,h4,h5,h6,th,td,table a,table code,table strong,table em,pre,pre *").forEach(each_e)
     # links to other pages and to this site open in the same tab
-    def each_a_2(a):
+    def each_a(a):
         let h = a.getAttribute("href")
         if h.startsWith(SITE):
             h = h.slice(SITE.length) or "/"
@@ -145,10 +129,8 @@ def decorate(root):
         if h[0] == "#" or h[0] == "/" and h[1] != "/":
             a.removeAttribute("target")
             a.setAttribute("rel", "noopener")
-    root.querySelectorAll("a[href]").forEach(each_a_2)
-    def keep_h(h):
-        return h.localName != "h1"
-    return heads.filter(keep_h)
+    root.querySelectorAll("a[href]").forEach(each_a)
+    return heads.filter(lambda h: h.localName != "h1")
 # Keydown Next blocks (callouts, accordions, cards, tabs...) have light backgrounds of their own. On the dark page their text would inherit light text, so wherever a light
 # background meets light text, the text turns dark. Runs after every page draw and whenever the theme changes.
 def rgbOf(str):
@@ -174,18 +156,14 @@ def fixBlocks():
         if bg and fg and bg[3] > 0.6 and lum(bg) > 0.6 and lum(fg) > 0.45:
             el.style.setProperty("color", "#1e293b", "important")
             el.setAttribute("data-blk", "")
-def fn():
-    return requestAnimationFrame(fixBlocks)
-MutationObserver(fn).observe(document.documentElement, {"attributes": True, "attributeFilter": ["data-theme"]})
+MutationObserver(lambda: requestAnimationFrame(fixBlocks)).observe(document.documentElement, {"attributes": True, "attributeFilter": ["data-theme"]})
 def drawToc(heads):
     if not heads.length:
         toc.innerHTML = ""
         return
-    def map_h(h):
-        return "<a class=\"" + ("l3" if h.localName == "h3" else "l2") + "\" href=\"#/" + cur.id + "/" + h.id + "\" data-h=\"" + h.id + "\">" + esc(h.textContent.replace(regex(r"#$", ""), "")) + "</a>"
-    toc.innerHTML = "<h5>On this page</h5>" + heads.map(map_h).join("")
+    toc.innerHTML = "<h5>On this page</h5>" + heads.map(lambda h: "<a class=\"" + ("l3" if h.localName == "h3" else "l2") + "\" href=\"#/" + cur.id + "/" + h.id + "\" data-h=\"" + h.id + "\">" + esc(h.textContent.replace(regex(r"#$", ""), "")) + "</a>").join("")
 def spy():
-    links = [*toc.querySelectorAll("a")]
+    links = list(toc.querySelectorAll("a"))
     if not links.length:
         return
     best = None
@@ -193,28 +171,20 @@ def spy():
         h = document.getElementById(a.dataset.h)
         if h and h.getBoundingClientRect().top < 120:
             best = a
-    def each_a_3(a):
-        return a.classList.toggle("on", a == best)
-    links.forEach(each_a_3)
+    links.forEach(lambda a: a.classList.toggle("on", a == best))
 addEventListener("scroll", spy, {"passive": True})
 def drawPrevNext():
-    def find_index_p(p):
-        return p.id == cur.id
-    i = flat.findIndex(find_index_p)
+    i = flat.findIndex(lambda p: p.id == cur.id)
     a = flat[i - 1]
     b = flat[i + 1]
     pn.innerHTML = ("<a href=\"#/" + a.id + "\"><small>Previous</small><b>← " + esc(a.title) + "</b></a>" if a else "<span></span>") + ("<a class=\"next\" href=\"#/" + b.id + "\"><small>Next</small><b>" + esc(b.title) + " →</b></a>" if b else "")
 async def show(id, anchor):
-    def find_p(p):
-        return p.id == id
-    page = flat.find(find_p) or flat[0]
+    page = flat.find(lambda p: p.id == id) or flat[0]
     my = (++seq)
     cur = page
     document.body.classList.remove("menu")
     markSide()
-    def find_g(g):
-        return g.pages.includes(page)
-    group = nav.find(find_g)
+    group = nav.find(lambda g: g.pages.includes(page))
     crumb.textContent = group.group if group else ""
     document.title = page.title + " | Radii Office Docs"
     if not doc.dataset.id or doc.dataset.id != page.id:
@@ -278,9 +248,7 @@ async def sectionsPage(page):
     intro = await optionalText("/docs/pages/" + page.id + ".kd")
     out = await KdLite.render(siteLinks(intro or "# " + page.title))
     for sid in page.sections:
-        def find_x(x):
-            return x.id == sid
-        s = secs.find(find_x)
+        s = secs.find(lambda x: x.id == sid)
         if not s:
             continue
         o = await KdLite.render("## " + s.title + "\n\n" + s.text)
@@ -308,9 +276,7 @@ async def catalog(page):
     intro = await getText("/docs/pages/" + page.id + ".kd")
     out = await KdLite.render(intro)
     box = document.createElement("div")
-    def map_s(s):
-        return "<a href=\"#/" + page.id + "/s-" + s.id + "\" data-s=\"" + s.id + "\">" + esc(s.title) + "</a>"
-    box.innerHTML = "<div class=\"cat-top\"><input type=\"search\" id=\"cat-q\" placeholder=\"Filter the " + secs.length + " sections…\" aria-label=\"Filter sections\"></div><div class=\"cat-list\" id=\"cat-list\">" + secs.map(map_s).join("") + "</div><div id=\"cat-body\"></div>"
+    box.innerHTML = "<div class=\"cat-top\"><input type=\"search\" id=\"cat-q\" placeholder=\"Filter the " + secs.length + " sections…\" aria-label=\"Filter sections\"></div><div class=\"cat-list\" id=\"cat-list\">" + secs.map(lambda s: "<a href=\"#/" + page.id + "/s-" + s.id + "\" data-s=\"" + s.id + "\">" + esc(s.title) + "</a>").join("") + "</div><div id=\"cat-body\"></div>"
     out.append(box)
     return out
 async def wireCatalog(out):
@@ -319,17 +285,11 @@ async def wireCatalog(out):
     body = $("#cat-body", out)
     def on_input():
         v = q.value.toLowerCase()
-        def each_a_4(a):
-            return (a.style.display := "" if a.textContent.toLowerCase().includes(v) else "none")
-        list.querySelectorAll("a").forEach(each_a_4)
+        list.querySelectorAll("a").forEach(lambda a: (a.style.display := "" if a.textContent.toLowerCase().includes(v) else "none"))
     q.addEventListener("input", on_input)
     async def open(sid):
-        def each_a_5(a):
-            return a.classList.toggle("on", a.dataset.s == sid)
-        list.querySelectorAll("a").forEach(each_a_5)
-        def find_x_2(x):
-            return x.id == sid
-        s = kdSections.find(find_x_2)
+        list.querySelectorAll("a").forEach(lambda a: a.classList.toggle("on", a.dataset.s == sid))
+        s = kdSections.find(lambda x: x.id == sid)
         if not s:
             body.innerHTML = ""
             return
@@ -415,9 +375,7 @@ def runSearch():
             score += s
         if ok:
             hits.push({"e": e, "score": score})
-    def compare_a(a, b):
-        return b.score - a.score
-    hits.sort(compare_a)
+    hits.sort(lambda a, b: b.score - a.score)
     def mark(s):
         r = esc(s)
         for w in terms:
@@ -430,10 +388,8 @@ def runSearch():
     }).join('') : '<p class="sempty">Nothing found for “' + esc(sq.value) + '”. Try a shorter word!</p>';""")
 sq.addEventListener("input", runSearch)
 def on_keydown(e):
-    def find_index_a(a):
-        return a.classList.contains("on")
-    items = [*sr.querySelectorAll("a")]
-    i = items.findIndex(find_index_a)
+    items = list(sr.querySelectorAll("a"))
+    i = items.findIndex(lambda a: a.classList.contains("on"))
     if e.key == "ArrowDown" or e.key == "ArrowUp":
         e.preventDefault()
         if not items.length:
@@ -448,10 +404,10 @@ def on_keydown(e):
             location.hash = a.getAttribute("href")
             closeSearch()
 sq.addEventListener("keydown", on_keydown)
-def on_click_4(e):
+def on_click_2(e):
     if e.target.closest("a"):
         closeSearch()
-sr.addEventListener("click", on_click_4)
+sr.addEventListener("click", on_click_2)
 def on_mousedown(e):
     if e.target == sm:
         closeSearch()
@@ -468,15 +424,13 @@ def on_keydown_2(e):
         openSearch()
 addEventListener("keydown", on_keydown_2)
 # ---------- start ----------
-async def fn_2():
+async def fn():
     try:
         nav = await getJSON("/docs/nav.json")
     except Exception as e:
         doc.innerHTML = "<p class=\"err\">The documentation list could not be loaded. Check your connection and try again!</p>"
         return
-    def flat_map_g(g):
-        return g.pages
-    flat = nav.flatMap(flat_map_g)
+    flat = nav.flatMap(lambda g: g.pages)
     drawSide()
     route()
-fn_2()
+fn()

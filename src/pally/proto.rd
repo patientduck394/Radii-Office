@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Animations (Unlicense / CC0): Figma-style interactions between pages. Every page is a state; a layer can say "on click / while hovering / after a delay / on a key,
 # go to that page" and the layers that exist on both pages tween (Smart animate: position, size, turning, see-through, and a cross-fade when they look different).
 # Play shows it in a full screen window, and "Interactive website (.html)" saves one single file that runs anywhere (hover, click, keys, links, easing, reduced motion).

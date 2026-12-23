@@ -6,10 +6,7 @@
     return document.getElementById(id);
   }
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c];
-    }
-    return String(((s == null) ? "" : s)).replace(/[&<>"']/g, replace_c);
+    return String(((s == null) ? "" : s)).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]));
   }
   function uid(p) {
     return (((p + "-") + Date.now().toString(36)) + "-") + Math.random().toString(36).slice(2, 7);
@@ -36,10 +33,7 @@
       if (raw) {
         data = JSON.parse(raw);
         if (Array.isArray(data.emails)) {
-          function keep_m(m) {
-            return !isDemo(m);
-          }
-          state.local = data.demoRemoved ? data.emails : data.emails.filter(keep_m);
+          state.local = data.demoRemoved ? data.emails : data.emails.filter((m) => (!isDemo(m)));
           if ((data.account && data.account.email) && data.account.provider) {
             state.account = data.account;
           }
@@ -81,18 +75,15 @@
     }
     map = new Map();
     function each_f(f) {
-      function each_m(m) {
+      function each_m_2(m) {
         if (!map.has(m.id)) {
           map.set(m.id, m);
         }
       }
-      return ((remote[f] || [])).forEach(each_m);
+      return ((remote[f] || [])).forEach(each_m_2);
     }
     Object.keys(remote).forEach(each_f);
-    function keep_m_2(m) {
-      return m.folder === "drafts";
-    }
-    state.emails = Array.from(map.values()).concat(state.local.filter(keep_m_2));
+    state.emails = Array.from(map.values()).concat(state.local.filter((m) => (m.folder === "drafts")));
   }
   renderHooks = [];
   function render() {
@@ -128,31 +119,19 @@
     t.textContent = msg;
     t.classList.add("on");
     clearTimeout(toast._t);
-    function later_2() {
-      return t.classList.remove("on");
-    }
-    toast._t = setTimeout(later_2, 2600);
+    toast._t = setTimeout(() => t.classList.remove("on"), 2600);
   }
   function emails() {
     return state.emails;
   }
   function byId(id) {
-    function find_m(m) {
-      return m.id === id;
-    }
-    return state.emails.find(find_m);
+    return state.emails.find((m) => (m.id === id));
   }
   function inFolder(f) {
-    function keep_m_3(m) {
-      return m.folder === f;
-    }
-    return state.emails.filter(keep_m_3);
+    return state.emails.filter((m) => (m.folder === f));
   }
   function unreadCount(f) {
-    function keep_m_4(m) {
-      return !m.read;
-    }
-    return inFolder(f).filter(keep_m_4).length;
+    return inFolder(f).filter((m) => (!m.read)).length;
   }
   function myEmail() {
     return state.account ? state.account.email : "";
@@ -248,10 +227,7 @@
       acct = await YuzuMail.connect(provider, creds);
       state.account = acct;
       state.error = "";
-      function each_k(k) {
-        return delete remote[k];
-      }
-      Object.keys(remote).forEach(each_k);
+      Object.keys(remote).forEach((k) => delete remote[k]);
       save();
       rebuild();
       closeModal();
@@ -274,10 +250,7 @@
     state.account = null;
     state.error = "";
     state.activeId = null;
-    function each_k_2(k) {
-      return delete remote[k];
-    }
-    Object.keys(remote).forEach(each_k_2);
+    Object.keys(remote).forEach((k) => delete remote[k]);
     save();
     rebuild();
     closeModal();
@@ -340,32 +313,23 @@
       return m ? [m] : [];
     }
     k = threadKey(m);
-    function keep_x(x) {
-      return ((x.folder !== "trash") && (x.folder !== "drafts")) && (threadKey(x) === k);
-    }
-    function compare_a(a, b) {
-      return new Date(a.date) - new Date(b.date);
-    }
-    return state.emails.filter(keep_x).sort(compare_a);
+    return state.emails.filter((x) => (((x.folder !== "trash") && (x.folder !== "drafts")) && (threadKey(x) === k))).sort((a, b) => (new Date(a.date) - new Date(b.date)));
   }
   function ensureThread() {
     if (!online()) {
       return;
     }
-    function keep_f(f) {
-      return !remote[f];
-    }
     function each_f_2(f) {
-      function then_l(l) {
+      function then_l_2(l) {
         remote[f] = l;
         rebuild();
         render();
       }
-      function on_error() {
+      function on_error_2() {
       }
-      return YuzuMail.list(state.account.provider, f).then(then_l).catch(on_error);
+      return YuzuMail.list(state.account.provider, f).then(then_l_2).catch(on_error_2);
     }
-    ["inbox", "sent"].filter(keep_f).forEach(each_f_2);
+    ["inbox", "sent"].filter((f) => (!remote[f])).forEach(each_f_2);
   }
   function setFolder(f) {
     state.folder = f;
@@ -382,24 +346,12 @@
   }
   function visibleEmails() {
     let list, q;
-    function keep_m_5(m) {
-      return m.starred && (m.folder !== "trash");
-    }
-    list = (state.folder === "starred") ? state.emails.filter(keep_m_5) : inFolder(state.folder);
+    list = (state.folder === "starred") ? state.emails.filter((m) => (m.starred && (m.folder !== "trash"))) : inFolder(state.folder);
     q = state.query.trim().toLowerCase();
     if (q) {
-      function keep_m_6(m) {
-        return m.folder !== "trash";
-      }
-      function keep_m_7(m) {
-        return (((((((m.subject + " ") + m.from) + " ") + m.to) + " ") + bodyText(m))).toLowerCase().includes(q);
-      }
-      list = state.emails.filter(keep_m_6).filter(keep_m_7);
+      list = state.emails.filter((m) => (m.folder !== "trash")).filter((m) => (((((((m.subject + " ") + m.from) + " ") + m.to) + " ") + bodyText(m))).toLowerCase().includes(q));
     }
-    function compare_a_2(a, b) {
-      return new Date(b.date) - new Date(a.date);
-    }
-    return list.slice().sort(compare_a_2);
+    return list.slice().sort((a, b) => (new Date(b.date) - new Date(a.date)));
   }
   function remoteDo(m, fn) {
     return online() ? fn() : Promise.reject(new YuzuMail.Expired("Sign in again to do that!"));
@@ -412,10 +364,7 @@
     if (m && (!m.read)) {
       m.read = true;
       if (m.remote) {
-        function remote_do_fn() {
-          return YuzuMail.setRead(state.account.provider, m, true);
-        }
-        remoteDo(m, remote_do_fn).catch(showError);
+        remoteDo(m, () => YuzuMail.setRead(state.account.provider, m, true)).catch(showError);
       } else {
         save();
       }
@@ -430,25 +379,19 @@
     }
     m.starred = !m.starred;
     if (m.remote) {
-      function remote_do_fn_2() {
-        return YuzuMail.setStar(state.account.provider, m, m.starred);
-      }
-      function on_error_2(e) {
+      function on_error_3(e) {
         m.starred = !m.starred;
         render();
         showError(e);
       }
-      remoteDo(m, remote_do_fn_2).catch(on_error_2);
+      remoteDo(m, () => YuzuMail.setStar(state.account.provider, m, m.starred)).catch(on_error_3);
     } else {
       save();
     }
     render();
   }
   function dropLocal(id) {
-    function keep_x_2(x) {
-      return x.id !== id;
-    }
-    state.local = state.local.filter(keep_x_2);
+    state.local = state.local.filter((x) => (x.id !== id));
     if (!state.account) {
       state.emails = state.local;
     } else {
@@ -467,17 +410,11 @@
     if (m.remote) {
       prov = state.account.provider;
       wasTrash = m.folder === "trash";
-      function remote_do_fn_3() {
-        return wasTrash ? YuzuMail.remove(prov, m) : YuzuMail.trash(prov, m);
-      }
       function then_2() {
-        function each_k_3(k) {
-          function keep_x_3(x) {
-            return x.id !== m.id;
-          }
-          remote[k] = ((remote[k] || [])).filter(keep_x_3);
+        function each_k(k) {
+          remote[k] = ((remote[k] || [])).filter((x) => (x.id !== m.id));
         }
-        Object.keys(remote).forEach(each_k_3);
+        Object.keys(remote).forEach(each_k);
         if (!wasTrash) {
           m.folder = "trash";
           (remote.trash = remote.trash || []).unshift(m);
@@ -486,7 +423,7 @@
         render();
         toast((wasTrash ? "Deleted for good!" : "Moved to Trash!"));
       }
-      remoteDo(m, remote_do_fn_3).then(then_2).catch(showError);
+      remoteDo(m, () => (wasTrash ? YuzuMail.remove(prov, m) : YuzuMail.trash(prov, m))).then(then_2).catch(showError);
       return;
     }
     if ((m.folder === "trash") || (m.folder === "drafts")) {
@@ -506,16 +443,13 @@
       return;
     }
     if (m.remote) {
-      function remote_do_fn_4() {
-        return YuzuMail.untrash(state.account.provider, m);
-      }
       function then_3() {
         m.folder = "inbox";
         state.activeId = null;
         loadFolder("trash");
         toast("Restored to your Inbox!");
       }
-      remoteDo(m, remote_do_fn_4).then(then_3).catch(showError);
+      remoteDo(m, () => YuzuMail.untrash(state.account.provider, m)).then(then_3).catch(showError);
       return;
     }
     m.folder = "inbox";
@@ -531,28 +465,16 @@
         toast("Trash is already empty!");
         return;
       }
-      function map_m(m) {
-        function remote_do_fn_5() {
-          return YuzuMail.remove(state.account.provider, m);
-        }
-        function on_error_3() {
-          return null;
-        }
-        return remoteDo(m, remote_do_fn_5).catch(on_error_3);
-      }
       function then_4() {
         remote.trash = [];
         rebuild();
         render();
         toast("Trash emptied!");
       }
-      Promise.all(list.map(map_m)).then(then_4);
+      Promise.all(list.map((m) => remoteDo(m, () => YuzuMail.remove(state.account.provider, m)).catch(() => null))).then(then_4);
       return;
     }
-    function keep_m_8(m) {
-      return m.folder !== "trash";
-    }
-    state.local = state.local.filter(keep_m_8);
+    state.local = state.local.filter((m) => (m.folder !== "trash"));
     state.emails = state.local;
     state.activeId = null;
     save();
@@ -564,14 +486,14 @@
     state.compose = {id: (opts.draftId || null), to: (opts.to || ""), subject: (opts.subject || ""), body: (opts.body || ""), reply: (opts.reply || null)};
     state.view = "compose";
     render();
-    function later_3() {
+    function later_2() {
       let el;
       el = $("yz-compose-to");
       if (el) {
         el.focus();
       }
     }
-    setTimeout(later_3, 30);
+    setTimeout(later_2, 30);
   }
   function closeCompose() {
     state.compose = null;
@@ -595,10 +517,7 @@
     if (!c) {
       return;
     }
-    function find_x(x) {
-      return x.id === c.id;
-    }
-    m = c.id ? state.local.find(find_x) : null;
+    m = c.id ? state.local.find((x) => (x.id === c.id)) : null;
     if (!m) {
       m = {id: uid("m"), folder: "drafts", read: true, starred: false};
       state.local.unshift(m);
@@ -644,19 +563,13 @@
       toast("Add someone to send it to first!");
       return;
     }
-    function find_a(a) {
-      return !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(a.email);
-    }
-    bad = to.find(find_a);
+    bad = to.find((a) => (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(a.email)));
     if (bad) {
       toast((("\"" + bad.email) + "\" does not look like an email address!"));
       return;
     }
     parts = YuzuMail.fromKeydown(c.body);
-    function all_a(a) {
-      return /@radii-office\.com$/i.test(a.email);
-    }
-    if ((state.account.provider === "yuzu") && to.every(all_a)) {
+    if ((state.account.provider === "yuzu") && to.every((a) => /@radii-office\.com$/i.test(a.email))) {
       parts.text = String((c.body || ""));
     }
     state.sending = true;
@@ -672,10 +585,7 @@
       }
       state.sending = false;
       closeCompose();
-      function map_a(a) {
-        return a.email;
-      }
-      toast((("Sent to " + to.map(map_a).join(", ")) + "!"));
+      toast((("Sent to " + to.map((a) => a.email).join(", ")) + "!"));
       if (state.folder === "sent") {
         loadFolder("sent");
       } else {
@@ -702,10 +612,7 @@
       return;
     }
     who = (m.folder === "sent") ? m.to : m.from;
-    function map_l(l) {
-      return "> " + l;
-    }
-    quoted = bodyText(m).split("\n").map(map_l).join("\n");
+    quoted = bodyText(m).split("\n").map((l) => ("> " + l)).join("\n");
     openCompose({to: who, subject: (/^Re:/i.test(m.subject) ? m.subject : ("Re: " + m.subject)), body: ((("\n\n" + nameOf(who)) + " wrote:\n") + quoted), reply: (m.remote ? {threadId: m.threadId, msgId: m.msgId} : null)});
   }
   function forward(id) {
@@ -714,10 +621,7 @@
     if (!m) {
       return;
     }
-    function map_l_2(l) {
-      return "> " + l;
-    }
-    quoted = bodyText(m).split("\n").map(map_l_2).join("\n");
+    quoted = bodyText(m).split("\n").map((l) => ("> " + l)).join("\n");
     openCompose({to: "", subject: (/^Fwd:/i.test(m.subject) ? m.subject : ("Fwd: " + m.subject)), body: ((((("\n\n---- Forwarded message ----\nFrom: " + m.from) + "\nSubject: ") + m.subject) + "\n\n") + quoted)});
   }
   function editDraft(id) {
@@ -735,10 +639,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    function later_4() {
-      return URL.revokeObjectURL(a.href);
-    }
-    setTimeout(later_4, 4000);
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   function exportYZ() {
     download("yuzu-drafts.yz", JSON.stringify({format: "yuzu", version: 1, emails: state.local}, null, 2), "application/json");
@@ -766,10 +667,7 @@
         toast("That does not look like a Yuzu file!");
         return;
       }
-      function map_m_2(m) {
-        return Object.assign({}, m, {id: uid("m"), remote: false});
-      }
-      state.local = state.local.concat(data.emails.map(map_m_2));
+      state.local = state.local.concat(data.emails.map((m) => Object.assign({}, m, {id: uid("m"), remote: false})));
       rebuild();
       save();
       render();
@@ -827,10 +725,7 @@
     return (((((("<button type=\"button\" class=\"yz-signin yz-signin-yuzu\" data-yuzu=\"create\">" + LOGO.yuzu) + "<span>Get your @") + esc(DOMAIN)) + " address</span></button>") + "<button type=\"button\" class=\"yz-signin\" data-yuzu=\"login\">") + LOGO.yuzu) + "<span>Sign in with a Yuzu address</span></button>";
   }
   function signInButtons() {
-    function map_p(p) {
-      return ((((("<button type=\"button\" class=\"yz-signin\" data-signin=\"" + p) + "\">") + LOGO[p]) + "<span>Sign in with ") + PROVIDERS[p]) + "</span></button>";
-    }
-    return yuzuButtons() + ["google", "microsoft"].map(map_p).join("");
+    return yuzuButtons() + ["google", "microsoft"].map((p) => (((((("<button type=\"button\" class=\"yz-signin\" data-signin=\"" + p) + "\">") + LOGO[p]) + "<span>Sign in with ") + PROVIDERS[p]) + "</span></button>")).join("");
   }
   function openAccounts() {
     let a, m;
@@ -884,20 +779,20 @@
         }
         av.className = "yz-note small";
         av.textContent = "Checking…";
-        function later_5() {
-          function then_r(r) {
+        function later_3() {
+          function then_r_2(r) {
             if (userName() !== u) {
               return;
             }
             av.className = "yz-note small " + ((r.available ? "yz-ok" : "yz-error"));
             av.innerHTML = r.available ? (((ico("check") + " ") + esc(r.email)) + " is free!") : esc(r.reason);
           }
-          function on_error_4() {
+          function on_error_5() {
             av.textContent = " ";
           }
-          return YuzuMail.yuzuAvailable(u).then(then_r).catch(on_error_4);
+          return YuzuMail.yuzuAvailable(u).then(then_r_2).catch(on_error_5);
         }
-        t = setTimeout(later_5, 350);
+        t = setTimeout(later_3, 350);
       }
       user.addEventListener("input", on_input);
     }
@@ -918,10 +813,7 @@
         acct = await YuzuMail.connect("yuzu", {create: create, username: userName(), password: m.querySelector("#yz-yz-pass").value, name: (create ? m.querySelector("#yz-yz-name").value : "")});
         state.account = acct;
         state.error = "";
-        function each_k_4(k) {
-          return delete remote[k];
-        }
-        Object.keys(remote).forEach(each_k_4);
+        Object.keys(remote).forEach((k) => delete remote[k]);
         save();
         rebuild();
         closeModal();
@@ -981,10 +873,7 @@
     }
     function map_f(f) {
       let n;
-      function keep_m_9(m) {
-        return m.starred && (m.folder !== "trash");
-      }
-      n = (f === "starred") ? state.emails.filter(keep_m_9).length : ((((f === "inbox") || (f === "drafts")) ? unreadCount(f) : 0));
+      n = (f === "starred") ? state.emails.filter((m) => (m.starred && (m.folder !== "trash"))).length : ((((f === "inbox") || (f === "drafts")) ? unreadCount(f) : 0));
       return (((((((((("<button type=\"button\" class=\"yz-folder" + ((((state.folder === f) && (!state.query)) ? " on" : ""))) + "\" data-folder=\"") + f) + "\">") + "<span class=\"yz-folder-icon\" aria-hidden=\"true\">") + folderIcon(f)) + "</span><span class=\"yz-folder-name\">") + FOLDERS[f]) + "</span>") + ((n ? (("<span class=\"yz-folder-count\">" + n) + "</span>") : ""))) + "</button>";
     }
     el.innerHTML = Object.keys(FOLDERS).map(map_f).join("");
@@ -1015,19 +904,16 @@
       el.innerHTML = ("<div class=\"yz-empty\">" + ((state.loading ? "Loading your mail…" : ("Nothing here!" + (((state.folder === "trash") ? "" : " <button type=\"button\" class=\"yz-link\" id=\"yz-empty-compose\">Write something?</button>")))))) + "</div>";
       b = $("yz-empty-compose");
       if (b) {
-        function onclick_2() {
-          return openCompose();
-        }
-        b.onclick = onclick_2;
+        b.onclick = () => openCompose();
       }
       return;
     }
-    function map_m_3(m) {
+    function map_m(m) {
       let who;
       who = (m.folder === "sent") ? m.to : m.from;
       return (((((((((((((((((((((((((((((((("<button type=\"button\" class=\"yz-row" + (((!m.read) ? " unread" : ""))) + (((m.id === state.activeId) ? " on" : ""))) + "\" data-id=\"") + esc(m.id)) + "\">") + "<span class=\"yz-avatar\" style=\"background:") + avatarColor(who)) + "\">") + esc(initials(who))) + "</span>") + "<span class=\"yz-row-mid\"><span class=\"yz-row-top\"><span class=\"yz-row-from\">") + esc((nameOf(who) || "(no recipient)"))) + "</span><span class=\"yz-row-date\">") + dateStr(m.date)) + "</span></span>") + "<span class=\"yz-row-subject\">") + esc((m.subject || "(No subject)"))) + (((threadOf(m).length > 1) ? ((" <span class=\"yz-thread-count\" title=\"Messages in this conversation\">" + threadOf(m).length) + "</span>") : ""))) + "</span><span class=\"yz-row-snip\">") + esc(bodyText(m).replace(/\s+/g, " ").slice(0, 90))) + "</span></span>") + "<span role=\"button\" tabindex=\"0\" class=\"yz-star") + ((m.starred ? " on" : ""))) + "\" data-star=\"") + esc(m.id)) + "\" aria-label=\"") + ((m.starred ? "Remove star" : "Star this message"))) + "\" aria-pressed=\"") + m.starred) + "\">") + ico("star", m.starred)) + "</span>") + "</button>";
     }
-    el.innerHTML = list.map(map_m_3).join("");
+    el.innerHTML = list.map(map_m).join("");
   }
   htmlPrefs = {};
   function hasFormatted(x) {
@@ -1044,11 +930,8 @@
   function emailDoc(html, images) {
     let doc, csp, styles, bs, bg;
     doc = new DOMParser().parseFromString(String(html), "text/html");
+    doc.querySelectorAll("script,iframe,frame,frameset,object,embed,applet,form,link,base,meta,noscript").forEach((n) => n.remove());
     function each_n(n) {
-      return n.remove();
-    }
-    doc.querySelectorAll("script,iframe,frame,frameset,object,embed,applet,form,link,base,meta,noscript").forEach(each_n);
-    function each_n_2(n) {
       function each_a(a) {
         let nm;
         nm = a.name.toLowerCase();
@@ -1064,12 +947,9 @@
         n.setAttribute("rel", "noopener noreferrer nofollow");
       }
     }
-    doc.querySelectorAll("*").forEach(each_n_2);
+    doc.querySelectorAll("*").forEach(each_n);
     csp = ("default-src 'none'; img-src data:" + ((images ? " https: http:" : ""))) + "; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'";
-    function map_n(n) {
-      return n.outerHTML;
-    }
-    styles = Array.from(doc.head.querySelectorAll("style")).map(map_n).join("");
+    styles = Array.from(doc.head.querySelectorAll("style")).map((n) => n.outerHTML).join("");
     bs = doc.body.getAttribute("style");
     bg = doc.body.getAttribute("bgcolor");
     return ((((((((("<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"" + csp) + "\"><base target=\"_blank\">") + "<style>html{color-scheme:light}body{margin:0;padding:14px;background:#fff;color:#1f2937;font:14px/1.5 -apple-system,\"Segoe UI\",Roboto,sans-serif;overflow-wrap:anywhere}img{max-width:100%;height:auto}table{max-width:100%}</style>") + styles) + "</head><body><div") + ((bs ? ((" style=\"" + esc(bs)) + "\"") : ""))) + ((bg ? ((" bgcolor=\"" + esc(bg)) + "\"") : ""))) + ">") + doc.body.innerHTML) + "</div></body></html>";
@@ -1090,10 +970,7 @@
   }
   function mountHtml(el, x) {
     let wrap, fr;
-    function find_w(w) {
-      return w.dataset.hid === x.id;
-    }
-    wrap = Array.from(el.querySelectorAll(".yz-html-wrap")).find(find_w);
+    wrap = Array.from(el.querySelectorAll(".yz-html-wrap")).find((w) => (w.dataset.hid === x.id));
     if (!wrap) {
       return;
     }
@@ -1104,11 +981,11 @@
             renderReading();
           }
         }
-        function on_error_5() {
+        function on_error_6() {
           (htmlPrefs[x.id] = htmlPrefs[x.id] || {}).plain = true;
           renderReading();
         }
-        YuzuMail.loadHtml(state.account.provider, x).then(then_5).catch(on_error_5);
+        YuzuMail.loadHtml(state.account.provider, x).then(then_5).catch(on_error_6);
       }
       return;
     }
@@ -1123,18 +1000,12 @@
         d = fr.contentDocument;
         function each_im(im) {
           if (!im.complete) {
-            function on_load_2() {
-              return fitFrame(fr);
-            }
-            im.addEventListener("load", on_load_2, {once: true});
+            im.addEventListener("load", () => fitFrame(fr), {once: true});
           }
         }
         Array.from(d.images).forEach(each_im);
         if (window.ResizeObserver) {
-          function fn_3() {
-            return fitFrame(fr);
-          }
-          new ResizeObserver(fn_3).observe(d.documentElement);
+          new ResizeObserver(() => fitFrame(fr)).observe(d.documentElement);
         }
       } catch (__e13) {
         {
@@ -1179,45 +1050,15 @@
         b.addEventListener("click", fn);
       }
     }
-    function on_fn() {
-      return reply(m.id);
-    }
-    on("reply", on_fn);
-    function on_fn_2() {
-      return forward(m.id);
-    }
-    on("forward", on_fn_2);
-    function on_fn_3() {
-      return toggleStar(m.id);
-    }
-    on("star", on_fn_3);
-    function on_fn_4() {
-      return exportEML(m.id);
-    }
-    on("eml", on_fn_4);
-    function on_fn_5() {
-      return deleteEmail(m.id);
-    }
-    on("delete", on_fn_5);
-    function on_fn_6() {
-      return restoreEmail(m.id);
-    }
-    on("restore", on_fn_6);
-    function on_fn_7() {
-      return editDraft(m.id);
-    }
-    on("edit", on_fn_7);
-    function each_c(c) {
-      function on_click_5() {
-        return openEmail(c.dataset.msg);
-      }
-      return c.addEventListener("click", on_click_5);
-    }
-    el.querySelectorAll(".yz-msg:not(.on)").forEach(each_c);
-    function each_x(x) {
-      return mountHtml(el, x);
-    }
-    thread.forEach(each_x);
+    on("reply", () => reply(m.id));
+    on("forward", () => forward(m.id));
+    on("star", () => toggleStar(m.id));
+    on("eml", () => exportEML(m.id));
+    on("delete", () => deleteEmail(m.id));
+    on("restore", () => restoreEmail(m.id));
+    on("edit", () => editDraft(m.id));
+    el.querySelectorAll(".yz-msg:not(.on)").forEach((c) => c.addEventListener("click", () => openEmail(c.dataset.msg)));
+    thread.forEach((x) => mountHtml(el, x));
     function each_b(b) {
       function on_click_6(e) {
         e.stopPropagation();
@@ -1228,21 +1069,21 @@
     }
     el.querySelectorAll("[data-plain]").forEach(each_b);
     function each_b_2(b) {
-      function on_click_7(e) {
+      function on_click_8(e) {
         e.stopPropagation();
         (htmlPrefs[b.dataset.formatted] = htmlPrefs[b.dataset.formatted] || {}).plain = false;
         renderReading();
       }
-      return b.addEventListener("click", on_click_7);
+      return b.addEventListener("click", on_click_8);
     }
     el.querySelectorAll("[data-formatted]").forEach(each_b_2);
     function each_b_3(b) {
-      function on_click_8(e) {
+      function on_click_10(e) {
         e.stopPropagation();
         (htmlPrefs[b.dataset.images] = htmlPrefs[b.dataset.images] || {}).images = true;
         renderReading();
       }
-      return b.addEventListener("click", on_click_8);
+      return b.addEventListener("click", on_click_10);
     }
     el.querySelectorAll("[data-images]").forEach(each_b_3);
     here = el.querySelector(".yz-msg.on");
@@ -1264,10 +1105,7 @@
     $("yz-compose-close").addEventListener("click", closeCompose);
     $("yz-compose-cancel").addEventListener("click", closeCompose);
     $("yz-compose-send").addEventListener("click", send);
-    function on_click_9() {
-      return saveDraft(false);
-    }
-    $("yz-compose-save").addEventListener("click", on_click_9);
+    $("yz-compose-save").addEventListener("click", () => saveDraft(false));
     function on_input_2() {
       $("yz-compose-preview").innerHTML = kdHtml($("yz-compose-body").value);
     }
@@ -1289,7 +1127,7 @@
   function wire() {
     let search, composeBtn, importInput, exportBtn, importBtn, syncBtn;
     fixStatic();
-    function on_click_10(e) {
+    function on_click_11(e) {
       let so, yz, folderBtn, star, row;
       if (e.target.closest("#yz-modal")) {
         return;
@@ -1334,7 +1172,7 @@
         return;
       }
     }
-    document.addEventListener("click", on_click_10);
+    document.addEventListener("click", on_click_11);
     function on_keydown_2(e) {
       let st;
       st = e.target.closest && e.target.closest("[data-star]");
@@ -1346,17 +1184,11 @@
     document.addEventListener("keydown", on_keydown_2);
     search = $("yz-search");
     if (search) {
-      function on_input_3() {
-        return setQuery(search.value);
-      }
-      search.addEventListener("input", on_input_3);
+      search.addEventListener("input", () => setQuery(search.value));
     }
     composeBtn = $("yz-compose-btn");
     if (composeBtn) {
-      function on_click_11() {
-        return openCompose();
-      }
-      composeBtn.addEventListener("click", on_click_11);
+      composeBtn.addEventListener("click", () => openCompose());
     }
     importInput = $("yz-import-input");
     if (importInput) {
@@ -1368,30 +1200,24 @@
     }
     importBtn = $("yz-import-btn");
     if (importBtn && importInput) {
-      function on_click_12() {
-        return importInput.click();
-      }
-      importBtn.addEventListener("click", on_click_12);
+      importBtn.addEventListener("click", () => importInput.click());
     }
     syncBtn = $("yz-sync-btn");
     if (syncBtn) {
-      function on_click_13() {
-        return sync();
-      }
-      syncBtn.addEventListener("click", on_click_13);
+      syncBtn.addEventListener("click", () => sync());
     }
     function every_2() {
       let f;
       if ((((online() && (!document.hidden)) && (state.view !== "compose")) && (!state.loading)) && (state.folder !== "drafts")) {
         f = state.folder;
-        function then_l_2(l) {
+        function then_l_3(l) {
           remote[f] = l;
           rebuild();
           render();
         }
-        function on_error_6() {
+        function on_error_7() {
         }
-        YuzuMail.list(state.account.provider, f).then(then_l_2).catch(on_error_6);
+        YuzuMail.list(state.account.provider, f).then(then_l_3).catch(on_error_7);
       }
     }
     setInterval(every_2, 120000);

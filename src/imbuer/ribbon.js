@@ -21,10 +21,7 @@ function hexToRgb(h) {
   return [((n >> 16) & 255), ((n >> 8) & 255), (n & 255)];
 }
 function rgbToHex(r, g, b) {
-  function map_x(x) {
-    return Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0");
-  }
-  return "#" + [r, g, b].map(map_x).join("");
+  return "#" + [r, g, b].map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0")).join("");
 }
 function mixHex(a, b, t) {
   let A, B;
@@ -59,10 +56,7 @@ function fontLabel(css) {
   if (!css) {
     return FONT_LIST[0][0].replace(" (Default)", "");
   }
-  function find_f(f) {
-    return f[1] === css;
-  }
-  hit = FONT_LIST.find(find_f);
+  hit = FONT_LIST.find((f) => (f[1] === css));
   if (hit) {
     return hit[0];
   }
@@ -82,10 +76,7 @@ function closeMenus(level) {
     m = menuStack.pop();
     m.el.classList.add("closing");
     const el = m.el;
-    function later() {
-      return el.remove();
-    }
-    setTimeout(later, 110);
+    setTimeout(() => el.remove(), 110);
     if (m.anchor) {
       m.anchor.classList.remove("menu-on");
     }
@@ -177,10 +168,7 @@ function openMenu(anchor, items, opts) {
     }
     iconHtml = it.icon ? ((ICONS[it.icon] ? ico(it.icon) : it.icon)) : ((it.checked ? "<span class=\"m-check\">✓</span>" : ""));
     b.innerHTML = (((((((("<span class=\"m-ico\">" + String(iconHtml)) + "</span><span class=\"m-label\"") + String((it.style ? ` style="${it.style}"` : ""))) + ">") + String((it.html || escapeHtml(it.label)))) + "</span>") + String((it.kbd ? `<span class="m-kbd">${it.kbd}</span>` : ""))) + String((it.sub ? "<span class=\"m-arrow\">›</span>" : "")));
-    function on_mousedown(e) {
-      return e.preventDefault();
-    }
-    b.addEventListener("mousedown", on_mousedown);
+    b.addEventListener("mousedown", (e) => e.preventDefault());
     if (it.sub) {
       function fn_2() {
         let sub;
@@ -196,10 +184,7 @@ function openMenu(anchor, items, opts) {
         b._t = setTimeout(openSub, 120);
       }
       b.addEventListener("mouseenter", on_mouseenter);
-      function on_mouseleave() {
-        return clearTimeout(b._t);
-      }
-      b.addEventListener("mouseleave", on_mouseleave);
+      b.addEventListener("mouseleave", () => clearTimeout(b._t));
       b.addEventListener("click", openSub);
       b._openSub = openSub;
     } else {
@@ -233,10 +218,7 @@ function openMenu(anchor, items, opts) {
   }
   function on_keydown(e) {
     let list;
-    function keep_b(b) {
-      return !b.disabled;
-    }
-    list = btns.filter(keep_b);
+    list = btns.filter((b) => (!b.disabled));
     if ((e.key === "ArrowDown") || (e.key === "ArrowUp")) {
       e.preventDefault();
       focusIdx = (((focusIdx + (((e.key === "ArrowDown") ? 1 : (-1)))) + list.length)) % list.length;
@@ -256,29 +238,26 @@ function openMenu(anchor, items, opts) {
   }
   el.addEventListener("keydown", on_keydown);
   if (opts.focus) {
-    function later_2() {
+    function later() {
       let f;
-      function find_b(b) {
-        return !b.disabled;
-      }
-      f = btns.find(find_b);
+      f = btns.find((b) => (!b.disabled));
       if (f) {
         f.focus();
       }
     }
-    setTimeout(later_2, 0);
+    setTimeout(later, 0);
   }
   return el;
 }
-function on_keydown_0bgh(e) {
+function on_keydown_ymg5(e) {
   if (((e.key === "Escape") && menuStack.length) && (!((document.activeElement && document.activeElement.closest(".menu"))))) {
     e.preventDefault();
     e.stopPropagation();
     closeMenus(0);
   }
 }
-document.addEventListener("keydown", on_keydown_0bgh, true);
-function on_mousedown_0bgh(e) {
+document.addEventListener("keydown", on_keydown_ymg5, true);
+function on_mousedown_ymg5(e) {
   if (!menuStack.length) {
     return;
   }
@@ -287,7 +266,7 @@ function on_mousedown_0bgh(e) {
   }
   closeMenus(0);
 }
-document.addEventListener("mousedown", on_mousedown_0bgh);
+document.addEventListener("mousedown", on_mousedown_ymg5);
 function paletteMenu(anchor, opts) {
   let grid, html;
   grid = themeGrid();
@@ -319,12 +298,12 @@ function paletteMenu(anchor, opts) {
   }
   html += "<label class=\"pal-more\"><span class=\"pal-rain\"></span>More Colors…<input type=\"color\" value=\"#4472c4\"></label></div>";
   function wire_2(d) {
-    function on_mousedown_2(e) {
+    function on_mousedown(e) {
       if (!e.target.closest("input")) {
         e.preventDefault();
       }
     }
-    d.addEventListener("mousedown", on_mousedown_2);
+    d.addEventListener("mousedown", on_mousedown);
     function on_click_2(e) {
       let b;
       b = e.target.closest("[data-c]");
@@ -350,10 +329,7 @@ function openDialog(o) {
     back = document.createElement("div");
     back.className = "dlg-back";
     btns = o.buttons || [{label: "OK", value: "ok", primary: true}, {label: "Cancel", value: null}];
-    function map_b(b, i) {
-      return ((((((("<button class=\"dlg-btn" + String((b.primary ? " primary" : ""))) + String((b.danger ? " danger" : ""))) + "\" data-i=\"") + String(i)) + "\">") + String(escapeHtml(b.label))) + "</button>");
-    }
-    back.innerHTML = (((((((((("<div class=\"dlg\" role=\"dialog\" aria-modal=\"true\" style=\"" + String((o.width ? (("width:" + o.width) + "px") : ""))) + "\">\n            <div class=\"dlg-head\"><span>") + String(escapeHtml((o.title || "")))) + "</span><button class=\"dlg-x\" data-v=\"__x\" title=\"Close\">") + String(ico("x"))) + "</button></div>\n            <div class=\"dlg-body\">") + String((o.body || ""))) + "</div>\n            <div class=\"dlg-foot\">") + String(btns.map(map_b).join(""))) + "</div>\n        </div>");
+    back.innerHTML = (((((((((("<div class=\"dlg\" role=\"dialog\" aria-modal=\"true\" style=\"" + String((o.width ? (("width:" + o.width) + "px") : ""))) + "\">\n            <div class=\"dlg-head\"><span>") + String(escapeHtml((o.title || "")))) + "</span><button class=\"dlg-x\" data-v=\"__x\" title=\"Close\">") + String(ico("x"))) + "</button></div>\n            <div class=\"dlg-body\">") + String((o.body || ""))) + "</div>\n            <div class=\"dlg-foot\">") + String(btns.map((b, i) => (((((((("<button class=\"dlg-btn" + String((b.primary ? " primary" : ""))) + String((b.danger ? " danger" : ""))) + "\" data-i=\"") + String(i)) + "\">") + String(escapeHtml(b.label))) + "</button>"))).join(""))) + "</div>\n        </div>");
     host.appendChild(back);
     dlg = back.querySelector(".dlg");
     function done(val) {
@@ -361,10 +337,7 @@ function openDialog(o) {
         return;
       }
       back.classList.add("closing");
-      function later_3() {
-        return back.remove();
-      }
-      setTimeout(later_3, 160);
+      setTimeout(() => back.remove(), 160);
       document.removeEventListener("keydown", onKey, true);
       resolve({value: val, el: dlg});
       setTimeout(focusGrid, 0);
@@ -377,10 +350,7 @@ function openDialog(o) {
         done(null);
       }
       if ((((e.key === "Enter") && (!e.shiftKey)) && (e.target.tagName !== "TEXTAREA")) && (!e.target.closest(".dlg-btn"))) {
-        function find_b_2(b) {
-          return b.primary;
-        }
-        p = btns.find(find_b_2);
+        p = btns.find((b) => b.primary);
         if (p) {
           e.preventDefault();
           e.stopPropagation();
@@ -389,28 +359,19 @@ function openDialog(o) {
       }
     }
     document.addEventListener("keydown", onKey, true);
-    function on_mousedown_3(e) {
+    function on_mousedown_2(e) {
       if (e.target === back) {
         done(null);
       }
     }
-    back.addEventListener("mousedown", on_mousedown_3);
-    function on_click_3() {
-      return done(null);
-    }
-    dlg.querySelector(".dlg-x").addEventListener("click", on_click_3);
-    function each_b(b) {
-      function on_click_4() {
-        return done(btns[(+b.dataset.i)].value);
-      }
-      return b.addEventListener("click", on_click_4);
-    }
-    dlg.querySelectorAll(".dlg-btn").forEach(each_b);
+    back.addEventListener("mousedown", on_mousedown_2);
+    dlg.querySelector(".dlg-x").addEventListener("click", () => done(null));
+    dlg.querySelectorAll(".dlg-btn").forEach((b) => b.addEventListener("click", () => done(btns[(+b.dataset.i)].value)));
     if (o.onOpen) {
       o.onOpen(dlg, done);
     }
     first = dlg.querySelector("input:not([type=checkbox]):not([type=radio]), select, textarea");
-    function later_4() {
+    function later_2() {
       let p;
       if (first) {
         first.focus();
@@ -424,7 +385,7 @@ function openDialog(o) {
         }
       }
     }
-    setTimeout(later_4, 30);
+    setTimeout(later_2, 30);
   }
   return new Promise(fn_resolve);
 }
@@ -469,10 +430,7 @@ function pulseSelection() {
     el.className = "fx-pulse";
     placeBox(el, rangeRect(R));
     ov.appendChild(el);
-    function later_5() {
-      return el.remove();
-    }
-    setTimeout(later_5, 520);
+    setTimeout(() => el.remove(), 520);
   }
 }
 function setBorders(kind, color) {
@@ -650,15 +608,9 @@ function growFont(dir) {
   cur = curStyle().size || 13;
   let next;
   if (dir > 0) {
-    function find_s(s) {
-      return s > cur;
-    }
-    next = FONT_SIZES.find(find_s) || (cur + 8);
+    next = FONT_SIZES.find((s) => (s > cur)) || (cur + 8);
   } else {
-    function find_s_2(s) {
-      return s < cur;
-    }
-    next = [...FONT_SIZES].reverse().find(find_s_2) || Math.max(4, (cur - 1));
+    next = Array.from(FONT_SIZES).reverse().find((s) => (s < cur)) || Math.max(4, (cur - 1));
   }
   setFontSize(next);
 }
@@ -673,71 +625,20 @@ function needSingleRange() {
   }
   return true;
 }
-function run_0bgh() {
+function run_ymg5() {
   saveNow();
   flashSaved();
   toast("Saved in this browser! Use File → Save a Copy for a file!");
 }
-function run_0bgh_2() {
-  return pasteFromButton("all");
-}
-function run_0bgh_3() {
-  return doCopy(true);
-}
-function run_0bgh_4() {
-  return doCopy(false);
-}
-function run_0bgh_5(el, e) {
-  return startPainter((e && (e.detail === 2)));
-}
-function run_0bgh_6() {
-  return growFont(1);
-}
-function run_0bgh_7() {
-  return growFont((-1));
-}
-function run_0bgh_8() {
-  return toggleStyleKey("b");
-}
-function run_0bgh_9() {
-  return toggleStyleKey("i");
-}
-function run_0bgh_10() {
-  return toggleStyleKey("u");
-}
-function run_0bgh_11() {
-  return toggleStyleKey("s");
-}
-function run_0bgh_12() {
-  return setBorders(lastBorder);
-}
-function run_0bgh_13() {
+function run_ymg5_2() {
   styleAll("fill", lastFill);
   pulseSelection();
 }
-function run_0bgh_14() {
+function run_ymg5_3() {
   styleAll("color", lastFontColor);
   pulseSelection();
 }
-function run_0bgh_15() {
-  return styleAll("valign", ((curStyle().valign === "top") ? null : "top"));
-}
-function run_0bgh_16() {
-  return styleAll("valign", ((curStyle().valign === "middle") ? null : "middle"));
-}
-function run_0bgh_17() {
-  return styleAll("valign", null);
-}
-function run_0bgh_18() {
-  return styleAll("align", ((curStyle().align === "left") ? null : "left"));
-}
-function run_0bgh_19() {
-  return styleAll("align", ((curStyle().align === "center") ? null : "center"));
-}
-function run_0bgh_20() {
-  return styleAll("align", ((curStyle().align === "right") ? null : "right"));
-}
-function run_0bgh_21() {
+function run_ymg5_4() {
   let R;
   toggleStyleKey("wrap");
   R = rng();
@@ -745,150 +646,21 @@ function run_0bgh_21() {
     autoGrowRowAll(r);
   }
 }
-function run_0bgh_22() {
-  return styleAll("indent", Math.min(15, (((curStyle().indent || 0)) + 1)));
-}
-function run_0bgh_23() {
-  return styleAll("indent", (Math.max(0, (((curStyle().indent || 0)) - 1)) || null));
-}
-function run_0bgh_24() {
-  return setNumFormat("currency", 2);
-}
-function run_0bgh_25() {
-  return setNumFormat("percent", 0);
-}
-function run_0bgh_26() {
-  return setNumFormat("comma", 2);
-}
-function run_0bgh_27() {
-  return bumpDecimals(1);
-}
-function run_0bgh_28() {
-  return bumpDecimals((-1));
-}
-function run_0bgh_29() {
-  return formatCellsDialog();
-}
-function run_0bgh_30(el) {
-  return showKeydownBarForCells(el);
-}
-function run_0bgh_31() {
-  return autoSum("SUM");
-}
-function run_0bgh_32() {
-  return insertFunctionDialog();
-}
-function run_0bgh_33() {
-  return togglePref("showFormulas");
-}
-function run_0bgh_34() {
-  return togglePref("limited");
-}
-function run_0bgh_35() {
+function run_ymg5_5() {
   evaluateFormulas();
   toast("Recalculated!");
 }
-function run_0bgh_36() {
-  return editNote(sel.act.r, sel.act.c);
-}
-function run_0bgh_37() {
-  return insertNowValue("date");
-}
-function run_0bgh_38() {
-  return insertNowValue("time");
-}
-function run_0bgh_39() {
-  return openFind(false);
-}
-function run_0bgh_40() {
-  return openFind(true);
-}
-function run_0bgh_41() {
-  return addSheet();
-}
-function run_0bgh_42() {
-  return switchSheet(Math.max(0, (book.active - 1)));
-}
-function run_0bgh_43() {
-  return switchSheet(Math.min((book.sheets.length - 1), (book.active + 1)));
-}
-function run_0bgh_44() {
-  return setZoom((Math.round((((zf() + 0.1)) * 100)) / 100));
-}
-function run_0bgh_45() {
-  return setZoom((Math.round((((zf() - 0.1)) * 100)) / 100));
-}
-function run_0bgh_46() {
-  return setZoom(1);
-}
-function run_0bgh_47() {
-  return document.body.classList.toggle("ribbon-min");
-}
-function run_0bgh_48() {
-  return helpDialog("overview");
-}
-function run_0bgh_49() {
-  return helpDialog("keys");
-}
-function run_0bgh_50() {
-  return helpDialog("functions");
-}
-function run_0bgh_51() {
-  return insertRowsAtSel();
-}
-function run_0bgh_52() {
-  return insertColsAtSel();
-}
-function run_0bgh_53() {
-  return deleteRowsAtSel();
-}
-function run_0bgh_54() {
-  return deleteColsAtSel();
-}
-function run_0bgh_55() {
+function run_ymg5_6() {
   allRanges().forEach(poof);
-  function change_fn_6() {
-    return clearContents(null, "all");
-  }
-  change(change_fn_6);
+  change(() => clearContents(null, "all"));
 }
-function run_0bgh_56() {
-  function change_fn_7() {
-    return clearContents(null, "formats");
-  }
-  return change(change_fn_7);
-}
-function run_0bgh_57() {
-  return fillDir("down");
-}
-function run_0bgh_58() {
-  return fillDir("right");
-}
-function run_0bgh_59() {
-  return fillDir("up");
-}
-function run_0bgh_60() {
-  return fillDir("left");
-}
-function run_0bgh_61() {
-  return openBackstage("options");
-}
-function run_0bgh_62() {
-  return openBackstage("new");
-}
-function run_0bgh_63() {
-  return setLayout("excel");
-}
-function run_0bgh_64() {
-  return setLayout("classic");
-}
-function run_0bgh_65() {
+function run_ymg5_7() {
   prefs.sideCollapsed = !prefs.sideCollapsed;
   savePrefs();
   applyPrefs();
   afterLayoutShift(380);
 }
-CMD = {save: {label: "Save", icon: "save", run: run_0bgh}, undo: {label: "Undo", icon: "undo", run: undo, edit: true}, redo: {label: "Redo", icon: "redo", run: redo}, paste: {label: "Paste", icon: "paste", run: run_0bgh_2}, cut: {label: "Cut", icon: "cut", run: run_0bgh_3}, copy: {label: "Copy", icon: "copy", run: run_0bgh_4}, painter: {label: "Format Painter", icon: "brush", run: run_0bgh_5}, growFont: {label: "Increase Font Size", icon: "growFont", run: run_0bgh_6}, shrinkFont: {label: "Decrease Font Size", icon: "shrinkFont", run: run_0bgh_7}, bold: {label: "Bold", run: run_0bgh_8}, italic: {label: "Italic", run: run_0bgh_9}, underline: {label: "Underline", run: run_0bgh_10}, strike: {label: "Strikethrough", run: run_0bgh_11}, borderBottom: {label: "Borders", icon: "borders", run: run_0bgh_12}, fillColor: {label: "Fill Color", icon: "bucket", run: run_0bgh_13}, fontColor: {label: "Font Color", run: run_0bgh_14}, alignTop: {label: "Top Align", icon: "vTop", run: run_0bgh_15}, alignMiddle: {label: "Middle Align", icon: "vMid", run: run_0bgh_16}, alignBottom: {label: "Bottom Align", icon: "vBot", run: run_0bgh_17}, alignLeft: {label: "Align Left", icon: "aLeft", run: run_0bgh_18}, alignCenter: {label: "Center", icon: "aCenter", run: run_0bgh_19}, alignRight: {label: "Align Right", icon: "aRight", run: run_0bgh_20}, wrap: {label: "Wrap Text", icon: "wrap", run: run_0bgh_21}, indent: {label: "Increase Indent", icon: "indent", run: run_0bgh_22}, outdent: {label: "Decrease Indent", icon: "outdent", run: run_0bgh_23}, checkbox: {label: "Insert Checkboxes", icon: "checkbox", run: insertCheckboxes}, fmtCurrency: {label: "Currency Format", run: run_0bgh_24}, fmtPercent: {label: "Percent Style", run: run_0bgh_25}, fmtComma: {label: "Comma Style", run: run_0bgh_26}, decMore: {label: "Increase Decimal", icon: "decMore", run: run_0bgh_27}, decLess: {label: "Decrease Decimal", icon: "decLess", run: run_0bgh_28}, formatCellsDialog: {label: "Format Cells…", icon: "format", run: run_0bgh_29}, keydownCells: {label: "Keydown Styles", icon: "sparkle", run: run_0bgh_30, edit: true}, autoSum: {label: "AutoSum", icon: "sigma", run: run_0bgh_31}, insertFunction: {label: "Insert Function", run: run_0bgh_32, edit: true}, showFormulas: {label: "Show Formulas", icon: "showFormulas", run: run_0bgh_33}, limited: {label: "Limited Grid", icon: "table", run: run_0bgh_34}, calcNow: {label: "Calculate Now", icon: "calc", run: run_0bgh_35}, traceRefs: {label: "Trace Precedents", icon: "trace", run: tracePrecedents}, newNote: {label: "New Note", icon: "note", run: run_0bgh_36}, insertDate: {label: "Insert Today's Date", icon: "calendar", run: run_0bgh_37}, insertTime: {label: "Insert Current Time", icon: "clock", run: run_0bgh_38}, find: {label: "Find", icon: "find", run: run_0bgh_39}, replace: {label: "Replace", icon: "find", run: run_0bgh_40}, goTo: {label: "Go To", icon: "goto", run: goToDialog}, addSheet: {label: "New Sheet", icon: "plus", run: run_0bgh_41}, prevSheet: {label: "Previous Sheet", icon: "arrowL", run: run_0bgh_42}, nextSheet: {label: "Next Sheet", icon: "arrowR", run: run_0bgh_43}, zoomIn: {label: "Zoom In", icon: "zoom", run: run_0bgh_44}, zoomOut: {label: "Zoom Out", icon: "zoom", run: run_0bgh_45}, zoom100: {label: "Zoom to 100%", run: run_0bgh_46}, zoomSel: {label: "Zoom to Selection", icon: "zoomSel", run: zoomToSelection}, toggleRibbon: {label: "Collapse the Ribbon", icon: "chevUp", run: run_0bgh_47}, help: {label: "Help Deck", icon: "help", run: run_0bgh_48}, shortcuts: {label: "Keyboard Shortcuts", icon: "keyboard", run: run_0bgh_49}, functionList: {label: "Function List", run: run_0bgh_50}, insertRows: {label: "Insert Sheet Rows", icon: "insertRow", run: run_0bgh_51}, insertCols: {label: "Insert Sheet Columns", icon: "insertRow", run: run_0bgh_52}, deleteRows: {label: "Delete Sheet Rows", icon: "deleteRow", run: run_0bgh_53}, deleteCols: {label: "Delete Sheet Columns", icon: "deleteRow", run: run_0bgh_54}, clearAll: {label: "Clear All", icon: "eraser", run: run_0bgh_55}, clearFormats: {label: "Clear Formats", icon: "eraser", run: run_0bgh_56}, clearContents: {label: "Clear Contents", icon: "eraser", run: deleteSelection}, fillDown: {label: "Fill Down", icon: "fillDown", run: run_0bgh_57}, fillRight: {label: "Fill Right", icon: "fillDown", run: run_0bgh_58}, fillUp: {label: "Fill Up", icon: "fillDown", run: run_0bgh_59}, fillLeft: {label: "Fill Left", icon: "fillDown", run: run_0bgh_60}, selectAll: {label: "Select All", run: selectAllSmart}, settings: {label: "Settings", icon: "gear", run: run_0bgh_61}, templates: {label: "Templates", icon: "sparkle", run: run_0bgh_62}, layoutExcel: {label: "Layout: Excel", icon: "layout", run: run_0bgh_63}, layoutClassic: {label: "Layout: Imbuer Classic", icon: "layout", run: run_0bgh_64}, toggleSide: {label: "Collapse the Sidebar", icon: "arrowL", run: run_0bgh_65}};
+CMD = {save: {label: "Save", icon: "save", run: run_ymg5}, undo: {label: "Undo", icon: "undo", run: undo, edit: true}, redo: {label: "Redo", icon: "redo", run: redo}, paste: {label: "Paste", icon: "paste", run: () => pasteFromButton("all")}, cut: {label: "Cut", icon: "cut", run: () => doCopy(true)}, copy: {label: "Copy", icon: "copy", run: () => doCopy(false)}, painter: {label: "Format Painter", icon: "brush", run: (el, e) => startPainter((e && (e.detail === 2)))}, growFont: {label: "Increase Font Size", icon: "growFont", run: () => growFont(1)}, shrinkFont: {label: "Decrease Font Size", icon: "shrinkFont", run: () => growFont((-1))}, bold: {label: "Bold", run: () => toggleStyleKey("b")}, italic: {label: "Italic", run: () => toggleStyleKey("i")}, underline: {label: "Underline", run: () => toggleStyleKey("u")}, strike: {label: "Strikethrough", run: () => toggleStyleKey("s")}, borderBottom: {label: "Borders", icon: "borders", run: () => setBorders(lastBorder)}, fillColor: {label: "Fill Color", icon: "bucket", run: run_ymg5_2}, fontColor: {label: "Font Color", run: run_ymg5_3}, alignTop: {label: "Top Align", icon: "vTop", run: () => styleAll("valign", ((curStyle().valign === "top") ? null : "top"))}, alignMiddle: {label: "Middle Align", icon: "vMid", run: () => styleAll("valign", ((curStyle().valign === "middle") ? null : "middle"))}, alignBottom: {label: "Bottom Align", icon: "vBot", run: () => styleAll("valign", null)}, alignLeft: {label: "Align Left", icon: "aLeft", run: () => styleAll("align", ((curStyle().align === "left") ? null : "left"))}, alignCenter: {label: "Center", icon: "aCenter", run: () => styleAll("align", ((curStyle().align === "center") ? null : "center"))}, alignRight: {label: "Align Right", icon: "aRight", run: () => styleAll("align", ((curStyle().align === "right") ? null : "right"))}, wrap: {label: "Wrap Text", icon: "wrap", run: run_ymg5_4}, indent: {label: "Increase Indent", icon: "indent", run: () => styleAll("indent", Math.min(15, (((curStyle().indent || 0)) + 1)))}, outdent: {label: "Decrease Indent", icon: "outdent", run: () => styleAll("indent", (Math.max(0, (((curStyle().indent || 0)) - 1)) || null))}, checkbox: {label: "Insert Checkboxes", icon: "checkbox", run: insertCheckboxes}, fmtCurrency: {label: "Currency Format", run: () => setNumFormat("currency", 2)}, fmtPercent: {label: "Percent Style", run: () => setNumFormat("percent", 0)}, fmtComma: {label: "Comma Style", run: () => setNumFormat("comma", 2)}, decMore: {label: "Increase Decimal", icon: "decMore", run: () => bumpDecimals(1)}, decLess: {label: "Decrease Decimal", icon: "decLess", run: () => bumpDecimals((-1))}, formatCellsDialog: {label: "Format Cells…", icon: "format", run: () => formatCellsDialog()}, keydownCells: {label: "Keydown Styles", icon: "sparkle", run: (el) => showKeydownBarForCells(el), edit: true}, autoSum: {label: "AutoSum", icon: "sigma", run: () => autoSum("SUM")}, insertFunction: {label: "Insert Function", run: () => insertFunctionDialog(), edit: true}, showFormulas: {label: "Show Formulas", icon: "showFormulas", run: () => togglePref("showFormulas")}, limited: {label: "Limited Grid", icon: "table", run: () => togglePref("limited")}, calcNow: {label: "Calculate Now", icon: "calc", run: run_ymg5_5}, traceRefs: {label: "Trace Precedents", icon: "trace", run: tracePrecedents}, newNote: {label: "New Note", icon: "note", run: () => editNote(sel.act.r, sel.act.c)}, insertDate: {label: "Insert Today's Date", icon: "calendar", run: () => insertNowValue("date")}, insertTime: {label: "Insert Current Time", icon: "clock", run: () => insertNowValue("time")}, find: {label: "Find", icon: "find", run: () => openFind(false)}, replace: {label: "Replace", icon: "find", run: () => openFind(true)}, goTo: {label: "Go To", icon: "goto", run: goToDialog}, addSheet: {label: "New Sheet", icon: "plus", run: () => addSheet()}, prevSheet: {label: "Previous Sheet", icon: "arrowL", run: () => switchSheet(Math.max(0, (book.active - 1)))}, nextSheet: {label: "Next Sheet", icon: "arrowR", run: () => switchSheet(Math.min((book.sheets.length - 1), (book.active + 1)))}, zoomIn: {label: "Zoom In", icon: "zoom", run: () => setZoom((Math.round((((zf() + 0.1)) * 100)) / 100))}, zoomOut: {label: "Zoom Out", icon: "zoom", run: () => setZoom((Math.round((((zf() - 0.1)) * 100)) / 100))}, zoom100: {label: "Zoom to 100%", run: () => setZoom(1)}, zoomSel: {label: "Zoom to Selection", icon: "zoomSel", run: zoomToSelection}, toggleRibbon: {label: "Collapse the Ribbon", icon: "chevUp", run: () => document.body.classList.toggle("ribbon-min")}, help: {label: "Help Deck", icon: "help", run: () => helpDialog("overview")}, shortcuts: {label: "Keyboard Shortcuts", icon: "keyboard", run: () => helpDialog("keys")}, functionList: {label: "Function List", run: () => helpDialog("functions")}, insertRows: {label: "Insert Sheet Rows", icon: "insertRow", run: () => insertRowsAtSel()}, insertCols: {label: "Insert Sheet Columns", icon: "insertRow", run: () => insertColsAtSel()}, deleteRows: {label: "Delete Sheet Rows", icon: "deleteRow", run: () => deleteRowsAtSel()}, deleteCols: {label: "Delete Sheet Columns", icon: "deleteRow", run: () => deleteColsAtSel()}, clearAll: {label: "Clear All", icon: "eraser", run: run_ymg5_6}, clearFormats: {label: "Clear Formats", icon: "eraser", run: () => change(() => clearContents(null, "formats"))}, clearContents: {label: "Clear Contents", icon: "eraser", run: deleteSelection}, fillDown: {label: "Fill Down", icon: "fillDown", run: () => fillDir("down")}, fillRight: {label: "Fill Right", icon: "fillDown", run: () => fillDir("right")}, fillUp: {label: "Fill Up", icon: "fillDown", run: () => fillDir("up")}, fillLeft: {label: "Fill Left", icon: "fillDown", run: () => fillDir("left")}, selectAll: {label: "Select All", run: selectAllSmart}, settings: {label: "Settings", icon: "gear", run: () => openBackstage("options")}, templates: {label: "Templates", icon: "sparkle", run: () => openBackstage("new")}, layoutExcel: {label: "Layout: Excel", icon: "layout", run: () => setLayout("excel")}, layoutClassic: {label: "Layout: Imbuer Classic", icon: "layout", run: () => setLayout("classic")}, toggleSide: {label: "Collapse the Sidebar", icon: "arrowL", run: run_ymg5_7}};
 function setLayout(l) {
   let app;
   if (prefs.layout === l) {
@@ -912,12 +684,12 @@ function setLayout(l) {
   }
   app = document.getElementById("app");
   app.classList.add("layout-out");
-  function later_6() {
+  function later_3() {
     swap();
     app.classList.remove("layout-out");
     restartAnim(app, "layout-in");
   }
-  setTimeout(later_6, 200);
+  setTimeout(later_3, 200);
 }
 function afterLayoutShift(delay) {
   function run() {
@@ -930,10 +702,7 @@ function afterLayoutShift(delay) {
   }
 }
 function syncLayoutCards() {
-  function each_b_2(b) {
-    return b.classList.toggle("on", (b.dataset.layout === prefs.layout));
-  }
-  document.querySelectorAll("[data-layout]").forEach(each_b_2);
+  document.querySelectorAll("[data-layout]").forEach((b) => b.classList.toggle("on", (b.dataset.layout === prefs.layout)));
 }
 function registerCommands(more) {
   Object.assign(CMD, more);
@@ -1042,17 +811,17 @@ function insertNowValue(kind) {
     return;
   }
   s = sh();
-  function change_fn_8() {
+  function change_fn_6() {
     setRaw(s, sel.act.r, sel.act.c, val);
     autoFormat(s, sel.act.r, sel.act.c, val);
   }
-  change(change_fn_8);
+  change(change_fn_6);
   animCell(sel.act.r, sel.act.c, "in");
 }
 function insertCheckboxes() {
   let s;
   s = sh();
-  function change_fn_9() {
+  function change_fn_7() {
     function for_each_selected_fn_r(r, c) {
       let id, st, v;
       id = idOf(r, c);
@@ -1068,11 +837,8 @@ function insertCheckboxes() {
     }
     forEachSelected(for_each_selected_fn_r);
   }
-  change(change_fn_9);
-  function for_each_selected_fn_r_2(r, c) {
-    return animCell(r, c, "pop", ((((r - rng().r0) + ((c - rng().c0)))) * 25));
-  }
-  forEachSelected(for_each_selected_fn_r_2);
+  change(change_fn_7);
+  forEachSelected((r, c) => animCell(r, c, "pop", ((((r - rng().r0) + ((c - rng().c0)))) * 25)));
 }
 function autoGrowRowAll(r) {
   let s, need, st, t;
@@ -1132,7 +898,7 @@ function fillDir(dir) {
 function copyFill(src, R) {
   let s;
   s = sh();
-  function change_fn_10() {
+  function change_fn_8() {
     let sr, scc, raw, st;
     for (let r = R.r0; r <= R.r1; r += 1) {
       for (let c = R.c0; c <= R.c1; c += 1) {
@@ -1152,7 +918,7 @@ function copyFill(src, R) {
       }
     }
   }
-  change(change_fn_10);
+  change(change_fn_8);
   for (let r = R.r0; r <= R.r1; r += 1) {
     for (let c = R.c0; c <= R.c1; c += 1) {
       if (!inRange(src, r, c)) {
@@ -1189,7 +955,7 @@ function painterApply() {
   s = sh();
   h = p.m.length;
   w = p.m[0].length;
-  function change_fn_11() {
+  function change_fn_9() {
     let rows, cols, id, st;
     rows = Math.max(((R.r1 - R.r0) + 1), h);
     cols = Math.max(((R.c1 - R.c0) + 1), w);
@@ -1208,7 +974,7 @@ function painterApply() {
       }
     }
   }
-  change(change_fn_11);
+  change(change_fn_9);
   pulseSelection();
   playAeroClickSound(820, 0.08);
   if (!p.sticky) {
@@ -1406,29 +1172,23 @@ function pasteExternal(text) {
   r0 = rng().r0;
   c0 = rng().c0;
   grew = false;
-  function change_fn_12() {
-    function map_r(r) {
-      return r.length;
-    }
-    grew = ensureSize(s, ((r0 + rows.length) - 1), (c0 + Math.max(...rows.map(map_r))));
+  function change_fn_10() {
+    grew = ensureSize(s, ((r0 + rows.length) - 1), (c0 + Math.max(...rows.map((r) => r.length))));
     function each_row_2(row, i) {
-      function each_v(v, j) {
+      function each_v_2(v, j) {
         if (((r0 + i) > s.rows) || ((c0 + j) >= s.cols)) {
           return;
         }
         setRaw(s, (r0 + i), (c0 + j), v);
         autoFormat(s, (r0 + i), (c0 + j), v);
       }
-      return row.forEach(each_v);
+      return row.forEach(each_v_2);
     }
     rows.forEach(each_row_2);
     sel.anchor = {r: r0, c: c0};
-    function map_r_2(r) {
-      return r.length;
-    }
-    sel.focus = clampCell({r: ((r0 + rows.length) - 1), c: ((c0 + Math.max(...rows.map(map_r_2))) - 1)});
+    sel.focus = clampCell({r: ((r0 + rows.length) - 1), c: ((c0 + Math.max(...rows.map((r) => r.length))) - 1)});
   }
-  change(change_fn_12, {rebuild: grew});
+  change(change_fn_10, {rebuild: grew});
   cascadeIn(rng());
 }
 function cascadeIn(R) {
@@ -1448,10 +1208,7 @@ function pasteClip(modeName) {
     return;
   }
   s = sh();
-  function find_x(x) {
-    return x.id === clip.sheetId;
-  }
-  src = book.sheets.find(find_x);
+  src = book.sheets.find((x) => (x.id === clip.sheetId));
   D = rng();
   h = clip.cells.length;
   w = clip.cells[0].length;
@@ -1467,7 +1224,7 @@ function pasteClip(modeName) {
   tilesC = ((dw % w) === 0) ? (dw / w) : 1;
   target = {r0: D.r0, c0: D.c0, r1: ((D.r0 + (h * tilesR)) - 1), c1: ((D.c0 + (w * tilesC)) - 1)};
   grew = false;
-  function change_fn_13() {
+  function change_fn_11() {
     let cell, srcR, srcC, raw, v;
     grew = ensureSize(s, target.r1, (target.c1 + 1));
     if (clip.cut && src) {
@@ -1524,7 +1281,7 @@ function pasteClip(modeName) {
     sel.focus = clampCell({r: target.r1, c: target.c1});
     sel.act = {r: target.r0, c: target.c0};
   }
-  change(change_fn_13, {rebuild: grew});
+  change(change_fn_11, {rebuild: grew});
   cascadeIn(target);
   if (clip.cut) {
     clearClip();
@@ -1538,10 +1295,7 @@ function syncRibbonState() {
   }
   st = curStyle();
   function on(cmd, v) {
-    function each_b_3(b) {
-      return b.classList.toggle("on", (!(!v)));
-    }
-    return document.querySelectorAll(`[data-cmd="${cmd}"]`).forEach(each_b_3);
+    return document.querySelectorAll(`[data-cmd="${cmd}"]`).forEach((b) => b.classList.toggle("on", (!(!v))));
   }
   on("bold", st.b);
   on("italic", st.i);
@@ -1577,10 +1331,7 @@ function wireCombos() {
     if (e.key === "Enter") {
       e.preventDefault();
       v = fn.value.trim();
-      function find_f_2(f) {
-        return f[0].toLowerCase() === v.toLowerCase();
-      }
-      hit = FONT_LIST.find(find_f_2);
+      hit = FONT_LIST.find((f) => (f[0].toLowerCase() === v.toLowerCase()));
       setFont((hit ? hit[1] : ((v ? ((("'" + String(v.replace(/'/g, ""))) + "', sans-serif")) : ""))));
       focusGrid();
     }
@@ -1639,26 +1390,20 @@ function wireCombos() {
     }
   }
   nb.addEventListener("keydown", on_keydown_4);
-  function on_blur() {
-    return setTimeout(updateNameBox, 0);
-  }
-  nb.addEventListener("blur", on_blur);
-  function on_mousedown_4(e) {
+  nb.addEventListener("blur", () => setTimeout(updateNameBox, 0));
+  function on_mousedown_3(e) {
     e.preventDefault();
     cancelEdit();
   }
-  document.getElementById("fx-cancel").addEventListener("mousedown", on_mousedown_4);
-  function on_mousedown_5(e) {
+  document.getElementById("fx-cancel").addEventListener("mousedown", on_mousedown_3);
+  function on_mousedown_4(e) {
     e.preventDefault();
     if (isEditing()) {
       commitEdit(0, 0);
     }
   }
-  document.getElementById("fx-enter").addEventListener("mousedown", on_mousedown_5);
-  function on_click_5() {
-    return document.body.classList.toggle("fbar-tall");
-  }
-  document.getElementById("fbar-expand").addEventListener("click", on_click_5);
+  document.getElementById("fx-enter").addEventListener("mousedown", on_mousedown_4);
+  document.getElementById("fbar-expand").addEventListener("click", () => document.body.classList.toggle("fbar-tall"));
   bn = document.getElementById("book-name");
   syncBookName();
   function on_input() {
@@ -1708,10 +1453,7 @@ function goToRef(text) {
     ref = text.slice((bang + 1));
   }
   if (sheetName) {
-    function find_index_s(s) {
-      return s.name.toLowerCase() === sheetName.toLowerCase();
-    }
-    i = book.sheets.findIndex(find_index_s);
+    i = book.sheets.findIndex((s) => (s.name.toLowerCase() === sheetName.toLowerCase()));
     if (i < 0) {
       toast((("There is no sheet named " + sheetName) + "!"));
       return false;
@@ -1746,252 +1488,39 @@ async function goToDialog() {
   }
 }
 function fnMenu(cat) {
-  function keep_f(f) {
-    return f.cat === cat;
-  }
-  function map_f(f) {
-    function run_2() {
-      return insertFunctionName(f.name);
-    }
-    return {label: f.name, title: ((f.sig + " — ") + f.desc), run: run_2};
-  }
-  return FormulaEngine.functionList().filter(keep_f).map(map_f);
+  return FormulaEngine.functionList().filter((f) => (f.cat === cat)).map((f) => ({label: f.name, title: ((f.sig + " — ") + f.desc), run: () => insertFunctionName(f.name)}));
 }
-function layout_0bgh() {
-  function run_3() {
-    return setLayout("excel");
-  }
-  function run_4() {
-    return setLayout("classic");
-  }
-  function run_5() {
-    return openBackstage("options");
-  }
-  return [{label: "Excel", icon: "layout", checked: (prefs.layout !== "classic"), run: run_3}, {label: "Imbuer Classic", icon: "sparkle", checked: (prefs.layout === "classic"), run: run_4}, {sep: true}, {label: "Settings…", icon: "gear", run: run_5}];
-}
-function paste_0bgh() {
-  function run_6() {
-    return pasteFromButton("all");
-  }
-  function run_7() {
-    return pasteFromButton("values");
-  }
-  function run_8() {
-    return pasteFromButton("formulas");
-  }
-  function run_9() {
-    return pasteFromButton("formats");
-  }
-  function run_10() {
-    return pasteFromButton("transpose");
-  }
-  return [{label: "Paste", icon: "paste", kbd: "⌘V", run: run_6}, {label: "Paste Values", icon: "paste", run: run_7}, {label: "Paste Formulas", icon: "paste", run: run_8}, {label: "Paste Formatting", icon: "brush", run: run_9}, {label: "Transpose", icon: "refresh", run: run_10}];
-}
-function fonts_0bgh() {
-  function map_f_2(f) {
-    function run_11() {
-      return setFont(f[1]);
-    }
-    return {label: f[0], style: (("font-family:" + String((f[1] || "inherit")))), checked: (((curStyle().font || "")) === f[1]), run: run_11};
-  }
-  return FONT_LIST.map(map_f_2);
-}
-function sizes_0bgh() {
-  function map_sz(sz) {
-    function run_12() {
-      return setFontSize(sz);
-    }
-    return {label: String(sz), checked: (((curStyle().size || 13)) === sz), run: run_12};
-  }
-  return FONT_SIZES.map(map_sz);
-}
-function borders_0bgh() {
+function borders_ymg5() {
   function b(label, kind) {
-    function run_13() {
-      return setBorders(kind);
-    }
-    return {label: label, icon: "borders", run: run_13};
+    return {label: label, icon: "borders", run: () => setBorders(kind)};
   }
-  function run_14() {
-    function on_pick(c) {
-      return setBorders(((lastBorder === "none") ? "all" : lastBorder), (c || "#000000"));
-    }
-    return paletteMenu(document.querySelector("[data-menu=\"borders\"]"), {onPick: on_pick});
-  }
-  return [b("Bottom Border", "bottom"), b("Top Border", "top"), b("Left Border", "left"), b("Right Border", "right"), {sep: true}, b("No Border", "none"), b("All Borders", "all"), b("Outside Borders", "outside"), b("Thick Outside Borders", "thickOutside"), {sep: true}, b("Bottom Double Border", "doubleBottom"), b("Thick Bottom Border", "thickBottom"), b("Top and Bottom Border", "topBottom"), {sep: true}, {label: "Border Color…", icon: "droplet", run: run_14}];
+  return [b("Bottom Border", "bottom"), b("Top Border", "top"), b("Left Border", "left"), b("Right Border", "right"), {sep: true}, b("No Border", "none"), b("All Borders", "all"), b("Outside Borders", "outside"), b("Thick Outside Borders", "thickOutside"), {sep: true}, b("Bottom Double Border", "doubleBottom"), b("Thick Bottom Border", "thickBottom"), b("Top and Bottom Border", "topBottom"), {sep: true}, {label: "Border Color…", icon: "droplet", run: () => paletteMenu(document.querySelector("[data-menu=\"borders\"]"), {onPick: (c) => setBorders(((lastBorder === "none") ? "all" : lastBorder), (c || "#000000"))})}];
 }
-function num_formats_0bgh() {
-  function map_k(k) {
-    function run_15() {
-      return setNumFormat(k);
-    }
-    return {html: `<span class="nf-name">${FORMATS[k].label}</span><span class="nf-sample">${escapeHtml(sampleFor(k))}</span>`, label: FORMATS[k].label, checked: (((curStyle().fmt || "general")) === k), run: run_15};
-  }
-  function run_16() {
-    return formatCellsDialog();
-  }
-  return Object.keys(FORMATS).map(map_k).concat([{sep: true}, {label: "More Number Formats…", icon: "format", run: run_16}]);
-}
-function auto_sum_0bgh() {
-  function run_17() {
-    return autoSum("SUM");
-  }
-  function run_18() {
-    return autoSum("AVERAGE");
-  }
-  function run_19() {
-    return autoSum("COUNT");
-  }
-  function run_20() {
-    return autoSum("MAX");
-  }
-  function run_21() {
-    return autoSum("MIN");
-  }
-  function run_22() {
-    return insertFunctionDialog();
-  }
-  return [{html: "<b class=\"glyph sigma\">Σ</b> Sum", label: "Sum", run: run_17}, {label: "Average", run: run_18}, {label: "Count Numbers", run: run_19}, {label: "Max", run: run_20}, {label: "Min", run: run_21}, {sep: true}, {label: "More Functions…", run: run_22}];
-}
-function fill_0bgh() {
-  function run_23() {
-    return fillDir("down");
-  }
-  function run_24() {
-    return fillDir("right");
-  }
-  function run_25() {
-    return fillDir("up");
-  }
-  function run_26() {
-    return fillDir("left");
-  }
-  function run_27() {
-    return runCmd("fillSeries");
-  }
-  return [{label: "Down", icon: "fillDown", kbd: "⌘D", run: run_23}, {label: "Right", icon: "arrowR", kbd: "⌘R", run: run_24}, {label: "Up", icon: "chevUp", run: run_25}, {label: "Left", icon: "arrowL", run: run_26}, {sep: true}, {label: "Series…", icon: "fillDown", run: run_27}];
-}
-function clear_0bgh() {
-  function run_28() {
-    return runCmd("clearAll");
-  }
-  function run_29() {
-    return runCmd("clearFormats");
-  }
-  function run_30() {
-    return runCmd("clearContents");
-  }
-  function run_31() {
-    function change_fn_14() {
-      return clearContents(null, "notes");
-    }
-    return change(change_fn_14);
-  }
-  return [{label: "Clear All", icon: "eraser", run: run_28}, {label: "Clear Formats", icon: "eraser", run: run_29}, {label: "Clear Contents", icon: "eraser", kbd: "Del", run: run_30}, {label: "Clear Notes", icon: "note", run: run_31}];
-}
-function find_select_0bgh() {
-  function run_32() {
-    return openFind(false);
-  }
-  function run_33() {
-    return openFind(true);
-  }
-  function run_34() {
-    function select_where_fn_raw(raw) {
-      return raw[0] === "=";
-    }
-    return selectWhere(select_where_fn_raw);
-  }
-  function run_35() {
-    function select_where_fn_raw_2(raw, id) {
-      return !(!sh().notes[id]);
-    }
-    return selectWhere(select_where_fn_raw_2, true);
-  }
-  function run_36() {
-    function select_where_fn_raw_3(raw) {
-      return raw[0] !== "=";
-    }
-    return selectWhere(select_where_fn_raw_3);
-  }
-  return [{label: "Find…", icon: "find", kbd: "⌘F", run: run_32}, {label: "Replace…", icon: "refresh", kbd: "⌃H", run: run_33}, {label: "Go To…", icon: "goto", kbd: "⌘G", run: goToDialog}, {sep: true}, {label: "Select Formulas", icon: "showFormulas", run: run_34}, {label: "Select Notes", icon: "note", run: run_35}, {label: "Select Constants", icon: "calc", run: run_36}];
-}
-function insert_cells_0bgh() {
-  function run_37() {
-    return runCmd("insertRows");
-  }
-  function run_38() {
-    return runCmd("insertCols");
-  }
-  function run_39() {
-    return addSheet();
-  }
-  return [{label: "Insert Sheet Rows", icon: "insertRow", run: run_37}, {label: "Insert Sheet Columns", icon: "insertRow", run: run_38}, {sep: true}, {label: "Insert Sheet", icon: "plus", kbd: "⇧F11", run: run_39}];
-}
-function delete_cells_0bgh() {
-  function run_40() {
-    return runCmd("deleteRows");
-  }
-  function run_41() {
-    return runCmd("deleteCols");
-  }
-  function run_42() {
-    return deleteSheet(book.active);
-  }
-  return [{label: "Delete Sheet Rows", icon: "deleteRow", run: run_40}, {label: "Delete Sheet Columns", icon: "deleteRow", run: run_41}, {sep: true}, {label: "Delete Sheet", icon: "trash", run: run_42}];
-}
-function format_cells_0bgh() {
-  function run_43() {
+function format_cells_ymg5() {
+  function run_2() {
     let R;
     R = rng();
-    function change_fn_15() {
+    function change_fn_14() {
       for (let r = R.r0; r <= R.r1; r += 1) {
         autoFit("row", r, true);
       }
     }
-    change(change_fn_15, {rebuild: true});
+    change(change_fn_14, {rebuild: true});
   }
-  function run_44() {
+  function run_3() {
     let R;
     R = rng();
-    function change_fn_16() {
+    function change_fn_15() {
       for (let c = R.c0; c <= R.c1; c += 1) {
         autoFit("col", c, true);
       }
     }
-    change(change_fn_16, {rebuild: true});
+    change(change_fn_15, {rebuild: true});
   }
-  function sub_2() {
-    function run_45() {
-      return hideRows(true);
-    }
-    function run_46() {
-      return hideCols(true);
-    }
-    function run_47() {
-      return hideRows(false);
-    }
-    function run_48() {
-      return hideCols(false);
-    }
-    return [{label: "Hide Rows", icon: "eyeOff", run: run_45}, {label: "Hide Columns", icon: "eyeOff", run: run_46}, {label: "Unhide Rows", icon: "eye", run: run_47}, {label: "Unhide Columns", icon: "eye", run: run_48}];
-  }
-  function run_49() {
-    return renameSheetInline(book.active);
-  }
-  function run_50() {
-    function on_pick_2(c) {
-      return setTabColor(book.active, c);
-    }
-    return paletteMenu(document.querySelector("[data-menu=\"formatCells\"]"), {auto: "No Color", onPick: on_pick_2});
-  }
-  function run_51() {
-    return formatCellsDialog();
-  }
-  return [{header: "Cell Size"}, {label: "Row Height…", icon: "rowH", run: rowHeightDialog}, {label: "AutoFit Row Height", icon: "rowH", run: run_43}, {label: "Column Width…", icon: "colW", run: colWidthDialog}, {label: "AutoFit Column Width", icon: "colW", run: run_44}, {label: "Default Width…", icon: "colW", run: colWidthDialog}, {header: "Visibility"}, {label: "Hide & Unhide", icon: "eyeOff", sub: sub_2}, {header: "Organize Sheets"}, {label: "Rename Sheet", icon: "pencil", run: run_49}, {label: "Tab Color", icon: "droplet", run: run_50}, {sep: true}, {label: "Format Cells…", icon: "format", kbd: "⌘1", run: run_51}];
+  return [{header: "Cell Size"}, {label: "Row Height…", icon: "rowH", run: rowHeightDialog}, {label: "AutoFit Row Height", icon: "rowH", run: run_2}, {label: "Column Width…", icon: "colW", run: colWidthDialog}, {label: "AutoFit Column Width", icon: "colW", run: run_3}, {label: "Default Width…", icon: "colW", run: colWidthDialog}, {header: "Visibility"}, {label: "Hide & Unhide", icon: "eyeOff", sub: () => [{label: "Hide Rows", icon: "eyeOff", run: () => hideRows(true)}, {label: "Hide Columns", icon: "eyeOff", run: () => hideCols(true)}, {label: "Unhide Rows", icon: "eye", run: () => hideRows(false)}, {label: "Unhide Columns", icon: "eye", run: () => hideCols(false)}]}, {header: "Organize Sheets"}, {label: "Rename Sheet", icon: "pencil", run: () => renameSheetInline(book.active)}, {label: "Tab Color", icon: "droplet", run: () => paletteMenu(document.querySelector("[data-menu=\"formatCells\"]"), {auto: "No Color", onPick: (c) => setTabColor(book.active, c)})}, {sep: true}, {label: "Format Cells…", icon: "format", kbd: "⌘1", run: () => formatCellsDialog()}];
 }
-function fill_color_0bgh(el) {
-  function on_pick_3(c) {
+function fill_color_ymg5(el) {
+  function on_pick(c) {
     if (c) {
       lastFill = c;
     }
@@ -1999,10 +1528,10 @@ function fill_color_0bgh(el) {
     styleAll("fill", c);
     pulseSelection();
   }
-  return paletteMenu(el, {auto: "No Fill", gel: true, onPick: on_pick_3});
+  return paletteMenu(el, {auto: "No Fill", gel: true, onPick: on_pick});
 }
-function font_color_0bgh(el) {
-  function on_pick_4(c) {
+function font_color_ymg5(el) {
+  function on_pick_2(c) {
     if (c) {
       lastFontColor = c;
     }
@@ -2010,34 +1539,13 @@ function font_color_0bgh(el) {
     styleAll("color", c);
     pulseSelection();
   }
-  return paletteMenu(el, {auto: "Automatic", onPick: on_pick_4});
+  return paletteMenu(el, {auto: "Automatic", onPick: on_pick_2});
 }
-function zoom_0bgh() {
-  function map_z(z) {
-    function run_52() {
-      return setZoom((z / 100));
-    }
-    return {label: (z + "%"), checked: (Math.round((zf() * 100)) === z), run: run_52};
-  }
-  return [25, 50, 75, 100, 125, 150, 200, 300].map(map_z).concat([{sep: true}, {label: "Zoom to Selection", icon: "zoomSel", run: zoomToSelection}]);
-}
-function goto_0bgh() {
-  function map_s(s, i) {
-    function run_53() {
-      return switchSheet(i);
-    }
-    return {label: s.name, icon: "table", checked: (i === book.active), run: run_53};
-  }
-  return [{label: "Go To…", icon: "goto", kbd: "⌘G", run: goToDialog}, {sep: true}].concat(book.sheets.map(map_s));
-}
-function symbols_0bgh() {
+function symbols_ymg5() {
   let sy;
   sy = ["©", "®", "™", "°", "±", "×", "÷", "≈", "≠", "≤", "≥", "∞", "√", "π", "Σ", "Δ", "µ", "€", "£", "¥", "¢", "§", "¶", "•", "→", "←", "↑", "↓", "★", "☆", "✓", "✗", "♥", "☀", "☁", "⚡"];
-  function map_c_2(c) {
-    return `<button data-sym="${c}">${c}</button>`;
-  }
   function wire_3(d) {
-    function on_click_6(e) {
+    function on_click_4(e) {
       let b;
       b = e.target.closest("[data-sym]");
       if (!b) {
@@ -2046,29 +1554,11 @@ function symbols_0bgh() {
       closeMenus();
       insertSymbol(b.dataset.sym);
     }
-    return d.addEventListener("click", on_click_6);
+    return d.addEventListener("click", on_click_4);
   }
-  return [{html: ((("<div class=\"sym-grid\">" + String(sy.map(map_c_2).join(""))) + "</div>")), wire: wire_3}];
+  return [{html: ((("<div class=\"sym-grid\">" + String(sy.map((c) => `<button data-sym="${c}">${c}</button>`).join(""))) + "</div>")), wire: wire_3}];
 }
-function fn_math_0bgh() {
-  return fnMenu("Math");
-}
-function fn_statistical_0bgh() {
-  return fnMenu("Statistical");
-}
-function fn_logical_0bgh() {
-  return fnMenu("Logical").concat([{sep: true}], fnMenu("Information"));
-}
-function fn_text_0bgh() {
-  return fnMenu("Text");
-}
-function fn_lookup_0bgh() {
-  return fnMenu("Lookup");
-}
-function fn_date_0bgh() {
-  return fnMenu("Date");
-}
-MENUS = {layout: layout_0bgh, paste: paste_0bgh, fonts: fonts_0bgh, sizes: sizes_0bgh, borders: borders_0bgh, numFormats: num_formats_0bgh, autoSum: auto_sum_0bgh, fill: fill_0bgh, clear: clear_0bgh, findSelect: find_select_0bgh, insertCells: insert_cells_0bgh, deleteCells: delete_cells_0bgh, formatCells: format_cells_0bgh, fillColor: fill_color_0bgh, fontColor: font_color_0bgh, zoom: zoom_0bgh, goto: goto_0bgh, symbols: symbols_0bgh, fnMath: fn_math_0bgh, fnStatistical: fn_statistical_0bgh, fnLogical: fn_logical_0bgh, fnText: fn_text_0bgh, fnLookup: fn_lookup_0bgh, fnDate: fn_date_0bgh};
+MENUS = {layout: () => [{label: "Excel", icon: "layout", checked: (prefs.layout !== "classic"), run: () => setLayout("excel")}, {label: "Imbuer Classic", icon: "sparkle", checked: (prefs.layout === "classic"), run: () => setLayout("classic")}, {sep: true}, {label: "Settings…", icon: "gear", run: () => openBackstage("options")}], paste: () => [{label: "Paste", icon: "paste", kbd: "⌘V", run: () => pasteFromButton("all")}, {label: "Paste Values", icon: "paste", run: () => pasteFromButton("values")}, {label: "Paste Formulas", icon: "paste", run: () => pasteFromButton("formulas")}, {label: "Paste Formatting", icon: "brush", run: () => pasteFromButton("formats")}, {label: "Transpose", icon: "refresh", run: () => pasteFromButton("transpose")}], fonts: () => FONT_LIST.map((f) => ({label: f[0], style: (("font-family:" + String((f[1] || "inherit")))), checked: (((curStyle().font || "")) === f[1]), run: () => setFont(f[1])})), sizes: () => FONT_SIZES.map((sz) => ({label: String(sz), checked: (((curStyle().size || 13)) === sz), run: () => setFontSize(sz)})), borders: borders_ymg5, numFormats: () => Object.keys(FORMATS).map((k) => ({html: `<span class="nf-name">${FORMATS[k].label}</span><span class="nf-sample">${escapeHtml(sampleFor(k))}</span>`, label: FORMATS[k].label, checked: (((curStyle().fmt || "general")) === k), run: () => setNumFormat(k)})).concat([{sep: true}, {label: "More Number Formats…", icon: "format", run: () => formatCellsDialog()}]), autoSum: () => [{html: "<b class=\"glyph sigma\">Σ</b> Sum", label: "Sum", run: () => autoSum("SUM")}, {label: "Average", run: () => autoSum("AVERAGE")}, {label: "Count Numbers", run: () => autoSum("COUNT")}, {label: "Max", run: () => autoSum("MAX")}, {label: "Min", run: () => autoSum("MIN")}, {sep: true}, {label: "More Functions…", run: () => insertFunctionDialog()}], fill: () => [{label: "Down", icon: "fillDown", kbd: "⌘D", run: () => fillDir("down")}, {label: "Right", icon: "arrowR", kbd: "⌘R", run: () => fillDir("right")}, {label: "Up", icon: "chevUp", run: () => fillDir("up")}, {label: "Left", icon: "arrowL", run: () => fillDir("left")}, {sep: true}, {label: "Series…", icon: "fillDown", run: () => runCmd("fillSeries")}], clear: () => [{label: "Clear All", icon: "eraser", run: () => runCmd("clearAll")}, {label: "Clear Formats", icon: "eraser", run: () => runCmd("clearFormats")}, {label: "Clear Contents", icon: "eraser", kbd: "Del", run: () => runCmd("clearContents")}, {label: "Clear Notes", icon: "note", run: () => change(() => clearContents(null, "notes"))}], findSelect: () => [{label: "Find…", icon: "find", kbd: "⌘F", run: () => openFind(false)}, {label: "Replace…", icon: "refresh", kbd: "⌃H", run: () => openFind(true)}, {label: "Go To…", icon: "goto", kbd: "⌘G", run: goToDialog}, {sep: true}, {label: "Select Formulas", icon: "showFormulas", run: () => selectWhere((raw) => (raw[0] === "="))}, {label: "Select Notes", icon: "note", run: () => selectWhere((raw, id) => (!(!sh().notes[id])), true)}, {label: "Select Constants", icon: "calc", run: () => selectWhere((raw) => (raw[0] !== "="))}], insertCells: () => [{label: "Insert Sheet Rows", icon: "insertRow", run: () => runCmd("insertRows")}, {label: "Insert Sheet Columns", icon: "insertRow", run: () => runCmd("insertCols")}, {sep: true}, {label: "Insert Sheet", icon: "plus", kbd: "⇧F11", run: () => addSheet()}], deleteCells: () => [{label: "Delete Sheet Rows", icon: "deleteRow", run: () => runCmd("deleteRows")}, {label: "Delete Sheet Columns", icon: "deleteRow", run: () => runCmd("deleteCols")}, {sep: true}, {label: "Delete Sheet", icon: "trash", run: () => deleteSheet(book.active)}], formatCells: format_cells_ymg5, fillColor: fill_color_ymg5, fontColor: font_color_ymg5, zoom: () => [25, 50, 75, 100, 125, 150, 200, 300].map((z) => ({label: (z + "%"), checked: (Math.round((zf() * 100)) === z), run: () => setZoom((z / 100))})).concat([{sep: true}, {label: "Zoom to Selection", icon: "zoomSel", run: zoomToSelection}]), goto: () => [{label: "Go To…", icon: "goto", kbd: "⌘G", run: goToDialog}, {sep: true}].concat(book.sheets.map((s, i) => ({label: s.name, icon: "table", checked: (i === book.active), run: () => switchSheet(i)}))), symbols: symbols_ymg5, fnMath: () => fnMenu("Math"), fnStatistical: () => fnMenu("Statistical"), fnLogical: () => fnMenu("Logical").concat([{sep: true}], fnMenu("Information")), fnText: () => fnMenu("Text"), fnLookup: () => fnMenu("Lookup"), fnDate: () => fnMenu("Date")};
 function registerMenus(more) {
   Object.assign(MENUS, more);
 }
@@ -2103,10 +1593,7 @@ function selectWhere(test, includeEmpty) {
   hits = [];
   keys = new Set(Object.keys(s.data));
   if (includeEmpty) {
-    function each_k(k) {
-      return keys.add(k);
-    }
-    Object.keys(s.notes).forEach(each_k);
+    Object.keys(s.notes).forEach((k) => keys.add(k));
   }
   for (let k of keys) {
     raw = s.data[k] || "";
@@ -2118,16 +1605,10 @@ function selectWhere(test, includeEmpty) {
     toast("No cells were found!");
     return;
   }
-  function compare_a(a, b) {
-    return (a.r - b.r) || (a.c - b.c);
-  }
-  hits.sort(compare_a);
+  hits.sort((a, b) => ((a.r - b.r) || (a.c - b.c)));
   first = hits[0];
   sel = {anchor: {...first}, focus: {...first}, act: {...first}};
-  function map_p(p) {
-    return {r0: p.r, r1: p.r, c0: p.c, c1: p.c};
-  }
-  extras = hits.slice(1, 400).map(map_p);
+  extras = hits.slice(1, 400).map((p) => ({r0: p.r, r1: p.r, c0: p.c, c1: p.c}));
   drawSel({scroll: true});
   toast((((hits.length + " cell") + (((hits.length === 1) ? "" : "s"))) + " selected!"));
 }
@@ -2147,10 +1628,7 @@ async function formatCellsDialog() {
   st = curStyle();
   cur = st.fmt || "general";
   v = valueAt(sel.act.r, sel.act.c);
-  function map_k_2(k) {
-    return (((((("<button class=\"fc-opt" + String(((k === cur) ? " on" : ""))) + "\" data-f=\"") + String(k)) + "\">") + String(FORMATS[k].label)) + "</button>");
-  }
-  body = (((((("<div class=\"fc-grid\">\n        <div class=\"fc-list\" role=\"listbox\">" + String(Object.keys(FORMATS).map(map_k_2).join(""))) + "</div>\n        <div class=\"fc-side\">\n            <div class=\"fc-sample-label\">Sample</div>\n            <div class=\"fc-sample\" id=\"fc-sample\"></div>\n            <label class=\"dlg-field inline\"><span>Decimal places</span><input type=\"number\" id=\"fc-dec\" min=\"0\" max=\"12\" value=\"") + String(((st.dec !== undefined) ? st.dec : (((FORMATS[cur].dec !== undefined) ? (((cur === "percent") ? 0 : FORMATS[cur].dec)) : 2))))) + "\"></label>\n            <label class=\"dlg-check\"><input type=\"checkbox\" id=\"fc-sep\"") + String((st.sep ? " checked" : ""))) + "> Use 1000 separator (,)</label>\n            <p class=\"dlg-hint\" id=\"fc-desc\"></p>\n        </div>\n    </div>");
+  body = (((((("<div class=\"fc-grid\">\n        <div class=\"fc-list\" role=\"listbox\">" + String(Object.keys(FORMATS).map((k) => ((((((("<button class=\"fc-opt" + String(((k === cur) ? " on" : ""))) + "\" data-f=\"") + String(k)) + "\">") + String(FORMATS[k].label)) + "</button>"))).join(""))) + "</div>\n        <div class=\"fc-side\">\n            <div class=\"fc-sample-label\">Sample</div>\n            <div class=\"fc-sample\" id=\"fc-sample\"></div>\n            <label class=\"dlg-field inline\"><span>Decimal places</span><input type=\"number\" id=\"fc-dec\" min=\"0\" max=\"12\" value=\"") + String(((st.dec !== undefined) ? st.dec : (((FORMATS[cur].dec !== undefined) ? (((cur === "percent") ? 0 : FORMATS[cur].dec)) : 2))))) + "\"></label>\n            <label class=\"dlg-check\"><input type=\"checkbox\" id=\"fc-sep\"") + String((st.sep ? " checked" : ""))) + "> Use 1000 separator (,)</label>\n            <p class=\"dlg-hint\" id=\"fc-desc\"></p>\n        </div>\n    </div>");
   chosen = cur;
   DESC = {general: "General cells have no specific number format!", number: "For general display of numbers!", currency: "For money values, with a $ sign!", accounting: "Lines up currency symbols and decimal points!", date: "Shows date serial numbers as dates!", longdate: "Dates with the weekday spelled out!", time: "Shows the time of day!", percent: "Multiplies by 100 and adds a % sign!", comma: "Thousands separators and decimals!", fraction: "Shows decimals as the nearest fraction!", scientific: "Exponent notation for really big or tiny numbers!", text: "Treats the cell as text, even numbers!"};
   function on_open(d) {
@@ -2165,12 +1643,9 @@ async function formatCellsDialog() {
       d.querySelector("#fc-dec").disabled = !decOk;
       d.querySelector("#fc-sep").disabled = chosen !== "number";
     }
-    function each_b_4(b) {
-      function on_click_7() {
-        function each_x(x) {
-          return x.classList.remove("on");
-        }
-        d.querySelectorAll(".fc-opt").forEach(each_x);
+    function each_b(b) {
+      function on_click_6() {
+        d.querySelectorAll(".fc-opt").forEach((x) => x.classList.remove("on"));
         b.classList.add("on");
         chosen = b.dataset.f;
         if ((FORMATS[chosen].dec !== undefined) && (st.fmt !== chosen)) {
@@ -2178,9 +1653,9 @@ async function formatCellsDialog() {
         }
         upd();
       }
-      return b.addEventListener("click", on_click_7);
+      return b.addEventListener("click", on_click_6);
     }
-    d.querySelectorAll(".fc-opt").forEach(each_b_4);
+    d.querySelectorAll(".fc-opt").forEach(each_b);
     d.querySelector("#fc-dec").addEventListener("input", upd);
     d.querySelector("#fc-sep").addEventListener("change", upd);
     upd();
@@ -2191,22 +1666,23 @@ async function formatCellsDialog() {
   }
   dec = +r.el.querySelector("#fc-dec").value;
   sep = r.el.querySelector("#fc-sep").checked;
-  function change_fn_17() {
+  function change_fn_16() {
     for (let R of allRanges()) {
       setStyleProp(R, "fmt", ((chosen === "general") ? null : chosen));
       setStyleProp(R, "dec", ((FORMATS[chosen].dec !== undefined) ? dec : null));
       setStyleProp(R, "sep", (((chosen === "number") && sep) ? true : null));
     }
   }
-  change(change_fn_17);
+  change(change_fn_16);
   pulseSelection();
 }
 function shiftKeyed(obj, axis, at, n) {
-  let out, p;
+  let out, p, r, c;
   out = {};
   for (let k of Object.keys(obj)) {
     p = rcOf(k);
-    let { r, c } = p;
+    r = p.r;
+    c = p.c;
     if (axis === "row") {
       if (((n < 0) && (r >= at)) && (r < (at - n))) {
         continue;
@@ -2366,10 +1842,7 @@ function insertRowsAtSel() {
     toast((("That would go past " + MAX_ROWS) + " rows!"));
     return;
   }
-  function change_fn_18() {
-    return structuralChange("row", R.r0, n);
-  }
-  change(change_fn_18, {rebuild: true});
+  change(() => structuralChange("row", R.r0, n), {rebuild: true});
   for (let r = R.r0; r < (R.r0 + n); r += 1) {
     for (let c = 0; c < Math.min(sh().cols, 30); c += 1) {
       animCell(r, c, "in", (c * 12));
@@ -2385,10 +1858,7 @@ function insertColsAtSel() {
     toast((("That would go past " + MAX_COLS) + " columns!"));
     return;
   }
-  function change_fn_19() {
-    return structuralChange("col", R.c0, n);
-  }
-  change(change_fn_19, {rebuild: true});
+  change(() => structuralChange("col", R.c0, n), {rebuild: true});
   for (let c = R.c0; c < (R.c0 + n); c += 1) {
     for (let r = 1; r <= Math.min(sh().rows, 40); r += 1) {
       animCell(r, c, "in", (r * 10));
@@ -2406,14 +1876,11 @@ function deleteRowsAtSel() {
     return;
   }
   poof({r0: R.r0, r1: R.r1, c0: 0, c1: (s.cols - 1)});
-  function later_7() {
-    function change_fn_20() {
-      return structuralChange("row", R.r0, (-n));
-    }
-    change(change_fn_20, {rebuild: true});
+  function later_4() {
+    change(() => structuralChange("row", R.r0, (-n)), {rebuild: true});
     selectCell(Math.min(R.r0, sh().rows), sel.act.c, {scroll: false});
   }
-  setTimeout(later_7, (prefs.anim ? 160 : 0));
+  setTimeout(later_4, (prefs.anim ? 160 : 0));
 }
 function deleteColsAtSel() {
   let R, s, n;
@@ -2425,20 +1892,17 @@ function deleteColsAtSel() {
     return;
   }
   poof({r0: 1, r1: s.rows, c0: R.c0, c1: R.c1});
-  function later_8() {
-    function change_fn_21() {
-      return structuralChange("col", R.c0, (-n));
-    }
-    change(change_fn_21, {rebuild: true});
+  function later_5() {
+    change(() => structuralChange("col", R.c0, (-n)), {rebuild: true});
     selectCell(sel.act.r, Math.min(R.c0, (sh().cols - 1)), {scroll: false});
   }
-  setTimeout(later_8, (prefs.anim ? 160 : 0));
+  setTimeout(later_5, (prefs.anim ? 160 : 0));
 }
 function hideRows(hide) {
   let R, s;
   R = rng();
   s = sh();
-  function change_fn_22() {
+  function change_fn_17() {
     if (hide) {
       for (let r = R.r0; r <= R.r1; r += 1) {
         s.hiddenRows[r] = 1;
@@ -2451,7 +1915,7 @@ function hideRows(hide) {
       }
     }
   }
-  change(change_fn_22, {rebuild: true});
+  change(change_fn_17, {rebuild: true});
   toast((hide ? "Rows hidden! Select around them and Unhide to bring them back!" : "Rows unhidden!"));
 }
 function hideCols(hide) {
@@ -2462,7 +1926,7 @@ function hideCols(hide) {
     toast("You can't hide every column!");
     return;
   }
-  function change_fn_23() {
+  function change_fn_18() {
     if (hide) {
       for (let c = R.c0; c <= R.c1; c += 1) {
         s.hiddenCols[c] = 1;
@@ -2475,7 +1939,7 @@ function hideCols(hide) {
       }
     }
   }
-  change(change_fn_23, {rebuild: true});
+  change(change_fn_18, {rebuild: true});
   toast((hide ? "Columns hidden!" : "Columns unhidden!"));
 }
 async function rowHeightDialog() {
@@ -2485,12 +1949,12 @@ async function rowHeightDialog() {
   if ((v === null) || (!((+v) > 0))) {
     return;
   }
-  function change_fn_24() {
+  function change_fn_19() {
     for (let r = R.r0; r <= R.r1; r += 1) {
       sh().rowH[r] = Math.min(400, Math.round((+v)));
     }
   }
-  change(change_fn_24, {rebuild: true});
+  change(change_fn_19, {rebuild: true});
 }
 async function colWidthDialog() {
   let R, v;
@@ -2499,12 +1963,12 @@ async function colWidthDialog() {
   if ((v === null) || (!((+v) > 0))) {
     return;
   }
-  function change_fn_25() {
+  function change_fn_20() {
     for (let c = R.c0; c <= R.c1; c += 1) {
       sh().colW[c] = Math.min(800, Math.round((+v)));
     }
   }
-  change(change_fn_25, {rebuild: true});
+  change(change_fn_20, {rebuild: true});
 }
 function drawSheetTabs() {
   let host, ink, existing;
@@ -2513,26 +1977,14 @@ function drawSheetTabs() {
     return;
   }
   ink = document.getElementById("sheet-ink");
-  existing = [...host.querySelectorAll(".stab")];
-  function all_b(b, i) {
-    return (b.textContent === book.sheets[i].name) && (((b.style.getPropertyValue("--tab") || "")) === ((book.sheets[i].tabColor || "")));
-  }
-  if ((existing.length === book.sheets.length) && existing.every(all_b)) {
-    function each_b_5(b, i) {
-      return b.classList.toggle("on", (i === book.active));
-    }
-    existing.forEach(each_b_5);
+  existing = Array.from(host.querySelectorAll(".stab"));
+  if ((existing.length === book.sheets.length) && existing.every((b, i) => ((b.textContent === book.sheets[i].name) && (((b.style.getPropertyValue("--tab") || "")) === ((book.sheets[i].tabColor || "")))))) {
+    existing.forEach((b, i) => b.classList.toggle("on", (i === book.active)));
     requestAnimationFrame(moveSheetInk);
     return;
   }
-  function each_b_6(b) {
-    return b.remove();
-  }
-  existing.forEach(each_b_6);
-  function each_b_7(b) {
-    return b.remove();
-  }
-  host.querySelectorAll(".stab-edit").forEach(each_b_7);
+  existing.forEach((b) => b.remove());
+  host.querySelectorAll(".stab-edit").forEach((b) => b.remove());
   function each_s(s, i) {
     let b;
     b = document.createElement("button");
@@ -2565,10 +2017,7 @@ function uniqueSheetName(base) {
   let i, name, taken, m;
   i = 1;
   name = base;
-  function map_s_2(s) {
-    return s.name.toLowerCase();
-  }
-  taken = new Set(book.sheets.map(map_s_2));
+  taken = new Set(book.sheets.map((s) => s.name.toLowerCase()));
   if (/\d+$/.test(base)) {
     m = /^(.*?)(\d+)$/.exec(base);
     base = m[1];
@@ -2586,10 +2035,7 @@ function addSheet(sheet, at) {
   }
   pushUndo();
   n = book.sheets.length + 1;
-  function any_s(s) {
-    return s.name.toLowerCase() === ("sheet" + n);
-  }
-  while (book.sheets.some(any_s)) {
+  while (book.sheets.some((s) => (s.name.toLowerCase() === ("sheet" + n)))) {
     n += 1;
   }
   s = sheet || newSheet(("Sheet" + n));
@@ -2623,10 +2069,7 @@ async function deleteSheet(i) {
   tab = document.querySelector(`.stab[data-i="${i}"]`);
   if (tab && prefs.anim) {
     tab.classList.add("tab-out");
-    function fn_r(r) {
-      return setTimeout(r, 180);
-    }
-    await new Promise(fn_r);
+    await new Promise((r) => setTimeout(r, 180));
   }
   pushUndo();
   book.sheets.splice(i, 1);
@@ -2651,10 +2094,7 @@ function validSheetName(name, except_) {
   if (/[\\/?*[\]:]/.test(name)) {
     return "Sheet names can't use \\ / ? * [ ] or :!";
   }
-  function any_s_2(s, i) {
-    return (i !== except_) && (s.name.toLowerCase() === name.toLowerCase());
-  }
-  if (book.sheets.some(any_s_2)) {
+  if (book.sheets.some((s, i) => ((i !== except_) && (s.name.toLowerCase() === name.toLowerCase())))) {
     return "That name is already taken!";
   }
   return null;
@@ -2724,10 +2164,7 @@ function renameSheetInline(i) {
     }
   }
   inp.addEventListener("keydown", on_keydown_6);
-  function on_blur_2() {
-    return finish(true);
-  }
-  inp.addEventListener("blur", on_blur_2);
+  inp.addEventListener("blur", () => finish(true));
 }
 function setTabColor(i, c) {
   pushUndo();
@@ -2744,10 +2181,7 @@ function moveSheet(from_, to) {
   activeId = sh().id;
   const [s] = book.sheets.splice(from_, 1);
   book.sheets.splice(to, 0, s);
-  function find_index_x(x) {
-    return x.id === activeId;
-  }
-  book.active = book.sheets.findIndex(find_index_x);
+  book.active = book.sheets.findIndex((x) => (x.id === activeId));
   recalc();
   renderAll(false);
   host = document.getElementById("sheet-tabs");
@@ -2781,37 +2215,13 @@ function moveSheet(from_, to) {
   persistSheets();
 }
 function sheetTabMenu(i, point) {
-  function run_54() {
-    return addSheet(undefined, (i + 1));
-  }
-  function run_55() {
-    return deleteSheet(i);
-  }
-  function run_56() {
-    return renameSheetInline(i);
-  }
-  function run_57() {
-    return duplicateSheet(i);
-  }
-  function run_58() {
-    return moveSheet(i, (i - 1));
-  }
-  function run_59() {
-    return moveSheet(i, (i + 1));
-  }
-  function run_60() {
-    function on_pick_5(c) {
-      return setTabColor(i, c);
-    }
-    return paletteMenu(document.querySelector(`.stab[data-i="${i}"]`), {auto: "No Color", onPick: on_pick_5});
-  }
-  openMenu(null, [{label: "Insert Sheet", icon: "plus", run: run_54}, {label: "Delete", icon: "trash", disabled: (book.sheets.length <= 1), run: run_55}, {label: "Rename", icon: "pencil", run: run_56}, {label: "Duplicate", icon: "duplicate", run: run_57}, {sep: true}, {label: "Move Left", icon: "arrowL", disabled: (i === 0), run: run_58}, {label: "Move Right", icon: "arrowR", disabled: (i === (book.sheets.length - 1)), run: run_59}, {sep: true}, {label: "Tab Color", icon: "droplet", run: run_60}], {point: point});
+  openMenu(null, [{label: "Insert Sheet", icon: "plus", run: () => addSheet(undefined, (i + 1))}, {label: "Delete", icon: "trash", disabled: (book.sheets.length <= 1), run: () => deleteSheet(i)}, {label: "Rename", icon: "pencil", run: () => renameSheetInline(i)}, {label: "Duplicate", icon: "duplicate", run: () => duplicateSheet(i)}, {sep: true}, {label: "Move Left", icon: "arrowL", disabled: (i === 0), run: () => moveSheet(i, (i - 1))}, {label: "Move Right", icon: "arrowR", disabled: (i === (book.sheets.length - 1)), run: () => moveSheet(i, (i + 1))}, {sep: true}, {label: "Tab Color", icon: "droplet", run: () => paletteMenu(document.querySelector(`.stab[data-i="${i}"]`), {auto: "No Color", onPick: (c) => setTabColor(i, c)})}], {point: point});
 }
 function wireSheetTabs() {
   let host, tdrag;
   host = document.getElementById("sheet-tabs");
   tdrag = null;
-  function on_mousedown_6(e) {
+  function on_mousedown_5(e) {
     let t, i;
     t = e.target.closest(".stab");
     if ((!t) || (e.button !== 0)) {
@@ -2839,7 +2249,7 @@ function wireSheetTabs() {
         return;
       }
       document.body.classList.add("tab-dragging");
-      tabs = [...host.querySelectorAll(".stab")];
+      tabs = Array.from(host.querySelectorAll(".stab"));
       to = tabs.length - 1;
       for (let k = 0; k < tabs.length; k += 1) {
         r = tabs[k].getBoundingClientRect();
@@ -2848,19 +2258,13 @@ function wireSheetTabs() {
           break;
         }
       }
-      function each_x_2(x) {
-        return x.classList.toggle("drop-here", (((+x.dataset.i) === to) && (to !== tdrag.i)));
-      }
-      host.querySelectorAll(".stab").forEach(each_x_2);
+      host.querySelectorAll(".stab").forEach((x) => x.classList.toggle("drop-here", (((+x.dataset.i) === to) && (to !== tdrag.i))));
       tdrag.to = to;
     }
     function up() {
       document.removeEventListener("mousemove", move);
       document.body.classList.remove("tab-dragging");
-      function each_x_3(x) {
-        return x.classList.remove("drop-here");
-      }
-      host.querySelectorAll(".drop-here").forEach(each_x_3);
+      host.querySelectorAll(".drop-here").forEach((x) => x.classList.remove("drop-here"));
       if ((tdrag && tdrag.moved) && (tdrag.to !== undefined)) {
         moveSheet(tdrag.i, tdrag.to);
       }
@@ -2869,7 +2273,7 @@ function wireSheetTabs() {
     document.addEventListener("mousemove", move);
     document.addEventListener("mouseup", up, {once: true});
   }
-  host.addEventListener("mousedown", on_mousedown_6);
+  host.addEventListener("mousedown", on_mousedown_5);
   function on_dblclick(e) {
     let t;
     t = e.target.closest(".stab");
@@ -2979,10 +2383,7 @@ function hideKeydownBar() {
     return;
   }
   bar.classList.remove("show");
-  function each_d(d) {
-    return d.classList.remove("active");
-  }
-  bar.querySelectorAll(".aero-dropdown").forEach(each_d);
+  bar.querySelectorAll(".aero-dropdown").forEach((d) => d.classList.remove("active"));
   kdMode = null;
 }
 function checkKeydownBar() {
@@ -3058,8 +2459,8 @@ function wrapCells(open, close) {
   let s, n;
   s = sh();
   n = 0;
-  function change_fn_26() {
-    function for_each_selected_fn_r_3(r, c) {
+  function change_fn_21() {
+    function for_each_selected_fn_r_2(r, c) {
       let id, raw;
       id = idOf(r, c);
       raw = s.data[id];
@@ -3073,16 +2474,13 @@ function wrapCells(open, close) {
       }
       n += 1;
     }
-    forEachSelected(for_each_selected_fn_r_3);
+    forEachSelected(for_each_selected_fn_r_2);
   }
-  change(change_fn_26);
+  change(change_fn_21);
   if (!n) {
     toast("Type some text into the cells first!");
   } else {
-    function for_each_selected_fn_r_4(r, c) {
-      return animCell(r, c, "pop", ((((r - rng().r0) + ((c - rng().c0)))) * 20));
-    }
-    forEachSelected(for_each_selected_fn_r_4);
+    forEachSelected((r, c) => animCell(r, c, "pop", ((((r - rng().r0) + ((c - rng().c0)))) * 20)));
   }
 }
 function markersForButton(btn) {
@@ -3104,11 +2502,8 @@ function wireKeydownBar() {
   if (!bar) {
     return;
   }
-  function on_mousedown_7(e) {
-    return e.preventDefault();
-  }
-  bar.addEventListener("mousedown", on_mousedown_7);
-  function on_click_8(e) {
+  bar.addEventListener("mousedown", (e) => e.preventDefault());
+  function on_click_7(e) {
     let btn, parent, marks, style;
     btn = e.target.closest("button, .color-swatch-item, .chip-swatch-item, .effect-swatch-item");
     if (!btn) {
@@ -3118,12 +2513,12 @@ function wireKeydownBar() {
       e.stopPropagation();
       playAeroClickSound(500, 0.05);
       parent = btn.parentElement;
-      function each_d_2(d) {
+      function each_d(d) {
         if (d !== parent) {
           d.classList.remove("active");
         }
       }
-      bar.querySelectorAll(".aero-dropdown").forEach(each_d_2);
+      bar.querySelectorAll(".aero-dropdown").forEach(each_d);
       parent.classList.toggle("active");
       return;
     }
@@ -3142,20 +2537,17 @@ function wireKeydownBar() {
         wrapCells(marks[0], marks[1]);
       }
     }
-    function each_d_3(d) {
-      return d.classList.remove("active");
-    }
-    bar.querySelectorAll(".aero-dropdown").forEach(each_d_3);
+    bar.querySelectorAll(".aero-dropdown").forEach((d) => d.classList.remove("active"));
   }
-  bar.addEventListener("click", on_click_8);
-  function on_mousedown_8(e) {
+  bar.addEventListener("click", on_click_7);
+  function on_mousedown_6(e) {
     if (((kdMode === "cells") && (!e.target.closest("#aero-selection-toolbar"))) && (!e.target.closest(".kd-btn"))) {
       if (!e.target.closest("#grid-inner")) {
         hideKeydownBar();
       }
     }
   }
-  document.addEventListener("mousedown", on_mousedown_8);
+  document.addEventListener("mousedown", on_mousedown_6);
 }
 acState = {items: [], idx: 0, inp: null, start: 0, end: 0};
 function hideAutocomplete() {
@@ -3172,10 +2564,7 @@ function hideAutocomplete() {
 }
 function enclosingCall(text, caret) {
   let toks, stack;
-  function keep_t(t) {
-    return t.s < caret;
-  }
-  toks = FormulaEngine.tokensOf(text).filter(keep_t);
+  toks = FormulaEngine.tokensOf(text).filter((t) => (t.s < caret));
   stack = [];
   for (let i = 0; i < toks.length; i += 1) {
     const t = toks[i];
@@ -3210,20 +2599,11 @@ function updateAutocomplete(inp) {
   fns = FormulaEngine.functionList();
   if ((m && (!/^[A-Za-z]{1,3}\d+$/.test(m[2]))) && (!/^[A-Za-z0-9.]/.test(text.slice(caret)))) {
     pre = m[2].toUpperCase();
-    function keep_f_2(f) {
-      return f.name.startsWith(pre);
-    }
-    items = fns.filter(keep_f_2).slice(0, 9);
+    items = fns.filter((f) => f.name.startsWith(pre)).slice(0, 9);
     if (items.length && (!((((items.length === 1) && (items[0].name === pre)) && (text[caret] === "("))))) {
-      function find_x_2(x) {
-        return x.name === acState.items[acState.idx].name;
-      }
-      keep = (((acState.inp === inp) && acState.items.length) && acState.items[acState.idx]) && items.find(find_x_2);
+      keep = (((acState.inp === inp) && acState.items.length) && acState.items[acState.idx]) && items.find((x) => (x.name === acState.items[acState.idx].name));
       acState = {items: items, idx: (keep ? items.indexOf(keep) : 0), inp: inp, start: (caret - m[2].length), end: caret};
-      function map_f_3(f, i) {
-        return (((((((("<button class=\"ac-item" + String(((i === acState.idx) ? " on" : ""))) + "\" data-i=\"") + String(i)) + "\"><b>") + String(f.name)) + "</b><span>") + String(escapeHtml(f.desc))) + "</span></button>");
-      }
-      list.innerHTML = items.map(map_f_3).join("") + "<div class=\"ac-foot\">Tab to insert!</div>";
+      list.innerHTML = items.map((f, i) => ((((((((("<button class=\"ac-item" + String(((i === acState.idx) ? " on" : ""))) + "\" data-i=\"") + String(i)) + "\"><b>") + String(f.name)) + "</b><span>") + String(escapeHtml(f.desc))) + "</span></button>"))).join("") + "<div class=\"ac-foot\">Tab to insert!</div>";
       list.hidden = false;
       list.style.left = Math.min((window.innerWidth - 330), box.left) + "px";
       list.style.top = (box.bottom + 2) + "px";
@@ -3235,10 +2615,7 @@ function updateAutocomplete(inp) {
   acState.items = [];
   call = enclosingCall(text, caret);
   if (call) {
-    function find_x_3(x) {
-      return x.name === call.name;
-    }
-    f = fns.find(find_x_3);
+    f = fns.find((x) => (x.name === call.name));
     if (f) {
       sig = f.sig;
       open = sig.indexOf("(");
@@ -3248,10 +2625,7 @@ function updateAutocomplete(inp) {
       if (repeat && (idx >= (args.length - 1))) {
         idx = args.length - 2;
       }
-      function map_a(a, i) {
-        return (i === idx) ? `<u>${escapeHtml(a)}</u>` : escapeHtml(a);
-      }
-      tip.innerHTML = (((("<b>" + String(f.name)) + "</b>(") + String(args.map(map_a).join(", "))) + ")");
+      tip.innerHTML = (((("<b>" + String(f.name)) + "</b>(") + String(args.map((a, i) => ((i === idx) ? `<u>${escapeHtml(a)}</u>` : escapeHtml(a))).join(", "))) + ")");
       tip.hidden = false;
       tip.style.left = Math.min((window.innerWidth - 320), box.left) + "px";
       tip.style.top = (box.bottom + 2) + "px";
@@ -3286,10 +2660,7 @@ function autocompleteKey(e) {
   if ((e.key === "ArrowDown") || (e.key === "ArrowUp")) {
     e.preventDefault();
     acState.idx = (((acState.idx + (((e.key === "ArrowDown") ? 1 : (-1)))) + acState.items.length)) % acState.items.length;
-    function each_b_8(b, i) {
-      return b.classList.toggle("on", (i === acState.idx));
-    }
-    list.querySelectorAll(".ac-item").forEach(each_b_8);
+    list.querySelectorAll(".ac-item").forEach((b, i) => b.classList.toggle("on", (i === acState.idx)));
     return true;
   }
   if (e.key === "Tab") {
@@ -3330,17 +2701,8 @@ function insertFunctionName(name) {
 async function insertFunctionDialog() {
   let fns, cats, chosen, r;
   fns = FormulaEngine.functionList();
-  function map_f_4(f) {
-    return f.cat;
-  }
-  cats = ["All", ...new Set(fns.map(map_f_4))];
-  function find_f_3(f) {
-    return f.name === "SUM";
-  }
-  chosen = fns.find(find_f_3);
-  function map_c_3(c) {
-    return `<option>${c}</option>`;
-  }
+  cats = ["All", ...new Set(fns.map((f) => f.cat))];
+  chosen = fns.find((f) => (f.name === "SUM"));
   function on_open_2(d, done) {
     let q, cat, list, desc;
     q = d.querySelector("#if-q");
@@ -3353,37 +2715,25 @@ async function insertFunctionDialog() {
     function draw() {
       let t, items;
       t = q.value.trim().toLowerCase();
-      function keep_f_3(f) {
-        return (((cat.value === "All") || (f.cat === cat.value))) && ((((!t) || f.name.toLowerCase().includes(t)) || f.desc.toLowerCase().includes(t)));
-      }
-      items = fns.filter(keep_f_3);
-      function map_f_5(f) {
-        return (((((((("<button class=\"if-item" + String(((chosen && (f.name === chosen.name)) ? " on" : ""))) + "\" data-n=\"") + String(f.name)) + "\"><b>") + String(f.name)) + "</b><span>") + String(f.cat)) + "</span></button>");
-      }
-      list.innerHTML = items.map(map_f_5).join("") || "<p class=\"dlg-hint\">Nothing matches!</p>";
+      items = fns.filter((f) => ((((cat.value === "All") || (f.cat === cat.value))) && ((((!t) || f.name.toLowerCase().includes(t)) || f.desc.toLowerCase().includes(t)))));
+      list.innerHTML = items.map((f) => ((((((((("<button class=\"if-item" + String(((chosen && (f.name === chosen.name)) ? " on" : ""))) + "\" data-n=\"") + String(f.name)) + "\"><b>") + String(f.name)) + "</b><span>") + String(f.cat)) + "</span></button>"))).join("") || "<p class=\"dlg-hint\">Nothing matches!</p>";
       if (items.length && (((!chosen) || (!items.includes(chosen))))) {
         chosen = items[0];
         list.firstChild.classList.add("on");
       }
       show();
     }
-    function on_click_9(e) {
+    function on_click_8(e) {
       let b;
       b = e.target.closest(".if-item");
       if (!b) {
         return;
       }
-      function find_f_4(f) {
-        return f.name === b.dataset.n;
-      }
-      chosen = fns.find(find_f_4);
-      function each_x_4(x) {
-        return x.classList.toggle("on", (x === b));
-      }
-      list.querySelectorAll(".if-item").forEach(each_x_4);
+      chosen = fns.find((f) => (f.name === b.dataset.n));
+      list.querySelectorAll(".if-item").forEach((x) => x.classList.toggle("on", (x === b)));
       show();
     }
-    list.addEventListener("click", on_click_9);
+    list.addEventListener("click", on_click_8);
     function on_dblclick_2(e) {
       if (e.target.closest(".if-item")) {
         done("ok");
@@ -3394,7 +2744,7 @@ async function insertFunctionDialog() {
     cat.addEventListener("change", draw);
     draw();
   }
-  r = await openDialog({title: "Insert Function", width: 520, body: ((("<div class=\"if-top\"><input class=\"dlg-input\" id=\"if-q\" placeholder=\"Search for a function (like average, lookup, date)…\" spellcheck=\"false\"><select id=\"if-cat\">" + String(cats.map(map_c_3).join(""))) + "</select></div>\n            <div class=\"if-list\" id=\"if-list\"></div><div class=\"if-desc\" id=\"if-desc\"></div>")), buttons: [{label: "Insert", value: "ok", primary: true}, {label: "Cancel", value: null}], onOpen: on_open_2});
+  r = await openDialog({title: "Insert Function", width: 520, body: ((("<div class=\"if-top\"><input class=\"dlg-input\" id=\"if-q\" placeholder=\"Search for a function (like average, lookup, date)…\" spellcheck=\"false\"><select id=\"if-cat\">" + String(cats.map((c) => `<option>${c}</option>`).join(""))) + "</select></div>\n            <div class=\"if-list\" id=\"if-list\"></div><div class=\"if-desc\" id=\"if-desc\"></div>")), buttons: [{label: "Insert", value: "ok", primary: true}, {label: "Cancel", value: null}], onOpen: on_open_2});
   if ((r.value === "ok") && chosen) {
     insertFunctionName(chosen.name);
   }
@@ -3415,12 +2765,12 @@ function autoSum(fn) {
       toast("There is no room below the selection!");
       return;
     }
-    function change_fn_27() {
+    function change_fn_22() {
       for (let c = R.c0; c <= R.c1; c += 1) {
         setRaw(s, row, c, `=${fn}(${idOf(R.r0, c)}:${idOf(R.r1, c)})`);
       }
     }
-    change(change_fn_27);
+    change(change_fn_22);
     for (let c = R.c0; c <= R.c1; c += 1) {
       animCell(row, c, "in", (((c - R.c0)) * 40));
     }
@@ -3466,17 +2816,14 @@ function tracePrecedents() {
     toast("Pick a cell with a formula first!");
     return;
   }
-  function keep_x(x) {
-    return (!x.ref.sheet) || (x.ref.sheet.toLowerCase() === sh().name.toLowerCase());
-  }
-  refs = formulaRefs(raw).filter(keep_x);
+  refs = formulaRefs(raw).filter((x) => ((!x.ref.sheet) || (x.ref.sheet.toLowerCase() === sh().name.toLowerCase())));
   if (!refs.length) {
     toast("That formula doesn't use any cells on this sheet!");
     return;
   }
   to = cellRect(sel.act.r, sel.act.c);
   svg = `<svg class="trace-svg" width="${layout.colX[sh().cols]}" height="${layout.rowY[(sh().rows + 1)]}">`;
-  function each_x_5(x, i) {
+  function each_x(x, i) {
     let R, rr, el, fx, fy, tx, ty;
     R = {r0: x.ref.r0, r1: Math.min(sh().rows, x.ref.r1), c0: x.ref.c0, c1: Math.min((sh().cols - 1), x.ref.c1)};
     rr = rangeRect(R);
@@ -3492,14 +2839,14 @@ function tracePrecedents() {
     ty = to.y + (to.h / 2);
     svg += `<path d="M${fx} ${fy} C ${(((fx + tx)) / 2)} ${fy}, ${(((fx + tx)) / 2)} ${ty}, ${tx} ${ty}" stroke="${x.color}" style="animation-delay:${(i * 90)}ms" pathLength="1"/><circle cx="${fx}" cy="${fy}" r="3" fill="${x.color}"/>`;
   }
-  refs.forEach(each_x_5);
+  refs.forEach(each_x);
   svg += `<path d="M${(to.x + 8)} ${(to.y + (to.h / 2))} l-7 -4 v8z" fill="#444"/></svg>`;
   layer.insertAdjacentHTML("beforeend", svg);
   clearTimeout(tracePrecedents.t);
-  function later_9() {
+  function later_6() {
     layer.innerHTML = "";
   }
-  tracePrecedents.t = setTimeout(later_9, 6000);
+  tracePrecedents.t = setTimeout(later_6, 6000);
 }
 findState = {open: false, replace: false};
 function closeFind() {
@@ -3509,11 +2856,11 @@ function closeFind() {
     return;
   }
   p.classList.add("closing");
-  function later_10() {
+  function later_7() {
     p.hidden = true;
     p.classList.remove("closing");
   }
-  setTimeout(later_10, 150);
+  setTimeout(later_7, 150);
   findState.open = false;
 }
 function openFind(replace) {
@@ -3536,24 +2883,18 @@ function openFind(replace) {
   q.focus();
   q.select();
   p.querySelector(".fp-x").addEventListener("click", closeFind);
-  function each_b_9(b) {
+  function each_b_2(b) {
     function on_click_10() {
       let rep;
       rep = b.dataset.ft === "replace";
-      function each_x_6(x) {
-        return x.classList.toggle("on", (x === b));
-      }
-      p.querySelectorAll("[data-ft]").forEach(each_x_6);
+      p.querySelectorAll("[data-ft]").forEach((x) => x.classList.toggle("on", (x === b)));
       p.querySelector("#fp-rep-row").hidden = !rep;
       p.querySelector(".fp-rep-btns").hidden = !rep;
     }
     return b.addEventListener("click", on_click_10);
   }
-  p.querySelectorAll("[data-ft]").forEach(each_b_9);
-  function on_click_11() {
-    return findNext();
-  }
-  p.querySelector("#fp-next").addEventListener("click", on_click_11);
+  p.querySelectorAll("[data-ft]").forEach(each_b_2);
+  p.querySelector("#fp-next").addEventListener("click", () => findNext());
   p.querySelector("#fp-all").addEventListener("click", findAll);
   p.querySelector("#fp-one").addEventListener("click", replaceOne);
   p.querySelector("#fp-rall").addEventListener("click", replaceAll);
@@ -3595,16 +2936,10 @@ function cellMatches(si, r, c, o) {
 function allMatches(o) {
   let out, sheets, s, keys;
   out = [];
-  function map_s_3(s, i) {
-    return i;
-  }
-  sheets = o.book ? book.sheets.map(map_s_3) : [book.active];
+  sheets = o.book ? book.sheets.map((s, i) => i) : [book.active];
   for (let si of sheets) {
     s = book.sheets[si];
-    function compare_a_2(a, b) {
-      return (a.r - b.r) || (a.c - b.c);
-    }
-    keys = Object.keys(s.data).map(rcOf).sort(compare_a_2);
+    keys = Object.keys(s.data).map(rcOf).sort((a, b) => ((a.r - b.r) || (a.c - b.c)));
     for (let p of keys) {
       if (cellMatches(si, p.r, p.c, o)) {
         out.push({si: si, r: p.r, c: p.c});
@@ -3632,13 +2967,7 @@ function findNext(dir) {
     return ((h.si * 1e9) + (h.r * 1e4)) + h.c;
   }
   ck = key(cur);
-  function find_h(h) {
-    return key(h) > ck;
-  }
-  function find_h_2(h) {
-    return key(h) < ck;
-  }
-  hit = (dir > 0) ? (hits.find(find_h) || hits[0]) : ([...hits].reverse().find(find_h_2) || hits[(hits.length - 1)]);
+  hit = (dir > 0) ? (hits.find((h) => (key(h) > ck)) || hits[0]) : (Array.from(hits).reverse().find((h) => (key(h) < ck)) || hits[(hits.length - 1)]);
   if (hit.si !== book.active) {
     switchSheet(hit.si);
   }
@@ -3657,11 +2986,8 @@ function findAll() {
     res.innerHTML = "<p class=\"fp-none\">We couldn't find what you were looking for!</p>";
     return;
   }
-  function map_h(h, i) {
-    return `<button data-h="${i}"><span>${escapeHtml(book.sheets[h.si].name)}</span><b>${idOf(h.r, h.c)}</b><em>${escapeHtml(String(book.sheets[h.si].data[idOf(h.r, h.c)]).slice(0, 60))}</em></button>`;
-  }
-  res.innerHTML = (((((("<p class=\"fp-count\">" + String(hits.length)) + " cell") + String(((hits.length === 1) ? "" : "s"))) + " found!</p><div class=\"fp-list\">") + String(hits.slice(0, 300).map(map_h).join(""))) + "</div>");
-  function each_b_10(b) {
+  res.innerHTML = (((((("<p class=\"fp-count\">" + String(hits.length)) + " cell") + String(((hits.length === 1) ? "" : "s"))) + " found!</p><div class=\"fp-list\">") + String(hits.slice(0, 300).map((h, i) => `<button data-h="${i}"><span>${escapeHtml(book.sheets[h.si].name)}</span><b>${idOf(h.r, h.c)}</b><em>${escapeHtml(String(book.sheets[h.si].data[idOf(h.r, h.c)]).slice(0, 60))}</em></button>`).join(""))) + "</div>");
+  function each_b_3(b) {
     function on_click_12() {
       let h;
       h = hits[(+b.dataset.h)];
@@ -3672,7 +2998,7 @@ function findAll() {
     }
     return b.addEventListener("click", on_click_12);
   }
-  res.querySelectorAll("[data-h]").forEach(each_b_10);
+  res.querySelectorAll("[data-h]").forEach(each_b_3);
 }
 function replaceIn(raw, o) {
   let re;
@@ -3680,10 +3006,7 @@ function replaceIn(raw, o) {
     return o.rep;
   }
   re = RegExp(escapeRegExp(o.q), (o.matchCase ? "g" : "gi"));
-  function replace_2() {
-    return o.rep;
-  }
-  return String(raw).replace(re, replace_2);
+  return String(raw).replace(re, () => o.rep);
 }
 function replaceOne() {
   let o, s, o2, id;
@@ -3695,10 +3018,10 @@ function replaceOne() {
   o2 = Object.assign({}, o, {formulas: true});
   if (cellMatches(book.active, sel.act.r, sel.act.c, o2)) {
     id = idOf(sel.act.r, sel.act.c);
-    function change_fn_28() {
+    function change_fn_23() {
       s.data[id] = replaceIn(s.data[id], o2);
     }
-    change(change_fn_28);
+    change(change_fn_23);
     animCell(sel.act.r, sel.act.c, "pop");
   }
   findNext(1);
@@ -3714,7 +3037,7 @@ function replaceAll() {
     document.getElementById("fp-results").innerHTML = "<p class=\"fp-none\">Nothing to replace!</p>";
     return;
   }
-  function change_fn_29() {
+  function change_fn_24() {
     let s, id;
     for (let h of hits) {
       s = book.sheets[h.si];
@@ -3722,14 +3045,8 @@ function replaceAll() {
       s.data[id] = replaceIn(s.data[id], o);
     }
   }
-  change(change_fn_29);
-  function keep_h(h) {
-    return h.si === book.active;
-  }
-  function each_h(h, i) {
-    return animCell(h.r, h.c, "pop", (i * 15));
-  }
-  hits.filter(keep_h).slice(0, 300).forEach(each_h);
+  change(change_fn_24);
+  hits.filter((h) => (h.si === book.active)).slice(0, 300).forEach((h, i) => animCell(h.r, h.c, "pop", (i * 15)));
   document.getElementById("fp-results").innerHTML = (((("<p class=\"fp-count\">All done! We made " + String(hits.length)) + " replacement") + String(((hits.length === 1) ? "" : "s"))) + "!</p>");
 }
 function cellContextMenu(e) {
@@ -3741,149 +3058,35 @@ function cellContextMenu(e) {
   R = rng();
   fullRows = (R.c0 === 0) && (R.c1 === lastCol());
   fullCols = (R.r0 === 1) && (R.r1 === lastRow());
-  function run_61() {
-    return doCopy(true);
-  }
-  function run_62() {
-    return doCopy(false);
-  }
-  function run_63() {
-    return pasteFromButton("all");
-  }
-  function sub_3() {
-    return MENUS.paste().slice(1);
-  }
-  items = [{label: "Cut", icon: "cut", kbd: "⌘X", run: run_61}, {label: "Copy", icon: "copy", kbd: "⌘C", run: run_62}, {label: "Paste", icon: "paste", kbd: "⌘V", run: run_63}, {label: "Paste Special", icon: "paste", sub: sub_3}, {sep: true}];
+  items = [{label: "Cut", icon: "cut", kbd: "⌘X", run: () => doCopy(true)}, {label: "Copy", icon: "copy", kbd: "⌘C", run: () => doCopy(false)}, {label: "Paste", icon: "paste", kbd: "⌘V", run: () => pasteFromButton("all")}, {label: "Paste Special", icon: "paste", sub: () => MENUS.paste().slice(1)}, {sep: true}];
   if (fullCols && (!fullRows)) {
-    function run_64() {
-      return ImbuerXL.insertCols("left");
-    }
-    function run_65() {
-      return ImbuerXL.insertCols("right");
-    }
-    function run_66() {
-      function change_fn_30() {
+    function run_4() {
+      function change_fn_26() {
         for (let c = R.c0; c <= R.c1; c += 1) {
           autoFit("col", c, true);
         }
       }
-      return change(change_fn_30, {rebuild: true});
+      return change(change_fn_26, {rebuild: true});
     }
-    function run_67() {
-      return hideCols(true);
-    }
-    function run_68() {
-      return hideCols(false);
-    }
-    items.push({label: "Insert Columns", icon: "insertRow", run: insertColsAtSel}, {label: "Insert Several Columns Left…", icon: "insertRow", run: run_64}, {label: "Insert Several Columns Right…", icon: "insertRow", run: run_65}, {label: "Delete Columns", icon: "deleteRow", run: deleteColsAtSel}, {label: "Clear Contents", icon: "eraser", run: deleteSelection}, {sep: true}, {label: "Column Width…", icon: "colW", run: colWidthDialog}, {label: "AutoFit Width", icon: "colW", run: run_66}, {label: "Hide", icon: "eyeOff", run: run_67}, {label: "Unhide", icon: "eye", run: run_68});
+    items.push({label: "Insert Columns", icon: "insertRow", run: insertColsAtSel}, {label: "Insert Several Columns Left…", icon: "insertRow", run: () => ImbuerXL.insertCols("left")}, {label: "Insert Several Columns Right…", icon: "insertRow", run: () => ImbuerXL.insertCols("right")}, {label: "Delete Columns", icon: "deleteRow", run: deleteColsAtSel}, {label: "Clear Contents", icon: "eraser", run: deleteSelection}, {sep: true}, {label: "Column Width…", icon: "colW", run: colWidthDialog}, {label: "AutoFit Width", icon: "colW", run: run_4}, {label: "Hide", icon: "eyeOff", run: () => hideCols(true)}, {label: "Unhide", icon: "eye", run: () => hideCols(false)});
   } else if (fullRows) {
-    function run_69() {
-      return ImbuerXL.insertRows("above");
-    }
-    function run_70() {
-      return ImbuerXL.insertRows("below");
-    }
-    function run_71() {
-      function change_fn_31() {
+    function run_5() {
+      function change_fn_28() {
         for (let r = R.r0; r <= R.r1; r += 1) {
           autoFit("row", r, true);
         }
       }
-      return change(change_fn_31, {rebuild: true});
+      return change(change_fn_28, {rebuild: true});
     }
-    function run_72() {
-      return hideRows(true);
-    }
-    function run_73() {
-      return hideRows(false);
-    }
-    items.push({label: "Insert Rows", icon: "insertRow", run: insertRowsAtSel}, {label: "Insert Several Rows Above…", icon: "insertRow", run: run_69}, {label: "Insert Several Rows Below…", icon: "insertRow", run: run_70}, {label: "Delete Rows", icon: "deleteRow", run: deleteRowsAtSel}, {label: "Clear Contents", icon: "eraser", run: deleteSelection}, {sep: true}, {label: "Row Height…", icon: "rowH", run: rowHeightDialog}, {label: "AutoFit Height", icon: "rowH", run: run_71}, {label: "Hide", icon: "eyeOff", run: run_72}, {label: "Unhide", icon: "eye", run: run_73});
+    items.push({label: "Insert Rows", icon: "insertRow", run: insertRowsAtSel}, {label: "Insert Several Rows Above…", icon: "insertRow", run: () => ImbuerXL.insertRows("above")}, {label: "Insert Several Rows Below…", icon: "insertRow", run: () => ImbuerXL.insertRows("below")}, {label: "Delete Rows", icon: "deleteRow", run: deleteRowsAtSel}, {label: "Clear Contents", icon: "eraser", run: deleteSelection}, {sep: true}, {label: "Row Height…", icon: "rowH", run: rowHeightDialog}, {label: "AutoFit Height", icon: "rowH", run: run_5}, {label: "Hide", icon: "eyeOff", run: () => hideRows(true)}, {label: "Unhide", icon: "eye", run: () => hideRows(false)});
   } else {
-    function sub_4() {
-      function run_74() {
-        return ImbuerXL.insertRows("above");
-      }
-      function run_75() {
-        return ImbuerXL.insertRows("below");
-      }
-      function run_76() {
-        return ImbuerXL.insertCols("left");
-      }
-      function run_77() {
-        return ImbuerXL.insertCols("right");
-      }
-      return [{label: "Rows Above", icon: "insertRow", run: insertRowsAtSel}, {label: "Columns Left", icon: "insertRow", run: insertColsAtSel}, {label: "Several Rows Above…", icon: "insertRow", run: run_74}, {label: "Several Rows Below…", icon: "insertRow", run: run_75}, {label: "Several Columns Left…", icon: "insertRow", run: run_76}, {label: "Several Columns Right…", icon: "insertRow", run: run_77}];
-    }
-    function sub_5() {
-      return [{label: "Rows", icon: "deleteRow", run: deleteRowsAtSel}, {label: "Columns", icon: "deleteRow", run: deleteColsAtSel}];
-    }
-    function run_78() {
-      return ImbuerXL.pullTo();
-    }
-    function sub_6() {
-      function run_79() {
-        return ImbuerXL.drDialog();
-      }
-      function run_80() {
-        return ImbuerXL.form();
-      }
-      return [{label: "Set Up Data Range…", icon: "table", run: run_79}, {label: "Form View…", icon: "table", run: run_80}];
-    }
-    function run_81() {
-      return ImbuerXL.queryWindow();
-    }
-    function run_82() {
-      return ImbuerXL.listsDialog();
-    }
-    function run_83() {
-      return ImbuerXL.reactDialog();
-    }
-    function sub_7() {
-      function run_84() {
-        return runCmd("sortAsc");
-      }
-      function run_85() {
-        return runCmd("sortDesc");
-      }
-      function run_86() {
-        return runCmd("customSort");
-      }
-      return [{label: "Sort A to Z", icon: "sortAsc", run: run_84}, {label: "Sort Z to A", icon: "sortDesc", run: run_85}, {label: "Custom Sort…", icon: "sortFilter", run: run_86}];
-    }
-    function run_87() {
-      return runCmd("filterByValue");
-    }
-    function run_88() {
-      return editNote(sel.act.r, sel.act.c);
-    }
-    function run_89() {
-      return editNote(sel.act.r, sel.act.c);
-    }
-    function run_90() {
-      function change_fn_32() {
+    function run_6() {
+      function change_fn_30() {
         delete s.notes[id];
       }
-      return change(change_fn_32);
+      return change(change_fn_30);
     }
-    function run_91() {
-      return showKeydownBarForCells(null);
-    }
-    function sub_8() {
-      function run_92() {
-        return runCmd("chartColumn");
-      }
-      function run_93() {
-        return runCmd("chartLine");
-      }
-      function run_94() {
-        return runCmd("chartPie");
-      }
-      function run_95() {
-        return runCmd("chartBar");
-      }
-      return [{label: "Column", icon: "chartColumn", run: run_92}, {label: "Line", icon: "chartLine", run: run_93}, {label: "Pie", icon: "chartPie", run: run_94}, {label: "Bar", icon: "chartBar", run: run_95}];
-    }
-    items.push({label: "Insert", icon: "insertRow", sub: sub_4}, {label: "Delete", icon: "deleteRow", sub: sub_5}, {label: "Clear Contents", icon: "eraser", kbd: "Del", run: deleteSelection}, {label: "Pull to…", icon: "fillDown", run: run_78}, {label: "Data Range", icon: "table", sub: sub_6}, {label: "Query Window (SQL)…", icon: "table", run: run_81}, {label: "Dropdown Lists…", icon: "validation", run: run_82}, {label: "React to Click…", icon: "link", run: run_83}, {sep: true}, {label: "Sort", icon: "sortFilter", sub: sub_7}, {label: "Filter by This Value", icon: "funnel", run: run_87}, {sep: true}, (hasNote ? {label: "Edit Note", icon: "note", run: run_88} : {label: "New Note", icon: "note", run: run_89}), (hasNote ? {label: "Delete Note", icon: "trash", run: run_90} : null), {sep: true}, {label: "Format Cells…", icon: "format", kbd: "⌘1", run: formatCellsDialog}, {label: "Keydown Styles…", icon: "sparkle", run: run_91}, {label: "Insert Chart", icon: "chartColumn", sub: sub_8});
+    items.push({label: "Insert", icon: "insertRow", sub: () => [{label: "Rows Above", icon: "insertRow", run: insertRowsAtSel}, {label: "Columns Left", icon: "insertRow", run: insertColsAtSel}, {label: "Several Rows Above…", icon: "insertRow", run: () => ImbuerXL.insertRows("above")}, {label: "Several Rows Below…", icon: "insertRow", run: () => ImbuerXL.insertRows("below")}, {label: "Several Columns Left…", icon: "insertRow", run: () => ImbuerXL.insertCols("left")}, {label: "Several Columns Right…", icon: "insertRow", run: () => ImbuerXL.insertCols("right")}]}, {label: "Delete", icon: "deleteRow", sub: () => [{label: "Rows", icon: "deleteRow", run: deleteRowsAtSel}, {label: "Columns", icon: "deleteRow", run: deleteColsAtSel}]}, {label: "Clear Contents", icon: "eraser", kbd: "Del", run: deleteSelection}, {label: "Pull to…", icon: "fillDown", run: () => ImbuerXL.pullTo()}, {label: "Data Range", icon: "table", sub: () => [{label: "Set Up Data Range…", icon: "table", run: () => ImbuerXL.drDialog()}, {label: "Form View…", icon: "table", run: () => ImbuerXL.form()}]}, {label: "Query Window (SQL)…", icon: "table", run: () => ImbuerXL.queryWindow()}, {label: "Dropdown Lists…", icon: "validation", run: () => ImbuerXL.listsDialog()}, {label: "React to Click…", icon: "link", run: () => ImbuerXL.reactDialog()}, {sep: true}, {label: "Sort", icon: "sortFilter", sub: () => [{label: "Sort A to Z", icon: "sortAsc", run: () => runCmd("sortAsc")}, {label: "Sort Z to A", icon: "sortDesc", run: () => runCmd("sortDesc")}, {label: "Custom Sort…", icon: "sortFilter", run: () => runCmd("customSort")}]}, {label: "Filter by This Value", icon: "funnel", run: () => runCmd("filterByValue")}, {sep: true}, (hasNote ? {label: "Edit Note", icon: "note", run: () => editNote(sel.act.r, sel.act.c)} : {label: "New Note", icon: "note", run: () => editNote(sel.act.r, sel.act.c)}), (hasNote ? {label: "Delete Note", icon: "trash", run: run_6} : null), {sep: true}, {label: "Format Cells…", icon: "format", kbd: "⌘1", run: formatCellsDialog}, {label: "Keydown Styles…", icon: "sparkle", run: () => showKeydownBarForCells(null)}, {label: "Insert Chart", icon: "chartColumn", sub: () => [{label: "Column", icon: "chartColumn", run: () => runCmd("chartColumn")}, {label: "Line", icon: "chartLine", run: () => runCmd("chartLine")}, {label: "Pie", icon: "chartPie", run: () => runCmd("chartPie")}, {label: "Bar", icon: "chartBar", run: () => runCmd("chartBar")}]});
   }
   openMenu(null, items, {point: {x: e.clientX, y: e.clientY}});
 }
@@ -4037,49 +3240,13 @@ function wireCommandSearch() {
       res.hidden = true;
       return;
     }
-    function keep_k(k) {
-      return CMD[k].label && CMD[k].label.toLowerCase().includes(q);
-    }
-    function map_k_3(k) {
-      function run_96() {
-        return runCmd(k);
-      }
-      return {label: CMD[k].label, icon: CMD[k].icon, run: run_96};
-    }
-    cmds = Object.keys(CMD).filter(keep_k).map(map_k_3);
-    function keep_f_4(f) {
-      return f.name.toLowerCase().startsWith(q);
-    }
-    function map_f_6(f) {
-      function run_97() {
-        return insertFunctionName(f.name);
-      }
-      return {label: (("Insert " + f.name) + "()"), sub: f.desc, icon: "calc", run: run_97};
-    }
-    fns = FormulaEngine.functionList().filter(keep_f_4).slice(0, 4).map(map_f_6);
-    function map_s_4(s, i) {
-      return {s: s, i: i};
-    }
-    function keep_x_2(x) {
-      return x.s.name.toLowerCase().includes(q);
-    }
-    function map_x_2(x) {
-      function run_98() {
-        return switchSheet(x.i);
-      }
-      return {label: ("Go to sheet " + x.s.name), icon: "table", run: run_98};
-    }
-    sheets = book.sheets.map(map_s_4).filter(keep_x_2).map(map_x_2);
-    function run_99() {
-      return goToRef(q);
-    }
-    ref = /^('?[^!]+'?!)?\$?[a-z]{1,3}\$?\d+(:\$?[a-z]{1,3}\$?\d+)?$/i.test(q) ? [{label: ("Go to " + q.toUpperCase()), icon: "goto", run: run_99}] : [];
+    cmds = Object.keys(CMD).filter((k) => (CMD[k].label && CMD[k].label.toLowerCase().includes(q))).map((k) => ({label: CMD[k].label, icon: CMD[k].icon, run: () => runCmd(k)}));
+    fns = FormulaEngine.functionList().filter((f) => f.name.toLowerCase().startsWith(q)).slice(0, 4).map((f) => ({label: (("Insert " + f.name) + "()"), sub: f.desc, icon: "calc", run: () => insertFunctionName(f.name)}));
+    sheets = book.sheets.map((s, i) => ({s: s, i: i})).filter((x) => x.s.name.toLowerCase().includes(q)).map((x) => ({label: ("Go to sheet " + x.s.name), icon: "table", run: () => switchSheet(x.i)}));
+    ref = /^('?[^!]+'?!)?\$?[a-z]{1,3}\$?\d+(:\$?[a-z]{1,3}\$?\d+)?$/i.test(q) ? [{label: ("Go to " + q.toUpperCase()), icon: "goto", run: () => goToRef(q)}] : [];
     items = ref.concat(cmds.slice(0, 8), sheets.slice(0, 3), fns);
     idx = 0;
-    function map_it(it, i) {
-      return ((((((((("<button class=\"m-item" + String(((i === 0) ? " kb" : ""))) + "\" data-i=\"") + String(i)) + "\"><span class=\"m-ico\">") + String(((it.icon && ICONS[it.icon]) ? ico(it.icon) : ""))) + "</span><span class=\"m-label\">") + String(escapeHtml(it.label))) + String((it.sub ? `<small>${escapeHtml(it.sub)}</small>` : ""))) + "</span></button>");
-    }
-    res.innerHTML = items.length ? items.map(map_it).join("") : "<div class=\"m-head\">No matching tools!</div>";
+    res.innerHTML = items.length ? items.map((it, i) => (((((((((("<button class=\"m-item" + String(((i === 0) ? " kb" : ""))) + "\" data-i=\"") + String(i)) + "\"><span class=\"m-ico\">") + String(((it.icon && ICONS[it.icon]) ? ico(it.icon) : ""))) + "</span><span class=\"m-label\">") + String(escapeHtml(it.label))) + String((it.sub ? `<small>${escapeHtml(it.sub)}</small>` : ""))) + "</span></button>"))).join("") : "<div class=\"m-head\">No matching tools!</div>";
     res.hidden = false;
   }
   function go(i) {
@@ -4101,21 +3268,18 @@ function wireCommandSearch() {
     draw();
   }
   inp.addEventListener("focus", on_focus_4);
-  function on_blur_3() {
-    function later_11() {
+  function on_blur() {
+    function later_9() {
       res.hidden = true;
     }
-    return setTimeout(later_11, 150);
+    return setTimeout(later_9, 150);
   }
-  inp.addEventListener("blur", on_blur_3);
+  inp.addEventListener("blur", on_blur);
   function on_keydown_8(e) {
     if ((e.key === "ArrowDown") || (e.key === "ArrowUp")) {
       e.preventDefault();
       idx = (((idx + (((e.key === "ArrowDown") ? 1 : (-1)))) + items.length)) % Math.max(1, items.length);
-      function each_b_11(b, i) {
-        return b.classList.toggle("kb", (i === idx));
-      }
-      res.querySelectorAll(".m-item").forEach(each_b_11);
+      res.querySelectorAll(".m-item").forEach((b, i) => b.classList.toggle("kb", (i === idx)));
     }
     if (e.key === "Enter") {
       e.preventDefault();
@@ -4129,10 +3293,7 @@ function wireCommandSearch() {
     }
   }
   inp.addEventListener("keydown", on_keydown_8);
-  function on_mousedown_9(e) {
-    return e.preventDefault();
-  }
-  res.addEventListener("mousedown", on_mousedown_9);
+  res.addEventListener("mousedown", (e) => e.preventDefault());
   function on_click_13(e) {
     let b;
     b = e.target.closest("[data-i]");
@@ -4172,10 +3333,7 @@ function buildUi() {
     if (document.body.classList.contains("ribbon-min")) {
       document.body.classList.remove("ribbon-min");
     }
-    function each_x_7(x) {
-      return x.classList.toggle("on", (x === t));
-    }
-    tabs.querySelectorAll(".rtab").forEach(each_x_7);
+    tabs.querySelectorAll(".rtab").forEach((x) => x.classList.toggle("on", (x === t)));
     function each_p(p) {
       let on;
       on = p.dataset.panel === t.dataset.tab;
@@ -4200,14 +3358,8 @@ function buildUi() {
     if (saved && (saved !== "file")) {
       t = tabs.querySelector(`[data-tab="${saved}"]`);
       if (t) {
-        function each_x_8(x) {
-          return x.classList.toggle("on", (x === t));
-        }
-        tabs.querySelectorAll(".rtab").forEach(each_x_8);
-        function each_p_2(p) {
-          return p.classList.toggle("on", (p.dataset.panel === saved));
-        }
-        document.querySelectorAll(".rpanel").forEach(each_p_2);
+        tabs.querySelectorAll(".rtab").forEach((x) => x.classList.toggle("on", (x === t)));
+        document.querySelectorAll(".rpanel").forEach((p) => p.classList.toggle("on", (p.dataset.panel === saved)));
       }
     }
   } catch (__e4) {
@@ -4221,14 +3373,14 @@ function buildUi() {
     moveSheetInk();
   }
   window.addEventListener("resize", on_resize);
-  function on_mousedown_10(e) {
+  function on_mousedown_7(e) {
     let b;
     b = e.target.closest("[data-cmd], [data-menu]");
     if ((b && (!b.closest(".dlg"))) && (!b.matches("input"))) {
       e.preventDefault();
     }
   }
-  document.addEventListener("mousedown", on_mousedown_10);
+  document.addEventListener("mousedown", on_mousedown_7);
   function on_click_15(e) {
     let m, id, def_, items, c;
     m = e.target.closest("[data-menu]");
@@ -4258,13 +3410,7 @@ function buildUi() {
     }
   }
   document.addEventListener("click", on_click_15);
-  function each_cb_2(cb) {
-    function on_change_3() {
-      return togglePref(cb.dataset.pref);
-    }
-    return cb.addEventListener("change", on_change_3);
-  }
-  document.querySelectorAll("[data-pref]").forEach(each_cb_2);
+  document.querySelectorAll("[data-pref]").forEach((cb) => cb.addEventListener("change", () => togglePref(cb.dataset.pref)));
   syncPrefChecks();
   wireCombos();
   updateColorBars();
@@ -4275,7 +3421,7 @@ function buildUi() {
     wireFeatures();
   }
   ac = document.getElementById("ac-list");
-  function on_mousedown_11(e) {
+  function on_mousedown_8(e) {
     let b;
     e.preventDefault();
     b = e.target.closest(".ac-item");
@@ -4283,7 +3429,7 @@ function buildUi() {
       acceptAutocomplete((+b.dataset.i));
     }
   }
-  ac.addEventListener("mousedown", on_mousedown_11);
+  ac.addEventListener("mousedown", on_mousedown_8);
   function on_contextmenu_2(e) {
     if (e.target.closest(".chart-obj")) {
       return;
@@ -4298,10 +3444,7 @@ function buildUi() {
   zs = document.getElementById("zoom-slider");
   zs.value = Math.round((zf() * 100));
   document.getElementById("zoom-label").textContent = Math.round((zf() * 100)) + "%";
-  function on_input_2() {
-    return setZoom(((+zs.value) / 100));
-  }
-  zs.addEventListener("input", on_input_2);
+  zs.addEventListener("input", () => setZoom(((+zs.value) / 100)));
   function on_wheel(e) {
     if ((!e.ctrlKey) && (!e.metaKey)) {
       return;
@@ -4338,34 +3481,25 @@ function closeBackstage() {
   let bs;
   bs = document.getElementById("backstage");
   bs.classList.add("bs-out");
-  function later_12() {
+  function later_10() {
     bs.hidden = true;
     bs.classList.remove("bs-out");
     focusGrid();
   }
-  setTimeout(later_12, 200);
+  setTimeout(later_10, 200);
 }
 function showBackstagePage(page) {
   let body, tpl, tplCards, blank, hour, greet, html, s, opt, card, docsBox;
-  function each_b_12(b) {
-    return b.classList.toggle("on", (b.dataset.bs === page));
-  }
-  document.querySelectorAll(".bs-nav [data-bs]").forEach(each_b_12);
+  document.querySelectorAll(".bs-nav [data-bs]").forEach((b) => b.classList.toggle("on", (b.dataset.bs === page)));
   body = document.getElementById("bs-body");
   if ((page === "docs") && window.RadiiDocs) {
-    function set_title_fn() {
-      return (book && book.name) || "";
-    }
-    window.RadiiDocs.setTitle(set_title_fn);
+    window.RadiiDocs.setTitle(() => ((book && book.name) || ""));
     body.innerHTML = "";
     window.RadiiDocs.mount(body);
     return;
   }
   tpl = ((typeof TEMPLATES) !== "undefined") ? TEMPLATES : [];
-  function map_t(t, i) {
-    return (((((((((("<button class=\"tpl\" data-tpl=\"" + String(i)) + "\"><div class=\"tpl-thumb\" style=\"--a:") + String(t.color)) + "\">") + String((t.thumb || ""))) + "</div><b>") + String(escapeHtml(t.name))) + "</b><span>") + String(escapeHtml(t.desc))) + "</span></button>");
-  }
-  tplCards = tpl.map(map_t).join("");
+  tplCards = tpl.map((t, i) => ((((((((((("<button class=\"tpl\" data-tpl=\"" + String(i)) + "\"><div class=\"tpl-thumb\" style=\"--a:") + String(t.color)) + "\">") + String((t.thumb || ""))) + "</div><b>") + String(escapeHtml(t.name))) + "</b><span>") + String(escapeHtml(t.desc))) + "</span></button>"))).join("");
   blank = "<button class=\"tpl\" data-new=\"1\"><div class=\"tpl-thumb blank\"><div class=\"tpl-grid\"></div></div><b>Blank workbook</b><span>Start fresh!</span></button>";
   hour = new Date().getHours();
   greet = (hour < 12) ? "Good morning" : (((hour < 18) ? "Good afternoon" : "Good evening"));
@@ -4373,10 +3507,7 @@ function showBackstagePage(page) {
   if ((page === "home") || (page === "new")) {
     html = ((((("<h1>" + String(((page === "home") ? (greet + "!") : "New"))) + "</h1><div class=\"tpl-row\">") + String(blank)) + String(tplCards)) + "</div>");
     if (page === "home") {
-      function reduce_n(n, x) {
-        return n + Object.keys(x.data).length;
-      }
-      s = book.sheets.reduce(reduce_n, 0);
+      s = book.sheets.reduce((n, x) => (n + Object.keys(x.data).length), 0);
       if (window.RadiiDocs) {
         html += "<h2>Your documents</h2><div class=\"rd-embed\" id=\"bs-docs\"></div>";
       } else {
@@ -4390,14 +3521,8 @@ function showBackstagePage(page) {
   } else if (page === "export") {
     html = (((((("<h1>Export</h1><div class=\"bs-actions\">\n            <button class=\"bs-big\" data-act=\"exportCsv\">" + String(ico("export"))) + "<b>CSV</b><span>Comma-separated values of this sheet!</span></button>\n            <button class=\"bs-big\" data-act=\"exportTsv\">") + String(ico("export"))) + "<b>TSV</b><span>Tab-separated values of this sheet!</span></button>\n            <button class=\"bs-big\" data-act=\"exportHtml\">") + String(ico("table"))) + "<b>HTML Table</b><span>A web page of this sheet, with its colors!</span></button>\n        </div>");
   } else if (page === "options") {
-    function fn_k(k, label, hint) {
-      return (((((((("<label class=\"bs-opt\"><input type=\"checkbox\" data-pref=\"" + String(k)) + "\"") + String((prefs[k] ? " checked" : ""))) + "><span><b>") + String(label)) + "</b><em>") + String(hint)) + "</em></span></label>");
-    }
-    opt = fn_k;
-    function fn_id(id, name, hint) {
-      return (((((((((("<button class=\"lay-card" + String((((prefs.layout === id) || ((id === "excel") && (prefs.layout !== "classic"))) ? " on" : ""))) + "\" data-layout=\"") + String(id)) + "\">\n            <div class=\"lay-thumb lay-") + String(id)) + "\"><i class=\"lt-side\"></i><i class=\"lt-bar\"></i><i class=\"lt-grid\"></i><i class=\"lt-orb\"></i></div>\n            <b>") + String(name)) + "</b><span>") + String(hint)) + "</span></button>");
-    }
-    card = fn_id;
+    opt = (k, label, hint) => ((((((((("<label class=\"bs-opt\"><input type=\"checkbox\" data-pref=\"" + String(k)) + "\"") + String((prefs[k] ? " checked" : ""))) + "><span><b>") + String(label)) + "</b><em>") + String(hint)) + "</em></span></label>"));
+    card = (id, name, hint) => ((((((((((("<button class=\"lay-card" + String((((prefs.layout === id) || ((id === "excel") && (prefs.layout !== "classic"))) ? " on" : ""))) + "\" data-layout=\"") + String(id)) + "\">\n            <div class=\"lay-thumb lay-") + String(id)) + "\"><i class=\"lt-side\"></i><i class=\"lt-bar\"></i><i class=\"lt-grid\"></i><i class=\"lt-orb\"></i></div>\n            <b>") + String(name)) + "</b><span>") + String(hint)) + "</span></button>"));
     html = (((((((((((((((((((((("<h1>Settings</h1><h2 class=\"first\">Layout</h2><div class=\"lay-cards\">\n            " + String(card("excel", "Excel", "A ribbon, a title bar and a clean grid, like the spreadsheet you know!"))) + "\n            ") + String(card("classic", "Imbuer Classic", "The original Imbuer: a glass sidebar, lime gel headers and drifting orbs!"))) + "\n        </div><h2>Options</h2><div class=\"bs-opts\">\n            ") + String(opt("anim", "Animations", "The gliding selection box, ripples, cascades and chart animations!"))) + "\n            ") + String(opt("sound", "Sounds", "Soft Aero clicks on buttons!"))) + "\n            ") + String(opt("dark", "Dark Mode", "Easy on the eyes at night!"))) + "\n            ") + String(opt("gridlines", "Gridlines", "The light lines between cells!"))) + "\n            ") + String(opt("headings", "Headings", "Column letters and row numbers!"))) + "\n            ") + String(opt("formulaBar", "Formula Bar", "The name box and fx bar above the grid!"))) + "\n            ") + String(opt("limited", "Limited Grid", "Only the rows and columns you use show up, and + adds more (the sheet keeps all of them)!"))) + "\n            ") + String(opt("showFormulas", "Show Formulas", "Cells show formulas instead of results!"))) + "\n        </div><h2>Danger zone</h2><button class=\"bs-danger\" data-act=\"reset\">") + String(ico("trash"))) + " Erase this workbook</button>");
   } else if (page === "about") {
     html = `<h1>About Imbuer</h1><div class="bs-about"><img src="favicon-96.png" alt=""><div><b>Imbuer</b><span>Radii Office's spreadsheet, now with ${FormulaEngine.functionList().length} functions, charts, sparklines, conditional formatting, filters, multiple sheets and Keydown styles!</span><span>Formulas run in a TypeScript engine (with a silent Lua cross-check)!</span></div></div>`;
@@ -4405,10 +3530,7 @@ function showBackstagePage(page) {
   body.innerHTML = html;
   docsBox = body.querySelector("#bs-docs");
   if (docsBox && window.RadiiDocs) {
-    function set_title_fn_2() {
-      return (book && book.name) || "";
-    }
-    window.RadiiDocs.setTitle(set_title_fn_2);
+    window.RadiiDocs.setTitle(() => ((book && book.name) || ""));
     window.RadiiDocs.mount(docsBox);
   }
   if (window.RadiiDocs && window.RadiiDocs.onRename) {
@@ -4420,25 +3542,13 @@ function showBackstagePage(page) {
     window.RadiiDocs.onRename(on_rename_fn);
   }
   restartAnim(body, "panel-in");
-  function each_cb_3(cb) {
-    function on_change_4() {
-      return togglePref(cb.dataset.pref);
-    }
-    return cb.addEventListener("change", on_change_4);
-  }
-  body.querySelectorAll("[data-pref]").forEach(each_cb_3);
-  function each_b_13(b) {
-    function on_click_16() {
-      return setLayout(b.dataset.layout);
-    }
-    return b.addEventListener("click", on_click_16);
-  }
-  body.querySelectorAll("[data-layout]").forEach(each_b_13);
+  body.querySelectorAll("[data-pref]").forEach((cb) => cb.addEventListener("change", () => togglePref(cb.dataset.pref)));
+  body.querySelectorAll("[data-layout]").forEach((b) => b.addEventListener("click", () => setLayout(b.dataset.layout)));
 }
 function wireBackstage() {
   let bs;
   bs = document.getElementById("backstage");
-  function on_click_17(e) {
+  function on_click_16(e) {
     let b;
     b = e.target.closest("[data-bs]");
     if (!b) {
@@ -4450,14 +3560,14 @@ function wireBackstage() {
       showBackstagePage(b.dataset.bs);
     }
   }
-  bs.querySelector(".bs-nav").addEventListener("click", on_click_17);
+  bs.querySelector(".bs-nav").addEventListener("click", on_click_16);
   function on_keydown_9(e) {
     if (e.key === "Escape") {
       closeBackstage();
     }
   }
   bs.addEventListener("keydown", on_keydown_9);
-  async function on_click_18(e) {
+  async function on_click_17(e) {
     let t, hasData, a, act;
     t = e.target.closest("[data-tpl]");
     if (t) {
@@ -4470,10 +3580,7 @@ function wireBackstage() {
     }
     if (e.target.closest("[data-new]")) {
       closeBackstage();
-      function any_s_3(s) {
-        return Object.keys(s.data).length;
-      }
-      hasData = book.sheets.some(any_s_3);
+      hasData = book.sheets.some((s) => Object.keys(s.data).length);
       if (hasData && (!(await confirmDialog("New Workbook", "Start a new blank workbook? The one you have now is kept in File > Documents!", "Start New")))) {
         return;
       }
@@ -4524,14 +3631,14 @@ function wireBackstage() {
       }
     }
   }
-  document.getElementById("bs-body").addEventListener("click", on_click_18);
-  function on_change_5(e) {
+  document.getElementById("bs-body").addEventListener("click", on_click_17);
+  function on_change_3(e) {
     importSheetsFile(e);
     closeBackstage();
   }
-  document.getElementById("file-loader-gate").addEventListener("change", on_change_5);
+  document.getElementById("file-loader-gate").addEventListener("change", on_change_3);
   function on_dragover(e) {
-    if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files")) {
       e.preventDefault();
       document.body.classList.add("drop-on");
     }
@@ -4563,16 +3670,16 @@ function download(name, text, type) {
   a.download = name;
   document.body.appendChild(a);
   a.click();
-  function later_13() {
+  function later_11() {
     URL.revokeObjectURL(a.href);
     a.remove();
   }
-  setTimeout(later_13, 500);
+  setTimeout(later_11, 500);
 }
-function make_0bgh() {
+function make_ymg5() {
   return JSON.stringify({imbuer: 2, book: book});
 }
-function load_0bgh(text) {
+function load_ymg5(text) {
   let parsed;
   parsed = JSON.parse(text);
   if ((((!parsed) || (parsed.imbuer !== 2)) || (!parsed.book)) || (!Array.isArray(parsed.book.sheets))) {
@@ -4588,7 +3695,7 @@ function load_0bgh(text) {
   syncBookName();
   persistSheets();
 }
-window.radiiFileFormat = {ext: ".ks", mime: "application/json", make: make_0bgh, load: load_0bgh};
+window.radiiFileFormat = {ext: ".ks", mime: "application/json", make: make_ymg5, load: load_ymg5};
 function safeFileName(n) {
   return ((n || "Book1")).replace(/[\\/:*?"<>|]+/g, "_");
 }
@@ -4695,36 +3802,27 @@ function importDelimitedSheet(text, delim, name) {
   rows = parseDelimited(text.replace(/\r?\n$/, ""), delim);
   s = newSheet(uniqueSheetName((((name || "Imported")).slice(0, 31).replace(/[\\/?*[\]:]/g, "") || "Imported")));
   s.rows = Math.max(100, Math.min(MAX_ROWS, (rows.length + 20)));
-  function map_r_3(r) {
-    return r.length;
-  }
-  s.cols = Math.max(26, Math.min(MAX_COLS, (Math.max(...rows.map(map_r_3)) + 2)));
+  s.cols = Math.max(26, Math.min(MAX_COLS, (Math.max(...rows.map((r) => r.length)) + 2)));
   function each_row_3(row, i) {
-    function each_v_2(v, j) {
+    function each_v_4(v, j) {
       if ((((i + 1) <= s.rows) && (j < s.cols)) && (v !== "")) {
         s.data[idOf((i + 1), j)] = v;
         autoFormat(s, (i + 1), j, v);
       }
     }
-    return row.forEach(each_v_2);
+    return row.forEach(each_v_4);
   }
   rows.forEach(each_row_3);
-  function all_v(v) {
-    return v && ((typeof FormulaEngine.parseLiteral(v).value) === "string");
-  }
-  if ((rows.length > 1) && rows[0].every(all_v)) {
-    function each_v_3(v, j) {
+  if ((rows.length > 1) && rows[0].every((v) => (v && ((typeof FormulaEngine.parseLiteral(v).value) === "string")))) {
+    function each_v_5(v, j) {
       s.styles[idOf(1, j)] = Object.assign({}, (s.styles[idOf(1, j)] || {}), {b: true});
     }
-    rows[0].forEach(each_v_3);
+    rows[0].forEach(each_v_5);
     s.freeze = {r: 1, c: 0};
   }
   addSheet(s, book.sheets.length);
   for (let c = 0; c < Math.min(s.cols, 30); c += 1) {
-    function any_k(k) {
-      return rcOf(k).c === c;
-    }
-    if (Object.keys(s.data).some(any_k)) {
+    if (Object.keys(s.data).some((k) => (rcOf(k).c === c))) {
       autoFit("col", c, true);
     }
   }
@@ -4736,24 +3834,12 @@ function helpDialog(tab) {
   fns = FormulaEngine.functionList();
   keys = [["Move around", "Arrows, Tab, Enter"], ["Jump to the edge of data", "⌘ + Arrow"], ["Select a range", "Shift + Arrow, or drag"], ["Add another range", "⌘ + click"], ["Edit the cell", "F2 or double-click"], ["Fill the whole selection", "⌘ + Enter while typing"], ["New line in a cell", "⌥ + Enter"], ["Absolute reference ($A$1)", "F4 while typing"], ["Insert a function name", "Tab in the suggestions"], ["Undo / Redo", "⌘Z / ⌘⇧Z"], ["Cut / Copy / Paste", "⌘X / ⌘C / ⌘V"], ["Bold / Italic / Underline", "⌘B / ⌘I / ⌘U"], ["Fill Down / Right", "⌘D / ⌘R"], ["Today / Now", "⌘; / ⌘⇧;"], ["Find / Replace", "⌘F / ⌃H"], ["Go To", "⌘G or F5"], ["AutoSum", "⌥="], ["Show formulas", "⌘`"], ["Filter", "⌘⇧L"], ["Format Cells", "⌘1"], ["Select all / region", "⌘A"], ["Whole row / column", "⇧Space / ⌃Space"], ["Next / previous sheet", "⌘PgDn / ⌘PgUp"], ["New sheet", "⇧F11"], ["Zoom", "⌘ + scroll"], ["Search tools", "⌘K"], ["Move a block", "Drag the selection border (⌥ to copy)"], ["Series fill", "Drag the little square"]];
   tabs = {overview: "Overview", keys: "Shortcuts", functions: "Functions", keydown: "Keydown"};
-  function map_k_4(k) {
-    return (((((("<button data-ht=\"" + String(k)) + "\" class=\"") + String(((k === tab) ? "on" : ""))) + "\">") + String(tabs[k])) + "</button>");
-  }
-  function map_k_5(k) {
-    return `<tr><td>${k[0]}</td><td><kbd>${escapeHtml(k[1])}</kbd></td></tr>`;
-  }
-  function map_x_3(x) {
-    return `<tr><td><code>${escapeHtml(x[0])}</code></td><td>${applyKeydownFormatting(x[0])}</td></tr>`;
-  }
-  body = (((((((((((((((("<div class=\"help-tabs\">" + String(Object.keys(tabs).map(map_k_4).join(""))) + "</div>\n    <div class=\"help-page\" data-hp=\"overview\" ") + String(((tab === "overview") ? "" : "hidden"))) + ">\n        <div class=\"help-cards\">\n            <div><b>Formulas</b><span>Start with =, like <code>=SUM(A1:A5)</code> or <code>=IF(B2&gt;10,\"big\",\"small\")</code>! Click cells while typing to drop in references!</span></div>\n            <div><b>Fill handle</b><span>Drag the square on the selection corner to continue 1, 2, 3…, Jan, Feb…, Mon, Tue… or copy formulas!</span></div>\n            <div><b>Many sheets</b><span>Use + at the bottom! Reference other sheets like <code>=Sheet2!A1</code>!</span></div>\n            <div><b>Charts &amp; sparklines</b><span>Select data, then Insert → Column, Line, Pie and more! Drag charts around!</span></div>\n            <div><b>Conditional formatting</b><span>Data bars, color scales, icon sets and highlight rules in Home!</span></div>\n            <div><b>Keydown styles</b><span>Select text while editing a cell to style it with gel orbs, chips and effects!</span></div>\n        </div>\n    </div>\n    <div class=\"help-page\" data-hp=\"keys\" ") + String(((tab === "keys") ? "" : "hidden"))) + "><table class=\"help-keys\">") + String(keys.map(map_k_5).join(""))) + "</table></div>\n    <div class=\"help-page\" data-hp=\"functions\" ") + String(((tab === "functions") ? "" : "hidden"))) + "><input class=\"dlg-input\" id=\"help-fq\" placeholder=\"Search ") + String(fns.length)) + " functions…\"><div class=\"help-fns\" id=\"help-fns\"></div></div>\n    <div class=\"help-page\" data-hp=\"keydown\" ") + String(((tab === "keydown") ? "" : "hidden"))) + ">\n        <p class=\"dlg-hint\">Type these markers around text in any cell, or select text while editing and pick a style!</p>\n        <table class=\"help-keys\">") + String([["**bold**", "**"], ["*italic*", "*"], ["`code`", "`"], ["=Y=gel orb=Y=", "=Y="], ["#C#bubble chip#", "#C#"], ["~GL~glow tube~GL~", "~GL~"], ["&&sparkle&&", "&&"], ["# heading", "# "], ["* bullet point", "* "]].map(map_x_3).join(""))) + "</table>\n    </div>");
+  body = (((((((((((((((("<div class=\"help-tabs\">" + String(Object.keys(tabs).map((k) => ((((((("<button data-ht=\"" + String(k)) + "\" class=\"") + String(((k === tab) ? "on" : ""))) + "\">") + String(tabs[k])) + "</button>"))).join(""))) + "</div>\n    <div class=\"help-page\" data-hp=\"overview\" ") + String(((tab === "overview") ? "" : "hidden"))) + ">\n        <div class=\"help-cards\">\n            <div><b>Formulas</b><span>Start with =, like <code>=SUM(A1:A5)</code> or <code>=IF(B2&gt;10,\"big\",\"small\")</code>! Click cells while typing to drop in references!</span></div>\n            <div><b>Fill handle</b><span>Drag the square on the selection corner to continue 1, 2, 3…, Jan, Feb…, Mon, Tue… or copy formulas!</span></div>\n            <div><b>Many sheets</b><span>Use + at the bottom! Reference other sheets like <code>=Sheet2!A1</code>!</span></div>\n            <div><b>Charts &amp; sparklines</b><span>Select data, then Insert → Column, Line, Pie and more! Drag charts around!</span></div>\n            <div><b>Conditional formatting</b><span>Data bars, color scales, icon sets and highlight rules in Home!</span></div>\n            <div><b>Keydown styles</b><span>Select text while editing a cell to style it with gel orbs, chips and effects!</span></div>\n        </div>\n    </div>\n    <div class=\"help-page\" data-hp=\"keys\" ") + String(((tab === "keys") ? "" : "hidden"))) + "><table class=\"help-keys\">") + String(keys.map((k) => `<tr><td>${k[0]}</td><td><kbd>${escapeHtml(k[1])}</kbd></td></tr>`).join(""))) + "</table></div>\n    <div class=\"help-page\" data-hp=\"functions\" ") + String(((tab === "functions") ? "" : "hidden"))) + "><input class=\"dlg-input\" id=\"help-fq\" placeholder=\"Search ") + String(fns.length)) + " functions…\"><div class=\"help-fns\" id=\"help-fns\"></div></div>\n    <div class=\"help-page\" data-hp=\"keydown\" ") + String(((tab === "keydown") ? "" : "hidden"))) + ">\n        <p class=\"dlg-hint\">Type these markers around text in any cell, or select text while editing and pick a style!</p>\n        <table class=\"help-keys\">") + String([["**bold**", "**"], ["*italic*", "*"], ["`code`", "`"], ["=Y=gel orb=Y=", "=Y="], ["#C#bubble chip#", "#C#"], ["~GL~glow tube~GL~", "~GL~"], ["&&sparkle&&", "&&"], ["# heading", "# "], ["* bullet point", "* "]].map((x) => `<tr><td><code>${escapeHtml(x[0])}</code></td><td>${applyKeydownFormatting(x[0])}</td></tr>`).join(""))) + "</table>\n    </div>");
   function on_open_3(d) {
     let q, list;
-    function each_b_14(b) {
+    function each_b_4(b) {
       function on_click_19() {
-        function each_x_9(x) {
-          return x.classList.toggle("on", (x === b));
-        }
-        d.querySelectorAll("[data-ht]").forEach(each_x_9);
+        d.querySelectorAll("[data-ht]").forEach((x) => x.classList.toggle("on", (x === b)));
         function each_p_3(p) {
           p.hidden = p.dataset.hp !== b.dataset.ht;
           if (!p.hidden) {
@@ -4764,19 +3850,13 @@ function helpDialog(tab) {
       }
       return b.addEventListener("click", on_click_19);
     }
-    d.querySelectorAll("[data-ht]").forEach(each_b_14);
+    d.querySelectorAll("[data-ht]").forEach(each_b_4);
     q = d.querySelector("#help-fq");
     list = d.querySelector("#help-fns");
     function draw() {
       let t;
       t = q.value.trim().toLowerCase();
-      function keep_f_5(f) {
-        return ((!t) || f.name.toLowerCase().includes(t)) || f.desc.toLowerCase().includes(t);
-      }
-      function map_f_7(f) {
-        return `<div><code>${escapeHtml(f.sig)}</code><span>${escapeHtml(f.desc)}</span><em>${f.cat}</em></div>`;
-      }
-      list.innerHTML = fns.filter(keep_f_5).map(map_f_7).join("");
+      list.innerHTML = fns.filter((f) => (((!t) || f.name.toLowerCase().includes(t)) || f.desc.toLowerCase().includes(t))).map((f) => `<div><code>${escapeHtml(f.sig)}</code><span>${escapeHtml(f.desc)}</span><em>${f.cat}</em></div>`).join("");
     }
     q.addEventListener("input", draw);
     draw();
@@ -4789,34 +3869,28 @@ function toggleModal(show) {
   }
 }
 function addNewRow() {
-  function change_fn_33() {
+  function change_fn_31() {
     sh().rows = Math.min(MAX_ROWS, (sh().rows + 1));
   }
-  change(change_fn_33, {rebuild: true});
+  change(change_fn_31, {rebuild: true});
 }
 function addNewColumn() {
-  function change_fn_34() {
+  function change_fn_32() {
     sh().cols = Math.min(MAX_COLS, (sh().cols + 1));
   }
-  change(change_fn_34, {rebuild: true});
+  change(change_fn_32, {rebuild: true});
 }
 function deleteLastRow() {
   if (sh().rows <= 1) {
     return;
   }
-  function change_fn_35() {
-    return structuralChange("row", sh().rows, (-1));
-  }
-  change(change_fn_35, {rebuild: true});
+  change(() => structuralChange("row", sh().rows, (-1)), {rebuild: true});
 }
 function deleteLastColumn() {
   if (sh().cols <= 1) {
     return;
   }
-  function change_fn_36() {
-    return structuralChange("col", (sh().cols - 1), (-1));
-  }
-  change(change_fn_36, {rebuild: true});
+  change(() => structuralChange("col", (sh().cols - 1), (-1)), {rebuild: true});
 }
 if ((typeof globalThis) !== "undefined") {
   Object.assign(globalThis, {persistSheets: persistSheets, restoreSheets: restoreSheets, deleteLastRow: deleteLastRow, deleteLastColumn: deleteLastColumn, addNewRow: addNewRow, addNewColumn: addNewColumn, initGrid: initGrid, evaluateFormulas: evaluateFormulas, computeFormula: computeFormula});

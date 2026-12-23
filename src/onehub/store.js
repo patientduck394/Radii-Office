@@ -8,10 +8,7 @@
   function on_2(t, f) {
     (OH.listeners[t] = OH.listeners[t] || []).push(f);
     function fn_2() {
-      function keep_x(x) {
-        return x !== f;
-      }
-      OH.listeners[t] = ((OH.listeners[t] || [])).filter(keep_x);
+      OH.listeners[t] = ((OH.listeners[t] || [])).filter((x) => (x !== f));
     }
     return fn_2;
   }
@@ -60,17 +57,8 @@
     return e;
   }
   OH.h = h_2;
-  function esc_2(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(((s == null) ? "" : s)).replace(/[&<>"]/g, replace_c);
-  }
-  OH.esc = esc_2;
-  function uid_2() {
-    return Math.random().toString(36).slice(2, 10);
-  }
-  OH.uid = uid_2;
+  OH.esc = (s) => String(((s == null) ? "" : s)).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
+  OH.uid = () => Math.random().toString(36).slice(2, 10);
   function ago_2(t) {
     let s;
     s = Math.max(1, (((Date.now() - t)) / 1000));
@@ -86,10 +74,7 @@
     return Math.round((s / 86400)) + " d ago";
   }
   OH.ago = ago_2;
-  function kb_2(n) {
-    return (n < 1024) ? (n + " B") : (((n < 1048576) ? ((Math.round((n / 102.4)) / 10) + " KB") : ((Math.round((n / 104857.6)) / 10) + " MB")));
-  }
-  OH.kb = kb_2;
+  OH.kb = (n) => ((n < 1024) ? (n + " B") : (((n < 1048576) ? ((Math.round((n / 102.4)) / 10) + " KB") : ((Math.round((n / 104857.6)) / 10) + " MB"))));
   KEY = "onehub_state_v1";
   function defaults() {
     return {installed: null, web: [], notifs: [], notes: [], alarms: [], theme: {wall: "pool", accent: "#06b6d4", labels: true, dark: false}, dnd: false, lastSync: 0, firstRunDone: false, notify: {phosphor: true, calendar: true, tasks: true, clock: true, sync: true, system: true}, phos: {themeOn: false}};
@@ -141,44 +126,32 @@
         r.result.createObjectStore("meta");
       }
       r.onupgradeneeded = onupgradeneeded_2;
-      function onsuccess_2() {
-        return ok(r.result);
-      }
-      r.onsuccess = onsuccess_2;
-      function onerror_2() {
-        return no(r.error);
-      }
-      r.onerror = onerror_2;
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => no(r.error);
     }
     return new Promise(fn_ok);
   }
   function tx(store, mode, fn) {
     function then_db(db) {
-      function fn_ok_2(ok, no) {
+      function fn_ok_3(ok, no) {
         let t, s, q;
         t = db.transaction(store, mode);
         s = t.objectStore(store);
         q = fn(s);
-        function oncomplete_2() {
-          return ok((q && q.result));
-        }
-        t.oncomplete = oncomplete_2;
-        function onerror_3() {
-          return no(t.error);
-        }
-        t.onerror = onerror_3;
+        t.oncomplete = () => ok((q && q.result));
+        t.onerror = () => no(t.error);
       }
-      return new Promise(fn_ok_2);
+      return new Promise(fn_ok_3);
     }
     return dbp().then(then_db);
   }
   function all_2(store) {
-    function then_db_2(db) {
-      function fn_ok_3(ok, no) {
+    function then_db_3(db) {
+      function fn_ok_7(ok, no) {
         let out, q;
         out = {};
         q = db.transaction(store, "readonly").objectStore(store).openCursor();
-        function onsuccess_3() {
+        function onsuccess_5() {
           let c;
           c = q.result;
           if (c) {
@@ -188,35 +161,14 @@
             ok(out);
           }
         }
-        q.onsuccess = onsuccess_3;
-        function onerror_4() {
-          return no(q.error);
-        }
-        q.onerror = onerror_4;
+        q.onsuccess = onsuccess_5;
+        q.onerror = () => no(q.error);
       }
-      return new Promise(fn_ok_3);
+      return new Promise(fn_ok_7);
     }
-    return dbp().then(then_db_2);
+    return dbp().then(then_db_3);
   }
-  function put_2(store, k, v) {
-    function tx_fn_s(s) {
-      return s.put(v, k);
-    }
-    return tx(store, "readwrite", tx_fn_s);
-  }
-  function del_2(store, k) {
-    function tx_fn_s_2(s) {
-      return s.delete(k);
-    }
-    return tx(store, "readwrite", tx_fn_s_2);
-  }
-  function clear_2(store) {
-    function tx_fn_s_3(s) {
-      return s.clear();
-    }
-    return tx(store, "readwrite", tx_fn_s_3);
-  }
-  OH.idb = {all: all_2, put: put_2, del: del_2, clear: clear_2};
+  OH.idb = {all: all_2, put: (store, k, v) => tx(store, "readwrite", (s) => s.put(v, k)), del: (store, k) => tx(store, "readwrite", (s) => s.delete(k)), clear: (store) => tx(store, "readwrite", (s) => s.clear())};
   async function load_mirror() {
     let all;
     try {
@@ -280,25 +232,10 @@
         out.push({app: m[1], id: id, name: (d.name || ((id ? ("Document " + id.slice(0, 4)) : "Main document"))), modified: ((d.modified || d.created) || 0), created: (d.created || 0), size: size, regKey: k});
       }
     }
-    function compare_a(a, b) {
-      return b.modified - a.modified;
-    }
-    return out.sort(compare_a);
+    return out.sort((a, b) => (b.modified - a.modified));
   }
   OH.docs = docs_2;
-  function find_app(id) {
-    function find_a(a) {
-      return a.id === id;
-    }
-    function find_a_2(a) {
-      return a.id === id;
-    }
-    function find_a_3(a) {
-      return a.id === id;
-    }
-    return ((((window.OH_CATALOG || [])).find(find_a) || ((window.OH_NATIVE || [])).find(find_a_2)) || ((OH.state.web || [])).find(find_a_3)) || null;
-  }
-  OH.findApp = find_app;
+  OH.findApp = (id) => (((((window.OH_CATALOG || [])).find((a) => (a.id === id)) || ((window.OH_NATIVE || [])).find((a) => (a.id === id))) || ((OH.state.web || [])).find((a) => (a.id === id))) || null);
   function app_url(a, file) {
     let u;
     u = /^https?:/.test(a.url) ? a.url : (OH.RADII + a.url);

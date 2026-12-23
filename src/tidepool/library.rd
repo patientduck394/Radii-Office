@@ -1,7 +1,6 @@
-# radix: js
 # Tidepool library: the sprites and backdrops that come with the app (all drawn here as SVG), sounds made by a tiny synthesizer, and example projects.
 # Everything is original artwork for Radii Office (Uncopyright).
-def fn_global_ema6(global_):
+def fn_global_0rl6(global_):
     use strict
     def svgUri(svg):
         return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)
@@ -28,7 +27,7 @@ def fn_global_ema6(global_):
         buf = ArrayBuffer(44 + n * 2)
         v = DataView(buf)
         def w(o, s):
-            cfor let i = 0; i < s.length; i += 1:
+            for i in range(s.length):
                 v.setUint8(o + i, s.charCodeAt(i))
         w(0, "RIFF")
         v.setUint32(4, 36 + n * 2, True)
@@ -60,42 +59,18 @@ def fn_global_ema6(global_):
     def env(k, a, r):
         return Math.min(1, k / a) * Math.pow(1 - k, r)
     def fn_3():
-        def synth_fn_t(t, k):
-            return Math.sin(2 * Math.PI * (700 - 500 * k) * t) * env(k, 0.02, 2) * 0.7
-        return synth(0.18, synth_fn_t)
-    def fn_4():
-        def synth_fn_t_2(t, k):
-            return Math.sin(2 * Math.PI * (200 + 120 * Math.sin(k * 18) * (1 - k) + 100 * (1 - k)) * t * 3) * env(k, 0.02, 1.2) * 0.6
-        return synth(0.6, synth_fn_t_2)
-    def fn_5():
-        def synth_fn_t_3(t, k):
-            return ((900 - 800 * k) * t % 1 * 2 - 1) * env(k, 0.01, 1.5) * 0.4
-        return synth(0.35, synth_fn_t_3)
-    def fn_6():
-        def synth_fn_t_4(t, k):
-            return (Math.sin(2 * Math.PI * 880 * t) + 0.5 * Math.sin(2 * Math.PI * 1320 * t) + 0.25 * Math.sin(2 * Math.PI * 1760 * t)) * env(k, 0.005, 3) * 0.3
-        return synth(1.1, synth_fn_t_4)
-    def fn_7():
-        def synth_fn_t_5(t, k):
-            return (1 if Math.sin(2 * Math.PI * (988 if k < 0.3 else 1319) * t) > 0 else -1) * env(k, 0.01, 1) * 0.25
-        return synth(0.3, synth_fn_t_5)
-    def fn_8():
-        def synth_fn_t_6(t, k):
-            return (Math.sin(2 * Math.PI * (160 - 110 * k) * t * 2) * 0.9 + (Math.random() * 2 - 1) * 0.2 * (1 - k)) * env(k, 0.003, 3) * 0.8
-        return synth(0.4, synth_fn_t_6)
-    def fn_9():
         last = 0
-        def synth_fn_t_7(t, k):
+        def synth_fn_t(t, k):
             last += (Math.random() * 2 - 1 - last) * (0.05 + 0.3 * Math.sin(k * Math.PI))
             return last * Math.sin(k * Math.PI) * 1.2
-        return synth(0.7, synth_fn_t_7)
-    def fn_10():
+        return synth(0.7, synth_fn_t)
+    def fn_4():
         last = 0
-        def synth_fn_t_8(t, k):
+        def synth_fn_t_2(t, k):
             last += (Math.random() * 2 - 1 - last) * 0.5
             return last * env(k, 0.01, 2) * 0.8
-        return synth(0.55, synth_fn_t_8)
-    SOUNDS = [["Pop", fn_3], ["Boing", fn_4], ["Laser", fn_5], ["Chime", fn_6], ["Coin", fn_7], ["Drum", fn_8], ["Whoosh", fn_9], ["Splash", fn_10]]
+        return synth(0.55, synth_fn_t_2)
+    SOUNDS = [["Pop", lambda: synth(0.18, lambda t, k: Math.sin(2 * Math.PI * (700 - 500 * k) * t) * env(k, 0.02, 2) * 0.7)], ["Boing", lambda: synth(0.6, lambda t, k: Math.sin(2 * Math.PI * (200 + 120 * Math.sin(k * 18) * (1 - k) + 100 * (1 - k)) * t * 3) * env(k, 0.02, 1.2) * 0.6)], ["Laser", lambda: synth(0.35, lambda t, k: ((900 - 800 * k) * t % 1 * 2 - 1) * env(k, 0.01, 1.5) * 0.4)], ["Chime", lambda: synth(1.1, lambda t, k: (Math.sin(2 * Math.PI * 880 * t) + 0.5 * Math.sin(2 * Math.PI * 1320 * t) + 0.25 * Math.sin(2 * Math.PI * 1760 * t)) * env(k, 0.005, 3) * 0.3)], ["Coin", lambda: synth(0.3, lambda t, k: (1 if Math.sin(2 * Math.PI * (988 if k < 0.3 else 1319) * t) > 0 else -1) * env(k, 0.01, 1) * 0.25)], ["Drum", lambda: synth(0.4, lambda t, k: (Math.sin(2 * Math.PI * (160 - 110 * k) * t * 2) * 0.9 + (Math.random() * 2 - 1) * 0.2 * (1 - k)) * env(k, 0.003, 3) * 0.8)], ["Whoosh", fn_3], ["Splash", fn_4]]
     # ---------- building blocks of projects ----------
     uid = 0
     def nid():
@@ -117,21 +92,15 @@ def fn_global_ema6(global_):
     def costumeOf(def_):
         return {"name": def_[0], "src": svgUri(wrap(def_[1], def_[2], def_[3])), "w": def_[1], "h": def_[2], "cx": def_[1] / 2, "cy": def_[2] / 2, "res": 1}
     def spriteNamed(name, over):
-        def find_s(s):
-            return s[0] == name
-        d = SPRITES.find(find_s) or SPRITES[0]
+        d = SPRITES.find(lambda s: s[0] == name) or SPRITES[0]
         return Object.assign({"id": "s" + nid(), "name": d[0], "costumes": d[1].map(costumeOf), "cur": 0, "sounds": [], "scripts": [], "vars": {}, "lists": {}, "x": 0, "y": 0, "dir": 90, "size": 100, "visible": True, "rot": "all", "drag": False, "layer": 1}, over or {})
     def backdrop(name):
-        def find_x(x):
-            return x[0] == name
-        d = BACKDROPS.find(find_x) or BACKDROPS[0]
+        d = BACKDROPS.find(lambda x: x[0] == name) or BACKDROPS[0]
         return {"name": d[0], "src": svgUri(d[1]), "w": 480, "h": 360, "cx": 240, "cy": 180, "res": 1}
     def stage(bdName):
         return {"id": "stage", "name": "Stage", "isStage": True, "costumes": [backdrop(bdName or "Blank")], "cur": 0, "sounds": [], "scripts": [], "vars": {}, "lists": {}}
     def soundOf(name):
-        def find_s_2(s):
-            return s[0] == name
-        d = SOUNDS.find(find_s_2)
+        d = SOUNDS.find(lambda s: s[0] == name)
         return {"name": d[0], "src": d[1]()}
     def blank():
         p = {"v": 1, "name": "My project", "targets": [stage("Blank"), spriteNamed("Goldfish", {"name": "Goldfish"})], "vars": {}, "lists": {}, "procs": {}, "monitors": {}, "settings": {}}
@@ -167,4 +136,4 @@ def fn_global_ema6(global_):
         return {"v": 1, "name": "Polygons", "targets": [stage("XY Grid"), pen], "vars": {"n": 0}, "lists": {}, "procs": procs, "monitors": {}, "settings": {"turbo": True}}
     EXAMPLES = {"Hello, tide!": hello__tide_, "Catch the starfish": catch_the_starfish, "Spirograph": spirograph, "Fish school (clones)": fish_school__clones_, "Polygons (my block)": polygons__my_block_}
     global_.TidepoolLib = {"SPRITES": SPRITES, "BACKDROPS": BACKDROPS, "SOUNDS": SOUNDS, "spriteNamed": spriteNamed, "backdrop": backdrop, "soundOf": soundOf, "costumeOf": costumeOf, "svgUri": svgUri, "blank": blank, "stage": stage, "EXAMPLES": EXAMPLES, "newId": nid, "wrap": wrap}
-fn_global_ema6(window if typeof(window) != "undefined" else globalThis)
+fn_global_0rl6(window if typeof(window) != "undefined" else globalThis)

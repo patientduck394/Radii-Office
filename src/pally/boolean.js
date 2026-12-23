@@ -1244,11 +1244,58 @@
       }
       return c.subs.map(map_pn_8).filter(keep_l_3);
     }
-    if ((!window.PallyNode) || (!PallyNode.toPath(c))) {
+    if (window.PallyNode && PallyNode.toPath(c)) {
+      one = exact(c);
+      return (one.length > 1) ? [one] : null;
+    }
+    return outlineLoops(e);
+  }
+  function outlineLoops(e) {
+    let sh, d, r, c, s, fx, fy, cx, cy, loops, el, total, n, pts, q, x, y, segs;
+    sh = PL.SHAPES[e.shape];
+    if ((!sh) || (e.type !== "shape")) {
       return null;
     }
-    one = exact(c);
-    return (one.length > 1) ? [one] : null;
+    d = String((sh.d(e.w, e.h, e.radius, e) || ""));
+    if ((!d) || (d.indexOf("m") >= 0)) {
+      return null;
+    }
+    r = (((e.rot || 0)) * Math.PI) / 180;
+    c = Math.cos(r);
+    s = Math.sin(r);
+    fx = e.flipX ? (-1) : 1;
+    fy = e.flipY ? (-1) : 1;
+    cx = e.x + (e.w / 2);
+    cy = e.y + (e.h / 2);
+    loops = [];
+    for (let piece of d.split(/(?=M)/)) {
+      if (!piece.trim()) {
+        continue;
+      }
+      if (!/z\s*$/i.test(piece.trim())) {
+        return null;
+      }
+      el = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      el.setAttribute("d", piece);
+      total = el.getTotalLength();
+      if (!(total > 0)) {
+        continue;
+      }
+      n = Math.max(24, Math.min(400, Math.round((total / 3))));
+      pts = [];
+      for (let k = 0; k < n; k += 1) {
+        q = el.getPointAtLength(((total * k) / n));
+        x = ((q.x - (e.w / 2))) * fx;
+        y = ((q.y - (e.h / 2))) * fy;
+        pts.push([((cx + (x * c)) - (y * s)), ((cy + (x * s)) + (y * c))]);
+      }
+      segs = [];
+      for (let k = 0; k < n; k += 1) {
+        segs.push([pts[k], null, null, pts[(((k + 1)) % n)]]);
+      }
+      loops.push(segs);
+    }
+    return loops.length ? loops : null;
   }
   function turnArea(segs) {
     let a;

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Vida games, part 1: a tiny kit the break games share. GameKit.run({...}) opens a full-screen overlay with a sharp canvas (a 960 x 540 drawing space scaled to the real screen pixels),
 # captures the keyboard so editor shortcuts do not fire, keeps a title screen and a game-over screen, and runs the loop. A game only says what it starts, updates, draws and does with input.
 W = 960
@@ -179,9 +179,7 @@ def run(def_):
         if def_.down:
             def_.down(g, p, e)
     cv.addEventListener("pointerdown", on_pointerdown_2)
-    def on_contextmenu(e):
-        return e.preventDefault()
-    cv.addEventListener("contextmenu", on_contextmenu)
+    cv.addEventListener("contextmenu", lambda e: e.preventDefault())
     def on_pointerup(e):
         if g.mode == "play" and def_.up:
             def_.up(g, pos(e))
@@ -220,9 +218,7 @@ def run(def_):
             c.fillText(def_.sub, W / 2, 232)
         c.font = "500 17px Inter, system-ui, sans-serif"
         c.fillStyle = "#475569"
-        def each_l(l, i):
-            return c.fillText(l, W / 2, 268 + i * 24)
-        (def_.help or []).forEach(each_l)
+        (def_.help or []).forEach(lambda l, i: c.fillText(l, W / 2, 268 + i * 24))
         gr = c.createLinearGradient(btn.x, btn.y, btn.x + btn.w, btn.y)
         gr.addColorStop(0, "#f97316")
         gr.addColorStop(1, "#ea580c")

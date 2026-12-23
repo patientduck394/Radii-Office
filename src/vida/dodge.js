@@ -15,26 +15,23 @@
     S.balls.push({x: x, y: y, vx: vx, vy: vy, hostile: hostile, bounce: 0, a: (Math.random() * 6), h: 0});
   }
   function dodge_2(onClose) {
-    function start_2(g) {
+    function start_3(g) {
       let S;
-      function map_i(i) {
-        return {x: ((L + 80) + (i * (((((R - L) - 160)) / 2)))), y: (POOL.y + 80), dir: ((i % 2) ? 1 : (-1)), sp: (70 + (i * 20)), throwT: (1.4 + (i * 0.7)), out: 0, hold: 1, wob: (i * 2)};
-      }
-      g.S = {me: {x: (((L + R)) / 2), y: ((POOL.y + POOL.h) - 90), hold: 1, inv: 0, lives: 3, face: (-1)}, foes: [0, 1, 2].map(map_i), balls: [], level: 1, hits: 0};
+      g.S = {me: {x: (((L + R)) / 2), y: ((POOL.y + POOL.h) - 90), hold: 1, inv: 0, lives: 3, face: (-1)}, foes: [0, 1, 2].map((i) => ({x: ((L + 80) + (i * (((((R - L) - 160)) / 2)))), y: (POOL.y + 80), dir: ((i % 2) ? 1 : (-1)), sp: (70 + (i * 20)), throwT: (1.4 + (i * 0.7)), out: 0, hold: 1, wob: (i * 2)})), balls: [], level: 1, hits: 0};
       S = g.S;
       ballAt(S, (S.me.x + 90), (S.me.y - 40), 0, 0, false);
       ballAt(S, (S.me.x - 110), (S.me.y - 70), 0, 0, false);
       g.say("Dodge! Grab loose balls and throw them back", 2.2);
     }
-    function down_2(g) {
+    function down_3(g) {
       g.throwNow = true;
     }
-    function key_2(g, k, down) {
+    function key_3(g, k, down) {
       if (down && (k === " ")) {
         g.throwNow = true;
       }
     }
-    function update_2(g, dt) {
+    function update_3(g, dt) {
       let S, me, m, tx, ty, dx, dy, d, ddx, ddy, dd, loose;
       S = g.S;
       me = S.me;
@@ -70,7 +67,7 @@
       if (m) {
         me.face = Math.atan2((m.y - me.y), (m.x - me.x));
       }
-      function each_f(f, i) {
+      function each_f_4(f, i) {
         let lead, ax, ay, spd;
         f.wob += dt;
         if (f.out > 0) {
@@ -104,13 +101,13 @@
           f.hold = 0;
           f.throwT = rr((2.1 - (S.level * 0.12)), 0.8, 3) + (Math.random() * 0.8);
           g.tone(300, 0.12, "triangle", 0.04);
-          function later() {
+          function later_2() {
             f.hold = 1;
           }
-          setTimeout(later, 450);
+          setTimeout(later_2, 450);
         }
       }
-      S.foes.forEach(each_f);
+      S.foes.forEach(each_f_4);
       S.px = me.x;
       if (g.throwNow) {
         g.throwNow = false;
@@ -178,7 +175,7 @@
           }
         }
         if (b.mine) {
-          function each_f_2(f) {
+          function each_f_5(f) {
             if ((f.out <= 0) && (Math.hypot((b.x - f.x), (b.y - f.y)) < (BR + PR))) {
               f.out = 2.6;
               f.hold = 0;
@@ -192,7 +189,7 @@
               g.say("Knocked out! +1", 0.9);
             }
           }
-          S.foes.forEach(each_f_2);
+          S.foes.forEach(each_f_5);
         }
         if ((((((!b.hostile) && (!b.mine)) && (me.hold <= 0)) && (sp < 140)) && (Math.hypot((b.x - me.x), (b.y - me.y)) < ((BR + PR) + 6))) && (b.y > (MID - 10))) {
           me.hold = 1;
@@ -200,18 +197,15 @@
           g.tone(600, 0.08, "triangle", 0.05);
         }
       }
-      function keep_b(b) {
-        return ((!b.hostile) && (!b.mine)) && (b.y > MID);
-      }
-      loose = S.balls.filter(keep_b).length + (((me.hold > 0) ? 1 : 0));
+      loose = S.balls.filter((b) => (((!b.hostile) && (!b.mine)) && (b.y > MID))).length + (((me.hold > 0) ? 1 : 0));
       S.refill = ((S.refill || 0)) + dt;
       if ((loose < 2) && (S.refill > 3.5)) {
         S.refill = 0;
         ballAt(S, rr((me.x + ((((Math.random() < 0.5) ? (-1) : 1)) * 160)), L, R), ((POOL.y + POOL.h) - 30), 0, (-110), false);
       }
     }
-    function draw_2(g) {
-      let c, S, W, H, t, wg, yy, me, fx, fy, lx, on;
+    function draw_3(g) {
+      let c, S, W, H, t, w, h, wg, yy, me, fx, fy, lx, on;
       c = g.c;
       S = g.S;
       W = g.W;
@@ -238,7 +232,10 @@
         c.lineTo(W, (y + 0.5));
         c.stroke();
       }
-      const { x, y, w, h } = POOL;
+      const x = POOL.x;
+      const y = POOL.y;
+      w = POOL.w;
+      h = POOL.h;
       c.fillStyle = "rgba(15,23,42,.12)";
       g.rr((x - 4), (y + 8), (w + 8), (h + 6), 26);
       c.fill();
@@ -275,7 +272,7 @@
         c.fill();
       }
       c.restore();
-      function each_f_3(f) {
+      function each_f_6(f) {
         c.save();
         c.translate(f.x, f.y);
         if (f.out > 0) {
@@ -309,8 +306,8 @@
         c.fill();
         c.restore();
       }
-      S.foes.forEach(each_f_3);
-      function each_b(b) {
+      S.foes.forEach(each_f_6);
+      function each_b_2(b) {
         c.fillStyle = "rgba(6,80,110,.25)";
         c.beginPath();
         c.ellipse((b.x + 3), (b.y + 5), (BR * 0.95), (BR * 0.7), 0, 0, 7);
@@ -340,7 +337,7 @@
           c.stroke();
         }
       }
-      S.balls.forEach(each_b);
+      S.balls.forEach(each_b_2);
       me = S.me;
       c.save();
       c.translate(me.x, me.y);
@@ -424,7 +421,7 @@
         c.fill();
       }
     }
-    return window.GameKit.run({title: ["Poolside", "Dodgeball"], sub: "Dodge the throws, then throw the loose balls back!", bestKey: "vida_dodge_best", unit: " knockouts", onClose: onClose, help: ["Swim with the mouse or the arrow keys (or WASD)", "Swim over a floating ball to grab it  ·  click or Space throws toward the mouse"], start: start_2, down: down_2, key: key_2, update: update_2, draw: draw_2});
+    return window.GameKit.run({title: ["Poolside", "Dodgeball"], sub: "Dodge the throws, then throw the loose balls back!", bestKey: "vida_dodge_best", unit: " knockouts", onClose: onClose, help: ["Swim with the mouse or the arrow keys (or WASD)", "Swim over a floating ball to grab it  ·  click or Space throws toward the mouse"], start: start_3, down: down_3, key: key_3, update: update_3, draw: draw_3});
   }
   window.GameKit.dodge = dodge_2;
 })();

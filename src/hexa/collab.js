@@ -19,26 +19,17 @@
   layer = null;
   function snapshot() {
     let out;
-    function map_b(b) {
-      return b.id;
-    }
-    out = {bo: app.boards().map(map_b)};
+    out = {bo: app.boards().map((b) => b.id)};
     function each_e(e) {
       out[("e:" + e.id)] = e;
     }
     app.events().forEach(each_e);
     function each_b(b) {
       out[("bm:" + b.id)] = {name: b.name};
-      function map_c(c) {
-        return c.id;
-      }
-      out[("bc:" + b.id)] = b.columns.map(map_c);
+      out[("bc:" + b.id)] = b.columns.map((c) => c.id);
       function each_c(c) {
         out[((("cm:" + b.id) + ":") + c.id)] = {name: c.name};
-        function map_k(k) {
-          return k.id;
-        }
-        out[((("ko:" + b.id) + ":") + c.id)] = c.cards.map(map_k);
+        out[((("ko:" + b.id) + ":") + c.id)] = c.cards.map((k) => k.id);
         function each_k(k) {
           out[("k:" + k.id)] = Object.assign({b: b.id, c: c.id}, k);
         }
@@ -79,20 +70,14 @@
     return ((u && has(u.name)) && (u.name !== false)) ? u.name : fallback;
   }
   style = document.documentElement.style;
-  function each_2([k, v]) {
-    return style.setProperty(k, v);
-  }
-  Object.entries({"--rc-a": "#5eead4", "--rc-b": "#14b8a6", "--rc-rim": "#99f6e4", "--rc-glow": "rgba(20, 184, 166, 0.45)"}).forEach(each_2);
+  Object.entries({"--rc-a": "#5eead4", "--rc-b": "#14b8a6", "--rc-rim": "#99f6e4", "--rc-glow": "rgba(20, 184, 166, 0.45)"}).forEach(([k, v]) => style.setProperty(k, v));
   function where(cur) {
     let b;
     if (!cur) {
       return "Looking around";
     }
     if (cur.v === "boards") {
-      function find_x(x) {
-        return x.id === cur.b;
-      }
-      b = app.boards().find(find_x);
+      b = app.boards().find((x) => (x.id === cur.b));
       return "On board " + ((b ? (("\"" + b.name) + "\"") : ""));
     }
     return "Viewing " + ((has(cur.m) ? ((app.MONTHS[cur.m] + " ") + cur.y) : "the calendar"));
@@ -109,14 +94,8 @@
       layer.style.cssText = "display:flex;gap:5px;align-items:center;margin-left:10px";
       host.after(layer);
     }
-    function map_p(p) {
-      return {key: p.id, tag: "i", cls: "", html: "", title: ((p.name + " · ") + where(p.cur)), style: (("background:" + p.color) + ";width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)")};
-    }
-    RC.keyed(layer, peersNow.map(map_p));
-    function each_e_2(e) {
-      return e.removeAttribute("data-rc-id");
-    }
-    document.querySelectorAll("[data-rc-id]").forEach(each_e_2);
+    RC.keyed(layer, peersNow.map((p) => ({key: p.id, tag: "i", cls: "", html: "", title: ((p.name + " · ") + where(p.cur)), style: (("background:" + p.color) + ";width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)")})));
+    document.querySelectorAll("[data-rc-id]").forEach((e) => e.removeAttribute("data-rc-id"));
   }
   function redraw() {
     app.render();
@@ -126,10 +105,7 @@
   }
   function findThing(kind, id) {
     if (kind === "e") {
-      function find_e(e) {
-        return e.id === id;
-      }
-      return app.events().find(find_e) || null;
+      return app.events().find((e) => (e.id === id)) || null;
     }
     for (let b of app.boards()) {
       for (let c of b.columns) {
@@ -149,13 +125,7 @@
     if (kind === "e") {
       app.state.events = app.events().map(swap);
     } else {
-      function map_b_2(b) {
-        function map_c_2(c) {
-          return Object.assign({}, c, {cards: c.cards.map(swap)});
-        }
-        return Object.assign({}, b, {columns: b.columns.map(map_c_2)});
-      }
-      app.state.boards = app.boards().map(map_b_2);
+      app.state.boards = app.boards().map((b) => Object.assign({}, b, {columns: b.columns.map((c) => Object.assign({}, c, {cards: c.cards.map(swap)}))}));
     }
   }
   function commit() {
@@ -206,14 +176,8 @@
       function map_cid(cid) {
         let here, ids;
         here = cardsBy[((bid + ":") + cid)] || [];
-        function order_fn_id(id) {
-          return here.includes(id);
-        }
-        ids = order(((("ko:" + bid) + ":") + cid), order_fn_id);
-        function keep_id(id) {
-          return !ids.includes(id);
-        }
-        ids = ids.concat(here.filter(keep_id));
+        ids = order(((("ko:" + bid) + ":") + cid), (id) => here.includes(id));
+        ids = ids.concat(here.filter((id) => (!ids.includes(id))));
         function map_id(id) {
           let k;
           k = unit(("k:" + id));
@@ -228,14 +192,8 @@
       cols = order(("bc:" + bid), cExists).map(map_cid);
       return {id: bid, name: nameOr(unit(("bm:" + bid)), "Board"), columns: cols};
     }
-    function keep_b(b) {
-      return b.columns.length;
-    }
-    nextBoards = order("bo", bExists).map(map_bid).filter(keep_b);
-    function keep_e(e) {
-      return (e && ((typeof e.title) === "string")) && app.parseDate(e.date);
-    }
-    evs = Array.from(RC.unitKeys("e:")).map(unit).filter(keep_e);
+    nextBoards = order("bo", bExists).map(map_bid).filter((b) => b.columns.length);
+    evs = Array.from(RC.unitKeys("e:")).map(unit).filter((e) => ((e && ((typeof e.title) === "string")) && app.parseDate(e.date)));
     app.state.events = evs;
     app.state.boards = nextBoards;
     app.ensureBoards();
@@ -249,9 +207,6 @@
     redraw();
     paint();
     return again;
-  }
-  function mergeable_2(k) {
-    return ((k === "bo") || k.startsWith("bc:")) || k.startsWith("ko:");
   }
   function begin_2(mode) {
     if (mode === "guest") {
@@ -328,23 +283,23 @@
     let out;
     out = [];
     function each_x(x) {
-      function each_c_2(c) {
+      function each_c_3(c) {
         out.push({id: ((("e|" + x.id) + "|") + c.id), where: ("Event · " + x.title), items: c.items});
       }
-      return ((x.comments || [])).forEach(each_c_2);
+      return ((x.comments || [])).forEach(each_c_3);
     }
     app.events().forEach(each_x);
     function each_b_2(b) {
-      function each_col(col) {
-        function each_k_3(k) {
-          function each_c_3(c) {
+      function each_col_2(col) {
+        function each_k_6(k) {
+          function each_c_11(c) {
             out.push({id: ((("k|" + k.id) + "|") + c.id), where: ("Card · " + k.title), items: c.items});
           }
-          return ((k.comments || [])).forEach(each_c_3);
+          return ((k.comments || [])).forEach(each_c_11);
         }
-        return col.cards.forEach(each_k_3);
+        return col.cards.forEach(each_k_6);
       }
-      return b.columns.forEach(each_col);
+      return b.columns.forEach(each_col_2);
     }
     app.boards().forEach(each_b_2);
     return out;
@@ -366,10 +321,7 @@
     let kind, tid, cid;
     [kind, tid, cid] = id.split("|");
     function update_thing_fn_t_2(t) {
-      function map_c_3(c) {
-        return (c.id === cid) ? Object.assign({}, c, {items: ((c.items || [])).concat([comment(me, text)])}) : c;
-      }
-      t.comments = ((t.comments || [])).map(map_c_3);
+      t.comments = ((t.comments || [])).map((c) => ((c.id === cid) ? Object.assign({}, c, {items: ((c.items || [])).concat([comment(me, text)])}) : c));
       return t;
     }
     updateThing(kind, tid, update_thing_fn_t_2);
@@ -380,10 +332,7 @@
     [kind, tid, cid] = id.split("|");
     function update_thing_fn_t_3(t) {
       let cs;
-      function keep_c(c) {
-        return c.id !== cid;
-      }
-      cs = ((t.comments || [])).filter(keep_c);
+      cs = ((t.comments || [])).filter((c) => (c.id !== cid));
       if (cs.length) {
         t.comments = cs;
       } else {
@@ -416,7 +365,7 @@
       app.setViewMode("boards");
     }
   }
-  adapter = {snapshot: snapshot, apply: apply_2, mergeable: mergeable_2, begin: begin_2, backup: backup_2, hasBackup: has_backup, restore: restore_2, cursor: cursor_2, where: where, drawCursors: draw_cursors, follow: follow_2, comments: {hint: "Comment on the event or card you opened", list: list_2, add: add_2, reply: reply_2, resolve: resolve_2, jump: jump_2}};
+  adapter = {snapshot: snapshot, apply: apply_2, mergeable: (k) => (((k === "bo") || k.startsWith("bc:")) || k.startsWith("ko:")), begin: begin_2, backup: backup_2, hasBackup: has_backup, restore: restore_2, cursor: cursor_2, where: where, drawCursors: draw_cursors, follow: follow_2, comments: {hint: "Comment on the event or card you opened", list: list_2, add: add_2, reply: reply_2, resolve: resolve_2, jump: jump_2}};
   function on_click(e) {
     let el, code;
     el = e.target.closest && e.target.closest("[onclick]");
@@ -442,32 +391,23 @@
     first = card.querySelector("div");
     t = first ? first.textContent : undefined;
     function each_b_3(b) {
-      function each_c_4(c) {
-        function each_k_4(k) {
+      function each_c_13(c) {
+        function each_k_10(k) {
           if (k.title === t) {
             picked = {kind: "k", id: k.id};
           }
         }
-        return c.cards.forEach(each_k_4);
+        return c.cards.forEach(each_k_10);
       }
-      return b.columns.forEach(each_c_4);
+      return b.columns.forEach(each_c_13);
     }
     app.boards().forEach(each_b_3);
   }
   document.addEventListener("click", on_click_2, true);
   RC.init({app: "hexa", appName: "Hexa", docName: "calendar", adapter: adapter});
-  function push_fn() {
-    return RC.changed();
-  }
-  app.persistHooks.push(push_fn);
-  function push_fn_2() {
-    return RC.cursorMoved();
-  }
-  app.renderHooks.push(push_fn_2);
-  function push_fn_3() {
-    return RC.cursorMoved();
-  }
-  app.viewHooks.push(push_fn_3);
+  app.persistHooks.push(() => RC.changed());
+  app.renderHooks.push(() => RC.cursorMoved());
+  app.viewHooks.push(() => RC.cursorMoved());
   tr = document.querySelector("#os-title .os-tr");
   if (tr) {
     tr.insertBefore(RC.shareButton(), tr.firstChild);

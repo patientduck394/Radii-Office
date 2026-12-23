@@ -53,10 +53,7 @@
   }
   V.dropMedia = drop_media;
   function pause_all() {
-    function each_k(k) {
-      return els[k].pause();
-    }
-    Object.keys(els).forEach(each_k);
+    Object.keys(els).forEach((k) => els[k].pause());
     Object.keys(voices).forEach(stopVoice);
   }
   V.pauseAll = pause_all;
@@ -93,9 +90,6 @@
     }
     if (((!b) && V.actx) && a.blob) {
       bufs[a.id] = "loading";
-      function then_ab(ab) {
-        return V.actx.decodeAudioData(ab);
-      }
       function then_buf(buf) {
         bufs[a.id] = buf;
         if (V.onSeeked) {
@@ -105,7 +99,7 @@
       function on_error() {
         bufs[a.id] = "failed";
       }
-      a.blob.arrayBuffer().then(then_ab).then(then_buf).catch(on_error);
+      a.blob.arrayBuffer().then((ab) => V.actx.decodeAudioData(ab)).then(then_buf).catch(on_error);
     }
     return null;
   }
@@ -375,19 +369,10 @@
     RadiiFonts.attach(V.FONTS);
   }
   function fontStack(n) {
-    function find_f(f) {
-      return f[0] === n;
-    }
-    return ((V.FONTS.find(find_f) || V.FONTS[0]))[1];
+    return ((V.FONTS.find((f) => (f[0] === n)) || V.FONTS[0]))[1];
   }
-  function default_text() {
-    return {text: "Your text", font: "Sans", size: 96, color: "#ffffff", bold: true, italic: false, align: "center", stroke: 0, strokeColor: "#000000", shadow: 0, bg: "", bgPad: 22, bgRadius: 14, spacing: 0, lineH: 1.2};
-  }
-  V.defaultText = default_text;
-  function default_shape() {
-    return {kind: "rect", w: 360, h: 220, fill: "#22d3ee", fill2: "", stroke: 0, strokeColor: "#ffffff", radius: 0};
-  }
-  V.defaultShape = default_shape;
+  V.defaultText = () => ({text: "Your text", font: "Sans", size: 96, color: "#ffffff", bold: true, italic: false, align: "center", stroke: 0, strokeColor: "#000000", shadow: 0, bg: "", bgPad: 22, bgRadius: 14, spacing: 0, lineH: 1.2});
+  V.defaultShape = () => ({kind: "rect", w: 360, h: 220, fill: "#22d3ee", fill2: "", stroke: 0, strokeColor: "#ffffff", radius: 0});
   mctx = document.createElement("canvas").getContext("2d");
   function kd_pic(clip) {
     let t;
@@ -433,10 +418,7 @@
   }
   V.GRAD_ANIMS = [["none", "Still"], ["flow", "Flow (scrolls forever)"], ["sweep", "Sweep (back and forth)"], ["rotate", "Spin"], ["hue", "Rainbow shift"], ["pulse", "Pulse (breathes)"]];
   V.GRAD_PRESETS = [["Poolside", [[0, "#22d3ee"], [1, "#ff8a1f"]]], ["Sunset", [[0, "#ff5f6d"], [0.55, "#ff9b3d"], [1, "#ffd93d"]]], ["Ocean", [[0, "#0ea5e9"], [1, "#6366f1"]]], ["Neon", [[0, "#f0abfc"], [0.5, "#22d3ee"], [1, "#a3e635"]]], ["Aurora", [[0, "#34d399"], [0.5, "#22d3ee"], [1, "#a78bfa"]]], ["Candy", [[0, "#f472b6"], [1, "#fbbf24"]]], ["Rainbow", [[0, "#ef4444"], [0.2, "#f59e0b"], [0.4, "#84cc16"], [0.6, "#06b6d4"], [0.8, "#6366f1"], [1, "#ec4899"]]], ["Steel", [[0, "#f1f5f9"], [0.5, "#94a3b8"], [1, "#475569"]]]];
-  function default_grad(a, b) {
-    return {on: true, type: "linear", angle: 90, stops: [[0, (a || "#22d3ee")], [1, (b || "#ff8a1f")]], anim: "none", speed: 0.5};
-  }
-  V.defaultGrad = default_grad;
+  V.defaultGrad = (a, b) => ({on: true, type: "linear", angle: 90, stops: [[0, (a || "#22d3ee")], [1, (b || "#ff8a1f")]], anim: "none", speed: 0.5});
   function hexParts(c) {
     let m, h, n;
     m = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(String((c || "")));
@@ -486,18 +468,9 @@
     anim = g.anim || "none";
     sp = (g.speed == null) ? 0.5 : g.speed;
     t = t || 0;
-    function map_q(q) {
-      return [clamp(((+q[0]) || 0), 0, 1), q[1]];
-    }
-    function compare_a(a, b) {
-      return a[0] - b[0];
-    }
-    stops = (((g.stops && g.stops.length) ? g.stops : [[0, "#22d3ee"], [1, "#ff8a1f"]])).map(map_q).sort(compare_a);
+    stops = (((g.stops && g.stops.length) ? g.stops : [[0, "#22d3ee"], [1, "#ff8a1f"]])).map((q) => [clamp(((+q[0]) || 0), 0, 1), q[1]]).sort((a, b) => (a[0] - b[0]));
     if (anim === "hue") {
-      function map_q_2(q) {
-        return [q[0], V.hueShift(q[1], ((t * sp) * 360))];
-      }
-      stops = stops.map(map_q_2);
+      stops = stops.map((q) => [q[0], V.hueShift(q[1], ((t * sp) * 360))]);
     }
     let gr;
     if (g.type === "radial") {
@@ -523,18 +496,9 @@
         a0 = ((-L) / 2) + (((ph - 1)) * L);
         a1 = a0 + (2 * L);
         gr = c.createLinearGradient((dx * a0), (dy * a0), (dx * a1), (dy * a1));
-        function map_q_3(q) {
-          return [(q[0] / 2), q[1]];
-        }
-        function map_q_4(q) {
-          return [(1 - (q[0] / 2)), q[1]];
-        }
-        per = stops.map(map_q_3).concat(stops.slice().reverse().map(map_q_4));
+        per = stops.map((q) => [(q[0] / 2), q[1]]).concat(stops.slice().reverse().map((q) => [(1 - (q[0] / 2)), q[1]]));
         for (let k = 0; k < 2; k += 1) {
-          function each_q(q) {
-            return gr.addColorStop(clamp((((k + q[0])) / 2), 0, 1), q[1]);
-          }
-          per.forEach(each_q);
+          per.forEach((q) => gr.addColorStop(clamp((((k + q[0])) / 2), 0, 1), q[1]));
         }
         return gr;
       }
@@ -546,10 +510,7 @@
       }
       gr = c.createLinearGradient((dx * ((((-L) / 2) + shift))), (dy * ((((-L) / 2) + shift))), (dx * (((L / 2) + shift))), (dy * (((L / 2) + shift))));
     }
-    function each_q_2(q) {
-      return gr.addColorStop(q[0], q[1]);
-    }
-    stops.forEach(each_q_2);
+    stops.forEach((q) => gr.addColorStop(q[0], q[1]));
     return gr;
   }
   V.gradient = gradient_2;

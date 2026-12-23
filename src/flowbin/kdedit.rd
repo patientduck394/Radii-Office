@@ -1,8 +1,7 @@
-# radix: js
 # Flowbin Keydown editor kit (Unlicense / CC0): syntax highlighting under a textarea, a Keydown toolbar and the Chips picker.
 # The Chips picker shows every Keydown chip style as a round chip with the letter A, grouped in many categories; clicking a circle shows the SAME style
 # in other colors, and clicking a color writes the chip into the text. Styles come from kdcatalog.js (made from Keydown.guide()).
-def fn_root_evmb(root):
+def fn_root_ai9b(root):
     use strict
     FB = root.Flowbin
     UI = FB.ui
@@ -21,9 +20,7 @@ def fn_root_evmb(root):
             def frame():
                 busy = False
                 try:
-                    def replace_c(c):
-                        return {"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]
-                    pre.innerHTML = (FB.kdhl.highlight(ta.value) if FB.kdhl else String(ta.value).replace(regex(r"[&<>]", "g"), replace_c)) + "\n"
+                    pre.innerHTML = (FB.kdhl.highlight(ta.value) if FB.kdhl else String(ta.value).replace(regex(r"[&<>]", "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])) + "\n"
                 except Exception as e:
                     pre.textContent = ta.value + "\n"
                 pre.style.height = ta.offsetHeight + "px"
@@ -53,20 +50,10 @@ def fn_root_evmb(root):
     def rainbow(codes):
         if codes.length < 6:
             return codes
-        def map_c(c):
-            return colorRank(c)
-        r = codes.map(map_c)
-        def keep_x(x):
-            return x != None
-        if r.filter(keep_x).length < codes.length * 0.6:
+        r = codes.map(lambda c: colorRank(c))
+        if r.filter(lambda x: x != None).length < codes.length * 0.6:
             return codes
-        def map_c_2(c, i):
-            return [c, 99 if r[i] == None else r[i], i]
-        def compare_a(a, b):
-            return a[1] - b[1] or a[2] - b[2]
-        def map_x(x):
-            return x[0]
-        return codes.map(map_c_2).sort(compare_a).map(map_x)
+        return codes.map(lambda c, i: [c, 99 if r[i] == None else r[i], i]).sort(lambda a, b: a[1] - b[1] or a[2] - b[2]).map(lambda x: x[0])
     BADGE_COLORS = ["blue", "sky", "teal", "green", "lime", "yellow", "orange", "red", "pink", "purple", "indigo", "gray"]
     BADGE_STYLES = ["soft", "solid", "outline", "dashed", "pill", "square", "tag", "glow", "gradient", "glass", "dot"]
     cats = None
@@ -81,11 +68,7 @@ def fn_root_evmb(root):
                 out.set(cat, [])
             out.get(cat).push(st)
         def fix(name, codes):
-            def map_c_3(c):
-                return c.replace(regex(r"^=([A-Z]+)=text$", ""), "=$1=text=$1=")
-            def map_c_4(c):
-                return c.replace(regex(r"^;([A-Z]+);text$", ""), ";$1;text;$1;")
-            return codes.map(map_c_3) if name == "Gel Orbs" else (codes.map(map_c_4) if name == "Gel Stones" else codes)
+            return codes.map(lambda c: c.replace(regex(r"^=([A-Z]+)=text$", ""), "=$1=text=$1=")) if name == "Gel Orbs" else (codes.map(lambda c: c.replace(regex(r"^;([A-Z]+);text$", ""), ";$1;text;$1;")) if name == "Gel Stones" else codes)
         def each([name, cat, codes]):
             if cat == "Blocks":
                 return
@@ -96,23 +79,11 @@ def fn_root_evmb(root):
                 add("Core", {"name": CORE_NAMES[name] or name, "codes": codes})
         (root.FBKDCAT or []).forEach(each)
         core = out.get("Core") or []
-        def compare_a_2(a, b):
-            def find_index_n(n):
-                return (CORE_NAMES[n] or n) == a.name
-            def find_index_n_2(n):
-                return (CORE_NAMES[n] or n) == b.name
-            return CORE.findIndex(find_index_n) - CORE.findIndex(find_index_n_2)
-        core.sort(compare_a_2)
-        def each_s(s):
-            def map_c_5(c):
-                return "{badge text | " + c + " | " + s + "}"
-            return add("Badges", {"name": s + " badge", "codes": BADGE_RAINBOW.map(map_c_5), "names": BADGE_RAINBOW})
-        BADGE_STYLES.forEach(each_s)
+        core.sort(lambda a, b: CORE.findIndex(lambda n: (CORE_NAMES[n] or n) == a.name) - CORE.findIndex(lambda n: (CORE_NAMES[n] or n) == b.name))
+        BADGE_STYLES.forEach(lambda s: add("Badges", {"name": s + " badge", "codes": BADGE_RAINBOW.map(lambda c: "{badge text | " + c + " | " + s + "}"), "names": BADGE_RAINBOW}))
         order = ["Core", "Annotate pens", "Orbs and bubbles", "Gel and glass", "Gel shapes", "Gel finishes", "Jelly", "Aero chips", "Aero marks", "Tickets, tags and keys", "More chips", "Unique styles", "Text effects", "Applets", "Dev and journal", "Style packs", "Badges"]
         cats = []
         SIZE = 60
-        def keep_c(c):
-            return out.has(c)
         def each_c(c):
             l = out.get(c)
             if l.length <= SIZE + 10:
@@ -121,7 +92,7 @@ def fn_root_evmb(root):
                 n = Math.ceil(l.length / SIZE)
                 for i in range(n):
                     cats.push({"name": c + " " + (i + 1), "group": c, "styles": l.slice(i * SIZE, (i + 1) * SIZE)})
-        order.filter(keep_c).forEach(each_c)
+        order.filter(lambda c: out.has(c)).forEach(each_c)
         return cats
     K.catalog = catalog
     K.CORE = CORE
@@ -163,9 +134,7 @@ def fn_root_evmb(root):
             q = e.target.value.trim().toLowerCase()
             style = None
             draw()
-        def onclick_2():
-            return close()
-        panel = h("div", {"class": "cpp in", "role": "dialog", "aria-label": "Chips"}, h("div", {"class": "cpp-top"}, h("img", {"class": "libmark", "src": "brand/assets/lib-cyan.svg", "width": 34, "height": 24, "alt": "Lib"}), h("b", {"text": "Chips"}), h("input", {"class": "inp sm cpp-q", "placeholder": "Search styles...", "aria-label": "Search chip styles", "oninput": oninput_2}), h("button", {"class": "ibtn", "title": "Close", "aria-label": "Close", "onclick": onclick_2}, ico("x"))), h("div", {"class": "cpp-main"}, rail, h("div", {"class": "cpp-right"}, head, body)))
+        panel = h("div", {"class": "cpp in", "role": "dialog", "aria-label": "Chips"}, h("div", {"class": "cpp-top"}, h("img", {"class": "libmark", "src": "brand/assets/lib-cyan.svg", "width": 34, "height": 24, "alt": "Lib"}), h("b", {"text": "Chips"}), h("input", {"class": "inp sm cpp-q", "placeholder": "Search styles...", "aria-label": "Search chip styles", "oninput": oninput_2}), h("button", {"class": "ibtn", "title": "Close", "aria-label": "Close", "onclick": lambda: close()}, ico("x"))), h("div", {"class": "cpp-main"}, rail, h("div", {"class": "cpp-right"}, head, body)))
         def close():
             panel.remove()
             document.removeEventListener("pointerdown", off, True)
@@ -213,22 +182,18 @@ def fn_root_evmb(root):
                     draw()
                 head.append(h("button", {"class": "btn sm", "onclick": onclick_4}, ico("arrow-left"), "Back"), h("span", {"class": "cpp-title", "text": style.name}), h("span", {"class": "muted", "text": style.codes.length + " colors: click one to add it" if style.codes.length > 1 else "Click it to add it"}))
                 const g = h("div", {"class": "cpp-grid big"})
-                def each_c_3(c, i):
-                    def circle_fn():
-                        return put(c)
-                    return g.append(circle(c, style.names[i] if style.names else style.name + " " + (i + 1), circle_fn, "", i))
-                style.codes.forEach(each_c_3)
+                style.codes.forEach(lambda c, i: g.append(circle(c, style.names[i] if style.names else style.name + " " + (i + 1), lambda: put(c), "", i)))
                 body.append(g)
                 return
             let items
             if q:
                 items = []
-                def each_c_4(c):
+                def each_c_3(c):
                     def each_s_2(s):
                         if (s.name + " " + c.name + " " + s.codes[0]).toLowerCase().includes(q):
                             items.push(s)
                     return c.styles.forEach(each_s_2)
-                list.forEach(each_c_4)
+                list.forEach(each_c_3)
                 head.append(h("span", {"class": "cpp-title", "text": items.length + " styles match"}))
                 items = items.slice(0, 120)
                 if not items.length:
@@ -282,23 +247,15 @@ def fn_root_evmb(root):
             if c:
                 showTip(c)
         panel.addEventListener("focusin", on_focusin)
-        def on_focusout():
-            return tip.classList.remove("on")
-        panel.addEventListener("focusout", on_focusout)
+        panel.addEventListener("focusout", lambda: tip.classList.remove("on"))
         document.body.append(panel)
         draw()
         UI.place(panel, anchor, {})
         if focusName:
-            def find_index_c(c):
-                def any_s(s):
-                    return s.name == focusName
-                return c.styles.some(any_s)
-            ci = list.findIndex(find_index_c)
+            ci = list.findIndex(lambda c: c.styles.some(lambda s: s.name == focusName))
             if ci >= 0:
                 cur = ci
-                def find_s(s):
-                    return s.name == focusName
-                style = list[ci].styles.find(find_s)
+                style = list[ci].styles.find(lambda s: s.name == focusName)
                 draw()
         def later():
             document.addEventListener("pointerdown", off, True)
@@ -310,11 +267,7 @@ def fn_root_evmb(root):
     K.QUOTES = [["Quote", "> "], ["Warning", "!> "], ["Question", "?> "], ["Aside", ">> "], ["Success", "%> "], ["Star", "*> "], ["Plus", "+> "], ["Dash", "-> "], ["Arrow", "=> "], ["Wave", "~> "], ["Money", "$> "], ["Tag", "#> "], ["Caret", "^> "], ["At", "@> "], ["And", "&> "]]
     K.BULLETS = [["Bullet -", "- "], ["Bullet +", "+ "], ["Bullet .", ". "], ["Bullet ~", "~ "], ["Bullet =", "= "], ["Numbered", "1. "], ["Checklist", "- [ ] "], ["One indent step", "|"]]
     K.TEXTSTYLES = [["Underline", "__", "__"], ["Strike through", "-_", "_-"], ["Wavy underline", "~_", "_~"], ["Spoiler", "*sp(", ")"], ["Highlight (yellow gel)", "#Y#", "##"], ["Color ink (red)", "#R(", ")"], ["Subscript", "{sub}", "{/sub}"], ["Superscript", "{sup}", "{/sup}"], ["Mark", "{mark}", "{/mark}"], ["Keyboard key", "{kbd}", "{/kbd}"], ["Monospace", "{mono}", "{/mono}"], ["Spaced letters", "{spaced}", "{/spaced}"], ["Uppercase", "{upper}", "{/upper}"], ["Lowercase", "{lower}", "{/lower}"], ["Drop cap", "{drop}", "{/drop}"], ["Boxed", "{boxed}", "{/boxed}"], ["Math", "$", "$"]]
-    def keep_x_2(x):
-        return x[1] == "Blocks"
-    def reduce_a(a, x):
-        return a.concat(x[2])
-    K.BLOCKS = (root.FBKDCAT or []).filter(keep_x_2).reduce(reduce_a, [])
+    K.BLOCKS = (root.FBKDCAT or []).filter(lambda x: x[1] == "Blocks").reduce(lambda a, x: a.concat(x[2]), [])
     def toolbar_2(ta, hooks):
         hooks = hooks or {}
         def wrap(a, b):
@@ -338,58 +291,14 @@ def fn_root_evmb(root):
             ta.dispatchEvent(Event("input"))
             ta.focus()
         def tb(icon, title, fn, cls):
-            def onmousedown_2(e):
-                return e.preventDefault()
-            return h("button", {"class": "ibtn" + (" " + cls if cls else ""), "title": title, "aria-label": title, "onmousedown": onmousedown_2, "onclick": fn}, h("b", {"class": "tbt", "text": icon.slice(1)}) if icon[0] == "=" else ico(icon))
+            return h("button", {"class": "ibtn" + (" " + cls if cls else ""), "title": title, "aria-label": title, "onmousedown": lambda e: e.preventDefault(), "onclick": fn}, h("b", {"class": "tbt", "text": icon.slice(1)}) if icon[0] == "=" else ico(icon))
         def dd(label, icon, title, items):
-            def onmousedown_3(e):
-                return e.preventDefault()
-            def onclick_5(e):
-                return UI.menu(e.currentTarget, items() if typeof(items) == "function" else items)
-            return h("button", {"class": "btn sm kdd", "title": title, "aria-label": title, "onmousedown": onmousedown_3, "onclick": onclick_5}, ico(icon) if icon else None, h("span", {"text": label}) if label else None, h("i", {"class": "caret"}))
-        def onmousedown_4(e):
-            return e.preventDefault()
-        def onclick_6(e):
-            return K.chipPicker(e.currentTarget, ta)
-        chipBtn = h("button", {"class": "btn sm chipbtn", "title": "Chips: pick a Keydown chip style", "aria-label": "Chips", "onmousedown": onmousedown_4, "onclick": onclick_6}, h("span", {"class": "chipdot", "text": "A"}), h("span", {"text": "Chips"}))
-        def tb_fn():
-            return wrap("**", "**")
-        def tb_fn_2():
-            return wrap("*", "*")
-        def tb_fn_3():
-            return wrap("#Y#", "##")
-        def tb_fn_4():
-            return wrap("`", "`")
-        def map_t(t):
-            def onclick_7():
-                return wrap(t[1], t[2])
-            return {"label": t[0], "sub": t[1] + "text" + t[2], "onclick": onclick_7}
-        def map_t_2(t):
-            def onclick_8():
-                return linePrefix(t[1])
-            return {"label": t[0], "sub": t[1].trim(), "onclick": onclick_8}
-        def map_t_3(t):
-            def onclick_9():
-                return linePrefix(t[1])
-            return {"label": t[0], "sub": t[1].trim(), "onclick": onclick_9}
-        def map_t_4(t):
-            def onclick_10():
-                return linePrefix(t[1])
-            return {"label": t[0], "sub": t[1].trim(), "onclick": onclick_10}
-        def onmousedown_5(e):
-            return e.preventDefault()
-        def onclick_11(e):
+            return h("button", {"class": "btn sm kdd", "title": title, "aria-label": title, "onmousedown": lambda e: e.preventDefault(), "onclick": lambda e: UI.menu(e.currentTarget, items() if typeof(items) == "function" else items)}, ico(icon) if icon else None, h("span", {"text": label}) if label else None, h("i", {"class": "caret"}))
+        chipBtn = h("button", {"class": "btn sm chipbtn", "title": "Chips: pick a Keydown chip style", "aria-label": "Chips", "onmousedown": lambda e: e.preventDefault(), "onclick": lambda e: K.chipPicker(e.currentTarget, ta)}, h("span", {"class": "chipdot", "text": "A"}), h("span", {"text": "Chips"}))
+        def onclick_5(e):
             btn = e.currentTarget
-            def chips_2(n):
-                return K.chipPicker(btn, ta, n)
-            UI.askLib({"insert": insert, "chips": chips_2})
-        def dd_fn():
-            def map_b(b):
-                def onclick_12():
-                    return insert("\n" + b + "\n")
-                return {"label": b, "onclick": onclick_12}
-            return (hooks.blockItems(insert) if hooks.blockItems else []).concat([{"sep": True}, {"header": "::name blocks"}]).concat(K.BLOCKS.map(map_b))
-        tools = h("div", {"class": "etools kde-tools"}, tb("=B", "Bold  **text**", tb_fn), tb("italic", "Italic  *text*", tb_fn_2), tb("highlighter", "Highlight  #Y#text##", tb_fn_3), tb("code", "Code  `text`", tb_fn_4), dd("", "type", "More text styles", K.TEXTSTYLES.map(map_t)), h("i", {"class": "vsep"}), dd("Heading", "h1", "Headings and the small dim line", K.HEADINGS.map(map_t_2)), dd("Quote", "quote", "Quote styles", K.QUOTES.map(map_t_3)), dd("Lists", "list", "Bullet marks, numbers, checklist", K.BULLETS.map(map_t_4)), h("i", {"class": "vsep"}), chipBtn, h("button", {"class": "btn sm libbtn", "title": "Ask Lib about Keydown", "aria-label": "Ask Lib", "onmousedown": onmousedown_5, "onclick": onclick_11}, h("img", {"class": "libmini", "src": "brand/assets/lib-cyan.svg", "width": 22, "height": 16, "alt": ""}), h("span", {"text": "Ask Lib"})), h("i", {"class": "vsep"}), dd("Blocks", "layout-grid", "Callouts, columns and other blocks", dd_fn), hooks.extra(insert, wrap) if hooks.extra else None)
+            UI.askLib({"insert": insert, "chips": lambda n: K.chipPicker(btn, ta, n)})
+        tools = h("div", {"class": "etools kde-tools"}, tb("=B", "Bold  **text**", lambda: wrap("**", "**")), tb("italic", "Italic  *text*", lambda: wrap("*", "*")), tb("highlighter", "Highlight  #Y#text##", lambda: wrap("#Y#", "##")), tb("code", "Code  `text`", lambda: wrap("`", "`")), dd("", "type", "More text styles", K.TEXTSTYLES.map(lambda t: {"label": t[0], "sub": t[1] + "text" + t[2], "onclick": lambda: wrap(t[1], t[2])})), h("i", {"class": "vsep"}), dd("Heading", "h1", "Headings and the small dim line", K.HEADINGS.map(lambda t: {"label": t[0], "sub": t[1].trim(), "onclick": lambda: linePrefix(t[1])})), dd("Quote", "quote", "Quote styles", K.QUOTES.map(lambda t: {"label": t[0], "sub": t[1].trim(), "onclick": lambda: linePrefix(t[1])})), dd("Lists", "list", "Bullet marks, numbers, checklist", K.BULLETS.map(lambda t: {"label": t[0], "sub": t[1].trim(), "onclick": lambda: linePrefix(t[1])})), h("i", {"class": "vsep"}), chipBtn, h("button", {"class": "btn sm libbtn", "title": "Ask Lib about Keydown", "aria-label": "Ask Lib", "onmousedown": lambda e: e.preventDefault(), "onclick": onclick_5}, h("img", {"class": "libmini", "src": "brand/assets/lib-cyan.svg", "width": 22, "height": 16, "alt": ""}), h("span", {"text": "Ask Lib"})), h("i", {"class": "vsep"}), dd("Blocks", "layout-grid", "Callouts, columns and other blocks", lambda: (hooks.blockItems(insert) if hooks.blockItems else []).concat([{"sep": True}, {"header": "::name blocks"}]).concat(K.BLOCKS.map(lambda b: {"label": b, "onclick": lambda: insert("\n" + b + "\n")}))), hooks.extra(insert, wrap) if hooks.extra else None)
         return {"tools": tools, "wrap": wrap, "insert": insert, "linePrefix": linePrefix}
     K.toolbar = toolbar_2
-fn_root_evmb(window if typeof(window) != "undefined" else globalThis)
+fn_root_ai9b(window if typeof(window) != "undefined" else globalThis)

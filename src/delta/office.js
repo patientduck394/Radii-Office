@@ -95,22 +95,19 @@
   function exportImage(kind) {
     if (!D.exportGraph(kind)) {
       goTo("graph");
-      function later() {
-        return D.exportGraph(kind);
-      }
-      setTimeout(later, 250);
+      setTimeout(() => D.exportGraph(kind), 250);
     }
   }
   function latexMenu(list) {
     function fn_2() {
-      function map_x(x) {
-        function run_2() {
+      function map_x_2(x) {
+        function run_5() {
           goTo("latex");
           D.insertLatex(x[1]);
         }
-        return {label: x[0], run: run_2};
+        return {label: x[0], run: run_5};
       }
-      return list.map(map_x);
+      return list.map(map_x_2);
     }
     return fn_2;
   }
@@ -131,32 +128,32 @@
   }
   function render_2(b) {
     b.innerHTML = ("<h1>" + greet()) + "!</h1>";
-    function run_3() {
+    function run_6() {
       OS.closeBackstage();
       goTo("graph");
     }
-    function run_4() {
+    function run_7() {
       OS.closeBackstage();
       goTo("latex");
     }
-    function run_5() {
+    function run_8() {
       OS.closeBackstage();
       goTo("calc");
     }
-    function run_6() {
+    function run_9() {
       OS.closeBackstage();
       openFile();
     }
-    b.appendChild(cards([{label: "Graph", hint: "Plot functions, sliders and lists!", icon: "dl-graph", run: run_3}, {label: "LaTeX", hint: "Type a formula, see it typeset!", icon: "sigma", run: run_4}, {label: "Calculator", hint: "Quick arithmetic with the keyboard!", icon: "dl-calc", run: run_5}, {label: "Open a .delta file", hint: "A saved Delta workspace!", icon: "folder", run: run_6}]));
+    b.appendChild(cards([{label: "Graph", hint: "Plot functions, sliders and lists!", icon: "dl-graph", run: run_6}, {label: "LaTeX", hint: "Type a formula, see it typeset!", icon: "sigma", run: run_7}, {label: "Calculator", hint: "Quick arithmetic with the keyboard!", icon: "dl-calc", run: run_8}, {label: "Open a .delta file", hint: "A saved Delta workspace!", icon: "folder", run: run_9}]));
     b.insertAdjacentHTML("beforeend", (("<h2>This workspace</h2><div class=\"bb-bs-doc dl-bs-doc\"><img src=\"favicon-96.png\" alt=\"\"><div><b>" + plural(D.expressions().length, "function")) + "</b><span>Saved automatically in this browser!</span></div></div>"));
   }
   function render_3(b) {
     b.innerHTML = "<h1>Open</h1>";
-    function run_7() {
+    function run_10() {
       OS.closeBackstage();
       openFile();
     }
-    b.appendChild(cards([{label: "Open a .delta file", hint: "Bring a workspace back!", icon: "folder", run: run_7}]));
+    b.appendChild(cards([{label: "Open a .delta file", hint: "Bring a workspace back!", icon: "folder", run: run_10}]));
   }
   function render_4(b) {
     b.innerHTML = "<h1>Save</h1>";
@@ -164,194 +161,107 @@
   }
   function render_5(b) {
     b.innerHTML = "<h1>Export</h1>";
-    function run_8() {
-      return exportImage("png");
-    }
-    function run_9() {
-      return exportImage("svg");
-    }
-    function run_10() {
-      return copyText(D.latexText(), "LaTeX copied!");
-    }
-    b.appendChild(cards([{label: "Graph as PNG", hint: "A sharp picture of the graph!", icon: "image", run: run_8}, {label: "Graph as SVG", hint: "Vector graphics for papers and slides!", icon: "dl-graph", run: run_9}, {label: "Copy LaTeX", hint: "The formula text, ready to paste!", icon: "copy", run: run_10}]));
+    b.appendChild(cards([{label: "Graph as PNG", hint: "A sharp picture of the graph!", icon: "image", run: () => exportImage("png")}, {label: "Graph as SVG", hint: "Vector graphics for papers and slides!", icon: "dl-graph", run: () => exportImage("svg")}, {label: "Copy LaTeX", hint: "The formula text, ready to paste!", icon: "copy", run: () => copyText(D.latexText(), "LaTeX copied!")}]));
   }
   backstage = [{id: "home", label: "Home", icon: "home", render: render_2}, {id: "open", label: "Open", icon: "folder", render: render_3}, {id: "save", label: "Save", icon: "save", render: render_4}, {id: "export", label: "Export", icon: "export", render: render_5}, {id: "new", label: "New Workspace", icon: "newDoc", action: newOne}];
-  function map_m(m) {
-    function run_11() {
-      return goTo(m.id);
-    }
-    function checked_2() {
-      return modeIs(m.id);
-    }
-    return {big: true, icon: m.icon, label: m.label, run: run_11, checked: checked_2};
-  }
-  function menu_2() {
-    function run_12() {
-      return OS.setLayout("office");
-    }
-    function run_13() {
-      return OS.setLayout("classic");
-    }
-    return [{label: "New", checked: true, icon: "layout", run: run_12}, {label: "Delta Classic", icon: "sparkle", run: run_13}];
-  }
-  function run_14() {
+  function run_11() {
     goTo("graph");
     D.addExpressionRow();
     sync();
   }
-  function run_15() {
+  function run_12() {
     goTo("graph");
     D.addSliderRow(D.nextFreeLetter());
     sync();
   }
-  function run_16() {
+  function run_13() {
     let id;
     id = D.focusedId();
     if (id !== null) {
-      function find_index_e(e) {
-        return e.id === id;
-      }
-      D.moveExpression(id, (D.expressions().findIndex(find_index_e) - 1));
+      D.moveExpression(id, (D.expressions().findIndex((e) => (e.id === id)) - 1));
       sync();
     } else {
       OS.toast("Click a function first!");
     }
   }
-  function run_17() {
+  function run_14() {
     let id;
     id = D.focusedId();
     if (id !== null) {
-      function find_index_e_2(e) {
-        return e.id === id;
-      }
-      D.moveExpression(id, (D.expressions().findIndex(find_index_e_2) + 1));
+      D.moveExpression(id, (D.expressions().findIndex((e) => (e.id === id)) + 1));
       sync();
     } else {
       OS.toast("Click a function first!");
     }
   }
-  function menu_3() {
-    function map_x_2(x) {
-      function run_18() {
-        return addFunction(x[1]);
-      }
-      return {label: (((x[0] + "  (") + x[1]) + ")"), run: run_18};
-    }
-    return SAMPLE_FUNCS.map(map_x_2);
-  }
-  function run_19() {
-    return D.zoomGraph(0.6);
-  }
-  function run_20() {
-    return D.zoomGraph(1.6);
-  }
-  function run_21() {
-    return D.resetView();
-  }
-  function run_22() {
+  function run_15() {
     D.toggleGrid();
     sync();
   }
-  function checked_3() {
-    return D.grid();
-  }
-  function run_23() {
+  function run_16() {
     goTo("graph");
     D.keyboard.toggle();
   }
-  function checked_4() {
-    return D.keyboard.isOpen();
-  }
-  function run_24() {
-    return exportImage("png");
-  }
-  function run_25() {
-    return exportImage("svg");
-  }
-  function run_26() {
+  function run_17() {
     goTo("latex");
     D.insertLatex("\\frac{@}{}");
   }
-  function run_27() {
+  function run_18() {
     goTo("latex");
     D.insertLatex("\\sqrt{@}");
   }
-  function run_28() {
+  function run_19() {
     goTo("latex");
     D.insertLatex("\\int_{a}^{b} @\\,dx");
   }
-  function run_29() {
+  function run_20() {
     goTo("latex");
     D.insertLatex("\\sum_{n=1}^{\\infty} @");
   }
-  function run_30() {
+  function run_21() {
     goTo("latex");
     D.insertLatex("\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}");
   }
-  function menu_4() {
-    function map_x_3(x) {
-      function run_31() {
+  function menu_2() {
+    function map_x_4(x) {
+      function run_25() {
         goTo("latex");
         D.setLatex(x[1]);
         sync();
       }
-      return {label: x[0], run: run_31};
+      return {label: x[0], run: run_25};
     }
-    return EXAMPLES.map(map_x_3);
+    return EXAMPLES.map(map_x_4);
   }
-  function run_32() {
+  function run_26() {
     goTo("latex");
     D.keyboard.toggle();
   }
-  function checked_5() {
-    return D.keyboard.isOpen();
-  }
-  function run_33() {
-    return copyText(D.latexText(), "LaTeX copied!");
-  }
-  function run_34() {
+  function run_27() {
     goTo("latex");
     D.setLatex("");
     sync();
   }
-  function run_35() {
-    return goTo("calc");
-  }
-  function run_36() {
+  function run_28() {
     goTo("calc");
     D.backCalc();
     sync();
   }
-  function run_37() {
+  function run_29() {
     goTo("calc");
     D.clearCalc();
     sync();
   }
-  function run_38() {
+  function run_30() {
     goTo("calc");
     D.solveCalc();
     sync();
   }
-  function run_39() {
-    return copyText(D.calc(), "Result copied!");
-  }
-  function run_40() {
-    return exportImage("png");
-  }
-  function run_41() {
-    return exportImage("svg");
-  }
-  function run_42() {
-    return OS.dialog("Delta tips", "<p class=\"os-dlg-text\">In Graph, write <b>y = x^2</b> or just <b>sin(x)</b>! Type <b>a = 1</b> to get a slider, <b>A = [(0,0),(1,0),(1,1)]</b> for a list of points and <b>polygon(A)</b> to draw it. In LaTeX, type a formula and watch it typeset. The calculator works with your keyboard too!</p>", [{label: "Got it!", primary: true, value: true}]);
-  }
-  tabs = [{id: "home", label: "Home", groups: [{label: "Workspace", items: MODES.map(map_m)}, {label: "File", items: [{big: true, icon: "newDoc", label: "New", run: newOne}, {big: true, icon: "folder", label: "Open", run: openFile}, {big: true, icon: "save", label: "Save", run: saveFile}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: menu_2}]}]}, {id: "graph", label: "Graph", groups: [{label: "Functions", items: [{big: true, icon: "plus", label: "Add\nFunction", run: run_14}, {big: true, icon: "dl-slider", label: "Add\nSlider", title: "Adds a number you can drag, like a = 1", run: run_15}, {big: true, icon: "arrowUp", label: "Move\nUp", title: "Move the selected function up: the top function is drawn on top!", run: run_16}, {big: true, icon: "arrowDown", label: "Move\nDown", title: "Move the selected function down", run: run_17}, {big: true, icon: "dl-graph", label: "Samples", menu: menu_3}]}, {label: "View", items: [{big: true, icon: "zoom", label: "Zoom\nIn", run: run_19}, {big: true, icon: "zoomOut", label: "Zoom\nOut", run: run_20}, {big: true, icon: "reset", label: "Reset\nView", run: run_21}, {big: true, icon: "dl-grid", label: "Grid", run: run_22, checked: checked_3}, {big: true, icon: "keyboard", label: "Keyboard", title: "Symbol keyboard", run: run_23, checked: checked_4}]}, {label: "Export", items: [{big: true, icon: "image", label: "PNG", title: "Save the graph as a picture", run: run_24}, {big: true, icon: "dl-graph", label: "SVG", title: "Save the graph as vector art", run: run_25}]}]}, {id: "latex", label: "LaTeX", groups: [{label: "Insert", items: [{big: true, icon: "dl-fraction", label: "Fraction", run: run_26}, {big: true, icon: "dl-root", label: "Root", run: run_27}, {big: true, icon: "dl-integral", label: "Integral", run: run_28}, {big: true, icon: "sigma", label: "Sum", run: run_29}, {big: true, icon: "dl-matrix", label: "Matrix", run: run_30}, {big: true, icon: "dl-pi", label: "Greek", menu: latexMenu(GREEK)}]}, {label: "Formula", items: [{big: true, icon: "sparkle", label: "Examples", menu: menu_4}, {big: true, icon: "keyboard", label: "Keyboard", title: "Symbol keyboard", run: run_32, checked: checked_5}, {big: true, icon: "copy", label: "Copy\nLaTeX", run: run_33}, {big: true, icon: "trash", label: "Clear", run: run_34}]}]}, {id: "calc", label: "Calculator", groups: [{label: "Keys", items: [{big: true, icon: "dl-calc", label: "Open", run: run_35}, {big: true, icon: "dl-backspace", label: "Backspace", run: run_36}, {big: true, icon: "x", label: "Clear", run: run_37}, {big: true, icon: "check", label: "Equals", run: run_38}]}, {label: "Result", items: [{big: true, icon: "copy", label: "Copy\nResult", run: run_39}]}]}, {id: "share", label: "Share", groups: [{label: "File", items: [{big: true, icon: "save", label: "Save\n.delta", run: saveFile}, {big: true, icon: "folder", label: "Open\n.delta", run: openFile}]}, {label: "Export", items: [{big: true, icon: "image", label: "Graph\nPNG", run: run_40}, {big: true, icon: "dl-graph", label: "Graph\nSVG", run: run_41}]}]}, {id: "help", label: "Help", groups: [{label: "Tips", items: [{big: true, icon: "help", label: "Quick\nTips", run: run_42}]}]}];
+  tabs = [{id: "home", label: "Home", groups: [{label: "Workspace", items: MODES.map((m) => ({big: true, icon: m.icon, label: m.label, run: () => goTo(m.id), checked: () => modeIs(m.id)}))}, {label: "File", items: [{big: true, icon: "newDoc", label: "New", run: newOne}, {big: true, icon: "folder", label: "Open", run: openFile}, {big: true, icon: "save", label: "Save", run: saveFile}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: () => [{label: "New", checked: true, icon: "layout", run: () => OS.setLayout("office")}, {label: "Delta Classic", icon: "sparkle", run: () => OS.setLayout("classic")}]}]}]}, {id: "graph", label: "Graph", groups: [{label: "Functions", items: [{big: true, icon: "plus", label: "Add\nFunction", run: run_11}, {big: true, icon: "dl-slider", label: "Add\nSlider", title: "Adds a number you can drag, like a = 1", run: run_12}, {big: true, icon: "arrowUp", label: "Move\nUp", title: "Move the selected function up: the top function is drawn on top!", run: run_13}, {big: true, icon: "arrowDown", label: "Move\nDown", title: "Move the selected function down", run: run_14}, {big: true, icon: "dl-graph", label: "Samples", menu: () => SAMPLE_FUNCS.map((x) => ({label: (((x[0] + "  (") + x[1]) + ")"), run: () => addFunction(x[1])}))}]}, {label: "View", items: [{big: true, icon: "zoom", label: "Zoom\nIn", run: () => D.zoomGraph(0.6)}, {big: true, icon: "zoomOut", label: "Zoom\nOut", run: () => D.zoomGraph(1.6)}, {big: true, icon: "reset", label: "Reset\nView", run: () => D.resetView()}, {big: true, icon: "dl-grid", label: "Grid", run: run_15, checked: () => D.grid()}, {big: true, icon: "keyboard", label: "Keyboard", title: "Symbol keyboard", run: run_16, checked: () => D.keyboard.isOpen()}]}, {label: "Export", items: [{big: true, icon: "image", label: "PNG", title: "Save the graph as a picture", run: () => exportImage("png")}, {big: true, icon: "dl-graph", label: "SVG", title: "Save the graph as vector art", run: () => exportImage("svg")}]}]}, {id: "latex", label: "LaTeX", groups: [{label: "Insert", items: [{big: true, icon: "dl-fraction", label: "Fraction", run: run_17}, {big: true, icon: "dl-root", label: "Root", run: run_18}, {big: true, icon: "dl-integral", label: "Integral", run: run_19}, {big: true, icon: "sigma", label: "Sum", run: run_20}, {big: true, icon: "dl-matrix", label: "Matrix", run: run_21}, {big: true, icon: "dl-pi", label: "Greek", menu: latexMenu(GREEK)}]}, {label: "Formula", items: [{big: true, icon: "sparkle", label: "Examples", menu: menu_2}, {big: true, icon: "keyboard", label: "Keyboard", title: "Symbol keyboard", run: run_26, checked: () => D.keyboard.isOpen()}, {big: true, icon: "copy", label: "Copy\nLaTeX", run: () => copyText(D.latexText(), "LaTeX copied!")}, {big: true, icon: "trash", label: "Clear", run: run_27}]}]}, {id: "calc", label: "Calculator", groups: [{label: "Keys", items: [{big: true, icon: "dl-calc", label: "Open", run: () => goTo("calc")}, {big: true, icon: "dl-backspace", label: "Backspace", run: run_28}, {big: true, icon: "x", label: "Clear", run: run_29}, {big: true, icon: "check", label: "Equals", run: run_30}]}, {label: "Result", items: [{big: true, icon: "copy", label: "Copy\nResult", run: () => copyText(D.calc(), "Result copied!")}]}]}, {id: "share", label: "Share", groups: [{label: "File", items: [{big: true, icon: "save", label: "Save\n.delta", run: saveFile}, {big: true, icon: "folder", label: "Open\n.delta", run: openFile}]}, {label: "Export", items: [{big: true, icon: "image", label: "Graph\nPNG", run: () => exportImage("png")}, {big: true, icon: "dl-graph", label: "Graph\nSVG", run: () => exportImage("svg")}]}]}, {id: "help", label: "Help", groups: [{label: "Tips", items: [{big: true, icon: "help", label: "Quick\nTips", run: () => OS.dialog("Delta tips", "<p class=\"os-dlg-text\">In Graph, write <b>y = x^2</b> or just <b>sin(x)</b>! Type <b>a = 1</b> to get a slider, <b>A = [(0,0),(1,0),(1,1)]</b> for a list of points and <b>polygon(A)</b> to draw it. In LaTeX, type a formula and watch it typeset. The calculator works with your keyboard too!</p>", [{label: "Got it!", primary: true, value: true}])}]}]}];
   function statusFor() {
     let n;
     if (modeIs("graph")) {
-      function keep_e(e) {
-        return e.fn;
-      }
-      n = D.expressions().filter(keep_e).length;
+      n = D.expressions().filter((e) => e.fn).length;
       return [((("<b>" + n) + "</b> ") + (((n === 1) ? "function" : "functions"))), "Graph"];
     }
     if (modeIs("latex")) {
@@ -362,12 +272,6 @@
     }
     return ["Delta", "Pick a mode!"];
   }
-  function editor_2() {
-    return null;
-  }
-  function title_2() {
-    return "My Workspace";
-  }
   function on_layout() {
     function later_2() {
       if (D.mode() === "graph") {
@@ -376,34 +280,7 @@
     }
     return setTimeout(later_2, 120);
   }
-  function run_43() {
-    return goTo("graph");
-  }
-  function run_44() {
-    return goTo("latex");
-  }
-  function map_m_2(m) {
-    function run_45() {
-      return goTo(m.id);
-    }
-    function active_2() {
-      return modeIs(m.id);
-    }
-    return {icon: m.icon, title: m.label, run: run_45, active: active_2};
-  }
-  function search_extra(q) {
-    function keep_e_2(e) {
-      return ((e.fn || "")).toLowerCase().includes(q);
-    }
-    function map_e(e) {
-      function run_46() {
-        return goTo("graph");
-      }
-      return {label: (("Function \"" + e.fn) + "\""), icon: "dl-graph", where: "Graph", it: {run: run_46}};
-    }
-    return D.expressions().filter(keep_e_2).slice(0, 6).map(map_e);
-  }
-  OS.init({app: "Delta", officeName: "Delta", kind: "word", key: "delta", icon: "favicon-96.png", officeHint: "A pink ribbon with Graph, LaTeX and Calculator tabs, a File screen and a status bar!", classicHint: "The original Delta: pink glass sidebar and gel buttons!", classicToast: "Delta Classic: pink glass and gel!", nova: true, theme: {accent: "#ee0058", "accent-d": "#bf0047", "accent-l": "#ffe0ea", title: "#e00054", gel1: "#ff6f9f", gel2: "#ee0058", "gel-border": "#ff9fbf", "gel-glow": "rgba(238, 0, 88, 0.45)", glow: "rgba(255, 224, 234, 0.9)", "thumb-bg": "#3a0016"}, editor: editor_2, title: title_2, onLayout: on_layout, qat: [{icon: "save", title: "Save .delta", run: saveFile}, {icon: "dl-graph", title: "Graph", run: run_43}, {icon: "sigma", title: "LaTeX", run: run_44}], tabs: tabs, backstage: backstage, status: statusFor, views: MODES.map(map_m_2), searchExtra: search_extra});
+  OS.init({app: "Delta", officeName: "Delta", kind: "word", key: "delta", icon: "favicon-96.png", officeHint: "A pink ribbon with Graph, LaTeX and Calculator tabs, a File screen and a status bar!", classicHint: "The original Delta: pink glass sidebar and gel buttons!", classicToast: "Delta Classic: pink glass and gel!", nova: true, theme: {accent: "#ee0058", "accent-d": "#bf0047", "accent-l": "#ffe0ea", title: "#e00054", gel1: "#ff6f9f", gel2: "#ee0058", "gel-border": "#ff9fbf", "gel-glow": "rgba(238, 0, 88, 0.45)", glow: "rgba(255, 224, 234, 0.9)", "thumb-bg": "#3a0016"}, editor: () => null, title: () => "My Workspace", onLayout: on_layout, qat: [{icon: "save", title: "Save .delta", run: saveFile}, {icon: "dl-graph", title: "Graph", run: () => goTo("graph")}, {icon: "sigma", title: "LaTeX", run: () => goTo("latex")}], tabs: tabs, backstage: backstage, status: statusFor, views: MODES.map((m) => ({icon: m.icon, title: m.label, run: () => goTo(m.id), active: () => modeIs(m.id)})), searchExtra: (q) => D.expressions().filter((e) => ((e.fn || "")).toLowerCase().includes(q)).slice(0, 6).map((e) => ({label: (("Function \"" + e.fn) + "\""), icon: "dl-graph", where: "Graph", it: {run: () => goTo("graph")}}))});
   function layout_dialog() {
     let box;
     box = document.createElement("div");

@@ -8,10 +8,7 @@
   K = window.iKD;
   KEY = "ikd-notebook";
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(s).replace(/[&<>"]/g, replace_c);
+    return String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   }
   function toast(m) {
     let t;
@@ -19,10 +16,7 @@
     t.className = "toast";
     t.textContent = m;
     document.body.append(t);
-    function later() {
-      return t.remove();
-    }
-    setTimeout(later, 2200);
+    setTimeout(() => t.remove(), 2200);
   }
   WELCOME = "{import ikd}\n\n# Welcome to iKD notebooks\n\nAn **iKD** notebook is one plain-text file that mixes Keydown writing with code you can run. Click this text to edit it, and press **Shift+Enter** in a code cell to run it.\n\n```js {run}\nconst prices = { apple: 1.2, pear: 0.8, plum: 2.5 }\nObject.entries(prices).map(([name, price]) => ({ name, price, withTax: +(price * 1.2).toFixed(2) }))\n```\n\nVariables stay alive from one cell to the next, so this cell can use `prices`:\n\n```js {run}\nconst total = Object.values(prices).reduce((a, b) => a + b, 0)\nconsole.log(\"Total:\", total)\ntotal * 2\n```\n\n%milk.G(Tip) Use `display(html, \"html\")` to show your own markup.\n";
   let nb;
@@ -49,7 +43,7 @@
   $("#name").value = st.name || K.title(nb);
   function save() {
     clearTimeout(saveT);
-    function later_2() {
+    function later() {
       try {
         localStorage.setItem(KEY, JSON.stringify({name: $("#name").value, text: K.serialize(nb)}));
       } catch (__e2) {
@@ -59,7 +53,7 @@
         }
       }
     }
-    saveT = setTimeout(later_2, 400);
+    saveT = setTimeout(later, 400);
   }
   function grow(ta) {
     ta.style.height = "auto";
@@ -69,21 +63,9 @@
     let rows, cols;
     if (o.k === "table") {
       try {
-        function flat_map_r(r) {
-          return Object.keys(r);
-        }
         rows = JSON.parse(o.t);
-        cols = [...new Set(rows.flatMap(flat_map_r))];
-        function map_c(c) {
-          return ("<th>" + esc(c)) + "</th>";
-        }
-        function map_r(r) {
-          function map_c_2(c) {
-            return ("<td>" + esc(((r[c] === undefined) ? "" : ((((typeof r[c]) === "object") ? JSON.stringify(r[c]) : r[c]))))) + "</td>";
-          }
-          return ("<tr>" + cols.map(map_c_2).join("")) + "</tr>";
-        }
-        return ((("<table><tr>" + cols.map(map_c).join("")) + "</tr>") + rows.map(map_r).join("")) + "</table>";
+        cols = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
+        return ((("<table><tr>" + cols.map((c) => (("<th>" + esc(c)) + "</th>")).join("")) + "</tr>") + rows.map((r) => (("<tr>" + cols.map((c) => (("<td>" + esc(((r[c] === undefined) ? "" : ((((typeof r[c]) === "object") ? JSON.stringify(r[c]) : r[c]))))) + "</td>")).join("")) + "</tr>")).join("")) + "</table>";
       } catch (__e3) {
         {
           const e = __e3;
@@ -116,13 +98,10 @@
             return;
           }
           v.className = "view";
-          function then_o(o) {
-            return v.replaceChildren(o);
-          }
           function on_error() {
             v.textContent = c.src;
           }
-          window.HNKeydown.render(c.src).then(then_o).catch(on_error);
+          window.HNKeydown.render(c.src).then((o) => v.replaceChildren(o)).catch(on_error);
         }
         paint = fn;
         paint();
@@ -156,10 +135,7 @@
                 nv.className = "view empty";
                 nv.textContent = "Click to write Keydown...";
               } else {
-                function then_o_2(o) {
-                  return nv.replaceChildren(o);
-                }
-                window.HNKeydown.render(c.src).then(then_o_2);
+                window.HNKeydown.render(c.src).then((o) => nv.replaceChildren(o));
               }
             }
             fn_3();
@@ -180,10 +156,7 @@
         ta = $("textarea", el);
         if (ta) {
           ta.value = c.src;
-          function later_3() {
-            return grow(ta);
-          }
-          setTimeout(later_3, 0);
+          setTimeout(() => grow(ta), 0);
           function on_input_2() {
             c.src = ta.value;
             grow(ta);
@@ -320,11 +293,11 @@
     a.download = (($("#name").value.trim().replace(/[^\w\- ]+/g, "").replace(/\s+/g, "-") || "notebook")) + ".ikd";
     document.body.append(a);
     a.click();
-    function later_4() {
+    function later_2() {
       URL.revokeObjectURL(a.href);
       a.remove();
     }
-    setTimeout(later_4, 400);
+    setTimeout(later_2, 400);
   }
   $("#export").onclick = onclick_5;
   function onclick_6() {
@@ -369,10 +342,7 @@
   $("#name").addEventListener("input", save);
   function on_click_2(e) {
     let p, r;
-    function each_p(p) {
-      return p.remove();
-    }
-    document.querySelectorAll(".pop").forEach(each_p);
+    document.querySelectorAll(".pop").forEach((p) => p.remove());
     p = document.createElement("div");
     p.className = "pop";
     r = e.currentTarget.getBoundingClientRect();
@@ -390,18 +360,9 @@
     }
     window.AppTheme.list.forEach(each_x);
     document.body.append(p);
-    function later_5() {
-      function on_click_3() {
-        return p.remove();
-      }
-      return document.addEventListener("click", on_click_3, {once: true});
-    }
-    setTimeout(later_5, 0);
+    setTimeout(() => document.addEventListener("click", () => p.remove(), {once: true}), 0);
   }
   $("#themebtn").addEventListener("click", on_click_2);
   draw();
-  function nb_2() {
-    return nb;
-  }
-  window.IkdApp = {nb: nb_2, draw: draw, runAll: runAll};
+  window.IkdApp = {nb: () => nb, draw: draw, runAll: runAll};
 })();

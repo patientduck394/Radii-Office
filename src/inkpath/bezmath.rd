@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: wrap
 # bezmath.js — loads the Rust Bezier math module (bezmath.wasm) with a JS fallback!
 # window.BezMath.cubicLen(x0,y0,c1x,c1y,c2x,c2y,x1,y1) works either way!
 # window.BezMath.ready resolves true when WASM wins, false on fallback!

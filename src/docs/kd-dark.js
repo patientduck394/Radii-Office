@@ -12,10 +12,7 @@
     if (m) {
       h = m[1];
       if ((h.length === 3) || (h.length === 4)) {
-        function replace_x(x) {
-          return x + x;
-        }
-        h = h.replace(/./g, replace_x);
+        h = h.replace(/./g, (x) => (x + x));
       }
       return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
     }
@@ -98,17 +95,8 @@
         continue;
       }
       parts = splitTop(body);
-      function keep_x(x) {
-        return COLOR_AT.test(x) && (!isClear(x));
-      }
-      function map_x(x) {
-        return parseColor(x.trim().slice(0, colorEnd(x.trim())));
-      }
-      solid = parts.slice(1).filter(keep_x).map(map_x).filter(Boolean);
-      function all_c(c) {
-        return ((c[0] >= 240) && (c[1] >= 240)) && (c[2] >= 240);
-      }
-      if (solid.length && solid.every(all_c)) {
+      solid = parts.slice(1).filter((x) => (COLOR_AT.test(x) && (!isClear(x)))).map((x) => parseColor(x.trim().slice(0, colorEnd(x.trim())))).filter(Boolean);
+      if (solid.length && solid.every((c) => (((c[0] >= 240) && (c[1] >= 240)) && (c[2] >= 240)))) {
         continue;
       }
       let changed = false;
@@ -152,13 +140,7 @@
     }
   }
   try {
-    function fn_list(list) {
-      function each_r(r) {
-        return r.addedNodes.forEach(whitenSheet);
-      }
-      return list.forEach(each_r);
-    }
-    new MutationObserver(fn_list).observe(document.head, {childList: true});
+    new MutationObserver((list) => list.forEach((r) => r.addedNodes.forEach(whitenSheet))).observe(document.head, {childList: true});
     document.head.querySelectorAll("style").forEach(whitenSheet);
   } catch (__e1) {
     {
@@ -177,10 +159,7 @@
       window.__KeydownNoAuto = true;
       s = document.createElement("script");
       s.src = window.KD_ENGINE_URL || ("/Keydown.js?v=" + ((window.DOCS_KD_V || "1")));
-      function onload_2() {
-        return window.Keydown ? ok(window.Keydown) : no(Error("Keydown did not start!"));
-      }
-      s.onload = onload_2;
+      s.onload = () => (window.Keydown ? ok(window.Keydown) : no(Error("Keydown did not start!")));
       function onerror_2() {
         loading = null;
         no(Error("Could not load Keydown. Check your connection and try again!"));
@@ -200,13 +179,13 @@
   }
   function clean(node) {
     let tag, n;
-    for (let el of [...node.children]) {
+    for (let el of Array.from(node.children)) {
       tag = el.localName.toLowerCase();
       if (BAD.has(tag) || ((tag === "input") && (el.getAttribute("type") !== "checkbox"))) {
         el.remove();
         continue;
       }
-      for (let a of [...el.attributes]) {
+      for (let a of Array.from(el.attributes)) {
         n = a.name.toLowerCase();
         if (((n.startsWith("on") || (n === "srcdoc")) || (n === "formaction")) || (n === "contenteditable")) {
           el.removeAttribute(a.name);
@@ -275,37 +254,13 @@
       return found;
     }
     layers = (cs.backgroundImage && (cs.backgroundImage !== "none")) ? gradients(cs.backgroundImage) : [];
-    function keep_g(g) {
-      return g[0] === "linear";
-    }
-    function any_g(g) {
-      return g[0] === "linear";
-    }
-    mainLayers = layers.some(any_g) ? layers.filter(keep_g) : layers;
-    function map_g(g) {
-      return g[1];
-    }
-    function keep_c(c) {
-      return c[3] > 0.02;
-    }
-    gs = colorsIn(mainLayers.map(map_g).join(",")).filter(keep_c);
+    mainLayers = layers.some((g) => (g[0] === "linear")) ? layers.filter((g) => (g[0] === "linear")) : layers;
+    gs = colorsIn(mainLayers.map((g) => g[1]).join(",")).filter((c) => (c[3] > 0.02));
     layer = (bc && (bc[3] > 0)) ? bc : null;
     if (gs.length) {
-      function reduce_t(t, c) {
-        return t + c[3];
-      }
-      w = gs.reduce(reduce_t, 0);
-      function map_i(i) {
-        function reduce_t_2(t, c) {
-          return t + (c[i] * c[3]);
-        }
-        return gs.reduce(reduce_t_2, 0) / w;
-      }
-      avg = [0, 1, 2].map(map_i);
-      function any_c(c) {
-        return c[3] >= 0.95;
-      }
-      avg.push((gs.some(any_c) ? 1 : Math.min(1, (w / gs.length))));
+      w = gs.reduce((t, c) => (t + c[3]), 0);
+      avg = [0, 1, 2].map((i) => (gs.reduce((t, c) => (t + (c[i] * c[3])), 0) / w));
+      avg.push((gs.some((c) => (c[3] >= 0.95)) ? 1 : Math.min(1, (w / gs.length))));
       layer = layer ? over(avg, over(layer, [255, 255, 255, 1])) : avg;
     }
     return layer;
@@ -386,28 +341,19 @@
     return document.querySelectorAll(".kd-out, .kdvisual").forEach(each_e_2);
   }
   try {
-    function on_change() {
-      return setTimeout(rescan, 60);
-    }
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", on_change);
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(rescan, 60));
   } catch (__e3) {
     {
       const e = __e3;
     }
   }
-  function on_kd_recolor() {
-    return setTimeout(rescan, 60);
-  }
-  window.addEventListener("kd-recolor", on_kd_recolor);
+  window.addEventListener("kd-recolor", () => setTimeout(rescan, 60));
   function watch(el) {
     let t;
     t = 0;
     function fn() {
       clearTimeout(t);
-      function later() {
-        return adapt(el);
-      }
-      t = setTimeout(later, 250);
+      t = setTimeout(() => adapt(el), 250);
     }
     new MutationObserver(fn).observe(el, {childList: true, subtree: true, characterData: true});
   }

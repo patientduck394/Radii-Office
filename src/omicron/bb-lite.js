@@ -160,9 +160,9 @@
       if (chip && chip.classList) {
         chip.classList.toggle("bb-playing", on);
       }
-    } catch (__e3) {
+    } catch (__e4) {
       {
-        const e = __e3;
+        const e = __e4;
       }
     }
   }
@@ -174,9 +174,9 @@
         synth.pause();
         synth.snapToStart();
       }
-    } catch (__e4) {
+    } catch (__e5) {
       {
-        const e = __e4;
+        const e = __e5;
       }
     }
     was = owner;
@@ -239,9 +239,9 @@
           chip.classList.remove("bb-error");
         }
         setTimeout(later, 1200);
-      } catch (__e5) {
+      } catch (__e6) {
         {
-          const e = __e5;
+          const e = __e6;
         }
       }
     }

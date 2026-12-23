@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Radii Collab adapter for Amber! Every slide OBJECT is its own synced
 # unit (plus one per slide's settings and one for the slide order), so
@@ -7,7 +6,7 @@
 # selections glow in each person's color, thumbnails show who's where,
 # and slide comments ride inside the deck (and its .ka file)!
 # =====================================================================
-def fn_690d():
+def fn_rce1():
     use strict
     if not window.RadiiCollab or typeof(slides) == "undefined":
         return
@@ -358,4 +357,4 @@ def fn_690d():
     pads = document.querySelector("#sidebar .pad-selection-stack")
     if pads:
         pads.appendChild(RC.shareButton({"cls": "rc-pad pad-toggle-btn", "label": "Share & Chat"}))
-fn_690d()
+fn_rce1()

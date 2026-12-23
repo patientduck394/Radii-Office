@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Radii Collab adapter for Formly! The form's title and description are one unit, every field is
 # its own unit (label, type, options AND the answer, so everyone sees answers appear live), and
 # the field order is merged so two people adding fields at once both keep theirs!
@@ -34,9 +34,7 @@ def insertMissing(out, list, exists):
     (list or []).forEach(each_id)
     return [out, added]
 def labelOf(id):
-    def find_x(x):
-        return x.id == id
-    f = app.fields().find(find_x)
+    f = app.fields().find(lambda x: x.id == id)
     if not f:
         return ""
     return String("" if f.label == undefined or f.label is null else f.label).replace(regex(r"#[A-Z]+#|~[A-Z-]+~|=[A-Z]+=", "g"), "").slice(0, 30)
@@ -44,9 +42,7 @@ def typingInside():
     a = document.activeElement
     return not not (a and a.closest and a.closest("#form-fields-list") and (a.tagName == "INPUT" or a.tagName == "TEXTAREA" or a.isContentEditable))
 style = document.documentElement.style
-def each([k, v]):
-    return style.setProperty(k, v)
-Object.entries({"--rc-a": "#c4b5fd", "--rc-b": "#8b5cf6", "--rc-rim": "#ddd6fe", "--rc-glow": "rgba(139, 92, 246, 0.45)"}).forEach(each)
+Object.entries({"--rc-a": "#c4b5fd", "--rc-b": "#8b5cf6", "--rc-rim": "#ddd6fe", "--rc-glow": "rgba(139, 92, 246, 0.45)"}).forEach(lambda [k, v]: style.setProperty(k, v))
 def paint():
     cards = Array.from(listEl().children)
     fs = app.fields()
@@ -60,11 +56,7 @@ def paint():
             card.appendChild(layer)
         n = (f.comments or []).length
         badge = card.querySelector(":scope > .rc-count")
-        def keep_p(p):
-            return p.cur and p.cur.f == f.id
-        def map_p(p):
-            return {"key": p.id, "tag": "i", "cls": "", "title": p.name, "html": "", "style": "background:" + p.color + ";width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"}
-        RC.keyed(layer, peersNow.filter(keep_p).map(map_p))
+        RC.keyed(layer, peersNow.filter(lambda p: p.cur and p.cur.f == f.id).map(lambda p: {"key": p.id, "tag": "i", "cls": "", "title": p.name, "html": "", "style": "background:" + p.color + ";width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"}))
         if n > 0 and badge:
             badge.textContent = "💬 " + n
         elif n > 0:
@@ -73,9 +65,7 @@ def paint():
             b.className = "rc-count"
             b.style.cssText = "position:absolute;top:-9px;left:14px;border:0;border-radius:999px;padding:1px 8px;font:700 11px \"JetBrains Mono\",monospace;color:#fff;background:linear-gradient(180deg,#c4b5fd,#8b5cf6);cursor:pointer"
             b.textContent = "💬 " + n
-            def on_click():
-                return RC.open("comments")
-            b.addEventListener("click", on_click)
+            b.addEventListener("click", lambda: RC.open("comments"))
             card.appendChild(b)
         elif badge:
             badge.remove()
@@ -84,9 +74,7 @@ def redraw():
     if typingInside():
         # redraw once you stop typing (the state is already updated)!
         clearTimeout(deferTimer)
-        def later():
-            return redraw() if typingInside() else app.render()
-        deferTimer = setTimeout(later, 900)
+        deferTimer = setTimeout(lambda: redraw() if typingInside() else app.render(), 900)
     else:
         app.render()
 def fieldIdAt(card):
@@ -101,9 +89,7 @@ def pick(e):
 def follow(cur):
     if not cur or not cur.f:
         return
-    def find_index_f(f):
-        return f.id == cur.f
-    i = app.fields().findIndex(find_index_f)
+    i = app.fields().findIndex(lambda f: f.id == cur.f)
     c = listEl().children[i] if i >= 0 else None
     if c:
         c.scrollIntoView({"block": "center", "behavior": "smooth"})
@@ -113,9 +99,7 @@ def comment(me, text):
     return {"by": me.id, "name": me.name, "text": text, "at": Date.now()}
 def snapshot_2():
     f = app.form()
-    def map_x(x):
-        return x.id
-    snap = {"meta": {"title": f.title, "description": f.description}, "order": f.fields.map(map_x)}
+    snap = {"meta": {"title": f.title, "description": f.description}, "order": f.fields.map(lambda x: x.id)}
     def each_x(x):
         snap["f:" + x.id] = clone(x)
     f.fields.forEach(each_x)
@@ -131,9 +115,7 @@ def apply_2(changed, full, lost):
     if full:
         b = False
     else:
-        def map_x_2(x):
-            return x.id
-        ids, b = insertMissing(ids, app.fields().map(map_x_2), exists)
+        ids, b = insertMissing(ids, app.fields().map(lambda x: x.id), exists)
     mine = {}
     def each_x_2(x):
         mine[x.id] = x
@@ -154,8 +136,6 @@ def apply_2(changed, full, lost):
     app.save()
     redraw()
     return ["order"] if a or b else []
-def mergeable_2(k):
-    return k == "order"
 def begin_2(mode):
     if mode == "guest":
         app.state.form = {"title": "Shared form", "description": "", "fields": []}
@@ -186,8 +166,6 @@ def restore_2():
         except Exception as e:
             # fine
             pass
-def cursor_2():
-    return {"f": picked, "m": app.mode()}
 def where_2(cur):
     n = labelOf(cur.f) if cur and cur.f else ""
     return "On \"" + n + "\"" if n else "Looking around"
@@ -197,15 +175,13 @@ def draw_cursors(peers):
 def list_2():
     out = []
     def each_f(f):
-        def each_c(c):
+        def each_c_2(c):
             out.push({"id": f.id + "|" + c.id, "where": "Field · " + labelOf(f.id), "items": c.items})
-        return (f.comments or []).forEach(each_c)
+        return (f.comments or []).forEach(each_c_2)
     app.fields().forEach(each_f)
     return out
 def add_2(text, me):
-    def any_f(f):
-        return f.id == picked
-    if not app.fields().some(any_f):
+    if not app.fields().some(lambda f: f.id == picked):
         RC.toast("Click a field first, then write your comment!")
         return False
     def update_field_fn_f(f):
@@ -217,18 +193,14 @@ def add_2(text, me):
 def reply_2(id, text, me):
     fid, cid = id.split("|")
     def update_field_fn_f_2(f):
-        def map_c(c):
-            return Object.assign({}, c, {"items": (c.items or []).concat([comment(me, text)])}) if c.id == cid else c
-        f.comments = (f.comments or []).map(map_c)
+        f.comments = (f.comments or []).map(lambda c: Object.assign({}, c, {"items": (c.items or []).concat([comment(me, text)])}) if c.id == cid else c)
         return f
     app.updateField(fid, update_field_fn_f_2)
     commit()
 def resolve_2(id):
     fid, cid = id.split("|")
     def update_field_fn_f_3(f):
-        def keep_c(c):
-            return c.id != cid
-        cs = (f.comments or []).filter(keep_c)
+        cs = (f.comments or []).filter(lambda c: c.id != cid)
         if cs.length:
             f.comments = cs
         else:
@@ -239,7 +211,7 @@ def resolve_2(id):
 def jump_2(id):
     picked = id.split("|")[0]
     follow({"f": picked})
-adapter = {"snapshot": snapshot_2, "apply": apply_2, "mergeable": mergeable_2, "begin": begin_2, "backup": backup_2, "hasBackup": has_backup, "restore": restore_2, "cursor": cursor_2, "where": where_2, "drawCursors": draw_cursors, "follow": follow, "comments": {"hint": "Comment on the field you are on", "list": list_2, "add": add_2, "reply": reply_2, "resolve": resolve_2, "jump": jump_2}}
+adapter = {"snapshot": snapshot_2, "apply": apply_2, "mergeable": lambda k: k == "order", "begin": begin_2, "backup": backup_2, "hasBackup": has_backup, "restore": restore_2, "cursor": lambda: {"f": picked, "m": app.mode()}, "where": where_2, "drawCursors": draw_cursors, "follow": follow, "comments": {"hint": "Comment on the field you are on", "list": list_2, "add": add_2, "reply": reply_2, "resolve": resolve_2, "jump": jump_2}}
 listEl().addEventListener("focusin", pick)
 listEl().addEventListener("click", pick)
 RC.init({"app": "formly", "appName": "Formly", "docName": "form", "adapter": adapter})

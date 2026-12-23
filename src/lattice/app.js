@@ -9,10 +9,7 @@
   NS = "http://www.w3.org/2000/svg";
   KEY = "lattice-diagram";
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(s).replace(/[&<>"]/g, replace_c);
+    return String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   }
   function toast(m) {
     let t;
@@ -20,10 +17,7 @@
     t.className = "toast";
     t.textContent = m;
     document.body.append(t);
-    function later() {
-      return t.remove();
-    }
-    setTimeout(later, 2400);
+    setTimeout(() => t.remove(), 2400);
   }
   svg = $("#svg");
   world = $("#world");
@@ -115,10 +109,7 @@
     return e;
   }
   function idx() {
-    function map_n(n) {
-      return [n.id, n];
-    }
-    return Object.fromEntries(D.nodes.map(map_n));
+    return Object.fromEntries(D.nodes.map((n) => [n.id, n]));
   }
   function draw() {
     let th, ix, n, hi;
@@ -142,10 +133,7 @@
       g = mk("g", {class: ("edge" + ((((selKind === "edge") && (sel === e.id)) ? " sel" : ""))), "data-id": e.id});
       g.append(mk("path", {d: r.d, fill: "none", stroke: th.line, "stroke-width": 2}));
       if (e.arrow) {
-        function map_p(p) {
-          return (p.x + ",") + p.y;
-        }
-        g.append(mk("polygon", {points: E.arrowHead(r.pts).map(map_p).join(" "), fill: th.line}));
+        g.append(mk("polygon", {points: E.arrowHead(r.pts).map((p) => ((p.x + ",") + p.y)).join(" "), fill: th.line}));
       }
       g.append(mk("path", {d: r.d, class: "hit"}));
       if (e.text) {
@@ -182,34 +170,19 @@
     if (selKind === "node") {
       n = ix[sel];
       if (n) {
-        function fn_c(c, x, y, cls, extra) {
-          return gOver.append(mk("circle", Object.assign({cx: x, cy: y, r: 6, class: cls, "data-h": c}, (extra || {}))));
-        }
-        hi = fn_c;
-        function each_h(h) {
-          return hi(h[0], h[1], h[2], "handle");
-        }
-        [["nw", n.x, n.y], ["ne", (n.x + n.w), n.y], ["sw", n.x, (n.y + n.h)], ["se", (n.x + n.w), (n.y + n.h)]].forEach(each_h);
-        function each_h_2(h) {
-          return hi("dot", h[1], h[2], "dot", {"data-from": n.id});
-        }
-        [["t", (n.x + (n.w / 2)), (n.y - 16)], ["b", (n.x + (n.w / 2)), ((n.y + n.h) + 16)], ["l", (n.x - 16), (n.y + (n.h / 2))], ["r", ((n.x + n.w) + 16), (n.y + (n.h / 2))]].forEach(each_h_2);
+        hi = (c, x, y, cls, extra) => gOver.append(mk("circle", Object.assign({cx: x, cy: y, r: 6, class: cls, "data-h": c}, (extra || {}))));
+        [["nw", n.x, n.y], ["ne", (n.x + n.w), n.y], ["sw", n.x, (n.y + n.h)], ["se", (n.x + n.w), (n.y + n.h)]].forEach((h) => hi(h[0], h[1], h[2], "handle"));
+        [["t", (n.x + (n.w / 2)), (n.y - 16)], ["b", (n.x + (n.w / 2)), ((n.y + n.h) + 16)], ["l", (n.x - 16), (n.y + (n.h / 2))], ["r", ((n.x + n.w) + 16), (n.y + (n.h / 2))]].forEach((h) => hi("dot", h[1], h[2], "dot", {"data-from": n.id}));
       }
     }
     side();
   }
   ICON = {select: "<path d=\"M8 4l14 8-6 2-3 6z\" fill=\"currentColor\"/>", pan: "<path d=\"M6 12V8M10 12V5M14 12V6M18 12V9M6 12c0 6 3 8 7 8s6-3 6-8l-3 3\" />", connect: "<circle cx=\"6\" cy=\"16\" r=\"3\"/><circle cx=\"24\" cy=\"6\" r=\"3\"/><path d=\"M9 14 21 8\"/>", box: "<rect x=\"3\" y=\"4\" width=\"24\" height=\"14\" rx=\"2\"/>", round: "<rect x=\"3\" y=\"4\" width=\"24\" height=\"14\" rx=\"7\"/>", diamond: "<path d=\"M15 2 28 11 15 20 2 11z\"/>", ellipse: "<ellipse cx=\"15\" cy=\"11\" rx=\"12\" ry=\"8\"/>", para: "<path d=\"M8 4h20l-6 14H2z\"/>", cylinder: "<ellipse cx=\"15\" cy=\"5\" rx=\"10\" ry=\"3\"/><path d=\"M5 5v12c0 2 4 3 10 3s10-1 10-3V5\"/>", note: "<path d=\"M4 3h16l6 6v10H4z\"/>", text: "<path d=\"M6 5h18M15 5v14\"/>"};
   NAMEOF = {select: "Select", pan: "Pan", connect: "Connect", box: "Box", round: "Round", diamond: "Decision", ellipse: "Oval", para: "Data", cylinder: "Store", note: "Note", text: "Text"};
-  function map_k(k, i) {
-    return (((((((((((i === 3) ? "<hr>" : "")) + "<button data-t=\"") + k) + "\" title=\"") + NAMEOF[k]) + "\"><svg viewBox=\"0 0 30 22\">") + ICON[k]) + "</svg>") + NAMEOF[k]) + "</button>";
-  }
-  $("#tools").innerHTML = Object.keys(ICON).map(map_k).join("");
+  $("#tools").innerHTML = Object.keys(ICON).map((k, i) => ((((((((((((i === 3) ? "<hr>" : "")) + "<button data-t=\"") + k) + "\" title=\"") + NAMEOF[k]) + "\"><svg viewBox=\"0 0 30 22\">") + ICON[k]) + "</svg>") + NAMEOF[k]) + "</button>")).join("");
   function setTool(t) {
     tool = t;
-    function each_b(b) {
-      return b.classList.toggle("on", (b.dataset.t === t));
-    }
-    document.querySelectorAll("#tools button").forEach(each_b);
+    document.querySelectorAll("#tools button").forEach((b) => b.classList.toggle("on", (b.dataset.t === t)));
     svg.style.cursor = (t === "pan") ? "grab" : (((t === "select") ? "default" : "crosshair"));
     $("#hint").textContent = (t === "select") ? "Drag shapes, drag the blue dots to connect, double-click to edit text." : (((t === "pan") ? "Drag to move around." : (((t === "connect") ? "Drag from one shape to another." : (("Click the canvas to place a " + NAMEOF[t].toLowerCase()) + ".")))));
   }
@@ -224,20 +197,11 @@
   setTool("select");
   function side() {
     let n, ed, h, keep;
-    function find_x(x) {
-      return x.id === sel;
-    }
     n = (selKind === "node") ? idx()[sel] : null;
-    ed = (selKind === "edge") ? D.edges.find(find_x) : null;
+    ed = (selKind === "edge") ? D.edges.find((x) => (x.id === sel)) : null;
     h = "";
     if (n) {
-      function map_c(c) {
-        return ((((((("<button data-c=\"" + c) + "\" class=\"") + (((n.color === c) ? "on" : ""))) + "\" style=\"background:") + ((c || "var(--paper)"))) + "\" title=\"") + ((c || "Default"))) + "\"></button>";
-      }
-      function map_k_2(k) {
-        return ((((("<option value=\"" + k) + "\"") + (((k === n.kind) ? " selected" : ""))) + ">") + NAMEOF[k]) + "</option>";
-      }
-      h += ((("<div><h4>Shape</h4><div class=\"sw\">" + COLORS.map(map_c).join("")) + "</div></div><div><h4>Kind</h4><select data-k=\"kind\">") + Object.keys(E.SIZE).map(map_k_2).join("")) + "</select></div><div class=\"row\"><button class=\"b\" data-a=\"dup\">Duplicate</button> <button class=\"b\" data-a=\"del\">Delete</button></div>";
+      h += ((("<div><h4>Shape</h4><div class=\"sw\">" + COLORS.map((c) => (((((((("<button data-c=\"" + c) + "\" class=\"") + (((n.color === c) ? "on" : ""))) + "\" style=\"background:") + ((c || "var(--paper)"))) + "\" title=\"") + ((c || "Default"))) + "\"></button>")).join("")) + "</div></div><div><h4>Kind</h4><select data-k=\"kind\">") + Object.keys(E.SIZE).map((k) => (((((("<option value=\"" + k) + "\"") + (((k === n.kind) ? " selected" : ""))) + ">") + NAMEOF[k]) + "</option>")).join("")) + "</select></div><div class=\"row\"><button class=\"b\" data-a=\"dup\">Duplicate</button> <button class=\"b\" data-a=\"del\">Delete</button></div>";
     }
     if (ed) {
       h += ((((((("<div><h4>Line</h4><select data-k=\"route\"><option value=\"ortho\"" + (((ed.route === "ortho") ? " selected" : ""))) + ">Right angles</option><option value=\"straight\"") + (((ed.route === "straight") ? " selected" : ""))) + ">Straight</option><option value=\"curve\"") + (((ed.route === "curve") ? " selected" : ""))) + ">Curved</option></select></div><div><label><input type=\"checkbox\" data-k=\"arrow\"") + ((ed.arrow ? " checked" : ""))) + "> Arrow head</label></div><div class=\"row\"><button class=\"b\" data-a=\"flip\">Reverse</button> <button class=\"b\" data-a=\"del\">Delete</button></div>";
@@ -273,10 +237,7 @@
       commit();
       draw();
     } else if ((x === "flip") && (selKind === "edge")) {
-      function find_q(q) {
-        return q.id === sel;
-      }
-      ed = D.edges.find(find_q);
+      ed = D.edges.find((q) => (q.id === sel));
       [ed.from, ed.to] = [ed.to, ed.from];
       commit();
       draw();
@@ -289,10 +250,7 @@
       if (x === "dslnew") {
         D = nd;
       } else {
-        function map_n_2(n) {
-          return n.x + n.w;
-        }
-        ox = Math.max(0, ...D.nodes.map(map_n_2)) + 80;
+        ox = Math.max(0, ...D.nodes.map((n) => (n.x + n.w))) + 80;
         function each_n_2(n) {
           n.x += ox;
         }
@@ -329,10 +287,7 @@
       n.w = s[0];
       n.h = s[1];
     } else if (selKind === "edge") {
-      function find_q_2(q) {
-        return q.id === sel;
-      }
-      ed = D.edges.find(find_q_2);
+      ed = D.edges.find((q) => (q.id === sel));
       if (k === "arrow") {
         ed.arrow = e.target.checked;
       } else {
@@ -348,19 +303,10 @@
       return;
     }
     if (selKind === "node") {
-      function keep_n(n) {
-        return n.id !== sel;
-      }
-      D.nodes = D.nodes.filter(keep_n);
-      function keep_e(e) {
-        return (e.from !== sel) && (e.to !== sel);
-      }
-      D.edges = D.edges.filter(keep_e);
+      D.nodes = D.nodes.filter((n) => (n.id !== sel));
+      D.edges = D.edges.filter((e) => ((e.from !== sel) && (e.to !== sel)));
     } else {
-      function keep_e_2(e) {
-        return e.id !== sel;
-      }
-      D.edges = D.edges.filter(keep_e_2);
+      D.edges = D.edges.filter((e) => (e.id !== sel));
     }
     sel = null;
     commit();
@@ -537,10 +483,7 @@
     if (ng) {
       startEdit(idx()[ng.dataset.id]);
     } else if (eg) {
-      function find_e(e) {
-        return e.id === eg.dataset.id;
-      }
-      startEdit(D.edges.find(find_e), true);
+      startEdit(D.edges.find((e) => (e.id === eg.dataset.id)), true);
     } else {
       n = E.node({kind: "box", x: snapv((pt(ev).x - 70)), y: snapv((pt(ev).y - 30))});
       D.nodes.push(n);
@@ -709,38 +652,26 @@
     a.download = name;
     document.body.append(a);
     a.click();
-    function later_2() {
+    function later() {
       URL.revokeObjectURL(a.href);
       a.remove();
     }
-    setTimeout(later_2, 400);
+    setTimeout(later, 400);
   }
   function base() {
     return $("#name").value.trim().replace(/[^\w\- ]+/g, "").replace(/\s+/g, "-") || "diagram";
   }
   function onclick_4(ev) {
     let p, r;
-    function each_p(p) {
-      return p.remove();
-    }
-    document.querySelectorAll(".pop").forEach(each_p);
+    document.querySelectorAll(".pop").forEach((p) => p.remove());
     p = document.createElement("div");
     p.className = "pop";
     r = ev.currentTarget.getBoundingClientRect();
     p.style.cssText = ("top:" + ((r.bottom + 6))) + "px;right:12px";
     function fn() {
-      return dl((base() + ".svg"), E.toSVG(D, exportTheme), "image/svg+xml");
-    }
-    function fn_2() {
-      return dl((base() + ".lattice.json"), JSON.stringify({lattice: 1, name: $("#name").value, d: D}), "application/json");
-    }
-    function fn_3() {
       let ix;
       ix = idx();
-      function map_e(e) {
-        return ((ix[e.from].text + ((e.arrow ? " -> " : " -- "))) + ix[e.to].text) + ((e.text ? (": " + e.text) : ""));
-      }
-      dl((base() + ".txt"), D.edges.map(map_e).join("\n"), "text/plain");
+      dl((base() + ".txt"), D.edges.map((e) => (((ix[e.from].text + ((e.arrow ? " -> " : " -- "))) + ix[e.to].text) + ((e.text ? (": " + e.text) : "")))).join("\n"), "text/plain");
     }
     function each([l, f]) {
       let b;
@@ -753,15 +684,9 @@
       b.onclick = onclick_5;
       p.append(b);
     }
-    [["SVG picture", fn], ["PNG picture", pngOut], ["Diagram file (.json)", fn_2], ["Text version", fn_3]].forEach(each);
+    [["SVG picture", () => dl((base() + ".svg"), E.toSVG(D, exportTheme), "image/svg+xml")], ["PNG picture", pngOut], ["Diagram file (.json)", () => dl((base() + ".lattice.json"), JSON.stringify({lattice: 1, name: $("#name").value, d: D}), "application/json")], ["Text version", fn]].forEach(each);
     document.body.append(p);
-    function later_3() {
-      function on_click_3() {
-        return p.remove();
-      }
-      return document.addEventListener("click", on_click_3, {once: true});
-    }
-    setTimeout(later_3, 0);
+    setTimeout(() => document.addEventListener("click", () => p.remove(), {once: true}), 0);
   }
   $("#export").onclick = onclick_4;
   function pngOut() {
@@ -779,10 +704,7 @@
       g.fillStyle = "#fff";
       g.fillRect(0, 0, c.width, c.height);
       g.drawImage(img, 0, 0, c.width, c.height);
-      function to_blob_fn_b(b) {
-        return dl((base() + ".png"), b, "image/png");
-      }
-      c.toBlob(to_blob_fn_b);
+      c.toBlob((b) => dl((base() + ".png"), b, "image/png"));
     }
     img.onload = onload_2;
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.replace("<svg ", (((("<svg width=\"" + vb[2]) + "\" height=\"") + vb[3]) + "\" ")));
@@ -845,10 +767,7 @@
   $("#newd").onclick = onclick_7;
   function onclick_8(ev) {
     let p, r;
-    function each_p_2(p) {
-      return p.remove();
-    }
-    document.querySelectorAll(".pop").forEach(each_p_2);
+    document.querySelectorAll(".pop").forEach((p) => p.remove());
     p = document.createElement("div");
     p.className = "pop";
     r = ev.currentTarget.getBoundingClientRect();
@@ -867,20 +786,11 @@
     }
     window.AppTheme.list.forEach(each_x);
     document.body.append(p);
-    function later_4() {
-      function on_click_4() {
-        return p.remove();
-      }
-      return document.addEventListener("click", on_click_4, {once: true});
-    }
-    setTimeout(later_4, 0);
+    setTimeout(() => document.addEventListener("click", () => p.remove(), {once: true}), 0);
   }
   $("#themebtn").onclick = onclick_8;
   addEventListener("resize", draw);
   draw();
   setTimeout(fit, 50);
-  function get_2() {
-    return D;
-  }
-  window.LatticeApp = {get: get_2, draw: draw, fit: fit};
+  window.LatticeApp = {get: () => D, draw: draw, fit: fit};
 })();

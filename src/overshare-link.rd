@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Overshare link! Open a file shared through Overshare (overshare.radii-office.com) in its own app, and it updates live:
 # when anyone changes the file, you see it here, and when you change it, they see it there!

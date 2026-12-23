@@ -1,4 +1,4 @@
-# radix: js strict
+# radix: strict
 # ========================================================
 # INKPATH NOVA: the Nova layout for the vector editor.
 # Its own DOM and CSS (nova-inkpath.css), driven by Inkpath's own tools and commands, so nothing is reimplemented:
@@ -8,7 +8,7 @@
 # the drawing-tool icons are Inkpath's own.
 # Switch: localStorage inkpath_layout = 'nova' (default is the classic layout).
 # ========================================================
-def fn_eice():
+def fn_n5q2():
     use strict
     LAYOUT_KEY = "inkpath_layout"
     DARK_KEY = "inkpath_nova_dark"
@@ -710,4 +710,4 @@ def fn_eice():
         document.addEventListener("DOMContentLoaded", apply)
     else:
         apply()
-fn_eice()
+fn_n5q2()

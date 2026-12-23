@@ -1,4 +1,3 @@
-# radix: js
 # Yuzu Mail server! One Cloudflare Worker that
 #   1. receives mail sent to anything@radii-office.com (Cloudflare Email Routing hands it to email() below),
 #   2. keeps each Yuzu address's messages in a D1 database, and
@@ -30,14 +29,10 @@ async def ensureSchema(env):
 # ---------- small helpers ----------
 def b64(buf):
     s = ""
-    def each_b(b):
-        return (s += String.fromCharCode(b))
-    Uint8Array(buf).forEach(each_b)
+    Uint8Array(buf).forEach(lambda b: (s += String.fromCharCode(b)))
     return btoa(s)
 def unb64(s):
-    def from_fn_c(c):
-        return c.charCodeAt(0)
-    return Uint8Array.from(atob(s), from_fn_c)
+    return Uint8Array.from(atob(s), lambda c: c.charCodeAt(0))
 def b64u(s):
     return s.replace(regex(r"\+", "g"), "-").replace(regex(r"\/", "g"), "_").replace(regex(r"=+$", ""), "")
 def unb64u(s):
@@ -58,9 +53,7 @@ def bareEmail(s):
     return (m[1] if m else String(s)).trim().toLowerCase()
 def corsHeaders(req, env):
     origin = req.headers.get("Origin") or ""
-    def map_x(x):
-        return x.trim()
-    ok = String(env.ORIGINS or "").split(",").map(map_x).filter(Boolean)
+    ok = String(env.ORIGINS or "").split(",").map(lambda x: x.trim()).filter(Boolean)
     allowed = ok.includes(origin) or regex(r"^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$", "").test(origin)
     return {"Access-Control-Allow-Origin": origin if allowed else ok[0] or "", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS", "Access-Control-Max-Age": "86400", "Vary": "Origin"}
 def json(data, status, cors):
@@ -191,16 +184,12 @@ async def change(env, acct, id, body):
 def store(env, m):
     return env.DB.prepare("INSERT INTO messages (id, username, folder, from_addr, to_addr, subject, body, date, is_read, starred, msgid, html) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)").bind(newId(), m.username, m.folder, clean(m.from, 300), clean(m.to, 1000), clean(m.subject or "(No subject)", 300), clean(m.body, MAX_BODY), Date.now(), 1 if m.read else 0, clean(m.msgid, 300) or None, clean(m.html, MAX_HTML) if m.html else None)
 async def send(env, acct, body):
-    def map_a(a):
-        return {"email": String(a and a.email or "").trim().toLowerCase(), "name": clean(a and a.name, 80).replace(regex(r'[<>"\r\n]', "g"), "")}
-    const list = (body.to if Array.isArray(body.to) else []).map(map_a)
+    const list = (body.to if Array.isArray(body.to) else []).map(lambda a: {"email": String(a and a.email or "").trim().toLowerCase(), "name": clean(a and a.name, 80).replace(regex(r'[<>"\r\n]', "g"), "")})
     if not list.length:
         raise Problem("Add someone to send it to first!")
     if list.length > 20:
         raise Problem("That is too many people for one message (the limit is 20)!")
-    def find_a(a):
-        return not regex(r'^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$', "").test(a.email) or a.email.length > 200
-    bad = list.find(find_a)
+    bad = list.find(lambda a: not regex(r'^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$', "").test(a.email) or a.email.length > 200)
     if bad:
         raise Problem("\"" + bad.email + "\" does not look like an email address!")
     subject = clean(body.subject, 300).replace(regex(r"[\r\n]+", "g"), " ").trim() or "(No subject)"
@@ -212,33 +201,23 @@ async def send(env, acct, body):
     from_ = addressOf(env, acct.username)
     fromFull = acct.name + " <" + from_ + ">"
     dom = "@" + env.DOMAIN
-    def keep_a(a):
-        return a.email.endsWith(dom)
-    def keep_a_2(a):
-        return not a.email.endsWith(dom)
-    inside = list.filter(keep_a)
-    outside = list.filter(keep_a_2)
+    inside = list.filter(lambda a: a.email.endsWith(dom))
+    outside = list.filter(lambda a: not a.email.endsWith(dom))
     writes = []
     for a in inside:
         u = a.email.slice(0, -dom.length)
         if await env.DB.prepare("SELECT 1 AS x FROM accounts WHERE username = ?").bind(u).first():
-            def map_x_2(x):
-                return x.email
-            writes.push(store(env, {"username": u, "folder": "inbox", "from": fromFull, "to": list.map(map_x_2).join(", "), "subject": subject, "body": text}))
+            writes.push(store(env, {"username": u, "folder": "inbox", "from": fromFull, "to": list.map(lambda x: x.email).join(", "), "subject": subject, "body": text}))
         else:
             raise Problem("Nobody has " + a.email + " yet!")
     if outside.length:
         if not env.EMAIL:
             raise Problem("Sending to addresses outside " + env.DOMAIN + " is not turned on yet!", 501)
         try:
-            def map_a_2(a):
-                return {"email": a.email, "name": a.name} if a.name else a.email
-            await env.EMAIL.send({"from": {"email": from_, "name": acct.name}, "to": outside.map(map_a_2), "subject": subject, "text": text or htmlToText(html), "html": html or undefined, "replyTo": from_})
+            await env.EMAIL.send({"from": {"email": from_, "name": acct.name}, "to": outside.map(lambda a: {"email": a.email, "name": a.name} if a.name else a.email), "subject": subject, "text": text or htmlToText(html), "html": html or undefined, "replyTo": from_})
         except Exception as e:
             raise Problem("That could not be sent: " + clean(e and e.message, 200), 502)
-    def map_a_3(a):
-        return a.name + " <" + a.email + ">" if a.name else a.email
-    writes.push(store(env, {"username": acct.username, "folder": "sent", "from": fromFull, "to": list.map(map_a_3).join(", "), "subject": subject, "body": text, "read": True}))
+    writes.push(store(env, {"username": acct.username, "folder": "sent", "from": fromFull, "to": list.map(lambda a: a.name + " <" + a.email + ">" if a.name else a.email).join(", "), "subject": subject, "body": text, "read": True}))
     await env.DB.batch(writes)
     return {"ok": True}
 # ---------- the web API ----------

@@ -9,10 +9,7 @@
   }
   X.sqlRow = 1;
   function findSheet(n) {
-    function find_s(s) {
-      return s.name.toLowerCase() === n.toLowerCase();
-    }
-    return book.sheets.find(find_s);
+    return book.sheets.find((s) => (s.name.toLowerCase() === n.toLowerCase()));
   }
   function val(s, r, c) {
     let v, i, x, n;
@@ -50,10 +47,7 @@
   }
   function evalExpr(txt, s, d, r) {
     let t, v;
-    function replace_m(m, c, off) {
-      return c + ((X.sqlRow + ((off ? (+off.replace(/\s/g, "")) : 0))));
-    }
-    t = txt.trim().replace(/\b([A-Za-z]{1,3})@\(\s*row\s*([+-]\s*\d+)?\s*\)/gi, replace_m);
+    t = txt.trim().replace(/\b([A-Za-z]{1,3})@\(\s*row\s*([+-]\s*\d+)?\s*\)/gi, (m, c, off) => (c + ((X.sqlRow + ((off ? (+off.replace(/\s/g, "")) : 0))))));
     if (r) {
       function replace_w(w) {
         if (/^[A-Za-z]{1,3}\d+$/.test(w)) {
@@ -79,10 +73,7 @@
   function cond(where, s, d) {
     let parts, tests, m;
     if (!where) {
-      function fn() {
-        return true;
-      }
-      return fn;
+      return () => true;
     }
     parts = where.split(/\s+(and|or)\s+/i);
     tests = [];
@@ -187,10 +178,7 @@
           break;
         }
       }
-      function map_v(v) {
-        return evalExpr(v, cur, null, 0);
-      }
-      out = vals.map(map_v);
+      out = vals.map((v) => evalExpr(v, cur, null, 0));
       function change_fn() {
         function each_c(c, i) {
           const o = out[i];
@@ -215,21 +203,18 @@
       for (let r = d.first; r <= d.last; r += 1) {
         if (test(r)) {
           n += 1;
-          function each_q(q) {
-            return writes.push([(L(q.c) + r), evalExpr(q.e, s, d, r)]);
-          }
-          sets.forEach(each_q);
+          sets.forEach((q) => writes.push([(L(q.c) + r), evalExpr(q.e, s, d, r)]));
         }
       }
       function change_fn_2() {
-        function each_2([id, v]) {
+        function each_3([id, v]) {
           if ((v === "") || (v == null)) {
             delete s.data[id];
           } else {
             s.data[id] = String(v);
           }
         }
-        return writes.forEach(each_2);
+        return writes.forEach(each_3);
       }
       change(change_fn_2, {rebuild: true});
       return ((("Updated " + n) + " row") + (((n === 1) ? "" : "s"))) + "!";
@@ -275,16 +260,7 @@
       if (m[5]) {
         rows = rows.slice(0, (+m[5]));
       }
-      function map_c(c) {
-        return String(((s.data[(L(c) + d.h)] || (s.dr.cols[c] && s.dr.cols[c].name)) || L(c)));
-      }
-      function map_r(r) {
-        function map_c_2(c) {
-          return val(s, r, c);
-        }
-        return cols.map(map_c_2);
-      }
-      return {head: cols.map(map_c), rows: rows.map(map_r)};
+      return {head: cols.map((c) => String(((s.data[(L(c) + d.h)] || (s.dr.cols[c] && s.dr.cols[c].name)) || L(c)))), rows: rows.map((r) => cols.map((c) => val(s, r, c)))};
     }
     throw Error("I know select, insert into, update and delete!");
   }
@@ -314,10 +290,7 @@
   X.queryWindow = query_window;
   function run_sql(text) {
     let stmts, msgs;
-    function map_x(x) {
-      return x.trim();
-    }
-    stmts = String(text).split(/;\s*(?=(?:insert|update|delete|select)\b)|;\s*$/i).map(map_x).filter(Boolean);
+    stmts = String(text).split(/;\s*(?=(?:insert|update|delete|select)\b)|;\s*$/i).map((x) => x.trim()).filter(Boolean);
     msgs = [];
     function each_st(st) {
       let out, name, k, ns;
@@ -328,10 +301,7 @@
       }
       name = "Query";
       k = 1;
-      function any_x(x) {
-        return x.name === (name + (((k > 1) ? k : "")));
-      }
-      while (book.sheets.some(any_x)) {
+      while (book.sheets.some((x) => (x.name === (name + (((k > 1) ? k : "")))))) {
         k += 1;
       }
       name = name + (((k > 1) ? k : ""));
@@ -342,12 +312,12 @@
       }
       out.head.forEach(each_h);
       function each_row(row, i) {
-        function each_v(v, c) {
+        function each_v_2(v, c) {
           if ((v !== "") && (v != null)) {
             ns.data[(L(c) + ((i + 2)))] = String(v);
           }
         }
-        return row.forEach(each_v);
+        return row.forEach(each_v_2);
       }
       out.rows.forEach(each_row);
       ns.dr = {h: 1, f: 0, cols: {}, table: true};

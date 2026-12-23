@@ -1,9 +1,8 @@
-# radix: js
 # Tidepool blocks: every block's look (spec), its category and what it does when it runs.
 # A block in a project is { op, args: { name: value | block }, next: block, subs: { sub: block, sub2: block } } (plus id).
 # A spec such as "move {steps|n|10} steps" has slots written {name|type|default|menu}:
 # n number, s text, b true/false socket, c color, m drop-down menu (the 4th part names the menu), v variable name, l list name.
-def fn_global_v6v3(global_):
+def fn_global_ev1f(global_):
     use strict
     R = global_.TidepoolRuntime
     U = R.util
@@ -178,13 +177,9 @@ def fn_global_v6v3(global_):
             th.t._say = None
     B("think_for", "looks", "stack", "think {text|s|Hmm...} for {secs|n|2} seconds", b_fn_th_22)
     def findCostume(t, v):
-        def any_c(c):
-            return c.name == String(v)
-        if typeof(v) == "number" or U.isNumLike(v) and not t.costumes.some(any_c):
+        if typeof(v) == "number" or U.isNumLike(v) and not t.costumes.some(lambda c: c.name == String(v)):
             return Math.round(num(v)) - 1
-        def find_index_c(c):
-            return c.name == String(v)
-        i = t.costumes.findIndex(find_index_c)
+        i = t.costumes.findIndex(lambda c: c.name == String(v))
         if i >= 0:
             return i
         s = String(v)
@@ -217,9 +212,7 @@ def fn_global_v6v3(global_):
         st.cur = n
         rt._redraw = True
         name = st.costumes[n].name
-        def start_hats_fn_h(h):
-            return h.args.b == name
-        return rt.startHats("when_backdrop", start_hats_fn_h) if changed else []
+        return rt.startHats("when_backdrop", lambda h: h.args.b == name) if changed else []
     @function
     def b_fn_th_25(th, a):
         setBackdrop(this, a("b"))
@@ -267,21 +260,13 @@ def fn_global_v6v3(global_):
     B("hide", "looks", "stack", "hide", b_fn_th_32)
     @function
     def b_fn_th_33(th, a):
-        def keep_q(q):
-            return not q.isStage
-        def map_q(q):
-            return q.layer
-        ls = this.targets.filter(keep_q).map(map_q)
+        ls = this.targets.filter(lambda q: not q.isStage).map(lambda q: q.layer)
         th.t.layer = Math.min(*ls) - 1 if a("where") == "back" else Math.max(*ls) + 1
         this._redraw = True
     B("goto_layer", "looks", "stack", "go to {where|m|front|layer} layer", b_fn_th_33)
     @function
     def b_fn_th_34(th, a):
-        def keep_q_2(q):
-            return not q.isStage
-        def compare_p(p, q):
-            return p.layer - q.layer
-        list = this.targets.filter(keep_q_2).sort(compare_p)
+        list = this.targets.filter(lambda q: not q.isStage).sort(lambda p, q: p.layer - q.layer)
         i = list.indexOf(th.t)
         n = Math.round(num(a("n"))) * (1 if a("dir") == "forward" else -1)
         list.splice(i, 1)
@@ -308,9 +293,7 @@ def fn_global_v6v3(global_):
     # ---------- sound ----------
     def findSound(t, rt, v):
         all = t.sounds
-        def find_index_s(s):
-            return s.name == String(v)
-        i = all.findIndex(find_index_s)
+        i = all.findIndex(lambda s: s.name == String(v))
         if i < 0 and U.isNumLike(v):
             i = Math.round(num(v)) - 1
         return all[i] or None
@@ -414,9 +397,7 @@ def fn_global_v6v3(global_):
     def b_fn_th_48(th, a):
         ts = this.broadcast(a("msg"))
         yield
-        def any_x(x):
-            return not x.dead
-        while ts.some(any_x) and not th.dead:
+        while ts.some(lambda x: not x.dead) and not th.dead:
             yield from this.tickYield(th)
     B("broadcast_wait", "events", "stack", "broadcast {msg|m|message1|broadcast} and wait", b_fn_th_48)
     # ---------- control ----------
@@ -486,9 +467,7 @@ def fn_global_v6v3(global_):
             keep.dead = True
             this.stopSounds()
             this.cloneCount = 0
-            def keep_t(t):
-                return not t._clone
-            this.targets = this.targets.filter(keep_t)
+            this.targets = this.targets.filter(lambda t: not t._clone)
             this.proj.targets = this.targets
         elif w == "this script":
             raise U.STOP
@@ -526,9 +505,7 @@ def fn_global_v6v3(global_):
             return this.touchingPoint(t, this.mouse.x, this.mouse.y)
         if w == "_edge_":
             return this.edgeTouch(t)
-        def any_o(o):
-            return o != t and not o.isStage and o.name == w and (not t._clone or o != t._orig) and this.touchingTarget(t, o)
-        return this.targets.some(any_o)
+        return this.targets.some(lambda o: o != t and not o.isStage and o.name == w and (not t._clone or o != t._orig) and this.touchingTarget(t, o))
     B("touching", "sensing", "bool", "touching {what|m|_mouse_|touch}?", b_fn_th_62)
     @function
     def b_fn_th_63(th, a):
@@ -810,10 +787,8 @@ def fn_global_v6v3(global_):
     B("list_item", "data", "rep", "item {i|s|1} of {list|l|}", b_fn_th_107)
     @function
     def b_fn_th_108(th, a):
-        def find_index_x(x):
-            return cmp(x, a("item")) == 0
         l = lst(this, th, a("list"))
-        i = l.findIndex(find_index_x)
+        i = l.findIndex(lambda x: cmp(x, a("item")) == 0)
         return i + 1
     B("list_index", "data", "rep", "item # of {item|s|thing} in {list|l|}", b_fn_th_108)
     @function
@@ -822,9 +797,7 @@ def fn_global_v6v3(global_):
     B("list_length", "data", "rep", "length of {list|l|}", b_fn_th_109)
     @function
     def b_fn_th_110(th, a):
-        def any_x_2(x):
-            return cmp(x, a("item")) == 0
-        return lst(this, th, a("list")).some(any_x_2)
+        return lst(this, th, a("list")).some(lambda x: cmp(x, a("item")) == 0)
     B("list_contains", "data", "bool", "{list|l|} contains {item|s|thing} ?", b_fn_th_110)
     @function
     def b_fn_th_111(th, a):
@@ -842,9 +815,7 @@ def fn_global_v6v3(global_):
     def b_fn_th_114(th, a):
         l = lst(this, th, a("list"))
         l.length = 0
-        def each_x(x):
-            return l.push(x)
-        str(a("text")).split(str(a("sep"))).forEach(each_x)
+        str(a("text")).split(str(a("sep"))).forEach(lambda x: l.push(x))
     B("list_split", "data", "stack", "put words of {text|s|a b c} split by {sep|s| } into {list|l|}", b_fn_th_114)
     # ---------- pen ----------
     @function
@@ -927,11 +898,7 @@ def fn_global_v6v3(global_):
     def findDef(rt, id):
         rt._defs = rt._defs or {}
         c = rt._defs[id]
-        def any_t(t):
-            def any_s(s):
-                return s.b == c
-            return t.scripts.some(any_s)
-        if c and rt.targets.some(any_t):
+        if c and rt.targets.some(lambda t: t.scripts.some(lambda s: s.b == c)):
             return c
         for t in rt.targets:
             for s in t.scripts:
@@ -955,84 +922,8 @@ def fn_global_v6v3(global_):
     # ---------- menus ----------
     KEYS = ["space", "up arrow", "down arrow", "right arrow", "left arrow", "enter", "any"].concat("abcdefghijklmnopqrstuvwxyz0123456789".split(""))
     def lab(arr):
-        def map_x(x):
-            return [x, x]
-        return arr.map(map_x)
-    def key_2():
-        return lab(KEYS)
-    def effect_2():
-        return lab(["color", "brightness", "ghost", "saturation", "grayscale", "blur", "invert"])
-    def rotstyle_2():
-        return lab(["left-right", "all around", "don't rotate"])
-    def stopopt_2():
-        return lab(["all", "this script", "other scripts in sprite"])
-    def mathop_2():
-        return lab(["abs", "floor", "ceiling", "sqrt", "sin", "cos", "tan", "asin", "acos", "atan", "ln", "log", "e ^", "10 ^"])
-    def timeunit_2():
-        return lab(["year", "month", "date", "day of week", "hour", "minute", "second"])
-    def drag_2():
-        return lab(["draggable", "not draggable"])
-    def layer_2():
-        return lab(["front", "back"])
-    def fwdback_2():
-        return lab(["forward", "backward"])
-    def numname_2():
-        return lab(["number", "name"])
-    def gtwhat_2():
-        return lab(["timer"])
-    def penparam_2():
-        return lab(["color", "saturation", "brightness", "transparency"])
-    def case_2():
-        return lab(["uppercase", "lowercase"])
-    def goto_2(c):
-        def keep_s(s):
-            return s != c.target
-        def map_s(s):
-            return [s, s]
-        return [["_random_", "random position"], ["_mouse_", "mouse-pointer"]].concat(c.sprites.filter(keep_s).map(map_s))
-    def touch_2(c):
-        def keep_s_2(s):
-            return s != c.target
-        def map_s_2(s):
-            return [s, s]
-        return [["_mouse_", "mouse-pointer"], ["_edge_", "edge"]].concat(c.sprites.filter(keep_s_2).map(map_s_2))
-    def clonetarget_2(c):
-        def keep_s_3(s):
-            return s != c.target
-        def map_s_3(s):
-            return [s, s]
-        return [["_myself_", "myself"]].concat(c.sprites.filter(keep_s_3).map(map_s_3))
-    def attrtarget_2(c):
-        def map_s_4(s):
-            return [s, s]
-        return [["_stage_", "Stage"]].concat(c.sprites.map(map_s_4))
-    def attrs_2(c):
-        return lab(["backdrop #", "backdrop name", "volume"]) if c.target and c.target.isStage else lab(["x position", "y position", "direction", "costume #", "costume name", "size", "volume"])
-    def costume_2(c):
-        def map_x_2(x):
-            return [x.name, x.name]
-        return (c.target.costumes.map(map_x_2) if c.target else []).concat([["next costume", "next costume"], ["previous costume", "previous costume"]] if c.target and not c.target.isStage else [])
-    def backdrop_2(c):
-        def map_x_3(x):
-            return [x, x]
-        return c.backdrops.map(map_x_3).concat([["next backdrop", "next backdrop"], ["previous backdrop", "previous backdrop"]])
-    def sound_2(c):
-        def map_x_4(x):
-            return [x.name, x.name]
-        return c.target.sounds.map(map_x_4) if c.target else []
-    def broadcast_2(c):
-        def map_x_5(x):
-            return [x, x]
-        return c.messages.map(map_x_5).concat([["__new__", "New message..."]])
-    def v_2(c):
-        def map_x_6(x):
-            return [x, x]
-        return c.vars.map(map_x_6)
-    def l_2(c):
-        def map_x_7(x):
-            return [x, x]
-        return c.lists.map(map_x_7)
-    MENUS = {"key": key_2, "effect": effect_2, "rotstyle": rotstyle_2, "stopopt": stopopt_2, "mathop": mathop_2, "timeunit": timeunit_2, "drag": drag_2, "layer": layer_2, "fwdback": fwdback_2, "numname": numname_2, "gtwhat": gtwhat_2, "penparam": penparam_2, "case": case_2, "goto": goto_2, "touch": touch_2, "clonetarget": clonetarget_2, "attrtarget": attrtarget_2, "attrs": attrs_2, "costume": costume_2, "backdrop": backdrop_2, "sound": sound_2, "broadcast": broadcast_2, "v": v_2, "l": l_2}
+        return arr.map(lambda x: [x, x])
+    MENUS = {"key": lambda: lab(KEYS), "effect": lambda: lab(["color", "brightness", "ghost", "saturation", "grayscale", "blur", "invert"]), "rotstyle": lambda: lab(["left-right", "all around", "don't rotate"]), "stopopt": lambda: lab(["all", "this script", "other scripts in sprite"]), "mathop": lambda: lab(["abs", "floor", "ceiling", "sqrt", "sin", "cos", "tan", "asin", "acos", "atan", "ln", "log", "e ^", "10 ^"]), "timeunit": lambda: lab(["year", "month", "date", "day of week", "hour", "minute", "second"]), "drag": lambda: lab(["draggable", "not draggable"]), "layer": lambda: lab(["front", "back"]), "fwdback": lambda: lab(["forward", "backward"]), "numname": lambda: lab(["number", "name"]), "gtwhat": lambda: lab(["timer"]), "penparam": lambda: lab(["color", "saturation", "brightness", "transparency"]), "case": lambda: lab(["uppercase", "lowercase"]), "goto": lambda c: [["_random_", "random position"], ["_mouse_", "mouse-pointer"]].concat(c.sprites.filter(lambda s: s != c.target).map(lambda s: [s, s])), "touch": lambda c: [["_mouse_", "mouse-pointer"], ["_edge_", "edge"]].concat(c.sprites.filter(lambda s: s != c.target).map(lambda s: [s, s])), "clonetarget": lambda c: [["_myself_", "myself"]].concat(c.sprites.filter(lambda s: s != c.target).map(lambda s: [s, s])), "attrtarget": lambda c: [["_stage_", "Stage"]].concat(c.sprites.map(lambda s: [s, s])), "attrs": lambda c: lab(["backdrop #", "backdrop name", "volume"]) if c.target and c.target.isStage else lab(["x position", "y position", "direction", "costume #", "costume name", "size", "volume"]), "costume": lambda c: (c.target.costumes.map(lambda x: [x.name, x.name]) if c.target else []).concat([["next costume", "next costume"], ["previous costume", "previous costume"]] if c.target and not c.target.isStage else []), "backdrop": lambda c: c.backdrops.map(lambda x: [x, x]).concat([["next backdrop", "next backdrop"], ["previous backdrop", "previous backdrop"]]), "sound": lambda c: c.target.sounds.map(lambda x: [x.name, x.name]) if c.target else [], "broadcast": lambda c: c.messages.map(lambda x: [x, x]).concat([["__new__", "New message..."]]), "v": lambda c: c.vars.map(lambda x: [x, x]), "l": lambda c: c.lists.map(lambda x: [x, x])}
     # "{x|m|default|menu}" for the stage's own costumes ("backdrop") accepts "next backdrop" too: handled by findCostume
     # ---------- palette ----------
     PALETTE = {"motion": ["move", "turn_r", "turn_l", "--", "goto", "goto_xy", "glide_to", "glide", "--", "point_dir", "point_towards", "--", "change_x", "set_x", "change_y", "set_y", "--", "bounce", "rotstyle", "--", "x_pos", "y_pos", "direction"], "looks": ["say_for", "say", "think_for", "think", "--", "switch_costume", "next_costume", "switch_backdrop", "next_backdrop", "--", "change_size", "set_size", "--", "change_effect", "set_effect", "clear_effects", "--", "show", "hide", "--", "goto_layer", "move_layers", "--", "costume_val", "backdrop_val", "size_val"], "sound": ["play_sound_until", "start_sound", "stop_sounds", "--", "play_note", "rest", "--", "change_volume", "set_volume", "volume_val", "--", "set_tempo", "change_tempo", "tempo_val"], "events": ["when_flag", "when_key", "when_clicked", "when_stage_clicked", "when_backdrop", "when_gt", "--", "when_broadcast", "broadcast", "broadcast_wait"], "control": ["wait", "--", "repeat", "forever", "for_each", "--", "if", "if_else", "wait_until", "repeat_until", "while", "--", "stop", "--", "when_clone", "create_clone", "delete_clone"], "sensing": ["touching", "touching_color", "distance", "--", "ask", "answer", "--", "key_pressed", "mouse_down", "mouse_x", "mouse_y", "set_drag", "--", "timer_val", "reset_timer", "--", "attr_of", "current", "days_since"], "operators": ["add", "sub", "mul", "div", "--", "random", "--", "gt", "lt", "eq", "gte", "lte", "neq", "--", "and", "or", "not", "--", "join", "letter_of", "length_of", "contains", "replace", "casechange", "unicode_of", "--", "mod", "round", "mathop", "power", "is_number", "--", "true", "false"], "data": ["@makevar", "@vars", "set_var", "change_var", "show_var", "hide_var", "--", "@makelist", "@lists", "list_add", "list_delete", "list_delete_all", "list_insert", "list_replace", "list_item", "list_index", "list_length", "list_contains", "list_join", "list_split", "show_list", "hide_list"], "pen": ["pen_clear", "pen_stamp", "pen_down", "pen_up", "--", "pen_color", "pen_change", "pen_set", "--", "pen_size_change", "pen_size_set"], "myblocks": ["@makeblock", "@procs", "return"]}
@@ -1054,4 +945,4 @@ def fn_global_v6v3(global_):
     forin k in OPS:
         OPS[k].parts = parseSpec(OPS[k].spec)
     global_.TidepoolBlocks = {"OPS": OPS, "CATS": CATS, "MENUS": MENUS, "PALETTE": PALETTE, "ORDER": ORDER, "parseSpec": parseSpec, "Ret": Ret, "B": B, "EXTS": []}
-fn_global_v6v3(window if typeof(window) != "undefined" else globalThis)
+fn_global_ev1f(window if typeof(window) != "undefined" else globalThis)

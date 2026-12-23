@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Amber More! Another round of features for Amber:
 # Rotate & Flip      turn an object by any angle, flip it sideways or upside down

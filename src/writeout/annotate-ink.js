@@ -11,15 +11,9 @@
   HEX6 = /^#[0-9a-f]{6}$/i;
   function mixHex(h, t, k) {
     let v, r;
-    function map_x(x) {
-      return Math.round((x + (((t - x)) * k)));
-    }
     v = parseInt(h.slice(1), 16);
-    r = [(v >> 16), ((v >> 8) & 255), (v & 255)].map(map_x);
-    function map_x_2(x) {
-      return x.toString(16).padStart(2, "0");
-    }
-    return "#" + r.map(map_x_2).join("");
+    r = [(v >> 16), ((v >> 8) & 255), (v & 255)].map((x) => Math.round((x + (((t - x)) * k))));
+    return "#" + r.map((x) => x.toString(16).padStart(2, "0")).join("");
   }
   function colorName(c) {
     let h;
@@ -40,19 +34,16 @@
   PACKS = [["aero", "Frutiger Aero", [["aero-tube", "Glass Tube"], ["aero-bubbles", "Bubble Trail"], ["aero-aurora", "Glossy Orb"], ["aero-sky", "Aero Chip"]]], ["pool", "Poolside", [["pool-water", "Water"], ["pool-tile", "Swirl Lolly"], ["pool-rope", "Refraction"], ["pool-ripple", "Reflection Shine"]]], ["aero2", "Frutiger Aero 2", [["aero2-pearl", "Glossy Pearl"], ["aero2-vista", "Vista Glow"], ["aero2-brackets", "Gel Brackets"], ["aero2-rings", "Ring Wallpaper"]]], ["pool2", "Poolside 2", [["pool2-mist", "Mist Glow"], ["pool2-chevron", "Lane Chevrons"], ["pool2-outline", "Outline Pill"], ["pool2-deck", "Diagonal Deck"]]], ["aero3", "Frutiger Aero 3", [["aero3-jelly", "Jelly Tube"], ["aero3-silver", "Silver Chrome Pill"], ["aero3-ribbons", "Twisted Ribbons"], ["aero3-streak", "Light Streak"]]], ["pool3", "Poolside 3", [["pool3-glitter", "Glitter Water"], ["pool3-dapple", "Sun Dapples"], ["pool3-checker", "Checker Border"], ["pool3-ombre", "Pool Ombre"]]], ["aero4", "Frutiger Aero 4", [["aero4-peek", "Peek Panel"], ["aero4-trio", "Bubble Trio"], ["aero4-glow", "Glow Tube"], ["aero4-aurora", "Aurora Bar"]]], ["pool4", "Poolside 4", [["pool4-wavelet", "Wavelet Edge"], ["pool4-current", "Current Lines"], ["pool4-gloss", "Wet Gloss"], ["pool4-tape", "Caution Tape"]]], ["cosmic", "Cosmic", [["cosmic-galaxy", "Galaxy"], ["cosmic-comet", "Comet"], ["cosmic-stars", "Stars"], ["cosmic-nebula", "Nebula"]]], ["metal", "Metallic", [["metal-foil", "Foil"], ["metal-chain", "Chain"], ["metal-wire", "Wire"], ["metal-rivet", "Rivets"]]]];
   STYLE_NAME = {};
   function each_pk(pk) {
-    function each_st(st) {
+    function each_st_2(st) {
       STYLE_NAME[st[0]] = [pk[1], st[1], pk[0]];
     }
-    return pk[2].forEach(each_st);
+    return pk[2].forEach(each_st_2);
   }
   PACKS.forEach(each_pk);
   BASE = {gel: 9, pen: 2.6, marker: 18, neon: 3.2, crayon: 6, "aero-tube": 11, "aero-bubbles": 9, "aero-aurora": 14, "aero-sky": 12, "pool-water": 12, "pool-tile": 10, "pool-rope": 9, "pool-ripple": 10, "vapor-glow": 4, "vapor-grid": 12, "vapor-chrome": 9, "vapor-sunset": 10, "candy-stripe": 9, "candy-sprinkles": 12, "candy-gummy": 12, "candy-ribbon": 9, "cosmic-galaxy": 10, "cosmic-comet": 4, "cosmic-stars": 10, "cosmic-nebula": 10, "metal-foil": 8, "metal-chain": 8, "metal-wire": 5, "metal-rivet": 10, "aero2-pearl": 12, "aero2-vista": 12, "aero2-brackets": 12, "aero2-rings": 12, "pool2-mist": 12, "pool2-chevron": 12, "pool2-outline": 12, "pool2-deck": 12, "aero3-jelly": 12, "aero3-silver": 12, "aero3-ribbons": 12, "aero3-streak": 8, "pool3-glitter": 12, "pool3-dapple": 12, "pool3-checker": 12, "pool3-ombre": 12, "aero4-peek": 12, "aero4-trio": 10, "aero4-glow": 8, "aero4-aurora": 12, "pool4-wavelet": 12, "pool4-current": 12, "pool4-gloss": 12, "pool4-tape": 12, aero: 11, pool: 12, vapor: 4, mint: 9, galaxy: 10, rainbow: 8, lava: 8, gold: 8};
   NS = "http://www.w3.org/2000/svg";
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c];
-    }
-    return String(s).replace(/[&<>"']/g, replace_c);
+    return String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]));
   }
   function pathOf(pts) {
     let d, mx, my, last;
@@ -356,20 +347,11 @@
   }
   function grad(id, stops, span) {
     const n = stops.length - 1;
-    function map_c(c, i) {
-      return ((("<stop offset=\"" + ((i / n)).toFixed(3)) + "\" stop-color=\"") + c) + "\"/>";
-    }
-    return ((((((("<linearGradient id=\"ank-t-" + id) + "\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"0\" x2=\"") + ((span || 140))) + "\" y2=\"") + Math.round((((span || 140)) * 0.35))) + "\" spreadMethod=\"reflect\">") + stops.map(map_c).join("")) + "</linearGradient>";
+    return ((((((("<linearGradient id=\"ank-t-" + id) + "\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"0\" x2=\"") + ((span || 140))) + "\" y2=\"") + Math.round((((span || 140)) * 0.35))) + "\" spreadMethod=\"reflect\">") + stops.map((c, i) => (((("<stop offset=\"" + ((i / n)).toFixed(3)) + "\" stop-color=\"") + c) + "\"/>")).join("")) + "</linearGradient>";
   }
   DEFS = (((((((((("<defs><filter id=\"ank-glow\" filterUnits=\"userSpaceOnUse\" x=\"-4000\" y=\"-4000\" width=\"12000\" height=\"40000\"><feGaussianBlur stdDeviation=\"5\"/></filter>" + "<filter id=\"ank-glow-in\" filterUnits=\"userSpaceOnUse\" x=\"-4000\" y=\"-4000\" width=\"12000\" height=\"40000\"><feGaussianBlur stdDeviation=\"2\"/></filter>") + "<filter id=\"ank-wax\" filterUnits=\"userSpaceOnUse\" x=\"-4000\" y=\"-4000\" width=\"12000\" height=\"40000\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.9\" numOctaves=\"2\" seed=\"7\" result=\"n\"/>") + "<feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale=\"2.4\"/></filter>") + grad("aero", ["#38bdf8", "#7dd3fc", "#4ade80", "#a7f3d0"])) + grad("pool", ["#22d3ee", "#67e8f9", "#06b6d4", "#a5f3fc"])) + grad("vapor", ["#ff4fd8", "#a855f7", "#22d3ee"])) + grad("galaxy", ["#4c1d95", "#7c3aed", "#1e3a8a", "#db2777"])) + grad("rainbow", ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7"], 240)) + grad("lava", ["#f97316", "#facc15", "#ef4444"])) + grad("gold", ["#fde68a", "#b45309", "#fef3c7", "#d97706"], 90)) + "</defs>";
   function clean(list) {
-    function keep_s(s) {
-      return ((s && ((typeof s.d) === "string")) && /^[MLQl0-9 .\-]+$/.test(s.d)) && (s.d.length < 200000);
-    }
-    function map_s(s) {
-      return {t: (BASE[s.t] ? s.t : "pen"), c: colorName(s.c), w: Math.max(0.5, Math.min(60, (parseFloat(s.w) || 4))), d: s.d};
-    }
-    return ((Array.isArray(list) ? list : [])).filter(keep_s).map(map_s);
+    return ((Array.isArray(list) ? list : [])).filter((s) => (((s && ((typeof s.d) === "string")) && /^[MLQl0-9 .\-]+$/.test(s.d)) && (s.d.length < 200000))).map((s) => ({t: (BASE[s.t] ? s.t : "pen"), c: colorName(s.c), w: Math.max(0.5, Math.min(60, (parseFloat(s.w) || 4))), d: s.d}));
   }
   function strokesOf(layer) {
     try {
@@ -383,18 +365,12 @@
   }
   function paint(layer, strokes) {
     layer.setAttribute("data-ink", JSON.stringify(strokes));
-    function map_s_2(s, i) {
-      return ((("<g class=\"ank-stroke\" data-i=\"" + i) + "\">") + strokeSvg(s)) + "</g>";
-    }
-    layer.innerHTML = DEFS + strokes.map(map_s_2).join("");
+    layer.innerHTML = DEFS + strokes.map((s, i) => (((("<g class=\"ank-stroke\" data-i=\"" + i) + "\">") + strokeSvg(s)) + "</g>")).join("");
   }
   function layerHtml(strokes, paper) {
     let list;
     list = clean(strokes);
-    function map_s_3(s, i) {
-      return ((("<g class=\"ank-stroke\" data-i=\"" + i) + "\">") + strokeSvg(s)) + "</g>";
-    }
-    return (((((((("<svg class=\"an-ink-layer\" xmlns=\"" + NS) + "\" contenteditable=\"false\" aria-hidden=\"true\"") + (((paper && /^[a-z]+:[a-z]+$/.test(paper)) ? ((" data-paper=\"" + paper) + "\"") : ""))) + " data-ink=\"") + esc(JSON.stringify(list))) + "\">") + DEFS) + list.map(map_s_3).join("")) + "</svg>";
+    return (((((((("<svg class=\"an-ink-layer\" xmlns=\"" + NS) + "\" contenteditable=\"false\" aria-hidden=\"true\"") + (((paper && /^[a-z]+:[a-z]+$/.test(paper)) ? ((" data-paper=\"" + paper) + "\"") : ""))) + " data-ink=\"") + esc(JSON.stringify(list))) + "\">") + DEFS) + list.map((s, i) => (((("<g class=\"ank-stroke\" data-i=\"" + i) + "\">") + strokeSvg(s)) + "</g>")).join("")) + "</svg>";
   }
   target = null;
   onStop = null;
@@ -417,10 +393,7 @@
     if (!c) {
       return null;
     }
-    function find_l(l) {
-      return !l.closest(".bl-view");
-    }
-    layer = Array.from(c.querySelectorAll("svg.an-ink-layer")).find(find_l) || null;
+    layer = Array.from(c.querySelectorAll("svg.an-ink-layer")).find((l) => (!l.closest(".bl-view"))) || null;
     if ((!layer) && (!make)) {
       return null;
     }
@@ -444,10 +417,7 @@
       if (!c) {
         return;
       }
-      function keep_l(l) {
-        return !l.closest(".bl-view");
-      }
-      all = Array.from(c.querySelectorAll("svg.an-ink-layer")).filter(keep_l);
+      all = Array.from(c.querySelectorAll("svg.an-ink-layer")).filter((l) => (!l.closest(".bl-view")));
       function each_l(l, i) {
         if (i > 0) {
           paint(all[0], strokesOf(all[0]).concat(strokesOf(l)));
@@ -582,26 +552,8 @@
     let style;
     document.body.classList.toggle("ank-erase", erasing);
     style = STYLE_NAME[ink];
-    function find_pk(pk) {
-      return pk[0] === pack;
-    }
-    const cur = PACKS.find(find_pk) || PACKS[0];
-    function map_k(k) {
-      return (((((((("<button type=\"button\" class=\"ank-btn" + ((((k[0] === ink) && (!erasing)) ? " on" : ""))) + "\" data-ink=\"") + k[0]) + "\" title=\"") + k[1]) + "\">") + preview(k[0])) + k[1]) + "</button>";
-    }
-    function map_pk(pk) {
-      return ((((("<button type=\"button\" class=\"ank-pack" + (((pk[0] === cur[0]) ? " on" : ""))) + "\" data-pack=\"") + pk[0]) + "\">") + pk[1]) + "</button>";
-    }
-    function map_st(st) {
-      return (((((((("<button type=\"button\" role=\"menuitem\" class=\"ank-theme" + (((st[0] === ink) ? " on" : ""))) + "\" data-ink=\"") + st[0]) + "\"><svg viewBox=\"0 0 34 16\" aria-hidden=\"true\">") + DEFS) + strokeSvg({t: st[0], c: color, w: (BASE[st[0]] * 0.75), d: "M3 11Q10 3 17 8T31 6"})) + "</svg>") + st[1]) + "</button>";
-    }
-    function map_c_2(c) {
-      return (((((((((("<button type=\"button\" class=\"ank-sw" + (((c[0] === color) ? " on" : ""))) + "\" data-color=\"") + c[0]) + "\" title=\"") + c[0].charAt(0).toUpperCase()) + c[0].slice(1)) + "\" style=\"background:linear-gradient(180deg,") + c[3]) + ",") + c[1]) + ")\"></button>";
-    }
-    function map_z(z) {
-      return ((((((("<button type=\"button\" class=\"ank-btn" + (((z[0] === size) ? " on" : ""))) + "\" data-size=\"") + z[0]) + "\" title=\"") + z[1]) + "\">") + z[0].toUpperCase()) + "</button>";
-    }
-    bar.innerHTML = ((((((((((((((((((((((("<span class=\"ank-title\">Annotate</span>" + "<span class=\"ank-group\" aria-label=\"Ink\">") + INKS.map(map_k).join("")) + "<button type=\"button\" class=\"ank-btn ank-themes-btn") + (((style && (!erasing)) ? " on" : ""))) + "\" data-act=\"themes\" aria-expanded=\"") + themesOpen) + "\" title=\"Theme Packs: sets of ink styles, in any color\">") + ((style ? (preview(ink) + style[1]) : "🎨 Theme Packs"))) + " ▾</button></span>") + ((themesOpen ? ((((((("<div class=\"ank-themes\" role=\"menu\" aria-label=\"Theme Packs\">" + "<div class=\"ank-packs\">") + PACKS.map(map_pk).join("")) + "</div>") + "<div class=\"ank-styles\">") + cur[2].map(map_st).join("")) + "</div>") + "<div class=\"ank-pack-note\">Every style draws in the color you pick below!</div></div>") : ""))) + "<span class=\"ank-sep\"></span><span class=\"ank-group\" aria-label=\"Color\">") + COLORS.map(map_c_2).join("")) + "</span>") + "<span class=\"ank-sep\"></span><span class=\"ank-group\" aria-label=\"Size\">") + SIZES.map(map_z).join("")) + "</span>") + "<span class=\"ank-sep\"></span><span class=\"ank-group\">") + "<button type=\"button\" class=\"ank-btn") + ((erasing ? " on" : ""))) + "\" data-act=\"erase\" title=\"Eraser: drag over a stroke to remove it\">Eraser</button>") + "<button type=\"button\" class=\"ank-btn\" data-act=\"undo\" title=\"Undo the last change\">Undo</button>") + "<button type=\"button\" class=\"ank-btn\" data-act=\"redo\" title=\"Bring back what you undid\">Redo</button>") + "<button type=\"button\" class=\"ank-btn\" data-act=\"clear\" title=\"Remove every drawing from this note\">Clear</button>") + "<button type=\"button\" class=\"ank-btn ank-done\" data-act=\"done\" title=\"Back to typing (Esc)\">Done</button></span>";
+    const cur = PACKS.find((pk) => (pk[0] === pack)) || PACKS[0];
+    bar.innerHTML = ((((((((((((((((((((((("<span class=\"ank-title\">Annotate</span>" + "<span class=\"ank-group\" aria-label=\"Ink\">") + INKS.map((k) => ((((((((("<button type=\"button\" class=\"ank-btn" + ((((k[0] === ink) && (!erasing)) ? " on" : ""))) + "\" data-ink=\"") + k[0]) + "\" title=\"") + k[1]) + "\">") + preview(k[0])) + k[1]) + "</button>")).join("")) + "<button type=\"button\" class=\"ank-btn ank-themes-btn") + (((style && (!erasing)) ? " on" : ""))) + "\" data-act=\"themes\" aria-expanded=\"") + themesOpen) + "\" title=\"Theme Packs: sets of ink styles, in any color\">") + ((style ? (preview(ink) + style[1]) : "🎨 Theme Packs"))) + " ▾</button></span>") + ((themesOpen ? ((((((("<div class=\"ank-themes\" role=\"menu\" aria-label=\"Theme Packs\">" + "<div class=\"ank-packs\">") + PACKS.map((pk) => (((((("<button type=\"button\" class=\"ank-pack" + (((pk[0] === cur[0]) ? " on" : ""))) + "\" data-pack=\"") + pk[0]) + "\">") + pk[1]) + "</button>")).join("")) + "</div>") + "<div class=\"ank-styles\">") + cur[2].map((st) => ((((((((("<button type=\"button\" role=\"menuitem\" class=\"ank-theme" + (((st[0] === ink) ? " on" : ""))) + "\" data-ink=\"") + st[0]) + "\"><svg viewBox=\"0 0 34 16\" aria-hidden=\"true\">") + DEFS) + strokeSvg({t: st[0], c: color, w: (BASE[st[0]] * 0.75), d: "M3 11Q10 3 17 8T31 6"})) + "</svg>") + st[1]) + "</button>")).join("")) + "</div>") + "<div class=\"ank-pack-note\">Every style draws in the color you pick below!</div></div>") : ""))) + "<span class=\"ank-sep\"></span><span class=\"ank-group\" aria-label=\"Color\">") + COLORS.map((c) => ((((((((((("<button type=\"button\" class=\"ank-sw" + (((c[0] === color) ? " on" : ""))) + "\" data-color=\"") + c[0]) + "\" title=\"") + c[0].charAt(0).toUpperCase()) + c[0].slice(1)) + "\" style=\"background:linear-gradient(180deg,") + c[3]) + ",") + c[1]) + ")\"></button>")).join("")) + "</span>") + "<span class=\"ank-sep\"></span><span class=\"ank-group\" aria-label=\"Size\">") + SIZES.map((z) => (((((((("<button type=\"button\" class=\"ank-btn" + (((z[0] === size) ? " on" : ""))) + "\" data-size=\"") + z[0]) + "\" title=\"") + z[1]) + "\">") + z[0].toUpperCase()) + "</button>")).join("")) + "</span>") + "<span class=\"ank-sep\"></span><span class=\"ank-group\">") + "<button type=\"button\" class=\"ank-btn") + ((erasing ? " on" : ""))) + "\" data-act=\"erase\" title=\"Eraser: drag over a stroke to remove it\">Eraser</button>") + "<button type=\"button\" class=\"ank-btn\" data-act=\"undo\" title=\"Undo the last change\">Undo</button>") + "<button type=\"button\" class=\"ank-btn\" data-act=\"redo\" title=\"Bring back what you undid\">Redo</button>") + "<button type=\"button\" class=\"ank-btn\" data-act=\"clear\" title=\"Remove every drawing from this note\">Clear</button>") + "<button type=\"button\" class=\"ank-btn ank-done\" data-act=\"done\" title=\"Back to typing (Esc)\">Done</button></span>";
   }
   function start(el, opts) {
     if (on) {
@@ -699,13 +651,7 @@
   function eraseAt(layer, e) {
     let hits, g, list;
     hits = document.elementsFromPoint(e.clientX, e.clientY);
-    function map_h(h) {
-      return h.closest && h.closest("g.ank-stroke");
-    }
-    function find_x(x) {
-      return x && layer.contains(x);
-    }
-    g = hits.map(map_h).find(find_x);
+    g = hits.map((h) => (h.closest && h.closest("g.ank-stroke"))).find((x) => (x && layer.contains(x)));
     if (!g) {
       return;
     }
@@ -734,10 +680,7 @@
       return;
     }
     p = local_(layer, e);
-    function find_z(z) {
-      return z[0] === size;
-    }
-    cur = {layer: layer, pts: [p], last: p, t: Date.now(), s: {t: ink, c: color, w: (Math.round(((BASE[ink] * SIZES.find(find_z)[2]) * 10)) / 10), d: ""}};
+    cur = {layer: layer, pts: [p], last: p, t: Date.now(), s: {t: ink, c: color, w: (Math.round(((BASE[ink] * SIZES.find((z) => (z[0] === size))[2]) * 10)) / 10), d: ""}};
     cur.g = document.createElementNS(NS, "g");
     cur.g.setAttribute("class", "ank-stroke ank-live");
     layer.appendChild(cur.g);
@@ -886,7 +829,7 @@
   function wire() {
     let c;
     function each_item(item) {
-      function on_click_2() {
+      function on_click_3() {
         let m;
         try {
           if ((typeof closeSkillsMenu) === "function") {
@@ -903,7 +846,7 @@
         }
         start();
       }
-      return item.addEventListener("click", on_click_2);
+      return item.addEventListener("click", on_click_3);
     }
     document.querySelectorAll("#skills-menu-popup [data-skill=\"markup\"]").forEach(each_item);
     c = ed();
@@ -917,10 +860,7 @@
         }
       }
       new MutationObserver(fn_recs).observe(c, {childList: true, subtree: true});
-      function on_resize() {
-        return fit(layerOf(false));
-      }
-      window.addEventListener("resize", on_resize);
+      window.addEventListener("resize", () => fit(layerOf(false)));
       function on_input() {
         let l;
         l = layerOf(false);
@@ -931,18 +871,6 @@
       c.addEventListener("input", on_input);
       tidy();
     }
-  }
-  function is_on() {
-    return on;
-  }
-  function stroke_svg(st) {
-    return strokeSvg((clean([st])[0] || st));
-  }
-  function get_2() {
-    function find_z_2(z) {
-      return z[0] === size;
-    }
-    return {ink: ink, color: color, w: (Math.round(((BASE[ink] * SIZES.find(find_z_2)[2]) * 10)) / 10)};
   }
   function set_2(o) {
     if (o.color) {
@@ -958,18 +886,12 @@
     erasing = !(!v);
     render();
   }
-  function is_erase() {
-    return erasing;
-  }
   function rerender_2() {
     if (bar) {
       render();
     }
   }
-  function bar_2() {
-    return bar;
-  }
-  window.AnnotateInk = {start: start, stop: stop, isOn: is_on, layerHtml: layerHtml, strokesOf: strokesOf, strokeSvg: stroke_svg, pathOf: pathOf, api: {layerOf: layerOf, paint: paint, saved: saved, pushU: pushU, local: local_, ed: ed, get: get_2, set: set_2, setErase: set_erase, isErase: is_erase, rerender: rerender_2, bar: bar_2}, DEFS: DEFS, colorName: colorName, COLORS: COLORS, INKS: INKS, PACKS: PACKS, BASE: BASE};
+  window.AnnotateInk = {start: start, stop: stop, isOn: () => on, layerHtml: layerHtml, strokesOf: strokesOf, strokeSvg: (st) => strokeSvg((clean([st])[0] || st)), pathOf: pathOf, api: {layerOf: layerOf, paint: paint, saved: saved, pushU: pushU, local: local_, ed: ed, get: () => ({ink: ink, color: color, w: (Math.round(((BASE[ink] * SIZES.find((z) => (z[0] === size))[2]) * 10)) / 10)}), set: set_2, setErase: set_erase, isErase: () => erasing, rerender: rerender_2, bar: () => bar}, DEFS: DEFS, colorName: colorName, COLORS: COLORS, INKS: INKS, PACKS: PACKS, BASE: BASE};
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", wire);
   } else {

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally SVG: Open SVG (a new design from the file) and Import SVG (puts the file into the design you are working on as a group).
 # Written for Pally: the file is read with the browser's own XML reader, then every piece becomes a normal Pally element
 # (shapes, paths, text, pictures, gradients), with <g> groups kept as nested Pally groups. Uncopyright.

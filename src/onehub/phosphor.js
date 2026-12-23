@@ -7,10 +7,7 @@
   async function api(path, opt) {
     let r, j, e;
     r = await fetch((OH.PHOSPHOR + path), Object.assign({credentials: "include"}, (opt || {})));
-    function on_error() {
-      return {};
-    }
-    j = await r.json().catch(on_error);
+    j = await r.json().catch(() => ({}));
     if (!r.ok) {
       e = Error((j.error || ("Phosphor said " + r.status)));
       e.status = r.status;
@@ -24,10 +21,7 @@
     try {
       b = await api("/api/bootstrap");
       P.me = b.me;
-      function map_s(s) {
-        return {id: s.id, name: s.name};
-      }
-      P.servers = ((b.servers || [])).map(map_s);
+      P.servers = ((b.servers || [])).map((s) => ({id: s.id, name: s.name}));
       P.settings = b.settings || {};
       un = 0;
       me = 0;
@@ -46,10 +40,7 @@
       P.status = "in";
       try {
         l = JSON.parse((P.settings.themes || "[]"));
-        function keep_t(t) {
-          return (t && Array.isArray(t.c)) && (t.c.length >= 4);
-        }
-        P.themes = Array.isArray(l) ? l.filter(keep_t) : [];
+        P.themes = Array.isArray(l) ? l.filter((t) => ((t && Array.isArray(t.c)) && (t.c.length >= 4))) : [];
       } catch (__e1) {
         {
           const e = __e1;

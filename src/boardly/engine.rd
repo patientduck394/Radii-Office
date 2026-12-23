@@ -1,8 +1,7 @@
-# radix: js
 # Boardly engine (Unlicense / CC0): the geometry of a whiteboard. No page code here.
 # An object: { id, t, c (color), s (size), ...}   t = pen | hl (highlighter) | line | arrow | rect | ellipse | text | sticky
 # pen and hl have pts [[x,y],...]; line and arrow have x1 y1 x2 y2; rect, ellipse, text and sticky have x y w h (text and sticky also text).
-def fn_root_f9ke(root):
+def fn_root_6u8a(root):
     use strict
     def uid():
         return "o" + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 6)
@@ -33,9 +32,7 @@ def fn_root_f9ke(root):
             if mx > tol and mi > 0:
                 keep[mi] = True
                 stack.push([a, mi], [mi, b])
-        def keep_2(_, i):
-            return keep[i]
-        return pts.filter(keep_2)
+        return pts.filter(lambda _, i: keep[i])
     # a smooth path through the points: quadratic curves with the points as control and the midpoints as ends
     def smooth(pts):
         if not pts.length:
@@ -53,12 +50,8 @@ def fn_root_f9ke(root):
         return d + "L" + l[0] + " " + l[1]
     def bounds(o):
         if o.pts:
-            def map_p(p):
-                return p[0]
-            def map_p_2(p):
-                return p[1]
-            xs = o.pts.map(map_p)
-            ys = o.pts.map(map_p_2)
+            xs = o.pts.map(lambda p: p[0])
+            ys = o.pts.map(lambda p: p[1])
             const h = (o.s or 4) / 2
             return {"x0": Math.min(*xs) - h, "y0": Math.min(*ys) - h, "x1": Math.max(*xs) + h, "y1": Math.max(*ys) + h}
         if o.t == "line" or o.t == "arrow":
@@ -92,9 +85,7 @@ def fn_root_f9ke(root):
         return inside
     def move(o, dx, dy):
         if o.pts:
-            def map_p_3(p):
-                return [p[0] + dx, p[1] + dy]
-            o.pts = o.pts.map(map_p_3)
+            o.pts = o.pts.map(lambda p: [p[0] + dx, p[1] + dy])
         elif o.t == "line" or o.t == "arrow":
             o.x1 += dx
             o.y1 += dy
@@ -105,9 +96,7 @@ def fn_root_f9ke(root):
             o.y += dy
         return o
     def esc(s):
-        def replace_c(c):
-            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-        return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
+        return String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
     def wrapText(text, maxChars):
         out = []
         def each_line(line):
@@ -144,14 +133,10 @@ def fn_root_f9ke(root):
             return "<ellipse cx=\"" + (o.x + o.w / 2) + "\" cy=\"" + (o.y + o.h / 2) + "\" rx=\"" + o.w / 2 + "\" ry=\"" + o.h / 2 + "\" " + st + "/>"
         if o.t == "sticky":
             lines = wrapText(o.text, Math.max(6, Math.floor(o.w / 9)))
-            def map_l(l, i):
-                return "<text x=\"" + (o.x + 10) + "\" y=\"" + (o.y + 24 + i * 19) + "\" font-size=\"15\" fill=\"#222\" font-family=\"system-ui,sans-serif\">" + esc(l) + "</text>"
-            return "<rect x=\"" + o.x + "\" y=\"" + o.y + "\" width=\"" + o.w + "\" height=\"" + o.h + "\" fill=\"" + (o.c or "#ffe66d") + "\" stroke=\"rgba(0,0,0,.25)\" stroke-width=\"1\"/>" + lines.map(map_l).join("")
+            return "<rect x=\"" + o.x + "\" y=\"" + o.y + "\" width=\"" + o.w + "\" height=\"" + o.h + "\" fill=\"" + (o.c or "#ffe66d") + "\" stroke=\"rgba(0,0,0,.25)\" stroke-width=\"1\"/>" + lines.map(lambda l, i: "<text x=\"" + (o.x + 10) + "\" y=\"" + (o.y + 24 + i * 19) + "\" font-size=\"15\" fill=\"#222\" font-family=\"system-ui,sans-serif\">" + esc(l) + "</text>").join("")
         if o.t == "text":
             fs = Math.max(12, o.s * 4)
-            def map_l_2(l, i):
-                return "<text x=\"" + o.x + "\" y=\"" + (o.y + fs + i * fs * 1.25) + "\" font-size=\"" + fs + "\" fill=\"" + c + "\" font-family=\"system-ui,sans-serif\">" + esc(l) + "</text>"
-            return String(o.text).split("\n").map(map_l_2).join("")
+            return String(o.text).split("\n").map(lambda l, i: "<text x=\"" + o.x + "\" y=\"" + (o.y + fs + i * fs * 1.25) + "\" font-size=\"" + fs + "\" fill=\"" + c + "\" font-family=\"system-ui,sans-serif\">" + esc(l) + "</text>").join("")
         return ""
     def toSVG(objs, bg, ink):
         if not objs.length:
@@ -168,8 +153,6 @@ def fn_root_f9ke(root):
             y1 = Math.max(y1, b.y1)
         objs.forEach(each_o)
         pad = 30
-        def map_o(o):
-            return markup(o, ink or "#222")
-        return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"" + (x0 - pad) + " " + (y0 - pad) + " " + (x1 - x0 + pad * 2) + " " + (y1 - y0 + pad * 2) + "\">" + ("<rect x=\"" + (x0 - pad) + "\" y=\"" + (y0 - pad) + "\" width=\"" + (x1 - x0 + pad * 2) + "\" height=\"" + (y1 - y0 + pad * 2) + "\" fill=\"" + bg + "\"/>" if bg else "") + objs.map(map_o).join("") + "</svg>"
+        return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"" + (x0 - pad) + " " + (y0 - pad) + " " + (x1 - x0 + pad * 2) + " " + (y1 - y0 + pad * 2) + "\">" + ("<rect x=\"" + (x0 - pad) + "\" y=\"" + (y0 - pad) + "\" width=\"" + (x1 - x0 + pad * 2) + "\" height=\"" + (y1 - y0 + pad * 2) + "\" fill=\"" + bg + "\"/>" if bg else "") + objs.map(lambda o: markup(o, ink or "#222")).join("") + "</svg>"
     root.BoardlyEngine = {"uid": uid, "dist": dist, "simplify": simplify, "smooth": smooth, "bounds": bounds, "hit": hit, "move": move, "markup": markup, "toSVG": toSVG, "wrapText": wrapText}
-fn_root_f9ke(window if typeof(window) != "undefined" else globalThis)
+fn_root_6u8a(window if typeof(window) != "undefined" else globalThis)

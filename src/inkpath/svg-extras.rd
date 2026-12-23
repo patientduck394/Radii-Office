@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Inkpath SVG extras: the parts of SVG that Inkpath didn't have yet!
 # Stroke      line caps (butt/round/square), line joins (miter/round/bevel), miter limit,
@@ -52,12 +52,8 @@ def dashArray(obj):
             return w * 8 + " " + w * 3
         case "custom":
             block:
-                def keep_v(v):
-                    return isFinite(v) and v >= 0
-                n = String(obj.dashCustom or "").split(regex(r"[\s,]+", "")).map(parseFloat).filter(keep_v)
-                def any_v(v):
-                    return v > 0
-                return n.join(" ") if n.length and n.some(any_v) else ""
+                n = String(obj.dashCustom or "").split(regex(r"[\s,]+", "")).map(parseFloat).filter(lambda v: isFinite(v) and v >= 0)
+                return n.join(" ") if n.length and n.some(lambda v: v > 0) else ""
         default:
             return ""
 def strokeColorOf(obj):
@@ -135,23 +131,15 @@ def patternEl(obj, id, over):
         line("M0 0H" + s + "M0 " + h + "H" + s, w)
         line("M0 0V" + h + "M" + h + " " + h + "V" + s, w)
     elif k == "hexagons":
-        def fn_cx(cx, cy):
-            return [[cx, cy - A], [cx + W / 2, cy - A / 2], [cx + W / 2, cy + A / 2], [cx, cy + A], [cx - W / 2, cy + A / 2], [cx - W / 2, cy - A / 2]]
-        hexAt = fn_cx
-        def each_2([cx, cy]):
-            def map_v(v):
-                return f(v[0]) + " " + f(v[1])
-            return line("M" + hexAt(cx, cy).map(map_v).join("L") + "Z", Math.max(1, s * 0.09), {"stroke-linejoin": "round"})
-        [[W / 2, A], [0, 2.5 * A], [W, 2.5 * A], [0, -0.5 * A], [W, -0.5 * A]].forEach(each_2)
+        hexAt = lambda cx, cy: [[cx, cy - A], [cx + W / 2, cy - A / 2], [cx + W / 2, cy + A / 2], [cx, cy + A], [cx - W / 2, cy + A / 2], [cx - W / 2, cy - A / 2]]
+        [[W / 2, A], [0, 2.5 * A], [W, 2.5 * A], [0, -0.5 * A], [W, -0.5 * A]].forEach(lambda [cx, cy]: line("M" + hexAt(cx, cy).map(lambda v: f(v[0]) + " " + f(v[1])).join("L") + "Z", Math.max(1, s * 0.09), {"stroke-linejoin": "round"}))
     elif k == "diamonds":
         add("path", {"d": "M" + h + " " + f(s * 0.1) + "L" + f(s * 0.9) + " " + h + "L" + h + " " + f(s * 0.9) + "L" + f(s * 0.1) + " " + h + "Z", "fill": c1})
     elif k == "triangles":
         add("path", {"d": "M0 " + s + "L" + h + " 0L" + s + " " + s + "Z", "fill": c1})
     elif k == "hatch":
         const w = Math.max(1, s * 0.12)
-        def each_d(d):
-            return line(d, w)
-        ["M0 " + s + "L" + s + " 0", "M-1 1L1 -1", "M" + (s - 1) + " " + (s + 1) + "L" + (s + 1) + " " + (s - 1), "M0 0L" + s + " " + s, "M-1 " + (s - 1) + "L1 " + (s + 1), "M" + (s - 1) + " -1L" + (s + 1) + " 1"].forEach(each_d)
+        ["M0 " + s + "L" + s + " 0", "M-1 1L1 -1", "M" + (s - 1) + " " + (s + 1) + "L" + (s + 1) + " " + (s - 1), "M0 0L" + s + " " + s, "M-1 " + (s - 1) + "L1 " + (s + 1), "M" + (s - 1) + " -1L" + (s + 1) + " 1"].forEach(lambda d: line(d, w))
     elif k == "crosses":
         const w = Math.max(1, s * 0.14)
         add("rect", {"x": h - w / 2, "y": s * 0.22, "width": w, "height": s * 0.56, "fill": c1})
@@ -179,22 +167,14 @@ def gradientFor(kind, id, a, b, angle, mids):
     g = svgEl("radialGradient" if kind == "radial" else "linearGradient", {"id": id})
     if kind != "radial" and typeof(applyGradientAngle) == "function":
         applyGradientAngle(g, angle or 0, 1)
-    def map_m(m):
-        return [m.o, m.c]
-    def each_3([o, c]):
+    def each_2([o, c]):
         st = stopStyle(c, "#000000ff")
         g.appendChild(svgEl("stop", {"offset": o, "stop-color": st.color, "stop-opacity": st.opacity}))
-    [[0, a]].concat(cleanSteps(mids).map(map_m), [[1, b]]).forEach(each_3)
+    [[0, a]].concat(cleanSteps(mids).map(lambda m: [m.o, m.c]), [[1, b]]).forEach(each_2)
     return g
 # the steps between a pattern gradient's two colors: [{ o: 0..1, c: '#rrggbbaa' }], sorted, bad ones dropped
 def cleanSteps(list):
-    def keep_m(m):
-        return m and isFinite(m.o) and typeof(m.c) == "string"
-    def map_m_2(m):
-        return {"o": Math.min(0.99, Math.max(0.01, +m.o)), "c": m.c}
-    def compare_x(x, y):
-        return x.o - y.o
-    return (list if Array.isArray(list) else []).filter(keep_m).map(map_m_2).sort(compare_x)
+    return (list if Array.isArray(list) else []).filter(lambda m: m and isFinite(m.o) and typeof(m.c) == "string").map(lambda m: {"o": Math.min(0.99, Math.max(0.01, +m.o)), "c": m.c}).sort(lambda x, y: x.o - y.o)
 # A pattern whose lines and/or background fade from one color to another across the WHOLE shape.
 # (A gradient inside an ordinary pattern would start over in every tile, so the pattern is ONE tile the size of the shape:
 # the background is a gradient rectangle, and the lines are the small pattern used as a mask over a gradient rectangle.)
@@ -263,13 +243,13 @@ def apply(el, obj, idp):
         if (t == "line" or t == "path") and (obj.markerStart and obj.markerStart != "none" or obj.markerEnd and obj.markerEnd != "none"):
             col = strokeColorOf(obj)
             size = Math.max(1, num(obj.markerSize, 3))
-            def each_4([prop, tag, attr]):
+            def each_3([prop, tag, attr]):
                 if not obj[prop] or obj[prop] == "none":
                     return
                 mid = "mk-" + id + "-" + tag
                 defs.appendChild(markerEl(obj[prop], col, mid, size))
                 el.setAttribute(attr, "url(#" + mid + ")")
-            [["markerStart", "s", "marker-start"], ["markerEnd", "e", "marker-end"]].forEach(each_4)
+            [["markerStart", "s", "marker-start"], ["markerEnd", "e", "marker-end"]].forEach(each_3)
         # pattern fill
         if obj.fillType == "pattern":
             pid = "pat-" + id
@@ -306,17 +286,13 @@ def applyGroup(g, obj):
         common(g, obj)
 # ---------- changing the selection ----------
 def picked():
-    def map_i(i):
-        return objects[i]
-    return (selectedIndices if typeof(selectedIndices) != "undefined" else []).map(map_i).filter(Boolean)
+    return (selectedIndices if typeof(selectedIndices) != "undefined" else []).map(lambda i: objects[i]).filter(Boolean)
 def isBox(o):
     return o and Array.isArray(o.children)
 def leaves(o, out):
     out = out or []
     if isBox(o):
-        def each_c(c):
-            return leaves(c, out)
-        o.children.forEach(each_c)
+        o.children.forEach(lambda c: leaves(c, out))
         if o.clip:
             leaves(o.clip, out)
         if o.mask:
@@ -342,11 +318,7 @@ def setProp(prop, value, deep):
 def first():
     return picked()[0]
 def getAll(prop, deep):
-    def flat_map_o(o):
-        return leaves(o) if deep else [o]
-    def map_o(o):
-        return o[prop]
-    v = picked().flatMap(flat_map_o).map(map_o)
+    v = picked().flatMap(lambda o: leaves(o) if deep else [o]).map(lambda o: o[prop])
     return v[0] if v.length else undefined
 # ---------- the inspector controls ----------
 ui = {}
@@ -358,39 +330,29 @@ def group(label, node, id):
     return g
 def select(options, onchange):
     s = make("select")
-    def each_5([v, l]):
-        return s.appendChild(make("option", {"value": v}, l))
-    options.forEach(each_5)
-    def on_change():
-        return onchange(s.value)
-    s.addEventListener("change", on_change)
+    options.forEach(lambda [v, l]: s.appendChild(make("option", {"value": v}, l)))
+    s.addEventListener("change", lambda: onchange(s.value))
     return s
 def seg(options, onpick):
     box = make("div", {"class": "segmented-control mini-seg", "role": "group"})
     box.style.cssText = "display:grid;grid-template-columns:repeat(" + options.length + ",1fr);"
-    def each_6([v, l]):
+    def each_4([v, l]):
         b = make("button", {"type": "button", "class": "seg-btn", "data-v": v}, l)
-        def on_click():
-            return onpick(v)
-        b.addEventListener("click", on_click)
+        b.addEventListener("click", lambda: onpick(v))
         box.appendChild(b)
-    options.forEach(each_6)
+    options.forEach(each_4)
     return box
 def range(min, max, step, oninput):
     r = make("input", {"type": "range", "class": "prop-slider", "min": min, "max": max, "step": step})
     r.style.cssText = "width:100%;min-width:0;box-sizing:border-box;"
-    def on_input():
-        return oninput(parseFloat(r.value))
-    r.addEventListener("input", on_input)
+    r.addEventListener("input", lambda: oninput(parseFloat(r.value)))
     return r
 def toggleBtn(label, title, onclick):
     b = make("button", {"type": "button", "class": "action-btn", "title": title}, label)
     b.addEventListener("click", onclick)
     return b
 def markSeg(box, val):
-    def each_b(b):
-        return b.classList.toggle("active", b.getAttribute("data-v") == val)
-    return box.querySelectorAll(".seg-btn").forEach(each_b)
+    return box.querySelectorAll(".seg-btn").forEach(lambda b: b.classList.toggle("active", b.getAttribute("data-v") == val))
 def build():
     design = $("panel-design")
     stroke = $("subpanel-stroke")
@@ -400,106 +362,66 @@ def build():
     ui.built = True
     # Design tab: appearance, flips, name, text styling
     design.appendChild(make("span", {"class": "section-label", "id": "lbl-extras"}, "SVG Extras"))
-    def map_b(b):
-        return [b, b.replace(regex(r"-", "g"), " ")]
-    def select_fn_v(v):
-        return setProp("blend", "" if v == "normal" else v)
-    ui.blend = select(BLENDS.map(map_b), select_fn_v)
+    ui.blend = select(BLENDS.map(lambda b: [b, b.replace(regex(r"-", "g"), " ")]), lambda v: setProp("blend", "" if v == "normal" else v))
     design.appendChild(group("Blend Mode", ui.blend, "grp-blend"))
     flips = make("div", {"class": "layer-buttons"})
-    def toggle_btn_fn():
-        return setProp("flipX", "" if first() and first().flipX else True)
-    ui.flipX = toggleBtn("⇆ Flip across", "Mirror left to right", toggle_btn_fn)
-    def toggle_btn_fn_2():
-        return setProp("flipY", "" if first() and first().flipY else True)
-    ui.flipY = toggleBtn("⇅ Flip down", "Mirror top to bottom", toggle_btn_fn_2)
+    ui.flipX = toggleBtn("⇆ Flip across", "Mirror left to right", lambda: setProp("flipX", "" if first() and first().flipX else True))
+    ui.flipY = toggleBtn("⇅ Flip down", "Mirror top to bottom", lambda: setProp("flipY", "" if first() and first().flipY else True))
     flips.appendChild(ui.flipX)
     flips.appendChild(ui.flipY)
     design.appendChild(group("Flip", flips, "grp-flip"))
     ui.name = make("input", {"type": "text", "placeholder": "Shown as the shape's SVG <title>"})
-    def on_change_2():
-        return setProp("name", ui.name.value.trim())
-    ui.name.addEventListener("change", on_change_2)
+    ui.name.addEventListener("change", lambda: setProp("name", ui.name.value.trim()))
     design.appendChild(group("Name (title)", ui.name, "grp-name"))
     # text
     tx = make("div", {"id": "grp-extras-text"})
     tx.appendChild(make("span", {"class": "section-label"}, "Text Style"))
     tb = make("div", {"class": "layer-buttons"})
-    def toggle_btn_fn_3():
-        return setProp("italic", "" if first() and first().italic else True)
-    ui.italic = toggleBtn("𝘐 Italic", "Italic", toggle_btn_fn_3)
-    def toggle_btn_fn_4():
-        return setProp("underline", "" if first() and first().underline else True)
-    ui.underline = toggleBtn("U̲ Underline", "Underline", toggle_btn_fn_4)
-    def toggle_btn_fn_5():
-        return setProp("strike", "" if first() and first().strike else True)
-    ui.strike = toggleBtn("S̶ Strike", "Strike-through", toggle_btn_fn_5)
-    def each_b_2(b):
-        return tb.appendChild(b)
-    [ui.italic, ui.underline, ui.strike].forEach(each_b_2)
+    ui.italic = toggleBtn("𝘐 Italic", "Italic", lambda: setProp("italic", "" if first() and first().italic else True))
+    ui.underline = toggleBtn("U̲ Underline", "Underline", lambda: setProp("underline", "" if first() and first().underline else True))
+    ui.strike = toggleBtn("S̶ Strike", "Strike-through", lambda: setProp("strike", "" if first() and first().strike else True))
+    [ui.italic, ui.underline, ui.strike].forEach(lambda b: tb.appendChild(b))
     tx.appendChild(tb)
     ui.spacing = make("input", {"type": "number", "step": "0.5", "min": "-5", "max": "40", "value": "0"})
-    def on_change_3():
-        return setProp("letterSpacing", num(ui.spacing.value, 0) or "")
-    ui.spacing.addEventListener("change", on_change_3)
+    ui.spacing.addEventListener("change", lambda: setProp("letterSpacing", num(ui.spacing.value, 0) or ""))
     tx.appendChild(group("Letter spacing (px)", ui.spacing))
     design.appendChild(tx)
     ui.textBox = tx
     # Stroke tab
     sx = make("div", {"id": "grp-extras-stroke"})
     sx.appendChild(make("span", {"class": "section-label"}, "Stroke Style"))
-    def seg_fn_v(v):
-        return setProp("linecap", "" if v == "butt" else v, True)
-    ui.cap = seg([["butt", "Butt"], ["round", "Round"], ["square", "Square"]], seg_fn_v)
+    ui.cap = seg([["butt", "Butt"], ["round", "Round"], ["square", "Square"]], lambda v: setProp("linecap", "" if v == "butt" else v, True))
     sx.appendChild(group("Line cap", ui.cap))
-    def seg_fn_v_2(v):
-        return setProp("linejoin", "" if v == "miter" else v, True)
-    ui.join = seg([["miter", "Miter"], ["round", "Round"], ["bevel", "Bevel"]], seg_fn_v_2)
+    ui.join = seg([["miter", "Miter"], ["round", "Round"], ["bevel", "Bevel"]], lambda v: setProp("linejoin", "" if v == "miter" else v, True))
     sx.appendChild(group("Line join", ui.join))
-    def range_fn_v(v):
-        return setProp("miterlimit", "" if v == 4 else v, True)
-    ui.miter = range(1, 20, 0.5, range_fn_v)
+    ui.miter = range(1, 20, 0.5, lambda v: setProp("miterlimit", "" if v == 4 else v, True))
     ui.miterLbl = make("label", None, "Miter limit (4)")
     mg = make("div", {"class": "control-group"})
     mg.appendChild(ui.miterLbl)
     mg.appendChild(ui.miter)
     sx.appendChild(mg)
-    def select_fn_v_2(v):
-        return setProp("dashPreset", "" if v == "solid" else v, True)
-    ui.dash = select(DASHES, select_fn_v_2)
+    ui.dash = select(DASHES, lambda v: setProp("dashPreset", "" if v == "solid" else v, True))
     sx.appendChild(group("Dash pattern", ui.dash))
     ui.dashCustom = make("input", {"type": "text", "placeholder": "e.g. 12 4 2 4", "spellcheck": "false"})
-    def on_change_4():
-        return setProp("dashCustom", ui.dashCustom.value.trim(), True)
-    ui.dashCustom.addEventListener("change", on_change_4)
+    ui.dashCustom.addEventListener("change", lambda: setProp("dashCustom", ui.dashCustom.value.trim(), True))
     ui.dashCustomGrp = group("Custom dashes (dash gap …)", ui.dashCustom)
     sx.appendChild(ui.dashCustomGrp)
-    def range_fn_v_2(v):
-        return setProp("dashOffset", v or "", True)
-    ui.dashOff = range(0, 100, 1, range_fn_v_2)
+    ui.dashOff = range(0, 100, 1, lambda v: setProp("dashOffset", v or "", True))
     ui.dashOffLbl = make("label", None, "Dash offset (0)")
     ui.dashOffGrp = make("div", {"class": "control-group"})
     ui.dashOffGrp.appendChild(ui.dashOffLbl)
     ui.dashOffGrp.appendChild(ui.dashOff)
     sx.appendChild(ui.dashOffGrp)
-    def toggle_btn_fn_6():
-        return setProp("paintOrder", "" if getAll("paintOrder", True) == "stroke" else "stroke", True)
-    ui.order = toggleBtn("Stroke behind fill", "Paint the stroke first, so the fill sits on top of it (paint-order)", toggle_btn_fn_6)
+    ui.order = toggleBtn("Stroke behind fill", "Paint the stroke first, so the fill sits on top of it (paint-order)", lambda: setProp("paintOrder", "" if getAll("paintOrder", True) == "stroke" else "stroke", True))
     sx.appendChild(group("Paint order", ui.order))
     # markers
     mk = make("div", {"id": "grp-extras-markers"})
     mk.appendChild(make("span", {"class": "section-label"}, "Line Ends (Markers)"))
-    def select_fn_v_3(v):
-        return setProp("markerStart", "" if v == "none" else v)
-    ui.mStart = select(MARKERS, select_fn_v_3)
+    ui.mStart = select(MARKERS, lambda v: setProp("markerStart", "" if v == "none" else v))
     mk.appendChild(group("Start", ui.mStart))
-    def select_fn_v_4(v):
-        return setProp("markerEnd", "" if v == "none" else v)
-    ui.mEnd = select(MARKERS, select_fn_v_4)
+    ui.mEnd = select(MARKERS, lambda v: setProp("markerEnd", "" if v == "none" else v))
     mk.appendChild(group("End", ui.mEnd))
-    def range_fn_v_3(v):
-        return setProp("markerSize", "" if v == 3 else v)
-    ui.mSize = range(1, 8, 0.5, range_fn_v_3)
+    ui.mSize = range(1, 8, 0.5, lambda v: setProp("markerSize", "" if v == 3 else v))
     ui.mSizeLbl = make("label", None, "Marker size (3)")
     msg = make("div", {"class": "control-group"})
     msg.appendChild(ui.mSizeLbl)
@@ -511,27 +433,19 @@ def build():
     # Fill tab
     fx = make("div", {"id": "grp-extras-fill"})
     fx.appendChild(make("span", {"class": "section-label"}, "Fill Extras"))
-    def seg_fn_v_3(v):
-        return setProp("fillRule", "" if v == "nonzero" else v, True)
-    ui.rule = seg([["nonzero", "Nonzero"], ["evenodd", "Even-odd"]], seg_fn_v_3)
+    ui.rule = seg([["nonzero", "Nonzero"], ["evenodd", "Even-odd"]], lambda v: setProp("fillRule", "" if v == "nonzero" else v, True))
     fx.appendChild(group("Fill rule (overlapping paths)", ui.rule))
     # pattern fill controls
     pt = make("div", {"id": "grp-extras-pattern"})
-    def select_fn_v_5(v):
-        return setProp("patternKind", v, True)
-    ui.pKind = select(PATTERNS, select_fn_v_5)
+    ui.pKind = select(PATTERNS, lambda v: setProp("patternKind", v, True))
     pt.appendChild(group("Pattern", ui.pKind))
-    def range_fn_v_4(v):
-        return setProp("patternSize", v, True)
-    ui.pSize = range(4, 60, 1, range_fn_v_4)
+    ui.pSize = range(4, 60, 1, lambda v: setProp("patternSize", v, True))
     ui.pSizeLbl = make("label", None, "Pattern size (12px)")
     psg = make("div", {"class": "control-group"})
     psg.appendChild(ui.pSizeLbl)
     psg.appendChild(ui.pSize)
     pt.appendChild(psg)
-    def range_fn_v_5(v):
-        return setProp("patternAngle", v or "", True)
-    ui.pAngle = range(0, 180, 1, range_fn_v_5)
+    ui.pAngle = range(0, 180, 1, lambda v: setProp("patternAngle", v or "", True))
     ui.pAngleLbl = make("label", None, "Pattern angle (0°)")
     pag = make("div", {"class": "control-group"})
     pag.appendChild(ui.pAngleLbl)
@@ -550,9 +464,7 @@ def build():
     pt.appendChild(ui.fg2.group)
     ui.fgSteps = stepTrack("fg")
     pt.appendChild(ui.fgSteps.group)
-    def range_fn_v_6(v):
-        return setProp("patternFgAngle", v or "", True)
-    ui.fgAngle = range(0, 360, 1, range_fn_v_6)
+    ui.fgAngle = range(0, 360, 1, lambda v: setProp("patternFgAngle", v or "", True))
     ui.fgAngleLbl = make("label", None, "Lines gradient angle (0°)")
     ui.fgAngleGrp = make("div", {"class": "control-group"})
     ui.fgAngleGrp.appendChild(ui.fgAngleLbl)
@@ -566,9 +478,7 @@ def build():
     pt.appendChild(ui.bg2.group)
     ui.bgSteps = stepTrack("bg")
     pt.appendChild(ui.bgSteps.group)
-    def range_fn_v_7(v):
-        return setProp("patternBgAngle", v or "", True)
-    ui.bgAngle = range(0, 360, 1, range_fn_v_7)
+    ui.bgAngle = range(0, 360, 1, lambda v: setProp("patternBgAngle", v or "", True))
     ui.bgAngleLbl = make("label", None, "Background gradient angle (0°)")
     ui.bgAngleGrp = make("div", {"class": "control-group"})
     ui.bgAngleGrp.appendChild(ui.bgAngleLbl)
@@ -578,13 +488,13 @@ def build():
     ui.patternBox = pt
     # gradient size and repeat
     gd = make("div", {"id": "grp-extras-gradient"})
-    def range_fn_v_8(v):
+    def range_fn_v(v):
         list = picked()
         if not list.length:
             return
         pushHistory(False)
         def each_o_2(o):
-            def each_x_2(x):
+            def each_x_3(x):
                 if x.fillType == "linear":
                     if v >= 100:
                         del x.fillScale
@@ -595,18 +505,16 @@ def build():
                         del x.fillRadial
                     else:
                         x.fillRadial = {"cx": 0.5, "cy": 0.5, "rx": v / 200, "ry": v / 200}
-            return leaves(o).forEach(each_x_2)
+            return leaves(o).forEach(each_x_3)
         list.forEach(each_o_2)
         render()
-    ui.gSize = range(10, 100, 1, range_fn_v_8)
+    ui.gSize = range(10, 100, 1, range_fn_v)
     ui.gSizeLbl = make("label", None, "Gradient size (100%)")
     gsg = make("div", {"class": "control-group"})
     gsg.appendChild(ui.gSizeLbl)
     gsg.appendChild(ui.gSize)
     gd.appendChild(gsg)
-    def seg_fn_v_4(v):
-        return setProp("gradSpread", "" if v == "pad" else v, True)
-    ui.spread = seg([["pad", "Pad"], ["reflect", "Reflect"], ["repeat", "Repeat"]], seg_fn_v_4)
+    ui.spread = seg([["pad", "Pad"], ["reflect", "Reflect"], ["repeat", "Repeat"]], lambda v: setProp("gradSpread", "" if v == "pad" else v, True))
     gd.appendChild(group("Gradient repeat (shrink the size to see it)", ui.spread))
     fx.appendChild(gd)
     ui.gradBox = gd
@@ -616,20 +524,20 @@ def build():
     if row:
         b = make("button", {"type": "button", "id": "filltype-pattern", "class": "fill-seg-btn", "data-tooltip": "Pattern fill", "aria-label": "Pattern fill"})
         b.innerHTML = "<svg viewBox=\"0 0 16 16\" width=\"26\" height=\"26\"><defs><pattern id=\"ft-pat\" width=\"4\" height=\"4\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><rect width=\"2\" height=\"4\" fill=\"currentColor\"/></pattern></defs><rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"3\" fill=\"url(#ft-pat)\"/></svg>"
-        def on_click_2():
+        def on_click():
             list = picked()
             if not list.length:
                 return
             pushHistory(True)
             def each_o_3(o):
-                def each_x_3(x):
+                def each_x_5(x):
                     x.fillType = "pattern"
                     if not x.patternKind:
                         x.patternKind = "stripes"
-                return leaves(o).forEach(each_x_3)
+                return leaves(o).forEach(each_x_5)
             list.forEach(each_o_3)
             render()
-        b.addEventListener("click", on_click_2)
+        b.addEventListener("click", on_click)
         none = $("filltype-none")
         row.insertBefore(b, none or None)
         ui.patternBtn = b
@@ -648,28 +556,16 @@ def colorPicker(prefix, prop, label, hint):
     group.appendChild(row)
     while holder.firstChild:
         group.appendChild(holder.firstChild)
-    def on_click_3(e):
-        return toggleColorPopup(prefix + "-popup", e)
-    swatch.addEventListener("click", on_click_3)
-    def each_k(k):
-        def on_input_2():
-            return colorChanged(prefix, prop)
-        return group.querySelector("#insp-" + prefix + "-" + k).addEventListener("input", on_input_2)
-    ["h", "s", "v", "a"].forEach(each_k)
-    def on_change_5():
-        return setColorFromHex(prefix, prop)
-    group.querySelector("#" + prefix + "-hex").addEventListener("change", on_change_5)
-    def on_click_4(e):
-        return pickFromCanvas(prefix, prop, e)
-    group.querySelector("#" + prefix + "-pick").addEventListener("click", on_click_4)
+    swatch.addEventListener("click", lambda e: toggleColorPopup(prefix + "-popup", e))
+    ["h", "s", "v", "a"].forEach(lambda k: group.querySelector("#insp-" + prefix + "-" + k).addEventListener("input", lambda: colorChanged(prefix, prop)))
+    group.querySelector("#" + prefix + "-hex").addEventListener("change", lambda: setColorFromHex(prefix, prop))
+    group.querySelector("#" + prefix + "-pick").addEventListener("click", lambda e: pickFromCanvas(prefix, prop, e))
     return {"group": group, "row": row, "swatch": swatch}
 def colorChanged(prefix, prop):
     c = updateColorFromHSVA(prefix, prop)
     if c is null:
         return
-    def each_o_4(o):
-        return deep(o, prop, c)
-    picked().forEach(each_o_4)
+    picked().forEach(lambda o: deep(o, prop, c))
     render()
     pop = $(prefix + "-popup")
     if pop:
@@ -700,10 +596,10 @@ def stepTrack(slot):
     btns = make("div", {"style": "display:flex;gap:6px;flex-wrap:wrap;"})
     add = make("button", {"type": "button", "class": "action-btn pstep-add", "title": "Add a step in the widest gap"}, "+ Step")
     del_ = make("button", {"type": "button", "class": "action-btn pstep-del", "title": "Remove the selected step"}, "− Step")
-    def each_b_3(b):
+    def each_b(b):
         b.style.cssText = "flex:1;min-width:0;padding:4px 8px;"
         btns.appendChild(b)
-    [add, del_].forEach(each_b_3)
+    [add, del_].forEach(each_b)
     grp.appendChild(btns)
     pick = colorPicker("pfgs" if slot == "fg" else "pbgs", "patternFgStep" if slot == "fg" else "patternBgStep", "Selected step color", "Pick the selected step's color")
     grp.appendChild(pick.group)
@@ -721,28 +617,24 @@ def stepTrack(slot):
             return
         if history != False:
             pushHistory(False)
-        def each_o_5(o):
-            def each_x_4(x):
+        def each_o_4(o):
+            def each_x_7(x):
                 x[key] = x[key] if Array.isArray(x[key]) else []
                 fn(x[key])
                 if not x[key].length:
                     del x[key]
-            return leaves(o).forEach(each_x_4)
-        list.forEach(each_o_5)
+            return leaves(o).forEach(each_x_7)
+        list.forEach(each_o_4)
         render()
     def addAt(t):
         c = colorAt(t)
-        def change_fn_st(st):
-            return st.push({"o": t, "c": c})
-        change(change_fn_st)
+        change(lambda st: st.push({"o": t, "c": c}))
         f = leaves(first())[0] or {}
         ui.stepSel[slot] = (f[key] or []).length - 1
         render()
-    def on_click_5():
+    def on_click_2():
         f = leaves(first())[0] or {}
-        def map_m_3(m):
-            return m.o
-        pts = [0].concat(cleanSteps(f[key]).map(map_m_3), [1])
+        pts = [0].concat(cleanSteps(f[key]).map(lambda m: m.o), [1])
         best = 0.5
         gap = -1
         cfor let i = 1; i < pts.length; i += 1:
@@ -750,25 +642,23 @@ def stepTrack(slot):
                 gap = pts[i] - pts[i - 1]
                 best = (pts[i] + pts[i - 1]) / 2
         addAt(Math.round(best * 1000) / 1000)
-    add.addEventListener("click", on_click_5)
-    def on_click_6():
+    add.addEventListener("click", on_click_2)
+    def on_click_3():
         i = ui.stepSel[slot]
         if i < 0:
             if typeof(showToast) == "function":
                 showToast("Pick a step on the bar first!")
             return
-        def change_fn_st_2(st):
-            return st.splice(i, 1)
-        change(change_fn_st_2)
+        change(lambda st: st.splice(i, 1))
         ui.stepSel[slot] = -1
         render()
-    del_.addEventListener("click", on_click_6)
-    def on_click_7(e):
+    del_.addEventListener("click", on_click_3)
+    def on_click_4(e):
         if e.target != track:
             return
         r = track.getBoundingClientRect()
         addAt(Math.round(Math.min(0.99, Math.max(0.01, (e.clientX - r.left) / r.width)) * 1000) / 1000)
-    track.addEventListener("click", on_click_7)
+    track.addEventListener("click", on_click_4)
     def on_pointerdown(e):
         m = e.target.closest and e.target.closest(".pstep-marker")
         if not m:
@@ -780,10 +670,10 @@ def stepTrack(slot):
         r = track.getBoundingClientRect()
         def move(ev):
             o = Math.round(Math.min(0.99, Math.max(0.01, (ev.clientX - r.left) / r.width)) * 1000) / 1000
-            def change_fn_st_3(st):
+            def change_fn_st(st):
                 if st[i]:
                     st[i].o = o
-            change(change_fn_st_3, False)
+            change(change_fn_st, False)
         def up():
             window.removeEventListener("pointermove", move)
             window.removeEventListener("pointerup", up)
@@ -804,15 +694,11 @@ def paintSteps(t, f):
     e = [f.fill or "#a305ffff", f.patternFg2 or "#38bdf8ff"] if t.slot == "fg" else [f.patternBg or f.fill2 or "#ffffff00", f.patternBg2 or "#bae6fdff"]
     all = [{"o": 0, "c": e[0]}].concat(cleanSteps(list), [{"o": 1, "c": e[1]}])
     # (a checkerboard under the bar shows see-through colors)
-    def map_m_4(m):
-        return m.c + " " + Math.round(m.o * 1000) / 10 + "%"
-    t.track.style.background = "linear-gradient(to right, " + all.map(map_m_4).join(", ") + "), repeating-conic-gradient(#cbd5e1 0 25%, #ffffff 0 50%) 0 0 / 10px 10px"
+    t.track.style.background = "linear-gradient(to right, " + all.map(lambda m: m.c + " " + Math.round(m.o * 1000) / 10 + "%").join(", ") + "), repeating-conic-gradient(#cbd5e1 0 25%, #ffffff 0 50%) 0 0 / 10px 10px"
     sel = ui.stepSel[t.slot]
     if sel >= list.length:
         sel = ui.stepSel[t.slot] = -1
-    def map_m_5(m, i):
-        return "<button type=\"button\" class=\"pstep-marker\" data-i=\"" + i + "\" title=\"Step " + (i + 1) + " (" + Math.round(m.o * 100) + "%)\" aria-label=\"Gradient step " + (i + 1) + "\" style=\"position:absolute;top:50%;left:" + m.o * 100 + "%;width:14px;height:26px;margin:-13px 0 0 -7px;padding:0;border-radius:6px;cursor:ew-resize;background:" + m.c + ";border:2px solid " + ("#0ea5e9" if i == sel else "#ffffff") + ";box-shadow:0 0 0 1px rgba(0,0,0,.55)" + (",0 0 0 4px rgba(14,165,233,.35)" if i == sel else "") + ";\"></button>"
-    t.track.innerHTML = list.map(map_m_5).join("")
+    t.track.innerHTML = list.map(lambda m, i: "<button type=\"button\" class=\"pstep-marker\" data-i=\"" + i + "\" title=\"Step " + (i + 1) + " (" + Math.round(m.o * 100) + "%)\" aria-label=\"Gradient step " + (i + 1) + "\" style=\"position:absolute;top:50%;left:" + m.o * 100 + "%;width:14px;height:26px;margin:-13px 0 0 -7px;padding:0;border-radius:6px;cursor:ew-resize;background:" + m.c + ";border:2px solid " + ("#0ea5e9" if i == sel else "#ffffff") + ";box-shadow:0 0 0 1px rgba(0,0,0,.55)" + (",0 0 0 4px rgba(14,165,233,.35)" if i == sel else "") + ";\"></button>").join("")
     show(t.picker.group, sel >= 0)
     t.del.disabled = sel < 0
     if sel >= 0:
@@ -822,20 +708,20 @@ def gradToggle(slot):
     key2 = "patternFg2" if slot == "fg" else "patternBg2"
     dflt = "#38bdf8ff" if slot == "fg" else "#bae6fdff"
     b = make("button", {"type": "button", "class": "pgrad-btn", "data-slot": slot})
-    def on_click_8(e):
+    def on_click_5(e):
         e.stopPropagation()
         e.preventDefault()
         f = leaves(first())[0] or {}
         next = GRAD_NEXT[f[key] or ""]
         if next:
-            def each_o_6(o):
-                def each_x_5(x):
+            def each_o_5(o):
+                def each_x_9(x):
                     if not x[key2]:
                         x[key2] = dflt
-                return leaves(o).forEach(each_x_5)
-            picked().forEach(each_o_6)
+                return leaves(o).forEach(each_x_9)
+            picked().forEach(each_o_5)
         setProp(key, next, True)
-    b.addEventListener("click", on_click_8)
+    b.addEventListener("click", on_click_5)
     paintToggle(b, "")
     return b
 def paintToggle(b, mode):
@@ -853,14 +739,14 @@ def deep(o, prop, value):
         slot = "fg" if prop == "patternFgStep" else "bg"
         key = STEP_KEY[slot]
         i = ui.stepSel[slot] if ui.stepSel else -1
-        def each_x_6(x):
+        def each_x_10(x):
             if Array.isArray(x[key]) and x[key][i]:
                 x[key][i].c = value
-        leaves(o).forEach(each_x_6)
+        leaves(o).forEach(each_x_10)
         return
-    def each_x_7(x):
+    def each_x_11(x):
         x[prop] = value
-    leaves(o).forEach(each_x_7)
+    leaves(o).forEach(each_x_11)
 # bring the controls in line with what is selected
 def sync():
     if not ui.built:
@@ -871,18 +757,10 @@ def sync():
     def show(node, on):
         if node:
             node.style.display = "" if on else "none"
-    def flat_map_x(x):
-        return leaves(x)
-    all = list.flatMap(flat_map_x)
-    def all_x(x):
-        return x.type == "text"
-    hasText = all.length and all.every(all_x)
-    def all_x_2(x):
-        return x.type == "line" or x.type == "path"
-    hasOpen = all.length and all.every(all_x_2)
-    def all_x_3(x):
-        return x.type == "image"
-    hasImage = all.length and all.every(all_x_3)
+    all = list.flatMap(lambda x: leaves(x))
+    hasText = all.length and all.every(lambda x: x.type == "text")
+    hasOpen = all.length and all.every(lambda x: x.type == "line" or x.type == "path")
+    hasImage = all.length and all.every(lambda x: x.type == "image")
     show($("lbl-extras"), has)
     show($("grp-blend"), has)
     show($("grp-flip"), has)
@@ -977,17 +855,13 @@ def sync():
         ["color", "linear", "radial", "none"].forEach(each_t)
 # ---------- Group, Ungroup, Images ----------
 def groupSelected():
-    def compare_a(a, b):
-        return a - b
-    idx = [*selectedIndices].sort(compare_a)
+    idx = list(selectedIndices).sort(lambda a, b: a - b)
     if idx.length < 2:
         if typeof(playUISound) == "function":
             playUISound("delete")
         closeOpsPopup()
         return
-    def map_i_2(i):
-        return JSON.parse(JSON.stringify(objects[i]))
-    copies = idx.map(map_i_2)
+    copies = idx.map(lambda i: JSON.parse(JSON.stringify(objects[i])))
     replaceSelectedWith({"type": "boolean", "op": "group", "children": copies, "opacity": 1, "rotation": 0, "blur": 0})
     playUISound("snap")
     closeOpsPopup()
@@ -1015,9 +889,7 @@ def addImageFile(file):
             playUISound("snap")
             render()
         img.onload = onload_3
-        def onerror_2():
-            return alert("That picture could not be opened!")
-        img.onerror = onerror_2
+        img.onerror = lambda: alert("That picture could not be opened!")
         img.src = href
     reader.onload = onload_2
     reader.readAsDataURL(file)
@@ -1025,36 +897,26 @@ def wireActions():
     # Operations: Group / Ungroup
     pop = $("ops-popup")
     if pop and not $("ops-group"):
-        def find_t(t):
-            return regex(r"PATH", "i").test(t.textContent)
-        anchor = Array.from(pop.querySelectorAll(".ops-title")).find(find_t)
+        anchor = Array.from(pop.querySelectorAll(".ops-title")).find(lambda t: regex(r"PATH", "i").test(t.textContent))
         title = make("div", {"class": "ops-title"}, "GROUP")
         g = make("button", {"type": "button", "id": "ops-group", "class": "action-btn ops-item", "data-tooltip": "Keep the selected shapes together as one group"}, "Group")
         g.innerHTML = "Group <span class=\"ops-kbd\">⌘G</span>"
         g.addEventListener("click", groupSelected)
         u = make("button", {"type": "button", "class": "action-btn ops-item", "data-tooltip": "Split a group back into its shapes"})
         u.innerHTML = "Ungroup <span class=\"ops-kbd\">⇧⌘G</span>"
-        def on_click_9():
-            return releaseOp()
-        u.addEventListener("click", on_click_9)
-        def each_n(n):
-            return pop.insertBefore(n, anchor or None)
-        [title, g, u].forEach(each_n)
+        u.addEventListener("click", lambda: releaseOp())
+        [title, g, u].forEach(lambda n: pop.insertBefore(n, anchor or None))
     # File options: Add Image
-    def find_b(b):
-        return regex(r"Import SVG", "").test(b.textContent)
-    svgBtn = Array.from(document.querySelectorAll("button.action-btn")).find(find_b)
+    svgBtn = Array.from(document.querySelectorAll("button.action-btn")).find(lambda b: regex(r"Import SVG", "").test(b.textContent))
     if svgBtn and not $("btn-add-image"):
         b = make("button", {"type": "button", "id": "btn-add-image", "class": "action-btn", "title": "Place a picture on the canvas (it is saved inside the drawing and exported as an SVG <image>)"}, "🖼️ Add Image")
         inp = make("input", {"type": "file", "accept": "image/*", "style": "display:none", "id": "file-image"})
-        def on_change_6():
+        def on_change():
             if inp.files and inp.files[0]:
                 addImageFile(inp.files[0])
             inp.value = ""
-        inp.addEventListener("change", on_change_6)
-        def on_click_10():
-            return inp.click()
-        b.addEventListener("click", on_click_10)
+        inp.addEventListener("change", on_change)
+        b.addEventListener("click", lambda: inp.click())
         svgBtn.parentNode.insertBefore(b, svgBtn.nextSibling)
         svgBtn.parentNode.insertBefore(inp, b.nextSibling)
     # ⌘G groups (⇧⌘G already releases)

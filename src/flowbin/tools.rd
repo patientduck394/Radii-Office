@@ -1,7 +1,6 @@
-# radix: js
 # Flowbin tools (Unlicense / CC0): every action the AI can take, described for Claude's tool calling AND runnable by workflows.
 # run(name, input) always returns a plain object; { error } when something is wrong, so the AI can read the problem and try again.
-def fn_root_xptp(root):
+def fn_root_w0td(root):
     use strict
     FB = root.Flowbin
     def clip(s, n):
@@ -10,9 +9,7 @@ def fn_root_xptp(root):
     def pageInfo(p):
         return {"id": p.id, "title": p.title, "type": p.type, "icon": p.icon or undefined, "parent": p.parent or undefined, "rows": p.rows.length if p.type == "database" else undefined, "updated": Date(p.updated).toISOString()}
     def tree(parent, depth):
-        def map_p(p):
-            return Object.assign(pageInfo(p), {"children": tree(p.id, depth - 1)} if depth > 1 else {})
-        return FB.children(parent).map(map_p)
+        return FB.children(parent).map(lambda p: Object.assign(pageInfo(p), {"children": tree(p.id, depth - 1)} if depth > 1 else {}))
     def need(v, what):
         if v == None or v == "":
             raise Error("Missing " + what)
@@ -28,38 +25,16 @@ def fn_root_xptp(root):
             raise Error("No page found for \"" + ref + "\". Use list_pages or search to find its id.")
         return p
     def rowsOut(db, rows, limit):
-        def map_p_2(p):
-            return p.name
-        def map_r(r):
-            return FB.rowToObject(db, r)
-        return {"database": db.title, "id": db.id, "total": rows.length, "properties": db.props.map(map_p_2), "rows": rows.slice(0, limit or 50).map(map_r)}
-    def keep_t(t):
-        return t != "title"
-    PROP = {"type": "object", "properties": {"name": {"type": "string"}, "type": {"type": "string", "enum": FB.PROP_TYPES.filter(keep_t)}, "options": {"type": "array", "items": {"type": "string"}, "description": "For select, multi and status properties"}, "expr": {"type": "string", "description": "For formula properties: for example {Value} * 2 or if({Stage} == \"Done\", \"Shipped\", \"Open\")"}, "relation_db": {"type": "string", "description": "For relation properties: the database (title or id) the rows link to"}, "rollup": {"type": "object", "description": "For rollup properties: { relation: name of a relation column, target: column of the linked database, fn: count|sum|avg|min|max|list|percent }"}}, "required": ["name", "type"]}
+        return {"database": db.title, "id": db.id, "total": rows.length, "properties": db.props.map(lambda p: p.name), "rows": rows.slice(0, limit or 50).map(lambda r: FB.rowToObject(db, r))}
+    PROP = {"type": "object", "properties": {"name": {"type": "string"}, "type": {"type": "string", "enum": FB.PROP_TYPES.filter(lambda t: t != "title")}, "options": {"type": "array", "items": {"type": "string"}, "description": "For select, multi and status properties"}, "expr": {"type": "string", "description": "For formula properties: for example {Value} * 2 or if({Stage} == \"Done\", \"Shipped\", \"Open\")"}, "relation_db": {"type": "string", "description": "For relation properties: the database (title or id) the rows link to"}, "rollup": {"type": "object", "description": "For rollup properties: { relation: name of a relation column, target: column of the linked database, fn: count|sum|avg|min|max|list|percent }"}}, "required": ["name", "type"]}
     FILTER = {"type": "object", "properties": {"prop": {"type": "string", "description": "Property name"}, "op": {"type": "string", "enum": ["contains", "not_contains", "is", "is_not", "gt", "lt", "gte", "lte", "before", "after", "on", "empty", "not_empty", "checked", "unchecked"]}, "value": {"description": "Value to compare (dates can be 2026-12-25, today, tomorrow, +3d)"}}, "required": ["prop", "op"]}
     SORT = {"type": "object", "properties": {"prop": {"type": "string"}, "dir": {"type": "string", "enum": ["asc", "desc"]}}, "required": ["prop"]}
     DEFS = [{"name": "get_overview", "description": "Start here when you do not know the workspace. Returns today's date, the page tree (two levels), every database with its properties, the files, the workflows and the open tasks.", "input_schema": {"type": "object", "properties": {}}}, {"name": "search", "description": "Search page titles and text, database rows and files. Returns the best matches with ids.", "input_schema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["query"]}}, {"name": "list_pages", "description": "List the pages under a parent (or the top level). Set depth to 2 or 3 to see nested pages.", "input_schema": {"type": "object", "properties": {"parent": {"type": "string", "description": "Page id or title; leave out for the top level"}, "depth": {"type": "integer"}}}}, {"name": "read_page", "description": "Read a page (its Keydown text and child pages) or a database (properties, views and rows). Pass an id or a title.", "input_schema": {"type": "object", "properties": {"page": {"type": "string"}, "max_chars": {"type": "integer", "description": "Default 12000"}}, "required": ["page"]}}, {"name": "create_page", "description": "Create a page. The body is Keydown text (headings with #, **bold**, - lists, - [ ] checklists, ::callout blocks, | tables |, [[Page title]] links to other pages). Returns the new id.", "input_schema": {"type": "object", "properties": {"title": {"type": "string"}, "body": {"type": "string"}, "parent": {"type": "string", "description": "Parent page id or title"}, "icon": {"type": "string", "description": "A Vadivam icon name like file, star, rocket, calendar-days, target"}}, "required": ["title"]}}, {"name": "update_page", "description": "Change a page's title, icon or whole body (the body is REPLACED; to add to the end use append_to_page, to edit one passage use replace_in_page).", "input_schema": {"type": "object", "properties": {"page": {"type": "string"}, "title": {"type": "string"}, "body": {"type": "string"}, "icon": {"type": "string"}, "favorite": {"type": "boolean"}, "tags": {"type": "array", "items": {"type": "string"}, "description": "Lowercase tags for the page"}}, "required": ["page"]}}, {"name": "append_to_page", "description": "Add Keydown text to the end of a page (or to the start with position \"start\").", "input_schema": {"type": "object", "properties": {"page": {"type": "string"}, "text": {"type": "string"}, "position": {"type": "string", "enum": ["end", "start"]}}, "required": ["page", "text"]}}, {"name": "replace_in_page", "description": "Replace an exact passage of text in a page body with new text. Fails (and says so) when the passage is not found exactly once, unless all is true.", "input_schema": {"type": "object", "properties": {"page": {"type": "string"}, "find": {"type": "string"}, "replace": {"type": "string"}, "all": {"type": "boolean"}}, "required": ["page", "find", "replace"]}}, {"name": "move_page", "description": "Move a page (or database) under another page, or to the top level when parent is empty.", "input_schema": {"type": "object", "properties": {"page": {"type": "string"}, "parent": {"type": "string"}}, "required": ["page"]}}, {"name": "delete_page", "description": "Move a page (and its child pages) to the Trash. It can be restored from the Trash.", "input_schema": {"type": "object", "properties": {"page": {"type": "string"}}, "required": ["page"]}}, {"name": "create_database", "description": "Create a database (a table that can also show as a board, list or calendar). The first column \"Name\" always exists. Optionally add rows right away as objects keyed by property name.", "input_schema": {"type": "object", "properties": {"title": {"type": "string"}, "parent": {"type": "string"}, "icon": {"type": "string"}, "properties": {"type": "array", "items": PROP}, "rows": {"type": "array", "items": {"type": "object"}}}, "required": ["title"]}}, {"name": "add_property", "description": "Add a column to a database. A formula column computes a value from the other columns (give expr).", "input_schema": {"type": "object", "properties": {"database": {"type": "string"}, "name": {"type": "string"}, "type": PROP.properties.type, "options": PROP.properties.options, "expr": PROP.properties.expr, "relation_db": PROP.properties.relation_db, "rollup": PROP.properties.rollup}, "required": ["database", "name", "type"]}}, {"name": "add_rows", "description": "Add rows to a database. Each row is an object keyed by property name (\"Name\" is the title). Select values that do not exist yet are created. A row can have \"_body\" (Keydown text for its own page).", "input_schema": {"type": "object", "properties": {"database": {"type": "string"}, "rows": {"type": "array", "items": {"type": "object"}}}, "required": ["database", "rows"]}}, {"name": "query_database", "description": "Read rows of a database with optional filters and sorting.", "input_schema": {"type": "object", "properties": {"database": {"type": "string"}, "filters": {"type": "array", "items": FILTER}, "sorts": {"type": "array", "items": SORT}, "search": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["database"]}}, {"name": "update_rows", "description": "Change rows. Give row ids (from query_database) OR filters to pick the rows; \"set\" is an object keyed by property name.", "input_schema": {"type": "object", "properties": {"database": {"type": "string"}, "rows": {"type": "array", "items": {"type": "string"}}, "filters": {"type": "array", "items": FILTER}, "set": {"type": "object"}}, "required": ["database", "set"]}}, {"name": "delete_rows", "description": "Delete rows from a database by row id.", "input_schema": {"type": "object", "properties": {"database": {"type": "string"}, "rows": {"type": "array", "items": {"type": "string"}}}, "required": ["database", "rows"]}}, {"name": "create_task", "description": "Add a task to the built-in Tasks database (due can be 2026-12-25, today, tomorrow, +3d, friday).", "input_schema": {"type": "object", "properties": {"title": {"type": "string"}, "due": {"type": "string"}, "priority": {"type": "string", "enum": ["Low", "Medium", "High"]}, "project": {"type": "string"}, "notes": {"type": "string"}}, "required": ["title"]}}, {"name": "list_tasks", "description": "List tasks from the Tasks database. status: open (default), done or all; due: overdue, today, week or all.", "input_schema": {"type": "object", "properties": {"status": {"type": "string", "enum": ["open", "done", "all"]}, "due": {"type": "string", "enum": ["overdue", "today", "week", "all"]}}}}, {"name": "complete_task", "description": "Mark a task done by its row id or by (part of) its title.", "input_schema": {"type": "object", "properties": {"task": {"type": "string"}}, "required": ["task"]}}, {"name": "write_file", "description": "Create or overwrite a file in the workspace Files area (the person can download it or save it to their computer). Use the right extension: .kd (Keydown), .md, .txt, .csv, .json, .html, .css, .js, .svg. Folders are written like notes/ideas.md. append:true adds to the end instead.", "input_schema": {"type": "object", "properties": {"name": {"type": "string"}, "content": {"type": "string"}, "append": {"type": "boolean"}}, "required": ["name", "content"]}}, {"name": "read_file", "description": "Read a file from the Files area by name or id.", "input_schema": {"type": "object", "properties": {"name": {"type": "string"}, "max_chars": {"type": "integer"}}, "required": ["name"]}}, {"name": "list_files", "description": "List the files in the Files area.", "input_schema": {"type": "object", "properties": {}}}, {"name": "delete_file", "description": "Delete a file from the Files area.", "input_schema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}}, {"name": "import_file_as_page", "description": "Turn a .kd/.md/.txt file into a page, or a .csv file into a database.", "input_schema": {"type": "object", "properties": {"name": {"type": "string"}, "parent": {"type": "string"}}, "required": ["name"]}}, {"name": "export_page_to_file", "description": "Save a page as a .kd file, or a database as a .csv file, in the Files area.", "input_schema": {"type": "object", "properties": {"page": {"type": "string"}, "name": {"type": "string"}}, "required": ["page"]}}, {"name": "add_comment", "description": "Add a comment to a page for the team. Mention people or agents with @username.", "input_schema": {"type": "object", "properties": {"page": {"type": "string"}, "text": {"type": "string"}}, "required": ["page", "text"]}}, {"name": "list_comments", "description": "List the comments on a page.", "input_schema": {"type": "object", "properties": {"page": {"type": "string"}}, "required": ["page"]}}, {"name": "list_workflows", "description": "List the workflows (automations) with their triggers, steps and last run.", "input_schema": {"type": "object", "properties": {}}}, {"name": "create_workflow", "description": "Create (or, with an id, replace) a workflow. trigger.type: manual | schedule (needs every: hour/day/weekday/week/month and time \"09:00\", and for week a day like \"monday\") | row_added | row_changed (need db) | page_created. Steps run in order and can use {{date}} {{time}} {{weekday}} {{prev}} {{trigger.title}} {{trigger.<Property>}}. Step types: create_page{title,body,parent,icon} add_row{db,cells} update_rows{db,filters,set} create_task{title,due,priority,project} append_to_page{page,text} write_file{name,content,append} notify{text} http{url,method,headers,body} (an https request, the answer becomes {{prev}}) condition{left,op,right} (op: contains, equals, not_equals, empty, not_empty, gt, lt; when false the workflow stops) wait{seconds up to 20}.", "input_schema": {"type": "object", "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "description": {"type": "string"}, "enabled": {"type": "boolean"}, "trigger": {"type": "object"}, "steps": {"type": "array", "items": {"type": "object"}}}, "required": ["name", "trigger", "steps"]}}, {"name": "run_workflow", "description": "Run a workflow now (by id or name).", "input_schema": {"type": "object", "properties": {"workflow": {"type": "string"}}, "required": ["workflow"]}}, {"name": "delete_workflow", "description": "Delete a workflow.", "input_schema": {"type": "object", "properties": {"workflow": {"type": "string"}}, "required": ["workflow"]}}]
     DESTRUCTIVE = Set(["delete_page", "delete_rows", "delete_file", "delete_workflow"])
     def get_overview_2():
-        def keep_p(p):
-            return p.type == "database" and not p.trashed
-        dbs = Object.values(FB.pages()).filter(keep_p)
-        def keep_r(r):
-            def find_p(p):
-                return p.name == "Status"
-            return r.cells[FB.ensureTasks().props.find(find_p).id] != "Done"
-        open = FB.ensureTasks().rows.filter(keep_r)
-        def map_d(d):
-            def map_p_3(p):
-                def map_o(o):
-                    return o.name
-                return p.name + " (" + p.type + (": " + p.options.map(map_o).join("/") if p.options else "") + ")"
-            return {"id": d.id, "title": d.title, "rows": d.rows.length, "properties": d.props.map(map_p_3)}
-        def map_f(f):
-            return f.name
-        def map_w(w):
-            return {"id": w.id, "name": w.name, "enabled": w.enabled != False, "trigger": w.trigger.type}
-        return {"today": FB.today(), "weekday": Date().toLocaleDateString("en-US", {"weekday": "long"}), "pages": tree(None, 2), "databases": dbs.map(map_d), "files": FB.listFiles().map(map_f), "workflows": FB.workflows().map(map_w), "open_tasks": open.length}
+        dbs = Object.values(FB.pages()).filter(lambda p: p.type == "database" and not p.trashed)
+        open = FB.ensureTasks().rows.filter(lambda r: r.cells[FB.ensureTasks().props.find(lambda p: p.name == "Status").id] != "Done")
+        return {"today": FB.today(), "weekday": Date().toLocaleDateString("en-US", {"weekday": "long"}), "pages": tree(None, 2), "databases": dbs.map(lambda d: {"id": d.id, "title": d.title, "rows": d.rows.length, "properties": d.props.map(lambda p: p.name + " (" + p.type + (": " + p.options.map(lambda o: o.name).join("/") if p.options else "") + ")")}), "files": FB.listFiles().map(lambda f: f.name), "workflows": FB.workflows().map(lambda w: {"id": w.id, "name": w.name, "enabled": w.enabled != False, "trigger": w.trigger.type}), "open_tasks": open.length}
     def search_2(i):
         return {"results": FB.search(need(i.query, "query"), i.limit or 15)}
     def list_pages_2(i):
@@ -69,18 +44,8 @@ def fn_root_xptp(root):
         p = pageFor(i.page)
         max = i.max_chars or 12000
         if p.type == "database":
-            def map_x(x):
-                def map_o_2(o):
-                    return o.name
-                return {"name": x.name, "type": x.type, "options": x.options.map(map_o_2) if x.options else undefined}
-            def map_v(v):
-                return v.name + " (" + v.type + ")"
-            def map_r_2(r):
-                return FB.rowToObject(p, r)
-            return {"id": p.id, "title": p.title, "type": "database", "properties": p.props.map(map_x), "views": p.views.map(map_v), "body": clip(p.body, 2000), "row_count": p.rows.length, "rows": p.rows.slice(0, 60).map(map_r_2)}
-        def map_b(b):
-            return b.title
-        return {"id": p.id, "title": p.title, "type": "page", "icon": p.icon or undefined, "parent": FB.get(p.parent).title if p.parent else undefined, "body": clip(p.body, max), "children": FB.children(p.id).map(pageInfo), "backlinks": FB.backlinks(p.id).map(map_b)}
+            return {"id": p.id, "title": p.title, "type": "database", "properties": p.props.map(lambda x: {"name": x.name, "type": x.type, "options": x.options.map(lambda o: o.name) if x.options else undefined}), "views": p.views.map(lambda v: v.name + " (" + v.type + ")"), "body": clip(p.body, 2000), "row_count": p.rows.length, "rows": p.rows.slice(0, 60).map(lambda r: FB.rowToObject(p, r))}
+        return {"id": p.id, "title": p.title, "type": "page", "icon": p.icon or undefined, "parent": FB.get(p.parent).title if p.parent else undefined, "body": clip(p.body, max), "children": FB.children(p.id).map(pageInfo), "backlinks": FB.backlinks(p.id).map(lambda b: b.title)}
     def create_page_2(i):
         par = pageFor(i.parent) if i.parent else None
         p = FB.createPage({"title": need(i.title, "title"), "body": i.body, "parent": par and par.id, "icon": i.icon, "by": "ai"})
@@ -122,11 +87,7 @@ def fn_root_xptp(root):
     def create_database_2(i):
         par = pageFor(i.parent) if i.parent else None
         d = FB.createDatabase({"title": need(i.title, "title"), "parent": par and par.id, "icon": i.icon, "properties": i.properties, "rows": i.rows, "by": "ai"})
-        def map_p_4(p):
-            return p.name
-        def map_v_2(v):
-            return v.name
-        return {"id": d.id, "title": d.title, "properties": d.props.map(map_p_4), "rows": d.rows.length, "views": d.views.map(map_v_2)}
+        return {"id": d.id, "title": d.title, "properties": d.props.map(lambda p: p.name), "rows": d.rows.length, "views": d.views.map(lambda v: v.name)}
     def add_property_2(i):
         d = dbFor(i.database)
         spec = {"name": i.name, "type": i.type, "options": i.options, "expr": i.expr}
@@ -147,9 +108,7 @@ def fn_root_xptp(root):
     def add_rows_2(i):
         d = dbFor(i.database)
         rows = FB.addRows(d.id, need(i.rows, "rows"))
-        def map_r_3(r):
-            return r.id
-        return {"database": d.title, "added": rows.length, "ids": rows.map(map_r_3)}
+        return {"database": d.title, "added": rows.length, "ids": rows.map(lambda r: r.id)}
     def query_database_2(i):
         d = dbFor(i.database)
         return rowsOut(d, FB.query(d.id, {"filters": i.filters, "sorts": i.sorts, "search": i.search}), i.limit or 50)
@@ -157,16 +116,12 @@ def fn_root_xptp(root):
         d = dbFor(i.database)
         let rows
         if i.rows and i.rows.length:
-            def keep_r_2(r):
-                return i.rows.includes(r.id)
-            rows = d.rows.filter(keep_r_2)
+            rows = d.rows.filter(lambda r: i.rows.includes(r.id))
         elif i.filters and i.filters.length:
             rows = FB.query(d.id, {"filters": i.filters})
         else:
             raise Error("Give row ids or filters to choose the rows")
-        def each_r(r):
-            return FB.updateRow(d.id, r.id, i.set, True)
-        rows.forEach(each_r)
+        rows.forEach(lambda r: FB.updateRow(d.id, r.id, i.set, True))
         FB.changed("db-rows", d.id)
         return {"database": d.title, "updated": rows.length}
     def delete_rows_2(i):
@@ -182,9 +137,7 @@ def fn_root_xptp(root):
         if i.project:
             cells.Project = i.project
         r = FB.addRows(d.id, [Object.assign(cells, {"_body": i.notes} if i.notes else {})])[0]
-        def find_p_2(p):
-            return p.name == "Due"
-        return {"task": i.title, "id": r.id, "due": r.cells[d.props.find(find_p_2).id] or undefined}
+        return {"task": i.title, "id": r.id, "due": r.cells[d.props.find(lambda p: p.name == "Due").id] or undefined}
     def list_tasks_2(i):
         d = FB.ensureTasks()
         st = i.status or "open"
@@ -206,13 +159,7 @@ def fn_root_xptp(root):
     def complete_task_2(i):
         d = FB.ensureTasks()
         q = String(need(i.task, "task")).toLowerCase()
-        def find_x(x):
-            return x.id == i.task
-        def find_x_2(x):
-            return String(x.cells.title).toLowerCase() == q
-        def find_x_3(x):
-            return String(x.cells.title).toLowerCase().includes(q)
-        r = d.rows.find(find_x) or d.rows.find(find_x_2) or d.rows.find(find_x_3)
+        r = d.rows.find(lambda x: x.id == i.task) or d.rows.find(lambda x: String(x.cells.title).toLowerCase() == q) or d.rows.find(lambda x: String(x.cells.title).toLowerCase().includes(q))
         if not r:
             raise Error("No task matches \"" + i.task + "\"")
         FB.updateRow(d.id, r.id, {"Status": "Done"})
@@ -226,9 +173,7 @@ def fn_root_xptp(root):
             raise Error("No file named " + i.name)
         return {"name": f.name, "content": clip(f.content, i.max_chars or 12000)}
     def list_files_2():
-        def map_f_2(f):
-            return {"name": f.name, "size": f.content.length, "updated": Date(f.updated).toISOString()}
-        return {"files": FB.listFiles().map(map_f_2)}
+        return {"files": FB.listFiles().map(lambda f: {"name": f.name, "size": f.content.length, "updated": Date(f.updated).toISOString()})}
     def delete_file_2(i):
         return {"deleted": FB.deleteFile(need(i.name, "name"))}
     def import_file_as_page_2(i):
@@ -254,15 +199,9 @@ def fn_root_xptp(root):
         return {"id": c.id, "page": p.title, "mentions": c.mentions}
     def list_comments_2(i):
         p = pageFor(i.page)
-        def map_c(c):
-            return {"id": c.id, "by": c.by.n, "text": c.text, "resolved": c.resolved, "at": Date(c.at).toISOString()}
-        return {"page": p.title, "comments": FB.commentsOf(p.id).map(map_c)}
+        return {"page": p.title, "comments": FB.commentsOf(p.id).map(lambda c: {"id": c.id, "by": c.by.n, "text": c.text, "resolved": c.resolved, "at": Date(c.at).toISOString()})}
     def list_workflows_2():
-        def map_w_2(w):
-            def map_s(s):
-                return s.type
-            return {"id": w.id, "name": w.name, "description": w.description, "enabled": w.enabled != False, "trigger": w.trigger, "steps": w.steps.map(map_s), "last_run": Date(w.runs[0].at).toISOString() + (" ok" if w.runs[0].ok else " failed") if w.runs and w.runs[0] else "never"}
-        return {"workflows": FB.workflows().map(map_w_2)}
+        return {"workflows": FB.workflows().map(lambda w: {"id": w.id, "name": w.name, "description": w.description, "enabled": w.enabled != False, "trigger": w.trigger, "steps": w.steps.map(lambda s: s.type), "last_run": Date(w.runs[0].at).toISOString() + (" ok" if w.runs[0].ok else " failed") if w.runs and w.runs[0] else "never"})}
     def create_workflow_2(i):
         old = i.id and FB.ws().workflows[i.id]
         w = FB.saveWorkflow(Object.assign(old or {}, {"id": old.id if old else undefined, "name": need(i.name, "name"), "description": i.description or "", "enabled": i.enabled != False, "trigger": FB.workflowsApi.cleanTrigger(i.trigger), "steps": FB.workflowsApi.cleanSteps(i.steps), "by": "ai"}))
@@ -296,4 +235,4 @@ def fn_root_xptp(root):
         except Exception as e:
             return {"error": e.message or String(e)}
     FB.tools = {"defs": DEFS, "run": run, "describe": describe, "DESTRUCTIVE": DESTRUCTIVE, "clip": clip}
-fn_root_xptp(window if typeof(window) != "undefined" else globalThis)
+fn_root_w0td(window if typeof(window) != "undefined" else globalThis)

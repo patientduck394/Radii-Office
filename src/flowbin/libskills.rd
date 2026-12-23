@@ -1,10 +1,9 @@
-# radix: js
 # LibSkills: three small, honest engines for Lib (Unlicense / CC0). No neural network and no guessing:
 # (1) a Keydown style maker that turns "a glossy red pill" into a real @style definition,
 # (2) a code helper that writes from a shelf of patterns it knows well (JavaScript, Python, HTML),
 # (3) a chat brain with memory (name, notes), jokes, riddles, dice, choices and a few opinions.
 # Everything returns plain data, so Lib's chat window draws it.
-def fn_root_3f81(root):
+def fn_root_hnud(root):
     use strict
     def fn_2():
         try:
@@ -41,31 +40,23 @@ def fn_root_3f81(root):
     def hex2(h):
         h = h.replace("#", "")
         if h.length == 3:
-            def replace_c(c):
-                return c + c
-            h = h.replace(regex(r".", "g"), replace_c)
-        def map_i(i):
-            return parseInt(h.substr(i, 2), 16)
-        return [0, 2, 4].map(map_i)
+            h = h.replace(regex(r".", "g"), lambda c: c + c)
+        return [0, 2, 4].map(lambda i: parseInt(h.substr(i, 2), 16))
     def toHex(a):
-        def map_v(v):
-            return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")
-        return "#" + a.map(map_v).join("")
+        return "#" + a.map(lambda v: Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("")
     def mix(a, b, k):
         x = hex2(a)
         y = hex2(b)
-        def map_v_2(v, i):
-            return v * (1 - k) + y[i] * k
-        return toHex(x.map(map_v_2))
+        return toHex(x.map(lambda v, i: v * (1 - k) + y[i] * k))
     def light(c, k):
         return mix(c, "#ffffff", k)
     def dark(c, k):
         return mix(c, "#000000", k)
     def lum(c):
-        def map_v_3(v):
+        def map_v(v):
             v /= 255
             return v / 12.9 if v < 0.04 else Math.pow((v + 0.055) / 1.055, 2.4)
-        f = hex2(c).map(map_v_3)
+        f = hex2(c).map(map_v)
         return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]
     def ink(bg):
         return dark(bg, 0.78) if lum(bg) > 0.42 else "#ffffff"
@@ -156,15 +147,13 @@ def fn_root_3f81(root):
                 p.border = "none"
         return p
     def buildStyle(p):
-        def find_s(s):
-            return s[0] == p.shape
         c = p.c1
         c2 = p.c2 or light(c, 0.35)
         def D(k):
             return dark(c, k)
         def L(k):
             return light(c, k)
-        radius = (SHAPES.find(find_s) or SHAPES[0])[2]
+        radius = (SHAPES.find(lambda s: s[0] == p.shape) or SHAPES[0])[2]
         pad = {"s": "1px 8px", "m": "2px 11px", "l": "4px 16px"}[p.size]
         fs = {"s": ".82em", "m": ".95em", "l": "1.2em"}[p.size]
         d = []
@@ -248,9 +237,7 @@ def fn_root_3f81(root):
         if p.border == "none":
             border = "none"
         if p.shadow == "none":
-            def keep_x(x):
-                return regex(r"inset", "").test(x)
-            shadow = shadow.split(regex(r",(?![^(]*\))", "")).filter(keep_x).join(",")
+            shadow = shadow.split(regex(r",(?![^(]*\))", "")).filter(lambda x: regex(r"inset", "").test(x)).join(",")
         elif p.shadow == "big":
             shadow = (shadow + ", " if shadow else "") + "0 10px 22px rgba(0,0,0,.32)"
         elif p.shadow == "soft":
@@ -261,9 +248,7 @@ def fn_root_3f81(root):
         d.push("border-radius: " + radius, "padding: " + pad, "font-size: " + fs, "font-weight: " + (800 if p.bold else 500))
         if shadow:
             d.push("box-shadow: " + shadow)
-        def each_x(x):
-            return d.push(x)
-        extra.forEach(each_x)
+        extra.forEach(lambda x: d.push(x))
         if p.caps:
             d.push("text-transform: uppercase", "letter-spacing: .06em")
         if p.italic:
@@ -273,9 +258,7 @@ def fn_root_3f81(root):
         d.push("margin: 0 2px", "white-space: nowrap")
         return d
     def slugName(p):
-        def find_k(k):
-            return NAMES[k] == p.c1
-        colorName = Object.keys(NAMES).find(find_k) or "custom" if p.hasColor else ""
+        colorName = Object.keys(NAMES).find(lambda k: NAMES[k] == p.c1) or "custom" if p.hasColor else ""
         return p.name or (("glossy" if p.finish == "gel" else p.finish) + ("-" + colorName if colorName else "") + "-" + p.shape).replace(regex(r"[^a-z0-9-]", "g"), "")
     STYLE_RE = regex(r"^\s*(\/style\b|(?:please |can you |could you |help me |i want |i need |let's |lets )?(?:create|make|design|build|invent|generate|craft|come up with|give me|new)\b.{0,40}\b(?:keydown\s+)?(?:style|chip|badge|highlight(?:er)?|label|pill|tag style)\b)", "i")
     STYLE_TWEAK = regex(r"\b(bigger|larger|smaller|rounder|squarer|darker|lighter|brighter|more glow|glowier|glossier|flatter|add (a )?border|remove (the )?border|make it|change it|now (in|with|make)|another color|different color)\b", "i")
@@ -288,10 +271,8 @@ def fn_root_3f81(root):
         if not tweak and not regex(r"\S", "").test(body.replace(regex(r"\b(create|make|design|build|a|an|the|me|keydown|style|chip|badge)\b", "gi"), "")) and not opts.force:
             return {"ask": True}
         if opts.recolor or regex(r"\b(another|different) colou?r\b", "i").test(text):
-            def find_index_k(k):
-                return NAMES[k] == p.c1
             ks = Object.keys(NAMES)
-            i = ks.findIndex(find_index_k)
+            i = ks.findIndex(lambda k: NAMES[k] == p.c1)
             p.c1 = NAMES[ks[(i + 5 + rnd(5)) % ks.length]]
             p.hasColor = True
         lastStyle = p
@@ -396,9 +377,7 @@ def fn_root_3f81(root):
             src = src.split(RegExp("\\b" + old + "\\b", "g")).join(nm[1])
         other = (regex(r"(?:^|[\s(])(c\+\+|c#|java|rust|golang|php|ruby|swift|kotlin|typescript|perl|lua)(?=$|[\s?!.,)])", "i").exec(text) or [])[1] or ""
         lastCode = {"c": c, "lang": lang}
-        def keep_l(l):
-            return c[l] and l != lang
-        langs = ["js", "py", "html"].filter(keep_l)
+        langs = ["js", "py", "html"].filter(lambda l: c[l] and l != lang)
         return {"id": c.id, "title": c.title, "note": c.note, "lang": lang, "src": src, "langs": langs, "other": other}
     # =========================================================== 3. chat with memory
     JOKES = ["Why do programmers prefer dark mode? Because light attracts bugs!", "There are 10 kinds of people: those who understand binary and those who do not!", "A SQL query walks into a bar, sees two tables and asks: \"Can I join you?\"", "Why did the developer go broke? He used up all his cache!", "I would tell you a UDP joke, but you might not get it!", "How many programmers does it take to change a light bulb? None, that is a hardware problem!", "Why was the JavaScript developer sad? He did not know how to null his feelings!", "What is a bear's favorite editor? Vim, because it has such a deep growl curve!", "I asked my notes app for a joke. It said: \"Untitled\"!", "Why do Keydown chips never get lonely? They always come in a bubble!", "A programmer's partner says: \"Go to the store and get a loaf of bread. If they have eggs, get a dozen.\" He came home with 12 loaves!", "Why did the array break up with the loop? It felt like they were going in circles!", "Debugging: being the detective in a crime movie where you are also the murderer!", "Why did the function stay calm? It always returned!", "What did the CSS say to the HTML? \"Looking good today!\""]
@@ -416,9 +395,7 @@ def fn_root_3f81(root):
         if lastChat and AGAIN[lastChat] and regex(r"^\s*(another|again|one more|more|next|haha|lol)\b[\s!?.]*$", "i").test(t):
             t = AGAIN[lastChat]
         if (m := CHAT_RE.name.exec(t)) and not regex(r"\b(is|are)\b.*\?", "").test(t):
-            def replace_c_2(c):
-                return c.toUpperCase()
-            const n = m[1].trim().replace(regex(r"\b(and|but|i|so)\b.*$", "i"), "").trim().replace(regex(r"\b\w", "g"), replace_c_2)
+            const n = m[1].trim().replace(regex(r"\b(and|but|i|so)\b.*$", "i"), "").trim().replace(regex(r"\b\w", "g"), lambda c: c.toUpperCase())
             if n:
                 mem.set("name", n)
                 return {"md": "Nice to meet you, ++C}" + n + "++! I will remember your name on this device. You can ask me \"what is my name?\" any time!", "actions": [{"kind": "ask", "label": "What can you do?", "icon": "help", "text": "What can you do?"}]}
@@ -439,9 +416,7 @@ def fn_root_3f81(root):
             const notes = mem.get("notes", [])
             if not n and not notes.length:
                 return {"md": "I do not know anything about you yet! Tell me your name (\"my name is ...\") or say \"remember that ...\" and I will keep it on this device!", "actions": []}
-            def map_x(x):
-                return "- " + x
-            return {"md": "Here is what I remember" + (" about ++C}" + n + "++" if n else "") + ":\n\n" + (notes.map(map_x).join("\n") if notes.length else "- nothing else yet") + "\n\n-# Only stored on this device. Say \"forget everything\" to clear it!", "actions": [{"kind": "ask", "label": "Forget everything", "icon": "trash", "text": "Forget everything"}]}
+            return {"md": "Here is what I remember" + (" about ++C}" + n + "++" if n else "") + ":\n\n" + (notes.map(lambda x: "- " + x).join("\n") if notes.length else "- nothing else yet") + "\n\n-# Only stored on this device. Say \"forget everything\" to clear it!", "actions": [{"kind": "ask", "label": "Forget everything", "icon": "trash", "text": "Forget everything"}]}
         if riddle and CHAT_RE.giveup.test(t):
             const a = riddle[1]
             riddle = None
@@ -472,9 +447,7 @@ def fn_root_3f81(root):
             hi = Math.max(a, b)
             return {"md": "Your random number is ++Y##" + (lo + rnd(hi - lo + 1)) + "++ (from " + lo + " to " + hi + ")!", "actions": []}
         if (m := CHAT_RE.choose.exec(t)):
-            def map_x_2(x):
-                return x.replace(regex(r"[?!.]+$", ""), "").trim()
-            opts = m[1].split(regex(r"\s*(?:,|\bor\b)\s*", "i")).map(map_x_2).filter(Boolean)
+            opts = m[1].split(regex(r"\s*(?:,|\bor\b)\s*", "i")).map(lambda x: x.replace(regex(r"[?!.]+$", ""), "").trim()).filter(Boolean)
             if opts.length > 1:
                 return {"md": "I pick ++Y##" + opts[rnd(opts.length)] + "++! Trust the bear!", "actions": [{"kind": "ask", "label": "Pick again", "icon": "sparkle", "text": t}]}
         if CHAT_RE.quote.test(t):
@@ -486,9 +459,7 @@ def fn_root_3f81(root):
             nm = ", " + who if who else ""
             R = {"bored": ["Bored" + nm + "? Let us fix that! I can tell you a joke, give you a riddle, or you can invent a brand new Keydown style with me!", ["Tell me a joke", "Give me a riddle", "Create a neon pink pill style"]], "sad": ["I am sorry you feel sad" + nm + ". I am only a small bear program, but I am here! Maybe a tiny win helps: write one sentence in a note, or hear something kind?", ["Inspire me", "Tell me a joke"]], "tired": ["Tired" + nm + "? Rest is productive too! If you must write, I can draft a document for you so you only have to edit it!", ["Write a to-do list", "Inspire me"]], "stressed": ["Take one slow breath" + nm + ". Then let us shrink the problem: write down the three things on your mind and I will help you order them!", ["Write a checklist", "Inspire me"]], "anxious": ["That sounds hard" + nm + ". One thing at a time: want me to turn what is on your mind into a small checklist?", ["Write a checklist"]], "happy": ["That is wonderful" + nm + "! Let us use the good mood: shall we make something fun, like a new style?", ["Create a rainbow pill style", "Tell me a joke"]], "excited": ["Ooh, I love that energy" + nm + "! What are we making?", ["Create a glossy gold style", "Write a project plan"]], "lonely": ["You are not alone" + nm + ", I am right here! I am a small program, but I enjoy the company. Want to chat, or play a riddle?", ["Give me a riddle", "Tell me a joke"]], "angry": ["That sounds frustrating" + nm + ". Let it out, then try this: write what annoyed you in a note, and delete it afterwards!", ["Inspire me"]], "sleepy": ["Sleepy" + nm + "? A short walk and a glass of water work wonders!", ["Inspire me"]], "nervous": ["Nerves mean it matters" + nm + "! Do you want help preparing? I can write a checklist or a plan!", ["Write a checklist"]], "proud": ["You should be proud" + nm + "! Tell me what you did!", []], "overwhelmed": ["Overwhelmed" + nm + "? Let us make the pile smaller: I can turn it into a checklist or a plan with small steps!", ["Write a checklist", "Write a plan"]]}
             r = R[f]
-            def map_x_3(x):
-                return {"kind": "ask", "label": x, "icon": "sparkle", "text": x}
-            return {"md": r[0], "actions": r[1].map(map_x_3)}
+            return {"md": r[0], "actions": r[1].map(lambda x: {"kind": "ask", "label": x, "icon": "sparkle", "text": x})}
         if (m := CHAT_RE.fav.exec(t)):
             w = m[1].toLowerCase().replace("colour", "color")
             L = {"color": "My favorite color is ++C}cyan++, obviously! It is the color of my fur-trimmed scarf!", "food": "Salmon and honey, in that order! What is yours?", "language": "I like JavaScript, because it runs right in the chat, and Python, because it reads like a friendly note!", "animal": "Bears, naturally! Second place goes to otters!", "style": "The Gel Bubble chip `#C#text#`! It is where I started, and it looks great on every page!", "chip": "Gel Bubble! #C#Bubble# is a classic!", "number": "Seven! It always feels lucky!", "season": "Autumn! Cozy notes, warm drinks and falling leaves!"}
@@ -526,14 +497,6 @@ def fn_root_3f81(root):
             return "chat"
         return None
     def codeTitles():
-        def map_c(c):
-            return c.title
-        return CODE.map(map_c)
-    def add_pattern(o):
-        return CODE.push(o)
-    def code_count():
-        return CODE.length
-    def remember_2():
-        return {"name": mem.get("name", ""), "notes": mem.get("notes", [])}
-    root.LibSkills = {"shelf": CODE, "addPattern": add_pattern, "codeTitles": codeTitles, "intent": intent, "style": style, "code": code, "chat": chat, "parseStyle": parseStyle, "buildStyle": buildStyle, "codeCount": code_count, "remember": remember_2}
-fn_root_3f81(window if typeof(window) != "undefined" else globalThis)
+        return CODE.map(lambda c: c.title)
+    root.LibSkills = {"shelf": CODE, "addPattern": lambda o: CODE.push(o), "codeTitles": codeTitles, "intent": intent, "style": style, "code": code, "chat": chat, "parseStyle": parseStyle, "buildStyle": buildStyle, "codeCount": lambda: CODE.length, "remember": lambda: {"name": mem.get("name", ""), "notes": mem.get("notes", [])}}
+fn_root_hnud(window if typeof(window) != "undefined" else globalThis)

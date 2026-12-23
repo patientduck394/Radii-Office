@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Writeout Plus! What Word, Pages and LibreOffice Writer have that Writeout didn't:
 # Headers & Footers   left / center / right text with page numbers (Page {page} of {pages}), shown on every page and printed

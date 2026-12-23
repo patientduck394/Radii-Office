@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Writeout Customize: a side panel with a lot of ways to change how the editor and the interface look.
 # Everything is saved in this browser (writeout_custom) and applied through one <style> tag built from the settings, so only what you changed is overridden.
 # Open it with the sliders button in the bottom right corner or with Ctrl+Shift+, ; Zen mode (Ctrl+Shift+Z) hides all the chrome, and Esc brings it back.

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Photo panel (Unlicense / CC0): live photo editing for the selected pictures, shapes, paths and chips (vectors included, they are drawn first and then adjusted).
 # Looks, Auto, histogram, light, color, detail, effects, levels and curves. The settings live in e.photo (see photoengine.js) so nothing is ever lost: set them back to zero and
 # the original is back.

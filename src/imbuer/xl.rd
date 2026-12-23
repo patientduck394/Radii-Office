@@ -1,7 +1,6 @@
-# radix: js
 # Imbuer, extras from the GitHub issues (part 1): insert many rows or columns at once (#6), "Pull to…" (#8) and a graphical F4 button for fixed references (#11).
 # Everything here sits beside the existing code: it uses the app's own globals (rng, sh, change, structuralChange, applyFill, openMenu, promptDialog) and never changes how a sheet is saved.
-def fn_np5v():
+def fn_935z():
     use strict
     X = (window.ImbuerXL := window.ImbuerXL or {})
     def parseA1(t):
@@ -59,9 +58,7 @@ def fn_np5v():
         e.preventDefault()
         e.stopPropagation()
         col = t.classList.contains("addc")
-        def run_2():
-            return X.insertCols("end") if col else X.insertRows("end")
-        openMenu(None, [{"label": "Add Several Columns…" if col else "Add Several Rows…", "icon": "insertRow", "run": run_2}], {"point": {"x": e.clientX, "y": e.clientY}})
+        openMenu(None, [{"label": "Add Several Columns…" if col else "Add Several Rows…", "icon": "insertRow", "run": lambda: X.insertCols("end") if col else X.insertRows("end")}], {"point": {"x": e.clientX, "y": e.clientY}})
     document.addEventListener("contextmenu", on_contextmenu, True)
     # ---------- #8: pull the selection to a cell you type ----------
     async def pull_to():
@@ -106,9 +103,7 @@ def fn_np5v():
     fix = (X.fix := {"on": False, "mode": "both"})
     def refAt(inp, pos):
         refs = FormulaEngine.refsIn(inp.value)
-        def find_x(x):
-            return pos >= x.s and pos <= x.e and x.ref.kind == "cell"
-        return refs.find(find_x)
+        return refs.find(lambda x: pos >= x.s and pos <= x.e and x.ref.kind == "cell")
     def restyle(inp, hit, on):
         bang = hit.text.lastIndexOf("!")
         pre = hit.text.slice(0, bang + 1) if bang >= 0 else ""
@@ -155,11 +150,7 @@ def fn_np5v():
         m = document.getElementById("fx-fixmode")
         if not b or not m:
             return
-        def each_x(x):
-            def on_mousedown(e):
-                return e.preventDefault()
-            return x.addEventListener("mousedown", on_mousedown)
-        [b, m].forEach(each_x)
+        [b, m].forEach(lambda x: x.addEventListener("mousedown", lambda e: e.preventDefault()))
         # keep the caret where it is in the formula
         b.addEventListener("click", toggleFix)
         m.addEventListener("click", cycleMode)
@@ -183,13 +174,13 @@ def fn_np5v():
         document.addEventListener("DOMContentLoaded", init)
     else:
         init()
-fn_np5v()
+fn_935z()
 # ---------- #13: the new way to write references ----------
 # C@(row+1)       column C, the row of this cell plus one (moves when copied)
 # column_C        the whole column C       row_2   the whole row 2
 # sheet_name.A1   a cell on another sheet  (one-word sheet names, underscores instead of spaces)
 # These are turned into the normal syntax (C5, C:C, sheet_name!A1) just before the sheet is worked out, so nothing saved changes.
-def fn_np5v_2():
+def fn_935z_2():
     use strict
     FE = window.FormulaEngine
     if not FE or FE.__xl:
@@ -216,19 +207,11 @@ def fn_np5v_2():
                     return m
                 return c + Math.round(v) if Number.isFinite(v) and v >= 1 else "#REF!"
             part = part.replace(regex(r"(\$?[A-Za-z]{1,3})@\(\s*([^()]*?)\s*\)", "g"), replace_m)
-            def replace_m_2(m, c):
-                return c + row
-            part = part.replace(regex(r"(\$?[A-Za-z]{1,3})@(row)\b", "gi"), replace_m_2)
+            part = part.replace(regex(r"(\$?[A-Za-z]{1,3})@(row)\b", "gi"), lambda m, c: c + row)
             # C@row
-            def replace_m_3(m, c):
-                return c.toUpperCase() + ":" + c.toUpperCase()
-            part = part.replace(regex(r"\bcolumn_([A-Za-z]{1,3})\b", "gi"), replace_m_3)
-            def replace_m_4(m, n):
-                return n + ":" + n
-            part = part.replace(regex(r"\brow_(\d+)\b", "gi"), replace_m_4)
-            def replace_m_5(m, sn, ref):
-                return names.get(sn.toLowerCase()) + "!" + ref if names.has(sn.toLowerCase()) else m
-            part = part.replace(regex(r"\b([A-Za-z_][A-Za-z0-9_]*)\.(\$?[A-Za-z]{1,3}\$?\d+)\b", "g"), replace_m_5)
+            part = part.replace(regex(r"\bcolumn_([A-Za-z]{1,3})\b", "gi"), lambda m, c: c.toUpperCase() + ":" + c.toUpperCase())
+            part = part.replace(regex(r"\brow_(\d+)\b", "gi"), lambda m, n: n + ":" + n)
+            part = part.replace(regex(r"\b([A-Za-z_][A-Za-z0-9_]*)\.(\$?[A-Za-z]{1,3}\$?\d+)\b", "g"), lambda m, sn, ref: names.get(sn.toLowerCase()) + "!" + ref if names.has(sn.toLowerCase()) else m)
             # sheet_name.A1
             return part
         return f.split(regex(r'("(?:[^"]|"")*")', "")).map(map_part).join("")
@@ -260,4 +243,4 @@ def fn_np5v_2():
         return orig.call(this, fixed)
     FE.evaluateWorkbook = evaluate_workbook
     FE.translateRefs = translate
-fn_np5v_2()
+fn_935z_2()

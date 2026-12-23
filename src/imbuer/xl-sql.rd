@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Imbuer, extras from the GitHub issues (part 4): a small SQL window for a data range (#12, #18).
 # select a, b from staff.dr where pay > 100 order by pay desc    -> a new sheet with the answer
 # insert into staff.dr (name, pay) values (A@(row), C@(row))     -> goes into the first empty row of the range
@@ -11,9 +11,7 @@ def L(i):
     return FE.indexToCol(i)
 X.sqlRow = 1
 def findSheet(n):
-    def find_s(s):
-        return s.name.toLowerCase() == n.toLowerCase()
-    return book.sheets.find(find_s)
+    return book.sheets.find(lambda s: s.name.toLowerCase() == n.toLowerCase())
 def val(s, r, c):
     v = s.data[L(c) + r]
     if v == undefined or v == "":
@@ -39,9 +37,7 @@ def colIndex(s, d, name):
     raise Error("No column called \"" + name + "\"!")
 # an expression with column names and cell references, worked out for one row
 def evalExpr(txt, s, d, r):
-    def replace_m(m, c, off):
-        return c + (X.sqlRow + (+off.replace(regex(r"\s", "g"), "") if off else 0))
-    t = txt.trim().replace(regex(r"\b([A-Za-z]{1,3})@\(\s*row\s*([+-]\s*\d+)?\s*\)", "gi"), replace_m)
+    t = txt.trim().replace(regex(r"\b([A-Za-z]{1,3})@\(\s*row\s*([+-]\s*\d+)?\s*\)", "gi"), lambda m, c, off: c + (X.sqlRow + (+off.replace(regex(r"\s", "g"), "") if off else 0)))
     if r:
         def replace_w(w):
             if regex(r"^[A-Za-z]{1,3}\d+$", "").test(w):
@@ -57,9 +53,7 @@ def evalExpr(txt, s, d, r):
     return v
 def cond(where, s, d):
     if not where:
-        def fn():
-            return True
-        return fn
+        return lambda: True
     parts = where.split(regex(r"\s+(and|or)\s+", "i"))
     tests = []
     cfor let i = 0; i < parts.length; i += 2:
@@ -137,9 +131,7 @@ def sql_2(text):
                     break
             if empty:
                 break
-        def map_v(v):
-            return evalExpr(v, cur, None, 0)
-        out = vals.map(map_v)
+        out = vals.map(lambda v: evalExpr(v, cur, None, 0))
         def change_fn():
             def each_c(c, i):
                 const o = out[i]
@@ -160,16 +152,14 @@ def sql_2(text):
         cfor let r = d.first; r <= d.last; r += 1:
             if test(r):
                 n += 1
-                def each_q(q):
-                    return writes.push([L(q.c) + r, evalExpr(q.e, s, d, r)])
-                sets.forEach(each_q)
+                sets.forEach(lambda q: writes.push([L(q.c) + r, evalExpr(q.e, s, d, r)]))
         def change_fn_2():
-            def each_2([id, v]):
+            def each_3([id, v]):
                 if v == "" or v == None:
                     del s.data[id]
                 else:
                     s.data[id] = String(v)
-            return writes.forEach(each_2)
+            return writes.forEach(each_3)
         change(change_fn_2, {"rebuild": True})
         return "Updated " + n + " row" + ("" if n == 1 else "s") + "!"
     if (m := regex(r"^delete\s+from\s+([\w.]+)(?:\s+where\s+(.+))?$", "is").exec(text)):
@@ -203,13 +193,7 @@ def sql_2(text):
             rows.sort(compare_a)
         if m[5]:
             rows = rows.slice(0, +m[5])
-        def map_c(c):
-            return String(s.data[L(c) + d.h] or s.dr.cols[c] and s.dr.cols[c].name or L(c))
-        def map_r(r):
-            def map_c_2(c):
-                return val(s, r, c)
-            return cols.map(map_c_2)
-        return {"head": cols.map(map_c), "rows": rows.map(map_r)}
+        return {"head": cols.map(lambda c: String(s.data[L(c) + d.h] or s.dr.cols[c] and s.dr.cols[c].name or L(c))), "rows": rows.map(lambda r: cols.map(lambda c: val(s, r, c)))}
     raise Error("I know select, insert into, update and delete!")
 X.sql = sql_2
 async def query_window():
@@ -228,9 +212,7 @@ async def query_window():
     r = await openDialog({"title": "Query Window", "width": 560, "body": ("<p class=\"dlg-hint\">Try: <b>" + String(escapeHtml(ex)) + " where ... order by ...</b>. A select makes a new sheet with the answer. Use insert, update and delete to change the data range (set one up with Data Range first). Several lines are fine: end each with a semicolon.</p><textarea class=\"dlg-input\" id=\"q-t\" rows=\"7\" spellcheck=\"false\" style=\"width:100%;font-family:ui-monospace,Menlo,monospace\">" + String(escapeHtml(ex + ";")) + "</textarea><p class=\"dlg-hint\" id=\"q-m\"></p>"), "buttons": [{"label": "Run", "value": "ok", "primary": True}, {"label": "Close", "value": None}], "validate": validate_2})
 X.queryWindow = query_window
 def run_sql(text):
-    def map_x(x):
-        return x.trim()
-    stmts = String(text).split(regex(r";\s*(?=(?:insert|update|delete|select)\b)|;\s*$", "i")).map(map_x).filter(Boolean)
+    stmts = String(text).split(regex(r";\s*(?=(?:insert|update|delete|select)\b)|;\s*$", "i")).map(lambda x: x.trim()).filter(Boolean)
     msgs = []
     def each_st(st):
         out = X.sql(st)
@@ -239,9 +221,7 @@ def run_sql(text):
             return
         name = "Query"
         k = 1
-        def any_x(x):
-            return x.name == name + (k if k > 1 else "")
-        while book.sheets.some(any_x):
+        while book.sheets.some(lambda x: x.name == name + (k if k > 1 else "")):
             k += 1
         name = name + (k if k > 1 else "")
         ns = fixSheet(newSheet(name, Math.max(100, out.rows.length + 10), Math.max(26, out.head.length)))
@@ -250,10 +230,10 @@ def run_sql(text):
             ns.styles[L(c) + 1] = {"bold": True, "bg": "#e0f2fe"}
         out.head.forEach(each_h)
         def each_row(row, i):
-            def each_v(v, c):
+            def each_v_2(v, c):
                 if v != "" and v != None:
                     ns.data[L(c) + (i + 2)] = String(v)
-            return row.forEach(each_v)
+            return row.forEach(each_v_2)
         out.rows.forEach(each_row)
         ns.dr = {"h": 1, "f": 0, "cols": {}, "table": True}
         addSheet(ns, book.sheets.length)

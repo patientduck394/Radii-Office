@@ -1,6 +1,5 @@
-# radix: js
 # NextScript's runtime: it goes inside every finished website. It runs the translated program, draws the page from it, and draws again after anything happens. Uncopyright.
-def nsrun_lu6q(program):
+def nsrun_deum(program):
     use strict
     root = document.getElementById("ns")
     S = {}
@@ -283,4 +282,4 @@ def nsrun_lu6q(program):
             current = h
             draw()
     window.addEventListener("hashchange", on_hashchange)
-window.NSRUN = nsrun_lu6q
+window.NSRUN = nsrun_deum

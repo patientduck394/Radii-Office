@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Inkpath SVG import! Open an .svg and every shape becomes a REAL,
 # editable Inkpath shape: rectangles, circles, ellipses and lines stay
@@ -187,9 +187,7 @@ def parsePath(d):
             lc = lq = None
         else:
             break
-    def keep_p(p):
-        return p.segs.length
-    return subs.filter(keep_p)
+    return subs.filter(lambda p: p.segs.length)
 # An elliptical arc as cubics (each at most a quarter turn)
 def arcTo(out, x1, y1, rx, ry, rotDeg, large, sweep, x2, y2):
     if Math.hypot(x2 - x1, y2 - y1) < 1e-9:
@@ -294,9 +292,7 @@ def gradientOf(doc, id, win):
             if e.hasAttribute(n):
                 return e.getAttribute(n)
         return None
-    def find_e(e):
-        return e.querySelector("stop")
-    holder = chain.find(find_e)
+    holder = chain.find(lambda e: e.querySelector("stop"))
     def map_st(st):
         cs = win.getComputedStyle(st)
         return {"o": Math.max(0, Math.min(1, frac(st.getAttribute("offset"), 0))), "c": hex8(cs.stopColor, parseFloat(cs.stopOpacity)) or "#000000ff"}
@@ -311,9 +307,7 @@ def paintOf(value, opacity, doc, win):
     if u:
         g = gradientOf(doc, u[1], win)
         if g and g.stops.length >= 2:
-            def map_st_2(st):
-                return {"o": st.o, "c": rgbaToHex8(*hexRgb(st.c), parseInt(st.c.slice(7, 9), 16) / 255 * opacity)}
-            stops = g.stops.map(map_st_2)
+            stops = g.stops.map(lambda st: {"o": st.o, "c": rgbaToHex8(*hexRgb(st.c), parseInt(st.c.slice(7, 9), 16) / 255 * opacity)})
             dx = g.x2 - g.x1
             dy = g.y2 - g.y1
             return {"type": g.kind, "stops": stops, "color": stops[0].c, "color2": stops[stops.length - 1].c, "angle": Math.round(Math.atan2(dy, dx) * 180 / Math.PI), "scale": Math.round(Math.max(0.1, Math.hypot(dx, dy)) * 1000) / 1000}
@@ -346,18 +340,10 @@ def styleOf(el, win, doc, m):
         out.miterlimit = ml
     da = String(cs.strokeDasharray or "none")
     if da != "none" and out.strokeType != "none":
-        def map_v(v):
-            return parseFloat(v)
-        def keep_v(v):
-            return isFinite(v) and v >= 0
-        parts = da.split(regex(r"[\s,]+", "")).map(map_v).filter(keep_v)
-        def any_v(v):
-            return v > 0
-        if parts.length and parts.some(any_v):
+        parts = da.split(regex(r"[\s,]+", "")).map(lambda v: parseFloat(v)).filter(lambda v: isFinite(v) and v >= 0)
+        if parts.length and parts.some(lambda v: v > 0):
             out.dashPreset = "custom"
-            def map_v_2(v):
-                return Math.round(v * sc * 100) / 100
-            out.dashCustom = parts.map(map_v_2).join(" ")
+            out.dashCustom = parts.map(lambda v: Math.round(v * sc * 100) / 100).join(" ")
             off = parseFloat(cs.strokeDashoffset)
             if off:
                 out.dashOffset = Math.round(off * sc * 100) / 100
@@ -379,9 +365,7 @@ def len(el, n):
     v = parseFloat(el.getAttribute(n))
     return v if isFinite(v) else 0
 def pathFromSubs(subs, st):
-    def map_p(p):
-        return Object.assign({"type": "path", "pathMode": "bezier", "nodes": subToNodes(p)}, JSON.parse(JSON.stringify(st)))
-    paths = subs.map(map_p)
+    paths = subs.map(lambda p: Object.assign({"type": "path", "pathMode": "bezier", "nodes": subToNodes(p)}, JSON.parse(JSON.stringify(st))))
     if paths.length < 2:
         return paths
     # several pieces: filled ones combine as Exclude (holes stay holes!); outlines stay separate paths
@@ -402,9 +386,7 @@ def ellipseD(cx, cy, rx, ry):
 def shapesOf(el, m, st, win):
     t = el.localName
     def asPath(d):
-        def map_p_2(p):
-            return mapSub(p, m)
-        return pathFromSubs(parsePath(d).map(map_p_2), st)
+        return pathFromSubs(parsePath(d).map(lambda p: mapSub(p, m)), st)
     if t == "path":
         return asPath(el.getAttribute("d"))
     if t == "rect":
@@ -474,26 +456,22 @@ def shapesOf(el, m, st, win):
 SKIP_IN = "defs, clipPath, mask, pattern, marker, symbol, linearGradient, radialGradient, filter, metadata, title, desc"
 SHAPES = "path, rect, circle, ellipse, line, polyline, polygon, text, image"
 def sanitize(root):
+    root.querySelectorAll("script, foreignObject, iframe, object, embed, audio, video, animate, animateTransform, animateMotion, set").forEach(lambda e: e.remove())
     def each_e(e):
-        return e.remove()
-    root.querySelectorAll("script, foreignObject, iframe, object, embed, audio, video, animate, animateTransform, animateMotion, set").forEach(each_e)
-    def each_e_2(e):
         def each_a(a):
             if regex(r"^on", "i").test(a.name):
                 e.removeAttribute(a.name)
             elif regex(r"href$", "i").test(a.name) and not regex(r"^#", "").test(a.value.trim()) and not (e.localName == "image" and regex(r"^data:image\/(png|jpe?g|gif|webp|svg\+xml)[;,]", "i").test(a.value.trim())):
                 e.removeAttributeNode(a)
         Array.from(e.attributes).forEach(each_a)
-    [root].concat(Array.from(root.querySelectorAll("*"))).forEach(each_e_2)
+    [root].concat(Array.from(root.querySelectorAll("*"))).forEach(each_e)
     def each_s(s):
         s.textContent = s.textContent.replace(regex(r"@import[^;]*;?", "gi"), "").replace(regex("url\\(\\s*[\"']?(?!#)[^)]*\\)", "gi"), "none")
     root.querySelectorAll("style").forEach(each_s)
 # <use href="#a"> becomes a copy of #a, so its shapes are real shapes
 def expandUses(doc):
     for round in range(6):
-        def keep_u(u):
-            return not u.closest("defs, symbol, clipPath, mask, pattern, marker")
-        uses = Array.from(doc.querySelectorAll("use")).filter(keep_u)
+        uses = Array.from(doc.querySelectorAll("use")).filter(lambda u: not u.closest("defs, symbol, clipPath, mask, pattern, marker"))
         if not uses.length:
             return
         def each_u(u):
@@ -509,9 +487,7 @@ def expandUses(doc):
             g.setAttribute("transform", (u.getAttribute("transform") or "") + (f" translate({tx} {ty})" if tx or ty else ""))
             if ref and not ref.contains(u):
                 if ref.localName == "symbol":
-                    def each_c(c):
-                        return g.appendChild(c.cloneNode(True))
-                    Array.from(ref.childNodes).forEach(each_c)
+                    Array.from(ref.childNodes).forEach(lambda c: g.appendChild(c.cloneNode(True)))
                 else:
                     c = ref.cloneNode(True)
                     c.removeAttribute("id")
@@ -572,14 +548,10 @@ def svgToShapes(text):
             try:
                 made = shapesOf(el, m, st, win)
                 # a <title> becomes the shape's name
-                def find_c(c):
-                    return c.localName == "title"
-                ti = Array.from(el.children).find(find_c)
+                ti = Array.from(el.children).find(lambda c: c.localName == "title")
                 if ti and made.length == 1 and ti.textContent.trim():
                     made[0].name = ti.textContent.trim().slice(0, 80)
-                def each_s_2(s):
-                    return out.push(s)
-                made.forEach(each_s_2)
+                made.forEach(lambda s: out.push(s))
             except Exception as e:
                 skipped += 1
         root.querySelectorAll(SHAPES).forEach(each_el)
@@ -606,9 +578,7 @@ def placeOnCanvas(shapes):
     if b2.x < 0 or b2.y < 0 or b2.x + b2.w > W or b2.y + b2.h > H:
         dx = W / 2 - (b2.x + b2.w / 2)
         dy = H / 2 - (b2.y + b2.h / 2)
-        def each_o_2(o):
-            return moveObject(o, dx, dy)
-        shapes.forEach(each_o_2)
+        shapes.forEach(lambda o: moveObject(o, dx, dy))
 def inkpath_import_svgtext(text):
     global selectedIndices
     got = svgToShapes(text)
@@ -617,12 +587,8 @@ def inkpath_import_svgtext(text):
     placeOnCanvas(got.shapes)
     pushHistory(True)
     at = objects.length
-    def each_o_3(o):
-        return objects.push(o)
-    got.shapes.forEach(each_o_3)
-    def map_2(_, k):
-        return at + k
-    selectedIndices = got.shapes.map(map_2)
+    got.shapes.forEach(lambda o: objects.push(o))
+    selectedIndices = got.shapes.map(lambda _, k: at + k)
     render()
     return got
 window.inkpathImportSVGText = inkpath_import_svgtext

@@ -70,10 +70,7 @@
     return state.tasks;
   }
   function findTask(id) {
-    function find_t(t) {
-      return t.id === id;
-    }
-    return tasks().find(find_t) || null;
+    return tasks().find((t) => (t.id === id)) || null;
   }
   function cmp(a, b) {
     return (a < b) ? (-1) : (((a > b) ? 1 : 0));
@@ -84,10 +81,7 @@
   function counts() {
     let ts;
     ts = tasks();
-    function keep_t(t) {
-      return t.done;
-    }
-    return {total: ts.length, done: ts.filter(keep_t).length, overdue: ts.filter(overdue).length};
+    return {total: ts.length, done: ts.filter((t) => t.done).length, overdue: ts.filter(overdue).length};
   }
   function visibleTasks() {
     let q, keep;
@@ -95,21 +89,9 @@
     function hit(t) {
       return t.title.toLowerCase().includes(q) || ((t.notes || "")).toLowerCase().includes(q);
     }
-    function active_2(t) {
-      return !t.done;
-    }
-    function done_2(t) {
-      return t.done;
-    }
-    function fn() {
-      return true;
-    }
-    keep = {active: active_2, done: done_2, overdue: overdue}[state.filter] || (fn);
+    keep = {active: (t) => (!t.done), done: (t) => t.done, overdue: overdue}[state.filter] || (() => true);
     function key(t) {
       return [(t.done ? 1 : 0), (blank(t.due) ? "~~~~" : t.due), PRI_RANK[t.priority]];
-    }
-    function keep_t_2(t) {
-      return hit(t) && keep(t);
     }
     function compare_a(a, b) {
       let ka, kb;
@@ -117,7 +99,7 @@
       kb = key(b);
       return (cmp(ka[0], kb[0]) || cmp(ka[1], kb[1])) || cmp(ka[2], kb[2]);
     }
-    return tasks().filter(keep_t_2).sort(compare_a);
+    return tasks().filter((t) => (hit(t) && keep(t))).sort(compare_a);
   }
   function persist() {
     try {
@@ -127,10 +109,7 @@
         const e = __e2;
       }
     }
-    function each_f(f) {
-      return f();
-    }
-    persistHooks.forEach(each_f);
+    persistHooks.forEach((f) => f());
   }
   function parseTasks(list) {
     return list.filter(validTask);
@@ -161,10 +140,7 @@
     list = visibleTasks();
     $("task-count").innerText = ((((c.total + " Tasks · ") + c.done) + " done · ") + c.overdue) + " overdue";
     $("tasks-list").innerHTML = list.length ? list.map(taskRow).join("") : "<div class=\"empty-note\">Nothing here! Press Add Task to get going!</div>";
-    function each_f_2(f) {
-      return f();
-    }
-    renderHooks.forEach(each_f_2);
+    renderHooks.forEach((f) => f());
   }
   function changed() {
     persist();
@@ -208,10 +184,7 @@
     if (((title === "") || (!validDate(next.due))) || (!PRIORITIES.includes(next.priority))) {
       return null;
     }
-    function map_t(t) {
-      return (t.id === id) ? next : t;
-    }
-    state.tasks = tasks().map(map_t);
+    state.tasks = tasks().map((t) => ((t.id === id) ? next : t));
     changed();
     return true;
   }
@@ -222,25 +195,16 @@
       return null;
     }
     clickSound((rec.done ? 500 : 750), 0.08);
-    function map_t_2(t) {
-      return (t.id === id) ? Object.assign({}, t, {done: (!t.done)}) : t;
-    }
-    state.tasks = tasks().map(map_t_2);
+    state.tasks = tasks().map((t) => ((t.id === id) ? Object.assign({}, t, {done: (!t.done)}) : t));
     changed();
     return true;
   }
   function deleteTask(id) {
-    function keep_t_3(t) {
-      return t.id !== id;
-    }
-    state.tasks = tasks().filter(keep_t_3);
+    state.tasks = tasks().filter((t) => (t.id !== id));
     changed();
   }
   function clearCompleted() {
-    function keep_t_4(t) {
-      return !t.done;
-    }
-    state.tasks = tasks().filter(keep_t_4);
+    state.tasks = tasks().filter((t) => (!t.done));
     changed();
   }
   function setFilter(mode) {
@@ -345,15 +309,12 @@
     reader.onload = onload_2;
     reader.readAsText(file);
   }
-  function make_2() {
-    return JSON.stringify(tasksFile(), null, 2);
-  }
   function load_2(text) {
     if (!applyTasksFile(JSON.parse(text))) {
       throw Error("Invalid .tk file");
     }
   }
-  window.radiiFileFormat = {ext: ".tk", mime: "application/json", make: make_2, load: load_2};
+  window.radiiFileFormat = {ext: ".tk", mime: "application/json", make: () => JSON.stringify(tasksFile(), null, 2), load: load_2};
   window.Taskra = {state: state, renderHooks: renderHooks, persistHooks: persistHooks, STORAGE_KEY: STORAGE_KEY, $: $, tasks: tasks, findTask: findTask, counts: counts, validTask: validTask, parseTasks: parseTasks, persist: persist, render: render, changed: changed, clearCompleted: clearCompleted, setFilter: setFilter, openTaskModal: openTaskModal, editTask: editTask, exportTasks: exportTasks};
   Object.assign(window, {setFilter: setFilter, setSearch: setSearch, openTaskModal: openTaskModal, closeTaskModal: closeTaskModal, saveTask: saveTask, editTask: editTask, askDeleteTask: askDeleteTask, askClearCompleted: askClearCompleted, toggleTask: toggleTask, exportTasks: exportTasks, importTasks: importTasks});
   restore();

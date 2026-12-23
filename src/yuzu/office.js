@@ -20,18 +20,12 @@
     return OS.bsCards(items);
   }
   function inFolderOrAll(f) {
-    function keep_m(m) {
-      return m.starred && (m.folder !== "trash");
-    }
-    return (f === "starred") ? app.emails().filter(keep_m) : app.inFolder(f);
+    return (f === "starred") ? app.emails().filter((m) => (m.starred && (m.folder !== "trash"))) : app.inFolder(f);
   }
   function folderIs(f) {
     return (app.state.folder === f) && (!app.state.query);
   }
   function action_2() {
-    return app.openCompose();
-  }
-  function action_3() {
     OS.closeBackstage();
     app.openAccounts();
   }
@@ -66,154 +60,82 @@
     }
     b.appendChild(cards([{label: "Whole mailbox (.YZ)", hint: "Every folder, every message, re-importable!", icon: "save", run: app.exportYZ}, {label: "This message (.eml)", hint: "Opens the reading message, as a standard email file!", icon: "download", run: run_5}]));
   }
-  function action_4() {
-    return app.$("yz-import-input").click();
-  }
-  function action_5() {
-    function then_ok(ok) {
+  function action_3() {
+    function then_ok_2(ok) {
       if (ok) {
         app.emptyTrash();
       }
     }
-    return OS.confirm("Empty Trash", "Delete every message in Trash for good? This cannot be undone!", "Empty Trash", true).then(then_ok);
+    return OS.confirm("Empty Trash", "Delete every message in Trash for good? This cannot be undone!", "Empty Trash", true).then(then_ok_2);
   }
-  backstage = [{id: "new", label: "New Message", icon: "newDoc", action: action_2}, {id: "account", label: "Accounts", icon: "user", action: action_3}, {id: "home", label: "Home", icon: "home", render: render_2}, {id: "export", label: "Export", icon: "export", render: render_3}, {id: "import", label: "Import", icon: "import", action: action_4}, {id: "empty", label: "Empty Trash", icon: "trash", action: action_5}];
+  backstage = [{id: "new", label: "New Message", icon: "newDoc", action: () => app.openCompose()}, {id: "account", label: "Accounts", icon: "user", action: action_2}, {id: "home", label: "Home", icon: "home", render: render_2}, {id: "export", label: "Export", icon: "export", render: render_3}, {id: "import", label: "Import", icon: "import", action: () => app.$("yz-import-input").click()}, {id: "empty", label: "Empty Trash", icon: "trash", action: action_3}];
   function run_6() {
-    return app.openCompose();
-  }
-  function menu_2() {
-    function run_7() {
-      return app.openAccounts();
-    }
-    function run_8() {
-      return app.sync();
-    }
-    function run_9() {
-      return app.disconnect();
-    }
-    function run_10() {
-      return window.YuzuMail.configured("yuzu") ? app.openYuzu("create") : app.openSetup("yuzu");
-    }
-    function run_11() {
-      return window.YuzuMail.configured("yuzu") ? app.openYuzu("login") : app.openSetup("yuzu");
-    }
-    function run_12() {
-      return app.connect("google");
-    }
-    function run_13() {
-      return app.connect("microsoft");
-    }
-    function run_14() {
-      return app.openSetup();
-    }
-    return app.state.account ? [{label: app.state.account.email, icon: "user", run: run_7}, {label: "Sync now", icon: "reset", run: run_8}, {label: "Sign out", icon: "x", run: run_9}] : [{label: "Get a @radii-office.com address", icon: "mail", run: run_10}, {label: "Sign in with a Yuzu address", icon: "user", run: run_11}, {label: "Sign in with Google", icon: "user", run: run_12}, {label: "Sign in with Microsoft", icon: "user", run: run_13}, {label: "Set up sign-in…", icon: "gear", run: run_14}];
-  }
-  function run_15() {
-    return app.sync();
-  }
-  function run_16() {
     if (app.state.activeId) {
       app.reply(app.state.activeId);
     } else {
       OS.toast("Open a message first!");
     }
   }
-  function run_17() {
+  function run_7() {
     if (app.state.activeId) {
       app.forward(app.state.activeId);
     } else {
       OS.toast("Open a message first!");
     }
   }
-  function run_18() {
+  function run_8() {
     if (app.state.activeId) {
       app.toggleStar(app.state.activeId);
     }
   }
-  function run_19() {
+  function run_9() {
     if (app.state.activeId) {
       app.deleteEmail(app.state.activeId);
     } else {
       OS.toast("Open a message first!");
     }
   }
-  function menu_3() {
-    function map_f(f) {
-      function run_20() {
+  function menu_2() {
+    function map_f_2(f) {
+      function run_13() {
         app.setFolder(f);
         sync();
       }
-      return {label: app.FOLDERS[f], checked: folderIs(f), icon: ("yz-" + f), run: run_20};
+      return {label: app.FOLDERS[f], checked: folderIs(f), icon: ("yz-" + f), run: run_13};
     }
-    return Object.keys(app.FOLDERS).map(map_f);
+    return Object.keys(app.FOLDERS).map(map_f_2);
   }
-  function menu_4() {
-    function run_21() {
-      return OS.setLayout("office");
-    }
-    function run_22() {
-      return OS.setLayout("classic");
-    }
-    return [{label: "Outlook", checked: true, icon: "layout", run: run_21}, {label: "Yuzu Classic", icon: "sparkle", run: run_22}];
-  }
-  function map_f_2(f) {
-    function run_23() {
+  function map_f_3(f) {
+    function run_15() {
       app.setFolder(f);
       sync();
     }
-    function checked_2() {
-      return folderIs(f);
-    }
-    return {big: true, icon: ("yz-" + f), label: app.FOLDERS[f], run: run_23, checked: checked_2};
+    return {big: true, icon: ("yz-" + f), label: app.FOLDERS[f], run: run_15, checked: () => folderIs(f)};
   }
-  function run_24() {
-    return OS.dialog("Yuzu tips", "<p class=\"os-dlg-text\">Every message supports Keydown, so **bold**, =B=gel orbs=B= and #R(color ink) all work right in the body! Star a message to find it fast later, and Export .YZ any time to back up your whole mailbox! Reply, Forward and Delete work from the reading pane too!</p>", [{label: "Got it!", primary: true, value: true}]);
-  }
-  tabs = [{id: "home", label: "Home", groups: [{label: "New", items: [{big: true, icon: "newDoc", label: "New\nMessage", run: run_6}]}, {label: "Account", items: [{big: true, icon: "user", label: "Account", menu: menu_2}, {big: true, icon: "reset", label: "Sync", run: run_15}]}, {label: "Respond", items: [{big: true, icon: "reply", label: "Reply", run: run_16}, {stack: [{sm: true, icon: "yz-forward", label: "Forward", run: run_17}]}]}, {label: "Manage", items: [{big: true, icon: "star", label: "Star", run: run_18}, {big: true, icon: "trash", label: "Delete", run: run_19}]}, {label: "Folders", items: [{big: true, icon: "yz-inbox", label: "Folder", menu: menu_3}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: menu_4}]}]}, {id: "view", label: "View", groups: [{label: "Show", items: Object.keys(app.FOLDERS).map(map_f_2)}]}, {id: "help", label: "Help", groups: [{label: "Tips", items: [{big: true, icon: "help", label: "Quick\nTips", run: run_24}]}]}];
-  function editor_2() {
-    return null;
-  }
-  function title_2() {
-    return app.state.account ? app.state.account.email : "Not signed in";
-  }
-  function run_25() {
-    return app.openCompose();
-  }
-  function run_26() {
+  tabs = [{id: "home", label: "Home", groups: [{label: "New", items: [{big: true, icon: "newDoc", label: "New\nMessage", run: () => app.openCompose()}]}, {label: "Account", items: [{big: true, icon: "user", label: "Account", menu: () => (app.state.account ? [{label: app.state.account.email, icon: "user", run: () => app.openAccounts()}, {label: "Sync now", icon: "reset", run: () => app.sync()}, {label: "Sign out", icon: "x", run: () => app.disconnect()}] : [{label: "Get a @radii-office.com address", icon: "mail", run: () => (window.YuzuMail.configured("yuzu") ? app.openYuzu("create") : app.openSetup("yuzu"))}, {label: "Sign in with a Yuzu address", icon: "user", run: () => (window.YuzuMail.configured("yuzu") ? app.openYuzu("login") : app.openSetup("yuzu"))}, {label: "Sign in with Google", icon: "user", run: () => app.connect("google")}, {label: "Sign in with Microsoft", icon: "user", run: () => app.connect("microsoft")}, {label: "Set up sign-in…", icon: "gear", run: () => app.openSetup()}])}, {big: true, icon: "reset", label: "Sync", run: () => app.sync()}]}, {label: "Respond", items: [{big: true, icon: "reply", label: "Reply", run: run_6}, {stack: [{sm: true, icon: "yz-forward", label: "Forward", run: run_7}]}]}, {label: "Manage", items: [{big: true, icon: "star", label: "Star", run: run_8}, {big: true, icon: "trash", label: "Delete", run: run_9}]}, {label: "Folders", items: [{big: true, icon: "yz-inbox", label: "Folder", menu: menu_2}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: () => [{label: "Outlook", checked: true, icon: "layout", run: () => OS.setLayout("office")}, {label: "Yuzu Classic", icon: "sparkle", run: () => OS.setLayout("classic")}]}]}]}, {id: "view", label: "View", groups: [{label: "Show", items: Object.keys(app.FOLDERS).map(map_f_3)}]}, {id: "help", label: "Help", groups: [{label: "Tips", items: [{big: true, icon: "help", label: "Quick\nTips", run: () => OS.dialog("Yuzu tips", "<p class=\"os-dlg-text\">Every message supports Keydown, so **bold**, =B=gel orbs=B= and #R(color ink) all work right in the body! Star a message to find it fast later, and Export .YZ any time to back up your whole mailbox! Reply, Forward and Delete work from the reading pane too!</p>", [{label: "Got it!", primary: true, value: true}])}]}]}];
+  function run_16() {
     app.exportYZ();
     OS.flashSaved("Saved!");
   }
-  function status_2() {
-    return [(app.state.account ? ((("<b>" + OS.esc(app.state.account.email)) + "</b>") + ((app.online() ? "" : " (sign in again)"))) : "Not signed in"), (("<b>" + app.inFolder("inbox").length) + "</b> in Inbox"), (("<b>" + app.unreadCount("inbox")) + "</b> unread"), (("Folder <b>" + OS.esc(app.FOLDERS[app.state.folder])) + "</b>")];
-  }
-  function map_f_3(f) {
-    function run_27() {
+  function map_f_4(f) {
+    function run_18() {
       app.setFolder(f);
       sync();
     }
-    function active_2() {
-      return folderIs(f);
-    }
-    return {icon: ("yz-" + f), title: app.FOLDERS[f], run: run_27, active: active_2};
+    return {icon: ("yz-" + f), title: app.FOLDERS[f], run: run_18, active: () => folderIs(f)};
   }
   function search_extra(q) {
-    function keep_m_2(m) {
-      return m.folder !== "trash";
-    }
-    function keep_m_3(m) {
-      return ((m.subject || "")).toLowerCase().includes(q) || ((m.from || "")).toLowerCase().includes(q);
-    }
-    function map_m(m) {
-      function run_28() {
+    function map_m_2(m) {
+      function run_22() {
         app.setFolder(m.folder);
         app.openEmail(m.id);
         sync();
       }
-      return {label: ((("\"" + ((m.subject || "(No subject)"))) + "\" from ") + app.nameOf(m.from)), icon: "mail", where: "Messages", it: {run: run_28}};
+      return {label: ((("\"" + ((m.subject || "(No subject)"))) + "\" from ") + app.nameOf(m.from)), icon: "mail", where: "Messages", it: {run: run_22}};
     }
-    return app.emails().filter(keep_m_2).filter(keep_m_3).slice(0, 6).map(map_m);
+    return app.emails().filter((m) => (m.folder !== "trash")).filter((m) => (((m.subject || "")).toLowerCase().includes(q) || ((m.from || "")).toLowerCase().includes(q))).slice(0, 6).map(map_m_2);
   }
-  OS.init({app: "Yuzu", officeName: "Outlook", kind: "mail", key: "yuzu", icon: "favicon-96.png", officeHint: "A blue ribbon with Home, View and Help tabs, a File screen and search, like Outlook!", classicHint: "The original Yuzu: a blue glass sidebar, gel buttons and a simple inbox!", classicToast: "Yuzu Classic: blue glass and gel!", nova: true, theme: {accent: "#0065ff", "accent-d": "#0048bf", "accent-l": "#dbe9ff", title: "#0052cc", gel1: "#4d94ff", gel2: "#0065ff", "gel-border": "#a3c7ff", "gel-glow": "rgba(0, 101, 255, 0.45)", glow: "rgba(219, 233, 255, 0.9)", "thumb-bg": "#001a4d"}, editor: editor_2, title: title_2, qat: [{icon: "newDoc", title: "New message", run: run_25}, {icon: "save", title: "Export .YZ", run: run_26}], tabs: tabs, backstage: backstage, status: status_2, views: Object.keys(app.FOLDERS).map(map_f_3), searchExtra: search_extra});
+  OS.init({app: "Yuzu", officeName: "Outlook", kind: "mail", key: "yuzu", icon: "favicon-96.png", officeHint: "A blue ribbon with Home, View and Help tabs, a File screen and search, like Outlook!", classicHint: "The original Yuzu: a blue glass sidebar, gel buttons and a simple inbox!", classicToast: "Yuzu Classic: blue glass and gel!", nova: true, theme: {accent: "#0065ff", "accent-d": "#0048bf", "accent-l": "#dbe9ff", title: "#0052cc", gel1: "#4d94ff", gel2: "#0065ff", "gel-border": "#a3c7ff", "gel-glow": "rgba(0, 101, 255, 0.45)", glow: "rgba(219, 233, 255, 0.9)", "thumb-bg": "#001a4d"}, editor: () => null, title: () => (app.state.account ? app.state.account.email : "Not signed in"), qat: [{icon: "newDoc", title: "New message", run: () => app.openCompose()}, {icon: "save", title: "Export .YZ", run: run_16}], tabs: tabs, backstage: backstage, status: () => [(app.state.account ? ((("<b>" + OS.esc(app.state.account.email)) + "</b>") + ((app.online() ? "" : " (sign in again)"))) : "Not signed in"), (("<b>" + app.inFolder("inbox").length) + "</b> in Inbox"), (("<b>" + app.unreadCount("inbox")) + "</b> unread"), (("Folder <b>" + OS.esc(app.FOLDERS[app.state.folder])) + "</b>")], views: Object.keys(app.FOLDERS).map(map_f_4), searchExtra: search_extra});
   stack = document.querySelector(".yz-sidebar .yz-sidebar-actions");
   if (stack) {
     b = document.createElement("button");

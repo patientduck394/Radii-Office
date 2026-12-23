@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Radii Tables! One table tool for Writeout, Bitbook and Amber (identical copies in each).
 # - RadiiTable.open({ onInsert(table) }) shows the Insert Table dialog: a new table, or one
@@ -12,9 +12,7 @@ if window.RadiiTable:
     return
 STYLES = [{"id": "auto", "name": "Auto (matches the app)"}, {"id": "blue", "name": "Aero Blue"}, {"id": "green", "name": "Gel Green"}, {"id": "purple", "name": "Amethyst"}, {"id": "amber", "name": "Amber Glow"}, {"id": "plain", "name": "Plain"}, {"id": "dark", "name": "Night Glass"}, {"id": "flat", "name": "Flat"}, {"id": "flatblue", "name": "Flat Blue"}, {"id": "flatgreen", "name": "Flat Green"}, {"id": "flatpurple", "name": "Flat Purple"}]
 def esc(s):
-    def replace_c(c):
-        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]
-    return String("" if s == None else s).replace(regex("[&<>\"']", "g"), replace_c)
+    return String("" if s == None else s).replace(regex("[&<>\"']", "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c])
 # ---------- the looks ----------
 CSS = "\n.rt-table{border-collapse:separate;border-spacing:0;margin:10px 0;min-width:min(320px,100%);max-width:100%;font-size:.95em;line-height:1.4;border-radius:10px;overflow:hidden;--rt-line:#bae6fd;--rt-ink:#0c4a6e;--rt-head:linear-gradient(180deg,#e0f2fe 0%,#7dd3fc 49%,#38bdf8 51%,#0ea5e9 100%);--rt-head-ink:#fff;--rt-row:#fff;--rt-alt:#f0f9ff;border:1px solid var(--rt-line);box-shadow:0 2px 8px rgba(2,132,199,.15)}\n.rt-table td,.rt-table th{padding:6px 12px;border-right:1px solid var(--rt-line);border-bottom:1px solid var(--rt-line);color:var(--rt-ink);background:var(--rt-row);vertical-align:top;min-width:3em;text-align:left}\n.rt-table tr>:last-child{border-right:0}.rt-table tr:last-child>*{border-bottom:0}\n.rt-table tbody tr:nth-child(even)>td{background:var(--rt-alt)}\n.rt-table th{background:var(--rt-head);color:var(--rt-head-ink);font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.25)}\n.rt-table.rt-green{--rt-line:#bbf7d0;--rt-ink:#14532d;--rt-head:linear-gradient(180deg,#dcfce7 0%,#86efac 49%,#4ade80 51%,#16a34a 100%);--rt-alt:#f0fdf4}\n.rt-table.rt-purple{--rt-line:#e9d5ff;--rt-ink:#581c87;--rt-head:linear-gradient(180deg,#f3e8ff 0%,#d8b4fe 49%,#c084fc 51%,#9333ea 100%);--rt-alt:#faf5ff}\n.rt-table.rt-amber{--rt-line:#fde68a;--rt-ink:#78350f;--rt-head:linear-gradient(180deg,#fef3c7 0%,#fcd34d 49%,#fbbf24 51%,#d97706 100%);--rt-alt:#fffbeb}\n.rt-table.rt-plain{--rt-line:#d4d4d8;--rt-ink:inherit;--rt-head:transparent;--rt-head-ink:inherit;--rt-row:transparent;--rt-alt:transparent;border-radius:0;box-shadow:none}\n.rt-table.rt-plain th{text-shadow:none;border-bottom-width:2px}\n/* Auto: the look tables get when no style is asked for. It takes the app's accent color and, like Markdown in different apps, looks a little different in each Radii Office app. */\n.rt-table.rt-auto{--rt-acc:var(--kd-accent,var(--tw-accent,var(--nv-primary,var(--os-accent,var(--hi,var(--accent,#2563eb))))));--rt-line:color-mix(in srgb,currentColor 20%,transparent);--rt-ink:inherit;--rt-head:color-mix(in srgb,var(--rt-acc) 14%,transparent);--rt-head-ink:inherit;--rt-row:transparent;--rt-alt:color-mix(in srgb,var(--rt-acc) 5%,transparent);border-radius:8px;box-shadow:none}\n.rt-table.rt-auto th{text-shadow:none;border-bottom:2px solid var(--rt-acc)}\n.rt-table.rt-auto tbody tr:hover>td{background:color-mix(in srgb,var(--rt-acc) 10%,transparent)}\nhtml[data-kd-app=\"bitbook\"] .rt-table.rt-auto{border:0;border-radius:0;--rt-head:transparent;--rt-alt:transparent}\nhtml[data-kd-app=\"bitbook\"] .rt-table.rt-auto :is(td,th){border-right:0}\nhtml[data-kd-app=\"bitbook\"] .rt-table.rt-auto th{color:var(--rt-acc);font-weight:700;letter-spacing:.02em}\nhtml[data-kd-app=\"amber\"] .rt-table.rt-auto{border-radius:4px;--rt-head:color-mix(in srgb,currentColor 7%,transparent);--rt-alt:transparent}\nhtml[data-kd-app=\"amber\"] .rt-table.rt-auto th{border-bottom:1px solid var(--rt-line);color:color-mix(in srgb,currentColor 70%,var(--rt-acc));text-transform:uppercase;font-size:.78em;letter-spacing:.07em}\nhtml[data-kd-app=\"imbuer\"] .rt-table.rt-auto{border:0;border-radius:0;border-top:2px solid var(--rt-acc);border-bottom:2px solid var(--rt-acc);--rt-head:transparent;--rt-alt:transparent}\nhtml[data-kd-app=\"imbuer\"] .rt-table.rt-auto :is(td,th){border-right:0}\nhtml[data-kd-app=\"imbuer\"] .rt-table.rt-auto th{border-bottom:1px solid var(--rt-acc)}\nhtml[data-kd-app=\"doxy\"] .rt-table.rt-auto{border-radius:12px;border-color:var(--rt-acc);--rt-alt:color-mix(in srgb,var(--rt-acc) 7%,transparent)}\nhtml[data-kd-app=\"doxy\"] .rt-table.rt-auto th{background:var(--rt-acc);color:#fff;border-bottom:0}\nhtml[data-kd-app=\"humidnotes\"] .rt-table.rt-auto{border:0;border-left:4px solid var(--rt-acc);border-radius:6px;--rt-head:color-mix(in srgb,var(--rt-acc) 12%,transparent);--rt-alt:transparent}\nhtml[data-kd-app=\"humidnotes\"] .rt-table.rt-auto :is(td,th){border-right:0;border-bottom-style:dotted}\nhtml[data-kd-app=\"humidnotes\"] .rt-table.rt-auto th{border-bottom:1px solid var(--rt-acc)}\nhtml[data-kd-app=\"humidnotes\"] .rt-table.rt-auto tbody td:first-child{font-weight:700}\nhtml[data-kd-app=\"waterflow\"] .rt-table.rt-auto{border-radius:0;border:1px solid var(--rt-line);--rt-head:color-mix(in srgb,var(--rt-acc) 10%,transparent);--rt-alt:transparent}\nhtml[data-kd-app=\"waterflow\"] .rt-table.rt-auto :is(td,th){border:1px solid var(--rt-line)}\nhtml[data-kd-app=\"waterflow\"] .rt-table.rt-auto th{border-bottom:1px solid var(--rt-line);text-align:center}\nhtml[data-kd-app=\"flowbin\"] .rt-table.rt-auto{border:0;border-radius:0;--rt-head:transparent;--rt-alt:transparent}\nhtml[data-kd-app=\"flowbin\"] .rt-table.rt-auto :is(td,th){border-right:0}\nhtml[data-kd-app=\"flowbin\"] .rt-table.rt-auto th{border-bottom:1px solid var(--rt-line);font-weight:600;opacity:.75;font-size:.9em}\nhtml[data-kd-app=\"opendb\"] .rt-table.rt-auto,html[data-kd-app=\"docs\"] .rt-table.rt-auto{border-radius:6px;--rt-head:color-mix(in srgb,var(--rt-acc) 20%,transparent)}\nhtml[data-kd-app=\"opendb\"] .rt-table.rt-auto th,html[data-kd-app=\"docs\"] .rt-table.rt-auto th{color:var(--rt-acc);border-bottom-width:1px}\nhtml[data-kd-app=\"phosphor\"] .rt-table.rt-auto{font-size:.88em;border-radius:6px;--rt-alt:transparent}\nhtml[data-kd-app=\"phosphor\"] .rt-table.rt-auto :is(td,th){padding:4px 9px}\nhtml[data-kd-app=\"phosphor\"] .rt-table.rt-auto th{color:var(--rt-acc);border-bottom-width:1px}\n.rt-table.rt-dark{--rt-line:rgba(148,197,255,.35);--rt-ink:#e0f2fe;--rt-head:linear-gradient(180deg,rgba(125,211,252,.55),rgba(14,116,144,.75));--rt-row:rgba(15,23,42,.55);--rt-alt:rgba(30,41,59,.6);backdrop-filter:blur(8px)}\n/* Flat tables: no gradients or shadows. A big rounded outline, thick lines between the cells, a darker header row and striped body rows. */\n.rt-table.rt-flat,.rt-table.rt-flatblue,.rt-table.rt-flatgreen,.rt-table.rt-flatpurple{border-radius:18px;box-shadow:none;border:2px solid var(--rt-line)}\n.rt-table.rt-flat td,.rt-table.rt-flat th,.rt-table.rt-flatblue td,.rt-table.rt-flatblue th,.rt-table.rt-flatgreen td,.rt-table.rt-flatgreen th,.rt-table.rt-flatpurple td,.rt-table.rt-flatpurple th{border-right-width:2px;border-bottom-width:2px;text-shadow:none}\n.rt-table.rt-flat{--rt-line:#9a9a9a;--rt-ink:#333;--rt-head:#d6d6d6;--rt-head-ink:#333;--rt-row:#eee;--rt-alt:#f6f6f6}\n.rt-table.rt-flatblue{--rt-line:#8db5e8;--rt-ink:#1e3a5f;--rt-head:#cfe2f9;--rt-head-ink:#1e3a5f;--rt-row:#ebf3fd;--rt-alt:#f5f9fe}\n.rt-table.rt-flatgreen{--rt-line:#8fcf9f;--rt-ink:#14532d;--rt-head:#d3efd9;--rt-head-ink:#14532d;--rt-row:#edf8f0;--rt-alt:#f6fbf7}\n.rt-table.rt-flatpurple{--rt-line:#b79ae6;--rt-ink:#4c1d95;--rt-head:#e3d6f7;--rt-head-ink:#4c1d95;--rt-row:#f4eefc;--rt-alt:#f9f6fd}\n.rt-table.rt-flat th,.rt-table.rt-flatblue th,.rt-table.rt-flatgreen th,.rt-table.rt-flatpurple th{border-bottom:2px solid var(--rt-line)!important}\n.rt-bar{position:fixed;z-index:2147480000;display:flex;flex-wrap:wrap;gap:3px;padding:4px;border-radius:10px;border:1px solid rgba(14,116,144,.3);background:linear-gradient(180deg,#fff,#e0f2fe);box-shadow:0 6px 18px rgba(2,60,110,.25);font:600 12px system-ui,sans-serif;max-width:calc(100vw - 16px)}\n.rt-bar[hidden]{display:none}\n.rt-bar button{border:1px solid transparent;background:transparent;color:#0c4a6e;border-radius:7px;padding:4px 7px;cursor:pointer;font:inherit;white-space:nowrap}\n.rt-bar button:hover{background:#bae6fd;border-color:#7dd3fc}\n.rt-bar .rt-sep{width:1px;background:#bae6fd;margin:2px 2px}\n.rt-bar .rt-danger{color:#b91c1c}\n.os-dlg.rt-dialog{width:min(640px,calc(100vw - 16px))}.os-dlg.rt-dialog .os-dlg-body{overflow-y:auto}\n.rt-dlg{display:flex;flex-direction:column;gap:12px;min-width:0;font:14px system-ui,sans-serif;color:#0c4a6e}\n.slide-text-content .rt-table,.slide-text-content .rt-table *{text-shadow:none}\n.slide-text-content .rt-table td{font-weight:400}\n.rt-tabs{display:flex;gap:4px;padding:3px;border-radius:10px;background:#e0f2fe;align-self:flex-start}\n.rt-tabs button{border:0;border-radius:8px;padding:6px 14px;background:transparent;color:#0369a1;font:700 13px system-ui,sans-serif;cursor:pointer}\n.rt-tabs button.on{background:#fff;box-shadow:0 1px 3px rgba(2,132,199,.3)}\n.rt-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}\n.rt-row label{display:flex;align-items:center;gap:6px;font-weight:600}\n.rt-row input[type=number],.rt-row input[type=text],.rt-row select{font:14px system-ui,sans-serif;padding:5px 8px;border-radius:7px;border:1px solid #7dd3fc;background:#fff;color:#0c4a6e}\n.rt-row input[type=number]{width:70px}\n.rt-styles{display:flex;flex-wrap:wrap;gap:6px}\n.rt-styles button{border:2px solid transparent;border-radius:9px;padding:3px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 11px system-ui,sans-serif;color:#0c4a6e}\n.rt-styles button.on{border-color:#0284c7}\n.rt-styles .rt-table{margin:0;min-width:0;font-size:9px;box-shadow:none;pointer-events:none}\n.rt-styles .rt-table td,.rt-styles .rt-table th{padding:1px 6px;min-width:0}\n.rt-preview{max-height:220px;overflow:auto;border-radius:10px;border:1px dashed #7dd3fc;padding:6px;background:#f8fafc}\n.rt-preview .rt-table{margin:0}\n.rt-note{font-size:12.5px;color:#475569}\n.rt-note.bad{color:#b91c1c}\n"
 def injectCss():
@@ -37,12 +35,8 @@ def fromRows(rows, opts):
     opts = opts or {}
     injectCss()
     t = document.createElement("table")
-    def any_s(s):
-        return s.id == opts.style
-    t.className = "rt-table rt-" + (opts.style if STYLES.some(any_s) else "auto")
-    def map_r(r):
-        return r.length
-    width = Math.max(1, *rows.map(map_r))
+    t.className = "rt-table rt-" + (opts.style if STYLES.some(lambda s: s.id == opts.style) else "auto")
+    width = Math.max(1, *rows.map(lambda r: r.length))
     def addRow(parent, cells, tag):
         tr = document.createElement("tr")
         cfor let c = 0; c < width; c += 1:
@@ -64,9 +58,7 @@ def fromRows(rows, opts):
         t.appendChild(head)
         body = rows.slice(1)
     tb = document.createElement("tbody")
-    def each_r(r):
-        return addRow(tb, r, "td")
-    body.forEach(each_r)
+    body.forEach(lambda r: addRow(tb, r, "td"))
     if not body.length:
         addRow(tb, [], "td")
     t.appendChild(tb)
@@ -78,9 +70,7 @@ def blank(rows, cols):
     return out
 # ---------- reading Imbuer ----------
 def colNum(letters):
-    def reduce_n(n, ch):
-        return n * 26 + ch.charCodeAt(0) - 64
-    return letters.split("").reduce(reduce_n, 0) - 1
+    return letters.split("").reduce(lambda n, ch: n * 26 + ch.charCodeAt(0) - 64, 0) - 1
 def colName(c):
     s = ""
     c += 1
@@ -195,9 +185,7 @@ def loadEngine():
         def fn_resolve(resolve):
             s = document.createElement("script")
             s.src = "/imbuer/formula_engine.js"
-            def onload_2():
-                return resolve(window.FormulaEngine or None)
-            s.onload = onload_2
+            s.onload = lambda: resolve(window.FormulaEngine or None)
             def onerror_2():
                 engineP = None
                 resolve(None)
@@ -208,9 +196,7 @@ def loadEngine():
 def savedBook():
     try:
         b = JSON.parse(localStorage.getItem("imbuer-book-v2") or "null")
-        def any_s_2(s):
-            return usedArea(s)
-        if b and Array.isArray(b.sheets) and b.sheets.some(any_s_2):
+        if b and Array.isArray(b.sheets) and b.sheets.some(lambda s: usedArea(s)):
             return b
     except Exception as e:
         pass
@@ -261,9 +247,7 @@ def parseDelimited(text, delim):
     if cell != "" or row.length:
         row.push(cell)
         rows.push(row)
-    def all_c(c):
-        return c == ""
-    while rows.length and rows[rows.length - 1].every(all_c):
+    while rows.length and rows[rows.length - 1].every(lambda c: c == ""):
         rows.pop()
     return rows
 # one sheet (or a range of it) as rows of { text, style }, with formulas worked out
@@ -278,9 +262,7 @@ def sheetRows(book, si, rangeText, keepLook, engine):
     hints = None
     if engine:
         try:
-            def map_s(s):
-                return {"name": s.name, "data": s.data or {}, "rows": s.rows or 100, "cols": s.cols or 26}
-            calc = engine.evaluateWorkbook(book.sheets.map(map_s))
+            calc = engine.evaluateWorkbook(book.sheets.map(lambda s: {"name": s.name, "data": s.data or {}, "rows": s.rows or 100, "cols": s.cols or 26}))
             values = calc.values[si] or {}
             hints = (calc.hints or [])[si] or {}
         except Exception as e:
@@ -311,9 +293,7 @@ def styleButtons(pick, current):
         b.appendChild(fromRows([["A", "B"], ["1", "2"], ["3", "4"]], {"header": True, "style": s.id}))
         b.appendChild(document.createTextNode(s.name))
         def on_click():
-            def each_x(x):
-                return x.classList.toggle("on", x == b)
-            wrap.querySelectorAll("button").forEach(each_x)
+            wrap.querySelectorAll("button").forEach(lambda x: x.classList.toggle("on", x == b))
             pick(s.id)
         b.addEventListener("click", on_click)
         wrap.appendChild(b)
@@ -334,22 +314,20 @@ def open(opts):
         refresh()
     body.lastElementChild.appendChild(styleButtons(style_buttons_fn_s, state.style))
     def each_b(b):
-        def on_click_2():
+        def on_click_3():
             state.mode = b.dataset.mode
-            def each_x_2(x):
-                return x.classList.toggle("on", x == b)
-            body.querySelectorAll(".rt-tabs button").forEach(each_x_2)
-            def each_p(p):
+            body.querySelectorAll(".rt-tabs button").forEach(lambda x: x.classList.toggle("on", x == b))
+            def each_p_2(p):
                 p.hidden = p.dataset.pane != state.mode
-            body.querySelectorAll(".rt-pane").forEach(each_p)
+            body.querySelectorAll(".rt-pane").forEach(each_p_2)
             if state.mode == "imbuer" and not state.imp:
                 loadSource()
-        return b.addEventListener("click", on_click_2)
+        return b.addEventListener("click", on_click_3)
     body.querySelectorAll(".rt-tabs button").forEach(each_b)
     def each_k_3(k):
-        def on_input():
+        def on_input_2():
             state[k] = Math.max(1, Math.min(60 if k == "rows" else 15, parseInt(q(k).value, 10) or 1))
-        return q(k).addEventListener("input", on_input)
+        return q(k).addEventListener("input", on_input_2)
     ["rows", "cols"].forEach(each_k_3)
     def on_change():
         state.header = q("header").checked
@@ -377,7 +355,7 @@ def open(opts):
         if not f:
             return
         reader = FileReader()
-        def onload_3():
+        def onload_2():
             text = String(reader.result or "")
             name = f.name.replace(regex(r"\.[^.]+$", ""), "")
             try:
@@ -385,25 +363,23 @@ def open(opts):
                     delim = "\t" if regex(r"\.tsv$", "i").test(f.name) or text.includes("\t") and not text.split("\n")[0].includes(",") else ","
                     rows = parseDelimited(text, delim)
                     data = {}
-                    def each_r_2(r, ri):
-                        def each_v(v, ci):
+                    def each_r(r, ri):
+                        def each_v_2(v, ci):
                             if v != "":
                                 data[colName(ci) + (ri + 1)] = v
-                        return r.forEach(each_v)
-                    rows.forEach(each_r_2)
+                        return r.forEach(each_v_2)
+                    rows.forEach(each_r)
                     setBook({"name": name, "sheets": [{"name": name, "data": data, "styles": {}}]}, f.name)
                 else:
                     setBook(bookFromKs(text, name), f.name)
             except Exception as e:
                 note("That file is not a workbook Imbuer can read!", True)
-        reader.onload = onload_3
+        reader.onload = onload_2
         reader.readAsText(f)
     q("file").addEventListener("change", on_change_5)
     def setBook(b, label):
         state.imp = b
-        def map_s_2(s, i):
-            return "<option value=\"" + i + "\"" + (" selected" if i == b.active | 0 else "") + ">" + esc(s.name or "Sheet" + (i + 1)) + "</option>"
-        q("sheet").innerHTML = b.sheets.map(map_s_2).join("")
+        q("sheet").innerHTML = b.sheets.map(lambda s, i: "<option value=\"" + i + "\"" + (" selected" if i == b.active | 0 else "") + ">" + esc(s.name or "Sheet" + (i + 1)) + "</option>").join("")
         if label:
             note("Opened " + label + "!")
         refresh()
@@ -440,9 +416,7 @@ def open(opts):
         if state.mode == "new":
             rows = blank(state.rows, state.cols)
             if state.header:
-                def map_2(_, i):
-                    return "Column " + (i + 1)
-                rows[0] = rows[0].map(map_2)
+                rows[0] = rows[0].map(lambda _, i: "Column " + (i + 1))
             return fromRows(rows, {"header": state.header, "style": state.style})
         if not last or last.error or not last.rows.length:
             return None
@@ -451,9 +425,7 @@ def open(opts):
         if table and typeof(opts.onInsert) == "function":
             opts.onInsert(table)
     if OS and OS.dialog:
-        def value_2():
-            return build()
-        OS.dialog("Insert Table", body, [{"label": "Cancel", "value": None}, {"label": "Insert", "primary": True, "value": value_2}], {"cls": "rt-dialog"}).then(finish)
+        OS.dialog("Insert Table", body, [{"label": "Cancel", "value": None}, {"label": "Insert", "primary": True, "value": lambda: build()}], {"cls": "rt-dialog"}).then(finish)
     else:
         # a page without the shared shell: a plain modal
         back = document.createElement("div")
@@ -465,14 +437,12 @@ def open(opts):
         foot = document.createElement("div")
         foot.style.cssText = "display:flex;justify-content:flex-end;gap:8px;margin-top:12px"
         foot.innerHTML = "<button type=\"button\">Cancel</button><button type=\"button\">Insert</button>"
+        foot.children[0].onclick = lambda: back.remove()
         def onclick_2():
-            return back.remove()
-        foot.children[0].onclick = onclick_2
-        def onclick_3():
             t = build()
             back.remove()
             finish(t)
-        foot.children[1].onclick = onclick_3
+        foot.children[1].onclick = onclick_2
         box.appendChild(foot)
         back.appendChild(box)
         document.body.appendChild(back)
@@ -487,9 +457,7 @@ def attach(root, opts):
     bar.className = "rt-bar"
     bar.hidden = True
     BTN = [["rowAbove", "↑ Row", "Add a row above"], ["rowBelow", "↓ Row", "Add a row below"], ["colLeft", "← Column", "Add a column to the left"], ["colRight", "→ Column", "Add a column to the right"], ["sep"], ["delRow", "✕ Row", "Delete this row", 1], ["delCol", "✕ Column", "Delete this column", 1], ["sep"], ["header", "Header", "Turn the header row on or off"], ["style", "Style ▾", "Change the table style"], ["sep"], ["delTable", "Delete table", "Delete the whole table", 1]]
-    def map_b(b):
-        return "<span class=\"rt-sep\"></span>" if b[0] == "sep" else "<button type=\"button\" data-act=\"" + b[0] + "\" title=\"" + b[2] + "\"" + (" class=\"rt-danger\"" if b[3] else "") + ">" + b[1] + "</button>"
-    bar.innerHTML = BTN.map(map_b).join("")
+    bar.innerHTML = BTN.map(lambda b: "<span class=\"rt-sep\"></span>" if b[0] == "sep" else "<button type=\"button\" data-act=\"" + b[0] + "\" title=\"" + b[2] + "\"" + (" class=\"rt-danger\"" if b[3] else "") + ">" + b[1] + "</button>").join("")
     document.body.appendChild(bar)
     cell = None
     def tableOf(c):
@@ -567,9 +535,7 @@ def attach(root, opts):
         if name == "rowAbove" or name == "rowBelow":
             like = t.tBodies[0] and t.tBodies[0].rows[0] or tr if tr.parentNode.tagName == "THEAD" else tr
             fresh = document.createElement("tr")
-            def each_c(c):
-                return fresh.appendChild(newCell(c, "td"))
-            Array.from(like.children).forEach(each_c)
+            Array.from(like.children).forEach(lambda c: fresh.appendChild(newCell(c, "td")))
             if tr.parentNode.tagName == "THEAD":
                 const tb = t.tBodies[0] or t.appendChild(document.createElement("tbody"))
                 tb.insertBefore(fresh, tb.firstChild)
@@ -615,9 +581,7 @@ def attach(root, opts):
                 const tb = t.tBodies[0] or t.appendChild(document.createElement("tbody"))
                 def each_th(th):
                     td = document.createElement("td")
-                    def each_a(a):
-                        return td.setAttribute(a.name, a.value)
-                    Array.from(th.attributes).forEach(each_a)
+                    Array.from(th.attributes).forEach(lambda a: td.setAttribute(a.name, a.value))
                     while th.firstChild:
                         td.appendChild(th.firstChild)
                     th.replaceWith(td)
@@ -629,9 +593,7 @@ def attach(root, opts):
                 th = document.createElement("thead")
                 def each_td(td):
                     h = document.createElement("th")
-                    def each_a_2(a):
-                        return h.setAttribute(a.name, a.value)
-                    Array.from(td.attributes).forEach(each_a_2)
+                    Array.from(td.attributes).forEach(lambda a: h.setAttribute(a.name, a.value))
                     while td.firstChild:
                         h.appendChild(td.firstChild)
                     td.replaceWith(h)
@@ -641,9 +603,7 @@ def attach(root, opts):
                 if not t.tBodies[0] or not t.tBodies[0].rows.length:
                     const tb = t.tBodies[0] or t.appendChild(document.createElement("tbody"))
                     r2 = document.createElement("tr")
-                    def each_c_2(c):
-                        return r2.appendChild(newCell(c, "td"))
-                    Array.from(row.children).forEach(each_c_2)
+                    Array.from(row.children).forEach(lambda c: r2.appendChild(newCell(c, "td")))
                     tb.appendChild(r2)
             focusCell(t.rows[0].children[0])
         elif name == "delTable":
@@ -657,10 +617,8 @@ def attach(root, opts):
             return
         changed(t)
         place()
-    def on_mousedown(e):
-        return e.preventDefault()
-    bar.addEventListener("mousedown", on_mousedown)
-    def on_click_3(e):
+    bar.addEventListener("mousedown", lambda e: e.preventDefault())
+    def on_click_4(e):
         b = e.target.closest("button")
         if not b:
             return
@@ -669,25 +627,17 @@ def attach(root, opts):
             t = tableOf(cell)
             if not t:
                 return
-            def map_s_3(s):
-                def run_2():
-                    return setStyle(t, s.id)
-                return {"label": ("✓ " if t.classList.contains("rt-" + s.id) else "") + s.name, "run": run_2}
-            items = STYLES.map(map_s_3)
+            items = STYLES.map(lambda s: {"label": ("✓ " if t.classList.contains("rt-" + s.id) else "") + s.name, "run": lambda: setStyle(t, s.id)})
             if window.OfficeShell and window.OfficeShell.openMenu:
                 window.OfficeShell.openMenu(b, items)
             else:
-                def find_index_s(s):
-                    return t.classList.contains("rt-" + s.id)
-                cur = STYLES.findIndex(find_index_s)
+                cur = STYLES.findIndex(lambda s: t.classList.contains("rt-" + s.id))
                 setStyle(t, STYLES[(cur + 1) % STYLES.length].id)
             return
         act(b.dataset.act)
-    bar.addEventListener("click", on_click_3)
+    bar.addEventListener("click", on_click_4)
     def setStyle(t, id):
-        def each_s_2(s):
-            return t.classList.remove("rt-" + s.id)
-        STYLES.forEach(each_s_2)
+        STYLES.forEach(lambda s: t.classList.remove("rt-" + s.id))
         t.classList.add("rt-table", "rt-" + id)
         changed(t)
     # Tab and Shift+Tab hop between cells (Tab in the last cell adds a row)

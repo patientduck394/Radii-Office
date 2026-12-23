@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Waterflow More! Another round of features:
 # Wiki links       [[Note title]] (or [[Note title|words]]) links notes together, with a Linked here list on the side
@@ -28,9 +28,7 @@ def LS(k, v):
 def vi(name):
     return "<svg viewBox=\"0 0 24 24\" class=\"wm-i\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + ((window.WF_ICONS or {})[name] or "") + "</svg>"
 def notes():
-    def keep_n(n):
-        return not n.trashed
-    return WF.notes().filter(keep_n)
+    return WF.notes().filter(lambda n: not n.trashed)
 def escRe(s):
     return String(s).replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
 def dayKey(t):
@@ -42,9 +40,7 @@ def titleKey(n):
     return WF.titleOf(n).trim().toLowerCase()
 def findByTitle(t):
     k = String(t).trim().toLowerCase()
-    def find_n(n):
-        return titleKey(n) == k
-    return notes().find(find_n) or None
+    return notes().find(lambda n: titleKey(n) == k) or None
 # run fn on the pieces of text outside code fences and inline code
 def mapOutside(text, fn):
     fence = False
@@ -76,9 +72,7 @@ def wikiIn(t):
         def replace_m_2(m, label, kind, v):
             let title
             if kind == "n":
-                def find_x(x):
-                    return x.id == v
-                n = WF.notes().find(find_x)
+                n = WF.notes().find(lambda x: x.id == v)
                 if not n:
                     return m
                 title = WF.titleOf(n)
@@ -126,9 +120,7 @@ document.addEventListener("dblclick", on_dblclick)
 # ---------- linked here (backlinks) ----------
 def backlinks(n):
     re = RegExp("\\[\\[\\s*" + escRe(WF.titleOf(n)) + "\\s*(\\||\\]\\])", "i")
-    def keep_m(m):
-        return m != n and re.test(m.text or "")
-    return notes().filter(keep_m)
+    return notes().filter(lambda m: m != n and re.test(m.text or ""))
 def outgoing(n):
     out = []
     let m
@@ -202,9 +194,7 @@ def historyDialog():
                 $("wm-hbody").innerHTML = window.Keydown.render(wikiOut(kd))
             except Exception as e:
                 $("wm-hbody").textContent = s.text
-            def each_b(b):
-                return b.classList.toggle("on", Number(b.dataset.i) == sel)
-            body.querySelectorAll(".wm-hlist button").forEach(each_b)
+            body.querySelectorAll(".wm-hlist button").forEach(lambda b: b.classList.toggle("on", Number(b.dataset.i) == sel))
             $("wm-hrestore").hidden = sel == 0
         def on_click_3(e):
             b = e.target.closest("button")
@@ -303,17 +293,13 @@ def startTimer(min):
     if not startTimer.iv:
         startTimer.iv = setInterval(timerChip, 1000)
 def timerMenu(anchor):
-    def map_x(x):
-        def fn_2():
-            return startTimer(x[0])
-        return ["Focus for " + x[1], fn_2]
-    items = [[15, "15 minutes"], [25, "25 minutes (a classic)"], [45, "45 minutes"], [60, "An hour"]].map(map_x)
+    items = [[15, "15 minutes"], [25, "25 minutes (a classic)"], [45, "45 minutes"], [60, "An hour"]].map(lambda x: ["Focus for " + x[1], lambda: startTimer(x[0])])
     if timer:
-        def fn_3():
+        def fn_2():
             timer = None
             timerChip()
             WF.toast("Timer stopped!")
-        items.unshift(["Stop the timer", fn_3, "danger"])
+        items.unshift(["Stop the timer", fn_2, "danger"])
     WF.menu(anchor, items)
 # ---------- tasks ----------
 TASK = regex(r"^(\s*(?:[-*+]|\([+.~=*]?\))\s+)\[( |x|X)\](\s+.*)$", "")
@@ -329,22 +315,16 @@ def allTasks():
     return out
 def tasksDialog(filter):
     filter = filter or "open"
-    def keep_t(t):
-        return not t.done
     all = allTasks()
-    open = all.filter(keep_t).length
-    def keep_t_2(t):
-        return filter == "all" or (not t.done if filter == "open" else t.done)
-    shown = all.filter(keep_t_2)
+    open = all.filter(lambda t: not t.done).length
+    shown = all.filter(lambda t: filter == "all" or (not t.done if filter == "open" else t.done))
     groups = Map()
     def each_t(t):
         if not groups.has(t.n):
             groups.set(t.n, [])
         groups.get(t.n).push(t)
     shown.forEach(each_t)
-    def map_f(f):
-        return "<button type=\"button\" data-f=\"" + f[0] + "\" class=\"" + ("on" if f[0] == filter else "") + "\">" + f[1] + "</button>"
-    html = "<div class=\"wm-seg\" role=\"tablist\">" + [["open", "To do (" + open + ")"], ["done", "Done (" + (all.length - open) + ")"], ["all", "All"]].map(map_f).join("") + "</div>"
+    html = "<div class=\"wm-seg\" role=\"tablist\">" + [["open", "To do (" + open + ")"], ["done", "Done (" + (all.length - open) + ")"], ["all", "All"]].map(lambda f: "<button type=\"button\" data-f=\"" + f[0] + "\" class=\"" + ("on" if f[0] == filter else "") + "\">" + f[1] + "</button>").join("") + "</div>"
     html += "<div class=\"wm-add\"><input type=\"text\" id=\"wm-tin\" placeholder=\"Add a task to your Tasks note\" maxlength=\"140\"><button type=\"button\" class=\"wf-gel\" id=\"wm-tadd\">" + vi("plus") + "Add</button></div>"
     def map_g(g):
         def map_t(t):
@@ -356,9 +336,7 @@ def tasksDialog(filter):
             c = e.target.closest("input[type=checkbox][data-n]")
             if not c:
                 return
-            def find_x_2(x):
-                return x.id == c.dataset.n
-            n = WF.notes().find(find_x_2)
+            n = WF.notes().find(lambda x: x.id == c.dataset.n)
             if not n:
                 return
             if n == WF.cur():
@@ -388,9 +366,7 @@ def tasksDialog(filter):
             v = $("wm-tin").value.trim()
             if not v:
                 return
-            def find_x_3(x):
-                return x.title == "Tasks"
-            n = notes().find(find_x_3)
+            n = notes().find(lambda x: x.title == "Tasks")
             if not n:
                 n = WF.newNote({"title": "Tasks", "tags": ["tasks"], "text": ""}, False)
             if n == WF.cur():
@@ -413,18 +389,14 @@ calM = Date()
 calM.setDate(1)
 calSel = dayKey(Date.now())
 def journalNb():
-    def find_b(b):
-        return b.name == "Journal"
-    jb = WF.nbs().find(find_b)
+    jb = WF.nbs().find(lambda b: b.name == "Journal")
     if not jb:
         jb = {"id": WF.uid(), "name": "Journal", "color": WF.COLORS[6]}
         WF.nbs().push(jb)
         WF.saveNbs()
     return jb
 def openDay(key):
-    def find_x_4(x):
-        return x.title == key
-    n = notes().find(find_x_4)
+    n = notes().find(lambda x: x.title == key)
     if not n:
         d = Date(key + "T12:00:00")
         jb = journalNb()
@@ -458,12 +430,8 @@ def calDialog():
         k = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0")
         c = counts[k] or 0
         cells += "<button type=\"button\" data-d=\"" + k + "\" class=\"" + ("today " if k == todayK else "") + ("sel " if k == calSel else "") + ("jr" if journal[k] else "") + "\"><b>" + d + "</b><u>" + ("<s></s>".repeat(Math.min(3, c)) if c else "") + "</u></button>"
-    def keep_n_2(n):
-        return dayKey(n.created) == calSel or dayKey(n.updated) == calSel
-    dayNotes = notes().filter(keep_n_2)
-    def map_n(n):
-        return "<button type=\"button\" class=\"wm-link\" data-note=\"" + esc(n.id) + "\">" + esc(WF.titleOf(n)) + "</button>"
-    html = "<div class=\"wm-calhead\"><button type=\"button\" class=\"wf-mini\" data-m=\"-1\" title=\"Last month\">" + vi("chevron-left") + "</button><b>" + esc(calM.toLocaleDateString([], {"month": "long", "year": "numeric"})) + "</b><button type=\"button\" class=\"wf-mini\" data-m=\"1\" title=\"Next month\">" + vi("chevron-right") + "</button><button type=\"button\" class=\"wf-ghost wm-todaybtn\" data-m=\"0\">Today</button></div>" + "<div class=\"wm-cal\"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>" + cells + "</div>" + "<h4>" + esc(Date(calSel + "T12:00:00").toLocaleDateString([], {"weekday": "long", "month": "long", "day": "numeric"})) + "</h4>" + "<div class=\"wm-daylist\">" + (dayNotes.map(map_n).join("") if dayNotes.length else "<p class=\"wm-note\">No notes on this day yet!</p>") + "</div>" + "<button type=\"button\" class=\"wf-gel\" id=\"wm-openday\">" + vi("calendar-check") + ("Open this day's journal note" if journal[calSel] else "Start a journal note for this day") + "</button>"
+    dayNotes = notes().filter(lambda n: dayKey(n.created) == calSel or dayKey(n.updated) == calSel)
+    html = "<div class=\"wm-calhead\"><button type=\"button\" class=\"wf-mini\" data-m=\"-1\" title=\"Last month\">" + vi("chevron-left") + "</button><b>" + esc(calM.toLocaleDateString([], {"month": "long", "year": "numeric"})) + "</b><button type=\"button\" class=\"wf-mini\" data-m=\"1\" title=\"Next month\">" + vi("chevron-right") + "</button><button type=\"button\" class=\"wf-ghost wm-todaybtn\" data-m=\"0\">Today</button></div>" + "<div class=\"wm-cal\"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>" + cells + "</div>" + "<h4>" + esc(Date(calSel + "T12:00:00").toLocaleDateString([], {"weekday": "long", "month": "long", "day": "numeric"})) + "</h4>" + "<div class=\"wm-daylist\">" + (dayNotes.map(lambda n: "<button type=\"button\" class=\"wm-link\" data-note=\"" + esc(n.id) + "\">" + esc(WF.titleOf(n)) + "</button>").join("") if dayNotes.length else "<p class=\"wm-note\">No notes on this day yet!</p>") + "</div>" + "<button type=\"button\" class=\"wf-gel\" id=\"wm-openday\">" + vi("calendar-check") + ("Open this day's journal note" if journal[calSel] else "Start a journal note for this day") + "</button>"
     def dialog_fn_body_3(body):
         def onclick_2(e):
             mo = e.target.closest("[data-m]")
@@ -508,11 +476,7 @@ def templatesDialog(insertMode):
     mine = userTpl()
     def card(t, i, user):
         return "<button type=\"button\" class=\"wm-tcard\" data-i=\"" + i + "\" data-user=\"" + (1 if user else 0) + "\"><b>" + esc(t[0]) + "</b><span>" + esc(t[1]) + "</span>" + ("<em data-del=\"" + i + "\" title=\"Delete this template\">" + vi("x") + "</em>" if user else "") + "</button>"
-    def map_t_2(t, i):
-        return card(t, i, False)
-    def map_t_3(t, i):
-        return card([t.name, t.desc or "Your own template"], i, True)
-    html = "<p class=\"wm-note\">" + ("Pick one to add to the end of this note!" if insertMode else "Pick one to start a new note from it!") + "</p><div class=\"wm-tgrid\">" + TEMPLATES.map(map_t_2).join("") + "</div>" + "<h4>Your templates</h4><div class=\"wm-tgrid\">" + (mine.map(map_t_3).join("") if mine.length else "<p class=\"wm-note\">Open a note and run \"Save this note as a template\" (Ctrl+K) to keep it here!</p>") + "</div>"
+    html = "<p class=\"wm-note\">" + ("Pick one to add to the end of this note!" if insertMode else "Pick one to start a new note from it!") + "</p><div class=\"wm-tgrid\">" + TEMPLATES.map(lambda t, i: card(t, i, False)).join("") + "</div>" + "<h4>Your templates</h4><div class=\"wm-tgrid\">" + (mine.map(lambda t, i: card([t.name, t.desc or "Your own template"], i, True)).join("") if mine.length else "<p class=\"wm-note\">Open a note and run \"Save this note as a template\" (Ctrl+K) to keep it here!</p>") + "</div>"
     def dialog_fn_body_4(body):
         def on_click_7(e):
             del_ = e.target.closest("[data-del]")
@@ -563,9 +527,7 @@ def saveAsTemplate():
 def statsDialog():
     ns = notes()
     lg = logRead()
-    def reduce_a(a, n):
-        return a + WF.words(n.text)
-    totalWords = ns.reduce(reduce_a, 0)
+    totalWords = ns.reduce(lambda a, n: a + WF.words(n.text), 0)
     days = Set()
     def each_n_3(n):
         days.add(dayKey(n.created))
@@ -588,34 +550,22 @@ def statsDialog():
         dd.setDate(dd.getDate() - i)
         const k = dayKey(dd)
         bars.push([k, lg[k] or 0, dd])
-    def map_b(b):
-        return b[1]
-    max = Math.max(50, *bars.map(map_b))
-    def map_b_2(b, i):
+    max = Math.max(50, *bars.map(lambda b: b[1]))
+    def map_b(b, i):
         h = Math.round(b[1] / max * 62)
         return "<rect x=\"" + (i * 20 + 3) + "\" y=\"" + (70 - h) + "\" width=\"14\" height=\"" + Math.max(2, h) + "\" rx=\"4\" class=\"" + ("now" if i == 13 else "") + "\"><title>" + esc(b[2].toLocaleDateString([], {"month": "short", "day": "numeric"})) + ": " + b[1] + " words</title></rect><text x=\"" + (i * 20 + 10) + "\" y=\"85\" text-anchor=\"middle\">" + b[2].getDate() + "</text>"
-    svg = "<svg class=\"wm-chart\" viewBox=\"0 0 280 90\" role=\"img\" aria-label=\"Words written in the last 14 days\">" + bars.map(map_b_2).join("") + "</svg>"
+    svg = "<svg class=\"wm-chart\" viewBox=\"0 0 280 90\" role=\"img\" aria-label=\"Words written in the last 14 days\">" + bars.map(map_b).join("") + "</svg>"
     tc = {}
     def each_n_4(n):
-        def each_t_2(t):
+        def each_t_3(t):
             tc[t] = (tc[t] or 0) + 1
-        return (n.tags or []).forEach(each_t_2)
+        return (n.tags or []).forEach(each_t_3)
     ns.forEach(each_n_4)
-    def compare_a(a, b):
-        return tc[b] - tc[a]
-    tags = Object.keys(tc).sort(compare_a).slice(0, 8)
-    def compare_a_2(a, b):
-        return WF.words(b.text) - WF.words(a.text)
-    longest = ns.slice().sort(compare_a_2).slice(0, 5)
+    tags = Object.keys(tc).sort(lambda a, b: tc[b] - tc[a]).slice(0, 8)
+    longest = ns.slice().sort(lambda a, b: WF.words(b.text) - WF.words(a.text)).slice(0, 5)
     def tile(n, l):
         return "<div class=\"wm-tile\"><b>" + n + "</b><span>" + l + "</span></div>"
-    def keep_t_3(t):
-        return not t.done
-    def map_t_4(t):
-        return "<span>#" + esc(t) + " <b>" + tc[t] + "</b></span>"
-    def map_n_2(n):
-        return "<button type=\"button\" class=\"wm-link wm-row\" data-note=\"" + esc(n.id) + "\"><span>" + esc(WF.titleOf(n)) + "</span><i>" + plural(WF.words(n.text), "word") + "</i></button>"
-    html = "<div class=\"wm-tiles\">" + tile(ns.length, "notes") + tile(totalWords.toLocaleString(), "words") + tile(streak, "day streak" if streak == 1 else "day streak") + tile(allTasks().filter(keep_t_3).length, "open tasks") + "</div>" + "<h4>Words written, last 14 days</h4>" + svg + "<h4>Top tags</h4><div class=\"wm-tags\">" + (tags.map(map_t_4).join("") if tags.length else "<p class=\"wm-note\">Add tags to your notes and they appear here!</p>") + "</div>" + "<h4>Longest notes</h4>" + longest.map(map_n_2).join("")
+    html = "<div class=\"wm-tiles\">" + tile(ns.length, "notes") + tile(totalWords.toLocaleString(), "words") + tile(streak, "day streak" if streak == 1 else "day streak") + tile(allTasks().filter(lambda t: not t.done).length, "open tasks") + "</div>" + "<h4>Words written, last 14 days</h4>" + svg + "<h4>Top tags</h4><div class=\"wm-tags\">" + (tags.map(lambda t: "<span>#" + esc(t) + " <b>" + tc[t] + "</b></span>").join("") if tags.length else "<p class=\"wm-note\">Add tags to your notes and they appear here!</p>") + "</div>" + "<h4>Longest notes</h4>" + longest.map(lambda n: "<button type=\"button\" class=\"wm-link wm-row\" data-note=\"" + esc(n.id) + "\"><span>" + esc(WF.titleOf(n)) + "</span><i>" + plural(WF.words(n.text), "word") + "</i></button>").join("")
     def dialog_fn_body_5(body):
         def on_click_9(e):
             l = e.target.closest("[data-note]")
@@ -648,9 +598,7 @@ def findDialog():
             r = re()
             m = (n.text or "").match(r) if r else None
             $("wm-fn").textContent = "Type something to find!" if not r else (plural(m.length, "match") + " in this note!" if m else "No matches!")
-        def each_id(id):
-            return $(id).addEventListener("input", count)
-        ["wm-ff", "wm-fc", "wm-fw"].forEach(each_id)
+        ["wm-ff", "wm-fc", "wm-fw"].forEach(lambda id: $(id).addEventListener("input", count))
         def on_click_10():
             WF.readMode()
             r = re()
@@ -661,9 +609,7 @@ def findDialog():
                 WF.toast("No matches!")
                 return
             snap(n, True)
-            def replace_2():
-                return lastFind.r
-            n.text = n.text.replace(r, replace_2)
+            n.text = n.text.replace(r, lambda: lastFind.r)
             WF.touch(n)
             WF.closeDialog()
             WF.loadMode()
@@ -671,9 +617,7 @@ def findDialog():
             WF.renderList()
             WF.toast("Replaced " + plural(k, "match") + "! (The old version is in History.)")
         $("wm-fgo").addEventListener("click", on_click_10)
-        def later_3():
-            return $("wm-ff").focus()
-        setTimeout(later_3, 30)
+        setTimeout(lambda: $("wm-ff").focus(), 30)
         count()
     WF.dialog("Find and replace in this note", "<label class=\"wm-field\"><span>Find</span><input type=\"text\" id=\"wm-ff\" spellcheck=\"false\"></label><label class=\"wm-field\"><span>Replace with</span><input type=\"text\" id=\"wm-fr\" spellcheck=\"false\"></label><label class=\"wm-check\"><input type=\"checkbox\" id=\"wm-fc\"> Match upper and lower case</label><label class=\"wm-check\"><input type=\"checkbox\" id=\"wm-fw\"> Whole words only</label><p class=\"wm-note\" id=\"wm-fn\">Type something to find!</p><button type=\"button\" class=\"wf-gel\" id=\"wm-fgo\">" + vi("replace") + "Replace all</button>", dialog_fn_3)
 # ---------- quick capture ----------
@@ -683,9 +627,7 @@ def captureDialog():
             t = $("wm-cap").value.trim()
             if not t:
                 return
-            def find_b_2(b):
-                return b.name == "Inbox"
-            nb = WF.nbs().find(find_b_2)
+            nb = WF.nbs().find(lambda b: b.name == "Inbox")
             if not nb:
                 nb = {"id": WF.uid(), "name": "Inbox", "color": WF.COLORS[2]}
                 WF.nbs().push(nb)
@@ -702,9 +644,7 @@ def captureDialog():
             if (e.metaKey or e.ctrlKey) and e.key == "Enter":
                 go()
         $("wm-cap").addEventListener("keydown", on_keydown_2)
-        def later_4():
-            return $("wm-cap").focus()
-        setTimeout(later_4, 30)
+        setTimeout(lambda: $("wm-cap").focus(), 30)
     WF.dialog("Quick capture", "<p class=\"wm-note\">Jot it down now, sort it later! It lands in your Inbox notebook.</p><textarea id=\"wm-cap\" rows=\"6\" placeholder=\"What is on your mind?\"></textarea><button type=\"button\" class=\"wf-gel\" id=\"wm-capgo\">" + vi("inbox") + "Save to Inbox</button>", dialog_fn_4)
 # ---------- typewriter mode ----------
 def applyType():
@@ -752,9 +692,7 @@ BADGE_STYLES = ["soft", "solid", "outline", "dashed", "pill", "square", "tag", "
 BADGE_ICONS = ["star", "check", "bolt", "heart", "flag", "info", "fire", "rocket", "sparkle", "bell", "lock", "user", "tag", "clock", "bug", "gift", "crown", "leaf", "flask", "shield"]
 def badgeDialog():
     def opts(a, sel):
-        def map_x_2(x):
-            return "<option value=\"" + x + "\"" + (" selected" if x == sel else "") + ">" + x[0].toUpperCase() + x.slice(1) + "</option>"
-        return a.map(map_x_2).join("")
+        return a.map(lambda x: "<option value=\"" + x + "\"" + (" selected" if x == sel else "") + ">" + x[0].toUpperCase() + x.slice(1) + "</option>").join("")
     def dialog_fn_5():
         def src():
             p = [$("wm-bt").value.replace(regex(r"[{}|\n]", "g"), " ").trim(), $("wm-bc").value, $("wm-bs").value]
@@ -771,35 +709,25 @@ def badgeDialog():
                     window.KeydownNext.apply(b)
             except Exception as e:
                 pass
-        def each_id_2(id):
+        def each_id(id):
             $(id).addEventListener("input", draw)
             $(id).addEventListener("change", draw)
-        ["wm-bt", "wm-bc", "wm-bs", "wm-bi", "wm-bz"].forEach(each_id_2)
+        ["wm-bt", "wm-bc", "wm-bs", "wm-bi", "wm-bz"].forEach(each_id)
         def on_click_11():
             s = src()
             WF.closeDialog()
-            def insert_text_fn():
-                return s + " "
-            WF.insertText(None, insert_text_fn)
+            WF.insertText(None, lambda: s + " ")
         $("wm-bgo").addEventListener("click", on_click_11)
         draw()
     WF.dialog("Insert a badge", "<div class=\"wm-badgeprev\" id=\"wm-bp\"></div><label class=\"wm-field\"><span>Words (empty for just the icon)</span><input type=\"text\" id=\"wm-bt\" value=\"New\" maxlength=\"30\"></label><div class=\"wm-two\"><label class=\"wm-field\"><span>Color</span><select id=\"wm-bc\">" + opts(BADGE_COLORS, "blue") + "</select></label><label class=\"wm-field\"><span>Style</span><select id=\"wm-bs\">" + opts(BADGE_STYLES, "soft") + "</select></label></div><div class=\"wm-two\"><label class=\"wm-field\"><span>Icon</span><select id=\"wm-bi\"><option value=\"\">None</option>" + opts(BADGE_ICONS, "star") + "</select></label><label class=\"wm-field\"><span>Size</span><select id=\"wm-bz\"><option value=\"xs\">Tiny</option><option value=\"sm\">Small</option><option value=\"md\" selected>Normal</option><option value=\"lg\">Large</option></select></label></div><button type=\"button\" class=\"wf-gel\" id=\"wm-bgo\">" + vi("badge-check") + "Insert badge</button>", dialog_fn_5)
 def linkPicker():
     cur = WF.cur()
-    def keep_n_3(n):
-        return n != cur
-    def compare_a_3(a, b):
-        return b.updated - a.updated
-    list = notes().filter(keep_n_3).sort(compare_a_3)
+    list = notes().filter(lambda n: n != cur).sort(lambda a, b: b.updated - a.updated)
     def dialog_fn_body_6(body):
         def draw():
             q = $("wm-lq").value.trim().toLowerCase()
-            def keep_n_4(n):
-                return not q or WF.titleOf(n).toLowerCase().includes(q)
-            hits = list.filter(keep_n_4).slice(0, 40)
-            def map_n_3(n):
-                return "<button type=\"button\" data-id=\"" + esc(n.id) + "\">" + vi("file-text") + "<span>" + esc(WF.titleOf(n)) + "</span></button>"
-            $("wm-ll").innerHTML = hits.map(map_n_3).join("") + ("<button type=\"button\" data-new=\"1\">" + vi("plus") + "<span>Make a new note called \"" + esc($("wm-lq").value.trim()) + "\"</span></button>" if q else "") or "<p class=\"wm-note\">No other notes yet!</p>"
+            hits = list.filter(lambda n: not q or WF.titleOf(n).toLowerCase().includes(q)).slice(0, 40)
+            $("wm-ll").innerHTML = hits.map(lambda n: "<button type=\"button\" data-id=\"" + esc(n.id) + "\">" + vi("file-text") + "<span>" + esc(WF.titleOf(n)) + "</span></button>").join("") + ("<button type=\"button\" data-new=\"1\">" + vi("plus") + "<span>Make a new note called \"" + esc($("wm-lq").value.trim()) + "\"</span></button>" if q else "") or "<p class=\"wm-note\">No other notes yet!</p>"
         $("wm-lq").addEventListener("input", draw)
         def on_click_12(e):
             b = e.target.closest("button[data-id], button[data-new]")
@@ -809,51 +737,25 @@ def linkPicker():
             if b.dataset.new:
                 t = $("wm-lq").value.trim()
             else:
-                def find_x_5(x):
-                    return x.id == b.dataset.id
-                n = WF.notes().find(find_x_5)
+                n = WF.notes().find(lambda x: x.id == b.dataset.id)
                 t = n and WF.titleOf(n)
             if not t:
                 return
             WF.closeDialog()
             if WF.mode() == "source":
-                def insert_text_fn_sel(sel):
-                    return "[[" + t + ("|" + sel if sel and sel != t else "") + "]] "
-                WF.insertText(None, insert_text_fn_sel)
+                WF.insertText(None, lambda sel: "[[" + t + ("|" + sel if sel and sel != t else "") + "]] ")
                 return
-            def insert_text_fn_sel_2(sel):
+            def insert_text_fn_sel(sel):
                 const n = findByTitle(t)
                 return "[" + (sel or t) + "](#" + ("n=" + n.id if n else "new=" + encodeURIComponent(t)) + ") "
-            WF.insertText(None, insert_text_fn_sel_2)
+            WF.insertText(None, insert_text_fn_sel)
         body.addEventListener("click", on_click_12)
         draw()
-        def later_5():
-            return $("wm-lq").focus()
-        setTimeout(later_5, 30)
+        setTimeout(lambda: $("wm-lq").focus(), 30)
     WF.dialog("Link to a note", "<input type=\"text\" id=\"wm-lq\" class=\"wm-search\" placeholder=\"Search your notes\" autocomplete=\"off\"><div class=\"wm-picklist\" id=\"wm-ll\"></div>", dialog_fn_body_6)
 def insertMenu(anchor):
     now = Date()
-    def fn_4():
-        def insert_text_fn_2():
-            return now.toLocaleDateString([], {"weekday": "long", "year": "numeric", "month": "long", "day": "numeric"})
-        return WF.insertText(None, insert_text_fn_2)
-    def fn_5():
-        def insert_text_fn_3():
-            return Date().toLocaleTimeString([], {"hour": "numeric", "minute": "2-digit"})
-        return WF.insertText(None, insert_text_fn_3)
-    def fn_6():
-        return WF.insertText("- [ ] First thing\n- [ ] Second thing\n- [ ] Third thing")
-    def fn_7():
-        return WF.insertText("::toc 3 Contents")
-    def fn_8():
-        return WF.insertText("::wordcount")
-    def fn_9():
-        return WF.insertText("::note Good to know\nThe words go here.\n::end")
-    def fn_10():
-        return WF.insertText("::warning Careful\nThe words go here.\n::end")
-    def fn_11():
-        return templatesDialog(True)
-    WF.menu(anchor, [["Link to a note…", linkPicker], "-", ["Today's date", fn_4], ["The time", fn_5], "-", ["Checklist", fn_6], ["Table of contents", fn_7], ["Word count", fn_8], ["Note box", fn_9], ["Warning box", fn_10], ["Badge…", badgeDialog], "-", ["Template…", fn_11]])
+    WF.menu(anchor, [["Link to a note…", linkPicker], "-", ["Today's date", lambda: WF.insertText(None, lambda: now.toLocaleDateString([], {"weekday": "long", "year": "numeric", "month": "long", "day": "numeric"}))], ["The time", lambda: WF.insertText(None, lambda: Date().toLocaleTimeString([], {"hour": "numeric", "minute": "2-digit"}))], "-", ["Checklist", lambda: WF.insertText("- [ ] First thing\n- [ ] Second thing\n- [ ] Third thing")], ["Table of contents", lambda: WF.insertText("::toc 3 Contents")], ["Word count", lambda: WF.insertText("::wordcount")], ["Note box", lambda: WF.insertText("::note Good to know\nThe words go here.\n::end")], ["Warning box", lambda: WF.insertText("::warning Careful\nThe words go here.\n::end")], ["Badge…", badgeDialog], "-", ["Template…", lambda: templatesDialog(True)]])
 def mountInsertButton():
     t = $("wf-tools")
     if not t or t.querySelector("[data-t=\"wm\"]"):
@@ -880,11 +782,7 @@ def randomNote():
     WF.readMode()
     WF.openNote(ns[Math.floor(Math.random() * ns.length)])
 def oldNote():
-    def keep_n_5(n):
-        return not n.scratch
-    def compare_a_4(a, b):
-        return a.updated - b.updated
-    ns = notes().filter(keep_n_5).sort(compare_a_4)
+    ns = notes().filter(lambda n: not n.scratch).sort(lambda a, b: a.updated - b.updated)
     if not ns.length:
         return
     WF.readMode()
@@ -892,31 +790,17 @@ def oldNote():
     WF.toast("The note you have not touched for longest!")
 def copyText(t, msg):
     try:
-        def then_2():
-            return WF.toast(msg)
-        def then_3():
-            return WF.toast("The browser would not let me copy!")
-        navigator.clipboard.writeText(t).then(then_2, then_3)
+        navigator.clipboard.writeText(t).then(lambda: WF.toast(msg), lambda: WF.toast("The browser would not let me copy!"))
     except Exception as e:
         WF.toast("The browser would not let me copy!")
 def commands():
     cur = WF.cur()
-    def fn_12():
-        return binderDialog()
-    def fn_13():
-        return templatesDialog(False)
-    def fn_14():
-        return tasksDialog()
-    def fn_15():
-        return startTimer(25)
-    c = [["New binder", "", fn_12], ["Templates: start a note from one", "", fn_13], ["Tasks from every note", "", fn_14], ["Calendar", "", calDialog], ["Your writing stats", "", statsDialog], ["Quick capture to the Inbox", "Ctrl+Alt+Q", captureDialog], ["Daily word goal…", "", goalDialog], ["Focus timer: 25 minutes", "", fn_15], ["Typewriter mode", "", toggleType], ["Open a random note", "", randomNote], ["Open the note you have not touched longest", "", oldNote]]
+    c = [["New binder", "", lambda: binderDialog()], ["Templates: start a note from one", "", lambda: templatesDialog(False)], ["Tasks from every note", "", lambda: tasksDialog()], ["Calendar", "", calDialog], ["Your writing stats", "", statsDialog], ["Quick capture to the Inbox", "Ctrl+Alt+Q", captureDialog], ["Daily word goal…", "", goalDialog], ["Focus timer: 25 minutes", "", lambda: startTimer(25)], ["Typewriter mode", "", toggleType], ["Open a random note", "", randomNote], ["Open the note you have not touched longest", "", oldNote]]
     if cur:
-        def fn_16():
-            return copyText("[[" + WF.titleOf(cur) + "]]", "Copied! Paste it into any note to link here!")
-        def fn_17():
+        def fn_3():
             WF.readMode()
             copyText(WF.plain(cur.text), "Copied the words of this note!")
-        c.push(["History of this note", "", historyDialog], ["Find and replace in this note", "", findDialog], ["Save this note as a template", "", saveAsTemplate], ["Insert a link to another note", "", linkPicker], ["Insert a badge", "", badgeDialog], ["Copy a [[link]] to this note", "", fn_16], ["Copy this note as plain text", "", fn_17])
+        c.push(["History of this note", "", historyDialog], ["Find and replace in this note", "", findDialog], ["Save this note as a template", "", saveAsTemplate], ["Insert a link to another note", "", linkPicker], ["Insert a badge", "", badgeDialog], ["Copy a [[link]] to this note", "", lambda: copyText("[[" + WF.titleOf(cur) + "]]", "Copied! Paste it into any note to link here!")], ["Copy this note as plain text", "", fn_3])
     return c
 # ---------- hooks the app calls ----------
 backT = 0
@@ -948,9 +832,7 @@ def mountRail():
     row = document.createElement("div")
     row.className = "wf-railbtns wm-rail"
     row.id = "wm-rail"
-    def map_b_3(b):
-        return "<button type=\"button\" class=\"wf-ghost\" data-wm=\"" + b[0] + "\" title=\"" + b[3] + "\">" + vi(b[1]) + b[2] + "</button>"
-    row.innerHTML = [["tasks", "list-checks", "Tasks", "Every checkbox from every note"], ["cal", "calendar-days", "Calendar", "Your journal by month"], ["tpl", "layout-template", "Templates", "Start a note from a template"], ["stats", "chart-column", "Writing", "Streaks and words per day"]].map(map_b_3).join("")
+    row.innerHTML = [["tasks", "list-checks", "Tasks", "Every checkbox from every note"], ["cal", "calendar-days", "Calendar", "Your journal by month"], ["tpl", "layout-template", "Templates", "Start a note from a template"], ["stats", "chart-column", "Writing", "Streaks and words per day"]].map(lambda b: "<button type=\"button\" class=\"wf-ghost\" data-wm=\"" + b[0] + "\" title=\"" + b[3] + "\">" + vi(b[1]) + b[2] + "</button>").join("")
     rb.parentNode.insertBefore(row, rb)
     def on_click_14(e):
         b = e.target.closest("[data-wm]")
@@ -979,16 +861,10 @@ def mountFoot():
     start.id = "wm-timerbtn"
     start.title = "Focus timer"
     start.innerHTML = vi("timer") + "<span>Focus</span>"
-    def each_x(x):
-        return foot.insertBefore(x, when)
-    [start, tm, goal].forEach(each_x)
+    [start, tm, goal].forEach(lambda x: foot.insertBefore(x, when))
     goal.addEventListener("click", goalDialog)
-    def on_click_15():
-        return timerMenu(tm)
-    tm.addEventListener("click", on_click_15)
-    def on_click_16():
-        return timerMenu(start)
-    start.addEventListener("click", on_click_16)
+    tm.addEventListener("click", lambda: timerMenu(tm))
+    start.addEventListener("click", lambda: timerMenu(start))
     goalChip()
     timerChip()
 def on_keydown_3(e):
@@ -1004,15 +880,11 @@ def binderTone(hex):
     m = regex(r"^#([0-9a-f]{6})$", "i").exec(hex or "")
     if not m:
         return {"ink": "#fff", "edge": hex or "#e5484d"}
-    def map_i(i):
-        return parseInt(m[1].substr(i, 2), 16)
-    v = [0, 2, 4].map(map_i)
+    v = [0, 2, 4].map(lambda i: parseInt(m[1].substr(i, 2), 16))
     lum = (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255
     light = lum > 0.7
     k = 0.72 if light else 1
-    def map_c(c):
-        return Math.round(c * k).toString(16).padStart(2, "0")
-    return {"ink": "#16324a" if light else "#fff", "edge": "#" + v.map(map_c).join(""), "light": light}
+    return {"ink": "#16324a" if light else "#fff", "edge": "#" + v.map(lambda c: Math.round(c * k).toString(16).padStart(2, "0")).join(""), "light": light}
 BINDER_STYLES = [["clear", "Clear plastic"], ["solid", "Solid"], ["frosted", "Frosted"], ["glossy", "Glossy"], ["manila", "Manila"], ["leather", "Leather"], ["ring", "Ring binder"], ["neon", "Neon"]]
 PAPER = "#9ad8ee"
 def binders():
@@ -1023,46 +895,24 @@ def binders():
 def saveBinders(a):
     return LS("waterflow2_binders", JSON.stringify(a))
 def binderById(id):
-    def find_b_3(b):
-        return b.id == id
-    return binders().find(find_b_3) or None
+    return binders().find(lambda b: b.id == id) or None
 def inBinder(n, id):
-    def find_x_6(x):
-        return x.id == n.nb
-    nb = WF.nbs().find(find_x_6)
+    nb = WF.nbs().find(lambda x: x.id == n.nb)
     return not not nb and nb.binder == id
 def nbsOf(id):
-    def keep_x(x):
-        return x.binder == id
-    return WF.nbs().filter(keep_x)
+    return WF.nbs().filter(lambda x: x.binder == id)
 # the three papers you see inside: the most recently used notebooks (in their own color), then the latest notes
 def paperItems(nbList):
     def stamp(nb):
-        def keep_n_6(n):
-            return n.nb == nb.id
-        def reduce_a_2(a, n):
-            return Math.max(a, n.updated or 0)
-        return notes().filter(keep_n_6).reduce(reduce_a_2, 0)
-    def compare_a_5(a, b):
-        return stamp(b) - stamp(a)
-    sorted = nbList.slice().sort(compare_a_5)
-    def map_nb(nb):
-        return {"label": nb.name, "color": nb.color or PAPER}
-    items = sorted.slice(0, 3).map(map_nb)
+        return notes().filter(lambda n: n.nb == nb.id).reduce(lambda a, n: Math.max(a, n.updated or 0), 0)
+    sorted = nbList.slice().sort(lambda a, b: stamp(b) - stamp(a))
+    items = sorted.slice(0, 3).map(lambda nb: {"label": nb.name, "color": nb.color or PAPER})
     if items.length < 3:
-        def map_x_3(x):
-            return x.id
-        ids = Set(nbList.map(map_x_3))
-        def keep_n_7(n):
-            return ids.has(n.nb)
-        def compare_a_6(a, b):
-            return b.updated - a.updated
+        ids = Set(nbList.map(lambda x: x.id))
         def each_n_5(n):
-            def find_x_7(x):
-                return x.id == n.nb
-            nb = nbList.find(find_x_7)
+            nb = nbList.find(lambda x: x.id == n.nb)
             items.push({"label": WF.titleOf(n), "color": n.color or nb and nb.color or PAPER, "note": True})
-        notes().filter(keep_n_7).sort(compare_a_6).slice(0, 3 - items.length).forEach(each_n_5)
+        notes().filter(lambda n: ids.has(n.nb)).sort(lambda a, b: b.updated - a.updated).slice(0, 3 - items.length).forEach(each_n_5)
     return items
 # one clear plastic folder: a tinted back with a label tab, papers peeking out, a see-through front over them
 def folderHtml(name, color, items, sub, cls, style):
@@ -1075,17 +925,11 @@ def folderHtml(name, color, items, sub, cls, style):
         return "<b class=\"wm-paper" + (" note" if it.note else "") + "\" style=\"--pc:" + it.color + ";left:" + left[i] + ";top:" + top[i] + "px;transform:rotate(" + rot[i] + ")\"><i></i><span>" + esc(it.label) + "</span></b>"
     papers = items.slice(0, 3).reverse().map(map_it).join("")
     tone = binderTone(color)
-    def any_x(x):
-        return x[0] == style
-    return "<span class=\"wm-bind wm-st-" + (style if BINDER_STYLES.some(any_x) else "clear") + " " + (cls or "") + (" light" if tone.light else "") + "\" style=\"--bc:" + color + ";--bd:" + tone.edge + ";--bi:" + tone.ink + "\"><span class=\"wm-bk\"><em class=\"wm-tab\"><span>" + esc(name) + "</span></em></span>" + "<span class=\"wm-papers\">" + papers + "</span><span class=\"wm-fr\"></span><span class=\"wm-rings\"><i></i><i></i><i></i></span>" + "<span class=\"wm-foot\"><small>" + esc(sub) + "</small></span></span>"
+    return "<span class=\"wm-bind wm-st-" + (style if BINDER_STYLES.some(lambda x: x[0] == style) else "clear") + " " + (cls or "") + (" light" if tone.light else "") + "\" style=\"--bc:" + color + ";--bd:" + tone.edge + ";--bi:" + tone.ink + "\"><span class=\"wm-bk\"><em class=\"wm-tab\"><span>" + esc(name) + "</span></em></span>" + "<span class=\"wm-papers\">" + papers + "</span><span class=\"wm-fr\"></span><span class=\"wm-rings\"><i></i><i></i><i></i></span>" + "<span class=\"wm-foot\"><small>" + esc(sub) + "</small></span></span>"
 def subOf(b):
-    def map_x_4(x):
-        return x.id
-    def keep_n_8(n):
-        return ids.has(n.nb)
     list = nbsOf(b.id)
-    ids = Set(list.map(map_x_4))
-    count = notes().filter(keep_n_8).length
+    ids = Set(list.map(lambda x: x.id))
+    count = notes().filter(lambda n: ids.has(n.nb)).length
     return plural(list.length, "notebook") + ", " + plural(count, "note") if list.length else "Empty: add notebooks"
 def railBinders():
     box = $("wm-binders")
@@ -1093,9 +937,7 @@ def railBinders():
         return
     st = WF.stream()
     bs = binders()
-    def map_b_4(b):
-        return "<button type=\"button\" class=\"wm-bbtn" + (" on" if st.kind == "binder" and st.id == b.id else "") + "\" data-id=\"" + esc(b.id) + "\" title=\"Open " + esc(b.name) + " (right click to change it)\">" + folderHtml(b.name, b.color, paperItems(nbsOf(b.id)), subOf(b), "", b.style) + "</button>"
-    box.innerHTML = bs.map(map_b_4).join("") if bs.length else "<p class=\"wm-note wm-none\">Binders hold notebooks together. Press + to make one!</p>"
+    box.innerHTML = bs.map(lambda b: "<button type=\"button\" class=\"wm-bbtn" + (" on" if st.kind == "binder" and st.id == b.id else "") + "\" data-id=\"" + esc(b.id) + "\" title=\"Open " + esc(b.name) + " (right click to change it)\">" + folderHtml(b.name, b.color, paperItems(nbsOf(b.id)), subOf(b), "", b.style) + "</button>").join("") if bs.length else "<p class=\"wm-note wm-none\">Binders hold notebooks together. Press + to make one!</p>"
 def mountBinders():
     if $("wm-binders"):
         return
@@ -1103,17 +945,15 @@ def mountBinders():
     if not nbsec:
         return
     nbsec.insertAdjacentHTML("beforebegin", "<div class=\"wf-sect\"><span>Binders</span><button type=\"button\" class=\"wf-mini\" id=\"wm-addbinder\" title=\"New binder\">" + vi("plus") + "</button></div><div class=\"wm-binders\" id=\"wm-binders\"></div>")
-    def on_click_17():
-        return binderDialog()
-    $("wm-addbinder").addEventListener("click", on_click_17)
-    def on_click_18(e):
+    $("wm-addbinder").addEventListener("click", lambda: binderDialog())
+    def on_click_15(e):
         b = e.target.closest(".wm-bbtn")
         if not b:
             return
         WF.readMode()
         WF.setStream({"kind": "binder", "id": b.dataset.id})
         document.body.dataset.rail = ""
-    $("wm-binders").addEventListener("click", on_click_18)
+    $("wm-binders").addEventListener("click", on_click_15)
     def on_contextmenu(e):
         b = e.target.closest(".wm-bbtn")
         if b:
@@ -1121,73 +961,51 @@ def mountBinders():
             binderDialog(b.dataset.id)
     $("wm-binders").addEventListener("contextmenu", on_contextmenu)
 def binderDialog(id):
-    def find_b_4(b):
-        return b.id == id
     all = binders()
-    old = all.find(find_b_4) if id else None
+    old = all.find(lambda b: b.id == id) if id else None
     if id and not old:
         return
-    def map_x_5(x):
-        return x.id
-    draft = {"name": old.name if old else "New binder", "color": old.color if old else BINDER_COLORS[0][1], "style": old.style if old and old.style else "clear", "nbs": nbsOf(id).map(map_x_5) if old else []}
+    draft = {"name": old.name if old else "New binder", "color": old.color if old else BINDER_COLORS[0][1], "style": old.style if old and old.style else "clear", "nbs": nbsOf(id).map(lambda x: x.id) if old else []}
     nbList = WF.nbs()
-    def map_x_6(x):
-        return "<button type=\"button\" data-s=\"" + x[0] + "\">" + x[1] + "</button>"
-    def map_c_2(c):
-        return "<button type=\"button\" data-c=\"" + c[1] + "\" title=\"" + c[0] + "\" style=\"--bc:" + c[1] + "\"></button>"
-    def map_c_3(c):
-        return "<button type=\"button\" data-c=\"" + c[1] + "\" title=\"" + c[0] + "\" style=\"--bc:" + c[1] + "\"></button>"
-    def map_nb_2(nb):
-        return "<label class=\"wm-check\"><input type=\"checkbox\" value=\"" + esc(nb.id) + "\"><i style=\"background:" + (nb.color or PAPER) + "\"></i><span>" + esc(nb.name) + "</span>" + ("<small>now in " + esc(binderById(nb.binder).name) + "</small>" if nb.binder and nb.binder != id and binderById(nb.binder) else "") + "</label>"
-    html = "<div class=\"wm-bprev\" id=\"wm-bprev\"></div>" + "<label class=\"wm-field\"><span>Label (the name on the tab)</span><input type=\"text\" id=\"wm-bname\" maxlength=\"28\"></label>" + "<div class=\"wm-field\"><span>Style</span><div class=\"wm-bstyles\" id=\"wm-bstyles\">" + BINDER_STYLES.map(map_x_6).join("") + "</div></div>" + "<div class=\"wm-field\"><span>Folder color</span><div class=\"wm-bcols\" id=\"wm-bcols\">" + BINDER_COLORS.map(map_c_2).join("") + "</div></div>" + "<div class=\"wm-field\"><span>Pastel colors</span><div class=\"wm-bcols\" id=\"wm-bpastel\">" + PASTEL_COLORS.map(map_c_3).join("") + "</div></div>" + "<div class=\"wm-field\"><span>Notebooks inside</span>" + ("<div class=\"wm-bnbs\" id=\"wm-bnbs\">" + nbList.map(map_nb_2).join("") + "</div>" if nbList.length else "<p class=\"wm-note\">You have no notebooks yet. Make one with the + next to Notebooks, then come back!</p>") + "</div>" + "<div class=\"wm-bbar\"><button type=\"button\" class=\"wf-gel\" id=\"wm-bsave\">" + vi("check") + ("Save binder" if old else "Make binder") + "</button>" + ("<button type=\"button\" class=\"wf-gel wf-red\" id=\"wm-bdel\">" + vi("trash") + "Delete binder</button>" if old else "") + "</div>"
+    html = "<div class=\"wm-bprev\" id=\"wm-bprev\"></div>" + "<label class=\"wm-field\"><span>Label (the name on the tab)</span><input type=\"text\" id=\"wm-bname\" maxlength=\"28\"></label>" + "<div class=\"wm-field\"><span>Style</span><div class=\"wm-bstyles\" id=\"wm-bstyles\">" + BINDER_STYLES.map(lambda x: "<button type=\"button\" data-s=\"" + x[0] + "\">" + x[1] + "</button>").join("") + "</div></div>" + "<div class=\"wm-field\"><span>Folder color</span><div class=\"wm-bcols\" id=\"wm-bcols\">" + BINDER_COLORS.map(lambda c: "<button type=\"button\" data-c=\"" + c[1] + "\" title=\"" + c[0] + "\" style=\"--bc:" + c[1] + "\"></button>").join("") + "</div></div>" + "<div class=\"wm-field\"><span>Pastel colors</span><div class=\"wm-bcols\" id=\"wm-bpastel\">" + PASTEL_COLORS.map(lambda c: "<button type=\"button\" data-c=\"" + c[1] + "\" title=\"" + c[0] + "\" style=\"--bc:" + c[1] + "\"></button>").join("") + "</div></div>" + "<div class=\"wm-field\"><span>Notebooks inside</span>" + ("<div class=\"wm-bnbs\" id=\"wm-bnbs\">" + nbList.map(lambda nb: "<label class=\"wm-check\"><input type=\"checkbox\" value=\"" + esc(nb.id) + "\"><i style=\"background:" + (nb.color or PAPER) + "\"></i><span>" + esc(nb.name) + "</span>" + ("<small>now in " + esc(binderById(nb.binder).name) + "</small>" if nb.binder and nb.binder != id and binderById(nb.binder) else "") + "</label>").join("") + "</div>" if nbList.length else "<p class=\"wm-note\">You have no notebooks yet. Make one with the + next to Notebooks, then come back!</p>") + "</div>" + "<div class=\"wm-bbar\"><button type=\"button\" class=\"wf-gel\" id=\"wm-bsave\">" + vi("check") + ("Save binder" if old else "Make binder") + "</button>" + ("<button type=\"button\" class=\"wf-gel wf-red\" id=\"wm-bdel\">" + vi("trash") + "Delete binder</button>" if old else "") + "</div>"
     def dialog_fn_body_7(body):
         $("wm-bname").value = draft.name
         def each_c(c):
             c.checked = draft.nbs.includes(c.value)
         body.querySelectorAll("#wm-bnbs input").forEach(each_c)
         def draw():
-            def keep_nb(nb):
-                return draft.nbs.includes(nb.id)
-            list = nbList.filter(keep_nb)
+            list = nbList.filter(lambda nb: draft.nbs.includes(nb.id))
             $("wm-bprev").innerHTML = folderHtml(draft.name or "Binder", draft.color, paperItems(list), plural(list.length, "notebook") if list.length else "Empty", "big", draft.style)
-            def each_b_2(b):
-                return b.classList.toggle("on", b.dataset.s == draft.style)
-            body.querySelectorAll("#wm-bstyles button").forEach(each_b_2)
-            def each_b_3(b):
-                return b.classList.toggle("on", b.dataset.c == draft.color)
-            body.querySelectorAll("#wm-bcols button, #wm-bpastel button").forEach(each_b_3)
-        def on_click_19(e):
+            body.querySelectorAll("#wm-bstyles button").forEach(lambda b: b.classList.toggle("on", b.dataset.s == draft.style))
+            body.querySelectorAll("#wm-bcols button, #wm-bpastel button").forEach(lambda b: b.classList.toggle("on", b.dataset.c == draft.color))
+        def on_click_16(e):
             b = e.target.closest("button")
             if b:
                 draft.style = b.dataset.s
                 draw()
-        $("wm-bstyles").addEventListener("click", on_click_19)
+        $("wm-bstyles").addEventListener("click", on_click_16)
         def on_input():
             draft.name = $("wm-bname").value.trim()
             draw()
         $("wm-bname").addEventListener("input", on_input)
-        def each_id_3(id):
-            def on_click_20(e):
+        def each_id_2(id):
+            def on_click_18(e):
                 b = e.target.closest("button")
                 if b:
                     draft.color = b.dataset.c
                     draw()
-            return $(id).addEventListener("click", on_click_20)
-        ["wm-bcols", "wm-bpastel"].forEach(each_id_3)
+            return $(id).addEventListener("click", on_click_18)
+        ["wm-bcols", "wm-bpastel"].forEach(each_id_2)
         nbs = $("wm-bnbs")
         if nbs:
             def on_change_2():
-                def map_c_4(c):
-                    return c.value
-                draft.nbs = Array.from(nbs.querySelectorAll("input:checked")).map(map_c_4)
+                draft.nbs = Array.from(nbs.querySelectorAll("input:checked")).map(lambda c: c.value)
                 draw()
             nbs.addEventListener("change", on_change_2)
-        def on_click_21():
+        def on_click_19():
             name = ($("wm-bname").value.trim() or "Binder").slice(0, 28)
             list = binders()
-            def find_x_8(x):
-                return x.id == id
-            b = list.find(find_x_8) if id else None
+            b = list.find(lambda x: x.id == id) if id else None
             if not b:
                 b = {"id": WF.uid()}
                 list.push(b)
@@ -1205,14 +1023,12 @@ def binderDialog(id):
             WF.closeDialog()
             WF.renderAll()
             WF.toast("Binder saved!" if id else "Binder made! Click it to open everything inside!")
-        $("wm-bsave").addEventListener("click", on_click_21)
+        $("wm-bsave").addEventListener("click", on_click_19)
         if $("wm-bdel"):
-            def on_click_22():
+            def on_click_20():
                 if not confirm("Delete the binder \"" + old.name + "\"? Its notebooks and notes stay, they just leave the binder."):
                     return
-                def keep_x_2(x):
-                    return x.id != id
-                saveBinders(binders().filter(keep_x_2))
+                saveBinders(binders().filter(lambda x: x.id != id))
                 def each_nb_2(nb):
                     if nb.binder == id:
                         del nb.binder
@@ -1225,11 +1041,9 @@ def binderDialog(id):
                 else:
                     WF.renderAll()
                 WF.toast("Binder deleted!")
-            $("wm-bdel").addEventListener("click", on_click_22)
+            $("wm-bdel").addEventListener("click", on_click_20)
         draw()
-        def later_6():
-            return $("wm-bname").select()
-        setTimeout(later_6, 30)
+        setTimeout(lambda: $("wm-bname").select(), 30)
     WF.dialog("Binder" if old else "New binder", html, dialog_fn_body_7)
 def binder_name(id):
     b = binderById(id)

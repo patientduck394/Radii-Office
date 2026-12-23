@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Custom Emoji / Symbol (Writeout and Bitbook, identical copy in each)!
 # Draw on a square canvas with the Annotator's own inks, Theme Pack styles and colors (bitbook/annotate-ink.js) and put the drawing
@@ -22,9 +22,7 @@ def BASE():
     return AIK().BASE if AIK() else {"pen": 2.6, "marker": 18}
 SIZES = [["s", "S", 0.6], ["m", "M", 1], ["l", "L", 1.7]]
 def esc(s):
-    def replace_c(c):
-        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-    return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
+    return String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
 def css():
     if document.getElementById("kd-emoji-css"):
         return
@@ -44,30 +42,22 @@ def open(start, cb):
             pts.push([n[i], n[i + 1]])
         return {"t": s.t, "c": s.c, "w": s.w, "d": s.d, "pts": pts}
     strokes = (window.kdEmojiStrokes(start and start.d) if window.kdEmojiStrokes else []).map(map_s)
-    def any_c(c):
-        return c[0] == "blue"
     ink = INKS()[0][0]
-    col = "blue" if COLORS().some(any_c) else COLORS()[0][0]
+    col = "blue" if COLORS().some(lambda c: c[0] == "blue") else COLORS()[0][0]
     sz = "m"
     erase = False
     size = start and start.size or "md"
     cur = None
     back = document.createElement("div")
     back.className = "kde-back"
-    def map_pk(pk):
-        def map_st(st):
-            return "<option value=\"" + st[0] + "\">" + esc(st[1]) + "</option>"
-        return "<optgroup label=\"" + esc(pk[1]) + "\">" + pk[2].map(map_st).join("") + "</optgroup>"
-    packOpts = PACKS().map(map_pk).join("")
+    packOpts = PACKS().map(lambda pk: "<optgroup label=\"" + esc(pk[1]) + "\">" + pk[2].map(lambda st: "<option value=\"" + st[0] + "\">" + esc(st[1]) + "</option>").join("") + "</optgroup>").join("")
     back.innerHTML = "<div class=\"kde-card\"><div class=\"kde-head\"><b>Custom Emoji / Symbol</b><button type=\"button\" aria-label=\"Close\">×</button></div>" + "<div class=\"kde-surface\"></div>" + "<div class=\"kde-row kde-inks\"></div>" + ("<div class=\"kde-row\"><span>Theme Packs</span><select class=\"kde-pack\"><option value=\"\">Choose a style…</option>" + packOpts + "</select></div>" if packOpts else "") + "<div class=\"kde-row kde-cols\"></div><div class=\"kde-row kde-sizes\"><span>Size</span></div>" + "<div class=\"kde-row\"><button type=\"button\" class=\"kde-btn kde-erase\">Eraser</button><button type=\"button\" class=\"kde-btn kde-undo\">Undo</button><button type=\"button\" class=\"kde-btn kde-clear\">Clear</button>" + "<span style=\"margin-left:auto\">In text</span><button type=\"button\" class=\"kde-btn\" data-s=\"sm\">Small</button><button type=\"button\" class=\"kde-btn\" data-s=\"md\">Normal</button><button type=\"button\" class=\"kde-btn\" data-s=\"lg\">Large</button></div>" + "<div class=\"kde-row\" style=\"justify-content:flex-end\"><button type=\"button\" class=\"kde-btn kde-cancel\">Cancel</button><button type=\"button\" class=\"kde-btn kde-go\">" + ("Save" if start and start.d != undefined else "Put it in the text") + "</button></div></div>"
     document.body.appendChild(back)
     def q(sel):
         return back.querySelector(sel)
     surf = q(".kde-surface")
     def widthOf():
-        def find_z(z):
-            return z[0] == sz
-        return Math.round((BASE()[ink] or 6) * SIZES.find(find_z)[2] * 10) / 10
+        return Math.round((BASE()[ink] or 6) * SIZES.find(lambda z: z[0] == sz)[2] * 10) / 10
     def ser():
         return window.kdEmojiSer(strokes.concat([cur] if cur and not cur.erasing else [])) if window.kdEmojiSer else ""
     def draw():
@@ -123,37 +113,25 @@ def open(start, cb):
                 sync()
         packSel.addEventListener("change", on_change)
     def sync():
-        def each_b(b):
-            return b.classList.toggle("on", b.dataset.k == ink and not erase)
-        inks.querySelectorAll("button").forEach(each_b)
-        def each_b_2(b):
-            return b.classList.toggle("on", b.dataset.c == col and not erase)
-        cols.querySelectorAll("button").forEach(each_b_2)
-        def each_b_3(b):
-            return b.classList.toggle("on", b.dataset.z == sz)
-        q(".kde-sizes").querySelectorAll("button").forEach(each_b_3)
+        inks.querySelectorAll("button").forEach(lambda b: b.classList.toggle("on", b.dataset.k == ink and not erase))
+        cols.querySelectorAll("button").forEach(lambda b: b.classList.toggle("on", b.dataset.c == col and not erase))
+        q(".kde-sizes").querySelectorAll("button").forEach(lambda b: b.classList.toggle("on", b.dataset.z == sz))
         if packSel and not inks.querySelector("[data-k=\"" + ink + "\"]"):
             packSel.value = ink
         elif packSel:
             packSel.value = ""
         q(".kde-erase").classList.toggle("on", erase)
-        def each_b_4(b):
-            return b.classList.toggle("on", b.dataset.s == size)
-        back.querySelectorAll("[data-s]").forEach(each_b_4)
+        back.querySelectorAll("[data-s]").forEach(lambda b: b.classList.toggle("on", b.dataset.s == size))
     def pos(e):
         r = surf.getBoundingClientRect()
         return [Math.max(0, Math.min(100, Math.round((e.clientX - r.left) / r.width * 1000) / 10)), Math.max(0, Math.min(100, Math.round((e.clientY - r.top) / r.height * 1000) / 10))]
     def hit(p):
         cfor let i = strokes.length - 1; i >= 0; i -= 1:
-            def any_pt(pt):
-                return Math.hypot(pt[0] - p[0], pt[1] - p[1]) < 5 + strokes[i].w / 2
-            if strokes[i].pts.some(any_pt):
+            if strokes[i].pts.some(lambda pt: Math.hypot(pt[0] - p[0], pt[1] - p[1]) < 5 + strokes[i].w / 2):
                 return i
         return -1
     def pathOf(pts):
-        def map_p(p):
-            return p[0] + " " + p[1]
-        return AIK().pathOf(pts) if AIK() else "M" + pts.map(map_p).join("L")
+        return AIK().pathOf(pts) if AIK() else "M" + pts.map(lambda p: p[0] + " " + p[1]).join("L")
     def on_pointerdown(e):
         e.preventDefault()
         try:
@@ -206,12 +184,12 @@ def open(start, cb):
         strokes = []
         draw()
     q(".kde-clear").addEventListener("click", on_click_6)
-    def each_b_5(b):
-        def on_click_7():
+    def each_b(b):
+        def on_click_8():
             size = b.dataset.s
             sync()
-        return b.addEventListener("click", on_click_7)
-    back.querySelectorAll("[data-s]").forEach(each_b_5)
+        return b.addEventListener("click", on_click_8)
+    back.querySelectorAll("[data-s]").forEach(each_b)
     def close():
         back.remove()
         document.removeEventListener("keydown", onKey, True)
@@ -222,12 +200,12 @@ def open(start, cb):
     document.addEventListener("keydown", onKey, True)
     q(".kde-head button").addEventListener("click", close)
     q(".kde-cancel").addEventListener("click", close)
-    def on_click_8():
+    def on_click_9():
         d = ser()
         close()
         if d and cb:
             cb(d, size)
-    q(".kde-go").addEventListener("click", on_click_8)
+    q(".kde-go").addEventListener("click", on_click_9)
     draw()
     sync()
 def save():
@@ -289,13 +267,13 @@ def on_dblclick(e):
 document.addEventListener("dblclick", on_dblclick)
 # Bitbook's Skills menu entry
 def each_item(item):
-    def on_click_9():
+    def on_click_11():
         insert()
         try:
             closeSkillsMenu()
         except Exception as e:
             pass
-    return item.addEventListener("click", on_click_9)
+    return item.addEventListener("click", on_click_11)
 document.querySelectorAll("#skills-menu-popup [data-skill=\"emoji\"]").forEach(each_item)
 # ---------- an emoji is one character of the text: arrow keys step over it, Shift+arrows select it, Backspace and Delete remove it ----------
 def isEmoji(n):
@@ -361,9 +339,7 @@ def fn():
     if not canvas:
         return
     def fix():
-        def each_el(el):
-            return el.setAttribute("contenteditable", "false")
-        return canvas.querySelectorAll(".kd-emoji:not([contenteditable=\"false\"])").forEach(each_el)
+        return canvas.querySelectorAll(".kd-emoji:not([contenteditable=\"false\"])").forEach(lambda el: el.setAttribute("contenteditable", "false"))
     MutationObserver(fix).observe(canvas, {"childList": True, "subtree": True})
     fix()
 fn()

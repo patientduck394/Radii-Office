@@ -22,19 +22,13 @@
   }
   window.VidaMango = M;
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(s).replace(/[&<>"]/g, replace_c);
+    return String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   }
   function pack(d) {
     return {type: "vida-video", file: new File([d.blob], ((((d.name || "My video")).replace(/[^\w .-]+/g, "") + ".") + d.ext), {type: d.blob.type}), name: d.name, duration: d.duration, w: d.w, h: d.h, thumb: d.thumb};
   }
   if ((((mode === "render") && (window.parent !== window)) && from_) && okOrigin(from_)) {
-    function fn_d(d) {
-      return window.parent.postMessage(d, from_);
-    }
-    const tell = fn_d;
+    const tell = (d) => window.parent.postMessage(d, from_);
     async function on_load() {
       let H, id, card, tick;
       try {
@@ -55,20 +49,11 @@
         if (!(V.endTime() > 0)) {
           throw Error("empty");
         }
-        function fn_r(r) {
-          return setTimeout(r, 1200);
-        }
-        await new Promise(fn_r);
+        await new Promise((r) => setTimeout(r, 1200));
         card = document.createElement("div");
         card.innerHTML = "<div id=\"exbar\"><i></i></div><p id=\"exmsg\"></p><button id=\"exg\"></button><button id=\"exm\"></button><button id=\"exf\"></button>";
-        function deliver_2(d) {
-          return tell(pack(d));
-        }
-        M.deliver = deliver_2;
-        function every() {
-          return tell({type: "vida-progress", p: (parseFloat(card.querySelector("i").style.width) || 0)});
-        }
-        tick = setInterval(every, 400);
+        M.deliver = (d) => tell(pack(d));
+        tick = setInterval(() => tell({type: "vida-progress", p: (parseFloat(card.querySelector("i").style.width) || 0)}), 400);
         await A.runExport(8e6, card, true);
         clearInterval(tick);
       } catch (__e1) {
@@ -82,10 +67,7 @@
     return;
   }
   if ((((mode === "lite") && (window.parent !== window)) && from_) && okOrigin(from_)) {
-    function fn_d_2(d) {
-      return window.parent.postMessage(d, from_);
-    }
-    const tell = fn_d_2;
+    const tell = (d) => window.parent.postMessage(d, from_);
     songs = [];
     wanted = null;
     loaded = false;
@@ -93,34 +75,22 @@
     fresh = false;
     function fn() {
       let P, used, cam;
-      function map_c(c) {
-        return c.track;
-      }
-      function compare_a(a, b) {
-        return a - b;
-      }
       P = V.proj;
-      used = [...new Set(P.clips.map(map_c))].sort(compare_a);
+      used = Array.from(new Set(P.clips.map((c) => c.track))).sort((a, b) => (a - b));
       cam = P.camera;
       function tidy(k, v) {
         return ((((((k[0] === "_") || (k === "id")) || (k === "name")) || (k === "film")) || ((((((k === "crop") && v) && (!v.l)) && (!v.t)) && (!v.r)) && (!v.b))) || (((k === "kf") && v) && (!Object.keys(v).length))) ? undefined : ((((k === "crop") && (!v)) ? undefined : v));
       }
-      function map_c_2(c) {
+      function map_c(c) {
         let t;
         t = P.tracks[c.track] || {};
         return JSON.stringify(Object.assign({}, c, {track: used.indexOf(c.track), off: (!(!t.hidden)), quiet: (!(!t.muted))}), tidy);
       }
-      return JSON.stringify([P.w, P.h, P.bg, (!(!((P.watermark && P.watermark.on)))), (((cam && (cam.on !== false)) && (((Object.keys((cam.kf || {})).length || Object.keys((cam.p || {})).length) || ((cam.layers || [])).length))) ? [cam.kf, cam.p, cam.layers] : 0), P.clips.map(map_c_2).sort()]);
+      return JSON.stringify([P.w, P.h, P.bg, (!(!((P.watermark && P.watermark.on)))), (((cam && (cam.on !== false)) && (((Object.keys((cam.kf || {})).length || Object.keys((cam.p || {})).length) || ((cam.layers || [])).length))) ? [cam.kf, cam.p, cam.layers] : 0), P.clips.map(map_c).sort()]);
     }
     shape = fn;
-    function fn_2() {
-      return fresh ? (!V.proj.clips.length) : ((untouched !== null) && (shape() === untouched));
-    }
-    function fn_3() {
-      return A.toast((fresh ? "Add something first! Import a video or picture, add text or a song." : "Change something first! Trim it, add text, an effect or a song."));
-    }
-    same = fn_2;
-    nudge = fn_3;
+    same = () => (fresh ? (!V.proj.clips.length) : ((untouched !== null) && (shape() === untouched)));
+    nudge = () => A.toast((fresh ? "Add something first! Import a video or picture, add text or a song." : "Change something first! Trim it, add text, an effect or a song."));
     function on_click(e) {
       if ((e.target.closest && e.target.closest("#export, #exm")) && same()) {
         e.preventDefault();
@@ -144,10 +114,7 @@
     close.className = "btn";
     close.id = "lclose";
     close.textContent = "Close";
-    function onclick_2() {
-      return tell({type: "vida-close"});
-    }
-    close.onclick = onclick_2;
+    close.onclick = () => tell({type: "vida-close"});
     $("export").after(close);
     function music_panel(body) {
       let note;
@@ -160,12 +127,12 @@
         b = document.createElement("button");
         b.className = "btn lsong";
         b.innerHTML = ((esc(x.title) + "<small>") + esc(x.artist)) + "</small>";
-        function onclick_3() {
+        function onclick_2() {
           wanted = x.id;
           A.toast("Getting the song...");
           tell({type: "vida-song", id: x.id});
         }
-        b.onclick = onclick_3;
+        b.onclick = onclick_2;
         body.appendChild(b);
       }
       songs.forEach(each_x);
@@ -181,10 +148,7 @@
       go.classList.add("pri");
     }
     M.dressExport = dress_export;
-    function deliver_3(d) {
-      return same() ? nudge() : tell(Object.assign(pack(d), {type: "vida-remix"}));
-    }
-    M.deliver = deliver_3;
+    M.deliver = (d) => (same() ? nudge() : tell(Object.assign(pack(d), {type: "vida-remix"})));
     async function on_message(e) {
       let d, k;
       if (((e.origin !== from_) || (e.source !== window.parent)) || (!e.data)) {
@@ -240,34 +204,22 @@
       }
     }
     window.addEventListener("message", on_message);
-    function fn_4() {
-      return tell({type: "vida-ready", mode: "lite"});
-    }
-    const hello = fn_4;
+    const hello = () => tell({type: "vida-ready", mode: "lite"});
     if (document.readyState === "complete") {
       setTimeout(hello, 300);
     } else {
-      function on_load_2() {
-        return setTimeout(hello, 300);
-      }
-      window.addEventListener("load", on_load_2);
+      window.addEventListener("load", () => setTimeout(hello, 300));
     }
     return;
   }
-  function fn_d_3(d) {
+  function fn_d(d) {
     let mb;
     if ((M.linked && window.opener) && (!window.opener.closed)) {
       window.opener.postMessage(pack(d), M.origin);
       A.toast("Sent to MangoTube!");
       const c = A.modal("<h2>Sent to MangoTube!</h2><p class=\"note\">Your video is waiting on the MangoTube upload page. Give it a title there and press Publish. You can close this window or keep editing.</p><div class=\"row\"><button class=\"btn\" id=\"mgk\">Keep editing</button><button class=\"btn pri\" id=\"mgc\">Close Vida</button></div>");
-      function onclick_4() {
-        return A.closeModal();
-      }
-      c.querySelector("#mgk").onclick = onclick_4;
-      function onclick_5() {
-        return window.close();
-      }
-      c.querySelector("#mgc").onclick = onclick_5;
+      c.querySelector("#mgk").onclick = () => A.closeModal();
+      c.querySelector("#mgc").onclick = () => window.close();
       try {
         window.opener.focus();
       } catch (__e3) {
@@ -279,11 +231,8 @@
     }
     mb = ((d.blob.size / 1048576)).toFixed(1);
     const c = A.modal((((((("<h2>Ready for MangoTube</h2><p class=\"note\">Your video \"" + esc(d.name)) + "\" is ready (") + esc(d.ext.toUpperCase())) + ", ") + mb) + " MB). MangoTube opens in a new window and the video goes there by itself. You need to be signed in to Mango (it is in private beta).</p><p class=\"note\" id=\"mgs\"></p><div class=\"row\"><button class=\"btn\" id=\"mgx\">Not now</button><button class=\"btn\" id=\"mgd\">Save it as a file instead</button><button class=\"btn pri\" id=\"mgo\">Open MangoTube and send</button></div>"));
-    function onclick_6() {
-      return A.closeModal();
-    }
-    c.querySelector("#mgx").onclick = onclick_6;
-    function onclick_7() {
+    c.querySelector("#mgx").onclick = () => A.closeModal();
+    function onclick_3() {
       let a;
       a = document.createElement("a");
       a.href = URL.createObjectURL(d.blob);
@@ -296,8 +245,8 @@
       }
       setTimeout(later, 1500);
     }
-    c.querySelector("#mgd").onclick = onclick_7;
-    function onclick_8() {
+    c.querySelector("#mgd").onclick = onclick_3;
+    function onclick_4() {
       let st, w, t;
       st = c.querySelector("#mgs");
       w = window.open((MANGO + "/tube/upload?from=vida"), "mango-upload");
@@ -322,9 +271,9 @@
       t = setTimeout(later_2, 45000);
       window.addEventListener("message", on);
     }
-    c.querySelector("#mgo").onclick = onclick_8;
+    c.querySelector("#mgo").onclick = onclick_4;
   }
-  M.deliver = M.deliver || (fn_d_3);
+  M.deliver = M.deliver || (fn_d);
   async function on_message_2(e) {
     let f, a;
     if ((((!M.linked) || (e.origin !== M.origin)) || (e.source !== window.opener)) || (!e.data)) {
@@ -351,7 +300,7 @@
     if (window.VidaBg) {
       VidaBg.paused = true;
     }
-    function fn_5() {
+    function fn_2() {
       try {
         window.opener.postMessage({type: "vida-ready", mode: mode}, M.origin);
       } catch (__e5) {
@@ -360,11 +309,8 @@
         }
       }
     }
-    const hello = fn_5;
-    function on_load_3() {
-      return setTimeout(hello, 400);
-    }
-    window.addEventListener("load", on_load_3);
+    const hello = fn_2;
+    window.addEventListener("load", () => setTimeout(hello, 400));
     if (document.readyState === "complete") {
       setTimeout(hello, 400);
     }
@@ -372,7 +318,7 @@
     bar.className = "mgbar";
     bar.innerHTML = ((("<b>MangoTube</b><span>" + (((mode === "pick") ? "Pick a video from your Hub, then press Export and send to MangoTube." : (((mode === "edit") ? "Edit your video, then press Export and send to MangoTube." : "Make your video, then press Export and send to MangoTube."))))) + "</span>") + (((mode === "pick") ? "<button class=\"btn\" id=\"mgh\">Open my Hub</button>" : ""))) + "<button class=\"btn\" id=\"mgq\" title=\"Back to MangoTube\">Back to MangoTube</button>";
     document.body.appendChild(bar);
-    function onclick_9() {
+    function onclick_5() {
       try {
         window.opener.focus();
       } catch (__e6) {
@@ -381,15 +327,15 @@
         }
       }
     }
-    bar.querySelector("#mgq").onclick = onclick_9;
+    bar.querySelector("#mgq").onclick = onclick_5;
     bh = bar.querySelector("#mgh");
     if (bh) {
-      function onclick_10() {
+      function onclick_6() {
         if (window.VidaHub) {
           VidaHub.show();
         }
       }
-      bh.onclick = onclick_10;
+      bh.onclick = onclick_6;
     }
     if (mode === "pick") {
       function later_3() {

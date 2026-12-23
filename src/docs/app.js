@@ -6,10 +6,7 @@
     return r.querySelector(s);
   }
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(s).replace(/[&<>"]/g, replace_c);
+    return String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   }
   V = window.DOCS_V || "1";
   function get_2(k) {
@@ -42,14 +39,8 @@
     }
   }
   setTheme(((store.get("docs-theme") === "light") ? "light" : "dark"));
-  function on_click() {
-    return setTheme(((document.documentElement.getAttribute("data-theme") === "light") ? "dark" : "light"));
-  }
-  $("#theme-btn").addEventListener("click", on_click);
-  function on_click_2() {
-    return document.body.classList.toggle("menu");
-  }
-  $("#menu-btn").addEventListener("click", on_click_2);
+  $("#theme-btn").addEventListener("click", () => setTheme(((document.documentElement.getAttribute("data-theme") === "light") ? "dark" : "light")));
+  $("#menu-btn").addEventListener("click", () => document.body.classList.toggle("menu"));
   nav = [];
   flat = [];
   cur = null;
@@ -76,20 +67,11 @@
     return r.text();
   }
   function drawSide() {
-    function map_g(g) {
-      function map_p(p) {
-        return ((((("<a href=\"#/" + p.id) + "\" data-id=\"") + p.id) + "\">") + esc(p.title)) + "</a>";
-      }
-      return (("<h4>" + esc(g.group)) + "</h4>") + g.pages.map(map_p).join("");
-    }
-    side.innerHTML = nav.map(map_g).join("");
+    side.innerHTML = nav.map((g) => ((("<h4>" + esc(g.group)) + "</h4>") + g.pages.map((p) => (((((("<a href=\"#/" + p.id) + "\" data-id=\"") + p.id) + "\">") + esc(p.title)) + "</a>")).join(""))).join("");
   }
   function markSide() {
     let on;
-    function each_a(a) {
-      return a.classList.toggle("on", (cur && (a.dataset.id === cur.id)));
-    }
-    side.querySelectorAll("a").forEach(each_a);
+    side.querySelectorAll("a").forEach((a) => a.classList.toggle("on", (cur && (a.dataset.id === cur.id))));
     on = side.querySelector("a.on");
     if (on) {
       on.scrollIntoView({block: "nearest"});
@@ -101,7 +83,7 @@
   function decorate(root) {
     let used, heads, id, run, ol, li;
     used = new Set();
-    heads = [...root.querySelectorAll("h1, h2, h3")];
+    heads = Array.from(root.querySelectorAll("h1, h2, h3"));
     for (let h of heads) {
       id = slug(h.textContent);
       let n = 2;
@@ -125,22 +107,19 @@
       b.className = "copy";
       b.type = "button";
       b.textContent = "Copy";
-      function on_click_3() {
+      function on_click() {
         let t;
         t = ((pre.querySelector("code") || pre)).textContent;
         function then_2() {
           b.textContent = "Copied!";
-          function later() {
-            return b.textContent = "Copy";
-          }
-          setTimeout(later, 1400);
+          setTimeout(() => (b.textContent = "Copy"), 1400);
         }
         function then_3() {
           b.textContent = "Press Ctrl+C";
         }
         ((navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())).then(then_2, then_3);
       }
-      b.addEventListener("click", on_click_3);
+      b.addEventListener("click", on_click);
       pre.append(b);
     }
     root.querySelectorAll("pre").forEach(each_pre);
@@ -154,7 +133,7 @@
       }
     }
     root.querySelectorAll("table").forEach(each_t);
-    for (let d of [...root.querySelectorAll(":scope > div")]) {
+    for (let d of Array.from(root.querySelectorAll(":scope > div"))) {
       if (((!/^\d+\.\s/.test(d.textContent)) || d.querySelector("br")) || d.dataset.ol) {
         continue;
       }
@@ -172,10 +151,7 @@
         ol.append(li);
       }
       run[0].replaceWith(ol);
-      function each_r(r) {
-        return r.remove();
-      }
-      run.slice(1).forEach(each_r);
+      run.slice(1).forEach((r) => r.remove());
     }
     function each_e(e) {
       if (e.hasAttribute("data-kd-fix")) {
@@ -184,7 +160,7 @@
       }
     }
     root.querySelectorAll("h1,h2,h3,h4,h5,h6,th,td,table a,table code,table strong,table em,pre,pre *").forEach(each_e);
-    function each_a_2(a) {
+    function each_a(a) {
       let h = a.getAttribute("href");
       if (h.startsWith(SITE)) {
         h = h.slice(SITE.length) || "/";
@@ -195,11 +171,8 @@
         a.setAttribute("rel", "noopener");
       }
     }
-    root.querySelectorAll("a[href]").forEach(each_a_2);
-    function keep_h(h) {
-      return h.localName !== "h1";
-    }
-    return heads.filter(keep_h);
+    root.querySelectorAll("a[href]").forEach(each_a);
+    return heads.filter((h) => (h.localName !== "h1"));
   }
   function rgbOf(str) {
     let m;
@@ -234,23 +207,17 @@
       }
     }
   }
-  function fn() {
-    return requestAnimationFrame(fixBlocks);
-  }
-  new MutationObserver(fn).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+  new MutationObserver(() => requestAnimationFrame(fixBlocks)).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
   function drawToc(heads) {
     if (!heads.length) {
       toc.innerHTML = "";
       return;
     }
-    function map_h(h) {
-      return ((((((((("<a class=\"" + (((h.localName === "h3") ? "l3" : "l2"))) + "\" href=\"#/") + cur.id) + "/") + h.id) + "\" data-h=\"") + h.id) + "\">") + esc(h.textContent.replace(/#$/, ""))) + "</a>";
-    }
-    toc.innerHTML = "<h5>On this page</h5>" + heads.map(map_h).join("");
+    toc.innerHTML = "<h5>On this page</h5>" + heads.map((h) => (((((((((("<a class=\"" + (((h.localName === "h3") ? "l3" : "l2"))) + "\" href=\"#/") + cur.id) + "/") + h.id) + "\" data-h=\"") + h.id) + "\">") + esc(h.textContent.replace(/#$/, ""))) + "</a>")).join("");
   }
   function spy() {
     let links, best, h;
-    links = [...toc.querySelectorAll("a")];
+    links = Array.from(toc.querySelectorAll("a"));
     if (!links.length) {
       return;
     }
@@ -261,36 +228,24 @@
         best = a;
       }
     }
-    function each_a_3(a) {
-      return a.classList.toggle("on", (a === best));
-    }
-    links.forEach(each_a_3);
+    links.forEach((a) => a.classList.toggle("on", (a === best)));
   }
   addEventListener("scroll", spy, {passive: true});
   function drawPrevNext() {
     let i, a, b;
-    function find_index_p(p) {
-      return p.id === cur.id;
-    }
-    i = flat.findIndex(find_index_p);
+    i = flat.findIndex((p) => (p.id === cur.id));
     a = flat[(i - 1)];
     b = flat[(i + 1)];
     pn.innerHTML = ((a ? (((("<a href=\"#/" + a.id) + "\"><small>Previous</small><b>← ") + esc(a.title)) + "</b></a>") : "<span></span>")) + ((b ? (((("<a class=\"next\" href=\"#/" + b.id) + "\"><small>Next</small><b>") + esc(b.title)) + " →</b></a>") : ""));
   }
   async function show(id, anchor) {
     let page, my, group, text, t;
-    function find_p(p) {
-      return p.id === id;
-    }
-    page = flat.find(find_p) || flat[0];
+    page = flat.find((p) => (p.id === id)) || flat[0];
     my = (++seq);
     cur = page;
     document.body.classList.remove("menu");
     markSide();
-    function find_g(g) {
-      return g.pages.includes(page);
-    }
-    group = nav.find(find_g);
+    group = nav.find((g) => g.pages.includes(page));
     crumb.textContent = group ? group.group : "";
     document.title = page.title + " | Radii Office Docs";
     if ((!doc.dataset.id) || (doc.dataset.id !== page.id)) {
@@ -374,10 +329,7 @@
     intro = await optionalText((("/docs/pages/" + page.id) + ".kd"));
     out = await KdLite.render(siteLinks((intro || ("# " + page.title))));
     for (let sid of page.sections) {
-      function find_x(x) {
-        return x.id === sid;
-      }
-      s = secs.find(find_x);
+      s = secs.find((x) => (x.id === sid));
       if (!s) {
         continue;
       }
@@ -409,10 +361,7 @@
     intro = await getText((("/docs/pages/" + page.id) + ".kd"));
     out = await KdLite.render(intro);
     box = document.createElement("div");
-    function map_s(s) {
-      return ((((((("<a href=\"#/" + page.id) + "/s-") + s.id) + "\" data-s=\"") + s.id) + "\">") + esc(s.title)) + "</a>";
-    }
-    box.innerHTML = ((("<div class=\"cat-top\"><input type=\"search\" id=\"cat-q\" placeholder=\"Filter the " + secs.length) + " sections…\" aria-label=\"Filter sections\"></div><div class=\"cat-list\" id=\"cat-list\">") + secs.map(map_s).join("")) + "</div><div id=\"cat-body\"></div>";
+    box.innerHTML = ((("<div class=\"cat-top\"><input type=\"search\" id=\"cat-q\" placeholder=\"Filter the " + secs.length) + " sections…\" aria-label=\"Filter sections\"></div><div class=\"cat-list\" id=\"cat-list\">") + secs.map((s) => (((((((("<a href=\"#/" + page.id) + "/s-") + s.id) + "\" data-s=\"") + s.id) + "\">") + esc(s.title)) + "</a>")).join("")) + "</div><div id=\"cat-body\"></div>";
     out.append(box);
     return out;
   }
@@ -424,22 +373,13 @@
     function on_input() {
       let v;
       v = q.value.toLowerCase();
-      function each_a_4(a) {
-        return a.style.display = a.textContent.toLowerCase().includes(v) ? "" : "none";
-      }
-      list.querySelectorAll("a").forEach(each_a_4);
+      list.querySelectorAll("a").forEach((a) => (a.style.display = a.textContent.toLowerCase().includes(v) ? "" : "none"));
     }
     q.addEventListener("input", on_input);
     async function open(sid) {
       let s, o, sec;
-      function each_a_5(a) {
-        return a.classList.toggle("on", (a.dataset.s === sid));
-      }
-      list.querySelectorAll("a").forEach(each_a_5);
-      function find_x_2(x) {
-        return x.id === sid;
-      }
-      s = kdSections.find(find_x_2);
+      list.querySelectorAll("a").forEach((a) => a.classList.toggle("on", (a.dataset.s === sid)));
+      s = kdSections.find((x) => (x.id === sid));
       if (!s) {
         body.innerHTML = "";
         return;
@@ -552,10 +492,7 @@
         hits.push({e: e, score: score});
       }
     }
-    function compare_a(a, b) {
-      return b.score - a.score;
-    }
-    hits.sort(compare_a);
+    hits.sort((a, b) => (b.score - a.score));
     function mark(s) {
       let r;
       r = esc(s);
@@ -573,11 +510,8 @@
   sq.addEventListener("input", runSearch);
   function on_keydown(e) {
     let items, i, n, a;
-    function find_index_a(a) {
-      return a.classList.contains("on");
-    }
-    items = [...sr.querySelectorAll("a")];
-    i = items.findIndex(find_index_a);
+    items = Array.from(sr.querySelectorAll("a"));
+    i = items.findIndex((a) => a.classList.contains("on"));
     if ((e.key === "ArrowDown") || (e.key === "ArrowUp")) {
       e.preventDefault();
       if (!items.length) {
@@ -596,12 +530,12 @@
     }
   }
   sq.addEventListener("keydown", on_keydown);
-  function on_click_4(e) {
+  function on_click_2(e) {
     if (e.target.closest("a")) {
       closeSearch();
     }
   }
-  sr.addEventListener("click", on_click_4);
+  sr.addEventListener("click", on_click_2);
   function on_mousedown(e) {
     if (e.target === sm) {
       closeSearch();
@@ -621,7 +555,7 @@
     }
   }
   addEventListener("keydown", on_keydown_2);
-  async function fn_2() {
+  async function fn() {
     try {
       nav = await getJSON("/docs/nav.json");
     } catch (__e6) {
@@ -631,12 +565,9 @@
         return;
       }
     }
-    function flat_map_g(g) {
-      return g.pages;
-    }
-    flat = nav.flatMap(flat_map_g);
+    flat = nav.flatMap((g) => g.pages);
     drawSide();
     route();
   }
-  fn_2();
+  fn();
 })();

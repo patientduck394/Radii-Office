@@ -1,7 +1,6 @@
-# radix: js
 # Coda engine (Unlicense / CC0). A coding toolbox, not a language model: everything here is deterministic and checkable.
 # tokenize -> lint -> explain -> complexity -> errors -> tests -> run.
-def fn_root_k0ey(root):
+def fn_root_jcxq(root):
     use strict
     # =============================================================== tokenizer (JavaScript)
     KW = Set("break case catch class const continue debugger default delete do else export extends finally for function if import in instanceof let new return super switch this throw try typeof var void while with yield async await of static get set".split(" "))
@@ -128,9 +127,7 @@ def fn_root_k0ey(root):
                 i += 1
         return out
     def sig(toks):
-        def keep_t(t):
-            return t.t != "com"
-        return toks.filter(keep_t)
+        return toks.filter(lambda t: t.t != "com")
     # =============================================================== declarations and scopes (good enough, not a full parser)
     GLOBALS = Set("true false null undefined NaN Infinity globalThis window document console Math JSON Date Array Object String Number Boolean Symbol BigInt Map Set WeakMap WeakSet Promise Proxy Reflect RegExp Error TypeError RangeError SyntaxError EvalError ReferenceError URIError parseInt parseFloat isNaN isFinite setTimeout setInterval clearTimeout clearInterval requestAnimationFrame cancelAnimationFrame fetch localStorage sessionStorage navigator location history alert confirm prompt performance structuredClone queueMicrotask atob btoa Intl URL URLSearchParams FormData Headers Request Response AbortController Blob File FileReader Worker WebSocket Event CustomEvent MutationObserver IntersectionObserver ResizeObserver Image Audio Uint8Array Int8Array Uint16Array Int16Array Uint32Array Int32Array Float32Array Float64Array ArrayBuffer DataView TextEncoder TextDecoder crypto require module exports process Buffer __dirname __filename arguments encodeURIComponent decodeURIComponent encodeURI decodeURI escape unescape eval HTMLElement Node Element self top parent frames screen getComputedStyle matchMedia innerWidth innerHeight scrollTo open close print postMessage AudioContext Notification indexedDB caches isNaN".split(" "))
     def declared(tk):
@@ -182,9 +179,7 @@ def fn_root_k0ey(root):
                 if tk[j] and tk[j].t == "id":
                     add(tk[j].v, tk[j].line, t.v)
                 if t.v == "function":
-                    def find_index_x(x, k):
-                        return k >= j and x.v == "("
-                    o = tk.findIndex(find_index_x)
+                    o = tk.findIndex(lambda x, k: k >= j and x.v == "(")
                     if o >= 0:
                         params(tk, o, add)
             elif t.v == "=>":
@@ -256,9 +251,7 @@ def fn_root_k0ey(root):
         def each_info(info, name):
             if not regex(r"^(const|let|var)$", "").test(info.kind) or name.startsWith("_"):
                 return
-            def find_index_x_2(x, k):
-                return x.v == name and x.line == info.line and tk[k + 1] and tk[k + 1].v == "="
-            di = tk.findIndex(find_index_x_2)
+            di = tk.findIndex(lambda x, k: x.v == name and x.line == info.line and tk[k + 1] and tk[k + 1].v == "=")
             if di >= 0:
                 q = di + 2
                 if tk[q] and tk[q].v == "async":
@@ -360,9 +353,7 @@ def fn_root_k0ey(root):
                         I(t.line, "error", "assign", "A single = inside " + t.v + " (...) assigns a value. Did you mean === ?", None)
                         break
             if t.t == "kw" and t.v == "catch":
-                def find_index_x_3(x, k):
-                    return k > i and x.v == "{"
-                const o = tk.findIndex(find_index_x_3)
+                const o = tk.findIndex(lambda x, k: k > i and x.v == "{")
                 if o >= 0 and tk[o + 1] and tk[o + 1].v == "}":
                     I(t.line, "warn", "emptycatch", "An empty catch hides errors. At least log them", None)
             if t.v == "." and nx and nx.v == "forEach" and tk[i + 2] and tk[i + 2].v == "(" and tk[i + 3] and tk[i + 3].v == "async":
@@ -461,21 +452,15 @@ def fn_root_k0ey(root):
             if regex(r"\b(TODO|FIXME|XXX)\b", "").test(l):
                 I(i + 1, "info", "todo", "A TODO is left here", None)
         lines.forEach(each_l)
-        def compare_a(a, b):
-            return a.line - b.line
-        issues.sort(compare_a)
+        issues.sort(lambda a, b: a.line - b.line)
         return issues
     def lintPy(src):
         lines = src.split("\n")
         issues = []
         def I(line, sev, rule, msg, fix):
             return issues.push({"line": line, "sev": sev, "rule": rule, "msg": msg, "fix": fix or None})
-        def any_l(l):
-            return regex(r"^\t", "").test(l)
-        def any_l_2(l):
-            return regex(r"^ +\S", "").test(l)
-        tabs = lines.some(any_l)
-        spaces = lines.some(any_l_2)
+        tabs = lines.some(lambda l: regex(r"^\t", "").test(l))
+        spaces = lines.some(lambda l: regex(r"^ +\S", "").test(l))
         if tabs and spaces:
             I(1, "error", "indent", "Tabs and spaces are mixed for indentation. Python will complain, pick one")
         defined = Set()
@@ -513,9 +498,7 @@ def fn_root_k0ey(root):
             if regex(r"\bpass\b\s*$", "").test(l) and regex(r"except", "").test(lines[i - 1] or ""):
                 I(n, "warn", "emptyexcept", "except: pass hides errors", None)
         lines.forEach(each_l_3)
-        def compare_a_2(a, b):
-            return a.line - b.line
-        return issues.sort(compare_a_2)
+        return issues.sort(lambda a, b: a.line - b.line)
     def guessLang(s):
         return "py" if regex(r"^\s*(def |class \w+(\(.*\))?:|import \w+\s*$|from \w+ import|print\()", "m").test(s) and not regex(r"[;{}]\s*$", "m").test(s.split("\n").slice(0, 12).join("\n")) else ("sql" if regex(r"^\s*(SELECT|INSERT|UPDATE|DELETE|CREATE|WITH)\b", "im").test(s) else ("html" if regex(r"<\/?[a-z][\s\S]*>", "i").test(s) and regex(r"<(div|p|html|body|button|span|style|script|h1|ul|a)\b", "i").test(s) else ("sh" if regex(r"^\s*#!", "").test(s) or regex(r"^\s*(echo|cd|ls|grep|sudo|npm|node)\s", "m").test(s) else "js")))
     def lint(src, lang):
@@ -525,8 +508,6 @@ def fn_root_k0ey(root):
         L = src.split("\n")
         drops = Set()
         n = 0
-        def keep_x(x):
-            return x.fix
         def each_x(x):
             f = x.fix
             i = f.line - 1
@@ -536,103 +517,13 @@ def fn_root_k0ey(root):
             elif f.kind == "dropline" and L[i] != None and regex(r"^\s*console\.(log|debug)\(.*\);?\s*$", "").test(L[i]):
                 drops.add(i)
                 n += 1
-        issues.filter(keep_x).forEach(each_x)
-        def keep(_, i):
-            return not drops.has(i)
-        return {"code": L.filter(keep).join("\n"), "count": n}
+        issues.filter(lambda x: x.fix).forEach(each_x)
+        return {"code": L.filter(lambda _, i: not drops.has(i)).join("\n"), "count": n}
     # =============================================================== explain
     def explainJS(src):
         lines = src.split("\n")
         out = []
-        def fn_m(m):
-            return "A note for people: \"" + m[1] + "\""
-        def fn_m_2(m):
-            def map_x(x):
-                return x.trim().replace(regex(r"=.*", ""), "")
-            return "Defines the function " + m[1] + (" that takes " + m[2].split(",").map(map_x).filter(Boolean).join(", ") if m[2].trim() else " (no inputs)") + (" (it is async, so it can use await)" if regex(r"async", "").test(m[0]) else "")
-        def fn_m_3(m):
-            return "Defines " + m[2] + ", an arrow function taking " + (m[3].trim() or "nothing")
-        def fn_m_4(m):
-            return "Defines " + m[2] + ", an arrow function taking " + m[3]
-        def fn_m_5(m):
-            return "Pulls " + m[2].trim() + " out of " + m[3] + " into their own variables"
-        def fn_m_6(m):
-            return "Splits the list " + m[3] + " into the variables " + m[2].trim()
-        def fn_m_7(m):
-            return "Waits for " + m[3] + " to finish and keeps the result in " + m[2]
-        def fn_m_8(m):
-            return "Makes a new " + m[3] + " called " + m[2]
-        def fn_m_9(m):
-            return "Makes " + m[2] + " by changing every item of " + m[3]
-        def fn_m_10(m):
-            return "Makes " + m[2] + " by keeping only some items of " + m[3]
-        def fn_m_11(m):
-            return "Folds every item of " + m[3] + " into one value, " + m[2]
-        def fn_m_12(m):
-            return "Sorts " + m[3] + " into " + m[2] + " (note: sort changes the original list too)"
-        def fn_m_13(m):
-            return "Starts an empty list called " + m[2]
-        def fn_m_14(m):
-            return "Starts an empty object called " + m[2]
-        def fn_m_15(m):
-            return "Sets " + m[2] + " to " + m[3] + " (it cannot be reassigned)" if m[1] == "const" else "Sets " + m[2] + " to " + m[3]
-        def fn_m_16(m):
-            return "Loops over each " + m[1] + " in " + m[2]
-        def fn_m_17(m):
-            return "Loops over each key " + m[1] + " of " + m[2]
-        def fn_m_18(m):
-            return "Counts with " + m[1] + " starting at " + m[2].trim() + " while " + m[3].trim()
-        def fn_m_19(m):
-            return "Repeats while " + m[1]
-        def fn_m_20(m):
-            return "Otherwise, if " + m[1]
-        def fn_m_21(m):
-            return "If " + m[1] + (", then " + m[2] if m[2] and m[2] != "{" else ", do this")
-        def fn_2():
-            return "Otherwise"
-        def fn_m_22(m):
-            return "Picks a branch depending on " + m[1]
-        def fn_m_23(m):
-            return "When it is " + m[1]
-        def fn_3():
-            return "Tries something that might fail"
-        def fn_m_24(m):
-            return "If it failed, handles the error" + (" (named " + m[1] + ")" if m[1] else "")
-        def fn_4():
-            return "Runs no matter what happened"
-        def fn_m_25(m):
-            return "Gives back " + m[1] if m[1] else "Stops the function"
-        def fn_m_26(m):
-            return "Raises the error " + m[1]
-        def fn_m_27(m):
-            return "Waits for " + m[1] + " to finish"
-        def fn_m_28(m):
-            return "Prints " + m[2] + " to the console"
-        def fn_m_29(m):
-            return "Adds " + m[2] + " to the end of " + m[1]
-        def fn_m_30(m):
-            return "When " + m[1] + " gets a \"" + m[2] + "\" event, runs the function below"
-        def fn_m_31(m):
-            return "Finds " + ("all elements" if m[1] else "the first element") + " matching " + m[2] + " on the page"
-        def fn_m_32(m):
-            return ("Adds 1 to " if m[2] == "++" else "Subtracts 1 from ") + m[1]
-        def fn_m_33(m):
-            return "Updates " + m[1] + " using " + m[2] + " with " + m[3]
-        def fn_m_34(m):
-            return "Sets " + m[1] + " to " + m[2]
-        def fn_m_35(m):
-            return "Brings in " + m[1] + " from " + m[2]
-        def fn_5():
-            return "Makes this available to other files"
-        def fn_m_36(m):
-            return "Defines the class " + m[1] + (", built on " + m[2] if m[2] else "")
-        def fn_m_37(m):
-            return "Runs when a new object is made" + (", taking " + m[1].trim() if m[1].trim() else "")
-        def fn_m_38(m):
-            return None if regex(r"^(if|for|while|switch|catch|function)$", "").test(m[1]) else "A method called " + m[1] + (" taking " + m[2].trim() if m[2].trim() else "")
-        def fn_m_39(m):
-            return "Calls " + m[1] + " with " + (m[2].trim() or "nothing")
-        R = [[regex(r"^\s*\/\/\s?(.*)$", ""), fn_m], [regex(r"^\s*(?:export\s+)?(?:async\s+)?function\s*\*?\s*(\w+)\s*\(([^)]*)\)", ""), fn_m_2], [regex(r"^\s*(?:export\s+)?(const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?\(([^)]*)\)\s*=>", ""), fn_m_3], [regex(r"^\s*(?:export\s+)?(const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?(\w+)\s*=>", ""), fn_m_4], [regex(r"^\s*(const|let|var)\s+\{([^}]*)\}\s*=\s*(.*?);?\s*$", ""), fn_m_5], [regex(r"^\s*(const|let|var)\s+\[([^\]]*)\]\s*=\s*(.*?);?\s*$", ""), fn_m_6], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*await\s+(.*?);?\s*$", ""), fn_m_7], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*new\s+(\w+)", ""), fn_m_8], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*(.+?)\.map\(", ""), fn_m_9], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*(.+?)\.filter\(", ""), fn_m_10], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*(.+?)\.reduce\(", ""), fn_m_11], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*(.+?)\.sort\(", ""), fn_m_12], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*\[\s*\]", ""), fn_m_13], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*\{\s*\}", ""), fn_m_14], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*(.+?);?\s*$", ""), fn_m_15], [regex(r"^\s*for\s*\(\s*(?:const|let|var)\s+(\w+)\s+of\s+(.+?)\)", ""), fn_m_16], [regex(r"^\s*for\s*\(\s*(?:const|let|var)\s+(\w+)\s+in\s+(.+?)\)", ""), fn_m_17], [regex(r"^\s*for\s*\(\s*(?:let|var)?\s*(\w+)\s*=\s*([^;]+);\s*([^;]+);", ""), fn_m_18], [regex(r"^\s*while\s*\((.*)\)", ""), fn_m_19], [regex(r"^\s*\}?\s*else\s+if\s*\((.*)\)", ""), fn_m_20], [regex(r"^\s*if\s*\((.*)\)\s*(\{|return|throw|break|continue)?", ""), fn_m_21], [regex(r"^\s*\}?\s*else\b", ""), fn_2], [regex(r"^\s*switch\s*\((.*)\)", ""), fn_m_22], [regex(r"^\s*case\s+(.+):", ""), fn_m_23], [regex(r"^\s*try\s*\{?", ""), fn_3], [regex(r"^\s*\}?\s*catch\s*(?:\((\w+)\))?", ""), fn_m_24], [regex(r"^\s*\}?\s*finally\b", ""), fn_4], [regex(r"^\s*return\s+(.*?);?\s*$", ""), fn_m_25], [regex(r"^\s*throw\s+(.*?);?\s*$", ""), fn_m_26], [regex(r"^\s*await\s+(.*?);?\s*$", ""), fn_m_27], [regex(r"^\s*console\.(log|error|warn)\((.*)\);?\s*$", ""), fn_m_28], [regex(r"^\s*(\w+(?:\.\w+)*)\.push\((.*)\);?\s*$", ""), fn_m_29], [regex("^\\s*(\\w+(?:\\.\\w+)*)\\.addEventListener\\(\\s*['\"](\\w+)['\"]", ""), fn_m_30], [regex(r"^\s*document\.querySelector(All)?\((.*?)\)", ""), fn_m_31], [regex(r"^\s*(\w+(?:\.\w+)*)\s*(\+\+|--);?\s*$", ""), fn_m_32], [regex(r"^\s*(\w+(?:\.\w+)*)\s*([+\-*\/%]|\|\||&&|\?\?)=\s*(.*?);?\s*$", ""), fn_m_33], [regex(r"^\s*(\w+(?:\.\w+|\[[^\]]+\])*)\s*=\s*(.*?);?\s*$", ""), fn_m_34], [regex("^\\s*import\\s+(.*?)\\s+from\\s+['\"](.*?)['\"]", ""), fn_m_35], [regex(r"^\s*(?:module\.exports|export\s+default)\b", ""), fn_5], [regex(r"^\s*class\s+(\w+)(?:\s+extends\s+(\w+))?", ""), fn_m_36], [regex(r"^\s*constructor\s*\(([^)]*)\)", ""), fn_m_37], [regex(r"^\s*(?:async\s+)?(\w+)\s*\(([^)]*)\)\s*\{\s*$", ""), fn_m_38], [regex(r"^\s*(\w+(?:\.\w+)*)\((.*)\);?\s*$", ""), fn_m_39]]
+        R = [[regex(r"^\s*\/\/\s?(.*)$", ""), lambda m: "A note for people: \"" + m[1] + "\""], [regex(r"^\s*(?:export\s+)?(?:async\s+)?function\s*\*?\s*(\w+)\s*\(([^)]*)\)", ""), lambda m: "Defines the function " + m[1] + (" that takes " + m[2].split(",").map(lambda x: x.trim().replace(regex(r"=.*", ""), "")).filter(Boolean).join(", ") if m[2].trim() else " (no inputs)") + (" (it is async, so it can use await)" if regex(r"async", "").test(m[0]) else "")], [regex(r"^\s*(?:export\s+)?(const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?\(([^)]*)\)\s*=>", ""), lambda m: "Defines " + m[2] + ", an arrow function taking " + (m[3].trim() or "nothing")], [regex(r"^\s*(?:export\s+)?(const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?(\w+)\s*=>", ""), lambda m: "Defines " + m[2] + ", an arrow function taking " + m[3]], [regex(r"^\s*(const|let|var)\s+\{([^}]*)\}\s*=\s*(.*?);?\s*$", ""), lambda m: "Pulls " + m[2].trim() + " out of " + m[3] + " into their own variables"], [regex(r"^\s*(const|let|var)\s+\[([^\]]*)\]\s*=\s*(.*?);?\s*$", ""), lambda m: "Splits the list " + m[3] + " into the variables " + m[2].trim()], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*await\s+(.*?);?\s*$", ""), lambda m: "Waits for " + m[3] + " to finish and keeps the result in " + m[2]], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*new\s+(\w+)", ""), lambda m: "Makes a new " + m[3] + " called " + m[2]], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*(.+?)\.map\(", ""), lambda m: "Makes " + m[2] + " by changing every item of " + m[3]], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*(.+?)\.filter\(", ""), lambda m: "Makes " + m[2] + " by keeping only some items of " + m[3]], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*(.+?)\.reduce\(", ""), lambda m: "Folds every item of " + m[3] + " into one value, " + m[2]], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*(.+?)\.sort\(", ""), lambda m: "Sorts " + m[3] + " into " + m[2] + " (note: sort changes the original list too)"], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*\[\s*\]", ""), lambda m: "Starts an empty list called " + m[2]], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*\{\s*\}", ""), lambda m: "Starts an empty object called " + m[2]], [regex(r"^\s*(const|let|var)\s+(\w+)\s*=\s*(.+?);?\s*$", ""), lambda m: "Sets " + m[2] + " to " + m[3] + " (it cannot be reassigned)" if m[1] == "const" else "Sets " + m[2] + " to " + m[3]], [regex(r"^\s*for\s*\(\s*(?:const|let|var)\s+(\w+)\s+of\s+(.+?)\)", ""), lambda m: "Loops over each " + m[1] + " in " + m[2]], [regex(r"^\s*for\s*\(\s*(?:const|let|var)\s+(\w+)\s+in\s+(.+?)\)", ""), lambda m: "Loops over each key " + m[1] + " of " + m[2]], [regex(r"^\s*for\s*\(\s*(?:let|var)?\s*(\w+)\s*=\s*([^;]+);\s*([^;]+);", ""), lambda m: "Counts with " + m[1] + " starting at " + m[2].trim() + " while " + m[3].trim()], [regex(r"^\s*while\s*\((.*)\)", ""), lambda m: "Repeats while " + m[1]], [regex(r"^\s*\}?\s*else\s+if\s*\((.*)\)", ""), lambda m: "Otherwise, if " + m[1]], [regex(r"^\s*if\s*\((.*)\)\s*(\{|return|throw|break|continue)?", ""), lambda m: "If " + m[1] + (", then " + m[2] if m[2] and m[2] != "{" else ", do this")], [regex(r"^\s*\}?\s*else\b", ""), lambda: "Otherwise"], [regex(r"^\s*switch\s*\((.*)\)", ""), lambda m: "Picks a branch depending on " + m[1]], [regex(r"^\s*case\s+(.+):", ""), lambda m: "When it is " + m[1]], [regex(r"^\s*try\s*\{?", ""), lambda: "Tries something that might fail"], [regex(r"^\s*\}?\s*catch\s*(?:\((\w+)\))?", ""), lambda m: "If it failed, handles the error" + (" (named " + m[1] + ")" if m[1] else "")], [regex(r"^\s*\}?\s*finally\b", ""), lambda: "Runs no matter what happened"], [regex(r"^\s*return\s+(.*?);?\s*$", ""), lambda m: "Gives back " + m[1] if m[1] else "Stops the function"], [regex(r"^\s*throw\s+(.*?);?\s*$", ""), lambda m: "Raises the error " + m[1]], [regex(r"^\s*await\s+(.*?);?\s*$", ""), lambda m: "Waits for " + m[1] + " to finish"], [regex(r"^\s*console\.(log|error|warn)\((.*)\);?\s*$", ""), lambda m: "Prints " + m[2] + " to the console"], [regex(r"^\s*(\w+(?:\.\w+)*)\.push\((.*)\);?\s*$", ""), lambda m: "Adds " + m[2] + " to the end of " + m[1]], [regex("^\\s*(\\w+(?:\\.\\w+)*)\\.addEventListener\\(\\s*['\"](\\w+)['\"]", ""), lambda m: "When " + m[1] + " gets a \"" + m[2] + "\" event, runs the function below"], [regex(r"^\s*document\.querySelector(All)?\((.*?)\)", ""), lambda m: "Finds " + ("all elements" if m[1] else "the first element") + " matching " + m[2] + " on the page"], [regex(r"^\s*(\w+(?:\.\w+)*)\s*(\+\+|--);?\s*$", ""), lambda m: ("Adds 1 to " if m[2] == "++" else "Subtracts 1 from ") + m[1]], [regex(r"^\s*(\w+(?:\.\w+)*)\s*([+\-*\/%]|\|\||&&|\?\?)=\s*(.*?);?\s*$", ""), lambda m: "Updates " + m[1] + " using " + m[2] + " with " + m[3]], [regex(r"^\s*(\w+(?:\.\w+|\[[^\]]+\])*)\s*=\s*(.*?);?\s*$", ""), lambda m: "Sets " + m[1] + " to " + m[2]], [regex("^\\s*import\\s+(.*?)\\s+from\\s+['\"](.*?)['\"]", ""), lambda m: "Brings in " + m[1] + " from " + m[2]], [regex(r"^\s*(?:module\.exports|export\s+default)\b", ""), lambda: "Makes this available to other files"], [regex(r"^\s*class\s+(\w+)(?:\s+extends\s+(\w+))?", ""), lambda m: "Defines the class " + m[1] + (", built on " + m[2] if m[2] else "")], [regex(r"^\s*constructor\s*\(([^)]*)\)", ""), lambda m: "Runs when a new object is made" + (", taking " + m[1].trim() if m[1].trim() else "")], [regex(r"^\s*(?:async\s+)?(\w+)\s*\(([^)]*)\)\s*\{\s*$", ""), lambda m: None if regex(r"^(if|for|while|switch|catch|function)$", "").test(m[1]) else "A method called " + m[1] + (" taking " + m[2].trim() if m[2].trim() else "")], [regex(r"^\s*(\w+(?:\.\w+)*)\((.*)\);?\s*$", ""), lambda m: "Calls " + m[1] + " with " + (m[2].trim() or "nothing")]]
         def each_l_4(l, i):
             if not l.trim() or regex(r"^\s*[{}()\];,]+\s*$", "").test(l):
                 return
@@ -648,51 +539,7 @@ def fn_root_k0ey(root):
     def explainPy(src):
         lines = src.split("\n")
         out = []
-        def fn_m_40(m):
-            return "A note for people: \"" + m[1] + "\""
-        def fn_m_41(m):
-            return "Defines the function " + m[1] + (" that takes " + m[2].trim() if m[2].trim() else " (no inputs)")
-        def fn_m_42(m):
-            return "Defines the class " + m[1]
-        def fn_m_43(m):
-            return "Loops over each " + m[1] + " in " + m[2]
-        def fn_m_44(m):
-            return "Repeats while " + m[1]
-        def fn_m_45(m):
-            return "Otherwise, if " + m[1]
-        def fn_m_46(m):
-            return "If " + m[1]
-        def fn_6():
-            return "Otherwise"
-        def fn_7():
-            return "Tries something that might fail"
-        def fn_m_47(m):
-            return "If it fails" + (" with " + m[1] if m[1] else "")
-        def fn_8():
-            return "Runs no matter what"
-        def fn_m_48(m):
-            return "Uses " + m[1] + " as " + m[2] + " and cleans up after"
-        def fn_m_49(m):
-            return "Gives back " + m[1] if m[1] else "Stops the function"
-        def fn_m_50(m):
-            return "Raises the error " + m[1]
-        def fn_m_51(m):
-            return "Prints " + m[1]
-        def fn_m_52(m):
-            return "Brings in " + m[1]
-        def fn_m_53(m):
-            return "Brings in " + m[2] + " from " + m[1]
-        def fn_m_54(m):
-            return "Builds the list " + m[1] + " from every " + m[3] + " in " + m[4] + (" where " + m[5] if m[5] else "")
-        def fn_m_55(m):
-            return "Sets " + m[1] + " to " + m[2]
-        def fn_m_56(m):
-            return "Updates " + m[1] + " with " + m[2] + " " + m[3]
-        def fn_m_57(m):
-            return "Calls " + m[1] + " with " + (m[2].trim() or "nothing")
-        def fn_m_58(m):
-            return "A decorator: wraps the function below with " + m[1]
-        R = [[regex(r"^\s*#\s?(.*)$", ""), fn_m_40], [regex(r"^\s*def\s+(\w+)\s*\(([^)]*)\)", ""), fn_m_41], [regex(r"^\s*class\s+(\w+)", ""), fn_m_42], [regex(r"^\s*for\s+(\w+)\s+in\s+(.*):", ""), fn_m_43], [regex(r"^\s*while\s+(.*):", ""), fn_m_44], [regex(r"^\s*elif\s+(.*):", ""), fn_m_45], [regex(r"^\s*if\s+(.*):", ""), fn_m_46], [regex(r"^\s*else\s*:", ""), fn_6], [regex(r"^\s*try\s*:", ""), fn_7], [regex(r"^\s*except\s*(.*):", ""), fn_m_47], [regex(r"^\s*finally\s*:", ""), fn_8], [regex(r"^\s*with\s+(.*?)\s+as\s+(\w+)\s*:", ""), fn_m_48], [regex(r"^\s*return\s*(.*)$", ""), fn_m_49], [regex(r"^\s*raise\s+(.*)$", ""), fn_m_50], [regex(r"^\s*print\((.*)\)\s*$", ""), fn_m_51], [regex(r"^\s*import\s+(.*)$", ""), fn_m_52], [regex(r"^\s*from\s+(\S+)\s+import\s+(.*)$", ""), fn_m_53], [regex(r"^\s*(\w+)\s*=\s*\[(.*)\s+for\s+(\w+)\s+in\s+(.*?)(?:\s+if\s+(.*))?\]\s*$", ""), fn_m_54], [regex(r"^\s*(\w+)\s*=\s*(.*)$", ""), fn_m_55], [regex(r"^\s*(\w+(?:\.\w+)*)\s*([+\-*\/]=)\s*(.*)$", ""), fn_m_56], [regex(r"^\s*(\w+(?:\.\w+)*)\((.*)\)\s*$", ""), fn_m_57], [regex(r"^\s*@(\w+)", ""), fn_m_58]]
+        R = [[regex(r"^\s*#\s?(.*)$", ""), lambda m: "A note for people: \"" + m[1] + "\""], [regex(r"^\s*def\s+(\w+)\s*\(([^)]*)\)", ""), lambda m: "Defines the function " + m[1] + (" that takes " + m[2].trim() if m[2].trim() else " (no inputs)")], [regex(r"^\s*class\s+(\w+)", ""), lambda m: "Defines the class " + m[1]], [regex(r"^\s*for\s+(\w+)\s+in\s+(.*):", ""), lambda m: "Loops over each " + m[1] + " in " + m[2]], [regex(r"^\s*while\s+(.*):", ""), lambda m: "Repeats while " + m[1]], [regex(r"^\s*elif\s+(.*):", ""), lambda m: "Otherwise, if " + m[1]], [regex(r"^\s*if\s+(.*):", ""), lambda m: "If " + m[1]], [regex(r"^\s*else\s*:", ""), lambda: "Otherwise"], [regex(r"^\s*try\s*:", ""), lambda: "Tries something that might fail"], [regex(r"^\s*except\s*(.*):", ""), lambda m: "If it fails" + (" with " + m[1] if m[1] else "")], [regex(r"^\s*finally\s*:", ""), lambda: "Runs no matter what"], [regex(r"^\s*with\s+(.*?)\s+as\s+(\w+)\s*:", ""), lambda m: "Uses " + m[1] + " as " + m[2] + " and cleans up after"], [regex(r"^\s*return\s*(.*)$", ""), lambda m: "Gives back " + m[1] if m[1] else "Stops the function"], [regex(r"^\s*raise\s+(.*)$", ""), lambda m: "Raises the error " + m[1]], [regex(r"^\s*print\((.*)\)\s*$", ""), lambda m: "Prints " + m[1]], [regex(r"^\s*import\s+(.*)$", ""), lambda m: "Brings in " + m[1]], [regex(r"^\s*from\s+(\S+)\s+import\s+(.*)$", ""), lambda m: "Brings in " + m[2] + " from " + m[1]], [regex(r"^\s*(\w+)\s*=\s*\[(.*)\s+for\s+(\w+)\s+in\s+(.*?)(?:\s+if\s+(.*))?\]\s*$", ""), lambda m: "Builds the list " + m[1] + " from every " + m[3] + " in " + m[4] + (" where " + m[5] if m[5] else "")], [regex(r"^\s*(\w+)\s*=\s*(.*)$", ""), lambda m: "Sets " + m[1] + " to " + m[2]], [regex(r"^\s*(\w+(?:\.\w+)*)\s*([+\-*\/]=)\s*(.*)$", ""), lambda m: "Updates " + m[1] + " with " + m[2] + " " + m[3]], [regex(r"^\s*(\w+(?:\.\w+)*)\((.*)\)\s*$", ""), lambda m: "Calls " + m[1] + " with " + (m[2].trim() or "nothing")], [regex(r"^\s*@(\w+)", ""), lambda m: "A decorator: wraps the function below with " + m[1]]]
         def each_l_5(l, i):
             if not l.trim():
                 return
@@ -717,9 +564,7 @@ def fn_root_k0ey(root):
             open = -1
             if tk[i].v == "function" and tk[i + 1] and (tk[i + 1].t == "id" or tk[i + 1].v == "("):
                 name = tk[i + 1].v if tk[i + 1].t == "id" else "(anonymous)"
-                def find_index_x_4(x, k):
-                    return k > i and x.v == "{"
-                open = tk.findIndex(find_index_x_4)
+                open = tk.findIndex(lambda x, k: k > i and x.v == "{")
             elif tk[i].v == "=>" and tk[i - 1]:
                 const b = tk[i + 1]
                 let k = i - 1
@@ -727,7 +572,7 @@ def fn_root_k0ey(root):
                     if tk[k].v == ")" and False:
                         break
                     k -= 1
-                def fn_9():
+                def fn_2():
                     p = i - 1
                     if tk[p].v == ")":
                         let d = 0
@@ -744,7 +589,7 @@ def fn_root_k0ey(root):
                     if tk[p] and tk[p].v == "async":
                         p -= 1
                     return tk[p - 1].v if tk[p] and tk[p].v == "=" and tk[p - 1] and tk[p - 1].t == "id" else "(anonymous)"
-                nm = fn_9
+                nm = fn_2
                 name = nm()
                 if b and b.v == "{":
                     open = i + 1
@@ -777,8 +622,6 @@ def fn_root_k0ey(root):
                             break
                 fns.push({"name": name, "from": open, "to": end})
         results = []
-        def keep_f(f):
-            return f.name != "(anonymous)"
         def each_f(f):
             depth = 0
             max = 0
@@ -870,68 +713,10 @@ def fn_root_k0ey(root):
                 big = "O(1)"
                 why = "no loops or recursion, it takes about the same time for any input"
             results.push({"name": f.name, "big": big, "why": why})
-        fns.filter(keep_f).forEach(each_f)
+        fns.filter(lambda f: f.name != "(anonymous)").forEach(each_f)
         return results
     # =============================================================== error decoder
-    def fn_m_59(m):
-        return {"t": "Reading a property of " + m[1], "why": "You asked for " + ("\"." + m[2] + "\" " if m[2] else "a property ") + "of something that is " + m[1] + " at that moment, so there is nothing to read from.", "fix": ["Print the thing right before this line to see why it is " + m[1] + " (a typo, data that has not loaded yet, or a function that returned nothing).", "Guard it: `value?." + (m[2] or "property") + "` (optional chaining), or `if (value) { ... }`.", "If it comes from an async call, make sure you used `await`."]}
-    def fn_m_60(m):
-        return {"t": m[1] + " is not a function", "why": "You tried to call " + m[1] + "(...) but it holds something else (undefined, a number, an object) instead of a function.", "fix": ["Check the spelling and capital letters of " + m[1] + ".", "Make sure the file or library that defines it loaded before this line runs.", "You may have overwritten it with a variable of the same name."]}
-    def fn_m_61(m):
-        return {"t": m[1] + " is not defined", "why": "The name " + m[1] + " was used but never created in a place this code can see.", "fix": ["Check for a typo in the name.", "Declare it first: `const " + m[1] + " = ...`.", "If it lives in another file, import it or load that script first."]}
-    def fn_10():
-        return {"t": "Assignment to a constant", "why": "A variable made with const cannot be given a new value.", "fix": ["Change const to let if the value really must change.", "Or change what is inside it (list.push, obj.key = ...), which is allowed for const objects."]}
-    def fn_11():
-        return {"t": "Got HTML where JSON was expected", "why": "The server answered with a web page (often an error page or a login page), and the code tried to read it as JSON.", "fix": ["Open the URL in the browser and look at what it really returns.", "Check the address and that you are logged in.", "Look at `response.status` before calling `.json()`."]}
-    def fn_12():
-        return {"t": "A syntax error", "why": "The code is not written in a shape JavaScript understands: usually a missing or extra bracket, quote, comma or parenthesis.", "fix": ["Look at the line named in the message and the line just above it.", "Check that every ( [ { and quote has its partner (paste the code into Review and I will check the brackets).", "A trailing comma, a missing comma between items, or a stray character is the usual cause."]}
-    def fn_13():
-        return {"t": "Too much recursion", "why": "A function kept calling itself and never stopped, until the computer ran out of room for the calls.", "fix": ["Make sure there is a base case that returns without calling itself again.", "Check that every call moves toward the base case (a smaller number, a shorter list).", "For very deep problems use a loop with your own stack."]}
-    def fn_14():
-        return {"t": "The request was blocked or failed", "why": "The browser could not reach the address, or the server did not allow your page to read the answer (CORS).", "fix": ["Check the address and your connection.", "For CORS, the server must send an Access-Control-Allow-Origin header; you cannot fix that from the page. Use a server of your own as a go-between.", "Mixing http and https pages can also be blocked."]}
-    def fn_15():
-        return {"t": "A promise failed and nobody caught it", "why": "An async call threw an error, and no .catch or try/catch handled it.", "fix": ["Wrap the await in try/catch, or add `.catch(err => ...)`.", "Read the message under it, it names the real problem."]}
-    def fn_16():
-        return {"t": "Impossible array size", "why": "Something asked for an array with a negative, fractional or gigantic length.", "fix": ["Print the number you pass to `new Array(...)` or `Array.from({ length })`."]}
-    def fn_17():
-        return {"t": "NaN (not a number)", "why": "A calculation got something that is not a number, like text, undefined, or empty input.", "fix": ["Print each value before the math.", "Convert on purpose: `Number(text)`, and check with `Number.isNaN(x)`."]}
-    def fn_18():
-        return {"t": "Python indentation error", "why": "Python uses the spaces at the start of lines to know what belongs together. They do not line up here.", "fix": ["Use 4 spaces for each level and never mix tabs and spaces.", "After a line ending with a colon (:) the next line must be indented."]}
-    def fn_m_62(m):
-        return {"t": m[1] + " is not defined", "why": "Python has no variable or function called " + m[1] + " at that point.", "fix": ["Check the spelling.", "Create it before using it, or import it: `import " + m[1] + "`."]}
-    def fn_m_63(m):
-        return {"t": "Missing key " + m[1], "why": "You looked up the key " + m[1] + " in a dictionary that does not have it.", "fix": ["Use `d.get(" + m[1] + ", default)` to avoid the error.", "Or check first: `if " + m[1] + " in d:`."]}
-    def fn_19():
-        return {"t": "Index out of range", "why": "You asked for a position that is past the end of the list.", "fix": ["Remember lists start at 0, so the last position is len(x) - 1.", "Check `len(x)` before indexing, or loop with `for item in x`."]}
-    def fn_m_64(m):
-        return {"t": "Missing module " + m[1], "why": "Python cannot find " + m[1] + ": it is not installed, or you are in a different environment.", "fix": ["Install it: `pip install " + m[1].split(".")[0] + "`.", "Check you are using the same Python where you installed it.", "If it is your own file, it must be in the same folder."]}
-    def fn_m_65(m):
-        return {"t": "Mixing " + m[2] + " and " + m[3], "why": "The " + m[1] + " operator cannot combine a " + m[2] + " with a " + m[3] + ".", "fix": ["Convert one side: `int(text)`, `str(number)`.", "Print `type(x)` for each value to see what they really are."]}
-    def fn_m_66(m):
-        return {"t": "Text plus " + m[1], "why": "You joined text with a " + m[1] + " using +.", "fix": ["Use an f-string: `f\"Total: {value}\"`, or `str(value)`."]}
-    def fn_20():
-        return {"t": "Division by zero", "why": "Something was divided by 0.", "fix": ["Check the divisor before dividing: `if b != 0:`."]}
-    def fn_m_67(m):
-        return {"t": "None has no ." + m[1], "why": "A variable you expected to hold an object holds None (often a function that forgot to return, or a search that found nothing).", "fix": ["Print the variable first.", "Make sure the function returns the value, and check for None before using it."]}
-    def fn_21():
-        return {"t": "Python syntax error", "why": "A line is not written the way Python needs, often a missing colon, bracket or quote on the line before the one it points to.", "fix": ["Look at the named line and the one above it.", "Lines starting if, for, while, def, class and else must end with a colon.", "print needs parentheses: print(\"hi\")."]}
-    def fn_22():
-        return {"t": "Used before it was set", "why": "Inside a function you assigned to a variable that also exists outside, so Python treats it as local and it has no value yet.", "fix": ["Pass it in as a parameter, or declare `global name` / `nonlocal name` if you really mean the outer one."]}
-    def fn_m_68(m):
-        return {"t": m[1] + " used too early", "why": "A let or const variable was used before the line that creates it ran.", "fix": ["Move the declaration above where you use it."]}
-    def fn_m_69(m):
-        return {"t": "Unknown column " + (m[1] or m[2]), "why": "The query names a column that the table does not have.", "fix": ["Check the spelling with `PRAGMA table_info(table);` or `DESCRIBE table;`.", "If you gave the table an alias, use it: `t." + (m[1] or m[2]) + "`."]}
-    def fn_m_70(m):
-        return {"t": "SQL syntax error", "why": "The query broke the grammar near \"" + (m[1] or m[2]) + "\".", "fix": ["Check commas between columns (and none after the last one), quotes, and keyword spelling.", "Look at the word just BEFORE the one named."]}
-    def fn_23():
-        return {"t": "Port already in use", "why": "Another program (maybe an old copy of this one) is already listening on that port.", "fix": ["Stop the other process, or choose another port."]}
-    def fn_24():
-        return {"t": "File not found", "why": "The path points to a file or folder that is not there.", "fix": ["Check the spelling and the folder you run the program from.", "Print the full path you are using."]}
-    def fn_25():
-        return {"t": "Permission denied", "why": "This user is not allowed to read, write or run that.", "fix": ["Check the file permissions and the folder you are writing to."]}
-    def fn_m_71(m):
-        return {"t": "Cannot find module " + (m[1] or ""), "why": "Node cannot find that package or file.", "fix": ["Run `npm install` in the project folder.", "For your own files, the path must start with ./ and be correct."]}
-    ERRORS = [[regex(r"Cannot read propert(?:y|ies) of (undefined|null)(?: \(reading '(.+?)'\))?", "i"), fn_m_59], [regex(r"(\w[\w.]*) is not a function", "i"), fn_m_60], [regex(r"(\w+) is not defined", "i"), fn_m_61], [regex(r"Assignment to constant variable", "i"), fn_10], [regex("Unexpected token ['\"]?<|Unexpected token '<'|JSON\\.parse.*(<|Unexpected token)", "i"), fn_11], [regex(r"Unexpected token|Unexpected end of (?:JSON )?input|SyntaxError: Invalid or unexpected token|missing \) after argument list", "i"), fn_12], [regex(r"Maximum call stack size exceeded|RecursionError", "i"), fn_13], [regex(r"Failed to fetch|NetworkError|net::ERR|CORS|Access-Control-Allow-Origin", "i"), fn_14], [regex(r"(?:Uncaught )?\(in promise\)|Unhandled(?:Promise)?Rejection", "i"), fn_15], [regex(r"Invalid array length|Array buffer allocation failed", "i"), fn_16], [regex(r"NaN", ""), fn_17], [regex(r"IndentationError|unexpected indent|expected an indented block", "i"), fn_18], [regex(r"NameError: name '(\w+)' is not defined", "i"), fn_m_62], [regex("KeyError: ['\"]?(.+?)['\"]?$", "im"), fn_m_63], [regex(r"IndexError: (?:list|string|tuple) index out of range", "i"), fn_19], [regex("ModuleNotFoundError: No module named ['\"](.+?)['\"]", "i"), fn_m_64], [regex(r"TypeError: unsupported operand type\(s\) for (.+?): '(\w+)' and '(\w+)'", "i"), fn_m_65], [regex(r'can only concatenate str \(not "(\w+)"\) to str', "i"), fn_m_66], [regex(r"ZeroDivisionError", "i"), fn_20], [regex(r"AttributeError: 'NoneType' object has no attribute '(\w+)'", "i"), fn_m_67], [regex(r"SyntaxError: (?:invalid syntax|expected ':'|Missing parentheses)", "i"), fn_21], [regex(r"UnboundLocalError", "i"), fn_22], [regex("ReferenceError: Cannot access ['\"]?(\\w+)['\"]? before initialization", "i"), fn_m_68], [regex("no such column: (\\w+)|Unknown column ['\"](\\w+)['\"]", "i"), fn_m_69], [regex("syntax error at or near ['\"]?(\\w+)|near ['\"](\\w+)['\"]: syntax error", "i"), fn_m_70], [regex(r"EADDRINUSE", "i"), fn_23], [regex(r"ENOENT|No such file or directory|FileNotFoundError", "i"), fn_24], [regex(r"Permission denied|EACCES", "i"), fn_25], [regex("Module not found|Cannot find module ['\"](.+?)['\"]", "i"), fn_m_71]]
+    ERRORS = [[regex(r"Cannot read propert(?:y|ies) of (undefined|null)(?: \(reading '(.+?)'\))?", "i"), lambda m: {"t": "Reading a property of " + m[1], "why": "You asked for " + ("\"." + m[2] + "\" " if m[2] else "a property ") + "of something that is " + m[1] + " at that moment, so there is nothing to read from.", "fix": ["Print the thing right before this line to see why it is " + m[1] + " (a typo, data that has not loaded yet, or a function that returned nothing).", "Guard it: `value?." + (m[2] or "property") + "` (optional chaining), or `if (value) { ... }`.", "If it comes from an async call, make sure you used `await`."]}], [regex(r"(\w[\w.]*) is not a function", "i"), lambda m: {"t": m[1] + " is not a function", "why": "You tried to call " + m[1] + "(...) but it holds something else (undefined, a number, an object) instead of a function.", "fix": ["Check the spelling and capital letters of " + m[1] + ".", "Make sure the file or library that defines it loaded before this line runs.", "You may have overwritten it with a variable of the same name."]}], [regex(r"(\w+) is not defined", "i"), lambda m: {"t": m[1] + " is not defined", "why": "The name " + m[1] + " was used but never created in a place this code can see.", "fix": ["Check for a typo in the name.", "Declare it first: `const " + m[1] + " = ...`.", "If it lives in another file, import it or load that script first."]}], [regex(r"Assignment to constant variable", "i"), lambda: {"t": "Assignment to a constant", "why": "A variable made with const cannot be given a new value.", "fix": ["Change const to let if the value really must change.", "Or change what is inside it (list.push, obj.key = ...), which is allowed for const objects."]}], [regex("Unexpected token ['\"]?<|Unexpected token '<'|JSON\\.parse.*(<|Unexpected token)", "i"), lambda: {"t": "Got HTML where JSON was expected", "why": "The server answered with a web page (often an error page or a login page), and the code tried to read it as JSON.", "fix": ["Open the URL in the browser and look at what it really returns.", "Check the address and that you are logged in.", "Look at `response.status` before calling `.json()`."]}], [regex(r"Unexpected token|Unexpected end of (?:JSON )?input|SyntaxError: Invalid or unexpected token|missing \) after argument list", "i"), lambda: {"t": "A syntax error", "why": "The code is not written in a shape JavaScript understands: usually a missing or extra bracket, quote, comma or parenthesis.", "fix": ["Look at the line named in the message and the line just above it.", "Check that every ( [ { and quote has its partner (paste the code into Review and I will check the brackets).", "A trailing comma, a missing comma between items, or a stray character is the usual cause."]}], [regex(r"Maximum call stack size exceeded|RecursionError", "i"), lambda: {"t": "Too much recursion", "why": "A function kept calling itself and never stopped, until the computer ran out of room for the calls.", "fix": ["Make sure there is a base case that returns without calling itself again.", "Check that every call moves toward the base case (a smaller number, a shorter list).", "For very deep problems use a loop with your own stack."]}], [regex(r"Failed to fetch|NetworkError|net::ERR|CORS|Access-Control-Allow-Origin", "i"), lambda: {"t": "The request was blocked or failed", "why": "The browser could not reach the address, or the server did not allow your page to read the answer (CORS).", "fix": ["Check the address and your connection.", "For CORS, the server must send an Access-Control-Allow-Origin header; you cannot fix that from the page. Use a server of your own as a go-between.", "Mixing http and https pages can also be blocked."]}], [regex(r"(?:Uncaught )?\(in promise\)|Unhandled(?:Promise)?Rejection", "i"), lambda: {"t": "A promise failed and nobody caught it", "why": "An async call threw an error, and no .catch or try/catch handled it.", "fix": ["Wrap the await in try/catch, or add `.catch(err => ...)`.", "Read the message under it, it names the real problem."]}], [regex(r"Invalid array length|Array buffer allocation failed", "i"), lambda: {"t": "Impossible array size", "why": "Something asked for an array with a negative, fractional or gigantic length.", "fix": ["Print the number you pass to `new Array(...)` or `Array.from({ length })`."]}], [regex(r"NaN", ""), lambda: {"t": "NaN (not a number)", "why": "A calculation got something that is not a number, like text, undefined, or empty input.", "fix": ["Print each value before the math.", "Convert on purpose: `Number(text)`, and check with `Number.isNaN(x)`."]}], [regex(r"IndentationError|unexpected indent|expected an indented block", "i"), lambda: {"t": "Python indentation error", "why": "Python uses the spaces at the start of lines to know what belongs together. They do not line up here.", "fix": ["Use 4 spaces for each level and never mix tabs and spaces.", "After a line ending with a colon (:) the next line must be indented."]}], [regex(r"NameError: name '(\w+)' is not defined", "i"), lambda m: {"t": m[1] + " is not defined", "why": "Python has no variable or function called " + m[1] + " at that point.", "fix": ["Check the spelling.", "Create it before using it, or import it: `import " + m[1] + "`."]}], [regex("KeyError: ['\"]?(.+?)['\"]?$", "im"), lambda m: {"t": "Missing key " + m[1], "why": "You looked up the key " + m[1] + " in a dictionary that does not have it.", "fix": ["Use `d.get(" + m[1] + ", default)` to avoid the error.", "Or check first: `if " + m[1] + " in d:`."]}], [regex(r"IndexError: (?:list|string|tuple) index out of range", "i"), lambda: {"t": "Index out of range", "why": "You asked for a position that is past the end of the list.", "fix": ["Remember lists start at 0, so the last position is len(x) - 1.", "Check `len(x)` before indexing, or loop with `for item in x`."]}], [regex("ModuleNotFoundError: No module named ['\"](.+?)['\"]", "i"), lambda m: {"t": "Missing module " + m[1], "why": "Python cannot find " + m[1] + ": it is not installed, or you are in a different environment.", "fix": ["Install it: `pip install " + m[1].split(".")[0] + "`.", "Check you are using the same Python where you installed it.", "If it is your own file, it must be in the same folder."]}], [regex(r"TypeError: unsupported operand type\(s\) for (.+?): '(\w+)' and '(\w+)'", "i"), lambda m: {"t": "Mixing " + m[2] + " and " + m[3], "why": "The " + m[1] + " operator cannot combine a " + m[2] + " with a " + m[3] + ".", "fix": ["Convert one side: `int(text)`, `str(number)`.", "Print `type(x)` for each value to see what they really are."]}], [regex(r'can only concatenate str \(not "(\w+)"\) to str', "i"), lambda m: {"t": "Text plus " + m[1], "why": "You joined text with a " + m[1] + " using +.", "fix": ["Use an f-string: `f\"Total: {value}\"`, or `str(value)`."]}], [regex(r"ZeroDivisionError", "i"), lambda: {"t": "Division by zero", "why": "Something was divided by 0.", "fix": ["Check the divisor before dividing: `if b != 0:`."]}], [regex(r"AttributeError: 'NoneType' object has no attribute '(\w+)'", "i"), lambda m: {"t": "None has no ." + m[1], "why": "A variable you expected to hold an object holds None (often a function that forgot to return, or a search that found nothing).", "fix": ["Print the variable first.", "Make sure the function returns the value, and check for None before using it."]}], [regex(r"SyntaxError: (?:invalid syntax|expected ':'|Missing parentheses)", "i"), lambda: {"t": "Python syntax error", "why": "A line is not written the way Python needs, often a missing colon, bracket or quote on the line before the one it points to.", "fix": ["Look at the named line and the one above it.", "Lines starting if, for, while, def, class and else must end with a colon.", "print needs parentheses: print(\"hi\")."]}], [regex(r"UnboundLocalError", "i"), lambda: {"t": "Used before it was set", "why": "Inside a function you assigned to a variable that also exists outside, so Python treats it as local and it has no value yet.", "fix": ["Pass it in as a parameter, or declare `global name` / `nonlocal name` if you really mean the outer one."]}], [regex("ReferenceError: Cannot access ['\"]?(\\w+)['\"]? before initialization", "i"), lambda m: {"t": m[1] + " used too early", "why": "A let or const variable was used before the line that creates it ran.", "fix": ["Move the declaration above where you use it."]}], [regex("no such column: (\\w+)|Unknown column ['\"](\\w+)['\"]", "i"), lambda m: {"t": "Unknown column " + (m[1] or m[2]), "why": "The query names a column that the table does not have.", "fix": ["Check the spelling with `PRAGMA table_info(table);` or `DESCRIBE table;`.", "If you gave the table an alias, use it: `t." + (m[1] or m[2]) + "`."]}], [regex("syntax error at or near ['\"]?(\\w+)|near ['\"](\\w+)['\"]: syntax error", "i"), lambda m: {"t": "SQL syntax error", "why": "The query broke the grammar near \"" + (m[1] or m[2]) + "\".", "fix": ["Check commas between columns (and none after the last one), quotes, and keyword spelling.", "Look at the word just BEFORE the one named."]}], [regex(r"EADDRINUSE", "i"), lambda: {"t": "Port already in use", "why": "Another program (maybe an old copy of this one) is already listening on that port.", "fix": ["Stop the other process, or choose another port."]}], [regex(r"ENOENT|No such file or directory|FileNotFoundError", "i"), lambda: {"t": "File not found", "why": "The path points to a file or folder that is not there.", "fix": ["Check the spelling and the folder you run the program from.", "Print the full path you are using."]}], [regex(r"Permission denied|EACCES", "i"), lambda: {"t": "Permission denied", "why": "This user is not allowed to read, write or run that.", "fix": ["Check the file permissions and the folder you are writing to."]}], [regex("Module not found|Cannot find module ['\"](.+?)['\"]", "i"), lambda m: {"t": "Cannot find module " + (m[1] or ""), "why": "Node cannot find that package or file.", "fix": ["Run `npm install` in the project folder.", "For your own files, the path must start with ./ and be correct."]}]]
     def decodeError(text):
         for rx, f in ERRORS:
             m = rx.exec(text)
@@ -996,9 +781,7 @@ def fn_root_k0ey(root):
                         cur.push(tk[k])
                 if cur.length:
                     ps.push(cur)
-                def map_x_2(x):
-                    return x[0].v if x[0] and x[0].t == "id" else (x[1].v if x[0] and x[0].v == "..." and x[1] else "arg")
-                fns.push({"name": name, "params": ps.map(map_x_2), "async": async_})
+                fns.push({"name": name, "params": ps.map(lambda x: x[0].v if x[0] and x[0].t == "id" else (x[1].v if x[0] and x[0].v == "..." and x[1] else "arg")), "async": async_})
                 seen.add(name)
         return fns
     PROBE = {"num": [0, 1, 2, 5, -3, 10, 2.5], "str": ["", "a", "hello", "Hello, World!", "racecar", "  spaced  "], "arr": [[], [1], [3, 1, 2], [1, 2, 2, 3], ["b", "a"], [5, 5, 5]], "obj": [{}, {"a": 1}, {"a": 1, "b": {"c": 2}}], "bool": [True, False]}
@@ -1014,19 +797,13 @@ def fn_root_k0ey(root):
             return PROBE.bool
         return PROBE.num
     def buildProbeCalls(fn, cap):
-        def map_p(p):
-            return probesFor(p)
-        sets = fn.params.map(map_p) if fn.params.length else [[undefined]]
+        sets = fn.params.map(lambda p: probesFor(p)) if fn.params.length else [[undefined]]
         calls = []
         def pick(set, k):
             return set[k % set.length]
-        def reduce_m(m, s):
-            return Math.max(m, s.length)
-        total = Math.min(cap or 10, Math.max(sets.reduce(reduce_m, 1), 1) + (4 if sets.length > 1 else 0))
+        total = Math.min(cap or 10, Math.max(sets.reduce(lambda m, s: Math.max(m, s.length), 1), 1) + (4 if sets.length > 1 else 0))
         cfor let k = 0; k < total; k += 1:
-            def map_s(s, i):
-                return pick(s, k + i * (2 if i % 2 else 0))
-            calls.push(sets.map(map_s) if fn.params.length else [])
+            calls.push(sets.map(lambda s, i: pick(s, k + i * (2 if i % 2 else 0))) if fn.params.length else [])
         # drop duplicates
         seen = Set()
         def keep_c(c):
@@ -1068,18 +845,12 @@ def fn_root_k0ey(root):
         fns = findFunctions(src)
         if not fns.length:
             return {"fns": fns, "rows": [], "none": True}
-        def map_f(f):
-            return {"name": f.name, "args": buildProbeCalls(f, 9)}
-        calls = fns.map(map_f)
+        calls = fns.map(lambda f: {"name": f.name, "args": buildProbeCalls(f, 9)})
         r = await sandbox({"mode": "tests", "code": src, "calls": calls}, 5000)
         if not r.ok:
             return {"fns": fns, "rows": [], "error": r.error}
         # assert block from stable, non-throwing rows
-        def keep_x_2(x):
-            return not x.err and x.same and x.res != undefined
-        def map_x_3(x):
-            return "assert.deepStrictEqual(" + x.name + "(" + x.args + "), " + x.res + ");"
-        asserts = r.rows.filter(keep_x_2).map(map_x_3)
+        asserts = r.rows.filter(lambda x: not x.err and x.same and x.res != undefined).map(lambda x: "assert.deepStrictEqual(" + x.name + "(" + x.args + "), " + x.res + ");")
         return {"fns": fns, "rows": r.rows, "asserts": asserts}
     root.Coda = {"tokenize": tokenize, "lint": lint, "autofix": autofix, "explain": explain, "complexity": complexity, "decodeError": decodeError, "findFunctions": findFunctions, "makeTests": makeTests, "run": run, "guessLang": guessLang, "sandbox": sandbox}
-fn_root_k0ey(window if typeof(window) != "undefined" else globalThis)
+fn_root_jcxq(window if typeof(window) != "undefined" else globalThis)

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Writeout's Word layout! A ribbon, a File screen, a Navigation pane and
 # real Pages (Word's Print Layout) on top of Writeout's own editor code.

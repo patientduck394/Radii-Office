@@ -1,7 +1,6 @@
-# radix: js
 # Flowbin store (Unlicense / CC0): the whole workspace (pages, databases, files, workflows, chats) lives in one object saved in this browser.
 # Everything the person does AND everything the AI does goes through these same functions, so they can never disagree.
-def fn_root_8fnb(root):
+def fn_root_6qmz(root):
     use strict
     KEY = "flowbin_workspace_v1"
     FB = (root.Flowbin := root.Flowbin or {})
@@ -125,9 +124,7 @@ def fn_root_8fnb(root):
         days = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
         m = regex(r"^(next\s+)?(sun|mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?)\w*$", "").exec(s)
         if m:
-            def find_index_x(x):
-                return x.startsWith(m[2].slice(0, 3))
-            const t = days.findIndex(find_index_x)
+            const t = days.findIndex(lambda x: x.startsWith(m[2].slice(0, 3)))
             add = (t - d.getDay() + 7) % 7
             if not add:
                 add = 7
@@ -145,11 +142,7 @@ def fn_root_8fnb(root):
     def live(p):
         return p and not p.trashed
     def children(parent):
-        def keep_p(p):
-            return (p.parent or None) == (parent or None) and not p.trashed
-        def compare_a(a, b):
-            return (a.pos or 0) - (b.pos or 0) or a.created - b.created
-        return Object.values(ws.pages).filter(keep_p).sort(compare_a)
+        return Object.values(ws.pages).filter(lambda p: (p.parent or None) == (parent or None) and not p.trashed).sort(lambda a, b: (a.pos or 0) - (b.pos or 0) or a.created - b.created)
     def nextPos(parent):
         c = children(parent)
         return (c[c.length - 1].pos or 0) + 1 if c.length else 0
@@ -188,9 +181,7 @@ def fn_root_8fnb(root):
         if parent and (parent == id or isAncestor(id, parent)):
             raise Error("A page cannot go inside itself.")
         p.parent = parent
-        def keep_x(x):
-            return x.id != id
-        sib = children(parent).filter(keep_x)
+        sib = children(parent).filter(lambda x: x.id != id)
         at = sib.length if index == None else Math.max(0, Math.min(sib.length, index))
         sib.splice(at, 0, p)
         def each_x(x, i):
@@ -274,9 +265,7 @@ def fn_root_8fnb(root):
         type = o.type if PROP_TYPES.includes(o.type) else "text"
         p = {"id": o.id or uid("c"), "name": String(o.name or "Property"), "type": type}
         if type == "select" or type == "multi" or type == "status":
-            def map_x(x, i):
-                return {"name": x, "color": COLORS[(i + 1) % COLORS.length]} if typeof(x) == "string" else {"name": String(x.name), "color": x.color or COLORS[(i + 1) % COLORS.length]}
-            opts = (o.options or []).map(map_x)
+            opts = (o.options or []).map(lambda x, i: {"name": x, "color": COLORS[(i + 1) % COLORS.length]} if typeof(x) == "string" else {"name": String(x.name), "color": x.color or COLORS[(i + 1) % COLORS.length]})
             if type == "status" and not opts.length:
                 opts = clone(STATUS_DEFAULT)
             p.options = opts
@@ -299,19 +288,11 @@ def fn_root_8fnb(root):
                 continue
             props.push(normProp(x))
         db = {"id": uid("p"), "type": "database", "title": String(o.title or "Untitled database"), "icon": o.icon or "", "parent": parent, "pos": nextPos(parent), "props": props, "rows": [], "views": [{"id": uid("v"), "name": "Table", "type": "table", "sorts": [], "filters": []}], "created": now(), "updated": now(), "favorite": False, "trashed": False, "body": String(o.body or ""), "kind": o.kind or "", "by": o.by or "you"}
-        def find_p(p):
-            return p.type == "status"
-        def find_p_2(p):
-            return p.type == "select"
-        sel = props.find(find_p) or props.find(find_p_2)
+        sel = props.find(lambda p: p.type == "status") or props.find(lambda p: p.type == "select")
         if sel:
             db.views.push({"id": uid("v"), "name": "Board", "type": "board", "group": sel.id, "sorts": [], "filters": []})
-        def any_p(p):
-            return p.type == "date"
-        if props.some(any_p):
-            def find_p_3(p):
-                return p.type == "date"
-            db.views.push({"id": uid("v"), "name": "Calendar", "type": "calendar", "date": props.find(find_p_3).id, "sorts": [], "filters": []})
+        if props.some(lambda p: p.type == "date"):
+            db.views.push({"id": uid("v"), "name": "Calendar", "type": "calendar", "date": props.find(lambda p: p.type == "date").id, "sorts": [], "filters": []})
         ws.pages[db.id] = db
         if o.rows:
             addRows(db.id, o.rows, True)
@@ -330,14 +311,8 @@ def fn_root_8fnb(root):
         if d and d.type == "database":
             return d
         q = String(ref).toLowerCase()
-        def keep_p_2(p):
-            return p.type == "database" and not p.trashed
-        all = Object.values(ws.pages).filter(keep_p_2)
-        def find_p_4(p):
-            return p.title.toLowerCase() == q
-        def find_p_5(p):
-            return p.title.toLowerCase().includes(q)
-        return all.find(find_p_4) or all.find(find_p_5) or None
+        all = Object.values(ws.pages).filter(lambda p: p.type == "database" and not p.trashed)
+        return all.find(lambda p: p.title.toLowerCase() == q) or all.find(lambda p: p.title.toLowerCase().includes(q)) or None
     def findPage(ref):
         if not ref:
             return None
@@ -345,39 +320,23 @@ def fn_root_8fnb(root):
         if d:
             return d
         q = String(ref).toLowerCase().trim()
-        def keep_p_3(p):
-            return not p.trashed
-        all = Object.values(ws.pages).filter(keep_p_3)
-        def find_p_6(p):
-            return p.title.toLowerCase() == q
-        def find_p_7(p):
-            return p.title.toLowerCase().includes(q)
-        return all.find(find_p_6) or all.find(find_p_7) or None
+        all = Object.values(ws.pages).filter(lambda p: not p.trashed)
+        return all.find(lambda p: p.title.toLowerCase() == q) or all.find(lambda p: p.title.toLowerCase().includes(q)) or None
     def propBy(db, ref):
         if ref == None:
             return None
         q = String(ref).toLowerCase()
-        def find_p_8(p):
-            return p.id == ref
-        def find_p_9(p):
-            return p.name.toLowerCase() == q
-        return db.props.find(find_p_8) or db.props.find(find_p_9) or None
+        return db.props.find(lambda p: p.id == ref) or db.props.find(lambda p: p.name.toLowerCase() == q) or None
     def addProp(dbId, o):
         db = dbOf(dbId)
         p = normProp(o)
-        def any_x(x):
-            return x.name.toLowerCase() == p.name.toLowerCase()
-        if db.props.some(any_x):
+        if db.props.some(lambda x: x.name.toLowerCase() == p.name.toLowerCase()):
             raise Error("This database already has a property named " + p.name)
         db.props.push(p)
         db.updated = now()
-        def any_v(v):
-            return v.type == "calendar"
-        if p.type == "date" and not db.views.some(any_v):
+        if p.type == "date" and not db.views.some(lambda v: v.type == "calendar"):
             db.views.push({"id": uid("v"), "name": "Calendar", "type": "calendar", "date": p.id, "sorts": [], "filters": []})
-        def any_v_2(v):
-            return v.type == "board"
-        if (p.type == "status" or p.type == "select") and not db.views.some(any_v_2):
+        if (p.type == "status" or p.type == "select") and not db.views.some(lambda v: v.type == "board"):
             db.views.push({"id": uid("v"), "name": "Board", "type": "board", "group": p.id, "sorts": [], "filters": []})
         changed("db-edit", dbId)
         return p
@@ -386,9 +345,7 @@ def fn_root_8fnb(root):
         p = propBy(db, propId)
         if not p or p.type == "title":
             return
-        def keep_x_2(x):
-            return x.id != p.id
-        db.props = db.props.filter(keep_x_2)
+        db.props = db.props.filter(lambda x: x.id != p.id)
         def each_r_2(r):
             del r.cells[p.id]
         db.rows.forEach(each_r_2)
@@ -407,15 +364,11 @@ def fn_root_8fnb(root):
                     if not t or t.type != "database":
                         return []
                     const arr = v if Array.isArray(v) else String("" if v == None else v).split(regex(r"\s*;\s*|\s*,\s*", "")).filter(Boolean)
-                    def map_x_2(x):
+                    def map_x(x):
                         q = String(x).toLowerCase()
-                        def find_y(y):
-                            return y.id == x
-                        def find_y_2(y):
-                            return String(y.cells.title).toLowerCase() == q
-                        r = t.rows.find(find_y) or t.rows.find(find_y_2)
+                        r = t.rows.find(lambda y: y.id == x) or t.rows.find(lambda y: String(y.cells.title).toLowerCase() == q)
                         return r.id if r else None
-                    return arr.map(map_x_2).filter(Boolean)
+                    return arr.map(map_x).filter(Boolean)
             case "title", "text", "url", "email":
                 return "" if v == None else String(v)
             case "number":
@@ -433,9 +386,7 @@ def fn_root_8fnb(root):
                     if v == None or v == "":
                         return ""
                     s = String(v)
-                    def find_x(x):
-                        return x.name.toLowerCase() == s.toLowerCase()
-                    o = prop.options.find(find_x)
+                    o = prop.options.find(lambda x: x.name.toLowerCase() == s.toLowerCase())
                     if not o:
                         o = {"name": s, "color": COLORS[(prop.options.length + 1) % COLORS.length]}
                         prop.options.push(o)
@@ -445,9 +396,7 @@ def fn_root_8fnb(root):
                     const arr = v if Array.isArray(v) else String("" if v == None else v).split(regex(r"\s*,\s*", "")).filter(Boolean)
                     def map_s(s):
                         s = String(s)
-                        def find_x_2(x):
-                            return x.name.toLowerCase() == s.toLowerCase()
-                        let o = prop.options.find(find_x_2)
+                        let o = prop.options.find(lambda x: x.name.toLowerCase() == s.toLowerCase())
                         if not o:
                             o = {"name": s, "color": COLORS[(prop.options.length + 1) % COLORS.length]}
                             prop.options.push(o)
@@ -483,9 +432,7 @@ def fn_root_8fnb(root):
         return out
     def updateRow(dbId, rowId, set, quiet):
         db = dbOf(dbId)
-        def find_x_3(x):
-            return x.id == rowId
-        r = db.rows.find(find_x_3)
+        r = db.rows.find(lambda x: x.id == rowId)
         if not r:
             raise Error("No row " + rowId)
         stP = propBy(db, "Status") if db.kind == "tasks" else None
@@ -544,9 +491,7 @@ def fn_root_8fnb(root):
         db = dbOf(dbId)
         set = Set(ids)
         n = db.rows.length
-        def keep_r(r):
-            return not set.has(r.id)
-        db.rows = db.rows.filter(keep_r)
+        db.rows = db.rows.filter(lambda r: not set.has(r.id))
         db.updated = now()
         changed("db-rows", dbId)
         return n - db.rows.length
@@ -594,15 +539,11 @@ def fn_root_8fnb(root):
                 if p.type == "date":
                     return v == parseDate(val)
                 if p.type == "multi":
-                    def map_x_3(x):
-                        return x.toLowerCase()
-                    return (v or []).map(map_x_3).includes(q)
+                    return (v or []).map(lambda x: x.toLowerCase()).includes(q)
                 return sv == q
             case "is_not", "!=":
                 if p.type == "multi":
-                    def map_x_4(x):
-                        return x.toLowerCase()
-                    return not (v or []).map(map_x_4).includes(q)
+                    return not (v or []).map(lambda x: x.toLowerCase()).includes(q)
                 if p.type == "date":
                     return v != parseDate(val)
                 return sv != q
@@ -632,21 +573,13 @@ def fn_root_8fnb(root):
     def query(dbId, o):
         o = o or {}
         db = dbOf(dbId)
-        def keep_r_2(r):
-            def all_f(f):
-                return match(db, r, f)
-            return (o.filters or []).every(all_f)
-        rows = db.rows.filter(keep_r_2)
+        rows = db.rows.filter(lambda r: (o.filters or []).every(lambda f: match(db, r, f)))
         if o.search:
             q = String(o.search).toLowerCase()
-            def keep_r_3(r):
-                def any_p_2(p):
-                    return String(showCell(db, p, r)).toLowerCase().includes(q)
-                return db.props.some(any_p_2) or (r.body or "").toLowerCase().includes(q)
-            rows = rows.filter(keep_r_3)
+            rows = rows.filter(lambda r: db.props.some(lambda p: String(showCell(db, p, r)).toLowerCase().includes(q)) or (r.body or "").toLowerCase().includes(q))
         sorts = o.sorts or []
         if sorts.length:
-            def compare_a_2(a, b):
+            def compare_a(a, b):
                 for s in sorts:
                     p = propBy(db, s.prop)
                     if not p:
@@ -654,12 +587,8 @@ def fn_root_8fnb(root):
                     let x = cv(db, p, a)
                     let y = cv(db, p, b)
                     if p.type == "select" or p.type == "status":
-                        def find_index_q(q):
-                            return q.name == x
-                        x = p.options.findIndex(find_index_q)
-                        def find_index_q_2(q):
-                            return q.name == y
-                        y = p.options.findIndex(find_index_q_2)
+                        x = p.options.findIndex(lambda q: q.name == x)
+                        y = p.options.findIndex(lambda q: q.name == y)
                     e1 = x == None or x == "" or x == -1
                     e2 = y == None or y == "" or y == -1
                     if e1 != e2:
@@ -668,13 +597,11 @@ def fn_root_8fnb(root):
                     if c:
                         return -c if s.dir == "desc" else c
                 return 0
-            rows = rows.slice().sort(compare_a_2)
+            rows = rows.slice().sort(compare_a)
         return rows
     # ready-made views of the task list: what is due today, what is late, what is coming, what is done
     def ensureTaskViews(db):
-        def map_v(v):
-            return v.name
-        have = Set(db.views.map(map_v))
+        have = Set(db.views.map(lambda v: v.name))
         added = False
         def mk(name, type, filters, sorts, extra):
             if have.has(name):
@@ -693,9 +620,7 @@ def fn_root_8fnb(root):
             db.updated = now()
             save()
     def ensureTasks():
-        def find_p_10(p):
-            return p.kind == "tasks" and not p.trashed
-        db = Object.values(ws.pages).find(find_p_10)
+        db = Object.values(ws.pages).find(lambda p: p.kind == "tasks" and not p.trashed)
         if db:
             ensureTaskViews(db)
             return db
@@ -711,9 +636,7 @@ def fn_root_8fnb(root):
     def writeFile(name, content, opts):
         name = cleanName(name)
         opts = opts or {}
-        def find_x_4(x):
-            return x.name.toLowerCase() == name.toLowerCase()
-        f = Object.values(ws.files).find(find_x_4)
+        f = Object.values(ws.files).find(lambda x: x.name.toLowerCase() == name.toLowerCase())
         if f:
             f.content = f.content + String(content) if opts.append else String(content)
             f.updated = now()
@@ -724,13 +647,9 @@ def fn_root_8fnb(root):
         changed("file", n.id)
         return {"file": n, "created": True}
     def findFile(ref):
-        def find_f(f):
-            return f.name.toLowerCase() == String(ref).toLowerCase()
-        return ws.files[ref] or Object.values(ws.files).find(find_f) or None
+        return ws.files[ref] or Object.values(ws.files).find(lambda f: f.name.toLowerCase() == String(ref).toLowerCase()) or None
     def listFiles():
-        def compare_a_3(a, b):
-            return a.name.localeCompare(b.name)
-        return Object.values(ws.files).sort(compare_a_3)
+        return Object.values(ws.files).sort(lambda a, b: a.name.localeCompare(b.name))
     def deleteFile(ref):
         f = findFile(ref)
         if not f:
@@ -748,9 +667,7 @@ def fn_root_8fnb(root):
         changed("workflow", w.id)
         return w
     def workflows():
-        def compare_a_4(a, b):
-            return a.created - b.created
-        return Object.values(ws.workflows).sort(compare_a_4)
+        return Object.values(ws.workflows).sort(lambda a, b: a.created - b.created)
     def deleteWorkflow(id):
         del ws.workflows[id]
         changed("workflow", id)
@@ -764,18 +681,12 @@ def fn_root_8fnb(root):
         text = String(o.text or "").trim()
         if not text:
             raise Error("The comment is empty")
-        def map_x_5(x):
-            return x.slice(1).toLowerCase()
-        c = {"id": uid("c"), "page": p.id, "text": text.slice(0, 4000), "by": o.by or ({"k": FB.actor.kind, "n": FB.actor.name} if FB.actor else {"k": "user", "n": "you"}), "at": now(), "resolved": False, "mentions": (text.match(regex(r"@[\w.-]+", "g")) or []).map(map_x_5)}
+        c = {"id": uid("c"), "page": p.id, "text": text.slice(0, 4000), "by": o.by or ({"k": FB.actor.kind, "n": FB.actor.name} if FB.actor else {"k": "user", "n": "you"}), "at": now(), "resolved": False, "mentions": (text.match(regex(r"@[\w.-]+", "g")) or []).map(lambda x: x.slice(1).toLowerCase())}
         ws.comments[c.id] = c
         changed("comment", p.id)
         return c
     def commentsOf(pageId):
-        def keep_c(c):
-            return c.page == pageId
-        def compare_a_5(a, b):
-            return a.at - b.at
-        return Object.values(ws.comments or {}).filter(keep_c).sort(compare_a_5)
+        return Object.values(ws.comments or {}).filter(lambda c: c.page == pageId).sort(lambda a, b: a.at - b.at)
     def setComment(id, patch):
         c = ws.comments and ws.comments[id]
         if not c:
@@ -822,18 +733,14 @@ def fn_root_8fnb(root):
         for f in Object.values(ws.files):
             if f.name.toLowerCase().includes(q) or f.content.toLowerCase().includes(q):
                 out.push({"kind": "file", "id": f.id, "title": f.name, "score": 15})
-        def compare_a_6(a, b):
-            return b.score - a.score
-        return out.sort(compare_a_6).slice(0, limit or 30)
+        return out.sort(lambda a, b: b.score - a.score).slice(0, limit or 30)
     # pages that point at this one with [[Title]]
     def backlinks(id):
         p = get(id)
         if not p:
             return []
         t = p.title.toLowerCase()
-        def keep_x_3(x):
-            return not x.trashed and x.id != id and (x.body or "").toLowerCase().includes("[[" + t + "]]")
-        return Object.values(ws.pages).filter(keep_x_3)
+        return Object.values(ws.pages).filter(lambda x: not x.trashed and x.id != id and (x.body or "").toLowerCase().includes("[[" + t + "]]"))
     # ---------- AI undo: a snapshot before the AI changes anything ----------
     def snapshot():
         snap = JSON.stringify(ws)
@@ -855,14 +762,8 @@ def fn_root_8fnb(root):
         s = String("" if s == None else s)
         return "\"" + s.replace(regex(r'"', "g"), "\"\"") + "\"" if regex(r'[",\n\r]', "").test(s) else s
     def toCSV(db):
-        def map_p(p):
-            return csvEscape(p.name)
-        head = db.props.map(map_p).join(",")
-        def map_r(r):
-            def map_p_2(p):
-                return csvEscape(showCell(db, p, r))
-            return db.props.map(map_p_2).join(",")
-        lines = db.rows.map(map_r)
+        head = db.props.map(lambda p: csvEscape(p.name)).join(",")
+        lines = db.rows.map(lambda r: db.props.map(lambda p: csvEscape(showCell(db, p, r))).join(","))
         return [head].concat(lines).join("\n") + "\n"
     def parseCSV(text):
         rows = []
@@ -895,11 +796,7 @@ def fn_root_8fnb(root):
         if cur != "" or row.length:
             row.push(cur)
             rows.push(row)
-        def keep_r_4(r):
-            def any_x_2(x):
-                return x != ""
-            return r.some(any_x_2)
-        return rows.filter(keep_r_4)
+        return rows.filter(lambda r: r.some(lambda x: x != ""))
     # guesses property types from the values
     def fromCSV(title, text, parent):
         t = parseCSV(text)
@@ -908,40 +805,28 @@ def fn_root_8fnb(root):
         head = t[0]
         body = t.slice(1)
         def map_h(h, i):
-            def map_r_2(r):
-                return r[i]
-            def keep_x_4(x):
-                return x != "" and x != None
-            vals = body.map(map_r_2).filter(keep_x_4)
+            vals = body.map(lambda r: r[i]).filter(lambda x: x != "" and x != None)
             type = "text"
-            def all_v(v):
-                return regex(r"^-?[\d,.]+$", "").test(v)
-            def all_v_2(v):
-                return regex(r"^\d{4}-\d{2}-\d{2}", "").test(v)
-            def all_v_3(v):
-                return regex(r"^(true|false|yes|no)$", "i").test(v)
-            def all_v_4(v):
-                return v.length < 24
             if i == 0:
                 type = "title"
-            elif vals.length and vals.every(all_v):
+            elif vals.length and vals.every(lambda v: regex(r"^-?[\d,.]+$", "").test(v)):
                 type = "number"
-            elif vals.length and vals.every(all_v_2):
+            elif vals.length and vals.every(lambda v: regex(r"^\d{4}-\d{2}-\d{2}", "").test(v)):
                 type = "date"
-            elif vals.length and vals.every(all_v_3):
+            elif vals.length and vals.every(lambda v: regex(r"^(true|false|yes|no)$", "i").test(v)):
                 type = "checkbox"
-            elif vals.length > 3 and Set(vals).size <= Math.max(3, vals.length / 3) and vals.every(all_v_4):
+            elif vals.length > 3 and Set(vals).size <= Math.max(3, vals.length / 3) and vals.every(lambda v: v.length < 24):
                 type = "select"
             return {"name": h or "Column " + (i + 1), "type": type}
         props = head.map(map_h)
         db = createDatabase({"title": title, "properties": props, "parent": parent})
-        def map_r_3(r):
+        def map_r(r):
             o = {}
             def each_p(p, i):
                 o[p.name] = r[i]
             props.forEach(each_p)
             return o
-        addRows(db.id, body.map(map_r_3))
+        addRows(db.id, body.map(map_r))
         return db
     def exportWorkspace():
         return JSON.stringify({"flowbin": 1, "exported": Date().toISOString(), "workspace": ws})
@@ -991,11 +876,7 @@ def fn_root_8fnb(root):
             FB.cloud.dirty()
     def subscribe_2(f):
         subs.add(f)
-        def fn_2():
-            return subs.delete(f)
-        return fn_2
-    def ws_2():
-        return ws
+        return lambda: subs.delete(f)
     def attach_2(w):
         ws = w
         ws.comments = ws.comments or {}
@@ -1003,12 +884,8 @@ def fn_root_8fnb(root):
         ws.workflows = ws.workflows or {}
         ws.settings = ws.settings or {}
         return ws
-    def storage_key():
-        return KEY
-    def settings_2():
-        return ws.settings
     def set_setting(k, v):
         ws.settings[k] = v
         changed("settings")
-    Object.assign(FB, {"load": load, "flush": flush, "subscribe": subscribe_2, "emit": emit, "changed": changed, "ws": ws_2, "uid": uid, "now": now, "clone": clone, "iso": iso, "today": today, "parseDate": parseDate, "PROP_TYPES": PROP_TYPES, "COLORS": COLORS, "pages": pages, "get": get, "live": live, "children": children, "createPage": createPage, "updatePage": updatePage, "movePage": movePage, "trashPage": trashPage, "restorePage": restorePage, "deleteForever": deleteForever, "emptyTrash": emptyTrash, "duplicate": duplicate, "pathOf": pathOf, "descendants": descendants, "createDatabase": createDatabase, "findDb": findDb, "findPage": findPage, "propBy": propBy, "addProp": addProp, "removeProp": removeProp, "coerce": coerce, "addRows": addRows, "updateRow": updateRow, "deleteRows": deleteRows, "rowTitle": rowTitle, "show": show, "showCell": showCell, "cellVal0": cv, "rowToObject": rowToObject, "query": query, "match": match, "ensureTasks": ensureTasks, "normProp": normProp, "writeFile": writeFile, "findFile": findFile, "listFiles": listFiles, "deleteFile": deleteFile, "extOf": extOf, "cleanName": cleanName, "saveWorkflow": saveWorkflow, "workflows": workflows, "deleteWorkflow": deleteWorkflow, "search": search, "backlinks": backlinks, "snapshot": snapshot, "hasSnapshot": hasSnapshot, "restoreSnapshot": restoreSnapshot, "addComment": addComment, "commentsOf": commentsOf, "setComment": setComment, "deleteComment": deleteComment, "attach": attach_2, "actor": None, "useStorageKey": useStorageKey, "replaceWorkspace": replaceWorkspace, "cloudCopy": cloudCopy, "storageKey": storage_key, "toCSV": toCSV, "parseCSV": parseCSV, "fromCSV": fromCSV, "exportWorkspace": exportWorkspace, "importWorkspace": importWorkspace, "reset": reset, "settings": settings_2, "setSetting": set_setting})
-fn_root_8fnb(window if typeof(window) != "undefined" else globalThis)
+    Object.assign(FB, {"load": load, "flush": flush, "subscribe": subscribe_2, "emit": emit, "changed": changed, "ws": lambda: ws, "uid": uid, "now": now, "clone": clone, "iso": iso, "today": today, "parseDate": parseDate, "PROP_TYPES": PROP_TYPES, "COLORS": COLORS, "pages": pages, "get": get, "live": live, "children": children, "createPage": createPage, "updatePage": updatePage, "movePage": movePage, "trashPage": trashPage, "restorePage": restorePage, "deleteForever": deleteForever, "emptyTrash": emptyTrash, "duplicate": duplicate, "pathOf": pathOf, "descendants": descendants, "createDatabase": createDatabase, "findDb": findDb, "findPage": findPage, "propBy": propBy, "addProp": addProp, "removeProp": removeProp, "coerce": coerce, "addRows": addRows, "updateRow": updateRow, "deleteRows": deleteRows, "rowTitle": rowTitle, "show": show, "showCell": showCell, "cellVal0": cv, "rowToObject": rowToObject, "query": query, "match": match, "ensureTasks": ensureTasks, "normProp": normProp, "writeFile": writeFile, "findFile": findFile, "listFiles": listFiles, "deleteFile": deleteFile, "extOf": extOf, "cleanName": cleanName, "saveWorkflow": saveWorkflow, "workflows": workflows, "deleteWorkflow": deleteWorkflow, "search": search, "backlinks": backlinks, "snapshot": snapshot, "hasSnapshot": hasSnapshot, "restoreSnapshot": restoreSnapshot, "addComment": addComment, "commentsOf": commentsOf, "setComment": setComment, "deleteComment": deleteComment, "attach": attach_2, "actor": None, "useStorageKey": useStorageKey, "replaceWorkspace": replaceWorkspace, "cloudCopy": cloudCopy, "storageKey": lambda: KEY, "toCSV": toCSV, "parseCSV": parseCSV, "fromCSV": fromCSV, "exportWorkspace": exportWorkspace, "importWorkspace": importWorkspace, "reset": reset, "settings": lambda: ws.settings, "setSetting": set_setting})
+fn_root_6qmz(window if typeof(window) != "undefined" else globalThis)

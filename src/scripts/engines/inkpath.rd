@@ -1,4 +1,3 @@
-# radix: js
 # engines/inkpath.js — the build-time vector geometry! Plain JavaScript, Node runs it as-is!
 # Cubic Bezier eval, length, bbox, flatten, and SVG path builder!
 export def node(x, y, cx1, cy1, cx2, cy2):
@@ -24,12 +23,8 @@ export def pathLength(nodes):
 export def pathBbox(nodes):
     if nodes.length == 0:
         return {"x": 0.0, "y": 0.0, "w": 10.0, "h": 10.0}
-    def flat_map_nd(nd):
-        return [nd.x, nd.cx1, nd.cx2]
-    xs = nodes.flatMap(flat_map_nd)
-    def flat_map_nd_2(nd):
-        return [nd.y, nd.cy1, nd.cy2]
-    ys = nodes.flatMap(flat_map_nd_2)
+    xs = nodes.flatMap(lambda nd: [nd.x, nd.cx1, nd.cx2])
+    ys = nodes.flatMap(lambda nd: [nd.y, nd.cy1, nd.cy2])
     x0 = Math.min(*xs)
     x1 = Math.max(*xs)
     y0 = Math.min(*ys)

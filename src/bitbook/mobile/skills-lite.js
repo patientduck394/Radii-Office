@@ -407,7 +407,7 @@ function dcRollChip(chip) {
     }
   }
 }
-function fn_y1l3() {
+function fn_m7z7() {
   'use strict';
   let lastRange, SHEETS, onOk, check, ICON, TAGS, SKILLS;
   function $(id) {
@@ -544,10 +544,7 @@ function fn_y1l3() {
     }
   }
   function esc(s) {
-    function replace_ch(ch) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[ch];
-    }
-    return String(s).replace(/[&<>"]/g, replace_ch);
+    return String(s).replace(/[&<>"]/g, (ch) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[ch]));
   }
   function field(id, label, value, type) {
     return (("<label>" + esc(label)) + (((type === "area") ? (((("<textarea id=\"" + id) + "\">") + esc((value || ""))) + "</textarea>") : (((((("<input id=\"" + id) + "\" type=\"") + ((type || "text"))) + "\" value=\"") + esc((value || ""))) + "\" autocomplete=\"off\">")))) + "</label>";
@@ -568,10 +565,7 @@ function fn_y1l3() {
         }
       }
       inp.addEventListener("keydown", on_keydown);
-      function on_ok() {
-        return make(inp.value.trim());
-      }
-      onOk = on_ok;
+      onOk = () => make(inp.value.trim());
     }
     form(title, "Insert", field("sl-f1", label, value), form_fn_body);
   }
@@ -587,27 +581,27 @@ function fn_y1l3() {
     return s;
   }
   function important_2() {
-    function text_form_fn_v(v) {
+    function text_form_fn_v_2(v) {
       let s;
       s = span("tag-important-chip");
       s.insertAdjacentHTML("afterbegin", ICON.important);
       s.appendChild(document.createTextNode(v));
       return s;
     }
-    return textForm("Important", "Important:", "", text_form_fn_v);
+    return textForm("Important", "Important:", "", text_form_fn_v_2);
   }
   function idea_2() {
-    function text_form_fn_v_2(v) {
+    function text_form_fn_v_4(v) {
       let s;
       s = span("tag-idea-chip");
       s.insertAdjacentHTML("afterbegin", ICON.idea);
       s.appendChild(document.createTextNode(v));
       return s;
     }
-    return textForm("Idea", "Idea:", "", text_form_fn_v_2);
+    return textForm("Idea", "Idea:", "", text_form_fn_v_4);
   }
   function checkbox_2() {
-    function text_form_fn_v_3(v) {
+    function text_form_fn_v_6(v) {
       let box, tick;
       box = span("tag-check-chip");
       box.setAttribute("contenteditable", "false");
@@ -619,21 +613,12 @@ function fn_y1l3() {
       box.lastChild.removeAttribute("spellcheck");
       return box;
     }
-    return textForm("Checkbox", "Checkbox label:", "Task", text_form_fn_v_3);
-  }
-  function user_2() {
-    function text_form_fn_v_4(v) {
-      return span("tag-user-chip", ("@" + v));
-    }
-    return textForm("User tag", "Tag user:", "", text_form_fn_v_4);
+    return textForm("Checkbox", "Checkbox label:", "Task", text_form_fn_v_6);
   }
   function dropdown_2() {
-    function text_form_fn_v_5(v) {
+    function text_form_fn_v_8(v) {
       let opts, wrap, sel;
-      function map_s(s) {
-        return s.trim();
-      }
-      opts = v.split(",").map(map_s).filter(Boolean).slice(0, 20);
+      opts = v.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 20);
       if (!opts.length) {
         return null;
       }
@@ -641,140 +626,113 @@ function fn_y1l3() {
       wrap.setAttribute("contenteditable", "false");
       sel = document.createElement("select");
       sel.className = "tag-drop-select";
-      function each_o(o) {
+      function each_o_2(o) {
         let op;
         op = document.createElement("option");
         op.value = o;
         op.textContent = o;
         sel.appendChild(op);
       }
-      opts.forEach(each_o);
+      opts.forEach(each_o_2);
       wrap.appendChild(sel);
       return wrap;
     }
-    return textForm("Dropdown chip", "Options (comma-separated):", "To do, Doing, Done", text_form_fn_v_5);
+    return textForm("Dropdown chip", "Options (comma-separated):", "To do, Doing, Done", text_form_fn_v_8);
   }
   function date_2() {
     hide();
     insertChip(span("tag-date-chip", new Date().toLocaleDateString()));
   }
   function hashtag_2() {
-    function text_form_fn_v_6(v) {
+    function text_form_fn_v_10(v) {
       let t;
       t = v.replace(/^#+/, "");
       return t ? span("tag-hash-chip", ("#" + t)) : null;
     }
-    return textForm("Hashtag", "Hashtag:", "", text_form_fn_v_6);
+    return textForm("Hashtag", "Hashtag:", "", text_form_fn_v_10);
   }
-  function contact_2() {
-    function text_form_fn_v_7(v) {
-      return span("tag-contact-chip", v);
-    }
-    return textForm("Contact", "Contact info (name, phone, email...):", "", text_form_fn_v_7);
-  }
-  TAGS = {important: important_2, idea: idea_2, checkbox: checkbox_2, user: user_2, dropdown: dropdown_2, date: date_2, hashtag: hashtag_2, contact: contact_2};
+  TAGS = {important: important_2, idea: idea_2, checkbox: checkbox_2, user: () => textForm("User tag", "Tag user:", "", (v) => span("tag-user-chip", ("@" + v))), dropdown: dropdown_2, date: date_2, hashtag: hashtag_2, contact: () => textForm("Contact", "Contact info (name, phone, email...):", "", (v) => span("tag-contact-chip", v))};
   function pills(attr, vals, cur, fmt) {
-    function map_v(v) {
-      return ((((((("<button type=\"button\" class=\"sl-pill" + (((v === cur) ? " active" : ""))) + "\" ") + attr) + "=\"") + v) + "\">") + ((fmt ? fmt(v) : v))) + "</button>";
-    }
-    return ("<div class=\"sl-pills\">" + vals.map(map_v).join("")) + "</div>";
+    return ("<div class=\"sl-pills\">" + vals.map((v) => (((((((("<button type=\"button\" class=\"sl-pill" + (((v === cur) ? " active" : ""))) + "\" ") + attr) + "=\"") + v) + "\">") + ((fmt ? fmt(v) : v))) + "</button>")).join("")) + "</div>";
   }
   function pickPills(body, attr, set) {
     function each_b(b) {
-      function on_click() {
-        function each_x(x) {
-          return x.classList.toggle("active", (x === b));
-        }
-        body.querySelectorAll((("[" + attr) + "]")).forEach(each_x);
+      function on_click_2() {
+        body.querySelectorAll((("[" + attr) + "]")).forEach((x) => x.classList.toggle("active", (x === b)));
         set(parseFloat(b.getAttribute(attr)));
       }
-      return b.addEventListener("click", on_click);
+      return b.addEventListener("click", on_click_2);
     }
     body.querySelectorAll((("[" + attr) + "]")).forEach(each_b);
   }
   function dice_2() {
-    function pills_fn_v(v) {
-      return "d" + v;
-    }
-    function form_fn_body_2(body) {
+    function form_fn_body_3(body) {
       function prev() {
         body.querySelector("#sl-dc-prev").textContent = ((("Rolls " + dcCount) + "d") + dcSides) + "! Tap the chip to roll again!";
       }
-      function pick_pills_fn_v(v) {
+      function pick_pills_fn_v_3(v) {
         dcCount = v;
         prev();
       }
-      pickPills(body, "data-n", pick_pills_fn_v);
-      function pick_pills_fn_v_2(v) {
+      pickPills(body, "data-n", pick_pills_fn_v_3);
+      function pick_pills_fn_v_4(v) {
         dcSides = v;
         prev();
       }
-      pickPills(body, "data-s", pick_pills_fn_v_2);
+      pickPills(body, "data-s", pick_pills_fn_v_4);
       prev();
-      function on_ok_2() {
-        return dcBuildChip(dcCount, dcSides);
-      }
-      onOk = on_ok_2;
+      onOk = () => dcBuildChip(dcCount, dcSides);
     }
-    return form("Dice Roller", "Insert", (((("<label>How many dice" + pills("data-n", [1, 2, 3, 4, 5, 6], dcCount)) + "</label><label>Sides") + pills("data-s", [4, 6, 8, 10, 12, 20, 100], dcSides, pills_fn_v)) + "</label><div class=\"sl-status\" id=\"sl-dc-prev\"></div>"), form_fn_body_2);
+    return form("Dice Roller", "Insert", (((("<label>How many dice" + pills("data-n", [1, 2, 3, 4, 5, 6], dcCount)) + "</label><label>Sides") + pills("data-s", [4, 6, 8, 10, 12, 20, 100], dcSides, (v) => ("d" + v))) + "</label><div class=\"sl-status\" id=\"sl-dc-prev\"></div>"), form_fn_body_3);
   }
   function timer_2() {
-    function form_fn_body_3(body) {
+    function form_fn_body_5(body) {
       let min;
       min = body.querySelector("#sl-pm-min");
-      function pick_pills_fn_v_3(v) {
+      function pick_pills_fn_v_6(v) {
         min.value = String(v);
         check();
       }
-      pickPills(body, "data-m", pick_pills_fn_v_3);
-      function check_3() {
+      pickPills(body, "data-m", pick_pills_fn_v_6);
+      function check_4() {
         let v;
         v = parseFloat(min.value);
         $("sl-form-ok").disabled = !((isFinite(v) && (v > 0)));
       }
-      check = check_3;
-      function on_input() {
-        function each_x_2(x) {
-          return x.classList.toggle("active", (parseFloat(x.getAttribute("data-m")) === parseFloat(min.value)));
-        }
-        body.querySelectorAll("[data-m]").forEach(each_x_2);
+      check = check_4;
+      function on_input_2() {
+        body.querySelectorAll("[data-m]").forEach((x) => x.classList.toggle("active", (parseFloat(x.getAttribute("data-m")) === parseFloat(min.value))));
         check();
       }
-      min.addEventListener("input", on_input);
-      function on_ok_3() {
-        return pmBuildChip((body.querySelector("#sl-pm-label").value.trim() || "Focus"), Math.max(1, Math.min(180, (parseFloat(min.value) || 25))));
-      }
-      onOk = on_ok_3;
+      min.addEventListener("input", on_input_2);
+      onOk = () => pmBuildChip((body.querySelector("#sl-pm-label").value.trim() || "Focus"), Math.max(1, Math.min(180, (parseFloat(min.value) || 25))));
     }
-    return form("Focus Timer", "Insert", ((((field("sl-pm-label", "Label", "Focus") + "<label>Minutes") + pills("data-m", [5, 10, 15, 25, 45, 60], 25)) + "</label>") + field("sl-pm-min", "Or type minutes (1 to 180)", "25", "number")), form_fn_body_3);
+    return form("Focus Timer", "Insert", ((((field("sl-pm-label", "Label", "Focus") + "<label>Minutes") + pills("data-m", [5, 10, 15, 25, 45, 60], 25)) + "</label>") + field("sl-pm-min", "Or type minutes (1 to 180)", "25", "number")), form_fn_body_5);
   }
   function flashcard_2() {
-    function form_fn_body_4(body) {
+    function form_fn_body_7(body) {
       let f, b;
       f = body.querySelector("#sl-fl-front");
       b = body.querySelector("#sl-fl-back");
-      function check_4() {
+      function check_6() {
         $("sl-form-ok").disabled = (!f.value.trim()) || (!b.value.trim());
       }
-      check = check_4;
+      check = check_6;
       f.addEventListener("input", check);
       b.addEventListener("input", check);
-      function on_ok_4() {
-        return flBuildChip(f.value.trim(), b.value.trim());
-      }
-      onOk = on_ok_4;
+      onOk = () => flBuildChip(f.value.trim(), b.value.trim());
     }
-    return form("Flashcard", "Insert", (field("sl-fl-front", "Front (question)", "", "area") + field("sl-fl-back", "Back (answer)", "", "area")), form_fn_body_4);
+    return form("Flashcard", "Insert", (field("sl-fl-front", "Front (question)", "", "area") + field("sl-fl-back", "Back (answer)", "", "area")), form_fn_body_7);
   }
   function capsule_2() {
-    function form_fn_body_5(body) {
+    function form_fn_body_9(body) {
       let msg, when, st;
       msg = body.querySelector("#sl-tc-msg");
       when = body.querySelector("#sl-tc-when");
       st = body.querySelector("#sl-tc-status");
       when.min = tcLocalInputValue((Date.now() + 60000));
-      function each_b_2(b) {
-        function on_click_2() {
+      function each_b_3(b) {
+        function on_click_6() {
           let d, a;
           d = new Date();
           a = b.getAttribute("data-add");
@@ -788,16 +746,13 @@ function fn_y1l3() {
             d.setFullYear((d.getFullYear() + 1));
           }
           when.value = tcLocalInputValue(d.getTime());
-          function each_x_3(x) {
-            return x.classList.toggle("active", (x === b));
-          }
-          body.querySelectorAll("[data-add]").forEach(each_x_3);
+          body.querySelectorAll("[data-add]").forEach((x) => x.classList.toggle("active", (x === b)));
           check();
         }
-        return b.addEventListener("click", on_click_2);
+        return b.addEventListener("click", on_click_6);
       }
-      body.querySelectorAll("[data-add]").forEach(each_b_2);
-      function check_5() {
+      body.querySelectorAll("[data-add]").forEach(each_b_3);
+      function check_8() {
         let t, ok, bad;
         t = when.value ? new Date(when.value).getTime() : NaN;
         ok = false;
@@ -819,16 +774,13 @@ function fn_y1l3() {
         st.classList.toggle("bad", bad);
         $("sl-form-ok").disabled = !ok;
       }
-      check = check_5;
+      check = check_8;
       msg.addEventListener("input", check);
       when.addEventListener("input", check);
       when.addEventListener("change", check);
-      function on_ok_5() {
-        return tcBuildChip((body.querySelector("#sl-tc-label").value.trim() || "Time Capsule"), msg.value.trim(), new Date(when.value).getTime());
-      }
-      onOk = on_ok_5;
+      onOk = () => tcBuildChip((body.querySelector("#sl-tc-label").value.trim() || "Time Capsule"), msg.value.trim(), new Date(when.value).getTime());
     }
-    return form("Time Capsule", "Seal it", (((field("sl-tc-label", "Label", "Time Capsule") + field("sl-tc-msg", "A message for the future", "", "area")) + field("sl-tc-when", "Opens on", tcLocalInputValue((Date.now() + (7 * 86400000))), "datetime-local")) + "<div class=\"sl-pills\"><button type=\"button\" class=\"sl-pill\" data-add=\"day\">+1 day</button><button type=\"button\" class=\"sl-pill active\" data-add=\"week\">+1 week</button><button type=\"button\" class=\"sl-pill\" data-add=\"month\">+1 month</button><button type=\"button\" class=\"sl-pill\" data-add=\"year\">+1 year</button></div><div class=\"sl-status\" id=\"sl-tc-status\"></div>"), form_fn_body_5);
+    return form("Time Capsule", "Seal it", (((field("sl-tc-label", "Label", "Time Capsule") + field("sl-tc-msg", "A message for the future", "", "area")) + field("sl-tc-when", "Opens on", tcLocalInputValue((Date.now() + (7 * 86400000))), "datetime-local")) + "<div class=\"sl-pills\"><button type=\"button\" class=\"sl-pill\" data-add=\"day\">+1 day</button><button type=\"button\" class=\"sl-pill active\" data-add=\"week\">+1 week</button><button type=\"button\" class=\"sl-pill\" data-add=\"month\">+1 month</button><button type=\"button\" class=\"sl-pill\" data-add=\"year\">+1 year</button></div><div class=\"sl-status\" id=\"sl-tc-status\"></div>"), form_fn_body_9);
   }
   SKILLS = {dice: dice_2, timer: timer_2, flashcard: flashcard_2, capsule: capsule_2};
   function toNewStyle() {
@@ -848,32 +800,23 @@ function fn_y1l3() {
     }
     tagsBtn = $("sl-tags-btn");
     skillsBtn = $("sl-skills-btn");
-    function each_b_3(b) {
-      function on_mousedown(e) {
-        return e.preventDefault();
-      }
-      return b && b.addEventListener("mousedown", on_mousedown);
-    }
-    [tagsBtn, skillsBtn].forEach(each_b_3);
+    [tagsBtn, skillsBtn].forEach((b) => (b && b.addEventListener("mousedown", (e) => e.preventDefault())));
     if (tagsBtn) {
-      function on_click_3() {
+      function on_click_7() {
         click(700);
         show(($("sl-tags-sheet").hidden ? "sl-tags-sheet" : null));
       }
-      tagsBtn.addEventListener("click", on_click_3);
+      tagsBtn.addEventListener("click", on_click_7);
     }
     if (skillsBtn) {
-      function on_click_4() {
+      function on_click_8() {
         click(700);
         show(($("sl-skills-sheet").hidden ? "sl-skills-sheet" : null));
       }
-      skillsBtn.addEventListener("click", on_click_4);
+      skillsBtn.addEventListener("click", on_click_8);
     }
     $("sl-shield").addEventListener("click", hide);
-    function each_x_4(x) {
-      return x.addEventListener("click", hide);
-    }
-    document.querySelectorAll(".sl-sheet .sl-x").forEach(each_x_4);
+    document.querySelectorAll(".sl-sheet .sl-x").forEach((x) => x.addEventListener("click", hide));
     $("sl-form-cancel").addEventListener("click", hide);
     function on_keydown_2(e) {
       if ((e.key === "Escape") && (!$("sl-shield").hidden)) {
@@ -882,18 +825,18 @@ function fn_y1l3() {
     }
     document.addEventListener("keydown", on_keydown_2);
     function each_b_4(b) {
-      function on_click_5() {
+      function on_click_10() {
         let f;
         f = TAGS[b.getAttribute("data-tag")];
         if (f) {
           f();
         }
       }
-      return b.addEventListener("click", on_click_5);
+      return b.addEventListener("click", on_click_10);
     }
     document.querySelectorAll("#sl-tags-sheet [data-tag]").forEach(each_b_4);
     function each_b_5(b) {
-      function on_click_6() {
+      function on_click_12() {
         let f;
         f = SKILLS[b.getAttribute("data-skill")];
         if (f) {
@@ -902,10 +845,10 @@ function fn_y1l3() {
           toNewStyle();
         }
       }
-      return b.addEventListener("click", on_click_6);
+      return b.addEventListener("click", on_click_12);
     }
     document.querySelectorAll("#sl-skills-sheet [data-skill]").forEach(each_b_5);
-    function on_click_7() {
+    function on_click_13() {
       let chip;
       if (this.disabled || (!onOk)) {
         return;
@@ -917,7 +860,7 @@ function fn_y1l3() {
       hide();
       insertChip(chip);
     }
-    $("sl-form-ok").addEventListener("click", on_click_7);
+    $("sl-form-ok").addEventListener("click", on_click_13);
     c = cv();
     if (!c) {
       return;
@@ -933,13 +876,13 @@ function fn_y1l3() {
       }
       return null;
     }
-    function on_mousedown_2(e) {
+    function on_mousedown(e) {
       if (chipAt(e.target)) {
         e.preventDefault();
       }
     }
-    c.addEventListener("mousedown", on_mousedown_2);
-    function on_click_8(e) {
+    c.addEventListener("mousedown", on_mousedown);
+    function on_click_14(e) {
       let hit, box;
       hit = chipAt(e.target);
       if (hit) {
@@ -958,21 +901,21 @@ function fn_y1l3() {
         save();
       }
     }
-    c.addEventListener("click", on_click_8);
+    c.addEventListener("click", on_click_14);
     function on_change(e) {
       let s;
       s = e.target;
       if (((!s) || (!s.classList)) || (!s.classList.contains("tag-drop-select"))) {
         return;
       }
-      function each_o_2(o) {
+      function each_o_3(o) {
         if (o.selected) {
           o.setAttribute("selected", "");
         } else {
           o.removeAttribute("selected");
         }
       }
-      Array.from(s.options).forEach(each_o_2);
+      Array.from(s.options).forEach(each_o_3);
       save();
     }
     c.addEventListener("change", on_change);
@@ -1002,4 +945,4 @@ function fn_y1l3() {
     start();
   }
 }
-fn_y1l3();
+fn_m7z7();

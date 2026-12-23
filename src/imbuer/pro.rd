@@ -1,4 +1,3 @@
-# radix: js
 # pro.js: what Excel, Numbers and LibreOffice Calc have that Imbuer didn't!
 #   Data Validation   dropdown lists, number / date / text-length / custom rules, input messages, error alerts, Circle Invalid Data
 #   Hyperlinks        links on any cell (web, email, or a place in this workbook), Ctrl/Cmd+K, Ctrl/Cmd+click to follow, HYPERLINK()
@@ -6,7 +5,7 @@
 #   Goal Seek         find the input that makes a formula give the answer you want
 #   Merge Cells       Merge & Center, Merge Across, Unmerge
 # (Loaded after features.js: everything lives in the sheet, so undo, save and sharing all keep it!)
-def fn_nclm():
+def fn_jm5i():
     use strict
     if typeof(book) == "undefined" or typeof(registerCommands) != "function":
         return
@@ -50,11 +49,7 @@ def fn_nclm():
             return ImbuerXL.listItemsOf(src)
         # named lists (xl-lists.js)
         if src[0] != "=":
-            def map_x(x):
-                return x.trim()
-            def keep_x(x):
-                return x != ""
-            return src.split(",").map(map_x).filter(keep_x)
+            return src.split(",").map(lambda x: x.trim()).filter(lambda x: x != "")
         body = src.slice(1).trim()
         sheetName = None
         ref = body
@@ -67,9 +62,7 @@ def fn_nclm():
         b = parseCellId(parts[1] or parts[0])
         if not a or not b or isNaN(a.row):
             return []
-        def find_index_x(x):
-            return x.name == sheetName
-        si = book.sheets.findIndex(find_index_x) if sheetName else book.active
+        si = book.sheets.findIndex(lambda x: x.name == sheetName) if sheetName else book.active
         if si < 0:
             return []
         out = []
@@ -104,9 +97,7 @@ def fn_nclm():
             return None
         if rule.type == "list":
             items = listItems(rule)
-            def any_x(x):
-                return x.toLowerCase() == text.trim().toLowerCase()
-            return None if items.some(any_x) else "The value must be one of: " + items.slice(0, 8).join(", ") + ("…" if items.length > 8 else "") + "."
+            return None if items.some(lambda x: x.toLowerCase() == text.trim().toLowerCase()) else "The value must be one of: " + items.slice(0, 8).join(", ") + ("…" if items.length > 8 else "") + "."
         if rule.type == "custom":
             first = {"r": rule.range.r0, "c": rule.range.c0}
             f = String(rule.v1 or "").trim()
@@ -256,15 +247,11 @@ def fn_nclm():
         s = sh()
         id = idOf(sel.act.r, sel.act.c)
         cur = String("" if s.data[id] == undefined else s.data[id])
-        def map_it(it, i):
-            return ("<button type=\"button\" class=\"dv-item" + String(" on" if it == cur else "") + "\" data-i=\"" + String(i) + "\">" + String(esc(it)) + "</button>")
-        dvMenu.innerHTML = items.map(map_it).join("") if items.length else "<div class=\"dv-empty\">The list is empty!</div>"
+        dvMenu.innerHTML = items.map(lambda it, i: ("<button type=\"button\" class=\"dv-item" + String(" on" if it == cur else "") + "\" data-i=\"" + String(i) + "\">" + String(esc(it)) + "</button>")).join("") if items.length else "<div class=\"dv-empty\">The list is empty!</div>"
         dvMenu.style.left = rc.x + "px"
         dvMenu.style.top = rc.y + rc.h + 1 + "px"
         dvMenu.style.minWidth = Math.max(rc.w, 90) + "px"
-        def on_mousedown_2(e):
-            return e.preventDefault()
-        dvMenu.addEventListener("mousedown", on_mousedown_2)
+        dvMenu.addEventListener("mousedown", lambda e: e.preventDefault())
         def on_click(e):
             b = e.target.closest(".dv-item")
             if not b:
@@ -281,9 +268,7 @@ def fn_nclm():
             updateDvUi()
         dvMenu.addEventListener("click", on_click)
         inner.appendChild(dvMenu)
-        def later():
-            return js("document.addEventListener('mousedown', function off(e) { if (!dvMenu || dvMenu.contains(e.target) || e.target === dvArrow || (dvArrow && dvArrow.contains(e.target))) return; closeDvMenu(); document.removeEventListener('mousedown', off, true); }, true)")
-        setTimeout(later, 0)
+        js(r"""setTimeout(() => document.addEventListener('mousedown', function off(e) { if (!dvMenu || dvMenu.contains(e.target) || e.target === dvArrow || (dvArrow && dvArrow.contains(e.target))) return; closeDvMenu(); document.removeEventListener('mousedown', off, true); }, true), 0);""")
     def updateDvUi():
         ensureDvEls()
         if not dvArrow:
@@ -316,9 +301,7 @@ def fn_nclm():
             return False
     circleEls = []
     def drawCircles():
-        def each_e(e):
-            return e.remove()
-        circleEls.forEach(each_e)
+        circleEls.forEach(lambda e: e.remove())
         circleEls = []
         if not circles:
             return
@@ -351,14 +334,10 @@ def fn_nclm():
         old = ruleAt(sel.act.r, sel.act.c, s)
         v = old or {"type": "any", "op": "between", "v1": "", "v2": "", "list": "", "blank": True, "dropdown": True, "alert": "stop", "errTitle": "", "errMsg": "", "inTitle": "", "inMsg": ""}
         def opts(arr, cur):
-            def map_2([k, l]):
-                return ("<option value=\"" + String(k) + "\"" + String(" selected" if k == cur else "") + ">" + String(l) + "</option>")
-            return arr.map(map_2).join("")
+            return arr.map(lambda [k, l]: ("<option value=\"" + String(k) + "\"" + String(" selected" if k == cur else "") + ">" + String(l) + "</option>")).join("")
         body = ("<div class=\"dv-dlg\">\n            <div class=\"dv-tabs\"><button type=\"button\" class=\"on\" data-t=\"0\">Settings</button><button type=\"button\" data-t=\"1\">Input Message</button><button type=\"button\" data-t=\"2\">Error Alert</button></div>\n            <div class=\"dv-pane\" data-p=\"0\">\n                <label class=\"dlg-field\"><span>Allow</span><select id=\"dv-type\" class=\"dlg-input\">" + String(opts(TYPES, v.type)) + "</select></label>\n                <div id=\"dv-op-row\"><label class=\"dlg-field\"><span>Data</span><select id=\"dv-op\" class=\"dlg-input\">" + String(opts(OPS, v.op)) + "</select></label></div>\n                <div id=\"dv-list-row\"><label class=\"dlg-field\"><span>Source (items separated by commas, or a range like =$A$1:$A$5)</span><input id=\"dv-list\" class=\"dlg-input\" value=\"" + String(esc(v.list)) + "\" spellcheck=\"false\" placeholder=\"Yes, No, Maybe\"></label>\n                    <label class=\"dlg-check\"><input type=\"checkbox\" id=\"dv-dd\" " + String("checked" if v.dropdown != False else "") + "> In-cell dropdown</label></div>\n                <div id=\"dv-v1-row\"><label class=\"dlg-field\"><span id=\"dv-v1-lbl\">Minimum</span><input id=\"dv-v1\" class=\"dlg-input\" value=\"" + String(esc(v.v1)) + "\" spellcheck=\"false\"></label></div>\n                <div id=\"dv-v2-row\"><label class=\"dlg-field\"><span>Maximum</span><input id=\"dv-v2\" class=\"dlg-input\" value=\"" + String(esc(v.v2)) + "\" spellcheck=\"false\"></label></div>\n                <label class=\"dlg-check\"><input type=\"checkbox\" id=\"dv-blank\" " + String("checked" if v.blank != False else "") + "> Ignore blank</label>\n                <p class=\"dlg-text small\" id=\"dv-range-note\">Applies to " + String(rangeText(R)) + String(" (this changes the rule on these cells)" if old else "") + ".</p>\n            </div>\n            <div class=\"dv-pane\" data-p=\"1\" hidden>\n                <label class=\"dlg-field\"><span>Title</span><input id=\"dv-intitle\" class=\"dlg-input\" maxlength=\"40\" value=\"" + String(esc(v.inTitle)) + "\"></label>\n                <label class=\"dlg-field\"><span>Message shown when the cell is selected</span><textarea id=\"dv-inmsg\" class=\"dlg-input\" rows=\"3\">" + String(esc(v.inMsg)) + "</textarea></label>\n            </div>\n            <div class=\"dv-pane\" data-p=\"2\" hidden>\n                <label class=\"dlg-field\"><span>Style</span><select id=\"dv-alert\" class=\"dlg-input\">" + String(opts([["stop", "Stop (blocks the entry)"], ["warning", "Warning (asks first)"], ["info", "Information (asks first)"]], v.alert)) + "</select></label>\n                <label class=\"dlg-field\"><span>Title</span><input id=\"dv-errtitle\" class=\"dlg-input\" maxlength=\"40\" value=\"" + String(esc(v.errTitle)) + "\"></label>\n                <label class=\"dlg-field\"><span>Message (leave empty for a standard one)</span><textarea id=\"dv-errmsg\" class=\"dlg-input\" rows=\"3\">" + String(esc(v.errMsg)) + "</textarea></label>\n            </div></div>")
         def on_open(dlg):
-            def fn_id(id):
-                return dlg.querySelector("#" + id)
-            const q = fn_id
+            const q = lambda id: dlg.querySelector("#" + id)
             def upd():
                 t = q("dv-type").value
                 op = q("dv-op").value
@@ -373,14 +352,12 @@ def fn_nclm():
             q("dv-op").addEventListener("change", upd)
             upd()
             def each_b(b):
-                def on_click_2():
-                    def each_x(x):
-                        return x.classList.toggle("on", x == b)
-                    dlg.querySelectorAll(".dv-tabs button").forEach(each_x)
-                    def each_p(p):
+                def on_click_3():
+                    dlg.querySelectorAll(".dv-tabs button").forEach(lambda x: x.classList.toggle("on", x == b))
+                    def each_p_2(p):
                         p.hidden = p.dataset.p != b.dataset.t
-                    dlg.querySelectorAll(".dv-pane").forEach(each_p)
-                return b.addEventListener("click", on_click_2)
+                    dlg.querySelectorAll(".dv-pane").forEach(each_p_2)
+                return b.addEventListener("click", on_click_3)
             dlg.querySelectorAll(".dv-tabs button").forEach(each_b)
         r = await openDialog({"title": "Data Validation", "width": 440, "body": body, "buttons": [{"label": "Clear All", "value": "clear", "danger": True}, {"label": "OK", "value": "ok", "primary": True}, {"label": "Cancel", "value": None}], "onOpen": on_open})
         if r.value is null:
@@ -393,9 +370,7 @@ def fn_nclm():
         rule = {"range": R, "type": q("dv-type").value, "op": q("dv-op").value, "v1": q("dv-v1").value.trim(), "v2": q("dv-v2").value.trim(), "list": q("dv-list").value.trim(), "blank": q("dv-blank").checked, "dropdown": q("dv-dd").checked, "alert": q("dv-alert").value, "errTitle": q("dv-errtitle").value.trim(), "errMsg": q("dv-errmsg").value.trim(), "inTitle": q("dv-intitle").value.trim(), "inMsg": q("dv-inmsg").value.trim()}
         def change_fn_2():
             # the new rule replaces what it covers
-            def keep_x_2(x):
-                return not (x.range.r0 >= R.r0 and x.range.r1 <= R.r1 and x.range.c0 >= R.c0 and x.range.c1 <= R.c1)
-            s.validation = s.validation.filter(keep_x_2)
+            s.validation = s.validation.filter(lambda x: not (x.range.r0 >= R.r0 and x.range.r1 <= R.r1 and x.range.c0 >= R.c0 and x.range.c1 <= R.c1))
             if rule.type != "any" or rule.inMsg or rule.inTitle:
                 s.validation.push(rule)
         change(change_fn_2)
@@ -406,9 +381,7 @@ def fn_nclm():
         R = selectedRange()
         before = s.validation.length
         def change_fn_3():
-            def keep_x_3(x):
-                return not (x.range.r1 >= R.r0 and x.range.r0 <= R.r1 and x.range.c1 >= R.c0 and x.range.c0 <= R.c1)
-            s.validation = s.validation.filter(keep_x_3)
+            s.validation = s.validation.filter(lambda x: not (x.range.r1 >= R.r0 and x.range.r0 <= R.r1 and x.range.c1 >= R.c0 and x.range.c0 <= R.c1))
         change(change_fn_3)
         toast("No validation here!" if before == s.validation.length else "Validation cleared!")
         updateDvUi()
@@ -469,9 +442,7 @@ def fn_nclm():
             if bang >= 0:
                 sheetName = body.slice(0, bang).replace(regex(r"^'|'$", "g"), "")
                 ref = body.slice(bang + 1)
-            def find_index_x_2(x):
-                return x.name == sheetName
-            si = book.sheets.findIndex(find_index_x_2) if sheetName else book.active
+            si = book.sheets.findIndex(lambda x: x.name == sheetName) if sheetName else book.active
             if si < 0:
                 toast("That sheet is not in this workbook!")
                 return
@@ -500,21 +471,17 @@ def fn_nclm():
         raw = s.data[id]
         text = raw if typeof(raw) == "string" and raw[0] != "=" else ""
         isDoc = cur and cur.url and cur.url[0] == "#"
-        def map_x_2(x, i):
-            return ("<option value=\"" + String(esc(x.name)) + "\"" + String(" selected" if isDoc and cur.url.slice(1).startsWith(x.name + "!") else (" selected" if not isDoc and i == book.active else "")) + ">" + String(esc(x.name)) + "</option>")
-        sheetOpts = book.sheets.map(map_x_2).join("")
+        sheetOpts = book.sheets.map(lambda x, i: ("<option value=\"" + String(esc(x.name)) + "\"" + String(" selected" if isDoc and cur.url.slice(1).startsWith(x.name + "!") else (" selected" if not isDoc and i == book.active else "")) + ">" + String(esc(x.name)) + "</option>")).join("")
         body = ("<div class=\"dv-dlg\">\n            <div class=\"dv-tabs\"><button type=\"button\" class=\"" + String("" if isDoc else "on") + "\" data-t=\"0\">Web page or email</button><button type=\"button\" class=\"" + String("on" if isDoc else "") + "\" data-t=\"1\">Place in this workbook</button></div>\n            <label class=\"dlg-field\"><span>Text to display</span><input id=\"lk-text\" class=\"dlg-input\" value=\"" + String(esc(cur and cur.text or text)) + "\"></label>\n            <div class=\"dv-pane\" data-p=\"0\" " + String("hidden" if isDoc else "") + "><label class=\"dlg-field\"><span>Address</span><input id=\"lk-url\" class=\"dlg-input\" value=\"" + String(esc(cur.url if cur and not isDoc else "")) + "\" spellcheck=\"false\" placeholder=\"https://example.com or name@example.com\"></label></div>\n            <div class=\"dv-pane\" data-p=\"1\" " + String("" if isDoc else "hidden") + ">\n                <label class=\"dlg-field\"><span>Sheet</span><select id=\"lk-sheet\" class=\"dlg-input\">" + String(sheetOpts) + "</select></label>\n                <label class=\"dlg-field\"><span>Cell</span><input id=\"lk-cell\" class=\"dlg-input\" value=\"" + String(esc(cur.url.slice(1).split("!").pop() if isDoc else "A1")) + "\" spellcheck=\"false\"></label></div></div>")
         def on_open_2(dlg):
-            def each_b_2(b):
-                def on_click_3():
-                    def each_x_2(x):
-                        return x.classList.toggle("on", x == b)
-                    dlg.querySelectorAll(".dv-tabs button").forEach(each_x_2)
-                    def each_p_2(p):
+            def each_b_3(b):
+                def on_click_7():
+                    dlg.querySelectorAll(".dv-tabs button").forEach(lambda x: x.classList.toggle("on", x == b))
+                    def each_p_6(p):
                         p.hidden = p.dataset.p != b.dataset.t
-                    dlg.querySelectorAll(".dv-pane").forEach(each_p_2)
-                return b.addEventListener("click", on_click_3)
-            return dlg.querySelectorAll(".dv-tabs button").forEach(each_b_2)
+                    dlg.querySelectorAll(".dv-pane").forEach(each_p_6)
+                return b.addEventListener("click", on_click_7)
+            return dlg.querySelectorAll(".dv-tabs button").forEach(each_b_3)
         def validate_2(dlg, v):
             if v != "ok":
                 return True
@@ -579,34 +546,24 @@ def fn_nclm():
                 rows.push(row)
         return {"head": head, "rows": rows}
     def aggregate(vals, fn):
-        def keep_v(v):
-            return typeof(v) == "number"
-        n = vals.filter(keep_v)
+        n = vals.filter(lambda v: typeof(v) == "number")
         switch fn:
             case "count":
                 return n.length
             case "counta":
-                def keep_v_2(v):
-                    return v is not null and v != ""
-                return vals.filter(keep_v_2).length
+                return vals.filter(lambda v: v is not null and v != "").length
             case "average":
-                def reduce_a(a, b):
-                    return a + b
-                return n.reduce(reduce_a, 0) / n.length if n.length else ""
+                return n.reduce(lambda a, b: a + b, 0) / n.length if n.length else ""
             case "max":
                 return Math.max(*n) if n.length else ""
             case "min":
                 return Math.min(*n) if n.length else ""
             default:
-                def reduce_a_2(a, b):
-                    return a + b
-                return n.reduce(reduce_a_2, 0)
+                return n.reduce(lambda a, b: a + b, 0)
     def keyOf(v):
         return "(blank)" if v is null or v == undefined or v == "" else String(v)
     def buildPivot(def_):
-        def find_x(x):
-            return x.id == def_.src
-        src = book.sheets.find(find_x)
+        src = book.sheets.find(lambda x: x.id == def_.src)
         if not src:
             return None
         t = readTable(src, def_.range)
@@ -623,53 +580,25 @@ def fn_nclm():
                 nb = Number(b)
                 return na - nb if not isNaN(na) and not isNaN(nb) else String(a).localeCompare(String(b), undefined, {"numeric": True})
             return arr.slice().sort(compare_a)
-        def map_r(r):
-            return keyOf(r[ri])
-        def map_r_2(r):
-            return keyOf(r[ci])
-        rKeys = order([*Set(t.rows.map(map_r))])
-        cKeys = order([*Set(t.rows.map(map_r_2))]) if ci >= 0 else []
+        rKeys = order(list(Set(t.rows.map(lambda r: keyOf(r[ri])))))
+        cKeys = order(list(Set(t.rows.map(lambda r: keyOf(r[ci]))))) if ci >= 0 else []
         def cell(rk, ck):
-            def keep_r(r):
-                return keyOf(r[ri]) == rk and (ck is null or keyOf(r[ci]) == ck)
-            def map_r_3(r):
-                return r[vi]
-            return aggregate(t.rows.filter(keep_r).map(map_r_3), def_.fn)
+            return aggregate(t.rows.filter(lambda r: keyOf(r[ri]) == rk and (ck is null or keyOf(r[ci]) == ck)).map(lambda r: r[vi]), def_.fn)
         label = AGG[def_.fn] + " of " + def_.val
         out = []
         R = []
         if ci >= 0:
-            def map_3():
-                return ""
-            def keep_x_4(x):
-                return x != undefined
-            out.push([label, *cKeys.map(map_3), "" if def_.totals else undefined].filter(keep_x_4))
+            out.push([label, *cKeys.map(lambda: ""), "" if def_.totals else undefined].filter(lambda x: x != undefined))
             out[0][1] = def_.cols
             out.push([def_.rows, *cKeys, *(["Grand Total"] if def_.totals else [])])
-            def each_rk(rk):
-                def map_ck(ck):
-                    return cell(rk, ck)
-                return out.push([rk, *cKeys.map(map_ck), *([cell(rk, None)] if def_.totals else [])])
-            rKeys.forEach(each_rk)
+            rKeys.forEach(lambda rk: out.push([rk, *cKeys.map(lambda ck: cell(rk, ck)), *([cell(rk, None)] if def_.totals else [])]))
             if def_.totals:
-                def map_ck_2(ck):
-                    def keep_r_2(r):
-                        return keyOf(r[ci]) == ck
-                    def map_r_4(r):
-                        return r[vi]
-                    return aggregate(t.rows.filter(keep_r_2).map(map_r_4), def_.fn)
-                def map_r_5(r):
-                    return r[vi]
-                out.push(["Grand Total", *cKeys.map(map_ck_2), aggregate(t.rows.map(map_r_5), def_.fn)])
+                out.push(["Grand Total", *cKeys.map(lambda ck: aggregate(t.rows.filter(lambda r: keyOf(r[ci]) == ck).map(lambda r: r[vi]), def_.fn)), aggregate(t.rows.map(lambda r: r[vi]), def_.fn)])
         else:
             out.push([def_.rows, label])
-            def each_rk_2(rk):
-                return out.push([rk, cell(rk, None)])
-            rKeys.forEach(each_rk_2)
+            rKeys.forEach(lambda rk: out.push([rk, cell(rk, None)]))
             if def_.totals:
-                def map_r_6(r):
-                    return r[vi]
-                out.push(["Grand Total", aggregate(t.rows.map(map_r_6), def_.fn)])
+                out.push(["Grand Total", aggregate(t.rows.map(lambda r: r[vi]), def_.fn)])
         return {"grid": out, "header": 1 if ci >= 0 else 0, "total": def_.totals, "hasCols": ci >= 0, "cols": out[0].length}
     def fillPivot(ns, def_):
         P = buildPivot(def_)
@@ -680,7 +609,7 @@ def fn_nclm():
         head = {"b": True, "fill": "#dbeafe", "color": "#1e3a8a"}
         tot = {"b": True, "fill": "#f1f5f9"}
         def each_row(row, ri):
-            def each_v(v, ci):
+            def each_v_2(v, ci):
                 if v == "" or v == undefined or v is null:
                     return
                 id = idOf(ri + 1, ci)
@@ -693,7 +622,7 @@ def fn_nclm():
                     ns.styles[id] = Object.assign({}, tot)
                 elif ci == 0:
                     ns.styles[id] = {"b": True}
-            return row.forEach(each_v)
+            return row.forEach(each_v_2)
         P.grid.forEach(each_row)
         ns.rows = Math.max(ns.rows, P.grid.length + 5)
         ns.cols = Math.max(ns.cols, P.cols + 2)
@@ -709,19 +638,9 @@ def fn_nclm():
             return
         T = readTable(s, R)
         def opts(list, none):
-            def map_n(n):
-                return f"<option>{esc(n)}</option>"
-            return ("<option value=\"\">(none)</option>" if none else "") + list.map(map_n).join("")
-        def keep_h(h, i):
-            def any_r(r):
-                return typeof(r[i]) == "number"
-            return T.rows.some(any_r)
-        numericCols = T.head.filter(keep_h)
-        def keep_h_2(h):
-            return not numericCols.includes(h)
-        def map_k(k):
-            return f"<option value=\"{k}\">{AGG[k]}</option>"
-        body = ("<p class=\"dlg-text\">Summarize <b>" + String(rangeText(R)) + "</b> (" + String(T.rows.length) + " rows) into a new sheet!</p>\n            <label class=\"dlg-field\"><span>Rows (the groups down the side)</span><select id=\"pv-rows\" class=\"dlg-input\">" + String(opts(T.head)) + "</select></label>\n            <label class=\"dlg-field\"><span>Columns (optional, groups across the top)</span><select id=\"pv-cols\" class=\"dlg-input\">" + String(opts(T.head, True)) + "</select></label>\n            <label class=\"dlg-field\"><span>Values (what to calculate)</span><select id=\"pv-val\" class=\"dlg-input\">" + String(opts(numericCols.concat(T.head.filter(keep_h_2)) if numericCols.length else T.head)) + "</select></label>\n            <label class=\"dlg-field\"><span>Calculate with</span><select id=\"pv-fn\" class=\"dlg-input\">" + String(Object.keys(AGG).map(map_k).join("")) + "</select></label>\n            <label class=\"dlg-check\"><input type=\"checkbox\" id=\"pv-tot\" checked> Show grand totals</label>")
+            return ("<option value=\"\">(none)</option>" if none else "") + list.map(lambda n: f"<option>{esc(n)}</option>").join("")
+        numericCols = T.head.filter(lambda h, i: T.rows.some(lambda r: typeof(r[i]) == "number"))
+        body = ("<p class=\"dlg-text\">Summarize <b>" + String(rangeText(R)) + "</b> (" + String(T.rows.length) + " rows) into a new sheet!</p>\n            <label class=\"dlg-field\"><span>Rows (the groups down the side)</span><select id=\"pv-rows\" class=\"dlg-input\">" + String(opts(T.head)) + "</select></label>\n            <label class=\"dlg-field\"><span>Columns (optional, groups across the top)</span><select id=\"pv-cols\" class=\"dlg-input\">" + String(opts(T.head, True)) + "</select></label>\n            <label class=\"dlg-field\"><span>Values (what to calculate)</span><select id=\"pv-val\" class=\"dlg-input\">" + String(opts(numericCols.concat(T.head.filter(lambda h: not numericCols.includes(h))) if numericCols.length else T.head)) + "</select></label>\n            <label class=\"dlg-field\"><span>Calculate with</span><select id=\"pv-fn\" class=\"dlg-input\">" + String(Object.keys(AGG).map(lambda k: f"<option value=\"{k}\">{AGG[k]}</option>").join("")) + "</select></label>\n            <label class=\"dlg-check\"><input type=\"checkbox\" id=\"pv-tot\" checked> Show grand totals</label>")
         def on_open_3(dlg):
             first = dlg.querySelector("#pv-rows")
             val = dlg.querySelector("#pv-val")
@@ -739,9 +658,7 @@ def fn_nclm():
         if def_.cols and def_.cols == def_.rows:
             def_.cols = ""
         n = 1
-        def map_x_3(x):
-            return x.name
-        names = Set(book.sheets.map(map_x_3))
+        names = Set(book.sheets.map(lambda x: x.name))
         while names.has("PivotTable" + n):
             n += 1
         ns = newSheet("PivotTable" + n)
@@ -786,9 +703,7 @@ def fn_nclm():
             toast("The Set cell must contain a formula!")
             return
         def sheetsCopy():
-            def map_x_4(x):
-                return {"name": x.name, "data": Object.assign({}, x.data), "rows": x.rows, "cols": x.cols}
-            return book.sheets.map(map_x_4)
+            return book.sheets.map(lambda x: {"name": x.name, "data": Object.assign({}, x.data), "rows": x.rows, "cols": x.cols})
         def f(x):
             sc = sheetsCopy()
             sc[book.active].data[byId] = String(x)
@@ -865,9 +780,7 @@ def fn_nclm():
         if rangeSize(R) < 2:
             toast("Select two or more cells to merge!")
             return
-        def from_fn(_, i):
-            return {"r0": R.r0 + i, "r1": R.r0 + i, "c0": R.c0, "c1": R.c1}
-        pieces = Array.from({"length": R.r1 - R.r0 + 1}, from_fn) if mode == "across" else [R]
+        pieces = Array.from({"length": R.r1 - R.r0 + 1}, lambda _, i: {"r0": R.r0 + i, "r1": R.r0 + i, "c0": R.c0, "c1": R.c1}) if mode == "across" else [R]
         def any_P(P):
             n = 0
             cfor let r = P.r0; r <= P.r1; r += 1:
@@ -881,9 +794,7 @@ def fn_nclm():
                 for P in pieces:
                     if P.c1 == P.c0 and P.r1 == P.r0:
                         continue
-                    def keep_m(m):
-                        return not (m.r1 >= P.r0 and m.r0 <= P.r1 and m.c1 >= P.c0 and m.c0 <= P.c1)
-                    s.merges = s.merges.filter(keep_m)
+                    s.merges = s.merges.filter(lambda m: not (m.r1 >= P.r0 and m.r0 <= P.r1 and m.c1 >= P.c0 and m.c0 <= P.c1))
                     cfor let r = P.r0; r <= P.r1; r += 1:
                         cfor let c = P.c0; c <= P.c1; c += 1:
                             if r != P.r0 or c != P.c0:
@@ -906,16 +817,12 @@ def fn_nclm():
     def unmergeCells():
         s = ensure(sh())
         R = selectedRange()
-        def keep_m_2(m):
-            return m.r1 >= R.r0 and m.r0 <= R.r1 and m.c1 >= R.c0 and m.c0 <= R.c1
-        hit = s.merges.filter(keep_m_2)
+        hit = s.merges.filter(lambda m: m.r1 >= R.r0 and m.r0 <= R.r1 and m.c1 >= R.c0 and m.c0 <= R.c1)
         if not hit.length:
             toast("No merged cells here!")
             return
         def change_fn_10():
-            def keep_m_3(m):
-                return not hit.includes(m)
-            s.merges = s.merges.filter(keep_m_3)
+            s.merges = s.merges.filter(lambda m: not hit.includes(m))
         change(change_fn_10, {"rebuild": True})
         toast("Cells unmerged!")
     # the grid: the top-left cell spans the whole merged block, the cells it covers stay out of the way
@@ -968,13 +875,7 @@ def fn_nclm():
     # ======================================================================
     # SHELL: commands, ribbon buttons, shortcuts, styles
     # ======================================================================
-    def run_2():
-        return mergeCells("center")
-    def run_3():
-        return mergeCells("all")
-    def run_4():
-        return mergeCells("across")
-    registerCommands({"dataValidation": {"label": "Data Validation", "icon": "validation", "run": validationDialog}, "circleInvalid": {"label": "Circle Invalid Data", "icon": "circleBad", "run": toggleCircles}, "clearValidation": {"label": "Clear Data Validation", "icon": "eraser", "run": clearValidation}, "insertLink": {"label": "Link", "icon": "link", "run": linkDialog}, "removeLink": {"label": "Remove Link", "icon": "link", "run": removeLink}, "pivotTable": {"label": "PivotTable", "icon": "pivot", "run": pivotDialog}, "refreshPivot": {"label": "Refresh PivotTable", "icon": "refresh", "run": refreshPivot}, "goalSeek": {"label": "Goal Seek", "icon": "goalseek", "run": goalSeek}, "mergeCenter": {"label": "Merge & Center", "icon": "merge", "run": run_2}, "mergeAll": {"label": "Merge Cells", "icon": "merge", "run": run_3}, "mergeAcross": {"label": "Merge Across", "icon": "merge", "run": run_4}, "unmerge": {"label": "Unmerge Cells", "icon": "merge", "run": unmergeCells}})
+    registerCommands({"dataValidation": {"label": "Data Validation", "icon": "validation", "run": validationDialog}, "circleInvalid": {"label": "Circle Invalid Data", "icon": "circleBad", "run": toggleCircles}, "clearValidation": {"label": "Clear Data Validation", "icon": "eraser", "run": clearValidation}, "insertLink": {"label": "Link", "icon": "link", "run": linkDialog}, "removeLink": {"label": "Remove Link", "icon": "link", "run": removeLink}, "pivotTable": {"label": "PivotTable", "icon": "pivot", "run": pivotDialog}, "refreshPivot": {"label": "Refresh PivotTable", "icon": "refresh", "run": refreshPivot}, "goalSeek": {"label": "Goal Seek", "icon": "goalseek", "run": goalSeek}, "mergeCenter": {"label": "Merge & Center", "icon": "merge", "run": lambda: mergeCells("center")}, "mergeAll": {"label": "Merge Cells", "icon": "merge", "run": lambda: mergeCells("all")}, "mergeAcross": {"label": "Merge Across", "icon": "merge", "run": lambda: mergeCells("across")}, "unmerge": {"label": "Unmerge Cells", "icon": "merge", "run": unmergeCells}})
     def btn(cmd, title, icon, lines, size):
         b = document.createElement("button")
         b.className = "rb " + (size or "big")
@@ -987,9 +888,7 @@ def fn_nclm():
         g.className = "rgroup"
         body = document.createElement("div")
         body.className = "rg-body"
-        def each_k(k):
-            return body.appendChild(k)
-        kids.forEach(each_k)
+        kids.forEach(lambda k: body.appendChild(k))
         lab = document.createElement("div")
         lab.className = "rg-label"
         lab.textContent = label
@@ -999,9 +898,7 @@ def fn_nclm():
     def stack(kids):
         d = document.createElement("div")
         d.className = "stack"
-        def each_k_2(k):
-            return d.appendChild(k)
-        kids.forEach(each_k_2)
+        kids.forEach(lambda k: d.appendChild(k))
         return d
     def buildRibbon():
         data = document.querySelector(".rpanel[data-panel=\"data\"]")
@@ -1042,7 +939,7 @@ def fn_nclm():
                 v.style += "cursor:pointer;"
             return v
         cellView = cell_view
-        def on_click_4(e):
+        def on_click_8(e):
             td = e.target.closest and e.target.closest("#table-body td")
             if not td or not (e.metaKey or e.ctrlKey):
                 return
@@ -1051,7 +948,7 @@ def fn_nclm():
                 e.preventDefault()
                 e.stopPropagation()
                 followLink(L)
-        document.addEventListener("click", on_click_4, True)
+        document.addEventListener("click", on_click_8, True)
         def on_mouseover(e):
             td = e.target.closest and e.target.closest("#table-body td.has-link")
             if td and not td.title:
@@ -1103,9 +1000,7 @@ def fn_nclm():
         updateDvUi()
     window.ImbuerPro = {"ruleAt": ruleAt, "invalidReason": invalidReason, "listItems": listItems, "isInvalid": isInvalid, "linkOf": linkOf, "followLink": followLink, "buildPivot": buildPivot, "fillPivot": fillPivot, "mergeAt": mergeAt, "mergeCells": mergeCells, "unmergeCells": unmergeCells, "goalSeek": goalSeek, "pivotDialog": pivotDialog, "validationDialog": validationDialog, "linkDialog": linkDialog, "toggleCircles": toggleCircles}
     if document.readyState == "loading":
-        def on_domcontentloaded():
-            return setTimeout(init, 0)
-        document.addEventListener("DOMContentLoaded", on_domcontentloaded)
+        document.addEventListener("DOMContentLoaded", lambda: setTimeout(init, 0))
     else:
         setTimeout(init, 0)
-fn_nclm()
+fn_jm5i()

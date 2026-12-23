@@ -210,10 +210,7 @@
         break;
       }
     }
-    function keep_p(p) {
-      return p.segs.length;
-    }
-    return subs.filter(keep_p);
+    return subs.filter((p) => p.segs.length);
   }
   function arcTo(out, x1, y1, rx, ry, rotDeg, large, sweep, x2, y2) {
     let phi, cp, sp, dx, dy, px, py, lam, num, k, cxp, cyp, cx, cy, t1, dt, n, step, h, b, p0, p1, d0, d1;
@@ -347,10 +344,7 @@
       }
       return null;
     }
-    function find_e(e) {
-      return e.querySelector("stop");
-    }
-    holder = chain.find(find_e);
+    holder = chain.find((e) => e.querySelector("stop"));
     function map_st(st) {
       let cs;
       cs = win.getComputedStyle(st);
@@ -369,10 +363,7 @@
     if (u) {
       g = gradientOf(doc, u[1], win);
       if (g && (g.stops.length >= 2)) {
-        function map_st_2(st) {
-          return {o: st.o, c: rgbaToHex8(...hexRgb(st.c), ((parseInt(st.c.slice(7, 9), 16) / 255) * opacity))};
-        }
-        stops = g.stops.map(map_st_2);
+        stops = g.stops.map((st) => ({o: st.o, c: rgbaToHex8(...hexRgb(st.c), ((parseInt(st.c.slice(7, 9), 16) / 255) * opacity))}));
         dx = g.x2 - g.x1;
         dy = g.y2 - g.y1;
         return {type: g.kind, stops: stops, color: stops[0].c, color2: stops[(stops.length - 1)].c, angle: Math.round(((Math.atan2(dy, dx) * 180) / Math.PI)), scale: (Math.round((Math.max(0.1, Math.hypot(dx, dy)) * 1000)) / 1000)};
@@ -413,22 +404,10 @@
     }
     da = String((cs.strokeDasharray || "none"));
     if ((da !== "none") && (out.strokeType !== "none")) {
-      function map_v(v) {
-        return parseFloat(v);
-      }
-      function keep_v(v) {
-        return isFinite(v) && (v >= 0);
-      }
-      parts = da.split(/[\s,]+/).map(map_v).filter(keep_v);
-      function any_v(v) {
-        return v > 0;
-      }
-      if (parts.length && parts.some(any_v)) {
+      parts = da.split(/[\s,]+/).map((v) => parseFloat(v)).filter((v) => (isFinite(v) && (v >= 0)));
+      if (parts.length && parts.some((v) => (v > 0))) {
         out.dashPreset = "custom";
-        function map_v_2(v) {
-          return Math.round(((v * sc) * 100)) / 100;
-        }
-        out.dashCustom = parts.map(map_v_2).join(" ");
+        out.dashCustom = parts.map((v) => (Math.round(((v * sc) * 100)) / 100)).join(" ");
         off = parseFloat(cs.strokeDashoffset);
         if (off) {
           out.dashOffset = Math.round(((off * sc) * 100)) / 100;
@@ -462,10 +441,7 @@
   }
   function pathFromSubs(subs, st) {
     let paths, acc;
-    function map_p(p) {
-      return Object.assign({type: "path", pathMode: "bezier", nodes: subToNodes(p)}, JSON.parse(JSON.stringify(st)));
-    }
-    paths = subs.map(map_p);
+    paths = subs.map((p) => Object.assign({type: "path", pathMode: "bezier", nodes: subToNodes(p)}, JSON.parse(JSON.stringify(st))));
     if (paths.length < 2) {
       return paths;
     }
@@ -493,10 +469,7 @@
     let t, cx, cy, c, ax, ay, n, d, href, par, text, cs, first, anchor;
     t = el.localName;
     function asPath(d) {
-      function map_p_2(p) {
-        return mapSub(p, m);
-      }
-      return pathFromSubs(parsePath(d).map(map_p_2), st);
+      return pathFromSubs(parsePath(d).map((p) => mapSub(p, m)), st);
     }
     if (t === "path") {
       return asPath(el.getAttribute("d"));
@@ -583,11 +556,8 @@
   SKIP_IN = "defs, clipPath, mask, pattern, marker, symbol, linearGradient, radialGradient, filter, metadata, title, desc";
   SHAPES = "path, rect, circle, ellipse, line, polyline, polygon, text, image";
   function sanitize(root) {
+    root.querySelectorAll("script, foreignObject, iframe, object, embed, audio, video, animate, animateTransform, animateMotion, set").forEach((e) => e.remove());
     function each_e(e) {
-      return e.remove();
-    }
-    root.querySelectorAll("script, foreignObject, iframe, object, embed, audio, video, animate, animateTransform, animateMotion, set").forEach(each_e);
-    function each_e_2(e) {
       function each_a(a) {
         if (/^on/i.test(a.name)) {
           e.removeAttribute(a.name);
@@ -597,7 +567,7 @@
       }
       Array.from(e.attributes).forEach(each_a);
     }
-    [root].concat(Array.from(root.querySelectorAll("*"))).forEach(each_e_2);
+    [root].concat(Array.from(root.querySelectorAll("*"))).forEach(each_e);
     function each_s(s) {
       s.textContent = s.textContent.replace(/@import[^;]*;?/gi, "").replace(/url\(\s*["']?(?!#)[^)]*\)/gi, "none");
     }
@@ -606,10 +576,7 @@
   function expandUses(doc) {
     let uses;
     for (let round = 0; round < 6; round += 1) {
-      function keep_u(u) {
-        return !u.closest("defs, symbol, clipPath, mask, pattern, marker");
-      }
-      uses = Array.from(doc.querySelectorAll("use")).filter(keep_u);
+      uses = Array.from(doc.querySelectorAll("use")).filter((u) => (!u.closest("defs, symbol, clipPath, mask, pattern, marker")));
       if (!uses.length) {
         return;
       }
@@ -629,10 +596,7 @@
         g.setAttribute("transform", (((u.getAttribute("transform") || "")) + (((tx || ty) ? ` translate(${tx} ${ty})` : ""))));
         if (ref && (!ref.contains(u))) {
           if (ref.localName === "symbol") {
-            function each_c(c) {
-              return g.appendChild(c.cloneNode(true));
-            }
-            Array.from(ref.childNodes).forEach(each_c);
+            Array.from(ref.childNodes).forEach((c) => g.appendChild(c.cloneNode(true)));
           } else {
             c = ref.cloneNode(true);
             c.removeAttribute("id");
@@ -707,17 +671,11 @@
         }
         try {
           made = shapesOf(el, m, st, win);
-          function find_c(c) {
-            return c.localName === "title";
-          }
-          ti = Array.from(el.children).find(find_c);
+          ti = Array.from(el.children).find((c) => (c.localName === "title"));
           if ((ti && (made.length === 1)) && ti.textContent.trim()) {
             made[0].name = ti.textContent.trim().slice(0, 80);
           }
-          function each_s_2(s) {
-            return out.push(s);
-          }
-          made.forEach(each_s_2);
+          made.forEach((s) => out.push(s));
         } catch (__e4) {
           {
             const e = __e4;
@@ -754,10 +712,7 @@
     if ((((b2.x < 0) || (b2.y < 0)) || ((b2.x + b2.w) > W)) || ((b2.y + b2.h) > H)) {
       dx = (W / 2) - ((b2.x + (b2.w / 2)));
       dy = (H / 2) - ((b2.y + (b2.h / 2)));
-      function each_o_2(o) {
-        return moveObject(o, dx, dy);
-      }
-      shapes.forEach(each_o_2);
+      shapes.forEach((o) => moveObject(o, dx, dy));
     }
   }
   function inkpath_import_svgtext(text) {
@@ -769,14 +724,8 @@
     placeOnCanvas(got.shapes);
     pushHistory(true);
     at = objects.length;
-    function each_o_3(o) {
-      return objects.push(o);
-    }
-    got.shapes.forEach(each_o_3);
-    function map_2(_, k) {
-      return at + k;
-    }
-    selectedIndices = got.shapes.map(map_2);
+    got.shapes.forEach((o) => objects.push(o));
+    selectedIndices = got.shapes.map((_, k) => (at + k));
     render();
     return got;
   }

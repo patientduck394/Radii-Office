@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Radii Collab adapter for Cabinet! The shared thing is the ACTIVE
 # drawer. Every file and folder is its own synced unit (with its parent),

@@ -1,4 +1,3 @@
-# radix: js
 slides = [{"id": "slide-1", "title": "Presentation Title", "background": "linear-gradient(180deg, #fbbf24 0%, #d97706 100%)", "elements": [{"id": "el-1", "type": "text", "content": "WELCOME TO SLIDES", "top": 110, "left": 160, "width": 320, "height": 50, "zIndex": 1, "fontSize": "32px", "color": "#ffffff"}, {"id": "el-2", "type": "text", "content": "Native vector SVG shapes everywhere!", "top": 180, "left": 160, "width": 400, "height": 40, "zIndex": 2, "fontSize": "16px", "color": "#ffffff"}]}]
 activeSlideIndex = 0
 activeElementId = None
@@ -43,9 +42,7 @@ def getSvgShapeMarkup(shapeType, fillHex, strokeCss, strokeW, radius, inner):
     let rx
     let ry
     if radius and typeof(radius) == "object":
-        def fn_v(v):
-            return Math.max(0, Math.min(48, v))
-        c48 = fn_v
+        c48 = lambda v: Math.max(0, Math.min(48, v))
         rx = c48(radius.rx)
         ry = c48(radius.ry)
     else:
@@ -168,9 +165,7 @@ def parseColorComponents(color):
     if m:
         let h = m[1]
         if h.length == 3 or h.length == 4:
-            def map_ch(ch):
-                return ch + ch
-            h = h.split("").map(map_ch).join("")
+            h = h.split("").map(lambda ch: ch + ch).join("")
         const r = parseInt(h.slice(0, 2), 16)
         const g = parseInt(h.slice(2, 4), 16)
         const b = parseInt(h.slice(4, 6), 16)
@@ -179,16 +174,14 @@ def parseColorComponents(color):
     # rgb() / rgba() — numbers or percentages!
     m = regex(r"^rgba?\(\s*([^)]+)\)$", "").exec(c)
     if m:
-        def map_s(s):
-            return s.trim()
-        const parts = m[1].split(",").map(map_s)
+        const parts = m[1].split(",").map(lambda s: s.trim())
         if parts.length < 3 or parts.length > 4:
             return None
-        def fn_v_2(v, max):
+        def fn_v(v, max):
             if v.endsWith("%"):
                 return Math.round(parseFloat(v) / 100 * max)
             return Math.round(parseFloat(v))
-        num = fn_v_2
+        num = fn_v
         const r = num(parts[0], 255)
         const g = num(parts[1], 255)
         const b = num(parts[2], 255)
@@ -196,22 +189,16 @@ def parseColorComponents(color):
         if parts.length == 4:
             const av = parts[3]
             a = parseFloat(av) / 100 if av.endsWith("%") else parseFloat(av)
-        def any_v(v):
-            return isNaN(v)
-        if [r, g, b, a].some(any_v):
+        if [r, g, b, a].some(lambda v: isNaN(v)):
             return None
         return {"r": Math.max(0, Math.min(255, r)), "g": Math.max(0, Math.min(255, g)), "b": Math.max(0, Math.min(255, b)), "a": Math.max(0, Math.min(1, Math.round(a * 100) / 100))}
     # hsv() / hsva() — h: 0-360, s/v: percents, a: number or percent!
     m = regex(r"^hsva?\(\s*([^)]+)\)$", "").exec(c)
     if m:
-        def map_s_2(s):
-            return s.trim()
-        const parts = m[1].split(",").map(map_s_2)
+        const parts = m[1].split(",").map(lambda s: s.trim())
         if parts.length < 3 or parts.length > 4:
             return None
-        def fn_v_3(v):
-            return parseFloat(v) if v.endsWith("%") else parseFloat(v)
-        pct = fn_v_3
+        pct = lambda v: parseFloat(v) if v.endsWith("%") else parseFloat(v)
         let h = parseFloat(parts[0])
         s = pct(parts[1])
         v = pct(parts[2])
@@ -219,9 +206,7 @@ def parseColorComponents(color):
         if parts.length == 4:
             const av = parts[3]
             a = parseFloat(av) / 100 if av.endsWith("%") else parseFloat(av)
-        def any_x(x):
-            return isNaN(x)
-        if [h, s, v, a].some(any_x):
+        if [h, s, v, a].some(lambda x: isNaN(x)):
             return None
         h = (h % 360 + 360) % 360
         s = Math.max(0, Math.min(100, s))
@@ -331,9 +316,7 @@ def cornerRadiiFor(el):
 # Each axis auto-clamps to half the shortest edge so stars never invert!
 def roundedPolyPath(pointsStr, rx, ry):
     nums = String(pointsStr or "").trim().split(regex(r"[\s,]+", "")).map(Number)
-    def any_v_2(v):
-        return isNaN(v)
-    if nums.length < 6 or nums.some(any_v_2):
+    if nums.length < 6 or nums.some(lambda v: isNaN(v)):
         return None
     n = nums.length / 2
     minLen = Infinity
@@ -449,7 +432,7 @@ def playAeroClickSound(frequency=600, duration=0.08):
         osc.stop(ctx.currentTime + duration)
     except Exception as e:
         pass
-def on_domcontentloaded_80dm():
+def on_domcontentloaded_u5om():
     renderThumbnails()
     renderActiveSlide()
     initTooltips()
@@ -491,9 +474,7 @@ def on_domcontentloaded_80dm():
                 const t = e.target
                 const typing = t and (t.isContentEditable or regex(r"^(INPUT|TEXTAREA|SELECT)$", "").test(t.tagName))
                 if not typing:
-                    def find_item(item):
-                        return item.id == activeElementId
-                    el = slides[activeSlideIndex].elements.find(find_item)
+                    el = slides[activeSlideIndex].elements.find(lambda item: item.id == activeElementId)
                     if el:
                         e.preventDefault()
                         # Shift-arrow leaps 10px; plain arrows step 1px!
@@ -545,7 +526,7 @@ def on_domcontentloaded_80dm():
         if snapPopup:
             snapPopup.classList.remove("show")
     document.addEventListener("click", on_click)
-document.addEventListener("DOMContentLoaded", on_domcontentloaded_80dm)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_u5om)
 def initTooltips():
     tooltip = document.getElementById("aero-tooltip")
     if not tooltip:
@@ -598,9 +579,7 @@ def hideContextMenu():
     if menu and menu.classList.contains("show"):
         menu.classList.remove("show")
         menu.classList.add("hiding")
-        def later():
-            return menu.classList.remove("hiding")
-        setTimeout(later, 120)
+        setTimeout(lambda: menu.classList.remove("hiding"), 120)
 def renderThumbnails():
     strip = document.getElementById("thumbnail-strip")
     strip.innerHTML = ""
@@ -621,9 +600,7 @@ def renderThumbnails():
         live = document.createElement("div")
         live.className = "thumbnail-live"
         live.style.background = slide.background
-        def compare_a(a, b):
-            return (a.zIndex or 0) - (b.zIndex or 0)
-        sorted = [*slide.elements].sort(compare_a)
+        sorted = list(slide.elements).sort(lambda a, b: (a.zIndex or 0) - (b.zIndex or 0))
         def each_el(el):
             mini = document.createElement("div")
             mini.className = "thumbnail-live-el"
@@ -728,9 +705,7 @@ def renderActiveSlide():
     if guideY:
         canvas.appendChild(guideY)
     document.getElementById("slide-title-input").value = currentSlide.title or f"Slide {activeSlideIndex + 1}"
-    def compare_a_2(a, b):
-        return (a.zIndex or 0) - (b.zIndex or 0)
-    currentSlide.elements.sort(compare_a_2)
+    currentSlide.elements.sort(lambda a, b: (a.zIndex or 0) - (b.zIndex or 0))
     def each_el_2(el):
         div = document.createElement("div")
         isSelected = el.id == activeElementId
@@ -975,9 +950,7 @@ def stopResize():
 def handleCornerResize(e):
     if not cornerResizing:
         return
-    def find_item_2(item):
-        return item.id == cornerResizing.id
-    el = slides[activeSlideIndex].elements.find(find_item_2)
+    el = slides[activeSlideIndex].elements.find(lambda item: item.id == cornerResizing.id)
     node = document.querySelector(f"#slide-canvas .slide-element[data-el-id=\"{cornerResizing.id}\"]")
     if not el or not node or not isRoundableShape(el):
         return
@@ -1004,9 +977,7 @@ def changeActiveShapeColor(colorHex):
     if not activeElementId:
         return
     saveState()
-    def find_item_3(item):
-        return item.id == activeElementId
-    el = slides[activeSlideIndex].elements.find(find_item_3)
+    el = slides[activeSlideIndex].elements.find(lambda item: item.id == activeElementId)
     if el:
         el.fillColor = colorHex
         renderActiveSlide()
@@ -1030,15 +1001,11 @@ def changeLayer(action):
     if not activeElementId:
         return
     elements = slides[activeSlideIndex].elements
-    def find_item_4(item):
-        return item.id == activeElementId
-    el = elements.find(find_item_4)
+    el = elements.find(lambda item: item.id == activeElementId)
     if not el:
         return
     if action == "front":
-        def map_i(i):
-            return i.zIndex or 0
-        maxZ = Math.max(*elements.map(map_i), 0)
+        maxZ = Math.max(*elements.map(lambda i: i.zIndex or 0), 0)
         el.zIndex = maxZ + 1
     elif action == "forward":
         el.zIndex = (el.zIndex or 0) + 1
@@ -1052,9 +1019,7 @@ def deleteActiveElement():
     playAeroClickSound(450, 0.08)
     if not activeElementId:
         return
-    def keep_i(i):
-        return i.id != activeElementId
-    slides[activeSlideIndex].elements = slides[activeSlideIndex].elements.filter(keep_i)
+    slides[activeSlideIndex].elements = slides[activeSlideIndex].elements.filter(lambda i: i.id != activeElementId)
     activeElementId = None
     editingElementId = None
     renderThumbnails()
@@ -1246,11 +1211,7 @@ def sanitizeKaSlide(raw):
 def sanitizeKaInk(raw):
     if not Array.isArray(raw):
         return {}
-    def keep_s(s):
-        return s and typeof(s.d) == "string" and s.d.length < 200000 and regex(r"^[MLQl0-9 .\-]+$", "").test(s.d)
-    def map_s_3(s):
-        return {"t": String(s.t or "pen").slice(0, 40), "c": String(s.c or "red").slice(0, 20), "w": Math.max(0.5, Math.min(60, parseFloat(s.w) or 4)), "d": s.d}
-    ink = raw.filter(keep_s).slice(0, 2000).map(map_s_3)
+    ink = raw.filter(lambda s: s and typeof(s.d) == "string" and s.d.length < 200000 and regex(r"^[MLQl0-9 .\-]+$", "").test(s.d)).slice(0, 2000).map(lambda s: {"t": String(s.t or "pen").slice(0, 40), "c": String(s.c or "red").slice(0, 20), "w": Math.max(0.5, Math.min(60, parseFloat(s.w) or 4)), "d": s.d})
     return {"ink": ink} if ink.length else {}
 def exportKaFile():
     playAeroClickSound(850, 0.12)
@@ -1264,9 +1225,7 @@ def exportKaFile():
     document.body.appendChild(a)
     a.click()
     a.remove()
-    def later_2():
-        return URL.revokeObjectURL(a.href)
-    setTimeout(later_2, 2000)
+    setTimeout(lambda: URL.revokeObjectURL(a.href), 2000)
 def importKaFile(e):
     input = e.target
     f = input.files and input.files[0]
@@ -1299,9 +1258,9 @@ def importKaFile(e):
     reader.onload = onload_2
     reader.readAsText(f)
 # The file "Keep a file on this computer" writes and reads: a .ka deck, the same as File > Save
-def make_80dm():
+def make_u5om():
     return JSON.stringify({"app": "amber", "kind": "slides", "version": 1, "savedAt": Date().toISOString(), "activeSlideIndex": activeSlideIndex, "slides": slides}, None, 2)
-def load_80dm(text):
+def load_u5om(text):
     data = JSON.parse(text)
     deck = data if Array.isArray(data) else data.slides
     if not Array.isArray(deck) or not deck.length:
@@ -1316,7 +1275,7 @@ def load_80dm(text):
     editingElementId = None
     renderThumbnails()
     renderActiveSlide()
-window.radiiFileFormat = {"ext": ".ka", "mime": "application/json", "make": make_80dm, "load": load_80dm}
+window.radiiFileFormat = {"ext": ".ka", "mime": "application/json", "make": make_u5om, "load": load_u5om}
 def addTextBox():
     saveState()
     playAeroClickSound(750, 0.1)
@@ -1330,9 +1289,7 @@ def changeActiveFontSize(size):
     if not activeElementId:
         return
     saveState()
-    def find_item_5(item):
-        return item.id == activeElementId
-    el = slides[activeSlideIndex].elements.find(find_item_5)
+    el = slides[activeSlideIndex].elements.find(lambda item: item.id == activeElementId)
     if el:
         el.fontSize = size
         renderActiveSlide()
@@ -1340,9 +1297,7 @@ def changeActiveTextColor(color):
     if not activeElementId:
         return
     saveState()
-    def find_item_6(item):
-        return item.id == activeElementId
-    el = slides[activeSlideIndex].elements.find(find_item_6)
+    el = slides[activeSlideIndex].elements.find(lambda item: item.id == activeElementId)
     if el:
         el.color = color
         renderActiveSlide()
@@ -1389,9 +1344,7 @@ def rgbaTargetDefaults():
 def rgbaCurrentElement():
     if not activeElementId:
         return None
-    def find_item_7(item):
-        return item.id == activeElementId
-    return slides[activeSlideIndex].elements.find(find_item_7) or None
+    return slides[activeSlideIndex].elements.find(lambda item: item.id == activeElementId) or None
 def rgbaShapeElement():
     el = rgbaCurrentElement()
     return el if el and el.type == "shape" else None
@@ -1891,16 +1844,10 @@ def prevSlide():
         renderPresentationSlide()
 # Hooks for add-ons
 window.Amber = window.Amber or {}
-def get_slides_80dm():
-    return slides
-window.Amber.getSlides = get_slides_80dm
-def get_active_slide_index_80dm():
-    return activeSlideIndex
-window.Amber.getActiveSlideIndex = get_active_slide_index_80dm
-def apply_background_80dm(bg):
-    return changeBackground(bg)
-window.Amber.applyBackground = apply_background_80dm
-def insert_slide_80dm(slide):
+window.Amber.getSlides = lambda: slides
+window.Amber.getActiveSlideIndex = lambda: activeSlideIndex
+window.Amber.applyBackground = lambda bg: changeBackground(bg)
+def insert_slide_u5om(slide):
     saveState()
     copy = JSON.parse(JSON.stringify(slide))
     copy.id = f"slide-{Date.now()}"
@@ -1913,16 +1860,16 @@ def insert_slide_80dm(slide):
     editingElementId = None
     renderThumbnails()
     renderActiveSlide()
-window.Amber.insertSlide = insert_slide_80dm
-def add_shape_type_80dm(shapeType, def_):
+window.Amber.insertSlide = insert_slide_u5om
+def add_shape_type_u5om(shapeType, def_):
     if typeof(addShape) == "function":
         addShape(shapeType)
-window.Amber.addShapeType = add_shape_type_80dm
-def refresh_80dm():
+window.Amber.addShapeType = add_shape_type_u5om
+def refresh_u5om():
     renderThumbnails()
     renderActiveSlide()
-window.Amber.refresh = refresh_80dm
-def go_to_slide_80dm(i):
+window.Amber.refresh = refresh_u5om
+def go_to_slide_u5om(i):
     if i < 0 or i >= slides.length:
         return
     activeSlideIndex = i
@@ -1930,9 +1877,7 @@ def go_to_slide_80dm(i):
     editingElementId = None
     renderThumbnails()
     renderActiveSlide()
-window.Amber.goToSlide = go_to_slide_80dm
-def save_now_80dm():
-    return amberSaveNow()
-window.Amber.saveNow = save_now_80dm
+window.Amber.goToSlide = go_to_slide_u5om
+window.Amber.saveNow = lambda: amberSaveNow()
 # Restore the autosaved deck (runs before DOMContentLoaded renders it)!
 amberRestoreDeck()

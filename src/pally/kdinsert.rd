@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Keydown Insert: ask Lib for a Keydown look ("glossy green button"), pick a style and a color, type the words, and it lands on the page as one Chip
 # you can resize. Disassemble turns the chip into a group of normal shapes and text. Unlicense.
 P = window.Palette

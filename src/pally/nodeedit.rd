@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Node editor: edit the nodes and curve handles of any shape. Drag nodes and handles, click a line to add a node, double-click a node to
 # switch between corner and smooth, Delete removes nodes, Alt breaks a handle. Rectangles, circles, stars and the other built in shapes turn into
 # editable paths the first time you edit them. Unlicense.

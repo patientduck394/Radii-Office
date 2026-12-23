@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # BLUR BEHIND for Inkpath: a shape that blurs everything behind it, like frosted glass!
 # Set a shape's `blurBehind` (0 to 40 px, the Blur Behind slider in the inspector). Right after the shape is drawn,
@@ -7,7 +6,7 @@
 # so the picture exports as SVG and PNG exactly as you see it, and it works in every SVG viewer.
 # The clip is a <use> of the shape's outline, so animation.js can move it together with the shape.
 # =====================================================================
-def fn_root_4pd2(root):
+def fn_root_ms22(root):
     use strict
     NS = "http://www.w3.org/2000/svg"
     GEOMETRY = ["x", "y", "width", "height", "rx", "ry", "cx", "cy", "r", "d", "points", "transform", "font-size", "font-family", "font-weight", "text-anchor", "letter-spacing"]
@@ -45,9 +44,7 @@ def fn_root_4pd2(root):
         if not amount or FLAT.test(obj.type):
             return noChange
         nodes = Array.from(layer.childNodes).slice(start)
-        def find_n(n):
-            return n.classList and n.classList.contains("shape-element")
-        el = nodes.find(find_n)
+        el = nodes.find(lambda n: n.classList and n.classList.contains("shape-element"))
         if not el:
             return noChange
         # everything drawn before this shape (the first child is the canvas border)
@@ -109,19 +106,15 @@ def fn_root_4pd2(root):
         g.setAttribute("data-blur-behind", idx)
         inner = document.createElementNS(NS, "g")
         inner.setAttribute("filter", "url(#bbf-" + idx + ")")
-        def each_n(n):
-            return inner.appendChild(copyOf(n))
-        before.forEach(each_n)
+        before.forEach(lambda n: inner.appendChild(copyOf(n)))
         g.appendChild(inner)
         # the originals move into one group wearing the mask (they keep working: moving nodes keeps their handlers)
         keep = document.createElementNS(NS, "g")
         keep.setAttribute("mask", "url(#bbm-" + idx + ")")
         keep.setAttribute("data-bb-keep", idx)
-        def each_n_2(n):
-            return keep.appendChild(n)
-        before.forEach(each_n_2)
+        before.forEach(lambda n: keep.appendChild(n))
         layer.insertBefore(keep, layer.childNodes[1] or None)
         layer.insertBefore(g, nodes[0])
         return Array.prototype.indexOf.call(layer.childNodes, g)
     root.inkpathBB = {"after": after, "uses": uses}
-fn_root_4pd2(window if typeof(window) != "undefined" else this)
+fn_root_ms22(window if typeof(window) != "undefined" else this)

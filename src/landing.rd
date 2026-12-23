@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # The landing page: the app category tabs and the live Keydown typing demo. Uncopyright.
 # ----- the tabs filter the apps -----
 tabs = [].slice.call(document.querySelectorAll(".lp-tab"))

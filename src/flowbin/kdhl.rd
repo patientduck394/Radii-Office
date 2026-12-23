@@ -1,7 +1,6 @@
-# radix: js
 # Flowbin Keydown source highlighter (Unlicense / CC0): turns Keydown text into colored HTML spans (m-h headings, m-k marks, m-n chips, m-s strings...).
 # Copied from the Writeout Source mode highlighter so every chip family, tag and block is colored by its shape. Exposes Flowbin.kdhl.highlight(text).
-def fn_root_x2hl(root):
+def fn_root_p0l1(root):
     use strict
     def escH(t):
         def replace_c(c):
@@ -163,4 +162,4 @@ def fn_root_x2hl(root):
         return hlLines(text).join("\n")
     root.Flowbin = root.Flowbin or {}
     root.Flowbin.kdhl = {"highlight": highlight, "hlInline": hlInline, "escH": escH}
-fn_root_x2hl(window if typeof(window) != "undefined" else globalThis)
+fn_root_p0l1(window if typeof(window) != "undefined" else globalThis)

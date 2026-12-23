@@ -44,10 +44,7 @@ function getSvgShapeMarkup(shapeType, fillHex, strokeCss, strokeW, radius, inner
   let rx;
   let ry;
   if (radius && ((typeof radius) === "object")) {
-    function fn_v(v) {
-      return Math.max(0, Math.min(48, v));
-    }
-    c48 = fn_v;
+    c48 = (v) => Math.max(0, Math.min(48, v));
     rx = c48(radius.rx);
     ry = c48(radius.ry);
   } else {
@@ -223,10 +220,7 @@ function parseColorComponents(color) {
   if (m) {
     let h = m[1];
     if ((h.length === 3) || (h.length === 4)) {
-      function map_ch(ch) {
-        return ch + ch;
-      }
-      h = h.split("").map(map_ch).join("");
+      h = h.split("").map((ch) => (ch + ch)).join("");
     }
     const r = parseInt(h.slice(0, 2), 16);
     const g = parseInt(h.slice(2, 4), 16);
@@ -236,20 +230,17 @@ function parseColorComponents(color) {
   }
   m = /^rgba?\(\s*([^)]+)\)$/.exec(c);
   if (m) {
-    function map_s(s) {
-      return s.trim();
-    }
-    const parts = m[1].split(",").map(map_s);
+    const parts = m[1].split(",").map((s) => s.trim());
     if ((parts.length < 3) || (parts.length > 4)) {
       return null;
     }
-    function fn_v_2(v, max) {
+    function fn_v(v, max) {
       if (v.endsWith("%")) {
         return Math.round(((parseFloat(v) / 100) * max));
       }
       return Math.round(parseFloat(v));
     }
-    num = fn_v_2;
+    num = fn_v;
     const r = num(parts[0], 255);
     const g = num(parts[1], 255);
     const b = num(parts[2], 255);
@@ -258,27 +249,18 @@ function parseColorComponents(color) {
       const av = parts[3];
       a = av.endsWith("%") ? (parseFloat(av) / 100) : parseFloat(av);
     }
-    function any_v(v) {
-      return isNaN(v);
-    }
-    if ([r, g, b, a].some(any_v)) {
+    if ([r, g, b, a].some((v) => isNaN(v))) {
       return null;
     }
     return {r: Math.max(0, Math.min(255, r)), g: Math.max(0, Math.min(255, g)), b: Math.max(0, Math.min(255, b)), a: Math.max(0, Math.min(1, (Math.round((a * 100)) / 100)))};
   }
   m = /^hsva?\(\s*([^)]+)\)$/.exec(c);
   if (m) {
-    function map_s_2(s) {
-      return s.trim();
-    }
-    const parts = m[1].split(",").map(map_s_2);
+    const parts = m[1].split(",").map((s) => s.trim());
     if ((parts.length < 3) || (parts.length > 4)) {
       return null;
     }
-    function fn_v_3(v) {
-      return v.endsWith("%") ? parseFloat(v) : parseFloat(v);
-    }
-    pct = fn_v_3;
+    pct = (v) => (v.endsWith("%") ? parseFloat(v) : parseFloat(v));
     let h = parseFloat(parts[0]);
     s = pct(parts[1]);
     v = pct(parts[2]);
@@ -287,10 +269,7 @@ function parseColorComponents(color) {
       const av = parts[3];
       a = av.endsWith("%") ? (parseFloat(av) / 100) : parseFloat(av);
     }
-    function any_x(x) {
-      return isNaN(x);
-    }
-    if ([h, s, v, a].some(any_x)) {
+    if ([h, s, v, a].some((x) => isNaN(x))) {
       return null;
     }
     h = (((h % 360) + 360)) % 360;
@@ -424,10 +403,7 @@ function cornerRadiiFor(el) {
 function roundedPolyPath(pointsStr, rx, ry) {
   let nums, n, minLen, j, d, l1, l2, ax, ay, bx, by;
   nums = String((pointsStr || "")).trim().split(/[\s,]+/).map(Number);
-  function any_v_2(v) {
-    return isNaN(v);
-  }
-  if ((nums.length < 6) || nums.some(any_v_2)) {
+  if ((nums.length < 6) || nums.some((v) => isNaN(v))) {
     return null;
   }
   n = nums.length / 2;
@@ -571,7 +547,7 @@ function playAeroClickSound(frequency = 600, duration = 0.08) {
     }
   }
 }
-function on_domcontentloaded_80dm() {
+function on_domcontentloaded_u5om() {
   let dualBox;
   renderThumbnails();
   renderActiveSlide();
@@ -618,10 +594,7 @@ function on_domcontentloaded_80dm() {
         const t = e.target;
         const typing = t && ((t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)));
         if (!typing) {
-          function find_item(item) {
-            return item.id === activeElementId;
-          }
-          el = slides[activeSlideIndex].elements.find(find_item);
+          el = slides[activeSlideIndex].elements.find((item) => (item.id === activeElementId));
           if (el) {
             e.preventDefault();
             step = e.shiftKey ? 10 : 1;
@@ -687,7 +660,7 @@ function on_domcontentloaded_80dm() {
   }
   document.addEventListener("click", on_click);
 }
-document.addEventListener("DOMContentLoaded", on_domcontentloaded_80dm);
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_u5om);
 function initTooltips() {
   let tooltip, hoveredEl;
   tooltip = document.getElementById("aero-tooltip");
@@ -756,10 +729,7 @@ function hideContextMenu() {
   if (menu && menu.classList.contains("show")) {
     menu.classList.remove("show");
     menu.classList.add("hiding");
-    function later() {
-      return menu.classList.remove("hiding");
-    }
-    setTimeout(later, 120);
+    setTimeout(() => menu.classList.remove("hiding"), 120);
   }
 }
 function renderThumbnails() {
@@ -784,10 +754,7 @@ function renderThumbnails() {
     live = document.createElement("div");
     live.className = "thumbnail-live";
     live.style.background = slide.background;
-    function compare_a(a, b) {
-      return ((a.zIndex || 0)) - ((b.zIndex || 0));
-    }
-    sorted = [...slide.elements].sort(compare_a);
+    sorted = Array.from(slide.elements).sort((a, b) => (((a.zIndex || 0)) - ((b.zIndex || 0))));
     function each_el(el) {
       let mini, l, t, w, h, mStroke, label, plain;
       mini = document.createElement("div");
@@ -917,10 +884,7 @@ function renderActiveSlide() {
     canvas.appendChild(guideY);
   }
   document.getElementById("slide-title-input").value = currentSlide.title || `Slide ${(activeSlideIndex + 1)}`;
-  function compare_a_2(a, b) {
-    return ((a.zIndex || 0)) - ((b.zIndex || 0));
-  }
-  currentSlide.elements.sort(compare_a_2);
+  currentSlide.elements.sort((a, b) => (((a.zIndex || 0)) - ((b.zIndex || 0))));
   function each_el_2(el) {
     let div, isSelected, isEditing, svgContainer, chipR, eStroke, textSpan, R, wPx, hPx, defs;
     div = document.createElement("div");
@@ -1192,10 +1156,7 @@ function handleCornerResize(e) {
   if (!cornerResizing) {
     return;
   }
-  function find_item_2(item) {
-    return item.id === cornerResizing.id;
-  }
-  el = slides[activeSlideIndex].elements.find(find_item_2);
+  el = slides[activeSlideIndex].elements.find((item) => (item.id === cornerResizing.id));
   node = document.querySelector(`#slide-canvas .slide-element[data-el-id="${cornerResizing.id}"]`);
   if (((!el) || (!node)) || (!isRoundableShape(el))) {
     return;
@@ -1230,10 +1191,7 @@ function changeActiveShapeColor(colorHex) {
     return;
   }
   saveState();
-  function find_item_3(item) {
-    return item.id === activeElementId;
-  }
-  el = slides[activeSlideIndex].elements.find(find_item_3);
+  el = slides[activeSlideIndex].elements.find((item) => (item.id === activeElementId));
   if (el) {
     el.fillColor = colorHex;
     renderActiveSlide();
@@ -1264,18 +1222,12 @@ function changeLayer(action) {
     return;
   }
   elements = slides[activeSlideIndex].elements;
-  function find_item_4(item) {
-    return item.id === activeElementId;
-  }
-  el = elements.find(find_item_4);
+  el = elements.find((item) => (item.id === activeElementId));
   if (!el) {
     return;
   }
   if (action === "front") {
-    function map_i(i) {
-      return i.zIndex || 0;
-    }
-    maxZ = Math.max(...elements.map(map_i), 0);
+    maxZ = Math.max(...elements.map((i) => (i.zIndex || 0)), 0);
     el.zIndex = maxZ + 1;
   } else if (action === "forward") {
     el.zIndex = ((el.zIndex || 0)) + 1;
@@ -1292,10 +1244,7 @@ function deleteActiveElement() {
   if (!activeElementId) {
     return;
   }
-  function keep_i(i) {
-    return i.id !== activeElementId;
-  }
-  slides[activeSlideIndex].elements = slides[activeSlideIndex].elements.filter(keep_i);
+  slides[activeSlideIndex].elements = slides[activeSlideIndex].elements.filter((i) => (i.id !== activeElementId));
   activeElementId = null;
   editingElementId = null;
   renderThumbnails();
@@ -1535,13 +1484,7 @@ function sanitizeKaInk(raw) {
   if (!Array.isArray(raw)) {
     return {};
   }
-  function keep_s(s) {
-    return ((s && ((typeof s.d) === "string")) && (s.d.length < 200000)) && /^[MLQl0-9 .\-]+$/.test(s.d);
-  }
-  function map_s_3(s) {
-    return {t: String((s.t || "pen")).slice(0, 40), c: String((s.c || "red")).slice(0, 20), w: Math.max(0.5, Math.min(60, (parseFloat(s.w) || 4))), d: s.d};
-  }
-  ink = raw.filter(keep_s).slice(0, 2000).map(map_s_3);
+  ink = raw.filter((s) => (((s && ((typeof s.d) === "string")) && (s.d.length < 200000)) && /^[MLQl0-9 .\-]+$/.test(s.d))).slice(0, 2000).map((s) => ({t: String((s.t || "pen")).slice(0, 40), c: String((s.c || "red")).slice(0, 20), w: Math.max(0.5, Math.min(60, (parseFloat(s.w) || 4))), d: s.d}));
   return ink.length ? {ink: ink} : {};
 }
 function exportKaFile() {
@@ -1557,10 +1500,7 @@ function exportKaFile() {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  function later_2() {
-    return URL.revokeObjectURL(a.href);
-  }
-  setTimeout(later_2, 2000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 function importKaFile(e) {
   let input, f, reader;
@@ -1603,10 +1543,10 @@ function importKaFile(e) {
   reader.onload = onload_2;
   reader.readAsText(f);
 }
-function make_80dm() {
+function make_u5om() {
   return JSON.stringify({app: "amber", kind: "slides", version: 1, savedAt: new Date().toISOString(), activeSlideIndex: activeSlideIndex, slides: slides}, null, 2);
 }
-function load_80dm(text) {
+function load_u5om(text) {
   let data, deck, clean, wantIdx;
   data = JSON.parse(text);
   deck = Array.isArray(data) ? data : data.slides;
@@ -1625,7 +1565,7 @@ function load_80dm(text) {
   renderThumbnails();
   renderActiveSlide();
 }
-window.radiiFileFormat = {ext: ".ka", mime: "application/json", make: make_80dm, load: load_80dm};
+window.radiiFileFormat = {ext: ".ka", mime: "application/json", make: make_u5om, load: load_u5om};
 function addTextBox() {
   let newId;
   saveState();
@@ -1643,10 +1583,7 @@ function changeActiveFontSize(size) {
     return;
   }
   saveState();
-  function find_item_5(item) {
-    return item.id === activeElementId;
-  }
-  el = slides[activeSlideIndex].elements.find(find_item_5);
+  el = slides[activeSlideIndex].elements.find((item) => (item.id === activeElementId));
   if (el) {
     el.fontSize = size;
     renderActiveSlide();
@@ -1658,10 +1595,7 @@ function changeActiveTextColor(color) {
     return;
   }
   saveState();
-  function find_item_6(item) {
-    return item.id === activeElementId;
-  }
-  el = slides[activeSlideIndex].elements.find(find_item_6);
+  el = slides[activeSlideIndex].elements.find((item) => (item.id === activeElementId));
   if (el) {
     el.color = color;
     renderActiveSlide();
@@ -1720,10 +1654,7 @@ function rgbaCurrentElement() {
   if (!activeElementId) {
     return null;
   }
-  function find_item_7(item) {
-    return item.id === activeElementId;
-  }
-  return slides[activeSlideIndex].elements.find(find_item_7) || null;
+  return slides[activeSlideIndex].elements.find((item) => (item.id === activeElementId)) || null;
 }
 function rgbaShapeElement() {
   let el;
@@ -2366,19 +2297,10 @@ function prevSlide() {
   }
 }
 window.Amber = window.Amber || {};
-function get_slides_80dm() {
-  return slides;
-}
-window.Amber.getSlides = get_slides_80dm;
-function get_active_slide_index_80dm() {
-  return activeSlideIndex;
-}
-window.Amber.getActiveSlideIndex = get_active_slide_index_80dm;
-function apply_background_80dm(bg) {
-  return changeBackground(bg);
-}
-window.Amber.applyBackground = apply_background_80dm;
-function insert_slide_80dm(slide) {
+window.Amber.getSlides = () => slides;
+window.Amber.getActiveSlideIndex = () => activeSlideIndex;
+window.Amber.applyBackground = (bg) => changeBackground(bg);
+function insert_slide_u5om(slide) {
   let copy;
   saveState();
   copy = JSON.parse(JSON.stringify(slide));
@@ -2394,19 +2316,19 @@ function insert_slide_80dm(slide) {
   renderThumbnails();
   renderActiveSlide();
 }
-window.Amber.insertSlide = insert_slide_80dm;
-function add_shape_type_80dm(shapeType, def_) {
+window.Amber.insertSlide = insert_slide_u5om;
+function add_shape_type_u5om(shapeType, def_) {
   if ((typeof addShape) === "function") {
     addShape(shapeType);
   }
 }
-window.Amber.addShapeType = add_shape_type_80dm;
-function refresh_80dm() {
+window.Amber.addShapeType = add_shape_type_u5om;
+function refresh_u5om() {
   renderThumbnails();
   renderActiveSlide();
 }
-window.Amber.refresh = refresh_80dm;
-function go_to_slide_80dm(i) {
+window.Amber.refresh = refresh_u5om;
+function go_to_slide_u5om(i) {
   if ((i < 0) || (i >= slides.length)) {
     return;
   }
@@ -2416,9 +2338,6 @@ function go_to_slide_80dm(i) {
   renderThumbnails();
   renderActiveSlide();
 }
-window.Amber.goToSlide = go_to_slide_80dm;
-function save_now_80dm() {
-  return amberSaveNow();
-}
-window.Amber.saveNow = save_now_80dm;
+window.Amber.goToSlide = go_to_slide_u5om;
+window.Amber.saveNow = () => amberSaveNow();
 amberRestoreDeck();

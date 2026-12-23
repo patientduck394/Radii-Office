@@ -51,10 +51,7 @@
         out.push({line: (i + 1), bad: ("Unknown event " + ev), raw: t});
         return;
       }
-      function map_a(a) {
-        return a.trim();
-      }
-      acts = m[3].split(",").map(map_a).filter(Boolean);
+      acts = m[3].split(",").map((a) => a.trim()).filter(Boolean);
       out.push({line: (i + 1), raw: t, event: (em ? "every" : ev), every: (em ? (Number(em[1]) * (((em[2] === "m") ? 60 : 1))) : 0), src: m[2], acts: acts, id: ("r" + i)});
     }
     String(text).split("\n").forEach(each_line);
@@ -65,10 +62,7 @@
   }
   function podColor(r) {
     let a, n;
-    function find_x(x) {
-      return /^pod:/i.test(x);
-    }
-    a = ((r.acts || [])).find(find_x);
+    a = ((r.acts || [])).find((x) => /^pod:/i.test(x));
     n = a && a.slice(4).trim().toLowerCase();
     return (COLORS[n] || (((a && /^#[0-9a-f]{6}$/i.test(a.slice(4))) ? a.slice(4) : ""))) || COLORS.cyan;
   }
@@ -93,10 +87,7 @@
       pods.appendChild(d);
     }
     rules.forEach(each_r);
-    function keep_r(r) {
-      return !r.bad;
-    }
-    $("tg-count").textContent = rules.filter(keep_r).length + " rules";
+    $("tg-count").textContent = rules.filter((r) => (!r.bad)).length + " rules";
   }
   function flash(r) {
     let d;
@@ -158,10 +149,7 @@
     if (lower.indexOf("pod:") === 0) {
       return;
     }
-    function find_x_2(x) {
-      return norm(x) === norm(((lower.indexOf("open:") === 0) ? arg : a));
-    }
-    appName = APPS.find(find_x_2);
+    appName = APPS.find((x) => (norm(x) === norm(((lower.indexOf("open:") === 0) ? arg : a))));
     if (appName) {
       log((((("Opening " + appName) + " (from ") + label) + ")"));
       if (opened.has(appName) && (lower.indexOf("open:") !== 0)) {
@@ -236,10 +224,7 @@
       return;
     }
     k = e.key.replace(/@.*$/, "");
-    function find_p(p) {
-      return p[0].test(k);
-    }
-    hit = KEYAPP.find(find_p);
+    hit = KEYAPP.find((p) => p[0].test(k));
     if ((!hit) || /collab_backup|_ts$|_path$/.test(k)) {
       return;
     }
@@ -255,62 +240,38 @@
     function fn_res(res, rej) {
       let r;
       r = indexedDB.open("radii-disk", 1);
-      function onupgradeneeded_2() {
-        return r.result.createObjectStore("h");
-      }
-      r.onupgradeneeded = onupgradeneeded_2;
-      function onsuccess_2() {
-        return res(r.result);
-      }
-      r.onsuccess = onsuccess_2;
-      function onerror_2() {
-        return rej(r.error);
-      }
-      r.onerror = onerror_2;
+      r.onupgradeneeded = () => r.result.createObjectStore("h");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
     }
     return new Promise(fn_res);
   }
   function idbGet(k) {
     function then_d(d) {
-      function fn_res_2(res) {
+      function fn_res_3(res) {
         let q;
         q = d.transaction("h").objectStore("h").get(k);
-        function onsuccess_3() {
-          return res((q.result || null));
-        }
-        q.onsuccess = onsuccess_3;
-        function onerror_3() {
-          return res(null);
-        }
-        q.onerror = onerror_3;
-      }
-      return new Promise(fn_res_2);
-    }
-    function on_error() {
-      return null;
-    }
-    return idb().then(then_d).catch(on_error);
-  }
-  function idbSet(k, v) {
-    function then_d_2(d) {
-      function fn_res_3(res) {
-        let t;
-        t = d.transaction("h", "readwrite");
-        t.objectStore("h").put(v, k);
-        function oncomplete_2() {
-          return res();
-        }
-        t.oncomplete = oncomplete_2;
-        function onerror_4() {
-          return res();
-        }
-        t.onerror = onerror_4;
+        q.onsuccess = () => res((q.result || null));
+        q.onerror = () => res(null);
       }
       return new Promise(fn_res_3);
     }
-    function on_error_2() {
+    return idb().then(then_d).catch(() => null);
+  }
+  function idbSet(k, v) {
+    function then_d_2(d) {
+      function fn_res_5(res) {
+        let t;
+        t = d.transaction("h", "readwrite");
+        t.objectStore("h").put(v, k);
+        t.oncomplete = () => res();
+        t.onerror = () => res();
+      }
+      return new Promise(fn_res_5);
     }
-    return idb().then(then_d_2).catch(on_error_2);
+    function on_error() {
+    }
+    return idb().then(then_d_2).catch(on_error);
   }
   function inv(c, a) {
     return TI.invoke(c, (a || {}));
@@ -318,10 +279,7 @@
   async function listFolder() {
     let out;
     if (TI) {
-      function keep_f(f) {
-        return /\.radii$/i.test(f.name);
-      }
-      return ((await inv("radii_list", {path: folder}))).filter(keep_f);
+      return ((await inv("radii_list", {path: folder}))).filter((f) => /\.radii$/i.test(f.name));
     }
     out = [];
     for await (const [name, h] of folder.entries()) if (h.kind === 'file' && /\.radii$/i.test(name)) out.push({ name: name, mtime: (await h.getFile()).lastModified, h: h });
@@ -384,10 +342,7 @@
           continue;
         }
       }
-      function find_x_3(x) {
-        return norm(x) === norm(app);
-      }
-      app = APPS.find(find_x_3) || app;
+      app = APPS.find((x) => (norm(x) === norm(app))) || app;
       emit("sync", app, {file: f.name, text: text});
     }
   }
@@ -485,10 +440,7 @@
           return;
         }
         flash(r);
-        function each_a_2(a) {
-          return act(r, a, {event: (("every " + r.every) + "s"), app: r.src});
-        }
-        r.acts.forEach(each_a_2);
+        r.acts.forEach((a) => act(r, a, {event: (("every " + r.every) + "s"), app: r.src}));
       }
       timers.push(setInterval(every_2, (Math.max(1, r.every) * 1000)));
     }
@@ -498,10 +450,7 @@
     function each_r_4(r) {
       if ((!r.bad) && (r.event === "start")) {
         flash(r);
-        function each_a_3(a) {
-          return act(r, a, {event: "start", app: r.src});
-        }
-        r.acts.forEach(each_a_3);
+        r.acts.forEach((a) => act(r, a, {event: "start", app: r.src}));
       }
     }
     rules.forEach(each_r_4);

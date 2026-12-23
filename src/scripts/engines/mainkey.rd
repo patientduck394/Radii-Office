@@ -1,24 +1,19 @@
-# radix: js
 # engines/mainkey.js — the build-time database engine! Plain JavaScript, Node runs it as-is!
 # Substring filter, sort, numeric aggregation, search index and histograms!
 # Deterministic lowercase text: id, then title, status, value!
 export def rowText(rec):
-    def map_v(v):
-        return String(v)
-    return [rec.id ?? "", rec.title ?? "", rec.status ?? "", rec.value ?? ""].map(map_v).join(" ").toLowerCase()
+    return [rec.id ?? "", rec.title ?? "", rec.status ?? "", rec.value ?? ""].map(lambda v: String(v)).join(" ").toLowerCase()
 export def filterRecords(records, query):
     q = String(query).trim().toLowerCase()
     if not q:
-        return [*records]
-    def keep_r(r):
-        return rowText(r).includes(q)
-    return records.filter(keep_r)
+        return list(records)
+    return records.filter(lambda r: rowText(r).includes(q))
 export def sortRecords(records, field):
     def compare_a(a, b):
         x = String(a[field] ?? "")
         y = String(b[field] ?? "")
         return -1 if x < y else (1 if x > y else 0)
-    return [*records].sort(compare_a)
+    return list(records).sort(compare_a)
 export def aggregateNumeric(records, field):
     vals = []
     for r in records:
@@ -28,17 +23,11 @@ export def aggregateNumeric(records, field):
             vals.push(v)
     if vals.length == 0:
         return {"count": 0, "sum": 0, "avg": 0, "min": 0, "max": 0}
-    def reduce_a(a, b):
-        return a + b
-    sum = vals.reduce(reduce_a, 0)
+    sum = vals.reduce(lambda a, b: a + b, 0)
     return {"count": vals.length, "sum": sum, "avg": sum / vals.length, "min": Math.min(*vals), "max": Math.max(*vals)}
 export def buildIndex(records, fields):
-    def map_f(f):
-        return f.id
-    fieldIds = fields.map(map_f)
-    def map_r(r, i):
-        return {"id": r.id ?? i + 1, "text": rowText(r)}
-    searchIndex = records.map(map_r)
+    fieldIds = fields.map(lambda f: f.id)
+    searchIndex = records.map(lambda r, i: {"id": r.id ?? i + 1, "text": rowText(r)})
     histograms = {}
     for f in fields:
         counts = {}

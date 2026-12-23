@@ -2,23 +2,20 @@
 let kdDoc, APPLETS, KATEX, katexLoading, SKILLS;
 kdDoc = window.kdDoc;
 function kdEsc(s) {
-  function replace_c(c) {
-    return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-  }
-  return String(((s == null) ? "" : s)).replace(/[&<>"]/g, replace_c);
+  return String(((s == null) ? "" : s)).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
 }
 function classKey(c) {
   return String((c || "")).trim().split(/\s+/).filter(Boolean).sort().join(" ");
 }
 APPLETS = new Map();
-function each_d_iyg3(d) {
+function each_d_ilhb(d) {
   let kind;
   kind = Portable.kdKindFor(d);
   if ((((d.cls && kind) && (kind !== "em")) && (kind !== "duplex")) && (!APPLETS.has(classKey(d.cls)))) {
     APPLETS.set(classKey(d.cls), kind);
   }
 }
-Portable.KD_ALL.forEach(each_d_iyg3);
+Portable.KD_ALL.forEach(each_d_ilhb);
 KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/";
 katexLoading = null;
 function ensureMath(root) {
@@ -50,10 +47,7 @@ function ensureMath(root) {
       resolve(true);
     }
     s.onload = onload_2;
-    function onerror_2() {
-      return resolve(false);
-    }
-    s.onerror = onerror_2;
+    s.onerror = () => resolve(false);
     document.head.appendChild(s);
   }
   katexLoading = new Promise(fn_resolve);
@@ -115,10 +109,7 @@ function upgrade(root) {
     }
     if (kind === "wave") {
       if (!el.querySelector(".kinetic-wave-char")) {
-        function map_ch(ch, i) {
-          return ((("<span class=\"kinetic-wave-char\" style=\"animation-delay:" + (i * 90)) + "ms\">") + kdEsc(ch)) + "</span>";
-        }
-        el.innerHTML = label.split("").map(map_ch).join("");
+        el.innerHTML = label.split("").map((ch, i) => (((("<span class=\"kinetic-wave-char\" style=\"animation-delay:" + (i * 90)) + "ms\">") + kdEsc(ch)) + "</span>")).join("");
       }
       return;
     }
@@ -181,19 +172,10 @@ function render(text) {
 function toText(html) {
   return kdDoc.htmlToText(((html && (html.nodeType === 1)) ? html.innerHTML : String((html || ""))));
 }
-function params_iyg3() {
-  return {label: "Open me tomorrow", open: String((Date.now() + 864e5)), message: "Hello from yesterday!"};
-}
-function params_iyg3_2() {
-  return {id: ("j" + Date.now().toString(36)), label: "Jump here"};
-}
-SKILLS = [{name: "dice", label: "🎲 Dice", params: {dice: "1d6"}}, {name: "timer", label: "⏱️ Focus timer", params: {label: "Focus", minutes: "25"}}, {name: "flashcard", label: "🃏 Flashcard", params: {front: "Question?", back: "Answer!"}}, {name: "capsule", label: "💊 Time capsule", params: params_iyg3}, {name: "unichip", label: "🔷 Uni-Chip", params: {text: "Uni-Chip", color: "blue"}}, {name: "customchip", label: "🎨 Custom Chip", params: {text: "Custom", style: "1", color: "#0ea5e9"}}, {name: "sprite", label: "👾 Pixel sprite", params: {size: "md", pixels: ".....444..444.......4444444444......4444444444.....44444444444444....444444444444.....4444444444......44444444.........444444...........4444.............44.........................................................................."}}, {name: "program", label: "🕹️ Program", params: {title: "Hello"}, body: "print(\"Hello from BitLang!\")"}, {name: "beepbox", label: "🎵 BeepBox song", params: {label: "BeepBox Song", link: ""}}, {name: "jumper", label: "🦘 Jumper", params: params_iyg3_2}];
+SKILLS = [{name: "dice", label: "🎲 Dice", params: {dice: "1d6"}}, {name: "timer", label: "⏱️ Focus timer", params: {label: "Focus", minutes: "25"}}, {name: "flashcard", label: "🃏 Flashcard", params: {front: "Question?", back: "Answer!"}}, {name: "capsule", label: "💊 Time capsule", params: () => ({label: "Open me tomorrow", open: String((Date.now() + 864e5)), message: "Hello from yesterday!"})}, {name: "unichip", label: "🔷 Uni-Chip", params: {text: "Uni-Chip", color: "blue"}}, {name: "customchip", label: "🎨 Custom Chip", params: {text: "Custom", style: "1", color: "#0ea5e9"}}, {name: "sprite", label: "👾 Pixel sprite", params: {size: "md", pixels: ".....444..444.......4444444444......4444444444.....44444444444444....444444444444.....4444444444......44444444.........444444...........4444.............44.........................................................................."}}, {name: "program", label: "🕹️ Program", params: {title: "Hello"}, body: "print(\"Hello from BitLang!\")"}, {name: "beepbox", label: "🎵 BeepBox song", params: {label: "BeepBox Song", link: ""}}, {name: "jumper", label: "🦘 Jumper", params: () => ({id: ("j" + Date.now().toString(36)), label: "Jump here"})}];
 function skillHtml(name, params, body) {
   let def_, p;
-  function find_s(s) {
-    return s.name === name;
-  }
-  def_ = SKILLS.find(find_s) || {};
+  def_ = SKILLS.find((s) => (s.name === name)) || {};
   p = Object.assign({}, (((typeof def_.params) === "function") ? def_.params() : def_.params), (params || {}));
   return kdDoc.skillHtml(name, p, ((body !== undefined) ? body : (def_.body || "")));
 }
@@ -356,9 +338,6 @@ function editor(el, opts) {
     }
   }
   sweep = setInterval(every_2, 30000);
-  function get_text() {
-    return toText(el);
-  }
   function set_text(t) {
     el.innerHTML = draw(t);
     upgrade(el);
@@ -389,9 +368,6 @@ function editor(el, opts) {
     changed();
     return r;
   }
-  function exit_formatting() {
-    return kdDoc.exitFormatting(el);
-  }
   function annotate_2(onStop) {
     if (window.AnnotateInk) {
       function on_stop() {
@@ -417,16 +393,13 @@ function editor(el, opts) {
     window.RadiiTable.insertIntoEditor(el);
   }
   function destroy_2() {
-    function each_t(t) {
-      return el.removeEventListener(t, {keydown: onKeydown, keyup: onKeyup, mousedown: onMousedown, click: onClick, paste: onPaste, input: changed}[t]);
-    }
-    ["keydown", "keyup", "mousedown", "click", "paste", "input"].forEach(each_t);
+    ["keydown", "keyup", "mousedown", "click", "paste", "input"].forEach((t) => el.removeEventListener(t, {keydown: onKeydown, keyup: onKeyup, mousedown: onMousedown, click: onClick, paste: onPaste, input: changed}[t]));
     document.removeEventListener("selectionchange", onSel);
     clearInterval(sweep);
     clearTimeout(timer);
     delete el.__kdEditor;
   }
-  api = el.__kdEditor = {el: el, getText: get_text, setText: set_text, format: format, insertSkill: insert_skill, insertHtml: insert_html, unformat: unformat_2, reformat: reformat_2, exitFormatting: exit_formatting, annotate: annotate_2, insertTable: insert_table, destroy: destroy_2};
+  api = el.__kdEditor = {el: el, getText: () => toText(el), setText: set_text, format: format, insertSkill: insert_skill, insertHtml: insert_html, unformat: unformat_2, reformat: reformat_2, exitFormatting: () => kdDoc.exitFormatting(el), annotate: annotate_2, insertTable: insert_table, destroy: destroy_2};
   return api;
 }
 class Keydown {
@@ -448,71 +421,23 @@ class Keydown {
     this.applets.set(name, renderCallback);
   }
   initApplets() {
-    function register_applet_fn_args(args) {
-      return (("<div class=\"aero-glass-block\">" + String((args.join(" ") || "Glass Header"))) + "</div>");
-    }
-    this.registerApplet("glass", register_applet_fn_args);
-    function register_applet_fn_args_2(args) {
-      return (("<span class=\"aqua-bubble-text\">" + String((args.join(" ") || "Liquid Stream"))) + "</span>");
-    }
-    this.registerApplet("bubble", register_applet_fn_args_2);
-    function register_applet_fn_args_3(args) {
-      return (("<div class=\"tactile-alert-plate\"><div class=\"alert-icon-orb\">!</div> ⚠️ " + String((args.join(" ") || "CRITICAL WARNING SYSTEM INITIALIZED"))) + "</div>");
-    }
-    this.registerApplet("alert", register_applet_fn_args_3);
-    function register_applet_fn_args_4(args) {
-      return (("<div class=\"media-track-wrap\"><span class=\"media-track-text\">NOW PLAYING: " + String((args.join(" ") || "Track_Audio_Stream.wav"))) + "</span><div class=\"media-control-orb\"></div></div>");
-    }
-    this.registerApplet("media", register_applet_fn_args_4);
-    function register_applet_fn_args_5(args) {
-      return (("<div class=\"aqua-aero-box\"><div class=\"aqua-box-content\">" + String((args.join(" ") || "Start typing your aqua summary notes here..."))) + "</div></div>");
-    }
-    this.registerApplet("aqua", register_applet_fn_args_5);
-    function register_applet_fn_args_6(args) {
-      return (("<div class=\"writedown-code-block\"><div class=\"code-block-header\"><span>CODE SPEC</span></div><pre class=\"code-block-content\">" + String((args.join(" ") || "// Write text lines here..."))) + "</pre></div>");
-    }
-    this.registerApplet("code", register_applet_fn_args_6);
-    function register_applet_fn_args_7(args) {
-      return (("<div class=\"aqua-aero-box aqua-emerald-box\"><div class=\"aqua-box-content\">" + String((args.join(" ") || "🌿 Start writing your eco-project logs here..."))) + "</div></div>");
-    }
-    this.registerApplet("emerald", register_applet_fn_args_7);
-    function register_applet_fn_args_8(args) {
-      return (("<div class=\"aqua-aero-box aqua-amber-box\"><div class=\"aqua-box-content\">" + String((args.join(" ") || "☀️ Start writing your highlight notes here..."))) + "</div></div>");
-    }
-    this.registerApplet("amber", register_applet_fn_args_8);
-    function register_applet_fn_args_9(args) {
-      return (("<div class=\"aqua-aero-box aqua-crimson-box\"><div class=\"aqua-box-content\">" + String((args.join(" ") || "🚨 Start writing urgent system tasks here..."))) + "</div></div>");
-    }
-    this.registerApplet("crimson", register_applet_fn_args_9);
-    function register_applet_fn_args_10(args) {
-      return (("<div class=\"aqua-aero-box aqua-amethyst-box\"><div class=\"aqua-box-content\">" + String((args.join(" ") || "🔮 Start writing creative drafts here..."))) + "</div></div>");
-    }
-    this.registerApplet("amethyst", register_applet_fn_args_10);
-    function register_applet_fn_args_11(args) {
-      return (("<div class=\"aero-glass-panel panel-sky\"><div class=\"glass-panel-header\"><span>🔹 SKY COMPONENT</span></div><p class=\"glass-panel-content\">" + String((args.join(" ") || "Start writing sky log notes here..."))) + "</p></div>");
-    }
-    this.registerApplet("gsky", register_applet_fn_args_11);
-    function register_applet_fn_args_12(args) {
-      return (("<div class=\"aero-glass-panel panel-emerald\"><div class=\"glass-panel-header\"><span>🌿 ECO COMPONENT</span></div><p class=\"glass-panel-content\">" + String((args.join(" ") || "Start writing organic project logs here..."))) + "</p></div>");
-    }
-    this.registerApplet("gemerald", register_applet_fn_args_12);
-    function register_applet_fn() {
-      return "<div class=\"aero-liquid-divider\"></div>";
-    }
-    this.registerApplet("divider", register_applet_fn);
-    function register_applet_fn_args_13(args) {
-      return (("<div class=\"writedown-console-block\"><div class=\"console-block-header\"><span>⚠️ SYSTEM DEBUG CONSOLE</span></div><pre class=\"console-block-content\">" + String((args.join(" ") || "error: Undefined reference tracking index bounds fault."))) + "</pre></div>");
-    }
-    this.registerApplet("console", register_applet_fn_args_13);
-    function register_applet_fn_args_14(args) {
-      return (("<div class=\"aero-glass-panel panel-amber\"><div class=\"glass-panel-header\"><span>☀️ AMBER MATRIX</span></div><p class=\"glass-panel-content\">" + String((args.join(" ") || "Start writing highlights or bullet specs here..."))) + "</p></div>");
-    }
-    this.registerApplet("gamber", register_applet_fn_args_14);
-    function register_applet_fn_args_15(args) {
-      return (("<div class=\"aero-glass-panel panel-crimson\"><div class=\"glass-panel-header\"><span>🚨 ALERT MANIFEST</span></div><p class=\"glass-panel-content\">" + String((args.join(" ") || "Start writing urgent warning items here..."))) + "</p></div>");
-    }
-    this.registerApplet("gcrimson", register_applet_fn_args_15);
-    function register_applet_fn_args_16(args, content) {
+    this.registerApplet("glass", (args) => ((("<div class=\"aero-glass-block\">" + String((args.join(" ") || "Glass Header"))) + "</div>")));
+    this.registerApplet("bubble", (args) => ((("<span class=\"aqua-bubble-text\">" + String((args.join(" ") || "Liquid Stream"))) + "</span>")));
+    this.registerApplet("alert", (args) => ((("<div class=\"tactile-alert-plate\"><div class=\"alert-icon-orb\">!</div> ⚠️ " + String((args.join(" ") || "CRITICAL WARNING SYSTEM INITIALIZED"))) + "</div>")));
+    this.registerApplet("media", (args) => ((("<div class=\"media-track-wrap\"><span class=\"media-track-text\">NOW PLAYING: " + String((args.join(" ") || "Track_Audio_Stream.wav"))) + "</span><div class=\"media-control-orb\"></div></div>")));
+    this.registerApplet("aqua", (args) => ((("<div class=\"aqua-aero-box\"><div class=\"aqua-box-content\">" + String((args.join(" ") || "Start typing your aqua summary notes here..."))) + "</div></div>")));
+    this.registerApplet("code", (args) => ((("<div class=\"writedown-code-block\"><div class=\"code-block-header\"><span>CODE SPEC</span></div><pre class=\"code-block-content\">" + String((args.join(" ") || "// Write text lines here..."))) + "</pre></div>")));
+    this.registerApplet("emerald", (args) => ((("<div class=\"aqua-aero-box aqua-emerald-box\"><div class=\"aqua-box-content\">" + String((args.join(" ") || "🌿 Start writing your eco-project logs here..."))) + "</div></div>")));
+    this.registerApplet("amber", (args) => ((("<div class=\"aqua-aero-box aqua-amber-box\"><div class=\"aqua-box-content\">" + String((args.join(" ") || "☀️ Start writing your highlight notes here..."))) + "</div></div>")));
+    this.registerApplet("crimson", (args) => ((("<div class=\"aqua-aero-box aqua-crimson-box\"><div class=\"aqua-box-content\">" + String((args.join(" ") || "🚨 Start writing urgent system tasks here..."))) + "</div></div>")));
+    this.registerApplet("amethyst", (args) => ((("<div class=\"aqua-aero-box aqua-amethyst-box\"><div class=\"aqua-box-content\">" + String((args.join(" ") || "🔮 Start writing creative drafts here..."))) + "</div></div>")));
+    this.registerApplet("gsky", (args) => ((("<div class=\"aero-glass-panel panel-sky\"><div class=\"glass-panel-header\"><span>🔹 SKY COMPONENT</span></div><p class=\"glass-panel-content\">" + String((args.join(" ") || "Start writing sky log notes here..."))) + "</p></div>")));
+    this.registerApplet("gemerald", (args) => ((("<div class=\"aero-glass-panel panel-emerald\"><div class=\"glass-panel-header\"><span>🌿 ECO COMPONENT</span></div><p class=\"glass-panel-content\">" + String((args.join(" ") || "Start writing organic project logs here..."))) + "</p></div>")));
+    this.registerApplet("divider", () => "<div class=\"aero-liquid-divider\"></div>");
+    this.registerApplet("console", (args) => ((("<div class=\"writedown-console-block\"><div class=\"console-block-header\"><span>⚠️ SYSTEM DEBUG CONSOLE</span></div><pre class=\"console-block-content\">" + String((args.join(" ") || "error: Undefined reference tracking index bounds fault."))) + "</pre></div>")));
+    this.registerApplet("gamber", (args) => ((("<div class=\"aero-glass-panel panel-amber\"><div class=\"glass-panel-header\"><span>☀️ AMBER MATRIX</span></div><p class=\"glass-panel-content\">" + String((args.join(" ") || "Start writing highlights or bullet specs here..."))) + "</p></div>")));
+    this.registerApplet("gcrimson", (args) => ((("<div class=\"aero-glass-panel panel-crimson\"><div class=\"glass-panel-header\"><span>🚨 ALERT MANIFEST</span></div><p class=\"glass-panel-content\">" + String((args.join(" ") || "Start writing urgent warning items here..."))) + "</p></div>")));
+    function register_applet_fn_args(args, content) {
       let title, body, closed, idx, lastComma, bodyHTML;
       title = "TITLE";
       body = "TEXT";
@@ -534,27 +459,12 @@ class Keydown {
       bodyHTML = body.startsWith("<") ? body : `<p>${body}</p>`;
       return (((((("<div class=\"aero-foldout-panel" + String((closed ? " panel-collapsed" : ""))) + "\"><div class=\"foldout-panel-header\"><div class=\"foldout-arrow-orb\">▲</div><div class=\"foldout-panel-title-input\">") + String(title)) + "</div></div><div class=\"foldout-panel-content\">") + String(bodyHTML)) + "</div></div>");
     }
-    this.registerApplet("foldout", register_applet_fn_args_16);
-    function register_applet_fn_args_17(args) {
-      return (("<div class=\"writedown-diff-block\"><div class=\"diff-row-content\">" + String((args.join(" ") || "<p class=\"diff-add\">+ function initializeWorkspace() {</p><p class=\"diff-del\">- function setupOldEngine() {</p>"))) + "</div></div>");
-    }
-    this.registerApplet("diff", register_applet_fn_args_17);
-    function register_applet_fn_2() {
-      return "<div class=\"writedown-horizon-block\"><div class=\"horizon-pitch-line\"></div></div>";
-    }
-    this.registerApplet("horizon", register_applet_fn_2);
-    function register_applet_fn_args_18(args) {
-      return (("<div class=\"writedown-waypoint-block\"><div class=\"waypoint-block-header\"><span>🛰️ FLIGHT WAYPOINT MONITOR</span></div><div class=\"waypoint-block-content\">" + String((args.join(" ") || "NAV: WP_01 // COORD: 34.1803° N, 118.3090° W // ALT: ~2,400 FT"))) + "</div></div>");
-    }
-    this.registerApplet("waypoint", register_applet_fn_args_18);
-    function register_applet_fn_args_19(args) {
-      return (("<div class=\"writedown-journal-entry\"><div class=\"journal-entry-content\"><p>" + String((args.join(" ") || "Write today's logs inside the ring binder entry..."))) + "</p></div></div>");
-    }
-    this.registerApplet("entry", register_applet_fn_args_19);
-    function register_applet_fn_3() {
-      return "<div class=\"writedown-code-block\"><div class=\"code-block-header\"><span>SKETCHPAD</span></div><pre class=\"code-block-content\">🎨 Interactive sketchpad lives in Writeout — type ::draw there!</pre></div>";
-    }
-    this.registerApplet("draw", register_applet_fn_3);
+    this.registerApplet("foldout", register_applet_fn_args);
+    this.registerApplet("diff", (args) => ((("<div class=\"writedown-diff-block\"><div class=\"diff-row-content\">" + String((args.join(" ") || "<p class=\"diff-add\">+ function initializeWorkspace() {</p><p class=\"diff-del\">- function setupOldEngine() {</p>"))) + "</div></div>")));
+    this.registerApplet("horizon", () => "<div class=\"writedown-horizon-block\"><div class=\"horizon-pitch-line\"></div></div>");
+    this.registerApplet("waypoint", (args) => ((("<div class=\"writedown-waypoint-block\"><div class=\"waypoint-block-header\"><span>🛰️ FLIGHT WAYPOINT MONITOR</span></div><div class=\"waypoint-block-content\">" + String((args.join(" ") || "NAV: WP_01 // COORD: 34.1803° N, 118.3090° W // ALT: ~2,400 FT"))) + "</div></div>")));
+    this.registerApplet("entry", (args) => ((("<div class=\"writedown-journal-entry\"><div class=\"journal-entry-content\"><p>" + String((args.join(" ") || "Write today's logs inside the ring binder entry..."))) + "</p></div></div>")));
+    this.registerApplet("draw", () => "<div class=\"writedown-code-block\"><div class=\"code-block-header\"><span>SKETCHPAD</span></div><pre class=\"code-block-content\">🎨 Interactive sketchpad lives in Writeout — type ::draw there!</pre></div>");
   }
   hasValidPair(text, open, close) {
     let a;
@@ -585,10 +495,7 @@ class Keydown {
       }
       content = (((br !== undefined) ? br : (bc || ""))).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
       try {
-        function map_s(s) {
-          return s.trim();
-        }
-        return hold(this.applets.get(name)((content ? content.split(",").map(map_s) : []), content));
+        return hold(this.applets.get(name)((content ? content.split(",").map((s) => s.trim()) : []), content));
       } catch (__e8) {
         {
           const e = __e8;
@@ -603,27 +510,18 @@ class Keydown {
         return;
       }
       re = RegExp(((def_.open.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&") + "([\\s\\S]+?)") + def_.close.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&")), "g");
-      function replace_m_2(m, inner) {
-        return hold((def_.className ? (((("<span class=\"" + kdEsc(def_.className)) + "\">") + kdDoc.inlineHtml(inner)) + "</span>") : (((((("<" + ((def_.tagName || "span"))) + ">") + kdDoc.inlineHtml(inner)) + "</") + ((def_.tagName || "span"))) + ">")));
-      }
-      src = src.replace(re, replace_m_2);
+      src = src.replace(re, (m, inner) => hold((def_.className ? (((("<span class=\"" + kdEsc(def_.className)) + "\">") + kdDoc.inlineHtml(inner)) + "</span>") : (((((("<" + ((def_.tagName || "span"))) + ">") + kdDoc.inlineHtml(inner)) + "</") + ((def_.tagName || "span"))) + ">"))));
     };
     this.definitions.forEach(each_def);
     html = inPlace ? draw(src) : render(src);
     for (let k = 0; (k < 4) && /\d+/.test(html); k += 1) {
-      function replace_m_3(m, i) {
-        return store[(+i)];
-      }
-      html = html.replace(/(\d+)/g, replace_m_3);
+      html = html.replace(/(\d+)/g, (m, i) => store[(+i)]);
     }
     return html;
   }
   init() {
     injectStyles();
-    const each_el_3 = (el) => {
-      return this.bindElement(el);
-    };
-    document.querySelectorAll(this.selector).forEach(each_el_3);
+    document.querySelectorAll(this.selector).forEach((el) => this.bindElement(el));
     this.initFoldoutToggle();
   }
   initFoldoutToggle() {
@@ -667,16 +565,7 @@ class Keydown {
     upgrade(el);
   }
 }
-function map_s_iyg3(s) {
-  return {name: s.name, label: s.label};
-}
-function guide_iyg3() {
-  return Portable.kdBuildGuideHTML() + newSyntaxGuide();
-}
-function style_categories_iyg3() {
-  return kdDoc.styleCategories();
-}
-Object.assign(Keydown, {version: window.__KeydownJS, sound: true, css: KEYDOWN_CSS, injectStyles: injectStyles, render: render, toText: toText, upgrade: upgrade, editor: editor, skills: SKILLS.map(map_s_iyg3), skillHtml: skillHtml, guide: guide_iyg3, styleCategories: style_categories_iyg3, file: {toText: kdDoc.toFileText, fromText: kdDoc.fromFileText, parse: kdDoc.parse}, doc: kdDoc});
+Object.assign(Keydown, {version: window.__KeydownJS, sound: true, css: KEYDOWN_CSS, injectStyles: injectStyles, render: render, toText: toText, upgrade: upgrade, editor: editor, skills: SKILLS.map((s) => ({name: s.name, label: s.label})), skillHtml: skillHtml, guide: () => (Portable.kdBuildGuideHTML() + newSyntaxGuide()), styleCategories: () => kdDoc.styleCategories(), file: {toText: kdDoc.toFileText, fromText: kdDoc.fromFileText, parse: kdDoc.parse}, doc: kdDoc});
 window.Keydown = Keydown;
 function boot() {
   if ((!window.KeydownEngine) && (!window.__KeydownNoAuto)) {
@@ -705,10 +594,7 @@ function newSyntaxGuide() {
       }
     }
   }
-  function map_r(r) {
-    return ((((("<div class=\"kd-guide-row\"><code>" + esc(r[0]).replace(/\n/g, "<br>")) + "</code><span>") + preview(r[0])) + "<small class=\"kd-guide-hint\"> ") + esc(r[1])) + "</small></span></div>";
-  }
-  return ((("<div class=\"kd-guide-group\"><div class=\"kd-guide-title\">Code, blanks, dividers and page numbers (" + rows.length) + ")</div>") + rows.map(map_r).join("")) + "</div>";
+  return ((("<div class=\"kd-guide-group\"><div class=\"kd-guide-title\">Code, blanks, dividers and page numbers (" + rows.length) + ")</div>") + rows.map((r) => (((((("<div class=\"kd-guide-row\"><code>" + esc(r[0]).replace(/\n/g, "<br>")) + "</code><span>") + preview(r[0])) + "<small class=\"kd-guide-hint\"> ") + esc(r[1])) + "</small></span></div>")).join("")) + "</div>";
 }
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", boot);

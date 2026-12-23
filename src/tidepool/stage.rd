@@ -1,13 +1,10 @@
-# radix: js
 # Tidepool stage: the canvas, variable and list monitors and the "ask and wait" box, shared by the editor and by exported players.
-def fn_global_saln(global_):
+def fn_global_jv9j(global_):
     use strict
     R = global_.TidepoolRuntime
     U = R.util
     def esc(s):
-        def replace_c(c):
-            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-        return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
+        return String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
     def create(host, opts):
         opts = opts or {}
         host.classList.add("tp-stagebox")
@@ -27,9 +24,7 @@ def fn_global_saln(global_):
             askQ.textContent = req.q
             askIn.value = ""
             ask.hidden = False
-            def later():
-                return askIn.focus()
-            setTimeout(later, 0)
+            setTimeout(lambda: askIn.focus(), 0)
         def on_change():
             if (++tick) % 3 == 0:
                 drawMonitors()
@@ -105,15 +100,11 @@ def fn_global_saln(global_):
                         def on_pointerup():
                             el._drag = False
                         el.addEventListener("pointerup", on_pointerup)
-                def find_q(q):
-                    return not q._clone and q.vars and m.name in (q.lists if m.kind == "l" else q.vars)
-                t = rt.targets.find(find_q)
+                t = rt.targets.find(lambda q: not q._clone and q.vars and m.name in (q.lists if m.kind == "l" else q.vars))
                 local_ = t if t and not t.isStage else None
                 if m.kind == "l":
                     list = rt.getList(local_ or rt.stage(), m.name)
-                    def map_v(v, i):
-                        return "<div><i>" + (i + 1) + "</i>" + esc(v) + "</div>"
-                    const html = "<div class=\"tp-mon-h\">" + esc(m.name) + "</div><div class=\"tp-mon-items\">" + list.slice(0, 200).map(map_v).join("") + "</div><div class=\"tp-mon-f\">length " + list.length + "</div>"
+                    const html = "<div class=\"tp-mon-h\">" + esc(m.name) + "</div><div class=\"tp-mon-items\">" + list.slice(0, 200).map(lambda v, i: "<div><i>" + (i + 1) + "</i>" + esc(v) + "</div>").join("") + "</div><div class=\"tp-mon-f\">length " + list.length + "</div>"
                     if el._h != html:
                         el.innerHTML = html
                         el._h = html
@@ -138,4 +129,4 @@ def fn_global_saln(global_):
             rt.halt()
         return {"rt": rt, "canvas": canvas, "host": host, "drawMonitors": drawMonitors, "reset": reset, "destroy": destroy_2}
     global_.TidepoolStage = {"create": create}
-fn_global_saln(window)
+fn_global_jv9j(window)

@@ -1,8 +1,7 @@
-# radix: js
 # Flowbin Docslist (Unlicense / CC0): a class-style board. A Docslist holds items (info, links, files, shared pages, private worksheets) that open big when clicked.
 # Items marked as assignments can be inbooked: sent to the Inbooks list, which only staff (and the sender) can read.
 # The lists live in the workspace settings as "dl:<list>" and "dl:<list>:<item>", so they sync like everything else. Private worksheets and Inbooks live on the server.
-def fn_root_3yql(root):
+def fn_root_q41l(root):
     use strict
     FB = root.Flowbin
     UI = FB.ui
@@ -28,9 +27,7 @@ def fn_root_3yql(root):
         u = meUser()
         if C().role == "owner":
             return True
-        def find_x(x):
-            return String(x.id) == String(u.id)
-        p = ((C().members or {}).people or []).find(find_x)
+        p = ((C().members or {}).people or []).find(lambda x: String(x.id) == String(u.id))
         return not not (p and p.staff)
     def safeUrl(u):
         try:
@@ -43,21 +40,11 @@ def fn_root_3yql(root):
     def S(k, v):
         return FB.setSetting(k, v)
     def lists():
-        def keep_k(k):
-            return regex(r"^dl:[\w.-]+$", "").test(k) and settings()[k]
-        def map_k(k):
-            return settings()[k]
-        def compare_a(a, b):
-            return (a.created or 0) - (b.created or 0)
-        return Object.keys(settings()).filter(keep_k).map(map_k).sort(compare_a)
+        return Object.keys(settings()).filter(lambda k: regex(r"^dl:[\w.-]+$", "").test(k) and settings()[k]).map(lambda k: settings()[k]).sort(lambda a, b: (a.created or 0) - (b.created or 0))
     def listOf(id):
         return settings()["dl:" + id] or None
     def itemsOf(lid):
-        def keep_k_2(k):
-            return k.startsWith("dl:" + lid + ":") and settings()[k]
-        def map_k_2(k):
-            return settings()[k]
-        return Object.keys(settings()).filter(keep_k_2).map(map_k_2)
+        return Object.keys(settings()).filter(lambda k: k.startsWith("dl:" + lid + ":") and settings()[k]).map(lambda k: settings()[k])
     def itemOf(lid, iid):
         return settings()["dl:" + lid + ":" + iid] or None
     def allAssignments():
@@ -118,9 +105,7 @@ def fn_root_3yql(root):
         for b in r.inbooks:
             if String(b.user_id) == String(meUser().id):
                 mineCache.set(b.list_id + "/" + b.item_id, b)
-        def keep_b(b):
-            return b.status == "submitted"
-        staffCount = r.inbooks.filter(keep_b).length if r.staff else 0
+        staffCount = r.inbooks.filter(lambda b: b.status == "submitted").length if r.staff else 0
         paintBadge()
         return r
     def paintBadge():
@@ -143,9 +128,7 @@ def fn_root_3yql(root):
                 if p:
                     parts.push("## " + p.title + " (shared page)\n\n" + (p.body or ""))
             elif a.kind == "file":
-                def find_x_2(x):
-                    return x.id == a.ref
-                f = FB.listFiles().find(find_x_2)
+                f = FB.listFiles().find(lambda x: x.id == a.ref)
                 if f:
                     parts.push("## " + f.name + " (file)\n\n" + String(f.content or ""))
         text = parts.join("\n\n")
@@ -238,38 +221,22 @@ def fn_root_3yql(root):
             el.textContent = ""
             ls = lists()
             can = not ro()
-            def onclick_2():
-                return editList()
-            def onclick_3():
-                return go("#/inbooks")
-            el.append(h("div", {"class": "scrhead"}, h("div", {"class": "dlheadwrap"}, lan(54), h("div", {}, h("h1", {"text": "Docslist"}), h("p", {"class": "muted", "text": "Boards of documents, links and work. Open an item to enlarge it. Assignments can be inbooked for staff to read."}))), h("div", {"class": "row gap"}, h("button", {"class": "btn pri", "onclick": onclick_2}, ico("plus"), " New list") if can else None, h("button", {"class": "btn", "onclick": onclick_3}, ico("inbox"), " Inbooks"))))
-            def keep_x(x):
-                return not mineFor(x.l.id, x.it.id)
-            def compare_a_2(a, b):
-                return String(a.it.due or "9999").localeCompare(String(b.it.due or "9999"))
-            up = allAssignments().filter(keep_x).sort(compare_a_2).slice(0, 6)
+            el.append(h("div", {"class": "scrhead"}, h("div", {"class": "dlheadwrap"}, lan(54), h("div", {}, h("h1", {"text": "Docslist"}), h("p", {"class": "muted", "text": "Boards of documents, links and work. Open an item to enlarge it. Assignments can be inbooked for staff to read."}))), h("div", {"class": "row gap"}, h("button", {"class": "btn pri", "onclick": lambda: editList()}, ico("plus"), " New list") if can else None, h("button", {"class": "btn", "onclick": lambda: go("#/inbooks")}, ico("inbox"), " Inbooks"))))
+            up = allAssignments().filter(lambda x: not mineFor(x.l.id, x.it.id)).sort(lambda a, b: String(a.it.due or "9999").localeCompare(String(b.it.due or "9999"))).slice(0, 6)
             if up.length:
                 def map_x(x):
-                    def onclick_4():
+                    def onclick_3():
                         go("#/docslist/" + x.l.id)
-                        def later_4():
-                            return openItem(x.l, x.it)
-                        setTimeout(later_4, 60)
-                    return h("button", {"class": "dlsrow", "onclick": onclick_4}, h("i", {"class": "dldot", "style": "background:" + x.l.color}), h("span", {"class": "dlst", "text": x.it.title}), h("small", {"class": "muted", "text": x.l.title}), h("span", {"class": "tagc " + ("c-red" if isLate(x.it, None) else "c-gray"), "text": dueText(x.it.due)}) if x.it.due else None)
+                        setTimeout(lambda: openItem(x.l, x.it), 60)
+                    return h("button", {"class": "dlsrow", "onclick": onclick_3}, h("i", {"class": "dldot", "style": "background:" + x.l.color}), h("span", {"class": "dlst", "text": x.it.title}), h("small", {"class": "muted", "text": x.l.title}), h("span", {"class": "tagc " + ("c-red" if isLate(x.it, None) else "c-gray"), "text": dueText(x.it.due)}) if x.it.due else None)
                 el.append(h("section", {"class": "card dlsoon"}, h("h3", {"text": "To hand in"}), up.map(map_x)))
             if not ls.length:
-                def onclick_5():
-                    return editList()
-                el.append(h("div", {"class": "empty"}, lan(110), h("p", {"text": "No Docslists yet."}), h("p", {"class": "muted", "text": "Make one for a class, a project or a team. Add items, attach links and files, and mark the ones people should hand in." if can else "Nothing has been shared with you yet."}), h("button", {"class": "btn pri", "onclick": onclick_5}, "Make the first list") if can else None))
+                el.append(h("div", {"class": "empty"}, lan(110), h("p", {"text": "No Docslists yet."}), h("p", {"class": "muted", "text": "Make one for a class, a project or a team. Add items, attach links and files, and mark the ones people should hand in." if can else "Nothing has been shared with you yet."}), h("button", {"class": "btn pri", "onclick": lambda: editList()}, "Make the first list") if can else None))
                 return
             def map_l(l):
-                def keep_i(i):
-                    return i.assign
                 its = itemsOf(l.id)
-                asg = its.filter(keep_i)
-                def onclick_6():
-                    return go("#/docslist/" + l.id)
-                return h("button", {"class": "dlcard", "style": "--dl:" + l.color, "onclick": onclick_6, "aria-label": "Open " + l.title}, h("div", {"class": "dlband"}, ico("graduation-cap")), h("div", {"class": "dlcb"}, h("b", {"text": l.title}), h("p", {"class": "muted sm", "text": l.desc or "No description"}), h("small", {"class": "muted", "text": its.length + " item" + ("" if its.length == 1 else "s") + (" · " + asg.length + " to hand in" if asg.length else "")})))
+                asg = its.filter(lambda i: i.assign)
+                return h("button", {"class": "dlcard", "style": "--dl:" + l.color, "onclick": lambda: go("#/docslist/" + l.id), "aria-label": "Open " + l.title}, h("div", {"class": "dlband"}, ico("graduation-cap")), h("div", {"class": "dlcb"}, h("b", {"text": l.title}), h("p", {"class": "muted sm", "text": l.desc or "No description"}), h("small", {"class": "muted", "text": its.length + " item" + ("" if its.length == 1 else "s") + (" · " + asg.length + " to hand in" if asg.length else "")})))
             el.append(h("div", {"class": "dlgrid"}, ls.map(map_l)))
         draw()
         def on_error():
@@ -293,10 +260,10 @@ def fn_root_3yql(root):
         def paint():
             cols.textContent = ""
             def each_c(c):
-                def onclick_7():
+                def onclick_5():
                     col = c
                     paint()
-                return cols.append(h("button", {"class": "hp" + (" on" if c == col else ""), "style": "background:" + c, "aria-label": "Color " + c, "onclick": onclick_7}))
+                return cols.append(h("button", {"class": "hp" + (" on" if c == col else ""), "style": "background:" + c, "aria-label": "Color " + c, "onclick": onclick_5}))
             COLORS.forEach(each_c)
         paint()
         def footer_2(close):
@@ -326,28 +293,12 @@ def fn_root_3yql(root):
             l = listOf(lid)
             el.textContent = ""
             if not l:
-                def onclick_10():
-                    return go("#/docslist")
-                el.append(h("div", {"class": "empty"}, h("p", {"text": "That list is gone."}), h("button", {"class": "btn", "onclick": onclick_10}, "Back to Docslist")))
+                el.append(h("div", {"class": "empty"}, h("p", {"text": "That list is gone."}), h("button", {"class": "btn", "onclick": lambda: go("#/docslist")}, "Back to Docslist")))
                 return
-            def keep_i_2(i):
-                return i.assign
             can = not ro()
             its = itemsOf(lid)
-            asg = its.filter(keep_i_2)
-            def onclick_11():
-                return go("#/docslist")
-            def onclick_12():
-                return editItem(l)
-            def onclick_13():
-                def map_it(it):
-                    return {"l": l, "it": it}
-                return inbookAll(asg.map(map_it))
-            def onclick_14():
-                return editList(l)
-            def onclick_15():
-                return go("#/inbooks")
-            el.append(h("div", {"class": "dlhero", "style": "--dl:" + l.color}, h("button", {"class": "linkbtn", "onclick": onclick_11}, "← All lists"), h("h1", {"text": l.title}), h("p", {"text": l.desc}) if l.desc else None, h("div", {"class": "row gap wrap"}, h("button", {"class": "btn pri", "onclick": onclick_12}, ico("plus"), " Add item") if can else None, h("button", {"class": "btn", "onclick": onclick_13}, ico("send"), " Inbook all assignments") if asg.length else None, h("button", {"class": "btn", "onclick": onclick_14}, ico("pencil"), " Edit list") if can else None, h("button", {"class": "btn", "onclick": onclick_15}, ico("inbox"), " Inbooks"))))
+            asg = its.filter(lambda i: i.assign)
+            el.append(h("div", {"class": "dlhero", "style": "--dl:" + l.color}, h("button", {"class": "linkbtn", "onclick": lambda: go("#/docslist")}, "← All lists"), h("h1", {"text": l.title}), h("p", {"text": l.desc}) if l.desc else None, h("div", {"class": "row gap wrap"}, h("button", {"class": "btn pri", "onclick": lambda: editItem(l)}, ico("plus"), " Add item") if can else None, h("button", {"class": "btn", "onclick": lambda: inbookAll(asg.map(lambda it: {"l": l, "it": it}))}, ico("send"), " Inbook all assignments") if asg.length else None, h("button", {"class": "btn", "onclick": lambda: editList(l)}, ico("pencil"), " Edit list") if can else None, h("button", {"class": "btn", "onclick": lambda: go("#/inbooks")}, ico("inbox"), " Inbooks"))))
             def oninput_2(e):
                 q = e.target.value
                 paintItems()
@@ -357,32 +308,18 @@ def fn_root_3yql(root):
             def paintItems():
                 box.textContent = ""
                 s = q.trim().toLowerCase()
-                def keep_i_3(i):
-                    return not s or (i.title + " " + (i.text or "") + " " + (i.topic or "")).toLowerCase().includes(s)
-                def compare_a_3(a, b):
-                    return (b.created or 0) - (a.created or 0)
-                shown = its.filter(keep_i_3).sort(compare_a_3)
+                shown = its.filter(lambda i: not s or (i.title + " " + (i.text or "") + " " + (i.topic or "")).toLowerCase().includes(s)).sort(lambda a, b: (b.created or 0) - (a.created or 0))
                 if not shown.length:
                     box.append(h("p", {"class": "muted pad", "text": "Nothing matches that." if its.length else ("This list is empty. Add the first item!" if can else "Nothing here yet.")}))
                     return
-                def map_i(i):
-                    return i.topic or ""
-                def compare_a_4(a, b):
-                    return -1 if a == "" else (1 if b == "" else a.localeCompare(b))
-                topics = [*Set(shown.map(map_i))].sort(compare_a_4)
+                topics = list(Set(shown.map(lambda i: i.topic or ""))).sort(lambda a, b: -1 if a == "" else (1 if b == "" else a.localeCompare(b)))
                 for tp in topics:
                     if tp:
                         box.append(h("h3", {"class": "dltopic", "text": tp}))
-                    def keep_i_4(i):
-                        return (i.topic or "") == tp
-                    for it in shown.filter(keep_i_4):
+                    for it in shown.filter(lambda i: (i.topic or "") == tp):
                         mine = mineFor(lid, it.id)
                         a0 = it.atts or []
-                        def onclick_16():
-                            return openItem(l, it)
-                        def map_a(a):
-                            return KIND[a.kind][1] if KIND[a.kind] else ""
-                        box.append(h("button", {"class": "dlitem", "style": "--dl:" + l.color, "onclick": onclick_16}, h("span", {"class": "dlic"}, ico("clipboard-check" if it.assign else ("paperclip" if a0.length else "megaphone"))), h("span", {"class": "dlmain"}, h("b", {"text": it.title}), h("small", {"class": "muted", "text": (it.text or "").replace(regex(r"[#*_`>\[\]]", "g"), "").slice(0, 110) or a0.map(map_a).join(", ")})), h("span", {"class": "dlmeta"}, h("span", {"class": "tagc " + ("c-red" if isLate(it, mine) else "c-gray"), "text": typeOf(it) + (" · " + dueText(it.due) if it.due else "")}) if it.assign else h("span", {"class": "tagc", "text": typeOf(it)}), statusTag(mine), h("small", {"class": "muted", "text": a0.length + " attached"}) if a0.length else None)))
+                        box.append(h("button", {"class": "dlitem", "style": "--dl:" + l.color, "onclick": lambda: openItem(l, it)}, h("span", {"class": "dlic"}, ico("clipboard-check" if it.assign else ("paperclip" if a0.length else "megaphone"))), h("span", {"class": "dlmain"}, h("b", {"text": it.title}), h("small", {"class": "muted", "text": (it.text or "").replace(regex(r"[#*_`>\[\]]", "g"), "").slice(0, 110) or a0.map(lambda a: KIND[a.kind][1] if KIND[a.kind] else "").join(", ")})), h("span", {"class": "dlmeta"}, h("span", {"class": "tagc " + ("c-red" if isLate(it, mine) else "c-gray"), "text": typeOf(it) + (" · " + dueText(it.due) if it.due else "")}) if it.assign else h("span", {"class": "tagc", "text": typeOf(it)}), statusTag(mine), h("small", {"class": "muted", "text": a0.length + " attached"}) if a0.length else None)))
             paintItems()
         draw()
         def on_error_2():
@@ -413,13 +350,9 @@ def fn_root_3yql(root):
         t = h("input", {"class": "inp", "value": cur.title, "placeholder": "Title", "aria-label": "Title"})
         tx = h("textarea", {"class": "inp", "rows": 5, "placeholder": "Instructions or information (Keydown works here)", "aria-label": "Text"})
         tx.value = cur.text or ""
-        def map_i_2(i):
-            return i.topic
-        topics = [*Set(itemsOf(l.id).map(map_i_2).filter(Boolean))]
+        topics = list(Set(itemsOf(l.id).map(lambda i: i.topic).filter(Boolean)))
         tp = h("input", {"class": "inp", "value": cur.topic or "", "list": "dltopics", "placeholder": "Topic (optional)", "aria-label": "Topic"})
-        def map_x_2(x):
-            return h("option", {"value": x})
-        dl = h("datalist", {"id": "dltopics"}, topics.map(map_x_2))
+        dl = h("datalist", {"id": "dltopics"}, topics.map(lambda x: h("option", {"value": x})))
         as_ = h("input", {"type": "checkbox", "id": "dlasg"})
         as_.checked = not not cur.assign
         due = h("input", {"class": "inp", "type": "date", "value": cur.due or "", "aria-label": "Due date"})
@@ -427,26 +360,14 @@ def fn_root_3yql(root):
         def paintAtts():
             attBox.textContent = ""
             for a in cur.atts:
-                def onclick_17():
-                    def keep_x_2(x):
-                        return x != a
-                    cur.atts = cur.atts.filter(keep_x_2)
+                def onclick_10():
+                    cur.atts = cur.atts.filter(lambda x: x != a)
                     paintAtts()
-                attBox.append(h("div", {"class": "dlatt"}, ico(KIND[a.kind][0]), h("span", {"class": "dlatn"}, h("b", {"text": a.title or KIND[a.kind][1]}), h("small", {"class": "muted", "text": KIND[a.kind][1] + (" · " + a.url if a.kind == "link" else "") + (" · from " + a.from if a.from else "")})), h("button", {"class": "ibtn", "title": "Remove", "aria-label": "Remove " + (a.title or "attachment"), "onclick": onclick_17}, ico("x"))))
+                attBox.append(h("div", {"class": "dlatt"}, ico(KIND[a.kind][0]), h("span", {"class": "dlatn"}, h("b", {"text": a.title or KIND[a.kind][1]}), h("small", {"class": "muted", "text": KIND[a.kind][1] + (" · " + a.url if a.kind == "link" else "") + (" · from " + a.from if a.from else "")})), h("button", {"class": "ibtn", "title": "Remove", "aria-label": "Remove " + (a.title or "attachment"), "onclick": onclick_10}, ico("x"))))
             if not cur.atts.length:
                 attBox.append(h("p", {"class": "muted sm", "text": "Nothing attached yet."}))
         paintAtts()
-        def onclick_18():
-            return addAtt("link")
-        def onclick_19():
-            return addAtt("file")
-        def onclick_20():
-            return addAtt("page")
-        def onclick_21():
-            return addAtt("work")
-        def onclick_22():
-            return fromApp()
-        addBar = h("div", {"class": "row gap wrap"}, h("button", {"class": "btn sm", "onclick": onclick_18}, ico("link"), " Link"), h("button", {"class": "btn sm", "onclick": onclick_19}, ico("file"), " File"), h("button", {"class": "btn sm", "onclick": onclick_20}, ico("users"), " Shared page"), h("button", {"class": "btn sm", "onclick": onclick_21}, ico("lock"), " Private worksheet"), h("button", {"class": "btn sm pri", "onclick": onclick_22}, ico("upload"), " Insert from an app"))
+        addBar = h("div", {"class": "row gap wrap"}, h("button", {"class": "btn sm", "onclick": lambda: addAtt("link")}, ico("link"), " Link"), h("button", {"class": "btn sm", "onclick": lambda: addAtt("file")}, ico("file"), " File"), h("button", {"class": "btn sm", "onclick": lambda: addAtt("page")}, ico("users"), " Shared page"), h("button", {"class": "btn sm", "onclick": lambda: addAtt("work")}, ico("lock"), " Private worksheet"), h("button", {"class": "btn sm pri", "onclick": lambda: fromApp()}, ico("upload"), " Insert from an app"))
         # insert a document you have been working on in one of your apps (Writeout, Bitbook, Humidnotes). It can stay ONE live shared copy in this workspace,
         # or become a copy for each person that they can inbook. (A file from this computer, a file in Files and a page are the "more" sources.)
         def fromApp():
@@ -466,12 +387,12 @@ def fn_root_3yql(root):
             def drawTabs():
                 tabs.textContent = ""
                 def each_2([k, t]):
-                    def onclick_23():
+                    def onclick_12():
                         srcKey = k
                         chosen = None
                         drawTabs()
                         draw()
-                    return tabs.append(h("button", {"class": "on" if srcKey == k else "", "role": "tab", "aria-selected": String(srcKey == k), "onclick": onclick_23}, t))
+                    return tabs.append(h("button", {"class": "on" if srcKey == k else "", "role": "tab", "aria-selected": String(srcKey == k), "onclick": onclick_12}, t))
                 SRC.forEach(each_2)
             async def draw():
                 pick.textContent = ""
@@ -492,18 +413,16 @@ def fn_root_3yql(root):
                     def fn_2():
                         s = q.value.trim().toLowerCase()
                         list.textContent = ""
-                        def keep_d(d):
-                            return not s or (d.title + " " + d.appName).toLowerCase().includes(s)
-                        shown = docs.filter(keep_d)
+                        shown = docs.filter(lambda d: not s or (d.title + " " + d.appName).toLowerCase().includes(s))
                         status.textContent = (docs.length + " document" + ("" if docs.length == 1 else "s") + " found in Writeout, Bitbook and Humidnotes. Pick one." if shown.length else "Nothing matches that.") if docs.length else "No documents yet. Write something in Writeout, Bitbook or Humidnotes in this browser and it shows up here."
                         for d in shown:
-                            def onclick_24():
+                            def onclick_13():
                                 chosen = d
                                 if not nm.value.trim() or nm.dataset.auto:
                                     nm.value = d.title
                                     nm.dataset.auto = "1"
                                 paint()
-                            list.append(h("button", {"class": "dlappr" + (" on" if chosen == d else ""), "role": "option", "aria-selected": String(chosen == d), "onclick": onclick_24}, h("span", {"class": "tagc c-gray", "text": d.appName}), h("span", {"class": "dlappt"}, h("b", {"text": d.title}), h("small", {"class": "muted", "text": (d.chars or 0) + " characters" + (" · " + UI.ago(d.modified) if d.modified else "")}))))
+                            list.append(h("button", {"class": "dlappr" + (" on" if chosen == d else ""), "role": "option", "aria-selected": String(chosen == d), "onclick": onclick_13}, h("span", {"class": "tagc c-gray", "text": d.appName}), h("span", {"class": "dlappt"}, h("b", {"text": d.title}), h("small", {"class": "muted", "text": (d.chars or 0) + " characters" + (" · " + UI.ago(d.modified) if d.modified else "")}))))
                     paint = fn_2
                     q.addEventListener("input", paint)
                     paint()
@@ -532,25 +451,17 @@ def fn_root_3yql(root):
                     if not fs.length:
                         pick.append(h("p", {"class": "muted sm", "text": "There are no files in this workspace yet."}))
                     else:
-                        def map_x_3(x):
-                            return h("option", {"value": x.id, "text": x.name})
-                        fsel = h("select", {"class": "sel", "aria-label": "File"}, fs.map(map_x_3))
+                        fsel = h("select", {"class": "sel", "aria-label": "File"}, fs.map(lambda x: h("option", {"value": x.id, "text": x.name})))
                         pick.append(fsel)
                 else:
-                    def keep_p(p):
-                        return not p.trashed and p.type != "database"
-                    ps = Object.values(FB.pages()).filter(keep_p)
+                    ps = Object.values(FB.pages()).filter(lambda p: not p.trashed and p.type != "database")
                     if not ps.length:
                         pick.append(h("p", {"class": "muted sm", "text": "There are no pages yet."}))
                     else:
-                        def map_x_4(x):
-                            return h("option", {"value": x.id, "text": x.title or "Untitled"})
-                        psel = h("select", {"class": "sel", "aria-label": "Page"}, ps.map(map_x_4))
+                        psel = h("select", {"class": "sel", "aria-label": "Page"}, ps.map(lambda x: h("option", {"value": x.id, "text": x.title or "Untitled"})))
                         pick.append(psel)
             def uniqueName(n):
-                def map_x_5(x):
-                    return x.name.toLowerCase()
-                have = Set(FB.listFiles().map(map_x_5))
+                have = Set(FB.listFiles().map(lambda x: x.name.toLowerCase()))
                 if not have.has(n.toLowerCase()):
                     return n
                 m = regex(r"^(.*?)(\.[^.]*)?$", "").exec(n)
@@ -562,7 +473,7 @@ def fn_root_3yql(root):
             drawTabs()
             draw()
             def footer_3(close):
-                async def onclick_25(ev):
+                async def onclick_15(ev):
                     shared = document.querySelector("input[name=\"dlmode\"]:checked").value == "shared"
                     text = ""
                     name = ""
@@ -591,9 +502,7 @@ def fn_root_3yql(root):
                     elif srcKey == "file":
                         if not fsel:
                             return
-                        def find_x_3(x):
-                            return x.id == fsel.value
-                        file = FB.listFiles().find(find_x_3)
+                        file = FB.listFiles().find(lambda x: x.id == fsel.value)
                         if not file:
                             return
                         text = String(file.content or "")
@@ -623,7 +532,7 @@ def fn_root_3yql(root):
                         cur.atts.push({"id": uid(), "kind": "work", "title": title, "template": text, "from": from_})
                     paintAtts()
                     close()
-                return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Insert", "onclick": onclick_25})]
+                return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Insert", "onclick": onclick_15})]
             UI.modal("Insert from an app", h("div", {"class": "hform"}, h("p", {"class": "muted sm", "text": "Pick a document you have been working on, then choose how people use it. Your original stays where it is."}), tabs, pick, nm, modes), {"wide": True, "footer": footer_3})
         def addAtt(kind):
             f = {"id": uid(), "kind": kind}
@@ -641,35 +550,25 @@ def fn_root_3yql(root):
                 if not fs.length:
                     UI.toast("There are no files in this workspace yet. Make one in Files first.", {"bad": True})
                     return
-                def map_x_6(x):
-                    return h("option", {"value": x.id, "text": x.name})
-                const sel = h("select", {"class": "sel", "aria-label": "File"}, fs.map(map_x_6))
+                const sel = h("select", {"class": "sel", "aria-label": "File"}, fs.map(lambda x: h("option", {"value": x.id, "text": x.name})))
                 body = [h("p", {"class": "muted sm", "text": "Everyone in the workspace can open this file from the item."}), nm, sel]
                 def _get_3():
                     f.ref = sel.value
                     if not nm.value.trim():
-                        def find_x_4(x):
-                            return x.id == f.ref
-                        nm.value = (fs.find(find_x_4) or {}).name or ""
+                        nm.value = (fs.find(lambda x: x.id == f.ref) or {}).name or ""
                     return True
                 f._get = _get_3
             elif kind == "page":
-                def keep_p_2(p):
-                    return not p.trashed and p.type != "database"
-                ps = Object.values(FB.pages()).filter(keep_p_2)
+                ps = Object.values(FB.pages()).filter(lambda p: not p.trashed and p.type != "database")
                 if not ps.length:
                     UI.toast("There are no pages yet.", {"bad": True})
                     return
-                def map_x_7(x):
-                    return h("option", {"value": x.id, "text": x.title or "Untitled"})
-                const sel = h("select", {"class": "sel", "aria-label": "Page"}, ps.map(map_x_7))
+                const sel = h("select", {"class": "sel", "aria-label": "Page"}, ps.map(lambda x: h("option", {"value": x.id, "text": x.title or "Untitled"})))
                 body = [h("p", {"class": "muted sm", "text": "A shared page is one live copy. Everyone with edit rights works on the same page together."}), nm, sel]
                 def _get_4():
                     f.ref = sel.value
                     if not nm.value.trim():
-                        def find_x_5(x):
-                            return x.id == f.ref
-                        nm.value = (ps.find(find_x_5) or {}).title or ""
+                        nm.value = (ps.find(lambda x: x.id == f.ref) or {}).title or ""
                     return True
                 f._get = _get_4
             else:
@@ -682,7 +581,7 @@ def fn_root_3yql(root):
                     return True
                 f._get = _get_5
             def footer_4(close):
-                def onclick_26():
+                def onclick_17():
                     r = f._get()
                     if r != True:
                         UI.toast(r, {"bad": True})
@@ -692,14 +591,14 @@ def fn_root_3yql(root):
                     cur.atts.push(f)
                     paintAtts()
                     close()
-                return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Attach", "onclick": onclick_26})]
+                return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Attach", "onclick": onclick_17})]
             UI.modal("Attach " + KIND[kind][1].toLowerCase(), h("div", {"class": "hform"}, body), {"footer": footer_4})
         def footer_5(close):
-            async def onclick_27():
+            async def onclick_20():
                 if await UI.confirm("Delete this item?", "It is removed from the list for everyone.", "Delete", True):
                     S("dl:" + l.id + ":" + it.id, None)
                     close()
-            def onclick_28():
+            def onclick_21():
                 n = t.value.trim()
                 if not n:
                     t.focus()
@@ -711,7 +610,7 @@ def fn_root_3yql(root):
                 cur.due = due.value or ""
                 S("dl:" + l.id + ":" + cur.id, cur)
                 close()
-            return [h("button", {"class": "btn danger", "onclick": onclick_27}, "Delete") if it else None, h("span", {"class": "grow"}), h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Save", "onclick": onclick_28})]
+            return [h("button", {"class": "btn danger", "onclick": onclick_20}, "Delete") if it else None, h("span", {"class": "grow"}), h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Save", "onclick": onclick_21})]
         UI.modal("Edit item" if it else "Add item to " + l.title, h("div", {"class": "hform dlform"}, t, tx, tp, dl, h("label", {"class": "checkrow"}, as_, h("span", {"text": "This is an assignment (people can inbook it)"})), h("label", {"class": "muted sm", "text": "Due date (optional)"}), due, h("label", {"class": "muted sm", "text": "Attachments"}), attBox, addBar), {"wide": True, "footer": footer_5})
     # ---------- one item, enlarged ----------
     async def openItem(l, it):
@@ -730,9 +629,7 @@ def fn_root_3yql(root):
                 u = safeUrl(a.url)
                 sec.append(h("a", {"class": "btn", "href": u, "target": "_blank", "rel": "noopener noreferrer"}, ico("globe"), " Open " + (u.slice(0, 50) + "…" if u.length > 50 else u)) if u else h("p", {"class": "muted", "text": "This link is not a safe web address."}))
             elif a.kind == "file":
-                def find_x_6(x):
-                    return x.id == a.ref
-                const f = FB.listFiles().find(find_x_6)
+                const f = FB.listFiles().find(lambda x: x.id == a.ref)
                 if not f:
                     sec.append(h("p", {"class": "muted", "text": "This file was removed."}))
                 elif not ro():
@@ -744,42 +641,34 @@ def fn_root_3yql(root):
                     def on_input():
                         stat.textContent = "Typing…"
                         clearTimeout(t)
-                        def later_5():
+                        def later_4():
                             FB.writeFile(f.name, ta.value)
                             stat.textContent = "Saved for everyone."
-                        t = setTimeout(later_5, 700)
+                        t = setTimeout(later_4, 700)
                     ta.addEventListener("input", on_input)
                     def subscribe_fn_k_3(k):
                         if not ta.isConnected:
                             sub()
                             return
                         if k == "file" and document.activeElement != ta:
-                            def find_x_7(x):
-                                return x.id == a.ref
-                            g = FB.listFiles().find(find_x_7)
+                            g = FB.listFiles().find(lambda x: x.id == a.ref)
                             if g and g.content != ta.value:
                                 ta.value = g.content
                     const sub = FB.subscribe(subscribe_fn_k_3)
-                    def onclick_29():
-                        return UI.download(f.name, ta.value)
-                    sec.append(h("p", {"class": "muted sm", "text": "Collaborative: everyone who can edit works on this one live file."}), ta, h("div", {"class": "row gap"}, h("button", {"class": "btn sm", "onclick": onclick_29}, ico("download"), " Download"), stat))
+                    sec.append(h("p", {"class": "muted sm", "text": "Collaborative: everyone who can edit works on this one live file."}), ta, h("div", {"class": "row gap"}, h("button", {"class": "btn sm", "onclick": lambda: UI.download(f.name, ta.value)}, ico("download"), " Download"), stat))
                 else:
                     pre = h("pre", {"class": "dlpre"})
                     pre.textContent = String(f.content or "").slice(0, 6000) + ("\n…" if String(f.content or "").length > 6000 else "")
-                    def onclick_30():
-                        return UI.download(f.name, f.content or "")
-                    def onclick_31():
-                        return go("#/files")
-                    sec.append(h("div", {"class": "row gap"}, h("button", {"class": "btn sm", "onclick": onclick_30}, ico("download"), " Download"), h("button", {"class": "btn sm", "onclick": onclick_31}, "Open Files")), pre)
+                    sec.append(h("div", {"class": "row gap"}, h("button", {"class": "btn sm", "onclick": lambda: UI.download(f.name, f.content or "")}, ico("download"), " Download"), h("button", {"class": "btn sm", "onclick": lambda: go("#/files")}, "Open Files")), pre)
             elif a.kind == "page":
                 const p = FB.get(a.ref)
                 if not p or p.trashed:
                     sec.append(h("p", {"class": "muted", "text": "This page was removed."}))
                 else:
-                    def onclick_32():
+                    def onclick_22():
                         document.querySelector(".backdrop") and document.querySelector(".backdrop").remove()
                         go("#/p/" + p.id)
-                    sec.append(h("p", {"class": "muted sm", "text": "Shared page: everyone works on the same live copy."}), h("button", {"class": "btn", "onclick": onclick_32}, ico("users"), " Open " + (p.title or "page")), UI.kd(h("div", {"class": "dlprev pbody"}), String(p.body or "").slice(0, 2500)))
+                    sec.append(h("p", {"class": "muted sm", "text": "Shared page: everyone works on the same live copy."}), h("button", {"class": "btn", "onclick": onclick_22}, ico("users"), " Open " + (p.title or "page")), UI.kd(h("div", {"class": "dlprev pbody"}), String(p.body or "").slice(0, 2500)))
             else:
                 const key = it.id + "-" + a.id
                 const ta = h("textarea", {"class": "inp dlwork", "rows": 10, "aria-label": a.title or "My work", "disabled": True})
@@ -807,14 +696,14 @@ def fn_root_3yql(root):
                     clearTimeout(timer)
                     timer = setTimeout(save, 900)
                 ta.addEventListener("input", on_input_2)
-                def onclick_33():
+                def onclick_23():
                     tab = "view" if tab == "edit" else "edit"
                     if tab == "view":
                         UI.kd(prev, ta.value)
                     ta.hidden = tab == "view"
                     prev.hidden = tab == "edit"
                     tog.textContent = "Back to writing" if tab == "view" else "Preview"
-                const tog = h("button", {"class": "btn sm", "onclick": onclick_33}, "Preview")
+                const tog = h("button", {"class": "btn sm", "onclick": onclick_23}, "Preview")
                 sec.append(h("p", {"class": "muted sm", "text": ("Your own copy of " + a.from + ". " if a.from else "Private worksheet: this is your own copy. ") + "Only you can see it until you inbook it."}), ta, prev, h("div", {"class": "row gap"}, tog, stat))
                 def then_v(v):
                     ta.value = v
@@ -834,20 +723,18 @@ def fn_root_3yql(root):
             stBox.append(note)
             body.append(h("section", {"class": "dlatsec"}, h("div", {"class": "dlath"}, ico("send"), h("b", {"text": "Inbook this assignment"})), h("p", {"class": "muted sm", "text": "Sends your work and what you attached to the Inbooks list. Staff can read it. You can inbook again after changes." if cloud() else "Inbooks need a shared workspace you are signed in to."}), stBox))
         def onclose_2():
-            def each_s(s):
-                return s()
-            savers.forEach(each_s)
+            savers.forEach(lambda s: s())
         def footer_6(close):
-            def onclick_34():
+            def onclick_26():
                 close()
                 editItem(l, it)
-            async def onclick_35():
+            async def onclick_27():
                 for s in savers:
                     await s()
                 if await inbook([{"l": l, "it": it}], note.value.trim()):
                     close()
                     FB.emit("settings")
-            return [h("button", {"class": "btn", "onclick": onclick_34}, ico("pencil"), " Edit") if can else None, h("span", {"class": "grow"}), h("button", {"class": "btn", "text": "Close", "onclick": close}), h("button", {"class": "btn pri", "disabled": not cloud(), "onclick": onclick_35}, ico("send"), " Inbook again" if mine else " Inbook") if it.assign else None]
+            return [h("button", {"class": "btn", "onclick": onclick_26}, ico("pencil"), " Edit") if can else None, h("span", {"class": "grow"}), h("button", {"class": "btn", "text": "Close", "onclick": close}), h("button", {"class": "btn pri", "disabled": not cloud(), "onclick": onclick_27}, ico("send"), " Inbook again" if mine else " Inbook") if it.assign else None]
         m = UI.modal(it.title, body, {"wide": True, "onclose": onclose_2, "footer": footer_6})
         def away():
             return m.close()
@@ -862,9 +749,7 @@ def fn_root_3yql(root):
         data = None
         def draw():
             el.textContent = ""
-            def onclick_36():
-                return go("#/docslist")
-            el.append(h("div", {"class": "scrhead"}, h("div", {}, h("h1", {"text": "Inbooks"}), h("p", {"class": "muted", "text": "Work people sent in. Only staff can read all of it." if data and data.staff else "Work you sent in, and what the staff said about it."})), h("button", {"class": "btn", "onclick": onclick_36}, ico("graduation-cap"), " Docslist")))
+            el.append(h("div", {"class": "scrhead"}, h("div", {}, h("h1", {"text": "Inbooks"}), h("p", {"class": "muted", "text": "Work people sent in. Only staff can read all of it." if data and data.staff else "Work you sent in, and what the staff said about it."})), h("button", {"class": "btn", "onclick": lambda: go("#/docslist")}, ico("graduation-cap"), " Docslist")))
             if not cloud():
                 el.append(h("div", {"class": "empty"}, lan(90), h("p", {"text": "Inbooks live in a shared workspace."}), h("p", {"class": "muted", "text": "Sign in to a cloud workspace. Work kept only on this device cannot be sent to staff."})))
                 return
@@ -872,18 +757,14 @@ def fn_root_3yql(root):
                 el.append(h("p", {"class": "muted pad", "text": "Loading…"}))
                 return
             staff = data.staff
-            def keep_b_2(b):
-                return (filter == "all" or b.status == filter) and (not q or (b.title + " " + b.display + " " + b.username + " " + b.list_title).toLowerCase().includes(q))
-            rows = data.inbooks.filter(keep_b_2)
+            rows = data.inbooks.filter(lambda b: (filter == "all" or b.status == filter) and (not q or (b.title + " " + b.display + " " + b.username + " " + b.list_title).toLowerCase().includes(q)))
             def count(s):
-                def keep_b_3(b):
-                    return b.status == s
-                return data.inbooks.filter(keep_b_3).length
+                return data.inbooks.filter(lambda b: b.status == s).length
             def map_2([k, t]):
-                def onclick_37():
+                def onclick_29():
                     filter = k
                     draw()
-                return h("button", {"class": "on" if filter == k else "", "role": "tab", "aria-selected": String(filter == k), "onclick": onclick_37}, t)
+                return h("button", {"class": "on" if filter == k else "", "role": "tab", "aria-selected": String(filter == k), "onclick": onclick_29}, t)
             tabs = h("div", {"class": "sp-tabs dltabs", "role": "tablist"}, [["submitted", "To review (" + count("submitted") + ")"], ["returned", "Returned (" + count("returned") + ")"], ["done", "Done (" + count("done") + ")"], ["all", "All (" + data.inbooks.length + ")"]].map(map_2))
             def oninput_3(e):
                 q = e.target.value.toLowerCase()
@@ -896,13 +777,7 @@ def fn_root_3yql(root):
             if not rows.length:
                 el.append(h("p", {"class": "muted pad", "text": "Nothing here." if staff else "You have not inbooked anything here yet."}))
                 return
-            def map_b(b):
-                def onclick_38():
-                    def open_inbook_fn():
-                        return reload()
-                    return openInbook(b, staff, open_inbook_fn)
-                return h("button", {"class": "dlibrow", "onclick": onclick_38}, h("span", {"class": "dlibn"}, h("b", {"text": b.title}), h("small", {"class": "muted", "text": (b.display + " · " if staff else "") + b.list_title})), statusTag(b), h("span", {"class": "tagc c-gray", "text": b.grade}) if b.grade else None, h("small", {"class": "muted", "text": UI.ago(b.at)}))
-            el.append(h("div", {"class": "ftable dlibt"}, rows.map(map_b)))
+            el.append(h("div", {"class": "ftable dlibt"}, rows.map(lambda b: h("button", {"class": "dlibrow", "onclick": lambda: openInbook(b, staff, lambda: reload())}, h("span", {"class": "dlibn"}, h("b", {"text": b.title}), h("small", {"class": "muted", "text": (b.display + " · " if staff else "") + b.list_title})), statusTag(b), h("span", {"class": "tagc c-gray", "text": b.grade}) if b.grade else None, h("small", {"class": "muted", "text": UI.ago(b.at)})))))
         async def reload():
             try:
                 data = await loadInbooks()
@@ -934,9 +809,7 @@ def fn_root_3yql(root):
             except Exception as e:
                 UI.toast(e.message, {"bad": True})
         def footer_7(close):
-            def onclick_39():
-                return UI.download(b.title.replace(regex(r'[\\/:*?"<>|]+', "g"), "-") + " - " + b.username + ".md", full.content or "")
-            async def onclick_40():
+            async def onclick_31():
                 try:
                     await C().api(API("/inbooks/" + b.id), "DELETE")
                     UI.toast("Taken back!")
@@ -944,11 +817,7 @@ def fn_root_3yql(root):
                     done()
                 except Exception as e:
                     UI.toast(e.message, {"bad": True})
-            def onclick_41():
-                return send("returned", close)
-            def onclick_42():
-                return send("done", close)
-            return [h("button", {"class": "btn", "onclick": onclick_39}, ico("download"), " Download"), h("button", {"class": "btn danger", "onclick": onclick_40}, "Take back") if not staff and full.status == "submitted" else None, h("span", {"class": "grow"}), h("button", {"class": "btn", "text": "Close", "onclick": close}), h("button", {"class": "btn", "onclick": onclick_41}, "Return with feedback") if staff else None, h("button", {"class": "btn pri", "onclick": onclick_42}, ico("check"), " Mark done") if staff else None]
+            return [h("button", {"class": "btn", "onclick": lambda: UI.download(b.title.replace(regex(r'[\\/:*?"<>|]+', "g"), "-") + " - " + b.username + ".md", full.content or "")}, ico("download"), " Download"), h("button", {"class": "btn danger", "onclick": onclick_31}, "Take back") if not staff and full.status == "submitted" else None, h("span", {"class": "grow"}), h("button", {"class": "btn", "text": "Close", "onclick": close}), h("button", {"class": "btn", "onclick": lambda: send("returned", close)}, "Return with feedback") if staff else None, h("button", {"class": "btn pri", "onclick": lambda: send("done", close)}, ico("check"), " Mark done") if staff else None]
         UI.modal(b.title, body, {"wide": True, "footer": footer_7})
     # ---------- routes and the sidebar ----------
     def view():
@@ -968,4 +837,4 @@ def fn_root_3yql(root):
             loadInbooks().catch(on_error_4)
     FB.subscribe(subscribe_fn_k_4)
     FB.docslist = {"lists": lists, "itemsOf": itemsOf, "inbook": inbook, "Work": Work}
-fn_root_3yql(window if typeof(window) != "undefined" else globalThis)
+fn_root_q41l(window if typeof(window) != "undefined" else globalThis)

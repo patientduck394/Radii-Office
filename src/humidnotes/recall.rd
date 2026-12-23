@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Humidnotes copy of Phosphor's Recall Keydown (Ctrl+J): a search box for every Keydown style and its syntax. Type a bit of syntax (#R#, ++, @neon...) or a name (rim chip, wavy,
 # jelly) and the matching styles show up drawn as they will look. Enter (or a click) puts the style into the message box, Copy keeps just the syntax.
 RECENT = "humidnotes_recall_recent_v1"
@@ -14,37 +14,17 @@ def fn_2():
     # dates and times are worked out when you insert them
     def dyn(cat, name, fn):
         return add(cat, name, fn(), {"dyn": fn})
-    def dyn_fn():
-        return D().toLocaleDateString(undefined, {"weekday": "long", "year": "numeric", "month": "long", "day": "numeric"})
-    dyn("Dates and time", "Today's date", dyn_fn)
-    def dyn_fn_2():
-        return D().toLocaleDateString()
-    dyn("Dates and time", "Short date", dyn_fn_2)
-    def dyn_fn_3():
-        return D().getFullYear() + "-" + pad(D().getMonth() + 1) + "-" + pad(D().getDate())
-    dyn("Dates and time", "Date as 2026-12-31", dyn_fn_3)
-    def dyn_fn_4():
-        return D().toLocaleTimeString(undefined, {"hour": "numeric", "minute": "2-digit"})
-    dyn("Dates and time", "Time now", dyn_fn_4)
-    def dyn_fn_5():
-        return D().toLocaleString(undefined, {"dateStyle": "medium", "timeStyle": "short"})
-    dyn("Dates and time", "Date and time", dyn_fn_5)
-    def dyn_fn_6():
-        return D().toLocaleDateString(undefined, {"weekday": "long"})
-    dyn("Dates and time", "Weekday", dyn_fn_6)
-    def dyn_fn_7():
-        return D().toLocaleDateString(undefined, {"month": "long", "year": "numeric"})
-    dyn("Dates and time", "Month and year", dyn_fn_7)
-    def dyn_fn_8():
-        return Date(Date.now() + 864e5).toLocaleDateString(undefined, {"weekday": "long", "month": "short", "day": "numeric"})
-    dyn("Dates and time", "Tomorrow", dyn_fn_8)
-    def dyn_fn_9():
-        return Date(Date.now() + 7 * 864e5).toLocaleDateString(undefined, {"weekday": "long", "month": "short", "day": "numeric"})
-    dyn("Dates and time", "Next week", dyn_fn_9)
+    dyn("Dates and time", "Today's date", lambda: D().toLocaleDateString(undefined, {"weekday": "long", "year": "numeric", "month": "long", "day": "numeric"}))
+    dyn("Dates and time", "Short date", lambda: D().toLocaleDateString())
+    dyn("Dates and time", "Date as 2026-12-31", lambda: D().getFullYear() + "-" + pad(D().getMonth() + 1) + "-" + pad(D().getDate()))
+    dyn("Dates and time", "Time now", lambda: D().toLocaleTimeString(undefined, {"hour": "numeric", "minute": "2-digit"}))
+    dyn("Dates and time", "Date and time", lambda: D().toLocaleString(undefined, {"dateStyle": "medium", "timeStyle": "short"}))
+    dyn("Dates and time", "Weekday", lambda: D().toLocaleDateString(undefined, {"weekday": "long"}))
+    dyn("Dates and time", "Month and year", lambda: D().toLocaleDateString(undefined, {"month": "long", "year": "numeric"}))
+    dyn("Dates and time", "Tomorrow", lambda: Date(Date.now() + 864e5).toLocaleDateString(undefined, {"weekday": "long", "month": "short", "day": "numeric"}))
+    dyn("Dates and time", "Next week", lambda: Date(Date.now() + 7 * 864e5).toLocaleDateString(undefined, {"weekday": "long", "month": "short", "day": "numeric"}))
     # little labels written as chips
-    def each([w, c]):
-        return add("Labels", w + " label", "#" + c + "#" + w + "#")
-    [["TODO", "O"], ["NOTE", "B"], ["IDEA", "Y"], ["WARNING", "R"], ["DONE", "G"], ["IMPORTANT", "PR"], ["FIXME", "R"], ["DRAFT", "SL"], ["NEW", "C"], ["BETA", "PK"], ["FYI", "T"], ["REVIEW", "GL"], ["BLOCKED", "R"], ["IN PROGRESS", "O"], ["LATER", "FG"]].forEach(each)
+    [["TODO", "O"], ["NOTE", "B"], ["IDEA", "Y"], ["WARNING", "R"], ["DONE", "G"], ["IMPORTANT", "PR"], ["FIXME", "R"], ["DRAFT", "SL"], ["NEW", "C"], ["BETA", "PK"], ["FYI", "T"], ["REVIEW", "GL"], ["BLOCKED", "R"], ["IN PROGRESS", "O"], ["LATER", "FG"]].forEach(lambda [w, c]: add("Labels", w + " label", "#" + c + "#" + w + "#"))
     # starters
     add("Templates", "Action item", "- [ ] Name: what needs doing (due Friday)", {"ph": "what needs doing"})
     add("Templates", "Meeting line", "**Meeting:** Title · Date · Who is there", {"ph": "Title"})
@@ -63,9 +43,7 @@ def fn_2():
     add("Templates", "Zero width break", "​")
     # symbols
     def sym(cat, list):
-        def each_s(s):
-            return add(cat, s + " symbol", s)
-        return list.split(" ").forEach(each_s)
+        return list.split(" ").forEach(lambda s: add(cat, s + " symbol", s))
     sym("Arrows", "→ ← ↑ ↓ ↔ ⇒ ⇐ ⇔ ➜ ↩ ↪ ⟶ ⟵ ↗ ↘")
     sym("Symbols", "✓ ✔ ✗ ✘ ★ ☆ ♥ ♡ • ◦ … — – © ® ™ § ¶ † ‡ № ✦ ✧ ❖ ☀ ☾ ☁ ✿")
     sym("Math", "± × ÷ ≈ ≠ ≤ ≥ ∞ π √ ∑ ∆ µ ° ² ³ ½ ¼ ¾ ‰ ∈ ∩ ∪ ⊂ ∀ ∃ ¬ ∴")
@@ -93,9 +71,7 @@ def el(tag, props, *kids):
             e.addEventListener(k.slice(2), v)
         elif v != False and v != None:
             e.setAttribute(k, v)
-    def each_c(c):
-        return c != None and e.append(c)
-    kids.flat().forEach(each_c)
+    kids.flat().forEach(lambda c: c != None and e.append(c))
     return e
 def loadData():
     if window.PHRECALL:
@@ -105,9 +81,7 @@ def loadData():
     def fn_ok(ok, no):
         s = document.createElement("script")
         s.src = "recall-data.js?v=" + (window.HN_RECALL_V or "1")
-        def onload_2():
-            return ok(window.PHRECALL) if window.PHRECALL else no(Error("no data"))
-        s.onload = onload_2
+        s.onload = lambda: ok(window.PHRECALL) if window.PHRECALL else no(Error("no data"))
         def onerror_2():
             loadingData = None
             no(Error("Could not load the style list!"))
@@ -121,29 +95,15 @@ def build(d):
     out = []
     def add(src, name, cat, syn, extra):
         return out.push(Object.assign({"src": src, "name": name, "cat": cat, "syn": syn, "hay": lower(name + " " + cat + " " + syn)}, extra))
-    def each_2([n, c, o, cl]):
-        return add("Styles", n, d.cats[c], o + "text" + cl, {"open": o, "close": cl})
-    d.st.forEach(each_2)
-    def each_3([n, syn, sample, ph]):
-        return add("Core syntax", n, "Core syntax", syn, {"sample": sample, "ph": ph})
-    d.sy.forEach(each_3)
-    def any_x(x):
-        return x[1] == "- [ ] text"
-    if not d.sy.some(any_x):
+    d.st.forEach(lambda [n, c, o, cl]: add("Styles", n, d.cats[c], o + "text" + cl, {"open": o, "close": cl}))
+    d.sy.forEach(lambda [n, syn, sample, ph]: add("Core syntax", n, "Core syntax", syn, {"sample": sample, "ph": ph}))
+    if not d.sy.some(lambda x: x[1] == "- [ ] text"):
         add("Core syntax", "Checkbox (to do)", "Core syntax", "- [ ] text", {"sample": "- [ ] Buy milk"})
         add("Core syntax", "Checkbox (done)", "Core syntax", "- [x] text", {"sample": "- [x] Buy milk"})
-    def each_4([n, c, syn]):
-        return add("Poolside", n, d.cats[c], syn, {})
-    d.ps.forEach(each_4)
-    def each_5([n, c, syn]):
-        return add("Unique", n, d.cats[c], syn, {})
-    d.us.forEach(each_5)
-    def each_6([n, c, syn, o, cl, ph, sample]):
-        return add("Tags", n, d.cats[c], syn, {"open": o, "close": cl, "ph": ph, "sample": sample})
-    d.dc.forEach(each_6)
-    def each_c_2(c):
-        return out.push({"src": "Snippets", "name": c.name, "cat": c.cat, "syn": c.syn, "hay": lower(c.name + " " + c.cat + " snippet " + c.syn), "sample": c.syn.slice(0, 80) + "…" if c.syn.length > 80 else c.syn, "ph": c.ph or None, "dyn": c.dyn or None})
-    SNIPPETS.forEach(each_c_2)
+    d.ps.forEach(lambda [n, c, syn]: add("Poolside", n, d.cats[c], syn, {}))
+    d.us.forEach(lambda [n, c, syn]: add("Unique", n, d.cats[c], syn, {}))
+    d.dc.forEach(lambda [n, c, syn, o, cl, ph, sample]: add("Tags", n, d.cats[c], syn, {"open": o, "close": cl, "ph": ph, "sample": sample}))
+    SNIPPETS.forEach(lambda c: out.push({"src": "Snippets", "name": c.name, "cat": c.cat, "syn": c.syn, "hay": lower(c.name + " " + c.cat + " snippet " + c.syn), "sample": c.syn.slice(0, 80) + "…" if c.syn.length > 80 else c.syn, "ph": c.ph or None, "dyn": c.dyn or None}))
     index = out
     return out
 def score(e, q, ql, tokens):
@@ -160,9 +120,7 @@ def score(e, q, ql, tokens):
         s = Math.max(s, 98)
     elif name.startsWith(ql):
         s = Math.max(s, 80)
-    def all_t(t):
-        return e.hay.indexOf(t) >= 0
-    if not s and tokens.every(all_t):
+    if not s and tokens.every(lambda t: e.hay.indexOf(t) >= 0):
         s = 40 + (20 if name.indexOf(tokens[0]) == 0 else 0) - (5 if e.src == "Poolside" or e.src == "Unique" else 0)
     return s
 def recent():
@@ -173,9 +131,7 @@ def recent():
         return []
 def remember(syn):
     try:
-        def keep_x(x):
-            return x != syn
-        localStorage.setItem(RECENT, JSON.stringify([syn].concat(recent().filter(keep_x)).slice(0, 12)))
+        localStorage.setItem(RECENT, JSON.stringify([syn].concat(recent().filter(lambda x: x != syn)).slice(0, 12)))
     except Exception as e:
         pass
 # what goes around the placeholder word: { pre, inner, post }; inner is null when the entry has no placeholder
@@ -278,11 +234,9 @@ async def openRecall():
     def pick(e, copyOnly):
         remember(e.syn)
         if copyOnly:
-            def then_2():
-                return 0 if window.PH and window.PH.toast else 0
             def on_error():
                 pass
-            navigator.clipboard.writeText(e.dyn() if e.dyn else e.full or e.syn).then(then_2).catch(on_error)
+            navigator.clipboard.writeText(e.dyn() if e.dyn else e.full or e.syn).then(lambda: 0 if window.PH and window.PH.toast else 0).catch(on_error)
             b = bg.querySelector(".rcl-item.sel .rcl-copy")
             if b:
                 b.textContent = "Copied!"
@@ -298,25 +252,11 @@ async def openRecall():
             return group == "All" or (CATS[group].test(e.cat or "") if CATS[group] else e.src == group)
         if not q:
             rec = recent()
-            def map_s(s):
-                def find_e(e):
-                    return e.syn == s
-                return all.find(find_e)
-            byRec = rec.map(map_s).filter(Boolean).filter(inGroup)
-            def keep_e(e):
-                return e.src == "Core syntax" and inGroup(e) and not byRec.includes(e)
-            core = all.filter(keep_e)
+            byRec = rec.map(lambda s: all.find(lambda e: e.syn == s)).filter(Boolean).filter(inGroup)
+            core = all.filter(lambda e: e.src == "Core syntax" and inGroup(e) and not byRec.includes(e))
             results = byRec.concat(core) if group == "All" or group == "Core syntax" else all.filter(inGroup).slice(0, 400)
         else:
-            def map_e(e):
-                return [e, score(e, q, ql, tokens)]
-            def keep_x_2(x):
-                return x[1] > 0
-            def compare_a(a, b):
-                return b[1] - a[1]
-            def map_x(x):
-                return x[0]
-            results = all.filter(inGroup).map(map_e).filter(keep_x_2).sort(compare_a).map(map_x)
+            results = all.filter(inGroup).map(lambda e: [e, score(e, q, ql, tokens)]).filter(lambda x: x[1] > 0).sort(lambda a, b: b[1] - a[1]).map(lambda x: x[0])
         if sel >= results.length:
             sel = 0
         list.textContent = ""
@@ -327,12 +267,10 @@ async def openRecall():
             list.append(el("div", {"class": "rcl-head", "text": "Recent and core syntax" if group == "All" and recent().length else "Core syntax"}))
         def each_e(e, i):
             pv = el("div", {"class": "rcl-prev"})
-            def onclick_3():
-                return pick(e)
-            def onclick_4(ev):
+            def onclick_3(ev):
                 ev.stopPropagation()
                 pick(e)
-            def onclick_5(ev):
+            def onclick_4(ev):
                 ev.stopPropagation()
                 sel = i
                 def on_error_2():
@@ -340,15 +278,15 @@ async def openRecall():
                 navigator.clipboard.writeText(e.dyn() if e.dyn else e.full or e.syn).catch(on_error_2)
                 remember(e.syn)
                 ev.currentTarget.textContent = "Copied!"
-            row = el("div", {"class": "rcl-item" + (" sel" if i == sel else ""), "onclick": onclick_3}, pv, el("div", {"class": "rcl-info"}, el("div", {"class": "rcl-name", "text": e.name}), el("div", {"class": "rcl-cat", "text": e.cat}), el("code", {"class": "rcl-syn", "text": e.syn})), el("div", {"class": "rcl-acts"}, el("button", {"class": "btn sm primary rcl-add", "type": "button", "text": "Add", "onclick": onclick_4}), el("button", {"class": "btn sm rcl-copy", "type": "button", "text": "Copy", "onclick": onclick_5})))
+            row = el("div", {"class": "rcl-item" + (" sel" if i == sel else ""), "onclick": lambda: pick(e)}, pv, el("div", {"class": "rcl-info"}, el("div", {"class": "rcl-name", "text": e.name}), el("div", {"class": "rcl-cat", "text": e.cat}), el("code", {"class": "rcl-syn", "text": e.syn})), el("div", {"class": "rcl-acts"}, el("button", {"class": "btn sm primary rcl-add", "type": "button", "text": "Add", "onclick": onclick_3}), el("button", {"class": "btn sm rcl-copy", "type": "button", "text": "Copy", "onclick": onclick_4})))
             list.append(row)
             preview(pv, e)
         results.slice(0, shown).forEach(each_e)
         if results.length > shown:
-            def onclick_6():
+            def onclick_5():
                 shown += PAGE
                 draw()
-            list.append(el("div", {"class": "rcl-more"}, el("button", {"class": "btn sm", "type": "button", "text": "Show " + Math.min(PAGE, results.length - shown) + " more (" + (results.length - shown) + " left)", "onclick": onclick_6})))
+            list.append(el("div", {"class": "rcl-more"}, el("button", {"class": "btn sm", "type": "button", "text": "Show " + Math.min(PAGE, results.length - shown) + " more (" + (results.length - shown) + " left)", "onclick": onclick_5})))
     def drawTabs():
         tabs.textContent = ""
         def each_g(g):
@@ -366,9 +304,7 @@ async def openRecall():
         if not rows.length:
             return
         sel = Math.max(0, Math.min(rows.length - 1, sel + d))
-        def each_r(r, i):
-            return r.classList.toggle("sel", i == sel)
-        rows.forEach(each_r)
+        rows.forEach(lambda r, i: r.classList.toggle("sel", i == sel))
         rows[sel].scrollIntoView({"block": "nearest"})
     def onKey(ev):
         if ev.key == "Escape":

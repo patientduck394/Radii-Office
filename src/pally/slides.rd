@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Slides: a slide strip, slide layouts, backgrounds for one or all slides, and a full screen Present mode. Unlicense.
 P = window.Palette
 X = window.PallyPro

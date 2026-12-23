@@ -57,10 +57,7 @@
     function place() {
       for (; ; ) {
         const a = {x: Math.floor((Math.random() * cols)), y: Math.floor((Math.random() * rows))};
-        function any_b(b) {
-          return (b.x === a.x) && (b.y === a.y);
-        }
-        if (!body.some(any_b)) {
+        if (!body.some((b) => ((b.x === a.x) && (b.y === a.y)))) {
           return a;
         }
       }
@@ -85,10 +82,7 @@
         t -= step;
         dir = want;
         const head = {x: (body[0].x + dir.x), y: (body[0].y + dir.y)};
-        function any_b_2(b, i) {
-          return ((i < (body.length - 1)) && (b.x === head.x)) && (b.y === head.y);
-        }
-        if (((((head.x < 0) || (head.y < 0)) || (head.x >= cols)) || (head.y >= rows)) || body.some(any_b_2)) {
+        if (((((head.x < 0) || (head.y < 0)) || (head.x >= cols)) || (head.y >= rows)) || body.some((b, i) => (((i < (body.length - 1)) && (b.x === head.x)) && (b.y === head.y)))) {
           S.over = true;
           return;
         }
@@ -128,10 +122,7 @@
       }
     }
     S.draw = draw_2;
-    function reward_2() {
-      return Math.min(30, S.score);
-    }
-    S.reward = reward_2;
+    S.reward = () => Math.min(30, S.score);
     return S;
   }
   ALIEN = [["..X..X..", "...XX...", "..XXXX..", ".XXXXXX.", "XX.XX.XX", "XXXXXXXX", ".X....X.", "X......X"], ["..X..X..", "X..XX..X", "X.XXXX.X", "XXXXXXXX", ".XXXXXX.", "..XXXX..", "..X..X..", ".X....X."]];
@@ -182,10 +173,7 @@
     function update_3(dt, h, p) {
       let alive, interval, edge, low, keys;
       hit = Math.max(0, (hit - dt));
-      function keep_b(b) {
-        return (b.t -= dt) > 0;
-      }
-      boom = boom.filter(keep_b);
+      boom = boom.filter((b) => ((b.t -= dt) > 0));
       if (S.over) {
         return;
       }
@@ -199,10 +187,7 @@
         b.y -= 150 * dt;
       }
       bullets.forEach(each_b_2);
-      function keep_b_2(b) {
-        return b.y > 8;
-      }
-      bullets = bullets.filter(keep_b_2);
+      bullets = bullets.filter((b) => (b.y > 8));
       for (let b of bullets) {
         for (let a of aliens) {
           if ((((a.alive && (b.x > (a.x - 1))) && (b.x < (a.x + 9))) && (b.y > a.y)) && (b.y < (a.y + 8))) {
@@ -215,19 +200,13 @@
         }
       }
       for (let b of bullets) {
-        function find_index_q(q) {
-          return (Math.abs(((q.x + 1) - b.x)) < 2) && (Math.abs(((q.y + 1) - b.y)) < 2.5);
-        }
-        const i = bunk.findIndex(find_index_q);
+        const i = bunk.findIndex((q) => ((Math.abs(((q.x + 1) - b.x)) < 2) && (Math.abs(((q.y + 1) - b.y)) < 2.5)));
         if (i >= 0) {
           bunk.splice(i, 1);
           b.y = -10;
         }
       }
-      function keep_a(a) {
-        return a.alive;
-      }
-      alive = aliens.filter(keep_a);
+      alive = aliens.filter((a) => a.alive);
       if (!alive.length) {
         wave += 1;
         S.score += 100;
@@ -259,10 +238,7 @@
           alive.forEach(each_a_2);
         }
       }
-      function any_a(a) {
-        return (a.y + 8) >= 92;
-      }
-      if (alive.some(any_a)) {
+      if (alive.some((a) => ((a.y + 8) >= 92))) {
         S.over = true;
         return;
       }
@@ -286,15 +262,9 @@
         e.y += ((55 + (wave * 4))) * dt;
       }
       enemy.forEach(each_e);
-      function keep_e(e) {
-        return e.y < H;
-      }
-      enemy = enemy.filter(keep_e);
+      enemy = enemy.filter((e) => (e.y < H));
       for (let e of enemy) {
-        function find_index_q_2(q) {
-          return (Math.abs(((q.x + 1) - e.x)) < 2) && (Math.abs(((q.y + 1) - e.y)) < 2.5);
-        }
-        const i = bunk.findIndex(find_index_q_2);
+        const i = bunk.findIndex((q) => ((Math.abs(((q.x + 1) - e.x)) < 2) && (Math.abs(((q.y + 1) - e.y)) < 2.5)));
         if (i >= 0) {
           bunk.splice(i, 1);
           e.y = H + 5;
@@ -329,26 +299,20 @@
         }
       }
       aliens.forEach(each_a_4);
-      function each_q(q) {
-        return rect(c, q.x, q.y, 2, 2, "#4ade80");
-      }
-      bunk.forEach(each_q);
-      function each_b_3(b) {
-        return rect(c, b.x, b.y, 1, 4, "#fde047");
-      }
-      bullets.forEach(each_b_3);
+      bunk.forEach((q) => rect(c, q.x, q.y, 2, 2, "#4ade80"));
+      bullets.forEach((b) => rect(c, b.x, b.y, 1, 4, "#fde047"));
       function each_e_2(e) {
         rect(c, e.x, e.y, 1, 2, "#f43f5e");
         rect(c, (e.x - 1), (e.y + 2), 3, 1, "#f43f5e");
         rect(c, e.x, (e.y + 3), 1, 2, "#fb7185");
       }
       enemy.forEach(each_e_2);
-      function each_b_4(b) {
+      function each_b_3(b) {
         rect(c, (b.x + 2), b.y, 1, 8, "#fde047");
         rect(c, b.x, (b.y + 3), 8, 1, "#fb923c");
         rect(c, (b.x + 1), (b.y + 1), 6, 6, "rgba(251,146,60,.6)");
       }
-      boom.forEach(each_b_4);
+      boom.forEach(each_b_3);
       if (!(((hit > 0) && (Math.floor((hit * 12)) % 2)))) {
         sprite(c, SHIP, (ship.x - 4), 95, "#22d3ee");
       }
@@ -358,10 +322,7 @@
       }
     }
     S.draw = draw_3;
-    function reward_3() {
-      return Math.min(30, Math.floor((S.score / 40)));
-    }
-    S.reward = reward_3;
+    S.reward = () => Math.min(30, Math.floor((S.score / 40)));
     return S;
   }
   function breakout() {
@@ -448,10 +409,7 @@
           ball = {x: pad.x, y: 96, vx: 0, vy: 0, stuck: true};
         }
       }
-      function any_b_3(b) {
-        return b.alive;
-      }
-      if (!bricks.some(any_b_3)) {
+      if (!bricks.some((b) => b.alive)) {
         level += 1;
         S.score += 50;
         build();
@@ -466,13 +424,13 @@
         rect(c, ((W - 8) - (i * 7)), 3, 5, 3, "#22d3ee");
       }
       rect(c, 0, 10, W, 1, "#334155");
-      function each_b_5(b) {
+      function each_b_4(b) {
         if (b.alive) {
           rect(c, b.x, b.y, 14, 5, cols[b.r]);
           rect(c, b.x, b.y, 14, 1, "rgba(255,255,255,.4)");
         }
       }
-      bricks.forEach(each_b_5);
+      bricks.forEach(each_b_4);
       rect(c, (pad.x - (pad.w / 2)), 97, pad.w, 3, "#e2e8f0");
       rect(c, (pad.x - (pad.w / 2)), 99, pad.w, 1, "#22d3ee");
       rect(c, (ball.x - 1), (ball.y - 1), 3, 3, "#fde047");
@@ -484,10 +442,7 @@
       }
     }
     S.draw = draw_4;
-    function reward_4() {
-      return Math.min(30, Math.floor((S.score / 25)));
-    }
-    S.reward = reward_4;
+    S.reward = () => Math.min(30, Math.floor((S.score / 25)));
     return S;
   }
   function runner() {
@@ -525,14 +480,8 @@
         }
         nextX = x + w;
       }
-      function keep_p(p) {
-        return (p.x + p.w) > (cam - 20);
-      }
-      plats = plats.filter(keep_p);
-      function keep_q(q) {
-        return (q.x > (cam - 20)) && (!q.got);
-      }
-      coinL = coinL.filter(keep_q);
+      plats = plats.filter((p) => ((p.x + p.w) > (cam - 20)));
+      coinL = coinL.filter((q) => ((q.x > (cam - 20)) && (!q.got)));
     }
     gen();
     function update_5(dt, h, p) {
@@ -591,12 +540,12 @@
       g.addColorStop(1, "#bde7f7");
       c.fillStyle = g;
       c.fillRect(0, 0, W, H);
-      function each_q_2(q) {
+      function each_q(q) {
         const x = ((((((q.x - (cam * q.s))) % 300) + 300)) % 300) - 40;
         rect(c, x, q.y, 22, 5, "#fff");
         rect(c, (x + 4), (q.y - 3), 12, 4, "#fff");
       }
-      clouds.forEach(each_q_2);
+      clouds.forEach(each_q);
       for (let i = 0; i < 6; i += 1) {
         const x = (((((((i * 70) - (cam * 0.25))) % 420) + 420)) % 420) - 60;
         c.fillStyle = "#7bc47f";
@@ -617,7 +566,7 @@
         rect(c, sx, pl.y, pl.w, 1, "#86efac");
       }
       plats.forEach(each_pl);
-      function each_q_3(q) {
+      function each_q_2(q) {
         let sx, w;
         if (!q.got) {
           sx = q.x - cam;
@@ -625,7 +574,7 @@
           rect(c, (sx - (w / 2)), (q.y - 2), w, 5, "#fde047");
         }
       }
-      coinL.forEach(each_q_3);
+      coinL.forEach(each_q_2);
       run = Math.floor((anim * 10)) % 2;
       rect(c, (px - 3), (py - 8), 6, 8, "#2563eb");
       rect(c, (px - 3), (py - 8), 6, 2, "#ef4444");
@@ -643,10 +592,7 @@
       }
     }
     S.draw = draw_5;
-    function reward_5() {
-      return Math.min(30, Math.floor((S.score / 30)));
-    }
-    S.reward = reward_5;
+    S.reward = () => Math.min(30, Math.floor((S.score / 30)));
     return S;
   }
   function pong() {
@@ -727,15 +673,9 @@
       }
     }
     S.draw = draw_6;
-    function reward_6() {
-      return won ? 15 : Math.min(8, (pm * 2));
-    }
-    S.reward = reward_6;
+    S.reward = () => (won ? 15 : Math.min(8, (pm * 2)));
     return S;
   }
   MAKERS = {snake: snake, invaders: invaders, breakout: breakout, runner: runner, pong: pong};
-  function make_2(k) {
-    return MAKERS[k]();
-  }
-  window.PoolRetro = {kinds: Object.keys(MAKERS), make: make_2, W: W, H: H};
+  window.PoolRetro = {kinds: Object.keys(MAKERS), make: (k) => MAKERS[k](), W: W, H: H};
 })();

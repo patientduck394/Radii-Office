@@ -1,9 +1,8 @@
-# radix: js
 # Flowbin Cloud client (Unlicense / CC0): sign in, shared workspaces and live collaboration for people AND agents.
 # A workspace is synced as small items (see entities.js): everyone's edits to different items just arrive, edits to the SAME item are merged
 # field by field (and line by line in text), and every change says whether a person or an agent made it.
 # On a site without the Flowbin Cloud server (like radii-office.com/flowbin/app) it quietly stays in local mode: no account, data in this browser.
-def fn_root_lrhf(root):
+def fn_root_k2h3(root):
     use strict
     FB = root.Flowbin
     UI = FB.ui
@@ -134,11 +133,7 @@ def fn_root_lrhf(root):
             except Exception as e:
                 return ""
         last = fn()
-        def find_x(x):
-            return x.id == wid
-        def find_x_2(x):
-            return x.id == last
-        pick = C.spaces.find(find_x) or C.spaces.find(find_x_2) or C.spaces[0]
+        pick = C.spaces.find(lambda x: x.id == wid) or C.spaces.find(lambda x: x.id == last) or C.spaces[0]
         if not pick:
             UI.toast("Could not find your workspace.", {"bad": True})
             C.mode = "local"
@@ -177,9 +172,7 @@ def fn_root_lrhf(root):
                 except Exception as e2:
                     # fine
                     pass
-                def find_x_3(x):
-                    return x.id != sp.id
-                other = C.spaces.find(find_x_3)
+                other = C.spaces.find(lambda x: x.id != sp.id)
                 if other:
                     return openSpace(other)
             setStatus("offline")
@@ -193,9 +186,7 @@ def fn_root_lrhf(root):
             C.name = res.name
             C.members = res.members
             if not wsObj:
-                def map_x(x):
-                    return {"key": x.key, "kind": x.kind, "data": x.data}
-                wsObj = E.implode(res.entities.map(map_x))
+                wsObj = E.implode(res.entities.map(lambda x: {"key": x.key, "kind": x.kind, "data": x.data}))
                 meta = {"seq": 0, "items": {}}
                 for x in res.entities:
                     meta.items[x.key] = {"v": x.version, "h": hashOf(None if x.data == None else E.stable(x.data))}
@@ -363,9 +354,7 @@ def fn_root_lrhf(root):
         FB.flush()
         try:
             for round in range(5):
-                def keep_o(o):
-                    return C.role != "commenter" or regex(r"^c:", "").test(o.key)
-                ops = pendingOps().filter(keep_o)
+                ops = pendingOps().filter(lambda o: C.role != "commenter" or regex(r"^c:", "").test(o.key))
                 if not ops.length:
                     setStatus("synced")
                     break
@@ -378,12 +367,8 @@ def fn_root_lrhf(root):
                         s.add(o._j)
                         if s.size > 12:
                             s.delete(s.values().next().value)
-                def map_o(o):
-                    return {"key": o.key, "kind": o.kind, "data": o.data, "base": o.base}
-                r = await api(W("/push"), "POST", {"ops": ops.map(map_o), "by": by})
-                def map_o_2(o):
-                    return [o.key, o]
-                sent = Map(ops.map(map_o_2))
+                r = await api(W("/push"), "POST", {"ops": ops.map(lambda o: {"key": o.key, "kind": o.kind, "data": o.data, "base": o.base}), "by": by})
+                sent = Map(ops.map(lambda o: [o.key, o]))
                 for a in r.applied:
                     const o = sent.get(a.key)
                     meta.items[a.key] = {"v": a.version, "h": o._h}
@@ -422,9 +407,7 @@ def fn_root_lrhf(root):
             return
         clearTimeout(pushT)
         while pushing:
-            def fn_r(r):
-                return setTimeout(r, 60)
-            await Promise(fn_r)
+            await Promise(lambda r: setTimeout(r, 60))
         await push()
     C.flushNow = flush_now
     async def sync_now(verbose):
@@ -443,9 +426,7 @@ def fn_root_lrhf(root):
             if reset:
                 meta = {"seq": 0, "items": {}}
                 base = Map()
-                def map_x_2(x):
-                    return {"key": x.key, "kind": x.kind, "data": x.data}
-                ws = E.implode(r.entities.map(map_x_2), {"chats": FB.ws().chats})
+                ws = E.implode(r.entities.map(lambda x: {"key": x.key, "kind": x.kind, "data": x.data}), {"chats": FB.ws().chats})
                 for x in r.entities:
                     meta.items[x.key] = {"v": x.version, "h": hashOf(None if x.data == None else E.stable(x.data))}
                     if x.data != None:
@@ -533,9 +514,7 @@ def fn_root_lrhf(root):
                 return
             if m.activity and m.activity.length:
                 for a in m.activity:
-                    def keep_x(x):
-                        return x.id != a.id
-                    C.activity = [a].concat(C.activity.filter(keep_x)).slice(0, 80)
+                    C.activity = [a].concat(C.activity.filter(lambda x: x.id != a.id)).slice(0, 80)
                     if not (m.by and m.by.id and String(m.by.id) == String(C.user.id) and m.by.kind == "user"):
                         C.unread += 1
                 FB.emit("activity")
@@ -569,20 +548,12 @@ def fn_root_lrhf(root):
         C.agentBusy = not not on
         sendPresence()
     C.setAgentBusy = set_agent_busy
-    def others_2(pageId):
-        def keep_p(p):
-            return String(p.id) != String(C.user and C.user.id) or p.tab != C.tab
-        def keep_p_2(p):
-            return String(p.id) != String(C.user and C.user.id) and (not pageId or p.page == pageId)
-        return C.presence.filter(keep_p).filter(keep_p_2)
-    C.others = others_2
+    C.others = lambda pageId: C.presence.filter(lambda p: String(p.id) != String(C.user and C.user.id) or p.tab != C.tab).filter(lambda p: String(p.id) != String(C.user and C.user.id) and (not pageId or p.page == pageId))
     async def loadActivity():
         try:
             C.activity = (await api(W("/activity?limit=60"))).activity
             seen = parseInt(localStorage.getItem(seenKey + C.wid) or "0", 10)
-            def keep_a(a):
-                return a.id > seen and not (a.actor_kind == "user" and a.actor_name == C.user.display)
-            C.unread = C.activity.filter(keep_a).length
+            C.unread = C.activity.filter(lambda a: a.id > seen and not (a.actor_kind == "user" and a.actor_name == C.user.display)).length
             FB.emit("activity")
         except Exception as e:
             # later
@@ -599,9 +570,7 @@ def fn_root_lrhf(root):
         FB.emit("activity")
     C.markSeen = mark_seen
     C.readOnly = readOnly
-    def can_comment():
-        return C.role != "viewer"
-    C.canComment = can_comment
+    C.canComment = lambda: C.role != "viewer"
     # ---------- sign out and account actions ----------
     async def sign_out():
         clearTimeout(pushT)
@@ -645,15 +614,11 @@ def fn_root_lrhf(root):
     # ---------- the sign-in screen ----------
     def gate(expired, joinCode):
         def fn_resolve(resolve):
-            def each_x(x):
-                return x.remove()
-            document.querySelectorAll(".gate").forEach(each_x)
+            document.querySelectorAll(".gate").forEach(lambda x: x.remove())
             mode = "up" if joinCode else "in"
             invEl = h("p", {"class": "ginv", "style": "display:none"})
             # filled in when the invite has been looked up (the form is never redrawn under the person's hands)
             if joinCode:
-                def then_r(r):
-                    return r.json()
                 def then_d(d):
                     if d.workspace:
                         invEl.textContent = ""
@@ -661,13 +626,11 @@ def fn_root_lrhf(root):
                         invEl.style.display = ""
                 def on_error():
                     pass
-                fetch("/api/invite/" + encodeURIComponent(joinCode)).then(then_r).then(then_d).catch(on_error)
+                fetch("/api/invite/" + encodeURIComponent(joinCode)).then(lambda r: r.json()).then(then_d).catch(on_error)
             root2 = h("div", {"class": "gate", "role": "dialog", "aria-modal": "true", "aria-label": "Sign in to Flowbin"})
             def finish(user):
                 root2.classList.add("out")
-                def later_2():
-                    return root2.remove()
-                setTimeout(later_2, 220)
+                setTimeout(lambda: root2.remove(), 220)
                 document.body.classList.remove("gated")
                 resolve(user)
             def draw():
@@ -729,15 +692,13 @@ def fn_root_lrhf(root):
                         busy(False)
                 form.addEventListener("submit", on_submit)
                 def map_2([k, t]):
-                    def onclick_5():
+                    def onclick_6():
                         mode = k
                         draw()
-                    return h("button", {"class": "gtab" + (" on" if mode == k or k == "in" and mode == "rec" else ""), "role": "tab", "type": "button", "onclick": onclick_5, "text": t})
+                    return h("button", {"class": "gtab" + (" on" if mode == k or k == "in" and mode == "rec" else ""), "role": "tab", "type": "button", "onclick": onclick_6, "text": t})
                 tabs = h("div", {"class": "gtabs", "role": "tablist"}, [["in", "Sign in"], ["up", "Create account"]].map(map_2))
                 root2.append(h("div", {"class": "gside"}, h("div", {"class": "gbrand"}, h("img", {"src": "logo-white.svg", "alt": "", "width": 44, "height": 34}), h("b", {"text": "Flowbin"})), h("h1", {"text": "One workspace for documents, data and automation."}), h("p", {"text": "Sign in to open your workspace on any device. Pages, databases, tasks and workflows stay in sync, and the AI agent works inside them."}), h("ul", {}, h("li", {"text": "Your AI key stays on your device"}), h("li", {"text": "Passwords are stored as salted hashes"}), h("li", {"text": "Export a full backup at any time"}))), h("div", {"class": "gmain"}, h("div", {"class": "gcard"}, invEl, h("h2", {"text": "Reset your password" if mode == "rec" else ("Your session ended" if expired else ("Create your account" if mode == "up" else "Welcome back"))}), h("p", {"class": "muted sm", "text": "Enter your username, the recovery code you saved when you created the account, and a new password."}) if mode == "rec" else tabs, form, h("p", {"class": "gfoot"}, "Froggy, the Flowbin mascot, is licensed under CC0. ", h("a", {"href": "brand/", "text": "Brand kit"})))))
-                def later_3():
-                    return user.focus()
-                setTimeout(later_3, 30)
+                setTimeout(lambda: user.focus(), 30)
             def showRecovery(code, user, isReset):
                 root2.textContent = ""
                 saved = False
@@ -745,9 +706,7 @@ def fn_root_lrhf(root):
                 def onchange_2(e):
                     go.disabled = not e.target.checked
                 cb = h("input", {"type": "checkbox", "id": "recsaved", "onchange": onchange_2})
-                def onclick_6():
-                    return finish(user)
-                go = h("button", {"class": "btn pri gbtn", "disabled": True, "text": "Continue to Flowbin", "onclick": onclick_6})
+                go = h("button", {"class": "btn pri gbtn", "disabled": True, "text": "Continue to Flowbin", "onclick": lambda: finish(user)})
                 def onclick_7():
                     try:
                         navigator.clipboard.writeText(code)
@@ -755,9 +714,7 @@ def fn_root_lrhf(root):
                     except Exception as e:
                         # fine
                         pass
-                def onclick_8():
-                    return UI.download("flowbin-recovery-code.txt", "Flowbin recovery code for " + user.username + "\n\n" + code + "\n\nKeep this file private. Anyone with this code and your username can reset your password.\n")
-                root2.append(h("div", {"class": "gmain solo"}, h("div", {"class": "gcard"}, h("h2", {"text": "Password changed" if isReset else "Account created"}), h("p", {"class": "muted", "text": "This is your recovery code. It is the only way to reset your password if you forget it, because Flowbin has no email address on file. Keep it somewhere safe. It is shown only once."}), box, h("div", {"class": "row gap wrap"}, h("button", {"class": "btn", "type": "button", "onclick": onclick_7}, ico("copy"), "Copy"), h("button", {"class": "btn", "type": "button", "onclick": onclick_8}, ico("download"), "Download")), h("label", {"class": "flab inline gcheck"}, cb, h("span", {"text": "I have saved my recovery code"})), go)))
+                root2.append(h("div", {"class": "gmain solo"}, h("div", {"class": "gcard"}, h("h2", {"text": "Password changed" if isReset else "Account created"}), h("p", {"class": "muted", "text": "This is your recovery code. It is the only way to reset your password if you forget it, because Flowbin has no email address on file. Keep it somewhere safe. It is shown only once."}), box, h("div", {"class": "row gap wrap"}, h("button", {"class": "btn", "type": "button", "onclick": onclick_7}, ico("copy"), "Copy"), h("button", {"class": "btn", "type": "button", "onclick": lambda: UI.download("flowbin-recovery-code.txt", "Flowbin recovery code for " + user.username + "\n\n" + code + "\n\nKeep this file private. Anyone with this code and your username can reset your password.\n")}, ico("download"), "Download")), h("label", {"class": "flab inline gcheck"}, cb, h("span", {"text": "I have saved my recovery code"})), go)))
             document.body.classList.add("gated")
             document.body.append(root2)
             draw()
@@ -779,4 +736,4 @@ def fn_root_lrhf(root):
         await api("/api/account", "DELETE", {"password": password})
         wipeDevice()
     C.account = {"rename": rename_2, "password": password_2, "recovery": recovery_2, "sessions": sessions_2, "signOutOthers": sign_out_others, "remove": remove_2}
-fn_root_lrhf(window if typeof(window) != "undefined" else globalThis)
+fn_root_k2h3(window if typeof(window) != "undefined" else globalThis)

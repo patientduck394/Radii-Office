@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # File icons: the File screen (and every other place that uses these names) draws them from Vadivam (https://github.com/praveenjuge/vadivam), MIT License, Copyright (c) Praveen Juge.
 # Loads right after office-shell.js and swaps these icons in the shell's icon table (OfficeShell.icons), so the File menu, its cards and the Documents list all match the Nova layout's icons.
 # Same icons as nova-icons.js; see ATTRIBUTIONS.md for the notice.

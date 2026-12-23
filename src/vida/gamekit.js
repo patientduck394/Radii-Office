@@ -239,10 +239,7 @@
       }
     }
     cv.addEventListener("pointerdown", on_pointerdown_2);
-    function on_contextmenu(e) {
-      return e.preventDefault();
-    }
-    cv.addEventListener("contextmenu", on_contextmenu);
+    cv.addEventListener("contextmenu", (e) => e.preventDefault());
     function on_pointerup(e) {
       if ((g.mode === "play") && def_.up) {
         def_.up(g, pos(e));
@@ -287,10 +284,7 @@
       }
       c.font = "500 17px Inter, system-ui, sans-serif";
       c.fillStyle = "#475569";
-      function each_l(l, i) {
-        return c.fillText(l, (W / 2), (268 + (i * 24)));
-      }
-      ((def_.help || [])).forEach(each_l);
+      ((def_.help || [])).forEach((l, i) => c.fillText(l, (W / 2), (268 + (i * 24))));
       gr = c.createLinearGradient(btn.x, btn.y, (btn.x + btn.w), btn.y);
       gr.addColorStop(0, "#f97316");
       gr.addColorStop(1, "#ea580c");

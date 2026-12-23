@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Tidepool paint: a vector and bitmap costume editor with a tool bar on the left (one or two columns), plus the Sounds tab.
 # Vector costumes keep their shapes (c.vec) and a crisp SVG picture (c.src); bitmap costumes are PNG pictures.
 def $(s, r):
@@ -9,9 +9,7 @@ PH = 720
 def I(n, s):
     return window.TPIcons.svg(n, s or 18)
 def esc(s):
-    def replace_c(c):
-        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-    return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
+    return String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
 def clamp(v, a, b):
     return Math.max(a, Math.min(b, v))
 E = None
@@ -46,9 +44,7 @@ def pathD(o):
     if not p.length:
         return ""
     if not o.smooth or p.length < 3:
-        def map_q(q):
-            return f3(q[0]) + " " + f3(q[1])
-        return "M" + p.map(map_q).join("L") + ("Z" if o.closed else "")
+        return "M" + p.map(lambda q: f3(q[0]) + " " + f3(q[1])).join("L") + ("Z" if o.closed else "")
     n = p.length
     def at(i):
         return p[(i + n) % n] if o.closed else p[clamp(i, 0, n - 1)]
@@ -79,9 +75,7 @@ def shape(o, hit):
         if hit:
             return ""
         lines = String(o.s).split("\n")
-        def map_l(l, i):
-            return "<tspan x=\"" + f3(o.x) + "\" dy=\"" + (o.size * 1.15 if i else 0) + "\">" + esc(l or " ") + "</tspan>"
-        return "<text x=\"" + f3(o.x) + "\" y=\"" + f3(o.y) + "\" font-size=\"" + o.size + "\" font-family=\"" + esc(o.font) + "\" font-weight=\"700\"" + a + ">" + lines.map(map_l).join("") + "</text>"
+        return "<text x=\"" + f3(o.x) + "\" y=\"" + f3(o.y) + "\" font-size=\"" + o.size + "\" font-family=\"" + esc(o.font) + "\" font-weight=\"700\"" + a + ">" + lines.map(lambda l, i: "<tspan x=\"" + f3(o.x) + "\" dy=\"" + (o.size * 1.15 if i else 0) + "\">" + esc(l or " ") + "</tspan>").join("") + "</text>"
     return ""
 def objSvg(o, live):
     return "<g" + (" data-id=\"" + o.id + "\"" if live else "") + ("" if isId(o.m) else " transform=\"matrix(" + o.m.map(f3).join(" ") + ")\"") + ">" + shape(o, False) + (shape(o, True) if live else "") + "</g>"
@@ -112,9 +106,7 @@ def blankVec():
 def uniqueName(t, base):
     n = base
     i = 2
-    def any_c(c):
-        return c.name == n
-    while t.costumes.some(any_c):
+    while t.costumes.some(lambda c: c.name == n):
         n = base + (i++)
     return n
 def build(pane):
@@ -166,9 +158,7 @@ def build(pane):
     $("#ptname").oninput = oninput_2
     bindCanvas()
     window.addEventListener("keydown", onKey, True)
-    def fn_2():
-        return fit()
-    ResizeObserver(fn_2).observe($("#ptview"))
+    ResizeObserver(lambda: fit()).observe($("#ptview"))
     def on_wheel(e):
         if e.ctrlKey:
             e.preventDefault()
@@ -201,9 +191,7 @@ def open(i):
     c = t.costumes[i]
     kind = "vector" if c.vec else "raster"
     S = {"t": t, "c": c, "kind": kind, "tool": P.vtool if kind == "vector" else P.rtool, "undo": [], "redo": [], "dirty": False, "sel": [], "doc": None, "cx": PW / 2, "cy": PH / 2, "rs": None, "poly": None}
-    def any_x(x):
-        return x[0] == S.tool
-    if not tools(kind).some(any_x):
+    if not tools(kind).some(lambda x: x[0] == S.tool):
         S.tool = tools(kind)[0][0]
     $("#ptname").value = c.name
     cv = $("#ptcv")
@@ -233,9 +221,7 @@ def open(i):
     drawList()
     setTimeout(fit, 0)
 def tools(kind):
-    def keep_x(x):
-        return not (E.target.isStage and x[0] == "center")
-    return (VT if kind == "vector" else RT).filter(keep_x)
+    return (VT if kind == "vector" else RT).filter(lambda x: not (E.target.isStage and x[0] == "center"))
 # ---------- tool bar, options bar ----------
 def drawAllUi():
     drawTools()
@@ -276,9 +262,7 @@ def drawTools():
         b.title = d[2]
         b.setAttribute("aria-label", d[2])
         b.innerHTML = I(d[1], 18)
-        def onclick_5():
-            return setTool(d[0])
-        b.onclick = onclick_5
+        b.onclick = lambda: setTool(d[0])
         box.appendChild(b)
     tools(S.kind).forEach(each_d)
 def setTool(t):
@@ -290,9 +274,7 @@ def setTool(t):
     else:
         P.rtool = t
     S.poly = None
-    def each_b(b):
-        return b.classList.toggle("on", b.dataset.t == t)
-    document.querySelectorAll(".pttool[data-t]").forEach(each_b)
+    document.querySelectorAll(".pttool[data-t]").forEach(lambda b: b.classList.toggle("on", b.dataset.t == t))
     $("#ptview").dataset.tool = t
     if S.kind == "vector":
         drawUi()
@@ -332,13 +314,13 @@ def swatch(key, onKey, label):
         if S:
             S._cu = 0
     c.addEventListener("change", on_change)
-    def onclick_6():
+    def onclick_5():
         P[onKey] = not P[onKey]
         no.classList.toggle("on", not P[onKey])
         if S:
             S._cu = 0
         applyStyle()
-    no.onclick = onclick_6
+    no.onclick = onclick_5
     w.append(lab, c, no)
     return w
 def drawOpts():
@@ -405,43 +387,25 @@ def drawOpts():
     if v:
         box.appendChild(opt("copy", "Copy", "Duplicate the selected shapes (Ctrl+D)", vDuplicate))
         box.appendChild(opt("trash", "", "Delete the selected shapes (Delete)", vDelete))
-        def opt_fn():
-            return vOrder(1)
-        box.appendChild(opt("arrow-up", "Front", "Bring to front", opt_fn))
-        def opt_fn_2():
-            return vOrder(-1)
-        box.appendChild(opt("arrow-down", "Back", "Send to back", opt_fn_2))
-        def opt_fn_3():
-            return vFlip(True)
-        box.appendChild(opt("split", "Flip", "Flip left and right", opt_fn_3))
-        def flip_v_fn():
-            return vFlip(False)
-        box.appendChild(flipV(flip_v_fn))
+        box.appendChild(opt("arrow-up", "Front", "Bring to front", lambda: vOrder(1)))
+        box.appendChild(opt("arrow-down", "Back", "Send to back", lambda: vOrder(-1)))
+        box.appendChild(opt("split", "Flip", "Flip left and right", lambda: vFlip(True)))
+        box.appendChild(flipV(lambda: vFlip(False)))
         box.appendChild(opt("spline", "Smooth", "Smooth or sharpen the selected line", vSmooth))
     else:
-        def opt_fn_4():
-            return rFlip(True)
-        box.appendChild(opt("split", "Flip", "Flip left and right", opt_fn_4))
-        def flip_v_fn_2():
-            return rFlip(False)
-        box.appendChild(flipV(flip_v_fn_2))
-        def opt_fn_5():
+        box.appendChild(opt("split", "Flip", "Flip left and right", lambda: rFlip(True)))
+        box.appendChild(flipV(lambda: rFlip(False)))
+        def opt_fn():
             dropSel()
             rSnap()
             S.ctx.clearRect(0, 0, PW, PH)
             rCommit()
-        box.appendChild(opt("trash", "Clear", "Clear the whole picture", opt_fn_5))
+        box.appendChild(opt("trash", "Clear", "Clear the whole picture", opt_fn))
     sep()
     box.appendChild(opt("image" if v else "spline", "To bitmap" if v else "To vector", "Turn this costume into a bitmap picture" if v else "Turn this costume into a vector shape", convert))
     z = document.createElement("span")
     z.className = "zoomrow"
-    def opt_fn_6():
-        return setZoom(P.zoom / 1.25)
-    def opt_fn_7():
-        return setZoom(P.zoom * 1.25)
-    def opt_fn_8():
-        return setZoom(1)
-    z.append(opt("minus", "", "Zoom out", opt_fn_6), Object.assign(document.createElement("b"), {"id": "ptzoom", "textContent": Math.round(P.zoom * 100) + "%"}), opt("plus", "", "Zoom in", opt_fn_7), opt("focus", "", "Fit to window", opt_fn_8))
+    z.append(opt("minus", "", "Zoom out", lambda: setZoom(P.zoom / 1.25)), Object.assign(document.createElement("b"), {"id": "ptzoom", "textContent": Math.round(P.zoom * 100) + "%"}), opt("plus", "", "Zoom in", lambda: setZoom(P.zoom * 1.25)), opt("focus", "", "Fit to window", lambda: setZoom(1)))
     box.appendChild(z)
 # a change of color or width goes to the selected shapes too
 def applyStyle():
@@ -475,9 +439,7 @@ def applyStyle():
     vSaveSoon()
 # ---------- vector: drawing and selecting ----------
 def selObjs():
-    def keep_o(o):
-        return S.sel.includes(o.id)
-    return S.doc.objs.filter(keep_o)
+    return S.doc.objs.filter(lambda o: S.sel.includes(o.id))
 def svgEl():
     return $("#ptsvg")
 def k1():
@@ -487,9 +449,7 @@ def sp(e):
     r = svgEl().getBoundingClientRect()
     return [(e.clientX - r.left) / r.width * 480 - 240, (e.clientY - r.top) / r.height * 360 - 180]
 def renderVec():
-    def map_o(o):
-        return objSvg(o, True)
-    $("#ptcontent").innerHTML = S.doc.objs.map(map_o).join("")
+    $("#ptcontent").innerHTML = S.doc.objs.map(lambda o: objSvg(o, True)).join("")
     drawUi()
 def lbox(o):
     # the shape's box before its matrix is applied
@@ -502,27 +462,17 @@ def lbox(o):
     except Exception as e:
         pass
     if o.t == "path":
-        def map_p(p):
-            return p[0]
-        def map_p_2(p):
-            return p[1]
-        xs = o.pts.map(map_p)
-        ys = o.pts.map(map_p_2)
+        xs = o.pts.map(lambda p: p[0])
+        ys = o.pts.map(lambda p: p[1])
         return [Math.min(*xs), Math.min(*ys), Math.max(*xs), Math.max(*ys)]
     return [0, 0, 1, 1]
 def corners(o):
     b = lbox(o)
-    def map_p_3(p):
-        return ap(o.m, p[0], p[1])
-    return [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map(map_p_3)
+    return [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map(lambda p: ap(o.m, p[0], p[1]))
 def aabb(o):
-    def map_p_4(p):
-        return p[0]
-    def map_p_5(p):
-        return p[1]
     c = corners(o)
-    xs = c.map(map_p_4)
-    ys = c.map(map_p_5)
+    xs = c.map(lambda p: p[0])
+    ys = c.map(lambda p: p[1])
     return [Math.min(*xs), Math.min(*ys), Math.max(*xs), Math.max(*ys)]
 # the frame around the selection: one object keeps its own tilt, several use the screen axes
 def frame():
@@ -537,18 +487,16 @@ def frame():
     v0 = 1e9
     v1 = -1e9
     def each_o_4(o):
-        def each_p(p):
+        def each_p_2(p):
             u = p[0] * ex[0] + p[1] * ex[1]
             v = p[0] * ey[0] + p[1] * ey[1]
             u0 = Math.min(u0, u)
             u1 = Math.max(u1, u)
             v0 = Math.min(v0, v)
             v1 = Math.max(v1, v)
-        return corners(o).forEach(each_p)
+        return corners(o).forEach(each_p_2)
     sel.forEach(each_o_4)
-    def at_2(a, b):
-        return [ex[0] * (u0 + a * (u1 - u0)) + ey[0] * (v0 + b * (v1 - v0)), ex[1] * (u0 + a * (u1 - u0)) + ey[1] * (v0 + b * (v1 - v0))]
-    return {"th": th, "ex": ex, "ey": ey, "u0": u0, "v0": v0, "w": u1 - u0, "h": v1 - v0, "at": at_2}
+    return {"th": th, "ex": ex, "ey": ey, "u0": u0, "v0": v0, "w": u1 - u0, "h": v1 - v0, "at": lambda a, b: [ex[0] * (u0 + a * (u1 - u0)) + ey[0] * (v0 + b * (v1 - v0)), ex[1] * (u0 + a * (u1 - u0)) + ey[1] * (v0 + b * (v1 - v0))]}
 def drawUi():
     ui = $("#ptui")
     if not ui or not S or S.kind != "vector":
@@ -561,17 +509,15 @@ def drawUi():
         def each_o_5(o):
             if o.t != "path":
                 return
-            def each_p_2(p, i):
+            def each_p_3(p, i):
                 w = ap(o.m, p[0], p[1])
                 h += "<circle data-node=\"" + o.id + ":" + i + "\" cx=\"" + w[0] + "\" cy=\"" + w[1] + "\" r=\"" + r * 1.1 + "\" fill=\"#fff\" stroke=\"#0891b2\" stroke-width=\"" + 2 * k + "\"/>"
-            o.pts.forEach(each_p_2)
+            o.pts.forEach(each_p_3)
         sel.forEach(each_o_5)
     elif sel.length and S.tool == "select":
         f = frame()
         const p = [f.at(0, 0), f.at(1, 0), f.at(1, 1), f.at(0, 1)]
-        def map_q_2(q):
-            return q.join(",")
-        h += "<polygon points=\"" + p.map(map_q_2).join(" ") + "\" fill=\"none\" stroke=\"#0891b2\" stroke-width=\"" + 1.5 * k + "\" stroke-dasharray=\"" + 5 * k + " " + 3 * k + "\" pointer-events=\"none\"/>"
+        h += "<polygon points=\"" + p.map(lambda q: q.join(",")).join(" ") + "\" fill=\"none\" stroke=\"#0891b2\" stroke-width=\"" + 1.5 * k + "\" stroke-dasharray=\"" + 5 * k + " " + 3 * k + "\" pointer-events=\"none\"/>"
         def each_q(q):
             w = f.at(q[0], q[1])
             h += "<rect data-h=\"" + q.join(",") + "\" x=\"" + (w[0] - r) + "\" y=\"" + (w[1] - r) + "\" width=\"" + 2 * r + "\" height=\"" + 2 * r + "\" rx=\"" + r * .3 + "\" fill=\"#fff\" stroke=\"#0891b2\" stroke-width=\"" + 1.6 * k + "\"/>"
@@ -584,11 +530,7 @@ def drawUi():
         h += "<rect x=\"" + Math.min(m[0], m[2]) + "\" y=\"" + Math.min(m[1], m[3]) + "\" width=\"" + Math.abs(m[2] - m[0]) + "\" height=\"" + Math.abs(m[3] - m[1]) + "\" fill=\"rgba(8,145,178,.12)\" stroke=\"#0891b2\" stroke-width=\"" + k + "\" stroke-dasharray=\"" + 4 * k + " " + 3 * k + "\" pointer-events=\"none\"/>"
     if S.poly:
         const p = S.poly.pts.concat([S.poly.hover] if S.poly.hover else [])
-        def map_q_3(q):
-            return q.join(",")
-        def map_q_4(q, i):
-            return "<circle cx=\"" + q[0] + "\" cy=\"" + q[1] + "\" r=\"" + (3 if i else 5) * k + "\" fill=\"#fff\" stroke=\"#0891b2\" stroke-width=\"" + k + "\" pointer-events=\"none\"/>"
-        h += "<polyline points=\"" + p.map(map_q_3).join(" ") + "\" fill=\"none\" stroke=\"#0891b2\" stroke-width=\"" + 2 * k + "\" stroke-dasharray=\"" + 5 * k + " " + 3 * k + "\" pointer-events=\"none\"/>" + S.poly.pts.map(map_q_4).join("")
+        h += "<polyline points=\"" + p.map(lambda q: q.join(",")).join(" ") + "\" fill=\"none\" stroke=\"#0891b2\" stroke-width=\"" + 2 * k + "\" stroke-dasharray=\"" + 5 * k + " " + 3 * k + "\" pointer-events=\"none\"/>" + S.poly.pts.map(lambda q, i: "<circle cx=\"" + q[0] + "\" cy=\"" + q[1] + "\" r=\"" + (3 if i else 5) * k + "\" fill=\"#fff\" stroke=\"#0891b2\" stroke-width=\"" + k + "\" pointer-events=\"none\"/>").join("")
     if S.preview:
         h += S.preview
     ui.innerHTML = h
@@ -624,9 +566,7 @@ def strokeFor():
     return P.stroke if P.strokeOn else None
 def hitObj(e):
     g = e.target.closest and e.target.closest("[data-id]")
-    def find_o(o):
-        return o.id == g.dataset.id
-    return S.doc.objs.find(find_o) if g else None
+    return S.doc.objs.find(lambda o: o.id == g.dataset.id) if g else None
 def bindCanvas():
     box = $("#ptbox")
     down = None
@@ -683,9 +623,7 @@ def vDown(e):
             const f = frame()
             key = hd.dataset.h
             vPush()
-            def map_o_2(o):
-                return [o, o.m.slice()]
-            orig = selObjs().map(map_o_2)
+            orig = selObjs().map(lambda o: [o, o.m.slice()])
             if key == "rot":
                 const c = f.at(.5, .5)
                 return {"type": "rot", "f": f, "c": c, "a0": Math.atan2(p[1] - c[1], p[0] - c[0]), "orig": orig}
@@ -693,9 +631,7 @@ def vDown(e):
             return {"type": "scale", "f": f, "u": q[0], "v": q[1], "A": f.at(1 - q[0], 1 - q[1]), "orig": orig}
         if nd:
             const [id, i] = nd.dataset.node.split(":")
-            def find_x(x):
-                return x.id == id
-            const o = S.doc.objs.find(find_x)
+            const o = S.doc.objs.find(lambda x: x.id == id)
             vPush()
             return {"type": "node", "o": o, "i": +i}
         const o = hitObj(e)
@@ -710,17 +646,13 @@ def vDown(e):
             return None
         if o:
             if e.shiftKey:
-                def keep_x_2(x):
-                    return x != o.id
-                S.sel = S.sel.filter(keep_x_2) if S.sel.includes(o.id) else S.sel.concat(o.id)
+                S.sel = S.sel.filter(lambda x: x != o.id) if S.sel.includes(o.id) else S.sel.concat(o.id)
             elif not S.sel.includes(o.id):
                 S.sel = [o.id]
             drawOptsSoon()
             vPush()
             drawUi()
-            def map_x(x):
-                return [x, x.m.slice()]
-            return {"type": "move", "p": p, "orig": selObjs().map(map_x), "moved": False}
+            return {"type": "move", "p": p, "orig": selObjs().map(lambda x: [x, x.m.slice()]), "moved": False}
         if not e.shiftKey:
             S.sel = []
         S.marquee = [p[0], p[1], p[0], p[1]]
@@ -809,14 +741,10 @@ def eraseAt(e, d):
     for el in els:
         const g = el.closest and el.closest("[data-id]")
         if g:
-            def find_index_o(o):
-                return o.id == g.dataset.id
-            i = S.doc.objs.findIndex(find_index_o)
+            i = S.doc.objs.findIndex(lambda o: o.id == g.dataset.id)
             if i >= 0:
                 S.doc.objs.splice(i, 1)
-                def keep_x_3(x):
-                    return x != g.dataset.id
-                S.sel = S.sel.filter(keep_x_3)
+                S.sel = S.sel.filter(lambda x: x != g.dataset.id)
                 d.n += 1
                 renderVec()
             break
@@ -890,9 +818,7 @@ def vMove(e, d):
         l = d.pts[d.pts.length - 1]
         if Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.8 * k:
             d.pts.push(p)
-            def map_q_5(q):
-                return q.join(" ")
-            S.preview = "<path d=\"M" + d.pts.map(map_q_5).join("L") + "\" fill=\"none\" stroke=\"" + P.fill + "\" stroke-width=\"" + P.sw + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\" pointer-events=\"none\"/>"
+            S.preview = "<path d=\"M" + d.pts.map(lambda q: q.join(" ")).join("L") + "\" fill=\"none\" stroke=\"" + P.fill + "\" stroke-width=\"" + P.sw + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\" pointer-events=\"none\"/>"
             drawUi()
     elif d.type == "shape":
         d.b = p
@@ -940,13 +866,11 @@ def vUp(e, d):
         x1 = Math.max(m[0], m[2])
         y0 = Math.min(m[1], m[3])
         y1 = Math.max(m[1], m[3])
-        def keep_o_2(o):
+        def keep_o(o):
             b = aabb(o)
             return b[0] <= x1 and b[2] >= x0 and b[1] <= y1 and b[3] >= y0
-        def map_o_3(o):
-            return o.id
-        hit = S.doc.objs.filter(keep_o_2).map(map_o_3)
-        S.sel = [*Set(S.sel.concat(hit))] if e.shiftKey else hit
+        hit = S.doc.objs.filter(keep_o).map(lambda o: o.id)
+        S.sel = list(Set(S.sel.concat(hit))) if e.shiftKey else hit
         drawUi()
         drawOptsSoon()
         return
@@ -999,9 +923,7 @@ def vDbl(e):
         const o = selObjs()[0]
         if nd:
             const [id, i] = nd.dataset.node.split(":")
-            def find_x_2(x):
-                return x.id == id
-            ob = S.doc.objs.find(find_x_2)
+            ob = S.doc.objs.find(lambda x: x.id == id)
             if ob.pts.length > 2:
                 vPush()
                 ob.pts.splice(+i, 1)
@@ -1069,16 +991,12 @@ def toPath(o):
         pts = [[o.x, o.y], [o.x + o.w, o.y], [o.x + o.w, o.y + o.h], [o.x, o.y + o.h]]
     elif o.t == "ellipse":
         smooth = True
-        def from_fn(_, i):
-            return [o.cx + Math.cos(i * Math.PI / 4) * o.rx, o.cy + Math.sin(i * Math.PI / 4) * o.ry]
-        pts = Array.from({"length": 8}, from_fn)
+        pts = Array.from({"length": 8}, lambda _, i: [o.cx + Math.cos(i * Math.PI / 4) * o.rx, o.cy + Math.sin(i * Math.PI / 4) * o.ry])
     else:
         return
     vPush()
     keep = {"id": o.id, "fill": o.fill, "stroke": o.stroke, "sw": o.sw}
-    def each_k(k):
-        return js("delete o[k]")
-    Object.keys(o).forEach(each_k)
+    js(r"""Object.keys(o).forEach((k) => delete o[k]);""")
     Object.assign(o, keep, {"t": "path", "pts": pts, "closed": True, "smooth": smooth, "m": m})
     vDirty()
 def vDuplicate():
@@ -1086,21 +1004,19 @@ def vDuplicate():
     if not sel.length:
         return
     vPush()
-    def map_o_4(o):
+    def map_o(o):
         c = JSON.parse(JSON.stringify(o))
         c.id = newId()
         c.m = mul(T(10, 10), c.m)
         S.doc.objs.push(c)
         return c.id
-    S.sel = sel.map(map_o_4)
+    S.sel = sel.map(map_o)
     vDirty()
 def vDelete():
     if not S.sel.length:
         return
     vPush()
-    def keep_o_3(o):
-        return not S.sel.includes(o.id)
-    S.doc.objs = S.doc.objs.filter(keep_o_3)
+    S.doc.objs = S.doc.objs.filter(lambda o: not S.sel.includes(o.id))
     S.sel = []
     vDirty()
 def vOrder(dir):
@@ -1108,9 +1024,7 @@ def vOrder(dir):
     if not sel.length:
         return
     vPush()
-    def keep_o_4(o):
-        return not sel.includes(o)
-    rest = S.doc.objs.filter(keep_o_4)
+    rest = S.doc.objs.filter(lambda o: not sel.includes(o))
     S.doc.objs = rest.concat(sel) if dir > 0 else sel.concat(rest)
     vDirty()
 def vFlip(h):
@@ -1137,9 +1051,7 @@ def vFlip(h):
     sel.forEach(each_o_7)
     vDirty()
 def vSmooth():
-    def keep_o_5(o):
-        return o.t == "path"
-    sel = selObjs().filter(keep_o_5)
+    sel = selObjs().filter(lambda o: o.t == "path")
     if not sel.length:
         return E.toast("Pick a line or polygon first!")
     vPush()
@@ -1178,9 +1090,7 @@ def saveVector():
     let h
     let cx
     let cy
-    def map_o_5(o):
-        return objSvg(o, False)
-    body = S.doc.objs.map(map_o_5).join("")
+    body = S.doc.objs.map(lambda o: objSvg(o, False)).join("")
     if t.isStage:
         vb = [-240, -180, 480, 360]
         w = 480
@@ -1194,9 +1104,7 @@ def saveVector():
         cx = 1
         cy = 1
     else:
-        def map_o_6(o):
-            return (o.sw or 0) * Math.max(1, Math.hypot(o.m[0], o.m[1])) / 2 + 2
-        pad = Math.max(2, *S.doc.objs.map(map_o_6))
+        pad = Math.max(2, *S.doc.objs.map(lambda o: (o.sw or 0) * Math.max(1, Math.hypot(o.m[0], o.m[1])) / 2 + 2))
         vb = [bb.x - pad, bb.y - pad, bb.width + 2 * pad, bb.height + 2 * pad]
         w = vb[2]
         h = vb[3]
@@ -1251,9 +1159,7 @@ def rDown(e):
     if tl == "pick":
         const d = ctx.getImageData(Math.round(clamp(p[0], 0, PW - 1)), Math.round(clamp(p[1], 0, PH - 1)), 1, 1).data
         if d[3]:
-            def map_x_2(x):
-                return x.toString(16).padStart(2, "0")
-            P.fill = "#" + [d[0], d[1], d[2]].map(map_x_2).join("")
+            P.fill = "#" + [d[0], d[1], d[2]].map(lambda x: x.toString(16).padStart(2, "0")).join("")
             P.fillOn = True
             drawOpts()
         return None
@@ -1275,9 +1181,7 @@ def rDown(e):
             ctx.fillStyle = P.fill
             ctx.font = "700 " + P.fsize * 2 + "px " + P.font
             ctx.textBaseline = "alphabetic"
-            def each_l(l, i):
-                return ctx.fillText(l, p[0], p[1] + i * P.fsize * 2.3)
-            s.split("\n").forEach(each_l)
+            s.split("\n").forEach(lambda l, i: ctx.fillText(l, p[0], p[1] + i * P.fsize * 2.3))
             ctx.restore()
             rCommit()
         askText("", ask_text_fn_s_3)
@@ -1594,17 +1498,13 @@ async def convert():
     flush()
     if S.kind == "vector":
         # draw the shapes onto the bitmap canvas
-        def map_o_7(o):
-            return objSvg(o, False)
-        body = S.doc.objs.map(map_o_7).join("")
+        body = S.doc.objs.map(lambda o: objSvg(o, False)).join("")
         uri = toUri(svgDoc([-240, -180, 480, 360], PW, PH, body))
         const ox = S.doc.ox
         const oy = S.doc.oy
         def fn_res(res, rej):
             i = Image()
-            def onload_2():
-                return res(i)
-            i.onload = onload_2
+            i.onload = lambda: res(i)
             i.onerror = rej
             i.src = uri
         im = await Promise(fn_res)
@@ -1670,11 +1570,7 @@ def undo():
             return
         S.redo.push(JSON.stringify(S.doc))
         S.doc = JSON.parse(S.undo.pop())
-        def keep_id(id):
-            def any_o(o):
-                return o.id == id
-            return S.doc.objs.some(any_o)
-        S.sel = S.sel.filter(keep_id)
+        S.sel = S.sel.filter(lambda id: S.doc.objs.some(lambda o: o.id == id))
         vDirty()
         return
     dropSel(True)
@@ -1725,9 +1621,7 @@ def onKey(e):
             vDuplicate()
         elif k == "a" and S.kind == "vector":
             e.preventDefault()
-            def map_o_8(o):
-                return o.id
-            S.sel = S.doc.objs.map(map_o_8)
+            S.sel = S.doc.objs.map(lambda o: o.id)
             drawUi()
         elif k == "c" and S.kind == "raster" and S.rs:
             rs = S.rs
@@ -1783,9 +1677,7 @@ def onKey(e):
         selObjs().forEach(each_o_9)
         vDirty()
         return
-    def find_x_3(x):
-        return x[3] == k
-    t = tools(S.kind).find(find_x_3)
+    t = tools(S.kind).find(lambda x: x[3] == k)
     if t and not e.altKey:
         setTool(t[0])
 def askText(initial, cb):
@@ -1815,16 +1707,16 @@ def drawList():
         d = document.createElement("div")
         d.className = "citem" + (" on" if i == t.cur else "")
         d.innerHTML = "<b>" + (i + 1) + "</b><div class=\"th\"><img alt=\"\" src=\"" + c.src + "\"></div><span>" + esc(c.name) + "</span>"
-        def onclick_7():
+        def onclick_6():
             if i != t.cur:
                 flush()
                 open(i)
                 E.drawSprites()
                 E.rt.render()
-        d.onclick = onclick_7
+        d.onclick = onclick_6
         def oncontextmenu_2(e):
             e.preventDefault()
-            def fn_3():
+            def fn_2():
                 flush()
                 E.pushUndo()
                 n = E.clone(c)
@@ -1835,7 +1727,7 @@ def drawList():
                     E.drawSprites()
                 E.rt.preload(t).then(then_6)
                 E.changed()
-            def fn_4():
+            def fn_3():
                 if t.costumes.length < 2:
                     return
                 E.pushUndo()
@@ -1846,7 +1738,7 @@ def drawList():
                 E.drawSprites()
                 E.rt.render()
                 E.changed()
-            E.ctxMenu(e, [["Duplicate", fn_3], ["Delete", fn_4]])
+            E.ctxMenu(e, [["Duplicate", fn_2], ["Delete", fn_3]])
         d.oncontextmenu = oncontextmenu_2
         box.appendChild(d)
     t.costumes.forEach(each_c)
@@ -1856,22 +1748,12 @@ def library():
     body = document.createElement("div")
     body.className = "libgrid"
     L = window.TidepoolLib
-    def map_d(d):
-        def fn_5():
-            return L.backdrop(d[0])
-        return [d[0], L.svgUri(d[1]), fn_5]
-    def flat_map_d(d):
-        def map_cd(cd):
-            def fn_6():
-                return L.costumeOf(cd)
-            return [cd[0], L.costumeOf(cd).src, fn_6]
-        return d[1].map(map_cd)
-    items = L.BACKDROPS.map(map_d) if t.isStage else L.SPRITES.flatMap(flat_map_d)
+    items = L.BACKDROPS.map(lambda d: [d[0], L.svgUri(d[1]), lambda: L.backdrop(d[0])]) if t.isStage else L.SPRITES.flatMap(lambda d: d[1].map(lambda cd: [cd[0], L.costumeOf(cd).src, lambda: L.costumeOf(cd)]))
     def each_it(it):
         b = document.createElement("button")
         b.className = "libitem" + (" wide" if t.isStage else "")
         b.innerHTML = "<img alt=\"\" src=\"" + it[1] + "\"><span>" + esc(it[0]) + "</span>"
-        def onclick_8():
+        def onclick_7():
             back.remove()
             E.pushUndo()
             c = it[2]()
@@ -1884,7 +1766,7 @@ def library():
                 E.rt.render()
             E.rt.preload(t).then(then_7)
             E.changed()
-        b.onclick = onclick_8
+        b.onclick = onclick_7
         body.appendChild(b)
     items.forEach(each_it)
     back = E.modal("Choose a backdrop" if t.isStage else "Choose a costume", body, [{"label": "Close"}])
@@ -1901,44 +1783,38 @@ def showSounds(Ed):
         row = document.createElement("div")
         row.className = "sditem"
         row.innerHTML = "<button class=\"btn play\" aria-label=\"Play\">" + I("play", 16) + "</button><input type=\"text\" value=\"" + esc(s.name) + "\" maxlength=\"30\"><button class=\"btn del\" aria-label=\"Delete\">" + I("trash", 16) + "</button>"
-        def onclick_9():
-            def then_b(b):
-                return E.rt.playBuffer(b, t)
-            def on_error_2():
-                return E.toast("That sound could not be played")
-            return E.rt.soundBuffer(s).then(then_b).catch(on_error_2)
-        row.querySelector(".play").onclick = onclick_9
+        row.querySelector(".play").onclick = lambda: E.rt.soundBuffer(s).then(lambda b: E.rt.playBuffer(b, t)).catch(lambda: E.toast("That sound could not be played"))
         def oninput_5(e):
             s.name = e.target.value or "sound"
             E.changed()
         row.querySelector("input").oninput = oninput_5
-        def onclick_10():
+        def onclick_8():
             E.pushUndo()
             t.sounds.splice(i, 1)
             showSounds(E)
             E.changed()
-        row.querySelector(".del").onclick = onclick_10
+        row.querySelector(".del").onclick = onclick_8
         list.appendChild(row)
     t.sounds.forEach(each_s)
-    def onclick_11():
+    def onclick_9():
         body = document.createElement("div")
         body.className = "libgrid"
         def each_d_2(d):
             b = document.createElement("button")
             b.className = "libitem"
             b.innerHTML = "<span class=\"snd\">" + I("volume-2", 22) + "</span><span>" + d[0] + "</span>"
-            def onclick_12():
+            def onclick_10():
                 back.remove()
                 E.pushUndo()
                 t.sounds.push(window.TidepoolLib.soundOf(d[0]))
                 showSounds(E)
                 E.changed()
-            b.onclick = onclick_12
+            b.onclick = onclick_10
             body.appendChild(b)
         window.TidepoolLib.SOUNDS.forEach(each_d_2)
         back = E.modal("Choose a sound", body, [{"label": "Close"}])
-    $("#sdLib").onclick = onclick_11
-    def onclick_13():
+    $("#sdLib").onclick = onclick_9
+    def onclick_11():
         inp = document.createElement("input")
         inp.type = "file"
         inp.accept = "audio/*"
@@ -1950,9 +1826,7 @@ def showSounds(Ed):
                     continue
                 def fn_r(r):
                     fr = FileReader()
-                    def onload_3():
-                        return r(fr.result)
-                    fr.onload = onload_3
+                    fr.onload = lambda: r(fr.result)
                     fr.readAsDataURL(f)
                 src = await Promise(fn_r)
                 E.pushUndo()
@@ -1961,7 +1835,7 @@ def showSounds(Ed):
             E.changed()
         inp.onchange = onchange_5
         inp.click()
-    $("#sdUp").onclick = onclick_13
+    $("#sdUp").onclick = onclick_11
     $("#sdRec").onclick = record
 async def record():
     btn = $("#sdRec")
@@ -1975,32 +1849,24 @@ async def record():
         record.rec = rec
         btn.querySelector("span").textContent = "Stop recording"
         btn.classList.add("rec")
-        def ondataavailable_2(e):
-            return chunks.push(e.data)
-        rec.ondataavailable = ondataavailable_2
+        rec.ondataavailable = lambda e: chunks.push(e.data)
         def onstop_2():
-            def each_x(x):
-                return x.stop()
-            stream.getTracks().forEach(each_x)
+            stream.getTracks().forEach(lambda x: x.stop())
             record.rec = None
             btn.classList.remove("rec")
             fr = FileReader()
-            def onload_4():
+            def onload_2():
                 E.pushUndo()
                 n = 1
-                def any_s(s):
-                    return s.name == "recording" + n
-                while E.target.sounds.some(any_s):
+                while E.target.sounds.some(lambda s: s.name == "recording" + n):
                     n += 1
                 E.target.sounds.push({"name": "recording" + n, "src": fr.result})
                 showSounds(E)
                 E.changed()
-            fr.onload = onload_4
+            fr.onload = onload_2
             fr.readAsDataURL(Blob(chunks, {"type": rec.mimeType}))
         rec.onstop = onstop_2
         rec.start()
     except Exception as e:
         alert("The microphone could not be used: " + e.message)
-def state_2():
-    return S
-window.TidepoolPaint = {"show": show, "showSounds": showSounds, "flush": flush, "undo": undo, "redo": redo, "state": state_2, "P": P, "convert": convert}
+window.TidepoolPaint = {"show": show, "showSounds": showSounds, "flush": flush, "undo": undo, "redo": redo, "state": lambda: S, "P": P, "convert": convert}

@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # BitLang! The tiny game language behind Bitbook's Programs skill.
 # A Python-feeling language with indentation, `fn` functions and event
@@ -9,7 +8,7 @@
 # `.bl-prog` block in a note or page comes alive when you click it!
 # Identical copy in Bitbook and Omicron.
 # =====================================================================
-def fn_vkio():
+def fn_f8p0():
     use strict
     # ================= Errors =================
     @function
@@ -4214,9 +4213,7 @@ def fn_vkio():
                     at = code.selectionStart
                     before = code.value.slice(0, at)
                     cur = before.slice(before.lastIndexOf("\n") + 1)
-                    def find_ln(ln):
-                        return ln.trim()
-                    prev = before.split("\n").reverse().find(find_ln) or ""
+                    prev = before.split("\n").reverse().find(lambda ln: ln.trim()) or ""
                     ind = regex(r"^\s*", "").exec(cur if cur.trim() else prev)[0] + ("    " if not cur.trim() and regex(r":\s*$", "").test(prev) else "")
                     text = ("\n" if cur.trim() else "") + ind + line + "\n"
                     code.focus()
@@ -4357,4 +4354,4 @@ def fn_vkio():
         def on_domcontentloaded():
             hydrate(document)
         document.addEventListener("DOMContentLoaded", on_domcontentloaded)
-fn_vkio()
+fn_f8p0()

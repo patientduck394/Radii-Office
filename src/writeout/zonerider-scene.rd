@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # 3D Scenes from Zonerider in Writeout and Bitbook! Insert > "3D Scene"
 # opens Zonerider in a big frame (/zonerider/?embed=1). Build anything,
@@ -8,7 +7,7 @@
 # window.insertZoneriderScene()  ·  window.ZoneriderScene.open(scene) -> Promise of { scene, png } or null
 # (shared file: writeout/zonerider-scene.js and bitbook/zonerider-scene.js are the same)
 # =====================================================================
-def fn_cxlr():
+def fn_ccxn():
     use strict
     FRAME = "/zonerider/?embed=1"
     def toast(msg):
@@ -187,4 +186,4 @@ def fn_cxlr():
                 return
             return orig.apply(this, arguments)
         window.runInsertKind = run_insert_kind
-fn_cxlr()
+fn_ccxn()

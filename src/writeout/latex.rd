@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # LaTeX math for Writeout, Bitbook and OpenDB! (Same file in each.)
 # - No LaTeX needed: Insert > Equation opens a friendly box with buttons

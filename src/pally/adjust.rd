@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Adjustments (Unlicense / CC0): adjustment layers (Hue / Saturation, Brightness / Contrast, Black and White, Invert, Sepia, Blur) that change everything beneath them.
 # On screen an adjustment layer is a see-through box with a backdrop filter; in a downloaded picture the same filter is applied to what was drawn so far.
 PL = (window.PL := window.PL or {})

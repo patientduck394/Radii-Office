@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally color picker (Unlicense / CC0): HSVA. A saturation and brightness square, a hue slider, an alpha (transparency) slider, a hex box that takes #RRGGBB or #RRGGBBAA, H S V A number boxes,
 # an eyedropper, the colors used in the design and the default colors.
 # PallyPicker.build(container, color, onChange(color, committed), { doc: [colors], palette: [colors], alpha: true })

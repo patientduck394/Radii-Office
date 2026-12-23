@@ -1,11 +1,10 @@
-# radix: js
 # WY (Wython): Python's look, JavaScript's engine. A .wy file is written with indentation, "def", "if/elif/else", "for x in xs" and "and/or/not",
 # and it is turned into real JavaScript before it runs, so everything behaves like JS: the same numbers, strings, objects, arrays, methods
 # (xs.push(1), s.toUpperCase()), Math, JSON, Promises and async/await. Only the writing is different.
 #
 # WY.compile(source, { globals: [...] }) gives { js, globals }. Wython never runs in the page itself: the browser runs the JavaScript
 # inside a sealed frame (runner.html) that has no network, no cookies and no page access. Uncopyright.
-def fn_root_nnut(root):
+def fn_root_1wh5(root):
     use strict
     def Err(msg, line):
         e = Error(msg)
@@ -929,4 +928,4 @@ def fn_root_nnut(root):
         except Exception as e:
             return String(e.message if e and e.message else e)
     root.WY = {"compile": compile, "verify": verify, "version": 1}
-fn_root_nnut(window if typeof(window) != "undefined" else globalThis)
+fn_root_1wh5(window if typeof(window) != "undefined" else globalThis)

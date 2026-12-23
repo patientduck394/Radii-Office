@@ -1,8 +1,7 @@
-# radix: js
 # My Cheatsheet (Uncopyright /c): your favorite Keydown styles, kept in one notebook for every Radii app.
 # The notebook lives in the storage of radii-office.com. Apps on their own address (Phosphor, Flowbin Cloud...) reach it
 # through the small hidden page lib/sheet.html, which runs this same file. Nothing is sent to a server.
-def fn_root_23wo(root):
+def fn_root_u204(root):
     use strict
     KEY = "radii_lib_cheatsheet"
     HOME = "https://radii-office.com"
@@ -27,15 +26,11 @@ def fn_root_23wo(root):
             code = cut(o.item and o.item.code, 2000).trim()
             if not code:
                 return list
-            def any_x(x):
-                return x.code == code
-            if not list.some(any_x):
+            if not list.some(lambda x: x.code == code):
                 list.unshift({"id": Date.now().toString(36) + Math.random().toString(36).slice(2, 6), "code": code, "name": cut(o.item.name, 80), "note": cut(o.item.note, 300), "added": Date.now()})
                 list = write(list.slice(0, MAX))
         elif o.do == "remove":
-            def keep_x(x):
-                return x.id != o.id and x.code != o.id
-            list = write(list.filter(keep_x))
+            list = write(list.filter(lambda x: x.id != o.id and x.code != o.id))
         elif o.do == "update":
             def each_x(x):
                 if x.id == o.id:
@@ -143,18 +138,8 @@ def fn_root_23wo(root):
             if e.key == KEY:
                 tell(read())
         addEventListener("storage", on_storage_2)
-    def list_2():
-        return run(None)
-    def add_2(item):
-        return run({"do": "add", "item": item})
-    def remove_2(id):
-        return run({"do": "remove", "id": id})
-    def update_2(id, patch):
-        return run(Object.assign({"do": "update", "id": id}, patch))
     def watch_2(f):
         subs.add(f)
-        def fn():
-            return subs.delete(f)
-        return fn
-    root.LibSheet = {"list": list_2, "add": add_2, "remove": remove_2, "update": update_2, "watch": watch_2}
-fn_root_23wo(window if typeof(window) != "undefined" else globalThis)
+        return lambda: subs.delete(f)
+    root.LibSheet = {"list": lambda: run(None), "add": lambda item: run({"do": "add", "item": item}), "remove": lambda id: run({"do": "remove", "id": id}), "update": lambda id, patch: run(Object.assign({"do": "update", "id": id}, patch)), "watch": watch_2}
+fn_root_u204(window if typeof(window) != "undefined" else globalThis)

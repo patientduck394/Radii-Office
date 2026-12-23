@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Writeout More! A batch of everyday writing tools:
 # Symbols          a picker for arrows, math, Greek, currency, punctuation and shapes (click to insert)

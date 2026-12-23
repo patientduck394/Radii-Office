@@ -7,7 +7,7 @@
     return ((r || document)).querySelector(s);
   }
   function $$(s, r) {
-    return [...((r || document)).querySelectorAll(s)];
+    return Array.from(((r || document)).querySelectorAll(s));
   }
   ICONS = {undo: "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3", plus: "M12 5v14M5 12h14", open: "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z", save: "M5 3h11l4 4v13a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1zM8 3v6h8M8 21v-7h8v7", export: "M12 3v12M7 8l5-5 5 5M5 21h14", spark: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z", pencil: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", select: "M4 4h4M10 4h4M16 4h4v4M20 10v4M20 16v4h-4M14 20h-4M8 20H4v-4M4 14v-4M4 8V4", eraser: "M7 20h13M5 15l8-8 6 6-5 5H8zM9 11l6 6", lock: "M6 11h12v9H6zM8 11V8a4 4 0 018 0v3", zoomin: "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5M8 11h6M11 8v6", zoomout: "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5M8 11h6", start: "M6 5v14M18 5L9 12l9 7z", play: "M7 4l13 8-13 8z", stop: "M6 6h12v12H6z", rec: "M12 7a5 5 0 100 10 5 5 0 000-10z", loop: "M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3", metro: "M8 21h8l-2-17h-4zM12 14l5-7", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", copy: "M9 9h11v11H9zM5 15V4h11", mic: "M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4", file: "M6 3h9l4 4v14H6zM14 3v5h5"};
   function each_e(e) {
@@ -27,10 +27,7 @@
     t.textContent = m;
     t.classList.add("on");
     clearTimeout(toast.t);
-    function later() {
-      return t.classList.remove("on");
-    }
-    toast.t = setTimeout(later, 2400);
+    toast.t = setTimeout(() => t.classList.remove("on"), 2400);
   }
   function uid() {
     return Math.random().toString(36).slice(2, 9);
@@ -93,10 +90,7 @@
     restore(redoStack.pop());
   }
   function track(id) {
-    function find_t(t) {
-      return t.id === ((id || sel));
-    }
-    return proj.tracks.find(find_t);
+    return proj.tracks.find((t) => (t.id === ((id || sel))));
   }
   function len() {
     return proj.bars * 4;
@@ -115,25 +109,13 @@
     function fn_ok(ok, no) {
       let r;
       r = indexedDB.open("audy", 1);
-      function onupgradeneeded_2() {
-        return r.result.createObjectStore("kv");
-      }
-      r.onupgradeneeded = onupgradeneeded_2;
-      function onerror_2() {
-        return no(r.error);
-      }
-      r.onerror = onerror_2;
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onerror = () => no(r.error);
       function onsuccess_2() {
         let q;
         q = fn(r.result.transaction("kv", mode).objectStore("kv"));
-        function onsuccess_3() {
-          return ok(q.result);
-        }
-        q.onsuccess = onsuccess_3;
-        function onerror_3() {
-          return no(q.error);
-        }
-        q.onerror = onerror_3;
+        q.onsuccess = () => ok(q.result);
+        q.onerror = () => no(q.error);
       }
       r.onsuccess = onsuccess_2;
     }
@@ -187,12 +169,9 @@
   }
   function autosave() {
     try {
-      function idb_fn_s(s) {
-        return s.put(fileOut(), "song");
-      }
       function on_error() {
       }
-      idb("readwrite", idb_fn_s).catch(on_error);
+      idb("readwrite", (s) => s.put(fileOut(), "song")).catch(on_error);
     } catch (__e2) {
       {
         const e = __e2;
@@ -206,11 +185,11 @@
     a.download = name;
     document.body.appendChild(a);
     a.click();
-    function later_2() {
+    function later() {
       URL.revokeObjectURL(a.href);
       a.remove();
     }
-    setTimeout(later_2, 500);
+    setTimeout(later, 500);
   }
   function fname() {
     return ((proj.name || "song")).replace(/[^\w\- ]+/g, "").trim() || "song";
@@ -330,27 +309,21 @@
     }
     degs = (S.chord === 2) ? [0, 2, 4, 6] : [0, 2, 4];
     if (!S.scale) {
-      function map_d(d, i) {
-        return p + [0, 4, 7, 11][i];
-      }
-      return degs.map(map_d);
+      return degs.map((d, i) => (p + [0, 4, 7, 11][i]));
     }
     n = S.scale.length;
     rel = (((((p - S.key)) % 12) + 12)) % 12;
     idx = S.scale.indexOf(rel);
     if (idx < 0) {
-      function map_d_2(d, i) {
-        return p + [0, 4, 7, 11][i];
-      }
-      return degs.map(map_d_2);
+      return degs.map((d, i) => (p + [0, 4, 7, 11][i]));
     }
-    function map_d_3(d) {
+    function map_d(d) {
       let j, oct;
       j = idx + d;
       oct = Math.floor((j / n));
       return ((p - rel) + (oct * 12)) + S.scale[(j % n)];
     }
-    return degs.map(map_d_3);
+    return degs.map(map_d);
   }
   function isDrum(t) {
     return t && (t.inst === "drumkit");
@@ -422,13 +395,7 @@
     }
     let m = A.byId[t.inst] ? A.byId[t.inst].home : 60;
     if (t.notes.length) {
-      function map_n(n) {
-        return n.p;
-      }
-      function compare_a(a, b) {
-        return a - b;
-      }
-      ps = t.notes.map(map_n).sort(compare_a);
+      ps = t.notes.map((n) => n.p).sort((a, b) => (a - b));
       m = ps[(ps.length >> 1)];
     }
     scroller.scrollTop = isDrum(t) ? 0 : Math.max(0, ((RH + (rowOf(m) * rowH())) - (H / 2)));
@@ -655,16 +622,10 @@
     }
     stop = A.fire(t, p, 0.9, 0.7);
     if (stop) {
-      function later_3() {
-        return stop();
-      }
-      setTimeout(later_3, (ms || 260));
+      setTimeout(() => stop(), (ms || 260));
     }
   }
-  function on_contextmenu(e) {
-    return e.preventDefault();
-  }
-  cv.addEventListener("contextmenu", on_contextmenu);
+  cv.addEventListener("contextmenu", (e) => e.preventDefault());
   function on_pointerdown(e) {
     let t, rc, x, y, stop, nt, edge, orig, s, made;
     t = track();
@@ -715,10 +676,7 @@
         return;
       }
       edge = (x > (bx((nt.s + nt.l)) - 7)) && ((nt.l * S.ppb) > 14);
-      function map_n_2(n) {
-        return [n, {s: n.s, l: n.l, p: n.p}];
-      }
-      orig = new Map([...S.notes].map(map_n_2));
+      orig = new Map(Array.from(S.notes).map((n) => [n, {s: n.s, l: n.l, p: n.p}]));
       drag = {kind: (edge ? "resize" : "move"), b0: beatAt(x), r0: rowAt(y), orig: orig, main: nt, moved: false};
       if (!edge) {
         audition(nt.p);
@@ -744,20 +702,14 @@
     if (s >= len()) {
       return;
     }
-    function map_q(q) {
-      return {s: s, l: S.lastLen, p: q, v: S.vel};
-    }
-    made = ((drum() ? [p] : chordPitches(p))).map(map_q);
+    made = ((drum() ? [p] : chordPitches(p))).map((q) => ({s: s, l: S.lastLen, p: q, v: S.vel}));
     function each_n(n) {
       t.notes.push(n);
       S.notes.add(n);
     }
     made.forEach(each_n);
     audition(p);
-    function map_n_3(n) {
-      return [n, {s: n.s, l: n.l, p: n.p}];
-    }
-    drag = {kind: "resize", b0: (s + S.lastLen), r0: rowAt(y), orig: new Map(made.map(map_n_3)), main: made[0], moved: false, fresh: true};
+    drag = {kind: "resize", b0: (s + S.lastLen), r0: rowAt(y), orig: new Map(made.map((n) => [n, {s: n.s, l: n.l, p: n.p}])), main: made[0], moved: false, fresh: true};
     dirty = true;
   }
   cv.addEventListener("pointerdown", on_pointerdown);
@@ -891,14 +843,8 @@
     S.ppb = Math.max(14, Math.min(220, (S.ppb * f)));
     sizeRoll();
   }
-  function onclick_2() {
-    return zoom(1.25);
-  }
-  $("#zin").onclick = onclick_2;
-  function onclick_3() {
-    return zoom(0.8);
-  }
-  $("#zout").onclick = onclick_3;
+  $("#zin").onclick = () => zoom(1.25);
+  $("#zout").onclick = () => zoom(0.8);
   function seek(b) {
     A.state.from = b;
     if (A.state.playing) {
@@ -939,11 +885,8 @@
   }
   $("#play").innerHTML = svg("play");
   $("#play").onclick = play;
-  function onclick_4() {
-    return seek(0);
-  }
-  $("#tostart").onclick = onclick_4;
-  function onclick_5() {
+  $("#tostart").onclick = () => seek(0);
+  function onclick_2() {
     S.rec = !S.rec;
     $("#rec").classList.toggle("on", S.rec);
     if (S.rec) {
@@ -953,24 +896,24 @@
       }
     }
   }
-  $("#rec").onclick = onclick_5;
-  function onclick_6() {
+  $("#rec").onclick = onclick_2;
+  function onclick_3() {
     S.loop = !S.loop;
     $("#loop").classList.toggle("on", S.loop);
     if (A.state.playing) {
       A.start(proj, A.beat(), {loop: S.loop, metro: S.metro, onStop: stopped});
     }
   }
-  $("#loop").onclick = onclick_6;
+  $("#loop").onclick = onclick_3;
   $("#loop").classList.add("on");
-  function onclick_7() {
+  function onclick_4() {
     S.metro = !S.metro;
     $("#metro").classList.toggle("on", S.metro);
     if (A.state.playing) {
       A.state.metro = S.metro;
     }
   }
-  $("#metro").onclick = onclick_7;
+  $("#metro").onclick = onclick_4;
   function onchange_2(e) {
     let v;
     v = Math.max(40, Math.min(240, ((+e.target.value) || 110)));
@@ -986,10 +929,7 @@
     e.target.value = v;
     proj.bars = v;
     for (let t of proj.tracks) {
-      function keep_n(n) {
-        return n.s < (v * 4);
-      }
-      t.notes = t.notes.filter(keep_n);
+      t.notes = t.notes.filter((n) => (n.s < (v * 4)));
     }
     sizeRoll();
     commit();
@@ -1025,40 +965,28 @@
     }
   }
   $("#vel").onchange = onchange_5;
-  function onclick_8() {
+  function onclick_5() {
     S.lock = !S.lock;
     $("#lockscale").classList.toggle("on", S.lock);
     if (S.lock && (!S.scale)) {
       toast("Pick a key and a scale first!");
     }
   }
-  $("#lockscale").onclick = onclick_8;
+  $("#lockscale").onclick = onclick_5;
   function onchange_6(e) {
     S.chord = +e.target.value;
   }
   $("#chord").onchange = onchange_6;
-  function each_b(b) {
-    function fn_2() {
-      return setTool(b.dataset.tool);
-    }
-    return b.onclick = fn_2;
-  }
-  $$("#tools button").forEach(each_b);
+  $$("#tools button").forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
   function setTool(n) {
     S.tool = n;
-    function each_b_2(b) {
-      return b.classList.toggle("on", (b.dataset.tool === n));
-    }
-    $$("#tools button").forEach(each_b_2);
+    $$("#tools button").forEach((b) => b.classList.toggle("on", (b.dataset.tool === n)));
   }
   function each_n_2(n, i) {
     $("#key").insertAdjacentHTML("beforeend", (((("<option value=\"" + i) + "\">") + n) + "</option>"));
   }
   A.NOTE_NAMES.forEach(each_n_2);
-  function each_n_3(n) {
-    return $("#scale").insertAdjacentHTML("beforeend", (("<option>" + n) + "</option>"));
-  }
-  Object.keys(SCALES).forEach(each_n_3);
+  Object.keys(SCALES).forEach((n) => $("#scale").insertAdjacentHTML("beforeend", (("<option>" + n) + "</option>")));
   function onchange_7(e) {
     S.key = +e.target.value;
     dirty = true;
@@ -1256,10 +1184,7 @@
     liveOff("mouse");
   }
   kb.addEventListener("pointerup", on_pointerup);
-  function on_resize() {
-    return drawKb();
-  }
-  addEventListener("resize", on_resize);
+  addEventListener("resize", () => drawKb());
   function on_keydown(e) {
     let tag, k, mod, map;
     tag = ((e.target.tagName || "")).toLowerCase();
@@ -1287,20 +1212,14 @@
         e.preventDefault();
         const t = track();
         if (t) {
-          function each_n_4(n) {
-            return S.notes.add(n);
-          }
-          t.notes.forEach(each_n_4);
+          t.notes.forEach((n) => S.notes.add(n));
           dirty = true;
         }
       } else if (k === "d") {
         e.preventDefault();
         dupNotes();
       } else if (k === "c") {
-        function map_n_4(n) {
-          return {...n};
-        }
-        clip = [...S.notes].map(map_n_4);
+        clip = Array.from(S.notes).map((n) => ({...n}));
       } else if (k === "v") {
         pasteNotes();
       }
@@ -1317,10 +1236,7 @@
     if ((k === "delete") || (k === "backspace")) {
       const t = track();
       if (t && S.notes.size) {
-        function keep_n_2(n) {
-          return !S.notes.has(n);
-        }
-        t.notes = t.notes.filter(keep_n_2);
+        t.notes = t.notes.filter((n) => (!S.notes.has(n)));
         S.notes.clear();
         commit();
         dirty = true;
@@ -1369,15 +1285,9 @@
     if ((!t) || (!S.notes.size)) {
       return;
     }
-    function map_n_5(n) {
-      return n.s;
-    }
-    function map_n_6(n) {
-      return n.s + n.l;
-    }
-    ns = [...S.notes];
-    a = Math.min(...ns.map(map_n_5));
-    b = Math.max(...ns.map(map_n_6));
+    ns = Array.from(S.notes);
+    a = Math.min(...ns.map((n) => n.s));
+    b = Math.max(...ns.map((n) => (n.s + n.l)));
     d = Math.ceil((((b - a)) / 1));
     S.notes.clear();
     for (let n of ns) {
@@ -1396,10 +1306,7 @@
     if ((!t) || (!clip.length)) {
       return;
     }
-    function map_n_7(n) {
-      return n.s;
-    }
-    a = Math.min(...clip.map(map_n_7));
+    a = Math.min(...clip.map((n) => n.s));
     at = A.state.from;
     S.notes.clear();
     for (let n of clip) {
@@ -1413,24 +1320,18 @@
     dirty = true;
   }
   lbody = $("#lbody");
-  function each_b_3(b) {
-    function fn_3() {
+  function each_b(b) {
+    function fn_2() {
       S.ltab = b.dataset.t;
-      function each_x_2(x) {
-        return x.classList.toggle("on", (x === b));
-      }
-      $$("#ltabs button").forEach(each_x_2);
+      $$("#ltabs button").forEach((x) => x.classList.toggle("on", (x === b)));
       drawLeft();
     }
-    return b.onclick = fn_3;
+    return b.onclick = fn_2;
   }
-  $$("#ltabs button").forEach(each_b_3);
+  $$("#ltabs button").forEach(each_b);
   function addTrack(inst, swap) {
     let same, nt, stop;
-    function keep_t(t) {
-      return t.inst === inst;
-    }
-    same = proj.tracks.filter(keep_t).length;
+    same = proj.tracks.filter((t) => (t.inst === inst)).length;
     if (swap && track()) {
       const t = track();
       t.inst = inst;
@@ -1447,18 +1348,12 @@
     commit();
     focusTrack();
     S.ltab = "tracks";
-    function each_x_3(x) {
-      return x.classList.toggle("on", (x.dataset.t === "tracks"));
-    }
-    $$("#ltabs button").forEach(each_x_3);
+    $$("#ltabs button").forEach((x) => x.classList.toggle("on", (x.dataset.t === "tracks")));
     changed();
     nt = track();
     if (nt && (!(A.byId[nt.inst].kind === "sampler"))) {
       stop = A.fire(nt, ((A.byId[nt.inst].kind === "drumkit") ? 0 : (A.byId[nt.inst].home || 60)), 0.8, 0.7);
-      function later_4() {
-        return stop();
-      }
-      stop && setTimeout(later_4, 600);
+      stop && setTimeout(() => stop(), 600);
     }
   }
   filter = "";
@@ -1467,13 +1362,7 @@
     if (S.ltab === "sounds") {
       lbody.innerHTML = (((("<input class=\"srch\" placeholder=\"Search " + A.CATALOG.length) + " sounds\" value=\"") + filter.replace(/"/g, "")) + "\"><div class=\"hint\">Click a sound to hear it. Add makes a new track; Swap changes the sound of the selected track.</div>");
       groups = {};
-      function keep_c(c) {
-        return (!filter) || (((((c.name + " ") + c.group) + " ") + c.hint)).toLowerCase().includes(filter.toLowerCase());
-      }
-      function each_c(c) {
-        return (groups[c.group] = groups[c.group] || []).push(c);
-      }
-      A.CATALOG.filter(keep_c).forEach(each_c);
+      A.CATALOG.filter((c) => ((!filter) || (((((c.name + " ") + c.group) + " ") + c.hint)).toLowerCase().includes(filter.toLowerCase()))).forEach((c) => (groups[c.group] = groups[c.group] || []).push(c));
       for (let gname in groups) {
         lbody.insertAdjacentHTML("beforeend", (("<div class=\"h\">" + gname) + "</div>"));
         for (let c of groups[gname]) {
@@ -1492,7 +1381,7 @@
       }
       si.oninput = oninput_4;
       function each_r(r) {
-        function onclick_9(e) {
+        function onclick_6(e) {
           let tmp, st;
           const c = A.byId[r.dataset.id];
           if (e.target.dataset.a === "add") {
@@ -1503,16 +1392,10 @@
           tmp = {id: "_prev", inst: c.id, fx: {}, vol: 0.8, pan: 0, notes: []};
           A.updateTracks([tmp]);
           st = A.fire(tmp, ((c.kind === "drumkit") ? 0 : (c.home || 60)), 0.8, 0.8);
-          function later_5() {
-            return st();
-          }
-          st && setTimeout(later_5, 700);
+          st && setTimeout(() => st(), 700);
         }
-        r.onclick = onclick_9;
-        function ondblclick_2() {
-          return addTrack(r.dataset.id, true);
-        }
-        r.ondblclick = ondblclick_2;
+        r.onclick = onclick_6;
+        r.ondblclick = () => addTrack(r.dataset.id, true);
       }
       $$(".snd", lbody).forEach(each_r);
       return;
@@ -1525,7 +1408,7 @@
       el.style.setProperty("--c", t.color);
       el.innerHTML = ((((((("<span class=\"dot\"></span><span class=\"nm\"></span><span class=\"ms\"><button class=\"m" + ((t.mute ? " on" : ""))) + "\" title=\"Mute\">M</button><button class=\"s") + ((t.solo ? " on" : ""))) + "\" title=\"Solo\">S</button></span><span class=\"sub\">") + ((A.byId[t.inst] || {})).name) + " · ") + t.notes.length) + " notes</span><canvas class=\"mini-roll\" width=\"240\" height=\"22\"></canvas>";
       $(".nm", el).textContent = t.name;
-      function onclick_10(e) {
+      function onclick_7(e) {
         if (e.target.closest(".ms")) {
           return;
         }
@@ -1534,8 +1417,8 @@
         changed();
         focusTrack();
       }
-      el.onclick = onclick_10;
-      function ondblclick_3() {
+      el.onclick = onclick_7;
+      function ondblclick_2() {
         let n;
         n = prompt("Track name", t.name);
         if (n) {
@@ -1543,19 +1426,19 @@
           commit();
         }
       }
-      $(".nm", el).ondblclick = ondblclick_3;
-      function onclick_11() {
+      $(".nm", el).ondblclick = ondblclick_2;
+      function onclick_8() {
         t.mute = !t.mute;
         changed();
         commit();
       }
-      $(".ms .m", el).onclick = onclick_11;
-      function onclick_12() {
+      $(".ms .m", el).onclick = onclick_8;
+      function onclick_9() {
         t.solo = !t.solo;
         changed();
         commit();
       }
-      $(".ms .s", el).onclick = onclick_12;
+      $(".ms .s", el).onclick = onclick_9;
       lbody.appendChild(el);
       miniRoll($("canvas", el), t);
     }
@@ -1563,15 +1446,12 @@
     add = document.createElement("div");
     add.className = "addrow";
     add.textContent = "+ Add a sound";
-    function onclick_13() {
+    function onclick_10() {
       S.ltab = "sounds";
-      function each_x_4(x) {
-        return x.classList.toggle("on", (x.dataset.t === "sounds"));
-      }
-      $$("#ltabs button").forEach(each_x_4);
+      $$("#ltabs button").forEach((x) => x.classList.toggle("on", (x.dataset.t === "sounds")));
       drawLeft();
     }
-    add.onclick = onclick_13;
+    add.onclick = onclick_10;
     lbody.appendChild(add);
   }
   function miniRoll(c, t) {
@@ -1581,10 +1461,7 @@
     if (!t.notes.length) {
       return;
     }
-    function map_n_8(n) {
-      return n.p;
-    }
-    ps = t.notes.map(map_n_8);
+    ps = t.notes.map((n) => n.p);
     lo = Math.min(...ps);
     hi = Math.max(...ps);
     rng = Math.max(6, ((hi - lo) + 1));
@@ -1594,26 +1471,20 @@
     }
   }
   rbody = $("#rbody");
-  function each_b_4(b) {
-    function fn_4() {
+  function each_b_2(b) {
+    function fn_3() {
       S.rtab = b.dataset.t;
-      function each_x_5(x) {
-        return x.classList.toggle("on", (x === b));
-      }
-      $$("#rtabs button").forEach(each_x_5);
+      $$("#rtabs button").forEach((x) => x.classList.toggle("on", (x === b)));
       drawRight();
     }
-    return b.onclick = fn_4;
+    return b.onclick = fn_3;
   }
-  $$("#rtabs button").forEach(each_b_4);
+  $$("#rtabs button").forEach(each_b_2);
   function slider(label, val, min, max, step, on, done, fmt) {
     let w, r, o;
     w = document.createElement("div");
     w.className = "sw";
-    function fn_v(v) {
-      return ((+v)).toFixed(2);
-    }
-    fmt = fmt || (fn_v);
+    fmt = fmt || ((v) => ((+v)).toFixed(2));
     w.innerHTML = ((((((((((("<span>" + label) + "</span><input type=\"range\" min=\"") + min) + "\" max=\"") + max) + "\" step=\"") + step) + "\" value=\"") + val) + "\"><output>") + fmt(val)) + "</output>";
     r = $("input", w);
     o = $("output", w);
@@ -1622,10 +1493,7 @@
       on((+r.value));
     }
     r.oninput = oninput_5;
-    function onchange_9() {
-      return done((+r.value));
-    }
-    r.onchange = onchange_9;
+    r.onchange = () => done((+r.value));
     return w;
   }
   function drawRight() {
@@ -1633,48 +1501,42 @@
     t = track();
     rbody.innerHTML = "";
     if (S.rtab === "mixer") {
-      function each_x_6(x) {
+      function each_x_2(x) {
         let r;
         const m = document.createElement("div");
         m.className = "mx";
         m.style.setProperty("--c", x.color);
         m.innerHTML = ((((("<span class=\"dot\"></span><span class=\"nm\"></span><button class=\"ms-b m" + ((x.mute ? " on" : ""))) + "\">M</button><button class=\"ms-b s") + ((x.solo ? " on" : ""))) + "\">S</button><input type=\"range\" min=\"0\" max=\"1.2\" step=\"0.01\" value=\"") + x.vol) + "\"><div class=\"meter\"><i></i></div>";
         $(".nm", m).textContent = x.name;
-        function onclick_14() {
+        function onclick_11() {
           x.mute = !x.mute;
           changed();
           commit();
         }
-        $(".m", m).onclick = onclick_14;
-        function onclick_15() {
+        $(".m", m).onclick = onclick_11;
+        function onclick_12() {
           x.solo = !x.solo;
           changed();
           commit();
         }
-        $(".s", m).onclick = onclick_15;
+        $(".s", m).onclick = onclick_12;
         r = $("input", m);
         function oninput_6() {
           x.vol = +r.value;
           A.updateTracks(proj.tracks);
         }
         r.oninput = oninput_6;
-        function onchange_10() {
-          return commit();
-        }
-        r.onchange = onchange_10;
+        r.onchange = () => commit();
         x._m = $(".meter i", m);
         rbody.appendChild(m);
       }
-      proj.tracks.forEach(each_x_6);
+      proj.tracks.forEach(each_x_2);
       mm = document.createElement("div");
       mm.innerHTML = "<div class=\"h\" style=\"margin-top:16px\">Master</div>";
       rbody.appendChild(mm);
-      function slider_fn_v(v) {
-        return A.setMaster(v);
-      }
       function slider_fn() {
       }
-      rbody.appendChild(slider("Volume", 0.9, 0, 1.2, 0.01, slider_fn_v, slider_fn));
+      rbody.appendChild(slider("Volume", 0.9, 0, 1.2, 0.01, (v) => A.setMaster(v), slider_fn));
       return;
     }
     if (!t) {
@@ -1688,7 +1550,7 @@
     row.className = "row";
     row.innerHTML = ((("<button class=\"btn\" data-a=\"swap\">Change sound</button><button class=\"btn\" data-a=\"dup\" title=\"Duplicate this track\">" + svg("copy")) + "</button><button class=\"btn\" data-a=\"del\" title=\"Delete this track\">") + svg("trash")) + "</button>";
     rbody.appendChild(row);
-    function onclick_16(e) {
+    function onclick_13(e) {
       let a, d;
       a = e.target.closest("button");
       if (!a) {
@@ -1696,10 +1558,7 @@
       }
       if (a.dataset.a === "swap") {
         S.ltab = "sounds";
-        function each_x_7(x) {
-          return x.classList.toggle("on", (x.dataset.t === "sounds"));
-        }
-        $$("#ltabs button").forEach(each_x_7);
+        $$("#ltabs button").forEach((x) => x.classList.toggle("on", (x.dataset.t === "sounds")));
         drawLeft();
       } else if (a.dataset.a === "dup") {
         d = JSON.parse(JSON.stringify(t));
@@ -1719,7 +1578,7 @@
         focusTrack();
       }
     }
-    row.onclick = onclick_16;
+    row.onclick = onclick_13;
     pk = document.createElement("div");
     pk.className = "pick";
     function each_col(col) {
@@ -1727,92 +1586,59 @@
       b = document.createElement("button");
       b.style.setProperty("--c", col);
       b.className = (col === t.color) ? "on" : "";
-      function onclick_17() {
+      function onclick_14() {
         t.color = col;
         commit();
       }
-      b.onclick = onclick_17;
+      b.onclick = onclick_14;
       pk.appendChild(b);
     }
     COLORS.forEach(each_col);
     rbody.appendChild(pk);
     rbody.insertAdjacentHTML("beforeend", "<div class=\"h\">Level</div>");
-    function slider_fn_v_2(v) {
+    function slider_fn_v(v) {
       t.vol = v;
       A.updateTracks(proj.tracks);
     }
-    function slider_fn_2() {
-      return commit();
-    }
-    rbody.appendChild(slider("Volume", t.vol, 0, 1.2, 0.01, slider_fn_v_2, slider_fn_2));
-    function slider_fn_v_3(v) {
+    rbody.appendChild(slider("Volume", t.vol, 0, 1.2, 0.01, slider_fn_v, () => commit()));
+    function slider_fn_v_2(v) {
       t.pan = v;
       A.updateTracks(proj.tracks);
     }
-    function slider_fn_3() {
-      return commit();
-    }
-    function slider_fn_v_4(v) {
-      return (v < (-0.02)) ? ("L" + Math.round(((-v) * 100))) : (((v > 0.02) ? ("R" + Math.round((v * 100))) : "C"));
-    }
-    rbody.appendChild(slider("Pan", t.pan, (-1), 1, 0.01, slider_fn_v_3, slider_fn_3, slider_fn_v_4));
+    rbody.appendChild(slider("Pan", t.pan, (-1), 1, 0.01, slider_fn_v_2, () => commit(), (v) => ((v < (-0.02)) ? ("L" + Math.round(((-v) * 100))) : (((v > 0.02) ? ("R" + Math.round((v * 100))) : "C")))));
     if (c.kind === "sampler") {
       rbody.insertAdjacentHTML("beforeend", ((((((("<div class=\"h\">Sample</div><div class=\"hint\" id=\"asn\">" + ((t.assetName ? ("Loaded: " + t.assetName) : "No sample yet. Load a sound file or record one!"))) + "</div><div class=\"row\"><button class=\"btn\" data-a=\"file\">") + svg("file")) + "Load file</button><button class=\"btn\" data-a=\"mic\">") + svg("mic")) + ((recMic ? "Stop" : "Record"))) + "</button></div>"));
-      function slider_fn_v_5(v) {
+      function slider_fn_v_3(v) {
         t.root = v;
       }
-      function slider_fn_4() {
-        return commit();
-      }
-      function slider_fn_v_6(v) {
-        return A.noteName(v);
-      }
-      rbody.appendChild(slider("Root note", (t.root || 60), 36, 84, 1, slider_fn_v_5, slider_fn_4, slider_fn_v_6));
+      rbody.appendChild(slider("Root note", (t.root || 60), 36, 84, 1, slider_fn_v_3, () => commit(), (v) => A.noteName(v)));
       rbody.lastElementChild.previousElementSibling;
-      function onclick_18() {
-        return pickFile();
-      }
-      $$("[data-a=file]", rbody)[0].onclick = onclick_18;
-      function onclick_19() {
-        return micToggle();
-      }
-      $$("[data-a=mic]", rbody)[0].onclick = onclick_19;
+      $$("[data-a=file]", rbody)[0].onclick = () => pickFile();
+      $$("[data-a=mic]", rbody)[0].onclick = () => micToggle();
     }
     rbody.insertAdjacentHTML("beforeend", "<div class=\"h\">Effects (made by Suave)</div>");
     t.fx = t.fx || {};
     for (let [k, label, min, max, step, def_] of A.FX) {
       val = (t.fx[k] == null) ? (((def_ == null) ? 0 : def_)) : t.fx[k];
-      function fn_v_2(v) {
-        return (v >= 19999) ? "off" : (Math.round(v) + "");
-      }
-      function fn_v_3(v) {
-        return (+v) ? (v + "") : "off";
-      }
-      function fn_v_4(v) {
-        return (+v) ? ((+v)).toFixed(2) : "off";
-      }
-      fmt = (k === "lowpass") ? (fn_v_2) : (((k === "bitcrush") ? (fn_v_3) : (fn_v_4)));
-      function slider_fn_v_7(v) {
+      fmt = (k === "lowpass") ? ((v) => ((v >= 19999) ? "off" : (Math.round(v) + ""))) : (((k === "bitcrush") ? ((v) => ((+v) ? (v + "") : "off")) : ((v) => ((+v) ? ((+v)).toFixed(2) : "off"))));
+      function slider_fn_v_4(v) {
         t.fx[k] = v;
       }
-      function slider_fn_5() {
+      function slider_fn_2() {
         let st;
         A.clearCache();
         commit();
         st = A.fire(t, ((c.kind === "drumkit") ? 0 : (c.home || 60)), 0.8, 0.7);
-        function later_6() {
-          return st();
-        }
-        st && setTimeout(later_6, 600);
+        st && setTimeout(() => st(), 600);
       }
-      rbody.appendChild(slider(label, val, min, max, step, slider_fn_v_7, slider_fn_5, fmt));
+      rbody.appendChild(slider(label, val, min, max, step, slider_fn_v_4, slider_fn_2, fmt));
     }
     rbody.insertAdjacentHTML("beforeend", "<div class=\"h\">Notes</div>");
     nr = document.createElement("div");
     nr.className = "row";
     nr.innerHTML = "<button class=\"btn\" data-n=\"-12\">-12</button><button class=\"btn\" data-n=\"-1\">-1</button><button class=\"btn\" data-n=\"1\">+1</button><button class=\"btn\" data-n=\"12\">+12</button><button class=\"btn\" data-n=\"clear\">Clear</button>";
     rbody.appendChild(nr);
-    function onclick_20(e) {
+    function onclick_15(e) {
       let b, d, list;
       b = e.target.closest("button");
       if (!b) {
@@ -1837,14 +1663,14 @@
       commit();
       dirty = true;
     }
-    nr.onclick = onclick_20;
+    nr.onclick = onclick_15;
   }
   async function pickFile() {
     let i;
     i = document.createElement("input");
     i.type = "file";
     i.accept = "audio/*";
-    async function onchange_11() {
+    async function onchange_9() {
       let f, b;
       f = i.files[0];
       if (!f) {
@@ -1860,7 +1686,7 @@
         }
       }
     }
-    i.onchange = onchange_11;
+    i.onchange = onchange_9;
     i.click();
   }
   function setAsset(b, name) {
@@ -1888,15 +1714,9 @@
       st = await navigator.mediaDevices.getUserMedia({audio: true});
       mr = new MediaRecorder(st);
       parts = [];
-      function ondataavailable_2(e) {
-        return parts.push(e.data);
-      }
-      mr.ondataavailable = ondataavailable_2;
+      mr.ondataavailable = (e) => parts.push(e.data);
       async function onstop_2() {
-        function each_x_8(x) {
-          return x.stop();
-        }
-        st.getTracks().forEach(each_x_8);
+        st.getTracks().forEach((x) => x.stop());
         recMic = null;
         drawRight();
         try {
@@ -1925,12 +1745,12 @@
     toast((("Saved " + fname()) + ".audy!"));
   }
   $("#save").onclick = saveFile;
-  function onclick_21() {
+  function onclick_16() {
     let i;
     i = document.createElement("input");
     i.type = "file";
     i.accept = ".audy,application/json";
-    async function onchange_12() {
+    async function onchange_10() {
       let f;
       f = i.files[0];
       if (!f) {
@@ -1946,51 +1766,36 @@
         }
       }
     }
-    i.onchange = onchange_12;
+    i.onchange = onchange_10;
     i.click();
   }
-  $("#open").onclick = onclick_21;
-  function onclick_22() {
-    function any_t(t) {
-      return t.notes.length;
-    }
-    if (proj.tracks.some(any_t) && (!confirm("Start a new song? Save the current one first if you want to keep it."))) {
+  $("#open").onclick = onclick_16;
+  function onclick_17() {
+    if (proj.tracks.some((t) => t.notes.length) && (!confirm("Start a new song? Save the current one first if you want to keep it."))) {
       return;
     }
     adopt({name: "Untitled song", bpm: 110, bars: 8, tracks: []});
     S.ltab = "sounds";
-    function each_x_9(x) {
-      return x.classList.toggle("on", (x.dataset.t === "sounds"));
-    }
-    $$("#ltabs button").forEach(each_x_9);
+    $$("#ltabs button").forEach((x) => x.classList.toggle("on", (x.dataset.t === "sounds")));
     drawLeft();
   }
-  $("#new").onclick = onclick_22;
-  function onclick_23() {
-    function any_t_2(t) {
-      return t.notes.length;
-    }
-    if (proj.tracks.some(any_t_2) && (!confirm("Replace this song with the demo?"))) {
+  $("#new").onclick = onclick_17;
+  function onclick_18() {
+    if (proj.tracks.some((t) => t.notes.length) && (!confirm("Replace this song with the demo?"))) {
       return;
     }
     adopt(demo());
     toast("The demo song is ready: press Space!");
   }
-  $("#demo").onclick = onclick_23;
+  $("#demo").onclick = onclick_18;
   async function exportWav() {
-    function any_t_3(t) {
-      return t.notes.length;
-    }
-    if (!proj.tracks.some(any_t_3)) {
+    if (!proj.tracks.some((t) => t.notes.length)) {
       toast("Write some notes first!");
       return;
     }
     A.stop();
     toast("Rendering your song with Suave...");
-    function fn_r(r) {
-      return setTimeout(r, 60);
-    }
-    await new Promise(fn_r);
+    await new Promise((r) => setTimeout(r, 60));
     const m = A.mixdown(proj);
     download((fname() + ".wav"), A.wavBytes([m.left, m.right], A.RATE), "audio/wav");
     toast((("Exported " + fname()) + ".wav!"));

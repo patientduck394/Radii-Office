@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Onehub catalog: every app Onehub can show on its home screen (the Radii Office apps, Phosphor and the other Radii sites, plus the mini apps made inside Onehub).
 # url is where the app lives (a path on radii-office.com, or a full address); mode 'frame' opens it inside Onehub, 'tab' opens a new tab (for sites that do not allow being framed yet).
 def R(id, name, path, group, desc, o):

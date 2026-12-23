@@ -1,7 +1,6 @@
-# radix: js
 # Imbuer, extras from the GitHub issues (part 5): the sheet browser with groups (#10) and a roomier sidebar (#17).
 # s.group = a group name (use "Sales / 2026" for a sub-group), s.closed = the sheet is put away (its tab is hidden, its data stays).
-def fn_mq31():
+def fn_l12p():
     use strict
     X = (window.ImbuerXL := window.ImbuerXL or {})
     esc = escapeHtml
@@ -29,11 +28,7 @@ def fn_mq31():
             return o
         window.drawSheetTabs = draw_sheet_tabs
     def openOnes():
-        def map_s(s, i):
-            return i
-        def keep_i(i):
-            return not book.sheets[i].closed
-        return book.sheets.map(map_s).filter(keep_i)
+        return book.sheets.map(lambda s, i: i).filter(lambda i: not book.sheets[i].closed)
     def set_closed(i, closed):
         s = book.sheets[i]
         if not s:
@@ -49,9 +44,7 @@ def fn_mq31():
         persistSheets()
         drawSheetTabs()
         if not openOnes().length:
-            def later():
-                return X.browser()
-            setTimeout(later, 50)
+            setTimeout(lambda: X.browser(), 50)
     X.setClosed = set_closed
     # ---------- the browser ----------
     async def browser_2():
@@ -67,8 +60,6 @@ def fn_mq31():
                 groups.get(g).push(i)
             book.sheets.forEach(each_s)
             h = ""
-            def compare_a(a, b):
-                return a.localeCompare(b)
             def each_g(g):
                 depth = g.split("/").length - 1 if g else 0
                 h += ("<div class=\"sb-g\" style=\"padding-left:" + String(depth * 14) + "px\">" + String("📁 " + esc(g) if g else "No group") + "</div>")
@@ -77,13 +68,11 @@ def fn_mq31():
                     used = Object.keys(s.data).length
                     h += ("<div class=\"sb-r" + String(" closed" if s.closed else "") + "\" style=\"margin-left:" + String(depth * 14 + 10) + "px\"><button data-go=\"" + String(i) + "\">" + String(esc(s.name)) + "</button><small>" + String(used) + " cells</small><input class=\"sb-grp\" data-grp=\"" + String(i) + "\" value=\"" + String(esc(s.group or "")) + "\" placeholder=\"group\"><button data-tog=\"" + String(i) + "\">" + String("Open" if s.closed else "Close") + "</button></div>")
                 groups.get(g).forEach(each_i)
-            [*groups.keys()].sort(compare_a).forEach(each_g)
+            list(groups.keys()).sort(lambda a, b: a.localeCompare(b)).forEach(each_g)
             el.querySelector(".sb-list").innerHTML = h or "<p class=\"dlg-hint\">No sheets match!</p>"
         def on_open(el, done):
             draw(el, "")
-            def on_input(e):
-                return draw(el, e.target.value)
-            el.querySelector(".sb-q").addEventListener("input", on_input)
+            el.querySelector(".sb-q").addEventListener("input", lambda e: draw(el, e.target.value))
             def on_click(e):
                 t = e.target
                 if t.dataset.tog != None:
@@ -173,17 +162,11 @@ def fn_mq31():
             fl = box.querySelector(".xl-fl")
             def fn_2():
                 q = fq.value.toLowerCase()
-                def keep_f(f):
-                    return not q or f.name.toLowerCase().includes(q)
-                def map_f(f):
-                    return ("<button class=\"xl-fn\" data-fn=\"" + String(f.name) + "\" title=\"" + String(esc((f.sig or "") + " " + (f.desc or ""))) + "\">" + String(f.name) + "</button>")
-                fl.innerHTML = FormulaEngine.functionList().filter(keep_f).slice(0, 40).map(map_f).join("")
+                fl.innerHTML = FormulaEngine.functionList().filter(lambda f: not q or f.name.toLowerCase().includes(q)).slice(0, 40).map(lambda f: ("<button class=\"xl-fn\" data-fn=\"" + String(f.name) + "\" title=\"" + String(esc((f.sig or "") + " " + (f.desc or ""))) + "\">" + String(f.name) + "</button>")).join("")
             fn = fn_2
             fq.addEventListener("input", fn)
             fn()
-            def on_mousedown(e):
-                return e.preventDefault()
-            fl.addEventListener("mousedown", on_mousedown)
+            fl.addEventListener("mousedown", lambda e: e.preventDefault())
             def on_click_4(e):
                 b = e.target.closest("[data-fn]")
                 if b:
@@ -197,11 +180,7 @@ def fn_mq31():
         list = box.querySelector(".xl-sheets")
         h = ""
         last = None
-        def map_s_2(s, i):
-            return i
-        def compare_a_2(a, b):
-            return (book.sheets[a].group or "").localeCompare(book.sheets[b].group or "") or a - b
-        idx = book.sheets.map(map_s_2).sort(compare_a_2)
+        idx = book.sheets.map(lambda s, i: i).sort(lambda a, b: (book.sheets[a].group or "").localeCompare(book.sheets[b].group or "") or a - b)
         def each_i_2(i):
             s = book.sheets[i]
             if s.closed:
@@ -225,7 +204,7 @@ def fn_mq31():
                 pass
             return o
         window.switchSheet = switch_sheet
-    def later_2():
+    def later():
         try:
             X.side()
             drawSheetTabs()
@@ -233,10 +212,10 @@ def fn_mq31():
                 X.browser()
         except Exception as e:
             pass
-    setTimeout(later_2, 700)
-fn_mq31()
+    setTimeout(later, 700)
+fn_l12p()
 # a Browse button next to the sheet tabs, so the browser works in every layout
-def fn_mq31_2():
+def fn_l12p_2():
     def add():
         tabs = document.getElementById("sheet-tabs")
         if not tabs or document.getElementById("xl-browse"):
@@ -246,13 +225,11 @@ def fn_mq31_2():
         b.type = "button"
         b.title = "Sheet browser: groups, open and close sheets"
         b.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>"
-        def on_click_5():
-            return window.ImbuerXL.browser()
-        b.addEventListener("click", on_click_5)
+        b.addEventListener("click", lambda: window.ImbuerXL.browser())
         tabs.parentNode.insertBefore(b, tabs)
     if document.readyState == "loading":
         document.addEventListener("DOMContentLoaded", add)
     else:
         add()
     setTimeout(add, 900)
-fn_mq31_2()
+fn_l12p_2()

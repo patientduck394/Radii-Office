@@ -120,13 +120,7 @@
           ["tl", "tr", "br", "bl"].forEach(each_c);
           continue;
         }
-        function find_c(c) {
-          return C[c][2];
-        }
-        function find_c_2(c) {
-          return !C[c][2];
-        }
-        odd = (n === 1) ? ["tl", "tr", "br", "bl"].find(find_c) : ["tl", "tr", "br", "bl"].find(find_c_2);
+        odd = (n === 1) ? ["tl", "tr", "br", "bl"].find((c) => C[c][2]) : ["tl", "tr", "br", "bl"].find((c) => (!C[c][2]));
         const around = {tl: ["T", "L"], tr: ["T", "R"], br: ["R", "B"], bl: ["B", "L"]}[odd];
         if ((n === 1) || (n === 3)) {
           add(around[0], around[1], C[odd][0], C[odd][1], C[odd][2]);
@@ -152,10 +146,7 @@
         k = next.get(k);
       }
       if (pts.length > 8) {
-        function map_p(p) {
-          return {x: p[0], y: p[1]};
-        }
-        loops.push(pts.map(map_p));
+        loops.push(pts.map((p) => ({x: p[0], y: p[1]})));
       }
     }
     return loops;
@@ -228,19 +219,13 @@
       run(0, far);
       tail = pts.slice(far).concat([pts[0]]);
       kept2 = rdpOpen(tail, eps);
-      function keep_2(_, m) {
-        return keep[m];
-      }
-      first = pts.filter(keep_2);
+      first = pts.filter((_, m) => keep[m]);
       return first.concat(kept2.slice(1, (-1)));
     }
     keep[0] = 1;
     keep[(pts.length - 1)] = 1;
     run(0, (pts.length - 1));
-    function keep_3(_, m) {
-      return keep[m];
-    }
-    return pts.filter(keep_3);
+    return pts.filter((_, m) => keep[m]);
   }
   function rdpOpen(pts, eps) {
     return rdp(pts, eps, false);
@@ -265,10 +250,7 @@
       u.push((u[(i - 1)] + len(sub(pts[i], pts[(i - 1)]))));
     }
     total = u[(u.length - 1)] || 1;
-    function map_v(v) {
-      return v / total;
-    }
-    return u.map(map_v);
+    return u.map((v) => (v / total));
   }
   function generateBezier(pts, u, t1, t2) {
     let p0, p3, c00, c01, c11, x0, x1, t, s, b0, b1, b2, b3, a1, a2, tmp, det, seg, al, ar, eps;
@@ -401,13 +383,7 @@
         corner[i] = true;
       }
     }
-    function map_c(c, i) {
-      return c ? i : (-1);
-    }
-    function keep_i(i) {
-      return i >= 0;
-    }
-    cornerIdx = corner.map(map_c).filter(keep_i);
+    cornerIdx = corner.map((c, i) => (c ? i : (-1))).filter((i) => (i >= 0));
     segs = [];
     function closedPts(from_, to) {
       let r;
@@ -504,22 +480,10 @@
     if (!shapes.length) {
       return [];
     }
-    function reduce_m(m, s) {
-      return (Math.abs(s.area) > Math.abs(m.area)) ? s : m;
-    }
-    biggest = shapes.reduce(reduce_m, shapes[0]);
+    biggest = shapes.reduce((m, s) => ((Math.abs(s.area) > Math.abs(m.area)) ? s : m), shapes[0]);
     outerSign = Math.sign(biggest.area) || 1;
-    function keep_s(s) {
-      return Math.sign(s.area) === outerSign;
-    }
-    function compare_a(a, b) {
-      return Math.abs(a.area) - Math.abs(b.area);
-    }
-    outers = shapes.filter(keep_s).sort(compare_a);
-    function keep_s_2(s) {
-      return Math.sign(s.area) !== outerSign;
-    }
-    holes = shapes.filter(keep_s_2);
+    outers = shapes.filter((s) => (Math.sign(s.area) === outerSign)).sort((a, b) => (Math.abs(a.area) - Math.abs(b.area)));
+    holes = shapes.filter((s) => (Math.sign(s.area) !== outerSign));
     function each_o(o) {
       o.holes = [];
     }
@@ -527,10 +491,7 @@
     function each_h(h) {
       let probe, owner;
       probe = h.raw[0];
-      function find_o(o) {
-        return (Math.abs(o.area) > Math.abs(h.area)) && inside(probe, o.raw);
-      }
-      owner = outers.find(find_o);
+      owner = outers.find((o) => ((Math.abs(o.area) > Math.abs(h.area)) && inside(probe, o.raw)));
       if (owner) {
         owner.holes.push(h);
       }
@@ -553,29 +514,14 @@
       return {x: x, y: y};
     }
     keep = JSON.parse(JSON.stringify(obj));
-    function each_k(k) {
-      return delete keep[k];
-    }
-    ["text", "fontSize", "fontFamily", "fontWeight", "fontStyle", "underline", "strike", "letterSpacing", "textAlign", "x", "y", "rotation"].forEach(each_k);
+    ['text', 'fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 'underline', 'strike', 'letterSpacing', 'textAlign', 'x', 'y', 'rotation'].forEach((k) => delete keep[k]);
     function pathOf(s) {
       let segs;
-      function map_b(b) {
-        return b.map(place);
-      }
-      segs = s.segs.map(map_b);
+      segs = s.segs.map((b) => b.map(place));
       return Object.assign({}, JSON.parse(JSON.stringify(keep)), {type: "path", pathMode: "bezier", nodes: nodesFromSegs(segs), rotation: 0});
     }
     result = [];
-    function compare_a_2(a, b) {
-      function map_p_2(p) {
-        return p.x;
-      }
-      function map_p_3(p) {
-        return p.x;
-      }
-      return Math.min(...a.raw.map(map_p_2)) - Math.min(...b.raw.map(map_p_3));
-    }
-    outers.sort(compare_a_2);
+    outers.sort((a, b) => (Math.min(...a.raw.map((p) => p.x)) - Math.min(...b.raw.map((p) => p.x))));
     function each_o_2(o) {
       let parts, acc;
       parts = [pathOf(o)].concat(o.holes.map(pathOf));

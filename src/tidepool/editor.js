@@ -23,16 +23,10 @@
     return e;
   }
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(s).replace(/[&<>"]/g, replace_c);
+    return String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   }
   function clone(o) {
-    function stringify_fn_k(k, v) {
-      return (k[0] === "_") ? undefined : v;
-    }
-    return JSON.parse(JSON.stringify(o, stringify_fn_k));
+    return JSON.parse(JSON.stringify(o, (k, v) => ((k[0] === "_") ? undefined : v)));
   }
   ALIAS = {loop: "repeat", calc: "calculator", var: "variable", sound: "volume-2", full: "fullscreen", small: "minimize", brush: "paintbrush", bolt: "sparkles", dup: "copy", search: "radar", stop: "square"};
   function ic(n, s) {
@@ -47,16 +41,10 @@
     return E.proj.targets;
   }
   function realTargets() {
-    function keep_t(t) {
-      return !t._clone;
-    }
-    return targets().filter(keep_t);
+    return targets().filter((t) => (!t._clone));
   }
   function sprites() {
-    function keep_t_2(t) {
-      return !t.isStage;
-    }
-    return realTargets().filter(keep_t_2);
+    return realTargets().filter((t) => (!t.isStage));
   }
   function procOf(id) {
     return E.proj.procs[id];
@@ -83,13 +71,7 @@
         }
       }
     }
-    function each_t(t) {
-      function each_s(s) {
-        return visit(s.b, t);
-      }
-      return t.scripts.forEach(each_s);
-    }
-    realTargets().forEach(each_t);
+    realTargets().forEach((t) => t.scripts.forEach((s) => visit(s.b, t)));
   }
   function menuCtx() {
     let t, msgs, st, vars, lists;
@@ -104,13 +86,7 @@
     st = E.proj.targets[0];
     vars = Object.keys(E.proj.vars).concat(((t && (!t.isStage)) ? Object.keys(t.vars) : [])).concat(((t && t.isStage) ? [] : []));
     lists = Object.keys(E.proj.lists).concat(((t && (!t.isStage)) ? Object.keys(t.lists) : []));
-    function map_s(s) {
-      return s.name;
-    }
-    function map_c(c) {
-      return c.name;
-    }
-    return {sprites: sprites().map(map_s), target: (t ? t.name : null), backdrops: st.costumes.map(map_c), messages: [...msgs], vars: [...new Set(vars)], lists: [...new Set(lists)], _t: t};
+    return {sprites: sprites().map((s) => s.name), target: (t ? t.name : null), backdrops: st.costumes.map((c) => c.name), messages: Array.from(msgs), vars: Array.from(new Set(vars)), lists: Array.from(new Set(lists)), _t: t};
   }
   function menuOpts(key) {
     let c, f, mc, own;
@@ -120,24 +96,15 @@
     if (!f) {
       return [];
     }
-    function map_n(n) {
-      return n;
-    }
-    mc = Object.assign({}, c, {target: E.target, sprites: c.sprites.map(map_n)});
+    mc = Object.assign({}, c, {target: E.target, sprites: c.sprites.map((n) => n)});
     if (["goto", "touch", "clonetarget"].includes(key)) {
       own = (E.target && (!E.target.isStage)) ? E.target.name : null;
-      function map_o(o) {
-        return o;
-      }
-      return f({sprites: c.sprites, target: own}).map(map_o);
+      return f({sprites: c.sprites, target: own}).map((o) => o);
     }
     return f(mc);
   }
   function snap() {
-    function map_t(t) {
-      return [t.id, t.scripts];
-    }
-    return JSON.stringify({sc: realTargets().map(map_t), procs: E.proj.procs, vars: E.proj.vars, lists: E.proj.lists});
+    return JSON.stringify({sc: realTargets().map((t) => [t.id, t.scripts]), procs: E.proj.procs, vars: E.proj.vars, lists: E.proj.lists});
   }
   function pushUndo() {
     E.undo.push(snap());
@@ -152,10 +119,7 @@
     d = JSON.parse(s);
     function each([id, sc]) {
       let t;
-      function find_x(x) {
-        return x.id === id;
-      }
-      t = realTargets().find(find_x);
+      t = realTargets().find((x) => (x.id === id));
       if (t) {
         t.scripts = sc;
       }
@@ -288,10 +252,7 @@
     cur = (b.args[p.name] == null) ? p.def : b.args[p.name];
     key = (p.type === "v") ? "v" : (((p.type === "l") ? "l" : p.menu));
     opts = menuOpts(key).slice();
-    function any_o(o) {
-      return String(o[0]) === String(cur);
-    }
-    if (!opts.some(any_o)) {
+    if (!opts.some((o) => (String(o[0]) === String(cur)))) {
       opts.unshift([cur, ((cur === "") ? "(choose)" : cur)]);
     }
     function each_o(o) {
@@ -306,10 +267,7 @@
     if (readonly) {
       sel.disabled = true;
     }
-    function on_pointerdown(e) {
-      return e.stopPropagation();
-    }
-    sel.addEventListener("pointerdown", on_pointerdown);
+    sel.addEventListener("pointerdown", (e) => e.stopPropagation());
     function on_change() {
       let v;
       v = sel.value;
@@ -359,10 +317,7 @@
       c = el("input", "in c");
       c.type = "color";
       c.value = /^#[0-9a-f]{6}$/i.test(v) ? v : "#ff0000";
-      function on_pointerdown_2(e) {
-        return e.stopPropagation();
-      }
-      c.addEventListener("pointerdown", on_pointerdown_2);
+      c.addEventListener("pointerdown", (e) => e.stopPropagation());
       function on_input() {
         b.args[p.name] = c.value;
         changed();
@@ -379,10 +334,7 @@
     inp.type = "text";
     inp.value = (v == null) ? "" : v;
     autosize(inp);
-    function on_pointerdown_3(e) {
-      return e.stopPropagation();
-    }
-    inp.addEventListener("pointerdown", on_pointerdown_3);
+    inp.addEventListener("pointerdown", (e) => e.stopPropagation());
     function on_focus() {
       E._undoMark = snap();
     }
@@ -549,14 +501,8 @@
     } else if (loc.kind === "sub") {
       loc.parent.subs[loc.key] = null;
     } else if (loc.kind === "arg") {
-      function find_q(q) {
-        return (q.t === "in") && (q.name === loc.key);
-      }
-      p = OPS[loc.parent.op] ? OPS[loc.parent.op].parts.find(find_q) : null;
-      function find_q_2(q) {
-        return q.name === loc.key;
-      }
-      loc.parent.args[loc.key] = (loc.parent.op === "proc_call") ? (((procOf(loc.parent.procId).params.find(find_q_2).type === "n") ? 0 : "")) : ((p ? ((((p.type === "n") && (p.def !== "")) ? Number(p.def) : p.def)) : ""));
+      p = OPS[loc.parent.op] ? OPS[loc.parent.op].parts.find((q) => ((q.t === "in") && (q.name === loc.key))) : null;
+      loc.parent.args[loc.key] = (loc.parent.op === "proc_call") ? (((procOf(loc.parent.procId).params.find((q) => (q.name === loc.key)).type === "n") ? 0 : "")) : ((p ? ((((p.type === "n") && (p.def !== "")) ? Number(p.def) : p.def)) : ""));
     }
     return loc;
   }
@@ -591,11 +537,11 @@
     let w, h;
     w = 0;
     h = 0;
-    function each_s_2(s) {
+    function each_s(s) {
       w = Math.max(w, (s.offsetLeft + s.offsetWidth));
       h = Math.max(h, (s.offsetTop + s.offsetHeight));
     }
-    WS.canvas.querySelectorAll(".script").forEach(each_s_2);
+    WS.canvas.querySelectorAll(".script").forEach(each_s);
     WS.canvas.style.width = Math.max((w + 400), 1200) + "px";
     WS.canvas.style.height = Math.max((h + 400), 900) + "px";
   }
@@ -618,28 +564,19 @@
         }
         if (ent === "@makevar") {
           const b = el("button", "pbtn", "Make a Variable");
-          function onclick_2() {
-            return makeVarDialog(false);
-          }
-          b.onclick = onclick_2;
+          b.onclick = () => makeVarDialog(false);
           sec.appendChild(b);
           return;
         }
         if (ent === "@makelist") {
           const b = el("button", "pbtn", "Make a List");
-          function onclick_3() {
-            return makeVarDialog(true);
-          }
-          b.onclick = onclick_3;
+          b.onclick = () => makeVarDialog(true);
           sec.appendChild(b);
           return;
         }
         if (ent === "@makeblock") {
           const b = el("button", "pbtn", "Make a Block");
-          function onclick_4() {
-            return makeBlockDialog();
-          }
-          b.onclick = onclick_4;
+          b.onclick = () => makeBlockDialog();
           sec.appendChild(b);
           return;
         }
@@ -738,12 +675,12 @@
       pal.appendChild(sec);
     }
     catOrder().forEach(each_cat);
-    function each_s_3(s) {
+    function each_s_2(s) {
       if (s.querySelectorAll(".blk,.pbtn").length === 0) {
         s.classList.add("empty");
       }
     }
-    pal.querySelectorAll(".psec").forEach(each_s_3);
+    pal.querySelectorAll(".psec").forEach(each_s_2);
   }
   function paletteBlock(b, isVar) {
     let w;
@@ -844,7 +781,7 @@
     if ((kind === "rep") || (kind === "bool")) {
       let best = null;
       area = 1e9;
-      function each_s_4(s) {
+      function each_s_3(s) {
         let p, ok, sp, pp, r, pad, a;
         p = s._p;
         ok = s.classList.contains("filled") || (p && (((p.type === "b") ? (kind === "bool") : (((((p.type === "n") || (p.type === "s")) || (p.type === "c")) ? true : false)))));
@@ -855,18 +792,12 @@
           return;
         }
         if (s.classList.contains("filled")) {
-          function find_q_3(q) {
-            return q.name === s.dataset.slot;
-          }
-          sp = (s._b && OPS[s._b.op]) && OPS[s._b.op].parts.find(find_q_3);
+          sp = (s._b && OPS[s._b.op]) && OPS[s._b.op].parts.find((q) => (q.name === s.dataset.slot));
           if ((sp && (sp.type === "b")) && (kind !== "bool")) {
             return;
           }
           if ((!sp) && (s._b.op === "proc_call")) {
-            function find_q_4(q) {
-              return q.name === s.dataset.slot;
-            }
-            pp = procOf(s._b.procId).params.find(find_q_4);
+            pp = procOf(s._b.procId).params.find((q) => (q.name === s.dataset.slot));
             if ((pp && (pp.type === "b")) && (kind !== "bool")) {
               return;
             }
@@ -882,7 +813,7 @@
           }
         }
       }
-      WS.canvas.querySelectorAll(".slot").forEach(each_s_4);
+      WS.canvas.querySelectorAll(".slot").forEach(each_s_3);
       return best;
     }
     cands = [];
@@ -909,12 +840,12 @@
         cands.push({type: "below", b: b, x: r.left, y: own.bottom});
       }
       if ((k === "c") && (!isHat)) {
-        function each_s_5(s) {
+        function each_s_4(s) {
           let sr;
           sr = s.getBoundingClientRect();
           cands.push({type: "sub", b: b, key: s.dataset.sub, x: sr.left, y: sr.top});
         }
-        be.querySelectorAll(":scope > .sub").forEach(each_s_5);
+        be.querySelectorAll(":scope > .sub").forEach(each_s_4);
       }
       if (((((!cap) && be.parentElement.parentElement) && be.parentElement.parentElement.classList.contains("script")) && (be === be.parentElement.firstElementChild)) && (k !== "hat")) {
         cands.push({type: "above", b: b, x: r.left, y: r.top, bottomAnchor: true});
@@ -942,10 +873,7 @@
   function showIndicator(t) {
     let ind;
     ind = drag.ind;
-    function each_s_6(s) {
-      return s.classList.remove("hl");
-    }
-    document.querySelectorAll(".slot.hl").forEach(each_s_6);
+    document.querySelectorAll(".slot.hl").forEach((s) => s.classList.remove("hl"));
     if (!t) {
       ind.style.display = "none";
       return;
@@ -981,10 +909,7 @@
     }
     d.ghost.remove();
     d.ind.remove();
-    function each_s_7(s) {
-      return s.classList.remove("hl");
-    }
-    document.querySelectorAll(".slot.hl").forEach(each_s_7);
+    document.querySelectorAll(".slot.hl").forEach((s) => s.classList.remove("hl"));
     dropDel = overPalette(e);
     t = E.target;
     if (dropDel) {
@@ -1029,11 +954,8 @@
         }
       }
     } else if (tgt && (tgt.type === "above")) {
-      function find_s(s) {
-        return s.b === top;
-      }
       top = tgt.b;
-      sc = t.scripts.find(find_s);
+      sc = t.scripts.find((s) => (s.b === top));
       if (sc) {
         lastOf(d.block).next = top;
         sc.b = d.block;
@@ -1096,7 +1018,7 @@
     }
     top = block;
     t = loc.t;
-    function find_s_2(s) {
+    function find_s(s) {
       for (let b = s.b; b; b = b.next) {
         if (b === block) {
           return true;
@@ -1104,7 +1026,7 @@
       }
       return JSON.stringify(s.b).includes((("\"id\":\"" + block.id) + "\""));
     }
-    sc = t.scripts.find(find_s_2);
+    sc = t.scripts.find(find_s);
     if (sc) {
       top = sc.b;
     }
@@ -1137,10 +1059,7 @@
     e.textContent = text;
     e.classList.add("on");
     clearTimeout(bubbleAt._t);
-    function later() {
-      return e.classList.remove("on");
-    }
-    bubbleAt._t = setTimeout(later, 1800);
+    bubbleAt._t = setTimeout(() => e.classList.remove("on"), 1800);
   }
   function ctxMenu(e, items) {
     let m;
@@ -1153,18 +1072,18 @@
         return;
       }
       b = el("button", "", esc(it[0]));
-      function onclick_5() {
+      function onclick_2() {
         closeCtx();
         it[1]();
       }
-      b.onclick = onclick_5;
+      b.onclick = onclick_2;
       m.appendChild(b);
     }
     items.forEach(each_it);
     m.style.left = Math.min(e.clientX, (innerWidth - 200)) + "px";
     m.style.top = Math.min(e.clientY, ((innerHeight - (items.length * 32)) - 10)) + "px";
     document.body.appendChild(m);
-    function later_2() {
+    function later() {
       function h(e) {
         if (m.contains(e.target)) {
           return;
@@ -1174,13 +1093,10 @@
       }
       window.addEventListener("pointerdown", h, true);
     }
-    setTimeout(later_2, 0);
+    setTimeout(later, 0);
   }
   function closeCtx() {
-    function each_x(x) {
-      return x.remove();
-    }
-    document.querySelectorAll(".ctx").forEach(each_x);
+    document.querySelectorAll(".ctx").forEach((x) => x.remove());
   }
   function wsContext(e) {
     let be, b, items;
@@ -1188,18 +1104,9 @@
     be = e.target.closest(".blk");
     if (be && (!e.target.closest(".pblk"))) {
       b = be._b;
-      function fn_4() {
-        return duplicate(b);
-      }
-      function fn_5() {
-        return deleteOne(b);
-      }
-      items = [["Duplicate", fn_4], ["Delete block", fn_5]];
+      items = [["Duplicate", () => duplicate(b)], ["Delete block", () => deleteOne(b)]];
       if (b.op === "proc_def") {
-        function fn_6() {
-          return makeBlockDialog(procOf(b.procId));
-        }
-        items.unshift(["Edit this block", fn_6]);
+        items.unshift(["Edit this block", () => makeBlockDialog(procOf(b.procId))]);
       }
       ctxMenu(e, items);
       return;
@@ -1212,10 +1119,10 @@
     c = clone(b);
     regen(c);
     loc = locate(b);
-    function find_s_3(s) {
+    function find_s_2(s) {
       return JSON.stringify(s.b).includes((("\"id\":\"" + b.id) + "\""));
     }
-    sc = loc && loc.t.scripts.find(find_s_3);
+    sc = loc && loc.t.scripts.find(find_s_2);
     x = ((sc ? sc.x : 40)) + 40;
     y = ((sc ? sc.y : 40)) + 40;
     cc = c;
@@ -1252,9 +1159,6 @@
     let y;
     pushUndo();
     y = 20;
-    function compare_a(a, b) {
-      return a.y - b.y;
-    }
     function each_sc_2(sc) {
       let d;
       sc.x = 20;
@@ -1266,7 +1170,7 @@
       y += d.offsetHeight + 24;
       d.remove();
     }
-    E.target.scripts.sort(compare_a).forEach(each_sc_2);
+    E.target.scripts.sort((a, b) => (a.y - b.y)).forEach(each_sc_2);
     drawScripts();
     changed();
   }
@@ -1280,33 +1184,33 @@
     function each_b(b) {
       let x;
       x = el("button", ("btn " + ((b.cls || ""))), esc(b.label));
-      function onclick_6() {
+      function onclick_3() {
         if (b.run && (b.run() === false)) {
           return;
         }
         back.remove();
       }
-      x.onclick = onclick_6;
+      x.onclick = onclick_3;
       bar.appendChild(x);
     }
     ((buttons || [])).forEach(each_b);
     m.appendChild(bar);
     back.appendChild(m);
-    function on_pointerdown_4(e) {
+    function on_pointerdown(e) {
       if (e.target === back) {
         back.remove();
       }
     }
-    back.addEventListener("pointerdown", on_pointerdown_4);
+    back.addEventListener("pointerdown", on_pointerdown);
     document.body.appendChild(back);
-    function later_3() {
+    function later_2() {
       let f;
       f = m.querySelector("input,select");
       if (f) {
         f.focus();
       }
     }
-    setTimeout(later_3, 0);
+    setTimeout(later_2, 0);
     return back;
   }
   function makeVarDialog(list) {
@@ -1337,26 +1241,17 @@
   }
   function makeBlockDialog(existing) {
     let params, body;
-    function map_p(p) {
-      return Object.assign({}, p);
-    }
-    params = existing ? existing.params.map(map_p) : [];
+    params = existing ? existing.params.map((p) => Object.assign({}, p)) : [];
     body = el("div", "form");
     function draw() {
-      function map_p_2(p, i) {
-        return ((((((("<span class=\"pchip\">" + esc(p.name)) + " <small>") + (((p.type === "n") ? "number" : (((p.type === "b") ? "true/false" : "text"))))) + "</small><button data-i=\"") + i) + "\" aria-label=\"Remove\">") + ic("x", 12)) + "</button></span>";
-      }
-      body.innerHTML = ((("<label>Block name<input id=\"mb-name\" type=\"text\" maxlength=\"40\" value=\"" + esc((existing ? existing.name : ""))) + "\"></label><div class=\"chips\">") + params.map(map_p_2).join("")) + "</div><div class=\"addrow\"><input id=\"mb-pn\" type=\"text\" placeholder=\"Input name\" maxlength=\"20\"><button class=\"btn\" data-t=\"n\">+ number</button><button class=\"btn\" data-t=\"s\">+ text</button><button class=\"btn\" data-t=\"b\">+ true/false</button></div><label>Kind <select id=\"mb-kind\"><option value=\"stack\">Does something (stack block)</option><option value=\"reporter\">Gives a value (round)</option><option value=\"bool\">Gives true / false</option></select></label><label class=\"chk\"><input id=\"mb-warp\" type=\"checkbox\"> Run without screen refresh</label>";
+      body.innerHTML = ((("<label>Block name<input id=\"mb-name\" type=\"text\" maxlength=\"40\" value=\"" + esc((existing ? existing.name : ""))) + "\"></label><div class=\"chips\">") + params.map((p, i) => (((((((("<span class=\"pchip\">" + esc(p.name)) + " <small>") + (((p.type === "n") ? "number" : (((p.type === "b") ? "true/false" : "text"))))) + "</small><button data-i=\"") + i) + "\" aria-label=\"Remove\">") + ic("x", 12)) + "</button></span>")).join("")) + "</div><div class=\"addrow\"><input id=\"mb-pn\" type=\"text\" placeholder=\"Input name\" maxlength=\"20\"><button class=\"btn\" data-t=\"n\">+ number</button><button class=\"btn\" data-t=\"s\">+ text</button><button class=\"btn\" data-t=\"b\">+ true/false</button></div><label>Kind <select id=\"mb-kind\"><option value=\"stack\">Does something (stack block)</option><option value=\"reporter\">Gives a value (round)</option><option value=\"bool\">Gives true / false</option></select></label><label class=\"chk\"><input id=\"mb-warp\" type=\"checkbox\"> Run without screen refresh</label>";
       body.querySelector("#mb-kind").value = existing ? existing.kind : "stack";
       body.querySelector("#mb-warp").checked = existing ? (!(!existing.warp)) : true;
       function each_b_2(b) {
-        function onclick_7() {
+        function onclick_4() {
           let n, nm, k, w;
           n = body.querySelector("#mb-pn").value.trim().replace(/\s+/g, "_");
-          function any_p(p) {
-            return p.name === n;
-          }
-          if ((!n) || params.some(any_p)) {
+          if ((!n) || params.some((p) => (p.name === n))) {
             return;
           }
           nm = body.querySelector("#mb-name").value;
@@ -1368,11 +1263,11 @@
           body.querySelector("#mb-kind").value = k;
           body.querySelector("#mb-warp").checked = w;
         }
-        b.onclick = onclick_7;
+        b.onclick = onclick_4;
       }
       body.querySelectorAll(".addrow button").forEach(each_b_2);
       function each_b_3(b) {
-        function onclick_8() {
+        function onclick_5() {
           let nm, k, w;
           nm = body.querySelector("#mb-name").value;
           k = body.querySelector("#mb-kind").value;
@@ -1383,7 +1278,7 @@
           body.querySelector("#mb-kind").value = k;
           body.querySelector("#mb-warp").checked = w;
         }
-        b.onclick = onclick_8;
+        b.onclick = onclick_5;
       }
       body.querySelectorAll(".pchip button").forEach(each_b_3);
     }
@@ -1427,39 +1322,27 @@
     let box, st, stt, sc;
     box = $("#sprites");
     box.innerHTML = "";
-    function each_s_8(s) {
+    function each_s_5(s) {
       let tile, c;
       tile = el("div", ("tile" + (((E.target === s) ? " on" : ""))));
       tile.dataset.id = s.id;
       c = s.costumes[s.cur];
       tile.innerHTML = ((("<div class=\"th\">" + ((c ? (("<img alt=\"\" src=\"" + c.src) + "\">") : ""))) + "</div><span>") + esc(s.name)) + "</span>";
-      function onclick_9() {
-        return selectTarget(s);
-      }
-      tile.onclick = onclick_9;
+      tile.onclick = () => selectTarget(s);
       function oncontextmenu_4(e) {
         e.preventDefault();
-        function fn_7() {
-          return duplicateSprite(s);
-        }
-        function fn_8() {
-          return deleteSprite(s);
-        }
-        ctxMenu(e, [["Duplicate", fn_7], ["Delete", fn_8]]);
+        ctxMenu(e, [["Duplicate", () => duplicateSprite(s)], ["Delete", () => deleteSprite(s)]]);
       }
       tile.oncontextmenu = oncontextmenu_4;
       box.appendChild(tile);
     }
-    sprites().forEach(each_s_8);
+    sprites().forEach(each_s_5);
     st = E.proj.targets[0];
     stt = $("#stagetile");
     sc = st.costumes[st.cur];
     stt.className = "stagetile" + (((E.target === st) ? " on" : ""));
     stt.innerHTML = ((((("<div class=\"th\">" + ((sc ? (("<img alt=\"\" src=\"" + sc.src) + "\">") : ""))) + "</div><span>Stage</span><small>") + st.costumes.length) + " backdrop") + (((st.costumes.length === 1) ? "" : "s"))) + "</small>";
-    function onclick_10() {
-      return selectTarget(st);
-    }
-    stt.onclick = onclick_10;
+    stt.onclick = () => selectTarget(st);
     drawProps();
   }
   function drawProps() {
@@ -1485,10 +1368,7 @@
     function bind_fn_x(x) {
       let n, old, tn;
       n = x.value.trim();
-      function any_s(s) {
-        return (s !== t) && (s.name === n);
-      }
-      if (n && (!sprites().some(any_s))) {
+      if (n && (!sprites().some((s) => ((s !== t) && (s.name === n))))) {
         old = t.name;
         t.name = n;
         renameRefs(old, n);
@@ -1548,19 +1428,13 @@
     s = LIB.spriteNamed(name);
     n = s.name;
     i = 2;
-    function any_q(q) {
-      return q.name === n;
-    }
-    while (sprites().some(any_q)) {
+    while (sprites().some((q) => (q.name === n))) {
       n = s.name + ((i++));
     }
     s.name = n;
     s.x = Math.round(((Math.random() * 200) - 100));
     s.y = Math.round(((Math.random() * 120) - 60));
-    function map_q(q) {
-      return q.layer || 0;
-    }
-    s.layer = Math.max(0, ...targets().map(map_q)) + 1;
+    s.layer = Math.max(0, ...targets().map((q) => (q.layer || 0))) + 1;
     E.proj.targets.push(s);
     E.rt._initTarget(s);
     function then_2() {
@@ -1577,10 +1451,7 @@
       return;
     }
     pushUndo();
-    function keep_t_3(t) {
-      return t !== s;
-    }
-    E.proj.targets = E.proj.targets.filter(keep_t_3);
+    E.proj.targets = E.proj.targets.filter((t) => (t !== s));
     E.rt.targets = E.proj.targets;
     E.target = E.proj.targets[1] || E.proj.targets[0];
     drawAll();
@@ -1592,10 +1463,7 @@
     c.id = "s" + uid();
     n = s.name + "2";
     i = 3;
-    function any_q_2(q) {
-      return q.name === n;
-    }
-    while (sprites().some(any_q_2)) {
+    while (sprites().some((q) => (q.name === n))) {
       n = s.name + ((i++));
     }
     c.name = n;
@@ -1614,10 +1482,7 @@
     changed();
   }
   function regenScripts(t) {
-    function each_s_9(s) {
-      return regen(s.b);
-    }
-    t.scripts.forEach(each_s_9);
+    t.scripts.forEach((s) => regen(s.b));
   }
   function spriteLibrary() {
     let body, back;
@@ -1626,11 +1491,11 @@
       let c, b;
       c = LIB.costumeOf(d[1][0]);
       b = el("button", "libitem", (((("<img alt=\"\" src=\"" + c.src) + "\"><span>") + esc(d[0])) + "</span>"));
-      function onclick_11() {
+      function onclick_6() {
         back.remove();
         addSprite(d[0]);
       }
-      b.onclick = onclick_11;
+      b.onclick = onclick_6;
       body.appendChild(b);
     }
     LIB.SPRITES.forEach(each_d);
@@ -1642,18 +1507,12 @@
     s = LIB.spriteNamed("Ball", {name: "Sprite"});
     n = "Sprite";
     i = 2;
-    function any_q_3(q) {
-      return q.name === n;
-    }
-    while (sprites().some(any_q_3)) {
+    while (sprites().some((q) => (q.name === n))) {
       n = "Sprite" + ((i++));
     }
     s.name = n;
     s.costumes = [blankVector("costume1")];
-    function map_q_2(q) {
-      return q.layer || 0;
-    }
-    s.layer = Math.max(0, ...targets().map(map_q_2)) + 1;
+    s.layer = Math.max(0, ...targets().map((q) => (q.layer || 0))) + 1;
     E.proj.targets.push(s);
     E.rt._initTarget(s);
     E.rt.preload(s);
@@ -1688,16 +1547,10 @@
         pushUndo();
         s = LIB.spriteNamed("Ball", {name: (f.name.replace(/\.[^.]+$/, "").slice(0, 24) || "Sprite")});
         s.costumes = [c];
-        function map_q_3(q) {
-          return q.layer || 0;
-        }
-        s.layer = Math.max(0, ...targets().map(map_q_3)) + 1;
+        s.layer = Math.max(0, ...targets().map((q) => (q.layer || 0))) + 1;
         n = s.name;
         i = 2;
-        function any_q_4(q) {
-          return q.name === n;
-        }
-        while (sprites().some(any_q_4)) {
+        while (sprites().some((q) => (q.name === n))) {
           n = s.name + ((i++));
         }
         s.name = n;
@@ -1745,10 +1598,7 @@
           res({name: (file.name.replace(/\.[^.]+$/, "").slice(0, 24) || "costume"), src: out, w: (w * sc), h: (h * sc), cx: ((w * sc) / 2), cy: ((h * sc) / 2), res: 1});
         }
         im.onload = onload_3;
-        function onerror_2() {
-          return rej(Error("That picture could not be read"));
-        }
-        im.onerror = onerror_2;
+        im.onerror = () => rej(Error("That picture could not be read"));
         im.src = src;
       }
       r.onload = onload_2;
@@ -1763,7 +1613,7 @@
     function each_d_2(d) {
       let b;
       b = el("button", "libitem wide", (((("<img alt=\"\" src=\"" + LIB.svgUri(d[1])) + "\"><span>") + esc(d[0])) + "</span>"));
-      function onclick_12() {
+      function onclick_7() {
         let st, c, n, i;
         back.remove();
         st = E.proj.targets[0];
@@ -1771,10 +1621,7 @@
         c = LIB.backdrop(d[0]);
         n = c.name;
         i = 2;
-        function any_q_5(q) {
-          return q.name === n;
-        }
-        while (st.costumes.some(any_q_5)) {
+        while (st.costumes.some((q) => (q.name === n))) {
           n = d[0] + ((i++));
         }
         c.name = n;
@@ -1787,7 +1634,7 @@
         E.rt.preload(st).then(then_5);
         changed();
       }
-      b.onclick = onclick_12;
+      b.onclick = onclick_7;
       body.appendChild(b);
     }
     LIB.BACKDROPS.forEach(each_d_2);
@@ -1806,10 +1653,7 @@
     drawCats();
   }
   function catOrder() {
-    function keep_id(id) {
-      return CATS[id];
-    }
-    return BL.ORDER.concat(((E.proj.exts || [])).filter(keep_id));
+    return BL.ORDER.concat(((E.proj.exts || [])).filter((id) => CATS[id]));
   }
   function usesExt(id) {
     let n;
@@ -1835,19 +1679,13 @@
         }
       }
       kill = fn_b;
-      function each_t_2(t) {
-        function keep_sc(sc) {
-          return !((OPS[sc.b.op] && (OPS[sc.b.op].ext === id)));
-        }
-        t.scripts = t.scripts.filter(keep_sc);
+      function each_t(t) {
+        t.scripts = t.scripts.filter((sc) => (!((OPS[sc.b.op] && (OPS[sc.b.op].ext === id)))));
       }
-      realTargets().forEach(each_t_2);
+      realTargets().forEach(each_t);
       stripExt(id);
     }
-    function keep_x(x) {
-      return x !== id;
-    }
-    E.proj.exts = E.proj.exts.filter(keep_x);
+    E.proj.exts = E.proj.exts.filter((x) => (x !== id));
     if (E.cat === id) {
       E.cat = "motion";
     }
@@ -1881,17 +1719,14 @@
       b.next = clean(b.next);
       return b;
     }
-    function each_t_3(t) {
+    function each_t_2(t) {
       function map_sc(sc) {
         sc.b = clean(sc.b);
         return sc;
       }
-      function keep_sc_2(sc) {
-        return sc.b;
-      }
-      t.scripts = t.scripts.map(map_sc).filter(keep_sc_2);
+      t.scripts = t.scripts.map(map_sc).filter((sc) => sc.b);
     }
-    realTargets().forEach(each_t_3);
+    realTargets().forEach(each_t_2);
   }
   function addExt(id) {
     E.proj.exts = E.proj.exts || [];
@@ -1902,10 +1737,7 @@
     }
     E.cat = id;
     drawAll();
-    function later_4() {
-      return selectCat(id);
-    }
-    setTimeout(later_4, 0);
+    setTimeout(() => selectCat(id), 0);
   }
   function extensionScreen() {
     let old, groups, group, back, head, side, grid;
@@ -1914,10 +1746,7 @@
     if (old) {
       old.remove();
     }
-    function map_x(x) {
-      return x.group;
-    }
-    groups = ["All"].concat([...new Set(BL.EXTS.map(map_x))]);
+    groups = ["All"].concat(Array.from(new Set(BL.EXTS.map((x) => x.group))));
     group = "All";
     back = el("div", "extscreen");
     back.id = "extscreen";
@@ -1930,44 +1759,35 @@
       side.innerHTML = "";
       function each_g(g) {
         let n, b;
-        function keep_x_2(x) {
-          return x.group === g;
-        }
-        n = (g === "All") ? BL.EXTS.length : BL.EXTS.filter(keep_x_2).length;
+        n = (g === "All") ? BL.EXTS.length : BL.EXTS.filter((x) => (x.group === g)).length;
         b = el("button", ("extgroup" + (((g === group) ? " on" : ""))), (((esc(g) + "<small>") + n) + "</small>"));
-        function onclick_13() {
+        function onclick_8() {
           group = g;
           draw();
         }
-        b.onclick = onclick_13;
+        b.onclick = onclick_8;
         side.appendChild(b);
       }
       groups.forEach(each_g);
       grid.innerHTML = "";
-      function keep_x_3(x) {
-        return (group === "All") || (x.group === group);
-      }
-      function each_x_2(x) {
+      function each_x(x) {
         let on, c;
         on = ((E.proj.exts || [])).includes(x.id);
         c = el("button", ("extcard" + ((on ? " added" : ""))), ((((((((((((("<div class=\"exttile\" style=\"--band:" + ((x.band || x.dark))) + ";--tile:") + x.color) + "\"><div class=\"extinner\"><span class=\"extglyph") + (((x.id === "vectors") ? " px" : ""))) + "\">") + esc(x.glyph)) + "</span></div></div><div class=\"exttext\"><b>") + esc(x.name)) + "</b><span>") + esc(x.desc)) + "</span></div>") + ((on ? (("<em class=\"extbadge\">" + ic("check", 14)) + " Added</em>") : ""))));
-        function onclick_14() {
+        function onclick_9() {
           back.remove();
           addExt(x.id);
           toast((on ? (x.name + " is already added!") : (("Added " + x.name) + "!")));
         }
-        c.onclick = onclick_14;
+        c.onclick = onclick_9;
         grid.appendChild(c);
       }
-      BL.EXTS.filter(keep_x_3).forEach(each_x_2);
+      BL.EXTS.filter((x) => ((group === "All") || (x.group === group))).forEach(each_x);
     }
     draw();
     back.append(head, el("div", "extbody"));
     back.querySelector(".extbody").append(side, grid);
-    function onclick_15() {
-      return back.remove();
-    }
-    back.querySelector(".extclose").onclick = onclick_15;
+    back.querySelector(".extclose").onclick = () => back.remove();
     function on_keydown_2(e) {
       if (e.key === "Escape") {
         back.remove();
@@ -1985,17 +1805,11 @@
     function each_c_2(c) {
       let b;
       b = el("button", (("cat" + (((E.cat === c) ? " on" : ""))) + ((CATS[c].ext ? " ext" : ""))), (((((("<i style=\"background:" + CATS[c].color) + "\">") + ic(CATS[c].icon, 14)) + "</i><span>") + CATS[c].name) + "</span>"));
-      function onclick_16() {
-        return selectCat(c);
-      }
-      b.onclick = onclick_16;
+      b.onclick = () => selectCat(c);
       if (CATS[c].ext) {
         function oncontextmenu_5(e) {
           e.preventDefault();
-          function fn_9() {
-            return removeExt(c);
-          }
-          ctxMenu(e, [[(("Remove the " + CATS[c].name) + " extension"), fn_9]]);
+          ctxMenu(e, [[(("Remove the " + CATS[c].name) + " extension"), () => removeExt(c)]]);
         }
         b.oncontextmenu = oncontextmenu_5;
       }
@@ -2013,10 +1827,7 @@
       window.TidepoolPaint.flush();
     }
     E.tab = t;
-    function each_b_4(b) {
-      return b.classList.toggle("on", (b.dataset.t === t));
-    }
-    document.querySelectorAll(".tabbtn").forEach(each_b_4);
+    document.querySelectorAll(".tabbtn").forEach((b) => b.classList.toggle("on", (b.dataset.t === t)));
     function each_p_6(p) {
       p.hidden = p.dataset.t !== t;
     }
@@ -2047,17 +1858,11 @@
     if (!p.targets[0].isStage) {
       p.targets.unshift(LIB.stage());
     }
-    function each_t_4(t) {
-      function each_s_10(s) {
-        return ensureIds(s.b);
-      }
-      ((t.scripts || [])).forEach(each_s_10);
+    function each_t_3(t) {
+      ((t.scripts || [])).forEach((s) => ensureIds(s.b));
     }
-    p.targets.forEach(each_t_4);
-    function keep_id_2(id) {
-      return CATS[id];
-    }
-    p.exts = Array.isArray(p.exts) ? p.exts.filter(keep_id_2) : [];
+    p.targets.forEach(each_t_3);
+    p.exts = Array.isArray(p.exts) ? p.exts.filter((id) => CATS[id]) : [];
     function seen(b) {
       let o, v;
       for (; b; b = b.next) {
@@ -2080,13 +1885,7 @@
         }
       }
     }
-    function each_t_5(t) {
-      function each_s_11(s) {
-        return seen(s.b);
-      }
-      return ((t.scripts || [])).forEach(each_s_11);
-    }
-    p.targets.forEach(each_t_5);
+    p.targets.forEach((t) => ((t.scripts || [])).forEach((s) => seen(s.b)));
     E.proj = p;
     E.undo = [];
     E.redo = [];
@@ -2125,11 +1924,11 @@
     a.download = name;
     document.body.appendChild(a);
     a.click();
-    function later_5() {
+    function later_3() {
       URL.revokeObjectURL(a.href);
       a.remove();
     }
-    setTimeout(later_5, 500);
+    setTimeout(later_3, 500);
   }
   function safeName() {
     return ((E.proj.name || "project")).replace(/[^\w\- ]+/g, "").trim() || "project";
@@ -2171,10 +1970,7 @@
     let rt, bl0, ex, ex2, st, css, bl, data, html;
     E.proj.name = $("#pname").value || "Untitled";
     function get(f) {
-      function then_r(r) {
-        return r.text();
-      }
-      return fetch(f).then(then_r);
+      return fetch(f).then((r) => r.text());
     }
     [rt, bl0, ex, ex2, st, css] = await Promise.all([get("runtime.js"), get("blocks.js"), get("extensions.js"), get("extensions2.js"), get("stage.js"), get("tidepool.css")]);
     bl = (((bl0 + "\n") + ex) + "\n") + ex2;
@@ -2186,7 +1982,7 @@
   saveT = 0;
   function scheduleSave() {
     clearTimeout(saveT);
-    function later_6() {
+    function later_4() {
       try {
         localStorage.setItem("tidepool_autosave", E.rt.save());
       } catch (__e2) {
@@ -2195,7 +1991,7 @@
         }
       }
     }
-    saveT = setTimeout(later_6, 1500);
+    saveT = setTimeout(later_4, 1500);
   }
   function toast(m) {
     let e;
@@ -2203,10 +1999,7 @@
     e.textContent = m;
     e.classList.add("on");
     clearTimeout(toast._t);
-    function later_7() {
-      return e.classList.remove("on");
-    }
-    toast._t = setTimeout(later_7, 2200);
+    toast._t = setTimeout(() => e.classList.remove("on"), 2200);
   }
   E.toast = toast;
   E.drawAll = drawAll;
@@ -2221,69 +2014,69 @@
   E.el = el;
   E.clone = clone;
   function menu(btn, items) {
-    function onclick_17(e) {
+    function onclick_10(e) {
       let r;
       e.stopPropagation();
       r = btn.getBoundingClientRect();
       ctxMenu({clientX: r.left, clientY: (r.bottom + 4)}, items());
     }
-    btn.onclick = onclick_17;
+    btn.onclick = onclick_10;
   }
   function setupTop() {
-    function menu_fn() {
-      function fn_10() {
+    function menu_fn_2() {
+      function fn_4() {
         if ((!E.dirty) || confirm("Start a new project? Unsaved changes will be lost.")) {
           loadProject(LIB.blank());
         }
       }
-      return [["New project", fn_10], ["Open from your computer...", openFile], ["Save to your computer", saveFile], "-", ["Save as a web page (player)", exportPlayer]];
+      return [["New project", fn_4], ["Open from your computer...", openFile], ["Save to your computer", saveFile], "-", ["Save as a web page (player)", exportPlayer]];
     }
-    menu($("#mFile"), menu_fn);
-    function menu_fn_2() {
+    menu($("#mFile"), menu_fn_2);
+    function menu_fn_3() {
       function map_n_2(n) {
-        function fn_11() {
+        function fn_6() {
           if ((!E.dirty) || confirm("Open the example? Unsaved changes will be lost.")) {
             loadProject(LIB.EXAMPLES[n]());
           }
         }
-        return [n, fn_11];
+        return [n, fn_6];
       }
       return Object.keys(LIB.EXAMPLES).map(map_n_2);
     }
-    menu($("#mExamples"), menu_fn_2);
-    function menu_fn_3() {
-      function fn_12() {
+    menu($("#mExamples"), menu_fn_3);
+    function menu_fn_7() {
+      function fn_7() {
         E.rt.turbo = !E.rt.turbo;
         E.proj.settings.turbo = E.rt.turbo;
         toast((("Turbo mode " + ((E.rt.turbo ? "on" : "off"))) + "!"));
       }
-      function fn_13() {
+      function fn_8() {
         E.rt.fps = (E.rt.fps === 30) ? 60 : 30;
         E.proj.settings.fps = E.rt.fps;
         toast((("Running at " + E.rt.fps) + " frames a second!"));
       }
-      function fn_14() {
+      function fn_9() {
         E.rt.maxClones = (E.rt.maxClones === 300) ? 1000 : 300;
       }
-      return [[(((E.rt.turbo ? "Turn off" : "Turn on")) + " turbo mode"), fn_12], [(((("Frame rate: " + E.rt.fps) + " (switch to ") + (((E.rt.fps === 30) ? 60 : 30))) + ")"), fn_13], [(((("Clone limit: " + E.rt.maxClones) + " (switch to ") + (((E.rt.maxClones === 300) ? 1000 : 300))) + ")"), fn_14]];
+      return [[(((E.rt.turbo ? "Turn off" : "Turn on")) + " turbo mode"), fn_7], [(((("Frame rate: " + E.rt.fps) + " (switch to ") + (((E.rt.fps === 30) ? 60 : 30))) + ")"), fn_8], [(((("Clone limit: " + E.rt.maxClones) + " (switch to ") + (((E.rt.maxClones === 300) ? 1000 : 300))) + ")"), fn_9]];
     }
-    menu($("#mSettings"), menu_fn_3);
-    function onclick_18() {
+    menu($("#mSettings"), menu_fn_7);
+    function onclick_11() {
       E.rt.green();
       E.S.canvas.focus();
     }
-    $("#bFlag").onclick = onclick_18;
-    function onclick_19() {
+    $("#bFlag").onclick = onclick_11;
+    function onclick_12() {
       E.rt.stopAll();
       E.S.drawMonitors();
     }
-    $("#bStop").onclick = onclick_19;
-    function onclick_20() {
+    $("#bStop").onclick = onclick_12;
+    function onclick_13() {
       E.stageMode = (E.stageMode === "normal") ? "small" : "normal";
       document.body.dataset.stage = E.stageMode;
     }
-    $("#bSize").onclick = onclick_20;
-    function onclick_21() {
+    $("#bSize").onclick = onclick_13;
+    function onclick_14() {
       let box;
       box = $("#stagewrap");
       if (document.fullscreenElement) {
@@ -2292,44 +2085,38 @@
         box.requestFullscreen && box.requestFullscreen();
       }
     }
-    $("#bFull").onclick = onclick_21;
+    $("#bFull").onclick = onclick_14;
     function on_input_4() {
       E.proj.name = $("#pname").value;
       scheduleSave();
     }
     $("#pname").addEventListener("input", on_input_4);
-    function onclick_22(e) {
+    function onclick_15(e) {
       let r;
       r = e.currentTarget.getBoundingClientRect();
-      function fn_15() {
-        return addSprite(LIB.SPRITES[Math.floor((Math.random() * LIB.SPRITES.length))][0]);
-      }
-      ctxMenu({clientX: (r.left - 120), clientY: (r.top - 130)}, [["Choose a sprite", spriteLibrary], ["Paint", paintNewSprite], ["Upload a picture", uploadSprite], ["Surprise me", fn_15]]);
+      ctxMenu({clientX: (r.left - 120), clientY: (r.top - 130)}, [["Choose a sprite", spriteLibrary], ["Paint", paintNewSprite], ["Upload a picture", uploadSprite], ["Surprise me", () => addSprite(LIB.SPRITES[Math.floor((Math.random() * LIB.SPRITES.length))][0])]]);
     }
-    $("#addSprite").onclick = onclick_22;
+    $("#addSprite").onclick = onclick_15;
     $("#addBackdrop").onclick = backdropLibrary;
-    function each_b_5(b) {
-      function onclick_23() {
-        return setTab(b.dataset.t);
-      }
-      b.onclick = onclick_23;
+    function each_b_4(b) {
+      b.onclick = () => setTab(b.dataset.t);
     }
-    document.querySelectorAll(".tabbtn").forEach(each_b_5);
-    function onclick_24() {
+    document.querySelectorAll(".tabbtn").forEach(each_b_4);
+    function onclick_16() {
       E.zoom = Math.min(1.6, (E.zoom + 0.15));
       drawScripts();
     }
-    $("#zin").onclick = onclick_24;
-    function onclick_25() {
+    $("#zin").onclick = onclick_16;
+    function onclick_17() {
       E.zoom = Math.max(0.5, (E.zoom - 0.15));
       drawScripts();
     }
-    $("#zout").onclick = onclick_25;
-    function onclick_26() {
+    $("#zout").onclick = onclick_17;
+    function onclick_18() {
       E.zoom = 1;
       drawScripts();
     }
-    $("#zres").onclick = onclick_26;
+    $("#zres").onclick = onclick_18;
     function on_keydown_3(e) {
       let k;
       if (((e.ctrlKey || e.metaKey)) && (!e.target.closest("input,textarea,select"))) {
@@ -2367,10 +2154,7 @@
       console.error(err);
       toast(("Oops: " + (((err && err.message) ? err.message : err))));
     }
-    function keys_when() {
-      return (E.tab !== "costumes") || true;
-    }
-    E.S = window.TidepoolStage.create(host, {onError: on_error, keysWhen: keys_when});
+    E.S = window.TidepoolStage.create(host, {onError: on_error, keysWhen: () => ((E.tab !== "costumes") || true)});
     E.rt = E.S.rt;
     WS.palette = $("#palette");
     WS.scroll = $("#wsscroll");
@@ -2381,12 +2165,12 @@
     function on_scroll() {
       let cur;
       cur = catOrder()[0];
-      function each_s_12(s) {
+      function each_s_6(s) {
         if (((s.offsetTop - WS.palette.offsetTop) <= (WS.palette.scrollTop + 30)) && (!s.classList.contains("empty"))) {
           cur = s.dataset.cat;
         }
       }
-      WS.palette.querySelectorAll(".psec").forEach(each_s_12);
+      WS.palette.querySelectorAll(".psec").forEach(each_s_6);
       if (cur !== E.cat) {
         E.cat = cur;
         drawCats();

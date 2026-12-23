@@ -8,10 +8,7 @@
   }
   KEY = "tgms-state";
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(s).replace(/[&<>"]/g, replace_c);
+    return String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   }
   function toast(m) {
     let t;
@@ -19,10 +16,7 @@
     t.className = "toast";
     t.textContent = m;
     document.body.append(t);
-    function later() {
-      return t.remove();
-    }
-    setTimeout(later, 2600);
+    setTimeout(() => t.remove(), 2600);
   }
   function dflt() {
     return {feed: T.feed({title: "My news", description: "News written with TGMS"}), routes: [T.route({name: "Copy as short text", kind: "clipboard", format: "short"}), T.route({name: "Humidnotes inbox", kind: "humidnotes", format: "keydown"}), T.route({name: "Download as Markdown", kind: "download", format: "markdown"})], subs: [], tab: "publish", draft: {title: "", body: "", tags: "", link: ""}, picks: {}};
@@ -63,11 +57,11 @@
       a.download = (((((m.title || "message")).replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "message")) + ".") + ext;
       document.body.append(a);
       a.click();
-      function later_2() {
+      function later() {
         URL.revokeObjectURL(a.href);
         a.remove();
       }
-      setTimeout(later_2, 400);
+      setTimeout(later, 400);
       return "downloaded";
     }
     if (r.kind === "mailto") {
@@ -89,18 +83,12 @@
           d = null;
         }
       }
-      function fn() {
-        return now.toString(36) + Math.random().toString(36).slice(2, 7);
-      }
       now = Date.now();
-      uid = fn;
+      uid = () => (now.toString(36) + Math.random().toString(36).slice(2, 7));
       if ((!d) || (!Array.isArray(d.notes))) {
         d = {v: 2, notebooks: [], notes: [], ui: {view: "all", tag: "", q: "", sel: "", mode: "split", sort: "updated"}};
       }
-      function find_b(b) {
-        return b.name === "TGMS";
-      }
-      nb = d.notebooks.find(find_b);
+      nb = d.notebooks.find((b) => (b.name === "TGMS"));
       if (!nb) {
         nb = {id: uid(), name: "TGMS", color: "#ff9b3d"};
         d.notebooks.push(nb);
@@ -145,10 +133,7 @@
   tabs = {publish: publish, gamut: gamut, subs: subs, feed: feed, about: about};
   function show() {
     let m;
-    function each_b(b) {
-      return b.classList.toggle("on", (b.dataset.t === S.tab));
-    }
-    document.querySelectorAll("#tabs button").forEach(each_b);
+    document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", (b.dataset.t === S.tab)));
     m = $("#main");
     m.innerHTML = "";
     tabs[S.tab](m);
@@ -186,15 +171,9 @@
       save();
       return T.message({title: dr.title, body: dr.body, tags: dr.tags.split(","), link: dr.link, author: S.feed.author});
     }
-    function each_s(s) {
-      return $(s, c).addEventListener("input", read);
-    }
-    ["#t", "#b", "#g", "#l"].forEach(each_s);
+    ["#t", "#b", "#g", "#l"].forEach((s) => $(s, c).addEventListener("input", read));
     rs = $("#rs", c);
-    function map_r(r) {
-      return ((((((((("<label class=\"route\"><input type=\"checkbox\" data-r=\"" + r.id) + "\"") + ((((S.picks[r.id] !== false) && r.enabled) ? " checked" : ""))) + "><span class=\"grow\"><b>") + esc(r.name)) + "</b> <span class=\"chip\">") + esc(T.KINDS[r.kind])) + "</span> <span class=\"chip\">") + esc(T.FORMATS[r.format])) + "</span></span></label>";
-    }
-    rs.innerHTML = S.routes.length ? S.routes.map(map_r).join("") : "<p class=\"mute\">No routes yet. Add some in My gamut!</p>";
+    rs.innerHTML = S.routes.length ? S.routes.map((r) => (((((((((("<label class=\"route\"><input type=\"checkbox\" data-r=\"" + r.id) + "\"") + ((((S.picks[r.id] !== false) && r.enabled) ? " checked" : ""))) + "><span class=\"grow\"><b>") + esc(r.name)) + "</b> <span class=\"chip\">") + esc(T.KINDS[r.kind])) + "</span> <span class=\"chip\">") + esc(T.FORMATS[r.format])) + "</span></span></label>")).join("") : "<p class=\"mute\">No routes yet. Add some in My gamut!</p>";
     function on_change(e) {
       let i;
       i = e.target.closest("[data-r]");
@@ -216,10 +195,7 @@
       let msg, plans;
       msg = read();
       plans = T.plan(msg, chosen());
-      function map_p(p) {
-        return ((((("<div class=\"msg\"><b>" + esc(p.route.name)) + "</b> <span class=\"mute\">(") + esc(T.KINDS[p.route.kind])) + ")</span><pre class=\"pv\">") + esc(p.text)) + "</pre></div>";
-      }
-      $("#res", c).innerHTML = ("<div class=\"card\"><h3>What each route receives</h3>" + ((plans.length ? plans.map(map_p).join("") : "<p class=\"mute\">No route matches this message (check the filters).</p>"))) + "</div>";
+      $("#res", c).innerHTML = ("<div class=\"card\"><h3>What each route receives</h3>" + ((plans.length ? plans.map((p) => (((((("<div class=\"msg\"><b>" + esc(p.route.name)) + "</b> <span class=\"mute\">(") + esc(T.KINDS[p.route.kind])) + ")</span><pre class=\"pv\">") + esc(p.text)) + "</pre></div>")).join("") : "<p class=\"mute\">No route matches this message (check the filters).</p>"))) + "</div>";
     }
     $("#prev", c).onclick = onclick_2;
     async function onclick_3() {
@@ -235,10 +211,7 @@
       S.feed.messages.unshift(msg);
       res = await deliverAll(plans);
       save();
-      function map_x(x) {
-        return ("<div>" + esc(x)) + "</div>";
-      }
-      $("#res", c).innerHTML = ("<div class=\"card\"><h3>Sent</h3>" + res.map(map_x).join("")) + "<p class=\"mute\">The message was also added to My feed.</p></div>";
+      $("#res", c).innerHTML = ("<div class=\"card\"><h3>Sent</h3>" + res.map((x) => (("<div>" + esc(x)) + "</div>")).join("")) + "<p class=\"mute\">The message was also added to My feed.</p></div>";
     }
     $("#send", c).onclick = onclick_3;
   }
@@ -246,13 +219,7 @@
     let d;
     d = document.createElement("div");
     d.className = "card";
-    function map_k(k) {
-      return ((("<option value=\"" + k) + "\">") + esc(T.KINDS[k])) + "</option>";
-    }
-    function map_k_2(k) {
-      return ((("<option value=\"" + k) + "\">") + esc(T.FORMATS[k])) + "</option>";
-    }
-    d.innerHTML = ((("<div class=\"grid2\"><div><label class=\"f\">Name</label><input type=\"text\" data-k=\"name\"></div><div><label class=\"f\">Goes to</label><select data-k=\"kind\">" + Object.keys(T.KINDS).map(map_k).join("")) + "</select></div><div><label class=\"f\">Format</label><select data-k=\"format\">") + Object.keys(T.FORMATS).map(map_k_2).join("")) + "</select></div><div><label class=\"f\">Web address (for web routes)</label><input type=\"text\" data-k=\"url\" placeholder=\"https://...\"></div><div><label class=\"f\">Only messages tagged (commas)</label><input type=\"text\" data-k=\"include\"></div><div><label class=\"f\">Never messages tagged (commas)</label><input type=\"text\" data-k=\"exclude\"></div><div><label class=\"f\">Only if it mentions (commas)</label><input type=\"text\" data-k=\"words\"></div><div><label class=\"f\">Template</label><input type=\"text\" data-k=\"template\" placeholder=\"{title} - {body} {link}\"></div></div><div class=\"row\"><button class=\"b go\" data-a=\"ok\">Save route</button><button class=\"b\" data-a=\"no\">Cancel</button></div>";
+    d.innerHTML = ((("<div class=\"grid2\"><div><label class=\"f\">Name</label><input type=\"text\" data-k=\"name\"></div><div><label class=\"f\">Goes to</label><select data-k=\"kind\">" + Object.keys(T.KINDS).map((k) => (((("<option value=\"" + k) + "\">") + esc(T.KINDS[k])) + "</option>")).join("")) + "</select></div><div><label class=\"f\">Format</label><select data-k=\"format\">") + Object.keys(T.FORMATS).map((k) => (((("<option value=\"" + k) + "\">") + esc(T.FORMATS[k])) + "</option>")).join("")) + "</select></div><div><label class=\"f\">Web address (for web routes)</label><input type=\"text\" data-k=\"url\" placeholder=\"https://...\"></div><div><label class=\"f\">Only messages tagged (commas)</label><input type=\"text\" data-k=\"include\"></div><div><label class=\"f\">Never messages tagged (commas)</label><input type=\"text\" data-k=\"exclude\"></div><div><label class=\"f\">Only if it mentions (commas)</label><input type=\"text\" data-k=\"words\"></div><div><label class=\"f\">Template</label><input type=\"text\" data-k=\"template\" placeholder=\"{title} - {body} {link}\"></div></div><div class=\"row\"><button class=\"b go\" data-a=\"ok\">Save route</button><button class=\"b\" data-a=\"no\">Cancel</button></div>";
     function set(k, v) {
       d.querySelector((("[data-k=" + k) + "]")).value = v;
     }
@@ -277,10 +244,7 @@
         return d.querySelector((("[data-k=" + k) + "]")).value;
       }
       function list(s) {
-        function map_x_2(x) {
-          return x.trim();
-        }
-        return s.split(",").map(map_x_2).filter(Boolean);
+        return s.split(",").map((x) => x.trim()).filter(Boolean);
       }
       onSave(T.route({id: r.id, name: g("name"), kind: g("kind"), format: g("format"), url: g("url").trim(), include: list(g("include")), exclude: list(g("exclude")), words: list(g("words")), template: g("template"), enabled: r.enabled}));
     }
@@ -366,12 +330,9 @@
       let sl;
       sl = $("#sl", m);
       sl.innerHTML = S.subs.length ? "" : "<p class=\"mute\">You are not following anything yet.</p>";
-      function each_s_2(s, i) {
+      function each_s(s, i) {
         let card, box;
-        function map_x_3(x) {
-          return (((((("<div class=\"msg\"><h4>" + esc((x.title || T.short(x, 60)))) + "</h4><div class=\"meta\">") + new Date(x.time).toLocaleString()) + ((x.tags.length ? (" &middot; " + esc(x.tags.join(", "))) : ""))) + "</div>") + esc(T.stripKeydown(x.body).slice(0, 220))) + "</div>";
-        }
-        card = el((((((((((("<div class=\"card\"><div class=\"row\"><h3 style=\"margin:0;flex:1\">" + esc((s.title || s.url))) + "</h3><button class=\"b\" data-a=\"pull\">Check now</button><button class=\"b\" data-a=\"routes\">Where it goes</button><button class=\"b warn\" data-a=\"unf\">Unfollow</button></div><div class=\"mute\">") + esc((s.url || "imported file"))) + " &middot; ") + s.messages.length) + " messages") + ((s.last ? (" &middot; checked " + new Date(s.last).toLocaleString()) : ""))) + "</div><div data-box></div><div>") + s.messages.slice(0, 5).map(map_x_3).join("")) + "</div></div>")).firstChild;
+        card = el((((((((((("<div class=\"card\"><div class=\"row\"><h3 style=\"margin:0;flex:1\">" + esc((s.title || s.url))) + "</h3><button class=\"b\" data-a=\"pull\">Check now</button><button class=\"b\" data-a=\"routes\">Where it goes</button><button class=\"b warn\" data-a=\"unf\">Unfollow</button></div><div class=\"mute\">") + esc((s.url || "imported file"))) + " &middot; ") + s.messages.length) + " messages") + ((s.last ? (" &middot; checked " + new Date(s.last).toLocaleString()) : ""))) + "</div><div data-box></div><div>") + s.messages.slice(0, 5).map((x) => ((((((("<div class=\"msg\"><h4>" + esc((x.title || T.short(x, 60)))) + "</h4><div class=\"meta\">") + new Date(x.time).toLocaleString()) + ((x.tags.length ? (" &middot; " + esc(x.tags.join(", "))) : ""))) + "</div>") + esc(T.stripKeydown(x.body).slice(0, 220))) + "</div>")).join("")) + "</div></div>")).firstChild;
         box = card.querySelector("[data-box]");
         async function on_click_3(e) {
           let a, fresh, u;
@@ -401,10 +362,7 @@
             u = box.querySelector("[data-a=use]");
             if (u) {
               function onclick_7() {
-                function map_r_2(r) {
-                  return T.route(Object.assign({}, r, {id: undefined, kind: ((r.kind === "webhook") ? "clipboard" : r.kind)}));
-                }
-                s.routes = s.suggested.map(map_r_2);
+                s.routes = s.suggested.map((r) => T.route(Object.assign({}, r, {id: undefined, kind: ((r.kind === "webhook") ? "clipboard" : r.kind)})));
                 save();
                 draw();
                 toast("Copied the suggestions. Web routes became clipboard routes until you add your own address");
@@ -416,7 +374,7 @@
         card.addEventListener("click", on_click_3);
         sl.append(card);
       }
-      S.subs.forEach(each_s_2);
+      S.subs.forEach(each_s);
     }
     async function pullAndRoute(s) {
       let fresh, n, plans;
@@ -505,10 +463,7 @@
     bind("#a", "author");
     bind("#h", "link");
     bind("#d", "description");
-    function map_x_4(x, i) {
-      return (((((((("<div class=\"msg\"><div class=\"row\"><h4 style=\"flex:1;margin:0\">" + esc((x.title || T.short(x, 60)))) + "</h4><button class=\"b warn\" data-del=\"") + i) + "\">Delete</button></div><div class=\"meta\">") + new Date(x.time).toLocaleString()) + ((x.tags.length ? (" &middot; " + esc(x.tags.join(", "))) : ""))) + "</div>") + esc(T.stripKeydown(x.body).slice(0, 200))) + "</div>";
-    }
-    $("#ml", c).innerHTML = f.messages.length ? f.messages.map(map_x_4).join("") : "<p class=\"mute\">Nothing yet. Write a message in Publish!</p>";
+    $("#ml", c).innerHTML = f.messages.length ? f.messages.map((x, i) => ((((((((("<div class=\"msg\"><div class=\"row\"><h4 style=\"flex:1;margin:0\">" + esc((x.title || T.short(x, 60)))) + "</h4><button class=\"b warn\" data-del=\"") + i) + "\">Delete</button></div><div class=\"meta\">") + new Date(x.time).toLocaleString()) + ((x.tags.length ? (" &middot; " + esc(x.tags.join(", "))) : ""))) + "</div>") + esc(T.stripKeydown(x.body).slice(0, 200))) + "</div>")).join("") : "<p class=\"mute\">Nothing yet. Write a message in Publish!</p>";
     function dl(name, text, type) {
       let a;
       a = document.createElement("a");
@@ -516,11 +471,11 @@
       a.download = name;
       document.body.append(a);
       a.click();
-      function later_3() {
+      function later_2() {
         URL.revokeObjectURL(a.href);
         a.remove();
       }
-      setTimeout(later_3, 400);
+      setTimeout(later_2, 400);
     }
     function on_click_4(e) {
       let x, d;
@@ -554,10 +509,7 @@
   }
   function on_click_5(e) {
     let p, r;
-    function each_p(p) {
-      return p.remove();
-    }
-    document.querySelectorAll(".pop").forEach(each_p);
+    document.querySelectorAll(".pop").forEach((p) => p.remove());
     p = document.createElement("div");
     p.className = "pop";
     r = e.currentTarget.getBoundingClientRect();
@@ -575,13 +527,7 @@
     }
     window.AppTheme.list.forEach(each_x);
     document.body.append(p);
-    function later_4() {
-      function on_click_6() {
-        return p.remove();
-      }
-      return document.addEventListener("click", on_click_6, {once: true});
-    }
-    setTimeout(later_4, 0);
+    setTimeout(() => document.addEventListener("click", () => p.remove(), {once: true}), 0);
   }
   $("#themebtn").addEventListener("click", on_click_5);
   show();

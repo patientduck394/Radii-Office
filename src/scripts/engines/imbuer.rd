@@ -1,4 +1,3 @@
-# radix: js
 # engines/imbuer.js — the build-time spreadsheet engine! Plain JavaScript, Node runs it as-is!
 # SUM, AVG, MIN, MAX, COUNT over ranges PLUS arithmetic: cell refs,
 # +-*/ parentheses and unary minus (e.g. =A1*2, =(A1+A2)/2, =SUM(A1:A3)*2)!
@@ -197,18 +196,14 @@ def evalNode(node, data):
             block:
                 vals = getRangeValues(data, node.start, node.end)
                 if node.fn == "SUM":
-                    def reduce_a(a, b):
-                        return a + b
-                    return vals.reduce(reduce_a, 0)
+                    return vals.reduce(lambda a, b: a + b, 0)
                 if node.fn == "COUNT":
                     return vals.length
                 if node.fn == "MIN":
                     return 0 if vals.length == 0 else Math.min(*vals)
                 if node.fn == "MAX":
                     return 0 if vals.length == 0 else Math.max(*vals)
-                def reduce_a_2(a, b):
-                    return a + b
-                return 0 if vals.length == 0 else vals.reduce(reduce_a_2, 0) / vals.length
+                return 0 if vals.length == 0 else vals.reduce(lambda a, b: a + b, 0) / vals.length
 export def computeFormula(formula, data):
     s = String(formula)
     if not s.startsWith("="):
@@ -238,9 +233,7 @@ export def evaluateSheet(data):
             break
         progressed = False
         for k in Object.keys(pending):
-            def any_d(d):
-                return pending[d] != undefined
-            if formulaDeps(pending[k]).some(any_d):
+            if formulaDeps(pending[k]).some(lambda d: pending[d] != undefined):
                 continue
             view = {}
             for rk in Object.keys(result):
@@ -256,7 +249,5 @@ export def evaluateSheet(data):
 export def columnStats(values):
     if not values or values.length == 0:
         return {"count": 0, "sum": 0, "mean": 0, "min": 0, "max": 0}
-    def reduce_a_3(a, b):
-        return a + b
-    sum = values.reduce(reduce_a_3, 0)
+    sum = values.reduce(lambda a, b: a + b, 0)
     return {"count": values.length, "sum": sum, "mean": sum / values.length, "min": Math.min(*values), "max": Math.max(*values)}

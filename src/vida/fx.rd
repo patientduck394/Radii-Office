@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Vida, part 3: effects. A clip can carry a stack of effects (clip.fxs), applied in order to a picture of the clip, then drawn onto the frame.
 # Raster effects change that picture (Chroma Key, Cutout, Glitch, Pixelate...). Two effects draw last: Shake moves the clip, and Explosion breaks it into pieces that fly out.
 # fxDraw(c, clip, st, sz, paint, list) is called from the compositor (render.js) with the clip's own transform already on c.
@@ -28,35 +28,7 @@ def S(k, label, options, def_):
     return {"k": k, "label": label, "kind": "choice", "options": options, "def": def_}
 def T(k, label, def_, max):
     return {"k": k, "label": label, "kind": "text", "def": def_, "max": max or 60}
-def when_2(f):
-    return f.unit != "sec"
-def when_3(f):
-    return f.unit == "sec"
-def when_4(f):
-    return f.unit != "sec"
-def when_5(f):
-    return f.unit == "sec"
-def when_6(f):
-    return f.repeat != False
-def when_7(f):
-    return f.unit != "sec"
-def when_8(f):
-    return f.unit == "sec"
-def nw_fn_g(g):
-    return g.twin != False
-def nw_fn_g_2(g):
-    return not not g.repeat
-def nw_fn_g_3(g):
-    return not not g.repeat
-def nw_fn_g_4(g):
-    return not not g.bursts
-def nw_fn_g_5(g):
-    return not not g.bursts
-def nw_fn_g_6(g):
-    return not not g.bursts
-def nw_fn_g_7(g):
-    return not not g.bursts
-V.FX = {"memetext": {"name": "Meme Text", "icon": "fx_meme", "group": "Meme", "desc": "Big white Impact words with a black outline on the top and bottom, the way memes have always been captioned.", "ps": [T("top", "Top text", "WHEN THE CODE WORKS"), T("bottom", "Bottom text", "AND YOU DON'T KNOW WHY"), N("size", "Size", 3, 20, 0.5, 9), C("color", "Text color", "#ffffff"), C("stroke", "Outline color", "#000000"), B("caps", "All capitals", True)]}, "deepfry": {"name": "Deep Fry", "icon": "fx_fry", "group": "Meme", "desc": "Crunchy, burnt, over-saturated and blocky, like a picture that was shared a thousand times.", "ps": [N("amount", "Fry level", 0, 1, 0.01, 0.8), B("crush", "Crunchy blocks", True), B("noise", "Static noise", True)]}, "vhs": {"name": "VHS Tape", "icon": "fx_vhs", "group": "Meme", "desc": "A worn-out tape: wobbling lines, color bleed, a rolling noise band and scanlines.", "ps": [N("amount", "Wear", 0, 1, 0.01, 0.6), B("osd", "Show PLAY on screen", True)]}, "wasted": {"name": "Wasted", "icon": "fx_wasted", "group": "Meme", "desc": "The picture turns gray and dark, and a big banner slides in. Classic game-over moment.", "ps": [N("at", "Starts at (s)", 0, 60, 0.05, 1), N("dur", "Fade in (s)", 0.1, 4, 0.05, 0.9), T("text", "Words", "WASTED", 24), C("color", "Words color", "#d62828")]}, "triggered": {"name": "Triggered", "icon": "fx_trig", "group": "Meme", "desc": "The clip trembles and glows red, with a banner at the bottom.", "ps": [N("amount", "Shake (px)", 0, 40, 1, 9), B("bar", "Show the banner", True), T("text", "Banner words", "TRIGGERED", 24)]}, "shades": {"name": "Deal With It", "icon": "fx_shades", "group": "Meme", "desc": "Pixel sunglasses slide straight down from above onto the face (put them where you want).", "ps": [N("at", "Drop at (s)", 0, 60, 0.05, 1), N("dur", "Drop time (s)", 0.1, 3, 0.05, 0.7), N("x", "Across (%)", 0, 100, 1, 50), N("y", "Down (%)", 0, 100, 1, 40), N("size", "Size (%)", 5, 100, 1, 36), C("color", "Color", "#000000"), B("shine", "White squares in the lenses", True)]}, "bulge": {"name": "Fisheye", "icon": "fx_bulge", "group": "Meme", "desc": "The middle swells up like a funhouse lens (or pinches in). Turn on pulse to make it breathe.", "ps": [N("amount", "Bulge (pinch below 0)", -1, 1, 0.01, 0.7), N("pulse", "Pulse speed (0 = still)", 0, 8, 0.1, 0)]}, "speedlines": {"name": "Speed Lines", "icon": "fx_speed", "group": "Meme", "desc": "Anime lines rush toward the middle: something dramatic is happening.", "ps": [N("amount", "Lines", 0, 1, 0.01, 0.6), N("speed", "Flicker speed", 1, 30, 1, 14), C("color", "Color", "#ffffff")]}, "rainbow": {"name": "Rainbow Spin", "icon": "fx_rainbow", "group": "Meme", "desc": "All the colors cycle around the color wheel.", "ps": [N("speed", "Cycles per second", 0, 5, 0.05, 0.6), N("sat", "Color boost", 0, 3, 0.05, 1.4)]}, "threshold": {"name": "Black & White", "icon": "fx_thresh", "group": "Meme", "desc": "Only two tones, no grays (like the famous Bad Apple video). Move the cutoff to decide what turns white.", "ps": [N("level", "Cutoff", 0, 1, 0.01, 0.5), C("dark", "Dark color", "#000000"), C("light", "Light color", "#ffffff")]}, "emojirain": {"name": "Emoji Rain", "icon": "fx_emoji", "group": "Meme", "desc": "Emojis fall, float up or bounce all over the clip. Type any emojis you like.", "ps": [T("emoji", "Emojis", "😂💀🔥", 30), N("count", "How many", 1, 80, 1, 24), N("size", "Size (%)", 3, 40, 1, 10), N("speed", "Speed", 0, 10, 0.1, 2.5), S("mode", "Motion", [["fall", "Fall down"], ["rise", "Float up"], ["bounce", "Bounce"]], "fall")]}, "punch": {"name": "Zoom Punch", "icon": "fx_punch", "group": "Meme", "desc": "A sudden crash zoom that snaps in and eases back. Repeat it to pulse to the beat.", "ps": [N("at", "First punch at (s)", 0, 60, 0.05, 1), N("amount", "Zoom", 1, 3, 0.01, 1.4), N("dur", "Length (s)", 0.05, 2, 0.01, 0.35), B("repeat", "Repeat", False), S("unit", "Measure the repeat in", [["bpm", "BPM (beats per minute)"], ["sec", "Seconds between punches"]], "bpm"), Object.assign(N("bpm", "Repeat speed (BPM, one punch per beat)", 6, 600, 1, 120), {"when": when_2}), Object.assign(N("every", "Every (s)", 0.1, 10, 0.05, 0.5), {"when": when_3})]}, "spin": {"name": "Dizzy Spin", "icon": "fx_spin", "group": "Meme", "desc": "The whole clip turns around and around (or wobbles from side to side).", "ps": [N("speed", "Turns per second", -3, 3, 0.05, 0.5), B("wobble", "Wobble instead of spinning", False), N("angle", "Wobble angle", 1, 45, 1, 12)]}, "flip": {"name": "Flip", "icon": "fx_flip", "group": "Meme", "desc": "The clip flips sideways around its middle: its width goes from normal through nothing to backwards (a negative scale), with a smooth ease in and out. Turn on Keep flipping and it flips back and forth, with a pause between flips.", "ps": [N("at", "Starts at (s)", 0, 60, 0.05, 0), S("unit", "Measure speed in", [["bpm", "BPM (beats per minute)"], ["sec", "Flips per second"]], "bpm"), Object.assign(N("bpm", "Speed (BPM, one flip per beat)", 6, 480, 1, 90), {"when": when_4}), Object.assign(N("speed", "Flips per second", 0.1, 8, 0.05, 1.5), {"when": when_5}), B("repeat", "Keep flipping", True), Object.assign(N("wait", "Pause between flips (s)", 0, 10, 0.05, 0.5), {"when": when_6}), N("times", "Stops after (0 = never)", 0, 60, 1, 0)]}, "wiggle": {"name": "Bounce", "icon": "fx_wiggle", "group": "Meme", "desc": "The clip squashes wide and slowly stretches back tall, then pops down fast, hopping up a little as it does, and does it again and again at the BPM you set. Turn on Reverse and each bounce plays backwards: a slow stretch up, then a quick drop down, in the same place. Made to match a motion built in Alight Motion.", "ps": [N("at", "Starts at (s)", 0, 60, 0.05, 0), S("unit", "Measure speed in", [["bpm", "BPM (beats per minute)"], ["sec", "Bounces per second"]], "bpm"), Object.assign(N("bpm", "Speed (BPM)", 18, 480, 1, 107), {"when": when_7}), Object.assign(N("speed", "Bounces per second", 0.3, 8, 0.05, 1.79), {"when": when_8}), N("amount", "Squash and stretch", 0, 1.5, 0.01, 1), N("hop", "Hop up on the pop (%)", 0, 20, 0.1, 6), N("sink", "Sink while it swells (%)", 0, 10, 0.1, 1.5), N("pop", "Pop takes (% of a bounce)", 8, 60, 1, 29), S("anchor", "Stands on", [["bottom", "The ground (bottom edge)"], ["center", "The middle"]], "bottom"), N("times", "Stops after (0 = never)", 0, 60, 1, 0), B("reverse", "Reverse (stretch up slowly, drop down fast)", False)]}, "censor": {"name": "Censor", "icon": "fx_censor", "group": "Meme", "desc": "A black bar or blocky pixels over one spot, for things that should not be seen.", "ps": [S("style", "Kind", [["bar", "Black bar"], ["pixel", "Pixels"]], "bar"), N("x", "Across (%)", 0, 100, 1, 50), N("y", "Down (%)", 0, 100, 1, 50), N("w", "Width (%)", 5, 100, 1, 40), N("h", "Height (%)", 3, 60, 1, 12)]}, "explosion": {"name": "Explosion", "icon": "fx_fire", "group": "Break", "desc": "Rings of fire burst out from the middle and grow outward, flames flood the picture, then burn out. The clip stays whole underneath.", "ps": [N("at", "Starts at (s)", 0, 60, 0.05, 1), N("dur", "Lasts (s)", 0.6, 8, 0.05, 2.4), B("twin", "Two explosions (off = just one)", True), Nw("rings", "Rings (more = longer blast)", 1, 5, 1, 3, nw_fn_g), N("power", "Size", 0.3, 2.5, 0.05, 1), N("intensity", "Brightness", 0.2, 1.6, 0.05, 1), N("seed", "Look (pick a number)", 1, 99, 1, 7), B("flash", "Bright core", True), B("shock", "Shock ring", True), N("shake", "Camera shake (px)", 0, 40, 1, 8), B("repeat", "Repeat the explosion", False), Nw("every", "Repeat every (s)", 0.3, 30, 0.1, 3, nw_fn_g_2), Nw("times", "How many times (0 = until the clip ends)", 0, 50, 1, 0, nw_fn_g_3)]}, "shatter": {"name": "Shatter", "icon": "fx_boom", "group": "Break", "desc": "The clip breaks into square pieces that fly out (or come back together).", "ps": [N("at", "Starts at (s)", 0, 60, 0.05, 1), N("dur", "Lasts (s)", 0.2, 6, 0.05, 1.4), N("cols", "Pieces across", 4, 28, 1, 14), N("power", "Power", 0.2, 3, 0.05, 1.2), N("spin", "Spin", 0, 3, 0.05, 1), N("gravity", "Gravity", 0, 2, 0.05, 0.6), B("flash", "Flash", True), B("shock", "Shock ring", True), S("mode", "Direction", [["out", "Blow apart"], ["in", "Come together"]], "out")]}, "cutout": {"name": "Cutout", "icon": "fx_cut", "group": "Cut", "desc": "Click points around something on the picture (or draw freehand) and keep only that part. Edit points moves, adds or deletes them later.", "ps": [N("feather", "Soft edge", 0, 60, 1, 0), B("invert", "Cut a hole instead", False), B("smooth", "Smooth the outline", True)], "pts": True}, "chroma": {"name": "Chroma Key", "icon": "fx_key", "group": "Cut", "desc": "Make one color see-through, like a green screen. Pick the color from the picture.", "ps": [C("color", "Key color", "#00ff00"), N("sim", "Similarity", 0, 100, 1, 34), N("smooth", "Smoothness", 0, 100, 1, 14), N("spill", "Spill removal", 0, 100, 1, 45)], "pick": True}, "glitch": {"name": "Glitch", "icon": "fx_glitch", "group": "Look", "desc": "Slices of the picture jump sideways with colored flickers.", "ps": [N("amount", "Amount", 0, 1, 0.01, 0.55), N("speed", "Speed", 1, 30, 1, 10)]}, "rgbsplit": {"name": "RGB Split", "icon": "fx_rgb", "group": "Look", "desc": "The red and blue parts slide apart, like a bad signal.", "ps": [N("amount", "Distance (px)", 0, 80, 1, 12), N("angle", "Angle", 0, 360, 1, 0), N("wobble", "Wobble", 0, 40, 1, 0)]}, "pixelate": {"name": "Pixelate", "icon": "fx_pix", "group": "Look", "desc": "Big square pixels.", "ps": [N("size", "Pixel size", 2, 120, 1, 18)]}, "glow": {"name": "Glow", "icon": "fx_glow", "group": "Look", "desc": "A soft bloom around the bright parts.", "ps": [N("radius", "Spread", 2, 90, 1, 24), N("strength", "Strength", 0, 2, 0.05, 1)]}, "vignette": {"name": "Vignette", "icon": "fx_vig", "group": "Look", "desc": "Dark corners.", "ps": [N("amount", "Darkness", 0, 1, 0.01, 0.6), N("size", "Size", 0.2, 1, 0.01, 0.55)]}, "grain": {"name": "Film Grain", "icon": "fx_grain", "group": "Look", "desc": "Flickering film noise.", "ps": [N("amount", "Amount", 0, 1, 0.01, 0.4)]}, "duotone": {"name": "Duotone", "icon": "fx_duo", "group": "Look", "desc": "Two colors: dark parts and light parts.", "ps": [C("dark", "Dark color", "#0c2f4a"), C("light", "Light color", "#ffb36b")]}, "mirror": {"name": "Mirror", "icon": "fx_mirror", "group": "Look", "desc": "The picture reflects across the middle.", "ps": [S("mode", "Kind", [["h", "Left to right"], ["h2", "Right to left"], ["v", "Top to bottom"], ["quad", "Four ways"]], "h")]}, "wave": {"name": "Wave", "icon": "fx_wave", "group": "Move", "desc": "The picture ripples like water.", "ps": [N("amp", "Height (px)", 0, 120, 1, 16), N("len", "Wavelength (px)", 20, 600, 5, 140), N("speed", "Speed", 0, 12, 0.1, 3)]}, "shake": {"name": "Shake", "icon": "fx_shake", "group": "Move", "desc": "The clip shakes like a rough camera. Turn on bursts to shake for a short time, rest, and shake again.", "ps": [N("amount", "Strength (px)", 0, 120, 1, 14), N("speed", "Speed", 1, 40, 1, 18), B("bursts", "Shake in bursts", False), Nw("at", "First shake starts at (s)", 0, 60, 0.05, 0, nw_fn_g_4), Nw("len", "Each shake lasts (s)", 0.05, 10, 0.05, 0.5, nw_fn_g_5), Nw("every", "A new shake every (s)", 0.2, 30, 0.1, 2, nw_fn_g_6), Nw("times", "How many shakes (0 = until the clip ends)", 0, 50, 1, 0, nw_fn_g_7), B("ease", "Ease in and out", True)]}, "flash": {"name": "Flash", "icon": "fx_flash", "group": "Move", "desc": "A quick flash of color.", "ps": [N("at", "At (s)", 0, 60, 0.05, 0.5), N("dur", "Lasts (s)", 0.05, 3, 0.05, 0.35), C("color", "Color", "#ffffff")]}, "shadow": {"name": "Drop Shadow", "icon": "fx_shadow", "group": "Edge", "desc": "A soft shadow under the clip.", "ps": [N("x", "Across", -120, 120, 1, 14), N("y", "Down", -120, 120, 1, 18), N("blur", "Blur", 0, 80, 1, 18), C("color", "Color", "#000000"), N("opacity", "Opacity", 0, 1, 0.01, 0.55)]}, "outline": {"name": "Outline", "icon": "fx_outline", "group": "Edge", "desc": "A colored border around the shape of the clip.", "ps": [N("width", "Width (px)", 1, 40, 1, 6), C("color", "Color", "#22d3ee")]}}
+V.FX = {"memetext": {"name": "Meme Text", "icon": "fx_meme", "group": "Meme", "desc": "Big white Impact words with a black outline on the top and bottom, the way memes have always been captioned.", "ps": [T("top", "Top text", "WHEN THE CODE WORKS"), T("bottom", "Bottom text", "AND YOU DON'T KNOW WHY"), N("size", "Size", 3, 20, 0.5, 9), C("color", "Text color", "#ffffff"), C("stroke", "Outline color", "#000000"), B("caps", "All capitals", True)]}, "deepfry": {"name": "Deep Fry", "icon": "fx_fry", "group": "Meme", "desc": "Crunchy, burnt, over-saturated and blocky, like a picture that was shared a thousand times.", "ps": [N("amount", "Fry level", 0, 1, 0.01, 0.8), B("crush", "Crunchy blocks", True), B("noise", "Static noise", True)]}, "vhs": {"name": "VHS Tape", "icon": "fx_vhs", "group": "Meme", "desc": "A worn-out tape: wobbling lines, color bleed, a rolling noise band and scanlines.", "ps": [N("amount", "Wear", 0, 1, 0.01, 0.6), B("osd", "Show PLAY on screen", True)]}, "wasted": {"name": "Wasted", "icon": "fx_wasted", "group": "Meme", "desc": "The picture turns gray and dark, and a big banner slides in. Classic game-over moment.", "ps": [N("at", "Starts at (s)", 0, 60, 0.05, 1), N("dur", "Fade in (s)", 0.1, 4, 0.05, 0.9), T("text", "Words", "WASTED", 24), C("color", "Words color", "#d62828")]}, "triggered": {"name": "Triggered", "icon": "fx_trig", "group": "Meme", "desc": "The clip trembles and glows red, with a banner at the bottom.", "ps": [N("amount", "Shake (px)", 0, 40, 1, 9), B("bar", "Show the banner", True), T("text", "Banner words", "TRIGGERED", 24)]}, "shades": {"name": "Deal With It", "icon": "fx_shades", "group": "Meme", "desc": "Pixel sunglasses slide straight down from above onto the face (put them where you want).", "ps": [N("at", "Drop at (s)", 0, 60, 0.05, 1), N("dur", "Drop time (s)", 0.1, 3, 0.05, 0.7), N("x", "Across (%)", 0, 100, 1, 50), N("y", "Down (%)", 0, 100, 1, 40), N("size", "Size (%)", 5, 100, 1, 36), C("color", "Color", "#000000"), B("shine", "White squares in the lenses", True)]}, "bulge": {"name": "Fisheye", "icon": "fx_bulge", "group": "Meme", "desc": "The middle swells up like a funhouse lens (or pinches in). Turn on pulse to make it breathe.", "ps": [N("amount", "Bulge (pinch below 0)", -1, 1, 0.01, 0.7), N("pulse", "Pulse speed (0 = still)", 0, 8, 0.1, 0)]}, "speedlines": {"name": "Speed Lines", "icon": "fx_speed", "group": "Meme", "desc": "Anime lines rush toward the middle: something dramatic is happening.", "ps": [N("amount", "Lines", 0, 1, 0.01, 0.6), N("speed", "Flicker speed", 1, 30, 1, 14), C("color", "Color", "#ffffff")]}, "rainbow": {"name": "Rainbow Spin", "icon": "fx_rainbow", "group": "Meme", "desc": "All the colors cycle around the color wheel.", "ps": [N("speed", "Cycles per second", 0, 5, 0.05, 0.6), N("sat", "Color boost", 0, 3, 0.05, 1.4)]}, "threshold": {"name": "Black & White", "icon": "fx_thresh", "group": "Meme", "desc": "Only two tones, no grays (like the famous Bad Apple video). Move the cutoff to decide what turns white.", "ps": [N("level", "Cutoff", 0, 1, 0.01, 0.5), C("dark", "Dark color", "#000000"), C("light", "Light color", "#ffffff")]}, "emojirain": {"name": "Emoji Rain", "icon": "fx_emoji", "group": "Meme", "desc": "Emojis fall, float up or bounce all over the clip. Type any emojis you like.", "ps": [T("emoji", "Emojis", "😂💀🔥", 30), N("count", "How many", 1, 80, 1, 24), N("size", "Size (%)", 3, 40, 1, 10), N("speed", "Speed", 0, 10, 0.1, 2.5), S("mode", "Motion", [["fall", "Fall down"], ["rise", "Float up"], ["bounce", "Bounce"]], "fall")]}, "punch": {"name": "Zoom Punch", "icon": "fx_punch", "group": "Meme", "desc": "A sudden crash zoom that snaps in and eases back. Repeat it to pulse to the beat.", "ps": [N("at", "First punch at (s)", 0, 60, 0.05, 1), N("amount", "Zoom", 1, 3, 0.01, 1.4), N("dur", "Length (s)", 0.05, 2, 0.01, 0.35), B("repeat", "Repeat", False), S("unit", "Measure the repeat in", [["bpm", "BPM (beats per minute)"], ["sec", "Seconds between punches"]], "bpm"), Object.assign(N("bpm", "Repeat speed (BPM, one punch per beat)", 6, 600, 1, 120), {"when": lambda f: f.unit != "sec"}), Object.assign(N("every", "Every (s)", 0.1, 10, 0.05, 0.5), {"when": lambda f: f.unit == "sec"})]}, "spin": {"name": "Dizzy Spin", "icon": "fx_spin", "group": "Meme", "desc": "The whole clip turns around and around (or wobbles from side to side).", "ps": [N("speed", "Turns per second", -3, 3, 0.05, 0.5), B("wobble", "Wobble instead of spinning", False), N("angle", "Wobble angle", 1, 45, 1, 12)]}, "flip": {"name": "Flip", "icon": "fx_flip", "group": "Meme", "desc": "The clip flips sideways around its middle: its width goes from normal through nothing to backwards (a negative scale), with a smooth ease in and out. Turn on Keep flipping and it flips back and forth, with a pause between flips.", "ps": [N("at", "Starts at (s)", 0, 60, 0.05, 0), S("unit", "Measure speed in", [["bpm", "BPM (beats per minute)"], ["sec", "Flips per second"]], "bpm"), Object.assign(N("bpm", "Speed (BPM, one flip per beat)", 6, 480, 1, 90), {"when": lambda f: f.unit != "sec"}), Object.assign(N("speed", "Flips per second", 0.1, 8, 0.05, 1.5), {"when": lambda f: f.unit == "sec"}), B("repeat", "Keep flipping", True), Object.assign(N("wait", "Pause between flips (s)", 0, 10, 0.05, 0.5), {"when": lambda f: f.repeat != False}), N("times", "Stops after (0 = never)", 0, 60, 1, 0)]}, "wiggle": {"name": "Bounce", "icon": "fx_wiggle", "group": "Meme", "desc": "The clip squashes wide and slowly stretches back tall, then pops down fast, hopping up a little as it does, and does it again and again at the BPM you set. Turn on Reverse and each bounce plays backwards: a slow stretch up, then a quick drop down, in the same place. Made to match a motion built in Alight Motion.", "ps": [N("at", "Starts at (s)", 0, 60, 0.05, 0), S("unit", "Measure speed in", [["bpm", "BPM (beats per minute)"], ["sec", "Bounces per second"]], "bpm"), Object.assign(N("bpm", "Speed (BPM)", 18, 480, 1, 107), {"when": lambda f: f.unit != "sec"}), Object.assign(N("speed", "Bounces per second", 0.3, 8, 0.05, 1.79), {"when": lambda f: f.unit == "sec"}), N("amount", "Squash and stretch", 0, 1.5, 0.01, 1), N("hop", "Hop up on the pop (%)", 0, 20, 0.1, 6), N("sink", "Sink while it swells (%)", 0, 10, 0.1, 1.5), N("pop", "Pop takes (% of a bounce)", 8, 60, 1, 29), S("anchor", "Stands on", [["bottom", "The ground (bottom edge)"], ["center", "The middle"]], "bottom"), N("times", "Stops after (0 = never)", 0, 60, 1, 0), B("reverse", "Reverse (stretch up slowly, drop down fast)", False)]}, "censor": {"name": "Censor", "icon": "fx_censor", "group": "Meme", "desc": "A black bar or blocky pixels over one spot, for things that should not be seen.", "ps": [S("style", "Kind", [["bar", "Black bar"], ["pixel", "Pixels"]], "bar"), N("x", "Across (%)", 0, 100, 1, 50), N("y", "Down (%)", 0, 100, 1, 50), N("w", "Width (%)", 5, 100, 1, 40), N("h", "Height (%)", 3, 60, 1, 12)]}, "explosion": {"name": "Explosion", "icon": "fx_fire", "group": "Break", "desc": "Rings of fire burst out from the middle and grow outward, flames flood the picture, then burn out. The clip stays whole underneath.", "ps": [N("at", "Starts at (s)", 0, 60, 0.05, 1), N("dur", "Lasts (s)", 0.6, 8, 0.05, 2.4), B("twin", "Two explosions (off = just one)", True), Nw("rings", "Rings (more = longer blast)", 1, 5, 1, 3, lambda g: g.twin != False), N("power", "Size", 0.3, 2.5, 0.05, 1), N("intensity", "Brightness", 0.2, 1.6, 0.05, 1), N("seed", "Look (pick a number)", 1, 99, 1, 7), B("flash", "Bright core", True), B("shock", "Shock ring", True), N("shake", "Camera shake (px)", 0, 40, 1, 8), B("repeat", "Repeat the explosion", False), Nw("every", "Repeat every (s)", 0.3, 30, 0.1, 3, lambda g: not not g.repeat), Nw("times", "How many times (0 = until the clip ends)", 0, 50, 1, 0, lambda g: not not g.repeat)]}, "shatter": {"name": "Shatter", "icon": "fx_boom", "group": "Break", "desc": "The clip breaks into square pieces that fly out (or come back together).", "ps": [N("at", "Starts at (s)", 0, 60, 0.05, 1), N("dur", "Lasts (s)", 0.2, 6, 0.05, 1.4), N("cols", "Pieces across", 4, 28, 1, 14), N("power", "Power", 0.2, 3, 0.05, 1.2), N("spin", "Spin", 0, 3, 0.05, 1), N("gravity", "Gravity", 0, 2, 0.05, 0.6), B("flash", "Flash", True), B("shock", "Shock ring", True), S("mode", "Direction", [["out", "Blow apart"], ["in", "Come together"]], "out")]}, "cutout": {"name": "Cutout", "icon": "fx_cut", "group": "Cut", "desc": "Click points around something on the picture (or draw freehand) and keep only that part. Edit points moves, adds or deletes them later.", "ps": [N("feather", "Soft edge", 0, 60, 1, 0), B("invert", "Cut a hole instead", False), B("smooth", "Smooth the outline", True)], "pts": True}, "chroma": {"name": "Chroma Key", "icon": "fx_key", "group": "Cut", "desc": "Make one color see-through, like a green screen. Pick the color from the picture.", "ps": [C("color", "Key color", "#00ff00"), N("sim", "Similarity", 0, 100, 1, 34), N("smooth", "Smoothness", 0, 100, 1, 14), N("spill", "Spill removal", 0, 100, 1, 45)], "pick": True}, "glitch": {"name": "Glitch", "icon": "fx_glitch", "group": "Look", "desc": "Slices of the picture jump sideways with colored flickers.", "ps": [N("amount", "Amount", 0, 1, 0.01, 0.55), N("speed", "Speed", 1, 30, 1, 10)]}, "rgbsplit": {"name": "RGB Split", "icon": "fx_rgb", "group": "Look", "desc": "The red and blue parts slide apart, like a bad signal.", "ps": [N("amount", "Distance (px)", 0, 80, 1, 12), N("angle", "Angle", 0, 360, 1, 0), N("wobble", "Wobble", 0, 40, 1, 0)]}, "pixelate": {"name": "Pixelate", "icon": "fx_pix", "group": "Look", "desc": "Big square pixels.", "ps": [N("size", "Pixel size", 2, 120, 1, 18)]}, "glow": {"name": "Glow", "icon": "fx_glow", "group": "Look", "desc": "A soft bloom around the bright parts.", "ps": [N("radius", "Spread", 2, 90, 1, 24), N("strength", "Strength", 0, 2, 0.05, 1)]}, "vignette": {"name": "Vignette", "icon": "fx_vig", "group": "Look", "desc": "Dark corners.", "ps": [N("amount", "Darkness", 0, 1, 0.01, 0.6), N("size", "Size", 0.2, 1, 0.01, 0.55)]}, "grain": {"name": "Film Grain", "icon": "fx_grain", "group": "Look", "desc": "Flickering film noise.", "ps": [N("amount", "Amount", 0, 1, 0.01, 0.4)]}, "duotone": {"name": "Duotone", "icon": "fx_duo", "group": "Look", "desc": "Two colors: dark parts and light parts.", "ps": [C("dark", "Dark color", "#0c2f4a"), C("light", "Light color", "#ffb36b")]}, "mirror": {"name": "Mirror", "icon": "fx_mirror", "group": "Look", "desc": "The picture reflects across the middle.", "ps": [S("mode", "Kind", [["h", "Left to right"], ["h2", "Right to left"], ["v", "Top to bottom"], ["quad", "Four ways"]], "h")]}, "wave": {"name": "Wave", "icon": "fx_wave", "group": "Move", "desc": "The picture ripples like water.", "ps": [N("amp", "Height (px)", 0, 120, 1, 16), N("len", "Wavelength (px)", 20, 600, 5, 140), N("speed", "Speed", 0, 12, 0.1, 3)]}, "shake": {"name": "Shake", "icon": "fx_shake", "group": "Move", "desc": "The clip shakes like a rough camera. Turn on bursts to shake for a short time, rest, and shake again.", "ps": [N("amount", "Strength (px)", 0, 120, 1, 14), N("speed", "Speed", 1, 40, 1, 18), B("bursts", "Shake in bursts", False), Nw("at", "First shake starts at (s)", 0, 60, 0.05, 0, lambda g: not not g.bursts), Nw("len", "Each shake lasts (s)", 0.05, 10, 0.05, 0.5, lambda g: not not g.bursts), Nw("every", "A new shake every (s)", 0.2, 30, 0.1, 2, lambda g: not not g.bursts), Nw("times", "How many shakes (0 = until the clip ends)", 0, 50, 1, 0, lambda g: not not g.bursts), B("ease", "Ease in and out", True)]}, "flash": {"name": "Flash", "icon": "fx_flash", "group": "Move", "desc": "A quick flash of color.", "ps": [N("at", "At (s)", 0, 60, 0.05, 0.5), N("dur", "Lasts (s)", 0.05, 3, 0.05, 0.35), C("color", "Color", "#ffffff")]}, "shadow": {"name": "Drop Shadow", "icon": "fx_shadow", "group": "Edge", "desc": "A soft shadow under the clip.", "ps": [N("x", "Across", -120, 120, 1, 14), N("y", "Down", -120, 120, 1, 18), N("blur", "Blur", 0, 80, 1, 18), C("color", "Color", "#000000"), N("opacity", "Opacity", 0, 1, 0.01, 0.55)]}, "outline": {"name": "Outline", "icon": "fx_outline", "group": "Edge", "desc": "A colored border around the shape of the clip.", "ps": [N("width", "Width (px)", 1, 40, 1, 6), C("color", "Color", "#22d3ee")]}}
 V.FX_ORDER = ["memetext", "deepfry", "vhs", "wasted", "triggered", "shades", "bulge", "speedlines", "rainbow", "threshold", "emojirain", "punch", "spin", "wiggle", "flip", "censor", "explosion", "shatter", "cutout", "chroma", "glitch", "rgbsplit", "pixelate", "glow", "vignette", "grain", "duotone", "mirror", "wave", "shake", "flash", "shadow", "outline"]
 def fx_new(type, clip):
     d = V.FX[type]
@@ -72,11 +44,7 @@ def fx_new(type, clip):
         f.at = Math.round(clip.dur * 0.3 * 20) / 20
     return f
 V.fxNew = fx_new
-def fx_active(clip):
-    def keep_f(f):
-        return f.on != False and not f._skip and V.FX[f.type]
-    return clip.fxs.filter(keep_f) if clip.fxs and clip.fxs.length else []
-V.fxActive = fx_active
+V.fxActive = lambda clip: clip.fxs.filter(lambda f: f.on != False and not f._skip and V.FX[f.type]) if clip.fxs and clip.fxs.length else []
 # ---------- canvases: a few scratch pictures shared by every clip (a clip's effects finish before the next clip starts) ----------
 def map_2():
     c = document.createElement("canvas")
@@ -106,9 +74,7 @@ def wipe(cv):
     x.clearRect(0, 0, cv.width, cv.height)
     return x
 def other(src):
-    def find_s(s):
-        return s != src and s != slots[2]
-    d = slots.find(find_s) or slots[1]
+    d = slots.find(lambda s: s != src and s != slots[2]) or slots[1]
     js(r"""return wipe(d), d;""")
 def scratch():
     return wipe(slots[2]) and slots[2]
@@ -174,9 +140,7 @@ def cutout_2(src, f, e):
     if f.feather > 0:
         mx.filter = "blur(" + f.feather * k + "px)"
     mx.beginPath()
-    def map_p(p):
-        return [p[0] * e.sz.w, p[1] * e.sz.h]
-    P = pts.map(map_p)
+    P = pts.map(lambda p: [p[0] * e.sz.w, p[1] * e.sz.h])
     if f.smooth != False and P.length > 3:
         mx.moveTo((P[0][0] + P[P.length - 1][0]) / 2, (P[0][1] + P[P.length - 1][1]) / 2)
         for i in range(P.length):
@@ -410,12 +374,8 @@ def clipTo(x, R):
     x.clip()
 def glyphs(t):
     str = String(t or "")
-    def map_g(g):
-        return g.segment
-    list = [*new Intl.Segmenter(undefined, {"granularity": "grapheme"}).segment(str)].map(map_g) if typeof(Intl) != "undefined" and Intl.Segmenter else Array.from(str)
-    def keep_g(g):
-        return g.trim()
-    return list.filter(keep_g)
+    list = [*new Intl.Segmenter(undefined, {"granularity": "grapheme"}).segment(str)].map(lambda g: g.segment) if typeof(Intl) != "undefined" and Intl.Segmenter else Array.from(str)
+    return list.filter(lambda g: g.trim())
 def wrapText(x, text, maxW):
     words = String(text).split(regex(r"\s+", "")).filter(Boolean)
     lines = []
@@ -436,9 +396,7 @@ def memeLines(x, text, R, size, color, stroke, top):
     for t in range(10):
         x.font = "900 " + px + "px " + IMPACT
         lines = wrapText(x, text, R.w * 0.94)
-        def all_l(l):
-            return x.measureText(l).width <= R.w * 0.96
-        if lines.length <= 3 and lines.every(all_l):
+        if lines.length <= 3 and lines.every(lambda l: x.measureText(l).width <= R.w * 0.96):
             break
         px *= 0.86
     x.textAlign = "center"
@@ -1043,11 +1001,7 @@ def fireOnce(c, f, env, at, seed):
     c.restore()
 # ---------- camera layers: the same effects, but they act on the whole picture. Each layer has a start and a length (0 = until the end) ----------
 CAM_NO = {"cutout": 1, "chroma": 1, "censor": 1, "shades": 1, "memetext": 1, "outline": 1, "shadow": 1}
-def cam_fx_types():
-    def keep_t(t):
-        return V.FX[t] and not CAM_NO[t] and not V.FX[t].pts and not V.FX[t].pick
-    return V.FX_ORDER.filter(keep_t)
-V.camFxTypes = cam_fx_types
+V.camFxTypes = lambda: V.FX_ORDER.filter(lambda t: V.FX[t] and not CAM_NO[t] and not V.FX[t].pts and not V.FX[t].pick)
 def cam_layer_new(type):
     f = V.fxNew(type, {"dur": 3})
     f.start = 0
@@ -1058,9 +1012,7 @@ def cam_layers_at(T):
     c = V.proj.camera
     if not c or c.on == False or not c.layers:
         return []
-    def keep_f_2(f):
-        return f.on != False and V.FX[f.type] and T >= (f.start or 0) and (not f.len or T < f.start + f.len)
-    return c.layers.filter(keep_f_2)
+    return c.layers.filter(lambda f: f.on != False and V.FX[f.type] and T >= (f.start or 0) and (not f.len or T < f.start + f.len))
 V.camLayersAt = cam_layers_at
 layA = None
 layB = None
@@ -1095,16 +1047,10 @@ def cam_fx_run(src, T, list):
 V.camFxRun = cam_fx_run
 # ---------- drawing a clip that has effects ----------
 def fx_draw(c, clip, st, sz, paint, list):
-    def keep_f_3(f):
-        return f.type == "shatter"
-    def keep_f_4(f):
-        return f.type == "explosion"
-    def keep_f_5(f):
-        return f.type == "shake"
     tl = st.tl
-    ex = list.filter(keep_f_3).pop()
-    fire = list.filter(keep_f_4).pop()
-    sh = list.filter(keep_f_5).pop()
+    ex = list.filter(lambda f: f.type == "shatter").pop()
+    fire = list.filter(lambda f: f.type == "explosion").pop()
+    sh = list.filter(lambda f: f.type == "shake").pop()
     pad = Math.max(30, Math.round(Math.max(sz.w, sz.h) * 0.08))
     def each_f_2(f):
         pad += room(f)
@@ -1162,12 +1108,8 @@ def fx_draw(c, clip, st, sz, paint, list):
                 const q = 1 - q0 if rev else q0
                 # Reverse plays each bounce backwards: a slow stretch up, then a quick drop down. Where the clip sits does not change.
                 if not (f.times > 0 and cyc >= f.times):
-                    def fn_x(x):
-                        return x * x * (3 - 2 * x)
-                    def fn_x_2(x, k):
-                        return (1 - k) * x + k * sm(x)
-                    sm = fn_x
-                    soft = fn_x_2
+                    sm = lambda x: x * x * (3 - 2 * x)
+                    soft = lambda x, k: (1 - k) * x + k * sm(x)
                     wide = [1 + 0.48 * a, 1 - 0.44 * a]
                     tall = [1 - 0.15 * a, 1 + 0.14 * a]
                     hopPx = (f.hop or 0) / 100 * sz.h

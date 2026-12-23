@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Peeker! A PDF editor that runs fully in the browser!
 # pdf.js draws the pages, pdf-lib writes the edited PDF, and IndexedDB keeps your documents!
 # Marks (text, highlights, ink, boxes, whiteout, pictures, signatures) live in each page's
@@ -17,9 +17,7 @@ def $(id):
 # Bitbook's Annotate inks (bitbook/annotate-ink.js), when they loaded
 AI = window.AnnotateInk if window.AnnotateInk and window.AnnotateInk.strokeSvg else None
 def esc(s):
-    def replace_c(c):
-        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]
-    return String(s).replace(regex("[&<>\"']", "g"), replace_c)
+    return String(s).replace(regex("[&<>\"']", "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c])
 def uid():
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
 # ---------- Libraries (loaded on demand from the CDN) ----------
@@ -52,9 +50,7 @@ def loadScript(src):
     def fn_res(res, rej):
         s = document.createElement("script")
         s.src = src
-        def onload_2():
-            return res()
-        s.onload = onload_2
+        s.onload = lambda: res()
         def onerror_2():
             s.remove()
             rej(Error(src))
@@ -101,48 +97,30 @@ def openDb():
         def fn_res_2(res, rej):
             try:
                 r = indexedDB.open("peeker", 1)
-                def onupgradeneeded_2():
-                    def each_n(n):
-                        return r.result.createObjectStore(n)
-                    return ["meta", "docs", "blobs"].forEach(each_n)
-                r.onupgradeneeded = onupgradeneeded_2
-                def onsuccess_2():
-                    return res(r.result)
-                r.onsuccess = onsuccess_2
-                def onerror_3():
-                    return rej(r.error)
-                r.onerror = onerror_3
+                r.onupgradeneeded = lambda: ["meta", "docs", "blobs"].forEach(lambda n: r.result.createObjectStore(n))
+                r.onsuccess = lambda: res(r.result)
+                r.onerror = lambda: rej(r.error)
             except Exception as e:
                 rej(e)
         dbp = Promise(fn_res_2)
     return dbp
 def done(t):
     def fn_res_3(res, rej):
-        def oncomplete_2():
-            return res()
-        t.oncomplete = oncomplete_2
-        def onerror_4():
-            return rej(t.error)
-        t.onerror = onerror_4
-        def onabort_2():
-            return rej(t.error)
-        t.onabort = onabort_2
+        t.oncomplete = lambda: res()
+        t.onerror = lambda: rej(t.error)
+        t.onabort = lambda: rej(t.error)
     return Promise(fn_res_3)
 def req(r):
     def fn_res_4(res, rej):
-        def onsuccess_3():
-            return res(r.result)
-        r.onsuccess = onsuccess_3
-        def onerror_5():
-            return rej(r.error)
-        r.onerror = onerror_5
+        r.onsuccess = lambda: res(r.result)
+        r.onerror = lambda: rej(r.error)
     return Promise(fn_res_4)
 async def list_2():
     try:
         d = await openDb()
         return await req(d.transaction("meta").objectStore("meta").getAll())
     except Exception as e:
-        return [*mem.meta.values()]
+        return list(mem.meta.values())
 async def get_2(store, key):
     try:
         d = await openDb()
@@ -174,9 +152,7 @@ async def remove_2(doc):
         t = d.transaction(["meta", "docs", "blobs"], "readwrite")
         t.objectStore("meta").delete(doc.id)
         t.objectStore("docs").delete(doc.id)
-        def each_sid(sid):
-            return t.objectStore("blobs").delete(doc.id + ":" + sid)
-        (doc.sids or []).forEach(each_sid)
+        (doc.sids or []).forEach(lambda sid: t.objectStore("blobs").delete(doc.id + ":" + sid))
         await done(t)
     except Exception as e:
         mem.meta.delete(doc.id)
@@ -220,9 +196,7 @@ def toast(msg, ms):
     t.textContent = msg
     t.classList.add("show")
     clearTimeout(toastTimer)
-    def later():
-        return t.classList.remove("show")
-    toastTimer = setTimeout(later, ms or 2600)
+    toastTimer = setTimeout(lambda: t.classList.remove("show"), ms or 2600)
 # ---------- Opening PDFs ----------
 async def getPdf(sid):
     if not pdfDocs.has(sid):
@@ -237,9 +211,7 @@ async def getPdf(sid):
             task.onPassword = on_password
             return task.promise
         p = loadPdfjs().then(then_lib)
-        def on_error():
-            return pdfDocs.delete(sid)
-        p.catch(on_error)
+        p.catch(lambda: pdfDocs.delete(sid))
         pdfDocs.set(sid, p)
     return pdfDocs.get(sid)
 # Reads a PDF file into a new source, returning its page list!
@@ -258,9 +230,7 @@ async def addSource(file, docId):
     await db.putBlob(docId + ":" + sid, data)
     return {"sid": sid, "pages": pages}
 async def openFiles(files):
-    def keep_f(f):
-        return f and (regex(r"pdf", "i").test(f.type) or regex(r"\.pdf$", "i").test(f.name))
-    list = [*files].filter(keep_f)
+    list = [*files].filter(lambda f: f and (regex(r"pdf", "i").test(f.type) or regex(r"\.pdf$", "i").test(f.name)))
     if not list.length:
         toast("That is not a PDF!")
         return
@@ -315,19 +285,15 @@ async def openDoc(id):
     b = {}
     for sid in doc.sids:
         b[sid] = await db.get("blobs", id + ":" + sid)
-    def any_s(s):
-        return not b[s]
-    if doc.sids.some(any_s):
+    if doc.sids.some(lambda s: not b[s]):
         toast("Some pages of this document are missing!")
     await showDoc(doc, b)
     renderDocList()
 async def showDoc(doc, b):
     for p in pdfDocs.values():
-        def then_d(d):
-            return d.destroy()
-        def on_error_2():
+        def on_error():
             pass
-        p.then(then_d).catch(on_error_2)
+        p.then(lambda d: d.destroy()).catch(on_error)
     pdfDocs.clear()
     textCache.clear()
     cur = doc
@@ -345,9 +311,7 @@ async def showDoc(doc, b):
     closePanel()
     rebuild()
 async def deleteDoc(id):
-    def find_m(m):
-        return m.id == id
-    meta = (await db.list()).find(find_m)
+    meta = (await db.list()).find(lambda m: m.id == id)
     if not meta or not confirm("Delete \"" + meta.name + "\" from Peeker? (Your original file on disk stays!)"):
         return
     doc = await db.get("docs", id)
@@ -365,32 +329,26 @@ def save():
     cur.updated = Date.now()
     clearTimeout(saveTimer)
     doc = cur
-    def later_2():
+    def later():
         db.putDoc(doc).then(renderDocList)
-    saveTimer = setTimeout(later_2, 400)
+    saveTimer = setTimeout(later, 400)
     updateInfo()
 # ---------- Sidebar ----------
 DOC_ICON = "<svg viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4\"/></svg>"
 async def renderDocList():
-    def compare_a(a, b):
-        return b.updated - a.updated
-    list = (await db.list()).sort(compare_a)
+    list = (await db.list()).sort(lambda a, b: b.updated - a.updated)
     box = $("doc-list")
     if not list.length:
         box.innerHTML = "<div class=\"doc-empty\">No documents yet! Open a PDF!</div>"
         return
-    def map_m(m):
-        return ("<div class=\"doc-item" + String(" active" if cur and cur.id == m.id else "") + "\" data-id=\"" + String(esc(m.id)) + "\">") + f"<button class=\"doc-pick\" title=\"{esc(m.name)}\">{DOC_ICON}<span class=\"doc-name\">{esc(m.name)}</span><span class=\"doc-count\">{m.pages}</span></button>" + "<button class=\"doc-del\" title=\"Delete from Peeker\">✖</button></div>"
-    box.innerHTML = list.map(map_m).join("")
+    box.innerHTML = list.map(lambda m: ("<div class=\"doc-item" + String(" active" if cur and cur.id == m.id else "") + "\" data-id=\"" + String(esc(m.id)) + "\">") + f"<button class=\"doc-pick\" title=\"{esc(m.name)}\">{DOC_ICON}<span class=\"doc-name\">{esc(m.name)}</span><span class=\"doc-count\">{m.pages}</span></button>" + "<button class=\"doc-del\" title=\"Delete from Peeker\">✖</button></div>").join("")
 def updateInfo():
     name = $("doc-name")
     name.disabled = not cur
     if document.activeElement != name:
         name.value = cur.name if cur else ""
     n = cur.pages.length if cur else 0
-    def reduce_s(s, p):
-        return s + p.annots.length
-    marks = cur.pages.reduce(reduce_s, 0) if cur else 0
+    marks = cur.pages.reduce(lambda s, p: s + p.annots.length, 0) if cur else 0
     $("doc-info").textContent = n + " page" + ("" if n == 1 else "s") + " · " + marks + " mark" + ("" if marks == 1 else "s") + "!" if cur else "Nothing open yet!"
     $("page-info").textContent = "Page " + (curPage + 1 if n else 0) + " of " + n + (" · " + picked.size + " picked" if picked.size > 1 else "")
     def each_b(b):
@@ -441,9 +399,7 @@ def dims(pg):
 def fitZoom():
     if not cur or not cur.pages.length:
         return 1
-    def map_p(p):
-        return dims(p)[0]
-    widest = Math.max(*cur.pages.map(map_p))
+    widest = Math.max(*cur.pages.map(lambda p: dims(p)[0]))
     return Math.max(0.25, Math.min(3, (viewer.clientWidth - 56) / widest))
 def rebuild():
     buildToken += 1
@@ -462,10 +418,10 @@ def rebuild():
     if io:
         io.disconnect()
     def fn_ents(ents):
-        def each_e(e):
+        def each_e_2(e):
             if e.isIntersecting:
                 renderPage(+e.target.dataset.i)
-        return ents.forEach(each_e)
+        return ents.forEach(each_e_2)
     io = IntersectionObserver(fn_ents, {"root": viewer, "rootMargin": "800px 0px"})
     pagesEl.innerHTML = ""
     def each_pg(pg, i):
@@ -613,13 +569,11 @@ def setCurrent(i, scroll):
     if not cur:
         return
     curPage = Math.max(0, Math.min(i, cur.pages.length - 1))
+    list(pagesEl.children).forEach(lambda el, k: el.classList.toggle("current", k == curPage))
     def each_el(el, k):
-        return el.classList.toggle("current", k == curPage)
-    [*pagesEl.children].forEach(each_el)
-    def each_el_2(el, k):
         el.classList.toggle("current", k == curPage)
         el.classList.toggle("picked", picked.has(k))
-    [*thumbsEl.children].forEach(each_el_2)
+    list(thumbsEl.children).forEach(each_el)
     if scroll:
         scrollToPage(curPage)
     th = thumbsEl.children[curPage]
@@ -686,9 +640,7 @@ def on_dragover(e):
     if dragFrom < 0:
         return
     e.preventDefault()
-    def each_c(c):
-        return c.classList.remove("drop-before")
-    [*thumbsEl.children].forEach(each_c)
+    list(thumbsEl.children).forEach(lambda c: c.classList.remove("drop-before"))
     t = e.target.closest(".pk-thumb")
     if t:
         t.classList.add("drop-before")
@@ -718,19 +670,13 @@ def on_drop(e):
 thumbsEl.addEventListener("drop", on_drop)
 def on_dragend():
     dragFrom = -1
-    def each_c_2(c):
-        return c.classList.remove("drop-before")
-    [*thumbsEl.children].forEach(each_c_2)
+    list(thumbsEl.children).forEach(lambda c: c.classList.remove("drop-before"))
 thumbsEl.addEventListener("dragend", on_dragend)
 def rebuildThumbsOnly():
-    def each_c_3(c):
-        return c.classList.remove("drop-before")
-    [*thumbsEl.children].forEach(each_c_3)
+    list(thumbsEl.children).forEach(lambda c: c.classList.remove("drop-before"))
 # ---------- Page tools ----------
 def pickedPages():
-    def compare_a_2(a, b):
-        return a - b
-    return [*picked].sort(compare_a_2) if picked.size > 1 else [curPage]
+    return list(picked).sort(lambda a, b: a - b) if picked.size > 1 else [curPage]
 def on_click_2(e):
     b = e.target.closest("[data-page]")
     if not b or not cur:
@@ -789,9 +735,7 @@ def setTool(t):
         return
     tool = t
     document.body.dataset.tool = t
-    def each_b_2(b):
-        return b.classList.toggle("active", b.dataset.tool == t)
-    document.querySelectorAll("#tools [data-tool]").forEach(each_b_2)
+    document.querySelectorAll("#tools [data-tool]").forEach(lambda b: b.classList.toggle("active", b.dataset.tool == t))
     if t != "select":
         select(None)
     renderStyle()
@@ -817,23 +761,13 @@ def renderStyle():
     if kindSel:
         kindSel.hidden = k != "ink" or not AI
         if AI and not kindSel.options.length:
-            def map_n(n):
-                return f"<option value=\"{n[0]}\">{esc(n[1])}</option>"
-            def map_pk(pk):
-                def map_st(st):
-                    return f"<option value=\"{st[0]}\">{esc(st[1])}</option>"
-                return f"<optgroup label=\"{esc(pk[1])}\">" + pk[2].map(map_st).join("") + "</optgroup>"
-            kindSel.innerHTML = "<option value=\"plain\">Plain pen</option><optgroup label=\"Annotate inks\">" + AI.INKS.map(map_n).join("") + "</optgroup>" + AI.PACKS.map(map_pk).join("")
+            kindSel.innerHTML = "<option value=\"plain\">Plain pen</option><optgroup label=\"Annotate inks\">" + AI.INKS.map(lambda n: f"<option value=\"{n[0]}\">{esc(n[1])}</option>").join("") + "</optgroup>" + AI.PACKS.map(lambda pk: f"<optgroup label=\"{esc(pk[1])}\">" + pk[2].map(lambda st: f"<option value=\"{st[0]}\">{esc(st[1])}</option>").join("") + "</optgroup>").join("")
         kindSel.value = kind
     if kind != "plain" and AI:
         ic = sa.ic if sa and sa.t == "ink" and sa.kind else style.ink.ic
-        def map_c(c):
-            return ("<button class=\"swatch" + String(" on" if c[0] == ic else "") + "\" data-acolor=\"" + String(c[0]) + "\" style=\"background:linear-gradient(180deg," + String(c[3]) + "," + String(c[1]) + ")\" title=\"" + String(c[0]) + "\"></button>")
-        $("swatches").innerHTML = AI.COLORS.map(map_c).join("")
+        $("swatches").innerHTML = AI.COLORS.map(lambda c: ("<button class=\"swatch" + String(" on" if c[0] == ic else "") + "\" data-acolor=\"" + String(c[0]) + "\" style=\"background:linear-gradient(180deg," + String(c[3]) + "," + String(c[1]) + ")\" title=\"" + String(c[0]) + "\"></button>")).join("")
     else:
-        def map_c_2(c):
-            return ("<button class=\"swatch" + String(" on" if c == s.color else "") + "\" data-color=\"" + String(c) + "\" style=\"background:" + String(c) + "\" title=\"" + String(c) + "\"></button>")
-        $("swatches").innerHTML = COLORS.map(map_c_2).join("")
+        $("swatches").innerHTML = COLORS.map(lambda c: ("<button class=\"swatch" + String(" on" if c == s.color else "") + "\" data-color=\"" + String(c) + "\" style=\"background:" + String(c) + "\" title=\"" + String(c) + "\"></button>")).join("")
     inp = $("size-input")
     inp.disabled = k == "hl"
     inp.value = "" if k == "hl" else s.size
@@ -842,11 +776,11 @@ def renderStyle():
     t = style.text
     $("font-group").hidden = k != "text"
     $("font-select").value = t.font
-    def each_b_3(b):
+    def each_b_2(b):
         on = not not t[b.dataset.fmt]
         b.classList.toggle("on", on)
         b.setAttribute("aria-pressed", String(on))
-    document.querySelectorAll("#font-group [data-fmt]").forEach(each_b_3)
+    document.querySelectorAll("#font-group [data-fmt]").forEach(each_b_2)
 # font, bold, italic, underline and strike: for new text, and for the selected text mark
 def setTextStyle(key, value):
     style.text[key] = value
@@ -857,9 +791,7 @@ def setTextStyle(key, value):
         refreshMark()
         save()
     renderStyle()
-def on_change():
-    return setTextStyle("font", $("font-select").value)
-$("font-select").addEventListener("change", on_change)
+$("font-select").addEventListener("change", lambda: setTextStyle("font", $("font-select").value))
 def on_click_3(e):
     b = e.target.closest("[data-fmt]")
     if b:
@@ -895,7 +827,7 @@ def on_click_5(e):
         save()
     renderStyle()
 $("swatches").addEventListener("click", on_click_5)
-def on_change_2():
+def on_change():
     v = $("ink-kind").value
     style.ink.kind = v
     # each Annotate ink starts at its own usual width (the Line box can change it)
@@ -916,8 +848,8 @@ def on_change_2():
         refreshMark()
         save()
     renderStyle()
-$("ink-kind").addEventListener("change", on_change_2)
-def on_change_3():
+$("ink-kind").addEventListener("change", on_change)
+def on_change_2():
     k = styleKey()
     v = Math.max(1, Math.min(96, parseFloat($("size-input").value) or style[k].size))
     style[k].size = v
@@ -927,14 +859,12 @@ def on_change_3():
         a.size = v
         refreshMark()
         save()
-$("size-input").addEventListener("change", on_change_3)
+$("size-input").addEventListener("change", on_change_2)
 def findMark(id):
     if not cur or not id:
         return None
     cfor let i = 0; i < cur.pages.length; i += 1:
-        def find_x(x):
-            return x.id == id
-        a = cur.pages[i].annots.find(find_x)
+        a = cur.pages[i].annots.find(lambda x: x.id == id)
         if a:
             return {"a": a, "i": i}
     return None
@@ -962,9 +892,7 @@ def deleteSelected():
     if not f:
         return
     pushUndo()
-    def keep_a(a):
-        return a.id != selId
-    cur.pages[f.i].annots = cur.pages[f.i].annots.filter(keep_a)
+    cur.pages[f.i].annots = cur.pages[f.i].annots.filter(lambda a: a.id != selId)
     selId = None
     renderLayer(f.i)
     save()
@@ -1074,9 +1002,7 @@ def on_pointermove(e):
         o = drag.orig
         if drag.kind == "move":
             if a.t == "ink":
-                def map_2([x, y]):
-                    return [x + dx, y + dy]
-                a.pts = o.pts.map(map_2)
+                a.pts = o.pts.map(lambda [x, y]: [x + dx, y + dy])
             else:
                 a.x = o.x + dx
                 a.y = o.y + dy
@@ -1166,19 +1092,13 @@ def editText(i, id):
                 pushUndo()
             else:
                 undoStack.pop()
-            def keep_x(x):
-                return x.id != id
-            page.annots = page.annots.filter(keep_x)
+            page.annots = page.annots.filter(lambda x: x.id != id)
             selId = None
         elif a.orig != undefined and text == a.orig and a.x == a.ox and a.y == a.oy:
             # nothing changed: the line stays exactly as it was in the PDF
             undoStack.pop()
-            def keep_x_2(x):
-                return x.id != id and x.id != a.cover
-            page.annots = page.annots.filter(keep_x_2)
-            def keep_k(k):
-                return k != a.exKey
-            page.ex = (page.ex or []).filter(keep_k)
+            page.annots = page.annots.filter(lambda x: x.id != id and x.id != a.cover)
+            page.ex = (page.ex or []).filter(lambda k: k != a.exKey)
             selId = None
         elif text != before:
             if not a.fresh:
@@ -1243,9 +1163,7 @@ def existingOf(pg):
                 # straight text only
                 runs.push({"str": it.str, "x": tr[4], "base": tr[5], "size": size, "w": Math.max(0, it.width), "font": it.fontName})
             tc.items.forEach(each_it)
-            def compare_a_3(a, b):
-                return Math.round(a.base) - Math.round(b.base) or a.x - b.x
-            runs.sort(compare_a_3)
+            runs.sort(lambda a, b: Math.round(a.base) - Math.round(b.base) or a.x - b.x)
             lines = []
             ln = None
             def each_r(r):
@@ -1280,9 +1198,7 @@ def existingOf(pg):
                 console.warn("Peeker: getOperatorList failed", e and e.stack or e)
                 return out
             O = lib.OPS
-            def keep_v(v):
-                return v != undefined
-            isImg = Set([O.paintImageXObject, O.paintInlineImageXObject, O.paintImageMaskXObject, O.paintJpegXObject].filter(keep_v))
+            isImg = Set([O.paintImageXObject, O.paintInlineImageXObject, O.paintImageMaskXObject, O.paintJpegXObject].filter(lambda v: v != undefined))
             ctm = [1, 0, 0, 1, 0, 0]
             stack = []
             n = 0
@@ -1305,32 +1221,22 @@ def existingOf(pg):
                         ctm = stack.pop()
                 elif isImg.has(fn):
                     const m = lib.Util.transform(vp.transform, ctm)
-                    def map_p_2(p):
-                        return [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]]
-                    pts = [[0, 0], [1, 0], [0, 1], [1, 1]].map(map_p_2)
-                    def map_p_3(p):
-                        return p[0]
-                    def map_p_4(p):
-                        return p[0]
-                    x0 = Math.min(*pts.map(map_p_3))
-                    x1 = Math.max(*pts.map(map_p_4))
-                    def map_p_5(p):
-                        return p[1]
-                    def map_p_6(p):
-                        return p[1]
-                    y0 = Math.min(*pts.map(map_p_5))
-                    y1 = Math.max(*pts.map(map_p_6))
+                    pts = [[0, 0], [1, 0], [0, 1], [1, 1]].map(lambda p: [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]])
+                    x0 = Math.min(*pts.map(lambda p: p[0]))
+                    x1 = Math.max(*pts.map(lambda p: p[0]))
+                    y0 = Math.min(*pts.map(lambda p: p[1]))
+                    y1 = Math.max(*pts.map(lambda p: p[1]))
                     w = x1 - x0
                     h = y1 - y0
                     if w < 6 or h < 6 or w * h > vp.width * vp.height * 0.9:
                         continue
                     out.push({"key": "i" + (n++), "kind": "img", "x": x0, "y": y0, "w": w, "h": h})
             return out
-        def on_error_3(e):
+        def on_error_2(e):
             exCache.delete(key)
             console.warn("Peeker could not read the page for editing:", e)
             return []
-        exCache.set(key, fn_5().catch(on_error_3))
+        exCache.set(key, fn_5().catch(on_error_2))
     return exCache.get(key)
 exToken = 0
 async def showExisting():
@@ -1349,11 +1255,7 @@ async def showExisting():
         if tok != exToken or tool != "edit":
             return
         const used = pg.ex or []
-        def keep_it(it):
-            return not used.includes(it.key)
-        def map_it(it):
-            return ("<div class=\"pk-ex-hit " + String(it.kind) + "\" data-k=\"" + String(it.key) + "\" title=\"" + String("Click to edit this text" if it.kind == "text" else "Click to move, resize or delete this picture") + "\" style=\"left:" + String(it.x * zoom - 1) + "px;top:" + String(it.y * zoom - 1) + "px;width:" + String(it.w * zoom + 2) + "px;height:" + String(it.h * zoom + 2) + "px\"></div>")
-        box.innerHTML = items.filter(keep_it).map(map_it).join("")
+        box.innerHTML = items.filter(lambda it: not used.includes(it.key)).map(lambda it: ("<div class=\"pk-ex-hit " + String(it.kind) + "\" data-k=\"" + String(it.key) + "\" title=\"" + String("Click to edit this text" if it.kind == "text" else "Click to move, resize or delete this picture") + "\" style=\"left:" + String(it.x * zoom - 1) + "px;top:" + String(it.y * zoom - 1) + "px;width:" + String(it.w * zoom + 2) + "px;height:" + String(it.h * zoom + 2) + "px\"></div>")).join("")
 # The paper color around a spot (the edge of its box) and the ink color inside it (the pixel that differs most)
 def sampleColors(canvas, px, it):
     c = canvas.getContext("2d")
@@ -1375,11 +1277,7 @@ def sampleColors(canvas, px, it):
     cfor let y = 0; y < h; y += 1:
         edge.push(at(0, y), at(w - 1, y))
     def med(k):
-        def map_p_7(p):
-            return p[k]
-        def compare_a_4(a, b):
-            return a - b
-        return edge.map(map_p_7).sort(compare_a_4)[edge.length >> 1]
+        return edge.map(lambda p: p[k]).sort(lambda a, b: a - b)[edge.length >> 1]
     bg = [med(0), med(1), med(2)]
     best = None
     bd = -1
@@ -1391,15 +1289,11 @@ def sampleColors(canvas, px, it):
                 bd = dist
                 best = p
     def hx(p):
-        def map_v(v):
-            return v.toString(16).padStart(2, "0")
-        return "#" + p.map(map_v).join("")
+        return "#" + p.map(lambda v: v.toString(16).padStart(2, "0")).join("")
     return {"bg": hx(bg), "fg": hx(best) if bd > 60 and best else "#111111"}
 async def takeExisting(i, key):
     pg = cur.pages[i]
-    def find_x_2(x):
-        return x.key == key
-    it = (await existingOf(pg)).find(find_x_2)
+    it = (await existingOf(pg)).find(lambda x: x.key == key)
     if not it or (pg.ex or []).includes(key):
         return
     await renderPage(i)
@@ -1463,7 +1357,7 @@ def placeImage(dataUrl, natW, natH, label):
 def toPng(src):
     def fn_res_5(res, rej):
         im = Image()
-        def onload_3():
+        def onload_2():
             max = 1600
             k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight))
             c = document.createElement("canvas")
@@ -1472,20 +1366,18 @@ def toPng(src):
             c.getContext("2d").drawImage(im, 0, 0, c.width, c.height)
             jpg = regex(r"^data:image\/jpe?g", "i").test(src)
             res({"data": c.toDataURL("image/jpeg" if jpg else "image/png", 0.9), "w": c.width, "h": c.height})
-        im.onload = onload_3
+        im.onload = onload_2
         im.onerror = rej
         im.src = src
     return Promise(fn_res_5)
-async def on_change_4(e):
+async def on_change_3(e):
     f = e.target.files[0]
     e.target.value = ""
     if not f or not cur:
         return
     def fn_r(r):
         fr = FileReader()
-        def onload_4():
-            return r(fr.result)
-        fr.onload = onload_4
+        fr.onload = lambda: r(fr.result)
         fr.readAsDataURL(f)
     url = await Promise(fn_r)
     try:
@@ -1493,7 +1385,7 @@ async def on_change_4(e):
         placeImage(p.data, p.w, p.h, "img")
     except Exception as err:
         toast("Could not read that picture!")
-$("file-img").addEventListener("change", on_change_4)
+$("file-img").addEventListener("change", on_change_3)
 pad = $("sign-pad")
 padInk = []
 def openSign():
@@ -1518,9 +1410,7 @@ def drawPad():
     c.lineJoin = "round"
     for s in padInk:
         c.beginPath()
-        def each_2([x, y], k):
-            return c.lineTo(x, y) if k else c.moveTo(x, y)
-        s.forEach(each_2)
+        s.forEach(lambda [x, y], k: c.lineTo(x, y) if k else c.moveTo(x, y))
         c.stroke()
 def padPt(e):
     r = pad.getBoundingClientRect()
@@ -1550,12 +1440,12 @@ def onclick_4():
     y0 = Infinity
     x1 = -Infinity
     y1 = -Infinity
-    def each_3([x, y]):
+    def each_2([x, y]):
         x0 = Math.min(x0, x)
         y0 = Math.min(y0, y)
         x1 = Math.max(x1, x)
         y1 = Math.max(y1, y)
-    padInk.flat().forEach(each_3)
+    padInk.flat().forEach(each_2)
     m = 6
     w = Math.ceil(x1 - x0 + m * 2)
     h = Math.ceil(y1 - y0 + m * 2)
@@ -1571,9 +1461,7 @@ def onclick_4():
     g.lineJoin = "round"
     for s in padInk:
         g.beginPath()
-        def each_4([x, y], k):
-            return g.lineTo(x, y) if k else g.moveTo(x, y)
-        s.forEach(each_4)
+        s.forEach(lambda [x, y], k: g.lineTo(x, y) if k else g.moveTo(x, y))
         g.stroke()
     $("sign-modal").hidden = True
     placeImage(c.toDataURL("image/png"), w, h, "sign")
@@ -1585,10 +1473,10 @@ def openPanel(title, html):
     $("panel-body").innerHTML = html
     $("panel").hidden = False
     if fitMode:
-        def later_3():
+        def later_2():
             zoom = fitZoom()
             rebuild()
-        setTimeout(later_3, 0)
+        setTimeout(later_2, 0)
 def closePanel():
     was = not $("panel").hidden
     $("panel").hidden = True
@@ -1603,9 +1491,7 @@ async def pageText(pg):
     if not textCache.has(key):
         doc = await getPdf(pg.sid)
         tc = await textContentOf(await doc.getPage(pg.index + 1))
-        def map_it_2(it):
-            return it.str + ("\n" if it.hasEOL else "")
-        textCache.set(key, tc.items.map(map_it_2).join("").replace(regex(r"\s+", "g"), " "))
+        textCache.set(key, tc.items.map(lambda it: it.str + ("\n" if it.hasEOL else "")).join("").replace(regex(r"\s+", "g"), " "))
     return textCache.get(key)
 def openFind():
     if not cur:
@@ -1665,11 +1551,7 @@ async def openForms():
     except Exception as e:
         $("panel-body").innerHTML = "<div class=\"pk-note\">" + esc(why(e)) + "</div>"
         return
-    def map_p_8(p):
-        return p.sid
-    def keep_s(s):
-        return s != "blank" and bytes[s]
-    used = [*Set(cur.pages.map(map_p_8).filter(keep_s))]
+    used = list(Set(cur.pages.map(lambda p: p.sid).filter(lambda s: s != "blank" and bytes[s])))
     html = ""
     for sid in used:
         try:
@@ -1690,9 +1572,7 @@ async def openForms():
                 elif isinstance(f, lib.PDFDropdown) or isinstance(f, lib.PDFRadioGroup) or isinstance(f, lib.PDFOptionList):
                     opts = f.getOptions()
                     const curV = vals[name] if vals[name] != undefined else [].concat(f.getSelected() if f.getSelected else [])[0] or ""
-                    def map_o(o):
-                        return ("<option" + String(" selected" if o == curV else "") + ">" + String(esc(o)) + "</option>")
-                    html += ("<label class=\"pk-field\"><span>" + String(esc(name)) + "</span><select class=\"aero-input\" data-sid=\"" + String(k) + "\"><option value=\"\">(none)</option>" + String(opts.map(map_o).join("")) + "</select></label>")
+                    html += ("<label class=\"pk-field\"><span>" + String(esc(name)) + "</span><select class=\"aero-input\" data-sid=\"" + String(k) + "\"><option value=\"\">(none)</option>" + String(opts.map(lambda o: ("<option" + String(" selected" if o == curV else "") + ">" + String(esc(o)) + "</option>")).join("")) + "</select></label>")
                 else:
                     void kind
         except Exception as e:
@@ -1717,15 +1597,9 @@ def hex(lib, c):
 def loadH2i():
     if window.htmlToImage:
         return Promise.resolve(window.htmlToImage)
-    def reduce_p(p, u):
-        def on_error_4():
-            return loadScript(u)
-        return p.catch(on_error_4)
-    def then_2():
-        return window.htmlToImage
-    def on_error_5():
+    def on_error_3():
         raise EngineError("Peeker could not download html-to-image, which saves Keydown text! Check your internet connection!")
-    return H2I_URLS.reduce(reduce_p, Promise.reject(Error("start"))).then(then_2).catch(on_error_5)
+    return H2I_URLS.reduce(lambda p, u: p.catch(lambda: loadScript(u)), Promise.reject(Error("start"))).then(lambda: window.htmlToImage).catch(on_error_3)
 # A Keydown text mark becomes a sharp picture (4x), with a little room around it for glows and shadows
 # Firefox outlines a thick stroke's curves coarsely at tight turns (a hand-drawn star's points came out as
 # polygons in the saved PDF), but it draws round joins between straight pieces perfectly! So the smooth path
@@ -1787,9 +1661,7 @@ async def rasterInk(a):
         c.width = Math.ceil(b.w * S)
         c.height = Math.ceil(b.h * S)
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height)
-        def fn_res_6(res):
-            return c.toBlob(res, "image/png")
-        blob = await Promise(fn_res_6)
+        blob = await Promise(lambda res: c.toBlob(res, "image/png"))
         return {"png": Uint8Array(await blob.arrayBuffer()), "x": b.x, "y": b.y, "w": b.w, "h": b.h}
     finally:
         URL.revokeObjectURL(url)
@@ -1845,13 +1717,9 @@ async def webkitSafe(root):
                     layers.push(layer)
             n.style.backgroundImage = layers.join(", ")
         if cs.boxShadow and cs.boxShadow != "none":
-            def keep_s_2(s):
-                return regex(r"\binset\b", "").test(s)
-            def keep_s_3(s):
-                return not regex(r"\binset\b", "").test(s)
             sh = splitTop(cs.boxShadow)
-            inset = sh.filter(keep_s_2)
-            outer = sh.filter(keep_s_3)
+            inset = sh.filter(lambda s: regex(r"\binset\b", "").test(s))
+            outer = sh.filter(lambda s: not regex(r"\binset\b", "").test(s))
             if not outer.length:
                 continue
             n.style.boxShadow = inset.join(", ") if inset.length else "none"
@@ -1864,9 +1732,7 @@ async def webkitSafe(root):
 # radial gradient of the throwaway copy is painted on a canvas (4 pixels per CSS pixel) and put back as a PNG
 FIREFOX = regex(r"Firefox\/", "").test(navigator.userAgent)
 def toRgba(c):
-    def replace_2(_, r, g, b, al):
-        return "rgba(" + Math.round(r * 255) + ", " + Math.round(g * 255) + ", " + Math.round(b * 255) + ", " + (1 if al == undefined else (parseFloat(al) / 100 if regex(r"%$", "").test(al) else al)) + ")"
-    return c.replace(regex(r"color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.e-]+%?))?\)", "g"), replace_2)
+    return c.replace(regex(r"color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.e-]+%?))?\)", "g"), lambda _, r, g, b, al: "rgba(" + Math.round(r * 255) + ", " + Math.round(g * 255) + ", " + Math.round(b * 255) + ", " + (1 if al == undefined else (parseFloat(al) / 100 if regex(r"%$", "").test(al) else al)) + ")")
 # "red 20%", "red 0% 50%", "red" or a bare hint "40%" -> [{ c, p }] (p: a fraction, null when left out; hints are skipped)
 def gradStops(parts, len):
     def pos(v):
@@ -1880,9 +1746,7 @@ def gradStops(parts, len):
             continue
         if not rest.length:
             stops.push({"c": col, "p": None})
-        def each_r_2(r):
-            return stops.push({"c": col, "p": pos(r)})
-        rest.forEach(each_r_2)
+        rest.forEach(lambda r: stops.push({"c": col, "p": pos(r)}))
     if not stops.length:
         return stops
     if stops[0].p is null:
@@ -1927,9 +1791,7 @@ def paintGradient(layer, w, h):
         sy = -Math.cos(r)
         L = Math.abs(w * sx) + Math.abs(h * sy)
         g = x.createLinearGradient(w / 2 - sx * L / 2, h / 2 - sy * L / 2, w / 2 + sx * L / 2, h / 2 + sy * L / 2)
-        def each_s(s):
-            return g.addColorStop(Math.min(1, Math.max(0, s.p)), s.c)
-        gradStops(parts, L).forEach(each_s)
+        gradStops(parts, L).forEach(lambda s: g.addColorStop(Math.min(1, Math.max(0, s.p)), s.c))
         x.fillStyle = g
         x.fillRect(0, 0, w, h)
     else:
@@ -1943,9 +1805,7 @@ def paintGradient(layer, w, h):
         if not regex(r"^(rgba?|hsla?|#|transparent)", "").test(first) and regex(r"^(circle|ellipse|closest|farthest|at |-?[\d.])", "").test(first):
             parts = parts.slice(1)
             const [shape, at] = first.split(regex(r"\s*\bat\b\s*", ""))
-            def fn_v(v, len):
-                return 0 if v == "left" or v == "top" else (len if v == "right" or v == "bottom" else (len / 2 if v == "center" else (parseFloat(v) / 100 * len if regex(r"%$", "").test(v) else parseFloat(v))))
-            coord = fn_v
+            coord = lambda v, len: 0 if v == "left" or v == "top" else (len if v == "right" or v == "bottom" else (len / 2 if v == "center" else (parseFloat(v) / 100 * len if regex(r"%$", "").test(v) else parseFloat(v))))
             if at:
                 let [px, py] = at.trim().split(regex(r"\s+", ""))
                 if px == "top" or px == "bottom":
@@ -1956,9 +1816,7 @@ def paintGradient(layer, w, h):
             kw = regex(r"(closest|farthest)-(side|corner)", "").exec(shape)
             if kw:
                 size = kw[0]
-            def keep_v_2(v):
-                return regex(r"^-?[\d.]", "").test(v)
-            lens = (shape or "").split(regex(r"\s+", "")).filter(keep_v_2)
+            lens = (shape or "").split(regex(r"\s+", "")).filter(lambda v: regex(r"^-?[\d.]", "").test(v))
             if lens.length:
                 rx = parseFloat(lens[0]) / 100 * w if regex(r"%$", "").test(lens[0]) else parseFloat(lens[0])
                 ry = (parseFloat(lens[1]) / 100 * h if regex(r"%$", "").test(lens[1]) else parseFloat(lens[1])) if lens[1] else rx
@@ -1984,9 +1842,7 @@ def paintGradient(layer, w, h):
         x.translate(cx, cy)
         x.scale(1, ry / rx)
         g = x.createRadialGradient(0, 0, 0, 0, 0, rx)
-        def each_s_2(s):
-            return g.addColorStop(Math.min(1, Math.max(0, s.p)), s.c)
-        gradStops(parts, rx).forEach(each_s_2)
+        gradStops(parts, rx).forEach(lambda s: g.addColorStop(Math.min(1, Math.max(0, s.p)), s.c))
         x.fillStyle = g
         x.fillRect(-cx, -cy * rx / ry, w, h * rx / ry)
     return c.toDataURL("image/png")
@@ -2069,9 +1925,7 @@ async def rasterText(a):
         # Unique Styles load their style sheet the first time they are used: wait for it
         us = document.getElementById("kd-unique-styles")
         cfor let k = 0; us and not us.sheet and k < 60; k += 1:
-            def fn_r_2(r):
-                return setTimeout(r, 50)
-            await Promise(fn_r_2)
+            await Promise(lambda r: setTimeout(r, 50))
         if document.fonts and document.fonts.ready:
             await document.fonts.ready
         opts = {"pixelRatio": 4, "skipFonts": True, "width": host.offsetWidth, "height": host.offsetHeight}
@@ -2088,8 +1942,11 @@ async def rasterText(a):
         host.remove()
 async def buildPdf(indices):
     lib = await loadPdfLib()
-    js(r"""const { PDFDocument, StandardFonts, degrees, BlendMode, LineCapStyle } = lib;""")
-    declare PDFDocument, StandardFonts, degrees, BlendMode, LineCapStyle
+    PDFDocument = lib.PDFDocument
+    StandardFonts = lib.StandardFonts
+    degrees = lib.degrees
+    BlendMode = lib.BlendMode
+    LineCapStyle = lib.LineCapStyle
     out = await PDFDocument.create()
     fontCache = {}
     async def embed(name):
@@ -2132,7 +1989,7 @@ async def buildPdf(indices):
                 return ch
             except Exception as e:
                 return "?"
-        return [*t].map(map_ch).join("")
+        return list(t).map(map_ch).join("")
     for i in indices:
         pg = cur.pages[i]
         let page
@@ -2143,12 +2000,8 @@ async def buildPdf(indices):
             page = out.addPage(cp)
         page.setRotation(degrees(pg.rot))
         const cb = {"x": 0, "y": 0, "width": pg.w, "height": pg.h} if pg.sid == "blank" else page.getCropBox()
-        def fn_x(x):
-            return cb.x + x
-        def fn_y(y):
-            return cb.y + cb.height - y
-        const X = fn_x
-        const Y = fn_y
+        const X = lambda x: cb.x + x
+        const Y = lambda y: cb.y + cb.height - y
         for a in pg.annots:
             if a.t == "hl":
                 page.drawRectangle({"x": X(a.x), "y": Y(a.y + a.h), "width": a.w, "height": a.h, "color": hex(lib, a.color), "opacity": 0.42, "blendMode": BlendMode.Multiply})
@@ -2167,9 +2020,7 @@ async def buildPdf(indices):
                 const r = -(a.rot or 0) * Math.PI / 180
                 const c = Math.cos(r)
                 const sn = Math.sin(r)
-                def fn_dx(dx, dy):
-                    return {"x": X(a.x + dx * c - dy * sn), "y": Y(a.y + dx * sn + dy * c)}
-                const at = fn_dx
+                const at = lambda dx, dy: {"x": X(a.x + dx * c - dy * sn), "y": Y(a.y + dx * sn + dy * c)}
                 const f = await embed((FONTS[a.font] or FONTS.sans).pdf[(1 if a.bold else 0) + (2 if a.italic else 0)])
                 const lh = a.size * 1.2
                 const base = a.size * 0.94
@@ -2222,9 +2073,7 @@ async def download(indices, suffix):
         document.body.appendChild(a)
         a.click()
         a.remove()
-        def later_4():
-            return URL.revokeObjectURL(url)
-        setTimeout(later_4, 5000)
+        setTimeout(lambda: URL.revokeObjectURL(url), 5000)
         toast("Saved " + a.download + "!")
     except Exception as e:
         console.error(e)
@@ -2238,61 +2087,45 @@ def setZoom(z, fit):
     zoom = fitZoom() if fit else Math.max(0.25, Math.min(4, z))
     rebuild()
     viewer.scrollTop = anchor * pagesEl.scrollHeight
-def onclick_6():
-    return setZoom(zoom * 1.2)
-$("zoom-in").onclick = onclick_6
-def onclick_7():
-    return setZoom(zoom / 1.2)
-$("zoom-out").onclick = onclick_7
-def onclick_8():
-    return setZoom(0, True)
-$("zoom-fit").onclick = onclick_8
+$("zoom-in").onclick = lambda: setZoom(zoom * 1.2)
+$("zoom-out").onclick = lambda: setZoom(zoom / 1.2)
+$("zoom-fit").onclick = lambda: setZoom(0, True)
 resizeTimer = None
 def on_resize():
     clearTimeout(resizeTimer)
-    def later_5():
+    def later_3():
         if cur and fitMode:
             setZoom(0, True)
-    resizeTimer = setTimeout(later_5, 200)
+    resizeTimer = setTimeout(later_3, 200)
 window.addEventListener("resize", on_resize)
 # ---------- Buttons, files, keys ----------
-def onclick_9():
-    return $("file-open").click()
-$("open-btn").onclick = onclick_9
-def onclick_10():
-    return $("file-open").click()
-$("empty-open").onclick = onclick_10
+$("open-btn").onclick = lambda: $("file-open").click()
+$("empty-open").onclick = lambda: $("file-open").click()
 $("blank-btn").onclick = newBlank
-def onclick_11():
-    return $("file-merge").click()
-$("merge-btn").onclick = onclick_11
-def onclick_12():
-    def map_3(_, i):
-        return i
-    return download(cur.pages.map(map_3), "-edited")
-$("save-btn").onclick = onclick_12
-def onclick_13():
+$("merge-btn").onclick = lambda: $("file-merge").click()
+$("save-btn").onclick = lambda: download(cur.pages.map(lambda _, i: i), "-edited")
+def onclick_6():
     list = pickedPages()
     download(list, "-page" + (list[0] + 1) if list.length == 1 else "-pages")
     if picked.size < 2:
         toast("Tip: Ctrl+click thumbnails to extract several pages!")
-$("extract-btn").onclick = onclick_13
+$("extract-btn").onclick = onclick_6
 $("forms-btn").onclick = openForms
 $("find-btn").onclick = openFind
 $("undo-btn").onclick = undo
 $("redo-btn").onclick = redo
 $("del-mark-btn").onclick = deleteSelected
-def on_change_5(e):
-    f = [*e.target.files]
+def on_change_4(e):
+    f = list(e.target.files)
     e.target.value = ""
     openFiles(f)
-$("file-open").addEventListener("change", on_change_5)
-def on_change_6(e):
+$("file-open").addEventListener("change", on_change_4)
+def on_change_5(e):
     f = e.target.files[0]
     e.target.value = ""
     if f:
         mergeFile(f)
-$("file-merge").addEventListener("change", on_change_6)
+$("file-merge").addEventListener("change", on_change_5)
 def on_click_6(e):
     item = e.target.closest(".doc-item")
     if not item:
@@ -2310,7 +2143,7 @@ def on_input(e):
 $("doc-name").addEventListener("input", on_input)
 dragDepth = 0
 def hasFiles(e):
-    return e.dataTransfer and [*e.dataTransfer.types].includes("Files")
+    return e.dataTransfer and list(e.dataTransfer.types).includes("Files")
 def on_dragenter(e):
     if hasFiles(e):
         dragDepth += 1
@@ -2407,21 +2240,13 @@ async def fn_6():
     except Exception as e:
         pass
     list = await db.list()
-    def any_m(m):
-        return m.id == last
-    if last and list.some(any_m):
+    if last and list.some(lambda m: m.id == last):
         await openDoc(last)
     else:
         rebuild()
-    def on_error_6(e):
+    def on_error_4(e):
         $("empty-msg").textContent = why(e)
-    loadPdfjs().catch(on_error_6)
+    loadPdfjs().catch(on_error_4)
 fn_6()
 # for tests and the console!
-def build_pdf(idx):
-    def map_4(_, i):
-        return i
-    return buildPdf(idx or cur.pages.map(map_4))
-def state_2():
-    return {"cur": cur, "zoom": zoom, "tool": tool, "selId": selId, "curPage": curPage}
-window.Peeker = {"openFiles": openFiles, "newBlank": newBlank, "buildPdf": build_pdf, "state": state_2, "setTool": setTool, "undo": undo, "redo": redo}
+window.Peeker = {"openFiles": openFiles, "newBlank": newBlank, "buildPdf": lambda idx: buildPdf(idx or cur.pages.map(lambda _, i: i)), "state": lambda: {"cur": cur, "zoom": zoom, "tool": tool, "selId": selId, "curPage": curPage}, "setTool": setTool, "undo": undo, "redo": redo}

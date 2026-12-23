@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Shape Kit (Unlicense / CC0): a big box of ready-made shapes in categories. It is the "Shape Kit" button in the first group of the left toolbar;
 # click a shape to put it on the page (hold Shift to keep the box open and add several). Every shape here is drawn from scratch as a path
 # and is added to PL.SHAPES, so it resizes, takes fills, strokes, effects and gradients, and turns into an editable path with the Node editor.

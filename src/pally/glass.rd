@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally glass: a background blur and a background tint for shapes and pictures. They only do something when the thing is see-through
 # (Opacity under 100 or a fill with transparency), because otherwise nothing behind it can be seen. Unlicense.
 PL = window.PL

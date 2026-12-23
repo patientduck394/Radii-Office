@@ -1,7 +1,6 @@
-# radix: js
 # Flowbin plugins: the Flowbin side of Radii Plugins (radii-plugins.js). Plugins get api.flowbin to read and change the workspace,
 # plus the shared api.command / api.on / api.storage. Their commands also show in the Ctrl K palette. Uncopyright.
-def fn_root_bifg(root):
+def fn_root_ooc0(root):
     use strict
     R = root.RadiiPlugins
     FB = root.Flowbin
@@ -200,4 +199,4 @@ def tags():
     def open_3():
         R.openManager("flowbin")
     root.FlowbinPlugins = {"open": open_3}
-fn_root_bifg(window)
+fn_root_ooc0(window)

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # ========================================================
 # WRITEOUT SETTINGS — effects and restore options
 # ========================================================

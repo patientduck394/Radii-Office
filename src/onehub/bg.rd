@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Vida: the moving dot-matrix background (a white field of dots that drift, ripple, react to the mouse and turn orange while the video plays).
 cv = document.getElementById("bg-canvas")
 if not cv:

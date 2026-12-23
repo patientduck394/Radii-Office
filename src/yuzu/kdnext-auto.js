@@ -19,9 +19,6 @@
   function scan() {
     document.querySelectorAll(sel).forEach(run);
   }
-  function fn() {
-    return scan();
-  }
-  new MutationObserver(fn).observe(document.body, {childList: true, subtree: true, characterData: true});
+  new MutationObserver(() => scan()).observe(document.body, {childList: true, subtree: true, characterData: true});
   scan();
 })();

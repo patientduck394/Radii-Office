@@ -51,17 +51,11 @@
     pcs = getComputedStyle(it.panel);
     bcs = getComputedStyle(document.body);
     hcs = getComputedStyle(document.documentElement);
-    function keep_x(x) {
-      return x && (x !== "none");
-    }
-    layers = [pcs.backgroundImage, bcs.backgroundImage].filter(keep_x);
+    layers = [pcs.backgroundImage, bcs.backgroundImage].filter((x) => (x && (x !== "none")));
     if (layers.length) {
       it.panel.style.backgroundImage = layers.join(", ");
     }
-    function find_c(c) {
-      return !clear(c);
-    }
-    color = [pcs.backgroundColor, bcs.backgroundColor, hcs.backgroundColor].find(find_c);
+    color = [pcs.backgroundColor, bcs.backgroundColor, hcs.backgroundColor].find((c) => (!clear(c)));
     it.panel.style.backgroundColor = color || (((layers.length > 1) ? "transparent" : "#1d1d26"));
   }
   function refresh() {

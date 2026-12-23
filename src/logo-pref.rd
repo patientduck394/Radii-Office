@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Radii Office logo choice (Unlicense / CC0): the new bubbly logo, or the classic one.
 # The choice is remembered for the whole browser: a cookie on .radii-office.com (so every Radii Office site and subdomain sees it) plus localStorage as a backup.
 # It swaps the wordmark in the page header, the little R in the docs, and the browser tab icon, and adds a small "Logo" switch at the bottom of the page.

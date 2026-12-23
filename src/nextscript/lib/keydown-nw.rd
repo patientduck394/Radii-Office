@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Keydown in Nextweb. The real Keydown engine (Keydown.js, loaded only when a page first needs it, because it is big) turns Keydown text into
 # formatted pages, and this file makes that safe and adds custom styles:
 #

@@ -1,4 +1,3 @@
-# radix: js
 # The Products page's Svelte parts: the "Find an app" bar above the cards and the Download popup!
 from "svelte" import mount
 from "./ProductFinder.svelte" import default as ProductFinder
@@ -16,9 +15,7 @@ def start():
     def each_b(b):
         name = APPS[b.getAttribute("data-download-app")]
         if name:
-            def on_click():
-                return popup.open(name)
-            b.addEventListener("click", on_click)
+            b.addEventListener("click", lambda: popup.open(name))
     document.querySelectorAll("[data-download-app]").forEach(each_b)
 if document.readyState == "loading":
     document.addEventListener("DOMContentLoaded", start)

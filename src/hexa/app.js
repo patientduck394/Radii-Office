@@ -116,27 +116,21 @@
     return (a < b) ? (-1) : (((a > b) ? 1 : 0));
   }
   function eventsOn(date) {
-    function keep_e(e) {
-      return e.date === date;
-    }
-    function compare_a(a, b) {
-      return cmp((a.time || "99"), (b.time || "99"));
-    }
-    return events().filter(keep_e).sort(compare_a);
+    return events().filter((e) => (e.date === date)).sort((a, b) => cmp((a.time || "99"), (b.time || "99")));
   }
   function cardsDueOn(date) {
     let out;
     out = [];
     function each_b(b) {
-      function each_col(col) {
-        function each_card(card) {
+      function each_col_2(col) {
+        function each_card_4(card) {
           if (card.due === date) {
             out.push({board: b, col: col, card: card});
           }
         }
-        return col.cards.forEach(each_card);
+        return col.cards.forEach(each_card_4);
       }
-      return b.columns.forEach(each_col);
+      return b.columns.forEach(each_col_2);
     }
     boards().forEach(each_b);
     return out;
@@ -168,31 +162,16 @@
     return ((typeof due) === "string") && (((due === "") || (!(!parseDate(due)))));
   }
   function validBoard(b) {
-    function all_col(col) {
-      function all_k(k) {
-        return validCard(k) && ((typeof k.id) === "string");
-      }
-      return ((isObj(col) && ((typeof col.name) === "string")) && Array.isArray(col.cards)) && col.cards.every(all_k);
-    }
-    return ((((isObj(b) && ((typeof b.name) === "string")) && ((typeof b.id) === "string")) && Array.isArray(b.columns)) && (b.columns.length > 0)) && b.columns.every(all_col);
+    return ((((isObj(b) && ((typeof b.name) === "string")) && ((typeof b.id) === "string")) && Array.isArray(b.columns)) && (b.columns.length > 0)) && b.columns.every((col) => (((isObj(col) && ((typeof col.name) === "string")) && Array.isArray(col.cards)) && col.cards.every((k) => (validCard(k) && ((typeof k.id) === "string")))));
   }
   function fixColor(x) {
     return isShade(x.color) ? x : Object.assign({}, x, {color: ""});
   }
   function cleanEvents(list) {
-    function keep_e_2(e) {
-      return (isObj(e) && ((typeof e.title) === "string")) && parseDate(e.date);
-    }
-    return list.filter(keep_e_2).map(fixColor);
+    return list.filter((e) => ((isObj(e) && ((typeof e.title) === "string")) && parseDate(e.date))).map(fixColor);
   }
   function cleanBoards(list) {
-    function map_b(b) {
-      function map_c(c) {
-        return Object.assign({}, c, {cards: c.cards.map(fixColor)});
-      }
-      return Object.assign({}, b, {columns: b.columns.map(map_c)});
-    }
-    return list.filter(validBoard).map(map_b);
+    return list.filter(validBoard).map((b) => Object.assign({}, b, {columns: b.columns.map((c) => Object.assign({}, c, {cards: c.cards.map(fixColor)}))}));
   }
   function freshBoard(name) {
     return {id: makeId(), name: name, columns: [{id: makeId(), name: "To Do", cards: []}, {id: makeId(), name: "Doing", cards: []}, {id: makeId(), name: "Done", cards: []}]};
@@ -207,19 +186,13 @@
       state.boards = [b];
       state.activeBoard = b.id;
     }
-    function any_b(b) {
-      return b.id === state.activeBoard;
-    }
-    if (!state.boards.some(any_b)) {
+    if (!state.boards.some((b) => (b.id === state.activeBoard))) {
       state.activeBoard = state.boards[0].id;
     }
   }
   function activeBoard() {
     ensureBoards();
-    function find_b(b) {
-      return b.id === state.activeBoard;
-    }
-    return state.boards.find(find_b) || state.boards[0];
+    return state.boards.find((b) => (b.id === state.activeBoard)) || state.boards[0];
   }
   function saveJson() {
     return {events: events(), boards: boards(), activeBoardId: state.activeBoard};
@@ -232,10 +205,7 @@
         const e = __e2;
       }
     }
-    function each_f(f) {
-      return f();
-    }
-    persistHooks.forEach(each_f);
+    persistHooks.forEach((f) => f());
   }
   function restore() {
     let raw, doc;
@@ -285,14 +255,13 @@
             + '</div>';
   }
   function render() {
-    let evs, due;
-    const { year, month, selected } = state;
+    let year, month, selected, evs, due;
+    year = state.year;
+    month = state.month;
+    selected = state.selected;
     $("month-title-text").innerText = (MONTHS[month] + " ") + year;
     $("event-count").innerText = events().length + " Events";
-    function map_week(week) {
-      return week.map(dayCell).join("");
-    }
-    $("hexa-grid").innerHTML = monthGrid(year, month).map(map_week).join("");
+    $("hexa-grid").innerHTML = monthGrid(year, month).map((week) => week.map(dayCell).join("")).join("");
     evs = eventsOn(selected);
     due = cardsDueOn(selected);
     $("agenda-date").innerText = "Agenda — " + selected;
@@ -303,10 +272,7 @@
                 + '<button onclick="askDeleteEvent(\'' + ev.id + '\')" title="Delete!">🗑️</button></div>').join('')
             + due.map(({ board, col, card }) => '<div class="agenda-item"><span>📌 ' + esc(card.title) + ' <small>(' + esc(board.name) + ' / ' + esc(col.name) + ')</small></span>'
                 + '<button onclick="editCard(\'' + board.id + '\', \'' + col.id + '\', \'' + card.id + '\')" title="Edit!">✏️</button></div>').join('');
-    function each_f_2(f) {
-      return f();
-    }
-    renderHooks.forEach(each_f_2);
+    renderHooks.forEach((f) => f());
   }
   function addEvent(ev) {
     let rec;
@@ -321,27 +287,18 @@
   }
   function updateEvent(id, patch) {
     let cur, next;
-    function find_e(e) {
-      return e.id === id;
-    }
-    cur = events().find(find_e);
+    cur = events().find((e) => (e.id === id));
     next = cur ? Object.assign({}, cur, patch) : null;
     if ((!next) || (!parseDate(next.date))) {
       return null;
     }
-    function map_e(e) {
-      return (e.id === id) ? next : e;
-    }
-    state.events = events().map(map_e);
+    state.events = events().map((e) => ((e.id === id) ? next : e));
     persist();
     render();
     return true;
   }
   function deleteEvent(id) {
-    function keep_e_3(e) {
-      return e.id !== id;
-    }
-    state.events = events().filter(keep_e_3);
+    state.events = events().filter((e) => (e.id !== id));
     persist();
     render();
   }
@@ -375,10 +332,7 @@
       sw.className = "event-chip mkt-bubble-" + shade;
       sw.textContent = shade[0].toUpperCase();
       sw.title = shade;
-      function onclick_2() {
-        return pickEventColor(shade);
-      }
-      sw.onclick = onclick_2;
+      sw.onclick = () => pickEventColor(shade);
       popup.appendChild(sw);
     }
     SHADES.forEach(each_shade);
@@ -445,15 +399,9 @@
   function parseIcs(text) {
     let unfolded, seen, out, cur;
     unfolded = str(text).replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "");
-    function map_e_2(e) {
-      return e.id;
-    }
-    seen = new Set(events().map(map_e_2));
+    seen = new Set(events().map((e) => e.id));
     out = [];
     cur = null;
-    function map_l(l) {
-      return l.trim();
-    }
     function each_line(line) {
       let m;
       if (line === "BEGIN:VEVENT") {
@@ -486,7 +434,7 @@
         }
       }
     }
-    unfolded.split(/\r?\n/).map(map_l).forEach(each_line);
+    unfolded.split(/\r?\n/).map((l) => l.trim()).forEach(each_line);
     return out;
   }
   function shiftMonth(dir) {
@@ -563,10 +511,7 @@
   }
   function editEvent(id) {
     let rec;
-    function find_e_2(e) {
-      return e.id === id;
-    }
-    rec = events().find(find_e_2);
+    rec = events().find((e) => (e.id === id));
     if (rec) {
       openEventModal(rec);
     }
@@ -595,10 +540,7 @@
     } else {
       render();
     }
-    function each_f_3(f) {
-      return f();
-    }
-    viewHooks.forEach(each_f_3);
+    viewHooks.forEach((f) => f());
   }
   function redraw() {
     if (state.view === "boards") {
@@ -608,16 +550,10 @@
     }
   }
   function updateBoard(boardId, f) {
-    function map_b_2(b) {
-      return (b.id === boardId) ? f(b) : b;
-    }
-    state.boards = boards().map(map_b_2);
+    state.boards = boards().map((b) => ((b.id === boardId) ? f(b) : b));
   }
   function updateCards(boardId, f) {
-    function update_board_fn_b(b) {
-      return Object.assign({}, b, {columns: b.columns.map(f)});
-    }
-    updateBoard(boardId, update_board_fn_b);
+    updateBoard(boardId, (b) => Object.assign({}, b, {columns: b.columns.map(f)}));
   }
   function addBoard(name) {
     let clean, b;
@@ -638,10 +574,7 @@
     if (boards().length <= 1) {
       return null;
     }
-    function keep_b(b) {
-      return b.id !== id;
-    }
-    bs = boards().filter(keep_b);
+    bs = boards().filter((b) => (b.id !== id));
     state.boards = bs;
     if (state.activeBoard === id) {
       state.activeBoard = bs[0] ? bs[0].id : null;
@@ -652,10 +585,7 @@
   }
   function switchBoard(id) {
     clickSound(550, 0.06);
-    function any_b_2(b) {
-      return b.id === id;
-    }
-    if (boards().some(any_b_2)) {
+    if (boards().some((b) => (b.id === id))) {
       state.activeBoard = id;
     }
     renderBoards();
@@ -663,44 +593,26 @@
   function addColumn(boardId, name) {
     let clean, col;
     clean = str(name).trim();
-    function any_b_3(b) {
-      return b.id === boardId;
-    }
-    if ((!clean) || (!boards().some(any_b_3))) {
+    if ((!clean) || (!boards().some((b) => (b.id === boardId)))) {
       return null;
     }
     clickSound(650, 0.08);
     col = {id: makeId(), name: clean.substring(0, 40), cards: []};
-    function update_board_fn_b_2(b) {
-      return Object.assign({}, b, {columns: b.columns.concat([col])});
-    }
-    updateBoard(boardId, update_board_fn_b_2);
+    updateBoard(boardId, (b) => Object.assign({}, b, {columns: b.columns.concat([col])}));
     persist();
     renderBoards();
     return col;
   }
   function deleteColumn(boardId, colId) {
     let b;
-    function find_x(x) {
-      return x.id === boardId;
-    }
-    b = boards().find(find_x);
-    function any_c(c) {
-      return c.id === colId;
-    }
-    if (((!b) || (b.columns.length <= 1)) || (!b.columns.some(any_c))) {
+    b = boards().find((x) => (x.id === boardId));
+    if (((!b) || (b.columns.length <= 1)) || (!b.columns.some((c) => (c.id === colId)))) {
       return null;
     }
     function update_board_fn_bd(bd) {
       let gone, cols;
-      function find_c(c) {
-        return c.id === colId;
-      }
-      gone = bd.columns.find(find_c);
-      function keep_c(c) {
-        return c.id !== colId;
-      }
-      cols = bd.columns.filter(keep_c);
+      gone = bd.columns.find((c) => (c.id === colId));
+      cols = bd.columns.filter((c) => (c.id !== colId));
       cols[0] = Object.assign({}, cols[0], {cards: cols[0].cards.concat(gone.cards)});
       return Object.assign({}, bd, {columns: cols});
     }
@@ -713,21 +625,12 @@
     let title, due, b, card;
     title = str(fields.title).trim();
     due = fields.due || "";
-    function find_x_2(x) {
-      return x.id === boardId;
-    }
-    b = boards().find(find_x_2);
-    function any_c_2(c) {
-      return c.id === colId;
-    }
-    if ((((!b) || (!b.columns.some(any_c_2))) || (!title)) || (!(((due === "") || parseDate(due))))) {
+    b = boards().find((x) => (x.id === boardId));
+    if ((((!b) || (!b.columns.some((c) => (c.id === colId)))) || (!title)) || (!(((due === "") || parseDate(due))))) {
       return null;
     }
     card = {id: makeId(), title: title.substring(0, 120), due: due, desc: str(fields.desc).substring(0, 2000), color: (isShade(fields.color) ? fields.color : "")};
-    function update_cards_fn_c(c) {
-      return (c.id === colId) ? Object.assign({}, c, {cards: c.cards.concat([card])}) : c;
-    }
-    updateCards(boardId, update_cards_fn_c);
+    updateCards(boardId, (c) => ((c.id === colId) ? Object.assign({}, c, {cards: c.cards.concat([card])}) : c));
     persist();
     redraw();
     return card;
@@ -746,7 +649,7 @@
       return null;
     }
     function update_cards_fn_col(col) {
-      function map_k(k) {
+      function map_k_2(k) {
         let n;
         if (k.id !== cardId) {
           return k;
@@ -766,7 +669,7 @@
         }
         return n;
       }
-      return Object.assign({}, col, {cards: col.cards.map(map_k)});
+      return Object.assign({}, col, {cards: col.cards.map(map_k_2)});
     }
     updateCards(boardId, update_cards_fn_col);
     persist();
@@ -777,13 +680,7 @@
     if (!findCard(boardId, cardId)) {
       return null;
     }
-    function update_cards_fn_col_2(col) {
-      function keep_k(k) {
-        return k.id !== cardId;
-      }
-      return Object.assign({}, col, {cards: col.cards.filter(keep_k)});
-    }
-    updateCards(boardId, update_cards_fn_col_2);
+    updateCards(boardId, (col) => Object.assign({}, col, {cards: col.cards.filter((k) => (k.id !== cardId))}));
     persist();
     redraw();
     return true;
@@ -791,26 +688,20 @@
   function moveCard(boardId, cardId, toColId) {
     let found;
     found = findCard(boardId, cardId);
-    function any_c_3(c) {
-      return c.id === toColId;
-    }
-    if ((!found) || (!found.board.columns.some(any_c_3))) {
+    if ((!found) || (!found.board.columns.some((c) => (c.id === toColId)))) {
       return null;
     }
     if (found.col.id !== toColId) {
-      function update_cards_fn_c_2(c) {
+      function update_cards_fn_c(c) {
         if (c.id === found.col.id) {
-          function keep_k_2(k) {
-            return k.id !== cardId;
-          }
-          return Object.assign({}, c, {cards: c.cards.filter(keep_k_2)});
+          return Object.assign({}, c, {cards: c.cards.filter((k) => (k.id !== cardId))});
         }
         if (c.id === toColId) {
           return Object.assign({}, c, {cards: c.cards.concat([found.card])});
         }
         return c;
       }
-      updateCards(boardId, update_cards_fn_c_2);
+      updateCards(boardId, update_cards_fn_c);
       persist();
       if (state.view === "boards") {
         renderBoards();
@@ -834,25 +725,16 @@
     ensureBoards();
     board = activeBoard();
     wrap = $("board-columns");
-    function map_b_3(b) {
-      return ((((("<option value=\"" + b.id) + "\"") + (((b.id === board.id) ? " selected" : ""))) + ">") + esc(b.name)) + "</option>";
-    }
-    $("board-select").innerHTML = boards().map(map_b_3).join("");
-    function reduce_n(n, c) {
-      return n + c.cards.length;
-    }
-    $("board-count").innerText = board.columns.reduce(reduce_n, 0) + " Cards";
+    $("board-select").innerHTML = boards().map((b) => (((((("<option value=\"" + b.id) + "\"") + (((b.id === board.id) ? " selected" : ""))) + ">") + esc(b.name)) + "</option>")).join("");
+    $("board-count").innerText = board.columns.reduce((n, c) => (n + c.cards.length), 0) + " Cards";
     wrap.innerHTML = "";
-    function each_col_2(col) {
+    function each_col_3(col) {
       let colDiv, head, delCol, add;
       colDiv = el("div", "board-column");
       head = el("div", "column-head", (((col.name + " (") + col.cards.length) + ")"));
       delCol = el("button", null, "✕");
       add = el("button", "kanban-add", "＋ Add card");
-      function ondragover_2(e) {
-        return e.preventDefault();
-      }
-      colDiv.ondragover = ondragover_2;
+      colDiv.ondragover = (e) => e.preventDefault();
       function ondrop_2(e) {
         let payload;
         e.preventDefault();
@@ -870,47 +752,35 @@
       }
       colDiv.ondrop = ondrop_2;
       delCol.title = "Delete column!";
-      function onclick_3() {
+      function onclick_2() {
         clickSound(400, 0.08);
         deleteColumn(board.id, col.id);
       }
-      delCol.onclick = onclick_3;
+      delCol.onclick = onclick_2;
       head.appendChild(delCol);
       colDiv.appendChild(head);
-      function each_card_2(card) {
+      function each_card_5(card) {
         let late, c, title;
         late = (!(!card.due)) && overdue(card.due);
         c = el("div", ("kanban-card" + ((late ? " overdue" : ""))));
         title = el("div", null, card.title);
         c.draggable = true;
-        function ondragstart_2(e) {
-          return e.dataTransfer.setData("text/plain", JSON.stringify({boardId: board.id, cardId: card.id}));
-        }
-        c.ondragstart = ondragstart_2;
+        c.ondragstart = (e) => e.dataTransfer.setData("text/plain", JSON.stringify({boardId: board.id, cardId: card.id}));
         title.style.fontWeight = "800";
         c.appendChild(title);
         if (card.due) {
           c.appendChild(el("div", ("kanban-due" + ((late ? " late" : ""))), ("📅 " + card.due)));
         }
-        function onclick_4() {
-          return openCardModal(board.id, col.id, card);
-        }
-        c.onclick = onclick_4;
+        c.onclick = () => openCardModal(board.id, col.id, card);
         colDiv.appendChild(c);
       }
-      col.cards.forEach(each_card_2);
-      function onclick_5() {
-        return openCardModal(board.id, col.id, null);
-      }
-      add.onclick = onclick_5;
+      col.cards.forEach(each_card_5);
+      add.onclick = () => openCardModal(board.id, col.id, null);
       colDiv.appendChild(add);
       wrap.appendChild(colDiv);
     }
-    board.columns.forEach(each_col_2);
-    function each_f_4(f) {
-      return f();
-    }
-    boardsHooks.forEach(each_f_4);
+    board.columns.forEach(each_col_3);
+    boardsHooks.forEach((f) => f());
   }
   function askAddBoard() {
     let n;
@@ -1026,9 +896,6 @@
     clickSound(750, 0.12);
     download(new Blob([JSON.stringify(kh(), null, 2)], {type: "application/json"}), "hexa-calendar.kh");
   }
-  function make_2() {
-    return JSON.stringify(kh(), null, 2);
-  }
   function load_2(text) {
     if (!applyKh(JSON.parse(text))) {
       throw Error("Invalid .kh file");
@@ -1039,7 +906,7 @@
       renderBoards();
     }
   }
-  window.radiiFileFormat = {ext: ".kh", mime: "application/json", make: make_2, load: load_2};
+  window.radiiFileFormat = {ext: ".kh", mime: "application/json", make: () => JSON.stringify(kh(), null, 2), load: load_2};
   function readFile(evt, onText) {
     let file, reader;
     clickSound(850, 0.15);
@@ -1048,10 +915,7 @@
       return;
     }
     reader = new FileReader();
-    function onload_2(e) {
-      return onText(e.target.result);
-    }
-    reader.onload = onload_2;
+    reader.onload = (e) => onText(e.target.result);
     reader.readAsText(file);
   }
   function importKH(evt) {

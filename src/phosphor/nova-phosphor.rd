@@ -1,4 +1,4 @@
-# radix: js strict
+# radix: strict
 # ========================================================
 # PHOSPHOR NOVA
 # A second layout for Phosphor, drawn from scratch (its own DOM and CSS, no shared components):
@@ -6,7 +6,7 @@
 # It drives the chat with the app's own buttons and functions, so every command still works.
 # Stored under localStorage phosphor_layout ('nova'); icons come from nova-icons.js (Vadivam, then Gravity UI, then Lucide).
 # ========================================================
-def fn_nylo():
+def fn_nlmw():
     use strict
     KEY = "phosphor_layout"
     ICONS = window.NovaIcons or {}
@@ -671,4 +671,4 @@ def fn_nylo():
         document.addEventListener("DOMContentLoaded", boot)
     else:
         boot()
-fn_nylo()
+fn_nlmw()

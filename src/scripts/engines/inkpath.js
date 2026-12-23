@@ -34,14 +34,8 @@ export function pathBbox(nodes) {
   if (nodes.length === 0) {
     return {x: 0.0, y: 0.0, w: 10.0, h: 10.0};
   }
-  function flat_map_nd(nd) {
-    return [nd.x, nd.cx1, nd.cx2];
-  }
-  xs = nodes.flatMap(flat_map_nd);
-  function flat_map_nd_2(nd) {
-    return [nd.y, nd.cy1, nd.cy2];
-  }
-  ys = nodes.flatMap(flat_map_nd_2);
+  xs = nodes.flatMap((nd) => [nd.x, nd.cx1, nd.cx2]);
+  ys = nodes.flatMap((nd) => [nd.y, nd.cy1, nd.cy2]);
   x0 = Math.min(...xs);
   x1 = Math.max(...xs);
   y0 = Math.min(...ys);

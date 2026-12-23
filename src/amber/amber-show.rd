@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Amber Slide Show engine! Real PowerPoint-style transitions (Fade, Push,
 # Wipe, Split, Reveal, Cover, Zoom, Flip, Cube, Gallery, Vortex, Morph)
@@ -117,7 +117,7 @@ def renderSlide(slide):
         div.appendChild(span)
         root.appendChild(div)
         map[el.id] = div
-    [*slide.elements].sort(compare_a).forEach(each_el)
+    list(slide.elements).sort(compare_a).forEach(each_el)
     # Keydown Next: live values, custom tags and ::blocks in the show too
     try:
         if window.AmberKeydown and window.AmberKeydown.next:

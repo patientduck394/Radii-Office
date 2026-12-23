@@ -11,31 +11,16 @@
   }
   SKIN = ["#22d3ee", "#fb923c", "#67e8f9", "#fdba74", "#7dd3fc", "#fcd34d"];
   function hexRgb(h) {
-    function map_i(i) {
-      return parseInt(h.slice(i, (i + 2)), 16);
-    }
-    return [1, 3, 5].map(map_i);
+    return [1, 3, 5].map((i) => parseInt(h.slice(i, (i + 2)), 16));
   }
   function mixColor(ids) {
     let cs, n;
-    function map_i_2(i) {
-      return hexRgb(ING[i][1]);
-    }
-    cs = ids.map(map_i_2);
+    cs = ids.map((i) => hexRgb(ING[i][1]));
     n = cs.length;
-    function map_k(k) {
-      function reduce_a(a, c) {
-        return a + c[k];
-      }
-      return Math.round((cs.reduce(reduce_a, 0) / n));
-    }
-    return ("rgb(" + [0, 1, 2].map(map_k).join(",")) + ")";
+    return ("rgb(" + [0, 1, 2].map((k) => Math.round((cs.reduce((a, c) => (a + c[k]), 0) / n))).join(",")) + ")";
   }
   function same(a, b) {
-    function all_x(x) {
-      return b.includes(x);
-    }
-    return (a.length === b.length) && a.every(all_x);
+    return (a.length === b.length) && a.every((x) => b.includes(x));
   }
   function newOrder(S) {
     let n, pool, set, i;
@@ -46,10 +31,7 @@
       i = pool.splice(Math.floor((Math.random() * pool.length)), 1)[0];
       set.push(i);
     }
-    function compare_a(a, b) {
-      return a - b;
-    }
-    return set.sort(compare_a);
+    return set.sort((a, b) => (a - b));
   }
   function spawn(g, slot) {
     let S, mx;
@@ -77,10 +59,7 @@
       g.tone(160, 0.12, "square", 0.04);
       return;
     }
-    function compare_a_2(a, b) {
-      return a - b;
-    }
-    S.cup = {set: S.blend.slice().sort(compare_a_2), color: mixColor(S.blend)};
+    S.cup = {set: S.blend.slice().sort((a, b) => (a - b)), color: mixColor(S.blend)};
     S.blend = [];
     S.blendT = 0.7;
     g.tone(300, 0.5, "sawtooth", 0.04);
@@ -175,10 +154,10 @@
     c.fillText(ING[i][2], x, (y + (r * 0.22)));
   }
   function shake_2(onClose) {
-    function start_2(g) {
+    function start_3(g) {
       g.S = {custs: [null, null, null], respawn: [0.4, 1.8, 3.6], blend: [], cup: null, blendT: 0, hearts: 3, served: 0, level: 1};
     }
-    function key_2(g, k, down) {
+    function key_3(g, k, down) {
       let S, n;
       if (!down) {
         return;
@@ -194,7 +173,7 @@
         S.cup = null;
       }
     }
-    function down_2(g, p) {
+    function down_3(g, p) {
       let S;
       S = g.S;
       for (let i = 0; i < 7; i += 1) {
@@ -219,7 +198,7 @@
         }
       }
     }
-    function update_2(g, dt) {
+    function update_3(g, dt) {
       let S, slots, cu;
       S = g.S;
       S.blendT = Math.max(0, (S.blendT - dt));
@@ -250,7 +229,7 @@
         }
       }
     }
-    function draw_2(g) {
+    function draw_3(g) {
       let c, S, W, H, t, wg, cu, hover, bw, pw, pr, cg, bx, by2, bg, hov;
       c = g.c;
       S = g.S;
@@ -366,10 +345,7 @@
         c.stroke();
         c.fillStyle = "#fff";
         c.fillRect((x - 8), (by + 58), 16, 5);
-        function each_id(id, k) {
-          return glyph(c, id, ((x - (((n - 1)) * 20)) + (k * 40)), (by + 31), 15);
-        }
-        cu.set.forEach(each_id);
+        cu.set.forEach((id, k) => glyph(c, id, ((x - (((n - 1)) * 20)) + (k * 40)), (by + 31), 15));
         pw = 110;
         pr = Math.max(0, (cu.pat / cu.max));
         c.fillStyle = "rgba(15,23,42,.18)";
@@ -513,7 +489,7 @@
         c.fill();
       }
     }
-    return window.GameKit.run({title: ["Poolshake", "Bar"], sub: "Blend the right Poolshake and serve it to the customer who ordered it!", bestKey: "vida_shake_best", unit: " coins", onClose: onClose, help: ["Click the ingredients (or press 1 to 7), then Blend (Space or Enter)", "Click the customer to serve  ·  Backspace empties the blender  ·  Be quick, patience runs out!"], start: start_2, key: key_2, down: down_2, update: update_2, draw: draw_2});
+    return window.GameKit.run({title: ["Poolshake", "Bar"], sub: "Blend the right Poolshake and serve it to the customer who ordered it!", bestKey: "vida_shake_best", unit: " coins", onClose: onClose, help: ["Click the ingredients (or press 1 to 7), then Blend (Space or Enter)", "Click the customer to serve  ·  Backspace empties the blender  ·  Be quick, patience runs out!"], start: start_3, key: key_3, down: down_3, update: update_3, draw: draw_3});
   }
   window.GameKit.shake = shake_2;
 })();

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Prodly: describe what you want to do, get software that fits, with the reasons. Uncopyright (public domain).
 def fn_id(id):
     return document.getElementById(id)

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Pro: the Figma-style tools. Auto layout, same size, components with instances, color styles, an Inspect panel with copy-able CSS, and Send to Flowbin.
 # It sits on top of window.Palette (the data is plain: doc.pages[doc.cur].els). Uncopyright.
 P = window.Palette

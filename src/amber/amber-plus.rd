@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Amber Plus! What PowerPoint, Keynote and LibreOffice Impress have that Amber didn't:
 # Charts           column, bar, line, area, pie and donut charts from a little table of numbers (double-click to edit)

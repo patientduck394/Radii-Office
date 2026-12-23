@@ -96,22 +96,13 @@ export function mountCallUI(calls, h) {
     let code, c, here, inThis, grid, want, meTile, meHasVideo;
     code = h.activeCode();
     c = calls.state();
-    function keep_p(p) {
-      return p.id !== h.me().clientId;
-    }
-    here = code ? calls.inCallHere(code).filter(keep_p) : [];
+    here = code ? calls.inCallHere(code).filter((p) => (p.id !== h.me().clientId)) : [];
     inThis = (!(!c)) && (c.code === code);
     btns.hidden = !code;
-    function each_b(b) {
-      return b.classList.toggle("on", (inThis && (((b.getAttribute("data-call") === "video") ? (!(!c.video)) : true))));
-    }
-    btns.querySelectorAll("[data-call]").forEach(each_b);
+    btns.querySelectorAll("[data-call]").forEach((b) => b.classList.toggle("on", (inThis && (((b.getAttribute("data-call") === "video") ? (!(!c.video)) : true)))));
     if ((!inThis) && here.length) {
       banner.hidden = false;
-      function map_p(p) {
-        return p.name;
-      }
-      banner.innerHTML = (((("<span class=\"pulse\"></span><b>" + here.length) + (((here.length === 1) ? " person is" : " people are"))) + " in a call</b> <span class=\"who\">") + h.esc(here.map(map_p).join(", "))) + "</span><button type=\"button\" data-join=\"voice\">Join voice</button><button type=\"button\" data-join=\"video\">Join video</button>";
+      banner.innerHTML = (((("<span class=\"pulse\"></span><b>" + here.length) + (((here.length === 1) ? " person is" : " people are"))) + " in a call</b> <span class=\"who\">") + h.esc(here.map((p) => p.name).join(", "))) + "</span><button type=\"button\" data-join=\"voice\">Join voice</button><button type=\"button\" data-join=\"video\">Join video</button>";
     } else {
       banner.hidden = true;
     }
@@ -129,10 +120,7 @@ export function mountCallUI(calls, h) {
     }
     want = new Set(["me"]);
     meTile = tile("me", (h.me().name + " (you)"), (c.screen || c.stream), true);
-    function any_t(t) {
-      return t.enabled;
-    }
-    meHasVideo = !(!((c.screen || ((c.video && (!c.camOff)) && c.stream.getVideoTracks().some(any_t)))));
+    meHasVideo = !(!((c.screen || ((c.video && (!c.camOff)) && c.stream.getVideoTracks().some((t) => t.enabled)))));
     meTile.el.classList.toggle("has-video", meHasVideo);
     meTile.el.classList.toggle("talking", ((!(!c.me.talking)) && (!c.muted)));
     meTile.el.classList.toggle("muted", (!(!c.muted)));
@@ -145,10 +133,7 @@ export function mountCallUI(calls, h) {
       want.add(p.id);
       t = tile(p.id, p.name, p.stream, false);
       vt = p.stream.getVideoTracks();
-      function any_x(x) {
-        return (x.readyState === "live") && (!x.muted);
-      }
-      t.el.classList.toggle("has-video", ((vt.length > 0) && vt.some(any_x)));
+      t.el.classList.toggle("has-video", ((vt.length > 0) && vt.some((x) => ((x.readyState === "live") && (!x.muted)))));
       t.el.classList.toggle("talking", (!(!p.talking)));
       t.el.classList.toggle("connecting", (p.state !== "connected"));
       t.el.querySelector(".call-name").textContent = p.name + (((p.state === "connected") ? "" : (" · " + (((p.state === "failed") ? "could not connect" : "connecting…")))));

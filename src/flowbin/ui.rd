@@ -1,6 +1,5 @@
-# radix: js
 # Flowbin UI helpers (Unlicense / CC0): small building blocks the screens share.
-def fn_root_gfya(root):
+def fn_root_cpi6(root):
     use strict
     FB = root.Flowbin
     UI = (FB.ui := {})
@@ -49,11 +48,7 @@ def fn_root_gfya(root):
         e = h("span", {"class": "pico" + (" " + size if size else "")}, p.icon if p.icon and not has(p.icon) else ico(name))
         return e
     UI.pageIcon = page_icon
-    def esc_2(s):
-        def replace_c(c):
-            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-        return String("" if s == None else s).replace(regex(r'[&<>"]', "g"), replace_c)
-    UI.esc = esc_2
+    UI.esc = lambda s: String("" if s == None else s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
     def ago_2(t):
         s = Math.max(1, Math.round((Date.now() - t) / 1000))
         if s < 60:
@@ -91,14 +86,10 @@ def fn_root_gfya(root):
             t.remove()
         t = h("div", {"class": "toast" + (" bad" if opts.bad else "")}, h("span", {"text": text}), h("button", {"class": "tlink", "text": opts.action[0], "onclick": onclick_2}) if opts.action else None)
         box.append(t)
-        def frame():
-            return t.classList.add("in")
-        requestAnimationFrame(frame)
+        requestAnimationFrame(lambda: t.classList.add("in"))
         def later():
             t.classList.remove("in")
-            def later_2():
-                return t.remove()
-            setTimeout(later_2, 300)
+            setTimeout(lambda: t.remove(), 300)
         setTimeout(later, opts.ms or 3200)
     UI.toast = toast_2
     def notify_2(text):
@@ -135,16 +126,14 @@ def fn_root_gfya(root):
         document.body.append(m)
         openMenu = m
         UI.place(m, anchor, o)
-        def later_3():
-            return js("document.addEventListener('pointerdown', function off(e) { if (!m.contains(e.target)) { UI.closeMenu(); document.removeEventListener('pointerdown', off, true); } else document.addEventListener('pointerdown', off, { capture: true, once: true }); }, true)")
-        setTimeout(later_3, 0)
+        js(r"""setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!m.contains(e.target)) { UI.closeMenu(); document.removeEventListener('pointerdown', off, true); } else document.addEventListener('pointerdown', off, { capture: true, once: true }); }, true), 0);""")
         return m
     UI.menu = menu_2
     def place_2(el, anchor, o):
         o = o or {}
         el.style.position = "fixed"
         el.style.visibility = "hidden"
-        def frame_2():
+        def frame():
             r = anchor.getBoundingClientRect() if anchor.getBoundingClientRect else {"left": anchor.x, "right": anchor.x, "top": anchor.y, "bottom": anchor.y, "width": 0, "height": 0}
             w = el.offsetWidth
             hh = el.offsetHeight
@@ -156,16 +145,14 @@ def fn_root_gfya(root):
             el.style.left = x + "px"
             el.style.top = y + "px"
             el.style.visibility = ""
-        requestAnimationFrame(frame_2)
+        requestAnimationFrame(frame)
     UI.place = place_2
     # ---------- modals ----------
     def modal_2(title, body, o):
         o = o or {}
         def close():
             back.classList.remove("in")
-            def later_4():
-                return back.remove()
-            setTimeout(later_4, 180)
+            setTimeout(lambda: back.remove(), 180)
             o.onclose and o.onclose()
             document.removeEventListener("keydown", esc, True)
         def esc(e):
@@ -178,38 +165,26 @@ def fn_root_gfya(root):
                 close()
         back = h("div", {"class": "backdrop", "onpointerdown": onpointerdown_2}, box)
         document.body.append(back)
-        def frame_3():
-            return back.classList.add("in")
-        requestAnimationFrame(frame_3)
+        requestAnimationFrame(lambda: back.classList.add("in"))
         document.addEventListener("keydown", esc, True)
         f = box.querySelector("input, textarea, select")
         if f and not o.nofocus:
-            def later_5():
-                return f.focus()
-            setTimeout(later_5, 40)
+            setTimeout(lambda: f.focus(), 40)
         return {"close": close, "box": box}
     UI.modal = modal_2
     def confirm_2(title, text, yes, danger):
-        def fn_res(res):
+        def fn_res_2(res):
             done = False
             def fin(v, close):
                 if not done:
                     done = True
                     res(v)
                 close and close()
-            def onclose_2():
-                return fin(False)
-            def footer_2(close):
-                def onclick_4():
-                    return fin(False, close)
-                def onclick_5():
-                    return fin(True, close)
-                return [h("button", {"class": "btn", "text": "Cancel", "onclick": onclick_4}), h("button", {"class": "btn " + ("danger" if danger else "pri"), "text": yes or "OK", "onclick": onclick_5})]
-            UI.modal(title, h("p", {"class": "mtext", "text": text}), {"nofocus": True, "onclose": onclose_2, "footer": footer_2})
-        return Promise(fn_res)
+            UI.modal(title, h("p", {"class": "mtext", "text": text}), {"nofocus": True, "onclose": lambda: fin(False), "footer": lambda close: [h("button", {"class": "btn", "text": "Cancel", "onclick": lambda: fin(False, close)}), h("button", {"class": "btn " + ("danger" if danger else "pri"), "text": yes or "OK", "onclick": lambda: fin(True, close)})]})
+        return Promise(fn_res_2)
     UI.confirm = confirm_2
     def ask_2(title, label, value, ok):
-        def fn_res_2(res):
+        def fn_res_4(res):
             done = False
             inp = h("input", {"class": "inp", "value": value or "", "placeholder": label, "aria-label": label})
             def fin(v, close):
@@ -217,29 +192,21 @@ def fn_root_gfya(root):
                     done = True
                     res(v)
                 close and close()
-            def onclose_3():
-                return fin(None)
-            def footer_3(close):
-                def onclick_6():
-                    return fin(None, close)
-                def onclick_7():
-                    return fin(inp.value, close)
-                return [h("button", {"class": "btn", "text": "Cancel", "onclick": onclick_6}), h("button", {"class": "btn pri", "text": ok or "OK", "onclick": onclick_7})]
-            m = UI.modal(title, inp, {"onclose": onclose_3, "footer": footer_3})
-            def on_keydown(e):
+            m = UI.modal(title, inp, {"onclose": lambda: fin(None), "footer": lambda close: [h("button", {"class": "btn", "text": "Cancel", "onclick": lambda: fin(None, close)}), h("button", {"class": "btn pri", "text": ok or "OK", "onclick": lambda: fin(inp.value, close)})]})
+            def on_keydown_2(e):
                 if e.key == "Enter":
                     fin(inp.value, m.close)
-            inp.addEventListener("keydown", on_keydown)
-        return Promise(fn_res_2)
+            inp.addEventListener("keydown", on_keydown_2)
+        return Promise(fn_res_4)
     UI.ask = ask_2
     # ---------- Keydown ----------
     # draws Keydown text into an element; [[Page title]] becomes a link; unknown ::flowbin-db lines must be split out by the caller
     def wikify_2(text):
-        def replace_all(all, t):
+        def replace_all_2(all, t):
             p = FB.findPage(t.trim())
             exact = p and p.title.toLowerCase() == t.trim().toLowerCase()
             return "[" + t.trim() + "](#/p/" + p.id + ")" if exact else all
-        return String(text or "").replace(regex(r"\[\[([^\]\n]+)\]\]", "g"), replace_all)
+        return String(text or "").replace(regex(r"\[\[([^\]\n]+)\]\]", "g"), replace_all_2)
     UI.wikify = wikify_2
     def kd_2(el, text):
         src = UI.wikify(text)
@@ -293,18 +260,16 @@ def fn_root_gfya(root):
             pass
     UI.kdTheme = kd_theme
     # the small set of icons a page can wear
-    def keep_n(n):
-        return has(n)
-    UI.PAGE_ICONS = ["file", "notebook", "book-open", "star", "rocket", "target", "calendar-days", "list-checks", "users", "lightbulb", "flag", "heart", "home", "folder", "database", "table", "chart-bar", "bot", "sparkles", "zap", "workflow", "code", "image", "music", "globe", "briefcase", "graduation-cap", "shopping-cart", "coffee", "sun", "moon", "lock"].filter(keep_n)
+    UI.PAGE_ICONS = ["file", "notebook", "book-open", "star", "rocket", "target", "calendar-days", "list-checks", "users", "lightbulb", "flag", "heart", "home", "folder", "database", "table", "chart-bar", "bot", "sparkles", "zap", "workflow", "code", "image", "music", "globe", "briefcase", "graduation-cap", "shopping-cart", "coffee", "sun", "moon", "lock"].filter(lambda n: has(n))
     def download_2(name, text, mime):
         b = Blob([text], {"type": mime or "text/plain"})
         a = h("a", {"href": URL.createObjectURL(b), "download": name.replace(regex(r"^.*\/", ""), "")})
         document.body.append(a)
         a.click()
-        def later_6():
+        def later_2():
             URL.revokeObjectURL(a.href)
             a.remove()
-        setTimeout(later_6, 500)
+        setTimeout(later_2, 500)
     UI.download = download_2
     # "Save to this computer": the browser's file picker when it has one, a download otherwise
     async def save_to_disk(name, text, mime):
@@ -323,4 +288,4 @@ def fn_root_gfya(root):
         UI.download(name, text, mime)
         UI.toast("Downloaded " + name.replace(regex(r"^.*\/", ""), "") + "!")
     UI.saveToDisk = save_to_disk
-fn_root_gfya(window if typeof(window) != "undefined" else globalThis)
+fn_root_cpi6(window if typeof(window) != "undefined" else globalThis)

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Humidnotes themes: five colors each (desk, paper, ink, accent, second accent). Every other color is worked out from them here.
 T = (window.HNTheme := {})
 T.list = [{"id": "obsidian", "n": "Obsidian Dark", "c": ["#262626", "#1e1e1e", "#dadada", "#8b6cef", "#a58df5"]}, {"id": "obsidianlight", "n": "Obsidian Light", "c": ["#f2f3f5", "#ffffff", "#2e3338", "#7a5ce0", "#8b6cef"]}, {"id": "cyanturtle", "n": "Cyan Turtle", "c": ["#061110", "#0b1c20", "#dceced", "#22eeea", "#22eeea"]}, {"id": "greenturtle", "n": "Green Turtle", "c": ["#0a1409", "#102310", "#e0ecde", "#1aff00", "#1aff00"]}, {"id": "redturtle", "n": "Red Turtle", "c": ["#120b0b", "#281212", "#ece0e0", "#ff2200", "#ff2200"]}, {"id": "electrify", "n": "Electrify", "c": ["#000000", "#111111", "#f3f1d4", "#ffee00", "#ffee00"]}, {"id": "light", "n": "Light", "c": ["#eef0f3", "#ffffff", "#2a2d34", "#b8480a", "#ff9b3d"]}]

@@ -23,10 +23,7 @@
   }
   SIZES = [["s", "S", 0.6], ["m", "M", 1], ["l", "L", 1.7]];
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(s).replace(/[&<>"]/g, replace_c);
+    return String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   }
   function css() {
     let s;
@@ -54,24 +51,15 @@
       return {t: s.t, c: s.c, w: s.w, d: s.d, pts: pts};
     }
     strokes = ((window.kdEmojiStrokes ? window.kdEmojiStrokes((start && start.d)) : [])).map(map_s);
-    function any_c(c) {
-      return c[0] === "blue";
-    }
     ink = INKS()[0][0];
-    col = COLORS().some(any_c) ? "blue" : COLORS()[0][0];
+    col = COLORS().some((c) => (c[0] === "blue")) ? "blue" : COLORS()[0][0];
     sz = "m";
     erase = false;
     size = (start && start.size) || "md";
     cur = null;
     back = document.createElement("div");
     back.className = "kde-back";
-    function map_pk(pk) {
-      function map_st(st) {
-        return ((("<option value=\"" + st[0]) + "\">") + esc(st[1])) + "</option>";
-      }
-      return ((("<optgroup label=\"" + esc(pk[1])) + "\">") + pk[2].map(map_st).join("")) + "</optgroup>";
-    }
-    packOpts = PACKS().map(map_pk).join("");
+    packOpts = PACKS().map((pk) => (((("<optgroup label=\"" + esc(pk[1])) + "\">") + pk[2].map((st) => (((("<option value=\"" + st[0]) + "\">") + esc(st[1])) + "</option>")).join("")) + "</optgroup>")).join("");
     back.innerHTML = (((((((("<div class=\"kde-card\"><div class=\"kde-head\"><b>Custom Emoji / Symbol</b><button type=\"button\" aria-label=\"Close\">×</button></div>" + "<div class=\"kde-surface\"></div>") + "<div class=\"kde-row kde-inks\"></div>") + ((packOpts ? (("<div class=\"kde-row\"><span>Theme Packs</span><select class=\"kde-pack\"><option value=\"\">Choose a style…</option>" + packOpts) + "</select></div>") : ""))) + "<div class=\"kde-row kde-cols\"></div><div class=\"kde-row kde-sizes\"><span>Size</span></div>") + "<div class=\"kde-row\"><button type=\"button\" class=\"kde-btn kde-erase\">Eraser</button><button type=\"button\" class=\"kde-btn kde-undo\">Undo</button><button type=\"button\" class=\"kde-btn kde-clear\">Clear</button>") + "<span style=\"margin-left:auto\">In text</span><button type=\"button\" class=\"kde-btn\" data-s=\"sm\">Small</button><button type=\"button\" class=\"kde-btn\" data-s=\"md\">Normal</button><button type=\"button\" class=\"kde-btn\" data-s=\"lg\">Large</button></div>") + "<div class=\"kde-row\" style=\"justify-content:flex-end\"><button type=\"button\" class=\"kde-btn kde-cancel\">Cancel</button><button type=\"button\" class=\"kde-btn kde-go\">") + (((start && (start.d !== undefined)) ? "Save" : "Put it in the text"))) + "</button></div></div>";
     document.body.appendChild(back);
     function q(sel) {
@@ -79,10 +67,7 @@
     }
     surf = q(".kde-surface");
     function widthOf() {
-      function find_z(z) {
-        return z[0] === sz;
-      }
-      return Math.round(((((BASE()[ink] || 6)) * SIZES.find(find_z)[2]) * 10)) / 10;
+      return Math.round(((((BASE()[ink] || 6)) * SIZES.find((z) => (z[0] === sz))[2]) * 10)) / 10;
     }
     function ser() {
       return window.kdEmojiSer ? window.kdEmojiSer(strokes.concat(((cur && (!cur.erasing)) ? [cur] : []))) : "";
@@ -153,28 +138,16 @@
       packSel.addEventListener("change", on_change);
     }
     function sync() {
-      function each_b(b) {
-        return b.classList.toggle("on", ((b.dataset.k === ink) && (!erase)));
-      }
-      inks.querySelectorAll("button").forEach(each_b);
-      function each_b_2(b) {
-        return b.classList.toggle("on", ((b.dataset.c === col) && (!erase)));
-      }
-      cols.querySelectorAll("button").forEach(each_b_2);
-      function each_b_3(b) {
-        return b.classList.toggle("on", (b.dataset.z === sz));
-      }
-      q(".kde-sizes").querySelectorAll("button").forEach(each_b_3);
+      inks.querySelectorAll("button").forEach((b) => b.classList.toggle("on", ((b.dataset.k === ink) && (!erase))));
+      cols.querySelectorAll("button").forEach((b) => b.classList.toggle("on", ((b.dataset.c === col) && (!erase))));
+      q(".kde-sizes").querySelectorAll("button").forEach((b) => b.classList.toggle("on", (b.dataset.z === sz)));
       if (packSel && (!inks.querySelector((("[data-k=\"" + ink) + "\"]")))) {
         packSel.value = ink;
       } else if (packSel) {
         packSel.value = "";
       }
       q(".kde-erase").classList.toggle("on", erase);
-      function each_b_4(b) {
-        return b.classList.toggle("on", (b.dataset.s === size));
-      }
-      back.querySelectorAll("[data-s]").forEach(each_b_4);
+      back.querySelectorAll("[data-s]").forEach((b) => b.classList.toggle("on", (b.dataset.s === size)));
     }
     function pos(e) {
       let r;
@@ -183,20 +156,14 @@
     }
     function hit(p) {
       for (let i = strokes.length - 1; i >= 0; i -= 1) {
-        function any_pt(pt) {
-          return Math.hypot((pt[0] - p[0]), (pt[1] - p[1])) < (5 + (strokes[i].w / 2));
-        }
-        if (strokes[i].pts.some(any_pt)) {
+        if (strokes[i].pts.some((pt) => (Math.hypot((pt[0] - p[0]), (pt[1] - p[1])) < (5 + (strokes[i].w / 2))))) {
           return i;
         }
       }
       return -1;
     }
     function pathOf(pts) {
-      function map_p(p) {
-        return (p[0] + " ") + p[1];
-      }
-      return AIK() ? AIK().pathOf(pts) : ("M" + pts.map(map_p).join("L"));
+      return AIK() ? AIK().pathOf(pts) : ("M" + pts.map((p) => ((p[0] + " ") + p[1])).join("L"));
     }
     function on_pointerdown(e) {
       let p, i;
@@ -268,14 +235,14 @@
       draw();
     }
     q(".kde-clear").addEventListener("click", on_click_6);
-    function each_b_5(b) {
-      function on_click_7() {
+    function each_b(b) {
+      function on_click_8() {
         size = b.dataset.s;
         sync();
       }
-      return b.addEventListener("click", on_click_7);
+      return b.addEventListener("click", on_click_8);
     }
-    back.querySelectorAll("[data-s]").forEach(each_b_5);
+    back.querySelectorAll("[data-s]").forEach(each_b);
     function close() {
       back.remove();
       document.removeEventListener("keydown", onKey, true);
@@ -289,7 +256,7 @@
     document.addEventListener("keydown", onKey, true);
     q(".kde-head button").addEventListener("click", close);
     q(".kde-cancel").addEventListener("click", close);
-    function on_click_8() {
+    function on_click_9() {
       let d;
       d = ser();
       close();
@@ -297,7 +264,7 @@
         cb(d, size);
       }
     }
-    q(".kde-go").addEventListener("click", on_click_8);
+    q(".kde-go").addEventListener("click", on_click_9);
     draw();
     sync();
   }
@@ -387,7 +354,7 @@
   }
   document.addEventListener("dblclick", on_dblclick);
   function each_item(item) {
-    function on_click_9() {
+    function on_click_11() {
       insert();
       try {
         closeSkillsMenu();
@@ -397,7 +364,7 @@
         }
       }
     }
-    return item.addEventListener("click", on_click_9);
+    return item.addEventListener("click", on_click_11);
   }
   document.querySelectorAll("#skills-menu-popup [data-skill=\"emoji\"]").forEach(each_item);
   function isEmoji(n) {
@@ -481,10 +448,7 @@
       return;
     }
     function fix() {
-      function each_el(el) {
-        return el.setAttribute("contenteditable", "false");
-      }
-      return canvas.querySelectorAll(".kd-emoji:not([contenteditable=\"false\"])").forEach(each_el);
+      return canvas.querySelectorAll(".kd-emoji:not([contenteditable=\"false\"])").forEach((el) => el.setAttribute("contenteditable", "false"));
     }
     new MutationObserver(fix).observe(canvas, {childList: true, subtree: true});
     fix();

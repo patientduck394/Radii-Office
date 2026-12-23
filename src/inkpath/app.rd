@@ -1,4 +1,3 @@
-# radix: js
 currentTool = "select"
 objects = []
 selectedIndices = []
@@ -290,9 +289,7 @@ async def pickFxFromCanvas(evt):
             pass
     colorPickMode = {"prefix": "fx", "prop": "__fx__"}
     playUISound("click")
-    def each_b(b):
-        return b.classList.remove("armed")
-    document.querySelectorAll(".popup-pick-btn").forEach(each_b)
+    document.querySelectorAll(".popup-pick-btn").forEach(lambda b: b.classList.remove("armed"))
     const popup = document.getElementById("fx-popup")
     btn = popup.querySelector(".popup-pick-btn") if popup else None
     if btn:
@@ -447,9 +444,7 @@ def playUISound(type):
 def setTool(tool):
     currentTool = tool
     playUISound("click")
-    def each_btn(btn):
-        return btn.classList.remove("active")
-    document.querySelectorAll(".tools-grid .pad-toggle-btn").forEach(each_btn)
+    document.querySelectorAll(".tools-grid .pad-toggle-btn").forEach(lambda btn: btn.classList.remove("active"))
     activeBtn = document.getElementById(f"btn-{tool}")
     if activeBtn:
         activeBtn.classList.add("active")
@@ -474,7 +469,7 @@ def getMousePos(evt):
     rawY = (evt.clientY - rect.top - panOffset.y) / zoomLevel
     return {"x": Math.max(0, Math.min(CANVAS_BOUNDS.width, rawX)), "y": Math.max(0, Math.min(CANVAS_BOUNDS.height, rawY))}
 # Right Click Animation & Context Menu Trigger
-def on_domcontentloaded_yi9x():
+def on_domcontentloaded_xusp():
     def on_contextmenu(e):
         e.preventDefault()
         playUISound("click")
@@ -491,13 +486,9 @@ def on_domcontentloaded_yi9x():
         if menu and menu.classList.contains("show"):
             menu.classList.remove("show")
             menu.classList.add("hiding")
-            def later():
-                return menu.classList.remove("hiding")
-            setTimeout(later, 120)
+            setTimeout(lambda: menu.classList.remove("hiding"), 120)
     document.addEventListener("click", on_click)
     def on_click_2(e):
-        def map_el(el):
-            return el.id
         def each_id(id):
             popup = document.getElementById(id)
             if not popup or popup.style.display == "none" or popup.style.display == "":
@@ -509,7 +500,7 @@ def on_domcontentloaded_yi9x():
             if swatch and swatch.contains(e.target):
                 return
             popup.style.display = "none"
-        Array.from(document.querySelectorAll(".color-popup")).map(map_el).forEach(each_id)
+        Array.from(document.querySelectorAll(".color-popup")).map(lambda el: el.id).forEach(each_id)
     document.addEventListener("click", on_click_2)
     aeroTooltip = document.getElementById("aero-tooltip")
     def placeAeroTooltip(x, y):
@@ -638,9 +629,7 @@ def on_domcontentloaded_yi9x():
             e.preventDefault()
             amt = 10 if e.shiftKey else 1
             pushHistory(False)
-            def each_idx_3(idx):
-                return moveObject(objects[idx], nudge[0] * amt, nudge[1] * amt)
-            selectedIndices.forEach(each_idx_3)
+            selectedIndices.forEach(lambda idx: moveObject(objects[idx], nudge[0] * amt, nudge[1] * amt))
             render()
             return
         if isTextEdit:
@@ -671,25 +660,13 @@ def on_domcontentloaded_yi9x():
         if not e.shiftKey:
             return
         k = (e.key or "").toLowerCase()
-        def i_2():
-            return doBooleanOp("intersect")
-        def x_2():
-            return doBooleanOp("exclude")
-        def c_2():
-            return doMask()
-        def m_2():
-            return doClip()
-        def g_2():
-            return releaseOp()
-        def p_2():
-            return convertToPathMenu()
-        opsMap = {"i": i_2, "x": x_2, "c": c_2, "m": m_2, "g": g_2, "p": p_2}
+        opsMap = {"i": lambda: doBooleanOp("intersect"), "x": lambda: doBooleanOp("exclude"), "c": lambda: doMask(), "m": lambda: doClip(), "g": lambda: releaseOp(), "p": lambda: convertToPathMenu()}
         if opsMap[k]:
             e.preventDefault()
             opsMap[k]()
     document.addEventListener("keydown", on_keydown)
-window.addEventListener("DOMContentLoaded", on_domcontentloaded_yi9x)
-def on_wheel_yi9x(evt):
+window.addEventListener("DOMContentLoaded", on_domcontentloaded_xusp)
+def on_wheel_xusp(evt):
     evt.preventDefault()
     if evt.ctrlKey or evt.altKey:
         # Pinch-to-zoom (trackpads report it with ctrlKey) or Alt+wheel:
@@ -720,10 +697,10 @@ def on_wheel_yi9x(evt):
     panOffset.x -= dx
     panOffset.y -= dy
     applyTransform()
-svg.addEventListener("wheel", on_wheel_yi9x, {"passive": False})
+svg.addEventListener("wheel", on_wheel_xusp, {"passive": False})
 # Phones and tablets: one finger on the canvas works like the mouse (tap, drag shapes, handles and nodes;
 # a quick double tap edits text). Two fingers are left to the browser.
-def fn_yi9x():
+def fn_xusp():
     lastTap = None
     startTarget = None
     def fire(type, t, target):
@@ -766,7 +743,7 @@ def fn_yi9x():
         startTarget.addEventListener("touchcancel", finish)
         fire("mousedown", e.touches[0], e.target)
     svg.addEventListener("touchstart", on_touchstart, {"passive": False})
-fn_yi9x()
+fn_xusp()
 def applyTransform():
     drawLayer.setAttribute("transform", f"translate({panOffset.x}, {panOffset.y}) scale({zoomLevel})")
     previewLayer.setAttribute("transform", f"translate({panOffset.x}, {panOffset.y}) scale({zoomLevel})")
@@ -910,9 +887,7 @@ def handleCanvasMouseMove(evt):
         if not gestureDirty:
             pushHistory(True)
             gestureDirty = True
-        def each_idx_4(idx):
-            return moveObject(objects[idx], dx, dy)
-        selectedIndices.forEach(each_idx_4)
+        selectedIndices.forEach(lambda idx: moveObject(objects[idx], dx, dy))
         currentDragPos = pt
         render()
         return
@@ -999,9 +974,7 @@ def rotPt(p, deg, c):
     return {"x": c.x + dx * cs - dy * sn, "y": c.y + dx * sn + dy * cs}
 # The frame the handles sit on: one shape uses its own (rotated) box; several shapes share one upright box
 def transformFrame():
-    def map_i(i):
-        return objects[i]
-    list = selectedIndices.map(map_i).filter(Boolean)
+    list = selectedIndices.map(lambda i: objects[i]).filter(Boolean)
     if list.length == 1:
         o = list[0]
         return {"box": shapeBBox(o), "rot": parseFloat(o.rotation) or 0, "pivot": getCenter(o)}
@@ -1009,9 +982,7 @@ def transformFrame():
 def frameToWorld(fr, x, y):
     return rotPt({"x": x, "y": y}, fr.rot, fr.pivot) if fr.pivot else {"x": x, "y": y}
 def drawTransformHandles():
-    def compare_a(a, b):
-        return a - b
-    key = selectedIndices.slice().sort(compare_a).join(",")
+    key = selectedIndices.slice().sort(lambda a, b: a - b).join(",")
     if key != transformKey:
         transformKey = key
         transformMode = "scale"
@@ -1065,9 +1036,7 @@ def startTransformDrag(kind, hx, hy, pt):
     fr = transformFrame()
     gestureDirty = False
     tapToggle = None
-    def map_i_2(i):
-        return JSON.parse(JSON.stringify(objects[i]))
-    snaps = selectedIndices.map(map_i_2)
+    snaps = selectedIndices.map(lambda i: JSON.parse(JSON.stringify(objects[i])))
     # rotating turns everything about the middle of what is selected (as seen on screen)
     mid = frameToWorld(fr, fr.box.x + fr.box.w / 2, fr.box.y + fr.box.h / 2)
     xfDrag = {"kind": kind, "hx": hx, "hy": hy, "fr": fr, "snaps": snaps, "mid": mid, "a0": Math.atan2(pt.y - mid.y, pt.x - mid.x)}
@@ -1132,9 +1101,7 @@ def scaleXYAbout(obj, sx, sy, ax, ay):
         if obj.mask:
             obj.mask = scaleXYAbout(obj.mask, sx, sy, ax, ay)
         if Array.isArray(obj.children):
-            def map_c(c):
-                return scaleXYAbout(c, sx, sy, ax, ay)
-            obj.children = obj.children.map(map_c)
+            obj.children = obj.children.map(lambda c: scaleXYAbout(c, sx, sy, ax, ay))
     return obj
 # Moves a shape so the point that was at 'was' (on screen) is back there, whatever its rotation centre did
 def keepPinned(obj, local_, was):
@@ -1149,9 +1116,7 @@ def updateTransformDrag(pt, evt):
         pushHistory(True)
         gestureDirty = True
     def fresh():
-        def map_o(o):
-            return JSON.parse(JSON.stringify(o))
-        return d.snaps.map(map_o)
+        return d.snaps.map(lambda o: JSON.parse(JSON.stringify(o)))
     if d.kind == "rotate":
         delta = (Math.atan2(pt.y - d.mid.y, pt.x - d.mid.x) - d.a0) * 180 / Math.PI
         if evt and evt.shiftKey:
@@ -1165,9 +1130,9 @@ def updateTransformDrag(pt, evt):
             o.rotation = Math.round((r0 + delta) % 360 * 100) / 100
             keepPinned(o, local_, was)
         list.forEach(each_o)
-        def each_idx_5(idx, k):
+        def each_idx_3(idx, k):
             objects[idx] = list[k]
-        selectedIndices.forEach(each_idx_5)
+        selectedIndices.forEach(each_idx_3)
         render()
         return
     # resize: the opposite side (or corner) stays put and the dragged one follows the pointer
@@ -1183,16 +1148,16 @@ def updateTransformDrag(pt, evt):
         sx = k
         sy = k
     anchorWas = frameToWorld(fr, ax, ay)
-    def map_o_2(o, k):
+    def map_o(o, k):
         n = scaleXYAbout(o, sx, sy, ax, ay)
         if fr.pivot:
             keepPinned(n, {"x": ax, "y": ay}, anchorWas)
         # (one rotated shape: the anchor stays on screen)
         return n
-    const list = fresh().map(map_o_2)
-    def each_idx_6(idx, k):
+    const list = fresh().map(map_o)
+    def each_idx_4(idx, k):
         objects[idx] = list[k]
-    selectedIndices.forEach(each_idx_6)
+    selectedIndices.forEach(each_idx_4)
     render()
 def renderMultiSelectBox():
     previewLayer.innerHTML = ""
@@ -1281,18 +1246,14 @@ def moveObject(obj, dx, dy):
             n.cy2 += dy
         obj.nodes.forEach(each_n_2)
     elif obj.type == "boolean" and Array.isArray(obj.children):
-        def each_c(c):
-            return moveObject(c, dx, dy)
-        obj.children.forEach(each_c)
+        obj.children.forEach(lambda c: moveObject(c, dx, dy))
     elif obj.type == "clip" or obj.type == "mask":
         if obj.clip:
             moveObject(obj.clip, dx, dy)
         if obj.mask:
             moveObject(obj.mask, dx, dy)
         if Array.isArray(obj.children):
-            def each_c_2(c):
-                return moveObject(c, dx, dy)
-            obj.children.forEach(each_c_2)
+            obj.children.forEach(lambda c: moveObject(c, dx, dy))
 def scaleObject(obj, s):
     if not obj or not isFinite(s) or s <= 0:
         return
@@ -1352,18 +1313,14 @@ def scaleObjectAbout(obj, s, cx, cy):
             n.cy2 = py(n.cy2)
         obj.nodes.forEach(each_n_3)
     elif obj.type == "boolean" and Array.isArray(obj.children):
-        def each_c_3(c):
-            return scaleObjectAbout(c, s, cx, cy)
-        obj.children.forEach(each_c_3)
+        obj.children.forEach(lambda c: scaleObjectAbout(c, s, cx, cy))
     elif obj.type == "clip" or obj.type == "mask":
         if obj.clip:
             scaleObjectAbout(obj.clip, s, cx, cy)
         if obj.mask:
             scaleObjectAbout(obj.mask, s, cx, cy)
         if Array.isArray(obj.children):
-            def each_c_4(c):
-                return scaleObjectAbout(c, s, cx, cy)
-            obj.children.forEach(each_c_4)
+            obj.children.forEach(lambda c: scaleObjectAbout(c, s, cx, cy))
 def shapeToNodes(obj):
     if not obj or obj.type == "path":
         return None
@@ -1388,9 +1345,7 @@ def shapeToNodes(obj):
         y1 = y + rx
         y2 = y + h - rx
         y3 = y + h
-        def fn_px(px, py, ax, ay, bx, by):
-            return {"x": px, "y": py, "cx1": ax, "cy1": ay, "cx2": bx, "cy2": by}
-        S = fn_px
+        S = lambda px, py, ax, ay, bx, by: {"x": px, "y": py, "cx1": ax, "cy1": ay, "cx2": bx, "cy2": by}
         return [S(x2, y0, x2, y0, x2 + d, y0), S(x3, y1, x3, y1 - d, x3, y1), S(x3, y2, x3, y2, x3, y2 + d), S(x2, y3, x2 + d, y3, x2, y3), S(x1, y3, x1, y3, x1 - d, y3), S(x0, y2, x0, y2 + d, x0, y2), S(x0, y1, x0, y1, x0, y1 - d), S(x1, y0, x1 - d, y0, x1, y0), S(x2, y0, x2, y0, x2, y0)]
     if obj.type == "circle" or obj.type == "ellipse":
         cx = obj.cx or 0
@@ -1404,16 +1359,10 @@ def shapeToNodes(obj):
         # or chorded (fill), leaving a visible sliver out of the loop.
         return [{"x": cx + rx, "y": cy, "cx1": cx + rx, "cy1": cy - ky, "cx2": cx + rx, "cy2": cy + ky}, {"x": cx, "y": cy + ry, "cx1": cx + kx, "cy1": cy + ry, "cx2": cx - kx, "cy2": cy + ry}, {"x": cx - rx, "y": cy, "cx1": cx - rx, "cy1": cy + ky, "cx2": cx - rx, "cy2": cy - ky}, {"x": cx, "y": cy - ry, "cx1": cx - kx, "cy1": cy - ry, "cx2": cx + kx, "cy2": cy - ry}, {"x": cx + rx, "y": cy, "cx1": cx + rx, "cy1": cy - ky, "cx2": cx + rx, "cy2": cy + ky}]
     if obj.type == "polygon" or obj.type == "star":
-        def map_p(p):
-            return p.split(",").map(Number)
-        pts = polyPoints(obj) if obj.type == "polygon" else buildStarPoints(obj.cx or 0, obj.cy or 0, obj.points or 5, obj.r or 0, (obj.r or 0) / 2).split(" ").map(map_p)
+        pts = polyPoints(obj) if obj.type == "polygon" else buildStarPoints(obj.cx or 0, obj.cy or 0, obj.points or 5, obj.r or 0, (obj.r or 0) / 2).split(" ").map(lambda p: p.split(",").map(Number))
         if (obj.variant or "poly") == "squircle" and pts.length > 32:
-            def keep_2(_, i):
-                return i % 2 == 0
-            pts = pts.filter(keep_2)
-        def map_3([x, y]):
-            return P(x, y)
-        return pts.map(map_3)
+            pts = pts.filter(lambda _, i: i % 2 == 0)
+        return pts.map(lambda [x, y]: P(x, y))
     if obj.type == "line":
         return [P(obj.x1 or 0, obj.y1 or 0), P(obj.x2 or 0, obj.y2 or 0)]
     return None
@@ -1428,19 +1377,17 @@ def selectedPathNodes():
 def convertSelectedToPath():
     if selectedIndices.length == 0:
         return
-    def any_idx(idx):
-        return shapeToNodes(objects[idx])
-    if not selectedIndices.some(any_idx):
+    if not selectedIndices.some(lambda idx: shapeToNodes(objects[idx])):
         return
     pushHistory(True)
     converted = False
-    def each_idx_7(idx):
+    def each_idx_5(idx):
         obj = objects[idx]
         nodes = shapeToNodes(obj)
         if nodes:
             objects[idx] = {**obj, "type": "path", "nodes": nodes}
             converted = True
-    selectedIndices.forEach(each_idx_7)
+    selectedIndices.forEach(each_idx_5)
     if converted:
         playUISound("snap")
 # Close a path loop by appending an exact copy of its first node (tangents
@@ -1517,9 +1464,7 @@ def renderPreviewShape():
             # so they preview straight — smooth preview only after handles exist!
             let previewNodes
             if bezierMode == "straight" or bezierMode == "paraxial":
-                def map_n(n, i):
-                    return {**n, "cx2": n.x, "cy2": n.y} if i == draft.length - 1 else n
-                straightDraft = draft.map(map_n)
+                straightDraft = draft.map(lambda n, i: {**n, "cx2": n.x, "cy2": n.y} if i == draft.length - 1 else n)
                 previewNodes = [*straightDraft, {"x": gx, "y": gy, "cx1": gx, "cy1": gy, "cx2": gx, "cy2": gy}]
             elif bezierMode == "spiro":
                 previewNodes = catmullRom2bezier([*draft, {"x": gx, "y": gy, "cx1": gx, "cy1": gy, "cx2": gx, "cy2": gy}])
@@ -1641,9 +1586,7 @@ def applyRadialShape(gradEl, r):
 def applyFillGradient(gradEl, obj):
     L = obj.fillLine
     if L and [L.x1, L.y1, L.x2, L.y2].every(isFinite):
-        def fn_n(n):
-            return Math.round(n * 10000) / 10000
-        r = fn_n
+        r = lambda n: Math.round(n * 10000) / 10000
         gradEl.setAttribute("x1", r(L.x1))
         gradEl.setAttribute("y1", r(L.y1))
         gradEl.setAttribute("x2", r(L.x2))
@@ -1730,9 +1673,7 @@ def leafPaintFor(obj, idp, mode):
             el.setAttribute("d", polyPathFromPoints(pts) if (obj.variant or "poly") == "squircle" else roundedPolyPath(pts, clampNum(obj.roundness or 0, 0, 1)))
         else:
             el = document.createElementNS("http://www.w3.org/2000/svg", "polygon")
-            def map_p_2(p):
-                return f"{p[0]},{p[1]}"
-            el.setAttribute("points", pts.map(map_p_2).join(" "))
+            el.setAttribute("points", pts.map(lambda p: f"{p[0]},{p[1]}").join(" "))
     elif obj.type == "star":
         el = document.createElementNS("http://www.w3.org/2000/svg", "polygon")
         el.setAttribute("points", buildStarPoints(obj.cx, obj.cy, obj.points or 5, obj.r, obj.r / 2))
@@ -1778,9 +1719,7 @@ def selectHandlerFor(topIdx):
                 selectedIndices = [topIdx]
             elif e.shiftKey:
                 if selectedIndices.includes(topIdx):
-                    def keep_i(i):
-                        return i != topIdx
-                    selectedIndices = selectedIndices.filter(keep_i)
+                    selectedIndices = selectedIndices.filter(lambda i: i != topIdx)
                 else:
                     selectedIndices.push(topIdx)
             if currentTool == "node":
@@ -1865,20 +1804,18 @@ def renderContainerInto(obj, idp, parent, topIdx):
                 built.el.onmousedown = selectHandlerFor(topIdx)
                 g.appendChild(built.el)
             paintKid = fn_c
-            def each_c_5(c, i):
+            def each_c(c, i):
                 if c and (c.type == "boolean" or c.type == "clip" or c.type == "mask"):
                     renderChildInto(c, f"{idp}uf{i}", g, topIdx)
                 else:
                     paintKid(c, f"{idp}uf{i}", "fill")
-            kids.forEach(each_c_5)
-            def each_c_6(c, i):
+            kids.forEach(each_c)
+            def each_c_2(c, i):
                 if not c or c.type == "boolean" or c.type == "clip" or c.type == "mask":
                     return
                 if (c.strokeType or "color") == "none" or not (c.strokeWidth ?? 2) > 0:
                     return
-                def keep_o(o, j):
-                    return j != i and o
-                others = kids.filter(keep_o)
+                others = kids.filter(lambda o, j: j != i and o)
                 if others.length == 0:
                     paintKid(c, f"{idp}us{i}", "stroke")
                     return
@@ -1904,7 +1841,7 @@ def renderContainerInto(obj, idp, parent, topIdx):
                     built.el.onmousedown = selectHandlerFor(topIdx)
                     ga.appendChild(built.el)
                 g.appendChild(ga)
-            kids.forEach(each_c_6)
+            kids.forEach(each_c_2)
         elif obj.op == "subtract" and kids.length >= 2:
             const bb = unionBBox(kids.map(shapeBBox))
             const region = expandedRegion(bb)
@@ -1957,9 +1894,7 @@ def renderContainerInto(obj, idp, parent, topIdx):
                 g.appendChild(ga)
             [["a", kids[0], kids[1]], ["b", kids[1], kids[0]]].forEach(each_4)
         else:
-            def each_c_7(c, i):
-                return renderChildInto(c, f"{idp}u{i}", g, topIdx)
-            kids.forEach(each_c_7)
+            kids.forEach(lambda c, i: renderChildInto(c, f"{idp}u{i}", g, topIdx))
     elif obj.type == "clip":
         const kids = obj.children if Array.isArray(obj.children) else []
         const cId = f"bclip-{idp}"
@@ -1970,9 +1905,7 @@ def renderContainerInto(obj, idp, parent, topIdx):
         defs.appendChild(clip)
         const ga = document.createElementNS(svgNS, "g")
         ga.setAttribute("clip-path", f"url(#{cId})")
-        def each_c_8(c, i):
-            return renderChildInto(c, f"{idp}c{i}", ga, topIdx)
-        kids.forEach(each_c_8)
+        kids.forEach(lambda c, i: renderChildInto(c, f"{idp}c{i}", ga, topIdx))
         g.appendChild(ga)
     elif obj.type == "mask":
         const kids = obj.children if Array.isArray(obj.children) else []
@@ -1992,9 +1925,7 @@ def renderContainerInto(obj, idp, parent, topIdx):
         defs.appendChild(mask)
         const ga = document.createElementNS(svgNS, "g")
         ga.setAttribute("mask", f"url(#{mId})")
-        def each_c_9(c, i):
-            return renderChildInto(c, f"{idp}m{i}", ga, topIdx)
-        kids.forEach(each_c_9)
+        kids.forEach(lambda c, i: renderChildInto(c, f"{idp}m{i}", ga, topIdx))
         g.appendChild(ga)
     if selectedIndices.includes(topIdx):
         g.classList.add("shape-selected")
@@ -2133,9 +2064,7 @@ def renderOne(obj, idx):
             el.setAttribute("d", polyPathFromPoints(pts) if (obj.variant or "poly") == "squircle" else roundedPolyPath(pts, clampNum(obj.roundness or 0, 0, 1)))
         else:
             el = document.createElementNS("http://www.w3.org/2000/svg", "polygon")
-            def map_p_3(p):
-                return f"{p[0]},{p[1]}"
-            el.setAttribute("points", pts.map(map_p_3).join(" "))
+            el.setAttribute("points", pts.map(lambda p: f"{p[0]},{p[1]}").join(" "))
     elif obj.type == "star":
         el = document.createElementNS("http://www.w3.org/2000/svg", "polygon")
         el.setAttribute("points", buildStarPoints(obj.cx, obj.cy, obj.points or 5, obj.r, obj.r / 2))
@@ -2188,9 +2117,7 @@ def renderOne(obj, idx):
                     selectedIndices = [idx]
                 elif e.shiftKey:
                     if selectedIndices.includes(idx):
-                        def keep_i_2(i):
-                            return i != idx
-                        selectedIndices = selectedIndices.filter(keep_i_2)
+                        selectedIndices = selectedIndices.filter(lambda i: i != idx)
                     else:
                         selectedIndices.push(idx)
                 if currentTool == "node":
@@ -2272,29 +2199,17 @@ def shapeBBox(obj):
             boxes.push(shapeBBox(obj.clip))
         if obj.mask:
             boxes.push(shapeBBox(obj.mask))
-        def each_c_10(c):
-            return boxes.push(shapeBBox(c))
-        (obj.children or []).forEach(each_c_10)
+        (obj.children or []).forEach(lambda c: boxes.push(shapeBBox(c)))
         return unionBBox(boxes)
     return {"x": 0, "y": 0, "w": 10, "h": 10}
 def unionBBox(boxes):
-    def keep_b(b):
-        return b and isFinite(b.x) and isFinite(b.y)
-    valid = boxes.filter(keep_b)
+    valid = boxes.filter(lambda b: b and isFinite(b.x) and isFinite(b.y))
     if valid.length == 0:
         return {"x": 0, "y": 0, "w": 10, "h": 10}
-    def map_b(b):
-        return b.x
-    def map_b_2(b):
-        return b.y
-    x1 = Math.min(*valid.map(map_b))
-    y1 = Math.min(*valid.map(map_b_2))
-    def map_b_3(b):
-        return b.x + (b.w or 0)
-    def map_b_4(b):
-        return b.y + (b.h or 0)
-    x2 = Math.max(*valid.map(map_b_3))
-    y2 = Math.max(*valid.map(map_b_4))
+    x1 = Math.min(*valid.map(lambda b: b.x))
+    y1 = Math.min(*valid.map(lambda b: b.y))
+    x2 = Math.max(*valid.map(lambda b: b.x + (b.w or 0)))
+    y2 = Math.max(*valid.map(lambda b: b.y + (b.h or 0)))
     return {"x": x1, "y": y1, "w": Math.max(x2 - x1, 1), "h": Math.max(y2 - y1, 1)}
 def rectPathData(x, y, w, h, rx):
     x = x or 0
@@ -2324,12 +2239,8 @@ def silhouettePathData(obj):
     if obj.type == "ellipse":
         return ellipsePathData(obj.cx or 0, obj.cy or 0, Math.max(obj.rx or 0, 0.1), Math.max(obj.ry or 0, 0.1))
     if obj.type == "polygon" or obj.type == "star":
-        def map_p_4(p):
-            return p.split(",").map(Number)
-        pts = polyPoints({**obj, "r": Math.max(obj.r or 0, 0.1)}) if obj.type == "polygon" else buildStarPoints(obj.cx or 0, obj.cy or 0, obj.points or 5, Math.max(obj.r or 0, 0.1), Math.max(obj.r or 0, 0.1) / 2).split(" ").map(map_p_4)
-        def map_p_5(p):
-            return f"{p[0]} {p[1]}"
-        return "M " + pts.map(map_p_5).join(" L ") + " Z"
+        pts = polyPoints({**obj, "r": Math.max(obj.r or 0, 0.1)}) if obj.type == "polygon" else buildStarPoints(obj.cx or 0, obj.cy or 0, obj.points or 5, Math.max(obj.r or 0, 0.1), Math.max(obj.r or 0, 0.1) / 2).split(" ").map(lambda p: p.split(",").map(Number))
+        return "M " + pts.map(lambda p: f"{p[0]} {p[1]}").join(" L ") + " Z"
     bb = shapeBBox(obj)
     return rectPathData(bb.x, bb.y, bb.w, bb.h, 0)
 def polyPoints(obj):
@@ -2364,9 +2275,7 @@ def squirclePoints(cx, cy, r, n, count):
 def polyPathFromPoints(pts):
     if not pts or pts.length == 0:
         return ""
-    def map_p_6(p):
-        return f"{p[0]} {p[1]}"
-    return "M " + pts.map(map_p_6).join(" L ") + " Z"
+    return "M " + pts.map(lambda p: f"{p[0]} {p[1]}").join(" L ") + " Z"
 def roundedPolyPath(pts, roundness):
     n = pts.length
     if n < 3:
@@ -2402,7 +2311,7 @@ def buildPathData(nodes):
     if not nodes or nodes.length == 0:
         return ""
     d = f"M {nodes[0].x} {nodes[0].y}"
-    cfor let i = 1; i < nodes.length; i += 1:
+    for i in range(1, nodes.length):
         d += f" C {nodes[i - 1].cx2} {nodes[i - 1].cy2}, {nodes[i].cx1} {nodes[i].cy1}, {nodes[i].x} {nodes[i].y}"
     return d
 # ---- Bezier pen modes ----
@@ -2495,9 +2404,7 @@ def bsplineToBezier(pts):
     if n == 0:
         return []
     if n <= 2:
-        def map_p_7(p):
-            return {"x": p.x, "y": p.y, "cx1": p.x, "cy1": p.y, "cx2": p.x, "cy2": p.y}
-        return pts.map(map_p_7)
+        return pts.map(lambda p: {"x": p.x, "y": p.y, "cx1": p.x, "cy1": p.y, "cx2": p.x, "cy2": p.y})
     ext = [pts[0], *pts, pts[n - 1]]
     spans = []
     cfor let j = 0; j < ext.length - 3; j += 1:
@@ -2543,9 +2450,7 @@ def createLine(x1, y1, x2, y2, className):
 # MIXED Property Collision Resolution
 # ---------- Font settings for text ----------
 FONT_GROUPS = [["Bundled with Radii Office", ["JetBrains Mono", "Roboto", "Space Grotesk", "Comic Neue", "Fairfax HD", "Iosevka", "Unifont", "OpenDyslexic"]], ["On most computers", ["Arial", "Helvetica", "Verdana", "Trebuchet MS", "Tahoma", "Georgia", "Times New Roman", "Palatino", "Garamond", "Courier New", "Impact", "Brush Script MT"]], ["Generic", ["sans-serif", "serif", "monospace", "cursive", "system-ui"]]]
-def reduce_a_yi9x(a, g):
-    return a.concat(g[1])
-FONT_NAMES = FONT_GROUPS.reduce(reduce_a_yi9x, [])
+FONT_NAMES = FONT_GROUPS.reduce(lambda a, g: a.concat(g[1]), [])
 MONO_FONTS = Set(["JetBrains Mono", "Fairfax HD", "Iosevka", "Unifont", "Courier New", "monospace"])
 SERIF_FONTS = Set(["Georgia", "Times New Roman", "Palatino", "Garamond", "serif"])
 WEIGHTS = [["100", "Thin"], ["200", "Extra light"], ["300", "Light"], ["normal", "Regular"], ["500", "Medium"], ["600", "Semi-bold"], ["bold", "Bold"], ["800", "Extra bold"], ["900", "Black"]]
@@ -2606,9 +2511,7 @@ def rememberTextDefault(prop, value):
     except Exception as e:
         pass
 def textTargets():
-    def keep_i_3(i):
-        return objects[i] and objects[i].type == "text"
-    return selectedIndices.filter(keep_i_3)
+    return selectedIndices.filter(lambda i: objects[i] and objects[i].type == "text")
 def setTextProp(prop, value):
     targets = textTargets()
     if not targets.length:
@@ -2640,9 +2543,7 @@ def toggleTextFlag(kind):
     if not targets.length:
         return
     key = "fontStyle" if kind == "italic" else kind
-    def all_i(i):
-        return objects[i].fontStyle == "italic" if kind == "italic" else not not objects[i][kind]
-    on = targets.every(all_i)
+    on = targets.every(lambda i: objects[i].fontStyle == "italic" if kind == "italic" else not not objects[i][kind])
     setTextProp(key, ("normal" if on else "italic") if kind == "italic" else not on)
 def buildFontControls():
     sel = document.getElementById("insp-font-family")
@@ -2713,19 +2614,11 @@ def syncFontControls():
         b = document.getElementById(id)
         if b:
             b.classList.toggle("on", not not on)
-    def all_i_2(i):
-        return objects[i].fontStyle == "italic"
-    flag("fs-italic", targets.length and targets.every(all_i_2))
-    def all_i_3(i):
-        return objects[i].underline
-    flag("fs-underline", targets.length and targets.every(all_i_3))
-    def all_i_4(i):
-        return objects[i].strike
-    flag("fs-strike", targets.length and targets.every(all_i_4))
+    flag("fs-italic", targets.length and targets.every(lambda i: objects[i].fontStyle == "italic"))
+    flag("fs-underline", targets.length and targets.every(lambda i: objects[i].underline))
+    flag("fs-strike", targets.length and targets.every(lambda i: objects[i].strike))
     al = getMixedProperty("textAlign")
-    def each_a(a):
-        return flag("fa-" + a, al == a or a == "start" and (al == undefined or al == ""))
-    ["start", "middle", "end"].forEach(each_a)
+    ["start", "middle", "end"].forEach(lambda a: flag("fa-" + a, al == a or a == "start" and (al == undefined or al == "")))
     ls = document.getElementById("insp-letter-spacing")
     lsv = getMixedProperty("letterSpacing")
     if ls and document.activeElement != ls:
@@ -2744,9 +2637,7 @@ def getMixedProperty(propName):
     if selectedIndices.length == 0:
         return ""
     firstVal = objects[selectedIndices[0]][propName]
-    def any_idx_2(idx):
-        return objects[idx][propName] != firstVal
-    isMixed = selectedIndices.some(any_idx_2)
+    isMixed = selectedIndices.some(lambda idx: objects[idx][propName] != firstVal)
     return "MIXED" if isMixed else firstVal
 # Stroke HSVA color helpers
 def clampNum(v, lo, hi):
@@ -2799,9 +2690,7 @@ def rgbToHsv(r, g, b):
         h += 360
     return {"h": h, "s": 0 if mx == 0 else d / mx, "v": mx}
 def rgbToHex(r, g, b):
-    def map_v(v):
-        return clampNum(Math.round(v), 0, 255).toString(16).padStart(2, "0")
-    return "#" + [r, g, b].map(map_v).join("")
+    return "#" + [r, g, b].map(lambda v: clampNum(Math.round(v), 0, 255).toString(16).padStart(2, "0")).join("")
 def rgbaToHex8(r, g, b, a=1):
     aa = clampNum(Math.round(clampNum(a, 0, 1) * 255), 0, 255).toString(16).padStart(2, "0")
     return rgbToHex(r, g, b) + aa
@@ -2839,9 +2728,7 @@ def parseColorToRgba(str):
     if (m := str.match(regex(r"^#([0-9a-fA-F]{8})$", ""))):
         return {"r": parseInt(m[1].slice(0, 2), 16), "g": parseInt(m[1].slice(2, 4), 16), "b": parseInt(m[1].slice(4, 6), 16), "a": parseInt(m[1].slice(6, 8), 16) / 255}
     if (m := str.match(regex(r"^rgba?\(\s*([^)]+)\)$", "i"))):
-        def map_s_5(s):
-            return s.trim()
-        parts = m[1].split(",").map(map_s_5)
+        parts = m[1].split(",").map(lambda s: s.trim())
         if parts.length >= 3:
             return {"r": parseFloat(parts[0]) or 0, "g": parseFloat(parts[1]) or 0, "b": parseFloat(parts[2]) or 0, "a": parseFloat(parts[3]) ?? 1 if parts.length >= 4 else 1}
     return {"r": 255, "g": 255, "b": 255, "a": 1}
@@ -2861,9 +2748,7 @@ def normalizeStops(stops, fallback1, fallback2):
         s.c = toHex8String(s.c, d1) or d1
     if stops.length < 2:
         return [{"o": 0, "c": d1}, {"o": 1, "c": d2}]
-    def compare_a_2(a, b):
-        return a.o - b.o
-    stops.sort(compare_a_2)
+    stops.sort(lambda a, b: a.o - b.o)
     return stops
 def getFillStops(obj):
     stops = normalizeStops(obj.fillStops, obj.fill or activePrimaryColor, obj.fill2 or activeSecondaryColor)
@@ -2908,13 +2793,9 @@ def selectedStrokeStopIdx(objIdx):
         return 0
     return clampNum(Math.round(si), 0, stops.length - 1)
 def stopsKey(stops):
-    def map_s_6(s):
-        return f"{Math.round(s.o * 1000)}:{s.c}"
-    return stops.map(map_s_6).join("|")
+    return stops.map(lambda s: f"{Math.round(s.o * 1000)}:{s.c}").join("|")
 def sampleGradientAt(stops, t):
-    def compare_a_3(a, b):
-        return a.o - b.o
-    sorted = [*stops].sort(compare_a_3)
+    sorted = list(stops).sort(lambda a, b: a.o - b.o)
     t = clampNum(t, 0, 1)
     if t <= sorted[0].o:
         return sorted[0].c
@@ -2931,7 +2812,7 @@ def sampleGradientAt(stops, t):
             return rgbaToHex8(c0.r + (c1.r - c0.r) * k, c0.g + (c1.g - c0.g) * k, c0.b + (c1.b - c0.b) * k, (c0.a ?? 1) + ((c1.a ?? 1) - (c0.a ?? 1)) * k)
     return sorted[sorted.length - 1].c
 def applyColorToProp(prop, hex8):
-    def each_idx_8(idx):
+    def each_idx_6(idx):
         o = paintTarget(objects[idx])
         if not o:
             return
@@ -2955,7 +2836,7 @@ def applyColorToProp(prop, hex8):
             window.inkpathExtras.deep(o, prop, hex8)
         else:
             o[prop] = hex8
-    selectedIndices.forEach(each_idx_8)
+    selectedIndices.forEach(each_idx_6)
     if prop == "fill":
         activePrimaryColor = hex8
     if prop == "fill2":
@@ -2965,9 +2846,7 @@ def paintStopTrack(trackEl, stops, kind, selIdx):
         return
     # NOTE: the inspector track always previews left-to-right (never rotated
     # to the gradient angle) so stops stay visually connected while editing.
-    def map_s_7(s):
-        return f"{s.c} {Math.round(s.o * 100)}%"
-    trackEl.style.background = ("linear-gradient(to right, " + String(stops.map(map_s_7).join(", ")) + ")")
+    trackEl.style.background = ("linear-gradient(to right, " + String(stops.map(lambda s: f"{s.c} {Math.round(s.o * 100)}%").join(", ")) + ")")
     trackEl.innerHTML = ""
     def each_s(s, i):
         m = document.createElement("button")
@@ -2978,16 +2857,12 @@ def paintStopTrack(trackEl, stops, kind, selIdx):
         m.setAttribute("aria-label", f"Gradient stop {i + 1}")
         # NOTE: indices are resolved live from the DOM (not closures), so
         # events arriving after a re-render can never select the wrong stop.
-        def on_pointerdown_2(e):
-            return startStopDrag(kind, liveMarkerIndex(e), e)
-        m.addEventListener("pointerdown", on_pointerdown_2)
+        m.addEventListener("pointerdown", lambda e: startStopDrag(kind, liveMarkerIndex(e), e))
         def on_click_5(e):
             e.stopPropagation()
             selectStop(kind, liveMarkerIndex(e))
         m.addEventListener("click", on_click_5)
-        def on_focus():
-            return selectStopLight(kind, liveMarkerIndex({"currentTarget": m, "target": m}))
-        m.addEventListener("focus", on_focus)
+        m.addEventListener("focus", lambda: selectStopLight(kind, liveMarkerIndex({"currentTarget": m, "target": m})))
         def on_dblclick(e):
             e.stopPropagation()
             deleteStop(kind, liveMarkerIndex(e))
@@ -3057,9 +2932,7 @@ def selectStopLight(kind, i):
         strokeStopSel[objIdx] = clampNum(i, 0, getStrokeStops(obj).length - 1)
     track = document.getElementById("fill-stop-track" if kind == "fill" else "stroke-stop-track")
     if track:
-        def each_m_2(m, mi):
-            return m.classList.toggle("selected", mi == i)
-        Array.from(track.children).forEach(each_m_2)
+        Array.from(track.children).forEach(lambda m, mi: m.classList.toggle("selected", mi == i))
     loadStopIntoSliders(kind)
 def addStopAt(kind, t):
     if selectedIndices.length == 0:
@@ -3074,23 +2947,15 @@ def addStopAt(kind, t):
         const stops = getFillStops(obj)
         const c = sampleGradientAt(stops, t)
         stops.push({"o": t, "c": c})
-        def compare_a_4(a, b):
-            return a.o - b.o
-        stops.sort(compare_a_4)
-        def find_index_s(s):
-            return s.o == t and s.c == c
-        fillStopSel[objIdx] = stops.findIndex(find_index_s)
+        stops.sort(lambda a, b: a.o - b.o)
+        fillStopSel[objIdx] = stops.findIndex(lambda s: s.o == t and s.c == c)
         mirrorFillStops(obj)
     else:
         const stops = getStrokeStops(obj)
         const c = sampleGradientAt(stops, t)
         stops.push({"o": t, "c": c})
-        def compare_a_5(a, b):
-            return a.o - b.o
-        stops.sort(compare_a_5)
-        def find_index_s_2(s):
-            return s.o == t and s.c == c
-        strokeStopSel[objIdx] = stops.findIndex(find_index_s_2)
+        stops.sort(lambda a, b: a.o - b.o)
+        strokeStopSel[objIdx] = stops.findIndex(lambda s: s.o == t and s.c == c)
         mirrorStrokeStops(obj)
     playUISound("snap")
     render()
@@ -3196,9 +3061,7 @@ def startStopDrag(kind, stopIdx, evt):
     loadStopIntoSliders(kind)
     track = document.getElementById("fill-stop-track") if kind == "fill" else document.getElementById("stroke-stop-track")
     if track:
-        def each_m_3(m, mi):
-            return m.classList.toggle("selected", mi == stopIdx)
-        Array.from(track.children).forEach(each_m_3)
+        Array.from(track.children).forEach(lambda m, mi: m.classList.toggle("selected", mi == stopIdx))
     marker = evt.currentTarget
     stopDrag = {"kind": kind, "objIdx": objIdx, "stopIdx": stopIdx}
     try:
@@ -3222,11 +3085,7 @@ def startStopDrag(kind, stopIdx, evt):
         stop.o = t
         marker.style.left = t * 100 + "%"
         marker.setAttribute("data-tooltip", f"Stop {stopDrag.stopIdx + 1} ({Math.round(t * 100)}%)")
-        def compare_a_6(a, b):
-            return a.o - b.o
-        def map_s_8(s):
-            return f"{s.c} {Math.round(s.o * 100)}%"
-        track.style.background = ("linear-gradient(to right, " + String([*stops].sort(compare_a_6).map(map_s_8).join(", ")) + ")")
+        track.style.background = ("linear-gradient(to right, " + String(list(stops).sort(lambda a, b: a.o - b.o).map(lambda s: f"{s.c} {Math.round(s.o * 100)}%").join(", ")) + ")")
         gid = f"grad-{stopDrag.objIdx}" if kind == "fill" else f"sgrad-{stopDrag.objIdx}"
         gradEl = defs.querySelector(f"#{gid}")
         if gradEl and gradEl.children[stopDrag.stopIdx]:
@@ -3242,9 +3101,7 @@ def startStopDrag(kind, stopIdx, evt):
         keep = (getFillStops(o)[stopDrag.stopIdx] if kind == "fill" else getStrokeStops(o)[stopDrag.stopIdx]) if o else None
         if o:
             stops = getFillStops(o) if kind == "fill" else getStrokeStops(o)
-            def compare_a_7(a, b):
-                return a.o - b.o
-            stops.sort(compare_a_7)
+            stops.sort(lambda a, b: a.o - b.o)
             ni = stops.indexOf(keep) if keep else stopDrag.stopIdx
             if kind == "fill":
                 fillStopSel[stopDrag.objIdx] = Math.max(0, ni)
@@ -3312,9 +3169,7 @@ def updateColorSliderGradients(prefix, h, sPct, vPct):
 # Custom property tracks: angle previews the live gradient direction,
 # opacity fades over transparency, roundness gets a true shape preview.
 def stopsCssList(stops):
-    def map_s_9(s):
-        return f"{s.c} {Math.round(clampNum(s.o, 0, 1) * 100)}%"
-    return stops.map(map_s_9).join(", ")
+    return stops.map(lambda s: f"{s.c} {Math.round(clampNum(s.o, 0, 1) * 100)}%").join(", ")
 def paintAngleSliders():
     if selectedIndices.length == 0:
         return
@@ -3457,9 +3312,7 @@ async def pickFromCanvas(prefix, prop, evt):
             pass
     colorPickMode = {"prefix": prefix, "prop": prop}
     playUISound("click")
-    def each_b_2(b):
-        return b.classList.remove("armed")
-    document.querySelectorAll(".popup-pick-btn").forEach(each_b_2)
+    document.querySelectorAll(".popup-pick-btn").forEach(lambda b: b.classList.remove("armed"))
     const popup = document.getElementById(f"{prefix}-popup")
     btn = popup.querySelector(".popup-pick-btn") if popup else None
     if btn:
@@ -3469,9 +3322,7 @@ def sampleColorFromCanvas(evt):
     mode = colorPickMode
     colorPickMode = None
     svg.style.cursor = ""
-    def each_b_3(b):
-        return b.classList.remove("armed")
-    document.querySelectorAll(".popup-pick-btn").forEach(each_b_3)
+    document.querySelectorAll(".popup-pick-btn").forEach(lambda b: b.classList.remove("armed"))
     if not mode or selectedIndices.length == 0:
         render()
         return
@@ -3486,11 +3337,11 @@ def sampleColorFromCanvas(evt):
         fxCurrent().color = hex8
         playUISound("snap")
         syncFxEditor()
-        def later_2():
+        def later():
             popup = document.getElementById("fx-popup")
             if popup:
                 popup.style.display = "flex"
-        setTimeout(later_2, 0)
+        setTimeout(later, 0)
         return
     fallback = "#a305ffff" if mode.prop == "fill" else "#38bdf8ff"
     const src = objects[srcIdx][mode.prop] or objects[srcIdx].fill or fallback
@@ -3499,11 +3350,11 @@ def sampleColorFromCanvas(evt):
     applyColorToProp(mode.prop, hex8)
     playUISound("snap")
     render()
-    def later_3():
+    def later_2():
         popup = document.getElementById(f"{mode.prefix}-popup")
         if popup:
             popup.style.display = "flex"
-    setTimeout(later_3, 0)
+    setTimeout(later_2, 0)
 def updateFillFromHSVA():
     colorStr = updateColorFromHSVA("fill", "fill")
     if colorStr is null:
@@ -3594,7 +3445,7 @@ def setFillType(type):
         return
     pushHistory(True)
     playUISound("click")
-    def each_idx_9(idx):
+    def each_idx_7(idx):
         t = paintTarget(objects[idx])
         if not t:
             return
@@ -3605,7 +3456,7 @@ def setFillType(type):
                 fillStopSel[idx] = 0
         if type == "linear" and not isFinite(t.fillAngle):
             t.fillAngle = 0
-    selectedIndices.forEach(each_idx_9)
+    selectedIndices.forEach(each_idx_7)
     render()
 def setStrokeType(type):
     if selectedIndices.length == 0:
@@ -3614,7 +3465,7 @@ def setStrokeType(type):
         return
     pushHistory(True)
     playUISound("click")
-    def each_idx_10(idx):
+    def each_idx_8(idx):
         t = paintTarget(objects[idx])
         if not t:
             return
@@ -3625,13 +3476,13 @@ def setStrokeType(type):
                 strokeStopSel[idx] = 0
         if type == "linear" and not isFinite(t.strokeAngle):
             t.strokeAngle = 0
-    selectedIndices.forEach(each_idx_10)
+    selectedIndices.forEach(each_idx_8)
     render()
 def rotateGradientAngle(kind):
     if selectedIndices.length == 0:
         return
     pushHistory(True)
-    def each_idx_11(idx):
+    def each_idx_9(idx):
         o = paintTarget(objects[idx])
         if not o:
             return
@@ -3642,7 +3493,7 @@ def rotateGradientAngle(kind):
             del o.fillLine
         else:
             o.strokeAngle = next
-    selectedIndices.forEach(each_idx_11)
+    selectedIndices.forEach(each_idx_9)
     playUISound("snap")
     render()
 def updateGradientAngle(kind):
@@ -3656,7 +3507,7 @@ def updateGradientAngle(kind):
     if label:
         label.innerText = ang
     pushHistory(False)
-    def each_idx_12(idx):
+    def each_idx_10(idx):
         o = paintTarget(objects[idx])
         if not o:
             return
@@ -3665,7 +3516,7 @@ def updateGradientAngle(kind):
             del o.fillLine
         else:
             o.strokeAngle = ang
-    selectedIndices.forEach(each_idx_12)
+    selectedIndices.forEach(each_idx_10)
     render()
 def switchStyleTab(tab):
     styleTab = "stroke" if tab == "stroke" else "fill"
@@ -3854,9 +3705,7 @@ def syncInspector():
         if valRotation and rotationVal != "MIXED" and rotationVal != undefined:
             valRotation.innerText = rotationVal
         paintOpacitySlider()
-        def all_idx_3(idx):
-            return objects[idx] and objects[idx].type == "text"
-        isTextSelection = selectedIndices.every(all_idx_3)
+        isTextSelection = selectedIndices.every(lambda idx: objects[idx] and objects[idx].type == "text")
         lblText = document.getElementById("lbl-text-section")
         grpText = document.getElementById("grp-text-content")
         grpFont = document.getElementById("grp-font-size")
@@ -3938,7 +3787,7 @@ def updateSelectedObject():
     fontIsMixedPlaceholder = fontInput and fontInput.placeholder == "MIXED" and fontInput.value == ""
     strokeWidthIsMixedPlaceholder = strokeWidthInput and strokeWidthInput.placeholder == "MIXED" and strokeWidthInput.value == ""
     cornerIsMixedPlaceholder = cornerInput and cornerInput.placeholder == "MIXED" and cornerInput.value == ""
-    def each_idx_13(idx):
+    def each_idx_11(idx):
         obj = objects[idx]
         paint = paintTarget(obj)
         if not paint:
@@ -3967,7 +3816,7 @@ def updateSelectedObject():
                 obj.text = newText
             if editingFont and not isNaN(newFontSize):
                 obj.fontSize = Math.max(8, Math.min(200, newFontSize))
-    selectedIndices.forEach(each_idx_13)
+    selectedIndices.forEach(each_idx_11)
     render()
     if activeId:
         refocus = document.getElementById(activeId)
@@ -3982,24 +3831,18 @@ def deleteSelectedObject():
     if selectedIndices.length > 0:
         pushHistory(True)
         playUISound("delete")
-        def keep_3(_, idx):
-            return not selectedIndices.includes(idx)
-        objects = objects.filter(keep_3)
+        objects = objects.filter(lambda _, idx: not selectedIndices.includes(idx))
         selectedIndices = []
         render()
 # ---- Boolean operations / clip / mask ----
 def sortedSelected():
-    def compare_a_8(a, b):
-        return a - b
-    return [*selectedIndices].sort(compare_a_8)
+    return list(selectedIndices).sort(lambda a, b: a - b)
 def replaceSelectedWith(newObj):
     idxs = sortedSelected()
     if idxs.length == 0:
         return -1
     pushHistory(True)
-    def map_i_3(i):
-        return JSON.parse(JSON.stringify(objects[i]))
-    copies = idxs.map(map_i_3)
+    copies = idxs.map(lambda i: JSON.parse(JSON.stringify(objects[i])))
     cfor let k = idxs.length - 1; k >= 0; k -= 1:
         objects.splice(idxs[k], 1)
     at = Math.min(idxs[0], objects.length)
@@ -4013,9 +3856,7 @@ def doBooleanOp(op):
         playUISound("delete")
         closeOpsPopup()
         return
-    def map_i_4(i):
-        return JSON.parse(JSON.stringify(objects[i]))
-    copies = sortedSelected().map(map_i_4)
+    copies = sortedSelected().map(lambda i: JSON.parse(JSON.stringify(objects[i])))
     acc = {"type": "boolean", "op": op, "children": [copies[0], copies[1]], "opacity": 1, "rotation": 0, "blur": 0}
     for k in range(2, copies.length):
         acc = {"type": "boolean", "op": op, "children": [acc, copies[k]], "opacity": 1, "rotation": 0, "blur": 0}
@@ -4028,9 +3869,7 @@ def doClip():
         playUISound("delete")
         closeOpsPopup()
         return
-    def map_i_5(i):
-        return JSON.parse(JSON.stringify(objects[i]))
-    copies = sortedSelected().map(map_i_5)
+    copies = sortedSelected().map(lambda i: JSON.parse(JSON.stringify(objects[i])))
     clipShape = copies[copies.length - 1]
     replaceSelectedWith({"type": "clip", "clip": clipShape, "children": copies.slice(0, -1), "opacity": 1, "rotation": 0, "blur": 0})
     playUISound("snap")
@@ -4041,9 +3880,7 @@ def doMask():
         playUISound("delete")
         closeOpsPopup()
         return
-    def map_i_6(i):
-        return JSON.parse(JSON.stringify(objects[i]))
-    copies = sortedSelected().map(map_i_6)
+    copies = sortedSelected().map(lambda i: JSON.parse(JSON.stringify(objects[i])))
     maskShape = copies[copies.length - 1]
     replaceSelectedWith({"type": "mask", "mask": maskShape, "children": copies.slice(0, -1), "opacity": 1, "rotation": 0, "blur": 0})
     playUISound("snap")
@@ -4073,12 +3910,8 @@ def releaseOp():
         return
     pushHistory(True)
     objects.splice(at, 1)
-    def each_p_2(p, k):
-        return objects.splice(at + k, 0, p)
-    parts.forEach(each_p_2)
-    def map_4(_, k):
-        return at + k
-    selectedIndices = parts.map(map_4)
+    parts.forEach(lambda p, k: objects.splice(at + k, 0, p))
+    selectedIndices = parts.map(lambda _, k: at + k)
     playUISound("snap")
     closeOpsPopup()
     render()
@@ -4088,9 +3921,7 @@ def convertToPathMenu():
         closeOpsPopup()
         closeEditPopup()
         return
-    def any_i(i):
-        return objects[i] and objects[i].type == "text"
-    hasText = selectedIndices.some(any_i)
+    hasText = selectedIndices.some(lambda i: objects[i] and objects[i].type == "text")
     before = JSON.stringify(objects)
     convertSelectedToPath()
     closeOpsPopup()
@@ -4156,9 +3987,7 @@ def moveLayerByIndex(idx, dir):
     pushHistory(True)
     item = objects.splice(idx, 1)[0]
     objects.splice(to, 0, item)
-    def map_i_7(i):
-        return to if i == idx else (i - 1 if idx < i and i <= to else (i + 1 if to <= i and i < idx else i))
-    selectedIndices = selectedIndices.map(map_i_7)
+    selectedIndices = selectedIndices.map(lambda i: to if i == idx else (i - 1 if idx < i and i <= to else (i + 1 if to <= i and i < idx else i)))
     playUISound("snap")
     render()
 def moveLayer(dir):
@@ -4171,28 +4000,16 @@ def deleteObjectByIndex(idx):
     pushHistory(True)
     playUISound("delete")
     objects.splice(idx, 1)
-    def keep_i_4(i):
-        return i != idx
-    def map_i_8(i):
-        return i - 1 if i > idx else i
-    selectedIndices = selectedIndices.filter(keep_i_4).map(map_i_8)
+    selectedIndices = selectedIndices.filter(lambda i: i != idx).map(lambda i: i - 1 if i > idx else i)
     render()
 def duplicateSelected():
     if selectedIndices.length == 0:
         return
     pushHistory(True)
-    def compare_a_9(a, b):
-        return a - b
-    idxs = [*selectedIndices].sort(compare_a_9)
-    def map_i_9(i):
-        return JSON.parse(JSON.stringify(objects[i]))
-    copies = idxs.map(map_i_9)
-    def each_c_11(c):
-        return objects.push(c)
-    copies.forEach(each_c_11)
-    def map_5(_, k):
-        return objects.length - copies.length + k
-    selectedIndices = copies.map(map_5)
+    idxs = list(selectedIndices).sort(lambda a, b: a - b)
+    copies = idxs.map(lambda i: JSON.parse(JSON.stringify(objects[i])))
+    copies.forEach(lambda c: objects.push(c))
+    selectedIndices = copies.map(lambda _, k: objects.length - copies.length + k)
     playUISound("snap")
     render()
 def layerNameFor(o, i):
@@ -4271,9 +4088,7 @@ def renderLayerList():
         def onclick_5(e):
             if e.shiftKey:
                 if selectedIndices.includes(i):
-                    def keep_x(x):
-                        return x != i
-                    selectedIndices = selectedIndices.filter(keep_x)
+                    selectedIndices = selectedIndices.filter(lambda x: x != i)
                 else:
                     selectedIndices.push(i)
             else:
@@ -4318,13 +4133,13 @@ def importKV(evt):
     reader.onload = onload_2
     reader.readAsText(file)
 # The file "Keep a file on this computer" writes and reads: a .kv drawing, the same as Export .KV
-def make_yi9x():
+def make_xusp():
     kvDoc = {"inkpath_version": "2.5", "shapes": objects}
     animSettings = window.inkpathAnim and window.inkpathAnim.settings()
     if animSettings:
         kvDoc.animation = animSettings
     return jsyaml.dump(kvDoc)
-def load_yi9x(text):
+def load_xusp(text):
     doc = jsyaml.load(text)
     if not doc or not doc.shapes:
         raise Error("That is not an Inkpath drawing")
@@ -4333,7 +4148,7 @@ def load_yi9x(text):
     if window.inkpathAnim:
         window.inkpathAnim.load(doc.animation)
     render()
-window.radiiFileFormat = {"ext": ".kv", "mime": "text/yaml", "make": make_yi9x, "load": load_yi9x}
+window.radiiFileFormat = {"ext": ".kv", "mime": "text/yaml", "make": make_xusp, "load": load_xusp}
 # The drawing as a clean, standalone SVG: the editor's own bits (click handlers, the dashed canvas border, the pan and zoom
 # transform, the selection and preview layers) are left out, and it has its namespace and a viewBox, so it opens in any
 # browser or editor (the plain outerHTML of the editor's <svg> had none of that, so the exported file was not valid SVG).
@@ -4344,9 +4159,7 @@ def cleanedExportSvg():
         if e:
             e.remove()
     ["#ui-layer", "#preview-layer"].forEach(each_sel)
-    def each_a_2(a):
-        return c.removeAttribute(a)
-    ["id", "style", "class", "onmousedown", "onmousemove", "onmouseup", "onwheel", "oncontextmenu", "ondblclick"].forEach(each_a_2)
+    ["id", "style", "class", "onmousedown", "onmousemove", "onmouseup", "onwheel", "oncontextmenu", "ondblclick"].forEach(lambda a: c.removeAttribute(a))
     c.setAttribute("xmlns", "http://www.w3.org/2000/svg")
     c.setAttribute("viewBox", "0 0 " + CANVAS_BOUNDS.width + " " + CANVAS_BOUNDS.height)
     c.setAttribute("width", CANVAS_BOUNDS.width)
@@ -4359,9 +4172,7 @@ def cleanedExportSvg():
         if first and first.getAttribute("stroke-dasharray"):
             first.remove()
     def each_e(e):
-        def each_a_3(a):
-            return e.removeAttribute(a)
-        ["data-idx", "data-blur-behind", "data-bb-keep", "class"].forEach(each_a_3)
+        ["data-idx", "data-blur-behind", "data-bb-keep", "class"].forEach(lambda a: e.removeAttribute(a))
     c.querySelectorAll("[data-idx], [data-blur-behind], [data-bb-keep], [class]").forEach(each_e)
     return XMLSerializer().serializeToString(c)
 def exportSVG():
@@ -4384,9 +4195,7 @@ def exportPNG():
         canvas.height = CANVAS_BOUNDS.height
         ctx = canvas.getContext("2d")
         ctx.drawImage(img, 0, 0)
-        def to_blob_fn_blob(blob):
-            return downloadFile(blob, "export.png")
-        canvas.toBlob(to_blob_fn_blob)
+        canvas.toBlob(lambda blob: downloadFile(blob, "export.png"))
     img.onload = onload_3
 def downloadFile(blob, filename):
     a = document.createElement("a")

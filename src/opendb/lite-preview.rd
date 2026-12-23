@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Lite previews! A lite's files, running right on its page:
 # Web page        the .html file, with the lite's .css, .js and .svg files put in where it links them
@@ -15,29 +15,11 @@ THREE = "0.170.0"
 def ext(n):
     return ((regex(r"\.([a-z0-9]+)$", "i").exec(n or "") or [])[1] or "").toLowerCase()
 def has(files, re):
-    def any_f(f):
-        return re.test(ext(f.name))
-    return files.some(any_f)
-def test_2(f):
-    return has(f, regex(r"^html?$", ""))
-def test_3(f):
-    return has(f, regex(r"^css$", ""))
-def test_4(f):
-    return has(f, regex(r"^svelte$", ""))
-def test_5(f):
-    return has(f, regex(r"^py$", ""))
-def test_6(f):
-    return has(f, regex(r"^(zr|gltf)$", ""))
-def test_7(f):
-    return has(f, regex(r"^gdshader$", ""))
-def test_8(f):
-    return has(f, regex(r"^(kd|kn|md)$", ""))
-KINDS = {"html": {"label": "Web page", "test": test_2}, "css": {"label": "CSS", "test": test_3}, "svelte": {"label": "Svelte", "test": test_4}, "python": {"label": "Python", "test": test_5}, "zonerider": {"label": "Zonerider scene", "test": test_6}, "godot": {"label": "Godot shader", "test": test_7}, "keydown": {"label": "Keydown", "test": test_8}}
+    return files.some(lambda f: re.test(ext(f.name)))
+KINDS = {"html": {"label": "Web page", "test": lambda f: has(f, regex(r"^html?$", ""))}, "css": {"label": "CSS", "test": lambda f: has(f, regex(r"^css$", ""))}, "svelte": {"label": "Svelte", "test": lambda f: has(f, regex(r"^svelte$", ""))}, "python": {"label": "Python", "test": lambda f: has(f, regex(r"^py$", ""))}, "zonerider": {"label": "Zonerider scene", "test": lambda f: has(f, regex(r"^(zr|gltf)$", ""))}, "godot": {"label": "Godot shader", "test": lambda f: has(f, regex(r"^gdshader$", ""))}, "keydown": {"label": "Keydown", "test": lambda f: has(f, regex(r"^(kd|kn|md)$", ""))}}
 ORDER = ["html", "svelte", "zonerider", "godot", "python", "css", "keydown"]
 def kinds(files):
-    def keep_k(k):
-        return KINDS[k].test(files or [])
-    return ORDER.filter(keep_k)
+    return ORDER.filter(lambda k: KINDS[k].test(files or []))
 # the lite's own choice (preview: header) when it fits its files, otherwise the best one it has
 def auto(files, chosen):
     if chosen == "none":
@@ -45,25 +27,15 @@ def auto(files, chosen):
     list = kinds(files)
     return chosen if chosen and list.includes(chosen) else list[0] or None
 def esc(s):
-    def replace_c(c):
-        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]
-    return String(s).replace(regex("[&<>\"']", "g"), replace_c)
+    return String(s).replace(regex("[&<>\"']", "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c])
 # the files travel into the frame as JSON (with < escaped, so no file can close the script tag)
 def filesJson(files):
-    def map_f(f):
-        return {"name": f.name, "code": f.code}
-    return "<script type=\"application/json\" id=\"lite-files\">" + JSON.stringify(files.map(map_f)).replace(regex(r"<", "g"), "\\u003c") + "</script>"
+    return "<script type=\"application/json\" id=\"lite-files\">" + JSON.stringify(files.map(lambda f: {"name": f.name, "code": f.code})).replace(regex(r"<", "g"), "\\u003c") + "</script>"
 BASE_CSS = "html,body{margin:0}body{font:15px/1.5 system-ui,-apple-system,\"Segoe UI\",sans-serif}"
 # ---------- Web page ----------
 def pageDoc(files):
-    def map_f_2(f):
-        return [f.name.replace(regex(r"^\.\/", ""), ""), f]
-    byName = Map(files.map(map_f_2))
-    def find_f(f):
-        return regex(r"^index\.html?$", "i").test(f.name)
-    def find_f_2(f):
-        return regex(r"\.html?$", "i").test(f.name)
-    page = files.find(find_f) or files.find(find_f_2)
+    byName = Map(files.map(lambda f: [f.name.replace(regex(r"^\.\/", ""), ""), f]))
+    page = files.find(lambda f: regex(r"^index\.html?$", "i").test(f.name)) or files.find(lambda f: regex(r"\.html?$", "i").test(f.name))
     def find(href):
         return byName.get(String(href).replace(regex(r"^\.\/", ""), "").split(regex(r"[?#]", ""))[0])
     html = page.code
@@ -86,11 +58,7 @@ def pageDoc(files):
     return html
 # ---------- CSS on a sample page ----------
 def cssDoc(files):
-    def keep_f(f):
-        return regex(r"\.css$", "i").test(f.name)
-    def map_f_3(f):
-        return "/* " + f.name.replace(regex(r"\*\/", "g"), "") + " */\n" + f.code
-    css = files.filter(keep_f).map(map_f_3).join("\n\n")
+    css = files.filter(lambda f: regex(r"\.css$", "i").test(f.name)).map(lambda f: "/* " + f.name.replace(regex(r"\*\/", "g"), "") + " */\n" + f.code).join("\n\n")
     return "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>" + BASE_CSS + "body{padding:18px}</style><style>" + css.replace(regex(r"<\/style", "gi"), "<\\/style") + "</style></head><body>" + "<h1>Heading one</h1><h2>Heading two</h2><h3>Heading three</h3>" + "<p>A paragraph with <a href=\"#\">a link</a>, <strong>bold</strong>, <em>italic</em>, <code>code</code> and <mark>marked</mark> words. The quick brown fox jumps over the lazy dog!</p>" + "<p><button>Button</button> <button class=\"gel\">.gel</button> <button class=\"gel gel-green\">.gel-green</button> <button class=\"primary\">.primary</button> <button disabled>Disabled</button></p>" + "<form onsubmit=\"return false\"><p><label>Name <input placeholder=\"Type here\"></label> <label><input type=\"checkbox\" checked> Checkbox</label> <label><input type=\"radio\" name=\"r\" checked> Radio</label></p>" + "<p><select><option>Select</option><option>Another</option></select> <input type=\"range\"> <progress value=\"60\" max=\"100\"></progress></p><p><textarea rows=\"2\" cols=\"40\">A text area</textarea></p></form>" + "<blockquote>A quote, to see how blockquote looks!</blockquote>" + "<ul><li>First item</li><li>Second item</li></ul><ol><li>One</li><li>Two</li></ol>" + "<table><thead><tr><th>Name</th><th>Score</th></tr></thead><tbody><tr><td>Ann</td><td>92</td></tr><tr><td>Bo</td><td>87</td></tr></tbody></table>" + "<div class=\"card box panel\"><h3>A .card / .box / .panel</h3><p>Some text inside it.</p></div><hr><small>Small print</small></body></html>"
 # ---------- Svelte ----------
 def svelteDoc(files):
@@ -111,19 +79,13 @@ def godotDoc(files):
 # ---------- Keydown (.kd, .kn, .md) drawn the way OpenDB draws its entries ----------
 def keydownDoc(files):
     render = window.OpenDB and window.OpenDB.renderKd
-    def keep_f_2(f):
-        return regex(r"\.(kd|kn|md)$", "i").test(f.name)
-    list = files.filter(keep_f_2)
-    def map_u(u):
-        return "<link rel=\"stylesheet\" href=\"" + location.origin + u + "\">"
-    css = ["/phosphor/keydown.css", "/writeout/annotate-hl.css", "/writeout/unique-styles.css", "/opendb/style.css"].map(map_u).join("") + "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css\">"
+    list = files.filter(lambda f: regex(r"\.(kd|kn|md)$", "i").test(f.name))
+    css = ["/phosphor/keydown.css", "/writeout/annotate-hl.css", "/writeout/unique-styles.css", "/opendb/style.css"].map(lambda u: "<link rel=\"stylesheet\" href=\"" + location.origin + u + "\">").join("") + "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css\">"
     # a file's header between --- lines is left out, like OpenDB and Writeout do
     def body(f):
         m = regex(r"^---\r?\n[\s\S]*?\r?\n---\r?\n?([\s\S]*)$", "").exec(f.code)
         return m[1] if m else f.code
-    def map_f_4(f):
-        return ("<div class=\"lp-file\">" + esc(f.name) + "</div>" if list.length > 1 else "") + "<div class=\"kd-doc\">" + (render(body(f), {"type": "article"}) if render else "<pre>" + esc(f.code) + "</pre>") + "</div>"
-    return "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" + css + "<style>html,body{background:#fff !important}body{margin:0;padding:18px 22px}.lp-file{font:700 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0369a1;margin:18px 0 6px;border-bottom:1px solid #cfe2f3}.lp-file:first-child{margin-top:0}</style></head><body>" + list.map(map_f_4).join("") + "</body></html>"
+    return "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" + css + "<style>html,body{background:#fff !important}body{margin:0;padding:18px 22px}.lp-file{font:700 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0369a1;margin:18px 0 6px;border-bottom:1px solid #cfe2f3}.lp-file:first-child{margin-top:0}</style></head><body>" + list.map(lambda f: ("<div class=\"lp-file\">" + esc(f.name) + "</div>" if list.length > 1 else "") + "<div class=\"kd-doc\">" + (render(body(f), {"type": "article"}) if render else "<pre>" + esc(f.code) + "</pre>") + "</div>").join("") + "</body></html>"
 DOCS = {"html": pageDoc, "css": cssDoc, "svelte": svelteDoc, "python": pythonDoc, "zonerider": sceneDoc, "godot": godotDoc, "keydown": keydownDoc}
 # (scripts and pop-up questions only: no same-origin, so the preview cannot reach OpenDB or anything saved there)
 SANDBOX = "allow-scripts allow-modals allow-forms allow-popups"
@@ -137,9 +99,7 @@ def mount(box, files, kind, opts):
     cur = kind if list.includes(kind) else list[0]
     def heavy(k):
         return k == "python" or k == "svelte"
-    def map_k(k):
-        return "<button type=\"button\" role=\"tab\" class=\"lp-tab\" data-k=\"" + k + "\">" + KINDS[k].label + "</button>"
-    box.innerHTML = "<div class=\"lp\"><div class=\"lp-bar\" role=\"tablist\" aria-label=\"Preview\">" + "<b class=\"lp-title\">Preview</b>" + list.map(map_k).join("") + "<span class=\"lp-sp\"></span><button type=\"button\" class=\"lp-btn\" data-act=\"reload\" title=\"Start the preview again\">Restart</button><button type=\"button\" class=\"lp-btn\" data-act=\"full\" title=\"Show the preview on the whole screen (Esc to come back)\">Full screen</button></div>" + "<div class=\"lp-stage\"></div></div>"
+    box.innerHTML = "<div class=\"lp\"><div class=\"lp-bar\" role=\"tablist\" aria-label=\"Preview\">" + "<b class=\"lp-title\">Preview</b>" + list.map(lambda k: "<button type=\"button\" role=\"tab\" class=\"lp-tab\" data-k=\"" + k + "\">" + KINDS[k].label + "</button>").join("") + "<span class=\"lp-sp\"></span><button type=\"button\" class=\"lp-btn\" data-act=\"reload\" title=\"Start the preview again\">Restart</button><button type=\"button\" class=\"lp-btn\" data-act=\"full\" title=\"Show the preview on the whole screen (Esc to come back)\">Full screen</button></div>" + "<div class=\"lp-stage\"></div></div>"
     stage = box.querySelector(".lp-stage")
     def show(k, start):
         cur = k
@@ -149,14 +109,8 @@ def mount(box, files, kind, opts):
         box.querySelectorAll(".lp-tab").forEach(each_b)
         # Python and Svelte download a lot the first time, so they wait for a click (unless asked to start)
         if heavy(k) and not start and not opts.autostart:
-            def find_f_3(f):
-                return regex(r"(^|\/)main\.py$", "i").test(f.name)
-            def find_f_4(f):
-                return regex(r"\.py$", "i").test(f.name)
-            stage.innerHTML = "<div class=\"lp-start\"><p>" + ("A Python terminal runs " + esc((files.find(find_f_3) or files.find(find_f_4)).name) + " right here (Python in your browser, about 10 MB the first time)!" if k == "python" else "The Svelte components are compiled and shown right here (Svelte " + SVELTE + " loads the first time)!") + "</p><button type=\"button\" class=\"gel small\">▶ Start the " + KINDS[k].label + " preview</button></div>"
-            def onclick_2():
-                return show(k, True)
-            stage.querySelector("button").onclick = onclick_2
+            stage.innerHTML = "<div class=\"lp-start\"><p>" + ("A Python terminal runs " + esc((files.find(lambda f: regex(r"(^|\/)main\.py$", "i").test(f.name)) or files.find(lambda f: regex(r"\.py$", "i").test(f.name))).name) + " right here (Python in your browser, about 10 MB the first time)!" if k == "python" else "The Svelte components are compiled and shown right here (Svelte " + SVELTE + " loads the first time)!") + "</p><button type=\"button\" class=\"gel small\">▶ Start the " + KINDS[k].label + " preview</button></div>"
+            stage.querySelector("button").onclick = lambda: show(k, True)
             return
         f = document.createElement("iframe")
         f.className = "lp-frame lp-" + k
@@ -180,7 +134,5 @@ def mount(box, files, kind, opts):
                 pass
     box.querySelector(".lp-bar").addEventListener("click", on_click)
     show(cur)
-    def kind_2():
-        return cur
-    return {"show": show, "kind": kind_2}
+    return {"show": show, "kind": lambda: cur}
 window.LitePreview = {"KINDS": KINDS, "kinds": kinds, "auto": auto, "mount": mount}

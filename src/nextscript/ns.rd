@@ -1,9 +1,8 @@
-# radix: js
 # NextScript: a Python-like language for making websites. Uncopyright.
 # One .ns file holds the page, its styles (NWSS), its custom Keydown styles and its logic.
 # NS.compile(source) -> { ok, errors, title, program, css }, and NS.page(result, libs) -> a whole single-file website.
 # How it works: the page: blocks are rewritten into Wython functions that build the screen, and everything is translated to JavaScript by WY.
-def fn_root_cybw(root):
+def fn_root_b9bk(root):
     use strict
     CONTAINERS = {"box": 1, "row": 1, "column": 1, "card": 1, "grid": 1, "header": 1, "footer": 1, "nav": 1, "list": 1, "group": 1}
     LEAVES = {"title": 1, "heading": 1, "text": 1, "button": 1, "link": 1, "image": 1, "input": 1, "textarea": 1, "checkbox": 1, "slider": 1, "select": 1, "keydown": 1, "divider": 1, "spacer": 1, "badge": 1, "progress": 1, "quote": 1, "code": 1, "item": 1}
@@ -312,4 +311,4 @@ def fn_root_cybw(root):
             return "<script>\n" + safeJs(s) + "\n</script>"
         return "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>" + html(res.title) + "</title>\n<!-- Made with NextScript -->\n<style>\n" + BASE + "\n" + res.css.replace(regex(r"<\/style", "gi"), "") + "</style></head>\n<body><div class=\"nw-site\"><main class=\"nw-page\" id=\"ns\"></main></div>\n" + [libs.wyruntime, libs.keydown, libs.run, "NSRUN(" + JSON.stringify(res.program) + ");"].map(map_s).join("\n") + "\n</body></html>\n"
     root.NS = {"compile": compile, "page": page, "version": 1}
-fn_root_cybw(window if typeof(window) != "undefined" else globalThis)
+fn_root_b9bk(window if typeof(window) != "undefined" else globalThis)

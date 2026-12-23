@@ -77,10 +77,7 @@
     return new Expired("Your sign-in ran out, so please sign in again!");
   }
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c];
-    }
-    return String(((s == null) ? "" : s)).replace(/[&<>"']/g, replace_c);
+    return String(((s == null) ? "" : s)).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]));
   }
   function utf8b64(s) {
     return btoa(unescape(encodeURIComponent(s)));
@@ -128,10 +125,7 @@
     h = h.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
     h = h.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
     h = h.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, "<a href=\"$1\">$1</a>");
-    function replace_m_2(m, n) {
-      return keep[(+n)];
-    }
-    return h.replace(/\u0001(\d+)\u0001/g, replace_m_2);
+    return h.replace(/\u0001(\d+)\u0001/g, (m, n) => keep[(+n)]);
   }
   function fromKeydown(kd) {
     let lines, text, html, list, quote;
@@ -206,10 +200,7 @@
     return m ? {name: m[1].replace(/^"|"$/g, "").trim(), email: m[2].trim()} : {name: "", email: s};
   }
   function addrList(s) {
-    function keep_a(a) {
-      return a.email;
-    }
-    return String((s || "")).split(/[,;]/).map(parseAddr).filter(keep_a);
+    return String((s || "")).split(/[,;]/).map(parseAddr).filter((a) => a.email);
   }
   function hdrAddr(a) {
     return (a.name ? (((("\"" + a.name.replace(/"/g, "")) + "\" <") + a.email) + ">") : a.email);
@@ -241,14 +232,8 @@
       s = document.createElement("script");
       s.src = "https://accounts.google.com/gsi/client";
       s.async = true;
-      function onload_2() {
-        return ok();
-      }
-      s.onload = onload_2;
-      function onerror_2() {
-        return bad(Error("Google sign-in could not load! Check your internet connection!"));
-      }
-      s.onerror = onerror_2;
+      s.onload = () => ok();
+      s.onerror = () => bad(Error("Google sign-in could not load! Check your internet connection!"));
       document.head.appendChild(s);
     }
     return new Promise(fn_ok);
@@ -270,10 +255,7 @@
         setSession({provider: "google", token: r.access_token, expires: (Date.now() + ((((+r.expires_in) || 3600)) * 1000))});
         ok();
       }
-      function error_callback_2(e) {
-        return bad(Error(((e && (e.type === "popup_closed")) ? "The sign-in window was closed!" : ((e && ((e.message || e.type))) || "Google sign-in failed!"))));
-      }
-      tc = google.accounts.oauth2.initTokenClient({client_id: clientId("google"), scope: GSCOPE, callback: callback_2, error_callback: error_callback_2});
+      tc = google.accounts.oauth2.initTokenClient({client_id: clientId("google"), scope: GSCOPE, callback: callback_2, error_callback: (e) => bad(Error(((e && (e.type === "popup_closed")) ? "The sign-in window was closed!" : ((e && ((e.message || e.type))) || "Google sign-in failed!"))))});
       tc.requestAccessToken({prompt: "select_account"});
     }
     await new Promise(fn_ok_2);
@@ -344,17 +326,8 @@
     let q, res, full;
     q = ("?maxResults=30&labelIds=" + GLABEL[folder]) + (((folder === "trash") ? "&includeSpamTrash=true" : ""));
     res = await gfetch(("/messages" + q));
-    function map_x(x) {
-      function on_error() {
-        return null;
-      }
-      return gfetch((("/messages/" + x.id) + "?format=full")).catch(on_error);
-    }
-    full = await Promise.all(((res.messages || [])).map(map_x));
-    function map_m(m) {
-      return gMessage(m, folder);
-    }
-    return full.filter(Boolean).map(map_m);
+    full = await Promise.all(((res.messages || [])).map((x) => gfetch((("/messages/" + x.id) + "?format=full")).catch(() => null)));
+    return full.filter(Boolean).map((m) => gMessage(m, folder));
   }
   function gModify(m, add, remove) {
     return gfetch((("/messages/" + m.id) + "/modify"), {method: "POST", body: JSON.stringify({addLabelIds: add, removeLabelIds: remove})});
@@ -368,10 +341,7 @@
     let a;
     a = new Uint8Array(n);
     crypto.getRandomValues(a);
-    function from_fn_x(x) {
-      return (("0" + x.toString(16))).slice((-2));
-    }
-    return Array.from(a, from_fn_x).join("");
+    return Array.from(a, (x) => (("0" + x.toString(16))).slice((-2))).join("");
   }
   async function challenge(v) {
     let d;
@@ -381,10 +351,7 @@
   async function msToken(params) {
     let r, j;
     r = await fetch((MAUTH + "/token"), {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded"}, body: new URLSearchParams(Object.assign({client_id: clientId("microsoft"), scope: MSCOPE}, params)).toString()});
-    function on_error_2() {
-      return {};
-    }
-    j = await r.json().catch(on_error_2);
+    j = await r.json().catch(() => ({}));
     if ((!r.ok) || (!j.access_token)) {
       throw Error((j.error_description ? j.error_description.split("\r")[0] : (("Microsoft sign-in failed (" + r.status) + ")!")));
     }
@@ -478,10 +445,7 @@
     let url, res;
     url = (folder === "starred") ? ("/me/messages?$filter=flag/flagStatus eq 'flagged'&$top=30&" + MSELECT) : ((((("/me/mailFolders/" + MFOLDER[folder]) + "/messages?$top=30&$orderby=") + (((folder === "sent") ? "sentDateTime" : "receivedDateTime"))) + " desc&") + MSELECT);
     res = await mfetch(url.replace(/ /g, "%20"));
-    function map_m_2(m) {
-      return mMessage(m, folder);
-    }
-    return ((res.value || [])).map(map_m_2);
+    return ((res.value || [])).map((m) => mMessage(m, folder));
   }
   async function yfetch(path, opt, noAuth) {
     let api, headers, j;
@@ -526,10 +490,7 @@
   async function yuzuList(folder) {
     let j;
     j = await yfetch(("/api/messages?folder=" + encodeURIComponent(folder)));
-    function map_m_3(m) {
-      return Object.assign({}, m, {remote: true, provider: "yuzu", threadId: ""});
-    }
-    return ((j.messages || [])).map(map_m_3);
+    return ((j.messages || [])).map((m) => Object.assign({}, m, {remote: true, provider: "yuzu", threadId: ""}));
   }
   function yPatch(m, body) {
     return yfetch(("/api/messages/" + m.id), {method: "PATCH", body: JSON.stringify(body)});
@@ -537,75 +498,12 @@
   function yuzuAvailable(u) {
     return yfetch(("/api/available?u=" + encodeURIComponent(u)), null, true);
   }
-  function set_read(m, v) {
-    return yPatch(m, {read: (!(!v))});
-  }
-  function set_star(m, v) {
-    return yPatch(m, {starred: (!(!v))});
-  }
-  function trash_2(m) {
-    return yPatch(m, {folder: "trash"});
-  }
-  function untrash_2(m) {
-    return yPatch(m, {folder: "restore"});
-  }
-  function remove_2(m) {
-    return yfetch(("/api/messages/" + m.id), {method: "DELETE"});
-  }
-  function send_2(o) {
-    return yfetch("/api/send", {method: "POST", body: JSON.stringify({to: o.to, subject: o.subject, text: o.text, html: o.html})});
-  }
-  function set_read_2(m, v) {
-    return v ? gModify(m, [], ["UNREAD"]) : gModify(m, ["UNREAD"], []);
-  }
-  function set_star_2(m, v) {
-    return v ? gModify(m, ["STARRED"], []) : gModify(m, [], ["STARRED"]);
-  }
-  function trash_3(m) {
-    return gfetch((("/messages/" + m.id) + "/trash"), {method: "POST"});
-  }
-  function untrash_3(m) {
-    return gfetch((("/messages/" + m.id) + "/untrash"), {method: "POST"});
-  }
-  function remove_3(m) {
-    return gfetch(("/messages/" + m.id), {method: "DELETE"});
-  }
-  function send_3(o) {
-    return gfetch("/messages/send", {method: "POST", body: JSON.stringify(Object.assign({raw: b64url(buildMime(o))}, (o.threadId ? {threadId: o.threadId} : {})))});
-  }
-  function set_read_3(m, v) {
-    return mfetch(("/me/messages/" + m.id), {method: "PATCH", body: JSON.stringify({isRead: (!(!v))})});
-  }
-  function set_star_3(m, v) {
-    return mfetch(("/me/messages/" + m.id), {method: "PATCH", body: JSON.stringify({flag: {flagStatus: (v ? "flagged" : "notFlagged")}})});
-  }
-  function trash_4(m) {
-    return mfetch((("/me/messages/" + m.id) + "/move"), {method: "POST", body: JSON.stringify({destinationId: "deleteditems"})});
-  }
-  function untrash_4(m) {
-    return mfetch((("/me/messages/" + m.id) + "/move"), {method: "POST", body: JSON.stringify({destinationId: "inbox"})});
-  }
-  function remove_4(m) {
-    return mfetch(("/me/messages/" + m.id), {method: "DELETE"});
-  }
-  function send_4(o) {
-    function map_a(a) {
-      return {emailAddress: {address: a.email, name: (a.name || undefined)}};
-    }
-    return mfetch("/me/sendMail", {method: "POST", body: JSON.stringify({message: {subject: o.subject, body: {contentType: "HTML", content: o.html}, toRecipients: o.to.map(map_a)}, saveToSentItems: true})});
-  }
-  P = {yuzu: {connect: yuzuConnect, list: yuzuList, setRead: set_read, setStar: set_star, trash: trash_2, untrash: untrash_2, remove: remove_2, send: send_2}, google: {connect: googleConnect, list: googleList, setRead: set_read_2, setStar: set_star_2, trash: trash_3, untrash: untrash_3, remove: remove_3, send: send_3}, microsoft: {connect: microsoftConnect, list: microsoftList, setRead: set_read_3, setStar: set_star_3, trash: trash_4, untrash: untrash_4, remove: remove_4, send: send_4}};
+  P = {yuzu: {connect: yuzuConnect, list: yuzuList, setRead: (m, v) => yPatch(m, {read: (!(!v))}), setStar: (m, v) => yPatch(m, {starred: (!(!v))}), trash: (m) => yPatch(m, {folder: "trash"}), untrash: (m) => yPatch(m, {folder: "restore"}), remove: (m) => yfetch(("/api/messages/" + m.id), {method: "DELETE"}), send: (o) => yfetch("/api/send", {method: "POST", body: JSON.stringify({to: o.to, subject: o.subject, text: o.text, html: o.html})})}, google: {connect: googleConnect, list: googleList, setRead: (m, v) => (v ? gModify(m, [], ["UNREAD"]) : gModify(m, ["UNREAD"], [])), setStar: (m, v) => (v ? gModify(m, ["STARRED"], []) : gModify(m, [], ["STARRED"])), trash: (m) => gfetch((("/messages/" + m.id) + "/trash"), {method: "POST"}), untrash: (m) => gfetch((("/messages/" + m.id) + "/untrash"), {method: "POST"}), remove: (m) => gfetch(("/messages/" + m.id), {method: "DELETE"}), send: (o) => gfetch("/messages/send", {method: "POST", body: JSON.stringify(Object.assign({raw: b64url(buildMime(o))}, (o.threadId ? {threadId: o.threadId} : {})))})}, microsoft: {connect: microsoftConnect, list: microsoftList, setRead: (m, v) => mfetch(("/me/messages/" + m.id), {method: "PATCH", body: JSON.stringify({isRead: (!(!v))})}), setStar: (m, v) => mfetch(("/me/messages/" + m.id), {method: "PATCH", body: JSON.stringify({flag: {flagStatus: (v ? "flagged" : "notFlagged")}})}), trash: (m) => mfetch((("/me/messages/" + m.id) + "/move"), {method: "POST", body: JSON.stringify({destinationId: "deleteditems"})}), untrash: (m) => mfetch((("/me/messages/" + m.id) + "/move"), {method: "POST", body: JSON.stringify({destinationId: "inbox"})}), remove: (m) => mfetch(("/me/messages/" + m.id), {method: "DELETE"}), send: (o) => mfetch("/me/sendMail", {method: "POST", body: JSON.stringify({message: {subject: o.subject, body: {contentType: "HTML", content: o.html}, toRecipients: o.to.map((a) => ({emailAddress: {address: a.email, name: (a.name || undefined)}}))}, saveToSentItems: true})})}};
   function need(p) {
     if (!P[p]) {
       throw Error("Unknown mail account type!");
     }
     return P[p];
-  }
-  function configured_2(p) {
-    return !(!clientId(p));
-  }
-  function origin_2() {
-    return location.origin;
   }
   async function connect_2(p, creds) {
     let a;
@@ -628,27 +526,6 @@
       }
     }
   }
-  function list_2(p, f) {
-    return need(p).list(f);
-  }
-  function set_read_4(p, m, v) {
-    return need(p).setRead(m, v);
-  }
-  function set_star_4(p, m, v) {
-    return need(p).setStar(m, v);
-  }
-  function trash_5(p, m) {
-    return need(p).trash(m);
-  }
-  function untrash_5(p, m) {
-    return need(p).untrash(m);
-  }
-  function remove_5(p, m) {
-    return need(p).remove(m);
-  }
-  function send_5(p, o) {
-    return need(p).send(o);
-  }
   async function load_html(p, m) {
     let j;
     if ((m.html || (!m.hasHtml)) || (p !== "yuzu")) {
@@ -658,5 +535,5 @@
     m.html = (j && j.html) || "";
     return m.html;
   }
-  window.YuzuMail = {clientId: clientId, setClientIds: setClientIds, configured: configured_2, hasSession: hasSession, ids: ids, redirectUri: redirectUri, origin: origin_2, connect: connect_2, yuzuAvailable: yuzuAvailable, disconnect: disconnect_2, list: list_2, setRead: set_read_4, setStar: set_star_4, trash: trash_5, untrash: untrash_5, remove: remove_5, send: send_5, loadHtml: load_html, fromKeydown: fromKeydown, parseAddr: parseAddr, addrList: addrList, Expired: Expired, htmlToText: htmlToText};
+  window.YuzuMail = {clientId: clientId, setClientIds: setClientIds, configured: (p) => (!(!clientId(p))), hasSession: hasSession, ids: ids, redirectUri: redirectUri, origin: () => location.origin, connect: connect_2, yuzuAvailable: yuzuAvailable, disconnect: disconnect_2, list: (p, f) => need(p).list(f), setRead: (p, m, v) => need(p).setRead(m, v), setStar: (p, m, v) => need(p).setStar(m, v), trash: (p, m) => need(p).trash(m), untrash: (p, m) => need(p).untrash(m), remove: (p, m) => need(p).remove(m), send: (p, o) => need(p).send(o), loadHtml: load_html, fromKeydown: fromKeydown, parseAddr: parseAddr, addrList: addrList, Expired: Expired, htmlToText: htmlToText};
 })();

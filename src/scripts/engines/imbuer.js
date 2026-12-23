@@ -262,10 +262,7 @@ function evalNode(node, data) {
       {
         vals = getRangeValues(data, node.start, node.end);
         if (node.fn === "SUM") {
-          function reduce_a(a, b) {
-            return a + b;
-          }
-          return vals.reduce(reduce_a, 0);
+          return vals.reduce((a, b) => (a + b), 0);
         }
         if (node.fn === "COUNT") {
           return vals.length;
@@ -276,10 +273,7 @@ function evalNode(node, data) {
         if (node.fn === "MAX") {
           return (vals.length === 0) ? 0 : Math.max(...vals);
         }
-        function reduce_a_2(a, b) {
-          return a + b;
-        }
-        return (vals.length === 0) ? 0 : (vals.reduce(reduce_a_2, 0) / vals.length);
+        return (vals.length === 0) ? 0 : (vals.reduce((a, b) => (a + b), 0) / vals.length);
       }
   }
 }
@@ -323,10 +317,7 @@ export function evaluateSheet(data) {
     }
     progressed = false;
     for (let k of Object.keys(pending)) {
-      function any_d(d) {
-        return pending[d] !== undefined;
-      }
-      if (formulaDeps(pending[k]).some(any_d)) {
+      if (formulaDeps(pending[k]).some((d) => (pending[d] !== undefined))) {
         continue;
       }
       view = {};
@@ -351,9 +342,6 @@ export function columnStats(values) {
   if ((!values) || (values.length === 0)) {
     return {count: 0, sum: 0, mean: 0, min: 0, max: 0};
   }
-  function reduce_a_3(a, b) {
-    return a + b;
-  }
-  sum = values.reduce(reduce_a_3, 0);
+  sum = values.reduce((a, b) => (a + b), 0);
   return {count: values.length, sum: sum, mean: (sum / values.length), min: Math.min(...values), max: Math.max(...values)};
 }

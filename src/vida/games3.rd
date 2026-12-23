@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Vida games, part 8: Duck Pop (whack the ducks, spare the urchins) and Slide Runner (race down a water slide, dodge and grab rings).
 W = 960
 H = 540
@@ -52,27 +52,25 @@ def whack(g, i):
         g.tone(900 if h.kind == "gold" else 620 + Math.min(8, S.combo) * 30, 0.1, "triangle", 0.06)
         g.burst(h.x, h.y - 20, 18 if h.kind == "gold" else 8, ["#f97316", "#fff"] if h.kind == "gold" else ["#22d3ee", "#fff"], 240)
 def duck_2(onClose):
-    def start_2(g):
-        def map_h(h):
-            return Object.assign({}, h, {"up": 0, "kind": "", "life": 0, "wait": rnd(0.2, 1.5), "hit": 0})
-        g.S = {"time": 45, "combo": 0, "el": 0, "holes": HOLES.map(map_h)}
-    def key_2(g, k, down):
+    def start_3(g):
+        g.S = {"time": 45, "combo": 0, "el": 0, "holes": HOLES.map(lambda h: Object.assign({}, h, {"up": 0, "kind": "", "life": 0, "wait": rnd(0.2, 1.5), "hit": 0}))}
+    def key_3(g, k, down):
         i = KEYS9.indexOf(k)
         if down and i >= 0:
             whack(g, i)
-    def down_2(g, p):
+    def down_3(g, p):
         S = g.S
         best = -1
         bd = 70
-        def each_h(h, i):
+        def each_h_4(h, i):
             d = Math.hypot(p.x - h.x, p.y - (h.y - 26 * h.up))
             if d < bd:
                 bd = d
                 best = i
-        S.holes.forEach(each_h)
+        S.holes.forEach(each_h_4)
         if best >= 0:
             whack(g, best)
-    def update_2(g, dt):
+    def update_3(g, dt):
         S = g.S
         S.time -= dt
         S.el += dt
@@ -80,14 +78,12 @@ def duck_2(onClose):
             g.over("Time is up! " + g.score + " points")
             return
         speed = 1 + S.el / 40
-        def each_h_2(h):
+        def each_h_5(h):
             h.hit = Math.max(0, h.hit - dt)
             if not h.kind:
                 h.wait -= dt
                 h.up = Math.max(0, h.up - dt * 6)
-                def keep_q(q):
-                    return q.kind
-                if h.wait <= 0 and S.holes.filter(keep_q).length < 2 + Math.floor(S.el / 15):
+                if h.wait <= 0 and S.holes.filter(lambda q: q.kind).length < 2 + Math.floor(S.el / 15):
                     const r = Math.random()
                     h.kind = "urchin" if r < 0.14 else ("gold" if r < 0.28 else "duck")
                     h.life = Math.max(0.6, rnd(1.1, 1.8) / speed)
@@ -109,15 +105,13 @@ def duck_2(onClose):
                 h.up = 0
                 h.popped = False
                 h.wait = rnd(0.25, 1.1) / speed
-        S.holes.forEach(each_h_2)
-    def draw_2(g):
+        S.holes.forEach(each_h_5)
+    def draw_3(g):
         c = g.c
         S = g.S
         t = g.t
         if not S.holes:
-            def map_h_2(h):
-                return Object.assign({}, h, {"up": 0, "kind": "", "life": 0, "hit": 0})
-            S.holes = HOLES.map(map_h_2)
+            S.holes = HOLES.map(lambda h: Object.assign({}, h, {"up": 0, "kind": "", "life": 0, "hit": 0}))
             S.time = 45
             S.combo = 0
         sky = c.createLinearGradient(0, 0, 0, H)
@@ -140,7 +134,7 @@ def duck_2(onClose):
                 const y = 160 + k * 62 + Math.sin(t * 1.5 + x * 0.04 + k) * 5
                 c.lineTo(x, y) if x > 170 else c.moveTo(x, y)
             c.stroke()
-        def each_h_3(h, i):
+        def each_h_6(h, i):
             c.fillStyle = "rgba(8,80,110,.28)"
             c.beginPath()
             c.ellipse(h.x, h.y + 18, 62, 22, 0, 0, 7)
@@ -210,7 +204,7 @@ def duck_2(onClose):
             c.font = g.font(700, 13)
             c.textAlign = "center"
             c.fillText(KEYS9[i].toUpperCase(), h.x, h.y + 56)
-        S.holes.forEach(each_h_3)
+        S.holes.forEach(each_h_6)
         clock(g, S.time or 0, 110, 36)
         c.textAlign = "right"
         c.fillStyle = "#0891b2"
@@ -223,7 +217,7 @@ def duck_2(onClose):
             c.fillStyle = "#f97316"
             c.font = g.font(700, 16)
             c.fillText("Combo x" + S.combo, W - 28, 94)
-    return window.GameKit.run({"title": ["Duck", "Pop"], "sub": "Pop the ducks as they bob up, and leave the urchins alone!", "bestKey": "vida_duck_best", "unit": " points", "onClose": onClose, "help": ["Click a duck (or press Q W E / A S D / Z X C, like the keys on the keyboard)", "Yellow duck +1  ·  golden duck +5  ·  spiky urchin takes away 4 seconds"], "start": start_2, "key": key_2, "down": down_2, "update": update_2, "draw": draw_2})
+    return window.GameKit.run({"title": ["Duck", "Pop"], "sub": "Pop the ducks as they bob up, and leave the urchins alone!", "bestKey": "vida_duck_best", "unit": " points", "onClose": onClose, "help": ["Click a duck (or press Q W E / A S D / Z X C, like the keys on the keyboard)", "Yellow duck +1  ·  golden duck +5  ·  spiky urchin takes away 4 seconds"], "start": start_3, "key": key_3, "down": down_3, "update": update_3, "draw": draw_3})
 window.GameKit.duck = duck_2
 # ================= Slide Runner =================
 SY = 430
@@ -233,9 +227,9 @@ def sway(y, d):
 def laneX(i, y, d):
     return W / 2 + (i - 1) * LANE + sway(y, d)
 def slide_2(onClose):
-    def start_3(g):
+    def start_5(g):
         g.S = {"lane": 1, "tx": 1, "x": 1, "d": 0, "v": 330, "items": [], "nextY": -60, "lives": 3, "inv": 0, "rings": 0}
-    def key_3(g, k, down):
+    def key_5(g, k, down):
         S = g.S
         if not down:
             return
@@ -243,19 +237,19 @@ def slide_2(onClose):
             S.lane = Math.max(0, S.lane - 1)
         elif k == "ArrowRight" or k == "d":
             S.lane = Math.min(2, S.lane + 1)
-    def down_3(g, p):
+    def down_5(g, p):
         S = g.S
         S.lane = clamp(S.lane + (-1 if p.x < W / 2 else 1), 0, 2)
-    def update_3(g, dt):
+    def update_5(g, dt):
         S = g.S
         S.v = Math.min(760, 330 + S.d * 0.016)
         S.d += S.v * dt
         S.inv = Math.max(0, S.inv - dt)
         g.score = Math.floor(S.d / 20) + S.rings * 25
         S.x += (S.lane - S.x) * Math.min(1, dt * 14)
-        def each_o(o):
+        def each_o_3(o):
             o.y += S.v * dt
-        S.items.forEach(each_o)
+        S.items.forEach(each_o_3)
         S.nextY += S.v * dt
         while S.nextY > 0:
             S.nextY -= rnd(230, 330) - Math.min(90, S.d * 0.004)
@@ -293,7 +287,7 @@ def slide_2(onClose):
                     if S.lives <= 0:
                         g.over("Wipeout! You scored " + g.score + " points")
                         return
-    def draw_3(g):
+    def draw_5(g):
         c = g.c
         S = g.S
         t = g.t
@@ -308,7 +302,6 @@ def slide_2(onClose):
         c.fillStyle = "#f4fcfe"
         c.fillRect(0, 0, W, H)
         d = S.d
-        # the slide: a wide tube that sways; two bright rails and a stream of water
         cfor let y = 0; y <= H; y += 6:
             const cx = W / 2 + sway(y, d)
             const half = LANE * 1.55
@@ -334,9 +327,7 @@ def slide_2(onClose):
                 c.lineTo(x, y) if y else c.moveTo(x, y)
             c.stroke()
         c.setLineDash([])
-        def compare_a(a, b):
-            return a.y - b.y
-        def each_o_2(o):
+        def each_o_4(o):
             const x = laneX(o.lane, o.y, d)
             const y = o.y
             if o.type == "ring":
@@ -366,8 +357,7 @@ def slide_2(onClose):
                 c.beginPath()
                 c.arc(x, y, 17, 0, 7)
                 c.fill()
-        S.items.slice().sort(compare_a).forEach(each_o_2)
-        # you, lying on a mat
+        S.items.slice().sort(lambda a, b: a.y - b.y).forEach(each_o_4)
         px = W / 2 + (S.x - 1) * LANE + sway(SY, d)
         if S.inv <= 0 or Math.floor(t * 14) % 2:
             c.save()
@@ -411,5 +401,5 @@ def slide_2(onClose):
             c.bezierCurveTo(x + 12, 58, x + 10, 70, x, 70)
             c.bezierCurveTo(x - 10, 70, x - 12, 58, x, 44)
             c.fill()
-    return window.GameKit.run({"title": ["Slide", "Runner"], "sub": "Whoosh down the water slide, dodge the floaties and grab the rings!", "bestKey": "vida_slide_best", "unit": " points", "onClose": onClose, "help": ["Change lane with Left and Right (or A and D), or click the left or right side", "Orange rings are worth points  ·  hit a floatie and you lose a drop  ·  the slide gets faster"], "start": start_3, "key": key_3, "down": down_3, "update": update_3, "draw": draw_3})
+    return window.GameKit.run({"title": ["Slide", "Runner"], "sub": "Whoosh down the water slide, dodge the floaties and grab the rings!", "bestKey": "vida_slide_best", "unit": " points", "onClose": onClose, "help": ["Change lane with Left and Right (or A and D), or click the left or right side", "Orange rings are worth points  ·  hit a floatie and you lose a drop  ·  the slide gets faster"], "start": start_5, "key": key_5, "down": down_5, "update": update_5, "draw": draw_5})
 window.GameKit.slide = slide_2

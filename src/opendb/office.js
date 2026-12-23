@@ -38,38 +38,20 @@
     let c;
     c = counts();
     b.innerHTML = "<h1>Welcome to OpenDB!</h1>";
-    function run_2() {
-      return go("#/new/article");
-    }
-    function run_3() {
-      return go("#/new/media");
-    }
-    function run_4() {
-      return go("#/random");
-    }
-    b.appendChild(cards([{label: "Write an article", hint: "Share what you know!", icon: "page", run: run_2}, {label: "Add media", hint: "Pictures, sound and video!", icon: "image", run: run_3}, {label: "Random entry", hint: "Surprise me!", icon: "dice", run: run_4}]));
+    b.appendChild(cards([{label: "Write an article", hint: "Share what you know!", icon: "page", run: () => go("#/new/article")}, {label: "Add media", hint: "Pictures, sound and video!", icon: "image", run: () => go("#/new/media")}, {label: "Random entry", hint: "Surprise me!", icon: "dice", run: () => go("#/random")}]));
     b.insertAdjacentHTML("beforeend", (((((((((("<h2>The database</h2><div class=\"bb-bs-doc\"><img src=\"favicon.svg\" alt=\"\"><div><b>" + plural(c.total, "entry").replace("entrys", "entries")) + "</b><span>") + c.article) + " articles · ") + c.media) + " media · ") + c.paper) + " papers · ") + c.lite) + " lites, all public domain!</span></div></div>"));
   }
   function render_3(b) {
     b.innerHTML = "<h1>About OpenDB</h1>";
-    function run_5() {
-      return go("#/e/opendb");
-    }
-    function run_6() {
-      return go("#/templates");
-    }
-    b.appendChild(cards([{label: "About OpenDB", hint: "What it is and how to join in!", icon: "info", run: run_5}, {label: "Templates", hint: "Notices and boxes for your entries!", icon: "templates", run: run_6}]));
+    b.appendChild(cards([{label: "About OpenDB", hint: "What it is and how to join in!", icon: "info", run: () => go("#/e/opendb")}, {label: "Templates", hint: "Notices and boxes for your entries!", icon: "templates", run: () => go("#/templates")}]));
   }
   function render_4(b) {
     b.innerHTML = "<h1>On this device</h1>";
-    function run_7() {
-      return go("#/mine");
-    }
-    b.appendChild(cards([{label: "Your drafts", hint: "Entries saved in this browser!", icon: "folder", run: run_7}]));
+    b.appendChild(cards([{label: "Your drafts", hint: "Entries saved in this browser!", icon: "folder", run: () => go("#/mine")}]));
   }
   function render_5(b) {
     b.innerHTML = "<h1>Download</h1>";
-    function run_8() {
+    function run_2() {
       const a = document.createElement("a");
       a.href = "data/index.json";
       a.download = "opendb.json";
@@ -77,49 +59,10 @@
       a.click();
       a.remove();
     }
-    b.appendChild(cards([{label: "Everything (JSON)", hint: "The whole database, free to reuse!", icon: "download", run: run_8}]));
+    b.appendChild(cards([{label: "Everything (JSON)", hint: "The whole database, free to reuse!", icon: "download", run: run_2}]));
   }
   backstage = [{id: "home", label: "Home", icon: "home", render: render_2}, {id: "about", label: "About", icon: "info", render: render_3}, {id: "device", label: "On this device", icon: "folder", render: render_4}, {id: "download", label: "Download", icon: "download", render: render_5}];
-  function run_9() {
-    return go("#/");
-  }
-  function checked_2() {
-    return here()[0] === "";
-  }
-  function map_2([t, l, i]) {
-    function run_10() {
-      return go(("#/browse/" + t));
-    }
-    function checked_3() {
-      return (here()[0] === "browse") && (here()[1] === t);
-    }
-    return {big: true, icon: i, label: l, run: run_10, checked: checked_3};
-  }
-  function run_11() {
-    return go("#/random");
-  }
-  function map_3([t, l, i]) {
-    function run_12() {
-      return go(("#/new/" + t));
-    }
-    return {big: true, icon: i, label: ("New\n" + l), run: run_12};
-  }
-  function menu_2() {
-    function run_13() {
-      return OS.setLayout("office");
-    }
-    function run_14() {
-      return OS.setLayout("classic");
-    }
-    return [{label: "OpenDB Office", checked: true, icon: "layout", run: run_13}, {label: "OpenDB Classic", icon: "sparkle", run: run_14}];
-  }
-  function run_15() {
-    return go("#/templates");
-  }
-  function run_16() {
-    return go("#/mine");
-  }
-  function run_17() {
+  function run_3() {
     const a = document.createElement("a");
     a.href = "data/index.json";
     a.download = "opendb.json";
@@ -127,43 +70,22 @@
     a.click();
     a.remove();
   }
-  function run_18() {
-    return go("#/e/opendb");
-  }
-  function run_19() {
-    return OS.dialog("OpenDB tips", "<p class=\"os-dlg-text\">Everything here is public domain, so copy and reuse it freely! Search from the box above, write entries from the New group, and your drafts stay on this device until you propose them!</p>", [{label: "Got it!", primary: true, value: true}]);
-  }
-  tabs = [{id: "home", label: "Home", groups: [{label: "Browse", items: [{big: true, icon: "home", label: "Home", run: run_9, checked: checked_2}].concat(TYPES.map(map_2)).concat([{big: true, icon: "dice", label: "Random", run: run_11}])}, {label: "New", items: NEW.map(map_3)}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: menu_2}]}]}, {id: "tools", label: "Tools", groups: [{label: "Library", items: [{big: true, icon: "templates", label: "Templates", run: run_15}, {big: true, icon: "folder", label: "On this\ndevice", run: run_16}, {big: true, icon: "download", label: "Download\nJSON", run: run_17}]}]}, {id: "help", label: "Help", groups: [{label: "Learn", items: [{big: true, icon: "info", label: "About", run: run_18}, {big: true, icon: "help", label: "Quick\nTips", run: run_19}]}]}];
-  function editor_2() {
-    return null;
-  }
-  function title_2() {
-    return "OpenDB";
-  }
-  function run_20() {
-    return go("#/new/article");
-  }
-  function run_21() {
-    return go("#/random");
-  }
+  tabs = [{id: "home", label: "Home", groups: [{label: "Browse", items: [{big: true, icon: "home", label: "Home", run: () => go("#/"), checked: () => (here()[0] === "")}].concat(TYPES.map(([t, l, i]) => ({big: true, icon: i, label: l, run: () => go(("#/browse/" + t)), checked: () => ((here()[0] === "browse") && (here()[1] === t))}))).concat([{big: true, icon: "dice", label: "Random", run: () => go("#/random")}])}, {label: "New", items: NEW.map(([t, l, i]) => ({big: true, icon: i, label: ("New\n" + l), run: () => go(("#/new/" + t))}))}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: () => [{label: "OpenDB Office", checked: true, icon: "layout", run: () => OS.setLayout("office")}, {label: "OpenDB Classic", icon: "sparkle", run: () => OS.setLayout("classic")}]}]}]}, {id: "tools", label: "Tools", groups: [{label: "Library", items: [{big: true, icon: "templates", label: "Templates", run: () => go("#/templates")}, {big: true, icon: "folder", label: "On this\ndevice", run: () => go("#/mine")}, {big: true, icon: "download", label: "Download\nJSON", run: run_3}]}]}, {id: "help", label: "Help", groups: [{label: "Learn", items: [{big: true, icon: "info", label: "About", run: () => go("#/e/opendb")}, {big: true, icon: "help", label: "Quick\nTips", run: () => OS.dialog("OpenDB tips", "<p class=\"os-dlg-text\">Everything here is public domain, so copy and reuse it freely! Search from the box above, write entries from the New group, and your drafts stay on this device until you propose them!</p>", [{label: "Got it!", primary: true, value: true}])}]}]}];
   function status_2() {
     let c;
     c = counts();
     return [(("<b>" + c.total) + "</b> entries"), (("<b>" + c.article) + "</b> articles"), (("<b>" + c.media) + "</b> media"), (("<b>" + c.paper) + "</b> papers"), (("<b>" + c.lite) + "</b> lites")];
   }
   function search_extra(q) {
-    function keep_e(e) {
-      return ((e.title || "")).toLowerCase().includes(q);
-    }
-    function map_e(e) {
-      function run_22() {
+    function map_e_2(e) {
+      function run_7() {
         location.hash = "#/e/" + e.id;
       }
-      return {label: e.title, icon: ((e.type === "media") ? "image" : (((e.type === "lite") ? "code" : "page"))), where: "OpenDB", it: {run: run_22}};
+      return {label: e.title, icon: ((e.type === "media") ? "image" : (((e.type === "lite") ? "code" : "page"))), where: "OpenDB", it: {run: run_7}};
     }
-    return app.entries().filter(keep_e).slice(0, 8).map(map_e);
+    return app.entries().filter((e) => ((e.title || "")).toLowerCase().includes(q)).slice(0, 8).map(map_e_2);
   }
-  OS.init({app: "OpenDB", officeName: "OpenDB Office", kind: "word", key: "opendb", icon: "favicon.svg", officeHint: "A glossy cyan ribbon with tabs, a File screen and a status bar, like Word!", classicHint: "The original OpenDB: frosted glass, gel buttons and a sunny sky!", classicToast: "OpenDB Classic: frosted glass and gel!", nova: true, theme: {accent: "#12b5ea", "accent-d": "#0a8fbd", "accent-l": "#d6f6ff", title: "#0b9fd0", gel1: "#9ce9ff", gel2: "#15cbfe", "gel-border": "#b5f0ff", "gel-glow": "rgba(21, 203, 254, 0.5)", glow: "rgba(214, 246, 255, 0.9)", "thumb-bg": "#06384a"}, editor: editor_2, title: title_2, qat: [{icon: "page", title: "New article", run: run_20}, {icon: "dice", title: "Random entry", run: run_21}], tabs: tabs, backstage: backstage, status: status_2, views: [], searchExtra: search_extra});
+  OS.init({app: "OpenDB", officeName: "OpenDB Office", kind: "word", key: "opendb", icon: "favicon.svg", officeHint: "A glossy cyan ribbon with tabs, a File screen and a status bar, like Word!", classicHint: "The original OpenDB: frosted glass, gel buttons and a sunny sky!", classicToast: "OpenDB Classic: frosted glass and gel!", nova: true, theme: {accent: "#12b5ea", "accent-d": "#0a8fbd", "accent-l": "#d6f6ff", title: "#0b9fd0", gel1: "#9ce9ff", gel2: "#15cbfe", "gel-border": "#b5f0ff", "gel-glow": "rgba(21, 203, 254, 0.5)", glow: "rgba(214, 246, 255, 0.9)", "thumb-bg": "#06384a"}, editor: () => null, title: () => "OpenDB", qat: [{icon: "page", title: "New article", run: () => go("#/new/article")}, {icon: "dice", title: "Random entry", run: () => go("#/random")}], tabs: tabs, backstage: backstage, status: status_2, views: [], searchExtra: search_extra});
   function on_hashchange() {
     let v;
     v = document.getElementById("view");

@@ -1,21 +1,17 @@
-# radix: js strict wrap
+# radix: strict wrap
 # iKD Notebook: text cells in Keydown and JavaScript cells that run in a shared session.
 def $(s, r=document):
     return r.querySelector(s)
 K = window.iKD
 KEY = "ikd-notebook"
 def esc(s):
-    def replace_c(c):
-        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-    return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
+    return String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
 def toast(m):
     t = document.createElement("div")
     t.className = "toast"
     t.textContent = m
     document.body.append(t)
-    def later():
-        return t.remove()
-    setTimeout(later, 2200)
+    setTimeout(lambda: t.remove(), 2200)
 WELCOME = "{import ikd}\n\n# Welcome to iKD notebooks\n\nAn **iKD** notebook is one plain-text file that mixes Keydown writing with code you can run. Click this text to edit it, and press **Shift+Enter** in a code cell to run it.\n\n```js {run}\nconst prices = { apple: 1.2, pear: 0.8, plum: 2.5 }\nObject.entries(prices).map(([name, price]) => ({ name, price, withTax: +(price * 1.2).toFixed(2) }))\n```\n\nVariables stay alive from one cell to the next, so this cell can use `prices`:\n\n```js {run}\nconst total = Object.values(prices).reduce((a, b) => a + b, 0)\nconsole.log(\"Total:\", total)\ntotal * 2\n```\n\n%milk.G(Tip) Use `display(html, \"html\")` to show your own markup.\n"
 let nb
 session = new K.Session()
@@ -36,29 +32,21 @@ nb = K.parse(st.text)
 $("#name").value = st.name or K.title(nb)
 def save():
     clearTimeout(saveT)
-    def later_2():
+    def later():
         try:
             localStorage.setItem(KEY, JSON.stringify({"name": $("#name").value, "text": K.serialize(nb)}))
         except Exception as e:
             toast("Could not save: the browser is full")
-    saveT = setTimeout(later_2, 400)
+    saveT = setTimeout(later, 400)
 def grow(ta):
     ta.style.height = "auto"
     ta.style.height = ta.scrollHeight + "px"
 def outHtml(o):
     if o.k == "table":
         try:
-            def flat_map_r(r):
-                return Object.keys(r)
             rows = JSON.parse(o.t)
-            cols = [*Set(rows.flatMap(flat_map_r))]
-            def map_c(c):
-                return "<th>" + esc(c) + "</th>"
-            def map_r(r):
-                def map_c_2(c):
-                    return "<td>" + esc("" if r[c] == undefined else (JSON.stringify(r[c]) if typeof(r[c]) == "object" else r[c])) + "</td>"
-                return "<tr>" + cols.map(map_c_2).join("") + "</tr>"
-            return "<table><tr>" + cols.map(map_c).join("") + "</tr>" + rows.map(map_r).join("") + "</table>"
+            cols = list(Set(rows.flatMap(lambda r: Object.keys(r))))
+            return "<table><tr>" + cols.map(lambda c: "<th>" + esc(c) + "</th>").join("") + "</tr>" + rows.map(lambda r: "<tr>" + cols.map(lambda c: "<td>" + esc("" if r[c] == undefined else (JSON.stringify(r[c]) if typeof(r[c]) == "object" else r[c])) + "</td>").join("") + "</tr>").join("") + "</table>"
         except Exception as e:
             return "<div>" + esc(o.t) + "</div>"
     if o.k == "html":
@@ -81,11 +69,9 @@ def draw():
                     v.textContent = "Click to write Keydown..."
                     return
                 v.className = "view"
-                def then_o(o):
-                    return v.replaceChildren(o)
                 def on_error():
                     v.textContent = c.src
-                window.HNKeydown.render(c.src).then(then_o).catch(on_error)
+                window.HNKeydown.render(c.src).then(lambda o: v.replaceChildren(o)).catch(on_error)
             paint = fn
             paint()
             def fn_2():
@@ -115,9 +101,7 @@ def draw():
                             nv.className = "view empty"
                             nv.textContent = "Click to write Keydown..."
                         else:
-                            def then_o_2(o):
-                                return nv.replaceChildren(o)
-                            window.HNKeydown.render(c.src).then(then_o_2)
+                            window.HNKeydown.render(c.src).then(lambda o: nv.replaceChildren(o))
                     fn_3()
                 ta.addEventListener("blur", on_blur)
             edit = fn_2
@@ -132,9 +116,7 @@ def draw():
             ta = $("textarea", el)
             if ta:
                 ta.value = c.src
-                def later_3():
-                    return grow(ta)
-                setTimeout(later_3, 0)
+                setTimeout(lambda: grow(ta), 0)
                 def on_input_2():
                     c.src = ta.value
                     grow(ta)
@@ -238,10 +220,10 @@ def onclick_5():
     a.download = ($("#name").value.trim().replace(regex(r"[^\w\- ]+", "g"), "").replace(regex(r"\s+", "g"), "-") or "notebook") + ".ikd"
     document.body.append(a)
     a.click()
-    def later_4():
+    def later_2():
         URL.revokeObjectURL(a.href)
         a.remove()
-    setTimeout(later_4, 400)
+    setTimeout(later_2, 400)
 $("#export").onclick = onclick_5
 def onclick_6():
     i = document.createElement("input")
@@ -276,9 +258,7 @@ def onclick_7():
 $("#newnb").onclick = onclick_7
 $("#name").addEventListener("input", save)
 def on_click_2(e):
-    def each_p(p):
-        return p.remove()
-    document.querySelectorAll(".pop").forEach(each_p)
+    document.querySelectorAll(".pop").forEach(lambda p: p.remove())
     p = document.createElement("div")
     p.className = "pop"
     r = e.currentTarget.getBoundingClientRect()
@@ -293,13 +273,7 @@ def on_click_2(e):
         p.append(b)
     window.AppTheme.list.forEach(each_x)
     document.body.append(p)
-    def later_5():
-        def on_click_3():
-            return p.remove()
-        return document.addEventListener("click", on_click_3, {"once": True})
-    setTimeout(later_5, 0)
+    setTimeout(lambda: document.addEventListener("click", lambda: p.remove(), {"once": True}), 0)
 $("#themebtn").addEventListener("click", on_click_2)
 draw()
-def nb_2():
-    return nb
-window.IkdApp = {"nb": nb_2, "draw": draw, "runAll": runAll}
+window.IkdApp = {"nb": lambda: nb, "draw": draw, "runAll": runAll}

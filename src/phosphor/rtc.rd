@@ -1,4 +1,3 @@
-# radix: js
 # Phosphor calls! Voice, video and screen sharing inside a Space, straight between browsers (WebRTC).
 # The relays only carry the little "how do I reach you" notes (offers, answers, network hints);
 # the sound and pictures go directly from browser to browser, encrypted by WebRTC itself (DTLS-SRTP).
@@ -27,16 +26,16 @@ export def createCalls(h):
     def sweep():
         now = Date.now()
         def each_m(m):
-            def each_p(p, id):
-                if now - p.at > GONE_MS:
-                    m.delete(id)
-            return m.forEach(each_p)
-        seen.forEach(each_m)
-        if call:
             def each_p_2(p, id):
                 if now - p.at > GONE_MS:
+                    m.delete(id)
+            return m.forEach(each_p_2)
+        seen.forEach(each_m)
+        if call:
+            def each_p_3(p, id):
+                if now - p.at > GONE_MS:
                     dropPeer(id)
-            call.peers.forEach(each_p_2)
+            call.peers.forEach(each_p_3)
         h.onChange()
     # ---------- Watching a Space for calls (to show "call in progress") ----------
     watching = None
@@ -57,18 +56,16 @@ export def createCalls(h):
         pc = new RTCPeerConnection({"iceServers": ICE})
         peer = {"id": id, "name": name or "Someone", "pc": pc, "stream": MediaStream(), "at": Date.now(), "state": "connecting", "talking": False}
         call.peers.set(id, peer)
-        def each_t(t):
-            return pc.addTrack(t, call.stream)
-        call.stream.getTracks().forEach(each_t)
+        call.stream.getTracks().forEach(lambda t: pc.addTrack(t, call.stream))
         def onicecandidate_2(e):
             if e.candidate:
                 send(call.code, {"t": "ice", "to": id, "c": e.candidate.toJSON()})
         pc.onicecandidate = onicecandidate_2
         def ontrack_2(e):
-            def each_t_2(t):
+            def each_t(t):
                 if not peer.stream.getTracks().includes(t):
                     peer.stream.addTrack(t)
-            e.streams[0].getTracks().forEach(each_t_2) if e.streams[0] else peer.stream.addTrack(e.track)
+            e.streams[0].getTracks().forEach(each_t) if e.streams[0] else peer.stream.addTrack(e.track)
             watchLevel(peer, peer.stream)
             h.onChange()
         pc.ontrack = ontrack_2
@@ -149,9 +146,9 @@ export def createCalls(h):
                 await peer.pc.setLocalDescription(a)
                 send(code, {"t": "answer", "to": m.from, "sdp": peer.pc.localDescription.sdp})
                 def each_c(c):
-                    def on_error():
+                    def on_error_2():
                         pass
-                    return peer.pc.addIceCandidate(c).catch(on_error)
+                    return peer.pc.addIceCandidate(c).catch(on_error_2)
                 (peer.pending or []).forEach(each_c)
                 peer.pending = []
             except Exception as e:
@@ -163,9 +160,9 @@ export def createCalls(h):
             try:
                 await peer.pc.setRemoteDescription({"type": "answer", "sdp": String(m.sdp)})
                 def each_c_2(c):
-                    def on_error_2():
+                    def on_error_4():
                         pass
-                    return peer.pc.addIceCandidate(c).catch(on_error_2)
+                    return peer.pc.addIceCandidate(c).catch(on_error_4)
                 (peer.pending or []).forEach(each_c_2)
                 peer.pending = []
             except Exception as e:
@@ -173,9 +170,9 @@ export def createCalls(h):
         elif m.t == "ice" and m.c:
             const peer = call.peers.get(m.from) or makePeer(m.from, m.name)
             if peer.pc.remoteDescription:
-                def on_error_3():
+                def on_error_5():
                     pass
-                peer.pc.addIceCandidate(m.c).catch(on_error_3)
+                peer.pc.addIceCandidate(m.c).catch(on_error_5)
             else:
                 (peer.pending := peer.pending or []).push(m.c)
     # ---------- Who is talking (a little level meter per person) ----------
@@ -255,21 +252,17 @@ export def createCalls(h):
         if not call:
             return
         send(call.code, {"t": "bye"})
-        def each_p_3(p):
+        def each_p_4(p):
             try:
                 p.pc.close()
             except Exception as e:
                 pass
             if p.meter:
                 p.meter.stop()
-        call.peers.forEach(each_p_3)
-        def each_t_3(t):
-            return t.stop()
-        call.stream.getTracks().forEach(each_t_3)
+        call.peers.forEach(each_p_4)
+        call.stream.getTracks().forEach(lambda t: t.stop())
         if call.screen:
-            def each_t_4(t):
-                return t.stop()
-            call.screen.getTracks().forEach(each_t_4)
+            call.screen.getTracks().forEach(lambda t: t.stop())
         if call.me.meter:
             call.me.meter.stop()
         code = call.code
@@ -284,18 +277,18 @@ export def createCalls(h):
         if not call:
             return
         call.muted = not call.muted
-        def each_t_5(t):
+        def each_t_2(t):
             t.enabled = not call.muted
-        call.stream.getAudioTracks().forEach(each_t_5)
+        call.stream.getAudioTracks().forEach(each_t_2)
         h.onChange()
     def senders(kind):
         out = []
-        def each_p_4(p):
-            def each_s(s):
+        def each_p_5(p):
+            def each_s_2(s):
                 if s.track and s.track.kind == kind:
                     out.push(s)
-            return p.pc.getSenders().forEach(each_s)
-        call.peers.forEach(each_p_4)
+            return p.pc.getSenders().forEach(each_s_2)
+        call.peers.forEach(each_p_5)
         return out
     async def setCamera(on):
         if not call:
@@ -320,10 +313,10 @@ export def createCalls(h):
             call.stream.addTrack(t)
             call.video = True
             call.camOff = False
-            def each_p_5(p):
+            def each_p_6(p):
                 p.pc.addTrack(t, call.stream)
                 offerTo(p)
-            call.peers.forEach(each_p_5)
+            call.peers.forEach(each_p_6)
             h.onChange()
         except Exception as e:
             h.toast("No camera allowed!")
@@ -339,14 +332,12 @@ export def createCalls(h):
             call.screen = s
             cams = senders("video")
             if cams.length:
-                def each_snd(snd):
-                    return snd.replaceTrack(t)
-                cams.forEach(each_snd)
+                cams.forEach(lambda snd: snd.replaceTrack(t))
             else:
-                def each_p_6(p):
+                def each_p_7(p):
                     p.pc.addTrack(t, s)
                     offerTo(p)
-                call.peers.forEach(each_p_6)
+                call.peers.forEach(each_p_7)
             t.onended = stopScreen
             h.toast("Sharing your screen!")
             h.onChange()
@@ -357,13 +348,11 @@ export def createCalls(h):
         if not call or not call.screen:
             return
         cam = call.stream.getVideoTracks()[0] or None
-        def each_snd_2(snd):
+        def each_snd(snd):
             if call.screen.getTracks().includes(snd.track):
                 snd.replaceTrack(cam)
-        senders("video").forEach(each_snd_2)
-        def each_t_6(t):
-            return t.stop()
-        call.screen.getTracks().forEach(each_t_6)
+        senders("video").forEach(each_snd)
+        call.screen.getTracks().forEach(lambda t: t.stop())
         call.screen = None
         h.onChange()
     setInterval(sweep, 5000)
@@ -371,12 +360,4 @@ export def createCalls(h):
         if call:
             send(call.code, {"t": "bye"})
     window.addEventListener("beforeunload", on_beforeunload)
-    def state_2():
-        return call
-    def in_call_here(code):
-        def map_2([id, p]):
-            return Object.assign({"id": id}, p)
-        return [*roster(code).entries()].map(map_2)
-    def is_in(code):
-        return not not call and call.code == code
-    return {"watch": watch, "onSignal": onSignal, "join": join, "leave": leave, "toggleMute": toggleMute, "setCamera": setCamera, "toggleScreen": toggleScreen, "state": state_2, "inCallHere": in_call_here, "isIn": is_in}
+    return {"watch": watch, "onSignal": onSignal, "join": join, "leave": leave, "toggleMute": toggleMute, "setCamera": setCamera, "toggleScreen": toggleScreen, "state": lambda: call, "inCallHere": lambda code: list(roster(code).entries()).map(lambda [id, p]: Object.assign({"id": id}, p)), "isIn": lambda code: not not call and call.code == code}

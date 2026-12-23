@@ -1,4 +1,3 @@
-# radix: js
 # --- Web Audio Synthesizer Engine ---
 AudioCtx = window.AudioContext or window.webkitAudioContext
 audioCtx = None
@@ -31,9 +30,7 @@ BLOCK_STYLE_KEYS = ["width", "height", "minHeight", "maxWidth", "minWidth", "max
 def blockStyleCss(item):
     st = item and item.style or {}
     def kebab(k):
-        def replace_m(m):
-            return "-" + m.toLowerCase()
-        return k.replace(regex(r"[A-Z]", "g"), replace_m)
+        return k.replace(regex(r"[A-Z]", "g"), lambda m: "-" + m.toLowerCase())
     css = ""
     def each_k(k):
         if st[k] != undefined and st[k] != "":
@@ -87,9 +84,7 @@ def updateAccent(color):
     renderDocument()
 # Card titles + text save too (title|text)!
 def updateCard(id, part, html):
-    def find_el(el):
-        return el.id == id
-    item = elementsList.find(find_el)
+    item = elementsList.find(lambda el: el.id == id)
     if not item:
         return
     parts = String(item.content).split("|")
@@ -111,11 +106,9 @@ def toggleMenu(menuId, event):
     menu = document.getElementById(menuId)
     if menu:
         menu.classList.toggle("active")
-def on_click_jcon():
-    def each_m_2(m):
-        return m.classList.remove("active")
-    document.querySelectorAll(".variation-menu").forEach(each_m_2)
-document.addEventListener("click", on_click_jcon)
+def on_click_ip7f():
+    document.querySelectorAll(".variation-menu").forEach(lambda m: m.classList.remove("active"))
+document.addEventListener("click", on_click_ip7f)
 def spawnElement(type, variant):
     playAeroClickSound(750, 0.1)
     content = "New Content"
@@ -146,14 +139,10 @@ def newBlockId():
     return Date.now() * 1000 + Math.floor(Math.random() * 1000)
 def deleteElement(id):
     playAeroClickSound(350, 0.12)
-    def keep_el(el):
-        return el.id != id
-    elementsList = elementsList.filter(keep_el)
+    elementsList = elementsList.filter(lambda el: el.id != id)
     renderDocument()
 def updateContent(id, newText):
-    def find_el_2(el):
-        return el.id == id
-    item = elementsList.find(find_el_2)
+    item = elementsList.find(lambda el: el.id == id)
     if item:
         item.content = newText
     saveDoc()
@@ -167,24 +156,18 @@ def refreshCodePreview(wrapper, html):
         f.srcdoc = previewDoc(html)
 codeTimers = {}
 def updateCodeBlock(id, ta):
-    def find_el_3(el):
-        return el.id == id
-    item = elementsList.find(find_el_3)
+    item = elementsList.find(lambda el: el.id == id)
     if not item:
         return
     item.content = ta.value
     saveDoc()
     clearTimeout(codeTimers[id])
-    def later_2():
-        return refreshCodePreview(ta.closest(".wysiwyg-block"), ta.value)
-    codeTimers[id] = setTimeout(later_2, 350)
+    codeTimers[id] = setTimeout(lambda: refreshCodePreview(ta.closest(".wysiwyg-block"), ta.value), 350)
 # --- Render Document Canvas ---
 def renderDocument():
     page = document.getElementById("wysiwyg-page")
     page.innerHTML = ""
-    def each_item(item):
-        return page.appendChild(buildBlock(item))
-    elementsList.forEach(each_item)
+    elementsList.forEach(lambda item: page.appendChild(buildBlock(item)))
     applyPageLayout()
     if window.BitLang:
         BitLang.hydrate(page)
@@ -231,7 +214,7 @@ def buildBlock(item):
         refreshCodePreview(wrapper, item.content)
     return wrapper
 # --- ROBUST RANGE-BASED KEYDOWN PARSER & FULL TAG REGISTRY ---
-def on_domcontentloaded_jcon():
+def on_domcontentloaded_ip7f():
     pageContainer = document.getElementById("wysiwyg-page")
     if not pageContainer:
         return
@@ -468,14 +451,14 @@ def on_domcontentloaded_jcon():
                 host2.dispatchEvent(Event("input", {"bubbles": True}))
             break
     pageContainer.addEventListener("keydown", on_keydown)
-document.addEventListener("DOMContentLoaded", on_domcontentloaded_jcon)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_ip7f)
 def clearPage():
     playAeroClickSound(400, 0.1)
     elementsList = []
     renderDocument()
 def exportBodyHTML():
     bodyHTML = ""
-    def each_item_2(item):
+    def each_item(item):
         inner = ""
         if item.type == "heading":
             tag = "h2" if item.variant == "h2" else ("p" if item.variant == "subtitle" else "h1")
@@ -500,25 +483,21 @@ def exportBodyHTML():
             inner = ("<div class=\"" + String(cls) + "\" style=\"--om-a:" + String(accentColor) + "\">\n    <h3>" + String(parts[0]) + "</h3>\n    <p>" + String(parts[1] or "") + "</p>\n  </div>")
         bs = blockStyleCss(item)
         bodyHTML += ("  <div class=\"omicron-block\"" + String(f" style=\"{bs}\"" if bs else "") + ">" + String(inner) + "</div>\n")
-    elementsList.forEach(each_item_2)
+    elementsList.forEach(each_item)
     return bodyHTML
 # Pages holding BitLang programs carry the tiny runtime so they play when exported!
 blSrc = ""
 bbSrc = ""
-def then_r_jcon(r):
-    return r.text()
-def then_t_jcon(t):
+def then_t_ip7f(t):
     blSrc = t
-def on_error_jcon():
+def on_error_ip7f():
     pass
-fetch("bitlang.js?v=20261219p").then(then_r_jcon).then(then_t_jcon).catch(on_error_jcon)
-def then_r_jcon_2(r):
-    return r.text()
-def then_t_jcon_2(t):
+fetch("bitlang.js?v=20261219p").then(lambda r: r.text()).then(then_t_ip7f).catch(on_error_ip7f)
+def then_t_ip7f_2(t):
     bbSrc = t
-def on_error_jcon_2():
+def on_error_ip7f_2():
     pass
-fetch("bb-lite.js?v=20261219p").then(then_r_jcon_2).then(then_t_jcon_2).catch(on_error_jcon_2)
+fetch("bb-lite.js?v=20261219p").then(lambda r: r.text()).then(then_t_ip7f_2).catch(on_error_ip7f_2)
 def blExportScript():
     body = exportBodyHTML()
     hasProg = regex(r"bl-prog", "").test(body)
@@ -552,9 +531,7 @@ def copyCodeToClipboard():
     navigator.clipboard.writeText(textarea.value)
     btn = document.getElementById("copy-btn")
     btn.innerText = "✅ COPIED!"
-    def later_3():
-        return (btn.innerText := "📋 COPY TO CLIPBOARD")
-    setTimeout(later_3, 2000)
+    setTimeout(lambda: (btn.innerText := "📋 COPY TO CLIPBOARD"), 2000)
 # Initial Load
 if window.__omicronWidth:
     updateCanvasWidth(window.__omicronWidth)

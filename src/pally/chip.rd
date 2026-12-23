@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Chip: one element that holds several pieces (a base, shine, border, text...). It resizes like a single thing, and Disassemble turns it into a group of
 # normal shapes and text you can move and change one by one. The pieces are stored for the chip's design size (W0 x H0) and scaled to the box. Unlicense.
 PL = (window.PL := window.PL or {})

@@ -32,13 +32,7 @@
   function texOf(shown, ins) {
     return key(shown, ins, {tex: shown.replace("@", "\\square")});
   }
-  function map_g(g) {
-    return tex(g);
-  }
-  function map_g_2(g) {
-    return tex(g);
-  }
-  LATEX_TABS = [{id: "math", label: "Math", cols: 10, keys: [texOf("\\frac{@}{\\square}", "\\frac{@}{}"), texOf("\\sqrt{@}", "\\sqrt{@}"), texOf("x^{@}", "^{@}"), texOf("x_{@}", "_{@}"), texOf("\\sum_{n}^{@}", "\\sum_{n=1}^{@}"), texOf("\\int_a^b", "\\int_{a}^{b} @\\,dx"), texOf("\\lim_{x\\to a}", "\\lim_{x \\to a} @"), texOf("\\prod", "\\prod_{n=1}^{@}"), tex("infty"), tex("partial"), tex("nabla"), tex("pm"), tex("times"), tex("div"), tex("cdot"), tex("le"), tex("ge"), tex("ne"), tex("approx"), tex("equiv"), tex("to"), tex("Rightarrow"), tex("Leftrightarrow"), tex("mapsto"), tex("degree", "^\\circ "), texOf("\\vec{@}", "\\vec{@}"), texOf("\\hat{@}", "\\hat{@}"), texOf("\\bar{@}", "\\bar{@}"), texOf("\\dot{@}", "\\dot{@}"), texOf("|@|", "\\left| @ \\right|"), texOf("(@)", "\\left( @ \\right)"), texOf("[@]", "\\left[ @ \\right]"), texOf("\\{@\\}", "\\left\\{ @ \\right\\}"), texOf("\\langle @\\rangle", "\\langle @ \\rangle"), key("M", "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}", {tex: "\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}"}), texOf("\\sin", "\\sin "), texOf("\\cos", "\\cos "), texOf("\\ln", "\\ln "), texOf("\\log", "\\log "), texOf("\\exp", "\\exp ")]}, {id: "greek", label: "αβγ", cols: 12, keys: GREEK_LOWER.map(map_g).concat(GREEK_UPPER.map(map_g_2), [tex("hbar"), tex("ell"), tex("varepsilon"), tex("varphi")])}, {id: "logic", label: "Sets", cols: 10, keys: [tex("in"), tex("notin"), tex("subset"), tex("subseteq"), tex("supset"), tex("cup"), tex("cap"), tex("emptyset"), tex("setminus"), tex("forall"), tex("exists"), tex("nexists"), tex("neg"), tex("land"), tex("lor"), tex("implies"), tex("iff"), tex("therefore"), tex("because"), tex("top"), texOf("\\mathbb{R}", "\\mathbb{R}"), texOf("\\mathbb{N}", "\\mathbb{N}"), texOf("\\mathbb{Z}", "\\mathbb{Z}"), texOf("\\mathbb{Q}", "\\mathbb{Q}"), texOf("\\mathbb{C}", "\\mathbb{C}"), tex("perp"), tex("parallel"), tex("angle"), tex("triangle"), tex("propto"), tex("sim"), tex("cong"), tex("oplus"), tex("otimes"), tex("ldots")]}];
+  LATEX_TABS = [{id: "math", label: "Math", cols: 10, keys: [texOf("\\frac{@}{\\square}", "\\frac{@}{}"), texOf("\\sqrt{@}", "\\sqrt{@}"), texOf("x^{@}", "^{@}"), texOf("x_{@}", "_{@}"), texOf("\\sum_{n}^{@}", "\\sum_{n=1}^{@}"), texOf("\\int_a^b", "\\int_{a}^{b} @\\,dx"), texOf("\\lim_{x\\to a}", "\\lim_{x \\to a} @"), texOf("\\prod", "\\prod_{n=1}^{@}"), tex("infty"), tex("partial"), tex("nabla"), tex("pm"), tex("times"), tex("div"), tex("cdot"), tex("le"), tex("ge"), tex("ne"), tex("approx"), tex("equiv"), tex("to"), tex("Rightarrow"), tex("Leftrightarrow"), tex("mapsto"), tex("degree", "^\\circ "), texOf("\\vec{@}", "\\vec{@}"), texOf("\\hat{@}", "\\hat{@}"), texOf("\\bar{@}", "\\bar{@}"), texOf("\\dot{@}", "\\dot{@}"), texOf("|@|", "\\left| @ \\right|"), texOf("(@)", "\\left( @ \\right)"), texOf("[@]", "\\left[ @ \\right]"), texOf("\\{@\\}", "\\left\\{ @ \\right\\}"), texOf("\\langle @\\rangle", "\\langle @ \\rangle"), key("M", "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}", {tex: "\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}"}), texOf("\\sin", "\\sin "), texOf("\\cos", "\\cos "), texOf("\\ln", "\\ln "), texOf("\\log", "\\log "), texOf("\\exp", "\\exp ")]}, {id: "greek", label: "αβγ", cols: 12, keys: GREEK_LOWER.map((g) => tex(g)).concat(GREEK_UPPER.map((g) => tex(g)), [tex("hbar"), tex("ell"), tex("varepsilon"), tex("varphi")])}, {id: "logic", label: "Sets", cols: 10, keys: [tex("in"), tex("notin"), tex("subset"), tex("subseteq"), tex("supset"), tex("cup"), tex("cap"), tex("emptyset"), tex("setminus"), tex("forall"), tex("exists"), tex("nexists"), tex("neg"), tex("land"), tex("lor"), tex("implies"), tex("iff"), tex("therefore"), tex("because"), tex("top"), texOf("\\mathbb{R}", "\\mathbb{R}"), texOf("\\mathbb{N}", "\\mathbb{N}"), texOf("\\mathbb{Z}", "\\mathbb{Z}"), texOf("\\mathbb{Q}", "\\mathbb{Q}"), texOf("\\mathbb{C}", "\\mathbb{C}"), tex("perp"), tex("parallel"), tex("angle"), tex("triangle"), tex("propto"), tex("sim"), tex("cong"), tex("oplus"), tex("otimes"), tex("ldots")]}];
   open = false;
   tab = {graph: "num", latex: "math"};
   try {
@@ -61,10 +55,7 @@
     let id, rows, chosen;
     id = D.focusedId();
     rows = D.expressions();
-    function find_e(e) {
-      return e.id === id;
-    }
-    chosen = rows.find(find_e) || rows[(rows.length - 1)];
+    chosen = rows.find((e) => (e.id === id)) || rows[(rows.length - 1)];
     return chosen ? {id: chosen.id, mf: mathFields[chosen.id]} : null;
   }
   function press(def_) {
@@ -111,10 +102,7 @@
   function build() {
     let tabs, cur, head, hint, close, grid;
     tabs = tabsFor();
-    function find_t(t) {
-      return t.id === tab[mode()];
-    }
-    cur = tabs.find(find_t) || tabs[0];
+    cur = tabs.find((t) => (t.id === tab[mode()])) || tabs[0];
     kb.innerHTML = "";
     head = document.createElement("div");
     head.className = "dl-kb-head";
@@ -141,10 +129,7 @@
     close.className = "dl-kb-close";
     close.title = "Hide the keyboard";
     close.innerHTML = "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>";
-    function on_click_2() {
-      return api.show(false);
-    }
-    close.addEventListener("click", on_click_2);
+    close.addEventListener("click", () => api.show(false));
     head.appendChild(close);
     kb.appendChild(head);
     grid = document.createElement("div");
@@ -165,10 +150,7 @@
       } else {
         b.textContent = def_.label;
       }
-      function on_click_3() {
-        return press(def_);
-      }
-      b.addEventListener("click", on_click_3);
+      b.addEventListener("click", () => press(def_));
       grid.appendChild(b);
     }
     cur.keys.forEach(each_def);
@@ -189,10 +171,7 @@
     if (show) {
       build();
     }
-    function each_b(b) {
-      return b.classList.toggle("active", show);
-    }
-    document.querySelectorAll(".dl-kb-toggle").forEach(each_b);
+    document.querySelectorAll(".dl-kb-toggle").forEach((b) => b.classList.toggle("active", show));
   }
   function on_pointerdown(ev) {
     if (ev.target.closest("button")) {
@@ -206,16 +185,7 @@
     }
   }
   kb.addEventListener("mousedown", on_mousedown);
-  function each_b_2(b) {
-    function on_click_4() {
-      return api.toggle();
-    }
-    return b.addEventListener("click", on_click_4);
-  }
-  document.querySelectorAll(".dl-kb-toggle").forEach(each_b_2);
-  function is_open() {
-    return open && keyboardMode();
-  }
+  document.querySelectorAll(".dl-kb-toggle").forEach((b) => b.addEventListener("click", () => api.toggle()));
   function show_2(v) {
     open = !(!v);
     try {
@@ -230,10 +200,7 @@
       OfficeShell.sync();
     }
     if (mode() === "graph") {
-      function later() {
-        return D.renderGraph();
-      }
-      setTimeout(later, 30);
+      setTimeout(() => D.renderGraph(), 30);
     }
   }
   function toggle_2() {
@@ -242,7 +209,7 @@
     }
     api.show((!open));
   }
-  api = {isOpen: is_open, show: show_2, toggle: toggle_2, place: place};
+  api = {isOpen: () => (open && keyboardMode()), show: show_2, toggle: toggle_2, place: place};
   D.keyboard = api;
   origSwitch = window.switchMode;
   function switch_mode(m) {

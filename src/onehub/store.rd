@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Onehub core: settings, the saves mirror (kept in IndexedDB), a tiny event bus and small helpers. Everything else builds on window.OH.
 host = location.hostname
 isHub = regex(r"^onehub\.", "").test(host)
@@ -6,9 +6,7 @@ OH = (window.OH := {"isHub": isHub, "RADII": "https://radii-office.com" if isHub
 def on_2(t, f):
     (OH.listeners[t] := OH.listeners[t] or []).push(f)
     def fn_2():
-        def keep_x(x):
-            return x != f
-        OH.listeners[t] = (OH.listeners[t] or []).filter(keep_x)
+        OH.listeners[t] = (OH.listeners[t] or []).filter(lambda x: x != f)
     return fn_2
 OH.on = on_2
 def emit_2(t, d):
@@ -42,14 +40,8 @@ def h_2(tag, attrs, *kids):
             e.append(c if c.nodeType else document.createTextNode(String(c)))
     return e
 OH.h = h_2
-def esc_2(s):
-    def replace_c(c):
-        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-    return String("" if s == None else s).replace(regex(r'[&<>"]', "g"), replace_c)
-OH.esc = esc_2
-def uid_2():
-    return Math.random().toString(36).slice(2, 10)
-OH.uid = uid_2
+OH.esc = lambda s: String("" if s == None else s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
+OH.uid = lambda: Math.random().toString(36).slice(2, 10)
 def ago_2(t):
     s = Math.max(1, (Date.now() - t) / 1000)
     if s < 60:
@@ -60,9 +52,7 @@ def ago_2(t):
         return Math.round(s / 3600) + " h ago"
     return Math.round(s / 86400) + " d ago"
 OH.ago = ago_2
-def kb_2(n):
-    return n + " B" if n < 1024 else (Math.round(n / 102.4) / 10 + " KB" if n < 1048576 else Math.round(n / 104857.6) / 10 + " MB")
-OH.kb = kb_2
+OH.kb = lambda n: n + " B" if n < 1024 else (Math.round(n / 102.4) / 10 + " KB" if n < 1048576 else Math.round(n / 104857.6) / 10 + " MB")
 # ---------- settings (kept in this site's localStorage) ----------
 KEY = "onehub_state_v1"
 def defaults():
@@ -102,58 +92,36 @@ def dbp():
             r.result.createObjectStore("mirror")
             r.result.createObjectStore("meta")
         r.onupgradeneeded = onupgradeneeded_2
-        def onsuccess_2():
-            return ok(r.result)
-        r.onsuccess = onsuccess_2
-        def onerror_2():
-            return no(r.error)
-        r.onerror = onerror_2
+        r.onsuccess = lambda: ok(r.result)
+        r.onerror = lambda: no(r.error)
     return Promise(fn_ok)
 def tx(store, mode, fn):
     def then_db(db):
-        def fn_ok_2(ok, no):
+        def fn_ok_3(ok, no):
             t = db.transaction(store, mode)
             s = t.objectStore(store)
             q = fn(s)
-            def oncomplete_2():
-                return ok(q and q.result)
-            t.oncomplete = oncomplete_2
-            def onerror_3():
-                return no(t.error)
-            t.onerror = onerror_3
-        return Promise(fn_ok_2)
+            t.oncomplete = lambda: ok(q and q.result)
+            t.onerror = lambda: no(t.error)
+        return Promise(fn_ok_3)
     return dbp().then(then_db)
 def all_2(store):
-    def then_db_2(db):
-        def fn_ok_3(ok, no):
+    def then_db_3(db):
+        def fn_ok_7(ok, no):
             out = {}
             q = db.transaction(store, "readonly").objectStore(store).openCursor()
-            def onsuccess_3():
+            def onsuccess_5():
                 c = q.result
                 if c:
                     out[c.key] = c.value
                     c.continue()
                 else:
                     ok(out)
-            q.onsuccess = onsuccess_3
-            def onerror_4():
-                return no(q.error)
-            q.onerror = onerror_4
-        return Promise(fn_ok_3)
-    return dbp().then(then_db_2)
-def put_2(store, k, v):
-    def tx_fn_s(s):
-        return s.put(v, k)
-    return tx(store, "readwrite", tx_fn_s)
-def del_2(store, k):
-    def tx_fn_s_2(s):
-        return s.delete(k)
-    return tx(store, "readwrite", tx_fn_s_2)
-def clear_2(store):
-    def tx_fn_s_3(s):
-        return s.clear()
-    return tx(store, "readwrite", tx_fn_s_3)
-OH.idb = {"all": all_2, "put": put_2, "del": del_2, "clear": clear_2}
+            q.onsuccess = onsuccess_5
+            q.onerror = lambda: no(q.error)
+        return Promise(fn_ok_7)
+    return dbp().then(then_db_3)
+OH.idb = {"all": all_2, "put": lambda store, k, v: tx(store, "readwrite", lambda s: s.put(v, k)), "del": lambda store, k: tx(store, "readwrite", lambda s: s.delete(k)), "clear": lambda store: tx(store, "readwrite", lambda s: s.clear())}
 async def load_mirror():
     try:
         all = await OH.idb.all("mirror")
@@ -200,19 +168,9 @@ def docs_2():
                     if kk.endsWith(suf):
                         size += (OH.mirror[kk] or "").length
             out.push({"app": m[1], "id": id, "name": d.name or ("Document " + id.slice(0, 4) if id else "Main document"), "modified": d.modified or d.created or 0, "created": d.created or 0, "size": size, "regKey": k})
-    def compare_a(a, b):
-        return b.modified - a.modified
-    return out.sort(compare_a)
+    return out.sort(lambda a, b: b.modified - a.modified)
 OH.docs = docs_2
-def find_app(id):
-    def find_a(a):
-        return a.id == id
-    def find_a_2(a):
-        return a.id == id
-    def find_a_3(a):
-        return a.id == id
-    return (window.OH_CATALOG or []).find(find_a) or (window.OH_NATIVE or []).find(find_a_2) or (OH.state.web or []).find(find_a_3) or None
-OH.findApp = find_app
+OH.findApp = lambda id: (window.OH_CATALOG or []).find(lambda a: a.id == id) or (window.OH_NATIVE or []).find(lambda a: a.id == id) or (OH.state.web or []).find(lambda a: a.id == id) or None
 def app_url(a, file):
     u = a.url if regex(r"^https?:", "").test(a.url) else OH.RADII + a.url
     if file != None and file != "" and a.docs:

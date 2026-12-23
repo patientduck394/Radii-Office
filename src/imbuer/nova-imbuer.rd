@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # ========================================================
 # IMBUER NOVA
 # A flat, soft layout for Imbuer: a left dock of the ribbon's tabs, a top bar, a floating format capsule,

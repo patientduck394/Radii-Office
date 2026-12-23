@@ -150,10 +150,7 @@
       const ang = Math.atan2((y1 - y0), (x1 - x0));
       w = A().get().w || 6;
       hl = Math.min((dist([x0, y0], [x1, y1]) * 0.6), (12 + (w * 1.6)));
-      function fn_s(s) {
-        return [(x1 - (hl * Math.cos((ang + s)))), (y1 - (hl * Math.sin((ang + s))))];
-      }
-      h = fn_s;
+      h = (s) => [(x1 - (hl * Math.cos((ang + s)))), (y1 - (hl * Math.sin((ang + s))))];
       h1 = h(0.5);
       h2 = h((-0.5));
       return (((((((((((((((((("M" + R(x0)) + " ") + R(y0)) + "L") + R(x1)) + " ") + R(y1)) + "M") + R(h1[0])) + " ") + R(h1[1])) + "L") + R(x1)) + " ") + R(y1)) + "L") + R(h2[0])) + " ") + R(h2[1]);
@@ -273,10 +270,7 @@
     g.setAttribute("pointer-events", "none");
     h = "";
     if (poly && (poly.length > 1)) {
-      function map_p(p) {
-        return (r1(p[0]) + " ") + r1(p[1]);
-      }
-      h += ("<path d=\"M" + poly.map(map_p).join("L")) + "Z\" fill=\"rgba(124,58,237,.10)\" stroke=\"#7c3aed\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>";
+      h += ("<path d=\"M" + poly.map((p) => ((r1(p[0]) + " ") + r1(p[1]))).join("L")) + "Z\" fill=\"rgba(124,58,237,.10)\" stroke=\"#7c3aed\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>";
     }
     if (sel.length) {
       bb = bbox(strokes(layer), sel);
@@ -305,11 +299,8 @@
     if ((!layer) || (!sel.length)) {
       return;
     }
-    function map_s(s) {
-      return Object.assign({}, s);
-    }
     before = strokes(layer);
-    list = before.map(map_s);
+    list = before.map((s) => Object.assign({}, s));
     function each_i_2(i) {
       if (list[i]) {
         list[i] = fn(list[i]);
@@ -349,17 +340,11 @@
       if (sel.length) {
         bb = bbox(list, sel);
         if (bb && (Math.hypot((p[0] - bb.x1), (p[1] - bb.y1)) < 16)) {
-          function map_s_2(s) {
-            return Object.assign({}, s);
-          }
-          drag = {kind: "scale", start: p, bb: bb, base: list.map(map_s_2)};
+          drag = {kind: "scale", start: p, bb: bb, base: list.map((s) => Object.assign({}, s))};
           return true;
         }
         if ((((bb && (p[0] >= bb.x0)) && (p[0] <= bb.x1)) && (p[1] >= bb.y0)) && (p[1] <= bb.y1)) {
-          function map_s_3(s) {
-            return Object.assign({}, s);
-          }
-          drag = {kind: "move", start: p, base: list.map(map_s_3)};
+          drag = {kind: "move", start: p, base: list.map((s) => Object.assign({}, s))};
           return true;
         }
         clearSel();
@@ -402,17 +387,11 @@
       drag.g.innerHTML = AI().strokeSvg(drag.st);
       return;
     }
-    function map_i(i) {
-      return layer.querySelector((("g.ank-stroke[data-i=\"" + i) + "\"]"));
-    }
-    gs = sel.map(map_i);
+    gs = sel.map((i) => layer.querySelector((("g.ank-stroke[data-i=\"" + i) + "\"]")));
     if (drag.kind === "move") {
       drag.dx = p[0] - drag.start[0];
       drag.dy = p[1] - drag.start[1];
-      function each_g(g) {
-        return g && g.setAttribute("transform", (((("translate(" + drag.dx) + " ") + drag.dy) + ")"));
-      }
-      gs.forEach(each_g);
+      gs.forEach((g) => (g && g.setAttribute("transform", (((("translate(" + drag.dx) + " ") + drag.dy) + ")"))));
       const ov = layer.querySelector(".gn-ovl");
       if (ov) {
         ov.setAttribute("transform", (((("translate(" + drag.dx) + " ") + drag.dy) + ")"));
@@ -423,10 +402,7 @@
       h0 = Math.max(10, (bb.y1 - bb.y0));
       k = Math.max(0.15, Math.min(8, Math.max((((p[0] - bb.x0)) / w0), (((p[1] - bb.y0)) / h0))));
       drag.k = k;
-      function each_g_2(g) {
-        return g && g.setAttribute("transform", (((((((((("translate(" + bb.x0) + " ") + bb.y0) + ") scale(") + k) + ") translate(") + (-bb.x0)) + " ") + (-bb.y0)) + ")"));
-      }
-      gs.forEach(each_g_2);
+      gs.forEach((g) => (g && g.setAttribute("transform", (((((((((("translate(" + bb.x0) + " ") + bb.y0) + ") scale(") + k) + ") translate(") + (-bb.x0)) + " ") + (-bb.y0)) + ")"))));
       const ov = layer.querySelector(".gn-ovl");
       if (ov) {
         ov.setAttribute("transform", (((((((((("translate(" + bb.x0) + " ") + bb.y0) + ") scale(") + k) + ") translate(") + (-bb.x0)) + " ") + (-bb.y0)) + ")"));
@@ -459,10 +435,7 @@
           if (!pp.length) {
             return;
           }
-          function keep_q(q) {
-            return inPoly(q, poly);
-          }
-          inside = pp.filter(keep_q).length;
+          inside = pp.filter((q) => inPoly(q, poly)).length;
           if ((inside / pp.length) >= 0.6) {
             sel.push(i);
           }
@@ -487,50 +460,29 @@
       return;
     }
     if ((d.kind === "move") && ((d.dx || d.dy))) {
-      function map_s_4(s) {
-        return Object.assign({}, s);
-      }
-      function map_s_5(s) {
-        return Object.assign({}, s);
-      }
       dx = d.dx;
       dy = d.dy;
-      const before = d.base.map(map_s_4);
-      const list = d.base.map(map_s_5);
+      const before = d.base.map((s) => Object.assign({}, s));
+      const list = d.base.map((s) => Object.assign({}, s));
       function each_i_3(i) {
-        function xf_fn_x(x, y) {
-          return [(x + dx), (y + dy)];
-        }
-        list[i].d = xf(list[i].d, xf_fn_x);
+        list[i].d = xf(list[i].d, (x, y) => [(x + dx), (y + dy)]);
       }
       sel.forEach(each_i_3);
       commit(layer, before, list);
     } else if (((d.kind === "scale") && d.k) && (Math.abs((d.k - 1)) > 0.01)) {
-      function map_s_6(s) {
-        return Object.assign({}, s);
-      }
-      function map_s_7(s) {
-        return Object.assign({}, s);
-      }
       k = d.k;
       ox = d.bb.x0;
       oy = d.bb.y0;
-      const before = d.base.map(map_s_6);
-      const list = d.base.map(map_s_7);
+      const before = d.base.map((s) => Object.assign({}, s));
+      const list = d.base.map((s) => Object.assign({}, s));
       function each_i_4(i) {
-        function xf_fn_x_2(x, y) {
-          return [(ox + (((x - ox)) * k)), (oy + (((y - oy)) * k))];
-        }
-        list[i].d = xf(list[i].d, xf_fn_x_2);
+        list[i].d = xf(list[i].d, (x, y) => [(ox + (((x - ox)) * k)), (oy + (((y - oy)) * k))]);
         list[i].w = Math.max(0.5, Math.min(60, r1((list[i].w * Math.sqrt(k)))));
       }
       sel.forEach(each_i_4);
       commit(layer, before, list);
     } else {
-      function each_g_3(g) {
-        return g.removeAttribute("transform");
-      }
-      layer.querySelectorAll("g.ank-stroke").forEach(each_g_3);
+      layer.querySelectorAll("g.ank-stroke").forEach((g) => g.removeAttribute("transform"));
     }
     drawOvl();
   }
@@ -543,11 +495,8 @@
     if ((!layer) || (!sel.length)) {
       return;
     }
-    function keep_s(s, i) {
-      return sel.indexOf(i) < 0;
-    }
     before = strokes(layer);
-    list = before.filter(keep_s);
+    list = before.filter((s, i) => (sel.indexOf(i) < 0));
     sel = [];
     commit(layer, before, list);
     drawOvl();
@@ -565,10 +514,7 @@
     function each_i_5(i) {
       let s;
       s = Object.assign({}, before[i]);
-      function xf_fn_x_3(x, y) {
-        return [(x + 24), (y + 24)];
-      }
-      s.d = xf(s.d, xf_fn_x_3);
+      s.d = xf(s.d, (x, y) => [(x + 24), (y + 24)]);
       n.push(list.length);
       list.push(s);
     }
@@ -580,10 +526,7 @@
   function recolor() {
     let c;
     c = A().get().color;
-    function sel_transform_fn_s(s) {
-      return Object.assign({}, s, {c: c});
-    }
-    selTransform(sel_transform_fn_s);
+    selTransform((s) => Object.assign({}, s, {c: c}));
   }
   function key(e) {
     let k, mod;
@@ -633,10 +576,7 @@
     c = laserCv.getContext("2d");
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, W, H);
-    function keep_p(p) {
-      return (now - p.t) < 900;
-    }
-    laserPts = laserPts.filter(keep_p);
+    laserPts = laserPts.filter((p) => ((now - p.t) < 900));
     c.lineCap = "round";
     c.lineJoin = "round";
     for (let i = 1; i < laserPts.length; i += 1) {
@@ -707,10 +647,7 @@
         c.removeAttribute("data-paper");
       }
       if (!active) {
-        function each_g_4(g) {
-          return g.remove();
-        }
-        c.querySelectorAll(".gn-ovl").forEach(each_g_4);
+        c.querySelectorAll(".gn-ovl").forEach((g) => g.remove());
       }
     }
     syncT = setTimeout(later, 60);
@@ -829,16 +766,7 @@
     cur = ((currentPaper() || "blank:white")).split(":");
     a = A();
     strip.hidden = false;
-    function map_t(t) {
-      return (((((((("<button type=\"button\" class=\"gn-b" + (((tool === t[0]) ? " on" : ""))) + "\" data-tool=\"") + t[0]) + "\" title=\"") + (((t[0] === "pen") ? "Pen: draw freely" : (((t[0] === "lasso") ? "Lasso: loop strokes to move, resize, copy, recolor or delete them" : (((t[0] === "laser") ? "Laser pointer: a fading red trail that is not saved" : (t[1] + ": drag to draw it (hold Shift to keep it straight or square)")))))))) + "\">") + ico(t[2])) + t[1]) + "</button>";
-    }
-    function map_p_2(p) {
-      return ((((((("<button type=\"button\" class=\"gn-pp" + (((cur[0] === p[0]) ? " on" : ""))) + "\" data-pp=\"") + p[0]) + "\" style=\"background-image:") + (((p[0] === "blank") ? "none" : paperThumb(p[0])))) + "\">") + p[1]) + "</button>";
-    }
-    function map_s_8(s) {
-      return ((((((("<button type=\"button\" class=\"gn-sw" + (((cur[1] === s[0]) ? " on" : ""))) + "\" data-sheet=\"") + s[0]) + "\" title=\"") + s[1]) + "\" style=\"background:") + s[2]) + "\"></button>";
-    }
-    strip.innerHTML = (((((((((((((((("<span class=\"gn-group\" style=\"display:flex;gap:2px\">" + TOOLS.map(map_t).join("")) + "</span>") + ((sel.length ? "<span class=\"gn-sep\"></span><span style=\"display:flex;gap:2px\"><button type=\"button\" class=\"gn-b\" data-act=\"dup\" title=\"Copy the selected strokes (Ctrl+D)\">Duplicate</button><button type=\"button\" class=\"gn-b\" data-act=\"recolor\" title=\"Paint the selected strokes in the pen color\">Recolor</button><button type=\"button\" class=\"gn-b dng\" data-act=\"del\" title=\"Delete the selected strokes (Delete)\">Delete</button></span>" : ""))) + "<span class=\"gn-sep\"></span><span style=\"display:flex;gap:2px;align-items:center\">") + "<input type=\"color\" class=\"gn-color\" value=\"") + ((/^#[0-9a-f]{6}$/i.test((a && a.get().color)) ? a.get().color : "#7c3aed"))) + "\" title=\"Any color\">") + "<button type=\"button\" class=\"gn-b") + ((snapOn ? " on" : ""))) + "\" data-act=\"snap\" title=\"Hold still at the end of a stroke to turn it into a clean line, circle or box\">Snap</button>") + "<button type=\"button\" class=\"gn-b") + ((penOnly ? " on" : ""))) + "\" data-act=\"penonly\" title=\"Ignore finger touches so a resting palm does not draw\">Pen only</button>") + "<button type=\"button\" class=\"gn-b") + ((paperOpen ? " on" : ""))) + "\" data-act=\"paper\" title=\"Page paper: lined, grid, dots, music, and paper colors\">Paper &#9662;</button></span>") + ((paperOpen ? (((("<div class=\"gn-paper\"><h5>Paper</h5><div class=\"gn-row\">" + PAPERS.map(map_p_2).join("")) + "</div><h5>Paper color</h5><div class=\"gn-row\">") + SHEETS.map(map_s_8).join("")) + "</div></div>") : ""));
+    strip.innerHTML = (((((((((((((((("<span class=\"gn-group\" style=\"display:flex;gap:2px\">" + TOOLS.map((t) => ((((((((("<button type=\"button\" class=\"gn-b" + (((tool === t[0]) ? " on" : ""))) + "\" data-tool=\"") + t[0]) + "\" title=\"") + (((t[0] === "pen") ? "Pen: draw freely" : (((t[0] === "lasso") ? "Lasso: loop strokes to move, resize, copy, recolor or delete them" : (((t[0] === "laser") ? "Laser pointer: a fading red trail that is not saved" : (t[1] + ": drag to draw it (hold Shift to keep it straight or square)")))))))) + "\">") + ico(t[2])) + t[1]) + "</button>")).join("")) + "</span>") + ((sel.length ? "<span class=\"gn-sep\"></span><span style=\"display:flex;gap:2px\"><button type=\"button\" class=\"gn-b\" data-act=\"dup\" title=\"Copy the selected strokes (Ctrl+D)\">Duplicate</button><button type=\"button\" class=\"gn-b\" data-act=\"recolor\" title=\"Paint the selected strokes in the pen color\">Recolor</button><button type=\"button\" class=\"gn-b dng\" data-act=\"del\" title=\"Delete the selected strokes (Delete)\">Delete</button></span>" : ""))) + "<span class=\"gn-sep\"></span><span style=\"display:flex;gap:2px;align-items:center\">") + "<input type=\"color\" class=\"gn-color\" value=\"") + ((/^#[0-9a-f]{6}$/i.test((a && a.get().color)) ? a.get().color : "#7c3aed"))) + "\" title=\"Any color\">") + "<button type=\"button\" class=\"gn-b") + ((snapOn ? " on" : ""))) + "\" data-act=\"snap\" title=\"Hold still at the end of a stroke to turn it into a clean line, circle or box\">Snap</button>") + "<button type=\"button\" class=\"gn-b") + ((penOnly ? " on" : ""))) + "\" data-act=\"penonly\" title=\"Ignore finger touches so a resting palm does not draw\">Pen only</button>") + "<button type=\"button\" class=\"gn-b") + ((paperOpen ? " on" : ""))) + "\" data-act=\"paper\" title=\"Page paper: lined, grid, dots, music, and paper colors\">Paper &#9662;</button></span>") + ((paperOpen ? (((("<div class=\"gn-paper\"><h5>Paper</h5><div class=\"gn-row\">" + PAPERS.map((p) => (((((((("<button type=\"button\" class=\"gn-pp" + (((cur[0] === p[0]) ? " on" : ""))) + "\" data-pp=\"") + p[0]) + "\" style=\"background-image:") + (((p[0] === "blank") ? "none" : paperThumb(p[0])))) + "\">") + p[1]) + "</button>")).join("")) + "</div><h5>Paper color</h5><div class=\"gn-row\">") + SHEETS.map((s) => (((((((("<button type=\"button\" class=\"gn-sw" + (((cur[1] === s[0]) ? " on" : ""))) + "\" data-sheet=\"") + s[0]) + "\" title=\"") + s[1]) + "\" style=\"background:") + s[2]) + "\"></button>")).join("")) + "</div></div>") : ""));
     place();
   }
   function paperThumb(pid) {

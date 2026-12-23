@@ -1,8 +1,7 @@
-# radix: js
 # Inkpath path geometry: flatten curves, simplify, offset, outline a stroke, join, reverse, smooth.
 # Pure functions on plain points {x, y} and Inkpath nodes {x, y, cx1, cy1, cx2, cy2}; no page needed (it also loads in Node for tests).
 # A node's cx1/cy1 is the handle BEFORE it and cx2/cy2 the handle AFTER it, the same as the rest of Inkpath.
-def fn_root_raqr(root):
+def fn_root_9e2n(root):
     use strict
     EPS = 1e-9
     hyp = Math.hypot
@@ -333,9 +332,7 @@ def fn_root_raqr(root):
         return []
     # ---------- small path operations ----------
     def reverseNodes(nodes):
-        def map_n(n):
-            return {"x": n.x, "y": n.y, "cx1": n.cx2, "cy1": n.cy2, "cx2": n.cx1, "cy2": n.cy1}
-        return nodes.slice().reverse().map(map_n)
+        return nodes.slice().reverse().map(lambda n: {"x": n.x, "y": n.y, "cx1": n.cx2, "cy1": n.cy2, "cx2": n.cx1, "cy2": n.cy1})
     # join two open paths where their ends are closest; returns the new node list
     def joinNodes(a, b):
         def ends(n):
@@ -377,9 +374,7 @@ def fn_root_raqr(root):
             p1 = {"x": a.cx2, "y": a.cy2}
             p2 = {"x": b.cx1, "y": b.cy1}
             p3 = {"x": b.x, "y": b.y}
-            def fn_p(p, q):
-                return {"x": (p.x + q.x) / 2, "y": (p.y + q.y) / 2}
-            m = fn_p
+            m = lambda p, q: {"x": (p.x + q.x) / 2, "y": (p.y + q.y) / 2}
             p01 = m(p0, p1)
             p12 = m(p1, p2)
             p23 = m(p2, p3)
@@ -395,13 +390,9 @@ def fn_root_raqr(root):
         return out
     # turn every node smooth (handles from the neighbours) or sharp (no handles)
     def smoothNodes(nodes, closed):
-        def map_n_2(n):
-            return {"x": n.x, "y": n.y}
-        return pointsToNodes(nodes.map(map_n_2), closed, {"cornerAngle": 181})
+        return pointsToNodes(nodes.map(lambda n: {"x": n.x, "y": n.y}), closed, {"cornerAngle": 181})
     def sharpNodes(nodes):
-        def map_n_3(n):
-            return corner(n.x, n.y)
-        return nodes.map(map_n_3)
+        return nodes.map(lambda n: corner(n.x, n.y))
     # the closest point on a path to (x, y): { point, segment, t, distance }, for adding a node by clicking the line
     def nearestOnNodes(nodes, closed, x, y):
         best = None
@@ -445,11 +436,9 @@ def fn_root_raqr(root):
         return out
     # sharp-cornered nodes straight from a polyline
     def polylineToNodes(pts):
-        def map_p(p):
-            return corner(p.x, p.y)
-        return pts.map(map_p)
+        return pts.map(lambda p: corner(p.x, p.y))
     api = {"corner": corner, "isCorner": isCorner, "flattenNodes": flattenNodes, "cubicPoint": cubicPoint, "polyArea": polyArea, "polyLength": polyLength, "bounds": bounds, "distToSegment": distToSegment, "maxDeviation": maxDeviation, "rdp": rdp, "pointsToNodes": pointsToNodes, "simplifyNodes": simplifyNodes, "offsetLine": offsetLine, "offsetPolygon": offsetPolygon, "strokeOutline": strokeOutline, "removeLoops": removeLoops, "reverseNodes": reverseNodes, "joinNodes": joinNodes, "subdivideNodes": subdivideNodes, "smoothNodes": smoothNodes, "sharpNodes": sharpNodes, "nearestOnNodes": nearestOnNodes, "insertNodeAt": insertNodeAt, "polylineToNodes": polylineToNodes, "segmentIntersection": segmentIntersection}
     if typeof(module) != "undefined" and module.exports:
         module.exports = api
     root.InkGeom = api
-fn_root_raqr(window if typeof(window) != "undefined" else globalThis)
+fn_root_9e2n(window if typeof(window) != "undefined" else globalThis)

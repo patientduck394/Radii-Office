@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pool Volleyball: a top-down rally game for when you need a break. You swim around the bottom half of a pool seen from above, bump the ball over the net,
 # and your pool buddy on the other side bumps it back. The ball has a height (it grows as it rises and its shadow stays on the water), every bump adds to the rally.
 # Move with the mouse or the arrow keys (or WASD), bump with a click, Space or E. Let the ball splash on your side and you lose a float.
@@ -296,8 +296,10 @@ def deck():
     c.fillStyle = "rgba(15,23,42,.08)"
     c.fillRect(124, 356, 6, 120)
 def pool():
-    js(r"""const { x, y, w, h } = POOL;""")
-    declare x, y, w, h
+    x = POOL.x
+    y = POOL.y
+    w = POOL.w
+    h = POOL.h
     c.fillStyle = "rgba(15,23,42,.12)"
     rr(x - 4, y + 8, w + 8, h + 6, 26)
     c.fill()

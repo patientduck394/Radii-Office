@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Radii Collab adapter for Imbuer! Every CELL is its own synced unit
 # (value + style + note + sparkline), plus one unit per sheet's settings
@@ -6,7 +5,7 @@
 # never collide! Remote selections show as colored boxes with name flags,
 # and comments are Imbuer's own cell notes (so they save with the book)!
 # =====================================================================
-def fn_zsfn():
+def fn_8ftb():
     use strict
     if not window.RadiiCollab or typeof(book) == "undefined":
         return
@@ -372,4 +371,4 @@ def fn_zsfn():
     pads = document.querySelector("#classic-side .pad-stack")
     if pads:
         pads.appendChild(RC.shareButton({"cls": "rc-pad pad-btn", "label": "Share & Chat"}))
-fn_zsfn()
+fn_8ftb()

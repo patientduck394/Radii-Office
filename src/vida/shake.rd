@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Vida games, part 2: Poolshake Bar. Customers float up to the bar and show what they want (two or three ingredients). Add the right ingredients to the blender, blend, then give the
 # Poolshake to the customer who ordered it before their patience runs out. Click the ingredients (or press 1 to 7), Blend (Space or Enter), and click the customer.
 ING = [["Mango", "#fbbf24", "Ma"], ["Orange", "#f97316", "Or"], ["Coconut", "#f1f5f9", "Co"], ["Blue Lagoon", "#22d3ee", "Bl"], ["Mint", "#5eead4", "Mi"], ["Papaya", "#ff8a65", "Pa"], ["Ice", "#cffafe", "Ic"]]
@@ -9,23 +9,13 @@ def shelfX(i):
     return 290 + i * 94
 SKIN = ["#22d3ee", "#fb923c", "#67e8f9", "#fdba74", "#7dd3fc", "#fcd34d"]
 def hexRgb(h):
-    def map_i(i):
-        return parseInt(h.slice(i, i + 2), 16)
-    return [1, 3, 5].map(map_i)
+    return [1, 3, 5].map(lambda i: parseInt(h.slice(i, i + 2), 16))
 def mixColor(ids):
-    def map_i_2(i):
-        return hexRgb(ING[i][1])
-    cs = ids.map(map_i_2)
+    cs = ids.map(lambda i: hexRgb(ING[i][1]))
     n = cs.length
-    def map_k(k):
-        def reduce_a(a, c):
-            return a + c[k]
-        return Math.round(cs.reduce(reduce_a, 0) / n)
-    return "rgb(" + [0, 1, 2].map(map_k).join(",") + ")"
+    return "rgb(" + [0, 1, 2].map(lambda k: Math.round(cs.reduce(lambda a, c: a + c[k], 0) / n)).join(",") + ")"
 def same(a, b):
-    def all_x(x):
-        return b.includes(x)
-    return a.length == b.length and a.every(all_x)
+    return a.length == b.length and a.every(lambda x: b.includes(x))
 def newOrder(S):
     n = 3 if S.level >= 2 and Math.random() < 0.5 + S.level * 0.1 else 2
     pool = [0, 1, 2, 3, 4, 5, 6]
@@ -33,9 +23,7 @@ def newOrder(S):
     while set.length < n:
         i = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]
         set.push(i)
-    def compare_a(a, b):
-        return a - b
-    return set.sort(compare_a)
+    return set.sort(lambda a, b: a - b)
 def spawn(g, slot):
     S = g.S
     mx = Math.max(11, 27 - S.level * 2.4)
@@ -55,9 +43,7 @@ def blend(g):
         g.say("Add at least two ingredients!", 1.2)
         g.tone(160, 0.12, "square", 0.04)
         return
-    def compare_a_2(a, b):
-        return a - b
-    S.cup = {"set": S.blend.slice().sort(compare_a_2), "color": mixColor(S.blend)}
+    S.cup = {"set": S.blend.slice().sort(lambda a, b: a - b), "color": mixColor(S.blend)}
     S.blend = []
     S.blendT = 0.7
     g.tone(300, 0.5, "sawtooth", 0.04)
@@ -144,9 +130,9 @@ def glyph(c, i, x, y, r):
     c.textAlign = "center"
     c.fillText(ING[i][2], x, y + r * 0.22)
 def shake_2(onClose):
-    def start_2(g):
+    def start_3(g):
         g.S = {"custs": [None, None, None], "respawn": [0.4, 1.8, 3.6], "blend": [], "cup": None, "blendT": 0, "hearts": 3, "served": 0, "level": 1}
-    def key_2(g, k, down):
+    def key_3(g, k, down):
         if not down:
             return
         S = g.S
@@ -158,7 +144,7 @@ def shake_2(onClose):
         elif k == "Backspace":
             S.blend = []
             S.cup = None
-    def down_2(g, p):
+    def down_3(g, p):
         S = g.S
         for i in range(7):
             if Math.hypot(p.x - shelfX(i), p.y - SHELF_Y) < 38:
@@ -175,7 +161,7 @@ def shake_2(onClose):
             if S.custs[i] and Math.abs(p.x - SLOTS[i]) < 70 and p.y > 130 and p.y < 300:
                 serve(g, i)
                 return
-    def update_2(g, dt):
+    def update_3(g, dt):
         S = g.S
         S.blendT = Math.max(0, S.blendT - dt)
         slots = 3 if S.level >= 3 else (2 if S.level >= 2 else 2)
@@ -199,7 +185,7 @@ def shake_2(onClose):
                 S.respawn[i] -= dt
                 if S.respawn[i] <= 0:
                     spawn(g, i)
-    def draw_2(g):
+    def draw_3(g):
         c = g.c
         S = g.S
         W = g.W
@@ -235,7 +221,6 @@ def shake_2(onClose):
             c.fill()
         c.fillStyle = "rgba(8,80,110,.15)"
         c.fillRect(0, 96, W, 5)
-        # customers
         for i in range(3):
             cu = S.custs[i]
             if not cu:
@@ -286,7 +271,6 @@ def shake_2(onClose):
                 c.arc(x, y, 50, 0, 7)
                 c.stroke()
                 c.setLineDash([])
-            # the order
             const n = cu.set.length
             bw = 30 + n * 40
             const by = 104
@@ -307,9 +291,7 @@ def shake_2(onClose):
             c.stroke()
             c.fillStyle = "#fff"
             c.fillRect(x - 8, by + 58, 16, 5)
-            def each_id(id, k):
-                return glyph(c, id, x - (n - 1) * 20 + k * 40, by + 31, 15)
-            cu.set.forEach(each_id)
+            cu.set.forEach(lambda id, k: glyph(c, id, x - (n - 1) * 20 + k * 40, by + 31, 15))
             pw = 110
             pr = Math.max(0, cu.pat / cu.max)
             c.fillStyle = "rgba(15,23,42,.18)"
@@ -318,7 +300,6 @@ def shake_2(onClose):
             c.fillStyle = "#22d3ee" if pr > 0.5 else ("#fbbf24" if pr > 0.25 else "#f97316")
             g.rr(x - pw / 2, y + 62, Math.max(8, pw * pr), 9, 5)
             c.fill()
-        # the counter
         cg = c.createLinearGradient(0, 310, 0, H)
         cg.addColorStop(0, "#e6fbfe")
         cg.addColorStop(1, "#bff0f7")
@@ -329,7 +310,6 @@ def shake_2(onClose):
         c.fillStyle = "#ffffff"
         for x in range(0, W, 34):
             c.fillRect(x, 306, 17, 9)
-        # blender
         bx = 150
         by2 = 372
         c.fillStyle = "rgba(8,80,110,.2)"
@@ -372,14 +352,12 @@ def shake_2(onClose):
         c.fillStyle = "#f97316"
         g.rr(bx - 46, by2 - 52, 92, 14, 7)
         c.fill()
-        # ready cup
         if S.cup:
             cup(c, 250, 392, S.cup.color, 1)
             c.textAlign = "center"
             c.fillStyle = "#ea580c"
             c.font = g.font(700, 13)
             c.fillText("Ready! Click a customer", 250, 452)
-        # buttons
         bg = c.createLinearGradient(90, 0, 220, 0)
         bg.addColorStop(0, "#f97316")
         bg.addColorStop(1, "#ea580c")
@@ -426,10 +404,8 @@ def shake_2(onClose):
             c.fillStyle = "#94a3b8"
             c.font = g.font(700, 11)
             c.fillText(String(i + 1), x - 28, SHELF_Y - 24)
-        # cup in hand
         if S.cup and g.mouse:
             cup(c, g.mouse.x + 24, g.mouse.y + 24, S.cup.color, 0.6)
-        # HUD
         c.textAlign = "left"
         c.fillStyle = "#0c2f3f"
         c.font = g.font(700, 14)
@@ -451,5 +427,5 @@ def shake_2(onClose):
             c.beginPath()
             c.arc(x, 112, 4, 0, 7)
             c.fill()
-    return window.GameKit.run({"title": ["Poolshake", "Bar"], "sub": "Blend the right Poolshake and serve it to the customer who ordered it!", "bestKey": "vida_shake_best", "unit": " coins", "onClose": onClose, "help": ["Click the ingredients (or press 1 to 7), then Blend (Space or Enter)", "Click the customer to serve  ·  Backspace empties the blender  ·  Be quick, patience runs out!"], "start": start_2, "key": key_2, "down": down_2, "update": update_2, "draw": draw_2})
+    return window.GameKit.run({"title": ["Poolshake", "Bar"], "sub": "Blend the right Poolshake and serve it to the customer who ordered it!", "bestKey": "vida_shake_best", "unit": " coins", "onClose": onClose, "help": ["Click the ingredients (or press 1 to 7), then Blend (Space or Enter)", "Click the customer to serve  ·  Backspace empties the blender  ·  Be quick, patience runs out!"], "start": start_3, "key": key_3, "down": down_3, "update": update_3, "draw": draw_3})
 window.GameKit.shake = shake_2

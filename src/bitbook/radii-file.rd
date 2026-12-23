@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Radii File IDs! Every app can open a named file straight from the link:
 # https://radii-office.com/formly/?file=k7q2mz9p4x

@@ -1,11 +1,10 @@
-# radix: js
 # =====================================================================
 # Documents! Every office app can keep MANY saved documents, not just one!
 # File > Documents lists them all (saved in this browser): open one, start a new one, make a copy, rename or delete.
 # Under the hood each document is its own Radii file (the app's ?file=ID link, see radii-file.js), so nothing else in the
 # app has to change. Load this right after office-shell.js (identical copy per app)!
 # =====================================================================
-def fn_khix():
+def fn_d9zx():
     use strict
     RF = window.RadiiFile
     # OfficeShell apps get a File > Documents page; apps without it (Imbuer, Zonerider, Inkpath) call RadiiDocs.mount(element) or RadiiDocs.openDialog()
@@ -850,4 +849,4 @@ def fn_khix():
     def create_3():
         newDocument(load())
     window.RadiiDocs = {"onRename": on_rename_2, "customName": custom_name_2, "setName": set_name_2, "sync": sync, "render": render, "mount": mount_3, "openDialog": openDialog, "openHistory": openHistory, "archive": archive, "create": create_3}
-fn_khix()
+fn_d9zx()

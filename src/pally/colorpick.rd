@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Color Picker (Unlicense / CC0): a small popup (not the browser's window) with a color square, a hue slider, an alpha (transparency) slider, a hex box (#RRGGBB or #RRGGBBAA), H S V A boxes, swatches and an eyedropper.
 # Inputs that carry data-alpha also keep their transparency: it is stored in input.dataset.a (0 to 1), and PallyColor.val(input) gives the whole color ("#rrggbb" or "#rrggbbaa").
 # Every <input type="color"> in Pally is upgraded to a swatch button that opens it, and it still fires the input's own "input" and "change" events.

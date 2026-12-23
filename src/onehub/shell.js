@@ -10,35 +10,17 @@
   function svg(d, w) {
     return ((("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"" + ((w || 1.7))) + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">") + ((((window.OH_V || {}))[d] || (("<path d=\"" + d) + "\"/>")))) + "</svg>";
   }
-  function vi_2(n, w) {
-    return svg(n, w);
-  }
-  OH.vi = vi_2;
+  OH.vi = (n, w) => svg(n, w);
   OH.svg = svg;
   I = {bell: "bell", home: "house", recents: "layers", tab: "expand", sync: "refresh-cw", moon: "moon", x: "x", refresh: "refresh-cw"};
   OH.I = I;
-  function default_installed() {
-    function map_a(a) {
-      return a.id;
-    }
-    return ["files", "store", "settings"].concat(window.OH_CATALOG.map(map_a), ["notes", "calc", "clock", "paint"]);
-  }
-  OH.defaultInstalled = default_installed;
-  function installed_ids() {
-    return st.installed || OH.defaultInstalled();
-  }
-  OH.installedIds = installed_ids;
+  OH.defaultInstalled = () => ["files", "store", "settings"].concat(window.OH_CATALOG.map((a) => a.id), ["notes", "calc", "clock", "paint"]);
+  OH.installedIds = () => (st.installed || OH.defaultInstalled());
   function apps_2() {
     let web, ids;
     web = st.web || [];
     ids = OH.installedIds();
-    function map_id(id) {
-      return OH.findApp(id);
-    }
-    function keep_w(w) {
-      return !ids.includes(w.id);
-    }
-    return ids.map(map_id).filter(Boolean).concat(web.filter(keep_w));
+    return ids.map((id) => OH.findApp(id)).filter(Boolean).concat(web.filter((w) => (!ids.includes(w.id))));
   }
   OH.apps = apps_2;
   function install_2(id) {
@@ -58,14 +40,8 @@
     if (a && a.core) {
       return;
     }
-    function keep_x(x) {
-      return x !== id;
-    }
-    st.installed = OH.installedIds().filter(keep_x);
-    function keep_w_2(w) {
-      return w.id !== id;
-    }
-    st.web = ((st.web || [])).filter(keep_w_2);
+    st.installed = OH.installedIds().filter((x) => (x !== id));
+    st.web = ((st.web || [])).filter((w) => (w.id !== id));
     w = wins.get(id);
     if (w) {
       closeWin(id);
@@ -74,13 +50,7 @@
     OH.emit("state");
   }
   OH.uninstall = uninstall_2;
-  function is_installed(id) {
-    function any_w(w) {
-      return w.id === id;
-    }
-    return OH.installedIds().includes(id) || ((st.web || [])).some(any_w);
-  }
-  OH.isInstalled = is_installed;
+  OH.isInstalled = (id) => (OH.installedIds().includes(id) || ((st.web || [])).some((w) => (w.id === id)));
   function icon_el(a, cls) {
     let box, POLKA, im;
     box = h("span", {class: ("sq " + ((cls || "")))});
@@ -122,15 +92,9 @@
   dateEl = h("span", {id: "dt"});
   syncDot = h("i", {id: "syncdot", title: "Sync"});
   bellBadge = h("em", {class: "bdg", hidden: true});
-  function onclick_2() {
-    return toggleShade();
-  }
-  bell = h("button", {id: "bell", "aria-label": "Notifications", onclick: onclick_2}, h("span", {html: svg(I.bell)}), bellBadge);
+  bell = h("button", {id: "bell", "aria-label": "Notifications", onclick: () => toggleShade()}, h("span", {html: svg(I.bell)}), bellBadge);
   batt = h("span", {id: "batt"});
-  function onclick_3() {
-    return toggleShade();
-  }
-  status = h("header", {id: "status"}, h("div", {class: "l", onclick: onclick_3}, clockEl, dateEl), h("div", {class: "r"}, syncDot, batt, bell));
+  status = h("header", {id: "status"}, h("div", {class: "l", onclick: () => toggleShade()}, clockEl, dateEl), h("div", {class: "r"}, syncDot, batt, bell));
   screen = h("main", {id: "screen"});
   homeEl = h("section", {id: "home"});
   winsEl = h("div", {id: "wins"});
@@ -196,10 +160,7 @@
       root.dataset.custom = "1";
     } else {
       root.dataset.custom = "";
-      function each_k(k) {
-        return document.documentElement.style.removeProperty(k);
-      }
-      ["--wall1", "--wall2", "--wall3"].forEach(each_k);
+      ["--wall1", "--wall2", "--wall3"].forEach((k) => document.documentElement.style.removeProperty(k));
     }
   }
   OH.applyLook = apply_look;
@@ -209,23 +170,23 @@
   homeEl.append(pager, dots);
   function appButton(a, edit) {
     let b, n;
-    function onclick_4() {
+    function onclick_2() {
       if (editing) {
         return;
       }
       openApp(a.id);
     }
-    b = h("button", {class: "app", "data-id": a.id, title: (a.desc || a.name), onclick: onclick_4}, OH.iconEl(a), h("span", {class: "nm", text: a.name}));
+    b = h("button", {class: "app", "data-id": a.id, title: (a.desc || a.name), onclick: onclick_2}, OH.iconEl(a), h("span", {class: "nm", text: a.name}));
     n = OH.badges[a.id];
     if (n) {
       b.appendChild(h("em", {class: "bdg", text: ((n > 99) ? "99+" : n)}));
     }
     if (editing && (!a.core)) {
-      function onclick_5(e) {
+      function onclick_3(e) {
         e.stopPropagation();
         OH.uninstall(a.id);
       }
-      b.appendChild(h("i", {class: "rm", title: ("Remove " + a.name), onclick: onclick_5}, "×"));
+      b.appendChild(h("i", {class: "rm", title: ("Remove " + a.name), onclick: onclick_3}, "×"));
     }
     let tm;
     function on_pointerdown() {
@@ -235,23 +196,14 @@
       tm = setTimeout(later, 650);
     }
     b.addEventListener("pointerdown", on_pointerdown);
-    function each_ev(ev) {
-      function on_2() {
-        return clearTimeout(tm);
-      }
-      return b.addEventListener(ev, on_2);
-    }
-    ["pointerup", "pointerleave", "pointercancel"].forEach(each_ev);
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => b.addEventListener(ev, () => clearTimeout(tm)));
     if (editing) {
       b.draggable = true;
       function on_dragstart(e) {
         e.dataTransfer.setData("text/oh-app", a.id);
       }
       b.addEventListener("dragstart", on_dragstart);
-      function on_dragover(e) {
-        return e.preventDefault();
-      }
-      b.addEventListener("dragover", on_dragover);
+      b.addEventListener("dragover", (e) => e.preventDefault());
       function on_drop(e) {
         let from_, l, i;
         e.preventDefault();
@@ -259,10 +211,7 @@
         if ((!from_) || (from_ === a.id)) {
           return;
         }
-        function keep_x_2(x) {
-          return x !== from_;
-        }
-        l = OH.installedIds().filter(keep_x_2);
+        l = OH.installedIds().filter((x) => (x !== from_));
         i = l.indexOf(a.id);
         l.splice(i, 0, from_);
         st.installed = l;
@@ -296,34 +245,7 @@
       hr = new Date().getHours();
       return (hr < 5) ? "Good night" : (((hr < 12) ? "Good morning" : (((hr < 18) ? "Good afternoon" : "Good evening"))));
     }
-    function map_e(e) {
-      function row_fn() {
-        return openApp("hexa");
-      }
-      return row(OH.findApp("hexa"), e.title, (e.time || "All day"), row_fn);
-    }
-    function row_fn_2() {
-      return openApp("taskra");
-    }
-    function map_d(d) {
-      function row_fn_3() {
-        return openApp(d.app, {file: d.id});
-      }
-      return row((OH.findApp(d.app) || null), d.name, ((((OH.findApp(d.app) ? OH.findApp(d.app).name : d.app)) + " · ") + ((d.modified ? OH.ago(d.modified) : "new"))), row_fn_3);
-    }
-    function row_fn_4() {
-      return openApp("phosphor");
-    }
-    function row_fn_5() {
-      return openApp("phosphor");
-    }
-    function map_n(n) {
-      function row_fn_6() {
-        return toggleShade(true);
-      }
-      return row((OH.findApp(n.app) || null), n.title, n.body, row_fn_6);
-    }
-    el = h("div", {class: "today"}, h("div", {class: "hello"}, h("h1", {text: fn_2()}), h("p", {text: ((OH.sync.status === "ok") ? "Everything from your Radii apps is here." : (((OH.sync.status === "error") ? "Could not reach your Radii apps yet." : "Connecting your Radii apps...")))})), h("div", {class: "wgrid"}, card("Today", (ev.length ? ev.slice(0, 4).map(map_e) : [h("p", {class: "mut", text: "No events today."})]), (tasks.length ? row(OH.findApp("taskra"), (((tasks.length + " task") + (((tasks.length === 1) ? "" : "s"))) + " to do"), tasks[0].title, row_fn_2) : null)), card("Recent documents", (docs.length ? docs.map(map_d) : [h("p", {class: "mut", text: "Documents you make in any Radii app show up here."})])), card("Phosphor", ((P.status === "in") ? [row(OH.findApp("phosphor"), (P.me ? (P.me.display || P.me.username) : "Signed in"), (P.unread ? ((P.unread + " unread") + ((P.mentions ? ((", " + P.mentions) + " mentions") : ""))) : "You are all caught up"), row_fn_4)] : [row(OH.findApp("phosphor"), ((P.status === "out") ? "Sign in to Phosphor" : "Open Phosphor"), ((P.status === "blocked") ? "Waiting for the Phosphor update" : "Chat with your teams"), row_fn_5)])), card("Notifications", (st.notifs.length ? st.notifs.slice(0, 3).map(map_n) : [h("p", {class: "mut", text: "Nothing new."})]))));
+    el = h("div", {class: "today"}, h("div", {class: "hello"}, h("h1", {text: fn_2()}), h("p", {text: ((OH.sync.status === "ok") ? "Everything from your Radii apps is here." : (((OH.sync.status === "error") ? "Could not reach your Radii apps yet." : "Connecting your Radii apps...")))})), h("div", {class: "wgrid"}, card("Today", (ev.length ? ev.slice(0, 4).map((e) => row(OH.findApp("hexa"), e.title, (e.time || "All day"), () => openApp("hexa"))) : [h("p", {class: "mut", text: "No events today."})]), (tasks.length ? row(OH.findApp("taskra"), (((tasks.length + " task") + (((tasks.length === 1) ? "" : "s"))) + " to do"), tasks[0].title, () => openApp("taskra")) : null)), card("Recent documents", (docs.length ? docs.map((d) => row((OH.findApp(d.app) || null), d.name, ((((OH.findApp(d.app) ? OH.findApp(d.app).name : d.app)) + " · ") + ((d.modified ? OH.ago(d.modified) : "new"))), () => openApp(d.app, {file: d.id}))) : [h("p", {class: "mut", text: "Documents you make in any Radii app show up here."})])), card("Phosphor", ((P.status === "in") ? [row(OH.findApp("phosphor"), (P.me ? (P.me.display || P.me.username) : "Signed in"), (P.unread ? ((P.unread + " unread") + ((P.mentions ? ((", " + P.mentions) + " mentions") : ""))) : "You are all caught up"), () => openApp("phosphor"))] : [row(OH.findApp("phosphor"), ((P.status === "out") ? "Sign in to Phosphor" : "Open Phosphor"), ((P.status === "blocked") ? "Waiting for the Phosphor update" : "Chat with your teams"), () => openApp("phosphor"))])), card("Notifications", (st.notifs.length ? st.notifs.slice(0, 3).map((n) => row((OH.findApp(n.app) || null), n.title, n.body, () => toggleShade(true))) : [h("p", {class: "mut", text: "Nothing new."})]))));
     return el;
   }
   function render() {
@@ -338,29 +260,20 @@
     dots.textContent = "";
     pages = [h("div", {class: "pg"}, todayPage())];
     for (let i = 0; i < apps.length; i += per) {
-      function map_a_2(a) {
-        return appButton(a);
-      }
-      g = h("div", {class: "pg"}, h("div", {class: "grid", style: {gridTemplateColumns: (("repeat(" + cols) + ", minmax(0, 1fr))")}}, apps.slice(i, (i + per)).map(map_a_2)));
+      g = h("div", {class: "pg"}, h("div", {class: "grid", style: {gridTemplateColumns: (("repeat(" + cols) + ", minmax(0, 1fr))")}}, apps.slice(i, (i + per)).map((a) => appButton(a))));
       pages.push(g);
     }
-    function each_p(p) {
-      return pager.appendChild(p);
-    }
-    pages.forEach(each_p);
+    pages.forEach((p) => pager.appendChild(p));
     function each(_, i) {
-      function onclick_6() {
+      function onclick_5() {
         page = i;
         pager.scrollTo({left: (i * pager.clientWidth), behavior: "smooth"});
       }
-      return dots.appendChild(h("button", {class: ((i === page) ? "on" : ""), "aria-label": ("Page " + ((i + 1))), onclick: onclick_6}));
+      return dots.appendChild(h("button", {class: ((i === page) ? "on" : ""), "aria-label": ("Page " + ((i + 1))), onclick: onclick_5}));
     }
     pages.forEach(each);
     if (editing) {
-      function onclick_7() {
-        return setEditing(false);
-      }
-      dots.appendChild(h("button", {class: "done", onclick: onclick_7}, "Done"));
+      dots.appendChild(h("button", {class: "done", onclick: () => setEditing(false)}, "Done"));
     }
     function frame_2() {
       pager.scrollLeft = page * pager.clientWidth;
@@ -373,10 +286,7 @@
     p = Math.round((pager.scrollLeft / Math.max(1, pager.clientWidth)));
     if (p !== page) {
       page = p;
-      function each_d(d, i) {
-        return d.classList.toggle("on", (i === p));
-      }
-      [...dots.querySelectorAll("button:not(.done)")].forEach(each_d);
+      Array.from(dots.querySelectorAll("button:not(.done)")).forEach((d, i) => d.classList.toggle("on", (i === p)));
     }
   }
   pager.addEventListener("scroll", on_scroll);
@@ -388,44 +298,26 @@
   }
   addEventListener("resize", on_resize);
   function each_t(t) {
-    function on_fn_2() {
+    function on_fn_3() {
       clearTimeout(rt);
-      function later_2() {
+      function later_3() {
         if (!editing) {
           render();
         }
       }
-      rt = setTimeout(later_2, 200);
+      rt = setTimeout(later_3, 200);
     }
-    return OH.on(t, on_fn_2);
+    return OH.on(t, on_fn_3);
   }
   ["state", "badges", "saves", "phosphor", "sync-status"].forEach(each_t);
   function renderDock() {
     let fav, recent;
     dock.textContent = "";
-    function map_id_2(id) {
-      return OH.findApp(id);
-    }
-    function keep_a(a) {
-      return a && OH.isInstalled(a.id);
-    }
-    fav = ((st.dock || ["files", "writeout", "phosphor", "hexa", "store"])).map(map_id_2).filter(keep_a);
-    function keep_id(id) {
-      function any_f(f) {
-        return f.id === id;
-      }
-      return !fav.some(any_f);
-    }
-    function map_id_3(id) {
-      return OH.findApp(id);
-    }
-    recent = [...wins.keys()].filter(keep_id).slice((-2)).map(map_id_3).filter(Boolean);
+    fav = ((st.dock || ["files", "writeout", "phosphor", "hexa", "store"])).map((id) => OH.findApp(id)).filter((a) => (a && OH.isInstalled(a.id)));
+    recent = Array.from(wins.keys()).filter((id) => (!fav.some((f) => (f.id === id)))).slice((-2)).map((id) => OH.findApp(id)).filter(Boolean);
     function each_a(a) {
       let b, n;
-      function onclick_8() {
-        return openApp(a.id);
-      }
-      b = h("button", {class: (("dk" + ((wins.has(a.id) ? " run" : ""))) + (((current === a.id) ? " cur" : ""))), title: a.name, onclick: onclick_8}, OH.iconEl(a));
+      b = h("button", {class: (("dk" + ((wins.has(a.id) ? " run" : ""))) + (((current === a.id) ? " cur" : ""))), title: a.name, onclick: () => openApp(a.id)}, OH.iconEl(a));
       n = OH.badges[a.id];
       if (n) {
         b.appendChild(h("em", {class: "bdg", text: n}));
@@ -439,19 +331,13 @@
   }
   titleEl = h("span", {id: "wtitle"});
   function bar_btn_fn() {
-    return toggleSwitcher();
-  }
-  function onclick_9() {
-    return goHome();
-  }
-  function bar_btn_fn_2() {
     let w;
     w = wins.get(current);
     if (w && w.url) {
       window.open(w.url, "_blank", "noopener");
     }
   }
-  bar.append(barBtn("b-rec", I.recents, "All open apps", bar_btn_fn), h("button", {id: "homebtn", "aria-label": "Home", title: "Home", onclick: onclick_9}, h("i")), titleEl, barBtn("b-tab", I.tab, "Open this app in its own tab", bar_btn_fn_2));
+  bar.append(barBtn("b-rec", I.recents, "All open apps", () => toggleSwitcher()), h("button", {id: "homebtn", "aria-label": "Home", title: "Home", onclick: () => goHome()}, h("i")), titleEl, barBtn("b-tab", I.tab, "Open this app in its own tab", bar_btn_fn));
   wins = new Map();
   current = null;
   OH.wins = wins;
@@ -477,18 +363,12 @@
       if (!w) {
         iframe = h("iframe", {src: url, title: a.name, allow: "clipboard-read; clipboard-write; fullscreen; autoplay; microphone; camera"});
         const el = h("div", {class: "win"}, h("div", {class: "wload"}, OH.iconEl(a, "lg"), h("p", {text: (("Opening " + a.name) + "...")})), iframe);
-        function on_load() {
-          return el.classList.add("ready");
-        }
-        iframe.addEventListener("load", on_load);
+        iframe.addEventListener("load", () => el.classList.add("ready"));
         winsEl.appendChild(el);
         w = {id: id, app: a, el: el, iframe: iframe, url: url, file: opt.file};
         wins.set(id, w);
         if (wins.size > 8) {
-          function find_k(k) {
-            return (k !== id) && (k !== current);
-          }
-          old = [...wins.keys()].find(find_k);
+          old = Array.from(wins.keys()).find((k) => ((k !== id) && (k !== current)));
           if (old) {
             closeWin(old);
           }
@@ -546,10 +426,7 @@
   }
   function goHome() {
     current = null;
-    function each_w_2(w) {
-      return w.el.classList.remove("on");
-    }
-    wins.forEach(each_w_2);
+    wins.forEach((w) => w.el.classList.remove("on"));
     root.classList.remove("inapp");
     homeEl.classList.remove("hide");
     titleEl.textContent = "";
@@ -580,13 +457,13 @@
     handle.textContent = "";
     handle.classList.toggle("open", hOpen);
     function mk(cls, ic, label, fn) {
-      function onclick_10(e) {
+      function onclick_6(e) {
         e.stopPropagation();
         fn();
       }
-      return h("button", {class: cls, title: label, "aria-label": label, onclick: onclick_10}, h("span", {html: svg(ic, 2.2)}), h("b", {text: label}));
+      return h("button", {class: cls, title: label, "aria-label": label, onclick: onclick_6}, h("span", {html: svg(ic, 2.2)}), h("b", {text: label}));
     }
-    function onclick_11(e) {
+    function onclick_7(e) {
       e.stopPropagation();
       hOpen = !hOpen;
       renderHandle();
@@ -608,7 +485,7 @@
         window.open(w.url, "_blank", "noopener");
       }
     }
-    handle.append(h("div", {class: "sbar", title: "Swipe up to go Home", role: "button", "aria-label": "Swipe up to go Home"}, h("i")), h("button", {class: "hgrip", title: (hOpen ? "Close" : "More"), "aria-label": "More", onclick: onclick_11}, h("i")), h("div", {class: "hmore"}, mk("hb", I.recents, "Apps", mk_fn), mk("hb", I.bell, "Alerts", mk_fn_2), mk("hb", I.tab, "In a tab", mk_fn_3)));
+    handle.append(h("div", {class: "sbar", title: "Swipe up to go Home", role: "button", "aria-label": "Swipe up to go Home"}, h("i")), h("button", {class: "hgrip", title: (hOpen ? "Close" : "More"), "aria-label": "More", onclick: onclick_7}, h("i")), h("div", {class: "hmore"}, mk("hb", I.recents, "Apps", mk_fn), mk("hb", I.bell, "Alerts", mk_fn_2), mk("hb", I.tab, "In a tab", mk_fn_3)));
   }
   {
     drag = null;
@@ -668,33 +545,30 @@
     let list, row;
     switcher.textContent = "";
     list = [...wins.values()];
-    function onclick_12() {
+    function onclick_8() {
       [...wins.keys()].forEach(closeWin);
       closeSwitcher();
     }
-    switcher.append(h("div", {class: "sw-top"}, h("b", {text: "Open apps"}), (list.length ? h("button", {onclick: onclick_12}, "Close all") : null)));
+    switcher.append(h("div", {class: "sw-top"}, h("b", {text: "Open apps"}), (list.length ? h("button", {onclick: onclick_8}, "Close all") : null)));
     if (!list.length) {
       switcher.appendChild(h("p", {class: "mut", text: "No apps are open."}));
     }
     row = h("div", {class: "sw-row"});
-    function each_w_3(w) {
-      function onclick_13() {
-        return openApp(w.id);
-      }
-      function onclick_14(e) {
+    function each_w_2(w) {
+      function onclick_10(e) {
         e.stopPropagation();
         closeWin(w.id);
       }
-      return row.appendChild(h("div", {class: ("sw-card" + (((w.id === current) ? " cur" : ""))), onclick: onclick_13}, OH.iconEl(w.app, "lg"), h("b", {text: w.app.name}), h("button", {class: "sw-x", "aria-label": ("Close " + w.app.name), onclick: onclick_14}, "×")));
+      return row.appendChild(h("div", {class: ("sw-card" + (((w.id === current) ? " cur" : ""))), onclick: () => openApp(w.id)}, OH.iconEl(w.app, "lg"), h("b", {text: w.app.name}), h("button", {class: "sw-x", "aria-label": ("Close " + w.app.name), onclick: onclick_10}, "×")));
     }
-    list.forEach(each_w_3);
+    list.forEach(each_w_2);
     switcher.appendChild(row);
-    function onclick_15(e) {
+    function onclick_11(e) {
       if (e.target === switcher) {
         closeSwitcher();
       }
     }
-    switcher.onclick = onclick_15;
+    switcher.onclick = onclick_11;
   }
   function toggleSwitcher() {
     if (switcher.hidden) {
@@ -713,9 +587,6 @@
     shade.textContent = "";
     function tile(cls, ic, label, on, fn) {
       return h("button", {class: ("qt" + ((on ? " on" : ""))), onclick: fn}, h("span", {html: svg(ic)}), h("small", {text: label}));
-    }
-    function onclick_16() {
-      return OH.clearNotifs();
     }
     async function tile_fn() {
       await OH.sync.importAll();
@@ -737,7 +608,7 @@
         Notification.requestPermission().then(renderShade);
       }
     }
-    shade.append(h("div", {class: "sh-top"}, h("h2", {text: "Notifications"}), h("div", {}, (st.notifs.length ? h("button", {class: "sh-clear", onclick: onclick_16}, "Clear all") : null), h("button", {class: "sh-close", "aria-label": "Close", onclick: closeShade, html: svg(I.x)}))), h("div", {class: "qts"}, tile("", I.sync, "Sync now", false, tile_fn), tile("", I.moon, "Do not disturb", st.dnd, tile_fn_2), tile("", I.moon, "Dark", st.theme.dark, tile_fn_3), tile("", I.bell, "Alerts", (("Notification" in window) && (Notification.permission === "granted")), tile_fn_4)));
+    shade.append(h("div", {class: "sh-top"}, h("h2", {text: "Notifications"}), h("div", {}, (st.notifs.length ? h("button", {class: "sh-clear", onclick: () => OH.clearNotifs()}, "Clear all") : null), h("button", {class: "sh-close", "aria-label": "Close", onclick: closeShade, html: svg(I.x)}))), h("div", {class: "qts"}, tile("", I.sync, "Sync now", false, tile_fn), tile("", I.moon, "Do not disturb", st.dnd, tile_fn_2), tile("", I.moon, "Dark", st.theme.dark, tile_fn_3), tile("", I.bell, "Alerts", (("Notification" in window) && (Notification.permission === "granted")), tile_fn_4)));
     list = h("div", {class: "nl"});
     if (!st.notifs.length) {
       list.appendChild(h("p", {class: "mut big", text: "You are all caught up!"}));
@@ -745,22 +616,19 @@
     function each_n(n) {
       let a;
       a = OH.findApp(n.app);
-      function onclick_17() {
+      function onclick_12() {
         n.read = true;
         OH.save();
         openApp((n.open || n.app));
       }
-      function onclick_18(e) {
+      function onclick_13(e) {
         e.stopPropagation();
-        function keep_x_3(x) {
-          return x !== n;
-        }
-        st.notifs = st.notifs.filter(keep_x_3);
+        st.notifs = st.notifs.filter((x) => (x !== n));
         OH.save();
         OH.emit("notify", null);
         renderShade();
       }
-      list.appendChild(h("div", {class: ("nitem" + ((n.read ? "" : " new"))), onclick: onclick_17}, (a ? OH.iconEl(a, "xs") : h("span", {class: "sq xs letter", style: {background: "linear-gradient(145deg,#94a3b8,#475569)"}, text: "i"})), h("div", {class: "tx"}, h("b", {text: n.title}), h("small", {text: n.body})), h("time", {text: OH.ago(n.t)}), h("button", {class: "nx", "aria-label": "Dismiss", onclick: onclick_18, html: svg(I.x)})));
+      list.appendChild(h("div", {class: ("nitem" + ((n.read ? "" : " new"))), onclick: onclick_12}, (a ? OH.iconEl(a, "xs") : h("span", {class: "sq xs letter", style: {background: "linear-gradient(145deg,#94a3b8,#475569)"}, text: "i"})), h("div", {class: "tx"}, h("b", {text: n.title}), h("small", {text: n.body})), h("time", {text: OH.ago(n.t)}), h("button", {class: "nx", "aria-label": "Dismiss", onclick: onclick_13, html: svg(I.x)})));
     }
     st.notifs.slice(0, 40).forEach(each_n);
     shade.appendChild(list);
@@ -778,12 +646,12 @@
   function closeShade() {
     shade.hidden = true;
   }
-  function on_fn_3() {
+  function on_fn_4() {
     if (!shade.hidden) {
       renderShade();
     }
   }
-  OH.on("notify", on_fn_3);
+  OH.on("notify", on_fn_4);
   function on_pointerdown_4(e) {
     if (((!shade.hidden) && (!shade.contains(e.target))) && (!status.contains(e.target))) {
       closeShade();
@@ -802,32 +670,26 @@
     sy = null;
   }
   addEventListener("pointerup", on_pointerup);
-  function on_fn_4(n) {
+  function on_fn_5(n) {
     let a, b;
     if ((!n) || st.dnd) {
       return;
     }
     a = OH.findApp(n.app);
-    function onclick_19() {
+    function onclick_14() {
       b.remove();
       openApp((n.open || n.app));
     }
-    b = h("div", {class: "banner", onclick: onclick_19}, (a ? OH.iconEl(a, "xs") : h("span", {class: "sq xs letter", style: {background: "linear-gradient(145deg,#22d3ee,#0891b2)"}, text: "O"})), h("div", {}, h("b", {text: n.title}), h("small", {text: n.body})));
+    b = h("div", {class: "banner", onclick: onclick_14}, (a ? OH.iconEl(a, "xs") : h("span", {class: "sq xs letter", style: {background: "linear-gradient(145deg,#22d3ee,#0891b2)"}, text: "O"})), h("div", {}, h("b", {text: n.title}), h("small", {text: n.body})));
     banners.appendChild(b);
-    function later_3() {
-      return b.classList.add("in");
-    }
-    setTimeout(later_3, 20);
+    setTimeout(() => b.classList.add("in"), 20);
     function later_4() {
       b.classList.remove("in");
-      function later_5() {
-        return b.remove();
-      }
-      setTimeout(later_5, 400);
+      setTimeout(() => b.remove(), 400);
     }
     setTimeout(later_4, 5200);
   }
-  OH.on("notify", on_fn_4);
+  OH.on("notify", on_fn_5);
   function on_keydown(e) {
     if (e.key === "Escape") {
       if (!shade.hidden) {

@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally effects (Unlicense / CC0): outline, shadow, glow, neon, echo, splice, glitch, hollow, lift, background and blur.
 # The page on screen (CSS) and the picture you download (canvas) are drawn from the same data: e.fx = { k, c, c2, w, b, d, r }.
 PL = (window.PL := window.PL or {})

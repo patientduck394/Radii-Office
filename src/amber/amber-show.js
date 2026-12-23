@@ -150,7 +150,7 @@
       root.appendChild(div);
       map[el.id] = div;
     }
-    [...slide.elements].sort(compare_a).forEach(each_el);
+    Array.from(slide.elements).sort(compare_a).forEach(each_el);
     try {
       if (window.AmberKeydown && window.AmberKeydown.next) {
         window.AmberKeydown.next(root);

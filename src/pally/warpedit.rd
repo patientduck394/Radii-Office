@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Warp editor (Unlicense): drag the points of the net on top of a text, picture or shape to bend it. Presets (Arc, Wave, Flag, Bulge...) fill the net for you.
 # Double-click a point to put it back. Esc or Done leaves. The math is in warp.js.
 P = window.Palette

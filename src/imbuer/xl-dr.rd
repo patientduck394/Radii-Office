@@ -1,10 +1,9 @@
-# radix: js
 # Imbuer, extras from the GitHub issues (part 2): one "data range" (dr) per sheet (#5, #14, #16).
 # s.dr = { h: header row, f: footer row or 0, cols: { columnIndex: { name, type } }, table: true/false }
 # - header, footer and last work as numbers in formulas (A@(last)), dr / dr.C / dr.3 / dr.alias / sheet.dr.alias point at the data under the header
 # - header arrows: sort (a view first, then make it permanent), filter, alias, type
 # - Form view shows one row at a time.
-def fn_cm40():
+def fn_4k7g():
     use strict
     X = (window.ImbuerXL := window.ImbuerXL or {})
     FE = window.FormulaEngine
@@ -43,9 +42,7 @@ def fn_cm40():
             if i % 2:
                 return part
             def find(nm):
-                def find_x(x):
-                    return x.name.toLowerCase() == nm.toLowerCase()
-                return book.sheets.find(find_x)
+                return book.sheets.find(lambda x: x.name.toLowerCase() == nm.toLowerCase())
             def colOf(t, key):
                 # dr.3, dr.C or a column alias
                 const d = X.dr(t)
@@ -74,9 +71,7 @@ def fn_cm40():
             part = part.replace(regex(r"(?:\b([A-Za-z_][A-Za-z0-9_]*)\.)?\bdr(?:\.([A-Za-z0-9_]+))?(?![\w(])", "g"), replace_m)
             if s.dr:
                 d = X.dr(s)
-                def replace_m_2(m, w):
-                    return String(d.h if w.toLowerCase() == "header" else (d.f or "#REF!" if w.toLowerCase() == "footer" else d.last))
-                part = part.replace(regex(r"\b(header|footer|last)\b(?!\s*\()", "gi"), replace_m_2)
+                part = part.replace(regex(r"\b(header|footer|last)\b(?!\s*\()", "gi"), lambda m, w: String(d.h if w.toLowerCase() == "header" else (d.f or "#REF!" if w.toLowerCase() == "footer" else d.last)))
             return part
         return f.split(regex(r'("(?:[^"]|"")*")', "")).map(map_part).join("")
     orig = FE.evaluateWorkbook
@@ -110,9 +105,7 @@ def fn_cm40():
         rows = ""
         cfor let c = 0; c <= ncols; c += 1:
             const k = (cur.cols or {})[c] or {}
-            def map_t(t):
-                return ("<option value=\"" + String(t) + "\"" + String(" selected" if t == (k.type or "") else "") + ">" + String(t or "any") + "</option>")
-            rows += ("<tr><td>" + String(L(c)) + "</td><td><input class=\"dlg-input\" data-a=\"" + String(c) + "\" value=\"" + String(escapeHtml(k.name or "")) + "\" placeholder=\"name\"></td><td><select data-t=\"" + String(c) + "\">" + String(["", "text", "number", "date", "yes/no"].map(map_t).join("")) + "</select></td></tr>")
+            rows += ("<tr><td>" + String(L(c)) + "</td><td><input class=\"dlg-input\" data-a=\"" + String(c) + "\" value=\"" + String(escapeHtml(k.name or "")) + "\" placeholder=\"name\"></td><td><select data-t=\"" + String(c) + "\">" + String(["", "text", "number", "date", "yes/no"].map(lambda t: ("<option value=\"" + String(t) + "\"" + String(" selected" if t == (k.type or "") else "") + ">" + String(t or "any") + "</option>")).join("")) + "</select></td></tr>")
         r = await openDialog({"title": "Data Range", "width": 460, "body": ("<label class=\"dlg-field\"><span>Header row</span><input class=\"dlg-input\" id=\"dr-h\" value=\"" + String(cur.h) + "\"></label><label class=\"dlg-field\"><span>Footer row (optional, 0 for none)</span><input class=\"dlg-input\" id=\"dr-f\" value=\"" + String(cur.f or 0) + "\"></label><label class=\"dlg-field\"><span><input type=\"checkbox\" id=\"dr-t\"" + String(" checked" if cur.table != False else "") + "> Table look for the header</span></label><p class=\"dlg-hint\">Give columns a name so you can write <b>dr.price</b> or <b>sheet.dr.price</b>. In formulas, <b>header</b>, <b>footer</b> and <b>last</b> are row numbers.</p><table class=\"dr-cols\">" + String(rows) + "</table><label class=\"dlg-field\"><span><input type=\"checkbox\" id=\"dr-off\"> Remove the data range from this sheet</span></label>"), "buttons": [{"label": "Save", "value": "ok", "primary": True}, {"label": "Cancel", "value": None}]})
         if r.value != "ok":
             return
@@ -163,9 +156,7 @@ def fn_cm40():
             b.textContent = "▾"
             b.title = "Column menu"
             b.style.cssText = f"left:{rc.x + rc.w - 18}px;top:{rc.y + 2}px"
-            def on_mousedown(e):
-                return e.stopPropagation()
-            b.addEventListener("mousedown", on_mousedown)
+            b.addEventListener("mousedown", lambda e: e.stopPropagation())
             def on_click(e):
                 e.stopPropagation()
                 X.headMenu(c, b)
@@ -177,15 +168,7 @@ def fn_cm40():
         s = sh()
         d = X.dr(s)
         k = (s.dr.cols or {})[c] or {}
-        def run_2():
-            return X.sortView(c, 1)
-        def run_3():
-            return X.sortView(c, -1)
-        def run_4():
-            return X.filterCol(c)
-        def run_5():
-            return X.showAll()
-        async def run_6():
+        async def run_2():
             v = await promptDialog("Column name", "Name for column " + L(c), k.name or "")
             if v is null:
                 return
@@ -193,7 +176,7 @@ def fn_cm40():
                 s.dr.cols = s.dr.cols or {}
                 s.dr.cols[c] = Object.assign({}, s.dr.cols[c], {"name": v.trim().replace(regex(r"\s+", "g"), "_")})
             change(change_fn_2)
-        async def run_7():
+        async def run_3():
             v = await promptDialog("Data type", "text, number, date or yes/no (empty for any)", k.type or "")
             if v is null:
                 return
@@ -201,9 +184,7 @@ def fn_cm40():
                 s.dr.cols = s.dr.cols or {}
                 s.dr.cols[c] = Object.assign({}, s.dr.cols[c], {"type": v.trim().toLowerCase()})
             change(change_fn_3)
-        def run_8():
-            return X.form()
-        items = [{"header": (k.name or L(c)) + (" · " + k.type if k.type else "")}, {"label": "Sort A to Z (view)", "icon": "sortAsc", "run": run_2}, {"label": "Sort Z to A (view)", "icon": "sortDesc", "run": run_3}, {"label": "Filter…", "icon": "funnel", "run": run_4}, {"label": "Show all rows", "icon": "eye", "run": run_5}, {"sep": True}, {"label": "Rename column (alias)…", "icon": "pencil", "run": run_6}, {"label": "Data type…", "icon": "table", "run": run_7}, {"label": "Form view…", "icon": "table", "run": run_8}]
+        items = [{"header": (k.name or L(c)) + (" · " + k.type if k.type else "")}, {"label": "Sort A to Z (view)", "icon": "sortAsc", "run": lambda: X.sortView(c, 1)}, {"label": "Sort Z to A (view)", "icon": "sortDesc", "run": lambda: X.sortView(c, -1)}, {"label": "Filter…", "icon": "funnel", "run": lambda: X.filterCol(c)}, {"label": "Show all rows", "icon": "eye", "run": lambda: X.showAll()}, {"sep": True}, {"label": "Rename column (alias)…", "icon": "pencil", "run": run_2}, {"label": "Data type…", "icon": "table", "run": run_3}, {"label": "Form view…", "icon": "table", "run": lambda: X.form()}]
         openMenu(anchor, items, {})
     X.headMenu = head_menu
     def rowsOf(s, d):
@@ -234,16 +215,12 @@ def fn_cm40():
         snap = rs.map(map_r)
         if not pending or pending.sheet != s.id:
             pending = {"sheet": s.id, "before": snap, "d": d}
-        def map_2(_, i):
-            return i
         def map_r_2(r):
             v = s.data[L(c) + r]
             return "" if v == undefined else (calc.values[book.active][L(c) + r] if calc and calc.values[book.active] and calc.values[book.active][L(c) + r] != undefined else v)
-        idx = rs.map(map_2)
+        idx = rs.map(lambda _, i: i)
         vals = rs.map(map_r_2)
-        def compare_a(a, b):
-            return dir * cmpVals(vals[a], vals[b]) or a - b
-        idx.sort(compare_a)
+        idx.sort(lambda a, b: dir * cmpVals(vals[a], vals[b]) or a - b)
         def change_fn_4():
             def each_r(r, i):
                 cfor let cc = d.c0; cc <= d.c1; cc += 1:
@@ -388,4 +365,4 @@ def fn_cm40():
         except Exception as e:
             pass
     setTimeout(later, 800)
-fn_cm40()
+fn_4k7g()

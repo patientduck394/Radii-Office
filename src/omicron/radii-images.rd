@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Radii Images: OpenDB Images! Browse and search the pictures in OpenDB,
 # Radii Office's own free database, and insert one!

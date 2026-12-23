@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Inkpath: turn text into real, editable paths!
 # The browser draws the text exactly like you see it (any font, weight, italic, spacing), then we trace the
 # outline of every letter and fit smooth curves to it. Letters with holes (like O and A) become an Exclude of
@@ -112,11 +112,7 @@ def traceLoops(a, W, H):
                 ["tl", "tr", "br", "bl"].forEach(each_c)
                 continue
             # one or three corners differ: cut off the odd corner
-            def find_c(c):
-                return C[c][2]
-            def find_c_2(c):
-                return not C[c][2]
-            odd = ["tl", "tr", "br", "bl"].find(find_c) if n == 1 else ["tl", "tr", "br", "bl"].find(find_c_2)
+            odd = ["tl", "tr", "br", "bl"].find(lambda c: C[c][2]) if n == 1 else ["tl", "tr", "br", "bl"].find(lambda c: not C[c][2])
             const around = {"tl": ["T", "L"], "tr": ["T", "R"], "br": ["R", "B"], "bl": ["B", "L"]}[odd]
             if n == 1 or n == 3:
                 add(around[0], around[1], C[odd][0], C[odd][1], C[odd][2])
@@ -138,9 +134,7 @@ def traceLoops(a, W, H):
             pts.push(pointOf(k))
             k = next.get(k)
         if pts.length > 8:
-            def map_p(p):
-                return {"x": p[0], "y": p[1]}
-            loops.push(pts.map(map_p))
+            loops.push(pts.map(lambda p: {"x": p[0], "y": p[1]}))
     return loops
 # ---------- 3. simplify and fit smooth curves (Schneider's algorithm) ----------
 def sub(a, b):
@@ -195,16 +189,12 @@ def rdp(pts, eps, closed):
         run(0, far)
         tail = pts.slice(far).concat([pts[0]])
         kept2 = rdpOpen(tail, eps)
-        def keep_2(_, m):
-            return keep[m]
-        first = pts.filter(keep_2)
+        first = pts.filter(lambda _, m: keep[m])
         return first.concat(kept2.slice(1, -1))
     keep[0] = 1
     keep[pts.length - 1] = 1
     run(0, pts.length - 1)
-    def keep_3(_, m):
-        return keep[m]
-    return pts.filter(keep_3)
+    return pts.filter(lambda _, m: keep[m])
 def rdpOpen(pts, eps):
     return rdp(pts, eps, False)
 def bezAt(b, t):
@@ -221,9 +211,7 @@ def chordParams(pts):
     for i in range(1, pts.length):
         u.push(u[i - 1] + len(sub(pts[i], pts[i - 1])))
     total = u[u.length - 1] or 1
-    def map_v(v):
-        return v / total
-    return u.map(map_v)
+    return u.map(lambda v: v / total)
 def generateBezier(pts, u, t1, t2):
     p0 = pts[0]
     p3 = pts[pts.length - 1]
@@ -330,11 +318,7 @@ def fitLoop(loop, eps, err):
             continue
         if dot(unit(v1), unit(v2)) < CORNER:
             corner[i] = True
-    def map_c(c, i):
-        return i if c else -1
-    def keep_i(i):
-        return i >= 0
-    cornerIdx = corner.map(map_c).filter(keep_i)
+    cornerIdx = corner.map(lambda c, i: i if c else -1).filter(lambda i: i >= 0)
     segs = []
     def closedPts(from_, to):
         # points from index "from" around to index "to" (inclusive), wrapping
@@ -410,26 +394,16 @@ def textToPieces(obj):
     if not shapes.length:
         return []
     # outer outlines and holes have opposite directions
-    def reduce_m(m, s):
-        return s if Math.abs(s.area) > Math.abs(m.area) else m
-    biggest = shapes.reduce(reduce_m, shapes[0])
+    biggest = shapes.reduce(lambda m, s: s if Math.abs(s.area) > Math.abs(m.area) else m, shapes[0])
     outerSign = Math.sign(biggest.area) or 1
-    def keep_s(s):
-        return Math.sign(s.area) == outerSign
-    def compare_a(a, b):
-        return Math.abs(a.area) - Math.abs(b.area)
-    outers = shapes.filter(keep_s).sort(compare_a)
-    def keep_s_2(s):
-        return Math.sign(s.area) != outerSign
-    holes = shapes.filter(keep_s_2)
+    outers = shapes.filter(lambda s: Math.sign(s.area) == outerSign).sort(lambda a, b: Math.abs(a.area) - Math.abs(b.area))
+    holes = shapes.filter(lambda s: Math.sign(s.area) != outerSign)
     def each_o(o):
         o.holes = []
     outers.forEach(each_o)
     def each_h(h):
         probe = h.raw[0]
-        def find_o(o):
-            return Math.abs(o.area) > Math.abs(h.area) and inside(probe, o.raw)
-        owner = outers.find(find_o)
+        owner = outers.find(lambda o: Math.abs(o.area) > Math.abs(h.area) and inside(probe, o.raw))
         if owner:
             owner.holes.push(h)
     holes.forEach(each_h)
@@ -448,23 +422,13 @@ def textToPieces(obj):
             y = cen.y + dx * sn + dy * cs
         return {"x": x, "y": y}
     keep = JSON.parse(JSON.stringify(obj))
-    def each_k(k):
-        return js("delete keep[k]")
-    ["text", "fontSize", "fontFamily", "fontWeight", "fontStyle", "underline", "strike", "letterSpacing", "textAlign", "x", "y", "rotation"].forEach(each_k)
+    js(r"""['text', 'fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 'underline', 'strike', 'letterSpacing', 'textAlign', 'x', 'y', 'rotation'].forEach((k) => delete keep[k]);""")
     def pathOf(s):
-        def map_b(b):
-            return b.map(place)
-        segs = s.segs.map(map_b)
+        segs = s.segs.map(lambda b: b.map(place))
         return Object.assign({}, JSON.parse(JSON.stringify(keep)), {"type": "path", "pathMode": "bezier", "nodes": nodesFromSegs(segs), "rotation": 0})
     result = []
     # left to right, like reading
-    def compare_a_2(a, b):
-        def map_p_2(p):
-            return p.x
-        def map_p_3(p):
-            return p.x
-        return Math.min(*a.raw.map(map_p_2)) - Math.min(*b.raw.map(map_p_3))
-    outers.sort(compare_a_2)
+    outers.sort(lambda a, b: Math.min(*a.raw.map(lambda p: p.x)) - Math.min(*b.raw.map(lambda p: p.x)))
     def each_o_2(o):
         parts = [pathOf(o)].concat(o.holes.map(pathOf))
         if parts.length == 1:

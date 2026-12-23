@@ -1,4 +1,4 @@
-# radix: js strict
+# radix: strict
 global onmessage
 # Radii Lab worker (Unlicense / CC0): trains and runs a tiny neural language model off the main thread, so the page never lags.
 # The model reads the last N words, looks each one up in an embedding table, mixes them in one tanh layer and predicts the next word (the core idea of a language model, kept small).
@@ -16,17 +16,9 @@ def build(text, size, N):
     cfg = SIZES[size] or SIZES.small
     toks = tokenize(text)
     freq = Map()
-    def each_t(t):
-        return freq.set(t, (freq.get(t) or 0) + 1)
-    toks.forEach(each_t)
-    def compare_a(a, b):
-        return b[1] - a[1]
-    def map_x(x):
-        return x[0]
-    def map_w(w, i):
-        return [w, i]
-    vocab = ["<s>", "<unk>", *[*freq.entries()].sort(compare_a).slice(0, cfg.V - 2).map(map_x)]
-    idx = Map(vocab.map(map_w))
+    toks.forEach(lambda t: freq.set(t, (freq.get(t) or 0) + 1))
+    vocab = ["<s>", "<unk>", *list(freq.entries()).sort(lambda a, b: b[1] - a[1]).slice(0, cfg.V - 2).map(lambda x: x[0])]
+    idx = Map(vocab.map(lambda w, i: [w, i]))
     V = vocab.length
     d = cfg.d
     h = cfg.h
@@ -131,19 +123,13 @@ def detok(ws):
     ws.forEach(each_w)
     return out.trim()
 def generate(m, prompt, n, temp, topk):
-    def map_w_2(w, i):
-        return [w, i]
     N = m.cfg.N
-    idx = Map(m.vocab.map(map_w_2))
+    idx = Map(m.vocab.map(lambda w, i: [w, i]))
     ids = []
     for i in range(N):
         ids.push(0)
-    def each_t_2(t):
-        return ids.push(idx.get(t) if idx.has(t) else 1)
-    tokenize(prompt).forEach(each_t_2)
-    def map_t(t):
-        return t
-    out = tokenize(prompt).map(map_t)
+    tokenize(prompt).forEach(lambda t: ids.push(idx.get(t) if idx.has(t) else 1))
+    out = tokenize(prompt).map(lambda t: t)
     recent = []
     sentences = 0
     for s in range(n):
@@ -159,9 +145,7 @@ def generate(m, prompt, n, temp, topk):
         cand = []
         for v in range(V):
             cand.push(v)
-        def compare_a_2(a, b):
-            return lg[b] - lg[a]
-        cand.sort(compare_a_2)
+        cand.sort(lambda a, b: lg[b] - lg[a])
         top = cand.slice(0, Math.max(2, topk))
         let mx = lg[top[0]]
         let z = 0
@@ -200,9 +184,7 @@ async def train(msg):
     ids = []
     for i in range(N):
         ids.push(0)
-    def each_t_3(t):
-        return ids.push(m.idx.get(t) if m.idx.has(t) else 1)
-    m.toks.forEach(each_t_3)
+    m.toks.forEach(lambda t: ids.push(m.idx.get(t) if m.idx.has(t) else 1))
     total = ids.length - N
     if total < 50:
         postMessage({"t": "error", "error": "That is too little text to learn from. Add a few paragraphs (at least a few hundred words)!"})
@@ -227,22 +209,16 @@ async def train(msg):
                 if Date.now() - t0 > 250:
                     postMessage({"t": "prog", "epoch": ep + 1, "epochs": epochs, "pct": (ep + s / cap) / epochs, "loss": sum / cnt})
                     t0 = Date.now()
-                def fn_r(r):
-                    return setTimeout(r, 0)
-                await Promise(fn_r)
+                await Promise(lambda r: setTimeout(r, 0))
         if cnt:
             m.loss.push(sum / cnt)
             postMessage({"t": "prog", "epoch": ep + 1, "epochs": epochs, "pct": (ep + 1) / epochs, "loss": sum / cnt, "sample": sample(m), "epochDone": True})
-    def keep_b(b, i, a):
-        return a.indexOf(b) == i
-    postMessage({"t": "done", "model": pack(m), "stopped": stopFlag}, [m.E.buffer, m.W1.buffer, m.b1.buffer, m.W2.buffer, m.b2.buffer].filter(keep_b))
+    postMessage({"t": "done", "model": pack(m), "stopped": stopFlag}, [m.E.buffer, m.W1.buffer, m.b1.buffer, m.W2.buffer, m.b2.buffer].filter(lambda b, i, a: a.indexOf(b) == i))
 def pack(m):
     return {"cfg": m.cfg, "vocab": m.vocab, "E": m.E, "W1": m.W1, "b1": m.b1, "W2": m.W2, "b2": m.b2, "loss": m.loss}
 def hydrate(p):
     m = Object.assign({}, p)
-    def map_w_3(w, i):
-        return [w, i]
-    m.idx = Map(p.vocab.map(map_w_3))
+    m.idx = Map(p.vocab.map(lambda w, i: [w, i]))
     m.E = Float32Array(p.E)
     m.W1 = Float32Array(p.W1)
     m.b1 = Float32Array(p.b1)
@@ -250,12 +226,10 @@ def hydrate(p):
     m.b2 = Float32Array(p.b2)
     m.loss = (p.loss or []).slice()
     return m
-def onmessage_xaoo(ev):
+def onmessage_ie2c(ev):
     m = ev.data
     if m.t == "train":
-        def on_error(e):
-            return postMessage({"t": "error", "error": String(e and e.message or e)})
-        train(m).catch(on_error)
+        train(m).catch(lambda e: postMessage({"t": "error", "error": String(e and e.message or e)}))
     elif m.t == "stop":
         stopFlag = True
     elif m.t == "gen":
@@ -270,4 +244,4 @@ def onmessage_xaoo(ev):
         except Exception as e:
             # none
             pass
-onmessage = onmessage_xaoo
+onmessage = onmessage_ie2c

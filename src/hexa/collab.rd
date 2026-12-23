@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Radii Collab adapter for Hexa! The calendar's events and the Boards (columns + cards) all sync
 # live: every event and every card is its own unit, and the card order inside each column is
 # merged so two people adding cards at once both keep theirs!
@@ -18,22 +18,16 @@ peersNow = []
 layer = None
 # ---------- Snapshot: events, boards, columns, cards ----------
 def snapshot():
-    def map_b(b):
-        return b.id
-    out = {"bo": app.boards().map(map_b)}
+    out = {"bo": app.boards().map(lambda b: b.id)}
     def each_e(e):
         out["e:" + e.id] = e
     app.events().forEach(each_e)
     def each_b(b):
         out["bm:" + b.id] = {"name": b.name}
-        def map_c(c):
-            return c.id
-        out["bc:" + b.id] = b.columns.map(map_c)
+        out["bc:" + b.id] = b.columns.map(lambda c: c.id)
         def each_c(c):
             out["cm:" + b.id + ":" + c.id] = {"name": c.name}
-            def map_k(k):
-                return k.id
-            out["ko:" + b.id + ":" + c.id] = c.cards.map(map_k)
+            out["ko:" + b.id + ":" + c.id] = c.cards.map(lambda k: k.id)
             def each_k(k):
                 out["k:" + k.id] = Object.assign({"b": b.id, "c": c.id}, k)
             c.cards.forEach(each_k)
@@ -62,16 +56,12 @@ def unit(k):
 def nameOr(u, fallback):
     return u.name if u and has(u.name) and u.name != False else fallback
 style = document.documentElement.style
-def each_2([k, v]):
-    return style.setProperty(k, v)
-Object.entries({"--rc-a": "#5eead4", "--rc-b": "#14b8a6", "--rc-rim": "#99f6e4", "--rc-glow": "rgba(20, 184, 166, 0.45)"}).forEach(each_2)
+Object.entries({"--rc-a": "#5eead4", "--rc-b": "#14b8a6", "--rc-rim": "#99f6e4", "--rc-glow": "rgba(20, 184, 166, 0.45)"}).forEach(lambda [k, v]: style.setProperty(k, v))
 def where(cur):
     if not cur:
         return "Looking around"
     if cur.v == "boards":
-        def find_x(x):
-            return x.id == cur.b
-        b = app.boards().find(find_x)
+        b = app.boards().find(lambda x: x.id == cur.b)
         return "On board " + ("\"" + b.name + "\"" if b else "")
     return "Viewing " + (app.MONTHS[cur.m] + " " + cur.y if has(cur.m) else "the calendar")
 def paint():
@@ -83,21 +73,15 @@ def paint():
         layer.className = "rc-tabdots"
         layer.style.cssText = "display:flex;gap:5px;align-items:center;margin-left:10px"
         host.after(layer)
-    def map_p(p):
-        return {"key": p.id, "tag": "i", "cls": "", "html": "", "title": p.name + " · " + where(p.cur), "style": "background:" + p.color + ";width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"}
-    RC.keyed(layer, peersNow.map(map_p))
-    def each_e_2(e):
-        return e.removeAttribute("data-rc-id")
-    document.querySelectorAll("[data-rc-id]").forEach(each_e_2)
+    RC.keyed(layer, peersNow.map(lambda p: {"key": p.id, "tag": "i", "cls": "", "html": "", "title": p.name + " · " + where(p.cur), "style": "background:" + p.color + ";width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"}))
+    document.querySelectorAll("[data-rc-id]").forEach(lambda e: e.removeAttribute("data-rc-id"))
 def redraw():
     app.render()
     if app.state.view == "boards":
         app.renderBoards()
 def findThing(kind, id):
     if kind == "e":
-        def find_e(e):
-            return e.id == id
-        return app.events().find(find_e) or None
+        return app.events().find(lambda e: e.id == id) or None
     for b in app.boards():
         for c in b.columns:
             for k in c.cards:
@@ -110,11 +94,7 @@ def updateThing(kind, id, f):
     if kind == "e":
         app.state.events = app.events().map(swap)
     else:
-        def map_b_2(b):
-            def map_c_2(c):
-                return Object.assign({}, c, {"cards": c.cards.map(swap)})
-            return Object.assign({}, b, {"columns": b.columns.map(map_c_2)})
-        app.state.boards = app.boards().map(map_b_2)
+        app.state.boards = app.boards().map(lambda b: Object.assign({}, b, {"columns": b.columns.map(lambda c: Object.assign({}, c, {"cards": c.cards.map(swap)}))}))
 def commit():
     app.persist()
     redraw()
@@ -150,12 +130,8 @@ def apply_2(_changed, full, lost):
             return has(RC.unit("cm:" + bid + ":" + cid))
         def map_cid(cid):
             here = cardsBy[bid + ":" + cid] or []
-            def order_fn_id(id):
-                return here.includes(id)
-            ids = order("ko:" + bid + ":" + cid, order_fn_id)
-            def keep_id(id):
-                return not ids.includes(id)
-            ids = ids.concat(here.filter(keep_id))
+            ids = order("ko:" + bid + ":" + cid, lambda id: here.includes(id))
+            ids = ids.concat(here.filter(lambda id: not ids.includes(id)))
             def map_id(id):
                 k = unit("k:" + id)
                 if k:
@@ -165,12 +141,8 @@ def apply_2(_changed, full, lost):
             return {"id": cid, "name": nameOr(unit("cm:" + bid + ":" + cid), "Column"), "cards": ids.map(map_id)}
         cols = order("bc:" + bid, cExists).map(map_cid)
         return {"id": bid, "name": nameOr(unit("bm:" + bid), "Board"), "columns": cols}
-    def keep_b(b):
-        return b.columns.length
-    nextBoards = order("bo", bExists).map(map_bid).filter(keep_b)
-    def keep_e(e):
-        return e and typeof(e.title) == "string" and app.parseDate(e.date)
-    evs = Array.from(RC.unitKeys("e:")).map(unit).filter(keep_e)
+    nextBoards = order("bo", bExists).map(map_bid).filter(lambda b: b.columns.length)
+    evs = Array.from(RC.unitKeys("e:")).map(unit).filter(lambda e: e and typeof(e.title) == "string" and app.parseDate(e.date))
     app.state.events = evs
     app.state.boards = nextBoards
     app.ensureBoards()
@@ -183,8 +155,6 @@ def apply_2(_changed, full, lost):
     redraw()
     paint()
     return again
-def mergeable_2(k):
-    return k == "bo" or k.startsWith("bc:") or k.startsWith("ko:")
 def begin_2(mode):
     if mode == "guest":
         app.state.events = []
@@ -235,18 +205,18 @@ def follow_2(cur):
 def list_2():
     out = []
     def each_x(x):
-        def each_c_2(c):
+        def each_c_3(c):
             out.push({"id": "e|" + x.id + "|" + c.id, "where": "Event · " + x.title, "items": c.items})
-        return (x.comments or []).forEach(each_c_2)
+        return (x.comments or []).forEach(each_c_3)
     app.events().forEach(each_x)
     def each_b_2(b):
-        def each_col(col):
-            def each_k_3(k):
-                def each_c_3(c):
+        def each_col_2(col):
+            def each_k_6(k):
+                def each_c_11(c):
                     out.push({"id": "k|" + k.id + "|" + c.id, "where": "Card · " + k.title, "items": c.items})
-                return (k.comments or []).forEach(each_c_3)
-            return col.cards.forEach(each_k_3)
-        return b.columns.forEach(each_col)
+                return (k.comments or []).forEach(each_c_11)
+            return col.cards.forEach(each_k_6)
+        return b.columns.forEach(each_col_2)
     app.boards().forEach(each_b_2)
     return out
 def add_2(text, me):
@@ -262,18 +232,14 @@ def add_2(text, me):
 def reply_2(id, text, me):
     kind, tid, cid = id.split("|")
     def update_thing_fn_t_2(t):
-        def map_c_3(c):
-            return Object.assign({}, c, {"items": (c.items or []).concat([comment(me, text)])}) if c.id == cid else c
-        t.comments = (t.comments or []).map(map_c_3)
+        t.comments = (t.comments or []).map(lambda c: Object.assign({}, c, {"items": (c.items or []).concat([comment(me, text)])}) if c.id == cid else c)
         return t
     updateThing(kind, tid, update_thing_fn_t_2)
     commit()
 def resolve_2(id):
     kind, tid, cid = id.split("|")
     def update_thing_fn_t_3(t):
-        def keep_c(c):
-            return c.id != cid
-        cs = (t.comments or []).filter(keep_c)
+        cs = (t.comments or []).filter(lambda c: c.id != cid)
         if cs.length:
             t.comments = cs
         else:
@@ -297,7 +263,7 @@ def jump_2(id):
         app.render()
     elif kind == "k" and app.state.view != "boards":
         app.setViewMode("boards")
-adapter = {"snapshot": snapshot, "apply": apply_2, "mergeable": mergeable_2, "begin": begin_2, "backup": backup_2, "hasBackup": has_backup, "restore": restore_2, "cursor": cursor_2, "where": where, "drawCursors": draw_cursors, "follow": follow_2, "comments": {"hint": "Comment on the event or card you opened", "list": list_2, "add": add_2, "reply": reply_2, "resolve": resolve_2, "jump": jump_2}}
+adapter = {"snapshot": snapshot, "apply": apply_2, "mergeable": lambda k: k == "bo" or k.startsWith("bc:") or k.startsWith("ko:"), "begin": begin_2, "backup": backup_2, "hasBackup": has_backup, "restore": restore_2, "cursor": cursor_2, "where": where, "drawCursors": draw_cursors, "follow": follow_2, "comments": {"hint": "Comment on the event or card you opened", "list": list_2, "add": add_2, "reply": reply_2, "resolve": resolve_2, "jump": jump_2}}
 # Comments go on the event or card you last opened!
 def on_click(e):
     el = e.target.closest and e.target.closest("[onclick]")
@@ -318,24 +284,18 @@ def on_click_2(e):
     first = card.querySelector("div")
     t = first.textContent if first else undefined
     def each_b_3(b):
-        def each_c_4(c):
-            def each_k_4(k):
+        def each_c_13(c):
+            def each_k_10(k):
                 if k.title == t:
                     picked = {"kind": "k", "id": k.id}
-            return c.cards.forEach(each_k_4)
-        return b.columns.forEach(each_c_4)
+            return c.cards.forEach(each_k_10)
+        return b.columns.forEach(each_c_13)
     app.boards().forEach(each_b_3)
 document.addEventListener("click", on_click_2, True)
 RC.init({"app": "hexa", "appName": "Hexa", "docName": "calendar", "adapter": adapter})
-def push_fn():
-    return RC.changed()
-app.persistHooks.push(push_fn)
-def push_fn_2():
-    return RC.cursorMoved()
-app.renderHooks.push(push_fn_2)
-def push_fn_3():
-    return RC.cursorMoved()
-app.viewHooks.push(push_fn_3)
+app.persistHooks.push(lambda: RC.changed())
+app.renderHooks.push(lambda: RC.cursorMoved())
+app.viewHooks.push(lambda: RC.cursorMoved())
 tr = document.querySelector("#os-title .os-tr")
 if tr:
     tr.insertBefore(RC.shareButton(), tr.firstChild)

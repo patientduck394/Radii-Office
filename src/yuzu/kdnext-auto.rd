@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Keydown Next for Yuzu: custom @style tags, live {{values}} and ::chart/::poll/::quiz/::timer/::map blocks come alive in message bodies and the compose preview!
 sel = ".yz-read-body.keydown-doc, #yz-compose-preview"
 def run(el):
@@ -11,7 +11,5 @@ def run(el):
     el.__kdnSig = el.innerHTML
 def scan():
     document.querySelectorAll(sel).forEach(run)
-def fn():
-    return scan()
-MutationObserver(fn).observe(document.body, {"childList": True, "subtree": True, "characterData": True})
+MutationObserver(lambda: scan()).observe(document.body, {"childList": True, "subtree": True, "characterData": True})
 scan()

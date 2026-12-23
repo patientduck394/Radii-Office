@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Vida games, part 4: Lap Splash, a swimming race seen from above. Four lanes, three rivals. Swim by tapping Left and Right (or A and D, or click) in rhythm: each stroke pushes you forward and the water slows you down
 # again. Change lanes with Up and Down (or the mouse) to dodge floaties and pick up the orange speed rings. First to the wall wins.
 TRACK = 5200
@@ -32,12 +32,10 @@ def build():
         x += rnd(190, 280)
     return {"obs": obs, "toks": toks}
 def swim_2(onClose):
-    def start_2(g):
+    def start_3(g):
         w = build()
-        def map_ln(ln, i):
-            return {"me": False, "x": 0, "y": LY(ln), "lane": ln, "v": 0, "cap": CAPS[i + 1], "ph": Math.random() * 6, "fin": 0, "base": 285 + i * 14 + rnd(-10, 10), "burst": Math.random() * 6}
-        g.S = {"obs": w.obs, "toks": w.toks, "t": 0, "cd": 3.4, "tokens": 0, "done": False, "finishT": 0, "order": [], "useMouse": False, "side": 0, "lastTap": -9, "sw": [{"me": True, "x": 0, "y": LY(1), "lane": 1, "v": 0, "cap": CAPS[0], "ph": 0, "fin": 0}, *[0, 2, 3].map(map_ln)]}
-    def key_2(g, k, down):
+        g.S = {"obs": w.obs, "toks": w.toks, "t": 0, "cd": 3.4, "tokens": 0, "done": False, "finishT": 0, "order": [], "useMouse": False, "side": 0, "lastTap": -9, "sw": [{"me": True, "x": 0, "y": LY(1), "lane": 1, "v": 0, "cap": CAPS[0], "ph": 0, "fin": 0}, *[0, 2, 3].map(lambda ln, i: {"me": False, "x": 0, "y": LY(ln), "lane": ln, "v": 0, "cap": CAPS[i + 1], "ph": Math.random() * 6, "fin": 0, "base": 285 + i * 14 + rnd(-10, 10), "burst": Math.random() * 6})]}
+    def key_3(g, k, down):
         S = g.S
         if not down or S.cd > 0:
             return
@@ -52,18 +50,18 @@ def swim_2(onClose):
             stroke(g, -1)
         elif k == "ArrowRight" or k == "d":
             stroke(g, 1)
-    def down_2(g):
+    def down_3(g):
         S = g.S
         if S.cd > 0:
             return
         stroke(g, -S.side or 1)
-    def move_2(g, p):
+    def move_3(g, p):
         S = g.S
         if not S:
             return
         S.useMouse = True
         S.mouseLane = rr(Math.floor((p.y - TOPY) / 100), 0, 3)
-    def update_2(g, dt):
+    def update_3(g, dt):
         S = g.S
         me = S.sw[0]
         if S.cd > 0:
@@ -78,7 +76,7 @@ def swim_2(onClose):
             S.t += dt
         if S.useMouse and S.mouseLane != None:
             me.lane = S.mouseLane
-        def each_s(s, i):
+        def each_s_4(s, i):
             if s.fin:
                 s.v *= Math.pow(0.4, dt)
                 s.x += s.v * dt
@@ -89,15 +87,9 @@ def swim_2(onClose):
                 if s.burst < -0.7:
                     s.burst = rnd(2, 5)
                 s.v += (tgt - s.v) * Math.min(1, dt * 2.4)
-                def find_o(o):
-                    return o.lane == s.lane and o.x - s.x > 30 and o.x - s.x < 200
-                near = S.obs.find(find_o)
+                near = S.obs.find(lambda o: o.lane == s.lane and o.x - s.x > 30 and o.x - s.x < 200)
                 if near and Math.random() < dt * 3:
-                    def keep_l(l):
-                        def any_o(o):
-                            return o.lane == l and Math.abs(o.x - near.x) < 120
-                        return l >= 0 and l < LANES and not S.obs.some(any_o)
-                    opts = [s.lane - 1, s.lane + 1].filter(keep_l)
+                    opts = [s.lane - 1, s.lane + 1].filter(lambda l: l >= 0 and l < LANES and not S.obs.some(lambda o: o.lane == l and Math.abs(o.x - near.x) < 120))
                     if opts.length:
                         s.lane = opts[Math.floor(Math.random() * opts.length)]
             s.y += (LY(s.lane) - s.y) * Math.min(1, dt * 9)
@@ -106,7 +98,7 @@ def swim_2(onClose):
             s.v = rr(s.v, 0, 470)
             s.x += s.v * dt
             s.ph += s.v * dt * 0.045
-            def each_o(o):
+            def each_o_4(o):
                 if o.lane == s.lane and Math.abs(o.x - s.x) < 40 and Math.abs(s.y - LY(o.lane)) < 40 and not (o.hitBy and o.hitBy.includes(s)):
                     (o.hitBy := o.hitBy or []).push(s)
                     s.v *= 0.3
@@ -115,16 +107,16 @@ def swim_2(onClose):
                         g.shake = 0.2
                         g.tone(170, 0.25, "sawtooth", 0.05)
                         g.say("Splash! Slowed down", 0.8)
-            S.obs.forEach(each_o)
+            S.obs.forEach(each_o_4)
             if s.me:
-                def each_tk(tk):
+                def each_tk_3(tk):
                     if not tk.taken and tk.lane == s.lane and Math.abs(tk.x - s.x) < 34:
                         tk.taken = True
                         s.v = Math.min(470, s.v + 120)
                         S.tokens += 1
                         g.tone(900, 0.12, "sine", 0.07)
                         g.burst(640, s.y, 12, ["#f97316", "#fff"], 220)
-                S.toks.forEach(each_tk)
+                S.toks.forEach(each_tk_3)
             if s.x >= TRACK and not s.fin:
                 s.fin = S.t
                 S.order.push(s)
@@ -133,15 +125,15 @@ def swim_2(onClose):
                     pts = Math.max(0, Math.round(1200 - S.t * 45 + S.tokens * 20 + (4 - place) * 120))
                     g.score = pts
                     S.done = True
-                    def later():
+                    def later_2():
                         if g.mode == "play":
                             g.over(["1st", "2nd", "3rd", "4th"][place - 1] + " place in " + S.t.toFixed(1) + "s  ·  " + pts + " points")
-                    setTimeout(later, 900)
-        S.sw.forEach(each_s)
-        def each_o_2(o):
+                    setTimeout(later_2, 900)
+        S.sw.forEach(each_s_4)
+        def each_o_5(o):
             o.hit = Math.max(0, o.hit - dt)
-        S.obs.forEach(each_o_2)
-    def draw_2(g):
+        S.obs.forEach(each_o_5)
+    def draw_3(g):
         c = g.c
         S = g.S
         W = g.W
@@ -191,7 +183,6 @@ def swim_2(onClose):
                 c.moveTo(x, y)
                 c.lineTo(x + 70, y)
                 c.stroke()
-        # lane ropes
         cfor let i = 0; i <= LANES; i += 1:
             const y = TOPY + i * 100
             for x in range(-(cx % 14), W, 14):
@@ -199,7 +190,6 @@ def swim_2(onClose):
                 c.beginPath()
                 c.arc(x, y, 5 if i == 0 or i == LANES else 4, 0, 7)
                 c.fill()
-        # start wall and the finish
         if cx < 80:
             c.fillStyle = "#ffffff"
             c.fillRect(0, TOPY, 70 - cx, BOTY - TOPY)
@@ -212,8 +202,7 @@ def swim_2(onClose):
                 c.fillRect(fx + 14, TOPY + k * 20, 14, 20)
             c.fillStyle = "#fff"
             c.fillRect(fx + 28, TOPY, W, BOTY - TOPY)
-        # obstacles and rings
-        def each_tk_2(tk):
+        def each_tk_4(tk):
             if tk.taken:
                 return
             const x = tk.x - cx
@@ -230,8 +219,8 @@ def swim_2(onClose):
             c.beginPath()
             c.arc(x, y, 15, 0.3, 1.8)
             c.stroke()
-        S.toks.forEach(each_tk_2)
-        def each_o_3(o):
+        S.toks.forEach(each_tk_4)
+        def each_o_6(o):
             const x = o.x - cx
             const y = LY(o.lane) + Math.sin(tm * 2 + o.x) * 3
             if x < -60 or x > W + 60:
@@ -271,11 +260,8 @@ def swim_2(onClose):
                 c.arc(26, 0, 26, Math.PI - 1.1, Math.PI + 1.1)
                 c.stroke()
                 c.restore()
-        S.obs.forEach(each_o_3)
-        # swimmers
-        def compare_a(a, b):
-            return a.y - b.y
-        def each_s_2(s):
+        S.obs.forEach(each_o_6)
+        def each_s_5(s):
             const x = s.x - cx
             const y = s.y
             if x < -80 or x > W + 80:
@@ -324,15 +310,14 @@ def swim_2(onClose):
                 c.closePath()
                 c.fill()
             c.restore()
-        S.sw.slice().sort(compare_a).forEach(each_s_2)
+        S.sw.slice().sort(lambda a, b: a.y - b.y).forEach(each_s_5)
         c.restore()
         c.fillStyle = "#fff"
         c.fillRect(0, BOTY + 4, W, H - BOTY)
-        # HUD: a little map of the race, the speed and the clock
         c.fillStyle = "rgba(15,23,42,.12)"
         g.rr(40, 36, W - 80, 10, 5)
         c.fill()
-        def each_s_3(s):
+        def each_s_6(s):
             c.fillStyle = s.cap
             c.strokeStyle = "#0891b2"
             c.lineWidth = 2
@@ -340,7 +325,7 @@ def swim_2(onClose):
             c.arc(40 + (W - 80) * Math.min(1, s.x / TRACK), 41, 9 if s.me else 7, 0, 7)
             c.fill()
             c.stroke()
-        S.sw.forEach(each_s_3)
+        S.sw.forEach(each_s_6)
         c.textAlign = "left"
         c.fillStyle = "#0c2f3f"
         c.font = g.font(700, 14)
@@ -375,7 +360,7 @@ def swim_2(onClose):
             n = String(Math.ceil(S.cd))
             c.strokeText("Ready" if S.cd > 3 else n, W / 2, 330)
             c.fillText("Ready" if S.cd > 3 else n, W / 2, 330)
-    return window.GameKit.run({"title": ["Lap", "Splash"], "sub": "Swim to the wall before your rivals!", "bestKey": "vida_swim_best", "unit": " points", "onClose": onClose, "help": ["Tap Left and Right (or A and D, or click) in rhythm to swim", "Up and Down (or the mouse) change lanes  ·  dodge floaties, grab the orange rings"], "start": start_2, "key": key_2, "down": down_2, "move": move_2, "update": update_2, "draw": draw_2})
+    return window.GameKit.run({"title": ["Lap", "Splash"], "sub": "Swim to the wall before your rivals!", "bestKey": "vida_swim_best", "unit": " points", "onClose": onClose, "help": ["Tap Left and Right (or A and D, or click) in rhythm to swim", "Up and Down (or the mouse) change lanes  ·  dodge floaties, grab the orange rings"], "start": start_3, "key": key_3, "down": down_3, "move": move_3, "update": update_3, "draw": draw_3})
 window.GameKit.swim = swim_2
 def stroke(g, side):
     S = g.S

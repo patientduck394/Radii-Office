@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Image resize handles (Writeout + Bitbook)! Click a picture and it gets
 # eight big, easy-to-grab handles: four corners (they keep the picture's

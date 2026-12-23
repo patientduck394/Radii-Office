@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Writeout's document tools! The things a real document needs and a
 # notebook doesn't: a Table of Contents (with page numbers), Footnotes,

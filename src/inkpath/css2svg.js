@@ -1508,7 +1508,7 @@
   function find_b(b) {
     return /Export PNG/.test(b.textContent);
   }
-  exp = [...document.querySelectorAll(".aero-sidebar .action-btn")].find(find_b);
+  exp = Array.from(document.querySelectorAll(".aero-sidebar .action-btn")).find(find_b);
   if (exp) {
     b = document.createElement("button");
     b.className = "action-btn";

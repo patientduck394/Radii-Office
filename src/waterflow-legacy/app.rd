@@ -1,4 +1,3 @@
-# radix: js
 # ==========================================
 # PART 1: GLOBAL ELEMENT SELECTORS & STATE
 # ==========================================
@@ -8,7 +7,7 @@ toggleZone = document.getElementById("toggle-zone")
 toggleIcon = document.getElementById("toggle-icon")
 # Waterflow keeps its own pads (waterflow_save_slot_N), so it never shares documents with Writeout!
 # (It used to save under Writeout's writedown_save_slot_N keys: the first run copies those over once.)
-def fn_oojt():
+def fn_xbxh():
     try:
         if localStorage.getItem("waterflow_storage_split_v1") == "1":
             return
@@ -21,7 +20,7 @@ def fn_oojt():
         localStorage.setItem("waterflow_storage_split_v1", "1")
     except Exception as e:
         pass
-fn_oojt()
+fn_xbxh()
 # Track active document tracking loops
 currentActivePadId = "1"
 isInitialBootSync = True
@@ -100,7 +99,7 @@ if toggleZone:
             toggleIcon.style.transform = "rotate(0deg)"
     toggleZone.addEventListener("click", on_click)
 # Link button click events to handle pad switches
-def each_btn_oojt(btn):
+def each_btn_xbxh(btn):
     # Map your silver button data-pad slot tag programmatically if missing
     if btn.id == "btn-one-time-table":
         btn.setAttribute("data-pad", "3")
@@ -111,7 +110,7 @@ def each_btn_oojt(btn):
         playAeroClickSound(550, 0.1)
         loadActivePadDataStream(targetPadSlot)
     btn.addEventListener("click", on_click_2)
-document.querySelectorAll(".pad-toggle-btn, #btn-one-time-table").forEach(each_btn_oojt)
+document.querySelectorAll(".pad-toggle-btn, #btn-one-time-table").forEach(each_btn_xbxh)
 def initializeAmbientDroplets():
     dropletCount = 6
     cfor let i = 0; i < dropletCount; i += 1:
@@ -1132,7 +1131,7 @@ if canvas:
 # ==========================================
 # PART 8: FORMATTING HELP DIALOG PANEL MODAL
 # ==========================================
-def on_domcontentloaded_oojt():
+def on_domcontentloaded_xbxh():
     helpBtn = document.getElementById("help-trigger-btn")
     closeBtn = document.getElementById("dialog-close-btn")
     confirmBtn = document.getElementById("dialog-confirm-btn")
@@ -1160,11 +1159,11 @@ def on_domcontentloaded_oojt():
             if e.target == overlay:
                 closeHelpDialog()
         overlay.addEventListener("click", on_click_36)
-document.addEventListener("DOMContentLoaded", on_domcontentloaded_oojt)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_xbxh)
 # ==========================================
 # PART 9: MANAGEMENT CONTROL CENTER (SETTINGS)
 # ==========================================
-def on_domcontentloaded_oojt_2():
+def on_domcontentloaded_xbxh_2():
     settingsBtn = document.getElementById("settings-trigger-btn")
     closeBtn = document.getElementById("settings-close-btn")
     confirmBtn = document.getElementById("settings-confirm-btn")
@@ -1212,7 +1211,7 @@ def on_domcontentloaded_oojt_2():
                 setTimeout(later_2, 2000)
                 closeSettingsWindow()
         wipeBtn.addEventListener("click", on_click_38)
-document.addEventListener("DOMContentLoaded", on_domcontentloaded_oojt_2)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_xbxh_2)
 # ==========================================
 # PART 10: .KD FILE SAVE, EXPORT & IMPORT ENGINE
 # ==========================================
@@ -1261,7 +1260,7 @@ def importKeydownFile(inputEvent):
     fileReaderInstance.onload = onload_2
     fileReaderInstance.readAsText(fileTarget)
 # Attach Event Listeners on DOM Ready
-def on_domcontentloaded_oojt_3():
+def on_domcontentloaded_xbxh_3():
     exportBtn = document.getElementById("export-kd-btn")
     importBtn = document.getElementById("import-kd-btn")
     fileInput = document.getElementById("kd-file-input")
@@ -1277,4 +1276,4 @@ def on_domcontentloaded_oojt_3():
             # Reset input so importing the same file twice triggers the change handler
             fileInput.value = ""
         fileInput.addEventListener("change", on_change)
-document.addEventListener("DOMContentLoaded", on_domcontentloaded_oojt_3)
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_xbxh_3)

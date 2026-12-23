@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Inkpath drawings (.kv) in Writeout and Bitbook! Insert > "Inkpath
 # Drawing (.kv)..." (or the Image picker, or dropping a .kv file on the
@@ -7,7 +6,7 @@
 # picture in at the caret: gradients, effects, booleans and all!
 # window.RadiiKV.toImage(text) -> Promise of { src, width, height }
 # =====================================================================
-def fn_g1qx():
+def fn_4851():
     use strict
     RENDERER = "/inkpath/render.html"
     frameReady = None
@@ -159,9 +158,7 @@ def fn_g1qx():
                     at.setStart(p.offsetNode, p.offset)
         except Exception as err:
             pass
-        def each_f(f):
-            return addFile(f, at)
-        kv.forEach(each_f)
+        kv.forEach(lambda f: addFile(f, at))
     editor().addEventListener("drop", on_drop, True)
     # Classic Insert menu: "Inkpath Drawing (.kv)..." right under "Image..."!
     after = document.querySelector("#insert-menu-popup [data-insert=\"image\"]")
@@ -185,4 +182,4 @@ def fn_g1qx():
                 return
             return orig.apply(this, arguments)
         window.runInsertKind = run_insert_kind
-fn_g1qx()
+fn_4851()

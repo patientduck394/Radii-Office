@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Custom fonts for Pally and Vida (Unlicense). One shared library per browser:
 # - add .ttf .otf .woff .woff2 files (they are kept in IndexedDB and registered with the page)
 # - or use a font that is already installed on the computer, by name (Chrome can list them all)

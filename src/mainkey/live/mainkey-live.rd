@@ -1,4 +1,3 @@
-# radix: js
 # mainkey-live.js — turn a Mainkey .kb file into a live database on any website!
 #
 # Zero setup: put database.kb and this file next to your page, then add
@@ -19,7 +18,7 @@
 #
 # Reading YAML .kb files uses js-yaml (loaded from cdnjs on demand if it isn't
 # on the page already). JSON .kb files need nothing extra!
-def fn_root_xtlh(root):
+def fn_root_1a9l(root):
     use strict
     VERSION = "1.1.0"
     YAML_CDN = "https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"
@@ -1975,4 +1974,4 @@ def fn_root_xtlh(root):
             def later_4():
                 scan()
             setTimeout(later_4, 0)
-fn_root_xtlh(globalThis if typeof(globalThis) != "undefined" else this)
+fn_root_1a9l(globalThis if typeof(globalThis) != "undefined" else this)

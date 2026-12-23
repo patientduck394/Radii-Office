@@ -1,18 +1,17 @@
-# radix: js
 # Flowbin entities (Unlicense / CC0): a workspace is a set of small items (a page, a database row, a file, a workflow, a comment...) so that
 # people and agents can change DIFFERENT items at the same time without ever colliding, and the same item can be merged field by field.
 # This file is shared by the app and by the Flowbin Cloud server (which lets outside agents use the same tools).
-def fn_root_oz79(root):
+def fn_root_b4i9(root):
     use strict
     FB = root.Flowbin
     E = (FB.entities := {})
     # stable text for comparing and hashing (keys sorted)
     def stable(v):
         def stringify_fn_k(k, x):
-            def reduce_o(o, key):
+            def reduce_o_2(o, key):
                 o[key] = x[key]
                 return o
-            return Object.keys(x).sort().reduce(reduce_o, {}) if x and typeof(x) == "object" and not Array.isArray(x) else x
+            return Object.keys(x).sort().reduce(reduce_o_2, {}) if x and typeof(x) == "object" and not Array.isArray(x) else x
         return JSON.stringify(v, stringify_fn_k)
     E.stable = stable
     def hash_2(s):
@@ -34,9 +33,7 @@ def fn_root_oz79(root):
             declare rows, rest
             out.set("p:" + p.id, {"kind": "p", "json": stable(rest)})
             if p.type == "database":
-                def each_r(r, i):
-                    return out.set("r:" + p.id + ":" + r.id, {"kind": "r", "json": stable(Object.assign({}, r, {"db": p.id, "pos": i}))})
-                (rows or []).forEach(each_r)
+                (rows or []).forEach(lambda r, i: out.set("r:" + p.id + ":" + r.id, {"kind": "r", "json": stable(Object.assign({}, r, {"db": p.id, "pos": i}))}))
         for f in Object.values(ws.files or {}):
             out.set("f:" + f.id, {"kind": "f", "json": stable(f)})
         for w in Object.values(ws.workflows or {}):
@@ -71,9 +68,7 @@ def fn_root_oz79(root):
                 ws.comments[d.id] = d
             elif e.kind == "s":
                 ws.settings = d
-        def compare_a(a, b):
-            return (a.pos or 0) - (b.pos or 0)
-        rows.sort(compare_a)
+        rows.sort(lambda a, b: (a.pos or 0) - (b.pos or 0))
         for r in rows:
             db = ws.pages[r.db]
             if db:
@@ -101,9 +96,7 @@ def fn_root_oz79(root):
             if not db:
                 return
             db.rows = db.rows or []
-            def find_index_r(r):
-                return r.id == rowId
-            i = db.rows.findIndex(find_index_r)
+            i = db.rows.findIndex(lambda r: r.id == rowId)
             if not d:
                 if i >= 0:
                     db.rows.splice(i, 1)
@@ -142,9 +135,7 @@ def fn_root_oz79(root):
         m = b.length
         if n * m > 2.5e6:
             return None
-        def from_fn():
-            return Uint16Array(m + 1)
-        dp = Array.from({"length": n + 1}, from_fn)
+        dp = Array.from({"length": n + 1}, lambda: Uint16Array(m + 1))
         cfor let i = n - 1; i >= 0; i -= 1:
             cfor let j = m - 1; j >= 0; j -= 1:
                 dp[i][j] = dp[i + 1][j + 1] + 1 if a[i] == b[j] else Math.max(dp[i + 1][j], dp[i][j + 1])
@@ -176,12 +167,8 @@ def fn_root_oz79(root):
         pt = lcs(B, T)
         if not pm or not pt:
             return theirs + "\n\n" + mine
-        def map_2([i, j]):
-            return [i, j]
-        def map_3([i, j]):
-            return [i, j]
-        mapM = Map(pm.map(map_2))
-        mapT = Map(pt.map(map_3))
+        mapM = Map(pm.map(lambda [i, j]: [i, j]))
+        mapT = Map(pt.map(lambda [i, j]: [i, j]))
         # anchors: base lines that survived unchanged on both sides
         anchors = []
         for i in range(B.length):
@@ -262,4 +249,4 @@ def fn_root_oz79(root):
             # both changed the same thing: the person pushing wins
         return out
     E.mergeItem = merge_item
-fn_root_oz79(window if typeof(window) != "undefined" else globalThis)
+fn_root_b4i9(window if typeof(window) != "undefined" else globalThis)

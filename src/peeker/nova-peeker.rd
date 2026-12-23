@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Nova for Peeker: a slim tool dock, a top bar with a jump-to-anything palette, a floating tool capsule (Peeker's own
 # toolbar, restyled), flyout panels and a status pill. It is its own interface, and it only presses Peeker's own buttons,

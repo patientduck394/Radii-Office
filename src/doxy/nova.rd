@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Nova: a layout for every Radii Office app (made in Writeout first)! A slim tool dock on the left, floating tool panels, a format capsule that hovers
 # over the page, a jump-to-anything palette and a status pill. It is its own interface (nothing here reuses the Office
@@ -7,7 +6,7 @@
 # Look: "flat soft" buttons. A button's border is its main color and its fill is a lighter tint of that color.
 # Icons: Vadivam first, then Gravity UI Icons, then Lucide (see nova-icons.js and ATTRIBUTIONS.md).
 # =====================================================================
-def fn_2k0m():
+def fn_0v0a():
     use strict
     OS = window.OfficeShell
     if not OS:
@@ -2296,4 +2295,4 @@ def fn_2k0m():
                     enter()
             setTimeout(later_9, 0)
         document.addEventListener("DOMContentLoaded", on_domcontentloaded)
-fn_2k0m()
+fn_0v0a()

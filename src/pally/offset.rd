@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Offset path: Inset (shrink) and Outset (grow) any shape by a distance. The geometry is written for Pally (no outside library): the outline is cut
 # into short straight pieces, every piece is moved sideways, corners are joined with arcs or points, the curve that crosses itself is cut at every crossing
 # and only the pieces that really are the right distance from the original are kept. The result is a normal path you can keep editing with the Node editor. Unlicense.

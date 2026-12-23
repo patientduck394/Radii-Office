@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Zonerider: Radii Office's 3D editor, in the browser (and as a desktop app)!
 # Kind of like Blender: an outliner, a 3D viewport with a transform gizmo, a properties panel and a timeline.
@@ -33,9 +32,7 @@ from "./gdshader.js" import parseGd, applySpatial, screenMaterial, uniformValue,
 def $(id):
     return document.getElementById(id)
 def esc(s):
-    def replace_c(c):
-        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]
-    return String("" if s == None else s).replace(regex("[&<>\"']", "g"), replace_c)
+    return String("" if s == None else s).replace(regex("[&<>\"']", "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c])
 DEG = Math.PI / 180
 STORE = "zonerider_scene_v1"
 PREFS = "zonerider_prefs_v1"
@@ -51,9 +48,7 @@ def ico(name, cls):
     d = ICONS[name]
     if not d:
         return ""
-    def map_p(p):
-        return "<path d=\"" + p.slice(2) + "\" fill=\"currentColor\" stroke=\"none\"/>" if p.startsWith("F:") else "<path d=\"" + p + "\"/>"
-    parts = d.split("|").map(map_p).join("")
+    parts = d.split("|").map(lambda p: "<path d=\"" + p.slice(2) + "\" fill=\"currentColor\" stroke=\"none\"/>" if p.startsWith("F:") else "<path d=\"" + p + "\"/>").join("")
     return "<svg class=\"zi" + (" " + cls if cls else "") + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + parts + "</svg>"
 # buttons in the page ask for an icon with data-icon="name"
 def each_el(el):
@@ -72,11 +67,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap
 gdError = ""
 def on_shader_error(gl, program, vs, fs):
     log = [gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs), gl.getProgramInfoLog(program)].filter(Boolean).join("\n")
-    def keep_l(l):
-        return regex(r"error", "i").test(l)
-    def map_l(l):
-        return l.replace(regex(r"^ERROR:\s*\d+:\d+:\s*", "i"), "")
-    gdError = log.split("\n").filter(keep_l).map(map_l).slice(0, 6).join("\n") or "The shader could not be compiled!"
+    gdError = log.split("\n").filter(lambda l: regex(r"error", "i").test(l)).map(lambda l: l.replace(regex(r"^ERROR:\s*\d+:\d+:\s*", "i"), "")).slice(0, 6).join("\n") or "The shader could not be compiled!"
 renderer.debug.onShaderError = on_shader_error
 scene = new THREE.Scene()
 world = new THREE.Group()
@@ -120,25 +111,7 @@ lastDrag = 0
 # ==================================================================
 # PRIMITIVES
 # ==================================================================
-def make_2(p):
-    return new THREE.BoxGeometry(p.width, p.height, p.depth, p.widthSegments, p.heightSegments, p.depthSegments)
-def make_3(p):
-    return new THREE.SphereGeometry(p.radius, p.widthSegments, p.heightSegments)
-def make_4(p):
-    return new THREE.IcosahedronGeometry(p.radius, p.detail)
-def make_5(p):
-    return new THREE.CylinderGeometry(p.radiusTop, p.radiusBottom, p.height, p.radialSegments, p.heightSegments)
-def make_6(p):
-    return new THREE.ConeGeometry(p.radius, p.height, p.radialSegments)
-def make_7(p):
-    return new THREE.TorusGeometry(p.radius, p.tube, p.radialSegments, p.tubularSegments)
-def make_8(p):
-    return new THREE.TorusKnotGeometry(p.radius, p.tube, p.tubularSegments, p.radialSegments, p.p, p.q)
-def make_9(p):
-    return new THREE.PlaneGeometry(p.width, p.depth, p.widthSegments, p.depthSegments).rotateX(-Math.PI / 2)
-def make_10(p):
-    return new THREE.CapsuleGeometry(p.radius, p.length, p.capSegments, p.radialSegments)
-PRIMS = {"cube": {"label": "Cube", "icon": "cube", "params": {"width": 2, "height": 2, "depth": 2, "widthSegments": 1, "heightSegments": 1, "depthSegments": 1}, "make": make_2}, "sphere": {"label": "UV Sphere", "icon": "sphere", "params": {"radius": 1, "widthSegments": 32, "heightSegments": 16}, "make": make_3}, "icosphere": {"label": "Ico Sphere", "icon": "icosphere", "params": {"radius": 1, "detail": 2}, "make": make_4}, "cylinder": {"label": "Cylinder", "icon": "cylinder", "params": {"radiusTop": 1, "radiusBottom": 1, "height": 2, "radialSegments": 32, "heightSegments": 1}, "make": make_5}, "cone": {"label": "Cone", "icon": "cone", "params": {"radius": 1, "height": 2, "radialSegments": 32}, "make": make_6}, "torus": {"label": "Torus", "icon": "torus", "params": {"radius": 1, "tube": 0.3, "radialSegments": 16, "tubularSegments": 48}, "make": make_7}, "torusknot": {"label": "Torus Knot", "icon": "torusknot", "params": {"radius": 1, "tube": 0.3, "tubularSegments": 128, "radialSegments": 16, "p": 2, "q": 3}, "make": make_8}, "plane": {"label": "Plane", "icon": "plane", "params": {"width": 2, "depth": 2, "widthSegments": 1, "depthSegments": 1}, "make": make_9}, "capsule": {"label": "Capsule", "icon": "capsule", "params": {"radius": 0.6, "length": 1.2, "capSegments": 8, "radialSegments": 24}, "make": make_10}}
+PRIMS = {"cube": {"label": "Cube", "icon": "cube", "params": {"width": 2, "height": 2, "depth": 2, "widthSegments": 1, "heightSegments": 1, "depthSegments": 1}, "make": lambda p: new THREE.BoxGeometry(p.width, p.height, p.depth, p.widthSegments, p.heightSegments, p.depthSegments)}, "sphere": {"label": "UV Sphere", "icon": "sphere", "params": {"radius": 1, "widthSegments": 32, "heightSegments": 16}, "make": lambda p: new THREE.SphereGeometry(p.radius, p.widthSegments, p.heightSegments)}, "icosphere": {"label": "Ico Sphere", "icon": "icosphere", "params": {"radius": 1, "detail": 2}, "make": lambda p: new THREE.IcosahedronGeometry(p.radius, p.detail)}, "cylinder": {"label": "Cylinder", "icon": "cylinder", "params": {"radiusTop": 1, "radiusBottom": 1, "height": 2, "radialSegments": 32, "heightSegments": 1}, "make": lambda p: new THREE.CylinderGeometry(p.radiusTop, p.radiusBottom, p.height, p.radialSegments, p.heightSegments)}, "cone": {"label": "Cone", "icon": "cone", "params": {"radius": 1, "height": 2, "radialSegments": 32}, "make": lambda p: new THREE.ConeGeometry(p.radius, p.height, p.radialSegments)}, "torus": {"label": "Torus", "icon": "torus", "params": {"radius": 1, "tube": 0.3, "radialSegments": 16, "tubularSegments": 48}, "make": lambda p: new THREE.TorusGeometry(p.radius, p.tube, p.radialSegments, p.tubularSegments)}, "torusknot": {"label": "Torus Knot", "icon": "torusknot", "params": {"radius": 1, "tube": 0.3, "tubularSegments": 128, "radialSegments": 16, "p": 2, "q": 3}, "make": lambda p: new THREE.TorusKnotGeometry(p.radius, p.tube, p.tubularSegments, p.radialSegments, p.p, p.q)}, "plane": {"label": "Plane", "icon": "plane", "params": {"width": 2, "depth": 2, "widthSegments": 1, "depthSegments": 1}, "make": lambda p: new THREE.PlaneGeometry(p.width, p.depth, p.widthSegments, p.depthSegments).rotateX(-Math.PI / 2)}, "capsule": {"label": "Capsule", "icon": "capsule", "params": {"radius": 0.6, "length": 1.2, "capSegments": 8, "radialSegments": 24}, "make": lambda p: new THREE.CapsuleGeometry(p.radius, p.length, p.capSegments, p.radialSegments)}}
 def cleanParam(k, v):
     v = Number(v)
     if not isFinite(v):
@@ -165,9 +138,7 @@ def newMaterial(color):
     return new THREE.MeshPhysicalMaterial({"color": color or 0xcccccc, "metalness": 0, "roughness": 0.5, "clearcoat": 0, "clearcoatRoughness": 0.1})
 def uniqueName(base):
     names = Set()
-    def traverse_fn_o(o):
-        return names.add(o.name)
-    world.traverse(traverse_fn_o)
+    world.traverse(lambda o: names.add(o.name))
     if not names.has(base):
         return base
     cfor let i = 1; ; i += 1:
@@ -219,9 +190,7 @@ def addLight(type):
 def attachTarget(l):
     if not (l.isDirectionalLight or l.isSpotLight):
         return
-    def find_c(c):
-        return c.name == "__target"
-    t = l.children.find(find_c)
+    t = l.children.find(lambda c: c.name == "__target")
     if not t:
         t = new THREE.Object3D()
         t.name = "__target"
@@ -284,9 +253,7 @@ def iconFor(o):
         circle(0.18)
         r = Math.tan(o.angle) * 1.6
         circle(r, -1.6, 28)
-        def each([x, y]):
-            return pts.push(V(0, 0, 0), V(x * r, y * r, -1.6))
-        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(each)
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(lambda [x, y]: pts.push(V(0, 0, 0), V(x * r, y * r, -1.6)))
     elif o.isCamera:
         w = 0.6
         h = 0.34
@@ -303,7 +270,7 @@ def iconFor(o):
     return lineIcon(pts, 0xffe066 if o.isLight else (0xdedede if o.isCamera else 0xbbbbbb))
 def syncHelpers():
     alive = Set()
-    def traverse_fn_o_2(o):
+    def traverse_fn_o(o):
         if o == world or o.name == "__target" or o.isMesh:
             return
         if o.isLight or o.isCamera or o.userData.zr and o.userData.zr.kind == "empty" or o.children.length == 0 and not o.isMesh:
@@ -325,7 +292,7 @@ def syncHelpers():
                 helpers.add(group)
                 h = {"group": group, "proxy": proxy, "obj": o, "icon": icon}
                 helperOf.set(o.uuid, h)
-    world.traverse(traverse_fn_o_2)
+    world.traverse(traverse_fn_o)
     for id, h in helperOf:
         if not alive.has(id):
             helpers.remove(h.group)
@@ -335,14 +302,10 @@ def syncHelpers():
         pickProxies.push(h.proxy)
 boxes = []
 def syncBoxes():
-    def each_b(b):
-        return helpers.remove(b)
-    boxes.forEach(each_b)
+    boxes.forEach(lambda b: helpers.remove(b))
     boxes.length = 0
     def each_o(o):
-        def any_c(c):
-            return c.isMesh
-        if not o.isMesh and not o.children.some(any_c):
+        if not o.isMesh and not o.children.some(lambda c: c.isMesh):
             return
         const b = new THREE.BoxHelper(o, LIME if o == state.active else ORANGE)
         b.material.depthTest = False
@@ -409,15 +372,11 @@ def select(list, active):
 def setTool(t):
     state.tool = t
     gizmo.setMode(t)
-    def each_b_2(b):
-        return b.setAttribute("aria-pressed", String(b.dataset.tool == t))
-    document.querySelectorAll("#zr-tools [data-tool]").forEach(each_b_2)
+    document.querySelectorAll("#zr-tools [data-tool]").forEach(lambda b: b.setAttribute("aria-pressed", String(b.dataset.tool == t)))
 def setSpace(s):
     state.space = s
     gizmo.setSpace(s)
-    def each_b_3(b):
-        return b.setAttribute("aria-pressed", String(b.dataset.space == s))
-    document.querySelectorAll("#zr-space [data-space]").forEach(each_b_3)
+    document.querySelectorAll("#zr-space [data-space]").forEach(lambda b: b.setAttribute("aria-pressed", String(b.dataset.space == s)))
 # clicking: a short click picks (Shift adds or removes), a drag orbits the view
 ray = new THREE.Raycaster()
 ndc = new THREE.Vector2()
@@ -445,9 +404,7 @@ def on_pointerup(e):
         if o.isMesh:
             meshes.push(o)
     world.traverseVisible(traverse_visible_fn_o)
-    def keep_p(p):
-        return p.userData.ref.visible
-    hits = ray.intersectObjects(meshes.concat(pickProxies.filter(keep_p)), False)
+    hits = ray.intersectObjects(meshes.concat(pickProxies.filter(lambda p: p.userData.ref.visible)), False)
     hit = hits[0].object.userData.ref or hits[0].object if hits[0] else None
     if not hit:
         if not e.shiftKey:
@@ -455,13 +412,9 @@ def on_pointerup(e):
         return
     if e.shiftKey:
         if state.selected.includes(hit) and state.active == hit:
-            def keep_o(o):
-                return o != hit
-            select(state.selected.filter(keep_o))
+            select(state.selected.filter(lambda o: o != hit))
         else:
-            def keep_o_2(o):
-                return o != hit
-            select(state.selected.filter(keep_o_2).concat(hit), hit)
+            select(state.selected.filter(lambda o: o != hit).concat(hit), hit)
     else:
         select([hit])
 canvas.addEventListener("pointerup", on_pointerup)
@@ -532,9 +485,7 @@ def setMode(m):
         hint("")
         select(state.selected, state.active)
         changed()
-    def each_b_4(b):
-        return b.setAttribute("aria-pressed", String(b.dataset.mode == state.mode))
-    document.querySelectorAll("#zr-mode [data-mode]").forEach(each_b_4)
+    document.querySelectorAll("#zr-mode [data-mode]").forEach(lambda b: b.setAttribute("aria-pressed", String(b.dataset.mode == state.mode)))
     dirty.props = True
     status()
 def editPick(add):
@@ -548,9 +499,7 @@ def editPick(add):
             ed.picked.clear()
     else:
         # the hit closest to the ray (not just the nearest one along it)
-        def compare_a(a, b):
-            return a.distanceToRay - b.distanceToRay
-        hits.sort(compare_a)
+        hits.sort(lambda a, b: a.distanceToRay - b.distanceToRay)
         i = hits[0].index
         if add:
             if ed.picked.has(i):
@@ -662,9 +611,7 @@ wireMat = new THREE.MeshBasicMaterial({"color": 0x1a1a1a, "wireframe": True})
 solidMat = new THREE.MeshStandardMaterial({"color": 0xbdbdbd, "roughness": 0.75, "metalness": 0})
 def setShading(s):
     state.shading = s
-    def each_b_5(b):
-        return b.setAttribute("aria-pressed", String(b.dataset.shade == s))
-    document.querySelectorAll("#zr-shading [data-shade]").forEach(each_b_5)
+    document.querySelectorAll("#zr-shading [data-shade]").forEach(lambda b: b.setAttribute("aria-pressed", String(b.dataset.shade == s)))
     applyWorld()
     savePrefs()
 def applyWorld(forRender):
@@ -684,10 +631,10 @@ def applyWorld(forRender):
     ambient.intensity = W.ambient if own else 0
     renderer.toneMapping = THREE.NoToneMapping if s == "wire" or s == "solid" else THREE.ACESFilmicToneMapping
     # the lights you place only light the Rendered view (Solid and Material use the studio light)
-    def traverse_fn_o_3(o):
+    def traverse_fn_o_2(o):
         if o.isLight:
             o.intensity = (o.userData.zrIntensity if own or s == "material" else 0) if o.userData.zrIntensity != None else o.intensity
-    world.traverse(traverse_fn_o_3)
+    world.traverse(traverse_fn_o_2)
 ambient = new THREE.AmbientLight(0xffffff, 0)
 # ---------- screen effects: glow (bloom), then tone mapping, then color grading and vignette ----------
 def makeComposer(r):
@@ -771,10 +718,10 @@ def lightPower(l, v):
     l.userData.zrIntensity = v
     l.intensity = v if state.shading == "rendered" or state.shading == "material" else 0
 def rememberLights():
-    def traverse_fn_o_4(o):
+    def traverse_fn_o_3(o):
         if o.isLight and o.userData.zrIntensity == None:
             o.userData.zrIntensity = o.intensity
-    world.traverse(traverse_fn_o_4)
+    world.traverse(traverse_fn_o_3)
 # ==================================================================
 # VIEWS
 # ==================================================================
@@ -850,10 +797,10 @@ def lookThroughSceneCamera():
     info()
 def sceneCameraObj():
     c = None
-    def traverse_fn_o_5(o):
+    def traverse_fn_o_4(o):
         if o.isCamera and (not c or o.uuid == state.sceneCamera):
             c = o
-    world.traverse(traverse_fn_o_5)
+    world.traverse(traverse_fn_o_4)
     return c
 def info():
     $("zr-view-info").textContent = ("User " if viewName == "User" else viewName + " ") + ("Orthographic" if cam.isOrthographicCamera else "Perspective") + ("  ·  Edit Mode" if state.mode == "edit" else "")
@@ -873,13 +820,9 @@ def drawGizmo():
     r = w * 0.36
     gctx.clearRect(0, 0, w, h)
     q = cam.quaternion.clone().invert()
-    def flat_map([n, v, col]):
-        return [[n, v.clone().applyQuaternion(q), col, True], ["-" + n, v.clone().negate().applyQuaternion(q), col, False]]
-    def compare_a_2(a, b):
-        return a[1].z - b[1].z
-    axes = [["X", new THREE.Vector3(1, 0, 0), "#ff4d5e"], ["Y", new THREE.Vector3(0, 1, 0), "#8bdc1a"], ["Z", new THREE.Vector3(0, 0, 1), "#3f8cff"]].flatMap(flat_map).sort(compare_a_2)
+    axes = [["X", new THREE.Vector3(1, 0, 0), "#ff4d5e"], ["Y", new THREE.Vector3(0, 1, 0), "#8bdc1a"], ["Z", new THREE.Vector3(0, 0, 1), "#3f8cff"]].flatMap(lambda [n, v, col]: [[n, v.clone().applyQuaternion(q), col, True], ["-" + n, v.clone().negate().applyQuaternion(q), col, False]]).sort(lambda a, b: a[1].z - b[1].z)
     gz._axes = []
-    def each_2([n, v, col, pos]):
+    def each([n, v, col, pos]):
         x = c + v.x * r
         y = c - v.y * r
         if pos:
@@ -903,7 +846,7 @@ def drawGizmo():
             gctx.textBaseline = "middle"
             gctx.fillText(n, x, y + 0.5)
         gz._axes.push({"n": n, "x": x, "y": y})
-    axes.forEach(each_2)
+    axes.forEach(each)
 def on_click(e):
     r = gz.getBoundingClientRect()
     sx = gz.width / r.width
@@ -956,32 +899,30 @@ def serialize():
     rememberLights()
     # lights save at full power whatever the viewport shows
     const saved = []
-    def traverse_fn_o_6(o):
+    def traverse_fn_o_5(o):
         if o.isLight and o.userData.zrIntensity != None:
             saved.push([o, o.intensity])
             o.intensity = o.userData.zrIntensity
-    world.traverse(traverse_fn_o_6)
+    world.traverse(traverse_fn_o_5)
     # built-in shapes are rebuilt from their settings when a scene opens, so their vertices stay out of the file
     swaps = []
-    def traverse_fn_o_7(o):
+    def traverse_fn_o_6(o):
         z = o.userData.zr
         if o.isMesh and z and z.prim and PRIMS[z.prim]:
             swaps.push([o, o.geometry])
             o.geometry = EMPTY_GEOMETRY
-    world.traverse(traverse_fn_o_7)
+    world.traverse(traverse_fn_o_6)
     let json
     try:
         json = world.toJSON()
     finally:
-        def each_3([o, g]):
+        def each_2([o, g]):
             o.geometry = g
-        swaps.forEach(each_3)
-    def each_4([o, i]):
+        swaps.forEach(each_2)
+    def each_3([o, i]):
         o.intensity = i
-    saved.forEach(each_4)
-    def map_o(o):
-        return o.uuid
-    return {"format": "zonerider", "version": 1, "scene": json, "settings": {"world": state.worldSet, "render": state.renderSet, "fx": state.fxSet, "screenShader": state.screenShader, "comments": state.comments or [], "frame": state.frame, "end": state.end, "fps": state.fps, "sceneCamera": state.sceneCamera}, "selected": state.selected.map(map_o), "active": state.active.uuid if state.active else None}
+    saved.forEach(each_3)
+    return {"format": "zonerider", "version": 1, "scene": json, "settings": {"world": state.worldSet, "render": state.renderSet, "fx": state.fxSet, "screenShader": state.screenShader, "comments": state.comments or [], "frame": state.frame, "end": state.end, "fps": state.fps, "sceneCamera": state.sceneCamera}, "selected": state.selected.map(lambda o: o.uuid), "active": state.active.uuid if state.active else None}
 objLoader = new THREE.ObjectLoader()
 EMPTY_GEOMETRY = new THREE.BufferGeometry()
 def restore(data, keepView):
@@ -993,10 +934,8 @@ def restore(data, keepView):
     gizmo.detach()
     while world.children.length:
         world.remove(world.children[0])
-    def each_c(c):
-        return world.add(c)
-    loaded.children.slice().forEach(each_c)
-    def traverse_fn_o_8(o):
+    loaded.children.slice().forEach(lambda c: world.add(c))
+    def traverse_fn_o_7(o):
         z = o.userData.zr
         if o.isLight:
             attachTarget(o)
@@ -1007,7 +946,7 @@ def restore(data, keepView):
         if o.isMesh and z and z.prim and PRIMS[z.prim]:
             o.geometry.dispose()
             o.geometry = primGeometry(z.prim, Object.assign({}, PRIMS[z.prim].params, z.params or {}))
-    world.traverse(traverse_fn_o_8)
+    world.traverse(traverse_fn_o_7)
     hydrateAll()
     s = data.settings or {}
     Object.assign(state.worldSet, s.world or {})
@@ -1022,13 +961,9 @@ def restore(data, keepView):
     state.sceneCamera = s.sceneCamera or None
     setFrameRange()
     byId = Map()
-    def traverse_fn_o_9(o):
-        return byId.set(o.uuid, o)
-    world.traverse(traverse_fn_o_9)
+    world.traverse(lambda o: byId.set(o.uuid, o))
     syncHelpers()
-    def map_u(u):
-        return byId.get(u)
-    select((data.selected or []).map(map_u).filter(Boolean), byId.get(data.active))
+    select((data.selected or []).map(lambda u: byId.get(u)).filter(Boolean), byId.get(data.active))
     applyWorld()
     goFrame(s.frame or state.frame, True)
     changed(True)
@@ -1098,9 +1033,7 @@ def download(name, data, type):
     document.body.appendChild(a)
     a.click()
     a.remove()
-    def later():
-        return URL.revokeObjectURL(a.href)
-    setTimeout(later, 4000)
+    setTimeout(lambda: URL.revokeObjectURL(a.href), 4000)
 def saveFile():
     download("scene.zr", JSON.stringify(serialize()), "application/json")
     toast("Saved scene.zr!")
@@ -1151,9 +1084,7 @@ def readFile(file):
             if regex(r"\.(glb|gltf)$", "").test(name):
                 def parse_fn_gltf(gltf):
                     importGroup(gltf.scene, file.name)
-                def parse_fn_err(err):
-                    return toast("Could not read that glTF: " + (err and err.message or err))
-                new GLTFLoader().parse(reader.result, "", parse_fn_gltf, parse_fn_err)
+                new GLTFLoader().parse(reader.result, "", parse_fn_gltf, lambda err: toast("Could not read that glTF: " + (err and err.message or err)))
                 return
             if regex(r"\.obj$", "").test(name):
                 importGroup(new OBJLoader().parse(reader.result), file.name)
@@ -1174,7 +1105,7 @@ def readFile(file):
         reader.readAsArrayBuffer(file)
 def importGroup(obj, fileName):
     obj.name = obj.name or fileName.replace(regex(r"\.[^.]+$", ""), "")
-    def traverse_fn_o_10(o):
+    def traverse_fn_o_8(o):
         if o.isMesh:
             o.castShadow = o.receiveShadow = True
             o.userData.zr = {"kind": "mesh", "prim": "custom"}
@@ -1188,7 +1119,7 @@ def importGroup(obj, fileName):
         if o.isLight:
             o.userData.zr = {"kind": "light", "light": "spot" if o.isSpotLight else ("sun" if o.isDirectionalLight else "point")}
             attachTarget(o)
-    obj.traverse(traverse_fn_o_10)
+    obj.traverse(traverse_fn_o_8)
     if not obj.userData.zr:
         obj.userData.zr = {"kind": "mesh" if obj.isMesh else "empty", "prim": "custom" if obj.isMesh else undefined}
     obj.name = uniqueName(obj.name)
@@ -1197,30 +1128,22 @@ def importGroup(obj, fileName):
     toast("Brought in " + fileName + "!")
 def animationClips():
     tracks = []
-    def traverse_fn_o_11(o):
+    def traverse_fn_o_9(o):
         keys = o.userData.zr and o.userData.zr.keys
         if not keys or keys.length < 2:
             return
-        def map_k(k):
-            return (k.f - 1) / state.fps
-        t = keys.map(map_k)
-        def flat_map_k(k):
-            return k.p
-        tracks.push(new THREE.VectorKeyframeTrack(o.uuid + ".position", t, keys.flatMap(flat_map_k)))
-        def flat_map_k_2(k):
-            return k.q
-        tracks.push(new THREE.QuaternionKeyframeTrack(o.uuid + ".quaternion", t, keys.flatMap(flat_map_k_2)))
-        def flat_map_k_3(k):
-            return k.s
-        tracks.push(new THREE.VectorKeyframeTrack(o.uuid + ".scale", t, keys.flatMap(flat_map_k_3)))
-    world.traverse(traverse_fn_o_11)
+        t = keys.map(lambda k: (k.f - 1) / state.fps)
+        tracks.push(new THREE.VectorKeyframeTrack(o.uuid + ".position", t, keys.flatMap(lambda k: k.p)))
+        tracks.push(new THREE.QuaternionKeyframeTrack(o.uuid + ".quaternion", t, keys.flatMap(lambda k: k.q)))
+        tracks.push(new THREE.VectorKeyframeTrack(o.uuid + ".scale", t, keys.flatMap(lambda k: k.s)))
+    world.traverse(traverse_fn_o_9)
     return [new THREE.AnimationClip("Zonerider", -1, tracks)] if tracks.length else []
 # While exporting: lights at their full power (the Solid view dims them) and without their hidden aim helpers
 # (a glTF light shines down its own -Z, just like Zonerider's, so Godot, Blender and others aim it the same way)
 def exportReady():
     rememberLights()
     undoList = []
-    def traverse_fn_o_12(o):
+    def traverse_fn_o_10(o):
         if not o.isLight:
             return
         if o.userData.zrIntensity != None:
@@ -1229,35 +1152,27 @@ def exportReady():
             def push_fn():
                 o.intensity = was
             undoList.push(push_fn)
-        def find_c_2(c):
-            return c.name == "__target"
-        t = o.children.find(find_c_2)
+        t = o.children.find(lambda c: c.name == "__target")
         if t:
             o.remove(t)
             def push_fn_2():
                 o.add(t)
                 o.target = t
             undoList.push(push_fn_2)
-    world.traverse(traverse_fn_o_12)
-    def fn_2():
-        def each_f(f):
-            return f()
-        return undoList.reverse().forEach(each_f)
-    return fn_2
+    world.traverse(traverse_fn_o_10)
+    return lambda: undoList.reverse().forEach(lambda f: f())
 async def exportAs(kind):
     if state.mode == "edit":
         setMode("object")
     only = state.selected if state.selected.length else None
     done = exportReady()
     try:
-        def fn_3():
+        def fn_2():
             g = new THREE.Group()
             g.name = "Selection"
-            def each_o_3(o):
-                return g.add(o.clone())
-            only.forEach(each_o_3)
+            only.forEach(lambda o: g.add(o.clone()))
             return g
-        target = fn_3() if only else world
+        target = fn_2() if only else world
         if kind == "glb" or kind == "gltf":
             res = await new GLTFExporter().parseAsync(target, {"binary": kind == "glb", "animations": [] if only else animationClips(), "onlyVisible": True})
             if kind == "glb":
@@ -1311,27 +1226,25 @@ def del_():
     if not state.selected.length:
         return
     commit()
-    def each_o_4(o):
+    def each_o_3(o):
         if o.parent:
             o.parent.remove(o)
         if o.uuid == state.sceneCamera:
             state.sceneCamera = None
-    state.selected.forEach(each_o_4)
+    state.selected.forEach(each_o_3)
     select([])
     changed()
 def duplicate():
     if not state.selected.length:
         return
     commit()
-    def map_o_2(o):
+    def map_o(o):
         c = o.clone()
         def traverse_fn_x_2(x):
             x.userData = JSON.parse(JSON.stringify(x.userData or {}))
             if x.isMesh:
                 x.geometry = x.geometry.clone()
-                def map_m(m):
-                    return m.clone()
-                x.material = x.material.map(map_m) if Array.isArray(x.material) else x.material.clone()
+                x.material = x.material.map(lambda m: m.clone()) if Array.isArray(x.material) else x.material.clone()
             if x.isLight:
                 attachTarget(x)
         c.traverse(traverse_fn_x_2)
@@ -1341,7 +1254,7 @@ def duplicate():
         hydrateAll(c)
         (o.parent or world).add(c)
         return c
-    copies = state.selected.map(map_o_2)
+    copies = state.selected.map(map_o)
     select(copies)
     changed()
     setTool("translate")
@@ -1349,16 +1262,16 @@ def duplicate():
 def hideSel(on):
     commit()
     if on == False:
-        def traverse_fn_o_13(o):
+        def traverse_fn_o_11(o):
             if o.userData.zrHidden:
                 o.visible = True
                 del o.userData.zrHidden
-        world.traverse(traverse_fn_o_13)
+        world.traverse(traverse_fn_o_11)
     else:
-        def each_o_5(o):
+        def each_o_4(o):
             o.visible = False
             o.userData.zrHidden = True
-        state.selected.forEach(each_o_5)
+        state.selected.forEach(each_o_4)
         select([])
     changed()
 def parentSel():
@@ -1366,24 +1279,16 @@ def parentSel():
         toast("Select the children, then the parent last (Shift+click), then Ctrl+P!")
         return
     commit()
-    def keep_o_3(o):
-        return o != state.active
-    def each_o_6(o):
-        return state.active.attach(o)
-    state.selected.filter(keep_o_3).forEach(each_o_6)
+    state.selected.filter(lambda o: o != state.active).forEach(lambda o: state.active.attach(o))
     changed()
     toast("Parented to " + state.active.name + "!")
 def clearParent():
     commit()
-    def each_o_7(o):
-        return world.attach(o)
-    state.selected.forEach(each_o_7)
+    state.selected.forEach(lambda o: world.attach(o))
     changed()
 def applyTransform():
     # bakes position, rotation and scale into the vertices, like Blender's Ctrl+A
-    def keep_o_4(o):
-        return o.isMesh
-    meshes = state.selected.filter(keep_o_4)
+    meshes = state.selected.filter(lambda o: o.isMesh)
     if not meshes.length:
         toast("Select a mesh first!")
         return
@@ -1402,9 +1307,7 @@ def applyTransform():
     changed()
     toast("Transforms applied to the vertices!")
 def originToGeometry():
-    def keep_o_5(o):
-        return o.isMesh
-    meshes = state.selected.filter(keep_o_5)
+    meshes = state.selected.filter(lambda o: o.isMesh)
     if not meshes.length:
         return
     commit()
@@ -1421,20 +1324,18 @@ def originToGeometry():
     changed()
 def setShade(smooth):
     commit()
-    def keep_o_6(o):
-        return o.isMesh
     def each_m_3(m):
         m.material.flatShading = not smooth
         m.material.needsUpdate = True
-    state.selected.filter(keep_o_6).forEach(each_m_3)
+    state.selected.filter(lambda o: o.isMesh).forEach(each_m_3)
     changed()
 def snapToFloor():
     commit()
-    def each_o_8(o):
+    def each_o_5(o):
         const b = new THREE.Box3().setFromObject(o)
         if not b.isEmpty():
             o.position.y -= b.min.y
-    state.selected.forEach(each_o_8)
+    state.selected.forEach(each_o_5)
     changed()
 # ==================================================================
 # ANIMATION
@@ -1449,31 +1350,25 @@ def insertKey():
         toast("Select something to keyframe!")
         return
     commit()
-    def each_o_9(o):
+    def each_o_6(o):
         z = (o.userData.zr := o.userData.zr or {"kind": "empty"})
-        def keep_k(k):
-            return k.f != state.frame
-        keys = (z.keys or []).filter(keep_k)
+        keys = (z.keys or []).filter(lambda k: k.f != state.frame)
         keys.push({"f": state.frame, "p": o.position.toArray(), "q": o.quaternion.toArray(), "s": o.scale.toArray()})
-        def compare_a_3(a, b):
-            return a.f - b.f
-        keys.sort(compare_a_3)
+        keys.sort(lambda a, b: a.f - b.f)
         z.keys = keys
-    list.forEach(each_o_9)
+    list.forEach(each_o_6)
     changed()
     toast("Keyframe at frame " + state.frame + "!")
 def removeKey():
     n = 0
     commit()
-    def each_o_10(o):
+    def each_o_7(o):
         z = o.userData.zr
         if z and z.keys:
             const b = z.keys.length
-            def keep_k_2(k):
-                return k.f != state.frame
-            z.keys = z.keys.filter(keep_k_2)
+            z.keys = z.keys.filter(lambda k: k.f != state.frame)
             n += b - z.keys.length
-    state.selected.forEach(each_o_10)
+    state.selected.forEach(each_o_7)
     changed()
     toast("Keyframe removed!" if n else "No keyframe on this frame!")
 qa = new THREE.Quaternion()
@@ -1504,9 +1399,7 @@ def goFrame(f, quiet):
     state.frame = Math.max(1, Math.min(state.end, Math.round(f)))
     $("zr-frame").value = state.frame
     $("zr-frame-n").value = state.frame
-    def traverse_fn_o_14(o):
-        return poseAt(o, state.frame)
-    world.traverse(traverse_fn_o_14)
+    world.traverse(lambda o: poseAt(o, state.frame))
     dirty.propValues = True
     if not quiet:
         status()
@@ -1520,23 +1413,17 @@ def play(on):
 def drawKeys():
     set = Set()
     list = state.selected if state.selected.length else []
-    def fn_4():
+    def fn_3():
         a = []
-        def traverse_fn_o_15(o):
-            return a.push(o)
-        world.traverse(traverse_fn_o_15)
+        world.traverse(lambda o: a.push(o))
         return a
-    src = list if list.length else fn_4()
-    def each_o_11(o):
+    src = list if list.length else fn_3()
+    def each_o_8(o):
         k = o.userData.zr and o.userData.zr.keys
         if k:
-            def each_x(x):
-                return set.add(x.f)
-            k.forEach(each_x)
-    src.forEach(each_o_11)
-    def map_f(f):
-        return "<i style=\"left:" + (f - 1) / Math.max(1, state.end - 1) * 100 + "%\" title=\"Keyframe " + f + "\"></i>"
-    $("zr-keys").innerHTML = [*set].map(map_f).join("")
+            k.forEach(lambda x: set.add(x.f))
+    src.forEach(each_o_8)
+    $("zr-keys").innerHTML = [*set].map(lambda f: "<i style=\"left:" + (f - 1) / Math.max(1, state.end - 1) * 100 + "%\" title=\"Keyframe " + f + "\"></i>").join("")
 # ==================================================================
 # RENDER (F12) AND RENDER ANIMATION
 # ==================================================================
@@ -1565,10 +1452,10 @@ def withRenderSetup(fn):
     gizmoHelper.visible = False
     state.shading = "rendered"
     applyWorld(True)
-    def traverse_fn_o_16(o):
+    def traverse_fn_o_12(o):
         if o.isLight and o.userData.zrIntensity != None:
             o.intensity = o.userData.zrIntensity
-    world.traverse(traverse_fn_o_16)
+    world.traverse(traverse_fn_o_12)
     try:
         return fn()
     finally:
@@ -1609,9 +1496,7 @@ def renderImage():
         r.dispose()
         return u
     url = withRenderSetup(with_render_setup_fn)
-    def run_2():
-        return download("render.png", dataURLBlob(url))
-    dialog("Render", "<img src=\"" + url + "\" alt=\"Rendered image\"><p class=\"zr-note\">" + w + " × " + h + (", from " + esc(sceneCameraObj().name) if sceneCameraObj() else ", from the viewport (add a camera to frame it yourself)") + "!</p>", [{"label": "Download PNG", "primary": True, "run": run_2}, {"label": "Close"}])
+    dialog("Render", "<img src=\"" + url + "\" alt=\"Rendered image\"><p class=\"zr-note\">" + w + " × " + h + (", from " + esc(sceneCameraObj().name) if sceneCameraObj() else ", from the viewport (add a camera to frame it yourself)") + "!</p>", [{"label": "Download PNG", "primary": True, "run": lambda: download("render.png", dataURLBlob(url))}, {"label": "Close"}])
 def dataURLBlob(u):
     const b = atob(u.split(",")[1])
     a = Uint8Array(b.length)
@@ -1626,9 +1511,7 @@ async def renderAnimation():
     h = Math.max(16, Math.min(2160, state.renderSet.h | 0))
     r = offRenderer(w, h)
     types = ["video/webm;codecs=vp9", "video/webm", "video/mp4"]
-    def find_t(t):
-        return MediaRecorder.isTypeSupported(t)
-    type = types.find(find_t) or ""
+    type = types.find(lambda t: MediaRecorder.isTypeSupported(t)) or ""
     stream = r.domElement.captureStream(0)
     track = stream.getVideoTracks()[0]
     rec = MediaRecorder(stream, {"mimeType": type, "videoBitsPerSecond": 12e6} if type else {})
@@ -1655,9 +1538,7 @@ async def renderAnimation():
         withRenderSetup(with_render_setup_fn_2)
         if track.requestFrame:
             track.requestFrame()
-        def fn_res_2(res):
-            return setTimeout(res, 1000 / state.fps)
-        await Promise(fn_res_2)
+        await Promise(lambda res: setTimeout(res, 1000 / state.fps))
         if f % 10 == 0:
             hint("Rendering the animation… frame " + f + " of " + state.end + "!")
     rec.stop()
@@ -1677,9 +1558,7 @@ def toast(m):
     t.textContent = m
     t.classList.add("on")
     clearTimeout(toastT)
-    def later_2():
-        return t.classList.remove("on")
-    toastT = setTimeout(later_2, 2600)
+    toastT = setTimeout(lambda: t.classList.remove("on"), 2600)
 def hint(m):
     h = $("zr-view-hint")
     h.textContent = m
@@ -1695,7 +1574,7 @@ def dialog(title, html, buttons):
             back.remove()
             document.removeEventListener("keydown", onKey, True)
             resolve(v)
-        def each_b_6(b):
+        def each_b(b):
             el = document.createElement("button")
             el.type = "button"
             el.className = "zr-btn" + (" primary" if b.primary else "")
@@ -1706,10 +1585,8 @@ def dialog(title, html, buttons):
                     close(b.value if b.value != undefined else keep)
             el.addEventListener("click", on_click_2)
             foot.appendChild(el)
-        (buttons or [{"label": "OK", "primary": True}]).forEach(each_b_6)
-        def on_click_3():
-            return close(None)
-        back.querySelector("[data-x]").addEventListener("click", on_click_3)
+        (buttons or [{"label": "OK", "primary": True}]).forEach(each_b)
+        back.querySelector("[data-x]").addEventListener("click", lambda: close(None))
         def on_mousedown(e):
             if e.target == back:
                 close(None)
@@ -1723,130 +1600,44 @@ def dialog(title, html, buttons):
     return Promise(fn_resolve)
 def confirmDlg(title, text, ok):
     return dialog(title, "<p>" + esc(text) + "</p>", [{"label": "Cancel", "value": False}, {"label": ok or "OK", "primary": True, "value": True}])
-def file_2():
-    def fn_5():
-        return newScene()
-    def fn_6():
+def file_6():
+    def fn_4():
         if window.RadiiDocs:
             RadiiDocs.openDialog()
-    def fn_7():
-        return pickFile(".zr,.json")
-    def fn_8():
-        return pickFile(".glb,.gltf")
-    def fn_9():
-        return pickFile(".obj")
-    def fn_10():
-        return pickFile(".stl")
-    def fn_11():
-        return pickFile(".gdshader")
-    def fn_12():
-        return exportAs("glb")
-    def fn_13():
-        return exportAs("gltf")
-    def fn_14():
-        return exportAs("obj")
-    def fn_15():
-        return exportAs("stl")
-    def fn_16():
-        def find_x(x):
-            return x.material.userData.gdshader
-        m = selectedMeshes().find(find_x)
+    def fn_5():
+        m = selectedMeshes().find(lambda x: x.material.userData.gdshader)
         if m:
             download((m.name or "material") + ".gdshader", m.material.userData.gdshader, "text/plain")
         elif state.screenShader:
             download("screen.gdshader", state.screenShader.src, "text/plain")
         else:
             toast("Select an object with a shader first!")
-    def fn_17():
+    def fn_6():
         if window.RadiiCollab:
             RadiiCollab.toggle("people")
-    def fn_18():
+    def fn_7():
         if window.RadiiFile:
             RadiiFile.open()
-    return [["New Scene", "Ctrl N", fn_5, "plus"], ["Documents…", "", fn_6, "folder"], ["Open…", "Ctrl O", fn_7, "folder"], ["Save (.zr)", "Ctrl S", saveFile, "save"], "-", ["Import glTF / GLB…", "", fn_8, "import"], ["Import OBJ…", "", fn_9, "import"], ["Import STL…", "", fn_10, "import"], ["Open .gdshader (Godot shader)…", "", fn_11, "sparkle"], "-", ["Export GLB", "", fn_12, "export"], ["Export glTF", "", fn_13, "export"], ["Export OBJ", "", fn_14, "export"], ["Export STL (3D printing)", "", fn_15, "export"], ["Export shader (.gdshader)", "", fn_16, "export"], "-", ["Share and collaborate…", "", fn_17, "people"], ["New file in a new tab", "", fn_18, "newtab"]]
-def edit_2():
-    def fn_19():
-        return selectAll(True)
-    def fn_20():
-        return selectAll(False)
-    return [["Undo", "Ctrl Z", undo, "undo"], ["Redo", "Ctrl Shift Z", redo, "redo"], "-", ["Select All", "Ctrl A", fn_19, ""], ["Select None", "Alt A", fn_20, ""], "-", ["Duplicate", "Shift D", duplicate, "duplicate"], ["Delete", "X", del_, "trash"]]
-def add_2():
-    def map_k_2(k):
-        def fn_21():
-            return addPrim(k)
-        return [PRIMS[k].label, "", fn_21, PRIMS[k].icon]
-    def fn_22():
-        return addLight("point")
-    def fn_23():
-        return addLight("sun")
-    def fn_24():
-        return addLight("spot")
-    return [["#Mesh"]].concat(Object.keys(PRIMS).map(map_k_2)).concat(["-", ["#Light"], ["Point Light", "", fn_22, "bulb"], ["Sun", "", fn_23, "sun"], ["Spot Light", "", fn_24, "spot"], "-", ["Camera", "", addCamera, "video"], ["Empty", "", addEmpty, "empty"]])
-def object_2():
-    def fn_25():
-        return setTool("translate")
-    def fn_26():
-        return setTool("rotate")
-    def fn_27():
-        return setTool("scale")
-    def fn_28():
-        return setMode("object" if state.mode == "edit" else "edit")
-    def fn_29():
-        return setShade(True)
-    def fn_30():
-        return setShade(False)
-    def fn_31():
-        return hideSel(True)
-    def fn_32():
-        return hideSel(False)
-    def fn_33():
+    return [["New Scene", "Ctrl N", lambda: newScene(), "plus"], ["Documents…", "", fn_4, "folder"], ["Open…", "Ctrl O", lambda: pickFile(".zr,.json"), "folder"], ["Save (.zr)", "Ctrl S", saveFile, "save"], "-", ["Import glTF / GLB…", "", lambda: pickFile(".glb,.gltf"), "import"], ["Import OBJ…", "", lambda: pickFile(".obj"), "import"], ["Import STL…", "", lambda: pickFile(".stl"), "import"], ["Open .gdshader (Godot shader)…", "", lambda: pickFile(".gdshader"), "sparkle"], "-", ["Export GLB", "", lambda: exportAs("glb"), "export"], ["Export glTF", "", lambda: exportAs("gltf"), "export"], ["Export OBJ", "", lambda: exportAs("obj"), "export"], ["Export STL (3D printing)", "", lambda: exportAs("stl"), "export"], ["Export shader (.gdshader)", "", fn_5, "export"], "-", ["Share and collaborate…", "", fn_6, "people"], ["New file in a new tab", "", fn_7, "newtab"]]
+def object_3():
+    def fn_8():
         if state.active and state.active.isCamera:
             state.sceneCamera = state.active.uuid
             changed()
             toast(state.active.name + " is the scene camera!")
         else:
             toast("Select a camera first!")
-    return [["Move", "G", fn_25, "move"], ["Rotate", "R", fn_26, "rotate"], ["Scale", "Shift S", fn_27, "scale"], "-", ["Edit Mode (vertices)", "Tab", fn_28, "edit"], ["Merge Vertices", "M", editMerge, "merge"], "-", ["Shade Smooth", "", fn_29, "smooth"], ["Shade Flat", "", fn_30, "flat"], ["Apply Transform", "Ctrl Shift A", applyTransform, "check"], ["Origin to Geometry", "", originToGeometry, "origin"], ["Drop to Floor", "", snapToFloor, "floor"], "-", ["Parent (to active)", "Ctrl P", parentSel, "parent"], ["Clear Parent", "Alt P", clearParent, "unparent"], "-", ["Hide", "H", fn_31, "eyeOff"], ["Show Hidden", "Alt H", fn_32, "eye"], "-", ["Insert Keyframe", "I", insertKey, "key"], ["Delete Keyframe", "Alt I", removeKey, "unkey"], "-", ["Set as Scene Camera", "", fn_33, "video"]]
-def view_2():
-    def fn_34():
-        return view("front")
-    def fn_35():
-        return view("right")
-    def fn_36():
-        return view("top")
-    def fn_37():
-        return view("back")
-    def fn_38():
-        return view("left")
-    def fn_39():
-        return view("bottom")
-    def fn_40():
-        return frameObjects(state.selected)
-    def fn_41():
-        return frameObjects([])
-    def fn_42():
-        return togglePanel("left")
-    def fn_43():
-        return togglePanel("right")
-    def fn_44():
-        return setShading("wire")
-    def fn_45():
-        return setShading("solid")
-    def fn_46():
-        return setShading("material")
-    def fn_47():
-        return setShading("rendered")
-    return [["Front", "1", fn_34], ["Right", "3", fn_35], ["Top", "7", fn_36], ["Back", "Ctrl 1", fn_37], ["Left", "Ctrl 3", fn_38], ["Bottom", "Ctrl 7", fn_39], "-", ["Perspective / Orthographic", "5", toggleOrtho], ["Look Through Scene Camera", "0", lookThroughSceneCamera], ["Frame Selected", "F", fn_40], ["Frame All", "Home", fn_41], "-", ["Outliner", "T", fn_42], ["Properties", "N", fn_43], "-", ["Wireframe", "Z", fn_44], ["Solid", "", fn_45], ["Material Preview", "", fn_46], ["Rendered", "", fn_47]]
-def render_2():
-    def fn_48():
+    return [["Move", "G", lambda: setTool("translate"), "move"], ["Rotate", "R", lambda: setTool("rotate"), "rotate"], ["Scale", "Shift S", lambda: setTool("scale"), "scale"], "-", ["Edit Mode (vertices)", "Tab", lambda: setMode("object" if state.mode == "edit" else "edit"), "edit"], ["Merge Vertices", "M", editMerge, "merge"], "-", ["Shade Smooth", "", lambda: setShade(True), "smooth"], ["Shade Flat", "", lambda: setShade(False), "flat"], ["Apply Transform", "Ctrl Shift A", applyTransform, "check"], ["Origin to Geometry", "", originToGeometry, "origin"], ["Drop to Floor", "", snapToFloor, "floor"], "-", ["Parent (to active)", "Ctrl P", parentSel, "parent"], ["Clear Parent", "Alt P", clearParent, "unparent"], "-", ["Hide", "H", lambda: hideSel(True), "eyeOff"], ["Show Hidden", "Alt H", lambda: hideSel(False), "eye"], "-", ["Insert Keyframe", "I", insertKey, "key"], ["Delete Keyframe", "Alt I", removeKey, "unkey"], "-", ["Set as Scene Camera", "", fn_8, "video"]]
+def render_3():
+    def fn_9():
         setTab("render")
         togglePanel("right", True)
-    return [["Render Image", "F12", renderImage, "camera"], ["Render Animation (video)", "Ctrl F12", renderAnimation, "film"], "-", ["Render Settings…", "", fn_48, "gear"]]
-def help_2():
-    def fn_49():
+    return [["Render Image", "F12", renderImage, "camera"], ["Render Animation (video)", "Ctrl F12", renderAnimation, "film"], "-", ["Render Settings…", "", fn_9, "gear"]]
+def help_3():
+    def fn_10():
         location.href = "/"
-    return [["Keyboard Shortcuts", "?", shortcuts, "keyboard"], ["About Zonerider", "", about, "info"], ["Radii Office Home", "", fn_49, "home"]]
-MENUS = {"file": file_2, "edit": edit_2, "add": add_2, "object": object_2, "view": view_2, "render": render_2, "help": help_2}
+    return [["Keyboard Shortcuts", "?", shortcuts, "keyboard"], ["About Zonerider", "", about, "info"], ["Radii Office Home", "", fn_10, "home"]]
+MENUS = {"file": file_6, "edit": lambda: [["Undo", "Ctrl Z", undo, "undo"], ["Redo", "Ctrl Shift Z", redo, "redo"], "-", ["Select All", "Ctrl A", lambda: selectAll(True), ""], ["Select None", "Alt A", lambda: selectAll(False), ""], "-", ["Duplicate", "Shift D", duplicate, "duplicate"], ["Delete", "X", del_, "trash"]], "add": lambda: [["#Mesh"]].concat(Object.keys(PRIMS).map(lambda k: [PRIMS[k].label, "", lambda: addPrim(k), PRIMS[k].icon])).concat(["-", ["#Light"], ["Point Light", "", lambda: addLight("point"), "bulb"], ["Sun", "", lambda: addLight("sun"), "sun"], ["Spot Light", "", lambda: addLight("spot"), "spot"], "-", ["Camera", "", addCamera, "video"], ["Empty", "", addEmpty, "empty"]]), "object": object_3, "view": lambda: [["Front", "1", lambda: view("front")], ["Right", "3", lambda: view("right")], ["Top", "7", lambda: view("top")], ["Back", "Ctrl 1", lambda: view("back")], ["Left", "Ctrl 3", lambda: view("left")], ["Bottom", "Ctrl 7", lambda: view("bottom")], "-", ["Perspective / Orthographic", "5", toggleOrtho], ["Look Through Scene Camera", "0", lookThroughSceneCamera], ["Frame Selected", "F", lambda: frameObjects(state.selected)], ["Frame All", "Home", lambda: frameObjects([])], "-", ["Outliner", "T", lambda: togglePanel("left")], ["Properties", "N", lambda: togglePanel("right")], "-", ["Wireframe", "Z", lambda: setShading("wire")], ["Solid", "", lambda: setShading("solid")], ["Material Preview", "", lambda: setShading("material")], ["Rendered", "", lambda: setShading("rendered")]], "render": render_3, "help": help_3}
 menuEl = $("zr-menu")
 menuFor = None
 def openMenu(name, anchor):
@@ -1867,10 +1658,10 @@ def openMenu(name, anchor):
         b.type = "button"
         b.setAttribute("role", "menuitem")
         b.innerHTML = "<span class=\"i\">" + ico(it[3]) + "</span><span>" + esc(it[0]) + "</span>" + ("<span class=\"k\">" + esc(it[1]) + "</span>" if it[1] else "")
-        def on_click_4():
+        def on_click_3():
             closeMenu()
             it[2]()
-        b.addEventListener("click", on_click_4)
+        b.addEventListener("click", on_click_3)
         menuEl.appendChild(b)
     items.forEach(each_it)
     menuEl.hidden = False
@@ -1889,7 +1680,7 @@ def on_mousedown_2(e):
     if not menuEl.hidden and not menuEl.contains(e.target) and not (e.target.closest and e.target.closest("#zr-menus")):
         closeMenu()
 document.addEventListener("mousedown", on_mousedown_2)
-def on_click_5(e):
+def on_click_4(e):
     const b = e.target.closest("[data-menu]")
     if not b:
         return
@@ -1897,7 +1688,7 @@ def on_click_5(e):
         closeMenu()
     else:
         openMenu(b.dataset.menu, b)
-$("zr-menus").addEventListener("click", on_click_5)
+$("zr-menus").addEventListener("click", on_click_4)
 def on_mouseover(e):
     const b = e.target.closest("[data-menu]")
     if b and menuFor and menuFor != b and menuFor.closest and menuFor.closest("#zr-menus"):
@@ -1909,9 +1700,7 @@ def on_pointermove(e):
 canvas.addEventListener("pointermove", on_pointermove)
 def shortcuts():
     rows = [["Click / Shift+click", "Select / add to the selection"], ["Drag (left)", "Orbit the view"], ["Right or middle drag", "Pan"], ["Wheel / pinch", "Zoom"], ["W A S D  (and Q / E)", "Fly the view: forward, left, back, right (down / up)"], ["G  R  Shift S", "Move, rotate, scale"], ["Shift A", "Add menu"], ["X  or  Delete", "Delete"], ["Shift D", "Duplicate"], ["Ctrl A  /  Alt A", "Select all / none"], ["H  /  Alt H", "Hide / show hidden"], ["Tab", "Edit Mode (vertices) on and off"], ["M", "Merge the picked vertices"], ["Z", "Next viewport shading"], ["1  3  7  (Ctrl for the opposite)", "Front, right, top view"], ["5", "Perspective / orthographic"], ["0", "Look through the scene camera"], ["F  or  .", "Frame the selection"], ["Home", "Frame everything"], ["I  /  Alt I", "Insert / delete a keyframe"], ["Space", "Play / pause"], ["← →", "Previous / next frame"], ["Ctrl Shift A", "Apply transform"], ["Ctrl P  /  Alt P", "Parent / clear parent"], ["F12", "Render image"], ["Ctrl Z  /  Ctrl Shift Z", "Undo / redo"], ["Ctrl S  /  Ctrl O", "Save / open a .zr scene"], ["T  /  N", "Outliner / properties"], ["Ctrl (while dragging)", "Snap once"]]
-    def map_r(r):
-        return "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td></tr>"
-    dialog("Keyboard shortcuts", "<table>" + rows.map(map_r).join("") + "</table>")
+    dialog("Keyboard shortcuts", "<table>" + rows.map(lambda r: "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td></tr>").join("") + "</table>")
 def about():
     dialog("About Zonerider", "<p><b>Zonerider</b> is Radii Office's 3D editor, a little like Blender, right in your browser (and as a desktop app)! Model with shapes and vertices, light your scene, animate with keyframes, render images and videos, and trade models with other apps as glTF, OBJ and STL!</p><p class=\"zr-note\">Built on three.js (MIT license), included with the app so it works offline. Your scene is kept in this browser automatically; use File, Save to keep a .zr file.</p>")
 def togglePanel(which, force):
@@ -1929,10 +1718,10 @@ def selectAll(on):
         select([])
         return
     all = []
-    def traverse_fn_o_17(o):
+    def traverse_fn_o_13(o):
         if o != world and o.parent == world and o.visible:
             all.push(o)
-    world.traverse(traverse_fn_o_17)
+    world.traverse(traverse_fn_o_13)
     select(all)
 # ==================================================================
 # OUTLINER
@@ -1944,29 +1733,27 @@ def renderOutliner():
     const box = $("zr-outliner")
     rows = []
     def walk(o, depth):
-        def each_c_2(c):
+        def each_c(c):
             if c.name == "__target":
                 return
-            def keep_k_3(k):
-                return k.name != "__target"
-            kids = c.children.filter(keep_k_3)
+            kids = c.children.filter(lambda k: k.name != "__target")
             sel = state.selected.includes(c)
             act = state.active == c
             const cam = c.isCamera and c.uuid == state.sceneCamera
             rows.push("<div class=\"zr-row" + (" sel" if sel else "") + (" active" if act else "") + "\" role=\"treeitem\" data-id=\"" + c.uuid + "\" style=\"padding-left:" + (6 + depth * 14) + "px\">" + "<span class=\"tw\" data-tw>" + (ico("chevRight" if collapsed.has(c.uuid) else "chevDown") if kids.length else "") + "</span><span class=\"ic\">" + ico(ICON(c)) + "</span><span class=\"nm\" title=\"Double-click to rename\">" + esc(c.name or "(unnamed)") + (" " + ico("camera", "zi-cam") if cam else "") + "</span>" + "<button type=\"button\" class=\"eye" + ("" if c.visible else " off") + "\" data-eye title=\"Show / hide\">" + ico("eye" if c.visible else "eyeOff") + "</button></div>")
             if kids.length and not collapsed.has(c.uuid):
                 walk(c, depth + 1)
-        o.children.forEach(each_c_2)
+        o.children.forEach(each_c)
     walk(world, 0)
     box.innerHTML = rows.join("") or "<div class=\"zr-note\" style=\"padding:8px 10px\">The scene is empty! Add something with Shift+A or the buttons below!</div>"
 def byUuid(id):
     f = None
-    def traverse_fn_o_18(o):
+    def traverse_fn_o_14(o):
         if o.uuid == id:
             f = o
-    world.traverse(traverse_fn_o_18)
+    world.traverse(traverse_fn_o_14)
     return f
-def on_click_6(e):
+def on_click_5(e):
     row = e.target.closest(".zr-row")
     if not row:
         return
@@ -1990,12 +1777,10 @@ def on_click_6(e):
     if state.mode == "edit":
         setMode("object")
     if e.shiftKey or e.metaKey or e.ctrlKey:
-        def keep_x(x):
-            return x != o
-        select(state.selected.filter(keep_x) if state.selected.includes(o) else state.selected.concat(o), o)
+        select(state.selected.filter(lambda x: x != o) if state.selected.includes(o) else state.selected.concat(o), o)
     else:
         select([o])
-$("zr-outliner").addEventListener("click", on_click_6)
+$("zr-outliner").addEventListener("click", on_click_5)
 def on_dblclick_2(e):
     row = e.target.closest(".zr-row")
     if not row or e.target.closest("[data-eye]"):
@@ -2021,21 +1806,17 @@ def on_dblclick_2(e):
             done(False)
         k.stopPropagation()
     inp.addEventListener("keydown", on_keydown)
-    def on_blur():
-        return done(True)
-    inp.addEventListener("blur", on_blur)
+    inp.addEventListener("blur", lambda: done(True))
 $("zr-outliner").addEventListener("dblclick", on_dblclick_2)
-def on_click_7():
-    def traverse_fn_o_19(o):
+def on_click_6():
+    def traverse_fn_o_15(o):
         if o != world and o.children.length:
             collapsed.add(o.uuid)
-    world.traverse(traverse_fn_o_19)
+    world.traverse(traverse_fn_o_15)
     dirty.outliner = True
-$("zr-collapse-all").addEventListener("click", on_click_7)
-def map_k_3(k):
-    return "<button type=\"button\" data-add=\"" + k + "\" title=\"Add a " + PRIMS[k].label + "\"><span>" + ico(PRIMS[k].icon) + "</span>" + PRIMS[k].label + "</button>"
-$("zr-quick").innerHTML = Object.keys(PRIMS).map(map_k_3).join("") + "<button type=\"button\" data-add=\"point\" title=\"Add a point light\"><span>" + ico("bulb") + "</span>Light</button><button type=\"button\" data-add=\"sun\" title=\"Add a sun\"><span>" + ico("sun") + "</span>Sun</button><button type=\"button\" data-add=\"camera\" title=\"Add a camera\"><span>" + ico("video") + "</span>Camera</button>"
-def on_click_8(e):
+$("zr-collapse-all").addEventListener("click", on_click_6)
+$("zr-quick").innerHTML = Object.keys(PRIMS).map(lambda k: "<button type=\"button\" data-add=\"" + k + "\" title=\"Add a " + PRIMS[k].label + "\"><span>" + ico(PRIMS[k].icon) + "</span>" + PRIMS[k].label + "</button>").join("") + "<button type=\"button\" data-add=\"point\" title=\"Add a point light\"><span>" + ico("bulb") + "</span>Light</button><button type=\"button\" data-add=\"sun\" title=\"Add a sun\"><span>" + ico("sun") + "</span>Sun</button><button type=\"button\" data-add=\"camera\" title=\"Add a camera\"><span>" + ico("video") + "</span>Camera</button>"
+def on_click_7(e):
     const b = e.target.closest("[data-add]")
     if not b:
         return
@@ -2048,7 +1829,7 @@ def on_click_8(e):
         addCamera()
     else:
         addLight(k)
-$("zr-quick").addEventListener("click", on_click_8)
+$("zr-quick").addEventListener("click", on_click_7)
 # ==================================================================
 # PROPERTIES
 # ==================================================================
@@ -2059,22 +1840,16 @@ def hex(c):
 def num(v, step):
     return "<input type=\"number\" step=\"" + (step or 0.1) + "\" value=\"" + v + "\">"
 def vecRow(label, bind, v, step):
-    def map_x(x):
-        return "<input type=\"number\" step=\"" + (step or 0.1) + "\" value=\"" + round(x) + "\">"
-    return "<div class=\"zr-field\"><span>" + label + "</span><div class=\"zr-vec\" data-vec=\"" + bind + "\">" + v.map(map_x).join("") + "</div></div>"
+    return "<div class=\"zr-field\"><span>" + label + "</span><div class=\"zr-vec\" data-vec=\"" + bind + "\">" + v.map(lambda x: "<input type=\"number\" step=\"" + (step or 0.1) + "\" value=\"" + round(x) + "\">").join("") + "</div></div>"
 def field(label, inner):
     return "<div class=\"zr-field\"><span>" + label + "</span>" + inner + "</div>"
 def rangeRow(label, bind, v, min, max, step):
     return field(label, "<input type=\"range\" data-bind=\"" + bind + "\" min=\"" + min + "\" max=\"" + max + "\" step=\"" + step + "\" value=\"" + v + "\" title=\"" + v + "\">")
 def colorRow(label, bind, value):
-    def map_s(s):
-        return "<button type=\"button\" style=\"background:" + s + "\" data-c=\"" + s + "\" class=\"" + ("on" if s == value else "") + "\" title=\"" + s + "\"></button>"
-    return "<div class=\"zr-field\"><span>" + label + "</span><div class=\"zr-colorrow\"><span class=\"zr-chip\" style=\"background:" + value + "\"></span><input type=\"text\" data-bind=\"" + bind + "\" value=\"" + value + "\" spellcheck=\"false\"></div></div>" + "<div class=\"zr-swatches\" data-swatch=\"" + bind + "\">" + SWATCHES.map(map_s).join("") + "</div>"
+    return "<div class=\"zr-field\"><span>" + label + "</span><div class=\"zr-colorrow\"><span class=\"zr-chip\" style=\"background:" + value + "\"></span><input type=\"text\" data-bind=\"" + bind + "\" value=\"" + value + "\" spellcheck=\"false\"></div></div>" + "<div class=\"zr-swatches\" data-swatch=\"" + bind + "\">" + SWATCHES.map(lambda s: "<button type=\"button\" style=\"background:" + s + "\" data-c=\"" + s + "\" class=\"" + ("on" if s == value else "") + "\" title=\"" + s + "\"></button>").join("") + "</div>"
 def setTab(t):
     state.tab = t
-    def each_b_7(b):
-        return b.setAttribute("aria-selected", String(b.dataset.tab == t))
-    document.querySelectorAll("#zr-tabs [data-tab]").forEach(each_b_7)
+    document.querySelectorAll("#zr-tabs [data-tab]").forEach(lambda b: b.setAttribute("aria-selected", String(b.dataset.tab == t)))
     dirty.props = True
 def renderProps():
     o = state.active
@@ -2092,11 +1867,7 @@ def renderProps():
         if not o or not o.isMesh:
             h = none.replace("something", "a mesh")
         elif z and z.prim and PRIMS[z.prim]:
-            def map_k_4(k):
-                def replace_c_2(c):
-                    return c.toUpperCase()
-                return field(k.replace(regex(r"([A-Z])", "g"), " $1").replace(regex(r"^.", ""), replace_c_2), "<input type=\"number\" data-param=\"" + k + "\" step=\"" + (1 if regex(r"Segments|detail|^[pq]$", "").test(k) else 0.1) + "\" value=\"" + (z.params[k] if z.params[k] != None else PRIMS[z.prim].params[k]) + "\">")
-            h = "<h3>" + PRIMS[z.prim].label + "</h3>" + Object.keys(PRIMS[z.prim].params).map(map_k_4).join("") + "<p class=\"zr-note\">Change the numbers to reshape it, like Blender's Adjust Last Operation! Editing its vertices (Tab) turns it into a free mesh!</p>"
+            h = "<h3>" + PRIMS[z.prim].label + "</h3>" + Object.keys(PRIMS[z.prim].params).map(lambda k: field(k.replace(regex(r"([A-Z])", "g"), " $1").replace(regex(r"^.", ""), lambda c: c.toUpperCase()), "<input type=\"number\" data-param=\"" + k + "\" step=\"" + (1 if regex(r"Segments|detail|^[pq]$", "").test(k) else 0.1) + "\" value=\"" + (z.params[k] if z.params[k] != None else PRIMS[z.prim].params[k]) + "\">")).join("") + "<p class=\"zr-note\">Change the numbers to reshape it, like Blender's Adjust Last Operation! Editing its vertices (Tab) turns it into a free mesh!</p>"
         else:
             g = o.geometry
             v = g.attributes.position.count if g.attributes.position else 0
@@ -2109,11 +1880,7 @@ def renderProps():
         if not m:
             h = none.replace("something", "a mesh")
         else:
-            def map_p_2(p):
-                return "<button type=\"button\" class=\"zr-btn\" data-preset=\"" + p + "\">" + p + "</button>"
-            def map_e(e, i):
-                return "<button type=\"button\" class=\"zr-btn\" data-gdquick=\"obj:" + i + "\">" + esc(e[0]) + "</button>"
-            h = "<h3>Material</h3><div class=\"zr-btnrow\">" + Object.keys(PRESETS).map(map_p_2).join("") + "</div>" + colorRow("Color", "m.color", hex(m.color)) + rangeRow("Metallic", "m.metalness", m.metalness, 0, 1, 0.01) + rangeRow("Roughness", "m.roughness", m.roughness, 0, 1, 0.01) + (rangeRow("Clearcoat", "m.clearcoat", m.clearcoat, 0, 1, 0.01) + rangeRow("Glass (see-through)", "m.transmission", m.transmission, 0, 1, 0.01) + rangeRow("Glass thickness", "m.thickness", m.thickness, 0, 4, 0.05) + rangeRow("Bubble shimmer", "m.iridescence", m.iridescence, 0, 1, 0.01) + rangeRow("Velvet sheen", "m.sheen", m.sheen, 0, 1, 0.01) if m.isMeshPhysicalMaterial else "") + rangeRow("Opacity", "m.opacity", m.opacity, 0, 1, 0.01) + colorRow("Glow color", "m.emissive", hex(m.emissive)) + rangeRow("Glow strength", "m.emissiveIntensity", m.emissiveIntensity, 0, 10, 0.1) + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"m.wireframe\"" + (" checked" if m.wireframe else "") + "> Wireframe</label><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"m.flatShading\"" + (" checked" if m.flatShading else "") + "> Flat shading</label><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"m.doubleSide\"" + (" checked" if m.side == THREE.DoubleSide else "") + "> Both sides</label>" + "<p class=\"zr-note\">Materials show in Material Preview and Rendered (Z)!</p>" + "<h3>Godot shader (.gdshader)</h3>" + ("<p class=\"zr-note\">" + esc((regex(r"shader_type\s+\w+;[\s\S]*?(?:render_mode[^;]*;)?", "").exec(m.userData.gdshader) or [""])[0].replace(regex(r"\s+", "g"), " ").slice(0, 90)) + "</p>" + gdControls(m.userData.gdshader, m.userData.gdu, "obj") + "<div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"gdedit\">Edit code…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdsave\">Download .gdshader</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdremove\">Remove shader</button></div>" if m.userData.gdshader else "<p class=\"zr-note\">Give it special effects with a Godot spatial shader: write one, open a .gdshader file, or start from an example!</p><div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn primary\" data-act=\"gdnew\">Write a shader…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdopen\">Open .gdshader…</button></div>" + "<div class=\"zr-btnrow\">" + EXAMPLES.spatial.map(map_e).join("") + "</div>")
+            h = "<h3>Material</h3><div class=\"zr-btnrow\">" + Object.keys(PRESETS).map(lambda p: "<button type=\"button\" class=\"zr-btn\" data-preset=\"" + p + "\">" + p + "</button>").join("") + "</div>" + colorRow("Color", "m.color", hex(m.color)) + rangeRow("Metallic", "m.metalness", m.metalness, 0, 1, 0.01) + rangeRow("Roughness", "m.roughness", m.roughness, 0, 1, 0.01) + (rangeRow("Clearcoat", "m.clearcoat", m.clearcoat, 0, 1, 0.01) + rangeRow("Glass (see-through)", "m.transmission", m.transmission, 0, 1, 0.01) + rangeRow("Glass thickness", "m.thickness", m.thickness, 0, 4, 0.05) + rangeRow("Bubble shimmer", "m.iridescence", m.iridescence, 0, 1, 0.01) + rangeRow("Velvet sheen", "m.sheen", m.sheen, 0, 1, 0.01) if m.isMeshPhysicalMaterial else "") + rangeRow("Opacity", "m.opacity", m.opacity, 0, 1, 0.01) + colorRow("Glow color", "m.emissive", hex(m.emissive)) + rangeRow("Glow strength", "m.emissiveIntensity", m.emissiveIntensity, 0, 10, 0.1) + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"m.wireframe\"" + (" checked" if m.wireframe else "") + "> Wireframe</label><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"m.flatShading\"" + (" checked" if m.flatShading else "") + "> Flat shading</label><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"m.doubleSide\"" + (" checked" if m.side == THREE.DoubleSide else "") + "> Both sides</label>" + "<p class=\"zr-note\">Materials show in Material Preview and Rendered (Z)!</p>" + "<h3>Godot shader (.gdshader)</h3>" + ("<p class=\"zr-note\">" + esc((regex(r"shader_type\s+\w+;[\s\S]*?(?:render_mode[^;]*;)?", "").exec(m.userData.gdshader) or [""])[0].replace(regex(r"\s+", "g"), " ").slice(0, 90)) + "</p>" + gdControls(m.userData.gdshader, m.userData.gdu, "obj") + "<div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"gdedit\">Edit code…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdsave\">Download .gdshader</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdremove\">Remove shader</button></div>" if m.userData.gdshader else "<p class=\"zr-note\">Give it special effects with a Godot spatial shader: write one, open a .gdshader file, or start from an example!</p><div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn primary\" data-act=\"gdnew\">Write a shader…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdopen\">Open .gdshader…</button></div>" + "<div class=\"zr-btnrow\">" + EXAMPLES.spatial.map(lambda e, i: "<button type=\"button\" class=\"zr-btn\" data-gdquick=\"obj:" + i + "\">" + esc(e[0]) + "</button>").join("") + "</div>")
     elif state.tab == "light":
         l = o if o and o.isLight else None
         if not l:
@@ -2123,26 +1890,14 @@ def renderProps():
     elif state.tab == "world":
         W = state.worldSet
         F = state.fxSet
-        def map_e_2(e, i):
-            return "<button type=\"button\" class=\"zr-btn\" data-gdquick=\"screen:" + i + "\">" + esc(e[0]) + "</button>"
-        h = "<h3>World</h3>" + colorRow("Sky (top)", "w.bg", W.bg) + colorRow("Sky (bottom)", "w.bg2", W.bg2 or W.bg) + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"w.gradient\"" + (" checked" if W.bg2 else "") + "> Two-color sky</label>" + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"w.env\"" + (" checked" if W.env else "") + "> Studio reflections</label>" + rangeRow("Reflection strength", "w.envStrength", W.envStrength, 0, 3, 0.05) + rangeRow("Ambient light", "w.ambient", W.ambient, 0, 3, 0.05) + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"w.fog\"" + (" checked" if W.fog else "") + "> Mist (fog)</label>" + colorRow("Mist color", "w.fogColor", W.fogColor) + rangeRow("Mist density", "w.fogDensity", W.fogDensity, 0, 0.2, 0.002) + "<h3>Screen effects</h3><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"f.bloom\"" + (" checked" if F.bloom else "") + "> Glow (bloom)</label>" + rangeRow("Glow strength", "f.bloomStrength", F.bloomStrength, 0, 3, 0.05) + rangeRow("Glow from brightness", "f.bloomThreshold", F.bloomThreshold, 0, 1, 0.01) + rangeRow("Exposure", "f.exposure", F.exposure, 0.2, 3, 0.05) + rangeRow("Saturation", "f.saturation", F.saturation, 0, 2, 0.01) + rangeRow("Contrast", "f.contrast", F.contrast, 0.5, 1.6, 0.01) + colorRow("Tint", "f.tint", F.tint) + rangeRow("Tint amount", "f.tintAmount", F.tintAmount, 0, 1, 0.01) + rangeRow("Dark corners", "f.vignette", F.vignette, 0, 1, 0.01) + "<div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"fxreset\">Reset effects</button></div>" + "<h3>Screen shader (.gdshader)</h3>" + (gdControls(state.screenShader.src, state.screenShader.values, "screen") + "<div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"gdsedit\">Edit code…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdssave\">Download .gdshader</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdsremove\">Remove</button></div>" if state.screenShader else "<p class=\"zr-note\">A Godot canvas_item shader that changes the whole picture: CRT, pixels, color shifts, water...</p><div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"gdsnew\">Write one…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdopen\">Open .gdshader…</button></div>" + "<div class=\"zr-btnrow\">" + EXAMPLES.canvas_item.map(map_e_2).join("") + "</div>") + "<p class=\"zr-note\">The world and screen effects show in the Rendered view (Z) and in renders!</p>"
+        h = "<h3>World</h3>" + colorRow("Sky (top)", "w.bg", W.bg) + colorRow("Sky (bottom)", "w.bg2", W.bg2 or W.bg) + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"w.gradient\"" + (" checked" if W.bg2 else "") + "> Two-color sky</label>" + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"w.env\"" + (" checked" if W.env else "") + "> Studio reflections</label>" + rangeRow("Reflection strength", "w.envStrength", W.envStrength, 0, 3, 0.05) + rangeRow("Ambient light", "w.ambient", W.ambient, 0, 3, 0.05) + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"w.fog\"" + (" checked" if W.fog else "") + "> Mist (fog)</label>" + colorRow("Mist color", "w.fogColor", W.fogColor) + rangeRow("Mist density", "w.fogDensity", W.fogDensity, 0, 0.2, 0.002) + "<h3>Screen effects</h3><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"f.bloom\"" + (" checked" if F.bloom else "") + "> Glow (bloom)</label>" + rangeRow("Glow strength", "f.bloomStrength", F.bloomStrength, 0, 3, 0.05) + rangeRow("Glow from brightness", "f.bloomThreshold", F.bloomThreshold, 0, 1, 0.01) + rangeRow("Exposure", "f.exposure", F.exposure, 0.2, 3, 0.05) + rangeRow("Saturation", "f.saturation", F.saturation, 0, 2, 0.01) + rangeRow("Contrast", "f.contrast", F.contrast, 0.5, 1.6, 0.01) + colorRow("Tint", "f.tint", F.tint) + rangeRow("Tint amount", "f.tintAmount", F.tintAmount, 0, 1, 0.01) + rangeRow("Dark corners", "f.vignette", F.vignette, 0, 1, 0.01) + "<div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"fxreset\">Reset effects</button></div>" + "<h3>Screen shader (.gdshader)</h3>" + (gdControls(state.screenShader.src, state.screenShader.values, "screen") + "<div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"gdsedit\">Edit code…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdssave\">Download .gdshader</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdsremove\">Remove</button></div>" if state.screenShader else "<p class=\"zr-note\">A Godot canvas_item shader that changes the whole picture: CRT, pixels, color shifts, water...</p><div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"gdsnew\">Write one…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdopen\">Open .gdshader…</button></div>" + "<div class=\"zr-btnrow\">" + EXAMPLES.canvas_item.map(lambda e, i: "<button type=\"button\" class=\"zr-btn\" data-gdquick=\"screen:" + i + "\">" + esc(e[0]) + "</button>").join("") + "</div>") + "<p class=\"zr-note\">The world and screen effects show in the Rendered view (Z) and in renders!</p>"
     elif state.tab == "effects":
-        def find_c_3(c):
-            return c.id == state.fxCollection
-        col = COLLECTIONS.find(find_c_3) or COLLECTIONS[0]
-        def map_c(c):
-            return "<button type=\"button\" class=\"zr-coll" + (" on" if c == col else "") + "\" data-coll=\"" + c.id + "\">" + esc(c.name) + "</button>"
-        def map_p_3(p, i):
-            return "<button type=\"button\" class=\"zr-preset\" data-preset-fx=\"" + i + "\" title=\"" + esc(p.name) + "\"><img alt=\"\" src=\"" + presetThumb(col.id, i) + "\"><span>" + esc(p.name) + "</span>" + ("<i class=\"zr-ptag\">shader</i>" if p.shader else "") + "</button>"
-        def any_o(o):
-            return o.isMesh or o.children.length
-        h = "<h3>" + ico("sparkle") + " Effect presets</h3><div class=\"zr-colls\">" + COLLECTIONS.map(map_c).join("") + "</div>" + "<div class=\"zr-presets\">" + col.presets.map(map_p_3).join("") + "</div>" + "<p class=\"zr-note\">" + ("Click a look to give the selected objects its material!" if state.selected.some(any_o) else "Select an object, then click a look to give it that material!") + " Your sky, lights and screen effects stay as they are (the World tab has those). Ctrl+Z undoes it!</p>"
+        col = COLLECTIONS.find(lambda c: c.id == state.fxCollection) or COLLECTIONS[0]
+        h = "<h3>" + ico("sparkle") + " Effect presets</h3><div class=\"zr-colls\">" + COLLECTIONS.map(lambda c: "<button type=\"button\" class=\"zr-coll" + (" on" if c == col else "") + "\" data-coll=\"" + c.id + "\">" + esc(c.name) + "</button>").join("") + "</div>" + "<div class=\"zr-presets\">" + col.presets.map(lambda p, i: "<button type=\"button\" class=\"zr-preset\" data-preset-fx=\"" + i + "\" title=\"" + esc(p.name) + "\"><img alt=\"\" src=\"" + presetThumb(col.id, i) + "\"><span>" + esc(p.name) + "</span>" + ("<i class=\"zr-ptag\">shader</i>" if p.shader else "") + "</button>").join("") + "</div>" + "<p class=\"zr-note\">" + ("Click a look to give the selected objects its material!" if state.selected.some(lambda o: o.isMesh or o.children.length) else "Select an object, then click a look to give it that material!") + " Your sky, lights and screen effects stay as they are (the World tab has those). Ctrl+Z undoes it!</p>"
     elif state.tab == "render":
         R = state.renderSet
         c = sceneCameraObj()
-        def map_p_4(p):
-            return "<button type=\"button\" class=\"zr-btn\" data-res=\"" + p[1] + "x" + p[2] + "\">" + p[0] + "</button>"
-        h = "<h3>Output</h3>" + field("Width", "<input type=\"number\" data-bind=\"r.w\" min=\"16\" max=\"8192\" value=\"" + R.w + "\">") + field("Height", "<input type=\"number\" data-bind=\"r.h\" min=\"16\" max=\"8192\" value=\"" + R.h + "\">") + "<div class=\"zr-btnrow\">" + [["HD", 1280, 720], ["Full HD", 1920, 1080], ["4K", 3840, 2160], ["Square", 1080, 1080], ["Phone", 1080, 1920]].map(map_p_4).join("") + "</div>" + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"r.shadows\"" + (" checked" if R.shadows else "") + "> Shadows</label><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"r.transparent\"" + (" checked" if R.transparent else "") + "> Transparent background (PNG)</label>" + "<p class=\"zr-note\">Camera: " + (esc(c.name) if c else "none, so the viewport is used") + "!</p><div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn primary\" data-act=\"render\">" + ico("camera") + " Render Image (F12)</button><button type=\"button\" class=\"zr-btn\" data-act=\"renderanim\">" + ico("film") + " Render Animation</button></div>"
+        h = "<h3>Output</h3>" + field("Width", "<input type=\"number\" data-bind=\"r.w\" min=\"16\" max=\"8192\" value=\"" + R.w + "\">") + field("Height", "<input type=\"number\" data-bind=\"r.h\" min=\"16\" max=\"8192\" value=\"" + R.h + "\">") + "<div class=\"zr-btnrow\">" + [["HD", 1280, 720], ["Full HD", 1920, 1080], ["4K", 3840, 2160], ["Square", 1080, 1080], ["Phone", 1080, 1920]].map(lambda p: "<button type=\"button\" class=\"zr-btn\" data-res=\"" + p[1] + "x" + p[2] + "\">" + p[0] + "</button>").join("") + "</div>" + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"r.shadows\"" + (" checked" if R.shadows else "") + "> Shadows</label><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"r.transparent\"" + (" checked" if R.transparent else "") + "> Transparent background (PNG)</label>" + "<p class=\"zr-note\">Camera: " + (esc(c.name) if c else "none, so the viewport is used") + "!</p><div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn primary\" data-act=\"render\">" + ico("camera") + " Render Image (F12)</button><button type=\"button\" class=\"zr-btn\" data-act=\"renderanim\">" + ico("film") + " Render Animation</button></div>"
     el.innerHTML = h
 def updatePropValues():
     o = state.active
@@ -2168,9 +1923,7 @@ props = $("zr-props")
 def on_focusin():
     propCommitted = False
 props.addEventListener("focusin", on_focusin)
-def on_input(e):
-    return applyProp(e.target, False)
-props.addEventListener("input", on_input)
+props.addEventListener("input", lambda e: applyProp(e.target, False))
 def on_change_2(e):
     applyProp(e.target, True)
     propCommitted = False
@@ -2185,9 +1938,7 @@ def applyProp(t, final):
         src = state.screenShader and state.screenShader.src if where == "screen" else (selectedMeshes()[0] or {"material": {"userData": {}}}).material.userData.gdshader
         u = None
         try:
-            def find_x_2(x):
-                return x.name == name
-            u = parseGd(src).uniforms.find(find_x_2)
+            u = parseGd(src).uniforms.find(lambda x: x.name == name)
         except Exception as e:
             pass
         if not u:
@@ -2232,16 +1983,12 @@ def applyProp(t, final):
         if not propCommitted:
             commit()
             propCommitted = True
-        def map_i(i):
-            return Number(i.value) or 0
-        setGdValue(gv.dataset.gdw, gv.dataset.gdu, Array.from(gv.querySelectorAll("input")).map(map_i), final)
+        setGdValue(gv.dataset.gdw, gv.dataset.gdu, Array.from(gv.querySelectorAll("input")).map(lambda i: Number(i.value) or 0), final)
         return
     vec = t.closest("[data-vec]")
     if vec and o:
         beginPropEdit()
-        def map_i_2(i):
-            return Number(i.value) or 0
-        const v = Array.from(vec.querySelectorAll("input")).map(map_i_2)
+        const v = Array.from(vec.querySelectorAll("input")).map(lambda i: Number(i.value) or 0)
         if vec.dataset.vec == "rotation":
             o.rotation.set(v[0] * DEG, v[1] * DEG, v[2] * DEG)
         else:
@@ -2338,7 +2085,7 @@ def syncIcon(o):
         helperOf.delete(o.uuid)
         syncHelpers()
         tintIcons()
-def on_click_9(e):
+def on_click_8(e):
     o = state.active
     sw = e.target.closest("[data-swatch] [data-c]")
     if sw:
@@ -2438,12 +2185,12 @@ def on_click_9(e):
         gdssave: () => download('screen.gdshader', state.screenShader.src, 'text/plain'),
         gdsremove: () => { commit(); state.screenShader = null; changed(); }
     })[a.dataset.act]();""")
-props.addEventListener("click", on_click_9)
-def on_click_10(e):
+props.addEventListener("click", on_click_8)
+def on_click_9(e):
     const b = e.target.closest("[data-tab]")
     if b:
         setTab(b.dataset.tab)
-$("zr-tabs").addEventListener("click", on_click_10)
+$("zr-tabs").addEventListener("click", on_click_9)
 # ---------- Godot shaders on objects ----------
 # (re)attaches a material's saved .gdshader (after opening a file, undo, duplicate or a collaborator's change)
 def hydrateGd(m):
@@ -2456,10 +2203,10 @@ def hydrateGd(m):
     except Exception as e:
         console.warn("[Zonerider] shader", e)
 def hydrateAll(root):
-    def traverse_fn_o_20(o):
+    def traverse_fn_o_16(o):
         if o.isMesh:
             (o.material if Array.isArray(o.material) else [o.material]).forEach(hydrateGd)
-    (root or world).traverse(traverse_fn_o_20)
+    (root or world).traverse(traverse_fn_o_16)
 # renders a tiny test so a mistake comes back as a message instead of an invisible object
 gdProbe = {"rt": new THREE.WebGLRenderTarget(4, 4), "scene": new THREE.Scene(), "cam": new THREE.PerspectiveCamera()}
 gdProbe.scene.add(new THREE.DirectionalLight(0xffffff, 1))
@@ -2496,9 +2243,9 @@ def applyObjectShader(src, targets):
     if err:
         raise Error(err)
     commit()
-    def each_o_12(o, i):
+    def each_o_9(o, i):
         o.material = test if i == 0 else make(o.material)
-    targets.forEach(each_o_12)
+    targets.forEach(each_o_9)
     if state.shading == "solid" or state.shading == "wire":
         setShading("material")
     changed()
@@ -2544,23 +2291,19 @@ def openGdText(text, name):
         shaderEditor(p.type, text, e.message)
 def selectedMeshes():
     out = []
-    def each_o_13(o):
-        def traverse_fn_x_3(x):
+    def each_o_10(o):
+        def traverse_fn_x_4(x):
             if x.isMesh and not Array.isArray(x.material):
                 out.push(x)
-        return o.traverse(traverse_fn_x_3)
-    state.selected.forEach(each_o_13)
+        return o.traverse(traverse_fn_x_4)
+    state.selected.forEach(each_o_10)
     return out
 # the code editor: write or fix a .gdshader, with the compiler's message when something is wrong
 def shaderEditor(kind, src, error):
     isScreen = kind == "canvas_item"
     ex = EXAMPLES["canvas_item" if isScreen else "spatial"]
-    def map_e_3(e, i):
-        return "<button type=\"button\" class=\"zr-btn\" data-gdex=\"" + i + "\">" + esc(e[0]) + "</button>"
-    html = "<p class=\"zr-note\">" + ("A <b>canvas_item</b> shader changes the whole picture (it shows in the Rendered view and in renders)!" if isScreen else "A <b>spatial</b> shader goes on the selected objects! Zonerider's lights still shine on it unless it says render_mode unshaded!") + " It is Godot 4's shading language, so the same file works in Godot!</p>" + "<div class=\"zr-btnrow\">" + ex.map(map_e_3).join("") + "</div>" + "<textarea class=\"zr-code\" spellcheck=\"false\" aria-label=\"Shader code\">" + esc(src or ex[0][1]) + "</textarea>" + "<pre class=\"zr-gderr\"" + ("" if error else " hidden") + ">" + esc(error or "") + "</pre>"
-    def run_3(b):
-        return download(("screen" if isScreen else "material") + ".gdshader", b.querySelector(".zr-code").value, "text/plain")
-    def run_4(b):
+    html = "<p class=\"zr-note\">" + ("A <b>canvas_item</b> shader changes the whole picture (it shows in the Rendered view and in renders)!" if isScreen else "A <b>spatial</b> shader goes on the selected objects! Zonerider's lights still shine on it unless it says render_mode unshaded!") + " It is Godot 4's shading language, so the same file works in Godot!</p>" + "<div class=\"zr-btnrow\">" + ex.map(lambda e, i: "<button type=\"button\" class=\"zr-btn\" data-gdex=\"" + i + "\">" + esc(e[0]) + "</button>").join("") + "</div>" + "<textarea class=\"zr-code\" spellcheck=\"false\" aria-label=\"Shader code\">" + esc(src or ex[0][1]) + "</textarea>" + "<pre class=\"zr-gderr\"" + ("" if error else " hidden") + ">" + esc(error or "") + "</pre>"
+    def run_2(b):
         code = b.querySelector(".zr-code").value
         err = b.querySelector(".zr-gderr")
         try:
@@ -2577,17 +2320,17 @@ def shaderEditor(kind, src, error):
         except Exception as e:
             err.hidden = False
             err.textContent = e.message
-    dialog("Screen shader (.gdshader)" if isScreen else "Object shader (.gdshader)", html, [{"label": "Cancel", "value": None}, {"label": "Download .gdshader", "stay": True, "run": run_3}, {"label": "Apply", "primary": True, "stay": True, "run": run_4}])
-    def later_3():
+    dialog("Screen shader (.gdshader)" if isScreen else "Object shader (.gdshader)", html, [{"label": "Cancel", "value": None}, {"label": "Download .gdshader", "stay": True, "run": lambda b: download(("screen" if isScreen else "material") + ".gdshader", b.querySelector(".zr-code").value, "text/plain")}, {"label": "Apply", "primary": True, "stay": True, "run": run_2}])
+    def later():
         back = document.querySelector(".zr-dlg-back:last-of-type")
         if not back:
             return
         back.querySelector(".zr-dlg").classList.add("zr-dlg-wide")
-        def on_click_11(e):
+        def on_click_10(e):
             const b = e.target.closest("[data-gdex]")
             if b:
                 back.querySelector(".zr-code").value = ex[+b.dataset.gdex][1]
-        back.addEventListener("click", on_click_11)
+        back.addEventListener("click", on_click_10)
         def on_keydown_2(e):
             e.stopPropagation()
             if e.key == "Tab":
@@ -2596,7 +2339,7 @@ def shaderEditor(kind, src, error):
                 a = t.selectionStart
                 t.setRangeText("\t", a, t.selectionEnd, "end")
         back.querySelector(".zr-code").addEventListener("keydown", on_keydown_2)
-    setTimeout(later_3, 0)
+    setTimeout(later, 0)
 # the controls for a shader's uniforms (sliders for hint_range, colors for source_color, numbers, checkboxes, images)
 def gdControls(src, values, where):
     let p
@@ -2604,15 +2347,13 @@ def gdControls(src, values, where):
         p = parseGd(src)
     except Exception as e:
         return "<p class=\"zr-note\">" + esc(e.message) + "</p>"
-    def keep_u(u):
-        return not u.screen
-    list = p.uniforms.filter(keep_u)
+    list = p.uniforms.filter(lambda u: not u.screen)
     if not list.length:
         return "<p class=\"zr-note\">This shader has no uniforms to adjust!</p>"
     def val(u):
         return values[u.name] if values and u.name in values else u.def
     attr = "data-gdw=\"" + where + "\" data-gdu=\""
-    def map_u_2(u):
+    def map_u(u):
         v = val(u)
         label = u.name.replace(regex(r"_", "g"), " ")
         if u.type == "bool":
@@ -2623,14 +2364,12 @@ def gdControls(src, values, where):
             hexv = "#" + new THREE.Color(v[0], v[1], v[2]).getHexString()
             return colorRow(esc(label), "gd:" + where + ":" + u.name, hexv) + (rangeRow(esc(label) + " alpha", "gda:" + where + ":" + u.name, v[3], 0, 1, 0.01) if v.length == 4 else "")
         if Array.isArray(v):
-            def map_x_2(x):
-                return "<input type=\"number\" step=\"0.1\" value=\"" + round(x) + "\">"
-            return field(esc(label), "<div class=\"zr-vec\" " + attr + esc(u.name) + "\" data-gdvec=\"1\" style=\"grid-template-columns:repeat(" + v.length + ",minmax(0,1fr))\">" + v.map(map_x_2).join("") + "</div>")
+            return field(esc(label), "<div class=\"zr-vec\" " + attr + esc(u.name) + "\" data-gdvec=\"1\" style=\"grid-template-columns:repeat(" + v.length + ",minmax(0,1fr))\">" + v.map(lambda x: "<input type=\"number\" step=\"0.1\" value=\"" + round(x) + "\">").join("") + "</div>")
         isInt = u.type == "int" or u.type == "uint"
         if u.min != None and u.max != None:
             return rangeRow(esc(label), "gdr:" + where + ":" + u.name, v, u.min, u.max, u.step or (1 if isInt else (u.max - u.min) / 200))
         return field(esc(label), "<input type=\"number\" " + attr + esc(u.name) + "\" step=\"" + (1 if isInt else 0.1) + "\" value=\"" + v + "\">")
-    return list.map(map_u_2).join("")
+    return list.map(map_u).join("")
 # a uniform changed in the panel: saved with the material (or the scene), and sent to the GPU right away
 def setGdValue(where, name, value, final):
     if where == "screen":
@@ -2639,22 +2378,20 @@ def setGdValue(where, name, value, final):
         state.screenShader.values = Object.assign({}, state.screenShader.values, {[name]: value})
     else:
         p0 = selectedMeshes()
-        def each_o_14(o):
+        def each_o_11(o):
             m = o.material
             if not m.userData.gdshader:
                 return
             m.userData.gdu = Object.assign({}, m.userData.gdu, {[name]: value})
             try:
-                def find_x_3(x):
-                    return x.name == name
                 const p = parseGd(m.userData.gdshader)
-                u = p.uniforms.find(find_x_3)
+                u = p.uniforms.find(lambda x: x.name == name)
                 live = LIVE.get(m)
                 if u and live and live[gpuName(u)]:
                     live[gpuName(u)].value = uniformValue(u, value)
             except Exception as e:
                 pass
-        p0.forEach(each_o_14)
+        p0.forEach(each_o_11)
     if final:
         changed()
 # ---------- applying a preset, and its little preview ----------
@@ -2678,29 +2415,27 @@ def setMaterial(m, P):
 # A preset gives the selected objects its MATERIAL only: your sky, mist, lights and screen effects stay as they are
 # (the preview still shows the look in its own little scene)
 def applyPreset(colId, i):
-    def find_c_4(c):
-        return c.id == colId
-    col = COLLECTIONS.find(find_c_4)
+    col = COLLECTIONS.find(lambda c: c.id == colId)
     const p = col and col.presets[i]
     if not p:
         return
     meshes = []
-    def each_o_15(o):
-        def traverse_fn_x_4(x):
+    def each_o_12(o):
+        def traverse_fn_x_6(x):
             if x.isMesh and not Array.isArray(x.material):
                 meshes.push(x)
-        return o.traverse(traverse_fn_x_4)
-    state.selected.forEach(each_o_15)
+        return o.traverse(traverse_fn_x_6)
+    state.selected.forEach(each_o_12)
     if not meshes.length:
         toast("Select an object first, then pick a look for it!")
         return
     commit()
-    def each_x_3(x):
+    def each_x_2(x):
         # a look without a shader replaces any shader the object had
         if not x.material.isMeshPhysicalMaterial or not p.shader and x.material.userData.gdshader:
             x.material = newMaterial()
         setMaterial(x.material, p.mat)
-    meshes.forEach(each_x_3)
+    meshes.forEach(each_x_2)
     # a look that is a Godot shader: the material underneath, then the shader on top (its sliders appear in the Material tab)
     if p.shader:
         try:
@@ -2718,9 +2453,7 @@ def presetThumb(colId, i):
     key = colId + ":" + i
     if thumbCache.has(key):
         return thumbCache.get(key)
-    def find_c_5(c):
-        return c.id == colId
-    const p = COLLECTIONS.find(find_c_5).presets[i]
+    const p = COLLECTIONS.find(lambda c: c.id == colId).presets[i]
     try:
         if not thumbKit:
             r = new THREE.WebGLRenderer({"antialias": True, "preserveDrawingBuffer": True})
@@ -2758,7 +2491,7 @@ def presetThumb(colId, i):
         k.ball.material = mat
         k.sc.environment = k.env if Wd.env else None
         k.sc.environmentIntensity = Wd.envStrength
-        def fn_50():
+        def fn_11():
             cv = document.createElement("canvas")
             cv.width = 4
             cv.height = 64
@@ -2771,7 +2504,7 @@ def presetThumb(colId, i):
             t = new THREE.CanvasTexture(cv)
             t.colorSpace = THREE.SRGBColorSpace
             return t
-        k.sc.background = fn_50() if Wd.bg2 else new THREE.Color(Wd.bg)
+        k.sc.background = fn_11() if Wd.bg2 else new THREE.Color(Wd.bg)
         k.sun.color.set(p.light or "#ffffff")
         k.amb.intensity = Wd.ambient + 0.15
         k.r.toneMappingExposure = p.fx.exposure or 1
@@ -2788,14 +2521,14 @@ def status():
     objs = 0
     verts = 0
     tris = 0
-    def traverse_fn_o_21(o):
+    def traverse_fn_o_17(o):
         if o == world or o.name == "__target":
             return
         objs += 1
         if o.isMesh and o.geometry.attributes.position:
             verts += o.geometry.attributes.position.count
             tris += (o.geometry.index.count if o.geometry.index else o.geometry.attributes.position.count) / 3
-    world.traverse(traverse_fn_o_21)
+    world.traverse(traverse_fn_o_17)
     a = state.active
     $("zr-status").innerHTML = "<span><b>" + ("Edit Mode" if state.mode == "edit" else "Object Mode") + "</b></span><span>Objects <b>" + objs + "</b></span><span>Vertices <b>" + verts.toLocaleString() + "</b></span><span>Triangles <b>" + Math.round(tris).toLocaleString() + "</b></span>" + ("<span>Picked vertices <b>" + state.edit.picked.size + "</b></span>" if state.edit else "") + "<span>Selected <b>" + (esc(a.name) if a else "nothing") + (" +" + (state.selected.length - 1) if state.selected.length > 1 else "") + "</b></span><span>Frame <b>" + state.frame + "</b> / " + state.end + "</span>"
 # ==================================================================
@@ -2824,9 +2557,7 @@ document.addEventListener("keydown", on_keydown_3, True)
 def on_keyup(e):
     flying.delete(e.code)
 document.addEventListener("keyup", on_keyup)
-def on_blur_2():
-    return flying.clear()
-window.addEventListener("blur", on_blur_2)
+window.addEventListener("blur", lambda: flying.clear())
 flyV = new THREE.Vector3()
 flyF = new THREE.Vector3()
 flyR = new THREE.Vector3()
@@ -2875,46 +2606,30 @@ def on_keydown_4(e):
     if mod and k.toLowerCase() == "s":
         return go(saveFile)
     if mod and k.toLowerCase() == "o":
-        def go_fn():
-            return pickFile(".zr,.json")
-        return go(go_fn)
+        return go(lambda: pickFile(".zr,.json"))
     if mod and k.toLowerCase() == "n":
-        def go_fn_2():
-            return newScene()
-        return go(go_fn_2)
+        return go(lambda: newScene())
     if mod and e.shiftKey and k.toLowerCase() == "a":
         return go(applyTransform)
     if mod and k.toLowerCase() == "a":
-        def go_fn_3():
-            return selectAll(True)
-        return go(go_fn_3)
+        return go(lambda: selectAll(True))
     if mod and k.toLowerCase() == "p":
         return go(parentSel)
     if k == "F12":
         return go(renderAnimation if mod else renderImage)
     if mod and k == "1":
-        def go_fn_4():
-            return view("back")
-        return go(go_fn_4)
+        return go(lambda: view("back"))
     if mod and k == "3":
-        def go_fn_5():
-            return view("left")
-        return go(go_fn_5)
+        return go(lambda: view("left"))
     if mod and k == "7":
-        def go_fn_6():
-            return view("bottom")
-        return go(go_fn_6)
+        return go(lambda: view("bottom"))
     if mod:
         return
     if e.altKey:
         if e.code == "KeyA":
-            def go_fn_7():
-                return selectAll(False)
-            return go(go_fn_7)
+            return go(lambda: selectAll(False))
         if e.code == "KeyH":
-            def go_fn_8():
-                return hideSel(False)
-            return go(go_fn_8)
+            return go(lambda: hideSel(False))
         if e.code == "KeyP":
             return go(clearParent)
         if e.code == "KeyI":
@@ -2922,104 +2637,64 @@ def on_keydown_4(e):
         return
     if e.shiftKey:
         if k == "A" or k == "a":
-            def go_fn_9():
-                return openMenu("add", lastMouse)
-            return go(go_fn_9)
+            return go(lambda: openMenu("add", lastMouse))
         if k == "D" or k == "d":
             return go(duplicate)
         if k == "S" or k == "s":
-            def go_fn_10():
-                return setTool("scale")
-            return go(go_fn_10)
+            return go(lambda: setTool("scale"))
         if k == "ArrowLeft":
-            def go_fn_11():
-                return goFrame(1)
-            return go(go_fn_11)
+            return go(lambda: goFrame(1))
         if k == "ArrowRight":
-            def go_fn_12():
-                return goFrame(state.end)
-            return go(go_fn_12)
+            return go(lambda: goFrame(state.end))
         return
     switch k:
         case "g", "G":
-            def go_fn_13():
-                return setTool("translate")
-            return go(go_fn_13)
+            return go(lambda: setTool("translate"))
         case "r", "R":
-            def go_fn_14():
-                return setTool("rotate")
-            return go(go_fn_14)
+            return go(lambda: setTool("rotate"))
         case "x", "X", "Delete", "Backspace":
             return go(del_)
         case "h", "H":
-            def go_fn_15():
-                return hideSel(True)
-            return go(go_fn_15)
+            return go(lambda: hideSel(True))
         case "Tab":
-            def go_fn_16():
-                return setMode("object" if state.mode == "edit" else "edit")
-            return go(go_fn_16)
+            return go(lambda: setMode("object" if state.mode == "edit" else "edit"))
         case "m", "M":
             return go(editMerge)
         case "z", "Z":
-            def go_fn_17():
-                return setShading({"wire": "solid", "solid": "material", "material": "rendered", "rendered": "wire"}[state.shading])
-            return go(go_fn_17)
+            return go(lambda: setShading({"wire": "solid", "solid": "material", "material": "rendered", "rendered": "wire"}[state.shading]))
         case "1":
-            def go_fn_18():
-                return view("front")
-            return go(go_fn_18)
+            return go(lambda: view("front"))
         case "3":
-            def go_fn_19():
-                return view("right")
-            return go(go_fn_19)
+            return go(lambda: view("right"))
         case "7":
-            def go_fn_20():
-                return view("top")
-            return go(go_fn_20)
+            return go(lambda: view("top"))
         case "5":
             return go(toggleOrtho)
         case "0":
             return go(lookThroughSceneCamera)
         case "f", "F", ".":
-            def go_fn_21():
-                return frameObjects(state.selected)
-            return go(go_fn_21)
+            return go(lambda: frameObjects(state.selected))
         case "Home":
-            def go_fn_22():
-                return frameObjects([])
-            return go(go_fn_22)
+            return go(lambda: frameObjects([]))
         case "i", "I":
             return go(insertKey)
         case " ":
-            def go_fn_23():
-                return play()
-            return go(go_fn_23)
+            return go(lambda: play())
         case "ArrowLeft":
-            def go_fn_24():
-                return goFrame(state.frame - 1)
-            return go(go_fn_24)
+            return go(lambda: goFrame(state.frame - 1))
         case "ArrowRight":
-            def go_fn_25():
-                return goFrame(state.frame + 1)
-            return go(go_fn_25)
+            return go(lambda: goFrame(state.frame + 1))
         case "t", "T":
-            def go_fn_26():
-                return togglePanel("left")
-            return go(go_fn_26)
+            return go(lambda: togglePanel("left"))
         case "n", "N":
-            def go_fn_27():
-                return togglePanel("right")
-            return go(go_fn_27)
+            return go(lambda: togglePanel("right"))
         case "?":
             return go(shortcuts)
         case "Escape":
             if not menuEl.hidden:
                 return go(closeMenu)
             if state.mode == "edit":
-                def go_fn_28():
-                    return setMode("object")
-                return go(go_fn_28)
+                return go(lambda: setMode("object"))
             return
 document.addEventListener("keydown", on_keydown_4)
 # hold Ctrl (or Cmd) while dragging to snap just this once
@@ -3038,62 +2713,52 @@ document.addEventListener("keyup", on_keyup_2)
 # ==================================================================
 # TOOLBAR WIRING
 # ==================================================================
-def on_click_12(e):
+def on_click_11(e):
     const b = e.target.closest("[data-tool]")
     if b:
         setTool(b.dataset.tool)
         savePrefs()
-$("zr-tools").addEventListener("click", on_click_12)
-def on_click_13(e):
+$("zr-tools").addEventListener("click", on_click_11)
+def on_click_12(e):
     const b = e.target.closest("[data-space]")
     if b:
         setSpace(b.dataset.space)
         savePrefs()
         if state.edit:
             editRefresh()
-$("zr-space").addEventListener("click", on_click_13)
-def on_click_14(e):
+$("zr-space").addEventListener("click", on_click_12)
+def on_click_13(e):
     const b = e.target.closest("[data-mode]")
     if b:
         setMode(b.dataset.mode)
-$("zr-mode").addEventListener("click", on_click_14)
-def on_click_15(e):
+$("zr-mode").addEventListener("click", on_click_13)
+def on_click_14(e):
     const b = e.target.closest("[data-shade]")
     if b:
         setShading(b.dataset.shade)
-$("zr-shading").addEventListener("click", on_click_15)
-def on_click_16():
+$("zr-shading").addEventListener("click", on_click_14)
+def on_click_15():
     state.snap = not state.snap
     $("zr-snap").setAttribute("aria-pressed", String(state.snap))
     applySnap()
     savePrefs()
-$("zr-snap").addEventListener("click", on_click_16)
-def on_input_2(e):
-    return goFrame(Number(e.target.value))
-$("zr-frame").addEventListener("input", on_input_2)
+$("zr-snap").addEventListener("click", on_click_15)
+$("zr-frame").addEventListener("input", lambda e: goFrame(Number(e.target.value)))
+$("zr-frame-n").addEventListener("change", lambda e: goFrame(Number(e.target.value)))
 def on_change_3(e):
-    return goFrame(Number(e.target.value))
-$("zr-frame-n").addEventListener("change", on_change_3)
-def on_change_4(e):
     state.end = Math.max(2, Math.min(100000, Number(e.target.value) or 120))
     setFrameRange()
     goFrame(state.frame)
     drawKeys()
     changed()
-$("zr-end").addEventListener("change", on_change_4)
-def on_change_5(e):
+$("zr-end").addEventListener("change", on_change_3)
+def on_change_4(e):
     state.fps = Math.max(1, Math.min(120, Number(e.target.value) or 24))
     changed()
-$("zr-fps").addEventListener("change", on_change_5)
-def on_click_17():
-    return play()
-$("zr-play").addEventListener("click", on_click_17)
-def on_click_18():
-    return goFrame(1)
-$("zr-first").addEventListener("click", on_click_18)
-def on_click_19():
-    return goFrame(state.end)
-$("zr-last").addEventListener("click", on_click_19)
+$("zr-fps").addEventListener("change", on_change_4)
+$("zr-play").addEventListener("click", lambda: play())
+$("zr-first").addEventListener("click", lambda: goFrame(1))
+$("zr-last").addEventListener("click", lambda: goFrame(state.end))
 $("zr-key").addEventListener("click", insertKey)
 $("zr-unkey").addEventListener("click", removeKey)
 # ==================================================================
@@ -3144,15 +2809,13 @@ def frame(now):
         h.group.matrix.copy(h.obj.matrixWorld)
         h.group.visible = h.obj.visible and isShown(h.obj)
         h.group.matrixWorldNeedsUpdate = True
-    def each_b_8(b):
-        return b.update()
-    boxes.forEach(each_b_8)
+    boxes.forEach(lambda b: b.update())
     if state.edit:
         m = state.edit.mesh.matrixWorld
-        def each_x_4(x):
+        def each_x_3(x):
             x.matrix.copy(m)
             x.matrixWorldNeedsUpdate = True
-        [state.edit.points, state.edit.pickedPts, state.edit.wire].forEach(each_x_4)
+        [state.edit.points, state.edit.pickedPts, state.edit.wire].forEach(each_x_3)
     if dirty.outliner:
         dirty.outliner = False
         renderOutliner()
@@ -3241,9 +2904,7 @@ def frame_t(t):
     playT = t
     frame(t)
 requestAnimationFrame(frame_t)
-def gizmo_dragging():
-    return gizmo.dragging
-collab = None if EMBED else installCollab({"hydrateGd": hydrateGd, "THREE": THREE, "world": world, "state": state, "helpers": helpers, "PRIMS": PRIMS, "primGeometry": primGeometry, "attachTarget": attachTarget, "rememberLights": rememberLights, "byUuid": byUuid, "select": select, "setMode": setMode, "frameObjects": frameObjects, "serialize": serialize, "restore": restore, "changed": changed, "afterRemote": afterRemote, "FX_DEFAULTS": FX_DEFAULTS, "gizmoDragging": gizmo_dragging})
+collab = None if EMBED else installCollab({"hydrateGd": hydrateGd, "THREE": THREE, "world": world, "state": state, "helpers": helpers, "PRIMS": PRIMS, "primGeometry": primGeometry, "attachTarget": attachTarget, "rememberLights": rememberLights, "byUuid": byUuid, "select": select, "setMode": setMode, "frameObjects": frameObjects, "serialize": serialize, "restore": restore, "changed": changed, "afterRemote": afterRemote, "FX_DEFAULTS": FX_DEFAULTS, "gizmoDragging": lambda: gizmo.dragging})
 if collab:
     b = collab.button({"cls": "zr-share"})
     shade = $("zr-shading")
@@ -3281,13 +2942,9 @@ if EMBED:
     document.querySelector(".zr-top").appendChild(box)
     # (every message carries the page's token from #t=..., so only the page that opened this frame listens)
     token = (regex(r"[#&]t=([\w-]+)", "").exec(location.hash) or [])[1] or ""
-    def fn_msg(msg):
-        return window.parent.postMessage(Object.assign({"t": token}, msg), location.origin)
-    tell = fn_msg
+    tell = lambda msg: window.parent.postMessage(Object.assign({"t": token}, msg), location.origin)
+    $("zr-embed-cancel").onclick = lambda: tell({"zr": "cancel"})
     def onclick_2():
-        return tell({"zr": "cancel"})
-    $("zr-embed-cancel").onclick = onclick_2
-    def onclick_3():
         if state.mode == "edit":
             setMode("object")
         png = ""
@@ -3296,7 +2953,7 @@ if EMBED:
         except Exception as e:
             console.warn("[Zonerider] the picture failed", e)
         tell({"zr": "done", "scene": serialize(), "png": png})
-    $("zr-embed-done").onclick = onclick_3
+    $("zr-embed-done").onclick = onclick_2
     def on_message(ev):
         if ev.origin != location.origin or not ev.data or ev.data.zr != "load" or ev.data.t != token:
             return
@@ -3313,17 +2970,7 @@ if EMBED:
     window.addEventListener("message", on_message)
     tell({"zr": "ready"})
 # The file "Keep a file on this computer" writes and reads: a .zr scene, the same as File > Save
-def make_11():
-    return JSON.stringify(serialize())
 def load_2(text):
     restore(JSON.parse(text), True)
-window.radiiFileFormat = {"ext": ".zr", "mime": "application/json", "make": make_11, "load": load_2}
-def error_2():
-    return gdError
-def collab_2():
-    return collab
-def view_cam():
-    return cam
-def view_target():
-    return orbit.target
-window.Zonerider = {"gd": {"parseGd": parseGd, "openGdText": openGdText, "applyObjectShader": applyObjectShader, "applyScreenShader": applyScreenShader, "gdCheck": gdCheck, "EXAMPLES": EXAMPLES, "error": error_2}, "collab": collab_2, "viewCam": view_cam, "viewTarget": view_target, "THREE": THREE, "scene": scene, "world": world, "state": state, "addPrim": addPrim, "addLight": addLight, "addCamera": addCamera, "addEmpty": addEmpty, "select": select, "setMode": setMode, "setShading": setShading, "setTool": setTool, "view": view, "insertKey": insertKey, "goFrame": goFrame, "serialize": serialize, "restore": restore, "exportAs": exportAs, "renderImage": renderImage, "undo": undo, "redo": redo, "editSelectAll": editSelectAll, "editMerge": editMerge, "del": del_, "duplicate": duplicate, "frameObjects": frameObjects, "menus": MENUS, "ico": ico, "toast": toast, "togglePanel": togglePanel, "setTab": setTab, "PRIMS": PRIMS}
+window.radiiFileFormat = {"ext": ".zr", "mime": "application/json", "make": lambda: JSON.stringify(serialize()), "load": load_2}
+window.Zonerider = {"gd": {"parseGd": parseGd, "openGdText": openGdText, "applyObjectShader": applyObjectShader, "applyScreenShader": applyScreenShader, "gdCheck": gdCheck, "EXAMPLES": EXAMPLES, "error": lambda: gdError}, "collab": lambda: collab, "viewCam": lambda: cam, "viewTarget": lambda: orbit.target, "THREE": THREE, "scene": scene, "world": world, "state": state, "addPrim": addPrim, "addLight": addLight, "addCamera": addCamera, "addEmpty": addEmpty, "select": select, "setMode": setMode, "setShading": setShading, "setTool": setTool, "view": view, "insertKey": insertKey, "goFrame": goFrame, "serialize": serialize, "restore": restore, "exportAs": exportAs, "renderImage": renderImage, "undo": undo, "redo": redo, "editSelectAll": editSelectAll, "editMerge": editMerge, "del": del_, "duplicate": duplicate, "frameObjects": frameObjects, "menus": MENUS, "ico": ico, "toast": toast, "togglePanel": togglePanel, "setTab": setTab, "PRIMS": PRIMS}

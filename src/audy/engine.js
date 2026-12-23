@@ -7,14 +7,8 @@
   function I(id, name, group, hint, o) {
     return Object.assign({id: id, name: name, group: group, hint: hint, kind: "suave", suave: id, home: 60}, (o || {}));
   }
-  function map_w(w) {
-    return I(w, (w[0].toUpperCase() + w.slice(1)), "Suave waves", (("The " + w) + " wave"));
-  }
-  A.CATALOG = [I("flute", "Flute", "Suave instruments", "Breathy, with a little vibrato"), I("electric_piano", "Electric piano", "Suave instruments", "FM keys with a bright tink"), I("high_superchip", "High superchip", "Suave instruments", "A thin chip lead"), I("scoot", "Scoot", "Suave instruments", "Double saw through a closing filter", {home: 48}), I("high_scoot", "High scoot", "Suave instruments", "The spiky cousin of scoot"), I("tweet", "Tweet", "Suave instruments", "A wobbling bird-like blip", {home: 72, max: 5000}), I("pluck", "Pluck", "Suave instruments", "A plucked string", {max: 8000}), I("bell", "Bell", "Suave instruments", "A struck bell", {home: 72}), I("bass", "Bass", "Suave instruments", "Round square bass", {home: 36}), I("sub", "Sub", "Suave instruments", "Deep sine sub", {home: 36}), I("brass", "Brass", "Suave instruments", "Warm saw brass", {home: 55}), I("pad", "Pad", "Suave instruments", "A slow, wide pad", {home: 55}), I("strings", "Strings", "Suave instruments", "Saw strings with tremolo", {home: 55}), I("wobble", "Wobble", "Suave instruments", "A wobbling saw bass", {home: 36}), I("lead", "Lead", "Suave instruments", "A thin pulse lead with echo", {home: 67}), I("organ", "Organ", "Suave instruments", "Drawbar organ"), I("whistle", "Whistle", "Suave instruments", "A warbling sine whistle", {home: 72}), I("lofi", "Lo-fi", "Suave instruments", "Crushed, dusty triangle"), I("robot", "Robot", "Suave instruments", "A ring-modulated saw"), I("kick", "Kick", "Suave drums", "Pitch is where the kick starts", {home: 36}), I("snare", "Snare", "Suave drums", "Tone plus noise", {home: 55}), I("hihat", "Hi-hat", "Suave drums", "Metallic and short", {home: 84}), I("clap", "Clap", "Suave drums", "A burst clap", {home: 72}), I("tom", "Tom", "Suave drums", "A falling tom", {home: 48}), I("cymbal", "Cymbal", "Suave drums", "A long crash", {home: 84}), ...["sine", "square", "triangle", "saw", "ramp", "pulse", "pwm", "warm", "mole", "halfsine", "stairs", "parabola"].map(map_w), I("harmonics", "Harmonics", "Suave sound design", "Add up harmonics (an organ-like set)", {opts: {h: "organ"}}), I("fm", "FM", "Suave sound design", "Four-operator FM"), I("superchip", "Superchip", "Suave sound design", "Chip wave with vibrato and chorus"), I("chipnoise", "Chip noise", "Suave sound design", "Retro noise", {home: 84}), I("noise", "Noise", "Suave sound design", "White noise (the pitch sets how dark it is)", {home: 72}), {id: "drumkit", name: "Drum kit", group: "Audy extras", hint: "Kick, snare, hi-hat, clap, tom and cymbal on their own lanes", kind: "drumkit", home: 0}, {id: "sampler", name: "Sampler", group: "Audy extras", hint: "Your own sound from a file or the microphone, played at any pitch", kind: "sampler", home: 60}];
-  function map_c(c) {
-    return [c.id, c];
-  }
-  A.byId = Object.fromEntries(A.CATALOG.map(map_c));
+  A.CATALOG = [I("flute", "Flute", "Suave instruments", "Breathy, with a little vibrato"), I("electric_piano", "Electric piano", "Suave instruments", "FM keys with a bright tink"), I("high_superchip", "High superchip", "Suave instruments", "A thin chip lead"), I("scoot", "Scoot", "Suave instruments", "Double saw through a closing filter", {home: 48}), I("high_scoot", "High scoot", "Suave instruments", "The spiky cousin of scoot"), I("tweet", "Tweet", "Suave instruments", "A wobbling bird-like blip", {home: 72, max: 5000}), I("pluck", "Pluck", "Suave instruments", "A plucked string", {max: 8000}), I("bell", "Bell", "Suave instruments", "A struck bell", {home: 72}), I("bass", "Bass", "Suave instruments", "Round square bass", {home: 36}), I("sub", "Sub", "Suave instruments", "Deep sine sub", {home: 36}), I("brass", "Brass", "Suave instruments", "Warm saw brass", {home: 55}), I("pad", "Pad", "Suave instruments", "A slow, wide pad", {home: 55}), I("strings", "Strings", "Suave instruments", "Saw strings with tremolo", {home: 55}), I("wobble", "Wobble", "Suave instruments", "A wobbling saw bass", {home: 36}), I("lead", "Lead", "Suave instruments", "A thin pulse lead with echo", {home: 67}), I("organ", "Organ", "Suave instruments", "Drawbar organ"), I("whistle", "Whistle", "Suave instruments", "A warbling sine whistle", {home: 72}), I("lofi", "Lo-fi", "Suave instruments", "Crushed, dusty triangle"), I("robot", "Robot", "Suave instruments", "A ring-modulated saw"), I("kick", "Kick", "Suave drums", "Pitch is where the kick starts", {home: 36}), I("snare", "Snare", "Suave drums", "Tone plus noise", {home: 55}), I("hihat", "Hi-hat", "Suave drums", "Metallic and short", {home: 84}), I("clap", "Clap", "Suave drums", "A burst clap", {home: 72}), I("tom", "Tom", "Suave drums", "A falling tom", {home: 48}), I("cymbal", "Cymbal", "Suave drums", "A long crash", {home: 84}), ...["sine", "square", "triangle", "saw", "ramp", "pulse", "pwm", "warm", "mole", "halfsine", "stairs", "parabola"].map((w) => I(w, (w[0].toUpperCase() + w.slice(1)), "Suave waves", (("The " + w) + " wave"))), I("harmonics", "Harmonics", "Suave sound design", "Add up harmonics (an organ-like set)", {opts: {h: "organ"}}), I("fm", "FM", "Suave sound design", "Four-operator FM"), I("superchip", "Superchip", "Suave sound design", "Chip wave with vibrato and chorus"), I("chipnoise", "Chip noise", "Suave sound design", "Retro noise", {home: 84}), I("noise", "Noise", "Suave sound design", "White noise (the pitch sets how dark it is)", {home: 72}), {id: "drumkit", name: "Drum kit", group: "Audy extras", hint: "Kick, snare, hi-hat, clap, tom and cymbal on their own lanes", kind: "drumkit", home: 0}, {id: "sampler", name: "Sampler", group: "Audy extras", hint: "Your own sound from a file or the microphone, played at any pitch", kind: "sampler", home: 60}];
+  A.byId = Object.fromEntries(A.CATALOG.map((c) => [c.id, c]));
   A.DRUMS = [{id: "kick", label: "Kick", freq: 55, secs: 0.4}, {id: "snare", label: "Snare", freq: 190, secs: 0.25}, {id: "hihat", label: "Hi-hat", freq: 8000, secs: 0.08}, {id: "clap", label: "Clap", freq: 1500, secs: 0.2}, {id: "tom", label: "Tom", freq: 110, secs: 0.4}, {id: "cymbal", label: "Cymbal", freq: 8000, secs: 1.2}];
   A.FX = [["reverb", "Reverb", 0, 1, 0.01], ["echo", "Echo", 0, 0.8, 0.01], ["chorus", "Chorus", 0, 1, 0.01], ["tremolo", "Tremolo", 0, 1, 0.01], ["distortion", "Distortion", 0, 1, 0.01], ["bitcrush", "Bit crush", 0, 12, 1], ["lowpass", "Lowpass", 200, 20000, 50, 20000], ["attack", "Attack", 0, 1, 0.005], ["release", "Release", 0, 1.5, 0.01]];
   function midiHz(m) {
@@ -22,18 +16,15 @@
   }
   A.midiHz = midiHz;
   A.NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-  function note_name(m) {
-    return A.NOTE_NAMES[((((m % 12) + 12)) % 12)] + ((Math.floor((m / 12)) - 1));
-  }
-  A.noteName = note_name;
+  A.noteName = (m) => (A.NOTE_NAMES[((((m % 12) + 12)) % 12)] + ((Math.floor((m / 12)) - 1)));
   SV = null;
   svLoading = null;
   function load_suave() {
-    function fn_ok(ok, no) {
+    function fn_ok_2(ok, no) {
       let s;
       s = document.createElement("script");
       s.src = new URL("../omicron/apps/suave.js", (document.currentScript ? document.currentScript.src : location.href)).href;
-      async function onload_2() {
+      async function onload_3() {
         let S, r;
         try {
           S = new window.Suave.Suave();
@@ -50,14 +41,11 @@
           }
         }
       }
-      s.onload = onload_2;
-      function onerror_2() {
-        return no(Error("Could not load the Suave engine"));
-      }
-      s.onerror = onerror_2;
+      s.onload = onload_3;
+      s.onerror = () => no(Error("Could not load the Suave engine"));
       document.head.appendChild(s);
     }
-    return svLoading || (svLoading = new Promise(fn_ok));
+    return svLoading || (svLoading = new Promise(fn_ok_2));
   }
   A.loadSuave = load_suave;
   function n4(x) {
@@ -191,16 +179,10 @@
     graph.set(t.id, g);
     return g;
   }
-  function track_analyser(t) {
-    return node(t).an;
-  }
-  A.trackAnalyser = track_analyser;
+  A.trackAnalyser = (t) => node(t).an;
   function update_tracks(tracks) {
     let solo, g, on;
-    function any_t(t) {
-      return t.solo;
-    }
-    solo = tracks.some(any_t);
+    solo = tracks.some((t) => t.solo);
     for (let t of tracks) {
       g = node(t);
       on = (!t.mute) && (((!solo) || t.solo));
@@ -233,10 +215,7 @@
   function roundSecs(s) {
     return Math.max(0.06, (Math.round((s * 20)) / 20));
   }
-  function silent_2(secs) {
-    return ctx.createBuffer(1, Math.max(1, Math.round((secs * RATE))), RATE);
-  }
-  A.silent = silent_2;
+  A.silent = (secs) => ctx.createBuffer(1, Math.max(1, Math.round((secs * RATE))), RATE);
   function note_buffer(t, midi, secs) {
     let inst, d, key;
     inst = A.byId[t.inst] || A.byId.sine;
@@ -301,10 +280,7 @@
     return {buf: b, rate: 1};
   }
   A.noteBuffer = note_buffer;
-  function has_note() {
-    return !(!SV);
-  }
-  A.hasNote = has_note;
+  A.hasNote = () => (!(!SV));
   function fire_2(t, midi, secs, vel, when, hold) {
     let nb, g, src, v, at, ends, inst, stopAt, fade;
     nb = A.noteBuffer(t, midi, secs);
@@ -418,10 +394,7 @@
     for (let g of graph.values()) {
       g.gain.gain.cancelScheduledValues(ctx.currentTime);
     }
-    function each_f(f) {
-      return f();
-    }
-    live.forEach(each_f);
+    live.forEach((f) => f());
     live.clear();
     if ((!quiet) && P.onStop) {
       P.onStop();
@@ -511,20 +484,14 @@
   function mixdown_2(proj, onProgress) {
     let s, secs, N, L, R, solo, done, total, on, pan, gl, gr, nb, d, vel, start, inst, cut, count, pos, i0, fr, pk, k, end;
     A.ctx();
-    function any_t_2(t) {
-      return t.solo;
-    }
     s = spb(proj);
     secs = (lenBeats(proj) * s) + 2.5;
     N = Math.round((secs * RATE));
     L = new Float32Array(N);
     R = new Float32Array(N);
-    solo = proj.tracks.some(any_t_2);
+    solo = proj.tracks.some((t) => t.solo);
     done = 0;
-    function reduce_a(a, t) {
-      return a + t.notes.length;
-    }
-    total = proj.tracks.reduce(reduce_a, 0) || 1;
+    total = proj.tracks.reduce((a, t) => (a + t.notes.length), 0) || 1;
     for (let t of proj.tracks) {
       on = (!t.mute) && (((!solo) || t.solo));
       if (!on) {
@@ -616,8 +583,5 @@
     return ctx.decodeAudioData(arrayBuffer);
   }
   A.decode = decode_2;
-  function clear_cache() {
-    return cache.clear();
-  }
-  A.clearCache = clear_cache;
+  A.clearCache = () => cache.clear();
 })();

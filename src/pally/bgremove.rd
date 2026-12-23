@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally: Remove background (Unlicense). No AI model, no upload: it works from the colors of the picture itself, in this browser.
 # 1. It reads the colors along the picture's edge (or the spots you click) as "the background".
 # 2. Every pixel close enough to those colors, joined to the outside, becomes see-through (or everywhere, if you choose that).

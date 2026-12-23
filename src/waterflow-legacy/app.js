@@ -4,7 +4,7 @@ canvas = document.getElementById("wysiwyg-canvas");
 sidebar = document.getElementById("sidebar");
 toggleZone = document.getElementById("toggle-zone");
 toggleIcon = document.getElementById("toggle-icon");
-function fn_oojt() {
+function fn_xbxh() {
   try {
     if (localStorage.getItem("waterflow_storage_split_v1") === "1") {
       return;
@@ -25,7 +25,7 @@ function fn_oojt() {
     }
   }
 }
-fn_oojt();
+fn_xbxh();
 currentActivePadId = "1";
 isInitialBootSync = true;
 temporaryTableScratchContent = "<h1>One-Time Table Pad</h1><p>This is a temporary scratch space. Everything typed here will wipe completely clean when you close or refresh the app...</p>";
@@ -109,7 +109,7 @@ if (toggleZone) {
   }
   toggleZone.addEventListener("click", on_click);
 }
-function each_btn_oojt(btn) {
+function each_btn_xbxh(btn) {
   if (btn.id === "btn-one-time-table") {
     btn.setAttribute("data-pad", "3");
   }
@@ -124,7 +124,7 @@ function each_btn_oojt(btn) {
   }
   btn.addEventListener("click", on_click_2);
 }
-document.querySelectorAll(".pad-toggle-btn, #btn-one-time-table").forEach(each_btn_oojt);
+document.querySelectorAll(".pad-toggle-btn, #btn-one-time-table").forEach(each_btn_xbxh);
 function initializeAmbientDroplets() {
   let dropletCount, drop, size;
   dropletCount = 6;
@@ -1181,7 +1181,7 @@ if (canvas) {
   }
   canvas.addEventListener("keydown", on_keydown);
 }
-function on_domcontentloaded_oojt() {
+function on_domcontentloaded_xbxh() {
   let helpBtn, closeBtn, confirmBtn, overlay;
   helpBtn = document.getElementById("help-trigger-btn");
   closeBtn = document.getElementById("dialog-close-btn");
@@ -1217,8 +1217,8 @@ function on_domcontentloaded_oojt() {
     overlay.addEventListener("click", on_click_36);
   }
 }
-document.addEventListener("DOMContentLoaded", on_domcontentloaded_oojt);
-function on_domcontentloaded_oojt_2() {
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_xbxh);
+function on_domcontentloaded_xbxh_2() {
   let settingsBtn, closeBtn, confirmBtn, overlay, wipeBtn;
   settingsBtn = document.getElementById("settings-trigger-btn");
   closeBtn = document.getElementById("settings-close-btn");
@@ -1274,7 +1274,7 @@ function on_domcontentloaded_oojt_2() {
     wipeBtn.addEventListener("click", on_click_38);
   }
 }
-document.addEventListener("DOMContentLoaded", on_domcontentloaded_oojt_2);
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_xbxh_2);
 function exportKeydownFile() {
   let canvasInnerContentHTML, currentTimestampString, yamlConfigBlock, completePayloadContent, dataBlobPayload, phantomAnchorLink;
   if (!canvas) {
@@ -1327,7 +1327,7 @@ function importKeydownFile(inputEvent) {
   fileReaderInstance.onload = onload_2;
   fileReaderInstance.readAsText(fileTarget);
 }
-function on_domcontentloaded_oojt_3() {
+function on_domcontentloaded_xbxh_3() {
   let exportBtn, importBtn, fileInput;
   exportBtn = document.getElementById("export-kd-btn");
   importBtn = document.getElementById("import-kd-btn");
@@ -1348,4 +1348,4 @@ function on_domcontentloaded_oojt_3() {
     fileInput.addEventListener("change", on_change);
   }
 }
-document.addEventListener("DOMContentLoaded", on_domcontentloaded_oojt_3);
+document.addEventListener("DOMContentLoaded", on_domcontentloaded_xbxh_3);

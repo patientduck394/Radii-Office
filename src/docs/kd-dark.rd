@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Dark Keydown for the documentation: this is KdLite (the same loader Beta and Mintcode use). It loads the full Keydown engine, rewrites its styles so every
 # fade to "transparent" becomes a fade to white (so chips and gels look right on a dark page), draws Keydown text as safe, inert DOM, and fixes text colors that
 # would be hard to read on what is behind them.
@@ -16,9 +16,7 @@ def parseColor(c):
     if m:
         h = m[1]
         if h.length == 3 or h.length == 4:
-            def replace_x(x):
-                return x + x
-            h = h.replace(regex(r".", "g"), replace_x)
+            h = h.replace(regex(r".", "g"), lambda x: x + x)
         return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]
     m = regex(r"^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)", "").exec(c)
     if m:
@@ -80,14 +78,8 @@ def whiten(css):
         if regex(r"gel-aero|\.us-", "").test(sel):
             continue
         parts = splitTop(body)
-        def keep_x(x):
-            return COLOR_AT.test(x) and not isClear(x)
-        def map_x(x):
-            return parseColor(x.trim().slice(0, colorEnd(x.trim())))
-        solid = parts.slice(1).filter(keep_x).map(map_x).filter(Boolean)
-        def all_c(c):
-            return c[0] >= 240 and c[1] >= 240 and c[2] >= 240
-        if solid.length and solid.every(all_c):
+        solid = parts.slice(1).filter(lambda x: COLOR_AT.test(x) and not isClear(x)).map(lambda x: parseColor(x.trim().slice(0, colorEnd(x.trim())))).filter(Boolean)
+        if solid.length and solid.every(lambda c: c[0] >= 240 and c[1] >= 240 and c[2] >= 240):
             continue
         let changed = False
         def map_part(part):
@@ -117,11 +109,7 @@ def whitenSheet(el):
         if w != t:
             el.textContent = w
 try:
-    def fn_list(list):
-        def each_r(r):
-            return r.addedNodes.forEach(whitenSheet)
-        return list.forEach(each_r)
-    MutationObserver(fn_list).observe(document.head, {"childList": True})
+    MutationObserver(lambda list: list.forEach(lambda r: r.addedNodes.forEach(whitenSheet))).observe(document.head, {"childList": True})
     document.head.querySelectorAll("style").forEach(whitenSheet)
 except Exception as e:
     pass
@@ -136,9 +124,7 @@ def load():
         s = document.createElement("script")
         s.src = window.KD_ENGINE_URL or "/Keydown.js?v=" + (window.DOCS_KD_V or "1")
         # the site's own copy of the full engine (a page on another address, like an exported Omicron app, sets KD_ENGINE_URL)
-        def onload_2():
-            return ok(window.Keydown) if window.Keydown else no(Error("Keydown did not start!"))
-        s.onload = onload_2
+        s.onload = lambda: ok(window.Keydown) if window.Keydown else no(Error("Keydown did not start!"))
         def onerror_2():
             loading = None
             no(Error("Could not load Keydown. Check your connection and try again!"))
@@ -152,12 +138,12 @@ def okUrl(v):
     t = String(v).replace(regex(r"[\u0000- ]+", "g"), "")
     return not regex(r"^[a-z][a-z0-9+.-]*:", "i").test(t) or regex(r"^(https?:|mailto:|data:image\/(png|jpe?g|gif|webp);base64,)", "i").test(t)
 def clean(node):
-    for el in [*node.children]:
+    for el in list(node.children):
         tag = el.localName.toLowerCase()
         if BAD.has(tag) or tag == "input" and el.getAttribute("type") != "checkbox":
             el.remove()
             continue
-        for a in [*el.attributes]:
+        for a in list(el.attributes):
             n = a.name.toLowerCase()
             if n.startsWith("on") or n == "srcdoc" or n == "formaction" or n == "contenteditable":
                 el.removeAttribute(a.name)
@@ -211,30 +197,14 @@ def layerOf(cs):
             re.lastIndex = i
         return found
     layers = gradients(cs.backgroundImage) if cs.backgroundImage and cs.backgroundImage != "none" else []
-    def keep_g(g):
-        return g[0] == "linear"
-    def any_g(g):
-        return g[0] == "linear"
-    mainLayers = layers.filter(keep_g) if layers.some(any_g) else layers
-    def map_g(g):
-        return g[1]
-    def keep_c(c):
-        return c[3] > 0.02
-    gs = colorsIn(mainLayers.map(map_g).join(",")).filter(keep_c)
+    mainLayers = layers.filter(lambda g: g[0] == "linear") if layers.some(lambda g: g[0] == "linear") else layers
+    gs = colorsIn(mainLayers.map(lambda g: g[1]).join(",")).filter(lambda c: c[3] > 0.02)
     layer = bc if bc and bc[3] > 0 else None
     if gs.length:
         # the average of the gradient's colors, each counted by how solid it is
-        def reduce_t(t, c):
-            return t + c[3]
-        w = gs.reduce(reduce_t, 0)
-        def map_i(i):
-            def reduce_t_2(t, c):
-                return t + c[i] * c[3]
-            return gs.reduce(reduce_t_2, 0) / w
-        avg = [0, 1, 2].map(map_i)
-        def any_c(c):
-            return c[3] >= 0.95
-        avg.push(1 if gs.some(any_c) else Math.min(1, w / gs.length))
+        w = gs.reduce(lambda t, c: t + c[3], 0)
+        avg = [0, 1, 2].map(lambda i: gs.reduce(lambda t, c: t + c[i] * c[3], 0) / w)
+        avg.push(1 if gs.some(lambda c: c[3] >= 0.95) else Math.min(1, w / gs.length))
         layer = over(avg, over(layer, [255, 255, 255, 1])) if layer else avg
     return layer
 def contrast(a, b):
@@ -294,22 +264,16 @@ def rescan():
             pass
     return document.querySelectorAll(".kd-out, .kdvisual").forEach(each_e_2)
 try:
-    def on_change():
-        return setTimeout(rescan, 60)
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", on_change)
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", lambda: setTimeout(rescan, 60))
 except Exception as e:
     pass
-def on_kd_recolor():
-    return setTimeout(rescan, 60)
-window.addEventListener("kd-recolor", on_kd_recolor)
+window.addEventListener("kd-recolor", lambda: setTimeout(rescan, 60))
 # for the live editor: look again a moment after the text changes
 def watch(el):
     t = 0
     def fn():
         clearTimeout(t)
-        def later():
-            return adapt(el)
-        t = setTimeout(later, 250)
+        t = setTimeout(lambda: adapt(el), 250)
     MutationObserver(fn).observe(el, {"childList": True, "subtree": True, "characterData": True})
 # Keydown text in, a safe <div class="kd-out"> out. Waits for the engine to load first.
 async def render(text):

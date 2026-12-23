@@ -1,8 +1,7 @@
-# radix: js
 # Flowbin formulas (Unlicense / CC0): a "formula" column computes a value from the other columns of the same row.
 # Example:  {Value} * 2   if({Stage} == "Done", "Shipped", concat("Due in ", daysUntil({Due}), " days"))
 # A safe small interpreter (no eval): numbers, text in quotes, {Column} names, + - * / % ^, comparisons, and, or, not, and the functions below.
-def fn_root_1d8y(root):
+def fn_root_l1fa(root):
     use strict
     FB = root.Flowbin
     def num(v):
@@ -14,73 +13,13 @@ def fn_root_1d8y(root):
         return "" if v == None else (v.join(", ") if Array.isArray(v) else (("true" if v else "false") if typeof(v) == "boolean" else String(v)))
     def days(a, b):
         return Math.round((Date(FB.parseDate(a) + "T12:00:00") - Date(FB.parseDate(b) + "T12:00:00")) / 86400000)
-    def if_2(c, a, b):
-        return a if c else b
-    def and_2(*a):
-        return a.every(Boolean)
-    def or_2(*a):
-        return a.some(Boolean)
-    def not_2(a):
-        return not a
-    def concat_2(*a):
-        return a.map(str).join("")
     def round_2(a, d):
         p = Math.pow(10, d or 0)
         return Math.round(num(a) * p) / p
-    def floor_2(a):
-        return Math.floor(num(a))
-    def ceil_2(a):
-        return Math.ceil(num(a))
-    def abs_2(a):
-        return Math.abs(num(a))
-    def min_2(*a):
-        return Math.min(*a.map(num))
-    def max_2(*a):
-        return Math.max(*a.map(num))
-    def sum_2(*a):
-        def reduce_s(s, x):
-            return s + num(x)
-        return a.reduce(reduce_s, 0)
-    def avg_2(*a):
-        def reduce_s_2(s, x):
-            return s + num(x)
-        return a.reduce(reduce_s_2, 0) / a.length if a.length else 0
-    def len_2(a):
-        return str(a).length
-    def upper_2(a):
-        return str(a).toUpperCase()
-    def lower_2(a):
-        return str(a).toLowerCase()
-    def trim_2(a):
-        return str(a).trim()
-    def contains_2(a, b):
-        return str(a).toLowerCase().includes(str(b).toLowerCase())
-    def replace_2(a, b, c):
-        return str(a).split(str(b)).join(str(c))
-    def empty_2(a):
-        return a == None or a == "" or Array.isArray(a) and not a.length or a == False
-    def today_2():
-        return FB.today()
-    def days_until(d):
-        return days(d, FB.today()) if FB.parseDate(d) else ""
-    def days_between(a, b):
-        return days(b, a) if FB.parseDate(a) and FB.parseDate(b) else ""
     def format_date(d):
         x = FB.parseDate(d)
         return Date(x + "T12:00:00").toLocaleDateString(undefined, {"month": "short", "day": "numeric", "year": "numeric"}) if x else ""
-    def number_2(a):
-        return num(a)
-    def text_2(a):
-        return str(a)
-    def clamp_2(a, lo, hi):
-        return Math.min(Math.max(num(a), num(lo)), num(hi))
-    def year_2(d):
-        return +FB.parseDate(d).slice(0, 4) if FB.parseDate(d) else ""
-    def month_2(d):
-        return +FB.parseDate(d).slice(5, 7) if FB.parseDate(d) else ""
-    def pad_2(a, n):
-        return str(a).padStart(num(n), "0")
-    FN = {"if": if_2, "and": and_2, "or": or_2, "not": not_2, "concat": concat_2, "round": round_2, "floor": floor_2, "ceil": ceil_2, "abs": abs_2, "min": min_2, "max": max_2, "sum": sum_2, "avg": avg_2, "len": len_2, "upper": upper_2, "lower": lower_2, "trim": trim_2, "contains": contains_2, "replace": replace_2, "empty": empty_2, "today": today_2, "daysUntil": days_until, "daysBetween": days_between, "formatDate": format_date, "number": number_2, "text": text_2, "clamp": clamp_2, "year": year_2, "month": month_2, "pad": pad_2}
+    FN = {"if": lambda c, a, b: a if c else b, "and": lambda *a: a.every(Boolean), "or": lambda *a: a.some(Boolean), "not": lambda a: not a, "concat": lambda *a: a.map(str).join(""), "round": round_2, "floor": lambda a: Math.floor(num(a)), "ceil": lambda a: Math.ceil(num(a)), "abs": lambda a: Math.abs(num(a)), "min": lambda *a: Math.min(*a.map(num)), "max": lambda *a: Math.max(*a.map(num)), "sum": lambda *a: a.reduce(lambda s, x: s + num(x), 0), "avg": lambda *a: a.reduce(lambda s, x: s + num(x), 0) / a.length if a.length else 0, "len": lambda a: str(a).length, "upper": lambda a: str(a).toUpperCase(), "lower": lambda a: str(a).toLowerCase(), "trim": lambda a: str(a).trim(), "contains": lambda a, b: str(a).toLowerCase().includes(str(b).toLowerCase()), "replace": lambda a, b, c: str(a).split(str(b)).join(str(c)), "empty": lambda a: a == None or a == "" or Array.isArray(a) and not a.length or a == False, "today": lambda: FB.today(), "daysUntil": lambda d: days(d, FB.today()) if FB.parseDate(d) else "", "daysBetween": lambda a, b: days(b, a) if FB.parseDate(a) and FB.parseDate(b) else "", "formatDate": format_date, "number": lambda a: num(a), "text": lambda a: str(a), "clamp": lambda a, lo, hi: Math.min(Math.max(num(a), num(lo)), num(hi)), "year": lambda d: +FB.parseDate(d).slice(0, 4) if FB.parseDate(d) else "", "month": lambda d: +FB.parseDate(d).slice(5, 7) if FB.parseDate(d) else "", "pad": lambda a, n: str(a).padStart(num(n), "0")}
     def tokenize(src):
         t = []
         i = 0
@@ -213,9 +152,7 @@ def fn_root_1d8y(root):
                 block:
                     if n.v == "if":
                         return run(n.a[1] or {"n": "s", "v": ""}, get) if run(n.a[0], get) else run(n.a[2] or {"n": "s", "v": ""}, get)
-                    def map_x(x):
-                        return run(x, get)
-                    return FN[n.v](*n.a.map(map_x))
+                    return FN[n.v](*n.a.map(lambda x: run(x, get)))
             case "b":
                 block:
                     a = run(n.a, get)
@@ -287,45 +224,27 @@ def fn_root_1d8y(root):
         if not t or t.type != "database":
             return []
         ids = row.cells[relProp.id] or []
-        def map_id(id):
-            def find_r(r):
-                return r.id == id
-            return t.rows.find(find_r)
-        return ids.map(map_id).filter(Boolean)
+        return ids.map(lambda id: t.rows.find(lambda r: r.id == id)).filter(Boolean)
     def rollup(db, prop, row):
-        def find_p(p):
-            return p.id == prop.rel
-        rel = db.props.find(find_p)
+        rel = db.props.find(lambda p: p.id == prop.rel)
         if not rel:
             return ""
         t = FB.get(rel.db)
         if not t:
             return ""
         rows = linked(db, rel, row)
-        def find_p_2(p):
-            return p.id == prop.target
-        tp = t.props.find(find_p_2) or t.props[0]
-        def map_r(r):
-            return r.cells.title if tp.type == "title" else FB.cellVal(t, tp, r)
-        vals = rows.map(map_r)
-        def map_v(v):
-            return NaN if v == "" or v == None else Number(v)
-        def keep_n(n):
-            return not isNaN(n)
-        nums = vals.map(map_v).filter(keep_n)
+        tp = t.props.find(lambda p: p.id == prop.target) or t.props[0]
+        vals = rows.map(lambda r: r.cells.title if tp.type == "title" else FB.cellVal(t, tp, r))
+        nums = vals.map(lambda v: NaN if v == "" or v == None else Number(v)).filter(lambda n: not isNaN(n))
         def r2(n):
             return Math.round(n * 100) / 100
         switch prop.fn:
             case "count":
                 return rows.length
             case "sum":
-                def reduce_s_3(s, x):
-                    return s + x
-                return r2(nums.reduce(reduce_s_3, 0))
+                return r2(nums.reduce(lambda s, x: s + x, 0))
             case "avg":
-                def reduce_s_4(s, x):
-                    return s + x
-                return r2(nums.reduce(reduce_s_4, 0) / nums.length) if nums.length else ""
+                return r2(nums.reduce(lambda s, x: s + x, 0) / nums.length) if nums.length else ""
             case "min":
                 return Math.min(*nums) if nums.length else ""
             case "max":
@@ -333,22 +252,16 @@ def fn_root_1d8y(root):
             case "percent":
                 return Math.round(vals.filter(Boolean).length / rows.length * 100) + "%" if rows.length else ""
             case "list":
-                def keep_v(v):
-                    return v != "" and v != None
-                def map_v_2(v):
-                    return v.join(", ") if Array.isArray(v) else String(v)
-                return vals.filter(keep_v).map(map_v_2)
+                return vals.filter(lambda v: v != "" and v != None).map(lambda v: v.join(", ") if Array.isArray(v) else String(v))
         return ""
     def cell_val(db, prop, row):
         if prop.type == "formula":
             return evaluate(db, prop, row).value
         if prop.type == "relation":
-            def map_r_2(r):
-                return r.cells.title or "Untitled"
-            return linked(db, prop, row).map(map_r_2)
+            return linked(db, prop, row).map(lambda r: r.cells.title or "Untitled")
         if prop.type == "rollup":
             return rollup(db, prop, row)
         return row.cells[prop.id]
     FB.cellVal = cell_val
     FB.linkedRows = linked
-fn_root_1d8y(window if typeof(window) != "undefined" else globalThis)
+fn_root_l1fa(window if typeof(window) != "undefined" else globalThis)

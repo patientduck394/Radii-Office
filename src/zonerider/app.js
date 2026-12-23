@@ -23,10 +23,7 @@ function $(id) {
   return document.getElementById(id);
 }
 function esc(s) {
-  function replace_c(c) {
-    return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c];
-  }
-  return String(((s == null) ? "" : s)).replace(/[&<>"']/g, replace_c);
+  return String(((s == null) ? "" : s)).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]));
 }
 DEG = Math.PI / 180;
 STORE = "zonerider_scene_v1";
@@ -44,10 +41,7 @@ function ico(name, cls) {
   if (!d) {
     return "";
   }
-  function map_p(p) {
-    return p.startsWith("F:") ? (("<path d=\"" + p.slice(2)) + "\" fill=\"currentColor\" stroke=\"none\"/>") : (("<path d=\"" + p) + "\"/>");
-  }
-  parts = d.split("|").map(map_p).join("");
+  parts = d.split("|").map((p) => (p.startsWith("F:") ? (("<path d=\"" + p.slice(2)) + "\" fill=\"currentColor\" stroke=\"none\"/>") : (("<path d=\"" + p) + "\"/>"))).join("");
   return ((("<svg class=\"zi" + ((cls ? (" " + cls) : ""))) + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">") + parts) + "</svg>";
 }
 function each_el(el) {
@@ -65,13 +59,7 @@ gdError = "";
 function on_shader_error(gl, program, vs, fs) {
   let log;
   log = [gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs), gl.getProgramInfoLog(program)].filter(Boolean).join("\n");
-  function keep_l(l) {
-    return /error/i.test(l);
-  }
-  function map_l(l) {
-    return l.replace(/^ERROR:\s*\d+:\d+:\s*/i, "");
-  }
-  gdError = log.split("\n").filter(keep_l).map(map_l).slice(0, 6).join("\n") || "The shader could not be compiled!";
+  gdError = log.split("\n").filter((l) => /error/i.test(l)).map((l) => l.replace(/^ERROR:\s*\d+:\d+:\s*/i, "")).slice(0, 6).join("\n") || "The shader could not be compiled!";
 }
 renderer.debug.onShaderError = on_shader_error;
 scene = new THREE.Scene();
@@ -108,34 +96,7 @@ helpers.add(axisLine(new THREE.Vector3(0, 0.001, (-20)), new THREE.Vector3(0, 0.
 state = {mode: "object", tool: "translate", space: "world", snap: false, shading: "solid", tab: "object", selected: [], active: null, frame: 1, end: 120, fps: 24, playing: false, sceneCamera: null, worldSet: {bg: "#3a3a3a", bg2: "", env: true, envStrength: 1, ambient: 0.25, fog: false, fogColor: "#3a3a3a", fogDensity: 0.02}, fxSet: Object.assign({}, FX_DEFAULTS), screenShader: null, fxCollection: "aero", fxApplyMat: true, fxApplyScene: true, renderSet: {w: 1920, h: 1080, shadows: true, transparent: false}, edit: null};
 dirty = {outliner: true, props: true};
 lastDrag = 0;
-function make_2(p) {
-  return new THREE.BoxGeometry(p.width, p.height, p.depth, p.widthSegments, p.heightSegments, p.depthSegments);
-}
-function make_3(p) {
-  return new THREE.SphereGeometry(p.radius, p.widthSegments, p.heightSegments);
-}
-function make_4(p) {
-  return new THREE.IcosahedronGeometry(p.radius, p.detail);
-}
-function make_5(p) {
-  return new THREE.CylinderGeometry(p.radiusTop, p.radiusBottom, p.height, p.radialSegments, p.heightSegments);
-}
-function make_6(p) {
-  return new THREE.ConeGeometry(p.radius, p.height, p.radialSegments);
-}
-function make_7(p) {
-  return new THREE.TorusGeometry(p.radius, p.tube, p.radialSegments, p.tubularSegments);
-}
-function make_8(p) {
-  return new THREE.TorusKnotGeometry(p.radius, p.tube, p.tubularSegments, p.radialSegments, p.p, p.q);
-}
-function make_9(p) {
-  return new THREE.PlaneGeometry(p.width, p.depth, p.widthSegments, p.depthSegments).rotateX(((-Math.PI) / 2));
-}
-function make_10(p) {
-  return new THREE.CapsuleGeometry(p.radius, p.length, p.capSegments, p.radialSegments);
-}
-PRIMS = {cube: {label: "Cube", icon: "cube", params: {width: 2, height: 2, depth: 2, widthSegments: 1, heightSegments: 1, depthSegments: 1}, make: make_2}, sphere: {label: "UV Sphere", icon: "sphere", params: {radius: 1, widthSegments: 32, heightSegments: 16}, make: make_3}, icosphere: {label: "Ico Sphere", icon: "icosphere", params: {radius: 1, detail: 2}, make: make_4}, cylinder: {label: "Cylinder", icon: "cylinder", params: {radiusTop: 1, radiusBottom: 1, height: 2, radialSegments: 32, heightSegments: 1}, make: make_5}, cone: {label: "Cone", icon: "cone", params: {radius: 1, height: 2, radialSegments: 32}, make: make_6}, torus: {label: "Torus", icon: "torus", params: {radius: 1, tube: 0.3, radialSegments: 16, tubularSegments: 48}, make: make_7}, torusknot: {label: "Torus Knot", icon: "torusknot", params: {radius: 1, tube: 0.3, tubularSegments: 128, radialSegments: 16, p: 2, q: 3}, make: make_8}, plane: {label: "Plane", icon: "plane", params: {width: 2, depth: 2, widthSegments: 1, depthSegments: 1}, make: make_9}, capsule: {label: "Capsule", icon: "capsule", params: {radius: 0.6, length: 1.2, capSegments: 8, radialSegments: 24}, make: make_10}};
+PRIMS = {cube: {label: "Cube", icon: "cube", params: {width: 2, height: 2, depth: 2, widthSegments: 1, heightSegments: 1, depthSegments: 1}, make: (p) => new THREE.BoxGeometry(p.width, p.height, p.depth, p.widthSegments, p.heightSegments, p.depthSegments)}, sphere: {label: "UV Sphere", icon: "sphere", params: {radius: 1, widthSegments: 32, heightSegments: 16}, make: (p) => new THREE.SphereGeometry(p.radius, p.widthSegments, p.heightSegments)}, icosphere: {label: "Ico Sphere", icon: "icosphere", params: {radius: 1, detail: 2}, make: (p) => new THREE.IcosahedronGeometry(p.radius, p.detail)}, cylinder: {label: "Cylinder", icon: "cylinder", params: {radiusTop: 1, radiusBottom: 1, height: 2, radialSegments: 32, heightSegments: 1}, make: (p) => new THREE.CylinderGeometry(p.radiusTop, p.radiusBottom, p.height, p.radialSegments, p.heightSegments)}, cone: {label: "Cone", icon: "cone", params: {radius: 1, height: 2, radialSegments: 32}, make: (p) => new THREE.ConeGeometry(p.radius, p.height, p.radialSegments)}, torus: {label: "Torus", icon: "torus", params: {radius: 1, tube: 0.3, radialSegments: 16, tubularSegments: 48}, make: (p) => new THREE.TorusGeometry(p.radius, p.tube, p.radialSegments, p.tubularSegments)}, torusknot: {label: "Torus Knot", icon: "torusknot", params: {radius: 1, tube: 0.3, tubularSegments: 128, radialSegments: 16, p: 2, q: 3}, make: (p) => new THREE.TorusKnotGeometry(p.radius, p.tube, p.tubularSegments, p.radialSegments, p.p, p.q)}, plane: {label: "Plane", icon: "plane", params: {width: 2, depth: 2, widthSegments: 1, depthSegments: 1}, make: (p) => new THREE.PlaneGeometry(p.width, p.depth, p.widthSegments, p.depthSegments).rotateX(((-Math.PI) / 2))}, capsule: {label: "Capsule", icon: "capsule", params: {radius: 0.6, length: 1.2, capSegments: 8, radialSegments: 24}, make: (p) => new THREE.CapsuleGeometry(p.radius, p.length, p.capSegments, p.radialSegments)}};
 function cleanParam(k, v) {
   v = Number(v);
   if (!isFinite(v)) {
@@ -172,10 +133,7 @@ function newMaterial(color) {
 function uniqueName(base) {
   let names, n;
   names = new Set();
-  function traverse_fn_o(o) {
-    return names.add(o.name);
-  }
-  world.traverse(traverse_fn_o);
+  world.traverse((o) => names.add(o.name));
   if (!names.has(base)) {
     return base;
   }
@@ -240,10 +198,7 @@ function attachTarget(l) {
   if (!((l.isDirectionalLight || l.isSpotLight))) {
     return;
   }
-  function find_c(c) {
-    return c.name === "__target";
-  }
-  t = l.children.find(find_c);
+  t = l.children.find((c) => (c.name === "__target"));
   if (!t) {
     t = new THREE.Object3D();
     t.name = "__target";
@@ -317,10 +272,7 @@ function iconFor(o) {
     circle(0.18);
     r = Math.tan(o.angle) * 1.6;
     circle(r, (-1.6), 28);
-    function each([x, y]) {
-      return pts.push(V(0, 0, 0), V((x * r), (y * r), (-1.6)));
-    }
-    [[1, 0], [(-1), 0], [0, 1], [0, (-1)]].forEach(each);
+    [[1, 0], [(-1), 0], [0, 1], [0, (-1)]].forEach(([x, y]) => pts.push(V(0, 0, 0), V((x * r), (y * r), (-1.6))));
   } else if (o.isCamera) {
     w = 0.6;
     h = 0.34;
@@ -341,7 +293,7 @@ function iconFor(o) {
 function syncHelpers() {
   let alive;
   alive = new Set();
-  function traverse_fn_o_2(o) {
+  function traverse_fn_o(o) {
     let group, icon, proxy;
     if (((o === world) || (o.name === "__target")) || o.isMesh) {
       return;
@@ -370,7 +322,7 @@ function syncHelpers() {
       }
     }
   }
-  world.traverse(traverse_fn_o_2);
+  world.traverse(traverse_fn_o);
   for (let [id, h] of helperOf) {
     if (!alive.has(id)) {
       helpers.remove(h.group);
@@ -384,16 +336,10 @@ function syncHelpers() {
 }
 boxes = [];
 function syncBoxes() {
-  function each_b(b) {
-    return helpers.remove(b);
-  }
-  boxes.forEach(each_b);
+  boxes.forEach((b) => helpers.remove(b));
   boxes.length = 0;
   function each_o(o) {
-    function any_c(c) {
-      return c.isMesh;
-    }
-    if ((!o.isMesh) && (!o.children.some(any_c))) {
+    if ((!o.isMesh) && (!o.children.some((c) => c.isMesh))) {
       return;
     }
     const b = new THREE.BoxHelper(o, ((o === state.active) ? LIME : ORANGE));
@@ -478,18 +424,12 @@ function select(list, active) {
 function setTool(t) {
   state.tool = t;
   gizmo.setMode(t);
-  function each_b_2(b) {
-    return b.setAttribute("aria-pressed", String((b.dataset.tool === t)));
-  }
-  document.querySelectorAll("#zr-tools [data-tool]").forEach(each_b_2);
+  document.querySelectorAll("#zr-tools [data-tool]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.tool === t))));
 }
 function setSpace(s) {
   state.space = s;
   gizmo.setSpace(s);
-  function each_b_3(b) {
-    return b.setAttribute("aria-pressed", String((b.dataset.space === s)));
-  }
-  document.querySelectorAll("#zr-space [data-space]").forEach(each_b_3);
+  document.querySelectorAll("#zr-space [data-space]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.space === s))));
 }
 ray = new THREE.Raycaster();
 ndc = new THREE.Vector2();
@@ -524,10 +464,7 @@ function on_pointerup(e) {
     }
   }
   world.traverseVisible(traverse_visible_fn_o);
-  function keep_p(p) {
-    return p.userData.ref.visible;
-  }
-  hits = ray.intersectObjects(meshes.concat(pickProxies.filter(keep_p)), false);
+  hits = ray.intersectObjects(meshes.concat(pickProxies.filter((p) => p.userData.ref.visible)), false);
   hit = hits[0] ? (hits[0].object.userData.ref || hits[0].object) : null;
   if (!hit) {
     if (!e.shiftKey) {
@@ -537,15 +474,9 @@ function on_pointerup(e) {
   }
   if (e.shiftKey) {
     if (state.selected.includes(hit) && (state.active === hit)) {
-      function keep_o(o) {
-        return o !== hit;
-      }
-      select(state.selected.filter(keep_o));
+      select(state.selected.filter((o) => (o !== hit)));
     } else {
-      function keep_o_2(o) {
-        return o !== hit;
-      }
-      select(state.selected.filter(keep_o_2).concat(hit), hit);
+      select(state.selected.filter((o) => (o !== hit)).concat(hit), hit);
     }
   } else {
     select([hit]);
@@ -627,10 +558,7 @@ function setMode(m) {
     select(state.selected, state.active);
     changed();
   }
-  function each_b_4(b) {
-    return b.setAttribute("aria-pressed", String((b.dataset.mode === state.mode)));
-  }
-  document.querySelectorAll("#zr-mode [data-mode]").forEach(each_b_4);
+  document.querySelectorAll("#zr-mode [data-mode]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.mode === state.mode))));
   dirty.props = true;
   status();
 }
@@ -646,10 +574,7 @@ function editPick(add) {
       ed.picked.clear();
     }
   } else {
-    function compare_a(a, b) {
-      return a.distanceToRay - b.distanceToRay;
-    }
-    hits.sort(compare_a);
+    hits.sort((a, b) => (a.distanceToRay - b.distanceToRay));
     i = hits[0].index;
     if (add) {
       if (ed.picked.has(i)) {
@@ -786,10 +711,7 @@ wireMat = new THREE.MeshBasicMaterial({color: 0x1a1a1a, wireframe: true});
 solidMat = new THREE.MeshStandardMaterial({color: 0xbdbdbd, roughness: 0.75, metalness: 0});
 function setShading(s) {
   state.shading = s;
-  function each_b_5(b) {
-    return b.setAttribute("aria-pressed", String((b.dataset.shade === s)));
-  }
-  document.querySelectorAll("#zr-shading [data-shade]").forEach(each_b_5);
+  document.querySelectorAll("#zr-shading [data-shade]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.shade === s))));
   applyWorld();
   savePrefs();
 }
@@ -810,12 +732,12 @@ function applyWorld(forRender) {
   renderer.shadowMap.enabled = own && state.renderSet.shadows;
   ambient.intensity = own ? W.ambient : 0;
   renderer.toneMapping = ((s === "wire") || (s === "solid")) ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
-  function traverse_fn_o_3(o) {
+  function traverse_fn_o_2(o) {
     if (o.isLight) {
       o.intensity = (o.userData.zrIntensity != null) ? (((own || (s === "material")) ? o.userData.zrIntensity : 0)) : o.intensity;
     }
   }
-  world.traverse(traverse_fn_o_3);
+  world.traverse(traverse_fn_o_2);
 }
 ambient = new THREE.AmbientLight(0xffffff, 0);
 function makeComposer(r) {
@@ -921,12 +843,12 @@ function lightPower(l, v) {
   l.intensity = ((state.shading === "rendered") || (state.shading === "material")) ? v : 0;
 }
 function rememberLights() {
-  function traverse_fn_o_4(o) {
+  function traverse_fn_o_3(o) {
     if (o.isLight && (o.userData.zrIntensity == null)) {
       o.userData.zrIntensity = o.intensity;
     }
   }
-  world.traverse(traverse_fn_o_4);
+  world.traverse(traverse_fn_o_3);
 }
 function setCamera(c) {
   let t, d, h;
@@ -1021,12 +943,12 @@ function lookThroughSceneCamera() {
 function sceneCameraObj() {
   let c;
   c = null;
-  function traverse_fn_o_5(o) {
+  function traverse_fn_o_4(o) {
     if (o.isCamera && (((!c) || (o.uuid === state.sceneCamera)))) {
       c = o;
     }
   }
-  world.traverse(traverse_fn_o_5);
+  world.traverse(traverse_fn_o_4);
   return c;
 }
 function info() {
@@ -1050,15 +972,9 @@ function drawGizmo() {
   r = w * 0.36;
   gctx.clearRect(0, 0, w, h);
   q = cam.quaternion.clone().invert();
-  function flat_map([n, v, col]) {
-    return [[n, v.clone().applyQuaternion(q), col, true], [("-" + n), v.clone().negate().applyQuaternion(q), col, false]];
-  }
-  function compare_a_2(a, b) {
-    return a[1].z - b[1].z;
-  }
-  axes = [["X", new THREE.Vector3(1, 0, 0), "#ff4d5e"], ["Y", new THREE.Vector3(0, 1, 0), "#8bdc1a"], ["Z", new THREE.Vector3(0, 0, 1), "#3f8cff"]].flatMap(flat_map).sort(compare_a_2);
+  axes = [["X", new THREE.Vector3(1, 0, 0), "#ff4d5e"], ["Y", new THREE.Vector3(0, 1, 0), "#8bdc1a"], ["Z", new THREE.Vector3(0, 0, 1), "#3f8cff"]].flatMap(([n, v, col]) => [[n, v.clone().applyQuaternion(q), col, true], [("-" + n), v.clone().negate().applyQuaternion(q), col, false]]).sort((a, b) => (a[1].z - b[1].z));
   gz._axes = [];
-  function each_2([n, v, col, pos]) {
+  function each([n, v, col, pos]) {
     let x, y;
     x = c + (v.x * r);
     y = c - (v.y * r);
@@ -1086,7 +1002,7 @@ function drawGizmo() {
     }
     gz._axes.push({n: n, x: x, y: y});
   }
-  axes.forEach(each_2);
+  axes.forEach(each);
 }
 function on_click(e) {
   let r, sx, x, y, best, bd;
@@ -1155,15 +1071,15 @@ function serialize() {
   let swaps;
   rememberLights();
   const saved = [];
-  function traverse_fn_o_6(o) {
+  function traverse_fn_o_5(o) {
     if (o.isLight && (o.userData.zrIntensity != null)) {
       saved.push([o, o.intensity]);
       o.intensity = o.userData.zrIntensity;
     }
   }
-  world.traverse(traverse_fn_o_6);
+  world.traverse(traverse_fn_o_5);
   swaps = [];
-  function traverse_fn_o_7(o) {
+  function traverse_fn_o_6(o) {
     let z;
     z = o.userData.zr;
     if (((o.isMesh && z) && z.prim) && PRIMS[z.prim]) {
@@ -1171,24 +1087,21 @@ function serialize() {
       o.geometry = EMPTY_GEOMETRY;
     }
   }
-  world.traverse(traverse_fn_o_7);
+  world.traverse(traverse_fn_o_6);
   let json;
   try {
     json = world.toJSON();
   } finally {
-    function each_3([o, g]) {
+    function each_2([o, g]) {
       o.geometry = g;
     }
-    swaps.forEach(each_3);
+    swaps.forEach(each_2);
   }
-  function each_4([o, i]) {
+  function each_3([o, i]) {
     o.intensity = i;
   }
-  saved.forEach(each_4);
-  function map_o(o) {
-    return o.uuid;
-  }
-  return {format: "zonerider", version: 1, scene: json, settings: {world: state.worldSet, render: state.renderSet, fx: state.fxSet, screenShader: state.screenShader, comments: (state.comments || []), frame: state.frame, end: state.end, fps: state.fps, sceneCamera: state.sceneCamera}, selected: state.selected.map(map_o), active: (state.active ? state.active.uuid : null)};
+  saved.forEach(each_3);
+  return {format: "zonerider", version: 1, scene: json, settings: {world: state.worldSet, render: state.renderSet, fx: state.fxSet, screenShader: state.screenShader, comments: (state.comments || []), frame: state.frame, end: state.end, fps: state.fps, sceneCamera: state.sceneCamera}, selected: state.selected.map((o) => o.uuid), active: (state.active ? state.active.uuid : null)};
 }
 objLoader = new THREE.ObjectLoader();
 EMPTY_GEOMETRY = new THREE.BufferGeometry();
@@ -1205,11 +1118,8 @@ function restore(data, keepView) {
   while (world.children.length) {
     world.remove(world.children[0]);
   }
-  function each_c(c) {
-    return world.add(c);
-  }
-  loaded.children.slice().forEach(each_c);
-  function traverse_fn_o_8(o) {
+  loaded.children.slice().forEach((c) => world.add(c));
+  function traverse_fn_o_7(o) {
     let z;
     z = o.userData.zr;
     if (o.isLight) {
@@ -1226,7 +1136,7 @@ function restore(data, keepView) {
       o.geometry = primGeometry(z.prim, Object.assign({}, PRIMS[z.prim].params, (z.params || {})));
     }
   }
-  world.traverse(traverse_fn_o_8);
+  world.traverse(traverse_fn_o_7);
   hydrateAll();
   s = data.settings || {};
   Object.assign(state.worldSet, (s.world || {}));
@@ -1242,15 +1152,9 @@ function restore(data, keepView) {
   state.sceneCamera = s.sceneCamera || null;
   setFrameRange();
   byId = new Map();
-  function traverse_fn_o_9(o) {
-    return byId.set(o.uuid, o);
-  }
-  world.traverse(traverse_fn_o_9);
+  world.traverse((o) => byId.set(o.uuid, o));
   syncHelpers();
-  function map_u(u) {
-    return byId.get(u);
-  }
-  select(((data.selected || [])).map(map_u).filter(Boolean), byId.get(data.active));
+  select(((data.selected || [])).map((u) => byId.get(u)).filter(Boolean), byId.get(data.active));
   applyWorld();
   goFrame((s.frame || state.frame), true);
   changed(true);
@@ -1342,10 +1246,7 @@ function download(name, data, type) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  function later() {
-    return URL.revokeObjectURL(a.href);
-  }
-  setTimeout(later, 4000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 function saveFile() {
   download("scene.zr", JSON.stringify(serialize()), "application/json");
@@ -1409,10 +1310,7 @@ function readFile(file) {
         function parse_fn_gltf(gltf) {
           importGroup(gltf.scene, file.name);
         }
-        function parse_fn_err(err) {
-          return toast(("Could not read that glTF: " + (((err && err.message) || err))));
-        }
-        new GLTFLoader().parse(reader.result, "", parse_fn_gltf, parse_fn_err);
+        new GLTFLoader().parse(reader.result, "", parse_fn_gltf, (err) => toast(("Could not read that glTF: " + (((err && err.message) || err)))));
         return;
       }
       if (/\.obj$/.test(name)) {
@@ -1443,7 +1341,7 @@ function readFile(file) {
 }
 function importGroup(obj, fileName) {
   obj.name = obj.name || fileName.replace(/\.[^.]+$/, "");
-  function traverse_fn_o_10(o) {
+  function traverse_fn_o_8(o) {
     let c;
     if (o.isMesh) {
       o.castShadow = o.receiveShadow = true;
@@ -1463,7 +1361,7 @@ function importGroup(obj, fileName) {
       attachTarget(o);
     }
   }
-  obj.traverse(traverse_fn_o_10);
+  obj.traverse(traverse_fn_o_8);
   if (!obj.userData.zr) {
     obj.userData.zr = {kind: (obj.isMesh ? "mesh" : "empty"), prim: (obj.isMesh ? "custom" : undefined)};
   }
@@ -1475,37 +1373,25 @@ function importGroup(obj, fileName) {
 function animationClips() {
   let tracks;
   tracks = [];
-  function traverse_fn_o_11(o) {
+  function traverse_fn_o_9(o) {
     let keys, t;
     keys = o.userData.zr && o.userData.zr.keys;
     if ((!keys) || (keys.length < 2)) {
       return;
     }
-    function map_k(k) {
-      return ((k.f - 1)) / state.fps;
-    }
-    t = keys.map(map_k);
-    function flat_map_k(k) {
-      return k.p;
-    }
-    tracks.push(new THREE.VectorKeyframeTrack((o.uuid + ".position"), t, keys.flatMap(flat_map_k)));
-    function flat_map_k_2(k) {
-      return k.q;
-    }
-    tracks.push(new THREE.QuaternionKeyframeTrack((o.uuid + ".quaternion"), t, keys.flatMap(flat_map_k_2)));
-    function flat_map_k_3(k) {
-      return k.s;
-    }
-    tracks.push(new THREE.VectorKeyframeTrack((o.uuid + ".scale"), t, keys.flatMap(flat_map_k_3)));
+    t = keys.map((k) => (((k.f - 1)) / state.fps));
+    tracks.push(new THREE.VectorKeyframeTrack((o.uuid + ".position"), t, keys.flatMap((k) => k.p)));
+    tracks.push(new THREE.QuaternionKeyframeTrack((o.uuid + ".quaternion"), t, keys.flatMap((k) => k.q)));
+    tracks.push(new THREE.VectorKeyframeTrack((o.uuid + ".scale"), t, keys.flatMap((k) => k.s)));
   }
-  world.traverse(traverse_fn_o_11);
+  world.traverse(traverse_fn_o_9);
   return tracks.length ? [new THREE.AnimationClip("Zonerider", (-1), tracks)] : [];
 }
 function exportReady() {
   let undoList;
   rememberLights();
   undoList = [];
-  function traverse_fn_o_12(o) {
+  function traverse_fn_o_10(o) {
     let was, t;
     if (!o.isLight) {
       return;
@@ -1518,10 +1404,7 @@ function exportReady() {
       }
       undoList.push(push_fn);
     }
-    function find_c_2(c) {
-      return c.name === "__target";
-    }
-    t = o.children.find(find_c_2);
+    t = o.children.find((c) => (c.name === "__target"));
     if (t) {
       o.remove(t);
       function push_fn_2() {
@@ -1531,14 +1414,8 @@ function exportReady() {
       undoList.push(push_fn_2);
     }
   }
-  world.traverse(traverse_fn_o_12);
-  function fn_2() {
-    function each_f(f) {
-      return f();
-    }
-    return undoList.reverse().forEach(each_f);
-  }
-  return fn_2;
+  world.traverse(traverse_fn_o_10);
+  return () => undoList.reverse().forEach((f) => f());
 }
 async function exportAs(kind) {
   let only, done, target, res;
@@ -1548,17 +1425,14 @@ async function exportAs(kind) {
   only = state.selected.length ? state.selected : null;
   done = exportReady();
   try {
-    function fn_3() {
+    function fn_2() {
       let g;
       g = new THREE.Group();
       g.name = "Selection";
-      function each_o_3(o) {
-        return g.add(o.clone());
-      }
-      only.forEach(each_o_3);
+      only.forEach((o) => g.add(o.clone()));
       return g;
     }
-    target = only ? fn_3() : world;
+    target = only ? fn_2() : world;
     if ((kind === "glb") || (kind === "gltf")) {
       res = await new GLTFExporter().parseAsync(target, {binary: (kind === "glb"), animations: (only ? [] : animationClips()), onlyVisible: true});
       if (kind === "glb") {
@@ -1629,7 +1503,7 @@ function del_() {
     return;
   }
   commit();
-  function each_o_4(o) {
+  function each_o_3(o) {
     if (o.parent) {
       o.parent.remove(o);
     }
@@ -1637,7 +1511,7 @@ function del_() {
       state.sceneCamera = null;
     }
   }
-  state.selected.forEach(each_o_4);
+  state.selected.forEach(each_o_3);
   select([]);
   changed();
 }
@@ -1647,17 +1521,14 @@ function duplicate() {
     return;
   }
   commit();
-  function map_o_2(o) {
+  function map_o(o) {
     let c;
     c = o.clone();
     function traverse_fn_x_2(x) {
       x.userData = JSON.parse(JSON.stringify((x.userData || {})));
       if (x.isMesh) {
         x.geometry = x.geometry.clone();
-        function map_m(m) {
-          return m.clone();
-        }
-        x.material = Array.isArray(x.material) ? x.material.map(map_m) : x.material.clone();
+        x.material = Array.isArray(x.material) ? x.material.map((m) => m.clone()) : x.material.clone();
       }
       if (x.isLight) {
         attachTarget(x);
@@ -1671,7 +1542,7 @@ function duplicate() {
     ((o.parent || world)).add(c);
     return c;
   }
-  copies = state.selected.map(map_o_2);
+  copies = state.selected.map(map_o);
   select(copies);
   changed();
   setTool("translate");
@@ -1680,19 +1551,19 @@ function duplicate() {
 function hideSel(on) {
   commit();
   if (on === false) {
-    function traverse_fn_o_13(o) {
+    function traverse_fn_o_11(o) {
       if (o.userData.zrHidden) {
         o.visible = true;
         delete o.userData.zrHidden;
       }
     }
-    world.traverse(traverse_fn_o_13);
+    world.traverse(traverse_fn_o_11);
   } else {
-    function each_o_5(o) {
+    function each_o_4(o) {
       o.visible = false;
       o.userData.zrHidden = true;
     }
-    state.selected.forEach(each_o_5);
+    state.selected.forEach(each_o_4);
     select([]);
   }
   changed();
@@ -1703,30 +1574,18 @@ function parentSel() {
     return;
   }
   commit();
-  function keep_o_3(o) {
-    return o !== state.active;
-  }
-  function each_o_6(o) {
-    return state.active.attach(o);
-  }
-  state.selected.filter(keep_o_3).forEach(each_o_6);
+  state.selected.filter((o) => (o !== state.active)).forEach((o) => state.active.attach(o));
   changed();
   toast((("Parented to " + state.active.name) + "!"));
 }
 function clearParent() {
   commit();
-  function each_o_7(o) {
-    return world.attach(o);
-  }
-  state.selected.forEach(each_o_7);
+  state.selected.forEach((o) => world.attach(o));
   changed();
 }
 function applyTransform() {
   let meshes;
-  function keep_o_4(o) {
-    return o.isMesh;
-  }
-  meshes = state.selected.filter(keep_o_4);
+  meshes = state.selected.filter((o) => o.isMesh);
   if (!meshes.length) {
     toast("Select a mesh first!");
     return;
@@ -1750,10 +1609,7 @@ function applyTransform() {
 }
 function originToGeometry() {
   let meshes;
-  function keep_o_5(o) {
-    return o.isMesh;
-  }
-  meshes = state.selected.filter(keep_o_5);
+  meshes = state.selected.filter((o) => o.isMesh);
   if (!meshes.length) {
     return;
   }
@@ -1774,25 +1630,22 @@ function originToGeometry() {
 }
 function setShade(smooth) {
   commit();
-  function keep_o_6(o) {
-    return o.isMesh;
-  }
   function each_m_3(m) {
     m.material.flatShading = !smooth;
     m.material.needsUpdate = true;
   }
-  state.selected.filter(keep_o_6).forEach(each_m_3);
+  state.selected.filter((o) => o.isMesh).forEach(each_m_3);
   changed();
 }
 function snapToFloor() {
   commit();
-  function each_o_8(o) {
+  function each_o_5(o) {
     const b = new THREE.Box3().setFromObject(o);
     if (!b.isEmpty()) {
       o.position.y -= b.min.y;
     }
   }
-  state.selected.forEach(each_o_8);
+  state.selected.forEach(each_o_5);
   changed();
 }
 function setFrameRange() {
@@ -1808,21 +1661,15 @@ function insertKey() {
     return;
   }
   commit();
-  function each_o_9(o) {
+  function each_o_6(o) {
     let z, keys;
     z = o.userData.zr = o.userData.zr || {kind: "empty"};
-    function keep_k(k) {
-      return k.f !== state.frame;
-    }
-    keys = ((z.keys || [])).filter(keep_k);
+    keys = ((z.keys || [])).filter((k) => (k.f !== state.frame));
     keys.push({f: state.frame, p: o.position.toArray(), q: o.quaternion.toArray(), s: o.scale.toArray()});
-    function compare_a_3(a, b) {
-      return a.f - b.f;
-    }
-    keys.sort(compare_a_3);
+    keys.sort((a, b) => (a.f - b.f));
     z.keys = keys;
   }
-  list.forEach(each_o_9);
+  list.forEach(each_o_6);
   changed();
   toast((("Keyframe at frame " + state.frame) + "!"));
 }
@@ -1830,19 +1677,16 @@ function removeKey() {
   let n;
   n = 0;
   commit();
-  function each_o_10(o) {
+  function each_o_7(o) {
     let z;
     z = o.userData.zr;
     if (z && z.keys) {
       const b = z.keys.length;
-      function keep_k_2(k) {
-        return k.f !== state.frame;
-      }
-      z.keys = z.keys.filter(keep_k_2);
+      z.keys = z.keys.filter((k) => (k.f !== state.frame));
       n += b - z.keys.length;
     }
   }
-  state.selected.forEach(each_o_10);
+  state.selected.forEach(each_o_7);
   changed();
   toast((n ? "Keyframe removed!" : "No keyframe on this frame!"));
 }
@@ -1880,10 +1724,7 @@ function goFrame(f, quiet) {
   state.frame = Math.max(1, Math.min(state.end, Math.round(f)));
   $("zr-frame").value = state.frame;
   $("zr-frame-n").value = state.frame;
-  function traverse_fn_o_14(o) {
-    return poseAt(o, state.frame);
-  }
-  world.traverse(traverse_fn_o_14);
+  world.traverse((o) => poseAt(o, state.frame));
   dirty.propValues = true;
   if (!quiet) {
     status();
@@ -1901,31 +1742,22 @@ function drawKeys() {
   let set, list, src;
   set = new Set();
   list = state.selected.length ? state.selected : [];
-  function fn_4() {
+  function fn_3() {
     let a;
     a = [];
-    function traverse_fn_o_15(o) {
-      return a.push(o);
-    }
-    world.traverse(traverse_fn_o_15);
+    world.traverse((o) => a.push(o));
     return a;
   }
-  src = list.length ? list : fn_4();
-  function each_o_11(o) {
+  src = list.length ? list : fn_3();
+  function each_o_8(o) {
     let k;
     k = o.userData.zr && o.userData.zr.keys;
     if (k) {
-      function each_x(x) {
-        return set.add(x.f);
-      }
-      k.forEach(each_x);
+      k.forEach((x) => set.add(x.f));
     }
   }
-  src.forEach(each_o_11);
-  function map_f(f) {
-    return ((("<i style=\"left:" + ((((f - 1)) / Math.max(1, (state.end - 1))) * 100)) + "%\" title=\"Keyframe ") + f) + "\"></i>";
-  }
-  $("zr-keys").innerHTML = [...set].map(map_f).join("");
+  src.forEach(each_o_8);
+  $("zr-keys").innerHTML = [...set].map((f) => (((("<i style=\"left:" + ((((f - 1)) / Math.max(1, (state.end - 1))) * 100)) + "%\" title=\"Keyframe ") + f) + "\"></i>")).join("");
 }
 function renderCamera(w, h) {
   let c;
@@ -1956,12 +1788,12 @@ function withRenderSetup(fn) {
   gizmoHelper.visible = false;
   state.shading = "rendered";
   applyWorld(true);
-  function traverse_fn_o_16(o) {
+  function traverse_fn_o_12(o) {
     if (o.isLight && (o.userData.zrIntensity != null)) {
       o.intensity = o.userData.zrIntensity;
     }
   }
-  world.traverse(traverse_fn_o_16);
+  world.traverse(traverse_fn_o_12);
   try {
     return fn();
   } finally {
@@ -2011,10 +1843,7 @@ function renderImage() {
     return u;
   }
   url = withRenderSetup(with_render_setup_fn);
-  function run_2() {
-    return download("render.png", dataURLBlob(url));
-  }
-  dialog("Render", ((((((("<img src=\"" + url) + "\" alt=\"Rendered image\"><p class=\"zr-note\">") + w) + " × ") + h) + ((sceneCameraObj() ? (", from " + esc(sceneCameraObj().name)) : ", from the viewport (add a camera to frame it yourself)"))) + "!</p>"), [{label: "Download PNG", primary: true, run: run_2}, {label: "Close"}]);
+  dialog("Render", ((((((("<img src=\"" + url) + "\" alt=\"Rendered image\"><p class=\"zr-note\">") + w) + " × ") + h) + ((sceneCameraObj() ? (", from " + esc(sceneCameraObj().name)) : ", from the viewport (add a camera to frame it yourself)"))) + "!</p>"), [{label: "Download PNG", primary: true, run: () => download("render.png", dataURLBlob(url))}, {label: "Close"}]);
 }
 function dataURLBlob(u) {
   let a;
@@ -2035,10 +1864,7 @@ async function renderAnimation() {
   h = Math.max(16, Math.min(2160, (state.renderSet.h | 0)));
   r = offRenderer(w, h);
   types = ["video/webm;codecs=vp9", "video/webm", "video/mp4"];
-  function find_t(t) {
-    return MediaRecorder.isTypeSupported(t);
-  }
-  type = types.find(find_t) || "";
+  type = types.find((t) => MediaRecorder.isTypeSupported(t)) || "";
   stream = r.domElement.captureStream(0);
   track = stream.getVideoTracks()[0];
   rec = new MediaRecorder(stream, (type ? {mimeType: type, videoBitsPerSecond: 12e6} : {}));
@@ -2072,10 +1898,7 @@ async function renderAnimation() {
     if (track.requestFrame) {
       track.requestFrame();
     }
-    function fn_res_2(res) {
-      return setTimeout(res, (1000 / state.fps));
-    }
-    await new Promise(fn_res_2);
+    await new Promise((res) => setTimeout(res, (1000 / state.fps)));
     if ((f % 10) === 0) {
       hint((((("Rendering the animation… frame " + f) + " of ") + state.end) + "!"));
     }
@@ -2096,10 +1919,7 @@ function toast(m) {
   t.textContent = m;
   t.classList.add("on");
   clearTimeout(toastT);
-  function later_2() {
-    return t.classList.remove("on");
-  }
-  toastT = setTimeout(later_2, 2600);
+  toastT = setTimeout(() => t.classList.remove("on"), 2600);
 }
 function hint(m) {
   let h;
@@ -2120,7 +1940,7 @@ function dialog(title, html, buttons) {
       document.removeEventListener("keydown", onKey, true);
       resolve(v);
     }
-    function each_b_6(b) {
+    function each_b(b) {
       let el;
       el = document.createElement("button");
       el.type = "button";
@@ -2136,11 +1956,8 @@ function dialog(title, html, buttons) {
       el.addEventListener("click", on_click_2);
       foot.appendChild(el);
     }
-    ((buttons || [{label: "OK", primary: true}])).forEach(each_b_6);
-    function on_click_3() {
-      return close(null);
-    }
-    back.querySelector("[data-x]").addEventListener("click", on_click_3);
+    ((buttons || [{label: "OK", primary: true}])).forEach(each_b);
+    back.querySelector("[data-x]").addEventListener("click", () => close(null));
     function on_mousedown(e) {
       if (e.target === back) {
         close(null);
@@ -2161,48 +1978,15 @@ function dialog(title, html, buttons) {
 function confirmDlg(title, text, ok) {
   return dialog(title, (("<p>" + esc(text)) + "</p>"), [{label: "Cancel", value: false}, {label: (ok || "OK"), primary: true, value: true}]);
 }
-function file_2() {
-  function fn_5() {
-    return newScene();
-  }
-  function fn_6() {
+function file_6() {
+  function fn_4() {
     if (window.RadiiDocs) {
       RadiiDocs.openDialog();
     }
   }
-  function fn_7() {
-    return pickFile(".zr,.json");
-  }
-  function fn_8() {
-    return pickFile(".glb,.gltf");
-  }
-  function fn_9() {
-    return pickFile(".obj");
-  }
-  function fn_10() {
-    return pickFile(".stl");
-  }
-  function fn_11() {
-    return pickFile(".gdshader");
-  }
-  function fn_12() {
-    return exportAs("glb");
-  }
-  function fn_13() {
-    return exportAs("gltf");
-  }
-  function fn_14() {
-    return exportAs("obj");
-  }
-  function fn_15() {
-    return exportAs("stl");
-  }
-  function fn_16() {
+  function fn_5() {
     let m;
-    function find_x(x) {
-      return x.material.userData.gdshader;
-    }
-    m = selectedMeshes().find(find_x);
+    m = selectedMeshes().find((x) => x.material.userData.gdshader);
     if (m) {
       download((((m.name || "material")) + ".gdshader"), m.material.userData.gdshader, "text/plain");
     } else if (state.screenShader) {
@@ -2211,71 +1995,20 @@ function file_2() {
       toast("Select an object with a shader first!");
     }
   }
-  function fn_17() {
+  function fn_6() {
     if (window.RadiiCollab) {
       RadiiCollab.toggle("people");
     }
   }
-  function fn_18() {
+  function fn_7() {
     if (window.RadiiFile) {
       RadiiFile.open();
     }
   }
-  return [["New Scene", "Ctrl N", fn_5, "plus"], ["Documents…", "", fn_6, "folder"], ["Open…", "Ctrl O", fn_7, "folder"], ["Save (.zr)", "Ctrl S", saveFile, "save"], "-", ["Import glTF / GLB…", "", fn_8, "import"], ["Import OBJ…", "", fn_9, "import"], ["Import STL…", "", fn_10, "import"], ["Open .gdshader (Godot shader)…", "", fn_11, "sparkle"], "-", ["Export GLB", "", fn_12, "export"], ["Export glTF", "", fn_13, "export"], ["Export OBJ", "", fn_14, "export"], ["Export STL (3D printing)", "", fn_15, "export"], ["Export shader (.gdshader)", "", fn_16, "export"], "-", ["Share and collaborate…", "", fn_17, "people"], ["New file in a new tab", "", fn_18, "newtab"]];
+  return [["New Scene", "Ctrl N", () => newScene(), "plus"], ["Documents…", "", fn_4, "folder"], ["Open…", "Ctrl O", () => pickFile(".zr,.json"), "folder"], ["Save (.zr)", "Ctrl S", saveFile, "save"], "-", ["Import glTF / GLB…", "", () => pickFile(".glb,.gltf"), "import"], ["Import OBJ…", "", () => pickFile(".obj"), "import"], ["Import STL…", "", () => pickFile(".stl"), "import"], ["Open .gdshader (Godot shader)…", "", () => pickFile(".gdshader"), "sparkle"], "-", ["Export GLB", "", () => exportAs("glb"), "export"], ["Export glTF", "", () => exportAs("gltf"), "export"], ["Export OBJ", "", () => exportAs("obj"), "export"], ["Export STL (3D printing)", "", () => exportAs("stl"), "export"], ["Export shader (.gdshader)", "", fn_5, "export"], "-", ["Share and collaborate…", "", fn_6, "people"], ["New file in a new tab", "", fn_7, "newtab"]];
 }
-function edit_2() {
-  function fn_19() {
-    return selectAll(true);
-  }
-  function fn_20() {
-    return selectAll(false);
-  }
-  return [["Undo", "Ctrl Z", undo, "undo"], ["Redo", "Ctrl Shift Z", redo, "redo"], "-", ["Select All", "Ctrl A", fn_19, ""], ["Select None", "Alt A", fn_20, ""], "-", ["Duplicate", "Shift D", duplicate, "duplicate"], ["Delete", "X", del_, "trash"]];
-}
-function add_2() {
-  function map_k_2(k) {
-    function fn_21() {
-      return addPrim(k);
-    }
-    return [PRIMS[k].label, "", fn_21, PRIMS[k].icon];
-  }
-  function fn_22() {
-    return addLight("point");
-  }
-  function fn_23() {
-    return addLight("sun");
-  }
-  function fn_24() {
-    return addLight("spot");
-  }
-  return [["#Mesh"]].concat(Object.keys(PRIMS).map(map_k_2)).concat(["-", ["#Light"], ["Point Light", "", fn_22, "bulb"], ["Sun", "", fn_23, "sun"], ["Spot Light", "", fn_24, "spot"], "-", ["Camera", "", addCamera, "video"], ["Empty", "", addEmpty, "empty"]]);
-}
-function object_2() {
-  function fn_25() {
-    return setTool("translate");
-  }
-  function fn_26() {
-    return setTool("rotate");
-  }
-  function fn_27() {
-    return setTool("scale");
-  }
-  function fn_28() {
-    return setMode(((state.mode === "edit") ? "object" : "edit"));
-  }
-  function fn_29() {
-    return setShade(true);
-  }
-  function fn_30() {
-    return setShade(false);
-  }
-  function fn_31() {
-    return hideSel(true);
-  }
-  function fn_32() {
-    return hideSel(false);
-  }
-  function fn_33() {
+function object_3() {
+  function fn_8() {
     if (state.active && state.active.isCamera) {
       state.sceneCamera = state.active.uuid;
       changed();
@@ -2284,67 +2017,22 @@ function object_2() {
       toast("Select a camera first!");
     }
   }
-  return [["Move", "G", fn_25, "move"], ["Rotate", "R", fn_26, "rotate"], ["Scale", "Shift S", fn_27, "scale"], "-", ["Edit Mode (vertices)", "Tab", fn_28, "edit"], ["Merge Vertices", "M", editMerge, "merge"], "-", ["Shade Smooth", "", fn_29, "smooth"], ["Shade Flat", "", fn_30, "flat"], ["Apply Transform", "Ctrl Shift A", applyTransform, "check"], ["Origin to Geometry", "", originToGeometry, "origin"], ["Drop to Floor", "", snapToFloor, "floor"], "-", ["Parent (to active)", "Ctrl P", parentSel, "parent"], ["Clear Parent", "Alt P", clearParent, "unparent"], "-", ["Hide", "H", fn_31, "eyeOff"], ["Show Hidden", "Alt H", fn_32, "eye"], "-", ["Insert Keyframe", "I", insertKey, "key"], ["Delete Keyframe", "Alt I", removeKey, "unkey"], "-", ["Set as Scene Camera", "", fn_33, "video"]];
+  return [["Move", "G", () => setTool("translate"), "move"], ["Rotate", "R", () => setTool("rotate"), "rotate"], ["Scale", "Shift S", () => setTool("scale"), "scale"], "-", ["Edit Mode (vertices)", "Tab", () => setMode(((state.mode === "edit") ? "object" : "edit")), "edit"], ["Merge Vertices", "M", editMerge, "merge"], "-", ["Shade Smooth", "", () => setShade(true), "smooth"], ["Shade Flat", "", () => setShade(false), "flat"], ["Apply Transform", "Ctrl Shift A", applyTransform, "check"], ["Origin to Geometry", "", originToGeometry, "origin"], ["Drop to Floor", "", snapToFloor, "floor"], "-", ["Parent (to active)", "Ctrl P", parentSel, "parent"], ["Clear Parent", "Alt P", clearParent, "unparent"], "-", ["Hide", "H", () => hideSel(true), "eyeOff"], ["Show Hidden", "Alt H", () => hideSel(false), "eye"], "-", ["Insert Keyframe", "I", insertKey, "key"], ["Delete Keyframe", "Alt I", removeKey, "unkey"], "-", ["Set as Scene Camera", "", fn_8, "video"]];
 }
-function view_2() {
-  function fn_34() {
-    return view("front");
-  }
-  function fn_35() {
-    return view("right");
-  }
-  function fn_36() {
-    return view("top");
-  }
-  function fn_37() {
-    return view("back");
-  }
-  function fn_38() {
-    return view("left");
-  }
-  function fn_39() {
-    return view("bottom");
-  }
-  function fn_40() {
-    return frameObjects(state.selected);
-  }
-  function fn_41() {
-    return frameObjects([]);
-  }
-  function fn_42() {
-    return togglePanel("left");
-  }
-  function fn_43() {
-    return togglePanel("right");
-  }
-  function fn_44() {
-    return setShading("wire");
-  }
-  function fn_45() {
-    return setShading("solid");
-  }
-  function fn_46() {
-    return setShading("material");
-  }
-  function fn_47() {
-    return setShading("rendered");
-  }
-  return [["Front", "1", fn_34], ["Right", "3", fn_35], ["Top", "7", fn_36], ["Back", "Ctrl 1", fn_37], ["Left", "Ctrl 3", fn_38], ["Bottom", "Ctrl 7", fn_39], "-", ["Perspective / Orthographic", "5", toggleOrtho], ["Look Through Scene Camera", "0", lookThroughSceneCamera], ["Frame Selected", "F", fn_40], ["Frame All", "Home", fn_41], "-", ["Outliner", "T", fn_42], ["Properties", "N", fn_43], "-", ["Wireframe", "Z", fn_44], ["Solid", "", fn_45], ["Material Preview", "", fn_46], ["Rendered", "", fn_47]];
-}
-function render_2() {
-  function fn_48() {
+function render_3() {
+  function fn_9() {
     setTab("render");
     togglePanel("right", true);
   }
-  return [["Render Image", "F12", renderImage, "camera"], ["Render Animation (video)", "Ctrl F12", renderAnimation, "film"], "-", ["Render Settings…", "", fn_48, "gear"]];
+  return [["Render Image", "F12", renderImage, "camera"], ["Render Animation (video)", "Ctrl F12", renderAnimation, "film"], "-", ["Render Settings…", "", fn_9, "gear"]];
 }
-function help_2() {
-  function fn_49() {
+function help_3() {
+  function fn_10() {
     location.href = "/";
   }
-  return [["Keyboard Shortcuts", "?", shortcuts, "keyboard"], ["About Zonerider", "", about, "info"], ["Radii Office Home", "", fn_49, "home"]];
+  return [["Keyboard Shortcuts", "?", shortcuts, "keyboard"], ["About Zonerider", "", about, "info"], ["Radii Office Home", "", fn_10, "home"]];
 }
-MENUS = {file: file_2, edit: edit_2, add: add_2, object: object_2, view: view_2, render: render_2, help: help_2};
+MENUS = {file: file_6, edit: () => [["Undo", "Ctrl Z", undo, "undo"], ["Redo", "Ctrl Shift Z", redo, "redo"], "-", ["Select All", "Ctrl A", () => selectAll(true), ""], ["Select None", "Alt A", () => selectAll(false), ""], "-", ["Duplicate", "Shift D", duplicate, "duplicate"], ["Delete", "X", del_, "trash"]], add: () => [["#Mesh"]].concat(Object.keys(PRIMS).map((k) => [PRIMS[k].label, "", () => addPrim(k), PRIMS[k].icon])).concat(["-", ["#Light"], ["Point Light", "", () => addLight("point"), "bulb"], ["Sun", "", () => addLight("sun"), "sun"], ["Spot Light", "", () => addLight("spot"), "spot"], "-", ["Camera", "", addCamera, "video"], ["Empty", "", addEmpty, "empty"]]), object: object_3, view: () => [["Front", "1", () => view("front")], ["Right", "3", () => view("right")], ["Top", "7", () => view("top")], ["Back", "Ctrl 1", () => view("back")], ["Left", "Ctrl 3", () => view("left")], ["Bottom", "Ctrl 7", () => view("bottom")], "-", ["Perspective / Orthographic", "5", toggleOrtho], ["Look Through Scene Camera", "0", lookThroughSceneCamera], ["Frame Selected", "F", () => frameObjects(state.selected)], ["Frame All", "Home", () => frameObjects([])], "-", ["Outliner", "T", () => togglePanel("left")], ["Properties", "N", () => togglePanel("right")], "-", ["Wireframe", "Z", () => setShading("wire")], ["Solid", "", () => setShading("solid")], ["Material Preview", "", () => setShading("material")], ["Rendered", "", () => setShading("rendered")]], render: render_3, help: help_3};
 menuEl = $("zr-menu");
 menuFor = null;
 function openMenu(name, anchor) {
@@ -2369,11 +2057,11 @@ function openMenu(name, anchor) {
     b.type = "button";
     b.setAttribute("role", "menuitem");
     b.innerHTML = (((("<span class=\"i\">" + ico(it[3])) + "</span><span>") + esc(it[0])) + "</span>") + ((it[1] ? (("<span class=\"k\">" + esc(it[1])) + "</span>") : ""));
-    function on_click_4() {
+    function on_click_3() {
       closeMenu();
       it[2]();
     }
-    b.addEventListener("click", on_click_4);
+    b.addEventListener("click", on_click_3);
     menuEl.appendChild(b);
   }
   items.forEach(each_it);
@@ -2399,7 +2087,7 @@ function on_mousedown_2(e) {
   }
 }
 document.addEventListener("mousedown", on_mousedown_2);
-function on_click_5(e) {
+function on_click_4(e) {
   const b = e.target.closest("[data-menu]");
   if (!b) {
     return;
@@ -2410,7 +2098,7 @@ function on_click_5(e) {
     openMenu(b.dataset.menu, b);
   }
 }
-$("zr-menus").addEventListener("click", on_click_5);
+$("zr-menus").addEventListener("click", on_click_4);
 function on_mouseover(e) {
   const b = e.target.closest("[data-menu]");
   if ((((b && menuFor) && (menuFor !== b)) && menuFor.closest) && menuFor.closest("#zr-menus")) {
@@ -2426,10 +2114,7 @@ canvas.addEventListener("pointermove", on_pointermove);
 function shortcuts() {
   let rows;
   rows = [["Click / Shift+click", "Select / add to the selection"], ["Drag (left)", "Orbit the view"], ["Right or middle drag", "Pan"], ["Wheel / pinch", "Zoom"], ["W A S D  (and Q / E)", "Fly the view: forward, left, back, right (down / up)"], ["G  R  Shift S", "Move, rotate, scale"], ["Shift A", "Add menu"], ["X  or  Delete", "Delete"], ["Shift D", "Duplicate"], ["Ctrl A  /  Alt A", "Select all / none"], ["H  /  Alt H", "Hide / show hidden"], ["Tab", "Edit Mode (vertices) on and off"], ["M", "Merge the picked vertices"], ["Z", "Next viewport shading"], ["1  3  7  (Ctrl for the opposite)", "Front, right, top view"], ["5", "Perspective / orthographic"], ["0", "Look through the scene camera"], ["F  or  .", "Frame the selection"], ["Home", "Frame everything"], ["I  /  Alt I", "Insert / delete a keyframe"], ["Space", "Play / pause"], ["← →", "Previous / next frame"], ["Ctrl Shift A", "Apply transform"], ["Ctrl P  /  Alt P", "Parent / clear parent"], ["F12", "Render image"], ["Ctrl Z  /  Ctrl Shift Z", "Undo / redo"], ["Ctrl S  /  Ctrl O", "Save / open a .zr scene"], ["T  /  N", "Outliner / properties"], ["Ctrl (while dragging)", "Snap once"]];
-  function map_r(r) {
-    return ((("<tr><td>" + esc(r[0])) + "</td><td>") + esc(r[1])) + "</td></tr>";
-  }
-  dialog("Keyboard shortcuts", (("<table>" + rows.map(map_r).join("")) + "</table>"));
+  dialog("Keyboard shortcuts", (("<table>" + rows.map((r) => (((("<tr><td>" + esc(r[0])) + "</td><td>") + esc(r[1])) + "</td></tr>")).join("")) + "</table>"));
 }
 function about() {
   dialog("About Zonerider", "<p><b>Zonerider</b> is Radii Office's 3D editor, a little like Blender, right in your browser (and as a desktop app)! Model with shapes and vertices, light your scene, animate with keyframes, render images and videos, and trade models with other apps as glTF, OBJ and STL!</p><p class=\"zr-note\">Built on three.js (MIT license), included with the app so it works offline. Your scene is kept in this browser automatically; use File, Save to keep a .zr file.</p>");
@@ -2454,12 +2139,12 @@ function selectAll(on) {
     return;
   }
   all = [];
-  function traverse_fn_o_17(o) {
+  function traverse_fn_o_13(o) {
     if (((o !== world) && (o.parent === world)) && o.visible) {
       all.push(o);
     }
   }
-  world.traverse(traverse_fn_o_17);
+  world.traverse(traverse_fn_o_13);
   select(all);
 }
 collapsed = new Set();
@@ -2471,15 +2156,12 @@ function renderOutliner() {
   const box = $("zr-outliner");
   rows = [];
   function walk(o, depth) {
-    function each_c_2(c) {
+    function each_c(c) {
       let kids, sel, act;
       if (c.name === "__target") {
         return;
       }
-      function keep_k_3(k) {
-        return k.name !== "__target";
-      }
-      kids = c.children.filter(keep_k_3);
+      kids = c.children.filter((k) => (k.name !== "__target"));
       sel = state.selected.includes(c);
       act = state.active === c;
       const cam = c.isCamera && (c.uuid === state.sceneCamera);
@@ -2488,7 +2170,7 @@ function renderOutliner() {
         walk(c, (depth + 1));
       }
     }
-    o.children.forEach(each_c_2);
+    o.children.forEach(each_c);
   }
   walk(world, 0);
   box.innerHTML = rows.join("") || "<div class=\"zr-note\" style=\"padding:8px 10px\">The scene is empty! Add something with Shift+A or the buttons below!</div>";
@@ -2496,15 +2178,15 @@ function renderOutliner() {
 function byUuid(id) {
   let f;
   f = null;
-  function traverse_fn_o_18(o) {
+  function traverse_fn_o_14(o) {
     if (o.uuid === id) {
       f = o;
     }
   }
-  world.traverse(traverse_fn_o_18);
+  world.traverse(traverse_fn_o_14);
   return f;
 }
-function on_click_6(e) {
+function on_click_5(e) {
   let row, o;
   row = e.target.closest(".zr-row");
   if (!row) {
@@ -2536,15 +2218,12 @@ function on_click_6(e) {
     setMode("object");
   }
   if ((e.shiftKey || e.metaKey) || e.ctrlKey) {
-    function keep_x(x) {
-      return x !== o;
-    }
-    select((state.selected.includes(o) ? state.selected.filter(keep_x) : state.selected.concat(o)), o);
+    select((state.selected.includes(o) ? state.selected.filter((x) => (x !== o)) : state.selected.concat(o)), o);
   } else {
     select([o]);
   }
 }
-$("zr-outliner").addEventListener("click", on_click_6);
+$("zr-outliner").addEventListener("click", on_click_5);
 function on_dblclick_2(e) {
   let row, o, nm, inp;
   row = e.target.closest(".zr-row");
@@ -2578,27 +2257,21 @@ function on_dblclick_2(e) {
     k.stopPropagation();
   }
   inp.addEventListener("keydown", on_keydown);
-  function on_blur() {
-    return done(true);
-  }
-  inp.addEventListener("blur", on_blur);
+  inp.addEventListener("blur", () => done(true));
 }
 $("zr-outliner").addEventListener("dblclick", on_dblclick_2);
-function on_click_7() {
-  function traverse_fn_o_19(o) {
+function on_click_6() {
+  function traverse_fn_o_15(o) {
     if ((o !== world) && o.children.length) {
       collapsed.add(o.uuid);
     }
   }
-  world.traverse(traverse_fn_o_19);
+  world.traverse(traverse_fn_o_15);
   dirty.outliner = true;
 }
-$("zr-collapse-all").addEventListener("click", on_click_7);
-function map_k_3(k) {
-  return ((((((("<button type=\"button\" data-add=\"" + k) + "\" title=\"Add a ") + PRIMS[k].label) + "\"><span>") + ico(PRIMS[k].icon)) + "</span>") + PRIMS[k].label) + "</button>";
-}
-$("zr-quick").innerHTML = ((((((Object.keys(PRIMS).map(map_k_3).join("") + "<button type=\"button\" data-add=\"point\" title=\"Add a point light\"><span>") + ico("bulb")) + "</span>Light</button><button type=\"button\" data-add=\"sun\" title=\"Add a sun\"><span>") + ico("sun")) + "</span>Sun</button><button type=\"button\" data-add=\"camera\" title=\"Add a camera\"><span>") + ico("video")) + "</span>Camera</button>";
-function on_click_8(e) {
+$("zr-collapse-all").addEventListener("click", on_click_6);
+$("zr-quick").innerHTML = ((((((Object.keys(PRIMS).map((k) => (((((((("<button type=\"button\" data-add=\"" + k) + "\" title=\"Add a ") + PRIMS[k].label) + "\"><span>") + ico(PRIMS[k].icon)) + "</span>") + PRIMS[k].label) + "</button>")).join("") + "<button type=\"button\" data-add=\"point\" title=\"Add a point light\"><span>") + ico("bulb")) + "</span>Light</button><button type=\"button\" data-add=\"sun\" title=\"Add a sun\"><span>") + ico("sun")) + "</span>Sun</button><button type=\"button\" data-add=\"camera\" title=\"Add a camera\"><span>") + ico("video")) + "</span>Camera</button>";
+function on_click_7(e) {
   let k;
   const b = e.target.closest("[data-add]");
   if (!b) {
@@ -2616,7 +2289,7 @@ function on_click_8(e) {
     addLight(k);
   }
 }
-$("zr-quick").addEventListener("click", on_click_8);
+$("zr-quick").addEventListener("click", on_click_7);
 SWATCHES = ["#c5ff11", "#ff4d5e", "#ff9f1c", "#ffe066", "#3ddc84", "#22d3ee", "#3f8cff", "#a855f7", "#ff6ec7", "#ffffff", "#cccccc", "#8a8f98", "#4b5059", "#1d1f23", "#8b5a2b", "#e9c46a"];
 PRESETS = {"Lime gel": {color: "#c5ff11", metalness: 0.05, roughness: 0.12, clearcoat: 1}, Chrome: {color: "#e8e8e8", metalness: 1, roughness: 0.05, clearcoat: 0}, Gold: {color: "#ffc94d", metalness: 1, roughness: 0.22, clearcoat: 0}, Plastic: {color: "#3f8cff", metalness: 0, roughness: 0.35, clearcoat: 0.6}, Rubber: {color: "#26292e", metalness: 0, roughness: 0.95, clearcoat: 0}, Clay: {color: "#c9a27e", metalness: 0, roughness: 1, clearcoat: 0}, Glass: {color: "#bfefff", metalness: 0, roughness: 0.04, clearcoat: 1, opacity: 0.35}, Glow: {color: "#ffffff", metalness: 0, roughness: 0.5, clearcoat: 0, emissive: "#c5ff11", emissiveIntensity: 2}};
 function hex(c) {
@@ -2626,10 +2299,7 @@ function num(v, step) {
   return ((("<input type=\"number\" step=\"" + ((step || 0.1))) + "\" value=\"") + v) + "\">";
 }
 function vecRow(label, bind, v, step) {
-  function map_x(x) {
-    return ((("<input type=\"number\" step=\"" + ((step || 0.1))) + "\" value=\"") + round(x)) + "\">";
-  }
-  return ((((("<div class=\"zr-field\"><span>" + label) + "</span><div class=\"zr-vec\" data-vec=\"") + bind) + "\">") + v.map(map_x).join("")) + "</div></div>";
+  return ((((("<div class=\"zr-field\"><span>" + label) + "</span><div class=\"zr-vec\" data-vec=\"") + bind) + "\">") + v.map((x) => (((("<input type=\"number\" step=\"" + ((step || 0.1))) + "\" value=\"") + round(x)) + "\">")).join("")) + "</div></div>";
 }
 function field(label, inner) {
   return ((("<div class=\"zr-field\"><span>" + label) + "</span>") + inner) + "</div>";
@@ -2638,17 +2308,11 @@ function rangeRow(label, bind, v, min, max, step) {
   return field(label, (((((((((((("<input type=\"range\" data-bind=\"" + bind) + "\" min=\"") + min) + "\" max=\"") + max) + "\" step=\"") + step) + "\" value=\"") + v) + "\" title=\"") + v) + "\">"));
 }
 function colorRow(label, bind, value) {
-  function map_s(s) {
-    return ((((((("<button type=\"button\" style=\"background:" + s) + "\" data-c=\"") + s) + "\" class=\"") + (((s === value) ? "on" : ""))) + "\" title=\"") + s) + "\"></button>";
-  }
-  return (((((((((((("<div class=\"zr-field\"><span>" + label) + "</span><div class=\"zr-colorrow\"><span class=\"zr-chip\" style=\"background:") + value) + "\"></span><input type=\"text\" data-bind=\"") + bind) + "\" value=\"") + value) + "\" spellcheck=\"false\"></div></div>") + "<div class=\"zr-swatches\" data-swatch=\"") + bind) + "\">") + SWATCHES.map(map_s).join("")) + "</div>";
+  return (((((((((((("<div class=\"zr-field\"><span>" + label) + "</span><div class=\"zr-colorrow\"><span class=\"zr-chip\" style=\"background:") + value) + "\"></span><input type=\"text\" data-bind=\"") + bind) + "\" value=\"") + value) + "\" spellcheck=\"false\"></div></div>") + "<div class=\"zr-swatches\" data-swatch=\"") + bind) + "\">") + SWATCHES.map((s) => (((((((("<button type=\"button\" style=\"background:" + s) + "\" data-c=\"") + s) + "\" class=\"") + (((s === value) ? "on" : ""))) + "\" title=\"") + s) + "\"></button>")).join("")) + "</div>";
 }
 function setTab(t) {
   state.tab = t;
-  function each_b_7(b) {
-    return b.setAttribute("aria-selected", String((b.dataset.tab === t)));
-  }
-  document.querySelectorAll("#zr-tabs [data-tab]").forEach(each_b_7);
+  document.querySelectorAll("#zr-tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", String((b.dataset.tab === t))));
   dirty.props = true;
 }
 function renderProps() {
@@ -2669,13 +2333,7 @@ function renderProps() {
     if ((!o) || (!o.isMesh)) {
       h = none.replace("something", "a mesh");
     } else if ((z && z.prim) && PRIMS[z.prim]) {
-      function map_k_4(k) {
-        function replace_c_2(c) {
-          return c.toUpperCase();
-        }
-        return field(k.replace(/([A-Z])/g, " $1").replace(/^./, replace_c_2), (((((("<input type=\"number\" data-param=\"" + k) + "\" step=\"") + ((/Segments|detail|^[pq]$/.test(k) ? 1 : 0.1))) + "\" value=\"") + (((z.params[k] != null) ? z.params[k] : PRIMS[z.prim].params[k]))) + "\">"));
-      }
-      h = ((("<h3>" + PRIMS[z.prim].label) + "</h3>") + Object.keys(PRIMS[z.prim].params).map(map_k_4).join("")) + "<p class=\"zr-note\">Change the numbers to reshape it, like Blender's Adjust Last Operation! Editing its vertices (Tab) turns it into a free mesh!</p>";
+      h = ((("<h3>" + PRIMS[z.prim].label) + "</h3>") + Object.keys(PRIMS[z.prim].params).map((k) => field(k.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()), (((((("<input type=\"number\" data-param=\"" + k) + "\" step=\"") + ((/Segments|detail|^[pq]$/.test(k) ? 1 : 0.1))) + "\" value=\"") + (((z.params[k] != null) ? z.params[k] : PRIMS[z.prim].params[k]))) + "\">"))).join("")) + "<p class=\"zr-note\">Change the numbers to reshape it, like Blender's Adjust Last Operation! Editing its vertices (Tab) turns it into a free mesh!</p>";
     } else {
       g = o.geometry;
       v = g.attributes.position ? g.attributes.position.count : 0;
@@ -2690,13 +2348,7 @@ function renderProps() {
     if (!m) {
       h = none.replace("something", "a mesh");
     } else {
-      function map_p_2(p) {
-        return ((("<button type=\"button\" class=\"zr-btn\" data-preset=\"" + p) + "\">") + p) + "</button>";
-      }
-      function map_e(e, i) {
-        return ((("<button type=\"button\" class=\"zr-btn\" data-gdquick=\"obj:" + i) + "\">") + esc(e[0])) + "</button>";
-      }
-      h = (((((((((((((((((("<h3>Material</h3><div class=\"zr-btnrow\">" + Object.keys(PRESETS).map(map_p_2).join("")) + "</div>") + colorRow("Color", "m.color", hex(m.color))) + rangeRow("Metallic", "m.metalness", m.metalness, 0, 1, 0.01)) + rangeRow("Roughness", "m.roughness", m.roughness, 0, 1, 0.01)) + ((m.isMeshPhysicalMaterial ? ((((rangeRow("Clearcoat", "m.clearcoat", m.clearcoat, 0, 1, 0.01) + rangeRow("Glass (see-through)", "m.transmission", m.transmission, 0, 1, 0.01)) + rangeRow("Glass thickness", "m.thickness", m.thickness, 0, 4, 0.05)) + rangeRow("Bubble shimmer", "m.iridescence", m.iridescence, 0, 1, 0.01)) + rangeRow("Velvet sheen", "m.sheen", m.sheen, 0, 1, 0.01)) : ""))) + rangeRow("Opacity", "m.opacity", m.opacity, 0, 1, 0.01)) + colorRow("Glow color", "m.emissive", hex(m.emissive))) + rangeRow("Glow strength", "m.emissiveIntensity", m.emissiveIntensity, 0, 10, 0.1)) + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"m.wireframe\"") + ((m.wireframe ? " checked" : ""))) + "> Wireframe</label><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"m.flatShading\"") + ((m.flatShading ? " checked" : ""))) + "> Flat shading</label><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"m.doubleSide\"") + (((m.side === THREE.DoubleSide) ? " checked" : ""))) + "> Both sides</label>") + "<p class=\"zr-note\">Materials show in Material Preview and Rendered (Z)!</p>") + "<h3>Godot shader (.gdshader)</h3>") + ((m.userData.gdshader ? (((("<p class=\"zr-note\">" + esc(((/shader_type\s+\w+;[\s\S]*?(?:render_mode[^;]*;)?/.exec(m.userData.gdshader) || [""]))[0].replace(/\s+/g, " ").slice(0, 90))) + "</p>") + gdControls(m.userData.gdshader, m.userData.gdu, "obj")) + "<div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"gdedit\">Edit code…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdsave\">Download .gdshader</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdremove\">Remove shader</button></div>") : ((("<p class=\"zr-note\">Give it special effects with a Godot spatial shader: write one, open a .gdshader file, or start from an example!</p><div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn primary\" data-act=\"gdnew\">Write a shader…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdopen\">Open .gdshader…</button></div>" + "<div class=\"zr-btnrow\">") + EXAMPLES.spatial.map(map_e).join("")) + "</div>")));
+      h = (((((((((((((((((("<h3>Material</h3><div class=\"zr-btnrow\">" + Object.keys(PRESETS).map((p) => (((("<button type=\"button\" class=\"zr-btn\" data-preset=\"" + p) + "\">") + p) + "</button>")).join("")) + "</div>") + colorRow("Color", "m.color", hex(m.color))) + rangeRow("Metallic", "m.metalness", m.metalness, 0, 1, 0.01)) + rangeRow("Roughness", "m.roughness", m.roughness, 0, 1, 0.01)) + ((m.isMeshPhysicalMaterial ? ((((rangeRow("Clearcoat", "m.clearcoat", m.clearcoat, 0, 1, 0.01) + rangeRow("Glass (see-through)", "m.transmission", m.transmission, 0, 1, 0.01)) + rangeRow("Glass thickness", "m.thickness", m.thickness, 0, 4, 0.05)) + rangeRow("Bubble shimmer", "m.iridescence", m.iridescence, 0, 1, 0.01)) + rangeRow("Velvet sheen", "m.sheen", m.sheen, 0, 1, 0.01)) : ""))) + rangeRow("Opacity", "m.opacity", m.opacity, 0, 1, 0.01)) + colorRow("Glow color", "m.emissive", hex(m.emissive))) + rangeRow("Glow strength", "m.emissiveIntensity", m.emissiveIntensity, 0, 10, 0.1)) + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"m.wireframe\"") + ((m.wireframe ? " checked" : ""))) + "> Wireframe</label><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"m.flatShading\"") + ((m.flatShading ? " checked" : ""))) + "> Flat shading</label><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"m.doubleSide\"") + (((m.side === THREE.DoubleSide) ? " checked" : ""))) + "> Both sides</label>") + "<p class=\"zr-note\">Materials show in Material Preview and Rendered (Z)!</p>") + "<h3>Godot shader (.gdshader)</h3>") + ((m.userData.gdshader ? (((("<p class=\"zr-note\">" + esc(((/shader_type\s+\w+;[\s\S]*?(?:render_mode[^;]*;)?/.exec(m.userData.gdshader) || [""]))[0].replace(/\s+/g, " ").slice(0, 90))) + "</p>") + gdControls(m.userData.gdshader, m.userData.gdu, "obj")) + "<div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"gdedit\">Edit code…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdsave\">Download .gdshader</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdremove\">Remove shader</button></div>") : ((("<p class=\"zr-note\">Give it special effects with a Godot spatial shader: write one, open a .gdshader file, or start from an example!</p><div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn primary\" data-act=\"gdnew\">Write a shader…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdopen\">Open .gdshader…</button></div>" + "<div class=\"zr-btnrow\">") + EXAMPLES.spatial.map((e, i) => (((("<button type=\"button\" class=\"zr-btn\" data-gdquick=\"obj:" + i) + "\">") + esc(e[0])) + "</button>")).join("")) + "</div>")));
     }
   } else if (state.tab === "light") {
     l = (o && o.isLight) ? o : null;
@@ -2708,32 +2360,14 @@ function renderProps() {
   } else if (state.tab === "world") {
     W = state.worldSet;
     F = state.fxSet;
-    function map_e_2(e, i) {
-      return ((("<button type=\"button\" class=\"zr-btn\" data-gdquick=\"screen:" + i) + "\">") + esc(e[0])) + "</button>";
-    }
-    h = ((((((((((((((((((((((((((((("<h3>World</h3>" + colorRow("Sky (top)", "w.bg", W.bg)) + colorRow("Sky (bottom)", "w.bg2", (W.bg2 || W.bg))) + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"w.gradient\"") + ((W.bg2 ? " checked" : ""))) + "> Two-color sky</label>") + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"w.env\"") + ((W.env ? " checked" : ""))) + "> Studio reflections</label>") + rangeRow("Reflection strength", "w.envStrength", W.envStrength, 0, 3, 0.05)) + rangeRow("Ambient light", "w.ambient", W.ambient, 0, 3, 0.05)) + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"w.fog\"") + ((W.fog ? " checked" : ""))) + "> Mist (fog)</label>") + colorRow("Mist color", "w.fogColor", W.fogColor)) + rangeRow("Mist density", "w.fogDensity", W.fogDensity, 0, 0.2, 0.002)) + "<h3>Screen effects</h3><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"f.bloom\"") + ((F.bloom ? " checked" : ""))) + "> Glow (bloom)</label>") + rangeRow("Glow strength", "f.bloomStrength", F.bloomStrength, 0, 3, 0.05)) + rangeRow("Glow from brightness", "f.bloomThreshold", F.bloomThreshold, 0, 1, 0.01)) + rangeRow("Exposure", "f.exposure", F.exposure, 0.2, 3, 0.05)) + rangeRow("Saturation", "f.saturation", F.saturation, 0, 2, 0.01)) + rangeRow("Contrast", "f.contrast", F.contrast, 0.5, 1.6, 0.01)) + colorRow("Tint", "f.tint", F.tint)) + rangeRow("Tint amount", "f.tintAmount", F.tintAmount, 0, 1, 0.01)) + rangeRow("Dark corners", "f.vignette", F.vignette, 0, 1, 0.01)) + "<div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"fxreset\">Reset effects</button></div>") + "<h3>Screen shader (.gdshader)</h3>") + ((state.screenShader ? (gdControls(state.screenShader.src, state.screenShader.values, "screen") + "<div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"gdsedit\">Edit code…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdssave\">Download .gdshader</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdsremove\">Remove</button></div>") : ((("<p class=\"zr-note\">A Godot canvas_item shader that changes the whole picture: CRT, pixels, color shifts, water...</p><div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"gdsnew\">Write one…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdopen\">Open .gdshader…</button></div>" + "<div class=\"zr-btnrow\">") + EXAMPLES.canvas_item.map(map_e_2).join("")) + "</div>")))) + "<p class=\"zr-note\">The world and screen effects show in the Rendered view (Z) and in renders!</p>";
+    h = ((((((((((((((((((((((((((((("<h3>World</h3>" + colorRow("Sky (top)", "w.bg", W.bg)) + colorRow("Sky (bottom)", "w.bg2", (W.bg2 || W.bg))) + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"w.gradient\"") + ((W.bg2 ? " checked" : ""))) + "> Two-color sky</label>") + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"w.env\"") + ((W.env ? " checked" : ""))) + "> Studio reflections</label>") + rangeRow("Reflection strength", "w.envStrength", W.envStrength, 0, 3, 0.05)) + rangeRow("Ambient light", "w.ambient", W.ambient, 0, 3, 0.05)) + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"w.fog\"") + ((W.fog ? " checked" : ""))) + "> Mist (fog)</label>") + colorRow("Mist color", "w.fogColor", W.fogColor)) + rangeRow("Mist density", "w.fogDensity", W.fogDensity, 0, 0.2, 0.002)) + "<h3>Screen effects</h3><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"f.bloom\"") + ((F.bloom ? " checked" : ""))) + "> Glow (bloom)</label>") + rangeRow("Glow strength", "f.bloomStrength", F.bloomStrength, 0, 3, 0.05)) + rangeRow("Glow from brightness", "f.bloomThreshold", F.bloomThreshold, 0, 1, 0.01)) + rangeRow("Exposure", "f.exposure", F.exposure, 0.2, 3, 0.05)) + rangeRow("Saturation", "f.saturation", F.saturation, 0, 2, 0.01)) + rangeRow("Contrast", "f.contrast", F.contrast, 0.5, 1.6, 0.01)) + colorRow("Tint", "f.tint", F.tint)) + rangeRow("Tint amount", "f.tintAmount", F.tintAmount, 0, 1, 0.01)) + rangeRow("Dark corners", "f.vignette", F.vignette, 0, 1, 0.01)) + "<div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"fxreset\">Reset effects</button></div>") + "<h3>Screen shader (.gdshader)</h3>") + ((state.screenShader ? (gdControls(state.screenShader.src, state.screenShader.values, "screen") + "<div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"gdsedit\">Edit code…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdssave\">Download .gdshader</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdsremove\">Remove</button></div>") : ((("<p class=\"zr-note\">A Godot canvas_item shader that changes the whole picture: CRT, pixels, color shifts, water...</p><div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn\" data-act=\"gdsnew\">Write one…</button><button type=\"button\" class=\"zr-btn\" data-act=\"gdopen\">Open .gdshader…</button></div>" + "<div class=\"zr-btnrow\">") + EXAMPLES.canvas_item.map((e, i) => (((("<button type=\"button\" class=\"zr-btn\" data-gdquick=\"screen:" + i) + "\">") + esc(e[0])) + "</button>")).join("")) + "</div>")))) + "<p class=\"zr-note\">The world and screen effects show in the Rendered view (Z) and in renders!</p>";
   } else if (state.tab === "effects") {
-    function find_c_3(c) {
-      return c.id === state.fxCollection;
-    }
-    col = COLLECTIONS.find(find_c_3) || COLLECTIONS[0];
-    function map_c(c) {
-      return ((((("<button type=\"button\" class=\"zr-coll" + (((c === col) ? " on" : ""))) + "\" data-coll=\"") + c.id) + "\">") + esc(c.name)) + "</button>";
-    }
-    function map_p_3(p, i) {
-      return ((((((((("<button type=\"button\" class=\"zr-preset\" data-preset-fx=\"" + i) + "\" title=\"") + esc(p.name)) + "\"><img alt=\"\" src=\"") + presetThumb(col.id, i)) + "\"><span>") + esc(p.name)) + "</span>") + ((p.shader ? "<i class=\"zr-ptag\">shader</i>" : ""))) + "</button>";
-    }
-    function any_o(o) {
-      return o.isMesh || o.children.length;
-    }
-    h = ((((((((("<h3>" + ico("sparkle")) + " Effect presets</h3><div class=\"zr-colls\">") + COLLECTIONS.map(map_c).join("")) + "</div>") + "<div class=\"zr-presets\">") + col.presets.map(map_p_3).join("")) + "</div>") + "<p class=\"zr-note\">") + ((state.selected.some(any_o) ? "Click a look to give the selected objects its material!" : "Select an object, then click a look to give it that material!"))) + " Your sky, lights and screen effects stay as they are (the World tab has those). Ctrl+Z undoes it!</p>";
+    col = COLLECTIONS.find((c) => (c.id === state.fxCollection)) || COLLECTIONS[0];
+    h = ((((((((("<h3>" + ico("sparkle")) + " Effect presets</h3><div class=\"zr-colls\">") + COLLECTIONS.map((c) => (((((("<button type=\"button\" class=\"zr-coll" + (((c === col) ? " on" : ""))) + "\" data-coll=\"") + c.id) + "\">") + esc(c.name)) + "</button>")).join("")) + "</div>") + "<div class=\"zr-presets\">") + col.presets.map((p, i) => (((((((((("<button type=\"button\" class=\"zr-preset\" data-preset-fx=\"" + i) + "\" title=\"") + esc(p.name)) + "\"><img alt=\"\" src=\"") + presetThumb(col.id, i)) + "\"><span>") + esc(p.name)) + "</span>") + ((p.shader ? "<i class=\"zr-ptag\">shader</i>" : ""))) + "</button>")).join("")) + "</div>") + "<p class=\"zr-note\">") + ((state.selected.some((o) => (o.isMesh || o.children.length)) ? "Click a look to give the selected objects its material!" : "Select an object, then click a look to give it that material!"))) + " Your sky, lights and screen effects stay as they are (the World tab has those). Ctrl+Z undoes it!</p>";
   } else if (state.tab === "render") {
     R = state.renderSet;
     c = sceneCameraObj();
-    function map_p_4(p) {
-      return ((((("<button type=\"button\" class=\"zr-btn\" data-res=\"" + p[1]) + "x") + p[2]) + "\">") + p[0]) + "</button>";
-    }
-    h = (((((((((((((((("<h3>Output</h3>" + field("Width", (("<input type=\"number\" data-bind=\"r.w\" min=\"16\" max=\"8192\" value=\"" + R.w) + "\">"))) + field("Height", (("<input type=\"number\" data-bind=\"r.h\" min=\"16\" max=\"8192\" value=\"" + R.h) + "\">"))) + "<div class=\"zr-btnrow\">") + [["HD", 1280, 720], ["Full HD", 1920, 1080], ["4K", 3840, 2160], ["Square", 1080, 1080], ["Phone", 1080, 1920]].map(map_p_4).join("")) + "</div>") + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"r.shadows\"") + ((R.shadows ? " checked" : ""))) + "> Shadows</label><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"r.transparent\"") + ((R.transparent ? " checked" : ""))) + "> Transparent background (PNG)</label>") + "<p class=\"zr-note\">Camera: ") + ((c ? esc(c.name) : "none, so the viewport is used"))) + "!</p><div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn primary\" data-act=\"render\">") + ico("camera")) + " Render Image (F12)</button><button type=\"button\" class=\"zr-btn\" data-act=\"renderanim\">") + ico("film")) + " Render Animation</button></div>";
+    h = (((((((((((((((("<h3>Output</h3>" + field("Width", (("<input type=\"number\" data-bind=\"r.w\" min=\"16\" max=\"8192\" value=\"" + R.w) + "\">"))) + field("Height", (("<input type=\"number\" data-bind=\"r.h\" min=\"16\" max=\"8192\" value=\"" + R.h) + "\">"))) + "<div class=\"zr-btnrow\">") + [["HD", 1280, 720], ["Full HD", 1920, 1080], ["4K", 3840, 2160], ["Square", 1080, 1080], ["Phone", 1080, 1920]].map((p) => (((((("<button type=\"button\" class=\"zr-btn\" data-res=\"" + p[1]) + "x") + p[2]) + "\">") + p[0]) + "</button>")).join("")) + "</div>") + "<label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"r.shadows\"") + ((R.shadows ? " checked" : ""))) + "> Shadows</label><label class=\"zr-check\"><input type=\"checkbox\" data-bind=\"r.transparent\"") + ((R.transparent ? " checked" : ""))) + "> Transparent background (PNG)</label>") + "<p class=\"zr-note\">Camera: ") + ((c ? esc(c.name) : "none, so the viewport is used"))) + "!</p><div class=\"zr-btnrow\"><button type=\"button\" class=\"zr-btn primary\" data-act=\"render\">") + ico("camera")) + " Render Image (F12)</button><button type=\"button\" class=\"zr-btn\" data-act=\"renderanim\">") + ico("film")) + " Render Animation</button></div>";
   }
   el.innerHTML = h;
 }
@@ -2771,10 +2405,7 @@ function on_focusin() {
   propCommitted = false;
 }
 props.addEventListener("focusin", on_focusin);
-function on_input(e) {
-  return applyProp(e.target, false);
-}
-props.addEventListener("input", on_input);
+props.addEventListener("input", (e) => applyProp(e.target, false));
 function on_change_2(e) {
   applyProp(e.target, true);
   propCommitted = false;
@@ -2790,10 +2421,7 @@ function applyProp(t, final) {
     src = (where === "screen") ? (state.screenShader && state.screenShader.src) : ((selectedMeshes()[0] || {material: {userData: {}}})).material.userData.gdshader;
     u = null;
     try {
-      function find_x_2(x) {
-        return x.name === name;
-      }
-      u = parseGd(src).uniforms.find(find_x_2);
+      u = parseGd(src).uniforms.find((x) => (x.name === name));
     } catch (__e9) {
       {
         const e = __e9;
@@ -2852,19 +2480,13 @@ function applyProp(t, final) {
       commit();
       propCommitted = true;
     }
-    function map_i(i) {
-      return Number(i.value) || 0;
-    }
-    setGdValue(gv.dataset.gdw, gv.dataset.gdu, Array.from(gv.querySelectorAll("input")).map(map_i), final);
+    setGdValue(gv.dataset.gdw, gv.dataset.gdu, Array.from(gv.querySelectorAll("input")).map((i) => (Number(i.value) || 0)), final);
     return;
   }
   vec = t.closest("[data-vec]");
   if (vec && o) {
     beginPropEdit();
-    function map_i_2(i) {
-      return Number(i.value) || 0;
-    }
-    const v = Array.from(vec.querySelectorAll("input")).map(map_i_2);
+    const v = Array.from(vec.querySelectorAll("input")).map((i) => (Number(i.value) || 0));
     if (vec.dataset.vec === "rotation") {
       o.rotation.set((v[0] * DEG), (v[1] * DEG), (v[2] * DEG));
     } else {
@@ -2985,7 +2607,7 @@ function syncIcon(o) {
     tintIcons();
   }
 }
-function on_click_9(e) {
+function on_click_8(e) {
   let o, sw, pr, gq, ex, gimg, coll, pf, res, a;
   o = state.active;
   sw = e.target.closest("[data-swatch] [data-c]");
@@ -3108,14 +2730,14 @@ function on_click_9(e) {
         gdsremove: () => { commit(); state.screenShader = null; changed(); }
     })[a.dataset.act]();
 }
-props.addEventListener("click", on_click_9);
-function on_click_10(e) {
+props.addEventListener("click", on_click_8);
+function on_click_9(e) {
   const b = e.target.closest("[data-tab]");
   if (b) {
     setTab(b.dataset.tab);
   }
 }
-$("zr-tabs").addEventListener("click", on_click_10);
+$("zr-tabs").addEventListener("click", on_click_9);
 function hydrateGd(m) {
   if (((!m) || (!m.userData)) || (!m.userData.gdshader)) {
     return;
@@ -3133,12 +2755,12 @@ function hydrateGd(m) {
   }
 }
 function hydrateAll(root) {
-  function traverse_fn_o_20(o) {
+  function traverse_fn_o_16(o) {
     if (o.isMesh) {
       ((Array.isArray(o.material) ? o.material : [o.material])).forEach(hydrateGd);
     }
   }
-  ((root || world)).traverse(traverse_fn_o_20);
+  ((root || world)).traverse(traverse_fn_o_16);
 }
 gdProbe = {rt: new THREE.WebGLRenderTarget(4, 4), scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera()};
 gdProbe.scene.add(new THREE.DirectionalLight(0xffffff, 1));
@@ -3186,10 +2808,10 @@ function applyObjectShader(src, targets) {
     throw Error(err);
   }
   commit();
-  function each_o_12(o, i) {
+  function each_o_9(o, i) {
     o.material = (i === 0) ? test : make(o.material);
   }
-  targets.forEach(each_o_12);
+  targets.forEach(each_o_9);
   if ((state.shading === "solid") || (state.shading === "wire")) {
     setShading("material");
   }
@@ -3256,29 +2878,23 @@ function openGdText(text, name) {
 function selectedMeshes() {
   let out;
   out = [];
-  function each_o_13(o) {
-    function traverse_fn_x_3(x) {
+  function each_o_10(o) {
+    function traverse_fn_x_4(x) {
       if (x.isMesh && (!Array.isArray(x.material))) {
         out.push(x);
       }
     }
-    return o.traverse(traverse_fn_x_3);
+    return o.traverse(traverse_fn_x_4);
   }
-  state.selected.forEach(each_o_13);
+  state.selected.forEach(each_o_10);
   return out;
 }
 function shaderEditor(kind, src, error) {
   let isScreen, ex, html;
   isScreen = kind === "canvas_item";
   ex = EXAMPLES[(isScreen ? "canvas_item" : "spatial")];
-  function map_e_3(e, i) {
-    return ((("<button type=\"button\" class=\"zr-btn\" data-gdex=\"" + i) + "\">") + esc(e[0])) + "</button>";
-  }
-  html = (((((((((((("<p class=\"zr-note\">" + ((isScreen ? "A <b>canvas_item</b> shader changes the whole picture (it shows in the Rendered view and in renders)!" : "A <b>spatial</b> shader goes on the selected objects! Zonerider's lights still shine on it unless it says render_mode unshaded!"))) + " It is Godot 4's shading language, so the same file works in Godot!</p>") + "<div class=\"zr-btnrow\">") + ex.map(map_e_3).join("")) + "</div>") + "<textarea class=\"zr-code\" spellcheck=\"false\" aria-label=\"Shader code\">") + esc((src || ex[0][1]))) + "</textarea>") + "<pre class=\"zr-gderr\"") + ((error ? "" : " hidden"))) + ">") + esc((error || ""))) + "</pre>";
-  function run_3(b) {
-    return download((((isScreen ? "screen" : "material")) + ".gdshader"), b.querySelector(".zr-code").value, "text/plain");
-  }
-  function run_4(b) {
+  html = (((((((((((("<p class=\"zr-note\">" + ((isScreen ? "A <b>canvas_item</b> shader changes the whole picture (it shows in the Rendered view and in renders)!" : "A <b>spatial</b> shader goes on the selected objects! Zonerider's lights still shine on it unless it says render_mode unshaded!"))) + " It is Godot 4's shading language, so the same file works in Godot!</p>") + "<div class=\"zr-btnrow\">") + ex.map((e, i) => (((("<button type=\"button\" class=\"zr-btn\" data-gdex=\"" + i) + "\">") + esc(e[0])) + "</button>")).join("")) + "</div>") + "<textarea class=\"zr-code\" spellcheck=\"false\" aria-label=\"Shader code\">") + esc((src || ex[0][1]))) + "</textarea>") + "<pre class=\"zr-gderr\"") + ((error ? "" : " hidden"))) + ">") + esc((error || ""))) + "</pre>";
+  function run_2(b) {
     let code, err, m;
     code = b.querySelector(".zr-code").value;
     err = b.querySelector(".zr-gderr");
@@ -3303,21 +2919,21 @@ function shaderEditor(kind, src, error) {
       }
     }
   }
-  dialog((isScreen ? "Screen shader (.gdshader)" : "Object shader (.gdshader)"), html, [{label: "Cancel", value: null}, {label: "Download .gdshader", stay: true, run: run_3}, {label: "Apply", primary: true, stay: true, run: run_4}]);
-  function later_3() {
+  dialog((isScreen ? "Screen shader (.gdshader)" : "Object shader (.gdshader)"), html, [{label: "Cancel", value: null}, {label: "Download .gdshader", stay: true, run: (b) => download((((isScreen ? "screen" : "material")) + ".gdshader"), b.querySelector(".zr-code").value, "text/plain")}, {label: "Apply", primary: true, stay: true, run: run_2}]);
+  function later() {
     let back;
     back = document.querySelector(".zr-dlg-back:last-of-type");
     if (!back) {
       return;
     }
     back.querySelector(".zr-dlg").classList.add("zr-dlg-wide");
-    function on_click_11(e) {
+    function on_click_10(e) {
       const b = e.target.closest("[data-gdex]");
       if (b) {
         back.querySelector(".zr-code").value = ex[(+b.dataset.gdex)][1];
       }
     }
-    back.addEventListener("click", on_click_11);
+    back.addEventListener("click", on_click_10);
     function on_keydown_2(e) {
       let t, a;
       e.stopPropagation();
@@ -3330,7 +2946,7 @@ function shaderEditor(kind, src, error) {
     }
     back.querySelector(".zr-code").addEventListener("keydown", on_keydown_2);
   }
-  setTimeout(later_3, 0);
+  setTimeout(later, 0);
 }
 function gdControls(src, values, where) {
   let list, attr;
@@ -3343,10 +2959,7 @@ function gdControls(src, values, where) {
       return ("<p class=\"zr-note\">" + esc(e.message)) + "</p>";
     }
   }
-  function keep_u(u) {
-    return !u.screen;
-  }
-  list = p.uniforms.filter(keep_u);
+  list = p.uniforms.filter((u) => (!u.screen));
   if (!list.length) {
     return "<p class=\"zr-note\">This shader has no uniforms to adjust!</p>";
   }
@@ -3354,7 +2967,7 @@ function gdControls(src, values, where) {
     return (values && (u.name in values)) ? values[u.name] : u.def;
   }
   attr = ("data-gdw=\"" + where) + "\" data-gdu=\"";
-  function map_u_2(u) {
+  function map_u(u) {
     let v, label, hexv, isInt;
     v = val(u);
     label = u.name.replace(/_/g, " ");
@@ -3369,10 +2982,7 @@ function gdControls(src, values, where) {
       return colorRow(esc(label), ((("gd:" + where) + ":") + u.name), hexv) + (((v.length === 4) ? rangeRow((esc(label) + " alpha"), ((("gda:" + where) + ":") + u.name), v[3], 0, 1, 0.01) : ""));
     }
     if (Array.isArray(v)) {
-      function map_x_2(x) {
-        return ("<input type=\"number\" step=\"0.1\" value=\"" + round(x)) + "\">";
-      }
-      return field(esc(label), ((((((("<div class=\"zr-vec\" " + attr) + esc(u.name)) + "\" data-gdvec=\"1\" style=\"grid-template-columns:repeat(") + v.length) + ",minmax(0,1fr))\">") + v.map(map_x_2).join("")) + "</div>"));
+      return field(esc(label), ((((((("<div class=\"zr-vec\" " + attr) + esc(u.name)) + "\" data-gdvec=\"1\" style=\"grid-template-columns:repeat(") + v.length) + ",minmax(0,1fr))\">") + v.map((x) => (("<input type=\"number\" step=\"0.1\" value=\"" + round(x)) + "\">")).join("")) + "</div>"));
     }
     isInt = (u.type === "int") || (u.type === "uint");
     if ((u.min != null) && (u.max != null)) {
@@ -3380,7 +2990,7 @@ function gdControls(src, values, where) {
     }
     return field(esc(label), ((((((("<input type=\"number\" " + attr) + esc(u.name)) + "\" step=\"") + ((isInt ? 1 : 0.1))) + "\" value=\"") + v) + "\">"));
   }
-  return list.map(map_u_2).join("");
+  return list.map(map_u).join("");
 }
 function setGdValue(where, name, value, final) {
   let p0;
@@ -3391,7 +3001,7 @@ function setGdValue(where, name, value, final) {
     state.screenShader.values = Object.assign({}, state.screenShader.values, {[name]: value});
   } else {
     p0 = selectedMeshes();
-    function each_o_14(o) {
+    function each_o_11(o) {
       let m, u, live;
       m = o.material;
       if (!m.userData.gdshader) {
@@ -3399,11 +3009,8 @@ function setGdValue(where, name, value, final) {
       }
       m.userData.gdu = Object.assign({}, m.userData.gdu, {[name]: value});
       try {
-        function find_x_3(x) {
-          return x.name === name;
-        }
         const p = parseGd(m.userData.gdshader);
-        u = p.uniforms.find(find_x_3);
+        u = p.uniforms.find((x) => (x.name === name));
         live = LIVE.get(m);
         if ((u && live) && live[gpuName(u)]) {
           live[gpuName(u)].value = uniformValue(u, value);
@@ -3414,7 +3021,7 @@ function setGdValue(where, name, value, final) {
         }
       }
     }
-    p0.forEach(each_o_14);
+    p0.forEach(each_o_11);
   }
   if (final) {
     changed();
@@ -3441,36 +3048,33 @@ function setMaterial(m, P) {
 }
 function applyPreset(colId, i) {
   let col, meshes;
-  function find_c_4(c) {
-    return c.id === colId;
-  }
-  col = COLLECTIONS.find(find_c_4);
+  col = COLLECTIONS.find((c) => (c.id === colId));
   const p = col && col.presets[i];
   if (!p) {
     return;
   }
   meshes = [];
-  function each_o_15(o) {
-    function traverse_fn_x_4(x) {
+  function each_o_12(o) {
+    function traverse_fn_x_6(x) {
       if (x.isMesh && (!Array.isArray(x.material))) {
         meshes.push(x);
       }
     }
-    return o.traverse(traverse_fn_x_4);
+    return o.traverse(traverse_fn_x_6);
   }
-  state.selected.forEach(each_o_15);
+  state.selected.forEach(each_o_12);
   if (!meshes.length) {
     toast("Select an object first, then pick a look for it!");
     return;
   }
   commit();
-  function each_x_3(x) {
+  function each_x_2(x) {
     if ((!x.material.isMeshPhysicalMaterial) || ((!p.shader) && x.material.userData.gdshader)) {
       x.material = newMaterial();
     }
     setMaterial(x.material, p.mat);
   }
-  meshes.forEach(each_x_3);
+  meshes.forEach(each_x_2);
   if (p.shader) {
     try {
       applyObjectShader(p.shader, meshes);
@@ -3495,10 +3099,7 @@ function presetThumb(colId, i) {
   if (thumbCache.has(key)) {
     return thumbCache.get(key);
   }
-  function find_c_5(c) {
-    return c.id === colId;
-  }
-  const p = COLLECTIONS.find(find_c_5).presets[i];
+  const p = COLLECTIONS.find((c) => (c.id === colId)).presets[i];
   try {
     if (!thumbKit) {
       r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
@@ -3540,7 +3141,7 @@ function presetThumb(colId, i) {
     k.ball.material = mat;
     k.sc.environment = Wd.env ? k.env : null;
     k.sc.environmentIntensity = Wd.envStrength;
-    function fn_50() {
+    function fn_11() {
       let cv, g, gr, t;
       cv = document.createElement("canvas");
       cv.width = 4;
@@ -3555,7 +3156,7 @@ function presetThumb(colId, i) {
       t.colorSpace = THREE.SRGBColorSpace;
       return t;
     }
-    k.sc.background = Wd.bg2 ? fn_50() : new THREE.Color(Wd.bg);
+    k.sc.background = Wd.bg2 ? fn_11() : new THREE.Color(Wd.bg);
     k.sun.color.set((p.light || "#ffffff"));
     k.amb.intensity = Wd.ambient + 0.15;
     k.r.toneMappingExposure = p.fx.exposure || 1;
@@ -3575,7 +3176,7 @@ function status() {
   objs = 0;
   verts = 0;
   tris = 0;
-  function traverse_fn_o_21(o) {
+  function traverse_fn_o_17(o) {
     if ((o === world) || (o.name === "__target")) {
       return;
     }
@@ -3585,7 +3186,7 @@ function status() {
       tris += ((o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count)) / 3;
     }
   }
-  world.traverse(traverse_fn_o_21);
+  world.traverse(traverse_fn_o_17);
   a = state.active;
   $("zr-status").innerHTML = (((((((((((((((("<span><b>" + (((state.mode === "edit") ? "Edit Mode" : "Object Mode"))) + "</b></span><span>Objects <b>") + objs) + "</b></span><span>Vertices <b>") + verts.toLocaleString()) + "</b></span><span>Triangles <b>") + Math.round(tris).toLocaleString()) + "</b></span>") + ((state.edit ? (("<span>Picked vertices <b>" + state.edit.picked.size) + "</b></span>") : ""))) + "<span>Selected <b>") + ((a ? esc(a.name) : "nothing"))) + (((state.selected.length > 1) ? (" +" + ((state.selected.length - 1))) : ""))) + "</b></span><span>Frame <b>") + state.frame) + "</b> / ") + state.end) + "</span>";
 }
@@ -3615,10 +3216,7 @@ function on_keyup(e) {
   flying.delete(e.code);
 }
 document.addEventListener("keyup", on_keyup);
-function on_blur_2() {
-  return flying.clear();
-}
-window.addEventListener("blur", on_blur_2);
+window.addEventListener("blur", () => flying.clear());
 flyV = new THREE.Vector3();
 flyF = new THREE.Vector3();
 flyR = new THREE.Vector3();
@@ -3684,25 +3282,16 @@ function on_keydown_4(e) {
     return go(saveFile);
   }
   if (mod && (k.toLowerCase() === "o")) {
-    function go_fn() {
-      return pickFile(".zr,.json");
-    }
-    return go(go_fn);
+    return go(() => pickFile(".zr,.json"));
   }
   if (mod && (k.toLowerCase() === "n")) {
-    function go_fn_2() {
-      return newScene();
-    }
-    return go(go_fn_2);
+    return go(() => newScene());
   }
   if ((mod && e.shiftKey) && (k.toLowerCase() === "a")) {
     return go(applyTransform);
   }
   if (mod && (k.toLowerCase() === "a")) {
-    function go_fn_3() {
-      return selectAll(true);
-    }
-    return go(go_fn_3);
+    return go(() => selectAll(true));
   }
   if (mod && (k.toLowerCase() === "p")) {
     return go(parentSel);
@@ -3711,38 +3300,23 @@ function on_keydown_4(e) {
     return go((mod ? renderAnimation : renderImage));
   }
   if (mod && (k === "1")) {
-    function go_fn_4() {
-      return view("back");
-    }
-    return go(go_fn_4);
+    return go(() => view("back"));
   }
   if (mod && (k === "3")) {
-    function go_fn_5() {
-      return view("left");
-    }
-    return go(go_fn_5);
+    return go(() => view("left"));
   }
   if (mod && (k === "7")) {
-    function go_fn_6() {
-      return view("bottom");
-    }
-    return go(go_fn_6);
+    return go(() => view("bottom"));
   }
   if (mod) {
     return;
   }
   if (e.altKey) {
     if (e.code === "KeyA") {
-      function go_fn_7() {
-        return selectAll(false);
-      }
-      return go(go_fn_7);
+      return go(() => selectAll(false));
     }
     if (e.code === "KeyH") {
-      function go_fn_8() {
-        return hideSel(false);
-      }
-      return go(go_fn_8);
+      return go(() => hideSel(false));
     }
     if (e.code === "KeyP") {
       return go(clearParent);
@@ -3754,47 +3328,29 @@ function on_keydown_4(e) {
   }
   if (e.shiftKey) {
     if ((k === "A") || (k === "a")) {
-      function go_fn_9() {
-        return openMenu("add", lastMouse);
-      }
-      return go(go_fn_9);
+      return go(() => openMenu("add", lastMouse));
     }
     if ((k === "D") || (k === "d")) {
       return go(duplicate);
     }
     if ((k === "S") || (k === "s")) {
-      function go_fn_10() {
-        return setTool("scale");
-      }
-      return go(go_fn_10);
+      return go(() => setTool("scale"));
     }
     if (k === "ArrowLeft") {
-      function go_fn_11() {
-        return goFrame(1);
-      }
-      return go(go_fn_11);
+      return go(() => goFrame(1));
     }
     if (k === "ArrowRight") {
-      function go_fn_12() {
-        return goFrame(state.end);
-      }
-      return go(go_fn_12);
+      return go(() => goFrame(state.end));
     }
     return;
   }
   switch (k) {
     case "g":
     case "G":
-      function go_fn_13() {
-        return setTool("translate");
-      }
-      return go(go_fn_13);
+      return go(() => setTool("translate"));
     case "r":
     case "R":
-      function go_fn_14() {
-        return setTool("rotate");
-      }
-      return go(go_fn_14);
+      return go(() => setTool("rotate"));
     case "x":
     case "X":
     case "Delete":
@@ -3802,39 +3358,21 @@ function on_keydown_4(e) {
       return go(del_);
     case "h":
     case "H":
-      function go_fn_15() {
-        return hideSel(true);
-      }
-      return go(go_fn_15);
+      return go(() => hideSel(true));
     case "Tab":
-      function go_fn_16() {
-        return setMode(((state.mode === "edit") ? "object" : "edit"));
-      }
-      return go(go_fn_16);
+      return go(() => setMode(((state.mode === "edit") ? "object" : "edit")));
     case "m":
     case "M":
       return go(editMerge);
     case "z":
     case "Z":
-      function go_fn_17() {
-        return setShading({wire: "solid", solid: "material", material: "rendered", rendered: "wire"}[state.shading]);
-      }
-      return go(go_fn_17);
+      return go(() => setShading({wire: "solid", solid: "material", material: "rendered", rendered: "wire"}[state.shading]));
     case "1":
-      function go_fn_18() {
-        return view("front");
-      }
-      return go(go_fn_18);
+      return go(() => view("front"));
     case "3":
-      function go_fn_19() {
-        return view("right");
-      }
-      return go(go_fn_19);
+      return go(() => view("right"));
     case "7":
-      function go_fn_20() {
-        return view("top");
-      }
-      return go(go_fn_20);
+      return go(() => view("top"));
     case "5":
       return go(toggleOrtho);
     case "0":
@@ -3842,45 +3380,24 @@ function on_keydown_4(e) {
     case "f":
     case "F":
     case ".":
-      function go_fn_21() {
-        return frameObjects(state.selected);
-      }
-      return go(go_fn_21);
+      return go(() => frameObjects(state.selected));
     case "Home":
-      function go_fn_22() {
-        return frameObjects([]);
-      }
-      return go(go_fn_22);
+      return go(() => frameObjects([]));
     case "i":
     case "I":
       return go(insertKey);
     case " ":
-      function go_fn_23() {
-        return play();
-      }
-      return go(go_fn_23);
+      return go(() => play());
     case "ArrowLeft":
-      function go_fn_24() {
-        return goFrame((state.frame - 1));
-      }
-      return go(go_fn_24);
+      return go(() => goFrame((state.frame - 1)));
     case "ArrowRight":
-      function go_fn_25() {
-        return goFrame((state.frame + 1));
-      }
-      return go(go_fn_25);
+      return go(() => goFrame((state.frame + 1)));
     case "t":
     case "T":
-      function go_fn_26() {
-        return togglePanel("left");
-      }
-      return go(go_fn_26);
+      return go(() => togglePanel("left"));
     case "n":
     case "N":
-      function go_fn_27() {
-        return togglePanel("right");
-      }
-      return go(go_fn_27);
+      return go(() => togglePanel("right"));
     case "?":
       return go(shortcuts);
     case "Escape":
@@ -3888,10 +3405,7 @@ function on_keydown_4(e) {
         return go(closeMenu);
       }
       if (state.mode === "edit") {
-        function go_fn_28() {
-          return setMode("object");
-        }
-        return go(go_fn_28);
+        return go(() => setMode("object"));
       }
       return;
   }
@@ -3913,15 +3427,15 @@ function on_keyup_2(e) {
   }
 }
 document.addEventListener("keyup", on_keyup_2);
-function on_click_12(e) {
+function on_click_11(e) {
   const b = e.target.closest("[data-tool]");
   if (b) {
     setTool(b.dataset.tool);
     savePrefs();
   }
 }
-$("zr-tools").addEventListener("click", on_click_12);
-function on_click_13(e) {
+$("zr-tools").addEventListener("click", on_click_11);
+function on_click_12(e) {
   const b = e.target.closest("[data-space]");
   if (b) {
     setSpace(b.dataset.space);
@@ -3931,61 +3445,46 @@ function on_click_13(e) {
     }
   }
 }
-$("zr-space").addEventListener("click", on_click_13);
-function on_click_14(e) {
+$("zr-space").addEventListener("click", on_click_12);
+function on_click_13(e) {
   const b = e.target.closest("[data-mode]");
   if (b) {
     setMode(b.dataset.mode);
   }
 }
-$("zr-mode").addEventListener("click", on_click_14);
-function on_click_15(e) {
+$("zr-mode").addEventListener("click", on_click_13);
+function on_click_14(e) {
   const b = e.target.closest("[data-shade]");
   if (b) {
     setShading(b.dataset.shade);
   }
 }
-$("zr-shading").addEventListener("click", on_click_15);
-function on_click_16() {
+$("zr-shading").addEventListener("click", on_click_14);
+function on_click_15() {
   state.snap = !state.snap;
   $("zr-snap").setAttribute("aria-pressed", String(state.snap));
   applySnap();
   savePrefs();
 }
-$("zr-snap").addEventListener("click", on_click_16);
-function on_input_2(e) {
-  return goFrame(Number(e.target.value));
-}
-$("zr-frame").addEventListener("input", on_input_2);
+$("zr-snap").addEventListener("click", on_click_15);
+$("zr-frame").addEventListener("input", (e) => goFrame(Number(e.target.value)));
+$("zr-frame-n").addEventListener("change", (e) => goFrame(Number(e.target.value)));
 function on_change_3(e) {
-  return goFrame(Number(e.target.value));
-}
-$("zr-frame-n").addEventListener("change", on_change_3);
-function on_change_4(e) {
   state.end = Math.max(2, Math.min(100000, (Number(e.target.value) || 120)));
   setFrameRange();
   goFrame(state.frame);
   drawKeys();
   changed();
 }
-$("zr-end").addEventListener("change", on_change_4);
-function on_change_5(e) {
+$("zr-end").addEventListener("change", on_change_3);
+function on_change_4(e) {
   state.fps = Math.max(1, Math.min(120, (Number(e.target.value) || 24)));
   changed();
 }
-$("zr-fps").addEventListener("change", on_change_5);
-function on_click_17() {
-  return play();
-}
-$("zr-play").addEventListener("click", on_click_17);
-function on_click_18() {
-  return goFrame(1);
-}
-$("zr-first").addEventListener("click", on_click_18);
-function on_click_19() {
-  return goFrame(state.end);
-}
-$("zr-last").addEventListener("click", on_click_19);
+$("zr-fps").addEventListener("change", on_change_4);
+$("zr-play").addEventListener("click", () => play());
+$("zr-first").addEventListener("click", () => goFrame(1));
+$("zr-last").addEventListener("click", () => goFrame(state.end));
 $("zr-key").addEventListener("click", insertKey);
 $("zr-unkey").addEventListener("click", removeKey);
 function resize() {
@@ -4040,17 +3539,14 @@ function frame(now) {
     h.group.visible = h.obj.visible && isShown(h.obj);
     h.group.matrixWorldNeedsUpdate = true;
   }
-  function each_b_8(b) {
-    return b.update();
-  }
-  boxes.forEach(each_b_8);
+  boxes.forEach((b) => b.update());
   if (state.edit) {
     m = state.edit.mesh.matrixWorld;
-    function each_x_4(x) {
+    function each_x_3(x) {
       x.matrix.copy(m);
       x.matrixWorldNeedsUpdate = true;
     }
-    [state.edit.points, state.edit.pickedPts, state.edit.wire].forEach(each_x_4);
+    [state.edit.points, state.edit.pickedPts, state.edit.wire].forEach(each_x_3);
   }
   if (dirty.outliner) {
     dirty.outliner = false;
@@ -4163,10 +3659,7 @@ function frame_t(t) {
   frame(t);
 }
 requestAnimationFrame(frame_t);
-function gizmo_dragging() {
-  return gizmo.dragging;
-}
-collab = EMBED ? null : installCollab({hydrateGd: hydrateGd, THREE: THREE, world: world, state: state, helpers: helpers, PRIMS: PRIMS, primGeometry: primGeometry, attachTarget: attachTarget, rememberLights: rememberLights, byUuid: byUuid, select: select, setMode: setMode, frameObjects: frameObjects, serialize: serialize, restore: restore, changed: changed, afterRemote: afterRemote, FX_DEFAULTS: FX_DEFAULTS, gizmoDragging: gizmo_dragging});
+collab = EMBED ? null : installCollab({hydrateGd: hydrateGd, THREE: THREE, world: world, state: state, helpers: helpers, PRIMS: PRIMS, primGeometry: primGeometry, attachTarget: attachTarget, rememberLights: rememberLights, byUuid: byUuid, select: select, setMode: setMode, frameObjects: frameObjects, serialize: serialize, restore: restore, changed: changed, afterRemote: afterRemote, FX_DEFAULTS: FX_DEFAULTS, gizmoDragging: () => gizmo.dragging});
 if (collab) {
   b = collab.button({cls: "zr-share"});
   shade = $("zr-shading");
@@ -4205,15 +3698,9 @@ if (EMBED) {
   box.innerHTML = "<button type=\"button\" class=\"zr-btn\" id=\"zr-embed-cancel\">Cancel</button><button type=\"button\" class=\"zr-btn primary\" id=\"zr-embed-done\" title=\"Put this scene in your document!\">Done</button>";
   document.querySelector(".zr-top").appendChild(box);
   token = ((/[#&]t=([\w-]+)/.exec(location.hash) || []))[1] || "";
-  function fn_msg(msg) {
-    return window.parent.postMessage(Object.assign({t: token}, msg), location.origin);
-  }
-  tell = fn_msg;
+  tell = (msg) => window.parent.postMessage(Object.assign({t: token}, msg), location.origin);
+  $("zr-embed-cancel").onclick = () => tell({zr: "cancel"});
   function onclick_2() {
-    return tell({zr: "cancel"});
-  }
-  $("zr-embed-cancel").onclick = onclick_2;
-  function onclick_3() {
     let png;
     if (state.mode === "edit") {
       setMode("object");
@@ -4229,7 +3716,7 @@ if (EMBED) {
     }
     tell({zr: "done", scene: serialize(), png: png});
   }
-  $("zr-embed-done").onclick = onclick_3;
+  $("zr-embed-done").onclick = onclick_2;
   function on_message(ev) {
     if ((((ev.origin !== location.origin) || (!ev.data)) || (ev.data.zr !== "load")) || (ev.data.t !== token)) {
       return;
@@ -4253,23 +3740,8 @@ if (EMBED) {
   window.addEventListener("message", on_message);
   tell({zr: "ready"});
 }
-function make_11() {
-  return JSON.stringify(serialize());
-}
 function load_2(text) {
   restore(JSON.parse(text), true);
 }
-window.radiiFileFormat = {ext: ".zr", mime: "application/json", make: make_11, load: load_2};
-function error_2() {
-  return gdError;
-}
-function collab_2() {
-  return collab;
-}
-function view_cam() {
-  return cam;
-}
-function view_target() {
-  return orbit.target;
-}
-window.Zonerider = {gd: {parseGd: parseGd, openGdText: openGdText, applyObjectShader: applyObjectShader, applyScreenShader: applyScreenShader, gdCheck: gdCheck, EXAMPLES: EXAMPLES, error: error_2}, collab: collab_2, viewCam: view_cam, viewTarget: view_target, THREE: THREE, scene: scene, world: world, state: state, addPrim: addPrim, addLight: addLight, addCamera: addCamera, addEmpty: addEmpty, select: select, setMode: setMode, setShading: setShading, setTool: setTool, view: view, insertKey: insertKey, goFrame: goFrame, serialize: serialize, restore: restore, exportAs: exportAs, renderImage: renderImage, undo: undo, redo: redo, editSelectAll: editSelectAll, editMerge: editMerge, del: del_, duplicate: duplicate, frameObjects: frameObjects, menus: MENUS, ico: ico, toast: toast, togglePanel: togglePanel, setTab: setTab, PRIMS: PRIMS};
+window.radiiFileFormat = {ext: ".zr", mime: "application/json", make: () => JSON.stringify(serialize()), load: load_2};
+window.Zonerider = {gd: {parseGd: parseGd, openGdText: openGdText, applyObjectShader: applyObjectShader, applyScreenShader: applyScreenShader, gdCheck: gdCheck, EXAMPLES: EXAMPLES, error: () => gdError}, collab: () => collab, viewCam: () => cam, viewTarget: () => orbit.target, THREE: THREE, scene: scene, world: world, state: state, addPrim: addPrim, addLight: addLight, addCamera: addCamera, addEmpty: addEmpty, select: select, setMode: setMode, setShading: setShading, setTool: setTool, view: view, insertKey: insertKey, goFrame: goFrame, serialize: serialize, restore: restore, exportAs: exportAs, renderImage: renderImage, undo: undo, redo: redo, editSelectAll: editSelectAll, editMerge: editMerge, del: del_, duplicate: duplicate, frameObjects: frameObjects, menus: MENUS, ico: ico, toast: toast, togglePanel: togglePanel, setTab: setTab, PRIMS: PRIMS};

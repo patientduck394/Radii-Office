@@ -1,4 +1,3 @@
-# radix: js
 def OmiRipple():
     use strict
     # ---- ripple 1-parse.js ----
@@ -516,20 +515,10 @@ def OmiRipple():
                     if x.t == "str":
                         parts.push({"s": x.v})
                     else:
-                        def each_q(q):
-                            return parts.push(q)
-                        x.parts.forEach(each_q)
-                def fn_ps(ps):
-                    def map_q(q):
-                        return q if q.s != None else {"e": sub(q.src, q.line or t.line), "conv": q.conv, "spec": conv(q.spec) if q.spec else None}
-                    return ps.map(map_q)
-                conv = fn_ps
-                def all_q(q):
-                    return q.s != None
-                if parts.every(all_q):
-                    def map_q_2(q):
-                        return q.s
-                    return {"k": "str", "v": parts.map(map_q_2).join(""), "line": t.line}
+                        x.parts.forEach(lambda q: parts.push(q))
+                conv = lambda ps: ps.map(lambda q: q if q.s != None else {"e": sub(q.src, q.line or t.line), "conv": q.conv, "spec": conv(q.spec) if q.spec else None})
+                if parts.every(lambda q: q.s != None):
+                    return {"k": "str", "v": parts.map(lambda q: q.s).join(""), "line": t.line}
                 return {"k": "fstr", "parts": conv(parts), "line": t.line}
             if t.t == "name":
                 p += 1
@@ -1115,9 +1104,7 @@ def OmiRipple():
     declare PySet
     def mkDict(pairs):
         d = new Dict()
-        def each_2([k, v]):
-            return d.set(k, v)
-        (pairs or []).forEach(each_2)
+        (pairs or []).forEach(lambda [k, v]: d.set(k, v))
         return d
     # ---------- classes and errors ----------
     def mroOf(c):
@@ -1153,9 +1140,7 @@ def OmiRipple():
         return None
     BASEEXC.attrs.__init__ = BFn("__init__", fn_a)
     EXCEPTION = mkExc("Exception", BASEEXC)
-    def each_3([n, b]):
-        return mkExc(n, EXC[b] if b else EXCEPTION)
-    [["ArithmeticError"], ["ZeroDivisionError", "ArithmeticError"], ["OverflowError", "ArithmeticError"], ["AssertionError"], ["AttributeError"], ["ImportError"], ["ModuleNotFoundError", "ImportError"], ["LookupError"], ["IndexError", "LookupError"], ["KeyError", "LookupError"], ["NameError"], ["UnboundLocalError", "NameError"], ["OSError"], ["RuntimeError"], ["RecursionError", "RuntimeError"], ["NotImplementedError", "RuntimeError"], ["StopIteration"], ["SyntaxError"], ["TypeError"], ["ValueError"], ["UnicodeError", "ValueError"], ["TimeoutError", "OSError"]].forEach(each_3)
+    [["ArithmeticError"], ["ZeroDivisionError", "ArithmeticError"], ["OverflowError", "ArithmeticError"], ["AssertionError"], ["AttributeError"], ["ImportError"], ["ModuleNotFoundError", "ImportError"], ["LookupError"], ["IndexError", "LookupError"], ["KeyError", "LookupError"], ["NameError"], ["UnboundLocalError", "NameError"], ["OSError"], ["RuntimeError"], ["RecursionError", "RuntimeError"], ["NotImplementedError", "RuntimeError"], ["StopIteration"], ["SyntaxError"], ["TypeError"], ["ValueError"], ["UnicodeError", "ValueError"], ["TimeoutError", "OSError"]].forEach(lambda [n, b]: mkExc(n, EXC[b] if b else EXCEPTION))
     EXC.KeyboardInterrupt = mkExc("KeyboardInterrupt", BASEEXC)
     def makeExc(name, msg):
         i = PyInst(EXC[name] or EXC.RuntimeError)
@@ -1545,9 +1530,7 @@ def OmiRipple():
                     conv = field.slice(bi + 1)
                     field = field.slice(0, bi)
                 if spec.includes("{"):
-                    def replace_2(_, nm):
-                        return strSync(a[(auto++)] if nm == "" else (a[+nm] if regex(r"^\d+$", "").test(nm) else k[nm]))
-                    spec = spec.replace(regex(r"\{(\w*)\}", "g"), replace_2)
+                    spec = spec.replace(regex(r"\{(\w*)\}", "g"), lambda _, nm: strSync(a[(auto++)] if nm == "" else (a[+nm] if regex(r"^\d+$", "").test(nm) else k[nm])))
                 base = field.split(regex(r"[.\[]", ""))[0]
                 v = a[(auto++)] if base == "" else (a[+base] if regex(r"^\d+$", "").test(base) else k and k[base])
                 if v == undefined:
@@ -1649,9 +1632,7 @@ def OmiRipple():
         keys = []
         for x in items:
             keys.push((yield from callv(key, [x])) if key else x)
-        def map_2(_, i):
-            return i
-        const idx = items.map(map_2)
+        const idx = items.map(lambda _, i: i)
         def msort_fn_a(a, b):
             return yield from order("<", keys[a], keys[b])
         sorted = yield from msort(idx, msort_fn_a)
@@ -1667,15 +1648,9 @@ def OmiRipple():
                     j += 1
                 groups.push(sorted.slice(i, j))
                 i = j
-            def each_g(g):
-                def each_x_2(x):
-                    return out.push(items[x])
-                return g.forEach(each_x_2)
-            groups.reverse().forEach(each_g)
+            groups.reverse().forEach(lambda g: g.forEach(lambda x: out.push(items[x])))
             return out
-        def map_i(i):
-            return items[i]
-        return sorted.map(map_i)
+        return sorted.map(lambda i: items[i])
     # ---------- the methods of str, list, dict, set, tuple ----------
     def pyStrip(s, chars, l, r):
         if chars == None:
@@ -1693,28 +1668,6 @@ def OmiRipple():
         if typeof(v) != "string":
             raise err("TypeError", nm + " must be str, not " + typeName(v))
         return v
-    def upper_2(s):
-        return s.toUpperCase()
-    def lower_2(s):
-        return s.toLowerCase()
-    def casefold_2(s):
-        return s.toLowerCase()
-    def swapcase_2(s):
-        def from_fn_c(c):
-            return c.toLowerCase() if c == c.toUpperCase() else c.toUpperCase()
-        return Array.from(s, from_fn_c).join("")
-    def title_2(s):
-        def replace_m_2(m, a, b):
-            return a + b.toUpperCase()
-        return s.toLowerCase().replace(regex(r"(^|[^A-Za-z'])([a-z])", "g"), replace_m_2)
-    def capitalize_2(s):
-        return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase()
-    def strip_2(s, a):
-        return pyStrip(s, a[0], True, True)
-    def lstrip_2(s, a):
-        return pyStrip(s, a[0], True, False)
-    def rstrip_2(s, a):
-        return pyStrip(s, a[0], False, True)
     def split_2(s, a, k):
         sep = a[0] if a[0] != undefined else kwGet(k, "sep", None)
         mx = a[1] if a[1] != undefined else kwGet(k, "maxsplit", -1)
@@ -1742,17 +1695,13 @@ def OmiRipple():
         if mx >= 0 and parts.length > mx + 1:
             return [parts.slice(0, parts.length - mx).join(sep)].concat(parts.slice(parts.length - mx))
         return parts
-    def splitlines_2(s):
-        def keep_x(x, i, arr):
-            return not (i == arr.length - 1 and x == "")
-        return s.split(regex(r"\r?\n", "")).filter(keep_x)
     def g_fn_s(s, a):
         items = yield from toList(a[0])
         for x in items:
             if typeof(x) != "string":
                 raise err("TypeError", "sequence item: expected str instance, " + typeName(x) + " found")
         return items.join(s)
-    def replace_3(s, a):
+    def replace_2(s, a):
         strArg(a[0], "replace() argument 1")
         n = -1 if a[2] == undefined else a[2]
         if n < 0:
@@ -1768,18 +1717,6 @@ def OmiRipple():
             i = j + a[0].length
             c += 1
         return out + s.slice(i)
-    def startswith_2(s, a):
-        def any_p(p):
-            return s.startsWith(p, a[1] or 0)
-        return a[0].some(any_p) if Array.isArray(a[0]) else s.startsWith(strArg(a[0], "startswith() argument"), a[1] or 0)
-    def endswith_2(s, a):
-        def any_p_2(p):
-            return s.endsWith(p)
-        return a[0].some(any_p_2) if Array.isArray(a[0]) else s.endsWith(strArg(a[0], "endswith() argument"))
-    def find_2(s, a):
-        return s.indexOf(a[0], a[1] or 0)
-    def rfind_2(s, a):
-        return s.lastIndexOf(a[0])
     def index_2(s, a):
         i = s.indexOf(a[0], a[1] or 0)
         if i < 0:
@@ -1790,28 +1727,6 @@ def OmiRipple():
         if i < 0:
             raise err("ValueError", "substring not found")
         return i
-    def count_2(s, a):
-        return s.length + 1 if a[0] == "" else s.split(a[0]).length - 1
-    def isdigit_2(s):
-        return regex(r"^[0-9]+$", "").test(s)
-    def isnumeric_2(s):
-        return regex(r"^[0-9]+$", "").test(s)
-    def isdecimal_2(s):
-        return regex(r"^[0-9]+$", "").test(s)
-    def isalpha_2(s):
-        return regex(r"^[A-Za-zÀ-￿]+$", "").test(s)
-    def isalnum_2(s):
-        return regex(r"^[A-Za-z0-9À-￿]+$", "").test(s)
-    def isspace_2(s):
-        return regex(r"^\s+$", "").test(s)
-    def isupper_2(s):
-        return s != s.toLowerCase() and s == s.toUpperCase()
-    def islower_2(s):
-        return s != s.toUpperCase() and s == s.toLowerCase()
-    def isidentifier_2(s):
-        return regex(r"^[A-Za-z_][A-Za-z0-9_]*$", "").test(s)
-    def istitle_2(s):
-        return s != "" and STR.title(s) == s
     def zfill_2(s, a):
         w = a[0]
         sg = s[0] if regex(r"^[+-]", "").test(s) else ""
@@ -1823,17 +1738,13 @@ def OmiRipple():
         pad = Math.max(0, w - s.length)
         l = pad >> 1
         return f.repeat(l) + s + f.repeat(pad - l)
-    def ljust_2(s, a):
-        return s.padEnd(a[0], a[1] or " ")
-    def rjust_2(s, a):
-        return s.padStart(a[0], a[1] or " ")
     def g_fn_s_2(s, a, k):
         return yield from strFormat(s, a, k or {})
     def g_fn_s_3(s, a):
         k = {}
-        def each_x_3(x):
+        def each_x(x):
             k[x] = a[0].get(x)
-        a[0].keys().forEach(each_x_3)
+        a[0].keys().forEach(each_x)
         return yield from strFormat(s, [], k)
     def partition_2(s, a):
         i = s.indexOf(a[0])
@@ -1841,15 +1752,7 @@ def OmiRipple():
     def rpartition_2(s, a):
         i = s.lastIndexOf(a[0])
         return mkT(["", "", s]) if i < 0 else mkT([s.slice(0, i), a[0], s.slice(i + a[0].length)])
-    def removeprefix_2(s, a):
-        return s.slice(a[0].length) if s.startsWith(a[0]) else s
-    def removesuffix_2(s, a):
-        return s.slice(0, -a[0].length) if a[0] and s.endsWith(a[0]) else s
-    def expandtabs_2(s, a):
-        return s.replace(regex(r"\t", "g"), " ".repeat(a[0] or 8))
-    def __len___2(s):
-        return s.length
-    STR = {"upper": upper_2, "lower": lower_2, "casefold": casefold_2, "swapcase": swapcase_2, "title": title_2, "capitalize": capitalize_2, "strip": strip_2, "lstrip": lstrip_2, "rstrip": rstrip_2, "split": split_2, "rsplit": rsplit_2, "splitlines": splitlines_2, "join": G(g_fn_s), "replace": replace_3, "startswith": startswith_2, "endswith": endswith_2, "find": find_2, "rfind": rfind_2, "index": index_2, "rindex": rindex_2, "count": count_2, "isdigit": isdigit_2, "isnumeric": isnumeric_2, "isdecimal": isdecimal_2, "isalpha": isalpha_2, "isalnum": isalnum_2, "isspace": isspace_2, "isupper": isupper_2, "islower": islower_2, "isidentifier": isidentifier_2, "istitle": istitle_2, "zfill": zfill_2, "center": center_2, "ljust": ljust_2, "rjust": rjust_2, "format": G(g_fn_s_2), "format_map": G(g_fn_s_3), "partition": partition_2, "rpartition": rpartition_2, "removeprefix": removeprefix_2, "removesuffix": removesuffix_2, "expandtabs": expandtabs_2, "__len__": __len___2}
+    STR = {"upper": lambda s: s.toUpperCase(), "lower": lambda s: s.toLowerCase(), "casefold": lambda s: s.toLowerCase(), "swapcase": lambda s: Array.from(s, lambda c: c.toLowerCase() if c == c.toUpperCase() else c.toUpperCase()).join(""), "title": lambda s: s.toLowerCase().replace(regex(r"(^|[^A-Za-z'])([a-z])", "g"), lambda m, a, b: a + b.toUpperCase()), "capitalize": lambda s: s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(), "strip": lambda s, a: pyStrip(s, a[0], True, True), "lstrip": lambda s, a: pyStrip(s, a[0], True, False), "rstrip": lambda s, a: pyStrip(s, a[0], False, True), "split": split_2, "rsplit": rsplit_2, "splitlines": lambda s: s.split(regex(r"\r?\n", "")).filter(lambda x, i, arr: not (i == arr.length - 1 and x == "")), "join": G(g_fn_s), "replace": replace_2, "startswith": lambda s, a: a[0].some(lambda p: s.startsWith(p, a[1] or 0)) if Array.isArray(a[0]) else s.startsWith(strArg(a[0], "startswith() argument"), a[1] or 0), "endswith": lambda s, a: a[0].some(lambda p: s.endsWith(p)) if Array.isArray(a[0]) else s.endsWith(strArg(a[0], "endswith() argument")), "find": lambda s, a: s.indexOf(a[0], a[1] or 0), "rfind": lambda s, a: s.lastIndexOf(a[0]), "index": index_2, "rindex": rindex_2, "count": lambda s, a: s.length + 1 if a[0] == "" else s.split(a[0]).length - 1, "isdigit": lambda s: regex(r"^[0-9]+$", "").test(s), "isnumeric": lambda s: regex(r"^[0-9]+$", "").test(s), "isdecimal": lambda s: regex(r"^[0-9]+$", "").test(s), "isalpha": lambda s: regex(r"^[A-Za-zÀ-￿]+$", "").test(s), "isalnum": lambda s: regex(r"^[A-Za-z0-9À-￿]+$", "").test(s), "isspace": lambda s: regex(r"^\s+$", "").test(s), "isupper": lambda s: s != s.toLowerCase() and s == s.toUpperCase(), "islower": lambda s: s != s.toUpperCase() and s == s.toLowerCase(), "isidentifier": lambda s: regex(r"^[A-Za-z_][A-Za-z0-9_]*$", "").test(s), "istitle": lambda s: s != "" and STR.title(s) == s, "zfill": zfill_2, "center": center_2, "ljust": lambda s, a: s.padEnd(a[0], a[1] or " "), "rjust": lambda s, a: s.padStart(a[0], a[1] or " "), "format": G(g_fn_s_2), "format_map": G(g_fn_s_3), "partition": partition_2, "rpartition": rpartition_2, "removeprefix": lambda s, a: s.slice(a[0].length) if s.startsWith(a[0]) else s, "removesuffix": lambda s, a: s.slice(0, -a[0].length) if a[0] and s.endsWith(a[0]) else s, "expandtabs": lambda s, a: s.replace(regex(r"\t", "g"), " ".repeat(a[0] or 8)), "__len__": lambda s: s.length}
     def append_2(l, a):
         if l.__t:
             raise err("AttributeError", "'tuple' object has no attribute 'append'")
@@ -1892,29 +1795,21 @@ def OmiRipple():
         return n
     def g_fn_l_5(l, a, k):
         s = yield from sortBy(l, kwGet(k, "key", None), truthy(kwGet(k, "reverse", False)))
-        def each_x_4(x, i):
+        def each_x_2(x, i):
             l[i] = x
-        s.forEach(each_x_4)
+        s.forEach(each_x_2)
         return None
     def reverse_2(l):
         l.reverse()
         return None
-    def copy_2(l):
-        return l if l.__t else l.slice()
     def clear_2(l):
         l.length = 0
         return None
-    LIST = {"append": append_2, "extend": G(g_fn_l), "insert": insert_2, "pop": pop_2, "remove": G(g_fn_l_2), "index": G(g_fn_l_3), "count": G(g_fn_l_4), "sort": G(g_fn_l_5), "reverse": reverse_2, "copy": copy_2, "clear": clear_2}
+    LIST = {"append": append_2, "extend": G(g_fn_l), "insert": insert_2, "pop": pop_2, "remove": G(g_fn_l_2), "index": G(g_fn_l_3), "count": G(g_fn_l_4), "sort": G(g_fn_l_5), "reverse": reverse_2, "copy": lambda l: l if l.__t else l.slice(), "clear": clear_2}
     TUPLE = {"index": LIST.index, "count": LIST.count}
     def get_2(d, a):
         v = d.get(a[0])
         return (a[1] if a.length > 1 else None) if v == undefined else v
-    def keys_2(d):
-        return d.keys()
-    def values_2(d):
-        return d.vals()
-    def items_2(d):
-        return d.items()
     def pop_3(d, a):
         v = d.get(a[0])
         if v == undefined:
@@ -1939,27 +1834,21 @@ def OmiRipple():
         return x
     def g_fn_d(d, a, k):
         if isinstance(a[0], Dict):
-            def each_e(e):
-                return d.set(e[0], e[1])
-            a[0].items().forEach(each_e)
+            a[0].items().forEach(lambda e: d.set(e[0], e[1]))
         elif a[0] != None:
             for e in yield from toList(a[0]):
                 d.set(e[0], e[1])
         if k:
-            def each_x_5(x):
-                return d.set(x, k[x])
-            Object.keys(k).forEach(each_x_5)
+            Object.keys(k).forEach(lambda x: d.set(x, k[x]))
         return None
-    def copy_3(d):
+    def copy_2(d):
         n = new Dict()
-        def each_e_2(e):
-            return n.set(e[0], e[1])
-        d.items().forEach(each_e_2)
+        d.items().forEach(lambda e: n.set(e[0], e[1]))
         return n
     def clear_3(d):
         d.m.clear()
         return None
-    DICT = {"get": get_2, "keys": keys_2, "values": values_2, "items": items_2, "pop": pop_3, "popitem": popitem_2, "setdefault": setdefault_2, "update": G(g_fn_d), "copy": copy_3, "clear": clear_3}
+    DICT = {"get": get_2, "keys": lambda d: d.keys(), "values": lambda d: d.vals(), "items": lambda d: d.items(), "pop": pop_3, "popitem": popitem_2, "setdefault": setdefault_2, "update": G(g_fn_d), "copy": copy_2, "clear": clear_3}
     def add_2(s, a):
         s.add(a[0])
         return None
@@ -1979,8 +1868,6 @@ def OmiRipple():
     def clear_4(s):
         s.m.clear()
         return None
-    def copy_4(s):
-        return new PySet(s.vals())
     def g_fn_s_4(s, a):
         for o in a:
             for x in yield from toList(o):
@@ -1996,9 +1883,7 @@ def OmiRipple():
         r = new PySet(s.vals())
         for o in a:
             const t = new PySet(yield from toList(o))
-            def keep_x_2(x):
-                return t.has(x)
-            r = new PySet(r.vals().filter(keep_x_2))
+            r = new PySet(r.vals().filter(lambda x: t.has(x)))
         return r
     def g_fn_s_7(s, a):
         r = new PySet(s.vals())
@@ -2008,36 +1893,18 @@ def OmiRipple():
         return r
     def g_fn_s_8(s, a):
         t = new PySet(yield from toList(a[0]))
-        def keep_x_3(x):
-            return not t.has(x)
-        def keep_x_4(x):
-            return not s.has(x)
-        return new PySet(s.vals().filter(keep_x_3).concat(t.vals().filter(keep_x_4)))
+        return new PySet(s.vals().filter(lambda x: not t.has(x)).concat(t.vals().filter(lambda x: not s.has(x))))
     def g_fn_s_9(s, a):
         t = new PySet(yield from toList(a[0]))
-        def all_x(x):
-            return t.has(x)
-        return s.vals().every(all_x)
+        return s.vals().every(lambda x: t.has(x))
     def g_fn_s_10(s, a):
         t = yield from toList(a[0])
-        def all_x_2(x):
-            return s.has(x)
-        return t.every(all_x_2)
+        return t.every(lambda x: s.has(x))
     def g_fn_s_11(s, a):
         t = yield from toList(a[0])
-        def any_x(x):
-            return s.has(x)
-        return not t.some(any_x)
-    SETM = {"add": add_2, "remove": remove_2, "discard": discard_2, "pop": pop_4, "clear": clear_4, "copy": copy_4, "update": G(g_fn_s_4), "union": G(g_fn_s_5), "intersection": G(g_fn_s_6), "difference": G(g_fn_s_7), "symmetric_difference": G(g_fn_s_8), "issubset": G(g_fn_s_9), "issuperset": G(g_fn_s_10), "isdisjoint": G(g_fn_s_11)}
-    def is_integer_2(n):
-        return Number.isInteger(n)
-    def bit_length_2(n):
-        return 0 if n == 0 else Math.floor(Math.log2(Math.abs(n))) + 1
-    def conjugate_2(n):
-        return n
-    def __abs___2(n):
-        return Math.abs(n)
-    NUMM = {"is_integer": is_integer_2, "bit_length": bit_length_2, "conjugate": conjugate_2, "__abs__": __abs___2}
+        return not t.some(lambda x: s.has(x))
+    SETM = {"add": add_2, "remove": remove_2, "discard": discard_2, "pop": pop_4, "clear": clear_4, "copy": lambda s: new PySet(s.vals()), "update": G(g_fn_s_4), "union": G(g_fn_s_5), "intersection": G(g_fn_s_6), "difference": G(g_fn_s_7), "symmetric_difference": G(g_fn_s_8), "issubset": G(g_fn_s_9), "issuperset": G(g_fn_s_10), "isdisjoint": G(g_fn_s_11)}
+    NUMM = {"is_integer": lambda n: Number.isInteger(n), "bit_length": lambda n: 0 if n == 0 else Math.floor(Math.log2(Math.abs(n))) + 1, "conjugate": lambda n: n, "__abs__": lambda n: Math.abs(n)}
     # ---- ripple 3-interp.js ----
     # Ripple, part 3: the interpreter. Every piece that may have to wait (a call, sleep, input, fetch) is a generator, so a running program
     # is a task that gives the page back its turn often: loops never freeze the window, and Stop always works.
@@ -2111,38 +1978,22 @@ def OmiRipple():
             elif p.def != undefined:
                 v[p.name] = f.defs[i]
             else:
-                def keep_q(q, j):
-                    return not q.star and q.def == undefined and not (not q.kwonly and j < args.length) and not (kw and kw[q.name] != undefined)
-                def map_q_3(q):
-                    return "'" + q.name + "'"
-                const miss = ps.filter(keep_q).map(map_q_3)
-                def any_q(q):
-                    return q.kwonly and miss.includes("'" + q.name + "'")
-                raise err("TypeError", nm + " missing " + miss.length + " required " + ("keyword-only" if ps.some(any_q) else "positional") + " argument" + ("" if miss.length == 1 else "s") + ": " + (miss.join(" and ") if miss.length < 3 else miss.slice(0, -1).join(", ") + ", and " + miss[miss.length - 1]))
+                const miss = ps.filter(lambda q, j: not q.star and q.def == undefined and not (not q.kwonly and j < args.length) and not (kw and kw[q.name] != undefined)).map(lambda q: "'" + q.name + "'")
+                raise err("TypeError", nm + " missing " + miss.length + " required " + ("keyword-only" if ps.some(lambda q: q.kwonly and miss.includes("'" + q.name + "'")) else "positional") + " argument" + ("" if miss.length == 1 else "s") + ": " + (miss.join(" and ") if miss.length < 3 else miss.slice(0, -1).join(", ") + ", and " + miss[miss.length - 1]))
         if ai < args.length:
-            def keep_p(p):
-                return not p.star and not p.kwonly
-            max = ps.filter(keep_p).length
+            max = ps.filter(lambda p: not p.star and not p.kwonly).length
             raise err("TypeError", nm + " takes " + max + " positional argument" + ("" if max == 1 else "s") + " but " + args.length + " " + ("was" if args.length == 1 else "were") + " given")
         nkw = Object.keys(kw).length if kw else 0
         if nkw > used:
             if not kwargs:
-                def find_k(k):
-                    def any_p_3(p):
-                        return p.name == k and not p.star
-                    return not ps.some(any_p_3)
-                bad = Object.keys(kw).find(find_k)
+                bad = Object.keys(kw).find(lambda k: not ps.some(lambda p: p.name == k and not p.star))
                 raise err("TypeError", nm + " got an unexpected keyword argument '" + bad + "'")
             def each_k(k):
-                def any_p_4(p):
-                    return p.name == k and not p.star
-                if not ps.some(any_p_4):
+                if not ps.some(lambda p: p.name == k and not p.star):
                     kwargs.set(k, kw[k])
             Object.keys(kw).forEach(each_k)
         if kwargs:
-            def find_x(x):
-                return x.star == "**"
-            const p = ps.find(find_x)
+            const p = ps.find(lambda x: x.star == "**")
             v[p.name] = kwargs
     def callFunc(f, args, kw):
         sc = Scope(f.closure, "fn")
@@ -2209,9 +2060,7 @@ def OmiRipple():
         return c
     def wrapM(tbl, name, self):
         m = tbl[name]
-        def fn_a_2(a, k):
-            return m(self, a, k)
-        return BFn(name, fn_a_2, not not m.gen)
+        return BFn(name, lambda a, k: m(self, a, k), not not m.gen)
     def getAttr(o, name):
         if isinstance(o, PyInst):
             d = o.d[name]
@@ -2227,9 +2076,7 @@ def OmiRipple():
                 return o.cls
             if name == "__dict__":
                 d2 = new Dict()
-                def each_k_2(k):
-                    return d2.set(k, o.d[k])
-                Object.keys(o.d).forEach(each_k_2)
+                Object.keys(o.d).forEach(lambda k: d2.set(k, o.d[k]))
                 return d2
             raise err("AttributeError", "'" + o.cls.name + "' object has no attribute '" + name + "'")
         if typeof(o) == "string":
@@ -2269,9 +2116,7 @@ def OmiRipple():
                 return o.name
             if o.methods and o.methods[name]:
                 const m = o.methods[name]
-                def fn_a_3(a, k):
-                    return m(a[0], a.slice(1), k)
-                return BFn(name, fn_a_3, not not m.gen)
+                return BFn(name, lambda a, k: m(a[0], a.slice(1), k), not not m.gen)
             if o.statics and o.statics[name]:
                 return o.statics[name]
         elif isinstance(o, Module):
@@ -2306,13 +2151,9 @@ def OmiRipple():
                 return o.s
         elif isinstance(o, Prop):
             if name == "setter":
-                def fn_a_4(a):
-                    return Prop(o.fget, a[0])
-                return BFn("setter", fn_a_4)
+                return BFn("setter", lambda a: Prop(o.fget, a[0]))
             if name == "getter":
-                def fn_a_5(a):
-                    return Prop(a[0], o.fset)
-                return BFn("getter", fn_a_5)
+                return BFn("getter", lambda a: Prop(a[0], o.fset))
         elif isHost(o):
             const v = o.$get(name)
             if v != undefined:
@@ -2347,16 +2188,12 @@ def OmiRipple():
     def getItem(o, i):
         if Array.isArray(o):
             if isinstance(i, Slice):
-                def map_x_2(x):
-                    return o[x]
-                r = sliceIdx(o.length, i.lo, i.hi, i.st).map(map_x_2)
+                r = sliceIdx(o.length, i.lo, i.hi, i.st).map(lambda x: o[x])
                 return mkT(r) if o.__t else r
             return o[normIdx(i, o.length, "tuple" if o.__t else "list")]
         if typeof(o) == "string":
             if isinstance(i, Slice):
-                def map_x_3(x):
-                    return o[x]
-                return sliceIdx(o.length, i.lo, i.hi, i.st).map(map_x_3).join("")
+                return sliceIdx(o.length, i.lo, i.hi, i.st).map(lambda x: o[x]).join("")
             return o[normIdx(i, o.length, "string")]
         if isinstance(o, Dict):
             const v = o.get(i)
@@ -2370,9 +2207,7 @@ def OmiRipple():
         if isinstance(o, Range):
             if isinstance(i, Slice):
                 ix = sliceIdx(o.len, i.lo, i.hi, i.st)
-                def map_k(k):
-                    return o.a + k * o.s
-                return ix.map(map_k)
+                return ix.map(lambda k: o.a + k * o.s)
             return o.a + normIdx(i, o.len, "range") * o.s
         if isinstance(o, PyInst):
             f = findAttr(o.cls, "__getitem__")
@@ -2396,9 +2231,9 @@ def OmiRipple():
                 else:
                     if items.length != idx.length:
                         raise err("ValueError", "attempt to assign sequence of size " + items.length + " to extended slice of size " + idx.length)
-                    def each_x_6(x, k):
+                    def each_x_3(x, k):
                         o[x] = items[k]
-                    idx.forEach(each_x_6)
+                    idx.forEach(each_x_3)
                 return
             o[normIdx(i, o.length, "list assignment")] = v
             return
@@ -2419,11 +2254,7 @@ def OmiRipple():
     def delItem(o, i):
         if Array.isArray(o) and not o.__t:
             if isinstance(i, Slice):
-                def compare_a(a, b):
-                    return b - a
-                def each_x_7(x):
-                    return o.splice(x, 1)
-                sliceIdx(o.length, i.lo, i.hi, i.st).sort(compare_a).forEach(each_x_7)
+                sliceIdx(o.length, i.lo, i.hi, i.st).sort(lambda a, b: b - a).forEach(lambda x: o.splice(x, 1))
                 return
             o.splice(normIdx(i, o.length, "list assignment"), 1)
             return
@@ -2503,24 +2334,14 @@ def OmiRipple():
             if op == "|":
                 return new PySet(a.vals().concat(b.vals()))
             if op == "&":
-                def keep_x_5(x):
-                    return b.has(x)
-                return new PySet(a.vals().filter(keep_x_5))
+                return new PySet(a.vals().filter(lambda x: b.has(x)))
             if op == "-":
-                def keep_x_6(x):
-                    return not b.has(x)
-                return new PySet(a.vals().filter(keep_x_6))
+                return new PySet(a.vals().filter(lambda x: not b.has(x)))
             if op == "^":
-                def keep_x_7(x):
-                    return not b.has(x)
-                def keep_x_8(x):
-                    return not a.has(x)
-                return new PySet(a.vals().filter(keep_x_7).concat(b.vals().filter(keep_x_8)))
+                return new PySet(a.vals().filter(lambda x: not b.has(x)).concat(b.vals().filter(lambda x: not a.has(x))))
         if isinstance(a, Dict) and isinstance(b, Dict) and op == "|":
             const r = new Dict()
-            def each_e_3(e):
-                return r.set(e[0], e[1])
-            a.items().concat(b.items()).forEach(each_e_3)
+            a.items().concat(b.items()).forEach(lambda e: r.set(e[0], e[1]))
             return r
         d = DUN[op]
         if isinstance(a, PyInst):
@@ -2570,9 +2391,7 @@ def OmiRipple():
         elif isinstance(a, PySet):
             if not isinstance(b, PySet) or a.size != b.size:
                 return False
-            def all_x_3(x):
-                return b.has(x)
-            return a.vals().every(all_x_3)
+            return a.vals().every(lambda x: b.has(x))
         elif isinstance(a, Range):
             return isinstance(b, Range) and a.len == b.len and (a.len == 0 or a.a == b.a and a.s == b.s)
         if isinstance(a, PyInst):
@@ -2604,12 +2423,8 @@ def OmiRipple():
                     return yield from order(op, a[i], b[i])
             return a.length < b.length if op == "<" else (a.length > b.length if op == ">" else (a.length <= b.length if op == "<=" else a.length >= b.length))
         if isinstance(a, PySet) and isinstance(b, PySet):
-            def all_x_4(x):
-                return b.has(x)
-            def all_x_5(x):
-                return a.has(x)
-            sub = a.vals().every(all_x_4)
-            sup = b.vals().every(all_x_5)
+            sub = a.vals().every(lambda x: b.has(x))
+            sup = b.vals().every(lambda x: a.has(x))
             return sub if op == "<=" else (sup if op == ">=" else (sub and a.size < b.size if op == "<" else sup and a.size > b.size))
         d = ORD[op]
         if isinstance(a, PyInst):
@@ -2675,10 +2490,8 @@ def OmiRipple():
                     return
             case "tuple":
                 block:
-                    def find_index_e(e):
-                        return e.k == "star"
                     vals = yield from toList(v)
-                    si = t.els.findIndex(find_index_e)
+                    si = t.els.findIndex(lambda e: e.k == "star")
                     n = t.els.length
                     if si < 0:
                         if vals.length != n:
@@ -2699,9 +2512,7 @@ def OmiRipple():
     def idx(i, sc):
         if i.k == "slice":
             return Slice((yield from ev(i.lo, sc)) if i.lo else undefined, (yield from ev(i.hi, sc)) if i.hi else undefined, (yield from ev(i.st, sc)) if i.st else undefined)
-        def any_e(e):
-            return e.k == "slice"
-        if i.k == "tuple" and i.els.some(any_e):
+        if i.k == "tuple" and i.els.some(lambda e: e.k == "slice"):
             o = []
             for e in i.els:
                 o.push(yield from idx(e, sc))
@@ -2735,9 +2546,9 @@ def OmiRipple():
                     d = yield from ev(k.v, sc)
                     if not isinstance(d, Dict):
                         raise err("TypeError", "argument after ** must be a mapping")
-                    def each_e_4(e):
+                    def each_e(e):
                         kw[e[0]] = e[1]
-                    d.items().forEach(each_e_4)
+                    d.items().forEach(each_e)
                 else:
                     kw[k.name] = yield from ev(k.v, sc)
         return {"args": args, "kw": kw}
@@ -2887,9 +2698,7 @@ def OmiRipple():
                             const o = yield from ev(it.v, sc)
                             if not isinstance(o, Dict):
                                 raise err("TypeError", "'" + typeName(o) + "' object is not a mapping")
-                            def each_e_5(e):
-                                return d.set(e[0], e[1])
-                            o.items().forEach(each_e_5)
+                            o.items().forEach(lambda e: d.set(e[0], e[1]))
                         else:
                             k = yield from ev(it.k, sc)
                             d.set(k, yield from ev(it.v, sc))
@@ -2925,9 +2734,7 @@ def OmiRipple():
                 raise err("SyntaxError", "can't use a starred expression here")
         raise err("RuntimeError", "cannot run this kind of expression: " + n.k)
     # ---------- statements ----------
-    def fn_2():
-        return None
-    NONE_FN = BFn("__init__", fn_2)
+    NONE_FN = BFn("__init__", lambda: None)
     def execBlock(body, sc):
         cfor let i = 0; i < body.length; i += 1:
             r = yield from exec(body[i], sc)
@@ -2950,14 +2757,12 @@ def OmiRipple():
             return None
         dbg.mode = "run"
         def fn_res(res):
-            def map_f(f):
-                return {"fn": f.fn, "file": f.file, "line": f.line}
             def resume_2(mode):
                 dbg.paused = None
                 dbg.mode = mode or "run"
                 dbg.depth = depth
                 res()
-            dbg.paused = {"file": sc.file, "line": n.line, "scope": sc, "depth": depth, "stack": cur.stack.map(map_f) if cur else [], "resume": resume_2}
+            dbg.paused = {"file": sc.file, "line": n.line, "scope": sc, "depth": depth, "stack": cur.stack.map(lambda f: {"fn": f.fn, "file": f.file, "line": f.line}) if cur else [], "resume": resume_2}
             if IP and IP.opts.onPause:
                 IP.opts.onPause(dbg.paused)
         return Promise(fn_res)
@@ -3105,7 +2910,7 @@ def OmiRipple():
                     if r and r.c == 3:
                         return r
                     cls = PyClass(n.name, bases if bases.length else [OBJECT], cs.v)
-                    def each_k_3(k):
+                    def each_k_2(k):
                         a = cs.v[k]
                         if isinstance(a, SMethod) or isinstance(a, CMethod):
                             a = a.fn
@@ -3116,7 +2921,7 @@ def OmiRipple():
                                 a.fset.cls = cls
                         if isinstance(a, PyFunc):
                             a.cls = cls
-                    Object.keys(cs.v).forEach(each_k_3)
+                    Object.keys(cs.v).forEach(each_k_2)
                     let v = cls
                     if n.decos:
                         cfor let i = n.decos.length - 1; i >= 0; i -= 1:
@@ -3140,9 +2945,7 @@ def OmiRipple():
                                 if not ok:
                                     const t = yield from ev(h.type, sc)
                                     ts = t if Array.isArray(t) else [t]
-                                    def any_c(c):
-                                        return isinstance(c, PyClass) and isSub(ex.exc.cls, c)
-                                    ok = ts.some(any_c)
+                                    ok = ts.some(lambda c: isinstance(c, PyClass) and isSub(ex.exc.cls, c))
                                 if ok:
                                     if h.name:
                                         setName(sc, h.name, ex.exc)
@@ -3187,16 +2990,12 @@ def OmiRipple():
             case "global":
                 block:
                     sc.glob = sc.glob or Set()
-                    def each_x_8(x):
-                        return sc.glob.add(x)
-                    n.names.forEach(each_x_8)
+                    n.names.forEach(lambda x: sc.glob.add(x))
                     return undefined
             case "nonlocal":
                 block:
                     sc.nl = sc.nl or Set()
-                    def each_x_9(x):
-                        return sc.nl.add(x)
-                    n.names.forEach(each_x_9)
+                    n.names.forEach(lambda x: sc.nl.add(x))
                     return undefined
             case "del":
                 block:
@@ -3224,10 +3023,10 @@ def OmiRipple():
                     const m = yield from IP.importMod(n.mod)
                     for it in n.names:
                         if it.name == "*":
-                            def each_k_4(k):
+                            def each_k_3(k):
                                 if not k.startsWith("_"):
                                     setName(sc, k, m.attrs[k])
-                            Object.keys(m.attrs).forEach(each_k_4)
+                            Object.keys(m.attrs).forEach(each_k_3)
                             continue
                         const v = m.attrs[it.name]
                         if v == undefined:
@@ -3283,17 +3082,13 @@ def OmiRipple():
         BI[name] = t
         return t
     def host(spec):
-        def fn_3():
-            return undefined
         def fn_n(n):
             raise err("AttributeError", "can't set '" + n + "'")
-        def _type():
-            return spec.type or "object"
-        h = {"__host": True, "spec": spec, "$get": spec.get or (fn_3), "$set": spec.set or (fn_n), "$type": _type, "$repr": spec.repr or None}
-        def each_k_5(k):
+        h = {"__host": True, "spec": spec, "$get": spec.get or (lambda: undefined), "$set": spec.set or (fn_n), "$type": lambda: spec.type or "object", "$repr": spec.repr or None}
+        def each_k_4(k):
             if spec[k]:
                 h["$" + k] = spec[k]
-        ["item", "setItem", "call", "iter", "has", "len", "binop"].forEach(each_k_5)
+        ["item", "setItem", "call", "iter", "has", "len", "binop"].forEach(each_k_4)
         return h
     hashId = WeakMap()
     idN = 1000
@@ -3336,43 +3131,23 @@ def OmiRipple():
             if f:
                 return run0(callv(f, [v]))
         raise err("TypeError", "float() argument must be a string or a number, not '" + typeName(v) + "'")
-    def mk_type_fn_a(a, k):
-        return toInt(a[0], a[1] if a[1] != undefined else kwGet(k, "base")) if a.length else 0
-    def mk_type_fn_v(v):
-        return typeof(v) == "number" and Number.isInteger(v)
-    T_INT = mkType("int", mk_type_fn_a, mk_type_fn_v, NUMM)
-    def mk_type_fn_a_2(a):
-        return toFloat(a[0]) if a.length else 0
-    def mk_type_fn_v_2(v):
-        return typeof(v) == "number" and not Number.isInteger(v)
-    T_FLOAT = mkType("float", mk_type_fn_a_2, mk_type_fn_v_2, NUMM)
-    def mk_type_fn_a_3(a):
-        return truthy(a[0]) if a.length else False
-    def mk_type_fn_v_3(v):
-        return typeof(v) == "boolean"
-    T_BOOL = mkType("bool", mk_type_fn_a_3, mk_type_fn_v_3, None)
-    def mk_type_fn_a_4(a):
+    T_INT = mkType("int", lambda a, k: toInt(a[0], a[1] if a[1] != undefined else kwGet(k, "base")) if a.length else 0, lambda v: typeof(v) == "number" and Number.isInteger(v), NUMM)
+    T_FLOAT = mkType("float", lambda a: toFloat(a[0]) if a.length else 0, lambda v: typeof(v) == "number" and not Number.isInteger(v), NUMM)
+    T_BOOL = mkType("bool", lambda a: truthy(a[0]) if a.length else False, lambda v: typeof(v) == "boolean", None)
+    def mk_type_fn_a(a):
         return (yield from str(a[0])) if a.length else ""
-    def mk_type_fn_v_4(v):
-        return typeof(v) == "string"
-    T_STR = mkType("str", mk_type_fn_a_4, mk_type_fn_v_4, STR, True)
-    def mk_type_fn_a_5(a):
+    T_STR = mkType("str", mk_type_fn_a, lambda v: typeof(v) == "string", STR, True)
+    def mk_type_fn_a_2(a):
         return (yield from toList(a[0])).slice() if a.length else []
-    def mk_type_fn_v_5(v):
-        return Array.isArray(v) and not v.__t
-    T_LIST = mkType("list", mk_type_fn_a_5, mk_type_fn_v_5, LIST, True)
-    def mk_type_fn_a_6(a):
+    T_LIST = mkType("list", mk_type_fn_a_2, lambda v: Array.isArray(v) and not v.__t, LIST, True)
+    def mk_type_fn_a_3(a):
         return mkT((yield from toList(a[0])).slice() if a.length else [])
-    def mk_type_fn_v_6(v):
-        return isTuple(v)
-    T_TUPLE = mkType("tuple", mk_type_fn_a_6, mk_type_fn_v_6, TUPLE, True)
-    def mk_type_fn_a_7(a, k):
+    T_TUPLE = mkType("tuple", mk_type_fn_a_3, lambda v: isTuple(v), TUPLE, True)
+    def mk_type_fn_a_4(a, k):
         d = new Dict()
         if a.length:
             if isinstance(a[0], Dict):
-                def each_e_6(e):
-                    return d.set(e[0], e[1])
-                a[0].items().forEach(each_e_6)
+                a[0].items().forEach(lambda e: d.set(e[0], e[1]))
             else:
                 for e in yield from toList(a[0]):
                     p = yield from toList(e)
@@ -3380,61 +3155,37 @@ def OmiRipple():
                         raise err("ValueError", "dictionary update sequence element has the wrong length")
                     d.set(p[0], p[1])
         if k:
-            def each_x_10(x):
-                return d.set(x, k[x])
-            Object.keys(k).forEach(each_x_10)
+            Object.keys(k).forEach(lambda x: d.set(x, k[x]))
         return d
-    def mk_type_fn_v_7(v):
-        return isinstance(v, Dict)
     def fn_fn_a(a):
         d = new Dict()
-        def each_x_11(x):
-            return d.set(x, a[1] if a.length > 1 else None)
-        run0(toList(a[0])).forEach(each_x_11)
+        run0(toList(a[0])).forEach(lambda x: d.set(x, a[1] if a.length > 1 else None))
         return d
-    T_DICT = mkType("dict", mk_type_fn_a_7, mk_type_fn_v_7, DICT, True, {"fromkeys": fn("fromkeys", fn_fn_a)})
-    def mk_type_fn_a_8(a):
+    T_DICT = mkType("dict", mk_type_fn_a_4, lambda v: isinstance(v, Dict), DICT, True, {"fromkeys": fn("fromkeys", fn_fn_a)})
+    def mk_type_fn_a_5(a):
         return new PySet((yield from toList(a[0])) if a.length else [])
-    def mk_type_fn_v_8(v):
-        return isinstance(v, PySet)
-    T_SET = mkType("set", mk_type_fn_a_8, mk_type_fn_v_8, SETM, True)
-    def mk_type_fn_a_9(a):
+    T_SET = mkType("set", mk_type_fn_a_5, lambda v: isinstance(v, PySet), SETM, True)
+    def mk_type_fn_a_6(a):
         return new PySet((yield from toList(a[0])) if a.length else [])
-    def mk_type_fn_v_9(v):
-        return isinstance(v, PySet)
-    mkType("frozenset", mk_type_fn_a_9, mk_type_fn_v_9, SETM, True)
-    def mk_type_fn_a_10(a):
+    mkType("frozenset", mk_type_fn_a_6, lambda v: isinstance(v, PySet), SETM, True)
+    def mk_type_fn_a_7(a):
         need(a, 1, 3, "range")
-        def map_x_4(x):
-            return intArg(x, "range() argument")
-        n = a.map(map_x_4)
+        n = a.map(lambda x: intArg(x, "range() argument"))
         r = Range(0, n[0], 1) if n.length == 1 else Range(n[0], n[1], 1 if n[2] == undefined else n[2])
         if r.s == 0:
             raise err("ValueError", "range() arg 3 must not be zero")
         return r
-    def mk_type_fn_v_10(v):
-        return isinstance(v, Range)
-    mkType("range", mk_type_fn_a_10, mk_type_fn_v_10, {})
-    def mk_type_fn():
-        return PyInst(OBJECT)
-    def mk_type_fn_2():
-        return True
-    mkType("object", mk_type_fn, mk_type_fn_2, {})
+    mkType("range", mk_type_fn_a_7, lambda v: isinstance(v, Range), {})
+    mkType("object", lambda: PyInst(OBJECT), lambda: True, {})
     OBJECT.attrs.__init__ = NONE_FN
-    def each_k_6(k):
+    def each_k_5(k):
         BI[k] = EXC[k]
-    Object.keys(EXC).forEach(each_k_6)
+    Object.keys(EXC).forEach(each_k_5)
     BI.NotImplemented = NotImpl
     BI.Ellipsis = None
-    def fn_fn_a_2(a):
-        return SMethod(a[0])
-    BI.staticmethod = fn("staticmethod", fn_fn_a_2)
-    def fn_fn_a_3(a):
-        return CMethod(a[0])
-    BI.classmethod = fn("classmethod", fn_fn_a_3)
-    def fn_fn_a_4(a):
-        return Prop(a[0], a[1] or None)
-    BI.property = fn("property", fn_fn_a_4)
+    BI.staticmethod = fn("staticmethod", lambda a: SMethod(a[0]))
+    BI.classmethod = fn("classmethod", lambda a: CMethod(a[0]))
+    BI.property = fn("property", lambda a: Prop(a[0], a[1] or None))
     def fn_fn():
         raise err("RuntimeError", "super() only works inside a method")
     BI.super = fn("super", fn_fn)
@@ -3505,9 +3256,7 @@ def OmiRipple():
     def def_fn_a_7(a, k):
         items = yield from toList(a[0])
         t = a[1] if a.length > 1 else kwGet(k, "start", 0)
-        def all_x_6(x):
-            return typeof(x) == "number"
-        if typeof(t) == "number" and items.every(all_x_6):
+        if typeof(t) == "number" and items.every(lambda x: typeof(x) == "number"):
             c = 0
             for x in items:
                 s = t + x
@@ -3526,36 +3275,26 @@ def OmiRipple():
     def_("reversed", def_fn_a_9, True)
     def def_fn_a_10(a, k):
         st = a[1] if a.length > 1 else kwGet(k, "start", 0)
-        def map_x_5(x, i):
-            return mkT([i + st, x])
-        return (yield from toList(a[0])).map(map_x_5)
+        return (yield from toList(a[0])).map(lambda x, i: mkT([i + st, x]))
     def_("enumerate", def_fn_a_10, True)
     def def_fn_a_11(a):
         ls = []
         for x in a:
             ls.push(yield from toList(x))
-        def map_l(l):
-            return l.length
-        n = Math.min(*ls.map(map_l)) if ls.length else 0
+        n = Math.min(*ls.map(lambda l: l.length)) if ls.length else 0
         o = []
         cfor let i = 0; i < n; i += 1:
-            def map_l_2(l):
-                return l[i]
-            o.push(mkT(ls.map(map_l_2)))
+            o.push(mkT(ls.map(lambda l: l[i])))
         return o
     def_("zip", def_fn_a_11, True)
     def def_fn_a_12(a):
         ls = []
         for x in a.slice(1):
             ls.push(yield from toList(x))
-        def map_l_3(l):
-            return l.length
-        n = Math.min(*ls.map(map_l_3))
+        n = Math.min(*ls.map(lambda l: l.length))
         o = []
         cfor let i = 0; i < n; i += 1:
-            def map_l_4(l):
-                return l[i]
-            o.push(yield from callv(a[0], ls.map(map_l_4)))
+            o.push(yield from callv(a[0], ls.map(lambda l: l[i])))
         return o
     def_("map", def_fn_a_12, True)
     def def_fn_a_13(a):
@@ -3583,27 +3322,17 @@ def OmiRipple():
     def def_fn_a_17(a):
         return yield from fmtValue(a[0], None, a[1] or "")
     def_("format", def_fn_a_17, True)
+    def_("chr", lambda a: String.fromCodePoint(intArg(a[0])))
     def def_fn_a_18(a):
-        return String.fromCodePoint(intArg(a[0]))
-    def_("chr", def_fn_a_18)
-    def def_fn_a_19(a):
-        if typeof(a[0]) != "string" or [*a[0]].length != 1:
+        if typeof(a[0]) != "string" or list(a[0]).length != 1:
             raise err("TypeError", "ord() expected a character")
         return a[0].codePointAt(0)
-    def_("ord", def_fn_a_19)
-    def def_fn_a_20(a):
-        return "-0x" + (-a[0]).toString(16) if a[0] < 0 else "0x" + a[0].toString(16)
-    def_("hex", def_fn_a_20)
-    def def_fn_a_21(a):
-        return "-0b" + (-a[0]).toString(2) if a[0] < 0 else "0b" + a[0].toString(2)
-    def_("bin", def_fn_a_21)
-    def def_fn_a_22(a):
-        return "-0o" + (-a[0]).toString(8) if a[0] < 0 else "0o" + a[0].toString(8)
-    def_("oct", def_fn_a_22)
-    def def_fn_a_23(a):
-        return mkT([fdiv(a[0], a[1]), pmod(a[0], a[1])])
-    def_("divmod", def_fn_a_23)
-    def def_fn_a_24(a):
+    def_("ord", def_fn_a_18)
+    def_("hex", lambda a: "-0x" + (-a[0]).toString(16) if a[0] < 0 else "0x" + a[0].toString(16))
+    def_("bin", lambda a: "-0b" + (-a[0]).toString(2) if a[0] < 0 else "0b" + a[0].toString(2))
+    def_("oct", lambda a: "-0o" + (-a[0]).toString(8) if a[0] < 0 else "0o" + a[0].toString(8))
+    def_("divmod", lambda a: mkT([fdiv(a[0], a[1]), pmod(a[0], a[1])]))
+    def def_fn_a_19(a):
         if a.length > 2:
             js(r"""let r = 1n, b = BigInt(a[0]) % BigInt(a[2]), e = BigInt(a[1]);""")
             declare r, b, e
@@ -3611,35 +3340,29 @@ def OmiRipple():
             js(r"""while (e > 0n) { if (e & 1n) r = (r * b) % m; b = (b * b) % m; e >>= 1n; }""")
             return Number(r)
         return numop("**", a[0], a[1])
-    def_("pow", def_fn_a_24)
-    def def_fn_a_25(a):
+    def_("pow", def_fn_a_19)
+    def def_fn_a_20(a):
         v = a[0]
         t = a[1]
         def one(c):
             return c.chk(v) if isinstance(c, BType) else ((isSub(v.cls, c) if isinstance(v, PyInst) else c == OBJECT) if isinstance(c, PyClass) else False)
         return t.some(one) if Array.isArray(t) else one(t)
-    def_("isinstance", def_fn_a_25)
-    def def_fn_a_26(a):
+    def_("isinstance", def_fn_a_20)
+    def def_fn_a_21(a):
         def one(c):
             return isinstance(a[0], PyClass) and isinstance(c, PyClass) and isSub(a[0], c)
         return a[1].some(one) if Array.isArray(a[1]) else one(a[1])
-    def_("issubclass", def_fn_a_26)
+    def_("issubclass", def_fn_a_21)
     typeObjs = {}
-    def def_fn_a_27(a):
+    def def_fn_a_22(a):
         v = a[0]
         if isinstance(v, PyInst):
             return v.cls
         n = typeName(v)
-        def fn_4():
-            return None
-        def fn_5():
-            return False
-        return BI[n] or typeObjs[n] or (typeObjs[n] := BType(n, fn_4, fn_5, None))
-    def_("type", def_fn_a_27)
-    def def_fn_a_28(a):
-        return isinstance(a[0], PyFunc) or isinstance(a[0], BFn) or isinstance(a[0], Bound) or isinstance(a[0], PyClass) or isinstance(a[0], PyInst) and not not findAttr(a[0].cls, "__call__") or isHost(a[0]) and not not a[0].$call
-    def_("callable", def_fn_a_28)
-    def def_fn_a_29(a):
+        return BI[n] or typeObjs[n] or (typeObjs[n] := BType(n, lambda: None, lambda: False, None))
+    def_("type", def_fn_a_22)
+    def_("callable", lambda a: isinstance(a[0], PyFunc) or isinstance(a[0], BFn) or isinstance(a[0], Bound) or isinstance(a[0], PyClass) or isinstance(a[0], PyInst) and not not findAttr(a[0].cls, "__call__") or isHost(a[0]) and not not a[0].$call)
+    def def_fn_a_23(a):
         try:
             yield from getAttr(a[0], a[1])
             return True
@@ -3647,36 +3370,36 @@ def OmiRipple():
             if isinstance(e, Raise) and isSub(e.exc.cls, EXC.AttributeError):
                 return False
             raise e
-    def_("hasattr", def_fn_a_29, True)
-    def def_fn_a_30(a):
+    def_("hasattr", def_fn_a_23, True)
+    def def_fn_a_24(a):
         try:
             return yield from getAttr(a[0], a[1])
         except Exception as e:
             if a.length > 2 and isinstance(e, Raise) and isSub(e.exc.cls, EXC.AttributeError):
                 return a[2]
             raise e
-    def_("getattr", def_fn_a_30, True)
-    def def_fn_a_31(a):
+    def_("getattr", def_fn_a_24, True)
+    def def_fn_a_25(a):
         yield from setAttr(a[0], a[1], a[2])
         return None
-    def_("setattr", def_fn_a_31, True)
-    def def_fn_a_32(a):
+    def_("setattr", def_fn_a_25, True)
+    def def_fn_a_26(a):
         if isinstance(a[0], PyInst):
             del a[0].d[a[1]]
         return None
-    def_("delattr", def_fn_a_32)
-    def def_fn_a_33(a):
+    def_("delattr", def_fn_a_26)
+    def def_fn_a_27(a):
         v = a[0]
         if v is null or typeof(v) != "object":
             return v if typeof(v) == "number" else 1
         if not hashId.has(v):
             hashId.set(v, (++idN))
         return hashId.get(v)
-    def_("id", def_fn_a_33)
-    def def_fn_a_34(a):
+    def_("id", def_fn_a_27)
+    def def_fn_a_28(a):
         return PyIter((yield from toList(a[0])).slice())
-    def_("iter", def_fn_a_34, True)
-    def def_fn_a_35(a):
+    def_("iter", def_fn_a_28, True)
+    def def_fn_a_29(a):
         it = a[0]
         if isinstance(it, PyIter):
             if it.i < it.arr.length:
@@ -3689,21 +3412,15 @@ def OmiRipple():
             if f:
                 return yield from callv(f, [it])
         raise err("TypeError", "'" + typeName(it) + "' object is not an iterator")
-    def_("next", def_fn_a_35, True)
-    def def_fn_a_36(a):
-        return IP.opts.ask(strSync(a[0]) if a.length else "") if IP and IP.opts.ask else ""
-    def_("input", def_fn_a_36)
-    def def_fn_a_37(a):
+    def_("next", def_fn_a_29, True)
+    def_("input", lambda a: IP.opts.ask(strSync(a[0]) if a.length else "") if IP and IP.opts.ask else "")
+    def def_fn_a_30(a):
         v = a[0]
         n = []
         if isinstance(v, PyInst):
-            def map_c(c):
-                return Object.keys(c.attrs)
-            n = Object.keys(v.d).concat(*mroOf(v.cls).map(map_c))
+            n = Object.keys(v.d).concat(*mroOf(v.cls).map(lambda c: Object.keys(c.attrs)))
         elif isinstance(v, PyClass):
-            def map_c_2(c):
-                return Object.keys(c.attrs)
-            n = [].concat(*mroOf(v).map(map_c_2))
+            n = [].concat(*mroOf(v).map(lambda c: Object.keys(c.attrs)))
         elif isinstance(v, Module):
             n = Object.keys(v.attrs)
         elif isHost(v) and v.spec.keys:
@@ -3716,19 +3433,15 @@ def OmiRipple():
             n = Object.keys(DICT)
         elif isinstance(v, PySet):
             n = Object.keys(SETM)
-        def keep_x_9(x):
-            return not x.startsWith("__")
-        return Array.from(Set(n)).filter(keep_x_9).sort()
-    def_("dir", def_fn_a_37)
-    def def_fn_a_38(a):
+        return Array.from(Set(n)).filter(lambda x: not x.startsWith("__")).sort()
+    def_("dir", def_fn_a_30)
+    def def_fn_a_31(a):
         d = new Dict()
         if isinstance(a[0], PyInst):
-            def each_k_7(k):
-                return d.set(k, a[0].d[k])
-            Object.keys(a[0].d).forEach(each_k_7)
+            Object.keys(a[0].d).forEach(lambda k: d.set(k, a[0].d[k]))
         return d
-    def_("vars", def_fn_a_38)
-    def def_fn_a_39(a):
+    def_("vars", def_fn_a_31)
+    def def_fn_a_32(a):
         if typeof(a[0]) != "string":
             raise err("TypeError", "eval() arg 1 must be a string")
         let ast
@@ -3739,7 +3452,7 @@ def OmiRipple():
                 raise err("SyntaxError", e.message)
             raise e
         return yield from ev(ast, IP.G)
-    def_("eval", def_fn_a_39, True)
+    def_("eval", def_fn_a_32, True)
     def def_fn():
         raise Object.assign(Error("exit"), {"rpAbort": True, "rpExit": True})
     def_("exit", def_fn)
@@ -3764,15 +3477,15 @@ def OmiRipple():
             return v.vals().map(toJs)
         if isinstance(v, Dict):
             const o = {}
-            def each_e_7(e):
+            def each_e_2(e):
                 o[e[0] if typeof(e[0]) == "string" else strSync(e[0])] = toJs(e[1])
-            v.items().forEach(each_e_7)
+            v.items().forEach(each_e_2)
             return o
         if isinstance(v, PyInst):
             const o = {}
-            def each_k_8(k):
+            def each_k_6(k):
                 o[k] = toJs(v.d[k])
-            Object.keys(v.d).forEach(each_k_8)
+            Object.keys(v.d).forEach(each_k_6)
             return o
         raise err("TypeError", "Object of type " + typeName(v) + " is not JSON serializable")
     def fromJs(v):
@@ -3783,23 +3496,17 @@ def OmiRipple():
         if Array.isArray(v):
             return v.map(fromJs)
         d = new Dict()
-        def each_k_9(k):
-            return d.set(k, fromJs(v[k]))
-        Object.keys(v).forEach(each_k_9)
+        Object.keys(v).forEach(lambda k: d.set(k, fromJs(v[k])))
         return d
     # ---------- the standard library ----------
     def mf(f):
-        def fn_a_6(a):
-            def map_x_6(x):
-                return +x if typeof(x) == "boolean" else x
-            return f(*a.map(map_x_6))
-        return fn_a_6
+        return lambda a: f(*a.map(lambda x: +x if typeof(x) == "boolean" else x))
     def num1(nm, f):
-        def fn_fn_a_5(a):
+        def fn_fn_a_2(a):
             if typeof(a[0]) != "number" and typeof(a[0]) != "boolean":
                 raise err("TypeError", "must be real number, not " + typeName(a[0]))
             return f(+a[0])
-        return fn(nm, fn_fn_a_5)
+        return fn(nm, fn_fn_a_2)
     def gcd(a, b):
         a = Math.abs(a)
         b = Math.abs(b)
@@ -3818,21 +3525,11 @@ def OmiRipple():
         if x <= 0:
             raise err("ValueError", "math domain error")
         return Math.log10(x)
-    def fn_fn_a_6(a):
+    def fn_fn_a_3(a):
         if a[0] <= 0:
             raise err("ValueError", "math domain error")
         return Math.log(a[0]) / Math.log(a[1]) if a.length > 1 else Math.log(a[0])
-    def mf_fn_a(a, b):
-        return a % b
-    def mf_fn_a_2(a, b):
-        return Math.sign(b) * Math.abs(a)
-    def num1_fn_x_4(x):
-        return x * 180 / Math.PI
-    def num1_fn_x_5(x):
-        return x * Math.PI / 180
-    def num1_fn_x_6(x):
-        return x == Infinity or x == -Infinity
-    def fn_fn_a_7(a):
+    def fn_fn_a_4(a):
         n = intArg(a[0])
         if n < 0:
             raise err("ValueError", "factorial() not defined for negative values")
@@ -3840,80 +3537,64 @@ def OmiRipple():
         cfor let i = 2; i <= n; i += 1:
             r *= i
         return r
-    def fn_fn_a_8(a):
-        def reduce_x(x, y):
-            return gcd(x, y)
-        return a.reduce(reduce_x, 0)
-    def fn_fn_a_9(a):
-        def reduce_x_2(x, y):
-            return Math.abs(x * y) / gcd(x, y) if x and y else 0
-        return a.reduce(reduce_x_2, 1)
-    def fn_fn_a_10(a):
+    def fn_fn_a_5(a):
         r = 1
         n = a[0]
         k = Math.min(a[1], n - a[1])
         cfor let i = 1; i <= k; i += 1:
             r = r * (n - k + i) / i
         return Math.round(r)
-    def fn_fn_a_11(a):
+    def fn_fn_a_6(a):
         r = 1
         cfor let i = 0; i < (a[0] if a[1] == undefined else a[1]); i += 1:
             r *= a[0] - i
         return r
-    def fn_fn_a_12(a):
-        def reduce_x_3(x, y):
-            return x * y
-        return run0(toList(a[0])).reduce(reduce_x_3, 1)
-    def fn_fn_a_13(a, k):
+    def fn_fn_a_7(a, k):
         rt = kwGet(k, "rel_tol", 1e-9)
         at = kwGet(k, "abs_tol", 0)
         return Math.abs(a[0] - a[1]) <= Math.max(rt * Math.max(Math.abs(a[0]), Math.abs(a[1])), at)
-    MATH = {"pi": Math.PI, "e": Math.E, "tau": 2 * Math.PI, "inf": Infinity, "nan": NaN, "sqrt": num1("sqrt", num1_fn_x), "sin": num1("sin", Math.sin), "cos": num1("cos", Math.cos), "tan": num1("tan", Math.tan), "asin": num1("asin", Math.asin), "acos": num1("acos", Math.acos), "atan": num1("atan", Math.atan), "sinh": num1("sinh", Math.sinh), "cosh": num1("cosh", Math.cosh), "tanh": num1("tanh", Math.tanh), "exp": num1("exp", Math.exp), "floor": num1("floor", Math.floor), "ceil": num1("ceil", Math.ceil), "trunc": num1("trunc", Math.trunc), "fabs": num1("fabs", Math.abs), "log2": num1("log2", num1_fn_x_2), "log10": num1("log10", num1_fn_x_3), "log": fn("log", fn_fn_a_6), "atan2": fn("atan2", mf(Math.atan2)), "pow": fn("pow", mf(Math.pow)), "hypot": fn("hypot", mf(Math.hypot)), "fmod": fn("fmod", mf(mf_fn_a)), "copysign": fn("copysign", mf(mf_fn_a_2)), "degrees": num1("degrees", num1_fn_x_4), "radians": num1("radians", num1_fn_x_5), "isnan": num1("isnan", isNaN), "isinf": num1("isinf", num1_fn_x_6), "isfinite": num1("isfinite", isFinite), "factorial": fn("factorial", fn_fn_a_7), "gcd": fn("gcd", fn_fn_a_8), "lcm": fn("lcm", fn_fn_a_9), "comb": fn("comb", fn_fn_a_10), "perm": fn("perm", fn_fn_a_11), "prod": fn("prod", fn_fn_a_12), "isclose": fn("isclose", fn_fn_a_13)}
-    def fn_fn_2():
-        return rnd()
-    def fn_fn_a_14(a):
+    MATH = {"pi": Math.PI, "e": Math.E, "tau": 2 * Math.PI, "inf": Infinity, "nan": NaN, "sqrt": num1("sqrt", num1_fn_x), "sin": num1("sin", Math.sin), "cos": num1("cos", Math.cos), "tan": num1("tan", Math.tan), "asin": num1("asin", Math.asin), "acos": num1("acos", Math.acos), "atan": num1("atan", Math.atan), "sinh": num1("sinh", Math.sinh), "cosh": num1("cosh", Math.cosh), "tanh": num1("tanh", Math.tanh), "exp": num1("exp", Math.exp), "floor": num1("floor", Math.floor), "ceil": num1("ceil", Math.ceil), "trunc": num1("trunc", Math.trunc), "fabs": num1("fabs", Math.abs), "log2": num1("log2", num1_fn_x_2), "log10": num1("log10", num1_fn_x_3), "log": fn("log", fn_fn_a_3), "atan2": fn("atan2", mf(Math.atan2)), "pow": fn("pow", mf(Math.pow)), "hypot": fn("hypot", mf(Math.hypot)), "fmod": fn("fmod", mf(lambda a, b: a % b)), "copysign": fn("copysign", mf(lambda a, b: Math.sign(b) * Math.abs(a))), "degrees": num1("degrees", lambda x: x * 180 / Math.PI), "radians": num1("radians", lambda x: x * Math.PI / 180), "isnan": num1("isnan", isNaN), "isinf": num1("isinf", lambda x: x == Infinity or x == -Infinity), "isfinite": num1("isfinite", isFinite), "factorial": fn("factorial", fn_fn_a_4), "gcd": fn("gcd", lambda a: a.reduce(lambda x, y: gcd(x, y), 0)), "lcm": fn("lcm", lambda a: a.reduce(lambda x, y: Math.abs(x * y) / gcd(x, y) if x and y else 0, 1)), "comb": fn("comb", fn_fn_a_5), "perm": fn("perm", fn_fn_a_6), "prod": fn("prod", lambda a: run0(toList(a[0])).reduce(lambda x, y: x * y, 1)), "isclose": fn("isclose", fn_fn_a_7)}
+    def fn_fn_a_8(a):
         s = 0
         t = String(a[0])
         cfor let i = 0; i < t.length; i += 1:
             s = Math.imul(s, 31) + t.charCodeAt(i) >>> 0
         seedState = s
         return None
-    def fn_fn_a_15(a):
+    def fn_fn_a_9(a):
         lo = intArg(a[0])
         hi = intArg(a[1])
         if hi < lo:
             raise err("ValueError", "empty range for randint()")
         return lo + Math.floor(rnd() * (hi - lo + 1))
-    def fn_fn_a_16(a):
+    def fn_fn_a_10(a):
         r = Range(0, a[0], 1) if a.length == 1 else Range(a[0], a[1], a[2] or 1)
         if r.len <= 0:
             raise err("ValueError", "empty range for randrange()")
         return r.a + Math.floor(rnd() * r.len) * r.s
-    def fn_fn_a_17(a):
-        return a[0] + rnd() * (a[1] - a[0])
-    def fn_fn_a_18(a):
+    def fn_fn_a_11(a):
         u = 1 - rnd()
         v = rnd()
         return (a[0] or 0) + (1 if a[1] == undefined else a[1]) * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v)
-    def fn_fn_a_19(a):
+    def fn_fn_a_12(a):
         l = yield from toList(a[0])
         if not l.length:
             raise err("IndexError", "Cannot choose from an empty sequence")
         return l[Math.floor(rnd() * l.length)]
-    def fn_fn_a_20(a, k):
+    def fn_fn_a_13(a, k):
         l = yield from toList(a[0])
         n = kwGet(k, "k", 1)
         o = []
         cfor let i = 0; i < n; i += 1:
             o.push(l[Math.floor(rnd() * l.length)])
         return o
-    def fn_fn_a_21(a):
+    def fn_fn_a_14(a):
         l = a[0]
         cfor let i = l.length - 1; i > 0; i -= 1:
             j = Math.floor(rnd() * (i + 1))
             js(r"""[l[i], l[j]] = [l[j], l[i]];""")
         return None
-    def fn_fn_a_22(a):
+    def fn_fn_a_15(a):
         l = (yield from toList(a[0])).slice()
         n = a[1]
         if n > l.length:
@@ -3922,44 +3603,32 @@ def OmiRipple():
             j = Math.floor(rnd() * (i + 1))
             js(r"""[l[i], l[j]] = [l[j], l[i]];""")
         return l.slice(0, n)
-    RANDOM = {"random": fn("random", fn_fn_2), "seed": fn("seed", fn_fn_a_14), "randint": fn("randint", fn_fn_a_15), "randrange": fn("randrange", fn_fn_a_16), "uniform": fn("uniform", fn_fn_a_17), "gauss": fn("gauss", fn_fn_a_18), "choice": fn("choice", fn_fn_a_19, True), "choices": fn("choices", fn_fn_a_20, True), "shuffle": fn("shuffle", fn_fn_a_21), "sample": fn("sample", fn_fn_a_22, True)}
+    RANDOM = {"random": fn("random", lambda: rnd()), "seed": fn("seed", fn_fn_a_8), "randint": fn("randint", fn_fn_a_9), "randrange": fn("randrange", fn_fn_a_10), "uniform": fn("uniform", lambda a: a[0] + rnd() * (a[1] - a[0])), "gauss": fn("gauss", fn_fn_a_11), "choice": fn("choice", fn_fn_a_12, True), "choices": fn("choices", fn_fn_a_13, True), "shuffle": fn("shuffle", fn_fn_a_14), "sample": fn("sample", fn_fn_a_15, True)}
     T0 = Date.now()
-    def fn_fn_3():
-        return Date.now() / 1000
-    def fn_fn_4():
-        return (Date.now() - T0) / 1000
-    def fn_fn_5():
-        return (performance.now() if typeof(performance) != "undefined" else Date.now() - T0) / 1000
-    def fn_fn_a_23(a):
+    def fn_fn_a_16(a):
         ms = Math.max(0, +a[0]) * 1000
-        def fn_ok(ok):
-            def later_2():
-                return ok(None)
-            return setTimeout(later_2, ms)
-        return Promise(fn_ok)
-    def fn_fn_6():
-        return Date().toString()
-    TIME = {"time": fn("time", fn_fn_3), "monotonic": fn("monotonic", fn_fn_4), "perf_counter": fn("perf_counter", fn_fn_5), "sleep": fn("sleep", fn_fn_a_23), "ctime": fn("ctime", fn_fn_6)}
+        return Promise(lambda ok: setTimeout(lambda: ok(None), ms))
+    TIME = {"time": fn("time", lambda: Date.now() / 1000), "monotonic": fn("monotonic", lambda: (Date.now() - T0) / 1000), "perf_counter": fn("perf_counter", lambda: (performance.now() if typeof(performance) != "undefined" else Date.now() - T0) / 1000), "sleep": fn("sleep", fn_fn_a_16), "ctime": fn("ctime", lambda: Date().toString())}
     BI.sleep = TIME.sleep
     def walkJson(v):
         return fromJs(v)
-    def fn_fn_a_24(a):
+    def fn_fn_a_17(a):
         try:
             return walkJson(JSON.parse(strArg(a[0], "the JSON text")))
         except Exception as e:
             if isinstance(e, Raise):
                 raise e
             raise err("ValueError", "Invalid JSON: " + e.message)
-    def fn_fn_a_25(a, k):
+    def fn_fn_a_18(a, k):
         ind = kwGet(k, "indent", None)
         sk = truthy(kwGet(k, "sort_keys", False))
         o = toJs(a[0])
         if sk:
             def fn_x(x):
-                def reduce_r(r, y):
+                def reduce_r_2(r, y):
                     r[y] = sort(x[y])
                     return r
-                return x.map(sort) if Array.isArray(x) else (Object.keys(x).sort().reduce(reduce_r, {}) if x and typeof(x) == "object" else x)
+                return x.map(sort) if Array.isArray(x) else (Object.keys(x).sort().reduce(reduce_r_2, {}) if x and typeof(x) == "object" else x)
             sort = fn_x
             o = sort(o)
         def dump(x, lvl):
@@ -3975,15 +3644,11 @@ def OmiRipple():
             end = "" if ind is null else "\n" + " ".repeat(ind * lvl)
             sep = ", " if ind is null else "," + pad
             if Array.isArray(x):
-                def map_y(y):
-                    return dump(y, lvl + 1)
-                return "[" + pad + x.map(map_y).join(sep) + end + "]" if x.length else "[]"
+                return "[" + pad + x.map(lambda y: dump(y, lvl + 1)).join(sep) + end + "]" if x.length else "[]"
             ks = Object.keys(x)
-            def map_k_2(k):
-                return JSON.stringify(k) + ": " + dump(x[k], lvl + 1)
-            return "{" + pad + ks.map(map_k_2).join(sep) + end + "}" if ks.length else "{}"
+            return "{" + pad + ks.map(lambda k: JSON.stringify(k) + ": " + dump(x[k], lvl + 1)).join(sep) + end + "}" if ks.length else "{}"
         return dump(o, 0)
-    JSONM = {"loads": fn("loads", fn_fn_a_24), "dumps": fn("dumps", fn_fn_a_25)}
+    JSONM = {"loads": fn("loads", fn_fn_a_17), "dumps": fn("dumps", fn_fn_a_18)}
     def reFlags(f):
         return ("i" if f & 2 else "") + ("m" if f & 8 else "") + ("s" if f & 16 else "")
     def reSrc(s):
@@ -3991,8 +3656,6 @@ def OmiRipple():
     def matchObj(m, str):
         if not m:
             return None
-        def repr_2():
-            return "<re.Match object; span=(" + m.index + ", " + (m.index + m[0].length) + "), match=" + strRepr(m[0]) + ">"
         def item_2(i):
             v = m[i] if typeof(i) == "number" else m.groups and m.groups[i]
             return (undefined if typeof(i) == "number" and i >= m.length else None) if v == undefined else v
@@ -4001,40 +3664,26 @@ def OmiRipple():
                 v = (m.groups[i] if m.groups else undefined) if typeof(i) == "string" else m[i]
                 return None if v == undefined else v
             if n == "group":
-                def fn_fn_a_26(a):
-                    return grp(a[0] if a.length else 0) if a.length <= 1 else mkT(a.map(grp))
-                return fn("group", fn_fn_a_26)
+                return fn("group", lambda a: grp(a[0] if a.length else 0) if a.length <= 1 else mkT(a.map(grp)))
             if n == "groups":
-                def fn_fn_7():
-                    def map_x_7(x):
-                        return None if x == undefined else x
-                    return mkT(m.slice(1).map(map_x_7))
-                return fn("groups", fn_fn_7)
+                return fn("groups", lambda: mkT(m.slice(1).map(lambda x: None if x == undefined else x)))
             if n == "groupdict":
-                def fn_fn_8():
+                def fn_fn_2():
                     d = new Dict()
                     if m.groups:
-                        def each_k_10(k):
-                            return d.set(k, None if m.groups[k] == undefined else m.groups[k])
-                        Object.keys(m.groups).forEach(each_k_10)
+                        Object.keys(m.groups).forEach(lambda k: d.set(k, None if m.groups[k] == undefined else m.groups[k]))
                     return d
-                return fn("groupdict", fn_fn_8)
+                return fn("groupdict", fn_fn_2)
             if n == "start":
-                def fn_fn_9():
-                    return m.index
-                return fn("start", fn_fn_9)
+                return fn("start", lambda: m.index)
             if n == "end":
-                def fn_fn_10():
-                    return m.index + m[0].length
-                return fn("end", fn_fn_10)
+                return fn("end", lambda: m.index + m[0].length)
             if n == "span":
-                def fn_fn_11():
-                    return mkT([m.index, m.index + m[0].length])
-                return fn("span", fn_fn_11)
+                return fn("span", lambda: mkT([m.index, m.index + m[0].length]))
             if n == "string":
                 return str
             return undefined
-        return host({"type": "Match", "repr": repr_2, "item": item_2, "get": get_3})
+        return host({"type": "Match", "repr": lambda: "<re.Match object; span=(" + m.index + ", " + (m.index + m[0].length) + "), match=" + strRepr(m[0]) + ">", "item": item_2, "get": get_3})
     def mkRe(pat, flags):
         let rx
         try:
@@ -4056,9 +3705,7 @@ def OmiRipple():
             while (m := rx.exec(s)) and (not cnt or n < cnt):
                 parts.push(s.slice(last, m.index))
                 if typeof(rep0) == "string":
-                    def replace_4(_, d, nm):
-                        return (m[+d] if d else m.groups[nm]) or ""
-                    parts.push(rep0.replace(regex(r"\\(\d+)|\\g<(\w+)>", "g"), replace_4).replace(regex(r"\\n", "g"), "\n"))
+                    parts.push(rep0.replace(regex(r"\\(\d+)|\\g<(\w+)>", "g"), lambda _, d, nm: (m[+d] if d else m.groups[nm]) or "").replace(regex(r"\\n", "g"), "\n"))
                 else:
                     parts.push(yield from callv(rep0, [matchObj(m, s)]))
                 last = m.index + m[0].length
@@ -4068,41 +3715,23 @@ def OmiRipple():
             parts.push(s.slice(last))
             return parts.join("")
         def get_4(n):
-            def fn_fn_a_27(a):
-                return one(a[0])
-            def fn_fn_a_28(a):
-                return one(a[0], "start")
-            def fn_fn_a_29(a):
-                return one(a[0], "full")
-            def fn_fn_a_30(a):
+            def fn_fn_a_20(a):
                 o = []
                 let m
                 rx.lastIndex = 0
                 while (m := rx.exec(a[0])):
-                    def map_x_8(x):
-                        return "" if x == undefined else x
-                    o.push(m[0] if m.length == 1 else (("" if m[1] == undefined else m[1]) if m.length == 2 else mkT(m.slice(1).map(map_x_8))))
+                    o.push(m[0] if m.length == 1 else (("" if m[1] == undefined else m[1]) if m.length == 2 else mkT(m.slice(1).map(lambda x: "" if x == undefined else x))))
                     if m[0] == "":
                         rx.lastIndex += 1
                 return o
-            def fn_fn_a_31(a):
-                def map_x_9(x):
-                    return None if x == undefined else x
-                return a[0].split(RegExp(rx.source, rx.flags.replace("g", ""))).map(map_x_9)
-            return {"search": fn("search", fn_fn_a_27), "match": fn("match", fn_fn_a_28), "fullmatch": fn("fullmatch", fn_fn_a_29), "findall": fn("findall", fn_fn_a_30), "sub": fn("sub", sub, True), "split": fn("split", fn_fn_a_31), "pattern": pat}[n]
+            return {"search": fn("search", lambda a: one(a[0])), "match": fn("match", lambda a: one(a[0], "start")), "fullmatch": fn("fullmatch", lambda a: one(a[0], "full")), "findall": fn("findall", fn_fn_a_20), "sub": fn("sub", sub, True), "split": fn("split", lambda a: a[0].split(RegExp(rx.source, rx.flags.replace("g", ""))).map(lambda x: None if x == undefined else x)), "pattern": pat}[n]
         return host({"type": "Pattern", "get": get_4})
     def reCall(m):
-        def fn_fn_a_32(a, k):
-            return mkRe(a[0], a[2] if a[2] != undefined else kwGet(k, "flags", 0)).$get(m).fn(a.slice(1))
-        return fn(m, fn_fn_a_32)
-    def fn_fn_a_33(a, k):
-        return mkRe(a[0], a[1] if a[1] != undefined else kwGet(k, "flags", 0))
-    def fn_fn_a_34(a, k):
+        return fn(m, lambda a, k: mkRe(a[0], a[2] if a[2] != undefined else kwGet(k, "flags", 0)).$get(m).fn(a.slice(1)))
+    def fn_fn_a_21(a, k):
         p = mkRe(a[0], a[3] if a[3] != undefined else kwGet(k, "flags", 0))
         return yield from p.$get("sub").fn(a.slice(1, 3).concat([] if a[3] != undefined and typeof(a[3]) == "number" and False else []), k)
-    def fn_fn_a_35(a):
-        return a[0].replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
-    REM = {"IGNORECASE": 2, "I": 2, "MULTILINE": 8, "M": 8, "DOTALL": 16, "S": 16, "compile": fn("compile", fn_fn_a_33), "search": reCall("search"), "match": reCall("match"), "fullmatch": reCall("fullmatch"), "findall": reCall("findall"), "split": reCall("split"), "sub": fn("sub", fn_fn_a_34, True), "escape": fn("escape", fn_fn_a_35)}
+    REM = {"IGNORECASE": 2, "I": 2, "MULTILINE": 8, "M": 8, "DOTALL": 16, "S": 16, "compile": fn("compile", lambda a, k: mkRe(a[0], a[1] if a[1] != undefined else kwGet(k, "flags", 0))), "search": reCall("search"), "match": reCall("match"), "fullmatch": reCall("fullmatch"), "findall": reCall("findall"), "split": reCall("split"), "sub": fn("sub", fn_fn_a_21, True), "escape": fn("escape", lambda a: a[0].replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&"))}
     STRM = {"ascii_lowercase": "abcdefghijklmnopqrstuvwxyz", "ascii_uppercase": "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "ascii_letters": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", "digits": "0123456789", "hexdigits": "0123456789abcdefABCDEF", "punctuation": "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~", "whitespace": " \t\n\r\u000b\f", "printable": ""}
     DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -4110,45 +3739,19 @@ def OmiRipple():
         return String(n).padStart(2, "0")
     def dtObj(d, dateOnly):
         def strf(f):
-            def replace_5(_, c):
-                return {"Y": d.getFullYear(), "y": p2(d.getFullYear() % 100), "m": p2(d.getMonth() + 1), "d": p2(d.getDate()), "H": p2(d.getHours()), "M": p2(d.getMinutes()), "S": p2(d.getSeconds()), "I": p2(d.getHours() % 12 or 12), "p": "AM" if d.getHours() < 12 else "PM", "A": DAYS[d.getDay()], "a": DAYS[d.getDay()].slice(0, 3), "B": MONTHS[d.getMonth()], "b": MONTHS[d.getMonth()].slice(0, 3), "j": String(Math.floor((d - Date(d.getFullYear(), 0, 0)) / 864e5)).padStart(3, "0"), "f": "000000", "w": d.getDay(), "Z": "", "%": "%"}[c]
-            return f.replace(regex(r"%([YymdHMSIpAaBbjfwZ%])", "g"), replace_5)
+            return f.replace(regex(r"%([YymdHMSIpAaBbjfwZ%])", "g"), lambda _, c: {"Y": d.getFullYear(), "y": p2(d.getFullYear() % 100), "m": p2(d.getMonth() + 1), "d": p2(d.getDate()), "H": p2(d.getHours()), "M": p2(d.getMinutes()), "S": p2(d.getSeconds()), "I": p2(d.getHours() % 12 or 12), "p": "AM" if d.getHours() < 12 else "PM", "A": DAYS[d.getDay()], "a": DAYS[d.getDay()].slice(0, 3), "B": MONTHS[d.getMonth()], "b": MONTHS[d.getMonth()].slice(0, 3), "j": String(Math.floor((d - Date(d.getFullYear(), 0, 0)) / 864e5)).padStart(3, "0"), "f": "000000", "w": d.getDay(), "Z": "", "%": "%"}[c])
         def iso():
             return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + ("" if dateOnly else "T" + p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds()))
-        def repr_3():
-            return ("date(" if dateOnly else "datetime(") + iso() + ")"
-        def get_5(n):
-            def fn_fn_a_36(a):
-                return strf(a[0])
-            def fn_fn_12():
-                return iso()
-            def fn_fn_13():
-                return (d.getDay() + 6) % 7
-            def fn_fn_14():
-                return d.getTime() / 1000
-            return {"year": d.getFullYear(), "month": d.getMonth() + 1, "day": d.getDate(), "hour": d.getHours(), "minute": d.getMinutes(), "second": d.getSeconds(), "strftime": fn("strftime", fn_fn_a_36), "isoformat": fn("isoformat", fn_fn_12), "weekday": fn("weekday", fn_fn_13), "timestamp": fn("timestamp", fn_fn_14)}[n]
-        return host({"type": "date" if dateOnly else "datetime", "repr": repr_3, "get": get_5})
-    def get_6(n):
-        def fn_fn_15():
-            return dtObj(Date())
-        def fn_fn_16():
-            return dtObj(Date())
-        def fn_fn_a_37(a):
-            return dtObj(Date(a[0] * 1000))
-        return {"now": fn("now", fn_fn_15), "today": fn("today", fn_fn_16), "fromtimestamp": fn("fromtimestamp", fn_fn_a_37)}[n]
-    def get_7(n):
-        def fn_fn_17():
-            return dtObj(Date(), True)
-        return {"today": fn("today", fn_fn_17)}[n]
-    DATETIME = {"datetime": host({"type": "type", "get": get_6}), "date": host({"type": "type", "get": get_7})}
-    def fn_fn_a_38(a):
+        return host({"type": "date" if dateOnly else "datetime", "repr": lambda: ("date(" if dateOnly else "datetime(") + iso() + ")", "get": lambda n: {"year": d.getFullYear(), "month": d.getMonth() + 1, "day": d.getDate(), "hour": d.getHours(), "minute": d.getMinutes(), "second": d.getSeconds(), "strftime": fn("strftime", lambda a: strf(a[0])), "isoformat": fn("isoformat", lambda: iso()), "weekday": fn("weekday", lambda: (d.getDay() + 6) % 7), "timestamp": fn("timestamp", lambda: d.getTime() / 1000)}[n]})
+    DATETIME = {"datetime": host({"type": "type", "get": lambda n: {"now": fn("now", lambda: dtObj(Date())), "today": fn("today", lambda: dtObj(Date())), "fromtimestamp": fn("fromtimestamp", lambda a: dtObj(Date(a[0] * 1000)))}[n]}), "date": host({"type": "type", "get": lambda n: {"today": fn("today", lambda: dtObj(Date(), True))}[n]})}
+    def fn_fn_a_22(a):
         d = new Dict()
         d.dflt = a[0] or None
         if a[1]:
             for e in yield from toList(a[1]):
                 d.set(e[0], e[1])
         return d
-    COLL = {"defaultdict": fn("defaultdict", fn_fn_a_38, True)}
+    COLL = {"defaultdict": fn("defaultdict", fn_fn_a_22, True)}
     # ---------- Interp: what the app talks to ----------
     ABORT = {"rpAbort": True}
     class Interp:
@@ -4196,24 +3799,22 @@ def OmiRipple():
             raise err("ModuleNotFoundError", "No module named '" + name + "'")
         def eachGlobal(f):
             def seen(o):
-                def each_k_11(k):
+                def each_k_7(k):
                     if o[k] != undefined:
                         f(k, o[k])
-                return Object.keys(o).forEach(each_k_11)
+                return Object.keys(o).forEach(each_k_7)
             seen(this.G.v)
-            def each_n(n):
-                return seen(this.loaded[n].attrs)
-            Object.keys(this.loaded).forEach(each_n)
+            Object.keys(this.loaded).forEach(lambda n: seen(this.loaded[n].attrs))
         # for blocks: run an expression or call a function right now (it cannot wait for sleep, input or fetch)
         def evalSync(src, fnName, args):
             self = this
             ast = None if fnName else parseProgram(src, True)
             task = {"stack": [], "label": "block"}
-            def fn_6():
+            def fn_2():
                 if fnName:
                     return yield from callv(lookup(self.G, fnName), args or [])
                 return yield from ev(ast, self.G)
-            g = fn_6()
+            g = fn_2()
             prev = cur
             cur = task
             try:
@@ -4268,10 +3869,10 @@ def OmiRipple():
                         y = r.value
                         if y == TICK:
                             if Date.now() - sliceStart > 8:
-                                def later_3():
+                                def later_2():
                                     sliceStart = Date.now()
                                     step("next")
-                                setTimeout(later_3, 0)
+                                setTimeout(later_2, 0)
                                 return
                             mode = "next"
                             val = undefined
@@ -4280,9 +3881,7 @@ def OmiRipple():
                             def then_v(v):
                                 sliceStart = Date.now()
                                 step("next", v)
-                            def then_e(e):
-                                return step("throw", e if isinstance(e, Raise) else err("TimeoutError" if e and e.name == "AbortError" else "OSError", String(e and e.message or e)))
-                            y.then(then_v, then_e)
+                            y.then(then_v, lambda e: step("throw", e if isinstance(e, Raise) else err("TimeoutError" if e and e.name == "AbortError" else "OSError", String(e and e.message or e))))
                             return
                         mode = "next"
                         val = y
@@ -4307,9 +3906,7 @@ def OmiRipple():
                 return yield from callv(f, args or [])
             return this.spawn(spawn_fn_2, "call")
         def fire(f, args):
-            def on_error(e):
-                return this.report(e)
-            return this.callFunction(f, args).catch(on_error)
+            return this.callFunction(f, args).catch(lambda e: this.report(e))
         def report(e):
             if this.stopped or e and e.rpAbort:
                 return
@@ -4345,7 +3942,7 @@ def OmiRipple():
             seen = Set()
             cfor let s = scope or this.G; s; s = s.parent:
                 const isG = not s.parent
-                def each_k_12(k):
+                def each_k_8(k):
                     if seen.has(k) or k.startsWith("__"):
                         return
                     v = s.v[k]
@@ -4358,7 +3955,7 @@ def OmiRipple():
                     except Exception as e:
                         t = "?"
                     out.push({"name": k, "value": t.slice(0, 200) + "..." if t.length > 200 else t, "type": typeName(v), "scope": "global" if isG else "local"})
-                Object.keys(s.v).forEach(each_k_12)
+                Object.keys(s.v).forEach(each_k_8)
             return out
         def formatError(e):
             if e and e.rpSyntax:
@@ -4371,9 +3968,7 @@ def OmiRipple():
             tb = (ex.tb or []).slice()
             msg = excText(ex)
             type = ex.cls.name
-            def map_f_2(f):
-                return "  File \"" + f.file + "\", line " + f.line + ", in " + f.fn
-            lines = ["Traceback (most recent call last):"].concat(tb.slice().reverse().map(map_f_2))
+            lines = ["Traceback (most recent call last):"].concat(tb.slice().reverse().map(lambda f: "  File \"" + f.file + "\", line " + f.line + ", in " + f.fn))
             return {"type": type, "message": msg, "file": tb[0].file if tb.length else None, "line": tb[0].line if tb.length else None, "tb": tb, "text": (lines.join("\n") + "\n" if tb.length else "") + type + (": " + msg if msg else "")}
         def stop():
             this.stopped = True
@@ -4413,9 +4008,7 @@ def OmiRipple():
     }
     for (const k in n) if (k !== 'line' && n[k] && typeof n[k] === 'object') walk(n[k]);
   })(ast);""")
-        def each_k_13(k):
-            return defined.add(k)
-        (known or []).forEach(each_k_13)
+        (known or []).forEach(lambda k: defined.add(k))
         out = []
         seen = Set()
         def each_u(u):
@@ -4424,15 +4017,7 @@ def OmiRipple():
                 out.push({"line": u.line, "name": u.v, "message": "Name '" + u.v + "' is not defined"})
         used.forEach(each_u)
         return out
-    def builtins_2():
-        return Object.keys(BI)
-    def rep_2(v):
-        return reprSync(v)
-    def str_2(v):
-        return strSync(v)
-    def to_list_sync(v):
-        return run0(toList(v))
-    return {"Interp": Interp, "parse": parseProgram, "lex": lex, "KW": Array.from(KW), "builtins": builtins_2, "host": host, "fn": fn, "toJs": toJs, "fromJs": fromJs, "mkDict": mkDict, "mkTuple": mkT, "Dict": Dict, "Raise": Raise, "err": err, "lint": lintNames, "Module": Module, "PyFunc": PyFunc, "PyInst": PyInst, "PyClass": PyClass, "BFn": BFn, "Bound": Bound, "rep": rep_2, "str": str_2, "typeName": typeName, "truthy": truthy, "kwGet": kwGet, "toListSync": to_list_sync, "methodNames": {"str": Object.keys(STR), "list": Object.keys(LIST), "dict": Object.keys(DICT), "set": Object.keys(SETM)}}
+    return {"Interp": Interp, "parse": parseProgram, "lex": lex, "KW": Array.from(KW), "builtins": lambda: Object.keys(BI), "host": host, "fn": fn, "toJs": toJs, "fromJs": fromJs, "mkDict": mkDict, "mkTuple": mkT, "Dict": Dict, "Raise": Raise, "err": err, "lint": lintNames, "Module": Module, "PyFunc": PyFunc, "PyInst": PyInst, "PyClass": PyClass, "BFn": BFn, "Bound": Bound, "rep": lambda v: reprSync(v), "str": lambda v: strSync(v), "typeName": typeName, "truthy": truthy, "kwGet": kwGet, "toListSync": lambda v: run0(toList(v)), "methodNames": {"str": Object.keys(STR), "list": Object.keys(LIST), "dict": Object.keys(DICT), "set": Object.keys(SETM)}}
 if typeof(window) != "undefined":
     window.OmiRipple = OmiRipple
 if typeof(module) != "undefined":
@@ -4450,16 +4035,14 @@ def RT(P, root, opt):
     stacks = []
     MOD = {"mlist": 1, "mgrid": 1, "mpad": 1, "maspect": 1, "msize": 1, "mpos": 1}
     MODS = {}
-    def each_n_2(n):
+    def each_n(n):
         NODES[n.id] = n
         state[n.id] = JSON.parse(JSON.stringify(n.props or {}))
         if MOD[n.type] and n.parent:
             (MODS[n.parent] := MODS[n.parent] or []).push({"t": n.type, "p": state[n.id]})
-    P.nodes.forEach(each_n_2)
+    P.nodes.forEach(each_n)
     def modp(id, t):
-        def find_x_2(x):
-            return x.t == t
-        m = (MODS[id] or []).find(find_x_2)
+        m = (MODS[id] or []).find(lambda x: x.t == t)
         return m.p if m else None
     def optNum(v):
         if v == "" or v == None:
@@ -4494,9 +4077,7 @@ def RT(P, root, opt):
         return {"mode": "flow", "dir": p.dir, "gap": p.gap, "align": p.align, "justify": p.justify}
     alive = True
     sigVal = None
-    def find_n(n):
-        return n.type == "screen"
-    ROOT = P.nodes.find(find_n) or P.nodes[0]
+    ROOT = P.nodes.find(lambda n: n.type == "screen") or P.nodes[0]
     # Values: numbers, text, true/false (1 = true, 0 = false, and back), lists, and Offset Values ({ __ofs, s: scale 0..1, o: pixels }).
     def isOfs(v):
         return not not v and typeof(v) == "object" and v.__ofs == True
@@ -4580,17 +4161,17 @@ def RT(P, root, opt):
                     if IMG_OK.test(s.trim()):
                         ne.setAttribute("src", s.trim())
                     ne.alt = c.getAttribute("alt") or ""
-                    def each_k_14(k):
+                    def each_k_9(k):
                         v = parseInt(c.getAttribute(k), 10)
                         if v > 0 and v < 4000:
                             ne.setAttribute(k, v)
-                    ["width", "height"].forEach(each_k_14)
+                    ["width", "height"].forEach(each_k_9)
                 if tag == "td" or tag == "th":
-                    def each_k_15(k):
+                    def each_k_10(k):
                         v = parseInt(c.getAttribute(k), 10)
                         if v > 0 and v < 100:
                             ne.setAttribute(k, v)
-                    ["colspan", "rowspan"].forEach(each_k_15)
+                    ["colspan", "rowspan"].forEach(each_k_10)
                 if c.getAttribute("title"):
                     ne.title = c.getAttribute("title")
                 walk(c, ne)
@@ -4598,13 +4179,9 @@ def RT(P, root, opt):
             Array.from(from_.childNodes).forEach(each_c)
         walk(doc.body, into)
     def lines(v):
-        def keep_l(l):
-            return l.trim() != ""
-        return txt(v).split(regex(r"\r?\n", "")).filter(keep_l)
+        return txt(v).split(regex(r"\r?\n", "")).filter(lambda l: l.trim() != "")
     def csvRows(v):
-        def keep_l_2(l):
-            return l.trim() != ""
-        def map_l_5(l):
+        def map_l(l):
             out = []
             cur = ""
             q = False
@@ -4627,7 +4204,7 @@ def RT(P, root, opt):
                     cur += c
             out.push(cur)
             return out
-        return txt(v).split(regex(r"\r?\n", "")).filter(keep_l_2).map(map_l_5)
+        return txt(v).split(regex(r"\r?\n", "")).filter(lambda l: l.trim() != "").map(map_l)
     def buildHtml(n):
         t = n.type
         p = state[n.id] or {}
@@ -4642,9 +4219,7 @@ def RT(P, root, opt):
             e.addEventListener("click", ck)
         elif t == "link":
             e = mk("a", "rt-a")
-            def on_click():
-                return emit(n.id, "clicked")
-            e.addEventListener("click", on_click)
+            e.addEventListener("click", lambda: emit(n.id, "clicked"))
         elif t == "list":
             e = mk("ol" if p.ordered else "ul", "rt-list")
             e.addEventListener("click", ck)
@@ -4858,9 +4433,7 @@ def RT(P, root, opt):
         elif t == "button":
             e = mk("button", "rt-button")
             e.type = "button"
-            def on_click_2():
-                return emit(n.id, "clicked")
-            e.addEventListener("click", on_click_2)
+            e.addEventListener("click", lambda: emit(n.id, "clicked"))
         elif t == "input":
             e = mk("input", "rt-input")
             def on_input_2():
@@ -5004,15 +4577,15 @@ def RT(P, root, opt):
                 def then_node(node):
                     if not alive or e.firstChild != w:
                         return
-                    def each_x_12(x):
+                    def each_x_4(x):
                         x.style.removeProperty("color")
                         x.removeAttribute("data-kd-fix")
-                    node.querySelectorAll("[data-kd-fix]").forEach(each_x_12)
+                    node.querySelectorAll("[data-kd-fix]").forEach(each_x_4)
                     w.textContent = ""
                     w.appendChild(node)
-                def on_error_2():
+                def on_error():
                     pass
-                window.KdLite.render(txt(p.text)).then(then_node).catch(on_error_2)
+                window.KdLite.render(txt(p.text)).then(then_node).catch(on_error)
             e.textContent = ""
             e.appendChild(w)
             e.style.display = "flex"
@@ -5068,9 +4641,7 @@ def RT(P, root, opt):
         if p.visible == False:
             e.style.display = "none"
     def needKd():
-        def any_n(n):
-            return n.type == "label" and (n.props or {}).kd
-        if window.KdLite or window.__omiKd or not P.nodes.some(any_n):
+        if window.KdLite or window.__omiKd or not P.nodes.some(lambda n: n.type == "label" and (n.props or {}).kd):
             return
         window.__omiKd = 1
         window.__KeydownNoAuto = True
@@ -5078,33 +4649,27 @@ def RT(P, root, opt):
         sc = document.createElement("script")
         sc.src = "https://radii-office.com/docs/kd-dark.js?v=20261219p"
         def onload_2():
-            def each_n_3(n):
+            def each_n_2(n):
                 if n.type == "label":
                     paint(n.id)
-            P.nodes.forEach(each_n_3)
+            P.nodes.forEach(each_n_2)
         sc.onload = onload_2
         document.head.appendChild(sc)
     def kids(id):
-        def keep_n(n):
-            return n.parent == id and not MOD[n.type]
-        return P.nodes.filter(keep_n)
+        return P.nodes.filter(lambda n: n.parent == id and not MOD[n.type])
     def buildTree(n, parentEl):
         build(n, parentEl)
         paint(n.id)
-        def each_k_16(k):
-            return buildTree(k, els[n.id] or parentEl)
-        kids(n.id).forEach(each_k_16)
+        kids(n.id).forEach(lambda k: buildTree(k, els[n.id] or parentEl))
     # ---------- running scripts ----------
-    def each_n_4(n):
-        def each_st(st):
+    def each_n_3(n):
+        def each_st_2(st):
             if st.blocks and st.blocks[0]:
                 stacks.push({"owner": n.id, "blocks": st.blocks})
-        return (n.script or []).forEach(each_st)
-    P.nodes.forEach(each_n_4)
+        return (n.script or []).forEach(each_st_2)
+    P.nodes.forEach(each_n_3)
     def sleep(ms):
-        def fn_ok_2(ok):
-            return setTimeout(ok, ms)
-        return Promise(fn_ok_2)
+        return Promise(lambda ok: setTimeout(ok, ms))
     def listOf(name):
         if not Array.isArray(vars[name]):
             vars[name] = []
@@ -5118,9 +4683,7 @@ def RT(P, root, opt):
     unhook = []
     def hook(target, name, fn, o):
         target.addEventListener(name, fn, o)
-        def push_fn():
-            return target.removeEventListener(name, fn, o)
-        unhook.push(push_fn)
+        unhook.push(lambda: target.removeEventListener(name, fn, o))
     def ev(x, ctx):
         if x == None:
             return ""
@@ -5153,9 +4716,7 @@ def RT(P, root, opt):
                 block:
                     const a = ev(x.a, ctx)
                     const b = ev(x.b, ctx)
-                    def fn_v(v):
-                        return typeof(v) == "boolean" or typeof(v) == "string" and regex(r"^(true|false)$", "i").test(v.trim())
-                    bl = fn_v
+                    bl = lambda v: typeof(v) == "boolean" or typeof(v) == "string" and regex(r"^(true|false)$", "i").test(v.trim())
                     eq = bool(a) == bool(b) if bl(a) or bl(b) else txt(a) == txt(b) or isFinite(parseFloat(a)) and isFinite(parseFloat(b)) and num(a) == num(b)
                     return eq if x.op == "=" else (num(a) < num(b) if x.op == "<" else (num(a) > num(b) if x.op == ">" else (num(a) <= num(b) if x.op == "<=" else (num(a) >= num(b) if x.op == ">=" else not eq))))
             case "logic":
@@ -5226,9 +4787,7 @@ def RT(P, root, opt):
                 block:
                     const l = vars[x.name]
                     const v = ev(x.v, ctx)
-                    def any_i(i):
-                        return txt(i) == txt(v)
-                    return Array.isArray(l) and l.some(any_i)
+                    return Array.isArray(l) and l.some(lambda i: txt(i) == txt(v))
             case "len":
                 return txt(ev(x.a, ctx)).length
             case "pyval":
@@ -5297,10 +4856,10 @@ def RT(P, root, opt):
             o.connect(g)
             g.connect(a.destination)
             o.start()
-            def later_4():
+            def later_3():
                 o.stop()
                 a.close()
-            setTimeout(later_4, 180)
+            setTimeout(later_3, 180)
         except Exception as e:
             pass
     async def run(blocks, ctx):
@@ -5405,12 +4964,8 @@ def RT(P, root, opt):
                 case "stopall":
                     alive = False
                     rpStop()
-                    def each_f(f):
-                        return f()
-                    unhook.forEach(each_f)
-                    def each_k_17(k):
-                        return clearInterval(timers[k])
-                    Object.keys(timers).forEach(each_k_17)
+                    unhook.forEach(lambda f: f())
+                    Object.keys(timers).forEach(lambda k: clearInterval(timers[k]))
                     if opt.stopped:
                         opt.stopped()
                     return
@@ -5442,32 +4997,24 @@ def RT(P, root, opt):
                         varChanged()
                         break
     def fire(pred, sig):
-        def each_st_2(st):
+        def each_st_3(st):
             h = st.blocks[0]
             if pred(h, st):
-                def on_error_3(e):
-                    return opt.error and opt.error(e)
-                run(st.blocks.slice(1), {"owner": st.owner, "sig": sig}).catch(on_error_3)
-        stacks.forEach(each_st_2)
+                run(st.blocks.slice(1), {"owner": st.owner, "sig": sig}).catch(lambda e: opt.error and opt.error(e))
+        stacks.forEach(each_st_3)
     def emit(id, event, val):
         if opt.design:
             return
         codeFire(id, event, val)
-        def fire_fn_h(h, st):
-            return h.t == "when" and idOf(h.node, st.owner) == id and h.event == event
-        fire(fire_fn_h, val)
+        fire(lambda h, st: h.t == "when" and idOf(h.node, st.owner) == id and h.event == event, val)
     def emitSignal(name, val):
         if rpSig[name] and alive:
-            def each_f_2(f):
-                return callRp(f, [val])
-            rpSig[name].slice().forEach(each_f_2)
-        def fire_fn_h_2(h):
-            return h.t == "recv" and txt(h.name) == name
-        fire(fire_fn_h_2, val)
+            rpSig[name].slice().forEach(lambda f: callRp(f, [val]))
+        fire(lambda h: h.t == "recv" and txt(h.name) == name, val)
     # variable watchers (the little boxes on the stage)
     watchEl = {}
     def watchers():
-        def each_k_18(k):
+        def each_k_11(k):
             if not P.watch[k]:
                 return
             if not watchEl[k]:
@@ -5476,15 +5023,13 @@ def RT(P, root, opt):
                 root.appendChild(w)
                 watchEl[k] = w
             watchEl[k].textContent = k + ": " + txt(vars[k])
-        Object.keys(P.watch or {}).forEach(each_k_18)
+        Object.keys(P.watch or {}).forEach(each_k_11)
     def varChanged():
         watchers()
         if opt.onVar:
             opt.onVar(vars)
     # ---------- Suave inside the app: SuaveScript nodes run at the start, and the Suave blocks run or ask for a value. Suave code can use node_get, node_set, app_emit, app_say, var_get and var_set. ----------
-    def any_n_2(n):
-        return n.type == "suave" or JSON.stringify(n.script or []).indexOf("\"t\":\"suave") >= 0
-    usesSuave = not opt.design and P.nodes.some(any_n_2)
+    usesSuave = not opt.design and P.nodes.some(lambda n: n.type == "suave" or JSON.stringify(n.script or []).indexOf("\"t\":\"suave") >= 0)
     SV = None
     PRELUDE = "use std.js\nlet _o = js.global(\"OmiApp\")\nfn node_get(name, prop) { js.call(_o, \"get\", name, prop) }\nfn node_set(name, prop, value) { js.call(_o, \"set\", name, prop, value); none }\nfn app_emit(name, value = none) { js.call(_o, \"emit\", name, value); none }\nfn app_say(text) { js.call(_o, \"say\", \"{text}\"); none }\nfn var_get(name) { js.call(_o, \"getvar\", name) }\nfn var_set(name, value) { js.call(_o, \"setvar\", name, value); none }\n"
     def loadSuave():
@@ -5492,29 +5037,21 @@ def RT(P, root, opt):
             return Promise.resolve(window.Suave)
         if window.__omiSuave:
             return window.__omiSuave
-        def fn_ok_3(ok, no):
+        def fn_ok(ok, no):
             s = document.createElement("script")
             s.src = opt.suaveUrl or window.OMI_SUAVE_URL or "https://radii-office.com/omicron/apps/suave.js"
-            def onload_3():
-                return ok(window.Suave) if window.Suave else no(Error("Suave did not start"))
-            s.onload = onload_3
-            def onerror_2():
-                return no(Error("Suave could not be loaded. Check your connection."))
-            s.onerror = onerror_2
+            s.onload = lambda: ok(window.Suave) if window.Suave else no(Error("Suave did not start"))
+            s.onerror = lambda: no(Error("Suave could not be loaded. Check your connection."))
             document.head.appendChild(s)
-        return (window.__omiSuave := Promise(fn_ok_3))
+        return (window.__omiSuave := Promise(fn_ok))
     def idByName(k):
-        def find_x_3(x):
-            return x.id == k
-        def find_x_4(x):
-            return x.name == k
-        n = P.nodes.find(find_x_3) or P.nodes.find(find_x_4)
+        n = P.nodes.find(lambda x: x.id == k) or P.nodes.find(lambda x: x.name == k)
         return n.id if n else None
     def startSuave():
         def then_api(api):
             S = new api.Suave()
             SV = {"api": api, "S": S}
-            def get_8(n, p):
+            def get_5(n, p):
                 id = idByName(n)
                 return ("" if (state[id] or {})[p] == None else state[id][p]) if id else ""
             def set_2(n, p, v):
@@ -5532,21 +5069,15 @@ def RT(P, root, opt):
                 else:
                     alert(String(t))
                 return None
-            def getvar_2(n):
-                return "" if vars[n] == None else vars[n]
             def setvar_2(n, v):
                 vars[n] = v
                 varChanged()
                 return None
-            window.OmiApp = {"get": get_8, "set": set_2, "emit": emit_2, "say": say_2, "getvar": getvar_2, "setvar": setvar_2}
+            window.OmiApp = {"get": get_5, "set": set_2, "emit": emit_2, "say": say_2, "getvar": lambda n: "" if vars[n] == None else vars[n], "setvar": setvar_2}
             chain = Promise.resolve(S.run(PRELUDE, "omicron-prelude"))
-            def keep_n_2(n):
-                return n.type == "suave"
-            def each_n_5(n):
-                def then_2():
-                    return S.run(String((state[n.id] or {}).code or ""), n.name or "SuaveScript")
-                chain = chain.then(then_2)
-            P.nodes.filter(keep_n_2).forEach(each_n_5)
+            def each_n_4(n):
+                chain = chain.then(lambda: S.run(String((state[n.id] or {}).code or ""), n.name or "SuaveScript"))
+            P.nodes.filter(lambda n: n.type == "suave").forEach(each_n_4)
             return chain
         return loadSuave().then(then_api)
     def suaveEval(src, wantPromise):
@@ -5565,13 +5096,9 @@ def RT(P, root, opt):
             return ""
     # ---------- Ripple, the Python-like language, running inside the app ----------
     # Code units (project.code) run when the app starts. Every node is an object in the code, named like the node (Title, Button1...). Events are wired by name (def Button1_clicked():) or with Button1.on("clicked", fn).
-    def keep_u(u):
-        return u and regex(r"^[ \t]*[^#\s]", "m").test(String(u.code or ""))
-    units = P.code.filter(keep_u) if not opt.design and Array.isArray(P.code) else []
+    units = P.code.filter(lambda u: u and regex(r"^[ \t]*[^#\s]", "m").test(String(u.code or ""))) if not opt.design and Array.isArray(P.code) else []
     usesRipple = units.length > 0 and typeof(OmiRipple) == "function"
-    def map_n(n):
-        return n.script or []
-    blockCode = not opt.design and typeof(OmiRipple) == "function" and JSON.stringify(P.nodes.map(map_n)).indexOf("\"t\":\"py") >= 0
+    blockCode = not opt.design and typeof(OmiRipple) == "function" and JSON.stringify(P.nodes.map(lambda n: n.script or [])).indexOf("\"t\":\"py") >= 0
     RP = None
     IP2 = None
     dynN = 0
@@ -5604,12 +5131,12 @@ def RT(P, root, opt):
     def didYouMean(w, list):
         best = None
         bd = 99
-        def each_x_13(x):
+        def each_x_5(x):
             d = lev(w.toLowerCase(), x.toLowerCase())
             if d < bd:
                 bd = d
                 best = x
-        list.forEach(each_x_13)
+        list.forEach(each_x_5)
         return ". Did you mean '" + best + "'?" if best and bd <= Math.max(2, Math.floor(w.length / 3)) else ""
     def plain(v):
         return RP.str(v) if v is not null and typeof(v) == "object" and not Array.isArray(v) else ("" if v == undefined else v)
@@ -5623,9 +5150,7 @@ def RT(P, root, opt):
             b.id = "omi-fault"
             b.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;max-height:40%;overflow:auto;margin:0;padding:10px 12px;border-radius:10px;background:#3b0d12;color:#fecaca;font:12px/1.5 ui-monospace,Menlo,monospace;z-index:99999;white-space:pre-wrap;box-shadow:0 6px 24px rgba(0,0,0,.35)"
             b.title = "Click to close"
-            def onclick_2():
-                return b.remove()
-            b.onclick = onclick_2
+            b.onclick = lambda: b.remove()
             document.body.appendChild(b)
         b.textContent = info.text + "\n\n(click to close)"
     def faultInfo(i):
@@ -5644,11 +5169,7 @@ def RT(P, root, opt):
     def argCount(f):
         g = f.fn if isinstance(f, RP.Bound) else f
         ps = g.params or []
-        def any_p_5(p):
-            return p.star == "*"
-        def keep_p_2(p):
-            return not p.star and not p.kwonly
-        return 99 if ps.some(any_p_5) else Math.max(0, ps.filter(keep_p_2).length - (1 if isinstance(f, RP.Bound) else 0))
+        return 99 if ps.some(lambda p: p.star == "*") else Math.max(0, ps.filter(lambda p: not p.star and not p.kwonly).length - (1 if isinstance(f, RP.Bound) else 0))
     def callRp(f, args):
         if not IP2 or not alive:
             return
@@ -5656,9 +5177,7 @@ def RT(P, root, opt):
     def codeFire(id, event, val):
         l = rpH[id + ":" + event]
         if l and alive:
-            def each_f_3(f):
-                return callRp(f, [] if event == "clicked" or event == "tick" else [val])
-            l.slice().forEach(each_f_3)
+            l.slice().forEach(lambda f: callRp(f, [] if event == "clicked" or event == "tick" else [val]))
     def addHandler(id, event, f):
         if not EVENTS.includes(event):
             raise RP.err("ValueError", "'" + event + "' is not an event" + didYouMean(event, EVENTS) + " (events: " + EVENTS.join(", ") + ")")
@@ -5668,20 +5187,14 @@ def RT(P, root, opt):
     def uniqueNm(b):
         i = 1
         n = b
-        def any_x_2(x):
-            return x.name == n
-        while P.nodes.some(any_x_2):
+        while P.nodes.some(lambda x: x.name == n):
             i += 1
             n = b + i
         return n
     def kidsHosts(id):
-        def map_k_3(k):
-            return nodeHost(k.id)
-        return kids(id).map(map_k_3)
+        return kids(id).map(lambda k: nodeHost(k.id))
     def propNames(id):
-        def keep_k(k):
-            return not HIDDEN[k]
-        return Object.keys(state[id] or {}).filter(keep_k).concat(["x", "y", "width", "height"])
+        return Object.keys(state[id] or {}).filter(lambda k: not HIDDEN[k]).concat(["x", "y", "width", "height"])
     def geoGet(id, k):
         p = state[id]
         e = els[id]
@@ -5754,19 +5267,11 @@ def RT(P, root, opt):
         def fnm_fn_8():
             removeNode(id)
             return None
-        def fnm_fn_a_4(a, k):
-            return createNode(String(a[0]), id, k)
-        def fnm_fn_a_5(a):
-            def find_x_5(x):
-                return x.name == a[0] and not MOD[x.type]
-            m = P.nodes.find(find_x_5)
+        def fnm_fn_a_4(a):
+            m = P.nodes.find(lambda x: x.name == a[0] and not MOD[x.type])
             return nodeHost(m.id) if m else None
-        meth = {"click": fnm("click", fnm_fn), "focus": fnm("focus", fnm_fn_2), "clear": fnm("clear", fnm_fn_3), "start": fnm("start", fnm_fn_4), "stop": fnm("stop", fnm_fn_5), "show": fnm("show", fnm_fn_6), "hide": fnm("hide", fnm_fn_7), "move": fnm("move", fnm_fn_a), "resize": fnm("resize", fnm_fn_a_2), "on": fnm("on", fnm_fn_a_3), "remove": fnm("remove", fnm_fn_8), "add": fnm("add", fnm_fn_a_4), "find": fnm("find", fnm_fn_a_5)}
-        def repr_4():
-            return "<" + n.type + " " + n.name + ">"
-        def keys_3():
-            return Object.keys(meth).concat(propNames(id), ["name", "type", "parent", "children"])
-        def get_9(k):
+        meth = {"click": fnm("click", fnm_fn), "focus": fnm("focus", fnm_fn_2), "clear": fnm("clear", fnm_fn_3), "start": fnm("start", fnm_fn_4), "stop": fnm("stop", fnm_fn_5), "show": fnm("show", fnm_fn_6), "hide": fnm("hide", fnm_fn_7), "move": fnm("move", fnm_fn_a), "resize": fnm("resize", fnm_fn_a_2), "on": fnm("on", fnm_fn_a_3), "remove": fnm("remove", fnm_fn_8), "add": fnm("add", lambda a, k: createNode(String(a[0]), id, k)), "find": fnm("find", fnm_fn_a_4)}
+        def get_6(k):
             if meth[k]:
                 return meth[k]
             if k == "name":
@@ -5793,7 +5298,7 @@ def RT(P, root, opt):
                 setProp(id, k, None if v == undefined else v)
                 return
             raise RP.err("AttributeError", "'" + n.name + "' (a " + n.type + ") has no property '" + k + "'" + didYouMean(k, propNames(id)))
-        h = RP.host({"type": n.type, "repr": repr_4, "keys": keys_3, "get": get_9, "set": set_3})
+        h = RP.host({"type": n.type, "repr": lambda: "<" + n.type + " " + n.name + ">", "keys": lambda: Object.keys(meth).concat(propNames(id), ["name", "type", "parent", "children"]), "get": get_6, "set": set_3})
         return (rpHost[id] := h)
     def regIdent(n):
         s = ident(n.name)
@@ -5807,31 +5312,27 @@ def RT(P, root, opt):
     def createNode(type, parentId, props):
         T = (P.defaults or {})[String(type).toLowerCase()]
         if not T:
-            def keep_k_2(k):
-                return not MOD[k]
-            raise RP.err("ValueError", "unknown component type '" + type + "'. Try: " + Object.keys(P.defaults or {}).filter(keep_k_2).join(", "))
+            raise RP.err("ValueError", "unknown component type '" + type + "'. Try: " + Object.keys(P.defaults or {}).filter(lambda k: not MOD[k]).join(", "))
         pid = parentId if parentId and NODES[parentId] else ROOT.id
         props = Object.assign({}, props) if props else {}
         nm = String(props.name) if props.name else uniqueNm(String(type)[0].toUpperCase() + String(type).slice(1).toLowerCase())
         del props.name
         geo = {}
-        def each_k_19(k):
+        def each_k_12(k):
             if props[k] != undefined:
                 geo[k] = props[k]
                 del props[k]
-        ["x", "y", "width", "height"].forEach(each_k_19)
-        def each_k_20(k):
+        ["x", "y", "width", "height"].forEach(each_k_12)
+        def each_k_13(k):
             props[k] = RP.toJs(props[k])
-        Object.keys(props).forEach(each_k_20)
+        Object.keys(props).forEach(each_k_13)
         n = {"id": "r" + (++dynN), "type": String(type).toLowerCase(), "name": nm, "parent": pid, "props": Object.assign(JSON.parse(JSON.stringify(T)), props), "script": []}
         P.nodes.push(n)
         NODES[n.id] = n
         state[n.id] = JSON.parse(JSON.stringify(n.props))
         buildTree(n, els[pid])
         paint(pid)
-        def each_k_21(k):
-            return geoSet(n.id, k, geo[k])
-        Object.keys(geo).forEach(each_k_21)
+        Object.keys(geo).forEach(lambda k: geoSet(n.id, k, geo[k]))
         regIdent(n)
         return nodeHost(n.id)
     def removeNode(id):
@@ -5839,43 +5340,41 @@ def RT(P, root, opt):
         more = True
         while more:
             more = False
-            def each_n_6(n):
+            def each_n_5(n):
                 if not gone.has(n.id) and gone.has(n.parent):
                     gone.add(n.id)
                     more = True
-            P.nodes.forEach(each_n_6)
-        def each_g_2(g):
+            P.nodes.forEach(each_n_5)
+        def each_g(g):
             if els[g] and els[g].parentNode:
                 els[g].remove()
-            def each_k_22(k):
+            def each_k_14(k):
                 if rpName[k] == g:
                     del rpName[k]
                     if IP2:
                         del IP2.G.v[k]
-            Object.keys(rpName).forEach(each_k_22)
+            Object.keys(rpName).forEach(each_k_14)
             del els[g]
             del rpHost[g]
-            def each_k_23(k):
+            def each_k_15(k):
                 if k.indexOf(g + ":") == 0:
                     del rpH[k]
-            Object.keys(rpH).forEach(each_k_23)
+            Object.keys(rpH).forEach(each_k_15)
             del NODES[g]
             del state[g]
-        gone.forEach(each_g_2)
-        def keep_n_3(n):
-            return not gone.has(n.id)
-        P.nodes = P.nodes.filter(keep_n_3)
+        gone.forEach(each_g)
+        P.nodes = P.nodes.filter(lambda n: not gone.has(n.id))
     def storeKey(k):
         return "omiapp:" + (P.name or "app") + ":" + k
     def timerHost(stop):
-        def get_10(k):
-            def fn_fn_18():
+        def get_7(k):
+            def fn_fn_4():
                 stop()
                 return None
-            return RP.fn("cancel", fn_fn_18) if k == "cancel" else undefined
-        return RP.host({"type": "Timer", "get": get_10})
+            return RP.fn("cancel", fn_fn_4) if k == "cancel" else undefined
+        return RP.host({"type": "Timer", "get": get_7})
     def httpFetch(method):
-        def fn_fn_a_39(a, k):
+        def fn_fn_a_23(a, k):
             url = String(a[0])
             if not regex(r"^https:\/\/", "i").test(url) and not regex(r"^http:\/\/(localhost|127\.0\.0\.1)", "i").test(url):
                 raise RP.err("ValueError", "http only talks to https:// addresses")
@@ -5890,97 +5389,74 @@ def RT(P, root, opt):
                 init.headers["Content-Type"] = "application/json"
             elif dt != undefined:
                 init.body = dt if typeof(dt) == "string" else JSON.stringify(RP.toJs(dt))
-            def later_5():
-                return ac.abort()
             ac = AbortController()
-            to = setTimeout(later_5, 20000)
+            to = setTimeout(lambda: ac.abort(), 20000)
             init.signal = ac.signal
             def then_r(r):
-                def then_t(t):
+                def then_t_2(t):
                     clearTimeout(to)
-                    def repr_5():
-                        return "<Response " + r.status + ">"
-                    def get_11(n):
-                        def fn_fn_19():
+                    def get_9(n):
+                        def fn_fn_8():
                             try:
                                 return RP.fromJs(JSON.parse(t))
                             except Exception as e:
                                 raise RP.err("ValueError", "the answer is not JSON")
-                        return {"status": r.status, "ok": r.ok, "text": t, "url": r.url, "json": RP.fn("json", fn_fn_19)}[n]
-                    return RP.host({"type": "Response", "repr": repr_5, "get": get_11})
-                return r.text().then(then_t)
-            def then_e_2(e):
+                        return {"status": r.status, "ok": r.ok, "text": t, "url": r.url, "json": RP.fn("json", fn_fn_8)}[n]
+                    return RP.host({"type": "Response", "repr": lambda: "<Response " + r.status + ">", "get": get_9})
+                return r.text().then(then_t_2)
+            def then_e(e):
                 clearTimeout(to)
                 raise RP.err("OSError", "could not reach " + url + (" (it took too long)" if e and e.name == "AbortError" else ""))
-            return fetch(url, init).then(then_r, then_e_2)
-        return RP.fn(method, fn_fn_a_39)
+            return fetch(url, init).then(then_r, then_e)
+        return RP.fn(method, fn_fn_a_23)
     def startRipple():
         RP = OmiRipple()
         mods = {}
-        def fn_fn_a_40(a):
-            def map_x_10(x):
-                return RP.str(x)
-            m = a.map(map_x_10).join(" ")
+        def fn_fn_a_24(a):
+            m = a.map(lambda x: RP.str(x)).join(" ")
             if opt.say:
                 opt.say(m)
             else:
                 alert(m)
             return None
-        sayFn = RP.fn("say", fn_fn_a_40)
+        sayFn = RP.fn("say", fn_fn_a_24)
         def out_2(t, kind):
             if opt.print:
                 opt.print(t, kind or "out")
             else:
                 console.log(t.replace(regex(r"\n$", ""), ""))
-        def ask_2(p):
-            return opt.ask(p) if opt.ask else Promise.resolve(window.prompt(p) or "" if window.prompt else "")
         def reduce_o(o, u):
             o[String(u.name or "unit").replace(regex(r"\.(py|rpl)$", ""), "")] = u.code
             return o
-        IP2 = new RP.Interp({"out": out_2, "error": faultInfo, "ask": ask_2, "units": units.slice(1).reduce(reduce_o, {}), "modules": mods, "onPause": opt.onPause})
+        IP2 = new RP.Interp({"out": out_2, "error": faultInfo, "ask": lambda p: opt.ask(p) if opt.ask else Promise.resolve(window.prompt(p) or "" if window.prompt else ""), "units": units.slice(1).reduce(reduce_o, {}), "modules": mods, "onPause": opt.onPause})
         # names the code can use anywhere
-        def repr_6():
-            return RP.str(RP.fromJs(vars))
-        def get_12(k):
-            def fn_fn_20():
-                return Object.keys(vars)
-            return RP.fn("keys", fn_fn_20) if k == "keys" else (None if vars[k] == undefined else vars[k])
         def set_4(k, v):
             vars[k] = v
             varChanged()
-        def item_3(k):
-            return None if vars[k] == undefined else vars[k]
         def set_item(k, v):
             vars[k] = v
             varChanged()
-        def has_2(k):
-            return k in vars
-        def iter_2():
-            return Object.keys(vars)
-        def len_2():
-            return Object.keys(vars).length
-        varsHost = RP.host({"type": "vars", "repr": repr_6, "get": get_12, "set": set_4, "item": item_3, "setItem": set_item, "has": has_2, "iter": iter_2, "len": len_2})
-        def get_13(k):
-            def fn_fn_a_41(a):
+        varsHost = RP.host({"type": "vars", "repr": lambda: RP.str(RP.fromJs(vars)), "get": lambda k: RP.fn("keys", lambda: Object.keys(vars)) if k == "keys" else (None if vars[k] == undefined else vars[k]), "set": set_4, "item": lambda k: None if vars[k] == undefined else vars[k], "setItem": set_item, "has": lambda k: k in vars, "iter": lambda: Object.keys(vars), "len": lambda: Object.keys(vars).length})
+        def get_10(k):
+            def fn_fn_a_28(a):
                 try:
                     s = localStorage.getItem(storeKey(a[0]))
                     return (a[1] if a.length > 1 else None) if s is null else RP.fromJs(JSON.parse(s))
                 except Exception as e:
                     return a[1] if a.length > 1 else None
-            def fn_fn_a_42(a):
+            def fn_fn_a_29(a):
                 try:
                     localStorage.setItem(storeKey(a[0]), JSON.stringify(RP.toJs(a[1])))
                 except Exception as e:
                     raise RP.err("OSError", "could not save (the storage is full or blocked)")
                 return None
-            def fn_fn_a_43(a):
+            def fn_fn_a_30(a):
                 try:
                     localStorage.removeItem(storeKey(a[0]))
                 except Exception as e:
-                    # blocked
                     pass
                 return None
-            def fn_fn_21():
+            def fn_fn_10():
                 o = []
                 p = storeKey("")
                 try:
@@ -5989,79 +5465,50 @@ def RT(P, root, opt):
                         if k.indexOf(p) == 0:
                             o.push(k.slice(p.length))
                 except Exception as e:
-                    # blocked
                     pass
                 return o
-            return {"get": RP.fn("get", fn_fn_a_41), "set": RP.fn("set", fn_fn_a_42), "delete": RP.fn("delete", fn_fn_a_43), "keys": RP.fn("keys", fn_fn_21)}[k]
-        storage = RP.host({"type": "storage", "get": get_13})
-        def fn_fn_a_44(a):
+            return {"get": RP.fn("get", fn_fn_a_28), "set": RP.fn("set", fn_fn_a_29), "delete": RP.fn("delete", fn_fn_a_30), "keys": RP.fn("keys", fn_fn_10)}[k]
+        storage = RP.host({"type": "storage", "get": get_10})
+        def fn_fn_a_31(a):
             f = a[1]
-            def later_6():
-                return callRp(f, [])
-            t = setTimeout(later_6, Math.max(0, num(a[0])) * 1000)
-            def push_fn_2():
-                return clearTimeout(t)
-            rpTimers.push(push_fn_2)
-            def timer_host_fn():
-                return clearTimeout(t)
-            return timerHost(timer_host_fn)
-        after = RP.fn("after", fn_fn_a_44)
-        def fn_fn_a_45(a):
+            t = setTimeout(lambda: callRp(f, []), Math.max(0, num(a[0])) * 1000)
+            rpTimers.push(lambda: clearTimeout(t))
+            return timerHost(lambda: clearTimeout(t))
+        after = RP.fn("after", fn_fn_a_31)
+        def fn_fn_a_32(a):
             f = a[1]
-            def every_3():
-                return callRp(f, [])
-            t = setInterval(every_3, Math.max(0.02, num(a[0])) * 1000)
-            def push_fn_3():
-                return clearInterval(t)
-            rpTimers.push(push_fn_3)
-            def timer_host_fn_2():
-                return clearInterval(t)
-            return timerHost(timer_host_fn_2)
-        every = RP.fn("every", fn_fn_a_45)
-        def fn_fn_a_46(a):
+            t = setInterval(lambda: callRp(f, []), Math.max(0.02, num(a[0])) * 1000)
+            rpTimers.push(lambda: clearInterval(t))
+            return timerHost(lambda: clearInterval(t))
+        every = RP.fn("every", fn_fn_a_32)
+        def fn_fn_a_33(a):
             emitSignal(String(a[0]), a[1] if a.length > 1 else None)
             return None
-        emitFn = RP.fn("emit", fn_fn_a_46)
-        def repr_7():
-            return "<app " + (P.name or "") + ">"
-        def keys_4():
-            return ["say", "emit", "on", "after", "every", "vars", "storage", "node", "nodes", "create", "width", "height", "title", "stop", "beep"]
-        def get_14(k):
-            def fn_fn_a_47(a):
+        emitFn = RP.fn("emit", fn_fn_a_33)
+        def get_11(k):
+            def fn_fn_a_37(a):
                 beep(a[0] if a.length else 440)
                 return None
-            def fn_fn_22():
+            def fn_fn_12():
                 rpStop()
                 return None
-            def fn_fn_a_48(a):
+            def fn_fn_a_38(a):
                 def reg(name, f):
                     (rpSig[name] := rpSig[name] or []).push(f)
                 if a.length > 1:
                     reg(String(a[0]), a[1])
                     return None
-                def fn_fn_b_2(b):
+                def fn_fn_b_3(b):
                     reg(String(a[0]), b[0])
                     return b[0]
-                return RP.fn("on-decorator", fn_fn_b_2)
-            def fn_fn_a_49(a):
-                def find_x_6(x):
-                    return x.name == a[0] and not MOD[x.type]
-                m = P.nodes.find(find_x_6)
+                return RP.fn("on-decorator", fn_fn_b_3)
+            def fn_fn_a_39(a):
+                m = P.nodes.find(lambda x: x.name == a[0] and not MOD[x.type])
                 if not m:
-                    def map_x_11(x):
-                        return x.name
-                    raise RP.err("ValueError", "there is no node called '" + a[0] + "'" + didYouMean(String(a[0]), P.nodes.map(map_x_11)))
+                    raise RP.err("ValueError", "there is no node called '" + a[0] + "'" + didYouMean(String(a[0]), P.nodes.map(lambda x: x.name)))
                 return nodeHost(m.id)
-            def keep_x_10(x):
-                return not MOD[x.type]
-            def map_x_12(x):
-                return nodeHost(x.id)
-            def fn_fn_a_50(a, k):
-                def find_id(id):
-                    return rpHost[id] == a[1]
-                return createNode(String(a[0]), Object.keys(rpHost).find(find_id) if a[1] and a[1].spec else None, k)
-            return {"say": sayFn, "emit": emitFn, "after": after, "every": every, "vars": varsHost, "storage": storage, "width": root.clientWidth, "height": root.clientHeight, "title": P.name or "", "beep": RP.fn("beep", fn_fn_a_47), "stop": RP.fn("stop", fn_fn_22), "on": RP.fn("on", fn_fn_a_48), "node": RP.fn("node", fn_fn_a_49), "nodes": P.nodes.filter(keep_x_10).map(map_x_12), "create": RP.fn("create", fn_fn_a_50)}[k]
-        appH = RP.host({"type": "app", "repr": repr_7, "keys": keys_4, "get": get_14})
+            return {"say": sayFn, "emit": emitFn, "after": after, "every": every, "vars": varsHost, "storage": storage, "width": root.clientWidth, "height": root.clientHeight, "title": P.name or "", "beep": RP.fn("beep", fn_fn_a_37), "stop": RP.fn("stop", fn_fn_12), "on": RP.fn("on", fn_fn_a_38), "node": RP.fn("node", fn_fn_a_39), "nodes": P.nodes.filter(lambda x: not MOD[x.type]).map(lambda x: nodeHost(x.id)), "create": RP.fn("create", lambda a, k: createNode(String(a[0]), Object.keys(rpHost).find(lambda id: rpHost[id] == a[1]) if a[1] and a[1].spec else None, k))}[k]
+        appH = RP.host({"type": "app", "repr": lambda: "<app " + (P.name or "") + ">", "keys": lambda: ["say", "emit", "on", "after", "every", "vars", "storage", "node", "nodes", "create", "width", "height", "title", "stop", "beep"], "get": get_11})
         IP2.setGlobal("app", appH)
         IP2.setGlobal("vars", varsHost)
         IP2.setGlobal("storage", storage)
@@ -6071,16 +5518,12 @@ def RT(P, root, opt):
         IP2.setGlobal("every", every)
         mods.http = new RP.Module("http", {"get": httpFetch("get"), "post": httpFetch("post"), "put": httpFetch("put"), "delete": httpFetch("delete")})
         IP2.setGlobal("http", mods.http)
-        def keep_n_4(n):
-            return not MOD[n.type]
-        def each_n_7(n):
-            return regIdent(n)
-        P.nodes.filter(keep_n_4).forEach(each_n_7)
+        P.nodes.filter(lambda n: not MOD[n.type]).forEach(lambda n: regIdent(n))
         if opt.debug:
             IP2.setBreakpoints(opt.debug.breakpoints or [])
         first = units[0]
         file = String(first.name or "main").replace(regex(r"\.(py|rpl)$", ""), "")
-        def then_3():
+        def then_2():
             # wire the handlers named like their node: def Button1_clicked(): ..., def on_key(key): ..., def on_signal_go(value): ...
             def each_global_fn_k(k, v):
                 if not isinstance(v, RP.PyFunc):
@@ -6093,22 +5536,18 @@ def RT(P, root, opt):
                 elif (m := regex(r"^on_signal_(.+)$", "").exec(k)):
                     (rpSig[m[1]] := rpSig[m[1]] or []).push(v)
             IP2.eachGlobal(each_global_fn_k)
-        return IP2.runUnit(first.code, file).then(then_3)
+        return IP2.runUnit(first.code, file).then(then_2)
     def rpStop():
         if IP2:
             IP2.stop()
-        def each_f_4(f):
-            return f()
-        rpTimers.forEach(each_f_4)
+        rpTimers.forEach(lambda f: f())
         rpTimers.length = 0
     def rpRun(src):
         if not IP2:
             return Promise.resolve()
-        def then_4():
+        def then_3():
             pass
-        def then_e_3(e):
-            return reportRp(e)
-        return IP2.evalLine(src).then(then_4, then_e_3)
+        return IP2.evalLine(src).then(then_3, lambda e: reportRp(e))
     def rpSync(src, fnName, args):
         if not IP2:
             return ""
@@ -6125,11 +5564,7 @@ def RT(P, root, opt):
             else:
                 console.log(t.replace(regex(r"\n$", ""), ""))
         IP2 = new RP.Interp({"out": out_3, "error": faultInfo})
-        def keep_n_5(n):
-            return not MOD[n.type]
-        def each_n_8(n):
-            return regIdent(n)
-        P.nodes.filter(keep_n_5).forEach(each_n_8)
+        P.nodes.filter(lambda n: not MOD[n.type]).forEach(lambda n: regIdent(n))
     # ---------- go ----------
     root.textContent = ""
     if ROOT:
@@ -6146,12 +5581,8 @@ def RT(P, root, opt):
             k = e.key.toLowerCase()
             if not keys[k]:
                 keys[k] = True
-                def fire_fn_h_3(h):
-                    return h.t == "whenkey" and normKey(txt(h.key)) == k
-                fire(fire_fn_h_3, k)
-                def each_f_5(f):
-                    return callRp(f, [e.key])
-                rpKey.forEach(each_f_5)
+                fire(lambda h: h.t == "whenkey" and normKey(txt(h.key)) == k, k)
+                rpKey.forEach(lambda f: callRp(f, [e.key]))
         hook(document, "keydown", hook_fn_e)
         def hook_fn_e_2(e):
             keys[e.key.toLowerCase()] = False
@@ -6166,33 +5597,25 @@ def RT(P, root, opt):
         hook(document, "pointerup", hook_fn)
         sw = root.clientWidth
         sh = root.clientHeight
-        def fn_7():
+        def fn_3():
             if root.clientWidth != sw or root.clientHeight != sh:
                 sw = root.clientWidth
                 sh = root.clientHeight
-                def fire_fn_h_4(h):
-                    return h.t == "whenscreen"
-                fire(fire_fn_h_4)
-        sized = fn_7
+                fire(lambda h: h.t == "whenscreen")
+        sized = fn_3
         hook(window, "resize", sized)
         if window.ResizeObserver:
             ro = ResizeObserver(sized)
             ro.observe(root)
-            def push_fn_4():
-                return ro.disconnect()
-            unhook.push(push_fn_4)
+            unhook.push(lambda: ro.disconnect())
     def begin():
         if not alive:
             return
-        def keep_n_6(n):
-            return n.type == "timer"
-        def each_n_9(n):
+        def each_n_6(n):
             if state[n.id].running:
                 timerSet(n.id)
-        P.nodes.filter(keep_n_6).forEach(each_n_9)
-        def fire_fn_h_5(h):
-            return h.t == "start"
-        fire(fire_fn_h_5)
+        P.nodes.filter(lambda n: n.type == "timer").forEach(each_n_6)
+        fire(lambda h: h.t == "start")
     def bootFail(e):
         if e and e.rpAbort:
             return
@@ -6205,47 +5628,29 @@ def RT(P, root, opt):
     if not opt.design:
         boot = Promise.resolve()
         if usesSuave:
-            def then_5():
-                return startSuave()
-            boot = boot.then(then_5)
+            boot = boot.then(lambda: startSuave())
         if usesRipple:
-            def then_6():
-                return startRipple()
-            boot = boot.then(then_6)
+            boot = boot.then(lambda: startRipple())
         elif blockCode:
             startBlockCode()
-        def then_e_4(e):
+        def then_e_2(e):
             bootFail(e)
             begin()
-        boot.then(begin, then_e_4)
+        boot.then(begin, then_e_2)
     def runStack(owner, blocks):
         bl = blocks.slice(1) if blocks[0] and ["start", "when", "recv"].includes(blocks[0].t) else blocks
-        def on_error_4(e):
-            return opt.error and opt.error(e)
-        run(bl, {"owner": owner, "sig": None}).catch(on_error_4)
+        run(bl, {"owner": owner, "sig": None}).catch(lambda e: opt.error and opt.error(e))
     def stop_2():
         alive = False
         rpStop()
         if window.OmiApp and SV:
             del window.OmiApp
-        def each_f_6(f):
-            return f()
-        unhook.forEach(each_f_6)
-        def each_k_24(k):
-            return clearInterval(timers[k])
-        Object.keys(timers).forEach(each_k_24)
-    def vars_2():
-        return vars
-    def state_2():
-        return state
-    def ripple_2():
-        return IP2
-    def rp_2():
-        return RP
-    return {"runStack": runStack, "stop": stop_2, "vars": vars_2, "state": state_2, "els": els, "ripple": ripple_2, "rp": rp_2}
+        unhook.forEach(lambda f: f())
+        Object.keys(timers).forEach(lambda k: clearInterval(timers[k]))
+    return {"runStack": runStack, "stop": stop_2, "vars": lambda: vars, "state": lambda: state, "els": els, "ripple": lambda: IP2, "rp": lambda: RP}
 if typeof(window) != "undefined":
     window.OmiRT = RT
-def fn_wlg8():
+def fn_58tw():
     use strict
     # ---- 00-core.js ----
     # Omicron editor, part 1: helpers, icons, the registry of component and modifier types, and the project itself.
@@ -6269,9 +5674,7 @@ def fn_wlg8():
             e.innerHTML = h
         return e
     def esc(s):
-        def replace_c(c):
-            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-        return String("" if s == None else s).replace(regex(r'[&<>"]', "g"), replace_c)
+        return String("" if s == None else s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
     def clone(o):
         return JSON.parse(JSON.stringify(o))
     DW = 1280
@@ -6293,18 +5696,12 @@ def fn_wlg8():
             ICONS[def_.icon] = ICONS.frame
         return def_
     def registerCategory(c):
-        def any_x_3(x):
-            return x.id == c.id
-        if not DESIGN_CATS.some(any_x_3):
+        if not DESIGN_CATS.some(lambda x: x.id == c.id):
             DESIGN_CATS.push(c)
         if c.icon and not ICONS[c.icon]:
             ICONS[c.icon] = ICONS.cExtensions
     def designCats():
-        def keep_c(c):
-            def any_k(k):
-                return not TYPES[k].hidden and TYPES[k].cat == c.id
-            return Object.keys(TYPES).some(any_k)
-        return DESIGN_CATS.filter(keep_c)
+        return DESIGN_CATS.filter(lambda c: Object.keys(TYPES).some(lambda k: not TYPES[k].hidden and TYPES[k].cat == c.id))
     def isMod(n):
         return not not (n and TYPES[n.type] and TYPES[n.type].kind == "modifier")
     def isCont(n):
@@ -6316,38 +5713,24 @@ def fn_wlg8():
     FRAME_STYLES = [["", "Plain"], ["card", "Card"], ["glass", "Glass", 1], ["outline", "Outline"], ["dashed", "Dashed"], ["soft", "Soft tint"], ["gradient", "Gradient"], ["gel", "Gel"], ["neumorph", "Raised"], ["inset", "Pressed"], ["pop", "Pop shadow"], ["banner", "Banner"], ["stripes", "Stripes"], ["dots", "Dots"], ["grid", "Grid paper"], ["neon", "Neon", 1], ["paper", "Lined paper"], ["stack", "Card stack"], ["bubble", "Speech bubble"], ["glow", "Glow", 1], ["ticket", "Ticket"]]
     # Looks for the fields people type in (Input, Text area, Dropdown): the id is a CSS class in the runtime (.rt-is-<id>), so exported apps keep it. [id, name]
     INPUT_STYLES = [["", "Plain"], ["concrete", "Concrete"], ["glass", "Water glass"], ["pill", "Pill"], ["underline", "Underline"], ["outline", "Outline"], ["soft", "Soft tint"], ["inset", "Pressed"], ["lane", "Lane rope"], ["float", "Float"], ["neon", "Neon", 1], ["retro", "Retro"]]
-    def show_2(p):
-        return not not p.istyle
     ISTYLE = ["istyle", "Style", "stylepick", "Appearance", {"styles": "input"}]
-    ACCENT_I = ["accent", "Accent color", "color", "Appearance", {"show": show_2}]
+    ACCENT_I = ["accent", "Accent color", "color", "Appearance", {"show": lambda p: not not p.istyle}]
     LSTYLE = ["lstyle", "Style", "stylepick", "Appearance", {"styles": "label"}]
     FSTYLE = ["fstyle", "Style", "stylepick", "Appearance", {"styles": "frame"}]
-    def show_3(p):
-        return not not p.lstyle
-    def show_4(p):
-        return not not p.fstyle
-    ACCENT_L = ["accent", "Accent color", "color", "Appearance", {"show": show_3}]
-    ACCENT_F = ["accent", "Accent color", "color", "Appearance", {"show": show_4}]
+    ACCENT_L = ["accent", "Accent color", "color", "Appearance", {"show": lambda p: not not p.lstyle}]
+    ACCENT_F = ["accent", "Accent color", "color", "Appearance", {"show": lambda p: not not p.fstyle}]
     SIDES = [["dir", "Direction", ["column", "row"], "Layout"], ["gap", "Gap", "num", "Layout"], ["padding", "Padding", "num", "Layout"], ["align", "Align items", ["center", "start", "end", "stretch"], "Layout"], ["justify", "Justify", ["start", "center", "end", "between"], "Layout"]]
-    def show_5(p, n):
-        return arrangeOf(n.id) == "stack"
-    stackOnly = {"show": show_5}
+    stackOnly = {"show": lambda p, n: arrangeOf(n.id) == "stack"}
     def sideRows():
-        def map_s(s):
-            return s.concat([stackOnly])
-        return SIDES.map(map_s)
+        return SIDES.map(lambda s: s.concat([stackOnly]))
     OPACITY = ["opacity", "Opacity", "num", "Appearance", {"min": 0, "max": 1, "step": 0.1, "def": 1}]
     VISIBLE = ["visible", "Visible", "bool", "Behavior"]
     register("screen", {"name": "Screen", "cat": "UI", "kind": "component", "icon": "screen", "hidden": True, "container": True, "tip": "The whole app", "props": {"bg": "#ffffff", "dir": "column", "gap": 12, "padding": 18, "align": "center", "justify": "start"}, "events": [], "schema": [["bg", "Background", "color", "Appearance"], ["free", "Arrange children", "arrange", "Layout"]].concat(sideRows())})
-    def show_6(p):
-        return not p.fstyle
-    register("box", {"name": "Frame", "cat": "UI", "group": "Basic", "kind": "component", "icon": "frame", "container": True, "tip": "A box that holds other objects", "geo": {"w": 260, "h": 160, "always": True}, "props": {"dir": "column", "gap": 10, "padding": 8, "bg": "", "radius": 0, "align": "center", "justify": "start", "visible": True}, "fresh": {"free": True, "bg": "#2f3b63", "radius": 10}, "events": [], "schema": [FSTYLE, ACCENT_F, ["bg", "Background", "color", "Appearance", {"show": show_6}], ["radius", "Corner radius", "num", "Appearance", {"min": 0}], OPACITY, ["free", "Arrange children", "arrange", "Layout"]].concat(sideRows(), [VISIBLE])})
+    register("box", {"name": "Frame", "cat": "UI", "group": "Basic", "kind": "component", "icon": "frame", "container": True, "tip": "A box that holds other objects", "geo": {"w": 260, "h": 160, "always": True}, "props": {"dir": "column", "gap": 10, "padding": 8, "bg": "", "radius": 0, "align": "center", "justify": "start", "visible": True}, "fresh": {"free": True, "bg": "#2f3b63", "radius": 10}, "events": [], "schema": [FSTYLE, ACCENT_F, ["bg", "Background", "color", "Appearance", {"show": lambda p: not p.fstyle}], ["radius", "Corner radius", "num", "Appearance", {"min": 0}], OPACITY, ["free", "Arrange children", "arrange", "Layout"]].concat(sideRows(), [VISIBLE])})
     register("label", {"name": "Label", "cat": "UI", "group": "Basic", "kind": "component", "icon": "label", "tip": "Text on the screen", "geo": {"w": 240, "h": 44}, "props": {"text": "Hello!", "size": 22, "color": "#14161f", "bold": True, "align": "center", "kd": False, "visible": True}, "fresh": {"color": "#ffffff", "valign": "middle"}, "events": [], "schema": [["text", "Text", "area", "Appearance"], LSTYLE, ACCENT_L, ["kd", "Keydown", "bool", "Appearance"], ["size", "Text size", "num", "Appearance", {"min": 1}], ["color", "Text color", "color", "Appearance"], ["bold", "Bold", "bool", "Appearance"], ["align", "Text align", ["left", "center", "right", "justify"], "Appearance"], ["valign", "Vertical align", ["top", "middle", "bottom"], "Appearance"], OPACITY, VISIBLE]})
     register("button", {"name": "Button", "cat": "UI", "group": "Basic", "kind": "component", "icon": "button", "tip": "Something to press", "geo": {"w": 160, "h": 52}, "props": {"text": "Press me", "bg": "#4c97ff", "color": "#ffffff", "radius": 12, "size": 16, "enabled": True, "visible": True}, "events": [["clicked", "is clicked"]], "schema": [["text", "Text", "text", "Appearance"], ["bg", "Background", "color", "Appearance"], ["color", "Text color", "color", "Appearance"], ["radius", "Corner radius", "num", "Appearance", {"min": 0}], ["size", "Text size", "num", "Appearance", {"min": 1}], OPACITY, ["enabled", "Interactable", "bool", "Behavior"], VISIBLE]})
     register("picture", {"name": "Image", "cat": "Media", "group": "Pictures", "kind": "component", "icon": "image", "tip": "An emoji or a picture from a web address", "geo": {"w": 128, "h": 128, "always": True}, "props": {"emoji": "🌈", "src": "", "size": 72, "visible": True}, "events": [], "schema": [["emoji", "Emoji", "text", "Appearance"], ["src", "Picture address", "text", "Appearance"], ["size", "Emoji size", "num", "Appearance", {"min": 1}], OPACITY, VISIBLE]})
-    def show_7(p):
-        return not p.fstyle
-    register("scroll", {"name": "ScrollingFrame", "cat": "Layout", "group": "Containers", "kind": "component", "icon": "scroll", "container": True, "tip": "A frame that scrolls when its contents are bigger", "geo": {"w": 280, "h": 220, "always": True}, "props": {"dir": "column", "gap": 8, "padding": 8, "bg": "", "radius": 0, "align": "stretch", "justify": "start", "visible": True}, "fresh": {"bg": "#2f3b63", "radius": 10}, "events": [], "schema": [FSTYLE, ACCENT_F, ["bg", "Background", "color", "Appearance", {"show": show_7}], ["radius", "Corner radius", "num", "Appearance", {"min": 0}], OPACITY, ["free", "Arrange children", "arrange", "Layout"]].concat(sideRows(), [VISIBLE])})
+    register("scroll", {"name": "ScrollingFrame", "cat": "Layout", "group": "Containers", "kind": "component", "icon": "scroll", "container": True, "tip": "A frame that scrolls when its contents are bigger", "geo": {"w": 280, "h": 220, "always": True}, "props": {"dir": "column", "gap": 8, "padding": 8, "bg": "", "radius": 0, "align": "stretch", "justify": "start", "visible": True}, "fresh": {"bg": "#2f3b63", "radius": 10}, "events": [], "schema": [FSTYLE, ACCENT_F, ["bg", "Background", "color", "Appearance", {"show": lambda p: not p.fstyle}], ["radius", "Corner radius", "num", "Appearance", {"min": 0}], OPACITY, ["free", "Arrange children", "arrange", "Layout"]].concat(sideRows(), [VISIBLE])})
     register("input", {"name": "Input", "cat": "Input", "group": "Basic", "kind": "component", "icon": "input", "tip": "A box people type in", "geo": {"w": 260, "h": 44}, "props": {"value": "", "placeholder": "Type here...", "type": "text", "visible": True}, "events": [["changed", "changes"], ["submitted", "is submitted (Enter)"]], "schema": [ISTYLE, ACCENT_I, ["value", "Text", "text", "Appearance"], ["placeholder", "Hint", "text", "Appearance"], ["type", "Kind of text", ["text", "password", "number", "email", "search", "url"], "Behavior"], OPACITY, VISIBLE]})
     register("checkbox", {"name": "Checkbox", "cat": "Input", "group": "Basic", "kind": "component", "icon": "checkbox", "tip": "A box to tick", "geo": {"w": 180, "h": 32}, "props": {"text": "Tick me", "checked": False, "visible": True}, "events": [["toggled", "is toggled"]], "schema": [["text", "Text", "text", "Appearance"], OPACITY, ["checked", "Ticked", "bool", "Behavior"], VISIBLE]})
     register("slider", {"name": "Slider", "cat": "Input", "group": "Basic", "kind": "component", "icon": "slider", "tip": "Slide to pick a number", "geo": {"w": 240, "h": 28}, "props": {"value": 50, "min": 0, "max": 100, "visible": True}, "events": [["changed", "changes"]], "schema": [["value", "Value", "num", "Behavior"], ["min", "Min", "num", "Behavior"], ["max", "Max", "num", "Behavior"], OPACITY, VISIBLE]})
@@ -6392,19 +5775,13 @@ def fn_wlg8():
     closed = Set()
     # explorer rows that are folded shut
     def nodeOf(id):
-        def find_n_2(n):
-            return n.id == id
-        return proj.nodes.find(find_n_2)
+        return proj.nodes.find(lambda n: n.id == id)
     def kidsOf(id):
-        def keep_n_7(n):
-            return n.parent == id
-        return proj.nodes.filter(keep_n_7)
+        return proj.nodes.filter(lambda n: n.parent == id)
     def uniqueName(base):
         i = 1
         n = base
-        def any_x_4(x):
-            return x.name == n
-        while proj.nodes.some(any_x_4):
+        while proj.nodes.some(lambda x: x.name == n):
             i += 1
             n = base + i
         return n
@@ -6414,13 +5791,9 @@ def fn_wlg8():
         if not n:
             return "stack"
         ms = kidsOf(id).filter(isMod)
-        def any_m(m):
-            return m.type == "mgrid"
-        if ms.some(any_m):
+        if ms.some(lambda m: m.type == "mgrid"):
             return "grid"
-        def any_m_2(m):
-            return m.type == "mlist"
-        if ms.some(any_m_2):
+        if ms.some(lambda m: m.type == "mlist"):
             return "list"
         return "free" if n.props.free == True else "stack"
     def own():
@@ -6457,9 +5830,7 @@ def fn_wlg8():
         proj.watch = proj.watch or {}
         proj.code = proj.code or []
         proj.breaks = proj.breaks or []
-        def map_n_2(n):
-            return parseInt(n.id.slice(1), 10) or 0
-        uidN = 1 + Math.max(0, *proj.nodes.map(map_n_2))
+        uidN = 1 + Math.max(0, *proj.nodes.map(lambda n: parseInt(n.id.slice(1), 10) or 0))
         sel = proj.nodes[0].id
         $("pname").value = proj.name or "My app"
         hist = []
@@ -6472,9 +5843,7 @@ def fn_wlg8():
         except Exception as e:
             pass
     def noCode():
-        def stringify_fn_k(k, v):
-            return undefined if k == "code" or k == "breaks" else v
-        return JSON.stringify(proj, stringify_fn_k)
+        return JSON.stringify(proj, lambda k, v: undefined if k == "code" or k == "breaks" else v)
     def snap():
         if histLock:
             return
@@ -6514,17 +5883,15 @@ def fn_wlg8():
         more = True
         while more:
             more = False
-            def each_n_10(n):
+            def each_n_7(n):
                 if not gone.has(n.id) and gone.has(n.parent):
                     gone.add(n.id)
                     more = True
-            proj.nodes.forEach(each_n_10)
+            proj.nodes.forEach(each_n_7)
         if gone.has(proj.nodes[0].id):
             return
         par = (nodeOf(id) or {}).parent
-        def keep_n_8(n):
-            return not gone.has(n.id)
-        proj.nodes = proj.nodes.filter(keep_n_8)
+        proj.nodes = proj.nodes.filter(lambda n: not gone.has(n.id))
         if gone.has(sel):
             sel = par if par and nodeOf(par) else proj.nodes[0].id
         changed()
@@ -6532,9 +5899,7 @@ def fn_wlg8():
         n = nodeOf(id)
         if not n:
             return
-        def keep_x_11(x):
-            return x.parent == n.parent
-        sibs = proj.nodes.filter(keep_x_11)
+        sibs = proj.nodes.filter(lambda x: x.parent == n.parent)
         i = sibs.indexOf(n)
         o = sibs[i + d]
         if not o:
@@ -6549,9 +5914,7 @@ def fn_wlg8():
         t.textContent = m
         t.classList.add("on")
         clearTimeout(say.t)
-        def later_7():
-            return t.classList.remove("on")
-        say.t = setTimeout(later_7, 2600)
+        say.t = setTimeout(lambda: t.classList.remove("on"), 2600)
     # ---- 01-dom.js ----
     # Omicron editor, part 2: the shell. One set of panels for both workspaces: the contents of the category bar, toolbox and middle area change with Design / Logic.
     def tbtn(id, icon, title, cls):
@@ -6612,11 +5975,7 @@ def fn_wlg8():
         return b
     # ---------- drawing blocks ----------
     def nodeOptions():
-        def keep_n_9(n):
-            return not isMod(n)
-        def map_n_3(n):
-            return [n.id, n.name]
-        return [["this", "this node"]].concat(proj.nodes.filter(keep_n_9).map(map_n_3))
+        return [["this", "this node"]].concat(proj.nodes.filter(lambda n: not isMod(n)).map(lambda n: [n.id, n.name]))
     def typeFor(ref, owner):
         n = nodeOf(owner if ref == "this" else ref)
         return n.type if n else "label"
@@ -6630,9 +5989,7 @@ def fn_wlg8():
             s.appendChild(o)
         list.forEach(each_v)
         s.value = cur
-        def on_change_4():
-            return onch(s.value)
-        s.addEventListener("change", on_change_4)
+        s.addEventListener("change", lambda: onch(s.value))
         return s
     def fitIn(i):
         i.style.width = Math.max(3, Math.min(18, String(i.value).length + 1.4)) + "ch"
@@ -6645,12 +6002,8 @@ def fn_wlg8():
                 touch()
             return sel2(nodeOptions(), b[p.key], sel2_fn_v)
         if p.kind == "prop":
-            def keep_x_12(x):
-                return x[2] != "arrange"
-            def map_x_13(x):
-                return x[0]
             ty = typeFor(b.node, owner)
-            const list = (SCHEMA[ty] or []).filter(keep_x_12).map(map_x_13)
+            const list = (SCHEMA[ty] or []).filter(lambda x: x[2] != "arrange").map(lambda x: x[0])
             if b.t == "set" and TYPES[ty] and TYPES[ty].geo:
                 list.push("position", "size")
             if not list.includes(b[p.key]):
@@ -6662,9 +6015,7 @@ def fn_wlg8():
             return sel2(list, b[p.key], sel2_fn_v_2)
         if p.kind == "event":
             const list = TYPES[typeFor(b.node, owner)].events
-            def any_x_5(x):
-                return x[0] == b[p.key]
-            if not list.some(any_x_5):
+            if not list.some(lambda x: x[0] == b[p.key]):
                 b[p.key] = list[0][0] if list[0] else ""
             def sel2_fn_v_3(v):
                 b[p.key] = v
@@ -6693,9 +6044,7 @@ def fn_wlg8():
             def sel2_fn_v_6(v):
                 b[p.key] = v
                 touch()
-            def sel2_fn_v_7(v):
-                return v or "(make a variable)"
-            return sel2(list, b[p.key], sel2_fn_v_6, sel2_fn_v_7)
+            return sel2(list, b[p.key], sel2_fn_v_6, lambda v: v or "(make a variable)")
         if p.kind == "text":
             const w = el("span", "slot")
             const i = el("input")
@@ -6769,9 +6118,7 @@ def fn_wlg8():
     def renderBody(arr, owner, redo):
         c = el("div", "cbody" + ("" if arr.length else " empty"))
         c.__list = arr
-        def each_b(b, i):
-            return c.appendChild(renderBlock(b, arr, i, owner, redo))
-        arr.forEach(each_b)
+        arr.forEach(lambda b, i: c.appendChild(renderBlock(b, arr, i, owner, redo)))
         return c
     def drawScript():
         cv = $("canvas-in")
@@ -6782,16 +6129,14 @@ def fn_wlg8():
         $("bzoomv").textContent = Math.round(zoom * 100) + "%"
         if not n:
             return
-        def each_st_3(st):
+        def each_st_4(st):
             const s = el("div", "stack")
             s.style.left = st.x + "px"
             s.style.top = st.y + "px"
             s.__stack = st
-            def each_b_2(b, i):
-                return s.appendChild(renderBlock(b, st.blocks, i, n.id, drawScript))
-            st.blocks.forEach(each_b_2)
+            st.blocks.forEach(lambda b, i: s.appendChild(renderBlock(b, st.blocks, i, n.id, drawScript)))
             cv.appendChild(s)
-        n.script.forEach(each_st_3)
+        n.script.forEach(each_st_4)
         $("who").innerHTML = "<i class=\"wi\">" + ic(TYPES[n.type].icon) + "</i>" + esc(n.name) + " <em>" + TYPES[n.type].name + "</em>"
     # ---------- dragging and snapping ----------
     drag = None
@@ -6810,9 +6155,7 @@ def fn_wlg8():
         origin = None
         if inPal:
             root = src.closest(".pal-blk")
-            def find_c(c):
-                return c.__pal
-            first = root and [*root.children].find(find_c)
+            first = root and list(root.children).find(lambda c: c.__pal)
             if not first:
                 return
             origin = {"pal": first.__pal, "isRep": first.classList.contains("rep"), "rect": first.getBoundingClientRect()}
@@ -6858,9 +6201,7 @@ def fn_wlg8():
         else:
             items = o.blk.list.splice(o.blk.i)
             kind = "stack"
-            def keep_s(s):
-                return s.blocks.length
-            n.script = n.script.filter(keep_s)
+            n.script = n.script.filter(lambda s: s.blocks.length)
         drag = {"items": items, "kind": kind, "ox": (press.x - o.rect.left) * (zoom if o.pal else 1), "oy": (press.y - o.rect.top) * (zoom if o.pal else 1)}
         g = el("div", "ghost")
         g.style.zoom = zoom
@@ -6873,11 +6214,11 @@ def fn_wlg8():
         else:
             w = el("div", "stack")
             w.style.position = "static"
-            def each_b_3(b, i):
-                def render_block_fn():
+            def each_b(b, i):
+                def render_block_fn_2():
                     pass
-                return w.appendChild(renderBlock(b, items, i, n.id, render_block_fn))
-            items.forEach(each_b_3)
+                return w.appendChild(renderBlock(b, items, i, n.id, render_block_fn_2))
+            items.forEach(each_b)
             g.appendChild(w)
         document.body.appendChild(g)
         drag.g = g
@@ -6899,7 +6240,7 @@ def fn_wlg8():
                 r = f.getBoundingClientRect()
                 t.push({"kind": "before", "stack": s.__stack, "x": r.left, "y": r.top, "hat": f.classList.contains("hat")})
         cv.querySelectorAll(".stack").forEach(each_s)
-        def each_b_4(b):
+        def each_b_2(b):
             bb = b.__blk
             if not bb:
                 return
@@ -6908,7 +6249,7 @@ def fn_wlg8():
                 return
             r = b.getBoundingClientRect()
             t.push({"kind": "after", "list": bb.list, "i": bb.i + 1, "x": r.left, "y": r.bottom})
-        cv.querySelectorAll(".blk").forEach(each_b_4)
+        cv.querySelectorAll(".blk").forEach(each_b_2)
         def each_c_3(c):
             r = c.getBoundingClientRect()
             t.push({"kind": "into", "list": c.__list, "i": 0, "x": r.left, "y": r.top})
@@ -6921,9 +6262,7 @@ def fn_wlg8():
         g = drag.g
         g.style.left = e.clientX - drag.ox + "px"
         g.style.top = e.clientY - drag.oy + "px"
-        def each_x_14(x):
-            return x.classList.remove("hot")
-        document.querySelectorAll(".slot.hot").forEach(each_x_14)
+        document.querySelectorAll(".slot.hot").forEach(lambda x: x.classList.remove("hot"))
         drag.bar.style.display = "none"
         drag.target = None
         cvr = $("canvas").getBoundingClientRect()
@@ -6992,9 +6331,7 @@ def fn_wlg8():
             w = gr0.width
             h = gr0.height
             var gr = {"left": Math.max(c.left + 8, Math.min(gr0.left, c.right - Math.min(w, 120) - 8)), "top": Math.max(c.top + 8, Math.min(gr0.top, c.bottom - Math.min(h, 60) - 8)), "width": w, "height": h, "right": gr0.right, "bottom": gr0.bottom}
-        def each_x_15(x):
-            return x.classList.remove("hot")
-        document.querySelectorAll(".slot.hot").forEach(each_x_15)
+        document.querySelectorAll(".slot.hot").forEach(lambda x: x.classList.remove("hot"))
         n = nodeOf(own())
         t = d.target
         if not t or t.del:
@@ -7003,9 +6340,7 @@ def fn_wlg8():
         elif d.kind == "rep":
             if t.slot:
                 t.slot.__set(d.items[0])
-                def keep_s_2(s):
-                    return s.blocks.length
-                n.script = n.script.filter(keep_s_2)
+                n.script = n.script.filter(lambda s: s.blocks.length)
                 finish()
                 return
         elif t.list:
@@ -7018,9 +6353,7 @@ def fn_wlg8():
         elif t.free:
             const c = cvPos(gr)
             n.script.push({"x": c.x, "y": c.y, "blocks": d.items})
-        def keep_s_3(s):
-            return s.blocks.length
-        n.script = n.script.filter(keep_s_3)
+        n.script = n.script.filter(lambda s: s.blocks.length)
         finish()
     def cvPos(gr):
         r = $("canvas-in").getBoundingClientRect()
@@ -7034,10 +6367,10 @@ def fn_wlg8():
     def clickRun(st):
         owner = own()
         startMini()
-        def later_8():
+        def later_4():
             if mini:
                 mini.runStack(owner, st.blocks)
-        setTimeout(later_8, 30)
+        setTimeout(later_4, 30)
     # right click: duplicate or delete a block, clean up the canvas
     ctx = None
     def closeCtx():
@@ -7057,10 +6390,10 @@ def fn_wlg8():
         def add(t, f):
             b = el("button", "", t)
             b.type = "button"
-            def on_click_3():
+            def on_click():
                 closeCtx()
                 f()
-            b.addEventListener("click", on_click_3)
+            b.addEventListener("click", on_click)
             m.appendChild(b)
         if blk and blk.__blk:
             bb = blk.__blk
@@ -7074,39 +6407,27 @@ def fn_wlg8():
             add("Duplicate", add_fn)
             def add_fn_2():
                 bb.list.splice(bb.i, 1)
-                def keep_s_4(s):
-                    return s.blocks.length
-                n.script = n.script.filter(keep_s_4)
+                n.script = n.script.filter(lambda s: s.blocks.length)
                 finish()
             add("Delete block", add_fn_2)
             if st and bb.list == st.blocks and bb.i == 0 and st.blocks.length > 1:
                 def add_fn_3():
-                    def keep_s_5(s):
-                        return s != st
-                    n.script = n.script.filter(keep_s_5)
+                    n.script = n.script.filter(lambda s: s != st)
                     finish()
                 add("Delete whole stack", add_fn_3)
         else:
             def add_fn_4():
                 y = 20
-                def compare_a_2(a, b):
-                    return a.y - b.y
                 def each_s_4(s):
                     s.x = 20
                     s.y = y
-                    def find_q(q):
-                        return q.__stack == s
-                    h = [*$("canvas-in").querySelectorAll(".stack")].find(find_q)
+                    h = list($("canvas-in").querySelectorAll(".stack")).find(lambda q: q.__stack == s)
                     y += (h.getBoundingClientRect().height / zoom if h else 60) + 24
-                n.script.sort(compare_a_2).forEach(each_s_4)
+                n.script.sort(lambda a, b: a.y - b.y).forEach(each_s_4)
                 finish()
             add("Clean up blocks", add_fn_4)
-            def add_fn_5():
-                return goHist(-1)
-            add("Undo", add_fn_5)
-            def add_fn_6():
-                return goHist(1)
-            add("Redo", add_fn_6)
+            add("Undo", lambda: goHist(-1))
+            add("Redo", lambda: goHist(1))
         document.body.appendChild(m)
         m.style.left = Math.min(e.clientX, innerWidth - 190) + "px"
         m.style.top = Math.min(e.clientY, innerHeight - 140) + "px"
@@ -7115,9 +6436,7 @@ def fn_wlg8():
     # ---------- Logic categories and toolbox: categories on the left, the blocks of the chosen category beside them ----------
     catSel = {"design": "UI", "logic": "Events", "code": "snip"}
     def blockText(k):
-        def map_p(p):
-            return p if typeof(p) == "string" else p.key
-        return k + " " + SPEC[k].parts.map(map_p).join(" ")
+        return k + " " + SPEC[k].parts.map(lambda p: p if typeof(p) == "string" else p.key).join(" ")
     def drawLogicBox():
         p = $("tbody")
         keep = p.scrollTop
@@ -7126,9 +6445,7 @@ def fn_wlg8():
         cats = ORDER if q else [catSel.logic]
         any = False
         def each_cat(cat):
-            def keep_k_3(k):
-                return SPEC[k].cat == cat and (not q or blockText(k).toLowerCase().includes(q) or cat.toLowerCase().includes(q))
-            keys = Object.keys(SPEC).filter(keep_k_3)
+            keys = Object.keys(SPEC).filter(lambda k: SPEC[k].cat == cat and (not q or blockText(k).toLowerCase().includes(q) or cat.toLowerCase().includes(q)))
             vars = cat == "Variables" and not q
             lists = cat == "Lists" and not q
             if not keys.length and not vars and not lists:
@@ -7140,14 +6457,14 @@ def fn_wlg8():
             if vars:
                 const mk = el("button", "mkvar", "Make a variable")
                 mk.type = "button"
-                def on_click_4():
+                def on_click_2():
                     n = (prompt("Name of the new variable:") or "").trim().replace(regex(r"\s+", "g"), "_")
                     if not n:
                         return
                     if not n in proj.vars:
                         proj.vars[n] = 0
                     changed()
-                mk.addEventListener("click", on_click_4)
+                mk.addEventListener("click", on_click_2)
                 p.appendChild(mk)
                 def each_name(name):
                     w = el("div", "pal-blk")
@@ -7155,36 +6472,32 @@ def fn_wlg8():
                     cb.type = "checkbox"
                     cb.checked = not not proj.watch[name]
                     cb.title = "Show in the app"
-                    def on_change_5():
+                    def on_change_4():
                         proj.watch[name] = cb.checked
                         changed(False)
-                    cb.addEventListener("change", on_change_5)
+                    cb.addEventListener("change", on_change_4)
                     x = {"t": "var", "name": name}
                     def render_rep_fn_3():
                         pass
                     def render_rep_fn_4():
                         pass
                     r = renderRep(x, own(), render_rep_fn_3, render_rep_fn_4)
-                    def make_2():
-                        return {"t": "var", "name": name}
-                    r.__pal = {"make": make_2}
+                    r.__pal = {"make": lambda: {"t": "var", "name": name}}
                     w.append(cb, r)
                     p.appendChild(w)
                 Object.keys(proj.vars).forEach(each_name)
             if lists:
                 const mk = el("button", "mkvar", "Make a list")
                 mk.type = "button"
-                def on_click_5():
+                def on_click_3():
                     n = (prompt("Name of the new list:") or "").trim().replace(regex(r"\s+", "g"), "_")
                     if not n:
                         return
                     if not n in proj.vars:
                         proj.vars[n] = []
                     changed()
-                mk.addEventListener("click", on_click_5)
+                mk.addEventListener("click", on_click_3)
                 p.appendChild(mk)
-                def keep_n_10(n):
-                    return Array.isArray(proj.vars[n])
                 def each_name_2(name):
                     w = el("div", "pal-blk")
                     x = {"t": "var", "name": name}
@@ -7193,13 +6506,11 @@ def fn_wlg8():
                     def render_rep_fn_6():
                         pass
                     r = renderRep(x, own(), render_rep_fn_5, render_rep_fn_6)
-                    def make_3():
-                        return {"t": "var", "name": name}
-                    r.__pal = {"make": make_3}
+                    r.__pal = {"make": lambda: {"t": "var", "name": name}}
                     w.appendChild(r)
                     p.appendChild(w)
-                Object.keys(proj.vars).filter(keep_n_10).forEach(each_name_2)
-            def each_k_25(k):
+                Object.keys(proj.vars).filter(lambda n: Array.isArray(proj.vars[n])).forEach(each_name_2)
+            def each_k_16(k):
                 w = el("div", "pal-blk")
                 sp = SPEC[k]
                 if sp.k == "rep" or sp.k == "bool":
@@ -7210,33 +6521,29 @@ def fn_wlg8():
                     def render_rep_fn_8():
                         pass
                     r = renderRep(x, own(), render_rep_fn_7, render_rep_fn_8)
-                    def make_4():
-                        return Object.assign(newBlock(k), {"t": k})
-                    r.__pal = {"make": make_4}
+                    r.__pal = {"make": lambda: Object.assign(newBlock(k), {"t": k})}
                     w.appendChild(r)
                 else:
-                    def render_block_fn_2():
+                    def render_block_fn_3():
                         pass
                     b = newBlock(k)
-                    const e = renderBlock(b, [b], 0, own(), render_block_fn_2)
-                    def make_5():
-                        return newBlock(k)
-                    e.__pal = {"make": make_5}
+                    const e = renderBlock(b, [b], 0, own(), render_block_fn_3)
+                    e.__pal = {"make": lambda: newBlock(k)}
                     w.appendChild(e)
                 p.appendChild(w)
-            keys.forEach(each_k_25)
+            keys.forEach(each_k_16)
         cats.forEach(each_cat)
         if not any:
             p.appendChild(el("p", "note", "No blocks match that."))
         p.scrollTop = keep
-    def on_click_6():
+    def on_click_4():
         zoom = Math.min(1.6, +(zoom + 0.15).toFixed(2))
         drawScript()
-    $("bzin").addEventListener("click", on_click_6)
-    def on_click_7():
+    $("bzin").addEventListener("click", on_click_4)
+    def on_click_5():
         zoom = Math.max(0.55, +(zoom - 0.15).toFixed(2))
         drawScript()
-    $("bzout").addEventListener("click", on_click_7)
+    $("bzout").addEventListener("click", on_click_5)
     # ---- 20-design.js ----
     # Omicron editor, part 4: the Design workspace. The stage is always DW x DH design pixels (16:9). It is only scaled to fit the window, so resizing panels never changes the app being designed.
     view = {"z": 1, "fit": True}
@@ -7283,13 +6590,9 @@ def fn_wlg8():
         cur = Z
         let nz
         if dir > 0:
-            def find_s(s):
-                return s > cur + 0.01
-            nz = steps.find(find_s) or 4
+            nz = steps.find(lambda s: s > cur + 0.01) or 4
         else:
-            def find_s_2(s):
-                return s < cur - 0.01
-            nz = [*steps].reverse().find(find_s_2) or 0.1
+            nz = list(steps).reverse().find(lambda s: s < cur - 0.01) or 0.1
         zoomTo(nz)
     def drawDesign():
         if not proj:
@@ -7346,15 +6649,13 @@ def fn_wlg8():
         b.appendChild(el("span", "sellbl", esc(nodeOf(tid).name)))
         if canResize(nodeOf(tid)):
             flowOnly = not parentFree(nodeOf(tid))
-            def keep_h(h):
-                return not flowOnly or regex(r"^(e|s|se)$", "").test(h)
             def each_h(h):
                 d = el("i", "hnd h-" + h)
                 d.dataset.h = h
                 d.style.left = (0 if h.includes("w") else (r.w if h.includes("e") else r.w / 2)) + "px"
                 d.style.top = (0 if h.includes("n") else (r.h if h.includes("s") else r.h / 2)) + "px"
                 b.appendChild(d)
-            HANDLES.filter(keep_h).forEach(each_h)
+            HANDLES.filter(lambda h: not flowOnly or regex(r"^(e|s|se)$", "").test(h)).forEach(each_h)
         ov.appendChild(b)
     def designHint(n):
         if not n:
@@ -7366,37 +6667,29 @@ def fn_wlg8():
         return ""
     def guides(list):
         ov = $("ov")
-        def each_g_3(g):
-            return g.remove()
-        ov.querySelectorAll(".guide").forEach(each_g_3)
-        def each_g_4(g):
+        ov.querySelectorAll(".guide").forEach(lambda g: g.remove())
+        def each_g_2(g):
             d = el("i", "guide " + g.axis)
             if g.axis == "x":
                 d.style.left = g.pos + "px"
             else:
                 d.style.top = g.pos + "px"
             ov.appendChild(d)
-        list.forEach(each_g_4)
+        list.forEach(each_g_2)
     # dragging objects onto another container makes them its children (and dragging them out onto the Screen or a parent frees them): the container under the pointer, never the object itself or something inside it
     def dropContainer(x, y, ids):
         dragEls = ids.map(pick).filter(Boolean)
         for e in document.elementsFromPoint(x, y):
-            def any_d(d):
-                return d == e or d.contains(e)
-            if not e.dataset or not e.dataset.nid or not $("screen").contains(e) or dragEls.some(any_d):
+            if not e.dataset or not e.dataset.nid or not $("screen").contains(e) or dragEls.some(lambda d: d == e or d.contains(e)):
                 continue
             const t = nodeOf(e.dataset.nid)
             if not t or not isCont(t):
                 continue
-            def all_id(id):
-                return canParent(nodeOf(id), t)
-            if ids.every(all_id):
+            if ids.every(lambda id: canParent(nodeOf(id), t)):
                 return t.id
         return None
     def dropHint(id):
-        def each_x_16(x):
-            return x.remove()
-        $("ov").querySelectorAll(".droptgt").forEach(each_x_16)
+        $("ov").querySelectorAll(".droptgt").forEach(lambda x: x.remove())
         const e = id and pick(id)
         if not e:
             return
@@ -7419,9 +6712,7 @@ def fn_wlg8():
             # sizes become plain pixels so nothing jumps in the new parent
             n.props.pos = {"xs": 0, "xo": Math.round(q.x - pr.x + an.x * q.w), "ys": 0, "yo": Math.round(q.y - pr.y + an.y * q.h)}
             n.parent = parentId
-            def keep_x_13(x):
-                return x != n
-            proj.nodes = proj.nodes.filter(keep_x_13)
+            proj.nodes = proj.nodes.filter(lambda x: x != n)
             proj.nodes.push(n)
         ids.forEach(each_id_2)
         closed.delete(parentId)
@@ -7450,9 +6741,7 @@ def fn_wlg8():
         rootId = proj.nodes[0].id
         if e.shiftKey and id and id != rootId:
             # Shift+click adds or removes one object
-            def keep_x_14(x):
-                return x and x != rootId
-            cur = multi.slice() if multi.length > 1 else [sel].filter(keep_x_14)
+            cur = multi.slice() if multi.length > 1 else [sel].filter(lambda x: x and x != rootId)
             i = cur.indexOf(id)
             if i >= 0:
                 cur.splice(i, 1)
@@ -7482,9 +6771,7 @@ def fn_wlg8():
         if dd:
             return
         ov = $("ov")
-        def each_x_17(x):
-            return x.remove()
-        ov.querySelectorAll(".hovbox").forEach(each_x_17)
+        ov.querySelectorAll(".hovbox").forEach(lambda x: x.remove())
         id = hit(e.clientX, e.clientY)
         if not id or id == sel:
             return
@@ -7497,9 +6784,7 @@ def fn_wlg8():
         ov.appendChild(b)
     $("ov").addEventListener("pointermove", on_pointermove_2)
     def on_pointerleave():
-        def each_x_18(x):
-            return x.remove()
-        $("ov").querySelectorAll(".hovbox").forEach(each_x_18)
+        $("ov").querySelectorAll(".hovbox").forEach(lambda x: x.remove())
     $("ov").addEventListener("pointerleave", on_pointerleave)
     def startMove(e):
         def keep_id(id):
@@ -7518,22 +6803,16 @@ def fn_wlg8():
         t = pick(lead)
         if not t:
             return
-        def keep_c_2(c):
-            return c != t and c.dataset and c.dataset.nid and not ids.includes(c.dataset.nid)
-        dd = {"kind": "move", "lead": lead, "targets": targets, "multi": ids.length > 1, "x": e.clientX, "y": e.clientY, "rect": relRect(t), "prect": relRect(t.parentElement), "sibs": [*t.parentElement.children].filter(keep_c_2).map(relRect), "moved": False, "guides": []}
-        def each_x_19(x):
-            return x.remove()
-        $("ov").querySelectorAll(".hovbox").forEach(each_x_19)
+        dd = {"kind": "move", "lead": lead, "targets": targets, "multi": ids.length > 1, "x": e.clientX, "y": e.clientY, "rect": relRect(t), "prect": relRect(t.parentElement), "sibs": list(t.parentElement.children).filter(lambda c: c != t and c.dataset and c.dataset.nid and not ids.includes(c.dataset.nid)).map(relRect), "moved": False, "guides": []}
+        $("ov").querySelectorAll(".hovbox").forEach(lambda x: x.remove())
     # marquee: drag a rectangle on the empty canvas; every visible object it touches is selected (a child is left out when its parent is in, so the group moves as one)
     def startMarquee(e):
         sr = $("stage").getBoundingClientRect()
-        def keep_x_15(x):
-            return x != proj.nodes[0].id
-        mq = {"x0": (e.clientX - sr.left) / Z, "y0": (e.clientY - sr.top) / Z, "x": e.clientX, "y": e.clientY, "shift": e.shiftKey, "base": selIds().filter(keep_x_15) if e.shiftKey else [], "moved": False}
+        mq = {"x0": (e.clientX - sr.left) / Z, "y0": (e.clientY - sr.top) / Z, "x": e.clientX, "y": e.clientY, "shift": e.shiftKey, "base": selIds().filter(lambda x: x != proj.nodes[0].id) if e.shiftKey else [], "moved": False}
     def marqueeHits(r):
         rootId = proj.nodes[0].id
         hits = []
-        def each_e_8(e):
+        def each_e_3(e):
             id = e.dataset.nid
             n = nodeOf(id)
             if id == rootId or not n or isMod(n) or not isGeo(n):
@@ -7546,7 +6825,7 @@ def fn_wlg8():
                 return
             if q.x < r.x + r.w and q.x + q.w > r.x and q.y < r.y + r.h and q.y + q.h > r.y:
                 hits.push(id)
-        $("screen").querySelectorAll("[data-nid]").forEach(each_e_8)
+        $("screen").querySelectorAll("[data-nid]").forEach(each_e_3)
         def keep_id_2(id):
             p = nodeOf(id).parent
             while p:
@@ -7612,12 +6891,12 @@ def fn_wlg8():
                     bd = T + 1
                     bs = None
                     def each_edge(edge):
-                        def each_l_2(l):
+                        def each_l_3(l):
                             d = l - edge
                             if Math.abs(d) < Math.abs(bd):
                                 bd = d
                                 bs = l
-                        return lines.forEach(each_l_2)
+                        return lines.forEach(each_l_3)
                     [a, a + size / 2, a + size].forEach(each_edge)
                     return None if bs is null or Math.abs(bd) > T else {"d": bd, "at": bs}
                 best = fn_lines
@@ -7634,9 +6913,7 @@ def fn_wlg8():
                 pp.xo = Math.round(t.xo + dx)
                 pp.yo = Math.round(t.yo + dy)
             dd.targets.forEach(each_t_2)
-            def map_t(t):
-                return t.id
-            tg = dropContainer(e.clientX, e.clientY, dd.targets.map(map_t))
+            tg = dropContainer(e.clientX, e.clientY, dd.targets.map(lambda t: t.id))
             dd.target = tg if tg and tg != nodeOf(dd.lead).parent else None
         else:
             tn = nodeOf(dd.id)
@@ -7674,9 +6951,7 @@ def fn_wlg8():
         if mq:
             m = mq
             mq = None
-            def each_x_20(x):
-                return x.remove()
-            $("ov").querySelectorAll(".marq").forEach(each_x_20)
+            $("ov").querySelectorAll(".marq").forEach(lambda x: x.remove())
             if not m.moved:
                 multi = []
                 select(proj.nodes[0].id, True)
@@ -7691,16 +6966,10 @@ def fn_wlg8():
             return
         d = dd
         dd = None
-        def each_g_5(g):
-            return g.remove()
-        $("ov").querySelectorAll(".guide").forEach(each_g_5)
-        def each_x_21(x):
-            return x.remove()
-        $("ov").querySelectorAll(".droptgt").forEach(each_x_21)
+        $("ov").querySelectorAll(".guide").forEach(lambda g: g.remove())
+        $("ov").querySelectorAll(".droptgt").forEach(lambda x: x.remove())
         if d.moved and d.kind == "move" and d.target:
-            def map_t_2(t):
-                return t.id
-            reparentOnCanvas(d.targets.map(map_t_2), d.target)
+            reparentOnCanvas(d.targets.map(lambda t: t.id), d.target)
             return
         if d.moved:
             snap()
@@ -7749,30 +7018,28 @@ def fn_wlg8():
             return
         if (e.key == "Delete" or e.key == "Backspace") and n.type != "screen":
             e.preventDefault()
-            def keep_x_16(x):
-                return x != proj.nodes[0].id
-            const ids = selIds().filter(keep_x_16)
+            const ids = selIds().filter(lambda x: x != proj.nodes[0].id)
             multi = []
-            def each_x_22(x):
+            def each_x_6(x):
                 if nodeOf(x):
                     delNode(x)
-            ids.forEach(each_x_22)
+            ids.forEach(each_x_6)
             return
         d = {"ArrowLeft": [-1, 0], "ArrowRight": [1, 0], "ArrowUp": [0, -1], "ArrowDown": [0, 1]}[e.key]
         if d:
-            def keep_x_17(x):
+            def keep_x(x):
                 q = nodeOf(x)
                 return q and isGeo(q) and not isMod(q) and parentFree(q)
-            const ids = selIds().filter(keep_x_17)
+            const ids = selIds().filter(keep_x)
             if ids.length:
                 e.preventDefault()
                 k = 10 if e.shiftKey else 1
-                def each_x_23(x):
+                def each_x_7(x):
                     q = nodeOf(x)
                     q.props.pos = q.props.pos or {"xs": 0, "xo": 0, "ys": 0, "yo": 0}
                     q.props.pos.xo += d[0] * k
                     q.props.pos.yo += d[1] * k
-                ids.forEach(each_x_23)
+                ids.forEach(each_x_7)
                 store()
                 snapSoon()
                 drawDesign()
@@ -7784,30 +7051,24 @@ def fn_wlg8():
             spaceDown = False
             $("dview").classList.remove("grab")
     document.addEventListener("keyup", on_keyup)
-    def on_click_8():
-        return zoomStep(1)
-    $("zin").addEventListener("click", on_click_8)
-    def on_click_9():
-        return zoomStep(-1)
-    $("zout").addEventListener("click", on_click_9)
-    def on_click_10():
+    $("zin").addEventListener("click", lambda: zoomStep(1))
+    $("zout").addEventListener("click", lambda: zoomStep(-1))
+    def on_click_6():
         view.fit = True
         applyZoom()
-    $("fitb").addEventListener("click", on_click_10)
-    def on_click_11():
-        return zoomTo(1)
-    $("zoomv").addEventListener("click", on_click_11)
-    def on_click_12():
+    $("fitb").addEventListener("click", on_click_6)
+    $("zoomv").addEventListener("click", lambda: zoomTo(1))
+    def on_click_7():
         snapOn = not snapOn
         applyZoom()
         say("Snapping to guides is on" if snapOn else "Snapping is off")
-    $("snapb").addEventListener("click", on_click_12)
+    $("snapb").addEventListener("click", on_click_7)
     if window.ResizeObserver:
-        def fn_8():
+        def fn_4():
             if mode == "design":
                 if view.fit:
                     applyZoom()
-        ResizeObserver(fn_8).observe($("dview"))
+        ResizeObserver(fn_4).observe($("dview"))
     # ---------- picking things from the toolbox: click adds, dragging drops where you let go ----------
     def targetFor(type, id):
         T = TYPES[type]
@@ -7827,9 +7088,7 @@ def fn_wlg8():
             say(T.name + " goes inside a " + ("Frame or Screen" if T.attach == "container" else "component") + ": pick one first")
             return
         if T.kind == "modifier":
-            def find_k_2(k):
-                return k.type == type
-            have = kidsOf(par).find(find_k_2)
+            have = kidsOf(par).find(lambda k: k.type == type)
             if have:
                 sel = have.id
                 say(nodeOf(par).name + " already has a " + T.name)
@@ -7911,14 +7170,8 @@ def fn_wlg8():
     def drawCats():
         box = $("cats")
         box.textContent = ""
-        def map_c_3(c):
-            return {"id": c.id, "name": c.name, "icon": c.icon, "neutral": c.neutral}
-        def map_c_4(c):
-            return {"id": c, "name": c, "icon": c, "color": "var(--c-" + c + ")"}
-        list = designCats().map(map_c_3) if mode == "design" else ([{"id": "snip", "name": "Snippets", "icon": "code"}, {"id": "obj", "name": "Objects", "icon": "explorer"}, {"id": "ref", "name": "Reference", "icon": "help"}] if mode == "code" else ORDER.map(map_c_4))
-        def any_c_2(c):
-            return c.id == catSel[mode]
-        if not list.some(any_c_2):
+        list = designCats().map(lambda c: {"id": c.id, "name": c.name, "icon": c.icon, "neutral": c.neutral}) if mode == "design" else ([{"id": "snip", "name": "Snippets", "icon": "code"}, {"id": "obj", "name": "Objects", "icon": "explorer"}, {"id": "ref", "name": "Reference", "icon": "help"}] if mode == "code" else ORDER.map(lambda c: {"id": c, "name": c, "icon": c, "color": "var(--c-" + c + ")"}))
+        if not list.some(lambda c: c.id == catSel[mode]):
             catSel[mode] = list[0].id
         def each_c_4(c):
             b = el("button", "cat" + (" on" if c.id == catSel[mode] else "") + (" neutral" if c.neutral else ""), "<span class=\"ci\">" + ic(c.icon) + "</span><span>" + esc(c.name) + "</span>")
@@ -7926,12 +7179,12 @@ def fn_wlg8():
             if c.color:
                 b.style.setProperty("--cc", c.color)
             b.title = c.name
-            def on_click_13():
+            def on_click_8():
                 catSel[mode] = c.id
                 $("q").value = ""
                 drawCats()
                 drawToolbox()
-            b.addEventListener("click", on_click_13)
+            b.addEventListener("click", on_click_8)
             box.appendChild(b)
         list.forEach(each_c_4)
     # ---------- toolbox ----------
@@ -7947,26 +7200,22 @@ def fn_wlg8():
         keep = body.scrollTop
         q = $("q").value.trim().toLowerCase()
         body.textContent = ""
-        def keep_k_4(k):
-            return not TYPES[k].hidden
-        all = Object.keys(TYPES).filter(keep_k_4)
+        all = Object.keys(TYPES).filter(lambda k: not TYPES[k].hidden)
         def cards(keys, into):
             g = el("div", "cards")
-            def each_k_26(k):
+            def each_k_17(k):
                 T = TYPES[k]
                 c = el("button", "card ctype" + (" mod" if T.kind == "modifier" else ""), "<span class=\"ci\">" + ic(T.icon) + "</span><span class=\"cn\">" + esc(T.name) + "</span>")
                 c.type = "button"
                 c.dataset.type = k
                 c.title = T.name + ": " + (T.tip or "") + (" (a modifier, not drawn in the app)" if T.kind == "modifier" else "")
                 g.appendChild(c)
-            keys.forEach(each_k_26)
+            keys.forEach(each_k_17)
             into.appendChild(g)
         if q:
             any = False
             def each_c_5(c):
-                def keep_k_5(k):
-                    return TYPES[k].cat == c.id and (TYPES[k].name + " " + (TYPES[k].tip or "")).toLowerCase().includes(q)
-                const keys = all.filter(keep_k_5)
+                const keys = all.filter(lambda k: TYPES[k].cat == c.id and (TYPES[k].name + " " + (TYPES[k].tip or "")).toLowerCase().includes(q))
                 if not keys.length:
                     return
                 any = True
@@ -7976,63 +7225,53 @@ def fn_wlg8():
             if not any:
                 body.appendChild(el("p", "note", "No components match that."))
         else:
-            def find_c_2(c):
-                return c.id == catSel.design
-            cat = designCats().find(find_c_2)
+            cat = designCats().find(lambda c: c.id == catSel.design)
             if not cat:
                 return
             if cat.neutral:
                 body.appendChild(el("p", "note modnote", "Modifiers are not drawn in your app. Each one changes the object it is inside, and shows up in the Explorer."))
-            def keep_k_6(k):
-                return TYPES[k].cat == cat.id
-            keys = all.filter(keep_k_6)
+            keys = all.filter(lambda k: TYPES[k].cat == cat.id)
             groups = []
-            def each_k_27(k):
+            def each_k_18(k):
                 g = TYPES[k].group or "Basic"
                 if not groups.includes(g):
                     groups.push(g)
-            keys.forEach(each_k_27)
-            def each_g_6(g):
+            keys.forEach(each_k_18)
+            def each_g_3(g):
                 id = cat.id + "/" + g
                 folded = foldedSecs.has(id)
                 h = el("button", "sec" + (" fold" if folded else ""), ic("chevD") + esc(g))
                 h.type = "button"
-                def on_click_14():
+                def on_click_9():
                     if folded:
                         foldedSecs.delete(id)
                     else:
                         foldedSecs.add(id)
                     drawToolbox()
-                h.addEventListener("click", on_click_14)
+                h.addEventListener("click", on_click_9)
                 body.appendChild(h)
                 if not folded:
-                    def keep_k_7(k):
-                        return (TYPES[k].group or "Basic") == g
-                    cards(keys.filter(keep_k_7), body)
-            groups.forEach(each_g_6)
+                    cards(keys.filter(lambda k: (TYPES[k].group or "Basic") == g), body)
+            groups.forEach(each_g_3)
         body.scrollTop = keep
-    def on_input_6():
-        return drawToolbox()
-    $("q").addEventListener("input", on_input_6)
+    $("q").addEventListener("input", lambda: drawToolbox())
     # ---------- right panel ----------
     def drawPane():
         box = $("pane")
         keep = box.scrollTop
         box.textContent = ""
-        def each_b_5(b):
-            return b.classList.toggle("on", b.dataset.t == tab)
-        [*$("tabs").children].forEach(each_b_5)
+        list($("tabs").children).forEach(lambda b: b.classList.toggle("on", b.dataset.t == tab))
         if tab == "explorer":
             drawExplorer(box)
         else:
             drawProps(box)
         box.scrollTop = keep
-    def on_click_15(e):
+    def on_click_10(e):
         b = e.target.closest("button")
         if b:
             tab = b.dataset.t
             drawPane()
-    $("tabs").addEventListener("click", on_click_15)
+    $("tabs").addEventListener("click", on_click_10)
     def drawExplorer(box):
         def row(n, depth):
             kids = kidsOf(n.id)
@@ -8044,50 +7283,40 @@ def fn_wlg8():
             tg = el("button", "tg" + ("" if kids.length else " none"), ic("chevR" if shut else "chevD") if kids.length else "")
             tg.type = "button"
             tg.tabIndex = -1
-            def on_click_16(e):
+            def on_click_11(e):
                 e.stopPropagation()
                 if shut:
                     closed.delete(n.id)
                 else:
                     closed.add(n.id)
                 drawPane()
-            tg.addEventListener("click", on_click_16)
+            tg.addEventListener("click", on_click_11)
             r.appendChild(tg)
             r.appendChild(el("span", "xi", ic(T.icon)))
             r.appendChild(el("span", "xn", esc(n.name)))
             r.appendChild(el("span", "xt", "Modifier" if isMod(n) else esc(T.name)))
             if n.type != "screen":
                 acts = el("span", "xa")
-                def fn_9():
-                    return moveNode(n.id, -1)
-                def fn_10():
-                    return moveNode(n.id, 1)
-                def fn_11():
-                    return delNode(n.id)
-                def each_4([i, t, f]):
+                def each_2([i, t, f]):
                     b = el("button", "", ic(i))
                     b.type = "button"
                     b.title = t
-                    def on_click_17(e):
+                    def on_click_12(e):
                         e.stopPropagation()
                         f()
-                    b.addEventListener("click", on_click_17)
+                    b.addEventListener("click", on_click_12)
                     acts.appendChild(b)
-                [["chevU", "Move up", fn_9], ["chevD", "Move down", fn_10], ["trash", "Delete", fn_11]].forEach(each_4)
+                [["chevU", "Move up", lambda: moveNode(n.id, -1)], ["chevD", "Move down", lambda: moveNode(n.id, 1)], ["trash", "Delete", lambda: delNode(n.id)]].forEach(each_2)
                 r.appendChild(acts)
-            def on_click_18():
+            def on_click_13():
                 if xdnd and xdnd.moved:
                     return
                 select(n.id)
-            r.addEventListener("click", on_click_18)
-            def on_pointerdown_6(e):
-                return startXDrag(e, n)
-            r.addEventListener("pointerdown", on_pointerdown_6)
+            r.addEventListener("click", on_click_13)
+            r.addEventListener("pointerdown", lambda e: startXDrag(e, n))
             box.appendChild(r)
             if not shut:
-                def each_k_28(k):
-                    return row(k, depth + 1)
-                kids.forEach(each_k_28)
+                kids.forEach(lambda k: row(k, depth + 1))
         row(proj.nodes[0], 0)
     # ---------- properties ----------
     secFolded = Set()
@@ -8112,10 +7341,10 @@ def fn_wlg8():
         if o and o.max != None:
             i.max = o.max
         i.value = get()
-        def on_input_7():
+        def on_input_6():
             v = parseFloat(i.value)
             set(v if isFinite(v) else 0)
-        i.addEventListener("input", on_input_7)
+        i.addEventListener("input", on_input_6)
         return i
     def drawProps(box):
         n = nodeOf(sel)
@@ -8127,21 +7356,17 @@ def fn_wlg8():
         ni = el("input", "pname2")
         ni.value = n.name
         ni.setAttribute("aria-label", "Name")
-        def on_change_6():
+        def on_change_5():
             v = ni.value.trim().replace(regex(r"\s+", "g"), "_") or n.name
-            def any_x_6(x):
-                return x != n and x.name == v
-            n.name = uniqueName(v) if proj.nodes.some(any_x_6) else v
+            n.name = uniqueName(v) if proj.nodes.some(lambda x: x != n and x.name == v) else v
             changed()
-        ni.addEventListener("change", on_change_6)
+        ni.addEventListener("change", on_change_5)
         head.appendChild(ni)
         if n.type != "screen":
             dup = el("button", "tb mini", ic("copy"))
             dup.type = "button"
             dup.title = "Duplicate"
-            def on_click_19():
-                return duplicate(n.id)
-            dup.addEventListener("click", on_click_19)
+            dup.addEventListener("click", lambda: duplicate(n.id))
             head.appendChild(dup)
         box.appendChild(head)
         box.appendChild(el("div", "ptype" + (" mod" if isMod(n) else ""), "Modifier on " + esc((nodeOf(n.parent) or {}).name) + ": " + esc(T.tip or "") if isMod(n) else esc(T.name) + " · Component"))
@@ -8155,8 +7380,6 @@ def fn_wlg8():
         SCHEMA[n.type].forEach(each_d)
         if isGeo(n) and not isMod(n):
             (sections.Layout := sections.Layout or []).unshift(["__geo"])
-        def keep_k_8(k):
-            return not order.includes(k)
         def each_sec(sec):
             rows = sections[sec]
             if not rows or not rows.length:
@@ -8164,13 +7387,13 @@ def fn_wlg8():
             folded = secFolded.has(sec)
             h = el("button", "psec" + (" fold" if folded else ""), ic("chevD") + sec)
             h.type = "button"
-            def on_click_20():
+            def on_click_14():
                 if folded:
                     secFolded.delete(sec)
                 else:
                     secFolded.add(sec)
                 drawPane()
-            h.addEventListener("click", on_click_20)
+            h.addEventListener("click", on_click_14)
             box.appendChild(h)
             if folded:
                 return
@@ -8182,7 +7405,7 @@ def fn_wlg8():
                 else:
                     wrap.appendChild(propField(n, d))
             rows.forEach(each_d_2)
-        order.concat(Object.keys(sections).filter(keep_k_8)).forEach(each_sec)
+        order.concat(Object.keys(sections).filter(lambda k: not order.includes(k))).forEach(each_sec)
         ev = T.events or []
         if ev.length and not isMod(n):
             eh = el("button", "psec", ic("chevD") + "Events (code)")
@@ -8190,27 +7413,21 @@ def fn_wlg8():
             eh.style.cursor = "default"
             box.appendChild(eh)
             eb = el("div", "pbody evs")
-            def each_e_9(e):
-                def any_u(u):
-                    return RegExp("^def[ \\t]+" + fname + "\\(", "m").test(u.code)
+            def each_e_4(e):
                 fname = identOfName(n.name) + "_" + e[0]
-                has = units().some(any_u)
+                has = units().some(lambda u: RegExp("^def[ \\t]+" + fname + "\\(", "m").test(u.code))
                 r = el("div", "evrow")
                 r.appendChild(el("span", "evn", "<b>" + esc(e[1]) + "</b><em>" + esc(fname) + "()</em>"))
                 b = el("button", "evb" + (" has" if has else ""), ic("Code") + ("Go to code" if has else "Write code"))
                 b.type = "button"
                 b.title = "Jump to " + fname if has else "Add def " + fname + "() to your code"
-                def on_click_21():
-                    return writeHandler(n.id, e[0])
-                b.addEventListener("click", on_click_21)
+                b.addEventListener("click", lambda: writeHandler(n.id, e[0]))
                 r.appendChild(b)
                 eb.appendChild(r)
-            ev.forEach(each_e_9)
+            ev.forEach(each_e_4)
             box.appendChild(eb)
         if ev.length or not isMod(n):
-            def map_e(e):
-                return e[1]
-            box.appendChild(el("p", "note", ("This object can start scripts when it <b>" + ev.map(map_e).join("</b> or <b>") + "</b>. " if ev.length else "") + ("" if isMod(n) else "Open <b>Logic</b> to give it scripts.") + (" Turn on <b>Keydown</b> to write the text in Keydown (<code>**bold**</code>, <code>#C#chips#</code>)." if n.type == "label" else "")))
+            box.appendChild(el("p", "note", ("This object can start scripts when it <b>" + ev.map(lambda e: e[1]).join("</b> or <b>") + "</b>. " if ev.length else "") + ("" if isMod(n) else "Open <b>Logic</b> to give it scripts.") + (" Turn on <b>Keydown</b> to write the text in Keydown (<code>**bold**</code>, <code>#C#chips#</code>)." if n.type == "label" else "")))
     def propField(n, d):
         js(r"""const [key, label, kind, , o0] = d, o = o0 || {}, p = n.props, redraw = () => liveUpdate();""")
         declare key, label, kind, o0, o, p, redraw
@@ -8219,26 +7436,26 @@ def fn_wlg8():
             return (o.def if o.def != None else "") if p[key] == None else p[key]
         if Array.isArray(kind):
             inp = el("select")
-            def each_x_24(x):
+            def each_x_8(x):
                 op = el("option", "", x)
                 op.value = x
                 if p[key] == x:
                     op.selected = True
                 inp.appendChild(op)
-            kind.forEach(each_x_24)
-            def on_change_7():
+            kind.forEach(each_x_8)
+            def on_change_6():
                 p[key] = inp.value
                 redraw()
-            inp.addEventListener("change", on_change_7)
+            inp.addEventListener("change", on_change_6)
         elif kind == "bool":
             const w = el("label", "switch")
             inp = el("input")
             inp.type = "checkbox"
             inp.checked = p[key] != False if key == "visible" or key == "enabled" else not not p[key]
-            def on_change_8():
+            def on_change_7():
                 p[key] = inp.checked
                 redraw()
-            inp.addEventListener("change", on_change_8)
+            inp.addEventListener("change", on_change_7)
             w.append(inp, el("i"))
             return fieldRow(label, w, "row-sw")
         elif kind == "color":
@@ -8251,12 +7468,12 @@ def fn_wlg8():
             t.value = (p[key] or "").toUpperCase()
             t.placeholder = "none"
             t.spellcheck = False
-            def on_input_8():
+            def on_input_7():
                 p[key] = inp.value
                 t.value = inp.value.toUpperCase()
                 redraw()
-            inp.addEventListener("input", on_input_8)
-            def on_change_9():
+            inp.addEventListener("input", on_input_7)
+            def on_change_8():
                 v = t.value.trim()
                 if v == "" or regex(r"^#[0-9a-f]{6}$", "i").test(v):
                     p[key] = v
@@ -8265,7 +7482,7 @@ def fn_wlg8():
                     redraw()
                 else:
                     t.value = (p[key] or "").toUpperCase()
-            t.addEventListener("change", on_change_9)
+            t.addEventListener("change", on_change_8)
             w.append(inp, t)
             return fieldRow(label, w)
         elif kind == "num":
@@ -8278,22 +7495,22 @@ def fn_wlg8():
             inp.type = "number"
             inp.placeholder = "none"
             inp.value = "" if p[key] == None else p[key]
-            def on_input_9():
+            def on_input_8():
                 p[key] = "" if inp.value == "" else parseFloat(inp.value)
                 redraw()
-            inp.addEventListener("input", on_input_9)
+            inp.addEventListener("input", on_input_8)
         elif kind == "area":
             inp = el("textarea")
             inp.value = "" if p[key] == None else p[key]
-            def on_input_10():
+            def on_input_9():
                 p[key] = inp.value
                 redraw()
-            inp.addEventListener("input", on_input_10)
+            inp.addEventListener("input", on_input_9)
         elif kind == "stylepick":
             list = LABEL_STYLES if o.styles == "label" else (INPUT_STYLES if o.styles == "input" else FRAME_STYLES)
             key2 = key
             g = el("div", "stylepick")
-            def each_st_4(st):
+            def each_st_5(st):
                 const t = el("button", "sp-tile" + (" on" if (p[key2] or "") == st[0] else "") + (" dk" if st[2] else ""), "<span class=\"sp-pv\"></span><em>" + esc(st[1]) + "</em>")
                 t.type = "button"
                 t.title = st[1]
@@ -8311,14 +7528,14 @@ def fn_wlg8():
                     const d = el("div", "rt-box" + (" rt-fs-" + st[0] if st[0] else ""))
                     d.style.setProperty("--ac", ac)
                     pv.appendChild(d)
-                def on_click_22():
+                def on_click_15():
                     p[key2] = st[0]
                     if st[0] and not p.accent:
                         p.accent = "#4c97ff"
                     changed()
-                t.addEventListener("click", on_click_22)
+                t.addEventListener("click", on_click_15)
                 g.appendChild(t)
-            list.forEach(each_st_4)
+            list.forEach(each_st_5)
             return fieldRow(label, g, "fld-wide")
         elif kind == "arrange":
             a = arrangeOf(n.id)
@@ -8326,23 +7543,23 @@ def fn_wlg8():
                 inp = el("div", "static", "Set by its " + ("ListLayout" if a == "list" else "GridLayout"))
                 return fieldRow(label, inp)
             inp = el("select")
-            def each_5([v, t]):
+            def each_3([v, t]):
                 op = el("option", "", t)
                 op.value = v
                 op.selected = (p.free == True) == (v == "true")
                 inp.appendChild(op)
-            [["true", "Free (scale + offset)"], ["false", "Stack (row or column)"]].forEach(each_5)
-            def on_change_10():
+            [["true", "Free (scale + offset)"], ["false", "Stack (row or column)"]].forEach(each_3)
+            def on_change_9():
                 p.free = inp.value == "true"
                 changed()
-            inp.addEventListener("change", on_change_10)
+            inp.addEventListener("change", on_change_9)
         else:
             inp = el("input")
             inp.value = "" if p[key] == None else p[key]
-            def on_input_11():
+            def on_input_10():
                 p[key] = inp.value
                 redraw()
-            inp.addEventListener("input", on_input_11)
+            inp.addEventListener("input", on_input_10)
         return fieldRow(label, inp)
     # Position and Size: Scale is a share of the parent (50 = half), Offset is pixels. The result is scale% of the parent + offset px, for each direction.
     def geoEditor(wrap, n):
@@ -8352,7 +7569,7 @@ def fn_wlg8():
         def udim(title, key, ax, hint):
             g = el("div", "udim")
             g.appendChild(el("div", "ut", title + ("<small>" + hint + "</small>" if hint else "")))
-            def each_6([lab, sk, ok]):
+            def each_4([lab, sk, ok]):
                 r = el("div", "ur")
                 def o():
                     return p[key] or (p[key] := ensureSize(n) if key == "dim" else {"xs": 0, "xo": 0, "ys": 0, "yo": 0})
@@ -8363,24 +7580,24 @@ def fn_wlg8():
                 si.title = lab + " scale: a share of the parent, in percent"
                 si.value = Math.round(p[key][sk] * 10000) / 100 if p[key] else ""
                 si.placeholder = "auto" if key == "dim" else "0"
-                def on_input_12():
+                def on_input_11():
                     o()[sk] = (parseFloat(si.value) or 0) / 100
                     liveUpdate()
                     drawOverlay()
-                si.addEventListener("input", on_input_12)
+                si.addEventListener("input", on_input_11)
                 oi = el("input")
                 oi.type = "number"
                 oi.title = lab + " offset: pixels"
                 oi.value = p[key][ok] if p[key] else ""
                 oi.placeholder = "auto" if key == "dim" else "0"
-                def on_input_13():
+                def on_input_12():
                     o()[ok] = parseFloat(oi.value) or 0
                     liveUpdate()
                     drawOverlay()
-                oi.addEventListener("input", on_input_13)
+                oi.addEventListener("input", on_input_12)
                 r.append(si, el("span", "u", "%"), oi, el("span", "u", "px"))
                 g.appendChild(r)
-            ax.forEach(each_6)
+            ax.forEach(each_4)
             return g
         if free:
             wrap.appendChild(udim("Position", "pos", [["X", "xs", "xo"], ["Y", "ys", "yo"]], "scale % of the parent + offset px"))
@@ -8390,10 +7607,10 @@ def fn_wlg8():
         if hasSize:
             b = el("button", "linkbtn", "Back to automatic size")
             b.type = "button"
-            def on_click_23():
+            def on_click_16():
                 del p.dim
                 changed()
-            b.addEventListener("click", on_click_23)
+            b.addEventListener("click", on_click_16)
             wrap.appendChild(b)
         if free:
             an = p.anchor or {"x": 0, "y": 0}
@@ -8401,27 +7618,25 @@ def fn_wlg8():
             a.appendChild(el("span", "al", "Anchor"))
             grid = el("div", "agrid")
             def each_y(y):
-                def each_x_25(x):
+                def each_x_10(x):
                     const b = el("button", "on" if an.x == x and an.y == y else "")
                     b.type = "button"
                     b.title = "Anchor point " + x + ", " + y
-                    def on_click_24():
+                    def on_click_18():
                         p.anchor = {"x": x, "y": y}
                         changed()
-                    b.addEventListener("click", on_click_24)
+                    b.addEventListener("click", on_click_18)
                     grid.appendChild(b)
-                return [0, 0.5, 1].forEach(each_x_25)
+                return [0, 0.5, 1].forEach(each_x_10)
             [0, 0.5, 1].forEach(each_y)
             a.appendChild(grid)
             a.appendChild(el("span", "ah", "The point of the object that sits on its position"))
             wrap.appendChild(a)
-        def num_in_fn():
-            return p.rot or 0
         def num_in_fn_v_2(v):
             p.rot = v
             liveUpdate()
             drawOverlay()
-        ri = numIn(num_in_fn, num_in_fn_v_2, {"step": 5})
+        ri = numIn(lambda: p.rot or 0, num_in_fn_v_2, {"step": 5})
         wrap.appendChild(fieldRow("Rotation (°)", ri))
     def ensureSize(n):
         const e = pick(n.id)
@@ -8439,9 +7654,7 @@ def fn_wlg8():
                 c.props.pos.yo += 20
             map[n.id] = c.id
             proj.nodes.push(c)
-            def each_k_29(k):
-                return add(k, c.id)
-            kidsOf(n.id).forEach(each_k_29)
+            kidsOf(n.id).forEach(lambda k: add(k, c.id))
             return c
         n = nodeOf(id)
         if not n or n.type == "screen":
@@ -8465,9 +7678,7 @@ def fn_wlg8():
         if T.kind == "modifier":
             if not (isCont(parent) if T.attach == "container" else isGeo(parent)):
                 return False
-            def any_k_2(k):
-                return k.type == src.type and k.id != src.id
-            return not kidsOf(parent.id).some(any_k_2)
+            return not kidsOf(parent.id).some(lambda k: k.type == src.type and k.id != src.id)
         return isCont(parent)
     def dropPlan(src, row, y):
         t = nodeOf(row.dataset.id)
@@ -8504,12 +7715,8 @@ def fn_wlg8():
                 document.body.classList.add("xdragging")
             xdnd.ghost.style.left = ev.clientX + 12 + "px"
             xdnd.ghost.style.top = ev.clientY + 10 + "px"
-            def each_x_26(x):
-                return x.classList.remove("xdrop-into", "xdrop-bad")
-            $("pane").querySelectorAll(".xdrop-into, .xdrop-bad").forEach(each_x_26)
-            def each_x_27(x):
-                return x.remove()
-            $("pane").querySelectorAll(".xline").forEach(each_x_27)
+            $("pane").querySelectorAll(".xdrop-into, .xdrop-bad").forEach(lambda x: x.classList.remove("xdrop-into", "xdrop-bad"))
+            $("pane").querySelectorAll(".xline").forEach(lambda x: x.remove())
             xdnd.plan = None
             under = document.elementFromPoint(ev.clientX, ev.clientY)
             row = under and under.closest(".xrow")
@@ -8533,18 +7740,14 @@ def fn_wlg8():
             d = xdnd
             if d.ghost:
                 d.ghost.remove()
-            def each_x_28(x):
-                return x.classList.remove("xdrop-into", "xdrop-bad")
-            $("pane").querySelectorAll(".xdrop-into, .xdrop-bad").forEach(each_x_28)
-            def each_x_29(x):
-                return x.remove()
-            $("pane").querySelectorAll(".xline").forEach(each_x_29)
+            $("pane").querySelectorAll(".xdrop-into, .xdrop-bad").forEach(lambda x: x.classList.remove("xdrop-into", "xdrop-bad"))
+            $("pane").querySelectorAll(".xline").forEach(lambda x: x.remove())
             if d.moved and d.plan:
                 pl = d.plan
                 moveInTree(d.id, pl.parent.id, None if pl.kind == "into" else pl.ref.id, pl.kind)
-            def later_9():
+            def later_5():
                 xdnd = None
-            setTimeout(later_9, 0)
+            setTimeout(later_5, 0)
         window.addEventListener("pointermove", mv)
         window.addEventListener("pointerup", up)
     # the real project changes: the node gets a new parent and a new place among its siblings (siblings are ordered by their place in proj.nodes)
@@ -8554,9 +7757,7 @@ def fn_wlg8():
             return
         oldPar = n.parent
         n.parent = parentId
-        def keep_x_18(x):
-            return x != n
-        proj.nodes = proj.nodes.filter(keep_x_18)
+        proj.nodes = proj.nodes.filter(lambda x: x != n)
         if refId:
             i = proj.nodes.indexOf(nodeOf(refId))
             proj.nodes.splice(i + 1 if where == "after" else i, 0, n)
@@ -8581,7 +7782,7 @@ def fn_wlg8():
     APP_MEMBERS = {"say": "show a message", "emit": "send a signal to blocks and code", "on": "listen for a signal", "after": "run a function after some seconds", "every": "run a function again and again", "vars": "the variables the blocks use", "storage": "save things for next time", "node": "find a node by name", "nodes": "all the nodes", "create": "make a new component while running", "width": "app width in px", "height": "app height in px", "title": "the project name", "stop": "stop the app", "beep": "play a beep"}
     NODE_METHODS = {"click": "press it", "focus": "put the cursor in it", "clear": "empty it", "start": "start a timer", "stop": "stop a timer", "show": "make it visible", "hide": "hide it", "move": "move(x, y)", "resize": "resize(width, height)", "on": "on(\"clicked\", function)", "remove": "delete it", "add": "add(\"label\", text=\"Hi\")", "find": "find a child by name"}
     NODE_ALWAYS = ["x", "y", "width", "height", "name", "type", "parent", "children", "visible"]
-    def fn_12():
+    def fn_5():
         o = {}
         if not RPL:
             return o
@@ -8596,7 +7797,7 @@ def fn_wlg8():
         o.http = ["get", "post", "put", "delete"]
         o.storage = ["get", "set", "delete", "keys"]
         return o
-    MOD_MEMBERS = fn_12()
+    MOD_MEMBERS = fn_5()
     def identOfName(name):
         let s = String(name or "Node").replace(regex(r"[^A-Za-z0-9_]", "g"), "_")
         if regex(r"^[0-9]", "").test(s):
@@ -8620,33 +7821,23 @@ def fn_wlg8():
         u = units()
         if not u.length:
             u.push({"id": "u1", "name": "main", "code": STARTER})
-        def any_x_7(x):
-            return x.id == CE.unit
-        if not u.some(any_x_7):
+        if not u.some(lambda x: x.id == CE.unit):
             CE.unit = u[0].id
-        def find_x_7(x):
-            return x.id == CE.unit
-        return u.find(find_x_7)
+        return u.find(lambda x: x.id == CE.unit)
     def curUnit():
         return ensureUnit()
     def unitByName(n):
-        def find_u(u):
-            return u.name == n
-        return units().find(find_u)
+        return units().find(lambda u: u.name == n)
     def nodeIdents():
-        def keep_n_11(n):
-            return not isMod(n)
-        def map_n_4(n):
-            return {"id": n.id, "ident": identOfName(n.name), "n": n}
-        return proj.nodes.filter(keep_n_11).map(map_n_4)
+        return proj.nodes.filter(lambda n: not isMod(n)).map(lambda n: {"id": n.id, "ident": identOfName(n.name), "n": n})
     # ---------- running copy of the project (the runtime needs the default values of every component type to create new ones) ----------
     def runCopy():
         p = clone(proj)
         p.defaults = {}
-        def each_k_30(k):
+        def each_k_19(k):
             if TYPES[k].kind == "component" or TYPES[k].kind == undefined:
                 p.defaults[k] = clone(TYPES[k].props or {})
-        Object.keys(TYPES).forEach(each_k_30)
+        Object.keys(TYPES).forEach(each_k_19)
         return p
     # ---------- building the workspace (once) ----------
     def buildCodeUI():
@@ -8659,63 +7850,45 @@ def fn_wlg8():
         ta.addEventListener("input", onEdit)
         ta.addEventListener("scroll", syncScroll)
         ta.addEventListener("keydown", onKey)
-        def on_click_25():
+        def on_click_19():
             closePop()
             caretInfo()
-        ta.addEventListener("click", on_click_25)
+        ta.addEventListener("click", on_click_19)
         def on_keyup_2(e):
             if regex(r"Arrow|Home|End|Page", "").test(e.key):
                 closePop()
                 caretInfo()
         ta.addEventListener("keyup", on_keyup_2)
-        def on_blur():
-            return setTimeout(closePop, 120)
-        ta.addEventListener("blur", on_blur)
+        ta.addEventListener("blur", lambda: setTimeout(closePop, 120))
         def on_paste(e):
             t = (e.clipboardData or window.clipboardData).getData("text")
             if t and regex(r"\t", "").test(t):
                 e.preventDefault()
                 insertText(t.replace(regex(r"\t", "g"), "    "))
         ta.addEventListener("paste", on_paste)
-        def on_click_26(e):
+        def on_click_20(e):
             g = e.target.closest(".gl")
             if g:
                 toggleBreak(+g.dataset.n)
-        $("cgut").addEventListener("click", on_click_26)
+        $("cgut").addEventListener("click", on_click_20)
         def on_wheel_2(e):
             ta.scrollTop += e.deltaY
             e.preventDefault()
         $("cgut").addEventListener("wheel", on_wheel_2, {"passive": False})
-        def on_click_27():
-            return runCode()
-        $("crun").addEventListener("click", on_click_27)
-        def on_click_28():
-            return stopCode()
-        $("cstop").addEventListener("click", on_click_28)
-        def on_click_29():
-            return stepP("run")
-        $("ccont").addEventListener("click", on_click_29)
-        def on_click_30():
-            return stepP("over")
-        $("cover").addEventListener("click", on_click_30)
-        def on_click_31():
-            return stepP("into")
-        $("cinto").addEventListener("click", on_click_31)
-        def on_click_32():
-            return stepP("out")
-        $("cout2").addEventListener("click", on_click_32)
-        def on_click_33():
-            return openFind()
-        $("cfindb").addEventListener("click", on_click_33)
-        def on_click_34():
+        $("crun").addEventListener("click", lambda: runCode())
+        $("cstop").addEventListener("click", lambda: stopCode())
+        $("ccont").addEventListener("click", lambda: stepP("run"))
+        $("cover").addEventListener("click", lambda: stepP("over"))
+        $("cinto").addEventListener("click", lambda: stepP("into"))
+        $("cout2").addEventListener("click", lambda: stepP("out"))
+        $("cfindb").addEventListener("click", lambda: openFind())
+        def on_click_21():
             CE.side = not CE.side
             $("cprev").hidden = not CE.side
             $("csp2").hidden = not CE.side
             fitPreview()
-        $("cside").addEventListener("click", on_click_34)
-        def on_input_14():
-            return findNext(False)
-        $("cfq").addEventListener("input", on_input_14)
+        $("cside").addEventListener("click", on_click_21)
+        $("cfq").addEventListener("input", lambda: findNext(False))
         def on_keydown_3(e):
             if e.key == "Enter":
                 e.preventDefault()
@@ -8730,12 +7903,10 @@ def fn_wlg8():
             if e.key == "Escape":
                 closeFind()
         $("cfr").addEventListener("keydown", on_keydown_4)
-        def on_click_35():
-            return findNext(True)
-        $("cfn").addEventListener("click", on_click_35)
+        $("cfn").addEventListener("click", lambda: findNext(True))
         $("cfa").addEventListener("click", replaceAll)
         $("cfx").addEventListener("click", closeFind)
-        def on_click_36(e):
+        def on_click_22(e):
             b = e.target.closest("button")
             if not b:
                 return
@@ -8746,11 +7917,11 @@ def fn_wlg8():
             if b.dataset.b:
                 CE.bottom = b.dataset.b
                 drawBottom()
-        $("cbtabs").addEventListener("click", on_click_36)
+        $("cbtabs").addEventListener("click", on_click_22)
         $("cinput").addEventListener("keydown", onConsoleKey)
         def dragH(id, get, set, axis, min, max, key):
             h = $(id)
-            def on_pointerdown_7(e):
+            def on_pointerdown_6(e):
                 e.preventDefault()
                 h.setPointerCapture(e.pointerId)
                 s0 = e.clientY if axis == "y" else e.clientX
@@ -8768,26 +7939,20 @@ def fn_wlg8():
                         pass
                 h.addEventListener("pointermove", mv)
                 h.addEventListener("pointerup", up)
-            h.addEventListener("pointerdown", on_pointerdown_7)
-        def drag_h_fn():
-            return CE.bh
+            h.addEventListener("pointerdown", on_pointerdown_6)
         def drag_h_fn_v(v):
             CE.bh = v
             ws.style.setProperty("--cbh", v + "px")
-        dragH("csp1", drag_h_fn, drag_h_fn_v, "y", 100, 640, "omicron_code_bh")
-        def drag_h_fn_2():
-            return CE.sideW
+        dragH("csp1", lambda: CE.bh, drag_h_fn_v, "y", 100, 640, "omicron_code_bh")
         def drag_h_fn_v_2(v):
             CE.sideW = v
             ws.style.setProperty("--csw", v + "px")
-        dragH("csp2", drag_h_fn_2, drag_h_fn_v_2, "x", 220, 900, "omicron_code_sw")
+        dragH("csp2", lambda: CE.sideW, drag_h_fn_v_2, "x", 220, 900, "omicron_code_sw")
         ws.style.setProperty("--cbh", CE.bh + "px")
         ws.style.setProperty("--csw", CE.sideW + "px")
         if window.ResizeObserver:
-            def fn_13():
-                return fitPreview()
-            ResizeObserver(fn_13).observe($("cprev"))
-        def on_click_37(e):
+            ResizeObserver(lambda: fitPreview()).observe($("cprev"))
+        def on_click_23(e):
             t = e.target.closest(".ctab")
             x = e.target.closest(".cx")
             add = e.target.closest(".cadd")
@@ -8801,7 +7966,7 @@ def fn_wlg8():
             if t:
                 CE.unit = t.dataset.id
                 loadUnit()
-        $("ctabs").addEventListener("click", on_click_37)
+        $("ctabs").addEventListener("click", on_click_23)
         def on_dblclick_2(e):
             t = e.target.closest(".ctab")
             if t:
@@ -8836,9 +8001,7 @@ def fn_wlg8():
         store()
         loadUnit()
     def renameUnit(id):
-        def find_x_8(x):
-            return x.id == id
-        u = units().find(find_x_8)
+        u = units().find(lambda x: x.id == id)
         if not u:
             return
         raw = (prompt("New name for this unit:", u.name) or "").trim().replace(regex(r"\.py$", ""), "")
@@ -8852,16 +8015,12 @@ def fn_wlg8():
         drawTabs()
         checkAll()
     def delUnit(id):
-        def find_x_9(x):
-            return x.id == id
-        u = units().find(find_x_9)
+        u = units().find(lambda x: x.id == id)
         if not u or units()[0] == u:
             return
         if not confirm("Delete the unit \"" + u.name + "\"?"):
             return
-        def keep_x_19(x):
-            return x != u
-        proj.code = units().filter(keep_x_19)
+        proj.code = units().filter(lambda x: x != u)
         CE.unit = proj.code[0].id
         store()
         loadUnit()
@@ -8877,9 +8036,7 @@ def fn_wlg8():
     HL_RE = regex("(#[^\\n]*)|([rRbBuUfF]{0,2}(?:\"\"\"[\\s\\S]*?(?:\"\"\"|$)|'''[\\s\\S]*?(?:'''|$)))|([rRbBuUfF]{0,2}\"(?:\\\\.|[^\"\\\\\\n])*(?:\"|(?=\\n)|$)|[rRbBuUfF]{0,2}'(?:\\\\.|[^'\\\\\\n])*(?:'|(?=\\n)|$))|(\\b0[xXbBoO][0-9a-fA-F_]+\\b|\\b\\d[\\d_]*(?:\\.\\d*)?(?:[eE][+-]?\\d+)?\\b|\\.\\d+\\b)|(@[A-Za-z_][\\w.]*)|([A-Za-z_]\\w*)", "g")
     def tokenize(text):
         out = []
-        def map_x_14(x):
-            return x.ident
-        nd = Set(nodeIdents().map(map_x_14))
+        nd = Set(nodeIdents().map(lambda x: x.ident))
         last = 0
         prevWord = ""
         let m
@@ -8909,7 +8066,7 @@ def fn_wlg8():
         CE.tokens = toks
         lines = [""]
         li = 0
-        def each_7([a, b, c]):
+        def each_5([a, b, c]):
             parts = text.slice(a, b).split("\n")
             def each_p_4(p, i):
                 if i > 0:
@@ -8918,7 +8075,7 @@ def fn_wlg8():
                 if p:
                     lines[li] += "<span class=\"t-" + c + "\">" + esc(p) + "</span>" if c else esc(p)
             parts.forEach(each_p_4)
-        toks.forEach(each_7)
+        toks.forEach(each_5)
         u = curUnit()
         pl = CE.paused.line if CE.paused and CE.paused.file == u.name else 0
         el0 = CE.errLine.line if CE.errLine and CE.errLine.file == u.name else 0
@@ -8927,17 +8084,11 @@ def fn_wlg8():
             if p.unit == u.name:
                 bad[p.line] = "error" if bad[p.line] == "error" else p.kind
         CE.problems.forEach(each_p_5)
-        def map_h(h, i):
-            return "<span class=\"l" + (" paused" if i + 1 == pl else "") + (" errl" if i + 1 == el0 else "") + (" p-" + bad[i + 1] if bad[i + 1] else "") + (" cur" if i + 1 == CE.line else "") + "\">" + (h or " ") + "</span>"
-        $("chl").innerHTML = lines.map(map_h).join("")
+        $("chl").innerHTML = lines.map(lambda h, i: "<span class=\"l" + (" paused" if i + 1 == pl else "") + (" errl" if i + 1 == el0 else "") + (" p-" + bad[i + 1] if bad[i + 1] else "") + (" cur" if i + 1 == CE.line else "") + "\">" + (h or " ") + "</span>").join("")
         drawGutter(lines.length, pl, bad)
     def drawGutter(n, pl, bad):
-        def keep_b(b):
-            return b.startsWith(u.name + ":")
-        def map_b(b):
-            return +b.split(":")[1]
         u = curUnit()
-        bp = Set(breaks().filter(keep_b).map(map_b))
+        bp = Set(breaks().filter(lambda b: b.startsWith(u.name + ":")).map(lambda b: +b.split(":")[1]))
         g = $("cgin")
         h = ""
         cfor let i = 1; i <= n; i += 1:
@@ -9007,17 +8158,17 @@ def fn_wlg8():
         const dl = ta.value.split("\n").length - before.split("\n").length
         if dl != 0 and breaks().length:
             at = ta.value.slice(0, ta.selectionStart).split("\n").length
-            def map_k_4(k):
+            def map_k(k):
                 n, l = k.split(":")
                 return n + ":" + Math.max(1, +l + dl) if n == u.name and +l > at - (dl if dl > 0 else 0) else k
-            proj.breaks = breaks().map(map_k_4)
+            proj.breaks = breaks().map(map_k)
         CE.errLine = None
         highlight()
         caretInfo()
         clearTimeout(editT)
-        def later_10():
+        def later_6():
             checkAll()
-        editT = setTimeout(later_10, 450)
+        editT = setTimeout(later_6, 450)
         popFor()
     def lineInfo():
         ta = $("cta")
@@ -9098,9 +8249,7 @@ def fn_wlg8():
             if ta2.selectionStart != ta2.selectionEnd or e.shiftKey:
                 block = L.v.slice(L.ls, L.le)
                 lines = block.split("\n")
-                def map_l_6(l):
-                    return l.replace(regex(r"^ {1,4}", ""), "") if e.shiftKey else "    " + l
-                out = lines.map(map_l_6).join("\n")
+                out = lines.map(lambda l: l.replace(regex(r"^ {1,4}", ""), "") if e.shiftKey else "    " + l).join("\n")
                 const a = ta2.selectionStart
                 b = ta2.selectionEnd
                 replaceRange(L.ls, L.le, out)
@@ -9175,15 +8324,11 @@ def fn_wlg8():
                     ta.setSelectionRange(p + 1, p + 1)
                     return
     def toggleComment():
-        def all_l(l):
-            return not l.trim() or regex(r"^\s*#", "").test(l)
         ta = $("cta")
         L = lineInfo()
         lines = L.v.slice(L.ls, L.le).split("\n")
-        all = lines.every(all_l)
-        def map_l_7(l):
-            return l if not l.trim() else (l.replace(regex(r"^(\s*)# ?", ""), "$1") if all else l.replace(regex(r"^(\s*)", ""), "$1# "))
-        out = lines.map(map_l_7).join("\n")
+        all = lines.every(lambda l: not l.trim() or regex(r"^\s*#", "").test(l))
+        out = lines.map(lambda l: l if not l.trim() else (l.replace(regex(r"^(\s*)# ?", ""), "$1") if all else l.replace(regex(r"^(\s*)", ""), "$1# "))).join("\n")
         a = ta.selectionStart
         replaceRange(L.ls, L.le, out)
         ta.setSelectionRange(L.ls, L.ls + out.length)
@@ -9228,26 +8373,20 @@ def fn_wlg8():
         re = regex(r"^[ \t]*(?:def|class)[ \t]+([A-Za-z_]\w*)|^[ \t]*([A-Za-z_]\w*)[ \t]*(?::[^=\n]+)?=(?!=)|\bfor[ \t]+([A-Za-z_]\w*)|\bas[ \t]+([A-Za-z_]\w*)|^[ \t]*import[ \t]+([A-Za-z_]\w*)|^[ \t]*from[ \t]+\w+[ \t]+import[ \t]+(.+)$", "gm")
         while (m := re.exec(v)):
             if m[6]:
-                def each_x_30(x):
-                    return o.add(x.trim().split(regex(r"\s+as\s+", "")).pop())
-                m[6].split(",").forEach(each_x_30)
+                m[6].split(",").forEach(lambda x: o.add(x.trim().split(regex(r"\s+as\s+", "")).pop()))
             else:
                 o.add(m[1] or m[2] or m[3] or m[4] or m[5])
         pr = regex(r"def[ \t]+\w+\(([^)]*)\)", "g")
         while (m := pr.exec(v)):
-            def each_x_31(x):
+            def each_x_11(x):
                 n = x.replace(regex(r"[*:=].*$", ""), "").replace(regex(r"\*", "g"), "").trim()
                 if n:
                     o.add(n)
-            m[1].split(",").forEach(each_x_31)
+            m[1].split(",").forEach(each_x_11)
         return Array.from(o).filter(Boolean)
     def allUserNames():
         o = Set()
-        def each_u_3(u):
-            def each_x_32(x):
-                return o.add(x)
-            return userNames(u.code).forEach(each_x_32)
-        units().forEach(each_u_3)
+        units().forEach(lambda u: userNames(u.code).forEach(lambda x: o.add(x)))
         return Array.from(o)
     def sigOf(name):
         re = RegExp("^[ \\t]*def[ \\t]+" + name + "\\(([^)]*)\\)", "m")
@@ -9278,22 +8417,14 @@ def fn_wlg8():
                 return closePop()
             root = m[1]
             chain = m[2]
-            def find_x_10(x):
-                return x.ident == root
-            nd = nodeIdents().find(find_x_10)
+            nd = nodeIdents().find(lambda x: x.ident == root)
             if not chain and root == "app":
-                def each_k_31(k):
-                    return add(k, "fn" if regex(r"^(say|emit|on|after|every|node|create|stop|beep)$", "").test(k) else "prop", APP_MEMBERS[k])
-                Object.keys(APP_MEMBERS).forEach(each_k_31)
+                Object.keys(APP_MEMBERS).forEach(lambda k: add(k, "fn" if regex(r"^(say|emit|on|after|every|node|create|stop|beep)$", "").test(k) else "prop", APP_MEMBERS[k]))
             elif not chain and root == "vars":
-                def each_k_32(k):
-                    return add(k, "prop", "variable")
-                Object.keys(proj.vars or {}).forEach(each_k_32)
+                Object.keys(proj.vars or {}).forEach(lambda k: add(k, "prop", "variable"))
                 add("keys", "fn", "")
             elif not chain and MOD_MEMBERS[root]:
-                def each_k_33(k):
-                    return add(k, "const" if regex(r"^[A-Z_]+$", "").test(k) or regex(r"^(pi|e|tau|inf|nan)$", "").test(k) else "fn", root)
-                MOD_MEMBERS[root].forEach(each_k_33)
+                MOD_MEMBERS[root].forEach(lambda k: add(k, "const" if regex(r"^[A-Z_]+$", "").test(k) or regex(r"^(pi|e|tau|inf|nan)$", "").test(k) else "fn", root))
             elif root == "self" and not chain:
                 const seen = Set()
                 let mm
@@ -9303,71 +8434,41 @@ def fn_wlg8():
                 dm = regex(r"^[ \t]+def[ \t]+([A-Za-z_]\w*)\(self", "gm")
                 while (mm := dm.exec(v)):
                     seen.add(mm[1])
-                def each_k_34(k):
-                    return add(k, "prop", "self")
-                seen.forEach(each_k_34)
+                seen.forEach(lambda k: add(k, "prop", "self"))
             elif nd and (not chain or regex(r"^\.(parent|children)$", "").test(chain) or True):
                 T = TYPES[nd.n.type]
-                def each_k_35(k):
-                    return add(k, "fn", NODE_METHODS[k])
-                Object.keys(NODE_METHODS).forEach(each_k_35)
-                def keep_k_9(k):
-                    return not regex(r"^(pos|dim|anchor|free)$", "").test(k)
-                def each_k_36(k):
-                    return add(k, "prop", T.name)
-                Object.keys(T.props or {}).filter(keep_k_9).forEach(each_k_36)
-                def each_k_37(k):
-                    def any_i_2(i):
-                        return i.label == k
-                    if not items.some(any_i_2):
+                Object.keys(NODE_METHODS).forEach(lambda k: add(k, "fn", NODE_METHODS[k]))
+                Object.keys(T.props or {}).filter(lambda k: not regex(r"^(pos|dim|anchor|free)$", "").test(k)).forEach(lambda k: add(k, "prop", T.name))
+                def each_k_20(k):
+                    if not items.some(lambda i: i.label == k):
                         add(k, "prop", "")
-                NODE_ALWAYS.forEach(each_k_37)
+                NODE_ALWAYS.forEach(each_k_20)
             else:
                 def each_t_3(t):
-                    def each_k_38(k):
-                        def any_i_3(i):
-                            return i.label == k
-                        if not items.some(any_i_3):
+                    def each_k_22(k):
+                        if not items.some(lambda i: i.label == k):
                             add(k, "fn", t)
-                    return (RPL.methodNames[t] if RPL else []).forEach(each_k_38)
+                    return (RPL.methodNames[t] if RPL else []).forEach(each_k_22)
                 ["str", "list", "dict", "set"].forEach(each_t_3)
         elif frm:
-            def each_k_39(k):
-                return add(k, "fn", frm[1])
-            (MOD_MEMBERS[frm[1]] or []).forEach(each_k_39)
+            (MOD_MEMBERS[frm[1]] or []).forEach(lambda k: add(k, "fn", frm[1]))
             um = unitByName(frm[1])
             if um:
-                def each_k_40(k):
-                    return add(k, "prop", um.name)
-                userNames(um.code).forEach(each_k_40)
+                userNames(um.code).forEach(lambda k: add(k, "prop", um.name))
         elif imp:
-            def keep_k_10(k):
-                return not regex(r"^(storage)$", "").test(k)
-            def each_k_41(k):
-                return add(k, "mod", "module")
-            Object.keys(MOD_MEMBERS).filter(keep_k_10).forEach(each_k_41)
-            def each_u_4(u):
-                return add(u.name, "mod", "your unit")
-            units().slice(1).forEach(each_u_4)
+            Object.keys(MOD_MEMBERS).filter(lambda k: not regex(r"^(storage)$", "").test(k)).forEach(lambda k: add(k, "mod", "module"))
+            units().slice(1).forEach(lambda u: add(u.name, "mod", "your unit"))
         else:
             if not w and not force:
                 return closePop()
-            def each_k_42(k):
-                return add(k, "kw", "keyword")
-            KW_SET.forEach(each_k_42)
-            def each_k_43(k):
+            KW_SET.forEach(lambda k: add(k, "kw", "keyword"))
+            def each_k_23(k):
                 if not regex(r"^[A-Z]", "").test(k) or regex(r"^(Exception|ValueError|TypeError|KeyError|IndexError|RuntimeError)$", "").test(k):
                     add(k, "fn", "built-in")
-            BI_SET.forEach(each_k_43)
-            def each_k_44(k):
-                return add(k, "prop", "in your code" + (" " + sigOf(k) if sigOf(k) else ""))
-            allUserNames().forEach(each_k_44)
-            def each_x_33(x):
-                return add(x.ident, "node", TYPES[x.n.type].name)
-            nodeIdents().forEach(each_x_33)
-            def each_k_45(k):
-                return add(k, "app", "app")
-            APP_NAMES.forEach(each_k_45)
+            BI_SET.forEach(each_k_23)
+            allUserNames().forEach(lambda k: add(k, "prop", "in your code" + (" " + sigOf(k) if sigOf(k) else "")))
+            nodeIdents().forEach(lambda x: add(x.ident, "node", TYPES[x.n.type].name))
+            APP_NAMES.forEach(lambda k: add(k, "app", "app"))
         q = w.toLowerCase()
         const seen = Set()
         def keep_i(i):
@@ -9376,11 +8477,11 @@ def fn_wlg8():
             seen.add(i.label)
             l = i.label.toLowerCase()
             return not q or l.startsWith(q) or q.length > 1 and l.includes(q)
-        def compare_a_3(a, b):
+        def compare_a(a, b):
             as_ = 0 if a.label.toLowerCase().startsWith(q) else 1
             bs = 0 if b.label.toLowerCase().startsWith(q) else 1
             return as_ - bs or a.label.length - b.label.length or a.label.localeCompare(b.label)
-        items = items.filter(keep_i).sort(compare_a_3).slice(0, 14)
+        items = items.filter(keep_i).sort(compare_a).slice(0, 14)
         if not items.length or items.length == 1 and items[0].label == w:
             return closePop()
         showPop(items, start, w)
@@ -9432,9 +8533,7 @@ def fn_wlg8():
         if not P:
             return
         P.i = (P.i + d + P.items.length) % P.items.length
-        def each_c_6(c, i):
-            return c.classList.toggle("on", i == P.i)
-        [*$("cpop").children].forEach(each_c_6)
+        list($("cpop").children).forEach(lambda c, i: c.classList.toggle("on", i == P.i))
         c = $("cpop").children[P.i]
         if c and c.scrollIntoView:
             c.scrollIntoView({"block": "nearest"})
@@ -9482,11 +8581,7 @@ def fn_wlg8():
         if not idx.length:
             return
         from_ = (ta.selectionStart - 1 if back else ta.selectionEnd) if advance else ta.selectionStart
-        def find_x_11(x):
-            return x < from_
-        def find_x_12(x):
-            return x >= from_
-        let pick = [*idx].reverse().find(find_x_11) if back else idx.find(find_x_12)
+        let pick = list(idx).reverse().find(lambda x: x < from_) if back else idx.find(lambda x: x >= from_)
         if pick == None:
             pick = idx[idx.length - 1] if back else idx[0]
         ta.setSelectionRange(pick, pick + q.length)
@@ -9515,11 +8610,9 @@ def fn_wlg8():
     def checkAll():
         if not RPL:
             return
-        def map_x_15(x):
-            return x.ident
         probs = []
-        known = APP_NAMES.concat(nodeIdents().map(map_x_15))
-        def each_u_5(u):
+        known = APP_NAMES.concat(nodeIdents().map(lambda x: x.ident))
+        def each_u_3(u):
             ast = None
             try:
                 ast = RPL.parse(u.code)
@@ -9529,18 +8622,14 @@ def fn_wlg8():
                 else:
                     raise e
             if ast:
-                def each_w(w):
-                    return probs.push({"unit": u.name, "line": w.line, "kind": "warning", "message": w.message})
-                RPL.lint(ast, known).forEach(each_w)
-        units().forEach(each_u_5)
+                RPL.lint(ast, known).forEach(lambda w: probs.push({"unit": u.name, "line": w.line, "kind": "warning", "message": w.message}))
+        units().forEach(each_u_3)
         CE.problems = probs
         n = probs.length
         b = $("cpn")
         if b:
             b.textContent = n
-            def any_p_6(p):
-                return p.kind == "error"
-            b.className = "bad" if probs.some(any_p_6) else ("warn" if n else "")
+            b.className = "bad" if probs.some(lambda p: p.kind == "error") else ("warn" if n else "")
         highlight()
         if CE.bottom == "problems":
             drawBottom()
@@ -9560,9 +8649,7 @@ def fn_wlg8():
         d = el("div", "cl " + kind)
         if loc:
             d.classList.add("go")
-            def on_click_38():
-                return goTo(loc.file, loc.line)
-            d.addEventListener("click", on_click_38)
+            d.addEventListener("click", lambda: goTo(loc.file, loc.line))
             d.title = "Jump to " + loc.file + ", line " + loc.line
         d.textContent = text
         out.appendChild(d)
@@ -9605,10 +8692,10 @@ def fn_wlg8():
             if mode == "code":
                 highlight()
     def drawBottom():
-        def each_b_6(b):
+        def each_b_3(b):
             if b.dataset.b:
                 b.classList.toggle("on", b.dataset.b == CE.bottom)
-        [*$("cbtabs").children].forEach(each_b_6)
+        list($("cbtabs").children).forEach(each_b_3)
         out = $("cout")
         $("cin").hidden = CE.bottom == "problems" and False
         clearInterval(CE.liveT)
@@ -9616,9 +8703,7 @@ def fn_wlg8():
             out.className = ""
             out.textContent = ""
             CE.cur = None
-            def each_l_3(l):
-                return conLine(l.k, l.t, l.loc, True)
-            (CE.log or []).forEach(each_l_3)
+            (CE.log or []).forEach(lambda l: conLine(l.k, l.t, l.loc, True))
             out.scrollTop = out.scrollHeight
             return
         CE.log = CE.log or []
@@ -9630,18 +8715,16 @@ def fn_wlg8():
                 return
             def each_p_7(p):
                 r = el("div", "pr " + p.kind, "<i></i><b>" + esc(p.message) + "</b><em>" + esc(p.unit) + ".py : line " + p.line + "</em>")
-                def on_click_39():
-                    return goTo(p.unit, p.line)
-                r.addEventListener("click", on_click_39)
+                r.addEventListener("click", lambda: goTo(p.unit, p.line))
                 out.appendChild(r)
             CE.problems.forEach(each_p_7)
             return
         if CE.bottom == "vars":
             drawVars()
-            def every_4():
+            def every_3():
                 if CE.bottom == "vars" and not CE.paused:
                     drawVars()
-            CE.liveT = setInterval(every_4, 700)
+            CE.liveT = setInterval(every_3, 700)
     def drawVars():
         out = $("cout")
         if CE.bottom != "vars":
@@ -9654,13 +8737,11 @@ def fn_wlg8():
         if CE.paused:
             st = el("div", "stk", "<b>Paused</b> in " + esc(CE.paused.file) + ", line " + CE.paused.line)
             out.appendChild(st)
-            def each_f_7(f):
+            def each_f(f):
                 r = el("div", "pr", "<i></i><b>" + esc(f.fn) + "</b><em>" + esc(f.file) + ".py : line " + f.line + "</em>")
-                def on_click_40():
-                    return goTo(f.file, f.line)
-                r.addEventListener("click", on_click_40)
+                r.addEventListener("click", lambda: goTo(f.file, f.line))
                 out.appendChild(r)
-            CE.paused.stack.slice().reverse().forEach(each_f_7)
+            CE.paused.stack.slice().reverse().forEach(each_f)
         vs = ip.scopeVars(CE.paused.scope if CE.paused else None)
         if not vs.length:
             out.appendChild(el("p", "note", "No variables yet."))
@@ -9712,11 +8793,7 @@ def fn_wlg8():
         else:
             if not CE.repl:
                 R = OmiRipple()
-                def out_4(t, k):
-                    return conWrite(t, k)
-                def error_3(i):
-                    return conFault(i)
-                CE.repl = new R.Interp({"out": out_4, "error": error_3})
+                CE.repl = new R.Interp({"out": lambda t, k: conWrite(t, k), "error": lambda i: conFault(i)})
                 CE.replR = R
             ip = CE.repl
         let p
@@ -9738,17 +8815,13 @@ def fn_wlg8():
         p.then(then_r_2, then_x)
     # ---------- running, stopping, stepping ----------
     def appOpts(extra):
-        def print_2(t, k):
-            return conWrite(t, k)
         def fault_2(i):
             conFault(i)
-        def say_4(m):
-            return codeSay(m)
-        def error_4(e):
+        def error_3(e):
             conLine("err", "Oops: " + e.message)
             codeSay("Oops: " + e.message)
-        def ask_3(p):
-            def fn_ok_4(ok):
+        def ask_2(p):
+            def fn_ok_3(ok):
                 if mode != "code":
                     ok(window.prompt(p) or "")
                     return
@@ -9759,8 +8832,8 @@ def fn_wlg8():
                 $("cinput").placeholder = "The app asks: " + p
                 $("cinput").focus()
                 CE.askResolve = ok
-            return Promise(fn_ok_4)
-        return Object.assign({"print": print_2, "fault": fault_2, "say": say_4, "error": error_4, "ask": ask_3}, extra or {})
+            return Promise(fn_ok_3)
+        return Object.assign({"print": lambda t, k: conWrite(t, k), "fault": fault_2, "say": lambda m: codeSay(m), "error": error_3, "ask": ask_2}, extra or {})
     def codeSay(m):
         t = $("ctoast")
         if not t:
@@ -9768,9 +8841,7 @@ def fn_wlg8():
         t.textContent = m
         t.classList.add("on")
         clearTimeout(codeSay.t)
-        def later_11():
-            return t.classList.remove("on")
-        codeSay.t = setTimeout(later_11, 2600)
+        codeSay.t = setTimeout(lambda: t.classList.remove("on"), 2600)
     def fitPreview():
         const s = $("cscreen")
         box = $("cstage")
@@ -9788,19 +8859,17 @@ def fn_wlg8():
             return
         const s = $("cscreen")
         fitPreview()
-        def say_5():
+        def say_4():
             pass
-        def error_5():
+        def error_4():
             pass
-        OmiRT(runCopy(), s, {"design": True, "say": say_5, "error": error_5})
+        OmiRT(runCopy(), s, {"design": True, "say": say_4, "error": error_4})
     def runCode():
         if not RPL:
             say("The Ripple language did not load.")
             return
         checkAll()
-        def keep_p_3(p):
-            return p.kind == "error"
-        errs = CE.problems.filter(keep_p_3)
+        errs = CE.problems.filter(lambda p: p.kind == "error")
         if errs.length:
             CE.bottom = "problems"
             drawBottom()
@@ -9887,74 +8956,58 @@ def fn_wlg8():
             b = el("button", "snip", "<b>" + esc(title) + "</b>" + ("<em>" + esc(sub) + "</em>" if sub else "") + "<pre>" + esc(code.trim().split("\n").slice(0, 3).join("\n")) + "</pre>")
             b.type = "button"
             b.title = "Click to put this into your code"
-            def on_click_41():
-                return insertSnippet(code)
-            b.addEventListener("click", on_click_41)
+            b.addEventListener("click", lambda: insertSnippet(code))
             p.appendChild(b)
         if sel0 == "snip" or q:
             if not q:
                 sec("Snippets")
-            def keep_s_6(s):
-                return not q or (s[0] + s[1]).toLowerCase().includes(q)
-            def each_s_6(s):
-                return card(s[0], "", s[1])
-            SNIPPETS.filter(keep_s_6).forEach(each_s_6)
+            SNIPPETS.filter(lambda s: not q or (s[0] + s[1]).toLowerCase().includes(q)).forEach(lambda s: card(s[0], "", s[1]))
         if sel0 == "ref" or q:
-            def each_8([t, items]):
-                def keep_s_7(s):
-                    return not q or (s[0] + s[1]).toLowerCase().includes(q)
-                m = items.filter(keep_s_7)
+            def each_6([t, items]):
+                m = items.filter(lambda s: not q or (s[0] + s[1]).toLowerCase().includes(q))
                 if not m.length:
                     return
                 sec(t)
-                def each_s_7(s):
-                    return card(s[0], "", s[1])
-                m.forEach(each_s_7)
-            REFERENCE.forEach(each_8)
+                m.forEach(lambda s: card(s[0], "", s[1]))
+            REFERENCE.forEach(each_6)
         if sel0 == "obj" and not q:
             sec("Your components")
             p.appendChild(el("p", "note modnote", "Click a name to put it in your code. Use the arrow to see what it can do."))
-            def each_x_34(x):
+            def each_x_12(x):
                 T = TYPES[x.n.type]
                 row = el("div", "orow")
                 b = el("button", "obtn", "<span class=\"ci\">" + ic(T.icon) + "</span><b>" + esc(x.ident) + "</b><em>" + esc(T.name) + "</em>")
                 b.type = "button"
-                def on_click_42():
+                def on_click_24():
                     insertText(x.ident)
                     select(x.id)
-                b.addEventListener("click", on_click_42)
+                b.addEventListener("click", on_click_24)
                 row.appendChild(b)
                 sub = el("div", "osub")
                 sub.hidden = not CE.open or CE.open != x.id
                 tg = el("button", "otg", ic("chevR" if sub.hidden else "chevD"))
                 tg.type = "button"
-                def on_click_43():
+                def on_click_25():
                     CE.open = None if CE.open == x.id else x.id
                     drawCodeBox()
-                tg.addEventListener("click", on_click_43)
+                tg.addEventListener("click", on_click_25)
                 row.insertBefore(tg, b)
                 if not sub.hidden:
-                    def keep_k_11(k):
-                        return not regex(r"^(pos|dim|anchor|free)$", "").test(k)
-                    def each_k_46(k):
+                    def each_k_24(k):
                         c = el("button", "ochip", esc(k))
                         c.type = "button"
-                        def on_click_44():
-                            return insertText(x.ident + "." + k)
-                        c.addEventListener("click", on_click_44)
+                        c.addEventListener("click", lambda: insertText(x.ident + "." + k))
                         sub.appendChild(c)
-                    Object.keys(T.props or {}).filter(keep_k_11).concat(NODE_ALWAYS.slice(0, 4)).forEach(each_k_46)
-                    def each_k_47(k):
+                    Object.keys(T.props or {}).filter(lambda k: not regex(r"^(pos|dim|anchor|free)$", "").test(k)).concat(NODE_ALWAYS.slice(0, 4)).forEach(each_k_24)
+                    def each_k_25(k):
                         c = el("button", "ochip fn", esc(k) + "()")
                         c.type = "button"
-                        def on_click_45():
-                            return insertText(x.ident + "." + k + "()")
-                        c.addEventListener("click", on_click_45)
+                        c.addEventListener("click", lambda: insertText(x.ident + "." + k + "()"))
                         sub.appendChild(c)
-                    Object.keys(NODE_METHODS).forEach(each_k_47)
+                    Object.keys(NODE_METHODS).forEach(each_k_25)
                 p.appendChild(row)
                 p.appendChild(sub)
-            nodeIdents().forEach(each_x_34)
+            nodeIdents().forEach(each_x_12)
         p.scrollTop = keep
     def insertSnippet(code):
         if mode != "code":
@@ -9962,9 +9015,7 @@ def fn_wlg8():
         ta = $("cta")
         L = lineInfo()
         ind = (L.v.slice(L.ls, ta.selectionStart).match(regex(r"^ *", "")) or [""])[0]
-        def map_l_8(l, i):
-            return ind + l if i else l
-        text = code.replace(regex(r"\n$", ""), "").split("\n").map(map_l_8).join("\n")
+        text = code.replace(regex(r"\n$", ""), "").split("\n").map(lambda l, i: ind + l if i else l).join("\n")
         insertText(text + "\n")
     # ---------- from the Properties panel: write code for an event ----------
     def eventStub(n, ev):
@@ -9978,9 +9029,7 @@ def fn_wlg8():
         fname = identOfName(n.name) + "_" + ev
         ensureUnit()
         re = RegExp("^def[ \\t]+" + fname + "\\(", "m")
-        def find_u_2(u):
-            return re.test(u.code)
-        const hit = units().find(find_u_2)
+        const hit = units().find(lambda u: re.test(u.code))
         if hit:
             line = hit.code.slice(0, hit.code.search(re)).split("\n").length
             if mode != "code":
@@ -10026,10 +9075,10 @@ def fn_wlg8():
     try:
         s = JSON.parse(localStorage.getItem("omicron_layout_v2") or "null")
         if s:
-            def each_k_48(k):
+            def each_k_26(k):
                 if s[k]:
                     LAYOUT[k] = Object.assign({}, LAYOUT_DEFAULT[k], s[k])
-            ["design", "logic", "code"].forEach(each_k_48)
+            ["design", "logic", "code"].forEach(each_k_26)
     except Exception as e:
         pass
     def saveLayout():
@@ -10050,7 +9099,7 @@ def fn_wlg8():
             requestAnimationFrame(applyZoom)
     def dragSplit(id, key, openKey, sign, min, max):
         sp = $(id)
-        def on_pointerdown_8(e):
+        def on_pointerdown_7(e):
             e.preventDefault()
             L = LAYOUT[mode]
             start = e.clientX
@@ -10072,7 +9121,7 @@ def fn_wlg8():
                 saveLayout()
             sp.addEventListener("pointermove", mv)
             sp.addEventListener("pointerup", up)
-        sp.addEventListener("pointerdown", on_pointerdown_8)
+        sp.addEventListener("pointerdown", on_pointerdown_7)
         def on_dblclick_3():
             L = LAYOUT[mode]
             L[openKey] = not L[openKey]
@@ -10099,9 +9148,7 @@ def fn_wlg8():
         $("wsDesign").hidden = m != "design"
         $("wsLogic").hidden = m != "logic"
         $("wsCode").hidden = m != "code"
-        def each_b_7(b):
-            return b.classList.toggle("on", b.dataset.m == m)
-        [*$("modes").children].forEach(each_b_7)
+        list($("modes").children).forEach(lambda b: b.classList.toggle("on", b.dataset.m == m))
         $("q").value = ""
         applyLayout()
         drawCats()
@@ -10119,11 +9166,11 @@ def fn_wlg8():
             localStorage.setItem("omicron_mode", m)
         except Exception as e:
             pass
-    def on_click_46(e):
+    def on_click_26(e):
         b = e.target.closest("button")
         if b:
             setMode(b.dataset.m)
-    $("modes").addEventListener("click", on_click_46)
+    $("modes").addEventListener("click", on_click_26)
     def renderAll():
         drawCats()
         drawToolbox()
@@ -10151,10 +9198,10 @@ def fn_wlg8():
         drawMini()
         if mode == "code":
             drawCodePreview()
-    def on_input_15(e):
+    def on_input_13(e):
         proj.name = e.target.value
         store()
-    $("pname").addEventListener("input", on_input_15)
+    $("pname").addEventListener("input", on_input_13)
     # ---------- the live preview in Logic, and Test mode ----------
     mini = None
     miniOpen = True
@@ -10167,27 +9214,21 @@ def fn_wlg8():
             return
         const s = $("mscreen")
         s.style.transform = "scale(" + MW / DW + ")"
-        def say_6():
+        def say_5():
             pass
-        def error_6():
+        def error_5():
             pass
-        OmiRT(clone(proj), s, {"design": True, "say": say_6, "error": error_6})
+        OmiRT(clone(proj), s, {"design": True, "say": say_5, "error": error_5})
     def startMini():
         stopMini(True)
         const s = $("mscreen")
         $("mini").classList.add("open")
         if not miniOpen:
             toggleMini()
-        def say_7(m):
-            return miniSay(m)
-        def error_7(e):
-            return miniSay("Oops: " + e.message)
         def fault_3(i):
             conFault(i)
             miniSay("Oops: " + (i.message or i.type))
-        def stopped_3():
-            return stopMini()
-        mini = OmiRT(runCopy(), s, appOpts({"say": say_7, "error": error_7, "fault": fault_3, "stopped": stopped_3}))
+        mini = OmiRT(runCopy(), s, appOpts({"say": lambda m: miniSay(m), "error": lambda e: miniSay("Oops: " + e.message), "fault": fault_3, "stopped": lambda: stopMini()}))
         $("mflag").classList.add("on")
         $("mst").textContent = "Running"
     def stopMini(quiet):
@@ -10203,17 +9244,13 @@ def fn_wlg8():
         t.textContent = m
         t.classList.add("on")
         clearTimeout(miniSay.t)
-        def later_12():
-            return t.classList.remove("on")
-        miniSay.t = setTimeout(later_12, 2500)
+        miniSay.t = setTimeout(lambda: t.classList.remove("on"), 2500)
     def toggleMini():
         miniOpen = not miniOpen
         $("mini").classList.toggle("shut", not miniOpen)
         $("mtog").innerHTML = ic("chevD" if miniOpen else "chevU")
     $("mflag").addEventListener("click", startMini)
-    def on_click_47():
-        return stopMini()
-    $("mstop").addEventListener("click", on_click_47)
+    $("mstop").addEventListener("click", lambda: stopMini())
     $("mtog").addEventListener("click", toggleMini)
     # Test mode: the app fills the whole window and adapts to its size, like it will when it is really used.
     def openTest():
@@ -10223,16 +9260,10 @@ def fn_wlg8():
         $("testmode").hidden = False
         root = $("troot")
         root.textContent = ""
-        def say_8(m):
-            return say(m)
-        def error_8(e):
-            return say("Oops: " + e.message)
         def fault_4(i):
             conFault(i)
             say("Oops: " + (i.message or i.type) + " (see the Console in Code)")
-        def stopped_4():
-            return say("The app stopped")
-        test = {"rt": OmiRT(runCopy(), root, appOpts({"say": say_8, "error": error_8, "fault": fault_4, "stopped": stopped_4}))}
+        test = {"rt": OmiRT(runCopy(), root, appOpts({"say": lambda m: say(m), "error": lambda e: say("Oops: " + e.message), "fault": fault_4, "stopped": lambda: say("The app stopped")}))}
         def rep():
             $("tsize").textContent = root.clientWidth + " × " + root.clientHeight + " px"
         rep()
@@ -10250,12 +9281,12 @@ def fn_wlg8():
         test = None
         $("troot").textContent = ""
         $("testmode").hidden = True
-    def on_click_48():
+    def on_click_27():
         if test:
             closeTest()
         else:
             openTest()
-    $("test").addEventListener("click", on_click_48)
+    $("test").addEventListener("click", on_click_27)
     $("tstop").addEventListener("click", closeTest)
     def on_keydown_5(e):
         if e.key == "Escape" and test:
@@ -10270,12 +9301,8 @@ def fn_wlg8():
             e.preventDefault()
             goHist(1)
     document.addEventListener("keydown", on_keydown_5)
-    def on_click_49():
-        return goHist(-1)
-    $("undo").addEventListener("click", on_click_49)
-    def on_click_50():
-        return goHist(1)
-    $("redo").addEventListener("click", on_click_50)
+    $("undo").addEventListener("click", lambda: goHist(-1))
+    $("redo").addEventListener("click", lambda: goHist(1))
     # ---------- the look: Poolside (default) or Twilight ----------
     def setTheme(k):
         if k == "dark":
@@ -10299,10 +9326,10 @@ def fn_wlg8():
         if openMenu:
             openMenu.remove()
             openMenu = None
-    def on_pointerdown_9(e):
+    def on_pointerdown_8(e):
         if openMenu and not openMenu.contains(e.target) and not e.target.closest("[aria-haspopup]") and not e.target.closest("#viewbtn,#helpbtn"):
             closeMenu()
-    document.addEventListener("pointerdown", on_pointerdown_9, True)
+    document.addEventListener("pointerdown", on_pointerdown_8, True)
     def showMenu(btn, items, cls):
         was = openMenu and openMenu.__btn == btn
         closeMenu()
@@ -10322,10 +9349,10 @@ def fn_wlg8():
                 return
             b = el("button", "chk" if it.on else "", ("<i>" + ("✓" if it.on else "") + "</i>" if it.on != None else "") + esc(it.label))
             b.type = "button"
-            def on_click_51():
+            def on_click_28():
                 closeMenu()
                 it.run()
-            b.addEventListener("click", on_click_51)
+            b.addEventListener("click", on_click_28)
             m.appendChild(b)
         items.forEach(each_it_2)
         app.appendChild(m)
@@ -10333,48 +9360,32 @@ def fn_wlg8():
         m.style.top = r.bottom + 8 + "px"
         m.style.left = Math.max(8, Math.min(r.left, innerWidth - 270)) + "px"
         openMenu = m
-    def on_click_52():
-        def run_2():
-            return $("file").click()
-        def run_3():
+    def on_click_29():
+        def run_5():
             setMode("code")
             runCode()
-        def run_4():
-            return exportHtml(False)
-        def run_5():
-            return exportHtml(True)
-        def map_k_5(k):
-            def run_6():
+        def map_k_3(k):
+            def run_7():
                 load(SAMPLES[k]())
                 store()
-            return {"label": k, "run": run_6}
-        return showMenu($("filebtn"), [{"label": "New project", "run": newProject}, {"label": "Open project...", "run": run_2}, {"label": "Save project (download file)", "run": saveFile}, {"label": "Run the code (F5)", "run": run_3}, {"label": "Download as a web page (HTML)", "run": run_4}, {"label": "Download as a web page with Suave inside (bigger)", "run": run_5}, "-", {"head": "Samples"}].concat(Object.keys(SAMPLES).map(map_k_5)))
-    $("filebtn").addEventListener("click", on_click_52)
-    def on_click_53():
-        def run_7():
-            return togglePanel("to")
-        def run_8():
-            return togglePanel("ro")
-        def run_9():
+            return {"label": k, "run": run_7}
+        return showMenu($("filebtn"), [{"label": "New project", "run": newProject}, {"label": "Open project...", "run": lambda: $("file").click()}, {"label": "Save project (download file)", "run": saveFile}, {"label": "Run the code (F5)", "run": run_5}, {"label": "Download as a web page (HTML)", "run": lambda: exportHtml(False)}, {"label": "Download as a web page with Suave inside (bigger)", "run": lambda: exportHtml(True)}, "-", {"head": "Samples"}].concat(Object.keys(SAMPLES).map(map_k_3)))
+    $("filebtn").addEventListener("click", on_click_29)
+    def on_click_30():
+        def run_11():
             LAYOUT[mode] = clone(LAYOUT_DEFAULT[mode])
             applyLayout()
             saveLayout()
-        def run_10():
+        def run_12():
             snapOn = not snapOn
             applyZoom()
-        def run_11():
+        def run_13():
             view.fit = True
             if mode == "design":
                 applyZoom()
-        def run_12():
-            return setTheme("pool")
-        def run_13():
-            return setTheme("dark")
-        return showMenu($("viewbtn"), [{"head": "Layout (" + ("Design" if mode == "design" else ("Code" if mode == "code" else "Logic")) + ")"}, {"label": "Toolbox", "on": LAYOUT[mode].to, "run": run_7}, {"label": "Explorer and Properties", "on": LAYOUT[mode].ro, "run": run_8}, {"label": "Restore the default layout", "run": run_9}, "-", {"head": "Canvas"}, {"label": "Snap to guides", "on": snapOn, "run": run_10}, {"label": "Fit canvas to window", "run": run_11}, "-", {"head": "Look"}, {"label": "Poolside (light, like Vida)", "on": app.dataset.theme != "dark", "run": run_12}, {"label": "Twilight (dark)", "on": app.dataset.theme == "dark", "run": run_13}])
-    $("viewbtn").addEventListener("click", on_click_53)
-    def on_click_54():
-        return showMenu($("helpbtn"), [{"head": "Design"}, {"text": "Click an object to select it. Drag it to move it, drag the squares to resize it. Arrow keys nudge it, Delete removes it."}, {"text": "Space + drag (or middle mouse) pans. Ctrl + scroll zooms."}, {"text": "Position and Size are <b>Scale %</b> (a share of the parent) plus <b>Offset px</b>."}, "-", {"head": "Logic"}, {"text": "Pick a category on the left, drag blocks into the middle. Click a stack to run it in the Preview."}, "-", {"head": "Code (Ripple, a Python-like language)"}, {"text": "Every component is an object named like in the Explorer: <b>Title.text = \"Hi\"</b>. Name a function <b>Button_clicked</b> and it runs when that button is pressed. <b>F5</b> runs, click a line number for a breakpoint, <b>F10</b> / <b>F11</b> step. The box under the editor is an immediate window."}, "-", {"head": "Test"}, {"text": "Test fills the window with your app. Resize the window to see it adapt. Esc closes it."}], "wide")
-    $("helpbtn").addEventListener("click", on_click_54)
+        return showMenu($("viewbtn"), [{"head": "Layout (" + ("Design" if mode == "design" else ("Code" if mode == "code" else "Logic")) + ")"}, {"label": "Toolbox", "on": LAYOUT[mode].to, "run": lambda: togglePanel("to")}, {"label": "Explorer and Properties", "on": LAYOUT[mode].ro, "run": lambda: togglePanel("ro")}, {"label": "Restore the default layout", "run": run_11}, "-", {"head": "Canvas"}, {"label": "Snap to guides", "on": snapOn, "run": run_12}, {"label": "Fit canvas to window", "run": run_13}, "-", {"head": "Look"}, {"label": "Poolside (light, like Vida)", "on": app.dataset.theme != "dark", "run": lambda: setTheme("pool")}, {"label": "Twilight (dark)", "on": app.dataset.theme == "dark", "run": lambda: setTheme("dark")}])
+    $("viewbtn").addEventListener("click", on_click_30)
+    $("helpbtn").addEventListener("click", lambda: showMenu($("helpbtn"), [{"head": "Design"}, {"text": "Click an object to select it. Drag it to move it, drag the squares to resize it. Arrow keys nudge it, Delete removes it."}, {"text": "Space + drag (or middle mouse) pans. Ctrl + scroll zooms."}, {"text": "Position and Size are <b>Scale %</b> (a share of the parent) plus <b>Offset px</b>."}, "-", {"head": "Logic"}, {"text": "Pick a category on the left, drag blocks into the middle. Click a stack to run it in the Preview."}, "-", {"head": "Code (Ripple, a Python-like language)"}, {"text": "Every component is an object named like in the Explorer: <b>Title.text = \"Hi\"</b>. Name a function <b>Button_clicked</b> and it runs when that button is pressed. <b>F5</b> runs, click a line number for a breakpoint, <b>F10</b> / <b>F11</b> step. The box under the editor is an immediate window."}, "-", {"head": "Test"}, {"text": "Test fills the window with your app. Resize the window to see it adapt. Esc closes it."}], "wide"))
     # ---------- files ----------
     def dl(blob, name):
         a = el("a")
@@ -10382,10 +9393,10 @@ def fn_wlg8():
         a.download = name
         document.body.appendChild(a)
         a.click()
-        def later_13():
+        def later_7():
             URL.revokeObjectURL(a.href)
             a.remove()
-        setTimeout(later_13, 1500)
+        setTimeout(later_7, 1500)
     def newProject():
         if confirm("Start a new app? The one you have now stays saved only if you save it to a file."):
             blank()
@@ -10399,15 +9410,13 @@ def fn_wlg8():
         dl(Blob([JSON.stringify(proj, None, 1)], {"type": "application/json"}), (proj.name or "app").replace(regex(r"[^\w -]+", "g"), "") + ".omiapp.json")
     $("new").addEventListener("click", newProject)
     $("save").addEventListener("click", saveFile)
-    def on_click_55():
-        return $("file").click()
-    $("open").addEventListener("click", on_click_55)
-    def on_change_11(e):
+    $("open").addEventListener("click", lambda: $("file").click())
+    def on_change_10(e):
         f = e.target.files[0]
         if not f:
             return
         r = FileReader()
-        def onload_4():
+        def onload_3():
             try:
                 o = JSON.parse(r.result)
                 if not o.nodes or not o.nodes.length:
@@ -10416,16 +9425,12 @@ def fn_wlg8():
                 store()
             except Exception as x:
                 say("That file is not an app from the builder.")
-        r.onload = onload_4
+        r.onload = onload_3
         r.readAsText(f)
         e.target.value = ""
-    $("file").addEventListener("change", on_change_11)
+    $("file").addEventListener("change", on_change_10)
     async def exportHtml(inlineSuave):
-        def any_n_3(n):
-            return n.type == "suave"
-        def map_n_5(n):
-            return n.script or []
-        usesSuave = proj.nodes.some(any_n_3) or JSON.stringify(proj.nodes.map(map_n_5)).indexOf("\"t\":\"suave") >= 0
+        usesSuave = proj.nodes.some(lambda n: n.type == "suave") or JSON.stringify(proj.nodes.map(lambda n: n.script or [])).indexOf("\"t\":\"suave") >= 0
         sv = ""
         if usesSuave:
             if inlineSuave:
@@ -10443,28 +9448,18 @@ def fn_wlg8():
         def ours(r):
             t = r.cssText
             if r.cssRules and not r.selectorText:
-                def any_x_8(x):
-                    return x.selectorText and not regex(r"\.rt-", "").test(x.selectorText)
-                return regex(r"\.rt-", "").test(t) and not regex(r"#screen|#mscreen|\.sp-pv|\.omi|#mstage", "").test(t) and not (r.cssRules.length and Array.from(r.cssRules).some(any_x_8))
+                return regex(r"\.rt-", "").test(t) and not regex(r"#screen|#mscreen|\.sp-pv|\.omi|#mstage", "").test(t) and not (r.cssRules.length and Array.from(r.cssRules).some(lambda x: x.selectorText and not regex(r"\.rt-", "").test(x.selectorText)))
             return regex(r"\.rt-", "").test(r.selectorText or "") and not regex(r"#screen|#mscreen|\.sp-pv|\.omi|#mstage", "").test(r.selectorText)
         def map_sh(sh):
             try:
-                def map_r(r):
-                    return r.cssText
-                return Array.from(sh.cssRules).filter(ours).map(map_r).join("\n")
+                return Array.from(sh.cssRules).filter(ours).map(lambda r: r.cssText).join("\n")
             except Exception as e:
                 return ""
         css = Array.from(document.styleSheets).map(map_sh).join("\n")
         # the same ground rules the editor's preview stands on, so every box, font and input measures exactly the same in the downloaded page
         base = "*,*::before,*::after{box-sizing:border-box}:where(#app,#app *){font-family:\"DM Sans\",system-ui,sans-serif}:where(#app) :is(button,input,select,textarea){font:inherit;color:inherit}:where(#app) button{cursor:pointer}[hidden]{display:none!important}"
-        def any_n_4(n):
-            return n.type == "label" and n.props.kd
-        kd = "<script>window.__KeydownNoAuto=true;window.KD_ENGINE_URL=\"https://radii-office.com/Keydown.js?v=20261222a\";</script><script src=\"https://radii-office.com/docs/kd-dark.js?v=20261219p\"></script>" if proj.nodes.some(any_n_4) else ""
-        def any_u_2(u):
-            return hasCodeText(u.code)
-        def map_n_6(n):
-            return n.script or []
-        needRp = not not RPL and (units().some(any_u_2) or JSON.stringify(proj.nodes.map(map_n_6)).indexOf("\"t\":\"py") >= 0)
+        kd = "<script>window.__KeydownNoAuto=true;window.KD_ENGINE_URL=\"https://radii-office.com/Keydown.js?v=20261222a\";</script><script src=\"https://radii-office.com/docs/kd-dark.js?v=20261219p\"></script>" if proj.nodes.some(lambda n: n.type == "label" and n.props.kd) else ""
+        needRp = not not RPL and (units().some(lambda u: hasCodeText(u.code)) or JSON.stringify(proj.nodes.map(lambda n: n.script or [])).indexOf("\"t\":\"py") >= 0)
         html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + esc(proj.name) + "</title><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link href=\"https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap\" rel=\"stylesheet\"><style>" + base + "html,body{margin:0;height:100%;font:500 16px \"DM Sans\",system-ui,sans-serif;color:#14161f}#app{height:100%;overflow:auto;position:relative}" + css + "</style></head><body><div id=\"app\"></div>" + kd + sv + "<script>window.__KeydownNoAuto=true;const PROJECT = " + JSON.stringify(runCopy()).replace(regex(r"<", "g"), "\\u003c") + ";\n" + (window.OmiRipple.toString() + "\n" if needRp else "") + window.OmiRT.toString() + "\nconst root = document.getElementById(\"app\"); RT(PROJECT, root, {}); const s = root.querySelector(\".rt-box\"); if (s) { s.style.background = PROJECT.nodes[0].props.bg || \"#fff\"; }</script></body></html>"
         dl(Blob([html], {"type": "text/html"}), (proj.name or "app").replace(regex(r"[^\w -]+", "g"), "") + ".html")
     # ---------- samples: little apps that show the nodes talking to each other (the old ones flow like before; the last one uses Scale + Offset and modifiers) ----------
@@ -10474,24 +9469,6 @@ def fn_wlg8():
         return {"id": id, "type": type, "name": name, "parent": parent, "props": Object.assign(clone(TYPES[type].props), props or {}), "script": script or []}
     def hat(t, o):
         return Object.assign({"t": t}, o)
-    def counter():
-        return {"name": "Counter", "vars": {}, "watch": {}, "nodes": [S("n1", "screen", "Screen", None, {"justify": "center"}), S("n2", "label", "Count", "n1", {"text": "0", "size": 72}), S("n3", "box", "Row", "n1", {"dir": "row", "gap": 12}), S("n4", "button", "Plus", "n3", {"text": "+1"}, [{"x": 20, "y": 20, "blocks": [hat("when", {"node": "this", "event": "clicked"}), {"t": "change", "node": "n2", "prop": "text", "v": {"lit": 1}}]}]), S("n5", "button", "Reset", "n3", {"text": "Reset", "bg": "#7b859d"}, [{"x": 20, "y": 20, "blocks": [hat("when", {"node": "this", "event": "clicked"}), {"t": "set", "node": "n2", "prop": "text", "v": {"lit": 0}}]}])]}
-    def greeter():
-        return {"name": "Greeter", "vars": {}, "watch": {}, "nodes": [S("n1", "screen", "Screen", None, {"justify": "center"}), S("n2", "picture", "Wave", "n1", {"emoji": "👋"}), S("n3", "input", "Name", "n1", {"placeholder": "Your name"}), S("n4", "button", "Go", "n1", {"text": "Say hello"}, [{"x": 20, "y": 20, "blocks": [hat("when", {"node": "this", "event": "clicked"}), {"t": "set", "node": "n5", "prop": "text", "v": {"t": "join", "a": {"lit": "**Hello,** "}, "b": {"t": "get", "node": "n3", "prop": "value"}}}, {"t": "emit", "name": "greeted", "v": {"lit": ""}}]}]), S("n5", "label", "Greeting", "n1", {"text": "", "kd": True}, [{"x": 20, "y": 20, "blocks": [hat("recv", {"name": "greeted"}), {"t": "beep", "v": {"lit": 660}}]}])]}
-    def html_page___suave():
-        return {"name": "HTML page", "vars": {"visits": 0}, "watch": {}, "nodes": [S("n1", "screen", "Screen", None, {"free": True, "bg": "#ffffff"}), S("n2", "heading", "Title", "n1", Object.assign({"text": "My web page", "level": "1", "color": "#0c4a6e"}, SZ(40, 24, 640, 60))), S("n3", "paragraph", "Intro", "n1", Object.assign({"text": "This page is made of real HTML elements: a heading, a paragraph, a list, a table and a dropdown.", "size": 18}, SZ(40, 96, 640, 60))), S("n4", "list", "Things", "n1", Object.assign({"items": "Nodes\nBlocks\nHTML\nSuave", "ordered": True, "size": 18}, SZ(40, 170, 240, 130))), S("n5", "table", "Scores", "n1", Object.assign({"data": "Name,Score\nAda,10\nGrace,12\nLinus,9", "size": 16}, SZ(320, 170, 360, 130))), S("n6", "select", "Color", "n1", Object.assign({"options": "Red\nGreen\nBlue", "value": "Green"}, SZ(40, 320, 220, 40))), S("n7", "paragraph", "Pick", "n1", Object.assign({"text": "Pick a color above.", "size": 18, "color": "#0b6bcb"}, SZ(320, 322, 360, 36)), [{"x": 20, "y": 20, "blocks": [{"t": "when", "node": "n6", "event": "changed"}, {"t": "set", "node": "this", "prop": "text", "v": {"t": "join", "a": {"lit": "You picked "}, "b": {"t": "sig"}}}]}]), S("n8", "suave", "Brain", "n1", {"code": "// Suave runs when the page starts and can change any node by its name.\nnode_set(\"Title\", \"text\", \"Hello from Suave!\")\nnode_set(\"Intro\", \"text\", \"There are {4 * 5} reasons to love {\"web pages\".upper()}.\")"})]}
-    def suave_calculator():
-        return {"name": "Suave calculator", "vars": {"answer": ""}, "watch": {"answer": True}, "nodes": [S("n1", "screen", "Screen", None, {"justify": "center", "bg": "#f1f5f9", "gap": 14}), S("n2", "heading", "Title", "n1", {"text": "Suave calculator", "level": "2", "color": "#0f172a", "align": "center"}), S("n3", "input", "Number", "n1", {"value": "12", "placeholder": "A number"}), S("n4", "button", "Square", "n1", {"text": "Square it", "bg": "#14b8a6"}, [{"x": 20, "y": 20, "blocks": [{"t": "when", "node": "this", "event": "clicked"}, {"t": "set", "node": "n5", "prop": "text", "v": {"t": "suavecall", "fn": "square", "a": {"t": "get", "node": "n3", "prop": "value"}}}]}]), S("n5", "label", "Result", "n1", {"text": "...", "color": "#0f172a", "size": 34}), S("n6", "suave", "Maths", "n1", {"code": "fn square(n) { n * n }"})]}
-    def python__todo_list():
-        return {"name": "Todo list", "vars": {}, "watch": {}, "code": [{"id": "u1", "name": "main", "code": "# A todo list in Ripple, a Python-like language.\n# Tick a task to finish it. Your list is saved for next time (storage).\n\ntasks = storage.get(\"tasks\", [\"Try Omicron Apps\", \"Write some code\"])\n\ndef show():\n    for old in Tasks.children:\n        old.remove()\n    for i, text in enumerate(tasks):\n        box = Tasks.add(\"checkbox\", text=text)\n        box.on(\"toggled\", finisher(i))\n    Info.text = f\"{len(tasks)} task(s) left\"\n\ndef finisher(i):\n    def done(checked):\n        if checked:\n            tasks.pop(i)\n            storage.set(\"tasks\", tasks)\n            show()\n    return done\n\ndef add_task():\n    text = Task.value.strip()\n    if text:\n        tasks.append(text)\n        storage.set(\"tasks\", tasks)\n        Task.clear()\n        show()\n\ndef Add_clicked():\n    add_task()\n\ndef Task_submitted(value):\n    add_task()\n\nshow()\n"}], "nodes": [S("n1", "screen", "Screen", None, {"bg": "#f8fafc", "gap": 12, "justify": "start", "padding": 28}), S("n2", "label", "Title", "n1", {"text": "My tasks", "size": 34, "color": "#0f172a"}), S("n3", "box", "Entry", "n1", {"dir": "row", "gap": 8}), S("n4", "input", "Task", "n3", {"placeholder": "What needs doing?"}), S("n5", "button", "Add", "n3", {"text": "Add", "bg": "#14b8a6"}), S("n6", "box", "Tasks", "n1", {"dir": "column", "gap": 6, "padding": 14, "bg": "#ffffff", "radius": 14, "align": "start"}), S("n7", "label", "Info", "n1", {"text": "", "size": 15, "color": "#64748b", "bold": False})]}
-    def python__calculator():
-        return {"name": "Calculator", "vars": {}, "watch": {}, "code": [{"id": "u1", "name": "main", "code": "# A calculator. The buttons are made by a loop, and eval() does the maths.\n# You can also use the keyboard (on_key).\n\nexpr = \"\"\n\ndef press(key):\n    global expr\n    if key == \"C\":\n        expr = \"\"\n    elif key == \"=\":\n        try:\n            expr = str(eval(expr))\n        except Exception:\n            expr = \"Error\"\n    else:\n        if expr == \"Error\":\n            expr = \"\"\n        expr += key\n    Display.text = expr or \"0\"\n\nfor key in [\"7\", \"8\", \"9\", \"/\", \"4\", \"5\", \"6\", \"*\", \"1\", \"2\", \"3\", \"-\", \"0\", \".\", \"=\", \"+\"]:\n    color = \"#f59e0b\" if key in \"/*-+=\" else \"#334155\"\n    b = Keys.add(\"button\", text=key, size=26, bg=color, radius=14)\n    b.on(\"clicked\", lambda key=key: press(key))\n\nclear = Keys.add(\"button\", text=\"C\", size=26, bg=\"#ef4444\", radius=14)\nclear.on(\"clicked\", lambda: press(\"C\"))\n\ndef on_key(key):\n    if key in \"0123456789.+-*/\":\n        press(key)\n    elif key == \"Enter\":\n        press(\"=\")\n    elif key == \"Escape\":\n        press(\"C\")\n"}], "nodes": [S("n1", "screen", "Screen", None, {"bg": "#0f172a", "gap": 14, "justify": "center", "align": "stretch", "padding": 28}), S("n2", "label", "Display", "n1", {"text": "0", "size": 46, "color": "#ffffff", "align": "right"}), S("n3", "box", "Keys", "n1", {"gap": 8, "align": "stretch"}), S("n4", "mgrid", "Grid", "n3", {"columns": 4, "gap": 8, "align": "stretch"})]}
-    def python__stopwatch():
-        return {"name": "Stopwatch", "vars": {}, "watch": {}, "code": [{"id": "u1", "name": "main", "code": "# A stopwatch. every(0.1, tick) calls tick ten times a second.\n\nelapsed = 0.0\nrunning = False\n\ndef show():\n    minutes = int(elapsed // 60)\n    seconds = elapsed % 60\n    Time.text = f\"{minutes:02d}:{seconds:04.1f}\"\n\ndef tick():\n    global elapsed\n    if running:\n        elapsed += 0.1\n        show()\n\ndef Start_clicked():\n    global running\n    running = True\n\ndef Stop_clicked():\n    global running\n    running = False\n\ndef Reset_clicked():\n    global elapsed, running\n    elapsed = 0.0\n    running = False\n    show()\n\nevery(0.1, tick)\nshow()\n"}], "nodes": [S("n1", "screen", "Screen", None, {"bg": "#14161f", "gap": 18, "justify": "center"}), S("n2", "label", "Time", "n1", {"text": "00:00.0", "size": 76, "color": "#ffffff"}), S("n3", "box", "Row", "n1", {"dir": "row", "gap": 12}), S("n4", "button", "Start", "n3", {"text": "Start", "bg": "#10b981"}), S("n5", "button", "Stop", "n3", {"text": "Stop", "bg": "#ef4444"}), S("n6", "button", "Reset", "n3", {"text": "Reset", "bg": "#64748b"})]}
-    def python__guess_the_number():
-        return {"name": "Guess the number", "vars": {}, "watch": {}, "code": [{"id": "u1", "name": "main", "code": "# A guessing game: a class, random numbers, and try / except.\nimport random\n\nclass Game:\n    def __init__(self):\n        self.reset()\n\n    def reset(self):\n        self.secret = random.randint(1, 100)\n        self.tries = 0\n\n    def guess(self, n):\n        self.tries += 1\n        if n < self.secret:\n            return \"Too low!\"\n        if n > self.secret:\n            return \"Too high!\"\n        return f\"Yes! It was {self.secret}. You needed {self.tries} tries.\"\n\ngame = Game()\nHint.text = \"I am thinking of a number from 1 to 100\"\n\ndef Go_clicked():\n    try:\n        n = int(Guess.value)\n    except ValueError:\n        Hint.text = \"Please type a whole number\"\n        return\n    Hint.text = game.guess(n)\n    Tries.text = f\"Tries: {game.tries}\"\n    if n == game.secret:\n        game.reset()\n    Guess.clear()\n"}], "nodes": [S("n1", "screen", "Screen", None, {"bg": "#eef2ff", "gap": 14, "justify": "center"}), S("n2", "label", "Hint", "n1", {"text": "", "size": 24, "color": "#312e81"}), S("n3", "input", "Guess", "n1", {"placeholder": "Your guess"}), S("n4", "button", "Go", "n1", {"text": "Guess!", "bg": "#6366f1"}), S("n5", "label", "Tries", "n1", {"text": "Tries: 0", "size": 16, "color": "#64748b", "bold": False})]}
-    def traffic_light():
-        return {"name": "Traffic light", "vars": {"step": 0}, "watch": {"step": True}, "nodes": [S("n1", "screen", "Screen", None, {"justify": "center", "bg": "#14161f"}), S("n2", "label", "Light", "n1", {"text": "STOP", "size": 54, "color": "#ef4444"}), S("n3", "timer", "Clock", "n1", {"interval": 1500, "running": True}, [{"x": 20, "y": 20, "blocks": [hat("when", {"node": "this", "event": "tick"}), {"t": "chgvar", "name": "step", "v": {"lit": 1}}, {"t": "if", "cond": {"t": "cmp", "op": ">", "a": {"t": "var", "name": "step"}, "b": {"lit": 2}}, "body": [{"t": "setvar", "name": "step", "v": {"lit": 0}}], "els": []}, {"t": "emit", "name": "light", "v": {"t": "var", "name": "step"}}]}]), S("n4", "label", "Message", "n1", {"text": "", "color": "#cbd5e1", "size": 18}, [{"x": 20, "y": 20, "blocks": [hat("recv", {"name": "light"}), {"t": "if", "cond": {"t": "cmp", "op": "=", "a": {"t": "sig"}, "b": {"lit": 0}}, "body": [{"t": "set", "node": "n2", "prop": "text", "v": {"lit": "STOP"}}, {"t": "set", "node": "n2", "prop": "color", "v": {"lit": "#ef4444"}}], "els": [{"t": "if", "cond": {"t": "cmp", "op": "=", "a": {"t": "sig"}, "b": {"lit": 1}}, "body": [{"t": "set", "node": "n2", "prop": "text", "v": {"lit": "READY"}}, {"t": "set", "node": "n2", "prop": "color", "v": {"lit": "#f59e0b"}}], "els": [{"t": "set", "node": "n2", "prop": "text", "v": {"lit": "GO"}}, {"t": "set", "node": "n2", "prop": "color", "v": {"lit": "#10b981"}}]}]}, {"t": "set", "node": "this", "prop": "text", "v": {"t": "join", "a": {"lit": "step "}, "b": {"t": "sig"}}}]}])]}
     def free_layout():
         # a web page made of real HTML elements, with a Suave script that fills it in
         # Suave functions called from blocks
@@ -10499,19 +9476,9 @@ def fn_wlg8():
         def g(xs, xo, ys, yo, w, h, ax, ay):
             return {"pos": {"xs": xs, "xo": xo, "ys": ys, "yo": yo}, "dim": {"xs": 0, "xo": w, "ys": 0, "yo": h}, "anchor": {"x": 0.5 if ax == None else ax, "y": 0.5 if ay == None else ay}}
         return {"name": "Free layout", "vars": {}, "watch": {}, "nodes": [S("n1", "screen", "Screen", None, {"free": True, "bg": "#1b2140"}), S("n2", "label", "Title", "n1", Object.assign({"text": "Scale + Offset", "size": 44, "color": "#ffffff"}, g(0.5, 0, 0, 70, 560, 70))), S("n3", "box", "Card", "n1", Object.assign({"free": True, "bg": "#2f3b63", "radius": 16}, g(0.5, 0, 0.55, 0, 520, 300))), S("n4", "label", "Note", "n3", Object.assign({"text": "Centered with 50% + 0px", "size": 22, "color": "#dfe3f0"}, g(0.5, 0, 0, 56, 440, 40))), S("n5", "button", "Left", "n3", Object.assign({"text": "Left"}, g(0, 90, 1, -60, 140, 52))), S("n6", "button", "Right", "n3", Object.assign({"text": "Right", "bg": "#7b859d"}, g(1, -90, 1, -60, 140, 52))), S("n7", "maspect", "AspectRatio", "n3", {"ratio": 1.73})]}
-    SAMPLES = {"Counter": counter, "Greeter": greeter, "HTML page + Suave": html_page___suave, "Suave calculator": suave_calculator, "Python: Todo list": python__todo_list, "Python: Calculator": python__calculator, "Python: Stopwatch": python__stopwatch, "Python: Guess the number": python__guess_the_number, "Traffic light": traffic_light, "Free layout": free_layout}
+    SAMPLES = {"Counter": lambda: {"name": "Counter", "vars": {}, "watch": {}, "nodes": [S("n1", "screen", "Screen", None, {"justify": "center"}), S("n2", "label", "Count", "n1", {"text": "0", "size": 72}), S("n3", "box", "Row", "n1", {"dir": "row", "gap": 12}), S("n4", "button", "Plus", "n3", {"text": "+1"}, [{"x": 20, "y": 20, "blocks": [hat("when", {"node": "this", "event": "clicked"}), {"t": "change", "node": "n2", "prop": "text", "v": {"lit": 1}}]}]), S("n5", "button", "Reset", "n3", {"text": "Reset", "bg": "#7b859d"}, [{"x": 20, "y": 20, "blocks": [hat("when", {"node": "this", "event": "clicked"}), {"t": "set", "node": "n2", "prop": "text", "v": {"lit": 0}}]}])]}, "Greeter": lambda: {"name": "Greeter", "vars": {}, "watch": {}, "nodes": [S("n1", "screen", "Screen", None, {"justify": "center"}), S("n2", "picture", "Wave", "n1", {"emoji": "👋"}), S("n3", "input", "Name", "n1", {"placeholder": "Your name"}), S("n4", "button", "Go", "n1", {"text": "Say hello"}, [{"x": 20, "y": 20, "blocks": [hat("when", {"node": "this", "event": "clicked"}), {"t": "set", "node": "n5", "prop": "text", "v": {"t": "join", "a": {"lit": "**Hello,** "}, "b": {"t": "get", "node": "n3", "prop": "value"}}}, {"t": "emit", "name": "greeted", "v": {"lit": ""}}]}]), S("n5", "label", "Greeting", "n1", {"text": "", "kd": True}, [{"x": 20, "y": 20, "blocks": [hat("recv", {"name": "greeted"}), {"t": "beep", "v": {"lit": 660}}]}])]}, "HTML page + Suave": lambda: {"name": "HTML page", "vars": {"visits": 0}, "watch": {}, "nodes": [S("n1", "screen", "Screen", None, {"free": True, "bg": "#ffffff"}), S("n2", "heading", "Title", "n1", Object.assign({"text": "My web page", "level": "1", "color": "#0c4a6e"}, SZ(40, 24, 640, 60))), S("n3", "paragraph", "Intro", "n1", Object.assign({"text": "This page is made of real HTML elements: a heading, a paragraph, a list, a table and a dropdown.", "size": 18}, SZ(40, 96, 640, 60))), S("n4", "list", "Things", "n1", Object.assign({"items": "Nodes\nBlocks\nHTML\nSuave", "ordered": True, "size": 18}, SZ(40, 170, 240, 130))), S("n5", "table", "Scores", "n1", Object.assign({"data": "Name,Score\nAda,10\nGrace,12\nLinus,9", "size": 16}, SZ(320, 170, 360, 130))), S("n6", "select", "Color", "n1", Object.assign({"options": "Red\nGreen\nBlue", "value": "Green"}, SZ(40, 320, 220, 40))), S("n7", "paragraph", "Pick", "n1", Object.assign({"text": "Pick a color above.", "size": 18, "color": "#0b6bcb"}, SZ(320, 322, 360, 36)), [{"x": 20, "y": 20, "blocks": [{"t": "when", "node": "n6", "event": "changed"}, {"t": "set", "node": "this", "prop": "text", "v": {"t": "join", "a": {"lit": "You picked "}, "b": {"t": "sig"}}}]}]), S("n8", "suave", "Brain", "n1", {"code": "// Suave runs when the page starts and can change any node by its name.\nnode_set(\"Title\", \"text\", \"Hello from Suave!\")\nnode_set(\"Intro\", \"text\", \"There are {4 * 5} reasons to love {\"web pages\".upper()}.\")"})]}, "Suave calculator": lambda: {"name": "Suave calculator", "vars": {"answer": ""}, "watch": {"answer": True}, "nodes": [S("n1", "screen", "Screen", None, {"justify": "center", "bg": "#f1f5f9", "gap": 14}), S("n2", "heading", "Title", "n1", {"text": "Suave calculator", "level": "2", "color": "#0f172a", "align": "center"}), S("n3", "input", "Number", "n1", {"value": "12", "placeholder": "A number"}), S("n4", "button", "Square", "n1", {"text": "Square it", "bg": "#14b8a6"}, [{"x": 20, "y": 20, "blocks": [{"t": "when", "node": "this", "event": "clicked"}, {"t": "set", "node": "n5", "prop": "text", "v": {"t": "suavecall", "fn": "square", "a": {"t": "get", "node": "n3", "prop": "value"}}}]}]), S("n5", "label", "Result", "n1", {"text": "...", "color": "#0f172a", "size": 34}), S("n6", "suave", "Maths", "n1", {"code": "fn square(n) { n * n }"})]}, "Python: Todo list": lambda: {"name": "Todo list", "vars": {}, "watch": {}, "code": [{"id": "u1", "name": "main", "code": "# A todo list in Ripple, a Python-like language.\n# Tick a task to finish it. Your list is saved for next time (storage).\n\ntasks = storage.get(\"tasks\", [\"Try Omicron Apps\", \"Write some code\"])\n\ndef show():\n    for old in Tasks.children:\n        old.remove()\n    for i, text in enumerate(tasks):\n        box = Tasks.add(\"checkbox\", text=text)\n        box.on(\"toggled\", finisher(i))\n    Info.text = f\"{len(tasks)} task(s) left\"\n\ndef finisher(i):\n    def done(checked):\n        if checked:\n            tasks.pop(i)\n            storage.set(\"tasks\", tasks)\n            show()\n    return done\n\ndef add_task():\n    text = Task.value.strip()\n    if text:\n        tasks.append(text)\n        storage.set(\"tasks\", tasks)\n        Task.clear()\n        show()\n\ndef Add_clicked():\n    add_task()\n\ndef Task_submitted(value):\n    add_task()\n\nshow()\n"}], "nodes": [S("n1", "screen", "Screen", None, {"bg": "#f8fafc", "gap": 12, "justify": "start", "padding": 28}), S("n2", "label", "Title", "n1", {"text": "My tasks", "size": 34, "color": "#0f172a"}), S("n3", "box", "Entry", "n1", {"dir": "row", "gap": 8}), S("n4", "input", "Task", "n3", {"placeholder": "What needs doing?"}), S("n5", "button", "Add", "n3", {"text": "Add", "bg": "#14b8a6"}), S("n6", "box", "Tasks", "n1", {"dir": "column", "gap": 6, "padding": 14, "bg": "#ffffff", "radius": 14, "align": "start"}), S("n7", "label", "Info", "n1", {"text": "", "size": 15, "color": "#64748b", "bold": False})]}, "Python: Calculator": lambda: {"name": "Calculator", "vars": {}, "watch": {}, "code": [{"id": "u1", "name": "main", "code": "# A calculator. The buttons are made by a loop, and eval() does the maths.\n# You can also use the keyboard (on_key).\n\nexpr = \"\"\n\ndef press(key):\n    global expr\n    if key == \"C\":\n        expr = \"\"\n    elif key == \"=\":\n        try:\n            expr = str(eval(expr))\n        except Exception:\n            expr = \"Error\"\n    else:\n        if expr == \"Error\":\n            expr = \"\"\n        expr += key\n    Display.text = expr or \"0\"\n\nfor key in [\"7\", \"8\", \"9\", \"/\", \"4\", \"5\", \"6\", \"*\", \"1\", \"2\", \"3\", \"-\", \"0\", \".\", \"=\", \"+\"]:\n    color = \"#f59e0b\" if key in \"/*-+=\" else \"#334155\"\n    b = Keys.add(\"button\", text=key, size=26, bg=color, radius=14)\n    b.on(\"clicked\", lambda key=key: press(key))\n\nclear = Keys.add(\"button\", text=\"C\", size=26, bg=\"#ef4444\", radius=14)\nclear.on(\"clicked\", lambda: press(\"C\"))\n\ndef on_key(key):\n    if key in \"0123456789.+-*/\":\n        press(key)\n    elif key == \"Enter\":\n        press(\"=\")\n    elif key == \"Escape\":\n        press(\"C\")\n"}], "nodes": [S("n1", "screen", "Screen", None, {"bg": "#0f172a", "gap": 14, "justify": "center", "align": "stretch", "padding": 28}), S("n2", "label", "Display", "n1", {"text": "0", "size": 46, "color": "#ffffff", "align": "right"}), S("n3", "box", "Keys", "n1", {"gap": 8, "align": "stretch"}), S("n4", "mgrid", "Grid", "n3", {"columns": 4, "gap": 8, "align": "stretch"})]}, "Python: Stopwatch": lambda: {"name": "Stopwatch", "vars": {}, "watch": {}, "code": [{"id": "u1", "name": "main", "code": "# A stopwatch. every(0.1, tick) calls tick ten times a second.\n\nelapsed = 0.0\nrunning = False\n\ndef show():\n    minutes = int(elapsed // 60)\n    seconds = elapsed % 60\n    Time.text = f\"{minutes:02d}:{seconds:04.1f}\"\n\ndef tick():\n    global elapsed\n    if running:\n        elapsed += 0.1\n        show()\n\ndef Start_clicked():\n    global running\n    running = True\n\ndef Stop_clicked():\n    global running\n    running = False\n\ndef Reset_clicked():\n    global elapsed, running\n    elapsed = 0.0\n    running = False\n    show()\n\nevery(0.1, tick)\nshow()\n"}], "nodes": [S("n1", "screen", "Screen", None, {"bg": "#14161f", "gap": 18, "justify": "center"}), S("n2", "label", "Time", "n1", {"text": "00:00.0", "size": 76, "color": "#ffffff"}), S("n3", "box", "Row", "n1", {"dir": "row", "gap": 12}), S("n4", "button", "Start", "n3", {"text": "Start", "bg": "#10b981"}), S("n5", "button", "Stop", "n3", {"text": "Stop", "bg": "#ef4444"}), S("n6", "button", "Reset", "n3", {"text": "Reset", "bg": "#64748b"})]}, "Python: Guess the number": lambda: {"name": "Guess the number", "vars": {}, "watch": {}, "code": [{"id": "u1", "name": "main", "code": "# A guessing game: a class, random numbers, and try / except.\nimport random\n\nclass Game:\n    def __init__(self):\n        self.reset()\n\n    def reset(self):\n        self.secret = random.randint(1, 100)\n        self.tries = 0\n\n    def guess(self, n):\n        self.tries += 1\n        if n < self.secret:\n            return \"Too low!\"\n        if n > self.secret:\n            return \"Too high!\"\n        return f\"Yes! It was {self.secret}. You needed {self.tries} tries.\"\n\ngame = Game()\nHint.text = \"I am thinking of a number from 1 to 100\"\n\ndef Go_clicked():\n    try:\n        n = int(Guess.value)\n    except ValueError:\n        Hint.text = \"Please type a whole number\"\n        return\n    Hint.text = game.guess(n)\n    Tries.text = f\"Tries: {game.tries}\"\n    if n == game.secret:\n        game.reset()\n    Guess.clear()\n"}], "nodes": [S("n1", "screen", "Screen", None, {"bg": "#eef2ff", "gap": 14, "justify": "center"}), S("n2", "label", "Hint", "n1", {"text": "", "size": 24, "color": "#312e81"}), S("n3", "input", "Guess", "n1", {"placeholder": "Your guess"}), S("n4", "button", "Go", "n1", {"text": "Guess!", "bg": "#6366f1"}), S("n5", "label", "Tries", "n1", {"text": "Tries: 0", "size": 16, "color": "#64748b", "bold": False})]}, "Traffic light": lambda: {"name": "Traffic light", "vars": {"step": 0}, "watch": {"step": True}, "nodes": [S("n1", "screen", "Screen", None, {"justify": "center", "bg": "#14161f"}), S("n2", "label", "Light", "n1", {"text": "STOP", "size": 54, "color": "#ef4444"}), S("n3", "timer", "Clock", "n1", {"interval": 1500, "running": True}, [{"x": 20, "y": 20, "blocks": [hat("when", {"node": "this", "event": "tick"}), {"t": "chgvar", "name": "step", "v": {"lit": 1}}, {"t": "if", "cond": {"t": "cmp", "op": ">", "a": {"t": "var", "name": "step"}, "b": {"lit": 2}}, "body": [{"t": "setvar", "name": "step", "v": {"lit": 0}}], "els": []}, {"t": "emit", "name": "light", "v": {"t": "var", "name": "step"}}]}]), S("n4", "label", "Message", "n1", {"text": "", "color": "#cbd5e1", "size": 18}, [{"x": 20, "y": 20, "blocks": [hat("recv", {"name": "light"}), {"t": "if", "cond": {"t": "cmp", "op": "=", "a": {"t": "sig"}, "b": {"lit": 0}}, "body": [{"t": "set", "node": "n2", "prop": "text", "v": {"lit": "STOP"}}, {"t": "set", "node": "n2", "prop": "color", "v": {"lit": "#ef4444"}}], "els": [{"t": "if", "cond": {"t": "cmp", "op": "=", "a": {"t": "sig"}, "b": {"lit": 1}}, "body": [{"t": "set", "node": "n2", "prop": "text", "v": {"lit": "READY"}}, {"t": "set", "node": "n2", "prop": "color", "v": {"lit": "#f59e0b"}}], "els": [{"t": "set", "node": "n2", "prop": "text", "v": {"lit": "GO"}}, {"t": "set", "node": "n2", "prop": "color", "v": {"lit": "#10b981"}}]}]}, {"t": "set", "node": "this", "prop": "text", "v": {"t": "join", "a": {"lit": "step "}, "b": {"t": "sig"}}}]}])]}, "Free layout": free_layout}
     # ---------- start ----------
-    def project_2():
-        return proj
-    def select_2(id):
-        return select(id)
-    def layout_2():
-        return LAYOUT
-    def code_2():
-        return CE
-    def ripple_3():
-        return RPL
-    window.OmiBuilder = {"project": project_2, "load": load, "blank": blank, "SAMPLES": SAMPLES, "register": register, "registerCategory": registerCategory, "setMode": setMode, "test": openTest, "closeTest": closeTest, "select": select_2, "run": startMini, "stop": stopMini, "layout": layout_2, "code": code_2, "runCode": runCode, "stopCode": stopCode, "goTo": goTo, "unitsOf": units, "ripple": ripple_3}
+    window.OmiBuilder = {"project": lambda: proj, "load": load, "blank": blank, "SAMPLES": SAMPLES, "register": register, "registerCategory": registerCategory, "setMode": setMode, "test": openTest, "closeTest": closeTest, "select": lambda id: select(id), "run": startMini, "stop": stopMini, "layout": lambda: LAYOUT, "code": lambda: CE, "runCode": runCode, "stopCode": stopCode, "goTo": goTo, "unitsOf": units, "ripple": lambda: RPL}
     saved = None
     try:
         saved = JSON.parse(localStorage.getItem("omicron_app_v1") or "null")
@@ -10531,4 +9498,4 @@ def fn_wlg8():
     applyLayout()
     if m0 != "design":
         setMode(m0)
-fn_wlg8()
+fn_58tw()

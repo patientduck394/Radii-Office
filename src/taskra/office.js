@@ -31,10 +31,7 @@
     return app.state.filter;
   }
   function clearDone() {
-    function any_t(t) {
-      return t.done;
-    }
-    if (!app.tasks().some(any_t)) {
+    if (!app.tasks().some((t) => t.done)) {
       OS.toast("No completed tasks to clear!");
     } else {
       function then_ok(ok) {
@@ -83,75 +80,21 @@
   }
   backstage = [{id: "home", label: "Home", icon: "home", render: render_2}, {id: "import", label: "Import", icon: "import", render: render_3}, {id: "export", label: "Export", icon: "export", render: render_4}, {id: "info", label: "Info", icon: "info", render: render_5}];
   function run_5() {
-    return app.openTaskModal();
-  }
-  function map_2([id, label, icon]) {
-    function run_6() {
-      return setF(id);
-    }
-    function checked_2() {
-      return filterNow() === id;
-    }
-    return {big: true, icon: icon, label: label.replace(" ", "\n"), run: run_6, checked: checked_2};
-  }
-  function menu_2() {
-    function run_7() {
-      return OS.setLayout("office");
-    }
-    function run_8() {
-      return OS.setLayout("classic");
-    }
-    return [{label: "To Do", checked: true, icon: "layout", run: run_7}, {label: "Taskra Classic", icon: "sparkle", run: run_8}];
-  }
-  function run_9() {
     if (window.RadiiCollab) {
       window.RadiiCollab.open("people");
     }
   }
-  function run_10() {
-    return OS.dialog("Taskra tips", "<p class=\"os-dlg-text\">Tick a task to finish it, edit it with the pencil, and search from the box above the list. Share &amp; Chat lets everyone tick and add tasks live!</p>", [{label: "Got it!", primary: true, value: true}]);
-  }
-  tabs = [{id: "home", label: "Home", groups: [{label: "New", items: [{big: true, icon: "todo", label: "New\nTask", run: run_5}]}, {label: "Show", items: FILTER_LIST.map(map_2)}, {label: "Tidy Up", items: [{big: true, icon: "trash", label: "Clear\nCompleted", run: clearDone}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: menu_2}]}]}, {id: "share", label: "Share", groups: [{label: "Live", items: [{big: true, icon: "user", label: "Share &\nChat", title: "Work through the list together, live!", run: run_9}]}, {label: "File", items: [{big: true, icon: "save", label: "Export\n.TK", run: app.exportTasks}, {big: true, icon: "folder", label: "Import\n.TK", run: pickTk}]}]}, {id: "help", label: "Help", groups: [{label: "Tips", items: [{big: true, icon: "help", label: "Quick\nTips", run: run_10}]}]}];
-  function editor_2() {
-    return null;
-  }
-  function title_2() {
-    return "My Tasks";
-  }
-  function run_11() {
+  tabs = [{id: "home", label: "Home", groups: [{label: "New", items: [{big: true, icon: "todo", label: "New\nTask", run: () => app.openTaskModal()}]}, {label: "Show", items: FILTER_LIST.map(([id, label, icon]) => ({big: true, icon: icon, label: label.replace(" ", "\n"), run: () => setF(id), checked: () => (filterNow() === id)}))}, {label: "Tidy Up", items: [{big: true, icon: "trash", label: "Clear\nCompleted", run: clearDone}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: () => [{label: "To Do", checked: true, icon: "layout", run: () => OS.setLayout("office")}, {label: "Taskra Classic", icon: "sparkle", run: () => OS.setLayout("classic")}]}]}]}, {id: "share", label: "Share", groups: [{label: "Live", items: [{big: true, icon: "user", label: "Share &\nChat", title: "Work through the list together, live!", run: run_5}]}, {label: "File", items: [{big: true, icon: "save", label: "Export\n.TK", run: app.exportTasks}, {big: true, icon: "folder", label: "Import\n.TK", run: pickTk}]}]}, {id: "help", label: "Help", groups: [{label: "Tips", items: [{big: true, icon: "help", label: "Quick\nTips", run: () => OS.dialog("Taskra tips", "<p class=\"os-dlg-text\">Tick a task to finish it, edit it with the pencil, and search from the box above the list. Share &amp; Chat lets everyone tick and add tasks live!</p>", [{label: "Got it!", primary: true, value: true}])}]}]}];
+  function run_6() {
     app.exportTasks();
     OS.flashSaved("Saved!");
-  }
-  function run_12() {
-    return app.openTaskModal();
   }
   function status_2() {
     let c;
     c = app.counts();
     return [((("<b>" + c.total) + "</b> task") + (((c.total !== 1) ? "s" : ""))), (("<b>" + c.done) + "</b> done"), (("<b>" + c.overdue) + "</b> overdue")];
   }
-  function map_3([id, label, icon]) {
-    function run_13() {
-      return setF(id);
-    }
-    function active_2() {
-      return filterNow() === id;
-    }
-    return {icon: icon, title: label, run: run_13, active: active_2};
-  }
-  function search_extra(q) {
-    function keep_t(t) {
-      return t.title.toLowerCase().includes(q);
-    }
-    function map_t(t) {
-      function run_14() {
-        return app.editTask(t.id);
-      }
-      return {label: (("Task \"" + t.title) + "\""), icon: "todo", where: "Tasks", it: {run: run_14}};
-    }
-    return app.tasks().filter(keep_t).slice(0, 6).map(map_t);
-  }
-  OS.init({app: "Taskra", officeName: "To Do", kind: "onenote", key: "taskra", icon: "favicon-96.png", officeHint: "An indigo ribbon with filters, a File screen and a status bar, like To Do!", classicHint: "The original Taskra: indigo glass sidebar and gel buttons!", classicToast: "Taskra Classic: indigo glass and gel!", nova: true, theme: {accent: "#6366f1", "accent-d": "#4f46e5", "accent-l": "#e0e7ff", title: "#5558e3", gel1: "#a5b4fc", gel2: "#6366f1", "gel-border": "#c7d2fe", "gel-glow": "rgba(99, 102, 241, 0.45)", glow: "rgba(224, 231, 255, 0.9)", "thumb-bg": "#1e1b4b"}, editor: editor_2, title: title_2, qat: [{icon: "save", title: "Export .TK", run: run_11}, {icon: "todo", title: "New task", run: run_12}], tabs: tabs, backstage: backstage, status: status_2, views: FILTER_LIST.map(map_3), searchExtra: search_extra});
+  OS.init({app: "Taskra", officeName: "To Do", kind: "onenote", key: "taskra", icon: "favicon-96.png", officeHint: "An indigo ribbon with filters, a File screen and a status bar, like To Do!", classicHint: "The original Taskra: indigo glass sidebar and gel buttons!", classicToast: "Taskra Classic: indigo glass and gel!", nova: true, theme: {accent: "#6366f1", "accent-d": "#4f46e5", "accent-l": "#e0e7ff", title: "#5558e3", gel1: "#a5b4fc", gel2: "#6366f1", "gel-border": "#c7d2fe", "gel-glow": "rgba(99, 102, 241, 0.45)", glow: "rgba(224, 231, 255, 0.9)", "thumb-bg": "#1e1b4b"}, editor: () => null, title: () => "My Tasks", qat: [{icon: "save", title: "Export .TK", run: run_6}, {icon: "todo", title: "New task", run: () => app.openTaskModal()}], tabs: tabs, backstage: backstage, status: status_2, views: FILTER_LIST.map(([id, label, icon]) => ({icon: icon, title: label, run: () => setF(id), active: () => (filterNow() === id)})), searchExtra: (q) => app.tasks().filter((t) => t.title.toLowerCase().includes(q)).slice(0, 6).map((t) => ({label: (("Task \"" + t.title) + "\""), icon: "todo", where: "Tasks", it: {run: () => app.editTask(t.id)}}))});
   stack = document.querySelector(".aero-sidebar .pad-selection-stack");
   if (stack) {
     b = document.createElement("button");
@@ -169,8 +112,5 @@
     b.addEventListener("click", on_click);
     stack.appendChild(b);
   }
-  function push_fn() {
-    return OS.sync();
-  }
-  app.renderHooks.push(push_fn);
+  app.renderHooks.push(() => OS.sync());
 })();

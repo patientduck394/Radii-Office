@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Radii Collab adapter for Inkpath! Every SHAPE is its own synced unit
 # (tagged with a tiny "rid"), plus one unit for the stacking order, so
@@ -6,7 +5,7 @@
 # mouse pointers glide over the canvas with name tags, and comments ride
 # on the shapes themselves (so they save in .kv files too)!
 # =====================================================================
-def fn_ol25():
+def fn_sa2h():
     use strict
     if not window.RadiiCollab or typeof(objects) == "undefined":
         return
@@ -310,4 +309,4 @@ def fn_ol25():
     stack = document.querySelector(".aero-sidebar .pad-selection-stack")
     if stack:
         stack.appendChild(RC.shareButton({"cls": "rc-pad action-btn", "label": "Share & Chat"}))
-fn_ol25()
+fn_sa2h()

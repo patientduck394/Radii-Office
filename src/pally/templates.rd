@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Palette: page sizes and starter templates. A template is a function of the page size, so it fits any of the sizes.
 PL = (window.PL := window.PL or {})
 def fn():

@@ -1,4 +1,3 @@
-# radix: js
 # NWSS: the style language of Nextweb, CSS made friendly. No braces, no semicolons, no units to remember: words like "big", "soft" and "round"
 # mean the right thing. It also has the power tools of bigger style languages:
 #
@@ -23,7 +22,7 @@
 #
 # NWSS.compile(text) gives { css, problems }. Only known styles and checked values become CSS, so a stylesheet can never load anything
 # or run anything (no url(), no @import, no scripts). NWSS.inline({color: "red"}) checks styles for one element. Uncopyright.
-def fn_root_yw4e(root):
+def fn_root_gyte(root):
     use strict
     SIZE = {"tiny": "12px", "small": "14px", "normal": "16px", "medium": "18px", "big": "22px", "large": "30px", "huge": "46px", "giant": "68px"}
     SPACE = {"none": "0", "tiny": "4px", "small": "8px", "medium": "16px", "big": "24px", "large": "32px", "huge": "56px", "giant": "88px"}
@@ -741,4 +740,4 @@ def fn_root_yw4e(root):
     def map_n(n):
         return n.replace(regex(r"_", "g"), " ")
     root.NWSS = {"compile": compile, "inline": inline, "properties": NAMES.map(map_n)}
-fn_root_yw4e(window if typeof(window) != "undefined" else globalThis)
+fn_root_gyte(window if typeof(window) != "undefined" else globalThis)

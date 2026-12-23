@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # The NextScript playground. Uncopyright.
 def fn_id(id):
     return document.getElementById(id)

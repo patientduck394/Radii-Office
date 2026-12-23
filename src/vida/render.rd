@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Vida, part 2: the compositor. drawFrame(ctx, T) paints every clip that is on at time T, bottom layer first: media, text, shapes, with keyframes,
 # animation presets, fades, effects and blend modes. Also owns the hidden video/audio elements and the audio graph (the same graph feeds export).
 V = window.Vida
@@ -41,9 +41,7 @@ def drop_media(id):
     stopVoice(id)
 V.dropMedia = drop_media
 def pause_all():
-    def each_k(k):
-        return els[k].pause()
-    Object.keys(els).forEach(each_k)
+    Object.keys(els).forEach(lambda k: els[k].pause())
     Object.keys(voices).forEach(stopVoice)
 V.pauseAll = pause_all
 # ---------- sound clips play from decoded audio, not from a hidden <audio> player ----------
@@ -74,15 +72,13 @@ def bufferOf(a):
         return b
     if not b and V.actx and a.blob:
         bufs[a.id] = "loading"
-        def then_ab(ab):
-            return V.actx.decodeAudioData(ab)
         def then_buf(buf):
             bufs[a.id] = buf
             if V.onSeeked:
                 V.onSeeked()
         def on_error():
             bufs[a.id] = "failed"
-        a.blob.arrayBuffer().then(then_ab).then(then_buf).catch(on_error)
+        a.blob.arrayBuffer().then(lambda ab: V.actx.decodeAudioData(ab)).then(then_buf).catch(on_error)
     return None
 # every sound has a high-pass and a low-pass filter after its volume (clip.hp = lowest pitch let through, clip.lp = highest; no value = off)
 filt = {}
@@ -307,15 +303,9 @@ V.FONTS = [["Sans", "system-ui, -apple-system, \"Segoe UI\", sans-serif"], ["Rou
 if window.RadiiFonts:
     RadiiFonts.attach(V.FONTS)
 def fontStack(n):
-    def find_f(f):
-        return f[0] == n
-    return (V.FONTS.find(find_f) or V.FONTS[0])[1]
-def default_text():
-    return {"text": "Your text", "font": "Sans", "size": 96, "color": "#ffffff", "bold": True, "italic": False, "align": "center", "stroke": 0, "strokeColor": "#000000", "shadow": 0, "bg": "", "bgPad": 22, "bgRadius": 14, "spacing": 0, "lineH": 1.2}
-V.defaultText = default_text
-def default_shape():
-    return {"kind": "rect", "w": 360, "h": 220, "fill": "#22d3ee", "fill2": "", "stroke": 0, "strokeColor": "#ffffff", "radius": 0}
-V.defaultShape = default_shape
+    return (V.FONTS.find(lambda f: f[0] == n) or V.FONTS[0])[1]
+V.defaultText = lambda: {"text": "Your text", "font": "Sans", "size": 96, "color": "#ffffff", "bold": True, "italic": False, "align": "center", "stroke": 0, "strokeColor": "#000000", "shadow": 0, "bg": "", "bgPad": 22, "bgRadius": 14, "spacing": 0, "lineH": 1.2}
+V.defaultShape = lambda: {"kind": "rect", "w": 360, "h": 220, "fill": "#22d3ee", "fill2": "", "stroke": 0, "strokeColor": "#ffffff", "radius": 0}
 mctx = document.createElement("canvas").getContext("2d")
 # Keydown text: the real engine draws the text into a picture (made once, kept), and that picture is what the video shows
 def kd_pic(clip):
@@ -354,9 +344,7 @@ def rr(c, x, y, w, h, r):
 # grad = { on, type: 'linear' | 'radial', angle (0 = left to right, 90 = top to bottom), stops: [[0 to 1, '#hex'], ...], anim: 'none' | 'flow' | 'sweep' | 'rotate' | 'hue' | 'pulse', speed (cycles per second) }
 V.GRAD_ANIMS = [["none", "Still"], ["flow", "Flow (scrolls forever)"], ["sweep", "Sweep (back and forth)"], ["rotate", "Spin"], ["hue", "Rainbow shift"], ["pulse", "Pulse (breathes)"]]
 V.GRAD_PRESETS = [["Poolside", [[0, "#22d3ee"], [1, "#ff8a1f"]]], ["Sunset", [[0, "#ff5f6d"], [0.55, "#ff9b3d"], [1, "#ffd93d"]]], ["Ocean", [[0, "#0ea5e9"], [1, "#6366f1"]]], ["Neon", [[0, "#f0abfc"], [0.5, "#22d3ee"], [1, "#a3e635"]]], ["Aurora", [[0, "#34d399"], [0.5, "#22d3ee"], [1, "#a78bfa"]]], ["Candy", [[0, "#f472b6"], [1, "#fbbf24"]]], ["Rainbow", [[0, "#ef4444"], [0.2, "#f59e0b"], [0.4, "#84cc16"], [0.6, "#06b6d4"], [0.8, "#6366f1"], [1, "#ec4899"]]], ["Steel", [[0, "#f1f5f9"], [0.5, "#94a3b8"], [1, "#475569"]]]]
-def default_grad(a, b):
-    return {"on": True, "type": "linear", "angle": 90, "stops": [[0, a or "#22d3ee"], [1, b or "#ff8a1f"]], "anim": "none", "speed": 0.5}
-V.defaultGrad = default_grad
+V.defaultGrad = lambda a, b: {"on": True, "type": "linear", "angle": 90, "stops": [[0, a or "#22d3ee"], [1, b or "#ff8a1f"]], "anim": "none", "speed": 0.5}
 def hexParts(c):
     m = regex(r"^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$", "i").exec(String(c or ""))
     if not m:
@@ -397,15 +385,9 @@ def gradient_2(c, g, w, h, t):
     anim = g.anim or "none"
     sp = 0.5 if g.speed == None else g.speed
     t = t or 0
-    def map_q(q):
-        return [clamp(+q[0] or 0, 0, 1), q[1]]
-    def compare_a(a, b):
-        return a[0] - b[0]
-    stops = (g.stops if g.stops and g.stops.length else [[0, "#22d3ee"], [1, "#ff8a1f"]]).map(map_q).sort(compare_a)
+    stops = (g.stops if g.stops and g.stops.length else [[0, "#22d3ee"], [1, "#ff8a1f"]]).map(lambda q: [clamp(+q[0] or 0, 0, 1), q[1]]).sort(lambda a, b: a[0] - b[0])
     if anim == "hue":
-        def map_q_2(q):
-            return [q[0], V.hueShift(q[1], t * sp * 360)]
-        stops = stops.map(map_q_2)
+        stops = stops.map(lambda q: [q[0], V.hueShift(q[1], t * sp * 360)])
     let gr
     if g.type == "radial":
         R = Math.hypot(w, h) / 2
@@ -430,15 +412,9 @@ def gradient_2(c, g, w, h, t):
             a0 = -L / 2 + (ph - 1) * L
             a1 = a0 + 2 * L
             gr = c.createLinearGradient(dx * a0, dy * a0, dx * a1, dy * a1)
-            def map_q_3(q):
-                return [q[0] / 2, q[1]]
-            def map_q_4(q):
-                return [1 - q[0] / 2, q[1]]
-            per = stops.map(map_q_3).concat(stops.slice().reverse().map(map_q_4))
+            per = stops.map(lambda q: [q[0] / 2, q[1]]).concat(stops.slice().reverse().map(lambda q: [1 - q[0] / 2, q[1]]))
             for k in range(2):
-                def each_q(q):
-                    return gr.addColorStop(clamp((k + q[0]) / 2, 0, 1), q[1])
-                per.forEach(each_q)
+                per.forEach(lambda q: gr.addColorStop(clamp((k + q[0]) / 2, 0, 1), q[1]))
             return gr
         shift = 0
         if anim == "sweep":
@@ -446,9 +422,7 @@ def gradient_2(c, g, w, h, t):
             tri = u * 2 if u < 0.5 else 2 - u * 2
             shift = (tri - 0.5) * L * 0.9
         gr = c.createLinearGradient(dx * (-L / 2 + shift), dy * (-L / 2 + shift), dx * (L / 2 + shift), dy * (L / 2 + shift))
-    def each_q_2(q):
-        return gr.addColorStop(q[0], q[1])
-    stops.forEach(each_q_2)
+    stops.forEach(lambda q: gr.addColorStop(q[0], q[1]))
     return gr
 V.gradient = gradient_2
 def drawText(c, clip, ch):

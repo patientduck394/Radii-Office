@@ -24,10 +24,7 @@
     return ("<svg viewBox=\"0 0 24 24\" class=\"wm-i\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + ((((window.WF_ICONS || {}))[name] || ""))) + "</svg>";
   }
   function notes() {
-    function keep_n(n) {
-      return !n.trashed;
-    }
-    return WF.notes().filter(keep_n);
+    return WF.notes().filter((n) => (!n.trashed));
   }
   function escRe(s) {
     return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -44,10 +41,7 @@
   function findByTitle(t) {
     let k;
     k = String(t).trim().toLowerCase();
-    function find_n(n) {
-      return titleKey(n) === k;
-    }
-    return notes().find(find_n) || null;
+    return notes().find((n) => (titleKey(n) === k)) || null;
   }
   function mapOutside(text, fn) {
     let fence;
@@ -92,10 +86,7 @@
         let n;
         let title;
         if (kind === "n") {
-          function find_x(x) {
-            return x.id === v;
-          }
-          n = WF.notes().find(find_x);
+          n = WF.notes().find((x) => (x.id === v));
           if (!n) {
             return m;
           }
@@ -165,10 +156,7 @@
   function backlinks(n) {
     let re;
     re = RegExp((("\\[\\[\\s*" + escRe(WF.titleOf(n))) + "\\s*(\\||\\]\\])"), "i");
-    function keep_m(m) {
-      return (m !== n) && re.test((m.text || ""));
-    }
-    return notes().filter(keep_m);
+    return notes().filter((m) => ((m !== n) && re.test((m.text || ""))));
   }
   function outgoing(n) {
     let out, t, x;
@@ -274,10 +262,7 @@
             $("wm-hbody").textContent = s.text;
           }
         }
-        function each_b(b) {
-          return b.classList.toggle("on", (Number(b.dataset.i) === sel));
-        }
-        body.querySelectorAll(".wm-hlist button").forEach(each_b);
+        body.querySelectorAll(".wm-hlist button").forEach((b) => b.classList.toggle("on", (Number(b.dataset.i) === sel)));
         $("wm-hrestore").hidden = sel === 0;
       }
       function on_click_3(e) {
@@ -413,20 +398,14 @@
   }
   function timerMenu(anchor) {
     let items;
-    function map_x(x) {
-      function fn_2() {
-        return startTimer(x[0]);
-      }
-      return [("Focus for " + x[1]), fn_2];
-    }
-    items = [[15, "15 minutes"], [25, "25 minutes (a classic)"], [45, "45 minutes"], [60, "An hour"]].map(map_x);
+    items = [[15, "15 minutes"], [25, "25 minutes (a classic)"], [45, "45 minutes"], [60, "An hour"]].map((x) => [("Focus for " + x[1]), () => startTimer(x[0])]);
     if (timer) {
-      function fn_3() {
+      function fn_2() {
         timer = null;
         timerChip();
         WF.toast("Timer stopped!");
       }
-      items.unshift(["Stop the timer", fn_3, "danger"]);
+      items.unshift(["Stop the timer", fn_2, "danger"]);
     }
     WF.menu(anchor, items);
   }
@@ -450,15 +429,9 @@
   function tasksDialog(filter) {
     let all, open, shown, groups, html;
     filter = filter || "open";
-    function keep_t(t) {
-      return !t.done;
-    }
     all = allTasks();
-    open = all.filter(keep_t).length;
-    function keep_t_2(t) {
-      return (filter === "all") || (((filter === "open") ? (!t.done) : t.done));
-    }
-    shown = all.filter(keep_t_2);
+    open = all.filter((t) => (!t.done)).length;
+    shown = all.filter((t) => ((filter === "all") || (((filter === "open") ? (!t.done) : t.done))));
     groups = new Map();
     function each_t(t) {
       if (!groups.has(t.n)) {
@@ -467,10 +440,7 @@
       groups.get(t.n).push(t);
     }
     shown.forEach(each_t);
-    function map_f(f) {
-      return ((((("<button type=\"button\" data-f=\"" + f[0]) + "\" class=\"") + (((f[0] === filter) ? "on" : ""))) + "\">") + f[1]) + "</button>";
-    }
-    html = ("<div class=\"wm-seg\" role=\"tablist\">" + [["open", (("To do (" + open) + ")")], ["done", (("Done (" + ((all.length - open))) + ")")], ["all", "All"]].map(map_f).join("")) + "</div>";
+    html = ("<div class=\"wm-seg\" role=\"tablist\">" + [["open", (("To do (" + open) + ")")], ["done", (("Done (" + ((all.length - open))) + ")")], ["all", "All"]].map((f) => (((((("<button type=\"button\" data-f=\"" + f[0]) + "\" class=\"") + (((f[0] === filter) ? "on" : ""))) + "\">") + f[1]) + "</button>")).join("")) + "</div>";
     html += ("<div class=\"wm-add\"><input type=\"text\" id=\"wm-tin\" placeholder=\"Add a task to your Tasks note\" maxlength=\"140\"><button type=\"button\" class=\"wf-gel\" id=\"wm-tadd\">" + vi("plus")) + "Add</button></div>";
     function map_g(g) {
       function map_t(t) {
@@ -486,10 +456,7 @@
         if (!c) {
           return;
         }
-        function find_x_2(x) {
-          return x.id === c.dataset.n;
-        }
-        n = WF.notes().find(find_x_2);
+        n = WF.notes().find((x) => (x.id === c.dataset.n));
         if (!n) {
           return;
         }
@@ -529,10 +496,7 @@
         if (!v) {
           return;
         }
-        function find_x_3(x) {
-          return x.title === "Tasks";
-        }
-        n = notes().find(find_x_3);
+        n = notes().find((x) => (x.title === "Tasks"));
         if (!n) {
           n = WF.newNote({title: "Tasks", tags: ["tasks"], text: ""}, false);
         }
@@ -563,10 +527,7 @@
   calSel = dayKey(Date.now());
   function journalNb() {
     let jb;
-    function find_b(b) {
-      return b.name === "Journal";
-    }
-    jb = WF.nbs().find(find_b);
+    jb = WF.nbs().find((b) => (b.name === "Journal"));
     if (!jb) {
       jb = {id: WF.uid(), name: "Journal", color: WF.COLORS[6]};
       WF.nbs().push(jb);
@@ -576,10 +537,7 @@
   }
   function openDay(key) {
     let n, d, jb;
-    function find_x_4(x) {
-      return x.title === key;
-    }
-    n = notes().find(find_x_4);
+    n = notes().find((x) => (x.title === key));
     if (!n) {
       d = new Date((key + "T12:00:00"));
       jb = journalNb();
@@ -622,14 +580,8 @@
       c = counts[k] || 0;
       cells += ((((((((("<button type=\"button\" data-d=\"" + k) + "\" class=\"") + (((k === todayK) ? "today " : ""))) + (((k === calSel) ? "sel " : ""))) + ((journal[k] ? "jr" : ""))) + "\"><b>") + d) + "</b><u>") + ((c ? "<s></s>".repeat(Math.min(3, c)) : ""))) + "</u></button>";
     }
-    function keep_n_2(n) {
-      return (dayKey(n.created) === calSel) || (dayKey(n.updated) === calSel);
-    }
-    dayNotes = notes().filter(keep_n_2);
-    function map_n(n) {
-      return ((("<button type=\"button\" class=\"wm-link\" data-note=\"" + esc(n.id)) + "\">") + esc(WF.titleOf(n))) + "</button>";
-    }
-    html = (((((((((((((((((("<div class=\"wm-calhead\"><button type=\"button\" class=\"wf-mini\" data-m=\"-1\" title=\"Last month\">" + vi("chevron-left")) + "</button><b>") + esc(calM.toLocaleDateString([], {month: "long", year: "numeric"}))) + "</b><button type=\"button\" class=\"wf-mini\" data-m=\"1\" title=\"Next month\">") + vi("chevron-right")) + "</button><button type=\"button\" class=\"wf-ghost wm-todaybtn\" data-m=\"0\">Today</button></div>") + "<div class=\"wm-cal\"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>") + cells) + "</div>") + "<h4>") + esc(new Date((calSel + "T12:00:00")).toLocaleDateString([], {weekday: "long", month: "long", day: "numeric"}))) + "</h4>") + "<div class=\"wm-daylist\">") + ((dayNotes.length ? dayNotes.map(map_n).join("") : "<p class=\"wm-note\">No notes on this day yet!</p>"))) + "</div>") + "<button type=\"button\" class=\"wf-gel\" id=\"wm-openday\">") + vi("calendar-check")) + ((journal[calSel] ? "Open this day's journal note" : "Start a journal note for this day"))) + "</button>";
+    dayNotes = notes().filter((n) => ((dayKey(n.created) === calSel) || (dayKey(n.updated) === calSel)));
+    html = (((((((((((((((((("<div class=\"wm-calhead\"><button type=\"button\" class=\"wf-mini\" data-m=\"-1\" title=\"Last month\">" + vi("chevron-left")) + "</button><b>") + esc(calM.toLocaleDateString([], {month: "long", year: "numeric"}))) + "</b><button type=\"button\" class=\"wf-mini\" data-m=\"1\" title=\"Next month\">") + vi("chevron-right")) + "</button><button type=\"button\" class=\"wf-ghost wm-todaybtn\" data-m=\"0\">Today</button></div>") + "<div class=\"wm-cal\"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>") + cells) + "</div>") + "<h4>") + esc(new Date((calSel + "T12:00:00")).toLocaleDateString([], {weekday: "long", month: "long", day: "numeric"}))) + "</h4>") + "<div class=\"wm-daylist\">") + ((dayNotes.length ? dayNotes.map((n) => (((("<button type=\"button\" class=\"wm-link\" data-note=\"" + esc(n.id)) + "\">") + esc(WF.titleOf(n))) + "</button>")).join("") : "<p class=\"wm-note\">No notes on this day yet!</p>"))) + "</div>") + "<button type=\"button\" class=\"wf-gel\" id=\"wm-openday\">") + vi("calendar-check")) + ((journal[calSel] ? "Open this day's journal note" : "Start a journal note for this day"))) + "</button>";
     function dialog_fn_body_3(body) {
       function onclick_2(e) {
         let mo, v, l;
@@ -691,13 +643,7 @@
     function card(t, i, user) {
       return ((((((((("<button type=\"button\" class=\"wm-tcard\" data-i=\"" + i) + "\" data-user=\"") + ((user ? 1 : 0))) + "\"><b>") + esc(t[0])) + "</b><span>") + esc(t[1])) + "</span>") + ((user ? (((("<em data-del=\"" + i) + "\" title=\"Delete this template\">") + vi("x")) + "</em>") : ""))) + "</button>";
     }
-    function map_t_2(t, i) {
-      return card(t, i, false);
-    }
-    function map_t_3(t, i) {
-      return card([t.name, (t.desc || "Your own template")], i, true);
-    }
-    html = (((((("<p class=\"wm-note\">" + ((insertMode ? "Pick one to add to the end of this note!" : "Pick one to start a new note from it!"))) + "</p><div class=\"wm-tgrid\">") + TEMPLATES.map(map_t_2).join("")) + "</div>") + "<h4>Your templates</h4><div class=\"wm-tgrid\">") + ((mine.length ? mine.map(map_t_3).join("") : "<p class=\"wm-note\">Open a note and run \"Save this note as a template\" (Ctrl+K) to keep it here!</p>"))) + "</div>";
+    html = (((((("<p class=\"wm-note\">" + ((insertMode ? "Pick one to add to the end of this note!" : "Pick one to start a new note from it!"))) + "</p><div class=\"wm-tgrid\">") + TEMPLATES.map((t, i) => card(t, i, false)).join("")) + "</div>") + "<h4>Your templates</h4><div class=\"wm-tgrid\">") + ((mine.length ? mine.map((t, i) => card([t.name, (t.desc || "Your own template")], i, true)).join("") : "<p class=\"wm-note\">Open a note and run \"Save this note as a template\" (Ctrl+K) to keep it here!</p>"))) + "</div>";
     function dialog_fn_body_4(body) {
       function on_click_7(e) {
         let del_, a, c, i, user, tpl, kd, PK, pk, short, n;
@@ -761,10 +707,7 @@
     let ns, lg, totalWords, days, streak, d, bars, dd, max, svg, tc, tags, longest, html;
     ns = notes();
     lg = logRead();
-    function reduce_a(a, n) {
-      return a + WF.words(n.text);
-    }
-    totalWords = ns.reduce(reduce_a, 0);
+    totalWords = ns.reduce((a, n) => (a + WF.words(n.text)), 0);
     days = new Set();
     function each_n_3(n) {
       days.add(dayKey(n.created));
@@ -793,45 +736,27 @@
       const k = dayKey(dd);
       bars.push([k, (lg[k] || 0), dd]);
     }
-    function map_b(b) {
-      return b[1];
-    }
-    max = Math.max(50, ...bars.map(map_b));
-    function map_b_2(b, i) {
+    max = Math.max(50, ...bars.map((b) => b[1]));
+    function map_b(b, i) {
       let h;
       h = Math.round(((b[1] / max) * 62));
       return ((((((((((((((("<rect x=\"" + (((i * 20) + 3))) + "\" y=\"") + ((70 - h))) + "\" width=\"14\" height=\"") + Math.max(2, h)) + "\" rx=\"4\" class=\"") + (((i === 13) ? "now" : ""))) + "\"><title>") + esc(b[2].toLocaleDateString([], {month: "short", day: "numeric"}))) + ": ") + b[1]) + " words</title></rect><text x=\"") + (((i * 20) + 10))) + "\" y=\"85\" text-anchor=\"middle\">") + b[2].getDate()) + "</text>";
     }
-    svg = ("<svg class=\"wm-chart\" viewBox=\"0 0 280 90\" role=\"img\" aria-label=\"Words written in the last 14 days\">" + bars.map(map_b_2).join("")) + "</svg>";
+    svg = ("<svg class=\"wm-chart\" viewBox=\"0 0 280 90\" role=\"img\" aria-label=\"Words written in the last 14 days\">" + bars.map(map_b).join("")) + "</svg>";
     tc = {};
     function each_n_4(n) {
-      function each_t_2(t) {
+      function each_t_3(t) {
         tc[t] = ((tc[t] || 0)) + 1;
       }
-      return ((n.tags || [])).forEach(each_t_2);
+      return ((n.tags || [])).forEach(each_t_3);
     }
     ns.forEach(each_n_4);
-    function compare_a(a, b) {
-      return tc[b] - tc[a];
-    }
-    tags = Object.keys(tc).sort(compare_a).slice(0, 8);
-    function compare_a_2(a, b) {
-      return WF.words(b.text) - WF.words(a.text);
-    }
-    longest = ns.slice().sort(compare_a_2).slice(0, 5);
+    tags = Object.keys(tc).sort((a, b) => (tc[b] - tc[a])).slice(0, 8);
+    longest = ns.slice().sort((a, b) => (WF.words(b.text) - WF.words(a.text))).slice(0, 5);
     function tile(n, l) {
       return ((("<div class=\"wm-tile\"><b>" + n) + "</b><span>") + l) + "</span></div>";
     }
-    function keep_t_3(t) {
-      return !t.done;
-    }
-    function map_t_4(t) {
-      return ((("<span>#" + esc(t)) + " <b>") + tc[t]) + "</b></span>";
-    }
-    function map_n_2(n) {
-      return ((((("<button type=\"button\" class=\"wm-link wm-row\" data-note=\"" + esc(n.id)) + "\"><span>") + esc(WF.titleOf(n))) + "</span><i>") + plural(WF.words(n.text), "word")) + "</i></button>";
-    }
-    html = ((((((((((("<div class=\"wm-tiles\">" + tile(ns.length, "notes")) + tile(totalWords.toLocaleString(), "words")) + tile(streak, ((streak === 1) ? "day streak" : "day streak"))) + tile(allTasks().filter(keep_t_3).length, "open tasks")) + "</div>") + "<h4>Words written, last 14 days</h4>") + svg) + "<h4>Top tags</h4><div class=\"wm-tags\">") + ((tags.length ? tags.map(map_t_4).join("") : "<p class=\"wm-note\">Add tags to your notes and they appear here!</p>"))) + "</div>") + "<h4>Longest notes</h4>") + longest.map(map_n_2).join("");
+    html = ((((((((((("<div class=\"wm-tiles\">" + tile(ns.length, "notes")) + tile(totalWords.toLocaleString(), "words")) + tile(streak, ((streak === 1) ? "day streak" : "day streak"))) + tile(allTasks().filter((t) => (!t.done)).length, "open tasks")) + "</div>") + "<h4>Words written, last 14 days</h4>") + svg) + "<h4>Top tags</h4><div class=\"wm-tags\">") + ((tags.length ? tags.map((t) => (((("<span>#" + esc(t)) + " <b>") + tc[t]) + "</b></span>")).join("") : "<p class=\"wm-note\">Add tags to your notes and they appear here!</p>"))) + "</div>") + "<h4>Longest notes</h4>") + longest.map((n) => (((((("<button type=\"button\" class=\"wm-link wm-row\" data-note=\"" + esc(n.id)) + "\"><span>") + esc(WF.titleOf(n))) + "</span><i>") + plural(WF.words(n.text), "word")) + "</i></button>")).join("");
     function dialog_fn_body_5(body) {
       function on_click_9(e) {
         let l;
@@ -875,10 +800,7 @@
         m = r ? ((n.text || "")).match(r) : null;
         $("wm-fn").textContent = (!r) ? "Type something to find!" : ((m ? (plural(m.length, "match") + " in this note!") : "No matches!"));
       }
-      function each_id(id) {
-        return $(id).addEventListener("input", count);
-      }
-      ["wm-ff", "wm-fc", "wm-fw"].forEach(each_id);
+      ["wm-ff", "wm-fc", "wm-fw"].forEach((id) => $(id).addEventListener("input", count));
       function on_click_10() {
         let r, k;
         WF.readMode();
@@ -892,10 +814,7 @@
           return;
         }
         snap(n, true);
-        function replace_2() {
-          return lastFind.r;
-        }
-        n.text = n.text.replace(r, replace_2);
+        n.text = n.text.replace(r, () => lastFind.r);
         WF.touch(n);
         WF.closeDialog();
         WF.loadMode();
@@ -904,10 +823,7 @@
         WF.toast((("Replaced " + plural(k, "match")) + "! (The old version is in History.)"));
       }
       $("wm-fgo").addEventListener("click", on_click_10);
-      function later_3() {
-        return $("wm-ff").focus();
-      }
-      setTimeout(later_3, 30);
+      setTimeout(() => $("wm-ff").focus(), 30);
       count();
     }
     WF.dialog("Find and replace in this note", (("<label class=\"wm-field\"><span>Find</span><input type=\"text\" id=\"wm-ff\" spellcheck=\"false\"></label><label class=\"wm-field\"><span>Replace with</span><input type=\"text\" id=\"wm-fr\" spellcheck=\"false\"></label><label class=\"wm-check\"><input type=\"checkbox\" id=\"wm-fc\"> Match upper and lower case</label><label class=\"wm-check\"><input type=\"checkbox\" id=\"wm-fw\"> Whole words only</label><p class=\"wm-note\" id=\"wm-fn\">Type something to find!</p><button type=\"button\" class=\"wf-gel\" id=\"wm-fgo\">" + vi("replace")) + "Replace all</button>"), dialog_fn_3);
@@ -920,10 +836,7 @@
         if (!t) {
           return;
         }
-        function find_b_2(b) {
-          return b.name === "Inbox";
-        }
-        nb = WF.nbs().find(find_b_2);
+        nb = WF.nbs().find((b) => (b.name === "Inbox"));
         if (!nb) {
           nb = {id: WF.uid(), name: "Inbox", color: WF.COLORS[2]};
           WF.nbs().push(nb);
@@ -944,10 +857,7 @@
         }
       }
       $("wm-cap").addEventListener("keydown", on_keydown_2);
-      function later_4() {
-        return $("wm-cap").focus();
-      }
-      setTimeout(later_4, 30);
+      setTimeout(() => $("wm-cap").focus(), 30);
     }
     WF.dialog("Quick capture", (("<p class=\"wm-note\">Jot it down now, sort it later! It lands in your Inbox notebook.</p><textarea id=\"wm-cap\" rows=\"6\" placeholder=\"What is on your mind?\"></textarea><button type=\"button\" class=\"wf-gel\" id=\"wm-capgo\">" + vi("inbox")) + "Save to Inbox</button>"), dialog_fn_4);
   }
@@ -1008,10 +918,7 @@
   BADGE_ICONS = ["star", "check", "bolt", "heart", "flag", "info", "fire", "rocket", "sparkle", "bell", "lock", "user", "tag", "clock", "bug", "gift", "crown", "leaf", "flask", "shield"];
   function badgeDialog() {
     function opts(a, sel) {
-      function map_x_2(x) {
-        return (((((("<option value=\"" + x) + "\"") + (((x === sel) ? " selected" : ""))) + ">") + x[0].toUpperCase()) + x.slice(1)) + "</option>";
-      }
-      return a.map(map_x_2).join("");
+      return a.map((x) => ((((((("<option value=\"" + x) + "\"") + (((x === sel) ? " selected" : ""))) + ">") + x[0].toUpperCase()) + x.slice(1)) + "</option>")).join("");
     }
     function dialog_fn_5() {
       function src() {
@@ -1039,19 +946,16 @@
           }
         }
       }
-      function each_id_2(id) {
+      function each_id(id) {
         $(id).addEventListener("input", draw);
         $(id).addEventListener("change", draw);
       }
-      ["wm-bt", "wm-bc", "wm-bs", "wm-bi", "wm-bz"].forEach(each_id_2);
+      ["wm-bt", "wm-bc", "wm-bs", "wm-bi", "wm-bz"].forEach(each_id);
       function on_click_11() {
         let s;
         s = src();
         WF.closeDialog();
-        function insert_text_fn() {
-          return s + " ";
-        }
-        WF.insertText(null, insert_text_fn);
+        WF.insertText(null, () => (s + " "));
       }
       $("wm-bgo").addEventListener("click", on_click_11);
       draw();
@@ -1061,25 +965,13 @@
   function linkPicker() {
     let cur, list;
     cur = WF.cur();
-    function keep_n_3(n) {
-      return n !== cur;
-    }
-    function compare_a_3(a, b) {
-      return b.updated - a.updated;
-    }
-    list = notes().filter(keep_n_3).sort(compare_a_3);
+    list = notes().filter((n) => (n !== cur)).sort((a, b) => (b.updated - a.updated));
     function dialog_fn_body_6(body) {
       function draw() {
         let q, hits;
         q = $("wm-lq").value.trim().toLowerCase();
-        function keep_n_4(n) {
-          return (!q) || WF.titleOf(n).toLowerCase().includes(q);
-        }
-        hits = list.filter(keep_n_4).slice(0, 40);
-        function map_n_3(n) {
-          return ((((("<button type=\"button\" data-id=\"" + esc(n.id)) + "\">") + vi("file-text")) + "<span>") + esc(WF.titleOf(n))) + "</span></button>";
-        }
-        $("wm-ll").innerHTML = (hits.map(map_n_3).join("") + ((q ? (((("<button type=\"button\" data-new=\"1\">" + vi("plus")) + "<span>Make a new note called \"") + esc($("wm-lq").value.trim())) + "\"</span></button>") : ""))) || "<p class=\"wm-note\">No other notes yet!</p>";
+        hits = list.filter((n) => ((!q) || WF.titleOf(n).toLowerCase().includes(q))).slice(0, 40);
+        $("wm-ll").innerHTML = (hits.map((n) => (((((("<button type=\"button\" data-id=\"" + esc(n.id)) + "\">") + vi("file-text")) + "<span>") + esc(WF.titleOf(n))) + "</span></button>")).join("") + ((q ? (((("<button type=\"button\" data-new=\"1\">" + vi("plus")) + "<span>Make a new note called \"") + esc($("wm-lq").value.trim())) + "\"</span></button>") : ""))) || "<p class=\"wm-note\">No other notes yet!</p>";
       }
       $("wm-lq").addEventListener("input", draw);
       function on_click_12(e) {
@@ -1092,10 +984,7 @@
         if (b.dataset.new) {
           t = $("wm-lq").value.trim();
         } else {
-          function find_x_5(x) {
-            return x.id === b.dataset.id;
-          }
-          n = WF.notes().find(find_x_5);
+          n = WF.notes().find((x) => (x.id === b.dataset.id));
           t = n && WF.titleOf(n);
         }
         if (!t) {
@@ -1103,61 +992,25 @@
         }
         WF.closeDialog();
         if (WF.mode() === "source") {
-          function insert_text_fn_sel(sel) {
-            return (("[[" + t) + (((sel && (sel !== t)) ? ("|" + sel) : ""))) + "]] ";
-          }
-          WF.insertText(null, insert_text_fn_sel);
+          WF.insertText(null, (sel) => ((("[[" + t) + (((sel && (sel !== t)) ? ("|" + sel) : ""))) + "]] "));
           return;
         }
-        function insert_text_fn_sel_2(sel) {
+        function insert_text_fn_sel(sel) {
           const n = findByTitle(t);
           return ((("[" + ((sel || t))) + "](#") + ((n ? ("n=" + n.id) : ("new=" + encodeURIComponent(t))))) + ") ";
         }
-        WF.insertText(null, insert_text_fn_sel_2);
+        WF.insertText(null, insert_text_fn_sel);
       }
       body.addEventListener("click", on_click_12);
       draw();
-      function later_5() {
-        return $("wm-lq").focus();
-      }
-      setTimeout(later_5, 30);
+      setTimeout(() => $("wm-lq").focus(), 30);
     }
     WF.dialog("Link to a note", "<input type=\"text\" id=\"wm-lq\" class=\"wm-search\" placeholder=\"Search your notes\" autocomplete=\"off\"><div class=\"wm-picklist\" id=\"wm-ll\"></div>", dialog_fn_body_6);
   }
   function insertMenu(anchor) {
     let now;
     now = new Date();
-    function fn_4() {
-      function insert_text_fn_2() {
-        return now.toLocaleDateString([], {weekday: "long", year: "numeric", month: "long", day: "numeric"});
-      }
-      return WF.insertText(null, insert_text_fn_2);
-    }
-    function fn_5() {
-      function insert_text_fn_3() {
-        return new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
-      }
-      return WF.insertText(null, insert_text_fn_3);
-    }
-    function fn_6() {
-      return WF.insertText("- [ ] First thing\n- [ ] Second thing\n- [ ] Third thing");
-    }
-    function fn_7() {
-      return WF.insertText("::toc 3 Contents");
-    }
-    function fn_8() {
-      return WF.insertText("::wordcount");
-    }
-    function fn_9() {
-      return WF.insertText("::note Good to know\nThe words go here.\n::end");
-    }
-    function fn_10() {
-      return WF.insertText("::warning Careful\nThe words go here.\n::end");
-    }
-    function fn_11() {
-      return templatesDialog(true);
-    }
-    WF.menu(anchor, [["Link to a note…", linkPicker], "-", ["Today's date", fn_4], ["The time", fn_5], "-", ["Checklist", fn_6], ["Table of contents", fn_7], ["Word count", fn_8], ["Note box", fn_9], ["Warning box", fn_10], ["Badge…", badgeDialog], "-", ["Template…", fn_11]]);
+    WF.menu(anchor, [["Link to a note…", linkPicker], "-", ["Today's date", () => WF.insertText(null, () => now.toLocaleDateString([], {weekday: "long", year: "numeric", month: "long", day: "numeric"}))], ["The time", () => WF.insertText(null, () => new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}))], "-", ["Checklist", () => WF.insertText("- [ ] First thing\n- [ ] Second thing\n- [ ] Third thing")], ["Table of contents", () => WF.insertText("::toc 3 Contents")], ["Word count", () => WF.insertText("::wordcount")], ["Note box", () => WF.insertText("::note Good to know\nThe words go here.\n::end")], ["Warning box", () => WF.insertText("::warning Careful\nThe words go here.\n::end")], ["Badge…", badgeDialog], "-", ["Template…", () => templatesDialog(true)]]);
   }
   function mountInsertButton() {
     let t, b;
@@ -1194,13 +1047,7 @@
   }
   function oldNote() {
     let ns;
-    function keep_n_5(n) {
-      return !n.scratch;
-    }
-    function compare_a_4(a, b) {
-      return a.updated - b.updated;
-    }
-    ns = notes().filter(keep_n_5).sort(compare_a_4);
+    ns = notes().filter((n) => (!n.scratch)).sort((a, b) => (a.updated - b.updated));
     if (!ns.length) {
       return;
     }
@@ -1210,13 +1057,7 @@
   }
   function copyText(t, msg) {
     try {
-      function then_2() {
-        return WF.toast(msg);
-      }
-      function then_3() {
-        return WF.toast("The browser would not let me copy!");
-      }
-      navigator.clipboard.writeText(t).then(then_2, then_3);
+      navigator.clipboard.writeText(t).then(() => WF.toast(msg), () => WF.toast("The browser would not let me copy!"));
     } catch (__e10) {
       {
         const e = __e10;
@@ -1227,28 +1068,13 @@
   function commands() {
     let cur, c;
     cur = WF.cur();
-    function fn_12() {
-      return binderDialog();
-    }
-    function fn_13() {
-      return templatesDialog(false);
-    }
-    function fn_14() {
-      return tasksDialog();
-    }
-    function fn_15() {
-      return startTimer(25);
-    }
-    c = [["New binder", "", fn_12], ["Templates: start a note from one", "", fn_13], ["Tasks from every note", "", fn_14], ["Calendar", "", calDialog], ["Your writing stats", "", statsDialog], ["Quick capture to the Inbox", "Ctrl+Alt+Q", captureDialog], ["Daily word goal…", "", goalDialog], ["Focus timer: 25 minutes", "", fn_15], ["Typewriter mode", "", toggleType], ["Open a random note", "", randomNote], ["Open the note you have not touched longest", "", oldNote]];
+    c = [["New binder", "", () => binderDialog()], ["Templates: start a note from one", "", () => templatesDialog(false)], ["Tasks from every note", "", () => tasksDialog()], ["Calendar", "", calDialog], ["Your writing stats", "", statsDialog], ["Quick capture to the Inbox", "Ctrl+Alt+Q", captureDialog], ["Daily word goal…", "", goalDialog], ["Focus timer: 25 minutes", "", () => startTimer(25)], ["Typewriter mode", "", toggleType], ["Open a random note", "", randomNote], ["Open the note you have not touched longest", "", oldNote]];
     if (cur) {
-      function fn_16() {
-        return copyText((("[[" + WF.titleOf(cur)) + "]]"), "Copied! Paste it into any note to link here!");
-      }
-      function fn_17() {
+      function fn_3() {
         WF.readMode();
         copyText(WF.plain(cur.text), "Copied the words of this note!");
       }
-      c.push(["History of this note", "", historyDialog], ["Find and replace in this note", "", findDialog], ["Save this note as a template", "", saveAsTemplate], ["Insert a link to another note", "", linkPicker], ["Insert a badge", "", badgeDialog], ["Copy a [[link]] to this note", "", fn_16], ["Copy this note as plain text", "", fn_17]);
+      c.push(["History of this note", "", historyDialog], ["Find and replace in this note", "", findDialog], ["Save this note as a template", "", saveAsTemplate], ["Insert a link to another note", "", linkPicker], ["Insert a badge", "", badgeDialog], ["Copy a [[link]] to this note", "", () => copyText((("[[" + WF.titleOf(cur)) + "]]"), "Copied! Paste it into any note to link here!")], ["Copy this note as plain text", "", fn_3]);
     }
     return c;
   }
@@ -1290,10 +1116,7 @@
     row = document.createElement("div");
     row.className = "wf-railbtns wm-rail";
     row.id = "wm-rail";
-    function map_b_3(b) {
-      return (((((("<button type=\"button\" class=\"wf-ghost\" data-wm=\"" + b[0]) + "\" title=\"") + b[3]) + "\">") + vi(b[1])) + b[2]) + "</button>";
-    }
-    row.innerHTML = [["tasks", "list-checks", "Tasks", "Every checkbox from every note"], ["cal", "calendar-days", "Calendar", "Your journal by month"], ["tpl", "layout-template", "Templates", "Start a note from a template"], ["stats", "chart-column", "Writing", "Streaks and words per day"]].map(map_b_3).join("");
+    row.innerHTML = [["tasks", "list-checks", "Tasks", "Every checkbox from every note"], ["cal", "calendar-days", "Calendar", "Your journal by month"], ["tpl", "layout-template", "Templates", "Start a note from a template"], ["stats", "chart-column", "Writing", "Streaks and words per day"]].map((b) => ((((((("<button type=\"button\" class=\"wf-ghost\" data-wm=\"" + b[0]) + "\" title=\"") + b[3]) + "\">") + vi(b[1])) + b[2]) + "</button>")).join("");
     rb.parentNode.insertBefore(row, rb);
     function on_click_14(e) {
       let b;
@@ -1328,19 +1151,10 @@
     start.id = "wm-timerbtn";
     start.title = "Focus timer";
     start.innerHTML = vi("timer") + "<span>Focus</span>";
-    function each_x(x) {
-      return foot.insertBefore(x, when);
-    }
-    [start, tm, goal].forEach(each_x);
+    [start, tm, goal].forEach((x) => foot.insertBefore(x, when));
     goal.addEventListener("click", goalDialog);
-    function on_click_15() {
-      return timerMenu(tm);
-    }
-    tm.addEventListener("click", on_click_15);
-    function on_click_16() {
-      return timerMenu(start);
-    }
-    start.addEventListener("click", on_click_16);
+    tm.addEventListener("click", () => timerMenu(tm));
+    start.addEventListener("click", () => timerMenu(start));
     goalChip();
     timerChip();
   }
@@ -1359,17 +1173,11 @@
     if (!m) {
       return {ink: "#fff", edge: (hex || "#e5484d")};
     }
-    function map_i(i) {
-      return parseInt(m[1].substr(i, 2), 16);
-    }
-    v = [0, 2, 4].map(map_i);
+    v = [0, 2, 4].map((i) => parseInt(m[1].substr(i, 2), 16));
     lum = ((((0.299 * v[0]) + (0.587 * v[1])) + (0.114 * v[2]))) / 255;
     light = lum > 0.7;
     k = light ? 0.72 : 1;
-    function map_c(c) {
-      return Math.round((c * k)).toString(16).padStart(2, "0");
-    }
-    return {ink: (light ? "#16324a" : "#fff"), edge: ("#" + v.map(map_c).join("")), light: light};
+    return {ink: (light ? "#16324a" : "#fff"), edge: ("#" + v.map((c) => Math.round((c * k)).toString(16).padStart(2, "0")).join("")), light: light};
   }
   BINDER_STYLES = [["clear", "Clear plastic"], ["solid", "Solid"], ["frosted", "Frosted"], ["glossy", "Glossy"], ["manila", "Manila"], ["leather", "Leather"], ["ring", "Ring binder"], ["neon", "Neon"]];
   PAPER = "#9ad8ee";
@@ -1387,64 +1195,31 @@
     return LS("waterflow2_binders", JSON.stringify(a));
   }
   function binderById(id) {
-    function find_b_3(b) {
-      return b.id === id;
-    }
-    return binders().find(find_b_3) || null;
+    return binders().find((b) => (b.id === id)) || null;
   }
   function inBinder(n, id) {
     let nb;
-    function find_x_6(x) {
-      return x.id === n.nb;
-    }
-    nb = WF.nbs().find(find_x_6);
+    nb = WF.nbs().find((x) => (x.id === n.nb));
     return (!(!nb)) && (nb.binder === id);
   }
   function nbsOf(id) {
-    function keep_x(x) {
-      return x.binder === id;
-    }
-    return WF.nbs().filter(keep_x);
+    return WF.nbs().filter((x) => (x.binder === id));
   }
   function paperItems(nbList) {
     let sorted, items, ids;
     function stamp(nb) {
-      function keep_n_6(n) {
-        return n.nb === nb.id;
-      }
-      function reduce_a_2(a, n) {
-        return Math.max(a, (n.updated || 0));
-      }
-      return notes().filter(keep_n_6).reduce(reduce_a_2, 0);
+      return notes().filter((n) => (n.nb === nb.id)).reduce((a, n) => Math.max(a, (n.updated || 0)), 0);
     }
-    function compare_a_5(a, b) {
-      return stamp(b) - stamp(a);
-    }
-    sorted = nbList.slice().sort(compare_a_5);
-    function map_nb(nb) {
-      return {label: nb.name, color: (nb.color || PAPER)};
-    }
-    items = sorted.slice(0, 3).map(map_nb);
+    sorted = nbList.slice().sort((a, b) => (stamp(b) - stamp(a)));
+    items = sorted.slice(0, 3).map((nb) => ({label: nb.name, color: (nb.color || PAPER)}));
     if (items.length < 3) {
-      function map_x_3(x) {
-        return x.id;
-      }
-      ids = new Set(nbList.map(map_x_3));
-      function keep_n_7(n) {
-        return ids.has(n.nb);
-      }
-      function compare_a_6(a, b) {
-        return b.updated - a.updated;
-      }
+      ids = new Set(nbList.map((x) => x.id));
       function each_n_5(n) {
         let nb;
-        function find_x_7(x) {
-          return x.id === n.nb;
-        }
-        nb = nbList.find(find_x_7);
+        nb = nbList.find((x) => (x.id === n.nb));
         items.push({label: WF.titleOf(n), color: ((n.color || (nb && nb.color)) || PAPER), note: true});
       }
-      notes().filter(keep_n_7).sort(compare_a_6).slice(0, (3 - items.length)).forEach(each_n_5);
+      notes().filter((n) => ids.has(n.nb)).sort((a, b) => (b.updated - a.updated)).slice(0, (3 - items.length)).forEach(each_n_5);
     }
     return items;
   }
@@ -1460,22 +1235,13 @@
     }
     papers = items.slice(0, 3).reverse().map(map_it).join("");
     tone = binderTone(color);
-    function any_x(x) {
-      return x[0] === style;
-    }
-    return (((((((((((((((((("<span class=\"wm-bind wm-st-" + ((BINDER_STYLES.some(any_x) ? style : "clear"))) + " ") + ((cls || ""))) + ((tone.light ? " light" : ""))) + "\" style=\"--bc:") + color) + ";--bd:") + tone.edge) + ";--bi:") + tone.ink) + "\"><span class=\"wm-bk\"><em class=\"wm-tab\"><span>") + esc(name)) + "</span></em></span>") + "<span class=\"wm-papers\">") + papers) + "</span><span class=\"wm-fr\"></span><span class=\"wm-rings\"><i></i><i></i><i></i></span>") + "<span class=\"wm-foot\"><small>") + esc(sub)) + "</small></span></span>";
+    return (((((((((((((((((("<span class=\"wm-bind wm-st-" + ((BINDER_STYLES.some((x) => (x[0] === style)) ? style : "clear"))) + " ") + ((cls || ""))) + ((tone.light ? " light" : ""))) + "\" style=\"--bc:") + color) + ";--bd:") + tone.edge) + ";--bi:") + tone.ink) + "\"><span class=\"wm-bk\"><em class=\"wm-tab\"><span>") + esc(name)) + "</span></em></span>") + "<span class=\"wm-papers\">") + papers) + "</span><span class=\"wm-fr\"></span><span class=\"wm-rings\"><i></i><i></i><i></i></span>") + "<span class=\"wm-foot\"><small>") + esc(sub)) + "</small></span></span>";
   }
   function subOf(b) {
     let list, ids, count;
-    function map_x_4(x) {
-      return x.id;
-    }
-    function keep_n_8(n) {
-      return ids.has(n.nb);
-    }
     list = nbsOf(b.id);
-    ids = new Set(list.map(map_x_4));
-    count = notes().filter(keep_n_8).length;
+    ids = new Set(list.map((x) => x.id));
+    count = notes().filter((n) => ids.has(n.nb)).length;
     return list.length ? ((plural(list.length, "notebook") + ", ") + plural(count, "note")) : "Empty: add notebooks";
   }
   function railBinders() {
@@ -1486,10 +1252,7 @@
     }
     st = WF.stream();
     bs = binders();
-    function map_b_4(b) {
-      return ((((((("<button type=\"button\" class=\"wm-bbtn" + ((((st.kind === "binder") && (st.id === b.id)) ? " on" : ""))) + "\" data-id=\"") + esc(b.id)) + "\" title=\"Open ") + esc(b.name)) + " (right click to change it)\">") + folderHtml(b.name, b.color, paperItems(nbsOf(b.id)), subOf(b), "", b.style)) + "</button>";
-    }
-    box.innerHTML = bs.length ? bs.map(map_b_4).join("") : "<p class=\"wm-note wm-none\">Binders hold notebooks together. Press + to make one!</p>";
+    box.innerHTML = bs.length ? bs.map((b) => (((((((("<button type=\"button\" class=\"wm-bbtn" + ((((st.kind === "binder") && (st.id === b.id)) ? " on" : ""))) + "\" data-id=\"") + esc(b.id)) + "\" title=\"Open ") + esc(b.name)) + " (right click to change it)\">") + folderHtml(b.name, b.color, paperItems(nbsOf(b.id)), subOf(b), "", b.style)) + "</button>")).join("") : "<p class=\"wm-note wm-none\">Binders hold notebooks together. Press + to make one!</p>";
   }
   function mountBinders() {
     let nbsec;
@@ -1501,11 +1264,8 @@
       return;
     }
     nbsec.insertAdjacentHTML("beforebegin", (("<div class=\"wf-sect\"><span>Binders</span><button type=\"button\" class=\"wf-mini\" id=\"wm-addbinder\" title=\"New binder\">" + vi("plus")) + "</button></div><div class=\"wm-binders\" id=\"wm-binders\"></div>"));
-    function on_click_17() {
-      return binderDialog();
-    }
-    $("wm-addbinder").addEventListener("click", on_click_17);
-    function on_click_18(e) {
+    $("wm-addbinder").addEventListener("click", () => binderDialog());
+    function on_click_15(e) {
       let b;
       b = e.target.closest(".wm-bbtn");
       if (!b) {
@@ -1515,7 +1275,7 @@
       WF.setStream({kind: "binder", id: b.dataset.id});
       document.body.dataset.rail = "";
     }
-    $("wm-binders").addEventListener("click", on_click_18);
+    $("wm-binders").addEventListener("click", on_click_15);
     function on_contextmenu(e) {
       let b;
       b = e.target.closest(".wm-bbtn");
@@ -1528,32 +1288,14 @@
   }
   function binderDialog(id) {
     let all, old, draft, nbList, html;
-    function find_b_4(b) {
-      return b.id === id;
-    }
     all = binders();
-    old = id ? all.find(find_b_4) : null;
+    old = id ? all.find((b) => (b.id === id)) : null;
     if (id && (!old)) {
       return;
     }
-    function map_x_5(x) {
-      return x.id;
-    }
-    draft = {name: (old ? old.name : "New binder"), color: (old ? old.color : BINDER_COLORS[0][1]), style: ((old && old.style) ? old.style : "clear"), nbs: (old ? nbsOf(id).map(map_x_5) : [])};
+    draft = {name: (old ? old.name : "New binder"), color: (old ? old.color : BINDER_COLORS[0][1]), style: ((old && old.style) ? old.style : "clear"), nbs: (old ? nbsOf(id).map((x) => x.id) : [])};
     nbList = WF.nbs();
-    function map_x_6(x) {
-      return ((("<button type=\"button\" data-s=\"" + x[0]) + "\">") + x[1]) + "</button>";
-    }
-    function map_c_2(c) {
-      return ((((("<button type=\"button\" data-c=\"" + c[1]) + "\" title=\"") + c[0]) + "\" style=\"--bc:") + c[1]) + "\"></button>";
-    }
-    function map_c_3(c) {
-      return ((((("<button type=\"button\" data-c=\"" + c[1]) + "\" title=\"") + c[0]) + "\" style=\"--bc:") + c[1]) + "\"></button>";
-    }
-    function map_nb_2(nb) {
-      return ((((((("<label class=\"wm-check\"><input type=\"checkbox\" value=\"" + esc(nb.id)) + "\"><i style=\"background:") + ((nb.color || PAPER))) + "\"></i><span>") + esc(nb.name)) + "</span>") + ((((nb.binder && (nb.binder !== id)) && binderById(nb.binder)) ? (("<small>now in " + esc(binderById(nb.binder).name)) + "</small>") : ""))) + "</label>";
-    }
-    html = (((((((((((((((((("<div class=\"wm-bprev\" id=\"wm-bprev\"></div>" + "<label class=\"wm-field\"><span>Label (the name on the tab)</span><input type=\"text\" id=\"wm-bname\" maxlength=\"28\"></label>") + "<div class=\"wm-field\"><span>Style</span><div class=\"wm-bstyles\" id=\"wm-bstyles\">") + BINDER_STYLES.map(map_x_6).join("")) + "</div></div>") + "<div class=\"wm-field\"><span>Folder color</span><div class=\"wm-bcols\" id=\"wm-bcols\">") + BINDER_COLORS.map(map_c_2).join("")) + "</div></div>") + "<div class=\"wm-field\"><span>Pastel colors</span><div class=\"wm-bcols\" id=\"wm-bpastel\">") + PASTEL_COLORS.map(map_c_3).join("")) + "</div></div>") + "<div class=\"wm-field\"><span>Notebooks inside</span>") + ((nbList.length ? (("<div class=\"wm-bnbs\" id=\"wm-bnbs\">" + nbList.map(map_nb_2).join("")) + "</div>") : "<p class=\"wm-note\">You have no notebooks yet. Make one with the + next to Notebooks, then come back!</p>"))) + "</div>") + "<div class=\"wm-bbar\"><button type=\"button\" class=\"wf-gel\" id=\"wm-bsave\">") + vi("check")) + ((old ? "Save binder" : "Make binder"))) + "</button>") + ((old ? (("<button type=\"button\" class=\"wf-gel wf-red\" id=\"wm-bdel\">" + vi("trash")) + "Delete binder</button>") : ""))) + "</div>";
+    html = (((((((((((((((((("<div class=\"wm-bprev\" id=\"wm-bprev\"></div>" + "<label class=\"wm-field\"><span>Label (the name on the tab)</span><input type=\"text\" id=\"wm-bname\" maxlength=\"28\"></label>") + "<div class=\"wm-field\"><span>Style</span><div class=\"wm-bstyles\" id=\"wm-bstyles\">") + BINDER_STYLES.map((x) => (((("<button type=\"button\" data-s=\"" + x[0]) + "\">") + x[1]) + "</button>")).join("")) + "</div></div>") + "<div class=\"wm-field\"><span>Folder color</span><div class=\"wm-bcols\" id=\"wm-bcols\">") + BINDER_COLORS.map((c) => (((((("<button type=\"button\" data-c=\"" + c[1]) + "\" title=\"") + c[0]) + "\" style=\"--bc:") + c[1]) + "\"></button>")).join("")) + "</div></div>") + "<div class=\"wm-field\"><span>Pastel colors</span><div class=\"wm-bcols\" id=\"wm-bpastel\">") + PASTEL_COLORS.map((c) => (((((("<button type=\"button\" data-c=\"" + c[1]) + "\" title=\"") + c[0]) + "\" style=\"--bc:") + c[1]) + "\"></button>")).join("")) + "</div></div>") + "<div class=\"wm-field\"><span>Notebooks inside</span>") + ((nbList.length ? (("<div class=\"wm-bnbs\" id=\"wm-bnbs\">" + nbList.map((nb) => (((((((("<label class=\"wm-check\"><input type=\"checkbox\" value=\"" + esc(nb.id)) + "\"><i style=\"background:") + ((nb.color || PAPER))) + "\"></i><span>") + esc(nb.name)) + "</span>") + ((((nb.binder && (nb.binder !== id)) && binderById(nb.binder)) ? (("<small>now in " + esc(binderById(nb.binder).name)) + "</small>") : ""))) + "</label>")).join("")) + "</div>") : "<p class=\"wm-note\">You have no notebooks yet. Make one with the + next to Notebooks, then come back!</p>"))) + "</div>") + "<div class=\"wm-bbar\"><button type=\"button\" class=\"wf-gel\" id=\"wm-bsave\">") + vi("check")) + ((old ? "Save binder" : "Make binder"))) + "</button>") + ((old ? (("<button type=\"button\" class=\"wf-gel wf-red\" id=\"wm-bdel\">" + vi("trash")) + "Delete binder</button>") : ""))) + "</div>";
     function dialog_fn_body_7(body) {
       let nbs;
       $("wm-bname").value = draft.name;
@@ -1563,21 +1305,12 @@
       body.querySelectorAll("#wm-bnbs input").forEach(each_c);
       function draw() {
         let list;
-        function keep_nb(nb) {
-          return draft.nbs.includes(nb.id);
-        }
-        list = nbList.filter(keep_nb);
+        list = nbList.filter((nb) => draft.nbs.includes(nb.id));
         $("wm-bprev").innerHTML = folderHtml((draft.name || "Binder"), draft.color, paperItems(list), (list.length ? plural(list.length, "notebook") : "Empty"), "big", draft.style);
-        function each_b_2(b) {
-          return b.classList.toggle("on", (b.dataset.s === draft.style));
-        }
-        body.querySelectorAll("#wm-bstyles button").forEach(each_b_2);
-        function each_b_3(b) {
-          return b.classList.toggle("on", (b.dataset.c === draft.color));
-        }
-        body.querySelectorAll("#wm-bcols button, #wm-bpastel button").forEach(each_b_3);
+        body.querySelectorAll("#wm-bstyles button").forEach((b) => b.classList.toggle("on", (b.dataset.s === draft.style)));
+        body.querySelectorAll("#wm-bcols button, #wm-bpastel button").forEach((b) => b.classList.toggle("on", (b.dataset.c === draft.color)));
       }
-      function on_click_19(e) {
+      function on_click_16(e) {
         let b;
         b = e.target.closest("button");
         if (b) {
@@ -1585,14 +1318,14 @@
           draw();
         }
       }
-      $("wm-bstyles").addEventListener("click", on_click_19);
+      $("wm-bstyles").addEventListener("click", on_click_16);
       function on_input() {
         draft.name = $("wm-bname").value.trim();
         draw();
       }
       $("wm-bname").addEventListener("input", on_input);
-      function each_id_3(id) {
-        function on_click_20(e) {
+      function each_id_2(id) {
+        function on_click_18(e) {
           let b;
           b = e.target.closest("button");
           if (b) {
@@ -1600,28 +1333,22 @@
             draw();
           }
         }
-        return $(id).addEventListener("click", on_click_20);
+        return $(id).addEventListener("click", on_click_18);
       }
-      ["wm-bcols", "wm-bpastel"].forEach(each_id_3);
+      ["wm-bcols", "wm-bpastel"].forEach(each_id_2);
       nbs = $("wm-bnbs");
       if (nbs) {
         function on_change_2() {
-          function map_c_4(c) {
-            return c.value;
-          }
-          draft.nbs = Array.from(nbs.querySelectorAll("input:checked")).map(map_c_4);
+          draft.nbs = Array.from(nbs.querySelectorAll("input:checked")).map((c) => c.value);
           draw();
         }
         nbs.addEventListener("change", on_change_2);
       }
-      function on_click_21() {
+      function on_click_19() {
         let name, list, b;
         name = (($("wm-bname").value.trim() || "Binder")).slice(0, 28);
         list = binders();
-        function find_x_8(x) {
-          return x.id === id;
-        }
-        b = id ? list.find(find_x_8) : null;
+        b = id ? list.find((x) => (x.id === id)) : null;
         if (!b) {
           b = {id: WF.uid()};
           list.push(b);
@@ -1643,17 +1370,14 @@
         WF.renderAll();
         WF.toast((id ? "Binder saved!" : "Binder made! Click it to open everything inside!"));
       }
-      $("wm-bsave").addEventListener("click", on_click_21);
+      $("wm-bsave").addEventListener("click", on_click_19);
       if ($("wm-bdel")) {
-        function on_click_22() {
+        function on_click_20() {
           let st;
           if (!confirm((("Delete the binder \"" + old.name) + "\"? Its notebooks and notes stay, they just leave the binder."))) {
             return;
           }
-          function keep_x_2(x) {
-            return x.id !== id;
-          }
-          saveBinders(binders().filter(keep_x_2));
+          saveBinders(binders().filter((x) => (x.id !== id)));
           function each_nb_2(nb) {
             if (nb.binder === id) {
               delete nb.binder;
@@ -1670,13 +1394,10 @@
           }
           WF.toast("Binder deleted!");
         }
-        $("wm-bdel").addEventListener("click", on_click_22);
+        $("wm-bdel").addEventListener("click", on_click_20);
       }
       draw();
-      function later_6() {
-        return $("wm-bname").select();
-      }
-      setTimeout(later_6, 30);
+      setTimeout(() => $("wm-bname").select(), 30);
     }
     WF.dialog((old ? "Binder" : "New binder"), html, dialog_fn_body_7);
   }

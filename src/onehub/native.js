@@ -40,11 +40,8 @@
     search = h("input", {type: "search", placeholder: "Search every document", "aria-label": "Search documents", oninput: oninput_2});
     function draw() {
       let all, apps, docs, total;
-      function map_d(d) {
-        return d.app;
-      }
       all = OH.docs();
-      apps = [...new Set(all.map(map_d))];
+      apps = [...new Set(all.map((d) => d.app))];
       chips.textContent = "";
       function onclick_3() {
         only = "";
@@ -58,24 +55,15 @@
           only = a;
           draw();
         }
-        function keep_d(d) {
-          return d.app === a;
-        }
-        chips.appendChild(h("button", {class: ((only === a) ? "on" : ""), onclick: onclick_4}, (((((ap ? ap.name : a)) + " (") + all.filter(keep_d).length) + ")")));
+        chips.appendChild(h("button", {class: ((only === a) ? "on" : ""), onclick: onclick_4}, (((((ap ? ap.name : a)) + " (") + all.filter((d) => (d.app === a)).length) + ")")));
       }
       apps.forEach(each_a);
       list.textContent = "";
-      function keep_d_2(d) {
-        return (((!only) || (d.app === only))) && ((((!q) || d.name.toLowerCase().includes(q)) || d.app.includes(q)));
-      }
-      docs = all.filter(keep_d_2);
+      docs = all.filter((d) => ((((!only) || (d.app === only))) && ((((!q) || d.name.toLowerCase().includes(q)) || d.app.includes(q)))));
       function each_d(d) {
         let ap;
         ap = OH.findApp(d.app);
-        function onclick_5() {
-          return ap ? OH.open(d.app, {file: d.id}) : null;
-        }
-        async function onclick_6(e) {
+        async function onclick_5(e) {
           let nm, reg;
           e.stopPropagation();
           nm = prompt("New name for this document", d.name);
@@ -95,7 +83,7 @@
             }
           }
         }
-        list.appendChild(h("div", {class: "fcard", onclick: onclick_5}, (ap ? OH.iconEl(ap, "md") : h("span", {class: "sq md letter", text: d.app.slice(0, 1).toUpperCase()})), h("div", {class: "tx"}, h("b", {text: d.name}), h("small", {text: ((((ap ? ap.name : d.app)) + ((d.modified ? (" · " + OH.ago(d.modified)) : ""))) + ((d.size ? (" · " + OH.kb(d.size)) : "")))})), h("button", {class: "ghost", title: "Rename", onclick: onclick_6}, "Rename")));
+        list.appendChild(h("div", {class: "fcard", onclick: () => (ap ? OH.open(d.app, {file: d.id}) : null)}, (ap ? OH.iconEl(ap, "md") : h("span", {class: "sq md letter", text: d.app.slice(0, 1).toUpperCase()})), h("div", {class: "tx"}, h("b", {text: d.name}), h("small", {text: ((((ap ? ap.name : d.app)) + ((d.modified ? (" · " + OH.ago(d.modified)) : ""))) + ((d.size ? (" · " + OH.kb(d.size)) : "")))})), h("button", {class: "ghost", title: "Rename", onclick: onclick_5}, "Rename")));
       }
       docs.forEach(each_d);
       if (!docs.length) {
@@ -136,19 +124,16 @@
       let on, core;
       on = OH.isInstalled(a.id);
       core = a.core;
-      function onclick_7() {
-        return OH.open(a.id);
-      }
-      function onclick_8() {
+      function onclick_6() {
         OH.uninstall(a.id);
         draw();
       }
-      function onclick_9() {
+      function onclick_7() {
         OH.install(a.id);
         draw();
         OH.notify({app: "system", title: (a.name + " installed"), body: "Find it on your home screen", key: ((("inst:" + a.id) + ":") + Date.now())});
       }
-      return h("div", {class: "acard"}, OH.iconEl(a, "md"), h("div", {class: "tx"}, h("b", {text: a.name}), h("small", {text: (a.desc || "")})), (core ? h("span", {class: "mut sm", text: "Built in"}) : ((on ? h("div", {class: "ab"}, h("button", {class: "pill", onclick: onclick_7}, "Open"), h("button", {class: "ghost", onclick: onclick_8}, "Remove")) : h("button", {class: "pill pri", onclick: onclick_9}, "Get")))));
+      return h("div", {class: "acard"}, OH.iconEl(a, "md"), h("div", {class: "tx"}, h("b", {text: a.name}), h("small", {text: (a.desc || "")})), (core ? h("span", {class: "mut sm", text: "Built in"}) : ((on ? h("div", {class: "ab"}, h("button", {class: "pill", onclick: () => OH.open(a.id)}, "Open"), h("button", {class: "ghost", onclick: onclick_6}, "Remove")) : h("button", {class: "pill pri", onclick: onclick_7}, "Get")))));
     }
     function group(title, apps) {
       return apps.length ? h("section", {}, h("h3", {text: title}), h("div", {class: "agrid"}, apps.map(card))) : null;
@@ -157,11 +142,11 @@
       let radii, mini, feat, nm, url;
       bar.textContent = "";
       function each_2([k, l]) {
-        function onclick_10() {
+        function onclick_9() {
           tab = k;
           draw();
         }
-        return bar.appendChild(h("button", {class: ((tab === k) ? "on" : ""), onclick: onclick_10}, l));
+        return bar.appendChild(h("button", {class: ((tab === k) ? "on" : ""), onclick: onclick_9}, l));
       }
       tabs.forEach(each_2);
       content.textContent = "";
@@ -176,36 +161,21 @@
       }
       if (tab === "discover") {
         feat = OH.findApp("phosphor");
-        function onclick_11() {
+        function onclick_10() {
           OH.install("phosphor");
           OH.open("phosphor");
         }
-        content.append(h("div", {class: "feature"}, OH.iconEl(feat, "lg"), h("div", {}, h("small", {text: "FEATURED"}), h("h3", {text: "Phosphor"}), h("p", {text: "Chat with your teams. Onehub brings in your account, your themes and your unread messages."})), h("button", {class: "pill pri", onclick: onclick_11}, (OH.isInstalled("phosphor") ? "Open" : "Get"))));
-        function map_a(a) {
-          return a.group;
-        }
-        function each_g(g) {
-          function keep_a(a) {
-            return a.group === g;
-          }
-          return content.appendChild(group(g, window.OH_CATALOG.filter(keep_a)));
-        }
-        [...new Set(window.OH_CATALOG.map(map_a))].forEach(each_g);
-        function keep_a_2(a) {
-          return a.group === "Mini apps";
-        }
-        content.appendChild(group("Mini apps", window.OH_NATIVE.filter(keep_a_2)));
+        content.append(h("div", {class: "feature"}, OH.iconEl(feat, "lg"), h("div", {}, h("small", {text: "FEATURED"}), h("h3", {text: "Phosphor"}), h("p", {text: "Chat with your teams. Onehub brings in your account, your themes and your unread messages."})), h("button", {class: "pill pri", onclick: onclick_10}, (OH.isInstalled("phosphor") ? "Open" : "Get"))));
+        Array.from(new Set(window.OH_CATALOG.map((a) => a.group))).forEach((g) => content.appendChild(group(g, window.OH_CATALOG.filter((a) => (a.group === g)))));
+        content.appendChild(group("Mini apps", window.OH_NATIVE.filter((a) => (a.group === "Mini apps"))));
       } else if (tab === "radii") {
         content.appendChild(group("Radii Office", window.OH_CATALOG));
       } else if (tab === "mini") {
-        function keep_a_3(a) {
-          return a.group === "Mini apps";
-        }
-        content.appendChild(group("Mini apps made for Onehub", window.OH_NATIVE.filter(keep_a_3)));
+        content.appendChild(group("Mini apps made for Onehub", window.OH_NATIVE.filter((a) => (a.group === "Mini apps"))));
       } else {
         nm = h("input", {type: "text", placeholder: "Name, like Calendar"});
         url = h("input", {type: "url", placeholder: "https://example.com"});
-        function onclick_12() {
+        function onclick_11() {
           let u, a;
           u = url.value.trim();
           if (!/^https:\/\//i.test(u)) {
@@ -221,7 +191,7 @@
           OH.emit("state");
           draw();
         }
-        content.append(h("div", {class: "addweb"}, h("h3", {text: "Add a web app"}), mut("Any website can sit on your home screen. Some sites do not allow being shown inside Onehub: those open in a new tab."), h("div", {class: "frow"}, nm, url, h("button", {class: "pill pri", onclick: onclick_12}, "Add"))), group("Your web apps", (st.web || [])));
+        content.append(h("div", {class: "addweb"}, h("h3", {text: "Add a web app"}), mut("Any website can sit on your home screen. Some sites do not allow being shown inside Onehub: those open in a new tab."), h("div", {class: "frow"}, nm, url, h("button", {class: "pill pri", onclick: onclick_11}, "Add"))), group("Your web apps", (st.web || [])));
       }
     }
     wrap.append(head("App Store", search), bar, content);
@@ -243,38 +213,29 @@
     wrap = h("div", {class: "settings"}, nav, pane);
     {
       oa = pane.append.bind(pane);
-      function append_2(...a) {
-        function keep_e(e) {
-          return (e != null) && (e !== false);
-        }
-        return oa(...a.filter(keep_e));
-      }
-      pane.append = append_2;
+      pane.append = (...a) => oa(...a.filter((e) => ((e != null) && (e !== false))));
     }
     tabs = [["sync", "Sync and saves"], ["phosphor", "Phosphor"], ["look", "Appearance"], ["notify", "Notifications"], ["about", "About Onehub"]];
     function sync_2() {
       let S, docs, keys, size, msg;
-      function reduce_a(a, k) {
-        return a + ((OH.mirror[k] || "")).length;
-      }
       S = OH.sync;
       docs = OH.docs();
       keys = Object.keys(OH.mirror);
-      size = keys.reduce(reduce_a, 0);
+      size = keys.reduce((a, k) => (a + ((OH.mirror[k] || "")).length), 0);
       msg = (S.status === "ok") ? "Connected to your Radii apps. Every save is imported by itself, and changes go both ways." : (((S.status === "error") ? ("Not connected: " + S.error) : "Connecting..."));
-      async function onclick_13(e) {
+      async function onclick_12(e) {
         e.currentTarget.disabled = true;
         await S.importAll();
         show();
       }
-      async function onclick_14(e) {
+      async function onclick_13(e) {
         let n;
         e.currentTarget.disabled = true;
         n = await S.restore();
         alert((n + " saves are back in your Radii apps."));
         show();
       }
-      function onclick_15() {
+      function onclick_14() {
         let blob, a;
         blob = new Blob([JSON.stringify(S.backupData())], {type: "application/json"});
         a = h("a", {href: URL.createObjectURL(blob), download: (("onehub-" + new Date().toISOString().slice(0, 10)) + ".onehub")});
@@ -303,7 +264,7 @@
           }
         }
       }
-      pane.append(h("h2", {text: "Sync and saves"}), h("div", {class: ("status-card " + S.status)}, h("i"), h("div", {}, h("b", {text: ((S.status === "ok") ? "In sync" : (((S.status === "error") ? "Problem" : "Connecting")))}), h("small", {text: msg}))), h("div", {class: "stats"}, h("div", {}, h("b", {text: keys.length}), h("small", {text: "saves kept"})), h("div", {}, h("b", {text: docs.length}), h("small", {text: "documents"})), h("div", {}, h("b", {text: OH.kb(size)}), h("small", {text: "in Onehub"})), h("div", {}, h("b", {text: (st.lastSync ? OH.ago(st.lastSync) : "never")}), h("small", {text: "last update"}))), row("Import now", "Look at every Radii app again (it also happens every 30 seconds and the moment an app saves).", h("button", {class: "pill pri", onclick: onclick_13}, "Import now")), (S.missing.length ? row((((("Bring " + S.missing.length) + " save") + (((S.missing.length === 1) ? "" : "s"))) + " back"), "Onehub has saves that your Radii apps in this browser do not. Put them back (for example in a new browser).", h("button", {class: "pill", onclick: onclick_14}, "Bring back")) : null), row("Download a backup", "One file with every save and your Onehub notes and apps.", h("button", {class: "pill", onclick: onclick_15}, "Download")), row("Restore from a backup", "Pick a .onehub file. Its saves go into Onehub and back into your Radii apps.", h("label", {class: "pill"}, "Choose file", h("input", {type: "file", accept: ".onehub,application/json", hidden: true, onchange: onchange_2}))));
+      pane.append(h("h2", {text: "Sync and saves"}), h("div", {class: ("status-card " + S.status)}, h("i"), h("div", {}, h("b", {text: ((S.status === "ok") ? "In sync" : (((S.status === "error") ? "Problem" : "Connecting")))}), h("small", {text: msg}))), h("div", {class: "stats"}, h("div", {}, h("b", {text: keys.length}), h("small", {text: "saves kept"})), h("div", {}, h("b", {text: docs.length}), h("small", {text: "documents"})), h("div", {}, h("b", {text: OH.kb(size)}), h("small", {text: "in Onehub"})), h("div", {}, h("b", {text: (st.lastSync ? OH.ago(st.lastSync) : "never")}), h("small", {text: "last update"}))), row("Import now", "Look at every Radii app again (it also happens every 30 seconds and the moment an app saves).", h("button", {class: "pill pri", onclick: onclick_12}, "Import now")), (S.missing.length ? row((((("Bring " + S.missing.length) + " save") + (((S.missing.length === 1) ? "" : "s"))) + " back"), "Onehub has saves that your Radii apps in this browser do not. Put them back (for example in a new browser).", h("button", {class: "pill", onclick: onclick_13}, "Bring back")) : null), row("Download a backup", "One file with every save and your Onehub notes and apps.", h("button", {class: "pill", onclick: onclick_14}, "Download")), row("Restore from a backup", "Pick a .onehub file. Its saves go into Onehub and back into your Radii apps.", h("label", {class: "pill"}, "Choose file", h("input", {type: "file", accept: ".onehub,application/json", hidden: true, onchange: onchange_2}))));
     }
     function phosphor_2() {
       let P, acc, th;
@@ -337,10 +298,7 @@
         pane.append(h("h3", {text: "Accounts"}), acc, h("h3", {text: "Your Phosphor themes"}));
         th = h("div", {class: "agrid"});
         function each_t(t) {
-          function map_c(c) {
-            return h("i", {style: {background: c}});
-          }
-          function onclick_17() {
+          function onclick_18() {
             st.theme.custom = {"--wall1": t.c[0], "--wall2": t.c[1], "--wall3": t.c[3]};
             st.theme.accent = t.c[3];
             st.theme.dark = true;
@@ -350,26 +308,17 @@
             OH.applyLook();
             OH.renderHome();
           }
-          return th.appendChild(h("div", {class: "acard"}, h("span", {class: "swatch"}, t.c.slice(0, 5).map(map_c)), h("div", {class: "tx"}, h("b", {text: (t.n || "Theme")}), h("small", {text: "CC0 theme"})), h("button", {class: "pill", onclick: onclick_17}, "Use in Onehub")));
+          return th.appendChild(h("div", {class: "acard"}, h("span", {class: "swatch"}, t.c.slice(0, 5).map((c) => h("i", {style: {background: c}}))), h("div", {class: "tx"}, h("b", {text: (t.n || "Theme")}), h("small", {text: "CC0 theme"})), h("button", {class: "pill", onclick: onclick_18}, "Use in Onehub")));
         }
         ((P.themes || [])).forEach(each_t);
         if (!((P.themes || [])).length) {
           th.appendChild(mut("No custom themes yet. Make one in Phosphor > Settings > Appearance."));
         }
-        function onclick_18() {
-          return OH.open("phosphor");
-        }
-        pane.append(th, row("Open Phosphor", "Chat in a Onehub window", h("button", {class: "pill pri", onclick: onclick_18}, "Open")));
+        pane.append(th, row("Open Phosphor", "Chat in a Onehub window", h("button", {class: "pill pri", onclick: () => OH.open("phosphor")}, "Open")));
       } else if (P.status === "out") {
-        function onclick_19() {
-          return OH.open("phosphor");
-        }
-        pane.append(h("div", {class: "status-card"}, h("i"), h("div", {}, h("b", {text: "Not signed in"}), h("small", {text: "Sign in to Phosphor and Onehub imports your account, themes and unread messages."}))), h("button", {class: "pill pri", onclick: onclick_19}, "Sign in to Phosphor"));
+        pane.append(h("div", {class: "status-card"}, h("i"), h("div", {}, h("b", {text: "Not signed in"}), h("small", {text: "Sign in to Phosphor and Onehub imports your account, themes and unread messages."}))), h("button", {class: "pill pri", onclick: () => OH.open("phosphor")}, "Sign in to Phosphor"));
       } else {
-        function onclick_20() {
-          return P.poll().then(show);
-        }
-        pane.append(h("div", {class: "status-card error"}, h("i"), h("div", {}, h("b", {text: "Phosphor is not connected yet"}), h("small", {text: (((OH.isHub ? "Phosphor needs its Onehub update (a one-time deploy) before Onehub can read your account. " : "Phosphor can only be read from onehub.radii-office.com. ")) + ((P.error ? (("(" + P.error) + ")") : "")))}))), h("button", {class: "pill", onclick: onclick_20}, "Try again"));
+        pane.append(h("div", {class: "status-card error"}, h("i"), h("div", {}, h("b", {text: "Phosphor is not connected yet"}), h("small", {text: (((OH.isHub ? "Phosphor needs its Onehub update (a one-time deploy) before Onehub can read your account. " : "Phosphor can only be read from onehub.radii-office.com. ")) + ((P.error ? (("(" + P.error) + ")") : "")))}))), h("button", {class: "pill", onclick: () => P.poll().then(show)}, "Try again"));
       }
     }
     function look_2() {
@@ -377,14 +326,14 @@
       pane.append(h("h2", {text: "Appearance"}), h("h3", {text: "Wallpaper"}));
       g = h("div", {class: "walls"});
       function each_k(k) {
-        function onclick_21() {
+        function onclick_20() {
           st.theme.wall = k;
           st.theme.custom = null;
           OH.saveNow();
           OH.applyLook();
           show();
         }
-        return g.appendChild(h("button", {class: (("wp w-" + k) + ((((st.theme.wall === k) && (!st.theme.custom)) ? " on" : ""))), onclick: onclick_21}, h("span", {text: OH.WALLS[k]})));
+        return g.appendChild(h("button", {class: (("wp w-" + k) + ((((st.theme.wall === k) && (!st.theme.custom)) ? " on" : ""))), onclick: onclick_20}, h("span", {text: OH.WALLS[k]})));
       }
       Object.keys(OH.WALLS).forEach(each_k);
       pane.append(g);
@@ -430,18 +379,15 @@
       }
       pane.append(h("h2", {text: "Notifications"}), row("Do not disturb", "Collect notifications without banners", sw(st.dnd, sw_fn_v_3)));
       function each_3([k, t, d]) {
-        function sw_fn_v_4(v) {
+        function sw_fn_v_5(v) {
           st.notify[k] = v;
           OH.save();
         }
-        return pane.append(row(t, d, sw((st.notify[k] !== false), sw_fn_v_4)));
+        return pane.append(row(t, d, sw((st.notify[k] !== false), sw_fn_v_5)));
       }
       [["phosphor", "Phosphor", "Unread messages and mentions"], ["calendar", "Hexa", "Events today and starting soon"], ["tasks", "Taskra", "Tasks due and overdue"], ["clock", "Clock", "Timers and alarms"], ["sync", "Sync", "When saves are imported"], ["system", "Onehub", "App installs and news"]].forEach(each_3);
       if ("Notification" in window) {
-        function onclick_24() {
-          return Notification.requestPermission().then(show);
-        }
-        pane.append(row("Alerts outside Onehub", ((Notification.permission === "granted") ? "On: you get a system alert when Onehub is in the background" : "Let your browser show system alerts"), ((Notification.permission === "granted") ? h("span", {class: "mut sm", text: "On"}) : h("button", {class: "pill", onclick: onclick_24}, "Turn on"))));
+        pane.append(row("Alerts outside Onehub", ((Notification.permission === "granted") ? "On: you get a system alert when Onehub is in the background" : "Let your browser show system alerts"), ((Notification.permission === "granted") ? h("span", {class: "mut sm", text: "On"}) : h("button", {class: "pill", onclick: () => Notification.requestPermission().then(show)}, "Turn on"))));
       }
     }
     function about_2() {
@@ -496,18 +442,15 @@
       }
       list.appendChild(h("button", {class: "pill pri new", onclick: onclick_26}, "+ New note"));
       function each_n(n) {
-        function onclick_27() {
+        function onclick_28() {
           cur = n.id;
           draw();
         }
-        return list.appendChild(h("button", {class: ("nitem2" + (((n.id === cur) ? " on" : ""))), onclick: onclick_27}, h("b", {text: (n.title || ((n.body.split("\n")[0] || "New note")).slice(0, 40))}), h("small", {text: OH.ago(n.t)})));
+        return list.appendChild(h("button", {class: ("nitem2" + (((n.id === cur) ? " on" : ""))), onclick: onclick_28}, h("b", {text: (n.title || ((n.body.split("\n")[0] || "New note")).slice(0, 40))}), h("small", {text: OH.ago(n.t)})));
       }
       st.notes.forEach(each_n);
       ed.textContent = "";
-      function find_x(x) {
-        return x.id === cur;
-      }
-      n = st.notes.find(find_x);
+      n = st.notes.find((x) => (x.id === cur));
       if (!n) {
         ed.appendChild(mut("Make your first note."));
         return;
@@ -525,18 +468,15 @@
       t = h("input", {class: "ntitle", value: n.title, placeholder: "Title", oninput: oninput_5});
       b = h("textarea", {class: "nbody", placeholder: "Write something...", oninput: oninput_6});
       b.value = n.body;
-      function onclick_28() {
+      function onclick_29() {
         if (confirm("Delete this note?")) {
-          function keep_x(x) {
-            return x !== n;
-          }
-          st.notes = st.notes.filter(keep_x);
+          st.notes = st.notes.filter((x) => (x !== n));
           cur = st.notes[0] ? st.notes[0].id : null;
           OH.save();
           draw();
         }
       }
-      ed.append(t, b, h("button", {class: "ghost", onclick: onclick_28}, "Delete note"));
+      ed.append(t, b, h("button", {class: "ghost", onclick: onclick_29}, "Delete note"));
     }
     body.appendChild(wrap);
     draw();
@@ -584,13 +524,7 @@
       }
       upd();
     }
-    function each_5([k, c, l]) {
-      function onclick_29() {
-        return press(k);
-      }
-      return pad.appendChild(h("button", {class: ("ck " + ((c || ""))), onclick: onclick_29}, (l || k)));
-    }
-    [["C", "fn"], ["(", "fn"], [")", "fn"], ["/", "op", "÷"], ["7"], ["8"], ["9"], ["*", "op", "×"], ["4"], ["5"], ["6"], ["-", "op", "−"], ["1"], ["2"], ["3"], ["+", "op"], ["0"], ["."], ["⌫", "fn"], ["=", "eq"]].forEach(each_5);
+    [["C", "fn"], ["(", "fn"], [")", "fn"], ["/", "op", "÷"], ["7"], ["8"], ["9"], ["*", "op", "×"], ["4"], ["5"], ["6"], ["-", "op", "−"], ["1"], ["2"], ["3"], ["+", "op"], ["0"], ["."], ["⌫", "fn"], ["=", "eq"]].forEach(([k, c, l]) => pad.appendChild(h("button", {class: ("ck " + ((c || ""))), onclick: () => press(k)}, (l || k))));
     function onkeydown_2(e) {
       let k;
       k = e.key;
@@ -608,10 +542,7 @@
     wrap = h("div", {class: "calc", tabindex: "0", onkeydown: onkeydown_2}, out, pad);
     body.appendChild(wrap);
     upd();
-    function later_2() {
-      return wrap.focus();
-    }
-    setTimeout(later_2, 50);
+    setTimeout(() => wrap.focus(), 50);
   }
   N.calc = calc_2;
   function clock_2(body) {
@@ -654,13 +585,7 @@
       }
       zones.forEach(each_z);
       pane.appendChild(g);
-      function every_2() {
-        function each_t_2(t) {
-          return t.update();
-        }
-        return pane.querySelectorAll("b[data-u]").forEach(each_t_2);
-      }
-      iv = setInterval(every_2, 1000);
+      iv = setInterval(() => pane.querySelectorAll("b[data-u]").forEach((t) => t.update()), 1000);
     }
     function stopwatch_2() {
       let big, b, r;
@@ -683,13 +608,13 @@
       }
       b.onclick = onclick_31;
       pane.append(big, h("div", {class: "cbtn"}, b, r));
-      function every_3() {
+      function every_2() {
         if (swRun) {
           sw0 = Date.now() - swAt;
           big.textContent = hms(sw0);
         }
       }
-      iv = setInterval(every_3, 100);
+      iv = setInterval(every_2, 100);
     }
     function timer_2() {
       let mins, big, b;
@@ -709,7 +634,7 @@
       }
       b.onclick = onclick_32;
       pane.append(h("label", {class: "frow"}, "Minutes", mins), big, h("div", {class: "cbtn"}, b));
-      function every_4() {
+      function every_3() {
         let l;
         if (tm.run) {
           l = tm.end - Date.now();
@@ -723,7 +648,7 @@
           }
         }
       }
-      iv = setInterval(every_4, 250);
+      iv = setInterval(every_3, 250);
     }
     function alarms_2() {
       let time, lab;
@@ -736,19 +661,16 @@
       }
       pane.append(h("div", {class: "frow"}, time, lab, h("button", {class: "pill pri", onclick: onclick_33}, "Add alarm")));
       function each_a_3(a) {
-        function sw_fn_v_5(v) {
+        function sw_fn_v_7(v) {
           a.on = v;
           OH.save();
         }
-        function onclick_34() {
-          function keep_x_2(x) {
-            return x !== a;
-          }
-          st.alarms = st.alarms.filter(keep_x_2);
+        function onclick_35() {
+          st.alarms = st.alarms.filter((x) => (x !== a));
           OH.save();
           show();
         }
-        return pane.appendChild(h("div", {class: "srow"}, h("div", {}, h("b", {text: a.time}), h("small", {text: (a.label || "Alarm")})), h("div", {class: "ab"}, sw(a.on, sw_fn_v_5), h("button", {class: "ghost", onclick: onclick_34}, "Delete"))));
+        return pane.appendChild(h("div", {class: "srow"}, h("div", {}, h("b", {text: a.time}), h("small", {text: (a.label || "Alarm")})), h("div", {class: "ab"}, sw(a.on, sw_fn_v_7), h("button", {class: "ghost", onclick: onclick_35}, "Delete"))));
       }
       st.alarms.forEach(each_a_3);
       if (!st.alarms.length) {
@@ -759,14 +681,14 @@
     function show() {
       clearInterval(iv);
       nav.textContent = "";
-      function each_6([k, l]) {
-        function onclick_35() {
+      function each_5([k, l]) {
+        function onclick_37() {
           tab = k;
           show();
         }
-        return nav.appendChild(h("button", {class: ((tab === k) ? "on" : ""), onclick: onclick_35}, l));
+        return nav.appendChild(h("button", {class: ((tab === k) ? "on" : ""), onclick: onclick_37}, l));
       }
-      [["world", "World"], ["stopwatch", "Stopwatch"], ["timer", "Timer"], ["alarms", "Alarms"]].forEach(each_6);
+      [["world", "World"], ["stopwatch", "Stopwatch"], ["timer", "Timer"], ["alarms", "Alarms"]].forEach(each_5);
       pane.textContent = "";
       views[tab]();
     }
@@ -798,44 +720,41 @@
       x.fillRect(0, 0, cv.width, cv.height);
       if (keep) {
         im = new Image();
-        function onload_2() {
-          return x.drawImage(im, 0, 0);
-        }
-        im.onload = onload_2;
+        im.onload = () => x.drawImage(im, 0, 0);
         im.src = keep;
       }
     }
     function each_c_2(c) {
-      function onclick_36() {
+      function onclick_39() {
         color = c;
       }
-      return tools.appendChild(h("button", {class: "dotc", style: {background: c}, "aria-label": c, onclick: onclick_36}));
+      return tools.appendChild(h("button", {class: "dotc", style: {background: c}, "aria-label": c, onclick: onclick_39}));
     }
     ["#0f172a", "#0891b2", "#f97316", "#e11d48", "#16a34a", "#7c3aed", "#ffffff"].forEach(each_c_2);
     function oninput_7(e) {
       size = +e.target.value;
     }
-    function onclick_37() {
+    function onclick_40() {
       let x;
       x = cv.getContext("2d");
       x.fillStyle = "#fff";
       x.fillRect(0, 0, cv.width, cv.height);
     }
-    function onclick_38() {
+    function onclick_41() {
       function to_blob_fn_b(b) {
         let a;
         a = h("a", {href: URL.createObjectURL(b), download: "sketch.png"});
         document.body.appendChild(a);
         a.click();
-        function later_3() {
+        function later_2() {
           URL.revokeObjectURL(a.href);
           a.remove();
         }
-        setTimeout(later_3, 800);
+        setTimeout(later_2, 800);
       }
       cv.toBlob(to_blob_fn_b);
     }
-    tools.append(h("input", {type: "range", min: 2, max: 40, value: size, "aria-label": "Brush size", oninput: oninput_7}), h("button", {class: "pill", onclick: onclick_37}, "Clear"), h("button", {class: "pill", onclick: onclick_38}, "Save PNG"));
+    tools.append(h("input", {type: "range", min: 2, max: 40, value: size, "aria-label": "Brush size", oninput: oninput_7}), h("button", {class: "pill", onclick: onclick_40}, "Clear"), h("button", {class: "pill", onclick: onclick_41}, "Save PNG"));
     function pt(e) {
       let r;
       r = cv.getBoundingClientRect();
@@ -864,13 +783,13 @@
       last = p;
     }
     cv.addEventListener("pointermove", on_pointermove);
-    function each_t_3(t) {
-      function on_2() {
+    function each_t_2(t) {
+      function on_3() {
         drawing = false;
       }
-      return cv.addEventListener(t, on_2);
+      return cv.addEventListener(t, on_3);
     }
-    ["pointerup", "pointercancel"].forEach(each_t_3);
+    ["pointerup", "pointercancel"].forEach(each_t_2);
     wrap.append(tools, cv);
     body.appendChild(wrap);
     setTimeout(fit, 60);

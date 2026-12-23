@@ -1,9 +1,8 @@
-# radix: js
 # CodaLM: runs a small byte-level language model (a Llama-style transformer) right in the browser. Unlicense / CC0.
 # The weights are trained on Google Colab with coda_lm_colab.ipynb and exported as coda-lm.json + coda-lm.bin (int8 per row).
 # Architecture: byte embedding (tied with the output), N x [RMSNorm, attention with RoPE, RMSNorm, SwiGLU], final RMSNorm.
 # Everything is plain Float32Array math with a key/value cache, so each new byte costs one pass, not a whole re-read.
-def fn_root_ms1v(root):
+def fn_root_j1lr(root):
     use strict
     class Model:
         def constructor(cfg, T):
@@ -142,7 +141,7 @@ def fn_root_ms1v(root):
             return this.logits
         def feed(bytes):
             lg = None
-            cfor let i = 0; i < bytes.length; i += 1:
+            for i in range(bytes.length):
                 lg = this.step(bytes[i])
             return lg
     # full-sequence forward without any cache: slow, used only to check that the cached path gives the same answers
@@ -159,11 +158,7 @@ def fn_root_ms1v(root):
                 if logits[i] > logits[b]:
                     b = i
             return b
-        def from_fn(_, i):
-            return i
-        def compare_a(a, b):
-            return logits[b] - logits[a]
-        idx = Array.from({"length": V}, from_fn).sort(compare_a)
+        idx = Array.from({"length": V}, lambda _, i: i).sort(lambda a, b: logits[b] - logits[a])
         kk = Math.min(o.topK or 40, V)
         mx = logits[idx[0]]
         ps = []
@@ -207,16 +202,12 @@ def fn_root_ms1v(root):
             const text = dec.decode(Uint8Array(out))
             if opts.onText:
                 opts.onText(text)
-            def any_s(s):
-                return text.indexOf(s) >= 0
-            if opts.stop and opts.stop.some(any_s):
+            if opts.stop and opts.stop.some(lambda s: text.indexOf(s) >= 0):
                 break
             if opts.shouldStop and opts.shouldStop():
                 break
             if i % 8 == 7:
-                def fn_r(r):
-                    return setTimeout(r, 0)
-                await Promise(fn_r)
+                await Promise(lambda r: setTimeout(r, 0))
             # let the page breathe
             lg = model.step(t)
         let text = dec.decode(Uint8Array(out))
@@ -237,9 +228,7 @@ def fn_root_ms1v(root):
             t = cfg.tensors[name]
             if not t:
                 raise Error("missing tensor " + name)
-            def reduce_a(a, b):
-                return a * b
-            n = t.shape.reduce(reduce_a, 1)
+            n = t.shape.reduce(lambda a, b: a * b, 1)
             if t.type == "f32":
                 const a = Float32Array(n)
                 for i in range(n):
@@ -262,18 +251,10 @@ def fn_root_ms1v(root):
         # the notebook stores what PyTorch said for one input: the browser must agree, or something is wrong with the export
         if cfg.selfcheck:
             lg = model.feed(cfg.selfcheck.bytes)
-            def map_v(v, i):
-                return [v, i]
-            def compare_a_2(a, b):
-                return b[0] - a[0]
-            top = Array.from(lg).map(map_v).sort(compare_a_2).slice(0, 5)
-            def all_t(t, i):
-                return top[i][1] == t[0] and Math.abs(top[i][0] - t[1]) < 0.05
-            ok = cfg.selfcheck.top.every(all_t)
-            def map_x(x):
-                return [x[1], +x[0].toFixed(3)]
-            model.selfcheck = {"ok": ok, "got": top.map(map_x), "want": cfg.selfcheck.top}
+            top = Array.from(lg).map(lambda v, i: [v, i]).sort(lambda a, b: b[0] - a[0]).slice(0, 5)
+            ok = cfg.selfcheck.top.every(lambda t, i: top[i][1] == t[0] and Math.abs(top[i][0] - t[1]) < 0.05)
+            model.selfcheck = {"ok": ok, "got": top.map(lambda x: [x[1], +x[0].toFixed(3)]), "want": cfg.selfcheck.top}
             model.reset()
         return model
     root.CodaLM = {"Model": Model, "load": load, "generate": generate, "sample": sample, "slowLogits": slowLogits}
-fn_root_ms1v(window if typeof(window) != "undefined" else globalThis)
+fn_root_j1lr(window if typeof(window) != "undefined" else globalThis)

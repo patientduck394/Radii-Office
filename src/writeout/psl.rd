@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # POOLSIDE STYLE LOOKUP (PSL)! Search every Poolside style (1,710 designs x 5 colorways = 8,550 styles) that used to live in the
 # Style Gallery. Pick one to insert it; star the ones you love. Favorites are kept in ONE place for every Radii Office app on
@@ -8,7 +7,7 @@
 # PSL.onChange(fn)              runs when favorites change here or in another app or tab
 # Needs psl-data.js first. Written <id-N words> in Poolside Keydown, @id-N@words@ in Keydown.
 # =====================================================================
-def fn_root_k0pv(root):
+def fn_root_bytb(root):
     use strict
     DATA = root.PSL_DATA
     if not DATA:
@@ -17,10 +16,10 @@ def fn_root_k0pv(root):
     SCRIPT = document.currentScript and document.currentScript.src or ""
     STYLES = []
     def each_f(f):
-        def each_pal(pal, i):
+        def each_pal_2(pal, i):
             id = f[0] + "-" + (i + 1)
             STYLES.push({"id": id, "fam": f[0], "famName": f[1], "name": pal, "col": f[3], "colName": DATA.cols[f[3]] or f[3], "n": i + 1, "cls": "us-chip us-" + f[0] + " us-" + id, "kd": "@" + id + "@Text@", "hay": (f[1] + " " + pal + " " + id + " " + (DATA.cols[f[3]] or "")).toLowerCase()})
-        return f[2].forEach(each_pal)
+        return f[2].forEach(each_pal_2)
     DATA.fams.forEach(each_f)
     BY_ID = {}
     def each_s(s):
@@ -32,9 +31,7 @@ def fn_root_k0pv(root):
     def read():
         try:
             a = JSON.parse(localStorage.getItem(KEY) or "[]")
-            def keep_id(id):
-                return typeof(id) == "string" and BY_ID[id]
-            return a.filter(keep_id) if Array.isArray(a) else []
+            return a.filter(lambda id: typeof(id) == "string" and BY_ID[id]) if Array.isArray(a) else []
         except Exception as e:
             return []
     def write():
@@ -56,12 +53,6 @@ def fn_root_k0pv(root):
             fire()
             refresh()
     window.addEventListener("storage", on_storage)
-    def find_2(id):
-        return BY_ID[id] or None
-    def favs_2():
-        return favs.slice()
-    def is_fav(id):
-        return favs.indexOf(id) != -1
     def toggle_2(id):
         if not BY_ID[id]:
             return False
@@ -91,7 +82,7 @@ def fn_root_k0pv(root):
         return changed
     def on_change(fn):
         listeners.push(fn)
-    api = {"styles": STYLES, "find": find_2, "favs": favs_2, "isFav": is_fav, "toggle": toggle_2, "add": add_2, "onChange": on_change, "open": open, "close": close}
+    api = {"styles": STYLES, "find": lambda id: BY_ID[id] or None, "favs": lambda: favs.slice(), "isFav": lambda id: favs.indexOf(id) != -1, "toggle": toggle_2, "add": add_2, "onChange": on_change, "open": open, "close": close}
     root.PSL = api
     # ---------- the lookup window ----------
     box = None
@@ -120,22 +111,16 @@ def fn_root_k0pv(root):
                     return False
             elif state.col != "all" and s.col != state.col:
                 return False
-            def all_w(w):
-                return s.hay.indexOf(w) != -1
-            return words.every(all_w)
+            return words.every(lambda w: s.hay.indexOf(w) != -1)
         return STYLES.filter(keep_s)
     def esc(t):
-        def replace_c(c):
-            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-        return String(t).replace(regex(r'[&<>"]', "g"), replace_c)
+        return String(t).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
     def refresh():
         if not box:
             return
         list = matches()
         cols = box.querySelector(".psl-cols")
         cols.innerHTML = ""
-        def map_k(k):
-            return [k, DATA.cols[k]]
         def each_c(c):
             b = document.createElement("button")
             b.type = "button"
@@ -147,7 +132,7 @@ def fn_root_k0pv(root):
                 refresh()
             b.addEventListener("click", on_click)
             cols.appendChild(b)
-        [["all", "All"], ["fav", "Favorites (" + favs.length + ")"]].concat(Object.keys(DATA.cols).map(map_k)).forEach(each_c)
+        [["all", "All"], ["fav", "Favorites (" + favs.length + ")"]].concat(Object.keys(DATA.cols).map(lambda k: [k, DATA.cols[k]])).forEach(each_c)
         count = document.createElement("span")
         count.className = "psl-count"
         count.textContent = list.length + " style" + ("" if list.length == 1 else "s")
@@ -222,11 +207,9 @@ def fn_root_k0pv(root):
                 close()
         box.addEventListener("keydown", on_keydown_2)
         refresh()
-        def later():
-            return q.focus()
-        setTimeout(later, 30)
+        setTimeout(lambda: q.focus(), 30)
     def close():
         if box:
             box.remove()
             box = None
-fn_root_k0pv(window)
+fn_root_bytb(window)

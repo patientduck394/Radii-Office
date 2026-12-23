@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Yuzu Mail! Real email through Google (Gmail) or Microsoft (Outlook.com, Hotmail, Microsoft 365).
 # You sign in with your own account in a pop-up window from Google or Microsoft: Yuzu never sees your password.
 # Mail is fetched and sent straight from your browser to Gmail's or Microsoft Graph's own servers (nothing goes through Radii Office),
@@ -56,9 +56,7 @@ def expired():
     return Expired("Your sign-in ran out, so please sign in again!")
 # ---------- little helpers ----------
 def esc(s):
-    def replace_c(c):
-        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]
-    return String("" if s == None else s).replace(regex("[&<>\"']", "g"), replace_c)
+    return String("" if s == None else s).replace(regex("[&<>\"']", "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c])
 def utf8b64(s):
     return btoa(unescape(encodeURIComponent(s)))
 def b64url(s):
@@ -94,9 +92,7 @@ def inlineHtml(t):
     h = h.replace(regex(r"\*\*([^*\n]+)\*\*", "g"), "<strong>$1</strong>")
     h = h.replace(regex(r"(^|[^*])\*([^*\n]+)\*(?!\*)", "g"), "$1<em>$2</em>")
     h = h.replace(regex(r"(https?:\/\/[^\s<]+[^\s<.,;:!?)])", "g"), "<a href=\"$1\">$1</a>")
-    def replace_m_2(m, n):
-        return keep[+n]
-    return h.replace(regex(r"\u0001(\d+)\u0001", "g"), replace_m_2)
+    return h.replace(regex(r"\u0001(\d+)\u0001", "g"), lambda m, n: keep[+n])
 def fromKeydown(kd):
     lines = stripKeydown(String(kd or "").replace(regex(r"\r", "g"), "")).split("\n")
     text = []
@@ -156,9 +152,7 @@ def parseAddr(s):
     m = regex(r"^(.*?)\s*<([^>]+)>$", "").exec(s)
     return {"name": m[1].replace(regex(r'^"|"$', "g"), "").trim(), "email": m[2].trim()} if m else {"name": "", "email": s}
 def addrList(s):
-    def keep_a(a):
-        return a.email
-    return String(s or "").split(regex(r"[,;]", "")).map(parseAddr).filter(keep_a)
+    return String(s or "").split(regex(r"[,;]", "")).map(parseAddr).filter(lambda a: a.email)
 def hdrAddr(a):
     return "\"" + a.name.replace(regex(r'"', "g"), "") + "\" <" + a.email + ">" if a.name else a.email
 def hdrText(s):
@@ -184,12 +178,8 @@ def loadGsi():
         s = document.createElement("script")
         s.src = "https://accounts.google.com/gsi/client"
         s.async = True
-        def onload_2():
-            return ok()
-        s.onload = onload_2
-        def onerror_2():
-            return bad(Error("Google sign-in could not load! Check your internet connection!"))
-        s.onerror = onerror_2
+        s.onload = lambda: ok()
+        s.onerror = lambda: bad(Error("Google sign-in could not load! Check your internet connection!"))
         document.head.appendChild(s)
     return Promise(fn_ok)
 async def googleConnect():
@@ -204,9 +194,7 @@ async def googleConnect():
                 return
             setSession({"provider": "google", "token": r.access_token, "expires": Date.now() + (+r.expires_in or 3600) * 1000})
             ok()
-        def error_callback_2(e):
-            return bad(Error("The sign-in window was closed!" if e and e.type == "popup_closed" else e and (e.message or e.type) or "Google sign-in failed!"))
-        tc = google.accounts.oauth2.initTokenClient({"client_id": clientId("google"), "scope": GSCOPE, "callback": callback_2, "error_callback": error_callback_2})
+        tc = google.accounts.oauth2.initTokenClient({"client_id": clientId("google"), "scope": GSCOPE, "callback": callback_2, "error_callback": lambda e: bad(Error("The sign-in window was closed!" if e and e.type == "popup_closed" else e and (e.message or e.type) or "Google sign-in failed!"))})
         tc.requestAccessToken({"prompt": "select_account"})
     await Promise(fn_ok_2)
     r = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {"headers": {"Authorization": "Bearer " + await token()}})
@@ -260,14 +248,8 @@ GLABEL = {"inbox": "INBOX", "starred": "STARRED", "sent": "SENT", "trash": "TRAS
 async def googleList(folder):
     q = "?maxResults=30&labelIds=" + GLABEL[folder] + ("&includeSpamTrash=true" if folder == "trash" else "")
     res = await gfetch("/messages" + q)
-    def map_x(x):
-        def on_error():
-            return None
-        return gfetch("/messages/" + x.id + "?format=full").catch(on_error)
-    full = await Promise.all((res.messages or []).map(map_x))
-    def map_m(m):
-        return gMessage(m, folder)
-    return full.filter(Boolean).map(map_m)
+    full = await Promise.all((res.messages or []).map(lambda x: gfetch("/messages/" + x.id + "?format=full").catch(lambda: None)))
+    return full.filter(Boolean).map(lambda m: gMessage(m, folder))
 def gModify(m, add, remove):
     return gfetch("/messages/" + m.id + "/modify", {"method": "POST", "body": JSON.stringify({"addLabelIds": add, "removeLabelIds": remove})})
 # ==================================================================
@@ -280,17 +262,13 @@ def redirectUri():
 def rnd(n):
     a = Uint8Array(n)
     crypto.getRandomValues(a)
-    def from_fn_x(x):
-        return ("0" + x.toString(16)).slice(-2)
-    return Array.from(a, from_fn_x).join("")
+    return Array.from(a, lambda x: ("0" + x.toString(16)).slice(-2)).join("")
 async def challenge(v):
     d = await crypto.subtle.digest("SHA-256", TextEncoder().encode(v))
     return btoa(String.fromCharCode.apply(None, Uint8Array(d))).replace(regex(r"\+", "g"), "-").replace(regex(r"\/", "g"), "_").replace(regex(r"=+$", ""), "")
 async def msToken(params):
     r = await fetch(MAUTH + "/token", {"method": "POST", "headers": {"Content-Type": "application/x-www-form-urlencoded"}, "body": URLSearchParams(Object.assign({"client_id": clientId("microsoft"), "scope": MSCOPE}, params)).toString()})
-    def on_error_2():
-        return {}
-    j = await r.json().catch(on_error_2)
+    j = await r.json().catch(lambda: {})
     if not r.ok or not j.access_token:
         raise Error(j.error_description.split("\r")[0] if j.error_description else "Microsoft sign-in failed (" + r.status + ")!")
     setSession({"provider": "microsoft", "token": j.access_token, "expires": Date.now() + (+j.expires_in or 3600) * 1000, "refresh": j.refresh_token or session and session.refresh or ""})
@@ -355,9 +333,7 @@ MSELECT = "$select=id,subject,from,toRecipients,receivedDateTime,sentDateTime,is
 async def microsoftList(folder):
     url = "/me/messages?$filter=flag/flagStatus eq 'flagged'&$top=30&" + MSELECT if folder == "starred" else "/me/mailFolders/" + MFOLDER[folder] + "/messages?$top=30&$orderby=" + ("sentDateTime" if folder == "sent" else "receivedDateTime") + " desc&" + MSELECT
     res = await mfetch(url.replace(regex(r" ", "g"), "%20"))
-    def map_m_2(m):
-        return mMessage(m, folder)
-    return (res.value or []).map(map_m_2)
+    return (res.value or []).map(lambda m: mMessage(m, folder))
 # ==================================================================
 # the one set of calls Yuzu uses, for either provider
 # ==================================================================
@@ -389,60 +365,16 @@ async def yuzuConnect(c):
     return {"provider": "yuzu", "email": j.email, "name": j.name or j.email}
 async def yuzuList(folder):
     j = await yfetch("/api/messages?folder=" + encodeURIComponent(folder))
-    def map_m_3(m):
-        return Object.assign({}, m, {"remote": True, "provider": "yuzu", "threadId": ""})
-    return (j.messages or []).map(map_m_3)
+    return (j.messages or []).map(lambda m: Object.assign({}, m, {"remote": True, "provider": "yuzu", "threadId": ""}))
 def yPatch(m, body):
     return yfetch("/api/messages/" + m.id, {"method": "PATCH", "body": JSON.stringify(body)})
 def yuzuAvailable(u):
     return yfetch("/api/available?u=" + encodeURIComponent(u), None, True)
-def set_read(m, v):
-    return yPatch(m, {"read": not not v})
-def set_star(m, v):
-    return yPatch(m, {"starred": not not v})
-def trash_2(m):
-    return yPatch(m, {"folder": "trash"})
-def untrash_2(m):
-    return yPatch(m, {"folder": "restore"})
-def remove_2(m):
-    return yfetch("/api/messages/" + m.id, {"method": "DELETE"})
-def send_2(o):
-    return yfetch("/api/send", {"method": "POST", "body": JSON.stringify({"to": o.to, "subject": o.subject, "text": o.text, "html": o.html})})
-def set_read_2(m, v):
-    return gModify(m, [], ["UNREAD"]) if v else gModify(m, ["UNREAD"], [])
-def set_star_2(m, v):
-    return gModify(m, ["STARRED"], []) if v else gModify(m, [], ["STARRED"])
-def trash_3(m):
-    return gfetch("/messages/" + m.id + "/trash", {"method": "POST"})
-def untrash_3(m):
-    return gfetch("/messages/" + m.id + "/untrash", {"method": "POST"})
-def remove_3(m):
-    return gfetch("/messages/" + m.id, {"method": "DELETE"})
-def send_3(o):
-    return gfetch("/messages/send", {"method": "POST", "body": JSON.stringify(Object.assign({"raw": b64url(buildMime(o))}, {"threadId": o.threadId} if o.threadId else {}))})
-def set_read_3(m, v):
-    return mfetch("/me/messages/" + m.id, {"method": "PATCH", "body": JSON.stringify({"isRead": not not v})})
-def set_star_3(m, v):
-    return mfetch("/me/messages/" + m.id, {"method": "PATCH", "body": JSON.stringify({"flag": {"flagStatus": "flagged" if v else "notFlagged"}})})
-def trash_4(m):
-    return mfetch("/me/messages/" + m.id + "/move", {"method": "POST", "body": JSON.stringify({"destinationId": "deleteditems"})})
-def untrash_4(m):
-    return mfetch("/me/messages/" + m.id + "/move", {"method": "POST", "body": JSON.stringify({"destinationId": "inbox"})})
-def remove_4(m):
-    return mfetch("/me/messages/" + m.id, {"method": "DELETE"})
-def send_4(o):
-    def map_a(a):
-        return {"emailAddress": {"address": a.email, "name": a.name or undefined}}
-    return mfetch("/me/sendMail", {"method": "POST", "body": JSON.stringify({"message": {"subject": o.subject, "body": {"contentType": "HTML", "content": o.html}, "toRecipients": o.to.map(map_a)}, "saveToSentItems": True})})
-P = {"yuzu": {"connect": yuzuConnect, "list": yuzuList, "setRead": set_read, "setStar": set_star, "trash": trash_2, "untrash": untrash_2, "remove": remove_2, "send": send_2}, "google": {"connect": googleConnect, "list": googleList, "setRead": set_read_2, "setStar": set_star_2, "trash": trash_3, "untrash": untrash_3, "remove": remove_3, "send": send_3}, "microsoft": {"connect": microsoftConnect, "list": microsoftList, "setRead": set_read_3, "setStar": set_star_3, "trash": trash_4, "untrash": untrash_4, "remove": remove_4, "send": send_4}}
+P = {"yuzu": {"connect": yuzuConnect, "list": yuzuList, "setRead": lambda m, v: yPatch(m, {"read": not not v}), "setStar": lambda m, v: yPatch(m, {"starred": not not v}), "trash": lambda m: yPatch(m, {"folder": "trash"}), "untrash": lambda m: yPatch(m, {"folder": "restore"}), "remove": lambda m: yfetch("/api/messages/" + m.id, {"method": "DELETE"}), "send": lambda o: yfetch("/api/send", {"method": "POST", "body": JSON.stringify({"to": o.to, "subject": o.subject, "text": o.text, "html": o.html})})}, "google": {"connect": googleConnect, "list": googleList, "setRead": lambda m, v: gModify(m, [], ["UNREAD"]) if v else gModify(m, ["UNREAD"], []), "setStar": lambda m, v: gModify(m, ["STARRED"], []) if v else gModify(m, [], ["STARRED"]), "trash": lambda m: gfetch("/messages/" + m.id + "/trash", {"method": "POST"}), "untrash": lambda m: gfetch("/messages/" + m.id + "/untrash", {"method": "POST"}), "remove": lambda m: gfetch("/messages/" + m.id, {"method": "DELETE"}), "send": lambda o: gfetch("/messages/send", {"method": "POST", "body": JSON.stringify(Object.assign({"raw": b64url(buildMime(o))}, {"threadId": o.threadId} if o.threadId else {}))})}, "microsoft": {"connect": microsoftConnect, "list": microsoftList, "setRead": lambda m, v: mfetch("/me/messages/" + m.id, {"method": "PATCH", "body": JSON.stringify({"isRead": not not v})}), "setStar": lambda m, v: mfetch("/me/messages/" + m.id, {"method": "PATCH", "body": JSON.stringify({"flag": {"flagStatus": "flagged" if v else "notFlagged"}})}), "trash": lambda m: mfetch("/me/messages/" + m.id + "/move", {"method": "POST", "body": JSON.stringify({"destinationId": "deleteditems"})}), "untrash": lambda m: mfetch("/me/messages/" + m.id + "/move", {"method": "POST", "body": JSON.stringify({"destinationId": "inbox"})}), "remove": lambda m: mfetch("/me/messages/" + m.id, {"method": "DELETE"}), "send": lambda o: mfetch("/me/sendMail", {"method": "POST", "body": JSON.stringify({"message": {"subject": o.subject, "body": {"contentType": "HTML", "content": o.html}, "toRecipients": o.to.map(lambda a: {"emailAddress": {"address": a.email, "name": a.name or undefined}})}, "saveToSentItems": True})})}}
 def need(p):
     if not P[p]:
         raise Error("Unknown mail account type!")
     return P[p]
-def configured_2(p):
-    return not not clientId(p)
-def origin_2():
-    return location.origin
 async def connect_2(p, creds):
     a = await need(p).connect(creds)
     return a
@@ -456,20 +388,6 @@ def disconnect_2():
             google.accounts.oauth2.revoke(s.token, revoke_fn)
     except Exception as e:
         pass
-def list_2(p, f):
-    return need(p).list(f)
-def set_read_4(p, m, v):
-    return need(p).setRead(m, v)
-def set_star_4(p, m, v):
-    return need(p).setStar(m, v)
-def trash_5(p, m):
-    return need(p).trash(m)
-def untrash_5(p, m):
-    return need(p).untrash(m)
-def remove_5(p, m):
-    return need(p).remove(m)
-def send_5(p, o):
-    return need(p).send(o)
 async def load_html(p, m):
     # the formatted version of a Yuzu-server message is fetched only when it is opened (lists stay small); Gmail and Microsoft bring it with the message
     if m.html or not m.hasHtml or p != "yuzu":
@@ -477,4 +395,4 @@ async def load_html(p, m):
     j = await yfetch("/api/messages/" + m.id + "/html")
     m.html = j and j.html or ""
     return m.html
-window.YuzuMail = {"clientId": clientId, "setClientIds": setClientIds, "configured": configured_2, "hasSession": hasSession, "ids": ids, "redirectUri": redirectUri, "origin": origin_2, "connect": connect_2, "yuzuAvailable": yuzuAvailable, "disconnect": disconnect_2, "list": list_2, "setRead": set_read_4, "setStar": set_star_4, "trash": trash_5, "untrash": untrash_5, "remove": remove_5, "send": send_5, "loadHtml": load_html, "fromKeydown": fromKeydown, "parseAddr": parseAddr, "addrList": addrList, "Expired": Expired, "htmlToText": htmlToText}
+window.YuzuMail = {"clientId": clientId, "setClientIds": setClientIds, "configured": lambda p: not not clientId(p), "hasSession": hasSession, "ids": ids, "redirectUri": redirectUri, "origin": lambda: location.origin, "connect": connect_2, "yuzuAvailable": yuzuAvailable, "disconnect": disconnect_2, "list": lambda p, f: need(p).list(f), "setRead": lambda p, m, v: need(p).setRead(m, v), "setStar": lambda p, m, v: need(p).setStar(m, v), "trash": lambda p, m: need(p).trash(m), "untrash": lambda p, m: need(p).untrash(m), "remove": lambda p, m: need(p).remove(m), "send": lambda p, o: need(p).send(o), "loadHtml": load_html, "fromKeydown": fromKeydown, "parseAddr": parseAddr, "addrList": addrList, "Expired": Expired, "htmlToText": htmlToText}

@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Three ways to work on a page, in Writeout and Bitbook (like a wiki's Read / Edit / Edit source):
 # View    no editing: the whole page is read from its Keydown text again, so everything is formatted
@@ -7,7 +6,7 @@
 # Source mode is the sure way to fix anything that did not format (a $$ equation over several lines,
 # tags cut apart by colors...): the page is built again from its text, as a whole.
 # =====================================================================
-def fn_hj2e():
+def fn_rppm():
     use strict
     ed = document.getElementById("wysiwyg-canvas")
     if not ed or not window.kdDoc or typeof(kdDoc.sourceOf) != "function" or typeof(kdDoc.toEditorHtml) != "function":
@@ -360,7 +359,7 @@ def fn_hj2e():
     FOLD_KEY = "writeout_source_folds_v1"
     def foldHash(t):
         h = 5381
-        cfor let i = 0; i < t.length; i += 1:
+        for i in range(t.length):
             h = (h << 5) + h + t.charCodeAt(i) >>> 0
         return h.toString(36) + ":" + t.length
     def foldMem():
@@ -1022,4 +1021,4 @@ def fn_hj2e():
         if m != "visual":
             set(m)
     setTimeout(later_6, 900)
-fn_hj2e()
+fn_rppm()

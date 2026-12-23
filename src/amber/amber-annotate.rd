@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Annotate in Amber! Draw right on a slide with Bitbook's Annotate inks
 # (Gel Ink, Felt Pen, Highlighter, Neon, Crayon and the Theme Packs, in
@@ -7,7 +6,7 @@
 # shows in the thumbnails and plays in the slide show.
 # Uses bitbook/annotate-ink.js (window.AnnotateInk). window.AmberAnnotate
 # =====================================================================
-def fn_bga2():
+def fn_k3nq():
     use strict
     if typeof(slides) == "undefined":
         return
@@ -206,4 +205,4 @@ def fn_bga2():
         # the slide show adds each slide's drawing on top of it
         return inkSvg(inkOf(slide), "am-show-ink")
     window.AmberAnnotate = {"start": start, "isOn": is_on, "clearSlide": clearSlide, "clearAll": clearAll, "showLayer": show_layer}
-fn_bga2()
+fn_k3nq()

@@ -1,4 +1,3 @@
-# radix: js
 # iKD: the interactive Keydown notebook format (Unlicense / CC0).
 # An .ikd file is plain Keydown text, so it reads well in any editor and diffs well. Two kinds of cell:
 #
@@ -19,7 +18,7 @@
 # the first heading is the title.
 #
 # This file: parse, serialize, and a Session that runs JavaScript cells one after another in a Web Worker, sharing variables.
-def fn_root_oyel(root):
+def fn_root_9gsx(root):
     use strict
     FENCE = regex(r"^```\s*([\w+-]*)\s*(\{[^}]*\})?\s*$", "")
     def flagsOf(s):
@@ -77,14 +76,10 @@ def fn_root_oyel(root):
             if c.type == "text":
                 parts.push(c.src.replace(regex(r"\s+$", ""), ""))
                 return
-            def keep_k(k):
-                return c.flags[k]
-            fl = Object.keys(c.flags or {}).filter(keep_k)
+            fl = Object.keys(c.flags or {}).filter(lambda k: c.flags[k])
             s = "```" + (c.lang or "js") + (" {" + fl.join(" ") + "}" if fl.length else "") + "\n" + c.src.replace(regex(r"\n$", ""), "") + "\n```"
             if c.out and c.out.length:
-                def map_o(o):
-                    return o.k + "| " + String(o.t).replace(regex(r"\n", "g"), " ")
-                s += "\n::result\n" + c.out.map(map_o).join("\n") + "\n::end"
+                s += "\n::result\n" + c.out.map(lambda o: o.k + "| " + String(o.t).replace(regex(r"\n", "g"), " ")).join("\n") + "\n::end"
             parts.push(s)
         nb.cells.forEach(each_c)
         return parts.join("\n\n") + "\n"
@@ -99,11 +94,7 @@ def fn_root_oyel(root):
     # at the start of a line turn into plain assignments to the worker's global scope; the last line, when it is an expression, is returned as the cell's value.
     def rewrite(code):
         src = code.replace(regex(r"\r", "g"), "")
-        def replace_m(m, a, s, n):
-            return n + " = " + (a or "") + "function" + s + " " + n + "("
-        def replace_m_2(m, n):
-            return n + " = class " + n
-        src = src.replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+(\{[^}\n]*\})\s*=\s*(.*?);?\s*$", "gm"), ";($1 = $2)").replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+(\[[^\]\n]*\])\s*=", "gm"), ";$1 =").replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+", "gm"), "").replace(regex(r"^(?:export\s+)?(async\s+)?function(\s*\*?)\s+([A-Za-z_$][\w$]*)\s*\(", "gm"), replace_m).replace(regex(r"^(?:export\s+)?class\s+([A-Za-z_$][\w$]*)", "gm"), replace_m_2)
+        src = src.replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+(\{[^}\n]*\})\s*=\s*(.*?);?\s*$", "gm"), ";($1 = $2)").replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+(\[[^\]\n]*\])\s*=", "gm"), ";$1 =").replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+", "gm"), "").replace(regex(r"^(?:export\s+)?(async\s+)?function(\s*\*?)\s+([A-Za-z_$][\w$]*)\s*\(", "gm"), lambda m, a, s, n: n + " = " + (a or "") + "function" + s + " " + n + "(").replace(regex(r"^(?:export\s+)?class\s+([A-Za-z_$][\w$]*)", "gm"), lambda m, n: n + " = class " + n)
         lines = src.split("\n")
         li = lines.length - 1
         while li >= 0 and not lines[li].trim():
@@ -167,4 +158,4 @@ def fn_root_oyel(root):
                 # gone
                 pass
     root.iKD = {"parse": parse, "serialize": serialize, "title": title, "rewrite": rewrite, "Session": Session, "flagsOf": flagsOf}
-fn_root_oyel(window if typeof(window) != "undefined" else globalThis)
+fn_root_9gsx(window if typeof(window) != "undefined" else globalThis)

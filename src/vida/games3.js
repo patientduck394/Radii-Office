@@ -67,25 +67,22 @@
     }
   }
   function duck_2(onClose) {
-    function start_2(g) {
-      function map_h(h) {
-        return Object.assign({}, h, {up: 0, kind: "", life: 0, wait: rnd(0.2, 1.5), hit: 0});
-      }
-      g.S = {time: 45, combo: 0, el: 0, holes: HOLES.map(map_h)};
+    function start_3(g) {
+      g.S = {time: 45, combo: 0, el: 0, holes: HOLES.map((h) => Object.assign({}, h, {up: 0, kind: "", life: 0, wait: rnd(0.2, 1.5), hit: 0}))};
     }
-    function key_2(g, k, down) {
+    function key_3(g, k, down) {
       let i;
       i = KEYS9.indexOf(k);
       if (down && (i >= 0)) {
         whack(g, i);
       }
     }
-    function down_2(g, p) {
+    function down_3(g, p) {
       let S, best, bd;
       S = g.S;
       best = -1;
       bd = 70;
-      function each_h(h, i) {
+      function each_h_4(h, i) {
         let d;
         d = Math.hypot((p.x - h.x), (p.y - ((h.y - (26 * h.up)))));
         if (d < bd) {
@@ -93,12 +90,12 @@
           best = i;
         }
       }
-      S.holes.forEach(each_h);
+      S.holes.forEach(each_h_4);
       if (best >= 0) {
         whack(g, best);
       }
     }
-    function update_2(g, dt) {
+    function update_3(g, dt) {
       let S, speed;
       S = g.S;
       S.time -= dt;
@@ -108,15 +105,12 @@
         return;
       }
       speed = 1 + (S.el / 40);
-      function each_h_2(h) {
+      function each_h_5(h) {
         h.hit = Math.max(0, (h.hit - dt));
         if (!h.kind) {
           h.wait -= dt;
           h.up = Math.max(0, (h.up - (dt * 6)));
-          function keep_q(q) {
-            return q.kind;
-          }
-          if ((h.wait <= 0) && (S.holes.filter(keep_q).length < (2 + Math.floor((S.el / 15))))) {
+          if ((h.wait <= 0) && (S.holes.filter((q) => q.kind).length < (2 + Math.floor((S.el / 15))))) {
             const r = Math.random();
             h.kind = (r < 0.14) ? "urchin" : (((r < 0.28) ? "gold" : "duck"));
             h.life = Math.max(0.6, (rnd(1.1, 1.8) / speed));
@@ -144,18 +138,15 @@
           h.wait = rnd(0.25, 1.1) / speed;
         }
       }
-      S.holes.forEach(each_h_2);
+      S.holes.forEach(each_h_5);
     }
-    function draw_2(g) {
+    function draw_3(g) {
       let c, S, t, sky, wg;
       c = g.c;
       S = g.S;
       t = g.t;
       if (!S.holes) {
-        function map_h_2(h) {
-          return Object.assign({}, h, {up: 0, kind: "", life: 0, hit: 0});
-        }
-        S.holes = HOLES.map(map_h_2);
+        S.holes = HOLES.map((h) => Object.assign({}, h, {up: 0, kind: "", life: 0, hit: 0}));
         S.time = 45;
         S.combo = 0;
       }
@@ -181,7 +172,7 @@
         }
         c.stroke();
       }
-      function each_h_3(h, i) {
+      function each_h_6(h, i) {
         let a, col;
         c.fillStyle = "rgba(8,80,110,.28)";
         c.beginPath();
@@ -257,7 +248,7 @@
         c.textAlign = "center";
         c.fillText(KEYS9[i].toUpperCase(), h.x, (h.y + 56));
       }
-      S.holes.forEach(each_h_3);
+      S.holes.forEach(each_h_6);
       clock(g, (S.time || 0), 110, 36);
       c.textAlign = "right";
       c.fillStyle = "#0891b2";
@@ -272,7 +263,7 @@
         c.fillText(("Combo x" + S.combo), (W - 28), 94);
       }
     }
-    return window.GameKit.run({title: ["Duck", "Pop"], sub: "Pop the ducks as they bob up, and leave the urchins alone!", bestKey: "vida_duck_best", unit: " points", onClose: onClose, help: ["Click a duck (or press Q W E / A S D / Z X C, like the keys on the keyboard)", "Yellow duck +1  ·  golden duck +5  ·  spiky urchin takes away 4 seconds"], start: start_2, key: key_2, down: down_2, update: update_2, draw: draw_2});
+    return window.GameKit.run({title: ["Duck", "Pop"], sub: "Pop the ducks as they bob up, and leave the urchins alone!", bestKey: "vida_duck_best", unit: " points", onClose: onClose, help: ["Click a duck (or press Q W E / A S D / Z X C, like the keys on the keyboard)", "Yellow duck +1  ·  golden duck +5  ·  spiky urchin takes away 4 seconds"], start: start_3, key: key_3, down: down_3, update: update_3, draw: draw_3});
   }
   window.GameKit.duck = duck_2;
   SY = 430;
@@ -284,10 +275,10 @@
     return ((W / 2) + (((i - 1)) * LANE)) + sway(y, d);
   }
   function slide_2(onClose) {
-    function start_3(g) {
+    function start_5(g) {
       g.S = {lane: 1, tx: 1, x: 1, d: 0, v: 330, items: [], nextY: (-60), lives: 3, inv: 0, rings: 0};
     }
-    function key_3(g, k, down) {
+    function key_5(g, k, down) {
       let S;
       S = g.S;
       if (!down) {
@@ -299,12 +290,12 @@
         S.lane = Math.min(2, (S.lane + 1));
       }
     }
-    function down_3(g, p) {
+    function down_5(g, p) {
       let S;
       S = g.S;
       S.lane = clamp((S.lane + (((p.x < (W / 2)) ? (-1) : 1))), 0, 2);
     }
-    function update_3(g, dt) {
+    function update_5(g, dt) {
       let S, free, n, used;
       S = g.S;
       S.v = Math.min(760, (330 + (S.d * 0.016)));
@@ -312,10 +303,10 @@
       S.inv = Math.max(0, (S.inv - dt));
       g.score = Math.floor((S.d / 20)) + (S.rings * 25);
       S.x += ((S.lane - S.x)) * Math.min(1, (dt * 14));
-      function each_o(o) {
+      function each_o_3(o) {
         o.y += S.v * dt;
       }
-      S.items.forEach(each_o);
+      S.items.forEach(each_o_3);
       S.nextY += S.v * dt;
       while (S.nextY > 0) {
         S.nextY -= rnd(230, 330) - Math.min(90, (S.d * 0.004));
@@ -362,7 +353,7 @@
         }
       }
     }
-    function draw_3(g) {
+    function draw_5(g) {
       let c, S, t, d, seg, px, on;
       c = g.c;
       S = g.S;
@@ -408,10 +399,7 @@
         c.stroke();
       }
       c.setLineDash([]);
-      function compare_a(a, b) {
-        return a.y - b.y;
-      }
-      function each_o_2(o) {
+      function each_o_4(o) {
         const x = laneX(o.lane, o.y, d);
         const y = o.y;
         if (o.type === "ring") {
@@ -444,7 +432,7 @@
           c.fill();
         }
       }
-      S.items.slice().sort(compare_a).forEach(each_o_2);
+      S.items.slice().sort((a, b) => (a.y - b.y)).forEach(each_o_4);
       px = ((W / 2) + (((S.x - 1)) * LANE)) + sway(SY, d);
       if ((S.inv <= 0) || (Math.floor((t * 14)) % 2)) {
         c.save();
@@ -491,7 +479,7 @@
         c.fill();
       }
     }
-    return window.GameKit.run({title: ["Slide", "Runner"], sub: "Whoosh down the water slide, dodge the floaties and grab the rings!", bestKey: "vida_slide_best", unit: " points", onClose: onClose, help: ["Change lane with Left and Right (or A and D), or click the left or right side", "Orange rings are worth points  ·  hit a floatie and you lose a drop  ·  the slide gets faster"], start: start_3, key: key_3, down: down_3, update: update_3, draw: draw_3});
+    return window.GameKit.run({title: ["Slide", "Runner"], sub: "Whoosh down the water slide, dodge the floaties and grab the rings!", bestKey: "vida_slide_best", unit: " points", onClose: onClose, help: ["Change lane with Left and Right (or A and D), or click the left or right side", "Orange rings are worth points  ·  hit a floatie and you lose a drop  ·  the slide gets faster"], start: start_5, key: key_5, down: down_5, update: update_5, draw: draw_5});
   }
   window.GameKit.slide = slide_2;
 })();

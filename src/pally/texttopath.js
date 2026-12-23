@@ -77,13 +77,7 @@
           ["tl", "tr", "br", "bl"].forEach(each_c);
           continue;
         }
-        function find_c(c) {
-          return C[c][2];
-        }
-        function find_c_2(c) {
-          return !C[c][2];
-        }
-        odd = (n === 1) ? ["tl", "tr", "br", "bl"].find(find_c) : ["tl", "tr", "br", "bl"].find(find_c_2);
+        odd = (n === 1) ? ["tl", "tr", "br", "bl"].find((c) => C[c][2]) : ["tl", "tr", "br", "bl"].find((c) => (!C[c][2]));
         const around = {tl: ["T", "L"], tr: ["T", "R"], br: ["R", "B"], bl: ["B", "L"]}[odd];
         if ((n === 1) || (n === 3)) {
           add(around[0], around[1], C[odd][0], C[odd][1], C[odd][2]);
@@ -109,10 +103,7 @@
         k = next.get(k);
       }
       if (pts.length > 8) {
-        function map_p(p) {
-          return {x: p[0], y: p[1]};
-        }
-        loops.push(pts.map(map_p));
+        loops.push(pts.map((p) => ({x: p[0], y: p[1]})));
       }
     }
     return loops;
@@ -185,19 +176,13 @@
       run(0, far);
       tail = pts.slice(far).concat([pts[0]]);
       kept2 = rdpOpen(tail, eps);
-      function keep_2(_, m) {
-        return keep[m];
-      }
-      first = pts.filter(keep_2);
+      first = pts.filter((_, m) => keep[m]);
       return first.concat(kept2.slice(1, (-1)));
     }
     keep[0] = 1;
     keep[(pts.length - 1)] = 1;
     run(0, (pts.length - 1));
-    function keep_3(_, m) {
-      return keep[m];
-    }
-    return pts.filter(keep_3);
+    return pts.filter((_, m) => keep[m]);
   }
   function rdpOpen(pts, eps) {
     return rdp(pts, eps, false);
@@ -222,10 +207,7 @@
       u.push((u[(i - 1)] + len(sub(pts[i], pts[(i - 1)]))));
     }
     total = u[(u.length - 1)] || 1;
-    function map_v(v) {
-      return v / total;
-    }
-    return u.map(map_v);
+    return u.map((v) => (v / total));
   }
   function generateBezier(pts, u, t1, t2) {
     let p0, p3, c00, c01, c11, x0, x1, t, s, b0, b1, b2, b3, a1, a2, tmp, det, seg, al, ar, eps;
@@ -374,13 +356,7 @@
         corner[i] = true;
       }
     }
-    function map_c(c, i) {
-      return c ? i : (-1);
-    }
-    function keep_i(i) {
-      return i >= 0;
-    }
-    cornerIdx = corner.map(map_c).filter(keep_i);
+    cornerIdx = corner.map((c, i) => (c ? i : (-1))).filter((i) => (i >= 0));
     segs = [];
     function closedPts(from_, to) {
       let r;
@@ -542,13 +518,13 @@
     parts.forEach(each_p);
     w = Math.max(1, (box.x2 - box.x1));
     h = Math.max(1, (box.y2 - box.y1));
-    function map_p_2(p) {
+    function map_p(p) {
       function map_n_3(n) {
         return [(((n.x - box.x1)) / w), (((n.y - box.y1)) / h), (((n.ox - n.x)) / w), (((n.oy - n.y)) / h), (((n.x - n.ix)) / w), (((n.y - n.iy)) / h)];
       }
       return p.map(map_n_3);
     }
-    subs = parts.map(map_p_2);
+    subs = parts.map(map_p);
     ne = JSON.parse(JSON.stringify(e));
     function each_k(k) {
       delete ne[k];

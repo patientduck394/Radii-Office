@@ -208,10 +208,7 @@ knownUsers = [];
 function loadKnownUsers() {
   let saved;
   saved = storeGet("antimony_known_users", []);
-  function keep_u(u) {
-    return u && u.name;
-  }
-  knownUsers = Array.isArray(saved) ? saved.filter(keep_u) : [];
+  knownUsers = Array.isArray(saved) ? saved.filter((u) => (u && u.name)) : [];
 }
 function saveKnownUsers() {
   storeSet("antimony_known_users", knownUsers.slice((-200)));
@@ -226,10 +223,7 @@ function rememberUser(name, id) {
     return;
   }
   key = clean.toLowerCase();
-  function find_u(u) {
-    return String(u.name).toLowerCase() === key;
-  }
-  existing = knownUsers.find(find_u);
+  existing = knownUsers.find((u) => (String(u.name).toLowerCase() === key));
   if (existing) {
     existing.name = clean;
     if (id) {
@@ -308,15 +302,9 @@ function getKnownUsers(opts) {
   list = [...byLower.values()];
   if (!includeHidden) {
     try {
-      function map_u(u) {
-        return u.key;
-      }
-      hidden = new Set(hiddenUsers.map(map_u));
+      hidden = new Set(hiddenUsers.map((u) => u.key));
       if (hidden.size) {
-        function keep_u_2(u) {
-          return !hidden.has(u.name.toLowerCase());
-        }
-        list = list.filter(keep_u_2);
+        list = list.filter((u) => (!hidden.has(u.name.toLowerCase())));
       }
     } catch (__e15) {
       {
@@ -324,10 +312,7 @@ function getKnownUsers(opts) {
       }
     }
   }
-  function compare_a(a, b) {
-    return (b.online - a.online) || a.name.localeCompare(b.name);
-  }
-  return list.sort(compare_a);
+  return list.sort((a, b) => ((b.online - a.online) || a.name.localeCompare(b.name)));
 }
 function extractMentionNames(text) {
   let out, seen, re, key;
@@ -347,10 +332,7 @@ function extractMentionNames(text) {
 function resolveMention(name) {
   let key, known;
   key = String((name || "")).toLowerCase();
-  function find_u_2(u) {
-    return u.name.toLowerCase() === key;
-  }
-  known = getKnownUsers().find(find_u_2);
+  known = getKnownUsers().find((u) => (u.name.toLowerCase() === key));
   if (known) {
     return known;
   }
@@ -363,10 +345,7 @@ function findUnstagedMentionMatch(text) {
     if (stagedMentions.has(key)) {
       continue;
     }
-    function find_u_3(u) {
-      return u.name.toLowerCase() === key;
-    }
-    known = getKnownUsers().find(find_u_3);
+    known = getKnownUsers().find((u) => (u.name.toLowerCase() === key));
     if (known) {
       return known;
     }
@@ -506,10 +485,7 @@ function highlightMentionMenu() {
   if (!menu) {
     return;
   }
-  function each_el(el, i) {
-    return el.classList.toggle("active", (i === mentionMenuIndex));
-  }
-  [...menu.children].forEach(each_el);
+  Array.from(menu.children).forEach((el, i) => el.classList.toggle("active", (i === mentionMenuIndex)));
 }
 function getMentionQuery() {
   let input, caret, before, m;
@@ -534,10 +510,7 @@ function refreshMentionMenu() {
   }
   users = getKnownUsers();
   ql = q.query.toLowerCase();
-  function keep_u_3(u) {
-    return u.name.toLowerCase().startsWith(ql);
-  }
-  cands = users.filter(keep_u_3).slice(0, 8);
+  cands = users.filter((u) => u.name.toLowerCase().startsWith(ql)).slice(0, 8);
   if (!cands.length) {
     closeMentionMenu();
     return;
@@ -580,10 +553,7 @@ function wireMentionSystem() {
   input.dataset.mentionWired = "1";
   input.addEventListener("input", refreshMentionMenu);
   input.addEventListener("click", refreshMentionMenu);
-  function on_blur() {
-    return setTimeout(closeMentionMenu, 150);
-  }
-  input.addEventListener("blur", on_blur);
+  input.addEventListener("blur", () => setTimeout(closeMentionMenu, 150));
   function on_keydown(e) {
     if (!isMentionMenuOpen()) {
       return;
@@ -627,20 +597,14 @@ function highlightMentionsInHtml(html, msg) {
       }
     }
     for (let n of extractMentionNames((msg && msg.body))) {
-      function any_x(x) {
-        return x.toLowerCase() === n.toLowerCase();
-      }
-      if (!names.some(any_x)) {
+      if (!names.some((x) => (x.toLowerCase() === n.toLowerCase()))) {
         names.push(n);
       }
     }
     if (!names.length) {
       return html;
     }
-    function fn_t(t) {
-      return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    }
-    escRe = fn_t;
+    escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     parts = String(html).split(/(<[^>]*>)/g);
     for (let i = 0; i < parts.length; i += 1) {
       if (parts[i].startsWith("<")) {
@@ -682,10 +646,7 @@ function isMentioned(msg) {
       const e = __e21;
     }
   }
-  function any_n(n) {
-    return n.toLowerCase() === me.name.toLowerCase();
-  }
-  return extractMentionNames(msg.body).some(any_n);
+  return extractMentionNames(msg.body).some((n) => (n.toLowerCase() === me.name.toLowerCase()));
 }
 function buildMentionsForSend(text) {
   let out, seen;
@@ -741,10 +702,7 @@ function clearBan(code) {
 }
 function isSpaceOwner(code) {
   let s;
-  function find_x(x) {
-    return x.code === code;
-  }
-  s = spaces.find(find_x);
+  s = spaces.find((x) => (x.code === code));
   if ((!s) || (!me)) {
     return false;
   }
@@ -755,10 +713,7 @@ function isSpaceOwner(code) {
 }
 function isSenderOwner(code, senderId) {
   let s;
-  function find_x_2(x) {
-    return x.code === code;
-  }
-  s = spaces.find(find_x_2);
+  s = spaces.find((x) => (x.code === code));
   if (((!s) || (!senderId)) || (!s.owner)) {
     return false;
   }
@@ -767,17 +722,11 @@ function isSenderOwner(code, senderId) {
 pendingStaff = {};
 function staffOf(code) {
   let s;
-  function find_x_3(x) {
-    return x.code === code;
-  }
-  s = spaces.find(find_x_3) || {};
+  s = spaces.find((x) => (x.code === code)) || {};
   return {admins: (Array.isArray(s.admins) ? s.admins : []), adminsAt: (Number(s.adminsAt) || 0), words: (Array.isArray(s.blockwords) ? s.blockwords : []), wordsAt: (Number(s.wordsAt) || 0)};
 }
 function isAdminId(code, id) {
-  function any_a(a) {
-    return a.id === id;
-  }
-  return (!(!id)) && staffOf(code).admins.some(any_a);
+  return (!(!id)) && staffOf(code).admins.some((a) => (a.id === id));
 }
 function isStaffId(code, id) {
   return isSenderOwner(code, id) || isAdminId(code, id);
@@ -786,20 +735,11 @@ function canModerate(code) {
   return (!(!code)) && ((isSpaceOwner(code) || ((!(!me)) && isAdminId(code, me.clientId))));
 }
 function cleanAdmins(list) {
-  function keep_a(a) {
-    return (a && ((typeof a.id) === "string")) && a.id;
-  }
-  function map_a(a) {
-    return {id: a.id.slice(0, 64), name: String((a.name || "?")).slice(0, 24)};
-  }
-  return ((Array.isArray(list) ? list : [])).filter(keep_a).slice(0, 50).map(map_a);
+  return ((Array.isArray(list) ? list : [])).filter((a) => ((a && ((typeof a.id) === "string")) && a.id)).slice(0, 50).map((a) => ({id: a.id.slice(0, 64), name: String((a.name || "?")).slice(0, 24)}));
 }
 function cleanWords(list) {
   let seen;
   seen = new Set();
-  function map_w(w) {
-    return String((w || "")).trim().slice(0, 40);
-  }
   function keep_w(w) {
     let k;
     k = w.toLowerCase();
@@ -809,14 +749,11 @@ function cleanWords(list) {
     seen.add(k);
     return true;
   }
-  return ((Array.isArray(list) ? list : [])).map(map_w).filter(keep_w).slice(0, 200);
+  return ((Array.isArray(list) ? list : [])).map((w) => String((w || "")).trim().slice(0, 40)).filter(keep_w).slice(0, 200);
 }
 function setStaff(code, patch) {
   let s;
-  function find_x_4(x) {
-    return x.code === code;
-  }
-  s = spaces.find(find_x_4);
+  s = spaces.find((x) => (x.code === code));
   if (!s) {
     return;
   }
@@ -848,21 +785,12 @@ function setStaff(code, patch) {
 }
 function onStaffFrame(code, from_, st) {
   let s, list, cur, changed;
-  function any_x_2(x) {
-    return x.code === code;
-  }
-  if (!spaces.some(any_x_2)) {
+  if (!spaces.some((x) => (x.code === code))) {
     return;
   }
-  function find_x_5(x) {
-    return x.code === code;
-  }
-  s = spaces.find(find_x_5);
+  s = spaces.find((x) => (x.code === code));
   if (!s.owner) {
-    function keep_p(p) {
-      return p.from !== from_;
-    }
-    list = (pendingStaff[code] = pendingStaff[code] || []).filter(keep_p);
+    list = (pendingStaff[code] = pendingStaff[code] || []).filter((p) => (p.from !== from_));
     list.push({from: from_, st: st});
     pendingStaff[code] = list.slice((-10));
     return;
@@ -900,10 +828,7 @@ function replayPendingStaff(code) {
     return;
   }
   delete pendingStaff[code];
-  function each_p(p) {
-    return onStaffFrame(code, p.from, p.st);
-  }
-  list.forEach(each_p);
+  list.forEach((p) => onStaffFrame(code, p.from, p.st));
 }
 function blockedWordIn(code, text) {
   let t, re;
@@ -957,10 +882,7 @@ function resolveTarget(name) {
   if (!key) {
     return null;
   }
-  function find_u_4(u) {
-    return u.name.toLowerCase() === key;
-  }
-  hit = getKnownUsers({includeHidden: true}).find(find_u_4);
+  hit = getKnownUsers({includeHidden: true}).find((u) => (u.name.toLowerCase() === key));
   if (hit) {
     return {id: (hit.id || null), name: hit.name};
   }
@@ -1089,10 +1011,7 @@ function onModMessage(code, m) {
   if ((!byOwner) && (((action === "admin") || (action === "demote")))) {
     return;
   }
-  function find_s(s) {
-    return s.code === code;
-  }
-  space = spaces.find(find_s);
+  space = spaces.find((s) => (s.code === code));
   sname = (space && space.name) || code;
   ownerName = byOwner ? ((space && space.ownerName) || m.name) : String((m.name || "An admin")).slice(0, 24);
   target = mod.target || {};
@@ -1105,10 +1024,7 @@ function onModMessage(code, m) {
     if (!word) {
       return;
     }
-    function keep_w_2(w) {
-      return w.toLowerCase() !== word.toLowerCase();
-    }
-    words = staffOf(code).words.filter(keep_w_2);
+    words = staffOf(code).words.filter((w) => (w.toLowerCase() !== word.toLowerCase()));
     if (action === "blockword") {
       words.push(word);
     }
@@ -1120,10 +1036,7 @@ function onModMessage(code, m) {
     if (!target.id) {
       return;
     }
-    function keep_a_2(a) {
-      return a.id !== target.id;
-    }
-    admins = staffOf(code).admins.filter(keep_a_2);
+    admins = staffOf(code).admins.filter((a) => (a.id !== target.id));
     if (action === "admin") {
       admins.push({id: target.id, name: tname});
     }
@@ -1226,10 +1139,7 @@ function checkModTarget(target, splitName) {
     uiSound("error");
     return false;
   }
-  function find_s_2(s) {
-    return s.code === activeCode;
-  }
-  space = spaces.find(find_s_2);
+  space = spaces.find((s) => (s.code === activeCode));
   if (((space && space.owner) && target.id) && (target.id === space.owner)) {
     showLocalNotice("That is the Space owner — untouchable!");
     uiSound("error");
@@ -1261,10 +1171,7 @@ function doAdminCmd(cmd, rest) {
   let st, split, target, already, msg, admins;
   st = staffOf(activeCode);
   if (!rest) {
-    function map_a_2(a) {
-      return "@" + a.name;
-    }
-    showLocalNotice((st.admins.length ? (("Admins: " + st.admins.map(map_a_2).join(", ")) + "!") : "No admins yet! The owner can add one with /admin @name!"));
+    showLocalNotice((st.admins.length ? (("Admins: " + st.admins.map((a) => ("@" + a.name)).join(", ")) + "!") : "No admins yet! The owner can add one with /admin @name!"));
     return true;
   }
   if (!isSpaceOwner(activeCode)) {
@@ -1300,10 +1207,7 @@ function doAdminCmd(cmd, rest) {
   if (!msg) {
     return true;
   }
-  function keep_a_3(a) {
-    return a.id !== target.id;
-  }
-  admins = st.admins.filter(keep_a_3);
+  admins = st.admins.filter((a) => (a.id !== target.id));
   if (cmd === "admin") {
     admins.push({id: target.id, name: target.name});
   }
@@ -1329,10 +1233,7 @@ function doBlockwordCmd(cmd, rest) {
     return true;
   }
   word = word.slice(0, 40);
-  function any_w(w) {
-    return w.toLowerCase() === word.toLowerCase();
-  }
-  has = st.words.some(any_w);
+  has = st.words.some((w) => (w.toLowerCase() === word.toLowerCase()));
   if ((cmd === "blockword") && has) {
     showLocalNotice((("“" + word) + "” is already blocked!"));
     return true;
@@ -1345,10 +1246,7 @@ function doBlockwordCmd(cmd, rest) {
   if (!msg) {
     return true;
   }
-  function keep_w_3(w) {
-    return w.toLowerCase() !== word.toLowerCase();
-  }
-  words = st.words.filter(keep_w_3);
+  words = st.words.filter((w) => (w.toLowerCase() !== word.toLowerCase()));
   if (cmd === "blockword") {
     words.push(word);
   }
@@ -1448,13 +1346,7 @@ function parseDeleteSpec(rest, total) {
   if (!s) {
     return {nums: [], error: "Give message numbers! Try /delete 1-3&5!"};
   }
-  function map_x(x) {
-    return x.trim();
-  }
-  function keep_x(x) {
-    return x.length;
-  }
-  parts = s.split("&").map(map_x).filter(keep_x);
+  parts = s.split("&").map((x) => x.trim()).filter((x) => x.length);
   if (!parts.length) {
     return {nums: [], error: "Give message numbers! Try /delete 1-3&5!"};
   }
@@ -1482,20 +1374,11 @@ function parseDeleteSpec(rest, total) {
   if (!set.size) {
     return {nums: [], error: "Nothing to delete!"};
   }
-  function compare_x(x, y) {
-    return x - y;
-  }
-  return {nums: [...set].sort(compare_x), error: null};
+  return {nums: Array.from(set).sort((x, y) => (x - y)), error: null};
 }
 function compactRanges(nums) {
   let sorted, out, start, prev, cur;
-  function keep_n(n) {
-    return n >= 1;
-  }
-  function compare_x_2(x, y) {
-    return x - y;
-  }
-  sorted = [...new Set(nums)].map(Number).filter(keep_n).sort(compare_x_2);
+  sorted = Array.from(new Set(nums)).map(Number).filter((n) => (n >= 1)).sort((x, y) => (x - y));
   if (!sorted.length) {
     return "";
   }
@@ -1693,13 +1576,7 @@ hiddenUsers = [];
 function loadHiddenUsers() {
   let saved;
   saved = storeGet("antimony_hidden_users", []);
-  function keep_u_4(u) {
-    return u && u.key;
-  }
-  function map_u_2(u) {
-    return {name: String((u.name || u.key)).slice(0, 24), key: String(u.key).toLowerCase().slice(0, 24)};
-  }
-  hiddenUsers = Array.isArray(saved) ? saved.filter(keep_u_4).map(map_u_2) : [];
+  hiddenUsers = Array.isArray(saved) ? saved.filter((u) => (u && u.key)).map((u) => ({name: String((u.name || u.key)).slice(0, 24), key: String(u.key).toLowerCase().slice(0, 24)})) : [];
 }
 function saveHiddenUsers() {
   storeSet("antimony_hidden_users", hiddenUsers.slice((-200)));
@@ -1711,10 +1588,7 @@ function hideUser(name) {
     return false;
   }
   key = clean.toLowerCase();
-  function any_u(u) {
-    return u.key === key;
-  }
-  if (!hiddenUsers.some(any_u)) {
+  if (!hiddenUsers.some((u) => (u.key === key))) {
     hiddenUsers.push({name: clean, key: key});
     if (hiddenUsers.length > 200) {
       hiddenUsers = hiddenUsers.slice((-200));
@@ -1739,10 +1613,7 @@ function unhideUser(name) {
   if (!key) {
     return false;
   }
-  function keep_u_5(u) {
-    return u.key !== key;
-  }
-  hiddenUsers = hiddenUsers.filter(keep_u_5);
+  hiddenUsers = hiddenUsers.filter((u) => (u.key !== key));
   saveHiddenUsers();
   updateFilterButton();
   renderHiddenList();
@@ -1826,10 +1697,7 @@ function renderHiddenList() {
       list.appendChild(empty);
       return;
     }
-    function compare_a_2(a, b) {
-      return a.name.localeCompare(b.name);
-    }
-    for (let u of hiddenUsers.slice().sort(compare_a_2)) {
+    for (let u of hiddenUsers.slice().sort((a, b) => a.name.localeCompare(b.name))) {
       row = document.createElement("div");
       row.className = "hidden-row";
       label = document.createElement("span");
@@ -1839,10 +1707,7 @@ function renderHiddenList() {
       btn.className = "mini-btn";
       btn.innerText = "Unhide";
       btn.title = ("Suggest @" + u.name) + " again!";
-      function onclick_2() {
-        return unhideUser(u.key);
-      }
-      btn.onclick = onclick_2;
+      btn.onclick = () => unhideUser(u.key);
       row.appendChild(label);
       row.appendChild(btn);
       list.appendChild(row);
@@ -1869,10 +1734,7 @@ function initFilter() {
     all = document.getElementById("unhide-all-btn");
     if (all && (!all.dataset.wired)) {
       all.dataset.wired = "1";
-      function onclick_3() {
-        return unhideAllUsers();
-      }
-      all.onclick = onclick_3;
+      all.onclick = () => unhideAllUsers();
     }
   } catch (__e49) {
     {
@@ -1972,19 +1834,16 @@ function renderSpaces() {
       badge.title = ((badgeCount + " mention") + (((badgeCount === 1) ? "" : "s"))) + "!";
       b.appendChild(badge);
     }
-    function onclick_4() {
-      return openSpace(s.code);
-    }
-    b.onclick = onclick_4;
+    b.onclick = () => openSpace(s.code);
     x = document.createElement("button");
     x.className = "leave-btn";
     x.innerText = "✖";
     x.title = ("Leave " + s.name) + "!";
-    function onclick_5(e) {
+    function onclick_2(e) {
       e.stopPropagation();
       askLeaveSpace(s.code);
     }
-    x.onclick = onclick_5;
+    x.onclick = onclick_2;
     row.appendChild(b);
     row.appendChild(x);
     list.appendChild(row);
@@ -1993,10 +1852,7 @@ function renderSpaces() {
 }
 function askLeaveSpace(code) {
   let s;
-  function find_x_6(x) {
-    return x.code === code;
-  }
-  s = spaces.find(find_x_6);
+  s = spaces.find((x) => (x.code === code));
   if (s && confirm(`Leave ${s.name}? Its local history goes too!`)) {
     leaveSpace(code);
   }
@@ -2012,10 +1868,7 @@ function leaveSpace(code) {
       }
     }
   }
-  function keep_s(s) {
-    return s.code !== code;
-  }
-  spaces = spaces.filter(keep_s);
+  spaces = spaces.filter((s) => (s.code !== code));
   saveSpaces();
   try {
     localStorage.removeItem(histKey(code));
@@ -2561,16 +2414,10 @@ function togglePostSubject() {
 }
 function setPostTone(id) {
   let btn, t, prev;
-  function any_t(t) {
-    return t.id === id;
-  }
-  postTone = POST_TONES.some(any_t) ? id : "white";
+  postTone = POST_TONES.some((t) => (t.id === id)) ? id : "white";
   btn = dockEl("post-tone-btn");
   if (btn) {
-    function find_x_7(x) {
-      return x.id === postTone;
-    }
-    t = POST_TONES.find(find_x_7);
+    t = POST_TONES.find((x) => (x.id === postTone));
     btn.innerText = (t.dot + " ") + t.label;
   }
   prev = dockEl("post-preview");
@@ -2583,10 +2430,7 @@ function setPostTone(id) {
 }
 function cyclePostTone() {
   let i;
-  function find_index_t(t) {
-    return t.id === postTone;
-  }
-  i = POST_TONES.findIndex(find_index_t);
+  i = POST_TONES.findIndex((t) => (t.id === postTone));
   setPostTone(POST_TONES[(((i + 1)) % POST_TONES.length)].id);
   uiSound("click");
   return false;
@@ -2956,17 +2800,11 @@ function joinSpace() {
 }
 function mergeSyncedHistory(code, items) {
   let hist, have, added, clean, f;
-  function any_s(s) {
-    return s.code === code;
-  }
-  if (!spaces.some(any_s)) {
+  if (!spaces.some((s) => (s.code === code))) {
     return;
   }
   hist = loadHist(code);
-  function map_m(m) {
-    return m.id;
-  }
-  have = new Set(hist.map(map_m));
+  have = new Set(hist.map((m) => m.id));
   added = 0;
   for (let it of items) {
     if (((((!it) || ((typeof it.id) !== "string")) || have.has(it.id)) || ((typeof it.body) !== "string")) || ((typeof it.from) !== "string")) {
@@ -2996,10 +2834,7 @@ function mergeSyncedHistory(code, items) {
   if (!added) {
     return;
   }
-  function compare_a_3(a, b) {
-    return ((a.at || 0)) - ((b.at || 0));
-  }
-  hist.sort(compare_a_3);
+  hist.sort((a, b) => (((a.at || 0)) - ((b.at || 0))));
   saveHist(code, hist);
   if (code === activeCode) {
     renderHistory();
@@ -3018,10 +2853,7 @@ function joinSpaceByCode(rawCode) {
     uiSound("error");
     return false;
   }
-  function any_s_2(s) {
-    return s.code === code;
-  }
-  if (!spaces.some(any_s_2)) {
+  if (!spaces.some((s) => (s.code === code))) {
     spaces.push({code: code, name: code, description: "Resolving…", mine: false});
     saveSpaces();
   }
@@ -3071,10 +2903,7 @@ function topicPresence(code, id) {
   return `${ROOT}/presence/${code}/${id}`;
 }
 function spaceMsgTopics() {
-  function map_s(s) {
-    return topicMsg(s.code);
-  }
-  return spaces.map(map_s);
+  return spaces.map((s) => topicMsg(s.code));
 }
 function subscribeAllSpaceMsgs() {
   let topics;
@@ -3104,10 +2933,7 @@ function openSpace(code) {
   clearMentionBadge(code);
   resetMentionComposer();
   renderSpaces();
-  function find_s_3(s) {
-    return s.code === code;
-  }
-  space = spaces.find(find_s_3) || {code: code, name: code, description: ""};
+  space = spaces.find((s) => (s.code === code)) || {code: code, name: code, description: ""};
   document.getElementById("empty-chat").style.display = "none";
   document.getElementById("chat-view").style.display = "flex";
   document.getElementById("chat-name").innerText = "# " + space.name;
@@ -3115,7 +2941,7 @@ function openSpace(code) {
   invite = document.getElementById("invite-code");
   invite.innerText = "Invite: " + code;
   invite.title = "Copy invite link! Share it, friends click Join on the invite page!";
-  function onclick_6() {
+  function onclick_3() {
     let link;
     link = inviteUrl(code);
     try {
@@ -3135,7 +2961,7 @@ function openSpace(code) {
     }
     setTimeout(later_4, 1200);
   }
-  invite.onclick = onclick_6;
+  invite.onclick = onclick_3;
   renderHistory();
   subscribeAllSpaceMsgs();
   mesh.subscribe([topicDir(code), (((ROOT + "/presence/") + code) + "/+")]);
@@ -3164,22 +2990,13 @@ function leaveView(clearActive = true) {
 }
 function isUnresolved(code) {
   let s;
-  function find_x_8(x) {
-    return x.code === code;
-  }
-  s = spaces.find(find_x_8);
+  s = spaces.find((x) => (x.code === code));
   return !(!(((s && (!s.mine)) && (s.name === s.code))));
 }
 function updateMeta() {
   let online, space, metaEl, live, total, bar;
-  function keep_m_2(m) {
-    return m.online;
-  }
-  online = [...members.values()].filter(keep_m_2).length;
-  function find_s_4(s) {
-    return s.code === activeCode;
-  }
-  space = spaces.find(find_s_4);
+  online = Array.from(members.values()).filter((m) => m.online).length;
+  space = spaces.find((s) => (s.code === activeCode));
   const names = [...members.entries()].filter(([, m]) => m.online).map(([id, m]) => m.name + (isSenderOwner(activeCode, id) ? ' 👑' : isAdminId(activeCode, id) ? ' 🛡' : '')).slice(0, 12).join(', ');
   metaEl = document.getElementById("chat-meta");
   if ((space && (space.name === space.code)) && (!space.mine)) {
@@ -3192,10 +3009,7 @@ function updateMeta() {
     }
     metaEl.style.cursor = "pointer";
     metaEl.title = "Retry resolving this Space!";
-    function onclick_7() {
-      return retryResolving();
-    }
-    metaEl.onclick = onclick_7;
+    metaEl.onclick = () => retryResolving();
   } else {
     metaEl.innerText = (((space && space.description) || "No description!")) + ` · ${online} online!`;
     metaEl.style.cursor = "";
@@ -3249,10 +3063,7 @@ function saveHist(code, list) {
   if (trySaveHist(code, trimmed)) {
     return;
   }
-  function keep_m_3(m) {
-    return !((m && (m.kind === "file")));
-  }
-  trySaveHist(code, trimmed.filter(keep_m_3).slice((-30)));
+  trySaveHist(code, trimmed.filter((m) => (!((m && (m.kind === "file"))))).slice((-30)));
 }
 function trySaveHist(code, list) {
   try {
@@ -3391,7 +3202,7 @@ function shareFile(el) {
 }
 function shareFolder(el) {
   let files, total, code;
-  files = (el && el.files) ? [...el.files] : [];
+  files = (el && el.files) ? Array.from(el.files) : [];
   if (el) {
     el.value = "";
   }
@@ -3424,12 +3235,6 @@ function shareFolder(el) {
   }
   code = activeCode;
   uiSound("open");
-  function map_f(f) {
-    function then_buf(buf) {
-      return {f: f, buf: buf};
-    }
-    return f.arrayBuffer().then(then_buf);
-  }
   function then_items(items) {
     let entries, root;
     if ((!me) || (activeCode !== code)) {
@@ -3466,7 +3271,7 @@ function shareFolder(el) {
     alert("Could not read that folder!");
     uiSound("error");
   }
-  Promise.all(files.map(map_f)).then(then_items).catch(on_error_2);
+  Promise.all(files.map((f) => f.arrayBuffer().then((buf) => ({f: f, buf: buf})))).then(then_items).catch(on_error_2);
   return false;
 }
 function singleFileLimit() {
@@ -3629,10 +3434,7 @@ function pumpSendQueue(t) {
       if (!mesh.connected) {
         return;
       }
-      function any_s_3(s) {
-        return s.code === t.code;
-      }
-      if (!spaces.some(any_s_3)) {
+      if (!spaces.some((s) => (s.code === t.code))) {
         clearInterval(t.sendTimer);
         t.sendTimer = null;
         t.failed = true;
@@ -3770,10 +3572,7 @@ function onFileRetry(code, m) {
   if (((!cache) || (!mesh.connected)) || (!me)) {
     return;
   }
-  function keep_i(i) {
-    return (Number.isInteger(i) && (i >= 0)) && (i < cache.chunks.length);
-  }
-  missing = ((Array.isArray(r.missing) ? r.missing : [])).filter(keep_i).slice(0, 500);
+  missing = ((Array.isArray(r.missing) ? r.missing : [])).filter((i) => ((Number.isInteger(i) && (i >= 0)) && (i < cache.chunks.length))).slice(0, 500);
   for (let i of missing) {
     try {
       mesh.publish(topicMsg(code), JSON.stringify({v: 1, id: ((r.t + ":") + i), from: me.clientId, name: me.name, kind: "file-chunk", chunk: {t: r.t, i: i, d: cache.chunks[i]}}), false);
@@ -3793,10 +3592,7 @@ function scheduleRetryCheck(t) {
       const e = __e114;
     }
   }
-  function later_6() {
-    return checkTransfer(t);
-  }
-  t.retryTimer = setTimeout(later_6, RETRY_WAIT_MS);
+  t.retryTimer = setTimeout(() => checkTransfer(t), RETRY_WAIT_MS);
 }
 function checkTransfer(t) {
   let missing;
@@ -3961,10 +3757,7 @@ function zipCrc32(bytes) {
   return ((c ^ 0xFFFFFFFF)) >>> 0;
 }
 function cleanZipPath(p) {
-  function keep_seg(seg) {
-    return (seg && (seg !== ".")) && (seg !== "..");
-  }
-  return String((p || "")).split("/").filter(keep_seg).join("/").slice(0, 500);
+  return String((p || "")).split("/").filter((seg) => ((seg && (seg !== ".")) && (seg !== ".."))).join("/").slice(0, 500);
 }
 function b64encodeBytes(bytes) {
   let s, STEP;
@@ -4001,10 +3794,7 @@ function buildStoredZip(entries) {
     time = ((((d.getHours() << 11) | (d.getMinutes() << 5)) | (d.getSeconds() >> 1))) & 0xFFFF;
     date = (((((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5)) | d.getDate())) & 0xFFFF;
     lh = [w32(0x04034b50), w16(20), w16(0x0800), w16(0), w16(time), w16(date), w32(crc), w32(data.length), w32(data.length), w16(nameB.length), w16(0), nameB, data];
-    function reduce_n(n, p) {
-      return n + p.length;
-    }
-    lhSize = lh.reduce(reduce_n, 0);
+    lhSize = lh.reduce((n, p) => (n + p.length), 0);
     locals.push(...lh);
     centrals.push([w32(0x02014b50), w16(20), w16(20), w16(0x0800), w16(0), w16(time), w16(date), w32(crc), w32(data.length), w32(data.length), w16(nameB.length), w16(0), w16(0), w16(0), w16(0), w32(0), w32(offset), nameB]);
     offset += lhSize;
@@ -4013,16 +3803,10 @@ function buildStoredZip(entries) {
   for (let parts of centrals) {
     centralParts.push(...parts);
   }
-  function reduce_n_2(n, p) {
-    return n + p.length;
-  }
-  cdSize = centralParts.reduce(reduce_n_2, 0);
+  cdSize = centralParts.reduce((n, p) => (n + p.length), 0);
   end = [w32(0x06054b50), w16(0), w16(0), w16(centrals.length), w16(centrals.length), w32(cdSize), w32(offset), w16(0)];
   all = [...locals, ...centralParts, ...end];
-  function reduce_n_3(n, p) {
-    return n + p.length;
-  }
-  total = all.reduce(reduce_n_3, 0);
+  total = all.reduce((n, p) => (n + p.length), 0);
   out = new Uint8Array(total);
   o = 0;
   for (let p of all) {
@@ -4217,7 +4001,7 @@ function onChatMessage(code, payload) {
   }
   seenIds.add(m.id);
   if (seenIds.size > 500) {
-    seenIds = new Set([...seenIds].slice((-300)));
+    seenIds = new Set(Array.from(seenIds).slice((-300)));
   }
   if (m.kind === "mod") {
     onModMessage(code, m);
@@ -4225,10 +4009,7 @@ function onChatMessage(code, payload) {
   }
   m.body = String(m.body).slice(0, 2000);
   {
-    function find_x_9(x) {
-      return x.code === code;
-    }
-    sp = spaces.find(find_x_9);
+    sp = spaces.find((x) => (x.code === code));
     if ((sp && sp.owner) && (!isStaffId(code, m.from))) {
       return;
     }
@@ -4286,10 +4067,7 @@ function onDirMessage(code, payload) {
   if ((!d) || (!d.name)) {
     return;
   }
-  function find_x_10(x) {
-    return x.code === code;
-  }
-  s = spaces.find(find_x_10);
+  s = spaces.find((x) => (x.code === code));
   if (s && (!s.mine)) {
     s.name = String(d.name).slice(0, 40);
     s.description = String((d.description || "")).slice(0, 200);
@@ -4330,10 +4108,7 @@ function onPresenceMessage(clientId, payload) {
   if (!p) {
     return;
   }
-  function map_r(r) {
-    return String(r).slice(0, 40);
-  }
-  peerRelays = Array.isArray(p.relays) ? p.relays.map(map_r).slice(0, 6) : [];
+  peerRelays = Array.isArray(p.relays) ? p.relays.map((r) => String(r).slice(0, 40)).slice(0, 6) : [];
   if (me && (clientId === me.clientId)) {
     if (p.online === false) {
       members.delete(clientId);
@@ -4446,10 +4221,7 @@ function flushOutbox() {
       delete o[code];
       continue;
     }
-    function any_s_4(s) {
-      return s.code === code;
-    }
-    if (isBanned(code) || (!spaces.some(any_s_4))) {
+    if (isBanned(code) || (!spaces.some((s) => (s.code === code)))) {
       delete o[code];
       continue;
     }
@@ -4502,20 +4274,14 @@ function setConn(on, label) {
     dot.classList.toggle("on", (!(!on)));
     dot.style.cursor = "pointer";
     dot.title = "Connection! Click to retry!";
-    function onclick_8() {
-      return reconnectNow();
-    }
-    dot.onclick = onclick_8;
+    dot.onclick = () => reconnectNow();
   }
   lab = document.getElementById("conn-label");
   if (lab) {
     lab.innerText = label || ((on ? "Live!" : "Connecting…"));
     lab.style.cursor = "pointer";
     lab.title = "Click to reconnect!";
-    function onclick_9() {
-      return reconnectNow();
-    }
-    lab.onclick = onclick_9;
+    lab.onclick = () => reconnectNow();
   }
 }
 function relayHost(url) {
@@ -4529,18 +4295,12 @@ function relayHost(url) {
   }
 }
 function relaysConnected() {
-  function keep_r(r) {
-    return r.mqtt && r.mqtt.connected;
-  }
-  return relays.filter(keep_r);
+  return relays.filter((r) => (r.mqtt && r.mqtt.connected));
 }
 function preferredRelay() {
   let e;
   for (let url of BROKERS) {
-    function find_r(r) {
-      return r.url === url;
-    }
-    e = relays.find(find_r);
+    e = relays.find((r) => (r.url === url));
     if ((e && e.mqtt) && e.mqtt.connected) {
       return e;
     }
@@ -4595,7 +4355,7 @@ function syncSubscription() {
     return;
   }
   try {
-    p.mqtt.subscribe([...wantedSubs]);
+    p.mqtt.subscribe(Array.from(wantedSubs));
   } catch (__e138) {
     {
       const e = __e138;
@@ -4678,7 +4438,7 @@ function bridgePacket(topic, payload, fromEntry, retain) {
       }
       bridgedIds.add(m.id);
       if (bridgedIds.size > 1000) {
-        bridgedIds = new Set([...bridgedIds].slice((-600)));
+        bridgedIds = new Set(Array.from(bridgedIds).slice((-600)));
       }
     }
     m.b = 1;
@@ -4734,12 +4494,9 @@ function refreshConn() {
     lastPreferredUrl = cur;
     if (was && cur) {
       try {
-        function find_r_2(r) {
-          return r.url === was;
-        }
-        old = relays.find(find_r_2);
+        old = relays.find((r) => (r.url === was));
         if ((old && old.mqtt) && old.mqtt.connected) {
-          old.mqtt.unsubscribe([...wantedSubs]);
+          old.mqtt.unsubscribe(Array.from(wantedSubs));
         }
       } catch (__e143) {
         {
@@ -4854,10 +4611,7 @@ function nudgeUnresolvedDir() {
     if ((!me) || (!activeCode)) {
       return;
     }
-    function find_x_11(x) {
-      return x.code === activeCode;
-    }
-    s = spaces.find(find_x_11);
+    s = spaces.find((x) => (x.code === activeCode));
     if ((!s) || (s.name !== s.code)) {
       return;
     }
@@ -4883,7 +4637,7 @@ function watchResolving(code) {
       const e = __e152;
     }
   }
-  function later_7() {
+  function later_6() {
     let live, total;
     try {
       if ((activeCode !== code) || (!isUnresolved(code))) {
@@ -4904,7 +4658,7 @@ function watchResolving(code) {
       }
     }
   }
-  resolveTimer = setTimeout(later_7, 8000);
+  resolveTimer = setTimeout(later_6, 8000);
 }
 function retryResolving() {
   try {
@@ -4945,12 +4699,12 @@ function scheduleRelayRetry(entry) {
   entry.failCount = ((entry.failCount || 0)) + 1;
   wait = relayBackoffMs(entry);
   entry.nextRetryAt = Date.now() + wait;
-  function later_8() {
+  function later_7() {
     if (me) {
       dialRelay(entry);
     }
   }
-  entry.retryTimer = setTimeout(later_8, wait);
+  entry.retryTimer = setTimeout(later_7, wait);
   refreshConn();
 }
 function reconnectNow() {
@@ -5119,7 +4873,7 @@ function dialRelay(entry) {
   }
   entry.mqtt = m;
   done = false;
-  function later_9() {
+  function later_8() {
     if (done) {
       return;
     }
@@ -5137,7 +4891,7 @@ function dialRelay(entry) {
     scheduleRelayRetry(entry);
     refreshConn();
   }
-  failTimer = setTimeout(later_9, 7000);
+  failTimer = setTimeout(later_8, 7000);
   function onopen_2() {
     let first, subs;
     if ((done || (entry.mqtt !== m)) || (!me)) {
@@ -5158,10 +4912,7 @@ function dialRelay(entry) {
         }
       }
     }
-    function onmessage_2(t, p) {
-      return meshRoute(t, p, entry);
-    }
-    m.onmessage = onmessage_2;
+    m.onmessage = (t, p) => meshRoute(t, p, entry);
     function onclose_2() {
       if (entry.mqtt !== m) {
         return;
@@ -5175,7 +4926,7 @@ function dialRelay(entry) {
     }
     m.onerror = onerror_3;
     try {
-      subs = [...wantedSubs];
+      subs = Array.from(wantedSubs);
       if (subs.length) {
         m.subscribe(subs);
       }
@@ -5279,20 +5030,17 @@ function connect() {
   } else {
     setConn(false, "Connecting…");
   }
-  function map_url(url) {
-    return {url: url, host: relayHost(url), mqtt: null, retryTimer: null, failCount: 0, nextRetryAt: 0};
-  }
-  relays = BROKERS.map(map_url);
+  relays = BROKERS.map((url) => ({url: url, host: relayHost(url), mqtt: null, retryTimer: null, failCount: 0, nextRetryAt: 0}));
   function each_entry(entry, i) {
     if (i === 0) {
       dialRelay(entry);
     } else {
-      function later_10() {
+      function later_9() {
         if ((me && relays.includes(entry)) && (!((entry.mqtt && entry.mqtt.connected)))) {
           dialRelay(entry);
         }
       }
-      setTimeout(later_10, (i * 400));
+      setTimeout(later_9, (i * 400));
     }
   }
   relays.forEach(each_entry);
@@ -5471,19 +5219,10 @@ function wireKdTypingIcon() {
     return;
   }
   input.dataset.kdWired = "1";
-  function on_keydown_2() {
-    return requestAnimationFrame(updateKdTypingIcon);
-  }
-  input.addEventListener("keydown", on_keydown_2);
+  input.addEventListener("keydown", () => requestAnimationFrame(updateKdTypingIcon));
   input.addEventListener("input", updateKdTypingIcon);
-  function on_paste() {
-    return requestAnimationFrame(updateKdTypingIcon);
-  }
-  input.addEventListener("paste", on_paste);
-  function on_cut() {
-    return requestAnimationFrame(updateKdTypingIcon);
-  }
-  input.addEventListener("cut", on_cut);
+  input.addEventListener("paste", () => requestAnimationFrame(updateKdTypingIcon));
+  input.addEventListener("cut", () => requestAnimationFrame(updateKdTypingIcon));
   updateKdTypingIcon();
 }
 function enterApp() {
@@ -5505,47 +5244,14 @@ function enterApp() {
     }
   }
 }
-function me_2() {
-  return me;
-}
-function space_of(c) {
-  function find_s_5(s) {
-    return s.code === c;
-  }
-  return spaces.find(find_s_5);
-}
 function staff_2(c) {
   let st;
   st = staffOf(c);
   return {admins: st.admins, adminsAt: st.adminsAt, words: st.words, wordsAt: st.wordsAt};
 }
-function on_staff(c, from_, st) {
-  return onStaffFrame(c, from_, st);
-}
-function deliver_2(t, p) {
-  return meshRoute(t, p, null);
-}
-function publish_2(t, p) {
-  return mesh.publish(t, p, false);
-}
-function subscribe_2(t) {
-  return mesh.subscribe(t);
-}
-function unsubscribe_2(t) {
-  return mesh.unsubscribe(t);
-}
-function history_2(c) {
-  return loadHist(c);
-}
-function on_sync(c, items) {
-  return mergeSyncedHistory(c, items);
-}
-function toast_2(m) {
-  return showLocalNotice(m);
-}
 function on_change() {
 }
-nets = createNets({root: ROOT, label: "antimony", me: me_2, spaceOf: space_of, staff: staff_2, onStaff: on_staff, deliver: deliver_2, sig: {publish: publish_2, subscribe: subscribe_2, unsubscribe: unsubscribe_2}, history: history_2, onSync: on_sync, toast: toast_2, onChange: on_change});
+nets = createNets({root: ROOT, label: "antimony", me: () => me, spaceOf: (c) => spaces.find((s) => (s.code === c)), staff: staff_2, onStaff: (c, from_, st) => onStaffFrame(c, from_, st), deliver: (t, p) => meshRoute(t, p, null), sig: {publish: (t, p) => mesh.publish(t, p, false), subscribe: (t) => mesh.subscribe(t), unsubscribe: (t) => mesh.unsubscribe(t)}, history: (c) => loadHist(c), onSync: (c, items) => mergeSyncedHistory(c, items), toast: (m) => showLocalNotice(m), onChange: on_change});
 Object.assign(window, {enterName: enterName, switchName: switchName, openSpaceModal: openSpaceModal, openJoinModal: openJoinModal, closeModals: closeModals, createSpace: createSpace, joinSpace: joinSpace, joinSpaceByCode: joinSpaceByCode, inviteUrl: inviteUrl, getInviteCodeFromUrl: getInviteCodeFromUrl, retryResolving: retryResolving, reconnectNow: reconnectNow, sendMessage: sendMessage, shareFile: shareFile, shareFolder: shareFolder, askLeaveSpace: askLeaveSpace, leaveSpace: leaveSpace, toggleTheme: toggleTheme, toggleMentionBadges: toggleMentionBadges, pickMention: pickMention, unstageMention: unstageMention, openFilterModal: openFilterModal, clearKnownUsers: clearKnownUsers, openPostModal: openPostModal, closePostModal: closePostModal, minimizePostModal: minimizePostModal, expandPostModal: expandPostModal, wrapPost: wrapPost, insertPostBlock: insertPostBlock, insertPostText: insertPostText, insertPostLink: insertPostLink, insertPostMention: insertPostMention, togglePostTools: togglePostTools, togglePostSubject: togglePostSubject, setPostTone: setPostTone, cyclePostTone: cyclePostTone, updatePostPreview: updatePostPreview, updatePublishState: updatePublishState, publishPost: publishPost, schedulePost: schedulePost, highlightAttach: highlightAttach, unhighlightAttach: unhighlightAttach, syncAttachLit: syncAttachLit, pickAttach: pickAttach, bumpAttachCount: bumpAttachCount, toggleToolsMenu: toggleToolsMenu, closeToolsMenu: closeToolsMenu, isToolsMenuOpen: isToolsMenuOpen, toolsMenuGo: toolsMenuGo, toolsMenuPick: toolsMenuPick, refreshComposer: refreshComposer});
 initTheme();
 initMentions();

@@ -1,4 +1,3 @@
-# radix: js
 # Antimony BOARDS! Zero-setup broadcast boards: moderators post, everyone looks!
 # Posts travel WebRTC only (browser to browser); the public relays carry just the handshake notes + directory cards!
 # Open the page, pick a name, create or join a Space with a code. That's it!
@@ -175,9 +174,7 @@ knownUsers = []
 # global directory of everyone ever seen {name, id, at}!
 def loadKnownUsers():
     saved = storeGet("antimony_known_users", [])
-    def keep_u(u):
-        return u and u.name
-    knownUsers = saved.filter(keep_u) if Array.isArray(saved) else []
+    knownUsers = saved.filter(lambda u: u and u.name) if Array.isArray(saved) else []
 def saveKnownUsers():
     storeSet("antimony_known_users", knownUsers.slice(-200))
 def rememberUser(name, id):
@@ -187,9 +184,7 @@ def rememberUser(name, id):
     if me and id and id == me.clientId:
         return
     key = clean.toLowerCase()
-    def find_u(u):
-        return String(u.name).toLowerCase() == key
-    existing = knownUsers.find(find_u)
+    existing = knownUsers.find(lambda u: String(u.name).toLowerCase() == key)
     if existing:
         existing.name = clean
         if id:
@@ -244,18 +239,12 @@ def getKnownUsers(opts):
     # Hidden trolls stay out of suggestions (moderation still sees them)!
     if not includeHidden:
         try:
-            def map_u(u):
-                return u.key
-            hidden = Set(hiddenUsers.map(map_u))
+            hidden = Set(hiddenUsers.map(lambda u: u.key))
             if hidden.size:
-                def keep_u_2(u):
-                    return not hidden.has(u.name.toLowerCase())
-                list = list.filter(keep_u_2)
+                list = list.filter(lambda u: not hidden.has(u.name.toLowerCase()))
         except Exception as e:
             pass
-    def compare_a(a, b):
-        return b.online - a.online or a.name.localeCompare(b.name)
-    return list.sort(compare_a)
+    return list.sort(lambda a, b: b.online - a.online or a.name.localeCompare(b.name))
 def extractMentionNames(text):
     out = []
     seen = Set()
@@ -269,9 +258,7 @@ def extractMentionNames(text):
     return out
 def resolveMention(name):
     key = String(name or "").toLowerCase()
-    def find_u_2(u):
-        return u.name.toLowerCase() == key
-    known = getKnownUsers().find(find_u_2)
+    known = getKnownUsers().find(lambda u: u.name.toLowerCase() == key)
     if known:
         return known
     return {"name": String(name).slice(0, 24), "id": None}
@@ -280,9 +267,7 @@ def findUnstagedMentionMatch(text):
         const key = name.toLowerCase()
         if stagedMentions.has(key):
             continue
-        def find_u_3(u):
-            return u.name.toLowerCase() == key
-        known = getKnownUsers().find(find_u_3)
+        known = getKnownUsers().find(lambda u: u.name.toLowerCase() == key)
         if known:
             return known
     return None
@@ -386,9 +371,7 @@ def highlightMentionMenu():
     menu = document.getElementById("mention-menu")
     if not menu:
         return
-    def each_el(el, i):
-        return el.classList.toggle("active", i == mentionMenuIndex)
-    [*menu.children].forEach(each_el)
+    list(menu.children).forEach(lambda el, i: el.classList.toggle("active", i == mentionMenuIndex))
 def getMentionQuery():
     input = document.getElementById("send-input")
     if not input:
@@ -406,9 +389,7 @@ def refreshMentionMenu():
         return
     users = getKnownUsers()
     ql = q.query.toLowerCase()
-    def keep_u_3(u):
-        return u.name.toLowerCase().startsWith(ql)
-    cands = users.filter(keep_u_3).slice(0, 8)
+    cands = users.filter(lambda u: u.name.toLowerCase().startsWith(ql)).slice(0, 8)
     if not cands.length:
         closeMentionMenu()
         return
@@ -441,9 +422,7 @@ def wireMentionSystem():
     input.dataset.mentionWired = "1"
     input.addEventListener("input", refreshMentionMenu)
     input.addEventListener("click", refreshMentionMenu)
-    def on_blur():
-        return setTimeout(closeMentionMenu, 150)
-    input.addEventListener("blur", on_blur)
+    input.addEventListener("blur", lambda: setTimeout(closeMentionMenu, 150))
     def on_keydown(e):
         if not isMentionMenuOpen():
             return
@@ -476,15 +455,11 @@ def highlightMentionsInHtml(html, msg):
                 if m and m.name:
                     names.push(String(m.name))
         for n in extractMentionNames(msg and msg.body):
-            def any_x(x):
-                return x.toLowerCase() == n.toLowerCase()
-            if not names.some(any_x):
+            if not names.some(lambda x: x.toLowerCase() == n.toLowerCase()):
                 names.push(n)
         if not names.length:
             return html
-        def fn_t(t):
-            return t.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
-        escRe = fn_t
+        escRe = lambda t: t.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
         parts = String(html).split(regex(r"(<[^>]*>)", "g"))
         cfor let i = 0; i < parts.length; i += 1:
             if parts[i].startsWith("<"):
@@ -509,9 +484,7 @@ def isMentioned(msg):
                     return True
     except Exception as e:
         pass
-    def any_n(n):
-        return n.toLowerCase() == me.name.toLowerCase()
-    return extractMentionNames(msg.body).some(any_n)
+    return extractMentionNames(msg.body).some(lambda n: n.toLowerCase() == me.name.toLowerCase())
 def buildMentionsForSend(text):
     out = []
     seen = Set()
@@ -556,18 +529,14 @@ def clearBan(code):
         del bans[code]
         saveBans()
 def isSpaceOwner(code):
-    def find_x(x):
-        return x.code == code
-    s = spaces.find(find_x)
+    s = spaces.find(lambda x: x.code == code)
     if not s or not me:
         return False
     if s.owner:
         return s.owner == me.clientId
     return not not s.mine
 def isSenderOwner(code, senderId):
-    def find_x_2(x):
-        return x.code == code
-    s = spaces.find(find_x_2)
+    s = spaces.find(lambda x: x.code == code)
     if not s or not senderId or not s.owner:
         return False
     return senderId == s.owner
@@ -579,40 +548,28 @@ def isSenderOwner(code, senderId):
 pendingStaff = {}
 # code -> [{from, st}] frames that arrived before the Space knew its owner!
 def staffOf(code):
-    def find_x_3(x):
-        return x.code == code
-    s = spaces.find(find_x_3) or {}
+    s = spaces.find(lambda x: x.code == code) or {}
     return {"admins": s.admins if Array.isArray(s.admins) else [], "adminsAt": Number(s.adminsAt) or 0, "words": s.blockwords if Array.isArray(s.blockwords) else [], "wordsAt": Number(s.wordsAt) or 0}
 def isAdminId(code, id):
-    def any_a(a):
-        return a.id == id
-    return not not id and staffOf(code).admins.some(any_a)
+    return not not id and staffOf(code).admins.some(lambda a: a.id == id)
 def isStaffId(code, id):
     return isSenderOwner(code, id) or isAdminId(code, id)
 def canModerate(code):
     return not not code and (isSpaceOwner(code) or not not me and isAdminId(code, me.clientId))
 def cleanAdmins(list):
-    def keep_a(a):
-        return a and typeof(a.id) == "string" and a.id
-    def map_a(a):
-        return {"id": a.id.slice(0, 64), "name": String(a.name or "?").slice(0, 24)}
-    return (list if Array.isArray(list) else []).filter(keep_a).slice(0, 50).map(map_a)
+    return (list if Array.isArray(list) else []).filter(lambda a: a and typeof(a.id) == "string" and a.id).slice(0, 50).map(lambda a: {"id": a.id.slice(0, 64), "name": String(a.name or "?").slice(0, 24)})
 def cleanWords(list):
     seen = Set()
-    def map_w(w):
-        return String(w or "").trim().slice(0, 40)
     def keep_w(w):
         k = w.toLowerCase()
         if not w or seen.has(k):
             return False
         seen.add(k)
         return True
-    return (list if Array.isArray(list) else []).map(map_w).filter(keep_w).slice(0, 200)
+    return (list if Array.isArray(list) else []).map(lambda w: String(w or "").trim().slice(0, 40)).filter(keep_w).slice(0, 200)
 # Save new admins and/or blocked words, then tell everyone linked right now!
 def setStaff(code, patch):
-    def find_x_4(x):
-        return x.code == code
-    s = spaces.find(find_x_4)
+    s = spaces.find(lambda x: x.code == code)
     if not s:
         return
     if patch.admins:
@@ -633,17 +590,11 @@ def setStaff(code, patch):
             pass
 # A linked browser shared the Space's staff list: the owner decides admins, staff decide blocked words!
 def onStaffFrame(code, from_, st):
-    def any_x_2(x):
-        return x.code == code
-    if not spaces.some(any_x_2):
+    if not spaces.some(lambda x: x.code == code):
         return
-    def find_x_5(x):
-        return x.code == code
-    s = spaces.find(find_x_5)
+    s = spaces.find(lambda x: x.code == code)
     if not s.owner:
-        def keep_p(p):
-            return p.from != from_
-        list = (pendingStaff[code] := pendingStaff[code] or []).filter(keep_p)
+        list = (pendingStaff[code] := pendingStaff[code] or []).filter(lambda p: p.from != from_)
         list.push({"from": from_, "st": st})
         pendingStaff[code] = list.slice(-10)
         return
@@ -671,9 +622,7 @@ def replayPendingStaff(code):
     if not list:
         return
     del pendingStaff[code]
-    def each_p(p):
-        return onStaffFrame(code, p.from, p.st)
-    list.forEach(each_p)
+    list.forEach(lambda p: onStaffFrame(code, p.from, p.st))
 def blockedWordIn(code, text):
     t = String(text or "")
     if not t:
@@ -709,9 +658,7 @@ def resolveTarget(name):
     key = String(name or "").trim().toLowerCase().replace(regex(r"^@", ""), "")
     if not key:
         return None
-    def find_u_4(u):
-        return u.name.toLowerCase() == key
-    hit = getKnownUsers({"includeHidden": True}).find(find_u_4)
+    hit = getKnownUsers({"includeHidden": True}).find(lambda u: u.name.toLowerCase() == key)
     if hit:
         return {"id": hit.id or None, "name": hit.name}
     return None
@@ -796,9 +743,7 @@ def onModMessage(code, m):
     # forged or unverifiable: ignore!
     if not byOwner and (action == "admin" or action == "demote"):
         return
-    def find_s(s):
-        return s.code == code
-    space = spaces.find(find_s)
+    space = spaces.find(lambda s: s.code == code)
     sname = space and space.name or code
     ownerName = space and space.ownerName or m.name if byOwner else String(m.name or "An admin").slice(0, 24)
     target = mod.target or {}
@@ -809,9 +754,7 @@ def onModMessage(code, m):
         word = String(mod.text or "").trim().slice(0, 40)
         if not word:
             return
-        def keep_w_2(w):
-            return w.toLowerCase() != word.toLowerCase()
-        words = staffOf(code).words.filter(keep_w_2)
+        words = staffOf(code).words.filter(lambda w: w.toLowerCase() != word.toLowerCase())
         if action == "blockword":
             words.push(word)
         setStaff(code, {"words": words, "at": m.at})
@@ -820,9 +763,7 @@ def onModMessage(code, m):
     if action == "admin" or action == "demote":
         if not target.id:
             return
-        def keep_a_2(a):
-            return a.id != target.id
-        admins = staffOf(code).admins.filter(keep_a_2)
+        admins = staffOf(code).admins.filter(lambda a: a.id != target.id)
         if action == "admin":
             admins.push({"id": target.id, "name": tname})
         setStaff(code, {"admins": admins, "at": m.at})
@@ -899,9 +840,7 @@ def checkModTarget(target, splitName):
         showLocalNotice("You cannot target yourself!")
         uiSound("error")
         return False
-    def find_s_2(s):
-        return s.code == activeCode
-    space = spaces.find(find_s_2)
+    space = spaces.find(lambda s: s.code == activeCode)
     if space and space.owner and target.id and target.id == space.owner:
         showLocalNotice("That is the Space owner — untouchable!")
         uiSound("error")
@@ -925,9 +864,7 @@ def refreshStaffUi():
 def doAdminCmd(cmd, rest):
     st = staffOf(activeCode)
     if not rest:
-        def map_a_2(a):
-            return "@" + a.name
-        showLocalNotice("Admins: " + st.admins.map(map_a_2).join(", ") + "!" if st.admins.length else "No admins yet! The owner can add one with /admin @name!")
+        showLocalNotice("Admins: " + st.admins.map(lambda a: "@" + a.name).join(", ") + "!" if st.admins.length else "No admins yet! The owner can add one with /admin @name!")
         return True
     if not isSpaceOwner(activeCode):
         showLocalNotice("Only the Space owner and admins can use /" + cmd + "!")
@@ -955,9 +892,7 @@ def doAdminCmd(cmd, rest):
     msg = sendMod(activeCode, cmd, target, "")
     if not msg:
         return True
-    def keep_a_3(a):
-        return a.id != target.id
-    admins = st.admins.filter(keep_a_3)
+    admins = st.admins.filter(lambda a: a.id != target.id)
     if cmd == "admin":
         admins.push({"id": target.id, "name": target.name})
     setStaff(activeCode, {"admins": admins, "at": msg.at})
@@ -977,9 +912,7 @@ def doBlockwordCmd(cmd, rest):
         uiSound("error")
         return True
     word = word.slice(0, 40)
-    def any_w(w):
-        return w.toLowerCase() == word.toLowerCase()
-    has = st.words.some(any_w)
+    has = st.words.some(lambda w: w.toLowerCase() == word.toLowerCase())
     if cmd == "blockword" and has:
         showLocalNotice("“" + word + "” is already blocked!")
         return True
@@ -989,9 +922,7 @@ def doBlockwordCmd(cmd, rest):
     msg = sendMod(activeCode, cmd, {"id": None, "name": ""}, word)
     if not msg:
         return True
-    def keep_w_3(w):
-        return w.toLowerCase() != word.toLowerCase()
-    words = st.words.filter(keep_w_3)
+    words = st.words.filter(lambda w: w.toLowerCase() != word.toLowerCase())
     if cmd == "blockword":
         words.push(word)
     setStaff(activeCode, {"words": words, "at": msg.at})
@@ -1072,11 +1003,7 @@ def parseDeleteSpec(rest, total):
     s = String(rest or "").trim()
     if not s:
         return {"nums": [], "error": "Give message numbers! Try /delete 1-3&5!"}
-    def map_x(x):
-        return x.trim()
-    def keep_x(x):
-        return x.length
-    parts = s.split("&").map(map_x).filter(keep_x)
+    parts = s.split("&").map(lambda x: x.trim()).filter(lambda x: x.length)
     if not parts.length:
         return {"nums": [], "error": "Give message numbers! Try /delete 1-3&5!"}
     set = Set()
@@ -1097,15 +1024,9 @@ def parseDeleteSpec(rest, total):
             set.add(n)
     if not set.size:
         return {"nums": [], "error": "Nothing to delete!"}
-    def compare_x(x, y):
-        return x - y
-    return {"nums": [*set].sort(compare_x), "error": None}
+    return {"nums": list(set).sort(lambda x, y: x - y), "error": None}
 def compactRanges(nums):
-    def keep_n(n):
-        return n >= 1
-    def compare_x_2(x, y):
-        return x - y
-    sorted = [*Set(nums)].map(Number).filter(keep_n).sort(compare_x_2)
+    sorted = list(Set(nums)).map(Number).filter(lambda n: n >= 1).sort(lambda x, y: x - y)
     if not sorted.length:
         return ""
     out = []
@@ -1245,11 +1166,7 @@ hiddenUsers = []
 # [{name, key}] — filtered out of @ suggestions!
 def loadHiddenUsers():
     saved = storeGet("antimony_hidden_users", [])
-    def keep_u_4(u):
-        return u and u.key
-    def map_u_2(u):
-        return {"name": String(u.name or u.key).slice(0, 24), "key": String(u.key).toLowerCase().slice(0, 24)}
-    hiddenUsers = saved.filter(keep_u_4).map(map_u_2) if Array.isArray(saved) else []
+    hiddenUsers = saved.filter(lambda u: u and u.key).map(lambda u: {"name": String(u.name or u.key).slice(0, 24), "key": String(u.key).toLowerCase().slice(0, 24)}) if Array.isArray(saved) else []
 def saveHiddenUsers():
     storeSet("antimony_hidden_users", hiddenUsers.slice(-200))
 def hideUser(name):
@@ -1257,9 +1174,7 @@ def hideUser(name):
     if clean.length < 2:
         return False
     key = clean.toLowerCase()
-    def any_u(u):
-        return u.key == key
-    if not hiddenUsers.some(any_u):
+    if not hiddenUsers.some(lambda u: u.key == key):
         hiddenUsers.push({"name": clean, "key": key})
         if hiddenUsers.length > 200:
             hiddenUsers = hiddenUsers.slice(-200)
@@ -1276,9 +1191,7 @@ def unhideUser(name):
     key = String(name or "").trim().toLowerCase()
     if not key:
         return False
-    def keep_u_5(u):
-        return u.key != key
-    hiddenUsers = hiddenUsers.filter(keep_u_5)
+    hiddenUsers = hiddenUsers.filter(lambda u: u.key != key)
     saveHiddenUsers()
     updateFilterButton()
     renderHiddenList()
@@ -1338,9 +1251,7 @@ def renderHiddenList():
             empty.innerText = "Nobody hidden! Everyone shows up in @ suggestions!"
             list.appendChild(empty)
             return
-        def compare_a_2(a, b):
-            return a.name.localeCompare(b.name)
-        for u in hiddenUsers.slice().sort(compare_a_2):
+        for u in hiddenUsers.slice().sort(lambda a, b: a.name.localeCompare(b.name)):
             row = document.createElement("div")
             row.className = "hidden-row"
             label = document.createElement("span")
@@ -1350,9 +1261,7 @@ def renderHiddenList():
             btn.className = "mini-btn"
             btn.innerText = "Unhide"
             btn.title = "Suggest @" + u.name + " again!"
-            def onclick_2():
-                return unhideUser(u.key)
-            btn.onclick = onclick_2
+            btn.onclick = lambda: unhideUser(u.key)
             row.appendChild(label)
             row.appendChild(btn)
             list.appendChild(row)
@@ -1372,9 +1281,7 @@ def initFilter():
         all = document.getElementById("unhide-all-btn")
         if all and not all.dataset.wired:
             all.dataset.wired = "1"
-            def onclick_3():
-                return unhideAllUsers()
-            all.onclick = onclick_3
+            all.onclick = lambda: unhideAllUsers()
     except Exception as e:
         pass
 # ---------- Identity (your "account" lives in this browser!) ----------
@@ -1449,25 +1356,21 @@ def renderSpaces():
             badge.innerText = "99+" if badgeCount > 99 else String(badgeCount)
             badge.title = badgeCount + " mention" + ("" if badgeCount == 1 else "s") + "!"
             b.appendChild(badge)
-        def onclick_4():
-            return openSpace(s.code)
-        b.onclick = onclick_4
+        b.onclick = lambda: openSpace(s.code)
         x = document.createElement("button")
         x.className = "leave-btn"
         x.innerText = "✖"
         x.title = "Leave " + s.name + "!"
-        def onclick_5(e):
+        def onclick_2(e):
             e.stopPropagation()
             askLeaveSpace(s.code)
-        x.onclick = onclick_5
+        x.onclick = onclick_2
         row.appendChild(b)
         row.appendChild(x)
         list.appendChild(row)
     spaces.forEach(each_s_2)
 def askLeaveSpace(code):
-    def find_x_6(x):
-        return x.code == code
-    s = spaces.find(find_x_6)
+    s = spaces.find(lambda x: x.code == code)
     if s and confirm(f"Leave {s.name}? Its local history goes too!"):
         leaveSpace(code)
 def leaveSpace(code):
@@ -1477,9 +1380,7 @@ def leaveSpace(code):
             mesh.unsubscribe([topicMsg(code), topicDir(code), ROOT + "/presence/" + code + "/+"])
         except Exception as e:
             pass
-    def keep_s(s):
-        return s.code != code
-    spaces = spaces.filter(keep_s)
+    spaces = spaces.filter(lambda s: s.code != code)
     saveSpaces()
     try:
         localStorage.removeItem(histKey(code))
@@ -1865,14 +1766,10 @@ def togglePostSubject():
     uiSound("click")
     return False
 def setPostTone(id):
-    def any_t(t):
-        return t.id == id
-    postTone = id if POST_TONES.some(any_t) else "white"
+    postTone = id if POST_TONES.some(lambda t: t.id == id) else "white"
     btn = dockEl("post-tone-btn")
     if btn:
-        def find_x_7(x):
-            return x.id == postTone
-        t = POST_TONES.find(find_x_7)
+        t = POST_TONES.find(lambda x: x.id == postTone)
         btn.innerText = t.dot + " " + t.label
     prev = dockEl("post-preview")
     if prev:
@@ -1880,9 +1777,7 @@ def setPostTone(id):
         if postTone != "white":
             prev.classList.add("tone-" + postTone)
 def cyclePostTone():
-    def find_index_t(t):
-        return t.id == postTone
-    i = POST_TONES.findIndex(find_index_t)
+    i = POST_TONES.findIndex(lambda t: t.id == postTone)
     setPostTone(POST_TONES[(i + 1) % POST_TONES.length].id)
     uiSound("click")
     return False
@@ -2137,14 +2032,10 @@ def joinSpace():
     joinSpaceByCode(code)
 # A WebRTC peer handed over its recent history: merge what we missed!
 def mergeSyncedHistory(code, items):
-    def any_s(s):
-        return s.code == code
-    if not spaces.some(any_s):
+    if not spaces.some(lambda s: s.code == code):
         return
     hist = loadHist(code)
-    def map_m(m):
-        return m.id
-    have = Set(hist.map(map_m))
+    have = Set(hist.map(lambda m: m.id))
     added = 0
     for it in items:
         if not it or typeof(it.id) != "string" or have.has(it.id) or typeof(it.body) != "string" or typeof(it.from) != "string":
@@ -2168,9 +2059,7 @@ def mergeSyncedHistory(code, items):
         added += 1
     if not added:
         return
-    def compare_a_3(a, b):
-        return (a.at or 0) - (b.at or 0)
-    hist.sort(compare_a_3)
+    hist.sort(lambda a, b: (a.at or 0) - (b.at or 0))
     saveHist(code, hist)
     if code == activeCode:
         renderHistory()
@@ -2184,9 +2073,7 @@ def joinSpaceByCode(rawCode):
         alert("You are banned from this Space! Ask the owner for /unban!")
         uiSound("error")
         return False
-    def any_s_2(s):
-        return s.code == code
-    if not spaces.some(any_s_2):
+    if not spaces.some(lambda s: s.code == code):
         spaces.push({"code": code, "name": code, "description": "Resolving…", "mine": False})
         saveSpaces()
     closeModals()
@@ -2223,9 +2110,7 @@ def topicDir(code):
 def topicPresence(code, id):
     return f"{ROOT}/presence/{code}/{id}"
 def spaceMsgTopics():
-    def map_s(s):
-        return topicMsg(s.code)
-    return spaces.map(map_s)
+    return spaces.map(lambda s: topicMsg(s.code))
 def subscribeAllSpaceMsgs():
     try:
         topics = spaceMsgTopics()
@@ -2246,9 +2131,7 @@ def openSpace(code):
     clearMentionBadge(code)
     resetMentionComposer()
     renderSpaces()
-    def find_s_3(s):
-        return s.code == code
-    space = spaces.find(find_s_3) or {"code": code, "name": code, "description": ""}
+    space = spaces.find(lambda s: s.code == code) or {"code": code, "name": code, "description": ""}
     document.getElementById("empty-chat").style.display = "none"
     document.getElementById("chat-view").style.display = "flex"
     document.getElementById("chat-name").innerText = "# " + space.name
@@ -2256,7 +2139,7 @@ def openSpace(code):
     invite = document.getElementById("invite-code")
     invite.innerText = "Invite: " + code
     invite.title = "Copy invite link! Share it, friends click Join on the invite page!"
-    def onclick_6():
+    def onclick_3():
         link = inviteUrl(code)
         try:
             if navigator.clipboard:
@@ -2269,7 +2152,7 @@ def openSpace(code):
         def later_4():
             invite.innerText = "Invite: " + code
         setTimeout(later_4, 1200)
-    invite.onclick = onclick_6
+    invite.onclick = onclick_3
     renderHistory()
     subscribeAllSpaceMsgs()
     mesh.subscribe([topicDir(code), ROOT + "/presence/" + code + "/+"])
@@ -2292,17 +2175,11 @@ def leaveView(clearActive=True):
         document.getElementById("empty-chat").style.display = "block"
         document.getElementById("chat-view").style.display = "none"
 def isUnresolved(code):
-    def find_x_8(x):
-        return x.code == code
-    s = spaces.find(find_x_8)
+    s = spaces.find(lambda x: x.code == code)
     return not not (s and not s.mine and s.name == s.code)
 def updateMeta():
-    def keep_m_2(m):
-        return m.online
-    online = [*members.values()].filter(keep_m_2).length
-    def find_s_4(s):
-        return s.code == activeCode
-    space = spaces.find(find_s_4)
+    online = list(members.values()).filter(lambda m: m.online).length
+    space = spaces.find(lambda s: s.code == activeCode)
     js(r"""const names = [...members.entries()].filter(([, m]) => m.online).map(([id, m]) => m.name + (isSenderOwner(activeCode, id) ? ' 👑' : isAdminId(activeCode, id) ? ' 🛡' : '')).slice(0, 12).join(', ');""")
     declare names
     metaEl = document.getElementById("chat-meta")
@@ -2315,9 +2192,7 @@ def updateMeta():
             metaEl.innerText = "Still resolving… Waiting for host! (" + live + "/" + total + " relays)! Click to retry! · " + online + " online!"
         metaEl.style.cursor = "pointer"
         metaEl.title = "Retry resolving this Space!"
-        def onclick_7():
-            return retryResolving()
-        metaEl.onclick = onclick_7
+        metaEl.onclick = lambda: retryResolving()
     else:
         metaEl.innerText = (space and space.description or "No description!") + f" · {online} online!"
         metaEl.style.cursor = ""
@@ -2355,9 +2230,7 @@ def saveHist(code, list):
     if trySaveHist(code, trimmed):
         return
     # Still failing: keep last text messages only!
-    def keep_m_3(m):
-        return not (m and m.kind == "file")
-    trySaveHist(code, trimmed.filter(keep_m_3).slice(-30))
+    trySaveHist(code, trimmed.filter(lambda m: not (m and m.kind == "file")).slice(-30))
 def trySaveHist(code, list):
     try:
         localStorage.setItem(histKey(code), JSON.stringify(list))
@@ -2461,7 +2334,7 @@ def shareFile(el):
         uiSound("error")
     return False
 def shareFolder(el):
-    files = [*el.files] if el and el.files else []
+    files = list(el.files) if el and el.files else []
     if el:
         el.value = ""
     if not files.length:
@@ -2487,10 +2360,6 @@ def shareFolder(el):
         return False
     code = activeCode
     uiSound("open")
-    def map_f(f):
-        def then_buf(buf):
-            return {"f": f, "buf": buf}
-        return f.arrayBuffer().then(then_buf)
     def then_items(items):
         if not me or activeCode != code:
             alert("You switched Spaces — pick the folder again!")
@@ -2518,7 +2387,7 @@ def shareFolder(el):
     def on_error_2():
         alert("Could not read that folder!")
         uiSound("error")
-    Promise.all(files.map(map_f)).then(then_items).catch(on_error_2)
+    Promise.all(files.map(lambda f: f.arrayBuffer().then(lambda buf: {"f": f, "buf": buf}))).then(then_items).catch(on_error_2)
     return False
 def singleFileLimit():
     # Respect the TRAFFIC relay: EMQX drops packets over ~1 MB!
@@ -2639,9 +2508,7 @@ def pumpSendQueue(t):
         try:
             if not mesh.connected:
                 return
-            def any_s_3(s):
-                return s.code == t.code
-            if not spaces.some(any_s_3):
+            if not spaces.some(lambda s: s.code == t.code):
                 clearInterval(t.sendTimer)
                 t.sendTimer = None
                 t.failed = True
@@ -2742,9 +2609,7 @@ def onFileRetry(code, m):
     cache = sentChunkCache.get(String(r.t or ""))
     if not cache or not mesh.connected or not me:
         return
-    def keep_i(i):
-        return Number.isInteger(i) and i >= 0 and i < cache.chunks.length
-    missing = (r.missing if Array.isArray(r.missing) else []).filter(keep_i).slice(0, 500)
+    missing = (r.missing if Array.isArray(r.missing) else []).filter(lambda i: Number.isInteger(i) and i >= 0 and i < cache.chunks.length).slice(0, 500)
     for i in missing:
         try:
             mesh.publish(topicMsg(code), JSON.stringify({"v": 1, "id": r.t + ":" + i, "from": me.clientId, "name": me.name, "kind": "file-chunk", "chunk": {"t": r.t, "i": i, "d": cache.chunks[i]}}), False)
@@ -2755,9 +2620,7 @@ def scheduleRetryCheck(t):
         clearTimeout(t.retryTimer)
     except Exception as e:
         pass
-    def later_6():
-        return checkTransfer(t)
-    t.retryTimer = setTimeout(later_6, RETRY_WAIT_MS)
+    t.retryTimer = setTimeout(lambda: checkTransfer(t), RETRY_WAIT_MS)
 def checkTransfer(t):
     if not t or t.done or t.failed:
         return
@@ -2874,9 +2737,7 @@ def zipCrc32(bytes):
         c = _zipCrcTable[(c ^ bytes[i]) & 0xFF] ^ c >>> 8
     return (c ^ 0xFFFFFFFF) >>> 0
 def cleanZipPath(p):
-    def keep_seg(seg):
-        return seg and seg != "." and seg != ".."
-    return String(p or "").split("/").filter(keep_seg).join("/").slice(0, 500)
+    return String(p or "").split("/").filter(lambda seg: seg and seg != "." and seg != "..").join("/").slice(0, 500)
 def b64encodeBytes(bytes):
     s = ""
     STEP = 0x8000
@@ -2904,23 +2765,17 @@ def buildStoredZip(entries):
         time = (d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1) & 0xFFFF
         date = (d.getFullYear() - 1980 << 9 | d.getMonth() + 1 << 5 | d.getDate()) & 0xFFFF
         lh = [w32(0x04034b50), w16(20), w16(0x0800), w16(0), w16(time), w16(date), w32(crc), w32(data.length), w32(data.length), w16(nameB.length), w16(0), nameB, data]
-        def reduce_n(n, p):
-            return n + p.length
-        lhSize = lh.reduce(reduce_n, 0)
+        lhSize = lh.reduce(lambda n, p: n + p.length, 0)
         locals.push(*lh)
         centrals.push([w32(0x02014b50), w16(20), w16(20), w16(0x0800), w16(0), w16(time), w16(date), w32(crc), w32(data.length), w32(data.length), w16(nameB.length), w16(0), w16(0), w16(0), w16(0), w32(0), w32(offset), nameB])
         offset += lhSize
     centralParts = []
     for parts in centrals:
         centralParts.push(*parts)
-    def reduce_n_2(n, p):
-        return n + p.length
-    cdSize = centralParts.reduce(reduce_n_2, 0)
+    cdSize = centralParts.reduce(lambda n, p: n + p.length, 0)
     end = [w32(0x06054b50), w16(0), w16(0), w16(centrals.length), w16(centrals.length), w32(cdSize), w32(offset), w16(0)]
     all = [*locals, *centralParts, *end]
-    def reduce_n_3(n, p):
-        return n + p.length
-    total = all.reduce(reduce_n_3, 0)
+    total = all.reduce(lambda n, p: n + p.length, 0)
     out = Uint8Array(total)
     o = 0
     for p in all:
@@ -3054,16 +2909,14 @@ def onChatMessage(code, payload):
         return
     seenIds.add(m.id)
     if seenIds.size > 500:
-        seenIds = Set([*seenIds].slice(-300))
+        seenIds = Set(list(seenIds).slice(-300))
     if m.kind == "mod":
         onModMessage(code, m)
         return
     m.body = String(m.body).slice(0, 2000)
     # Boards: only the owner and admins post (once we know who the owner is)!
     block:
-        def find_x_9(x):
-            return x.code == code
-        sp = spaces.find(find_x_9)
+        sp = spaces.find(lambda x: x.code == code)
         if sp and sp.owner and not isStaffId(code, m.from):
             return
     if blockedMessage(code, m):
@@ -3105,9 +2958,7 @@ def onDirMessage(code, payload):
         return
     if not d or not d.name:
         return
-    def find_x_10(x):
-        return x.code == code
-    s = spaces.find(find_x_10)
+    s = spaces.find(lambda x: x.code == code)
     if s and not s.mine:
         s.name = String(d.name).slice(0, 40)
         s.description = String(d.description or "").slice(0, 200)
@@ -3134,9 +2985,7 @@ def onPresenceMessage(clientId, payload):
         return
     if not p:
         return
-    def map_r(r):
-        return String(r).slice(0, 40)
-    peerRelays = p.relays.map(map_r).slice(0, 6) if Array.isArray(p.relays) else []
+    peerRelays = p.relays.map(lambda r: String(r).slice(0, 40)).slice(0, 6) if Array.isArray(p.relays) else []
     if me and clientId == me.clientId:
         if p.online == False:
             members.delete(clientId)
@@ -3212,9 +3061,7 @@ def flushOutbox():
         if not Array.isArray(list) or not list.length:
             del o[code]
             continue
-        def any_s_4(s):
-            return s.code == code
-        if isBanned(code) or not spaces.some(any_s_4):
+        if isBanned(code) or not spaces.some(lambda s: s.code == code):
             del o[code]
             continue
         if not canModerate(code):
@@ -3258,34 +3105,26 @@ def setConn(on, label):
         dot.classList.toggle("on", not not on)
         dot.style.cursor = "pointer"
         dot.title = "Connection! Click to retry!"
-        def onclick_8():
-            return reconnectNow()
-        dot.onclick = onclick_8
+        dot.onclick = lambda: reconnectNow()
     lab = document.getElementById("conn-label")
     if lab:
         lab.innerText = label or ("Live!" if on else "Connecting…")
         lab.style.cursor = "pointer"
         lab.title = "Click to reconnect!"
-        def onclick_9():
-            return reconnectNow()
-        lab.onclick = onclick_9
+        lab.onclick = lambda: reconnectNow()
 def relayHost(url):
     try:
         return URL(url).hostname.replace(regex(r"^broker\.", ""), "")
     except Exception as e:
         return url
 def relaysConnected():
-    def keep_r(r):
-        return r.mqtt and r.mqtt.connected
-    return relays.filter(keep_r)
+    return relays.filter(lambda r: r.mqtt and r.mqtt.connected)
 # Centralized traffic! ONE preferred relay (first connected in BROKERS
 # order = central when reachable) carries everything, so all devices meet
 # on the same broker! Other live relays are hot standby for instant failover!
 def preferredRelay():
     for url in BROKERS:
-        def find_r(r):
-            return r.url == url
-        e = relays.find(find_r)
+        e = relays.find(lambda r: r.url == url)
         if e and e.mqtt and e.mqtt.connected:
             return e
     return None
@@ -3335,7 +3174,7 @@ def syncSubscription():
     if not p or not wantedSubs.size:
         return
     try:
-        p.mqtt.subscribe([*wantedSubs])
+        p.mqtt.subscribe(list(wantedSubs))
     except Exception as e:
         pass
 def meshRoute(topic, payload, fromEntry):
@@ -3402,7 +3241,7 @@ def bridgePacket(topic, payload, fromEntry, retain):
                 return
             bridgedIds.add(m.id)
             if bridgedIds.size > 1000:
-                bridgedIds = Set([*bridgedIds].slice(-600))
+                bridgedIds = Set(list(bridgedIds).slice(-600))
         m.b = 1
         out = JSON.stringify(m)
         for r in relaysConnected():
@@ -3441,11 +3280,9 @@ def refreshConn():
         lastPreferredUrl = cur
         if was and cur:
             try:
-                def find_r_2(r):
-                    return r.url == was
-                old = relays.find(find_r_2)
+                old = relays.find(lambda r: r.url == was)
                 if old and old.mqtt and old.mqtt.connected:
-                    old.mqtt.unsubscribe([*wantedSubs])
+                    old.mqtt.unsubscribe(list(wantedSubs))
             except Exception as e:
                 pass
         if p:
@@ -3517,9 +3354,7 @@ def nudgeUnresolvedDir():
     try:
         if not me or not activeCode:
             return
-        def find_x_11(x):
-            return x.code == activeCode
-        s = spaces.find(find_x_11)
+        s = spaces.find(lambda x: x.code == activeCode)
         if not s or s.name != s.code:
             return
         if mesh.connected:
@@ -3535,7 +3370,7 @@ def watchResolving(code):
         clearTimeout(resolveTimer)
     except Exception as e:
         pass
-    def later_7():
+    def later_6():
         try:
             if activeCode != code or not isUnresolved(code):
                 return
@@ -3549,7 +3384,7 @@ def watchResolving(code):
             uiSound("error")
         except Exception as e:
             pass
-    resolveTimer = setTimeout(later_7, 8000)
+    resolveTimer = setTimeout(later_6, 8000)
 def retryResolving():
     try:
         uiSound("click")
@@ -3577,10 +3412,10 @@ def scheduleRelayRetry(entry):
     entry.failCount = (entry.failCount or 0) + 1
     wait = relayBackoffMs(entry)
     entry.nextRetryAt = Date.now() + wait
-    def later_8():
+    def later_7():
         if me:
             dialRelay(entry)
-    entry.retryTimer = setTimeout(later_8, wait)
+    entry.retryTimer = setTimeout(later_7, wait)
     refreshConn()
 def reconnectNow():
     try:
@@ -3687,7 +3522,7 @@ def dialRelay(entry):
         return
     entry.mqtt = m
     done = False
-    def later_9():
+    def later_8():
         if done:
             return
         done = True
@@ -3699,7 +3534,7 @@ def dialRelay(entry):
             entry.mqtt = None
         scheduleRelayRetry(entry)
         refreshConn()
-    failTimer = setTimeout(later_9, 7000)
+    failTimer = setTimeout(later_8, 7000)
     def onopen_2():
         if done or entry.mqtt != m or not me:
             return
@@ -3714,9 +3549,7 @@ def dialRelay(entry):
                 activeBrokerUrl = entry.url
             except Exception as e:
                 pass
-        def onmessage_2(t, p):
-            return meshRoute(t, p, entry)
-        m.onmessage = onmessage_2
+        m.onmessage = lambda t, p: meshRoute(t, p, entry)
         def onclose_2():
             if entry.mqtt != m:
                 return
@@ -3728,7 +3561,7 @@ def dialRelay(entry):
             pass
         m.onerror = onerror_3
         try:
-            subs = [*wantedSubs]
+            subs = list(wantedSubs)
             if subs.length:
                 m.subscribe(subs)
         except Exception as e:
@@ -3799,18 +3632,16 @@ def connect():
         setConn(False, "Offline! Check Wi-Fi!")
     else:
         setConn(False, "Connecting…")
-    def map_url(url):
-        return {"url": url, "host": relayHost(url), "mqtt": None, "retryTimer": None, "failCount": 0, "nextRetryAt": 0}
-    relays = BROKERS.map(map_url)
+    relays = BROKERS.map(lambda url: {"url": url, "host": relayHost(url), "mqtt": None, "retryTimer": None, "failCount": 0, "nextRetryAt": 0})
     # Stagger dials so one slow relay can't hog the burst + first win lands fast!
     def each_entry(entry, i):
         if i == 0:
             dialRelay(entry)
         else:
-            def later_10():
+            def later_9():
                 if me and relays.includes(entry) and not (entry.mqtt and entry.mqtt.connected):
                     dialRelay(entry)
-            setTimeout(later_10, i * 400)
+            setTimeout(later_9, i * 400)
     relays.forEach(each_entry)
     refreshConn()
     clearInterval(heartbeatTimer)
@@ -3946,16 +3777,10 @@ def wireKdTypingIcon():
         return
     input.dataset.kdWired = "1"
     # Keydown while typing: re-check on every keystroke + paste + cut!
-    def on_keydown_2():
-        return requestAnimationFrame(updateKdTypingIcon)
-    input.addEventListener("keydown", on_keydown_2)
+    input.addEventListener("keydown", lambda: requestAnimationFrame(updateKdTypingIcon))
     input.addEventListener("input", updateKdTypingIcon)
-    def on_paste():
-        return requestAnimationFrame(updateKdTypingIcon)
-    input.addEventListener("paste", on_paste)
-    def on_cut():
-        return requestAnimationFrame(updateKdTypingIcon)
-    input.addEventListener("cut", on_cut)
+    input.addEventListener("paste", lambda: requestAnimationFrame(updateKdTypingIcon))
+    input.addEventListener("cut", lambda: requestAnimationFrame(updateKdTypingIcon))
     updateKdTypingIcon()
 def enterApp():
     document.getElementById("auth-view").style.display = "none"
@@ -3973,34 +3798,12 @@ def enterApp():
     except Exception as e:
         pass
 # ---------- Board network (WebRTC only!) ----------
-def me_2():
-    return me
-def space_of(c):
-    def find_s_5(s):
-        return s.code == c
-    return spaces.find(find_s_5)
 def staff_2(c):
     st = staffOf(c)
     return {"admins": st.admins, "adminsAt": st.adminsAt, "words": st.words, "wordsAt": st.wordsAt}
-def on_staff(c, from_, st):
-    return onStaffFrame(c, from_, st)
-def deliver_2(t, p):
-    return meshRoute(t, p, None)
-def publish_2(t, p):
-    return mesh.publish(t, p, False)
-def subscribe_2(t):
-    return mesh.subscribe(t)
-def unsubscribe_2(t):
-    return mesh.unsubscribe(t)
-def history_2(c):
-    return loadHist(c)
-def on_sync(c, items):
-    return mergeSyncedHistory(c, items)
-def toast_2(m):
-    return showLocalNotice(m)
 def on_change():
     pass
-nets = createNets({"root": ROOT, "label": "antimony", "me": me_2, "spaceOf": space_of, "staff": staff_2, "onStaff": on_staff, "deliver": deliver_2, "sig": {"publish": publish_2, "subscribe": subscribe_2, "unsubscribe": unsubscribe_2}, "history": history_2, "onSync": on_sync, "toast": toast_2, "onChange": on_change})
+nets = createNets({"root": ROOT, "label": "antimony", "me": lambda: me, "spaceOf": lambda c: spaces.find(lambda s: s.code == c), "staff": staff_2, "onStaff": lambda c, from_, st: onStaffFrame(c, from_, st), "deliver": lambda t, p: meshRoute(t, p, None), "sig": {"publish": lambda t, p: mesh.publish(t, p, False), "subscribe": lambda t: mesh.subscribe(t), "unsubscribe": lambda t: mesh.unsubscribe(t)}, "history": lambda c: loadHist(c), "onSync": lambda c, items: mergeSyncedHistory(c, items), "toast": lambda m: showLocalNotice(m), "onChange": on_change})
 # Inline handlers (the page uses onclick)!
 Object.assign(window, {"enterName": enterName, "switchName": switchName, "openSpaceModal": openSpaceModal, "openJoinModal": openJoinModal, "closeModals": closeModals, "createSpace": createSpace, "joinSpace": joinSpace, "joinSpaceByCode": joinSpaceByCode, "inviteUrl": inviteUrl, "getInviteCodeFromUrl": getInviteCodeFromUrl, "retryResolving": retryResolving, "reconnectNow": reconnectNow, "sendMessage": sendMessage, "shareFile": shareFile, "shareFolder": shareFolder, "askLeaveSpace": askLeaveSpace, "leaveSpace": leaveSpace, "toggleTheme": toggleTheme, "toggleMentionBadges": toggleMentionBadges, "pickMention": pickMention, "unstageMention": unstageMention, "openFilterModal": openFilterModal, "clearKnownUsers": clearKnownUsers, "openPostModal": openPostModal, "closePostModal": closePostModal, "minimizePostModal": minimizePostModal, "expandPostModal": expandPostModal, "wrapPost": wrapPost, "insertPostBlock": insertPostBlock, "insertPostText": insertPostText, "insertPostLink": insertPostLink, "insertPostMention": insertPostMention, "togglePostTools": togglePostTools, "togglePostSubject": togglePostSubject, "setPostTone": setPostTone, "cyclePostTone": cyclePostTone, "updatePostPreview": updatePostPreview, "updatePublishState": updatePublishState, "publishPost": publishPost, "schedulePost": schedulePost, "highlightAttach": highlightAttach, "unhighlightAttach": unhighlightAttach, "syncAttachLit": syncAttachLit, "pickAttach": pickAttach, "bumpAttachCount": bumpAttachCount, "toggleToolsMenu": toggleToolsMenu, "closeToolsMenu": closeToolsMenu, "isToolsMenuOpen": isToolsMenuOpen, "toolsMenuGo": toolsMenuGo, "toolsMenuPick": toolsMenuPick, "refreshComposer": refreshComposer})
 # ---------- Boot ----------

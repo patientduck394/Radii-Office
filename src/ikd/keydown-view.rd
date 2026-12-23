@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Humidnotes' own Keydown viewer: loads the Keydown engine, turns note text into safe page content, and puts a white layer behind see-through chip fades
 # (Dark Keydown), so every chip reads well on every theme.
 engine = None

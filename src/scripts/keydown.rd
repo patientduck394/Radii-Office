@@ -1,4 +1,3 @@
-# radix: js
 # keydown.js — the Keydown markup truth! Plain JavaScript, Node runs it as-is!
 # Imbuer (29 defs) and Formly (135 defs) share chunks here to prevent drift!
 def cls(open, close, className):

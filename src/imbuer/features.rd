@@ -1,4 +1,3 @@
-# radix: js
 # features.js — Imbuer's bigger features: conditional formatting, charts,
 # sparklines, sorting & filtering, notes, data tools, style galleries,
 # freeze panes and templates! (Loaded after app.js and ribbon.js.)
@@ -25,12 +24,8 @@ def cfPrepare():
                         nums.push(v)
                     key = String(v.code if isErrVal(v) else v).toLowerCase()
                     texts.set(key, (texts.get(key) or 0) + 1)
-            def compare_a(a, b):
-                return a - b
-            sorted = nums.slice().sort(compare_a)
-            def reduce_a(a, b):
-                return a + b
-            st = {"min": sorted[0] if sorted.length else 0, "max": sorted[sorted.length - 1] if sorted.length else 0, "avg": nums.reduce(reduce_a, 0) / nums.length if nums.length else 0, "sorted": sorted, "texts": texts}
+            sorted = nums.slice().sort(lambda a, b: a - b)
+            st = {"min": sorted[0] if sorted.length else 0, "max": sorted[sorted.length - 1] if sorted.length else 0, "avg": nums.reduce(lambda a, b: a + b, 0) / nums.length if nums.length else 0, "sorted": sorted, "texts": texts}
             if rule.type == "top" or rule.type == "bottom":
                 n = Math.max(1, Math.round(sorted.length * rule.n / 100)) if rule.pct else rule.n
                 st.cut = sorted[Math.max(0, sorted.length - n)] if rule.type == "top" else sorted[Math.min(sorted.length - 1, n - 1)]
@@ -144,9 +139,7 @@ async def cfRuleDialog(op):
         fields = "<div class=\"dlg-row\"><input class=\"dlg-input\" id=\"cf-a\" type=\"number\" value=\"10\" min=\"1\" style=\"width:90px\"><label class=\"dlg-check\"><input type=\"checkbox\" id=\"cf-pct\"> %</label></div>"
     elif op != "dup":
         fields = f"<input class=\"dlg-input\" id=\"cf-a\" value=\"{escapeHtml(String(def_))}\">"
-    def map_k(k):
-        return f"<option value=\"{k}\">{CF_PRESETS[k].label}</option>"
-    presets = Object.keys(CF_PRESETS).map(map_k).join("")
+    presets = Object.keys(CF_PRESETS).map(lambda k: f"<option value=\"{k}\">{CF_PRESETS[k].label}</option>").join("")
     def on_open(d):
         sel2 = d.querySelector("#cf-preset")
         def upd():
@@ -178,9 +171,7 @@ def cfDescribe(rule):
         case "scale":
             return ["Color Scale", R, ("<span class=\"cf-sw\" style=\"background:linear-gradient(90deg," + String(rule.colors.join(",")) + ")\"></span>")]
         case "icons":
-            def map_i(i):
-                return f"<b style=\"color:{i.color}\">{i.ch}</b>"
-            return ["Icon Set: " + rule.set, R, (CF_ICONS[rule.set] or []).map(map_i).join("")]
+            return ["Icon Set: " + rule.set, R, (CF_ICONS[rule.set] or []).map(lambda i: f"<b style=\"color:{i.color}\">{i.ch}</b>").join("")]
         case "cell":
             return [({"gt": "Value > ", "lt": "Value < ", "eq": "Value = ", "between": "Between ", "contains": "Contains "}[rule.op] or "") + rule.a + (" and " + rule.b if rule.op == "between" else ""), R, presetSwatch(rule.preset)]
         case "dup":
@@ -213,39 +204,31 @@ async def cfManage():
             del_ = e.target.closest("[data-del]")
             up = e.target.closest("[data-up]")
             if del_:
-                def change_fn_2():
-                    return s.cf.splice(+del_.dataset.del, 1)
-                change(change_fn_2)
+                change(lambda: s.cf.splice(+del_.dataset.del, 1))
                 draw(d)
             if up:
                 i = +up.dataset.up
-                def change_fn_3():
+                def change_fn_2():
                     const [x] = s.cf.splice(i, 1)
                     s.cf.splice(i - 1, 0, x)
-                change(change_fn_3)
+                change(change_fn_2)
                 draw(d)
         d.querySelector("#cf-list").addEventListener("click", on_click)
     await openDialog({"title": "Conditional Formatting Rules", "width": 520, "body": "<div id=\"cf-list\" class=\"cf-list\"></div>", "buttons": [{"label": "Done", "value": "ok", "primary": True}], "onOpen": on_open_2})
 def cfClear(all):
     s = sh()
     R = rng()
-    def change_fn_4():
+    def change_fn_3():
         if all:
             s.cf = []
         else:
-            def keep_rule(rule):
-                return rule.r1 < R.r0 or rule.r0 > R.r1 or rule.c1 < R.c0 or rule.c0 > R.c1
-            s.cf = s.cf.filter(keep_rule)
-    change(change_fn_4)
+            s.cf = s.cf.filter(lambda rule: rule.r1 < R.r0 or rule.r0 > R.r1 or rule.c1 < R.c0 or rule.c0 > R.c1)
+    change(change_fn_3)
     toast("Cleared every rule on this sheet!" if all else "Cleared rules from the selection!")
 # ==========================================
 # CELL STYLES & TABLE STYLES
 # ==========================================
-def map_c_ds1m(c, i):
-    return [f"Accent {i + 1}", {"fill": c, "color": "#ffffff"}]
-def map_c_ds1m_2(c, i):
-    return [f"20% - Accent {i + 1}", {"fill": mixHex(c, "#ffffff", 0.8)}]
-CELL_STYLES = [{"group": "Good, Bad and Neutral", "items": [["Normal", {}], ["Good", {"fill": "#c6efce", "color": "#006100"}], ["Bad", {"fill": "#ffc7ce", "color": "#9c0006"}], ["Neutral", {"fill": "#ffeb9c", "color": "#9c5700"}]]}, {"group": "Data and Model", "items": [["Calculation", {"fill": "#f2f2f2", "color": "#fa7d00", "b": True, "bt": "thin #7f7f7f", "bb": "thin #7f7f7f", "bl": "thin #7f7f7f", "br": "thin #7f7f7f"}], ["Check Cell", {"fill": "#a5a5a5", "color": "#ffffff", "b": True, "bt": "thick #3f3f3f", "bb": "thick #3f3f3f", "bl": "thick #3f3f3f", "br": "thick #3f3f3f"}], ["Explanatory", {"color": "#7f7f7f", "i": True}], ["Input", {"fill": "#ffcc99", "color": "#3f3f76", "bt": "thin #7f7f7f", "bb": "thin #7f7f7f", "bl": "thin #7f7f7f", "br": "thin #7f7f7f"}], ["Linked Cell", {"color": "#fa7d00", "bb": "double #ff8001"}], ["Note", {"fill": "#ffffcc", "bt": "thin #b2b2b2", "bb": "thin #b2b2b2", "bl": "thin #b2b2b2", "br": "thin #b2b2b2"}], ["Output", {"fill": "#f2f2f2", "color": "#3f3f3f", "b": True, "bt": "thin #3f3f3f", "bb": "thin #3f3f3f", "bl": "thin #3f3f3f", "br": "thin #3f3f3f"}], ["Warning Text", {"color": "#ff0000"}]]}, {"group": "Titles and Headings", "items": [["Title", {"size": 20, "b": True, "color": "#44546a"}], ["Heading 1", {"size": 16, "b": True, "color": "#44546a", "bb": "thick #4472c4"}], ["Heading 2", {"size": 14, "b": True, "color": "#44546a", "bb": "thick #a2b8e1"}], ["Heading 3", {"b": True, "color": "#44546a", "bb": "thin #8ea9db"}], ["Total", {"b": True, "bt": "thin #4472c4", "bb": "double #4472c4"}]]}, {"group": "Themed Cell Styles", "items": ["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map(map_c_ds1m).concat(["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map(map_c_ds1m_2))}, {"group": "Imbuer Gel", "items": [["Gel Lime", {"fill": GEL_COLORS[0], "color": "#1f4d00", "b": True}], ["Gel Sky", {"fill": GEL_COLORS[1], "color": "#073b66", "b": True}], ["Gel Rose", {"fill": GEL_COLORS[2], "color": "#6b0f2f", "b": True}], ["Gel Amber", {"fill": GEL_COLORS[3], "color": "#5a3d00", "b": True}], ["Gel Grape", {"fill": GEL_COLORS[4], "color": "#3a1670", "b": True}], ["Gel Mint", {"fill": GEL_COLORS[5], "color": "#0b4a3c", "b": True}], ["Gel Tangerine", {"fill": GEL_COLORS[6], "color": "#5c2600", "b": True}], ["Gel Glass", {"fill": GEL_COLORS[7], "color": "#2d3a4a", "b": True}]]}]
+CELL_STYLES = [{"group": "Good, Bad and Neutral", "items": [["Normal", {}], ["Good", {"fill": "#c6efce", "color": "#006100"}], ["Bad", {"fill": "#ffc7ce", "color": "#9c0006"}], ["Neutral", {"fill": "#ffeb9c", "color": "#9c5700"}]]}, {"group": "Data and Model", "items": [["Calculation", {"fill": "#f2f2f2", "color": "#fa7d00", "b": True, "bt": "thin #7f7f7f", "bb": "thin #7f7f7f", "bl": "thin #7f7f7f", "br": "thin #7f7f7f"}], ["Check Cell", {"fill": "#a5a5a5", "color": "#ffffff", "b": True, "bt": "thick #3f3f3f", "bb": "thick #3f3f3f", "bl": "thick #3f3f3f", "br": "thick #3f3f3f"}], ["Explanatory", {"color": "#7f7f7f", "i": True}], ["Input", {"fill": "#ffcc99", "color": "#3f3f76", "bt": "thin #7f7f7f", "bb": "thin #7f7f7f", "bl": "thin #7f7f7f", "br": "thin #7f7f7f"}], ["Linked Cell", {"color": "#fa7d00", "bb": "double #ff8001"}], ["Note", {"fill": "#ffffcc", "bt": "thin #b2b2b2", "bb": "thin #b2b2b2", "bl": "thin #b2b2b2", "br": "thin #b2b2b2"}], ["Output", {"fill": "#f2f2f2", "color": "#3f3f3f", "b": True, "bt": "thin #3f3f3f", "bb": "thin #3f3f3f", "bl": "thin #3f3f3f", "br": "thin #3f3f3f"}], ["Warning Text", {"color": "#ff0000"}]]}, {"group": "Titles and Headings", "items": [["Title", {"size": 20, "b": True, "color": "#44546a"}], ["Heading 1", {"size": 16, "b": True, "color": "#44546a", "bb": "thick #4472c4"}], ["Heading 2", {"size": 14, "b": True, "color": "#44546a", "bb": "thick #a2b8e1"}], ["Heading 3", {"b": True, "color": "#44546a", "bb": "thin #8ea9db"}], ["Total", {"b": True, "bt": "thin #4472c4", "bb": "double #4472c4"}]]}, {"group": "Themed Cell Styles", "items": ["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map(lambda c, i: [f"Accent {i + 1}", {"fill": c, "color": "#ffffff"}]).concat(["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map(lambda c, i: [f"20% - Accent {i + 1}", {"fill": mixHex(c, "#ffffff", 0.8)}]))}, {"group": "Imbuer Gel", "items": [["Gel Lime", {"fill": GEL_COLORS[0], "color": "#1f4d00", "b": True}], ["Gel Sky", {"fill": GEL_COLORS[1], "color": "#073b66", "b": True}], ["Gel Rose", {"fill": GEL_COLORS[2], "color": "#6b0f2f", "b": True}], ["Gel Amber", {"fill": GEL_COLORS[3], "color": "#5a3d00", "b": True}], ["Gel Grape", {"fill": GEL_COLORS[4], "color": "#3a1670", "b": True}], ["Gel Mint", {"fill": GEL_COLORS[5], "color": "#0b4a3c", "b": True}], ["Gel Tangerine", {"fill": GEL_COLORS[6], "color": "#5c2600", "b": True}], ["Gel Glass", {"fill": GEL_COLORS[7], "color": "#2d3a4a", "b": True}]]}]
 def previewStyle(st):
     css = ""
     if st.fill:
@@ -269,7 +252,7 @@ def previewStyle(st):
     return css
 def applyCellStyle(st):
     s = sh()
-    def change_fn_5():
+    def change_fn_4():
         def for_each_selected_fn_r(r, c):
             id = idOf(r, c)
             cur = s.styles[id] or {}
@@ -284,14 +267,10 @@ def applyCellStyle(st):
             else:
                 del s.styles[id]
         forEachSelected(for_each_selected_fn_r)
-    change(change_fn_5)
+    change(change_fn_4)
     pulseSelection()
 def galleryHtml(groups, cls):
-    def map_g(g, gi):
-        def map_it(it, ii):
-            return f"<button class=\"gal-item\" data-g=\"{gi}\" data-i=\"{ii}\" style=\"{previewStyle(it[1])}\" title=\"{escapeHtml(it[0])}\">{escapeHtml(it[0])}</button>"
-        return ("<div class=\"gal-head\">" + String(escapeHtml(g.group)) + "</div><div class=\"gal-grid\">" + String(g.items.map(map_it).join("")) + "</div>")
-    return ("<div class=\"gal " + String(cls or "") + "\">" + String(groups.map(map_g).join("")) + "</div>")
+    return ("<div class=\"gal " + String(cls or "") + "\">" + String(groups.map(lambda g, gi: ("<div class=\"gal-head\">" + String(escapeHtml(g.group)) + "</div><div class=\"gal-grid\">" + String(g.items.map(lambda it, ii: f"<button class=\"gal-item\" data-g=\"{gi}\" data-i=\"{ii}\" style=\"{previewStyle(it[1])}\" title=\"{escapeHtml(it[0])}\">{escapeHtml(it[0])}</button>").join("")) + "</div>")).join("")) + "</div>")
 TABLE_STYLES = [["Blue", "#4472c4"], ["Orange", "#ed7d31"], ["Gray", "#7f7f7f"], ["Gold", "#bf8f00"], ["Sky", "#2e86c1"], ["Green", "#548235"], ["Lime", "#5fa700"], ["Purple", "#7030a0"], ["Rose", "#c2185b"], ["Teal", "#00897b"]]
 def tableThumb(color, light):
     h = f"<span class=\"tt\" style=\"--tc:{color}\">"
@@ -309,7 +288,7 @@ def applyTableStyle(color, light):
     s = sh()
     band = mixHex(color, "#ffffff", 0.92 if light else 0.8)
     line = mixHex(color, "#ffffff", 0.45)
-    def change_fn_6():
+    def change_fn_5():
         cfor let r = R.r0; r <= R.r1; r += 1:
             cfor let c = R.c0; c <= R.c1; c += 1:
                 id = idOf(r, c)
@@ -335,7 +314,7 @@ def applyTableStyle(color, light):
         s.filter = {"r0": R.r0, "c0": R.c0, "r1": R.r1, "c1": R.c1, "cols": {}}
         sel.anchor = {"r": R.r0, "c": R.c0}
         sel.focus = {"r": R.r1, "c": R.c1}
-    change(change_fn_6, {"rebuild": True})
+    change(change_fn_5, {"rebuild": True})
     cfor let r = R.r0; r <= R.r1; r += 1:
         cfor let c = R.c0; c <= R.c1; c += 1:
             animCell(r, c, "pop", (r - R.r0) * 30 + (c - R.c0) * 12)
@@ -347,9 +326,7 @@ def applyTableStyle(color, light):
 selectedChart = None
 animateChartIds = Set()
 def chartSheetIndex(ch):
-    def find_index_s(s):
-        return s.charts.includes(ch)
-    i = book.sheets.findIndex(find_index_s)
+    i = book.sheets.findIndex(lambda s: s.charts.includes(ch))
     return book.active if i < 0 else i
 def chartData(ch):
     si = chartSheetIndex(ch)
@@ -414,11 +391,7 @@ def niceScale(lo, hi, ticks):
     span = hi - lo
     raw = span / Math.max(1, ticks)
     mag = Math.pow(10, Math.floor(Math.log10(raw)))
-    def map_m(m):
-        return m * mag
-    def find_s(s):
-        return s >= raw
-    step = [1, 2, 2.5, 5, 10].map(map_m).find(find_s) or 10 * mag
+    step = [1, 2, 2.5, 5, 10].map(lambda m: m * mag).find(lambda s: s >= raw) or 10 * mag
     min = Math.floor(lo / step) * step
     max = Math.ceil(hi / step) * step
     out = []
@@ -459,11 +432,7 @@ def chartSvg(ch, W, H):
     svg = f"<svg viewBox=\"0 0 {W} {H}\" width=\"{W}\" height=\"{H}\" font-size=\"11\" fill=\"{ink}\">"
     pie = ch.type == "pie" or ch.type == "doughnut"
     # Legend: centered rows that wrap to fit the card!
-    def map_c(c, i):
-        return {"name": c, "color": color(i)}
-    def map_s(s, i):
-        return {"name": s.name, "color": color(i)}
-    legendItems = (cats.map(map_c) if pie else series.map(map_s)).slice(0, 16)
+    legendItems = (cats.map(lambda c, i: {"name": c, "color": color(i)}) if pie else series.map(lambda s, i: {"name": s.name, "color": color(i)})).slice(0, 16)
     rowsL = [[]]
     lx = 0
     def each_it(it):
@@ -478,23 +447,15 @@ def chartSvg(ch, W, H):
     showLegend = pie or series.length > 1
     legendH = rowsL.length * 16 + 8 if showLegend else 0
     def map_row(row, ri):
-        def reduce_a_2(a, it):
-            return a + it.w + 10
-        width = row.reduce(reduce_a_2, -10)
+        width = row.reduce(lambda a, it: a + it.w + 10, -10)
         x0 = Math.max(4, (W - width) / 2)
         y = H - legendH + 14 + ri * 16
-        def map_it_2(it):
-            return f"<rect x=\"{(x0 + it.x).toFixed(1)}\" y=\"{y - 8}\" width=\"9\" height=\"9\" rx=\"2\" fill=\"{it.color}\"/><text x=\"{(x0 + it.x + 13).toFixed(1)}\" y=\"{y}\">{esc(it.name)}</text>"
-        return row.map(map_it_2).join("")
+        return row.map(lambda it: f"<rect x=\"{(x0 + it.x).toFixed(1)}\" y=\"{y - 8}\" width=\"9\" height=\"9\" rx=\"2\" fill=\"{it.color}\"/><text x=\"{(x0 + it.x + 13).toFixed(1)}\" y=\"{y}\">{esc(it.name)}</text>").join("")
     legendSvg = ("<g class=\"legend\">" + String(rowsL.map(map_row).join("")) + "</g>")
     bottom = legendH
     if pie:
-        def map_v(v):
-            return v if v and v > 0 else 0
-        vals = series[0].vals.map(map_v)
-        def reduce_a_3(a, b):
-            return a + b
-        total = vals.reduce(reduce_a_3, 0)
+        vals = series[0].vals.map(lambda v: v if v and v > 0 else 0)
+        total = vals.reduce(lambda a, b: a + b, 0)
         cx = W / 2
         cy = (H - bottom) / 2 + 2
         R = Math.max(10, Math.min(W, H - bottom) / 2 - 12)
@@ -519,10 +480,10 @@ def chartSvg(ch, W, H):
         return svg + legendSvg + "</svg>"
     all = []
     def each_s_2(s):
-        def each_v_2(v):
+        def each_v_3(v):
             if v is not null:
                 all.push(v)
-        return s.vals.forEach(each_v_2)
+        return s.vals.forEach(each_v_3)
     series.forEach(each_s_2)
     lo = Math.min(0, *all)
     hi = Math.max(0, *all)
@@ -530,13 +491,9 @@ def chartSvg(ch, W, H):
         lo = Math.min(*all)
         hi = Math.max(*all)
     sc = niceScale(lo, hi, 5)
-    def map_t(t):
-        return shortNum(t).length * 6.4
-    labW = Math.max(26, *sc.ticks.map(map_t)) + 10
+    labW = Math.max(26, *sc.ticks.map(lambda t: shortNum(t).length * 6.4)) + 10
     horiz = ch.type == "bar"
-    def map_c_2(c):
-        return c.length * 6.2
-    catLabW = Math.min(110, Math.max(30, *cats.map(map_c_2)) + 8) if horiz else 0
+    catLabW = Math.min(110, Math.max(30, *cats.map(lambda c: c.length * 6.2)) + 8) if horiz else 0
     L = catLabW if horiz else labW
     T = 10
     Rm = 14
@@ -559,26 +516,20 @@ def chartSvg(ch, W, H):
     if ch.type == "scatter":
         # x = first series, y = the rest!
         xs = series[0].vals
-        def keep_v(v):
-            return v is not null
-        xsN = xs.filter(keep_v)
+        xsN = xs.filter(lambda v: v is not null)
         xsc = niceScale(Math.min(*xsN), Math.max(*xsN), 5)
-        def fn_v(v):
-            return L + (v - xsc.min) / (xsc.max - xsc.min) * pw
-        sx = fn_v
+        sx = lambda v: L + (v - xsc.min) / (xsc.max - xsc.min) * pw
         def each_t_2(t):
             svg += f"<text x=\"{sx(t)}\" y=\"{T + ph + 15}\" text-anchor=\"middle\">{esc(shortNum(t))}</text>"
         xsc.ticks.forEach(each_t_2)
-        def map_v_2(v, i):
-            return i + 1
-        ys = series.slice(1) if series.length > 1 else [{"name": series[0].name, "vals": xs.map(map_v_2)}]
+        ys = series.slice(1) if series.length > 1 else [{"name": series[0].name, "vals": xs.map(lambda v, i: i + 1)}]
         let k = 0
         def each_s_3(s, si):
-            def each_v_3(v, i):
+            def each_v_5(v, i):
                 if v is null or xs[i] is null:
                     return
                 svg += f"<circle class=\"dot\" style=\"--i:{(k++)}\" cx=\"{sx(xs[i]).toFixed(1)}\" cy=\"{vy(v).toFixed(1)}\" r=\"4.5\" fill=\"{color(si)}\" fill-opacity=\".85\"><title>({esc(shortNum(xs[i]))}, {esc(shortNum(v))})</title></circle>"
-            return s.vals.forEach(each_v_3)
+            return s.vals.forEach(each_v_5)
         ys.forEach(each_s_3)
     elif ch.type == "column" or ch.type == "bar":
         groupW = (ph if horiz else pw) / n
@@ -614,23 +565,15 @@ def chartSvg(ch, W, H):
     else:
         # line & area
         step = pw / (n - 1) if n > 1 else 0
-        def fn_i(i):
-            return L + i * step if n > 1 else L + pw / 2
-        px = fn_i
+        px = lambda i: L + i * step if n > 1 else L + pw / 2
         def each_cat_2(cat, i):
             if i % every == 0:
                 svg += ("<text x=\"" + String(px(i).toFixed(1)) + "\" y=\"" + String(T + ph + 15) + "\" text-anchor=\"middle\">" + String(esc(cat.slice(0, 11) + "…" if cat.length > 12 else cat)) + "</text>")
         cats.forEach(each_cat_2)
-        def map_s_2(s, j):
-            return j
-        def map_s_3(s, j):
-            return j
-        order = series.map(map_s_2).reverse() if ch.type == "area" else series.map(map_s_3)
+        order = series.map(lambda s, j: j).reverse() if ch.type == "area" else series.map(lambda s, j: j)
         def each_j(j):
             s = series[j]
-            def map_v_3(v, i):
-                return None if v is null else [px(i), vy(v)]
-            pts = s.vals.map(map_v_3)
+            pts = s.vals.map(lambda v, i: None if v is null else [px(i), vy(v)])
             segs = []
             cur = []
             def each_p(p):
@@ -643,9 +586,7 @@ def chartSvg(ch, W, H):
             if cur.length:
                 segs.push(cur)
             def each_seg(seg):
-                def map_p(p, i):
-                    return ("L" if i else "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)
-                d = seg.map(map_p).join(" ")
+                d = seg.map(lambda p, i: ("L" if i else "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ")
                 if ch.type == "area":
                     svg += f"<path class=\"area\" d=\"{d} L{seg[seg.length - 1][0].toFixed(1)} {vy(Math.max(sc.min, 0)).toFixed(1)} L{seg[0][0].toFixed(1)} {vy(Math.max(sc.min, 0)).toFixed(1)} Z\" fill=\"{color(j)}\" fill-opacity=\".55\"/>"
                 svg += f"<path class=\"ln\" d=\"{d}\" pathLength=\"1\" fill=\"none\" stroke=\"{color(j)}\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
@@ -664,9 +605,7 @@ def renderCharts():
         return
     s = sh()
     z = zf()
-    def map_c_3(c):
-        return c.id
-    keep = Set(s.charts.map(map_c_3))
+    keep = Set(s.charts.map(lambda c: c.id))
     def each_el(el):
         if not keep.has(el.dataset.id):
             el.remove()
@@ -677,9 +616,7 @@ def renderCharts():
             el = document.createElement("div")
             el.className = "chart-obj"
             el.dataset.id = ch.id
-            def map_t_2(t):
-                return f"<button data-ct=\"{t[0]}\" title=\"{t[2]}\">{ico(t[1])}</button>"
-            el.innerHTML = ("<div class=\"chart-head\"><span class=\"chart-title\"></span></div><div class=\"chart-body\"></div><div class=\"chart-stats\" hidden></div>\n                <div class=\"chart-tools\">" + String(CHART_TYPES.map(map_t_2).join("")) + "<span class=\"ct-sep\"></span><button data-ca=\"data\" title=\"Use the selected cells as data\">" + String(ico("table")) + "</button><button data-ca=\"title\" title=\"Edit title\">" + String(ico("pencil")) + "</button><button data-ca=\"del\" title=\"Delete chart\">" + String(ico("trash")) + "</button></div>\n                <i class=\"chart-rz\"></i>")
+            el.innerHTML = ("<div class=\"chart-head\"><span class=\"chart-title\"></span></div><div class=\"chart-body\"></div><div class=\"chart-stats\" hidden></div>\n                <div class=\"chart-tools\">" + String(CHART_TYPES.map(lambda t: f"<button data-ct=\"{t[0]}\" title=\"{t[2]}\">{ico(t[1])}</button>").join("")) + "<span class=\"ct-sep\"></span><button data-ca=\"data\" title=\"Use the selected cells as data\">" + String(ico("table")) + "</button><button data-ca=\"title\" title=\"Edit title\">" + String(ico("pencil")) + "</button><button data-ca=\"del\" title=\"Delete chart\">" + String(ico("trash")) + "</button></div>\n                <i class=\"chart-rz\"></i>")
             layer.appendChild(el)
         el.style.left = ch.x * z + "px"
         el.style.top = ch.y * z + "px"
@@ -687,9 +624,7 @@ def renderCharts():
         el.style.height = ch.h * z + "px"
         el.classList.toggle("sel", selectedChart == ch)
         el.dataset.kind = ch.type
-        def each_b(b):
-            return b.classList.toggle("on", b.dataset.ct == ch.type)
-        el.querySelectorAll("[data-ct]").forEach(each_b)
+        el.querySelectorAll("[data-ct]").forEach(lambda b: b.classList.toggle("on", b.dataset.ct == ch.type))
         el.querySelector(".chart-title").textContent = ch.title
         animate = animateChartIds.has(ch.id) and prefs.anim
         animateChartIds.delete(ch.id)
@@ -725,18 +660,14 @@ def insertChart(type):
     y = Math.round(layout.rowY[R.r0] / z)
     ch = {"id": uid(), "type": type, "src": {"r0": R.r0, "c0": R.c0, "r1": R.r1, "c1": R.c1}, "x": x, "y": y, "w": 460, "h": 290, "title": ""}
     data = chartData(ch)
-    def any_se(se):
-        def any_v(v):
-            return v is not null
-        return se.vals.some(any_v)
-    if not data.series.some(any_se):
+    if not data.series.some(lambda se: se.vals.some(lambda v: v is not null)):
         toast("That range has no numbers to chart!")
         return
     ch.title = data.series[0].name if data.series.length == 1 else (data.series[0].name if type == "pie" or type == "doughnut" else "Chart Title")
     animateChartIds.add(ch.id)
-    def change_fn_7():
+    def change_fn_6():
         s.charts.push(ch)
-    change(change_fn_7)
+    change(change_fn_6)
     selectedChart = ch
     renderCharts()
     sc = scroller()
@@ -749,11 +680,9 @@ def deleteChart(ch):
         return
     el = document.querySelector(f".chart-obj[data-id=\"{ch.id}\"]")
     def run():
-        def change_fn_8():
-            def keep_c(c):
-                return c != ch
-            s.charts = s.charts.filter(keep_c)
-        change(change_fn_8)
+        def change_fn_7():
+            s.charts = s.charts.filter(lambda c: c != ch)
+        change(change_fn_7)
         selectedChart = None
     if el and prefs.anim:
         el.classList.add("leaving")
@@ -762,9 +691,7 @@ def deleteChart(ch):
         run()
 def selectChart(ch):
     selectedChart = ch
-    def each_el_2(el):
-        return el.classList.toggle("sel", not not ch and el.dataset.id == ch.id)
-    document.querySelectorAll(".chart-obj").forEach(each_el_2)
+    document.querySelectorAll(".chart-obj").forEach(lambda el: el.classList.toggle("sel", not not ch and el.dataset.id == ch.id))
 def wireCharts():
     layer = document.getElementById("charts-layer")
     def on_mousedown(e):
@@ -775,18 +702,16 @@ def wireCharts():
         e.stopPropagation()
         if isEditing():
             commitEdit(0, 0)
-        def find_c(c):
-            return c.id == el.dataset.id
-        ch = sh().charts.find(find_c)
+        ch = sh().charts.find(lambda c: c.id == el.dataset.id)
         if not ch:
             return
         selectChart(ch)
         tb = e.target.closest("[data-ct], [data-ca]")
         if tb:
             if tb.dataset.ct:
-                def change_fn_9():
+                def change_fn_8():
                     ch.type = tb.dataset.ct
-                change(change_fn_9)
+                change(change_fn_8)
                 animateChartIds.add(ch.id)
                 renderCharts()
                 playAeroClickSound(700, 0.06)
@@ -799,9 +724,9 @@ def wireCharts():
                 if rangeSize(R) < 2:
                     toast("Select the new data on the sheet first!")
                     return
-                def change_fn_10():
+                def change_fn_9():
                     ch.src = {"r0": R.r0, "c0": R.c0, "r1": R.r1, "c1": R.c1}
-                change(change_fn_10)
+                change(change_fn_9)
                 animateChartIds.add(ch.id)
                 renderCharts()
             return
@@ -828,14 +753,14 @@ def wireCharts():
                 return
             dx = (ev.clientX - start.x) / z
             dy = (ev.clientY - start.y) / z
-            def change_fn_11():
+            def change_fn_10():
                 if resize:
                     ch.w = Math.round(Math.max(180, start.w + dx))
                     ch.h = Math.round(Math.max(140, start.h + dy))
                 else:
                     ch.x = Math.round(Math.max(0, start.cx + dx))
                     ch.y = Math.round(Math.max(0, start.cy + dy))
-            change(change_fn_11, {"animate": False})
+            change(change_fn_10, {"animate": False})
         document.addEventListener("mousemove", move)
         document.addEventListener("mouseup", up, {"once": True})
     layer.addEventListener("mousedown", on_mousedown)
@@ -843,9 +768,7 @@ def wireCharts():
         el = e.target.closest(".chart-obj")
         if not el or not e.target.closest(".chart-head"):
             return
-        def find_c_2(c):
-            return c.id == el.dataset.id
-        ch = sh().charts.find(find_c_2)
+        ch = sh().charts.find(lambda c: c.id == el.dataset.id)
         if ch:
             editChartTitle(ch)
     layer.addEventListener("dblclick", on_dblclick)
@@ -854,36 +777,28 @@ def wireCharts():
         if not el:
             return
         e.preventDefault()
-        def find_c_3(c):
-            return c.id == el.dataset.id
-        ch = sh().charts.find(find_c_3)
+        ch = sh().charts.find(lambda c: c.id == el.dataset.id)
         if not ch:
             return
         selectChart(ch)
         def sub_2():
-            def map_t_3(t):
-                def run_2():
-                    def change_fn_12():
+            def map_t_2(t):
+                def run_5():
+                    def change_fn_14():
                         ch.type = t[0]
-                    change(change_fn_12)
+                    change(change_fn_14)
                     animateChartIds.add(ch.id)
                     renderCharts()
-                return {"label": t[2], "icon": t[1], "checked": ch.type == t[0], "run": run_2}
-            return CHART_TYPES.map(map_t_3)
-        def run_3():
-            return editChartTitle(ch)
-        def run_4():
-            return selectRange(ch.src, {"shine": True})
-        def run_5():
-            def change_fn_13():
-                ch.stats = not ch.stats
-            return change(change_fn_13)
+                return {"label": t[2], "icon": t[1], "checked": ch.type == t[0], "run": run_5}
+            return CHART_TYPES.map(map_t_2)
         def run_6():
+            def change_fn_16():
+                ch.stats = not ch.stats
+            return change(change_fn_16)
+        def run_7():
             animateChartIds.add(ch.id)
             renderCharts()
-        def run_7():
-            return deleteChart(ch)
-        openMenu(None, [{"label": "Change Chart Type", "icon": "chartColumn", "sub": sub_2}, {"label": "Edit Title", "icon": "pencil", "run": run_3}, {"label": "Select Source Data", "icon": "table", "run": run_4}, {"label": "Show Statistics", "icon": "calc", "checked": not not ch.stats, "title": "Median, standard deviation and trend of the first series!", "run": run_5}, {"label": "Replay Animation", "icon": "sparkle", "run": run_6}, {"sep": True}, {"label": "Delete Chart", "icon": "trash", "run": run_7}], {"point": {"x": e.clientX, "y": e.clientY}})
+        openMenu(None, [{"label": "Change Chart Type", "icon": "chartColumn", "sub": sub_2}, {"label": "Edit Title", "icon": "pencil", "run": lambda: editChartTitle(ch)}, {"label": "Select Source Data", "icon": "table", "run": lambda: selectRange(ch.src, {"shine": True})}, {"label": "Show Statistics", "icon": "calc", "checked": not not ch.stats, "title": "Median, standard deviation and trend of the first series!", "run": run_6}, {"label": "Replay Animation", "icon": "sparkle", "run": run_7}, {"sep": True}, {"label": "Delete Chart", "icon": "trash", "run": lambda: deleteChart(ch)}], {"point": {"x": e.clientX, "y": e.clientY}})
     layer.addEventListener("contextmenu", on_contextmenu)
     def on_mousedown_2(e):
         if selectedChart and not e.target.closest(".chart-obj") and not e.target.closest(".menu"):
@@ -895,9 +810,7 @@ def renderChartStats(ch, el):
         el.hidden = True
         return
     data = chartData(ch)
-    def keep_v_2(v):
-        return v is not null
-    nums = (data.series[0].vals if data.series[0] else []).filter(keep_v_2)
+    nums = (data.series[0].vals if data.series[0] else []).filter(lambda v: v is not null)
     sig = nums.join(",")
     if el._sig == sig:
         return
@@ -910,9 +823,9 @@ async def editChartTitle(ch):
     v = await promptDialog("Chart Title", "Title", ch.title)
     if v is null:
         return
-    def change_fn_14():
+    def change_fn_17():
         ch.title = v
-    change(change_fn_14)
+    change(change_fn_17)
 # ==========================================
 # SPARKLINES (tiny charts inside cells)
 # ==========================================
@@ -930,9 +843,7 @@ def sparkValues(spec):
     return out
 def sparkSvg(spec, r, c):
     vals = sparkValues(spec)
-    def keep_v_3(v):
-        return v is not null
-    nums = vals.filter(keep_v_3)
+    nums = vals.filter(lambda v: v is not null)
     w = Math.max(10, Math.round(colWidth(c) * zf()) - 8)
     h = Math.max(8, Math.round(rowHeight(r) * zf()) - 7)
     if not nums.length:
@@ -943,18 +854,10 @@ def sparkSvg(spec, r, c):
     body = ""
     if spec.type == "line":
         const n = vals.length
-        def fn_v_2(v):
-            return h / 2 if hi == lo else 2 + (h - 4) * (1 - (v - lo) / (hi - lo))
-        y = fn_v_2
-        def fn_i_2(i):
-            return 2 + (w - 4) * i / (n - 1) if n > 1 else w / 2
-        x = fn_i_2
-        def map_v_4(v, i):
-            return None if v is null else [x(i), y(v)]
-        pts = vals.map(map_v_4).filter(Boolean)
-        def map_p_2(p):
-            return p[0].toFixed(1) + "," + p[1].toFixed(1)
-        body = ("<polyline class=\"spk-ln\" pathLength=\"1\" points=\"" + String(pts.map(map_p_2).join(" ")) + "\" fill=\"none\" stroke=\"" + String(color) + "\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>")
+        y = lambda v: h / 2 if hi == lo else 2 + (h - 4) * (1 - (v - lo) / (hi - lo))
+        x = lambda i: 2 + (w - 4) * i / (n - 1) if n > 1 else w / 2
+        pts = vals.map(lambda v, i: None if v is null else [x(i), y(v)]).filter(Boolean)
+        body = ("<polyline class=\"spk-ln\" pathLength=\"1\" points=\"" + String(pts.map(lambda p: p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")) + "\" fill=\"none\" stroke=\"" + String(color) + "\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>")
         last = pts[pts.length - 1]
         if last:
             body += f"<circle cx=\"{last[0].toFixed(1)}\" cy=\"{last[1].toFixed(1)}\" r=\"2.2\" fill=\"#d13438\"/>"
@@ -962,7 +865,7 @@ def sparkSvg(spec, r, c):
         const n = vals.length
         bw = (w - 2) / n
         base = h / 2 if spec.type == "winloss" else (h * hi / (hi - lo) if lo < 0 else h)
-        def each_v_4(v, i):
+        def each_v_6(v, i):
             if v is null:
                 return
             let y
@@ -977,7 +880,7 @@ def sparkSvg(spec, r, c):
                 hh = Math.max(1, Math.abs(v) / span * (h - 1))
                 y = base - hh if v >= 0 else base
             body += ("<rect x=\"" + String((1 + i * bw + bw * 0.12).toFixed(1)) + "\" y=\"" + String(y.toFixed(1)) + "\" width=\"" + String((bw * 0.76).toFixed(1)) + "\" height=\"" + String(hh.toFixed(1)) + "\" fill=\"" + String("#d13438" if v < 0 else color) + "\"/>")
-        vals.forEach(each_v_4)
+        vals.forEach(each_v_6)
     return f"<svg class=\"spark\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\">{body}</svg>"
 async def insertSparkline(type):
     R = rng()
@@ -1002,17 +905,15 @@ async def insertSparkline(type):
         cfor let cc = l.c0; cc <= l.c1; cc += 1:
             locCells.push({"r": rr, "c": cc})
     rowsData = d.r1 - d.r0 + 1
-    def change_fn_15():
+    def change_fn_18():
         if locCells.length > 1 and locCells.length == rowsData:
             def each_p_3(p, i):
                 s.sparks[idOf(p.r, p.c)] = {"type": type, "src": rangeText({"r0": d.r0 + i, "r1": d.r0 + i, "c0": d.c0, "c1": d.c1})}
             locCells.forEach(each_p_3)
         else:
             s.sparks[idOf(locCells[0].r, locCells[0].c)] = {"type": type, "src": rangeText({"r0": d.r0, "r1": d.r1, "c0": d.c0, "c1": d.c1})}
-    change(change_fn_15)
-    def each_p_4(p, i):
-        return animCell(p.r, p.c, "pop", i * 40)
-    locCells.forEach(each_p_4)
+    change(change_fn_18)
+    locCells.forEach(lambda p, i: animCell(p.r, p.c, "pop", i * 40))
 # ==========================================
 # SORT
 # ==========================================
@@ -1070,31 +971,23 @@ def sortRows(R, keys, header):
         cfor let c = R.c0; c <= R.c1; c += 1:
             const id = idOf(r, c)
             cells.push({"raw": s.data[id], "st": s.styles[id], "note": s.notes[id], "spark": s.sparks[id]})
-        def map_k_2(k):
-            return valueAt(r, k.c)
-        rows.push({"r": r, "cells": cells, "keys": keys.map(map_k_2)})
-    def compare_a_2(a, b):
+        rows.push({"r": r, "cells": cells, "keys": keys.map(lambda k: valueAt(r, k.c))})
+    def compare_a(a, b):
         cfor let i = 0; i < keys.length; i += 1:
-            def any_v_2(v):
-                return v is null or v == ""
-            bothBlankish = [a.keys[i], b.keys[i]].some(any_v_2)
+            bothBlankish = [a.keys[i], b.keys[i]].some(lambda v: v is null or v == "")
             d = sortCompare(a.keys[i], b.keys[i])
             if keys[i].desc and not bothBlankish:
                 d = -d
             if d:
                 return d
         return a.r - b.r
-    sorted = rows.slice().sort(compare_a_2)
-    def map_row_2(row, i):
-        return {"from": row.r, "to": top + i}
-    def keep_m(m):
-        return m.from != m.to
-    moves = sorted.map(map_row_2).filter(keep_m)
+    sorted = rows.slice().sort(compare_a)
+    moves = sorted.map(lambda row, i: {"from": row.r, "to": top + i}).filter(lambda m: m.from != m.to)
     if not moves.length:
         toast("Already sorted!")
         return
     ghosts = captureRows(R, moves) if prefs.anim else None
-    def change_fn_16():
+    def change_fn_19():
         def each_row(row, i):
             const r = top + i
             def each_cell(cell, j):
@@ -1118,19 +1011,19 @@ def sortRows(R, keys, header):
                     del s.sparks[id]
             row.cells.forEach(each_cell)
         sorted.forEach(each_row)
-    change(change_fn_16)
+    change(change_fn_19)
     if ghosts:
         flyRows(R, ghosts)
     playAeroClickSound(680, 0.08)
 def captureRows(R, moves):
-    def map_m_2(m):
+    def map_m(m):
         html = ""
         cfor let c = R.c0; c <= Math.min(R.c1, R.c0 + 30); c += 1:
             td = cellEls[m.from][c]
             left = layout.colX[c] - layout.colX[R.c0]
             html += ("<div class=\"fly-cell\" style=\"left:" + String(left) + "px;top:0;width:" + String(layout.colX[c + 1] - layout.colX[c]) + "px;height:" + String(layout.rowY[m.from + 1] - layout.rowY[m.from]) + "px;" + String(td.style.cssText.replace(regex(r"position:\s*sticky;?|top:[^;]+;|left:[^;]+;|z-index:[^;]+;", "g"), "")) + "\">" + String(td.innerHTML) + "</div>")
         return {"from": m.from, "to": m.to, "html": html}
-    return moves.slice(0, 160).map(map_m_2)
+    return moves.slice(0, 160).map(map_m)
 def flyRows(R, ghosts):
     ov = document.getElementById("ov")
     w = layout.colX[R.c1 + 1] - layout.colX[R.c0]
@@ -1144,9 +1037,7 @@ def flyRows(R, ghosts):
         el.innerHTML = g.html
         ov.appendChild(el)
         cells = cellEls[g.to].slice(R.c0, R.c1 + 1)
-        def each_td(td):
-            return td.classList.add("ghosted")
-        cells.forEach(each_td)
+        cells.forEach(lambda td: td.classList.add("ghosted"))
         def frame():
             el.style.transitionDelay = Math.min(240, i * 6) + "ms"
             el.style.transform = f"translateY({layout.rowY[g.to] - layout.rowY[g.from]}px)"
@@ -1154,9 +1045,7 @@ def flyRows(R, ghosts):
         requestAnimationFrame(frame)
         def later():
             el.remove()
-            def each_td_2(td):
-                return td.classList.remove("ghosted")
-            cells.forEach(each_td_2)
+            cells.forEach(lambda td: td.classList.remove("ghosted"))
         setTimeout(later, 560 + Math.min(240, i * 6))
     ghosts.forEach(each_g)
 def quickSort(desc):
@@ -1174,9 +1063,7 @@ async def customSortDialog():
         return
     header = guessHeader(R)
     def colOpts(hdr):
-        def map_c_4(c):
-            return ("<option value=\"" + String(c) + "\">" + String(escapeHtml(displayText(R.r0, c) if hdr and displayText(R.r0, c) else "Column " + getColumnName(c))) + "</option>")
-        return range(R.c0, R.c1).map(map_c_4).join("")
+        return range(R.c0, R.c1).map(lambda c: ("<option value=\"" + String(c) + "\">" + String(escapeHtml(displayText(R.r0, c) if hdr and displayText(R.r0, c) else "Column " + getColumnName(c))) + "</option>")).join("")
     def on_open_3(d):
         d.querySelector("#cs-c1").value = Math.max(R.c0, Math.min(R.c1, sel.act.c))
         def on_change(e):
@@ -1205,9 +1092,7 @@ def computeFilterHidden():
     f = sh().filter
     if not f or not f.cols:
         return
-    def keep_k(k):
-        return f.cols[k] and f.cols[k].length
-    cols = Object.keys(f.cols).filter(keep_k)
+    cols = Object.keys(f.cols).filter(lambda k: f.cols[k] and f.cols[k].length)
     if not cols.length:
         return
     cfor let r = f.r0 + 1; r <= f.r1; r += 1:
@@ -1218,9 +1103,9 @@ def computeFilterHidden():
 def toggleFilter():
     s = sh()
     if s.filter:
-        def change_fn_17():
+        def change_fn_20():
             s.filter = None
-        change(change_fn_17, {"rebuild": True})
+        change(change_fn_20, {"rebuild": True})
         toast("Filter removed!")
         return
     R = rng()
@@ -1232,23 +1117,23 @@ def toggleFilter():
     if R.r0 == R.r1:
         u = usedBounds()
         R = Object.assign({}, R, {"r1": Math.max(R.r1, u.r1)})
-    def change_fn_18():
+    def change_fn_21():
         s.filter = {"r0": R.r0, "c0": R.c0, "r1": R.r1, "c1": R.c1, "cols": {}}
-    change(change_fn_18, {"rebuild": True})
+    change(change_fn_21, {"rebuild": True})
     cfor let c = R.c0; c <= R.c1; c += 1:
         animCell(R.r0, c, "pop", (c - R.c0) * 40)
     toast("Filter on! Use the arrows in the header row!")
 def applyFilterCol(c, excluded):
     s = sh()
     before = Object.assign({}, filterHidden)
-    def change_fn_19():
+    def change_fn_22():
         if not s.filter.cols:
             s.filter.cols = {}
         if excluded and excluded.length:
             s.filter.cols[c] = excluded
         else:
             del s.filter.cols[c]
-    change(change_fn_19, {"rebuild": True})
+    change(change_fn_22, {"rebuild": True})
     # Rows coming back slide in!
     n = 0
     for k in Object.keys(before):
@@ -1265,56 +1150,42 @@ def openFilterMenu(c, btn):
     if isEditing():
         commitEdit(0, 0)
     # Values visible under the other columns' filters!
-    def keep_k_2(k):
-        return +k != c and f.cols[k] and f.cols[k].length
-    others = Object.keys(f.cols or {}).filter(keep_k_2)
+    others = Object.keys(f.cols or {}).filter(lambda k: +k != c and f.cols[k] and f.cols[k].length)
     counts = Map()
     cfor let r = f.r0 + 1; r <= f.r1; r += 1:
-        def any_k(k):
-            return f.cols[k].includes(displayText(r, +k))
-        if others.some(any_k):
+        if others.some(lambda k: f.cols[k].includes(displayText(r, +k))):
             continue
         t = displayText(r, c)
         counts.set(t, (counts.get(t) or 0) + 1)
-    def compare_a_3(a, b):
-        return 1 if a == "" else (-1 if b == "" else a.localeCompare(b, undefined, {"numeric": True}))
-    vals = [*counts.keys()].sort(compare_a_3)
+    vals = list(counts.keys()).sort(lambda a, b: 1 if a == "" else (-1 if b == "" else a.localeCompare(b, undefined, {"numeric": True})))
     excluded = Set(f.cols and f.cols[c] or [])
     head = displayText(f.r0, c) or "Column " + getColumnName(c)
     node = document.createElement("div")
     node.className = "flt-menu"
-    def map_v_5(v, i):
-        return ("<label><input type=\"checkbox\" data-v=\"" + String(i) + "\"" + String("" if excluded.has(v) else " checked") + "> " + String("<em>(Blanks)</em>" if v == "" else escapeHtml(v)) + " <small>" + String(counts.get(v)) + "</small></label>")
-    node.innerHTML = ("<button class=\"m-item\" data-fs=\"asc\"><span class=\"m-ico\">" + String(ico("sortAsc")) + "</span><span class=\"m-label\">Sort A to Z</span></button>\n        <button class=\"m-item\" data-fs=\"desc\"><span class=\"m-ico\">" + String(ico("sortDesc")) + "</span><span class=\"m-label\">Sort Z to A</span></button>\n        <div class=\"m-sep\"></div>\n        <button class=\"m-item\" data-fs=\"clear\"" + String("" if excluded.size else " disabled") + "><span class=\"m-ico\">" + String(ico("funnelX")) + "</span><span class=\"m-label\">Clear Filter From \"" + String(escapeHtml(head.slice(0, 24))) + "\"</span></button>\n        <div class=\"m-sep\"></div>\n        <input class=\"flt-search\" placeholder=\"Search\" spellcheck=\"false\">\n        <div class=\"flt-list\"><label class=\"flt-all\"><input type=\"checkbox\" data-all=\"1\"> <b>(Select All)</b></label>" + String(vals.map(map_v_5).join("")) + "</div>\n        <div class=\"flt-foot\"><button class=\"dlg-btn primary\" data-fs=\"ok\">OK</button><button class=\"dlg-btn\" data-fs=\"cancel\">Cancel</button></div>")
+    node.innerHTML = ("<button class=\"m-item\" data-fs=\"asc\"><span class=\"m-ico\">" + String(ico("sortAsc")) + "</span><span class=\"m-label\">Sort A to Z</span></button>\n        <button class=\"m-item\" data-fs=\"desc\"><span class=\"m-ico\">" + String(ico("sortDesc")) + "</span><span class=\"m-label\">Sort Z to A</span></button>\n        <div class=\"m-sep\"></div>\n        <button class=\"m-item\" data-fs=\"clear\"" + String("" if excluded.size else " disabled") + "><span class=\"m-ico\">" + String(ico("funnelX")) + "</span><span class=\"m-label\">Clear Filter From \"" + String(escapeHtml(head.slice(0, 24))) + "\"</span></button>\n        <div class=\"m-sep\"></div>\n        <input class=\"flt-search\" placeholder=\"Search\" spellcheck=\"false\">\n        <div class=\"flt-list\"><label class=\"flt-all\"><input type=\"checkbox\" data-all=\"1\"> <b>(Select All)</b></label>" + String(vals.map(lambda v, i: ("<label><input type=\"checkbox\" data-v=\"" + String(i) + "\"" + String("" if excluded.has(v) else " checked") + "> " + String("<em>(Blanks)</em>" if v == "" else escapeHtml(v)) + " <small>" + String(counts.get(v)) + "</small></label>")).join("")) + "</div>\n        <div class=\"flt-foot\"><button class=\"dlg-btn primary\" data-fs=\"ok\">OK</button><button class=\"dlg-btn\" data-fs=\"cancel\">Cancel</button></div>")
     def syncAll():
-        def keep_b(b):
-            return b.closest("label").style.display != "none"
-        boxes = [*node.querySelectorAll("[data-v]")].filter(keep_b)
+        boxes = list(node.querySelectorAll("[data-v]")).filter(lambda b: b.closest("label").style.display != "none")
         all = node.querySelector("[data-all]")
-        def all_b(b):
-            return b.checked
-        all.checked = boxes.every(all_b)
-        def any_b(b):
-            return b.checked
-        all.indeterminate = not all.checked and boxes.some(any_b)
+        all.checked = boxes.every(lambda b: b.checked)
+        all.indeterminate = not all.checked and boxes.some(lambda b: b.checked)
     def on_mousedown_3(e):
         if not e.target.closest("input"):
             e.preventDefault()
     node.addEventListener("mousedown", on_mousedown_3)
     def on_change_2(e):
         if e.target.dataset.all:
-            def each_b_2(b):
+            def each_b(b):
                 if b.closest("label").style.display != "none":
                     b.checked = e.target.checked
-            node.querySelectorAll("[data-v]").forEach(each_b_2)
+            node.querySelectorAll("[data-v]").forEach(each_b)
         syncAll()
     node.addEventListener("change", on_change_2)
     def on_input(e):
         q = e.target.value.toLowerCase()
-        def each_b_3(b):
+        def each_b_2(b):
             v = vals[+b.dataset.v]
             b.closest("label").style.display = "" if not q or v.toLowerCase().includes(q) else "none"
-        node.querySelectorAll("[data-v]").forEach(each_b_3)
+        node.querySelectorAll("[data-v]").forEach(each_b_2)
         syncAll()
     node.querySelector(".flt-search").addEventListener("input", on_input)
     def on_click_2(e):
@@ -1343,9 +1214,7 @@ def openFilterMenu(c, btn):
     node.addEventListener("click", on_click_2)
     syncAll()
     openMenu(btn, [{"node": node}], {"cls": "flt-pop"})
-    def later_2():
-        return node.querySelector(".flt-search").focus()
-    setTimeout(later_2, 30)
+    setTimeout(lambda: node.querySelector(".flt-search").focus(), 30)
 def filterByValue():
     s = sh()
     js(r"""const { r, c } = sel.act;""")
@@ -1369,7 +1238,7 @@ def filterByValue():
         t = displayText(rr, c)
         if t != keep:
             ex.add(t)
-    applyFilterCol(c, [*ex])
+    applyFilterCol(c, list(ex))
     toast("Showing rows where " + (displayText(f.r0, c) or getColumnName(c)) + " is \"" + keep + "\"!")
 # ==========================================
 # NOTES
@@ -1402,21 +1271,18 @@ def editNote(r, c):
     pop.classList.add("editing")
     placeNote(r, c)
     restartAnim(pop, "pop")
-    def later_3():
-        return ta.focus()
-    setTimeout(later_3, 20)
+    setTimeout(lambda: ta.focus(), 20)
 def closeNoteEdit():
     if not noteEdit:
         return
     pop = notePop()
-    js(r"""const { r, c, sheet } = noteEdit;""")
-    declare r, c, sheet
+    r = noteEdit.r
+    c = noteEdit.c
+    sheet = noteEdit.sheet
     noteEdit = None
     pop.hidden = True
     pop.classList.remove("editing")
-    def find_x(x):
-        return x.id == sheet
-    s = book.sheets.find(find_x)
+    s = book.sheets.find(lambda x: x.id == sheet)
     if not s:
         return
     id = idOf(r, c)
@@ -1424,18 +1290,16 @@ def closeNoteEdit():
     if (s.notes[id] or "") == text:
         focusGrid()
         return
-    def change_fn_20():
+    def change_fn_23():
         if text:
             s.notes[id] = text
         else:
             del s.notes[id]
-    change(change_fn_20)
+    change(change_fn_23)
     focusGrid()
 def wireNotes():
     ta = document.getElementById("note-text")
-    def on_blur():
-        return setTimeout(closeNoteEdit, 0)
-    ta.addEventListener("blur", on_blur)
+    ta.addEventListener("blur", lambda: setTimeout(closeNoteEdit, 0))
     def on_keydown(e):
         e.stopPropagation()
         if e.key == "Escape":
@@ -1458,7 +1322,7 @@ def wireNotes():
         if not td:
             pop.hidden = True
             return
-        def later_4():
+        def later_2():
             r = +td.dataset.r
             c = +td.dataset.c
             ta.value = sh().notes[idOf(r, c)] or ""
@@ -1466,7 +1330,7 @@ def wireNotes():
             pop.hidden = False
             placeNote(r, c)
             restartAnim(pop, "pop")
-        hoverT = setTimeout(later_4, 280)
+        hoverT = setTimeout(later_2, 280)
     inner.addEventListener("mousemove", on_mousemove)
     def on_mouseleave():
         clearTimeout(hoverT)
@@ -1478,9 +1342,9 @@ def wireNotes():
 # FREEZE PANES
 # ==========================================
 def setFreeze(r, c, table):
-    def change_fn_21():
+    def change_fn_24():
         sh().freeze = {"r": r, "c": c, "table": True} if table else {"r": r, "c": c}
-    change(change_fn_21, {"rebuild": True})
+    change(change_fn_24, {"rebuild": True})
     toast("Panes frozen! Scroll to see them stay put!" if r or c else "Panes unfrozen!")
 # ==========================================
 # DATA TOOLS
@@ -1501,9 +1365,7 @@ async def textToColumns():
     splits = []
     cfor let rr = R.r0; rr <= R.r1; rr += 1:
         raw = s.data[idOf(rr, R.c0)]
-        def map_x(x):
-            return x.trim()
-        const parts = None if raw == undefined or raw[0] == "=" else (raw.trim().split(regex(r"\s+", "")) if d == " " else raw.split(d)).map(map_x)
+        const parts = None if raw == undefined or raw[0] == "=" else (raw.trim().split(regex(r"\s+", "")) if d == " " else raw.split(d)).map(lambda x: x.trim())
         splits.push(parts)
         if parts:
             maxParts = Math.max(maxParts, parts.length)
@@ -1518,16 +1380,16 @@ async def textToColumns():
     if covers and not await confirmDialog("Replace Data?", "There is already data in the columns to the right! Replace it?", "Replace"):
         return
     grew = False
-    def change_fn_22():
+    def change_fn_25():
         grew = ensureSize(s, R.r1, R.c0 + maxParts)
         def each_parts(parts, i):
             if parts:
-                def each_p_5(p, j):
+                def each_p_4(p, j):
                     setRaw(s, R.r0 + i, R.c0 + j, p)
                     autoFormat(s, R.r0 + i, R.c0 + j, p)
-                parts.forEach(each_p_5)
+                parts.forEach(each_p_4)
         splits.forEach(each_parts)
-    change(change_fn_22, {"rebuild": grew})
+    change(change_fn_25, {"rebuild": grew})
     cascadeIn({"r0": R.r0, "r1": R.r1, "c0": R.c0, "c1": R.c0 + maxParts - 1})
 async def removeDuplicates():
     R = sortTarget()
@@ -1535,14 +1397,10 @@ async def removeDuplicates():
         toast("Pick a cell inside your data first!")
         return
     header = guessHeader(R)
-    def map_c_5(c):
-        return ("<label><input type=\"checkbox\" data-rc=\"" + String(c) + "\" checked> " + String(escapeHtml(header and displayText(R.r0, c) or "Column " + getColumnName(c))) + "</label>")
-    r = await openDialog({"title": "Remove Duplicates", "width": 380, "body": ("<label class=\"dlg-check\"><input type=\"checkbox\" id=\"rd-head\"" + String(" checked" if header else "") + "> My data has headers</label><p class=\"dlg-text\">Columns to compare:</p>\n            <div class=\"radio-col\">" + String(range(R.c0, R.c1).map(map_c_5).join("")) + "</div>")})
+    r = await openDialog({"title": "Remove Duplicates", "width": 380, "body": ("<label class=\"dlg-check\"><input type=\"checkbox\" id=\"rd-head\"" + String(" checked" if header else "") + "> My data has headers</label><p class=\"dlg-text\">Columns to compare:</p>\n            <div class=\"radio-col\">" + String(range(R.c0, R.c1).map(lambda c: ("<label><input type=\"checkbox\" data-rc=\"" + String(c) + "\" checked> " + String(escapeHtml(header and displayText(R.r0, c) or "Column " + getColumnName(c))) + "</label>")).join("")) + "</div>")})
     if r.value != "ok":
         return
-    def map_b(b):
-        return +b.dataset.rc
-    cols = [*r.el.querySelectorAll("[data-rc]:checked")].map(map_b)
+    cols = list(r.el.querySelectorAll("[data-rc]:checked")).map(lambda b: +b.dataset.rc)
     if not cols.length:
         return
     hasHead = r.el.querySelector("#rd-head").checked
@@ -1551,9 +1409,7 @@ async def removeDuplicates():
     seen = Set()
     keepRows = []
     cfor let rr = top; rr <= R.r1; rr += 1:
-        def map_c_6(c):
-            return displayText(rr, c).toLowerCase()
-        key = cols.map(map_c_6).join("\u0001")
+        key = cols.map(lambda c: displayText(rr, c).toLowerCase()).join("\u0001")
         if seen.has(key):
             continue
         seen.add(key)
@@ -1562,31 +1418,27 @@ async def removeDuplicates():
     if not removed:
         toast("No duplicates found!")
         return
-    def change_fn_23():
-        def map_rr(rr):
-            def map_c_7(c):
-                return {"raw": s.data[idOf(rr, c)], "st": s.styles[idOf(rr, c)], "from": rr}
-            return range(R.c0, R.c1).map(map_c_7)
-        rows = keepRows.map(map_rr)
+    def change_fn_26():
+        rows = keepRows.map(lambda rr: range(R.c0, R.c1).map(lambda c: {"raw": s.data[idOf(rr, c)], "st": s.styles[idOf(rr, c)], "from": rr}))
         cfor let rr = top; rr <= R.r1; rr += 1:
             cfor let c = R.c0; c <= R.c1; c += 1:
                 del s.data[idOf(rr, c)]
                 del s.styles[idOf(rr, c)]
         def each_row_2(row, i):
-            def each_cell_2(cell, j):
+            def each_cell_3(cell, j):
                 raw = FormulaEngine.shiftFormula(cell.raw, top + i - cell.from, 0) if cell.raw and cell.raw[0] == "=" else cell.raw
                 setRaw(s, top + i, R.c0 + j, raw)
                 if cell.st:
                     s.styles[idOf(top + i, R.c0 + j)] = cell.st
-            return row.forEach(each_cell_2)
+            return row.forEach(each_cell_3)
         rows.forEach(each_row_2)
-    change(change_fn_23)
+    change(change_fn_26)
     poof({"r0": top + keepRows.length, "r1": R.r1, "c0": R.c0, "c1": R.c1})
     toast(("Removed " + String(removed) + " duplicate row" + String("" if removed == 1 else "s") + "! " + String(keepRows.length) + " unique row" + String("" if keepRows.length == 1 else "s") + " left!"))
 def trimSpaces():
     s = sh()
     n = 0
-    def change_fn_24():
+    def change_fn_27():
         def for_each_selected_fn_r_2(r, c):
             id = idOf(r, c)
             v = s.data[id]
@@ -1597,7 +1449,7 @@ def trimSpaces():
                 setRaw(s, r, c, t)
                 n += 1
         forEachSelected(for_each_selected_fn_r_2)
-    change(change_fn_24)
+    change(change_fn_27)
     toast(("Trimmed " + String(n) + " cell" + String("" if n == 1 else "s") + "!") if n else "Nothing needed trimming!")
 async def fillSeriesDialog():
     R = rng()
@@ -1628,18 +1480,16 @@ async def fillSeriesDialog():
         cfor let i = 0; i < Math.max(n, 2); i += 1:
             cells.push({"r": R.r0 + i, "c": R.c0} if down else {"r": R.r0, "c": R.c0 + i})
     grew = False
-    def change_fn_25():
+    def change_fn_28():
         last = cells[cells.length - 1]
         grew = ensureSize(s, last.r, last.c + 1)
         let v = start
-        def each_p_6(p):
+        def each_p_5(p):
             setRaw(s, p.r, p.c, String(parseFloat(v.toPrecision(12))))
             v = v * step if growth else v + step
-        cells.forEach(each_p_6)
-    change(change_fn_25, {"rebuild": grew})
-    def each_p_7(p, i):
-        return animCell(p.r, p.c, "in", i * 18)
-    cells.slice(0, 300).forEach(each_p_7)
+        cells.forEach(each_p_5)
+    change(change_fn_28, {"rebuild": grew})
+    cells.slice(0, 300).forEach(lambda p, i: animCell(p.r, p.c, "in", i * 18))
 async def randomFill():
     r = await openDialog({"title": "Random Numbers", "width": 340, "body": "<label class=\"dlg-field inline\"><span>Smallest</span><input class=\"dlg-input\" id=\"rn-lo\" value=\"1\"></label>\n            <label class=\"dlg-field inline\"><span>Largest</span><input class=\"dlg-input\" id=\"rn-hi\" value=\"100\"></label>\n            <label class=\"dlg-check\"><input type=\"checkbox\" id=\"rn-int\" checked> Whole numbers only</label>\n            <p class=\"dlg-hint\">Fills every selected cell with a fixed random value!</p>"})
     if r.value != "ok":
@@ -1648,15 +1498,13 @@ async def randomFill():
     hi = parseFloat(r.el.querySelector("#rn-hi").value) or 0
     ints = r.el.querySelector("#rn-int").checked
     s = sh()
-    def change_fn_26():
-        def for_each_selected_fn_rr(rr, c):
+    def change_fn_29():
+        def for_each_selected_fn_rr_2(rr, c):
             v = Math.floor(Math.min(lo, hi) + Math.random() * (Math.abs(hi - lo) + 1)) if ints else Math.min(lo, hi) + Math.random() * Math.abs(hi - lo)
             setRaw(s, rr, c, String(v if ints else Math.round(v * 100) / 100))
-        return forEachSelected(for_each_selected_fn_rr)
-    change(change_fn_26)
-    def for_each_selected_fn_rr_2(rr, c):
-        return animCell(rr, c, "in", Math.random() * 300)
-    forEachSelected(for_each_selected_fn_rr_2)
+        return forEachSelected(for_each_selected_fn_rr_2)
+    change(change_fn_29)
+    forEachSelected(lambda rr, c: animCell(rr, c, "in", Math.random() * 300))
 # ==========================================
 # TEMPLATES
 # ==========================================
@@ -1667,9 +1515,7 @@ def put(s, ref, val, st):
         s.styles[ref] = Object.assign({}, s.styles[ref] or {}, st)
 def putRow(s, ref, vals, st):
     p = rcOf(ref)
-    def each_v_5(v, i):
-        return put(s, idOf(p.r, p.c + i), v, st(i) if typeof(st) == "function" else st)
-    vals.forEach(each_v_5)
+    vals.forEach(lambda v, i: put(s, idOf(p.r, p.c + i), v, st(i) if typeof(st) == "function" else st))
 def styleRange(s, R, st):
     cfor let r = R.r0; r <= R.r1; r += 1:
         cfor let c = R.c0; c <= R.c1; c += 1:
@@ -1694,18 +1540,16 @@ def tplBudget():
     put(s, "A1", "Monthly Budget", TITLE)
     put(s, "A2", "Change the blue numbers and everything else updates!", {"color": "#7f7f7f", "i": True})
     putRow(s, "A4", ["Income", "Amount"])
-    def each_x(x, i):
-        return putRow(s, idOf(5 + i, 0), x)
-    [["Salary", 4200], ["Side gig", 650], ["Other", 120]].forEach(each_x)
+    [["Salary", 4200], ["Side gig", 650], ["Other", 120]].forEach(lambda x, i: putRow(s, idOf(5 + i, 0), x))
     putRow(s, "A8", ["Total Income", "=SUM(B5:B7)"], {"b": True})
     tableLook(s, {"r0": 4, "r1": 7, "c0": 0, "c1": 1}, "#548235")
     styleRange(s, {"r0": 8, "r1": 8, "c0": 0, "c1": 1}, {"bt": "thin #548235", "bb": "double #548235"})
     putRow(s, "D4", ["Category", "Budget", "Actual", "Difference", "% of Income"])
     rows = [["Rent", 1400, 1400], ["Groceries", 450, 512], ["Utilities", 180, 164], ["Transport", 220, 198], ["Fun", 250, 310], ["Savings", 800, 800], ["Health", 120, 95], ["Subscriptions", 60, 72]]
-    def each_x_2(x, i):
+    def each_x(x, i):
         r = 5 + i
         putRow(s, idOf(r, 3), [x[0], x[1], x[2], f"=E{r}-F{r}", f"=F{r}/$B$8"])
-    rows.forEach(each_x_2)
+    rows.forEach(each_x)
     putRow(s, "D13", ["Total", "=SUM(E5:E12)", "=SUM(F5:F12)", "=SUM(G5:G12)", "=SUM(H5:H12)"], {"b": True})
     tableLook(s, {"r0": 4, "r1": 12, "c0": 3, "c1": 7}, "#2e75b6")
     styleRange(s, {"r0": 13, "r1": 13, "c0": 3, "c1": 7}, {"bt": "thin #2e75b6", "bb": "double #2e75b6"})
@@ -1730,13 +1574,11 @@ def tplSales():
     put(s, "A2", "First half of the year, by region!", {"color": "#7f7f7f", "i": True})
     putRow(s, "A4", ["Region", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Total", "Trend", "Best Month"])
     data = [["North", 18, 22, 25, 24, 29, 33], ["South", 26, 24, 21, 23, 27, 25], ["East", 12, 15, 19, 22, 21, 28], ["West", 30, 28, 33, 35, 38, 41], ["Central", 9, 14, 13, 17, 16, 20]]
-    def each_x_3(x, i):
+    def each_x_2(x, i):
         r = 5 + i
-        def map_v_6(v):
-            return v * 1000 if typeof(v) == "number" else v
-        putRow(s, idOf(r, 0), x.map(map_v_6).concat([f"=SUM(B{r}:G{r})", "", f"=INDEX($B$4:$G$4,MATCH(MAX(B{r}:G{r}),B{r}:G{r},0))"]))
+        putRow(s, idOf(r, 0), x.map(lambda v: v * 1000 if typeof(v) == "number" else v).concat([f"=SUM(B{r}:G{r})", "", f"=INDEX($B$4:$G$4,MATCH(MAX(B{r}:G{r}),B{r}:G{r},0))"]))
         s.sparks[idOf(r, 8)] = {"type": "line", "src": f"B{r}:G{r}"}
-    data.forEach(each_x_3)
+    data.forEach(each_x_2)
     putRow(s, "A10", ["Total", "=SUM(B5:B9)", "=SUM(C5:C9)", "=SUM(D5:D9)", "=SUM(E5:E9)", "=SUM(F5:F9)", "=SUM(G5:G9)", "=SUM(H5:H9)"], {"b": True})
     tableLook(s, {"r0": 4, "r1": 9, "c0": 0, "c1": 9}, "#c55a11")
     styleRange(s, {"r0": 10, "r1": 10, "c0": 0, "c1": 9}, {"bt": "thin #c55a11", "bb": "double #c55a11"})
@@ -1786,9 +1628,7 @@ def tplGrades():
     s.filter = {"r0": 4, "c0": 0, "r1": 14, "c1": 8, "cols": {}}
     # Chart data lives in K:L so the chart gets names and averages side by side!
     putRow(s, "K4", ["Student", "Average"], {"b": True, "color": "#7f7f7f"})
-    def each_n_2(n, i):
-        return putRow(s, idOf(5 + i, 10), [f"=A{5 + i}", f"=G{5 + i}"], {"color": "#7f7f7f"})
-    names.forEach(each_n_2)
+    names.forEach(lambda n, i: putRow(s, idOf(5 + i, 10), [f"=A{5 + i}", f"=G{5 + i}"], {"color": "#7f7f7f"}))
     s.charts.push({"id": uid(), "type": "bar", "src": {"r0": 4, "r1": 14, "c0": 10, "c1": 11}, "x": 60, "y": 560, "w": 520, "h": 320, "title": "Average by student"})
     return s
 def tplTasks():
@@ -1819,24 +1659,12 @@ def tplTasks():
     s.filter = {"r0": 4, "c0": 0, "r1": 11, "c1": 5, "cols": {}}
     return s
 THUMB_COL = "<svg viewBox=\"0 0 60 36\"><rect x=\"6\" y=\"18\" width=\"8\" height=\"14\" fill=\"#fff\" opacity=\".9\"/><rect x=\"18\" y=\"10\" width=\"8\" height=\"22\" fill=\"#fff\" opacity=\".9\"/><rect x=\"30\" y=\"14\" width=\"8\" height=\"18\" fill=\"#fff\" opacity=\".9\"/><rect x=\"42\" y=\"6\" width=\"8\" height=\"26\" fill=\"#fff\" opacity=\".9\"/></svg>"
-def build_ds1m():
-    return [tplBudget()]
-def build_ds1m_2():
-    return [tplSales()]
-def build_ds1m_3():
-    return [tplGrades()]
-def build_ds1m_4():
-    return [tplTasks()]
-TEMPLATES = [{"name": "Monthly Budget", "desc": "Income, spending, data bars and a doughnut chart!", "color": "#2e75b6", "thumb": "<svg viewBox=\"0 0 60 36\"><circle cx=\"30\" cy=\"18\" r=\"12\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-dasharray=\"40 36\"/><circle cx=\"30\" cy=\"18\" r=\"12\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"7\" stroke-dasharray=\"36 40\" stroke-dashoffset=\"-40\"/></svg>", "build": build_ds1m}, {"name": "Sales Tracker", "desc": "Color scales, sparklines and a column chart!", "color": "#c55a11", "thumb": THUMB_COL, "build": build_ds1m_2}, {"name": "Gradebook", "desc": "Averages, letter grades, icons and checkboxes!", "color": "#7030a0", "thumb": "<svg viewBox=\"0 0 60 36\"><text x=\"30\" y=\"27\" font-size=\"22\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#fff\">A+</text></svg>", "build": build_ds1m_3}, {"name": "To-Do List", "desc": "Checkboxes, due dates and Keydown chips!", "color": "#00897b", "thumb": "<svg viewBox=\"0 0 60 36\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M10 12l3 3 6-6M26 12h24M10 25l3 3 6-6M26 25h18\"/></svg>", "build": build_ds1m_4}]
+TEMPLATES = [{"name": "Monthly Budget", "desc": "Income, spending, data bars and a doughnut chart!", "color": "#2e75b6", "thumb": "<svg viewBox=\"0 0 60 36\"><circle cx=\"30\" cy=\"18\" r=\"12\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-dasharray=\"40 36\"/><circle cx=\"30\" cy=\"18\" r=\"12\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"7\" stroke-dasharray=\"36 40\" stroke-dashoffset=\"-40\"/></svg>", "build": lambda: [tplBudget()]}, {"name": "Sales Tracker", "desc": "Color scales, sparklines and a column chart!", "color": "#c55a11", "thumb": THUMB_COL, "build": lambda: [tplSales()]}, {"name": "Gradebook", "desc": "Averages, letter grades, icons and checkboxes!", "color": "#7030a0", "thumb": "<svg viewBox=\"0 0 60 36\"><text x=\"30\" y=\"27\" font-size=\"22\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#fff\">A+</text></svg>", "build": lambda: [tplGrades()]}, {"name": "To-Do List", "desc": "Checkboxes, due dates and Keydown chips!", "color": "#00897b", "thumb": "<svg viewBox=\"0 0 60 36\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M10 12l3 3 6-6M26 12h24M10 25l3 3 6-6M26 25h18\"/></svg>", "build": lambda: [tplTasks()]}]
 async def loadTemplate(i, asShowcase):
     global book
     t = TEMPLATES[i]
-    def flat_map_x(x):
-        return x.build()
-    sheets = TEMPLATES.flatMap(flat_map_x) if asShowcase else t.build()
-    def any_s(s):
-        return Object.keys(s.data).length
-    hasData = book.sheets.some(any_s)
+    sheets = TEMPLATES.flatMap(lambda x: x.build()) if asShowcase else t.build()
+    hasData = book.sheets.some(lambda s: Object.keys(s.data).length)
     if hasData:
         r = await openDialog({"title": "Sample Workbook" if asShowcase else t.name, "body": ("<p class=\"dlg-text\">Where should " + String("the samples" if asShowcase else "this template") + " go?</p>"), "buttons": [{"label": "Add as New Sheets", "value": "add", "primary": True}, {"label": "Replace Workbook", "value": "replace"}, {"label": "Cancel", "value": None}]})
         if not r.value:
@@ -1865,11 +1693,7 @@ async def loadTemplate(i, asShowcase):
     persistSheets()
     cascadeIn({"r0": 1, "r1": 20, "c0": 0, "c1": 9})
 def animateTemplate(sheets):
-    def each_s_6(s):
-        def each_ch_2(ch):
-            return animateChartIds.add(ch.id)
-        return s.charts.forEach(each_ch_2)
-    sheets.forEach(each_s_6)
+    sheets.forEach(lambda s: s.charts.forEach(lambda ch: animateChartIds.add(ch.id)))
 # ==========================================
 # COMMANDS & MENUS
 # ==========================================
@@ -1882,9 +1706,9 @@ def insertPicture(r):
     h = Math.round(w * ((r.height or 3) / (r.width or 4))) + 44
     ch = {"id": uid(), "type": "image", "img": r.loaded, "x": Math.round(sc.scrollLeft / z + 60), "y": Math.round(sc.scrollTop / z + 50), "w": w, "h": h, "title": r.credit if r.withCredit else r.title or ""}
     animateChartIds.add(ch.id)
-    def change_fn_27():
+    def change_fn_30():
         s.charts.push(ch)
-    change(change_fn_27)
+    change(change_fn_30)
     selectedChart = ch
     renderCharts()
     toast("Picture added, with its source as the title! Edit the title any time!" if r.withCredit else "Picture added!")
@@ -1892,121 +1716,21 @@ def openOnlinePictures():
     if not window.RadiiImages:
         return
     RadiiImages.open({"title": "OpenDB Images", "accent": "#6bc702", "accent2": "#a3e635", "glow": "rgba(107,199,2,.3)", "onPick": insertPicture})
-def run_ds1m():
-    return openOnlinePictures()
-def run_ds1m_2():
-    return insertChart("column")
-def run_ds1m_3():
-    return insertChart("bar")
-def run_ds1m_4():
-    return insertChart("line")
-def run_ds1m_5():
-    return insertChart("area")
-def run_ds1m_6():
-    return insertChart("pie")
-def run_ds1m_7():
-    return insertChart("doughnut")
-def run_ds1m_8():
-    return insertChart("scatter")
-def run_ds1m_9():
-    return insertSparkline("line")
-def run_ds1m_10():
-    return insertSparkline("column")
-def run_ds1m_11():
-    return insertSparkline("winloss")
-def run_ds1m_12():
-    return quickSort(False)
-def run_ds1m_13():
-    return quickSort(True)
-def run_ds1m_14():
+def run_xg7y():
     s = sh()
     if not s.filter:
         return
-    def change_fn_28():
+    def change_fn_31():
         s.filter.cols = {}
-    change(change_fn_28, {"rebuild": True})
+    change(change_fn_31, {"rebuild": True})
     toast("Every row is showing again!")
-def run_ds1m_15():
+def run_xg7y_2():
     initGrid()
     toast("Filter reapplied!")
-def run_ds1m_16():
-    return document.getElementById("file-loader-gate").click()
-def run_ds1m_17():
-    return exportDelimited(",")
-def run_ds1m_18():
-    return loadTemplate(0, True)
-def run_ds1m_19():
-    return setFreeze(sel.act.r - 1, sel.act.c)
-def run_ds1m_20():
-    return setFreeze(sel.act.r - 1, sel.act.c, True)
-def run_ds1m_21():
-    return setFreeze(1, 0)
-def run_ds1m_22():
-    return setFreeze(0, 1)
-def run_ds1m_23():
-    return setFreeze(0, 0)
-def run_ds1m_24():
-    return openBackstage("new")
-def run_ds1m_25():
-    return openBackstage("open")
-registerCommands({"onlinePicture": {"label": "OpenDB Images", "icon": "search", "run": run_ds1m}, "chartColumn": {"label": "Insert Column Chart", "icon": "chartColumn", "run": run_ds1m_2}, "chartBar": {"label": "Insert Bar Chart", "icon": "chartBar", "run": run_ds1m_3}, "chartLine": {"label": "Insert Line Chart", "icon": "chartLine", "run": run_ds1m_4}, "chartArea": {"label": "Insert Area Chart", "icon": "chartArea", "run": run_ds1m_5}, "chartPie": {"label": "Insert Pie Chart", "icon": "chartPie", "run": run_ds1m_6}, "chartDoughnut": {"label": "Insert Doughnut Chart", "icon": "chartDoughnut", "run": run_ds1m_7}, "chartScatter": {"label": "Insert Scatter Chart", "icon": "chartScatter", "run": run_ds1m_8}, "sparkLine": {"label": "Line Sparkline", "icon": "sparkLine", "run": run_ds1m_9}, "sparkColumn": {"label": "Column Sparkline", "icon": "sparkColumn", "run": run_ds1m_10}, "sparkWinLoss": {"label": "Win/Loss Sparkline", "icon": "sparkWin", "run": run_ds1m_11}, "sortAsc": {"label": "Sort A to Z", "icon": "sortAsc", "run": run_ds1m_12}, "sortDesc": {"label": "Sort Z to A", "icon": "sortDesc", "run": run_ds1m_13}, "customSort": {"label": "Custom Sort", "icon": "sortFilter", "run": customSortDialog}, "filter": {"label": "Filter", "icon": "funnel", "run": toggleFilter}, "clearFilter": {"label": "Clear Filters", "icon": "funnelX", "run": run_ds1m_14}, "reapplyFilter": {"label": "Reapply Filter", "icon": "refresh", "run": run_ds1m_15}, "filterByValue": {"label": "Filter by Selected Value", "icon": "funnel", "run": filterByValue}, "textToColumns": {"label": "Text to Columns", "icon": "split", "run": textToColumns}, "removeDupes": {"label": "Remove Duplicates", "icon": "dedupe", "run": removeDuplicates}, "trimSpaces": {"label": "Trim Spaces", "icon": "eraser", "run": trimSpaces}, "fillSeries": {"label": "Fill Series", "icon": "fillDown", "run": fillSeriesDialog}, "randomFill": {"label": "Random Numbers", "icon": "dice", "run": randomFill}, "importCsv": {"label": "Import CSV", "icon": "import", "run": run_ds1m_16}, "exportCsv": {"label": "Export CSV", "icon": "export", "run": run_ds1m_17}, "tour": {"label": "Sample Workbook", "icon": "sparkle", "run": run_ds1m_18}, "manageRules": {"label": "Manage Conditional Formatting Rules", "icon": "condFormat", "run": cfManage}, "freezePanes": {"label": "Freeze Panes", "icon": "freeze", "run": run_ds1m_19}, "freezeTable": {"label": "Freeze Table Header", "icon": "freeze", "run": run_ds1m_20}, "freezeTop": {"label": "Freeze Top Row", "icon": "freeze", "run": run_ds1m_21}, "freezeFirst": {"label": "Freeze First Column", "icon": "freeze", "run": run_ds1m_22}, "unfreeze": {"label": "Unfreeze Panes", "icon": "freeze", "run": run_ds1m_23}, "newBlank": {"label": "New Workbook", "icon": "newDoc", "run": run_ds1m_24}, "openFile": {"label": "Open", "icon": "folder", "run": run_ds1m_25}, "saveCopy": {"label": "Save a Copy", "icon": "save", "run": exportSheetsFile}})
-def cond_format_ds1m():
-    def sub_3():
-        def run_8():
-            return cfRuleDialog("gt")
-        def run_9():
-            return cfRuleDialog("lt")
-        def run_10():
-            return cfRuleDialog("between")
-        def run_11():
-            return cfRuleDialog("eq")
-        def run_12():
-            return cfRuleDialog("contains")
-        def run_13():
-            return cfRuleDialog("dup")
-        return [{"label": "Greater Than…", "run": run_8}, {"label": "Less Than…", "run": run_9}, {"label": "Between…", "run": run_10}, {"label": "Equal To…", "run": run_11}, {"label": "Text that Contains…", "run": run_12}, {"label": "Duplicate Values…", "run": run_13}]
-    def sub_4():
-        def run_14():
-            return cfRuleDialog("top")
-        def run_15():
-            return cfRuleDialog("bottom")
-        def run_16():
-            return addCfRule({"type": "above", "preset": "green"})
-        def run_17():
-            return addCfRule({"type": "below", "preset": "red"})
-        return [{"label": "Top 10 Items…", "run": run_14}, {"label": "Bottom 10 Items…", "run": run_15}, {"label": "Above Average", "run": run_16}, {"label": "Below Average", "run": run_17}]
-    def sub_5():
-        def map_k_3(k):
-            def run_18():
-                return addCfRule({"type": "bar", "color": CF_BARS[k]})
-            return {"html": f"<span class=\"cf-sw wide\" style=\"background:linear-gradient(90deg,{CF_BARS[k]},#fff)\"></span>{k}", "label": k, "run": run_18}
-        return Object.keys(CF_BARS).map(map_k_3)
-    def sub_6():
-        def map_k_4(k):
-            def run_19():
-                return addCfRule({"type": "scale", "colors": CF_SCALES[k]})
-            return {"html": ("<span class=\"cf-sw wide\" style=\"background:linear-gradient(90deg," + String(CF_SCALES[k].join(",")) + ")\"></span>" + String(k)), "label": k, "run": run_19}
-        return Object.keys(CF_SCALES).map(map_k_4)
-    def sub_7():
-        def map_k_5(k):
-            def map_i_2(i):
-                return f"<b style=\"color:{i.color}\">{i.ch}</b>"
-            def run_20():
-                return addCfRule({"type": "icons", "set": k})
-            return {"html": ("<span class=\"cf-icons\">" + String(CF_ICONS[k].map(map_i_2).join("")) + "</span>" + String(k)), "label": k, "run": run_20}
-        return Object.keys(CF_ICONS).map(map_k_5)
-    def sub_8():
-        def run_21():
-            return cfClear(False)
-        def run_22():
-            return cfClear(True)
-        return [{"label": "Clear Rules from Selected Cells", "run": run_21}, {"label": "Clear Rules from Entire Sheet", "run": run_22}]
-    return [{"label": "Highlight Cells Rules", "icon": "condFormat", "sub": sub_3}, {"label": "Top/Bottom Rules", "icon": "sortDesc", "sub": sub_4}, {"sep": True}, {"label": "Data Bars", "icon": "chartBar", "sub": sub_5}, {"label": "Color Scales", "icon": "cellStyles", "sub": sub_6}, {"label": "Icon Sets", "icon": "sparkle", "sub": sub_7}, {"sep": True}, {"label": "Clear Rules", "icon": "eraser", "sub": sub_8}, {"label": "Manage Rules…", "icon": "format", "run": cfManage}]
-def cell_styles_ds1m(el):
+registerCommands({"onlinePicture": {"label": "OpenDB Images", "icon": "search", "run": lambda: openOnlinePictures()}, "chartColumn": {"label": "Insert Column Chart", "icon": "chartColumn", "run": lambda: insertChart("column")}, "chartBar": {"label": "Insert Bar Chart", "icon": "chartBar", "run": lambda: insertChart("bar")}, "chartLine": {"label": "Insert Line Chart", "icon": "chartLine", "run": lambda: insertChart("line")}, "chartArea": {"label": "Insert Area Chart", "icon": "chartArea", "run": lambda: insertChart("area")}, "chartPie": {"label": "Insert Pie Chart", "icon": "chartPie", "run": lambda: insertChart("pie")}, "chartDoughnut": {"label": "Insert Doughnut Chart", "icon": "chartDoughnut", "run": lambda: insertChart("doughnut")}, "chartScatter": {"label": "Insert Scatter Chart", "icon": "chartScatter", "run": lambda: insertChart("scatter")}, "sparkLine": {"label": "Line Sparkline", "icon": "sparkLine", "run": lambda: insertSparkline("line")}, "sparkColumn": {"label": "Column Sparkline", "icon": "sparkColumn", "run": lambda: insertSparkline("column")}, "sparkWinLoss": {"label": "Win/Loss Sparkline", "icon": "sparkWin", "run": lambda: insertSparkline("winloss")}, "sortAsc": {"label": "Sort A to Z", "icon": "sortAsc", "run": lambda: quickSort(False)}, "sortDesc": {"label": "Sort Z to A", "icon": "sortDesc", "run": lambda: quickSort(True)}, "customSort": {"label": "Custom Sort", "icon": "sortFilter", "run": customSortDialog}, "filter": {"label": "Filter", "icon": "funnel", "run": toggleFilter}, "clearFilter": {"label": "Clear Filters", "icon": "funnelX", "run": run_xg7y}, "reapplyFilter": {"label": "Reapply Filter", "icon": "refresh", "run": run_xg7y_2}, "filterByValue": {"label": "Filter by Selected Value", "icon": "funnel", "run": filterByValue}, "textToColumns": {"label": "Text to Columns", "icon": "split", "run": textToColumns}, "removeDupes": {"label": "Remove Duplicates", "icon": "dedupe", "run": removeDuplicates}, "trimSpaces": {"label": "Trim Spaces", "icon": "eraser", "run": trimSpaces}, "fillSeries": {"label": "Fill Series", "icon": "fillDown", "run": fillSeriesDialog}, "randomFill": {"label": "Random Numbers", "icon": "dice", "run": randomFill}, "importCsv": {"label": "Import CSV", "icon": "import", "run": lambda: document.getElementById("file-loader-gate").click()}, "exportCsv": {"label": "Export CSV", "icon": "export", "run": lambda: exportDelimited(",")}, "tour": {"label": "Sample Workbook", "icon": "sparkle", "run": lambda: loadTemplate(0, True)}, "manageRules": {"label": "Manage Conditional Formatting Rules", "icon": "condFormat", "run": cfManage}, "freezePanes": {"label": "Freeze Panes", "icon": "freeze", "run": lambda: setFreeze(sel.act.r - 1, sel.act.c)}, "freezeTable": {"label": "Freeze Table Header", "icon": "freeze", "run": lambda: setFreeze(sel.act.r - 1, sel.act.c, True)}, "freezeTop": {"label": "Freeze Top Row", "icon": "freeze", "run": lambda: setFreeze(1, 0)}, "freezeFirst": {"label": "Freeze First Column", "icon": "freeze", "run": lambda: setFreeze(0, 1)}, "unfreeze": {"label": "Unfreeze Panes", "icon": "freeze", "run": lambda: setFreeze(0, 0)}, "newBlank": {"label": "New Workbook", "icon": "newDoc", "run": lambda: openBackstage("new")}, "openFile": {"label": "Open", "icon": "folder", "run": lambda: openBackstage("open")}, "saveCopy": {"label": "Save a Copy", "icon": "save", "run": exportSheetsFile}})
+def cell_styles_xg7y(el):
     def wire_2(d):
-        def on_mousedown_4(e):
-            return e.preventDefault()
-        d.addEventListener("mousedown", on_mousedown_4)
+        d.addEventListener("mousedown", lambda e: e.preventDefault())
         def on_click_3(e):
             b = e.target.closest(".gal-item")
             if not b:
@@ -2015,16 +1739,10 @@ def cell_styles_ds1m(el):
             applyCellStyle(CELL_STYLES[+b.dataset.g].items[+b.dataset.i][1])
         d.addEventListener("click", on_click_3)
     openMenu(el, [{"html": galleryHtml(CELL_STYLES), "wire": wire_2}], {"cls": "gal-menu"})
-def table_styles_ds1m(el):
-    def map_t_4(t, i):
-        return f"<button class=\"tbl-item\" data-t=\"{i}\" title=\"{t[0]}\">{tableThumb(t[1], False)}</button>"
-    def map_t_5(t, i):
-        return f"<button class=\"tbl-item\" data-t=\"{i}\" data-light=\"1\" title=\"{t[0]} Light\">{tableThumb(t[1], True)}</button>"
-    html = ("<div class=\"gal\"><div class=\"gal-head\">Medium</div><div class=\"gal-grid tbl\">" + String(TABLE_STYLES.map(map_t_4).join("")) + "</div>\n            <div class=\"gal-head\">Light</div><div class=\"gal-grid tbl\">" + String(TABLE_STYLES.map(map_t_5).join("")) + "</div></div>")
+def table_styles_xg7y(el):
+    html = ("<div class=\"gal\"><div class=\"gal-head\">Medium</div><div class=\"gal-grid tbl\">" + String(TABLE_STYLES.map(lambda t, i: f"<button class=\"tbl-item\" data-t=\"{i}\" title=\"{t[0]}\">{tableThumb(t[1], False)}</button>").join("")) + "</div>\n            <div class=\"gal-head\">Light</div><div class=\"gal-grid tbl\">" + String(TABLE_STYLES.map(lambda t, i: f"<button class=\"tbl-item\" data-t=\"{i}\" data-light=\"1\" title=\"{t[0]} Light\">{tableThumb(t[1], True)}</button>").join("")) + "</div></div>")
     def wire_3(d):
-        def on_mousedown_5(e):
-            return e.preventDefault()
-        d.addEventListener("mousedown", on_mousedown_5)
+        d.addEventListener("mousedown", lambda e: e.preventDefault())
         def on_click_4(e):
             b = e.target.closest(".tbl-item")
             if not b:
@@ -2033,20 +1751,10 @@ def table_styles_ds1m(el):
             applyTableStyle(TABLE_STYLES[+b.dataset.t][1], not not b.dataset.light)
         d.addEventListener("click", on_click_4)
     openMenu(el, [{"html": html, "wire": wire_3}], {"cls": "gal-menu"})
-def freeze_ds1m():
+def freeze_xg7y():
     f = sh().freeze
-    def run_23():
-        return runCmd("freezePanes")
-    def run_24():
-        return runCmd("freezeTable")
-    def run_25():
-        return runCmd("freezeTop")
-    def run_26():
-        return runCmd("freezeFirst")
-    def run_27():
-        return runCmd("unfreeze")
-    return [{"label": "Freeze Panes", "icon": "freeze", "title": "Keep rows above and columns left of the active cell visible!", "run": run_23}, {"label": "Freeze Table Header", "icon": "freeze", "title": "Keeps the rows above the active cell visible while its table is on screen, and lets them scroll away when the table ends!", "checked": not not f.table, "run": run_24}, {"label": "Freeze Top Row", "icon": "freeze", "checked": f.r == 1 and not f.c and not f.table, "run": run_25}, {"label": "Freeze First Column", "icon": "freeze", "checked": f.c == 1 and not f.r, "run": run_26}, {"sep": True}, {"label": "Unfreeze Panes", "icon": "freeze", "disabled": not f.r and not f.c, "run": run_27}]
-registerMenus({"condFormat": cond_format_ds1m, "cellStyles": cell_styles_ds1m, "tableStyles": table_styles_ds1m, "freeze": freeze_ds1m})
+    return [{"label": "Freeze Panes", "icon": "freeze", "title": "Keep rows above and columns left of the active cell visible!", "run": lambda: runCmd("freezePanes")}, {"label": "Freeze Table Header", "icon": "freeze", "title": "Keeps the rows above the active cell visible while its table is on screen, and lets them scroll away when the table ends!", "checked": not not f.table, "run": lambda: runCmd("freezeTable")}, {"label": "Freeze Top Row", "icon": "freeze", "checked": f.r == 1 and not f.c and not f.table, "run": lambda: runCmd("freezeTop")}, {"label": "Freeze First Column", "icon": "freeze", "checked": f.c == 1 and not f.r, "run": lambda: runCmd("freezeFirst")}, {"sep": True}, {"label": "Unfreeze Panes", "icon": "freeze", "disabled": not f.r and not f.c, "run": lambda: runCmd("unfreeze")}]
+registerMenus({"condFormat": lambda: [{"label": "Highlight Cells Rules", "icon": "condFormat", "sub": lambda: [{"label": "Greater Than…", "run": lambda: cfRuleDialog("gt")}, {"label": "Less Than…", "run": lambda: cfRuleDialog("lt")}, {"label": "Between…", "run": lambda: cfRuleDialog("between")}, {"label": "Equal To…", "run": lambda: cfRuleDialog("eq")}, {"label": "Text that Contains…", "run": lambda: cfRuleDialog("contains")}, {"label": "Duplicate Values…", "run": lambda: cfRuleDialog("dup")}]}, {"label": "Top/Bottom Rules", "icon": "sortDesc", "sub": lambda: [{"label": "Top 10 Items…", "run": lambda: cfRuleDialog("top")}, {"label": "Bottom 10 Items…", "run": lambda: cfRuleDialog("bottom")}, {"label": "Above Average", "run": lambda: addCfRule({"type": "above", "preset": "green"})}, {"label": "Below Average", "run": lambda: addCfRule({"type": "below", "preset": "red"})}]}, {"sep": True}, {"label": "Data Bars", "icon": "chartBar", "sub": lambda: Object.keys(CF_BARS).map(lambda k: {"html": f"<span class=\"cf-sw wide\" style=\"background:linear-gradient(90deg,{CF_BARS[k]},#fff)\"></span>{k}", "label": k, "run": lambda: addCfRule({"type": "bar", "color": CF_BARS[k]})})}, {"label": "Color Scales", "icon": "cellStyles", "sub": lambda: Object.keys(CF_SCALES).map(lambda k: {"html": ("<span class=\"cf-sw wide\" style=\"background:linear-gradient(90deg," + String(CF_SCALES[k].join(",")) + ")\"></span>" + String(k)), "label": k, "run": lambda: addCfRule({"type": "scale", "colors": CF_SCALES[k]})})}, {"label": "Icon Sets", "icon": "sparkle", "sub": lambda: Object.keys(CF_ICONS).map(lambda k: {"html": ("<span class=\"cf-icons\">" + String(CF_ICONS[k].map(lambda i: f"<b style=\"color:{i.color}\">{i.ch}</b>").join("")) + "</span>" + String(k)), "label": k, "run": lambda: addCfRule({"type": "icons", "set": k})})}, {"sep": True}, {"label": "Clear Rules", "icon": "eraser", "sub": lambda: [{"label": "Clear Rules from Selected Cells", "run": lambda: cfClear(False)}, {"label": "Clear Rules from Entire Sheet", "run": lambda: cfClear(True)}]}, {"label": "Manage Rules…", "icon": "format", "run": cfManage}], "cellStyles": cell_styles_xg7y, "tableStyles": table_styles_xg7y, "freeze": freeze_xg7y})
 def wireFeatures():
     wireCharts()
     wireNotes()

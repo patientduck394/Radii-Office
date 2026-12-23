@@ -54,14 +54,8 @@
         return ((w * 8) + " ") + (w * 3);
       case "custom":
         {
-          function keep_v(v) {
-            return isFinite(v) && (v >= 0);
-          }
-          n = String((obj.dashCustom || "")).split(/[\s,]+/).map(parseFloat).filter(keep_v);
-          function any_v(v) {
-            return v > 0;
-          }
-          return (n.length && n.some(any_v)) ? n.join(" ") : "";
+          n = String((obj.dashCustom || "")).split(/[\s,]+/).map(parseFloat).filter((v) => (isFinite(v) && (v >= 0)));
+          return (n.length && n.some((v) => (v > 0))) ? n.join(" ") : "";
         }
       default:
         return "";
@@ -153,27 +147,15 @@
       line(((((("M0 0H" + s) + "M0 ") + h) + "H") + s), w);
       line(((((((("M0 0V" + h) + "M") + h) + " ") + h) + "V") + s), w);
     } else if (k === "hexagons") {
-      function fn_cx(cx, cy) {
-        return [[cx, (cy - A)], [(cx + (W / 2)), (cy - (A / 2))], [(cx + (W / 2)), (cy + (A / 2))], [cx, (cy + A)], [(cx - (W / 2)), (cy + (A / 2))], [(cx - (W / 2)), (cy - (A / 2))]];
-      }
-      hexAt = fn_cx;
-      function each_2([cx, cy]) {
-        function map_v(v) {
-          return (f(v[0]) + " ") + f(v[1]);
-        }
-        return line((("M" + hexAt(cx, cy).map(map_v).join("L")) + "Z"), Math.max(1, (s * 0.09)), {"stroke-linejoin": "round"});
-      }
-      [[(W / 2), A], [0, (2.5 * A)], [W, (2.5 * A)], [0, ((-0.5) * A)], [W, ((-0.5) * A)]].forEach(each_2);
+      hexAt = (cx, cy) => [[cx, (cy - A)], [(cx + (W / 2)), (cy - (A / 2))], [(cx + (W / 2)), (cy + (A / 2))], [cx, (cy + A)], [(cx - (W / 2)), (cy + (A / 2))], [(cx - (W / 2)), (cy - (A / 2))]];
+      [[(W / 2), A], [0, (2.5 * A)], [W, (2.5 * A)], [0, ((-0.5) * A)], [W, ((-0.5) * A)]].forEach(([cx, cy]) => line((("M" + hexAt(cx, cy).map((v) => ((f(v[0]) + " ") + f(v[1]))).join("L")) + "Z"), Math.max(1, (s * 0.09)), {"stroke-linejoin": "round"}));
     } else if (k === "diamonds") {
       add("path", {d: (((((((((((((((("M" + h) + " ") + f((s * 0.1))) + "L") + f((s * 0.9))) + " ") + h) + "L") + h) + " ") + f((s * 0.9))) + "L") + f((s * 0.1))) + " ") + h) + "Z"), fill: c1});
     } else if (k === "triangles") {
       add("path", {d: (((((((("M0 " + s) + "L") + h) + " 0L") + s) + " ") + s) + "Z"), fill: c1});
     } else if (k === "hatch") {
       const w = Math.max(1, (s * 0.12));
-      function each_d(d) {
-        return line(d, w);
-      }
-      [(((("M0 " + s) + "L") + s) + " 0"), "M-1 1L1 -1", ((((((("M" + ((s - 1))) + " ") + ((s + 1))) + "L") + ((s + 1))) + " ") + ((s - 1))), ((("M0 0L" + s) + " ") + s), ((("M-1 " + ((s - 1))) + "L1 ") + ((s + 1))), (((("M" + ((s - 1))) + " -1L") + ((s + 1))) + " 1")].forEach(each_d);
+      [(((("M0 " + s) + "L") + s) + " 0"), "M-1 1L1 -1", ((((((("M" + ((s - 1))) + " ") + ((s + 1))) + "L") + ((s + 1))) + " ") + ((s - 1))), ((("M0 0L" + s) + " ") + s), ((("M-1 " + ((s - 1))) + "L1 ") + ((s + 1))), (((("M" + ((s - 1))) + " -1L") + ((s + 1))) + " 1")].forEach((d) => line(d, w));
     } else if (k === "crosses") {
       const w = Math.max(1, (s * 0.14));
       add("rect", {x: (h - (w / 2)), y: (s * 0.22), width: w, height: (s * 0.56), fill: c1});
@@ -204,28 +186,16 @@
     if ((kind !== "radial") && ((typeof applyGradientAngle) === "function")) {
       applyGradientAngle(g, (angle || 0), 1);
     }
-    function map_m(m) {
-      return [m.o, m.c];
-    }
-    function each_3([o, c]) {
+    function each_2([o, c]) {
       let st;
       st = stopStyle(c, "#000000ff");
       g.appendChild(svgEl("stop", {offset: o, "stop-color": st.color, "stop-opacity": st.opacity}));
     }
-    [[0, a]].concat(cleanSteps(mids).map(map_m), [[1, b]]).forEach(each_3);
+    [[0, a]].concat(cleanSteps(mids).map((m) => [m.o, m.c]), [[1, b]]).forEach(each_2);
     return g;
   }
   function cleanSteps(list) {
-    function keep_m(m) {
-      return (m && isFinite(m.o)) && ((typeof m.c) === "string");
-    }
-    function map_m_2(m) {
-      return {o: Math.min(0.99, Math.max(0.01, (+m.o))), c: m.c};
-    }
-    function compare_x(x, y) {
-      return x.o - y.o;
-    }
-    return ((Array.isArray(list) ? list : [])).filter(keep_m).map(map_m_2).sort(compare_x);
+    return ((Array.isArray(list) ? list : [])).filter((m) => ((m && isFinite(m.o)) && ((typeof m.c) === "string"))).map((m) => ({o: Math.min(0.99, Math.max(0.01, (+m.o))), c: m.c})).sort((x, y) => (x.o - y.o));
   }
   function layeredPattern(obj, id) {
     let fgG, bgG, bb, c1, c1b, c2, c2b, W, H, outer, mk;
@@ -306,7 +276,7 @@
       if ((((t === "line") || (t === "path"))) && (((obj.markerStart && (obj.markerStart !== "none")) || (obj.markerEnd && (obj.markerEnd !== "none"))))) {
         col = strokeColorOf(obj);
         size = Math.max(1, num(obj.markerSize, 3));
-        function each_4([prop, tag, attr]) {
+        function each_3([prop, tag, attr]) {
           let mid;
           if ((!obj[prop]) || (obj[prop] === "none")) {
             return;
@@ -315,7 +285,7 @@
           defs.appendChild(markerEl(obj[prop], col, mid, size));
           el.setAttribute(attr, (("url(#" + mid) + ")"));
         }
-        [["markerStart", "s", "marker-start"], ["markerEnd", "e", "marker-end"]].forEach(each_4);
+        [["markerStart", "s", "marker-start"], ["markerEnd", "e", "marker-end"]].forEach(each_3);
       }
       if (obj.fillType === "pattern") {
         pid = "pat-" + id;
@@ -364,10 +334,7 @@
     }
   }
   function picked() {
-    function map_i(i) {
-      return objects[i];
-    }
-    return ((((typeof selectedIndices) !== "undefined") ? selectedIndices : [])).map(map_i).filter(Boolean);
+    return ((((typeof selectedIndices) !== "undefined") ? selectedIndices : [])).map((i) => objects[i]).filter(Boolean);
   }
   function isBox(o) {
     return o && Array.isArray(o.children);
@@ -375,10 +342,7 @@
   function leaves(o, out) {
     out = out || [];
     if (isBox(o)) {
-      function each_c(c) {
-        return leaves(c, out);
-      }
-      o.children.forEach(each_c);
+      o.children.forEach((c) => leaves(c, out));
       if (o.clip) {
         leaves(o.clip, out);
       }
@@ -415,13 +379,7 @@
   }
   function getAll(prop, deep) {
     let v;
-    function flat_map_o(o) {
-      return deep ? leaves(o) : [o];
-    }
-    function map_o(o) {
-      return o[prop];
-    }
-    v = picked().flatMap(flat_map_o).map(map_o);
+    v = picked().flatMap((o) => (deep ? leaves(o) : [o])).map((o) => o[prop]);
     return v.length ? v[0] : undefined;
   }
   ui = {};
@@ -437,40 +395,28 @@
   function select(options, onchange) {
     let s;
     s = make("select");
-    function each_5([v, l]) {
-      return s.appendChild(make("option", {value: v}, l));
-    }
-    options.forEach(each_5);
-    function on_change() {
-      return onchange(s.value);
-    }
-    s.addEventListener("change", on_change);
+    options.forEach(([v, l]) => s.appendChild(make("option", {value: v}, l)));
+    s.addEventListener("change", () => onchange(s.value));
     return s;
   }
   function seg(options, onpick) {
     let box;
     box = make("div", {class: "segmented-control mini-seg", role: "group"});
     box.style.cssText = ("display:grid;grid-template-columns:repeat(" + options.length) + ",1fr);";
-    function each_6([v, l]) {
+    function each_4([v, l]) {
       let b;
       b = make("button", {type: "button", class: "seg-btn", "data-v": v}, l);
-      function on_click() {
-        return onpick(v);
-      }
-      b.addEventListener("click", on_click);
+      b.addEventListener("click", () => onpick(v));
       box.appendChild(b);
     }
-    options.forEach(each_6);
+    options.forEach(each_4);
     return box;
   }
   function range(min, max, step, oninput) {
     let r;
     r = make("input", {type: "range", class: "prop-slider", min: min, max: max, step: step});
     r.style.cssText = "width:100%;min-width:0;box-sizing:border-box;";
-    function on_input() {
-      return oninput(parseFloat(r.value));
-    }
-    r.addEventListener("input", on_input);
+    r.addEventListener("input", () => oninput(parseFloat(r.value)));
     return r;
   }
   function toggleBtn(label, title, onclick) {
@@ -480,10 +426,7 @@
     return b;
   }
   function markSeg(box, val) {
-    function each_b(b) {
-      return b.classList.toggle("active", (b.getAttribute("data-v") === val));
-    }
-    return box.querySelectorAll(".seg-btn").forEach(each_b);
+    return box.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", (b.getAttribute("data-v") === val)));
   }
   function build() {
     let design, stroke, fill, flips, tx, tb, sx, mg, mk, msg, fx, pt, psg, pag, fillSwatch, gd, gsg, b, none;
@@ -495,123 +438,63 @@
     }
     ui.built = true;
     design.appendChild(make("span", {class: "section-label", id: "lbl-extras"}, "SVG Extras"));
-    function map_b(b) {
-      return [b, b.replace(/-/g, " ")];
-    }
-    function select_fn_v(v) {
-      return setProp("blend", ((v === "normal") ? "" : v));
-    }
-    ui.blend = select(BLENDS.map(map_b), select_fn_v);
+    ui.blend = select(BLENDS.map((b) => [b, b.replace(/-/g, " ")]), (v) => setProp("blend", ((v === "normal") ? "" : v)));
     design.appendChild(group("Blend Mode", ui.blend, "grp-blend"));
     flips = make("div", {class: "layer-buttons"});
-    function toggle_btn_fn() {
-      return setProp("flipX", ((first() && first().flipX) ? "" : true));
-    }
-    ui.flipX = toggleBtn("⇆ Flip across", "Mirror left to right", toggle_btn_fn);
-    function toggle_btn_fn_2() {
-      return setProp("flipY", ((first() && first().flipY) ? "" : true));
-    }
-    ui.flipY = toggleBtn("⇅ Flip down", "Mirror top to bottom", toggle_btn_fn_2);
+    ui.flipX = toggleBtn("⇆ Flip across", "Mirror left to right", () => setProp("flipX", ((first() && first().flipX) ? "" : true)));
+    ui.flipY = toggleBtn("⇅ Flip down", "Mirror top to bottom", () => setProp("flipY", ((first() && first().flipY) ? "" : true)));
     flips.appendChild(ui.flipX);
     flips.appendChild(ui.flipY);
     design.appendChild(group("Flip", flips, "grp-flip"));
     ui.name = make("input", {type: "text", placeholder: "Shown as the shape's SVG <title>"});
-    function on_change_2() {
-      return setProp("name", ui.name.value.trim());
-    }
-    ui.name.addEventListener("change", on_change_2);
+    ui.name.addEventListener("change", () => setProp("name", ui.name.value.trim()));
     design.appendChild(group("Name (title)", ui.name, "grp-name"));
     tx = make("div", {id: "grp-extras-text"});
     tx.appendChild(make("span", {class: "section-label"}, "Text Style"));
     tb = make("div", {class: "layer-buttons"});
-    function toggle_btn_fn_3() {
-      return setProp("italic", ((first() && first().italic) ? "" : true));
-    }
-    ui.italic = toggleBtn("𝘐 Italic", "Italic", toggle_btn_fn_3);
-    function toggle_btn_fn_4() {
-      return setProp("underline", ((first() && first().underline) ? "" : true));
-    }
-    ui.underline = toggleBtn("U̲ Underline", "Underline", toggle_btn_fn_4);
-    function toggle_btn_fn_5() {
-      return setProp("strike", ((first() && first().strike) ? "" : true));
-    }
-    ui.strike = toggleBtn("S̶ Strike", "Strike-through", toggle_btn_fn_5);
-    function each_b_2(b) {
-      return tb.appendChild(b);
-    }
-    [ui.italic, ui.underline, ui.strike].forEach(each_b_2);
+    ui.italic = toggleBtn("𝘐 Italic", "Italic", () => setProp("italic", ((first() && first().italic) ? "" : true)));
+    ui.underline = toggleBtn("U̲ Underline", "Underline", () => setProp("underline", ((first() && first().underline) ? "" : true)));
+    ui.strike = toggleBtn("S̶ Strike", "Strike-through", () => setProp("strike", ((first() && first().strike) ? "" : true)));
+    [ui.italic, ui.underline, ui.strike].forEach((b) => tb.appendChild(b));
     tx.appendChild(tb);
     ui.spacing = make("input", {type: "number", step: "0.5", min: "-5", max: "40", value: "0"});
-    function on_change_3() {
-      return setProp("letterSpacing", (num(ui.spacing.value, 0) || ""));
-    }
-    ui.spacing.addEventListener("change", on_change_3);
+    ui.spacing.addEventListener("change", () => setProp("letterSpacing", (num(ui.spacing.value, 0) || "")));
     tx.appendChild(group("Letter spacing (px)", ui.spacing));
     design.appendChild(tx);
     ui.textBox = tx;
     sx = make("div", {id: "grp-extras-stroke"});
     sx.appendChild(make("span", {class: "section-label"}, "Stroke Style"));
-    function seg_fn_v(v) {
-      return setProp("linecap", ((v === "butt") ? "" : v), true);
-    }
-    ui.cap = seg([["butt", "Butt"], ["round", "Round"], ["square", "Square"]], seg_fn_v);
+    ui.cap = seg([["butt", "Butt"], ["round", "Round"], ["square", "Square"]], (v) => setProp("linecap", ((v === "butt") ? "" : v), true));
     sx.appendChild(group("Line cap", ui.cap));
-    function seg_fn_v_2(v) {
-      return setProp("linejoin", ((v === "miter") ? "" : v), true);
-    }
-    ui.join = seg([["miter", "Miter"], ["round", "Round"], ["bevel", "Bevel"]], seg_fn_v_2);
+    ui.join = seg([["miter", "Miter"], ["round", "Round"], ["bevel", "Bevel"]], (v) => setProp("linejoin", ((v === "miter") ? "" : v), true));
     sx.appendChild(group("Line join", ui.join));
-    function range_fn_v(v) {
-      return setProp("miterlimit", ((v === 4) ? "" : v), true);
-    }
-    ui.miter = range(1, 20, 0.5, range_fn_v);
+    ui.miter = range(1, 20, 0.5, (v) => setProp("miterlimit", ((v === 4) ? "" : v), true));
     ui.miterLbl = make("label", null, "Miter limit (4)");
     mg = make("div", {class: "control-group"});
     mg.appendChild(ui.miterLbl);
     mg.appendChild(ui.miter);
     sx.appendChild(mg);
-    function select_fn_v_2(v) {
-      return setProp("dashPreset", ((v === "solid") ? "" : v), true);
-    }
-    ui.dash = select(DASHES, select_fn_v_2);
+    ui.dash = select(DASHES, (v) => setProp("dashPreset", ((v === "solid") ? "" : v), true));
     sx.appendChild(group("Dash pattern", ui.dash));
     ui.dashCustom = make("input", {type: "text", placeholder: "e.g. 12 4 2 4", spellcheck: "false"});
-    function on_change_4() {
-      return setProp("dashCustom", ui.dashCustom.value.trim(), true);
-    }
-    ui.dashCustom.addEventListener("change", on_change_4);
+    ui.dashCustom.addEventListener("change", () => setProp("dashCustom", ui.dashCustom.value.trim(), true));
     ui.dashCustomGrp = group("Custom dashes (dash gap …)", ui.dashCustom);
     sx.appendChild(ui.dashCustomGrp);
-    function range_fn_v_2(v) {
-      return setProp("dashOffset", (v || ""), true);
-    }
-    ui.dashOff = range(0, 100, 1, range_fn_v_2);
+    ui.dashOff = range(0, 100, 1, (v) => setProp("dashOffset", (v || ""), true));
     ui.dashOffLbl = make("label", null, "Dash offset (0)");
     ui.dashOffGrp = make("div", {class: "control-group"});
     ui.dashOffGrp.appendChild(ui.dashOffLbl);
     ui.dashOffGrp.appendChild(ui.dashOff);
     sx.appendChild(ui.dashOffGrp);
-    function toggle_btn_fn_6() {
-      return setProp("paintOrder", ((getAll("paintOrder", true) === "stroke") ? "" : "stroke"), true);
-    }
-    ui.order = toggleBtn("Stroke behind fill", "Paint the stroke first, so the fill sits on top of it (paint-order)", toggle_btn_fn_6);
+    ui.order = toggleBtn("Stroke behind fill", "Paint the stroke first, so the fill sits on top of it (paint-order)", () => setProp("paintOrder", ((getAll("paintOrder", true) === "stroke") ? "" : "stroke"), true));
     sx.appendChild(group("Paint order", ui.order));
     mk = make("div", {id: "grp-extras-markers"});
     mk.appendChild(make("span", {class: "section-label"}, "Line Ends (Markers)"));
-    function select_fn_v_3(v) {
-      return setProp("markerStart", ((v === "none") ? "" : v));
-    }
-    ui.mStart = select(MARKERS, select_fn_v_3);
+    ui.mStart = select(MARKERS, (v) => setProp("markerStart", ((v === "none") ? "" : v)));
     mk.appendChild(group("Start", ui.mStart));
-    function select_fn_v_4(v) {
-      return setProp("markerEnd", ((v === "none") ? "" : v));
-    }
-    ui.mEnd = select(MARKERS, select_fn_v_4);
+    ui.mEnd = select(MARKERS, (v) => setProp("markerEnd", ((v === "none") ? "" : v)));
     mk.appendChild(group("End", ui.mEnd));
-    function range_fn_v_3(v) {
-      return setProp("markerSize", ((v === 3) ? "" : v));
-    }
-    ui.mSize = range(1, 8, 0.5, range_fn_v_3);
+    ui.mSize = range(1, 8, 0.5, (v) => setProp("markerSize", ((v === 3) ? "" : v)));
     ui.mSizeLbl = make("label", null, "Marker size (3)");
     msg = make("div", {class: "control-group"});
     msg.appendChild(ui.mSizeLbl);
@@ -622,30 +505,18 @@
     stroke.appendChild(sx);
     fx = make("div", {id: "grp-extras-fill"});
     fx.appendChild(make("span", {class: "section-label"}, "Fill Extras"));
-    function seg_fn_v_3(v) {
-      return setProp("fillRule", ((v === "nonzero") ? "" : v), true);
-    }
-    ui.rule = seg([["nonzero", "Nonzero"], ["evenodd", "Even-odd"]], seg_fn_v_3);
+    ui.rule = seg([["nonzero", "Nonzero"], ["evenodd", "Even-odd"]], (v) => setProp("fillRule", ((v === "nonzero") ? "" : v), true));
     fx.appendChild(group("Fill rule (overlapping paths)", ui.rule));
     pt = make("div", {id: "grp-extras-pattern"});
-    function select_fn_v_5(v) {
-      return setProp("patternKind", v, true);
-    }
-    ui.pKind = select(PATTERNS, select_fn_v_5);
+    ui.pKind = select(PATTERNS, (v) => setProp("patternKind", v, true));
     pt.appendChild(group("Pattern", ui.pKind));
-    function range_fn_v_4(v) {
-      return setProp("patternSize", v, true);
-    }
-    ui.pSize = range(4, 60, 1, range_fn_v_4);
+    ui.pSize = range(4, 60, 1, (v) => setProp("patternSize", v, true));
     ui.pSizeLbl = make("label", null, "Pattern size (12px)");
     psg = make("div", {class: "control-group"});
     psg.appendChild(ui.pSizeLbl);
     psg.appendChild(ui.pSize);
     pt.appendChild(psg);
-    function range_fn_v_5(v) {
-      return setProp("patternAngle", (v || ""), true);
-    }
-    ui.pAngle = range(0, 180, 1, range_fn_v_5);
+    ui.pAngle = range(0, 180, 1, (v) => setProp("patternAngle", (v || ""), true));
     ui.pAngleLbl = make("label", null, "Pattern angle (0°)");
     pag = make("div", {class: "control-group"});
     pag.appendChild(ui.pAngleLbl);
@@ -663,10 +534,7 @@
     pt.appendChild(ui.fg2.group);
     ui.fgSteps = stepTrack("fg");
     pt.appendChild(ui.fgSteps.group);
-    function range_fn_v_6(v) {
-      return setProp("patternFgAngle", (v || ""), true);
-    }
-    ui.fgAngle = range(0, 360, 1, range_fn_v_6);
+    ui.fgAngle = range(0, 360, 1, (v) => setProp("patternFgAngle", (v || ""), true));
     ui.fgAngleLbl = make("label", null, "Lines gradient angle (0°)");
     ui.fgAngleGrp = make("div", {class: "control-group"});
     ui.fgAngleGrp.appendChild(ui.fgAngleLbl);
@@ -680,10 +548,7 @@
     pt.appendChild(ui.bg2.group);
     ui.bgSteps = stepTrack("bg");
     pt.appendChild(ui.bgSteps.group);
-    function range_fn_v_7(v) {
-      return setProp("patternBgAngle", (v || ""), true);
-    }
-    ui.bgAngle = range(0, 360, 1, range_fn_v_7);
+    ui.bgAngle = range(0, 360, 1, (v) => setProp("patternBgAngle", (v || ""), true));
     ui.bgAngleLbl = make("label", null, "Background gradient angle (0°)");
     ui.bgAngleGrp = make("div", {class: "control-group"});
     ui.bgAngleGrp.appendChild(ui.bgAngleLbl);
@@ -692,7 +557,7 @@
     fx.appendChild(pt);
     ui.patternBox = pt;
     gd = make("div", {id: "grp-extras-gradient"});
-    function range_fn_v_8(v) {
+    function range_fn_v(v) {
       let list;
       list = picked();
       if (!list.length) {
@@ -700,7 +565,7 @@
       }
       pushHistory(false);
       function each_o_2(o) {
-        function each_x_2(x) {
+        function each_x_3(x) {
           if (x.fillType === "linear") {
             if (v >= 100) {
               delete x.fillScale;
@@ -715,21 +580,18 @@
             }
           }
         }
-        return leaves(o).forEach(each_x_2);
+        return leaves(o).forEach(each_x_3);
       }
       list.forEach(each_o_2);
       render();
     }
-    ui.gSize = range(10, 100, 1, range_fn_v_8);
+    ui.gSize = range(10, 100, 1, range_fn_v);
     ui.gSizeLbl = make("label", null, "Gradient size (100%)");
     gsg = make("div", {class: "control-group"});
     gsg.appendChild(ui.gSizeLbl);
     gsg.appendChild(ui.gSize);
     gd.appendChild(gsg);
-    function seg_fn_v_4(v) {
-      return setProp("gradSpread", ((v === "pad") ? "" : v), true);
-    }
-    ui.spread = seg([["pad", "Pad"], ["reflect", "Reflect"], ["repeat", "Repeat"]], seg_fn_v_4);
+    ui.spread = seg([["pad", "Pad"], ["reflect", "Reflect"], ["repeat", "Repeat"]], (v) => setProp("gradSpread", ((v === "pad") ? "" : v), true));
     gd.appendChild(group("Gradient repeat (shrink the size to see it)", ui.spread));
     fx.appendChild(gd);
     ui.gradBox = gd;
@@ -738,7 +600,7 @@
     if (row) {
       b = make("button", {type: "button", id: "filltype-pattern", class: "fill-seg-btn", "data-tooltip": "Pattern fill", "aria-label": "Pattern fill"});
       b.innerHTML = "<svg viewBox=\"0 0 16 16\" width=\"26\" height=\"26\"><defs><pattern id=\"ft-pat\" width=\"4\" height=\"4\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><rect width=\"2\" height=\"4\" fill=\"currentColor\"/></pattern></defs><rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"3\" fill=\"url(#ft-pat)\"/></svg>";
-      function on_click_2() {
+      function on_click() {
         let list;
         list = picked();
         if (!list.length) {
@@ -746,18 +608,18 @@
         }
         pushHistory(true);
         function each_o_3(o) {
-          function each_x_3(x) {
+          function each_x_5(x) {
             x.fillType = "pattern";
             if (!x.patternKind) {
               x.patternKind = "stripes";
             }
           }
-          return leaves(o).forEach(each_x_3);
+          return leaves(o).forEach(each_x_5);
         }
         list.forEach(each_o_3);
         render();
       }
-      b.addEventListener("click", on_click_2);
+      b.addEventListener("click", on_click);
       none = $("filltype-none");
       row.insertBefore(b, (none || null));
       ui.patternBtn = b;
@@ -781,25 +643,10 @@
     while (holder.firstChild) {
       group.appendChild(holder.firstChild);
     }
-    function on_click_3(e) {
-      return toggleColorPopup((prefix + "-popup"), e);
-    }
-    swatch.addEventListener("click", on_click_3);
-    function each_k(k) {
-      function on_input_2() {
-        return colorChanged(prefix, prop);
-      }
-      return group.querySelector(((("#insp-" + prefix) + "-") + k)).addEventListener("input", on_input_2);
-    }
-    ["h", "s", "v", "a"].forEach(each_k);
-    function on_change_5() {
-      return setColorFromHex(prefix, prop);
-    }
-    group.querySelector((("#" + prefix) + "-hex")).addEventListener("change", on_change_5);
-    function on_click_4(e) {
-      return pickFromCanvas(prefix, prop, e);
-    }
-    group.querySelector((("#" + prefix) + "-pick")).addEventListener("click", on_click_4);
+    swatch.addEventListener("click", (e) => toggleColorPopup((prefix + "-popup"), e));
+    ["h", "s", "v", "a"].forEach((k) => group.querySelector(((("#insp-" + prefix) + "-") + k)).addEventListener("input", () => colorChanged(prefix, prop)));
+    group.querySelector((("#" + prefix) + "-hex")).addEventListener("change", () => setColorFromHex(prefix, prop));
+    group.querySelector((("#" + prefix) + "-pick")).addEventListener("click", (e) => pickFromCanvas(prefix, prop, e));
     return {group: group, row: row, swatch: swatch};
   }
   function colorChanged(prefix, prop) {
@@ -808,10 +655,7 @@
     if (c === null) {
       return;
     }
-    function each_o_4(o) {
-      return deep(o, prop, c);
-    }
-    picked().forEach(each_o_4);
+    picked().forEach((o) => deep(o, prop, c));
     render();
     pop = $((prefix + "-popup"));
     if (pop) {
@@ -847,11 +691,11 @@
     btns = make("div", {style: "display:flex;gap:6px;flex-wrap:wrap;"});
     add = make("button", {type: "button", class: "action-btn pstep-add", title: "Add a step in the widest gap"}, "+ Step");
     del_ = make("button", {type: "button", class: "action-btn pstep-del", title: "Remove the selected step"}, "− Step");
-    function each_b_3(b) {
+    function each_b(b) {
       b.style.cssText = "flex:1;min-width:0;padding:4px 8px;";
       btns.appendChild(b);
     }
-    [add, del_].forEach(each_b_3);
+    [add, del_].forEach(each_b);
     grp.appendChild(btns);
     pick = colorPicker(((slot === "fg") ? "pfgs" : "pbgs"), ((slot === "fg") ? "patternFgStep" : "patternBgStep"), "Selected step color", "Pick the selected step's color");
     grp.appendChild(pick.group);
@@ -876,37 +720,31 @@
       if (history !== false) {
         pushHistory(false);
       }
-      function each_o_5(o) {
-        function each_x_4(x) {
+      function each_o_4(o) {
+        function each_x_7(x) {
           x[key] = Array.isArray(x[key]) ? x[key] : [];
           fn(x[key]);
           if (!x[key].length) {
             delete x[key];
           }
         }
-        return leaves(o).forEach(each_x_4);
+        return leaves(o).forEach(each_x_7);
       }
-      list.forEach(each_o_5);
+      list.forEach(each_o_4);
       render();
     }
     function addAt(t) {
       let c, f;
       c = colorAt(t);
-      function change_fn_st(st) {
-        return st.push({o: t, c: c});
-      }
-      change(change_fn_st);
+      change((st) => st.push({o: t, c: c}));
       f = leaves(first())[0] || {};
       ui.stepSel[slot] = ((f[key] || [])).length - 1;
       render();
     }
-    function on_click_5() {
+    function on_click_2() {
       let f, pts, best, gap;
       f = leaves(first())[0] || {};
-      function map_m_3(m) {
-        return m.o;
-      }
-      pts = [0].concat(cleanSteps(f[key]).map(map_m_3), [1]);
+      pts = [0].concat(cleanSteps(f[key]).map((m) => m.o), [1]);
       best = 0.5;
       gap = -1;
       for (let i = 1; i < pts.length; i += 1) {
@@ -917,8 +755,8 @@
       }
       addAt((Math.round((best * 1000)) / 1000));
     }
-    add.addEventListener("click", on_click_5);
-    function on_click_6() {
+    add.addEventListener("click", on_click_2);
+    function on_click_3() {
       let i;
       i = ui.stepSel[slot];
       if (i < 0) {
@@ -927,15 +765,12 @@
         }
         return;
       }
-      function change_fn_st_2(st) {
-        return st.splice(i, 1);
-      }
-      change(change_fn_st_2);
+      change((st) => st.splice(i, 1));
       ui.stepSel[slot] = -1;
       render();
     }
-    del_.addEventListener("click", on_click_6);
-    function on_click_7(e) {
+    del_.addEventListener("click", on_click_3);
+    function on_click_4(e) {
       let r;
       if (e.target !== track) {
         return;
@@ -943,7 +778,7 @@
       r = track.getBoundingClientRect();
       addAt((Math.round((Math.min(0.99, Math.max(0.01, (((e.clientX - r.left)) / r.width))) * 1000)) / 1000));
     }
-    track.addEventListener("click", on_click_7);
+    track.addEventListener("click", on_click_4);
     function on_pointerdown(e) {
       let m, i, r;
       m = e.target.closest && e.target.closest(".pstep-marker");
@@ -958,12 +793,12 @@
       function move(ev) {
         let o;
         o = Math.round((Math.min(0.99, Math.max(0.01, (((ev.clientX - r.left)) / r.width))) * 1000)) / 1000;
-        function change_fn_st_3(st) {
+        function change_fn_st(st) {
           if (st[i]) {
             st[i].o = o;
           }
         }
-        change(change_fn_st_3, false);
+        change(change_fn_st, false);
       }
       function up() {
         window.removeEventListener("pointermove", move);
@@ -991,18 +826,12 @@
     list = Array.isArray(f[key]) ? f[key] : [];
     e = (t.slot === "fg") ? [(f.fill || "#a305ffff"), (f.patternFg2 || "#38bdf8ff")] : [((f.patternBg || f.fill2) || "#ffffff00"), (f.patternBg2 || "#bae6fdff")];
     all = [{o: 0, c: e[0]}].concat(cleanSteps(list), [{o: 1, c: e[1]}]);
-    function map_m_4(m) {
-      return ((m.c + " ") + (Math.round((m.o * 1000)) / 10)) + "%";
-    }
-    t.track.style.background = ("linear-gradient(to right, " + all.map(map_m_4).join(", ")) + "), repeating-conic-gradient(#cbd5e1 0 25%, #ffffff 0 50%) 0 0 / 10px 10px";
+    t.track.style.background = ("linear-gradient(to right, " + all.map((m) => (((m.c + " ") + (Math.round((m.o * 1000)) / 10)) + "%")).join(", ")) + "), repeating-conic-gradient(#cbd5e1 0 25%, #ffffff 0 50%) 0 0 / 10px 10px";
     sel = ui.stepSel[t.slot];
     if (sel >= list.length) {
       sel = ui.stepSel[t.slot] = -1;
     }
-    function map_m_5(m, i) {
-      return ((((((((((((((("<button type=\"button\" class=\"pstep-marker\" data-i=\"" + i) + "\" title=\"Step ") + ((i + 1))) + " (") + Math.round((m.o * 100))) + "%)\" aria-label=\"Gradient step ") + ((i + 1))) + "\" style=\"position:absolute;top:50%;left:") + (m.o * 100)) + "%;width:14px;height:26px;margin:-13px 0 0 -7px;padding:0;border-radius:6px;cursor:ew-resize;background:") + m.c) + ";border:2px solid ") + (((i === sel) ? "#0ea5e9" : "#ffffff"))) + ";box-shadow:0 0 0 1px rgba(0,0,0,.55)") + (((i === sel) ? ",0 0 0 4px rgba(14,165,233,.35)" : ""))) + ";\"></button>";
-    }
-    t.track.innerHTML = list.map(map_m_5).join("");
+    t.track.innerHTML = list.map((m, i) => (((((((((((((((("<button type=\"button\" class=\"pstep-marker\" data-i=\"" + i) + "\" title=\"Step ") + ((i + 1))) + " (") + Math.round((m.o * 100))) + "%)\" aria-label=\"Gradient step ") + ((i + 1))) + "\" style=\"position:absolute;top:50%;left:") + (m.o * 100)) + "%;width:14px;height:26px;margin:-13px 0 0 -7px;padding:0;border-radius:6px;cursor:ew-resize;background:") + m.c) + ";border:2px solid ") + (((i === sel) ? "#0ea5e9" : "#ffffff"))) + ";box-shadow:0 0 0 1px rgba(0,0,0,.55)") + (((i === sel) ? ",0 0 0 4px rgba(14,165,233,.35)" : ""))) + ";\"></button>")).join("");
     show(t.picker.group, (sel >= 0));
     t.del.disabled = sel < 0;
     if (sel >= 0) {
@@ -1015,26 +844,26 @@
     key2 = (slot === "fg") ? "patternFg2" : "patternBg2";
     dflt = (slot === "fg") ? "#38bdf8ff" : "#bae6fdff";
     b = make("button", {type: "button", class: "pgrad-btn", "data-slot": slot});
-    function on_click_8(e) {
+    function on_click_5(e) {
       let f, next;
       e.stopPropagation();
       e.preventDefault();
       f = leaves(first())[0] || {};
       next = GRAD_NEXT[(f[key] || "")];
       if (next) {
-        function each_o_6(o) {
-          function each_x_5(x) {
+        function each_o_5(o) {
+          function each_x_9(x) {
             if (!x[key2]) {
               x[key2] = dflt;
             }
           }
-          return leaves(o).forEach(each_x_5);
+          return leaves(o).forEach(each_x_9);
         }
-        picked().forEach(each_o_6);
+        picked().forEach(each_o_5);
       }
       setProp(key, next, true);
     }
-    b.addEventListener("click", on_click_8);
+    b.addEventListener("click", on_click_5);
     paintToggle(b, "");
     return b;
   }
@@ -1056,18 +885,18 @@
       slot = (prop === "patternFgStep") ? "fg" : "bg";
       key = STEP_KEY[slot];
       i = ui.stepSel ? ui.stepSel[slot] : (-1);
-      function each_x_6(x) {
+      function each_x_10(x) {
         if (Array.isArray(x[key]) && x[key][i]) {
           x[key][i].c = value;
         }
       }
-      leaves(o).forEach(each_x_6);
+      leaves(o).forEach(each_x_10);
       return;
     }
-    function each_x_7(x) {
+    function each_x_11(x) {
       x[prop] = value;
     }
-    leaves(o).forEach(each_x_7);
+    leaves(o).forEach(each_x_11);
   }
   function sync() {
     let list, has, o, all, hasText, hasOpen, hasImage, f, dashed, isPattern, isGrad, fl, size;
@@ -1082,22 +911,10 @@
         node.style.display = on ? "" : "none";
       }
     }
-    function flat_map_x(x) {
-      return leaves(x);
-    }
-    all = list.flatMap(flat_map_x);
-    function all_x(x) {
-      return x.type === "text";
-    }
-    hasText = all.length && all.every(all_x);
-    function all_x_2(x) {
-      return (x.type === "line") || (x.type === "path");
-    }
-    hasOpen = all.length && all.every(all_x_2);
-    function all_x_3(x) {
-      return x.type === "image";
-    }
-    hasImage = all.length && all.every(all_x_3);
+    all = list.flatMap((x) => leaves(x));
+    hasText = all.length && all.every((x) => (x.type === "text"));
+    hasOpen = all.length && all.every((x) => ((x.type === "line") || (x.type === "path")));
+    hasImage = all.length && all.every((x) => (x.type === "image"));
     show($("lbl-extras"), has);
     show($("grp-blend"), has);
     show($("grp-flip"), has);
@@ -1210,10 +1027,7 @@
   }
   function groupSelected() {
     let idx, copies;
-    function compare_a(a, b) {
-      return a - b;
-    }
-    idx = [...selectedIndices].sort(compare_a);
+    idx = Array.from(selectedIndices).sort((a, b) => (a - b));
     if (idx.length < 2) {
       if ((typeof playUISound) === "function") {
         playUISound("delete");
@@ -1221,10 +1035,7 @@
       closeOpsPopup();
       return;
     }
-    function map_i_2(i) {
-      return JSON.parse(JSON.stringify(objects[i]));
-    }
-    copies = idx.map(map_i_2);
+    copies = idx.map((i) => JSON.parse(JSON.stringify(objects[i])));
     replaceSelectedWith({type: "boolean", op: "group", children: copies, opacity: 1, rotation: 0, blur: 0});
     playUISound("snap");
     closeOpsPopup();
@@ -1257,10 +1068,7 @@
         render();
       }
       img.onload = onload_3;
-      function onerror_2() {
-        return alert("That picture could not be opened!");
-      }
-      img.onerror = onerror_2;
+      img.onerror = () => alert("That picture could not be opened!");
       img.src = href;
     }
     reader.onload = onload_2;
@@ -1270,43 +1078,28 @@
     let pop, anchor, title, g, u, svgBtn, b, inp;
     pop = $("ops-popup");
     if (pop && (!$("ops-group"))) {
-      function find_t(t) {
-        return /PATH/i.test(t.textContent);
-      }
-      anchor = Array.from(pop.querySelectorAll(".ops-title")).find(find_t);
+      anchor = Array.from(pop.querySelectorAll(".ops-title")).find((t) => /PATH/i.test(t.textContent));
       title = make("div", {class: "ops-title"}, "GROUP");
       g = make("button", {type: "button", id: "ops-group", class: "action-btn ops-item", "data-tooltip": "Keep the selected shapes together as one group"}, "Group");
       g.innerHTML = "Group <span class=\"ops-kbd\">⌘G</span>";
       g.addEventListener("click", groupSelected);
       u = make("button", {type: "button", class: "action-btn ops-item", "data-tooltip": "Split a group back into its shapes"});
       u.innerHTML = "Ungroup <span class=\"ops-kbd\">⇧⌘G</span>";
-      function on_click_9() {
-        return releaseOp();
-      }
-      u.addEventListener("click", on_click_9);
-      function each_n(n) {
-        return pop.insertBefore(n, (anchor || null));
-      }
-      [title, g, u].forEach(each_n);
+      u.addEventListener("click", () => releaseOp());
+      [title, g, u].forEach((n) => pop.insertBefore(n, (anchor || null)));
     }
-    function find_b(b) {
-      return /Import SVG/.test(b.textContent);
-    }
-    svgBtn = Array.from(document.querySelectorAll("button.action-btn")).find(find_b);
+    svgBtn = Array.from(document.querySelectorAll("button.action-btn")).find((b) => /Import SVG/.test(b.textContent));
     if (svgBtn && (!$("btn-add-image"))) {
       b = make("button", {type: "button", id: "btn-add-image", class: "action-btn", title: "Place a picture on the canvas (it is saved inside the drawing and exported as an SVG <image>)"}, "🖼️ Add Image");
       inp = make("input", {type: "file", accept: "image/*", style: "display:none", id: "file-image"});
-      function on_change_6() {
+      function on_change() {
         if (inp.files && inp.files[0]) {
           addImageFile(inp.files[0]);
         }
         inp.value = "";
       }
-      inp.addEventListener("change", on_change_6);
-      function on_click_10() {
-        return inp.click();
-      }
-      b.addEventListener("click", on_click_10);
+      inp.addEventListener("change", on_change);
+      b.addEventListener("click", () => inp.click());
       svgBtn.parentNode.insertBefore(b, svgBtn.nextSibling);
       svgBtn.parentNode.insertBefore(inp, b.nextSibling);
     }

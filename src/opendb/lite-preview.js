@@ -9,39 +9,12 @@
     return ((((/\.([a-z0-9]+)$/i.exec((n || "")) || []))[1] || "")).toLowerCase();
   }
   function has(files, re) {
-    function any_f(f) {
-      return re.test(ext(f.name));
-    }
-    return files.some(any_f);
+    return files.some((f) => re.test(ext(f.name)));
   }
-  function test_2(f) {
-    return has(f, /^html?$/);
-  }
-  function test_3(f) {
-    return has(f, /^css$/);
-  }
-  function test_4(f) {
-    return has(f, /^svelte$/);
-  }
-  function test_5(f) {
-    return has(f, /^py$/);
-  }
-  function test_6(f) {
-    return has(f, /^(zr|gltf)$/);
-  }
-  function test_7(f) {
-    return has(f, /^gdshader$/);
-  }
-  function test_8(f) {
-    return has(f, /^(kd|kn|md)$/);
-  }
-  KINDS = {html: {label: "Web page", test: test_2}, css: {label: "CSS", test: test_3}, svelte: {label: "Svelte", test: test_4}, python: {label: "Python", test: test_5}, zonerider: {label: "Zonerider scene", test: test_6}, godot: {label: "Godot shader", test: test_7}, keydown: {label: "Keydown", test: test_8}};
+  KINDS = {html: {label: "Web page", test: (f) => has(f, /^html?$/)}, css: {label: "CSS", test: (f) => has(f, /^css$/)}, svelte: {label: "Svelte", test: (f) => has(f, /^svelte$/)}, python: {label: "Python", test: (f) => has(f, /^py$/)}, zonerider: {label: "Zonerider scene", test: (f) => has(f, /^(zr|gltf)$/)}, godot: {label: "Godot shader", test: (f) => has(f, /^gdshader$/)}, keydown: {label: "Keydown", test: (f) => has(f, /^(kd|kn|md)$/)}};
   ORDER = ["html", "svelte", "zonerider", "godot", "python", "css", "keydown"];
   function kinds(files) {
-    function keep_k(k) {
-      return KINDS[k].test((files || []));
-    }
-    return ORDER.filter(keep_k);
+    return ORDER.filter((k) => KINDS[k].test((files || [])));
   }
   function auto(files, chosen) {
     let list;
@@ -52,31 +25,16 @@
     return (chosen && list.includes(chosen)) ? chosen : (list[0] || null);
   }
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c];
-    }
-    return String(s).replace(/[&<>"']/g, replace_c);
+    return String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]));
   }
   function filesJson(files) {
-    function map_f(f) {
-      return {name: f.name, code: f.code};
-    }
-    return ("<script type=\"application/json\" id=\"lite-files\">" + JSON.stringify(files.map(map_f)).replace(/</g, "\\u003c")) + "</script>";
+    return ("<script type=\"application/json\" id=\"lite-files\">" + JSON.stringify(files.map((f) => ({name: f.name, code: f.code}))).replace(/</g, "\\u003c")) + "</script>";
   }
   BASE_CSS = "html,body{margin:0}body{font:15px/1.5 system-ui,-apple-system,\"Segoe UI\",sans-serif}";
   function pageDoc(files) {
     let byName, page, html;
-    function map_f_2(f) {
-      return [f.name.replace(/^\.\//, ""), f];
-    }
-    byName = new Map(files.map(map_f_2));
-    function find_f(f) {
-      return /^index\.html?$/i.test(f.name);
-    }
-    function find_f_2(f) {
-      return /\.html?$/i.test(f.name);
-    }
-    page = files.find(find_f) || files.find(find_f_2);
+    byName = new Map(files.map((f) => [f.name.replace(/^\.\//, ""), f]));
+    page = files.find((f) => /^index\.html?$/i.test(f.name)) || files.find((f) => /\.html?$/i.test(f.name));
     function find(href) {
       return byName.get(String(href).replace(/^\.\//, "").split(/[?#]/)[0]);
     }
@@ -106,13 +64,7 @@
   }
   function cssDoc(files) {
     let css;
-    function keep_f(f) {
-      return /\.css$/i.test(f.name);
-    }
-    function map_f_3(f) {
-      return (("/* " + f.name.replace(/\*\//g, "")) + " */\n") + f.code;
-    }
-    css = files.filter(keep_f).map(map_f_3).join("\n\n");
+    css = files.filter((f) => /\.css$/i.test(f.name)).map((f) => ((("/* " + f.name.replace(/\*\//g, "")) + " */\n") + f.code)).join("\n\n");
     return (((((((((((("<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>" + BASE_CSS) + "body{padding:18px}</style><style>") + css.replace(/<\/style/gi, "<\\/style")) + "</style></head><body>") + "<h1>Heading one</h1><h2>Heading two</h2><h3>Heading three</h3>") + "<p>A paragraph with <a href=\"#\">a link</a>, <strong>bold</strong>, <em>italic</em>, <code>code</code> and <mark>marked</mark> words. The quick brown fox jumps over the lazy dog!</p>") + "<p><button>Button</button> <button class=\"gel\">.gel</button> <button class=\"gel gel-green\">.gel-green</button> <button class=\"primary\">.primary</button> <button disabled>Disabled</button></p>") + "<form onsubmit=\"return false\"><p><label>Name <input placeholder=\"Type here\"></label> <label><input type=\"checkbox\" checked> Checkbox</label> <label><input type=\"radio\" name=\"r\" checked> Radio</label></p>") + "<p><select><option>Select</option><option>Another</option></select> <input type=\"range\"> <progress value=\"60\" max=\"100\"></progress></p><p><textarea rows=\"2\" cols=\"40\">A text area</textarea></p></form>") + "<blockquote>A quote, to see how blockquote looks!</blockquote>") + "<ul><li>First item</li><li>Second item</li></ul><ol><li>One</li><li>Two</li></ol>") + "<table><thead><tr><th>Name</th><th>Score</th></tr></thead><tbody><tr><td>Ann</td><td>92</td></tr><tr><td>Bo</td><td>87</td></tr></tbody></table>") + "<div class=\"card box panel\"><h3>A .card / .box / .panel</h3><p>Some text inside it.</p></div><hr><small>Small print</small></body></html>";
   }
   function svelteDoc(files) {
@@ -135,23 +87,14 @@
   function keydownDoc(files) {
     let render, list, css;
     render = window.OpenDB && window.OpenDB.renderKd;
-    function keep_f_2(f) {
-      return /\.(kd|kn|md)$/i.test(f.name);
-    }
-    list = files.filter(keep_f_2);
-    function map_u(u) {
-      return (("<link rel=\"stylesheet\" href=\"" + location.origin) + u) + "\">";
-    }
-    css = ["/phosphor/keydown.css", "/writeout/annotate-hl.css", "/writeout/unique-styles.css", "/opendb/style.css"].map(map_u).join("") + "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css\">";
+    list = files.filter((f) => /\.(kd|kn|md)$/i.test(f.name));
+    css = ["/phosphor/keydown.css", "/writeout/annotate-hl.css", "/writeout/unique-styles.css", "/opendb/style.css"].map((u) => ((("<link rel=\"stylesheet\" href=\"" + location.origin) + u) + "\">")).join("") + "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css\">";
     function body(f) {
       let m;
       m = /^---\r?\n[\s\S]*?\r?\n---\r?\n?([\s\S]*)$/.exec(f.code);
       return m ? m[1] : f.code;
     }
-    function map_f_4(f) {
-      return (((((list.length > 1) ? (("<div class=\"lp-file\">" + esc(f.name)) + "</div>") : "")) + "<div class=\"kd-doc\">") + ((render ? render(body(f), {type: "article"}) : (("<pre>" + esc(f.code)) + "</pre>")))) + "</div>";
-    }
-    return ((("<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" + css) + "<style>html,body{background:#fff !important}body{margin:0;padding:18px 22px}.lp-file{font:700 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0369a1;margin:18px 0 6px;border-bottom:1px solid #cfe2f3}.lp-file:first-child{margin-top:0}</style></head><body>") + list.map(map_f_4).join("")) + "</body></html>";
+    return ((("<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" + css) + "<style>html,body{background:#fff !important}body{margin:0;padding:18px 22px}.lp-file{font:700 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0369a1;margin:18px 0 6px;border-bottom:1px solid #cfe2f3}.lp-file:first-child{margin-top:0}</style></head><body>") + list.map((f) => ((((((list.length > 1) ? (("<div class=\"lp-file\">" + esc(f.name)) + "</div>") : "")) + "<div class=\"kd-doc\">") + ((render ? render(body(f), {type: "article"}) : (("<pre>" + esc(f.code)) + "</pre>")))) + "</div>")).join("")) + "</body></html>";
   }
   DOCS = {html: pageDoc, css: cssDoc, svelte: svelteDoc, python: pythonDoc, zonerider: sceneDoc, godot: godotDoc, keydown: keydownDoc};
   SANDBOX = "allow-scripts allow-modals allow-forms allow-popups";
@@ -167,10 +110,7 @@
     function heavy(k) {
       return (k === "python") || (k === "svelte");
     }
-    function map_k(k) {
-      return ((("<button type=\"button\" role=\"tab\" class=\"lp-tab\" data-k=\"" + k) + "\">") + KINDS[k].label) + "</button>";
-    }
-    box.innerHTML = ((("<div class=\"lp\"><div class=\"lp-bar\" role=\"tablist\" aria-label=\"Preview\">" + "<b class=\"lp-title\">Preview</b>") + list.map(map_k).join("")) + "<span class=\"lp-sp\"></span><button type=\"button\" class=\"lp-btn\" data-act=\"reload\" title=\"Start the preview again\">Restart</button><button type=\"button\" class=\"lp-btn\" data-act=\"full\" title=\"Show the preview on the whole screen (Esc to come back)\">Full screen</button></div>") + "<div class=\"lp-stage\"></div></div>";
+    box.innerHTML = ((("<div class=\"lp\"><div class=\"lp-bar\" role=\"tablist\" aria-label=\"Preview\">" + "<b class=\"lp-title\">Preview</b>") + list.map((k) => (((("<button type=\"button\" role=\"tab\" class=\"lp-tab\" data-k=\"" + k) + "\">") + KINDS[k].label) + "</button>")).join("")) + "<span class=\"lp-sp\"></span><button type=\"button\" class=\"lp-btn\" data-act=\"reload\" title=\"Start the preview again\">Restart</button><button type=\"button\" class=\"lp-btn\" data-act=\"full\" title=\"Show the preview on the whole screen (Esc to come back)\">Full screen</button></div>") + "<div class=\"lp-stage\"></div></div>";
     stage = box.querySelector(".lp-stage");
     function show(k, start) {
       let f;
@@ -181,17 +121,8 @@
       }
       box.querySelectorAll(".lp-tab").forEach(each_b);
       if ((heavy(k) && (!start)) && (!opts.autostart)) {
-        function find_f_3(f) {
-          return /(^|\/)main\.py$/i.test(f.name);
-        }
-        function find_f_4(f) {
-          return /\.py$/i.test(f.name);
-        }
-        stage.innerHTML = ((("<div class=\"lp-start\"><p>" + (((k === "python") ? (("A Python terminal runs " + esc(((files.find(find_f_3) || files.find(find_f_4))).name)) + " right here (Python in your browser, about 10 MB the first time)!") : (("The Svelte components are compiled and shown right here (Svelte " + SVELTE) + " loads the first time)!")))) + "</p><button type=\"button\" class=\"gel small\">▶ Start the ") + KINDS[k].label) + " preview</button></div>";
-        function onclick_2() {
-          return show(k, true);
-        }
-        stage.querySelector("button").onclick = onclick_2;
+        stage.innerHTML = ((("<div class=\"lp-start\"><p>" + (((k === "python") ? (("A Python terminal runs " + esc(((files.find((f) => /(^|\/)main\.py$/i.test(f.name)) || files.find((f) => /\.py$/i.test(f.name)))).name)) + " right here (Python in your browser, about 10 MB the first time)!") : (("The Svelte components are compiled and shown right here (Svelte " + SVELTE) + " loads the first time)!")))) + "</p><button type=\"button\" class=\"gel small\">▶ Start the ") + KINDS[k].label) + " preview</button></div>";
+        stage.querySelector("button").onclick = () => show(k, true);
         return;
       }
       f = document.createElement("iframe");
@@ -224,10 +155,7 @@
     }
     box.querySelector(".lp-bar").addEventListener("click", on_click);
     show(cur);
-    function kind_2() {
-      return cur;
-    }
-    return {show: show, kind: kind_2};
+    return {show: show, kind: () => cur};
   }
   window.LitePreview = {KINDS: KINDS, kinds: kinds, auto: auto, mount: mount};
 })();

@@ -38,10 +38,10 @@
     return false;
   }
   function hop_2(onClose) {
-    function start_2(g) {
+    function start_3(g) {
       g.S = {lives: 3, lv: 1, lanes: lanes(1), px: (W / 2), row: 8, hop: 0, dead: 0};
     }
-    function key_2(g, k, down) {
+    function key_3(g, k, down) {
       let S, dr, dx;
       if (!down) {
         return;
@@ -65,7 +65,7 @@
         S.q.push({dr: dr, dx: dx});
       }
     }
-    function update_2(g, dt) {
+    function update_3(g, dt) {
       let S, m, L;
       S = g.S;
       S.hop = Math.max(0, (S.hop - dt));
@@ -79,10 +79,10 @@
       } else if (S.dead > 0) {
         S.q = [];
       }
-      function each_L(L) {
+      function each_L_3(L) {
         L.o = (((((L.o + ((L.dir * L.sp) * dt))) % ((L.P * L.N))) + (L.P * L.N))) % ((L.P * L.N));
       }
-      S.lanes.forEach(each_L);
+      S.lanes.forEach(each_L_3);
       if (S.dead > 0) {
         return;
       }
@@ -108,7 +108,7 @@
         S.px = W / 2;
       }
     }
-    function draw_2(g) {
+    function draw_3(g) {
       let c, S, t, wg, gy, k, sc;
       c = g.c;
       S = g.S;
@@ -137,7 +137,7 @@
         }
         c.stroke();
       }
-      function each_r(r) {
+      function each_r_2(r) {
         c.fillStyle = r ? "#ffe9d2" : "#d5f6fb";
         c.fillRect(0, (r * RH), W, RH);
         c.fillStyle = "rgba(6,182,212,.13)";
@@ -145,7 +145,7 @@
           c.fillRect(x, ((r * RH) + ((((x / 40) % 2) ? 0 : 30))), 40, 30);
         }
       }
-      [0, 8].forEach(each_r);
+      [0, 8].forEach(each_r_2);
       c.fillStyle = "#fff";
       for (let x = 0; x < W; x += 12) {
         c.fillStyle = (Math.floor((x / 12)) % 3) ? "#fff" : "#f97316";
@@ -156,7 +156,7 @@
         c.arc((x + 6), (RH * 8), 3.5, 0, 7);
         c.fill();
       }
-      function each_L_2(L, li) {
+      function each_L_4(L, li) {
         const y = ((li + 1)) * RH;
         for (let i = 0; i < L.N; i += 1) {
           const x = edge(L, i);
@@ -175,7 +175,7 @@
           c.stroke();
         }
       }
-      S.lanes.forEach(each_L_2);
+      S.lanes.forEach(each_L_4);
       gy = (S.row * RH) + (RH / 2);
       k = (S.hop > 0) ? Math.sin((Math.PI * ((1 - (S.hop / 0.14))))) : 0;
       sc = 1 + (k * 0.3);
@@ -215,7 +215,7 @@
       c.fillText(String((g.score || 0)), 110, 50);
       drops(g, S.lives);
     }
-    return window.GameKit.run({title: ["Floatie", "Hopper"], sub: "Hop across the pool from floatie to floatie to reach the far deck!", bestKey: "vida_hop_best", unit: " crossings", onClose: onClose, help: ["Hop with the arrow keys or WASD (one hop per press)", "Stand on a floatie and it carries you  ·  fall in the water and you lose a drop"], start: start_2, key: key_2, update: update_2, draw: draw_2});
+    return window.GameKit.run({title: ["Floatie", "Hopper"], sub: "Hop across the pool from floatie to floatie to reach the far deck!", bestKey: "vida_hop_best", unit: " crossings", onClose: onClose, help: ["Hop with the arrow keys or WASD (one hop per press)", "Stand on a floatie and it carries you  ·  fall in the water and you lose a drop"], start: start_3, key: key_3, update: update_3, draw: draw_3});
   }
   window.GameKit.hop = hop_2;
   function hurt(g) {
@@ -258,18 +258,18 @@
   G = 640;
   ROUNDS = 6;
   function cannon_2(onClose) {
-    function start_3(g) {
+    function start_5(g) {
       g.S = {phase: 0, ph0: 0, round: 0, total: 0, shot: null, wait: 0, tp: rnd(0, 6), ts: rnd(0.5, 0.9), res: "", ang: 45, pow: 0};
     }
-    function key_3(g, k, down) {
+    function key_5(g, k, down) {
       if (down && (((k === " ") || (k === "Enter")))) {
         next(g);
       }
     }
-    function down_2(g) {
+    function down_3(g) {
       next(g);
     }
-    function update_3(g, dt) {
+    function update_5(g, dt) {
       let S, T, s, d, r;
       S = g.S;
       T = g.t;
@@ -336,7 +336,7 @@
         }
       }
     }
-    function draw_3(g) {
+    function draw_5(g) {
       let c, S, T, sky, wg, tx, tw, flying, dx, dy, a, len, pw;
       c = g.c;
       S = g.S;
@@ -434,10 +434,10 @@
         c.lineWidth = 3;
         c.setLineDash([2, 9]);
         c.beginPath();
-        function each_p(p, i) {
+        function each_p_2(p, i) {
           i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]);
         }
-        S.shot.trail.forEach(each_p);
+        S.shot.trail.forEach(each_p_2);
         c.stroke();
         c.setLineDash([]);
       }
@@ -490,7 +490,7 @@
         c.fillText(S.res, (W / 2), 140);
       }
     }
-    return window.GameKit.run({title: ["Cannonball", "Contest"], sub: "Jump off the board and splash down in the target ring!", bestKey: "vida_cannon_best", unit: " points", onClose: onClose, help: ["Press Space or click to lock the angle, then again to lock the power", "Six jumps  ·  the closer to the middle of the ring, the more points"], start: start_3, key: key_3, down: down_2, update: update_3, draw: draw_3});
+    return window.GameKit.run({title: ["Cannonball", "Contest"], sub: "Jump off the board and splash down in the target ring!", bestKey: "vida_cannon_best", unit: " points", onClose: onClose, help: ["Press Space or click to lock the angle, then again to lock the power", "Six jumps  ·  the closer to the middle of the ring, the more points"], start: start_5, key: key_5, down: down_3, update: update_5, draw: draw_5});
   }
   window.GameKit.cannon = cannon_2;
   function next(g) {
@@ -510,13 +510,13 @@
     }
   }
   function balloon_2(onClose) {
-    function start_4(g) {
+    function start_7(g) {
       g.S = {x: (W / 2), items: [], tm: 0.6, lives: 3, el: 0};
     }
-    function move_2(g, p) {
+    function move_3(g, p) {
       g.S.x = clamp(p.x, 60, (W - 60));
     }
-    function update_4(g, dt) {
+    function update_7(g, dt) {
       let S, sp, r, o;
       S = g.S;
       S.el += dt;
@@ -557,7 +557,7 @@
         }
       }
     }
-    function draw_4(g) {
+    function draw_7(g) {
       let c, S, sky;
       c = g.c;
       S = g.S;
@@ -581,7 +581,7 @@
       }
       c.fillStyle = "#ffe9d2";
       c.fillRect(0, 500, W, 40);
-      function each_o(o) {
+      function each_o_2(o) {
         let a, r, col;
         c.save();
         c.translate(o.x, o.y);
@@ -623,7 +623,7 @@
         }
         c.restore();
       }
-      S.items.forEach(each_o);
+      S.items.forEach(each_o_2);
       c.save();
       c.translate(S.x, 482);
       c.fillStyle = "rgba(8,80,110,.2)";
@@ -652,7 +652,7 @@
       c.fillText(String((g.score || 0)), 110, 70);
       drops(g, S.lives);
     }
-    return window.GameKit.run({title: ["Balloon", "Catch"], sub: "Catch the falling water balloons in your bucket, and dodge the rocks!", bestKey: "vida_balloon_best", unit: " points", onClose: onClose, help: ["Move with the mouse or the arrow keys (A and D too)", "Cyan balloon +1  ·  orange balloon +3  ·  a missed balloon or a caught rock costs a drop"], start: start_4, move: move_2, update: update_4, draw: draw_4});
+    return window.GameKit.run({title: ["Balloon", "Catch"], sub: "Catch the falling water balloons in your bucket, and dodge the rocks!", bestKey: "vida_balloon_best", unit: " points", onClose: onClose, help: ["Move with the mouse or the arrow keys (A and D too)", "Cyan balloon +1  ·  orange balloon +3  ·  a missed balloon or a caught rock costs a drop"], start: start_7, move: move_3, update: update_7, draw: draw_7});
   }
   window.GameKit.balloon = balloon_2;
   function loseDrop(g, msg) {

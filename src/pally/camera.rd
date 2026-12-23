@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Camera (Unlicense / CC0): move around the workspace freely. Hold Space and drag (or drag with the middle button) to pan anywhere, scroll or use two fingers to pan,
 # Ctrl or Command with the wheel zooms toward the pointer. Things can sit outside the page, and the page is clipped only in the picture you download.
 def fn_id(id):

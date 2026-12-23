@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: wrap
 # Phosphor UI sounds! Tiny dependency-free Web Audio synthesizer, no audio files!
 ctx = None
 master = None

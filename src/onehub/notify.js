@@ -10,10 +10,7 @@
     if (st.notify[kind] === false) {
       return null;
     }
-    function any_x(x) {
-      return x.key === n.key;
-    }
-    if (n.key && st.notifs.some(any_x)) {
+    if (n.key && st.notifs.some((x) => (x.key === n.key))) {
       return null;
     }
     item = {id: OH.uid(), app: n.app, title: n.title, body: (n.body || ""), t: Date.now(), read: false, key: (n.key || ""), open: (n.open || n.app)};
@@ -33,13 +30,7 @@
     return item;
   }
   OH.notify = notify_2;
-  function unread_count() {
-    function keep_n(n) {
-      return !n.read;
-    }
-    return st.notifs.filter(keep_n).length;
-  }
-  OH.unreadCount = unread_count;
+  OH.unreadCount = () => st.notifs.filter((n) => (!n.read)).length;
   function mark_read() {
     function each_n(n) {
       n.read = true;
@@ -75,23 +66,14 @@
     let s, d;
     s = parse("hexa-calendar-v1");
     d = day();
-    function keep_e(e) {
-      return e.date === d;
-    }
-    function compare_a(a, b) {
-      return String((a.time || "99")).localeCompare(String((b.time || "99")));
-    }
-    return (((s && s.events) || [])).filter(keep_e).sort(compare_a);
+    return (((s && s.events) || [])).filter((e) => (e.date === d)).sort((a, b) => String((a.time || "99")).localeCompare(String((b.time || "99"))));
   }
   OH.todayEvents = today_events;
   function due_tasks() {
     let s, d;
     s = parse("tasks-app-v1");
     d = day();
-    function keep_t(t) {
-      return ((!t.done) && t.due) && (t.due <= d);
-    }
-    return (((s && s.tasks) || [])).filter(keep_t);
+    return (((s && s.tasks) || [])).filter((t) => (((!t.done) && t.due) && (t.due <= d)));
   }
   OH.dueTasks = due_tasks;
   function watch() {
@@ -104,10 +86,7 @@
     OH.badges.hexa = ev.length;
     OH.badges.taskra = tasks.length;
     if (ev.length) {
-      function map_e(e) {
-        return ((e.time ? (e.time + " ") : "")) + e.title;
-      }
-      OH.notify({app: "hexa", title: (((ev.length + " event") + (((ev.length === 1) ? "" : "s"))) + " today"), body: ev.slice(0, 3).map(map_e).join(", "), key: ("hexa:day:" + d)});
+      OH.notify({app: "hexa", title: (((ev.length + " event") + (((ev.length === 1) ? "" : "s"))) + " today"), body: ev.slice(0, 3).map((e) => (((e.time ? (e.time + " ") : "")) + e.title)).join(", "), key: ("hexa:day:" + d)});
     }
     function each_e(e) {
       let m, at;
@@ -122,14 +101,8 @@
     }
     ev.forEach(each_e);
     if (tasks.length) {
-      function keep_t_2(t) {
-        return t.due < d;
-      }
-      over = tasks.filter(keep_t_2).length;
-      function map_t(t) {
-        return t.title;
-      }
-      OH.notify({app: "taskra", title: (((tasks.length + " task") + (((tasks.length === 1) ? "" : "s"))) + " to do"), body: (((over ? (over + " overdue. ") : "")) + tasks.slice(0, 3).map(map_t).join(", ")), key: ("tasks:day:" + d)});
+      over = tasks.filter((t) => (t.due < d)).length;
+      OH.notify({app: "taskra", title: (((tasks.length + " task") + (((tasks.length === 1) ? "" : "s"))) + " to do"), body: (((over ? (over + " overdue. ") : "")) + tasks.slice(0, 3).map((t) => t.title).join(", ")), key: ("tasks:day:" + d)});
     }
     function each_a(a) {
       let m;

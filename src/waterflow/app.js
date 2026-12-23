@@ -15,10 +15,7 @@
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
   function esc(t) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(((t == null) ? "" : t)).replace(/[&<>"]/g, replace_c);
+    return String(((t == null) ? "" : t)).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   }
   function LS(k, v) {
     try {
@@ -164,10 +161,7 @@
             res(true);
           }
           r.onsuccess = onsuccess_2;
-          function onerror_2() {
-            return res(false);
-          }
-          r.onerror = onerror_2;
+          r.onerror = () => res(false);
         } catch (__e4) {
           {
             const e = __e4;
@@ -205,14 +199,8 @@
       function fn_res_2(res) {
         let q;
         q = db.transaction("notes").objectStore("notes").getAll();
-        function onsuccess_3() {
-          return res((q.result || []));
-        }
-        q.onsuccess = onsuccess_3;
-        function onerror_3() {
-          return res([]);
-        }
-        q.onerror = onerror_3;
+        q.onsuccess = () => res((q.result || []));
+        q.onerror = () => res([]);
       }
       return new Promise(fn_res_2);
     }
@@ -221,10 +209,7 @@
       await init();
       if (usingLS) {
         mem = mem || lsAll();
-        function find_index_x(x) {
-          return x.id === n.id;
-        }
-        i = mem.findIndex(find_index_x);
+        i = mem.findIndex((x) => (x.id === n.id));
         if (i < 0) {
           mem.push(n);
         } else {
@@ -237,24 +222,15 @@
         let t;
         t = db.transaction("notes", "readwrite");
         t.objectStore("notes").put(n);
-        function oncomplete_2() {
-          return res();
-        }
-        t.oncomplete = oncomplete_2;
-        function onerror_4() {
-          return res();
-        }
-        t.onerror = onerror_4;
+        t.oncomplete = () => res();
+        t.onerror = () => res();
       }
       return new Promise(fn_res_3);
     }
     async function del_2(id) {
       await init();
       if (usingLS) {
-        function keep_x(x) {
-          return x.id !== id;
-        }
-        mem = ((mem || lsAll())).filter(keep_x);
+        mem = ((mem || lsAll())).filter((x) => (x.id !== id));
         LS("waterflow2_notes_ls", JSON.stringify(mem));
         return;
       }
@@ -262,14 +238,8 @@
         let t;
         t = db.transaction("notes", "readwrite");
         t.objectStore("notes").delete(id);
-        function oncomplete_3() {
-          return res();
-        }
-        t.oncomplete = oncomplete_3;
-        function onerror_5() {
-          return res();
-        }
-        t.onerror = onerror_5;
+        t.oncomplete = () => res();
+        t.onerror = () => res();
       }
       return new Promise(fn_res_4);
     }
@@ -335,10 +305,7 @@
     ids = Array.from(dirty);
     dirty.clear();
     for (let id of ids) {
-      function find_x(x) {
-        return x.id === id;
-      }
-      n = notes.find(find_x);
+      n = notes.find((x) => (x.id === id));
       if (n) {
         await store.put(n);
       }
@@ -357,10 +324,7 @@
       dirty.clear();
       function each_id(id) {
         let n;
-        function find_x_2(x) {
-          return x.id === id;
-        }
-        n = notes.find(find_x_2);
+        n = notes.find((x) => (x.id === id));
         if (n) {
           store.put(n);
         }
@@ -370,10 +334,10 @@
   }
   window.addEventListener("pagehide", on_pagehide);
   function escH(t) {
-    function replace_c_2(c) {
+    function replace_c(c) {
       return {"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c];
     }
-    return String(t).replace(/[&<>]/g, replace_c_2);
+    return String(t).replace(/[&<>]/g, replace_c);
   }
   function sp(cls, t) {
     return ((("<span class=\"" + cls) + "\">") + escH(t)) + "</span>";
@@ -536,10 +500,7 @@
       s = s.replace(PK_IN, replace_all);
     } while (s !== prev);
     function fill(str) {
-      function replace_m(m, i) {
-        return (sp("m-p", (("<" + hold[i][0]) + " ")) + fill(hlInline(hold[i][1]))) + sp("m-p", ">");
-      }
-      return str.replace(/\uE100(\d+)\uE101/g, replace_m);
+      return str.replace(/\uE100(\d+)\uE101/g, (m, i) => ((sp("m-p", (("<" + hold[i][0]) + " ")) + fill(hlInline(hold[i][1]))) + sp("m-p", ">")));
     }
     return fill(color(s));
   }
@@ -570,10 +531,7 @@
       if (m = /^(\s*)(\(_)(\s+)(.*?)(\s+)(_\))\s*$/.exec(l)) {
         return ((((escH(m[1]) + sp("m-k", m[2])) + escH(m[3])) + sp("m-p", m[4])) + escH(m[5])) + sp("m-k", m[6]);
       }
-      function with_hold_fn_x(x) {
-        return hlLines(x)[0];
-      }
-      return withHold(l, with_hold_fn_x);
+      return withHold(l, (x) => hlLines(x)[0]);
     }
     return String(text).split("\n").map(map_l).join("\n");
   }
@@ -594,10 +552,7 @@
     if (((!b) || (b.nodeType !== 1)) || /^(H[1-6]|UL|OL|TABLE|PRE|BLOCKQUOTE)$/.test(b.tagName)) {
       return false;
     }
-    function any_c(c) {
-      return c.tagName !== "BR";
-    }
-    if (b.children.length && Array.from(b.children).some(any_c)) {
+    if (b.children.length && Array.from(b.children).some((c) => (c.tagName !== "BR"))) {
       n = sel.anchorNode;
       if ((((!n) || (n.nodeType !== 3)) || (n.parentNode !== b)) || (sel.anchorOffset !== n.nodeValue.length)) {
         return false;
@@ -641,25 +596,16 @@
   }
   function preview(n) {
     let lines;
-    function keep_l(l) {
-      return l.trim() && (!/^\s*(#{1,6}|\/{1,4})\s/.test(l));
-    }
-    lines = String((n.text || "")).replace(/@@program[^\n]*```[\s\S]*?```/g, "").split("\n").filter(keep_l);
+    lines = String((n.text || "")).replace(/@@program[^\n]*```[\s\S]*?```/g, "").split("\n").filter((l) => (l.trim() && (!/^\s*(#{1,6}|\/{1,4})\s/.test(l))));
     return plain(lines.join(" ")).slice(0, 170);
   }
   function nbName(id) {
     let b;
-    function find_x_3(x) {
-      return x.id === id;
-    }
-    b = nbs.find(find_x_3);
+    b = nbs.find((x) => (x.id === id));
     return b ? b.name : "";
   }
   function live() {
-    function keep_n(n) {
-      return !n.trashed;
-    }
-    return notes.filter(keep_n);
+    return notes.filter((n) => (!n.trashed));
   }
   function inStream(n) {
     if (stream.kind === "trash") {
@@ -696,39 +642,18 @@
   function renderRail() {
     let l, tc, tags;
     l = live();
-    function keep_n_2(n) {
-      return n.pinned;
-    }
-    function keep_n_3(n) {
-      return inStreamToday(n);
-    }
-    function keep_n_4(n) {
-      return n.trashed;
-    }
-    $("wf-streams").innerHTML = (((streamRow("all", "All notes", ICON.all, l.length) + streamRow("pinned", "Pinned", ICON.star, l.filter(keep_n_2).length)) + streamRow("today", "Today", ICON.day, l.filter(keep_n_3).length)) + streamRow("scratch", "Scratch", ICON.scratch, "")) + streamRow("trash", "Trash", ICON.trash, (notes.filter(keep_n_4).length || ""));
-    function map_b(b) {
-      function keep_n_5(n) {
-        return n.nb === b.id;
-      }
-      return streamRow("nb", b.name, ICON.book, l.filter(keep_n_5).length, {id: b.id, color: b.color});
-    }
-    $("wf-nbs").innerHTML = nbs.map(map_b).join("") || "<p class=\"wf-none\" style=\"padding:4px 8px;text-align:left;font-size:12px\">Notebooks group your notes. Press + to make one!</p>";
+    $("wf-streams").innerHTML = (((streamRow("all", "All notes", ICON.all, l.length) + streamRow("pinned", "Pinned", ICON.star, l.filter((n) => n.pinned).length)) + streamRow("today", "Today", ICON.day, l.filter((n) => inStreamToday(n)).length)) + streamRow("scratch", "Scratch", ICON.scratch, "")) + streamRow("trash", "Trash", ICON.trash, (notes.filter((n) => n.trashed).length || ""));
+    $("wf-nbs").innerHTML = nbs.map((b) => streamRow("nb", b.name, ICON.book, l.filter((n) => (n.nb === b.id)).length, {id: b.id, color: b.color})).join("") || "<p class=\"wf-none\" style=\"padding:4px 8px;text-align:left;font-size:12px\">Notebooks group your notes. Press + to make one!</p>";
     tc = {};
     function each_n(n) {
-      function each_t(t) {
+      function each_t_2(t) {
         tc[t] = ((tc[t] || 0)) + 1;
       }
-      return ((n.tags || [])).forEach(each_t);
+      return ((n.tags || [])).forEach(each_t_2);
     }
     l.forEach(each_n);
-    function compare_a(a, b) {
-      return (tc[b] - tc[a]) || a.localeCompare(b);
-    }
-    tags = Object.keys(tc).sort(compare_a).slice(0, 30);
-    function map_t(t) {
-      return ((((("<button type=\"button\" class=\"wf-tag" + ((((stream.kind === "tag") && (stream.name === t)) ? " on" : ""))) + "\" data-tag=\"") + esc(t)) + "\">#") + esc(t)) + "</button>";
-    }
-    $("wf-tagcloud").innerHTML = tags.map(map_t).join("") || "<span class=\"wf-none\" style=\"padding:0 6px;font-size:12px\">Tags you add show up here!</span>";
+    tags = Object.keys(tc).sort((a, b) => ((tc[b] - tc[a]) || a.localeCompare(b))).slice(0, 30);
+    $("wf-tagcloud").innerHTML = tags.map((t) => (((((("<button type=\"button\" class=\"wf-tag" + ((((stream.kind === "tag") && (stream.name === t)) ? " on" : ""))) + "\" data-tag=\"") + esc(t)) + "\">#") + esc(t)) + "</button>")).join("") || "<span class=\"wf-none\" style=\"padding:0 6px;font-size:12px\">Tags you add show up here!</span>";
     try {
       if (WM() && WM().rail) {
         WM().rail();
@@ -805,36 +730,18 @@
     q = $("wf-q").value.trim().toLowerCase();
     arr = (stream.kind === "scratch") ? [scratch] : notes.filter(inStream);
     if (q) {
-      function keep_n_6(n) {
-        return (((((n.title + " ") + n.text) + " ") + ((n.tags || [])).join(" "))).toLowerCase().includes(q);
-      }
-      arr = arr.filter(keep_n_6);
+      arr = arr.filter((n) => (((((n.title + " ") + n.text) + " ") + ((n.tags || [])).join(" "))).toLowerCase().includes(q));
     }
     by = $("wf-sort").value;
-    function compare_a_2(a, b) {
-      return (b.pinned - a.pinned) || (((by === "title") ? titleOf(a).localeCompare(titleOf(b)) : (((by === "created") ? (b.created - a.created) : (((by === "words") ? (words(b.text) - words(a.text)) : (((by === "color") ? String((a.color || "~")).localeCompare(String((b.color || "~"))) : (((by === "old") ? (a.updated - b.updated) : (b.updated - a.updated)))))))))));
-    }
-    arr.sort(compare_a_2);
+    arr.sort((a, b) => ((b.pinned - a.pinned) || (((by === "title") ? titleOf(a).localeCompare(titleOf(b)) : (((by === "created") ? (b.created - a.created) : (((by === "words") ? (words(b.text) - words(a.text)) : (((by === "color") ? String((a.color || "~")).localeCompare(String((b.color || "~"))) : (((by === "old") ? (a.updated - b.updated) : (b.updated - a.updated)))))))))))));
     $("wf-listcount").textContent = arr.length + (((arr.length === 1) ? " note" : " notes"));
-    function map_n(n) {
-      function find_b(b) {
-        return b.id === n.nb;
-      }
-      function map_t_2(t) {
-        return ("<i>#" + esc(t)) + "</i>";
-      }
-      return ((((((((((((((("<button type=\"button\" class=\"wf-cardn" + (((cur && (cur.id === n.id)) ? " on" : ""))) + "\" data-id=\"") + esc(n.id)) + "\" role=\"listitem\" style=\"--c:") + (((n.color || (n.nb && ((nbs.find(find_b) || {})).color)) || "transparent"))) + "\"><b><span>") + esc(titleOf(n))) + "</span>") + ((n.pinned ? ICON.pin : ""))) + "</b><p>") + esc((preview(n) || "Empty note"))) + "</p><small>") + esc(when(n.updated))) + ((n.nb ? (("<i>" + esc(nbName(n.nb))) + "</i>") : ""))) + ((n.tags || [])).slice(0, 2).map(map_t_2).join("")) + "</small></button>";
-    }
-    $("wf-cards").innerHTML = arr.map(map_n).join("") || (("<div class=\"wf-none\">" + ((q ? "Nothing matches that search!" : (((stream.kind === "trash") ? "The trash is empty!" : "No notes here yet. Press New note!"))))) + "</div>");
+    $("wf-cards").innerHTML = arr.map((n) => (((((((((((((((("<button type=\"button\" class=\"wf-cardn" + (((cur && (cur.id === n.id)) ? " on" : ""))) + "\" data-id=\"") + esc(n.id)) + "\" role=\"listitem\" style=\"--c:") + (((n.color || (n.nb && ((nbs.find((b) => (b.id === n.nb)) || {})).color)) || "transparent"))) + "\"><b><span>") + esc(titleOf(n))) + "</span>") + ((n.pinned ? ICON.pin : ""))) + "</b><p>") + esc((preview(n) || "Empty note"))) + "</p><small>") + esc(when(n.updated))) + ((n.nb ? (("<i>" + esc(nbName(n.nb))) + "</i>") : ""))) + ((n.tags || [])).slice(0, 2).map((t) => (("<i>#" + esc(t)) + "</i>")).join("")) + "</small></button>")).join("") || (("<div class=\"wf-none\">" + ((q ? "Nothing matches that search!" : (((stream.kind === "trash") ? "The trash is empty!" : "No notes here yet. Press New note!"))))) + "</div>");
   }
   function on_click_3(e) {
     let c, n;
     c = e.target.closest(".wf-cardn");
     if (c) {
-      function find_x_4(x) {
-        return x.id === c.dataset.id;
-      }
-      n = (c.dataset.id === "scratch") ? scratch : notes.find(find_x_4);
+      n = (c.dataset.id === "scratch") ? scratch : notes.find((x) => (x.id === c.dataset.id));
       if (n) {
         openNote(n);
       }
@@ -859,10 +766,7 @@
     mode = m;
     S.mode = m;
     LS("waterflow2_settings", JSON.stringify(S));
-    function each_b(b) {
-      return b.setAttribute("aria-selected", ((b.dataset.mode === m) ? "true" : "false"));
-    }
-    document.querySelectorAll(".wf-modes button").forEach(each_b);
+    document.querySelectorAll(".wf-modes button").forEach((b) => b.setAttribute("aria-selected", ((b.dataset.mode === m) ? "true" : "false")));
     $("wf-visual").hidden = m !== "visual";
     $("wf-view").hidden = m !== "view";
     $("wf-srcwrap").hidden = m !== "source";
@@ -917,13 +821,7 @@
     loadMode();
     afterTextChange(false);
   }
-  function each_b_2(b) {
-    function on_click_5() {
-      return switchMode(b.dataset.mode);
-    }
-    return b.addEventListener("click", on_click_5);
-  }
-  document.querySelectorAll(".wf-modes button").forEach(each_b_2);
+  document.querySelectorAll(".wf-modes button").forEach((b) => b.addEventListener("click", () => switchMode(b.dataset.mode)));
   function paintSource() {
     let t;
     t = $("wf-source").value;
@@ -988,12 +886,9 @@
       }
     }
     String((cur.text || "")).split("\n").forEach(each_l);
-    function map_h(h) {
-      return ((((("<button type=\"button\" class=\"l" + h[0]) + "\" data-i=\"") + h[2]) + "\">") + esc(h[1])) + "</button>";
-    }
-    $("wf-outline").innerHTML = hs.length ? hs.map(map_h).join("") : "<p>Headings (start a line with #) show up here!</p>";
+    $("wf-outline").innerHTML = hs.length ? hs.map((h) => (((((("<button type=\"button\" class=\"l" + h[0]) + "\" data-i=\"") + h[2]) + "\">") + esc(h[1])) + "</button>")).join("") : "<p>Headings (start a line with #) show up here!</p>";
   }
-  function on_click_6(e) {
+  function on_click_5(e) {
     let b, i, ta, pos, k, lines, ratio, root, h;
     b = e.target.closest("button");
     if (!b) {
@@ -1027,7 +922,7 @@
       }
     }
   }
-  $("wf-outline").addEventListener("click", on_click_6);
+  $("wf-outline").addEventListener("click", on_click_5);
   function info() {
     if (!cur) {
       return;
@@ -1039,18 +934,9 @@
     $("wf-title").value = cur.title || "";
     $("wf-title").readOnly = !(!cur.scratch);
     $("wf-pin").classList.toggle("on", (!(!cur.pinned)));
-    function map_b_2(b) {
-      return ((((("<option value=\"" + esc(b.id)) + "\"") + (((cur.nb === b.id) ? " selected" : ""))) + ">") + esc(b.name)) + "</option>";
-    }
-    $("wf-nbselect").innerHTML = "<option value=\"\">No notebook</option>" + nbs.map(map_b_2).join("");
-    function map_t_3(t) {
-      return ((((("<span class=\"wf-chip\">#" + esc(t)) + "<button type=\"button\" data-rm=\"") + esc(t)) + "\" aria-label=\"Remove tag ") + esc(t)) + "\">×</button></span>";
-    }
-    $("wf-chips").innerHTML = ((cur.tags || [])).map(map_t_3).join("");
-    function map_c_2(c) {
-      return ((((((("<button type=\"button\" data-c=\"" + c) + "\" class=\"") + (((((cur.color || "")) === c) ? "on" : ""))) + "\" style=\"background:") + ((c || "linear-gradient(135deg,#fff 45%,#e5484d 46%,#e5484d 54%,#fff 55%)"))) + "\" aria-label=\"Color ") + ((c || "none"))) + "\"></button>";
-    }
-    $("wf-colors").innerHTML = COLORS.map(map_c_2).join("");
+    $("wf-nbselect").innerHTML = "<option value=\"\">No notebook</option>" + nbs.map((b) => (((((("<option value=\"" + esc(b.id)) + "\"") + (((cur.nb === b.id) ? " selected" : ""))) + ">") + esc(b.name)) + "</option>")).join("");
+    $("wf-chips").innerHTML = ((cur.tags || [])).map((t) => (((((("<span class=\"wf-chip\">#" + esc(t)) + "<button type=\"button\" data-rm=\"") + esc(t)) + "\" aria-label=\"Remove tag ") + esc(t)) + "\">×</button></span>")).join("");
+    $("wf-colors").innerHTML = COLORS.map((c) => (((((((("<button type=\"button\" data-c=\"" + c) + "\" class=\"") + (((((cur.color || "")) === c) ? "on" : ""))) + "\" style=\"background:") + ((c || "linear-gradient(135deg,#fff 45%,#e5484d 46%,#e5484d 54%,#fff 55%)"))) + "\" aria-label=\"Color ") + ((c || "none"))) + "\"></button>")).join("");
     $("wf-nbselect").disabled = !(!cur.scratch);
     $("wf-taginput").disabled = !(!cur.scratch);
   }
@@ -1080,10 +966,7 @@
     }
     renderList();
     if (((!n.text) && (!n.title)) && (!n.scratch)) {
-      function later_2() {
-        return $("wf-title").focus();
-      }
-      setTimeout(later_2, 50);
+      setTimeout(() => $("wf-title").focus(), 50);
     }
     try {
       if (WM() && WM().opened) {
@@ -1111,7 +994,7 @@
     legacyOffer();
     renderList();
   }
-  function on_click_7() {
+  function on_click_6() {
     readMode();
     if (cur) {
       touch(cur);
@@ -1119,7 +1002,7 @@
     closeNote();
     renderAll();
   }
-  $("wf-back").addEventListener("click", on_click_7);
+  $("wf-back").addEventListener("click", on_click_6);
   function on_input_2() {
     cur.title = $("wf-title").value;
     touch(cur);
@@ -1138,7 +1021,7 @@
     }
   }
   $("wf-title").addEventListener("keydown", on_keydown_3);
-  function on_click_8() {
+  function on_click_7() {
     if (cur.scratch) {
       return;
     }
@@ -1147,7 +1030,7 @@
     $("wf-pin").classList.toggle("on", cur.pinned);
     renderAll();
   }
-  $("wf-pin").addEventListener("click", on_click_8);
+  $("wf-pin").addEventListener("click", on_click_7);
   function on_change() {
     cur.nb = $("wf-nbselect").value;
     touch(cur);
@@ -1155,7 +1038,7 @@
     renderAll();
   }
   $("wf-nbselect").addEventListener("change", on_change);
-  function on_click_9(e) {
+  function on_click_8(e) {
     let b;
     b = e.target.closest("button");
     if (!b) {
@@ -1166,23 +1049,20 @@
     renderMeta();
     renderList();
   }
-  $("wf-colors").addEventListener("click", on_click_9);
-  function on_click_10(e) {
+  $("wf-colors").addEventListener("click", on_click_8);
+  function on_click_9(e) {
     let b;
     b = e.target.closest("[data-rm]");
     if (!b) {
       return;
     }
-    function keep_t(t) {
-      return t !== b.dataset.rm;
-    }
-    cur.tags = cur.tags.filter(keep_t);
+    cur.tags = cur.tags.filter((t) => (t !== b.dataset.rm));
     touch(cur);
     renderMeta();
     renderRail();
     renderList();
   }
-  $("wf-chips").addEventListener("click", on_click_10);
+  $("wf-chips").addEventListener("click", on_click_9);
   function on_keydown_4(e) {
     let t;
     if ((e.key !== "Enter") && (e.key !== ",")) {
@@ -1219,15 +1099,9 @@
   function today() {
     let key, n, jb;
     key = ymd(new Date());
-    function find_x_5(x) {
-      return (!x.trashed) && (x.title === key);
-    }
-    n = notes.find(find_x_5);
+    n = notes.find((x) => ((!x.trashed) && (x.title === key)));
     if (!n) {
-      function find_b_2(b) {
-        return b.name === "Journal";
-      }
-      jb = nbs.find(find_b_2);
+      jb = nbs.find((b) => (b.name === "Journal"));
       if (!jb) {
         jb = {id: uid(), name: "Journal", color: COLORS[6]};
         nbs.push(jb);
@@ -1243,20 +1117,11 @@
   }
   function notebookDialog(id) {
     let nb, count;
-    function find_b_3(b) {
-      return b.id === id;
-    }
-    nb = nbs.find(find_b_3);
+    nb = nbs.find((b) => (b.id === id));
     if (!nb) {
       return;
     }
-    function keep_n_7(n) {
-      return (n.nb === id) && (!n.trashed);
-    }
-    count = notes.filter(keep_n_7).length;
-    function map_c_3(c) {
-      return ((((((("<button type=\"button\" data-c=\"" + c) + "\" class=\"") + (((((nb.color || "")) === c) ? "on" : ""))) + "\" style=\"background:") + ((c || "linear-gradient(135deg,#fff 45%,#ff8a1b 46%,#ff8a1b 54%,#fff 55%)"))) + "\" aria-label=\"Color ") + ((c || "none"))) + "\"></button>";
-    }
+    count = notes.filter((n) => ((n.nb === id) && (!n.trashed))).length;
     function dialog_fn_b(b) {
       let name;
       name = b.querySelector("#nb-name");
@@ -1280,7 +1145,7 @@
         }
       }
       name.addEventListener("keydown", on_keydown_5);
-      function on_click_11(e) {
+      function on_click_10(e) {
         let c;
         c = e.target.closest("button");
         if (!c) {
@@ -1288,18 +1153,12 @@
         }
         nb.color = c.dataset.c;
         saveNbs();
-        function each_x(x) {
-          return x.classList.toggle("on", (x === c));
-        }
-        b.querySelectorAll("#nb-colors button").forEach(each_x);
+        b.querySelectorAll("#nb-colors button").forEach((x) => x.classList.toggle("on", (x === c)));
         renderAll();
       }
-      b.querySelector("#nb-colors").addEventListener("click", on_click_11);
-      function on_click_12() {
-        return exportNotebook(id);
-      }
-      b.querySelector("#nb-kw").addEventListener("click", on_click_12);
-      function on_click_13() {
+      b.querySelector("#nb-colors").addEventListener("click", on_click_10);
+      b.querySelector("#nb-kw").addEventListener("click", () => exportNotebook(id));
+      function on_click_11() {
         if (!confirm(((("Delete the notebook \"" + nb.name) + "\"?") + ((count ? " Its notes will stay in All notes." : ""))))) {
           return;
         }
@@ -1310,10 +1169,7 @@
           }
         }
         notes.forEach(each_n_2);
-        function keep_x_2(x) {
-          return x.id !== id;
-        }
-        nbs = nbs.filter(keep_x_2);
+        nbs = nbs.filter((x) => (x.id !== id));
         saveNbs();
         if ((stream.kind === "nb") && (stream.id === id)) {
           stream = {kind: "all"};
@@ -1325,13 +1181,10 @@
         renderAll();
         toast("Notebook deleted!");
       }
-      b.querySelector("#nb-del").addEventListener("click", on_click_13);
-      function later_3() {
-        return name.focus();
-      }
-      setTimeout(later_3, 30);
+      b.querySelector("#nb-del").addEventListener("click", on_click_11);
+      setTimeout(() => name.focus(), 30);
     }
-    dialog("Notebook", (((((((((((("<div class=\"wf-row\"><span>Name</span><input type=\"text\" id=\"nb-name\" maxlength=\"40\" value=\"" + esc(nb.name)) + "\"></div>") + "<div class=\"wf-row\"><span>Color<small>The color on its notes in the list</small></span><span class=\"wf-colors wf-nbcolors\" id=\"nb-colors\">") + COLORS.map(map_c_3).join("")) + "</span></div>") + "<div class=\"wf-row\"><span>Save this notebook<small>A .kw file with its ") + count) + (((count === 1) ? " note" : " notes"))) + ", which Waterflow can open again</small></span><button type=\"button\" class=\"wf-btn\" id=\"nb-kw\">Export .kw</button></div>") + "<div class=\"wf-row\"><span>Delete this notebook<small>") + ((count ? ((("Its " + count) + (((count === 1) ? " note stays" : " notes stay"))) + " in All notes, just without a notebook.") : "It has no notes in it."))) + "</small></span><button type=\"button\" class=\"wf-btn danger\" id=\"nb-del\">Delete notebook</button></div>"), dialog_fn_b);
+    dialog("Notebook", (((((((((((("<div class=\"wf-row\"><span>Name</span><input type=\"text\" id=\"nb-name\" maxlength=\"40\" value=\"" + esc(nb.name)) + "\"></div>") + "<div class=\"wf-row\"><span>Color<small>The color on its notes in the list</small></span><span class=\"wf-colors wf-nbcolors\" id=\"nb-colors\">") + COLORS.map((c) => (((((((("<button type=\"button\" data-c=\"" + c) + "\" class=\"") + (((((nb.color || "")) === c) ? "on" : ""))) + "\" style=\"background:") + ((c || "linear-gradient(135deg,#fff 45%,#ff8a1b 46%,#ff8a1b 54%,#fff 55%)"))) + "\" aria-label=\"Color ") + ((c || "none"))) + "\"></button>")).join("")) + "</span></div>") + "<div class=\"wf-row\"><span>Save this notebook<small>A .kw file with its ") + count) + (((count === 1) ? " note" : " notes"))) + ", which Waterflow can open again</small></span><button type=\"button\" class=\"wf-btn\" id=\"nb-kw\">Export .kw</button></div>") + "<div class=\"wf-row\"><span>Delete this notebook<small>") + ((count ? ((("Its " + count) + (((count === 1) ? " note stays" : " notes stay"))) + " in All notes, just without a notebook.") : "It has no notes in it."))) + "</small></span><button type=\"button\" class=\"wf-btn danger\" id=\"nb-del\">Delete notebook</button></div>"), dialog_fn_b);
   }
   function addNotebook() {
     let name, b;
@@ -1361,10 +1214,7 @@
     toast("Restored!");
   }
   async function wipe(n) {
-    function keep_x_3(x) {
-      return x !== n;
-    }
-    notes = notes.filter(keep_x_3);
+    notes = notes.filter((x) => (x !== n));
     await store.del(n.id);
     if (cur === n) {
       closeNote();
@@ -1372,85 +1222,25 @@
     renderAll();
     meter();
   }
-  function on_click_14() {
-    return newNote();
-  }
-  $("wf-new").addEventListener("click", on_click_14);
-  function on_click_15() {
-    return newNote();
-  }
-  $("wf-empty-new").addEventListener("click", on_click_15);
+  $("wf-new").addEventListener("click", () => newNote());
+  $("wf-empty-new").addEventListener("click", () => newNote());
   $("wf-addnb").addEventListener("click", addNotebook);
-  function on_click_16() {
+  function on_click_12() {
     body.dataset.rail = (body.dataset.rail === "open") ? "" : "open";
   }
-  $("wf-railopen").addEventListener("click", on_click_16);
-  function on_click_17(e) {
+  $("wf-railopen").addEventListener("click", on_click_12);
+  function on_click_13(e) {
     if (((body.dataset.rail === "open") && (!e.target.closest("#wf-rail"))) && (!e.target.closest("#wf-railopen"))) {
       body.dataset.rail = "";
     }
   }
-  document.addEventListener("click", on_click_17);
-  function fn_s(s) {
-    return ("**" + ((s || "bold"))) + "**";
-  }
-  function fn_s_2(s) {
-    return ("*" + ((s || "italic"))) + "*";
-  }
-  function fn_s_3(s) {
-    return ("`" + ((s || "code"))) + "`";
-  }
-  function fn_s_4(s) {
-    return ("#Y#" + ((s || "highlight"))) + "#";
-  }
-  function fn_3() {
-    return "[__8|answer]";
-  }
-  TOOLS_KD = [["B", "Bold", "wf-b", fn_s], ["I", "Italic", "wf-i", fn_s_2], ["Code", "Inline code", "", fn_s_3], ["Highlight", "Highlight with a color chip", "", fn_s_4], ["Blank", "A blank to fill in", "", fn_3], ["Divider", "A divider line", "", null, "::divider{aqua|Section|blue}"], ["Heading", "A heading", "", null, "# Heading"], ["List", "A bulleted list", "", null, "- First\n- Second\n- Third"], ["Quote", "A quote", "", null, "> A thought worth keeping"], ["Code block", "A styled code block", "", null, "```js{terminal|Code}\nconsole.log(\"flow!\");\n```"], ["Table", "A table", "", null, "| Name | Note |\n| --- | --- |\n| One | First |"], ["Math", "An equation", "", null, "$$e^{i\\pi} + 1 = 0$$"], ["Practice box", "Room to write", "", null, "::blank{box|3|Write here}"]];
-  function fn_s_5(s) {
-    return ("<b " + ((s || "bold"))) + ">";
-  }
-  function fn_s_6(s) {
-    return ("<i " + ((s || "italic"))) + ">";
-  }
-  function fn_s_7(s) {
-    return ("<ring " + ((s || "ring"))) + ">";
-  }
-  function fn_s_8(s) {
-    return ("<buoy " + ((s || "buoy"))) + ">";
-  }
-  function fn_s_9(s) {
-    return ("<foam " + ((s || "foam"))) + ">";
-  }
-  function fn_s_10(s) {
-    return ("<deep " + ((s || "deep"))) + ">";
-  }
-  function fn_s_11(s) {
-    return ("<tile " + ((s || "tile"))) + ">";
-  }
-  function fn_s_12(s) {
-    return ("<drop " + ((s || "drop"))) + ">";
-  }
-  function fn_s_13(s) {
-    return ("<halo " + ((s || "halo"))) + ">";
-  }
-  function fn_4() {
-    return "<blank 8|answer>";
-  }
-  function fn_s_14(s) {
-    return ("<cover " + ((s || "secret"))) + ">";
-  }
-  function fn_s_15(s) {
-    return ("<link https://example.com " + ((s || "link"))) + ">";
-  }
-  TOOLS_PK = [["B", "Bold", "wf-b", fn_s_5], ["I", "Italic", "wf-i", fn_s_6], ["Ring", "An orange ring chip", "", fn_s_7], ["Buoy", "An orange bubble chip", "", fn_s_8], ["Foam", "A cyan bubble chip", "", fn_s_9], ["Deep", "A blue bubble chip", "", fn_s_10], ["Tile", "A blue toast chip", "", fn_s_11], ["Drop", "A water drop", "", fn_s_12], ["Halo", "A halo mark", "", fn_s_13], ["Blank", "A blank to fill in", "", fn_4], ["Divider", "A divider line", "", null, "/~ rope | Section | blue"], ["Heading", "A heading", "", null, "/ Heading"], ["List", "A ring list", "", null, "() First\n() Second\n() Third"], ["Quote", "A quiet quote", "", null, "<< A thought worth keeping"], ["Callout", "A callout", "", null, "<! Heads up"], ["Code block", "A styled code block", "", null, "```js{terminal|Code}\nconsole.log(\"flow!\");\n```"], ["Table", "A table", "", null, "[= Name | Note =]\n[ One | First ]\n[ Two | Second ]"], ["Cover", "A pool cover over a secret", "", fn_s_14], ["Link", "A link", "", fn_s_15], ["Math", "An equation", "", null, "$$e^{i\\pi} + 1 = 0$$"], ["Practice box", "Room to write", "", null, "(_ box|3|Write here _)"]];
+  document.addEventListener("click", on_click_13);
+  TOOLS_KD = [["B", "Bold", "wf-b", (s) => (("**" + ((s || "bold"))) + "**")], ["I", "Italic", "wf-i", (s) => (("*" + ((s || "italic"))) + "*")], ["Code", "Inline code", "", (s) => (("`" + ((s || "code"))) + "`")], ["Highlight", "Highlight with a color chip", "", (s) => (("#Y#" + ((s || "highlight"))) + "#")], ["Blank", "A blank to fill in", "", () => "[__8|answer]"], ["Divider", "A divider line", "", null, "::divider{aqua|Section|blue}"], ["Heading", "A heading", "", null, "# Heading"], ["List", "A bulleted list", "", null, "- First\n- Second\n- Third"], ["Quote", "A quote", "", null, "> A thought worth keeping"], ["Code block", "A styled code block", "", null, "```js{terminal|Code}\nconsole.log(\"flow!\");\n```"], ["Table", "A table", "", null, "| Name | Note |\n| --- | --- |\n| One | First |"], ["Math", "An equation", "", null, "$$e^{i\\pi} + 1 = 0$$"], ["Practice box", "Room to write", "", null, "::blank{box|3|Write here}"]];
+  TOOLS_PK = [["B", "Bold", "wf-b", (s) => (("<b " + ((s || "bold"))) + ">")], ["I", "Italic", "wf-i", (s) => (("<i " + ((s || "italic"))) + ">")], ["Ring", "An orange ring chip", "", (s) => (("<ring " + ((s || "ring"))) + ">")], ["Buoy", "An orange bubble chip", "", (s) => (("<buoy " + ((s || "buoy"))) + ">")], ["Foam", "A cyan bubble chip", "", (s) => (("<foam " + ((s || "foam"))) + ">")], ["Deep", "A blue bubble chip", "", (s) => (("<deep " + ((s || "deep"))) + ">")], ["Tile", "A blue toast chip", "", (s) => (("<tile " + ((s || "tile"))) + ">")], ["Drop", "A water drop", "", (s) => (("<drop " + ((s || "drop"))) + ">")], ["Halo", "A halo mark", "", (s) => (("<halo " + ((s || "halo"))) + ">")], ["Blank", "A blank to fill in", "", () => "<blank 8|answer>"], ["Divider", "A divider line", "", null, "/~ rope | Section | blue"], ["Heading", "A heading", "", null, "/ Heading"], ["List", "A ring list", "", null, "() First\n() Second\n() Third"], ["Quote", "A quiet quote", "", null, "<< A thought worth keeping"], ["Callout", "A callout", "", null, "<! Heads up"], ["Code block", "A styled code block", "", null, "```js{terminal|Code}\nconsole.log(\"flow!\");\n```"], ["Table", "A table", "", null, "[= Name | Note =]\n[ One | First ]\n[ Two | Second ]"], ["Cover", "A pool cover over a secret", "", (s) => (("<cover " + ((s || "secret"))) + ">")], ["Link", "A link", "", (s) => (("<link https://example.com " + ((s || "link"))) + ">")], ["Math", "An equation", "", null, "$$e^{i\\pi} + 1 = 0$$"], ["Practice box", "Room to write", "", null, "(_ box|3|Write here _)"]];
   TOOLS = TOOLS_PK;
   function buildTools() {
     TOOLS = isPK(cur) ? TOOLS_PK : TOOLS_KD;
-    function map_t_4(t, i) {
-      return ((((((("<button type=\"button\" class=\"" + t[2]) + "\" data-t=\"") + i) + "\" title=\"") + esc(t[1])) + "\">") + esc(t[0])) + "</button>";
-    }
-    $("wf-tools").innerHTML = (TOOLS.map(map_t_4).join("") + ((isPK(cur) ? "<button type=\"button\" data-t=\"chips\" title=\"Every Poolside chip\">Chips</button><button type=\"button\" data-t=\"notes\" title=\"Quotes, callouts and notes\">Notes</button><button type=\"button\" data-t=\"dividers\" title=\"All the lane dividers\">Dividers</button><button type=\"button\" data-t=\"codes\" title=\"Code block styles\">Code</button>" : ""))) + "<button type=\"button\" data-t=\"psl\" title=\"Poolside Style Lookup: search 4,500 Poolside styles\">Styles</button><button type=\"button\" data-t=\"skills\" title=\"Dice, timers, flashcards and more\">Skills</button>";
+    $("wf-tools").innerHTML = (TOOLS.map((t, i) => (((((((("<button type=\"button\" class=\"" + t[2]) + "\" data-t=\"") + i) + "\" title=\"") + esc(t[1])) + "\">") + esc(t[0])) + "</button>")).join("") + ((isPK(cur) ? "<button type=\"button\" data-t=\"chips\" title=\"Every Poolside chip\">Chips</button><button type=\"button\" data-t=\"notes\" title=\"Quotes, callouts and notes\">Notes</button><button type=\"button\" data-t=\"dividers\" title=\"All the lane dividers\">Dividers</button><button type=\"button\" data-t=\"codes\" title=\"Code block styles\">Code</button>" : ""))) + "<button type=\"button\" data-t=\"psl\" title=\"Poolside Style Lookup: search 4,500 Poolside styles\">Styles</button><button type=\"button\" data-t=\"skills\" title=\"Dice, timers, flashcards and more\">Skills</button>";
   }
   function insertText(snippet, wrapFn) {
     let ta, a, b, pre;
@@ -1503,7 +1293,7 @@
     }
   }
   $("wf-tools").addEventListener("mousedown", on_mousedown);
-  function on_click_18(e) {
+  function on_click_14(e) {
     let b, t;
     b = e.target.closest("button");
     if (!b) {
@@ -1543,7 +1333,7 @@
       insertText(t[4]);
     }
   }
-  $("wf-tools").addEventListener("click", on_click_18);
+  $("wf-tools").addEventListener("click", on_click_14);
   function pslOpen() {
     if (!window.PSL) {
       toast("Poolside Style Lookup did not load!");
@@ -1552,56 +1342,23 @@
     function insert_2(st) {
       let pk;
       pk = cur && isPK(cur);
-      function insert_text_fn_sel(sel) {
-        return pk ? (((("<" + st.id) + " ") + ((sel || "Text"))) + ">") : (((("@" + st.id) + "@") + ((sel || "Text"))) + "@");
-      }
-      insertText(null, insert_text_fn_sel);
+      insertText(null, (sel) => (pk ? (((("<" + st.id) + " ") + ((sel || "Text"))) + ">") : (((("@" + st.id) + "@") + ((sel || "Text"))) + "@")));
     }
     window.PSL.open({verb: "put it on your words", insert: insert_2});
   }
   function chipsMenu(btn) {
     let names;
-    function keep_n_8(n) {
-      return (((n !== "blank") && (n !== "box")) && (n !== "b")) && (n !== "i");
-    }
-    names = PKX.NAMES.filter(keep_n_8);
-    function map_n_2(n) {
-      function fn_5() {
-        function insert_text_fn_sel_2(sel) {
-          return ((("<" + n) + " ") + ((sel || n))) + ">";
-        }
-        return insertText(null, insert_text_fn_sel_2);
-      }
-      return [n, fn_5];
-    }
-    menu(btn, names.map(map_n_2));
+    names = PKX.NAMES.filter((n) => ((((n !== "blank") && (n !== "box")) && (n !== "b")) && (n !== "i")));
+    menu(btn, names.map((n) => [n, () => insertText(null, (sel) => (((("<" + n) + " ") + ((sel || n))) + ">"))]));
   }
   function notesMenu(btn) {
-    function map_n_3(n) {
-      function fn_6() {
-        return insertText((n[1] + " A thought worth keeping"));
-      }
-      return [((n[0] + "   ") + n[1]), fn_6];
-    }
-    menu(btn, PKX.NOTES.map(map_n_3));
+    menu(btn, PKX.NOTES.map((n) => [((n[0] + "   ") + n[1]), () => insertText((n[1] + " A thought worth keeping"))]));
   }
   function dividersMenu(btn) {
-    function map_d(d) {
-      function fn_7() {
-        return insertText((("/~ " + d) + " | Section | blue"));
-      }
-      return [d, fn_7];
-    }
-    menu(btn, Object.keys(PKX.DIVIDERS).map(map_d));
+    menu(btn, Object.keys(PKX.DIVIDERS).map((d) => [d, () => insertText((("/~ " + d) + " | Section | blue"))]));
   }
   function codesMenu(btn) {
-    function map_f(f) {
-      function fn_8() {
-        return insertText((("```js{" + f) + "|Code}\nconsole.log(\"flow!\");\n```"));
-      }
-      return [f, fn_8];
-    }
-    menu(btn, Object.keys(PKX.FENCES).map(map_f));
+    menu(btn, Object.keys(PKX.FENCES).map((f) => [f, () => insertText((("```js{" + f) + "|Code}\nconsole.log(\"flow!\");\n```"))]));
   }
   function skillsMenu(btn) {
     let list;
@@ -1611,7 +1368,7 @@
     }
     list = KD.skills || [];
     function map_s(s) {
-      function fn_9() {
+      function fn_3() {
         try {
           ed.insertSkill(s.name);
           cur.text = keep(cur, ed.getText());
@@ -1624,17 +1381,14 @@
           }
         }
       }
-      return [(s.label || s.name), fn_9];
+      return [(s.label || s.name), fn_3];
     }
     menu(btn, list.map(map_s));
   }
   function menu(anchor, items) {
     let m, r;
     m = $("wf-menu");
-    function map_it(it, i) {
-      return (it === "-") ? "<hr>" : (((((("<button type=\"button\" data-i=\"" + i) + "\" class=\"") + ((it[2] || ""))) + "\">") + esc(it[0])) + "</button>");
-    }
-    m.innerHTML = items.map(map_it).join("");
+    m.innerHTML = items.map((it, i) => ((it === "-") ? "<hr>" : (((((("<button type=\"button\" data-i=\"" + i) + "\" class=\"") + ((it[2] || ""))) + "\">") + esc(it[0])) + "</button>"))).join("");
     m.hidden = false;
     r = anchor.getBoundingClientRect();
     m.style.left = Math.max(8, Math.min((innerWidth - 210), (r.right - 190))) + "px";
@@ -1676,31 +1430,25 @@
     }
   }
   $("wf-dialog").addEventListener("mousedown", on_mousedown_3);
-  function on_click_19(e) {
+  function on_click_15(e) {
     let items;
     if (!cur) {
       return;
     }
     items = [];
     if (cur.trashed) {
-      function fn_10() {
+      function fn_4() {
         restore(cur);
         closeNote();
       }
-      function fn_11() {
+      function fn_5() {
         if (confirm("Delete this note forever?")) {
           wipe(cur);
         }
       }
-      items.push(["Restore", fn_10], ["Delete forever", fn_11, "danger"]);
+      items.push(["Restore", fn_4], ["Delete forever", fn_5, "danger"]);
     } else {
-      function fn_12() {
-        return exportNote(cur);
-      }
-      function fn_13() {
-        return exportNote(cur, true);
-      }
-      function fn_14() {
+      function fn_6() {
         readMode();
         try {
           navigator.clipboard.writeText(cur.text);
@@ -1712,25 +1460,22 @@
           }
         }
       }
-      items.push(["Duplicate", duplicate], (PKX ? [(isPK(cur) ? "Switch to Classic Keydown" : "Switch to Poolside Keydown"), convertLang] : "-"), [(isPK(cur) ? "Export as .kdp" : "Export as .kd"), fn_12], (isPK(cur) ? ["Export as .kd (plain Keydown)", fn_13] : "-"), ["Copy as Keydown", fn_14], ["Print or save as PDF", printNote]);
+      items.push(["Duplicate", duplicate], (PKX ? [(isPK(cur) ? "Switch to Classic Keydown" : "Switch to Poolside Keydown"), convertLang] : "-"), [(isPK(cur) ? "Export as .kdp" : "Export as .kd"), () => exportNote(cur)], (isPK(cur) ? ["Export as .kd (plain Keydown)", () => exportNote(cur, true)] : "-"), ["Copy as Keydown", fn_6], ["Print or save as PDF", printNote]);
       if (!cur.scratch) {
-        function fn_15() {
-          return trash(cur);
-        }
-        items.push("-", ["Move to trash", fn_15, "danger"]);
+        items.push("-", ["Move to trash", () => trash(cur), "danger"]);
       } else {
-        function fn_16() {
+        function fn_7() {
           cur.text = "";
           loadMode();
           touch(cur);
           afterTextChange(false);
         }
-        items.push("-", ["Clear the scratch note", fn_16, "danger"]);
+        items.push("-", ["Clear the scratch note", fn_7, "danger"]);
       }
     }
     menu($("wf-more"), items);
   }
-  $("wf-more").addEventListener("click", on_click_19);
+  $("wf-more").addEventListener("click", on_click_15);
   function convertLang() {
     let kd, to;
     if ((!cur) || (!PKX)) {
@@ -1780,10 +1525,7 @@
       window.removeEventListener("afterprint", done);
     }
     window.addEventListener("afterprint", done);
-    function later_4() {
-      return window.print();
-    }
-    setTimeout(later_4, 80);
+    setTimeout(() => window.print(), 80);
   }
   function download(name, text, type) {
     let a;
@@ -1793,10 +1535,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    function later_5() {
-      return URL.revokeObjectURL(a.href);
-    }
-    setTimeout(later_5, 4000);
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   function fileName(n) {
     return ((titleOf(n).replace(/[^\w\- ]+/g, "").trim() || "note")).slice(0, 60);
@@ -1829,22 +1568,13 @@
   }
   function exportNotebook(id) {
     let nb, list, out, name;
-    function find_b_4(b) {
-      return b.id === id;
-    }
-    nb = nbs.find(find_b_4);
+    nb = nbs.find((b) => (b.id === id));
     if (!nb) {
       return;
     }
     readMode();
-    function keep_n_9(n) {
-      return ((n.nb === id) && (!n.trashed)) && (!n.scratch);
-    }
-    list = notes.filter(keep_n_9);
-    function map_n_4(n) {
-      return {title: (n.title || ""), text: (n.text || ""), lang: ((n.lang === "pk") ? "pk" : "kd"), tags: (n.tags || []), pinned: (!(!n.pinned)), color: (n.color || ""), created: n.created, updated: n.updated};
-    }
-    out = {format: "waterflow-notebook", version: 1, app: "Waterflow", exported: new Date().toISOString(), notebook: {name: nb.name, color: (nb.color || "")}, notes: list.map(map_n_4)};
+    list = notes.filter((n) => (((n.nb === id) && (!n.trashed)) && (!n.scratch)));
+    out = {format: "waterflow-notebook", version: 1, app: "Waterflow", exported: new Date().toISOString(), notebook: {name: nb.name, color: (nb.color || "")}, notes: list.map((n) => ({title: (n.title || ""), text: (n.text || ""), lang: ((n.lang === "pk") ? "pk" : "kd"), tags: (n.tags || []), pinned: (!(!n.pinned)), color: (n.color || ""), created: n.created, updated: n.updated}))};
     name = ((nb.name.replace(/[^\w\- ]+/g, "").trim() || "notebook")).slice(0, 60);
     download((name + ".kw"), JSON.stringify(out, null, 1), "application/json");
     toast((((("Exported " + name) + ".kw with ") + list.length) + (((list.length === 1) ? " note!" : " notes!"))));
@@ -1853,10 +1583,7 @@
     let src, name, nb, made;
     src = o.notebook || {};
     name = String((src.name || "Notebook")).slice(0, 40);
-    function find_b_5(b) {
-      return b.name === name;
-    }
-    nb = nbs.find(find_b_5);
+    nb = nbs.find((b) => (b.name === name));
     if (!nb) {
       nb = {id: uid(), name: name, color: (src.color || "")};
       nbs.push(nb);
@@ -1865,10 +1592,7 @@
     made = 0;
     function each_n_3(n) {
       let dup, nn;
-      function find_x_6(x) {
-        return ((((x.nb === nb.id) && (!x.trashed)) && (x.title === ((n.title || "")))) && (x.created === n.created)) && (x.text === ((n.text || "")));
-      }
-      dup = notes.find(find_x_6);
+      dup = notes.find((x) => (((((x.nb === nb.id) && (!x.trashed)) && (x.title === ((n.title || "")))) && (x.created === n.created)) && (x.text === ((n.text || "")))));
       if (dup) {
         return;
       }
@@ -1907,10 +1631,7 @@
         title = meta.title || title;
       }
     }
-    function map_t_5(t) {
-      return t.trim();
-    }
-    tags = meta.tags ? meta.tags.replace(/[\[\]]/g, "").split(",").map(map_t_5).filter(Boolean) : [];
+    tags = meta.tags ? meta.tags.replace(/[\[\]]/g, "").split(",").map((t) => t.trim()).filter(Boolean) : [];
     if (/^\s*<(div|h[1-6]|p|span|ul|ol|table)\b/i.test(bodyText)) {
       d = document.createElement("div");
       d.innerHTML = bodyText;
@@ -1943,10 +1664,7 @@
             throw 0;
           }
           made += importNotebook(o);
-          function find_b_6(b) {
-            return b.name === String((((o.notebook || {})).name || "Notebook")).slice(0, 40);
-          }
-          lastNb = nbs.find(find_b_6) || lastNb;
+          lastNb = nbs.find((b) => (b.name === String((((o.notebook || {})).name || "Notebook")).slice(0, 40))) || lastNb;
         } catch (__e22) {
           {
             const e = __e22;
@@ -1964,22 +1682,16 @@
           if ((!o) || (!Array.isArray(o.notes))) {
             throw 0;
           }
-          function each_b_3(b) {
-            function find_x_7(x) {
-              return x.id === b.id;
-            }
-            if (!nbs.find(find_x_7)) {
+          function each_b(b) {
+            if (!nbs.find((x) => (x.id === b.id))) {
               nbs.push(b);
             }
           }
-          ((o.notebooks || [])).forEach(each_b_3);
+          ((o.notebooks || [])).forEach(each_b);
           saveNbs();
           function each_n_4(n) {
             let ex, nn;
-            function find_x_8(x) {
-              return x.id === n.id;
-            }
-            ex = notes.find(find_x_8);
+            ex = notes.find((x) => (x.id === n.id));
             if (ex) {
               if (((n.updated || 0)) > ex.updated) {
                 Object.assign(ex, n);
@@ -2034,9 +1746,6 @@
   }
   window.addEventListener("drop", on_drop);
   function dataDialog() {
-    function keep_n_10(n) {
-      return n.trashed;
-    }
     function dialog_fn_b_2(b) {
       let dk;
       function onclick_3() {
@@ -2045,33 +1754,21 @@
         toast("Backup saved!");
       }
       b.querySelector("#d-all").onclick = onclick_3;
-      function onclick_4() {
-        return cur && exportNote(cur);
-      }
-      b.querySelector("#d-one").onclick = onclick_4;
+      b.querySelector("#d-one").onclick = () => (cur && exportNote(cur));
       dk = b.querySelector("#d-onekd");
       if (dk) {
-        function onclick_5() {
-          return cur && exportNote(cur, true);
-        }
-        dk.onclick = onclick_5;
+        dk.onclick = () => (cur && exportNote(cur, true));
       }
-      function onclick_6() {
+      function onclick_4() {
         if (stream.kind === "nb") {
           exportNotebook(stream.id);
         }
       }
-      b.querySelector("#d-nb").onclick = onclick_6;
-      function onclick_7() {
-        return $("wf-file").click();
-      }
-      b.querySelector("#d-imp").onclick = onclick_7;
-      async function onclick_8() {
+      b.querySelector("#d-nb").onclick = onclick_4;
+      b.querySelector("#d-imp").onclick = () => $("wf-file").click();
+      async function onclick_5() {
         let t;
-        function keep_n_11(n) {
-          return n.trashed;
-        }
-        t = notes.filter(keep_n_11);
+        t = notes.filter((n) => n.trashed);
         if (!t.length) {
           return;
         }
@@ -2084,14 +1781,14 @@
         closeDialog();
         toast("Trash emptied!");
       }
-      b.querySelector("#d-trash").onclick = onclick_8;
-      function onclick_9() {
+      b.querySelector("#d-trash").onclick = onclick_5;
+      function onclick_6() {
         closeDialog();
         importLegacy(true);
       }
-      b.querySelector("#d-leg").onclick = onclick_9;
+      b.querySelector("#d-leg").onclick = onclick_6;
     }
-    dialog("Your notes, your files", (((((((((((((((((((("<h4>Export</h4>" + "<div class=\"wf-row\"><span>All notes<small>One backup file with every note and notebook</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-all\">Export backup</button></div>") + "<div class=\"wf-row\"><span>This note<small>") + (((cur && isPK(cur)) ? "A .kdp file (Poolside Keydown), or plain Keydown as .kd" : "A .kd file other Radii apps can open"))) + "</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-one\"") + ((cur ? "" : " disabled"))) + ">Export ") + (((cur && isPK(cur)) ? ".kdp" : ".kd"))) + "</button>") + (((cur && isPK(cur)) ? "<button type=\"button\" class=\"wf-btn\" id=\"d-onekd\">Export .kd</button>" : ""))) + "</div>") + "<div class=\"wf-row\"><span>A notebook<small>") + (((stream.kind === "nb") ? "A .kw file with every note in the open notebook" : "Open a notebook first, then export it as a .kw file"))) + "</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-nb\"") + (((stream.kind === "nb") ? "" : " disabled"))) + ">Export .kw</button></div>") + "<h4>Import</h4><div class=\"wf-row\"><span>.kd, .kdp, .kw, .txt, .md or a Waterflow backup<small>You can also drop files anywhere in the window</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-imp\">Choose files</button></div>") + "<h4>Clean up</h4><div class=\"wf-row\"><span>Trash<small>") + notes.filter(keep_n_10).length) + " notes waiting (they are removed for good after 30 days)</small></span><button type=\"button\" class=\"wf-btn danger\" id=\"d-trash\">Empty the trash</button></div>") + "<h4>The old Waterflow</h4><div class=\"wf-row\"><span>Waterflow Legacy<small>Still available in The Archives</small></span><a class=\"wf-btn\" href=\"/waterflow-legacy/\">Open Legacy</a><button type=\"button\" class=\"wf-btn\" id=\"d-leg\">Bring its notes in</button></div>"), dialog_fn_b_2);
+    dialog("Your notes, your files", (((((((((((((((((((("<h4>Export</h4>" + "<div class=\"wf-row\"><span>All notes<small>One backup file with every note and notebook</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-all\">Export backup</button></div>") + "<div class=\"wf-row\"><span>This note<small>") + (((cur && isPK(cur)) ? "A .kdp file (Poolside Keydown), or plain Keydown as .kd" : "A .kd file other Radii apps can open"))) + "</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-one\"") + ((cur ? "" : " disabled"))) + ">Export ") + (((cur && isPK(cur)) ? ".kdp" : ".kd"))) + "</button>") + (((cur && isPK(cur)) ? "<button type=\"button\" class=\"wf-btn\" id=\"d-onekd\">Export .kd</button>" : ""))) + "</div>") + "<div class=\"wf-row\"><span>A notebook<small>") + (((stream.kind === "nb") ? "A .kw file with every note in the open notebook" : "Open a notebook first, then export it as a .kw file"))) + "</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-nb\"") + (((stream.kind === "nb") ? "" : " disabled"))) + ">Export .kw</button></div>") + "<h4>Import</h4><div class=\"wf-row\"><span>.kd, .kdp, .kw, .txt, .md or a Waterflow backup<small>You can also drop files anywhere in the window</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-imp\">Choose files</button></div>") + "<h4>Clean up</h4><div class=\"wf-row\"><span>Trash<small>") + notes.filter((n) => n.trashed).length) + " notes waiting (they are removed for good after 30 days)</small></span><button type=\"button\" class=\"wf-btn danger\" id=\"d-trash\">Empty the trash</button></div>") + "<h4>The old Waterflow</h4><div class=\"wf-row\"><span>Waterflow Legacy<small>Still available in The Archives</small></span><a class=\"wf-btn\" href=\"/waterflow-legacy/\">Open Legacy</a><button type=\"button\" class=\"wf-btn\" id=\"d-leg\">Bring its notes in</button></div>"), dialog_fn_b_2);
   }
   $("wf-open-data").addEventListener("click", dataDialog);
   function legacySlots() {
@@ -2117,10 +1814,7 @@
     }
     box.hidden = false;
     box.innerHTML = ("<b>Found notes from Waterflow Legacy!</b><br>Bring " + (((s.length === 1) ? "your pad" : (("your " + s.length) + " pads")))) + " into this Waterflow. The old app keeps its copy!<br><button type=\"button\" class=\"wf-gel\" id=\"wf-legacy-go\">Bring them in</button>";
-    function onclick_10() {
-      return importLegacy(false);
-    }
-    box.querySelector("#wf-legacy-go").onclick = onclick_10;
+    box.querySelector("#wf-legacy-go").onclick = () => importLegacy(false);
   }
   function importLegacy(manual) {
     let s, nb;
@@ -2129,10 +1823,7 @@
       toast("There are no Waterflow Legacy notes in this browser!");
       return;
     }
-    function find_b_7(b) {
-      return b.name === "From Legacy";
-    }
-    nb = nbs.find(find_b_7);
+    nb = nbs.find((b) => (b.name === "From Legacy"));
     if (!nb) {
       nb = {id: uid(), name: "From Legacy", color: COLORS[2]};
       nbs.push(nb);
@@ -2193,12 +1884,9 @@
     dialog("Settings", ((((((((((((((("<div class=\"wf-row\"><span>Look<small>Day water, night water or warm sand</small></span><select id=\"s-theme\"><option value=\"day\">Aero day</option><option value=\"night\">Lagoon night</option><option value=\"sand\">Warm sand</option></select></div>" + "<div class=\"wf-row\"><span>Keydown for new notes<small>Poolside Keydown has its own marks (/ Title, &lt;ring text&gt;, () lists) and styles. Classic Keydown is the one Writeout uses. You can switch any note from its ... menu</small></span><select id=\"s-kd\"><option value=\"poolside\">Poolside Keydown</option><option value=\"classic\">Classic Keydown</option></select></div>") + "<div class=\"wf-row\"><span>Page width<small>How wide the note paper is</small></span><select id=\"s-width\"><option value=\"640\">Narrow</option><option value=\"780\">Comfortable</option><option value=\"960\">Wide</option></select></div>") + "<div class=\"wf-row\"><span>Drifting bubbles</span>") + sw("s-bub", S.bubbles)) + "</div>") + "<div class=\"wf-row\"><span>Water-drop sounds<small>A soft blip on the gel buttons</small></span>") + sw("s-snd", S.sound)) + "</div>") + "<div class=\"wf-row\"><span>Spell checking</span>") + sw("s-spl", S.spell)) + "</div>") + "<div class=\"wf-row\"><span>Outline panel</span>") + sw("s-out", S.outline)) + "</div>") + "<h4>Shortcuts</h4><div class=\"wf-row\"><span><kbd>Ctrl</kbd> <kbd>K</kbd> quick switcher<br><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>N</kbd> new note<br><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>F</kbd> focus mode<br><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>M</kbd> switch View, Visual and Source</span></div>"), dialog_fn_b_3);
   }
   $("wf-open-settings").addEventListener("click", settingsDialog);
-  function on_click_20() {
+  function on_click_16() {
     let pk;
     pk = PKX && ((cur ? isPK(cur) : (S.kd !== "classic")));
-    function guide_fn_t(t) {
-      return KD.render(t);
-    }
     function dialog_fn_b_4(b) {
       try {
         KD.upgrade(b);
@@ -2208,25 +1896,19 @@
         }
       }
     }
-    dialog((pk ? "Poolside Keydown" : "Every Keydown tag"), (((((pk ? (PKX.guide(guide_fn_t) + "<h4>Everything else is Keydown</h4>") : "")) + "<div class=\"keydown-doc\" style=\"padding:4px 0\">") + KD.guide()) + "</div>"), dialog_fn_b_4);
+    dialog((pk ? "Poolside Keydown" : "Every Keydown tag"), (((((pk ? (PKX.guide((t) => KD.render(t)) + "<h4>Everything else is Keydown</h4>") : "")) + "<div class=\"keydown-doc\" style=\"padding:4px 0\">") + KD.guide()) + "</div>"), dialog_fn_b_4);
   }
-  $("wf-open-guide").addEventListener("click", on_click_20);
+  $("wf-open-guide").addEventListener("click", on_click_16);
   palSel = 0;
   palItems = [];
   function commands() {
-    function fn_17() {
-      return newNote();
-    }
-    function fn_18() {
+    function fn_8() {
       let o;
       o = ["day", "night", "sand"];
       S.theme = o[(((o.indexOf(S.theme) + 1)) % 3)];
       applySettings();
     }
-    function fn_19() {
-      return $("wf-open-guide").click();
-    }
-    function fn_20() {
+    function fn_9() {
       try {
         BL().openDocs();
       } catch (__e26) {
@@ -2236,10 +1918,7 @@
         }
       }
     }
-    function fn_21() {
-      return cur && printNote();
-    }
-    return [["New note", "Ctrl+Alt+N", fn_17], ["Open today's note", "", today], ["New notebook", "", addNotebook], ["Switch mode: View, Visual, Source", "Ctrl+Alt+M", cycleMode], ["Focus mode", "Ctrl+Alt+F", toggleFocus], ["Theme: next look", "", fn_18], ["Settings", "", settingsDialog], ["Import, export and backups", "", dataDialog], ["Keydown guide", "", fn_19], ["BitLang guide (programs)", "", fn_20], ["Print or save as PDF", "", fn_21], ["Switch this note between Poolside and Classic Keydown", "", convertLang]].concat((cur ? [["Delete this note", (cur.trashed ? "forever" : "to the trash"), deleteCurrent], ["Recolor this note", "", recolorCurrent]] : [])).concat(((WM() && WM().commands) ? WM().commands() : []));
+    return [["New note", "Ctrl+Alt+N", () => newNote()], ["Open today's note", "", today], ["New notebook", "", addNotebook], ["Switch mode: View, Visual, Source", "Ctrl+Alt+M", cycleMode], ["Focus mode", "Ctrl+Alt+F", toggleFocus], ["Theme: next look", "", fn_8], ["Settings", "", settingsDialog], ["Import, export and backups", "", dataDialog], ["Keydown guide", "", () => $("wf-open-guide").click()], ["BitLang guide (programs)", "", fn_9], ["Print or save as PDF", "", () => (cur && printNote())], ["Switch this note between Poolside and Classic Keydown", "", convertLang]].concat((cur ? [["Delete this note", (cur.trashed ? "forever" : "to the trash"), deleteCurrent], ["Recolor this note", "", recolorCurrent]] : [])).concat(((WM() && WM().commands) ? WM().commands() : []));
   }
   function deleteCurrent() {
     if (!cur) {
@@ -2257,11 +1936,8 @@
     if (!cur) {
       return;
     }
-    function map_c_4(c) {
-      return ((((((("<button type=\"button\" data-c=\"" + c) + "\" class=\"") + (((((cur.color || "")) === c) ? "on" : ""))) + "\" title=\"") + ((c ? "Use this color" : "No color"))) + "\" style=\"background:") + ((c || "linear-gradient(135deg,#fff 46%,#e5484d 47% 53%,#fff 54%)"))) + "\"></button>";
-    }
     function dialog_fn_b_5(b) {
-      function on_click_21(e) {
+      function on_click_17(e) {
         let x;
         x = e.target.closest("button");
         if ((!x) || (!cur)) {
@@ -2274,51 +1950,33 @@
         closeDialog();
         toast((cur.color ? "Recolored!" : "Color removed!"));
       }
-      b.querySelector("#rc-colors").addEventListener("click", on_click_21);
+      b.querySelector("#rc-colors").addEventListener("click", on_click_17);
     }
-    dialog("Recolor this note", (("<div class=\"wf-colors\" id=\"rc-colors\">" + COLORS.map(map_c_4).join("")) + "</div>"), dialog_fn_b_5);
+    dialog("Recolor this note", (("<div class=\"wf-colors\" id=\"rc-colors\">" + COLORS.map((c) => (((((((("<button type=\"button\" data-c=\"" + c) + "\" class=\"") + (((((cur.color || "")) === c) ? "on" : ""))) + "\" title=\"") + ((c ? "Use this color" : "No color"))) + "\" style=\"background:") + ((c || "linear-gradient(135deg,#fff 46%,#e5484d 47% 53%,#fff 54%)"))) + "\"></button>")).join("")) + "</div>"), dialog_fn_b_5);
   }
   function palRender() {
     let q, cmds, ns;
     q = $("wf-palq").value.trim().toLowerCase();
-    function keep_c(c) {
-      return (!q) || c[0].toLowerCase().includes(q);
-    }
-    function map_c_5(c) {
-      return {label: c[0], hint: c[1], run: c[2], cmd: true};
-    }
-    cmds = commands().filter(keep_c).map(map_c_5);
-    function keep_n_12(n) {
-      return (!n.trashed) && (((((titleOf(n) + " ") + ((n.tags || [])).join(" ")) + " ") + n.text)).toLowerCase().includes(q);
-    }
-    function compare_a_3(a, b) {
-      return b.updated - a.updated;
-    }
-    function map_n_5(n) {
-      function run_2() {
+    cmds = commands().filter((c) => ((!q) || c[0].toLowerCase().includes(q))).map((c) => ({label: c[0], hint: c[1], run: c[2], cmd: true}));
+    function map_n(n) {
+      function run_3() {
         stream = {kind: "all"};
         renderAll();
         openNote(n);
       }
-      return {label: titleOf(n), hint: (nbName(n.nb) || when(n.updated)), run: run_2};
+      return {label: titleOf(n), hint: (nbName(n.nb) || when(n.updated)), run: run_3};
     }
-    ns = ((q ? notes.filter(keep_n_12) : live().slice().sort(compare_a_3).slice(0, 8))).slice(0, 30).map(map_n_5);
+    ns = ((q ? notes.filter((n) => ((!n.trashed) && (((((titleOf(n) + " ") + ((n.tags || [])).join(" ")) + " ") + n.text)).toLowerCase().includes(q))) : live().slice().sort((a, b) => (b.updated - a.updated)).slice(0, 8))).slice(0, 30).map(map_n);
     palItems = ns.concat((q ? cmds : cmds.slice(0, 4)));
     palSel = Math.min(palSel, Math.max(0, (palItems.length - 1)));
-    function map_it_2(it, i) {
-      return ((((((((("<button type=\"button\" class=\"wf-palrow" + (((i === palSel) ? " on" : ""))) + "\" data-i=\"") + i) + "\" role=\"option\">") + ((it.cmd ? ICON.plus : ICON.all))) + "<span>") + esc(it.label)) + "</span><small>") + esc((it.hint || ""))) + "</small></button>";
-    }
-    $("wf-pallist").innerHTML = palItems.map(map_it_2).join("") || "<div class=\"wf-none\">Nothing found!</div>";
+    $("wf-pallist").innerHTML = palItems.map((it, i) => (((((((((("<button type=\"button\" class=\"wf-palrow" + (((i === palSel) ? " on" : ""))) + "\" data-i=\"") + i) + "\" role=\"option\">") + ((it.cmd ? ICON.plus : ICON.all))) + "<span>") + esc(it.label)) + "</span><small>") + esc((it.hint || ""))) + "</small></button>")).join("") || "<div class=\"wf-none\">Nothing found!</div>";
   }
   function palOpen() {
     $("wf-palette").hidden = false;
     $("wf-palq").value = "";
     palSel = 0;
     palRender();
-    function later_6() {
-      return $("wf-palq").focus();
-    }
-    setTimeout(later_6, 20);
+    setTimeout(() => $("wf-palq").focus(), 20);
   }
   function palClose() {
     $("wf-palette").hidden = true;
@@ -2359,14 +2017,14 @@
     }
   }
   $("wf-palq").addEventListener("keydown", on_keydown_6);
-  function on_click_22(e) {
+  function on_click_18(e) {
     let b;
     b = e.target.closest("button");
     if (b) {
       palGo(Number(b.dataset.i));
     }
   }
-  $("wf-pallist").addEventListener("click", on_click_22);
+  $("wf-pallist").addEventListener("click", on_click_18);
   function on_mousedown_4(e) {
     if (e.target === $("wf-palette")) {
       palClose();
@@ -2420,10 +2078,7 @@
   document.addEventListener("keydown", on_keydown_7);
   async function meter() {
     let used, quota;
-    function reduce_a(a, n) {
-      return ((a + ((n.text || "")).length) + ((n.title || "")).length) + 200;
-    }
-    used = notes.reduce(reduce_a, 0);
+    used = notes.reduce((a, n) => (((a + ((n.text || "")).length) + ((n.title || "")).length) + 200), 0);
     quota = 0;
     try {
       if (navigator.storage && navigator.storage.estimate) {
@@ -2468,7 +2123,7 @@
       q = 0;
       function wake() {
         clearTimeout(q);
-        function later_7() {
+        function later_2() {
           try {
             if (BL() && (!playing())) {
               BL().hydrate(el);
@@ -2479,7 +2134,7 @@
             }
           }
         }
-        q = setTimeout(later_7, 60);
+        q = setTimeout(later_2, 60);
       }
       new MutationObserver(wake).observe(el, {childList: true, subtree: true});
       wake();
@@ -2506,17 +2161,11 @@
     }
     $("wf-visual").addEventListener("keyup", on_keyup);
     notes = await store.all();
-    function keep_n_13(n) {
-      return n.trashed && ((Date.now() - n.trashed) > (30 * 864e5));
-    }
-    old = notes.filter(keep_n_13);
+    old = notes.filter((n) => (n.trashed && ((Date.now() - n.trashed) > (30 * 864e5))));
     for (let n of old) {
       await store.del(n.id);
     }
-    function keep_n_14(n) {
-      return !old.includes(n);
-    }
-    notes = notes.filter(keep_n_14);
+    notes = notes.filter((n) => (!old.includes(n)));
     moved = false;
     function each_n_5(n) {
       if (OLD_COLOR[n.color]) {
@@ -2526,13 +2175,13 @@
       }
     }
     notes.forEach(each_n_5);
-    function each_b_4(b) {
+    function each_b_2(b) {
       if (OLD_COLOR[b.color]) {
         b.color = OLD_COLOR[b.color];
         moved = true;
       }
     }
-    nbs.forEach(each_b_4);
+    nbs.forEach(each_b_2);
     if (moved) {
       saveNbs();
       flush();
@@ -2542,10 +2191,7 @@
     meter();
     legacyOffer();
     m = /#n=([\w-]+)/.exec(location.hash);
-    function find_n(n) {
-      return n.id === m[1];
-    }
-    first = m && notes.find(find_n);
+    first = m && notes.find((n) => (n.id === m[1]));
     if (first) {
       openNote(first);
     } else if (!notes.length) {
@@ -2561,52 +2207,16 @@
   function on_hashchange() {
     let m, n;
     m = /#n=([\w-]+)/.exec(location.hash);
-    function find_x_9(x) {
-      return x.id === m[1];
-    }
-    n = m && notes.find(find_x_9);
+    n = m && notes.find((x) => (x.id === m[1]));
     if (n && (n !== cur)) {
       openNote(n);
     }
   }
   window.addEventListener("hashchange", on_hashchange);
-  function stream_2() {
-    return stream;
-  }
-  function notes_2() {
-    return notes;
-  }
-  function open_2(id) {
-    function find_n_2(n) {
-      return n.id === id;
-    }
-    return openNote(notes.find(find_n_2));
-  }
-  function cur_2() {
-    return cur;
-  }
-  function nbs_2() {
-    return nbs;
-  }
-  function mode_2() {
-    return mode;
-  }
-  function pk_2() {
-    return PKX;
-  }
-  function open_note(n) {
-    return openNote(n);
-  }
   function set_stream(s) {
     stream = s;
     renderAll();
   }
-  function settings_2() {
-    return S;
-  }
-  function store_2() {
-    return store;
-  }
-  window.Waterflow = {stream: stream_2, notes: notes_2, open: open_2, newNote: newNote, highlight: highlight, cur: cur_2, nbs: nbs_2, saveNbs: saveNbs, touch: touch, flush: flush, renderAll: renderAll, renderList: renderList, renderRail: renderRail, toast: toast, dialog: dialog, closeDialog: closeDialog, menu: menu, readMode: readMode, loadMode: loadMode, mode: mode_2, insertText: insertText, blank: blank, titleOf: titleOf, plain: plain, words: words, isPK: isPK, kdOf: kdOf, PK: pk_2, uid: uid, ymd: ymd, esc: esc, when: when, openNote: open_note, setStream: set_stream, settings: settings_2, applySettings: applySettings, afterTextChange: afterTextChange, COLORS: COLORS, newLang: newLang, store: store_2};
+  window.Waterflow = {stream: () => stream, notes: () => notes, open: (id) => openNote(notes.find((n) => (n.id === id))), newNote: newNote, highlight: highlight, cur: () => cur, nbs: () => nbs, saveNbs: saveNbs, touch: touch, flush: flush, renderAll: renderAll, renderList: renderList, renderRail: renderRail, toast: toast, dialog: dialog, closeDialog: closeDialog, menu: menu, readMode: readMode, loadMode: loadMode, mode: () => mode, insertText: insertText, blank: blank, titleOf: titleOf, plain: plain, words: words, isPK: isPK, kdOf: kdOf, PK: () => PKX, uid: uid, ymd: ymd, esc: esc, when: when, openNote: (n) => openNote(n), setStream: set_stream, settings: () => S, applySettings: applySettings, afterTextChange: afterTextChange, COLORS: COLORS, newLang: newLang, store: () => store};
   boot();
 })();

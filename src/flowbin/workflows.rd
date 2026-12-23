@@ -1,7 +1,6 @@
-# radix: js
 # Flowbin workflows (Unlicense / CC0): automations made of a trigger and steps. They run in this browser while Flowbin is open
 # (schedules catch up once when you come back). The AI can build, edit and run them with the same tools you use.
-def fn_root_lg6c(root):
+def fn_root_zoso(root):
     use strict
     FB = root.Flowbin
     STEP_TYPES = ["create_page", "add_row", "update_rows", "create_task", "append_to_page", "write_file", "notify", "http", "condition", "wait"]
@@ -54,13 +53,7 @@ def fn_root_lg6c(root):
     def find(ref):
         all = FB.workflows()
         q = String(ref or "").toLowerCase()
-        def find_w(w):
-            return w.id == ref
-        def find_w_2(w):
-            return w.name.toLowerCase() == q
-        def find_w_3(w):
-            return w.name.toLowerCase().includes(q)
-        return all.find(find_w) or all.find(find_w_2) or all.find(find_w_3) or None
+        return all.find(lambda w: w.id == ref) or all.find(lambda w: w.name.toLowerCase() == q) or all.find(lambda w: w.name.toLowerCase().includes(q)) or None
     def fill(v, ctx):
         if typeof(v) != "string":
             return v
@@ -81,9 +74,7 @@ def fn_root_lg6c(root):
         return v.replace(regex(r"\{\{\s*([^}]+?)\s*\}\}", "g"), replace_all)
     def fillObj(o, ctx):
         if Array.isArray(o):
-            def map_x(x):
-                return fillObj(x, ctx)
-            return o.map(map_x)
+            return o.map(lambda x: fillObj(x, ctx))
         if o and typeof(o) == "object":
             r = {}
             for k, v in Object.entries(o):
@@ -134,9 +125,7 @@ def fn_root_lg6c(root):
                     if not regex(r"^https:\/\/", "i").test(url):
                         raise Error("The web request needs an https:// address")
                     ctl = AbortController()
-                    def later():
-                        return ctl.abort()
-                    to = setTimeout(later, 15000)
+                    to = setTimeout(lambda: ctl.abort(), 15000)
                     method = String(x.method or "GET").toUpperCase()
                     headers = {}
                     def each_l(l):
@@ -188,9 +177,7 @@ def fn_root_lg6c(root):
             case "wait":
                 block:
                     const s = Math.max(0, Math.min(20, parseFloat(x.seconds) or 1))
-                    def fn_res(res):
-                        return setTimeout(res, s * 1000)
-                    await Promise(fn_res)
+                    await Promise(lambda res: setTimeout(res, s * 1000))
                     return "Waited " + s + " s"
         raise Error("Unknown step " + s.type)
     async def run(w, o):
@@ -251,23 +238,15 @@ def fn_root_lg6c(root):
             if not d or d.type != "database":
                 return
             old = known[d.id] or {}
-            def keep_r(r):
-                return not r.id in old
-            added = d.rows.filter(keep_r)
-            def keep_r_2(r):
-                return r.id in old and old[r.id] != r.updated
-            edited = d.rows.filter(keep_r_2)
+            added = d.rows.filter(lambda r: not r.id in old)
+            edited = d.rows.filter(lambda r: r.id in old and old[r.id] != r.updated)
             known[d.id] = dbSnap(d)
             for w in FB.workflows():
                 if w.enabled != False and w.trigger.db == d.id:
                     if w.trigger.type == "row_added":
-                        def each_r_2(r):
-                            return run(w, {"by": "trigger", "trigger": Object.assign({"title": FB.rowTitle(d, r)}, FB.rowToObject(d, r))})
-                        added.forEach(each_r_2)
+                        added.forEach(lambda r: run(w, {"by": "trigger", "trigger": Object.assign({"title": FB.rowTitle(d, r)}, FB.rowToObject(d, r))}))
                     if w.trigger.type == "row_changed":
-                        def each_r_3(r):
-                            return run(w, {"by": "trigger", "trigger": Object.assign({"title": FB.rowTitle(d, r)}, FB.rowToObject(d, r))})
-                        edited.forEach(each_r_3)
+                        edited.forEach(lambda r: run(w, {"by": "trigger", "trigger": Object.assign({"title": FB.rowTitle(d, r)}, FB.rowToObject(d, r))}))
         elif kind == "page-new":
             p = FB.get(info)
             if not p or p.by == "workflow":
@@ -314,4 +293,4 @@ def fn_root_lg6c(root):
             return "Every " + t.day[0].toUpperCase() + t.day.slice(1) + " at " + t.time
         return "Monthly on day " + t.date + " at " + t.time
     FB.workflowsApi = {"cleanTrigger": cleanTrigger, "cleanSteps": cleanSteps, "find": find, "run": run, "start": start, "nextRun": nextRun, "triggerText": triggerText, "STEP_TYPES": STEP_TYPES, "TRIGGERS": TRIGGERS, "DAYS": DAYS, "fill": fill}
-fn_root_lg6c(window if typeof(window) != "undefined" else globalThis)
+fn_root_zoso(window if typeof(window) != "undefined" else globalThis)

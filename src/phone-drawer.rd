@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Phone drawers for the Classic layouts! On a phone (an app's /mobile/ page, or any screen 700px wide or less),
 # an app's glass sidebar slides in from the left (and an inspector panel from the right) as a drawer,
 # opened with a floating gel button, so the app's own work area gets the whole screen.
@@ -42,14 +42,10 @@ def underlay(it, on):
     pcs = getComputedStyle(it.panel)
     bcs = getComputedStyle(document.body)
     hcs = getComputedStyle(document.documentElement)
-    def keep_x(x):
-        return x and x != "none"
-    layers = [pcs.backgroundImage, bcs.backgroundImage].filter(keep_x)
+    layers = [pcs.backgroundImage, bcs.backgroundImage].filter(lambda x: x and x != "none")
     if layers.length:
         it.panel.style.backgroundImage = layers.join(", ")
-    def find_c(c):
-        return not clear(c)
-    color = [pcs.backgroundColor, bcs.backgroundColor, hcs.backgroundColor].find(find_c)
+    color = [pcs.backgroundColor, bcs.backgroundColor, hcs.backgroundColor].find(lambda c: not clear(c))
     it.panel.style.backgroundColor = color or ("transparent" if layers.length > 1 else "#1d1d26")
 def refresh():
     on = isPhone()

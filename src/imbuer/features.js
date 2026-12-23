@@ -25,14 +25,8 @@ function cfPrepare() {
           texts.set(key, (((texts.get(key) || 0)) + 1));
         }
       }
-      function compare_a(a, b) {
-        return a - b;
-      }
-      sorted = nums.slice().sort(compare_a);
-      function reduce_a(a, b) {
-        return a + b;
-      }
-      st = {min: (sorted.length ? sorted[0] : 0), max: (sorted.length ? sorted[(sorted.length - 1)] : 0), avg: (nums.length ? (nums.reduce(reduce_a, 0) / nums.length) : 0), sorted: sorted, texts: texts};
+      sorted = nums.slice().sort((a, b) => (a - b));
+      st = {min: (sorted.length ? sorted[0] : 0), max: (sorted.length ? sorted[(sorted.length - 1)] : 0), avg: (nums.length ? (nums.reduce((a, b) => (a + b), 0) / nums.length) : 0), sorted: sorted, texts: texts};
       if ((rule.type === "top") || (rule.type === "bottom")) {
         n = rule.pct ? Math.max(1, Math.round(((sorted.length * rule.n) / 100))) : rule.n;
         st.cut = (rule.type === "top") ? sorted[Math.max(0, (sorted.length - n))] : sorted[Math.min((sorted.length - 1), (n - 1))];
@@ -183,10 +177,7 @@ async function cfRuleDialog(op) {
   } else if (op !== "dup") {
     fields = `<input class="dlg-input" id="cf-a" value="${escapeHtml(String(def_))}">`;
   }
-  function map_k(k) {
-    return `<option value="${k}">${CF_PRESETS[k].label}</option>`;
-  }
-  presets = Object.keys(CF_PRESETS).map(map_k).join("");
+  presets = Object.keys(CF_PRESETS).map((k) => `<option value="${k}">${CF_PRESETS[k].label}</option>`).join("");
   function on_open(d) {
     let sel2;
     sel2 = d.querySelector("#cf-preset");
@@ -226,10 +217,7 @@ function cfDescribe(rule) {
     case "scale":
       return ["Color Scale", R, ((("<span class=\"cf-sw\" style=\"background:linear-gradient(90deg," + String(rule.colors.join(","))) + ")\"></span>"))];
     case "icons":
-      function map_i(i) {
-        return `<b style="color:${i.color}">${i.ch}</b>`;
-      }
-      return [("Icon Set: " + rule.set), R, ((CF_ICONS[rule.set] || [])).map(map_i).join("")];
+      return [("Icon Set: " + rule.set), R, ((CF_ICONS[rule.set] || [])).map((i) => `<b style="color:${i.color}">${i.ch}</b>`).join("")];
     case "cell":
       return [(((({gt: "Value > ", lt: "Value < ", eq: "Value = ", between: "Between ", contains: "Contains "}[rule.op] || "")) + rule.a) + (((rule.op === "between") ? (" and " + rule.b) : ""))), R, presetSwatch(rule.preset)];
     case "dup":
@@ -272,19 +260,16 @@ async function cfManage() {
       del_ = e.target.closest("[data-del]");
       up = e.target.closest("[data-up]");
       if (del_) {
-        function change_fn_2() {
-          return s.cf.splice((+del_.dataset.del), 1);
-        }
-        change(change_fn_2);
+        change(() => s.cf.splice((+del_.dataset.del), 1));
         draw(d);
       }
       if (up) {
         i = +up.dataset.up;
-        function change_fn_3() {
+        function change_fn_2() {
           const [x] = s.cf.splice(i, 1);
           s.cf.splice((i - 1), 0, x);
         }
-        change(change_fn_3);
+        change(change_fn_2);
         draw(d);
       }
     }
@@ -296,26 +281,17 @@ function cfClear(all) {
   let s, R;
   s = sh();
   R = rng();
-  function change_fn_4() {
+  function change_fn_3() {
     if (all) {
       s.cf = [];
     } else {
-      function keep_rule(rule) {
-        return (((rule.r1 < R.r0) || (rule.r0 > R.r1)) || (rule.c1 < R.c0)) || (rule.c0 > R.c1);
-      }
-      s.cf = s.cf.filter(keep_rule);
+      s.cf = s.cf.filter((rule) => ((((rule.r1 < R.r0) || (rule.r0 > R.r1)) || (rule.c1 < R.c0)) || (rule.c0 > R.c1)));
     }
   }
-  change(change_fn_4);
+  change(change_fn_3);
   toast((all ? "Cleared every rule on this sheet!" : "Cleared rules from the selection!"));
 }
-function map_c_ds1m(c, i) {
-  return [`Accent ${(i + 1)}`, {fill: c, color: "#ffffff"}];
-}
-function map_c_ds1m_2(c, i) {
-  return [`20% - Accent ${(i + 1)}`, {fill: mixHex(c, "#ffffff", 0.8)}];
-}
-CELL_STYLES = [{group: "Good, Bad and Neutral", items: [["Normal", {}], ["Good", {fill: "#c6efce", color: "#006100"}], ["Bad", {fill: "#ffc7ce", color: "#9c0006"}], ["Neutral", {fill: "#ffeb9c", color: "#9c5700"}]]}, {group: "Data and Model", items: [["Calculation", {fill: "#f2f2f2", color: "#fa7d00", b: true, bt: "thin #7f7f7f", bb: "thin #7f7f7f", bl: "thin #7f7f7f", br: "thin #7f7f7f"}], ["Check Cell", {fill: "#a5a5a5", color: "#ffffff", b: true, bt: "thick #3f3f3f", bb: "thick #3f3f3f", bl: "thick #3f3f3f", br: "thick #3f3f3f"}], ["Explanatory", {color: "#7f7f7f", i: true}], ["Input", {fill: "#ffcc99", color: "#3f3f76", bt: "thin #7f7f7f", bb: "thin #7f7f7f", bl: "thin #7f7f7f", br: "thin #7f7f7f"}], ["Linked Cell", {color: "#fa7d00", bb: "double #ff8001"}], ["Note", {fill: "#ffffcc", bt: "thin #b2b2b2", bb: "thin #b2b2b2", bl: "thin #b2b2b2", br: "thin #b2b2b2"}], ["Output", {fill: "#f2f2f2", color: "#3f3f3f", b: true, bt: "thin #3f3f3f", bb: "thin #3f3f3f", bl: "thin #3f3f3f", br: "thin #3f3f3f"}], ["Warning Text", {color: "#ff0000"}]]}, {group: "Titles and Headings", items: [["Title", {size: 20, b: true, color: "#44546a"}], ["Heading 1", {size: 16, b: true, color: "#44546a", bb: "thick #4472c4"}], ["Heading 2", {size: 14, b: true, color: "#44546a", bb: "thick #a2b8e1"}], ["Heading 3", {b: true, color: "#44546a", bb: "thin #8ea9db"}], ["Total", {b: true, bt: "thin #4472c4", bb: "double #4472c4"}]]}, {group: "Themed Cell Styles", items: ["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map(map_c_ds1m).concat(["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map(map_c_ds1m_2))}, {group: "Imbuer Gel", items: [["Gel Lime", {fill: GEL_COLORS[0], color: "#1f4d00", b: true}], ["Gel Sky", {fill: GEL_COLORS[1], color: "#073b66", b: true}], ["Gel Rose", {fill: GEL_COLORS[2], color: "#6b0f2f", b: true}], ["Gel Amber", {fill: GEL_COLORS[3], color: "#5a3d00", b: true}], ["Gel Grape", {fill: GEL_COLORS[4], color: "#3a1670", b: true}], ["Gel Mint", {fill: GEL_COLORS[5], color: "#0b4a3c", b: true}], ["Gel Tangerine", {fill: GEL_COLORS[6], color: "#5c2600", b: true}], ["Gel Glass", {fill: GEL_COLORS[7], color: "#2d3a4a", b: true}]]}];
+CELL_STYLES = [{group: "Good, Bad and Neutral", items: [["Normal", {}], ["Good", {fill: "#c6efce", color: "#006100"}], ["Bad", {fill: "#ffc7ce", color: "#9c0006"}], ["Neutral", {fill: "#ffeb9c", color: "#9c5700"}]]}, {group: "Data and Model", items: [["Calculation", {fill: "#f2f2f2", color: "#fa7d00", b: true, bt: "thin #7f7f7f", bb: "thin #7f7f7f", bl: "thin #7f7f7f", br: "thin #7f7f7f"}], ["Check Cell", {fill: "#a5a5a5", color: "#ffffff", b: true, bt: "thick #3f3f3f", bb: "thick #3f3f3f", bl: "thick #3f3f3f", br: "thick #3f3f3f"}], ["Explanatory", {color: "#7f7f7f", i: true}], ["Input", {fill: "#ffcc99", color: "#3f3f76", bt: "thin #7f7f7f", bb: "thin #7f7f7f", bl: "thin #7f7f7f", br: "thin #7f7f7f"}], ["Linked Cell", {color: "#fa7d00", bb: "double #ff8001"}], ["Note", {fill: "#ffffcc", bt: "thin #b2b2b2", bb: "thin #b2b2b2", bl: "thin #b2b2b2", br: "thin #b2b2b2"}], ["Output", {fill: "#f2f2f2", color: "#3f3f3f", b: true, bt: "thin #3f3f3f", bb: "thin #3f3f3f", bl: "thin #3f3f3f", br: "thin #3f3f3f"}], ["Warning Text", {color: "#ff0000"}]]}, {group: "Titles and Headings", items: [["Title", {size: 20, b: true, color: "#44546a"}], ["Heading 1", {size: 16, b: true, color: "#44546a", bb: "thick #4472c4"}], ["Heading 2", {size: 14, b: true, color: "#44546a", bb: "thick #a2b8e1"}], ["Heading 3", {b: true, color: "#44546a", bb: "thin #8ea9db"}], ["Total", {b: true, bt: "thin #4472c4", bb: "double #4472c4"}]]}, {group: "Themed Cell Styles", items: ["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map((c, i) => [`Accent ${(i + 1)}`, {fill: c, color: "#ffffff"}]).concat(["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map((c, i) => [`20% - Accent ${(i + 1)}`, {fill: mixHex(c, "#ffffff", 0.8)}]))}, {group: "Imbuer Gel", items: [["Gel Lime", {fill: GEL_COLORS[0], color: "#1f4d00", b: true}], ["Gel Sky", {fill: GEL_COLORS[1], color: "#073b66", b: true}], ["Gel Rose", {fill: GEL_COLORS[2], color: "#6b0f2f", b: true}], ["Gel Amber", {fill: GEL_COLORS[3], color: "#5a3d00", b: true}], ["Gel Grape", {fill: GEL_COLORS[4], color: "#3a1670", b: true}], ["Gel Mint", {fill: GEL_COLORS[5], color: "#0b4a3c", b: true}], ["Gel Tangerine", {fill: GEL_COLORS[6], color: "#5c2600", b: true}], ["Gel Glass", {fill: GEL_COLORS[7], color: "#2d3a4a", b: true}]]}];
 function previewStyle(st) {
   let css;
   css = "";
@@ -349,7 +325,7 @@ function previewStyle(st) {
 function applyCellStyle(st) {
   let s;
   s = sh();
-  function change_fn_5() {
+  function change_fn_4() {
     function for_each_selected_fn_r(r, c) {
       let id, cur, keep, next;
       id = idOf(r, c);
@@ -370,17 +346,11 @@ function applyCellStyle(st) {
     }
     forEachSelected(for_each_selected_fn_r);
   }
-  change(change_fn_5);
+  change(change_fn_4);
   pulseSelection();
 }
 function galleryHtml(groups, cls) {
-  function map_g(g, gi) {
-    function map_it(it, ii) {
-      return `<button class="gal-item" data-g="${gi}" data-i="${ii}" style="${previewStyle(it[1])}" title="${escapeHtml(it[0])}">${escapeHtml(it[0])}</button>`;
-    }
-    return (((("<div class=\"gal-head\">" + String(escapeHtml(g.group))) + "</div><div class=\"gal-grid\">") + String(g.items.map(map_it).join(""))) + "</div>");
-  }
-  return (((("<div class=\"gal " + String((cls || ""))) + "\">") + String(groups.map(map_g).join(""))) + "</div>");
+  return (((("<div class=\"gal " + String((cls || ""))) + "\">") + String(groups.map((g, gi) => ((((("<div class=\"gal-head\">" + String(escapeHtml(g.group))) + "</div><div class=\"gal-grid\">") + String(g.items.map((it, ii) => `<button class="gal-item" data-g="${gi}" data-i="${ii}" style="${previewStyle(it[1])}" title="${escapeHtml(it[0])}">${escapeHtml(it[0])}</button>`).join(""))) + "</div>"))).join(""))) + "</div>");
 }
 TABLE_STYLES = [["Blue", "#4472c4"], ["Orange", "#ed7d31"], ["Gray", "#7f7f7f"], ["Gold", "#bf8f00"], ["Sky", "#2e86c1"], ["Green", "#548235"], ["Lime", "#5fa700"], ["Purple", "#7030a0"], ["Rose", "#c2185b"], ["Teal", "#00897b"]];
 function tableThumb(color, light) {
@@ -405,7 +375,7 @@ function applyTableStyle(color, light) {
   s = sh();
   band = mixHex(color, "#ffffff", (light ? 0.92 : 0.8));
   line = mixHex(color, "#ffffff", 0.45);
-  function change_fn_6() {
+  function change_fn_5() {
     let id, st;
     for (let r = R.r0; r <= R.r1; r += 1) {
       for (let c = R.c0; c <= R.c1; c += 1) {
@@ -438,7 +408,7 @@ function applyTableStyle(color, light) {
     sel.anchor = {r: R.r0, c: R.c0};
     sel.focus = {r: R.r1, c: R.c1};
   }
-  change(change_fn_6, {rebuild: true});
+  change(change_fn_5, {rebuild: true});
   for (let r = R.r0; r <= R.r1; r += 1) {
     for (let c = R.c0; c <= R.c1; c += 1) {
       animCell(r, c, "pop", ((((r - R.r0)) * 30) + (((c - R.c0)) * 12)));
@@ -451,10 +421,7 @@ selectedChart = null;
 animateChartIds = new Set();
 function chartSheetIndex(ch) {
   let i;
-  function find_index_s(s) {
-    return s.charts.includes(ch);
-  }
-  i = book.sheets.findIndex(find_index_s);
+  i = book.sheets.findIndex((s) => s.charts.includes(ch));
   return (i < 0) ? book.active : i;
 }
 function chartData(ch) {
@@ -545,13 +512,7 @@ function niceScale(lo, hi, ticks) {
   span = hi - lo;
   raw = span / Math.max(1, ticks);
   mag = Math.pow(10, Math.floor(Math.log10(raw)));
-  function map_m(m) {
-    return m * mag;
-  }
-  function find_s(s) {
-    return s >= raw;
-  }
-  step = [1, 2, 2.5, 5, 10].map(map_m).find(find_s) || (10 * mag);
+  step = [1, 2, 2.5, 5, 10].map((m) => (m * mag)).find((s) => (s >= raw)) || (10 * mag);
   min = Math.floor((lo / step)) * step;
   max = Math.ceil((hi / step)) * step;
   out = [];
@@ -606,13 +567,7 @@ function chartSvg(ch, W, H) {
   }
   svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-size="11" fill="${ink}">`;
   pie = (ch.type === "pie") || (ch.type === "doughnut");
-  function map_c(c, i) {
-    return {name: c, color: color(i)};
-  }
-  function map_s(s, i) {
-    return {name: s.name, color: color(i)};
-  }
-  legendItems = ((pie ? cats.map(map_c) : series.map(map_s))).slice(0, 16);
+  legendItems = ((pie ? cats.map((c, i) => ({name: c, color: color(i)})) : series.map((s, i) => ({name: s.name, color: color(i)})))).slice(0, 16);
   rowsL = [[]];
   lx = 0;
   function each_it(it) {
@@ -631,28 +586,16 @@ function chartSvg(ch, W, H) {
   legendH = showLegend ? ((rowsL.length * 16) + 8) : 0;
   function map_row(row, ri) {
     let width, x0, y;
-    function reduce_a_2(a, it) {
-      return (a + it.w) + 10;
-    }
-    width = row.reduce(reduce_a_2, (-10));
+    width = row.reduce((a, it) => ((a + it.w) + 10), (-10));
     x0 = Math.max(4, (((W - width)) / 2));
     y = ((H - legendH) + 14) + (ri * 16);
-    function map_it_2(it) {
-      return `<rect x="${((x0 + it.x)).toFixed(1)}" y="${(y - 8)}" width="9" height="9" rx="2" fill="${it.color}"/><text x="${(((x0 + it.x) + 13)).toFixed(1)}" y="${y}">${esc(it.name)}</text>`;
-    }
-    return row.map(map_it_2).join("");
+    return row.map((it) => `<rect x="${((x0 + it.x)).toFixed(1)}" y="${(y - 8)}" width="9" height="9" rx="2" fill="${it.color}"/><text x="${(((x0 + it.x) + 13)).toFixed(1)}" y="${y}">${esc(it.name)}</text>`).join("");
   }
   legendSvg = (("<g class=\"legend\">" + String(rowsL.map(map_row).join(""))) + "</g>");
   bottom = legendH;
   if (pie) {
-    function map_v(v) {
-      return (v && (v > 0)) ? v : 0;
-    }
-    vals = series[0].vals.map(map_v);
-    function reduce_a_3(a, b) {
-      return a + b;
-    }
-    total = vals.reduce(reduce_a_3, 0);
+    vals = series[0].vals.map((v) => ((v && (v > 0)) ? v : 0));
+    total = vals.reduce((a, b) => (a + b), 0);
     cx = W / 2;
     cy = (((H - bottom)) / 2) + 2;
     R = Math.max(10, ((Math.min(W, (H - bottom)) / 2) - 12));
@@ -683,12 +626,12 @@ function chartSvg(ch, W, H) {
   }
   all = [];
   function each_s_2(s) {
-    function each_v_2(v) {
+    function each_v_3(v) {
       if (v !== null) {
         all.push(v);
       }
     }
-    return s.vals.forEach(each_v_2);
+    return s.vals.forEach(each_v_3);
   }
   series.forEach(each_s_2);
   lo = Math.min(0, ...all);
@@ -698,15 +641,9 @@ function chartSvg(ch, W, H) {
     hi = Math.max(...all);
   }
   sc = niceScale(lo, hi, 5);
-  function map_t(t) {
-    return shortNum(t).length * 6.4;
-  }
-  labW = Math.max(26, ...sc.ticks.map(map_t)) + 10;
+  labW = Math.max(26, ...sc.ticks.map((t) => (shortNum(t).length * 6.4))) + 10;
   horiz = ch.type === "bar";
-  function map_c_2(c) {
-    return c.length * 6.2;
-  }
-  catLabW = horiz ? Math.min(110, (Math.max(30, ...cats.map(map_c_2)) + 8)) : 0;
+  catLabW = horiz ? Math.min(110, (Math.max(30, ...cats.map((c) => (c.length * 6.2))) + 8)) : 0;
   L = horiz ? catLabW : labW;
   T = 10;
   Rm = 14;
@@ -731,32 +668,23 @@ function chartSvg(ch, W, H) {
   every = Math.max(1, Math.ceil((n / Math.max(1, Math.floor((((horiz ? ph : pw)) / ((horiz ? 16 : 54))))))));
   if (ch.type === "scatter") {
     xs = series[0].vals;
-    function keep_v(v) {
-      return v !== null;
-    }
-    xsN = xs.filter(keep_v);
+    xsN = xs.filter((v) => (v !== null));
     xsc = niceScale(Math.min(...xsN), Math.max(...xsN), 5);
-    function fn_v(v) {
-      return L + ((((v - xsc.min)) / ((xsc.max - xsc.min))) * pw);
-    }
-    sx = fn_v;
+    sx = (v) => (L + ((((v - xsc.min)) / ((xsc.max - xsc.min))) * pw));
     function each_t_2(t) {
       svg += `<text x="${sx(t)}" y="${((T + ph) + 15)}" text-anchor="middle">${esc(shortNum(t))}</text>`;
     }
     xsc.ticks.forEach(each_t_2);
-    function map_v_2(v, i) {
-      return i + 1;
-    }
-    ys = (series.length > 1) ? series.slice(1) : [{name: series[0].name, vals: xs.map(map_v_2)}];
+    ys = (series.length > 1) ? series.slice(1) : [{name: series[0].name, vals: xs.map((v, i) => (i + 1))}];
     let k = 0;
     function each_s_3(s, si) {
-      function each_v_3(v, i) {
+      function each_v_5(v, i) {
         if ((v === null) || (xs[i] === null)) {
           return;
         }
         svg += `<circle class="dot" style="--i:${((k++))}" cx="${sx(xs[i]).toFixed(1)}" cy="${vy(v).toFixed(1)}" r="4.5" fill="${color(si)}" fill-opacity=".85"><title>(${esc(shortNum(xs[i]))}, ${esc(shortNum(v))})</title></circle>`;
       }
-      return s.vals.forEach(each_v_3);
+      return s.vals.forEach(each_v_5);
     }
     ys.forEach(each_s_3);
   } else if ((ch.type === "column") || (ch.type === "bar")) {
@@ -801,30 +729,18 @@ function chartSvg(ch, W, H) {
     }
   } else {
     step = (n > 1) ? (pw / ((n - 1))) : 0;
-    function fn_i(i) {
-      return (n > 1) ? (L + (i * step)) : (L + (pw / 2));
-    }
-    px = fn_i;
+    px = (i) => ((n > 1) ? (L + (i * step)) : (L + (pw / 2)));
     function each_cat_2(cat, i) {
       if ((i % every) === 0) {
         svg += (((((("<text x=\"" + String(px(i).toFixed(1))) + "\" y=\"") + String(((T + ph) + 15))) + "\" text-anchor=\"middle\">") + String(esc(((cat.length > 12) ? (cat.slice(0, 11) + "…") : cat)))) + "</text>");
       }
     }
     cats.forEach(each_cat_2);
-    function map_s_2(s, j) {
-      return j;
-    }
-    function map_s_3(s, j) {
-      return j;
-    }
-    order = (ch.type === "area") ? series.map(map_s_2).reverse() : series.map(map_s_3);
+    order = (ch.type === "area") ? series.map((s, j) => j).reverse() : series.map((s, j) => j);
     function each_j(j) {
       let s, pts, segs, cur;
       s = series[j];
-      function map_v_3(v, i) {
-        return (v === null) ? null : [px(i), vy(v)];
-      }
-      pts = s.vals.map(map_v_3);
+      pts = s.vals.map((v, i) => ((v === null) ? null : [px(i), vy(v)]));
       segs = [];
       cur = [];
       function each_p(p) {
@@ -841,10 +757,7 @@ function chartSvg(ch, W, H) {
       }
       function each_seg(seg) {
         let d;
-        function map_p(p, i) {
-          return ((((i ? "L" : "M")) + p[0].toFixed(1)) + " ") + p[1].toFixed(1);
-        }
-        d = seg.map(map_p).join(" ");
+        d = seg.map((p, i) => (((((i ? "L" : "M")) + p[0].toFixed(1)) + " ") + p[1].toFixed(1))).join(" ");
         if (ch.type === "area") {
           svg += `<path class="area" d="${d} L${seg[(seg.length - 1)][0].toFixed(1)} ${vy(Math.max(sc.min, 0)).toFixed(1)} L${seg[0][0].toFixed(1)} ${vy(Math.max(sc.min, 0)).toFixed(1)} Z" fill="${color(j)}" fill-opacity=".55"/>`;
         }
@@ -873,10 +786,7 @@ function renderCharts() {
   }
   s = sh();
   z = zf();
-  function map_c_3(c) {
-    return c.id;
-  }
-  keep = new Set(s.charts.map(map_c_3));
+  keep = new Set(s.charts.map((c) => c.id));
   function each_el(el) {
     if (!keep.has(el.dataset.id)) {
       el.remove();
@@ -890,10 +800,7 @@ function renderCharts() {
       el = document.createElement("div");
       el.className = "chart-obj";
       el.dataset.id = ch.id;
-      function map_t_2(t) {
-        return `<button data-ct="${t[0]}" title="${t[2]}">${ico(t[1])}</button>`;
-      }
-      el.innerHTML = (((((((("<div class=\"chart-head\"><span class=\"chart-title\"></span></div><div class=\"chart-body\"></div><div class=\"chart-stats\" hidden></div>\n                <div class=\"chart-tools\">" + String(CHART_TYPES.map(map_t_2).join(""))) + "<span class=\"ct-sep\"></span><button data-ca=\"data\" title=\"Use the selected cells as data\">") + String(ico("table"))) + "</button><button data-ca=\"title\" title=\"Edit title\">") + String(ico("pencil"))) + "</button><button data-ca=\"del\" title=\"Delete chart\">") + String(ico("trash"))) + "</button></div>\n                <i class=\"chart-rz\"></i>");
+      el.innerHTML = (((((((("<div class=\"chart-head\"><span class=\"chart-title\"></span></div><div class=\"chart-body\"></div><div class=\"chart-stats\" hidden></div>\n                <div class=\"chart-tools\">" + String(CHART_TYPES.map((t) => `<button data-ct="${t[0]}" title="${t[2]}">${ico(t[1])}</button>`).join(""))) + "<span class=\"ct-sep\"></span><button data-ca=\"data\" title=\"Use the selected cells as data\">") + String(ico("table"))) + "</button><button data-ca=\"title\" title=\"Edit title\">") + String(ico("pencil"))) + "</button><button data-ca=\"del\" title=\"Delete chart\">") + String(ico("trash"))) + "</button></div>\n                <i class=\"chart-rz\"></i>");
       layer.appendChild(el);
     }
     el.style.left = (ch.x * z) + "px";
@@ -902,10 +809,7 @@ function renderCharts() {
     el.style.height = (ch.h * z) + "px";
     el.classList.toggle("sel", (selectedChart === ch));
     el.dataset.kind = ch.type;
-    function each_b(b) {
-      return b.classList.toggle("on", (b.dataset.ct === ch.type));
-    }
-    el.querySelectorAll("[data-ct]").forEach(each_b);
+    el.querySelectorAll("[data-ct]").forEach((b) => b.classList.toggle("on", (b.dataset.ct === ch.type)));
     el.querySelector(".chart-title").textContent = ch.title;
     animate = animateChartIds.has(ch.id) && prefs.anim;
     animateChartIds.delete(ch.id);
@@ -948,22 +852,16 @@ function insertChart(type) {
   y = Math.round((layout.rowY[R.r0] / z));
   ch = {id: uid(), type: type, src: {r0: R.r0, c0: R.c0, r1: R.r1, c1: R.c1}, x: x, y: y, w: 460, h: 290, title: ""};
   data = chartData(ch);
-  function any_se(se) {
-    function any_v(v) {
-      return v !== null;
-    }
-    return se.vals.some(any_v);
-  }
-  if (!data.series.some(any_se)) {
+  if (!data.series.some((se) => se.vals.some((v) => (v !== null)))) {
     toast("That range has no numbers to chart!");
     return;
   }
   ch.title = (data.series.length === 1) ? data.series[0].name : ((((type === "pie") || (type === "doughnut")) ? data.series[0].name : "Chart Title"));
   animateChartIds.add(ch.id);
-  function change_fn_7() {
+  function change_fn_6() {
     s.charts.push(ch);
   }
-  change(change_fn_7);
+  change(change_fn_6);
   selectedChart = ch;
   renderCharts();
   sc = scroller();
@@ -980,13 +878,10 @@ function deleteChart(ch) {
   }
   el = document.querySelector(`.chart-obj[data-id="${ch.id}"]`);
   function run() {
-    function change_fn_8() {
-      function keep_c(c) {
-        return c !== ch;
-      }
-      s.charts = s.charts.filter(keep_c);
+    function change_fn_7() {
+      s.charts = s.charts.filter((c) => (c !== ch));
     }
-    change(change_fn_8);
+    change(change_fn_7);
     selectedChart = null;
   }
   if (el && prefs.anim) {
@@ -998,10 +893,7 @@ function deleteChart(ch) {
 }
 function selectChart(ch) {
   selectedChart = ch;
-  function each_el_2(el) {
-    return el.classList.toggle("sel", ((!(!ch)) && (el.dataset.id === ch.id)));
-  }
-  document.querySelectorAll(".chart-obj").forEach(each_el_2);
+  document.querySelectorAll(".chart-obj").forEach((el) => el.classList.toggle("sel", ((!(!ch)) && (el.dataset.id === ch.id))));
 }
 function wireCharts() {
   let layer;
@@ -1017,10 +909,7 @@ function wireCharts() {
     if (isEditing()) {
       commitEdit(0, 0);
     }
-    function find_c(c) {
-      return c.id === el.dataset.id;
-    }
-    ch = sh().charts.find(find_c);
+    ch = sh().charts.find((c) => (c.id === el.dataset.id));
     if (!ch) {
       return;
     }
@@ -1028,10 +917,10 @@ function wireCharts() {
     tb = e.target.closest("[data-ct], [data-ca]");
     if (tb) {
       if (tb.dataset.ct) {
-        function change_fn_9() {
+        function change_fn_8() {
           ch.type = tb.dataset.ct;
         }
-        change(change_fn_9);
+        change(change_fn_8);
         animateChartIds.add(ch.id);
         renderCharts();
         playAeroClickSound(700, 0.06);
@@ -1045,10 +934,10 @@ function wireCharts() {
           toast("Select the new data on the sheet first!");
           return;
         }
-        function change_fn_10() {
+        function change_fn_9() {
           ch.src = {r0: R.r0, c0: R.c0, r1: R.r1, c1: R.c1};
         }
-        change(change_fn_10);
+        change(change_fn_9);
         animateChartIds.add(ch.id);
         renderCharts();
       }
@@ -1083,7 +972,7 @@ function wireCharts() {
       }
       dx = ((ev.clientX - start.x)) / z;
       dy = ((ev.clientY - start.y)) / z;
-      function change_fn_11() {
+      function change_fn_10() {
         if (resize) {
           ch.w = Math.round(Math.max(180, (start.w + dx)));
           ch.h = Math.round(Math.max(140, (start.h + dy)));
@@ -1092,7 +981,7 @@ function wireCharts() {
           ch.y = Math.round(Math.max(0, (start.cy + dy)));
         }
       }
-      change(change_fn_11, {animate: false});
+      change(change_fn_10, {animate: false});
     }
     document.addEventListener("mousemove", move);
     document.addEventListener("mouseup", up, {once: true});
@@ -1104,10 +993,7 @@ function wireCharts() {
     if ((!el) || (!e.target.closest(".chart-head"))) {
       return;
     }
-    function find_c_2(c) {
-      return c.id === el.dataset.id;
-    }
-    ch = sh().charts.find(find_c_2);
+    ch = sh().charts.find((c) => (c.id === el.dataset.id));
     if (ch) {
       editChartTitle(ch);
     }
@@ -1120,48 +1006,36 @@ function wireCharts() {
       return;
     }
     e.preventDefault();
-    function find_c_3(c) {
-      return c.id === el.dataset.id;
-    }
-    ch = sh().charts.find(find_c_3);
+    ch = sh().charts.find((c) => (c.id === el.dataset.id));
     if (!ch) {
       return;
     }
     selectChart(ch);
     function sub_2() {
-      function map_t_3(t) {
-        function run_2() {
-          function change_fn_12() {
+      function map_t_2(t) {
+        function run_5() {
+          function change_fn_14() {
             ch.type = t[0];
           }
-          change(change_fn_12);
+          change(change_fn_14);
           animateChartIds.add(ch.id);
           renderCharts();
         }
-        return {label: t[2], icon: t[1], checked: (ch.type === t[0]), run: run_2};
+        return {label: t[2], icon: t[1], checked: (ch.type === t[0]), run: run_5};
       }
-      return CHART_TYPES.map(map_t_3);
-    }
-    function run_3() {
-      return editChartTitle(ch);
-    }
-    function run_4() {
-      return selectRange(ch.src, {shine: true});
-    }
-    function run_5() {
-      function change_fn_13() {
-        ch.stats = !ch.stats;
-      }
-      return change(change_fn_13);
+      return CHART_TYPES.map(map_t_2);
     }
     function run_6() {
+      function change_fn_16() {
+        ch.stats = !ch.stats;
+      }
+      return change(change_fn_16);
+    }
+    function run_7() {
       animateChartIds.add(ch.id);
       renderCharts();
     }
-    function run_7() {
-      return deleteChart(ch);
-    }
-    openMenu(null, [{label: "Change Chart Type", icon: "chartColumn", sub: sub_2}, {label: "Edit Title", icon: "pencil", run: run_3}, {label: "Select Source Data", icon: "table", run: run_4}, {label: "Show Statistics", icon: "calc", checked: (!(!ch.stats)), title: "Median, standard deviation and trend of the first series!", run: run_5}, {label: "Replay Animation", icon: "sparkle", run: run_6}, {sep: true}, {label: "Delete Chart", icon: "trash", run: run_7}], {point: {x: e.clientX, y: e.clientY}});
+    openMenu(null, [{label: "Change Chart Type", icon: "chartColumn", sub: sub_2}, {label: "Edit Title", icon: "pencil", run: () => editChartTitle(ch)}, {label: "Select Source Data", icon: "table", run: () => selectRange(ch.src, {shine: true})}, {label: "Show Statistics", icon: "calc", checked: (!(!ch.stats)), title: "Median, standard deviation and trend of the first series!", run: run_6}, {label: "Replay Animation", icon: "sparkle", run: run_7}, {sep: true}, {label: "Delete Chart", icon: "trash", run: () => deleteChart(ch)}], {point: {x: e.clientX, y: e.clientY}});
   }
   layer.addEventListener("contextmenu", on_contextmenu);
   function on_mousedown_2(e) {
@@ -1178,10 +1052,7 @@ function renderChartStats(ch, el) {
     return;
   }
   data = chartData(ch);
-  function keep_v_2(v) {
-    return v !== null;
-  }
-  nums = ((data.series[0] ? data.series[0].vals : [])).filter(keep_v_2);
+  nums = ((data.series[0] ? data.series[0].vals : [])).filter((v) => (v !== null));
   sig = nums.join(",");
   if (el._sig === sig) {
     return;
@@ -1199,10 +1070,10 @@ async function editChartTitle(ch) {
   if (v === null) {
     return;
   }
-  function change_fn_14() {
+  function change_fn_17() {
     ch.title = v;
   }
-  change(change_fn_14);
+  change(change_fn_17);
 }
 function sparkValues(spec) {
   let refs, x, s, out, v;
@@ -1224,10 +1095,7 @@ function sparkValues(spec) {
 function sparkSvg(spec, r, c) {
   let vals, nums, w, h, lo, hi, color, body, y, x, pts, last, bw, base;
   vals = sparkValues(spec);
-  function keep_v_3(v) {
-    return v !== null;
-  }
-  nums = vals.filter(keep_v_3);
+  nums = vals.filter((v) => (v !== null));
   w = Math.max(10, (Math.round((colWidth(c) * zf())) - 8));
   h = Math.max(8, (Math.round((rowHeight(r) * zf())) - 7));
   if (!nums.length) {
@@ -1239,22 +1107,10 @@ function sparkSvg(spec, r, c) {
   body = "";
   if (spec.type === "line") {
     const n = vals.length;
-    function fn_v_2(v) {
-      return (hi === lo) ? (h / 2) : (2 + (((h - 4)) * ((1 - (((v - lo)) / ((hi - lo)))))));
-    }
-    y = fn_v_2;
-    function fn_i_2(i) {
-      return (n > 1) ? (2 + ((((w - 4)) * i) / ((n - 1)))) : (w / 2);
-    }
-    x = fn_i_2;
-    function map_v_4(v, i) {
-      return (v === null) ? null : [x(i), y(v)];
-    }
-    pts = vals.map(map_v_4).filter(Boolean);
-    function map_p_2(p) {
-      return (p[0].toFixed(1) + ",") + p[1].toFixed(1);
-    }
-    body = (((("<polyline class=\"spk-ln\" pathLength=\"1\" points=\"" + String(pts.map(map_p_2).join(" "))) + "\" fill=\"none\" stroke=\"") + String(color)) + "\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>");
+    y = (v) => ((hi === lo) ? (h / 2) : (2 + (((h - 4)) * ((1 - (((v - lo)) / ((hi - lo))))))));
+    x = (i) => ((n > 1) ? (2 + ((((w - 4)) * i) / ((n - 1)))) : (w / 2));
+    pts = vals.map((v, i) => ((v === null) ? null : [x(i), y(v)])).filter(Boolean);
+    body = (((("<polyline class=\"spk-ln\" pathLength=\"1\" points=\"" + String(pts.map((p) => ((p[0].toFixed(1) + ",") + p[1].toFixed(1))).join(" "))) + "\" fill=\"none\" stroke=\"") + String(color)) + "\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>");
     last = pts[(pts.length - 1)];
     if (last) {
       body += `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.2" fill="#d13438"/>`;
@@ -1263,7 +1119,7 @@ function sparkSvg(spec, r, c) {
     const n = vals.length;
     bw = ((w - 2)) / n;
     base = (spec.type === "winloss") ? (h / 2) : (((lo < 0) ? ((h * hi) / ((hi - lo))) : h));
-    function each_v_4(v, i) {
+    function each_v_6(v, i) {
       let span;
       if (v === null) {
         return;
@@ -1283,7 +1139,7 @@ function sparkSvg(spec, r, c) {
       }
       body += (((((((((("<rect x=\"" + String((((1 + (i * bw)) + (bw * 0.12))).toFixed(1))) + "\" y=\"") + String(y.toFixed(1))) + "\" width=\"") + String(((bw * 0.76)).toFixed(1))) + "\" height=\"") + String(hh.toFixed(1))) + "\" fill=\"") + String(((v < 0) ? "#d13438" : color))) + "\"/>");
     }
-    vals.forEach(each_v_4);
+    vals.forEach(each_v_6);
   }
   return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 }
@@ -1317,7 +1173,7 @@ async function insertSparkline(type) {
     }
   }
   rowsData = (d.r1 - d.r0) + 1;
-  function change_fn_15() {
+  function change_fn_18() {
     if ((locCells.length > 1) && (locCells.length === rowsData)) {
       function each_p_3(p, i) {
         s.sparks[idOf(p.r, p.c)] = {type: type, src: rangeText({r0: (d.r0 + i), r1: (d.r0 + i), c0: d.c0, c1: d.c1})};
@@ -1327,11 +1183,8 @@ async function insertSparkline(type) {
       s.sparks[idOf(locCells[0].r, locCells[0].c)] = {type: type, src: rangeText({r0: d.r0, r1: d.r1, c0: d.c0, c1: d.c1})};
     }
   }
-  change(change_fn_15);
-  function each_p_4(p, i) {
-    return animCell(p.r, p.c, "pop", (i * 40));
-  }
-  locCells.forEach(each_p_4);
+  change(change_fn_18);
+  locCells.forEach((p, i) => animCell(p.r, p.c, "pop", (i * 40)));
 }
 function sortTarget() {
   let R;
@@ -1411,18 +1264,12 @@ function sortRows(R, keys, header) {
       const id = idOf(r, c);
       cells.push({raw: s.data[id], st: s.styles[id], note: s.notes[id], spark: s.sparks[id]});
     }
-    function map_k_2(k) {
-      return valueAt(r, k.c);
-    }
-    rows.push({r: r, cells: cells, keys: keys.map(map_k_2)});
+    rows.push({r: r, cells: cells, keys: keys.map((k) => valueAt(r, k.c))});
   }
-  function compare_a_2(a, b) {
+  function compare_a(a, b) {
     let bothBlankish, d;
     for (let i = 0; i < keys.length; i += 1) {
-      function any_v_2(v) {
-        return (v === null) || (v === "");
-      }
-      bothBlankish = [a.keys[i], b.keys[i]].some(any_v_2);
+      bothBlankish = [a.keys[i], b.keys[i]].some((v) => ((v === null) || (v === "")));
       d = sortCompare(a.keys[i], b.keys[i]);
       if (keys[i].desc && (!bothBlankish)) {
         d = -d;
@@ -1433,20 +1280,14 @@ function sortRows(R, keys, header) {
     }
     return a.r - b.r;
   }
-  sorted = rows.slice().sort(compare_a_2);
-  function map_row_2(row, i) {
-    return {from: row.r, to: (top + i)};
-  }
-  function keep_m(m) {
-    return m.from !== m.to;
-  }
-  moves = sorted.map(map_row_2).filter(keep_m);
+  sorted = rows.slice().sort(compare_a);
+  moves = sorted.map((row, i) => ({from: row.r, to: (top + i)})).filter((m) => (m.from !== m.to));
   if (!moves.length) {
     toast("Already sorted!");
     return;
   }
   ghosts = prefs.anim ? captureRows(R, moves) : null;
-  function change_fn_16() {
+  function change_fn_19() {
     function each_row(row, i) {
       const r = top + i;
       function each_cell(cell, j) {
@@ -1478,14 +1319,14 @@ function sortRows(R, keys, header) {
     }
     sorted.forEach(each_row);
   }
-  change(change_fn_16);
+  change(change_fn_19);
   if (ghosts) {
     flyRows(R, ghosts);
   }
   playAeroClickSound(680, 0.08);
 }
 function captureRows(R, moves) {
-  function map_m_2(m) {
+  function map_m(m) {
     let html, td, left;
     html = "";
     for (let c = R.c0; c <= Math.min(R.c1, (R.c0 + 30)); c += 1) {
@@ -1495,7 +1336,7 @@ function captureRows(R, moves) {
     }
     return {from: m.from, to: m.to, html: html};
   }
-  return moves.slice(0, 160).map(map_m_2);
+  return moves.slice(0, 160).map(map_m);
 }
 function flyRows(R, ghosts) {
   let ov, w;
@@ -1512,10 +1353,7 @@ function flyRows(R, ghosts) {
     el.innerHTML = g.html;
     ov.appendChild(el);
     cells = cellEls[g.to].slice(R.c0, (R.c1 + 1));
-    function each_td(td) {
-      return td.classList.add("ghosted");
-    }
-    cells.forEach(each_td);
+    cells.forEach((td) => td.classList.add("ghosted"));
     function frame() {
       el.style.transitionDelay = Math.min(240, (i * 6)) + "ms";
       el.style.transform = `translateY(${(layout.rowY[g.to] - layout.rowY[g.from])}px)`;
@@ -1524,10 +1362,7 @@ function flyRows(R, ghosts) {
     requestAnimationFrame(frame);
     function later() {
       el.remove();
-      function each_td_2(td) {
-        return td.classList.remove("ghosted");
-      }
-      cells.forEach(each_td_2);
+      cells.forEach((td) => td.classList.remove("ghosted"));
     }
     setTimeout(later, (560 + Math.min(240, (i * 6))));
   }
@@ -1553,10 +1388,7 @@ async function customSortDialog() {
   }
   header = guessHeader(R);
   function colOpts(hdr) {
-    function map_c_4(c) {
-      return (((("<option value=\"" + String(c)) + "\">") + String(escapeHtml(((hdr && displayText(R.r0, c)) ? displayText(R.r0, c) : ("Column " + getColumnName(c)))))) + "</option>");
-    }
-    return range(R.c0, R.c1).map(map_c_4).join("");
+    return range(R.c0, R.c1).map((c) => ((((("<option value=\"" + String(c)) + "\">") + String(escapeHtml(((hdr && displayText(R.r0, c)) ? displayText(R.r0, c) : ("Column " + getColumnName(c)))))) + "</option>"))).join("");
   }
   function on_open_3(d) {
     d.querySelector("#cs-c1").value = Math.max(R.c0, Math.min(R.c1, sel.act.c));
@@ -1590,10 +1422,7 @@ function computeFilterHidden() {
   if ((!f) || (!f.cols)) {
     return;
   }
-  function keep_k(k) {
-    return f.cols[k] && f.cols[k].length;
-  }
-  cols = Object.keys(f.cols).filter(keep_k);
+  cols = Object.keys(f.cols).filter((k) => (f.cols[k] && f.cols[k].length));
   if (!cols.length) {
     return;
   }
@@ -1610,10 +1439,10 @@ function toggleFilter() {
   let s, R, u;
   s = sh();
   if (s.filter) {
-    function change_fn_17() {
+    function change_fn_20() {
       s.filter = null;
     }
-    change(change_fn_17, {rebuild: true});
+    change(change_fn_20, {rebuild: true});
     toast("Filter removed!");
     return;
   }
@@ -1629,10 +1458,10 @@ function toggleFilter() {
     u = usedBounds();
     R = Object.assign({}, R, {r1: Math.max(R.r1, u.r1)});
   }
-  function change_fn_18() {
+  function change_fn_21() {
     s.filter = {r0: R.r0, c0: R.c0, r1: R.r1, c1: R.c1, cols: {}};
   }
-  change(change_fn_18, {rebuild: true});
+  change(change_fn_21, {rebuild: true});
   for (let c = R.c0; c <= R.c1; c += 1) {
     animCell(R.r0, c, "pop", (((c - R.c0)) * 40));
   }
@@ -1642,7 +1471,7 @@ function applyFilterCol(c, excluded) {
   let s, before, n, r;
   s = sh();
   before = Object.assign({}, filterHidden);
-  function change_fn_19() {
+  function change_fn_22() {
     if (!s.filter.cols) {
       s.filter.cols = {};
     }
@@ -1652,7 +1481,7 @@ function applyFilterCol(c, excluded) {
       delete s.filter.cols[c];
     }
   }
-  change(change_fn_19, {rebuild: true});
+  change(change_fn_22, {rebuild: true});
   n = 0;
   for (let k of Object.keys(before)) {
     if ((!filterHidden[k]) && (n < 60)) {
@@ -1674,48 +1503,27 @@ function openFilterMenu(c, btn) {
   if (isEditing()) {
     commitEdit(0, 0);
   }
-  function keep_k_2(k) {
-    return (((+k) !== c) && f.cols[k]) && f.cols[k].length;
-  }
-  others = Object.keys((f.cols || {})).filter(keep_k_2);
+  others = Object.keys((f.cols || {})).filter((k) => ((((+k) !== c) && f.cols[k]) && f.cols[k].length));
   counts = new Map();
   for (let r = f.r0 + 1; r <= f.r1; r += 1) {
-    function any_k(k) {
-      return f.cols[k].includes(displayText(r, (+k)));
-    }
-    if (others.some(any_k)) {
+    if (others.some((k) => f.cols[k].includes(displayText(r, (+k))))) {
       continue;
     }
     t = displayText(r, c);
     counts.set(t, (((counts.get(t) || 0)) + 1));
   }
-  function compare_a_3(a, b) {
-    return (a === "") ? 1 : (((b === "") ? (-1) : a.localeCompare(b, undefined, {numeric: true})));
-  }
-  vals = [...counts.keys()].sort(compare_a_3);
+  vals = Array.from(counts.keys()).sort((a, b) => ((a === "") ? 1 : (((b === "") ? (-1) : a.localeCompare(b, undefined, {numeric: true})))));
   excluded = new Set(((f.cols && f.cols[c]) || []));
   head = displayText(f.r0, c) || ("Column " + getColumnName(c));
   node = document.createElement("div");
   node.className = "flt-menu";
-  function map_v_5(v, i) {
-    return (((((((("<label><input type=\"checkbox\" data-v=\"" + String(i)) + "\"") + String((excluded.has(v) ? "" : " checked"))) + "> ") + String(((v === "") ? "<em>(Blanks)</em>" : escapeHtml(v)))) + " <small>") + String(counts.get(v))) + "</small></label>");
-  }
-  node.innerHTML = (((((((((((("<button class=\"m-item\" data-fs=\"asc\"><span class=\"m-ico\">" + String(ico("sortAsc"))) + "</span><span class=\"m-label\">Sort A to Z</span></button>\n        <button class=\"m-item\" data-fs=\"desc\"><span class=\"m-ico\">") + String(ico("sortDesc"))) + "</span><span class=\"m-label\">Sort Z to A</span></button>\n        <div class=\"m-sep\"></div>\n        <button class=\"m-item\" data-fs=\"clear\"") + String((excluded.size ? "" : " disabled"))) + "><span class=\"m-ico\">") + String(ico("funnelX"))) + "</span><span class=\"m-label\">Clear Filter From \"") + String(escapeHtml(head.slice(0, 24)))) + "\"</span></button>\n        <div class=\"m-sep\"></div>\n        <input class=\"flt-search\" placeholder=\"Search\" spellcheck=\"false\">\n        <div class=\"flt-list\"><label class=\"flt-all\"><input type=\"checkbox\" data-all=\"1\"> <b>(Select All)</b></label>") + String(vals.map(map_v_5).join(""))) + "</div>\n        <div class=\"flt-foot\"><button class=\"dlg-btn primary\" data-fs=\"ok\">OK</button><button class=\"dlg-btn\" data-fs=\"cancel\">Cancel</button></div>");
+  node.innerHTML = (((((((((((("<button class=\"m-item\" data-fs=\"asc\"><span class=\"m-ico\">" + String(ico("sortAsc"))) + "</span><span class=\"m-label\">Sort A to Z</span></button>\n        <button class=\"m-item\" data-fs=\"desc\"><span class=\"m-ico\">") + String(ico("sortDesc"))) + "</span><span class=\"m-label\">Sort Z to A</span></button>\n        <div class=\"m-sep\"></div>\n        <button class=\"m-item\" data-fs=\"clear\"") + String((excluded.size ? "" : " disabled"))) + "><span class=\"m-ico\">") + String(ico("funnelX"))) + "</span><span class=\"m-label\">Clear Filter From \"") + String(escapeHtml(head.slice(0, 24)))) + "\"</span></button>\n        <div class=\"m-sep\"></div>\n        <input class=\"flt-search\" placeholder=\"Search\" spellcheck=\"false\">\n        <div class=\"flt-list\"><label class=\"flt-all\"><input type=\"checkbox\" data-all=\"1\"> <b>(Select All)</b></label>") + String(vals.map((v, i) => ((((((((("<label><input type=\"checkbox\" data-v=\"" + String(i)) + "\"") + String((excluded.has(v) ? "" : " checked"))) + "> ") + String(((v === "") ? "<em>(Blanks)</em>" : escapeHtml(v)))) + " <small>") + String(counts.get(v))) + "</small></label>"))).join(""))) + "</div>\n        <div class=\"flt-foot\"><button class=\"dlg-btn primary\" data-fs=\"ok\">OK</button><button class=\"dlg-btn\" data-fs=\"cancel\">Cancel</button></div>");
   function syncAll() {
     let boxes, all;
-    function keep_b(b) {
-      return b.closest("label").style.display !== "none";
-    }
-    boxes = [...node.querySelectorAll("[data-v]")].filter(keep_b);
+    boxes = Array.from(node.querySelectorAll("[data-v]")).filter((b) => (b.closest("label").style.display !== "none"));
     all = node.querySelector("[data-all]");
-    function all_b(b) {
-      return b.checked;
-    }
-    all.checked = boxes.every(all_b);
-    function any_b(b) {
-      return b.checked;
-    }
-    all.indeterminate = (!all.checked) && boxes.some(any_b);
+    all.checked = boxes.every((b) => b.checked);
+    all.indeterminate = (!all.checked) && boxes.some((b) => b.checked);
   }
   function on_mousedown_3(e) {
     if (!e.target.closest("input")) {
@@ -1725,12 +1533,12 @@ function openFilterMenu(c, btn) {
   node.addEventListener("mousedown", on_mousedown_3);
   function on_change_2(e) {
     if (e.target.dataset.all) {
-      function each_b_2(b) {
+      function each_b(b) {
         if (b.closest("label").style.display !== "none") {
           b.checked = e.target.checked;
         }
       }
-      node.querySelectorAll("[data-v]").forEach(each_b_2);
+      node.querySelectorAll("[data-v]").forEach(each_b);
     }
     syncAll();
   }
@@ -1738,12 +1546,12 @@ function openFilterMenu(c, btn) {
   function on_input(e) {
     let q;
     q = e.target.value.toLowerCase();
-    function each_b_3(b) {
+    function each_b_2(b) {
       let v;
       v = vals[(+b.dataset.v)];
       b.closest("label").style.display = ((!q) || v.toLowerCase().includes(q)) ? "" : "none";
     }
-    node.querySelectorAll("[data-v]").forEach(each_b_3);
+    node.querySelectorAll("[data-v]").forEach(each_b_2);
     syncAll();
   }
   node.querySelector(".flt-search").addEventListener("input", on_input);
@@ -1783,10 +1591,7 @@ function openFilterMenu(c, btn) {
   node.addEventListener("click", on_click_2);
   syncAll();
   openMenu(btn, [{node: node}], {cls: "flt-pop"});
-  function later_2() {
-    return node.querySelector(".flt-search").focus();
-  }
-  setTimeout(later_2, 30);
+  setTimeout(() => node.querySelector(".flt-search").focus(), 30);
 }
 function filterByValue() {
   let s, R, f, keep, ex, t;
@@ -1817,7 +1622,7 @@ function filterByValue() {
       ex.add(t);
     }
   }
-  applyFilterCol(c, [...ex]);
+  applyFilterCol(c, Array.from(ex));
   toast((((("Showing rows where " + ((displayText(f.r0, c) || getColumnName(c)))) + " is \"") + keep) + "\"!"));
 }
 noteEdit = null;
@@ -1855,25 +1660,21 @@ function editNote(r, c) {
   pop.classList.add("editing");
   placeNote(r, c);
   restartAnim(pop, "pop");
-  function later_3() {
-    return ta.focus();
-  }
-  setTimeout(later_3, 20);
+  setTimeout(() => ta.focus(), 20);
 }
 function closeNoteEdit() {
-  let pop, s, id, text;
+  let pop, r, c, sheet, s, id, text;
   if (!noteEdit) {
     return;
   }
   pop = notePop();
-  const { r, c, sheet } = noteEdit;
+  r = noteEdit.r;
+  c = noteEdit.c;
+  sheet = noteEdit.sheet;
   noteEdit = null;
   pop.hidden = true;
   pop.classList.remove("editing");
-  function find_x(x) {
-    return x.id === sheet;
-  }
-  s = book.sheets.find(find_x);
+  s = book.sheets.find((x) => (x.id === sheet));
   if (!s) {
     return;
   }
@@ -1883,23 +1684,20 @@ function closeNoteEdit() {
     focusGrid();
     return;
   }
-  function change_fn_20() {
+  function change_fn_23() {
     if (text) {
       s.notes[id] = text;
     } else {
       delete s.notes[id];
     }
   }
-  change(change_fn_20);
+  change(change_fn_23);
   focusGrid();
 }
 function wireNotes() {
   let ta, hoverT, hoverCell, inner;
   ta = document.getElementById("note-text");
-  function on_blur() {
-    return setTimeout(closeNoteEdit, 0);
-  }
-  ta.addEventListener("blur", on_blur);
+  ta.addEventListener("blur", () => setTimeout(closeNoteEdit, 0));
   function on_keydown(e) {
     e.stopPropagation();
     if (e.key === "Escape") {
@@ -1928,7 +1726,7 @@ function wireNotes() {
       pop.hidden = true;
       return;
     }
-    function later_4() {
+    function later_2() {
       let r, c;
       r = +td.dataset.r;
       c = +td.dataset.c;
@@ -1938,7 +1736,7 @@ function wireNotes() {
       placeNote(r, c);
       restartAnim(pop, "pop");
     }
-    hoverT = setTimeout(later_4, 280);
+    hoverT = setTimeout(later_2, 280);
   }
   inner.addEventListener("mousemove", on_mousemove);
   function on_mouseleave() {
@@ -1951,10 +1749,10 @@ function wireNotes() {
   inner.addEventListener("mouseleave", on_mouseleave);
 }
 function setFreeze(r, c, table) {
-  function change_fn_21() {
+  function change_fn_24() {
     sh().freeze = table ? {r: r, c: c, table: true} : {r: r, c: c};
   }
-  change(change_fn_21, {rebuild: true});
+  change(change_fn_24, {rebuild: true});
   toast(((r || c) ? "Panes frozen! Scroll to see them stay put!" : "Panes unfrozen!"));
 }
 async function textToColumns() {
@@ -1984,10 +1782,7 @@ async function textToColumns() {
   splits = [];
   for (let rr = R.r0; rr <= R.r1; rr += 1) {
     raw = s.data[idOf(rr, R.c0)];
-    function map_x(x) {
-      return x.trim();
-    }
-    const parts = ((raw === undefined) || (raw[0] === "=")) ? null : (((d === " ") ? raw.trim().split(/\s+/) : raw.split(d))).map(map_x);
+    const parts = ((raw === undefined) || (raw[0] === "=")) ? null : (((d === " ") ? raw.trim().split(/\s+/) : raw.split(d))).map((x) => x.trim());
     splits.push(parts);
     if (parts) {
       maxParts = Math.max(maxParts, parts.length);
@@ -2009,20 +1804,20 @@ async function textToColumns() {
     return;
   }
   grew = false;
-  function change_fn_22() {
+  function change_fn_25() {
     grew = ensureSize(s, R.r1, (R.c0 + maxParts));
     function each_parts(parts, i) {
       if (parts) {
-        function each_p_5(p, j) {
+        function each_p_4(p, j) {
           setRaw(s, (R.r0 + i), (R.c0 + j), p);
           autoFormat(s, (R.r0 + i), (R.c0 + j), p);
         }
-        parts.forEach(each_p_5);
+        parts.forEach(each_p_4);
       }
     }
     splits.forEach(each_parts);
   }
-  change(change_fn_22, {rebuild: grew});
+  change(change_fn_25, {rebuild: grew});
   cascadeIn({r0: R.r0, r1: R.r1, c0: R.c0, c1: ((R.c0 + maxParts) - 1)});
 }
 async function removeDuplicates() {
@@ -2033,17 +1828,11 @@ async function removeDuplicates() {
     return;
   }
   header = guessHeader(R);
-  function map_c_5(c) {
-    return (((("<label><input type=\"checkbox\" data-rc=\"" + String(c)) + "\" checked> ") + String(escapeHtml(((header && displayText(R.r0, c)) || ("Column " + getColumnName(c)))))) + "</label>");
-  }
-  r = await openDialog({title: "Remove Duplicates", width: 380, body: ((((("<label class=\"dlg-check\"><input type=\"checkbox\" id=\"rd-head\"" + String((header ? " checked" : ""))) + "> My data has headers</label><p class=\"dlg-text\">Columns to compare:</p>\n            <div class=\"radio-col\">") + String(range(R.c0, R.c1).map(map_c_5).join(""))) + "</div>"))});
+  r = await openDialog({title: "Remove Duplicates", width: 380, body: ((((("<label class=\"dlg-check\"><input type=\"checkbox\" id=\"rd-head\"" + String((header ? " checked" : ""))) + "> My data has headers</label><p class=\"dlg-text\">Columns to compare:</p>\n            <div class=\"radio-col\">") + String(range(R.c0, R.c1).map((c) => ((((("<label><input type=\"checkbox\" data-rc=\"" + String(c)) + "\" checked> ") + String(escapeHtml(((header && displayText(R.r0, c)) || ("Column " + getColumnName(c)))))) + "</label>"))).join(""))) + "</div>"))});
   if (r.value !== "ok") {
     return;
   }
-  function map_b(b) {
-    return +b.dataset.rc;
-  }
-  cols = [...r.el.querySelectorAll("[data-rc]:checked")].map(map_b);
+  cols = Array.from(r.el.querySelectorAll("[data-rc]:checked")).map((b) => (+b.dataset.rc));
   if (!cols.length) {
     return;
   }
@@ -2053,10 +1842,7 @@ async function removeDuplicates() {
   seen = new Set();
   keepRows = [];
   for (let rr = top; rr <= R.r1; rr += 1) {
-    function map_c_6(c) {
-      return displayText(rr, c).toLowerCase();
-    }
-    key = cols.map(map_c_6).join("\u0001");
+    key = cols.map((c) => displayText(rr, c).toLowerCase()).join("\u0001");
     if (seen.has(key)) {
       continue;
     }
@@ -2068,15 +1854,9 @@ async function removeDuplicates() {
     toast("No duplicates found!");
     return;
   }
-  function change_fn_23() {
+  function change_fn_26() {
     let rows;
-    function map_rr(rr) {
-      function map_c_7(c) {
-        return {raw: s.data[idOf(rr, c)], st: s.styles[idOf(rr, c)], from: rr};
-      }
-      return range(R.c0, R.c1).map(map_c_7);
-    }
-    rows = keepRows.map(map_rr);
+    rows = keepRows.map((rr) => range(R.c0, R.c1).map((c) => ({raw: s.data[idOf(rr, c)], st: s.styles[idOf(rr, c)], from: rr})));
     for (let rr = top; rr <= R.r1; rr += 1) {
       for (let c = R.c0; c <= R.c1; c += 1) {
         delete s.data[idOf(rr, c)];
@@ -2084,7 +1864,7 @@ async function removeDuplicates() {
       }
     }
     function each_row_2(row, i) {
-      function each_cell_2(cell, j) {
+      function each_cell_3(cell, j) {
         let raw;
         raw = (cell.raw && (cell.raw[0] === "=")) ? FormulaEngine.shiftFormula(cell.raw, ((top + i) - cell.from), 0) : cell.raw;
         setRaw(s, (top + i), (R.c0 + j), raw);
@@ -2092,11 +1872,11 @@ async function removeDuplicates() {
           s.styles[idOf((top + i), (R.c0 + j))] = cell.st;
         }
       }
-      return row.forEach(each_cell_2);
+      return row.forEach(each_cell_3);
     }
     rows.forEach(each_row_2);
   }
-  change(change_fn_23);
+  change(change_fn_26);
   poof({r0: (top + keepRows.length), r1: R.r1, c0: R.c0, c1: R.c1});
   toast(((((((((("Removed " + String(removed)) + " duplicate row") + String(((removed === 1) ? "" : "s"))) + "! ") + String(keepRows.length)) + " unique row") + String(((keepRows.length === 1) ? "" : "s"))) + " left!")));
 }
@@ -2104,7 +1884,7 @@ function trimSpaces() {
   let s, n;
   s = sh();
   n = 0;
-  function change_fn_24() {
+  function change_fn_27() {
     function for_each_selected_fn_r_2(r, c) {
       let id, v, t;
       id = idOf(r, c);
@@ -2120,7 +1900,7 @@ function trimSpaces() {
     }
     forEachSelected(for_each_selected_fn_r_2);
   }
-  change(change_fn_24);
+  change(change_fn_27);
   toast((n ? ((((("Trimmed " + String(n)) + " cell") + String(((n === 1) ? "" : "s"))) + "!")) : "Nothing needed trimming!"));
 }
 async function fillSeriesDialog() {
@@ -2158,22 +1938,19 @@ async function fillSeriesDialog() {
     }
   }
   grew = false;
-  function change_fn_25() {
+  function change_fn_28() {
     let last;
     last = cells[(cells.length - 1)];
     grew = ensureSize(s, last.r, (last.c + 1));
     let v = start;
-    function each_p_6(p) {
+    function each_p_5(p) {
       setRaw(s, p.r, p.c, String(parseFloat(v.toPrecision(12))));
       v = growth ? (v * step) : (v + step);
     }
-    cells.forEach(each_p_6);
+    cells.forEach(each_p_5);
   }
-  change(change_fn_25, {rebuild: grew});
-  function each_p_7(p, i) {
-    return animCell(p.r, p.c, "in", (i * 18));
-  }
-  cells.slice(0, 300).forEach(each_p_7);
+  change(change_fn_28, {rebuild: grew});
+  cells.slice(0, 300).forEach((p, i) => animCell(p.r, p.c, "in", (i * 18)));
 }
 async function randomFill() {
   let r, lo, hi, ints, s;
@@ -2185,19 +1962,16 @@ async function randomFill() {
   hi = parseFloat(r.el.querySelector("#rn-hi").value) || 0;
   ints = r.el.querySelector("#rn-int").checked;
   s = sh();
-  function change_fn_26() {
-    function for_each_selected_fn_rr(rr, c) {
+  function change_fn_29() {
+    function for_each_selected_fn_rr_2(rr, c) {
       let v;
       v = ints ? Math.floor((Math.min(lo, hi) + (Math.random() * ((Math.abs((hi - lo)) + 1))))) : (Math.min(lo, hi) + (Math.random() * Math.abs((hi - lo))));
       setRaw(s, rr, c, String((ints ? v : (Math.round((v * 100)) / 100))));
     }
-    return forEachSelected(for_each_selected_fn_rr);
+    return forEachSelected(for_each_selected_fn_rr_2);
   }
-  change(change_fn_26);
-  function for_each_selected_fn_rr_2(rr, c) {
-    return animCell(rr, c, "in", (Math.random() * 300));
-  }
-  forEachSelected(for_each_selected_fn_rr_2);
+  change(change_fn_29);
+  forEachSelected((rr, c) => animCell(rr, c, "in", (Math.random() * 300)));
 }
 function put(s, ref, val, st) {
   if (((val !== null) && (val !== undefined)) && (val !== "")) {
@@ -2210,10 +1984,7 @@ function put(s, ref, val, st) {
 function putRow(s, ref, vals, st) {
   let p;
   p = rcOf(ref);
-  function each_v_5(v, i) {
-    return put(s, idOf(p.r, (p.c + i)), v, (((typeof st) === "function") ? st(i) : st));
-  }
-  vals.forEach(each_v_5);
+  vals.forEach((v, i) => put(s, idOf(p.r, (p.c + i)), v, (((typeof st) === "function") ? st(i) : st)));
 }
 function styleRange(s, R, st) {
   for (let r = R.r0; r <= R.r1; r += 1) {
@@ -2249,21 +2020,18 @@ function tplBudget() {
   put(s, "A1", "Monthly Budget", TITLE);
   put(s, "A2", "Change the blue numbers and everything else updates!", {color: "#7f7f7f", i: true});
   putRow(s, "A4", ["Income", "Amount"]);
-  function each_x(x, i) {
-    return putRow(s, idOf((5 + i), 0), x);
-  }
-  [["Salary", 4200], ["Side gig", 650], ["Other", 120]].forEach(each_x);
+  [["Salary", 4200], ["Side gig", 650], ["Other", 120]].forEach((x, i) => putRow(s, idOf((5 + i), 0), x));
   putRow(s, "A8", ["Total Income", "=SUM(B5:B7)"], {b: true});
   tableLook(s, {r0: 4, r1: 7, c0: 0, c1: 1}, "#548235");
   styleRange(s, {r0: 8, r1: 8, c0: 0, c1: 1}, {bt: "thin #548235", bb: "double #548235"});
   putRow(s, "D4", ["Category", "Budget", "Actual", "Difference", "% of Income"]);
   rows = [["Rent", 1400, 1400], ["Groceries", 450, 512], ["Utilities", 180, 164], ["Transport", 220, 198], ["Fun", 250, 310], ["Savings", 800, 800], ["Health", 120, 95], ["Subscriptions", 60, 72]];
-  function each_x_2(x, i) {
+  function each_x(x, i) {
     let r;
     r = 5 + i;
     putRow(s, idOf(r, 3), [x[0], x[1], x[2], `=E${r}-F${r}`, `=F${r}/$B$8`]);
   }
-  rows.forEach(each_x_2);
+  rows.forEach(each_x);
   putRow(s, "D13", ["Total", "=SUM(E5:E12)", "=SUM(F5:F12)", "=SUM(G5:G12)", "=SUM(H5:H12)"], {b: true});
   tableLook(s, {r0: 4, r1: 12, c0: 3, c1: 7}, "#2e75b6");
   styleRange(s, {r0: 13, r1: 13, c0: 3, c1: 7}, {bt: "thin #2e75b6", bb: "double #2e75b6"});
@@ -2290,16 +2058,13 @@ function tplSales() {
   put(s, "A2", "First half of the year, by region!", {color: "#7f7f7f", i: true});
   putRow(s, "A4", ["Region", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Total", "Trend", "Best Month"]);
   data = [["North", 18, 22, 25, 24, 29, 33], ["South", 26, 24, 21, 23, 27, 25], ["East", 12, 15, 19, 22, 21, 28], ["West", 30, 28, 33, 35, 38, 41], ["Central", 9, 14, 13, 17, 16, 20]];
-  function each_x_3(x, i) {
+  function each_x_2(x, i) {
     let r;
     r = 5 + i;
-    function map_v_6(v) {
-      return ((typeof v) === "number") ? (v * 1000) : v;
-    }
-    putRow(s, idOf(r, 0), x.map(map_v_6).concat([`=SUM(B${r}:G${r})`, "", `=INDEX($B$4:$G$4,MATCH(MAX(B${r}:G${r}),B${r}:G${r},0))`]));
+    putRow(s, idOf(r, 0), x.map((v) => (((typeof v) === "number") ? (v * 1000) : v)).concat([`=SUM(B${r}:G${r})`, "", `=INDEX($B$4:$G$4,MATCH(MAX(B${r}:G${r}),B${r}:G${r},0))`]));
     s.sparks[idOf(r, 8)] = {type: "line", src: `B${r}:G${r}`};
   }
-  data.forEach(each_x_3);
+  data.forEach(each_x_2);
   putRow(s, "A10", ["Total", "=SUM(B5:B9)", "=SUM(C5:C9)", "=SUM(D5:D9)", "=SUM(E5:E9)", "=SUM(F5:F9)", "=SUM(G5:G9)", "=SUM(H5:H9)"], {b: true});
   tableLook(s, {r0: 4, r1: 9, c0: 0, c1: 9}, "#c55a11");
   styleRange(s, {r0: 10, r1: 10, c0: 0, c1: 9}, {bt: "thin #c55a11", bb: "double #c55a11"});
@@ -2352,10 +2117,7 @@ function tplGrades() {
   s.cf.push({id: uid(), r0: 5, r1: 14, c0: 6, c1: 6, type: "bar", color: CF_BARS.Purple});
   s.filter = {r0: 4, c0: 0, r1: 14, c1: 8, cols: {}};
   putRow(s, "K4", ["Student", "Average"], {b: true, color: "#7f7f7f"});
-  function each_n_2(n, i) {
-    return putRow(s, idOf((5 + i), 10), [`=A${(5 + i)}`, `=G${(5 + i)}`], {color: "#7f7f7f"});
-  }
-  names.forEach(each_n_2);
+  names.forEach((n, i) => putRow(s, idOf((5 + i), 10), [`=A${(5 + i)}`, `=G${(5 + i)}`], {color: "#7f7f7f"}));
   s.charts.push({id: uid(), type: "bar", src: {r0: 4, r1: 14, c0: 10, c1: 11}, x: 60, y: 560, w: 520, h: 320, title: "Average by student"});
   return s;
 }
@@ -2391,30 +2153,12 @@ function tplTasks() {
   return s;
 }
 THUMB_COL = "<svg viewBox=\"0 0 60 36\"><rect x=\"6\" y=\"18\" width=\"8\" height=\"14\" fill=\"#fff\" opacity=\".9\"/><rect x=\"18\" y=\"10\" width=\"8\" height=\"22\" fill=\"#fff\" opacity=\".9\"/><rect x=\"30\" y=\"14\" width=\"8\" height=\"18\" fill=\"#fff\" opacity=\".9\"/><rect x=\"42\" y=\"6\" width=\"8\" height=\"26\" fill=\"#fff\" opacity=\".9\"/></svg>";
-function build_ds1m() {
-  return [tplBudget()];
-}
-function build_ds1m_2() {
-  return [tplSales()];
-}
-function build_ds1m_3() {
-  return [tplGrades()];
-}
-function build_ds1m_4() {
-  return [tplTasks()];
-}
-TEMPLATES = [{name: "Monthly Budget", desc: "Income, spending, data bars and a doughnut chart!", color: "#2e75b6", thumb: "<svg viewBox=\"0 0 60 36\"><circle cx=\"30\" cy=\"18\" r=\"12\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-dasharray=\"40 36\"/><circle cx=\"30\" cy=\"18\" r=\"12\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"7\" stroke-dasharray=\"36 40\" stroke-dashoffset=\"-40\"/></svg>", build: build_ds1m}, {name: "Sales Tracker", desc: "Color scales, sparklines and a column chart!", color: "#c55a11", thumb: THUMB_COL, build: build_ds1m_2}, {name: "Gradebook", desc: "Averages, letter grades, icons and checkboxes!", color: "#7030a0", thumb: "<svg viewBox=\"0 0 60 36\"><text x=\"30\" y=\"27\" font-size=\"22\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#fff\">A+</text></svg>", build: build_ds1m_3}, {name: "To-Do List", desc: "Checkboxes, due dates and Keydown chips!", color: "#00897b", thumb: "<svg viewBox=\"0 0 60 36\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M10 12l3 3 6-6M26 12h24M10 25l3 3 6-6M26 25h18\"/></svg>", build: build_ds1m_4}];
+TEMPLATES = [{name: "Monthly Budget", desc: "Income, spending, data bars and a doughnut chart!", color: "#2e75b6", thumb: "<svg viewBox=\"0 0 60 36\"><circle cx=\"30\" cy=\"18\" r=\"12\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-dasharray=\"40 36\"/><circle cx=\"30\" cy=\"18\" r=\"12\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"7\" stroke-dasharray=\"36 40\" stroke-dashoffset=\"-40\"/></svg>", build: () => [tplBudget()]}, {name: "Sales Tracker", desc: "Color scales, sparklines and a column chart!", color: "#c55a11", thumb: THUMB_COL, build: () => [tplSales()]}, {name: "Gradebook", desc: "Averages, letter grades, icons and checkboxes!", color: "#7030a0", thumb: "<svg viewBox=\"0 0 60 36\"><text x=\"30\" y=\"27\" font-size=\"22\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#fff\">A+</text></svg>", build: () => [tplGrades()]}, {name: "To-Do List", desc: "Checkboxes, due dates and Keydown chips!", color: "#00897b", thumb: "<svg viewBox=\"0 0 60 36\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M10 12l3 3 6-6M26 12h24M10 25l3 3 6-6M26 25h18\"/></svg>", build: () => [tplTasks()]}];
 async function loadTemplate(i, asShowcase) {
   let t, sheets, hasData, r, at;
   t = TEMPLATES[i];
-  function flat_map_x(x) {
-    return x.build();
-  }
-  sheets = asShowcase ? TEMPLATES.flatMap(flat_map_x) : t.build();
-  function any_s(s) {
-    return Object.keys(s.data).length;
-  }
-  hasData = book.sheets.some(any_s);
+  sheets = asShowcase ? TEMPLATES.flatMap((x) => x.build()) : t.build();
+  hasData = book.sheets.some((s) => Object.keys(s.data).length);
   if (hasData) {
     r = await openDialog({title: (asShowcase ? "Sample Workbook" : t.name), body: ((("<p class=\"dlg-text\">Where should " + String((asShowcase ? "the samples" : "this template"))) + " go?</p>")), buttons: [{label: "Add as New Sheets", value: "add", primary: true}, {label: "Replace Workbook", value: "replace"}, {label: "Cancel", value: null}]});
     if (!r.value) {
@@ -2448,13 +2192,7 @@ async function loadTemplate(i, asShowcase) {
   cascadeIn({r0: 1, r1: 20, c0: 0, c1: 9});
 }
 function animateTemplate(sheets) {
-  function each_s_6(s) {
-    function each_ch_2(ch) {
-      return animateChartIds.add(ch.id);
-    }
-    return s.charts.forEach(each_ch_2);
-  }
-  sheets.forEach(each_s_6);
+  sheets.forEach((s) => s.charts.forEach((ch) => animateChartIds.add(ch.id)));
 }
 function insertPicture(r) {
   let s, z, sc, w, h, ch;
@@ -2465,10 +2203,10 @@ function insertPicture(r) {
   h = Math.round((w * ((((r.height || 3)) / ((r.width || 4)))))) + 44;
   ch = {id: uid(), type: "image", img: r.loaded, x: Math.round(((sc.scrollLeft / z) + 60)), y: Math.round(((sc.scrollTop / z) + 50)), w: w, h: h, title: (r.withCredit ? r.credit : (r.title || ""))};
   animateChartIds.add(ch.id);
-  function change_fn_27() {
+  function change_fn_30() {
     s.charts.push(ch);
   }
-  change(change_fn_27);
+  change(change_fn_30);
   selectedChart = ch;
   renderCharts();
   toast((r.withCredit ? "Picture added, with its source as the title! Edit the title any time!" : "Picture added!"));
@@ -2479,176 +2217,26 @@ function openOnlinePictures() {
   }
   RadiiImages.open({title: "OpenDB Images", accent: "#6bc702", accent2: "#a3e635", glow: "rgba(107,199,2,.3)", onPick: insertPicture});
 }
-function run_ds1m() {
-  return openOnlinePictures();
-}
-function run_ds1m_2() {
-  return insertChart("column");
-}
-function run_ds1m_3() {
-  return insertChart("bar");
-}
-function run_ds1m_4() {
-  return insertChart("line");
-}
-function run_ds1m_5() {
-  return insertChart("area");
-}
-function run_ds1m_6() {
-  return insertChart("pie");
-}
-function run_ds1m_7() {
-  return insertChart("doughnut");
-}
-function run_ds1m_8() {
-  return insertChart("scatter");
-}
-function run_ds1m_9() {
-  return insertSparkline("line");
-}
-function run_ds1m_10() {
-  return insertSparkline("column");
-}
-function run_ds1m_11() {
-  return insertSparkline("winloss");
-}
-function run_ds1m_12() {
-  return quickSort(false);
-}
-function run_ds1m_13() {
-  return quickSort(true);
-}
-function run_ds1m_14() {
+function run_xg7y() {
   let s;
   s = sh();
   if (!s.filter) {
     return;
   }
-  function change_fn_28() {
+  function change_fn_31() {
     s.filter.cols = {};
   }
-  change(change_fn_28, {rebuild: true});
+  change(change_fn_31, {rebuild: true});
   toast("Every row is showing again!");
 }
-function run_ds1m_15() {
+function run_xg7y_2() {
   initGrid();
   toast("Filter reapplied!");
 }
-function run_ds1m_16() {
-  return document.getElementById("file-loader-gate").click();
-}
-function run_ds1m_17() {
-  return exportDelimited(",");
-}
-function run_ds1m_18() {
-  return loadTemplate(0, true);
-}
-function run_ds1m_19() {
-  return setFreeze((sel.act.r - 1), sel.act.c);
-}
-function run_ds1m_20() {
-  return setFreeze((sel.act.r - 1), sel.act.c, true);
-}
-function run_ds1m_21() {
-  return setFreeze(1, 0);
-}
-function run_ds1m_22() {
-  return setFreeze(0, 1);
-}
-function run_ds1m_23() {
-  return setFreeze(0, 0);
-}
-function run_ds1m_24() {
-  return openBackstage("new");
-}
-function run_ds1m_25() {
-  return openBackstage("open");
-}
-registerCommands({onlinePicture: {label: "OpenDB Images", icon: "search", run: run_ds1m}, chartColumn: {label: "Insert Column Chart", icon: "chartColumn", run: run_ds1m_2}, chartBar: {label: "Insert Bar Chart", icon: "chartBar", run: run_ds1m_3}, chartLine: {label: "Insert Line Chart", icon: "chartLine", run: run_ds1m_4}, chartArea: {label: "Insert Area Chart", icon: "chartArea", run: run_ds1m_5}, chartPie: {label: "Insert Pie Chart", icon: "chartPie", run: run_ds1m_6}, chartDoughnut: {label: "Insert Doughnut Chart", icon: "chartDoughnut", run: run_ds1m_7}, chartScatter: {label: "Insert Scatter Chart", icon: "chartScatter", run: run_ds1m_8}, sparkLine: {label: "Line Sparkline", icon: "sparkLine", run: run_ds1m_9}, sparkColumn: {label: "Column Sparkline", icon: "sparkColumn", run: run_ds1m_10}, sparkWinLoss: {label: "Win/Loss Sparkline", icon: "sparkWin", run: run_ds1m_11}, sortAsc: {label: "Sort A to Z", icon: "sortAsc", run: run_ds1m_12}, sortDesc: {label: "Sort Z to A", icon: "sortDesc", run: run_ds1m_13}, customSort: {label: "Custom Sort", icon: "sortFilter", run: customSortDialog}, filter: {label: "Filter", icon: "funnel", run: toggleFilter}, clearFilter: {label: "Clear Filters", icon: "funnelX", run: run_ds1m_14}, reapplyFilter: {label: "Reapply Filter", icon: "refresh", run: run_ds1m_15}, filterByValue: {label: "Filter by Selected Value", icon: "funnel", run: filterByValue}, textToColumns: {label: "Text to Columns", icon: "split", run: textToColumns}, removeDupes: {label: "Remove Duplicates", icon: "dedupe", run: removeDuplicates}, trimSpaces: {label: "Trim Spaces", icon: "eraser", run: trimSpaces}, fillSeries: {label: "Fill Series", icon: "fillDown", run: fillSeriesDialog}, randomFill: {label: "Random Numbers", icon: "dice", run: randomFill}, importCsv: {label: "Import CSV", icon: "import", run: run_ds1m_16}, exportCsv: {label: "Export CSV", icon: "export", run: run_ds1m_17}, tour: {label: "Sample Workbook", icon: "sparkle", run: run_ds1m_18}, manageRules: {label: "Manage Conditional Formatting Rules", icon: "condFormat", run: cfManage}, freezePanes: {label: "Freeze Panes", icon: "freeze", run: run_ds1m_19}, freezeTable: {label: "Freeze Table Header", icon: "freeze", run: run_ds1m_20}, freezeTop: {label: "Freeze Top Row", icon: "freeze", run: run_ds1m_21}, freezeFirst: {label: "Freeze First Column", icon: "freeze", run: run_ds1m_22}, unfreeze: {label: "Unfreeze Panes", icon: "freeze", run: run_ds1m_23}, newBlank: {label: "New Workbook", icon: "newDoc", run: run_ds1m_24}, openFile: {label: "Open", icon: "folder", run: run_ds1m_25}, saveCopy: {label: "Save a Copy", icon: "save", run: exportSheetsFile}});
-function cond_format_ds1m() {
-  function sub_3() {
-    function run_8() {
-      return cfRuleDialog("gt");
-    }
-    function run_9() {
-      return cfRuleDialog("lt");
-    }
-    function run_10() {
-      return cfRuleDialog("between");
-    }
-    function run_11() {
-      return cfRuleDialog("eq");
-    }
-    function run_12() {
-      return cfRuleDialog("contains");
-    }
-    function run_13() {
-      return cfRuleDialog("dup");
-    }
-    return [{label: "Greater Than…", run: run_8}, {label: "Less Than…", run: run_9}, {label: "Between…", run: run_10}, {label: "Equal To…", run: run_11}, {label: "Text that Contains…", run: run_12}, {label: "Duplicate Values…", run: run_13}];
-  }
-  function sub_4() {
-    function run_14() {
-      return cfRuleDialog("top");
-    }
-    function run_15() {
-      return cfRuleDialog("bottom");
-    }
-    function run_16() {
-      return addCfRule({type: "above", preset: "green"});
-    }
-    function run_17() {
-      return addCfRule({type: "below", preset: "red"});
-    }
-    return [{label: "Top 10 Items…", run: run_14}, {label: "Bottom 10 Items…", run: run_15}, {label: "Above Average", run: run_16}, {label: "Below Average", run: run_17}];
-  }
-  function sub_5() {
-    function map_k_3(k) {
-      function run_18() {
-        return addCfRule({type: "bar", color: CF_BARS[k]});
-      }
-      return {html: `<span class="cf-sw wide" style="background:linear-gradient(90deg,${CF_BARS[k]},#fff)"></span>${k}`, label: k, run: run_18};
-    }
-    return Object.keys(CF_BARS).map(map_k_3);
-  }
-  function sub_6() {
-    function map_k_4(k) {
-      function run_19() {
-        return addCfRule({type: "scale", colors: CF_SCALES[k]});
-      }
-      return {html: (((("<span class=\"cf-sw wide\" style=\"background:linear-gradient(90deg," + String(CF_SCALES[k].join(","))) + ")\"></span>") + String(k))), label: k, run: run_19};
-    }
-    return Object.keys(CF_SCALES).map(map_k_4);
-  }
-  function sub_7() {
-    function map_k_5(k) {
-      function map_i_2(i) {
-        return `<b style="color:${i.color}">${i.ch}</b>`;
-      }
-      function run_20() {
-        return addCfRule({type: "icons", set: k});
-      }
-      return {html: (((("<span class=\"cf-icons\">" + String(CF_ICONS[k].map(map_i_2).join(""))) + "</span>") + String(k))), label: k, run: run_20};
-    }
-    return Object.keys(CF_ICONS).map(map_k_5);
-  }
-  function sub_8() {
-    function run_21() {
-      return cfClear(false);
-    }
-    function run_22() {
-      return cfClear(true);
-    }
-    return [{label: "Clear Rules from Selected Cells", run: run_21}, {label: "Clear Rules from Entire Sheet", run: run_22}];
-  }
-  return [{label: "Highlight Cells Rules", icon: "condFormat", sub: sub_3}, {label: "Top/Bottom Rules", icon: "sortDesc", sub: sub_4}, {sep: true}, {label: "Data Bars", icon: "chartBar", sub: sub_5}, {label: "Color Scales", icon: "cellStyles", sub: sub_6}, {label: "Icon Sets", icon: "sparkle", sub: sub_7}, {sep: true}, {label: "Clear Rules", icon: "eraser", sub: sub_8}, {label: "Manage Rules…", icon: "format", run: cfManage}];
-}
-function cell_styles_ds1m(el) {
+registerCommands({onlinePicture: {label: "OpenDB Images", icon: "search", run: () => openOnlinePictures()}, chartColumn: {label: "Insert Column Chart", icon: "chartColumn", run: () => insertChart("column")}, chartBar: {label: "Insert Bar Chart", icon: "chartBar", run: () => insertChart("bar")}, chartLine: {label: "Insert Line Chart", icon: "chartLine", run: () => insertChart("line")}, chartArea: {label: "Insert Area Chart", icon: "chartArea", run: () => insertChart("area")}, chartPie: {label: "Insert Pie Chart", icon: "chartPie", run: () => insertChart("pie")}, chartDoughnut: {label: "Insert Doughnut Chart", icon: "chartDoughnut", run: () => insertChart("doughnut")}, chartScatter: {label: "Insert Scatter Chart", icon: "chartScatter", run: () => insertChart("scatter")}, sparkLine: {label: "Line Sparkline", icon: "sparkLine", run: () => insertSparkline("line")}, sparkColumn: {label: "Column Sparkline", icon: "sparkColumn", run: () => insertSparkline("column")}, sparkWinLoss: {label: "Win/Loss Sparkline", icon: "sparkWin", run: () => insertSparkline("winloss")}, sortAsc: {label: "Sort A to Z", icon: "sortAsc", run: () => quickSort(false)}, sortDesc: {label: "Sort Z to A", icon: "sortDesc", run: () => quickSort(true)}, customSort: {label: "Custom Sort", icon: "sortFilter", run: customSortDialog}, filter: {label: "Filter", icon: "funnel", run: toggleFilter}, clearFilter: {label: "Clear Filters", icon: "funnelX", run: run_xg7y}, reapplyFilter: {label: "Reapply Filter", icon: "refresh", run: run_xg7y_2}, filterByValue: {label: "Filter by Selected Value", icon: "funnel", run: filterByValue}, textToColumns: {label: "Text to Columns", icon: "split", run: textToColumns}, removeDupes: {label: "Remove Duplicates", icon: "dedupe", run: removeDuplicates}, trimSpaces: {label: "Trim Spaces", icon: "eraser", run: trimSpaces}, fillSeries: {label: "Fill Series", icon: "fillDown", run: fillSeriesDialog}, randomFill: {label: "Random Numbers", icon: "dice", run: randomFill}, importCsv: {label: "Import CSV", icon: "import", run: () => document.getElementById("file-loader-gate").click()}, exportCsv: {label: "Export CSV", icon: "export", run: () => exportDelimited(",")}, tour: {label: "Sample Workbook", icon: "sparkle", run: () => loadTemplate(0, true)}, manageRules: {label: "Manage Conditional Formatting Rules", icon: "condFormat", run: cfManage}, freezePanes: {label: "Freeze Panes", icon: "freeze", run: () => setFreeze((sel.act.r - 1), sel.act.c)}, freezeTable: {label: "Freeze Table Header", icon: "freeze", run: () => setFreeze((sel.act.r - 1), sel.act.c, true)}, freezeTop: {label: "Freeze Top Row", icon: "freeze", run: () => setFreeze(1, 0)}, freezeFirst: {label: "Freeze First Column", icon: "freeze", run: () => setFreeze(0, 1)}, unfreeze: {label: "Unfreeze Panes", icon: "freeze", run: () => setFreeze(0, 0)}, newBlank: {label: "New Workbook", icon: "newDoc", run: () => openBackstage("new")}, openFile: {label: "Open", icon: "folder", run: () => openBackstage("open")}, saveCopy: {label: "Save a Copy", icon: "save", run: exportSheetsFile}});
+function cell_styles_xg7y(el) {
   function wire_2(d) {
-    function on_mousedown_4(e) {
-      return e.preventDefault();
-    }
-    d.addEventListener("mousedown", on_mousedown_4);
+    d.addEventListener("mousedown", (e) => e.preventDefault());
     function on_click_3(e) {
       let b;
       b = e.target.closest(".gal-item");
@@ -2662,20 +2250,11 @@ function cell_styles_ds1m(el) {
   }
   openMenu(el, [{html: galleryHtml(CELL_STYLES), wire: wire_2}], {cls: "gal-menu"});
 }
-function table_styles_ds1m(el) {
+function table_styles_xg7y(el) {
   let html;
-  function map_t_4(t, i) {
-    return `<button class="tbl-item" data-t="${i}" title="${t[0]}">${tableThumb(t[1], false)}</button>`;
-  }
-  function map_t_5(t, i) {
-    return `<button class="tbl-item" data-t="${i}" data-light="1" title="${t[0]} Light">${tableThumb(t[1], true)}</button>`;
-  }
-  html = (((("<div class=\"gal\"><div class=\"gal-head\">Medium</div><div class=\"gal-grid tbl\">" + String(TABLE_STYLES.map(map_t_4).join(""))) + "</div>\n            <div class=\"gal-head\">Light</div><div class=\"gal-grid tbl\">") + String(TABLE_STYLES.map(map_t_5).join(""))) + "</div></div>");
+  html = (((("<div class=\"gal\"><div class=\"gal-head\">Medium</div><div class=\"gal-grid tbl\">" + String(TABLE_STYLES.map((t, i) => `<button class="tbl-item" data-t="${i}" title="${t[0]}">${tableThumb(t[1], false)}</button>`).join(""))) + "</div>\n            <div class=\"gal-head\">Light</div><div class=\"gal-grid tbl\">") + String(TABLE_STYLES.map((t, i) => `<button class="tbl-item" data-t="${i}" data-light="1" title="${t[0]} Light">${tableThumb(t[1], true)}</button>`).join(""))) + "</div></div>");
   function wire_3(d) {
-    function on_mousedown_5(e) {
-      return e.preventDefault();
-    }
-    d.addEventListener("mousedown", on_mousedown_5);
+    d.addEventListener("mousedown", (e) => e.preventDefault());
     function on_click_4(e) {
       let b;
       b = e.target.closest(".tbl-item");
@@ -2689,27 +2268,12 @@ function table_styles_ds1m(el) {
   }
   openMenu(el, [{html: html, wire: wire_3}], {cls: "gal-menu"});
 }
-function freeze_ds1m() {
+function freeze_xg7y() {
   let f;
   f = sh().freeze;
-  function run_23() {
-    return runCmd("freezePanes");
-  }
-  function run_24() {
-    return runCmd("freezeTable");
-  }
-  function run_25() {
-    return runCmd("freezeTop");
-  }
-  function run_26() {
-    return runCmd("freezeFirst");
-  }
-  function run_27() {
-    return runCmd("unfreeze");
-  }
-  return [{label: "Freeze Panes", icon: "freeze", title: "Keep rows above and columns left of the active cell visible!", run: run_23}, {label: "Freeze Table Header", icon: "freeze", title: "Keeps the rows above the active cell visible while its table is on screen, and lets them scroll away when the table ends!", checked: (!(!f.table)), run: run_24}, {label: "Freeze Top Row", icon: "freeze", checked: (((f.r === 1) && (!f.c)) && (!f.table)), run: run_25}, {label: "Freeze First Column", icon: "freeze", checked: ((f.c === 1) && (!f.r)), run: run_26}, {sep: true}, {label: "Unfreeze Panes", icon: "freeze", disabled: ((!f.r) && (!f.c)), run: run_27}];
+  return [{label: "Freeze Panes", icon: "freeze", title: "Keep rows above and columns left of the active cell visible!", run: () => runCmd("freezePanes")}, {label: "Freeze Table Header", icon: "freeze", title: "Keeps the rows above the active cell visible while its table is on screen, and lets them scroll away when the table ends!", checked: (!(!f.table)), run: () => runCmd("freezeTable")}, {label: "Freeze Top Row", icon: "freeze", checked: (((f.r === 1) && (!f.c)) && (!f.table)), run: () => runCmd("freezeTop")}, {label: "Freeze First Column", icon: "freeze", checked: ((f.c === 1) && (!f.r)), run: () => runCmd("freezeFirst")}, {sep: true}, {label: "Unfreeze Panes", icon: "freeze", disabled: ((!f.r) && (!f.c)), run: () => runCmd("unfreeze")}];
 }
-registerMenus({condFormat: cond_format_ds1m, cellStyles: cell_styles_ds1m, tableStyles: table_styles_ds1m, freeze: freeze_ds1m});
+registerMenus({condFormat: () => [{label: "Highlight Cells Rules", icon: "condFormat", sub: () => [{label: "Greater Than…", run: () => cfRuleDialog("gt")}, {label: "Less Than…", run: () => cfRuleDialog("lt")}, {label: "Between…", run: () => cfRuleDialog("between")}, {label: "Equal To…", run: () => cfRuleDialog("eq")}, {label: "Text that Contains…", run: () => cfRuleDialog("contains")}, {label: "Duplicate Values…", run: () => cfRuleDialog("dup")}]}, {label: "Top/Bottom Rules", icon: "sortDesc", sub: () => [{label: "Top 10 Items…", run: () => cfRuleDialog("top")}, {label: "Bottom 10 Items…", run: () => cfRuleDialog("bottom")}, {label: "Above Average", run: () => addCfRule({type: "above", preset: "green"})}, {label: "Below Average", run: () => addCfRule({type: "below", preset: "red"})}]}, {sep: true}, {label: "Data Bars", icon: "chartBar", sub: () => Object.keys(CF_BARS).map((k) => ({html: `<span class="cf-sw wide" style="background:linear-gradient(90deg,${CF_BARS[k]},#fff)"></span>${k}`, label: k, run: () => addCfRule({type: "bar", color: CF_BARS[k]})}))}, {label: "Color Scales", icon: "cellStyles", sub: () => Object.keys(CF_SCALES).map((k) => ({html: (((("<span class=\"cf-sw wide\" style=\"background:linear-gradient(90deg," + String(CF_SCALES[k].join(","))) + ")\"></span>") + String(k))), label: k, run: () => addCfRule({type: "scale", colors: CF_SCALES[k]})}))}, {label: "Icon Sets", icon: "sparkle", sub: () => Object.keys(CF_ICONS).map((k) => ({html: (((("<span class=\"cf-icons\">" + String(CF_ICONS[k].map((i) => `<b style="color:${i.color}">${i.ch}</b>`).join(""))) + "</span>") + String(k))), label: k, run: () => addCfRule({type: "icons", set: k})}))}, {sep: true}, {label: "Clear Rules", icon: "eraser", sub: () => [{label: "Clear Rules from Selected Cells", run: () => cfClear(false)}, {label: "Clear Rules from Entire Sheet", run: () => cfClear(true)}]}, {label: "Manage Rules…", icon: "format", run: cfManage}], cellStyles: cell_styles_xg7y, tableStyles: table_styles_xg7y, freeze: freeze_xg7y});
 function wireFeatures() {
   wireCharts();
   wireNotes();

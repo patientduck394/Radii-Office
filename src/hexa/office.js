@@ -23,10 +23,7 @@
     }
   }
   function boardCount() {
-    function reduce_n(n, c) {
-      return n + c.cards.length;
-    }
-    return app.activeBoard().columns.reduce(reduce_n, 0);
+    return app.activeBoard().columns.reduce((n, c) => (n + c.cards.length), 0);
   }
   function viewIs(v) {
     return app.state.view === v;
@@ -80,12 +77,12 @@
   }
   function jumpMenu() {
     function map_m(m, i) {
-      function run_2() {
+      function run_3() {
         app.state.month = i;
         app.render();
         sync();
       }
-      return {label: m, checked: (app.state.month === i), run: run_2};
+      return {label: m, checked: (app.state.month === i), run: run_3};
     }
     return app.MONTHS.map(map_m);
   }
@@ -94,12 +91,12 @@
     y = new Date().getFullYear();
     out = [];
     for (let k = y - 3; k < (y + 6); k += 1) {
-      function run_3() {
+      function run_4() {
         app.state.year = k;
         app.render();
         sync();
       }
-      out.push({label: String(k), checked: (app.state.year === k), run: run_3});
+      out.push({label: String(k), checked: (app.state.year === k), run: run_4});
     }
     return out;
   }
@@ -109,41 +106,38 @@
   }
   function render_2(b) {
     b.innerHTML = ("<h1>" + greet()) + "!</h1>";
-    function run_4() {
+    function run_5() {
       OS.closeBackstage();
       app.openEventModal();
     }
-    function run_5() {
+    function run_6() {
       OS.closeBackstage();
       pickFile("file-ics");
     }
-    function run_6() {
+    function run_7() {
       OS.closeBackstage();
       pickFile("file-kh");
     }
-    b.appendChild(cards([{label: "New event", hint: "Add something to the calendar!", icon: "calendar", run: run_4}, {label: "Import .ICS", hint: "Bring in events from another calendar!", icon: "import", run: run_5}, {label: "Open a .KH file", hint: "A Hexa calendar with boards!", icon: "folder", run: run_6}]));
+    b.appendChild(cards([{label: "New event", hint: "Add something to the calendar!", icon: "calendar", run: run_5}, {label: "Import .ICS", hint: "Bring in events from another calendar!", icon: "import", run: run_6}, {label: "Open a .KH file", hint: "A Hexa calendar with boards!", icon: "folder", run: run_7}]));
     b.insertAdjacentHTML("beforeend", (((("<h2>This calendar</h2><div class=\"bb-bs-doc hx-bs-doc\"><img src=\"favicon-96.png\" alt=\"\"><div><b>" + plural(app.events().length, "event")) + " · ") + plural(app.boards().length, "board")) + "</b><span>Saved automatically in this browser!</span></div></div>"));
   }
   function render_3(b) {
     b.innerHTML = "<h1>Import</h1>";
-    function run_7() {
+    function run_8() {
       OS.closeBackstage();
       pickFile("file-ics");
     }
-    function run_8() {
+    function run_9() {
       OS.closeBackstage();
       pickFile("file-kh");
     }
-    b.appendChild(cards([{label: ".ICS calendar", hint: "Events from Google, Apple, Outlook…", icon: "calendar", run: run_7}, {label: ".KH file", hint: "A full Hexa calendar with boards!", icon: "folder", run: run_8}]));
+    b.appendChild(cards([{label: ".ICS calendar", hint: "Events from Google, Apple, Outlook…", icon: "calendar", run: run_8}, {label: ".KH file", hint: "A full Hexa calendar with boards!", icon: "folder", run: run_9}]));
   }
   function render_4(b) {
     b.innerHTML = "<h1>Export</h1>";
     b.appendChild(cards([{label: ".ICS calendar", hint: "Works in every calendar app!", icon: "calendar", run: app.exportICS}, {label: ".KH file", hint: "Events + boards, re-importable!", icon: "save", run: app.exportKH}]));
   }
   backstage = [{id: "home", label: "Home", icon: "home", render: render_2}, {id: "import", label: "Import", icon: "import", render: render_3}, {id: "export", label: "Export", icon: "export", render: render_4}, {id: "clear", label: "Clear Calendar", icon: "trash", action: clearAll}];
-  function run_9() {
-    return app.openEventModal();
-  }
   function run_10() {
     const b = app.activeBoard();
     app.openCardModal(b.id, (b.columns[0] && b.columns[0].id), null);
@@ -160,97 +154,31 @@
     app.shiftMonth(1);
     sync();
   }
-  function run_14() {
-    return setView("calendar");
-  }
-  function checked_2() {
-    return viewIs("calendar");
-  }
-  function run_15() {
-    return setView("boards");
-  }
-  function checked_3() {
-    return viewIs("boards");
-  }
   function menu_2() {
-    function run_16() {
-      return OS.setLayout("office");
-    }
-    function run_17() {
-      return OS.setLayout("classic");
-    }
-    return [{label: "Outlook", checked: true, icon: "layout", run: run_16}, {label: "Hexa Classic", icon: "sparkle", run: run_17}];
-  }
-  function menu_3() {
-    function map_b(b) {
-      function run_18() {
+    function map_b_2(b) {
+      function run_17() {
         app.switchBoard(b.id);
         sync();
       }
-      return {label: b.name, checked: (b.id === app.state.activeBoard), run: run_18};
+      return {label: b.name, checked: (b.id === app.state.activeBoard), run: run_17};
     }
-    return app.boards().map(map_b);
+    return app.boards().map(map_b_2);
   }
-  function run_19() {
+  function run_18() {
     if (window.RadiiCollab) {
       window.RadiiCollab.open("people");
     }
   }
-  function run_20() {
-    return pickFile("file-ics");
-  }
-  function run_21() {
-    return pickFile("file-kh");
-  }
-  function run_22() {
-    return OS.dialog("Hexa tips", "<p class=\"os-dlg-text\">Click a day to see its agenda, or Add Event to plan something! Cards with a due date show on the calendar too. Share &amp; Chat lets everyone edit the same calendar live!</p>", [{label: "Got it!", primary: true, value: true}]);
-  }
-  tabs = [{id: "home", label: "Home", groups: [{label: "New", items: [{big: true, icon: "calendar", label: "New\nEvent", run: run_9}, {big: true, icon: "pages", label: "New\nCard", title: "Add a card to the first column of this board", run: run_10}]}, {label: "Go To", items: [{big: true, icon: "clock", label: "Today", run: run_11}, {stack: [{sm: true, icon: "chevLeft", label: "Previous Month", run: run_12}, {sm: true, icon: "chevRight", label: "Next Month", run: run_13}, {sm: true, icon: "calendar", label: "Jump to Month", menu: jumpMenu}]}, {big: true, icon: "zoom", label: "Year", menu: yearMenu}]}, {label: "View", items: [{big: true, icon: "calendar", label: "Calendar", run: run_14, checked: checked_2}, {big: true, icon: "cards", label: "Boards", run: run_15, checked: checked_3}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: menu_2}]}]}, {id: "boards", label: "Boards", groups: [{label: "Board", items: [{big: true, icon: "plus", label: "New\nBoard", run: newBoard}, {big: true, icon: "trash", label: "Delete\nBoard", run: dropBoard}, {big: true, icon: "cards", label: "Switch\nBoard", menu: menu_3}]}, {label: "Columns", items: [{big: true, icon: "table", label: "New\nColumn", run: newColumn}]}]}, {id: "share", label: "Share", groups: [{label: "Live", items: [{big: true, icon: "user", label: "Share &\nChat", title: "Plan together, live!", run: run_19}]}, {label: "Export", items: [{big: true, icon: "save", label: "Export\n.ICS", run: app.exportICS}, {big: true, icon: "download", label: "Export\n.KH", run: app.exportKH}]}, {label: "Import", items: [{big: true, icon: "import", label: "Import\n.ICS", run: run_20}, {big: true, icon: "folder", label: "Import\n.KH", run: run_21}]}]}, {id: "help", label: "Help", groups: [{label: "Tips", items: [{big: true, icon: "help", label: "Quick\nTips", run: run_22}]}]}];
-  function editor_2() {
-    return null;
-  }
-  function title_2() {
-    return "My Calendar";
-  }
-  function run_23() {
+  tabs = [{id: "home", label: "Home", groups: [{label: "New", items: [{big: true, icon: "calendar", label: "New\nEvent", run: () => app.openEventModal()}, {big: true, icon: "pages", label: "New\nCard", title: "Add a card to the first column of this board", run: run_10}]}, {label: "Go To", items: [{big: true, icon: "clock", label: "Today", run: run_11}, {stack: [{sm: true, icon: "chevLeft", label: "Previous Month", run: run_12}, {sm: true, icon: "chevRight", label: "Next Month", run: run_13}, {sm: true, icon: "calendar", label: "Jump to Month", menu: jumpMenu}]}, {big: true, icon: "zoom", label: "Year", menu: yearMenu}]}, {label: "View", items: [{big: true, icon: "calendar", label: "Calendar", run: () => setView("calendar"), checked: () => viewIs("calendar")}, {big: true, icon: "cards", label: "Boards", run: () => setView("boards"), checked: () => viewIs("boards")}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: () => [{label: "Outlook", checked: true, icon: "layout", run: () => OS.setLayout("office")}, {label: "Hexa Classic", icon: "sparkle", run: () => OS.setLayout("classic")}]}]}]}, {id: "boards", label: "Boards", groups: [{label: "Board", items: [{big: true, icon: "plus", label: "New\nBoard", run: newBoard}, {big: true, icon: "trash", label: "Delete\nBoard", run: dropBoard}, {big: true, icon: "cards", label: "Switch\nBoard", menu: menu_2}]}, {label: "Columns", items: [{big: true, icon: "table", label: "New\nColumn", run: newColumn}]}]}, {id: "share", label: "Share", groups: [{label: "Live", items: [{big: true, icon: "user", label: "Share &\nChat", title: "Plan together, live!", run: run_18}]}, {label: "Export", items: [{big: true, icon: "save", label: "Export\n.ICS", run: app.exportICS}, {big: true, icon: "download", label: "Export\n.KH", run: app.exportKH}]}, {label: "Import", items: [{big: true, icon: "import", label: "Import\n.ICS", run: () => pickFile("file-ics")}, {big: true, icon: "folder", label: "Import\n.KH", run: () => pickFile("file-kh")}]}]}, {id: "help", label: "Help", groups: [{label: "Tips", items: [{big: true, icon: "help", label: "Quick\nTips", run: () => OS.dialog("Hexa tips", "<p class=\"os-dlg-text\">Click a day to see its agenda, or Add Event to plan something! Cards with a due date show on the calendar too. Share &amp; Chat lets everyone edit the same calendar live!</p>", [{label: "Got it!", primary: true, value: true}])}]}]}];
+  function run_19() {
     app.exportKH();
     OS.flashSaved("Saved!");
   }
-  function run_24() {
-    return app.openEventModal();
-  }
-  function run_25() {
+  function run_20() {
     app.goToday();
     sync();
   }
-  function status_2() {
-    return viewIs("boards") ? [(("<b>" + boardCount()) + "</b> cards"), (("Board <b>" + OS.esc(app.activeBoard().name)) + "</b>")] : [(("<b>" + app.events().length) + "</b> events"), (("<b>" + OS.esc(((app.MONTHS[app.state.month] + " ") + app.state.year))) + "</b>")];
-  }
-  function run_26() {
-    return setView("calendar");
-  }
-  function active_2() {
-    return viewIs("calendar");
-  }
-  function run_27() {
-    return setView("boards");
-  }
-  function active_3() {
-    return viewIs("boards");
-  }
-  function search_extra(q) {
-    function keep_e(e) {
-      return ((e.title || "")).toLowerCase().includes(q);
-    }
-    function map_e(e) {
-      function run_28() {
-        return app.editEvent(e.id);
-      }
-      return {label: (((("Event \"" + e.title) + "\" (") + e.date) + ")"), icon: "calendar", where: "Events", it: {run: run_28}};
-    }
-    return app.events().filter(keep_e).slice(0, 6).map(map_e);
-  }
-  OS.init({app: "Hexa", officeName: "Outlook", kind: "word", key: "hexa", icon: "favicon-96.png", officeHint: "A teal ribbon with Home, Boards and Share tabs, a File screen and a status bar, like Outlook!", classicHint: "The original Hexa: teal glass sidebar and gel buttons!", classicToast: "Hexa Classic: teal glass and gel!", nova: true, theme: {accent: "#14b8a6", "accent-d": "#0f8f82", "accent-l": "#ccfbf1", title: "#0f9b8c", gel1: "#5eead4", gel2: "#14b8a6", "gel-border": "#99f6e4", "gel-glow": "rgba(20, 184, 166, 0.45)", glow: "rgba(204, 251, 241, 0.9)", "thumb-bg": "#042f2e"}, editor: editor_2, title: title_2, qat: [{icon: "save", title: "Export .KH", run: run_23}, {icon: "calendar", title: "New event", run: run_24}, {icon: "clock", title: "Today", run: run_25}], tabs: tabs, backstage: backstage, status: status_2, views: [{icon: "calendar", title: "Calendar", run: run_26, active: active_2}, {icon: "cards", title: "Boards", run: run_27, active: active_3}], searchExtra: search_extra});
+  OS.init({app: "Hexa", officeName: "Outlook", kind: "word", key: "hexa", icon: "favicon-96.png", officeHint: "A teal ribbon with Home, Boards and Share tabs, a File screen and a status bar, like Outlook!", classicHint: "The original Hexa: teal glass sidebar and gel buttons!", classicToast: "Hexa Classic: teal glass and gel!", nova: true, theme: {accent: "#14b8a6", "accent-d": "#0f8f82", "accent-l": "#ccfbf1", title: "#0f9b8c", gel1: "#5eead4", gel2: "#14b8a6", "gel-border": "#99f6e4", "gel-glow": "rgba(20, 184, 166, 0.45)", glow: "rgba(204, 251, 241, 0.9)", "thumb-bg": "#042f2e"}, editor: () => null, title: () => "My Calendar", qat: [{icon: "save", title: "Export .KH", run: run_19}, {icon: "calendar", title: "New event", run: () => app.openEventModal()}, {icon: "clock", title: "Today", run: run_20}], tabs: tabs, backstage: backstage, status: () => (viewIs("boards") ? [(("<b>" + boardCount()) + "</b> cards"), (("Board <b>" + OS.esc(app.activeBoard().name)) + "</b>")] : [(("<b>" + app.events().length) + "</b> events"), (("<b>" + OS.esc(((app.MONTHS[app.state.month] + " ") + app.state.year))) + "</b>")]), views: [{icon: "calendar", title: "Calendar", run: () => setView("calendar"), active: () => viewIs("calendar")}, {icon: "cards", title: "Boards", run: () => setView("boards"), active: () => viewIs("boards")}], searchExtra: (q) => app.events().filter((e) => ((e.title || "")).toLowerCase().includes(q)).slice(0, 6).map((e) => ({label: (((("Event \"" + e.title) + "\" (") + e.date) + ")"), icon: "calendar", where: "Events", it: {run: () => app.editEvent(e.id)}}))});
   stack = document.querySelector(".aero-sidebar .pad-selection-stack");
   if (stack) {
     b = document.createElement("button");

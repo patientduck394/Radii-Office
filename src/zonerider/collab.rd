@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Radii Collab adapter for Zonerider! Build a 3D scene together, live.
 # Every object is its own synced unit ('ob:<uuid>': its place in the tree, transform, material, light or camera
@@ -12,8 +11,9 @@ export def installCollab(Z):
     RC = window.RadiiCollab
     if not RC:
         return None
-    js(r"""const { THREE, world, state } = Z;""")
-    declare THREE, world, state
+    THREE = Z.THREE
+    world = Z.world
+    state = Z.state
     root = document.documentElement.style
     root.setProperty("--rc-a", "#a3e635")
     root.setProperty("--rc-b", "#4d7c0f")
@@ -24,9 +24,7 @@ export def installCollab(Z):
     def kindOf(o):
         return "Mesh" if o.isMesh else ("PointLight" if o.isPointLight else ("DirectionalLight" if o.isDirectionalLight else ("SpotLight" if o.isSpotLight else ("PerspectiveCamera" if o.isPerspectiveCamera else ("Group" if o.isGroup else "Object3D")))))
     def kids(p):
-        def keep_c(c):
-            return c.name != "__target"
-        return p.children.filter(keep_c)
+        return p.children.filter(lambda c: c.name != "__target")
     geoCache = Map()
     # geometry unit key -> its JSON (built once)
     seen = WeakMap()
@@ -116,12 +114,8 @@ export def installCollab(Z):
                 was.gk = gk
             mk = JSON.stringify(v.mat)
             if mk != was.mk:
-                def map_m(m):
-                    return matLoader.parse(m)
-                mm = v.mat.map(map_m) if Array.isArray(v.mat) else matLoader.parse(v.mat)
-                def each_x(x):
-                    return Z.hydrateGd(x)
-                (mm if Array.isArray(mm) else [mm]).forEach(each_x)
+                mm = v.mat.map(lambda m: matLoader.parse(m)) if Array.isArray(v.mat) else matLoader.parse(v.mat)
+                (mm if Array.isArray(mm) else [mm]).forEach(lambda x: Z.hydrateGd(x))
                 o.material = mm
                 was.mk = mk
         if o.isLight and v.l:
@@ -170,9 +164,7 @@ export def installCollab(Z):
             state.sceneCamera = s.sceneCamera or None
             state.comments = s.comments or []
             state.screenShader = s.screenShader or None
-        def keep_k(k):
-            return k.indexOf("ob:") == 0
-        keys = Object.keys(changed).filter(keep_k)
+        keys = Object.keys(changed).filter(lambda k: k.indexOf("ob:") == 0)
         placed = []
         def each_k(k):
             uuid = k.slice(3)
@@ -190,9 +182,7 @@ export def installCollab(Z):
             if not o or kindOf(o) != v.k:
                 fresh = build(v, uuid)
                 if o:
-                    def each_c(c):
-                        return fresh.add(c)
-                    kids(o).forEach(each_c)
+                    kids(o).forEach(lambda c: fresh.add(c))
                     if o.parent:
                         o.parent.remove(o)
                 o = fresh
@@ -327,41 +317,29 @@ export def installCollab(Z):
         Z.frameObjects([o])
     # ---------- Comments, pinned to objects (or the whole scene) ----------
     def list_2():
-        def map_c(c):
+        def map_c_2(c):
             o = Z.byUuid(c.obj) if c.obj else None
             return {"id": c.id, "where": o.name if o else "The scene", "items": c.items}
-        return (state.comments or []).map(map_c)
+        return (state.comments or []).map(map_c_2)
     def add_2(text, me):
         state.comments = state.comments or []
         state.comments.push({"id": "c" + RC.uid(8), "obj": state.active.uuid if state.active else None, "items": [{"by": me.id, "name": me.name, "text": text, "at": Date.now()}]})
         Z.changed()
         return True
     def reply_2(id, text, me):
-        def find_x(x):
-            return x.id == id
-        c = (state.comments or []).find(find_x)
+        c = (state.comments or []).find(lambda x: x.id == id)
         if c:
             c.items.push({"by": me.id, "name": me.name, "text": text, "at": Date.now()})
             Z.changed()
     def resolve_2(id):
-        def keep_x(x):
-            return x.id != id
-        state.comments = (state.comments or []).filter(keep_x)
+        state.comments = (state.comments or []).filter(lambda x: x.id != id)
         Z.changed()
     def jump_2(id):
-        def find_x_2(x):
-            return x.id == id
-        c = (state.comments or []).find(find_x_2)
+        c = (state.comments or []).find(lambda x: x.id == id)
         o = Z.byUuid(c.obj) if c and c.obj else None
         if o:
             Z.select([o])
             Z.frameObjects([o])
     comments = {"hint": "Comment on the selected object (or the scene)", "list": list_2, "add": add_2, "reply": reply_2, "resolve": resolve_2, "jump": jump_2}
-    def mergeable_2():
-        return False
-    RC.init({"app": "zonerider", "appName": "Zonerider", "docName": "scene", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": mergeable_2, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restoreBackup, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
-    def share_2():
-        return RC.toggle and RC.toggle()
-    def button_2(o):
-        return RC.shareButton(o)
-    return {"frame": frame, "share": share_2, "button": button_2}
+    RC.init({"app": "zonerider", "appName": "Zonerider", "docName": "scene", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": lambda: False, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restoreBackup, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
+    return {"frame": frame, "share": lambda: RC.toggle and RC.toggle(), "button": lambda o: RC.shareButton(o)}

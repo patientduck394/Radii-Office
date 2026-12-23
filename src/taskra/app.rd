@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Taskra! Plain JavaScript, no build step!
 # All the tasks live in one state object as plain data, and turn into JSON only at the edges
 # (localStorage, .tk files and live collaboration)!
@@ -56,38 +56,26 @@ def esc(s):
 def tasks():
     return state.tasks
 def findTask(id):
-    def find_t(t):
-        return t.id == id
-    return tasks().find(find_t) or None
+    return tasks().find(lambda t: t.id == id) or None
 def cmp(a, b):
     return -1 if a < b else (1 if a > b else 0)
 def overdue(t):
     return not t.done and (t.due or "") != "" and cmp(t.due, todayStr()) < 0
 def counts():
     ts = tasks()
-    def keep_t(t):
-        return t.done
-    return {"total": ts.length, "done": ts.filter(keep_t).length, "overdue": ts.filter(overdue).length}
+    return {"total": ts.length, "done": ts.filter(lambda t: t.done).length, "overdue": ts.filter(overdue).length}
 def visibleTasks():
     q = state.search.trim().toLowerCase()
     def hit(t):
         return t.title.toLowerCase().includes(q) or (t.notes or "").toLowerCase().includes(q)
-    def active_2(t):
-        return not t.done
-    def done_2(t):
-        return t.done
-    def fn():
-        return True
-    keep = {"active": active_2, "done": done_2, "overdue": overdue}[state.filter] or (fn)
+    keep = {"active": lambda t: not t.done, "done": lambda t: t.done, "overdue": overdue}[state.filter] or (lambda: True)
     def key(t):
         return [1 if t.done else 0, "~~~~" if blank(t.due) else t.due, PRI_RANK[t.priority]]
-    def keep_t_2(t):
-        return hit(t) and keep(t)
     def compare_a(a, b):
         ka = key(a)
         kb = key(b)
         return cmp(ka[0], kb[0]) or cmp(ka[1], kb[1]) or cmp(ka[2], kb[2])
-    return tasks().filter(keep_t_2).sort(compare_a)
+    return tasks().filter(lambda t: hit(t) and keep(t)).sort(compare_a)
 # ---------- Saving ----------
 def persist():
     try:
@@ -95,9 +83,7 @@ def persist():
     except Exception as e:
         # storage full or blocked
         pass
-    def each_f(f):
-        return f()
-    persistHooks.forEach(each_f)
+    persistHooks.forEach(lambda f: f())
 def parseTasks(list):
     return list.filter(validTask)
 def restore():
@@ -119,9 +105,7 @@ def render():
     list = visibleTasks()
     $("task-count").innerText = c.total + " Tasks · " + c.done + " done · " + c.overdue + " overdue"
     $("tasks-list").innerHTML = list.map(taskRow).join("") if list.length else "<div class=\"empty-note\">Nothing here! Press Add Task to get going!</div>"
-    def each_f_2(f):
-        return f()
-    renderHooks.forEach(each_f_2)
+    renderHooks.forEach(lambda f: f())
 def changed():
     persist()
     render()
@@ -153,9 +137,7 @@ def updateTask(id, fields):
         next.notes = String(fields.notes).substring(0, 2000)
     if title == "" or not validDate(next.due) or not PRIORITIES.includes(next.priority):
         return None
-    def map_t(t):
-        return next if t.id == id else t
-    state.tasks = tasks().map(map_t)
+    state.tasks = tasks().map(lambda t: next if t.id == id else t)
     changed()
     return True
 def toggleTask(id):
@@ -163,20 +145,14 @@ def toggleTask(id):
     if not rec:
         return None
     clickSound(500 if rec.done else 750, 0.08)
-    def map_t_2(t):
-        return Object.assign({}, t, {"done": not t.done}) if t.id == id else t
-    state.tasks = tasks().map(map_t_2)
+    state.tasks = tasks().map(lambda t: Object.assign({}, t, {"done": not t.done}) if t.id == id else t)
     changed()
     return True
 def deleteTask(id):
-    def keep_t_3(t):
-        return t.id != id
-    state.tasks = tasks().filter(keep_t_3)
+    state.tasks = tasks().filter(lambda t: t.id != id)
     changed()
 def clearCompleted():
-    def keep_t_4(t):
-        return not t.done
-    state.tasks = tasks().filter(keep_t_4)
+    state.tasks = tasks().filter(lambda t: not t.done)
     changed()
 def setFilter(mode):
     clickSound(550, 0.06)
@@ -254,12 +230,10 @@ def importTasks(evt):
     reader.onload = onload_2
     reader.readAsText(file)
 # The file "Keep a file on this computer" writes and reads: a .tk task list, the same as Export
-def make_2():
-    return JSON.stringify(tasksFile(), None, 2)
 def load_2(text):
     if not applyTasksFile(JSON.parse(text)):
         raise Error("Invalid .tk file")
-window.radiiFileFormat = {"ext": ".tk", "mime": "application/json", "make": make_2, "load": load_2}
+window.radiiFileFormat = {"ext": ".tk", "mime": "application/json", "make": lambda: JSON.stringify(tasksFile(), None, 2), "load": load_2}
 # The ribbon (office.js) and live collaboration (collab.js) build on this!
 window.Taskra = {"state": state, "renderHooks": renderHooks, "persistHooks": persistHooks, "STORAGE_KEY": STORAGE_KEY, "$": $, "tasks": tasks, "findTask": findTask, "counts": counts, "validTask": validTask, "parseTasks": parseTasks, "persist": persist, "render": render, "changed": changed, "clearCompleted": clearCompleted, "setFilter": setFilter, "openTaskModal": openTaskModal, "editTask": editTask, "exportTasks": exportTasks}
 # ---------- The page's onclick handlers call these by name! ----------

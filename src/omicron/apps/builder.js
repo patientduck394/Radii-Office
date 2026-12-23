@@ -676,27 +676,12 @@ function OmiRipple() {
           if (x.t === "str") {
             parts.push({s: x.v});
           } else {
-            function each_q(q) {
-              return parts.push(q);
-            }
-            x.parts.forEach(each_q);
+            x.parts.forEach((q) => parts.push(q));
           }
         }
-        function fn_ps(ps) {
-          function map_q(q) {
-            return (q.s != null) ? q : {e: sub(q.src, (q.line || t.line)), conv: q.conv, spec: (q.spec ? conv(q.spec) : null)};
-          }
-          return ps.map(map_q);
-        }
-        conv = fn_ps;
-        function all_q(q) {
-          return q.s != null;
-        }
-        if (parts.every(all_q)) {
-          function map_q_2(q) {
-            return q.s;
-          }
-          return {k: "str", v: parts.map(map_q_2).join(""), line: t.line};
+        conv = (ps) => ps.map((q) => ((q.s != null) ? q : {e: sub(q.src, (q.line || t.line)), conv: q.conv, spec: (q.spec ? conv(q.spec) : null)}));
+        if (parts.every((q) => (q.s != null))) {
+          return {k: "str", v: parts.map((q) => q.s).join(""), line: t.line};
         }
         return {k: "fstr", parts: conv(parts), line: t.line};
       }
@@ -1473,10 +1458,7 @@ function OmiRipple() {
   function mkDict(pairs) {
     let d;
     d = new Dict();
-    function each_2([k, v]) {
-      return d.set(k, v);
-    }
-    ((pairs || [])).forEach(each_2);
+    ((pairs || [])).forEach(([k, v]) => d.set(k, v));
     return d;
   }
   function mroOf(c) {
@@ -1526,10 +1508,7 @@ function OmiRipple() {
   }
   BASEEXC.attrs.__init__ = new BFn("__init__", fn_a);
   EXCEPTION = mkExc("Exception", BASEEXC);
-  function each_3([n, b]) {
-    return mkExc(n, (b ? EXC[b] : EXCEPTION));
-  }
-  [["ArithmeticError"], ["ZeroDivisionError", "ArithmeticError"], ["OverflowError", "ArithmeticError"], ["AssertionError"], ["AttributeError"], ["ImportError"], ["ModuleNotFoundError", "ImportError"], ["LookupError"], ["IndexError", "LookupError"], ["KeyError", "LookupError"], ["NameError"], ["UnboundLocalError", "NameError"], ["OSError"], ["RuntimeError"], ["RecursionError", "RuntimeError"], ["NotImplementedError", "RuntimeError"], ["StopIteration"], ["SyntaxError"], ["TypeError"], ["ValueError"], ["UnicodeError", "ValueError"], ["TimeoutError", "OSError"]].forEach(each_3);
+  [["ArithmeticError"], ["ZeroDivisionError", "ArithmeticError"], ["OverflowError", "ArithmeticError"], ["AssertionError"], ["AttributeError"], ["ImportError"], ["ModuleNotFoundError", "ImportError"], ["LookupError"], ["IndexError", "LookupError"], ["KeyError", "LookupError"], ["NameError"], ["UnboundLocalError", "NameError"], ["OSError"], ["RuntimeError"], ["RecursionError", "RuntimeError"], ["NotImplementedError", "RuntimeError"], ["StopIteration"], ["SyntaxError"], ["TypeError"], ["ValueError"], ["UnicodeError", "ValueError"], ["TimeoutError", "OSError"]].forEach(([n, b]) => mkExc(n, (b ? EXC[b] : EXCEPTION)));
   EXC.KeyboardInterrupt = mkExc("KeyboardInterrupt", BASEEXC);
   function makeExc(name, msg) {
     let i;
@@ -2056,10 +2035,7 @@ function OmiRipple() {
           field = field.slice(0, bi);
         }
         if (spec.includes("{")) {
-          function replace_2(_, nm) {
-            return strSync(((nm === "") ? a[((auto++))] : ((/^\d+$/.test(nm) ? a[(+nm)] : k[nm]))));
-          }
-          spec = spec.replace(/\{(\w*)\}/g, replace_2);
+          spec = spec.replace(/\{(\w*)\}/g, (_, nm) => strSync(((nm === "") ? a[((auto++))] : ((/^\d+$/.test(nm) ? a[(+nm)] : k[nm])))));
         }
         base = field.split(/[.\[]/)[0];
         v = (base === "") ? a[((auto++))] : ((/^\d+$/.test(base) ? a[(+base)] : (k && k[base])));
@@ -2205,10 +2181,7 @@ function OmiRipple() {
     for (let x of items) {
       keys.push((key ? ((yield* callv(key, [x]))) : x));
     }
-    function map_2(_, i) {
-      return i;
-    }
-    const idx = items.map(map_2);
+    const idx = items.map((_, i) => i);
     function* msort_fn_a(a, b) {
       return yield* order("<", keys[a], keys[b]);
     }
@@ -2226,19 +2199,10 @@ function OmiRipple() {
         groups.push(sorted.slice(i, j));
         i = j;
       }
-      function each_g(g) {
-        function each_x_2(x) {
-          return out.push(items[x]);
-        }
-        return g.forEach(each_x_2);
-      }
-      groups.reverse().forEach(each_g);
+      groups.reverse().forEach((g) => g.forEach((x) => out.push(items[x])));
       return out;
     }
-    function map_i(i) {
-      return items[i];
-    }
-    return sorted.map(map_i);
+    return sorted.map((i) => items[i]);
   }
   function pyStrip(s, chars, l, r) {
     let a, b;
@@ -2264,39 +2228,6 @@ function OmiRipple() {
       throw err("TypeError", ((nm + " must be str, not ") + typeName(v)));
     }
     return v;
-  }
-  function upper_2(s) {
-    return s.toUpperCase();
-  }
-  function lower_2(s) {
-    return s.toLowerCase();
-  }
-  function casefold_2(s) {
-    return s.toLowerCase();
-  }
-  function swapcase_2(s) {
-    function from_fn_c(c) {
-      return (c === c.toUpperCase()) ? c.toLowerCase() : c.toUpperCase();
-    }
-    return Array.from(s, from_fn_c).join("");
-  }
-  function title_2(s) {
-    function replace_m_2(m, a, b) {
-      return a + b.toUpperCase();
-    }
-    return s.toLowerCase().replace(/(^|[^A-Za-z'])([a-z])/g, replace_m_2);
-  }
-  function capitalize_2(s) {
-    return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
-  }
-  function strip_2(s, a) {
-    return pyStrip(s, a[0], true, true);
-  }
-  function lstrip_2(s, a) {
-    return pyStrip(s, a[0], true, false);
-  }
-  function rstrip_2(s, a) {
-    return pyStrip(s, a[0], false, true);
   }
   function split_2(s, a, k) {
     let sep, mx, head, rest;
@@ -2336,12 +2267,6 @@ function OmiRipple() {
     }
     return parts;
   }
-  function splitlines_2(s) {
-    function keep_x(x, i, arr) {
-      return !(((i === (arr.length - 1)) && (x === "")));
-    }
-    return s.split(/\r?\n/).filter(keep_x);
-  }
   function* g_fn_s(s, a) {
     let items;
     items = yield* toList(a[0]);
@@ -2352,7 +2277,7 @@ function OmiRipple() {
     }
     return items.join(s);
   }
-  function replace_3(s, a) {
+  function replace_2(s, a) {
     let n, out, i, c, j;
     strArg(a[0], "replace() argument 1");
     n = (a[2] === undefined) ? (-1) : a[2];
@@ -2373,24 +2298,6 @@ function OmiRipple() {
     }
     return out + s.slice(i);
   }
-  function startswith_2(s, a) {
-    function any_p(p) {
-      return s.startsWith(p, (a[1] || 0));
-    }
-    return Array.isArray(a[0]) ? a[0].some(any_p) : s.startsWith(strArg(a[0], "startswith() argument"), (a[1] || 0));
-  }
-  function endswith_2(s, a) {
-    function any_p_2(p) {
-      return s.endsWith(p);
-    }
-    return Array.isArray(a[0]) ? a[0].some(any_p_2) : s.endsWith(strArg(a[0], "endswith() argument"));
-  }
-  function find_2(s, a) {
-    return s.indexOf(a[0], (a[1] || 0));
-  }
-  function rfind_2(s, a) {
-    return s.lastIndexOf(a[0]);
-  }
   function index_2(s, a) {
     let i;
     i = s.indexOf(a[0], (a[1] || 0));
@@ -2407,39 +2314,6 @@ function OmiRipple() {
     }
     return i;
   }
-  function count_2(s, a) {
-    return (a[0] === "") ? (s.length + 1) : (s.split(a[0]).length - 1);
-  }
-  function isdigit_2(s) {
-    return /^[0-9]+$/.test(s);
-  }
-  function isnumeric_2(s) {
-    return /^[0-9]+$/.test(s);
-  }
-  function isdecimal_2(s) {
-    return /^[0-9]+$/.test(s);
-  }
-  function isalpha_2(s) {
-    return /^[A-Za-zÀ-￿]+$/.test(s);
-  }
-  function isalnum_2(s) {
-    return /^[A-Za-z0-9À-￿]+$/.test(s);
-  }
-  function isspace_2(s) {
-    return /^\s+$/.test(s);
-  }
-  function isupper_2(s) {
-    return (s !== s.toLowerCase()) && (s === s.toUpperCase());
-  }
-  function islower_2(s) {
-    return (s !== s.toUpperCase()) && (s === s.toLowerCase());
-  }
-  function isidentifier_2(s) {
-    return /^[A-Za-z_][A-Za-z0-9_]*$/.test(s);
-  }
-  function istitle_2(s) {
-    return (s !== "") && (STR.title(s) === s);
-  }
   function zfill_2(s, a) {
     let w, sg, b;
     w = a[0];
@@ -2455,22 +2329,16 @@ function OmiRipple() {
     l = pad >> 1;
     return (f.repeat(l) + s) + f.repeat((pad - l));
   }
-  function ljust_2(s, a) {
-    return s.padEnd(a[0], (a[1] || " "));
-  }
-  function rjust_2(s, a) {
-    return s.padStart(a[0], (a[1] || " "));
-  }
   function* g_fn_s_2(s, a, k) {
     return yield* strFormat(s, a, (k || {}));
   }
   function* g_fn_s_3(s, a) {
     let k;
     k = {};
-    function each_x_3(x) {
+    function each_x(x) {
       k[x] = a[0].get(x);
     }
-    a[0].keys().forEach(each_x_3);
+    a[0].keys().forEach(each_x);
     return yield* strFormat(s, [], k);
   }
   function partition_2(s, a) {
@@ -2483,19 +2351,7 @@ function OmiRipple() {
     i = s.lastIndexOf(a[0]);
     return (i < 0) ? mkT(["", "", s]) : mkT([s.slice(0, i), a[0], s.slice((i + a[0].length))]);
   }
-  function removeprefix_2(s, a) {
-    return s.startsWith(a[0]) ? s.slice(a[0].length) : s;
-  }
-  function removesuffix_2(s, a) {
-    return (a[0] && s.endsWith(a[0])) ? s.slice(0, (-a[0].length)) : s;
-  }
-  function expandtabs_2(s, a) {
-    return s.replace(/\t/g, " ".repeat((a[0] || 8)));
-  }
-  function __len___2(s) {
-    return s.length;
-  }
-  STR = {upper: upper_2, lower: lower_2, casefold: casefold_2, swapcase: swapcase_2, title: title_2, capitalize: capitalize_2, strip: strip_2, lstrip: lstrip_2, rstrip: rstrip_2, split: split_2, rsplit: rsplit_2, splitlines: splitlines_2, join: G(g_fn_s), replace: replace_3, startswith: startswith_2, endswith: endswith_2, find: find_2, rfind: rfind_2, index: index_2, rindex: rindex_2, count: count_2, isdigit: isdigit_2, isnumeric: isnumeric_2, isdecimal: isdecimal_2, isalpha: isalpha_2, isalnum: isalnum_2, isspace: isspace_2, isupper: isupper_2, islower: islower_2, isidentifier: isidentifier_2, istitle: istitle_2, zfill: zfill_2, center: center_2, ljust: ljust_2, rjust: rjust_2, format: G(g_fn_s_2), format_map: G(g_fn_s_3), partition: partition_2, rpartition: rpartition_2, removeprefix: removeprefix_2, removesuffix: removesuffix_2, expandtabs: expandtabs_2, __len__: __len___2};
+  STR = {upper: (s) => s.toUpperCase(), lower: (s) => s.toLowerCase(), casefold: (s) => s.toLowerCase(), swapcase: (s) => Array.from(s, (c) => ((c === c.toUpperCase()) ? c.toLowerCase() : c.toUpperCase())).join(""), title: (s) => s.toLowerCase().replace(/(^|[^A-Za-z'])([a-z])/g, (m, a, b) => (a + b.toUpperCase())), capitalize: (s) => (s.charAt(0).toUpperCase() + s.slice(1).toLowerCase()), strip: (s, a) => pyStrip(s, a[0], true, true), lstrip: (s, a) => pyStrip(s, a[0], true, false), rstrip: (s, a) => pyStrip(s, a[0], false, true), split: split_2, rsplit: rsplit_2, splitlines: (s) => s.split(/\r?\n/).filter((x, i, arr) => (!(((i === (arr.length - 1)) && (x === ""))))), join: G(g_fn_s), replace: replace_2, startswith: (s, a) => (Array.isArray(a[0]) ? a[0].some((p) => s.startsWith(p, (a[1] || 0))) : s.startsWith(strArg(a[0], "startswith() argument"), (a[1] || 0))), endswith: (s, a) => (Array.isArray(a[0]) ? a[0].some((p) => s.endsWith(p)) : s.endsWith(strArg(a[0], "endswith() argument"))), find: (s, a) => s.indexOf(a[0], (a[1] || 0)), rfind: (s, a) => s.lastIndexOf(a[0]), index: index_2, rindex: rindex_2, count: (s, a) => ((a[0] === "") ? (s.length + 1) : (s.split(a[0]).length - 1)), isdigit: (s) => /^[0-9]+$/.test(s), isnumeric: (s) => /^[0-9]+$/.test(s), isdecimal: (s) => /^[0-9]+$/.test(s), isalpha: (s) => /^[A-Za-zÀ-￿]+$/.test(s), isalnum: (s) => /^[A-Za-z0-9À-￿]+$/.test(s), isspace: (s) => /^\s+$/.test(s), isupper: (s) => ((s !== s.toLowerCase()) && (s === s.toUpperCase())), islower: (s) => ((s !== s.toUpperCase()) && (s === s.toLowerCase())), isidentifier: (s) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(s), istitle: (s) => ((s !== "") && (STR.title(s) === s)), zfill: zfill_2, center: center_2, ljust: (s, a) => s.padEnd(a[0], (a[1] || " ")), rjust: (s, a) => s.padStart(a[0], (a[1] || " ")), format: G(g_fn_s_2), format_map: G(g_fn_s_3), partition: partition_2, rpartition: rpartition_2, removeprefix: (s, a) => (s.startsWith(a[0]) ? s.slice(a[0].length) : s), removesuffix: (s, a) => ((a[0] && s.endsWith(a[0])) ? s.slice(0, (-a[0].length)) : s), expandtabs: (s, a) => s.replace(/\t/g, " ".repeat((a[0] || 8))), __len__: (s) => s.length};
   function append_2(l, a) {
     if (l.__t) {
       throw err("AttributeError", "'tuple' object has no attribute 'append'");
@@ -2560,38 +2416,26 @@ function OmiRipple() {
   function* g_fn_l_5(l, a, k) {
     let s;
     s = yield* sortBy(l, kwGet(k, "key", null), truthy(kwGet(k, "reverse", false)));
-    function each_x_4(x, i) {
+    function each_x_2(x, i) {
       l[i] = x;
     }
-    s.forEach(each_x_4);
+    s.forEach(each_x_2);
     return null;
   }
   function reverse_2(l) {
     l.reverse();
     return null;
   }
-  function copy_2(l) {
-    return l.__t ? l : l.slice();
-  }
   function clear_2(l) {
     l.length = 0;
     return null;
   }
-  LIST = {append: append_2, extend: G(g_fn_l), insert: insert_2, pop: pop_2, remove: G(g_fn_l_2), index: G(g_fn_l_3), count: G(g_fn_l_4), sort: G(g_fn_l_5), reverse: reverse_2, copy: copy_2, clear: clear_2};
+  LIST = {append: append_2, extend: G(g_fn_l), insert: insert_2, pop: pop_2, remove: G(g_fn_l_2), index: G(g_fn_l_3), count: G(g_fn_l_4), sort: G(g_fn_l_5), reverse: reverse_2, copy: (l) => (l.__t ? l : l.slice()), clear: clear_2};
   TUPLE = {index: LIST.index, count: LIST.count};
   function get_2(d, a) {
     let v;
     v = d.get(a[0]);
     return (v === undefined) ? (((a.length > 1) ? a[1] : null)) : v;
-  }
-  function keys_2(d) {
-    return d.keys();
-  }
-  function values_2(d) {
-    return d.vals();
-  }
-  function items_2(d) {
-    return d.items();
   }
   function pop_3(d, a) {
     let v;
@@ -2627,37 +2471,28 @@ function OmiRipple() {
   }
   function* g_fn_d(d, a, k) {
     if (a[0] instanceof Dict) {
-      function each_e(e) {
-        return d.set(e[0], e[1]);
-      }
-      a[0].items().forEach(each_e);
+      a[0].items().forEach((e) => d.set(e[0], e[1]));
     } else if (a[0] != null) {
       for (let e of (yield* toList(a[0]))) {
         d.set(e[0], e[1]);
       }
     }
     if (k) {
-      function each_x_5(x) {
-        return d.set(x, k[x]);
-      }
-      Object.keys(k).forEach(each_x_5);
+      Object.keys(k).forEach((x) => d.set(x, k[x]));
     }
     return null;
   }
-  function copy_3(d) {
+  function copy_2(d) {
     let n;
     n = new Dict();
-    function each_e_2(e) {
-      return n.set(e[0], e[1]);
-    }
-    d.items().forEach(each_e_2);
+    d.items().forEach((e) => n.set(e[0], e[1]));
     return n;
   }
   function clear_3(d) {
     d.m.clear();
     return null;
   }
-  DICT = {get: get_2, keys: keys_2, values: values_2, items: items_2, pop: pop_3, popitem: popitem_2, setdefault: setdefault_2, update: G(g_fn_d), copy: copy_3, clear: clear_3};
+  DICT = {get: get_2, keys: (d) => d.keys(), values: (d) => d.vals(), items: (d) => d.items(), pop: pop_3, popitem: popitem_2, setdefault: setdefault_2, update: G(g_fn_d), copy: copy_2, clear: clear_3};
   function add_2(s, a) {
     s.add(a[0]);
     return null;
@@ -2685,9 +2520,6 @@ function OmiRipple() {
     s.m.clear();
     return null;
   }
-  function copy_4(s) {
-    return new PySet(s.vals());
-  }
   function* g_fn_s_4(s, a) {
     for (let o of a) {
       for (let x of (yield* toList(o))) {
@@ -2711,10 +2543,7 @@ function OmiRipple() {
     r = new PySet(s.vals());
     for (let o of a) {
       const t = new PySet((yield* toList(o)));
-      function keep_x_2(x) {
-        return t.has(x);
-      }
-      r = new PySet(r.vals().filter(keep_x_2));
+      r = new PySet(r.vals().filter((x) => t.has(x)));
     }
     return r;
   }
@@ -2731,52 +2560,25 @@ function OmiRipple() {
   function* g_fn_s_8(s, a) {
     let t;
     t = new PySet((yield* toList(a[0])));
-    function keep_x_3(x) {
-      return !t.has(x);
-    }
-    function keep_x_4(x) {
-      return !s.has(x);
-    }
-    return new PySet(s.vals().filter(keep_x_3).concat(t.vals().filter(keep_x_4)));
+    return new PySet(s.vals().filter((x) => (!t.has(x))).concat(t.vals().filter((x) => (!s.has(x)))));
   }
   function* g_fn_s_9(s, a) {
     let t;
     t = new PySet((yield* toList(a[0])));
-    function all_x(x) {
-      return t.has(x);
-    }
-    return s.vals().every(all_x);
+    return s.vals().every((x) => t.has(x));
   }
   function* g_fn_s_10(s, a) {
     let t;
     t = yield* toList(a[0]);
-    function all_x_2(x) {
-      return s.has(x);
-    }
-    return t.every(all_x_2);
+    return t.every((x) => s.has(x));
   }
   function* g_fn_s_11(s, a) {
     let t;
     t = yield* toList(a[0]);
-    function any_x(x) {
-      return s.has(x);
-    }
-    return !t.some(any_x);
+    return !t.some((x) => s.has(x));
   }
-  SETM = {add: add_2, remove: remove_2, discard: discard_2, pop: pop_4, clear: clear_4, copy: copy_4, update: G(g_fn_s_4), union: G(g_fn_s_5), intersection: G(g_fn_s_6), difference: G(g_fn_s_7), symmetric_difference: G(g_fn_s_8), issubset: G(g_fn_s_9), issuperset: G(g_fn_s_10), isdisjoint: G(g_fn_s_11)};
-  function is_integer_2(n) {
-    return Number.isInteger(n);
-  }
-  function bit_length_2(n) {
-    return (n === 0) ? 0 : (Math.floor(Math.log2(Math.abs(n))) + 1);
-  }
-  function conjugate_2(n) {
-    return n;
-  }
-  function __abs___2(n) {
-    return Math.abs(n);
-  }
-  NUMM = {is_integer: is_integer_2, bit_length: bit_length_2, conjugate: conjugate_2, __abs__: __abs___2};
+  SETM = {add: add_2, remove: remove_2, discard: discard_2, pop: pop_4, clear: clear_4, copy: (s) => new PySet(s.vals()), update: G(g_fn_s_4), union: G(g_fn_s_5), intersection: G(g_fn_s_6), difference: G(g_fn_s_7), symmetric_difference: G(g_fn_s_8), issubset: G(g_fn_s_9), issuperset: G(g_fn_s_10), isdisjoint: G(g_fn_s_11)};
+  NUMM = {is_integer: (n) => Number.isInteger(n), bit_length: (n) => ((n === 0) ? 0 : (Math.floor(Math.log2(Math.abs(n))) + 1)), conjugate: (n) => n, __abs__: (n) => Math.abs(n)};
   class Slice {
     constructor(lo, hi, st) {
       this.lo = lo;
@@ -2866,53 +2668,29 @@ function OmiRipple() {
       } else if (p.def !== undefined) {
         v[p.name] = f.defs[i];
       } else {
-        function keep_q(q, j) {
-          return (((!q.star) && (q.def === undefined)) && (!(((!q.kwonly) && (j < args.length))))) && (!((kw && (kw[q.name] !== undefined))));
-        }
-        function map_q_3(q) {
-          return ("'" + q.name) + "'";
-        }
-        const miss = ps.filter(keep_q).map(map_q_3);
-        function any_q(q) {
-          return q.kwonly && miss.includes((("'" + q.name) + "'"));
-        }
-        throw err("TypeError", ((((((((nm + " missing ") + miss.length) + " required ") + ((ps.some(any_q) ? "keyword-only" : "positional"))) + " argument") + (((miss.length === 1) ? "" : "s"))) + ": ") + (((miss.length < 3) ? miss.join(" and ") : ((miss.slice(0, (-1)).join(", ") + ", and ") + miss[(miss.length - 1)])))));
+        const miss = ps.filter((q, j) => ((((!q.star) && (q.def === undefined)) && (!(((!q.kwonly) && (j < args.length))))) && (!((kw && (kw[q.name] !== undefined)))))).map((q) => (("'" + q.name) + "'"));
+        throw err("TypeError", ((((((((nm + " missing ") + miss.length) + " required ") + ((ps.some((q) => (q.kwonly && miss.includes((("'" + q.name) + "'")))) ? "keyword-only" : "positional"))) + " argument") + (((miss.length === 1) ? "" : "s"))) + ": ") + (((miss.length < 3) ? miss.join(" and ") : ((miss.slice(0, (-1)).join(", ") + ", and ") + miss[(miss.length - 1)])))));
       }
     }
     if (ai < args.length) {
-      function keep_p(p) {
-        return (!p.star) && (!p.kwonly);
-      }
-      max = ps.filter(keep_p).length;
+      max = ps.filter((p) => ((!p.star) && (!p.kwonly))).length;
       throw err("TypeError", (((((((((nm + " takes ") + max) + " positional argument") + (((max === 1) ? "" : "s"))) + " but ") + args.length) + " ") + (((args.length === 1) ? "was" : "were"))) + " given"));
     }
     nkw = kw ? Object.keys(kw).length : 0;
     if (nkw > used) {
       if (!kwargs) {
-        function find_k(k) {
-          function any_p_3(p) {
-            return (p.name === k) && (!p.star);
-          }
-          return !ps.some(any_p_3);
-        }
-        bad = Object.keys(kw).find(find_k);
+        bad = Object.keys(kw).find((k) => (!ps.some((p) => ((p.name === k) && (!p.star)))));
         throw err("TypeError", (((nm + " got an unexpected keyword argument '") + bad) + "'"));
       }
       function each_k(k) {
-        function any_p_4(p) {
-          return (p.name === k) && (!p.star);
-        }
-        if (!ps.some(any_p_4)) {
+        if (!ps.some((p) => ((p.name === k) && (!p.star)))) {
           kwargs.set(k, kw[k]);
         }
       }
       Object.keys(kw).forEach(each_k);
     }
     if (kwargs) {
-      function find_x(x) {
-        return x.star === "**";
-      }
-      const p = ps.find(find_x);
+      const p = ps.find((x) => (x.star === "**"));
       v[p.name] = kwargs;
     }
   }
@@ -3010,10 +2788,7 @@ function OmiRipple() {
   function wrapM(tbl, name, self) {
     let m;
     m = tbl[name];
-    function fn_a_2(a, k) {
-      return m(self, a, k);
-    }
-    return new BFn(name, fn_a_2, (!(!m.gen)));
+    return new BFn(name, (a, k) => m(self, a, k), (!(!m.gen)));
   }
   function* getAttr(o, name) {
     let d, ga, d2, t, i;
@@ -3035,10 +2810,7 @@ function OmiRipple() {
       }
       if (name === "__dict__") {
         d2 = new Dict();
-        function each_k_2(k) {
-          return d2.set(k, o.d[k]);
-        }
-        Object.keys(o.d).forEach(each_k_2);
+        Object.keys(o.d).forEach((k) => d2.set(k, o.d[k]));
         return d2;
       }
       throw err("AttributeError", (((("'" + o.cls.name) + "' object has no attribute '") + name) + "'"));
@@ -3093,10 +2865,7 @@ function OmiRipple() {
       }
       if (o.methods && o.methods[name]) {
         const m = o.methods[name];
-        function fn_a_3(a, k) {
-          return m(a[0], a.slice(1), k);
-        }
-        return new BFn(name, fn_a_3, (!(!m.gen)));
+        return new BFn(name, (a, k) => m(a[0], a.slice(1), k), (!(!m.gen)));
       }
       if (o.statics && o.statics[name]) {
         return o.statics[name];
@@ -3143,16 +2912,10 @@ function OmiRipple() {
       }
     } else if (o instanceof Prop) {
       if (name === "setter") {
-        function fn_a_4(a) {
-          return new Prop(o.fget, a[0]);
-        }
-        return new BFn("setter", fn_a_4);
+        return new BFn("setter", (a) => new Prop(o.fget, a[0]));
       }
       if (name === "getter") {
-        function fn_a_5(a) {
-          return new Prop(a[0], o.fset);
-        }
-        return new BFn("getter", fn_a_5);
+        return new BFn("getter", (a) => new Prop(a[0], o.fset));
       }
     } else if (isHost(o)) {
       const v = o.$get(name);
@@ -3201,20 +2964,14 @@ function OmiRipple() {
     let r, d, ix, f;
     if (Array.isArray(o)) {
       if (i instanceof Slice) {
-        function map_x_2(x) {
-          return o[x];
-        }
-        r = sliceIdx(o.length, i.lo, i.hi, i.st).map(map_x_2);
+        r = sliceIdx(o.length, i.lo, i.hi, i.st).map((x) => o[x]);
         return o.__t ? mkT(r) : r;
       }
       return o[normIdx(i, o.length, (o.__t ? "tuple" : "list"))];
     }
     if ((typeof o) === "string") {
       if (i instanceof Slice) {
-        function map_x_3(x) {
-          return o[x];
-        }
-        return sliceIdx(o.length, i.lo, i.hi, i.st).map(map_x_3).join("");
+        return sliceIdx(o.length, i.lo, i.hi, i.st).map((x) => o[x]).join("");
       }
       return o[normIdx(i, o.length, "string")];
     }
@@ -3233,10 +2990,7 @@ function OmiRipple() {
     if (o instanceof Range) {
       if (i instanceof Slice) {
         ix = sliceIdx(o.len, i.lo, i.hi, i.st);
-        function map_k(k) {
-          return o.a + (k * o.s);
-        }
-        return ix.map(map_k);
+        return ix.map((k) => (o.a + (k * o.s)));
       }
       return o.a + (normIdx(i, o.len, "range") * o.s);
     }
@@ -3268,10 +3022,10 @@ function OmiRipple() {
           if (items.length !== idx.length) {
             throw err("ValueError", ((("attempt to assign sequence of size " + items.length) + " to extended slice of size ") + idx.length));
           }
-          function each_x_6(x, k) {
+          function each_x_3(x, k) {
             o[x] = items[k];
           }
-          idx.forEach(each_x_6);
+          idx.forEach(each_x_3);
         }
         return;
       }
@@ -3302,13 +3056,7 @@ function OmiRipple() {
     let f;
     if (Array.isArray(o) && (!o.__t)) {
       if (i instanceof Slice) {
-        function compare_a(a, b) {
-          return b - a;
-        }
-        function each_x_7(x) {
-          return o.splice(x, 1);
-        }
-        sliceIdx(o.length, i.lo, i.hi, i.st).sort(compare_a).forEach(each_x_7);
+        sliceIdx(o.length, i.lo, i.hi, i.st).sort((a, b) => (b - a)).forEach((x) => o.splice(x, 1));
         return;
       }
       o.splice(normIdx(i, o.length, "list assignment"), 1);
@@ -3418,33 +3166,18 @@ function OmiRipple() {
         return new PySet(a.vals().concat(b.vals()));
       }
       if (op === "&") {
-        function keep_x_5(x) {
-          return b.has(x);
-        }
-        return new PySet(a.vals().filter(keep_x_5));
+        return new PySet(a.vals().filter((x) => b.has(x)));
       }
       if (op === "-") {
-        function keep_x_6(x) {
-          return !b.has(x);
-        }
-        return new PySet(a.vals().filter(keep_x_6));
+        return new PySet(a.vals().filter((x) => (!b.has(x))));
       }
       if (op === "^") {
-        function keep_x_7(x) {
-          return !b.has(x);
-        }
-        function keep_x_8(x) {
-          return !a.has(x);
-        }
-        return new PySet(a.vals().filter(keep_x_7).concat(b.vals().filter(keep_x_8)));
+        return new PySet(a.vals().filter((x) => (!b.has(x))).concat(b.vals().filter((x) => (!a.has(x)))));
       }
     }
     if (((a instanceof Dict) && (b instanceof Dict)) && (op === "|")) {
       const r = new Dict();
-      function each_e_3(e) {
-        return r.set(e[0], e[1]);
-      }
-      a.items().concat(b.items()).forEach(each_e_3);
+      a.items().concat(b.items()).forEach((e) => r.set(e[0], e[1]));
       return r;
     }
     d = DUN[op];
@@ -3515,10 +3248,7 @@ function OmiRipple() {
       if ((!(b instanceof PySet)) || (a.size !== b.size)) {
         return false;
       }
-      function all_x_3(x) {
-        return b.has(x);
-      }
-      return a.vals().every(all_x_3);
+      return a.vals().every((x) => b.has(x));
     } else if (a instanceof Range) {
       return ((b instanceof Range) && (a.len === b.len)) && (((a.len === 0) || ((a.a === b.a) && (a.s === b.s))));
     }
@@ -3564,14 +3294,8 @@ function OmiRipple() {
       return (op === "<") ? (a.length < b.length) : (((op === ">") ? (a.length > b.length) : (((op === "<=") ? (a.length <= b.length) : (a.length >= b.length)))));
     }
     if ((a instanceof PySet) && (b instanceof PySet)) {
-      function all_x_4(x) {
-        return b.has(x);
-      }
-      function all_x_5(x) {
-        return a.has(x);
-      }
-      sub = a.vals().every(all_x_4);
-      sup = b.vals().every(all_x_5);
+      sub = a.vals().every((x) => b.has(x));
+      sup = b.vals().every((x) => a.has(x));
       return (op === "<=") ? sub : (((op === ">=") ? sup : (((op === "<") ? (sub && (a.size < b.size)) : (sup && (a.size > b.size))))));
     }
     d = ORD[op];
@@ -3665,11 +3389,8 @@ function OmiRipple() {
         }
       case "tuple":
         {
-          function find_index_e(e) {
-            return e.k === "star";
-          }
           vals = yield* toList(v);
-          si = t.els.findIndex(find_index_e);
+          si = t.els.findIndex((e) => (e.k === "star"));
           n = t.els.length;
           if (si < 0) {
             if (vals.length !== n) {
@@ -3701,10 +3422,7 @@ function OmiRipple() {
     if (i.k === "slice") {
       return new Slice((i.lo ? ((yield* ev(i.lo, sc))) : undefined), (i.hi ? ((yield* ev(i.hi, sc))) : undefined), (i.st ? ((yield* ev(i.st, sc))) : undefined));
     }
-    function any_e(e) {
-      return e.k === "slice";
-    }
-    if ((i.k === "tuple") && i.els.some(any_e)) {
+    if ((i.k === "tuple") && i.els.some((e) => (e.k === "slice"))) {
       o = [];
       for (let e of i.els) {
         o.push((yield* idx(e, sc)));
@@ -3749,10 +3467,10 @@ function OmiRipple() {
           if (!(d instanceof Dict)) {
             throw err("TypeError", "argument after ** must be a mapping");
           }
-          function each_e_4(e) {
+          function each_e(e) {
             kw[e[0]] = e[1];
           }
-          d.items().forEach(each_e_4);
+          d.items().forEach(each_e);
         } else {
           kw[k.name] = yield* ev(k.v, sc);
         }
@@ -3949,10 +3667,7 @@ function OmiRipple() {
               if (!(o instanceof Dict)) {
                 throw err("TypeError", (("'" + typeName(o)) + "' object is not a mapping"));
               }
-              function each_e_5(e) {
-                return d.set(e[0], e[1]);
-              }
-              o.items().forEach(each_e_5);
+              o.items().forEach((e) => d.set(e[0], e[1]));
             } else {
               k = yield* ev(it.k, sc);
               d.set(k, (yield* ev(it.v, sc)));
@@ -3999,10 +3714,7 @@ function OmiRipple() {
     }
     throw err("RuntimeError", ("cannot run this kind of expression: " + n.k));
   }
-  function fn_2() {
-    return null;
-  }
-  NONE_FN = new BFn("__init__", fn_2);
+  NONE_FN = new BFn("__init__", () => null);
   function* execBlock(body, sc) {
     let r;
     for (let i = 0; i < body.length; i += 1) {
@@ -4033,16 +3745,13 @@ function OmiRipple() {
     }
     dbg.mode = "run";
     function fn_res(res) {
-      function map_f(f) {
-        return {fn: f.fn, file: f.file, line: f.line};
-      }
       function resume_2(mode) {
         dbg.paused = null;
         dbg.mode = mode || "run";
         dbg.depth = depth;
         res();
       }
-      dbg.paused = {file: sc.file, line: n.line, scope: sc, depth: depth, stack: (cur ? cur.stack.map(map_f) : []), resume: resume_2};
+      dbg.paused = {file: sc.file, line: n.line, scope: sc, depth: depth, stack: (cur ? cur.stack.map((f) => ({fn: f.fn, file: f.file, line: f.line})) : []), resume: resume_2};
       if (IP && IP.opts.onPause) {
         IP.opts.onPause(dbg.paused);
       }
@@ -4239,7 +3948,7 @@ function OmiRipple() {
             return r;
           }
           cls = new PyClass(n.name, (bases.length ? bases : [OBJECT]), cs.v);
-          function each_k_3(k) {
+          function each_k_2(k) {
             let a;
             a = cs.v[k];
             if ((a instanceof SMethod) || (a instanceof CMethod)) {
@@ -4257,7 +3966,7 @@ function OmiRipple() {
               a.cls = cls;
             }
           }
-          Object.keys(cs.v).forEach(each_k_3);
+          Object.keys(cs.v).forEach(each_k_2);
           let v = cls;
           if (n.decos) {
             for (let i = n.decos.length - 1; i >= 0; i -= 1) {
@@ -4287,10 +3996,7 @@ function OmiRipple() {
                   if (!ok) {
                     const t = yield* ev(h.type, sc);
                     ts = Array.isArray(t) ? t : [t];
-                    function any_c(c) {
-                      return (c instanceof PyClass) && isSub(ex.exc.cls, c);
-                    }
-                    ok = ts.some(any_c);
+                    ok = ts.some((c) => ((c instanceof PyClass) && isSub(ex.exc.cls, c)));
                   }
                   if (ok) {
                     if (h.name) {
@@ -4355,19 +4061,13 @@ function OmiRipple() {
       case "global":
         {
           sc.glob = sc.glob || new Set();
-          function each_x_8(x) {
-            return sc.glob.add(x);
-          }
-          n.names.forEach(each_x_8);
+          n.names.forEach((x) => sc.glob.add(x));
           return undefined;
         }
       case "nonlocal":
         {
           sc.nl = sc.nl || new Set();
-          function each_x_9(x) {
-            return sc.nl.add(x);
-          }
-          n.names.forEach(each_x_9);
+          n.names.forEach((x) => sc.nl.add(x));
           return undefined;
         }
       case "del":
@@ -4403,12 +4103,12 @@ function OmiRipple() {
           const m = yield* IP.importMod(n.mod);
           for (let it of n.names) {
             if (it.name === "*") {
-              function each_k_4(k) {
+              function each_k_3(k) {
                 if (!k.startsWith("_")) {
                   setName(sc, k, m.attrs[k]);
                 }
               }
-              Object.keys(m.attrs).forEach(each_k_4);
+              Object.keys(m.attrs).forEach(each_k_3);
               continue;
             }
             const v = m.attrs[it.name];
@@ -4488,22 +4188,16 @@ function OmiRipple() {
   }
   function host(spec) {
     let h;
-    function fn_3() {
-      return undefined;
-    }
     function fn_n(n) {
       throw err("AttributeError", (("can't set '" + n) + "'"));
     }
-    function _type() {
-      return spec.type || "object";
-    }
-    h = {__host: true, spec: spec, $get: (spec.get || (fn_3)), $set: (spec.set || (fn_n)), $type: _type, $repr: (spec.repr || null)};
-    function each_k_5(k) {
+    h = {__host: true, spec: spec, $get: (spec.get || (() => undefined)), $set: (spec.set || (fn_n)), $type: () => (spec.type || "object"), $repr: (spec.repr || null)};
+    function each_k_4(k) {
       if (spec[k]) {
         h[("$" + k)] = spec[k];
       }
     }
-    ["item", "setItem", "call", "iter", "has", "len", "binop"].forEach(each_k_5);
+    ["item", "setItem", "call", "iter", "has", "len", "binop"].forEach(each_k_4);
     return h;
   }
   hashId = new WeakMap();
@@ -4566,57 +4260,27 @@ function OmiRipple() {
     }
     throw err("TypeError", (("float() argument must be a string or a number, not '" + typeName(v)) + "'"));
   }
-  function mk_type_fn_a(a, k) {
-    return a.length ? toInt(a[0], ((a[1] !== undefined) ? a[1] : kwGet(k, "base"))) : 0;
-  }
-  function mk_type_fn_v(v) {
-    return ((typeof v) === "number") && Number.isInteger(v);
-  }
-  T_INT = mkType("int", mk_type_fn_a, mk_type_fn_v, NUMM);
-  function mk_type_fn_a_2(a) {
-    return a.length ? toFloat(a[0]) : 0;
-  }
-  function mk_type_fn_v_2(v) {
-    return ((typeof v) === "number") && (!Number.isInteger(v));
-  }
-  T_FLOAT = mkType("float", mk_type_fn_a_2, mk_type_fn_v_2, NUMM);
-  function mk_type_fn_a_3(a) {
-    return a.length ? truthy(a[0]) : false;
-  }
-  function mk_type_fn_v_3(v) {
-    return (typeof v) === "boolean";
-  }
-  T_BOOL = mkType("bool", mk_type_fn_a_3, mk_type_fn_v_3, null);
-  function* mk_type_fn_a_4(a) {
+  T_INT = mkType("int", (a, k) => (a.length ? toInt(a[0], ((a[1] !== undefined) ? a[1] : kwGet(k, "base"))) : 0), (v) => (((typeof v) === "number") && Number.isInteger(v)), NUMM);
+  T_FLOAT = mkType("float", (a) => (a.length ? toFloat(a[0]) : 0), (v) => (((typeof v) === "number") && (!Number.isInteger(v))), NUMM);
+  T_BOOL = mkType("bool", (a) => (a.length ? truthy(a[0]) : false), (v) => ((typeof v) === "boolean"), null);
+  function* mk_type_fn_a(a) {
     return a.length ? ((yield* str(a[0]))) : "";
   }
-  function mk_type_fn_v_4(v) {
-    return (typeof v) === "string";
-  }
-  T_STR = mkType("str", mk_type_fn_a_4, mk_type_fn_v_4, STR, true);
-  function* mk_type_fn_a_5(a) {
+  T_STR = mkType("str", mk_type_fn_a, (v) => ((typeof v) === "string"), STR, true);
+  function* mk_type_fn_a_2(a) {
     return a.length ? ((yield* toList(a[0]))).slice() : [];
   }
-  function mk_type_fn_v_5(v) {
-    return Array.isArray(v) && (!v.__t);
-  }
-  T_LIST = mkType("list", mk_type_fn_a_5, mk_type_fn_v_5, LIST, true);
-  function* mk_type_fn_a_6(a) {
+  T_LIST = mkType("list", mk_type_fn_a_2, (v) => (Array.isArray(v) && (!v.__t)), LIST, true);
+  function* mk_type_fn_a_3(a) {
     return mkT((a.length ? ((yield* toList(a[0]))).slice() : []));
   }
-  function mk_type_fn_v_6(v) {
-    return isTuple(v);
-  }
-  T_TUPLE = mkType("tuple", mk_type_fn_a_6, mk_type_fn_v_6, TUPLE, true);
-  function* mk_type_fn_a_7(a, k) {
+  T_TUPLE = mkType("tuple", mk_type_fn_a_3, (v) => isTuple(v), TUPLE, true);
+  function* mk_type_fn_a_4(a, k) {
     let d, p;
     d = new Dict();
     if (a.length) {
       if (a[0] instanceof Dict) {
-        function each_e_6(e) {
-          return d.set(e[0], e[1]);
-        }
-        a[0].items().forEach(each_e_6);
+        a[0].items().forEach((e) => d.set(e[0], e[1]));
       } else {
         for (let e of (yield* toList(a[0]))) {
           p = yield* toList(e);
@@ -4628,83 +4292,47 @@ function OmiRipple() {
       }
     }
     if (k) {
-      function each_x_10(x) {
-        return d.set(x, k[x]);
-      }
-      Object.keys(k).forEach(each_x_10);
+      Object.keys(k).forEach((x) => d.set(x, k[x]));
     }
     return d;
-  }
-  function mk_type_fn_v_7(v) {
-    return v instanceof Dict;
   }
   function fn_fn_a(a) {
     let d;
     d = new Dict();
-    function each_x_11(x) {
-      return d.set(x, ((a.length > 1) ? a[1] : null));
-    }
-    run0(toList(a[0])).forEach(each_x_11);
+    run0(toList(a[0])).forEach((x) => d.set(x, ((a.length > 1) ? a[1] : null)));
     return d;
   }
-  T_DICT = mkType("dict", mk_type_fn_a_7, mk_type_fn_v_7, DICT, true, {fromkeys: fn("fromkeys", fn_fn_a)});
-  function* mk_type_fn_a_8(a) {
+  T_DICT = mkType("dict", mk_type_fn_a_4, (v) => (v instanceof Dict), DICT, true, {fromkeys: fn("fromkeys", fn_fn_a)});
+  function* mk_type_fn_a_5(a) {
     return new PySet((a.length ? ((yield* toList(a[0]))) : []));
   }
-  function mk_type_fn_v_8(v) {
-    return v instanceof PySet;
-  }
-  T_SET = mkType("set", mk_type_fn_a_8, mk_type_fn_v_8, SETM, true);
-  function* mk_type_fn_a_9(a) {
+  T_SET = mkType("set", mk_type_fn_a_5, (v) => (v instanceof PySet), SETM, true);
+  function* mk_type_fn_a_6(a) {
     return new PySet((a.length ? ((yield* toList(a[0]))) : []));
   }
-  function mk_type_fn_v_9(v) {
-    return v instanceof PySet;
-  }
-  mkType("frozenset", mk_type_fn_a_9, mk_type_fn_v_9, SETM, true);
-  function mk_type_fn_a_10(a) {
+  mkType("frozenset", mk_type_fn_a_6, (v) => (v instanceof PySet), SETM, true);
+  function mk_type_fn_a_7(a) {
     let n, r;
     need(a, 1, 3, "range");
-    function map_x_4(x) {
-      return intArg(x, "range() argument");
-    }
-    n = a.map(map_x_4);
+    n = a.map((x) => intArg(x, "range() argument"));
     r = (n.length === 1) ? new Range(0, n[0], 1) : new Range(n[0], n[1], ((n[2] === undefined) ? 1 : n[2]));
     if (r.s === 0) {
       throw err("ValueError", "range() arg 3 must not be zero");
     }
     return r;
   }
-  function mk_type_fn_v_10(v) {
-    return v instanceof Range;
-  }
-  mkType("range", mk_type_fn_a_10, mk_type_fn_v_10, {});
-  function mk_type_fn() {
-    return new PyInst(OBJECT);
-  }
-  function mk_type_fn_2() {
-    return true;
-  }
-  mkType("object", mk_type_fn, mk_type_fn_2, {});
+  mkType("range", mk_type_fn_a_7, (v) => (v instanceof Range), {});
+  mkType("object", () => new PyInst(OBJECT), () => true, {});
   OBJECT.attrs.__init__ = NONE_FN;
-  function each_k_6(k) {
+  function each_k_5(k) {
     BI[k] = EXC[k];
   }
-  Object.keys(EXC).forEach(each_k_6);
+  Object.keys(EXC).forEach(each_k_5);
   BI.NotImplemented = NotImpl;
   BI.Ellipsis = null;
-  function fn_fn_a_2(a) {
-    return new SMethod(a[0]);
-  }
-  BI.staticmethod = fn("staticmethod", fn_fn_a_2);
-  function fn_fn_a_3(a) {
-    return new CMethod(a[0]);
-  }
-  BI.classmethod = fn("classmethod", fn_fn_a_3);
-  function fn_fn_a_4(a) {
-    return new Prop(a[0], (a[1] || null));
-  }
-  BI.property = fn("property", fn_fn_a_4);
+  BI.staticmethod = fn("staticmethod", (a) => new SMethod(a[0]));
+  BI.classmethod = fn("classmethod", (a) => new CMethod(a[0]));
+  BI.property = fn("property", (a) => new Prop(a[0], (a[1] || null)));
   function fn_fn() {
     throw err("RuntimeError", "super() only works inside a method");
   }
@@ -4805,10 +4433,7 @@ function OmiRipple() {
     let items, t, c, s;
     items = yield* toList(a[0]);
     t = (a.length > 1) ? a[1] : kwGet(k, "start", 0);
-    function all_x_6(x) {
-      return (typeof x) === "number";
-    }
-    if (((typeof t) === "number") && items.every(all_x_6)) {
+    if (((typeof t) === "number") && items.every((x) => ((typeof x) === "number"))) {
       c = 0;
       for (let x of items) {
         s = t + x;
@@ -4834,10 +4459,7 @@ function OmiRipple() {
   function* def_fn_a_10(a, k) {
     let st;
     st = (a.length > 1) ? a[1] : kwGet(k, "start", 0);
-    function map_x_5(x, i) {
-      return mkT([(i + st), x]);
-    }
-    return ((yield* toList(a[0]))).map(map_x_5);
+    return ((yield* toList(a[0]))).map((x, i) => mkT([(i + st), x]));
   }
   def_("enumerate", def_fn_a_10, true);
   function* def_fn_a_11(a) {
@@ -4846,16 +4468,10 @@ function OmiRipple() {
     for (let x of a) {
       ls.push((yield* toList(x)));
     }
-    function map_l(l) {
-      return l.length;
-    }
-    n = ls.length ? Math.min(...ls.map(map_l)) : 0;
+    n = ls.length ? Math.min(...ls.map((l) => l.length)) : 0;
     o = [];
     for (let i = 0; i < n; i += 1) {
-      function map_l_2(l) {
-        return l[i];
-      }
-      o.push(mkT(ls.map(map_l_2)));
+      o.push(mkT(ls.map((l) => l[i])));
     }
     return o;
   }
@@ -4866,16 +4482,10 @@ function OmiRipple() {
     for (let x of a.slice(1)) {
       ls.push((yield* toList(x)));
     }
-    function map_l_3(l) {
-      return l.length;
-    }
-    n = Math.min(...ls.map(map_l_3));
+    n = Math.min(...ls.map((l) => l.length));
     o = [];
     for (let i = 0; i < n; i += 1) {
-      function map_l_4(l) {
-        return l[i];
-      }
-      o.push((yield* callv(a[0], ls.map(map_l_4))));
+      o.push((yield* callv(a[0], ls.map((l) => l[i]))));
     }
     return o;
   }
@@ -4917,34 +4527,19 @@ function OmiRipple() {
     return yield* fmtValue(a[0], null, (a[1] || ""));
   }
   def_("format", def_fn_a_17, true);
+  def_("chr", (a) => String.fromCodePoint(intArg(a[0])));
   function def_fn_a_18(a) {
-    return String.fromCodePoint(intArg(a[0]));
-  }
-  def_("chr", def_fn_a_18);
-  function def_fn_a_19(a) {
-    if (((typeof a[0]) !== "string") || ([...a[0]].length !== 1)) {
+    if (((typeof a[0]) !== "string") || (Array.from(a[0]).length !== 1)) {
       throw err("TypeError", "ord() expected a character");
     }
     return a[0].codePointAt(0);
   }
-  def_("ord", def_fn_a_19);
-  function def_fn_a_20(a) {
-    return (a[0] < 0) ? ("-0x" + ((-a[0])).toString(16)) : ("0x" + a[0].toString(16));
-  }
-  def_("hex", def_fn_a_20);
-  function def_fn_a_21(a) {
-    return (a[0] < 0) ? ("-0b" + ((-a[0])).toString(2)) : ("0b" + a[0].toString(2));
-  }
-  def_("bin", def_fn_a_21);
-  function def_fn_a_22(a) {
-    return (a[0] < 0) ? ("-0o" + ((-a[0])).toString(8)) : ("0o" + a[0].toString(8));
-  }
-  def_("oct", def_fn_a_22);
-  function def_fn_a_23(a) {
-    return mkT([fdiv(a[0], a[1]), pmod(a[0], a[1])]);
-  }
-  def_("divmod", def_fn_a_23);
-  function def_fn_a_24(a) {
+  def_("ord", def_fn_a_18);
+  def_("hex", (a) => ((a[0] < 0) ? ("-0x" + ((-a[0])).toString(16)) : ("0x" + a[0].toString(16))));
+  def_("bin", (a) => ((a[0] < 0) ? ("-0b" + ((-a[0])).toString(2)) : ("0b" + a[0].toString(2))));
+  def_("oct", (a) => ((a[0] < 0) ? ("-0o" + ((-a[0])).toString(8)) : ("0o" + a[0].toString(8))));
+  def_("divmod", (a) => mkT([fdiv(a[0], a[1]), pmod(a[0], a[1])]));
+  function def_fn_a_19(a) {
     let m;
     if (a.length > 2) {
       let r = 1n, b = BigInt(a[0]) % BigInt(a[2]), e = BigInt(a[1]);
@@ -4954,8 +4549,8 @@ function OmiRipple() {
     }
     return numop("**", a[0], a[1]);
   }
-  def_("pow", def_fn_a_24);
-  function def_fn_a_25(a) {
+  def_("pow", def_fn_a_19);
+  function def_fn_a_20(a) {
     let v, t;
     v = a[0];
     t = a[1];
@@ -4964,36 +4559,27 @@ function OmiRipple() {
     }
     return Array.isArray(t) ? t.some(one) : one(t);
   }
-  def_("isinstance", def_fn_a_25);
-  function def_fn_a_26(a) {
+  def_("isinstance", def_fn_a_20);
+  function def_fn_a_21(a) {
     function one(c) {
       return ((a[0] instanceof PyClass) && (c instanceof PyClass)) && isSub(a[0], c);
     }
     return Array.isArray(a[1]) ? a[1].some(one) : one(a[1]);
   }
-  def_("issubclass", def_fn_a_26);
+  def_("issubclass", def_fn_a_21);
   typeObjs = {};
-  function def_fn_a_27(a) {
+  function def_fn_a_22(a) {
     let v, n;
     v = a[0];
     if (v instanceof PyInst) {
       return v.cls;
     }
     n = typeName(v);
-    function fn_4() {
-      return null;
-    }
-    function fn_5() {
-      return false;
-    }
-    return (BI[n] || typeObjs[n]) || (typeObjs[n] = new BType(n, fn_4, fn_5, null));
+    return (BI[n] || typeObjs[n]) || (typeObjs[n] = new BType(n, () => null, () => false, null));
   }
-  def_("type", def_fn_a_27);
-  function def_fn_a_28(a) {
-    return (((((a[0] instanceof PyFunc) || (a[0] instanceof BFn)) || (a[0] instanceof Bound)) || (a[0] instanceof PyClass)) || ((a[0] instanceof PyInst) && (!(!findAttr(a[0].cls, "__call__"))))) || (isHost(a[0]) && (!(!a[0].$call)));
-  }
-  def_("callable", def_fn_a_28);
-  function* def_fn_a_29(a) {
+  def_("type", def_fn_a_22);
+  def_("callable", (a) => ((((((a[0] instanceof PyFunc) || (a[0] instanceof BFn)) || (a[0] instanceof Bound)) || (a[0] instanceof PyClass)) || ((a[0] instanceof PyInst) && (!(!findAttr(a[0].cls, "__call__"))))) || (isHost(a[0]) && (!(!a[0].$call)))));
+  function* def_fn_a_23(a) {
     try {
       yield* getAttr(a[0], a[1]);
       return true;
@@ -5007,8 +4593,8 @@ function OmiRipple() {
       }
     }
   }
-  def_("hasattr", def_fn_a_29, true);
-  function* def_fn_a_30(a) {
+  def_("hasattr", def_fn_a_23, true);
+  function* def_fn_a_24(a) {
     try {
       return yield* getAttr(a[0], a[1]);
     } catch (__e6) {
@@ -5021,20 +4607,20 @@ function OmiRipple() {
       }
     }
   }
-  def_("getattr", def_fn_a_30, true);
-  function* def_fn_a_31(a) {
+  def_("getattr", def_fn_a_24, true);
+  function* def_fn_a_25(a) {
     yield* setAttr(a[0], a[1], a[2]);
     return null;
   }
-  def_("setattr", def_fn_a_31, true);
-  function def_fn_a_32(a) {
+  def_("setattr", def_fn_a_25, true);
+  function def_fn_a_26(a) {
     if (a[0] instanceof PyInst) {
       delete a[0].d[a[1]];
     }
     return null;
   }
-  def_("delattr", def_fn_a_32);
-  function def_fn_a_33(a) {
+  def_("delattr", def_fn_a_26);
+  function def_fn_a_27(a) {
     let v;
     v = a[0];
     if ((v === null) || ((typeof v) !== "object")) {
@@ -5045,12 +4631,12 @@ function OmiRipple() {
     }
     return hashId.get(v);
   }
-  def_("id", def_fn_a_33);
-  function* def_fn_a_34(a) {
+  def_("id", def_fn_a_27);
+  function* def_fn_a_28(a) {
     return new PyIter(((yield* toList(a[0]))).slice());
   }
-  def_("iter", def_fn_a_34, true);
-  function* def_fn_a_35(a) {
+  def_("iter", def_fn_a_28, true);
+  function* def_fn_a_29(a) {
     let it, f;
     it = a[0];
     if (it instanceof PyIter) {
@@ -5070,25 +4656,16 @@ function OmiRipple() {
     }
     throw err("TypeError", (("'" + typeName(it)) + "' object is not an iterator"));
   }
-  def_("next", def_fn_a_35, true);
-  function def_fn_a_36(a) {
-    return (IP && IP.opts.ask) ? IP.opts.ask((a.length ? strSync(a[0]) : "")) : "";
-  }
-  def_("input", def_fn_a_36);
-  function def_fn_a_37(a) {
+  def_("next", def_fn_a_29, true);
+  def_("input", (a) => ((IP && IP.opts.ask) ? IP.opts.ask((a.length ? strSync(a[0]) : "")) : ""));
+  function def_fn_a_30(a) {
     let v, n;
     v = a[0];
     n = [];
     if (v instanceof PyInst) {
-      function map_c(c) {
-        return Object.keys(c.attrs);
-      }
-      n = Object.keys(v.d).concat(...mroOf(v.cls).map(map_c));
+      n = Object.keys(v.d).concat(...mroOf(v.cls).map((c) => Object.keys(c.attrs)));
     } else if (v instanceof PyClass) {
-      function map_c_2(c) {
-        return Object.keys(c.attrs);
-      }
-      n = [].concat(...mroOf(v).map(map_c_2));
+      n = [].concat(...mroOf(v).map((c) => Object.keys(c.attrs)));
     } else if (v instanceof Module) {
       n = Object.keys(v.attrs);
     } else if (isHost(v) && v.spec.keys) {
@@ -5102,25 +4679,19 @@ function OmiRipple() {
     } else if (v instanceof PySet) {
       n = Object.keys(SETM);
     }
-    function keep_x_9(x) {
-      return !x.startsWith("__");
-    }
-    return Array.from(new Set(n)).filter(keep_x_9).sort();
+    return Array.from(new Set(n)).filter((x) => (!x.startsWith("__"))).sort();
   }
-  def_("dir", def_fn_a_37);
-  function def_fn_a_38(a) {
+  def_("dir", def_fn_a_30);
+  function def_fn_a_31(a) {
     let d;
     d = new Dict();
     if (a[0] instanceof PyInst) {
-      function each_k_7(k) {
-        return d.set(k, a[0].d[k]);
-      }
-      Object.keys(a[0].d).forEach(each_k_7);
+      Object.keys(a[0].d).forEach((k) => d.set(k, a[0].d[k]));
     }
     return d;
   }
-  def_("vars", def_fn_a_38);
-  function* def_fn_a_39(a) {
+  def_("vars", def_fn_a_31);
+  function* def_fn_a_32(a) {
     if ((typeof a[0]) !== "string") {
       throw err("TypeError", "eval() arg 1 must be a string");
     }
@@ -5138,7 +4709,7 @@ function OmiRipple() {
     }
     return yield* ev(ast, IP.G);
   }
-  def_("eval", def_fn_a_39, true);
+  def_("eval", def_fn_a_32, true);
   function def_fn() {
     throw Object.assign(Error("exit"), {rpAbort: true, rpExit: true});
   }
@@ -5168,18 +4739,18 @@ function OmiRipple() {
     }
     if (v instanceof Dict) {
       const o = {};
-      function each_e_7(e) {
+      function each_e_2(e) {
         o[(((typeof e[0]) === "string") ? e[0] : strSync(e[0]))] = toJs(e[1]);
       }
-      v.items().forEach(each_e_7);
+      v.items().forEach(each_e_2);
       return o;
     }
     if (v instanceof PyInst) {
       const o = {};
-      function each_k_8(k) {
+      function each_k_6(k) {
         o[k] = toJs(v.d[k]);
       }
-      Object.keys(v.d).forEach(each_k_8);
+      Object.keys(v.d).forEach(each_k_6);
       return o;
     }
     throw err("TypeError", (("Object of type " + typeName(v)) + " is not JSON serializable"));
@@ -5196,29 +4767,20 @@ function OmiRipple() {
       return v.map(fromJs);
     }
     d = new Dict();
-    function each_k_9(k) {
-      return d.set(k, fromJs(v[k]));
-    }
-    Object.keys(v).forEach(each_k_9);
+    Object.keys(v).forEach((k) => d.set(k, fromJs(v[k])));
     return d;
   }
   function mf(f) {
-    function fn_a_6(a) {
-      function map_x_6(x) {
-        return ((typeof x) === "boolean") ? (+x) : x;
-      }
-      return f(...a.map(map_x_6));
-    }
-    return fn_a_6;
+    return (a) => f(...a.map((x) => (((typeof x) === "boolean") ? (+x) : x)));
   }
   function num1(nm, f) {
-    function fn_fn_a_5(a) {
+    function fn_fn_a_2(a) {
       if (((typeof a[0]) !== "number") && ((typeof a[0]) !== "boolean")) {
         throw err("TypeError", ("must be real number, not " + typeName(a[0])));
       }
       return f((+a[0]));
     }
-    return fn(nm, fn_fn_a_5);
+    return fn(nm, fn_fn_a_2);
   }
   function gcd(a, b) {
     a = Math.abs(a);
@@ -5246,28 +4808,13 @@ function OmiRipple() {
     }
     return Math.log10(x);
   }
-  function fn_fn_a_6(a) {
+  function fn_fn_a_3(a) {
     if (a[0] <= 0) {
       throw err("ValueError", "math domain error");
     }
     return (a.length > 1) ? (Math.log(a[0]) / Math.log(a[1])) : Math.log(a[0]);
   }
-  function mf_fn_a(a, b) {
-    return a % b;
-  }
-  function mf_fn_a_2(a, b) {
-    return Math.sign(b) * Math.abs(a);
-  }
-  function num1_fn_x_4(x) {
-    return (x * 180) / Math.PI;
-  }
-  function num1_fn_x_5(x) {
-    return (x * Math.PI) / 180;
-  }
-  function num1_fn_x_6(x) {
-    return (x === Infinity) || (x === (-Infinity));
-  }
-  function fn_fn_a_7(a) {
+  function fn_fn_a_4(a) {
     let n, r;
     n = intArg(a[0]);
     if (n < 0) {
@@ -5279,19 +4826,7 @@ function OmiRipple() {
     }
     return r;
   }
-  function fn_fn_a_8(a) {
-    function reduce_x(x, y) {
-      return gcd(x, y);
-    }
-    return a.reduce(reduce_x, 0);
-  }
-  function fn_fn_a_9(a) {
-    function reduce_x_2(x, y) {
-      return (x && y) ? (Math.abs((x * y)) / gcd(x, y)) : 0;
-    }
-    return a.reduce(reduce_x_2, 1);
-  }
-  function fn_fn_a_10(a) {
+  function fn_fn_a_5(a) {
     let r, n, k;
     r = 1;
     n = a[0];
@@ -5301,7 +4836,7 @@ function OmiRipple() {
     }
     return Math.round(r);
   }
-  function fn_fn_a_11(a) {
+  function fn_fn_a_6(a) {
     let r;
     r = 1;
     for (let i = 0; i < (((a[1] === undefined) ? a[0] : a[1])); i += 1) {
@@ -5309,23 +4844,14 @@ function OmiRipple() {
     }
     return r;
   }
-  function fn_fn_a_12(a) {
-    function reduce_x_3(x, y) {
-      return x * y;
-    }
-    return run0(toList(a[0])).reduce(reduce_x_3, 1);
-  }
-  function fn_fn_a_13(a, k) {
+  function fn_fn_a_7(a, k) {
     let rt, at;
     rt = kwGet(k, "rel_tol", 1e-9);
     at = kwGet(k, "abs_tol", 0);
     return Math.abs((a[0] - a[1])) <= Math.max((rt * Math.max(Math.abs(a[0]), Math.abs(a[1]))), at);
   }
-  MATH = {pi: Math.PI, e: Math.E, tau: (2 * Math.PI), inf: Infinity, nan: NaN, sqrt: num1("sqrt", num1_fn_x), sin: num1("sin", Math.sin), cos: num1("cos", Math.cos), tan: num1("tan", Math.tan), asin: num1("asin", Math.asin), acos: num1("acos", Math.acos), atan: num1("atan", Math.atan), sinh: num1("sinh", Math.sinh), cosh: num1("cosh", Math.cosh), tanh: num1("tanh", Math.tanh), exp: num1("exp", Math.exp), floor: num1("floor", Math.floor), ceil: num1("ceil", Math.ceil), trunc: num1("trunc", Math.trunc), fabs: num1("fabs", Math.abs), log2: num1("log2", num1_fn_x_2), log10: num1("log10", num1_fn_x_3), log: fn("log", fn_fn_a_6), atan2: fn("atan2", mf(Math.atan2)), pow: fn("pow", mf(Math.pow)), hypot: fn("hypot", mf(Math.hypot)), fmod: fn("fmod", mf(mf_fn_a)), copysign: fn("copysign", mf(mf_fn_a_2)), degrees: num1("degrees", num1_fn_x_4), radians: num1("radians", num1_fn_x_5), isnan: num1("isnan", isNaN), isinf: num1("isinf", num1_fn_x_6), isfinite: num1("isfinite", isFinite), factorial: fn("factorial", fn_fn_a_7), gcd: fn("gcd", fn_fn_a_8), lcm: fn("lcm", fn_fn_a_9), comb: fn("comb", fn_fn_a_10), perm: fn("perm", fn_fn_a_11), prod: fn("prod", fn_fn_a_12), isclose: fn("isclose", fn_fn_a_13)};
-  function fn_fn_2() {
-    return rnd();
-  }
-  function fn_fn_a_14(a) {
+  MATH = {pi: Math.PI, e: Math.E, tau: (2 * Math.PI), inf: Infinity, nan: NaN, sqrt: num1("sqrt", num1_fn_x), sin: num1("sin", Math.sin), cos: num1("cos", Math.cos), tan: num1("tan", Math.tan), asin: num1("asin", Math.asin), acos: num1("acos", Math.acos), atan: num1("atan", Math.atan), sinh: num1("sinh", Math.sinh), cosh: num1("cosh", Math.cosh), tanh: num1("tanh", Math.tanh), exp: num1("exp", Math.exp), floor: num1("floor", Math.floor), ceil: num1("ceil", Math.ceil), trunc: num1("trunc", Math.trunc), fabs: num1("fabs", Math.abs), log2: num1("log2", num1_fn_x_2), log10: num1("log10", num1_fn_x_3), log: fn("log", fn_fn_a_3), atan2: fn("atan2", mf(Math.atan2)), pow: fn("pow", mf(Math.pow)), hypot: fn("hypot", mf(Math.hypot)), fmod: fn("fmod", mf((a, b) => (a % b))), copysign: fn("copysign", mf((a, b) => (Math.sign(b) * Math.abs(a)))), degrees: num1("degrees", (x) => ((x * 180) / Math.PI)), radians: num1("radians", (x) => ((x * Math.PI) / 180)), isnan: num1("isnan", isNaN), isinf: num1("isinf", (x) => ((x === Infinity) || (x === (-Infinity)))), isfinite: num1("isfinite", isFinite), factorial: fn("factorial", fn_fn_a_4), gcd: fn("gcd", (a) => a.reduce((x, y) => gcd(x, y), 0)), lcm: fn("lcm", (a) => a.reduce((x, y) => ((x && y) ? (Math.abs((x * y)) / gcd(x, y)) : 0), 1)), comb: fn("comb", fn_fn_a_5), perm: fn("perm", fn_fn_a_6), prod: fn("prod", (a) => run0(toList(a[0])).reduce((x, y) => (x * y), 1)), isclose: fn("isclose", fn_fn_a_7)};
+  function fn_fn_a_8(a) {
     let s, t;
     s = 0;
     t = String(a[0]);
@@ -5335,7 +4861,7 @@ function OmiRipple() {
     seedState = s;
     return null;
   }
-  function fn_fn_a_15(a) {
+  function fn_fn_a_9(a) {
     let lo, hi;
     lo = intArg(a[0]);
     hi = intArg(a[1]);
@@ -5344,7 +4870,7 @@ function OmiRipple() {
     }
     return lo + Math.floor((rnd() * (((hi - lo) + 1))));
   }
-  function fn_fn_a_16(a) {
+  function fn_fn_a_10(a) {
     let r;
     r = (a.length === 1) ? new Range(0, a[0], 1) : new Range(a[0], a[1], (a[2] || 1));
     if (r.len <= 0) {
@@ -5352,16 +4878,13 @@ function OmiRipple() {
     }
     return r.a + (Math.floor((rnd() * r.len)) * r.s);
   }
-  function fn_fn_a_17(a) {
-    return a[0] + (rnd() * ((a[1] - a[0])));
-  }
-  function fn_fn_a_18(a) {
+  function fn_fn_a_11(a) {
     let u, v;
     u = 1 - rnd();
     v = rnd();
     return ((a[0] || 0)) + (((((a[1] === undefined) ? 1 : a[1])) * Math.sqrt(((-2) * Math.log(u)))) * Math.cos(((2 * Math.PI) * v)));
   }
-  function* fn_fn_a_19(a) {
+  function* fn_fn_a_12(a) {
     let l;
     l = yield* toList(a[0]);
     if (!l.length) {
@@ -5369,7 +4892,7 @@ function OmiRipple() {
     }
     return l[Math.floor((rnd() * l.length))];
   }
-  function* fn_fn_a_20(a, k) {
+  function* fn_fn_a_13(a, k) {
     let l, n, o;
     l = yield* toList(a[0]);
     n = kwGet(k, "k", 1);
@@ -5379,7 +4902,7 @@ function OmiRipple() {
     }
     return o;
   }
-  function fn_fn_a_21(a) {
+  function fn_fn_a_14(a) {
     let l, j;
     l = a[0];
     for (let i = l.length - 1; i > 0; i -= 1) {
@@ -5388,7 +4911,7 @@ function OmiRipple() {
     }
     return null;
   }
-  function* fn_fn_a_22(a) {
+  function* fn_fn_a_15(a) {
     let l, n, j;
     l = ((yield* toList(a[0]))).slice();
     n = a[1];
@@ -5401,37 +4924,19 @@ function OmiRipple() {
     }
     return l.slice(0, n);
   }
-  RANDOM = {random: fn("random", fn_fn_2), seed: fn("seed", fn_fn_a_14), randint: fn("randint", fn_fn_a_15), randrange: fn("randrange", fn_fn_a_16), uniform: fn("uniform", fn_fn_a_17), gauss: fn("gauss", fn_fn_a_18), choice: fn("choice", fn_fn_a_19, true), choices: fn("choices", fn_fn_a_20, true), shuffle: fn("shuffle", fn_fn_a_21), sample: fn("sample", fn_fn_a_22, true)};
+  RANDOM = {random: fn("random", () => rnd()), seed: fn("seed", fn_fn_a_8), randint: fn("randint", fn_fn_a_9), randrange: fn("randrange", fn_fn_a_10), uniform: fn("uniform", (a) => (a[0] + (rnd() * ((a[1] - a[0]))))), gauss: fn("gauss", fn_fn_a_11), choice: fn("choice", fn_fn_a_12, true), choices: fn("choices", fn_fn_a_13, true), shuffle: fn("shuffle", fn_fn_a_14), sample: fn("sample", fn_fn_a_15, true)};
   T0 = Date.now();
-  function fn_fn_3() {
-    return Date.now() / 1000;
-  }
-  function fn_fn_4() {
-    return ((Date.now() - T0)) / 1000;
-  }
-  function fn_fn_5() {
-    return ((((typeof performance) !== "undefined") ? performance.now() : (Date.now() - T0))) / 1000;
-  }
-  function fn_fn_a_23(a) {
+  function fn_fn_a_16(a) {
     let ms;
     ms = Math.max(0, (+a[0])) * 1000;
-    function fn_ok(ok) {
-      function later_2() {
-        return ok(null);
-      }
-      return setTimeout(later_2, ms);
-    }
-    return new Promise(fn_ok);
+    return new Promise((ok) => setTimeout(() => ok(null), ms));
   }
-  function fn_fn_6() {
-    return new Date().toString();
-  }
-  TIME = {time: fn("time", fn_fn_3), monotonic: fn("monotonic", fn_fn_4), perf_counter: fn("perf_counter", fn_fn_5), sleep: fn("sleep", fn_fn_a_23), ctime: fn("ctime", fn_fn_6)};
+  TIME = {time: fn("time", () => (Date.now() / 1000)), monotonic: fn("monotonic", () => (((Date.now() - T0)) / 1000)), perf_counter: fn("perf_counter", () => (((((typeof performance) !== "undefined") ? performance.now() : (Date.now() - T0))) / 1000)), sleep: fn("sleep", fn_fn_a_16), ctime: fn("ctime", () => new Date().toString())};
   BI.sleep = TIME.sleep;
   function walkJson(v) {
     return fromJs(v);
   }
-  function fn_fn_a_24(a) {
+  function fn_fn_a_17(a) {
     try {
       return walkJson(JSON.parse(strArg(a[0], "the JSON text")));
     } catch (__e8) {
@@ -5444,18 +4949,18 @@ function OmiRipple() {
       }
     }
   }
-  function fn_fn_a_25(a, k) {
+  function fn_fn_a_18(a, k) {
     let ind, sk, o, sort;
     ind = kwGet(k, "indent", null);
     sk = truthy(kwGet(k, "sort_keys", false));
     o = toJs(a[0]);
     if (sk) {
       function fn_x(x) {
-        function reduce_r(r, y) {
+        function reduce_r_2(r, y) {
           r[y] = sort(x[y]);
           return r;
         }
-        return Array.isArray(x) ? x.map(sort) : (((x && ((typeof x) === "object")) ? Object.keys(x).sort().reduce(reduce_r, {}) : x));
+        return Array.isArray(x) ? x.map(sort) : (((x && ((typeof x) === "object")) ? Object.keys(x).sort().reduce(reduce_r_2, {}) : x));
       }
       sort = fn_x;
       o = sort(o);
@@ -5478,20 +4983,14 @@ function OmiRipple() {
       end = (ind === null) ? "" : ("\n" + " ".repeat((ind * lvl)));
       sep = (ind === null) ? ", " : ("," + pad);
       if (Array.isArray(x)) {
-        function map_y(y) {
-          return dump(y, (lvl + 1));
-        }
-        return x.length ? (((("[" + pad) + x.map(map_y).join(sep)) + end) + "]") : "[]";
+        return x.length ? (((("[" + pad) + x.map((y) => dump(y, (lvl + 1))).join(sep)) + end) + "]") : "[]";
       }
       ks = Object.keys(x);
-      function map_k_2(k) {
-        return (JSON.stringify(k) + ": ") + dump(x[k], (lvl + 1));
-      }
-      return ks.length ? (((("{" + pad) + ks.map(map_k_2).join(sep)) + end) + "}") : "{}";
+      return ks.length ? (((("{" + pad) + ks.map((k) => ((JSON.stringify(k) + ": ") + dump(x[k], (lvl + 1)))).join(sep)) + end) + "}") : "{}";
     }
     return dump(o, 0);
   }
-  JSONM = {loads: fn("loads", fn_fn_a_24), dumps: fn("dumps", fn_fn_a_25)};
+  JSONM = {loads: fn("loads", fn_fn_a_17), dumps: fn("dumps", fn_fn_a_18)};
   function reFlags(f) {
     return ((((f & 2) ? "i" : "")) + (((f & 8) ? "m" : ""))) + (((f & 16) ? "s" : ""));
   }
@@ -5501,9 +5000,6 @@ function OmiRipple() {
   function matchObj(m, str) {
     if (!m) {
       return null;
-    }
-    function repr_2() {
-      return ((((("<re.Match object; span=(" + m.index) + ", ") + ((m.index + m[0].length))) + "), match=") + strRepr(m[0])) + ">";
     }
     function item_2(i) {
       let v;
@@ -5517,58 +5013,37 @@ function OmiRipple() {
         return (v === undefined) ? null : v;
       }
       if (n === "group") {
-        function fn_fn_a_26(a) {
-          return (a.length <= 1) ? grp((a.length ? a[0] : 0)) : mkT(a.map(grp));
-        }
-        return fn("group", fn_fn_a_26);
+        return fn("group", (a) => ((a.length <= 1) ? grp((a.length ? a[0] : 0)) : mkT(a.map(grp))));
       }
       if (n === "groups") {
-        function fn_fn_7() {
-          function map_x_7(x) {
-            return (x === undefined) ? null : x;
-          }
-          return mkT(m.slice(1).map(map_x_7));
-        }
-        return fn("groups", fn_fn_7);
+        return fn("groups", () => mkT(m.slice(1).map((x) => ((x === undefined) ? null : x))));
       }
       if (n === "groupdict") {
-        function fn_fn_8() {
+        function fn_fn_2() {
           let d;
           d = new Dict();
           if (m.groups) {
-            function each_k_10(k) {
-              return d.set(k, ((m.groups[k] === undefined) ? null : m.groups[k]));
-            }
-            Object.keys(m.groups).forEach(each_k_10);
+            Object.keys(m.groups).forEach((k) => d.set(k, ((m.groups[k] === undefined) ? null : m.groups[k])));
           }
           return d;
         }
-        return fn("groupdict", fn_fn_8);
+        return fn("groupdict", fn_fn_2);
       }
       if (n === "start") {
-        function fn_fn_9() {
-          return m.index;
-        }
-        return fn("start", fn_fn_9);
+        return fn("start", () => m.index);
       }
       if (n === "end") {
-        function fn_fn_10() {
-          return m.index + m[0].length;
-        }
-        return fn("end", fn_fn_10);
+        return fn("end", () => (m.index + m[0].length));
       }
       if (n === "span") {
-        function fn_fn_11() {
-          return mkT([m.index, (m.index + m[0].length)]);
-        }
-        return fn("span", fn_fn_11);
+        return fn("span", () => mkT([m.index, (m.index + m[0].length)]));
       }
       if (n === "string") {
         return str;
       }
       return undefined;
     }
-    return host({type: "Match", repr: repr_2, item: item_2, get: get_3});
+    return host({type: "Match", repr: () => (((((("<re.Match object; span=(" + m.index) + ", ") + ((m.index + m[0].length))) + "), match=") + strRepr(m[0])) + ">"), item: item_2, get: get_3});
   }
   function mkRe(pat, flags) {
     let rx;
@@ -5598,10 +5073,7 @@ function OmiRipple() {
       while ((m = rx.exec(s)) && (((!cnt) || (n < cnt)))) {
         parts.push(s.slice(last, m.index));
         if ((typeof rep0) === "string") {
-          function replace_4(_, d, nm) {
-            return ((d ? m[(+d)] : m.groups[nm])) || "";
-          }
-          parts.push(rep0.replace(/\\(\d+)|\\g<(\w+)>/g, replace_4).replace(/\\n/g, "\n"));
+          parts.push(rep0.replace(/\\(\d+)|\\g<(\w+)>/g, (_, d, nm) => (((d ? m[(+d)] : m.groups[nm])) || "")).replace(/\\n/g, "\n"));
         } else {
           parts.push((yield* callv(rep0, [matchObj(m, s)])));
         }
@@ -5615,59 +5087,32 @@ function OmiRipple() {
       return parts.join("");
     }
     function get_4(n) {
-      function fn_fn_a_27(a) {
-        return one(a[0]);
-      }
-      function fn_fn_a_28(a) {
-        return one(a[0], "start");
-      }
-      function fn_fn_a_29(a) {
-        return one(a[0], "full");
-      }
-      function fn_fn_a_30(a) {
+      function fn_fn_a_20(a) {
         let o;
         o = [];
         let m;
         rx.lastIndex = 0;
         while (m = rx.exec(a[0])) {
-          function map_x_8(x) {
-            return (x === undefined) ? "" : x;
-          }
-          o.push(((m.length === 1) ? m[0] : (((m.length === 2) ? (((m[1] === undefined) ? "" : m[1])) : mkT(m.slice(1).map(map_x_8))))));
+          o.push(((m.length === 1) ? m[0] : (((m.length === 2) ? (((m[1] === undefined) ? "" : m[1])) : mkT(m.slice(1).map((x) => ((x === undefined) ? "" : x)))))));
           if (m[0] === "") {
             rx.lastIndex += 1;
           }
         }
         return o;
       }
-      function fn_fn_a_31(a) {
-        function map_x_9(x) {
-          return (x === undefined) ? null : x;
-        }
-        return a[0].split(RegExp(rx.source, rx.flags.replace("g", ""))).map(map_x_9);
-      }
-      return {search: fn("search", fn_fn_a_27), match: fn("match", fn_fn_a_28), fullmatch: fn("fullmatch", fn_fn_a_29), findall: fn("findall", fn_fn_a_30), sub: fn("sub", sub, true), split: fn("split", fn_fn_a_31), pattern: pat}[n];
+      return {search: fn("search", (a) => one(a[0])), match: fn("match", (a) => one(a[0], "start")), fullmatch: fn("fullmatch", (a) => one(a[0], "full")), findall: fn("findall", fn_fn_a_20), sub: fn("sub", sub, true), split: fn("split", (a) => a[0].split(RegExp(rx.source, rx.flags.replace("g", ""))).map((x) => ((x === undefined) ? null : x))), pattern: pat}[n];
     }
     return host({type: "Pattern", get: get_4});
   }
   function reCall(m) {
-    function fn_fn_a_32(a, k) {
-      return mkRe(a[0], ((a[2] !== undefined) ? a[2] : kwGet(k, "flags", 0))).$get(m).fn(a.slice(1));
-    }
-    return fn(m, fn_fn_a_32);
+    return fn(m, (a, k) => mkRe(a[0], ((a[2] !== undefined) ? a[2] : kwGet(k, "flags", 0))).$get(m).fn(a.slice(1)));
   }
-  function fn_fn_a_33(a, k) {
-    return mkRe(a[0], ((a[1] !== undefined) ? a[1] : kwGet(k, "flags", 0)));
-  }
-  function* fn_fn_a_34(a, k) {
+  function* fn_fn_a_21(a, k) {
     let p;
     p = mkRe(a[0], ((a[3] !== undefined) ? a[3] : kwGet(k, "flags", 0)));
     return yield* p.$get("sub").fn(a.slice(1, 3).concat(((((a[3] !== undefined) && ((typeof a[3]) === "number")) && false) ? [] : [])), k);
   }
-  function fn_fn_a_35(a) {
-    return a[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
-  REM = {IGNORECASE: 2, I: 2, MULTILINE: 8, M: 8, DOTALL: 16, S: 16, compile: fn("compile", fn_fn_a_33), search: reCall("search"), match: reCall("match"), fullmatch: reCall("fullmatch"), findall: reCall("findall"), split: reCall("split"), sub: fn("sub", fn_fn_a_34, true), escape: fn("escape", fn_fn_a_35)};
+  REM = {IGNORECASE: 2, I: 2, MULTILINE: 8, M: 8, DOTALL: 16, S: 16, compile: fn("compile", (a, k) => mkRe(a[0], ((a[1] !== undefined) ? a[1] : kwGet(k, "flags", 0)))), search: reCall("search"), match: reCall("match"), fullmatch: reCall("fullmatch"), findall: reCall("findall"), split: reCall("split"), sub: fn("sub", fn_fn_a_21, true), escape: fn("escape", (a) => a[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))};
   STRM = {ascii_lowercase: "abcdefghijklmnopqrstuvwxyz", ascii_uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", ascii_letters: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", digits: "0123456789", hexdigits: "0123456789abcdefABCDEF", punctuation: "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~", whitespace: " \t\n\r\u000b\f", printable: ""};
   DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -5676,54 +5121,15 @@ function OmiRipple() {
   }
   function dtObj(d, dateOnly) {
     function strf(f) {
-      function replace_5(_, c) {
-        return {Y: d.getFullYear(), y: p2((d.getFullYear() % 100)), m: p2((d.getMonth() + 1)), d: p2(d.getDate()), H: p2(d.getHours()), M: p2(d.getMinutes()), S: p2(d.getSeconds()), I: p2(((d.getHours() % 12) || 12)), p: ((d.getHours() < 12) ? "AM" : "PM"), A: DAYS[d.getDay()], a: DAYS[d.getDay()].slice(0, 3), B: MONTHS[d.getMonth()], b: MONTHS[d.getMonth()].slice(0, 3), j: String(Math.floor((((d - new Date(d.getFullYear(), 0, 0))) / 864e5))).padStart(3, "0"), f: "000000", w: d.getDay(), Z: "", "%": "%"}[c];
-      }
-      return f.replace(/%([YymdHMSIpAaBbjfwZ%])/g, replace_5);
+      return f.replace(/%([YymdHMSIpAaBbjfwZ%])/g, (_, c) => ({Y: d.getFullYear(), y: p2((d.getFullYear() % 100)), m: p2((d.getMonth() + 1)), d: p2(d.getDate()), H: p2(d.getHours()), M: p2(d.getMinutes()), S: p2(d.getSeconds()), I: p2(((d.getHours() % 12) || 12)), p: ((d.getHours() < 12) ? "AM" : "PM"), A: DAYS[d.getDay()], a: DAYS[d.getDay()].slice(0, 3), B: MONTHS[d.getMonth()], b: MONTHS[d.getMonth()].slice(0, 3), j: String(Math.floor((((d - new Date(d.getFullYear(), 0, 0))) / 864e5))).padStart(3, "0"), f: "000000", w: d.getDay(), Z: "", "%": "%"}[c]));
     }
     function iso() {
       return ((((d.getFullYear() + "-") + p2((d.getMonth() + 1))) + "-") + p2(d.getDate())) + ((dateOnly ? "" : ((((("T" + p2(d.getHours())) + ":") + p2(d.getMinutes())) + ":") + p2(d.getSeconds()))));
     }
-    function repr_3() {
-      return (((dateOnly ? "date(" : "datetime(")) + iso()) + ")";
-    }
-    function get_5(n) {
-      function fn_fn_a_36(a) {
-        return strf(a[0]);
-      }
-      function fn_fn_12() {
-        return iso();
-      }
-      function fn_fn_13() {
-        return ((d.getDay() + 6)) % 7;
-      }
-      function fn_fn_14() {
-        return d.getTime() / 1000;
-      }
-      return {year: d.getFullYear(), month: (d.getMonth() + 1), day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds(), strftime: fn("strftime", fn_fn_a_36), isoformat: fn("isoformat", fn_fn_12), weekday: fn("weekday", fn_fn_13), timestamp: fn("timestamp", fn_fn_14)}[n];
-    }
-    return host({type: (dateOnly ? "date" : "datetime"), repr: repr_3, get: get_5});
+    return host({type: (dateOnly ? "date" : "datetime"), repr: () => ((((dateOnly ? "date(" : "datetime(")) + iso()) + ")"), get: (n) => ({year: d.getFullYear(), month: (d.getMonth() + 1), day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds(), strftime: fn("strftime", (a) => strf(a[0])), isoformat: fn("isoformat", () => iso()), weekday: fn("weekday", () => (((d.getDay() + 6)) % 7)), timestamp: fn("timestamp", () => (d.getTime() / 1000))}[n])});
   }
-  function get_6(n) {
-    function fn_fn_15() {
-      return dtObj(new Date());
-    }
-    function fn_fn_16() {
-      return dtObj(new Date());
-    }
-    function fn_fn_a_37(a) {
-      return dtObj(new Date((a[0] * 1000)));
-    }
-    return {now: fn("now", fn_fn_15), today: fn("today", fn_fn_16), fromtimestamp: fn("fromtimestamp", fn_fn_a_37)}[n];
-  }
-  function get_7(n) {
-    function fn_fn_17() {
-      return dtObj(new Date(), true);
-    }
-    return {today: fn("today", fn_fn_17)}[n];
-  }
-  DATETIME = {datetime: host({type: "type", get: get_6}), date: host({type: "type", get: get_7})};
-  function* fn_fn_a_38(a) {
+  DATETIME = {datetime: host({type: "type", get: (n) => ({now: fn("now", () => dtObj(new Date())), today: fn("today", () => dtObj(new Date())), fromtimestamp: fn("fromtimestamp", (a) => dtObj(new Date((a[0] * 1000))))}[n])}), date: host({type: "type", get: (n) => ({today: fn("today", () => dtObj(new Date(), true))}[n])})};
+  function* fn_fn_a_22(a) {
     let d;
     d = new Dict();
     d.dflt = a[0] || null;
@@ -5734,7 +5140,7 @@ function OmiRipple() {
     }
     return d;
   }
-  COLL = {defaultdict: fn("defaultdict", fn_fn_a_38, true)};
+  COLL = {defaultdict: fn("defaultdict", fn_fn_a_22, true)};
   ABORT = {rpAbort: true};
   class Interp {
     constructor(opts) {
@@ -5796,31 +5202,28 @@ function OmiRipple() {
     }
     eachGlobal(f) {
       function seen(o) {
-        function each_k_11(k) {
+        function each_k_7(k) {
           if (o[k] !== undefined) {
             f(k, o[k]);
           }
         }
-        return Object.keys(o).forEach(each_k_11);
+        return Object.keys(o).forEach(each_k_7);
       }
       seen(this.G.v);
-      const each_n = (n) => {
-        return seen(this.loaded[n].attrs);
-      };
-      Object.keys(this.loaded).forEach(each_n);
+      Object.keys(this.loaded).forEach((n) => seen(this.loaded[n].attrs));
     }
     evalSync(src, fnName, args) {
       let self, ast, task, g, prev, r;
       self = this;
       ast = fnName ? null : parseProgram(src, true);
       task = {stack: [], label: "block"};
-      function* fn_6() {
+      function* fn_2() {
         if (fnName) {
           return yield* callv(lookup(self.G, fnName), (args || []));
         }
         return yield* ev(ast, self.G);
       }
-      g = fn_6();
+      g = fn_2();
       prev = cur;
       cur = task;
       try {
@@ -5901,11 +5304,11 @@ function OmiRipple() {
             y = r.value;
             if (y === TICK) {
               if ((Date.now() - sliceStart) > 8) {
-                function later_3() {
+                function later_2() {
                   sliceStart = Date.now();
                   step("next");
                 }
-                setTimeout(later_3, 0);
+                setTimeout(later_2, 0);
                 return;
               }
               mode = "next";
@@ -5917,10 +5320,7 @@ function OmiRipple() {
                 sliceStart = Date.now();
                 step("next", v);
               }
-              function then_e(e) {
-                return step("throw", ((e instanceof Raise) ? e : err(((e && (e.name === "AbortError")) ? "TimeoutError" : "OSError"), String(((e && e.message) || e)))));
-              }
-              y.then(then_v, then_e);
+              y.then(then_v, (e) => step("throw", ((e instanceof Raise) ? e : err(((e && (e.name === "AbortError")) ? "TimeoutError" : "OSError"), String(((e && e.message) || e))))));
               return;
             }
             mode = "next";
@@ -5960,10 +5360,7 @@ function OmiRipple() {
       return this.spawn(spawn_fn_2, "call");
     }
     fire(f, args) {
-      const on_error = (e) => {
-        return this.report(e);
-      };
-      return this.callFunction(f, args).catch(on_error);
+      return this.callFunction(f, args).catch((e) => this.report(e));
     }
     report(e) {
       let info;
@@ -6021,7 +5418,7 @@ function OmiRipple() {
       seen = new Set();
       for (let s = scope || this.G; s; s = s.parent) {
         const isG = !s.parent;
-        function each_k_12(k) {
+        function each_k_8(k) {
           let v;
           if (seen.has(k) || k.startsWith("__")) {
             return;
@@ -6042,7 +5439,7 @@ function OmiRipple() {
           }
           out.push({name: k, value: ((t.length > 200) ? (t.slice(0, 200) + "...") : t), type: typeName(v), scope: (isG ? "global" : "local")});
         }
-        Object.keys(s.v).forEach(each_k_12);
+        Object.keys(s.v).forEach(each_k_8);
       }
       return out;
     }
@@ -6060,10 +5457,7 @@ function OmiRipple() {
       tb = ((ex.tb || [])).slice();
       msg = excText(ex);
       type = ex.cls.name;
-      function map_f_2(f) {
-        return (((("  File \"" + f.file) + "\", line ") + f.line) + ", in ") + f.fn;
-      }
-      lines = ["Traceback (most recent call last):"].concat(tb.slice().reverse().map(map_f_2));
+      lines = ["Traceback (most recent call last):"].concat(tb.slice().reverse().map((f) => ((((("  File \"" + f.file) + "\", line ") + f.line) + ", in ") + f.fn)));
       return {type: type, message: msg, file: (tb.length ? tb[0].file : null), line: (tb.length ? tb[0].line : null), tb: tb, text: ((((tb.length ? (lines.join("\n") + "\n") : "")) + type) + ((msg ? (": " + msg) : "")))};
     }
     stop() {
@@ -6112,10 +5506,7 @@ function OmiRipple() {
     }
     for (const k in n) if (k !== 'line' && n[k] && typeof n[k] === 'object') walk(n[k]);
   })(ast);
-    function each_k_13(k) {
-      return defined.add(k);
-    }
-    ((known || [])).forEach(each_k_13);
+    ((known || [])).forEach((k) => defined.add(k));
     out = [];
     seen = new Set();
     function each_u(u) {
@@ -6127,19 +5518,7 @@ function OmiRipple() {
     used.forEach(each_u);
     return out;
   }
-  function builtins_2() {
-    return Object.keys(BI);
-  }
-  function rep_2(v) {
-    return reprSync(v);
-  }
-  function str_2(v) {
-    return strSync(v);
-  }
-  function to_list_sync(v) {
-    return run0(toList(v));
-  }
-  return {Interp: Interp, parse: parseProgram, lex: lex, KW: Array.from(KW), builtins: builtins_2, host: host, fn: fn, toJs: toJs, fromJs: fromJs, mkDict: mkDict, mkTuple: mkT, Dict: Dict, Raise: Raise, err: err, lint: lintNames, Module: Module, PyFunc: PyFunc, PyInst: PyInst, PyClass: PyClass, BFn: BFn, Bound: Bound, rep: rep_2, str: str_2, typeName: typeName, truthy: truthy, kwGet: kwGet, toListSync: to_list_sync, methodNames: {str: Object.keys(STR), list: Object.keys(LIST), dict: Object.keys(DICT), set: Object.keys(SETM)}};
+  return {Interp: Interp, parse: parseProgram, lex: lex, KW: Array.from(KW), builtins: () => Object.keys(BI), host: host, fn: fn, toJs: toJs, fromJs: fromJs, mkDict: mkDict, mkTuple: mkT, Dict: Dict, Raise: Raise, err: err, lint: lintNames, Module: Module, PyFunc: PyFunc, PyInst: PyInst, PyClass: PyClass, BFn: BFn, Bound: Bound, rep: (v) => reprSync(v), str: (v) => strSync(v), typeName: typeName, truthy: truthy, kwGet: kwGet, toListSync: (v) => run0(toList(v)), methodNames: {str: Object.keys(STR), list: Object.keys(LIST), dict: Object.keys(DICT), set: Object.keys(SETM)}};
 }
 if ((typeof window) !== "undefined") {
   window.OmiRipple = OmiRipple;
@@ -6159,20 +5538,17 @@ function RT(P, root, opt) {
   stacks = [];
   MOD = {mlist: 1, mgrid: 1, mpad: 1, maspect: 1, msize: 1, mpos: 1};
   MODS = {};
-  function each_n_2(n) {
+  function each_n(n) {
     NODES[n.id] = n;
     state[n.id] = JSON.parse(JSON.stringify((n.props || {})));
     if (MOD[n.type] && n.parent) {
       (MODS[n.parent] = MODS[n.parent] || []).push({t: n.type, p: state[n.id]});
     }
   }
-  P.nodes.forEach(each_n_2);
+  P.nodes.forEach(each_n);
   function modp(id, t) {
     let m;
-    function find_x_2(x) {
-      return x.t === t;
-    }
-    m = ((MODS[id] || [])).find(find_x_2);
+    m = ((MODS[id] || [])).find((x) => (x.t === t));
     return m ? m.p : null;
   }
   function optNum(v) {
@@ -6218,10 +5594,7 @@ function RT(P, root, opt) {
   }
   alive = true;
   sigVal = null;
-  function find_n(n) {
-    return n.type === "screen";
-  }
-  ROOT = P.nodes.find(find_n) || P.nodes[0];
+  ROOT = P.nodes.find((n) => (n.type === "screen")) || P.nodes[0];
   function isOfs(v) {
     return ((!(!v)) && ((typeof v) === "object")) && (v.__ofs === true);
   }
@@ -6335,24 +5708,24 @@ function RT(P, root, opt) {
             ne.setAttribute("src", s.trim());
           }
           ne.alt = c.getAttribute("alt") || "";
-          function each_k_14(k) {
+          function each_k_9(k) {
             let v;
             v = parseInt(c.getAttribute(k), 10);
             if ((v > 0) && (v < 4000)) {
               ne.setAttribute(k, v);
             }
           }
-          ["width", "height"].forEach(each_k_14);
+          ["width", "height"].forEach(each_k_9);
         }
         if ((tag === "td") || (tag === "th")) {
-          function each_k_15(k) {
+          function each_k_10(k) {
             let v;
             v = parseInt(c.getAttribute(k), 10);
             if ((v > 0) && (v < 100)) {
               ne.setAttribute(k, v);
             }
           }
-          ["colspan", "rowspan"].forEach(each_k_15);
+          ["colspan", "rowspan"].forEach(each_k_10);
         }
         if (c.getAttribute("title")) {
           ne.title = c.getAttribute("title");
@@ -6365,16 +5738,10 @@ function RT(P, root, opt) {
     walk(doc.body, into);
   }
   function lines(v) {
-    function keep_l(l) {
-      return l.trim() !== "";
-    }
-    return txt(v).split(/\r?\n/).filter(keep_l);
+    return txt(v).split(/\r?\n/).filter((l) => (l.trim() !== ""));
   }
   function csvRows(v) {
-    function keep_l_2(l) {
-      return l.trim() !== "";
-    }
-    function map_l_5(l) {
+    function map_l(l) {
       let out, cur, q, c, i;
       out = [];
       cur = "";
@@ -6402,7 +5769,7 @@ function RT(P, root, opt) {
       out.push(cur);
       return out;
     }
-    return txt(v).split(/\r?\n/).filter(keep_l_2).map(map_l_5);
+    return txt(v).split(/\r?\n/).filter((l) => (l.trim() !== "")).map(map_l);
   }
   function buildHtml(n) {
     let t, p;
@@ -6420,10 +5787,7 @@ function RT(P, root, opt) {
       e.addEventListener("click", ck);
     } else if (t === "link") {
       e = mk("a", "rt-a");
-      function on_click() {
-        return emit(n.id, "clicked");
-      }
-      e.addEventListener("click", on_click);
+      e.addEventListener("click", () => emit(n.id, "clicked"));
     } else if (t === "list") {
       e = mk((p.ordered ? "ol" : "ul"), "rt-list");
       e.addEventListener("click", ck);
@@ -6670,10 +6034,7 @@ function RT(P, root, opt) {
     } else if (t === "button") {
       e = mk("button", "rt-button");
       e.type = "button";
-      function on_click_2() {
-        return emit(n.id, "clicked");
-      }
-      e.addEventListener("click", on_click_2);
+      e.addEventListener("click", () => emit(n.id, "clicked"));
     } else if (t === "input") {
       e = mk("input", "rt-input");
       function on_input_2() {
@@ -6839,17 +6200,17 @@ function RT(P, root, opt) {
           if ((!alive) || (e.firstChild !== w)) {
             return;
           }
-          function each_x_12(x) {
+          function each_x_4(x) {
             x.style.removeProperty("color");
             x.removeAttribute("data-kd-fix");
           }
-          node.querySelectorAll("[data-kd-fix]").forEach(each_x_12);
+          node.querySelectorAll("[data-kd-fix]").forEach(each_x_4);
           w.textContent = "";
           w.appendChild(node);
         }
-        function on_error_2() {
+        function on_error() {
         }
-        window.KdLite.render(txt(p.text)).then(then_node).catch(on_error_2);
+        window.KdLite.render(txt(p.text)).then(then_node).catch(on_error);
       }
       e.textContent = "";
       e.appendChild(w);
@@ -6915,10 +6276,7 @@ function RT(P, root, opt) {
   }
   function needKd() {
     let sc;
-    function any_n(n) {
-      return (n.type === "label") && ((n.props || {})).kd;
-    }
-    if ((window.KdLite || window.__omiKd) || (!P.nodes.some(any_n))) {
+    if ((window.KdLite || window.__omiKd) || (!P.nodes.some((n) => ((n.type === "label") && ((n.props || {})).kd)))) {
       return;
     }
     window.__omiKd = 1;
@@ -6927,44 +6285,35 @@ function RT(P, root, opt) {
     sc = document.createElement("script");
     sc.src = "https://radii-office.com/docs/kd-dark.js?v=20261219p";
     function onload_2() {
-      function each_n_3(n) {
+      function each_n_2(n) {
         if (n.type === "label") {
           paint(n.id);
         }
       }
-      P.nodes.forEach(each_n_3);
+      P.nodes.forEach(each_n_2);
     }
     sc.onload = onload_2;
     document.head.appendChild(sc);
   }
   function kids(id) {
-    function keep_n(n) {
-      return (n.parent === id) && (!MOD[n.type]);
-    }
-    return P.nodes.filter(keep_n);
+    return P.nodes.filter((n) => ((n.parent === id) && (!MOD[n.type])));
   }
   function buildTree(n, parentEl) {
     build(n, parentEl);
     paint(n.id);
-    function each_k_16(k) {
-      return buildTree(k, (els[n.id] || parentEl));
-    }
-    kids(n.id).forEach(each_k_16);
+    kids(n.id).forEach((k) => buildTree(k, (els[n.id] || parentEl)));
   }
-  function each_n_4(n) {
-    function each_st(st) {
+  function each_n_3(n) {
+    function each_st_2(st) {
       if (st.blocks && st.blocks[0]) {
         stacks.push({owner: n.id, blocks: st.blocks});
       }
     }
-    return ((n.script || [])).forEach(each_st);
+    return ((n.script || [])).forEach(each_st_2);
   }
-  P.nodes.forEach(each_n_4);
+  P.nodes.forEach(each_n_3);
   function sleep(ms) {
-    function fn_ok_2(ok) {
-      return setTimeout(ok, ms);
-    }
-    return new Promise(fn_ok_2);
+    return new Promise((ok) => setTimeout(ok, ms));
   }
   function listOf(name) {
     if (!Array.isArray(vars[name])) {
@@ -6981,10 +6330,7 @@ function RT(P, root, opt) {
   unhook = [];
   function hook(target, name, fn, o) {
     target.addEventListener(name, fn, o);
-    function push_fn() {
-      return target.removeEventListener(name, fn, o);
-    }
-    unhook.push(push_fn);
+    unhook.push(() => target.removeEventListener(name, fn, o));
   }
   function ev(x, ctx) {
     let lo, hi, bl, eq, id, e;
@@ -7023,10 +6369,7 @@ function RT(P, root, opt) {
         {
           const a = ev(x.a, ctx);
           const b = ev(x.b, ctx);
-          function fn_v(v) {
-            return ((typeof v) === "boolean") || (((typeof v) === "string") && /^(true|false)$/i.test(v.trim()));
-          }
-          bl = fn_v;
+          bl = (v) => (((typeof v) === "boolean") || (((typeof v) === "string") && /^(true|false)$/i.test(v.trim())));
           eq = (bl(a) || bl(b)) ? (bool(a) === bool(b)) : ((txt(a) === txt(b)) || ((isFinite(parseFloat(a)) && isFinite(parseFloat(b))) && (num(a) === num(b))));
           return (x.op === "=") ? eq : (((x.op === "<") ? (num(a) < num(b)) : (((x.op === ">") ? (num(a) > num(b)) : (((x.op === "<=") ? (num(a) <= num(b)) : (((x.op === ">=") ? (num(a) >= num(b)) : (!eq)))))))));
         }
@@ -7102,10 +6445,7 @@ function RT(P, root, opt) {
         {
           const l = vars[x.name];
           const v = ev(x.v, ctx);
-          function any_i(i) {
-            return txt(i) === txt(v);
-          }
-          return Array.isArray(l) && l.some(any_i);
+          return Array.isArray(l) && l.some((i) => (txt(i) === txt(v)));
         }
       case "len":
         return txt(ev(x.a, ctx)).length;
@@ -7195,11 +6535,11 @@ function RT(P, root, opt) {
       o.connect(g);
       g.connect(a.destination);
       o.start();
-      function later_4() {
+      function later_3() {
         o.stop();
         a.close();
       }
-      setTimeout(later_4, 180);
+      setTimeout(later_3, 180);
     } catch (__e18) {
       {
         const e = __e18;
@@ -7326,14 +6666,8 @@ function RT(P, root, opt) {
         case "stopall":
           alive = false;
           rpStop();
-          function each_f(f) {
-            return f();
-          }
-          unhook.forEach(each_f);
-          function each_k_17(k) {
-            return clearInterval(timers[k]);
-          }
-          Object.keys(timers).forEach(each_k_17);
+          unhook.forEach((f) => f());
+          Object.keys(timers).forEach((k) => clearInterval(timers[k]));
           if (opt.stopped) {
             opt.stopped();
           }
@@ -7373,43 +6707,31 @@ function RT(P, root, opt) {
     }
   }
   function fire(pred, sig) {
-    function each_st_2(st) {
+    function each_st_3(st) {
       let h;
       h = st.blocks[0];
       if (pred(h, st)) {
-        function on_error_3(e) {
-          return opt.error && opt.error(e);
-        }
-        run(st.blocks.slice(1), {owner: st.owner, sig: sig}).catch(on_error_3);
+        run(st.blocks.slice(1), {owner: st.owner, sig: sig}).catch((e) => (opt.error && opt.error(e)));
       }
     }
-    stacks.forEach(each_st_2);
+    stacks.forEach(each_st_3);
   }
   function emit(id, event, val) {
     if (opt.design) {
       return;
     }
     codeFire(id, event, val);
-    function fire_fn_h(h, st) {
-      return ((h.t === "when") && (idOf(h.node, st.owner) === id)) && (h.event === event);
-    }
-    fire(fire_fn_h, val);
+    fire((h, st) => (((h.t === "when") && (idOf(h.node, st.owner) === id)) && (h.event === event)), val);
   }
   function emitSignal(name, val) {
     if (rpSig[name] && alive) {
-      function each_f_2(f) {
-        return callRp(f, [val]);
-      }
-      rpSig[name].slice().forEach(each_f_2);
+      rpSig[name].slice().forEach((f) => callRp(f, [val]));
     }
-    function fire_fn_h_2(h) {
-      return (h.t === "recv") && (txt(h.name) === name);
-    }
-    fire(fire_fn_h_2, val);
+    fire((h) => ((h.t === "recv") && (txt(h.name) === name)), val);
   }
   watchEl = {};
   function watchers() {
-    function each_k_18(k) {
+    function each_k_11(k) {
       let w;
       if (!P.watch[k]) {
         return;
@@ -7422,7 +6744,7 @@ function RT(P, root, opt) {
       }
       watchEl[k].textContent = (k + ": ") + txt(vars[k]);
     }
-    Object.keys((P.watch || {})).forEach(each_k_18);
+    Object.keys((P.watch || {})).forEach(each_k_11);
   }
   function varChanged() {
     watchers();
@@ -7430,10 +6752,7 @@ function RT(P, root, opt) {
       opt.onVar(vars);
     }
   }
-  function any_n_2(n) {
-    return (n.type === "suave") || (JSON.stringify((n.script || [])).indexOf("\"t\":\"suave") >= 0);
-  }
-  usesSuave = (!opt.design) && P.nodes.some(any_n_2);
+  usesSuave = (!opt.design) && P.nodes.some((n) => ((n.type === "suave") || (JSON.stringify((n.script || [])).indexOf("\"t\":\"suave") >= 0)));
   SV = null;
   PRELUDE = "use std.js\nlet _o = js.global(\"OmiApp\")\nfn node_get(name, prop) { js.call(_o, \"get\", name, prop) }\nfn node_set(name, prop, value) { js.call(_o, \"set\", name, prop, value); none }\nfn app_emit(name, value = none) { js.call(_o, \"emit\", name, value); none }\nfn app_say(text) { js.call(_o, \"say\", \"{text}\"); none }\nfn var_get(name) { js.call(_o, \"getvar\", name) }\nfn var_set(name, value) { js.call(_o, \"setvar\", name, value); none }\n";
   function loadSuave() {
@@ -7443,31 +6762,19 @@ function RT(P, root, opt) {
     if (window.__omiSuave) {
       return window.__omiSuave;
     }
-    function fn_ok_3(ok, no) {
+    function fn_ok(ok, no) {
       let s;
       s = document.createElement("script");
       s.src = (opt.suaveUrl || window.OMI_SUAVE_URL) || "https://radii-office.com/omicron/apps/suave.js";
-      function onload_3() {
-        return window.Suave ? ok(window.Suave) : no(Error("Suave did not start"));
-      }
-      s.onload = onload_3;
-      function onerror_2() {
-        return no(Error("Suave could not be loaded. Check your connection."));
-      }
-      s.onerror = onerror_2;
+      s.onload = () => (window.Suave ? ok(window.Suave) : no(Error("Suave did not start")));
+      s.onerror = () => no(Error("Suave could not be loaded. Check your connection."));
       document.head.appendChild(s);
     }
-    return window.__omiSuave = new Promise(fn_ok_3);
+    return window.__omiSuave = new Promise(fn_ok);
   }
   function idByName(k) {
     let n;
-    function find_x_3(x) {
-      return x.id === k;
-    }
-    function find_x_4(x) {
-      return x.name === k;
-    }
-    n = P.nodes.find(find_x_3) || P.nodes.find(find_x_4);
+    n = P.nodes.find((x) => (x.id === k)) || P.nodes.find((x) => (x.name === k));
     return n ? n.id : null;
   }
   function startSuave() {
@@ -7475,7 +6782,7 @@ function RT(P, root, opt) {
       let S, chain;
       S = new api.Suave();
       SV = {api: api, S: S};
-      function get_8(n, p) {
+      function get_5(n, p) {
         let id;
         id = idByName(n);
         return id ? (((((state[id] || {}))[p] == null) ? "" : state[id][p])) : "";
@@ -7501,26 +6808,17 @@ function RT(P, root, opt) {
         }
         return null;
       }
-      function getvar_2(n) {
-        return (vars[n] == null) ? "" : vars[n];
-      }
       function setvar_2(n, v) {
         vars[n] = v;
         varChanged();
         return null;
       }
-      window.OmiApp = {get: get_8, set: set_2, emit: emit_2, say: say_2, getvar: getvar_2, setvar: setvar_2};
+      window.OmiApp = {get: get_5, set: set_2, emit: emit_2, say: say_2, getvar: (n) => ((vars[n] == null) ? "" : vars[n]), setvar: setvar_2};
       chain = Promise.resolve(S.run(PRELUDE, "omicron-prelude"));
-      function keep_n_2(n) {
-        return n.type === "suave";
+      function each_n_4(n) {
+        chain = chain.then(() => S.run(String((((state[n.id] || {})).code || "")), (n.name || "SuaveScript")));
       }
-      function each_n_5(n) {
-        function then_2() {
-          return S.run(String((((state[n.id] || {})).code || "")), (n.name || "SuaveScript"));
-        }
-        chain = chain.then(then_2);
-      }
-      P.nodes.filter(keep_n_2).forEach(each_n_5);
+      P.nodes.filter((n) => (n.type === "suave")).forEach(each_n_4);
       return chain;
     }
     return loadSuave().then(then_api);
@@ -7549,15 +6847,9 @@ function RT(P, root, opt) {
       }
     }
   }
-  function keep_u(u) {
-    return u && /^[ \t]*[^#\s]/m.test(String((u.code || "")));
-  }
-  units = ((!opt.design) && Array.isArray(P.code)) ? P.code.filter(keep_u) : [];
+  units = ((!opt.design) && Array.isArray(P.code)) ? P.code.filter((u) => (u && /^[ \t]*[^#\s]/m.test(String((u.code || ""))))) : [];
   usesRipple = (units.length > 0) && ((typeof OmiRipple) === "function");
-  function map_n(n) {
-    return n.script || [];
-  }
-  blockCode = ((!opt.design) && ((typeof OmiRipple) === "function")) && (JSON.stringify(P.nodes.map(map_n)).indexOf("\"t\":\"py") >= 0);
+  blockCode = ((!opt.design) && ((typeof OmiRipple) === "function")) && (JSON.stringify(P.nodes.map((n) => (n.script || []))).indexOf("\"t\":\"py") >= 0);
   RP = null;
   IP2 = null;
   dynN = 0;
@@ -7601,7 +6893,7 @@ function RT(P, root, opt) {
     let best, bd;
     best = null;
     bd = 99;
-    function each_x_13(x) {
+    function each_x_5(x) {
       let d;
       d = lev(w.toLowerCase(), x.toLowerCase());
       if (d < bd) {
@@ -7609,7 +6901,7 @@ function RT(P, root, opt) {
         best = x;
       }
     }
-    list.forEach(each_x_13);
+    list.forEach(each_x_5);
     return (best && (bd <= Math.max(2, Math.floor((w.length / 3))))) ? ((". Did you mean '" + best) + "'?") : "";
   }
   function plain(v) {
@@ -7627,10 +6919,7 @@ function RT(P, root, opt) {
       b.id = "omi-fault";
       b.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;max-height:40%;overflow:auto;margin:0;padding:10px 12px;border-radius:10px;background:#3b0d12;color:#fecaca;font:12px/1.5 ui-monospace,Menlo,monospace;z-index:99999;white-space:pre-wrap;box-shadow:0 6px 24px rgba(0,0,0,.35)";
       b.title = "Click to close";
-      function onclick_2() {
-        return b.remove();
-      }
-      b.onclick = onclick_2;
+      b.onclick = () => b.remove();
       document.body.appendChild(b);
     }
     b.textContent = info.text + "\n\n(click to close)";
@@ -7657,13 +6946,7 @@ function RT(P, root, opt) {
     let g, ps;
     g = (f instanceof RP.Bound) ? f.fn : f;
     ps = g.params || [];
-    function any_p_5(p) {
-      return p.star === "*";
-    }
-    function keep_p_2(p) {
-      return (!p.star) && (!p.kwonly);
-    }
-    return ps.some(any_p_5) ? 99 : Math.max(0, (ps.filter(keep_p_2).length - (((f instanceof RP.Bound) ? 1 : 0))));
+    return ps.some((p) => (p.star === "*")) ? 99 : Math.max(0, (ps.filter((p) => ((!p.star) && (!p.kwonly))).length - (((f instanceof RP.Bound) ? 1 : 0))));
   }
   function callRp(f, args) {
     if ((!IP2) || (!alive)) {
@@ -7675,10 +6958,7 @@ function RT(P, root, opt) {
     let l;
     l = rpH[((id + ":") + event)];
     if (l && alive) {
-      function each_f_3(f) {
-        return callRp(f, (((event === "clicked") || (event === "tick")) ? [] : [val]));
-      }
-      l.slice().forEach(each_f_3);
+      l.slice().forEach((f) => callRp(f, (((event === "clicked") || (event === "tick")) ? [] : [val])));
     }
   }
   function addHandler(id, event, f) {
@@ -7694,26 +6974,17 @@ function RT(P, root, opt) {
     let i, n;
     i = 1;
     n = b;
-    function any_x_2(x) {
-      return x.name === n;
-    }
-    while (P.nodes.some(any_x_2)) {
+    while (P.nodes.some((x) => (x.name === n))) {
       i += 1;
       n = b + i;
     }
     return n;
   }
   function kidsHosts(id) {
-    function map_k_3(k) {
-      return nodeHost(k.id);
-    }
-    return kids(id).map(map_k_3);
+    return kids(id).map((k) => nodeHost(k.id));
   }
   function propNames(id) {
-    function keep_k(k) {
-      return !HIDDEN[k];
-    }
-    return Object.keys((state[id] || {})).filter(keep_k).concat(["x", "y", "width", "height"]);
+    return Object.keys((state[id] || {})).filter((k) => (!HIDDEN[k])).concat(["x", "y", "width", "height"]);
   }
   function geoGet(id, k) {
     let p, e;
@@ -7814,25 +7085,13 @@ function RT(P, root, opt) {
       removeNode(id);
       return null;
     }
-    function fnm_fn_a_4(a, k) {
-      return createNode(String(a[0]), id, k);
-    }
-    function fnm_fn_a_5(a) {
+    function fnm_fn_a_4(a) {
       let m;
-      function find_x_5(x) {
-        return (x.name === a[0]) && (!MOD[x.type]);
-      }
-      m = P.nodes.find(find_x_5);
+      m = P.nodes.find((x) => ((x.name === a[0]) && (!MOD[x.type])));
       return m ? nodeHost(m.id) : null;
     }
-    meth = {click: fnm("click", fnm_fn), focus: fnm("focus", fnm_fn_2), clear: fnm("clear", fnm_fn_3), start: fnm("start", fnm_fn_4), stop: fnm("stop", fnm_fn_5), show: fnm("show", fnm_fn_6), hide: fnm("hide", fnm_fn_7), move: fnm("move", fnm_fn_a), resize: fnm("resize", fnm_fn_a_2), on: fnm("on", fnm_fn_a_3), remove: fnm("remove", fnm_fn_8), add: fnm("add", fnm_fn_a_4), find: fnm("find", fnm_fn_a_5)};
-    function repr_4() {
-      return ((("<" + n.type) + " ") + n.name) + ">";
-    }
-    function keys_3() {
-      return Object.keys(meth).concat(propNames(id), ["name", "type", "parent", "children"]);
-    }
-    function get_9(k) {
+    meth = {click: fnm("click", fnm_fn), focus: fnm("focus", fnm_fn_2), clear: fnm("clear", fnm_fn_3), start: fnm("start", fnm_fn_4), stop: fnm("stop", fnm_fn_5), show: fnm("show", fnm_fn_6), hide: fnm("hide", fnm_fn_7), move: fnm("move", fnm_fn_a), resize: fnm("resize", fnm_fn_a_2), on: fnm("on", fnm_fn_a_3), remove: fnm("remove", fnm_fn_8), add: fnm("add", (a, k) => createNode(String(a[0]), id, k)), find: fnm("find", fnm_fn_a_4)};
+    function get_6(k) {
       let v;
       if (meth[k]) {
         return meth[k];
@@ -7872,7 +7131,7 @@ function RT(P, root, opt) {
       }
       throw RP.err("AttributeError", ((((((("'" + n.name) + "' (a ") + n.type) + ") has no property '") + k) + "'") + didYouMean(k, propNames(id))));
     }
-    h = RP.host({type: n.type, repr: repr_4, keys: keys_3, get: get_9, set: set_3});
+    h = RP.host({type: n.type, repr: () => (((("<" + n.type) + " ") + n.name) + ">"), keys: () => Object.keys(meth).concat(propNames(id), ["name", "type", "parent", "children"]), get: get_6, set: set_3});
     return rpHost[id] = h;
   }
   function regIdent(n) {
@@ -7891,37 +7150,31 @@ function RT(P, root, opt) {
     let T, pid, nm, geo, n;
     T = ((P.defaults || {}))[String(type).toLowerCase()];
     if (!T) {
-      function keep_k_2(k) {
-        return !MOD[k];
-      }
-      throw RP.err("ValueError", ((("unknown component type '" + type) + "'. Try: ") + Object.keys((P.defaults || {})).filter(keep_k_2).join(", ")));
+      throw RP.err("ValueError", ((("unknown component type '" + type) + "'. Try: ") + Object.keys((P.defaults || {})).filter((k) => (!MOD[k])).join(", ")));
     }
     pid = (parentId && NODES[parentId]) ? parentId : ROOT.id;
     props = props ? Object.assign({}, props) : {};
     nm = props.name ? String(props.name) : uniqueNm((String(type)[0].toUpperCase() + String(type).slice(1).toLowerCase()));
     delete props.name;
     geo = {};
-    function each_k_19(k) {
+    function each_k_12(k) {
       if (props[k] !== undefined) {
         geo[k] = props[k];
         delete props[k];
       }
     }
-    ["x", "y", "width", "height"].forEach(each_k_19);
-    function each_k_20(k) {
+    ["x", "y", "width", "height"].forEach(each_k_12);
+    function each_k_13(k) {
       props[k] = RP.toJs(props[k]);
     }
-    Object.keys(props).forEach(each_k_20);
+    Object.keys(props).forEach(each_k_13);
     n = {id: ("r" + ((++dynN))), type: String(type).toLowerCase(), name: nm, parent: pid, props: Object.assign(JSON.parse(JSON.stringify(T)), props), script: []};
     P.nodes.push(n);
     NODES[n.id] = n;
     state[n.id] = JSON.parse(JSON.stringify(n.props));
     buildTree(n, els[pid]);
     paint(pid);
-    function each_k_21(k) {
-      return geoSet(n.id, k, geo[k]);
-    }
-    Object.keys(geo).forEach(each_k_21);
+    Object.keys(geo).forEach((k) => geoSet(n.id, k, geo[k]));
     regIdent(n);
     return nodeHost(n.id);
   }
@@ -7931,19 +7184,19 @@ function RT(P, root, opt) {
     more = true;
     while (more) {
       more = false;
-      function each_n_6(n) {
+      function each_n_5(n) {
         if ((!gone.has(n.id)) && gone.has(n.parent)) {
           gone.add(n.id);
           more = true;
         }
       }
-      P.nodes.forEach(each_n_6);
+      P.nodes.forEach(each_n_5);
     }
-    function each_g_2(g) {
+    function each_g(g) {
       if (els[g] && els[g].parentNode) {
         els[g].remove();
       }
-      function each_k_22(k) {
+      function each_k_14(k) {
         if (rpName[k] === g) {
           delete rpName[k];
           if (IP2) {
@@ -7951,39 +7204,36 @@ function RT(P, root, opt) {
           }
         }
       }
-      Object.keys(rpName).forEach(each_k_22);
+      Object.keys(rpName).forEach(each_k_14);
       delete els[g];
       delete rpHost[g];
-      function each_k_23(k) {
+      function each_k_15(k) {
         if (k.indexOf((g + ":")) === 0) {
           delete rpH[k];
         }
       }
-      Object.keys(rpH).forEach(each_k_23);
+      Object.keys(rpH).forEach(each_k_15);
       delete NODES[g];
       delete state[g];
     }
-    gone.forEach(each_g_2);
-    function keep_n_3(n) {
-      return !gone.has(n.id);
-    }
-    P.nodes = P.nodes.filter(keep_n_3);
+    gone.forEach(each_g);
+    P.nodes = P.nodes.filter((n) => (!gone.has(n.id)));
   }
   function storeKey(k) {
     return (("omiapp:" + ((P.name || "app"))) + ":") + k;
   }
   function timerHost(stop) {
-    function get_10(k) {
-      function fn_fn_18() {
+    function get_7(k) {
+      function fn_fn_4() {
         stop();
         return null;
       }
-      return (k === "cancel") ? RP.fn("cancel", fn_fn_18) : undefined;
+      return (k === "cancel") ? RP.fn("cancel", fn_fn_4) : undefined;
     }
-    return RP.host({type: "Timer", get: get_10});
+    return RP.host({type: "Timer", get: get_7});
   }
   function httpFetch(method) {
-    function fn_fn_a_39(a, k) {
+    function fn_fn_a_23(a, k) {
       let url, init, hd, js_, dt, ac, to;
       url = String(a[0]);
       if ((!/^https:\/\//i.test(url)) && (!/^http:\/\/(localhost|127\.0\.0\.1)/i.test(url))) {
@@ -8002,20 +7252,14 @@ function RT(P, root, opt) {
       } else if (dt !== undefined) {
         init.body = ((typeof dt) === "string") ? dt : JSON.stringify(RP.toJs(dt));
       }
-      function later_5() {
-        return ac.abort();
-      }
       ac = new AbortController();
-      to = setTimeout(later_5, 20000);
+      to = setTimeout(() => ac.abort(), 20000);
       init.signal = ac.signal;
       function then_r(r) {
-        function then_t(t) {
+        function then_t_2(t) {
           clearTimeout(to);
-          function repr_5() {
-            return ("<Response " + r.status) + ">";
-          }
-          function get_11(n) {
-            function fn_fn_19() {
+          function get_9(n) {
+            function fn_fn_8() {
               try {
                 return RP.fromJs(JSON.parse(t));
               } catch (__e20) {
@@ -8025,30 +7269,27 @@ function RT(P, root, opt) {
                 }
               }
             }
-            return {status: r.status, ok: r.ok, text: t, url: r.url, json: RP.fn("json", fn_fn_19)}[n];
+            return {status: r.status, ok: r.ok, text: t, url: r.url, json: RP.fn("json", fn_fn_8)}[n];
           }
-          return RP.host({type: "Response", repr: repr_5, get: get_11});
+          return RP.host({type: "Response", repr: () => (("<Response " + r.status) + ">"), get: get_9});
         }
-        return r.text().then(then_t);
+        return r.text().then(then_t_2);
       }
-      function then_e_2(e) {
+      function then_e(e) {
         clearTimeout(to);
         throw RP.err("OSError", (("could not reach " + url) + (((e && (e.name === "AbortError")) ? " (it took too long)" : ""))));
       }
-      return fetch(url, init).then(then_r, then_e_2);
+      return fetch(url, init).then(then_r, then_e);
     }
-    return RP.fn(method, fn_fn_a_39);
+    return RP.fn(method, fn_fn_a_23);
   }
   function startRipple() {
     let mods, sayFn, varsHost, storage, after, every, emitFn, appH, first, file;
     RP = OmiRipple();
     mods = {};
-    function fn_fn_a_40(a) {
+    function fn_fn_a_24(a) {
       let m;
-      function map_x_10(x) {
-        return RP.str(x);
-      }
-      m = a.map(map_x_10).join(" ");
+      m = a.map((x) => RP.str(x)).join(" ");
       if (opt.say) {
         opt.say(m);
       } else {
@@ -8056,7 +7297,7 @@ function RT(P, root, opt) {
       }
       return null;
     }
-    sayFn = RP.fn("say", fn_fn_a_40);
+    sayFn = RP.fn("say", fn_fn_a_24);
     function out_2(t, kind) {
       if (opt.print) {
         opt.print(t, (kind || "out"));
@@ -8064,46 +7305,22 @@ function RT(P, root, opt) {
         console.log(t.replace(/\n$/, ""));
       }
     }
-    function ask_2(p) {
-      return opt.ask ? opt.ask(p) : Promise.resolve((window.prompt ? (window.prompt(p) || "") : ""));
-    }
     function reduce_o(o, u) {
       o[String((u.name || "unit")).replace(/\.(py|rpl)$/, "")] = u.code;
       return o;
     }
-    IP2 = new RP.Interp({out: out_2, error: faultInfo, ask: ask_2, units: units.slice(1).reduce(reduce_o, {}), modules: mods, onPause: opt.onPause});
-    function repr_6() {
-      return RP.str(RP.fromJs(vars));
-    }
-    function get_12(k) {
-      function fn_fn_20() {
-        return Object.keys(vars);
-      }
-      return (k === "keys") ? RP.fn("keys", fn_fn_20) : (((vars[k] === undefined) ? null : vars[k]));
-    }
+    IP2 = new RP.Interp({out: out_2, error: faultInfo, ask: (p) => (opt.ask ? opt.ask(p) : Promise.resolve((window.prompt ? (window.prompt(p) || "") : ""))), units: units.slice(1).reduce(reduce_o, {}), modules: mods, onPause: opt.onPause});
     function set_4(k, v) {
       vars[k] = v;
       varChanged();
-    }
-    function item_3(k) {
-      return (vars[k] === undefined) ? null : vars[k];
     }
     function set_item(k, v) {
       vars[k] = v;
       varChanged();
     }
-    function has_2(k) {
-      return k in vars;
-    }
-    function iter_2() {
-      return Object.keys(vars);
-    }
-    function len_2() {
-      return Object.keys(vars).length;
-    }
-    varsHost = RP.host({type: "vars", repr: repr_6, get: get_12, set: set_4, item: item_3, setItem: set_item, has: has_2, iter: iter_2, len: len_2});
-    function get_13(k) {
-      function fn_fn_a_41(a) {
+    varsHost = RP.host({type: "vars", repr: () => RP.str(RP.fromJs(vars)), get: (k) => ((k === "keys") ? RP.fn("keys", () => Object.keys(vars)) : (((vars[k] === undefined) ? null : vars[k]))), set: set_4, item: (k) => ((vars[k] === undefined) ? null : vars[k]), setItem: set_item, has: (k) => (k in vars), iter: () => Object.keys(vars), len: () => Object.keys(vars).length});
+    function get_10(k) {
+      function fn_fn_a_28(a) {
         let s;
         try {
           s = localStorage.getItem(storeKey(a[0]));
@@ -8115,7 +7332,7 @@ function RT(P, root, opt) {
           }
         }
       }
-      function fn_fn_a_42(a) {
+      function fn_fn_a_29(a) {
         try {
           localStorage.setItem(storeKey(a[0]), JSON.stringify(RP.toJs(a[1])));
         } catch (__e22) {
@@ -8126,7 +7343,7 @@ function RT(P, root, opt) {
         }
         return null;
       }
-      function fn_fn_a_43(a) {
+      function fn_fn_a_30(a) {
         try {
           localStorage.removeItem(storeKey(a[0]));
         } catch (__e23) {
@@ -8136,7 +7353,7 @@ function RT(P, root, opt) {
         }
         return null;
       }
-      function fn_fn_21() {
+      function fn_fn_10() {
         let o, p;
         o = [];
         p = storeKey("");
@@ -8154,64 +7371,40 @@ function RT(P, root, opt) {
         }
         return o;
       }
-      return {get: RP.fn("get", fn_fn_a_41), set: RP.fn("set", fn_fn_a_42), delete: RP.fn("delete", fn_fn_a_43), keys: RP.fn("keys", fn_fn_21)}[k];
+      return {get: RP.fn("get", fn_fn_a_28), set: RP.fn("set", fn_fn_a_29), delete: RP.fn("delete", fn_fn_a_30), keys: RP.fn("keys", fn_fn_10)}[k];
     }
-    storage = RP.host({type: "storage", get: get_13});
-    function fn_fn_a_44(a) {
+    storage = RP.host({type: "storage", get: get_10});
+    function fn_fn_a_31(a) {
       let f, t;
       f = a[1];
-      function later_6() {
-        return callRp(f, []);
-      }
-      t = setTimeout(later_6, (Math.max(0, num(a[0])) * 1000));
-      function push_fn_2() {
-        return clearTimeout(t);
-      }
-      rpTimers.push(push_fn_2);
-      function timer_host_fn() {
-        return clearTimeout(t);
-      }
-      return timerHost(timer_host_fn);
+      t = setTimeout(() => callRp(f, []), (Math.max(0, num(a[0])) * 1000));
+      rpTimers.push(() => clearTimeout(t));
+      return timerHost(() => clearTimeout(t));
     }
-    after = RP.fn("after", fn_fn_a_44);
-    function fn_fn_a_45(a) {
+    after = RP.fn("after", fn_fn_a_31);
+    function fn_fn_a_32(a) {
       let f, t;
       f = a[1];
-      function every_3() {
-        return callRp(f, []);
-      }
-      t = setInterval(every_3, (Math.max(0.02, num(a[0])) * 1000));
-      function push_fn_3() {
-        return clearInterval(t);
-      }
-      rpTimers.push(push_fn_3);
-      function timer_host_fn_2() {
-        return clearInterval(t);
-      }
-      return timerHost(timer_host_fn_2);
+      t = setInterval(() => callRp(f, []), (Math.max(0.02, num(a[0])) * 1000));
+      rpTimers.push(() => clearInterval(t));
+      return timerHost(() => clearInterval(t));
     }
-    every = RP.fn("every", fn_fn_a_45);
-    function fn_fn_a_46(a) {
+    every = RP.fn("every", fn_fn_a_32);
+    function fn_fn_a_33(a) {
       emitSignal(String(a[0]), ((a.length > 1) ? a[1] : null));
       return null;
     }
-    emitFn = RP.fn("emit", fn_fn_a_46);
-    function repr_7() {
-      return ("<app " + ((P.name || ""))) + ">";
-    }
-    function keys_4() {
-      return ["say", "emit", "on", "after", "every", "vars", "storage", "node", "nodes", "create", "width", "height", "title", "stop", "beep"];
-    }
-    function get_14(k) {
-      function fn_fn_a_47(a) {
+    emitFn = RP.fn("emit", fn_fn_a_33);
+    function get_11(k) {
+      function fn_fn_a_37(a) {
         beep((a.length ? a[0] : 440));
         return null;
       }
-      function fn_fn_22() {
+      function fn_fn_12() {
         rpStop();
         return null;
       }
-      function fn_fn_a_48(a) {
+      function fn_fn_a_38(a) {
         function reg(name, f) {
           (rpSig[name] = rpSig[name] || []).push(f);
         }
@@ -8219,41 +7412,23 @@ function RT(P, root, opt) {
           reg(String(a[0]), a[1]);
           return null;
         }
-        function fn_fn_b_2(b) {
+        function fn_fn_b_3(b) {
           reg(String(a[0]), b[0]);
           return b[0];
         }
-        return RP.fn("on-decorator", fn_fn_b_2);
+        return RP.fn("on-decorator", fn_fn_b_3);
       }
-      function fn_fn_a_49(a) {
+      function fn_fn_a_39(a) {
         let m;
-        function find_x_6(x) {
-          return (x.name === a[0]) && (!MOD[x.type]);
-        }
-        m = P.nodes.find(find_x_6);
+        m = P.nodes.find((x) => ((x.name === a[0]) && (!MOD[x.type])));
         if (!m) {
-          function map_x_11(x) {
-            return x.name;
-          }
-          throw RP.err("ValueError", ((("there is no node called '" + a[0]) + "'") + didYouMean(String(a[0]), P.nodes.map(map_x_11))));
+          throw RP.err("ValueError", ((("there is no node called '" + a[0]) + "'") + didYouMean(String(a[0]), P.nodes.map((x) => x.name))));
         }
         return nodeHost(m.id);
       }
-      function keep_x_10(x) {
-        return !MOD[x.type];
-      }
-      function map_x_12(x) {
-        return nodeHost(x.id);
-      }
-      function fn_fn_a_50(a, k) {
-        function find_id(id) {
-          return rpHost[id] === a[1];
-        }
-        return createNode(String(a[0]), ((a[1] && a[1].spec) ? Object.keys(rpHost).find(find_id) : null), k);
-      }
-      return {say: sayFn, emit: emitFn, after: after, every: every, vars: varsHost, storage: storage, width: root.clientWidth, height: root.clientHeight, title: (P.name || ""), beep: RP.fn("beep", fn_fn_a_47), stop: RP.fn("stop", fn_fn_22), on: RP.fn("on", fn_fn_a_48), node: RP.fn("node", fn_fn_a_49), nodes: P.nodes.filter(keep_x_10).map(map_x_12), create: RP.fn("create", fn_fn_a_50)}[k];
+      return {say: sayFn, emit: emitFn, after: after, every: every, vars: varsHost, storage: storage, width: root.clientWidth, height: root.clientHeight, title: (P.name || ""), beep: RP.fn("beep", fn_fn_a_37), stop: RP.fn("stop", fn_fn_12), on: RP.fn("on", fn_fn_a_38), node: RP.fn("node", fn_fn_a_39), nodes: P.nodes.filter((x) => (!MOD[x.type])).map((x) => nodeHost(x.id)), create: RP.fn("create", (a, k) => createNode(String(a[0]), ((a[1] && a[1].spec) ? Object.keys(rpHost).find((id) => (rpHost[id] === a[1])) : null), k))}[k];
     }
-    appH = RP.host({type: "app", repr: repr_7, keys: keys_4, get: get_14});
+    appH = RP.host({type: "app", repr: () => (("<app " + ((P.name || ""))) + ">"), keys: () => ["say", "emit", "on", "after", "every", "vars", "storage", "node", "nodes", "create", "width", "height", "title", "stop", "beep"], get: get_11});
     IP2.setGlobal("app", appH);
     IP2.setGlobal("vars", varsHost);
     IP2.setGlobal("storage", storage);
@@ -8263,19 +7438,13 @@ function RT(P, root, opt) {
     IP2.setGlobal("every", every);
     mods.http = new RP.Module("http", {get: httpFetch("get"), post: httpFetch("post"), put: httpFetch("put"), delete: httpFetch("delete")});
     IP2.setGlobal("http", mods.http);
-    function keep_n_4(n) {
-      return !MOD[n.type];
-    }
-    function each_n_7(n) {
-      return regIdent(n);
-    }
-    P.nodes.filter(keep_n_4).forEach(each_n_7);
+    P.nodes.filter((n) => (!MOD[n.type])).forEach((n) => regIdent(n));
     if (opt.debug) {
       IP2.setBreakpoints((opt.debug.breakpoints || []));
     }
     first = units[0];
     file = String((first.name || "main")).replace(/\.(py|rpl)$/, "");
-    function then_3() {
+    function then_2() {
       function each_global_fn_k(k, v) {
         if (!(v instanceof RP.PyFunc)) {
           return;
@@ -8291,28 +7460,22 @@ function RT(P, root, opt) {
       }
       IP2.eachGlobal(each_global_fn_k);
     }
-    return IP2.runUnit(first.code, file).then(then_3);
+    return IP2.runUnit(first.code, file).then(then_2);
   }
   function rpStop() {
     if (IP2) {
       IP2.stop();
     }
-    function each_f_4(f) {
-      return f();
-    }
-    rpTimers.forEach(each_f_4);
+    rpTimers.forEach((f) => f());
     rpTimers.length = 0;
   }
   function rpRun(src) {
     if (!IP2) {
       return Promise.resolve();
     }
-    function then_4() {
+    function then_3() {
     }
-    function then_e_3(e) {
-      return reportRp(e);
-    }
-    return IP2.evalLine(src).then(then_4, then_e_3);
+    return IP2.evalLine(src).then(then_3, (e) => reportRp(e));
   }
   function rpSync(src, fnName, args) {
     if (!IP2) {
@@ -8338,13 +7501,7 @@ function RT(P, root, opt) {
       }
     }
     IP2 = new RP.Interp({out: out_3, error: faultInfo});
-    function keep_n_5(n) {
-      return !MOD[n.type];
-    }
-    function each_n_8(n) {
-      return regIdent(n);
-    }
-    P.nodes.filter(keep_n_5).forEach(each_n_8);
+    P.nodes.filter((n) => (!MOD[n.type])).forEach((n) => regIdent(n));
   }
   root.textContent = "";
   if (ROOT) {
@@ -8365,14 +7522,8 @@ function RT(P, root, opt) {
       k = e.key.toLowerCase();
       if (!keys[k]) {
         keys[k] = true;
-        function fire_fn_h_3(h) {
-          return (h.t === "whenkey") && (normKey(txt(h.key)) === k);
-        }
-        fire(fire_fn_h_3, k);
-        function each_f_5(f) {
-          return callRp(f, [e.key]);
-        }
-        rpKey.forEach(each_f_5);
+        fire((h) => ((h.t === "whenkey") && (normKey(txt(h.key)) === k)), k);
+        rpKey.forEach((f) => callRp(f, [e.key]));
       }
     }
     hook(document, "keydown", hook_fn_e);
@@ -8392,44 +7543,32 @@ function RT(P, root, opt) {
     hook(document, "pointerup", hook_fn);
     sw = root.clientWidth;
     sh = root.clientHeight;
-    function fn_7() {
+    function fn_3() {
       if ((root.clientWidth !== sw) || (root.clientHeight !== sh)) {
         sw = root.clientWidth;
         sh = root.clientHeight;
-        function fire_fn_h_4(h) {
-          return h.t === "whenscreen";
-        }
-        fire(fire_fn_h_4);
+        fire((h) => (h.t === "whenscreen"));
       }
     }
-    sized = fn_7;
+    sized = fn_3;
     hook(window, "resize", sized);
     if (window.ResizeObserver) {
       ro = new ResizeObserver(sized);
       ro.observe(root);
-      function push_fn_4() {
-        return ro.disconnect();
-      }
-      unhook.push(push_fn_4);
+      unhook.push(() => ro.disconnect());
     }
   }
   function begin() {
     if (!alive) {
       return;
     }
-    function keep_n_6(n) {
-      return n.type === "timer";
-    }
-    function each_n_9(n) {
+    function each_n_6(n) {
       if (state[n.id].running) {
         timerSet(n.id);
       }
     }
-    P.nodes.filter(keep_n_6).forEach(each_n_9);
-    function fire_fn_h_5(h) {
-      return h.t === "start";
-    }
-    fire(fire_fn_h_5);
+    P.nodes.filter((n) => (n.type === "timer")).forEach(each_n_6);
+    fire((h) => (h.t === "start"));
   }
   function bootFail(e) {
     if (e && e.rpAbort) {
@@ -8446,32 +7585,23 @@ function RT(P, root, opt) {
   if (!opt.design) {
     boot = Promise.resolve();
     if (usesSuave) {
-      function then_5() {
-        return startSuave();
-      }
-      boot = boot.then(then_5);
+      boot = boot.then(() => startSuave());
     }
     if (usesRipple) {
-      function then_6() {
-        return startRipple();
-      }
-      boot = boot.then(then_6);
+      boot = boot.then(() => startRipple());
     } else if (blockCode) {
       startBlockCode();
     }
-    function then_e_4(e) {
+    function then_e_2(e) {
       bootFail(e);
       begin();
     }
-    boot.then(begin, then_e_4);
+    boot.then(begin, then_e_2);
   }
   function runStack(owner, blocks) {
     let bl;
     bl = (blocks[0] && ["start", "when", "recv"].includes(blocks[0].t)) ? blocks.slice(1) : blocks;
-    function on_error_4(e) {
-      return opt.error && opt.error(e);
-    }
-    run(bl, {owner: owner, sig: null}).catch(on_error_4);
+    run(bl, {owner: owner, sig: null}).catch((e) => (opt.error && opt.error(e)));
   }
   function stop_2() {
     alive = false;
@@ -8479,33 +7609,15 @@ function RT(P, root, opt) {
     if (window.OmiApp && SV) {
       delete window.OmiApp;
     }
-    function each_f_6(f) {
-      return f();
-    }
-    unhook.forEach(each_f_6);
-    function each_k_24(k) {
-      return clearInterval(timers[k]);
-    }
-    Object.keys(timers).forEach(each_k_24);
+    unhook.forEach((f) => f());
+    Object.keys(timers).forEach((k) => clearInterval(timers[k]));
   }
-  function vars_2() {
-    return vars;
-  }
-  function state_2() {
-    return state;
-  }
-  function ripple_2() {
-    return IP2;
-  }
-  function rp_2() {
-    return RP;
-  }
-  return {runStack: runStack, stop: stop_2, vars: vars_2, state: state_2, els: els, ripple: ripple_2, rp: rp_2};
+  return {runStack: runStack, stop: stop_2, vars: () => vars, state: () => state, els: els, ripple: () => IP2, rp: () => RP};
 }
 if ((typeof window) !== "undefined") {
   window.OmiRT = RT;
 }
-function fn_wlg8() {
+function fn_58tw() {
   'use strict';
   let app, DW, DH, ICONS, TYPES, SCHEMA, DESIGN_CATS, LABEL_STYLES, FRAME_STYLES, INPUT_STYLES, ISTYLE, ACCENT_I, LSTYLE, FSTYLE, ACCENT_L, ACCENT_F, SIDES, stackOnly, OPACITY, VISIBLE, TXT_ALIGN, METHODS, proj, sel, uidN, mode, tab, hist, histI, histLock, closed, snapT, zoom, ORDER, OPS, SPEC, drag, press, ctx, catSel, view, multi, mq, designRt, Z, snapOn, spaceDown, dd, rafId, HANDLES, pan, cardDrag, foldedSecs, secFolded, xdnd, RPL, KW_SET, BI_SET, APP_NAMES, APP_MEMBERS, NODE_METHODS, NODE_ALWAYS, MOD_MEMBERS, CE, STARTER, HL_RE, editT, KIND_ICON, CW, SNIPPETS, REFERENCE, LAYOUT_DEFAULT, LAYOUT, s, mini, miniOpen, test, MW, openMenu, SAMPLES, saved, m0, mm;
   try {
@@ -8532,10 +7644,7 @@ function fn_wlg8() {
     return e;
   }
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(((s == null) ? "" : s)).replace(/[&<>"]/g, replace_c);
+    return String(((s == null) ? "" : s)).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   }
   function clone(o) {
     return JSON.parse(JSON.stringify(o));
@@ -8558,10 +7667,7 @@ function fn_wlg8() {
     return def_;
   }
   function registerCategory(c) {
-    function any_x_3(x) {
-      return x.id === c.id;
-    }
-    if (!DESIGN_CATS.some(any_x_3)) {
+    if (!DESIGN_CATS.some((x) => (x.id === c.id))) {
       DESIGN_CATS.push(c);
     }
     if (c.icon && (!ICONS[c.icon])) {
@@ -8569,13 +7675,7 @@ function fn_wlg8() {
     }
   }
   function designCats() {
-    function keep_c(c) {
-      function any_k(k) {
-        return (!TYPES[k].hidden) && (TYPES[k].cat === c.id);
-      }
-      return Object.keys(TYPES).some(any_k);
-    }
-    return DESIGN_CATS.filter(keep_c);
+    return DESIGN_CATS.filter((c) => Object.keys(TYPES).some((k) => ((!TYPES[k].hidden) && (TYPES[k].cat === c.id))));
   }
   function isMod(n) {
     return !(!(((n && TYPES[n.type]) && (TYPES[n.type].kind === "modifier"))));
@@ -8589,46 +7689,25 @@ function fn_wlg8() {
   LABEL_STYLES = [["", "Plain"], ["heading", "Heading"], ["caption", "Caption"], ["marker", "Highlighter"], ["badge", "Badge"], ["pillline", "Pill outline"], ["underline", "Underline"], ["gradient", "Gradient text"], ["shadow", "Soft shadow"], ["neon", "Neon", 1], ["outline", "Outline text"], ["retro", "Retro shadow"], ["emboss", "Letterpress"], ["sticker", "Sticker"], ["note", "Sticky note"], ["quote", "Quote"], ["code", "Code", 1], ["glass", "Glass", 1], ["ribbon", "Ribbon"], ["gel", "Gel pill"]];
   FRAME_STYLES = [["", "Plain"], ["card", "Card"], ["glass", "Glass", 1], ["outline", "Outline"], ["dashed", "Dashed"], ["soft", "Soft tint"], ["gradient", "Gradient"], ["gel", "Gel"], ["neumorph", "Raised"], ["inset", "Pressed"], ["pop", "Pop shadow"], ["banner", "Banner"], ["stripes", "Stripes"], ["dots", "Dots"], ["grid", "Grid paper"], ["neon", "Neon", 1], ["paper", "Lined paper"], ["stack", "Card stack"], ["bubble", "Speech bubble"], ["glow", "Glow", 1], ["ticket", "Ticket"]];
   INPUT_STYLES = [["", "Plain"], ["concrete", "Concrete"], ["glass", "Water glass"], ["pill", "Pill"], ["underline", "Underline"], ["outline", "Outline"], ["soft", "Soft tint"], ["inset", "Pressed"], ["lane", "Lane rope"], ["float", "Float"], ["neon", "Neon", 1], ["retro", "Retro"]];
-  function show_2(p) {
-    return !(!p.istyle);
-  }
   ISTYLE = ["istyle", "Style", "stylepick", "Appearance", {styles: "input"}];
-  ACCENT_I = ["accent", "Accent color", "color", "Appearance", {show: show_2}];
+  ACCENT_I = ["accent", "Accent color", "color", "Appearance", {show: (p) => (!(!p.istyle))}];
   LSTYLE = ["lstyle", "Style", "stylepick", "Appearance", {styles: "label"}];
   FSTYLE = ["fstyle", "Style", "stylepick", "Appearance", {styles: "frame"}];
-  function show_3(p) {
-    return !(!p.lstyle);
-  }
-  function show_4(p) {
-    return !(!p.fstyle);
-  }
-  ACCENT_L = ["accent", "Accent color", "color", "Appearance", {show: show_3}];
-  ACCENT_F = ["accent", "Accent color", "color", "Appearance", {show: show_4}];
+  ACCENT_L = ["accent", "Accent color", "color", "Appearance", {show: (p) => (!(!p.lstyle))}];
+  ACCENT_F = ["accent", "Accent color", "color", "Appearance", {show: (p) => (!(!p.fstyle))}];
   SIDES = [["dir", "Direction", ["column", "row"], "Layout"], ["gap", "Gap", "num", "Layout"], ["padding", "Padding", "num", "Layout"], ["align", "Align items", ["center", "start", "end", "stretch"], "Layout"], ["justify", "Justify", ["start", "center", "end", "between"], "Layout"]];
-  function show_5(p, n) {
-    return arrangeOf(n.id) === "stack";
-  }
-  stackOnly = {show: show_5};
+  stackOnly = {show: (p, n) => (arrangeOf(n.id) === "stack")};
   function sideRows() {
-    function map_s(s) {
-      return s.concat([stackOnly]);
-    }
-    return SIDES.map(map_s);
+    return SIDES.map((s) => s.concat([stackOnly]));
   }
   OPACITY = ["opacity", "Opacity", "num", "Appearance", {min: 0, max: 1, step: 0.1, def: 1}];
   VISIBLE = ["visible", "Visible", "bool", "Behavior"];
   register("screen", {name: "Screen", cat: "UI", kind: "component", icon: "screen", hidden: true, container: true, tip: "The whole app", props: {bg: "#ffffff", dir: "column", gap: 12, padding: 18, align: "center", justify: "start"}, events: [], schema: [["bg", "Background", "color", "Appearance"], ["free", "Arrange children", "arrange", "Layout"]].concat(sideRows())});
-  function show_6(p) {
-    return !p.fstyle;
-  }
-  register("box", {name: "Frame", cat: "UI", group: "Basic", kind: "component", icon: "frame", container: true, tip: "A box that holds other objects", geo: {w: 260, h: 160, always: true}, props: {dir: "column", gap: 10, padding: 8, bg: "", radius: 0, align: "center", justify: "start", visible: true}, fresh: {free: true, bg: "#2f3b63", radius: 10}, events: [], schema: [FSTYLE, ACCENT_F, ["bg", "Background", "color", "Appearance", {show: show_6}], ["radius", "Corner radius", "num", "Appearance", {min: 0}], OPACITY, ["free", "Arrange children", "arrange", "Layout"]].concat(sideRows(), [VISIBLE])});
+  register("box", {name: "Frame", cat: "UI", group: "Basic", kind: "component", icon: "frame", container: true, tip: "A box that holds other objects", geo: {w: 260, h: 160, always: true}, props: {dir: "column", gap: 10, padding: 8, bg: "", radius: 0, align: "center", justify: "start", visible: true}, fresh: {free: true, bg: "#2f3b63", radius: 10}, events: [], schema: [FSTYLE, ACCENT_F, ["bg", "Background", "color", "Appearance", {show: (p) => (!p.fstyle)}], ["radius", "Corner radius", "num", "Appearance", {min: 0}], OPACITY, ["free", "Arrange children", "arrange", "Layout"]].concat(sideRows(), [VISIBLE])});
   register("label", {name: "Label", cat: "UI", group: "Basic", kind: "component", icon: "label", tip: "Text on the screen", geo: {w: 240, h: 44}, props: {text: "Hello!", size: 22, color: "#14161f", bold: true, align: "center", kd: false, visible: true}, fresh: {color: "#ffffff", valign: "middle"}, events: [], schema: [["text", "Text", "area", "Appearance"], LSTYLE, ACCENT_L, ["kd", "Keydown", "bool", "Appearance"], ["size", "Text size", "num", "Appearance", {min: 1}], ["color", "Text color", "color", "Appearance"], ["bold", "Bold", "bool", "Appearance"], ["align", "Text align", ["left", "center", "right", "justify"], "Appearance"], ["valign", "Vertical align", ["top", "middle", "bottom"], "Appearance"], OPACITY, VISIBLE]});
   register("button", {name: "Button", cat: "UI", group: "Basic", kind: "component", icon: "button", tip: "Something to press", geo: {w: 160, h: 52}, props: {text: "Press me", bg: "#4c97ff", color: "#ffffff", radius: 12, size: 16, enabled: true, visible: true}, events: [["clicked", "is clicked"]], schema: [["text", "Text", "text", "Appearance"], ["bg", "Background", "color", "Appearance"], ["color", "Text color", "color", "Appearance"], ["radius", "Corner radius", "num", "Appearance", {min: 0}], ["size", "Text size", "num", "Appearance", {min: 1}], OPACITY, ["enabled", "Interactable", "bool", "Behavior"], VISIBLE]});
   register("picture", {name: "Image", cat: "Media", group: "Pictures", kind: "component", icon: "image", tip: "An emoji or a picture from a web address", geo: {w: 128, h: 128, always: true}, props: {emoji: "🌈", src: "", size: 72, visible: true}, events: [], schema: [["emoji", "Emoji", "text", "Appearance"], ["src", "Picture address", "text", "Appearance"], ["size", "Emoji size", "num", "Appearance", {min: 1}], OPACITY, VISIBLE]});
-  function show_7(p) {
-    return !p.fstyle;
-  }
-  register("scroll", {name: "ScrollingFrame", cat: "Layout", group: "Containers", kind: "component", icon: "scroll", container: true, tip: "A frame that scrolls when its contents are bigger", geo: {w: 280, h: 220, always: true}, props: {dir: "column", gap: 8, padding: 8, bg: "", radius: 0, align: "stretch", justify: "start", visible: true}, fresh: {bg: "#2f3b63", radius: 10}, events: [], schema: [FSTYLE, ACCENT_F, ["bg", "Background", "color", "Appearance", {show: show_7}], ["radius", "Corner radius", "num", "Appearance", {min: 0}], OPACITY, ["free", "Arrange children", "arrange", "Layout"]].concat(sideRows(), [VISIBLE])});
+  register("scroll", {name: "ScrollingFrame", cat: "Layout", group: "Containers", kind: "component", icon: "scroll", container: true, tip: "A frame that scrolls when its contents are bigger", geo: {w: 280, h: 220, always: true}, props: {dir: "column", gap: 8, padding: 8, bg: "", radius: 0, align: "stretch", justify: "start", visible: true}, fresh: {bg: "#2f3b63", radius: 10}, events: [], schema: [FSTYLE, ACCENT_F, ["bg", "Background", "color", "Appearance", {show: (p) => (!p.fstyle)}], ["radius", "Corner radius", "num", "Appearance", {min: 0}], OPACITY, ["free", "Arrange children", "arrange", "Layout"]].concat(sideRows(), [VISIBLE])});
   register("input", {name: "Input", cat: "Input", group: "Basic", kind: "component", icon: "input", tip: "A box people type in", geo: {w: 260, h: 44}, props: {value: "", placeholder: "Type here...", type: "text", visible: true}, events: [["changed", "changes"], ["submitted", "is submitted (Enter)"]], schema: [ISTYLE, ACCENT_I, ["value", "Text", "text", "Appearance"], ["placeholder", "Hint", "text", "Appearance"], ["type", "Kind of text", ["text", "password", "number", "email", "search", "url"], "Behavior"], OPACITY, VISIBLE]});
   register("checkbox", {name: "Checkbox", cat: "Input", group: "Basic", kind: "component", icon: "checkbox", tip: "A box to tick", geo: {w: 180, h: 32}, props: {text: "Tick me", checked: false, visible: true}, events: [["toggled", "is toggled"]], schema: [["text", "Text", "text", "Appearance"], OPACITY, ["checked", "Ticked", "bool", "Behavior"], VISIBLE]});
   register("slider", {name: "Slider", cat: "Input", group: "Basic", kind: "component", icon: "slider", tip: "Slide to pick a number", geo: {w: 240, h: 28}, props: {value: 50, min: 0, max: 100, visible: true}, events: [["changed", "changes"]], schema: [["value", "Value", "num", "Behavior"], ["min", "Min", "num", "Behavior"], ["max", "Max", "num", "Behavior"], OPACITY, VISIBLE]});
@@ -8668,25 +7747,16 @@ function fn_wlg8() {
   histLock = false;
   closed = new Set();
   function nodeOf(id) {
-    function find_n_2(n) {
-      return n.id === id;
-    }
-    return proj.nodes.find(find_n_2);
+    return proj.nodes.find((n) => (n.id === id));
   }
   function kidsOf(id) {
-    function keep_n_7(n) {
-      return n.parent === id;
-    }
-    return proj.nodes.filter(keep_n_7);
+    return proj.nodes.filter((n) => (n.parent === id));
   }
   function uniqueName(base) {
     let i, n;
     i = 1;
     n = base;
-    function any_x_4(x) {
-      return x.name === n;
-    }
-    while (proj.nodes.some(any_x_4)) {
+    while (proj.nodes.some((x) => (x.name === n))) {
       i += 1;
       n = base + i;
     }
@@ -8699,16 +7769,10 @@ function fn_wlg8() {
       return "stack";
     }
     ms = kidsOf(id).filter(isMod);
-    function any_m(m) {
-      return m.type === "mgrid";
-    }
-    if (ms.some(any_m)) {
+    if (ms.some((m) => (m.type === "mgrid"))) {
       return "grid";
     }
-    function any_m_2(m) {
-      return m.type === "mlist";
-    }
-    if (ms.some(any_m_2)) {
+    if (ms.some((m) => (m.type === "mlist"))) {
       return "list";
     }
     return (n.props.free === true) ? "free" : "stack";
@@ -8755,10 +7819,7 @@ function fn_wlg8() {
     proj.watch = proj.watch || {};
     proj.code = proj.code || [];
     proj.breaks = proj.breaks || [];
-    function map_n_2(n) {
-      return parseInt(n.id.slice(1), 10) || 0;
-    }
-    uidN = 1 + Math.max(0, ...proj.nodes.map(map_n_2));
+    uidN = 1 + Math.max(0, ...proj.nodes.map((n) => (parseInt(n.id.slice(1), 10) || 0)));
     sel = proj.nodes[0].id;
     $("pname").value = proj.name || "My app";
     hist = [];
@@ -8776,10 +7837,7 @@ function fn_wlg8() {
     }
   }
   function noCode() {
-    function stringify_fn_k(k, v) {
-      return ((k === "code") || (k === "breaks")) ? undefined : v;
-    }
-    return JSON.stringify(proj, stringify_fn_k);
+    return JSON.stringify(proj, (k, v) => (((k === "code") || (k === "breaks")) ? undefined : v));
   }
   function snap() {
     let j;
@@ -8832,22 +7890,19 @@ function fn_wlg8() {
     more = true;
     while (more) {
       more = false;
-      function each_n_10(n) {
+      function each_n_7(n) {
         if ((!gone.has(n.id)) && gone.has(n.parent)) {
           gone.add(n.id);
           more = true;
         }
       }
-      proj.nodes.forEach(each_n_10);
+      proj.nodes.forEach(each_n_7);
     }
     if (gone.has(proj.nodes[0].id)) {
       return;
     }
     par = ((nodeOf(id) || {})).parent;
-    function keep_n_8(n) {
-      return !gone.has(n.id);
-    }
-    proj.nodes = proj.nodes.filter(keep_n_8);
+    proj.nodes = proj.nodes.filter((n) => (!gone.has(n.id)));
     if (gone.has(sel)) {
       sel = (par && nodeOf(par)) ? par : proj.nodes[0].id;
     }
@@ -8859,10 +7914,7 @@ function fn_wlg8() {
     if (!n) {
       return;
     }
-    function keep_x_11(x) {
-      return x.parent === n.parent;
-    }
-    sibs = proj.nodes.filter(keep_x_11);
+    sibs = proj.nodes.filter((x) => (x.parent === n.parent));
     i = sibs.indexOf(n);
     o = sibs[(i + d)];
     if (!o) {
@@ -8880,10 +7932,7 @@ function fn_wlg8() {
     t.textContent = m;
     t.classList.add("on");
     clearTimeout(say.t);
-    function later_7() {
-      return t.classList.remove("on");
-    }
-    say.t = setTimeout(later_7, 2600);
+    say.t = setTimeout(() => t.classList.remove("on"), 2600);
   }
   function tbtn(id, icon, title, cls) {
     return ((((((((("<button class=\"tb " + ((cls || ""))) + "\" id=\"") + id) + "\" title=\"") + title) + "\" aria-label=\"") + title) + "\">") + ic(icon)) + "</button>";
@@ -8952,13 +8001,7 @@ function fn_wlg8() {
     return b;
   }
   function nodeOptions() {
-    function keep_n_9(n) {
-      return !isMod(n);
-    }
-    function map_n_3(n) {
-      return [n.id, n.name];
-    }
-    return [["this", "this node"]].concat(proj.nodes.filter(keep_n_9).map(map_n_3));
+    return [["this", "this node"]].concat(proj.nodes.filter((n) => (!isMod(n))).map((n) => [n.id, n.name]));
   }
   function typeFor(ref, owner) {
     let n;
@@ -8978,10 +8021,7 @@ function fn_wlg8() {
     }
     list.forEach(each_v);
     s.value = cur;
-    function on_change_4() {
-      return onch(s.value);
-    }
-    s.addEventListener("change", on_change_4);
+    s.addEventListener("change", () => onch(s.value));
     return s;
   }
   function fitIn(i) {
@@ -8999,14 +8039,8 @@ function fn_wlg8() {
       return sel2(nodeOptions(), b[p.key], sel2_fn_v);
     }
     if (p.kind === "prop") {
-      function keep_x_12(x) {
-        return x[2] !== "arrange";
-      }
-      function map_x_13(x) {
-        return x[0];
-      }
       ty = typeFor(b.node, owner);
-      const list = ((SCHEMA[ty] || [])).filter(keep_x_12).map(map_x_13);
+      const list = ((SCHEMA[ty] || [])).filter((x) => (x[2] !== "arrange")).map((x) => x[0]);
       if (((b.t === "set") && TYPES[ty]) && TYPES[ty].geo) {
         list.push("position", "size");
       }
@@ -9022,10 +8056,7 @@ function fn_wlg8() {
     }
     if (p.kind === "event") {
       const list = TYPES[typeFor(b.node, owner)].events;
-      function any_x_5(x) {
-        return x[0] === b[p.key];
-      }
-      if (!list.some(any_x_5)) {
+      if (!list.some((x) => (x[0] === b[p.key]))) {
         b[p.key] = list[0] ? list[0][0] : "";
       }
       function sel2_fn_v_3(v) {
@@ -9065,10 +8096,7 @@ function fn_wlg8() {
         b[p.key] = v;
         touch();
       }
-      function sel2_fn_v_7(v) {
-        return v || "(make a variable)";
-      }
-      return sel2(list, b[p.key], sel2_fn_v_6, sel2_fn_v_7);
+      return sel2(list, b[p.key], sel2_fn_v_6, (v) => (v || "(make a variable)"));
     }
     if (p.kind === "text") {
       const w = el("span", "slot");
@@ -9161,10 +8189,7 @@ function fn_wlg8() {
     let c;
     c = el("div", ("cbody" + ((arr.length ? "" : " empty"))));
     c.__list = arr;
-    function each_b(b, i) {
-      return c.appendChild(renderBlock(b, arr, i, owner, redo));
-    }
-    arr.forEach(each_b);
+    arr.forEach((b, i) => c.appendChild(renderBlock(b, arr, i, owner, redo)));
     return c;
   }
   function drawScript() {
@@ -9178,18 +8203,15 @@ function fn_wlg8() {
     if (!n) {
       return;
     }
-    function each_st_3(st) {
+    function each_st_4(st) {
       const s = el("div", "stack");
       s.style.left = st.x + "px";
       s.style.top = st.y + "px";
       s.__stack = st;
-      function each_b_2(b, i) {
-        return s.appendChild(renderBlock(b, st.blocks, i, n.id, drawScript));
-      }
-      st.blocks.forEach(each_b_2);
+      st.blocks.forEach((b, i) => s.appendChild(renderBlock(b, st.blocks, i, n.id, drawScript)));
       cv.appendChild(s);
     }
-    n.script.forEach(each_st_3);
+    n.script.forEach(each_st_4);
     $("who").innerHTML = ((((("<i class=\"wi\">" + ic(TYPES[n.type].icon)) + "</i>") + esc(n.name)) + " <em>") + TYPES[n.type].name) + "</em>";
   }
   drag = null;
@@ -9212,10 +8234,7 @@ function fn_wlg8() {
     origin = null;
     if (inPal) {
       root = src.closest(".pal-blk");
-      function find_c(c) {
-        return c.__pal;
-      }
-      first = root && [...root.children].find(find_c);
+      first = root && Array.from(root.children).find((c) => c.__pal);
       if (!first) {
         return;
       }
@@ -9274,10 +8293,7 @@ function fn_wlg8() {
     } else {
       items = o.blk.list.splice(o.blk.i);
       kind = "stack";
-      function keep_s(s) {
-        return s.blocks.length;
-      }
-      n.script = n.script.filter(keep_s);
+      n.script = n.script.filter((s) => s.blocks.length);
     }
     drag = {items: items, kind: kind, ox: (((press.x - o.rect.left)) * ((o.pal ? zoom : 1))), oy: (((press.y - o.rect.top)) * ((o.pal ? zoom : 1)))};
     g = el("div", "ghost");
@@ -9291,12 +8307,12 @@ function fn_wlg8() {
     } else {
       w = el("div", "stack");
       w.style.position = "static";
-      function each_b_3(b, i) {
-        function render_block_fn() {
+      function each_b(b, i) {
+        function render_block_fn_2() {
         }
-        return w.appendChild(renderBlock(b, items, i, n.id, render_block_fn));
+        return w.appendChild(renderBlock(b, items, i, n.id, render_block_fn_2));
       }
-      items.forEach(each_b_3);
+      items.forEach(each_b);
       g.appendChild(w);
     }
     document.body.appendChild(g);
@@ -9325,7 +8341,7 @@ function fn_wlg8() {
       }
     }
     cv.querySelectorAll(".stack").forEach(each_s);
-    function each_b_4(b) {
+    function each_b_2(b) {
       let bb, sp, r;
       bb = b.__blk;
       if (!bb) {
@@ -9338,7 +8354,7 @@ function fn_wlg8() {
       r = b.getBoundingClientRect();
       t.push({kind: "after", list: bb.list, i: (bb.i + 1), x: r.left, y: r.bottom});
     }
-    cv.querySelectorAll(".blk").forEach(each_b_4);
+    cv.querySelectorAll(".blk").forEach(each_b_2);
     function each_c_3(c) {
       let r;
       r = c.getBoundingClientRect();
@@ -9357,10 +8373,7 @@ function fn_wlg8() {
     g = drag.g;
     g.style.left = (e.clientX - drag.ox) + "px";
     g.style.top = (e.clientY - drag.oy) + "px";
-    function each_x_14(x) {
-      return x.classList.remove("hot");
-    }
-    document.querySelectorAll(".slot.hot").forEach(each_x_14);
+    document.querySelectorAll(".slot.hot").forEach((x) => x.classList.remove("hot"));
     drag.bar.style.display = "none";
     drag.target = null;
     cvr = $("canvas").getBoundingClientRect();
@@ -9445,20 +8458,14 @@ function fn_wlg8() {
       h = gr0.height;
       var gr = {left: Math.max((c.left + 8), Math.min(gr0.left, ((c.right - Math.min(w, 120)) - 8))), top: Math.max((c.top + 8), Math.min(gr0.top, ((c.bottom - Math.min(h, 60)) - 8))), width: w, height: h, right: gr0.right, bottom: gr0.bottom};
     }
-    function each_x_15(x) {
-      return x.classList.remove("hot");
-    }
-    document.querySelectorAll(".slot.hot").forEach(each_x_15);
+    document.querySelectorAll(".slot.hot").forEach((x) => x.classList.remove("hot"));
     n = nodeOf(own());
     t = d.target;
     if ((!t) || t.del) {
     } else if (d.kind === "rep") {
       if (t.slot) {
         t.slot.__set(d.items[0]);
-        function keep_s_2(s) {
-          return s.blocks.length;
-        }
-        n.script = n.script.filter(keep_s_2);
+        n.script = n.script.filter((s) => s.blocks.length);
         finish();
         return;
       }
@@ -9473,10 +8480,7 @@ function fn_wlg8() {
       const c = cvPos(gr);
       n.script.push({x: c.x, y: c.y, blocks: d.items});
     }
-    function keep_s_3(s) {
-      return s.blocks.length;
-    }
-    n.script = n.script.filter(keep_s_3);
+    n.script = n.script.filter((s) => s.blocks.length);
     finish();
   }
   function cvPos(gr) {
@@ -9495,12 +8499,12 @@ function fn_wlg8() {
     let owner;
     owner = own();
     startMini();
-    function later_8() {
+    function later_4() {
       if (mini) {
         mini.runStack(owner, st.blocks);
       }
     }
-    setTimeout(later_8, 30);
+    setTimeout(later_4, 30);
   }
   ctx = null;
   function closeCtx() {
@@ -9526,11 +8530,11 @@ function fn_wlg8() {
       let b;
       b = el("button", "", t);
       b.type = "button";
-      function on_click_3() {
+      function on_click() {
         closeCtx();
         f();
       }
-      b.addEventListener("click", on_click_3);
+      b.addEventListener("click", on_click);
       m.appendChild(b);
     }
     if (blk && blk.__blk) {
@@ -9547,19 +8551,13 @@ function fn_wlg8() {
       add("Duplicate", add_fn);
       function add_fn_2() {
         bb.list.splice(bb.i, 1);
-        function keep_s_4(s) {
-          return s.blocks.length;
-        }
-        n.script = n.script.filter(keep_s_4);
+        n.script = n.script.filter((s) => s.blocks.length);
         finish();
       }
       add("Delete block", add_fn_2);
       if (((st && (bb.list === st.blocks)) && (bb.i === 0)) && (st.blocks.length > 1)) {
         function add_fn_3() {
-          function keep_s_5(s) {
-            return s !== st;
-          }
-          n.script = n.script.filter(keep_s_5);
+          n.script = n.script.filter((s) => (s !== st));
           finish();
         }
         add("Delete whole stack", add_fn_3);
@@ -9568,31 +8566,19 @@ function fn_wlg8() {
       function add_fn_4() {
         let y;
         y = 20;
-        function compare_a_2(a, b) {
-          return a.y - b.y;
-        }
         function each_s_4(s) {
           let h;
           s.x = 20;
           s.y = y;
-          function find_q(q) {
-            return q.__stack === s;
-          }
-          h = [...$("canvas-in").querySelectorAll(".stack")].find(find_q);
+          h = Array.from($("canvas-in").querySelectorAll(".stack")).find((q) => (q.__stack === s));
           y += ((h ? (h.getBoundingClientRect().height / zoom) : 60)) + 24;
         }
-        n.script.sort(compare_a_2).forEach(each_s_4);
+        n.script.sort((a, b) => (a.y - b.y)).forEach(each_s_4);
         finish();
       }
       add("Clean up blocks", add_fn_4);
-      function add_fn_5() {
-        return goHist((-1));
-      }
-      add("Undo", add_fn_5);
-      function add_fn_6() {
-        return goHist(1);
-      }
-      add("Redo", add_fn_6);
+      add("Undo", () => goHist((-1)));
+      add("Redo", () => goHist(1));
     }
     document.body.appendChild(m);
     m.style.left = Math.min(e.clientX, (innerWidth - 190)) + "px";
@@ -9602,10 +8588,7 @@ function fn_wlg8() {
   $("canvas").addEventListener("contextmenu", on_contextmenu);
   catSel = {design: "UI", logic: "Events", code: "snip"};
   function blockText(k) {
-    function map_p(p) {
-      return ((typeof p) === "string") ? p : p.key;
-    }
-    return (k + " ") + SPEC[k].parts.map(map_p).join(" ");
+    return (k + " ") + SPEC[k].parts.map((p) => (((typeof p) === "string") ? p : p.key)).join(" ");
   }
   function drawLogicBox() {
     let p, keep, q, cats, any;
@@ -9617,10 +8600,7 @@ function fn_wlg8() {
     any = false;
     function each_cat(cat) {
       let keys, vars, lists, h;
-      function keep_k_3(k) {
-        return (SPEC[k].cat === cat) && ((((!q) || blockText(k).toLowerCase().includes(q)) || cat.toLowerCase().includes(q)));
-      }
-      keys = Object.keys(SPEC).filter(keep_k_3);
+      keys = Object.keys(SPEC).filter((k) => ((SPEC[k].cat === cat) && ((((!q) || blockText(k).toLowerCase().includes(q)) || cat.toLowerCase().includes(q)))));
       vars = (cat === "Variables") && (!q);
       lists = (cat === "Lists") && (!q);
       if (((!keys.length) && (!vars)) && (!lists)) {
@@ -9633,7 +8613,7 @@ function fn_wlg8() {
       if (vars) {
         const mk = el("button", "mkvar", "Make a variable");
         mk.type = "button";
-        function on_click_4() {
+        function on_click_2() {
           let n;
           n = ((prompt("Name of the new variable:") || "")).trim().replace(/\s+/g, "_");
           if (!n) {
@@ -9644,7 +8624,7 @@ function fn_wlg8() {
           }
           changed();
         }
-        mk.addEventListener("click", on_click_4);
+        mk.addEventListener("click", on_click_2);
         p.appendChild(mk);
         function each_name(name) {
           let w, cb, x, r;
@@ -9653,21 +8633,18 @@ function fn_wlg8() {
           cb.type = "checkbox";
           cb.checked = !(!proj.watch[name]);
           cb.title = "Show in the app";
-          function on_change_5() {
+          function on_change_4() {
             proj.watch[name] = cb.checked;
             changed(false);
           }
-          cb.addEventListener("change", on_change_5);
+          cb.addEventListener("change", on_change_4);
           x = {t: "var", name: name};
           function render_rep_fn_3() {
           }
           function render_rep_fn_4() {
           }
           r = renderRep(x, own(), render_rep_fn_3, render_rep_fn_4);
-          function make_2() {
-            return {t: "var", name: name};
-          }
-          r.__pal = {make: make_2};
+          r.__pal = {make: () => ({t: "var", name: name})};
           w.append(cb, r);
           p.appendChild(w);
         }
@@ -9676,7 +8653,7 @@ function fn_wlg8() {
       if (lists) {
         const mk = el("button", "mkvar", "Make a list");
         mk.type = "button";
-        function on_click_5() {
+        function on_click_3() {
           let n;
           n = ((prompt("Name of the new list:") || "")).trim().replace(/\s+/g, "_");
           if (!n) {
@@ -9687,11 +8664,8 @@ function fn_wlg8() {
           }
           changed();
         }
-        mk.addEventListener("click", on_click_5);
+        mk.addEventListener("click", on_click_3);
         p.appendChild(mk);
-        function keep_n_10(n) {
-          return Array.isArray(proj.vars[n]);
-        }
         function each_name_2(name) {
           let w, x, r;
           w = el("div", "pal-blk");
@@ -9701,16 +8675,13 @@ function fn_wlg8() {
           function render_rep_fn_6() {
           }
           r = renderRep(x, own(), render_rep_fn_5, render_rep_fn_6);
-          function make_3() {
-            return {t: "var", name: name};
-          }
-          r.__pal = {make: make_3};
+          r.__pal = {make: () => ({t: "var", name: name})};
           w.appendChild(r);
           p.appendChild(w);
         }
-        Object.keys(proj.vars).filter(keep_n_10).forEach(each_name_2);
+        Object.keys(proj.vars).filter((n) => Array.isArray(proj.vars[n])).forEach(each_name_2);
       }
-      function each_k_25(k) {
+      function each_k_16(k) {
         let w, sp, x, r, b;
         w = el("div", "pal-blk");
         sp = SPEC[k];
@@ -9722,25 +8693,19 @@ function fn_wlg8() {
           function render_rep_fn_8() {
           }
           r = renderRep(x, own(), render_rep_fn_7, render_rep_fn_8);
-          function make_4() {
-            return Object.assign(newBlock(k), {t: k});
-          }
-          r.__pal = {make: make_4};
+          r.__pal = {make: () => Object.assign(newBlock(k), {t: k})};
           w.appendChild(r);
         } else {
-          function render_block_fn_2() {
+          function render_block_fn_3() {
           }
           b = newBlock(k);
-          const e = renderBlock(b, [b], 0, own(), render_block_fn_2);
-          function make_5() {
-            return newBlock(k);
-          }
-          e.__pal = {make: make_5};
+          const e = renderBlock(b, [b], 0, own(), render_block_fn_3);
+          e.__pal = {make: () => newBlock(k)};
           w.appendChild(e);
         }
         p.appendChild(w);
       }
-      keys.forEach(each_k_25);
+      keys.forEach(each_k_16);
     }
     cats.forEach(each_cat);
     if (!any) {
@@ -9748,16 +8713,16 @@ function fn_wlg8() {
     }
     p.scrollTop = keep;
   }
-  function on_click_6() {
+  function on_click_4() {
     zoom = Math.min(1.6, (+((zoom + 0.15)).toFixed(2)));
     drawScript();
   }
-  $("bzin").addEventListener("click", on_click_6);
-  function on_click_7() {
+  $("bzin").addEventListener("click", on_click_4);
+  function on_click_5() {
     zoom = Math.max(0.55, (+((zoom - 0.15)).toFixed(2)));
     drawScript();
   }
-  $("bzout").addEventListener("click", on_click_7);
+  $("bzout").addEventListener("click", on_click_5);
   view = {z: 1, fit: true};
   multi = [];
   mq = null;
@@ -9811,15 +8776,9 @@ function fn_wlg8() {
     cur = Z;
     let nz;
     if (dir > 0) {
-      function find_s(s) {
-        return s > (cur + 0.01);
-      }
-      nz = steps.find(find_s) || 4;
+      nz = steps.find((s) => (s > (cur + 0.01))) || 4;
     } else {
-      function find_s_2(s) {
-        return s < (cur - 0.01);
-      }
-      nz = [...steps].reverse().find(find_s_2) || 0.1;
+      nz = Array.from(steps).reverse().find((s) => (s < (cur - 0.01))) || 0.1;
     }
     zoomTo(nz);
   }
@@ -9895,9 +8854,6 @@ function fn_wlg8() {
     b.appendChild(el("span", "sellbl", esc(nodeOf(tid).name)));
     if (canResize(nodeOf(tid))) {
       flowOnly = !parentFree(nodeOf(tid));
-      function keep_h(h) {
-        return (!flowOnly) || /^(e|s|se)$/.test(h);
-      }
       function each_h(h) {
         let d;
         d = el("i", ("hnd h-" + h));
@@ -9906,7 +8862,7 @@ function fn_wlg8() {
         d.style.top = ((h.includes("n") ? 0 : ((h.includes("s") ? r.h : (r.h / 2))))) + "px";
         b.appendChild(d);
       }
-      HANDLES.filter(keep_h).forEach(each_h);
+      HANDLES.filter((h) => ((!flowOnly) || /^(e|s|se)$/.test(h))).forEach(each_h);
     }
     ov.appendChild(b);
   }
@@ -9925,11 +8881,8 @@ function fn_wlg8() {
   function guides(list) {
     let ov;
     ov = $("ov");
-    function each_g_3(g) {
-      return g.remove();
-    }
-    ov.querySelectorAll(".guide").forEach(each_g_3);
-    function each_g_4(g) {
+    ov.querySelectorAll(".guide").forEach((g) => g.remove());
+    function each_g_2(g) {
       let d;
       d = el("i", ("guide " + g.axis));
       if (g.axis === "x") {
@@ -9939,26 +8892,20 @@ function fn_wlg8() {
       }
       ov.appendChild(d);
     }
-    list.forEach(each_g_4);
+    list.forEach(each_g_2);
   }
   function dropContainer(x, y, ids) {
     let dragEls;
     dragEls = ids.map(pick).filter(Boolean);
     for (let e of document.elementsFromPoint(x, y)) {
-      function any_d(d) {
-        return (d === e) || d.contains(e);
-      }
-      if ((((!e.dataset) || (!e.dataset.nid)) || (!$("screen").contains(e))) || dragEls.some(any_d)) {
+      if ((((!e.dataset) || (!e.dataset.nid)) || (!$("screen").contains(e))) || dragEls.some((d) => ((d === e) || d.contains(e)))) {
         continue;
       }
       const t = nodeOf(e.dataset.nid);
       if ((!t) || (!isCont(t))) {
         continue;
       }
-      function all_id(id) {
-        return canParent(nodeOf(id), t);
-      }
-      if (ids.every(all_id)) {
+      if (ids.every((id) => canParent(nodeOf(id), t))) {
         return t.id;
       }
     }
@@ -9966,10 +8913,7 @@ function fn_wlg8() {
   }
   function dropHint(id) {
     let q, b;
-    function each_x_16(x) {
-      return x.remove();
-    }
-    $("ov").querySelectorAll(".droptgt").forEach(each_x_16);
+    $("ov").querySelectorAll(".droptgt").forEach((x) => x.remove());
     const e = id && pick(id);
     if (!e) {
       return;
@@ -9995,10 +8939,7 @@ function fn_wlg8() {
       n.props.dim = {xs: 0, xo: Math.round(q.w), ys: 0, yo: Math.round(q.h)};
       n.props.pos = {xs: 0, xo: Math.round(((q.x - pr.x) + (an.x * q.w))), ys: 0, yo: Math.round(((q.y - pr.y) + (an.y * q.h)))};
       n.parent = parentId;
-      function keep_x_13(x) {
-        return x !== n;
-      }
-      proj.nodes = proj.nodes.filter(keep_x_13);
+      proj.nodes = proj.nodes.filter((x) => (x !== n));
       proj.nodes.push(n);
     }
     ids.forEach(each_id_2);
@@ -10035,10 +8976,7 @@ function fn_wlg8() {
     id = hit(e.clientX, e.clientY);
     rootId = proj.nodes[0].id;
     if ((e.shiftKey && id) && (id !== rootId)) {
-      function keep_x_14(x) {
-        return x && (x !== rootId);
-      }
-      cur = (multi.length > 1) ? multi.slice() : [sel].filter(keep_x_14);
+      cur = (multi.length > 1) ? multi.slice() : [sel].filter((x) => (x && (x !== rootId)));
       i = cur.indexOf(id);
       if (i >= 0) {
         cur.splice(i, 1);
@@ -10077,10 +9015,7 @@ function fn_wlg8() {
       return;
     }
     ov = $("ov");
-    function each_x_17(x) {
-      return x.remove();
-    }
-    ov.querySelectorAll(".hovbox").forEach(each_x_17);
+    ov.querySelectorAll(".hovbox").forEach((x) => x.remove());
     id = hit(e.clientX, e.clientY);
     if ((!id) || (id === sel)) {
       return;
@@ -10096,10 +9031,7 @@ function fn_wlg8() {
   }
   $("ov").addEventListener("pointermove", on_pointermove_2);
   function on_pointerleave() {
-    function each_x_18(x) {
-      return x.remove();
-    }
-    $("ov").querySelectorAll(".hovbox").forEach(each_x_18);
+    $("ov").querySelectorAll(".hovbox").forEach((x) => x.remove());
   }
   $("ov").addEventListener("pointerleave", on_pointerleave);
   function startMove(e) {
@@ -10125,28 +9057,19 @@ function fn_wlg8() {
     if (!t) {
       return;
     }
-    function keep_c_2(c) {
-      return (((c !== t) && c.dataset) && c.dataset.nid) && (!ids.includes(c.dataset.nid));
-    }
-    dd = {kind: "move", lead: lead, targets: targets, multi: (ids.length > 1), x: e.clientX, y: e.clientY, rect: relRect(t), prect: relRect(t.parentElement), sibs: [...t.parentElement.children].filter(keep_c_2).map(relRect), moved: false, guides: []};
-    function each_x_19(x) {
-      return x.remove();
-    }
-    $("ov").querySelectorAll(".hovbox").forEach(each_x_19);
+    dd = {kind: "move", lead: lead, targets: targets, multi: (ids.length > 1), x: e.clientX, y: e.clientY, rect: relRect(t), prect: relRect(t.parentElement), sibs: Array.from(t.parentElement.children).filter((c) => ((((c !== t) && c.dataset) && c.dataset.nid) && (!ids.includes(c.dataset.nid)))).map(relRect), moved: false, guides: []};
+    $("ov").querySelectorAll(".hovbox").forEach((x) => x.remove());
   }
   function startMarquee(e) {
     let sr;
     sr = $("stage").getBoundingClientRect();
-    function keep_x_15(x) {
-      return x !== proj.nodes[0].id;
-    }
-    mq = {x0: (((e.clientX - sr.left)) / Z), y0: (((e.clientY - sr.top)) / Z), x: e.clientX, y: e.clientY, shift: e.shiftKey, base: (e.shiftKey ? selIds().filter(keep_x_15) : []), moved: false};
+    mq = {x0: (((e.clientX - sr.left)) / Z), y0: (((e.clientY - sr.top)) / Z), x: e.clientX, y: e.clientY, shift: e.shiftKey, base: (e.shiftKey ? selIds().filter((x) => (x !== proj.nodes[0].id)) : []), moved: false};
   }
   function marqueeHits(r) {
     let rootId, hits, set, top;
     rootId = proj.nodes[0].id;
     hits = [];
-    function each_e_8(e) {
+    function each_e_3(e) {
       let id, n, c, q;
       id = e.dataset.nid;
       n = nodeOf(id);
@@ -10165,7 +9088,7 @@ function fn_wlg8() {
         hits.push(id);
       }
     }
-    $("screen").querySelectorAll("[data-nid]").forEach(each_e_8);
+    $("screen").querySelectorAll("[data-nid]").forEach(each_e_3);
     function keep_id_2(id) {
       let p;
       p = nodeOf(id).parent;
@@ -10247,7 +9170,7 @@ function fn_wlg8() {
           bd = T + 1;
           bs = null;
           function each_edge(edge) {
-            function each_l_2(l) {
+            function each_l_3(l) {
               let d;
               d = l - edge;
               if (Math.abs(d) < Math.abs(bd)) {
@@ -10255,7 +9178,7 @@ function fn_wlg8() {
                 bs = l;
               }
             }
-            return lines.forEach(each_l_2);
+            return lines.forEach(each_l_3);
           }
           [a, (a + (size / 2)), (a + size)].forEach(each_edge);
           return ((bs === null) || (Math.abs(bd) > T)) ? null : {d: bd, at: bs};
@@ -10279,10 +9202,7 @@ function fn_wlg8() {
         pp.yo = Math.round((t.yo + dy));
       }
       dd.targets.forEach(each_t_2);
-      function map_t(t) {
-        return t.id;
-      }
-      tg = dropContainer(e.clientX, e.clientY, dd.targets.map(map_t));
+      tg = dropContainer(e.clientX, e.clientY, dd.targets.map((t) => t.id));
       dd.target = (tg && (tg !== nodeOf(dd.lead).parent)) ? tg : null;
     } else {
       tn = nodeOf(dd.id);
@@ -10329,10 +9249,7 @@ function fn_wlg8() {
     if (mq) {
       m = mq;
       mq = null;
-      function each_x_20(x) {
-        return x.remove();
-      }
-      $("ov").querySelectorAll(".marq").forEach(each_x_20);
+      $("ov").querySelectorAll(".marq").forEach((x) => x.remove());
       if (!m.moved) {
         multi = [];
         select(proj.nodes[0].id, true);
@@ -10351,19 +9268,10 @@ function fn_wlg8() {
     }
     d = dd;
     dd = null;
-    function each_g_5(g) {
-      return g.remove();
-    }
-    $("ov").querySelectorAll(".guide").forEach(each_g_5);
-    function each_x_21(x) {
-      return x.remove();
-    }
-    $("ov").querySelectorAll(".droptgt").forEach(each_x_21);
+    $("ov").querySelectorAll(".guide").forEach((g) => g.remove());
+    $("ov").querySelectorAll(".droptgt").forEach((x) => x.remove());
     if ((d.moved && (d.kind === "move")) && d.target) {
-      function map_t_2(t) {
-        return t.id;
-      }
-      reparentOnCanvas(d.targets.map(map_t_2), d.target);
+      reparentOnCanvas(d.targets.map((t) => t.id), d.target);
       return;
     }
     if (d.moved) {
@@ -10429,38 +9337,35 @@ function fn_wlg8() {
     }
     if ((((e.key === "Delete") || (e.key === "Backspace"))) && (n.type !== "screen")) {
       e.preventDefault();
-      function keep_x_16(x) {
-        return x !== proj.nodes[0].id;
-      }
-      const ids = selIds().filter(keep_x_16);
+      const ids = selIds().filter((x) => (x !== proj.nodes[0].id));
       multi = [];
-      function each_x_22(x) {
+      function each_x_6(x) {
         if (nodeOf(x)) {
           delNode(x);
         }
       }
-      ids.forEach(each_x_22);
+      ids.forEach(each_x_6);
       return;
     }
     d = {ArrowLeft: [(-1), 0], ArrowRight: [1, 0], ArrowUp: [0, (-1)], ArrowDown: [0, 1]}[e.key];
     if (d) {
-      function keep_x_17(x) {
+      function keep_x(x) {
         let q;
         q = nodeOf(x);
         return ((q && isGeo(q)) && (!isMod(q))) && parentFree(q);
       }
-      const ids = selIds().filter(keep_x_17);
+      const ids = selIds().filter(keep_x);
       if (ids.length) {
         e.preventDefault();
         k = e.shiftKey ? 10 : 1;
-        function each_x_23(x) {
+        function each_x_7(x) {
           let q;
           q = nodeOf(x);
           q.props.pos = q.props.pos || {xs: 0, xo: 0, ys: 0, yo: 0};
           q.props.pos.xo += d[0] * k;
           q.props.pos.yo += d[1] * k;
         }
-        ids.forEach(each_x_23);
+        ids.forEach(each_x_7);
         store();
         snapSoon();
         drawDesign();
@@ -10478,38 +9383,29 @@ function fn_wlg8() {
     }
   }
   document.addEventListener("keyup", on_keyup);
-  function on_click_8() {
-    return zoomStep(1);
-  }
-  $("zin").addEventListener("click", on_click_8);
-  function on_click_9() {
-    return zoomStep((-1));
-  }
-  $("zout").addEventListener("click", on_click_9);
-  function on_click_10() {
+  $("zin").addEventListener("click", () => zoomStep(1));
+  $("zout").addEventListener("click", () => zoomStep((-1)));
+  function on_click_6() {
     view.fit = true;
     applyZoom();
   }
-  $("fitb").addEventListener("click", on_click_10);
-  function on_click_11() {
-    return zoomTo(1);
-  }
-  $("zoomv").addEventListener("click", on_click_11);
-  function on_click_12() {
+  $("fitb").addEventListener("click", on_click_6);
+  $("zoomv").addEventListener("click", () => zoomTo(1));
+  function on_click_7() {
     snapOn = !snapOn;
     applyZoom();
     say((snapOn ? "Snapping to guides is on" : "Snapping is off"));
   }
-  $("snapb").addEventListener("click", on_click_12);
+  $("snapb").addEventListener("click", on_click_7);
   if (window.ResizeObserver) {
-    function fn_8() {
+    function fn_4() {
       if (mode === "design") {
         if (view.fit) {
           applyZoom();
         }
       }
     }
-    new ResizeObserver(fn_8).observe($("dview"));
+    new ResizeObserver(fn_4).observe($("dview"));
   }
   function targetFor(type, id) {
     let T, n;
@@ -10536,10 +9432,7 @@ function fn_wlg8() {
       return;
     }
     if (T.kind === "modifier") {
-      function find_k_2(k) {
-        return k.type === type;
-      }
-      have = kidsOf(par).find(find_k_2);
+      have = kidsOf(par).find((k) => (k.type === type));
       if (have) {
         sel = have.id;
         say(((nodeOf(par).name + " already has a ") + T.name));
@@ -10646,17 +9539,8 @@ function fn_wlg8() {
     let box, list;
     box = $("cats");
     box.textContent = "";
-    function map_c_3(c) {
-      return {id: c.id, name: c.name, icon: c.icon, neutral: c.neutral};
-    }
-    function map_c_4(c) {
-      return {id: c, name: c, icon: c, color: (("var(--c-" + c) + ")")};
-    }
-    list = (mode === "design") ? designCats().map(map_c_3) : (((mode === "code") ? [{id: "snip", name: "Snippets", icon: "code"}, {id: "obj", name: "Objects", icon: "explorer"}, {id: "ref", name: "Reference", icon: "help"}] : ORDER.map(map_c_4)));
-    function any_c_2(c) {
-      return c.id === catSel[mode];
-    }
-    if (!list.some(any_c_2)) {
+    list = (mode === "design") ? designCats().map((c) => ({id: c.id, name: c.name, icon: c.icon, neutral: c.neutral})) : (((mode === "code") ? [{id: "snip", name: "Snippets", icon: "code"}, {id: "obj", name: "Objects", icon: "explorer"}, {id: "ref", name: "Reference", icon: "help"}] : ORDER.map((c) => ({id: c, name: c, icon: c, color: (("var(--c-" + c) + ")")}))));
+    if (!list.some((c) => (c.id === catSel[mode]))) {
       catSel[mode] = list[0].id;
     }
     function each_c_4(c) {
@@ -10667,13 +9551,13 @@ function fn_wlg8() {
         b.style.setProperty("--cc", c.color);
       }
       b.title = c.name;
-      function on_click_13() {
+      function on_click_8() {
         catSel[mode] = c.id;
         $("q").value = "";
         drawCats();
         drawToolbox();
       }
-      b.addEventListener("click", on_click_13);
+      b.addEventListener("click", on_click_8);
       box.appendChild(b);
     }
     list.forEach(each_c_4);
@@ -10693,14 +9577,11 @@ function fn_wlg8() {
     keep = body.scrollTop;
     q = $("q").value.trim().toLowerCase();
     body.textContent = "";
-    function keep_k_4(k) {
-      return !TYPES[k].hidden;
-    }
-    all = Object.keys(TYPES).filter(keep_k_4);
+    all = Object.keys(TYPES).filter((k) => (!TYPES[k].hidden));
     function cards(keys, into) {
       let g;
       g = el("div", "cards");
-      function each_k_26(k) {
+      function each_k_17(k) {
         let T, c;
         T = TYPES[k];
         c = el("button", ("card ctype" + (((T.kind === "modifier") ? " mod" : ""))), (((("<span class=\"ci\">" + ic(T.icon)) + "</span><span class=\"cn\">") + esc(T.name)) + "</span>"));
@@ -10709,16 +9590,13 @@ function fn_wlg8() {
         c.title = ((T.name + ": ") + ((T.tip || ""))) + (((T.kind === "modifier") ? " (a modifier, not drawn in the app)" : ""));
         g.appendChild(c);
       }
-      keys.forEach(each_k_26);
+      keys.forEach(each_k_17);
       into.appendChild(g);
     }
     if (q) {
       any = false;
       function each_c_5(c) {
-        function keep_k_5(k) {
-          return (TYPES[k].cat === c.id) && (((TYPES[k].name + " ") + ((TYPES[k].tip || "")))).toLowerCase().includes(q);
-        }
-        const keys = all.filter(keep_k_5);
+        const keys = all.filter((k) => ((TYPES[k].cat === c.id) && (((TYPES[k].name + " ") + ((TYPES[k].tip || "")))).toLowerCase().includes(q)));
         if (!keys.length) {
           return;
         }
@@ -10731,36 +9609,30 @@ function fn_wlg8() {
         body.appendChild(el("p", "note", "No components match that."));
       }
     } else {
-      function find_c_2(c) {
-        return c.id === catSel.design;
-      }
-      cat = designCats().find(find_c_2);
+      cat = designCats().find((c) => (c.id === catSel.design));
       if (!cat) {
         return;
       }
       if (cat.neutral) {
         body.appendChild(el("p", "note modnote", "Modifiers are not drawn in your app. Each one changes the object it is inside, and shows up in the Explorer."));
       }
-      function keep_k_6(k) {
-        return TYPES[k].cat === cat.id;
-      }
-      keys = all.filter(keep_k_6);
+      keys = all.filter((k) => (TYPES[k].cat === cat.id));
       groups = [];
-      function each_k_27(k) {
+      function each_k_18(k) {
         let g;
         g = TYPES[k].group || "Basic";
         if (!groups.includes(g)) {
           groups.push(g);
         }
       }
-      keys.forEach(each_k_27);
-      function each_g_6(g) {
+      keys.forEach(each_k_18);
+      function each_g_3(g) {
         let id, folded, h;
         id = (cat.id + "/") + g;
         folded = foldedSecs.has(id);
         h = el("button", ("sec" + ((folded ? " fold" : ""))), (ic("chevD") + esc(g)));
         h.type = "button";
-        function on_click_14() {
+        function on_click_9() {
           if (folded) {
             foldedSecs.delete(id);
           } else {
@@ -10768,32 +9640,23 @@ function fn_wlg8() {
           }
           drawToolbox();
         }
-        h.addEventListener("click", on_click_14);
+        h.addEventListener("click", on_click_9);
         body.appendChild(h);
         if (!folded) {
-          function keep_k_7(k) {
-            return ((TYPES[k].group || "Basic")) === g;
-          }
-          cards(keys.filter(keep_k_7), body);
+          cards(keys.filter((k) => (((TYPES[k].group || "Basic")) === g)), body);
         }
       }
-      groups.forEach(each_g_6);
+      groups.forEach(each_g_3);
     }
     body.scrollTop = keep;
   }
-  function on_input_6() {
-    return drawToolbox();
-  }
-  $("q").addEventListener("input", on_input_6);
+  $("q").addEventListener("input", () => drawToolbox());
   function drawPane() {
     let box, keep;
     box = $("pane");
     keep = box.scrollTop;
     box.textContent = "";
-    function each_b_5(b) {
-      return b.classList.toggle("on", (b.dataset.t === tab));
-    }
-    [...$("tabs").children].forEach(each_b_5);
+    Array.from($("tabs").children).forEach((b) => b.classList.toggle("on", (b.dataset.t === tab)));
     if (tab === "explorer") {
       drawExplorer(box);
     } else {
@@ -10801,7 +9664,7 @@ function fn_wlg8() {
     }
     box.scrollTop = keep;
   }
-  function on_click_15(e) {
+  function on_click_10(e) {
     let b;
     b = e.target.closest("button");
     if (b) {
@@ -10809,7 +9672,7 @@ function fn_wlg8() {
       drawPane();
     }
   }
-  $("tabs").addEventListener("click", on_click_15);
+  $("tabs").addEventListener("click", on_click_10);
   function drawExplorer(box) {
     function row(n, depth) {
       let kids, T, shut, r, tg, acts;
@@ -10822,7 +9685,7 @@ function fn_wlg8() {
       tg = el("button", ("tg" + ((kids.length ? "" : " none"))), (kids.length ? ic((shut ? "chevR" : "chevD")) : ""));
       tg.type = "button";
       tg.tabIndex = -1;
-      function on_click_16(e) {
+      function on_click_11(e) {
         e.stopPropagation();
         if (shut) {
           closed.delete(n.id);
@@ -10831,54 +9694,39 @@ function fn_wlg8() {
         }
         drawPane();
       }
-      tg.addEventListener("click", on_click_16);
+      tg.addEventListener("click", on_click_11);
       r.appendChild(tg);
       r.appendChild(el("span", "xi", ic(T.icon)));
       r.appendChild(el("span", "xn", esc(n.name)));
       r.appendChild(el("span", "xt", (isMod(n) ? "Modifier" : esc(T.name))));
       if (n.type !== "screen") {
         acts = el("span", "xa");
-        function fn_9() {
-          return moveNode(n.id, (-1));
-        }
-        function fn_10() {
-          return moveNode(n.id, 1);
-        }
-        function fn_11() {
-          return delNode(n.id);
-        }
-        function each_4([i, t, f]) {
+        function each_2([i, t, f]) {
           let b;
           b = el("button", "", ic(i));
           b.type = "button";
           b.title = t;
-          function on_click_17(e) {
+          function on_click_12(e) {
             e.stopPropagation();
             f();
           }
-          b.addEventListener("click", on_click_17);
+          b.addEventListener("click", on_click_12);
           acts.appendChild(b);
         }
-        [["chevU", "Move up", fn_9], ["chevD", "Move down", fn_10], ["trash", "Delete", fn_11]].forEach(each_4);
+        [["chevU", "Move up", () => moveNode(n.id, (-1))], ["chevD", "Move down", () => moveNode(n.id, 1)], ["trash", "Delete", () => delNode(n.id)]].forEach(each_2);
         r.appendChild(acts);
       }
-      function on_click_18() {
+      function on_click_13() {
         if (xdnd && xdnd.moved) {
           return;
         }
         select(n.id);
       }
-      r.addEventListener("click", on_click_18);
-      function on_pointerdown_6(e) {
-        return startXDrag(e, n);
-      }
-      r.addEventListener("pointerdown", on_pointerdown_6);
+      r.addEventListener("click", on_click_13);
+      r.addEventListener("pointerdown", (e) => startXDrag(e, n));
       box.appendChild(r);
       if (!shut) {
-        function each_k_28(k) {
-          return row(k, (depth + 1));
-        }
-        kids.forEach(each_k_28);
+        kids.forEach((k) => row(k, (depth + 1)));
       }
     }
     row(proj.nodes[0], 0);
@@ -10913,12 +9761,12 @@ function fn_wlg8() {
       i.max = o.max;
     }
     i.value = get();
-    function on_input_7() {
+    function on_input_6() {
       let v;
       v = parseFloat(i.value);
       set((isFinite(v) ? v : 0));
     }
-    i.addEventListener("input", on_input_7);
+    i.addEventListener("input", on_input_6);
     return i;
   }
   function drawProps(box) {
@@ -10933,25 +9781,19 @@ function fn_wlg8() {
     ni = el("input", "pname2");
     ni.value = n.name;
     ni.setAttribute("aria-label", "Name");
-    function on_change_6() {
+    function on_change_5() {
       let v;
       v = ni.value.trim().replace(/\s+/g, "_") || n.name;
-      function any_x_6(x) {
-        return (x !== n) && (x.name === v);
-      }
-      n.name = proj.nodes.some(any_x_6) ? uniqueName(v) : v;
+      n.name = proj.nodes.some((x) => ((x !== n) && (x.name === v))) ? uniqueName(v) : v;
       changed();
     }
-    ni.addEventListener("change", on_change_6);
+    ni.addEventListener("change", on_change_5);
     head.appendChild(ni);
     if (n.type !== "screen") {
       dup = el("button", "tb mini", ic("copy"));
       dup.type = "button";
       dup.title = "Duplicate";
-      function on_click_19() {
-        return duplicate(n.id);
-      }
-      dup.addEventListener("click", on_click_19);
+      dup.addEventListener("click", () => duplicate(n.id));
       head.appendChild(dup);
     }
     box.appendChild(head);
@@ -10970,9 +9812,6 @@ function fn_wlg8() {
     if (isGeo(n) && (!isMod(n))) {
       (sections.Layout = sections.Layout || []).unshift(["__geo"]);
     }
-    function keep_k_8(k) {
-      return !order.includes(k);
-    }
     function each_sec(sec) {
       let rows, folded, h, wrap;
       rows = sections[sec];
@@ -10982,7 +9821,7 @@ function fn_wlg8() {
       folded = secFolded.has(sec);
       h = el("button", ("psec" + ((folded ? " fold" : ""))), (ic("chevD") + sec));
       h.type = "button";
-      function on_click_20() {
+      function on_click_14() {
         if (folded) {
           secFolded.delete(sec);
         } else {
@@ -10990,7 +9829,7 @@ function fn_wlg8() {
         }
         drawPane();
       }
-      h.addEventListener("click", on_click_20);
+      h.addEventListener("click", on_click_14);
       box.appendChild(h);
       if (folded) {
         return;
@@ -11006,7 +9845,7 @@ function fn_wlg8() {
       }
       rows.forEach(each_d_2);
     }
-    order.concat(Object.keys(sections).filter(keep_k_8)).forEach(each_sec);
+    order.concat(Object.keys(sections).filter((k) => (!order.includes(k)))).forEach(each_sec);
     ev = T.events || [];
     if (ev.length && (!isMod(n))) {
       eh = el("button", "psec", (ic("chevD") + "Events (code)"));
@@ -11014,33 +9853,24 @@ function fn_wlg8() {
       eh.style.cursor = "default";
       box.appendChild(eh);
       eb = el("div", "pbody evs");
-      function each_e_9(e) {
+      function each_e_4(e) {
         let fname, has, r, b;
-        function any_u(u) {
-          return RegExp((("^def[ \\t]+" + fname) + "\\("), "m").test(u.code);
-        }
         fname = (identOfName(n.name) + "_") + e[0];
-        has = units().some(any_u);
+        has = units().some((u) => RegExp((("^def[ \\t]+" + fname) + "\\("), "m").test(u.code));
         r = el("div", "evrow");
         r.appendChild(el("span", "evn", (((("<b>" + esc(e[1])) + "</b><em>") + esc(fname)) + "()</em>")));
         b = el("button", ("evb" + ((has ? " has" : ""))), (ic("Code") + ((has ? "Go to code" : "Write code"))));
         b.type = "button";
         b.title = has ? ("Jump to " + fname) : (("Add def " + fname) + "() to your code");
-        function on_click_21() {
-          return writeHandler(n.id, e[0]);
-        }
-        b.addEventListener("click", on_click_21);
+        b.addEventListener("click", () => writeHandler(n.id, e[0]));
         r.appendChild(b);
         eb.appendChild(r);
       }
-      ev.forEach(each_e_9);
+      ev.forEach(each_e_4);
       box.appendChild(eb);
     }
     if (ev.length || (!isMod(n))) {
-      function map_e(e) {
-        return e[1];
-      }
-      box.appendChild(el("p", "note", ((((ev.length ? (("This object can start scripts when it <b>" + ev.map(map_e).join("</b> or <b>")) + "</b>. ") : "")) + ((isMod(n) ? "" : "Open <b>Logic</b> to give it scripts."))) + (((n.type === "label") ? " Turn on <b>Keydown</b> to write the text in Keydown (<code>**bold**</code>, <code>#C#chips#</code>)." : "")))));
+      box.appendChild(el("p", "note", ((((ev.length ? (("This object can start scripts when it <b>" + ev.map((e) => e[1]).join("</b> or <b>")) + "</b>. ") : "")) + ((isMod(n) ? "" : "Open <b>Logic</b> to give it scripts."))) + (((n.type === "label") ? " Turn on <b>Keydown</b> to write the text in Keydown (<code>**bold**</code>, <code>#C#chips#</code>)." : "")))));
     }
   }
   function propField(n, d) {
@@ -11052,7 +9882,7 @@ function fn_wlg8() {
     }
     if (Array.isArray(kind)) {
       inp = el("select");
-      function each_x_24(x) {
+      function each_x_8(x) {
         let op;
         op = el("option", "", x);
         op.value = x;
@@ -11061,22 +9891,22 @@ function fn_wlg8() {
         }
         inp.appendChild(op);
       }
-      kind.forEach(each_x_24);
-      function on_change_7() {
+      kind.forEach(each_x_8);
+      function on_change_6() {
         p[key] = inp.value;
         redraw();
       }
-      inp.addEventListener("change", on_change_7);
+      inp.addEventListener("change", on_change_6);
     } else if (kind === "bool") {
       const w = el("label", "switch");
       inp = el("input");
       inp.type = "checkbox";
       inp.checked = ((key === "visible") || (key === "enabled")) ? (p[key] !== false) : (!(!p[key]));
-      function on_change_8() {
+      function on_change_7() {
         p[key] = inp.checked;
         redraw();
       }
-      inp.addEventListener("change", on_change_8);
+      inp.addEventListener("change", on_change_7);
       w.append(inp, el("i"));
       return fieldRow(label, w, "row-sw");
     } else if (kind === "color") {
@@ -11089,13 +9919,13 @@ function fn_wlg8() {
       t.value = ((p[key] || "")).toUpperCase();
       t.placeholder = "none";
       t.spellcheck = false;
-      function on_input_8() {
+      function on_input_7() {
         p[key] = inp.value;
         t.value = inp.value.toUpperCase();
         redraw();
       }
-      inp.addEventListener("input", on_input_8);
-      function on_change_9() {
+      inp.addEventListener("input", on_input_7);
+      function on_change_8() {
         let v;
         v = t.value.trim();
         if ((v === "") || /^#[0-9a-f]{6}$/i.test(v)) {
@@ -11108,7 +9938,7 @@ function fn_wlg8() {
           t.value = ((p[key] || "")).toUpperCase();
         }
       }
-      t.addEventListener("change", on_change_9);
+      t.addEventListener("change", on_change_8);
       w.append(inp, t);
       return fieldRow(label, w);
     } else if (kind === "num") {
@@ -11122,24 +9952,24 @@ function fn_wlg8() {
       inp.type = "number";
       inp.placeholder = "none";
       inp.value = (p[key] == null) ? "" : p[key];
-      function on_input_9() {
+      function on_input_8() {
         p[key] = (inp.value === "") ? "" : parseFloat(inp.value);
         redraw();
       }
-      inp.addEventListener("input", on_input_9);
+      inp.addEventListener("input", on_input_8);
     } else if (kind === "area") {
       inp = el("textarea");
       inp.value = (p[key] == null) ? "" : p[key];
-      function on_input_10() {
+      function on_input_9() {
         p[key] = inp.value;
         redraw();
       }
-      inp.addEventListener("input", on_input_10);
+      inp.addEventListener("input", on_input_9);
     } else if (kind === "stylepick") {
       list = (o.styles === "label") ? LABEL_STYLES : (((o.styles === "input") ? INPUT_STYLES : FRAME_STYLES));
       key2 = key;
       g = el("div", "stylepick");
-      function each_st_4(st) {
+      function each_st_5(st) {
         let pv, ac;
         const t = el("button", (("sp-tile" + (((((p[key2] || "")) === st[0]) ? " on" : ""))) + ((st[2] ? " dk" : ""))), (("<span class=\"sp-pv\"></span><em>" + esc(st[1])) + "</em>"));
         t.type = "button";
@@ -11159,17 +9989,17 @@ function fn_wlg8() {
           d.style.setProperty("--ac", ac);
           pv.appendChild(d);
         }
-        function on_click_22() {
+        function on_click_15() {
           p[key2] = st[0];
           if (st[0] && (!p.accent)) {
             p.accent = "#4c97ff";
           }
           changed();
         }
-        t.addEventListener("click", on_click_22);
+        t.addEventListener("click", on_click_15);
         g.appendChild(t);
       }
-      list.forEach(each_st_4);
+      list.forEach(each_st_5);
       return fieldRow(label, g, "fld-wide");
     } else if (kind === "arrange") {
       a = arrangeOf(n.id);
@@ -11178,27 +10008,27 @@ function fn_wlg8() {
         return fieldRow(label, inp);
       }
       inp = el("select");
-      function each_5([v, t]) {
+      function each_3([v, t]) {
         let op;
         op = el("option", "", t);
         op.value = v;
         op.selected = ((p.free === true)) === ((v === "true"));
         inp.appendChild(op);
       }
-      [["true", "Free (scale + offset)"], ["false", "Stack (row or column)"]].forEach(each_5);
-      function on_change_10() {
+      [["true", "Free (scale + offset)"], ["false", "Stack (row or column)"]].forEach(each_3);
+      function on_change_9() {
         p.free = inp.value === "true";
         changed();
       }
-      inp.addEventListener("change", on_change_10);
+      inp.addEventListener("change", on_change_9);
     } else {
       inp = el("input");
       inp.value = (p[key] == null) ? "" : p[key];
-      function on_input_11() {
+      function on_input_10() {
         p[key] = inp.value;
         redraw();
       }
-      inp.addEventListener("input", on_input_11);
+      inp.addEventListener("input", on_input_10);
     }
     return fieldRow(label, inp);
   }
@@ -11211,7 +10041,7 @@ function fn_wlg8() {
       let g;
       g = el("div", "udim");
       g.appendChild(el("div", "ut", (title + ((hint ? (("<small>" + hint) + "</small>") : "")))));
-      function each_6([lab, sk, ok]) {
+      function each_4([lab, sk, ok]) {
         let r, si, oi;
         r = el("div", "ur");
         function o() {
@@ -11224,27 +10054,27 @@ function fn_wlg8() {
         si.title = lab + " scale: a share of the parent, in percent";
         si.value = p[key] ? (Math.round((p[key][sk] * 10000)) / 100) : "";
         si.placeholder = (key === "dim") ? "auto" : "0";
-        function on_input_12() {
+        function on_input_11() {
           o()[sk] = ((parseFloat(si.value) || 0)) / 100;
           liveUpdate();
           drawOverlay();
         }
-        si.addEventListener("input", on_input_12);
+        si.addEventListener("input", on_input_11);
         oi = el("input");
         oi.type = "number";
         oi.title = lab + " offset: pixels";
         oi.value = p[key] ? p[key][ok] : "";
         oi.placeholder = (key === "dim") ? "auto" : "0";
-        function on_input_13() {
+        function on_input_12() {
           o()[ok] = parseFloat(oi.value) || 0;
           liveUpdate();
           drawOverlay();
         }
-        oi.addEventListener("input", on_input_13);
+        oi.addEventListener("input", on_input_12);
         r.append(si, el("span", "u", "%"), oi, el("span", "u", "px"));
         g.appendChild(r);
       }
-      ax.forEach(each_6);
+      ax.forEach(each_4);
       return g;
     }
     if (free) {
@@ -11256,11 +10086,11 @@ function fn_wlg8() {
     if (hasSize) {
       b = el("button", "linkbtn", "Back to automatic size");
       b.type = "button";
-      function on_click_23() {
+      function on_click_16() {
         delete p.dim;
         changed();
       }
-      b.addEventListener("click", on_click_23);
+      b.addEventListener("click", on_click_16);
       wrap.appendChild(b);
     }
     if (free) {
@@ -11269,33 +10099,30 @@ function fn_wlg8() {
       a.appendChild(el("span", "al", "Anchor"));
       grid = el("div", "agrid");
       function each_y(y) {
-        function each_x_25(x) {
+        function each_x_10(x) {
           const b = el("button", (((an.x === x) && (an.y === y)) ? "on" : ""));
           b.type = "button";
           b.title = (("Anchor point " + x) + ", ") + y;
-          function on_click_24() {
+          function on_click_18() {
             p.anchor = {x: x, y: y};
             changed();
           }
-          b.addEventListener("click", on_click_24);
+          b.addEventListener("click", on_click_18);
           grid.appendChild(b);
         }
-        return [0, 0.5, 1].forEach(each_x_25);
+        return [0, 0.5, 1].forEach(each_x_10);
       }
       [0, 0.5, 1].forEach(each_y);
       a.appendChild(grid);
       a.appendChild(el("span", "ah", "The point of the object that sits on its position"));
       wrap.appendChild(a);
     }
-    function num_in_fn() {
-      return p.rot || 0;
-    }
     function num_in_fn_v_2(v) {
       p.rot = v;
       liveUpdate();
       drawOverlay();
     }
-    ri = numIn(num_in_fn, num_in_fn_v_2, {step: 5});
+    ri = numIn(() => (p.rot || 0), num_in_fn_v_2, {step: 5});
     wrap.appendChild(fieldRow("Rotation (°)", ri));
   }
   function ensureSize(n) {
@@ -11318,10 +10145,7 @@ function fn_wlg8() {
       }
       map[n.id] = c.id;
       proj.nodes.push(c);
-      function each_k_29(k) {
-        return add(k, c.id);
-      }
-      kidsOf(n.id).forEach(each_k_29);
+      kidsOf(n.id).forEach((k) => add(k, c.id));
       return c;
     }
     n = nodeOf(id);
@@ -11351,10 +10175,7 @@ function fn_wlg8() {
       if (!(((T.attach === "container") ? isCont(parent) : isGeo(parent)))) {
         return false;
       }
-      function any_k_2(k) {
-        return (k.type === src.type) && (k.id !== src.id);
-      }
-      return !kidsOf(parent.id).some(any_k_2);
+      return !kidsOf(parent.id).some((k) => ((k.type === src.type) && (k.id !== src.id)));
     }
     return isCont(parent);
   }
@@ -11404,14 +10225,8 @@ function fn_wlg8() {
       }
       xdnd.ghost.style.left = (ev.clientX + 12) + "px";
       xdnd.ghost.style.top = (ev.clientY + 10) + "px";
-      function each_x_26(x) {
-        return x.classList.remove("xdrop-into", "xdrop-bad");
-      }
-      $("pane").querySelectorAll(".xdrop-into, .xdrop-bad").forEach(each_x_26);
-      function each_x_27(x) {
-        return x.remove();
-      }
-      $("pane").querySelectorAll(".xline").forEach(each_x_27);
+      $("pane").querySelectorAll(".xdrop-into, .xdrop-bad").forEach((x) => x.classList.remove("xdrop-into", "xdrop-bad"));
+      $("pane").querySelectorAll(".xline").forEach((x) => x.remove());
       xdnd.plan = null;
       under = document.elementFromPoint(ev.clientX, ev.clientY);
       row = under && under.closest(".xrow");
@@ -11440,22 +10255,16 @@ function fn_wlg8() {
       if (d.ghost) {
         d.ghost.remove();
       }
-      function each_x_28(x) {
-        return x.classList.remove("xdrop-into", "xdrop-bad");
-      }
-      $("pane").querySelectorAll(".xdrop-into, .xdrop-bad").forEach(each_x_28);
-      function each_x_29(x) {
-        return x.remove();
-      }
-      $("pane").querySelectorAll(".xline").forEach(each_x_29);
+      $("pane").querySelectorAll(".xdrop-into, .xdrop-bad").forEach((x) => x.classList.remove("xdrop-into", "xdrop-bad"));
+      $("pane").querySelectorAll(".xline").forEach((x) => x.remove());
       if (d.moved && d.plan) {
         pl = d.plan;
         moveInTree(d.id, pl.parent.id, ((pl.kind === "into") ? null : pl.ref.id), pl.kind);
       }
-      function later_9() {
+      function later_5() {
         xdnd = null;
       }
-      setTimeout(later_9, 0);
+      setTimeout(later_5, 0);
     }
     window.addEventListener("pointermove", mv);
     window.addEventListener("pointerup", up);
@@ -11468,10 +10277,7 @@ function fn_wlg8() {
     }
     oldPar = n.parent;
     n.parent = parentId;
-    function keep_x_18(x) {
-      return x !== n;
-    }
-    proj.nodes = proj.nodes.filter(keep_x_18);
+    proj.nodes = proj.nodes.filter((x) => (x !== n));
     if (refId) {
       i = proj.nodes.indexOf(nodeOf(refId));
       proj.nodes.splice(((where === "after") ? (i + 1) : i), 0, n);
@@ -11496,7 +10302,7 @@ function fn_wlg8() {
   APP_MEMBERS = {say: "show a message", emit: "send a signal to blocks and code", on: "listen for a signal", after: "run a function after some seconds", every: "run a function again and again", vars: "the variables the blocks use", storage: "save things for next time", node: "find a node by name", nodes: "all the nodes", create: "make a new component while running", width: "app width in px", height: "app height in px", title: "the project name", stop: "stop the app", beep: "play a beep"};
   NODE_METHODS = {click: "press it", focus: "put the cursor in it", clear: "empty it", start: "start a timer", stop: "stop a timer", show: "make it visible", hide: "hide it", move: "move(x, y)", resize: "resize(width, height)", on: "on(\"clicked\", function)", remove: "delete it", add: "add(\"label\", text=\"Hi\")", find: "find a child by name"};
   NODE_ALWAYS = ["x", "y", "width", "height", "name", "type", "parent", "children", "visible"];
-  function fn_12() {
+  function fn_5() {
     let o, ip;
     o = {};
     if (!RPL) {
@@ -11517,7 +10323,7 @@ function fn_wlg8() {
     o.storage = ["get", "set", "delete", "keys"];
     return o;
   }
-  MOD_MEMBERS = fn_12();
+  MOD_MEMBERS = fn_5();
   function identOfName(name) {
     let s = String((name || "Node")).replace(/[^A-Za-z0-9_]/g, "_");
     if (/^[0-9]/.test(s)) {
@@ -11550,45 +10356,30 @@ function fn_wlg8() {
     if (!u.length) {
       u.push({id: "u1", name: "main", code: STARTER});
     }
-    function any_x_7(x) {
-      return x.id === CE.unit;
-    }
-    if (!u.some(any_x_7)) {
+    if (!u.some((x) => (x.id === CE.unit))) {
       CE.unit = u[0].id;
     }
-    function find_x_7(x) {
-      return x.id === CE.unit;
-    }
-    return u.find(find_x_7);
+    return u.find((x) => (x.id === CE.unit));
   }
   function curUnit() {
     return ensureUnit();
   }
   function unitByName(n) {
-    function find_u(u) {
-      return u.name === n;
-    }
-    return units().find(find_u);
+    return units().find((u) => (u.name === n));
   }
   function nodeIdents() {
-    function keep_n_11(n) {
-      return !isMod(n);
-    }
-    function map_n_4(n) {
-      return {id: n.id, ident: identOfName(n.name), n: n};
-    }
-    return proj.nodes.filter(keep_n_11).map(map_n_4);
+    return proj.nodes.filter((n) => (!isMod(n))).map((n) => ({id: n.id, ident: identOfName(n.name), n: n}));
   }
   function runCopy() {
     let p;
     p = clone(proj);
     p.defaults = {};
-    function each_k_30(k) {
+    function each_k_19(k) {
       if ((TYPES[k].kind === "component") || (TYPES[k].kind === undefined)) {
         p.defaults[k] = clone((TYPES[k].props || {}));
       }
     }
-    Object.keys(TYPES).forEach(each_k_30);
+    Object.keys(TYPES).forEach(each_k_19);
     return p;
   }
   function buildCodeUI() {
@@ -11603,11 +10394,11 @@ function fn_wlg8() {
     ta.addEventListener("input", onEdit);
     ta.addEventListener("scroll", syncScroll);
     ta.addEventListener("keydown", onKey);
-    function on_click_25() {
+    function on_click_19() {
       closePop();
       caretInfo();
     }
-    ta.addEventListener("click", on_click_25);
+    ta.addEventListener("click", on_click_19);
     function on_keyup_2(e) {
       if (/Arrow|Home|End|Page/.test(e.key)) {
         closePop();
@@ -11615,10 +10406,7 @@ function fn_wlg8() {
       }
     }
     ta.addEventListener("keyup", on_keyup_2);
-    function on_blur() {
-      return setTimeout(closePop, 120);
-    }
-    ta.addEventListener("blur", on_blur);
+    ta.addEventListener("blur", () => setTimeout(closePop, 120));
     function on_paste(e) {
       let t;
       t = ((e.clipboardData || window.clipboardData)).getData("text");
@@ -11628,58 +10416,34 @@ function fn_wlg8() {
       }
     }
     ta.addEventListener("paste", on_paste);
-    function on_click_26(e) {
+    function on_click_20(e) {
       let g;
       g = e.target.closest(".gl");
       if (g) {
         toggleBreak((+g.dataset.n));
       }
     }
-    $("cgut").addEventListener("click", on_click_26);
+    $("cgut").addEventListener("click", on_click_20);
     function on_wheel_2(e) {
       ta.scrollTop += e.deltaY;
       e.preventDefault();
     }
     $("cgut").addEventListener("wheel", on_wheel_2, {passive: false});
-    function on_click_27() {
-      return runCode();
-    }
-    $("crun").addEventListener("click", on_click_27);
-    function on_click_28() {
-      return stopCode();
-    }
-    $("cstop").addEventListener("click", on_click_28);
-    function on_click_29() {
-      return stepP("run");
-    }
-    $("ccont").addEventListener("click", on_click_29);
-    function on_click_30() {
-      return stepP("over");
-    }
-    $("cover").addEventListener("click", on_click_30);
-    function on_click_31() {
-      return stepP("into");
-    }
-    $("cinto").addEventListener("click", on_click_31);
-    function on_click_32() {
-      return stepP("out");
-    }
-    $("cout2").addEventListener("click", on_click_32);
-    function on_click_33() {
-      return openFind();
-    }
-    $("cfindb").addEventListener("click", on_click_33);
-    function on_click_34() {
+    $("crun").addEventListener("click", () => runCode());
+    $("cstop").addEventListener("click", () => stopCode());
+    $("ccont").addEventListener("click", () => stepP("run"));
+    $("cover").addEventListener("click", () => stepP("over"));
+    $("cinto").addEventListener("click", () => stepP("into"));
+    $("cout2").addEventListener("click", () => stepP("out"));
+    $("cfindb").addEventListener("click", () => openFind());
+    function on_click_21() {
       CE.side = !CE.side;
       $("cprev").hidden = !CE.side;
       $("csp2").hidden = !CE.side;
       fitPreview();
     }
-    $("cside").addEventListener("click", on_click_34);
-    function on_input_14() {
-      return findNext(false);
-    }
-    $("cfq").addEventListener("input", on_input_14);
+    $("cside").addEventListener("click", on_click_21);
+    $("cfq").addEventListener("input", () => findNext(false));
     function on_keydown_3(e) {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -11700,13 +10464,10 @@ function fn_wlg8() {
       }
     }
     $("cfr").addEventListener("keydown", on_keydown_4);
-    function on_click_35() {
-      return findNext(true);
-    }
-    $("cfn").addEventListener("click", on_click_35);
+    $("cfn").addEventListener("click", () => findNext(true));
     $("cfa").addEventListener("click", replaceAll);
     $("cfx").addEventListener("click", closeFind);
-    function on_click_36(e) {
+    function on_click_22(e) {
       let b;
       b = e.target.closest("button");
       if (!b) {
@@ -11722,12 +10483,12 @@ function fn_wlg8() {
         drawBottom();
       }
     }
-    $("cbtabs").addEventListener("click", on_click_36);
+    $("cbtabs").addEventListener("click", on_click_22);
     $("cinput").addEventListener("keydown", onConsoleKey);
     function dragH(id, get, set, axis, min, max, key) {
       let h;
       h = $(id);
-      function on_pointerdown_7(e) {
+      function on_pointerdown_6(e) {
         let s0, v0;
         e.preventDefault();
         h.setPointerCapture(e.pointerId);
@@ -11751,33 +10512,24 @@ function fn_wlg8() {
         h.addEventListener("pointermove", mv);
         h.addEventListener("pointerup", up);
       }
-      h.addEventListener("pointerdown", on_pointerdown_7);
-    }
-    function drag_h_fn() {
-      return CE.bh;
+      h.addEventListener("pointerdown", on_pointerdown_6);
     }
     function drag_h_fn_v(v) {
       CE.bh = v;
       ws.style.setProperty("--cbh", (v + "px"));
     }
-    dragH("csp1", drag_h_fn, drag_h_fn_v, "y", 100, 640, "omicron_code_bh");
-    function drag_h_fn_2() {
-      return CE.sideW;
-    }
+    dragH("csp1", () => CE.bh, drag_h_fn_v, "y", 100, 640, "omicron_code_bh");
     function drag_h_fn_v_2(v) {
       CE.sideW = v;
       ws.style.setProperty("--csw", (v + "px"));
     }
-    dragH("csp2", drag_h_fn_2, drag_h_fn_v_2, "x", 220, 900, "omicron_code_sw");
+    dragH("csp2", () => CE.sideW, drag_h_fn_v_2, "x", 220, 900, "omicron_code_sw");
     ws.style.setProperty("--cbh", (CE.bh + "px"));
     ws.style.setProperty("--csw", (CE.sideW + "px"));
     if (window.ResizeObserver) {
-      function fn_13() {
-        return fitPreview();
-      }
-      new ResizeObserver(fn_13).observe($("cprev"));
+      new ResizeObserver(() => fitPreview()).observe($("cprev"));
     }
-    function on_click_37(e) {
+    function on_click_23(e) {
       let t, x, add;
       t = e.target.closest(".ctab");
       x = e.target.closest(".cx");
@@ -11796,7 +10548,7 @@ function fn_wlg8() {
         loadUnit();
       }
     }
-    $("ctabs").addEventListener("click", on_click_37);
+    $("ctabs").addEventListener("click", on_click_23);
     function on_dblclick_2(e) {
       let t;
       t = e.target.closest(".ctab");
@@ -11843,10 +10595,7 @@ function fn_wlg8() {
   }
   function renameUnit(id) {
     let u, raw;
-    function find_x_8(x) {
-      return x.id === id;
-    }
-    u = units().find(find_x_8);
+    u = units().find((x) => (x.id === id));
     if (!u) {
       return;
     }
@@ -11865,20 +10614,14 @@ function fn_wlg8() {
   }
   function delUnit(id) {
     let u;
-    function find_x_9(x) {
-      return x.id === id;
-    }
-    u = units().find(find_x_9);
+    u = units().find((x) => (x.id === id));
     if ((!u) || (units()[0] === u)) {
       return;
     }
     if (!confirm((("Delete the unit \"" + u.name) + "\"?"))) {
       return;
     }
-    function keep_x_19(x) {
-      return x !== u;
-    }
-    proj.code = units().filter(keep_x_19);
+    proj.code = units().filter((x) => (x !== u));
     CE.unit = proj.code[0].id;
     store();
     loadUnit();
@@ -11897,10 +10640,7 @@ function fn_wlg8() {
   function tokenize(text) {
     let out, nd, last, prevWord, cls, w, before;
     out = [];
-    function map_x_14(x) {
-      return x.ident;
-    }
-    nd = new Set(nodeIdents().map(map_x_14));
+    nd = new Set(nodeIdents().map((x) => x.ident));
     last = 0;
     prevWord = "";
     let m;
@@ -11937,7 +10677,7 @@ function fn_wlg8() {
     CE.tokens = toks;
     lines = [""];
     li = 0;
-    function each_7([a, b, c]) {
+    function each_5([a, b, c]) {
       let parts;
       parts = text.slice(a, b).split("\n");
       function each_p_4(p, i) {
@@ -11951,7 +10691,7 @@ function fn_wlg8() {
       }
       parts.forEach(each_p_4);
     }
-    toks.forEach(each_7);
+    toks.forEach(each_5);
     u = curUnit();
     pl = (CE.paused && (CE.paused.file === u.name)) ? CE.paused.line : 0;
     el0 = (CE.errLine && (CE.errLine.file === u.name)) ? CE.errLine.line : 0;
@@ -11962,22 +10702,13 @@ function fn_wlg8() {
       }
     }
     CE.problems.forEach(each_p_5);
-    function map_h(h, i) {
-      return (((((("<span class=\"l" + ((((i + 1) === pl) ? " paused" : ""))) + ((((i + 1) === el0) ? " errl" : ""))) + ((bad[(i + 1)] ? (" p-" + bad[(i + 1)]) : ""))) + ((((i + 1) === CE.line) ? " cur" : ""))) + "\">") + ((h || " "))) + "</span>";
-    }
-    $("chl").innerHTML = lines.map(map_h).join("");
+    $("chl").innerHTML = lines.map((h, i) => ((((((("<span class=\"l" + ((((i + 1) === pl) ? " paused" : ""))) + ((((i + 1) === el0) ? " errl" : ""))) + ((bad[(i + 1)] ? (" p-" + bad[(i + 1)]) : ""))) + ((((i + 1) === CE.line) ? " cur" : ""))) + "\">") + ((h || " "))) + "</span>")).join("");
     drawGutter(lines.length, pl, bad);
   }
   function drawGutter(n, pl, bad) {
     let u, bp, g, h;
-    function keep_b(b) {
-      return b.startsWith((u.name + ":"));
-    }
-    function map_b(b) {
-      return +b.split(":")[1];
-    }
     u = curUnit();
-    bp = new Set(breaks().filter(keep_b).map(map_b));
+    bp = new Set(breaks().filter((b) => b.startsWith((u.name + ":"))).map((b) => (+b.split(":")[1])));
     g = $("cgin");
     h = "";
     for (let i = 1; i <= n; i += 1) {
@@ -12071,21 +10802,21 @@ function fn_wlg8() {
     const dl = ta.value.split("\n").length - before.split("\n").length;
     if ((dl !== 0) && breaks().length) {
       at = ta.value.slice(0, ta.selectionStart).split("\n").length;
-      function map_k_4(k) {
+      function map_k(k) {
         let n, l;
         [n, l] = k.split(":");
         return ((n === u.name) && ((+l) > (at - (((dl > 0) ? dl : 0))))) ? ((n + ":") + Math.max(1, ((+l) + dl))) : k;
       }
-      proj.breaks = breaks().map(map_k_4);
+      proj.breaks = breaks().map(map_k);
     }
     CE.errLine = null;
     highlight();
     caretInfo();
     clearTimeout(editT);
-    function later_10() {
+    function later_6() {
       checkAll();
     }
-    editT = setTimeout(later_10, 450);
+    editT = setTimeout(later_6, 450);
     popFor();
   }
   function lineInfo() {
@@ -12186,10 +10917,7 @@ function fn_wlg8() {
       if ((ta2.selectionStart !== ta2.selectionEnd) || e.shiftKey) {
         block = L.v.slice(L.ls, L.le);
         lines = block.split("\n");
-        function map_l_6(l) {
-          return e.shiftKey ? l.replace(/^ {1,4}/, "") : ("    " + l);
-        }
-        out = lines.map(map_l_6).join("\n");
+        out = lines.map((l) => (e.shiftKey ? l.replace(/^ {1,4}/, "") : ("    " + l))).join("\n");
         const a = ta2.selectionStart;
         b = ta2.selectionEnd;
         replaceRange(L.ls, L.le, out);
@@ -12281,17 +11009,11 @@ function fn_wlg8() {
   }
   function toggleComment() {
     let ta, L, lines, all, out, a;
-    function all_l(l) {
-      return (!l.trim()) || /^\s*#/.test(l);
-    }
     ta = $("cta");
     L = lineInfo();
     lines = L.v.slice(L.ls, L.le).split("\n");
-    all = lines.every(all_l);
-    function map_l_7(l) {
-      return (!l.trim()) ? l : ((all ? l.replace(/^(\s*)# ?/, "$1") : l.replace(/^(\s*)/, "$1# ")));
-    }
-    out = lines.map(map_l_7).join("\n");
+    all = lines.every((l) => ((!l.trim()) || /^\s*#/.test(l)));
+    out = lines.map((l) => ((!l.trim()) ? l : ((all ? l.replace(/^(\s*)# ?/, "$1") : l.replace(/^(\s*)/, "$1# "))))).join("\n");
     a = ta.selectionStart;
     replaceRange(L.ls, L.le, out);
     ta.setSelectionRange(L.ls, (L.ls + out.length));
@@ -12349,37 +11071,28 @@ function fn_wlg8() {
     re = /^[ \t]*(?:def|class)[ \t]+([A-Za-z_]\w*)|^[ \t]*([A-Za-z_]\w*)[ \t]*(?::[^=\n]+)?=(?!=)|\bfor[ \t]+([A-Za-z_]\w*)|\bas[ \t]+([A-Za-z_]\w*)|^[ \t]*import[ \t]+([A-Za-z_]\w*)|^[ \t]*from[ \t]+\w+[ \t]+import[ \t]+(.+)$/gm;
     while (m = re.exec(v)) {
       if (m[6]) {
-        function each_x_30(x) {
-          return o.add(x.trim().split(/\s+as\s+/).pop());
-        }
-        m[6].split(",").forEach(each_x_30);
+        m[6].split(",").forEach((x) => o.add(x.trim().split(/\s+as\s+/).pop()));
       } else {
         o.add(((((m[1] || m[2]) || m[3]) || m[4]) || m[5]));
       }
     }
     pr = /def[ \t]+\w+\(([^)]*)\)/g;
     while (m = pr.exec(v)) {
-      function each_x_31(x) {
+      function each_x_11(x) {
         let n;
         n = x.replace(/[*:=].*$/, "").replace(/\*/g, "").trim();
         if (n) {
           o.add(n);
         }
       }
-      m[1].split(",").forEach(each_x_31);
+      m[1].split(",").forEach(each_x_11);
     }
     return Array.from(o).filter(Boolean);
   }
   function allUserNames() {
     let o;
     o = new Set();
-    function each_u_3(u) {
-      function each_x_32(x) {
-        return o.add(x);
-      }
-      return userNames(u.code).forEach(each_x_32);
-    }
-    units().forEach(each_u_3);
+    units().forEach((u) => userNames(u.code).forEach((x) => o.add(x)));
     return Array.from(o);
   }
   function sigOf(name) {
@@ -12419,26 +11132,14 @@ function fn_wlg8() {
       }
       root = m[1];
       chain = m[2];
-      function find_x_10(x) {
-        return x.ident === root;
-      }
-      nd = nodeIdents().find(find_x_10);
+      nd = nodeIdents().find((x) => (x.ident === root));
       if ((!chain) && (root === "app")) {
-        function each_k_31(k) {
-          return add(k, (/^(say|emit|on|after|every|node|create|stop|beep)$/.test(k) ? "fn" : "prop"), APP_MEMBERS[k]);
-        }
-        Object.keys(APP_MEMBERS).forEach(each_k_31);
+        Object.keys(APP_MEMBERS).forEach((k) => add(k, (/^(say|emit|on|after|every|node|create|stop|beep)$/.test(k) ? "fn" : "prop"), APP_MEMBERS[k]));
       } else if ((!chain) && (root === "vars")) {
-        function each_k_32(k) {
-          return add(k, "prop", "variable");
-        }
-        Object.keys((proj.vars || {})).forEach(each_k_32);
+        Object.keys((proj.vars || {})).forEach((k) => add(k, "prop", "variable"));
         add("keys", "fn", "");
       } else if ((!chain) && MOD_MEMBERS[root]) {
-        function each_k_33(k) {
-          return add(k, ((/^[A-Z_]+$/.test(k) || /^(pi|e|tau|inf|nan)$/.test(k)) ? "const" : "fn"), root);
-        }
-        MOD_MEMBERS[root].forEach(each_k_33);
+        MOD_MEMBERS[root].forEach((k) => add(k, ((/^[A-Z_]+$/.test(k) || /^(pi|e|tau|inf|nan)$/.test(k)) ? "const" : "fn"), root));
       } else if ((root === "self") && (!chain)) {
         const seen = new Set();
         let mm;
@@ -12450,96 +11151,51 @@ function fn_wlg8() {
         while (mm = dm.exec(v)) {
           seen.add(mm[1]);
         }
-        function each_k_34(k) {
-          return add(k, "prop", "self");
-        }
-        seen.forEach(each_k_34);
+        seen.forEach((k) => add(k, "prop", "self"));
       } else if (nd && ((((!chain) || /^\.(parent|children)$/.test(chain)) || true))) {
         T = TYPES[nd.n.type];
-        function each_k_35(k) {
-          return add(k, "fn", NODE_METHODS[k]);
-        }
-        Object.keys(NODE_METHODS).forEach(each_k_35);
-        function keep_k_9(k) {
-          return !/^(pos|dim|anchor|free)$/.test(k);
-        }
-        function each_k_36(k) {
-          return add(k, "prop", T.name);
-        }
-        Object.keys((T.props || {})).filter(keep_k_9).forEach(each_k_36);
-        function each_k_37(k) {
-          function any_i_2(i) {
-            return i.label === k;
-          }
-          if (!items.some(any_i_2)) {
+        Object.keys(NODE_METHODS).forEach((k) => add(k, "fn", NODE_METHODS[k]));
+        Object.keys((T.props || {})).filter((k) => (!/^(pos|dim|anchor|free)$/.test(k))).forEach((k) => add(k, "prop", T.name));
+        function each_k_20(k) {
+          if (!items.some((i) => (i.label === k))) {
             add(k, "prop", "");
           }
         }
-        NODE_ALWAYS.forEach(each_k_37);
+        NODE_ALWAYS.forEach(each_k_20);
       } else {
         function each_t_3(t) {
-          function each_k_38(k) {
-            function any_i_3(i) {
-              return i.label === k;
-            }
-            if (!items.some(any_i_3)) {
+          function each_k_22(k) {
+            if (!items.some((i) => (i.label === k))) {
               add(k, "fn", t);
             }
           }
-          return ((RPL ? RPL.methodNames[t] : [])).forEach(each_k_38);
+          return ((RPL ? RPL.methodNames[t] : [])).forEach(each_k_22);
         }
         ["str", "list", "dict", "set"].forEach(each_t_3);
       }
     } else if (frm) {
-      function each_k_39(k) {
-        return add(k, "fn", frm[1]);
-      }
-      ((MOD_MEMBERS[frm[1]] || [])).forEach(each_k_39);
+      ((MOD_MEMBERS[frm[1]] || [])).forEach((k) => add(k, "fn", frm[1]));
       um = unitByName(frm[1]);
       if (um) {
-        function each_k_40(k) {
-          return add(k, "prop", um.name);
-        }
-        userNames(um.code).forEach(each_k_40);
+        userNames(um.code).forEach((k) => add(k, "prop", um.name));
       }
     } else if (imp) {
-      function keep_k_10(k) {
-        return !/^(storage)$/.test(k);
-      }
-      function each_k_41(k) {
-        return add(k, "mod", "module");
-      }
-      Object.keys(MOD_MEMBERS).filter(keep_k_10).forEach(each_k_41);
-      function each_u_4(u) {
-        return add(u.name, "mod", "your unit");
-      }
-      units().slice(1).forEach(each_u_4);
+      Object.keys(MOD_MEMBERS).filter((k) => (!/^(storage)$/.test(k))).forEach((k) => add(k, "mod", "module"));
+      units().slice(1).forEach((u) => add(u.name, "mod", "your unit"));
     } else {
       if ((!w) && (!force)) {
         return closePop();
       }
-      function each_k_42(k) {
-        return add(k, "kw", "keyword");
-      }
-      KW_SET.forEach(each_k_42);
-      function each_k_43(k) {
+      KW_SET.forEach((k) => add(k, "kw", "keyword"));
+      function each_k_23(k) {
         if ((!/^[A-Z]/.test(k)) || /^(Exception|ValueError|TypeError|KeyError|IndexError|RuntimeError)$/.test(k)) {
           add(k, "fn", "built-in");
         }
       }
-      BI_SET.forEach(each_k_43);
-      function each_k_44(k) {
-        return add(k, "prop", ("in your code" + ((sigOf(k) ? (" " + sigOf(k)) : ""))));
-      }
-      allUserNames().forEach(each_k_44);
-      function each_x_33(x) {
-        return add(x.ident, "node", TYPES[x.n.type].name);
-      }
-      nodeIdents().forEach(each_x_33);
-      function each_k_45(k) {
-        return add(k, "app", "app");
-      }
-      APP_NAMES.forEach(each_k_45);
+      BI_SET.forEach(each_k_23);
+      allUserNames().forEach((k) => add(k, "prop", ("in your code" + ((sigOf(k) ? (" " + sigOf(k)) : "")))));
+      nodeIdents().forEach((x) => add(x.ident, "node", TYPES[x.n.type].name));
+      APP_NAMES.forEach((k) => add(k, "app", "app"));
     }
     q = w.toLowerCase();
     const seen = new Set();
@@ -12552,13 +11208,13 @@ function fn_wlg8() {
       l = i.label.toLowerCase();
       return ((!q) || l.startsWith(q)) || ((q.length > 1) && l.includes(q));
     }
-    function compare_a_3(a, b) {
+    function compare_a(a, b) {
       let as_, bs;
       as_ = a.label.toLowerCase().startsWith(q) ? 0 : 1;
       bs = b.label.toLowerCase().startsWith(q) ? 0 : 1;
       return ((as_ - bs) || (a.label.length - b.label.length)) || a.label.localeCompare(b.label);
     }
-    items = items.filter(keep_i).sort(compare_a_3).slice(0, 14);
+    items = items.filter(keep_i).sort(compare_a).slice(0, 14);
     if ((!items.length) || ((items.length === 1) && (items[0].label === w))) {
       return closePop();
     }
@@ -12625,10 +11281,7 @@ function fn_wlg8() {
       return;
     }
     P.i = (((P.i + d) + P.items.length)) % P.items.length;
-    function each_c_6(c, i) {
-      return c.classList.toggle("on", (i === P.i));
-    }
-    [...$("cpop").children].forEach(each_c_6);
+    Array.from($("cpop").children).forEach((c, i) => c.classList.toggle("on", (i === P.i)));
     c = $("cpop").children[P.i];
     if (c && c.scrollIntoView) {
       c.scrollIntoView({block: "nearest"});
@@ -12690,13 +11343,7 @@ function fn_wlg8() {
       return;
     }
     from_ = advance ? ((back ? (ta.selectionStart - 1) : ta.selectionEnd)) : ta.selectionStart;
-    function find_x_11(x) {
-      return x < from_;
-    }
-    function find_x_12(x) {
-      return x >= from_;
-    }
-    let pick = back ? [...idx].reverse().find(find_x_11) : idx.find(find_x_12);
+    let pick = back ? Array.from(idx).reverse().find((x) => (x < from_)) : idx.find((x) => (x >= from_));
     if (pick == null) {
       pick = back ? idx[(idx.length - 1)] : idx[0];
     }
@@ -12736,12 +11383,9 @@ function fn_wlg8() {
     if (!RPL) {
       return;
     }
-    function map_x_15(x) {
-      return x.ident;
-    }
     probs = [];
-    known = APP_NAMES.concat(nodeIdents().map(map_x_15));
-    function each_u_5(u) {
+    known = APP_NAMES.concat(nodeIdents().map((x) => x.ident));
+    function each_u_3(u) {
       let ast;
       ast = null;
       try {
@@ -12757,22 +11401,16 @@ function fn_wlg8() {
         }
       }
       if (ast) {
-        function each_w(w) {
-          return probs.push({unit: u.name, line: w.line, kind: "warning", message: w.message});
-        }
-        RPL.lint(ast, known).forEach(each_w);
+        RPL.lint(ast, known).forEach((w) => probs.push({unit: u.name, line: w.line, kind: "warning", message: w.message}));
       }
     }
-    units().forEach(each_u_5);
+    units().forEach(each_u_3);
     CE.problems = probs;
     n = probs.length;
     b = $("cpn");
     if (b) {
       b.textContent = n;
-      function any_p_6(p) {
-        return p.kind === "error";
-      }
-      b.className = probs.some(any_p_6) ? "bad" : ((n ? "warn" : ""));
+      b.className = probs.some((p) => (p.kind === "error")) ? "bad" : ((n ? "warn" : ""));
     }
     highlight();
     if (CE.bottom === "problems") {
@@ -12798,10 +11436,7 @@ function fn_wlg8() {
     d = el("div", ("cl " + kind));
     if (loc) {
       d.classList.add("go");
-      function on_click_38() {
-        return goTo(loc.file, loc.line);
-      }
-      d.addEventListener("click", on_click_38);
+      d.addEventListener("click", () => goTo(loc.file, loc.line));
       d.title = (("Jump to " + loc.file) + ", line ") + loc.line;
     }
     d.textContent = text;
@@ -12866,12 +11501,12 @@ function fn_wlg8() {
   }
   function drawBottom() {
     let out;
-    function each_b_6(b) {
+    function each_b_3(b) {
       if (b.dataset.b) {
         b.classList.toggle("on", (b.dataset.b === CE.bottom));
       }
     }
-    [...$("cbtabs").children].forEach(each_b_6);
+    Array.from($("cbtabs").children).forEach(each_b_3);
     out = $("cout");
     $("cin").hidden = (CE.bottom === "problems") && false;
     clearInterval(CE.liveT);
@@ -12879,10 +11514,7 @@ function fn_wlg8() {
       out.className = "";
       out.textContent = "";
       CE.cur = null;
-      function each_l_3(l) {
-        return conLine(l.k, l.t, l.loc, true);
-      }
-      ((CE.log || [])).forEach(each_l_3);
+      ((CE.log || [])).forEach((l) => conLine(l.k, l.t, l.loc, true));
       out.scrollTop = out.scrollHeight;
       return;
     }
@@ -12897,10 +11529,7 @@ function fn_wlg8() {
       function each_p_7(p) {
         let r;
         r = el("div", ("pr " + p.kind), (((((("<i></i><b>" + esc(p.message)) + "</b><em>") + esc(p.unit)) + ".py : line ") + p.line) + "</em>"));
-        function on_click_39() {
-          return goTo(p.unit, p.line);
-        }
-        r.addEventListener("click", on_click_39);
+        r.addEventListener("click", () => goTo(p.unit, p.line));
         out.appendChild(r);
       }
       CE.problems.forEach(each_p_7);
@@ -12908,12 +11537,12 @@ function fn_wlg8() {
     }
     if (CE.bottom === "vars") {
       drawVars();
-      function every_4() {
+      function every_3() {
         if ((CE.bottom === "vars") && (!CE.paused)) {
           drawVars();
         }
       }
-      CE.liveT = setInterval(every_4, 700);
+      CE.liveT = setInterval(every_3, 700);
     }
   }
   function drawVars() {
@@ -12931,16 +11560,13 @@ function fn_wlg8() {
     if (CE.paused) {
       st = el("div", "stk", ((("<b>Paused</b> in " + esc(CE.paused.file)) + ", line ") + CE.paused.line));
       out.appendChild(st);
-      function each_f_7(f) {
+      function each_f(f) {
         let r;
         r = el("div", "pr", (((((("<i></i><b>" + esc(f.fn)) + "</b><em>") + esc(f.file)) + ".py : line ") + f.line) + "</em>"));
-        function on_click_40() {
-          return goTo(f.file, f.line);
-        }
-        r.addEventListener("click", on_click_40);
+        r.addEventListener("click", () => goTo(f.file, f.line));
         out.appendChild(r);
       }
-      CE.paused.stack.slice().reverse().forEach(each_f_7);
+      CE.paused.stack.slice().reverse().forEach(each_f);
     }
     vs = ip.scopeVars((CE.paused ? CE.paused.scope : null));
     if (!vs.length) {
@@ -13006,13 +11632,7 @@ function fn_wlg8() {
     } else {
       if (!CE.repl) {
         R = OmiRipple();
-        function out_4(t, k) {
-          return conWrite(t, k);
-        }
-        function error_3(i) {
-          return conFault(i);
-        }
-        CE.repl = new R.Interp({out: out_4, error: error_3});
+        CE.repl = new R.Interp({out: (t, k) => conWrite(t, k), error: (i) => conFault(i)});
         CE.replR = R;
       }
       ip = CE.repl;
@@ -13045,21 +11665,15 @@ function fn_wlg8() {
     p.then(then_r_2, then_x);
   }
   function appOpts(extra) {
-    function print_2(t, k) {
-      return conWrite(t, k);
-    }
     function fault_2(i) {
       conFault(i);
     }
-    function say_4(m) {
-      return codeSay(m);
-    }
-    function error_4(e) {
+    function error_3(e) {
       conLine("err", ("Oops: " + e.message));
       codeSay(("Oops: " + e.message));
     }
-    function ask_3(p) {
-      function fn_ok_4(ok) {
+    function ask_2(p) {
+      function fn_ok_3(ok) {
         if (mode !== "code") {
           ok((window.prompt(p) || ""));
           return;
@@ -13072,9 +11686,9 @@ function fn_wlg8() {
         $("cinput").focus();
         CE.askResolve = ok;
       }
-      return new Promise(fn_ok_4);
+      return new Promise(fn_ok_3);
     }
-    return Object.assign({print: print_2, fault: fault_2, say: say_4, error: error_4, ask: ask_3}, (extra || {}));
+    return Object.assign({print: (t, k) => conWrite(t, k), fault: fault_2, say: (m) => codeSay(m), error: error_3, ask: ask_2}, (extra || {}));
   }
   function codeSay(m) {
     let t;
@@ -13085,10 +11699,7 @@ function fn_wlg8() {
     t.textContent = m;
     t.classList.add("on");
     clearTimeout(codeSay.t);
-    function later_11() {
-      return t.classList.remove("on");
-    }
-    codeSay.t = setTimeout(later_11, 2600);
+    codeSay.t = setTimeout(() => t.classList.remove("on"), 2600);
   }
   function fitPreview() {
     let box, w, sc;
@@ -13112,11 +11723,11 @@ function fn_wlg8() {
     }
     const s = $("cscreen");
     fitPreview();
-    function say_5() {
+    function say_4() {
     }
-    function error_5() {
+    function error_4() {
     }
-    OmiRT(runCopy(), s, {design: true, say: say_5, error: error_5});
+    OmiRT(runCopy(), s, {design: true, say: say_4, error: error_4});
   }
   function runCode() {
     let errs;
@@ -13125,10 +11736,7 @@ function fn_wlg8() {
       return;
     }
     checkAll();
-    function keep_p_3(p) {
-      return p.kind === "error";
-    }
-    errs = CE.problems.filter(keep_p_3);
+    errs = CE.problems.filter((p) => (p.kind === "error"));
     if (errs.length) {
       CE.bottom = "problems";
       drawBottom();
@@ -13235,98 +11843,74 @@ function fn_wlg8() {
       b = el("button", "snip", (((((("<b>" + esc(title)) + "</b>") + ((sub ? (("<em>" + esc(sub)) + "</em>") : ""))) + "<pre>") + esc(code.trim().split("\n").slice(0, 3).join("\n"))) + "</pre>"));
       b.type = "button";
       b.title = "Click to put this into your code";
-      function on_click_41() {
-        return insertSnippet(code);
-      }
-      b.addEventListener("click", on_click_41);
+      b.addEventListener("click", () => insertSnippet(code));
       p.appendChild(b);
     }
     if ((sel0 === "snip") || q) {
       if (!q) {
         sec("Snippets");
       }
-      function keep_s_6(s) {
-        return (!q) || ((s[0] + s[1])).toLowerCase().includes(q);
-      }
-      function each_s_6(s) {
-        return card(s[0], "", s[1]);
-      }
-      SNIPPETS.filter(keep_s_6).forEach(each_s_6);
+      SNIPPETS.filter((s) => ((!q) || ((s[0] + s[1])).toLowerCase().includes(q))).forEach((s) => card(s[0], "", s[1]));
     }
     if ((sel0 === "ref") || q) {
-      function each_8([t, items]) {
+      function each_6([t, items]) {
         let m;
-        function keep_s_7(s) {
-          return (!q) || ((s[0] + s[1])).toLowerCase().includes(q);
-        }
-        m = items.filter(keep_s_7);
+        m = items.filter((s) => ((!q) || ((s[0] + s[1])).toLowerCase().includes(q)));
         if (!m.length) {
           return;
         }
         sec(t);
-        function each_s_7(s) {
-          return card(s[0], "", s[1]);
-        }
-        m.forEach(each_s_7);
+        m.forEach((s) => card(s[0], "", s[1]));
       }
-      REFERENCE.forEach(each_8);
+      REFERENCE.forEach(each_6);
     }
     if ((sel0 === "obj") && (!q)) {
       sec("Your components");
       p.appendChild(el("p", "note modnote", "Click a name to put it in your code. Use the arrow to see what it can do."));
-      function each_x_34(x) {
+      function each_x_12(x) {
         let T, row, b, sub, tg;
         T = TYPES[x.n.type];
         row = el("div", "orow");
         b = el("button", "obtn", (((((("<span class=\"ci\">" + ic(T.icon)) + "</span><b>") + esc(x.ident)) + "</b><em>") + esc(T.name)) + "</em>"));
         b.type = "button";
-        function on_click_42() {
+        function on_click_24() {
           insertText(x.ident);
           select(x.id);
         }
-        b.addEventListener("click", on_click_42);
+        b.addEventListener("click", on_click_24);
         row.appendChild(b);
         sub = el("div", "osub");
         sub.hidden = (!CE.open) || (CE.open !== x.id);
         tg = el("button", "otg", ic((sub.hidden ? "chevR" : "chevD")));
         tg.type = "button";
-        function on_click_43() {
+        function on_click_25() {
           CE.open = (CE.open === x.id) ? null : x.id;
           drawCodeBox();
         }
-        tg.addEventListener("click", on_click_43);
+        tg.addEventListener("click", on_click_25);
         row.insertBefore(tg, b);
         if (!sub.hidden) {
-          function keep_k_11(k) {
-            return !/^(pos|dim|anchor|free)$/.test(k);
-          }
-          function each_k_46(k) {
+          function each_k_24(k) {
             let c;
             c = el("button", "ochip", esc(k));
             c.type = "button";
-            function on_click_44() {
-              return insertText(((x.ident + ".") + k));
-            }
-            c.addEventListener("click", on_click_44);
+            c.addEventListener("click", () => insertText(((x.ident + ".") + k)));
             sub.appendChild(c);
           }
-          Object.keys((T.props || {})).filter(keep_k_11).concat(NODE_ALWAYS.slice(0, 4)).forEach(each_k_46);
-          function each_k_47(k) {
+          Object.keys((T.props || {})).filter((k) => (!/^(pos|dim|anchor|free)$/.test(k))).concat(NODE_ALWAYS.slice(0, 4)).forEach(each_k_24);
+          function each_k_25(k) {
             let c;
             c = el("button", "ochip fn", (esc(k) + "()"));
             c.type = "button";
-            function on_click_45() {
-              return insertText((((x.ident + ".") + k) + "()"));
-            }
-            c.addEventListener("click", on_click_45);
+            c.addEventListener("click", () => insertText((((x.ident + ".") + k) + "()")));
             sub.appendChild(c);
           }
-          Object.keys(NODE_METHODS).forEach(each_k_47);
+          Object.keys(NODE_METHODS).forEach(each_k_25);
         }
         p.appendChild(row);
         p.appendChild(sub);
       }
-      nodeIdents().forEach(each_x_34);
+      nodeIdents().forEach(each_x_12);
     }
     p.scrollTop = keep;
   }
@@ -13338,10 +11922,7 @@ function fn_wlg8() {
     ta = $("cta");
     L = lineInfo();
     ind = ((L.v.slice(L.ls, ta.selectionStart).match(/^ */) || [""]))[0];
-    function map_l_8(l, i) {
-      return i ? (ind + l) : l;
-    }
-    text = code.replace(/\n$/, "").split("\n").map(map_l_8).join("\n");
+    text = code.replace(/\n$/, "").split("\n").map((l, i) => (i ? (ind + l) : l)).join("\n");
     insertText((text + "\n"));
   }
   function eventStub(n, ev) {
@@ -13359,10 +11940,7 @@ function fn_wlg8() {
     fname = (identOfName(n.name) + "_") + ev;
     ensureUnit();
     re = RegExp((("^def[ \\t]+" + fname) + "\\("), "m");
-    function find_u_2(u) {
-      return re.test(u.code);
-    }
-    const hit = units().find(find_u_2);
+    const hit = units().find((u) => re.test(u.code));
     if (hit) {
       line = hit.code.slice(0, hit.code.search(re)).split("\n").length;
       if (mode !== "code") {
@@ -13413,12 +11991,12 @@ function fn_wlg8() {
   try {
     s = JSON.parse((localStorage.getItem("omicron_layout_v2") || "null"));
     if (s) {
-      function each_k_48(k) {
+      function each_k_26(k) {
         if (s[k]) {
           LAYOUT[k] = Object.assign({}, LAYOUT_DEFAULT[k], s[k]);
         }
       }
-      ["design", "logic", "code"].forEach(each_k_48);
+      ["design", "logic", "code"].forEach(each_k_26);
     }
   } catch (__e34) {
     {
@@ -13452,7 +12030,7 @@ function fn_wlg8() {
   function dragSplit(id, key, openKey, sign, min, max) {
     let sp;
     sp = $(id);
-    function on_pointerdown_8(e) {
+    function on_pointerdown_7(e) {
       let L, start, w0;
       e.preventDefault();
       L = LAYOUT[mode];
@@ -13480,7 +12058,7 @@ function fn_wlg8() {
       sp.addEventListener("pointermove", mv);
       sp.addEventListener("pointerup", up);
     }
-    sp.addEventListener("pointerdown", on_pointerdown_8);
+    sp.addEventListener("pointerdown", on_pointerdown_7);
     function on_dblclick_3() {
       let L;
       L = LAYOUT[mode];
@@ -13514,10 +12092,7 @@ function fn_wlg8() {
     $("wsDesign").hidden = m !== "design";
     $("wsLogic").hidden = m !== "logic";
     $("wsCode").hidden = m !== "code";
-    function each_b_7(b) {
-      return b.classList.toggle("on", (b.dataset.m === m));
-    }
-    [...$("modes").children].forEach(each_b_7);
+    Array.from($("modes").children).forEach((b) => b.classList.toggle("on", (b.dataset.m === m)));
     $("q").value = "";
     applyLayout();
     drawCats();
@@ -13540,14 +12115,14 @@ function fn_wlg8() {
       }
     }
   }
-  function on_click_46(e) {
+  function on_click_26(e) {
     let b;
     b = e.target.closest("button");
     if (b) {
       setMode(b.dataset.m);
     }
   }
-  $("modes").addEventListener("click", on_click_46);
+  $("modes").addEventListener("click", on_click_26);
   function renderAll() {
     drawCats();
     drawToolbox();
@@ -13582,11 +12157,11 @@ function fn_wlg8() {
       drawCodePreview();
     }
   }
-  function on_input_15(e) {
+  function on_input_13(e) {
     proj.name = e.target.value;
     store();
   }
-  $("pname").addEventListener("input", on_input_15);
+  $("pname").addEventListener("input", on_input_13);
   mini = null;
   miniOpen = true;
   test = null;
@@ -13600,11 +12175,11 @@ function fn_wlg8() {
     }
     const s = $("mscreen");
     s.style.transform = ("scale(" + (MW / DW)) + ")";
-    function say_6() {
+    function say_5() {
     }
-    function error_6() {
+    function error_5() {
     }
-    OmiRT(clone(proj), s, {design: true, say: say_6, error: error_6});
+    OmiRT(clone(proj), s, {design: true, say: say_5, error: error_5});
   }
   function startMini() {
     stopMini(true);
@@ -13613,20 +12188,11 @@ function fn_wlg8() {
     if (!miniOpen) {
       toggleMini();
     }
-    function say_7(m) {
-      return miniSay(m);
-    }
-    function error_7(e) {
-      return miniSay(("Oops: " + e.message));
-    }
     function fault_3(i) {
       conFault(i);
       miniSay(("Oops: " + ((i.message || i.type))));
     }
-    function stopped_3() {
-      return stopMini();
-    }
-    mini = OmiRT(runCopy(), s, appOpts({say: say_7, error: error_7, fault: fault_3, stopped: stopped_3}));
+    mini = OmiRT(runCopy(), s, appOpts({say: (m) => miniSay(m), error: (e) => miniSay(("Oops: " + e.message)), fault: fault_3, stopped: () => stopMini()}));
     $("mflag").classList.add("on");
     $("mst").textContent = "Running";
   }
@@ -13647,10 +12213,7 @@ function fn_wlg8() {
     t.textContent = m;
     t.classList.add("on");
     clearTimeout(miniSay.t);
-    function later_12() {
-      return t.classList.remove("on");
-    }
-    miniSay.t = setTimeout(later_12, 2500);
+    miniSay.t = setTimeout(() => t.classList.remove("on"), 2500);
   }
   function toggleMini() {
     miniOpen = !miniOpen;
@@ -13658,10 +12221,7 @@ function fn_wlg8() {
     $("mtog").innerHTML = ic((miniOpen ? "chevD" : "chevU"));
   }
   $("mflag").addEventListener("click", startMini);
-  function on_click_47() {
-    return stopMini();
-  }
-  $("mstop").addEventListener("click", on_click_47);
+  $("mstop").addEventListener("click", () => stopMini());
   $("mtog").addEventListener("click", toggleMini);
   function openTest() {
     let root, sc;
@@ -13671,20 +12231,11 @@ function fn_wlg8() {
     $("testmode").hidden = false;
     root = $("troot");
     root.textContent = "";
-    function say_8(m) {
-      return say(m);
-    }
-    function error_8(e) {
-      return say(("Oops: " + e.message));
-    }
     function fault_4(i) {
       conFault(i);
       say((("Oops: " + ((i.message || i.type))) + " (see the Console in Code)"));
     }
-    function stopped_4() {
-      return say("The app stopped");
-    }
-    test = {rt: OmiRT(runCopy(), root, appOpts({say: say_8, error: error_8, fault: fault_4, stopped: stopped_4}))};
+    test = {rt: OmiRT(runCopy(), root, appOpts({say: (m) => say(m), error: (e) => say(("Oops: " + e.message)), fault: fault_4, stopped: () => say("The app stopped")}))};
     function rep() {
       $("tsize").textContent = ((root.clientWidth + " × ") + root.clientHeight) + " px";
     }
@@ -13708,14 +12259,14 @@ function fn_wlg8() {
     $("troot").textContent = "";
     $("testmode").hidden = true;
   }
-  function on_click_48() {
+  function on_click_27() {
     if (test) {
       closeTest();
     } else {
       openTest();
     }
   }
-  $("test").addEventListener("click", on_click_48);
+  $("test").addEventListener("click", on_click_27);
   $("tstop").addEventListener("click", closeTest);
   function on_keydown_5(e) {
     if ((e.key === "Escape") && test) {
@@ -13734,14 +12285,8 @@ function fn_wlg8() {
     }
   }
   document.addEventListener("keydown", on_keydown_5);
-  function on_click_49() {
-    return goHist((-1));
-  }
-  $("undo").addEventListener("click", on_click_49);
-  function on_click_50() {
-    return goHist(1);
-  }
-  $("redo").addEventListener("click", on_click_50);
+  $("undo").addEventListener("click", () => goHist((-1)));
+  $("redo").addEventListener("click", () => goHist(1));
   function setTheme(k) {
     if (k === "dark") {
       app.dataset.theme = "dark";
@@ -13772,12 +12317,12 @@ function fn_wlg8() {
       openMenu = null;
     }
   }
-  function on_pointerdown_9(e) {
+  function on_pointerdown_8(e) {
     if (((openMenu && (!openMenu.contains(e.target))) && (!e.target.closest("[aria-haspopup]"))) && (!e.target.closest("#viewbtn,#helpbtn"))) {
       closeMenu();
     }
   }
-  document.addEventListener("pointerdown", on_pointerdown_9, true);
+  document.addEventListener("pointerdown", on_pointerdown_8, true);
   function showMenu(btn, items, cls) {
     let was, m, r;
     was = openMenu && (openMenu.__btn === btn);
@@ -13803,11 +12348,11 @@ function fn_wlg8() {
       }
       b = el("button", (it.on ? "chk" : ""), ((((it.on != null) ? (("<i>" + ((it.on ? "✓" : ""))) + "</i>") : "")) + esc(it.label)));
       b.type = "button";
-      function on_click_51() {
+      function on_click_28() {
         closeMenu();
         it.run();
       }
-      b.addEventListener("click", on_click_51);
+      b.addEventListener("click", on_click_28);
       m.appendChild(b);
     }
     items.forEach(each_it_2);
@@ -13817,65 +12362,41 @@ function fn_wlg8() {
     m.style.left = Math.max(8, Math.min(r.left, (innerWidth - 270))) + "px";
     openMenu = m;
   }
-  function on_click_52() {
-    function run_2() {
-      return $("file").click();
-    }
-    function run_3() {
+  function on_click_29() {
+    function run_5() {
       setMode("code");
       runCode();
     }
-    function run_4() {
-      return exportHtml(false);
-    }
-    function run_5() {
-      return exportHtml(true);
-    }
-    function map_k_5(k) {
-      function run_6() {
+    function map_k_3(k) {
+      function run_7() {
         load(SAMPLES[k]());
         store();
       }
-      return {label: k, run: run_6};
+      return {label: k, run: run_7};
     }
-    return showMenu($("filebtn"), [{label: "New project", run: newProject}, {label: "Open project...", run: run_2}, {label: "Save project (download file)", run: saveFile}, {label: "Run the code (F5)", run: run_3}, {label: "Download as a web page (HTML)", run: run_4}, {label: "Download as a web page with Suave inside (bigger)", run: run_5}, "-", {head: "Samples"}].concat(Object.keys(SAMPLES).map(map_k_5)));
+    return showMenu($("filebtn"), [{label: "New project", run: newProject}, {label: "Open project...", run: () => $("file").click()}, {label: "Save project (download file)", run: saveFile}, {label: "Run the code (F5)", run: run_5}, {label: "Download as a web page (HTML)", run: () => exportHtml(false)}, {label: "Download as a web page with Suave inside (bigger)", run: () => exportHtml(true)}, "-", {head: "Samples"}].concat(Object.keys(SAMPLES).map(map_k_3)));
   }
-  $("filebtn").addEventListener("click", on_click_52);
-  function on_click_53() {
-    function run_7() {
-      return togglePanel("to");
-    }
-    function run_8() {
-      return togglePanel("ro");
-    }
-    function run_9() {
+  $("filebtn").addEventListener("click", on_click_29);
+  function on_click_30() {
+    function run_11() {
       LAYOUT[mode] = clone(LAYOUT_DEFAULT[mode]);
       applyLayout();
       saveLayout();
     }
-    function run_10() {
+    function run_12() {
       snapOn = !snapOn;
       applyZoom();
     }
-    function run_11() {
+    function run_13() {
       view.fit = true;
       if (mode === "design") {
         applyZoom();
       }
     }
-    function run_12() {
-      return setTheme("pool");
-    }
-    function run_13() {
-      return setTheme("dark");
-    }
-    return showMenu($("viewbtn"), [{head: (("Layout (" + (((mode === "design") ? "Design" : (((mode === "code") ? "Code" : "Logic"))))) + ")")}, {label: "Toolbox", on: LAYOUT[mode].to, run: run_7}, {label: "Explorer and Properties", on: LAYOUT[mode].ro, run: run_8}, {label: "Restore the default layout", run: run_9}, "-", {head: "Canvas"}, {label: "Snap to guides", on: snapOn, run: run_10}, {label: "Fit canvas to window", run: run_11}, "-", {head: "Look"}, {label: "Poolside (light, like Vida)", on: (app.dataset.theme !== "dark"), run: run_12}, {label: "Twilight (dark)", on: (app.dataset.theme === "dark"), run: run_13}]);
+    return showMenu($("viewbtn"), [{head: (("Layout (" + (((mode === "design") ? "Design" : (((mode === "code") ? "Code" : "Logic"))))) + ")")}, {label: "Toolbox", on: LAYOUT[mode].to, run: () => togglePanel("to")}, {label: "Explorer and Properties", on: LAYOUT[mode].ro, run: () => togglePanel("ro")}, {label: "Restore the default layout", run: run_11}, "-", {head: "Canvas"}, {label: "Snap to guides", on: snapOn, run: run_12}, {label: "Fit canvas to window", run: run_13}, "-", {head: "Look"}, {label: "Poolside (light, like Vida)", on: (app.dataset.theme !== "dark"), run: () => setTheme("pool")}, {label: "Twilight (dark)", on: (app.dataset.theme === "dark"), run: () => setTheme("dark")}]);
   }
-  $("viewbtn").addEventListener("click", on_click_53);
-  function on_click_54() {
-    return showMenu($("helpbtn"), [{head: "Design"}, {text: "Click an object to select it. Drag it to move it, drag the squares to resize it. Arrow keys nudge it, Delete removes it."}, {text: "Space + drag (or middle mouse) pans. Ctrl + scroll zooms."}, {text: "Position and Size are <b>Scale %</b> (a share of the parent) plus <b>Offset px</b>."}, "-", {head: "Logic"}, {text: "Pick a category on the left, drag blocks into the middle. Click a stack to run it in the Preview."}, "-", {head: "Code (Ripple, a Python-like language)"}, {text: "Every component is an object named like in the Explorer: <b>Title.text = \"Hi\"</b>. Name a function <b>Button_clicked</b> and it runs when that button is pressed. <b>F5</b> runs, click a line number for a breakpoint, <b>F10</b> / <b>F11</b> step. The box under the editor is an immediate window."}, "-", {head: "Test"}, {text: "Test fills the window with your app. Resize the window to see it adapt. Esc closes it."}], "wide");
-  }
-  $("helpbtn").addEventListener("click", on_click_54);
+  $("viewbtn").addEventListener("click", on_click_30);
+  $("helpbtn").addEventListener("click", () => showMenu($("helpbtn"), [{head: "Design"}, {text: "Click an object to select it. Drag it to move it, drag the squares to resize it. Arrow keys nudge it, Delete removes it."}, {text: "Space + drag (or middle mouse) pans. Ctrl + scroll zooms."}, {text: "Position and Size are <b>Scale %</b> (a share of the parent) plus <b>Offset px</b>."}, "-", {head: "Logic"}, {text: "Pick a category on the left, drag blocks into the middle. Click a stack to run it in the Preview."}, "-", {head: "Code (Ripple, a Python-like language)"}, {text: "Every component is an object named like in the Explorer: <b>Title.text = \"Hi\"</b>. Name a function <b>Button_clicked</b> and it runs when that button is pressed. <b>F5</b> runs, click a line number for a breakpoint, <b>F10</b> / <b>F11</b> step. The box under the editor is an immediate window."}, "-", {head: "Test"}, {text: "Test fills the window with your app. Resize the window to see it adapt. Esc closes it."}], "wide"));
   function dl(blob, name) {
     let a;
     a = el("a");
@@ -13883,11 +12404,11 @@ function fn_wlg8() {
     a.download = name;
     document.body.appendChild(a);
     a.click();
-    function later_13() {
+    function later_7() {
       URL.revokeObjectURL(a.href);
       a.remove();
     }
-    setTimeout(later_13, 1500);
+    setTimeout(later_7, 1500);
   }
   function newProject() {
     if (confirm("Start a new app? The one you have now stays saved only if you save it to a file.")) {
@@ -13905,18 +12426,15 @@ function fn_wlg8() {
   }
   $("new").addEventListener("click", newProject);
   $("save").addEventListener("click", saveFile);
-  function on_click_55() {
-    return $("file").click();
-  }
-  $("open").addEventListener("click", on_click_55);
-  function on_change_11(e) {
+  $("open").addEventListener("click", () => $("file").click());
+  function on_change_10(e) {
     let f, r;
     f = e.target.files[0];
     if (!f) {
       return;
     }
     r = new FileReader();
-    function onload_4() {
+    function onload_3() {
       let o;
       try {
         o = JSON.parse(r.result);
@@ -13932,20 +12450,14 @@ function fn_wlg8() {
         }
       }
     }
-    r.onload = onload_4;
+    r.onload = onload_3;
     r.readAsText(f);
     e.target.value = "";
   }
-  $("file").addEventListener("change", on_change_11);
+  $("file").addEventListener("change", on_change_10);
   async function exportHtml(inlineSuave) {
     let usesSuave, sv, r, css, base, kd, needRp, html;
-    function any_n_3(n) {
-      return n.type === "suave";
-    }
-    function map_n_5(n) {
-      return n.script || [];
-    }
-    usesSuave = proj.nodes.some(any_n_3) || (JSON.stringify(proj.nodes.map(map_n_5)).indexOf("\"t\":\"suave") >= 0);
+    usesSuave = proj.nodes.some((n) => (n.type === "suave")) || (JSON.stringify(proj.nodes.map((n) => (n.script || []))).indexOf("\"t\":\"suave") >= 0);
     sv = "";
     if (usesSuave) {
       if (inlineSuave) {
@@ -13970,19 +12482,13 @@ function fn_wlg8() {
       let t;
       t = r.cssText;
       if (r.cssRules && (!r.selectorText)) {
-        function any_x_8(x) {
-          return x.selectorText && (!/\.rt-/.test(x.selectorText));
-        }
-        return (/\.rt-/.test(t) && (!/#screen|#mscreen|\.sp-pv|\.omi|#mstage/.test(t))) && (!((r.cssRules.length && Array.from(r.cssRules).some(any_x_8))));
+        return (/\.rt-/.test(t) && (!/#screen|#mscreen|\.sp-pv|\.omi|#mstage/.test(t))) && (!((r.cssRules.length && Array.from(r.cssRules).some((x) => (x.selectorText && (!/\.rt-/.test(x.selectorText)))))));
       }
       return /\.rt-/.test((r.selectorText || "")) && (!/#screen|#mscreen|\.sp-pv|\.omi|#mstage/.test(r.selectorText));
     }
     function map_sh(sh) {
       try {
-        function map_r(r) {
-          return r.cssText;
-        }
-        return Array.from(sh.cssRules).filter(ours).map(map_r).join("\n");
+        return Array.from(sh.cssRules).filter(ours).map((r) => r.cssText).join("\n");
       } catch (__e41) {
         {
           const e = __e41;
@@ -13992,17 +12498,8 @@ function fn_wlg8() {
     }
     css = Array.from(document.styleSheets).map(map_sh).join("\n");
     base = "*,*::before,*::after{box-sizing:border-box}:where(#app,#app *){font-family:\"DM Sans\",system-ui,sans-serif}:where(#app) :is(button,input,select,textarea){font:inherit;color:inherit}:where(#app) button{cursor:pointer}[hidden]{display:none!important}";
-    function any_n_4(n) {
-      return (n.type === "label") && n.props.kd;
-    }
-    kd = proj.nodes.some(any_n_4) ? "<script>window.__KeydownNoAuto=true;window.KD_ENGINE_URL=\"https://radii-office.com/Keydown.js?v=20261222a\";</script><script src=\"https://radii-office.com/docs/kd-dark.js?v=20261219p\"></script>" : "";
-    function any_u_2(u) {
-      return hasCodeText(u.code);
-    }
-    function map_n_6(n) {
-      return n.script || [];
-    }
-    needRp = (!(!RPL)) && ((units().some(any_u_2) || (JSON.stringify(proj.nodes.map(map_n_6)).indexOf("\"t\":\"py") >= 0)));
+    kd = proj.nodes.some((n) => ((n.type === "label") && n.props.kd)) ? "<script>window.__KeydownNoAuto=true;window.KD_ENGINE_URL=\"https://radii-office.com/Keydown.js?v=20261222a\";</script><script src=\"https://radii-office.com/docs/kd-dark.js?v=20261219p\"></script>" : "";
+    needRp = (!(!RPL)) && ((units().some((u) => hasCodeText(u.code)) || (JSON.stringify(proj.nodes.map((n) => (n.script || []))).indexOf("\"t\":\"py") >= 0)));
     html = ((((((((((((("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + esc(proj.name)) + "</title><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link href=\"https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap\" rel=\"stylesheet\"><style>") + base) + "html,body{margin:0;height:100%;font:500 16px \"DM Sans\",system-ui,sans-serif;color:#14161f}#app{height:100%;overflow:auto;position:relative}") + css) + "</style></head><body><div id=\"app\"></div>") + kd) + sv) + "<script>window.__KeydownNoAuto=true;const PROJECT = ") + JSON.stringify(runCopy()).replace(/</g, "\\u003c")) + ";\n") + ((needRp ? (window.OmiRipple.toString() + "\n") : ""))) + window.OmiRT.toString()) + "\nconst root = document.getElementById(\"app\"); RT(PROJECT, root, {}); const s = root.querySelector(\".rt-box\"); if (s) { s.style.background = PROJECT.nodes[0].props.bg || \"#fff\"; }</script></body></html>";
     dl(new Blob([html], {type: "text/html"}), (((proj.name || "app")).replace(/[^\w -]+/g, "") + ".html"));
   }
@@ -14015,56 +12512,14 @@ function fn_wlg8() {
   function hat(t, o) {
     return Object.assign({t: t}, o);
   }
-  function counter() {
-    return {name: "Counter", vars: {}, watch: {}, nodes: [S("n1", "screen", "Screen", null, {justify: "center"}), S("n2", "label", "Count", "n1", {text: "0", size: 72}), S("n3", "box", "Row", "n1", {dir: "row", gap: 12}), S("n4", "button", "Plus", "n3", {text: "+1"}, [{x: 20, y: 20, blocks: [hat("when", {node: "this", event: "clicked"}), {t: "change", node: "n2", prop: "text", v: {lit: 1}}]}]), S("n5", "button", "Reset", "n3", {text: "Reset", bg: "#7b859d"}, [{x: 20, y: 20, blocks: [hat("when", {node: "this", event: "clicked"}), {t: "set", node: "n2", prop: "text", v: {lit: 0}}]}])]};
-  }
-  function greeter() {
-    return {name: "Greeter", vars: {}, watch: {}, nodes: [S("n1", "screen", "Screen", null, {justify: "center"}), S("n2", "picture", "Wave", "n1", {emoji: "👋"}), S("n3", "input", "Name", "n1", {placeholder: "Your name"}), S("n4", "button", "Go", "n1", {text: "Say hello"}, [{x: 20, y: 20, blocks: [hat("when", {node: "this", event: "clicked"}), {t: "set", node: "n5", prop: "text", v: {t: "join", a: {lit: "**Hello,** "}, b: {t: "get", node: "n3", prop: "value"}}}, {t: "emit", name: "greeted", v: {lit: ""}}]}]), S("n5", "label", "Greeting", "n1", {text: "", kd: true}, [{x: 20, y: 20, blocks: [hat("recv", {name: "greeted"}), {t: "beep", v: {lit: 660}}]}])]};
-  }
-  function html_page___suave() {
-    return {name: "HTML page", vars: {visits: 0}, watch: {}, nodes: [S("n1", "screen", "Screen", null, {free: true, bg: "#ffffff"}), S("n2", "heading", "Title", "n1", Object.assign({text: "My web page", level: "1", color: "#0c4a6e"}, SZ(40, 24, 640, 60))), S("n3", "paragraph", "Intro", "n1", Object.assign({text: "This page is made of real HTML elements: a heading, a paragraph, a list, a table and a dropdown.", size: 18}, SZ(40, 96, 640, 60))), S("n4", "list", "Things", "n1", Object.assign({items: "Nodes\nBlocks\nHTML\nSuave", ordered: true, size: 18}, SZ(40, 170, 240, 130))), S("n5", "table", "Scores", "n1", Object.assign({data: "Name,Score\nAda,10\nGrace,12\nLinus,9", size: 16}, SZ(320, 170, 360, 130))), S("n6", "select", "Color", "n1", Object.assign({options: "Red\nGreen\nBlue", value: "Green"}, SZ(40, 320, 220, 40))), S("n7", "paragraph", "Pick", "n1", Object.assign({text: "Pick a color above.", size: 18, color: "#0b6bcb"}, SZ(320, 322, 360, 36)), [{x: 20, y: 20, blocks: [{t: "when", node: "n6", event: "changed"}, {t: "set", node: "this", prop: "text", v: {t: "join", a: {lit: "You picked "}, b: {t: "sig"}}}]}]), S("n8", "suave", "Brain", "n1", {code: "// Suave runs when the page starts and can change any node by its name.\nnode_set(\"Title\", \"text\", \"Hello from Suave!\")\nnode_set(\"Intro\", \"text\", \"There are {4 * 5} reasons to love {\"web pages\".upper()}.\")"})]};
-  }
-  function suave_calculator() {
-    return {name: "Suave calculator", vars: {answer: ""}, watch: {answer: true}, nodes: [S("n1", "screen", "Screen", null, {justify: "center", bg: "#f1f5f9", gap: 14}), S("n2", "heading", "Title", "n1", {text: "Suave calculator", level: "2", color: "#0f172a", align: "center"}), S("n3", "input", "Number", "n1", {value: "12", placeholder: "A number"}), S("n4", "button", "Square", "n1", {text: "Square it", bg: "#14b8a6"}, [{x: 20, y: 20, blocks: [{t: "when", node: "this", event: "clicked"}, {t: "set", node: "n5", prop: "text", v: {t: "suavecall", fn: "square", a: {t: "get", node: "n3", prop: "value"}}}]}]), S("n5", "label", "Result", "n1", {text: "...", color: "#0f172a", size: 34}), S("n6", "suave", "Maths", "n1", {code: "fn square(n) { n * n }"})]};
-  }
-  function python__todo_list() {
-    return {name: "Todo list", vars: {}, watch: {}, code: [{id: "u1", name: "main", code: "# A todo list in Ripple, a Python-like language.\n# Tick a task to finish it. Your list is saved for next time (storage).\n\ntasks = storage.get(\"tasks\", [\"Try Omicron Apps\", \"Write some code\"])\n\ndef show():\n    for old in Tasks.children:\n        old.remove()\n    for i, text in enumerate(tasks):\n        box = Tasks.add(\"checkbox\", text=text)\n        box.on(\"toggled\", finisher(i))\n    Info.text = f\"{len(tasks)} task(s) left\"\n\ndef finisher(i):\n    def done(checked):\n        if checked:\n            tasks.pop(i)\n            storage.set(\"tasks\", tasks)\n            show()\n    return done\n\ndef add_task():\n    text = Task.value.strip()\n    if text:\n        tasks.append(text)\n        storage.set(\"tasks\", tasks)\n        Task.clear()\n        show()\n\ndef Add_clicked():\n    add_task()\n\ndef Task_submitted(value):\n    add_task()\n\nshow()\n"}], nodes: [S("n1", "screen", "Screen", null, {bg: "#f8fafc", gap: 12, justify: "start", padding: 28}), S("n2", "label", "Title", "n1", {text: "My tasks", size: 34, color: "#0f172a"}), S("n3", "box", "Entry", "n1", {dir: "row", gap: 8}), S("n4", "input", "Task", "n3", {placeholder: "What needs doing?"}), S("n5", "button", "Add", "n3", {text: "Add", bg: "#14b8a6"}), S("n6", "box", "Tasks", "n1", {dir: "column", gap: 6, padding: 14, bg: "#ffffff", radius: 14, align: "start"}), S("n7", "label", "Info", "n1", {text: "", size: 15, color: "#64748b", bold: false})]};
-  }
-  function python__calculator() {
-    return {name: "Calculator", vars: {}, watch: {}, code: [{id: "u1", name: "main", code: "# A calculator. The buttons are made by a loop, and eval() does the maths.\n# You can also use the keyboard (on_key).\n\nexpr = \"\"\n\ndef press(key):\n    global expr\n    if key == \"C\":\n        expr = \"\"\n    elif key == \"=\":\n        try:\n            expr = str(eval(expr))\n        except Exception:\n            expr = \"Error\"\n    else:\n        if expr == \"Error\":\n            expr = \"\"\n        expr += key\n    Display.text = expr or \"0\"\n\nfor key in [\"7\", \"8\", \"9\", \"/\", \"4\", \"5\", \"6\", \"*\", \"1\", \"2\", \"3\", \"-\", \"0\", \".\", \"=\", \"+\"]:\n    color = \"#f59e0b\" if key in \"/*-+=\" else \"#334155\"\n    b = Keys.add(\"button\", text=key, size=26, bg=color, radius=14)\n    b.on(\"clicked\", lambda key=key: press(key))\n\nclear = Keys.add(\"button\", text=\"C\", size=26, bg=\"#ef4444\", radius=14)\nclear.on(\"clicked\", lambda: press(\"C\"))\n\ndef on_key(key):\n    if key in \"0123456789.+-*/\":\n        press(key)\n    elif key == \"Enter\":\n        press(\"=\")\n    elif key == \"Escape\":\n        press(\"C\")\n"}], nodes: [S("n1", "screen", "Screen", null, {bg: "#0f172a", gap: 14, justify: "center", align: "stretch", padding: 28}), S("n2", "label", "Display", "n1", {text: "0", size: 46, color: "#ffffff", align: "right"}), S("n3", "box", "Keys", "n1", {gap: 8, align: "stretch"}), S("n4", "mgrid", "Grid", "n3", {columns: 4, gap: 8, align: "stretch"})]};
-  }
-  function python__stopwatch() {
-    return {name: "Stopwatch", vars: {}, watch: {}, code: [{id: "u1", name: "main", code: "# A stopwatch. every(0.1, tick) calls tick ten times a second.\n\nelapsed = 0.0\nrunning = False\n\ndef show():\n    minutes = int(elapsed // 60)\n    seconds = elapsed % 60\n    Time.text = f\"{minutes:02d}:{seconds:04.1f}\"\n\ndef tick():\n    global elapsed\n    if running:\n        elapsed += 0.1\n        show()\n\ndef Start_clicked():\n    global running\n    running = True\n\ndef Stop_clicked():\n    global running\n    running = False\n\ndef Reset_clicked():\n    global elapsed, running\n    elapsed = 0.0\n    running = False\n    show()\n\nevery(0.1, tick)\nshow()\n"}], nodes: [S("n1", "screen", "Screen", null, {bg: "#14161f", gap: 18, justify: "center"}), S("n2", "label", "Time", "n1", {text: "00:00.0", size: 76, color: "#ffffff"}), S("n3", "box", "Row", "n1", {dir: "row", gap: 12}), S("n4", "button", "Start", "n3", {text: "Start", bg: "#10b981"}), S("n5", "button", "Stop", "n3", {text: "Stop", bg: "#ef4444"}), S("n6", "button", "Reset", "n3", {text: "Reset", bg: "#64748b"})]};
-  }
-  function python__guess_the_number() {
-    return {name: "Guess the number", vars: {}, watch: {}, code: [{id: "u1", name: "main", code: "# A guessing game: a class, random numbers, and try / except.\nimport random\n\nclass Game:\n    def __init__(self):\n        self.reset()\n\n    def reset(self):\n        self.secret = random.randint(1, 100)\n        self.tries = 0\n\n    def guess(self, n):\n        self.tries += 1\n        if n < self.secret:\n            return \"Too low!\"\n        if n > self.secret:\n            return \"Too high!\"\n        return f\"Yes! It was {self.secret}. You needed {self.tries} tries.\"\n\ngame = Game()\nHint.text = \"I am thinking of a number from 1 to 100\"\n\ndef Go_clicked():\n    try:\n        n = int(Guess.value)\n    except ValueError:\n        Hint.text = \"Please type a whole number\"\n        return\n    Hint.text = game.guess(n)\n    Tries.text = f\"Tries: {game.tries}\"\n    if n == game.secret:\n        game.reset()\n    Guess.clear()\n"}], nodes: [S("n1", "screen", "Screen", null, {bg: "#eef2ff", gap: 14, justify: "center"}), S("n2", "label", "Hint", "n1", {text: "", size: 24, color: "#312e81"}), S("n3", "input", "Guess", "n1", {placeholder: "Your guess"}), S("n4", "button", "Go", "n1", {text: "Guess!", bg: "#6366f1"}), S("n5", "label", "Tries", "n1", {text: "Tries: 0", size: 16, color: "#64748b", bold: false})]};
-  }
-  function traffic_light() {
-    return {name: "Traffic light", vars: {step: 0}, watch: {step: true}, nodes: [S("n1", "screen", "Screen", null, {justify: "center", bg: "#14161f"}), S("n2", "label", "Light", "n1", {text: "STOP", size: 54, color: "#ef4444"}), S("n3", "timer", "Clock", "n1", {interval: 1500, running: true}, [{x: 20, y: 20, blocks: [hat("when", {node: "this", event: "tick"}), {t: "chgvar", name: "step", v: {lit: 1}}, {t: "if", cond: {t: "cmp", op: ">", a: {t: "var", name: "step"}, b: {lit: 2}}, body: [{t: "setvar", name: "step", v: {lit: 0}}], els: []}, {t: "emit", name: "light", v: {t: "var", name: "step"}}]}]), S("n4", "label", "Message", "n1", {text: "", color: "#cbd5e1", size: 18}, [{x: 20, y: 20, blocks: [hat("recv", {name: "light"}), {t: "if", cond: {t: "cmp", op: "=", a: {t: "sig"}, b: {lit: 0}}, body: [{t: "set", node: "n2", prop: "text", v: {lit: "STOP"}}, {t: "set", node: "n2", prop: "color", v: {lit: "#ef4444"}}], els: [{t: "if", cond: {t: "cmp", op: "=", a: {t: "sig"}, b: {lit: 1}}, body: [{t: "set", node: "n2", prop: "text", v: {lit: "READY"}}, {t: "set", node: "n2", prop: "color", v: {lit: "#f59e0b"}}], els: [{t: "set", node: "n2", prop: "text", v: {lit: "GO"}}, {t: "set", node: "n2", prop: "color", v: {lit: "#10b981"}}]}]}, {t: "set", node: "this", prop: "text", v: {t: "join", a: {lit: "step "}, b: {t: "sig"}}}]}])]};
-  }
   function free_layout() {
     function g(xs, xo, ys, yo, w, h, ax, ay) {
       return {pos: {xs: xs, xo: xo, ys: ys, yo: yo}, dim: {xs: 0, xo: w, ys: 0, yo: h}, anchor: {x: ((ax == null) ? 0.5 : ax), y: ((ay == null) ? 0.5 : ay)}};
     }
     return {name: "Free layout", vars: {}, watch: {}, nodes: [S("n1", "screen", "Screen", null, {free: true, bg: "#1b2140"}), S("n2", "label", "Title", "n1", Object.assign({text: "Scale + Offset", size: 44, color: "#ffffff"}, g(0.5, 0, 0, 70, 560, 70))), S("n3", "box", "Card", "n1", Object.assign({free: true, bg: "#2f3b63", radius: 16}, g(0.5, 0, 0.55, 0, 520, 300))), S("n4", "label", "Note", "n3", Object.assign({text: "Centered with 50% + 0px", size: 22, color: "#dfe3f0"}, g(0.5, 0, 0, 56, 440, 40))), S("n5", "button", "Left", "n3", Object.assign({text: "Left"}, g(0, 90, 1, (-60), 140, 52))), S("n6", "button", "Right", "n3", Object.assign({text: "Right", bg: "#7b859d"}, g(1, (-90), 1, (-60), 140, 52))), S("n7", "maspect", "AspectRatio", "n3", {ratio: 1.73})]};
   }
-  SAMPLES = {Counter: counter, Greeter: greeter, "HTML page + Suave": html_page___suave, "Suave calculator": suave_calculator, "Python: Todo list": python__todo_list, "Python: Calculator": python__calculator, "Python: Stopwatch": python__stopwatch, "Python: Guess the number": python__guess_the_number, "Traffic light": traffic_light, "Free layout": free_layout};
-  function project_2() {
-    return proj;
-  }
-  function select_2(id) {
-    return select(id);
-  }
-  function layout_2() {
-    return LAYOUT;
-  }
-  function code_2() {
-    return CE;
-  }
-  function ripple_3() {
-    return RPL;
-  }
-  window.OmiBuilder = {project: project_2, load: load, blank: blank, SAMPLES: SAMPLES, register: register, registerCategory: registerCategory, setMode: setMode, test: openTest, closeTest: closeTest, select: select_2, run: startMini, stop: stopMini, layout: layout_2, code: code_2, runCode: runCode, stopCode: stopCode, goTo: goTo, unitsOf: units, ripple: ripple_3};
+  SAMPLES = {Counter: () => ({name: "Counter", vars: {}, watch: {}, nodes: [S("n1", "screen", "Screen", null, {justify: "center"}), S("n2", "label", "Count", "n1", {text: "0", size: 72}), S("n3", "box", "Row", "n1", {dir: "row", gap: 12}), S("n4", "button", "Plus", "n3", {text: "+1"}, [{x: 20, y: 20, blocks: [hat("when", {node: "this", event: "clicked"}), {t: "change", node: "n2", prop: "text", v: {lit: 1}}]}]), S("n5", "button", "Reset", "n3", {text: "Reset", bg: "#7b859d"}, [{x: 20, y: 20, blocks: [hat("when", {node: "this", event: "clicked"}), {t: "set", node: "n2", prop: "text", v: {lit: 0}}]}])]}), Greeter: () => ({name: "Greeter", vars: {}, watch: {}, nodes: [S("n1", "screen", "Screen", null, {justify: "center"}), S("n2", "picture", "Wave", "n1", {emoji: "👋"}), S("n3", "input", "Name", "n1", {placeholder: "Your name"}), S("n4", "button", "Go", "n1", {text: "Say hello"}, [{x: 20, y: 20, blocks: [hat("when", {node: "this", event: "clicked"}), {t: "set", node: "n5", prop: "text", v: {t: "join", a: {lit: "**Hello,** "}, b: {t: "get", node: "n3", prop: "value"}}}, {t: "emit", name: "greeted", v: {lit: ""}}]}]), S("n5", "label", "Greeting", "n1", {text: "", kd: true}, [{x: 20, y: 20, blocks: [hat("recv", {name: "greeted"}), {t: "beep", v: {lit: 660}}]}])]}), "HTML page + Suave": () => ({name: "HTML page", vars: {visits: 0}, watch: {}, nodes: [S("n1", "screen", "Screen", null, {free: true, bg: "#ffffff"}), S("n2", "heading", "Title", "n1", Object.assign({text: "My web page", level: "1", color: "#0c4a6e"}, SZ(40, 24, 640, 60))), S("n3", "paragraph", "Intro", "n1", Object.assign({text: "This page is made of real HTML elements: a heading, a paragraph, a list, a table and a dropdown.", size: 18}, SZ(40, 96, 640, 60))), S("n4", "list", "Things", "n1", Object.assign({items: "Nodes\nBlocks\nHTML\nSuave", ordered: true, size: 18}, SZ(40, 170, 240, 130))), S("n5", "table", "Scores", "n1", Object.assign({data: "Name,Score\nAda,10\nGrace,12\nLinus,9", size: 16}, SZ(320, 170, 360, 130))), S("n6", "select", "Color", "n1", Object.assign({options: "Red\nGreen\nBlue", value: "Green"}, SZ(40, 320, 220, 40))), S("n7", "paragraph", "Pick", "n1", Object.assign({text: "Pick a color above.", size: 18, color: "#0b6bcb"}, SZ(320, 322, 360, 36)), [{x: 20, y: 20, blocks: [{t: "when", node: "n6", event: "changed"}, {t: "set", node: "this", prop: "text", v: {t: "join", a: {lit: "You picked "}, b: {t: "sig"}}}]}]), S("n8", "suave", "Brain", "n1", {code: "// Suave runs when the page starts and can change any node by its name.\nnode_set(\"Title\", \"text\", \"Hello from Suave!\")\nnode_set(\"Intro\", \"text\", \"There are {4 * 5} reasons to love {\"web pages\".upper()}.\")"})]}), "Suave calculator": () => ({name: "Suave calculator", vars: {answer: ""}, watch: {answer: true}, nodes: [S("n1", "screen", "Screen", null, {justify: "center", bg: "#f1f5f9", gap: 14}), S("n2", "heading", "Title", "n1", {text: "Suave calculator", level: "2", color: "#0f172a", align: "center"}), S("n3", "input", "Number", "n1", {value: "12", placeholder: "A number"}), S("n4", "button", "Square", "n1", {text: "Square it", bg: "#14b8a6"}, [{x: 20, y: 20, blocks: [{t: "when", node: "this", event: "clicked"}, {t: "set", node: "n5", prop: "text", v: {t: "suavecall", fn: "square", a: {t: "get", node: "n3", prop: "value"}}}]}]), S("n5", "label", "Result", "n1", {text: "...", color: "#0f172a", size: 34}), S("n6", "suave", "Maths", "n1", {code: "fn square(n) { n * n }"})]}), "Python: Todo list": () => ({name: "Todo list", vars: {}, watch: {}, code: [{id: "u1", name: "main", code: "# A todo list in Ripple, a Python-like language.\n# Tick a task to finish it. Your list is saved for next time (storage).\n\ntasks = storage.get(\"tasks\", [\"Try Omicron Apps\", \"Write some code\"])\n\ndef show():\n    for old in Tasks.children:\n        old.remove()\n    for i, text in enumerate(tasks):\n        box = Tasks.add(\"checkbox\", text=text)\n        box.on(\"toggled\", finisher(i))\n    Info.text = f\"{len(tasks)} task(s) left\"\n\ndef finisher(i):\n    def done(checked):\n        if checked:\n            tasks.pop(i)\n            storage.set(\"tasks\", tasks)\n            show()\n    return done\n\ndef add_task():\n    text = Task.value.strip()\n    if text:\n        tasks.append(text)\n        storage.set(\"tasks\", tasks)\n        Task.clear()\n        show()\n\ndef Add_clicked():\n    add_task()\n\ndef Task_submitted(value):\n    add_task()\n\nshow()\n"}], nodes: [S("n1", "screen", "Screen", null, {bg: "#f8fafc", gap: 12, justify: "start", padding: 28}), S("n2", "label", "Title", "n1", {text: "My tasks", size: 34, color: "#0f172a"}), S("n3", "box", "Entry", "n1", {dir: "row", gap: 8}), S("n4", "input", "Task", "n3", {placeholder: "What needs doing?"}), S("n5", "button", "Add", "n3", {text: "Add", bg: "#14b8a6"}), S("n6", "box", "Tasks", "n1", {dir: "column", gap: 6, padding: 14, bg: "#ffffff", radius: 14, align: "start"}), S("n7", "label", "Info", "n1", {text: "", size: 15, color: "#64748b", bold: false})]}), "Python: Calculator": () => ({name: "Calculator", vars: {}, watch: {}, code: [{id: "u1", name: "main", code: "# A calculator. The buttons are made by a loop, and eval() does the maths.\n# You can also use the keyboard (on_key).\n\nexpr = \"\"\n\ndef press(key):\n    global expr\n    if key == \"C\":\n        expr = \"\"\n    elif key == \"=\":\n        try:\n            expr = str(eval(expr))\n        except Exception:\n            expr = \"Error\"\n    else:\n        if expr == \"Error\":\n            expr = \"\"\n        expr += key\n    Display.text = expr or \"0\"\n\nfor key in [\"7\", \"8\", \"9\", \"/\", \"4\", \"5\", \"6\", \"*\", \"1\", \"2\", \"3\", \"-\", \"0\", \".\", \"=\", \"+\"]:\n    color = \"#f59e0b\" if key in \"/*-+=\" else \"#334155\"\n    b = Keys.add(\"button\", text=key, size=26, bg=color, radius=14)\n    b.on(\"clicked\", lambda key=key: press(key))\n\nclear = Keys.add(\"button\", text=\"C\", size=26, bg=\"#ef4444\", radius=14)\nclear.on(\"clicked\", lambda: press(\"C\"))\n\ndef on_key(key):\n    if key in \"0123456789.+-*/\":\n        press(key)\n    elif key == \"Enter\":\n        press(\"=\")\n    elif key == \"Escape\":\n        press(\"C\")\n"}], nodes: [S("n1", "screen", "Screen", null, {bg: "#0f172a", gap: 14, justify: "center", align: "stretch", padding: 28}), S("n2", "label", "Display", "n1", {text: "0", size: 46, color: "#ffffff", align: "right"}), S("n3", "box", "Keys", "n1", {gap: 8, align: "stretch"}), S("n4", "mgrid", "Grid", "n3", {columns: 4, gap: 8, align: "stretch"})]}), "Python: Stopwatch": () => ({name: "Stopwatch", vars: {}, watch: {}, code: [{id: "u1", name: "main", code: "# A stopwatch. every(0.1, tick) calls tick ten times a second.\n\nelapsed = 0.0\nrunning = False\n\ndef show():\n    minutes = int(elapsed // 60)\n    seconds = elapsed % 60\n    Time.text = f\"{minutes:02d}:{seconds:04.1f}\"\n\ndef tick():\n    global elapsed\n    if running:\n        elapsed += 0.1\n        show()\n\ndef Start_clicked():\n    global running\n    running = True\n\ndef Stop_clicked():\n    global running\n    running = False\n\ndef Reset_clicked():\n    global elapsed, running\n    elapsed = 0.0\n    running = False\n    show()\n\nevery(0.1, tick)\nshow()\n"}], nodes: [S("n1", "screen", "Screen", null, {bg: "#14161f", gap: 18, justify: "center"}), S("n2", "label", "Time", "n1", {text: "00:00.0", size: 76, color: "#ffffff"}), S("n3", "box", "Row", "n1", {dir: "row", gap: 12}), S("n4", "button", "Start", "n3", {text: "Start", bg: "#10b981"}), S("n5", "button", "Stop", "n3", {text: "Stop", bg: "#ef4444"}), S("n6", "button", "Reset", "n3", {text: "Reset", bg: "#64748b"})]}), "Python: Guess the number": () => ({name: "Guess the number", vars: {}, watch: {}, code: [{id: "u1", name: "main", code: "# A guessing game: a class, random numbers, and try / except.\nimport random\n\nclass Game:\n    def __init__(self):\n        self.reset()\n\n    def reset(self):\n        self.secret = random.randint(1, 100)\n        self.tries = 0\n\n    def guess(self, n):\n        self.tries += 1\n        if n < self.secret:\n            return \"Too low!\"\n        if n > self.secret:\n            return \"Too high!\"\n        return f\"Yes! It was {self.secret}. You needed {self.tries} tries.\"\n\ngame = Game()\nHint.text = \"I am thinking of a number from 1 to 100\"\n\ndef Go_clicked():\n    try:\n        n = int(Guess.value)\n    except ValueError:\n        Hint.text = \"Please type a whole number\"\n        return\n    Hint.text = game.guess(n)\n    Tries.text = f\"Tries: {game.tries}\"\n    if n == game.secret:\n        game.reset()\n    Guess.clear()\n"}], nodes: [S("n1", "screen", "Screen", null, {bg: "#eef2ff", gap: 14, justify: "center"}), S("n2", "label", "Hint", "n1", {text: "", size: 24, color: "#312e81"}), S("n3", "input", "Guess", "n1", {placeholder: "Your guess"}), S("n4", "button", "Go", "n1", {text: "Guess!", bg: "#6366f1"}), S("n5", "label", "Tries", "n1", {text: "Tries: 0", size: 16, color: "#64748b", bold: false})]}), "Traffic light": () => ({name: "Traffic light", vars: {step: 0}, watch: {step: true}, nodes: [S("n1", "screen", "Screen", null, {justify: "center", bg: "#14161f"}), S("n2", "label", "Light", "n1", {text: "STOP", size: 54, color: "#ef4444"}), S("n3", "timer", "Clock", "n1", {interval: 1500, running: true}, [{x: 20, y: 20, blocks: [hat("when", {node: "this", event: "tick"}), {t: "chgvar", name: "step", v: {lit: 1}}, {t: "if", cond: {t: "cmp", op: ">", a: {t: "var", name: "step"}, b: {lit: 2}}, body: [{t: "setvar", name: "step", v: {lit: 0}}], els: []}, {t: "emit", name: "light", v: {t: "var", name: "step"}}]}]), S("n4", "label", "Message", "n1", {text: "", color: "#cbd5e1", size: 18}, [{x: 20, y: 20, blocks: [hat("recv", {name: "light"}), {t: "if", cond: {t: "cmp", op: "=", a: {t: "sig"}, b: {lit: 0}}, body: [{t: "set", node: "n2", prop: "text", v: {lit: "STOP"}}, {t: "set", node: "n2", prop: "color", v: {lit: "#ef4444"}}], els: [{t: "if", cond: {t: "cmp", op: "=", a: {t: "sig"}, b: {lit: 1}}, body: [{t: "set", node: "n2", prop: "text", v: {lit: "READY"}}, {t: "set", node: "n2", prop: "color", v: {lit: "#f59e0b"}}], els: [{t: "set", node: "n2", prop: "text", v: {lit: "GO"}}, {t: "set", node: "n2", prop: "color", v: {lit: "#10b981"}}]}]}, {t: "set", node: "this", prop: "text", v: {t: "join", a: {lit: "step "}, b: {t: "sig"}}}]}])]}), "Free layout": free_layout};
+  window.OmiBuilder = {project: () => proj, load: load, blank: blank, SAMPLES: SAMPLES, register: register, registerCategory: registerCategory, setMode: setMode, test: openTest, closeTest: closeTest, select: (id) => select(id), run: startMini, stop: stopMini, layout: () => LAYOUT, code: () => CE, runCode: runCode, stopCode: stopCode, goTo: goTo, unitsOf: units, ripple: () => RPL};
   saved = null;
   try {
     saved = JSON.parse((localStorage.getItem("omicron_app_v1") || "null"));
@@ -14094,4 +12549,4 @@ function fn_wlg8() {
     setMode(m0);
   }
 }
-fn_wlg8();
+fn_58tw();

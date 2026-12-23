@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally extras: turn lines into paths and strokes into shapes, give lines dashes and arrowheads, make charts and tables, and recolor a page. Uncopyright.
 P = window.Palette
 X = window.PallyPro

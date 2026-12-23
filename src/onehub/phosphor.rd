@@ -1,12 +1,10 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Onehub + Phosphor: shows your Phosphor account, its themes and its unread messages inside Onehub (Phosphor lets onehub.radii-office.com ask for them with your sign-in cookie).
 OH = window.OH
 P = (OH.phos := {"status": "unknown", "me": None, "accounts": [], "servers": [], "themes": [], "theme": "", "unread": 0, "mentions": 0, "error": ""})
 async def api(path, opt):
     r = await fetch(OH.PHOSPHOR + path, Object.assign({"credentials": "include"}, opt or {}))
-    def on_error():
-        return {}
-    j = await r.json().catch(on_error)
+    j = await r.json().catch(lambda: {})
     if not r.ok:
         e = Error(j.error or "Phosphor said " + r.status)
         e.status = r.status
@@ -17,9 +15,7 @@ async def poll_2():
     try:
         b = await api("/api/bootstrap")
         P.me = b.me
-        def map_s(s):
-            return {"id": s.id, "name": s.name}
-        P.servers = (b.servers or []).map(map_s)
+        P.servers = (b.servers or []).map(lambda s: {"id": s.id, "name": s.name})
         P.settings = b.settings or {}
         un = 0
         me = 0
@@ -37,9 +33,7 @@ async def poll_2():
         P.status = "in"
         try:
             l = JSON.parse(P.settings.themes or "[]")
-            def keep_t(t):
-                return t and Array.isArray(t.c) and t.c.length >= 4
-            P.themes = l.filter(keep_t) if Array.isArray(l) else []
+            P.themes = l.filter(lambda t: t and Array.isArray(t.c) and t.c.length >= 4) if Array.isArray(l) else []
         except Exception as e:
             P.themes = []
         P.theme = P.settings.theme or ""

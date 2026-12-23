@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # ANIMATION for Inkpath! Keyframes on a timeline, played live, and exported as a REAL animated SVG!
 #
@@ -11,7 +10,7 @@
 # the SVG itself, so the exported .svg animates in any browser without scripts, and Blur Behind (frosted glass) copies keep
 # moving in step with the shapes behind them. The editor plays, pauses and scrubs it with pauseAnimations / setCurrentTime.
 # =====================================================================
-def fn_root_ad8i(root):
+def fn_root_oluu(root):
     use strict
     NS = "http://www.w3.org/2000/svg"
     A = {"dur": 3, "loop": True, "ease": "ease-in-out"}
@@ -38,9 +37,7 @@ def fn_root_ad8i(root):
         return e
     # ---------- the maths: tracks, easing, colours ----------
     def hasTracks(o):
-        def any_p(p):
-            return o.anim[p.id] and o.anim[p.id].length
-        return not not (o and o.anim and PROPS.some(any_p))
+        return not not (o and o.anim and PROPS.some(lambda p: o.anim[p.id] and o.anim[p.id].length))
     def anyAnimation():
         return typeof(objects) != "undefined" and objects.some(hasTracks)
     def bezier(x1, y1, x2, y2):
@@ -70,13 +67,9 @@ def fn_root_ad8i(root):
         return fn_x
     def easeFn():
         if A.ease == "linear":
-            def fn_u(u):
-                return u
-            return fn_u
+            return lambda u: u
         if A.ease == "discrete":
-            def fn():
-                return 0
-            return fn
+            return lambda: 0
         b = BEZ[A.ease] or BEZ["ease-in-out"]
         return bezier(b[0], b[1], b[2], b[3])
     def rgba(c):
@@ -85,18 +78,12 @@ def fn_root_ad8i(root):
             return [128, 128, 128, 1]
         h = m[1]
         if h.length == 3 or h.length == 4:
-            def map_x(x):
-                return x + x
-            h = h.split("").map(map_x).join("")
+            h = h.split("").map(lambda x: x + x).join("")
         return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), parseInt(h.slice(6, 8), 16) / 255 if h.length >= 8 else 1]
     def toHex(a):
-        def map_i(i):
-            return clamp(Math.round(a[i]), 0, 255).toString(16).padStart(2, "0")
-        return "#" + [0, 1, 2].map(map_i).join("") + (clamp(Math.round(a[3] * 255), 0, 255).toString(16).padStart(2, "0") if a[3] < 0.999 else "")
+        return "#" + [0, 1, 2].map(lambda i: clamp(Math.round(a[i]), 0, 255).toString(16).padStart(2, "0")).join("") + (clamp(Math.round(a[3] * 255), 0, 255).toString(16).padStart(2, "0") if a[3] < 0.999 else "")
     def sorted(keys):
-        def compare_a(a, b):
-            return a.t - b.t
-        return (keys or []).slice().sort(compare_a)
+        return (keys or []).slice().sort(lambda a, b: a.t - b.t)
     def valueAt(keys, tf, def_, isColor):
         k = sorted(keys)
         if not k.length:
@@ -116,9 +103,7 @@ def fn_root_ad8i(root):
         if isColor:
             x = rgba(a.v)
             y = rgba(b.v)
-            def map_j(j):
-                return x[j] + (y[j] - x[j]) * u
-            return toHex([0, 1, 2, 3].map(map_j))
+            return toHex([0, 1, 2, 3].map(lambda j: x[j] + (y[j] - x[j]) * u))
         return a.v + (b.v - a.v) * u
     def defOf(obj, p):
         return obj.fill or "#a305ff" if p.id == "fill" else p.def
@@ -143,45 +128,27 @@ def fn_root_ad8i(root):
         else:
             b = BEZ[A.ease] or BEZ["ease-in-out"]
             el.setAttribute("calcMode", "spline")
-            def map_2():
-                return b.join(" ")
-            el.setAttribute("keySplines", ts.slice(1).map(map_2).join(";"))
+            el.setAttribute("keySplines", ts.slice(1).map(lambda: b.join(" ")).join(";"))
         return el
     def timesOf(*lists):
         s = Set([0, 1])
-        def each_l(l):
-            def each_k(k):
-                return s.add(clamp(k.t, 0, 1))
-            return (l or []).forEach(each_k)
-        lists.forEach(each_l)
-        def compare_a_2(a, b):
-            return a - b
-        return Array.from(s).sort(compare_a_2)
+        lists.forEach(lambda l: (l or []).forEach(lambda k: s.add(clamp(k.t, 0, 1))))
+        return Array.from(s).sort(lambda a, b: a - b)
     # the motion of a shape as animateTransform elements, grouped by what each pair of layers does (position, rotation, scale)
     def motion(obj, c):
         tr = obj.anim or {}
         out = []
         if tr.dx and tr.dx.length or tr.dy and tr.dy.length:
             const ts = timesOf(tr.dx, tr.dy)
-            def map_t(t):
-                return f3(valueAt(tr.dx, t, 0)) + " " + f3(valueAt(tr.dy, t, 0))
-            out.push([timing(mk("animateTransform", {"attributeName": "transform", "type": "translate", "additive": "sum"}), ts, ts.map(map_t))])
+            out.push([timing(mk("animateTransform", {"attributeName": "transform", "type": "translate", "additive": "sum"}), ts, ts.map(lambda t: f3(valueAt(tr.dx, t, 0)) + " " + f3(valueAt(tr.dy, t, 0))))])
         if tr.rot and tr.rot.length:
             const ts = timesOf(tr.rot)
-            def map_t_2(t):
-                return f3(valueAt(tr.rot, t, 0)) + " " + f3(c.x) + " " + f3(c.y)
-            out.push([timing(mk("animateTransform", {"attributeName": "transform", "type": "rotate", "additive": "sum"}), ts, ts.map(map_t_2))])
+            out.push([timing(mk("animateTransform", {"attributeName": "transform", "type": "rotate", "additive": "sum"}), ts, ts.map(lambda t: f3(valueAt(tr.rot, t, 0)) + " " + f3(c.x) + " " + f3(c.y)))])
         if tr.scale and tr.scale.length:
             # (scale about the shape's centre: a translate that cancels the drift, then the scale)
-            def fn_t(t):
-                return valueAt(tr.scale, t, 1)
             const ts = timesOf(tr.scale)
-            s = fn_t
-            def map_t_3(t):
-                return f3(c.x * (1 - s(t))) + " " + f3(c.y * (1 - s(t)))
-            def map_t_4(t):
-                return f3(s(t))
-            out.push([timing(mk("animateTransform", {"attributeName": "transform", "type": "translate", "additive": "sum"}), ts, ts.map(map_t_3)), timing(mk("animateTransform", {"attributeName": "transform", "type": "scale", "additive": "sum"}), ts, ts.map(map_t_4))])
+            s = lambda t: valueAt(tr.scale, t, 1)
+            out.push([timing(mk("animateTransform", {"attributeName": "transform", "type": "translate", "additive": "sum"}), ts, ts.map(lambda t: f3(c.x * (1 - s(t))) + " " + f3(c.y * (1 - s(t))))), timing(mk("animateTransform", {"attributeName": "transform", "type": "scale", "additive": "sum"}), ts, ts.map(lambda t: f3(s(t))))])
         return out
     def active():
         return open or exporting
@@ -190,12 +157,8 @@ def fn_root_ad8i(root):
         if not active() or not hasTracks(obj):
             return
         kids = Array.from(layer.childNodes).slice(start)
-        def find_n(n):
-            return n.getAttribute and n.getAttribute("data-blur-behind") is not null
-        bb = kids.find(find_n)
-        def keep_n(n):
-            return n != bb
-        vis = kids.filter(keep_n)
+        bb = kids.find(lambda n: n.getAttribute and n.getAttribute("data-blur-behind") is not null)
+        vis = kids.filter(lambda n: n != bb)
         if not vis.length:
             return
         c = center(obj)
@@ -204,27 +167,13 @@ def fn_root_ad8i(root):
         # the frosted-glass copy keeps pace with the shape: its clip outline gets the same motion
         uses = root.inkpathBB and root.inkpathBB.uses[idx]
         if uses:
-            def each_use(use):
-                def each_els(els):
-                    def each_e(e):
-                        return use.appendChild(e)
-                    return els.forEach(each_e)
-                return motion(obj, c).forEach(each_els)
-            uses.forEach(each_use)
-        def find_n_2(n):
-            return n.classList and n.classList.contains("shape-element")
-        leaf = vis.find(find_n_2)
+            uses.forEach(lambda use: motion(obj, c).forEach(lambda els: els.forEach(lambda e: use.appendChild(e))))
+        leaf = vis.find(lambda n: n.classList and n.classList.contains("shape-element"))
         if tr.fill and tr.fill.length and leaf and (not obj.fillType or obj.fillType == "color"):
-            def fn_t_2(t):
-                return rgba(valueAt(tr.fill, t, obj.fill or "#a305ff", True))
             const ts = timesOf(tr.fill)
-            col = fn_t_2
-            def map_t_5(t):
-                return toHex(col(t)).slice(0, 7)
-            leaf.appendChild(timing(mk("animate", {"attributeName": "fill"}), ts, ts.map(map_t_5)))
-            def map_t_6(t):
-                return f3(col(t)[3])
-            leaf.appendChild(timing(mk("animate", {"attributeName": "fill-opacity"}), ts, ts.map(map_t_6)))
+            col = lambda t: rgba(valueAt(tr.fill, t, obj.fill or "#a305ff", True))
+            leaf.appendChild(timing(mk("animate", {"attributeName": "fill"}), ts, ts.map(lambda t: toHex(col(t)).slice(0, 7))))
+            leaf.appendChild(timing(mk("animate", {"attributeName": "fill-opacity"}), ts, ts.map(lambda t: f3(col(t)[3]))))
         outer = None
         inner = None
         def nest(g):
@@ -236,23 +185,17 @@ def fn_root_ad8i(root):
         if tr.opacity and tr.opacity.length:
             g = mk("g")
             const ts = timesOf(tr.opacity)
-            def map_t_7(t):
-                return f3(clamp(valueAt(tr.opacity, t, 1), 0, 1))
-            g.appendChild(timing(mk("animate", {"attributeName": "opacity"}), ts, ts.map(map_t_7)))
+            g.appendChild(timing(mk("animate", {"attributeName": "opacity"}), ts, ts.map(lambda t: f3(clamp(valueAt(tr.opacity, t, 1), 0, 1)))))
             nest(g)
-        def each_els_2(els):
+        def each_els(els):
             const g = mk("g")
-            def each_e_2(e):
-                return g.appendChild(e)
-            els.forEach(each_e_2)
+            els.forEach(lambda e: g.appendChild(e))
             nest(g)
-        groups.forEach(each_els_2)
+        groups.forEach(each_els)
         if not outer:
             return
         layer.insertBefore(outer, vis[0])
-        def each_n(n):
-            return inner.appendChild(n)
-        vis.forEach(each_n)
+        vis.forEach(lambda n: inner.appendChild(n))
     # ---------- playing, pausing and scrubbing (the editor drives the SVG's own clock) ----------
     def sv():
         return document.getElementById("viewport")
@@ -334,31 +277,23 @@ def fn_root_ad8i(root):
     def target():
         return objects[selectedIndices[0]] if typeof(selectedIndices) != "undefined" and selectedIndices.length else None
     def setKey(obj, pid, tf, v):
-        def find_x(x):
-            return x.id == pid
-        p = PROPS.find(find_x)
+        p = PROPS.find(lambda x: x.id == pid)
         obj.anim = obj.anim or {}
         list = (obj.anim[pid] := obj.anim[pid] or [])
         # the first keyframe of a property set later in the animation also gets the plain value at the start
         if not list.length and tf > 0.001:
             list.push({"t": 0, "v": defOf(obj, p)})
-        def find_k(k):
-            return Math.abs(k.t - tf) < 0.004
-        hit = list.find(find_k)
+        hit = list.find(lambda k: Math.abs(k.t - tf) < 0.004)
         if hit:
             hit.v = v
         else:
             list.push({"t": +f3(tf), "v": v})
-        def compare_a_3(a, b):
-            return a.t - b.t
-        list.sort(compare_a_3)
+        list.sort(lambda a, b: a.t - b.t)
     def removeKey(obj, pid, tf):
         list = obj.anim and obj.anim[pid]
         if not list:
             return
-        def find_index_k(k):
-            return Math.abs(k.t - tf) < 0.012
-        i = list.findIndex(find_index_k)
+        i = list.findIndex(lambda k: Math.abs(k.t - tf) < 0.012)
         if i >= 0:
             list.splice(i, 1)
         if not list.length:
@@ -380,9 +315,7 @@ def fn_root_ad8i(root):
         if objects[i]:
             snaps[i] = plain(objects[i])
     def snapshotSelection():
-        def each_k_2(k):
-            return js("delete snaps[k]")
-        Object.keys(snaps).forEach(each_k_2)
+        js(r"""Object.keys(snaps).forEach((k) => delete snaps[k]);""")
         (selectedIndices or []).forEach(snapshot)
     def changedSince(i):
         return not not objects[i] and not not snaps[i] and JSON.stringify(plain(objects[i])) != JSON.stringify(snaps[i])
@@ -392,9 +325,7 @@ def fn_root_ad8i(root):
             return False
         s0 = snaps[i] or plain(o)
         def cur(pid):
-            def find_x_2(x):
-                return x.id == pid
-            return valueAt(o.anim and o.anim[pid], tf, defOf(s0, PROPS.find(find_x_2)), pid == "fill")
+            return valueAt(o.anim and o.anim[pid], tf, defOf(s0, PROPS.find(lambda x: x.id == pid)), pid == "fill")
         b0 = {"x": 0, "y": 0, "w": 1, "h": 1}
         b1 = b0
         try:
@@ -408,21 +339,17 @@ def fn_root_ad8i(root):
         solid = not o.fillType or o.fillType == "color"
         if solid:
             vals.fill = o.fill if o.fill != s0.fill else cur("fill")
-        def each_pid(pid):
-            return setKey(o, pid, tf, +f3(vals[pid]) if typeof(vals[pid]) == "number" else vals[pid])
-        Object.keys(vals).forEach(each_pid)
+        Object.keys(vals).forEach(lambda pid: setKey(o, pid, tf, +f3(vals[pid]) if typeof(vals[pid]) == "number" else vals[pid]))
         # the base goes back to what it was: the animation now carries the change
-        def each_k_3(k):
+        def each_k(k):
             if k != "anim":
                 del o[k]
-        Object.keys(o).forEach(each_k_3)
+        Object.keys(o).forEach(each_k)
         Object.assign(o, clone(s0))
         snapshot(i)
         return True
     def setKeyframe(quiet):
-        def keep_i(i):
-            return objects[i]
-        sel = (selectedIndices or []).filter(keep_i)
+        sel = (selectedIndices or []).filter(lambda i: objects[i])
         if not sel.length:
             if not quiet:
                 note("Pick a shape first, then move it and press Set keyframe!")
@@ -431,9 +358,7 @@ def fn_root_ad8i(root):
             pause()
         pushHistory(True)
         tf = tNow / A.dur if A.dur else 0
-        def each_i(i):
-            return capture(i, tf)
-        sel.forEach(each_i)
+        sel.forEach(lambda i: capture(i, tf))
         render()
         if not quiet:
             playUISound and playUISound("snap")
@@ -442,63 +367,31 @@ def fn_root_ad8i(root):
     def maybeAutoKey():
         if not open or not autoKey or playing:
             return
-        def keep_i_2(i):
-            return changedSince(i)
-        sel = (selectedIndices or []).filter(keep_i_2)
+        sel = (selectedIndices or []).filter(lambda i: changedSince(i))
         if not sel.length:
             return
         pushHistory(True)
         tf = tNow / A.dur if A.dur else 0
-        def each_i_2(i):
-            return capture(i, tf)
-        sel.forEach(each_i_2)
+        sel.forEach(lambda i: capture(i, tf))
         render()
         note("Auto-key: keyframe set at " + tNow.toFixed(2) + "s")
     def each_ev(ev):
-        def on_e(e):
+        def on_e_2(e):
             if not open or not autoKey or dock and dock.contains(e.target):
                 return
             setTimeout(maybeAutoKey, 30)
-        return document.addEventListener(ev, on_e, True)
+        return document.addEventListener(ev, on_e_2, True)
     ["mouseup", "touchend", "change", "keyup"].forEach(each_ev)
     # presets: each makes tracks over the whole animation
-    def fade_in():
-        return {"opacity": [{"t": 0, "v": 0}, {"t": 0.35, "v": 1}]}
-    def fade_out():
-        return {"opacity": [{"t": 0.65, "v": 1}, {"t": 1, "v": 0}]}
-    def pop_in():
-        return {"scale": [{"t": 0, "v": 0}, {"t": 0.3, "v": 1.15}, {"t": 0.45, "v": 1}], "opacity": [{"t": 0, "v": 0}, {"t": 0.15, "v": 1}]}
-    def slide_in_from_left():
-        return {"dx": [{"t": 0, "v": -300}, {"t": 0.4, "v": 0}], "opacity": [{"t": 0, "v": 0}, {"t": 0.25, "v": 1}]}
-    def slide_in_from_right():
-        return {"dx": [{"t": 0, "v": 300}, {"t": 0.4, "v": 0}], "opacity": [{"t": 0, "v": 0}, {"t": 0.25, "v": 1}]}
-    def drop_in_from_above():
-        return {"dy": [{"t": 0, "v": -260}, {"t": 0.4, "v": 0}], "opacity": [{"t": 0, "v": 0}, {"t": 0.25, "v": 1}]}
-    def rise_from_below():
-        return {"dy": [{"t": 0, "v": 260}, {"t": 0.4, "v": 0}], "opacity": [{"t": 0, "v": 0}, {"t": 0.25, "v": 1}]}
-    def spin():
-        return {"rot": [{"t": 0, "v": 0}, {"t": 1, "v": 360}]}
-    def pulse():
-        return {"scale": [{"t": 0, "v": 1}, {"t": 0.5, "v": 1.2}, {"t": 1, "v": 1}]}
-    def bounce():
-        return {"dy": [{"t": 0, "v": 0}, {"t": 0.25, "v": -90}, {"t": 0.5, "v": 0}, {"t": 0.75, "v": -35}, {"t": 1, "v": 0}]}
-    def wiggle():
-        return {"rot": [{"t": 0, "v": 0}, {"t": 0.25, "v": -12}, {"t": 0.5, "v": 12}, {"t": 0.75, "v": -12}, {"t": 1, "v": 0}]}
-    def float():
-        return {"dy": [{"t": 0, "v": 0}, {"t": 0.5, "v": -24}, {"t": 1, "v": 0}]}
-    def blink():
-        return {"opacity": [{"t": 0, "v": 1}, {"t": 0.5, "v": 0.15}, {"t": 1, "v": 1}]}
-    def color_cycle(o):
-        return {"fill": [{"t": 0, "v": o.fill or "#22d3ee"}, {"t": 0.33, "v": "#1b7fe0"}, {"t": 0.66, "v": "#ff8a1b"}, {"t": 1, "v": o.fill or "#22d3ee"}]}
-    PRESETS = {"Fade in": fade_in, "Fade out": fade_out, "Pop in": pop_in, "Slide in from left": slide_in_from_left, "Slide in from right": slide_in_from_right, "Drop in from above": drop_in_from_above, "Rise from below": rise_from_below, "Spin": spin, "Pulse": pulse, "Bounce": bounce, "Wiggle": wiggle, "Float": float, "Blink": blink, "Color cycle": color_cycle}
+    PRESETS = {"Fade in": lambda: {"opacity": [{"t": 0, "v": 0}, {"t": 0.35, "v": 1}]}, "Fade out": lambda: {"opacity": [{"t": 0.65, "v": 1}, {"t": 1, "v": 0}]}, "Pop in": lambda: {"scale": [{"t": 0, "v": 0}, {"t": 0.3, "v": 1.15}, {"t": 0.45, "v": 1}], "opacity": [{"t": 0, "v": 0}, {"t": 0.15, "v": 1}]}, "Slide in from left": lambda: {"dx": [{"t": 0, "v": -300}, {"t": 0.4, "v": 0}], "opacity": [{"t": 0, "v": 0}, {"t": 0.25, "v": 1}]}, "Slide in from right": lambda: {"dx": [{"t": 0, "v": 300}, {"t": 0.4, "v": 0}], "opacity": [{"t": 0, "v": 0}, {"t": 0.25, "v": 1}]}, "Drop in from above": lambda: {"dy": [{"t": 0, "v": -260}, {"t": 0.4, "v": 0}], "opacity": [{"t": 0, "v": 0}, {"t": 0.25, "v": 1}]}, "Rise from below": lambda: {"dy": [{"t": 0, "v": 260}, {"t": 0.4, "v": 0}], "opacity": [{"t": 0, "v": 0}, {"t": 0.25, "v": 1}]}, "Spin": lambda: {"rot": [{"t": 0, "v": 0}, {"t": 1, "v": 360}]}, "Pulse": lambda: {"scale": [{"t": 0, "v": 1}, {"t": 0.5, "v": 1.2}, {"t": 1, "v": 1}]}, "Bounce": lambda: {"dy": [{"t": 0, "v": 0}, {"t": 0.25, "v": -90}, {"t": 0.5, "v": 0}, {"t": 0.75, "v": -35}, {"t": 1, "v": 0}]}, "Wiggle": lambda: {"rot": [{"t": 0, "v": 0}, {"t": 0.25, "v": -12}, {"t": 0.5, "v": 12}, {"t": 0.75, "v": -12}, {"t": 1, "v": 0}]}, "Float": lambda: {"dy": [{"t": 0, "v": 0}, {"t": 0.5, "v": -24}, {"t": 1, "v": 0}]}, "Blink": lambda: {"opacity": [{"t": 0, "v": 1}, {"t": 0.5, "v": 0.15}, {"t": 1, "v": 1}]}, "Color cycle": lambda o: {"fill": [{"t": 0, "v": o.fill or "#22d3ee"}, {"t": 0.33, "v": "#1b7fe0"}, {"t": 0.66, "v": "#ff8a1b"}, {"t": 1, "v": o.fill or "#22d3ee"}]}}
     def applyPreset(name):
         if not PRESETS[name] or not selectedIndices.length:
             return
         pushHistory(True)
-        def each_i_3(i):
+        def each_i(i):
             o = objects[i]
             o.anim = Object.assign({}, o.anim or {}, PRESETS[name](o))
-        selectedIndices.forEach(each_i_3)
+        selectedIndices.forEach(each_i)
         render()
         playUISound and playUISound("snap")
         if not playing:
@@ -522,22 +415,16 @@ def fn_root_ad8i(root):
         dock = document.createElement("div")
         dock.id = "anim-dock"
         dock.hidden = True
-        def map_k(k):
-            return "<option>" + k + "</option>"
-        dock.innerHTML = ("<div class=\"ad-head\"><b>Animation</b>\n            <button id=\"ad-setkey\" title=\"Capture the selected shapes (position, rotation, size, opacity, fill) as a keyframe at the playhead\">◆ Set keyframe</button>\n            <button id=\"ad-play\" title=\"Play or pause\">Play</button><button id=\"ad-stop\" title=\"Back to the start\">Stop</button>\n            <input type=\"range\" id=\"ad-scrub\" min=\"0\" max=\"1000\" value=\"0\" title=\"Move the playhead\"><span id=\"ad-time\">0.00s</span>\n            <label>Length <input type=\"number\" id=\"ad-dur\" min=\"0.5\" max=\"120\" step=\"0.5\"> s</label>\n            <label><input type=\"checkbox\" id=\"ad-loop\"> Loop</label>\n            <label title=\"Moving, turning, resizing or recolouring a shape sets a keyframe at the playhead by itself\"><input type=\"checkbox\" id=\"ad-auto\"> Auto-key</label>\n            <label>Easing <select id=\"ad-ease\"><option value=\"ease-in-out\">Ease in out</option><option value=\"ease\">Ease</option><option value=\"ease-in\">Ease in</option><option value=\"ease-out\">Ease out</option><option value=\"linear\">Linear</option><option value=\"discrete\">Steps</option></select></label>\n            <button id=\"ad-export\" title=\"Download an SVG that animates by itself\">Export animated SVG</button><button id=\"ad-close\" title=\"Close\">✕</button></div>\n          <div class=\"ad-body\"><div class=\"ad-presets\"><select id=\"ad-preset\"><option value=\"\">Preset…</option>" + String(Object.keys(PRESETS).map(map_k).join("")) + "</select>\n            <button id=\"ad-apply\" title=\"Give every selected shape this animation\">Apply to selection</button><button id=\"ad-clear\" title=\"Remove the keyframes of the selected shapes\">Clear animation</button><span id=\"ad-note\"></span></div>\n            <div id=\"ad-rows\"></div></div>")
+        dock.innerHTML = ("<div class=\"ad-head\"><b>Animation</b>\n            <button id=\"ad-setkey\" title=\"Capture the selected shapes (position, rotation, size, opacity, fill) as a keyframe at the playhead\">◆ Set keyframe</button>\n            <button id=\"ad-play\" title=\"Play or pause\">Play</button><button id=\"ad-stop\" title=\"Back to the start\">Stop</button>\n            <input type=\"range\" id=\"ad-scrub\" min=\"0\" max=\"1000\" value=\"0\" title=\"Move the playhead\"><span id=\"ad-time\">0.00s</span>\n            <label>Length <input type=\"number\" id=\"ad-dur\" min=\"0.5\" max=\"120\" step=\"0.5\"> s</label>\n            <label><input type=\"checkbox\" id=\"ad-loop\"> Loop</label>\n            <label title=\"Moving, turning, resizing or recolouring a shape sets a keyframe at the playhead by itself\"><input type=\"checkbox\" id=\"ad-auto\"> Auto-key</label>\n            <label>Easing <select id=\"ad-ease\"><option value=\"ease-in-out\">Ease in out</option><option value=\"ease\">Ease</option><option value=\"ease-in\">Ease in</option><option value=\"ease-out\">Ease out</option><option value=\"linear\">Linear</option><option value=\"discrete\">Steps</option></select></label>\n            <button id=\"ad-export\" title=\"Download an SVG that animates by itself\">Export animated SVG</button><button id=\"ad-close\" title=\"Close\">✕</button></div>\n          <div class=\"ad-body\"><div class=\"ad-presets\"><select id=\"ad-preset\"><option value=\"\">Preset…</option>" + String(Object.keys(PRESETS).map(lambda k: "<option>" + k + "</option>").join("")) + "</select>\n            <button id=\"ad-apply\" title=\"Give every selected shape this animation\">Apply to selection</button><button id=\"ad-clear\" title=\"Remove the keyframes of the selected shapes\">Clear animation</button><span id=\"ad-note\"></span></div>\n            <div id=\"ad-rows\"></div></div>")
         document.body.appendChild(dock)
         def $(id):
             return dock.querySelector("#" + id)
-        def onclick_2():
-            return setKeyframe()
-        $("ad-setkey").onclick = onclick_2
+        $("ad-setkey").onclick = lambda: setKeyframe()
         def onchange_2(e):
             autoKey = e.target.checked
             note("Auto-key is on: change a shape at the playhead and it is keyed!" if autoKey else "Auto-key is off.")
         $("ad-auto").onchange = onchange_2
-        def onclick_3():
-            return pause() if playing else play()
-        $("ad-play").onclick = onclick_3
+        $("ad-play").onclick = lambda: pause() if playing else play()
         $("ad-stop").onclick = stop
         $("ad-close").onclick = closeDock
         def oninput_2(e):
@@ -557,22 +444,22 @@ def fn_root_ad8i(root):
             A.ease = e.target.value
             render()
         $("ad-ease").onchange = onchange_5
-        def onclick_4():
+        def onclick_2():
             v = $("ad-preset").value
             if v:
                 applyPreset(v)
             else:
                 note("Pick a preset first!")
-        $("ad-apply").onclick = onclick_4
-        def onclick_5():
+        $("ad-apply").onclick = onclick_2
+        def onclick_3():
             if not selectedIndices.length:
                 return
             pushHistory(True)
-            def each_i_4(i):
+            def each_i_2(i):
                 del objects[i].anim
-            selectedIndices.forEach(each_i_4)
+            selectedIndices.forEach(each_i_2)
             render()
-        $("ad-clear").onclick = onclick_5
+        $("ad-clear").onclick = onclick_3
         $("ad-export").onclick = exportAnimated
         ["dx", "dy", "rot", "scale", "opacity", "fill"]
         return dock
@@ -581,13 +468,9 @@ def fn_root_ad8i(root):
         def map_p(p):
             keys = o.anim and o.anim[p.id] or []
             v = valueAt(keys, tf, defOf(o, p), p.color)
-            def any_k(k):
-                return Math.abs(k.t - tf) < 0.012
-            on = keys.some(any_k)
+            on = keys.some(lambda k: Math.abs(k.t - tf) < 0.012)
             val = f"<input type=\"text\" class=\"ad-val\" data-p=\"{p.id}\" value=\"{String(v).slice(0, 9)}\" size=\"8\" style=\"width:76px\">" if p.color else f"<input type=\"number\" class=\"ad-val\" data-p=\"{p.id}\" value=\"{f3(v)}\" min=\"{p.min}\" max=\"{p.max}\" step=\"{p.step}\">"
-            def map_k_2(k):
-                return ("<i class=\"ad-dia" + String(" now" if Math.abs(k.t - tf) < 0.012 else "") + "\" data-p=\"" + String(p.id) + "\" data-t=\"" + String(k.t) + "\" style=\"left:" + String(k.t * 100) + "%\" title=\"" + String(f3(k.t * A.dur)) + "s\"></i>")
-            dias = keys.map(map_k_2).join("")
+            dias = keys.map(lambda k: ("<i class=\"ad-dia" + String(" now" if Math.abs(k.t - tf) < 0.012 else "") + "\" data-p=\"" + String(p.id) + "\" data-t=\"" + String(k.t) + "\" style=\"left:" + String(k.t * 100) + "%\" title=\"" + String(f3(k.t * A.dur)) + "s\"></i>")).join("")
             return ("<div class=\"ad-row\" data-p=\"" + String(p.id) + "\"><span class=\"ad-label\">" + String(p.label) + "</span>" + String(val) + "<button class=\"ad-key" + String(" ad-on" if on else "") + "\" data-p=\"" + String(p.id) + "\" title=\"" + String("Remove the keyframe here" if on else "Add a keyframe at the playhead") + "\">◆</button><div class=\"ad-track\" data-p=\"" + String(p.id) + "\">" + String(dias) + "<b class=\"ad-line\" style=\"left:" + String(tf * 100) + "%\"></b></div></div>")
         return PROPS.map(map_p).join("")
     lastRowsKey = ""
@@ -615,9 +498,9 @@ def fn_root_ad8i(root):
             return
         if light:
             # while playing only the playhead lines move
-            def each_l_2(l):
+            def each_l(l):
                 l.style.left = tf * 100 + "%"
-            rows.querySelectorAll(".ad-line").forEach(each_l_2)
+            rows.querySelectorAll(".ad-line").forEach(each_l)
             return
         if rows.contains(document.activeElement) and document.activeElement.classList.contains("ad-val"):
             return
@@ -627,9 +510,7 @@ def fn_root_ad8i(root):
         tf = tNow / A.dur if A.dur else 0
         def each_inp(inp):
             def onchange_6():
-                def find_x_3(x):
-                    return x.id == inp.dataset.p
-                p = PROPS.find(find_x_3)
+                p = PROPS.find(lambda x: x.id == inp.dataset.p)
                 v = inp.value.trim() if p.color else clamp(parseFloat(inp.value), p.min, p.max)
                 if not regex(r"^#[0-9a-f]{3,8}$", "i").test(v) if p.color else isNaN(v):
                     return
@@ -639,20 +520,16 @@ def fn_root_ad8i(root):
             inp.onchange = onchange_6
         rows.querySelectorAll(".ad-val").forEach(each_inp)
         def each_b(b):
-            def onclick_6():
-                def find_x_4(x):
-                    return x.id == b.dataset.p
-                p = PROPS.find(find_x_4)
+            def onclick_4():
+                p = PROPS.find(lambda x: x.id == b.dataset.p)
                 keys = o.anim and o.anim[p.id] or []
                 pushHistory(True)
-                def any_k_2(k):
-                    return Math.abs(k.t - tf) < 0.012
-                if keys.some(any_k_2):
+                if keys.some(lambda k: Math.abs(k.t - tf) < 0.012):
                     removeKey(o, p.id, tf)
                 else:
                     setKey(o, p.id, tf, valueAt(keys, tf, defOf(o, p), p.color))
                 render()
-            b.onclick = onclick_6
+            b.onclick = onclick_4
         rows.querySelectorAll(".ad-key").forEach(each_b)
         def each_tr(tr):
             def onmousedown_2(e):
@@ -722,15 +599,11 @@ def fn_root_ad8i(root):
         document.addEventListener("DOMContentLoaded", mountButton)
     else:
         mountButton()
-    def settings_2():
-        return {"duration": A.dur, "loop": A.loop, "ease": A.ease} if anyAnimation() else undefined
     def load_2(s):
         if not s:
             return
         A.dur = clamp(+s.duration or 3, 0.5, 120)
         A.loop = s.loop != False
         A.ease = s.ease or "ease-in-out"
-    def state_2():
-        return {"open": open, "playing": playing, "t": tNow, "A": A}
-    root.inkpathAnim = {"after": after, "sync": sync, "toggle": toggle, "open": openDock, "close": closeDock, "play": play, "pause": pause, "seek": seek, "beginExport": beginExport, "endExport": endExport, "anyAnimation": anyAnimation, "settings": settings_2, "load": load_2, "setKeyframe": setKeyframe, "valueAt": valueAt, "state": state_2}
-fn_root_ad8i(window if typeof(window) != "undefined" else this)
+    root.inkpathAnim = {"after": after, "sync": sync, "toggle": toggle, "open": openDock, "close": closeDock, "play": play, "pause": pause, "seek": seek, "beginExport": beginExport, "endExport": endExport, "anyAnimation": anyAnimation, "settings": lambda: {"duration": A.dur, "loop": A.loop, "ease": A.ease} if anyAnimation() else undefined, "load": load_2, "setKeyframe": setKeyframe, "valueAt": valueAt, "state": lambda: {"open": open, "playing": playing, "t": tNow, "A": A}}
+fn_root_oluu(window if typeof(window) != "undefined" else this)

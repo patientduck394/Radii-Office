@@ -1,4 +1,3 @@
-# radix: js
 # =====================================================================
 # Radii Collab adapter for the Keydown editors (Writeout + Bitbook)!
 # Every page is a list of paragraph "blocks" tagged with a tiny
@@ -8,7 +7,7 @@
 # talk about (so they travel inside the document itself)!
 # Identical copy in Writeout + Bitbook; set window.RADII_COLLAB_APP first!
 # =====================================================================
-def fn_w61f():
+def fn_h9f3():
     use strict
     if not window.RadiiCollab or typeof(canvas) == "undefined" or not canvas:
         return
@@ -584,4 +583,4 @@ def fn_w61f():
     pads = document.querySelector("#sidebar .pad-selection-stack")
     if pads:
         pads.appendChild(RC.shareButton({"cls": "rc-pad pad-toggle-btn", "label": "Share & Chat"}))
-fn_w61f()
+fn_h9f3()

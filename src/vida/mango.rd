@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Vida and MangoTube: send a finished video straight to MangoTube, pick a video from your Storage Hub inside MangoTube, or edit a MangoTube video here.
 # It works with two windows talking through postMessage, and only with the real Mango address (and localhost while testing). Uncopyright, my own code.
 V = window.Vida
@@ -19,16 +19,12 @@ if mode and window.opener and from_ and okOrigin(from_):
     M.origin = from_
 window.VidaMango = M
 def esc(s):
-    def replace_c(c):
-        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
-    return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
+    return String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
 def pack(d):
     return {"type": "vida-video", "file": File([d.blob], (d.name or "My video").replace(regex(r"[^\w .-]+", "g"), "") + "." + d.ext, {"type": d.blob.type}), "name": d.name, "duration": d.duration, "w": d.w, "h": d.h, "thumb": d.thumb}
 # Mango picked a Hub video: render it here, inside Mango's hidden frame, and hand the finished file back
 if mode == "render" and window.parent != window and from_ and okOrigin(from_):
-    def fn_d(d):
-        return window.parent.postMessage(d, from_)
-    const tell = fn_d
+    const tell = lambda d: window.parent.postMessage(d, from_)
     async def on_load():
         try:
             H = window.VidaHub
@@ -46,19 +42,13 @@ if mode == "render" and window.parent != window and from_ and okOrigin(from_):
             # nothing is written back to the Hub
             if not V.endTime() > 0:
                 raise Error("empty")
-            def fn_r(r):
-                return setTimeout(r, 1200)
-            await Promise(fn_r)
+            await Promise(lambda r: setTimeout(r, 1200))
             # let the pictures and clips load
             card = document.createElement("div")
             card.innerHTML = "<div id=\"exbar\"><i></i></div><p id=\"exmsg\"></p><button id=\"exg\"></button><button id=\"exm\"></button><button id=\"exf\"></button>"
-            def deliver_2(d):
-                return tell(pack(d))
-            M.deliver = deliver_2
+            M.deliver = lambda d: tell(pack(d))
             # (M.deliver below is the two-window way; here the answer goes to the frame's parent)
-            def every():
-                return tell({"type": "vida-progress", "p": parseFloat(card.querySelector("i").style.width) or 0})
-            tick = setInterval(every, 400)
+            tick = setInterval(lambda: tell({"type": "vida-progress", "p": parseFloat(card.querySelector("i").style.width) or 0}), 400)
             await A.runExport(8e6, card, True)
             clearInterval(tick)
         except Exception as e:
@@ -67,9 +57,7 @@ if mode == "render" and window.parent != window and from_ and okOrigin(from_):
     return
 # Vida Lite: the same Vida, inside Mango, for remixing a video. Fewer buttons, plus a Music tab with songs from MangoTunes
 if mode == "lite" and window.parent != window and from_ and okOrigin(from_):
-    def fn_d_2(d):
-        return window.parent.postMessage(d, from_)
-    const tell = fn_d_2
+    const tell = lambda d: window.parent.postMessage(d, from_)
     songs = []
     wanted = None
     loaded = False
@@ -78,26 +66,18 @@ if mode == "lite" and window.parent != window and from_ and okOrigin(from_):
     # fresh = a brand new video made from nothing
     # a remix has to change something. This is what the video looks and sounds like (names, ids and leftovers from just looking around do not count)
     def fn():
-        def map_c(c):
-            return c.track
-        def compare_a(a, b):
-            return a - b
         P = V.proj
-        used = [*Set(P.clips.map(map_c))].sort(compare_a)
+        used = list(Set(P.clips.map(lambda c: c.track))).sort(lambda a, b: a - b)
         cam = P.camera
         def tidy(k, v):
             return undefined if k[0] == "_" or k == "id" or k == "name" or k == "film" or k == "crop" and v and not v.l and not v.t and not v.r and not v.b or k == "kf" and v and not Object.keys(v).length else (undefined if k == "crop" and not v else v)
-        def map_c_2(c):
+        def map_c(c):
             t = P.tracks[c.track] or {}
             return JSON.stringify(Object.assign({}, c, {"track": used.indexOf(c.track), "off": not not t.hidden, "quiet": not not t.muted}), tidy)
-        return JSON.stringify([P.w, P.h, P.bg, not not (P.watermark and P.watermark.on), [cam.kf, cam.p, cam.layers] if cam and cam.on != False and (Object.keys(cam.kf or {}).length or Object.keys(cam.p or {}).length or (cam.layers or []).length) else 0, P.clips.map(map_c_2).sort()])
+        return JSON.stringify([P.w, P.h, P.bg, not not (P.watermark and P.watermark.on), [cam.kf, cam.p, cam.layers] if cam and cam.on != False and (Object.keys(cam.kf or {}).length or Object.keys(cam.p or {}).length or (cam.layers or []).length) else 0, P.clips.map(map_c).sort()])
     shape = fn
-    def fn_2():
-        return not V.proj.clips.length if fresh else untouched is not null and shape() == untouched
-    def fn_3():
-        return A.toast("Add something first! Import a video or picture, add text or a song." if fresh else "Change something first! Trim it, add text, an effect or a song.")
-    same = fn_2
-    nudge = fn_3
+    same = lambda: not V.proj.clips.length if fresh else untouched is not null and shape() == untouched
+    nudge = lambda: A.toast("Add something first! Import a video or picture, add text or a song." if fresh else "Change something first! Trim it, add text, an effect or a song.")
     def on_click(e):
         if e.target.closest and e.target.closest("#export, #exm") and same():
             e.preventDefault()
@@ -118,9 +98,7 @@ if mode == "lite" and window.parent != window and from_ and okOrigin(from_):
     close.className = "btn"
     close.id = "lclose"
     close.textContent = "Close"
-    def onclick_2():
-        return tell({"type": "vida-close"})
-    close.onclick = onclick_2
+    close.onclick = lambda: tell({"type": "vida-close"})
     $("export").after(close)
     def music_panel(body):
         note = document.createElement("p")
@@ -131,11 +109,11 @@ if mode == "lite" and window.parent != window and from_ and okOrigin(from_):
             b = document.createElement("button")
             b.className = "btn lsong"
             b.innerHTML = esc(x.title) + "<small>" + esc(x.artist) + "</small>"
-            def onclick_3():
+            def onclick_2():
                 wanted = x.id
                 A.toast("Getting the song...")
                 tell({"type": "vida-song", "id": x.id})
-            b.onclick = onclick_3
+            b.onclick = onclick_2
             body.appendChild(b)
         songs.forEach(each_x)
     M.musicPanel = music_panel
@@ -147,9 +125,7 @@ if mode == "lite" and window.parent != window and from_ and okOrigin(from_):
         go.textContent = "Make my video" if fresh else "Make my remix"
         go.classList.add("pri")
     M.dressExport = dress_export
-    def deliver_3(d):
-        return nudge() if same() else tell(Object.assign(pack(d), {"type": "vida-remix"}))
-    M.deliver = deliver_3
+    M.deliver = lambda d: nudge() if same() else tell(Object.assign(pack(d), {"type": "vida-remix"}))
     async def on_message(e):
         if e.origin != from_ or e.source != window.parent or not e.data:
             return
@@ -193,28 +169,20 @@ if mode == "lite" and window.parent != window and from_ and okOrigin(from_):
         except Exception as x:
             A.toast("That could not be opened")
     window.addEventListener("message", on_message)
-    def fn_4():
-        return tell({"type": "vida-ready", "mode": "lite"})
-    const hello = fn_4
+    const hello = lambda: tell({"type": "vida-ready", "mode": "lite"})
     if document.readyState == "complete":
         setTimeout(hello, 300)
     else:
-        def on_load_2():
-            return setTimeout(hello, 300)
-        window.addEventListener("load", on_load_2)
+        window.addEventListener("load", lambda: setTimeout(hello, 300))
     return
 # the export is done: hand the video to MangoTube
-def fn_d_3(d):
+def fn_d(d):
     if M.linked and window.opener and not window.opener.closed:
         window.opener.postMessage(pack(d), M.origin)
         A.toast("Sent to MangoTube!")
         const c = A.modal("<h2>Sent to MangoTube!</h2><p class=\"note\">Your video is waiting on the MangoTube upload page. Give it a title there and press Publish. You can close this window or keep editing.</p><div class=\"row\"><button class=\"btn\" id=\"mgk\">Keep editing</button><button class=\"btn pri\" id=\"mgc\">Close Vida</button></div>")
-        def onclick_4():
-            return A.closeModal()
-        c.querySelector("#mgk").onclick = onclick_4
-        def onclick_5():
-            return window.close()
-        c.querySelector("#mgc").onclick = onclick_5
+        c.querySelector("#mgk").onclick = lambda: A.closeModal()
+        c.querySelector("#mgc").onclick = lambda: window.close()
         try:
             window.opener.focus()
         except Exception as e:
@@ -224,10 +192,8 @@ def fn_d_3(d):
     # Vida on its own: a click opens MangoTube, which says when it is ready
     mb = (d.blob.size / 1048576).toFixed(1)
     const c = A.modal("<h2>Ready for MangoTube</h2><p class=\"note\">Your video \"" + esc(d.name) + "\" is ready (" + esc(d.ext.toUpperCase()) + ", " + mb + " MB). MangoTube opens in a new window and the video goes there by itself. You need to be signed in to Mango (it is in private beta).</p><p class=\"note\" id=\"mgs\"></p><div class=\"row\"><button class=\"btn\" id=\"mgx\">Not now</button><button class=\"btn\" id=\"mgd\">Save it as a file instead</button><button class=\"btn pri\" id=\"mgo\">Open MangoTube and send</button></div>")
-    def onclick_6():
-        return A.closeModal()
-    c.querySelector("#mgx").onclick = onclick_6
-    def onclick_7():
+    c.querySelector("#mgx").onclick = lambda: A.closeModal()
+    def onclick_3():
         a = document.createElement("a")
         a.href = URL.createObjectURL(d.blob)
         a.download = (d.name or "video").replace(regex(r"[^\w .-]+", "g"), "") + "." + d.ext
@@ -237,8 +203,8 @@ def fn_d_3(d):
             URL.revokeObjectURL(a.href)
             a.remove()
         setTimeout(later, 1500)
-    c.querySelector("#mgd").onclick = onclick_7
-    def onclick_8():
+    c.querySelector("#mgd").onclick = onclick_3
+    def onclick_4():
         st = c.querySelector("#mgs")
         w = window.open(MANGO + "/tube/upload?from=vida", "mango-upload")
         if not w:
@@ -257,8 +223,8 @@ def fn_d_3(d):
             st.textContent = "MangoTube did not answer. If it asked you to sign in, sign in and press the button again."
         t = setTimeout(later_2, 45000)
         window.addEventListener("message", on)
-    c.querySelector("#mgo").onclick = onclick_8
-M.deliver = M.deliver or (fn_d_3)
+    c.querySelector("#mgo").onclick = onclick_4
+M.deliver = M.deliver or (fn_d)
 # MangoTube asks to edit one of its videos: it arrives as a clip on the timeline
 async def on_message_2(e):
     if not M.linked or e.origin != M.origin or e.source != window.opener or not e.data:
@@ -278,16 +244,14 @@ if M.linked:
         VidaBg.paused = True
     # the dot background is hidden in the Mango look
     # tell MangoTube we are ready (it replies with the video if you chose "Edit in Vida")
-    def fn_5():
+    def fn_2():
         try:
             window.opener.postMessage({"type": "vida-ready", "mode": mode}, M.origin)
         except Exception as e:
             # no opener
             pass
-    const hello = fn_5
-    def on_load_3():
-        return setTimeout(hello, 400)
-    window.addEventListener("load", on_load_3)
+    const hello = fn_2
+    window.addEventListener("load", lambda: setTimeout(hello, 400))
     if document.readyState == "complete":
         setTimeout(hello, 400)
     # a small note at the top so it is clear this window sends to MangoTube
@@ -295,19 +259,19 @@ if M.linked:
     bar.className = "mgbar"
     bar.innerHTML = "<b>MangoTube</b><span>" + ("Pick a video from your Hub, then press Export and send to MangoTube." if mode == "pick" else ("Edit your video, then press Export and send to MangoTube." if mode == "edit" else "Make your video, then press Export and send to MangoTube.")) + "</span>" + ("<button class=\"btn\" id=\"mgh\">Open my Hub</button>" if mode == "pick" else "") + "<button class=\"btn\" id=\"mgq\" title=\"Back to MangoTube\">Back to MangoTube</button>"
     document.body.appendChild(bar)
-    def onclick_9():
+    def onclick_5():
         try:
             window.opener.focus()
         except Exception as e:
             # the browser decides
             pass
-    bar.querySelector("#mgq").onclick = onclick_9
+    bar.querySelector("#mgq").onclick = onclick_5
     bh = bar.querySelector("#mgh")
     if bh:
-        def onclick_10():
+        def onclick_6():
             if window.VidaHub:
                 VidaHub.show()
-        bh.onclick = onclick_10
+        bh.onclick = onclick_6
     if mode == "pick":
         def later_3():
             if window.VidaHub:

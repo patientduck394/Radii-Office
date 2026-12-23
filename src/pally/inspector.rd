@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Pally Inspector (Unlicense / CC0): the right-hand panel. "Design" shows and edits what you picked (position, size, appearance, fill, stroke);
 # with nothing picked it shows the page. "Layers" lists everything on the page. Built on window.Palette.
 P = window.Palette

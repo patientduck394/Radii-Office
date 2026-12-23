@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # =====================================================================
 # Notebook tools for Writeout's Ink Drawing, in the spirit of GoodNotes:
 # Lasso        draw a loop around strokes, then move them, resize them (drag the corner dot), copy, recolor or delete them
@@ -129,9 +129,7 @@ def shapePath(kind, a, b, shift):
         const ang = Math.atan2(y1 - y0, x1 - x0)
         w = A().get().w or 6
         hl = Math.min(dist([x0, y0], [x1, y1]) * 0.6, 12 + w * 1.6)
-        def fn_s(s):
-            return [x1 - hl * Math.cos(ang + s), y1 - hl * Math.sin(ang + s)]
-        h = fn_s
+        h = lambda s: [x1 - hl * Math.cos(ang + s), y1 - hl * Math.sin(ang + s)]
         h1 = h(0.5)
         h2 = h(-0.5)
         return "M" + R(x0) + " " + R(y0) + "L" + R(x1) + " " + R(y1) + "M" + R(h1[0]) + " " + R(h1[1]) + "L" + R(x1) + " " + R(y1) + "L" + R(h2[0]) + " " + R(h2[1])
@@ -227,9 +225,7 @@ def drawOvl(poly):
     g.setAttribute("pointer-events", "none")
     h = ""
     if poly and poly.length > 1:
-        def map_p(p):
-            return r1(p[0]) + " " + r1(p[1])
-        h += "<path d=\"M" + poly.map(map_p).join("L") + "Z\" fill=\"rgba(124,58,237,.10)\" stroke=\"#7c3aed\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>"
+        h += "<path d=\"M" + poly.map(lambda p: r1(p[0]) + " " + r1(p[1])).join("L") + "Z\" fill=\"rgba(124,58,237,.10)\" stroke=\"#7c3aed\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>"
     if sel.length:
         bb = bbox(strokes(layer), sel)
         if bb:
@@ -248,10 +244,8 @@ def selTransform(fn):
     layer = layerNow()
     if not layer or not sel.length:
         return
-    def map_s(s):
-        return Object.assign({}, s)
     before = strokes(layer)
-    list = before.map(map_s)
+    list = before.map(lambda s: Object.assign({}, s))
     def each_i_2(i):
         if list[i]:
             list[i] = fn(list[i])
@@ -282,14 +276,10 @@ def down(e, layer):
         if sel.length:
             bb = bbox(list, sel)
             if bb and Math.hypot(p[0] - bb.x1, p[1] - bb.y1) < 16:
-                def map_s_2(s):
-                    return Object.assign({}, s)
-                drag = {"kind": "scale", "start": p, "bb": bb, "base": list.map(map_s_2)}
+                drag = {"kind": "scale", "start": p, "bb": bb, "base": list.map(lambda s: Object.assign({}, s))}
                 return True
             if bb and p[0] >= bb.x0 and p[0] <= bb.x1 and p[1] >= bb.y0 and p[1] <= bb.y1:
-                def map_s_3(s):
-                    return Object.assign({}, s)
-                drag = {"kind": "move", "start": p, "base": list.map(map_s_3)}
+                drag = {"kind": "move", "start": p, "base": list.map(lambda s: Object.assign({}, s))}
                 return True
             clearSel()
         drag = {"kind": "lasso", "pts": [p]}
@@ -322,15 +312,11 @@ def move(e):
         drag.st.d = shapePath(drag.shape, drag.start, p, e.shiftKey)
         drag.g.innerHTML = AI().strokeSvg(drag.st)
         return
-    def map_i(i):
-        return layer.querySelector("g.ank-stroke[data-i=\"" + i + "\"]")
-    gs = sel.map(map_i)
+    gs = sel.map(lambda i: layer.querySelector("g.ank-stroke[data-i=\"" + i + "\"]"))
     if drag.kind == "move":
         drag.dx = p[0] - drag.start[0]
         drag.dy = p[1] - drag.start[1]
-        def each_g(g):
-            return g and g.setAttribute("transform", "translate(" + drag.dx + " " + drag.dy + ")")
-        gs.forEach(each_g)
+        gs.forEach(lambda g: g and g.setAttribute("transform", "translate(" + drag.dx + " " + drag.dy + ")"))
         const ov = layer.querySelector(".gn-ovl")
         if ov:
             ov.setAttribute("transform", "translate(" + drag.dx + " " + drag.dy + ")")
@@ -340,9 +326,7 @@ def move(e):
         h0 = Math.max(10, bb.y1 - bb.y0)
         k = Math.max(0.15, Math.min(8, Math.max((p[0] - bb.x0) / w0, (p[1] - bb.y0) / h0)))
         drag.k = k
-        def each_g_2(g):
-            return g and g.setAttribute("transform", "translate(" + bb.x0 + " " + bb.y0 + ") scale(" + k + ") translate(" + -bb.x0 + " " + -bb.y0 + ")")
-        gs.forEach(each_g_2)
+        gs.forEach(lambda g: g and g.setAttribute("transform", "translate(" + bb.x0 + " " + bb.y0 + ") scale(" + k + ") translate(" + -bb.x0 + " " + -bb.y0 + ")"))
         const ov = layer.querySelector(".gn-ovl")
         if ov:
             ov.setAttribute("transform", "translate(" + bb.x0 + " " + bb.y0 + ") scale(" + k + ") translate(" + -bb.x0 + " " + -bb.y0 + ")")
@@ -366,9 +350,7 @@ def up(e):
                 pp = ptsOf(s.d)
                 if not pp.length:
                     return
-                def keep_q(q):
-                    return inPoly(q, poly)
-                inside = pp.filter(keep_q).length
+                inside = pp.filter(lambda q: inPoly(q, poly)).length
                 if inside / pp.length >= 0.6:
                     sel.push(i)
             list.forEach(each_s)
@@ -387,41 +369,27 @@ def up(e):
         commit(layer, before, list)
         return
     if d.kind == "move" and (d.dx or d.dy):
-        def map_s_4(s):
-            return Object.assign({}, s)
-        def map_s_5(s):
-            return Object.assign({}, s)
         dx = d.dx
         dy = d.dy
-        const before = d.base.map(map_s_4)
-        const list = d.base.map(map_s_5)
+        const before = d.base.map(lambda s: Object.assign({}, s))
+        const list = d.base.map(lambda s: Object.assign({}, s))
         def each_i_3(i):
-            def xf_fn_x(x, y):
-                return [x + dx, y + dy]
-            list[i].d = xf(list[i].d, xf_fn_x)
+            list[i].d = xf(list[i].d, lambda x, y: [x + dx, y + dy])
         sel.forEach(each_i_3)
         commit(layer, before, list)
     elif d.kind == "scale" and d.k and Math.abs(d.k - 1) > 0.01:
-        def map_s_6(s):
-            return Object.assign({}, s)
-        def map_s_7(s):
-            return Object.assign({}, s)
         k = d.k
         ox = d.bb.x0
         oy = d.bb.y0
-        const before = d.base.map(map_s_6)
-        const list = d.base.map(map_s_7)
+        const before = d.base.map(lambda s: Object.assign({}, s))
+        const list = d.base.map(lambda s: Object.assign({}, s))
         def each_i_4(i):
-            def xf_fn_x_2(x, y):
-                return [ox + (x - ox) * k, oy + (y - oy) * k]
-            list[i].d = xf(list[i].d, xf_fn_x_2)
+            list[i].d = xf(list[i].d, lambda x, y: [ox + (x - ox) * k, oy + (y - oy) * k])
             list[i].w = Math.max(0.5, Math.min(60, r1(list[i].w * Math.sqrt(k))))
         sel.forEach(each_i_4)
         commit(layer, before, list)
     else:
-        def each_g_3(g):
-            return g.removeAttribute("transform")
-        layer.querySelectorAll("g.ank-stroke").forEach(each_g_3)
+        layer.querySelectorAll("g.ank-stroke").forEach(lambda g: g.removeAttribute("transform"))
     drawOvl()
 document.addEventListener("pointermove", move, True)
 document.addEventListener("pointerup", up, True)
@@ -431,10 +399,8 @@ def del_():
     layer = layerNow()
     if not layer or not sel.length:
         return
-    def keep_s(s, i):
-        return sel.indexOf(i) < 0
     before = strokes(layer)
-    list = before.filter(keep_s)
+    list = before.filter(lambda s, i: sel.indexOf(i) < 0)
     sel = []
     commit(layer, before, list)
     drawOvl()
@@ -448,9 +414,7 @@ def dup():
     n = []
     def each_i_5(i):
         s = Object.assign({}, before[i])
-        def xf_fn_x_3(x, y):
-            return [x + 24, y + 24]
-        s.d = xf(s.d, xf_fn_x_3)
+        s.d = xf(s.d, lambda x, y: [x + 24, y + 24])
         n.push(list.length)
         list.push(s)
     sel.forEach(each_i_5)
@@ -459,9 +423,7 @@ def dup():
     drawOvl()
 def recolor():
     c = A().get().color
-    def sel_transform_fn_s(s):
-        return Object.assign({}, s, {"c": c})
-    selTransform(sel_transform_fn_s)
+    selTransform(lambda s: Object.assign({}, s, {"c": c}))
 def key(e):
     if not active or not sel.length or e.target and e.target.closest and e.target.closest(".gn-bar"):
         return False
@@ -499,9 +461,7 @@ def laserDraw(now):
     c = laserCv.getContext("2d")
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
     c.clearRect(0, 0, W, H)
-    def keep_p(p):
-        return now - p.t < 900
-    laserPts = laserPts.filter(keep_p)
+    laserPts = laserPts.filter(lambda p: now - p.t < 900)
     c.lineCap = "round"
     c.lineJoin = "round"
     cfor let i = 1; i < laserPts.length; i += 1:
@@ -559,9 +519,7 @@ def syncPaper():
         else:
             c.removeAttribute("data-paper")
         if not active:
-            def each_g_4(g):
-                return g.remove()
-            c.querySelectorAll(".gn-ovl").forEach(each_g_4)
+            c.querySelectorAll(".gn-ovl").forEach(lambda g: g.remove())
     syncT = setTimeout(later, 60)
 # ---------- the strip ----------
 def css():
@@ -644,13 +602,7 @@ def buildStrip():
     cur = (currentPaper() or "blank:white").split(":")
     a = A()
     strip.hidden = False
-    def map_t(t):
-        return "<button type=\"button\" class=\"gn-b" + (" on" if tool == t[0] else "") + "\" data-tool=\"" + t[0] + "\" title=\"" + ("Pen: draw freely" if t[0] == "pen" else ("Lasso: loop strokes to move, resize, copy, recolor or delete them" if t[0] == "lasso" else ("Laser pointer: a fading red trail that is not saved" if t[0] == "laser" else t[1] + ": drag to draw it (hold Shift to keep it straight or square)"))) + "\">" + ico(t[2]) + t[1] + "</button>"
-    def map_p_2(p):
-        return "<button type=\"button\" class=\"gn-pp" + (" on" if cur[0] == p[0] else "") + "\" data-pp=\"" + p[0] + "\" style=\"background-image:" + ("none" if p[0] == "blank" else paperThumb(p[0])) + "\">" + p[1] + "</button>"
-    def map_s_8(s):
-        return "<button type=\"button\" class=\"gn-sw" + (" on" if cur[1] == s[0] else "") + "\" data-sheet=\"" + s[0] + "\" title=\"" + s[1] + "\" style=\"background:" + s[2] + "\"></button>"
-    strip.innerHTML = "<span class=\"gn-group\" style=\"display:flex;gap:2px\">" + TOOLS.map(map_t).join("") + "</span>" + ("<span class=\"gn-sep\"></span><span style=\"display:flex;gap:2px\"><button type=\"button\" class=\"gn-b\" data-act=\"dup\" title=\"Copy the selected strokes (Ctrl+D)\">Duplicate</button><button type=\"button\" class=\"gn-b\" data-act=\"recolor\" title=\"Paint the selected strokes in the pen color\">Recolor</button><button type=\"button\" class=\"gn-b dng\" data-act=\"del\" title=\"Delete the selected strokes (Delete)\">Delete</button></span>" if sel.length else "") + "<span class=\"gn-sep\"></span><span style=\"display:flex;gap:2px;align-items:center\">" + "<input type=\"color\" class=\"gn-color\" value=\"" + (a.get().color if regex(r"^#[0-9a-f]{6}$", "i").test(a and a.get().color) else "#7c3aed") + "\" title=\"Any color\">" + "<button type=\"button\" class=\"gn-b" + (" on" if snapOn else "") + "\" data-act=\"snap\" title=\"Hold still at the end of a stroke to turn it into a clean line, circle or box\">Snap</button>" + "<button type=\"button\" class=\"gn-b" + (" on" if penOnly else "") + "\" data-act=\"penonly\" title=\"Ignore finger touches so a resting palm does not draw\">Pen only</button>" + "<button type=\"button\" class=\"gn-b" + (" on" if paperOpen else "") + "\" data-act=\"paper\" title=\"Page paper: lined, grid, dots, music, and paper colors\">Paper &#9662;</button></span>" + ("<div class=\"gn-paper\"><h5>Paper</h5><div class=\"gn-row\">" + PAPERS.map(map_p_2).join("") + "</div><h5>Paper color</h5><div class=\"gn-row\">" + SHEETS.map(map_s_8).join("") + "</div></div>" if paperOpen else "")
+    strip.innerHTML = "<span class=\"gn-group\" style=\"display:flex;gap:2px\">" + TOOLS.map(lambda t: "<button type=\"button\" class=\"gn-b" + (" on" if tool == t[0] else "") + "\" data-tool=\"" + t[0] + "\" title=\"" + ("Pen: draw freely" if t[0] == "pen" else ("Lasso: loop strokes to move, resize, copy, recolor or delete them" if t[0] == "lasso" else ("Laser pointer: a fading red trail that is not saved" if t[0] == "laser" else t[1] + ": drag to draw it (hold Shift to keep it straight or square)"))) + "\">" + ico(t[2]) + t[1] + "</button>").join("") + "</span>" + ("<span class=\"gn-sep\"></span><span style=\"display:flex;gap:2px\"><button type=\"button\" class=\"gn-b\" data-act=\"dup\" title=\"Copy the selected strokes (Ctrl+D)\">Duplicate</button><button type=\"button\" class=\"gn-b\" data-act=\"recolor\" title=\"Paint the selected strokes in the pen color\">Recolor</button><button type=\"button\" class=\"gn-b dng\" data-act=\"del\" title=\"Delete the selected strokes (Delete)\">Delete</button></span>" if sel.length else "") + "<span class=\"gn-sep\"></span><span style=\"display:flex;gap:2px;align-items:center\">" + "<input type=\"color\" class=\"gn-color\" value=\"" + (a.get().color if regex(r"^#[0-9a-f]{6}$", "i").test(a and a.get().color) else "#7c3aed") + "\" title=\"Any color\">" + "<button type=\"button\" class=\"gn-b" + (" on" if snapOn else "") + "\" data-act=\"snap\" title=\"Hold still at the end of a stroke to turn it into a clean line, circle or box\">Snap</button>" + "<button type=\"button\" class=\"gn-b" + (" on" if penOnly else "") + "\" data-act=\"penonly\" title=\"Ignore finger touches so a resting palm does not draw\">Pen only</button>" + "<button type=\"button\" class=\"gn-b" + (" on" if paperOpen else "") + "\" data-act=\"paper\" title=\"Page paper: lined, grid, dots, music, and paper colors\">Paper &#9662;</button></span>" + ("<div class=\"gn-paper\"><h5>Paper</h5><div class=\"gn-row\">" + PAPERS.map(lambda p: "<button type=\"button\" class=\"gn-pp" + (" on" if cur[0] == p[0] else "") + "\" data-pp=\"" + p[0] + "\" style=\"background-image:" + ("none" if p[0] == "blank" else paperThumb(p[0])) + "\">" + p[1] + "</button>").join("") + "</div><h5>Paper color</h5><div class=\"gn-row\">" + SHEETS.map(lambda s: "<button type=\"button\" class=\"gn-sw" + (" on" if cur[1] == s[0] else "") + "\" data-sheet=\"" + s[0] + "\" title=\"" + s[1] + "\" style=\"background:" + s[2] + "\"></button>").join("") + "</div></div>" if paperOpen else "")
     place()
 def paperThumb(pid):
     line = "rgba(37,99,235,.35)"

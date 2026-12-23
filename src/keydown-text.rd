@@ -1,4 +1,4 @@
-# radix: js strict wrap
+# radix: strict wrap
 # Keydown text for canvas apps (Pally and Vida) (Unlicense).
 # Loads the real Keydown engine the first time a text uses it (it is big, so nothing loads until then), turns Keydown into HTML,
 # and draws that HTML into a picture so canvases and exports can use it.

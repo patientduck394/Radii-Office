@@ -1,4 +1,4 @@
-# radix: js strict
+# radix: strict
 # ========================================================
 # ANTIMONY NOVA: the Nova layout for Antimony
 # Antimony has no ribbon, so this layer is built for a Spaces app:
@@ -10,7 +10,7 @@
 # The layout is saved under localStorage "antimony_layout" ("nova" or anything else for the classic look).
 # Icons: Vadivam first, then Gravity UI, then Lucide (see nova-icons.js for the notices).
 # ========================================================
-def fn_b2rg():
+def fn_apso():
     use strict
     KEY = "antimony_layout"
     ICONS = window.NovaIcons or {}
@@ -632,4 +632,4 @@ def fn_b2rg():
         document.addEventListener("DOMContentLoaded", init)
     else:
         init()
-fn_b2rg()
+fn_apso()

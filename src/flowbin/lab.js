@@ -15,27 +15,15 @@
   mode = "write";
   genId = 0;
   function esc(s) {
-    function replace_c(c) {
-      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
-    }
-    return String(s).replace(/[&<>"]/g, replace_c);
+    return String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
   }
   function DB() {
     function fn_ok(ok, no) {
       let r;
       r = indexedDB.open("radii-lab", 1);
-      function onupgradeneeded_2() {
-        return r.result.createObjectStore("models", {keyPath: "id"});
-      }
-      r.onupgradeneeded = onupgradeneeded_2;
-      function onsuccess_2() {
-        return ok(r.result);
-      }
-      r.onsuccess = onsuccess_2;
-      function onerror_2() {
-        return no(r.error);
-      }
-      r.onerror = onerror_2;
+      r.onupgradeneeded = () => r.result.createObjectStore("models", {keyPath: "id"});
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => no(r.error);
     }
     return new Promise(fn_ok);
   }
@@ -47,34 +35,19 @@
       t = db.transaction("models", mode_);
       s = t.objectStore("models");
       r = fn(s);
-      function oncomplete_2() {
-        return ok((r && r.result));
-      }
-      t.oncomplete = oncomplete_2;
-      function onerror_3() {
-        return no(t.error);
-      }
-      t.onerror = onerror_3;
+      t.oncomplete = () => ok((r && r.result));
+      t.onerror = () => no(t.error);
     }
     return new Promise(fn_ok_2);
   }
   function all() {
-    function tx_fn_s(s) {
-      return s.getAll();
-    }
-    return tx("readonly", tx_fn_s);
+    return tx("readonly", (s) => s.getAll());
   }
   function put(m) {
-    function tx_fn_s_2(s) {
-      return s.put(m);
-    }
-    return tx("readwrite", tx_fn_s_2);
+    return tx("readwrite", (s) => s.put(m));
   }
   function rem(id) {
-    function tx_fn_s_3(s) {
-      return s.delete(id);
-    }
-    return tx("readwrite", tx_fn_s_3);
+    return tx("readwrite", (s) => s.delete(id));
   }
   function tokensOf(t) {
     return (String(t).toLowerCase().match(/[a-z0-9À-ɏ]+(?:['’\-][a-z0-9À-ɏ]+)*/g) || []);
@@ -83,13 +56,13 @@
     let out;
     out = [];
     function each_p(p) {
-      function each_s(s) {
+      function each_s_2(s) {
         s = s.trim().replace(/\s+/g, " ");
         if ((s.split(" ").length >= 4) && (s.length < 400)) {
           out.push(s);
         }
       }
-      return p.split(/(?<=[.!?])\s+/).forEach(each_s);
+      return p.split(/(?<=[.!?])\s+/).forEach(each_s_2);
     }
     String(text).replace(/\r/g, "").split(/\n+/).forEach(each_p);
     return out.slice(0, 4000);
@@ -109,12 +82,12 @@
     }
     worker = new Worker("lab-worker.js?v=20261219p");
     worker.onmessage = onMsg;
-    function onerror_4(e) {
+    function onerror_2(e) {
       $("err").textContent = "The worker stopped: " + ((e.message || "unknown"));
       busy = false;
       ui();
     }
-    worker.onerror = onerror_4;
+    worker.onerror = onerror_2;
     return worker;
   }
   pending = {};
@@ -217,10 +190,7 @@
     if ((!current) || (!current.sents)) {
       return [];
     }
-    function keep_w(w) {
-      return w.length > 2;
-    }
-    qt = tokensOf(q).filter(keep_w);
+    qt = tokensOf(q).filter((w) => (w.length > 2));
     if (!qt.length) {
       return [];
     }
@@ -241,10 +211,7 @@
       sc = 0;
       hit = 0;
       function each_w_2(w) {
-        function any_x(x) {
-          return x.startsWith(w.slice(0, 5)) && (w.length > 4);
-        }
-        if (st.has(w) || [...st].some(any_x)) {
+        if (st.has(w) || Array.from(st).some((x) => (x.startsWith(w.slice(0, 5)) && (w.length > 4)))) {
           sc += Math.log((1 + (n / ((1 + ((df[w] || 0)))))));
           hit += 1;
         }
@@ -252,13 +219,7 @@
       qt.forEach(each_w_2);
       return {i: i, sc: ((sc / Math.sqrt(Math.max(5, st.size))) * ((0.6 + ((0.4 * hit) / qt.length)))), hit: hit};
     }
-    function keep_r(r) {
-      return r.hit;
-    }
-    function compare_a(a, b) {
-      return b.sc - a.sc;
-    }
-    return sets.map(map_st).filter(keep_r).sort(compare_a);
+    return sets.map(map_st).filter((r) => r.hit).sort((a, b) => (b.sc - a.sc));
   }
   function gen(prompt, n, temp) {
     function fn_ok_3(ok) {
@@ -282,10 +243,7 @@
     if (mode === "ask") {
       r = idfRank(p);
       if (r.length && (r[0].hit >= 1)) {
-        function map_x(x) {
-          return esc(current.sents[x.i]);
-        }
-        top = r.slice(0, 2).map(map_x);
+        top = r.slice(0, 2).map((x) => esc(current.sents[x.i]));
         $("out").innerHTML = ("<span class=\"q\">From what you taught it:</span>\n<em>" + top.join("\n\n")) + "</em>";
       } else {
         const g = await gen(p.replace(/\?+$/, ""), Math.min(n, 30), t);
@@ -300,14 +258,8 @@
   async function refreshList() {
     let ms;
     ms = (await all()) || [];
-    function compare_a_2(a, b) {
-      return b.updated - a.updated;
-    }
-    ms.sort(compare_a_2);
-    function map_m(m) {
-      return ((("<option value=\"" + m.id) + "\">") + esc(m.name)) + "</option>";
-    }
-    $("models").innerHTML = "<option value=\"\">New model</option>" + ms.map(map_m).join("");
+    ms.sort((a, b) => (b.updated - a.updated));
+    $("models").innerHTML = "<option value=\"\">New model</option>" + ms.map((m) => (((("<option value=\"" + m.id) + "\">") + esc(m.name)) + "</option>")).join("");
     return ms;
   }
   async function load(id) {
@@ -323,10 +275,7 @@
       return;
     }
     ms = await all();
-    function find_x(x) {
-      return x.id === id;
-    }
-    m = ms.find(find_x);
+    m = ms.find((x) => (x.id === id));
     if (!m) {
       return;
     }
@@ -344,10 +293,7 @@
     drawChart();
   }
   function sizeUi() {
-    function each_b(b) {
-      return b.classList.toggle("on", (b.dataset.v === size));
-    }
-    document.querySelectorAll("#size button").forEach(each_b);
+    document.querySelectorAll("#size button").forEach((b) => b.classList.toggle("on", (b.dataset.v === size)));
     $("sizeNote").textContent = (SIZES[size][0] + ": ") + SIZES[size][1];
   }
   function ui() {
@@ -421,14 +367,14 @@
     fr.readAsText(file);
   }
   $("data").addEventListener("input", stats);
-  function each_b_2(b) {
-    function on_click() {
+  function each_b(b) {
+    function on_click_2() {
       size = b.dataset.v;
       sizeUi();
     }
-    return b.addEventListener("click", on_click);
+    return b.addEventListener("click", on_click_2);
   }
-  document.querySelectorAll("#size button").forEach(each_b_2);
+  document.querySelectorAll("#size button").forEach(each_b);
   function on_input(e) {
     $("epv").textContent = e.target.value;
   }
@@ -441,27 +387,15 @@
     $("lv").textContent = e.target.value;
   }
   $("len").addEventListener("input", on_input_3);
-  function on_click_2() {
-    return train(false);
-  }
-  $("train").addEventListener("click", on_click_2);
+  $("train").addEventListener("click", () => train(false));
+  $("more").addEventListener("click", () => train(true));
+  $("stop").addEventListener("click", () => (worker && worker.postMessage({t: "stop"})));
   function on_click_3() {
-    return train(true);
-  }
-  $("more").addEventListener("click", on_click_3);
-  function on_click_4() {
-    return worker && worker.postMessage({t: "stop"});
-  }
-  $("stop").addEventListener("click", on_click_4);
-  function on_click_5() {
     $("data").value = "";
     stats();
   }
-  $("clear").addEventListener("click", on_click_5);
-  function on_click_6() {
-    return $("fileIn").click();
-  }
-  $("files").addEventListener("click", on_click_6);
+  $("clear").addEventListener("click", on_click_3);
+  $("files").addEventListener("click", () => $("fileIn").click());
   async function on_change(e) {
     let t;
     t = "";
@@ -473,22 +407,16 @@
     e.target.value = "";
   }
   $("fileIn").addEventListener("change", on_change);
-  function on_click_7() {
+  function on_click_4() {
     let ws, ps;
     try {
       ws = JSON.parse((localStorage.getItem("flowbin_workspace_v1") || "null"));
-      function keep_p(p) {
-        return ((p.type === "page") && (!p.trashed)) && p.body;
-      }
-      ps = (ws && ws.pages) ? Object.values(ws.pages).filter(keep_p) : [];
+      ps = (ws && ws.pages) ? Object.values(ws.pages).filter((p) => (((p.type === "page") && (!p.trashed)) && p.body)) : [];
       if (!ps.length) {
         $("err").textContent = "No Flowbin pages were found on this address.";
         return;
       }
-      function map_p(p) {
-        return (p.title + ".\n") + clean(p.body);
-      }
-      $("data").value = ((($("data").value + "\n\n") + ps.map(map_p).join("\n\n"))).trim();
+      $("data").value = ((($("data").value + "\n\n") + ps.map((p) => ((p.title + ".\n") + clean(p.body))).join("\n\n"))).trim();
       stats();
     } catch (__e4) {
       {
@@ -497,15 +425,12 @@
       }
     }
   }
-  $("pages").addEventListener("click", on_click_7);
-  async function on_click_8() {
+  $("pages").addEventListener("click", on_click_4);
+  async function on_click_5() {
     let j;
     try {
       j = await ((await fetch("libfacts.json?v=20261214b"))).json();
-      function map_x_2(x) {
-        return x.a;
-      }
-      $("data").value = ((($("data").value + "\n\n") + j.items.map(map_x_2).join("\n"))).trim();
+      $("data").value = ((($("data").value + "\n\n") + j.items.map((x) => x.a).join("\n"))).trim();
       stats();
     } catch (__e5) {
       {
@@ -514,22 +439,19 @@
       }
     }
   }
-  $("shelf").addEventListener("click", on_click_8);
-  function on_click_9(e) {
+  $("shelf").addEventListener("click", on_click_5);
+  function on_click_6(e) {
     let b;
     b = e.target.closest("button");
     if (!b) {
       return;
     }
     mode = b.dataset.t;
-    function each_x(x) {
-      return x.classList.toggle("on", (x === b));
-    }
-    document.querySelectorAll("#tabs button").forEach(each_x);
+    document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", (x === b)));
     $("prompt").placeholder = (mode === "ask") ? "What is a bear?" : "Once upon a time";
     ui();
   }
-  $("tabs").addEventListener("click", on_click_9);
+  $("tabs").addEventListener("click", on_click_6);
   $("go").addEventListener("click", go);
   function on_keydown(e) {
     if ((e.key === "Enter") && (!$("go").disabled)) {
@@ -537,32 +459,26 @@
     }
   }
   $("prompt").addEventListener("keydown", on_keydown);
-  function on_click_10() {
+  function on_click_7() {
     navigator.clipboard && navigator.clipboard.writeText($("out").textContent);
   }
-  $("copy").addEventListener("click", on_click_10);
-  function on_change_2(e) {
-    return load(e.target.value);
-  }
-  $("models").addEventListener("change", on_change_2);
-  function on_click_11() {
+  $("copy").addEventListener("click", on_click_7);
+  $("models").addEventListener("change", (e) => load(e.target.value));
+  function on_click_8() {
     $("models").value = "";
     load("");
   }
-  $("newm").addEventListener("click", on_click_11);
+  $("newm").addEventListener("click", on_click_8);
   $("export").addEventListener("click", exportModel);
-  function on_click_12() {
-    return $("impIn").click();
-  }
-  $("import").addEventListener("click", on_click_12);
-  function on_change_3(e) {
+  $("import").addEventListener("click", () => $("impIn").click());
+  function on_change_2(e) {
     if (e.target.files[0]) {
       importModel(e.target.files[0]);
     }
     e.target.value = "";
   }
-  $("impIn").addEventListener("change", on_change_3);
-  async function on_click_13() {
+  $("impIn").addEventListener("change", on_change_2);
+  async function on_click_9() {
     if ((current && current.id) && confirm((("Delete \"" + current.name) + "\"?"))) {
       await rem(current.id);
       current = null;
@@ -571,7 +487,7 @@
       load("");
     }
   }
-  $("del").addEventListener("click", on_click_13);
+  $("del").addEventListener("click", on_click_9);
   stats();
   sizeUi();
   ui();
