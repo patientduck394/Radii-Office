@@ -73,7 +73,7 @@
   function insert(pieces) {
     if (!st.sel || st.busy) return; var e0 = st.sel, code = codeFor(e0, st.color), text = st.text || 'Aa'; st.busy = 1; toast('Lib is building your chip...');
     PL.kdChip(code, text, { name: e0.name, scale: 1, dark: pageDark() }).then(function (chip) {
-      var p = pg(), base = p.wb ? 1000 : Math.min(p.w, p.h), sc = (base * 0.075 / chip.H0) * st.size / 100;
+      var p = pg(), base = p.wb && P.unit ? P.unit() : p.wb ? 1000 : Math.min(p.w, p.h), sc = (base * 0.075 / chip.H0) * st.size / 100;
       chip.w = Math.max(8, Math.round(chip.W0 * sc)); chip.h = Math.max(8, Math.round(chip.H0 * sc)); if (chip.kd) chip.kd.sc0 = sc;   /* the size it was made at: its border and text are drawn at this size (a later resize stretches the middle) */
       if (st.replace) { var old = p.els.filter(function (x) { return x.id === st.replace; })[0]; if (old) { var s0 = old.h / (old.H0 || old.h); chip.w = Math.round(chip.W0 * s0); chip.h = Math.round(chip.H0 * s0); if (chip.kd) chip.kd.sc0 = s0; Object.assign(old, { parts: chip.parts, W0: chip.W0, H0: chip.H0, w: chip.w, h: chip.h, kd: chip.kd, name: chip.name }); P.drawPage(); P.commit(); P.select([old.id]); P.render && P.render(); toast('Style changed!'); st.replace = null; close(); return; } }
       P.addEl(chip); if (pieces) { disassemble(chip.id); toast('Inserted as grouped pieces!'); } else toast('Chip inserted! Resize it, or Disassemble it to tinker!');

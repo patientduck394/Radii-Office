@@ -78,7 +78,7 @@
     if (opt.bg !== false) { var b = pg.bg || { t: 'solid', c: '#ffffff' }; if (b.t === 'grad') { var d = PL.svgGradDef('pbg', b, pg.w, pg.h); defs.push(d.replace(/^<defs>|<\/defs>$/g, '')); bg = '<rect width="' + pg.w + '" height="' + pg.h + '" fill="url(#pbg)"/>'; } else bg = '<rect width="' + pg.w + '" height="' + pg.h + '" fill="' + esc(b.c || '#ffffff') + '"/>'; }
     var out = '';
     for (var i = 0; i < pg.els.length; i++) {
-      var te = pg.els[i]; if (PL.eraseHidden && PL.eraseHidden(te)) continue;
+      var te = pg.els[i]; if ((PL.eraseHidden && PL.eraseHidden(te)) || (PL.clipHidden && PL.clipHidden(pg, te))) continue;
       var er = PL.erasersFor ? PL.erasersFor(pg, te) : [], cb = PL.clipOf ? PL.clipOf(pg, te) : null, piece = await one(te, ctx, false);
       if (piece && (er.length || cb)) {   // erasing and clipping become a mask on the layer, drawn in page coordinates
         var mid = 'em' + i; defs.push('<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + n2(pg.w) + '" height="' + n2(pg.h) + '"><rect width="' + n2(pg.w) + '" height="' + n2(pg.h) + '" fill="' + (cb ? '#000' : '#fff') + '"/>' + (cb ? PL.areaG(cb, '#fff') : '') + er.map(function (o) { return PL.areaG(o, '#000'); }).join('') + '</mask>');

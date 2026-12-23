@@ -261,6 +261,8 @@
     return b && b.type === 'shape' && !b.hidden && bi < at ? b : null;
   };
   PL.eraseMap = function (pg) { var m = {}; pg.els.forEach(function (t) { var l = PL.erasersFor(pg, t); if (l.length) m[t.id] = l; }); return m; };
+  /* Intersect behaviour: a frame that other layers are clipped into is not drawn itself, only what overlaps it is (unless it is set to stay visible) */
+  PL.clipHidden = function (pg, e) { return !!(pg && e && e.type === 'shape' && !e.clipKeep && pg.els.some(function (o) { return o.clip === e.id && !o.hidden; })); };
   PL.eraseHidden = function (e) { return !!(e.erase && e.erase.hide && (e.erase.auto || (e.erase.ids && e.erase.ids.length))); };
   PL.areaG = function (o, col) { var rd = function (n) { return +n.toFixed(3); }, ar = PL.areaOf(o); return '<g transform="translate(' + rd(o.x + o.w / 2) + ' ' + rd(o.y + o.h / 2) + ') rotate(' + rd(o.rot || 0) + ') scale(' + (o.flipX ? -1 : 1) + ' ' + (o.flipY ? -1 : 1) + ') translate(' + rd(-o.w / 2) + ' ' + rd(-o.h / 2) + ')"><path d="' + PL.shapeD(o) + '"' + (PL.evenOdd(o) ? ' fill-rule="evenodd"' : '') + ' fill="' + (ar.fill ? col : 'none') + '"' + (ar.stroke ? ' stroke="' + col + '" stroke-width="' + ar.stroke + '" stroke-linecap="round" stroke-linejoin="round"' : '') + '/></g>'; };
   PL.eraseCss = function (pg, t) {
@@ -275,7 +277,7 @@
     return '-webkit-mask-image:' + u + ';mask-image:' + u + ';-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:' + W + 'px ' + H + 'px;mask-size:' + W + 'px ' + H + 'px;-webkit-mask-position:' + -m + 'px ' + -m + 'px;mask-position:' + -m + 'px ' + -m + 'px;-webkit-mask-clip:no-clip;mask-clip:no-clip;';
   };
   function drawEl(ctx, e, imgs) {
-    if (PL.eraseHidden(e)) return;
+    if (PL.eraseHidden(e) || (PL._pg && PL.clipHidden(PL._pg, e))) return;
     var og = PL._pg && PL._pg.els.filter(function (o) { return o.id === e.id; })[0], same = og && og.x === e.x && og.y === e.y && (og.rot || 0) === (e.rot || 0) && og.w === e.w && og.h === e.h;   // only the layer drawn in its real place is erased or clipped
     var er = same && PL._er && PL._er[e.id], cb = same ? PL.clipOf(PL._pg, e) : null;
     if (((!er || !er.length) && !cb) || !ctx.getTransform) { drawEl0(ctx, e, imgs); return; }

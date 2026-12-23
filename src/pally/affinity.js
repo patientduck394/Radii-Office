@@ -83,12 +83,19 @@
     var base = l[0], rest = l.slice(1);
     if (rest.every(function (e) { return e.clip === base.id; })) { rest.forEach(function (e) { delete e.clip; }); P.drawPage(); P.commit(); X.toast('Clipping released!'); return; }
     if (base.type !== 'shape') { X.toast('The lowest one has to be a shape or a line, because it becomes the frame!'); return; }
-    rest.forEach(function (e) { e.clip = base.id; }); P.drawPage(); P.commit(); X.toast('Clipped! Everything above the bottom shape now shows only inside it. Press Ctrl+M again to release!');
+    rest.forEach(function (e) { e.clip = base.id; }); P.drawPage(); P.commit(); delete base.clipKeep; X.toast('Clipped! Only the part where they overlap shows. Ctrl+M again releases it, Ctrl+Shift+M shows the frame too!');
+  }
+  /* Ctrl+Shift+M: show or hide the frame itself (by default only the overlapping part shows, like Intersect) */
+  function keepFrame() {
+    var d = P.doc(), pg = d.pages[d.cur], l = X.sels(), fr = null;
+    l.forEach(function (e) { if (!fr) fr = e.clip ? pg.els.filter(function (o) { return o.id === e.clip; })[0] : pg.els.some(function (o) { return o.clip === e.id; }) ? e : null; });
+    if (!fr) { X.toast('Pick a clipped layer or its frame first!'); return; }
+    fr.clipKeep = !fr.clipKeep; if (!fr.clipKeep) delete fr.clipKeep; P.drawPage(); P.commit(); X.toast(fr.clipKeep ? 'The frame stays visible now!' : 'Only the overlapping part shows now!');
   }
   mk('clip', 'Clip', function () { clipSel(); });
   document.addEventListener('keydown', function (e) {
-    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || String(e.key).toLowerCase() !== 'm') return; var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
-    e.preventDefault(); clipSel();
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || String(e.key).toLowerCase() !== 'm') return; var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    e.preventDefault(); if (e.shiftKey) keepFrame(); else clipSel();
   }, true);
 
   /* ---------- Erase fills: the picked shape cuts its own fill area out of the layers you tick behind it ---------- */
