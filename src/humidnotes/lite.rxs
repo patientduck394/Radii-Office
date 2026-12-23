@@ -1,0 +1,155 @@
+# @license = Unlicense
+# Humidnotes in Radix: notebooks, notes, tags, search and a live Keydown preview.
+# It uses the same "hn-data" box as the full app, so your notes are already here.
+page "Humidnotes"
+wide
+accent teal
+
+title "Humidnotes"
+search: input "Search"
+view: menu
+order: menu "Newest", "Oldest", "Title"
+row search, view, order
+new: button "New note"
+pin: button "Pin"
+bin: button "Trash"
+back: button "Restore"
+row new, pin, bin, back
+shown: items
+name: input "Title"
+tags: input "Tags, separated by commas"
+body: textbox "Write in Keydown"
+page_view: preview
+editor: box name, tags, body, page_view
+columns shown, editor
+
+data = shared_get("hn-data", None)
+if data == None or "notes" not in data:
+    data = {"notes": [], "notebooks": [{"id": "n1", "name": "My notes", "color": "#22d3c5"}]}
+current = None
+listed = []
+
+def save():
+    shared_set("hn-data", data)
+
+def books():
+    return {b["name"]: b["id"] for b in data["notebooks"]}
+
+def find_notes():
+    where = view.value
+    words = search.value.lower()
+    found = []
+    for n in data["notes"]:
+        text = n["title"] + " " + n["body"] + " " + " ".join(n.get("tags", []))
+        if bool(n.get("trashed")) != (where == "Trash"):
+            continue
+        if where == "Pinned" and not n.get("pinned"):
+            continue
+        if where in books() and n.get("nb") != books()[where]:
+            continue
+        if words in text.lower():
+            found.append(n)
+    if order.value == "Title":
+        found = sorted(found, key=lambda n: n["title"].lower())
+    else:
+        found = sorted(found, key=lambda n: n.get("updated", 0), reverse=order.value == "Newest")
+    return sorted(found, key=lambda n: not n.get("pinned"))
+
+def draw_list():
+    listed.clear()
+    listed.extend(find_notes())
+    shown.items = [("* " if n.get("pinned") else "") + (n["title"] or "Untitled") for n in listed]
+    if current in listed:
+        shown.selected = listed.index(current)
+
+def draw_note():
+    editor.hidden = current == None
+    if current == None:
+        return
+    name.value = current["title"]
+    tags.value = ", ".join(current.get("tags", []))
+    body.value = current["body"]
+    page_view.keydown = current["body"]
+    pin.text = "Unpin" if current.get("pinned") else "Pin"
+    bin.text = "Delete forever" if current.get("trashed") else "Trash"
+    back.hidden = not current.get("trashed")
+
+def pick(n):
+    global current
+    current = n
+    draw_note()
+    draw_list()
+
+def changed(field, value):
+    if current != None:
+        current[field] = value
+        current["updated"] = clock()
+        save()
+        draw_list()
+
+@click(new)
+def make_note(ev):
+    now = clock()
+    where = books().get(view.value, data["notebooks"][0]["id"])
+    n = {"id": str(now), "title": "", "body": "", "nb": where, "tags": [], "pinned": False, "trashed": False, "created": now, "updated": now}
+    data["notes"].insert(0, n)
+    save()
+    if view.value == "Trash":
+        view.value = "All notes"
+    pick(n)
+    name.focus()
+
+@click(shown)
+def open_note(ev):
+    pick(listed[ev.index])
+
+@click(pin)
+def toggle_pin(ev):
+    changed("pinned", not current.get("pinned"))
+    draw_note()
+
+@click(bin)
+def trash_note(ev):
+    if current.get("trashed"):
+        if ask("Delete this note forever?"):
+            data["notes"].remove(current)
+            save()
+            pick(None)
+    else:
+        changed("trashed", True)
+        pick(None)
+
+@click(back)
+def restore_note(ev):
+    changed("trashed", False)
+    pick(None)
+
+@change(name)
+def new_title(ev):
+    changed("title", name.value)
+
+@change(tags)
+def new_tags(ev):
+    changed("tags", [t.strip() for t in tags.value.split(",") if t.strip()])
+
+@change(body)
+def new_body(ev):
+    changed("body", body.value)
+    page_view.keydown = body.value
+
+@change(search)
+def searching(ev):
+    draw_list()
+
+@change(view)
+def other_view(ev):
+    pick(None)
+
+@change(order)
+def other_order(ev):
+    draw_list()
+
+@on("open")
+def start(ev):
+    view.options = ["All notes", "Pinned", "Trash"] + list(books())
+    pick(None)
