@@ -92,16 +92,46 @@
   }, true);
 
   /* ---------- Erase fills: the picked shape cuts its own fill area out of the layers you tick behind it ---------- */
+  /* the custom checkbox used by the erase menu and by the Layers list while an erasing shape is picked */
+  function cbox(on, label, attrs) { return '<label class="pcb' + (on ? ' on' : '') + '"><input type="checkbox"' + (on ? ' checked' : '') + (attrs || '') + '><i><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></i>' + (label ? '<span>' + label + '</span>' : '') + '</label>'; }
+  function eraserOf() { var l = X.sels(); return l.length === 1 && l[0].type === 'shape' ? l[0] : null; }
+  function ensure(e) { if (!e.erase) e.erase = { auto: true, skip: [], add: [], hide: false }; else if (!e.erase.auto && e.erase.ids) { var d = P.doc(), pg = d.pages[d.cur], ids = e.erase.ids; e.erase = { auto: true, skip: pg.els.filter(function (o) { return o !== e && pg.els.indexOf(o) < pg.els.indexOf(e) && ids.indexOf(o.id) < 0; }).map(function (o) { return o.id; }), add: ids.slice(), hide: !!e.erase.hide }; } e.erase.skip = e.erase.skip || []; e.erase.add = e.erase.add || []; return e.erase; }
+  function nameOf(o) { return o.type === 'text' ? '“' + String(o.text || '').slice(0, 22) + '”' : o.type === 'image' ? 'Picture' : o.type === 'chip' ? (o.name || 'Chip') : ((PLg.SHAPES[o.shape] || { name: 'Shape' }).name); }
+  var eraseOpen = null;   // the id of the shape whose Erase fills menu is open
+  function redo() { P.drawPage(); P.commit(); if (window.PallyInspector) PallyInspector.render(); }
+  /* layer o is ticked or unticked for the erasing shape e */
+  function setTarget(e, o, on) {
+    var er = ensure(e), has = function (k, id) { return er[k].indexOf(id) >= 0; }, drop = function (k, id) { er[k] = er[k].filter(function (x) { return x !== id; }); };
+    if (on) { drop('skip', o.id); if (!PLg.overlaps(e, o) && !has('add', o.id)) er.add.push(o.id); } else { drop('add', o.id); if (!has('skip', o.id)) er.skip.push(o.id); }
+    redo();
+  }
+  window.PallyErase = {
+    /* the Layers list asks for a box for each layer behind the picked erasing shape */
+    box: function (o) {
+      var e = eraserOf(); if (!e || !e.erase || o === e || o.type === 'adjust') return ''; var d = P.doc(), pg = d.pages[d.cur]; if (pg.els.indexOf(o) >= pg.els.indexOf(e)) return '';
+      var on = PLg.erases(e, o); return '<span class="ecb" title="' + (on ? 'This shape erases it. Click to stop.' : 'Click to erase this shape\'s area from this layer.') + '">' + cbox(on, '', ' data-ecb="' + o.id + '"') + '</span>';
+    },
+    badge: function (o) { return o.erase ? '<em class="ebadge" title="This shape erases part of the layers behind it">erases</em>' : o.clip ? '<em class="ebadge" title="Clipped inside the shape underneath">clipped</em>' : ''; },
+    toggle: function (id, on) { var e = eraserOf(), d = P.doc(), o = d.pages[d.cur].els.filter(function (x) { return x.id === id; })[0]; if (e && o) setTarget(e, o, on); }
+  };
   mk('erase', 'Erase fills', function (a) {
-    var l = X.sels(), e = l.length === 1 && l[0].type === 'shape' ? l[0] : null;
-    if (!e) { X.open(a, '<h5>Erase fills</h5><p class="pro-none">Pick one shape that sits in front of other layers. It will erase its own fill area from the layers you choose, and nothing else!</p>'); return; }
-    var d = P.doc(), pg = d.pages[d.cur], at = pg.els.indexOf(e), behind = pg.els.slice(0, at).filter(function (o) { return o.type !== 'adjust'; }).reverse(), on = (e.erase && e.erase.ids) || [];
-    var nameOf = function (o) { return o.type === 'text' ? '“' + String(o.text || '').slice(0, 22) + '”' : o.type === 'image' ? 'Picture' : o.type === 'chip' ? (o.name || 'Chip') : ((PLg.SHAPES[o.shape] || { name: 'Shape' }).name); };
-    var rows = behind.length ? behind.map(function (o, i) { return '<label class="pro-row"><input type="checkbox" data-id="' + o.id + '"' + (on.indexOf(o.id) >= 0 ? ' checked' : '') + '> ' + nameOf(o) + ' <em>layer ' + (behind.length - i) + '</em></label>'; }).join('') : '<p class="pro-none">There is nothing behind this shape yet!</p>';
-    X.open(a, '<h5>Erase fills</h5><p class="pro-none">This shape erases its fill area from the layers you tick. The other layers stay whole, and nothing is deleted!</p>' + rows + (behind.length ? '<div class="pro-row"><button class="pro-go" data-a="all">Tick all</button><button class="pro-go" data-a="none">Tick none</button></div>' : '') + '<label class="pro-row"><input type="checkbox" id="aeh"' + (e.erase && e.erase.hide ? ' checked' : '') + '> Hide this shape (use it only as an eraser)</label>', function (p) {
-      var save = function () { var ids = [].map.call(p.querySelectorAll('[data-id]:checked'), function (c) { return c.dataset.id; }); if (ids.length) e.erase = { ids: ids, hide: p.querySelector('#aeh').checked }; else delete e.erase; P.drawPage(); P.commit(); };
-      p.querySelectorAll('[data-id], #aeh').forEach(function (c) { c.onchange = save; });
-      var all = p.querySelector('[data-a=all]'), none = p.querySelector('[data-a=none]'); if (all) all.onclick = function () { p.querySelectorAll('[data-id]').forEach(function (c) { c.checked = true; }); save(); }; if (none) none.onclick = function () { p.querySelectorAll('[data-id]').forEach(function (c) { c.checked = false; }); save(); };
+    var e = eraserOf();
+    if (!e) { X.open(a, '<h5>Erase fills</h5><p class="pro-none">Pick one shape that sits in front of other layers. It will erase its own area from the layers behind it, and nothing else!</p>'); return; }
+    eraseOpen = e.id; if (window.PallyInspector && PallyInspector.showLayers) PallyInspector.showLayers();
+    var d = P.doc(), pg = d.pages[d.cur], at = pg.els.indexOf(e), behind = pg.els.slice(0, at).filter(function (o) { return o.type !== 'adjust'; }).reverse();
+    var body = function () {
+      var er = e.erase, on = !!er, rows = '';
+      if (on) rows = behind.length ? behind.map(function (o) { var t = PLg.erases(e, o), touch = PLg.overlaps(e, o); return '<div class="pro-row erow' + (touch || t ? '' : ' dim') + '">' + cbox(t, nameOf(o) + (touch ? '' : ' <em>(not touching)</em>'), ' data-id="' + o.id + '"') + '</div>'; }).join('') : '<p class="pro-none">There is nothing behind this shape yet!</p>';
+      return '<h5>Erase fills</h5><p class="pro-none">This shape erases its own area from the layers behind it. It follows the shape as you move it, so you do not have to tick things again. The same boxes appear in the Layers list!</p><div class="pro-row">' + cbox(on, 'Erase from the layers behind', ' id="aeon"') + '</div>' + (on ? '<div class="pro-row">' + cbox(!!er.hide, 'Hide this shape (use it only as an eraser)', ' id="aeh"') + '</div><h5>Erasing from</h5><div class="elist">' + rows + '</div>' : '');
+    };
+    X.open(a, body(), function (p) {
+      var wire = function () {
+        p.querySelector('#aeon').onchange = function (ev) { if (ev.target.checked) ensure(e); else delete e.erase; redo(); p.innerHTML = body(); wire(); };
+        var h = p.querySelector('#aeh'); if (h) h.onchange = function () { e.erase.hide = h.checked; redo(); };
+        p.querySelectorAll('[data-id]').forEach(function (c) { c.onchange = function () { var o = pg.els.filter(function (x) { return x.id === c.dataset.id; })[0]; if (o) { setTarget(e, o, c.checked); c.closest('.pcb').classList.toggle('on', c.checked); } }; });
+        p.querySelectorAll('.pcb input').forEach(function (c) { c.addEventListener('change', function () { c.closest('.pcb').classList.toggle('on', c.checked); }); });
+      };
+      wire();
     });
   });
 

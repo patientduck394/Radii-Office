@@ -238,9 +238,22 @@
     if (!o.fill && sw) return { fill: true, stroke: sw };
     return { fill: true, stroke: 0 };
   };
+  /* where a layer sits on the page, as a plain box (turned shapes get the box around them); used to tell what an eraser is covering */
+  PL.boxOf = function (e) {
+    var cx = e.x + e.w / 2, cy = e.y + e.h / 2, r = (e.rot || 0) * Math.PI / 180, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r)), m = (e.sw > 0 && e.stroke ? e.sw : 0), w = e.w * c + e.h * s + m * 2, h = e.w * s + e.h * c + m * 2;
+    return { x1: cx - w / 2, y1: cy - h / 2, x2: cx + w / 2, y2: cy + h / 2 };
+  };
+  PL.overlaps = function (a, b) { var p = PL.boxOf(a), q = PL.boxOf(b); return p.x1 < q.x2 && p.x2 > q.x1 && p.y1 < q.y2 && p.y2 > q.y1; };
+  /* e.erase = { auto: true, skip: [ids], add: [ids], hide }: the shape erases from every layer behind it that it covers, now and as it moves, except the ones skipped.
+     (An older e.erase = { ids } erases only the listed layers.) */
+  PL.erases = function (o, t) {
+    var er = o.erase; if (!er || o === t) return false;
+    if (er.auto) { if ((er.skip || []).indexOf(t.id) >= 0) return false; if ((er.add || []).indexOf(t.id) >= 0) return true; return PL.overlaps(o, t); }
+    return !!(er.ids && er.ids.indexOf(t.id) >= 0);
+  };
   PL.erasersFor = function (pg, t) {
     if (!pg || !t || t.type === 'adjust') return []; var at = pg.els.indexOf(t); if (at < 0) return [];
-    return pg.els.filter(function (o, i) { return i > at && !o.hidden && o.type === 'shape' && o.erase && o.erase.ids && o.erase.ids.indexOf(t.id) >= 0; });
+    return pg.els.filter(function (o, i) { return i > at && !o.hidden && o.type === 'shape' && o.erase && PL.erases(o, t); });
   };
   /* Clipping (Ctrl+M): t.clip = the id of the shape underneath it; only the part of t that lies inside that shape shows (like trimming) */
   PL.clipOf = function (pg, t) {
@@ -248,7 +261,7 @@
     return b && b.type === 'shape' && !b.hidden && pg.els.indexOf(b) < at ? b : null;
   };
   PL.eraseMap = function (pg) { var m = {}; pg.els.forEach(function (t) { var l = PL.erasersFor(pg, t); if (l.length) m[t.id] = l; }); return m; };
-  PL.eraseHidden = function (e) { return !!(e.erase && e.erase.hide && e.erase.ids && e.erase.ids.length); };
+  PL.eraseHidden = function (e) { return !!(e.erase && e.erase.hide && (e.erase.auto || (e.erase.ids && e.erase.ids.length))); };
   PL.eraseCss = function (pg, t) {
     var er = PL.erasersFor(pg, t), cb = PL.clipOf(pg, t); if (!er.length && !cb) return ''; var m = 160, W = Math.ceil(t.w + 2 * m), H = Math.ceil(t.h + 2 * m), rd = function (n) { return +n.toFixed(3); };
     var outer = 'translate(' + rd(t.w / 2) + ' ' + rd(t.h / 2) + ') scale(' + (t.flipX ? -1 : 1) + ' ' + (t.flipY ? -1 : 1) + ') rotate(' + rd(-(t.rot || 0)) + ') translate(' + rd(-(t.x + t.w / 2)) + ' ' + rd(-(t.y + t.h / 2)) + ')';

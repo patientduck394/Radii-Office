@@ -263,7 +263,7 @@
   function startMove(ev, hit) {
     var list = selEls().filter(function (e) { return !e.locked && !e.lockPos; }); if (!list.length) return;
     var p0 = pt(ev), starts = list.map(function (e) { return [e.id, e.x, e.y]; }), b0 = bboxOf(list), moved = false;
-    drag(function (m) { var p1 = pt(m), dx = p1.x - p0.x, dy = p1.y - p0.y; if (!moved && Math.abs(dx) + Math.abs(dy) < 3 / Z) return; moved = true; var s = m.altKey ? [dx, dy] : snapMove(list, dx, dy, b0); starts.forEach(function (st) { var e = E(st[0]); e.x = st[1] + s[0]; e.y = st[2] + s[1]; var n = nodes[e.id]; if (n) { n.style.left = e.x + 'px'; n.style.top = e.y + 'px'; } }); drawSel(); },
+    drag(function (m) { var p1 = pt(m), dx = p1.x - p0.x, dy = p1.y - p0.y; if (!moved && Math.abs(dx) + Math.abs(dy) < 3 / Z) return; moved = true; var s = m.altKey ? [dx, dy] : snapMove(list, dx, dy, b0); starts.forEach(function (st) { var e = E(st[0]); e.x = st[1] + s[0]; e.y = st[2] + s[1]; var n = nodes[e.id]; if (n) { n.style.left = e.x + 'px'; n.style.top = e.y + 'px'; } }); liveMasks(starts.map(function (st) { return st[0]; })); drawSel(); },
       function () { guidesShow([]); if (moved) commit(); });
   }
   function startResize(ev, h, e) {
@@ -290,7 +290,13 @@
     var c = { x: e.x + e.w / 2, y: e.y + e.h / 2 };
     drag(function (m) { var p = pt(m), ang = Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI + 90; if (m.shiftKey) ang = Math.round(ang / 15) * 15; else { var r = Math.round(ang / 45) * 45; if (Math.abs(ang - r) < 3) ang = r; } e.rot = ((Math.round(ang * 10) / 10) % 360 + 360) % 360; if (e.rot > 180) e.rot -= 360; redrawOne(e); drawSel(); }, function () { commit(); drawBar(); });
   }
-  function redrawOne(e) { var old = nodes[e.id]; if (!old) return; var n = paintEl(el('div'), e); old.replaceWith(n); nodes[e.id] = n; }
+  /* erasing and clipping follow the shapes while they are dragged or changed: every layer that depends on a moving one gets its mask made again */
+  function liveMasks(ids) {
+    var p = pg(); if (!PL.eraseCss || !p.els.some(function (o) { return o.erase || o.clip; })) return; var moved = {}; ids.forEach(function (i) { moved[i] = 1; });
+    var anyEr = p.els.some(function (o) { return moved[o.id] && o.erase; });
+    p.els.forEach(function (o) { var n = nodes[o.id]; if (!n || o.type === 'adjust') return; if (moved[o.id] || (o.clip && moved[o.clip]) || anyEr) n.style.cssText = elStyle(o); });
+  }
+  function redrawOne(e) { var old = nodes[e.id]; if (!old) return; var n = paintEl(el('div'), e); old.replaceWith(n); nodes[e.id] = n; liveMasks([e.id]); }
   function startMarquee(ev) {
     var p0 = pt(ev), box = el('div', 'marq'); $('over').appendChild(box); var add = ev.shiftKey, base = add ? sel.slice() : [], moved = false;
     if (!add) { sel = []; drawSel(); drawBar(); renderLayers(); }

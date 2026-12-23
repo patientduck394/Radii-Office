@@ -140,3 +140,15 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
 .wpbar .wpl { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; color: var(--g13); font-weight: 600; } .wpbar .wpl input[type=range] { width: 96px; }
 .wpbar em { min-width: 56px; }
 .wpbar { z-index: 210; }
+
+/* custom checkboxes (the erase menu and the Layers list) */
+.pcb { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; line-height: 1.2; user-select: none; }
+.pcb input { position: absolute; opacity: 0; width: 0; height: 0; }
+.pcb i { flex: none; width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--dim, #7c869a); background: transparent; display: grid; place-items: center; transition: background .15s, border-color .15s, transform .2s cubic-bezier(.34, 1.56, .64, 1); }
+.pcb i svg { width: 12px; height: 12px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .2s; }
+.pcb.on i, .pcb input:checked + i { background: var(--acc, #22d3ee); border-color: var(--acc, #22d3ee); } .pcb.on i svg, .pcb input:checked + i svg { stroke-dashoffset: 0; }
+.pcb:hover i { transform: scale(1.1); } .pcb input:focus-visible + i { outline: 2px solid var(--acc, #22d3ee); outline-offset: 2px; }
+.pcb em { opacity: .6; font-style: normal; }
+.erow.dim { opacity: .55; } .elist { max-height: 240px; overflow: auto; } .elist .erow { margin-top: 6px; }
+.ecb { display: inline-flex; margin: 0 2px 0 0; } .ecb .pcb i { width: 16px; height: 16px; border-radius: 5px; }
+.ebadge { font-style: normal; font-size: 10px; font-weight: 700; padding: 1px 6px; margin-left: 6px; border-radius: 99px; background: var(--acc, #22d3ee); color: var(--on-acc, #04222b); }

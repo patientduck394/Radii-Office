@@ -110,7 +110,7 @@
   var kindF = 'all', collapsedG = {}, lyAnchor = null;
   function kindOf(e) { return e.type === 'text' ? 'text' : e.type === 'image' ? 'image' : e.type === 'adjust' ? 'adjust' : e.shape === 'path' ? 'path' : 'shape'; }
   function nameOf(e) { return e.name ? String(e.name).slice(0, 40) : e.type === 'adjust' ? 'Adjustment' : e.type === 'text' ? (e.text || 'Text').replace(/\s+/g, ' ').slice(0, 26) : e.type === 'image' ? 'Picture' : e.shape === 'path' ? 'Path' : ((window.PL.SHAPES[e.shape] || {}).name || 'Shape'); }
-  function row(e, ids, ind) { var dp = ind === true ? 1 : (+ind || 0); return '<div class="lyr' + (ids.indexOf(e.id) >= 0 ? ' on' : '') + (e.hidden ? ' hid' : '') + (dp ? ' ind' : '') + '"' + (dp ? ' style="margin-left:' + dp * 16 + 'px"' : '') + ' draggable="true" data-id="' + e.id + '"><button class="eye" data-hid title="Hide or show">' + V('eye') + '</button>' + thumb(e) + '<span class="nm">' + esc(nameOf(e)) + '</span><button class="lk' + (e.locked ? ' on' : '') + '" data-lk title="Lock or unlock">' + V(e.locked ? 'lock' : 'lock-open') + '</button></div>'; }
+  function row(e, ids, ind) { var dp = ind === true ? 1 : (+ind || 0); return '<div class="lyr' + (ids.indexOf(e.id) >= 0 ? ' on' : '') + (e.hidden ? ' hid' : '') + (dp ? ' ind' : '') + '"' + (dp ? ' style="margin-left:' + dp * 16 + 'px"' : '') + ' draggable="true" data-id="' + e.id + '"><button class="eye" data-hid title="Hide or show">' + V('eye') + '</button>' + (window.PallyErase ? PallyErase.box(e) : '') + thumb(e) + '<span class="nm">' + esc(nameOf(e)) + '</span>' + (window.PallyErase ? PallyErase.badge(e) : '') + '<button class="lk' + (e.locked ? ' on' : '') + '" data-lk title="Lock or unlock">' + V(e.locked ? 'lock' : 'lock-open') + '</button></div>'; }
   function layers() {
     var p = pg(), ids = P.sel(), e0 = sels()[0], list = p.els.slice().reverse(), seenG = {}, gi = 0;
     var h = '<div class="lyk"><label class="ifd"><i>Kind</i><select id="lykind">' + [['all', 'All'], ['shape', 'Shapes'], ['path', 'Paths'], ['text', 'Text'], ['image', 'Pictures'], ['adjust', 'Adjustments']].map(function (k) { return '<option value="' + k[0] + '"' + (kindF === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select></label></div>';
@@ -188,6 +188,7 @@
   }
   window.PallyAdjustAdd = addAdjust; window.PallyAdjustMenu = adjMenu;
   function wireLy() {
+    lyBox.querySelectorAll('[data-ecb]').forEach(function (c) { var w = c.closest('.ecb'); ['click', 'mousedown', 'pointerdown', 'dragstart'].forEach(function (t) { w.addEventListener(t, function (ev) { ev.stopPropagation(); }); }); c.onchange = function () { PallyErase.toggle(c.dataset.ecb, c.checked); }; });
     var ks = lyBox.querySelector('#lykind'); if (ks) ks.onchange = function () { kindF = ks.value; renderLy(); };
     lyBox.querySelectorAll('[data-la]').forEach(function (b) { b.onclick = function () { var a = b.dataset.la; if (a === 'adj') adjMenu(b); else if (a === 'fx') { if (window.PallyLayerStyle) PallyLayerStyle(); } else if (a === 'group') { var l = sels(); if (l.length < 2) { X.toast('Pick two or more layers to group them!'); return; } PL.groupEls(pg(), l); PL.gNormalize(pg()); P.drawPage(); P.commit(); render(); } else if (a === 'new') { P.addShape('rect'); } else if (a === 'dup') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', ctrlKey: true, bubbles: true })); else if (a === 'del') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true })); }; });
     lyBox.querySelectorAll('[data-lockall]').forEach(function (b) { b.onclick = function () { var l = sels(), to = !l.every(function (e) { return e.locked; }); l.forEach(function (e) { e.locked = to; }); P.drawPage(); P.commit(); render(); }; });
@@ -339,5 +340,5 @@
   });
   var sh = document.getElementById('sharebtn'); if (sh) { var sp = sh.querySelector('span[data-i]'); if (sp) sp.innerHTML = V('users'); }
   render();
-  window.PallyInspector = { render: render, align: alignSel };
+  window.PallyInspector = { render: render, align: alignSel, showLayers: function () { lyTab = 'layers'; renderLy(); } };
 })();
