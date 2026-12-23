@@ -20,15 +20,17 @@
   const FONT = '"Arial Rounded MT Bold", "Nunito", ui-rounded, "Hiragino Maru Gothic ProN", "Segoe UI", system-ui, sans-serif';
 
   // like the big round pop-ups in the MangoTube player (pause, skip): a glossy disc with a yellow highlight, a dark symbol, and a ring that spreads out and fades
-  function key(c, x, y, letter, col, t, inT, at, label, done, side, shape) {
+  function key(c, x, y, letter, col, t, inT, at, label, done, side, shape, outAt) {
     const D = 190, lt0 = t - inT;
     if (lt0 < 0) return;
     const pressed = t >= at, age = t - at, enter = clamp(lt0 / 0.25, 0, 1);
     // pops in from 55% size with a little overshoot (the player's burst), then floats softly
-    const popIn = 0.55 + 0.45 * back(enter);
+    // the way out is the way in played backwards: it swells a hair, then shrinks to 55% and fades (no zooming in)
+    const ex = clamp((t - outAt) / 0.4, 0, 1), outS = ex > 0 ? 0.55 + 0.45 * back(1 - ex) : 1, outA = 1 - clamp((ex - 0.35) / 0.65, 0, 1);
+    const popIn = ex > 0 ? outS : 0.55 + 0.45 * back(enter);
     const p = push(t, at), squish = 1 - 0.13 * p + (pressed && age > 0.3 ? 0.06 * jig(age - 0.3, 15, 6) : 0);
     const sc = popIn * squish, bob = Math.sin(t * 2 + side * 2) * 5, glow = pressed ? clamp(1 - age / 1.4, 0, 1) : 0;
-    c.save(); c.translate(x, y + bob); c.rotate(side * 0.03 + Math.sin(t * 1.5 + side) * 0.015); c.globalAlpha = clamp(lt0 / 0.15, 0, 1);
+    c.save(); c.translate(x, y + bob); c.rotate(side * 0.03 + Math.sin(t * 1.5 + side) * 0.015); c.globalAlpha = clamp(lt0 / 0.15, 0, 1) * outA;
     // rings that spread out and fade (the player's box-shadow pulse, two of them)
     if (pressed) for (let i = 0; i < 2; i++) { const a = age - i * 0.16; if (a < 0 || a > 0.75) continue; const k = out3(a / 0.75); c.save(); c.globalAlpha *= (1 - k) * 0.85; c.strokeStyle = col; c.lineWidth = 16 * (1 - k) + 2; c.beginPath(); c.arc(0, 0, D / 2 + 6 + k * 92, 0, 7); c.stroke(); c.restore(); }
     if (glow > 0) { const g = c.createRadialGradient(0, 0, D / 3, 0, 0, D * 1.1); g.addColorStop(0, col + '88'); g.addColorStop(1, col + '00'); c.save(); c.globalAlpha *= glow * 0.7; c.fillStyle = g; c.fillRect(-D * 1.2, -D * 1.2, D * 2.4, D * 2.4); c.restore(); }
@@ -45,7 +47,7 @@
     // the label sits in a dark glass pill like the player's little messages, and lights up after the press
     const lt = pressed ? age - 0.05 : lt0 - 0.4;
     if (lt > 0) {
-      const pop = clamp(back(lt / 0.4), 0, 1.3) * (1 + (pressed ? 0.12 * jig(lt, 14, 6) : 0)), txt = pressed ? done : label;
+      const pop = clamp(back(lt / 0.4), 0, 1.3) * (1 + (pressed ? 0.12 * jig(lt, 14, 6) : 0)) * outS, txt = pressed ? done : label;
       c.save(); c.translate(0, D / 2 + 62); c.scale(pop, pop); c.font = '700 40px ' + FONT; const w = c.measureText(txt).width + 64;
       rr(c, -w / 2, -34, w, 68, 34); c.fillStyle = 'rgba(16,14,8,.8)'; c.fill(); c.lineWidth = 3; c.strokeStyle = pressed ? col : 'rgba(255,255,0,.35)'; c.stroke();
       c.fillStyle = pressed ? col : '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 0, 3); c.restore();
@@ -55,17 +57,18 @@
 
   // draws the whole thing centered on (0, 0), V.KEYS_W by V.KEYS_H big
   V.drawKeys = (c, clip, sz) => {
-    const k = Object.assign(V.defaultKeys(), clip.keys || {}), t = Math.max(0, V._t || 0), end = Math.max(1, clip.dur), leave = clamp((t - (end - 0.45)) / 0.45, 0, 1);
-    c.save(); c.translate(0, -30); if (leave > 0) { const s = 1 + leave * 0.3; c.scale(s, s); c.globalAlpha *= 1 - leave; }
+    const k = Object.assign(V.defaultKeys(), clip.keys || {}), t = Math.max(0, V._t || 0), end = Math.max(1, clip.dur);
+    c.save(); c.translate(0, -30);
     // the title on top, in a dark glass pill: "Press  U  and  O"
     const tt = out3((t - 0.05) / 0.4);
-    c.save(); c.globalAlpha *= tt; c.translate(0, -V.KEYS_H / 2 + 24 + (1 - tt) * -24); c.textBaseline = 'middle'; c.font = '700 48px ' + FONT;
+    const tl = clamp((t - (end - 0.3)) / 0.3, 0, 1);   // the title slides back up and fades
+    c.save(); c.globalAlpha *= tt * (1 - tl); c.translate(0, -V.KEYS_H / 2 + 24 + (1 - tt) * -24 - tl * tl * 26); c.textBaseline = 'middle'; c.font = '700 48px ' + FONT;
     const parts = [[k.title + '  ', '#ffffff'], [k.a, k.ca], ['  and  ', '#ffffff'], [k.b, k.cb]]; let tw = 0; parts.forEach((p) => { p[2] = c.measureText(p[0]).width; tw += p[2]; });
     rr(c, -tw / 2 - 36, -40, tw + 72, 80, 40); c.fillStyle = 'rgba(16,14,8,.8)'; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,0,.35)'; c.stroke();
     let x = -tw / 2; c.textAlign = 'left'; parts.forEach((p) => { c.fillStyle = p[1]; c.fillText(p[0], x, 3); x += p[2]; });
     c.restore();
-    key(c, -170, 40, k.a, k.ca, t, 0.15, k.t1, k.la, k.da, -1, 'heart');
-    key(c, 170, 40, k.b, k.cb, t, 0.3, k.t2, k.lb, k.db, 1, 'star');
+    key(c, -170, 40, k.a, k.ca, t, 0.15, k.t1, k.la, k.da, -1, 'heart', end - 0.5);
+    key(c, 170, 40, k.b, k.cb, t, 0.3, k.t2, k.lb, k.db, 1, 'star', end - 0.4);
     c.restore();
   };
 })();
