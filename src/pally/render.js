@@ -86,8 +86,18 @@
   PL.radialGeo = function (g, w, h) { var cx = w / 2, cy = h / 2, px = cx + Math.max(w, h) / 2, py = cy; if (g.p0 && g.p1) { cx = g.p0[0] * w; cy = g.p0[1] * h; px = g.p1[0] * w; py = g.p1[1] * h; } return { cx: cx, cy: cy, R: Math.hypot(px - cx, py - cy) || 1, ang: Math.atan2(py - cy, px - cx), rr: g.rr > 0 ? g.rr : 1 }; };
   /* A pattern fill repeats a small tile. { kind: 'pattern', tw, th, ox, oy, rot, tile } where tile is a color, a gradient, or a list of those (top first), all measured inside the tile. */
   PL.tileList = function (g) { var t = g.tile; return t == null ? [] : Array.isArray(t) ? t : [t]; };
+  /* a pattern with a gradient: g.fg (shapes) and g.bgg (background) are ordinary gradients that flow across the whole picture, and g.pp.name says which shapes cut the shapes' gradient out (the same shapes the tile makes) */
+  PL.patShapes = function (name, tw, th) {
+    var w2 = tw / 2, h2 = th / 2;
+    if (name === 'dots') return '<circle cx="' + w2 + '" cy="' + h2 + '" r="' + Math.min(tw, th) * 0.3 + '"/>';
+    if (name === 'grid') return '<rect width="' + tw * 0.1 + '" height="' + th + '"/><rect width="' + tw + '" height="' + th * 0.1 + '"/>';
+    if (name === 'checker') return '<rect x="' + w2 + '" width="' + w2 + '" height="' + h2 + '"/><rect y="' + h2 + '" width="' + w2 + '" height="' + h2 + '"/>';
+    return '<rect width="' + w2 + '" height="' + th + '"/>';
+  };
+  PL.patMaskSrc = function (name, tw, th) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + tw + '" height="' + th + '" viewBox="0 0 ' + tw + ' ' + th + '"><g fill="#000">' + PL.patShapes(name, tw, th) + '</g></svg>'); };
   function chk2(t) { return !t.c2 || t.c2 === 'none' ? 'rgba(0,0,0,0)' : t.c2; }
   PL.cssGrad = function (g, w, h) {
+    if (g.kind === 'pattern' && (g.fg || g.bgg)) { if (!(w && h)) return PL.cssGrad(g.fg || g.bgg, w, h); return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' + PL.svgGradDef('p', g, w, h) + '<rect width="' + w + '" height="' + h + '" fill="url(#p)"/></svg>') + '") 0 0 / ' + w + 'px ' + h + 'px no-repeat'; }
     if (g.kind === 'pattern') { var layers = PL.tileList(g).map(function (t) { var css = typeof t === 'string' ? 'linear-gradient(' + t + ',' + t + ')' : t && t.src ? 'url("' + t.src + '")' : t && t.chk ? 'conic-gradient(' + t.c1 + ' 0 25%, ' + chk2(t) + ' 0 50%, ' + t.c1 + ' 0 75%, ' + chk2(t) + ' 0)' : PL.cssGrad(t, g.tw, g.th); return css + ' ' + (g.ox || 0) + 'px ' + (g.oy || 0) + 'px / ' + g.tw + 'px ' + g.th + 'px repeat'; }); return layers.join(','); }
     var st = PL.gradStops(g);
     if (g.kind === 'radial') { var G = PL.radialGeo(g, w, h), swap = Math.abs(Math.sin(G.ang)) > 0.7071, rx = swap ? G.R * G.rr : G.R, ry = swap ? G.R : G.R * G.rr, f2 = function (n) { return +n.toFixed(2); }; return 'radial-gradient(' + f2(rx) + 'px ' + f2(ry) + 'px at ' + f2(G.cx) + 'px ' + f2(G.cy) + 'px,' + st.map(function (s) { return s[1] + ' ' + +(s[0] * 100).toFixed(2) + '%'; }).join(',') + ')'; }
@@ -97,6 +107,14 @@
     return 'linear-gradient(' + +ang.toFixed(2) + 'deg,' + st.map(function (s) { var px = l[0] + dx * s[0], py = l[1] + dy * s[0], pos = ((px - w / 2) * ux + (py - h / 2) * uy + L / 2) / L * 100; return s[1] + ' ' + +pos.toFixed(2) + '%'; }).join(',') + ')';
   };
   PL.svgGradDef = function (id, g, w, h) {
+    if (g.kind === 'pattern' && (g.fg || g.bgg)) {
+      var pp = g.pp || {}, tw = g.tw, th = g.th, strip = function (x) { return x.replace(/^<defs>|<\/defs>$/g, ''); }, inner = '', bgFill = pp.bg && pp.bg !== 'none' ? pp.bg : 'none', fgFill = pp.c1 || '#000';
+      if (g.bgg) { inner += strip(PL.svgGradDef(id + 'b', g.bgg, w, h)); bgFill = 'url(#' + id + 'b)'; }
+      if (g.fg) { inner += strip(PL.svgGradDef(id + 'f', g.fg, w, h)); fgFill = 'url(#' + id + 'f)'; }
+      inner += '<pattern id="' + id + 's" patternUnits="userSpaceOnUse" x="' + (g.ox || 0) + '" y="' + (g.oy || 0) + '" width="' + tw + '" height="' + th + '"' + (g.rot ? ' patternTransform="rotate(' + g.rot + ')"' : '') + '><g fill="#fff">' + PL.patShapes(pp.name, tw, th) + '</g></pattern>';
+      inner += '<mask id="' + id + 'm" maskUnits="userSpaceOnUse" x="0" y="0" width="' + w + '" height="' + h + '"><rect width="' + w + '" height="' + h + '" fill="url(#' + id + 's)"/></mask>';
+      return '<defs>' + inner + '<pattern id="' + id + '" patternUnits="userSpaceOnUse" x="0" y="0" width="' + w + '" height="' + h + '"><rect width="' + w + '" height="' + h + '" fill="' + bgFill + '"/><rect width="' + w + '" height="' + h + '" fill="' + fgFill + '" mask="url(#' + id + 'm)"/></pattern></defs>';
+    }
     if (g.kind === 'pattern') {
       var inner = '', body = '', list = PL.tileList(g).slice().reverse();
       list.forEach(function (t, i) { var tid = id + 't' + i; if (typeof t === 'string') body += '<rect width="' + g.tw + '" height="' + g.th + '" fill="' + t + '"/>'; else if (t && t.chk) body += '<rect x="' + g.tw / 2 + '" width="' + g.tw / 2 + '" height="' + g.th / 2 + '" fill="' + t.c1 + '"/><rect y="' + g.th / 2 + '" width="' + g.tw / 2 + '" height="' + g.th / 2 + '" fill="' + t.c1 + '"/>' + (t.c2 && t.c2 !== 'none' ? '<rect width="' + g.tw / 2 + '" height="' + g.th / 2 + '" fill="' + t.c2 + '"/><rect x="' + g.tw / 2 + '" y="' + g.th / 2 + '" width="' + g.tw / 2 + '" height="' + g.th / 2 + '" fill="' + t.c2 + '"/>' : ''); else if (t && t.src) body += '<image href="' + t.src + '" width="' + g.tw + '" height="' + g.th + '" preserveAspectRatio="none"/>'; else { inner += PL.svgGradDef(tid, t, g.tw, g.th).replace(/^<defs>|<\/defs>$/g, ''); body += '<rect width="' + g.tw + '" height="' + g.th + '" fill="url(#' + tid + ')"/>'; } });
@@ -110,7 +128,23 @@
   PL.loadImg = function (id, src) { if (CACHE[id] && CACHE[id].src === src) return CACHE[id].p; var im = new Image(), p = new Promise(function (ok) { im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; }); im.src = src; CACHE[id] = { src: src, p: p, im: im }; return p; };
   var TILEIMG = {};
   function tileImage(src) { var c = TILEIMG[src]; if (c) return c.done ? c.im : null; var im = new Image(); c = TILEIMG[src] = { im: im, done: false }; im.onload = function () { c.done = true; if (PL.onTileLoad) PL.onTileLoad(); }; im.src = src; return null; }
+  function maskedPattern(ctx, f, w, h) {
+    var t = ctx.getTransform ? ctx.getTransform() : null, sc = t ? Math.max(0.5, Math.min(3, Math.hypot(t.a, t.b))) : 1, pp = f.pp || {}, tw = Math.max(1, f.tw || 8), th = Math.max(1, f.th || 8);
+    while (w * sc * h * sc > 12e6 && sc > 0.3) sc *= 0.8;
+    var off = document.createElement('canvas'); off.width = Math.max(1, Math.ceil(w * sc)); off.height = Math.max(1, Math.ceil(h * sc)); var oc = off.getContext('2d'); oc.scale(sc, sc);
+    if (f.bgg) { oc.fillStyle = fillStyle(oc, f.bgg, w, h); oc.fillRect(0, 0, w, h); } else if (pp.bg && pp.bg !== 'none') { oc.fillStyle = pp.bg; oc.fillRect(0, 0, w, h); }
+    var im = tileImage(PL.patMaskSrc(pp.name, tw, th));
+    if (im) {
+      var tc = document.createElement('canvas'); tc.width = off.width; tc.height = off.height; var x = tc.getContext('2d'); x.scale(sc, sc);
+      x.fillStyle = f.fg ? fillStyle(x, f.fg, w, h) : (pp.c1 || '#000'); x.fillRect(0, 0, w, h);
+      var mt = document.createElement('canvas'); mt.width = Math.max(1, Math.ceil(tw * sc)); mt.height = Math.max(1, Math.ceil(th * sc)); mt.getContext('2d').drawImage(im, 0, 0, mt.width, mt.height);
+      var mp = x.createPattern(mt, 'repeat'); if (mp && mp.setTransform && window.DOMMatrix) mp.setTransform(new DOMMatrix().rotate(f.rot || 0).translate(f.ox || 0, f.oy || 0).scale(1 / sc));
+      x.globalCompositeOperation = 'destination-in'; x.fillStyle = mp; x.fillRect(0, 0, w, h); oc.drawImage(tc, 0, 0, w, h);
+    }
+    var pat = ctx.createPattern(off, 'no-repeat'); if (pat && pat.setTransform && window.DOMMatrix) pat.setTransform(new DOMMatrix().scale(1 / sc)); return pat || 'transparent';
+  }
   function patternFill(ctx, f, w, h) {
+    if (f.fg || f.bgg) return maskedPattern(ctx, f, w, h);
     var t = ctx.getTransform ? ctx.getTransform() : null, sc = t ? Math.max(0.5, Math.min(4, Math.hypot(t.a, t.b))) : 1, tw = Math.max(1, f.tw || 8), th = Math.max(1, f.th || 8), off = document.createElement('canvas'); off.width = Math.max(1, Math.ceil(tw * sc)); off.height = Math.max(1, Math.ceil(th * sc)); var oc = off.getContext('2d'); oc.scale(sc, sc);
     PL.tileList(f).slice().reverse().forEach(function (tl) { if (tl && tl.src) { var im = tileImage(tl.src); if (im) oc.drawImage(im, 0, 0, tw, th); } else if (tl && tl.chk) { oc.fillStyle = tl.c1; oc.fillRect(tw / 2, 0, tw / 2, th / 2); oc.fillRect(0, th / 2, tw / 2, th / 2); if (tl.c2 && tl.c2 !== 'none') { oc.fillStyle = tl.c2; oc.fillRect(0, 0, tw / 2, th / 2); oc.fillRect(tw / 2, th / 2, tw / 2, th / 2); } } else { oc.fillStyle = fillStyle(oc, tl, tw, th); oc.fillRect(0, 0, tw, th); } });
     var pat = ctx.createPattern(off, 'repeat'); if (pat && pat.setTransform && window.DOMMatrix) pat.setTransform(new DOMMatrix().rotate(f.rot || 0).translate(f.ox || 0, f.oy || 0).scale(1 / sc)); return pat || 'transparent';

@@ -540,6 +540,7 @@
   function measureOf(e) { var n = nodes[e.id]; return n ? n.offsetHeight : e.h; }
   // ---------- gradient stops: a list in the menu and nodes on the picture ----------
   var gradEdit = null;   // { id, key }: the element and property ('fill', 'stroke', 'color') whose gradient shows its nodes on the picture
+  function gget(e, key) { var o = e; String(key).split('.').forEach(function (k) { o = o && typeof o === 'object' ? o[k] : undefined; }); return o; }
   function gcopy(g) { return JSON.parse(JSON.stringify(g)); }
   function gnorm(g) { if (g && g.kind === 'pattern') return g; var s = PL.gradStops(g); g.stops = s.map(function (x) { return [x[0], x[1]]; }); g.c1 = s[0][1]; g.c2 = s[s.length - 1][1]; return g; }
   function gline(g, e) { var l = PL.gradLine(g.a, e.w, e.h, g); return { x0: l[0], y0: l[1], x1: l[2], y1: l[3] }; }
@@ -548,11 +549,11 @@
   function toPage(e, lx, ly) { var a = rad(e.rot || 0), c = Math.cos(a), s = Math.sin(a), dx = lx - e.w / 2, dy = ly - e.h / 2; return { x: e.x + e.w / 2 + dx * c - dy * s, y: e.y + e.h / 2 + dx * s + dy * c }; }
   function toLocal(e, p) { var a = rad(e.rot || 0), c = Math.cos(a), s = Math.sin(a), dx = p.x - (e.x + e.w / 2), dy = p.y - (e.y + e.h / 2); return { x: dx * c + dy * s + e.w / 2, y: -dx * s + dy * c + e.h / 2 }; }
   function gcolorAt(g, t) { var st = PL.gradStops(g), i = 0; while (i < st.length - 2 && st[i + 1][0] < t) i++; var a = st[i], b = st[i + 1], k = b[0] === a[0] ? 0 : clamp((t - a[0]) / (b[0] - a[0]), 0, 1), A = PallyPicker.hexToRgb(a[1]) || [0, 0, 0], B = PallyPicker.hexToRgb(b[1]) || [0, 0, 0]; return '#' + [0, 1, 2].map(function (n) { return ('0' + Math.round(A[n] + (B[n] - A[n]) * k).toString(16)).slice(-2); }).join(''); }
-  function gapply(g, live) { var e = E(gradEdit.id); if (!e) return; var o = {}; o[gradEdit.key] = gcopy(g); if (gradEdit.key === 'stroke') o.sw = e.sw || 6; setProps(o, live); }
+  function gapply(g, live) { var e = E(gradEdit.id); if (!e) return; var o = {}, kp = String(gradEdit.key).split('.'); if (kp.length > 1) { var top = gcopy(e[kp[0]]); top[kp[1]] = gcopy(g); o[kp[0]] = top; } else o[gradEdit.key] = gcopy(g); if (gradEdit.key === 'stroke') o.sw = e.sw || 6; setProps(o, live); }
   function drawGradNodes() {
     var o = $('over'); [].slice.call(o.querySelectorAll('.gedit')).forEach(function (n) { n.remove(); });
     var ge = gradEdit; if (!ge) return; var e = E(ge.id); if (!e || sel.length !== 1 || sel[0] !== e.id || e.hidden || e.locked) return;
-    var g = e[ge.key]; if (!g || typeof g !== 'object' || g.kind === 'pattern') return; g = gcopy(g); gnorm(g); gensure(g, e);
+    var g = gget(e, ge.key); if (!g || typeof g !== 'object' || g.kind === 'pattern') return; g = gcopy(g); gnorm(g); gensure(g, e);
     var l = gline(g, e), A = toPage(e, l.x0, l.y0), B = toPage(e, l.x1, l.y1), box = el('div', 'gedit'), ns = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'gsvg');
     var mk = function (cls, w) { var ln = document.createElementNS(ns, 'line'); ln.setAttribute('x1', A.x * Z); ln.setAttribute('y1', A.y * Z); ln.setAttribute('x2', B.x * Z); ln.setAttribute('y2', B.y * Z); ln.setAttribute('class', cls); if (w) ln.setAttribute('stroke-width', w); svg.appendChild(ln); return ln; };
@@ -593,24 +594,13 @@
   var gradRefresh = null;
   /* ---------- pattern fills: a small tile (stripes, dots, grid, or anything a style needs) repeated over the shape ---------- */
   var PAT = { stripes: { name: 'Stripes', tw: 18, th: 18, rot: 45 }, dots: { name: 'Dots', tw: 20, th: 20, rot: 0 }, grid: { name: 'Grid', tw: 24, th: 24, rot: 0 }, checker: { name: 'Checker', tw: 32, th: 32, rot: 0 } };
-  /* with the Gradient switch on, the shapes are a real picture (drawn as an SVG) whose color slides from the pattern color to the gradient end, at any angle */
-  function patSvg(pp, tw, th) {
-    var a = (pp.ga == null ? 135 : pp.ga) * Math.PI / 180, sx = Math.sin(a), sy = -Math.cos(a), L = 0.5 * (Math.abs(tw * sx) + Math.abs(th * sy)), cx = tw / 2, cy = th / 2, sh = '', n = pp.name, w2 = tw / 2, h2 = th / 2;
-    if (n === 'dots') sh = '<circle cx="' + cx + '" cy="' + cy + '" r="' + Math.min(tw, th) * 0.3 + '"/>';
-    else if (n === 'grid') sh = '<rect width="' + tw * 0.1 + '" height="' + th + '"/><rect width="' + tw + '" height="' + th * 0.1 + '"/>';
-    else if (n === 'checker') sh = '<rect x="' + w2 + '" width="' + w2 + '" height="' + h2 + '"/><rect y="' + h2 + '" width="' + w2 + '" height="' + h2 + '"/>';
-    else sh = '<rect width="' + w2 + '" height="' + th + '"/>';
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + tw + '" height="' + th + '" viewBox="0 0 ' + tw + ' ' + th + '"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="' + (cx - sx * L) + '" y1="' + (cy - sy * L) + '" x2="' + (cx + sx * L) + '" y2="' + (cy + sy * L) + '"><stop offset="0" stop-color="' + pp.c1 + '"/><stop offset="1" stop-color="' + (pp.c2 || pp.c1) + '"/></linearGradient></defs><g fill="url(#g)">' + sh + '</g></svg>';
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  }
   function patTile(pp, tw, th) {
     var c1 = pp.c1 || '#ff8a1f', c2 = pp.grad ? (pp.c2 || '#7c5cff') : c1, none = 'rgba(0,0,0,0)', line = function (a, w) { return { a: a, c1: c1, c2: none, stops: [[0, c1], [w, c2], [w, none], [1, none]] }; }, out;
-    if (pp.grad) out = [{ src: patSvg(pp, tw, th) }];
-    else if (pp.name === 'dots') out = [{ kind: 'radial', a: 135, c1: c1, c2: none, rr: 1, p0: [0.5, 0.5], p1: [0.8, 0.5], stops: [[0, c1], [0.94, c2], [1, none]] }];
+    if (pp.name === 'dots') out = [{ kind: 'radial', a: 135, c1: c1, c2: none, rr: 1, p0: [0.5, 0.5], p1: [0.8, 0.5], stops: [[0, c1], [0.94, c2], [1, none]] }];
     else if (pp.name === 'grid') out = [line(90, 0.1), line(180, 0.1)];
     else if (pp.name === 'checker') out = [{ chk: 1, c1: c1, c2: pp.grad ? c2 : none }];
     else out = [line(90, 0.5)];
-    if (pp.bg && pp.bg !== 'none') { var ba = pp.ga == null ? 135 : pp.ga; out.push(pp.bgGrad ? { a: ba, c1: pp.bg, c2: pp.bg2 || '#bfe9ff', stops: [[0, pp.bg], [1, pp.bg2 || '#bfe9ff']] } : pp.bg); } return out;
+    if (pp.bg && pp.bg !== 'none') out.push(pp.bg); return out;
   }
   function makePattern(name, c1, old) {
     var P0 = PAT[name] || PAT.stripes, pp = { name: name, c1: c1 || '#ff8a1f', c2: '#7c5cff', grad: false, bg: '#ffffff' };
@@ -619,10 +609,10 @@
   function firstColor(g) { if (!g) return '#ff8a1f'; if (typeof g === 'string') return g; if (g.kind === 'pattern') return (g.pp && g.pp.c1) || '#ff8a1f'; return g.c1 || '#ff8a1f'; }
   function kindButtons(m, c, on, key, e0) {
     var row = el('div', 'gkind'), cur0 = c.kind === 'pattern' ? 'pattern' : c.kind === 'radial' ? 'radial' : 'linear';
-    [['linear', 'Linear', 'gradlinear'], ['radial', 'Radial', 'gradradial'], ['pattern', 'Pattern', 'gradpattern']].forEach(function (k) {
+    [['linear', 'Linear', 'gradlinear'], ['radial', 'Radial', 'gradradial'], ['pattern', 'Pattern', 'gradpattern']].filter(function (k) { return !(k[0] === 'pattern' && String(key).indexOf('.') > 0); }).forEach(function (k) {
       var b = el('button', cur0 === k[0] ? 'on' : '', ico(k[2]) + '<span>' + k[1] + '</span>'); b.type = 'button';
       b.addEventListener('click', function () {
-        var ee = e0 ? (E(e0.id) || e0) : null, cur = (ee && typeof ee[key] === 'object' && ee[key]) ? gcopy(ee[key]) : gcopy(c), kind = cur.kind === 'pattern' ? 'pattern' : cur.kind === 'radial' ? 'radial' : 'linear'; if (kind === k[0]) return;
+        var ee = e0 ? (E(e0.id) || e0) : null, cur = (ee && typeof gget(ee, key) === 'object' && gget(ee, key)) ? gcopy(gget(ee, key)) : gcopy(c), kind = cur.kind === 'pattern' ? 'pattern' : cur.kind === 'radial' ? 'radial' : 'linear'; if (kind === k[0]) return;
         var col = firstColor(cur), nxt;
         if (k[0] === 'pattern') nxt = makePattern('stripes', col);
         else if (kind === 'pattern') { nxt = { a: 135, c1: col, c2: '#00d4ff', stops: [[0, col], [1, '#00d4ff']] }; if (k[0] === 'radial') { nxt.kind = 'radial'; nxt.rr = 1; } if (ee) gensure(nxt, ee); }
@@ -633,14 +623,24 @@
     });
     return row;
   }
+  var patTab = 'fg';
   function patternRows(m, c, on, key, e0) {
-    var pp = c.pp, apply = function (ok, redo) { if (pp) c.tile = patTile(pp, c.tw, c.th); c.pp = pp; on(gcopy(c), ok); if (redo) { m.textContent = ''; gradRows(m, c, on, key); } };
+    var pp = c.pp, apply = function (ok, redo, keep) { if (!keep && e0 && E(e0.id)) { var lv = gget(E(e0.id), key); if (lv && lv.kind === 'pattern') { if (lv.fg) c.fg = lv.fg; else delete c.fg; if (lv.bgg) c.bgg = lv.bgg; else delete c.bgg; } } if (pp) c.tile = patTile(pp, c.tw, c.th); c.pp = pp; on(gcopy(c), ok); if (redo) { m.textContent = ''; gradRows(m, c, on, key); } };
     m.appendChild(kindButtons(m, c, on, key, e0));
     if (pp) {
       var pr = el('div', 'gkind'); Object.keys(PAT).forEach(function (k) { var b = el('button', pp.name === k ? 'on' : '', '<span>' + PAT[k].name + '</span>'); b.type = 'button'; b.addEventListener('click', function () { var P0 = PAT[k]; pp.name = k; c.tw = P0.tw; c.th = P0.th; c.rot = P0.rot; apply(false, true); }); pr.appendChild(b); }); m.appendChild(pr);
       var sw = function (label, prop) { var r = el('div', 'row gs'), b = el('button', 'cswatch'); b.type = 'button'; b.style.background = pp[prop] === 'none' ? 'transparent' : pp[prop]; b.title = label; b.addEventListener('click', function () { var pm = colorDialog(pp[prop] === 'none' ? '#ffffff' : pp[prop], function (v, ok) { pp[prop] = v; b.style.background = (window.PallyPicker ? PallyPicker.paint(v) : v); apply(!ok); }, label, b); }); r.appendChild(b); r.appendChild(el('span', 'gpos', label)); if (prop === 'bg') { var nb = el('button', 'btn', 'None'); nb.type = 'button'; nb.addEventListener('click', function () { pp.bg = 'none'; apply(false, true); }); r.appendChild(nb); } m.appendChild(r); };
-      sw('Pattern color', 'c1'); var g = el('label', 'row gs'); g.innerHTML = '<input type="checkbox"' + (pp.grad ? ' checked' : '') + '><span class="gpos">Gradient</span>'; g.querySelector('input').addEventListener('change', function (ev) { pp.grad = ev.target.checked; apply(false, true); }); m.appendChild(g); if (pp.grad) { sw('Gradient end', 'c2'); slider(m, 'Gradient angle', 0, 360, 1, Math.round(pp.ga == null ? 135 : pp.ga), function (v, ok) { pp.ga = v; apply(ok); }, function (v) { return v + '°'; }); } sw('Background', 'bg');
-      if (pp.bg && pp.bg !== 'none') { var g2 = el('label', 'row gs'); g2.innerHTML = '<input type="checkbox"' + (pp.bgGrad ? ' checked' : '') + '><span class="gpos">Background gradient</span>'; g2.querySelector('input').addEventListener('change', function (ev) { pp.bgGrad = ev.target.checked; if (!pp.bg2) pp.bg2 = '#bfe9ff'; apply(false, true); }); m.appendChild(g2); if (pp.bgGrad) { if (!pp.bg2) pp.bg2 = '#bfe9ff'; sw('Background end', 'bg2'); if (!pp.grad) slider(m, 'Gradient angle', 0, 360, 1, Math.round(pp.ga == null ? 135 : pp.ga), function (v, ok) { pp.ga = v; apply(ok); }, function (v) { return v + '°'; }); } }
+      /* the shapes and the background each get their own color or gradient; a gradient flows smoothly across the whole picture (with stops and dots on it), and the pattern cuts it into shapes */
+      var tabs = el('div', 'gkind'), part = patTab === 'bg' ? 'bg' : 'fg', gkey = part === 'bg' ? 'bgg' : 'fg', solidKey = part === 'bg' ? 'bg' : 'c1';
+      [['fg', 'Shapes'], ['bg', 'Background']].forEach(function (t) { var b = el('button', part === t[0] ? 'on' : '', '<span>' + t[1] + '</span>'); b.type = 'button'; b.addEventListener('click', function () { patTab = t[0]; m.textContent = ''; gradRows(m, c, on, key); }); tabs.appendChild(b); }); m.appendChild(tabs);
+      var isG = !!c[gkey], gl = el('label', 'row gs'); gl.innerHTML = '<input type="checkbox"' + (isG ? ' checked' : '') + '><span class="gpos">Gradient (with stops)</span>';
+      gl.querySelector('input').addEventListener('change', function (ev) {
+        if (ev.target.checked) { var c1 = pp[solidKey] && pp[solidKey] !== 'none' ? pp[solidKey] : '#ffffff', g0 = { a: 135, c1: c1, c2: part === 'bg' ? '#bfe9ff' : '#7c5cff', stops: [[0, c1], [1, part === 'bg' ? '#bfe9ff' : '#7c5cff']] }; if (e0) gensure(g0, E(e0.id) || e0); c[gkey] = g0; } else delete c[gkey];
+        apply(false, true, true);
+      });
+      m.appendChild(gl);
+      if (isG) { var sub = el('div', 'fxsub'); m.appendChild(sub); gradRows(sub, c[gkey], function (v, ok) { c[gkey] = v; apply(ok, false, true); }, 'fill.' + gkey); }
+      else { gradEdit = null; sw(part === 'bg' ? 'Background' : 'Pattern color', solidKey); }
     } else m.appendChild(el('p', 'ghint', 'This pattern came from a style, so its tile is shown as it is. Pick Stripes, Dots, Grid or Checker above to make your own!'));
     slider(m, 'Tile width', 4, 200, 1, Math.round(c.tw), function (v, ok) { c.tw = v; apply(ok); }); slider(m, 'Tile height', 4, 200, 1, Math.round(c.th), function (v, ok) { c.th = v; apply(ok); });
     slider(m, 'Turn', 0, 180, 1, Math.round(c.rot || 0), function (v, ok) { c.rot = v; apply(ok); }, function (v) { return v + '°'; }); slider(m, 'Move across', 0, 200, 1, Math.round(c.ox || 0), function (v, ok) { c.ox = v; apply(ok); }); slider(m, 'Move down', 0, 200, 1, Math.round(c.oy || 0), function (v, ok) { c.oy = v; apply(ok); });
@@ -652,7 +652,7 @@
     var list = el('div', 'gstops'), tools = el('div', 'gtools'); m.appendChild(list);
     var apply = function (ok) { gnorm(c); on(gcopy(c), ok); };
     var build = function () {
-      list.textContent = ''; c = (e0 && E(e0.id) && typeof E(e0.id)[key] === 'object') ? gcopy(E(e0.id)[key]) : c; gnorm(c); if (e0) gensure(c, E(e0.id) || e0);
+      list.textContent = ''; c = (e0 && E(e0.id) && typeof gget(E(e0.id), key) === 'object') ? gcopy(gget(E(e0.id), key)) : c; gnorm(c); if (e0) gensure(c, E(e0.id) || e0);
       c.stops.forEach(function (s, i) {
         var end = i === 0 || i === c.stops.length - 1, r = el('div', 'row gs'), sw = el('button', 'cswatch'), num = el('input'), rm = el('button', 'gx', ico('close'));
         sw.type = 'button'; sw.style.background = (window.PallyPicker ? PallyPicker.paint(s[1]) : s[1]); sw.dataset.v = s[1]; sw.title = 'Stop color';
@@ -669,8 +669,8 @@
       tools.appendChild(add); tools.appendChild(rev); tools.appendChild(rst);
     };
     build(); m.appendChild(tools); gradRefresh = function () { if (document.body.contains(m)) build(); };
-    if (c.kind === 'radial') { slider(m, 'Height', 5, 300, 5, Math.round((c.rr > 0 ? c.rr : 1) * 100), function (v, ok) { var ee = E(e0.id) || e0; c = (typeof ee[key] === 'object') ? gcopy(ee[key]) : c; c.rr = v / 100; apply(ok); }, function (v) { return v + '%'; }); } else {
-        var ang = slider(m, 'Angle', 0, 360, 5, e0 ? gangle(c, E(e0.id) || e0) : c.a, function (v, ok) { var ee = E(e0.id) || e0; c = (typeof ee[key] === 'object') ? gcopy(ee[key]) : c; gensure(c, ee); var l = gline(c, ee), mx = (l.x0 + l.x1) / 2, my = (l.y0 + l.y1) / 2, len = Math.sqrt(Math.pow(l.x1 - l.x0, 2) + Math.pow(l.y1 - l.y0, 2)) / 2, r = rad(v), dx = Math.sin(r) * len, dy = -Math.cos(r) * len; c.p0 = [(mx - dx) / ee.w, (my - dy) / ee.h]; c.p1 = [(mx + dx) / ee.w, (my + dy) / ee.h]; c.a = v; apply(ok); }, function (v) { return v + '°'; });
+    if (c.kind === 'radial') { slider(m, 'Height', 5, 300, 5, Math.round((c.rr > 0 ? c.rr : 1) * 100), function (v, ok) { var ee = E(e0.id) || e0; c = (typeof gget(ee, key) === 'object') ? gcopy(gget(ee, key)) : c; c.rr = v / 100; apply(ok); }, function (v) { return v + '%'; }); } else {
+        var ang = slider(m, 'Angle', 0, 360, 5, e0 ? gangle(c, E(e0.id) || e0) : c.a, function (v, ok) { var ee = E(e0.id) || e0; c = (typeof gget(ee, key) === 'object') ? gcopy(gget(ee, key)) : c; gensure(c, ee); var l = gline(c, ee), mx = (l.x0 + l.x1) / 2, my = (l.y0 + l.y1) / 2, len = Math.sqrt(Math.pow(l.x1 - l.x0, 2) + Math.pow(l.y1 - l.y0, 2)) / 2, r = rad(v), dx = Math.sin(r) * len, dy = -Math.cos(r) * len; c.p0 = [(mx - dx) / ee.w, (my - dy) / ee.h]; c.p1 = [(mx + dx) / ee.w, (my + dy) / ee.h]; c.a = v; apply(ok); }, function (v) { return v + '°'; });
     }
     m.appendChild(el('p', 'ghint', c.kind === 'radial' ? 'Drag the center dot to move it, the edge dot to resize or turn it, and the square to make it taller or flatter. Click the line to add a stop!' : 'Drag the dots on the picture. Click the line to add a stop. Drag an end dot farther away to stretch the gradient, or hold Shift to snap its angle.'));
     var sw = el('div', 'swatches'); PL.GRADS.forEach(function (g) { var b = el('button'); b.type = 'button'; b.style.background = 'linear-gradient(' + g[2] + 'deg,' + g[0] + ',' + g[1] + ')'; b.addEventListener('click', function () { c = { a: g[2], c1: g[0], c2: g[1], stops: [[0, g[0]], [1, g[1]]] }; if (e0) gensure(c, E(e0.id) || e0); apply(true); build(); }); sw.appendChild(b); }); var rsw = el('div', 'swatches'); PL.GRADS.slice(0, 6).forEach(function (g) { var b = el('button'); b.type = 'button'; b.title = 'Radial'; b.style.background = 'radial-gradient(circle,' + g[0] + ',' + g[1] + ')'; b.addEventListener('click', function () { c = { kind: 'radial', rr: 1, a: g[2], c1: g[0], c2: g[1], stops: [[0, g[0]], [1, g[1]]] }; if (e0) gensure(c, E(e0.id) || e0); apply(true); m.textContent = ''; gradRows(m, c, on, key); }); rsw.appendChild(b); }); m.appendChild(rsw);
