@@ -1,4 +1,5 @@
 # @license = Unlicense
+# A counter: plus, minus and start again, remembered in this browser.
 page "Counter"
 look light
 accent blue
