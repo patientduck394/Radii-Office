@@ -592,11 +592,12 @@
   }
   var gradRefresh = null;
   /* ---------- pattern fills: a small tile (stripes, dots, grid, or anything a style needs) repeated over the shape ---------- */
-  var PAT = { stripes: { name: 'Stripes', tw: 18, th: 18, rot: 45 }, dots: { name: 'Dots', tw: 20, th: 20, rot: 0 }, grid: { name: 'Grid', tw: 24, th: 24, rot: 0 } };
+  var PAT = { stripes: { name: 'Stripes', tw: 18, th: 18, rot: 45 }, dots: { name: 'Dots', tw: 20, th: 20, rot: 0 }, grid: { name: 'Grid', tw: 24, th: 24, rot: 0 }, checker: { name: 'Checker', tw: 32, th: 32, rot: 0 } };
   function patTile(pp, tw, th) {
     var c1 = pp.c1 || '#ff8a1f', c2 = pp.grad ? (pp.c2 || '#7c5cff') : c1, none = 'rgba(0,0,0,0)', line = function (a, w) { return { a: a, c1: c1, c2: none, stops: [[0, c1], [w, c2], [w, none], [1, none]] }; }, out;
     if (pp.name === 'dots') out = [{ kind: 'radial', a: 135, c1: c1, c2: none, rr: 1, p0: [0.5, 0.5], p1: [0.8, 0.5], stops: [[0, c1], [0.94, c2], [1, none]] }];
     else if (pp.name === 'grid') out = [line(90, 0.1), line(180, 0.1)];
+    else if (pp.name === 'checker') out = [{ chk: 1, c1: c1, c2: pp.grad ? c2 : none }];
     else out = [line(90, 0.5)];
     if (pp.bg && pp.bg !== 'none') out.push(pp.bg); return out;
   }
@@ -628,7 +629,7 @@
       var pr = el('div', 'gkind'); Object.keys(PAT).forEach(function (k) { var b = el('button', pp.name === k ? 'on' : '', '<span>' + PAT[k].name + '</span>'); b.type = 'button'; b.addEventListener('click', function () { var P0 = PAT[k]; pp.name = k; c.tw = P0.tw; c.th = P0.th; c.rot = P0.rot; apply(false, true); }); pr.appendChild(b); }); m.appendChild(pr);
       var sw = function (label, prop) { var r = el('div', 'row gs'), b = el('button', 'cswatch'); b.type = 'button'; b.style.background = pp[prop] === 'none' ? 'transparent' : pp[prop]; b.title = label; b.addEventListener('click', function () { var pm = colorDialog(pp[prop] === 'none' ? '#ffffff' : pp[prop], function (v, ok) { pp[prop] = v; b.style.background = (window.PallyPicker ? PallyPicker.paint(v) : v); apply(!ok); }, label, b); }); r.appendChild(b); r.appendChild(el('span', 'gpos', label)); if (prop === 'bg') { var nb = el('button', 'btn', 'None'); nb.type = 'button'; nb.addEventListener('click', function () { pp.bg = 'none'; apply(false, true); }); r.appendChild(nb); } m.appendChild(r); };
       sw('Pattern color', 'c1'); var g = el('label', 'row gs'); g.innerHTML = '<input type="checkbox"' + (pp.grad ? ' checked' : '') + '><span class="gpos">Gradient</span>'; g.querySelector('input').addEventListener('change', function (ev) { pp.grad = ev.target.checked; apply(false, true); }); m.appendChild(g); if (pp.grad) sw('Gradient end', 'c2'); sw('Background', 'bg');
-    } else m.appendChild(el('p', 'ghint', 'This pattern came from a style, so its tile is shown as it is. Pick Stripes, Dots or Grid above to make your own!'));
+    } else m.appendChild(el('p', 'ghint', 'This pattern came from a style, so its tile is shown as it is. Pick Stripes, Dots, Grid or Checker above to make your own!'));
     slider(m, 'Tile width', 4, 200, 1, Math.round(c.tw), function (v, ok) { c.tw = v; apply(ok); }); slider(m, 'Tile height', 4, 200, 1, Math.round(c.th), function (v, ok) { c.th = v; apply(ok); });
     slider(m, 'Turn', 0, 180, 1, Math.round(c.rot || 0), function (v, ok) { c.rot = v; apply(ok); }, function (v) { return v + '°'; }); slider(m, 'Move across', 0, 200, 1, Math.round(c.ox || 0), function (v, ok) { c.ox = v; apply(ok); }); slider(m, 'Move down', 0, 200, 1, Math.round(c.oy || 0), function (v, ok) { c.oy = v; apply(ok); });
     apply(true);
