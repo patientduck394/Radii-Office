@@ -366,7 +366,7 @@ The letters inside the tag pick the color, like R for red, B for blue and PK for
 | Tape | `==TU^text==` | ==TU^Sample== |
 | Logo | `;;T;text;;` | ;;T;Sample;; |
 
-## Families 321 to 358
+## Families 321 to 359
 
 | Family | Write | You get |
 | --- | --- | --- |
@@ -374,37 +374,38 @@ The letters inside the tag pick the color, like R for red, B for blue and PK for
 | Logo ribbon | `;;B~text;;` | ;;B~Sample;; |
 | Gel orbs | `=AQ=text=AQ=` | =AQ=Sample=AQ= |
 | Tag | `!#PK#text#` | !#PK#Sample# |
-| Milky Gel Lozenge | `%milk.R(text)` | %milk.R(Sample) |
-| Liquid Pool | `%floor.blue(text)` | %floor.blue(Sample) |
-| Dual-Edge Glass Lens | `%edge.purple(text)` | %edge.purple(Sample) |
-| Gel Bingo | `%bingo.green(text)` | %bingo.green(Sample) |
-| Gel Game | `%game.red(text)` | %game.red(Sample) |
-| Sea-Glass Pebble | `%sea.blue(text)` | %sea.blue(Sample) |
-| Gel Cling | `%cling.amber(text)` | %cling.amber(Sample) |
-| Aero Prism Capsule | `%prism.8(text)` | %prism.8(Sample) |
-| Aero Jelly Bubble | `%jelly.M(text)` | %jelly.M(Sample) |
-| Gel Sweep | `#];B];text];` | #];B];Sample]; |
-| Gel Stripey | `#,;PR,;text,;` | #,;PR,;Sample,; |
-| Gel Cushion | `#>;PK>;text>;` | #>;PK>;Sample>; |
-| Gel Aurora | `#-;R-;text-;` | #-;R-;Sample-; |
-| Gel Sorbet | `#?;O?;text?;` | #?;O?;Sample?; |
-| Gel Marble | `#.;GL.;text.;` | #.;GL.;Sample.; |
-| Gel Pop | `#(;Y(;text(;` | #(;Y(;Sample(; |
-| Gel Keyline | `#/;L/;text/;` | #/;L/;Sample/; |
-| Gel Leaf | `#<;G<;text<;` | #<;G<;Sample<; |
-| Gel Sachet | `#@;TU@;text@;` | #@;TU@;Sample@; |
-| Gel Satin | `#:,T:,text:,` | #:,T:,Sample:, |
-| Gel Mist | `#;,C;,text;,` | #;,C;,Sample;, |
-| Gel Lens | `#?,B?,text?,` | #?,B?,Sample?, |
-| Gel Pearl | `#(,PR(,text(,` | #(,PR(,Sample(, |
-| Gel Pool | `#/,PK/,text/,` | #/,PK/,Sample/, |
-| Gel Frost | `#<,R<,text<,` | #<,R<,Sample<, |
-| Gel Halo | `#>,O>,text>,` | #>,O>,Sample>, |
-| Gel Cell | `#-,GL-,text-,` | #-,GL-,Sample-, |
-| Gel Flow | `#.,Y.,text.,` | #.,Y.,Sample., |
-| Gel Dewdrop | `#=,L=,text=,` | #=,L=,Sample=, |
-| Gel Air | `#~,G~,text~,` | #~,G~,Sample~, |
-| Effects | `~FE~text~FE~` | ~FE~Sample~FE~ |
-| Style packs | `~FOAM~text~FOAM~` | ~FOAM~Sample~FOAM~ |
-| Lacquer | `#SL.lacquer(text)` | #SL.lacquer(Sample) |
-| Papercut | `#R.papercut(text)` | #R.papercut(Sample) |
+| Jelly Bubble Pop | `%jpop.red(text)` | %jpop.red(Sample) |
+| Milky Gel Lozenge | `%milk.CR(text)` | %milk.CR(Sample) |
+| Liquid Pool | `%floor.purple(text)` | %floor.purple(Sample) |
+| Dual-Edge Glass Lens | `%edge.pink(text)` | %edge.pink(Sample) |
+| Gel Bingo | `%bingo.cyan(text)` | %bingo.cyan(Sample) |
+| Gel Game | `%game.orange(text)` | %game.orange(Sample) |
+| Sea-Glass Pebble | `%sea.purple(text)` | %sea.purple(Sample) |
+| Gel Cling | `%cling.green(text)` | %cling.green(Sample) |
+| Aero Prism Capsule | `%prism.9(text)` | %prism.9(Sample) |
+| Aero Jelly Bubble | `%jelly.EM(text)` | %jelly.EM(Sample) |
+| Gel Sweep | `#];PR];text];` | #];PR];Sample]; |
+| Gel Stripey | `#,;PK,;text,;` | #,;PK,;Sample,; |
+| Gel Cushion | `#>;R>;text>;` | #>;R>;Sample>; |
+| Gel Aurora | `#-;O-;text-;` | #-;O-;Sample-; |
+| Gel Sorbet | `#?;GL?;text?;` | #?;GL?;Sample?; |
+| Gel Marble | `#.;Y.;text.;` | #.;Y.;Sample.; |
+| Gel Pop | `#(;L(;text(;` | #(;L(;Sample(; |
+| Gel Keyline | `#/;G/;text/;` | #/;G/;Sample/; |
+| Gel Leaf | `#<;TU<;text<;` | #<;TU<;Sample<; |
+| Gel Sachet | `#@;T@;text@;` | #@;T@;Sample@; |
+| Gel Satin | `#:,C:,text:,` | #:,C:,Sample:, |
+| Gel Mist | `#;,B;,text;,` | #;,B;,Sample;, |
+| Gel Lens | `#?,PR?,text?,` | #?,PR?,Sample?, |
+| Gel Pearl | `#(,PK(,text(,` | #(,PK(,Sample(, |
+| Gel Pool | `#/,R/,text/,` | #/,R/,Sample/, |
+| Gel Frost | `#<,O<,text<,` | #<,O<,Sample<, |
+| Gel Halo | `#>,GL>,text>,` | #>,GL>,Sample>, |
+| Gel Cell | `#-,Y-,text-,` | #-,Y-,Sample-, |
+| Gel Flow | `#.,L.,text.,` | #.,L.,Sample., |
+| Gel Dewdrop | `#=,G=,text=,` | #=,G=,Sample=, |
+| Gel Air | `#~,TU~,text~,` | #~,TU~,Sample~, |
+| Effects | `~MR~text~MR~` | ~MR~Sample~MR~ |
+| Style packs | `~GRAPE~text~GRAPE~` | ~GRAPE~Sample~GRAPE~ |
+| Lacquer | `#R.lacquer(text)` | #R.lacquer(Sample) |
+| Papercut | `#O.papercut(text)` | #O.papercut(Sample) |

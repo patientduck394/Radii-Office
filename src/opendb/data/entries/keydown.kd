@@ -7735,6 +7735,28 @@ A Bubble Chip cousin shaped like a luggage tag, with a little eyelet hole, in th
 
 
 
+
+## Jelly Bubble Pop chips
+
+A glossy chip with its own colors: a puffed see-through jelly bubble with a bright cap, a wet glint and a soft colored glow that squishes when you hover it! Written `%jpop.COLOR(text)`, in its own 16 colors:
+
+* `%jpop.red(text)` %jpop.red(Cherry)
+* `%jpop.orange(text)` %jpop.orange(Tangerine)
+* `%jpop.amber(text)` %jpop.amber(Honey)
+* `%jpop.gold(text)` %jpop.gold(Sunbeam)
+* `%jpop.lime(text)` %jpop.lime(Lime Drop)
+* `%jpop.green(text)` %jpop.green(Mint)
+* `%jpop.turquoise(text)` %jpop.turquoise(Lagoon)
+* `%jpop.cyan(text)` %jpop.cyan(Sky Pop)
+* `%jpop.blue(text)` %jpop.blue(Blueberry)
+* `%jpop.indigo(text)` %jpop.indigo(Grape)
+* `%jpop.purple(text)` %jpop.purple(Orchid)
+* `%jpop.pink(text)` %jpop.pink(Bubblegum)
+* `%jpop.rose(text)` %jpop.rose(Rosewater)
+* `%jpop.quartz(text)` %jpop.quartz(Cloud)
+* `%jpop.slate(text)` %jpop.slate(Storm)
+* `%jpop.black(text)` %jpop.black(Licorice)
+
 ## Gel Glacier chips
 
 A themeless gel chip with its own colors, beside Gel Bubble and Gel Orb: a glassy chip: the color melts from a deep top through a light middle into white, with a bright rim on top and a soft glow at the bottom! Written `-#COLOR#text#`, in its own 16 colors:
