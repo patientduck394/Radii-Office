@@ -1688,7 +1688,7 @@ function RT(P, root, opt) {
   const units = !opt.design && Array.isArray(P.code) ? P.code.filter((u) => u && /^[ \t]*[^#\s]/m.test(String(u.code || ''))) : [];
   const usesRipple = units.length > 0 && typeof OmiRipple === 'function';
   const blockCode = !opt.design && typeof OmiRipple === 'function' && JSON.stringify(P.nodes.map((n) => n.script || [])).indexOf('"t":"py') >= 0;
-  let RP = null, IP2 = null, dynN = 0; const rpTimers = [], rpH = {}, rpSig = {}, rpHost = {}, rpName = {}, rpKey = [];
+  let RP = null, IP2 = null, dynN = 0; const rpTimers = [], rpH = {}, rpSig = {}, rpHost = {}, rpName = {}, rpKey = [], rpTyped = [];
   const EVENTS = ['clicked', 'changed', 'submitted', 'toggled', 'tick'];
   const HIDDEN = { pos: 1, dim: 1, anchor: 1, free: 1 };
   const PYKW = 'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' ');
@@ -1709,13 +1709,18 @@ function RT(P, root, opt) {
   function addHandler(id, event, f) { if (!EVENTS.includes(event)) throw RP.err('ValueError', "'" + event + "' is not an event" + didYouMean(event, EVENTS) + ' (events: ' + EVENTS.join(', ') + ')'); if (!(f instanceof RP.PyFunc || f instanceof RP.Bound)) throw RP.err('TypeError', 'on() needs a function'); (rpH[id + ':' + event] = rpH[id + ':' + event] || []).push(f); }
   const uniqueNm = (b) => { let i = 1, n = b; while (P.nodes.some((x) => x.name === n)) { i++; n = b + i; } return n; };
   function kidsHosts(id) { return kids(id).map((k) => nodeHost(k.id)); }
-  function propNames(id) { return Object.keys(state[id] || {}).filter((k) => !HIDDEN[k]).concat(['x', 'y', 'width', 'height']); }
+  function propNames(id) { return Object.keys(state[id] || {}).filter((k) => !HIDDEN[k] && k !== 'unrestrained').concat(['x', 'y', 'width', 'height', 'unrestrained']); }
   function geoGet(id, k) { const p = state[id], e = els[id]; if (k === 'x') return p.pos ? p.pos.xo || 0 : e ? e.offsetLeft : 0; if (k === 'y') return p.pos ? p.pos.yo || 0 : e ? e.offsetTop : 0; if (k === 'width') return p.dim ? p.dim.xo || 0 : e ? e.offsetWidth : 0; return p.dim ? p.dim.yo || 0 : e ? e.offsetHeight : 0; }
   function geoSet(id, k, v) {
     const p = state[id], e = els[id], x = num(v);
     if (k === 'x' || k === 'y') { p.pos = p.pos || { xs: 0, xo: 0, ys: 0, yo: 0 }; p.pos[k === 'x' ? 'xo' : 'yo'] = x; if (!p.anchor) p.anchor = { x: 0, y: 0 }; }
     else { p.dim = p.dim || { xs: 0, xo: e ? e.offsetWidth : 100, ys: 0, yo: e ? e.offsetHeight : 40 }; p.dim[k === 'width' ? 'xo' : 'yo'] = x; }
     paint(id);
+  }
+  function unrestrain(id, on) {
+    const p = state[id], e = els[id]; if (!p) return;
+    if (on && e && !p.pos) { p.pos = { xs: 0, xo: e.offsetLeft, ys: 0, yo: e.offsetTop }; if (!p.dim) p.dim = { xs: 0, xo: e.offsetWidth, ys: 0, yo: e.offsetHeight }; p.anchor = p.anchor || { x: 0, y: 0 }; }
+    setProp(id, 'unrestrained', on);
   }
   function nodeHost(id) {
     if (rpHost[id]) return rpHost[id];
@@ -1725,19 +1730,24 @@ function RT(P, root, opt) {
       start: fnm('start', () => { setProp(id, 'running', true); return null; }), stop: fnm('stop', () => { setProp(id, 'running', false); return null; }), show: fnm('show', () => { setProp(id, 'visible', true); return null; }), hide: fnm('hide', () => { setProp(id, 'visible', false); return null; }),
       move: fnm('move', (a) => { geoSet(id, 'x', a[0]); geoSet(id, 'y', a[1]); return null; }), resize: fnm('resize', (a) => { geoSet(id, 'width', a[0]); geoSet(id, 'height', a[1]); return null; }),
       on: fnm('on', (a) => { if (a.length > 1) { addHandler(id, a[0], a[1]); return null; } return RP.fn('on-decorator', (b) => { addHandler(id, a[0], b[0]); return b[0]; }); }),
+      copy: fnm('copy', (a) => { const cid = a[0] && a[0].spec ? Object.keys(rpHost).find((k) => rpHost[k] === a[0]) : null; if (!cid) throw RP.err('TypeError', 'copy() needs the container to put the copy in, like Template.copy(List, "info")'); const nid = cloneInto(id, cid, a.length > 1 ? RP.toJs(a[1]) : ''); return nid ? nodeHost(nid) : null; }),
+      clear_copies: fnm('clear_copies', () => { kids(id).filter((k) => copies.has(k.id)).forEach((k) => removeNode(k.id)); return null; }),
       remove: fnm('remove', () => { removeNode(id); return null; }), add: fnm('add', (a, k) => createNode(String(a[0]), id, k)), find: fnm('find', (a) => { const m = P.nodes.find((x) => x.name === a[0] && !MOD[x.type]); return m ? nodeHost(m.id) : null; })
     };
     const h = RP.host({
-      type: n.type, repr: () => '<' + n.type + ' ' + n.name + '>', keys: () => Object.keys(meth).concat(propNames(id), ['name', 'type', 'parent', 'children']),
+      type: n.type, repr: () => '<' + n.type + ' ' + n.name + '>', keys: () => Object.keys(meth).concat(propNames(id), ['name', 'type', 'parent', 'children', 'info']),
       get: (k) => {
         if (meth[k]) return meth[k]; if (k === 'name') return n.name; if (k === 'type') return n.type;
         if (k === 'parent') return n.parent && NODES[n.parent] ? nodeHost(n.parent) : null; if (k === 'children') return kidsHosts(id);
+        if (k === 'info') { const c = copyRoot(id); return c ? RP.fromJs(infoOf[c]) : null; }
+        if (k === 'unrestrained') return S().unrestrained === true;
         if (k === 'x' || k === 'y' || k === 'width' || k === 'height') return geoGet(id, k);
         if (!HIDDEN[k] && Object.prototype.hasOwnProperty.call(S(), k)) { const v = S()[k]; return isOfs(v) ? v.o : v === undefined ? null : v; }
         throw RP.err('AttributeError', "'" + n.name + "' (a " + n.type + ") has no property '" + k + "'" + didYouMean(k, propNames(id).concat(Object.keys(meth))));
       },
       set: (k, v) => {
         if (k === 'x' || k === 'y' || k === 'width' || k === 'height') { geoSet(id, k, v); return; }
+        if (k === 'unrestrained') { unrestrain(id, bool(v)); return; }
         if (k === 'name' || k === 'type' || k === 'parent' || k === 'children' || meth[k]) throw RP.err('AttributeError', "'" + k + "' cannot be changed this way");
         if (!HIDDEN[k] && (Object.prototype.hasOwnProperty.call(S(), k) || k === 'visible' || k === 'enabled' || k === 'opacity' || k === 'rot')) { setProp(id, k, v === undefined ? null : v); return; }
         throw RP.err('AttributeError', "'" + n.name + "' (a " + n.type + ") has no property '" + k + "'" + didYouMean(k, propNames(id)));
@@ -1820,6 +1830,24 @@ function RT(P, root, opt) {
       node: RP.fn('node', (a) => { const m = P.nodes.find((x) => x.name === a[0] && !MOD[x.type]); if (!m) throw RP.err('ValueError', "there is no node called '" + a[0] + "'" + didYouMean(String(a[0]), P.nodes.map((x) => x.name))); return nodeHost(m.id); }),
       nodes: P.nodes.filter((x) => !MOD[x.type]).map((x) => nodeHost(x.id)), create: RP.fn('create', (a, k) => createNode(String(a[0]), a[1] && a[1].spec ? Object.keys(rpHost).find((id) => rpHost[id] === a[1]) : null, k))
     })[k] });
+    const cOk = () => canCaret(cEl), vb = (w, d) => (w == null ? d : String(w).toLowerCase());
+    const cFocus = () => { try { cEl.focus({ preventScroll: true }); } catch (e) { } };
+    const caretH = RP.host({ type: 'caret', repr: () => '<user.caret>', keys: () => ['loc', 'x', 'y', 'pos', 'selected', 'text', 'insert', 'move', 'start', 'end', 'to', 'delete', 'select'], get: (k) => {
+      switch (k) {
+        case 'loc': { if (!cOk()) return [0, 0]; const v = caretLoc(cEl); return [v.x, v.y]; }
+        case 'x': return cOk() ? caretLoc(cEl).x : 0; case 'y': return cOk() ? caretLoc(cEl).y : 0;
+        case 'pos': return cOk() ? cEl.selectionEnd : 0; case 'text': return cOk() ? cEl.value : ''; case 'selected': return cOk() ? cEl.value.slice(cEl.selectionStart, cEl.selectionEnd) : '';
+        case 'insert': return RP.fn('insert', (a, kw) => { if (!cOk()) return null; const w = vb(a[1] !== undefined ? a[1] : RP.kwGet(kw, 'where', null), 'after'); cEl.setRangeText(String(RP.str(a[0])), cEl.selectionStart, cEl.selectionEnd, w === 'before' ? 'end' : 'start'); caretInput(cEl); return null; });
+        case 'move': return RP.fn('move', (a) => { if (!cOk()) return null; const p = Math.max(0, Math.min(cEl.value.length, cEl.selectionEnd + Math.round(num(a[0])))); cEl.setSelectionRange(p, p); cFocus(); return null; });
+        case 'start': return RP.fn('start', () => { if (cOk()) { cEl.setSelectionRange(0, 0); cFocus(); } return null; });
+        case 'end': return RP.fn('end', () => { if (cOk()) { const n = cEl.value.length; cEl.setSelectionRange(n, n); cFocus(); } return null; });
+        case 'to': return RP.fn('to', (a) => { if (!cOk()) return null; const p = Math.max(0, Math.min(cEl.value.length, Math.round(num(a[0])))); cEl.setSelectionRange(p, p); cFocus(); return null; });
+        case 'delete': return RP.fn('delete', (a, kw) => { if (!cOk()) return null; const n = Math.max(0, Math.round(num(a.length ? a[0] : 1))), w = vb(a[1] !== undefined ? a[1] : RP.kwGet(kw, 'where', null), 'before'), c = cEl.selectionEnd; cEl.setRangeText('', w === 'before' ? Math.max(0, c - n) : c, w === 'before' ? c : Math.min(cEl.value.length, c + n), 'end'); caretInput(cEl); return null; });
+        case 'select': return RP.fn('select', (a, kw) => { if (!cOk()) return null; const n = Math.max(0, Math.round(num(a[0]))), w = vb(a[1] !== undefined ? a[1] : RP.kwGet(kw, 'where', null), 'after'), c = cEl.selectionEnd; if (w === 'before') cEl.setSelectionRange(Math.max(0, c - n), c); else cEl.setSelectionRange(c, Math.min(cEl.value.length, c + n)); cFocus(); return null; });
+      }
+      return undefined;
+    } });
+    IP2.setGlobal('user', RP.host({ type: 'user', repr: () => '<user>', keys: () => ['caret'], get: (k) => (k === 'caret' ? caretH : undefined) }));
     IP2.setGlobal('app', appH); IP2.setGlobal('vars', varsHost); IP2.setGlobal('storage', storage); IP2.setGlobal('say', sayFn); IP2.setGlobal('emit', emitFn); IP2.setGlobal('after', after); IP2.setGlobal('every', every);
     mods.http = new RP.Module('http', { get: httpFetch('get'), post: httpFetch('post'), put: httpFetch('put'), delete: httpFetch('delete') }); IP2.setGlobal('http', mods.http);
     P.nodes.filter((n) => !MOD[n.type]).forEach((n) => regIdent(n));
@@ -1830,7 +1858,7 @@ function RT(P, root, opt) {
       IP2.eachGlobal((k, v) => {
         if (!(v instanceof RP.PyFunc)) return; let m;
         if ((m = /^(.+)_(clicked|changed|submitted|toggled|tick)$/.exec(k)) && rpName[m[1]]) addHandler(rpName[m[1]], m[2], v);
-        else if (k === 'on_key') rpKey.push(v); else if ((m = /^on_signal_(.+)$/.exec(k))) (rpSig[m[1]] = rpSig[m[1]] || []).push(v);
+        else if (k === 'on_key') rpKey.push(v); else if (k === 'on_typed') rpTyped.push(v); else if ((m = /^on_signal_(.+)$/.exec(k))) (rpSig[m[1]] = rpSig[m[1]] || []).push(v);
       });
     });
   }
@@ -1845,7 +1873,7 @@ function RT(P, root, opt) {
     const rel = (e) => { const r = root.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; };
     hook(document, 'keydown', (e) => { const k = e.key.toLowerCase(); if (!keys[k]) { keys[k] = true; fire((h) => h.t === 'whenkey' && normKey(txt(h.key)) === k, k); rpKey.forEach((f) => callRp(f, [e.key])); } });
     hook(document, 'focusin', (e) => { if (canCaret(e.target) && root.contains(e.target)) cEl = e.target; });
-    hook(document, 'input', (e) => { if (!prog && canCaret(e.target) && root.contains(e.target)) { cEl = e.target; fire((h) => h.t === 'whentyped', e.target.value); } });
+    hook(document, 'input', (e) => { if (!prog && canCaret(e.target) && root.contains(e.target)) { cEl = e.target; fire((h) => h.t === 'whentyped', e.target.value); rpTyped.forEach((f) => callRp(f, [e.target.value])); } });
     hook(document, 'keyup', (e) => { keys[e.key.toLowerCase()] = false; });
     hook(document, 'pointermove', rel); hook(document, 'pointerdown', (e) => { rel(e); mouse.down = true; }); hook(document, 'pointerup', () => { mouse.down = false; });
     let sw = root.clientWidth, sh = root.clientHeight; const sized = () => { if (root.clientWidth !== sw || root.clientHeight !== sh) { sw = root.clientWidth; sh = root.clientHeight; fire((h) => h.t === 'whenscreen'); } };
@@ -2860,11 +2888,11 @@ function moveInTree(id, parentId, refId, where) {
 const RPL = typeof OmiRipple === 'function' ? OmiRipple() : null;      // only for checking, colouring and names (it never runs the app)
 const hasCodeText = (c) => /^[ \t]*[^#\s]/m.test(String(c || ''));
 const KW_SET = new Set(RPL ? RPL.KW : []), BI_SET = new Set(RPL ? RPL.builtins() : []);
-const APP_NAMES = ['app', 'vars', 'storage', 'http', 'say', 'emit', 'after', 'every'];
+const APP_NAMES = ['app', 'user', 'vars', 'storage', 'http', 'say', 'emit', 'after', 'every'];
 const APP_MEMBERS = { say: 'show a message', emit: 'send a signal to blocks and code', on: 'listen for a signal', after: 'run a function after some seconds', every: 'run a function again and again', vars: 'the variables the blocks use', storage: 'save things for next time', node: 'find a node by name', nodes: 'all the nodes', create: 'make a new component while running', width: 'app width in px', height: 'app height in px', title: 'the project name', stop: 'stop the app', beep: 'play a beep' };
 const NODE_METHODS = { click: 'press it', focus: 'put the cursor in it', clear: 'empty it', start: 'start a timer', stop: 'stop a timer', show: 'make it visible', hide: 'hide it', move: 'move(x, y)', resize: 'resize(width, height)', on: 'on("clicked", function)', remove: 'delete it', add: 'add("label", text="Hi")', find: 'find a child by name' };
 const NODE_ALWAYS = ['x', 'y', 'width', 'height', 'name', 'type', 'parent', 'children', 'visible'];
-const MOD_MEMBERS = (() => { const o = {}; if (!RPL) return o; try { const ip = new RPL.Interp({}); Object.keys(ip.mods).forEach((m) => { o[m] = Object.keys(ip.mods[m].attrs); }); } catch (e) { /* no completions for modules */ } o.http = ['get', 'post', 'put', 'delete']; o.storage = ['get', 'set', 'delete', 'keys']; return o; })();
+const MOD_MEMBERS = (() => { const o = {}; if (!RPL) return o; try { const ip = new RPL.Interp({}); Object.keys(ip.mods).forEach((m) => { o[m] = Object.keys(ip.mods[m].attrs); }); } catch (e) { /* no completions for modules */ } o.http = ['get', 'post', 'put', 'delete']; o.storage = ['get', 'set', 'delete', 'keys']; o.user = ['caret']; o.caret = ['loc', 'x', 'y', 'pos', 'selected', 'text', 'insert', 'move', 'start', 'end', 'to', 'delete', 'select']; return o; })();
 const identOfName = (name) => { let s = String(name || 'Node').replace(/[^A-Za-z0-9_]/g, '_'); if (/^[0-9]/.test(s)) s = '_' + s; if (KW_SET.has(s)) s += '_'; return s; };
 const CE = { unit: null, running: null, paused: null, bottom: 'console', problems: [], bh: 230, repl: null, hist: [], hi: 0, askResolve: null, errLine: null, tokens: [], line: 1, side: true, built: false, pop: null, sideW: 400, liveT: 0 };
 try { CE.bh = Math.max(120, Math.min(600, +localStorage.getItem('omicron_code_bh') || 230)); CE.sideW = Math.max(240, Math.min(900, +localStorage.getItem('omicron_code_sw') || 400)); } catch (e) { /* private window */ }
@@ -3175,7 +3203,7 @@ const SNIPPETS = [
   ['Class', 'class Player:\n    def __init__(self, name):\n        self.name = name\n        self.score = 0\n\n    def add(self, points):\n        self.score += points\n        return self.score\n'], ['Try / except', 'try:\n    n = int(Input.value)\nexcept ValueError:\n    say("Please type a number")\n'],
   ['List comprehension', 'squares = [x * x for x in range(10) if x % 2 == 0]\n'], ['Dictionary', 'ages = {"Ann": 31, "Bo": 27}\nfor name, age in ages.items():\n    print(f"{name} is {age}")\n'], ['f-string', 'name = "Ada"\nprint(f"Hello {name}, 2 + 2 = {2 + 2}")\n'],
   ['Repeat every second', 'def tick():\n    Label.text = str(int(Label.text) + 1)\n\nevery(1, tick)\n'], ['Do something later', 'def later():\n    say("Time is up!")\n\nafter(3, later)\n'], ['Wait (sleep)', 'def Button_clicked():\n    Label.text = "Wait..."\n    sleep(2)\n    Label.text = "Done!"\n'],
-  ['Make a component', 'item = Box.add("label", text="New!", size=20)\n'], ['Save and load', 'storage.set("name", "Ada")\nname = storage.get("name", "nobody")\n'], ['Send a signal', 'emit("go", 42)\n\ndef on_signal_go(value):\n    print("got", value)\n'],
+  ['Make a component', 'item = Box.add("label", text="New!", size=20)\n'], ['Type at the user\'s caret','user.caret.insert(":)")             # after the caret (it stays put)\nuser.caret.insert("Hi ", "before")   # before it (the caret ends after the text)\nuser.caret.move(-2)\nprint(user.caret.loc, user.caret.pos)  # [x, y] in px, and the index\nuser.caret.delete(1)\n\ndef on_typed(text):\n    print("typed", text)\n'], ['Copies in a scroll box','Row.hide()                  # the template\nitem = Row.copy(List, "Milk")   # {info}, {index} in its texts get filled in\nprint(item.info)\nitem.remove()\nList.clear_copies()\n'], ['Unrestrained','Label.unrestrained = True\nLabel.move(120, 40)\n'], ['Save and load', 'storage.set("name", "Ada")\nname = storage.get("name", "nobody")\n'], ['Send a signal', 'emit("go", 42)\n\ndef on_signal_go(value):\n    print("got", value)\n'],
   ['Get data from the web', 'def Button_clicked():\n    r = http.get("https://api.github.com/zen")\n    Label.text = r.text\n'], ['Random number', 'import random\nn = random.randint(1, 6)\n'], ['Key pressed', 'def on_key(key):\n    if key == "ArrowUp":\n        Label.text = "Up!"\n']
 ];
 const REFERENCE = [
