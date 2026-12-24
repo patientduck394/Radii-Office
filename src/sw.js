@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '4e3f8bec8c9b';
+const VERSION = 'd879c41f779b';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","80f772ba3e"],
@@ -571,10 +571,10 @@ const CORE = [["/","80f772ba3e"],
   ["/omicron/","7137e986cb"],
   ["/omicron/app.js?v=20261223c","70cbfd61ce"],
   ["/omicron/apple-touch-icon.png?v=2","6f1dd5bb2b"],
-  ["/omicron/apps/","60d1234869"],
-  ["/omicron/apps/builder.css?v=20261223h","a81eae4580"],
-  ["/omicron/apps/builder.js?v=20261223h","4a058caa4a"],
-  ["/omicron/apps/index.html","60d1234869"],
+  ["/omicron/apps/","4fb90c3cd1"],
+  ["/omicron/apps/builder.css?v=20261224a","a81eae4580"],
+  ["/omicron/apps/builder.js?v=20261224a","79a22eeea8"],
+  ["/omicron/apps/index.html","4fb90c3cd1"],
   ["/omicron/bb-chip.css?v=20261219p","2aaf5c319e"],
   ["/omicron/bb-lite.js?v=20261223b","2aca5022e6"],
   ["/omicron/bitlang.js?v=20261223b","ec99c02aef"],
@@ -820,7 +820,7 @@ const CORE = [["/","80f772ba3e"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
   ["/pluginscript.js?v=20261223b","d454bf380c"],
-  ["/plume/Plume.zip","4f1fd5cc5e"],
+  ["/plume/Plume.zip","0269505505"],
   ["/poolside-site.css?v=20261219p","dd16f2faeb"],
   ["/prodly/","472cf806ff"],
   ["/prodly/data.js?v=20261223b","2918b5772b"],
