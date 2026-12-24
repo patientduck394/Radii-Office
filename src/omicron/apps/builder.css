@@ -381,3 +381,10 @@ h3.bh { margin: 8px 0 12px; font-size: 14px; font-weight: 700; display: flex; al
 .rt-cv-rich .vl-q { border-left: 3px solid currentColor; padding-left: .7em; opacity: .9; } .rt-cv-rich .vl-raw { font-family: ui-monospace, Menlo, monospace; font-size: .92em; opacity: .85; }
 .rt-cv-rich .vm.on, .rt-cv-rich .vt.on { opacity: .6; font-family: ui-monospace, Menlo, monospace; } .rt-cv-rich .vt.on { background: rgba(128, 140, 170, .22); border-radius: 4px; padding: 0 2px; opacity: .85; }
 .rt-cv-rich .vt { user-select: all; } .rt-cv-rich:focus { outline: 0; }
+
+/* Vadivam icons */
+.rt-vicon { display: grid; place-items: center; line-height: 0; } .rt-vicon svg { display: block; } .rt-button svg { flex: none; display: block; }
+.vpick { position: relative; min-width: 0; } .vpick > input { width: 100%; box-sizing: border-box; }
+.vgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; max-height: 200px; overflow: auto; margin-top: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.vgrid[hidden] { display: none; } .vtile { display: grid; place-items: center; height: 34px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text, #e8ecf8); cursor: pointer; }
+.vtile:hover { background: rgba(128, 140, 170, .2); } .vtile.on { border-color: #22d3ee; background: rgba(34, 211, 238, .14); }
