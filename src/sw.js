@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '9fe0c3684959';
+const VERSION = 'e5123a3827a5';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","80f772ba3e"],
@@ -431,12 +431,12 @@ const CORE = [["/","80f772ba3e"],
   ["/hexa/radii-file.js?v=20261223b","8580a05212"],
   ["/hexa/style.css","fef40cab31"],
   ["/home-extra.css?v=20261219p","02a070116f"],
-  ["/humidnotes/","99a7926c38"],
+  ["/humidnotes/","989fa26678"],
   ["/humidnotes/app.js?v=20261223a","e21919cc86"],
   ["/humidnotes/cloud.js?v=20261223a","2088efd462"],
   ["/humidnotes/favicon.svg?v=2","4b1f6198c0"],
   ["/humidnotes/icon-192.png?v=2","857b40d10d"],
-  ["/humidnotes/index.html","99a7926c38"],
+  ["/humidnotes/index.html","989fa26678"],
   ["/humidnotes/keydown-view.js?v=20261222x","faf1835697"],
   ["/humidnotes/links.js?v=20261223d","71a9e284bb"],
   ["/humidnotes/live.js?v=20261223b","4fd649e2c1"],
@@ -444,7 +444,7 @@ const CORE = [["/","80f772ba3e"],
   ["/humidnotes/ot.js?v=20261223a","b8b87a6bf0"],
   ["/humidnotes/recall.js?v=20261222x","529ba5b099"],
   ["/humidnotes/sketch.js?v=20261223a","61c7752157"],
-  ["/humidnotes/style.css?v=20261223d","f91f791a9f"],
+  ["/humidnotes/style.css?v=20261223g","e7a4b11292"],
   ["/humidnotes/theme.js?v=20261222x","00d7facfc8"],
   ["/humidnotes/visual.js?v=20261223d","f4a614ae91"],
   ["/ikd/","43e28960a8"],
@@ -820,7 +820,7 @@ const CORE = [["/","80f772ba3e"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
   ["/pluginscript.js?v=20261223b","d454bf380c"],
-  ["/plume/Plume.zip","9239d664ad"],
+  ["/plume/Plume.zip","8dafcdf842"],
   ["/poolside-site.css?v=20261219p","dd16f2faeb"],
   ["/prodly/","472cf806ff"],
   ["/prodly/data.js?v=20261223b","2918b5772b"],

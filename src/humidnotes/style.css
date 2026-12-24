@@ -458,3 +458,9 @@ a.hn-wl.new { color: var(--mute); border-bottom-style: dashed; }
 .hn-graph { display: grid; grid-template-rows: auto 1fr; height: 100vh; position: relative; } .gr-bar { display: flex; gap: 14px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; font-size: 13px; } .gr-bar label { display: flex; gap: 5px; align-items: center; color: var(--mute); } .gr-bar .sp { flex: 1; } .dlg .gr-q { width: 220px; height: 32px; background: var(--field); border: 1px solid var(--rule); border-radius: 8px; padding: 5px 9px; color: var(--ink); }
 .gr-cv { width: 100%; height: 100%; cursor: grab; touch-action: none; } .gr-tip { position: absolute; left: 16px; bottom: 14px; color: var(--mute); font-size: 13px; pointer-events: none; }
 .hn-sug { position: fixed; z-index: 90; background: var(--pop); border: 1px solid var(--hi); border-radius: 10px; padding: 4px; box-shadow: 0 12px 30px rgba(0, 0, 0, .45); min-width: 200px; max-width: 320px; } .hn-sug button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--ink); padding: 6px 10px; border-radius: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hn-sug button.on, .hn-sug button:hover { background: var(--hi); color: #06231e; }
+/* an open block keeps the same gap below it as a formatted one, so nothing jumps when you click */
+.read #vis .vb.open { margin-bottom: .9em; }
+.read #vis .vb.open:last-child { margin-bottom: 0; }
+/* an open heading looks and measures exactly like the formatted one (same font, weight and line height), so the page does not jump or open a gap */
+.read #vis .vrich .vl-h1, .read #vis .vrich .vl-h2, .read #vis .vrich .vl-h3, .read #vis .vrich .vl-h4, .read #vis .vrich .vl-h5, .read #vis .vrich .vl-h6 { font-family: inherit; font-weight: 800; line-height: 1.25; min-height: 0; }
+.read #vis .vrich .vl-q { padding: 4px 0 4px 16px; }
