@@ -1578,7 +1578,7 @@ function RT(P, root, opt) {
     }
   }
   // Vadivam icons: window.PHV_ALL holds the line drawings (the editor loads the whole set, an exported app carries only the icons it uses)
-  const vSvg = (name, s, w) => { const set = window.PHV_ALL || {}, inner = set[String(name == null ? '' : name).trim().toLowerCase()] || ''; return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; };
+  const vSvg = (name, s, w) => { const set = window.PHV_ALL || {}, inner = set[String(name == null ? '' : name).trim().toLowerCase()] || ''; return '<svg width="' + s + '" height="' + s + '" style="width:' + s + 'px;height:' + s + 'px;max-width:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; };
   function paintCanvas(id, p, e) {
     const st = cvs[id] || (cvs[id] = { strokes: [], el: e }), mode = p.mode === 'text' ? 'text' : 'draw';
     e.className = 'rt-canvas rt-cv-' + mode; e.style.background = mode === 'text' ? p.tbg || '#1b2033' : p.bg || '#ffffff'; e.style.borderRadius = num(p.radius) + 'px';
