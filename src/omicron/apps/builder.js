@@ -1413,19 +1413,23 @@ function RT(P, root, opt) {
     g.globalCompositeOperation = 'source-over';
   }
   function cvText(id, p, st) {
-    const v = st.view, key = txt(p.text) + '|' + !!p.kd;
+    const v = st.view, key = txt(p.text);
+    v.className = 'rt-cv-view' + (p.headers === 'styled' ? '' : ' rt-cv-plain');
     v.style.padding = num(p.pad) + 'px'; v.style.fontSize = num(p.size || 17) + 'px'; v.style.color = p.color || '#eef1fb';
     if (st.ta) { st.ta.style.fontSize = v.style.fontSize; st.ta.style.color = v.style.color; st.ta.style.padding = v.style.padding; if (document.activeElement !== st.ta) st.ta.value = txt(p.text); }
     if (st.key === key || (st.ta && st.ta.style.display !== 'none' && st.key)) return;
     const tok = (st.tok = (st.tok || 0) + 1);
-    if (p.kd && window.KdLite) {
+    if (window.KdLite) {
       st.key = key;
       window.KdLite.render(txt(p.text)).then((node) => { if (!alive || st.tok !== tok || !st.view) return; node.querySelectorAll('[data-kd-fix]').forEach((x) => { x.style.removeProperty('color'); x.removeAttribute('data-kd-fix'); }); v.textContent = ''; v.appendChild(node); }).catch(() => { });
-    } else { if (p.kd) needKd(true); if (!p.kd) st.key = key; v.textContent = txt(p.text); v.style.whiteSpace = p.kd ? 'pre-wrap' : 'pre-wrap'; }
+    } else {
+      needKd(true); v.textContent = txt(p.text);
+      if (!st.poll) st.poll = setInterval(() => { if (!alive) clearInterval(st.poll); else if (window.KdLite) { clearInterval(st.poll); st.poll = 0; st.key = null; paint(id); } }, 150);
+    }
   }
   function paintCanvas(id, p, e) {
     const st = cvs[id] || (cvs[id] = { strokes: [], el: e }), mode = p.mode === 'text' ? 'text' : 'draw';
-    e.className = 'rt-canvas rt-cv-' + mode; e.style.background = p.bg || (mode === 'text' ? '#1b2033' : '#ffffff'); e.style.borderRadius = num(p.radius) + 'px';
+    e.className = 'rt-canvas rt-cv-' + mode; e.style.background = mode === 'text' ? p.tbg || '#1b2033' : p.bg || '#ffffff'; e.style.borderRadius = num(p.radius) + 'px';
     if (st.mode !== mode) {
       st.mode = mode; e.textContent = ''; st.cv = st.view = st.ta = null; st.key = null;
       if (mode === 'draw') {
@@ -1522,7 +1526,7 @@ function RT(P, root, opt) {
     if (t !== 'screen') place(n, e, p);
     if (p.visible === false) e.style.display = 'none';
   }
-  function needKd(force) { if (window.KdLite || window.__omiKd || !(force || P.nodes.some((n) => (n.type === 'label' || (n.type === 'canvas' && (n.props || {}).mode === 'text')) && (n.props || {}).kd))) return; window.__omiKd = 1; window.__KeydownNoAuto = true; window.KD_ENGINE_URL = 'https://radii-office.com/Keydown.js?v=20261402d'; const sc = document.createElement('script'); sc.src = 'https://radii-office.com/docs/kd-dark.js?v=20261402c'; sc.onload = () => { P.nodes.forEach((n) => { if (n.type === 'label' || n.type === 'canvas') paint(n.id); }); }; document.head.appendChild(sc); }
+  function needKd(force) { if (window.KdLite || window.__omiKd || !(force || P.nodes.some((n) => (n.type === 'canvas' && (n.props || {}).mode === 'text') || (n.type === 'label' && (n.props || {}).kd)))) return; window.__omiKd = 1; window.__KeydownNoAuto = true; window.KD_ENGINE_URL = 'https://radii-office.com/Keydown.js?v=20261402d'; const sc = document.createElement('script'); sc.src = 'https://radii-office.com/docs/kd-dark.js?v=20261402c'; sc.onload = () => { P.nodes.forEach((n) => { if (n.type === 'label' || n.type === 'canvas') paint(n.id); }); }; document.head.appendChild(sc); }
   const kids = (id) => P.nodes.filter((n) => n.parent === id && !MOD[n.type]);
   function buildTree(n, parentEl) { build(n, parentEl); paint(n.id); kids(n.id).forEach((k) => buildTree(k, els[n.id] || parentEl)); }
   // ---------- running scripts ----------
@@ -1906,11 +1910,11 @@ register('label', { name: 'Label', cat: 'UI', group: 'Basic', kind: 'component',
 register('button', { name: 'Button', cat: 'UI', group: 'Basic', kind: 'component', icon: 'button', tip: 'Something to press', geo: { w: 160, h: 52 },
   props: { text: 'Press me', bg: '#4c97ff', color: '#ffffff', radius: 12, size: 16, enabled: true, visible: true }, events: [['clicked', 'is clicked']],
   schema: [['text', 'Text', 'text', 'Appearance'], ['bg', 'Background', 'color', 'Appearance'], ['color', 'Text color', 'color', 'Appearance'], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], OPACITY, ['enabled', 'Interactable', 'bool', 'Behavior'], VISIBLE] });
-register('canvas', { name: 'Canvas', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'canvas', tip: 'A drawing canvas (pen and eraser) or a text canvas that understands Keydown', geo: { w: 360, h: 240, always: true },
-  props: { mode: 'draw', bg: '', radius: 12, pen: '#1b2033', penSize: 4, tool: 'pen', canDraw: true, text: '# Hello!\n\nWrite **Keydown** here.', kd: true, color: '', size: 17, pad: 16, editable: false, visible: true }, events: [['drawn', 'gets a stroke (draw canvas)'], ['changed', 'text changes (text canvas)']],
-  schema: [['mode', 'Kind of canvas', ['draw', 'text'], 'Canvas'], ['bg', 'Background', 'color', 'Appearance'], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }],
+register('canvas', { name: 'Canvas', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'canvas', tip: 'A drawing canvas (pen and eraser) or a text canvas that shows Dark Keydown', geo: { w: 360, h: 240, always: true },
+  props: { mode: 'draw', bg: '', radius: 12, pen: '#1b2033', penSize: 4, tool: 'pen', canDraw: true, text: '# Hello!\n\nWrite **Keydown** here.', tbg: '#1b2033', headers: 'plain', color: '', size: 17, pad: 16, editable: false, visible: true }, events: [['drawn', 'gets a stroke (draw canvas)'], ['changed', 'text changes (text canvas)']],
+  schema: [['mode', 'Kind of canvas', ['draw', 'text'], 'Canvas'], ['bg', 'Background', 'color', 'Appearance', { show: (p) => p.mode !== 'text' }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }],
     ['pen', 'Pen color', 'color', 'Drawing', { show: (p) => p.mode !== 'text' }], ['penSize', 'Pen size', 'num', 'Drawing', { min: 1, show: (p) => p.mode !== 'text' }], ['tool', 'Tool', ['pen', 'eraser'], 'Drawing', { show: (p) => p.mode !== 'text' }], ['canDraw', 'People can draw', 'bool', 'Drawing', { show: (p) => p.mode !== 'text' }],
-    ['text', 'Text', 'area', 'Text', { show: (p) => p.mode === 'text' }], ['kd', 'Use Keydown', 'bool', 'Text', { show: (p) => p.mode === 'text' }], ['color', 'Text color', 'color', 'Text', { show: (p) => p.mode === 'text' }], ['size', 'Text size', 'num', 'Text', { min: 1, show: (p) => p.mode === 'text' }], ['pad', 'Padding', 'num', 'Text', { min: 0, show: (p) => p.mode === 'text' }], ['editable', 'People can edit', 'bool', 'Text', { show: (p) => p.mode === 'text' }],
+    ['text', 'Text', 'area', 'Text', { show: (p) => p.mode === 'text' }], ['tbg', 'Background color', 'color', 'Text', { show: (p) => p.mode === 'text' }], ['headers', 'Headers', ['plain', 'styled'], 'Text', { show: (p) => p.mode === 'text' }], ['color', 'Text color', 'color', 'Text', { show: (p) => p.mode === 'text' }], ['size', 'Text size', 'num', 'Text', { min: 1, show: (p) => p.mode === 'text' }], ['pad', 'Padding', 'num', 'Text', { min: 0, show: (p) => p.mode === 'text' }], ['editable', 'People can edit', 'bool', 'Text', { show: (p) => p.mode === 'text' }],
     OPACITY, VISIBLE] });
 register('picture', { name: 'Image', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'image', tip: 'An emoji or a picture from a web address', geo: { w: 128, h: 128, always: true },
   props: { emoji: '🌈', src: '', size: 72, visible: true }, events: [],
@@ -3265,7 +3269,7 @@ async function exportHtml(inlineSuave) {
   const css = Array.from(document.styleSheets).map((sh) => { try { return Array.from(sh.cssRules).filter(ours).map((r) => r.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
   // the same ground rules the editor's preview stands on, so every box, font and input measures exactly the same in the downloaded page
   const base = '*,*::before,*::after{box-sizing:border-box}:where(#app,#app *){font-family:"DM Sans",system-ui,sans-serif}:where(#app) :is(button,input,select,textarea){font:inherit;color:inherit}:where(#app) button{cursor:pointer}[hidden]{display:none!important}';
-  const kd = proj.nodes.some((n) => (n.type === 'label' || (n.type === 'canvas' && n.props.mode === 'text')) && n.props.kd) ? '<script>window.__KeydownNoAuto=true;window.KD_ENGINE_URL="https://radii-office.com/Keydown.js?v=20261402d";<\/script><script src="https://radii-office.com/docs/kd-dark.js?v=20261402c"><\/script>' : '';
+  const kd = proj.nodes.some((n) => (n.type === 'canvas' && n.props.mode === 'text') || (n.type === 'label' && n.props.kd)) ? '<script>window.__KeydownNoAuto=true;window.KD_ENGINE_URL="https://radii-office.com/Keydown.js?v=20261402d";<\/script><script src="https://radii-office.com/docs/kd-dark.js?v=20261402c"><\/script>' : '';
   const needRp = !!RPL && (units().some((u) => hasCodeText(u.code)) || JSON.stringify(proj.nodes.map((n) => n.script || [])).indexOf('"t":"py') >= 0);
   const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(proj.name) + '</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>' + base + 'html,body{margin:0;height:100%;font:500 16px "DM Sans",system-ui,sans-serif;color:#14161f}#app{height:100%;overflow:auto;position:relative}' + css + '</style></head><body><div id="app"></div>' + kd + sv + '<script>window.__KeydownNoAuto=true;const PROJECT = ' + JSON.stringify(runCopy()).replace(/</g, '\\u003c') + ';\n' + (needRp ? window.OmiRipple.toString() + '\n' : '') + window.OmiRT.toString() + '\nconst root = document.getElementById("app"); RT(PROJECT, root, {}); const s = root.querySelector(".rt-box"); if (s) { s.style.background = PROJECT.nodes[0].props.bg || "#fff"; }<\/script></body></html>';
   dl(new Blob([html], { type: 'text/html' }), (proj.name || 'app').replace(/[^\w -]+/g, '') + '.html');
