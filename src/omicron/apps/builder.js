@@ -1484,6 +1484,8 @@ function RT(P, root, opt) {
   function place(n, e, p) {
     const pa = n.parent && NODES[n.parent] ? arrange(n.parent) : { mode: 'flow' }, free = pa.mode === 'free' || (p.unrestrained === true && !!n.parent), sz = p.dim, ps = p.pos || {}, an = p.anchor || { x: 0, y: 0 }, rot = num(p.rot);
     e.style.position = free ? 'absolute' : '';
+    e.style.alignSelf = !free && p.selfAlign ? AL[p.selfAlign] || '' : '';
+    const so = !free && p.selfAlign && p.selfOfs ? p.selfOfs : null; e.style.marginLeft = so && so.x ? so.x + 'px' : ''; e.style.marginTop = so && so.y ? so.y + 'px' : '';
     if (sz) { e.style.width = dim(sz.xs, sz.xo); e.style.height = dim(sz.ys, sz.yo); e.style.flexShrink = '0'; } else if (free) { e.style.width = 'auto'; e.style.height = 'auto'; }
     const asp = modp(n.id, 'maspect'); if (asp && num(asp.ratio) > 0) { e.style.aspectRatio = String(num(asp.ratio)); if (sz) e.style.height = 'auto'; }
     const sc = modp(n.id, 'msize'); if (sc) { e.style.minWidth = num(sc.minW) > 0 ? num(sc.minW) + 'px' : ''; e.style.minHeight = num(sc.minH) > 0 ? num(sc.minH) + 'px' : ''; e.style.maxWidth = num(sc.maxW) > 0 ? num(sc.maxW) + 'px' : ''; e.style.maxHeight = num(sc.maxH) > 0 ? num(sc.maxH) + 'px' : ''; }
@@ -1690,7 +1692,7 @@ function RT(P, root, opt) {
   const blockCode = !opt.design && typeof OmiRipple === 'function' && JSON.stringify(P.nodes.map((n) => n.script || [])).indexOf('"t":"py') >= 0;
   let RP = null, IP2 = null, dynN = 0; const rpTimers = [], rpH = {}, rpSig = {}, rpHost = {}, rpName = {}, rpKey = [], rpTyped = [];
   const EVENTS = ['clicked', 'changed', 'submitted', 'toggled', 'tick'];
-  const HIDDEN = { pos: 1, dim: 1, anchor: 1, free: 1 };
+  const HIDDEN = { pos: 1, dim: 1, anchor: 1, free: 1, selfAlign: 1, selfOfs: 1 };
   const PYKW = 'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' ');
   const ident = (name) => { let s = String(name || 'Node').replace(/[^A-Za-z0-9_]/g, '_'); if (/^[0-9]/.test(s)) s = '_' + s; if (PYKW.includes(s)) s += '_'; return s; };
   const lev = (a, b) => { const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; } for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
@@ -2549,6 +2551,9 @@ function marqueeHits(r) {
 function startResize(e, h) {
   const n = nodeOf(sel); const tid = n && isMod(n) ? n.parent : sel, tn = nodeOf(tid), t = pick(tid); if (!tn || !t) return;
   const p = tn.props, r = relRect(t); if (!p.dim) p.dim = { xs: 0, xo: Math.round(r.w), ys: 0, yo: Math.round(r.h) };
+  // inside a centered stack, an object grows from its middle, so its edge slides the wrong way: pin it to the start of the cross axis so the edge you do not drag stays put
+  const pn = tn.parent && !parentFree(tn) ? nodeOf(tn.parent) : null;
+  if (pn && arrangeOf(pn.id) === 'stack' && !p.selfAlign && (pn.props.align === 'center' || pn.props.align === 'end' || pn.props.align == null)) { const col = pn.props.dir !== 'row'; if (col ? h.includes('e') : h.includes('s')) { const pe = t.parentElement, pc = pe ? getComputedStyle(pe) : null; p.selfAlign = 'start'; if (pe) p.selfOfs = col ? { x: Math.round(t.offsetLeft - pe.clientLeft - (parseFloat(pc.paddingLeft) || 0)), y: 0 } : { x: 0, y: Math.round(t.offsetTop - pe.clientTop - (parseFloat(pc.paddingTop) || 0)) }; } }
   p.pos = p.pos || { xs: 0, xo: 0, ys: 0, yo: 0 };
   dd = { kind: 'size', h: h, id: tid, x: e.clientX, y: e.clientY, so: { xo: p.dim.xo, yo: p.dim.yo }, po: { xo: p.pos.xo, yo: p.pos.yo }, rect: r, moved: false, free: parentFree(tn), guides: [] };
   e.preventDefault(); e.stopPropagation();
