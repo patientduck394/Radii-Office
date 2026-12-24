@@ -1399,6 +1399,65 @@ function RT(P, root, opt) {
     else if (t === 'radio') { const opts = lines(p.options), cur = txt(p.value); e.textContent = ''; opts.forEach((o) => { const lab = mk('label'), r = mk('input'); r.type = 'radio'; r.name = 'omi-r-' + id; r.value = o; r.checked = o === cur; r.addEventListener('change', () => { state[id].value = o; emit(id, 'changed', o); }); const sp = mk('span'); sp.textContent = o; lab.append(r, sp); e.appendChild(lab); }); e.style.color = col; }
     return e;
   }
+  // ---------- canvas: a drawing canvas (pen + eraser) or a text canvas (Keydown) ----------
+  const cvs = {};
+  function cvRedraw(st) {
+    const c = st.cv; if (!c) return; const w = st.el.clientWidth, h = st.el.clientHeight; if (!w || !h) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1); if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; }
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = 'round'; g.lineJoin = 'round';
+    st.strokes.forEach((s) => {
+      g.globalCompositeOperation = s.e ? 'destination-out' : 'source-over'; g.strokeStyle = s.c; g.fillStyle = s.c; g.lineWidth = s.w;
+      if (s.pts.length === 1) { g.beginPath(); g.arc(s.pts[0][0], s.pts[0][1], s.w / 2, 0, 7); g.fill(); return; }
+      g.beginPath(); s.pts.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
+    });
+    g.globalCompositeOperation = 'source-over';
+  }
+  function cvText(id, p, st) {
+    const v = st.view, key = txt(p.text) + '|' + !!p.kd;
+    v.style.padding = num(p.pad) + 'px'; v.style.fontSize = num(p.size || 17) + 'px'; v.style.color = p.color || '#eef1fb';
+    if (st.ta) { st.ta.style.fontSize = v.style.fontSize; st.ta.style.color = v.style.color; st.ta.style.padding = v.style.padding; if (document.activeElement !== st.ta) st.ta.value = txt(p.text); }
+    if (st.key === key || (st.ta && st.ta.style.display !== 'none' && st.key)) return;
+    const tok = (st.tok = (st.tok || 0) + 1);
+    if (p.kd && window.KdLite) {
+      st.key = key;
+      window.KdLite.render(txt(p.text)).then((node) => { if (!alive || st.tok !== tok || !st.view) return; node.querySelectorAll('[data-kd-fix]').forEach((x) => { x.style.removeProperty('color'); x.removeAttribute('data-kd-fix'); }); v.textContent = ''; v.appendChild(node); }).catch(() => { });
+    } else { if (p.kd) needKd(true); if (!p.kd) st.key = key; v.textContent = txt(p.text); v.style.whiteSpace = p.kd ? 'pre-wrap' : 'pre-wrap'; }
+  }
+  function paintCanvas(id, p, e) {
+    const st = cvs[id] || (cvs[id] = { strokes: [], el: e }), mode = p.mode === 'text' ? 'text' : 'draw';
+    e.className = 'rt-canvas rt-cv-' + mode; e.style.background = p.bg || (mode === 'text' ? '#1b2033' : '#ffffff'); e.style.borderRadius = num(p.radius) + 'px';
+    if (st.mode !== mode) {
+      st.mode = mode; e.textContent = ''; st.cv = st.view = st.ta = null; st.key = null;
+      if (mode === 'draw') {
+        const c = (st.cv = mk('canvas')); e.appendChild(c);
+        if (opt.design) e.dataset.hint = 'Drawing canvas';
+        else {
+          const pos = (ev) => { const r = c.getBoundingClientRect(); return [(ev.clientX - r.left) * (st.el.clientWidth / (r.width || 1)), (ev.clientY - r.top) * (st.el.clientHeight / (r.height || 1))]; };
+          c.addEventListener('pointerdown', (ev) => { const q = state[id]; if (q.canDraw === false || ev.button) return; ev.preventDefault(); c.setPointerCapture(ev.pointerId); st.cur = { c: q.pen || '#1b2033', w: Math.max(1, num(q.penSize) || 4), e: q.tool === 'eraser', pts: [pos(ev)] }; if (st.cur.e) st.cur.w *= 3; st.strokes.push(st.cur); cvRedraw(st); });
+          c.addEventListener('pointermove', (ev) => { if (!st.cur) return; st.cur.pts.push(pos(ev)); cvRedraw(st); });
+          const up = () => { if (!st.cur) return; st.cur = null; emit(id, 'drawn'); };
+          c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+        }
+        if (window.ResizeObserver) { st.ro = new ResizeObserver(() => cvRedraw(st)); st.ro.observe(e); }
+      } else {
+        delete e.dataset.hint; if (st.ro) { st.ro.disconnect(); st.ro = null; }
+        const v = (st.view = mk('div', 'rt-cv-view')); e.appendChild(v);
+      }
+    }
+    if (mode === 'text' && p.editable && !st.ta && !opt.design) {
+      const ta = (st.ta = mk('textarea', 'rt-cv-edit')); ta.style.display = 'none'; e.appendChild(ta);
+      const v = st.view; v.addEventListener('click', () => { if (state[id].editable === false) return; ta.value = txt(state[id].text); ta.style.display = 'block'; v.style.visibility = 'hidden'; ta.focus(); });
+      ta.addEventListener('input', () => { state[id].text = ta.value; emit(id, 'changed', ta.value); });
+      ta.addEventListener('blur', () => { ta.style.display = 'none'; v.style.visibility = ''; st.key = null; paint(id); });
+    }
+    if (mode === 'text') e.style.cursor = p.editable && !opt.design ? 'text' : '';
+    if (mode === 'draw') { e.style.touchAction = 'none'; e.style.cursor = p.canDraw === false || opt.design ? '' : 'crosshair'; cvRedraw(st); } else cvText(id, p, st);
+  }
+  function cvCall(id, m) {
+    const st = cvs[id], p = state[id]; if (!st) return;
+    if (p.mode === 'text') { if (m === 'clear') setProp(id, 'text', ''); return; }
+    if (m === 'clear') st.strokes.length = 0; else if (m === 'undo') st.strokes.pop(); cvRedraw(st);
+  }
   function build(n, parentEl) {
     let e;
     const t = n.type;
@@ -1409,6 +1468,7 @@ function RT(P, root, opt) {
     else if (t === 'checkbox') { e = mk('label', 'rt-check'); const c = mk('input'); c.type = 'checkbox'; const s = mk('span'); e.append(c, s); c.addEventListener('change', () => { state[n.id].checked = c.checked; emit(n.id, 'toggled', c.checked); }); }
     else if (t === 'slider') { e = mk('input', 'rt-slider'); e.type = 'range'; e.addEventListener('input', () => { state[n.id].value = num(e.value); emit(n.id, 'changed', num(e.value)); }); }
     else if (t === 'picture') { e = mk('div', 'rt-picture'); }
+    else if (t === 'canvas') e = mk('div', 'rt-canvas');
     else if (HTMLT[t]) e = buildHtml(n);
     else e = null;          // a timer or a Suave script is not drawn
     els[n.id] = e;
@@ -1457,11 +1517,12 @@ function RT(P, root, opt) {
     else if (t === 'checkbox') { e.lastChild.textContent = txt(p.text); e.firstChild.checked = !!p.checked; }
     else if (t === 'slider') { e.min = num(p.min); e.max = num(p.max == null ? 100 : p.max); e.value = num(p.value); }
     else if (t === 'picture') { const u = txt(p.src); if (/^(https?:|data:image\/)/i.test(u)) { e.textContent = ''; e.style.backgroundImage = 'url("' + u.replace(/["\\\n\r]/g, '') + '")'; e.style.backgroundSize = 'contain'; e.style.backgroundRepeat = 'no-repeat'; e.style.backgroundPosition = 'center'; } else { e.style.backgroundImage = ''; e.textContent = txt(p.emoji); e.style.fontSize = num(p.size || 64) + 'px'; } }
+    else if (t === 'canvas') paintCanvas(id, p, e);
     else if (HTMLT[t]) e = paintHtml(id, n, p, e);
     if (t !== 'screen') place(n, e, p);
     if (p.visible === false) e.style.display = 'none';
   }
-  function needKd() { if (window.KdLite || window.__omiKd || !P.nodes.some((n) => n.type === 'label' && (n.props || {}).kd)) return; window.__omiKd = 1; window.__KeydownNoAuto = true; window.KD_ENGINE_URL = 'https://radii-office.com/Keydown.js?v=20261223c'; const sc = document.createElement('script'); sc.src = 'https://radii-office.com/docs/kd-dark.js?v=20261219p'; sc.onload = () => { P.nodes.forEach((n) => { if (n.type === 'label') paint(n.id); }); }; document.head.appendChild(sc); }
+  function needKd(force) { if (window.KdLite || window.__omiKd || !(force || P.nodes.some((n) => (n.type === 'label' || (n.type === 'canvas' && (n.props || {}).mode === 'text')) && (n.props || {}).kd))) return; window.__omiKd = 1; window.__KeydownNoAuto = true; window.KD_ENGINE_URL = 'https://radii-office.com/Keydown.js?v=20261402d'; const sc = document.createElement('script'); sc.src = 'https://radii-office.com/docs/kd-dark.js?v=20261402c'; sc.onload = () => { P.nodes.forEach((n) => { if (n.type === 'label' || n.type === 'canvas') paint(n.id); }); }; document.head.appendChild(sc); }
   const kids = (id) => P.nodes.filter((n) => n.parent === id && !MOD[n.type]);
   function buildTree(n, parentEl) { build(n, parentEl); paint(n.id); kids(n.id).forEach((k) => buildTree(k, els[n.id] || parentEl)); }
   // ---------- running scripts ----------
@@ -1530,7 +1591,7 @@ function RT(P, root, opt) {
         case 'set': { const id = idOf(b.node, ctx.owner); if (b.prop === 'position' || b.prop === 'size') setGeo(id, b.prop, ev(b.v, ctx), ev(b.v2, ctx)); else setProp(id, b.prop, ev(b.v, ctx)); break; }
         case 'change': { const id = idOf(b.node, ctx.owner); setProp(id, b.prop, num((state[id] || {})[b.prop]) + num(ev(b.v, ctx))); break; }
         case 'show': setProp(idOf(b.node, ctx.owner), 'visible', b.on !== false); break;
-        case 'call': { const id = idOf(b.node, ctx.owner), n = NODES[id]; if (!n) break; if (b.method === 'start') setProp(id, 'running', true); else if (b.method === 'stop') setProp(id, 'running', false); else if (b.method === 'clear') setProp(id, 'value', ''); else if (b.method === 'focus' && els[id]) els[id].focus(); else if (b.method === 'click') emit(id, 'clicked'); break; }
+        case 'call': { const id = idOf(b.node, ctx.owner), n = NODES[id]; if (!n) break; if (n.type === 'canvas') cvCall(id, b.method); else if (b.method === 'start') setProp(id, 'running', true); else if (b.method === 'stop') setProp(id, 'running', false); else if (b.method === 'clear') setProp(id, 'value', ''); else if (b.method === 'focus' && els[id]) els[id].focus(); else if (b.method === 'click') emit(id, 'clicked'); break; }
         case 'emit': emitSignal(txt(b.name), ev(b.v, ctx)); break;
         case 'setvar': vars[b.name] = ev(b.v, ctx); varChanged(); break;
         case 'chgvar': vars[b.name] = num(vars[b.name]) + num(ev(b.v, ctx)); varChanged(); break;
@@ -1800,6 +1861,7 @@ const ICONS = {
   list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>', table: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 5v14"/>',
   code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>', embed: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/>', audio: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
   progress: '<rect x="3" y="9" width="18" height="6" rx="3"/><path d="M6 12h6"/>', select: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="m14 11 2 2 2-2"/>', radio: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
+  canvas: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M6.5 15c2-5 3.5 1 5.5-3s3 1 5.5-2"/>',
   divider: '<path d="M4 12h16"/>', textarea: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/>', html: '<path d="M7 4 4 20M17 4l3 16M10 9h6M9 15h7"/>'
 };
 const ic = (n) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
@@ -1844,6 +1906,12 @@ register('label', { name: 'Label', cat: 'UI', group: 'Basic', kind: 'component',
 register('button', { name: 'Button', cat: 'UI', group: 'Basic', kind: 'component', icon: 'button', tip: 'Something to press', geo: { w: 160, h: 52 },
   props: { text: 'Press me', bg: '#4c97ff', color: '#ffffff', radius: 12, size: 16, enabled: true, visible: true }, events: [['clicked', 'is clicked']],
   schema: [['text', 'Text', 'text', 'Appearance'], ['bg', 'Background', 'color', 'Appearance'], ['color', 'Text color', 'color', 'Appearance'], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], OPACITY, ['enabled', 'Interactable', 'bool', 'Behavior'], VISIBLE] });
+register('canvas', { name: 'Canvas', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'canvas', tip: 'A drawing canvas (pen and eraser) or a text canvas that understands Keydown', geo: { w: 360, h: 240, always: true },
+  props: { mode: 'draw', bg: '', radius: 12, pen: '#1b2033', penSize: 4, tool: 'pen', canDraw: true, text: '# Hello!\n\nWrite **Keydown** here.', kd: true, color: '', size: 17, pad: 16, editable: false, visible: true }, events: [['drawn', 'gets a stroke (draw canvas)'], ['changed', 'text changes (text canvas)']],
+  schema: [['mode', 'Kind of canvas', ['draw', 'text'], 'Canvas'], ['bg', 'Background', 'color', 'Appearance'], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }],
+    ['pen', 'Pen color', 'color', 'Drawing', { show: (p) => p.mode !== 'text' }], ['penSize', 'Pen size', 'num', 'Drawing', { min: 1, show: (p) => p.mode !== 'text' }], ['tool', 'Tool', ['pen', 'eraser'], 'Drawing', { show: (p) => p.mode !== 'text' }], ['canDraw', 'People can draw', 'bool', 'Drawing', { show: (p) => p.mode !== 'text' }],
+    ['text', 'Text', 'area', 'Text', { show: (p) => p.mode === 'text' }], ['kd', 'Use Keydown', 'bool', 'Text', { show: (p) => p.mode === 'text' }], ['color', 'Text color', 'color', 'Text', { show: (p) => p.mode === 'text' }], ['size', 'Text size', 'num', 'Text', { min: 1, show: (p) => p.mode === 'text' }], ['pad', 'Padding', 'num', 'Text', { min: 0, show: (p) => p.mode === 'text' }], ['editable', 'People can edit', 'bool', 'Text', { show: (p) => p.mode === 'text' }],
+    OPACITY, VISIBLE] });
 register('picture', { name: 'Image', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'image', tip: 'An emoji or a picture from a web address', geo: { w: 128, h: 128, always: true },
   props: { emoji: '🌈', src: '', size: 72, visible: true }, events: [],
   schema: [['emoji', 'Emoji', 'text', 'Appearance'], ['src', 'Picture address', 'text', 'Appearance'], ['size', 'Emoji size', 'num', 'Appearance', { min: 1 }], OPACITY, VISIBLE] });
@@ -1908,7 +1976,7 @@ register('msize', { name: 'SizeConstraint', cat: 'Modifiers', group: 'Limits', k
   schema: [['minW', 'Min width', 'num', 'Layout', { min: 0 }], ['minH', 'Min height', 'num', 'Layout', { min: 0 }], ['maxW', 'Max width', 'num', 'Layout', { min: 0 }], ['maxH', 'Max height', 'num', 'Layout', { min: 0 }]] });
 register('mpos', { name: 'PositionConstraint', cat: 'Modifiers', group: 'Limits', kind: 'modifier', icon: 'mpos', attach: 'geo', tip: 'Keeps the object between limits (leave empty for no limit)', props: { minX: '', maxX: '', minY: '', maxY: '' },
   schema: [['minX', 'Min X', 'opt', 'Layout'], ['maxX', 'Max X', 'opt', 'Layout'], ['minY', 'Min Y', 'opt', 'Layout'], ['maxY', 'Max Y', 'opt', 'Layout']] });
-const METHODS = { timer: ['start', 'stop'], input: ['clear', 'focus'], button: ['click'] };
+const METHODS = { canvas: ['clear', 'undo'], timer: ['start', 'stop'], input: ['clear', 'focus'], button: ['click'] };
 
 // ---------- the project ----------
 let proj = null, sel = null, uidN = 1, mode = 'design', tab = 'explorer', hist = [], histI = -1, histLock = false;
@@ -3197,7 +3265,7 @@ async function exportHtml(inlineSuave) {
   const css = Array.from(document.styleSheets).map((sh) => { try { return Array.from(sh.cssRules).filter(ours).map((r) => r.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
   // the same ground rules the editor's preview stands on, so every box, font and input measures exactly the same in the downloaded page
   const base = '*,*::before,*::after{box-sizing:border-box}:where(#app,#app *){font-family:"DM Sans",system-ui,sans-serif}:where(#app) :is(button,input,select,textarea){font:inherit;color:inherit}:where(#app) button{cursor:pointer}[hidden]{display:none!important}';
-  const kd = proj.nodes.some((n) => n.type === 'label' && n.props.kd) ? '<script>window.__KeydownNoAuto=true;window.KD_ENGINE_URL="https://radii-office.com/Keydown.js?v=20261223c";<\/script><script src="https://radii-office.com/docs/kd-dark.js?v=20261219p"><\/script>' : '';
+  const kd = proj.nodes.some((n) => (n.type === 'label' || (n.type === 'canvas' && n.props.mode === 'text')) && n.props.kd) ? '<script>window.__KeydownNoAuto=true;window.KD_ENGINE_URL="https://radii-office.com/Keydown.js?v=20261402d";<\/script><script src="https://radii-office.com/docs/kd-dark.js?v=20261402c"><\/script>' : '';
   const needRp = !!RPL && (units().some((u) => hasCodeText(u.code)) || JSON.stringify(proj.nodes.map((n) => n.script || [])).indexOf('"t":"py') >= 0);
   const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(proj.name) + '</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>' + base + 'html,body{margin:0;height:100%;font:500 16px "DM Sans",system-ui,sans-serif;color:#14161f}#app{height:100%;overflow:auto;position:relative}' + css + '</style></head><body><div id="app"></div>' + kd + sv + '<script>window.__KeydownNoAuto=true;const PROJECT = ' + JSON.stringify(runCopy()).replace(/</g, '\\u003c') + ';\n' + (needRp ? window.OmiRipple.toString() + '\n' : '') + window.OmiRT.toString() + '\nconst root = document.getElementById("app"); RT(PROJECT, root, {}); const s = root.querySelector(".rt-box"); if (s) { s.style.background = PROJECT.nodes[0].props.bg || "#fff"; }<\/script></body></html>';
   dl(new Blob([html], { type: 'text/html' }), (proj.name || 'app').replace(/[^\w -]+/g, '') + '.html');
