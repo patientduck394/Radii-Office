@@ -1671,7 +1671,7 @@ function RT(P, root, opt) {
       e.textContent = ''; e.appendChild(w); e.style.display = 'flex'; e.style.flexDirection = 'column'; e.style.justifyContent = p.valign === 'middle' ? 'center' : p.valign === 'bottom' ? 'flex-end' : 'flex-start';
       e.style.fontSize = num(p.size) + 'px'; e.style.color = p.color || ''; e.style.fontWeight = p.bold ? 800 : 500; e.style.textAlign = p.align || 'center'; }
     else if (t === 'vicon') { e.innerHTML = vSvg(p.name, num(p.size) || 40, num(p.stroke) || 1.6); e.style.color = p.color || ''; }
-    else if (t === 'button') { const ic = p.icon ? vSvg(p.icon, Math.round((num(p.size) || 16) * 1.2), 1.8) : ''; if (ic) { e.innerHTML = ic; const sp = document.createElement('span'); sp.textContent = txt(p.text); if (txt(p.text)) e.appendChild(sp); e.style.display = 'inline-flex'; e.style.alignItems = 'center'; e.style.justifyContent = 'center'; e.style.gap = txt(p.text) ? '8px' : ''; } else { e.textContent = txt(p.text); e.style.display = ''; e.style.gap = ''; } e.style.background = p.bg || ''; e.style.color = p.color || ''; e.style.borderRadius = num(p.radius) + 'px'; e.disabled = p.enabled === false; e.style.fontSize = num(p.size || 16) + 'px'; }
+    else if (t === 'button') { const ic = p.icon ? vSvg(p.icon, Math.round((num(p.size) || 16) * 1.2), 1.8) : ''; if (ic) { e.innerHTML = ic; const sp = document.createElement('span'); sp.textContent = txt(p.text); if (txt(p.text)) e.appendChild(sp); e.style.display = 'inline-flex'; e.style.alignItems = 'center'; e.style.justifyContent = 'center'; e.style.gap = txt(p.text) ? '8px' : ''; } else { e.textContent = txt(p.text); e.style.display = ''; e.style.gap = ''; } const bs = p.bstyle ? String(p.bstyle).replace(/[^a-z0-9-]/g, '') : ''; e.className = 'rt-button' + (bs ? ' rt-bs-' + bs : ''); if (bs) e.style.setProperty('--ac', p.accent || '#4c97ff'); else e.style.removeProperty('--ac'); e.style.background = bs ? '' : p.bg || ''; e.style.color = bs ? '' : p.color || ''; e.style.borderRadius = bs ? '' : num(p.radius) + 'px'; e.disabled = p.enabled === false; e.style.fontSize = num(p.size || 16) + 'px'; }
     else if (t === 'input') { const is = p.istyle ? String(p.istyle).replace(/[^a-z0-9-]/g, '') : ''; e.className = 'rt-input' + (is ? ' rt-is-' + is : ''); if (is) e.style.setProperty('--ac', p.accent || '#06b6d4'); else e.style.removeProperty('--ac'); const ty = /^(text|password|number|email|search|url)$/.test(p.type) ? p.type : 'text'; if (e.type !== ty) e.type = ty; e.placeholder = txt(p.placeholder); if (e.value !== txt(p.value)) e.value = txt(p.value); }
     else if (t === 'checkbox') { e.lastChild.textContent = txt(p.text); e.firstChild.checked = !!p.checked; }
     else if (t === 'slider') { e.min = num(p.min); e.max = num(p.max == null ? 100 : p.max); e.value = num(p.value); }
@@ -2131,6 +2131,9 @@ const LABEL_STYLES = [['', 'Plain'], ['heading', 'Heading'], ['caption', 'Captio
 const FRAME_STYLES = [['', 'Plain'], ['card', 'Card'], ['glass', 'Glass', 1], ['outline', 'Outline'], ['dashed', 'Dashed'], ['soft', 'Soft tint'], ['gradient', 'Gradient'], ['gel', 'Gel'], ['neumorph', 'Raised'], ['inset', 'Pressed'], ['pop', 'Pop shadow'], ['banner', 'Banner'], ['stripes', 'Stripes'], ['dots', 'Dots'], ['grid', 'Grid paper'], ['neon', 'Neon', 1], ['paper', 'Lined paper'], ['stack', 'Card stack'], ['bubble', 'Speech bubble'], ['glow', 'Glow', 1], ['ticket', 'Ticket']];
 // Looks for the fields people type in (Input, Text area, Dropdown): the id is a CSS class in the runtime (.rt-is-<id>), so exported apps keep it. [id, name]
 const INPUT_STYLES = [['', 'Plain'], ['concrete', 'Concrete'], ['glass', 'Water glass'], ['pill', 'Pill'], ['underline', 'Underline'], ['outline', 'Outline'], ['soft', 'Soft tint'], ['inset', 'Pressed'], ['lane', 'Lane rope'], ['float', 'Float'], ['neon', 'Neon', 1], ['retro', 'Retro']];
+// Looks for buttons: the id is a CSS class in the runtime (.rt-bs-<id>), so exported apps keep it. [id, name, previewOnDark]
+const BUTTON_STYLES = [['', 'Plain'], ['pill', 'Pill'], ['outline', 'Outline'], ['soft', 'Soft tint'], ['gel', 'Gel'], ['glass', 'Glass', 1], ['neumorph', 'Raised'], ['inset', 'Pressed'], ['pop', 'Pop shadow'], ['retro', 'Retro'], ['neon', 'Neon', 1], ['gradient', 'Gradient'], ['keycap', 'Keycap'], ['underline', 'Link'], ['ghost', 'Ghost'], ['sticker', 'Sticker']];
+const BSTYLE = ['bstyle', 'Style', 'stylepick', 'Appearance', { styles: 'button' }], ACCENT_B = ['accent', 'Accent color', 'color', 'Appearance', { show: (p) => !!p.bstyle }];
 const ISTYLE = ['istyle', 'Style', 'stylepick', 'Appearance', { styles: 'input' }], ACCENT_I = ['accent', 'Accent color', 'color', 'Appearance', { show: (p) => !!p.istyle }];
 const LSTYLE = ['lstyle', 'Style', 'stylepick', 'Appearance', { styles: 'label' }], FSTYLE = ['fstyle', 'Style', 'stylepick', 'Appearance', { styles: 'frame' }];
 const ACCENT_L = ['accent', 'Accent color', 'color', 'Appearance', { show: (p) => !!p.lstyle }], ACCENT_F = ['accent', 'Accent color', 'color', 'Appearance', { show: (p) => !!p.fstyle }];
@@ -2150,7 +2153,7 @@ register('label', { name: 'Label', cat: 'UI', group: 'Basic', kind: 'component',
   schema: [['text', 'Text', 'area', 'Appearance'], LSTYLE, ACCENT_L, ['kd', 'Keydown', 'bool', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], ['bold', 'Bold', 'bool', 'Appearance'], ['align', 'Text align', ['left', 'center', 'right', 'justify'], 'Appearance'], ['valign', 'Vertical align', ['top', 'middle', 'bottom'], 'Appearance'], OPACITY, VISIBLE] });
 register('button', { name: 'Button', cat: 'UI', group: 'Basic', kind: 'component', icon: 'button', tip: 'Something to press', geo: { w: 160, h: 52 },
   props: { text: 'Press me', icon: '', bg: '#4c97ff', color: '#ffffff', radius: 12, size: 16, enabled: true, visible: true }, events: [['clicked', 'is clicked']],
-  schema: [['text', 'Text', 'text', 'Appearance'], ['icon', 'Icon (optional)', 'vicon', 'Appearance'], ['bg', 'Background', 'color', 'Appearance'], ['color', 'Text color', 'color', 'Appearance'], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], OPACITY, ['enabled', 'Interactable', 'bool', 'Behavior'], VISIBLE] });
+  schema: [['text', 'Text', 'text', 'Appearance'], ['icon', 'Icon (optional)', 'vicon', 'Appearance'], BSTYLE, ACCENT_B, ['bg', 'Background', 'color', 'Appearance', { show: (p) => !p.bstyle }], ['color', 'Text color', 'color', 'Appearance', { show: (p) => !p.bstyle }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0, show: (p) => !p.bstyle }], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], OPACITY, ['enabled', 'Interactable', 'bool', 'Behavior'], VISIBLE] });
 register('canvas', { name: 'Canvas', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'canvas', tip: 'A drawing canvas (pen and eraser) or a text canvas that shows Dark Keydown', geo: { w: 360, h: 240, always: true },
   props: { mode: 'draw', bg: '', radius: 12, pen: '#1b2033', penSize: 4, tool: 'pen', canDraw: true, text: '# Hello!\n\nWrite **Keydown** here.', tbg: '#1b2033', headers: 'plain', color: '', size: 17, pad: 16, editable: false, visible: true }, events: [['drawn', 'gets a stroke (draw canvas)'], ['changed', 'text changes (text canvas)']],
   schema: [['mode', 'Kind of canvas', ['draw', 'text'], 'Canvas'], ['bg', 'Background', 'color', 'Appearance', { show: (p) => p.mode !== 'text' }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }],
@@ -2551,6 +2554,17 @@ const touch = () => store();
     document.body.appendChild(m); m.style.left = Math.min(e.clientX, innerWidth - 190) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - 140) + 'px'; ctx = m;
   });
 
+  // copy, cut, paste and duplicate blocks from the keyboard: click a block to pick it (it takes the blocks under it in its stack, like Duplicate in the right-click menu)
+  let picked = null;
+  $('canvas').addEventListener('pointerdown', (e) => { document.querySelectorAll('.blk.picked').forEach((x) => x.classList.remove('picked')); const b = e.target.closest('.blk'); picked = b && b.__blk ? b.__blk : null; if (b && picked) b.classList.add('picked'); }, true);
+  const logicKey = (e) => mode === 'logic' && $('testmode').hidden && !/^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName) && !(e.target && e.target.isContentEditable);
+  const dropAt = (blocks) => { const n = nodeOf(own()); if (!n || !blocks.length) return; const r = $('canvas').getBoundingClientRect(), c = cvPos({ left: r.left + 70 + (n.script.length % 6) * 24, top: r.top + 70 + (n.script.length % 6) * 24 }); n.script.push({ x: c.x, y: c.y, blocks: blocks }); finish(); say('Pasted ' + blocks.length + (blocks.length === 1 ? ' block' : ' blocks')); };
+  const pickedBlocks = () => (picked && picked.list && picked.list[picked.i] ? clone(picked.list.slice(picked.i)) : null);
+  document.addEventListener('copy', (e) => { if (!logicKey(e) || String(window.getSelection && window.getSelection())) return; const bl = pickedBlocks(); if (!bl) return; e.preventDefault(); e.clipboardData.setData('text/plain', 'OMICRON:' + JSON.stringify({ omicron: 'blocks', blocks: bl })); say('Copied ' + bl.length + (bl.length === 1 ? ' block' : ' blocks')); });
+  document.addEventListener('cut', (e) => { if (!logicKey(e)) return; const bl = pickedBlocks(); if (!bl) return; e.preventDefault(); e.clipboardData.setData('text/plain', 'OMICRON:' + JSON.stringify({ omicron: 'blocks', blocks: bl })); const n = nodeOf(own()); picked.list.splice(picked.i); picked = null; n.script = n.script.filter((s) => s.blocks.length); finish(); });
+  document.addEventListener('paste', (e) => { if (!logicKey(e)) return; const t = (e.clipboardData && e.clipboardData.getData('text/plain')) || ''; if (t.indexOf('OMICRON:') !== 0) return; let d; try { d = JSON.parse(t.slice(8)); } catch (x) { return; } if (!d || d.omicron !== 'blocks' || !Array.isArray(d.blocks)) return; e.preventDefault(); dropAt(d.blocks); });
+  document.addEventListener('keydown', (e) => { if (logicKey(e) && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'd') { const bl = pickedBlocks(); e.preventDefault(); if (bl) dropAt(bl); } });
+
 // ---------- Logic categories and toolbox: categories on the left, the blocks of the chosen category beside them ----------
 const catSel = { design: 'UI', logic: 'Events', code: 'snip' };
 const blockText = (k) => k + ' ' + SPEC[k].parts.map((p) => (typeof p === 'string' ? p : p.key)).join(' ');
@@ -2612,7 +2626,9 @@ function drawDesign() {
   $('screen').className = 'design'; drawOverlay();
 }
 function relRect(e) { const sr = $('stage').getBoundingClientRect(), r = e.getBoundingClientRect(); return { x: (r.left - sr.left) / Z, y: (r.top - sr.top) / Z, w: r.width / Z, h: r.height / Z }; }
-function hit(x, y) { for (const e of document.elementsFromPoint(x, y)) { if (e.dataset && e.dataset.nid && $('screen').contains(e)) return e.dataset.nid; } return null; }
+// buttons and inputs ignore the mouse in the design view (so they do not fire), but they must still be pickable: allow it for just this look-up
+function efp(x, y) { const s = $('screen'); s.classList.add('pick'); try { return document.elementsFromPoint(x, y); } finally { s.classList.remove('pick'); } }
+function hit(x, y) { for (const e of efp(x, y)) { if (e.dataset && e.dataset.nid && $('screen').contains(e)) return e.dataset.nid; } return null; }
 
 const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 function canResize(n) { return isGeo(n) && !isMod(n) && (n.props.dim || parentFree(n)) && !n.props.rot; }
@@ -2645,7 +2661,7 @@ function guides(list) { const ov = $('ov'); ov.querySelectorAll('.guide').forEac
 /* dragging objects onto another container makes them its children (and dragging them out onto the Screen or a parent frees them): the container under the pointer, never the object itself or something inside it */
 function dropContainer(x, y, ids) {
   const dragEls = ids.map(pick).filter(Boolean);
-  for (const e of document.elementsFromPoint(x, y)) {
+  for (const e of efp(x, y)) {
     if (!e.dataset || !e.dataset.nid || !$('screen').contains(e) || dragEls.some((d) => d === e || d.contains(e))) continue;
     const t = nodeOf(e.dataset.nid); if (!t || !isCont(t)) continue;
     if (ids.every((id) => canParent(nodeOf(id), t))) return t.id;
@@ -2770,6 +2786,8 @@ document.addEventListener('keydown', (e) => {
   if (mode !== 'design' || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || !$('testmode').hidden) return;
   if (e.code === 'Space') { spaceDown = true; $('dview').classList.add('grab'); e.preventDefault(); return; }
   const n = nodeOf(sel); if (!n) return;
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSel(); return; }
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'x') { const tops = topSel(); if (tops.length) { e.preventDefault(); const pk = packNodes(tops); clipMem = pk; try { navigator.clipboard.writeText(clipTag + JSON.stringify(pk)).catch(() => { }); } catch (x) { } const ids = tops.map((q) => q.id); multi = []; ids.forEach((x) => { if (nodeOf(x)) delNode(x); }); say('Cut ' + ids.length + (ids.length === 1 ? ' object' : ' objects')); } return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && n.type !== 'screen') { e.preventDefault(); const ids = selIds().filter((x) => x !== proj.nodes[0].id); multi = []; ids.forEach((x) => { if (nodeOf(x)) delNode(x); }); return; }
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (d) { const ids = selIds().filter((x) => { const q = nodeOf(x); return q && isGeo(q) && !isMod(q) && parentFree(q); }); if (ids.length) { e.preventDefault(); const k = e.shiftKey ? 10 : 1; ids.forEach((x) => { const q = nodeOf(x); q.props.pos = q.props.pos || { xs: 0, xo: 0, ys: 0, yo: 0 }; q.props.pos.xo += d[0] * k; q.props.pos.yo += d[1] * k; }); store(); snapSoon(); drawDesign(); if (tab === 'props') drawPane(); } }
@@ -2939,11 +2957,12 @@ function propField(n, d) {
   else if (kind === 'opt') { inp = el('input'); inp.type = 'number'; inp.placeholder = 'none'; inp.value = p[key] == null ? '' : p[key]; inp.addEventListener('input', () => { p[key] = inp.value === '' ? '' : parseFloat(inp.value); redraw(); }); }
   else if (kind === 'area') { inp = el('textarea'); inp.value = p[key] == null ? '' : p[key]; inp.addEventListener('input', () => { p[key] = inp.value; redraw(); }); }
   else if (kind === 'stylepick') {
-    const list = o.styles === 'label' ? LABEL_STYLES : o.styles === 'input' ? INPUT_STYLES : FRAME_STYLES, key2 = key, g = el('div', 'stylepick');
+    const list = o.styles === 'label' ? LABEL_STYLES : o.styles === 'input' ? INPUT_STYLES : o.styles === 'button' ? BUTTON_STYLES : FRAME_STYLES, key2 = key, g = el('div', 'stylepick');
     list.forEach((st) => {
       const t = el('button', 'sp-tile' + ((p[key2] || '') === st[0] ? ' on' : '') + (st[2] ? ' dk' : ''), '<span class="sp-pv"></span><em>' + esc(st[1]) + '</em>'); t.type = 'button'; t.title = st[1];
       const pv = t.firstChild, ac = p.accent || '#4c97ff';
       if (o.styles === 'label') { const d = el('div', 'rt-label' + (st[0] ? ' rt-ls-' + st[0] : ''), '<div class="rt-lt">Aa Text</div>'); d.style.setProperty('--ac', ac); pv.appendChild(d); }
+      else if (o.styles === 'button') { const d = el('button', 'rt-button' + (st[0] ? ' rt-bs-' + st[0] : ''), 'Button'); d.type = 'button'; d.tabIndex = -1; d.style.pointerEvents = 'none'; d.style.setProperty('--ac', ac); pv.appendChild(d); }
       else if (o.styles === 'input') { const d = el('div', 'rt-input' + (st[0] ? ' rt-is-' + st[0] : ''), 'Type here'); d.style.setProperty('--ac', ac); pv.appendChild(d); }
       else { const d = el('div', 'rt-box' + (st[0] ? ' rt-fs-' + st[0] : '')); d.style.setProperty('--ac', ac); pv.appendChild(d); }
       t.addEventListener('click', () => { p[key2] = st[0]; if (st[0] && !p.accent) p.accent = '#4c97ff'; changed(); });
@@ -2994,10 +3013,39 @@ function geoEditor(wrap, n) {
   const ri = numIn(() => p.rot || 0, (v) => { p.rot = v; liveUpdate(); drawOverlay(); }, { step: 5 }); wrap.appendChild(fieldRow('Rotation (°)', ri));
 }
 function ensureSize(n) { const e = pick(n.id), r = e ? relRect(e) : { w: 100, h: 40 }; return { xs: 0, xo: Math.round(r.w), ys: 0, yo: Math.round(r.h) }; }
-function duplicate(id) {
-  const map = {}, add = (n, parent) => { const c = clone(n); c.id = 'n' + (uidN++); c.name = uniqueName(n.name.replace(/\d+$/, '') || n.name); c.parent = parent; if (c.props.pos && parent === n.parent) { c.props.pos.xo += 20; c.props.pos.yo += 20; } map[n.id] = c.id; proj.nodes.push(c); kidsOf(n.id).forEach((k) => add(k, c.id)); return c; };
-  const n = nodeOf(id); if (!n || n.type === 'screen') return; const c = add(n, n.parent); sel = c.id; changed();
+// ---------- copy, cut, paste and duplicate for objects (their children and scripts come along; the copies get their own names and ids) ----------
+function topSel() { const ids = selIds().filter((x) => nodeOf(x) && nodeOf(x).type !== 'screen'), set = new Set(ids); return ids.filter((id) => { let q = nodeOf(id).parent; while (q) { if (set.has(q)) return false; q = (nodeOf(q) || {}).parent; } return true; }).map((id) => nodeOf(id)); }
+function packNodes(tops) { const pool = [], walk = (n) => { pool.push(clone(n)); kidsOf(n.id).forEach(walk); }; tops.forEach(walk); return { omicron: 'nodes', roots: tops.map((n) => n.id), nodes: pool }; }
+function unpackNodes(d, parentOf, offset) {      // parentOf(rootNode) says where each top copy goes; returns the new top nodes
+  const map = {}, made = [], tops = [], kids = (id) => d.nodes.filter((n) => n.parent === id);
+  const add = (n, parent, top) => { const c = clone(n); c.id = 'n' + (uidN++); c.name = uniqueName(n.name.replace(/\d+$/, '') || n.name); c.parent = parent; if (top && offset && c.props && c.props.pos) { c.props.pos.xo += offset; c.props.pos.yo += offset; } map[n.id] = c.id; proj.nodes.push(c); made.push(c); kids(n.id).forEach((k) => add(k, c.id, false)); return c; };
+  d.roots.forEach((rid) => { const n = d.nodes.find((x) => x.id === rid); if (!n) return; const par = parentOf(n); if (par === undefined) return; tops.push(add(n, par, true)); });
+  made.forEach((c) => { if (c.script && c.script.length) { let s = JSON.stringify(c.script); Object.keys(map).forEach((o) => { s = s.split('"' + o + '"').join('"' + map[o] + '"'); }); c.script = JSON.parse(s); } });
+  return tops;
 }
+function duplicate(id) { const n = nodeOf(id); if (!n || n.type === 'screen') return; const tops = unpackNodes(packNodes([n]), (x) => x.parent, 20); if (tops.length) { sel = tops[0].id; multi = []; changed(); } }
+function duplicateSel() { const tops = topSel(); if (!tops.length) return; const out = []; tops.forEach((n) => out.push(...unpackNodes(packNodes([n]), (x) => x.parent, 20))); if (out.length) { sel = out[0].id; multi = out.length > 1 ? out.map((c) => c.id) : []; changed(); } }
+function pasteNodes(d) {
+  const t = nodeOf(sel), rootId = proj.nodes[0].id, srcPar = {}; d.nodes.forEach((n) => { srcPar[n.id] = n.parent; });
+  const into = t && isCont(t) && !isMod(t) && !d.roots.includes(t.id) ? t.id : t && t.parent ? t.parent : rootId;
+  const pt = nodeOf(into); const made = unpackNodes(d, (n) => (canParent(n, pt) ? into : undefined), 0);
+  made.forEach((c) => { if (srcPar[d.roots[made.indexOf(c)]] === c.parent && c.props && c.props.pos) { c.props.pos.xo += 20; c.props.pos.yo += 20; } });
+  if (made.length) { sel = made[0].id; multi = made.length > 1 ? made.map((c) => c.id) : []; changed(); } else say('That cannot go inside the selected object.');
+}
+const clipTag = 'OMICRON:'; let clipMem = null;
+document.addEventListener('copy', (e) => { copyCut(e, false); }); document.addEventListener('cut', (e) => { copyCut(e, true); });
+function copyCut(e, cut) {
+  if (mode !== 'design' || (typeof test !== 'undefined' && test) || !$('testmode').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName) || (e.target && e.target.isContentEditable)) return;
+  if (window.getSelection && String(window.getSelection())) return;
+  const tops = topSel(); if (!tops.length) return; e.preventDefault(); clipMem = packNodes(tops); e.clipboardData.setData('text/plain', clipTag + JSON.stringify(clipMem));
+  if (cut) { const ids = tops.map((n) => n.id); multi = []; ids.forEach((x) => { if (nodeOf(x)) delNode(x); }); say('Cut ' + ids.length + (ids.length === 1 ? ' object' : ' objects')); } else say('Copied ' + tops.length + (tops.length === 1 ? ' object' : ' objects'));
+}
+document.addEventListener('paste', (e) => {
+  if (mode !== 'design' || !$('testmode').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName) || (e.target && e.target.isContentEditable)) return;
+  const t = (e.clipboardData && e.clipboardData.getData('text/plain')) || ''; let d = null;
+  if (t.indexOf(clipTag) === 0) { try { d = JSON.parse(t.slice(clipTag.length)); } catch (x) { return; } } else if (!t && clipMem) d = clipMem; if (!d || d.omicron !== 'nodes' || !Array.isArray(d.nodes)) return;
+  e.preventDefault(); pasteNodes(d);
+});
 
 // ---------- Explorer drag and drop: drop ON a row to make the object its child, between rows to reorder, anywhere out of a container to move it up a level ----------
 let xdnd = null;
@@ -3490,7 +3538,7 @@ function closeTest() { if (!test) return; test.rt.stop(); if (test.ro) test.ro.d
 $('test').addEventListener('click', () => { if (test) closeTest(); else openTest(); }); $('tstop').addEventListener('click', closeTest);
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && test) { closeTest(); return; }
-  if (!app.contains(e.target) || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || test) return;
+  if (!(app.contains(e.target) || e.target === document.body) || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable || test) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); goHist(e.shiftKey ? 1 : -1); }
   else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); goHist(1); }
 });
