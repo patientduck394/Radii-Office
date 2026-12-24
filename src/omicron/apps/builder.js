@@ -1545,6 +1545,8 @@ function RT(P, root, opt) {
   // ---------- the user's caret (text cursor) ----------
   let cEl = null, prog = false;
   const canCaret = (e) => !!e && (e.tagName === 'TEXTAREA' || e.tagName === 'INPUT') && e.selectionStart != null;
+  // wrap the selection in a pair of marks (like ** and **); with nothing selected the marks go in and the caret lands between them
+  const caretWrap = (el, a, z) => { const s = el.selectionStart, e = el.selectionEnd, mid = el.value.slice(s, e); el.setRangeText(a + mid + z, s, e, 'end'); if (s === e) el.setSelectionRange(s + a.length, s + a.length); else el.setSelectionRange(s + a.length, s + a.length + mid.length); try { el.focus({ preventScroll: true }); } catch (x) { } caretInput(el); };
   const caretInput = (el) => { prog = true; try { el.dispatchEvent(new Event('input', { bubbles: true })); } finally { prog = false; } try { el.focus({ preventScroll: true }); } catch (e) { } };
   function caretLoc(el) {
     const r = root.getBoundingClientRect(), b = el.getBoundingClientRect(), cs = getComputedStyle(el), i = el.selectionEnd == null ? 0 : el.selectionEnd;
@@ -1631,6 +1633,7 @@ function RT(P, root, opt) {
         case 'rmcopy': { const k = copyRoot(idOf(b.node, ctx.owner)); if (k) removeNode(k); break; }
         case 'caretins': { const el = cEl; if (!canCaret(el)) break; const s = txt(ev(b.v, ctx)); el.setRangeText(s, el.selectionStart, el.selectionEnd, b.where === 'before' ? 'end' : 'start'); caretInput(el); break; }
         case 'caretmove': { const el = cEl; if (!canCaret(el)) break; const p = Math.max(0, Math.min(el.value.length, el.selectionEnd + Math.round(num(ev(b.n, ctx))))); el.setSelectionRange(p, p); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
+        case 'caretwrap': { const el = cEl; if (!canCaret(el)) break; const a = txt(ev(b.v, ctx)); caretWrap(el, a, b.v2 === undefined ? a : txt(ev(b.v2, ctx))); break; }
         case 'caretgo': { const el = cEl; if (!canCaret(el)) break; const p = b.where === 'end' ? el.value.length : 0; el.setSelectionRange(p, p); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
         case 'caretat': { const el = cEl; if (!canCaret(el)) break; const p = Math.max(0, Math.min(el.value.length, Math.round(num(ev(b.n, ctx))) - 1)); el.setSelectionRange(p, p); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
         case 'caretdel': { const el = cEl; if (!canCaret(el)) break; const n = Math.max(0, Math.round(num(ev(b.n, ctx)))), c = el.selectionEnd, a0 = b.where === 'before' ? Math.max(0, c - n) : c, z = b.where === 'before' ? c : Math.min(el.value.length, c + n); el.setRangeText('', a0, z, 'end'); caretInput(el); break; }
@@ -1834,12 +1837,13 @@ function RT(P, root, opt) {
     })[k] });
     const cOk = () => canCaret(cEl), vb = (w, d) => (w == null ? d : String(w).toLowerCase());
     const cFocus = () => { try { cEl.focus({ preventScroll: true }); } catch (e) { } };
-    const caretH = RP.host({ type: 'caret', repr: () => '<user.caret>', keys: () => ['loc', 'x', 'y', 'pos', 'selected', 'text', 'insert', 'move', 'start', 'end', 'to', 'delete', 'select'], get: (k) => {
+    const caretH = RP.host({ type: 'caret', repr: () => '<user.caret>', keys: () => ['loc', 'x', 'y', 'pos', 'selected', 'text', 'insert', 'wrap', 'move', 'start', 'end', 'to', 'delete', 'select'], get: (k) => {
       switch (k) {
         case 'loc': { if (!cOk()) return [0, 0]; const v = caretLoc(cEl); return [v.x, v.y]; }
         case 'x': return cOk() ? caretLoc(cEl).x : 0; case 'y': return cOk() ? caretLoc(cEl).y : 0;
         case 'pos': return cOk() ? cEl.selectionEnd : 0; case 'text': return cOk() ? cEl.value : ''; case 'selected': return cOk() ? cEl.value.slice(cEl.selectionStart, cEl.selectionEnd) : '';
         case 'insert': return RP.fn('insert', (a, kw) => { if (!cOk()) return null; const w = vb(a[1] !== undefined ? a[1] : RP.kwGet(kw, 'where', null), 'after'); cEl.setRangeText(String(RP.str(a[0])), cEl.selectionStart, cEl.selectionEnd, w === 'before' ? 'end' : 'start'); caretInput(cEl); return null; });
+        case 'wrap': return RP.fn('wrap', (a, kw) => { if (!cOk()) return null; const x = String(RP.str(a[0])), y = a[1] !== undefined ? String(RP.str(a[1])) : RP.kwGet(kw, 'after', null) != null ? String(RP.str(RP.kwGet(kw, 'after', null))) : x; caretWrap(cEl, x, y); return null; });
         case 'move': return RP.fn('move', (a) => { if (!cOk()) return null; const p = Math.max(0, Math.min(cEl.value.length, cEl.selectionEnd + Math.round(num(a[0])))); cEl.setSelectionRange(p, p); cFocus(); return null; });
         case 'start': return RP.fn('start', () => { if (cOk()) { cEl.setSelectionRange(0, 0); cFocus(); } return null; });
         case 'end': return RP.fn('end', () => { if (cOk()) { const n = cEl.value.length; cEl.setSelectionRange(n, n); cFocus(); } return null; });
@@ -2197,6 +2201,7 @@ const touch = () => store();
     caretsel: { k: 'rep', cat: 'Sensing', parts: ['user.caret.selected'] },
     vecget: { k: 'rep', cat: 'Sensing', parts: [{ key: 'part', kind: 'op', ops: 'vecpart' }, 'of vector', { key: 'a', kind: 'expr', def: 0 }] },
     caretins: { k: 'stack', cat: 'Sensing', parts: ['add', { key: 'v', kind: 'expr', def: 'Hi' }, { key: 'where', kind: 'op', ops: 'caretside' }, 'the caret'] },
+    caretwrap: { k: 'stack', cat: 'Sensing', parts: ['wrap the selection (or the caret) in', { key: 'v', kind: 'expr', def: '**' }, 'and', { key: 'v2', kind: 'expr', def: '**' }] },
     caretmove: { k: 'stack', cat: 'Sensing', parts: ['move the caret by', { key: 'n', kind: 'expr', def: 1 }, 'characters'] },
     caretgo: { k: 'stack', cat: 'Sensing', parts: ['put the caret at the', { key: 'where', kind: 'op', ops: 'caretgo' }] },
     caretat: { k: 'stack', cat: 'Sensing', parts: ['put the caret at position', { key: 'n', kind: 'expr', def: 1 }] },
@@ -3208,7 +3213,7 @@ const SNIPPETS = [
   ['Class', 'class Player:\n    def __init__(self, name):\n        self.name = name\n        self.score = 0\n\n    def add(self, points):\n        self.score += points\n        return self.score\n'], ['Try / except', 'try:\n    n = int(Input.value)\nexcept ValueError:\n    say("Please type a number")\n'],
   ['List comprehension', 'squares = [x * x for x in range(10) if x % 2 == 0]\n'], ['Dictionary', 'ages = {"Ann": 31, "Bo": 27}\nfor name, age in ages.items():\n    print(f"{name} is {age}")\n'], ['f-string', 'name = "Ada"\nprint(f"Hello {name}, 2 + 2 = {2 + 2}")\n'],
   ['Repeat every second', 'def tick():\n    Label.text = str(int(Label.text) + 1)\n\nevery(1, tick)\n'], ['Do something later', 'def later():\n    say("Time is up!")\n\nafter(3, later)\n'], ['Wait (sleep)', 'def Button_clicked():\n    Label.text = "Wait..."\n    sleep(2)\n    Label.text = "Done!"\n'],
-  ['Make a component', 'item = Box.add("label", text="New!", size=20)\n'], ['Type at the user\'s caret','user.caret.insert(":)")             # after the caret (it stays put)\nuser.caret.insert("Hi ", "before")   # before it (the caret ends after the text)\nuser.caret.move(-2)\nprint(user.caret.loc, user.caret.pos)  # [x, y] in px, and the index\nuser.caret.delete(1)\n\ndef on_typed(text):\n    print("typed", text)\n'], ['Copies in a scroll box','Row.hide()                  # the template\nitem = Row.copy(List, "Milk")   # {info}, {index} in its texts get filled in\nprint(item.info)\nitem.remove()\nList.clear_copies()\n'], ['Unrestrained','Label.unrestrained = True\nLabel.move(120, 40)\n'], ['Save and load', 'storage.set("name", "Ada")\nname = storage.get("name", "nobody")\n'], ['Send a signal', 'emit("go", 42)\n\ndef on_signal_go(value):\n    print("got", value)\n'],
+  ['Make a component', 'item = Box.add("label", text="New!", size=20)\n'], ['Bold button (wrap the selection)','def Bold_clicked():\n    # with text selected it goes inside the stars; with nothing selected the caret lands between them\n    user.caret.wrap("**")\n'], ['Type at the user\'s caret','user.caret.insert(":)")             # after the caret (it stays put)\nuser.caret.insert("Hi ", "before")   # before it (the caret ends after the text)\nuser.caret.move(-2)\nprint(user.caret.loc, user.caret.pos)  # [x, y] in px, and the index\nuser.caret.delete(1)\n\ndef on_typed(text):\n    print("typed", text)\n'], ['Copies in a scroll box','Row.hide()                  # the template\nitem = Row.copy(List, "Milk")   # {info}, {index} in its texts get filled in\nprint(item.info)\nitem.remove()\nList.clear_copies()\n'], ['Unrestrained','Label.unrestrained = True\nLabel.move(120, 40)\n'], ['Save and load', 'storage.set("name", "Ada")\nname = storage.get("name", "nobody")\n'], ['Send a signal', 'emit("go", 42)\n\ndef on_signal_go(value):\n    print("got", value)\n'],
   ['Get data from the web', 'def Button_clicked():\n    r = http.get("https://api.github.com/zen")\n    Label.text = r.text\n'], ['Random number', 'import random\nn = random.randint(1, 6)\n'], ['Key pressed', 'def on_key(key):\n    if key == "ArrowUp":\n        Label.text = "Up!"\n']
 ];
 const REFERENCE = [
