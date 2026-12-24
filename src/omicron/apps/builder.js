@@ -1482,7 +1482,7 @@ function RT(P, root, opt) {
     return e;
   }
   function place(n, e, p) {
-    const pa = n.parent && NODES[n.parent] ? arrange(n.parent) : { mode: 'flow' }, free = pa.mode === 'free', sz = p.dim, ps = p.pos || {}, an = p.anchor || { x: 0, y: 0 }, rot = num(p.rot);
+    const pa = n.parent && NODES[n.parent] ? arrange(n.parent) : { mode: 'flow' }, free = pa.mode === 'free' || (p.unrestrained === true && !!n.parent), sz = p.dim, ps = p.pos || {}, an = p.anchor || { x: 0, y: 0 }, rot = num(p.rot);
     e.style.position = free ? 'absolute' : '';
     if (sz) { e.style.width = dim(sz.xs, sz.xo); e.style.height = dim(sz.ys, sz.yo); e.style.flexShrink = '0'; } else if (free) { e.style.width = 'auto'; e.style.height = 'auto'; }
     const asp = modp(n.id, 'maspect'); if (asp && num(asp.ratio) > 0) { e.style.aspectRatio = String(num(asp.ratio)); if (sz) e.style.height = 'auto'; }
@@ -1576,6 +1576,7 @@ function RT(P, root, opt) {
       case 'pct': return mkOfs(num(ev(x.a, ctx)) / 100, 0);
       case 'ofsget': { const v = ev(x.a, ctx); return x.part === 'scale' ? (isOfs(v) ? Math.round(v.s * 10000) / 100 : 0) : isOfs(v) ? v.o : num(v); }
       // Sensing
+      case 'iteminfo': { const k = copyRoot(ctx.owner); return k ? infoOf[k] : ''; }
       case 'caretloc': return canCaret(cEl) ? caretLoc(cEl) : mkVec(0, 0);
       case 'caretpos': return canCaret(cEl) ? cEl.selectionEnd + 1 : 0;
       case 'caretsel': return canCaret(cEl) ? cEl.value.slice(cEl.selectionStart, cEl.selectionEnd) : '';
@@ -1623,6 +1624,9 @@ function RT(P, root, opt) {
         case 'forever': while (alive && !ctx.halt) { await run(b.body || [], ctx); await sleep(16); } break;
         case 'if': if (bool(ev(b.cond, ctx))) await run(b.body || [], ctx); else await run(b.els || [], ctx); break;
         case 'say': { const m = txt(ev(b.v, ctx)); if (opt.say) opt.say(m); else alert(m); break; }
+        case 'append': { const t = idOf(b.node, ctx.owner), c = idOf(b.node2, ctx.owner); if (!opt.design) cloneInto(t, c, ev(b.v, ctx)); break; }
+        case 'clearcopies': { const c = idOf(b.node, ctx.owner); kids(c).filter((k) => copies.has(k.id)).forEach((k) => removeNode(k.id)); break; }
+        case 'rmcopy': { const k = copyRoot(idOf(b.node, ctx.owner)); if (k) removeNode(k); break; }
         case 'caretins': { const el = cEl; if (!canCaret(el)) break; const s = txt(ev(b.v, ctx)); el.setRangeText(s, el.selectionStart, el.selectionEnd, b.where === 'before' ? 'end' : 'start'); caretInput(el); break; }
         case 'caretmove': { const el = cEl; if (!canCaret(el)) break; const p = Math.max(0, Math.min(el.value.length, el.selectionEnd + Math.round(num(ev(b.n, ctx))))); el.setSelectionRange(p, p); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
         case 'caretgo': { const el = cEl; if (!canCaret(el)) break; const p = b.where === 'end' ? el.value.length : 0; el.setSelectionRange(p, p); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
@@ -1753,10 +1757,32 @@ function RT(P, root, opt) {
     Object.keys(geo).forEach((k) => geoSet(n.id, k, geo[k]));
     regIdent(n); return nodeHost(n.id);
   }
+  // ---------- copies: add a copy of a template object (and everything inside it) into a container, with info ----------
+  const copies = new Set(), infoOf = {};
+  function cloneInto(tid, cid, info) {
+    const T = NODES[tid], C = NODES[cid]; if (!T || !C || tid === cid) return;
+    const sub = [], walk = (id) => P.nodes.filter((n) => n.parent === id).forEach((k) => { sub.push(k); walk(k.id); }); walk(tid);
+    if (sub.some((k) => k.id === cid)) return;
+    const src = [T].concat(sub), map = {}; src.forEach((n) => { map[n.id] = 'r' + (++dynN); });
+    const list = Array.isArray(info) ? info : null, idx = (copies.size ? 0 : 0) + kids(cid).filter((k) => copies.has(k.id)).length + 1;
+    const fill = (s) => (typeof s !== 'string' || s.indexOf('{') < 0 ? s : s.replace(/\{(info|index|\d+)\}/g, (m, k) => (k === 'info' ? txt(info) : k === 'index' ? String(idx) : list ? txt(list[parseInt(k, 10) - 1]) : parseInt(k, 10) === 1 ? txt(info) : '')));
+    const made = src.map((n) => {
+      let js = JSON.stringify(n.script || []); Object.keys(map).forEach((o) => { js = js.split('"node":"' + o + '"').join('"node":"' + map[o] + '"').split('"node2":"' + o + '"').join('"node2":"' + map[o] + '"'); });
+      const nn = { id: map[n.id], type: n.type, name: uniqueNm(n.name), parent: n === T ? cid : map[n.parent], props: JSON.parse(JSON.stringify(n.props || {})), script: JSON.parse(js) };
+      Object.keys(nn.props).forEach((k) => { nn.props[k] = fill(nn.props[k]); }); if (n === T) nn.props.visible = true;
+      P.nodes.push(nn); return nn;
+    });
+    made.forEach((nn) => { NODES[nn.id] = nn; state[nn.id] = JSON.parse(JSON.stringify(nn.props)); infoOf[nn.id] = info; if (MOD[nn.type] && nn.parent) (MODS[nn.parent] = MODS[nn.parent] || []).push({ t: nn.type, p: state[nn.id] }); (nn.script || []).forEach((st) => { if (st.blocks && st.blocks[0]) stacks.push({ owner: nn.id, blocks: st.blocks }); }); });
+    copies.add(made[0].id); buildTree(made[0], els[cid]); paint(cid); if (window.KdLite === undefined) needKd();
+    return made[0].id;
+  }
+  const copyRoot = (id) => { let n = NODES[id]; while (n && !copies.has(n.id)) n = n.parent ? NODES[n.parent] : null; return n ? n.id : null; };
   function removeNode(id) {
     const gone = new Set([id]); let more = true; while (more) { more = false; P.nodes.forEach((n) => { if (!gone.has(n.id) && gone.has(n.parent)) { gone.add(n.id); more = true; } }); }
     gone.forEach((g) => { if (els[g] && els[g].parentNode) els[g].remove(); Object.keys(rpName).forEach((k) => { if (rpName[k] === g) { delete rpName[k]; if (IP2) delete IP2.G.v[k]; } }); delete els[g]; delete rpHost[g]; Object.keys(rpH).forEach((k) => { if (k.indexOf(g + ':') === 0) delete rpH[k]; }); delete NODES[g]; delete state[g]; });
     P.nodes = P.nodes.filter((n) => !gone.has(n.id));
+    for (let i = stacks.length - 1; i >= 0; i--) if (gone.has(stacks[i].owner)) stacks.splice(i, 1);
+    gone.forEach((g) => { copies.delete(g); delete infoOf[g]; });
   }
   const storeKey = (k) => 'omiapp:' + (P.name || 'app') + ':' + k;
   const timerHost = (stop) => RP.host({ type: 'Timer', get: (k) => (k === 'cancel' ? RP.fn('cancel', () => { stop(); return null; }) : undefined) });
@@ -2146,6 +2172,11 @@ const touch = () => store();
     caretat: { k: 'stack', cat: 'Sensing', parts: ['put the caret at position', { key: 'n', kind: 'expr', def: 1 }] },
     caretdel: { k: 'stack', cat: 'Sensing', parts: ['delete', { key: 'n', kind: 'expr', def: 1 }, 'characters', { key: 'where', kind: 'op', ops: 'caretside' }, 'the caret'] },
     caretselect: { k: 'stack', cat: 'Sensing', parts: ['select', { key: 'n', kind: 'expr', def: 3 }, 'characters', { key: 'where', kind: 'op', ops: 'caretside' }, 'the caret'] },
+    // Scroll boxes and lists: add copies of a template object (keep the template hidden)
+    append: { k: 'stack', cat: 'Nodes', parts: ['add a copy of', { key: 'node', kind: 'node' }, 'into', { key: 'node2', kind: 'node' }, 'with info', { key: 'v', kind: 'expr', def: 'Hello' }] },
+    clearcopies: { k: 'stack', cat: 'Nodes', parts: ['remove all copies in', { key: 'node', kind: 'node' }] },
+    rmcopy: { k: 'stack', cat: 'Nodes', parts: ['remove the copy', { key: 'node', kind: 'node' }] },
+    iteminfo: { k: 'rep', cat: 'Nodes', parts: ['info of this copy'] },
     isvis: { k: 'bool', cat: 'Sensing', parts: [{ key: 'node', kind: 'node' }, 'is visible?'] },
     dist: { k: 'rep', cat: 'Sensing', parts: ['distance from', { key: 'node', kind: 'node' }, 'to', { key: 'node2', kind: 'node' }] },
     touch: { k: 'bool', cat: 'Sensing', parts: [{ key: 'node', kind: 'node' }, 'touching', { key: 'node2', kind: 'node' }, '?'] },
@@ -2369,7 +2400,7 @@ let multi = [], mq = null;   // multi: the ids selected together (marquee or Shi
 const selIds = () => (multi.length > 1 ? multi : [sel]);
 let designRt = null, Z = 1, snapOn = true, spaceDown = false, dd = null, rafId = 0;
 const pick = (id) => $('screen').querySelector('[data-nid="' + id + '"]');
-const parentFree = (n) => !!n && !!n.parent && arrangeOf(n.parent) === 'free';
+const parentFree = (n) => !!n && !!n.parent && (n.props.unrestrained === true || arrangeOf(n.parent) === 'free');
 
 function fitZoom() { const v = $('dview'), w = v.clientWidth - 70, h = v.clientHeight - 70; if (w <= 0 || h <= 0) return view.z; return Math.max(0.1, Math.min(2, Math.min(w / DW, h / DH))); }
 function applyZoom() {
@@ -2738,6 +2769,15 @@ function geoEditor(wrap, n) {
     });
     return g;
   };
+  if (n.parent && arrangeOf(n.parent) !== 'free' && isGeo(n) && !isMod(n)) {
+    const lb = el('label', 'unr'), cb = el('input'); cb.type = 'checkbox'; cb.checked = p.unrestrained === true; lb.append(cb, el('span', '', 'Unrestrained: move it freely, ignoring the container\'s layout and padding'));
+    cb.addEventListener('change', () => {
+      p.unrestrained = cb.checked;
+      if (cb.checked) { const de = $('screen').querySelector('[data-nid="' + n.id + '"]'); if (de) { p.pos = { xs: 0, xo: de.offsetLeft, ys: 0, yo: de.offsetTop }; if (!p.dim) p.dim = { xs: 0, xo: de.offsetWidth, ys: 0, yo: de.offsetHeight }; } else if (!p.pos) p.pos = { xs: 0, xo: 0, ys: 0, yo: 0 }; if (!p.anchor) p.anchor = { x: 0, y: 0 }; }
+      changed();
+    });
+    wrap.appendChild(lb);
+  }
   if (free) wrap.appendChild(udim('Position', 'pos', [['X', 'xs', 'xo'], ['Y', 'ys', 'yo']], 'scale % of the parent + offset px'));
   else wrap.appendChild(el('p', 'note slim', 'Position comes from the container (' + arrangeOf(n.parent) + ').'));
   wrap.appendChild(udim('Size', 'dim', [['W', 'xs', 'xo'], ['H', 'ys', 'yo']], hasSize ? '' : 'automatic until you type'));
