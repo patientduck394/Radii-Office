@@ -1328,10 +1328,12 @@ function RT(P, root, opt) {
   const ROOT = P.nodes.find((n) => n.type === 'screen') || P.nodes[0];
   // Values: numbers, text, true/false (1 = true, 0 = false, and back), lists, and Offset Values ({ __ofs, s: scale 0..1, o: pixels }).
   const isOfs = (v) => !!v && typeof v === 'object' && v.__ofs === true;
+  const isVec = (v) => !!v && typeof v === 'object' && v.__vec === true;
+  const mkVec = (x, y) => ({ __vec: true, x: x, y: y });
   const mkOfs = (s, o) => ({ __ofs: true, s: s || 0, o: o || 0 });
-  const num = (v) => { if (v === true) return 1; if (v == null || v === false) return 0; if (isOfs(v)) return v.o; if (Array.isArray(v)) return v.length; if (typeof v === 'string') { const t = v.trim().toLowerCase(); if (t === 'true') return 1; if (t === 'false') return 0; } const x = parseFloat(v); return isFinite(x) ? x : 0; };
+  const num = (v) => { if (v === true) return 1; if (v == null || v === false) return 0; if (isVec(v)) return v.x; if (isOfs(v)) return v.o; if (Array.isArray(v)) return v.length; if (typeof v === 'string') { const t = v.trim().toLowerCase(); if (t === 'true') return 1; if (t === 'false') return 0; } const x = parseFloat(v); return isFinite(x) ? x : 0; };
   const bool = (v) => { if (v == null) return false; if (typeof v === 'boolean') return v; if (typeof v === 'number') return v !== 0 && !isNaN(v); if (Array.isArray(v)) return v.length > 0; if (isOfs(v)) return !!(v.s || v.o); const t = String(v).trim().toLowerCase(); return !(t === '' || t === '0' || t === 'false'); };
-  const txt = (v) => (v == null ? '' : Array.isArray(v) ? v.map(txt).join(', ') : isOfs(v) ? Math.round(v.s * 10000) / 100 + '% + ' + v.o + 'px' : String(v));
+  const txt = (v) => (v == null ? '' : Array.isArray(v) ? v.map(txt).join(', ') : isVec(v) ? v.x + ', ' + v.y : isOfs(v) ? Math.round(v.s * 10000) / 100 + '% + ' + v.o + 'px' : String(v));
   const asOfs = (v) => (isOfs(v) ? { xs: v.s, xo: v.o } : { xs: 0, xo: num(v) });
   const idOf = (ref, owner) => (ref === 'this' || ref == null ? owner : ref);
   // ---------- drawing ----------
@@ -1538,6 +1540,19 @@ function RT(P, root, opt) {
   const normKey = (k) => { k = String(k).trim().toLowerCase(); return k === 'space' || k === 'spacebar' ? ' ' : k === 'up' ? 'arrowup' : k === 'down' ? 'arrowdown' : k === 'left' ? 'arrowleft' : k === 'right' ? 'arrowright' : k === 'esc' ? 'escape' : k; };
   const unhook = [];
   function hook(target, name, fn, o) { target.addEventListener(name, fn, o); unhook.push(() => target.removeEventListener(name, fn, o)); }
+  // ---------- the user's caret (text cursor) ----------
+  let cEl = null, prog = false;
+  const canCaret = (e) => !!e && (e.tagName === 'TEXTAREA' || e.tagName === 'INPUT') && e.selectionStart != null;
+  const caretInput = (el) => { prog = true; try { el.dispatchEvent(new Event('input', { bubbles: true })); } finally { prog = false; } try { el.focus({ preventScroll: true }); } catch (e) { } };
+  function caretLoc(el) {
+    const r = root.getBoundingClientRect(), b = el.getBoundingClientRect(), cs = getComputedStyle(el), i = el.selectionEnd == null ? 0 : el.selectionEnd;
+    const m = document.createElement('div'), ta = el.tagName === 'TEXTAREA';
+    ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight', 'textTransform', 'textIndent', 'wordSpacing', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'boxSizing', 'tabSize'].forEach((k) => { m.style[k] = cs[k]; });
+    m.style.cssText += ';position:fixed;visibility:hidden;left:-9999px;top:0;overflow:hidden;width:' + b.width + 'px;white-space:' + (ta ? 'pre-wrap' : 'pre') + ';word-wrap:break-word;';
+    m.textContent = el.value.slice(0, i); const s = document.createElement('span'); s.textContent = el.value.slice(i) || '.'; m.appendChild(s); document.body.appendChild(m);
+    const x = b.left + s.offsetLeft - el.scrollLeft, y = b.top + s.offsetTop - el.scrollTop; m.remove();
+    return mkVec(Math.round(x - r.left), Math.round(y - r.top));
+  }
   function ev(x, ctx) {
     if (x == null) return '';
     if (x.t === 'lit' || x.lit !== undefined) return x.lit !== undefined ? x.lit : x.v;
@@ -1561,6 +1576,10 @@ function RT(P, root, opt) {
       case 'pct': return mkOfs(num(ev(x.a, ctx)) / 100, 0);
       case 'ofsget': { const v = ev(x.a, ctx); return x.part === 'scale' ? (isOfs(v) ? Math.round(v.s * 10000) / 100 : 0) : isOfs(v) ? v.o : num(v); }
       // Sensing
+      case 'caretloc': return canCaret(cEl) ? caretLoc(cEl) : mkVec(0, 0);
+      case 'caretpos': return canCaret(cEl) ? cEl.selectionEnd + 1 : 0;
+      case 'caretsel': return canCaret(cEl) ? cEl.value.slice(cEl.selectionStart, cEl.selectionEnd) : '';
+      case 'vecget': { const v = ev(x.a, ctx); return isVec(v) ? (x.part === 'y' ? v.y : v.x) : x.part === 'y' ? 0 : num(v); }
       case 'keyp': return !!keys[normKey(txt(ev(x.a, ctx)))];
       case 'mdown': return mouse.down;
       case 'mousex': return Math.round(mouse.x);
@@ -1604,6 +1623,12 @@ function RT(P, root, opt) {
         case 'forever': while (alive && !ctx.halt) { await run(b.body || [], ctx); await sleep(16); } break;
         case 'if': if (bool(ev(b.cond, ctx))) await run(b.body || [], ctx); else await run(b.els || [], ctx); break;
         case 'say': { const m = txt(ev(b.v, ctx)); if (opt.say) opt.say(m); else alert(m); break; }
+        case 'caretins': { const el = cEl; if (!canCaret(el)) break; const s = txt(ev(b.v, ctx)); el.setRangeText(s, el.selectionStart, el.selectionEnd, b.where === 'before' ? 'end' : 'start'); caretInput(el); break; }
+        case 'caretmove': { const el = cEl; if (!canCaret(el)) break; const p = Math.max(0, Math.min(el.value.length, el.selectionEnd + Math.round(num(ev(b.n, ctx))))); el.setSelectionRange(p, p); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
+        case 'caretgo': { const el = cEl; if (!canCaret(el)) break; const p = b.where === 'end' ? el.value.length : 0; el.setSelectionRange(p, p); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
+        case 'caretat': { const el = cEl; if (!canCaret(el)) break; const p = Math.max(0, Math.min(el.value.length, Math.round(num(ev(b.n, ctx))) - 1)); el.setSelectionRange(p, p); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
+        case 'caretdel': { const el = cEl; if (!canCaret(el)) break; const n = Math.max(0, Math.round(num(ev(b.n, ctx)))), c = el.selectionEnd, a0 = b.where === 'before' ? Math.max(0, c - n) : c, z = b.where === 'before' ? c : Math.min(el.value.length, c + n); el.setRangeText('', a0, z, 'end'); caretInput(el); break; }
+        case 'caretselect': { const el = cEl; if (!canCaret(el)) break; const n = Math.max(0, Math.round(num(ev(b.n, ctx)))), c = el.selectionEnd; if (b.where === 'before') el.setSelectionRange(Math.max(0, c - n), c); else el.setSelectionRange(c, Math.min(el.value.length, c + n)); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
         case 'beep': beep(ev(b.v, ctx)); break;
         case 'suavecode': { const r = suaveEval(txt(b.code), true); if (r && typeof r.then === 'function') await r; break; }
         case 'pycode': await rpRun(txt(b.code)); break;
@@ -1793,6 +1818,8 @@ function RT(P, root, opt) {
   if (!opt.design) {
     const rel = (e) => { const r = root.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; };
     hook(document, 'keydown', (e) => { const k = e.key.toLowerCase(); if (!keys[k]) { keys[k] = true; fire((h) => h.t === 'whenkey' && normKey(txt(h.key)) === k, k); rpKey.forEach((f) => callRp(f, [e.key])); } });
+    hook(document, 'focusin', (e) => { if (canCaret(e.target) && root.contains(e.target)) cEl = e.target; });
+    hook(document, 'input', (e) => { if (!prog && canCaret(e.target) && root.contains(e.target)) { cEl = e.target; fire((h) => h.t === 'whentyped', e.target.value); } });
     hook(document, 'keyup', (e) => { keys[e.key.toLowerCase()] = false; });
     hook(document, 'pointermove', rel); hook(document, 'pointerdown', (e) => { rel(e); mouse.down = true; }); hook(document, 'pointerup', () => { mouse.down = false; });
     let sw = root.clientWidth, sh = root.clientHeight; const sized = () => { if (root.clientWidth !== sw || root.clientHeight !== sh) { sw = root.clientWidth; sh = root.clientHeight; fire((h) => h.t === 'whenscreen'); } };
@@ -2058,7 +2085,7 @@ const touch = () => store();
 /* Omicron editor, part 3: the Logic workspace. The block editor is the old Scratch-style one, unchanged in how it works: blocks, snapping, scripts per node. */
   // ---------- blocks ----------
   const ORDER = ['Events', 'Control', 'Sensing', 'Nodes', 'Signals', 'Variables', 'Lists', 'Operators', 'Output', 'Code', 'Suave'];
-  const OPS = { math: ['+', '-', '*', '/', '%', '^'], cmp: ['=', '!=', '<', '>', '<=', '>='], logic: ['and', 'or'], ofspart: ['scale', 'offset'] };
+  const OPS = { math: ['+', '-', '*', '/', '%', '^'], cmp: ['=', '!=', '<', '>', '<=', '>='], logic: ['and', 'or'], ofspart: ['scale', 'offset'], caretside: ['after', 'before'], vecpart: ['x', 'y'], caretgo: ['start', 'end'] };
   const SPEC = {
     start: { k: 'hat', cat: 'Events', parts: ['when the app starts'] },
     when: { k: 'hat', cat: 'Events', parts: ['when', { key: 'node', kind: 'node' }, { key: 'event', kind: 'event' }] },
@@ -2107,6 +2134,18 @@ const touch = () => store();
     mdown: { k: 'bool', cat: 'Sensing', parts: ['mouse button pressed?'] },
     mousex: { k: 'rep', cat: 'Sensing', parts: ['mouse x'] },
     mousey: { k: 'rep', cat: 'Sensing', parts: ['mouse y'] },
+    // The user's text cursor (caret) in the box they are typing in: add text, move it, delete, select
+    whentyped: { k: 'hat', cat: 'Events', parts: ['when the user types'] },
+    caretloc: { k: 'rep', cat: 'Sensing', parts: ['user.caret.loc'] },
+    caretpos: { k: 'rep', cat: 'Sensing', parts: ['user.caret.pos'] },
+    caretsel: { k: 'rep', cat: 'Sensing', parts: ['user.caret.selected'] },
+    vecget: { k: 'rep', cat: 'Sensing', parts: [{ key: 'part', kind: 'op', ops: 'vecpart' }, 'of vector', { key: 'a', kind: 'expr', def: 0 }] },
+    caretins: { k: 'stack', cat: 'Sensing', parts: ['add', { key: 'v', kind: 'expr', def: 'Hi' }, { key: 'where', kind: 'op', ops: 'caretside' }, 'the caret'] },
+    caretmove: { k: 'stack', cat: 'Sensing', parts: ['move the caret by', { key: 'n', kind: 'expr', def: 1 }, 'characters'] },
+    caretgo: { k: 'stack', cat: 'Sensing', parts: ['put the caret at the', { key: 'where', kind: 'op', ops: 'caretgo' }] },
+    caretat: { k: 'stack', cat: 'Sensing', parts: ['put the caret at position', { key: 'n', kind: 'expr', def: 1 }] },
+    caretdel: { k: 'stack', cat: 'Sensing', parts: ['delete', { key: 'n', kind: 'expr', def: 1 }, 'characters', { key: 'where', kind: 'op', ops: 'caretside' }, 'the caret'] },
+    caretselect: { k: 'stack', cat: 'Sensing', parts: ['select', { key: 'n', kind: 'expr', def: 3 }, 'characters', { key: 'where', kind: 'op', ops: 'caretside' }, 'the caret'] },
     isvis: { k: 'bool', cat: 'Sensing', parts: [{ key: 'node', kind: 'node' }, 'is visible?'] },
     dist: { k: 'rep', cat: 'Sensing', parts: ['distance from', { key: 'node', kind: 'node' }, 'to', { key: 'node2', kind: 'node' }] },
     touch: { k: 'bool', cat: 'Sensing', parts: [{ key: 'node', kind: 'node' }, 'touching', { key: 'node2', kind: 'node' }, '?'] },
