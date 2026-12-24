@@ -464,3 +464,8 @@ a.hn-wl.new { color: var(--mute); border-bottom-style: dashed; }
 /* an open heading looks and measures exactly like the formatted one (same font, weight and line height), so the page does not jump or open a gap */
 .read #vis .vrich .vl-h1, .read #vis .vrich .vl-h2, .read #vis .vrich .vl-h3, .read #vis .vrich .vl-h4, .read #vis .vrich .vl-h5, .read #vis .vrich .vl-h6 { font-family: inherit; font-weight: 800; line-height: 1.25; min-height: 0; }
 .read #vis .vrich .vl-q { padding: 4px 0 4px 16px; }
+/* hovering a block must not remove the gap below it either (the rule above that clears the hover background also cleared the margin, so the page jumped as the mouse moved) */
+.read #vis .vb:not(.open):hover, .read #vis .vb.rich { margin-bottom: .9em; }
+.read #vis .vb:not(.open):hover:last-child, .read #vis .vb.rich:last-child { margin-bottom: 0; }
+.read #vis .vrich { min-height: 0; }
+.read #vis .vrich .vl-sub { font-size: 12px; line-height: 1.45; min-height: 0; }
