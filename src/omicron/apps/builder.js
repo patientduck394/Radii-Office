@@ -2061,6 +2061,8 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const DW = 1280, DH = 720;            // the design canvas: always 16:9, whatever size the editor panels are
 
 // ---------- icons (all drawn with strokes, one family) ----------
+// a few text-format icons the Vadivam set does not have, drawn in the same style (24 grid, round line ends) and added to the same table
+{ const VX = { bold: '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7.5a3.5 3.5 0 0 1 0 7H7z"/>', heading: '<path d="M5 5v14M19 5v14M5 12h14"/>', 'align-left': '<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>', 'align-center': '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>', 'align-right': '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>', 'align-justify': '<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>' }; window.PHV_ALL = Object.assign(window.PHV_ALL || {}, VX); }
 const ICONS = {
   undo: '<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>', redo: '<path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>',
   play: '<path d="M7 4.5v15l12-7.5z"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
@@ -2928,7 +2930,7 @@ function propField(n, d) {
   else if (kind === 'vicon') {
     const w = el('div', 'vpick'); inp = el('input'); inp.placeholder = 'type to search, like star'; inp.spellcheck = false; inp.value = p[key] || '';
     const grid = el('div', 'vgrid'); grid.hidden = true; const set = window.PHV_ALL || {}, all = Object.keys(set);
-    const draw = () => { const q = inp.value.trim().toLowerCase(); grid.textContent = ''; const hits = all.filter((k) => !q || k.indexOf(q) >= 0).slice(0, 96); if (!hits.length) grid.appendChild(el('p', 'note slim vnone', all.length ? 'No icon is named "' + esc(q) + '". Try a shorter or different word, like type, italic or underline for text.' : 'The icon library did not load.')); hits.forEach((k) => { const b = el('button', 'vtile' + (p[key] === k ? ' on' : ''), '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + set[k] + '</svg>'); b.type = 'button'; b.title = k; b.addEventListener('click', () => { p[key] = k; inp.value = k; redraw(); grid.hidden = true; }); grid.appendChild(b); }); };
+    const draw = () => { const q = inp.value.trim().toLowerCase(); grid.textContent = ''; const hits = all.filter((k) => !q || k.indexOf(q) >= 0).slice(0, 96); if (!hits.length) grid.appendChild(el('p', 'note slim vnone', all.length ? 'No icon is named "' + esc(q) + '". Try a different word. For text there are bold, italic, underline, strikethrough, heading, type and align-left.' : 'The icon library did not load.')); hits.forEach((k) => { const b = el('button', 'vtile' + (p[key] === k ? ' on' : ''), '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + set[k] + '</svg>'); b.type = 'button'; b.title = k; b.addEventListener('click', () => { p[key] = k; inp.value = k; redraw(); grid.hidden = true; }); grid.appendChild(b); }); };
     inp.addEventListener('focus', () => { grid.hidden = false; draw(); }); inp.addEventListener('input', () => { draw(); const v = inp.value.trim().toLowerCase(); if (set[v] || v === '') { p[key] = v; redraw(); } });
     w.append(inp, grid); if (!window.__vpickClose) { window.__vpickClose = true; document.addEventListener('pointerdown', (e) => { document.querySelectorAll('.vgrid').forEach((g) => { if (!g.parentNode.contains(e.target)) g.hidden = true; }); }); }
     return fieldRow(label, w);
