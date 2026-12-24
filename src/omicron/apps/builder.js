@@ -1414,12 +1414,160 @@ function RT(P, root, opt) {
     });
     g.globalCompositeOperation = 'source-over';
   }
+  // ---------- the text canvas editor: the page you see is the page you edit, and only the piece your caret touches "breaks open" into its Keydown marks ----------
+  const KTOK = /\[\[[^\[\]\n]+\]\]|`[^`\n]+`|\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|~_[^\n]+?_~|-_[^\n]+?_-|(?<![*\w])\*[^*\s][^*\n]*\*(?!\*)|%[a-z]+\.[A-Za-z0-9]+\([^)\n]*\)|#[A-Z]{1,3}\.[a-z]+\([^)\n]*\)|#[A-Z]{1,3}\([^)\n]*\)|#[A-Z]{1,3}#[^#\n]*#[#_~=\]\-]?|\[[^\]\n]+\]\([^)\n]+\)|\{badge[^}\n]*\}/g;
+  const KNOT = /^\s*(```|~~~|::|\||@@|\$\$|\{[a-z]|<|---|===|\+\+\+|\[\[)|^ {4,}\S|^\t/;
+  const kEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function kLine(l) {
+    let m;
+    if (KNOT.test(l)) return { t: 'raw', mk: '', c: l };
+    if ((m = /^(#{1,6}=? )(.*)$/.exec(l))) return { t: 'h' + m[1].replace(/[^#]/g, '').length, mk: m[1], c: m[2] };
+    if ((m = /^(-# )(.*)$/.exec(l))) return { t: 'sub', mk: m[1], c: m[2] };
+    if ((m = /^(\s*[*+\-.~=] )(.*)$/.exec(l))) return { t: 'li', mk: m[1], c: m[2] };
+    if ((m = /^((?:!>|\?>|>>|%>|>) ?)(.*)$/.exec(l))) return { t: 'q', mk: m[1], c: m[2] };
+    return { t: 'p', mk: '', c: l };
+  }
+  function kTokens(text) {
+    const out = []; let m; KTOK.lastIndex = 0;
+    const KD = window.kdDoc, LT = window.KdLite;
+    while ((m = KTOK.exec(text))) {
+      let html = '';
+      try { if (KD && KD.inlineHtml && LT) { const d = new DOMParser().parseFromString('<!doctype html><body>' + KD.inlineHtml(m[0]), 'text/html'); LT.clean(d.body); html = d.body.innerHTML; } } catch (e) { html = ''; }
+      if (html && html.indexOf('<') >= 0 && html !== kEsc(m[0])) out.push({ s: m.index, e: m.index + m[0].length, raw: m[0], html: html });
+      else KTOK.lastIndex = m.index + 1;
+    }
+    return out;
+  }
+  function kSig(value, c) {
+    let pos = 0; const lines = value.split('\n');
+    for (let k = 0; k < lines.length; k++) {
+      if (c >= pos && c <= pos + lines[k].length) { const info = kLine(lines[k]), base = pos + info.mk.length, t = info.t === 'raw' ? null : kTokens(info.c).filter((x) => c >= base + x.s && c <= base + x.e)[0]; return k + ':' + (t ? t.s : -1); }
+      pos += lines[k].length + 1;
+    }
+    return '';
+  }
+  function kRender(root, value, caret) {
+    root.textContent = ''; let pos = 0;
+    value.split('\n').forEach((ln) => {
+      const div = document.createElement('div'), info = kLine(ln), on = caret != null && caret >= pos && caret <= pos + ln.length, base = pos + info.mk.length;
+      div.className = 'vl vl-' + info.t + (on ? ' on' : '');
+      if (info.mk) {
+        const mkr = document.createElement('span');
+        if (on) { mkr.className = 'vm on'; mkr.textContent = info.mk; } else { mkr.className = 'vm'; mkr.contentEditable = 'false'; mkr.dataset.raw = info.mk; if (info.t === 'li') mkr.textContent = '\u2022'; }
+        div.append(mkr);
+      }
+      let at = 0;
+      (info.t === 'raw' ? [] : kTokens(info.c)).forEach((tk) => {
+        if (tk.s > at) div.append(document.createTextNode(info.c.slice(at, tk.s)));
+        const sp = document.createElement('span'), touch = on && caret >= base + tk.s && caret <= base + tk.e;
+        if (touch) { sp.className = 'vt on'; sp.textContent = tk.raw; } else { sp.className = 'vt'; sp.contentEditable = 'false'; sp.dataset.raw = tk.raw; sp.innerHTML = tk.html; }
+        div.append(sp); at = tk.e;
+      });
+      if (at < info.c.length) div.append(document.createTextNode(info.c.slice(at)));
+      if (!ln) div.append(document.createElement('br'));
+      root.append(div); pos += ln.length + 1;
+    });
+  }
+  const kText = (n) => (n.nodeType === 3 ? n.nodeValue : n.nodeType !== 1 || n.nodeName === 'BR' ? '' : n.dataset && n.dataset.raw != null ? n.dataset.raw : Array.from(n.childNodes).map(kText).join(''));
+  const kSerial = (root) => Array.from(root.childNodes).map(kText).join('\n');
+  function kRawPos(root, node, off) {
+    let pos = 0; const kids = Array.from(root.childNodes);
+    if (node === root) { for (let k = 0; k < off && k < kids.length; k++) pos += kText(kids[k]).length + 1; return pos; }
+    for (let k = 0; k < kids.length; k++) {
+      const ln = kids[k];
+      if (ln === node || ln.contains(node)) {
+        let n = 0, done = false;
+        (function walk(x) {
+          if (done) return;
+          if (x === node) { if (x.nodeType === 3) n += off; else for (let q = 0; q < off; q++) n += kText(x.childNodes[q]).length; done = true; return; }
+          if (x.nodeType === 3) { n += x.nodeValue.length; return; }
+          if (x.dataset && x.dataset.raw != null) { n += x.dataset.raw.length; if (x.contains(node)) done = true; return; }
+          x.childNodes.forEach(walk);
+        })(ln);
+        return pos + n;
+      }
+      pos += kText(ln).length + 1;
+    }
+    return pos;
+  }
+  function kPoint(root, off) {
+    const kids = Array.from(root.childNodes); let pos = 0;
+    for (let k = 0; k < kids.length; k++) {
+      const ln = kids[k], len = kText(ln).length;
+      if (off <= pos + len || k === kids.length - 1) {
+        const col = Math.max(0, Math.min(len, off - pos)); let acc = 0, hit = null;
+        (function walk(x) {
+          if (hit) return;
+          if (x.nodeType === 3) { const L = x.nodeValue.length; if (col <= acc + L) hit = [x, col - acc]; else acc += L; return; }
+          if (x.nodeType !== 1 || x.nodeName === 'BR') return;
+          if (x.dataset && x.dataset.raw != null) { const R2 = x.dataset.raw.length, par = x.parentNode, ix = Array.prototype.indexOf.call(par.childNodes, x); if (col <= acc) hit = [par, ix]; else if (col <= acc + R2) hit = [par, ix + 1]; else acc += R2; return; }
+          x.childNodes.forEach(walk);
+        })(ln);
+        return hit || [ln, ln.childNodes.length && ln.lastChild.nodeName !== 'BR' ? ln.childNodes.length : 0];
+      }
+      pos += len + 1;
+    }
+    return [root, 0];
+  }
+  // one editor per text canvas: its text is a plain string (r.value); the formatted look is only drawn from it
+  function mkRich(id, st) {
+    const root = mk('div', 'rt-cv-edit rt-cv-rich'); root.contentEditable = 'true'; root.spellcheck = false; root.setAttribute('role', 'textbox'); root.setAttribute('aria-multiline', 'true'); root.style.display = 'none';
+    const r = { root: root, value: '', last: [0, 0], sig: '', composing: false, hist: [], hi: -1 }; root.__rich = r;
+    const setSel = (a, b) => { const s = window.getSelection(), g = document.createRange(), p = kPoint(root, a), q = b == null || b === a ? p : kPoint(root, b); g.setStart(p[0], p[1]); g.setEnd(q[0], q[1]); s.removeAllRanges(); s.addRange(g); r.last = [Math.min(a, b == null ? a : b), Math.max(a, b == null ? a : b)]; };
+    const getSel = () => { const s = window.getSelection(); if (s.rangeCount && root.contains(s.anchorNode) && root.contains(s.focusNode)) { const a = kRawPos(root, s.anchorNode, s.anchorOffset), b = kRawPos(root, s.focusNode, s.focusOffset); r.last = [Math.min(a, b), Math.max(a, b)]; } return r.last; };
+    const draw = (c, keep) => { kRender(root, r.value, c); r.sig = kSig(r.value, c); if (keep !== false && document.activeElement === root) setSel(c); else r.last = [c, c]; };
+    const put = (value, c, hist) => {
+      r.value = value; draw(c);
+      if (hist !== false) { r.hist.length = r.hi + 1; r.hist.push({ v: value, c: c }); r.hi = r.hist.length - 1; if (r.hist.length > 200) { r.hist.shift(); r.hi--; } }
+      if (state[id]) { state[id].text = value; emit(id, 'changed', value); }
+    };
+    r.set = (value, c) => { r.value = value; draw(c == null ? value.length : c); r.hist = [{ v: value, c: r.last[0] }]; r.hi = 0; };
+    root.addEventListener('input', () => { if (prog || r.composing) return; const sl = getSel(); put(kSerial(root), sl[1]); });
+    root.addEventListener('compositionstart', () => { r.composing = true; });
+    root.addEventListener('compositionend', () => { r.composing = false; const sl = getSel(); put(kSerial(root), sl[1]); });
+    const insertAt = (ins, a, b) => put(r.value.slice(0, a) + ins + r.value.slice(b), a + ins.length);
+    const undo = (d) => { const k = r.hi + d; if (k < 0 || k >= r.hist.length) return; r.hi = k; const h = r.hist[k]; put(h.v, h.c, false); };
+    root.addEventListener('beforeinput', (e) => {
+      if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') {
+        e.preventDefault(); const sl = getSel(), v = r.value, ls = v.lastIndexOf('\n', sl[0] - 1) + 1; let le = v.indexOf('\n', sl[0]); if (le < 0) le = v.length;
+        const info = kLine(v.slice(ls, le)); let ins = '\n';
+        if (info.t === 'li' || info.t === 'q') {
+          if (!info.c.trim() && sl[0] >= ls + info.mk.length) { put(v.slice(0, ls) + v.slice(le), ls); return; }
+          ins = '\n' + info.mk + (/^\[[ xX]\] /.test(info.c) ? '[ ] ' : '');
+        }
+        insertAt(ins, sl[0], sl[1]);
+      } else if (e.inputType === 'historyUndo') { e.preventDefault(); undo(-1); } else if (e.inputType === 'historyRedo') { e.preventDefault(); undo(1); }
+    });
+    root.addEventListener('paste', (e) => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain').replace(/\r\n?/g, '\n'), sl = getSel(); if (t) insertAt(t, sl[0], sl[1]); });
+    root.addEventListener('drop', (e) => e.preventDefault());
+    root.addEventListener('keydown', (e) => {
+      if (e.isComposing) return; const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
+      if (mod && !e.altKey && (k === 'b' || k === 'i')) { e.preventDefault(); caretWrap(root, k === 'b' ? '**' : '*', k === 'b' ? '**' : '*'); }
+      else if (mod && k === 'z') { e.preventDefault(); undo(e.shiftKey ? 1 : -1); } else if (mod && k === 'y') { e.preventDefault(); undo(1); }
+      else if (e.key === 'Escape') { e.preventDefault(); root.blur(); }
+    });
+    // moving the caret decides which piece is open
+    const onSel = () => {
+      if (!alive) { document.removeEventListener('selectionchange', onSel); return; }
+      if (r.composing || document.activeElement !== root) return; const sl = getSel(); if (sl[0] !== sl[1]) return;
+      const sig = kSig(r.value, sl[0]); if (sig === r.sig) return; r.sig = sig; kRender(root, r.value, sl[0]); setSel(sl[0]);
+    };
+    document.addEventListener('selectionchange', onSel);
+    // the same members a text box has, so every caret block and user.caret.* works on it
+    Object.defineProperties(root, {
+      tagName: { value: 'TEXTAREA' }, value: { get: () => r.value },
+      selectionStart: { get: () => getSel()[0] }, selectionEnd: { get: () => getSel()[1] },
+      setSelectionRange: { value: (a, b) => { setSel(a, b); } },
+      setRangeText: { value: (s, a, b, mode) => { const sl = getSel(); a = a == null ? sl[0] : a; b = b == null ? sl[1] : b; const v = r.value.slice(0, a) + s + r.value.slice(b); put(v, mode === 'start' ? a : a + s.length); if (mode === 'select') setSel(a, a + s.length); } }
+    });
+    return r;
+  }
   function cvText(id, p, st) {
     const v = st.view, key = txt(p.text);
     v.className = 'rt-cv-view' + (p.headers === 'styled' ? '' : ' rt-cv-plain');
     v.style.padding = num(p.pad) + 'px'; v.style.fontSize = num(p.size || 17) + 'px'; v.style.color = p.color || '#eef1fb';
-    if (st.ta) { st.ta.style.fontSize = v.style.fontSize; st.ta.style.color = v.style.color; st.ta.style.padding = v.style.padding; if (document.activeElement !== st.ta) st.ta.value = txt(p.text); }
-    if (st.key === key || (st.ta && st.ta.style.display !== 'none' && st.key)) return;
+    if (st.rich) { const rr = st.rich.root; rr.style.fontSize = v.style.fontSize; rr.style.color = v.style.color; rr.style.padding = v.style.padding; if (st.rich.value !== key) st.rich.set(key, document.activeElement === rr ? st.rich.last[1] : undefined); }
+    if (st.key === key || (st.rich && st.rich.root.style.display !== 'none' && st.key)) return;
     const tok = (st.tok = (st.tok || 0) + 1);
     if (window.KdLite) {
       st.key = key;
@@ -1433,7 +1581,7 @@ function RT(P, root, opt) {
     const st = cvs[id] || (cvs[id] = { strokes: [], el: e }), mode = p.mode === 'text' ? 'text' : 'draw';
     e.className = 'rt-canvas rt-cv-' + mode; e.style.background = mode === 'text' ? p.tbg || '#1b2033' : p.bg || '#ffffff'; e.style.borderRadius = num(p.radius) + 'px';
     if (st.mode !== mode) {
-      st.mode = mode; e.textContent = ''; st.cv = st.view = st.ta = null; st.key = null;
+      st.mode = mode; e.textContent = ''; st.cv = st.view = st.rich = null; st.key = null;
       if (mode === 'draw') {
         const c = (st.cv = mk('canvas')); e.appendChild(c);
         if (opt.design) e.dataset.hint = 'Drawing canvas';
@@ -1450,11 +1598,10 @@ function RT(P, root, opt) {
         const v = (st.view = mk('div', 'rt-cv-view')); e.appendChild(v);
       }
     }
-    if (mode === 'text' && p.editable && !st.ta && !opt.design) {
-      const ta = (st.ta = mk('textarea', 'rt-cv-edit')); ta.style.display = 'none'; e.appendChild(ta);
-      const v = st.view; v.addEventListener('click', () => { if (state[id].editable === false) return; ta.value = txt(state[id].text); ta.style.display = 'block'; v.style.visibility = 'hidden'; ta.focus(); });
-      ta.addEventListener('input', () => { state[id].text = ta.value; emit(id, 'changed', ta.value); });
-      ta.addEventListener('blur', () => { ta.style.display = 'none'; v.style.visibility = ''; st.key = null; paint(id); });
+    if (mode === 'text' && p.editable && !st.rich && !opt.design) {
+      const rc = (st.rich = mkRich(id, st)), ro = rc.root; e.appendChild(ro);
+      const v = st.view; v.addEventListener('click', () => { if (state[id].editable === false) return; rc.set(txt(state[id].text)); ro.style.display = 'block'; v.style.visibility = 'hidden'; ro.focus(); rc.root.dispatchEvent(new Event('focus')); const n = rc.value.length; const g = document.createRange(), q = kPoint(ro, n); g.setStart(q[0], q[1]); g.collapse(true); const s = window.getSelection(); s.removeAllRanges(); s.addRange(g); rc.last = [n, n]; });
+      ro.addEventListener('blur', () => { ro.style.display = 'none'; v.style.visibility = ''; st.key = null; paint(id); });
     }
     if (mode === 'text') e.style.cursor = p.editable && !opt.design ? 'text' : '';
     if (mode === 'draw') { e.style.touchAction = 'none'; e.style.cursor = p.canDraw === false || opt.design ? '' : 'crosshair'; cvRedraw(st); } else cvText(id, p, st);
@@ -1469,7 +1616,7 @@ function RT(P, root, opt) {
     const t = n.type;
     if (t === 'screen' || t === 'box' || t === 'scroll') e = mk('div', 'rt-box');
     else if (t === 'label') e = mk('div', 'rt-label');
-    else if (t === 'button') { e = mk('button', 'rt-button'); e.type = 'button'; e.addEventListener('click', () => emit(n.id, 'clicked')); }
+    else if (t === 'button') { e = mk('button', 'rt-button'); e.type = 'button'; e.addEventListener('mousedown', (ev) => ev.preventDefault()); e.addEventListener('click', () => emit(n.id, 'clicked')); }
     else if (t === 'input') { e = mk('input', 'rt-input'); e.addEventListener('input', () => { state[n.id].value = e.value; emit(n.id, 'changed', e.value); }); e.addEventListener('keydown', (k) => { if (k.key === 'Enter') emit(n.id, 'submitted', e.value); }); }
     else if (t === 'checkbox') { e = mk('label', 'rt-check'); const c = mk('input'); c.type = 'checkbox'; const s = mk('span'); e.append(c, s); c.addEventListener('change', () => { state[n.id].checked = c.checked; emit(n.id, 'toggled', c.checked); }); }
     else if (t === 'slider') { e = mk('input', 'rt-slider'); e.type = 'range'; e.addEventListener('input', () => { state[n.id].value = num(e.value); emit(n.id, 'changed', num(e.value)); }); }
@@ -1549,6 +1696,7 @@ function RT(P, root, opt) {
   const caretWrap = (el, a, z) => { const s = el.selectionStart, e = el.selectionEnd, mid = el.value.slice(s, e); el.setRangeText(a + mid + z, s, e, 'end'); if (s === e) el.setSelectionRange(s + a.length, s + a.length); else el.setSelectionRange(s + a.length, s + a.length + mid.length); try { el.focus({ preventScroll: true }); } catch (x) { } caretInput(el); };
   const caretInput = (el) => { prog = true; try { el.dispatchEvent(new Event('input', { bubbles: true })); } finally { prog = false; } try { el.focus({ preventScroll: true }); } catch (e) { } };
   function caretLoc(el) {
+    if (el.__rich) { const rr = root.getBoundingClientRect(), p0 = kPoint(el, el.selectionEnd), g = document.createRange(); g.setStart(p0[0], p0[1]); g.collapse(true); let q = g.getClientRects()[0]; if (!q || (!q.width && !q.height && !q.top)) { const ln = p0[0].nodeType === 1 ? p0[0] : p0[0].parentElement; q = (ln.closest('.vl') || el).getBoundingClientRect(); } return mkVec(Math.round(q.left - rr.left), Math.round(q.top - rr.top)); }
     const r = root.getBoundingClientRect(), b = el.getBoundingClientRect(), cs = getComputedStyle(el), i = el.selectionEnd == null ? 0 : el.selectionEnd;
     const m = document.createElement('div'), ta = el.tagName === 'TEXTAREA';
     ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight', 'textTransform', 'textIndent', 'wordSpacing', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'boxSizing', 'tabSize'].forEach((k) => { m.style[k] = cs[k]; });
