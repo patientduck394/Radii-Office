@@ -841,43 +841,24 @@ body.os-tw.tw-row-r.tw-m-br .kd-modes { right: 88px !important; }
 }
 
 /* =====================================================================
-   Aero: the default look. Calm like the others, with a touch of Frutiger Aero: a sky-blue desk with soft light, glassy glossy bars,
-   a bright accent and a little shine. Kept slight on purpose: the page and the tools stay quiet.
+   Paper: the default look. Familiar and easy: a full-width toolbar docked along the top like Word or Google Docs, the tools in a ribbon right under it,
+   a flat pane for pages on the left, a soft gray desk and a white page. No floating pieces, nothing to learn.
    ===================================================================== */
-body.tw-aero { --tw-desk: #dff1fb; --tw-card: #ffffff; --tw-ink: #16394f; --tw-dim: #5a7d93; --tw-line: #b7dcee; --tw-hover: rgba(19, 147, 214, .12); --tw-accent: #1393d6; --tw-scheme: light; }
-body.os-tw.tw-aero {
-    background: radial-gradient(900px 520px at 10% -10%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 62%), radial-gradient(720px 520px at 98% 4%, rgba(120, 226, 196, .38), rgba(120, 226, 196, 0) 62%),
-        radial-gradient(520px 360px at 70% 100%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #b9e3f7 0%, #dbf0fa 46%, #e8f8f1 100%) !important;
-    background-attachment: fixed !important;
-}
-/* the pill and the tray: clear glass with a bright top half */
-body.tw-aero #tw-pill, body.tw-aero #tw-tray {
-    background: linear-gradient(180deg, rgba(255, 255, 255, .8) 0 46%, rgba(255, 255, 255, 0) 46%), linear-gradient(180deg, rgba(240, 249, 254, .92), rgba(214, 238, 250, .88));
-    border: 1px solid rgba(255, 255, 255, .95); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
-    box-shadow: 0 0 0 1px rgba(104, 184, 222, .45), 0 1px 0 rgba(255, 255, 255, .9) inset, 0 -1px 0 rgba(110, 185, 220, .35) inset, 0 12px 30px rgba(24, 110, 168, .22);
-}
-body.tw-aero #tw-pill .tw-name { color: #3f6a82; border-right-color: rgba(104, 184, 222, .5); }
-body.tw-aero #tw-pill .tw-tab:hover { background: rgba(255, 255, 255, .7); }
-body.tw-aero #tw-pill .tw-tab.on { color: #fff; text-shadow: 0 1px 1px rgba(5, 80, 130, .45); background: linear-gradient(180deg, rgba(255, 255, 255, .42) 0 48%, rgba(255, 255, 255, 0) 48%), linear-gradient(180deg, #55c1f2, #1393d6);
-    box-shadow: 0 0 0 1px rgba(8, 115, 180, .55), 0 1px 0 rgba(255, 255, 255, .6) inset, 0 4px 10px rgba(19, 147, 214, .4); }
-body.tw-aero #tw-pill .tw-tab.on::after { display: none; }
-body.tw-aero #tw-pill .tw-find:hover, body.tw-aero #tw-pill .tw-more:hover { background: rgba(255, 255, 255, .75); }
-/* tools: soft glass buttons, a lit-up blue when on */
-body.tw-aero #tw-tray .nv-t { background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(228, 243, 252, .8)); border: 1px solid rgba(120, 190, 224, .6); box-shadow: 0 1px 0 #fff inset, 0 2px 4px rgba(30, 120, 170, .1); }
-body.tw-aero #tw-tray .nv-t:hover { background: linear-gradient(180deg, #fff, #d9eefa); border-color: rgba(19, 147, 214, .65); }
-body.tw-aero #tw-tray .nv-t.on, body.tw-aero #tw-tray .nv-t[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, rgba(255, 255, 255, .38) 0 48%, rgba(255, 255, 255, 0) 48%), linear-gradient(180deg, #55c1f2, #1393d6); border-color: rgba(8, 115, 180, .7); box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 3px 8px rgba(19, 147, 214, .35); }
-/* the side pane, the status chips and the mode switch */
-body.tw-aero #sidebar { background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(226, 243, 252, .8)) !important; border: 1px solid rgba(255, 255, 255, .95) !important; box-shadow: 0 0 0 1px rgba(104, 184, 222, .4), 0 10px 26px rgba(24, 110, 168, .16) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-body.tw-aero #tw-foot span, body.tw-aero .kd-modes { background: linear-gradient(180deg, rgba(255, 255, 255, .92), rgba(222, 241, 251, .85)); border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 0 0 1px rgba(104, 184, 222, .4), 0 3px 8px rgba(24, 110, 168, .12); }
-/* the File screen: bright glass panels with a soft glow */
-body.tw-on.tw-aero #os-backstage { background: radial-gradient(800px 480px at 10% 0%, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 60%), radial-gradient(700px 460px at 100% 100%, rgba(120, 226, 196, .3), rgba(120, 226, 196, 0) 60%), linear-gradient(180deg, #b9e3f7, #e3f5f8); }
-body.tw-on.tw-aero .os-bs-nav, body.tw-on.tw-aero .os-bs-body { background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(232, 246, 253, .78)); border: 1px solid rgba(255, 255, 255, .95); border-radius: 22px; box-shadow: 0 0 0 1px rgba(104, 184, 222, .4), 0 14px 36px rgba(24, 110, 168, .18); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-body.tw-on.tw-aero .os-bs-nav button.on { background: linear-gradient(180deg, rgba(255, 255, 255, .38) 0 48%, rgba(255, 255, 255, 0) 48%), linear-gradient(180deg, #55c1f2, #1393d6) !important; color: #fff !important; text-shadow: 0 1px 1px rgba(5, 80, 130, .4); }
-body.tw-on.tw-aero .os-bs-card { background: linear-gradient(180deg, #fff, #eef8fd); border: 1px solid rgba(104, 184, 222, .5); border-radius: 16px; }
-body.tw-on.tw-aero .os-bs-card:hover { border-color: #1393d6; box-shadow: 0 10px 24px rgba(19, 147, 214, .22); transform: translateY(-2px); }
-/* the layout card thumbnail */
-.os-lt-aero { background: linear-gradient(180deg, #b9e3f7, #e3f5f2); }
-.os-lt-aero .lt-side, .os-lt-aero .lt-orb { display: none; }
-.os-lt-aero .lt-bar { left: 50%; right: auto; width: 96px; margin-left: -48px; top: 8px; height: 13px; border-radius: 8px; background: linear-gradient(180deg, #fff 0 46%, #cfeafa 46%); border: 1px solid #fff; box-shadow: 0 0 0 1px rgba(104, 184, 222, .6); }
-.os-lt-aero .lt-page { left: 50%; top: 32px; width: 120px; margin-left: -60px; bottom: -6px; background: #fff; box-shadow: 0 2px 8px rgba(24, 110, 168, .25); border-radius: 3px 3px 0 0; }
-body.tw-aero #tw-tray { background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 70px), linear-gradient(180deg, rgba(240, 249, 254, .94), rgba(214, 238, 250, .9)); }
+body.tw-paper { --tw-desk: #eef0f3; --tw-card: #ffffff; --tw-ink: #1f2933; --tw-dim: #5f6b7a; --tw-line: #d5d9e0; --tw-hover: rgba(37, 99, 235, .09); --tw-accent: #2563eb; --tw-scheme: light; --tw-r: 8px; }
+body.tw-paper #tw-pill { top: 0; left: 0; right: 0; transform: none; width: 100%; max-width: none; height: 44px; padding: 0 12px 0 10px; border-radius: 0; border: 0; border-bottom: 1px solid var(--tw-line); background: #fff; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; gap: 2px; }
+body.tw-paper #tw-pill .tw-name { max-width: 260px; font-weight: 700; color: var(--tw-ink); }
+body.tw-paper #tw-pill .tw-tabs { flex: 1; }
+body.tw-paper #tw-pill .tw-tab { border-radius: 6px; padding: 8px 12px; }
+body.tw-paper #tw-pill .tw-tab.on { color: var(--tw-accent); background: rgba(37, 99, 235, .1); }
+body.tw-paper #tw-pill .tw-tab.on::after { left: 10px; right: 10px; bottom: -5px; width: auto; margin: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--tw-accent); }
+body.tw-paper #tw-pill .tw-find, body.tw-paper #tw-pill .tw-more { border-radius: 8px; }
+body.tw-paper #tw-tray { top: 44px; left: 0; right: 0; transform: none; width: auto; max-width: none; max-height: min(42vh, 360px); border-radius: 0; border: 0; border-bottom: 1px solid var(--tw-line); background: #f8f9fb; box-shadow: 0 6px 14px rgba(15, 23, 42, .08); -webkit-backdrop-filter: none; backdrop-filter: none; padding: 8px 14px 10px; }
+body.os-tw.tw-paper:not(.os-nova).os-office { padding-top: 44px; }
+body.os-tw.tw-paper.os-nova.nv-flow { --nv-top: 44px; }
+body.tw-paper #sidebar, body.tw-paper #format-sidebar { border-radius: 0 !important; margin: 0 !important; border-width: 0 1px 0 0 !important; box-shadow: none !important; background: #fafbfc !important; }
+body.tw-paper #tw-foot span, body.tw-paper .kd-modes { background: #fff; border: 1px solid var(--tw-line); box-shadow: 0 1px 2px rgba(15, 23, 42, .08); }
+body.tw-on.tw-paper #os-backstage { background: var(--tw-desk); }
+.os-lt-paper { background: #eef0f3; }
+.os-lt-paper .lt-side, .os-lt-paper .lt-orb { display: none; }
+.os-lt-paper .lt-bar { left: 0; right: 0; top: 0; width: auto; margin: 0; height: 11px; border-radius: 0; background: #fff; border-bottom: 1px solid #d5d9e0; }
+.os-lt-paper .lt-page { left: 50%; top: 24px; width: 120px; margin-left: -60px; bottom: -6px; background: #fff; box-shadow: 0 1px 5px rgba(15, 23, 42, .25); }
