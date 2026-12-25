@@ -862,3 +862,42 @@ body.tw-on.tw-paper #os-backstage { background: var(--tw-desk); }
 .os-lt-paper .lt-side, .os-lt-paper .lt-orb { display: none; }
 .os-lt-paper .lt-bar { left: 0; right: 0; top: 0; width: auto; margin: 0; height: 11px; border-radius: 0; background: #fff; border-bottom: 1px solid #d5d9e0; }
 .os-lt-paper .lt-page { left: 50%; top: 24px; width: 120px; margin-left: -60px; bottom: -6px; background: #fff; box-shadow: 0 1px 5px rgba(15, 23, 42, .25); }
+
+/* Carbon: Graphite with a cyan accent, laid out like a code editor. Slim bar on top, tools in a docked panel on the right, a status bar along the bottom */
+body.tw-carbon { --tw-desk: #101112; --tw-card: #1a1b1d; --tw-ink: #e6e7e9; --tw-dim: #9a9da3; --tw-line: #2b2d30; --tw-hover: rgba(34, 211, 238, .11); --tw-accent: #22d3ee; --tw-scheme: dark; --tw-r: 6px; }
+body.tw-carbon #tw-pill { top: 0; left: 0; right: 0; transform: none; width: 100%; max-width: none; height: 40px; padding: 0 10px 0 8px; border-radius: 0; border: 0; border-bottom: 1px solid var(--tw-line); background: #151618; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; gap: 2px; }
+body.tw-carbon #tw-pill .tw-logo, body.tw-carbon #tw-pill .tw-find, body.tw-carbon #tw-pill .tw-more { border-radius: 6px; }
+body.tw-carbon #tw-pill .tw-logo { width: 30px; height: 30px; }
+body.tw-carbon #tw-pill .tw-name { order: 5; margin: 0 0 0 auto; border: 0; max-width: 40vw; text-align: right; font-weight: 600; font-size: 12.5px; color: var(--tw-dim); padding: 0 10px; }
+body.tw-carbon #tw-pill .tw-tabs { order: 1; flex: none; }
+body.tw-carbon #tw-pill .tw-find { order: 6; } body.tw-carbon #tw-pill .tw-more { order: 7; }
+body.tw-carbon #tw-pill .tw-tab { height: 40px; border-radius: 0; padding: 0 14px; font-size: 12.5px; letter-spacing: .01em; }
+body.tw-carbon #tw-pill .tw-tab.on { color: var(--tw-ink); background: #1e2023; }
+body.tw-carbon #tw-pill .tw-tab.on::after { left: 0; right: 0; bottom: auto; top: 0; width: auto; margin: 0; height: 2px; border-radius: 0; background: var(--tw-accent); }
+body.tw-carbon #tw-tray { top: 40px; left: auto; right: 0; bottom: 26px; transform: none; width: 320px; max-width: 92vw; max-height: none; padding: 14px 16px 18px; border-radius: 0; border: 0; border-left: 1px solid var(--tw-line); background: #151618; box-shadow: -12px 0 30px rgba(0, 0, 0, .35); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.tw-carbon #tw-tray.tw-in { animation: twCarbonIn .2s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes twCarbonIn { from { transform: translateX(24px); opacity: 0; } }
+body.tw-carbon #tw-tray .tw-groups { flex-direction: column; flex-wrap: nowrap; row-gap: 0; }
+body.tw-carbon #tw-tray .tw-group { padding: 14px 0; border-left: 0; border-top: 1px solid var(--tw-line); }
+body.tw-carbon #tw-tray .tw-group:first-child { padding-top: 2px; border-top: 0; }
+body.tw-carbon #tw-tray .tw-group h4 { color: var(--tw-accent); letter-spacing: .1em; }
+body.tw-carbon #tw-tray .tw-items { background: transparent; padding: 0; }
+body.os-tw.tw-carbon:not(.os-nova).os-office { padding-top: 40px; padding-bottom: 26px; }
+body.os-tw.tw-carbon.os-nova.nv-flow { --nv-top: 40px; --nv-bot: 26px; }
+body.tw-carbon #sidebar, body.tw-carbon #format-sidebar { border-radius: 0 !important; margin: 0 !important; border-width: 0 1px 0 0 !important; box-shadow: none !important; background: #151618 !important; }
+body.tw-carbon #tw-foot { left: 0; right: 0; bottom: 0; max-width: none; height: 26px; padding: 0 12px; gap: 0; align-items: center; background: #0d0e0f; border-top: 1px solid var(--tw-line); font-size: 11.5px; }
+body.tw-carbon #tw-foot span { padding: 0 12px 0 0; margin-right: 12px; border: 0; border-right: 1px solid var(--tw-line); border-radius: 0; background: transparent; box-shadow: none; line-height: 14px; }
+body.tw-carbon #tw-foot span:last-child { border-right: 0; }
+body.tw-carbon .kd-modes { bottom: 38px !important; right: 14px !important; }
+body.tw-carbon .kd-modes button[aria-pressed="true"] { color: var(--tw-accent) !important; }
+body.tw-on.tw-carbon #os-backstage { background: var(--tw-desk); }
+.os-lt-carbon { background: #101112; }
+.os-lt-carbon .lt-side, .os-lt-carbon .lt-orb, .os-lt-carbon .lt-list, .os-lt-carbon .lt-strip, .os-lt-carbon .lt-note, .os-lt-carbon .lt-slide { display: none; }
+.os-lt-carbon .lt-bar { left: 0; right: 0; top: 0; width: auto; margin: 0; height: 9px; border-radius: 0; background: #1a1b1d; border: 0; border-bottom: 1px solid #2b2d30; box-shadow: inset 24px 0 0 -22px #22d3ee; }
+.os-lt-carbon .lt-page { left: 14px; top: 20px; width: 92px; margin-left: 0; bottom: 8px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); background-image: repeating-linear-gradient(#fff 0 6px, #dfe3ec 6px 7px); }
+.os-lt-carbon::before { content: ''; position: absolute; right: 0; top: 9px; bottom: 6px; width: 34px; background: #151618; border-left: 1px solid #2b2d30; }
+.os-lt-carbon::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: #0d0e0f; border-top: 1px solid #22d3ee; }
+body.tw-carbon #tw-tray .tw-group { flex: none; width: 100%; box-sizing: border-box; }
+body.tw-carbon #tw-tray .tw-group h4 { margin-bottom: 10px; }
+body.tw-carbon #tw-foot { background: #0a0b0c; border-top: 1px solid #1f6f80; }
+body.os-tw.tw-carbon.tw-carbon #tw-foot { left: 0; right: 0; bottom: 0; top: auto; transform: none; justify-content: flex-start; }

@@ -25,9 +25,11 @@ Switching layouts only moves buttons around. Open a document in Classic, switch 
 
 The File button (top left in New and Nova, in the sidebar in Classic) opens a full-page screen with the commands that are about the whole file: New, Open, Save a Copy, Export, Print and Info. Which commands appear depends on the app. Cabinet, for example, has Drawers, and Mainkey has Open and Export!
 
-## Paper, Twilight, Graphite and Dawn
+## Carbon, Paper, Twilight, Graphite and Dawn
 
-**In Writeout, Paper is the layout it starts in!** It is plain and familiar: a toolbar along the top like Word or Google Docs, the tools in a ribbon right under it, a flat pane for pages and a white page on a soft gray desk. (If you picked another layout before, your choice is kept.)
+**In Writeout, Carbon is the layout it starts in!** It is Graphite's dark neutral grays with a cyan accent, laid out like a code editor: a slim bar on top with your tabs, the tools in a docked panel on the right when you pick a tab, a flat pane for pages on the left, a status bar along the bottom and a white page in the middle. (If you picked another layout before, your choice is kept.)
+
+**Paper** is the light, plain option: a toolbar along the top like Word or Google Docs, the tools in a ribbon right under it, a flat pane for pages and a white page on a soft gray desk.
 
 **Twilight is the layout every app except Writeout starts in**, with the dark dusk-blue colors! (If you picked another layout before, your choice is kept. OpenDB draws its articles with Dark Keydown on the dark layouts, so chips and highlights look right on the dark page.)
 

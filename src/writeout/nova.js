@@ -611,7 +611,7 @@
     }
     // Themes: Light and Dark, plus three calm ones (neutral surfaces, quiet outlines, one accent): Twilight, Graphite and Dawn
     const THEMES = [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['poolside', 'Poolside', 'moon']];   // the dock's Theme menu (Twilight, Graphite and Dawn are layouts)
-    const CALM = ['paper', 'twilight', 'graphite', 'dawn'];
+    const CALM = ['paper', 'carbon', 'twilight', 'graphite', 'dawn'];
     const NAMED = ['poolside'].concat(CALM);   // every theme that has its own class
     function themeNow() {
         const c = document.body.classList;
@@ -622,7 +622,7 @@
         const b = document.body;
         NAMED.forEach(function (t) { b.classList.toggle('nv-th-' + t, t === id); });
         b.classList.toggle('nv-calm', CALM.indexOf(id) >= 0);
-        b.classList.toggle('nv-dark', id === 'dark' || id === 'poolside' || id === 'twilight' || id === 'graphite');
+        b.classList.toggle('nv-dark', id === 'dark' || id === 'poolside' || id === 'twilight' || id === 'graphite' || id === 'carbon');
         if (quiet) return;
         try { localStorage.setItem(keyOf('theme'), id); localStorage.setItem(keyOf('dark'), b.classList.contains('nv-dark') ? '1' : '0'); } catch (e) {}
     }
@@ -678,7 +678,7 @@
         clearInterval(timer);
         closePop(); closePalette(); paintModes(true);
         document.querySelectorAll('.nv').forEach(function (n) { n.remove(); });
-        document.body.classList.remove('nv-on', 'nv-panel-open', 'nv-pinned', 'nv-dark', 'nv-flow', 'nv-hascap', 'nv-calm', 'nv-th-poolside', 'nv-th-twilight', 'nv-th-graphite', 'nv-th-dawn');
+        document.body.classList.remove('nv-on', 'nv-panel-open', 'nv-pinned', 'nv-dark', 'nv-flow', 'nv-hascap', 'nv-calm', 'nv-th-poolside', 'nv-th-twilight', 'nv-th-graphite', 'nv-th-carbon', 'nv-th-dawn');
         ['--nv-primary', '--nv-primary-d', '--nv-primary-l'].forEach(function (v) { document.body.style.removeProperty(v); });
         controls = []; panelControls = []; panelTab = null;
         Object.keys(nodes).forEach(function (k) { delete nodes[k]; });
@@ -788,7 +788,7 @@
     function twClasses(id) {
         const b = document.body;
         if (cfg.key !== 'writeout') b.classList.add('os-nova', 'nv-flow');
-        b.classList.toggle('nv-dark', id === 'twilight' || id === 'graphite');
+        b.classList.toggle('nv-dark', id === 'twilight' || id === 'graphite' || id === 'carbon');
     }
     function enterTw(id) {
         if (twOn) { twClasses(id); return; }
@@ -864,6 +864,7 @@
     const CT_BASE = {
         paper: { dark: false, desk: '#eef0f3', card: '#ffffff', ink: '#1f2933', line: '#d5d9e0', accent: '#0891b2' },
         twilight: { dark: true, desk: '#151824', card: '#1d2132', ink: '#dfe3f0', line: '#2c3248', accent: '#8aa4ff' },
+        carbon: { dark: true, desk: '#101112', card: '#1a1b1d', ink: '#e6e7e9', line: '#2b2d30', accent: '#22d3ee' },
         graphite: { dark: true, desk: '#141516', card: '#1d1e20', ink: '#e4e5e7', line: '#2d2e31', accent: '#d6a35c' },
         dawn: { dark: false, desk: '#efebe4', card: '#fffdf9', ink: '#2b2a28', line: '#e3ded4', accent: '#3f7d8c' }
     };
@@ -901,7 +902,7 @@
         if (t) { ctApply(t); return; }
         ctClear();
         if (p) ctPaletteSet(null);
-        if (CALM.indexOf(layoutId) >= 0) { CALM.forEach(function (c) { document.body.classList.toggle('tw-' + c, c === layoutId); }); document.body.classList.toggle('nv-dark', layoutId === 'twilight' || layoutId === 'graphite'); }
+        if (CALM.indexOf(layoutId) >= 0) { CALM.forEach(function (c) { document.body.classList.toggle('tw-' + c, c === layoutId); }); document.body.classList.toggle('nv-dark', layoutId === 'twilight' || layoutId === 'graphite' || layoutId === 'carbon'); }
     }
     // pick a theme: a preset is its own layout, one of yours sits on Twilight (or the calm layout you are in)
     function ctUse(t) {
