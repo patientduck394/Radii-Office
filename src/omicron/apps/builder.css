@@ -439,3 +439,7 @@ h3.bh { margin: 8px 0 12px; font-size: 14px; font-weight: 700; display: flex; al
 .rt-os-gelaero::after { left: 12%; width: 76%; top: 6%; height: 40%; border-radius: 50% / 60%; background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(255,255,255,.4)); }
 .rt-os-sorbet { color: color-mix(in srgb, var(--ac) 30%, #000); font-weight: 800; background: color-mix(in srgb, var(--ac) 28%, #fff); border: 2px solid color-mix(in srgb, var(--ac) 65%, #fff); box-shadow: 0 2px 5px rgba(0,0,0,.08); }
 .rt-os-sorbet::after { display: none; }
+
+/* The code editor always uses JetBrains Mono, whatever the theme or the page font is */
+#chl, #cta, #chl .l, #cta, .gl, #cin, #cin input, #cin span, #cout, #cedit, #cedit * { font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace !important; font-variant-ligatures: contextual; }
+#cout.panel2 { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace !important; }
