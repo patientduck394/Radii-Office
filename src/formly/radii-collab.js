@@ -214,7 +214,7 @@
         ws.onmessage = function (e) {
             if (typeof e.data !== 'string' || e.data === 'pong') return;
             let m; try { m = JSON.parse(e.data); } catch (x) { return; }
-            if (m && m.t === 'msg' && typeof m.p === 'string') legacy.handlers.forEach(function (h) { if (h.msg) h.msg(ROOT + '/' + S.id + '/' + m.ch, m.p); });
+            if (m && m.t === 'msg' && typeof m.p === 'string') legacy.handlers.forEach(function (h) { if (h.msg) h.msg(ROOT + '/' + S.id + '/' + m.ch, m.p, m.r); });
         };
         ws.onclose = function () {
             clearTimeout(giveUp); clearInterval(S.ping);
@@ -263,7 +263,7 @@
         },
         live: function () { let on = false; rooms.forEach(function (S) { if (S.live) on = true; }); return on || legacy.live(); },
         host: function () { return this.hosts()[0] || ''; },
-        hosts: function () { const h = []; rooms.forEach(function (S) { if (S.live && h.indexOf('collab.radii-office.com') < 0) h.push('collab.radii-office.com'); }); return h.concat(legacy.hosts()); }
+        hosts: function () { const h = []; rooms.forEach(function (S) { if (S.live) { const hn = SERVER_URL.replace(/^wss?:\/\//, '').split('/')[0]; if (h.indexOf(hn) < 0) h.push(hn); } }); return h.concat(legacy.hosts()); }
     };
     // The same envelope arrives once per relay: keep only the first copy!
     const seenEnv = new Set();
@@ -480,7 +480,7 @@
         }
     }
 
-    async function receive(t, payload) {
+    async function receive(t, payload, replay) {
         if (!room.on) return;
         const ch = t.slice((ROOT + '/' + room.id + '/').length);
         let sealed = payload;
@@ -499,7 +499,7 @@
         if (sealed.length < 30 || !firstCopy(t.slice(-2) + sealed.slice(0, 40))) return;
         let m;
         try { m = await unseal(sealed); } catch (e) { return; } // wrong key = not our room!
-        if (!m || m.from === me.id) return;
+        if (!m || (m.from === me.id && !(replay && ch === 'c'))) return;
         if (ch === 'd') onDoc(m);
         else if (ch === 's') onSnapshot(m);
         else if (ch === 'a') onAware(m);
@@ -679,6 +679,7 @@
     function linkTopics(l) { const r = linkRoot(l); return [r + '/msg/' + l.code, r + '/dir/' + l.code]; }
     function onChat(m) {
         if (m.t !== 'msg') return;
+        if (m.id && room.chat.some(function (c) { return c.id === m.id; })) return;   // a saved message that is already on screen
         room.chat.push({ id: m.id, from: m.from, name: String(m.name || 'Guest').slice(0, 24), text: String(m.text || '').slice(0, 2000), at: m.at || Date.now(), color: colorOf(m.from) });
         if (room.chat.length > 200) room.chat.shift();
         ui.renderChat();
@@ -898,8 +899,8 @@
             if (room.on && room.synced) snapshotSoon(600);
             if (links.length && me.name) linkPresence(true);
         },
-        msg: function (t, p) {
-            if (room.on && t.indexOf(ROOT + '/' + room.id + '/') === 0) receive(t, p);
+        msg: function (t, p, replay) {
+            if (room.on && t.indexOf(ROOT + '/' + room.id + '/') === 0) receive(t, p, replay);
             else if (t.indexOf(PHOSPHOR_ROOT) === 0 || t.indexOf(ANTIMONY_ROOT) === 0) onLinkMsg(t, p);
         }
     });
