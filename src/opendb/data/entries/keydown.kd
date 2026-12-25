@@ -7740,6 +7740,9 @@ A Bubble Chip cousin shaped like a luggage tag, with a little eyelet hole, in th
 
 A glossy chip with its own colors: a puffed see-through jelly bubble with a bright cap, a wet glint and a soft colored glow that squishes when you hover it! Written `%jpop.COLOR(text)`, in its own 16 colors:
 
+Every color also has a short letter: R, O, A, Y, L, G, T, C, B, I, P, PK, RO, Q, S and K (red, orange, amber, gold, lime, green, turquoise, cyan, blue, indigo, purple, pink, rose, quartz, slate, black), so `%jpop.C(text)` is cyan!
+
+
 * `%jpop.red(text)` %jpop.red(Cherry)
 * `%jpop.orange(text)` %jpop.orange(Tangerine)
 * `%jpop.amber(text)` %jpop.amber(Honey)
