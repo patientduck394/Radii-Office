@@ -429,3 +429,13 @@ h3.bh { margin: 8px 0 12px; font-size: 14px; font-weight: 700; display: flex; al
 .rt-os-dew { background: radial-gradient(circle at 50% 60%, transparent 0, transparent 50%, color-mix(in srgb, var(--ac) 25%, transparent) 100%); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ac) 55%, #fff), inset 0 -5px 8px color-mix(in srgb, var(--ac) 30%, transparent); }
 .rt-os-candy { color: #fff; background: repeating-linear-gradient(45deg, var(--ac) 0 6px, color-mix(in srgb, var(--ac) 70%, #fff) 6px 12px); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ac) 70%, #000), 0 3px 7px color-mix(in srgb, var(--ac) 40%, transparent); }
 .rt-os-flat { background: var(--ac); color: #fff; } .rt-os-flat::after { display: none; }
+
+/* Gel Orb, Gel Bubble, Gel Aero and Sorbet: round versions of the Keydown chips */
+.rt-os-gelorb { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.3); background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 45%, #fff) 0%, var(--ac) 100%); border: 2px solid color-mix(in srgb, var(--ac) 82%, #000); box-shadow: inset 0 1px 1px rgba(255,255,255,.6), 0 3px 6px rgba(0,0,0,.12); }
+.rt-os-gelorb::after { display: none; }
+.rt-os-bubble { color: color-mix(in srgb, var(--ac) 25%, #000); font-weight: 800; background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 80%, #fff) 0%, transparent 100%); border: 2px solid color-mix(in srgb, var(--ac) 78%, #000); box-shadow: 0 3px 6px rgba(0,0,0,.06), inset 0 1px 1px rgba(255,255,255,.4); }
+.rt-os-bubble::after { display: none; }
+.rt-os-gelaero { color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.25); border: 2px solid transparent; background: linear-gradient(180deg, var(--ac) 0%, var(--ac) 59%, color-mix(in srgb, var(--ac) 55%, #fff) 87%) padding-box, linear-gradient(180deg, color-mix(in srgb, var(--ac) 60%, #fff), color-mix(in srgb, var(--ac) 80%, #000)) border-box; box-shadow: 0 2px 0 rgba(170,170,170,.55), 0 3px 6px rgba(0,0,0,.12); }
+.rt-os-gelaero::after { left: 12%; width: 76%; top: 6%; height: 40%; border-radius: 50% / 60%; background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(255,255,255,.4)); }
+.rt-os-sorbet { color: color-mix(in srgb, var(--ac) 30%, #000); font-weight: 800; background: color-mix(in srgb, var(--ac) 28%, #fff); border: 2px solid color-mix(in srgb, var(--ac) 65%, #fff); box-shadow: 0 2px 5px rgba(0,0,0,.08); }
+.rt-os-sorbet::after { display: none; }
