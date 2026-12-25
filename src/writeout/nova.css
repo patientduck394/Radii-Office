@@ -874,14 +874,6 @@ body.tw-carbon #tw-pill .tw-find { order: 6; } body.tw-carbon #tw-pill .tw-more 
 body.tw-carbon #tw-pill .tw-tab { height: 40px; border-radius: 0; padding: 0 14px; font-size: 12.5px; letter-spacing: .01em; }
 body.tw-carbon #tw-pill .tw-tab.on { color: var(--tw-ink); background: #1e2023; }
 body.tw-carbon #tw-pill .tw-tab.on::after { left: 0; right: 0; bottom: auto; top: 0; width: auto; margin: 0; height: 2px; border-radius: 0; background: var(--tw-accent); }
-body.tw-carbon #tw-tray { top: 40px; left: auto; right: 0; bottom: 26px; transform: none; width: 320px; max-width: 92vw; max-height: none; padding: 14px 16px 18px; border-radius: 0; border: 0; border-left: 1px solid var(--tw-line); background: #151618; box-shadow: -12px 0 30px rgba(0, 0, 0, .35); -webkit-backdrop-filter: none; backdrop-filter: none; }
-body.tw-carbon #tw-tray.tw-in { animation: twCarbonIn .2s cubic-bezier(0.22, 1, 0.36, 1); }
-@keyframes twCarbonIn { from { transform: translateX(24px); opacity: 0; } }
-body.tw-carbon #tw-tray .tw-groups { flex-direction: column; flex-wrap: nowrap; row-gap: 0; }
-body.tw-carbon #tw-tray .tw-group { padding: 14px 0; border-left: 0; border-top: 1px solid var(--tw-line); }
-body.tw-carbon #tw-tray .tw-group:first-child { padding-top: 2px; border-top: 0; }
-body.tw-carbon #tw-tray .tw-group h4 { color: var(--tw-accent); letter-spacing: .1em; }
-body.tw-carbon #tw-tray .tw-items { background: transparent; padding: 0; }
 body.os-tw.tw-carbon:not(.os-nova).os-office { padding-top: 40px; padding-bottom: 26px; }
 body.os-tw.tw-carbon.os-nova.nv-flow { --nv-top: 40px; --nv-bot: 26px; }
 body.tw-carbon #sidebar, body.tw-carbon #format-sidebar { border-radius: 0 !important; margin: 0 !important; border-width: 0 1px 0 0 !important; box-shadow: none !important; background: #151618 !important; }
@@ -897,7 +889,19 @@ body.tw-on.tw-carbon #os-backstage { background: var(--tw-desk); }
 .os-lt-carbon .lt-page { left: 14px; top: 20px; width: 92px; margin-left: 0; bottom: 8px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); background-image: repeating-linear-gradient(#fff 0 6px, #dfe3ec 6px 7px); }
 .os-lt-carbon::before { content: ''; position: absolute; right: 0; top: 9px; bottom: 6px; width: 34px; background: #151618; border-left: 1px solid #2b2d30; }
 .os-lt-carbon::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: #0d0e0f; border-top: 1px solid #22d3ee; }
-body.tw-carbon #tw-tray .tw-group { flex: none; width: 100%; box-sizing: border-box; }
-body.tw-carbon #tw-tray .tw-group h4 { margin-bottom: 10px; }
 body.tw-carbon #tw-foot { background: #0a0b0c; border-top: 1px solid #1f6f80; }
 body.os-tw.tw-carbon.tw-carbon #tw-foot { left: 0; right: 0; bottom: 0; top: auto; transform: none; justify-content: flex-start; }
+body.tw-carbon #tw-tray { top: 40px; left: 0; right: 0; bottom: auto; transform: none; width: auto; max-width: none; max-height: 84px; overflow-x: auto; overflow-y: hidden; padding: 6px 12px; border-radius: 0; border: 0; border-bottom: 1px solid var(--tw-line); background: #151618; box-shadow: 0 8px 18px rgba(0, 0, 0, .35); -webkit-backdrop-filter: none; backdrop-filter: none; scrollbar-width: thin; }
+body.tw-carbon #tw-tray.tw-in { animation: twCarbonDrop .16s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes twCarbonDrop { from { transform: translateY(-6px); opacity: 0; } }
+body.tw-carbon #tw-tray .tw-groups { flex-direction: row; flex-wrap: nowrap; align-items: stretch; row-gap: 0; width: max-content; }
+body.tw-carbon #tw-tray .tw-group { flex: none; padding: 0 12px; border-left: 1px solid var(--tw-line); border-top: 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+body.tw-carbon #tw-tray .tw-group:first-child { padding-left: 2px; border-left: 0; }
+body.tw-carbon #tw-tray .tw-group h4 { margin: 3px 0 0; text-align: center; font-size: 9.5px; letter-spacing: .08em; color: var(--tw-dim); }
+body.tw-carbon #tw-tray .tw-items { background: transparent; padding: 0; gap: 2px; flex-wrap: nowrap; max-width: none; }
+body.tw-carbon #tw-tray .nv-t, body.tw-carbon #tw-tray .nv-t.nv-big, body.tw-carbon #tw-tray .nv-t.nv-sm, body.tw-carbon #tw-tray .nv-sel, body.tw-carbon #tw-tray .nv-number { height: 30px !important; min-height: 30px !important; }
+body.tw-carbon #tw-tray .nv-t:not(.nv-big):not(.nv-sm) { width: 30px !important; min-width: 30px; }
+body.tw-carbon #tw-tray .nv-t .nv-lab { font-size: 12px; }
+body.tw-carbon #tw-tray .nv-t.on { color: var(--tw-accent) !important; }
+body.tw-carbon #tw-tray .tw-stack, body.tw-carbon #tw-tray .tw-rows { gap: 2px; }
+body.os-tw.tw-carbon:not(.os-nova).os-office { padding-top: 40px; }
