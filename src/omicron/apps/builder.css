@@ -383,7 +383,7 @@ h3.bh { margin: 8px 0 12px; font-size: 14px; font-weight: 700; display: flex; al
 .rt-cv-rich .vt { user-select: all; } .rt-cv-rich:focus { outline: 0; }
 
 /* Vadivam icons */
-.rt-vicon { display: grid; place-items: center; line-height: 0; } .rt-vicon svg { display: block; } .rt-button svg { flex: none; display: block; }
+.rt-vicon { display: grid; place-items: center; line-height: 0; pointer-events: none; } .rt-vicon svg { display: block; } .rt-button svg { flex: none; display: block; }
 .vpick { position: relative; min-width: 0; } .vpick > input { width: 100%; box-sizing: border-box; }
 .vgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; max-height: 200px; overflow: auto; margin-top: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .vgrid[hidden] { display: none; } .vtile { display: grid; place-items: center; height: 34px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text, #e8ecf8); cursor: pointer; }
@@ -411,3 +411,4 @@ h3.bh { margin: 8px 0 12px; font-size: 14px; font-weight: 700; display: flex; al
 .sp-pv .rt-button { padding: 7px 14px; font-size: 12px; }
 
 #screen.design.pick :is(input, button, a, textarea, select) { pointer-events: auto; }
+#screen.design.pick .rt-vicon { pointer-events: auto; }
