@@ -2302,7 +2302,7 @@ app.innerHTML =
     '<div class="split" id="sp2" title="Drag to resize, double click to hide"></div>' +
     '<aside id="right" class="panel"><div id="tabs" role="tablist"><button data-t="explorer" class="on" role="tab">' + ic('explorer') + 'Explorer</button><button data-t="props" role="tab">' + ic('props') + 'Properties</button></div><div id="pane"></div></aside>' +
   '</div>' +
-  '<div id="testmode" hidden><div id="tbar"><b>Test mode</b><span id="tsize"></span><span class="sp"></span><span id="tnote">Resize the window to see how your app adapts</span><button class="tb run stopt" id="tstop" title="Close test mode (Esc)">' + ic('stop') + '<span>Close</span></button></div><div id="troot"></div></div>' +
+  '<div id="testmode" hidden><div id="tbar"><b>Test mode</b><span id="tsize"></span><span class="sp"></span><span id="tnote">The same 1280 × 720 stage as the Design view, fitted to your window</span><button class="tb run stopt" id="tstop" title="Close test mode (Esc)">' + ic('stop') + '<span>Close</span></button></div><div id="troot"></div></div>' +
   '<div id="toast"></div><input type="file" id="file" accept=".json,.omiapp,application/json" hidden>';
 
 /* ---- 10-logic.js ---- */
@@ -3534,13 +3534,16 @@ function miniSay(m) { const t = $('mtoast'); t.textContent = m; t.classList.add(
 function toggleMini() { miniOpen = !miniOpen; $('mini').classList.toggle('shut', !miniOpen); $('mtog').innerHTML = ic(miniOpen ? 'chevD' : 'chevU'); }
 $('mflag').addEventListener('click', startMini); $('mstop').addEventListener('click', () => stopMini()); $('mtog').addEventListener('click', toggleMini);
 
-/* Test mode: the app fills the whole window and adapts to its size, like it will when it is really used. */
+/* Test mode: the same stage as Design, fitted to the window. */
 function openTest() {
   closeTest(); stopMini(true); stopCode(true); $('testmode').hidden = false; const root = $('troot'); root.textContent = '';
-  test = { rt: OmiRT(runCopy(), root, appOpts({ say: (m) => say(m), error: (e) => say('Oops: ' + e.message), fault: (i) => { conFault(i); say('Oops: ' + (i.message || i.type) + ' (see the Console in Code)'); }, stopped: () => say('The app stopped') })) };
-  const rep = () => { $('tsize').textContent = root.clientWidth + ' × ' + root.clientHeight + ' px'; }; rep();
-  if (window.ResizeObserver) { test.ro = new ResizeObserver(rep); test.ro.observe(root); }
-  const sc = proj.nodes[0]; root.style.background = (sc.props && sc.props.bg) || '#fff';
+  // the same DW x DH stage as the Design view, only scaled to fit, so Test always matches what you designed
+  const sc = proj.nodes[0], bg = (sc.props && sc.props.bg) || '#fff';
+  const wrap = el('div'), stage = el('div'); wrap.style.cssText = 'position:relative;flex:none;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.35)'; stage.style.cssText = 'position:absolute;left:0;top:0;width:' + DW + 'px;height:' + DH + 'px;transform-origin:0 0;overflow:hidden;background:' + bg; wrap.appendChild(stage); root.appendChild(wrap);
+  root.style.cssText = 'display:flex;align-items:center;justify-content:center;background:#10131c;overflow:hidden';
+  const fit = () => { const k = Math.max(0.1, Math.min(root.clientWidth / DW, root.clientHeight / DH)); wrap.style.width = Math.round(DW * k) + 'px'; wrap.style.height = Math.round(DH * k) + 'px'; stage.style.transform = 'scale(' + k + ')'; $('tsize').textContent = DW + ' × ' + DH + ' px, shown at ' + Math.round(k * 100) + '%'; };
+  test = { rt: OmiRT(runCopy(), stage, appOpts({ say: (m) => say(m), error: (e) => say('Oops: ' + e.message), fault: (i) => { conFault(i); say('Oops: ' + (i.message || i.type) + ' (see the Console in Code)'); }, stopped: () => say('The app stopped') })) };
+  fit(); if (window.ResizeObserver) { test.ro = new ResizeObserver(fit); test.ro.observe(root); }
 }
 function closeTest() { if (!test) return; test.rt.stop(); if (test.ro) test.ro.disconnect(); test = null; $('troot').textContent = ''; $('testmode').hidden = true; }
 $('test').addEventListener('click', () => { if (test) closeTest(); else openTest(); }); $('tstop').addEventListener('click', closeTest);
@@ -3586,7 +3589,7 @@ $('helpbtn').addEventListener('click', () => showMenu($('helpbtn'), [
   { text: 'Space + drag (or middle mouse) pans. Ctrl + scroll zooms.' }, { text: 'Position and Size are <b>Scale %</b> (a share of the parent) plus <b>Offset px</b>.' }, '-',
   { head: 'Logic' }, { text: 'Pick a category on the left, drag blocks into the middle. Click a stack to run it in the Preview.' }, '-',
   { head: 'Code (Ripple, a Python-like language)' }, { text: 'Every component is an object named like in the Explorer: <b>Title.text = "Hi"</b>. Name a function <b>Button_clicked</b> and it runs when that button is pressed. <b>F5</b> runs, click a line number for a breakpoint, <b>F10</b> / <b>F11</b> step. The box under the editor is an immediate window.' }, '-',
-  { head: 'Test' }, { text: 'Test fills the window with your app. Resize the window to see it adapt. Esc closes it.' }
+  { head: 'Test' }, { text: 'Test shows your app on the same 1280 × 720 stage as the Design view (fitted to your window), so what you see in Design is what you get. Esc closes it.' }
 ], 'wide'));
 
 // ---------- files ----------
