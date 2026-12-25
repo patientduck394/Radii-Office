@@ -25,9 +25,11 @@ Switching layouts only moves buttons around. Open a document in Classic, switch 
 
 The File button (top left in New and Nova, in the sidebar in Classic) opens a full-page screen with the commands that are about the whole file: New, Open, Save a Copy, Export, Print and Info. Which commands appear depends on the app. Cabinet, for example, has Drawers, and Mainkey has Open and Export!
 
-## Twilight, Graphite and Dawn
+## Aero, Twilight, Graphite and Dawn
 
-**Twilight is the layout every app starts in**, with the dark dusk-blue colors! (If you picked another layout before, your choice is kept. OpenDB draws its articles with Dark Keydown on the dark layouts, so chips and highlights look right on the dark page.)
+**In Writeout, Aero is the layout it starts in!** It is the same floating pill and tray as the others, with a touch of Frutiger Aero: a sky-blue desk with soft light, clear glass bars with a glossy top, and a bright blue that lights up the tab you are in. (If you picked another layout before, your choice is kept.)
+
+**Twilight is the layout every app except Writeout starts in**, with the dark dusk-blue colors! (If you picked another layout before, your choice is kept. OpenDB draws its articles with Dark Keydown on the dark layouts, so chips and highlights look right on the dark page.)
 
 Apps that have the Nova layout also have a layout of its own in three palettes: #G.packet(Twilight) (dark, soft dusk blues), #G.packet(Graphite) (dark, neutral grays with a warm accent) and #G.packet(Dawn) (light, warm paper tones). It is built differently from every other layout: one floating pill at the top holds your tabs, a tray of tools slides down under it when you pick a tab (and tucks away when you press Escape or click the page), and the page fills the whole window. Status sits in a quiet chip at the bottom corner. Pick it in Settings, in the layout menu, or with the three dots in the pill!
 

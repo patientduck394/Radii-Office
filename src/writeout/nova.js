@@ -611,7 +611,7 @@
     }
     // Themes: Light and Dark, plus three calm ones (neutral surfaces, quiet outlines, one accent): Twilight, Graphite and Dawn
     const THEMES = [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['poolside', 'Poolside', 'moon']];   // the dock's Theme menu (Twilight, Graphite and Dawn are layouts)
-    const CALM = ['twilight', 'graphite', 'dawn'];
+    const CALM = ['aero', 'twilight', 'graphite', 'dawn'];
     const NAMED = ['poolside'].concat(CALM);   // every theme that has its own class
     function themeNow() {
         const c = document.body.classList;
@@ -862,6 +862,7 @@
         mono: ['Mono', 'ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace']
     };
     const CT_BASE = {
+        aero: { dark: false, desk: '#dff1fb', card: '#ffffff', ink: '#16394f', line: '#b9dcee', accent: '#1393d6' },
         twilight: { dark: true, desk: '#151824', card: '#1d2132', ink: '#dfe3f0', line: '#2c3248', accent: '#8aa4ff' },
         graphite: { dark: true, desk: '#141516', card: '#1d1e20', ink: '#e4e5e7', line: '#2d2e31', accent: '#d6a35c' },
         dawn: { dark: false, desk: '#efebe4', card: '#fffdf9', ink: '#2b2a28', line: '#e3ded4', accent: '#3f7d8c' }
