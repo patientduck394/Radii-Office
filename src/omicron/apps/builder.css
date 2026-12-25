@@ -412,3 +412,20 @@ h3.bh { margin: 8px 0 12px; font-size: 14px; font-weight: 700; display: flex; al
 
 #screen.design.pick :is(input, button, a, textarea, select) { pointer-events: auto; }
 #screen.design.pick .rt-vicon { pointer-events: auto; }
+
+/* Keydown Orbs: round gel buttons, painted from one color (--ac) */
+.rt-orb { box-sizing: border-box; flex: none; aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; position: relative; font: 700 16px system-ui, sans-serif; color: #063a46; overflow: hidden; transition: transform .15s ease, filter .15s ease; }
+.rt-orb:hover { transform: scale(1.06); } .rt-orb:active { transform: scale(.95); } .rt-orb:disabled { opacity: .5; cursor: default; transform: none; }
+.rt-orb svg { position: relative; z-index: 1; display: block; flex: none; }
+.rt-orb::after { content: ""; position: absolute; left: 17%; top: 9%; width: 52%; height: 34%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0)); pointer-events: none; }
+.rt-os-glow { background: radial-gradient(circle at 50% 42%, #fff 0, color-mix(in srgb, var(--ac) 14%, #fff) 70%, color-mix(in srgb, var(--ac) 38%, #fff) 100%); box-shadow: 0 0 0 3px var(--ac), 0 0 12px var(--ac); }
+.rt-os-pearl { background: radial-gradient(circle at 36% 28%, #fff 0, color-mix(in srgb, var(--ac) 22%, #fff) 34%, color-mix(in srgb, var(--ac) 62%, #fff) 78%, var(--ac) 100%); box-shadow: inset 0 -3px 6px color-mix(in srgb, var(--ac) 70%, #000), 0 0 0 2px color-mix(in srgb, var(--ac) 80%, #000), 0 3px 8px color-mix(in srgb, var(--ac) 45%, transparent); }
+.rt-os-glass { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--ac) 10%, #fff) 0, color-mix(in srgb, var(--ac) 40%, #fff) 100%); box-shadow: inset 0 0 0 4px var(--ac), inset 0 -4px 8px color-mix(in srgb, var(--ac) 55%, transparent), 0 2px 6px color-mix(in srgb, var(--ac) 35%, transparent); }
+.rt-os-frost { background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 22%, #fff), color-mix(in srgb, var(--ac) 38%, #fff)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ac) 30%, #fff), 0 2px 6px color-mix(in srgb, var(--ac) 25%, transparent); }
+.rt-os-frost::after { opacity: .7; }
+.rt-os-deep { color: #e6fbff; background: radial-gradient(circle at 36% 28%, color-mix(in srgb, var(--ac) 55%, #000) 0, color-mix(in srgb, var(--ac) 28%, #000) 55%, color-mix(in srgb, var(--ac) 14%, #000) 100%); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ac) 70%, #000), 0 0 12px var(--ac); }
+.rt-os-deep::after { opacity: .45; }
+.rt-os-aqua { background: radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--ac) 70%, #fff) 0, var(--ac) 60%, color-mix(in srgb, var(--ac) 80%, #000) 100%); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ac) 70%, #000), 0 3px 8px color-mix(in srgb, var(--ac) 45%, transparent); color: #fff; }
+.rt-os-dew { background: radial-gradient(circle at 50% 60%, transparent 0, transparent 50%, color-mix(in srgb, var(--ac) 25%, transparent) 100%); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ac) 55%, #fff), inset 0 -5px 8px color-mix(in srgb, var(--ac) 30%, transparent); }
+.rt-os-candy { color: #fff; background: repeating-linear-gradient(45deg, var(--ac) 0 6px, color-mix(in srgb, var(--ac) 70%, #fff) 6px 12px); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ac) 70%, #000), 0 3px 7px color-mix(in srgb, var(--ac) 40%, transparent); }
+.rt-os-flat { background: var(--ac); color: #fff; } .rt-os-flat::after { display: none; }

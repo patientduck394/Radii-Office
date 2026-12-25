@@ -844,12 +844,12 @@ body.os-tw.tw-row-r.tw-m-br .kd-modes { right: 88px !important; }
    Paper: the default look. Familiar and easy: a full-width toolbar docked along the top like Word or Google Docs, the tools in a ribbon right under it,
    a flat pane for pages on the left, a soft gray desk and a white page. No floating pieces, nothing to learn.
    ===================================================================== */
-body.tw-paper { --tw-desk: #eef0f3; --tw-card: #ffffff; --tw-ink: #1f2933; --tw-dim: #5f6b7a; --tw-line: #d5d9e0; --tw-hover: rgba(37, 99, 235, .09); --tw-accent: #2563eb; --tw-scheme: light; --tw-r: 8px; }
+body.tw-paper { --tw-desk: #eef0f3; --tw-card: #ffffff; --tw-ink: #1f2933; --tw-dim: #5f6b7a; --tw-line: #d5d9e0; --tw-hover: rgba(8, 145, 178, .09); --tw-accent: #0891b2; --tw-scheme: light; --tw-r: 8px; }
 body.tw-paper #tw-pill { top: 0; left: 0; right: 0; transform: none; width: 100%; max-width: none; height: 44px; padding: 0 12px 0 10px; border-radius: 0; border: 0; border-bottom: 1px solid var(--tw-line); background: #fff; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; gap: 2px; }
 body.tw-paper #tw-pill .tw-name { max-width: 260px; font-weight: 700; color: var(--tw-ink); }
 body.tw-paper #tw-pill .tw-tabs { flex: 1; }
 body.tw-paper #tw-pill .tw-tab { border-radius: 6px; padding: 8px 12px; }
-body.tw-paper #tw-pill .tw-tab.on { color: var(--tw-accent); background: rgba(37, 99, 235, .1); }
+body.tw-paper #tw-pill .tw-tab.on { color: var(--tw-accent); background: rgba(8, 145, 178, .1); }
 body.tw-paper #tw-pill .tw-tab.on::after { left: 10px; right: 10px; bottom: -5px; width: auto; margin: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--tw-accent); }
 body.tw-paper #tw-pill .tw-find, body.tw-paper #tw-pill .tw-more { border-radius: 8px; }
 body.tw-paper #tw-tray { top: 44px; left: 0; right: 0; transform: none; width: auto; max-width: none; max-height: min(42vh, 360px); border-radius: 0; border: 0; border-bottom: 1px solid var(--tw-line); background: #f8f9fb; box-shadow: 0 6px 14px rgba(15, 23, 42, .08); -webkit-backdrop-filter: none; backdrop-filter: none; padding: 8px 14px 10px; }

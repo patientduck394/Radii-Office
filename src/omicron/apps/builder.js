@@ -1624,6 +1624,7 @@ function RT(P, root, opt) {
     else if (t === 'slider') { e = mk('input', 'rt-slider'); e.type = 'range'; e.addEventListener('input', () => { state[n.id].value = num(e.value); emit(n.id, 'changed', num(e.value)); }); }
     else if (t === 'picture') { e = mk('div', 'rt-picture'); }
     else if (t === 'vicon') { e = mk('div', 'rt-vicon'); }
+    else if (t === 'orb') { e = mk('button', 'rt-orb'); e.type = 'button'; e.addEventListener('mousedown', (ev) => ev.preventDefault()); e.addEventListener('click', () => emit(n.id, 'clicked')); }
     else if (t === 'canvas') e = mk('div', 'rt-canvas');
     else if (HTMLT[t]) e = buildHtml(n);
     else e = null;          // a timer or a Suave script is not drawn
@@ -1670,6 +1671,7 @@ function RT(P, root, opt) {
       }
       e.textContent = ''; e.appendChild(w); e.style.display = 'flex'; e.style.flexDirection = 'column'; e.style.justifyContent = p.valign === 'middle' ? 'center' : p.valign === 'bottom' ? 'flex-end' : 'flex-start';
       e.style.fontSize = num(p.size) + 'px'; e.style.color = p.color || ''; e.style.fontWeight = p.bold ? 800 : 500; e.style.textAlign = p.align || 'center'; }
+    else if (t === 'orb') { const os = String(p.ostyle || 'pearl').replace(/[^a-z0-9-]/g, ''), sz = num(p.size) || 22; e.className = 'rt-orb rt-os-' + os; e.style.setProperty('--ac', p.accent || '#19c3e6'); e.style.color = p.color || ''; e.disabled = p.enabled === false; e.style.fontSize = sz + 'px'; e.style.width = e.style.height = (num(p.dia) || 52) + 'px'; if (p.icon) { e.innerHTML = vSvg(p.icon, sz, 1.8); } else { e.textContent = txt(p.text); } }
     else if (t === 'vicon') { e.innerHTML = vSvg(p.name, num(p.size) || 40, num(p.stroke) || 1.6); e.style.color = p.color || ''; }
     else if (t === 'button') { const ic = p.icon ? vSvg(p.icon, Math.round((num(p.size) || 16) * 1.2), 1.8) : ''; if (ic) { e.innerHTML = ic; const sp = document.createElement('span'); sp.textContent = txt(p.text); if (txt(p.text)) e.appendChild(sp); e.style.display = 'inline-flex'; e.style.alignItems = 'center'; e.style.justifyContent = 'center'; e.style.gap = txt(p.text) ? '8px' : ''; } else { e.textContent = txt(p.text); e.style.display = ''; e.style.gap = ''; } const bs = p.bstyle ? String(p.bstyle).replace(/[^a-z0-9-]/g, '') : ''; e.className = 'rt-button' + (bs ? ' rt-bs-' + bs : ''); if (bs) e.style.setProperty('--ac', p.accent || '#4c97ff'); else e.style.removeProperty('--ac'); e.style.background = bs ? '' : p.bg || ''; e.style.color = bs ? '' : p.color || ''; e.style.borderRadius = bs ? '' : num(p.radius) + 'px'; e.disabled = p.enabled === false; e.style.fontSize = num(p.size || 16) + 'px'; }
     else if (t === 'input') { const is = p.istyle ? String(p.istyle).replace(/[^a-z0-9-]/g, '') : ''; e.className = 'rt-input' + (is ? ' rt-is-' + is : ''); if (is) e.style.setProperty('--ac', p.accent || '#06b6d4'); else e.style.removeProperty('--ac'); const ty = /^(text|password|number|email|search|url)$/.test(p.type) ? p.type : 'text'; if (e.type !== ty) e.type = ty; e.placeholder = txt(p.placeholder); if (e.value !== txt(p.value)) e.value = txt(p.value); }
@@ -2133,6 +2135,7 @@ const FRAME_STYLES = [['', 'Plain'], ['card', 'Card'], ['glass', 'Glass', 1], ['
 const INPUT_STYLES = [['', 'Plain'], ['concrete', 'Concrete'], ['glass', 'Water glass'], ['pill', 'Pill'], ['underline', 'Underline'], ['outline', 'Outline'], ['soft', 'Soft tint'], ['inset', 'Pressed'], ['lane', 'Lane rope'], ['float', 'Float'], ['neon', 'Neon', 1], ['retro', 'Retro']];
 // Looks for buttons: the id is a CSS class in the runtime (.rt-bs-<id>), so exported apps keep it. [id, name, previewOnDark]
 const BUTTON_STYLES = [['', 'Plain'], ['pill', 'Pill'], ['outline', 'Outline'], ['soft', 'Soft tint'], ['gel', 'Gel'], ['glass', 'Glass', 1], ['neumorph', 'Raised'], ['inset', 'Pressed'], ['pop', 'Pop shadow'], ['retro', 'Retro'], ['neon', 'Neon', 1], ['gradient', 'Gradient'], ['keycap', 'Keycap'], ['underline', 'Link'], ['ghost', 'Ghost'], ['sticker', 'Sticker']];
+const ORB_STYLES = [['glow', 'Glow'], ['pearl', 'Pearl'], ['glass', 'Glass ring'], ['frost', 'Frost'], ['deep', 'Deep', 1], ['aqua', 'Aqua'], ['dew', 'Dewdrop'], ['candy', 'Candy'], ['flat', 'Flat']];
 const BSTYLE = ['bstyle', 'Style', 'stylepick', 'Appearance', { styles: 'button' }], ACCENT_B = ['accent', 'Accent color', 'color', 'Appearance', { show: (p) => !!p.bstyle }];
 const ISTYLE = ['istyle', 'Style', 'stylepick', 'Appearance', { styles: 'input' }], ACCENT_I = ['accent', 'Accent color', 'color', 'Appearance', { show: (p) => !!p.istyle }];
 const LSTYLE = ['lstyle', 'Style', 'stylepick', 'Appearance', { styles: 'label' }], FSTYLE = ['fstyle', 'Style', 'stylepick', 'Appearance', { styles: 'frame' }];
@@ -2154,6 +2157,9 @@ register('label', { name: 'Label', cat: 'UI', group: 'Basic', kind: 'component',
 register('button', { name: 'Button', cat: 'UI', group: 'Basic', kind: 'component', icon: 'button', tip: 'Something to press', geo: { w: 160, h: 52 },
   props: { text: 'Press me', icon: '', bg: '#4c97ff', color: '#ffffff', radius: 12, size: 16, enabled: true, visible: true }, events: [['clicked', 'is clicked']],
   schema: [['text', 'Text', 'text', 'Appearance'], ['icon', 'Icon (optional)', 'vicon', 'Appearance'], BSTYLE, ACCENT_B, ['bg', 'Background', 'color', 'Appearance', { show: (p) => !p.bstyle }], ['color', 'Text color', 'color', 'Appearance', { show: (p) => !p.bstyle }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0, show: (p) => !p.bstyle }], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], OPACITY, ['enabled', 'Interactable', 'bool', 'Behavior'], VISIBLE] });
+register('orb', { name: 'Orb', cat: 'UI', group: 'Basic', kind: 'component', icon: 'button', tip: 'A glossy Keydown orb: a round gel button you can press', geo: { w: 56, h: 56 },
+  props: { ostyle: 'pearl', accent: '#19c3e6', icon: '', text: '', dia: 52, size: 22, color: '', enabled: true, visible: true }, events: [['clicked', 'is clicked']],
+  schema: [['ostyle', 'Orb style', 'stylepick', 'Appearance', { styles: 'orb' }], ['accent', 'Orb color', 'color', 'Appearance'], ['dia', 'Orb size', 'num', 'Appearance', { min: 12 }], ['icon', 'Icon (optional)', 'vicon', 'Appearance'], ['text', 'Text (optional)', 'text', 'Appearance'], ['size', 'Icon / text size', 'num', 'Appearance', { min: 4 }], ['color', 'Icon / text color', 'color', 'Appearance'], ['enabled', 'Can be pressed', 'bool', 'Behavior'], OPACITY, VISIBLE] });
 register('canvas', { name: 'Canvas', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'canvas', tip: 'A drawing canvas (pen and eraser) or a text canvas that shows Dark Keydown', geo: { w: 360, h: 240, always: true },
   props: { mode: 'draw', bg: '', radius: 12, pen: '#1b2033', penSize: 4, tool: 'pen', canDraw: true, text: '# Hello!\n\nWrite **Keydown** here.', tbg: '#1b2033', headers: 'plain', color: '', size: 17, pad: 16, editable: false, visible: true }, events: [['drawn', 'gets a stroke (draw canvas)'], ['changed', 'text changes (text canvas)']],
   schema: [['mode', 'Kind of canvas', ['draw', 'text'], 'Canvas'], ['bg', 'Background', 'color', 'Appearance', { show: (p) => p.mode !== 'text' }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }],
@@ -2957,15 +2963,16 @@ function propField(n, d) {
   else if (kind === 'opt') { inp = el('input'); inp.type = 'number'; inp.placeholder = 'none'; inp.value = p[key] == null ? '' : p[key]; inp.addEventListener('input', () => { p[key] = inp.value === '' ? '' : parseFloat(inp.value); redraw(); }); }
   else if (kind === 'area') { inp = el('textarea'); inp.value = p[key] == null ? '' : p[key]; inp.addEventListener('input', () => { p[key] = inp.value; redraw(); }); }
   else if (kind === 'stylepick') {
-    const list = o.styles === 'label' ? LABEL_STYLES : o.styles === 'input' ? INPUT_STYLES : o.styles === 'button' ? BUTTON_STYLES : FRAME_STYLES, key2 = key, g = el('div', 'stylepick');
+    const list = o.styles === 'label' ? LABEL_STYLES : o.styles === 'input' ? INPUT_STYLES : o.styles === 'button' ? BUTTON_STYLES : o.styles === 'orb' ? ORB_STYLES : FRAME_STYLES, key2 = key, g = el('div', 'stylepick');
     list.forEach((st) => {
       const t = el('button', 'sp-tile' + ((p[key2] || '') === st[0] ? ' on' : '') + (st[2] ? ' dk' : ''), '<span class="sp-pv"></span><em>' + esc(st[1]) + '</em>'); t.type = 'button'; t.title = st[1];
       const pv = t.firstChild, ac = p.accent || '#4c97ff';
       if (o.styles === 'label') { const d = el('div', 'rt-label' + (st[0] ? ' rt-ls-' + st[0] : ''), '<div class="rt-lt">Aa Text</div>'); d.style.setProperty('--ac', ac); pv.appendChild(d); }
       else if (o.styles === 'button') { const d = el('button', 'rt-button' + (st[0] ? ' rt-bs-' + st[0] : ''), 'Button'); d.type = 'button'; d.tabIndex = -1; d.style.pointerEvents = 'none'; d.style.setProperty('--ac', ac); pv.appendChild(d); }
+      else if (o.styles === 'orb') { const d = el('div', 'rt-orb rt-os-' + st[0]); d.style.setProperty('--ac', p.accent || '#19c3e6'); d.style.width = d.style.height = '34px'; pv.appendChild(d); }
       else if (o.styles === 'input') { const d = el('div', 'rt-input' + (st[0] ? ' rt-is-' + st[0] : ''), 'Type here'); d.style.setProperty('--ac', ac); pv.appendChild(d); }
       else { const d = el('div', 'rt-box' + (st[0] ? ' rt-fs-' + st[0] : '')); d.style.setProperty('--ac', ac); pv.appendChild(d); }
-      t.addEventListener('click', () => { p[key2] = st[0]; if (st[0] && !p.accent) p.accent = '#4c97ff'; changed(); });
+      t.addEventListener('click', () => { p[key2] = st[0]; if (o.styles !== 'orb' && st[0] && !p.accent) p.accent = '#4c97ff'; changed(); });
       g.appendChild(t);
     });
     return fieldRow(label, g, 'fld-wide');

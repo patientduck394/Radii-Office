@@ -862,7 +862,7 @@
         mono: ['Mono', 'ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace']
     };
     const CT_BASE = {
-        paper: { dark: false, desk: '#eef0f3', card: '#ffffff', ink: '#1f2933', line: '#d5d9e0', accent: '#2563eb' },
+        paper: { dark: false, desk: '#eef0f3', card: '#ffffff', ink: '#1f2933', line: '#d5d9e0', accent: '#0891b2' },
         twilight: { dark: true, desk: '#151824', card: '#1d2132', ink: '#dfe3f0', line: '#2c3248', accent: '#8aa4ff' },
         graphite: { dark: true, desk: '#141516', card: '#1d1e20', ink: '#e4e5e7', line: '#2d2e31', accent: '#d6a35c' },
         dawn: { dark: false, desk: '#efebe4', card: '#fffdf9', ink: '#2b2a28', line: '#e3ded4', accent: '#3f7d8c' }
