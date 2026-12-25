@@ -1578,7 +1578,7 @@ function RT(P, root, opt) {
     }
   }
   // Vadivam icons: window.PHV_ALL holds the line drawings (the editor loads the whole set, an exported app carries only the icons it uses)
-  const vSvg = (name, s, w) => { const set = window.PHV_ALL || {}, inner = set[String(name == null ? '' : name).trim().toLowerCase()] || ''; return '<svg width="' + s + '" height="' + s + '" style="width:' + s + 'px;height:' + s + 'px;max-width:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; };
+  const vSvg = (name, s, w) => { const set = window.PHV_ALL || {}, inner = set[String(name == null ? '' : name).trim().toLowerCase()] || ''; return '<svg width="' + s + '" height="' + s + '" style="pointer-events:none;width:' + s + 'px;height:' + s + 'px;max-width:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; };
   function paintCanvas(id, p, e) {
     const st = cvs[id] || (cvs[id] = { strokes: [], el: e }), mode = p.mode === 'text' ? 'text' : 'draw';
     e.className = 'rt-canvas rt-cv-' + mode; e.style.background = mode === 'text' ? p.tbg || '#1b2033' : p.bg || '#ffffff'; e.style.borderRadius = num(p.radius) + 'px';
@@ -1623,7 +1623,7 @@ function RT(P, root, opt) {
     else if (t === 'checkbox') { e = mk('label', 'rt-check'); const c = mk('input'); c.type = 'checkbox'; const s = mk('span'); e.append(c, s); c.addEventListener('change', () => { state[n.id].checked = c.checked; emit(n.id, 'toggled', c.checked); }); }
     else if (t === 'slider') { e = mk('input', 'rt-slider'); e.type = 'range'; e.addEventListener('input', () => { state[n.id].value = num(e.value); emit(n.id, 'changed', num(e.value)); }); }
     else if (t === 'picture') { e = mk('div', 'rt-picture'); }
-    else if (t === 'vicon') { e = mk('div', 'rt-vicon'); e.addEventListener('click', () => emit(n.id, 'clicked')); }
+    else if (t === 'vicon') { e = mk('div', 'rt-vicon'); }
     else if (t === 'canvas') e = mk('div', 'rt-canvas');
     else if (HTMLT[t]) e = buildHtml(n);
     else e = null;          // a timer or a Suave script is not drawn
@@ -2161,7 +2161,7 @@ register('canvas', { name: 'Canvas', cat: 'Media', group: 'Pictures', kind: 'com
     ['text', 'Text', 'area', 'Text', { show: (p) => p.mode === 'text' }], ['tbg', 'Background color', 'color', 'Text', { show: (p) => p.mode === 'text' }], ['headers', 'Headers', ['plain', 'styled'], 'Text', { show: (p) => p.mode === 'text' }], ['color', 'Text color', 'color', 'Text', { show: (p) => p.mode === 'text' }], ['size', 'Text size', 'num', 'Text', { min: 1, show: (p) => p.mode === 'text' }], ['pad', 'Padding', 'num', 'Text', { min: 0, show: (p) => p.mode === 'text' }], ['editable', 'People can edit', 'bool', 'Text', { show: (p) => p.mode === 'text' }],
     OPACITY, VISIBLE] });
 register('vicon', { name: 'Icon', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'image', tip: 'A Vadivam icon (pick one from the library)', geo: { w: 64, h: 64, always: true },
-  props: { name: 'star', size: 40, color: '#ffffff', stroke: 1.6, visible: true }, events: [['clicked', 'is clicked']],
+  props: { name: 'star', size: 40, color: '#ffffff', stroke: 1.6, visible: true }, events: [],
   schema: [['name', 'Icon', 'vicon', 'Appearance'], ['size', 'Icon size', 'num', 'Appearance', { min: 4 }], ['color', 'Color', 'color', 'Appearance'], ['stroke', 'Line thickness', 'num', 'Appearance', { min: 0.5, max: 4, step: 0.1 }], OPACITY, VISIBLE] });
 register('picture', { name: 'Image', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'image', tip: 'An emoji or a picture from a web address', geo: { w: 128, h: 128, always: true },
   props: { emoji: '🌈', src: '', size: 72, visible: true }, events: [],
