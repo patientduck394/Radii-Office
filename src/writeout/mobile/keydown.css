@@ -13218,7 +13218,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 /* ===== Jelly Bubble Pop ===== */
 /* Jelly Bubble Pop */
 .jelly-pop{position: relative;display: inline-flex;align-items: center;justify-content: center;font-family: inherit;font-weight: 800;vertical-align: middle;padding: 3px 15px;border-radius: .5em / 50%;white-space: nowrap;margin: 0px 2px;color: #fff;background: linear-gradient(180deg, var(--jp-d) 0%, var(--jp-m) 100%);border: 0;text-shadow: 0 1px 1px var(--jp-e) !important;-webkit-text-stroke: 0px !important;box-shadow: 0 3px 6px -2px var(--jp-g), inset 0 -2px 3px rgba(255, 255, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);}
-.jelly-pop::before{content: '';position: absolute;left: 6%;right: 6%;top: 7%;height: 30%;border-radius: 999px;background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.22));pointer-events: none;}
+.jelly-pop::before{content: '';position: absolute;left: 0.45em;right: 0.45em;top: 0.14em;height: 0.62em;border-radius: 999px;background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.22));pointer-events: none;}
 .jelly-pop::after{content: none;}.jelly-pop.jp-quartz{color: #3b4658;text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) !important;}
 .jelly-pop:hover { transform: scale(1.06, 0.95); }
 @media (prefers-reduced-motion: reduce) { .jelly-pop { transition: none; } .jelly-pop:hover { transform: none; } }
