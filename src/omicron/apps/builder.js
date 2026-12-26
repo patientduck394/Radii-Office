@@ -1680,6 +1680,7 @@ function RT(P, root, opt) {
     if (free) { e.style.left = dpos(ps.xs, ps.xo, optNum(pc.minX), optNum(pc.maxX)); e.style.top = dpos(ps.ys, ps.yo, optNum(pc.minY), optNum(pc.maxY)); } else { e.style.left = ''; e.style.top = ''; }
     const tf = []; if (free && (an.x || an.y)) tf.push('translate(' + -an.x * 100 + '%, ' + -an.y * 100 + '%)'); if (rot) tf.push('rotate(' + rot + 'deg)');
     e.style.transform = tf.join(' '); e.style.transformOrigin = free ? an.x * 100 + '% ' + an.y * 100 + '%' : '';
+    { const bl = Math.max(0, Math.min(60, num(p.blur) || 0)); e.style.backdropFilter = e.style.webkitBackdropFilter = bl ? 'blur(' + bl + 'px)' : ''; }
     e.style.opacity = p.opacity == null || p.opacity === '' ? '' : Math.max(0, Math.min(1, num(p.opacity)));
   }
   const AL = { start: 'flex-start', end: 'flex-end', stretch: 'stretch', center: 'center' };
@@ -1824,7 +1825,7 @@ function RT(P, root, opt) {
         case 'caretins': { const el = cEl; if (!canCaret(el)) break; const s = txt(ev(b.v, ctx)); el.setRangeText(s, el.selectionStart, el.selectionEnd, b.where === 'before' ? 'end' : 'start'); caretInput(el); break; }
         case 'caretmove': { const el = cEl; if (!canCaret(el)) break; const p = Math.max(0, Math.min(el.value.length, el.selectionEnd + Math.round(num(ev(b.n, ctx))))); el.setSelectionRange(p, p); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
         case 'caretwrap': { const el = cEl; if (!canCaret(el)) break; const a = txt(ev(b.v, ctx)); caretWrap(el, a, b.v2 === undefined ? a : txt(ev(b.v2, ctx))); break; }
-        case 'caretgo': { const el = cEl; if (!canCaret(el)) break; const p = b.where === 'end' ? el.value.length : 0; el.setSelectionRange(p, p); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
+        case 'caretgo': { const el = cEl; if (!canCaret(el)) break; const w = b.where, v = el.value, c = el.selectionEnd, nl = v.indexOf('\n', c), p = w === 'end' ? v.length : w === 'start of the line' ? v.lastIndexOf('\n', c - 1) + 1 : w === 'end of the line' ? (nl < 0 ? v.length : nl) : 0; el.setSelectionRange(p, p); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
         case 'caretat': { const el = cEl; if (!canCaret(el)) break; const p = Math.max(0, Math.min(el.value.length, Math.round(num(ev(b.n, ctx))) - 1)); el.setSelectionRange(p, p); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
         case 'caretdel': { const el = cEl; if (!canCaret(el)) break; const n = Math.max(0, Math.round(num(ev(b.n, ctx)))), c = el.selectionEnd, a0 = b.where === 'before' ? Math.max(0, c - n) : c, z = b.where === 'before' ? c : Math.min(el.value.length, c + n); el.setRangeText('', a0, z, 'end'); caretInput(el); break; }
         case 'caretselect': { const el = cEl; if (!canCaret(el)) break; const n = Math.max(0, Math.round(num(ev(b.n, ctx)))), c = el.selectionEnd; if (b.where === 'before') el.setSelectionRange(Math.max(0, c - n), c); else el.setSelectionRange(c, Math.min(el.value.length, c + n)); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
@@ -2027,7 +2028,10 @@ function RT(P, root, opt) {
     })[k] });
     const cOk = () => canCaret(cEl), vb = (w, d) => (w == null ? d : String(w).toLowerCase());
     const cFocus = () => { try { cEl.focus({ preventScroll: true }); } catch (e) { } };
-    const caretH = RP.host({ type: 'caret', repr: () => '<user.caret>', keys: () => ['loc', 'x', 'y', 'pos', 'selected', 'text', 'insert', 'wrap', 'move', 'start', 'end', 'to', 'delete', 'select'], get: (k) => {
+    // start(line=True) / end(line=True) or line_start() / line_end(): the edge of the line the caret is on, not the whole text
+    const lineGo = (a, kw) => { const v = a.length ? a[0] : RP.kwGet(kw, 'line', false); return v === true || v === 'line'; };
+    const lineEdge = (el, d) => { const c = el.selectionEnd, v = el.value; if (d < 0) return v.lastIndexOf('\n', c - 1) + 1; const n = v.indexOf('\n', c); return n < 0 ? v.length : n; };
+    const caretH = RP.host({ type: 'caret', repr: () => '<user.caret>', keys: () => ['loc', 'x', 'y', 'pos', 'line', 'column', 'selected', 'text', 'insert', 'wrap', 'move', 'start', 'end', 'line_start', 'line_end', 'to', 'delete', 'select'], get: (k) => {
       switch (k) {
         case 'loc': { if (!cOk()) return [0, 0]; const v = caretLoc(cEl); return [v.x, v.y]; }
         case 'x': return cOk() ? caretLoc(cEl).x : 0; case 'y': return cOk() ? caretLoc(cEl).y : 0;
@@ -2035,13 +2039,26 @@ function RT(P, root, opt) {
         case 'insert': return RP.fn('insert', (a, kw) => { if (!cOk()) return null; const w = vb(a[1] !== undefined ? a[1] : RP.kwGet(kw, 'where', null), 'after'); cEl.setRangeText(String(RP.str(a[0])), cEl.selectionStart, cEl.selectionEnd, w === 'before' ? 'end' : 'start'); caretInput(cEl); return null; });
         case 'wrap': return RP.fn('wrap', (a, kw) => { if (!cOk()) return null; const x = String(RP.str(a[0])), y = a[1] !== undefined ? String(RP.str(a[1])) : RP.kwGet(kw, 'after', null) != null ? String(RP.str(RP.kwGet(kw, 'after', null))) : x; caretWrap(cEl, x, y); return null; });
         case 'move': return RP.fn('move', (a) => { if (!cOk()) return null; const p = Math.max(0, Math.min(cEl.value.length, cEl.selectionEnd + Math.round(num(a[0])))); cEl.setSelectionRange(p, p); cFocus(); return null; });
-        case 'start': return RP.fn('start', () => { if (cOk()) { cEl.setSelectionRange(0, 0); cFocus(); } return null; });
-        case 'end': return RP.fn('end', () => { if (cOk()) { const n = cEl.value.length; cEl.setSelectionRange(n, n); cFocus(); } return null; });
+        case 'line': return cOk() ? cEl.value.slice(0, cEl.selectionEnd).split('\n').length : 1;
+        case 'column': return cOk() ? cEl.selectionEnd - (cEl.value.lastIndexOf('\n', cEl.selectionEnd - 1) + 1) : 0;
+        case 'start': return RP.fn('start', (a, kw) => { if (cOk()) { const p = lineGo(a, kw) ? lineEdge(cEl, -1) : 0; cEl.setSelectionRange(p, p); cFocus(); } return null; });
+        case 'end': return RP.fn('end', (a, kw) => { if (cOk()) { const p = lineGo(a, kw) ? lineEdge(cEl, 1) : cEl.value.length; cEl.setSelectionRange(p, p); cFocus(); } return null; });
+        case 'line_start': return RP.fn('line_start', () => { if (cOk()) { const p = lineEdge(cEl, -1); cEl.setSelectionRange(p, p); cFocus(); } return null; });
+        case 'line_end': return RP.fn('line_end', () => { if (cOk()) { const p = lineEdge(cEl, 1); cEl.setSelectionRange(p, p); cFocus(); } return null; });
         case 'to': return RP.fn('to', (a) => { if (!cOk()) return null; const p = Math.max(0, Math.min(cEl.value.length, Math.round(num(a[0])))); cEl.setSelectionRange(p, p); cFocus(); return null; });
         case 'delete': return RP.fn('delete', (a, kw) => { if (!cOk()) return null; const n = Math.max(0, Math.round(num(a.length ? a[0] : 1))), w = vb(a[1] !== undefined ? a[1] : RP.kwGet(kw, 'where', null), 'before'), c = cEl.selectionEnd; cEl.setRangeText('', w === 'before' ? Math.max(0, c - n) : c, w === 'before' ? c : Math.min(cEl.value.length, c + n), 'end'); caretInput(cEl); return null; });
         case 'select': return RP.fn('select', (a, kw) => { if (!cOk()) return null; const n = Math.max(0, Math.round(num(a[0]))), w = vb(a[1] !== undefined ? a[1] : RP.kwGet(kw, 'where', null), 'after'), c = cEl.selectionEnd; if (w === 'before') cEl.setSelectionRange(Math.max(0, c - n), c); else cEl.setSelectionRange(c, Math.min(cEl.value.length, c + n)); cFocus(); return null; });
       }
       return undefined;
+    }, set: (k, v) => {
+      // user.caret.pos = 12 moves the caret; user.caret.line = 3 goes to the start of line 3; user.caret.column = 4 moves along the line
+      if (!cOk()) return; const val = cEl.value, n = Math.round(num(v));
+      let p;
+      if (k === 'pos') p = n;
+      else if (k === 'line') { const ls = val.split('\n'); const L = Math.max(1, Math.min(ls.length, n)); p = 0; for (let i = 0; i < L - 1; i++) p += ls[i].length + 1; }
+      else if (k === 'column') { const a = val.lastIndexOf('\n', cEl.selectionEnd - 1) + 1, nx = val.indexOf('\n', a), e2 = nx < 0 ? val.length : nx; p = a + Math.max(0, Math.min(e2 - a, n)); }
+      else throw new Error("can't set '" + k + "'");
+      p = Math.max(0, Math.min(val.length, p)); cEl.setSelectionRange(p, p); cFocus();
     } });
     IP2.setGlobal('user', RP.host({ type: 'user', repr: () => '<user>', keys: () => ['caret'], get: (k) => (k === 'caret' ? caretH : undefined) }));
     IP2.setGlobal('app', appH); IP2.setGlobal('vars', varsHost); IP2.setGlobal('storage', storage); IP2.setGlobal('say', sayFn); IP2.setGlobal('emit', emitFn); IP2.setGlobal('after', after); IP2.setGlobal('every', every);
@@ -2180,79 +2197,80 @@ const SIDES = [['dir', 'Direction', ['column', 'row'], 'Layout'], ['gap', 'Gap',
 const stackOnly = { show: (p, n) => arrangeOf(n.id) === 'stack' };
 const sideRows = () => SIDES.map((s) => s.concat([stackOnly]));
 const OPACITY = ['opacity', 'Opacity', 'num', 'Appearance', { min: 0, max: 1, step: 0.1, def: 1 }];
+const BLUR = ['blur', 'Background blur', 'num', 'Appearance', { min: 0, max: 60, step: 1, def: 0 }];
 const VISIBLE = ['visible', 'Visible', 'bool', 'Behavior'];
 
 register('screen', { name: 'Screen', cat: 'UI', kind: 'component', icon: 'screen', hidden: true, container: true, tip: 'The whole app', props: { bg: '#ffffff', dir: 'column', gap: 12, padding: 18, align: 'center', justify: 'start' }, events: [],
   schema: [['bg', 'Background', 'color', 'Appearance'], ['free', 'Arrange children', 'arrange', 'Layout']].concat(sideRows()) });
 register('box', { name: 'Frame', cat: 'UI', group: 'Basic', kind: 'component', icon: 'frame', container: true, tip: 'A box that holds other objects', geo: { w: 260, h: 160, always: true },
   props: { dir: 'column', gap: 10, padding: 8, bg: '', radius: 0, align: 'center', justify: 'start', visible: true }, fresh: { free: true, bg: '#2f3b63', radius: 10 }, events: [],
-  schema: [FSTYLE, ACCENT_F, ['bg', 'Background', 'color', 'Appearance', { show: (p) => !p.fstyle }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }], OPACITY, ['free', 'Arrange children', 'arrange', 'Layout']].concat(sideRows(), [VISIBLE]) });
+  schema: [FSTYLE, ACCENT_F, ['bg', 'Background', 'color', 'Appearance', { show: (p) => !p.fstyle }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }], OPACITY, BLUR, ['free', 'Arrange children', 'arrange', 'Layout']].concat(sideRows(), [VISIBLE]) });
 register('label', { name: 'Label', cat: 'UI', group: 'Basic', kind: 'component', icon: 'label', tip: 'Text on the screen', geo: { w: 240, h: 44 },
   props: { text: 'Hello!', size: 22, color: '#14161f', bold: true, align: 'center', kd: false, visible: true }, fresh: { color: '#ffffff', valign: 'middle' }, events: [],
-  schema: [['text', 'Text', 'area', 'Appearance'], LSTYLE, ACCENT_L, ['kd', 'Keydown', 'bool', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], ['bold', 'Bold', 'bool', 'Appearance'], ['align', 'Text align', ['left', 'center', 'right', 'justify'], 'Appearance'], ['valign', 'Vertical align', ['top', 'middle', 'bottom'], 'Appearance'], OPACITY, VISIBLE] });
+  schema: [['text', 'Text', 'area', 'Appearance'], LSTYLE, ACCENT_L, ['kd', 'Keydown', 'bool', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], ['bold', 'Bold', 'bool', 'Appearance'], ['align', 'Text align', ['left', 'center', 'right', 'justify'], 'Appearance'], ['valign', 'Vertical align', ['top', 'middle', 'bottom'], 'Appearance'], OPACITY, BLUR, VISIBLE] });
 register('button', { name: 'Button', cat: 'UI', group: 'Basic', kind: 'component', icon: 'button', tip: 'Something to press', geo: { w: 160, h: 52 },
   props: { text: 'Press me', align: 'center', icon: '', bg: '#4c97ff', color: '#ffffff', radius: 12, size: 16, enabled: true, visible: true }, events: [['clicked', 'is clicked']],
-  schema: [['text', 'Text', 'text', 'Appearance'], ['align', 'Text align', ['left', 'center', 'right'], 'Appearance'], ['padx', 'Padding left and right (px)', 'opt', 'Appearance', { min: 0 }], ['pady', 'Padding top and bottom (px)', 'opt', 'Appearance', { min: 0 }], ['icon', 'Icon (optional)', 'vicon', 'Appearance'], BSTYLE, ACCENT_B, ['bg', 'Background', 'color', 'Appearance', { show: (p) => !p.bstyle }], ['color', 'Text color', 'color', 'Appearance', { show: (p) => !p.bstyle }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0, show: (p) => !p.bstyle }], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], OPACITY, ['enabled', 'Interactable', 'bool', 'Behavior'], VISIBLE] });
+  schema: [['text', 'Text', 'text', 'Appearance'], ['align', 'Text align', ['left', 'center', 'right'], 'Appearance'], ['padx', 'Padding left and right (px)', 'opt', 'Appearance', { min: 0 }], ['pady', 'Padding top and bottom (px)', 'opt', 'Appearance', { min: 0 }], ['icon', 'Icon (optional)', 'vicon', 'Appearance'], BSTYLE, ACCENT_B, ['bg', 'Background', 'color', 'Appearance', { show: (p) => !p.bstyle }], ['color', 'Text color', 'color', 'Appearance', { show: (p) => !p.bstyle }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0, show: (p) => !p.bstyle }], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], OPACITY, BLUR, ['enabled', 'Interactable', 'bool', 'Behavior'], VISIBLE] });
 register('orb', { name: 'Orb', cat: 'UI', group: 'Basic', kind: 'component', icon: 'button', tip: 'A glossy Keydown orb: a round gel button you can press', geo: { w: 56, h: 56 },
   props: { ostyle: 'pearl', accent: '#19c3e6', icon: '', text: '', dia: 52, size: 22, color: '', enabled: true, visible: true }, events: [['clicked', 'is clicked']],
-  schema: [['ostyle', 'Orb style', 'stylepick', 'Appearance', { styles: 'orb' }], ['accent', 'Orb color', 'color', 'Appearance'], ['dia', 'Orb size', 'num', 'Appearance', { min: 12 }], ['icon', 'Icon (optional)', 'vicon', 'Appearance'], ['text', 'Text (optional)', 'text', 'Appearance'], ['size', 'Icon / text size', 'num', 'Appearance', { min: 4 }], ['color', 'Icon / text color', 'color', 'Appearance'], ['enabled', 'Can be pressed', 'bool', 'Behavior'], OPACITY, VISIBLE] });
+  schema: [['ostyle', 'Orb style', 'stylepick', 'Appearance', { styles: 'orb' }], ['accent', 'Orb color', 'color', 'Appearance'], ['dia', 'Orb size', 'num', 'Appearance', { min: 12 }], ['icon', 'Icon (optional)', 'vicon', 'Appearance'], ['text', 'Text (optional)', 'text', 'Appearance'], ['size', 'Icon / text size', 'num', 'Appearance', { min: 4 }], ['color', 'Icon / text color', 'color', 'Appearance'], ['enabled', 'Can be pressed', 'bool', 'Behavior'], OPACITY, BLUR, VISIBLE] });
 register('canvas', { name: 'Canvas', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'canvas', tip: 'A drawing canvas (pen and eraser) or a text canvas that shows Dark Keydown', geo: { w: 360, h: 240, always: true },
   props: { mode: 'draw', bg: '', radius: 12, pen: '#1b2033', penSize: 4, tool: 'pen', canDraw: true, text: '# Hello!\n\nWrite **Keydown** here.', tbg: '#1b2033', headers: 'plain', color: '', size: 17, pad: 16, editable: false, visible: true }, events: [['drawn', 'gets a stroke (draw canvas)'], ['changed', 'text changes (text canvas)']],
   schema: [['mode', 'Kind of canvas', ['draw', 'text'], 'Canvas'], ['bg', 'Background', 'color', 'Appearance', { show: (p) => p.mode !== 'text' }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }],
     ['pen', 'Pen color', 'color', 'Drawing', { show: (p) => p.mode !== 'text' }], ['penSize', 'Pen size', 'num', 'Drawing', { min: 1, show: (p) => p.mode !== 'text' }], ['tool', 'Tool', ['pen', 'eraser'], 'Drawing', { show: (p) => p.mode !== 'text' }], ['canDraw', 'People can draw', 'bool', 'Drawing', { show: (p) => p.mode !== 'text' }],
     ['text', 'Text', 'area', 'Text', { show: (p) => p.mode === 'text' }], ['tbg', 'Background color', 'color', 'Text', { show: (p) => p.mode === 'text' }], ['headers', 'Headers', ['plain', 'styled'], 'Text', { show: (p) => p.mode === 'text' }], ['color', 'Text color', 'color', 'Text', { show: (p) => p.mode === 'text' }], ['size', 'Text size', 'num', 'Text', { min: 1, show: (p) => p.mode === 'text' }], ['pad', 'Padding', 'num', 'Text', { min: 0, show: (p) => p.mode === 'text' }], ['editable', 'People can edit', 'bool', 'Text', { show: (p) => p.mode === 'text' }],
-    OPACITY, VISIBLE] });
+    OPACITY, BLUR, VISIBLE] });
 register('vicon', { name: 'Icon', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'image', tip: 'A Vadivam icon (pick one from the library)', geo: { w: 64, h: 64, always: true },
   props: { name: 'star', size: 40, color: '#ffffff', stroke: 1.6, visible: true }, events: [],
-  schema: [['name', 'Icon', 'vicon', 'Appearance'], ['size', 'Icon size', 'num', 'Appearance', { min: 4 }], ['color', 'Color', 'color', 'Appearance'], ['stroke', 'Line thickness', 'num', 'Appearance', { min: 0.5, max: 4, step: 0.1 }], OPACITY, VISIBLE] });
+  schema: [['name', 'Icon', 'vicon', 'Appearance'], ['size', 'Icon size', 'num', 'Appearance', { min: 4 }], ['color', 'Color', 'color', 'Appearance'], ['stroke', 'Line thickness', 'num', 'Appearance', { min: 0.5, max: 4, step: 0.1 }], OPACITY, BLUR, VISIBLE] });
 register('picture', { name: 'Image', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'image', tip: 'An emoji or a picture from a web address', geo: { w: 128, h: 128, always: true },
   props: { emoji: '🌈', src: '', size: 72, visible: true }, events: [],
-  schema: [['emoji', 'Emoji', 'text', 'Appearance'], ['src', 'Picture address', 'text', 'Appearance'], ['size', 'Emoji size', 'num', 'Appearance', { min: 1 }], OPACITY, VISIBLE] });
+  schema: [['emoji', 'Emoji', 'text', 'Appearance'], ['src', 'Picture address', 'text', 'Appearance'], ['size', 'Emoji size', 'num', 'Appearance', { min: 1 }], OPACITY, BLUR, VISIBLE] });
 register('scroll', { name: 'ScrollingFrame', cat: 'Layout', group: 'Containers', kind: 'component', icon: 'scroll', container: true, tip: 'A frame that scrolls when its contents are bigger', geo: { w: 280, h: 220, always: true },
   props: { dir: 'column', gap: 8, padding: 8, bg: '', radius: 0, align: 'stretch', justify: 'start', visible: true }, fresh: { bg: '#2f3b63', radius: 10 }, events: [],
-  schema: [FSTYLE, ACCENT_F, ['bg', 'Background', 'color', 'Appearance', { show: (p) => !p.fstyle }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }], OPACITY, ['free', 'Arrange children', 'arrange', 'Layout']].concat(sideRows(), [VISIBLE]) });
+  schema: [FSTYLE, ACCENT_F, ['bg', 'Background', 'color', 'Appearance', { show: (p) => !p.fstyle }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }], OPACITY, BLUR, ['free', 'Arrange children', 'arrange', 'Layout']].concat(sideRows(), [VISIBLE]) });
 register('input', { name: 'Input', cat: 'Input', group: 'Basic', kind: 'component', icon: 'input', tip: 'A box people type in', geo: { w: 260, h: 44 }, props: { value: '', placeholder: 'Type here...', type: 'text', visible: true }, events: [['changed', 'changes'], ['submitted', 'is submitted (Enter)']],
-  schema: [ISTYLE, ACCENT_I, ['bg', 'Background color', 'color', 'Appearance'], ['color', 'Text color', 'color', 'Appearance'], ['value', 'Text', 'text', 'Appearance'], ['placeholder', 'Hint', 'text', 'Appearance'], ['type', 'Kind of text', ['text', 'password', 'number', 'email', 'search', 'url'], 'Behavior'], OPACITY, VISIBLE] });
+  schema: [ISTYLE, ACCENT_I, ['bg', 'Background color', 'color', 'Appearance'], ['color', 'Text color', 'color', 'Appearance'], ['value', 'Text', 'text', 'Appearance'], ['placeholder', 'Hint', 'text', 'Appearance'], ['type', 'Kind of text', ['text', 'password', 'number', 'email', 'search', 'url'], 'Behavior'], OPACITY, BLUR, VISIBLE] });
 register('checkbox', { name: 'Checkbox', cat: 'Input', group: 'Basic', kind: 'component', icon: 'checkbox', tip: 'A box to tick', geo: { w: 180, h: 32 }, props: { text: 'Tick me', checked: false, visible: true }, events: [['toggled', 'is toggled']],
-  schema: [['text', 'Text', 'text', 'Appearance'], OPACITY, ['checked', 'Ticked', 'bool', 'Behavior'], VISIBLE] });
+  schema: [['text', 'Text', 'text', 'Appearance'], OPACITY, BLUR, ['checked', 'Ticked', 'bool', 'Behavior'], VISIBLE] });
 register('slider', { name: 'Slider', cat: 'Input', group: 'Basic', kind: 'component', icon: 'slider', tip: 'Slide to pick a number', geo: { w: 240, h: 28 }, props: { value: 50, min: 0, max: 100, visible: true }, events: [['changed', 'changes']],
-  schema: [['value', 'Value', 'num', 'Behavior'], ['min', 'Min', 'num', 'Behavior'], ['max', 'Max', 'num', 'Behavior'], OPACITY, VISIBLE] });
+  schema: [['value', 'Value', 'num', 'Behavior'], ['min', 'Min', 'num', 'Behavior'], ['max', 'Max', 'num', 'Behavior'], OPACITY, BLUR, VISIBLE] });
 register('timer', { name: 'Timer', cat: 'Utility', group: 'Basic', kind: 'component', icon: 'timer', tip: 'Ticks again and again (not shown in the app)', props: { interval: 1000, running: false, repeat: true }, events: [['tick', 'ticks']],
   schema: [['interval', 'Every (ms)', 'num', 'Behavior', { min: 20 }], ['running', 'Running', 'bool', 'Behavior'], ['repeat', 'Repeat', 'bool', 'Behavior']] });
 // ---- real HTML elements: headings, paragraphs, links, lists, tables, pictures, forms, media and embeds (exported apps keep the real tags) ----
 const TXT_ALIGN = ['align', 'Text align', ['left', 'center', 'right', 'justify'], 'Appearance'];
 register('heading', { name: 'Heading', cat: 'HTML', group: 'Text', kind: 'component', icon: 'heading', tip: 'A real <h1> to <h6> heading', geo: { w: 420, h: 56 }, props: { text: 'A heading', level: '1', color: '#14161f', align: 'left', visible: true }, events: [['clicked', 'is clicked']],
-  schema: [['text', 'Text', 'text', 'Appearance'], ['level', 'Level (h1 to h6)', ['1', '2', '3', '4', '5', '6'], 'Appearance'], ['color', 'Text color', 'color', 'Appearance'], TXT_ALIGN, OPACITY, VISIBLE] });
+  schema: [['text', 'Text', 'text', 'Appearance'], ['level', 'Level (h1 to h6)', ['1', '2', '3', '4', '5', '6'], 'Appearance'], ['color', 'Text color', 'color', 'Appearance'], TXT_ALIGN, OPACITY, BLUR, VISIBLE] });
 register('paragraph', { name: 'Paragraph', cat: 'HTML', group: 'Text', kind: 'component', icon: 'paragraph', tip: 'A real <p> paragraph of text', geo: { w: 420, h: 90 }, props: { text: 'Some text for people to read.', size: 16, color: '#14161f', align: 'left', visible: true }, events: [['clicked', 'is clicked']],
-  schema: [['text', 'Text', 'area', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], TXT_ALIGN, OPACITY, VISIBLE] });
+  schema: [['text', 'Text', 'area', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], TXT_ALIGN, OPACITY, BLUR, VISIBLE] });
 register('link', { name: 'Link', cat: 'HTML', group: 'Text', kind: 'component', icon: 'link', tip: 'A real <a> link to a web address', geo: { w: 240, h: 36 }, props: { text: 'Radii Office', href: 'https://radii-office.com', newtab: true, size: 16, color: '#0b6bcb', visible: true }, events: [['clicked', 'is clicked']],
-  schema: [['text', 'Text', 'text', 'Appearance'], ['href', 'Web address', 'text', 'Behavior'], ['newtab', 'Open in a new tab', 'bool', 'Behavior'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], OPACITY, VISIBLE] });
+  schema: [['text', 'Text', 'text', 'Appearance'], ['href', 'Web address', 'text', 'Behavior'], ['newtab', 'Open in a new tab', 'bool', 'Behavior'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], OPACITY, BLUR, VISIBLE] });
 register('list', { name: 'List', cat: 'HTML', group: 'Text', kind: 'component', icon: 'list', tip: 'A real <ul> or <ol> list: one item per line', geo: { w: 300, h: 130 }, props: { items: 'First item\nSecond item\nThird item', ordered: false, size: 16, color: '#14161f', visible: true }, events: [['clicked', 'is clicked']],
-  schema: [['items', 'Items (one per line)', 'area', 'Appearance'], ['ordered', 'Numbered', 'bool', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], OPACITY, VISIBLE] });
+  schema: [['items', 'Items (one per line)', 'area', 'Appearance'], ['ordered', 'Numbered', 'bool', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], OPACITY, BLUR, VISIBLE] });
 register('table', { name: 'Table', cat: 'HTML', group: 'Data', kind: 'component', icon: 'table', tip: 'A real <table> made from rows of comma separated values', geo: { w: 420, h: 150 }, props: { data: 'Name,Score\nAda,10\nGrace,12', header: true, striped: true, size: 15, color: '#14161f', visible: true }, events: [],
-  schema: [['data', 'Data (CSV: one row per line)', 'area', 'Appearance'], ['header', 'First row is a header', 'bool', 'Appearance'], ['striped', 'Striped rows', 'bool', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], OPACITY, VISIBLE] });
+  schema: [['data', 'Data (CSV: one row per line)', 'area', 'Appearance'], ['header', 'First row is a header', 'bool', 'Appearance'], ['striped', 'Striped rows', 'bool', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], OPACITY, BLUR, VISIBLE] });
 register('codeblock', { name: 'Code block', cat: 'HTML', group: 'Text', kind: 'component', icon: 'code', tip: 'A real <pre><code> block for code', geo: { w: 420, h: 120 }, props: { text: 'print("Hello from Suave!")', size: 14, color: '#e2e8f0', bg: '#0f172a', visible: true }, events: [],
-  schema: [['text', 'Code', 'area', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], ['bg', 'Background', 'color', 'Appearance'], OPACITY, VISIBLE] });
+  schema: [['text', 'Code', 'area', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], ['bg', 'Background', 'color', 'Appearance'], OPACITY, BLUR, VISIBLE] });
 register('himage', { name: 'HTML Image', cat: 'HTML', group: 'Media', kind: 'component', icon: 'image', tip: 'A real <img> picture from a web address', geo: { w: 240, h: 160 }, props: { src: '', alt: 'A picture', fit: 'contain', radius: 0, visible: true }, events: [['clicked', 'is clicked']],
-  schema: [['src', 'Picture address (https)', 'text', 'Appearance'], ['alt', 'Description (alt text)', 'text', 'Behavior'], ['fit', 'Fit', ['contain', 'cover', 'fill'], 'Appearance'], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }], OPACITY, VISIBLE] });
+  schema: [['src', 'Picture address (https)', 'text', 'Appearance'], ['alt', 'Description (alt text)', 'text', 'Behavior'], ['fit', 'Fit', ['contain', 'cover', 'fill'], 'Appearance'], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }], OPACITY, BLUR, VISIBLE] });
 register('video', { name: 'Video', cat: 'HTML', group: 'Media', kind: 'component', icon: 'cMedia', tip: 'A real <video> player (https address)', geo: { w: 360, h: 220 }, props: { src: '', controls: true, loop: false, muted: false, visible: true }, events: [],
-  schema: [['src', 'Video address (https)', 'text', 'Appearance'], ['controls', 'Show controls', 'bool', 'Behavior'], ['loop', 'Loop', 'bool', 'Behavior'], ['muted', 'Muted', 'bool', 'Behavior'], OPACITY, VISIBLE] });
+  schema: [['src', 'Video address (https)', 'text', 'Appearance'], ['controls', 'Show controls', 'bool', 'Behavior'], ['loop', 'Loop', 'bool', 'Behavior'], ['muted', 'Muted', 'bool', 'Behavior'], OPACITY, BLUR, VISIBLE] });
 register('audio', { name: 'Audio', cat: 'HTML', group: 'Media', kind: 'component', icon: 'audio', tip: 'A real <audio> player (https address)', geo: { w: 320, h: 54 }, props: { src: '', controls: true, loop: false, visible: true }, events: [],
-  schema: [['src', 'Sound address (https)', 'text', 'Appearance'], ['controls', 'Show controls', 'bool', 'Behavior'], ['loop', 'Loop', 'bool', 'Behavior'], OPACITY, VISIBLE] });
+  schema: [['src', 'Sound address (https)', 'text', 'Appearance'], ['controls', 'Show controls', 'bool', 'Behavior'], ['loop', 'Loop', 'bool', 'Behavior'], OPACITY, BLUR, VISIBLE] });
 register('embed', { name: 'Embed', cat: 'HTML', group: 'Media', kind: 'component', icon: 'embed', tip: 'A real <iframe> that shows another web page (locked in a sandbox)', geo: { w: 420, h: 280 }, props: { src: '', title: 'Embedded page', visible: true }, events: [],
-  schema: [['src', 'Page address (https)', 'text', 'Appearance'], ['title', 'Title', 'text', 'Behavior'], OPACITY, VISIBLE] });
+  schema: [['src', 'Page address (https)', 'text', 'Appearance'], ['title', 'Title', 'text', 'Behavior'], OPACITY, BLUR, VISIBLE] });
 register('htmlblock', { name: 'HTML block', cat: 'HTML', group: 'Text', kind: 'component', icon: 'html', tip: 'Your own HTML. Safe tags only (no scripts)', geo: { w: 420, h: 150 }, props: { html: '<p>Write <b>HTML</b> here. Safe tags only.</p>', color: '#14161f', size: 16, visible: true }, events: [],
-  schema: [['html', 'HTML', 'area', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], OPACITY, VISIBLE] });
+  schema: [['html', 'HTML', 'area', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 1 }], ['color', 'Text color', 'color', 'Appearance'], OPACITY, BLUR, VISIBLE] });
 register('divider', { name: 'Divider', cat: 'HTML', group: 'Text', kind: 'component', icon: 'divider', tip: 'A real <hr> line', geo: { w: 420, h: 12 }, props: { color: '#cbd5e1', visible: true }, events: [],
-  schema: [['color', 'Color', 'color', 'Appearance'], OPACITY, VISIBLE] });
+  schema: [['color', 'Color', 'color', 'Appearance'], OPACITY, BLUR, VISIBLE] });
 register('progress', { name: 'Progress', cat: 'HTML', group: 'Form', kind: 'component', icon: 'progress', tip: 'A real <progress> bar', geo: { w: 280, h: 24 }, props: { value: 40, max: 100, visible: true }, events: [],
-  schema: [['value', 'Value', 'num', 'Behavior'], ['max', 'Max', 'num', 'Behavior'], OPACITY, VISIBLE] });
+  schema: [['value', 'Value', 'num', 'Behavior'], ['max', 'Max', 'num', 'Behavior'], OPACITY, BLUR, VISIBLE] });
 register('select', { name: 'Dropdown', cat: 'HTML', group: 'Form', kind: 'component', icon: 'select', tip: 'A real <select> menu: one choice per line (or label|value)', geo: { w: 240, h: 40 }, props: { options: 'Red\nGreen\nBlue', value: 'Red', visible: true }, events: [['changed', 'changes']],
-  schema: [ISTYLE, ACCENT_I, ['bg', 'Background color', 'color', 'Appearance'], ['color', 'Text color', 'color', 'Appearance'], ['options', 'Choices (one per line)', 'area', 'Appearance'], ['value', 'Chosen value', 'text', 'Behavior'], OPACITY, VISIBLE] });
+  schema: [ISTYLE, ACCENT_I, ['bg', 'Background color', 'color', 'Appearance'], ['color', 'Text color', 'color', 'Appearance'], ['options', 'Choices (one per line)', 'area', 'Appearance'], ['value', 'Chosen value', 'text', 'Behavior'], OPACITY, BLUR, VISIBLE] });
 register('textarea', { name: 'Text area', cat: 'HTML', group: 'Form', kind: 'component', icon: 'textarea', tip: 'A real <textarea> for longer text', geo: { w: 320, h: 110 }, props: { value: '', placeholder: 'Write here...', visible: true }, events: [['changed', 'changes']],
-  schema: [ISTYLE, ACCENT_I, ['bg', 'Background color', 'color', 'Appearance'], ['color', 'Text color', 'color', 'Appearance'], ['value', 'Text', 'area', 'Appearance'], ['placeholder', 'Hint', 'text', 'Appearance'], OPACITY, VISIBLE] });
+  schema: [ISTYLE, ACCENT_I, ['bg', 'Background color', 'color', 'Appearance'], ['color', 'Text color', 'color', 'Appearance'], ['value', 'Text', 'area', 'Appearance'], ['placeholder', 'Hint', 'text', 'Appearance'], OPACITY, BLUR, VISIBLE] });
 register('radio', { name: 'Radio group', cat: 'HTML', group: 'Form', kind: 'component', icon: 'radio', tip: 'Real radio buttons: one choice per line', geo: { w: 240, h: 100 }, props: { options: 'Small\nMedium\nLarge', value: 'Medium', color: '#14161f', visible: true }, events: [['changed', 'changes']],
-  schema: [['options', 'Choices (one per line)', 'area', 'Appearance'], ['value', 'Chosen value', 'text', 'Behavior'], ['color', 'Text color', 'color', 'Appearance'], OPACITY, VISIBLE] });
+  schema: [['options', 'Choices (one per line)', 'area', 'Appearance'], ['value', 'Chosen value', 'text', 'Behavior'], ['color', 'Text color', 'color', 'Appearance'], OPACITY, BLUR, VISIBLE] });
 // ---- Suave: run a Suave script inside the app (it can read and change nodes, send signals and use variables) ----
 register('suave', { name: 'SuaveScript', cat: 'Utility', group: 'Code', kind: 'component', icon: 'cSuave', tip: 'Suave code that runs when the app starts (not shown in the app)', props: { code: '// Suave runs when the app starts.\napp_say("Hello from Suave!")\n\nfn double(n) { n * 2 }' }, events: [],
   schema: [['code', 'Suave code', 'area', 'Code']] });
@@ -2347,7 +2365,7 @@ const touch = () => store();
 /* Omicron editor, part 3: the Logic workspace. The block editor is the old Scratch-style one, unchanged in how it works: blocks, snapping, scripts per node. */
   // ---------- blocks ----------
   const ORDER = ['Events', 'Control', 'Sensing', 'Nodes', 'Signals', 'Variables', 'Lists', 'Operators', 'Output', 'Code', 'Suave'];
-  const OPS = { math: ['+', '-', '*', '/', '%', '^'], cmp: ['=', '!=', '<', '>', '<=', '>='], logic: ['and', 'or'], ofspart: ['scale', 'offset'], caretside: ['after', 'before'], vecpart: ['x', 'y'], caretgo: ['start', 'end'] };
+  const OPS = { math: ['+', '-', '*', '/', '%', '^'], cmp: ['=', '!=', '<', '>', '<=', '>='], logic: ['and', 'or'], ofspart: ['scale', 'offset'], caretside: ['after', 'before'], vecpart: ['x', 'y'], caretgo: ['start', 'end', 'start of the line', 'end of the line'] };
   const SPEC = {
     start: { k: 'hat', cat: 'Events', parts: ['when the app starts'] },
     when: { k: 'hat', cat: 'Events', parts: ['when', { key: 'node', kind: 'node' }, { key: 'event', kind: 'event' }] },
