@@ -11,7 +11,7 @@
     if (!res.ok) return Promise.resolve(null);
     return libs.then(function (l) {
       var page = NS.page(res, l);
-      if (/(^|\n)[ \t]*(keydown(\.[\w-]+)*[ \t]*:|keydown[ .])/.test(code.value)) page = page.replace('<style>', '<link rel="stylesheet" href="https://radii-office.com/keydown.css?v=20261226q">\n<style>');
+      if (/(^|\n)[ \t]*(keydown(\.[\w-]+)*[ \t]*:|keydown[ .])/.test(code.value)) page = page.replace('<style>', '<link rel="stylesheet" href="https://radii-office.com/keydown.css?v=20261226r">\n<style>');
       return { page: page, title: res.title };
     }).catch(function () { show('The playground could not load its files. Check your connection and reload.'); return null; });
   }
