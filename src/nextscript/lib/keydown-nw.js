@@ -17,7 +17,7 @@
     if (NWKd.available()) { cb(); return true; }
     waiting.push(cb);
     if (state === 'idle') {
-      state = 'loading'; var s = document.createElement('script'); s.src = 'https://radii-office.com/Keydown.js?v=20261226t'; s.async = true;
+      state = 'loading'; var s = document.createElement('script'); s.src = 'https://radii-office.com/Keydown.js?v=20261226u'; s.async = true;
       s.onload = function () { state = NWKd.available() ? 'ready' : 'failed'; waiting.splice(0).forEach(function (f) { try { f(); } catch (e) { /* none */ } }); };
       s.onerror = function () { state = 'failed'; };
       document.head.appendChild(s);
