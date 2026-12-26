@@ -1542,9 +1542,39 @@ function RT(P, root, opt) {
     root.addEventListener('drop', (e) => e.preventDefault());
     root.addEventListener('keydown', (e) => {
       if (e.isComposing) return; const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
+      if ((k === 'arrowup' || k === 'arrowdown') && !mod && !e.altKey && !e.shiftKey) { e.preventDefault(); vMove(k === 'arrowdown' ? 1 : -1); return; }   // up and down follow the rows you SEE, not the logical lines
+      if (k !== 'shift' && k !== 'control' && k !== 'alt' && k !== 'meta') r.gx = null;
       if (mod && !e.altKey && (k === 'b' || k === 'i')) { e.preventDefault(); caretWrap(root, k === 'b' ? '**' : '*', k === 'b' ? '**' : '*'); }
       else if (mod && k === 'z') { e.preventDefault(); undo(e.shiftKey ? 1 : -1); } else if (mod && k === 'y') { e.preventDefault(); undo(1); }
       else if (e.key === 'Escape') { e.preventDefault(); root.blur(); }
+    });
+    // Up and Down move one visual row and keep the column you started from (the browser's own move jumps by logical lines once pieces open and close)
+    const vMove = (dir) => {
+      const sel = window.getSelection(); if (!sel.rangeCount || !root.contains(sel.focusNode)) return;
+      const cur = getSel()[1], rg = sel.getRangeAt(0).cloneRange(); rg.collapse(dir < 0);
+      let rc = Array.from(rg.getClientRects()).filter((q) => q.height)[0];
+      if (!rc) { const nd = sel.focusNode, el = nd.nodeType === 1 ? nd : nd.parentNode; rc = el.getBoundingClientRect(); }
+      if (r.gx == null) r.gx = rc.left;
+      const box = root.getBoundingClientRect(), cs = getComputedStyle(root), fs = parseFloat(cs.fontSize) || 16, lh = Math.max(rc.height, parseFloat(cs.lineHeight) || fs * 1.5);
+      const at = (y) => { let n = null, o = 0; if (document.caretPositionFromPoint) { const q = document.caretPositionFromPoint(r.gx, y); if (q) { n = q.offsetNode; o = q.offset; } } else if (document.caretRangeFromPoint) { const q = document.caretRangeFromPoint(r.gx, y); if (q) { n = q.startContainer; o = q.startOffset; } } return n && root.contains(n) ? kRawPos(root, n, o) : null; };
+      let to = null;
+      for (let t = 0; t < 4 && to == null; t++) {
+        const y = dir > 0 ? rc.bottom + lh * (0.55 + t * 0.5) : rc.top - lh * (0.55 + t * 0.5);
+        if (y < box.top || y > box.bottom) break;
+        const q = at(y); if (q != null && q !== cur) to = q;
+      }
+      if (to == null) to = dir > 0 ? r.value.length : 0;   // no row beyond: the very end or start
+      setSel(to);
+      const nr = window.getSelection().rangeCount ? Array.from(window.getSelection().getRangeAt(0).getClientRects())[0] : null;
+      if (nr) { if (nr.bottom > box.bottom - 4) root.scrollTop += nr.bottom - box.bottom + lh; else if (nr.top < box.top + 4) root.scrollTop -= box.top - nr.top + lh; }
+    };
+    // a click on a closed piece breaks it open with the caret inside it (it used to select the whole piece instead)
+    root.addEventListener('mousedown', () => { r.gx = null; });
+    root.addEventListener('click', (e) => {
+      const t = e.target.closest && e.target.closest('.vt:not(.on)'); if (!t || !root.contains(t) || r.composing) return;
+      const raw = t.dataset.raw || '', par = t.parentNode, a = kRawPos(root, par, Array.prototype.indexOf.call(par.childNodes, t)), rc = t.getBoundingClientRect();
+      const f = rc.width ? Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width)) : 1, c = a + Math.max(0, Math.min(raw.length, Math.round(f * raw.length)));
+      root.focus(); r.sig = kSig(r.value, c); kRender(root, r.value, c); setSel(c);
     });
     // moving the caret decides which piece is open
     const onSel = () => {
@@ -1557,7 +1587,7 @@ function RT(P, root, opt) {
     Object.defineProperties(root, {
       tagName: { value: 'TEXTAREA' }, value: { get: () => r.value },
       selectionStart: { get: () => getSel()[0] }, selectionEnd: { get: () => getSel()[1] },
-      setSelectionRange: { value: (a, b) => { setSel(a, b); } },
+      setSelectionRange: { value: (a, b) => { setSel(a, b); if (b == null || b === a) { const sg = kSig(r.value, a); if (sg !== r.sig) { r.sig = sg; kRender(root, r.value, a); setSel(a); } } } },
       setRangeText: { value: (s, a, b, mode) => { const sl = getSel(); a = a == null ? sl[0] : a; b = b == null ? sl[1] : b; const v = r.value.slice(0, a) + s + r.value.slice(b); put(v, mode === 'start' ? a : a + s.length); if (mode === 'select') setSel(a, a + s.length); } }
     });
     return r;
