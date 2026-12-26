@@ -1438,18 +1438,24 @@ function RT(P, root, opt) {
     }
     return out;
   }
-  function kSig(value, c) {
-    let pos = 0; const lines = value.split('\n');
+  function kSig(value, c, d) {
+    if (d == null || d < c) d = c;
+    let pos = 0, out = []; const lines = value.split('\n');
     for (let k = 0; k < lines.length; k++) {
-      if (c >= pos && c <= pos + lines[k].length) { const info = kLine(lines[k]), base = pos + info.mk.length, t = info.t === 'raw' ? null : kTokens(info.c).filter((x) => c >= base + x.s && c <= base + x.e)[0]; return k + ':' + (t ? t.s : -1); }
+      if (d >= pos && c <= pos + lines[k].length) {
+        const info = kLine(lines[k]), base = pos + info.mk.length;
+        const ts = info.t === 'raw' ? [] : kTokens(info.c).filter((x) => d >= base + x.s && c <= base + x.e);
+        out.push(k + ':' + (ts.length ? ts.map((x) => x.s).join(',') : -1));
+      }
       pos += lines[k].length + 1;
     }
-    return '';
+    return out.join('|');
   }
-  function kRender(root, value, caret) {
+  function kRender(root, value, caret, end) {
+    if (end == null || end < caret) end = caret;
     root.textContent = ''; let pos = 0;
     value.split('\n').forEach((ln) => {
-      const div = document.createElement('div'), info = kLine(ln), on = caret != null && caret >= pos && caret <= pos + ln.length, base = pos + info.mk.length;
+      const div = document.createElement('div'), info = kLine(ln), on = caret != null && end >= pos && caret <= pos + ln.length, base = pos + info.mk.length;
       div.className = 'vl vl-' + info.t + (on ? ' on' : '');
       if (info.mk) {
         const mkr = document.createElement('span');
@@ -1459,7 +1465,7 @@ function RT(P, root, opt) {
       let at = 0;
       (info.t === 'raw' ? [] : kTokens(info.c)).forEach((tk) => {
         if (tk.s > at) div.append(document.createTextNode(info.c.slice(at, tk.s)));
-        const sp = document.createElement('span'), touch = on && caret >= base + tk.s && caret <= base + tk.e;
+        const sp = document.createElement('span'), touch = on && end >= base + tk.s && caret <= base + tk.e;
         if (touch) { sp.className = 'vt on'; sp.textContent = tk.raw; } else { sp.className = 'vt'; sp.contentEditable = 'false'; sp.dataset.raw = tk.raw; sp.innerHTML = tk.html; }
         div.append(sp); at = tk.e;
       });
@@ -1579,8 +1585,8 @@ function RT(P, root, opt) {
     // moving the caret decides which piece is open
     const onSel = () => {
       if (!alive) { document.removeEventListener('selectionchange', onSel); return; }
-      if (r.composing || document.activeElement !== root) return; const sl = getSel(); if (sl[0] !== sl[1]) return;
-      const sig = kSig(r.value, sl[0]); if (sig === r.sig) return; r.sig = sig; kRender(root, r.value, sl[0]); setSel(sl[0]);
+      if (r.composing || document.activeElement !== root) return; const sl = getSel();
+      const sig = kSig(r.value, sl[0], sl[1]); if (sig === r.sig) return; r.sig = sig; kRender(root, r.value, sl[0], sl[1]); setSel(sl[0], sl[1]);
     };
     document.addEventListener('selectionchange', onSel);
     // the same members a text box has, so every caret block and user.caret.* works on it
