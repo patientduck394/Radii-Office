@@ -1727,7 +1727,7 @@ function RT(P, root, opt) {
     if (t !== 'screen') place(n, e, p);
     if (p.visible === false) e.style.display = 'none';
   }
-  function needKd(force) { if (window.KdLite || window.__omiKd || !(force || P.nodes.some((n) => (n.type === 'canvas' && (n.props || {}).mode === 'text') || (n.type === 'label' && (n.props || {}).kd)))) return; window.__omiKd = 1; window.__KeydownNoAuto = true; window.KD_ENGINE_URL = 'https://radii-office.com/Keydown.js?v=20261226u'; const sc = document.createElement('script'); sc.src = 'https://radii-office.com/docs/kd-dark.js?v=20261402c'; sc.onload = () => { P.nodes.forEach((n) => { if (n.type === 'label' || n.type === 'canvas') paint(n.id); }); }; document.head.appendChild(sc); }
+  function needKd(force) { if (window.KdLite || window.__omiKd || !(force || P.nodes.some((n) => (n.type === 'canvas' && (n.props || {}).mode === 'text') || (n.type === 'label' && (n.props || {}).kd)))) return; window.__omiKd = 1; window.__KeydownNoAuto = true; window.KD_ENGINE_URL = 'https://radii-office.com/Keydown.js?v=20261227a'; const sc = document.createElement('script'); sc.src = 'https://radii-office.com/docs/kd-dark.js?v=20261402c'; sc.onload = () => { P.nodes.forEach((n) => { if (n.type === 'label' || n.type === 'canvas') paint(n.id); }); }; document.head.appendChild(sc); }
   const kids = (id) => P.nodes.filter((n) => n.parent === id && !MOD[n.type]);
   function buildTree(n, parentEl) { build(n, parentEl); paint(n.id); kids(n.id).forEach((k) => buildTree(k, els[n.id] || parentEl)); }
   // ---------- running scripts ----------
