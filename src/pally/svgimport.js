@@ -134,7 +134,48 @@
     var mctx = null; function measure(text, size, bold, italic, font) { if (!mctx) mctx = document.createElement('canvas').getContext('2d'); mctx.font = (italic ? 'italic ' : '') + (bold ? '700 ' : '400 ') + size + 'px ' + ((PL.fontStack && PL.fontStack(font)) || 'Inter, sans-serif'); return mctx.measureText(text).width; }
     function dashOf(s, k) { var v = s['stroke-dasharray']; if (!v || v === 'none') return null; var a = nums(v); return a.length ? (a[0] <= (parseFloat(s['stroke-width']) || 1) * 1.2 ? 'dotted' : 'dashed') : null; }
     /* the walk */
-    function emit(e, gid) { if (count++ > MAX) { skip('shapes past the first ' + MAX); return; } if (gid) e.g = gid; out.push(e); }
+    var curClip = null, curBlur = 0, clipMade = {};
+    /* a clipPath becomes one hidden shape right underneath the clipped piece: Pally's own clipping (Ctrl+M) then trims the piece to it */
+    function clipShape(cp, m, gid) {
+      var key = cp.getAttribute('id') + '|' + m.map(function (v) { return +v.toFixed(4); }).join(','); if (clipMade[key]) return clipMade[key].el;
+      if ((cp.getAttribute('clipPathUnits') || '') === 'objectBoundingBox') { skip('clips that depend on the shape size were ignored'); return null; }
+      var subs = [], ctr = parseTransform(cp.getAttribute('transform')), add = function (list, tm) { list.forEach(function (q) { subs.push(xform(q, tm)); }); };
+      [].forEach.call(cp.children, function (c) {
+        var tag = c.nodeName.toLowerCase().replace(/^.*:/, ''), tm = mul(mul(m, ctr), parseTransform(c.getAttribute('transform'))), f = function (k, d) { return len(c.getAttribute(k), k === 'x' || k === 'width' || k === 'cx' || k === 'rx' ? vw : vh, d); }, l = null;
+        if (tag === 'path') l = pathSubs(c.getAttribute('d'));
+        else if (tag === 'rect') { var w = f('width', 0), h = f('height', 0); if (w > 0 && h > 0) { var rx = c.getAttribute('rx') != null ? f('rx', 0) : null, ry = c.getAttribute('ry') != null ? f('ry', 0) : null; if (rx == null) rx = ry || 0; if (ry == null) ry = rx; l = [rectSub(f('x', 0), f('y', 0), w, h, rx, ry)]; } }
+        else if (tag === 'circle' || tag === 'ellipse') { var rx2 = tag === 'circle' ? f('r', 0) : f('rx', 0), ry2 = tag === 'circle' ? rx2 : f('ry', 0); if (rx2 > 0 && ry2 > 0) l = [ellipseSub(f('cx', 0), f('cy', 0), rx2, ry2)]; }
+        else if (tag === 'polygon' || tag === 'polyline') { var pts = nums(c.getAttribute('points')), nn = []; for (var i = 0; i + 1 < pts.length; i += 2) nn.push(node(pts[i], pts[i + 1])); if (nn.length > 2) l = [{ nodes: nn, closed: true }]; }
+        if (l) l.forEach(function (q) { q.closed = true; }), add(l, tm);
+      });
+      if (!subs.length) return null;
+      var bb = boundsOf(subs), x1 = bb[0], y1 = bb[1], w = Math.max(1, bb[2] - bb[0]), h = Math.max(1, bb[3] - bb[1]), e;
+      if (subs.length > 1) e = PL.T.shape('compound', x1, y1, w, h, null, { subs: subs.map(function (q) { return pnOf(q, x1, y1, w, h); }), open: false });
+      else e = PL.T.shape('path', x1, y1, w, h, null, { pn: pnOf(subs[0], x1, y1, w, h), open: false });
+      e.fill = '#000000'; e.stroke = null; e.sw = 0; e.name = 'clip ' + (cp.getAttribute('id') || '').slice(0, 30); if (gid) e.g = gid;
+      clipMade[key] = { el: e, used: false }; return e;
+    }
+    function emit(e, gid) {
+      if (count++ > MAX) { skip('shapes past the first ' + MAX); return; } if (gid) e.g = gid;
+      if (curClip) {
+        var ce = clipShape(curClip.node, curClip.m, gid);
+        if (ce) {
+          var plain = e.type === 'shape' && (!e.stroke || !(e.sw > 0)) && e.fill && window.PallyBool && window.PallyOffset, cut = null;
+          if (plain) { try { cut = window.PallyBool.apply('intersect', [e, ce]); } catch (er) { cut = null; } }
+          if (cut && cut.empty) return;
+          if (cut) { cut.name = e.name; if (e.g) cut.g = e.g; if (e.fxs) cut.fxs = e.fxs; e = cut; }
+          else { var rec = clipMade[Object.keys(clipMade).filter(function (k) { return clipMade[k].el === ce; })[0]]; if (rec && !rec.used) { rec.used = true; out.push(ce); } e.clip = ce.id; }
+        }
+      }
+      if (curBlur > 0) e.fxs = (e.fxs || []).concat([{ k: 'blur', on: true, r: +curBlur.toFixed(2) }]);
+      out.push(e);
+    }
+    function clipOfNode(n, s) { var v = n.getAttribute('clip-path') || s['clip-path']; var u = v && /url\(\s*['"]?#([^'")]+)/.exec(v); var t = u && byId(u[1]); return t && /clippath$/i.test(t.nodeName) ? t : null; }
+    function blurOfNode(n, s, scl) {
+      var v = n.getAttribute('filter') || s.filter; if (!v || v === 'none') return -1; var u = /url\(\s*['"]?#([^'")]+)/.exec(v), f = u && byId(u[1]); if (!f) return -1;
+      var g = f.getElementsByTagName('feGaussianBlur')[0], r = 0; if (g) { var a = nums(g.getAttribute('stdDeviation')); r = (a[0] || 0) * scl; }
+      if (f.children.length > (g ? 1 : 0)) skip('some filter effects other than blur were ignored'); return r;
+    }
     function newGroup(n, parent) { var id = uid(); if (parent) gp[id] = parent; var nm = n.getAttribute('inkscape:label') || n.getAttribute('id'); if (nm) gn[id] = nm.slice(0, 40); return id; }
     function fillStroke(e, s, box, m, op, node) {
       var fo = s['fill-opacity'] != null ? parseFloat(s['fill-opacity']) : 1, so = s['stroke-opacity'] != null ? parseFloat(s['stroke-opacity']) : 1, ink = s.color ? colorOf(s.color) : '#000000';
@@ -194,7 +235,12 @@
       if (/^(defs|symbol|clippath|mask|marker|pattern|lineargradient|radialgradient|style|script|title|desc|metadata|filter|foreignobject|namedview)$/.test(tag)) return;
       var s = styleOf(n, inh); if (s.display === 'none' || s.visibility === 'hidden') return;
       var tr = parseTransform(n.getAttribute('transform')), mm = mul(m, tr), op = op0 * (s.opacity != null ? Math.max(0, Math.min(1, parseFloat(s.opacity))) : 1);
-      if (n.getAttribute('clip-path') || n.getAttribute('mask') || /clip-path|mask/.test(n.getAttribute('style') || '')) skip('clips and masks were ignored'); if (n.getAttribute('filter')) skip('filters were ignored');
+      var prevClip = curClip, prevBlur = curBlur, ncp = clipOfNode(n, s);
+      if (n.getAttribute('mask') || /mask\s*:/.test(n.getAttribute('style') || '')) skip('masks were ignored');
+      if ((n.getAttribute('clip-path') || s['clip-path']) && !ncp && !/none/.test(n.getAttribute('clip-path') || s['clip-path'] || '')) skip('clips were ignored');
+      if (ncp) { if (curClip) skip('clips inside clips: only the inner one is used'); curClip = { node: ncp, m: mm }; }
+      var nbl = blurOfNode(n, s, Math.sqrt(Math.abs(mm[0] * mm[3] - mm[1] * mm[2])) || 1); if (nbl >= 0) curBlur = nbl;
+      try {
       if (tag === 'g' || tag === 'a' || tag === 'switch' || tag === 'svg') {
         var mx = mm; if (tag === 'svg' && n !== root) mx = mul(mm, [1, 0, 0, 1, len(n.getAttribute('x'), vw, 0), len(n.getAttribute('y'), vh, 0)]);
         var gid2 = tag === 'g' && n.children.length ? newGroup(n, gid) : gid; [].forEach.call(n.children, function (c) { walk(c, mx, s, gid2, op, depth + 1); }); return;
@@ -203,6 +249,7 @@
       if (tag === 'text') { textEl(n, s, mm, op, gid); return; }
       if (tag === 'image') { imageEl(n, s, mm, op, gid); return; }
       if (/^(rect|circle|ellipse|line|polyline|polygon|path)$/.test(tag)) shapeEl(n, s, mm, op, gid);
+      } finally { curClip = prevClip; curBlur = prevBlur; }
     }
     var inh0 = {}; walk(root, m0, inh0, null, 1, 0);
     /* wrap everything in one group (named after the file) and drop groups nobody lives in */
