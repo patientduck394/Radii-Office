@@ -474,3 +474,68 @@ h3.bh { margin: 8px 0 12px; font-size: 14px; font-weight: 700; display: flex; al
 /* The code editor always uses JetBrains Mono, whatever the theme or the page font is */
 #chl, #cta, #chl .l, #cta, .gl, #cin, #cin input, #cin span, #cout, #cedit, #cedit * { font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace !important; font-variant-ligatures: contextual; }
 #cout.panel2 { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace !important; }
+
+/* ---------- Humidnotes look for text canvases: bullets, checkboxes, tables, quotes and code drawn in the canvas accent color (--hn) ---------- */
+.rt-cv-hn { --hn: #5eead4; --hn-t: color-mix(in srgb, var(--hn) 14%, transparent); --hn-l: color-mix(in srgb, var(--hn) 38%, transparent); }
+.rt-cv-hn .rt-cv-view a, .rt-cv-hn .rt-cv-rich a { color: var(--hn); text-decoration: none; border-bottom: 1px solid var(--hn-l); }
+.rt-cv-hn .rt-cv-view p, .rt-cv-hn .rt-cv-view .kd-out > div { margin: 0; }
+.rt-cv-hn .rt-cv-view strong { font-weight: 800; }
+/* bullets: pen-drawn marks, one per marker (* - + . ~ =) */
+.rt-cv-hn ul.bulleted-list { list-style: none !important; padding-left: .2em !important; margin: .2em 0 !important; }
+.rt-cv-hn ul.bulleted-list > li:not(.kd-todo)::before { content: '' !important; font-size: 1em !important; display: inline-block !important; flex: none; width: 1em !important; min-width: 1em !important; height: 1em; margin: 0 .5em 0 .1em !important; vertical-align: -.14em; background-color: transparent; color: var(--hn) !important; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+.rt-cv-hn ul.bulleted-list > li:not(.kd-todo):hover::before { transform: scale(1.2) rotate(-4deg); }
+.rt-cv-hn ul.bulleted-list:not([class*=kd-bl-]) > li:not(.kd-todo)::before { background: radial-gradient(circle, var(--hn) 0 27%, color-mix(in srgb, var(--hn) 30%, transparent) 30% 50%, transparent 53%) !important; }
+.rt-cv-hn ul.kd-bl-dash > li:not(.kd-todo)::before { background: linear-gradient(var(--hn), var(--hn)) center / 70% .16em no-repeat !important; }
+.rt-cv-hn ul.kd-bl-plus > li:not(.kd-todo)::before { background: linear-gradient(var(--hn), var(--hn)) center / 70% .16em no-repeat, linear-gradient(var(--hn), var(--hn)) center / .16em 70% no-repeat !important; }
+.rt-cv-hn ul.kd-bl-ring > li:not(.kd-todo)::before { width: .62em !important; min-width: .62em !important; height: .62em; margin: 0 .78em 0 .27em !important; vertical-align: -.09em; border: .15em solid var(--hn); border-radius: 50%; box-shadow: .1em .09em 0 -.02em var(--hn-l); }
+.rt-cv-hn ul.kd-bl-diamond > li:not(.kd-todo)::before { background: linear-gradient(var(--hn), var(--hn)) center / .44em .44em no-repeat !important; transform: rotate(45deg); vertical-align: -.14em !important; }
+.rt-cv-hn ul.kd-bl-arrow > li:not(.kd-todo)::before { background: linear-gradient(var(--hn), var(--hn)) center 33% / 70% .14em no-repeat, linear-gradient(var(--hn), var(--hn)) center 67% / 70% .14em no-repeat !important; }
+.rt-cv-hn ul.bulleted-list > li.kd-todo::before { content: none !important; display: none !important; }
+/* checkboxes: a rounded accent box that fills with a tick when done */
+.rt-cv-hn li.kd-todo { list-style: none; } .rt-cv-hn li.kd-todo.done { opacity: .6; }
+.rt-cv-hn li.kd-todo.done { text-decoration: line-through; text-decoration-color: var(--hn-l); }
+.rt-cv-hn .kd-tick, .rt-cv-rich .vtick { display: inline-block; position: relative; box-sizing: border-box; width: 1.05em; height: 1.05em; margin: 0 .55em 0 .1em; vertical-align: -.16em; border: .13em solid var(--hn); border-radius: .3em; background: transparent !important; box-shadow: none; transition: background .15s, transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+.rt-cv-hn .kd-tick::before { content: none !important; }
+.rt-cv-hn .kd-tick[aria-checked=true], .rt-cv-rich .vtick.done { background: var(--hn) !important; }
+.rt-cv-hn .kd-tick[aria-checked=true]::after, .rt-cv-rich .vtick.done::after { content: ''; position: absolute; left: 26%; top: 6%; width: 28%; height: 56%; border: solid var(--hn-ink, #0b1020); border-width: 0 .14em .14em 0; transform: rotate(45deg); }
+.rt-cv-hn .kd-tick:hover, .rt-cv-rich .vtick:hover { transform: scale(1.15); }
+/* tables: a tinted header, soft stripes and a rounded outline */
+.rt-cv-hn table { border-collapse: separate; border-spacing: 0; margin: .6em 0; border: 1px solid var(--hn-l); border-radius: .6em; overflow: hidden; background: transparent; max-width: 100%; }
+.rt-cv-hn th, .rt-cv-hn td { padding: .4em .85em; text-align: left; border: 0; border-top: 1px solid color-mix(in srgb, var(--hn) 20%, transparent); background: transparent; color: inherit; }
+.rt-cv-hn th { background: color-mix(in srgb, var(--hn) 24%, transparent); color: inherit; font-weight: 800; border-top: 0; }
+.rt-cv-hn tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--hn) 8%, transparent); }
+.rt-cv-hn tbody tr:hover td { background: var(--hn-t); }
+.rt-cv-hn td + td, .rt-cv-hn th + th { border-left: 1px solid color-mix(in srgb, var(--hn) 16%, transparent); }
+/* quotes: each marker has its own look (> plain, !> warning, ?> note, >> pull quote, %> gradient) */
+.rt-cv-hn blockquote { margin: .5em 0; padding: .45em .9em; border: 0; border-left: .22em solid var(--hn); border-radius: 0 .55em .55em 0; background: color-mix(in srgb, var(--hn) 9%, transparent); color: inherit; }
+.rt-cv-hn blockquote.kd-bq-neon { --q: #fbbf24; border-left-color: var(--q); background: color-mix(in srgb, var(--q) 13%, transparent); box-shadow: 0 0 .9em color-mix(in srgb, var(--q) 22%, transparent); }
+.rt-cv-hn blockquote.kd-bq-glass { --q: #60a5fa; border: 1px solid color-mix(in srgb, var(--q) 45%, transparent); border-left-width: .22em; border-left-color: var(--q); border-radius: .55em; background: color-mix(in srgb, var(--q) 12%, transparent); backdrop-filter: blur(4px); }
+.rt-cv-hn blockquote.kd-bq-pull { border-left: 0; border-top: 1px solid var(--hn-l); border-bottom: 1px solid var(--hn-l); border-radius: 0; background: transparent; text-align: center; font-size: 1.18em; font-style: italic; font-weight: 600; padding: .6em 1em; }
+.rt-cv-hn blockquote.kd-bq-gradient { border-left: 0; border-radius: .55em; background: linear-gradient(120deg, color-mix(in srgb, var(--hn) 30%, transparent), color-mix(in srgb, #a78bfa 24%, transparent)); font-weight: 600; }
+/* code: tinted chips and an accent-edged block */
+.rt-cv-hn code:not([class]) { font: .88em ui-monospace, Menlo, monospace; color: var(--hn); background: var(--hn-t); border: 1px solid var(--hn-l); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; margin: 0 1px; white-space: break-spaces; }
+.rt-cv-hn pre { margin: .7em 0; padding: .8em 1em; background: color-mix(in srgb, currentColor 7%, transparent); border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-left: .25em solid var(--hn); border-radius: .25em .6em .6em .25em; overflow: auto; line-height: 1.55; white-space: pre; }
+.rt-cv-hn pre code { background: none; border: 0; padding: 0; color: inherit; }
+.rt-cv-hn hr, .rt-cv-hn hr.kd-hr { border: 0; height: 2px; margin: 1em 0; background: linear-gradient(90deg, transparent, var(--hn), transparent); opacity: .7; }
+/* the editing page uses the same looks */
+.rt-cv-hn .rt-cv-rich .vl-li .vm:not(.on) { color: var(--hn); font-weight: 900; }
+.rt-cv-hn .rt-cv-rich .vl-q { opacity: 1; border-left: .22em solid var(--hn); border-radius: 0 .55em .55em 0; background: color-mix(in srgb, var(--hn) 9%, transparent); padding: .2em .8em; margin: .15em 0; }
+.rt-cv-hn .rt-cv-rich .vq-bang { --q: #fbbf24; border-left-color: var(--q); background: color-mix(in srgb, var(--q) 13%, transparent); }
+.rt-cv-hn .rt-cv-rich .vq-ask { --q: #60a5fa; border-left-color: var(--q); background: color-mix(in srgb, var(--q) 12%, transparent); }
+.rt-cv-hn .rt-cv-rich .vq-pull { border-left: 0; text-align: center; font-style: italic; font-weight: 600; border-radius: 0; border-top: 1px solid var(--hn-l); border-bottom: 1px solid var(--hn-l); background: transparent; }
+.rt-cv-hn .rt-cv-rich .vq-grad { border-left: 0; border-radius: .55em; background: linear-gradient(120deg, color-mix(in srgb, var(--hn) 30%, transparent), color-mix(in srgb, #a78bfa 24%, transparent)); }
+.rt-cv-hn .rt-cv-rich .vl-tbl { background: color-mix(in srgb, var(--hn) 10%, transparent); border-left: 1px solid var(--hn-l); border-right: 1px solid var(--hn-l); padding: .1em .7em; opacity: 1; color: inherit; }
+.rt-cv-hn .rt-cv-rich .vl-tbl.vl-th { background: color-mix(in srgb, var(--hn) 26%, transparent); font-weight: 700; border-top: 1px solid var(--hn-l); border-radius: .5em .5em 0 0; }
+.rt-cv-hn .rt-cv-rich .vl-tbl.vl-tsep { font-size: .5em; min-height: 0; line-height: 1; padding: 0 .7em; background: var(--hn-l); color: transparent; overflow: hidden; height: 2px; }
+.rt-cv-hn .rt-cv-rich .vl-tbl.vl-tend { border-bottom: 1px solid var(--hn-l); border-radius: 0 0 .5em .5em; }
+.rt-cv-hn .rt-cv-rich .vt code { color: var(--hn); }
+.rt-cv-hn .rt-cv-rich .vl-done { opacity: .6; text-decoration: line-through; text-decoration-color: var(--hn-l); }
+.rt-cv-hn .rt-cv-rich .vl-th { font-weight: 700; }
+.rt-cv-hn .rt-cv-rich .vl-todo.vl-li { padding-left: 0; text-indent: 0; } .rt-cv-hn .rt-cv-rich .vl-todo .vm:not(.on) { display: inline-block; width: 0; overflow: hidden; }
+.rt-cv-hn blockquote, .rt-cv-hn blockquote * { color: inherit !important; text-shadow: none !important; }
+.rt-cv-hn th { border-bottom: 0 !important; box-shadow: none !important; }
+.rt-cv-hn .kd-tick[aria-checked=true] { border-color: var(--hn) !important; }
+.rt-cv-hn .rt-cv-view th { background: color-mix(in srgb, var(--hn) 24%, transparent) !important; background-image: none !important; }
+.rt-cv-hn .rt-cv-view td { background-image: none !important; }
+.rt-cv-hn .rt-cv-view blockquote.kd-bq-neon { border-left-color: #fbbf24 !important; background: color-mix(in srgb, #fbbf24 13%, transparent) !important; background-image: none !important; }
+.rt-cv-hn .rt-cv-view blockquote.kd-bq-glass { border-color: color-mix(in srgb, #60a5fa 45%, transparent) !important; border-left-color: #60a5fa !important; background: color-mix(in srgb, #60a5fa 12%, transparent) !important; background-image: none !important; }

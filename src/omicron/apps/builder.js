@@ -1454,22 +1454,27 @@ function RT(P, root, opt) {
   function kRender(root, value, caret, end) {
     if (end == null || end < caret) end = caret;
     root.textContent = ''; let pos = 0;
-    value.split('\n').forEach((ln) => {
+    const all = value.split('\n');
+    all.forEach((ln, li) => {
       const div = document.createElement('div'), info = kLine(ln), on = caret != null && end >= pos && caret <= pos + ln.length, base = pos + info.mk.length;
       div.className = 'vl vl-' + info.t + (on ? ' on' : '');
+      if (info.t === 'q') { const qm = info.mk.trim(); div.className += ' ' + ({ '!>': 'vq-bang', '?>': 'vq-ask', '>>': 'vq-pull', '%>': 'vq-grad' }[qm] || 'vq-plain'); }
+      if (info.t === 'raw' && /^\s*\|/.test(ln)) { const sep = /^\s*\|[\s:|-]+\|?\s*$/.test(ln) && /-/.test(ln); div.className += ' vl-tbl' + (sep ? ' vl-tsep' : ''); const nx = all[li + 1] || '', isTbl = (t) => /^\s*\|/.test(t); if (!sep && /^\s*\|[\s:|-]+\|?\s*$/.test(nx) && /-/.test(nx)) div.className += ' vl-th'; if (!isTbl(nx)) div.className += ' vl-tend'; }
       if (info.mk) {
         const mkr = document.createElement('span');
-        if (on) { mkr.className = 'vm on'; mkr.textContent = info.mk; } else { mkr.className = 'vm'; mkr.contentEditable = 'false'; mkr.dataset.raw = info.mk; if (info.t === 'li') mkr.textContent = '\u2022'; }
+        if (on) { mkr.className = 'vm on'; mkr.textContent = info.mk; } else { mkr.className = 'vm'; mkr.contentEditable = 'false'; mkr.dataset.raw = info.mk; if (info.t === 'li') mkr.textContent = { '-': '\u2013', '*': '\u2022', '+': '+', '.': '\u25CB', '~': '\u25C6', '=': '=' }[info.mk.trim()] || '\u2022'; }
         div.append(mkr);
       }
-      let at = 0;
-      (info.t === 'raw' ? [] : kTokens(info.c)).forEach((tk) => {
-        if (tk.s > at) div.append(document.createTextNode(info.c.slice(at, tk.s)));
-        const sp = document.createElement('span'), touch = on && end >= base + tk.s && caret <= base + tk.e;
+      let at = 0, cc = info.c, base2 = base;
+      const bx = !on && info.t === 'li' ? /^\[([ xX])\] /.exec(info.c) : null;
+      if (bx) { const tk0 = document.createElement('span'); tk0.className = 'vtick' + (bx[1] === ' ' ? '' : ' done'); tk0.contentEditable = 'false'; tk0.dataset.raw = bx[0]; tk0.setAttribute('role', 'checkbox'); tk0.setAttribute('aria-checked', bx[1] === ' ' ? 'false' : 'true'); div.append(tk0); cc = info.c.slice(4); base2 = base + 4; if (bx[1] !== ' ') div.classList.add('vl-done'); div.classList.add('vl-todo'); } else if (!on && info.t === 'li' && /^\[[ xX]\] /.test(info.c)) div.classList.add('vl-todo');
+      (info.t === 'raw' ? [] : kTokens(cc)).forEach((tk) => {
+        if (tk.s > at) div.append(document.createTextNode(cc.slice(at, tk.s)));
+        const sp = document.createElement('span'), touch = on && end >= base2 + tk.s && caret <= base2 + tk.e;
         if (touch) { sp.className = 'vt on'; sp.textContent = tk.raw; } else { sp.className = 'vt'; sp.contentEditable = 'false'; sp.dataset.raw = tk.raw; sp.innerHTML = tk.html; }
         div.append(sp); at = tk.e;
       });
-      if (at < info.c.length) div.append(document.createTextNode(info.c.slice(at)));
+      if (at < cc.length) div.append(document.createTextNode(cc.slice(at)));
       if (!ln) div.append(document.createElement('br'));
       root.append(div); pos += ln.length + 1;
     });
@@ -1577,6 +1582,8 @@ function RT(P, root, opt) {
     // a click on a closed piece breaks it open with the caret inside it (it used to select the whole piece instead)
     root.addEventListener('mousedown', () => { r.gx = null; });
     root.addEventListener('click', (e) => {
+      const tick = e.target.closest && e.target.closest('.vtick');
+      if (tick && root.contains(tick) && !r.composing) { const par = tick.parentNode, a = kRawPos(root, par, Array.prototype.indexOf.call(par.childNodes, tick)), v = r.value; if (/^\[[ xX]\]/.test(v.slice(a, a + 3))) { const sl = getSel(); put(v.slice(0, a + 1) + (v[a + 1] === ' ' ? 'x' : ' ') + v.slice(a + 2), sl[1]); } return; }
       const t = e.target.closest && e.target.closest('.vt:not(.on)'); if (!t || !root.contains(t) || r.composing) return;
       const raw = t.dataset.raw || '', par = t.parentNode, a = kRawPos(root, par, Array.prototype.indexOf.call(par.childNodes, t)), rc = t.getBoundingClientRect();
       const f = rc.width ? Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width)) : 1, c = a + Math.max(0, Math.min(raw.length, Math.round(f * raw.length)));
@@ -1617,7 +1624,7 @@ function RT(P, root, opt) {
   const vSvg = (name, s, w) => { const set = window.PHV_ALL || {}, inner = set[String(name == null ? '' : name).trim().toLowerCase()] || ''; return '<svg width="' + s + '" height="' + s + '" style="pointer-events:none;width:' + s + 'px;height:' + s + 'px;max-width:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; };
   function paintCanvas(id, p, e) {
     const st = cvs[id] || (cvs[id] = { strokes: [], el: e }), mode = p.mode === 'text' ? 'text' : 'draw';
-    e.className = 'rt-canvas rt-cv-' + mode; e.style.background = mode === 'text' ? p.tbg || '#1b2033' : p.bg || '#ffffff'; e.style.borderRadius = num(p.radius) + 'px';
+    e.className = 'rt-canvas rt-cv-' + mode + (mode === 'text' && p.look !== 'classic' ? ' rt-cv-hn' : ''); if (mode === 'text') { e.style.setProperty('--hn', p.accent || '#5eead4'); e.style.setProperty('--hn-ink', '#0b1020'); } e.style.background = mode === 'text' ? p.tbg || '#1b2033' : p.bg || '#ffffff'; e.style.borderRadius = num(p.radius) + 'px';
     if (st.mode !== mode) {
       st.mode = mode; e.textContent = ''; st.cv = st.view = st.rich = null; st.key = null;
       if (mode === 'draw') {
@@ -2215,10 +2222,10 @@ register('orb', { name: 'Orb', cat: 'UI', group: 'Basic', kind: 'component', ico
   props: { ostyle: 'pearl', accent: '#19c3e6', icon: '', text: '', dia: 52, size: 22, color: '', enabled: true, visible: true }, events: [['clicked', 'is clicked']],
   schema: [['ostyle', 'Orb style', 'stylepick', 'Appearance', { styles: 'orb' }], ['accent', 'Orb color', 'color', 'Appearance'], ['dia', 'Orb size', 'num', 'Appearance', { min: 12 }], ['icon', 'Icon (optional)', 'vicon', 'Appearance'], ['text', 'Text (optional)', 'text', 'Appearance'], ['size', 'Icon / text size', 'num', 'Appearance', { min: 4 }], ['color', 'Icon / text color', 'color', 'Appearance'], ['enabled', 'Can be pressed', 'bool', 'Behavior'], OPACITY, BLUR, VISIBLE] });
 register('canvas', { name: 'Canvas', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'canvas', tip: 'A drawing canvas (pen and eraser) or a text canvas that shows Dark Keydown', geo: { w: 360, h: 240, always: true },
-  props: { mode: 'draw', bg: '', radius: 12, pen: '#1b2033', penSize: 4, tool: 'pen', canDraw: true, text: '# Hello!\n\nWrite **Keydown** here.', tbg: '#1b2033', headers: 'plain', color: '', size: 17, pad: 16, editable: false, visible: true }, events: [['drawn', 'gets a stroke (draw canvas)'], ['changed', 'text changes (text canvas)']],
+  props: { mode: 'draw', bg: '', radius: 12, pen: '#1b2033', penSize: 4, tool: 'pen', canDraw: true, text: '# Hello!\n\nWrite **Keydown** here.', tbg: '#1b2033', headers: 'plain', look: 'humidnotes', accent: '#5eead4', color: '', size: 17, pad: 16, editable: false, visible: true }, events: [['drawn', 'gets a stroke (draw canvas)'], ['changed', 'text changes (text canvas)']],
   schema: [['mode', 'Kind of canvas', ['draw', 'text'], 'Canvas'], ['bg', 'Background', 'color', 'Appearance', { show: (p) => p.mode !== 'text' }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }],
     ['pen', 'Pen color', 'color', 'Drawing', { show: (p) => p.mode !== 'text' }], ['penSize', 'Pen size', 'num', 'Drawing', { min: 1, show: (p) => p.mode !== 'text' }], ['tool', 'Tool', ['pen', 'eraser'], 'Drawing', { show: (p) => p.mode !== 'text' }], ['canDraw', 'People can draw', 'bool', 'Drawing', { show: (p) => p.mode !== 'text' }],
-    ['text', 'Text', 'area', 'Text', { show: (p) => p.mode === 'text' }], ['tbg', 'Background color', 'color', 'Text', { show: (p) => p.mode === 'text' }], ['headers', 'Headers', ['plain', 'styled'], 'Text', { show: (p) => p.mode === 'text' }], ['color', 'Text color', 'color', 'Text', { show: (p) => p.mode === 'text' }], ['size', 'Text size', 'num', 'Text', { min: 1, show: (p) => p.mode === 'text' }], ['pad', 'Padding', 'num', 'Text', { min: 0, show: (p) => p.mode === 'text' }], ['editable', 'People can edit', 'bool', 'Text', { show: (p) => p.mode === 'text' }],
+    ['text', 'Text', 'area', 'Text', { show: (p) => p.mode === 'text' }], ['tbg', 'Background color', 'color', 'Text', { show: (p) => p.mode === 'text' }], ['headers', 'Headers', ['plain', 'styled'], 'Text', { show: (p) => p.mode === 'text' }], ['look', 'Look', ['humidnotes', 'classic'], 'Text', { show: (p) => p.mode === 'text' }], ['accent', 'Accent color', 'color', 'Text', { show: (p) => p.mode === 'text' && p.look !== 'classic' }], ['color', 'Text color', 'color', 'Text', { show: (p) => p.mode === 'text' }], ['size', 'Text size', 'num', 'Text', { min: 1, show: (p) => p.mode === 'text' }], ['pad', 'Padding', 'num', 'Text', { min: 0, show: (p) => p.mode === 'text' }], ['editable', 'People can edit', 'bool', 'Text', { show: (p) => p.mode === 'text' }],
     OPACITY, BLUR, VISIBLE] });
 register('vicon', { name: 'Icon', cat: 'Media', group: 'Pictures', kind: 'component', icon: 'image', tip: 'A Vadivam icon (pick one from the library)', geo: { w: 64, h: 64, always: true },
   props: { name: 'star', size: 40, color: '#ffffff', stroke: 1.6, visible: true }, events: [],
