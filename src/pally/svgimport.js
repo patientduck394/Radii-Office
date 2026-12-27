@@ -63,11 +63,11 @@
     return subs.filter(function (s) { return s.nodes.length > 1; });
   }
   var K = 0.5522847498;
-  function ellipseSub(cx, cy, rx, ry) { var n = [node(cx, cy - ry), node(cx + rx, cy), node(cx, cy + ry), node(cx - rx, cy)]; n[0].ox = rx * K; n[0].ix = -rx * K; n[1].oy = ry * K; n[1].iy = -ry * K; n[2].ox = -rx * K; n[2].ix = rx * K; n[3].oy = -ry * K; n[3].iy = ry * K; return { nodes: n, closed: true }; }
+  function ellipseSub(cx, cy, rx, ry) { var n = [node(cx, cy - ry), node(cx + rx, cy), node(cx, cy + ry), node(cx - rx, cy)]; n[0].ox = rx * K; n[0].ix = rx * K; n[1].oy = ry * K; n[1].iy = ry * K; n[2].ox = -rx * K; n[2].ix = -rx * K; n[3].oy = -ry * K; n[3].iy = -ry * K; return { nodes: n, closed: true }; }
   function rectSub(x, y, w, h, rx, ry) {
     if (!rx && !ry) return { nodes: [node(x, y), node(x + w, y), node(x + w, y + h), node(x, y + h)], closed: true };
     rx = Math.min(rx || ry, w / 2); ry = Math.min(ry || rx, h / 2); var n = [], k = K, add = function (px, py, ox, oy, ix, iy) { var q = node(px, py); q.ox = ox; q.oy = oy; q.ix = ix; q.iy = iy; n.push(q); };
-    add(x + rx, y, 0, 0, -rx * k, 0); add(x + w - rx, y, rx * k, 0, 0, 0); add(x + w, y + ry, 0, 0, 0, -ry * k); add(x + w, y + h - ry, 0, ry * k, 0, 0); add(x + w - rx, y + h, 0, 0, rx * k, 0); add(x + rx, y + h, -rx * k, 0, 0, 0); add(x, y + h - ry, 0, 0, 0, ry * k); add(x, y + ry, 0, -ry * k, 0, 0);
+    add(x + rx, y, 0, 0, rx * k, 0); add(x + w - rx, y, rx * k, 0, 0, 0); add(x + w, y + ry, 0, 0, 0, ry * k); add(x + w, y + h - ry, 0, ry * k, 0, 0); add(x + w - rx, y + h, 0, 0, -rx * k, 0); add(x + rx, y + h, -rx * k, 0, 0, 0); add(x, y + h - ry, 0, 0, 0, -ry * k); add(x, y + ry, 0, -ry * k, 0, 0);
     return { nodes: n, closed: true };
   }
   function xform(sub, m) { return { closed: sub.closed, nodes: sub.nodes.map(function (q) { var p = ap(m, q.x, q.y), o = lin(m, q.ox, q.oy), i = lin(m, q.ix, q.iy); return { x: p[0], y: p[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1] }; }) }; }
@@ -183,17 +183,27 @@
       e.fill = fill; e.stroke = stroke && typeof stroke === 'string' ? stroke : (stroke ? stroke.c1 : null); e.sw = e.stroke ? Math.max(0.1, +sw.toFixed(2)) : 0; var dsh = dashOf(s); if (dsh && e.stroke) e.dash = dsh; if (op < 1) e.opacity = +op.toFixed(3);
       var nm = node.getAttribute('inkscape:label') || node.getAttribute('id'); if (nm) e.name = nm.slice(0, 40); return e;
     }
+    /* Pally draws the outline of a filled shape OUTSIDE its edge, but an SVG outline is centered on the edge: a filled box is pulled in by half the outline so it lands in the same place */
+    function inset(e) { if (e.fill && e.stroke && e.sw > 0) { var d = Math.min(e.sw / 2, Math.min(e.w, e.h) / 2 - 0.5); if (d > 0) { e.x += d; e.y += d; e.w -= 2 * d; e.h -= 2 * d; if (e.radius) e.radius = Math.max(0, +(e.radius - d).toFixed(2)); } } return e; }
+    /* a filled path with an outline becomes the fill and, above it, a centered outline (a pair in one group) */
+    function splitOut(e, gid, op) {
+      if (!(e.fill && e.stroke && e.sw > 0) || op < 0.999) { emit(e, gid); return; }
+      var g2 = uid(); if (gid) gp[g2] = gid; gn[g2] = (e.name || 'Path').slice(0, 40);
+      var ol = JSON.parse(JSON.stringify(e)); ol.id = uid(); ol.fill = null; ol.name = (e.name || 'Path').slice(0, 30) + ' outline';
+      e.stroke = null; e.sw = 0; delete e.dash;
+      emit(e, g2); emit(ol, g2);
+    }
     function shapeEl(n, s, m, op, gid) {
       var tag = n.nodeName.toLowerCase(), a = m[0], b = m[1], c = m[2], d = m[3], sx = Math.hypot(a, b), sy = Math.hypot(c, d), det = a * d - b * c, skew = sx && sy ? (a * c + b * d) / (sx * sy) : 1, native = Math.abs(skew) < 1e-3 && det > 0, rot = Math.atan2(b, a) * 180 / Math.PI;
       var f = function (k, dflt) { return len(n.getAttribute(k), k === 'x' || k === 'width' || k === 'cx' || k === 'rx' ? vw : vh, dflt); };
       if (tag === 'rect') {
         var x = f('x', 0), y = f('y', 0), w = f('width', 0), h = f('height', 0); if (!(w > 0 && h > 0)) return; var rx = n.getAttribute('rx') != null ? f('rx', 0) : null, ry = n.getAttribute('ry') != null ? f('ry', 0) : null; if (rx == null) rx = ry || 0; if (ry == null) ry = rx;
-        if (native && Math.abs(rx * sx - ry * sy) < 0.01) { var ce = ap(m, x + w / 2, y + h / 2), W2 = w * sx, H2 = h * sy, e = PL.T.shape(rx ? 'round' : 'rect', ce[0] - W2 / 2, ce[1] - H2 / 2, W2, H2, null, { rot: +rot.toFixed(3), radius: +(Math.min(rx * sx, W2 / 2, H2 / 2)).toFixed(2) }); var bx = [ce[0] - W2 / 2, ce[1] - H2 / 2, ce[0] + W2 / 2, ce[1] + H2 / 2]; fillStroke(e, s, bx, m, op, n); if (!rot) { } emit(e, gid); return; }
+        if (native && Math.abs(rx * sx - ry * sy) < 0.01) { var ce = ap(m, x + w / 2, y + h / 2), W2 = w * sx, H2 = h * sy, e = PL.T.shape(rx ? 'round' : 'rect', ce[0] - W2 / 2, ce[1] - H2 / 2, W2, H2, null, { rot: +rot.toFixed(3), radius: +(Math.min(rx * sx, W2 / 2, H2 / 2)).toFixed(2) }); var bx = [ce[0] - W2 / 2, ce[1] - H2 / 2, ce[0] + W2 / 2, ce[1] + H2 / 2]; fillStroke(e, s, bx, m, op, n); inset(e); emit(e, gid); return; }
         pathEl(n, s, m, op, gid, [rectSub(x, y, w, h, rx, ry)]); return;
       }
       if (tag === 'circle' || tag === 'ellipse') {
         var cx = f('cx', 0), cy = f('cy', 0), rx2 = tag === 'circle' ? f('r', 0) : f('rx', 0), ry2 = tag === 'circle' ? rx2 : f('ry', 0); if (!(rx2 > 0 && ry2 > 0)) return;
-        if (native) { var cc2 = ap(m, cx, cy), W3 = 2 * rx2 * sx, H3 = 2 * ry2 * sy, e2 = PL.T.shape('circle', cc2[0] - W3 / 2, cc2[1] - H3 / 2, W3, H3, null, { rot: +rot.toFixed(3) }); fillStroke(e2, s, [cc2[0] - W3 / 2, cc2[1] - H3 / 2, cc2[0] + W3 / 2, cc2[1] + H3 / 2], m, op, n); emit(e2, gid); return; }
+        if (native) { var cc2 = ap(m, cx, cy), W3 = 2 * rx2 * sx, H3 = 2 * ry2 * sy, e2 = PL.T.shape('circle', cc2[0] - W3 / 2, cc2[1] - H3 / 2, W3, H3, null, { rot: +rot.toFixed(3) }); fillStroke(e2, s, [cc2[0] - W3 / 2, cc2[1] - H3 / 2, cc2[0] + W3 / 2, cc2[1] + H3 / 2], m, op, n); inset(e2); emit(e2, gid); return; }
         pathEl(n, s, m, op, gid, [ellipseSub(cx, cy, rx2, ry2)]); return;
       }
       var subs;
@@ -204,15 +214,23 @@
     }
     function pathEl(n, s, m, op, gid, subsLocal) {
       var subs = subsLocal.map(function (q) { return xform(q, m); }), hasFill = !(s.fill === 'none') && !(s.fill == null && false);
-      var fillOn = s.fill !== 'none' && s.fill !== 'transparent'; if (fillOn) subs.forEach(function (q) { if (q.nodes.length > 2) q.closed = true; });
+      var fillOn = s.fill !== 'none' && s.fill !== 'transparent', strokeOn = !!s.stroke && s.stroke !== 'none' && s.stroke !== 'transparent' && !(parseFloat(s['stroke-width']) === 0);
+      /* an open outline that also has a fill: the fill closes itself, but the stroke must stay open (a line, not a loop), so it becomes two pieces */
+      var wasOpen = subs.map(function (q) { return !q.closed && q.nodes.length > 2 && fillOn && strokeOn; });
+      if (fillOn) subs.forEach(function (q) { if (q.nodes.length > 2) q.closed = true; });
       var bb = boundsOf(subs), x1 = bb[0], y1 = bb[1], w = bb[2] - bb[0], h = bb[3] - bb[1]; if (w < 0.01) { x1 -= 0.5; w = 1; } if (h < 0.01) { y1 -= 0.5; h = 1; }
-      var allClosed = subs.every(function (q) { return q.closed; });
+      var allClosed = subs.every(function (q) { return q.closed; }) && !wasOpen.some(Boolean);
       if (subs.length > 1 && fillOn && allClosed) {
-        var e = PL.T.shape('compound', x1, y1, w, h, null, { subs: subs.map(function (q) { return pnOf(q, x1, y1, w, h); }), open: false }); fillStroke(e, s, [x1, y1, x1 + w, y1 + h], m, op, n); emit(e, gid); return;
+        var e = PL.T.shape('compound', x1, y1, w, h, null, { subs: subs.map(function (q) { return pnOf(q, x1, y1, w, h); }), open: false }); fillStroke(e, s, [x1, y1, x1 + w, y1 + h], m, op, n); splitOut(e, gid, op); return;
       }
-      subs.forEach(function (q) {
+      subs.forEach(function (q, qi) {
         var b2 = boundsOf([q]), qx = b2[0], qy = b2[1], qw = b2[2] - b2[0], qh = b2[3] - b2[1]; if (qw < 0.01) { qx -= 0.5; qw = 1; } if (qh < 0.01) { qy -= 0.5; qh = 1; }
-        var e2 = PL.T.shape('path', qx, qy, qw, qh, null, { pn: pnOf(q, qx, qy, qw, qh), open: !q.closed }); fillStroke(e2, s, [qx, qy, qx + qw, qy + qh], m, op, n); if (e2.open) e2.fill = null; emit(e2, gid);
+        var e2 = PL.T.shape('path', qx, qy, qw, qh, null, { pn: pnOf(q, qx, qy, qw, qh), open: !q.closed }); fillStroke(e2, s, [qx, qy, qx + qw, qy + qh], m, op, n);
+        if (wasOpen[qi]) {
+          e2.stroke = null; e2.sw = 0; delete e2.dash; emit(e2, gid);
+          var e3 = PL.T.shape('path', qx, qy, qw, qh, null, { pn: pnOf(q, qx, qy, qw, qh), open: true }); fillStroke(e3, s, [qx, qy, qx + qw, qy + qh], m, op, n); e3.fill = null; if (e2.name) e3.name = e2.name + ' line'; emit(e3, gid); return;
+        }
+        if (e2.open) e2.fill = null; splitOut(e2, gid, op);
       });
     }
     function textEl(n, s, m, op, gid) {
