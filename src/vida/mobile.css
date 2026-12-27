@@ -1,0 +1,75 @@
+/* Vida for phones: the same editor, laid out for a thumb. The preview sits on top, the timeline below it, a tab bar at the bottom,
+   and the Library and Inspector slide up as sheets. Everything is scoped to html.vm (set by mobile.js on narrow screens and on /vida/mobile/). */
+html.vm, html.vm body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+html.vm body { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+html.vm input, html.vm textarea, html.vm [contenteditable] { user-select: text; -webkit-user-select: text; }
+html.vm #bg-canvas { display: none; }
+html.vm #app { padding: max(6px, env(safe-area-inset-top)) 6px 0; padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); height: 100dvh; bottom: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(176px, 38dvh) auto; grid-template-areas: "top" "main" "tl" "bar"; gap: 6px; }
+html.vm #top { grid-area: top; margin: 0; padding: 6px 8px; border-radius: 18px; gap: 4px; }
+html.vm #main { grid-area: main; display: block; position: relative; min-height: 0; }
+html.vm #timeline { grid-area: tl; margin: 0; border-radius: 18px; grid-template-rows: 44px minmax(0, 1fr); }
+html.vm #vsplit { display: none; }
+/* header: logo, name, undo, redo, export. The rest lives under More. */
+html.vm .brand b, html.vm #top .vr, html.vm #break, html.vm #settings, html.vm #hub, html.vm #open, html.vm #save { display: none; }
+html.vm .brand .logo { width: 34px; height: 34px; border-radius: 10px; }
+html.vm .title { flex: 1; min-width: 0; width: auto; height: 40px; font-size: 16px; }
+html.vm #top .sp { display: none; }
+html.vm #top .ib { width: 40px; height: 40px; }
+html.vm #export { font-size: 0; gap: 0; width: 44px; height: 40px; padding: 0; justify-content: center; }
+html.vm #export svg { width: 20px; height: 20px; }
+/* preview and transport */
+html.vm #center { height: 100%; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
+html.vm #viewport { border-radius: 18px; }
+html.vm #transport { padding: 5px 6px; gap: 2px; border-radius: 16px; flex-wrap: nowrap; overflow: hidden; }
+html.vm #transport .ib { width: 40px; height: 40px; flex: none; } html.vm .ib.play { width: 52px; height: 42px; }
+html.vm #time { font-size: 16px; margin-left: 6px; } html.vm #total { font-size: 12px; margin-left: 2px; white-space: nowrap; }
+html.vm #loop, html.vm #vzoomout, html.vm #vzoomin { display: none; } html.vm #vzoom { min-width: 0; padding: 0 6px; }
+html.vm .hd { width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 8px; touch-action: none; }
+html.vm .selbox, html.vm #ov { touch-action: none; }
+/* timeline: touch-size buttons, a narrower name column, clips you can drag */
+html.vm #tltools { overflow-x: auto; overflow-y: hidden; gap: 2px; padding: 0 6px; scrollbar-width: none; flex-wrap: nowrap; }
+html.vm #tltools::-webkit-scrollbar { display: none; }
+html.vm #tltools > * { flex: none; }
+html.vm #tltools .ib { width: 40px; height: 40px; } html.vm #tltools .tg { height: 36px; }
+html.vm #tlhint, html.vm #tzoom, html.vm #tltools .vr { display: none; }
+html.vm #tlwrap { grid-template-columns: 74px minmax(0, 1fr); }
+html.vm .tname { padding: 0 4px 0 8px; font-size: 11px; gap: 2px; } html.vm .tname .ib { width: 24px; height: 24px; }
+html.vm #tlscroll { touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; }
+html.vm .clip { touch-action: none; } html.vm .edge { width: 20px; touch-action: none; }
+html.vm #ruler { touch-action: none; height: 32px; } html.vm #tlcorner { height: 32px; }
+html.vm .trow, html.vm .tname { height: 46px; }
+html.vm .asset .x { display: grid; }
+/* bottom tab bar */
+#vmbar { display: none; }
+html.vm #vmbar { grid-area: bar; display: flex; gap: 2px; padding: 4px 4px max(6px, env(safe-area-inset-bottom)); margin: 0 -6px; background: rgba(255, 255, 255, .96); border-top: 1px solid var(--line); position: relative; z-index: 70; }
+html.vm #vmbar button { flex: 1; min-width: 0; height: 50px; border: 0; border-radius: 14px; background: transparent; display: grid; place-items: center; align-content: center; gap: 1px; color: #475569; font-size: 10.5px; font-weight: 700; padding: 0; }
+html.vm #vmbar button svg { width: 22px; height: 22px; }
+html.vm #vmbar button.on { background: rgba(6, 182, 212, .14); color: var(--cy2); }
+html.vm #vmbar button:active { transform: scale(.94); }
+html.vm #vmbar button:disabled { opacity: .35; }
+/* the Library (left) and Inspector (right) become sheets that slide up */
+html.vm #left, html.vm #right { position: fixed; left: 6px; right: 6px; bottom: calc(60px + max(6px, env(safe-area-inset-bottom))); top: auto; height: min(64dvh, 560px); z-index: 60; border-radius: 22px; transform: translateY(calc(100% + 80px)); transition: transform .28s cubic-bezier(.2, .8, .2, 1); box-shadow: 0 -10px 40px -10px rgba(15, 23, 42, .4); background: rgba(255, 255, 255, .98); }
+html.vm #left.vmopen, html.vm #right.vmopen { transform: none; }
+html.vm #left .tabs { overflow-x: auto; scrollbar-width: none; } html.vm #left .tabs::-webkit-scrollbar { display: none; } html.vm .tabs button { flex: none; min-width: 64px; height: 40px; }
+html.vm #lbody, html.vm #rbody { padding: 12px; -webkit-overflow-scrolling: touch; }
+html.vm #vmback { position: fixed; inset: 0; z-index: 55; background: rgba(15, 23, 42, .25); }
+html.vm .fr { grid-template-columns: 78px minmax(0, 1fr); }
+html.vm .fr input[type=number], html.vm .fr input[type=text], html.vm .fr select, html.vm .fr textarea, html.vm input, html.vm select, html.vm textarea { font-size: 16px; }
+html.vm .fr input[type=number], html.vm .fr input[type=text], html.vm .fr select { height: 38px; }
+html.vm .seg button, html.vm .presets button { height: 36px; } html.vm .kf { width: 32px; height: 32px; }
+html.vm .assets { grid-template-columns: repeat(3, minmax(0, 1fr)); } html.vm .grid2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html.vm .btn { height: 40px; }
+html.vm .card { width: min(480px, 94vw); max-height: 86dvh; }
+/* the More sheet */
+#vmmore { display: none; }
+html.vm #vmmore.vmopen { display: grid; position: fixed; left: 6px; right: 6px; bottom: calc(60px + max(6px, env(safe-area-inset-bottom))); z-index: 60; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px; border-radius: 22px; background: rgba(255, 255, 255, .98); box-shadow: 0 -10px 40px -10px rgba(15, 23, 42, .4); border: 1px solid var(--line); }
+html.vm #vmmore button { height: 74px; border: 1px solid var(--line); border-radius: 16px; background: #fff; display: grid; place-items: center; align-content: center; gap: 4px; font-weight: 700; font-size: 12px; color: #334155; }
+html.vm #vmmore button svg { width: 24px; height: 24px; color: var(--cy2); }
+/* a phone held sideways: preview on the left, timeline on the right */
+html.vm.vl #app { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top top" "main tl" "bar bar"; }
+html.vm.vl #timeline { grid-template-rows: 40px minmax(0, 1fr); }
+html.vm.vl #left, html.vm.vl #right, html.vm.vl #vmmore.vmopen { left: auto; right: 6px; width: min(420px, 60vw); height: min(72dvh, 340px); }
+html.vm.vl #vmbar button { height: 40px; grid-auto-flow: column; gap: 6px; font-size: 11px; } html.vm.vl #vmbar button svg { width: 18px; height: 18px; }
+html.vm.vl #left, html.vm.vl #right { bottom: calc(46px + max(4px, env(safe-area-inset-bottom))); } html.vm.vl #vmmore.vmopen { bottom: calc(46px + max(4px, env(safe-area-inset-bottom))); }
+html.vm #left, html.vm #right, html.vm #top, html.vm #main > *, html.vm #timeline { animation: none !important; }
+html.vm #left:not(.vmopen), html.vm #right:not(.vmopen) { visibility: hidden; transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s .28s; }
