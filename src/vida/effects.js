@@ -283,7 +283,7 @@
         const c1 = co, c2 = opp ? si : -si, c3 = opp ? -si : si, c4 = co, A0 = s + (opp ? r : r) * si, B0 = opp ? -r + r * co : r - r * co;
         const q00 = c1, q01 = sg * c2, q10 = sg * c3, q11 = c4, qa = A0 - c1 * um, qb = sg * B0 - sg * c3 * um;
         // K = M Q M^T, t = O - K O + M q  (M has columns ea and eb)
-        const M = [[ea[0], eb[0]], [ea[1], eb[1]]], QM = [[q00 * M[0][0] + q01 * M[1][0], q00 * M[0][1] + q01 * M[1][1]], [q10 * M[0][0] + q11 * M[1][0], q10 * M[0][1] + q11 * M[1][1]]];
+        const M = [[ea[0], eb[0]], [ea[1], eb[1]]], QM = [[q00 * M[0][0] + q01 * M[0][1], q00 * M[1][0] + q01 * M[1][1]], [q10 * M[0][0] + q11 * M[0][1], q10 * M[1][0] + q11 * M[1][1]]];   // Q times M-transposed
         const K = [[M[0][0] * QM[0][0] + M[0][1] * QM[1][0], M[0][0] * QM[0][1] + M[0][1] * QM[1][1]], [M[1][0] * QM[0][0] + M[1][1] * QM[1][0], M[1][0] * QM[0][1] + M[1][1] * QM[1][1]]];
         const Mq = [M[0][0] * qa + M[0][1] * qb, M[1][0] * qa + M[1][1] * qb], tx = O[0] - (K[0][0] * O[0] + K[0][1] * O[1]) + Mq[0], ty = O[1] - (K[1][0] * O[0] + K[1][1] * O[1]) + Mq[1];
         const b = slice(Math.max(0, u0 - 0.6), Math.min(L, u1 + 0.6)); x.setTransform(K[0][0], K[1][0], K[0][1], K[1][1], tx, ty); x.drawImage(src, b[0], b[1], b[2], b[3], b[0], b[1], b[2], b[3]);
