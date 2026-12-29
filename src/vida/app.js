@@ -983,8 +983,12 @@
   // ---------- export ----------
   $('export').onclick = () => {
     if (V.endTime() <= 0) { toast('Add something to the timeline first'); return; } pause();
-    const c = modal('<h2>Export video</h2><p class="note">Vida records the preview in real time, so the export takes as long as your video. Keep this tab open and in front.</p><div class="presets" id="exq"></div><div class="bar" hidden id="exbar"><i></i></div><p class="note" id="exmsg"></p><div class="row"><button class="btn" id="exc">Cancel</button><button class="btn" id="exf">Save a still frame (PNG)</button><button class="btn" id="exm" title="Record the video, then send it straight to MangoTube">Export and send to MangoTube</button><button class="btn pri" id="exg">Start export</button></div>');
+    const c = modal('<h2>Export video</h2><p class="note" id="exnote"></p><div class="presets" id="exq"></div><div class="presets" id="exs"></div><div class="bar" hidden id="exbar"><i></i></div><p class="note" id="exmsg"></p><div class="row"><button class="btn" id="exc">Cancel</button><button class="btn" id="exf">Save a still frame (PNG)</button><button class="btn" id="exm" title="Record the video, then send it straight to MangoTube">Export and send to MangoTube</button><button class="btn pri" id="exg">Start export</button></div>');
     let bits = 8e6; const q = c.querySelector('#exq'); [['Good', 5e6], ['Better', 8e6], ['Best', 14e6]].forEach(([n, b], i) => { const x = el('button', i === 1 ? 'on' : '', n); x.onclick = () => { bits = b; Array.from(q.children).forEach((y) => y.classList.toggle('on', y === x)); }; q.appendChild(x); });
+    // two ways to export: Fast draws every frame at its exact time and encodes it (not tied to the clock, so a slow moment cannot make the video stutter), Real time records the preview as it plays
+    fastMode = !!V.fastExport; const sp = c.querySelector('#exs'), nt = c.querySelector('#exnote');
+    const noteFor = () => { nt.textContent = fastMode ? 'Fast export draws every frame at its exact time, so it is smooth even if your computer lags, and it usually finishes much faster than the video is long. It makes a WebM file (plays in Chrome, Firefox, Edge and most phones).' : 'Real time records the preview as it plays, so it takes as long as your video. Keep this tab open and in front. It makes an MP4 file where the browser can.'; };
+    if (V.fastExport) [['Fast (WebM)', true], ['Real time (MP4)', false]].forEach(([n, m]) => { const x = el('button', m === fastMode ? 'on' : '', n); x.onclick = () => { fastMode = m; Array.from(sp.children).forEach((y) => y.classList.toggle('on', y === x)); noteFor(); }; sp.appendChild(x); }); noteFor();
     c.querySelector('#exc').onclick = () => { if (exporting) cancelExport = true; else closeModal(); };
     c.querySelector('#exf').onclick = () => { V.drawFrame(cx, T); cv.toBlob((b) => download(b, (P().name || 'frame') + '.png'), 'image/png'); };
     c.querySelector('#exg').onclick = () => runExport(bits, c);
@@ -992,9 +996,38 @@
     if (window.VidaMango && VidaMango.lite) VidaMango.dressExport(c);
     if (window.VidaMango && VidaMango.linked) { const m = c.querySelector('#exm'); m.classList.add('pri'); c.querySelector('#exg').classList.remove('pri'); }
   };
-  let cancelExport = false;
+  let cancelExport = false, fastMode = true;
   function download(blob, name) { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name.replace(/[^\w .-]+/g, ''); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  // fast export: see export.js
+  async function runFast(bits, card, toMango) {
+    const bar = card.querySelector('#exbar'), msg = card.querySelector('#exmsg'), fps = Math.max(1, P().fps || 30), end = V.endTime();
+    exporting = V.exporting = true; cancelExport = false; if (window.VidaBg) { VidaBg.mode('orange'); VidaBg.paused = true; } $('ov').textContent = ''; bar.hidden = false; ['#exg', '#exm', '#exf'].forEach((q) => { const b = card.querySelector(q); if (b) b.disabled = true; });
+    const waitFor = (e) => new Promise((ok) => { const evs = ['seeked', 'canplay', 'loadeddata'], h = () => { evs.forEach((n) => e.removeEventListener(n, h)); clearTimeout(tm); ok(); }, tm = setTimeout(h, 1500); evs.forEach((n) => e.addEventListener(n, h)); });
+    const ready = async (T) => {   // every video clip that is showing must have finished moving to its frame
+      for (const c of P().clips) {
+        if (c.type !== 'video' || T < c.start - 0.001 || T >= c.start + c.dur) continue; const e = V.mediaEl(c); if (!e) continue;
+        for (let k = 0; k < 4 && (e.seeking || e.readyState < 2); k++) await waitFor(e);
+      }
+    };
+    let blob = null, err = null;
+    try {
+      T = 0; V.pauseAll();
+      blob = await V.fastExport({
+        canvas: cv, width: cv.width, height: cv.height, fps, end, bits,
+        draw: async (t) => { T = t; V.syncMedia(t, false); await ready(t); V.drawFrame(cx, t); },
+        onProgress: (f, text) => { bar.firstChild.style.width = Math.round(f * 100) + '%'; msg.textContent = text; updateTime(); },
+        cancelled: () => cancelExport
+      });
+    } catch (e) { err = e; }
+    V.pauseAll(); exporting = V.exporting = false; if (window.VidaBg) { VidaBg.paused = false; VidaBg.mode('cyan'); }
+    if (err) { console.error(err); msg.textContent = 'Fast export did not work on this computer, so Vida switches to real-time recording...'; ['#exg', '#exm', '#exf'].forEach((q) => { const b = card.querySelector(q); if (b) b.disabled = false; }); bar.firstChild.style.width = '0%'; fastMode = false; return false; }
+    if (!blob || cancelExport) { msg.textContent = 'Export cancelled.'; closeModal(); renderNow(); return true; }
+    const ext = 'webm';
+    if (toMango && window.VidaMango) { const end2 = V.endTime(); V.drawFrame(cx, Math.min(1, end2 / 4)); const thumb = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.82)); closeModal(); seek(0); VidaMango.deliver({ blob, ext, name: P().name || 'My video', duration: end2, w: P().w, h: P().h, thumb }); return true; }
+    download(blob, (P().name || 'video') + '.' + ext); closeModal(); toast('Exported WebM (' + Math.round(blob.size / 1048576 * 10) / 10 + ' MB)'); seek(0); return true;
+  }
   async function runExport(bits, card, toMango) {
+    if (fastMode && V.fastExport && await V.fastExportOk(cv.width, cv.height, Math.max(1, P().fps || 30), bits)) { if (await runFast(bits, card, toMango)) return; }
     if (!window.MediaRecorder) { toast('This browser cannot record video. Try Chrome, Edge or Firefox.'); return; }
     V.initAudio(); exporting = V.exporting = true; cancelExport = false; if (window.VidaBg) { VidaBg.mode('orange'); VidaBg.paused = true; } $('ov').textContent = ''; const bar = card.querySelector('#exbar'), msg = card.querySelector('#exmsg'); bar.hidden = false; card.querySelector('#exg').disabled = true; card.querySelector('#exm').disabled = true; card.querySelector('#exf').disabled = true;
     const end = V.endTime(), stream = cv.captureStream(P().fps); if (V.recDest) V.recDest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
