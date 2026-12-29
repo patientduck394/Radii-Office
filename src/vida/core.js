@@ -189,12 +189,19 @@
   // ---------- storage: autosave to IndexedDB so a reload brings everything back ----------
   const DB = () => new Promise((ok, no) => { const r = indexedDB.open('vida', 1); r.onupgradeneeded = () => { r.result.createObjectStore('assets', { keyPath: 'id' }); r.result.createObjectStore('proj'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const tx = (db, st, mode, f) => new Promise((ok, no) => { const t = db.transaction(st, mode), s = t.objectStore(st), r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); });
+  // Each browser tab keeps its own autosave (sessionStorage gives the tab a name that survives a refresh). Before, every tab shared one slot, so opening a video in a second tab and then refreshing the first tab swapped in the wrong video and mixed up the pictures. A brand new tab still starts from the most recent work, as a loose copy.
+  const TAB = (() => { try { let t = sessionStorage.getItem('vida-tab'); if (!t) { t = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); sessionStorage.setItem('vida-tab', t); V.freshTab = true; } return t; } catch (e) { V.freshTab = true; return 'x' + Math.random().toString(36).slice(2, 8); } })();
+  const mine = (a) => Array.isArray(a.tabs) && a.tabs.indexOf(TAB) >= 0;
   V.store = {
-    saveAsset: (a) => DB().then((db) => tx(db, 'assets', 'readwrite', (s) => s.put({ id: a.id, name: a.name, type: a.type, blob: a.blob, w: a.w, h: a.h, dur: a.dur }))).catch(() => { }),
-    delAsset: (id) => DB().then((db) => tx(db, 'assets', 'readwrite', (s) => s.delete(id))).catch(() => { }),
-    saveProj: () => DB().then((db) => tx(db, 'proj', 'readwrite', (s) => s.put(JSON.stringify(V.proj), 'main'))).catch(() => { }),
-    load: () => DB().then(async (db) => ({ proj: await tx(db, 'proj', 'readonly', (s) => s.get('main')), assets: await tx(db, 'assets', 'readonly', (s) => s.getAll()) })).catch(() => ({ proj: null, assets: [] })),
-    clear: () => DB().then((db) => Promise.all([tx(db, 'assets', 'readwrite', (s) => s.clear()), tx(db, 'proj', 'readwrite', (s) => s.clear())])).catch(() => { })
+    saveAsset: (a) => DB().then((db) => new Promise((ok, no) => { const t = db.transaction('assets', 'readwrite'), s = t.objectStore('assets'), g = s.get(a.id); g.onsuccess = () => { const old = g.result, tabs = old && Array.isArray(old.tabs) ? old.tabs.slice() : []; if (tabs.indexOf(TAB) < 0) tabs.push(TAB); s.put({ id: a.id, name: a.name, type: a.type, blob: a.blob, w: a.w, h: a.h, dur: a.dur, tabs: tabs.slice(-8) }); }; t.oncomplete = () => ok(); t.onerror = () => no(t.error); })).catch(() => { }),
+    delAsset: (id) => DB().then((db) => new Promise((ok, no) => { const t = db.transaction('assets', 'readwrite'), s = t.objectStore('assets'), g = s.get(id); g.onsuccess = () => { const o = g.result; if (!o) return; const tabs = (o.tabs || []).filter((x) => x !== TAB); if (tabs.length) { o.tabs = tabs; s.put(o); } else s.delete(id); }; t.oncomplete = () => ok(); t.onerror = () => no(t.error); })).catch(() => { }),
+    saveProj: () => DB().then((db) => tx(db, 'proj', 'readwrite', (s) => { const j = JSON.stringify(V.proj); s.put(j, 'tab:' + TAB); s.put(j, 'main'); })).catch(() => { }),
+    load: () => DB().then(async (db) => {
+      let proj = await tx(db, 'proj', 'readonly', (s) => s.get('tab:' + TAB)), all = await tx(db, 'assets', 'readonly', (s) => s.getAll()), assets;
+      if (proj) assets = all.filter(mine); else if (V.freshTab) { proj = await tx(db, 'proj', 'readonly', (s) => s.get('main')); assets = all; if (proj) { await new Promise((ok) => { const t = db.transaction(['assets', 'proj'], 'readwrite'), st = t.objectStore('assets'); all.forEach((o) => { const tabs = Array.isArray(o.tabs) ? o.tabs.slice() : []; if (tabs.indexOf(TAB) < 0) tabs.push(TAB); st.put(Object.assign({}, o, { tabs: tabs.slice(-8) })); }); t.objectStore('proj').put(proj, 'tab:' + TAB); t.oncomplete = ok; t.onerror = ok; }); } }   // the new tab takes its own copy, so a later refresh finds it else assets = [];
+      return { proj, assets };
+    }).catch(() => ({ proj: null, assets: [] })),
+    clear: () => DB().then((db) => new Promise((ok, no) => { const t = db.transaction(['assets', 'proj'], 'readwrite'), s = t.objectStore('assets'); s.openCursor().onsuccess = (e) => { const c = e.target.result; if (!c) return; const o = c.value, tabs = (o.tabs || []).filter((x) => x !== TAB); if (tabs.length && (o.tabs || []).length) { o.tabs = tabs; c.update(o); } else c.delete(); c.continue(); }; t.objectStore('proj').delete('tab:' + TAB); t.oncomplete = () => ok(); t.onerror = () => no(t.error); })).catch(() => { })
   };
   let saveT = 0; V.autosave = () => { clearTimeout(saveT); saveT = setTimeout(() => V.store.saveProj(), 700); };
 
