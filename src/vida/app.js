@@ -1048,6 +1048,8 @@
   });
 
   // ---------- start: bring back what the last visit left behind ----------
+  // if the browser cannot keep a file for the next visit, say so right away (it would otherwise disappear after a refresh without warning)
+  let failT = 0; V.store.fail = (a, err) => { if (Date.now() - failT < 8000) return; failT = Date.now(); toast('Could not keep "' + ((a && a.name) || 'a file') + '" for next time (' + ((err && err.message) || 'the browser could not write it') + '). It works now, but save the video to the Hub or a file before you close this tab, and free up some disk space.'); };
   async function init() {
     V.snap(); renderLeft(); sizeStage(); buildTimeline(); renderInspector(); renderNow(); $('undo').disabled = true; $('redo').disabled = true;
     // Mango shows Vida in a hidden frame to turn a Hub video into a file: then nothing here is restored or saved, so your own work is never touched
