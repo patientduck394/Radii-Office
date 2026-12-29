@@ -8,6 +8,20 @@
   const run = (db, stores, mode, f) => new Promise((ok, no) => { const t = db.transaction(stores, mode); let out; Promise.resolve(f(t)).then((v) => { out = v; }).catch(no); t.oncomplete = () => ok(out); t.onerror = () => no(t.error); t.onabort = () => no(t.error); });
   const req = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const H = { id: null, dirty: false };
+  const uid = () => 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const fmtSize = (b) => b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + ' KB' : b < 1024 * 1024 * 1024 ? (b / 1048576).toFixed(b < 1e7 ? 1 : 0) + ' MB' : (b / 1073741824).toFixed(1) + ' GB';
+  const fmtDur = (s) => { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const ago = (t) => { const s = Math.max(1, (Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; };
+
+  function thumb() {
+    try {
+      const cv = $('cv'); if (!cv || !cv.width) return '';
+      const k = 320 / cv.width, c = document.createElement('canvas'); c.width = 320; c.height = Math.max(1, Math.round(cv.height * k));
+      const g = c.getContext('2d'); g.fillStyle = V.proj.bg || '#05080d'; g.fillRect(0, 0, c.width, c.height); g.drawImage(cv, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.72);
+    } catch (e) { return ''; }
+  }
+  const usedAssets = () => { const used = new Set(V.proj.clips.map((c) => c.asset).filter(Boolean)); return [...used].map((id) => V.assets[id]).filter(Boolean); };
   // the open Hub video is remembered per tab (not for the whole browser), so a video opened in another tab cannot take over this one when it is refreshed; a brand new tab starts as a loose copy of the latest work
   try { H.id = window.parent !== window && /[?&]mango=(render|lite)(&|$)/.test(location.search) ? null : V.freshTab ? null : sessionStorage.getItem('vida-hub-id') || null; } catch (e) { /* private mode */ }
   const remember = () => { try { if (H.id) sessionStorage.setItem('vida-hub-id', H.id); else sessionStorage.removeItem('vida-hub-id'); } catch (e) { /* private mode */ } };
