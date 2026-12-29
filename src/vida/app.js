@@ -1017,7 +1017,7 @@
   }
 
   // ---------- files ----------
-  $('save').onclick = async () => { toast('Packing the project...'); const j = await V.toFile(); download(new Blob([j], { type: 'application/json' }), (P().name || 'project') + '.vida'); toast('Saved ' + Math.round(j.length / 1048576 * 10) / 10 + ' MB'); };
+  $('save').onclick = async () => { toast('Packing the project...'); let j; try { j = await V.toFile(); } catch (err) { toast(err && err.userMessage ? err.message : 'Saving failed: ' + ((err && err.message) || 'a file could not be read') + '. Free up some disk space and try again.'); return; } download(new Blob([j], { type: 'application/json' }), (P().name || 'project') + '.vida'); toast('Saved ' + Math.round(j.length / 1048576 * 10) / 10 + ' MB'); };
   $('open').onclick = () => $('openfile').click();
   $('openfile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (o.format !== 'vida') throw 0; if (window.RadiiFonts && o.fonts) RadiiFonts.adopt(o.fonts); loadProject(o.project, o.assets || []); toast('Opened ' + f.name); } catch (x) { toast('That is not a Vida project'); } }; r.readAsText(f); };
   function loadProject(proj, assets) {

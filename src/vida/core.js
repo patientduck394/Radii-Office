@@ -199,10 +199,17 @@
   let saveT = 0; V.autosave = () => { clearTimeout(saveT); saveT = setTimeout(() => V.store.saveProj(), 700); };
 
   // ---------- files: a .vida file is JSON with the media inside as data URLs ----------
-  const toData = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+  const toData = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error || new Error('unreadable')); r.readAsDataURL(blob); });
+  // a picture or clip the browser can no longer read (its file moved, was changed, or the browser's file store failed) first gets a second try from a fresh in-memory copy; if that fails too, the error names the file
+  const toDataSafe = async (a) => {
+    try { return await toData(a.blob); } catch (e1) {
+      try { const buf = new Uint8Array(await a.blob.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000)); return 'data:' + (a.blob.type || 'application/octet-stream') + ';base64,' + btoa(bin); }
+      catch (e2) { const err = new Error('The browser can no longer read "' + (a.name || 'a file') + '". Delete the clip that uses it and add the file again, then save.'); err.userMessage = true; throw err; }
+    }
+  };
   V.toFile = async () => {
     const used = new Set(V.proj.clips.map((c) => c.asset).filter(Boolean)), assets = [];
-    for (const id of Object.keys(V.assets)) { if (!used.has(id)) continue; const a = V.assets[id]; assets.push({ id: a.id, name: a.name, type: a.type, w: a.w, h: a.h, dur: a.dur, data: await toData(a.blob) }); }
+    for (const id of Object.keys(V.assets)) { if (!used.has(id)) continue; const a = V.assets[id]; assets.push({ id: a.id, name: a.name, type: a.type, w: a.w, h: a.h, dur: a.dur, data: await toDataSafe(a) }); }
     const fnames = V.proj.clips.map((c) => c.text && c.text.font).filter(Boolean), fonts = window.RadiiFonts ? RadiiFonts.used(fnames) : [];
     return JSON.stringify({ format: 'vida', v: 1, project: V.proj, assets: assets, fonts: fonts });
   };
