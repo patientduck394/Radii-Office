@@ -28,6 +28,7 @@
     fx_shadow: '<rect x="4" y="4" width="11" height="11" rx="2"/><path d="M9 19h10a1 1 0 0 0 1-1V8"/>',
     fx_outline: '<rect x="5" y="5" width="14" height="14" rx="4"/><rect x="2.5" y="2.5" width="19" height="19" rx="6" stroke-dasharray="2 2.5"/>',
     fx_meme: '<path d="M4 6h16M12 6v13M8.5 19h7"/>',
+    fx_bend: '<path d="M5 20V13a8 8 0 0 1 8-8h6"/><path d="M16 2l3 3-3 3"/>',
     fx_fry: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/><path d="M5 5l2 2M19 5l-2 2M5 19l2-2M19 19l-2-2"/>',
     fx_vhs: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.5" cy="12" r="2"/><circle cx="15.5" cy="12" r="2"/><path d="M8.5 15.5h7"/>',
     fx_wasted: '<circle cx="12" cy="11" r="7"/><path d="M9.5 20v-2.2M14.5 20v-2.2M9.5 10.5h.01M14.5 10.5h.01M11 14.2h2"/>',
@@ -61,6 +62,7 @@
     triggered: { name: 'Triggered', icon: 'fx_trig', group: 'Meme', desc: 'The clip trembles and glows red, with a banner at the bottom.', ps: [N('amount', 'Shake (px)', 0, 40, 1, 9), B('bar', 'Show the banner', true), T('text', 'Banner words', 'TRIGGERED', 24)] },
     shades: { name: 'Deal With It', icon: 'fx_shades', group: 'Meme', desc: 'Pixel sunglasses slide straight down from above onto the face (put them where you want).', ps: [N('at', 'Drop at (s)', 0, 60, 0.05, 1), N('dur', 'Drop time (s)', 0.1, 3, 0.05, 0.7), N('x', 'Across (%)', 0, 100, 1, 50), N('y', 'Down (%)', 0, 100, 1, 40), N('size', 'Size (%)', 5, 100, 1, 36), C('color', 'Color', '#000000'), B('shine', 'White squares in the lenses', true)] },
     bulge: { name: 'Fisheye', icon: 'fx_bulge', group: 'Meme', desc: 'The middle swells up like a funhouse lens (or pinches in). Turn on pulse to make it breathe.', ps: [N('amount', 'Bulge (pinch below 0)', -1, 1, 0.01, 0.7), N('pulse', 'Pulse speed (0 = still)', 0, 8, 0.1, 0)] },
+    bend: { name: 'Bend', icon: 'fx_bend', group: 'Warp', desc: 'Bends the clip along a circular arc, like a sheet of paper curling. The Origin side stays fixed and the opposite side swings round by the Angle. Angle and Start can have keyframes (press the key button) so the clip bends, unbends and swings over time. Works best on long, thin clips.', ps: [S('origin', 'Origin (the fixed side)', [['bottom', 'Bottom'], ['top', 'Top'], ['left', 'Left'], ['right', 'Right']], 'bottom'), N('angle', 'Angle', -180, 180, 1, 0), N('start', 'Start (%)', 0, 100, 1, 0), S('before', 'Before Start', [['freeze', 'Freeze'], ['same', 'Bend to same side'], ['opp', 'Bend to opposite side']], 'freeze')] },
     speedlines: { name: 'Speed Lines', icon: 'fx_speed', group: 'Meme', desc: 'Anime lines rush toward the middle: something dramatic is happening.', ps: [N('amount', 'Lines', 0, 1, 0.01, 0.6), N('speed', 'Flicker speed', 1, 30, 1, 14), C('color', 'Color', '#ffffff')] },
     rainbow: { name: 'Rainbow Spin', icon: 'fx_rainbow', group: 'Meme', desc: 'All the colors cycle around the color wheel.', ps: [N('speed', 'Cycles per second', 0, 5, 0.05, 0.6), N('sat', 'Color boost', 0, 3, 0.05, 1.4)] },
     threshold: { name: 'Black & White', icon: 'fx_thresh', group: 'Meme', desc: 'Only two tones, no grays (like the famous Bad Apple video). Move the cutoff to decide what turns white.', ps: [N('level', 'Cutoff', 0, 1, 0.01, 0.5), C('dark', 'Dark color', '#000000'), C('light', 'Light color', '#ffffff')] },
@@ -89,7 +91,11 @@
     shadow: { name: 'Drop Shadow', icon: 'fx_shadow', group: 'Edge', desc: 'A soft shadow under the clip.', ps: [N('x', 'Across', -120, 120, 1, 14), N('y', 'Down', -120, 120, 1, 18), N('blur', 'Blur', 0, 80, 1, 18), C('color', 'Color', '#000000'), N('opacity', 'Opacity', 0, 1, 0.01, 0.55)] },
     outline: { name: 'Outline', icon: 'fx_outline', group: 'Edge', desc: 'A colored border around the shape of the clip.', ps: [N('width', 'Width (px)', 1, 40, 1, 6), C('color', 'Color', '#22d3ee')] }
   };
-  V.FX_ORDER = ['memetext', 'deepfry', 'vhs', 'wasted', 'triggered', 'shades', 'bulge', 'speedlines', 'rainbow', 'threshold', 'emojirain', 'punch', 'spin', 'wiggle', 'flip', 'censor', 'explosion', 'lightning', 'shatter', 'cutout', 'chroma', 'glitch', 'rgbsplit', 'pixelate', 'glow', 'vignette', 'grain', 'duotone', 'mirror', 'wave', 'shake', 'flash', 'shadow', 'outline'];
+  V.FX_ORDER = ['bend', 'memetext', 'deepfry', 'vhs', 'wasted', 'triggered', 'shades', 'bulge', 'speedlines', 'rainbow', 'threshold', 'emojirain', 'punch', 'spin', 'wiggle', 'flip', 'censor', 'explosion', 'lightning', 'shatter', 'cutout', 'chroma', 'glitch', 'rgbsplit', 'pixelate', 'glow', 'vignette', 'grain', 'duotone', 'mirror', 'wave', 'shake', 'flash', 'shadow', 'outline'];
+  // Bend can be keyframed: Angle and Start of the clip's first Bend effect are clip properties (bend_angle, bend_start), like color and blur are
+  V.bendOf = (clip) => (clip && clip.fxs ? clip.fxs.find((f) => f.type === 'bend') : null);
+  V.BENDKEYS = [['Bend angle', 'angle', -180, 180, 1, 0], ['Bend start', 'start', 0, 100, 1, 0]];
+  V.BENDKEYS.forEach(([label, k, lo, hi, step, def]) => { V.PROPS['bend_' + k] = { label: label, def: def, step: step }; V.MEDIA['bend_' + k] = (c) => { const f = V.bendOf(c); return f && f[k] != null ? f[k] : def; }; });
   V.fxNew = (type, clip) => { const d = V.FX[type], f = { id: V.uid(), type: type, on: true }; d.ps.forEach((p) => { f[p.k] = p.def; }); if (d.pts) f.pts = []; if ((type === 'explosion' || type === 'lightning' || type === 'shatter' || type === 'wasted' || type === 'shades' || type === 'punch') && clip) f.at = Math.round(Math.min(1, Math.max(0.1, clip.dur * 0.4)) * 20) / 20; if (type === 'flash' && clip) f.at = Math.round(clip.dur * 0.3 * 20) / 20; return f; };
   V.fxActive = (clip) => (clip.fxs && clip.fxs.length ? clip.fxs.filter((f) => f.on !== false && !f._skip && V.FX[f.type]) : []);
 
@@ -255,6 +261,47 @@
       clipTo(x, R);
       SHADES.forEach((row, j) => { for (let i = 0; i < cols; i++) { const ch = row[i]; if (ch === '.') continue; x.fillStyle = ch === 'w' && f.shine !== false ? '#ffffff' : f.color; x.fillRect(Math.floor(tx + i * px), Math.floor(ty2 + j * px), Math.ceil(px) + 0.5, Math.ceil(px) + 0.5); } });
       x.restore(); return src;
+    },
+    bend(src, f, e) {
+      const R = rectOf(src, e), cl = e.clip, keyed = cl && cl.kf && f === V.bendOf(cl);
+      const kv = (k, def) => (keyed && V.kfList(cl, 'bend_' + k).length ? V.valueAt(cl, 'bend_' + k, e.tl) : f[k] != null ? f[k] : def);
+      const ang = clamp(kv('angle', 0), -180, 180), th = Math.abs(ang) * Math.PI / 180, sg = ang < 0 ? -1 : 1; if (th < 1e-3) return src;
+      const org = f.origin || 'bottom', horiz = org === 'left' || org === 'right', L = horiz ? R.w : R.h, Wd = horiz ? R.h : R.w, cx = R.x + R.w / 2, cy = R.y + R.h / 2;
+      const s = clamp(kv('start', 0), 0, 99) / 100 * L, len = L - s, r = len / th, mode = f.before || 'freeze'; if (len < 1) return src;
+      // the layer's own axis: a runs from the fixed side to the far side, b runs across (to the right of the fixed side's view)
+      const toXY = (a, b) => org === 'bottom' ? [cx + b, R.y + R.h - a] : org === 'top' ? [cx - b, R.y + a] : org === 'left' ? [R.x + a, cy + b] : [R.x + R.w - a, cy - b];
+      const toAB = (px, py) => org === 'bottom' ? [R.y + R.h - py, px - cx] : org === 'top' ? [py - R.y, cx - px] : org === 'left' ? [px - R.x, py - cy] : [R.x + R.w - px, cy - py];
+      // where the point (u along, v across) of the flat layer ends up (b already flipped by sg)
+      const fwd = (u, v) => {
+        const d = u - s;
+        if (d >= 0) { const q = d / r, k = r - v; return [s + k * Math.sin(q), r - k * Math.cos(q)]; }
+        if (mode === 'same') { const q = -d / r, k = r - v; return [s - k * Math.sin(q), r - k * Math.cos(q)]; }
+        if (mode === 'opp') { const q = -d / r, k = r + v; return [s - k * Math.sin(q), -r + k * Math.cos(q)]; }
+        return [u, v];
+      };
+      // the box the bent layer fills, found by bending a grid of points
+      let x0 = R.x, y0 = R.y, x1 = R.x + R.w, y1 = R.y + R.h;
+      for (let i = 0; i <= 60; i++) for (let j = 0; j <= 8; j++) { const u = L * i / 60, v = (j / 8 - 0.5) * Wd, p = fwd(u, sg * v), xy = toXY(p[0], sg * p[1]); x0 = Math.min(x0, xy[0]); x1 = Math.max(x1, xy[0]); y0 = Math.min(y0, xy[1]); y1 = Math.max(y1, xy[1]); }
+      x0 = Math.max(0, Math.floor(x0 - 3)); y0 = Math.max(0, Math.floor(y0 - 3)); x1 = Math.min(src.width, Math.ceil(x1 + 3)); y1 = Math.min(src.height, Math.ceil(y1 + 3));
+      const bw = x1 - x0, bh = y1 - y0; if (bw < 4 || bh < 4) return src;
+      const sx = ctxOf(src), id = sx.getImageData(x0, y0, bw, bh), S = id.data, o = sx.createImageData(bw, bh), O = o.data;
+      const sample = (px, py, i) => {   // smooth (bilinear) pick from the flat picture; outside it is see-through
+        const fx = px - x0 - 0.5, fy = py - y0 - 0.5, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy; let r0 = 0, g0 = 0, b0 = 0, a0 = 0;
+        for (let m = 0; m < 4; m++) {
+          const xx = ix + (m & 1), yy = iy + (m >> 1); if (xx < 0 || yy < 0 || xx >= bw || yy >= bh) continue;
+          const w = ((m & 1) ? tx : 1 - tx) * ((m >> 1) ? ty : 1 - ty), j = (yy * bw + xx) * 4, wa = w * S[j + 3]; r0 += S[j] * wa; g0 += S[j + 1] * wa; b0 += S[j + 2] * wa; a0 += wa;
+        }
+        if (a0 > 0.01) { O[i] = r0 / a0; O[i + 1] = g0 / a0; O[i + 2] = b0 / a0; O[i + 3] = a0; }
+      };
+      for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++) {
+        const px = x0 + xx + 0.5, py = y0 + yy + 0.5, ab = toAB(px, py), a = ab[0], b = sg * ab[1], i = (yy * bw + xx) * 4; let u, v;
+        if (a > s) { const dx = a - s, dy = r - b, rho = Math.hypot(dx, dy), q = Math.atan2(dx, dy); if (q > th) continue; u = s + q * r; v = r - rho; }
+        else if (mode === 'freeze') { u = a; v = b; }
+        else if (mode === 'same') { const dx = s - a, dy = r - b, rho = Math.hypot(dx, dy), q = Math.atan2(dx, dy); if (q * r > s) continue; u = s - q * r; v = r - rho; }
+        else { const dx = s - a, dy = r + b, rho = Math.hypot(dx, dy), q = Math.atan2(dx, dy); if (q * r > s) continue; u = s - q * r; v = rho - r; }
+        const xy = toXY(u, sg * v); sample(xy[0], xy[1], i);
+      }
+      const d = other(src), x = ctxOf(d); x.drawImage(src, 0, 0); x.clearRect(x0, y0, bw, bh); x.putImageData(o, x0, y0); return d;
     },
     bulge(src, f, e) {
       const R = rectOf(src, e), x = ctxOf(src), rx = Math.round(R.x), ry = Math.round(R.y), rw = Math.round(R.w), rh = Math.round(R.h); if (rw < 4 || rh < 4) return src;
@@ -467,7 +514,7 @@
   // ---------- drawing a clip that has effects ----------
   V.fxDraw = (c, clip, st, sz, paint, list) => {
     const tl = st.tl, ex = list.filter((f) => f.type === 'shatter').pop(), fire = list.filter((f) => f.type === 'explosion').pop(), bolt = list.filter((f) => f.type === 'lightning').pop(), sh = list.filter((f) => f.type === 'shake').pop();
-    let pad = Math.max(30, Math.round(Math.max(sz.w, sz.h) * 0.08)); list.forEach((f) => { pad += room(f); }); pad = Math.min(pad, 500);
+    let pad = Math.max(30, Math.round(Math.max(sz.w, sz.h) * 0.08)); let hasBend = false; list.forEach((f) => { if (f.type === 'bend') { hasBend = true; pad += Math.round(Math.max(sz.w, sz.h) * 0.5); } else pad += room(f); }); pad = Math.min(pad, hasBend ? 900 : 500);
     const W = Math.ceil(sz.w + pad * 2), H = Math.ceil(sz.h + pad * 2), k = Math.min(1, 1600 / Math.max(W, H));
     sizeSlots(Math.ceil(W * k), Math.ceil(H * k));
     let pic = slots[0], x = wipe(pic); x.setTransform(k, 0, 0, k, pic.width / 2, pic.height / 2); paint(x); x.setTransform(1, 0, 0, 1, 0, 0);

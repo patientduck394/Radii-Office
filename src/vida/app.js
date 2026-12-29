@@ -124,7 +124,7 @@
     if (c.speed > 0) c.film = c.dur * c.speed;
     const film = c.film || c.dur; c.dur = v > 0 ? film / v : film; c.speed = v;
   }
-  function setProp(c, prop, v) { const tl = clamp(T - c.start, 0, c.dur); if (autoKey || V.kfList(c, prop).length) V.setKey(c, prop, tl, v); else if (prop === 'speed') setSpeed(c, v); else if (prop.startsWith('fx_')) c.fx[prop.slice(3)] = v; else if (prop === 'hp') c.hp = v <= V.FILTER_MIN ? 0 : v; else if (prop === 'lp') c.lp = v >= V.FILTER_MAX ? 0 : v; else if (prop === 'vol' || prop === 'round') c[prop] = v; else if ((prop === 'w' || prop === 'h') && c.shape) c.shape[prop] = Math.max(2, v); else c.p[prop] = v; }
+  function setProp(c, prop, v) { const tl = clamp(T - c.start, 0, c.dur); if (autoKey || V.kfList(c, prop).length) V.setKey(c, prop, tl, v); else if (prop === 'speed') setSpeed(c, v); else if (prop.startsWith('fx_')) c.fx[prop.slice(3)] = v; else if (prop.startsWith('bend_')) { const bf = V.bendOf(c); if (bf) bf[prop.slice(5)] = v; } else if (prop === 'hp') c.hp = v <= V.FILTER_MIN ? 0 : v; else if (prop === 'lp') c.lp = v >= V.FILTER_MAX ? 0 : v; else if (prop === 'vol' || prop === 'round') c[prop] = v; else if ((prop === 'w' || prop === 'h') && c.shape) c.shape[prop] = Math.max(2, v); else c.p[prop] = v; }
   // ---------- full screen: just the picture on black, with a small bar that hides itself ----------
   let fsHide = 0;
   const fsShow = () => { const b = $('fsbar'); b.classList.add('show'); $('viewport').style.cursor = ''; clearTimeout(fsHide); fsHide = setTimeout(() => { if (playing) { b.classList.remove('show'); $('viewport').style.cursor = 'none'; } }, 2500); };
@@ -210,10 +210,11 @@
     const on = el('input'); on.type = 'checkbox'; on.checked = f.on !== false; on.title = 'Turn this effect on or off'; on.onchange = () => { f.on = on.checked; card.classList.toggle('off', !f.on); commit(); renderNow(); }; head.appendChild(on);
     const mv = (dir) => () => { const j = i + dir; if (j < 0 || j >= c.fxs.length) return; [c.fxs[i], c.fxs[j]] = [c.fxs[j], c.fxs[i]]; commit(); renderInspector(); renderNow(); };
     const ub = el('button', 'ib', V.icon('down')); ub.style.transform = 'rotate(180deg)'; ub.title = 'Run earlier'; ub.onclick = mv(-1); const db = el('button', 'ib', V.icon('down')); db.title = 'Run later'; db.onclick = mv(1);
-    const xb = el('button', 'ib', V.icon('x')); xb.title = 'Remove this effect'; xb.onclick = () => { c.fxs.splice(i, 1); commit(); renderInspector(); renderNow(); };
+    const xb = el('button', 'ib', V.icon('x')); xb.title = 'Remove this effect'; xb.onclick = () => { const wasBend = f.type === 'bend' && c.p && f === V.bendOf(c); c.fxs.splice(i, 1); if (wasBend && c.kf) { const nb = V.bendOf(c); V.BENDKEYS.forEach((q) => { if (!nb) delete c.kf['bend_' + q[1]]; }); } commit(); renderInspector(); renderNow(); };
     head.append(ub, db, xb); card.appendChild(head); card.appendChild(el('p', 'note fxd', d.desc));
     d.ps.forEach((p) => {
       if (p.when && !p.when(f)) return;
+      if (f.type === 'bend' && c.p && f === V.bendOf(c) && (p.k === 'angle' || p.k === 'start')) { card.appendChild(mediaRow(c, 'bend_' + p.k, { lo: p.min, hi: p.max, box: true, min: p.min, max: p.max })); return; }
       if (p.kind === 'num') { const n = num(r2(f[p.k]), (x) => { f[p.k] = clamp(x, p.min, p.max); s2.value = f[p.k]; touchC(); }, { step: p.step }), s2 = sld(f[p.k], p.min, p.max, p.step, (x) => { f[p.k] = x; n.value = r2(x); touchC(); }); n.classList.add('num'); const w = el('div', 'ctl'); w.append(s2, n); card.appendChild(fr(p.label, w)); }
       else if (p.kind === 'color') { const i2 = el('input'); i2.type = 'color'; i2.value = f[p.k]; i2.oninput = () => { f[p.k] = i2.value; touchC(); }; card.appendChild(fr(p.label, i2)); }
       else if (p.kind === 'bool') { const i2 = el('input'); i2.type = 'checkbox'; i2.checked = !!f[p.k]; i2.onchange = () => { f[p.k] = i2.checked; touchC(); if (d.ps.some((q) => q.when)) renderInspector(); }; card.appendChild(fr(p.label, i2)); }
@@ -359,7 +360,7 @@
     } else if (ltab === 'music') {
       if (window.VidaMango && VidaMango.musicPanel) VidaMango.musicPanel(body);
     } else if (ltab === 'fx') {
-      ['Meme', 'Break', 'Cut', 'Look', 'Move', 'Edge'].forEach((grp) => {
+      ['Meme', 'Warp', 'Break', 'Cut', 'Look', 'Move', 'Edge'].forEach((grp) => {
         body.appendChild(el('div', 'h', grp)); const g = el('div', 'grid2');
         V.FX_ORDER.filter((k) => V.FX[k].group === grp).forEach((k) => { const d = V.FX[k], t = el('button', 'tile' + (grp === 'Break' || grp === 'Cut' || grp === 'Meme' ? ' or' : ''), '<span class="pv">' + V.icon(d.icon) + '</span>' + d.name); t.title = d.desc; t.onclick = () => addFx(k); g.appendChild(t); });
         body.appendChild(g);
