@@ -263,45 +263,36 @@
       x.restore(); return src;
     },
     bend(src, f, e) {
+      // The layer is cut into thin strips along its length and each strip is placed on the arc with one rotation (the graphics card does the drawing), so it stays smooth while the angle is animated.
       const R = rectOf(src, e), cl = e.clip, keyed = cl && cl.kf && f === V.bendOf(cl);
       const kv = (k, def) => (keyed && V.kfList(cl, 'bend_' + k).length ? V.valueAt(cl, 'bend_' + k, e.tl) : f[k] != null ? f[k] : def);
       const ang = clamp(kv('angle', 0), -180, 180), th = Math.abs(ang) * Math.PI / 180, sg = ang < 0 ? -1 : 1; if (th < 1e-3) return src;
       const org = f.origin || 'bottom', horiz = org === 'left' || org === 'right', L = horiz ? R.w : R.h, Wd = horiz ? R.h : R.w, cx = R.x + R.w / 2, cy = R.y + R.h / 2;
       const s = clamp(kv('start', 0), 0, 99) / 100 * L, len = L - s, r = len / th, mode = f.before || 'freeze'; if (len < 1) return src;
-      // the layer's own axis: a runs from the fixed side to the far side, b runs across (to the right of the fixed side's view)
-      const toXY = (a, b) => org === 'bottom' ? [cx + b, R.y + R.h - a] : org === 'top' ? [cx - b, R.y + a] : org === 'left' ? [R.x + a, cy + b] : [R.x + R.w - a, cy - b];
-      const toAB = (px, py) => org === 'bottom' ? [R.y + R.h - py, px - cx] : org === 'top' ? [py - R.y, cx - px] : org === 'left' ? [px - R.x, py - cy] : [R.x + R.w - px, cy - py];
-      // where the point (u along, v across) of the flat layer ends up (b already flipped by sg)
-      const fwd = (u, v) => {
-        const d = u - s;
-        if (d >= 0) { const q = d / r, k = r - v; return [s + k * Math.sin(q), r - k * Math.cos(q)]; }
-        if (mode === 'same') { const q = -d / r, k = r - v; return [s - k * Math.sin(q), r - k * Math.cos(q)]; }
-        if (mode === 'opp') { const q = -d / r, k = r + v; return [s - k * Math.sin(q), -r + k * Math.cos(q)]; }
-        return [u, v];
+      // the layer's own axis: u runs from the fixed side to the far side, b runs across. M turns (u, b) into canvas directions, O is where u = 0, b = 0
+      const O = org === 'bottom' ? [cx, R.y + R.h] : org === 'top' ? [cx, R.y] : org === 'left' ? [R.x, cy] : [R.x + R.w, cy];
+      const ea = org === 'bottom' ? [0, -1] : org === 'top' ? [0, 1] : org === 'left' ? [1, 0] : [-1, 0], eb = org === 'bottom' ? [1, 0] : org === 'top' ? [-1, 0] : org === 'left' ? [0, 1] : [0, -1];
+      const d = other(src), x = ctxOf(d); x.drawImage(src, 0, 0); x.clearRect(R.x - 1, R.y - 1, R.w + 2, R.h + 2);
+      // source box of the flat slice u0..u1 (canvas pixels)
+      const slice = (u0, u1) => { const p1 = [O[0] + ea[0] * u0 - eb[0] * Wd / 2, O[1] + ea[1] * u0 - eb[1] * Wd / 2], p2 = [O[0] + ea[0] * u1 + eb[0] * Wd / 2, O[1] + ea[1] * u1 + eb[1] * Wd / 2]; return [Math.min(p1[0], p2[0]), Math.min(p1[1], p2[1]), Math.abs(p2[0] - p1[0]), Math.abs(p2[1] - p1[1])]; };
+      x.save(); x.imageSmoothingEnabled = true;
+      // the part that stays flat
+      if (mode === 'freeze' && s > 0) { const b = slice(0, s + 0.6); x.drawImage(src, b[0], b[1], b[2], b[3], b[0], b[1], b[2], b[3]); }
+      const strip = (u0, u1, back) => {
+        const um = (u0 + u1) / 2, ph = (um - s) / r, co = Math.cos(ph), si = Math.sin(ph), opp = back && mode === 'opp';
+        const c1 = co, c2 = opp ? si : -si, c3 = opp ? -si : si, c4 = co, A0 = s + (opp ? r : r) * si, B0 = opp ? -r + r * co : r - r * co;
+        const q00 = c1, q01 = sg * c2, q10 = sg * c3, q11 = c4, qa = A0 - c1 * um, qb = sg * B0 - sg * c3 * um;
+        // K = M Q M^T, t = O - K O + M q  (M has columns ea and eb)
+        const M = [[ea[0], eb[0]], [ea[1], eb[1]]], QM = [[q00 * M[0][0] + q01 * M[1][0], q00 * M[0][1] + q01 * M[1][1]], [q10 * M[0][0] + q11 * M[1][0], q10 * M[0][1] + q11 * M[1][1]]];
+        const K = [[M[0][0] * QM[0][0] + M[0][1] * QM[1][0], M[0][0] * QM[0][1] + M[0][1] * QM[1][1]], [M[1][0] * QM[0][0] + M[1][1] * QM[1][0], M[1][0] * QM[0][1] + M[1][1] * QM[1][1]]];
+        const Mq = [M[0][0] * qa + M[0][1] * qb, M[1][0] * qa + M[1][1] * qb], tx = O[0] - (K[0][0] * O[0] + K[0][1] * O[1]) + Mq[0], ty = O[1] - (K[1][0] * O[0] + K[1][1] * O[1]) + Mq[1];
+        const b = slice(Math.max(0, u0 - 0.6), Math.min(L, u1 + 0.6)); x.setTransform(K[0][0], K[1][0], K[0][1], K[1][1], tx, ty); x.drawImage(src, b[0], b[1], b[2], b[3], b[0], b[1], b[2], b[3]);
       };
-      // the box the bent layer fills, found by bending a grid of points
-      let x0 = R.x, y0 = R.y, x1 = R.x + R.w, y1 = R.y + R.h;
-      for (let i = 0; i <= 60; i++) for (let j = 0; j <= 8; j++) { const u = L * i / 60, v = (j / 8 - 0.5) * Wd, p = fwd(u, sg * v), xy = toXY(p[0], sg * p[1]); x0 = Math.min(x0, xy[0]); x1 = Math.max(x1, xy[0]); y0 = Math.min(y0, xy[1]); y1 = Math.max(y1, xy[1]); }
-      x0 = Math.max(0, Math.floor(x0 - 3)); y0 = Math.max(0, Math.floor(y0 - 3)); x1 = Math.min(src.width, Math.ceil(x1 + 3)); y1 = Math.min(src.height, Math.ceil(y1 + 3));
-      const bw = x1 - x0, bh = y1 - y0; if (bw < 4 || bh < 4) return src;
-      const sx = ctxOf(src), id = sx.getImageData(x0, y0, bw, bh), S = id.data, o = sx.createImageData(bw, bh), O = o.data;
-      const sample = (px, py, i) => {   // smooth (bilinear) pick from the flat picture; outside it is see-through
-        const fx = px - x0 - 0.5, fy = py - y0 - 0.5, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy; let r0 = 0, g0 = 0, b0 = 0, a0 = 0;
-        for (let m = 0; m < 4; m++) {
-          const xx = ix + (m & 1), yy = iy + (m >> 1); if (xx < 0 || yy < 0 || xx >= bw || yy >= bh) continue;
-          const w = ((m & 1) ? tx : 1 - tx) * ((m >> 1) ? ty : 1 - ty), j = (yy * bw + xx) * 4, wa = w * S[j + 3]; r0 += S[j] * wa; g0 += S[j + 1] * wa; b0 += S[j + 2] * wa; a0 += wa;
-        }
-        if (a0 > 0.01) { O[i] = r0 / a0; O[i + 1] = g0 / a0; O[i + 2] = b0 / a0; O[i + 3] = a0; }
-      };
-      for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++) {
-        const px = x0 + xx + 0.5, py = y0 + yy + 0.5, ab = toAB(px, py), a = ab[0], b = sg * ab[1], i = (yy * bw + xx) * 4; let u, v;
-        if (a > s) { const dx = a - s, dy = r - b, rho = Math.hypot(dx, dy), q = Math.atan2(dx, dy); if (q > th) continue; u = s + q * r; v = r - rho; }
-        else if (mode === 'freeze') { u = a; v = b; }
-        else if (mode === 'same') { const dx = s - a, dy = r - b, rho = Math.hypot(dx, dy), q = Math.atan2(dx, dy); if (q * r > s) continue; u = s - q * r; v = r - rho; }
-        else { const dx = s - a, dy = r + b, rho = Math.hypot(dx, dy), q = Math.atan2(dx, dy); if (q * r > s) continue; u = s - q * r; v = rho - r; }
-        const xy = toXY(u, sg * v); sample(xy[0], xy[1], i);
-      }
-      const d = other(src), x = ctxOf(d); x.drawImage(src, 0, 0); x.clearRect(x0, y0, bw, bh); x.putImageData(o, x0, y0); return d;
+      // how many strips: thin enough that the outer edge shows no gaps and the arc looks round
+      const vmax = Wd / 2 + 1, step = (arc) => Math.max(L / 900, clamp(Math.min(0.7 * arc / vmax, arc * 0.024), 0.3, 6));
+      for (let u = s; u < L - 1e-6;) { const u1 = Math.min(L, u + step(r)); strip(u, u1, false); u = u1; }
+      if (mode !== 'freeze') for (let u = s; u > 1e-6;) { const u0 = Math.max(0, u - step(r)); strip(u0, u, true); u = u0; }
+      x.restore(); return d;
     },
     bulge(src, f, e) {
       const R = rectOf(src, e), x = ctxOf(src), rx = Math.round(R.x), ry = Math.round(R.y), rw = Math.round(R.w), rh = Math.round(R.h); if (rw < 4 || rh < 4) return src;
@@ -491,6 +482,25 @@
     for (let n = first; n <= last; n++) lightningOnce(c, f, env, f.at + n * every, seed + n * 3);
   }
 
+  // How far a Bend can push the picture past the clip's own box. Worked out from the biggest angle it will ever have (the keyframes too), rounded up, so the working canvas does not change size from frame to frame.
+  const bendRoom = (f, clip, sz) => {
+    let mx = Math.abs(f.angle || 0); if (clip && clip.kf && f === V.bendOf(clip)) V.kfList(clip, 'bend_angle').forEach((k) => { mx = Math.max(mx, Math.abs(k.v)); });
+    if (mx < 0.5) return 0;
+    const org = f.origin || 'bottom', horiz = org === 'left' || org === 'right', L = horiz ? sz.w : sz.h, Wd = horiz ? sz.h : sz.w, th = Math.min(180, mx) * Math.PI / 180; let out = 0;
+    [0, 0.25, 0.5, 0.75].forEach((st) => {
+      const s = st * L, r = (L - s) / th, modes = f.before === 'freeze' || !f.before ? ['freeze'] : [f.before];
+      for (let i = 0; i <= 24; i++) for (let j = 0; j <= 2; j++) for (const sg of [1, -1]) {
+        const u = L * i / 24, v = (j / 2 - 0.5) * Wd; let a, b;
+        if (u >= s) { const q = (u - s) / r, k = r - v; a = s + k * Math.sin(q); b = r - k * Math.cos(q); }
+        else if (modes[0] === 'same') { const q = (s - u) / r, k = r - v; a = s - k * Math.sin(q); b = r - k * Math.cos(q); }
+        else if (modes[0] === 'opp') { const q = (s - u) / r, k = r + v; a = s - k * Math.sin(q); b = -r + k * Math.cos(q); }
+        else { a = u; b = v; }
+        b *= sg; out = Math.max(out, a - L, -a, Math.abs(b) - Wd / 2);
+      }
+    });
+    return Math.min(900, Math.ceil(out / 64) * 64);
+  };
+
   // ---------- camera layers: the same effects, but they act on the whole picture. Each layer has a start and a length (0 = until the end) ----------
   const CAM_NO = { cutout: 1, chroma: 1, censor: 1, shades: 1, memetext: 1, outline: 1, shadow: 1 };
   V.camFxTypes = () => V.FX_ORDER.filter((t) => V.FX[t] && !CAM_NO[t] && !V.FX[t].pts && !V.FX[t].pick);
@@ -514,7 +524,7 @@
   // ---------- drawing a clip that has effects ----------
   V.fxDraw = (c, clip, st, sz, paint, list) => {
     const tl = st.tl, ex = list.filter((f) => f.type === 'shatter').pop(), fire = list.filter((f) => f.type === 'explosion').pop(), bolt = list.filter((f) => f.type === 'lightning').pop(), sh = list.filter((f) => f.type === 'shake').pop();
-    let pad = Math.max(30, Math.round(Math.max(sz.w, sz.h) * 0.08)); let hasBend = false; list.forEach((f) => { if (f.type === 'bend') { hasBend = true; pad += Math.round(Math.max(sz.w, sz.h) * 0.5); } else pad += room(f); }); pad = Math.min(pad, hasBend ? 900 : 500);
+    let pad = Math.max(30, Math.round(Math.max(sz.w, sz.h) * 0.08)); let hasBend = false; list.forEach((f) => { if (f.type === 'bend') { hasBend = true; pad += bendRoom(f, clip, sz); } else pad += room(f); }); pad = Math.min(pad, hasBend ? 900 : 500);
     const W = Math.ceil(sz.w + pad * 2), H = Math.ceil(sz.h + pad * 2), k = Math.min(1, 1600 / Math.max(W, H));
     sizeSlots(Math.ceil(W * k), Math.ceil(H * k));
     let pic = slots[0], x = wipe(pic); x.setTransform(k, 0, 0, k, pic.width / 2, pic.height / 2); paint(x); x.setTransform(1, 0, 0, 1, 0, 0);
