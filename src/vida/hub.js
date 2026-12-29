@@ -33,11 +33,19 @@
     const keys = await run(db, 'media', 'readonly', (t) => req(t.objectStore('media').index('vid').getAllKeys(IDBKeyRange.only(id)))), have = new Set(keys.map((k) => String(k).slice(id.length + 1)));
     const size = assets.reduce((n, a) => n + (a.blob ? a.blob.size : 0), 0), proj = JSON.parse(JSON.stringify(V.proj));
     const meta = { id, name: V.proj.name || 'Untitled video', saved: Date.now(), w: V.proj.w, h: V.proj.h, dur: V.endTime(), clips: V.proj.clips.length, thumb: thumb(), proj: JSON.stringify(proj), size };
-    await run(db, ['videos', 'media'], 'readwrite', async (t) => {
-      const vs = t.objectStore('videos'), ms = t.objectStore('media');
-      vs.put(meta);
-      for (const a of assets) if (!have.has(a.id)) ms.put({ key: id + ':' + a.id, vid: id, asset: a.id, name: a.name, type: a.type, w: a.w, h: a.h, dur: a.dur, blob: a.blob });
-      for (const gone of [...have].filter((x) => !assets.some((a) => a.id === x))) ms.delete(id + ':' + gone);
+    // "Failed to write blobs" (an IOError) is the browser's file store refusing one picture or clip (low disk space, a file that moved, a stale handle). So each file gets its own small write, a failed one is tried again from a fresh copy held in memory, and the video's own record is written last.
+    const putMedia = (a, blob) => run(db, 'media', 'readwrite', (t) => { t.objectStore('media').put({ key: id + ':' + a.id, vid: id, asset: a.id, name: a.name, type: a.type, w: a.w, h: a.h, dur: a.dur, blob }); });
+    for (const a of assets) {
+      if (have.has(a.id)) continue;
+      try { await putMedia(a, a.blob); }
+      catch (e1) {
+        try { await new Promise((r) => setTimeout(r, 250)); await putMedia(a, new Blob([await a.blob.arrayBuffer()], { type: a.blob.type })); }
+        catch (e2) { const err = new Error('Could not save "' + (a.name || 'a file') + '" (' + ((e2 && e2.message) || 'the browser could not write it') + '). Free up some disk space, or remove that file from the video, and try again.'); err.userMessage = true; throw err; }
+      }
+    }
+    await run(db, ['videos', 'media'], 'readwrite', (t) => {
+      t.objectStore('videos').put(meta);
+      for (const gone of [...have].filter((x) => !assets.some((a) => a.id === x))) t.objectStore('media').delete(id + ':' + gone);
     });
     H.id = id; H.dirty = false; remember();
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* not available */ }
@@ -61,7 +69,7 @@
   };
   // keep the saved copy fresh while you work on a video that lives in the hub
   const baseAuto = V.autosave; let hubT = 0;
-  V.autosave = function () { baseAuto.apply(this, arguments); if (!H.id) return; H.dirty = true; clearTimeout(hubT); hubT = setTimeout(() => { if (H.id && V.proj.clips) H.save(false).then(() => { const b = $('hub'); if (b) { b.classList.add('hub-saved'); setTimeout(() => b.classList.remove('hub-saved'), 900); } }).catch(() => { }); }, 4000); };
+  V.autosave = function () { baseAuto.apply(this, arguments); if (!H.id) return; H.dirty = true; clearTimeout(hubT); hubT = setTimeout(() => { if (H.id && V.proj.clips) H.save(false).then(() => { const b = $('hub'); if (b) { b.classList.add('hub-saved'); setTimeout(() => b.classList.remove('hub-saved'), 900); } }).catch((e) => { const now = Date.now(); if (now - (H.lastFail || 0) > 60000) { H.lastFail = now; A.toast('Could not save to your hub: ' + ((e && e.message) || 'the browser could not write the file')); } }); }, 4000); };
 
   // ---------- the window: a small storage manager (a fullness gauge on the left, your videos as a list on the right) ----------
   const PENCIL = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
@@ -105,7 +113,7 @@
       try {
         if (b.id === 'hclose') close();
         else if (b.parentElement && b.parentElement.id === 'hubsort') { sort = b.dataset.s; back.querySelectorAll('#hubsort button').forEach((x) => x.classList.toggle('on', x === b)); draw(); }
-        else if (b.id === 'hsave') { b.disabled = true; const m = await H.save(false); toastMsg('Saved "' + m.name + '"'); b.disabled = false; await draw(); usage(); }
+        else if (b.id === 'hsave') { b.disabled = true; try { const m = await H.save(false); toastMsg('Saved "' + m.name + '"'); await draw(); usage(); } catch (err) { toastMsg((err && err.userMessage ? err.message : 'Saving failed: ' + ((err && err.message) || 'the browser could not write the file') + '. Free up some disk space and try again.')); } b.disabled = false; }
         else if (b.id === 'hnew') { await H.keepCurrent(); H.id = null; remember(); A.newVideo(); close(); }
         else if (a === 'open' && id) { if (id === H.id && !H.dirty) { close(); return; } if (await H.open(id)) close(); }
         else if (a === 'copy' && id) { await H.copy(id); toastMsg('Made a copy'); await draw(); usage(); }
