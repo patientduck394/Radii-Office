@@ -3,6 +3,9 @@
 // more than an hour after this copy was built, a small button appears. Clicking it updates the app in place: the app downloads the new
 // version, replaces itself and opens again (no disk image to open). If that is not possible (the app is not in a place it can write to, or
 // it is a development copy), it falls back to downloading the installer into the Downloads folder and opening it.
+// Automatic: nobody has to click. Just after the app opens (before anything was typed) a found update starts after a 6 second countdown; while the app
+// is open it waits until nobody has typed or clicked for 3 minutes, then counts down 20 seconds. A click on the button during the countdown cancels it
+// for this session; typing during the countdown pauses it until the next quiet moment. If the app cannot replace itself here, it just shows the button.
 (() => {
   'use strict';
   if (window.top !== window || window.__radiiUpdateLoaded) return;
@@ -14,6 +17,10 @@
   let btn = null;
   let url = '';
   let busy = false;
+  const startedAt = Date.now();
+  let lastInput = startedAt, countdown = 0, timer = 0, cancelled = false, autoFailed = false;
+  const autoOn = () => { try { return localStorage.getItem('radii_auto_update') !== '0'; } catch (e) { return true; } };
+  ['keydown', 'pointerdown', 'wheel', 'touchstart'].forEach((n) => window.addEventListener(n, () => { lastInput = Date.now(); }, true));
 
   const style = () => {
     if (document.getElementById('radii-update-style')) return;
@@ -45,10 +52,10 @@
       btn.id = 'radii-update';
       btn.type = 'button';
       btn.title = 'A newer version of ' + (B.name || 'this app') + ' is ready. Click to update: the app restarts by itself.';
-      btn.addEventListener('click', start);
+      btn.addEventListener('click', () => { if (countdown) { cancelCount(); cancelled = true; label('Update available'); } else start(false); });
       document.body.append(btn);
     }
-    if (!busy) label('Update available');
+    if (!busy && !countdown) label('Update available');
   };
   const hide = () => { if (btn) { btn.remove(); btn = null; } };
   // the old way: a download; the app saves it in the Downloads folder and opens the installer when it is done
@@ -63,9 +70,28 @@
     setTimeout(() => { if (btn) label('Opening the installer…'); }, 6000);
     setTimeout(() => { busy = false; if (btn) { btn.removeAttribute('data-busy'); label('Update available'); } }, 30000);
   }
-  async function start() {
+  function cancelCount() { clearInterval(timer); timer = 0; countdown = 0; }
+  // the automatic part: when it is a good moment, count down and then update
+  function maybeAuto() {
+    if (!url || busy || countdown || cancelled || autoFailed || !autoOn() || !btn) return;
+    const now = Date.now(), fresh = now - startedAt < 90 * 1000 && lastInput === startedAt, idle = now - lastInput > 3 * 60 * 1000;
+    if (!fresh && !idle) return;
+    countdown = fresh ? 6 : 20;
+    const begun = Date.now();
+    label('Updating in ' + countdown + ' s (click to cancel)');
+    timer = setInterval(() => {
+      if (lastInput > begun) { cancelCount(); label('Update available'); return; }   // somebody started working: wait for the next quiet moment
+      countdown -= 1;
+      if (countdown > 0) { label('Updating in ' + countdown + ' s (click to cancel)'); return; }
+      cancelCount();
+      start(true);
+    }, 1000);
+  }
+  async function start(auto) {
     if (busy || !url) return;
+    if (auto) { try { window.dispatchEvent(new Event('radii-before-update')); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { /* fine */ } }
     busy = true;
+    if (!btn) show();
     btn.setAttribute('data-busy', '1');
     label('Updating…');
     const TI = window.__TAURI_INTERNALS__;
@@ -79,6 +105,7 @@
         /* it could not update itself here: use the download below */
       }
     }
+    if (auto) { autoFailed = true; busy = false; if (btn) { btn.removeAttribute('data-busy'); label('Update available'); } return; }   // never open an installer by surprise
     label('Downloading the update…');
     downloadInstaller();
   }
@@ -92,12 +119,13 @@
       if (Date.parse(a.updated_at) - Date.parse(B.built) > GRACE) {
         url = a.browser_download_url;
         show();
+        maybeAuto();
       } else hide();
     } catch (e) {
       /* offline or rate limited: no button, try again later */
     }
   }
   window.__radiiUpdateCheck = check;
-  const go = () => { setTimeout(check, 3000); setInterval(check, 30 * 60 * 1000); };
+  const go = () => { setTimeout(check, 3000); setInterval(check, 30 * 60 * 1000); setInterval(maybeAuto, 15 * 1000); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
