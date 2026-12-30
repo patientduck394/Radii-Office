@@ -203,6 +203,8 @@
         try {
             const kd = root.kdDoc;
             if (!kd || !kd.htmlToText) return typed(L);
+            // a line the page left as plain typed text (Phosphor does this between ::box and ::end) is already Keydown: use it as it is
+            if (L.nodes.every((n) => n.nodeType === 3 || (n.nodeType === 1 && /^(DIV|P|SPAN)$/.test(n.tagName) && !n.children.length && !/kd-|kdx|an-|gel-|jelly/.test(n.className || '')))) return typed(L);
             const html = L.nodes.map((n) => (n.nodeType === 1 ? (L.li && n.tagName === 'LI' ? n.innerHTML : n.outerHTML) : esc(n.textContent))).join('');
             const t = kd.htmlToText(html).replace(/\n+$/, '');
             return L.li && !/^\s*[*+\-.~=]\s/.test(t) ? '* ' + t : t;
