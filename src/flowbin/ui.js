@@ -33,7 +33,7 @@
     const ico = UI.ico;
     UI.chev = (open) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic chev' + (open ? ' open' : '')); s.innerHTML = '<path d="M9 6l6 6-6 6"/>'; return s; };
     UI.pageIcon = (p, size) => {
-        const name = p.icon && has(p.icon) ? p.icon : p.type === 'database' ? 'table' : 'file';
+        const name = p.icon && has(p.icon) ? p.icon : p.type === 'database' ? 'table' : p.type === 'chat' ? 'message-square' : p.type === 'board' ? 'pen' : 'file';
         const e = h('span', { class: 'pico' + (size ? ' ' + size : '') }, p.icon && !has(p.icon) ? p.icon : ico(name));
         return e;
     };

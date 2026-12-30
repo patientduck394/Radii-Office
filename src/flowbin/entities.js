@@ -22,16 +22,18 @@
         for (const f of Object.values(ws.files || {})) out.set('f:' + f.id, { kind: 'f', json: stable(f) });
         for (const w of Object.values(ws.workflows || {})) { const { runs, nextRun, lastRun, ...rest } = w; out.set('w:' + w.id, { kind: 'w', json: stable(rest) }); }
         for (const c of Object.values(ws.comments || {})) out.set('c:' + c.id, { kind: 'c', json: stable(c) });
+        for (const m of Object.values(ws.messages || {})) out.set('m:' + m.id, { kind: 'm', json: stable(m) });   // team chat messages
+        for (const o of Object.values(ws.shapes || {})) out.set('o:' + o.id, { kind: 'o', json: stable(o) });      // whiteboard objects, one item each so people draw together
         out.set('s:settings', { kind: 's', json: stable(ws.settings || {}) });
         return out;
     };
     // entities -> ws (the other direction); entities: iterable of { key, kind, data }
     E.implode = function (ents, keep) {
-        const ws = { v: 1, pages: {}, files: {}, workflows: {}, comments: {}, chats: (keep && keep.chats) || [], settings: {}, created: Date.now() }; const rows = [];
+        const ws = { v: 1, pages: {}, files: {}, workflows: {}, comments: {}, messages: {}, shapes: {}, chats: (keep && keep.chats) || [], settings: {}, created: Date.now() }; const rows = [];
         for (const e of ents) {
             if (e.data == null) continue; const d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
             if (e.kind === 'p') { ws.pages[d.id] = d; if (d.type === 'database') d.rows = d.rows || []; }
-            else if (e.kind === 'r') rows.push(d); else if (e.kind === 'f') ws.files[d.id] = d; else if (e.kind === 'w') { d.runs = (keep && keep.runs && keep.runs[d.id]) || []; ws.workflows[d.id] = d; } else if (e.kind === 'c') ws.comments[d.id] = d; else if (e.kind === 's') ws.settings = d;
+            else if (e.kind === 'r') rows.push(d); else if (e.kind === 'f') ws.files[d.id] = d; else if (e.kind === 'w') { d.runs = (keep && keep.runs && keep.runs[d.id]) || []; ws.workflows[d.id] = d; } else if (e.kind === 'c') ws.comments[d.id] = d; else if (e.kind === 'm') ws.messages[d.id] = d; else if (e.kind === 'o') ws.shapes[d.id] = d; else if (e.kind === 's') ws.settings = d;
         }
         rows.sort((a, b) => (a.pos || 0) - (b.pos || 0));
         for (const r of rows) { const db = ws.pages[r.db]; if (db) { const { db: _d, pos: _p, ...row } = r; db.rows.push(row); } }
@@ -50,6 +52,8 @@
         else if (kind === 'f') { if (d) ws.files[id] = d; else delete ws.files[id]; }
         else if (kind === 'w') { if (!d) { delete ws.workflows[id]; return; } d.runs = (ws.workflows[id] && ws.workflows[id].runs) || []; ws.workflows[id] = d; }
         else if (kind === 'c') { ws.comments = ws.comments || {}; if (d) ws.comments[id] = d; else delete ws.comments[id]; }
+        else if (kind === 'm') { ws.messages = ws.messages || {}; if (d) ws.messages[id] = d; else delete ws.messages[id]; }
+        else if (kind === 'o') { ws.shapes = ws.shapes || {}; if (d) ws.shapes[id] = d; else delete ws.shapes[id]; }
         else if (kind === 's') { ws.settings = d || {}; }
     };
 

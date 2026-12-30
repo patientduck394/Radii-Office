@@ -15,11 +15,11 @@
     const STATUS_DEFAULT = [{ name: 'To do', color: 'gray' }, { name: 'Doing', color: 'blue' }, { name: 'Done', color: 'green' }];
     const COLORS = ['gray', 'blue', 'green', 'orange', 'red', 'purple', 'pink', 'yellow'];
 
-    function blank() { return { v: 1, pages: {}, files: {}, workflows: {}, comments: {}, chats: [], settings: {}, created: now() }; }
+    function blank() { return { v: 1, pages: {}, files: {}, workflows: {}, comments: {}, messages: {}, shapes: {}, chats: [], settings: {}, created: now() }; }
     function load() {
         try { ws = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { ws = null; }
         if (!ws || !ws.pages) { ws = blank(); if (FB.seed) FB.seed(); flush(); }
-        ws.files = ws.files || {}; ws.workflows = ws.workflows || {}; ws.comments = ws.comments || {}; ws.chats = ws.chats || []; ws.settings = ws.settings || {};
+        ws.files = ws.files || {}; ws.workflows = ws.workflows || {}; ws.comments = ws.comments || {}; ws.messages = ws.messages || {}; ws.shapes = ws.shapes || {}; ws.chats = ws.chats || []; ws.settings = ws.settings || {};
         return ws;
     }
     function flush() {
@@ -67,7 +67,7 @@
     function createPage(o) {
         o = o || {};
         const parent = o.parent && get(o.parent) ? o.parent : null;
-        const p = { id: uid('p'), type: o.type === 'design' ? 'design' : 'page', title: String(o.title || 'Untitled'), icon: o.icon || '', parent, pos: nextPos(parent), body: String(o.body || ''), created: now(), updated: now(), favorite: false, trashed: false, by: o.by || (FB.actor ? FB.actor.kind : 'you') };
+        const p = { id: uid('p'), type: ['design', 'chat', 'board'].includes(o.type) ? o.type : 'page', title: String(o.title || 'Untitled'), icon: o.icon || '', parent, pos: nextPos(parent), body: String(o.body || ''), created: now(), updated: now(), favorite: false, trashed: false, by: o.by || (FB.actor ? FB.actor.kind : 'you') };
         if (p.type === 'design' && o.design) p.design = { id: String(o.design.id), edit: o.design.edit || null, view: o.design.view || null };
         ws.pages[p.id] = p; changed('page-new', p.id); return p;
     }
@@ -321,6 +321,16 @@
         const c = { id: uid('c'), page: p.id, text: text.slice(0, 4000), by: o.by || (FB.actor ? { k: FB.actor.kind, n: FB.actor.name } : { k: 'user', n: 'you' }), at: now(), resolved: false, mentions: (text.match(/@[\w.-]+/g) || []).map((x) => x.slice(1).toLowerCase()) };
         ws.comments[c.id] = c; changed('comment', p.id); return c;
     }
+    // ---------- team chat (a page of type 'chat' is a room; every message is its own synced item) ----------
+    function sendMessage(o) {
+        if (!ws.messages) ws.messages = {}; const p = get(o.page); if (!p || p.type !== 'chat') throw new Error('No chat room with id ' + o.page);
+        const text = String(o.text || '').trim(); if (!text) throw new Error('The message is empty');
+        const m = { id: uid('m'), page: p.id, text: text.slice(0, 4000), by: o.by || (FB.actor ? { k: FB.actor.kind, n: FB.actor.name } : { k: 'user', n: 'you' }), at: now(), mentions: (text.match(/@[\w.-]+/g) || []).map((x) => x.slice(1).toLowerCase()) };
+        ws.messages[m.id] = m; changed('msg', p.id); if (FB.cloud && FB.cloud.fast) FB.cloud.fast(); return m;
+    }
+    const messagesOf = (pageId) => Object.values(ws.messages || {}).filter((m) => m.page === pageId).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+    function setMessage(id, patch) { const m = ws.messages && ws.messages[id]; if (!m) return null; Object.assign(m, patch); changed('msg', m.page); if (FB.cloud && FB.cloud.fast) FB.cloud.fast(); return m; }
+    function deleteMessage(id) { const m = ws.messages && ws.messages[id]; if (!m) return; delete ws.messages[id]; changed('msg', m.page); if (FB.cloud && FB.cloud.fast) FB.cloud.fast(); }
     const commentsOf = (pageId) => Object.values(ws.comments || {}).filter((c) => c.page === pageId).sort((a, b) => a.at - b.at);
     function setComment(id, patch) { const c = ws.comments && ws.comments[id]; if (!c) return null; Object.assign(c, patch); changed('comment', c.page); return c; }
     function deleteComment(id) { const c = ws.comments && ws.comments[id]; if (!c) return; delete ws.comments[id]; changed('comment', c.page); }
@@ -409,7 +419,7 @@
         pages, get, live, children, createPage, updatePage, movePage, trashPage, restorePage, deleteForever, emptyTrash, duplicate, pathOf, descendants,
         createDatabase, findDb, findPage, propBy, addProp, removeProp, coerce, addRows, updateRow, deleteRows, rowTitle, show, showCell, cellVal0: cv, rowToObject, query, match, ensureTasks, normProp,
         writeFile, findFile, listFiles, deleteFile, extOf, cleanName, saveWorkflow, workflows, deleteWorkflow, search, backlinks, snapshot, hasSnapshot, restoreSnapshot,
-        addComment, commentsOf, setComment, deleteComment, attach: (w) => { ws = w; ws.comments = ws.comments || {}; ws.files = ws.files || {}; ws.workflows = ws.workflows || {}; ws.settings = ws.settings || {}; return ws; }, actor: null,
+        sendMessage, messagesOf, setMessage, deleteMessage, addComment, commentsOf, setComment, deleteComment, attach: (w) => { ws = w; ws.comments = ws.comments || {}; ws.messages = ws.messages || {}; ws.shapes = ws.shapes || {}; ws.files = ws.files || {}; ws.workflows = ws.workflows || {}; ws.settings = ws.settings || {}; return ws; }, actor: null,
         useStorageKey, replaceWorkspace, cloudCopy, storageKey: () => KEY,
         toCSV, parseCSV, fromCSV, exportWorkspace, importWorkspace, reset,
         settings: () => ws.settings, setSetting: (k, v) => { ws.settings[k] = v; changed('settings'); }

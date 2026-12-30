@@ -111,6 +111,7 @@
             if (c.kind === 'p') { if (c.deleted) FB.emit('page-delete', id); else FB.emit('page-edit', id); FB.emit('page-new', id); FB.emit('remote-page', id); }
             else if (c.kind === 'r') dbs.add(id);
             else if (c.kind === 's') FB.emit('settings'); else if (c.kind === 'f') FB.emit('file', id); else if (c.kind === 'w') FB.emit('workflow', id); else if (c.kind === 'c') FB.emit('comment', (FB.ws().comments[id] || {}).page);
+            else if (c.kind === 'm') FB.emit('msg', (FB.ws().messages[id] || c.page || {}).page || c.page); else if (c.kind === 'o') FB.emit('shape', (FB.ws().shapes[id] || {}).page || c.page);
         }
         for (const d of dbs) FB.emit('db-rows', d);
     }
@@ -122,6 +123,7 @@
     }
 
     // ---------- pushing and pulling ----------
+    C.fast = () => { if (C.mode === 'cloud' && wsReady && !pushBlocked()) schedule(120); };   // chat and drawing should reach others right away
     C.dirty = function () { if (C.mode !== 'cloud' || !wsReady || pushBlocked()) return; if (C.status !== 'conflict') setStatus('saving'); schedule(FB.actor ? 600 : 1200); };
     const schedule = (ms) => { clearTimeout(pushT); pushT = setTimeout(push, ms); };
     async function push() {
@@ -130,7 +132,7 @@
         pushing = true; again = false; FB.flush();
         try {
             for (let round = 0; round < 5; round++) {
-                const ops = pendingOps().filter((o) => C.role !== 'commenter' || /^c:/.test(o.key)); if (!ops.length) { setStatus('synced'); break; }
+                const ops = pendingOps().filter((o) => C.role !== 'commenter' || /^[cm]:/.test(o.key)); if (!ops.length) { setStatus('synced'); break; }
                 const by = FB.actor ? { kind: 'agent', name: FB.actor.name } : undefined;
                 for (const o of ops) if (o._j != null) { let s = own.get(o.key); if (!s) own.set(o.key, s = new Set()); s.add(o._j); if (s.size > 12) s.delete(s.values().next().value); }
                 const r = await api(W('/push'), 'POST', { ops: ops.map((o) => ({ key: o.key, kind: o.kind, data: o.data, base: o.base })), by });

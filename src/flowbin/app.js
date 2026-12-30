@@ -33,6 +33,8 @@
     function newMenu(anchor, parent) {
         UI.menu(anchor, [
             { label: 'New Pally design', icon: 'palette', onclick: () => UI.newDesign(parent, go) },
+            { label: 'New chat room', icon: 'message-square', onclick: () => { if (parent) { expanded.add(parent); saveOpen(); } UI.newRoom(parent, go); } },
+            { label: 'New whiteboard', icon: 'pen', onclick: () => { if (parent) { expanded.add(parent); saveOpen(); } UI.newBoard(parent, go); } },
             { label: 'New page', icon: 'file-plus', onclick: () => { const p = FB.createPage({ parent }); editing[p.id] = true; if (parent) { expanded.add(parent); saveOpen(); } go('#/p/' + p.id); } },
             { label: 'New database', icon: 'table', onclick: () => { const d = FB.createDatabase({ parent, title: 'Untitled database', properties: [{ name: 'Status', type: 'status' }, { name: 'Date', type: 'date' }] }); if (parent) { expanded.add(parent); saveOpen(); } go('#/p/' + d.id); } },
             { label: 'Import files...', icon: 'upload', onclick: () => UI.importDialog(parent) },
@@ -55,7 +57,7 @@
         const kids = FB.children(p.id); const open = expanded.has(p.id); const on = route.v === 'page' && route.id === p.id;
         const row = h('div', { class: 'trow' + (on ? ' on' : ''), style: '--d:' + depth, draggable: 'true', 'data-id': p.id, role: 'treeitem', 'aria-expanded': kids.length ? String(open) : null },
             h('button', { class: 'tchev' + (kids.length ? '' : ' none'), tabindex: -1, 'aria-label': open ? 'Collapse' : 'Expand', onclick: (e) => { e.preventDefault(); e.stopPropagation(); if (open) expanded.delete(p.id); else expanded.add(p.id); saveOpen(); drawSide(); } }, UI.chev(open)),
-            h('a', { class: 'tlink2', href: '#/p/' + p.id }, UI.pageIcon(p), h('span', { class: 'tt', text: p.title || 'Untitled' })),
+            h('a', { class: 'tlink2', href: '#/p/' + p.id }, UI.pageIcon(p), h('span', { class: 'tt', text: p.title || 'Untitled' }), (p.type === 'chat' && UI.chatUnread && UI.chatUnread(p.id) && !(route.v === 'page' && route.id === p.id)) ? h('span', { class: 'unreadpill', text: String(Math.min(99, UI.chatUnread(p.id))) }) : null),
             h('button', { class: 'ibtn tbtn', title: 'Add inside', 'aria-label': 'Add inside ' + p.title, onclick: (e) => { e.stopPropagation(); newMenu(e.currentTarget, p.id); } }, ico('plus')),
             h('button', { class: 'ibtn tbtn', title: 'More', 'aria-label': 'More for ' + p.title, onclick: (e) => { e.stopPropagation(); rowMenu(e.currentTarget, p); } }, ico('ellipsis')));
         row.addEventListener('contextmenu', (e) => { e.preventDefault(); rowMenu({ x: e.clientX, y: e.clientY }, p); });
@@ -189,7 +191,7 @@
         const pid = route.id; const real0 = FB.get(pid);
         // the page object can be replaced when someone else changes it, so handlers always reach the CURRENT one
         const p = new Proxy(real0, { get: (t, k) => (FB.get(pid) || t)[k], set: (t, k, v) => { (FB.get(pid) || t)[k] = v; return true; } });
-        const el = h('div', { class: 'screen page' + (p.type === 'database' ? ' isdb' : '') }); const ro = FB.cloud.readOnly();
+        const el = h('div', { class: 'screen page' + (p.type === 'database' ? ' isdb' : '') + (p.type === 'chat' || p.type === 'board' ? ' isroom rm-' + p.type : '') }); const ro = FB.cloud.readOnly();
         const trail = FB.pathOf(p.id); const isEdit = !!editing[p.id] && p.type === 'page' && !ro && !p.locked;
         const title = h('input', { class: 'ptitle', value: p.title, placeholder: 'Untitled', 'aria-label': 'Page title', readonly: p.trashed || null });
         title.addEventListener('input', () => { p.title = title.value || 'Untitled'; p.updated = Date.now(); FB.changed('quiet'); });
@@ -211,6 +213,10 @@
         if (p.type === 'database') {
             el.append(UI.dbView(p.id, {}));
             const note = h('textarea', { class: 'dbnote', rows: 2, placeholder: 'Add a description (Keydown works)...', 'aria-label': 'Description' }); note.value = p.body || ''; note.addEventListener('input', () => { p.body = note.value; p.updated = Date.now(); FB.changed('quiet'); }); el.insertBefore(note, el.querySelector('.dbblock'));
+        } else if (p.type === 'chat') {
+            el.append(UI.chatRoom(p));
+        } else if (p.type === 'board') {
+            el.append(UI.whiteboard(p));
         } else if (p.type === 'design') {
             el.append(UI.designPage(p));
         } else {
@@ -398,7 +404,7 @@
         const top = h('div', { class: 'mobbar' }, h('button', { class: 'ibtn', 'aria-label': 'Menu', onclick: () => document.body.classList.toggle('sideopen') }, ico('menu')), h('b', { text: 'Flowbin' }), h('span', { class: 'grow' }), h('button', { class: 'ibtn', 'aria-label': 'Search', onclick: () => UI.palette() }, ico('search')));
         app.append(top, side, main, h('button', { class: 'showside ibtn', title: 'Show the sidebar', 'aria-label': 'Show the sidebar', onclick: () => document.body.classList.remove('sidehid') }, ico('panel-left')), h('div', { class: 'scrim', onclick: () => document.body.classList.remove('sideopen') }));
         document.body.append(app);
-        FB.subscribe((k) => { if (['page-new', 'page-edit', 'page-move', 'page-trash', 'page-restore', 'page-delete', 'restore'].includes(k)) { clearTimeout(boot._t); boot._t = setTimeout(drawSide, 40); } if (k === 'restore') show(); if (k === 'activity' || k === 'members') { clearTimeout(boot._t2); boot._t2 = setTimeout(drawSide, 60); } if (k === 'quota') UI.toast('This browser is out of room for Flowbin. Export a backup and delete some files.', { bad: true, ms: 8000 }); });
+        FB.subscribe((k) => { if (['page-new', 'page-edit', 'page-move', 'page-trash', 'page-restore', 'page-delete', 'restore', 'msg', 'chat-read'].includes(k)) { clearTimeout(boot._t); boot._t = setTimeout(drawSide, 40); } if (k === 'restore') show(); if (k === 'activity' || k === 'members') { clearTimeout(boot._t2); boot._t2 = setTimeout(drawSide, 60); } if (k === 'quota') UI.toast('This browser is out of room for Flowbin. Export a backup and delete some files.', { bad: true, ms: 8000 }); });
         FB.workflowsApi.start(); FB.cloud.ready(); FB.reminders.start();
         // designs sent from Pally arrive as new pages
         try { const q = JSON.parse(localStorage.getItem('pally_to_flowbin') || '[]'); if (q.length) { localStorage.removeItem('pally_to_flowbin'); let last; q.forEach((d) => { last = FB.createPage({ title: d.title, icon: '🎨', body: d.body }); }); if (last) location.hash = '#/p/' + last.id; } } catch (e) { }
