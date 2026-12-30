@@ -683,7 +683,13 @@
             }
             // !> ?> >> %> *> +> -> => ~> $> #> ^> @> &> start a styled quote (a warning, a question, a pull quote...)
             // (quote lines that follow with the SAME symbol join the quote as its next lines; a line with only the symbol is a blank line inside it)
-            const quoteMore = (sym) => {
+            // a line inside a quote can be a heading: "> # Title" (the symbol, a space, then # to ######)
+            const QH = /^(#{1,6})\s+(\S.*)$/, QH_SIZE = [0, 1.55, 1.35, 1.2, 1.08, 1, .92];
+            const qItem = (x) => {
+                const hm = QH.exec(x);
+                return hm ? { h: 1, html: '<span class="kd-qh kd-qh-' + hm[1].length + '" style="display:block;font-weight:800;line-height:1.25;margin:.15em 0;font-size:' + QH_SIZE[hm[1].length] + 'em">' + inline(hm[2], opts) + '</span>' } : { h: 0, html: x ? inline(x, opts) : '<br>' };
+            };
+            const quoteMore = (sym, firstRaw) => {
                 const parts = []; let n = 0;
                 for (let j = i + 1; j < lines.length; j++) {
                     const q = BQ_LINE.exec(lines[j].trim());
@@ -691,11 +697,14 @@
                     parts.push(q[2] || ''); if (q[2]) n = parts.length;
                 }
                 parts.length = n; i += n;
-                return parts.map((x) => '<br>' + (x ? inline(x, opts) : '<br>')).join('').replace(/<br><br><br>/g, '<br><br>');
+                const items = [firstRaw].concat(parts).map(qItem);
+                let html = '';
+                items.forEach((it, k) => { if (k && !it.h && !items[k - 1].h) html += '<br>'; html += it.html; });
+                return html.replace(/<br><br><br>/g, '<br><br>');
             };
-            if ((m = /^(!>|\?>|>>|%>|\*>|\+>|->|=>|~>|\$>|#>|\^>|@>|&>)\s+(\S.*)$/.exec(t))) { const first = inline(m[2], opts); out.push(ind('<blockquote class="blockquote-list kd-bq kd-bq-' + BQ_BY_SYM[m[1]] + '">' + first + quoteMore(m[1]) + '</blockquote>')); continue; }
+            if ((m = /^(!>|\?>|>>|%>|\*>|\+>|->|=>|~>|\$>|#>|\^>|@>|&>)\s+(\S.*)$/.exec(t))) { out.push(ind('<blockquote class="blockquote-list kd-bq kd-bq-' + BQ_BY_SYM[m[1]] + '">' + quoteMore(m[1], m[2]) + '</blockquote>')); continue; }
             if ((m = /^-#\s+(\S.*)$/.exec(t))) { out.push(ind('<div class="kd-subtext">' + inline(m[1], opts) + '</div>')); continue; }   // -# Text: small, dim subtext
-            if ((m = /^>\s+(\S.*)$/.exec(t))) { const first = inline(m[1], opts); out.push(ind('<blockquote class="blockquote-list">' + first + quoteMore('>') + '</blockquote>')); continue; }
+            if ((m = /^>\s+(\S.*)$/.exec(t))) { out.push(ind('<blockquote class="blockquote-list">' + quoteMore('>', m[1]) + '</blockquote>')); continue; }
             if ((m = /^\[\^([^\]\s][^\]]*)\]:\s*(.*)$/.exec(t))) {
                 out.push('<div class="kd-footnote-def" id="fn-' + slug(m[1]) + '"><span class="kd-footnote-tag">' + esc(m[1]) + '</span> <span class="kd-footnote-text">' + inline(m[2], opts) + '</span></div>');
                 continue;
@@ -756,6 +765,7 @@
             const tex = el.getAttribute('data-tex') || '';
             return el.getAttribute('data-display') === '1' ? '$$' + tex + '$$' : '$' + tex + '$';
         }
+        if (el.classList.contains('kd-qh')) { const lv = +((/kd-qh-(\d)/.exec(el.className) || [])[1]) || 2; return '\n' + '#'.repeat(lv) + ' ' + kids().replace(/\n+/g, ' ').trim() + '\n'; }   // a heading inside a quote
         if (tag === 'BR') return '\n';
         if (tag === 'IMG') {
             const src = el.getAttribute('src') || '';

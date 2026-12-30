@@ -469,7 +469,7 @@ function kdRender(raw) {
     // -# Text at the start of a line is subtext: small and dim
     const sm = /^(\s*)-#\s+(\S[\s\S]*)$/.exec(text);
     if (sm) return sm[1] + '<span class="kd-subtext" style="display:block">' + kdRender(sm[2]) + '</span>';
-    if (qm) return qm[1] + '<span class="blockquote-list kd-bq kd-bq-' + { '!>': 'neon', '?>': 'glass', '>>': 'pull', '%>': 'gradient', '*>': 'marker', '+>': 'green', '->': 'red', '=>': 'dashed', '~>': 'whisper', '$>': 'paper', '#>': 'terminal', '^>': 'ribbon', '@>': 'bubble', '&>': 'card' }[qm[2]] + '">' + kdRender(qm[3]) + "</span>";
+    if (qm) return qm[1] + '<span class="blockquote-list kd-bq kd-bq-' + { '!>': 'neon', '?>': 'glass', '>>': 'pull', '%>': 'gradient', '*>': 'marker', '+>': 'green', '->': 'red', '=>': 'dashed', '~>': 'whisper', '$>': 'paper', '#>': 'terminal', '^>': 'ribbon', '@>': 'bubble', '&>': 'card' }[qm[2]] + '">' + (function (s) { var h = /^(#{1,6})\s+(\S[\s\S]*)$/.exec(s); return h ? '<span class="kd-qh kd-qh-' + h[1].length + '" style="display:block;font-weight:800;line-height:1.25;margin:.15em 0;font-size:' + [0, 1.55, 1.35, 1.2, 1.08, 1, .92][h[1].length] + 'em">' + kdRender(h[2]) + '</span>' : kdRender(s); })(qm[3]) + "</span>";
     // --- (or *** or ___) alone on a line is a horizontal rule, drawn differently in each app
     if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) return '<hr class="kd-hr">';
     const bm = /^::([a-z]+)(?:\{([^}]*)\})?$/.exec(trimmed);
@@ -6810,7 +6810,13 @@ html[data-kd-app="phosphor"] .rt-table.rt-auto th{color:var(--rt-acc);border-bot
             }
             // !> ?> >> %> *> +> -> => ~> $> #> ^> @> &> start a styled quote (a warning, a question, a pull quote...)
             // (quote lines that follow with the SAME symbol join the quote as its next lines; a line with only the symbol is a blank line inside it)
-            const quoteMore = (sym) => {
+            // a line inside a quote can be a heading: "> # Title" (the symbol, a space, then # to ######)
+            const QH = /^(#{1,6})\s+(\S.*)$/, QH_SIZE = [0, 1.55, 1.35, 1.2, 1.08, 1, .92];
+            const qItem = (x) => {
+                const hm = QH.exec(x);
+                return hm ? { h: 1, html: '<span class="kd-qh kd-qh-' + hm[1].length + '" style="display:block;font-weight:800;line-height:1.25;margin:.15em 0;font-size:' + QH_SIZE[hm[1].length] + 'em">' + inline(hm[2], opts) + '</span>' } : { h: 0, html: x ? inline(x, opts) : '<br>' };
+            };
+            const quoteMore = (sym, firstRaw) => {
                 const parts = []; let n = 0;
                 for (let j = i + 1; j < lines.length; j++) {
                     const q = BQ_LINE.exec(lines[j].trim());
@@ -6818,11 +6824,14 @@ html[data-kd-app="phosphor"] .rt-table.rt-auto th{color:var(--rt-acc);border-bot
                     parts.push(q[2] || ''); if (q[2]) n = parts.length;
                 }
                 parts.length = n; i += n;
-                return parts.map((x) => '<br>' + (x ? inline(x, opts) : '<br>')).join('').replace(/<br><br><br>/g, '<br><br>');
+                const items = [firstRaw].concat(parts).map(qItem);
+                let html = '';
+                items.forEach((it, k) => { if (k && !it.h && !items[k - 1].h) html += '<br>'; html += it.html; });
+                return html.replace(/<br><br><br>/g, '<br><br>');
             };
-            if ((m = /^(!>|\?>|>>|%>|\*>|\+>|->|=>|~>|\$>|#>|\^>|@>|&>)\s+(\S.*)$/.exec(t))) { const first = inline(m[2], opts); out.push(ind('<blockquote class="blockquote-list kd-bq kd-bq-' + BQ_BY_SYM[m[1]] + '">' + first + quoteMore(m[1]) + '</blockquote>')); continue; }
+            if ((m = /^(!>|\?>|>>|%>|\*>|\+>|->|=>|~>|\$>|#>|\^>|@>|&>)\s+(\S.*)$/.exec(t))) { out.push(ind('<blockquote class="blockquote-list kd-bq kd-bq-' + BQ_BY_SYM[m[1]] + '">' + quoteMore(m[1], m[2]) + '</blockquote>')); continue; }
             if ((m = /^-#\s+(\S.*)$/.exec(t))) { out.push(ind('<div class="kd-subtext">' + inline(m[1], opts) + '</div>')); continue; }   // -# Text: small, dim subtext
-            if ((m = /^>\s+(\S.*)$/.exec(t))) { const first = inline(m[1], opts); out.push(ind('<blockquote class="blockquote-list">' + first + quoteMore('>') + '</blockquote>')); continue; }
+            if ((m = /^>\s+(\S.*)$/.exec(t))) { out.push(ind('<blockquote class="blockquote-list">' + quoteMore('>', m[1]) + '</blockquote>')); continue; }
             if ((m = /^\[\^([^\]\s][^\]]*)\]:\s*(.*)$/.exec(t))) {
                 out.push('<div class="kd-footnote-def" id="fn-' + slug(m[1]) + '"><span class="kd-footnote-tag">' + esc(m[1]) + '</span> <span class="kd-footnote-text">' + inline(m[2], opts) + '</span></div>');
                 continue;
@@ -6883,6 +6892,7 @@ html[data-kd-app="phosphor"] .rt-table.rt-auto th{color:var(--rt-acc);border-bot
             const tex = el.getAttribute('data-tex') || '';
             return el.getAttribute('data-display') === '1' ? '$$' + tex + '$$' : '$' + tex + '$';
         }
+        if (el.classList.contains('kd-qh')) { const lv = +((/kd-qh-(\d)/.exec(el.className) || [])[1]) || 2; return '\n' + '#'.repeat(lv) + ' ' + kids().replace(/\n+/g, ' ').trim() + '\n'; }   // a heading inside a quote
         if (tag === 'BR') return '\n';
         if (tag === 'IMG') {
             const src = el.getAttribute('src') || '';
@@ -9299,6 +9309,16 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
     }
     // the typed text of a line (list items get their "* " back)
     const typed = (L) => (L.li && !/^\s*\*\s/.test(L.text) ? '* ' + L.text.trim() : L.text.trim());
+    // the Keydown text of a line that the engine already drew (headings, bold, quotes, chips...): a ::box keeps all of it
+    const boxLine = (L) => {
+        try {
+            const kd = root.kdDoc;
+            if (!kd || !kd.htmlToText) return typed(L);
+            const html = L.nodes.map((n) => (n.nodeType === 1 ? (L.li && n.tagName === 'LI' ? n.innerHTML : n.outerHTML) : esc(n.textContent))).join('');
+            const t = kd.htmlToText(html).replace(/\n+$/, '');
+            return L.li && !/^\s*[*+\-.~=]\s/.test(t) ? '* ' + t : t;
+        } catch (e) { return typed(L); }
+    };
     function removeLine(L) {
         L.nodes.forEach((n) => {
             const p = n.parentNode;
@@ -10313,7 +10333,7 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
        KEYDOWN FOR DOCUMENTS: blocks and marks for reports, papers, letters, manuals and covers
          single line:  ::toc  ::wordcount  ::date  ::lorem  ::space  ::stamp  ::watermark  ::footnotes  ::lof  ::lot  ::sign  ::signatures
                        ::banner  ::cover  ::keywords
-         from ::name to ::end:  ::columns  ::note ::tip ::info ::warning ::danger ::success ::important ::callout  ::tabs  ::accordion  ::faq
+         from ::name to ::end:  ::box  ::columns  ::note ::tip ::info ::warning ::danger ::success ::important ::callout  ::tabs  ::accordion  ::faq
                        ::cards  ::quote  ::pullquote  ::aside  ::figure ::tablecap ::listing  ::theorem ::lemma ::corollary ::proposition
                        ::definition ::proof ::remark ::example ::exercise  ::abstract  ::glossary  ::bibliography  ::checklist  ::agenda
                        ::proscons  ::contact  ::address
@@ -10330,6 +10350,8 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
             .replace(/\[((?:[^[\]\n]|\[[^[\]\n]*\]\{[^}\n]*\})+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)/g, (m, a, u) => '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + a + '</a>');
         return t;
     }
+    // a heading inside a block or a quote
+    const headHtml = (n, text) => '<span class="kd-qh kd-qh-' + n + '" style="display:block;font-weight:800;line-height:1.25;margin:.35em 0 .15em;font-size:' + [0, 1.55, 1.35, 1.2, 1.08, 1, .92][n] + 'em">' + miniInline(text) + '</span>';
     // lines of text -> paragraphs, lists, tables, pictures and code (what most of the new blocks hold)
     function renderBody(ls) {
         const out = [];
@@ -10370,7 +10392,17 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
                 (list || (list = { tag, items: [] })).items.push(m[1]);
                 continue;
             }
-            if ((m = /^>\s?(.*)$/.exec(t))) { flush(); endList(); out.push('<blockquote>' + miniInline(m[1]) + '</blockquote>'); continue; }
+            if ((m = /^(#{1,6})\s+(\S.*)$/.exec(t))) { flush(); endList(); out.push(headHtml(m[1].length, m[2])); continue; }
+            if ((m = /^>\s?(.*)$/.exec(t))) {
+                // consecutive "> " lines are one quote; a line in it can be a heading ("> # Title")
+                flush(); endList();
+                const q = [m[1]];
+                while (i + 1 < ls.length && /^>\s?/.test(ls[i + 1].trim())) { i++; q.push(ls[i].trim().replace(/^>\s?/, '')); }
+                let h = '', prevH = false;
+                q.forEach((x, k) => { const hm = /^(#{1,6})\s+(\S.*)$/.exec(x); if (k && !hm && !prevH) h += '<br>'; h += hm ? headHtml(hm[1].length, hm[2]) : miniInline(x); prevH = !!hm; });
+                out.push('<blockquote>' + h + '</blockquote>');
+                continue;
+            }
             endList();
             para.push(t);
         }
@@ -10453,6 +10485,15 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
             el.classList.add('kdx-call-' + kind);
             el.style.setProperty('--kc', DOC_COLORS[kind]);
             el.innerHTML = '<div class="kdx-call-h"><span class="kdx-call-i" aria-hidden="true">' + c[0] + '</span>' + esc(title || c[1]) + '</div><div class="kdx-call-b">' + renderBody(body) + '</div>';
+        },
+        // ::box [color] [Title] ... ::end: a rounded container that holds text like a quote does (headings, lists, tables, quotes and code too)
+        box(el, arg, body) {
+            const m = /^(\S+)\s*([\s\S]*)$/.exec(String(arg || '').trim());
+            let color = null, title = String(arg || '').trim();
+            if (m) { const c = colorOf(m[1], null); if (c) { color = c; title = m[2]; } }
+            el.classList.add('kdx-boxed');
+            el.style.setProperty('--kc', color || '#64748b');
+            el.innerHTML = (title ? '<div class="kdx-box-h">' + miniInline(title) + '</div>' : '') + '<div class="kdx-box-b">' + (root.kdDoc && root.kdDoc.textToHtml ? root.kdDoc.textToHtml(body.join('\n')) : renderBody(body)) + '</div>';
         },
         tabs(el, arg, body) {
             const tabs = splitAt(body, /^@tab\s+(.*)$/i);
@@ -10554,7 +10595,7 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
     };
     // which words open which builder
     const DOC_SINGLE = ['toc', 'wordcount', 'date', 'lorem', 'space', 'stamp', 'watermark', 'footnotes', 'lof', 'lot', 'sign', 'signatures', 'banner', 'cover', 'keywords'];
-    const DOC_MULTI = { columns: 'columns', note: 'callout', tip: 'callout', info: 'callout', warning: 'callout', danger: 'callout', success: 'callout', important: 'callout', callout: 'callout', tabs: 'tabs', accordion: 'accordion', faq: 'accordion', cards: 'cards', quote: 'quote', pullquote: 'quote', aside: 'aside', figure: 'figure', tablecap: 'figure', listing: 'figure', abstract: 'abstract', glossary: 'glossary', bibliography: 'bibliography', checklist: 'checklist', agenda: 'agenda', proscons: 'proscons', contact: 'contact', address: 'address' };
+    const DOC_MULTI = { box: 'box', columns: 'columns', note: 'callout', tip: 'callout', info: 'callout', warning: 'callout', danger: 'callout', success: 'callout', important: 'callout', callout: 'callout', tabs: 'tabs', accordion: 'accordion', faq: 'accordion', cards: 'cards', quote: 'quote', pullquote: 'quote', aside: 'aside', figure: 'figure', tablecap: 'figure', listing: 'figure', abstract: 'abstract', glossary: 'glossary', bibliography: 'bibliography', checklist: 'checklist', agenda: 'agenda', proscons: 'proscons', contact: 'contact', address: 'address' };
     Object.keys(THEOREMS).forEach((k) => { DOC_MULTI[k] = 'theorem'; });
     function buildDocBlock(el, kind, arg, bodyLines, editing) {
         if (DOC_SINGLE.indexOf(kind) >= 0) { DOC_BUILD[kind](el, arg); }
@@ -10972,6 +11013,7 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
             '.kdx-cols-grid{display:grid;grid-template-columns:repeat(var(--kn,2),minmax(0,1fr));gap:0 28px}.kdx-cols-flow{column-count:var(--kn,2);column-gap:28px}@media (max-width:640px){.kdx-cols-grid{grid-template-columns:1fr}.kdx-cols-flow{column-count:1}}',
             '.kdx-col>:first-child{margin-top:0}',
             '.kdx-block.kdx-doc[class*="kdx-call-"]{padding:10px 14px 10px 16px;border-left:5px solid var(--kc);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--kc) 9%,#fff);-webkit-print-color-adjust:exact;print-color-adjust:exact}',
+            '.kdx-block.kdx-doc.kdx-boxed{padding:14px 18px;border:1.5px solid color-mix(in srgb,var(--kc) 45%,#fff);border-radius:18px;background:color-mix(in srgb,var(--kc) 8%,#fff);-webkit-print-color-adjust:exact;print-color-adjust:exact}.kdx-box-h{font-weight:800;margin-bottom:.35em;color:color-mix(in srgb,var(--kc) 80%,#000)}.kdx-box-b>:first-child{margin-top:0}.kdx-box-b>:last-child{margin-bottom:0}',
             '.kdx-call-h{display:flex;align-items:center;gap:8px;font-weight:800;color:color-mix(in srgb,var(--kc) 80%,#000)}.kdx-call-i{flex:none;width:1.45em;height:1.45em;border-radius:50%;background:var(--kc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:800 .85em system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kdx-call-b>:first-child{margin-top:.3em}.kdx-call-b>:last-child{margin-bottom:0}',
             '.kdx-tabbar{display:flex;gap:2px;border-bottom:2px solid #cbd5e1;flex-wrap:wrap}.kdx-tabbtn{font:700 .92em system-ui,sans-serif;padding:7px 16px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;color:#475569;cursor:pointer;border-radius:8px 8px 0 0}.kdx-tabbtn:hover{background:#f1f5f9}.kdx-tabbtn.kdx-on{color:#0369a1;border-bottom-color:#0284c7;background:#f0f9ff}',
             '.kdx-tabpanel{display:none;padding:10px 4px}.kdx-tabpanel.kdx-on{display:block}.kdx-tabprint{display:none}@media print{.kdx-tabbar{display:none}.kdx-tabpanel{display:block!important}.kdx-tabprint{display:block;font-weight:800;border-bottom:1px solid #94a3b8;margin-top:.6em}}',
@@ -11058,7 +11100,7 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
             let j = i + 1;
             while (j < ls.length && ls[j].text.trim() !== '::end' && j - i < 400) j++;
             if (j >= ls.length) continue; // not closed yet (still being typed)
-            const src = [t].concat(ls.slice(i + 1, j).map((L) => (L.table ? Array.from(L.table.querySelectorAll('tr')).map((tr) => '| ' + Array.from(tr.children).map((c) => c.textContent.trim()).join(' | ') + ' |').join('\n') : typed(L)))).concat(['::end']).join('\n');
+            const src = [t].concat(ls.slice(i + 1, j).map((L) => (L.table ? Array.from(L.table.querySelectorAll('tr')).map((tr) => '| ' + Array.from(tr.children).map((c) => c.textContent.trim()).join(' | ') + ' |').join('\n') : (/^::box\b/i.test(t) ? boxLine(L) : typed(L))))).concat(['::end']).join('\n');
             const el = buildBlock(src, editing); el._kdx = true;
             insertBefore(ls[i], el);
             for (let k = i; k <= j; k++) removeLine(ls[k]);

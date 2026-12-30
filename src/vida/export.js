@@ -74,17 +74,64 @@
     return any ? ctx.startRendering() : null;
   };
 
+  // ---------- a tiny MP4 writer (H.264 + AAC) ----------
+  const u32 = (n) => Uint8Array.of((n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255);
+  const u16 = (n) => Uint8Array.of((n >> 8) & 255, n & 255);
+  const zeros = (n) => new Uint8Array(n);
+  const box = (type, ...parts) => { const body = cat(parts); return cat([u32(body.length + 8), str(type), body]); };
+  const fbox = (type, ver, ...parts) => box(type, u32(ver), ...parts);
+  const MATRIX = cat([u32(0x10000), u32(0), u32(0), u32(0), u32(0x10000), u32(0), u32(0), u32(0), u32(0x40000000)]);
+  const runs = (arr) => { const out = []; arr.forEach((v) => { const l = out[out.length - 1]; if (l && l[1] === v) l[0]++; else out.push([1, v]); }); return out; };
+  // tr: { video, scale, samples: [{ dts (in scale units), dur, size, key }], dur (scale units), width, height, desc (avcC / AudioSpecificConfig bytes) }
+  function trakBox(tr, id, offset) {
+    const n = tr.samples.length, total = tr.dur;
+    const tkhd = fbox('tkhd', 3, u32(0), u32(0), u32(id), u32(0), u32(Math.round(total * 1000 / tr.scale)), zeros(8), u16(0), u16(0), u16(tr.video ? 0 : 0x100), u16(0), MATRIX, u32(tr.video ? tr.width * 65536 : 0), u32(tr.video ? tr.height * 65536 : 0));
+    const mdhd = fbox('mdhd', 0, u32(0), u32(0), u32(tr.scale), u32(total), u16(0x55C4), u16(0));
+    const hdlr = fbox('hdlr', 0, u32(0), str(tr.video ? 'vide' : 'soun'), zeros(12), str(tr.video ? 'Vida video' : 'Vida sound'), zeros(1));
+    const dinf = box('dinf', fbox('dref', 0, u32(1), fbox('url ', 1)));
+    let entry;
+    if (tr.video) entry = box('avc1', zeros(6), u16(1), zeros(16), u16(tr.width), u16(tr.height), u32(0x480000), u32(0x480000), u32(0), u16(1), zeros(32), u16(0x18), u16(0xFFFF), box('avcC', tr.desc));
+    else { const asc = tr.desc, esd = cat([Uint8Array.of(3, 23 + asc.length, 0, 2, 0, 4, 15 + asc.length, 0x40, 0x15, 0, 0, 0), u32(0), u32(0), Uint8Array.of(5, asc.length), asc, Uint8Array.of(6, 1, 2)]); entry = box('mp4a', zeros(6), u16(1), zeros(8), u16(2), u16(16), u16(0), u16(0), u32(RATE * 65536), fbox('esds', 0, esd)); }
+    const keys = []; tr.samples.forEach((s, k) => { if (s.key) keys.push(k + 1); });
+    const stbl = box('stbl', fbox('stsd', 0, u32(1), entry), fbox('stts', 0, u32(runs(tr.samples.map((s) => s.dur)).length), ...runs(tr.samples.map((s) => s.dur)).map((r) => cat([u32(r[0]), u32(r[1])]))),
+      tr.video ? fbox('stss', 0, u32(keys.length), ...keys.map(u32)) : new Uint8Array(0),
+      fbox('stsc', 0, u32(1), u32(1), u32(n), u32(1)), fbox('stsz', 0, u32(0), u32(n), ...tr.samples.map((s) => u32(s.size))), fbox('stco', 0, u32(1), u32(offset)));
+    return box('trak', tkhd, box('mdia', mdhd, hdlr, box('minf', tr.video ? fbox('vmhd', 1, zeros(8)) : fbox('smhd', 0, u32(0)), dinf, stbl)));
+  }
+  // v: video track description, a: audio track description or null; data parts are the raw sample bytes in order
+  function writeMp4(v, a) {
+    const ftyp = box('ftyp', str('isom'), u32(512), str('isom'), str('iso2'), str('avc1'), str('mp41'));
+    const build = (vOff, aOff) => { const dur = Math.max(Math.round(v.dur * 1000 / v.scale), a ? Math.round(a.dur * 1000 / a.scale) : 0); return box('moov', fbox('mvhd', 0, u32(0), u32(0), u32(1000), u32(dur), u32(0x10000), u16(0x100), zeros(10), MATRIX, zeros(24), u32(a ? 3 : 2)), trakBox(v, 1, vOff), a ? trakBox(a, 2, aOff) : new Uint8Array(0)); };
+    const moovLen = build(0, 0).length;
+    let vBytes = 0; v.samples.forEach((s) => { vBytes += s.size; });
+    let aBytes = 0; if (a) a.samples.forEach((s) => { aBytes += s.size; });
+    if (ftyp.length + moovLen + 8 + vBytes + aBytes > 4e9) throw new Error('too big for MP4');
+    const base = ftyp.length + moovLen + 8, moov = build(base, base + vBytes);
+    const mdat = [u32(vBytes + aBytes + 8), str('mdat')]; v.samples.forEach((s) => mdat.push(s.data)); if (a) a.samples.forEach((s) => mdat.push(s.data));
+    return new Blob([ftyp, moov].concat(mdat), { type: 'video/mp4' });
+  }
+
   // ---------- the export itself ----------
-  V.fastExportOk = async (w, h, fps, bits) => {
+  const avcCodec = (w, h) => (w * h > 2304 * 1296 ? 'avc1.640033' : 'avc1.64002A');
+  const bytesOf = (d) => new Uint8Array(d instanceof ArrayBuffer ? d.slice(0) : d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength));
+  // fmt: 'webm' (VP9 + Opus) or 'mp4' (H.264 + AAC)
+  V.fastExportOk = async (w, h, fps, bits, fmt) => {
     if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined' || (w % 2) || (h % 2)) return false;
-    try { const r = await VideoEncoder.isConfigSupported({ codec: 'vp09.00.51.08', width: w, height: h, bitrate: bits, framerate: fps }); return !!(r && r.supported); } catch (e) { return false; }
+    try {
+      const r = await VideoEncoder.isConfigSupported(fmt === 'mp4' ? { codec: avcCodec(w, h), width: w, height: h, bitrate: bits, framerate: fps, avc: { format: 'avc' } } : { codec: 'vp09.00.51.08', width: w, height: h, bitrate: bits, framerate: fps });
+      return !!(r && r.supported);
+    } catch (e) { return false; }
+  };
+  V.fastAudioOk = async (fmt) => {
+    if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return false;
+    try { const r = await AudioEncoder.isConfigSupported(fmt === 'mp4' ? { codec: 'mp4a.40.2', sampleRate: RATE, numberOfChannels: 2, bitrate: 192000, aac: { format: 'aac' } } : { codec: 'opus', sampleRate: RATE, numberOfChannels: 2, bitrate: 160000 }); return !!(r && r.supported); } catch (e) { return false; }
   };
   const later = (() => { const ch = new MessageChannel(); const q = []; ch.port1.onmessage = () => { const f = q.shift(); if (f) f(); }; return () => new Promise((r) => { q.push(r); ch.port2.postMessage(0); }); })();   // gives the page a breather without the one-second delay hidden tabs put on timers
-  // o: { canvas, width, height, fps, end, bits, draw(T) (async: put the frame at T on the canvas), onProgress(0..1, text), cancelled() }  ->  Blob, or null when cancelled
+  // o: { canvas, width, height, fps, end, bits, format ('webm' | 'mp4'), draw(T) (async: put the frame at T on the canvas), onProgress(0..1, text), cancelled() }  ->  Blob, or null when cancelled
   V.fastExport = async (o) => {
-    const fps = o.fps, N = Math.max(1, Math.ceil(o.end * fps)), packets = []; let failed = null;
-    const enc = new VideoEncoder({ output: (chunk) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); packets.push({ track: 1, ts: chunk.timestamp / 1000, key: chunk.type === 'key', data: d }); }, error: (e) => { failed = e; } });
-    enc.configure({ codec: 'vp09.00.51.08', width: o.width, height: o.height, bitrate: o.bits, framerate: fps, latencyMode: 'realtime', bitrateMode: 'variable' });
+    const fps = o.fps, N = Math.max(1, Math.ceil(o.end * fps)), mp4 = o.format === 'mp4', packets = []; let failed = null, avcDesc = null;
+    const enc = new VideoEncoder({ output: (chunk, meta) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); packets.push({ track: 1, ts: chunk.timestamp / 1000, key: chunk.type === 'key', data: d }); if (meta && meta.decoderConfig && meta.decoderConfig.description && !avcDesc) avcDesc = bytesOf(meta.decoderConfig.description); }, error: (e) => { failed = e; } });
+    enc.configure(mp4 ? { codec: avcCodec(o.width, o.height), width: o.width, height: o.height, bitrate: o.bits, framerate: fps, latencyMode: 'realtime', bitrateMode: 'variable', avc: { format: 'avc' } } : { codec: 'vp09.00.51.08', width: o.width, height: o.height, bitrate: o.bits, framerate: fps, latencyMode: 'realtime', bitrateMode: 'variable' });
     o.onProgress(0, 'Mixing the sound...');
     const mix = await V.mixSound(o.end, o.cancelled); if (o.cancelled()) { try { enc.close(); } catch (e) { /* closed */ } return null; }
     const began = performance.now();
@@ -99,20 +146,29 @@
     }
     await enc.flush(); enc.close(); if (failed) throw failed;
     // sound
-    let audio = false, opusHead = null, preSkip = 312;
+    let audio = false, opusHead = null, preSkip = 312, aacDesc = null; const out = [];
     if (mix) {
       o.onProgress(0.98, 'Packing the sound...');
-      const out = [], ae = new AudioEncoder({ output: (chunk, meta) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); out.push({ track: 2, ts: chunk.timestamp / 1000, key: true, data: d }); if (meta && meta.decoderConfig && meta.decoderConfig.description && !opusHead) opusHead = new Uint8Array(meta.decoderConfig.description instanceof ArrayBuffer ? meta.decoderConfig.description : meta.decoderConfig.description.buffer.slice(meta.decoderConfig.description.byteOffset, meta.decoderConfig.description.byteOffset + meta.decoderConfig.description.byteLength)); }, error: (e) => { failed = e; } });
-      ae.configure({ codec: 'opus', sampleRate: RATE, numberOfChannels: 2, bitrate: 160000 });
+      const ae = new AudioEncoder({ output: (chunk, meta) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); out.push({ track: 2, ts: chunk.timestamp / 1000, key: true, data: d }); const ds = meta && meta.decoderConfig && meta.decoderConfig.description; if (ds && !opusHead && !aacDesc) { if (mp4) aacDesc = bytesOf(ds); else opusHead = bytesOf(ds); } }, error: (e) => { failed = e; } });
+      ae.configure(mp4 ? { codec: 'mp4a.40.2', sampleRate: RATE, numberOfChannels: 2, bitrate: 192000, aac: { format: 'aac' } } : { codec: 'opus', sampleRate: RATE, numberOfChannels: 2, bitrate: 160000 });
       const L = mix.getChannelData(0), R = mix.getChannelData(1), CH = 4800;
       for (let s = 0; s < mix.length; s += CH) { const n = Math.min(CH, mix.length - s), d = new Float32Array(n * 2); d.set(L.subarray(s, s + n), 0); d.set(R.subarray(s, s + n), n); const ad = new AudioData({ format: 'f32-planar', sampleRate: RATE, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(s * 1e6 / RATE), data: d }); ae.encode(ad); ad.close(); }
       await ae.flush(); ae.close();
-      if (!failed && out.length) { out.forEach((p) => packets.push(p)); audio = true; }
+      if (!failed && out.length) audio = true;
     }
     if (failed) throw failed;
+    o.onProgress(1, 'Finishing...');
+    if (mp4) {
+      if (!avcDesc) throw new Error('no H.264 setup data');
+      if (audio && !aacDesc) throw new Error('no AAC setup data');
+      const vs = packets.slice().sort((a, b) => a.ts - b.ts), SC = 90000, dts = vs.map((p) => Math.round(p.ts * SC / 1000));
+      const vtrack = { video: true, scale: SC, width: o.width, height: o.height, desc: avcDesc, dur: Math.round(N * SC / fps), samples: vs.map((p, k) => ({ size: p.data.length, key: p.key, data: p.data, dur: k + 1 < vs.length ? dts[k + 1] - dts[k] : Math.round(N * SC / fps) - dts[k] })) };
+      const atrack = audio ? { video: false, scale: RATE, desc: aacDesc, dur: out.length * 1024, samples: out.sort((a, b) => a.ts - b.ts).map((p) => ({ size: p.data.length, key: true, data: p.data, dur: 1024 })) } : null;
+      return writeMp4(vtrack, atrack);
+    }
+    packets.push(...out);
     if (!opusHead) { opusHead = new Uint8Array(19); opusHead.set(str('OpusHead')); opusHead[8] = 1; opusHead[9] = 2; opusHead[10] = preSkip & 255; opusHead[11] = preSkip >> 8; new DataView(opusHead.buffer).setUint32(12, RATE, true); }
     else preSkip = opusHead.length >= 12 ? opusHead[10] | (opusHead[11] << 8) : preSkip;
-    o.onProgress(1, 'Finishing...');
     return writeWebm({ packets, duration: N * 1000 / fps, fps, width: o.width, height: o.height, audio, opusHead, preSkip });
   };
 })();

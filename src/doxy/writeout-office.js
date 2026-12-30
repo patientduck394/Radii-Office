@@ -1173,6 +1173,7 @@
                             null,
                             ['Contents (TOC)', '::toc 3 Contents'],
                             ['Cover page', '::cover My Report | A subtitle | Your name | 2026'],
+                            ['Box', '::box blue A title\n## A heading inside\nThe words go here, just like in a quote.\n::end'],
                             ['Note box', '::note Good to know\nThe words go here.\n::end'],
                             ['Warning box', '::warning Careful\nThe words go here.\n::end'],
                             ['Columns', '::columns 2\nLeft side.\n|||\nRight side.\n::end'],

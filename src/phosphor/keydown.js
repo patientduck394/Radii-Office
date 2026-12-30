@@ -420,7 +420,7 @@ function kdRender(raw) {
     // -# Text at the start of a line is subtext: small and dim
     const sm = /^(\s*)-#\s+(\S[\s\S]*)$/.exec(text);
     if (sm) return sm[1] + '<span class="kd-subtext" style="display:block">' + kdRender(sm[2]) + '</span>';
-    if (qm) return qm[1] + '<span class="blockquote-list kd-bq kd-bq-' + { '!>': 'neon', '?>': 'glass', '>>': 'pull', '%>': 'gradient', '*>': 'marker', '+>': 'green', '->': 'red', '=>': 'dashed', '~>': 'whisper', '$>': 'paper', '#>': 'terminal', '^>': 'ribbon', '@>': 'bubble', '&>': 'card' }[qm[2]] + '">' + kdRender(qm[3]) + "</span>";
+    if (qm) return qm[1] + '<span class="blockquote-list kd-bq kd-bq-' + { '!>': 'neon', '?>': 'glass', '>>': 'pull', '%>': 'gradient', '*>': 'marker', '+>': 'green', '->': 'red', '=>': 'dashed', '~>': 'whisper', '$>': 'paper', '#>': 'terminal', '^>': 'ribbon', '@>': 'bubble', '&>': 'card' }[qm[2]] + '">' + (function (s) { var h = /^(#{1,6})\s+(\S[\s\S]*)$/.exec(s); return h ? '<span class="kd-qh kd-qh-' + h[1].length + '" style="display:block;font-weight:800;line-height:1.25;margin:.15em 0;font-size:' + [0, 1.55, 1.35, 1.2, 1.08, 1, .92][h[1].length] + 'em">' + kdRender(h[2]) + '</span>' : kdRender(s); })(qm[3]) + "</span>";
     // --- (or *** or ___) alone on a line is a horizontal rule, drawn differently in each app
     if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) return '<hr class="kd-hr">';
     const bm = /^::([a-z]+)(?:\{([^}]*)\})?$/.exec(trimmed);

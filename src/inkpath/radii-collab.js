@@ -365,7 +365,7 @@
                 const sub = /^[ \t]*-#\s+(\S.*)$/.exec(ln);
                 if (sub) { flush(); out.push({ html: '<div class="kd-subtext">' + kdInline(sub[1]) + '</div>' }); needCss = true; return; }
                 const qm = /^[ \t]*(!>|\?>|>>|%>|\*>|\+>|->|=>|~>|\$>|#>|\^>|@>|&>)\s+(\S.*)$/.exec(ln);
-                if (qm) { flush(); out.push({ html: '<div class="blockquote-list kd-bq kd-bq-' + { '!>': 'neon', '?>': 'glass', '>>': 'pull', '%>': 'gradient', '*>': 'marker', '+>': 'green', '->': 'red', '=>': 'dashed', '~>': 'whisper', '$>': 'paper', '#>': 'terminal', '^>': 'ribbon', '@>': 'bubble', '&>': 'card' }[qm[1]] + '">' + kdInline(qm[2]) + '</div>' }); needCss = true; return; }
+                if (qm) { flush(); out.push({ html: '<div class="blockquote-list kd-bq kd-bq-' + { '!>': 'neon', '?>': 'glass', '>>': 'pull', '%>': 'gradient', '*>': 'marker', '+>': 'green', '->': 'red', '=>': 'dashed', '~>': 'whisper', '$>': 'paper', '#>': 'terminal', '^>': 'ribbon', '@>': 'bubble', '&>': 'card' }[qm[1]] + '">' + (function (s) { var h = /^(#{1,6})\s+(\S[\s\S]*)$/.exec(s); return h ? '<span class="kd-qh kd-qh-' + h[1].length + '" style="display:block;font-weight:800;line-height:1.25;margin:.15em 0;font-size:' + [0, 1.55, 1.35, 1.2, 1.08, 1, .92][h[1].length] + 'em">' + kdInline(h[2]) + '</span>' : kdInline(s); })(qm[2]) + '</div>' }); needCss = true; return; }
                 const ip = /^(\|+)\s*([\s\S]*)$/.exec(ln);
                 if (ip) { flush(); out.push('<span class="kd-indent" style="display:inline-block;width:' + Math.min(8, ip[1].length) * 2.5 + 'rem"></span>' + kdInline(ip[2])); return; }
             }

@@ -6346,6 +6346,32 @@ Lines that follow each other with the same quote symbol are ONE quote with sever
 
 Write it with `> ` at the start of every line (or `!> `, `>> ` and the other looks: the symbol has to match). A line with only the symbol is a blank line inside the quote, a different symbol starts a new quote, and a line without a symbol ends it. In Visual mode Shift+Enter adds a line inside a quote, and Source writes each line with its symbol.
 
+## Headings in quotes
+
+A line inside a quote can be a heading: write `#` to `######`, a space and the title after the quote symbol.
+
+> # A big title in a quote
+> The words under it stay normal.
+> ## A smaller title
+> More words.
+
+It works with every quote look, for example `!> ### Careful` in the orange look.
+
+## Boxes
+
+A box is a container with round corners that holds text the way a quote does. Write `::box`, then the lines, then `::end`. After `::box` you can add a color (red, orange, gold, yellow, lime, green, turquoise, teal, cyan, blue, purple, pink, slate, black, or a `#hex`) and a title. Without a color the box is gray.
+
+::box blue Good to know
+## A heading inside a box
+A box can hold headings, **bold** words, lists, quotes, links and chips:
+- like this
+- and this
+> # Even a quote with a heading
+> just like that
+::end
+
+Saved as text, a box stays exactly the `::box ... ::end` you typed. In Writeout and Bitbook it is in Insert > Box.
+
 ## Blockquote looks
 
 A line that starts with a symbol, `>` and a space is a quote with a different look, like the plain `> quote` but dressed up. They are all the same kind of quote, only the look changes. Type the line and press Enter (or use Re-format); saving as text gives the same line back. There are 14 looks:

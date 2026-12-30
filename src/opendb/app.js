@@ -353,6 +353,17 @@
     // [!IMPORTANT], [!WARNING], [!CAUTION] or OpenDB's own [!FACT] ("Did you know?")
     // (an icon written as a name, like 'info', is a glossy picture from icons/)
     const CALLOUTS = { NOTE: ['info', 'Note'], TIP: ['tip', 'Tip'], IMPORTANT: ['❗', 'Important'], WARNING: ['⚠️', 'Warning'], CAUTION: ['🛑', 'Caution'], FACT: ['✨', 'Did you know?'] };
+    // a line inside a quote can be a heading: "> # Title"
+    function qLines(lines, notes) {
+        let html = '', prevH = false;
+        lines.forEach((l, k) => {
+            const h = /^(#{1,6})\s+(\S.*)$/.exec(l);
+            if (k && !h && !prevH) html += '<br>';
+            html += h ? '<span class="kd-qh kd-qh-' + h[1].length + '" style="display:block;font-weight:800;line-height:1.25;margin:.15em 0;font-size:' + [0, 1.55, 1.35, 1.2, 1.08, 1, .92][h[1].length] + 'em">' + inline(h[2], notes) + '</span>' : inline(l, notes);
+            prevH = !!h;
+        });
+        return html;
+    }
     function quoteBlock(body, notes) {
         const m = /^\[!([A-Za-z]+)\]\s*(.*)$/.exec(body[0] || '');
         const kind = m && CALLOUTS[m[1].toUpperCase()] ? m[1].toUpperCase() : null;
@@ -360,11 +371,11 @@
             let by = '';
             if (body.length > 1 && /^(—|--)\s*\S/.test(body[body.length - 1])) by = body.pop().replace(/^(—|--)\s*/, '');
             const text = body.filter((l) => l.trim() !== '');
-            return '<blockquote class="odb-quote">' + text.map((l) => inline(l, notes)).join('<br>') + (by ? '<cite>— ' + inline(by, notes) + '</cite>' : '') + '</blockquote>';
+            return '<blockquote class="odb-quote">' + qLines(text, notes) + (by ? '<cite>— ' + inline(by, notes) + '</cite>' : '') + '</blockquote>';
         }
         const text = [m[2]].concat(body.slice(1)).filter((l) => l.trim() !== '');
         return '<div class="odb-callout odb-callout-' + kind.toLowerCase() + '" role="note"><div class="odb-callout-title">' + (/^[a-z]+$/.test(CALLOUTS[kind][0]) ? tplIcon(CALLOUTS[kind][0], 'odb-callout-icon') : '<span aria-hidden="true">' + CALLOUTS[kind][0] + '</span>') + ' ' + CALLOUTS[kind][1] + '</div>'
-            + (text.length ? '<div class="odb-callout-body">' + text.map((l) => inline(l, notes)).join('<br>') + '</div>' : '') + '</div>';
+            + (text.length ? '<div class="odb-callout-body">' + qLines(text, notes) + '</div>' : '') + '</div>';
     }
     function renderKd(src, entry) { return renderKdHtml(src, entry); }
     function renderKdHtml(src, entry) {
@@ -415,7 +426,7 @@
             const subs = /^-#\s+(\S.*)$/.exec(t);
             if (subs) { flush(); out.push('<div class="kd-subtext">' + inline(subs[1], notes) + '</div>'); continue; }
             const bqs = /^(!>|\?>|>>|%>|\*>|\+>|->|=>|~>|\$>|#>|\^>|@>|&>)\s+(\S.*)$/.exec(t);
-            if (bqs) { flush(); out.push('<blockquote class="blockquote-list kd-bq kd-bq-' + ({ '!>': 'neon', '?>': 'glass', '>>': 'pull', '%>': 'gradient', '*>': 'marker', '+>': 'green', '->': 'red', '=>': 'dashed', '~>': 'whisper', '$>': 'paper', '#>': 'terminal', '^>': 'ribbon', '@>': 'bubble', '&>': 'card' }[bqs[1]]) + '">' + inline(bqs[2], notes) + '</blockquote>'); continue; }
+            if (bqs) { flush(); out.push('<blockquote class="blockquote-list kd-bq kd-bq-' + ({ '!>': 'neon', '?>': 'glass', '>>': 'pull', '%>': 'gradient', '*>': 'marker', '+>': 'green', '->': 'red', '=>': 'dashed', '~>': 'whisper', '$>': 'paper', '#>': 'terminal', '^>': 'ribbon', '@>': 'bubble', '&>': 'card' }[bqs[1]]) + '">' + (function (x) { var h = /^(#{1,6})\s+(\S[\s\S]*)$/.exec(x); return h ? '<span class="kd-qh kd-qh-' + h[1].length + '" style="display:block;font-weight:800;line-height:1.25;margin:.15em 0;font-size:' + [0, 1.55, 1.35, 1.2, 1.08, 1, .92][h[1].length] + 'em">' + inline(h[2], notes) + '</span>' : inline(x, notes); })(bqs[2]) + '</blockquote>'); continue; }
             if (/^>/.test(t)) {
                 flush();
                 const body = [];
