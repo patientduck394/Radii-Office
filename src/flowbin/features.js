@@ -201,10 +201,10 @@
     UI.exportZip = function () {
         const safe = (s) => String(s || 'Untitled').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 80) || 'Untitled'; const pages = Object.values(FB.pages()).filter((p) => !p.trashed);
         const pathOf = (p) => FB.pathOf(p.id).map((x) => safe(x.title)); const files = [];
-        files.push({ name: 'README.md', text: '# Flowbin export\n\nExported ' + new Date().toLocaleString() + '.\n\n- Pages are `.kd` files (Keydown text), in folders that follow your page tree.\n- Databases are `.csv` files.\n- `Files/` holds the files from the Files area.\n- `workspace.flowbin` is the full backup that Flowbin can import again.\n' });
+        files.push({ name: 'README.md', text: '# Flowbin export\n\nExported ' + new Date().toLocaleString() + '.\n\n- Pages are `.kd` files (Keydown text), in folders that follow your page tree.\n- Databases are `.csv` files.\n- `Files/` holds the files from the Files area.\n- `workspace.fbin` is the full backup that Flowbin can import again.\n' });
         const seen = new Set(); for (const p of pages) { const parts = pathOf(p); let name = parts.join('/'); const hasKids = pages.some((x) => x.parent === p.id); const ext = p.type === 'database' ? '.csv' : '.kd'; let full = hasKids ? name + '/' + safe(p.title) + ext : name + ext; while (seen.has(full)) full = full.replace(/(\.\w+)$/, '-2$1'); seen.add(full); files.push({ name: 'Pages/' + full, text: p.type === 'database' ? FB.toCSV(p) : '# ' + p.title + '\n\n' + (p.body || '') + '\n' }); }
         for (const f of FB.listFiles()) files.push({ name: 'Files/' + f.name, text: f.content });
-        files.push({ name: 'workspace.flowbin', text: FB.exportWorkspace() });
+        files.push({ name: 'workspace.fbin', text: FB.exportWorkspace() });
         const blob = FB.zip(files); const a = h('a', { href: URL.createObjectURL(blob), download: 'flowbin-export-' + FB.today() + '.zip' }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); UI.toast('Exported ' + pages.length + ' pages and ' + FB.listFiles().length + ' files.');
     };
     // turns files from your computer into pages (md, kd, txt, html), databases (csv) or a workspace (flowbin)
@@ -214,7 +214,7 @@
         for (const f of fileList) {
             try {
                 const name = f.name; const ext = FB.extOf(name); const base = name.replace(/\.[^.]+$/, ''); const text = await f.text();
-                if (ext === 'flowbin') { FB.importWorkspace(text, true); UI.toast('Imported the workspace.'); continue; }
+                if (ext === 'fbin' || ext === 'flowbin') { FB.importWorkspace(text, true); UI.toast('Imported the workspace.'); continue; }
                 if (ext === 'csv') { last = FB.fromCSV(base, text, parent || null); dbs++; }
                 else if (ext === 'html' || ext === 'htm') { last = FB.createPage({ title: base, body: htmlToText(text), parent: parent || null }); pages++; }
                 else if (['md', 'kd', 'txt', 'markdown'].includes(ext)) { let body = text; let title = base; const m = /^#\s+(.+)\n+/.exec(body); if (m && ext !== 'txt') { title = m[1].trim(); body = body.slice(m[0].length); } last = FB.createPage({ title, body, parent: parent || null }); pages++; }
@@ -223,7 +223,7 @@
         }
         if (pages + dbs) UI.toast('Imported ' + pages + ' pages and ' + dbs + ' databases.'); if (last) UI.go('#/p/' + last.id);
     };
-    UI.importDialog = function (parent) { const inp = h('input', { type: 'file', multiple: true, accept: '.md,.markdown,.kd,.txt,.html,.htm,.csv,.flowbin', style: 'display:none' }); document.body.append(inp); inp.addEventListener('change', () => { UI.importFiles([...inp.files], parent); inp.remove(); }); inp.click(); };
+    UI.importDialog = function (parent) { const inp = h('input', { type: 'file', multiple: true, accept: '.md,.markdown,.kd,.txt,.html,.htm,.csv,.fbin,.flowbin', style: 'display:none' }); document.body.append(inp); inp.addEventListener('change', () => { UI.importFiles([...inp.files], parent); inp.remove(); }); inp.click(); };
     // drop files anywhere on the page to import them
     document.addEventListener('dragover', (e) => { if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files')) e.preventDefault(); });
     document.addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length && !(e.target.closest && e.target.closest('.modal'))) { e.preventDefault(); UI.importFiles([...e.dataTransfer.files], null); } });
