@@ -254,10 +254,14 @@
     var mine = [b.x, b.x + b.w / 2, b.x + b.w], mineY = [b.y, b.y + b.h / 2, b.y + b.h], bx = null, by = null;
     mine.forEach(function (m) { xs.forEach(function (t) { var d = t - m; if (Math.abs(d) < thr && (bx == null || Math.abs(d) < Math.abs(bx.d))) bx = { d: d, t: t }; }); });
     mineY.forEach(function (m) { ys.forEach(function (t) { var d = t - m; if (Math.abs(d) < thr && (by == null || Math.abs(d) < Math.abs(by.d))) by = { d: d, t: t }; }); });
-    if (bx) { dx += bx.d; lines.push(['v', bx.t]); } if (by) { dy += by.d; lines.push(['h', by.t]); }
-    var others = p.els.filter(function (o) { return sel.indexOf(o.id) < 0 && !o.hidden && o.type !== 'adjust'; }), gb = { x: start.x + dx, y: start.y + dy, w: start.w, h: start.h };
-    if (!bx) { var gx = gapSnap(others, gb, thr, true); if (gx) { dx += gx.d; gb.x += gx.d; gx.lines.forEach(function (l) { lines.push(l); }); } }
-    if (!by) { var gy = gapSnap(others, gb, thr, false); if (gy) { dy += gy.d; gy.lines.forEach(function (l) { lines.push(l); }); } }
+    // each way, the nearest snap wins: an equal gap or an aligned edge (if both land in the same place, both guides show)
+    var others = p.els.filter(function (o) { return sel.indexOf(o.id) < 0 && !o.hidden && o.type !== 'adjust'; });
+    var gx = gapSnap(others, { x: start.x + dx, y: start.y + dy, w: start.w, h: start.h }, thr, true);
+    if (gx && (!bx || Math.abs(gx.d) <= Math.abs(bx.d))) { if (bx && Math.abs(bx.d - gx.d) < 0.5) lines.push(['v', bx.t]); dx += gx.d; gx.lines.forEach(function (l) { lines.push(l); }); }
+    else if (bx) { dx += bx.d; lines.push(['v', bx.t]); }
+    var gy = gapSnap(others, { x: start.x + dx, y: start.y + dy, w: start.w, h: start.h }, thr, false);
+    if (gy && (!by || Math.abs(gy.d) <= Math.abs(by.d))) { if (by && Math.abs(by.d - gy.d) < 0.5) lines.push(['h', by.t]); dy += gy.d; gy.lines.forEach(function (l) { lines.push(l); }); }
+    else if (by) { dy += by.d; lines.push(['h', by.t]); }
     guidesShow(lines); return [dx, dy];
   }
   function startMove(ev, hit) {
