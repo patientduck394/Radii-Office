@@ -148,12 +148,14 @@
   }, true);
   window.addEventListener('click', function (e) { if (!active || !e.target.closest) return; var b = e.target.closest('#undo, #redo'); if (!b) return; if (b.id === 'undo' ? ptUndo() : ptRedo()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 
+  // a whiteboard has no edges: the drawing layer reaches far past the page, so pens and shapes work anywhere (the picture layer stays the size of the page)
+  function wideLayer(layer, svg, p) { if (!p.wb) return; var R = 100000; layer.style.inset = '-' + R + 'px'; svg.style.cssText = 'inset:auto;left:' + R + 'px;top:' + R + 'px;width:' + p.w + 'px;height:' + p.h + 'px;'; }
   /* ---------- the tool ---------- */
   function on() {
     if (active) return; active = true; nodes = []; redo = []; savedUR = { u: $('undo') ? $('undo').disabled : true, r: $('redo') ? $('redo').disabled : true }; closed = false; cur = null; snapInfo = null; P.select([]);
     var page = $('page'); layer = document.createElement('div'); layer.className = 'pen-layer';
     svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pen-svg'); svg.setAttribute('viewBox', '0 0 ' + pg().w + ' ' + pg().h); svg.setAttribute('preserveAspectRatio', 'none');
-    layer.appendChild(svg); page.appendChild(layer); document.body.classList.add('pen-on'); tools();
+    layer.appendChild(svg); wideLayer(layer, svg, pg()); page.appendChild(layer); document.body.classList.add('pen-on'); tools();
     layer.addEventListener('pointerdown', down); layer.addEventListener('pointermove', move); layer.addEventListener('pointerup', up); layer.addEventListener('dblclick', function (e) { e.preventDefault(); if (nodes.length > 1) { nodes.pop(); finish(true); } });
     X.toast('Pen on! Click for points, drag for curves, click the first point to close!');
   }

@@ -71,10 +71,12 @@
     cur = snapped(e); dragEv = e; draw();
   }
   function up(e) { if (mode === 'hand') { pan = null; return; } if (mode === 'brush') { brushFinish(); draw(); return; } if (mode === 'eraser') { if (ers) { P.commit(); ers = null; } return; } if (mode === 'crop') { if (start) finishCrop(); return; } if (start) finishShape(); }
+  // a whiteboard has no edges: the drawing layer reaches far past the page, so pens and shapes work anywhere (the picture layer stays the size of the page)
+  function wideLayer(layer, svg, p) { if (!p.wb) return; var R = 100000; layer.style.inset = '-' + R + 'px'; svg.style.cssText = 'inset:auto;left:' + R + 'px;top:' + R + 'px;width:' + p.w + 'px;height:' + p.h + 'px;'; }
   function startMode(m) {
     stop(); if (m === 'eyedrop') { eyedrop(); return; }
     mode = m; var page = $('page'); layer = document.createElement('div'); layer.className = 'pen-layer draw-layer'; layer.style.cursor = m === 'hand' ? 'grab' : m === 'text' ? 'text' : m === 'zoom' ? 'zoom-in' : m === 'eraser' ? 'cell' : 'crosshair';
-    svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pen-svg'); svg.setAttribute('viewBox', '0 0 ' + pg().w + ' ' + pg().h); svg.setAttribute('preserveAspectRatio', 'none'); layer.appendChild(svg); page.appendChild(layer);
+    svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pen-svg'); svg.setAttribute('viewBox', '0 0 ' + pg().w + ' ' + pg().h); svg.setAttribute('preserveAspectRatio', 'none'); layer.appendChild(svg); wideLayer(layer, svg, pg()); page.appendChild(layer);
     layer.addEventListener('pointerdown', down); layer.addEventListener('pointermove', move); layer.addEventListener('pointerup', up); document.body.classList.add('pen-on');
   }
   function stop() { if (layer) layer.remove(); layer = svg = null; start = cur = dragEv = pan = null; if (mode) { mode = null; if (!(window.PallyPen && PallyPen.isOn && PallyPen.isOn())) document.body.classList.remove('pen-on'); if (window.PallyTools) PallyTools.mark(null); } }
