@@ -469,3 +469,11 @@ a.hn-wl.new { color: var(--mute); border-bottom-style: dashed; }
 .read #vis .vb:not(.open):hover:last-child, .read #vis .vb.rich:last-child { margin-bottom: 0; }
 .read #vis .vrich { min-height: 0; }
 .read #vis .vrich .vl-sub { font-size: 12px; line-height: 1.45; min-height: 0; }
+
+/* Keydown boxes (::box ... ::end) in Humidnotes: a surface tinted with the theme's highlight color (or the box's own color), with the theme's text color, so they read well in dark themes and follow the accent */
+html .kdx-boxed { --bx: var(--hi, #6aa8ff); }
+html .kdx-boxed:not([style*="64748b"]) { --bx: var(--kc); }   /* 64748b is the plain grey a box gets when no color was named */
+html .kdx-block.kdx-doc.kdx-boxed { padding: 12px 16px 12px 18px; border: 1px solid color-mix(in srgb, var(--bx) 45%, transparent); border-left: 5px solid var(--bx); border-radius: 12px; background: color-mix(in srgb, var(--bx) 13%, var(--paper, var(--bg, #15171c))); color: var(--ink, inherit); }
+html .kdx-boxed .kdx-box-b > div, html .kdx-boxed .kdx-box-b > p, html .kdx-boxed .kdx-box-b > ul, html .kdx-boxed .kdx-box-b > ol, html .kdx-boxed .kdx-box-b li, html .kdx-boxed .kdx-box-b > span:not([class*="kd-"]) { color: var(--ink, inherit) !important; }
+html .kdx-boxed .kdx-box-h { color: color-mix(in srgb, var(--bx) 65%, var(--ink, #000)) !important; }
+html .kdx-boxed .kdx-box-b a { color: color-mix(in srgb, var(--bx) 60%, var(--ink, #000)); }
