@@ -110,15 +110,16 @@
         '\\(\\([A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\)\\))[^\\n])+\\)\\)',
         '=\\+[A-Z]{1,2}\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=',
         '%\\d{1,2}%[A-Za-z]+%[^%\\n]+%##',
+        '(?<!\\w)%[a-z]{2,10}\\.[A-Za-z0-9]{1,10}\\((?:[^()\\n]|\\([^()\\n]*\\))+\\)',   // %wash.cyan(text), %night.C(text) and every other %style.COLOR(text)
         '\\{(?<t>[a-z][\\w-]*)\\}(?:(?!\\{\\/\\k<t>\\})[^\\n])*\\{\\/\\k<t>\\}',
         '(?<![\\w;]);(?<st>[A-Z]{2});(?:(?!;\\k<st>;)[^\\n])+;\\k<st>;',
         '\\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\\](?:__|~_|-_)[^\\n]+?(?:__|_~|_-)'
     ].join('|'), 'g');
-    const SHAPE_OPEN = /^(?:#(?<m>[^\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\k<m>|(?<p>==|~~|\/\/|;;|!!|\?\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\s]|(?<pp>\(\()[A-Z]{1,2}[^A-Za-z0-9\s]|(?<eq>=\+[A-Z]{1,2}\+=)|(?<pc>%\d{1,2}%[A-Za-z]+%)|(?<tag>\{[a-z][\w-]*\})|(?<stn>;[A-Z]{2};)|(?<ul>\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\](?:__|~_|-_)))/;
+    const SHAPE_OPEN = /^(?:#(?<m>[^\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\k<m>|(?<p>==|~~|\/\/|;;|!!|\?\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\s]|(?<pp>\(\()[A-Z]{1,2}[^A-Za-z0-9\s]|(?<eq>=\+[A-Z]{1,2}\+=)|(?<pc>%\d{1,2}%[A-Za-z]+%)|(?<fn>%[a-z]{2,10}\.[A-Za-z0-9]{1,10}\()|(?<tag>\{[a-z][\w-]*\})|(?<stn>;[A-Z]{2};)|(?<ul>\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\](?:__|~_|-_)))/;
     function shapeParts(c) {   // { op, cl } of a chip written in one of the shapes above (null when it is not one of them)
         const o = SHAPE_OPEN.exec(c); if (!o) return null;
         const g = o.groups, op = o[0];
-        const cl = g.m || g.p || (g.pp ? '))' : g.eq ? op : g.pc ? '%##' : g.stn ? op : g.tag ? '{/' + op.slice(1) : g.ul ? ({ '__': '__', '~_': '_~', '-_': '_-' })[op.slice(-2)] : '');
+        const cl = g.m || g.p || (g.pp ? '))' : g.eq ? op : g.pc ? '%##' : g.fn ? ')' : g.stn ? op : g.tag ? '{/' + op.slice(1) : g.ul ? ({ '__': '__', '~_': '_~', '-_': '_-' })[op.slice(-2)] : '');
         return { op: op, cl: cl };
     }
     function hlShape(c) {
@@ -203,10 +204,12 @@
         '=\\+([A-Z]{1,2})\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=',
         '~[A-Z][A-Z0-9-]*~[^~\\n]+~(?:[A-Z][A-Z0-9-]*~)?',
         // every #<mark>C<mark>text<mark> family (kept LAST: its groups come after the ones above, so the color letter lookup is not confused)
-        '#(?<gm>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<gm>(?:(?!\\k<gm>)[^\\n])+\\k<gm>'
+        '#(?<gm>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<gm>(?:(?!\\k<gm>)[^\\n])+\\k<gm>',
+        '(?<!\\w)%[a-z]{2,10}\\.(?<fc>[A-Za-z0-9]{1,10})\\((?:[^()\\n]|\\([^()\\n]*\\))+\\)'
     ].join('|'), 'g');
     const BADGE_HEX = { blue: '#2563eb', sky: '#0ea5e9', teal: '#0d9488', green: '#16a34a', lime: '#84cc16', yellow: '#eab308', orange: '#f97316', red: '#dc2626', pink: '#ec4899', purple: '#9333ea', indigo: '#4f46e5', gray: '#64748b' };
     const CHIP_HEX = { R: '#ef4444', O: '#f97316', Y: '#eab308', G: '#22c55e', L: '#84cc16', T: '#14b8a6', C: '#06b6d4', B: '#3b82f6', I: '#6366f1', P: '#a855f7', K: '#ec4899', M: '#d946ef', W: '#94a3b8', F: '#94a3b8', D: '#475569' };
+    const FN_HEX = { red: '#ef4444', orange: '#f97316', amber: '#f59e0b', gold: '#eab308', lime: '#84cc16', green: '#22c55e', turquoise: '#14b8a6', cyan: '#06b6d4', blue: '#3b82f6', indigo: '#6366f1', purple: '#a855f7', pink: '#ec4899', rose: '#f43f5e', white: '#94a3b8', quartz: '#94a3b8', slate: '#64748b', black: '#64748b', R: '#ef4444', O: '#f97316', A: '#f59e0b', Y: '#eab308', L: '#84cc16', G: '#22c55e', T: '#14b8a6', C: '#06b6d4', B: '#3b82f6', I: '#6366f1', P: '#a855f7', PK: '#ec4899', RO: '#f43f5e', W: '#94a3b8', Q: '#94a3b8', S: '#64748b', K: '#64748b' };   // the color in %style.COLOR(text)
     const CHIP_OPEN = /^(?:!{1,2}[#^~=+%:;?\/-]?[A-Z]{1,2}#|\+\+[A-Z]{1,2}[!~%:^+?]?|#[A-Z]{1,2}#|=[A-Z]{1,2}=|\^\^[A-Z]{1,2}\^|%[A-Z]{1,2}%|#[%^+:;][A-Z]{1,2}[%^+:;]|\{badge\b ?)/;
     const CHIP_CLOSE = /(?:\+\+|\^\^|#[#_~=\]\[>-]|[#=%}:;+^])$/;
     // a chip is its opener (#C#), its text and its closer (#): the text gets its own span so it can be lighter than the marks around it
@@ -228,7 +231,7 @@
             while ((m = CHIP_BG.exec(line))) {
                 const letter = m[1] || m[2] || m[3] || m[4] || m[5] || m[6] || m[8] || m[9] || m[12] || m[13] || m[14] || m[15] || ((/^[^A-Za-z]*([A-Z])/.exec(m[0]) || [])[1]) || '', isBadge = /^\{badge/.test(m[0]);
                 // (what color a chip or badge really gets is decided by CSS: one color for all, or its own when the chip-colors setting is on)
-                const hex = isBadge ? (BADGE_HEX[((m[0].match(/\|\s*([a-z]+|#[0-9a-f]{3,6})\s*(?=\||\})/i) || [])[1] || '').toLowerCase()] || (/^#/.test((m[0].match(/\|\s*(#[0-9a-f]{3,6})/i) || [])[1] || '') ? m[0].match(/\|\s*(#[0-9a-f]{3,6})/i)[1] : '')) : (CHIP_HEX[letter.charAt(0)] || '');
+                const hex = isBadge ? (BADGE_HEX[((m[0].match(/\|\s*([a-z]+|#[0-9a-f]{3,6})\s*(?=\||\})/i) || [])[1] || '').toLowerCase()] || (/^#/.test((m[0].match(/\|\s*(#[0-9a-f]{3,6})/i) || [])[1] || '') ? m[0].match(/\|\s*(#[0-9a-f]{3,6})/i)[1] : '')) : m.groups.fc ? (FN_HEX[m.groups.fc] || '') : (CHIP_HEX[letter.charAt(0)] || '');
                 out += escH(line.slice(last, m.index)) + '<mark data-k="' + (isBadge ? 'badge' : 'chip') + '"' + (hex ? ' style="--chipc:' + hex + '"' : '') + '>' + chipHtml(m[0]) + '</mark>';
                 last = m.index + m[0].length;
                 if (m[0].length === 0) CHIP_BG.lastIndex++;

@@ -7764,6 +7764,43 @@ A Bubble Chip cousin shaped like a luggage tag, with a little eyelet hole, in th
 
 
 
+## Clean highlights
+
+Twelve highlight styles for the places where a glossy gel chip can look wrong: dark pages, long sentences, headings and print! Each one is written `%style.COLOR(text)`, and they all share the same 16 colors. The first nine keep the page's own text color, and Block, Satin and Pebble bring their own background, so the words stay readable on any page!
+
+* `%wash.cyan(text)` %wash.cyan(Wash) a flat, soft tint behind the words!
+* `%spine.red(text)` %spine.red(Spine) a soft tint with one solid bar on the left!
+* `%ledge.gold(text)` %ledge.gold(Ledge) a thick band of color low behind the words, like a highlighter that only caught the bottom!
+* `%rail.green(text)` %rail.green(Rail) a thin line above and a thin line below, with almost nothing between them!
+* `%wire.blue(text)` %wire.blue(Wire) a crisp outline around a whisper of color!
+* `%corner.pink(text)` %corner.pink(Corner) four corner marks, like a camera viewfinder!
+* `%twill.purple(text)` %twill.purple(Twill) fine slanted threads of color, like cloth!
+* `%comet.orange(text)` %comet.orange(Comet) strong color at the start that trails off to nothing!
+* `%signal.turquoise(text)` %signal.turquoise(Signal) a quiet gray pill with a dot of color in front!
+* `%block.indigo(text)` %block.indigo(Block) one solid color with words picked to stand out on it!
+* `%satin.lime(text)` %satin.lime(Satin) a smooth, pale two-tone finish with a thin rim, and no shine!
+* `%pebble.rose(text)` %pebble.rose(Pebble) a smooth rounded stone with a soft lit top and a shaded foot, solid all the way through!
+
+
+The colors, with their short letters, shown in Wash:
+
+* `%wash.red(text)` or `%wash.R(text)` %wash.red(Ruby)
+* `%wash.orange(text)` or `%wash.O(text)` %wash.orange(Ember)
+* `%wash.amber(text)` or `%wash.A(text)` %wash.amber(Amber)
+* `%wash.gold(text)` or `%wash.Y(text)` %wash.gold(Gold)
+* `%wash.lime(text)` or `%wash.L(text)` %wash.lime(Lime)
+* `%wash.green(text)` or `%wash.G(text)` %wash.green(Jade)
+* `%wash.turquoise(text)` or `%wash.T(text)` %wash.turquoise(Reef)
+* `%wash.cyan(text)` or `%wash.C(text)` %wash.cyan(Aqua)
+* `%wash.blue(text)` or `%wash.B(text)` %wash.blue(Sapphire)
+* `%wash.indigo(text)` or `%wash.I(text)` %wash.indigo(Indigo)
+* `%wash.purple(text)` or `%wash.P(text)` %wash.purple(Violet)
+* `%wash.pink(text)` or `%wash.PK(text)` %wash.pink(Fuchsia)
+* `%wash.rose(text)` or `%wash.RO(text)` %wash.rose(Rose)
+* `%wash.white(text)` or `%wash.W(text)` %wash.white(Pearl)
+* `%wash.slate(text)` or `%wash.S(text)` %wash.slate(Smoke)
+* `%wash.black(text)` or `%wash.K(text)` %wash.black(Onyx)
+
 ## Night Glass chips
 
 A glossy chip with its own colors: deep colored glass with bright words, a lit rim and a soft glow rising from the bottom, made to look right on dark pages! Written `%night.COLOR(text)`, in its own 16 colors:
