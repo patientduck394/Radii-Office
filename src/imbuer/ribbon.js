@@ -2383,6 +2383,7 @@ function cellContextMenu(e) {
             { label: 'AutoFit Width', icon: 'colW', run: () => change(() => { for (let c = R.c0; c <= R.c1; c++) autoFit('col', c, true); }, { rebuild: true }) },
             { label: 'Hide', icon: 'eyeOff', run: () => hideCols(true) },
             { label: 'Unhide', icon: 'eye', run: () => hideCols(false) },
+            ...ImbuerXL.colItems(),
         );
     } else if (fullRows) {
         items.push(
@@ -2396,6 +2397,8 @@ function cellContextMenu(e) {
             { label: 'AutoFit Height', icon: 'rowH', run: () => change(() => { for (let r = R.r0; r <= R.r1; r++) autoFit('row', r, true); }, { rebuild: true }) },
             { label: 'Hide', icon: 'eyeOff', run: () => hideRows(true) },
             { label: 'Unhide', icon: 'eye', run: () => hideRows(false) },
+            { sep: true },
+            ...ImbuerXL.rowItems(),
         );
     } else {
         items.push(
@@ -2416,6 +2419,10 @@ function cellContextMenu(e) {
             { label: 'Data Range', icon: 'table', sub: () => [
                 { label: 'Set Up Data Range…', icon: 'table', run: () => ImbuerXL.drDialog() },
                 { label: 'Form View…', icon: 'table', run: () => ImbuerXL.form() },
+                { label: 'Summary by Group…', icon: 'table', run: () => ImbuerXL.summary() },
+                ...ImbuerXL.rowItems(), ...ImbuerXL.colItems(),
+                ...ImbuerXL.takers().map((t) => ({ label: 'Send This Value to ' + t.t.name, icon: 'link', run: () => ImbuerXL.send(t) })),
+                { label: 'Side Panel…', icon: 'table', run: () => ImbuerXL.panel('data') },
             ] },
             { label: 'Query Window (SQL)…', icon: 'table', run: () => ImbuerXL.queryWindow() },
             { label: 'Dropdown Lists…', icon: 'validation', run: () => ImbuerXL.listsDialog() },

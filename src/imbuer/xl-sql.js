@@ -8,7 +8,7 @@
   'use strict';
   const X = (window.ImbuerXL = window.ImbuerXL || {}), FE = window.FormulaEngine, L = (i) => FE.indexToCol(i);
   X.sqlRow = 1;
-  const findSheet = (n) => book.sheets.find((s) => s.name.toLowerCase() === n.toLowerCase());
+  const findSheet = (n) => book.sheets.find((s) => s.name.toLowerCase().replace(/\s+/g, '_') === n.toLowerCase().replace(/\s+/g, '_'));
   const val = (s, r, c) => { const v = s.data[L(c) + r]; if (v === undefined || v === '') return ''; if (typeof v === 'string' && v[0] === '=') { const i = book.sheets.indexOf(s), x = calc && calc.values[i] && calc.values[i][L(c) + r]; return x === undefined ? '' : x; } const n = +v; return v !== '' && !isNaN(n) ? n : v; };
   function colIndex(s, d, name) {
     name = name.trim().replace(/^["'`]|["'`]$/g, '');
@@ -19,7 +19,7 @@
   }
   // an expression with column names and cell references, worked out for one row
   function evalExpr(txt, s, d, r) {
-    let t = txt.trim().replace(/\b([A-Za-z]{1,3})@\(\s*row\s*([+-]\s*\d+)?\s*\)/gi, (m, c, off) => c + (X.sqlRow + (off ? +off.replace(/\s/g, '') : 0)));
+    let t = txt.trim().replace(/\b([A-Za-z]{1,3})@?\(\s*row\s*([+-]\s*\d+)?\s*\)/gi, (m, c, off) => c + (X.sqlRow + (off ? +off.replace(/\s/g, '') : 0)));
     if (r) t = t.replace(/[A-Za-z_][A-Za-z0-9_]*/g, (w) => { if (/^[A-Za-z]{1,3}\d+$/.test(w)) return w; try { return L(colIndex(s, d, w)) + r; } catch (e) { return w; } });
     if (/^'.*'$/.test(t)) return t.slice(1, -1);
     const v = FE.computeFormula('=' + t.replace(/'([^']*)'/g, '"$1"'), s.data);
@@ -61,12 +61,25 @@
       change(() => { gone.forEach((r) => { for (let c = d.c0; c <= d.c1; c++) { delete s.data[L(c) + r]; } }); }, { rebuild: true });
       return 'Deleted ' + gone.length + ' row' + (gone.length === 1 ? '' : 's') + ' (the rows are emptied, sort or filter to tidy up)!';
     }
-    if ((m = /^select\s+(.+?)\s+from\s+([\w.]+)(?:\s+where\s+(.+?))?(?:\s+order\s+by\s+(.+?))?(?:\s+limit\s+(\d+))?$/is.exec(text))) {
-      const { s, d } = target(m[2]), test = cond(m[3], s, d), all = m[1].trim() === '*', cols = all ? Array.from({ length: d.c1 - d.c0 + 1 }, (_, i) => d.c0 + i) : split(m[1]).map((c) => colIndex(s, d, c));
+    if ((m = /^select\s+(.+?)(?:\s+from\s+([\w.]+))?(?:\s+where\s+(.+?))?(?:\s+group\s+by\s+(.+?))?(?:\s+order\s+by\s+(.+?))?(?:\s+limit\s+(\d+))?$/is.exec(text))) {
+      // "select staff.age" works too: the sheet is read from the first name
+      const inName = /([A-Za-z_]\w*)\./.exec(m[1]); if (!m[2] && !inName) throw new Error('Say where to look: select name from Sheet1.dr, or select Sheet1.name!');
+      const { s, d } = target(m[2] || inName[1]), bare = (t) => String(t).trim().replace(/^(\w+)\.(?:dr\.)?(?=.)/, (q, n) => (n.toLowerCase() === s.name.toLowerCase().replace(/\s+/g, '_') || n.toLowerCase() === 'dr' ? '' : q));
+      const test = cond(m[3] && m[3].replace(/\b(\w+)\.(?:dr\.)?(?=[A-Za-z_])/g, (q, n) => (n.toLowerCase() === s.name.toLowerCase() ? '' : q)), s, d), title = (c) => String(s.data[L(c) + d.h] || (s.dr.cols[c] && s.dr.cols[c].name) || L(c)), all = Array.from({ length: d.c1 - d.c0 + 1 }, (_, i) => d.c0 + i);
+      const groupOf = (t) => { const g = (s.dr.groups || []).find((x) => x.name.toLowerCase() === t.toLowerCase()); return g && g.cols; };
+      const take = split(m[1]).flatMap((t) => { const a = /^(sum|avg|average|count|max|min)\s*\(\s*(distinct\s+)?(.+?)\s*\)$/i.exec(t.trim()); if (a) { const fn = a[1].toLowerCase(); return [{ fn: a[2] ? 'distinct' : fn === 'average' ? 'avg' : fn, c: a[3] === '*' ? null : colIndex(s, d, bare(a[3])) }]; } t = bare(t); return (t === '*' ? all : groupOf(t) || [colIndex(s, d, t)]).map((c) => ({ c })); });
       let rows = []; for (let r = d.first; r <= d.last; r++) if (test(r)) rows.push(r);
-      if (m[4]) { const o = /^(.+?)(?:\s+(asc|desc))?$/i.exec(m[4].trim()), oc = colIndex(s, d, o[1]), dir = /desc/i.test(o[2] || '') ? -1 : 1; rows.sort((a, b) => { const x = val(s, a, oc), y = val(s, b, oc); return dir * ((typeof x === 'number' && typeof y === 'number') ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })); }); }
-      if (m[5]) rows = rows.slice(0, +m[5]);
-      return { head: cols.map((c) => String(s.data[L(c) + d.h] || (s.dr.cols[c] && s.dr.cols[c].name) || L(c))), rows: rows.map((r) => cols.map((c) => val(s, r, c))) };
+      const SAY = { sum: 'Total', avg: 'Average', max: 'Highest', min: 'Lowest', count: 'Count', distinct: 'Different' }, head = take.map((q) => (q.fn ? SAY[q.fn] + (q.c == null ? '' : ' ' + title(q.c)) : title(q.c)));
+      const cmp = (x, y) => (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true }));
+      const o = m[5] && /^(.+?)(?:\s+(asc|desc))?$/i.exec(m[5].trim()), dir = o && /desc/i.test(o[2] || '') ? -1 : 1; let out;
+      if (m[4] || take.some((q) => q.fn)) {
+        const by = m[4] ? split(m[4]).flatMap((t) => groupOf(bare(t)) || [colIndex(s, d, bare(t))]) : [], sets = new Map();
+        for (const r of rows) { const k = JSON.stringify(by.map((c) => val(s, r, c))); if (!sets.has(k)) sets.set(k, []); sets.get(k).push(r); } if (!by.length && !sets.size) sets.set('', []);
+        out = [...sets.values()].map((rs) => take.map((q) => { if (!q.fn) return rs.length ? val(s, rs[0], q.c) : ''; if (q.c == null) return rs.length; const vs = rs.map((r) => val(s, r, q.c)).filter((v) => v !== ''), ns = vs.filter((v) => typeof v === 'number'), sum = ns.reduce((a, b) => a + b, 0); return q.fn === 'count' ? vs.length : q.fn === 'distinct' ? new Set(vs.map(String)).size : q.fn === 'sum' ? +sum.toPrecision(15) : !ns.length ? '' : q.fn === 'avg' ? +(sum / ns.length).toPrecision(15) : q.fn === 'max' ? Math.max(...ns) : Math.min(...ns); }));
+        if (o) { const i = head.findIndex((h, n) => h.toLowerCase() === bare(o[1]).toLowerCase() || (take[n].fn && o[1].replace(/\s/g, '').toLowerCase() === split(m[1])[n].replace(/\s/g, '').toLowerCase())), at = i >= 0 ? i : take.findIndex((q) => !q.fn && q.c === colIndex(s, d, bare(o[1]))); if (at < 0) throw new Error('Order by one of the columns you selected!'); out.sort((a, b) => dir * cmp(a[at], b[at])); }
+      } else { if (o) { const oc = colIndex(s, d, bare(o[1])); rows.sort((a, b) => dir * cmp(val(s, a, oc), val(s, b, oc))); } out = rows.map((r) => take.map((q) => val(s, r, q.c))); }
+      if (m[6]) out = out.slice(0, +m[6]);
+      return { head, rows: out };
     }
     throw new Error('I know select, insert into, update and delete!');
   };
@@ -81,7 +94,7 @@
       if (typeof out === 'string') { msgs.push(out); return; }
       let name = 'Query', k = 1; while (book.sheets.some((x) => x.name === name + (k > 1 ? k : ''))) k++; name = name + (k > 1 ? k : '');
       const ns = fixSheet(newSheet(name, Math.max(100, out.rows.length + 10), Math.max(26, out.head.length)));
-      out.head.forEach((h, c) => { ns.data[L(c) + 1] = h; ns.styles[L(c) + 1] = { bold: true, bg: '#e0f2fe' }; });
+      out.head.forEach((h, c) => { ns.data[L(c) + 1] = h;  });
       out.rows.forEach((row, i) => row.forEach((v, c) => { if (v !== '' && v != null) ns.data[L(c) + (i + 2)] = String(v); }));
       ns.dr = { h: 1, f: 0, cols: {}, table: true };
       addSheet(ns, book.sheets.length); msgs.push('Made the sheet ' + name + ' with ' + out.rows.length + ' row' + (out.rows.length === 1 ? '' : 's') + '!'); });

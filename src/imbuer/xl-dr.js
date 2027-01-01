@@ -68,9 +68,8 @@
     change(() => {
       if (el.querySelector('#dr-off').checked) { delete s.dr; return; }
       const cols = {};
-      el.querySelectorAll('[data-a]').forEach((i) => { const c = +i.dataset.a, t = el.querySelector(`[data-t="${c}"]`).value; if (i.value.trim() || t) cols[c] = { name: i.value.trim().replace(/\s+/g, '_'), type: t }; });
-      s.dr = { h: Math.max(1, +el.querySelector('#dr-h').value | 0), f: Math.max(0, +el.querySelector('#dr-f').value | 0), cols, table: el.querySelector('#dr-t').checked };
-      if (s.dr.table) { const dd = X.dr(s); for (let c = dd.c0; c <= dd.c1; c++) { const id = L(c) + s.dr.h; s.styles[id] = Object.assign({}, s.styles[id], { bold: true, bg: '#e0f2fe' }); } }
+      el.querySelectorAll('[data-a]').forEach((i) => { const c = +i.dataset.a, t = el.querySelector(`[data-t="${c}"]`).value; const was = ((s.dr || {}).cols || {})[c]; if (i.value.trim() || t || was) cols[c] = Object.assign({}, was, { name: i.value.trim().replace(/\s+/g, '_'), type: t }); });
+      s.dr = Object.assign({}, s.dr, { h: Math.max(1, +el.querySelector('#dr-h').value | 0), f: Math.max(0, +el.querySelector('#dr-f').value | 0), cols, table: el.querySelector('#dr-t').checked });
     }, { rebuild: true });
     toast(s.dr ? 'Data range saved!' : 'Data range removed!'); X.paint();
   };
@@ -101,6 +100,13 @@
       { sep: true },
       { label: 'Rename column (alias)…', icon: 'pencil', run: async () => { const v = await promptDialog('Column name', 'Name for column ' + L(c), k.name || ''); if (v === null) return; change(() => { s.dr.cols = s.dr.cols || {}; s.dr.cols[c] = Object.assign({}, s.dr.cols[c], { name: v.trim().replace(/\s+/g, '_') }); }); } },
       { label: 'Data type…', icon: 'table', run: async () => { const v = await promptDialog('Data type', 'text, number, date or yes/no (empty for any)', k.type || ''); if (v === null) return; change(() => { s.dr.cols = s.dr.cols || {}; s.dr.cols[c] = Object.assign({}, s.dr.cols[c], { type: v.trim().toLowerCase() }); }); } },
+      { sep: true },
+      { label: 'Group by this column (view)', icon: 'sortFilter', run: () => X.groupBy(c) },
+      { label: ((s.dr.merge || {})[c] ? 'Stop merging' : 'Merge') + ' equal cells (look only)', icon: 'table', run: () => X.toggleMerge(c) },
+      { label: 'Summary by group…', icon: 'table', run: () => { selectCell(d.h, c); X.summary(); } },
+      s.dr.brand && s.dr.brand.cols === 'pick' ? { label: ((s.dr.brand.c || {})[c] ? 'Stop branding' : 'Brand') + ' this column', icon: 'format', run: () => X.brand('col', [c]) } : null,
+      { label: 'Column formula…', icon: 'pencil', run: async () => { const v = await promptDialog('Column formula', 'Formula for every row of this column', k.formula || '', 'Like price(row) * amount(row), or C(row) * 2. Leave it empty to remove it.'); if (v !== null) X.setFormula(c, v.trim()); } },
+      { label: 'More column settings…', icon: 'table', run: () => X.panel('data', c) },
       { label: 'Form view…', icon: 'table', run: () => X.form() },
     ];
     openMenu(anchor, items, {});
@@ -113,18 +119,21 @@
     const s = sh(), d = X.dr(s), rs = rowsOf(s, d); if (rs.length < 2) return;
     const snap = rs.map((r) => { const o = {}; for (let cc = d.c0; cc <= d.c1; cc++) { const id = L(cc) + r; o[cc] = { v: s.data[id], st: s.styles[id] }; } return o; });
     if (!pending || pending.sheet !== s.id) pending = { sheet: s.id, before: snap, d };
+    const was = (pending && pending.order) || {};
     const idx = rs.map((_, i) => i), vals = rs.map((r) => { const v = s.data[L(c) + r]; return v === undefined ? '' : (calc && calc.values[book.active] && calc.values[book.active][L(c) + r] !== undefined ? calc.values[book.active][L(c) + r] : v); });
     idx.sort((a, b) => dir * cmpVals(vals[a], vals[b]) || a - b);
     change(() => { rs.forEach((r, i) => { for (let cc = d.c0; cc <= d.c1; cc++) { const id = L(cc) + r, src = snap[idx[i]][cc]; if (src.v === undefined) delete s.data[id]; else s.data[id] = src.v; if (src.st) s.styles[id] = src.st; else delete s.styles[id]; } }); }, { rebuild: true });
-    showBar();
+    pending.order = {}; rs.forEach((r, i) => { pending.order[r] = was[rs[idx[i]]] || rs[idx[i]]; });
+    showBar(); X.paint();
   };
+  X.pending = () => pending;
   function showBar() {
     let bar = document.getElementById('dr-bar'); if (bar) bar.remove();
     if (!pending) return;
     bar = document.createElement('div'); bar.id = 'dr-bar'; bar.innerHTML = '<span>Sorted view</span><button data-a="keep">Make permanent</button><button data-a="undo">Back to the old order</button>';
     bar.addEventListener('click', (e) => { const a = e.target.dataset && e.target.dataset.a; if (!a) return;
       if (a === 'undo') { const s = sh(), p = pending; change(() => { for (let i = 0; i < p.before.length; i++) for (let cc = p.d.c0; cc <= p.d.c1; cc++) { const id = L(cc) + (p.d.first + i), src = p.before[i][cc]; if (src.v === undefined) delete s.data[id]; else s.data[id] = src.v; if (src.st) s.styles[id] = src.st; else delete s.styles[id]; } }, { rebuild: true }); }
-      pending = null; bar.remove(); if (a === 'keep') toast('The new order is permanent!'); });
+      pending = null; bar.remove(); X.paint(); if (a === 'keep') toast('The new order is permanent!'); });
     document.body.appendChild(bar);
   }
   X.filterCol = async (c) => {

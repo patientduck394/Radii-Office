@@ -26,7 +26,7 @@
       book.sheets.forEach((s, i) => { if (q && !s.name.toLowerCase().includes(q) && !(s.group || '').toLowerCase().includes(q)) return; const g = s.group || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(i); });
       let h = ''; [...groups.keys()].sort((a, b) => a.localeCompare(b)).forEach((g) => {
         const depth = g ? g.split('/').length - 1 : 0;
-        h += `<div class="sb-g" style="padding-left:${depth * 14}px">${g ? '📁 ' + esc(g) : 'No group'}</div>`;
+        h += `<div class="sb-g" style="padding-left:${depth * 14}px">${g ? esc(g) : 'No group'}</div>`;
         groups.get(g).forEach((i) => { const s = book.sheets[i]; const used = Object.keys(s.data).length; h += `<div class="sb-r${s.closed ? ' closed' : ''}" style="margin-left:${depth * 14 + 10}px"><button data-go="${i}">${esc(s.name)}</button><small>${used} cells</small><input class="sb-grp" data-grp="${i}" value="${esc(s.group || '')}" placeholder="group"><button data-tog="${i}">${s.closed ? 'Open' : 'Close'}</button></div>`; });
       });
       el.querySelector('.sb-list').innerHTML = h || '<p class="dlg-hint">No sheets match!</p>';

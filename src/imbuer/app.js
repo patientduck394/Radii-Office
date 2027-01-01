@@ -2291,7 +2291,9 @@ function onSinkKeyDown(e) {
         case 'Tab': cycleInRange(0, e.shiftKey ? -1 : 1); e.preventDefault(); return;
         case 'Enter':
             if (mod) { startEdit(); e.preventDefault(); return; }
-            cycleInRange(e.shiftKey ? -1 : 1, 0); e.preventDefault(); return;
+            if (prefs.enterMode === 'lines' && !e.shiftKey) { startEdit(); e.preventDefault(); return; }   // Enter opens the cell, and Alt+Enter finishes it
+            if (prefs.enterMove === 'right') cycleInRange(0, e.shiftKey ? -1 : 1); else cycleInRange(e.shiftKey ? -1 : 1, 0);
+            e.preventDefault(); return;
         case 'Home':
             if (mod) selectCell(1, 0); else selectCell(sel.act.r, 0);
             e.preventDefault(); return;
@@ -2328,7 +2330,7 @@ function onEditKeyDown(e) {
     const mod = modKey(e);
     if (typeof autocompleteKey === 'function' && autocompleteKey(e)) return;
     if (k === 'Enter') {
-        if (e.altKey || (e.ctrlKey && isMac())) {
+        if (prefs.enterMode === 'lines' ? !(e.altKey || mod || e.ctrlKey) : (e.altKey || (e.ctrlKey && isMac()))) {
             const inp = activeInput();
             const a = inp.selectionStart, b = inp.selectionEnd;
             inp.value = inp.value.slice(0, a) + '\n' + inp.value.slice(b);
@@ -2338,7 +2340,8 @@ function onEditKeyDown(e) {
             return;
         }
         e.preventDefault();
-        commitEdit(mod ? 0 : (e.shiftKey ? -1 : 1), 0, mod);
+        const step = mod ? 0 : (e.shiftKey ? -1 : 1);
+        if (prefs.enterMove === 'right') { const t = tabStartCol; commitEdit(0, step, mod); if (!isEditing()) tabStartCol = t; } else commitEdit(step, 0, mod);
         return;
     }
     if (k === 'Tab') { e.preventDefault(); commitEdit(0, e.shiftKey ? -1 : 1); return; }
