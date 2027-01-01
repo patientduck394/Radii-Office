@@ -9304,6 +9304,9 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
             L.text = L.text.replace(/​/g, '').replace(/ /g, ' ');
             // a list item drawn as a span (Phosphor) or kept as "* " text: an item too
             if (!L.li && L.nodes[0] && L.nodes[0].nodeType === 1 && L.nodes[0].classList && L.nodes[0].classList.contains('bulleted-list')) L.li = true;
+            // a to-do line was already drawn with a tick: give it its [ ] or [x] back, so ::checklist, ::quiz and ::steps can read it
+            const tick = L.nodes.map((n) => (n.nodeType === 1 ? (n.classList.contains('kd-tick') ? n : n.querySelector('.kd-tick')) : null)).find(Boolean);
+            if (tick) { L.li = true; L.box = tick.getAttribute('aria-checked') === 'true' ? '[x] ' : '[ ] '; L.text = L.box + L.text.replace(/^\s*\*\s+/, '').trim(); }
         });
         return out;
     }
@@ -9317,7 +9320,8 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
             // a line the page left as plain typed text (Phosphor does this between ::box and ::end) is already Keydown: use it as it is
             if (L.nodes.every((n) => n.nodeType === 3 || (n.nodeType === 1 && /^(DIV|P|SPAN)$/.test(n.tagName) && !n.children.length && !/kd-|kdx|an-|gel-|jelly/.test(n.className || '')))) return typed(L);
             const html = L.nodes.map((n) => (n.nodeType === 1 ? (L.li && n.tagName === 'LI' ? n.innerHTML : n.outerHTML) : esc(n.textContent))).join('');
-            const t = kd.htmlToText(html).replace(/\n+$/, '');
+            let t = kd.htmlToText(html).replace(/\n+$/, '');
+            if (L.box && !/^\s*(?:[*+\-.~=]\s+)?\[[ xX]\]/.test(t)) t = '* ' + L.box + t.replace(/^\s*[*+\-.~=]\s+/, '').trim();
             return L.li && !/^\s*[*+\-.~=]\s/.test(t) ? '* ' + t : t;
         } catch (e) { return typed(L); }
     };

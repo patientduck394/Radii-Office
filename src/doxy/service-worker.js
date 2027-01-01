@@ -33,7 +33,7 @@ var WRITEOUT_SHELL = [
   'manifest.json',
   'latex.js?v=20261223b',
   'keydown-doc.js?v=20270101k',
-  'keydown-next.js?v=20261230e',
+  'keydown-next.js?v=20270102a',
   'radii-table.js?v=20261223b',
   'favicon.svg',
   'favicon-96.png',

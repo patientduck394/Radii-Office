@@ -30,7 +30,7 @@ var BITBOOK_SHELL = [
   'manifest.json',
   'latex.js?v=20261223b',
   'keydown-doc.js?v=20270101k',
-  '../writeout/keydown-next.js?v=20261230e',
+  '../writeout/keydown-next.js?v=20270102a',
   'annotate-ink.js?v=20261223b',
   'radii-table.js?v=20261223b',
   'css-presets.js?v=20261223b',
