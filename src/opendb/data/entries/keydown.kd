@@ -7762,6 +7762,50 @@ A Bubble Chip cousin shaped like a luggage tag, with a little eyelet hole, in th
 
 
 
+
+
+## Night Glass chips
+
+A glossy chip with its own colors: deep colored glass with bright words, a lit rim and a soft glow rising from the bottom, made to look right on dark pages! Written `%night.COLOR(text)`, in its own 16 colors:
+
+* `%night.red(text)` %night.red(Ruby)
+* `%night.orange(text)` %night.orange(Ember)
+* `%night.amber(text)` %night.amber(Amber)
+* `%night.gold(text)` %night.gold(Gold)
+* `%night.lime(text)` %night.lime(Lime)
+* `%night.green(text)` %night.green(Jade)
+* `%night.turquoise(text)` %night.turquoise(Reef)
+* `%night.cyan(text)` %night.cyan(Aqua)
+* `%night.blue(text)` %night.blue(Sapphire)
+* `%night.indigo(text)` %night.indigo(Indigo)
+* `%night.purple(text)` %night.purple(Violet)
+* `%night.pink(text)` %night.pink(Fuchsia)
+* `%night.rose(text)` %night.rose(Rose)
+* `%night.white(text)` %night.white(Pearl)
+* `%night.slate(text)` %night.slate(Smoke)
+* `%night.black(text)` %night.black(Onyx)
+
+## Gel Lumen chips
+
+A glossy chip with its own colors: deep colored glass with bright words, a lit rim and a soft glow rising from the bottom, made to look right on dark pages! Written `%lumen.COLOR(text)`, in its own 16 colors:
+
+* `%lumen.red(text)` %lumen.red(Ruby)
+* `%lumen.orange(text)` %lumen.orange(Ember)
+* `%lumen.amber(text)` %lumen.amber(Amber)
+* `%lumen.gold(text)` %lumen.gold(Gold)
+* `%lumen.lime(text)` %lumen.lime(Lime)
+* `%lumen.green(text)` %lumen.green(Jade)
+* `%lumen.turquoise(text)` %lumen.turquoise(Reef)
+* `%lumen.cyan(text)` %lumen.cyan(Aqua)
+* `%lumen.blue(text)` %lumen.blue(Sapphire)
+* `%lumen.indigo(text)` %lumen.indigo(Indigo)
+* `%lumen.purple(text)` %lumen.purple(Violet)
+* `%lumen.pink(text)` %lumen.pink(Fuchsia)
+* `%lumen.rose(text)` %lumen.rose(Rose)
+* `%lumen.white(text)` %lumen.white(Pearl)
+* `%lumen.slate(text)` %lumen.slate(Smoke)
+* `%lumen.black(text)` %lumen.black(Onyx)
+
 ## Jelly Bubble Pop chips
 
 A glossy chip with its own colors: a puffed see-through jelly bubble with a bright cap, a wet glint and a soft colored glow that squishes when you hover it! Written `%jpop.COLOR(text)`, in its own 16 colors:
