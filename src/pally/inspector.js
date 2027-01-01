@@ -16,6 +16,8 @@
   // the six-digit color inside any color (#rgb, #rrggbb, #rrggbbaa, rgba()), the alpha (0 to 1), and the text for a hex box (with the two alpha digits when it is see-through)
   function hex(c) { var p = typeof c === 'string' && window.PallyPicker ? PallyPicker.parse(c) : null; return p ? PallyPicker.fmt(p.r, p.g, p.b, 1) : '#888888'; }
   function al(c) { var p = typeof c === 'string' && window.PallyPicker ? PallyPicker.parse(c) : null; return p ? Math.round(p.a * 100) / 100 : 1; }
+  // the page background's gradient button: it shows the gradient the page has now (whiteboards are one flat color)
+  function bgbtn(p) { if (p.wb) return ''; var g = p.bg && p.bg.t === 'grad'; return '<button class="imini gbtn" data-bgp title="Gradient background"' + (g ? ' style="background:' + PL.cssGrad(p.bg, 34, 28) + ';color:transparent"' : '') + '>' + (window.Palette && Palette.ico ? Palette.ico('gradient', 15) : 'Gradient') + '</button>'; }
   // the gradient button (the same icon as the toolbar's) that opens the gradient popup for whatever is picked
   function gbtn(tip) { return '<button class="imini gbtn" data-gp title="' + tip + '">' + (window.Palette && Palette.ico ? Palette.ico('gradient', 15) : 'Gradient') + '</button>'; }
   function ftxt(c) { var p = typeof c === 'string' && window.PallyPicker ? PallyPicker.parse(c) : null; return p ? PallyPicker.fmt(p.r, p.g, p.b, p.a).slice(1).toUpperCase() : ''; }
@@ -50,7 +52,7 @@
     if (!l.length) {
       var p = pg(), bg = (p.bg && p.bg.t === 'solid') ? p.bg.c : '#ffffff';
       h += section('Page', '<div class="irow">' + num('W', 'pw', p.w, true) + num('H', 'ph', p.h, true) + '<button class="imini" id="irs" title="Change the page size">Resize</button></div>');
-      h += section('Background', '<div class="ifill"><input type="color" id="ibg" data-alpha data-a="' + al(bg) + '" value="' + hex(bg) + '"><input type="text" id="ibgt" value="' + ftxt(bg) + '" maxlength="8"></div>');
+      h += section('Background', '<div class="ifill"><input type="color" id="ibg" data-alpha data-a="' + al(bg) + '" value="' + hex(bg) + '"><input type="text" id="ibgt" value="' + ftxt(bg) + '" maxlength="8">' + bgbtn(p) + '</div>');
       var st = (P.doc().colorStyles || []); h += section('Color styles', '<div class="isw">' + (st.length ? st.map(function (c) { return '<i style="background:' + c + '" title="' + c + '"></i>'; }).join('') : '<small>Save colors from the Styles button below the canvas.</small>') + '</div>');
       h += '<p class="ihint">Pick something on the page to edit it here. Press <kbd>P</kbd> for the Pen!</p>'; return h;
     }
@@ -141,7 +143,7 @@
   function pagesTab() {
     var d = P.doc(), p = pg(), bg = (p.bg && p.bg.t === 'solid') ? p.bg.c : '#ffffff', h = '<div class="ihd"><b>Pages</b><button class="iadd" id="ipadd" title="Add a page">' + V('plus') + '</button></div><div class="ilist">';
     d.pages.forEach(function (q, i) { h += '<div class="lyr pgrow' + (i === d.cur ? ' on' : '') + '" data-pg="' + i + '"><span class="th t">' + (i + 1) + '</span><span class="nm">Page ' + (i + 1) + '</span></div>'; });
-    return h + '</div>' + section('Page', '<div class="irow">' + num('W', 'pw', p.w, true) + num('H', 'ph', p.h, true) + '<button class="imini" id="irs" title="Change the page size">Resize</button></div><div class="ifill" style="margin-top:8px"><input type="color" id="ibg" value="' + hex(bg) + '"><input type="text" id="ibgt" value="' + hex(bg).toUpperCase().slice(1) + '" maxlength="6"></div>') + (window.PallyProto ? PallyProto.panel(null) : '');
+    return h + '</div>' + section('Page', '<div class="irow">' + num('W', 'pw', p.w, true) + num('H', 'ph', p.h, true) + '<button class="imini" id="irs" title="Change the page size">Resize</button></div><div class="ifill" style="margin-top:8px"><input type="color" id="ibg" value="' + hex(bg) + '"><input type="text" id="ibgt" value="' + hex(bg).toUpperCase().slice(1) + '" maxlength="6">' + bgbtn(p) + '</div>') + (window.PallyProto ? PallyProto.panel(null) : '');
   }
   /* ---------- the three places ---------- */
   var work = $('work'), props = el('div', 'props'); props.id = 'props'; props.innerHTML = '<div class="pph"><b>Properties</b><span class="ppk"></span><button class="ppb" data-pc title="Collapse">' + V('minus') + '</button></div><div class="ppb2"></div>'; document.body.appendChild(props);
@@ -293,6 +295,7 @@
     var wpc = box.querySelector('[data-warp-clear]'); if (wpc) wpc.onclick = function () { var l = sels(); l.forEach(function (o) { delete o.warp; }); P.drawPage(); P.commit(); P.select(l.map(function (o) { return o.id; })); };
     var ofx = box.querySelector('[data-openfx]'); if (ofx) ofx.onclick = function () { var b = document.querySelector('#rail button[title=Effects]'); if (b) b.click(); };
     var rs = $('irs'); if (rs) rs.onclick = function () { $('resize').click(); };
+    document.querySelectorAll('[data-bgp]').forEach(function (b) { b.onclick = function () { if (window.PallyBgPop) PallyBgPop(b); }; });
     var bg = $('ibg'); if (bg) bg.oninput = function () { var full = window.PallyColor ? PallyColor.val(bg) : bg.value; pg().bg = { t: 'solid', c: full }; P.drawPage(); $('ibgt').value = ftxt(full); }; if (bg) bg.onchange = function () { P.commit(); };
     var bt = $('ibgt'); if (bt) bt.onchange = function () { var v = bt.value.replace('#', ''); if (/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(v)) { pg().bg = { t: 'solid', c: '#' + v.toLowerCase() }; P.drawPage(); P.commit(); render(); } };
     box.querySelectorAll('[data-pg]').forEach(function (r) { r.onclick = function () { var b = $('pages').querySelectorAll('.pg')[+r.dataset.pg]; if (b) b.click(); setTimeout(render, 80); }; });

@@ -497,7 +497,7 @@
   function movePage(i, d) { var j = i + d; if (j < 0 || j >= doc.pages.length) return; var t = doc.pages[i]; doc.pages[i] = doc.pages[j]; doc.pages[j] = t; doc.cur = j; commitAll(); }
   function drawBar() {
     var b = $('bar'); b.textContent = ''; var list = selEls(), e = list[0];
-    if (!list.length) { var g0 = grp(); g0.appendChild(el('span', 'lab', 'Background')); colorIn(g0, (pg().bg || {}).c || '#ffffff', function (v, c) { pg().bg = { t: 'solid', c: v }; drawPage(); if (c) commit(); }, 'Page color'); var g1 = grp(); g1.appendChild(el('span', 'hint', pg().w + ' x ' + pg().h + ' px. Click something to edit it, or add from the left.')); return; }
+    if (!list.length) { var g0 = grp(); g0.appendChild(el('span', 'lab', 'Background')); colorIn(g0, (pg().bg || {}).c || '#ffffff', function (v, c) { pg().bg = { t: 'solid', c: v }; drawPage(); if (c) commit(); }, 'Page color'); if (!pg().wb) ibtn(g0, 'gradient', 'Gradient background', function (btn) { window.PallyBgPop(btn); }); var g1 = grp(); g1.appendChild(el('span', 'hint', pg().w + ' x ' + pg().h + ' px. Click something to edit it, or add from the left.')); return; }
     var kind = list.every(function (x) { return x.type === list[0].type; }) ? list[0].type : 'mixed';
     if (kind === 'text') {
       var g = grp(), fs = el('select'); PL.FONTS.forEach(function (f) { var o = el('option', '', f[0]); o.value = f[0]; o.style.fontFamily = f[1]; if (f[0] === e.font) o.selected = true; fs.appendChild(o); }); fs.addEventListener('change', function () { setProps({ font: fs.value }); }); g.appendChild(fs); var fb = el('button', 'btn sm', 'Fonts…'); fb.type = 'button'; fb.title = 'Add your own fonts'; fb.addEventListener('click', function () { RadiiFonts.dialog(); }); g.appendChild(fb);
@@ -659,8 +659,10 @@
   function gradRows(m, c, on, key) {
     var e0 = selEls()[0]; if (c.kind === 'pattern') { gradEdit = null; patternRows(m, c, on, key, e0); return; } gnorm(c); if (e0) gensure(c, e0); gradEdit = e0 ? { id: e0.id, key: key } : null;
     var kindRow = kindButtons(m, c, on, key, e0); m.appendChild(kindRow);
-    var list = el('div', 'gstops'), tools = el('div', 'gtools'); m.appendChild(list);
+    var list = el('div', 'gstops'), tools = el('div', 'gtools');
+    var now = function () { var v = e0 && E(e0.id) ? gget(E(e0.id), key) : null; return v && typeof v === 'object' && v.kind !== 'pattern' ? v : c; };
     var apply = function (ok) { gnorm(c); on(gcopy(c), ok); };
+    var pre = PL.gradPresets(now, function (stops) { c = gcopy(now()); c.stops = stops; apply(true); build(); }); m.appendChild(pre.node); m.appendChild(list);   // a preset changes the colors only
     var build = function () {
       list.textContent = ''; c = (e0 && E(e0.id) && typeof gget(E(e0.id), key) === 'object') ? gcopy(gget(E(e0.id), key)) : c; gnorm(c); if (e0) gensure(c, E(e0.id) || e0);
       c.stops.forEach(function (s, i) {
@@ -677,15 +679,31 @@
       var rev = el('button', 'btn', 'Reverse'); rev.type = 'button'; rev.addEventListener('click', function () { c.stops = c.stops.map(function (s) { return [+(1 - s[0]).toFixed(3), s[1]]; }).reverse(); apply(true); build(); });
       var rst = el('button', 'btn', 'Reset line'); rst.type = 'button'; rst.title = 'Put the line back across the middle of the picture'; rst.addEventListener('click', function () { delete c.p0; delete c.p1; if (e0) gensure(c, E(e0.id) || e0); apply(true); build(); });
       tools.appendChild(add); tools.appendChild(rev); tools.appendChild(rst);
+      pre.mark(); var pr = m.closest('.menu'); if (pr) { var bx = pr.getBoundingClientRect(); if (bx.bottom > innerHeight - 8) pr.style.top = Math.max(8, innerHeight - 8 - bx.height) + 'px'; }
     };
     build(); m.appendChild(tools); gradRefresh = function () { if (document.body.contains(m)) build(); };
     if (c.kind === 'radial') { slider(m, 'Height', 5, 300, 5, Math.round((c.rr > 0 ? c.rr : 1) * 100), function (v, ok) { var ee = E(e0.id) || e0; c = (typeof gget(ee, key) === 'object') ? gcopy(gget(ee, key)) : c; c.rr = v / 100; apply(ok); }, function (v) { return v + '%'; }); } else {
         var ang = slider(m, 'Angle', 0, 360, 5, e0 ? gangle(c, E(e0.id) || e0) : c.a, function (v, ok) { var ee = E(e0.id) || e0; c = (typeof gget(ee, key) === 'object') ? gcopy(gget(ee, key)) : c; gensure(c, ee); var l = gline(c, ee), mx = (l.x0 + l.x1) / 2, my = (l.y0 + l.y1) / 2, len = Math.sqrt(Math.pow(l.x1 - l.x0, 2) + Math.pow(l.y1 - l.y0, 2)) / 2, r = rad(v), dx = Math.sin(r) * len, dy = -Math.cos(r) * len; c.p0 = [(mx - dx) / ee.w, (my - dy) / ee.h]; c.p1 = [(mx + dx) / ee.w, (my + dy) / ee.h]; c.a = v; apply(ok); }, function (v) { return v + '°'; });
     }
     m.appendChild(el('p', 'ghint', c.kind === 'radial' ? 'Drag the center dot to move it, the edge dot to resize or turn it, and the square to make it taller or flatter. Click the line to add a stop!' : 'Drag the dots on the picture. Click the line to add a stop. Drag an end dot farther away to stretch the gradient, or hold Shift to snap its angle.'));
-    var sw = el('div', 'swatches'); PL.GRADS.forEach(function (g) { var b = el('button'); b.type = 'button'; b.style.background = 'linear-gradient(' + g[2] + 'deg,' + g[0] + ',' + g[1] + ')'; b.addEventListener('click', function () { c = { a: g[2], c1: g[0], c2: g[1], stops: [[0, g[0]], [1, g[1]]] }; if (e0) gensure(c, E(e0.id) || e0); apply(true); build(); }); sw.appendChild(b); }); var rsw = el('div', 'swatches'); PL.GRADS.slice(0, 6).forEach(function (g) { var b = el('button'); b.type = 'button'; b.title = 'Radial'; b.style.background = 'radial-gradient(circle,' + g[0] + ',' + g[1] + ')'; b.addEventListener('click', function () { c = { kind: 'radial', rr: 1, a: g[2], c1: g[0], c2: g[1], stops: [[0, g[0]], [1, g[1]]] }; if (e0) gensure(c, E(e0.id) || e0); apply(true); m.textContent = ''; gradRows(m, c, on, key); }); rsw.appendChild(b); }); m.appendChild(rsw);
     apply(true);   // opening the menu makes it a gradient with its nodes on the picture
   }
+
+  // ---------- a gradient as the page background: the same presets, with a kind, an angle and a flip ----------
+  window.PallyBgPop = function (btn) {
+    popFor(btn, function (m) {
+      var b0 = pg().bg || {}, g = b0.t === 'grad' ? gcopy(b0) : { t: 'grad', a: 135, c1: '#7c5cff', c2: '#00d4ff' }; g.t = 'grad';
+      var put = function (ok) { gnorm(g); pg().bg = gcopy(g); drawPage(); if (ok) { commit(); drawBar(); if (window.PallyInspector) PallyInspector.render(); } }, isG = function () { return (pg().bg || {}).t === 'grad'; };
+      var draw = function () {
+        m.textContent = ''; var row = el('div', 'gkind'), rad0 = g.kind === 'radial';
+        [['', 'Linear', 'gradlinear'], ['radial', 'Radial', 'gradradial']].forEach(function (k) { var on = (g.kind || '') === k[0], b = el('button', on ? 'on' : '', ico(k[2]) + '<span>' + k[1] + '</span>'); b.type = 'button'; b.addEventListener('click', function () { if (k[0]) { g.kind = 'radial'; g.rr = 1; } else { delete g.kind; delete g.rr; } delete g.p0; delete g.p1; if (!isFinite(g.a)) g.a = 135; if (isG()) put(true); draw(); }); row.appendChild(b); });
+        m.appendChild(row); var pre = PL.gradPresets(function () { return isG() ? g : { kind: g.kind }; }, function (stops) { g.stops = stops; put(true); }); m.appendChild(pre.node);
+        if (!rad0) slider(m, 'Angle', 0, 360, 5, g.p0 && g.p1 ? gangle(g, pg()) : g.a || 0, function (v, ok) { delete g.p0; delete g.p1; g.a = v; put(ok); }, function (v) { return v + '°'; });
+        var t = el('div', 'gtools'), rev = el('button', 'btn', 'Reverse'); rev.type = 'button'; rev.addEventListener('click', function () { g.stops = PL.gradStops(g).map(function (s) { return [+(1 - s[0]).toFixed(3), s[1]]; }).reverse(); put(true); pre.mark(); }); t.appendChild(rev); m.appendChild(t);
+      };
+      draw();
+    });
+  };
 
   // ---------- the left toolbar ----------
   function drawRail() { var r = $('rail'); r.textContent = ''; if (window.PallyRail) window.PallyRail(r); }

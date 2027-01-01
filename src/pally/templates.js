@@ -49,7 +49,6 @@
     ['Cover photo', 6, function (w, h) { return PL.page(w, h, { t: 'grad', a: 90, c1: '#00d4ff', c2: '#7c5cff' }, [
       T.shape('circle', w * 0.78, -h * 0.4, h * 1.4, h * 1.4, '#ffffff', { opacity: 0.18 }), T.text('Make it yours', w * 0.06, h * 0.3, w * 0.6, h * 0.22, { font: 'Rounded', color: '#ffffff', bold: true }), T.text('Drag in a photo, change the words, download.', w * 0.06, h * 0.62, w * 0.6, h * 0.09, { font: 'Inter', color: '#ffffff' })]); }]
   ];
-  PL.GRADS = [['#00d4ff', '#1d4ed8', 160], ['#ff7f11', '#ffd23f', 160], ['#f4511e', '#ff9a3c', 140], ['#7c5cff', '#00d4ff', 120], ['#14161f', '#3b2a8f', 140], ['#a1ffce', '#faffd1', 160], ['#ff9a9e', '#fad0c4', 160], ['#667eea', '#764ba2', 135], ['#0ea5e9', '#22d3ee', 90], ['#fbc2eb', '#a6c1ee', 135], ['#434343', '#000000', 180], ['#f6d365', '#fda085', 135]];
   PL.COLORS = ['#ffffff', '#f4efe3', '#d9deea', '#9aa3b5', '#5a6478', '#14161f', '#000000', '#ef4444', '#f4511e', '#ff7f11', '#ffd23f', '#84cc16', '#10b981', '#00d4ff', '#3b82f6', '#1d4ed8', '#7c5cff', '#ec4899'];
   PL.STICKERS = ['star', 'heart', 'burst', 'cloud', 'drop', 'bubble', 'arrow', 'blob', 'ring', 'cross', 'hex', 'pent'];
   PL.EMOJI = ['✨', '⭐', '❤️', '🔥', '🎉', '🌈', '☀️', '🌺', '👍', '😎', '💡', '🎵', '🚀', '🍕', '☕', '📷'];
