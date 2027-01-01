@@ -19,3 +19,52 @@ Omicron includes the same BitLang engine as Bitbook, so small programs can run i
 ## Omicron Apps and Ripple
 
 **Omicron Apps** also has a **Code** tab with Ripple, a Python-like language, plus a console, debugger and autocomplete. See [Ripple](#/ripple)!
+
+## The app kit: build big apps
+
+Omicron Apps has a set of parts that big apps are made of. Find them under **App kit** in Design:
+
+* #C.packet(Document) is a page people write on, with real pages, every Keydown style, tables, pictures, tracked changes, comments, find and replace, versions, a library, printing, and export to Word, ODT, PDF, EPUB and more!
+* #B.packet(Ribbon) is tabs full of buttons, like in Word! Each button runs a command!
+* #G.packet(Tabs) can be tabs, a switch, pills or a side list!
+* #O.packet(Menu) opens on a click, a right click, or from a block!
+* #L.packet(Outline) lists the pages and headings of a document!
+* #PK.packet(Dialog) is a window above your app!
+
+### Commands
+
+Everything in the kit speaks the same short language. A button, a menu line, a shortcut, a block and your code can all run the same command:
+
+```
+bold
+style:h2
+font:Inter
+table:3x3
+export:docx
+open:Dialog
+toggle:Side
+theme:paper
+```
+
+Press Ctrl K (or Command K) in a running app to search every command!
+
+### The text of a Ribbon
+
+```
+# Write
+## Font
+? Font | font | Inter, Lora, Roboto | 130
+. bold | Bold | bold
+  Red underline | wrap:[R]__...__
+! table | Table | table
+```
+
+`# ` starts a tab and `## ` starts a group! `!` is a big button, `-` a small one, `.` only an icon, `?` a list, `n` a number, `~` a color and `x` a tick box! Lines that start with two spaces become that button's menu!
+
+### Live text
+
+Write `{{Page.words}}` in a label to show a property of an object, or `{{score}}` to show a variable! It changes by itself!
+
+### Writeout, rebuilt
+
+Open **File > Writeout (the whole app)** in Omicron Apps to see Writeout made only of these parts! Change its ribbon, colors or blocks, and download it as your own writing app!

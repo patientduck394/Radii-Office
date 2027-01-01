@@ -1309,6 +1309,521 @@ return { Interp: Interp, parse: parseProgram, lex: lex, KW: Array.from(KW), buil
 if (typeof window !== 'undefined') window.OmiRipple = OmiRipple;
 if (typeof module !== 'undefined') module.exports = OmiRipple;
 
+/* Omicron App Builder: the app kit. OmiKit(E) gives the runtime the big pieces real apps are made of: a Document editor (Keydown pages), a Ribbon, pop-up Menus, Tabs, an Outline,
+   windows and questions, a documents library, files, printing and live text. It is self-contained (only E and the browser), because exported apps carry exactly this function.
+   One idea ties it together: COMMANDS. A ribbon button, a menu line, a shortcut and a block all run the same short text, like "bold", "align:center" or "export:docx". */
+function OmiKit(E) {
+  'use strict';
+  const { mk, txt, num, bool, state, els, NODES, P, opt, emit, emitSignal, setProp, root, vSvg, hook, idByName, paint, relive, live } = E;
+  const RADII = 'https://radii-office.com/', design = !!opt.design;
+  const DOCS = {}, RIBS = {}, TABS = {}, OUTS = {}, MENUS = {};
+  const el = (tag, cls, text) => { const e = mk(tag, cls); if (text != null) e.textContent = text; return e; };
+  const btn = (cls, text, run, tip) => { const b = el('button', cls, text); b.type = 'button'; if (tip) b.title = tip; b.addEventListener('mousedown', (e) => e.preventDefault()); if (run) b.addEventListener('click', run); return b; };
+  const ico = (name, s) => { const i = mk('span', 'rt-ki'); i.innerHTML = name ? vSvg(name, s || 18, 1.8) : ''; return i; };
+  const un = (s) => String(s || '').replace(/\\n/g, '\n').replace(/\\p/g, '|');
+  const LS = { get: (k, d) => { try { const s = localStorage.getItem('omiapp:' + (P.name || 'app') + ':' + k); return s == null ? d : JSON.parse(s); } catch (e) { return d; } }, set: (k, v) => { try { if (v == null) localStorage.removeItem('omiapp:' + (P.name || 'app') + ':' + k); else localStorage.setItem('omiapp:' + (P.name || 'app') + ':' + k, JSON.stringify(v)); } catch (e) { /* full or blocked */ } } };
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
+
+  // ---------- themes: colors every kit piece shares. Frames and labels can use them too: var(--kbg), var(--kpanel), var(--kfg), var(--kdim), var(--kac), var(--kline), var(--kdeep) ----------
+  const THEMES = { carbon: ['#151618', '#1e2023', '#e6e7e9', '#9a9da3', '#22d3ee', '#2b2d30', '#0e0f11', '#0a0b0c'], twilight: ['#1a1d2e', '#242840', '#e8eaf6', '#9aa3c7', '#8ab2ff', '#30365a', '#12141f', '#0d0f18'], graphite: ['#26282c', '#32353a', '#eceef1', '#a7acb5', '#f59e0b', '#3d4147', '#1c1e21', '#17181b'], forest: ['#14201b', '#1d2d26', '#e3f2ea', '#8fae9f', '#34d399', '#274036', '#0d1612', '#0a110e'],
+    paper: ['#ffffff', '#f1f5f9', '#0f172a', '#64748b', '#0891b2', '#e2e8f0', '#eef2f6', '#f8fafc'], poolside: ['#f4fdff', '#dff7fd', '#0b2a44', '#5b8296', '#06b6d4', '#b6e6f2', '#dff5fb', '#ecfbff'], dawn: ['#fff8f3', '#fdebdf', '#3b1f14', '#9a7565', '#f97316', '#f3d5c3', '#fbeee5', '#fff4ec'] };
+  if (P.font) { root.classList.add('rt-kf'); root.style.fontFamily = '"' + String(P.font).replace(/["\\;]/g, '') + '", system-ui, sans-serif'; setTimeout(() => needFont(P.font), 0); }
+  function theme(name, keep) { const t = THEMES[name] || THEMES.carbon; ['--kbg', '--kpanel', '--kfg', '--kdim', '--kac', '--kline', '--kdeep', '--kfoot'].forEach((k, i) => root.style.setProperty(k, t[i])); K.theme = THEMES[name] ? name : 'carbon'; if (keep !== false && !design) LS.set('theme', K.theme); }
+
+  // ---------- windows, questions and little messages ----------
+  function toast(m) { let t = root.querySelector(':scope > .rt-toast'); if (!t) { t = mk('div', 'rt-toast'); t.setAttribute('role', 'status'); root.appendChild(t); } t.textContent = txt(m); t.classList.add('on'); clearTimeout(t.__t); t.__t = setTimeout(() => t.classList.remove('on'), 2600); }
+  const wins = [];
+  function win(title, body, o) {
+    o = o || {}; const back = document.activeElement, w = mk('div', 'rt-win' + (o.cls ? ' ' + o.cls : '')), b = mk('div', 'rt-win-box'); w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', title);
+    const head = mk('div', 'rt-win-h'), x = btn('rt-kb', '', () => close(), 'Close'); x.appendChild(ico('x', 16)); head.append(el('b', '', title), x); const main = mk('div', 'rt-win-b'), foot = mk('div', 'rt-win-f');
+    if (body) main.appendChild(body); b.append(head, main); if (o.buttons) { o.buttons.forEach((q) => foot.appendChild(btn('rt-kbtn' + (q.main ? ' main' : ''), q.label, () => { if (!q.run || q.run() !== false) close(); }))); b.appendChild(foot); }
+    w.appendChild(b); w.addEventListener('mousedown', (e) => { if (e.target === w) close(); });
+    const api = { el: w, body: main, close: close }; function close() { if (!w.parentNode) return; w.remove(); const i = wins.indexOf(api); if (i >= 0) wins.splice(i, 1); if (o.onClose) o.onClose(); try { if (back && back.focus) back.focus({ preventScroll: true }); } catch (e) { /* gone */ } }
+    wins.push(api); root.appendChild(w); setTimeout(() => { const f = w.querySelector('input:not([type=color]), textarea, select') || b.querySelector('.main') || x; if (f) f.focus(); }, 0); return api;
+  }
+  // a small form: fields are [key, label, kind, default, choices]. Gives the answers, or null when it was closed
+  function form(title, fields, ok) {
+    return new Promise((done) => {
+      const f = mk('form', 'rt-form'), ins = {}; let sent = false;
+      fields.forEach(([k, label, kind, def, ch]) => {
+        if (kind === 'note') { f.appendChild(el('p', 'rt-knote', label)); return; }
+        const l = mk('label', kind === 'check' ? 'chk' : ''); let i; if (kind === 'area') { i = mk('textarea'); i.rows = 5; } else if (kind === 'select') { i = mk('select'); ch.forEach((c) => { const op = el('option', '', Array.isArray(c) ? c[1] : c); op.value = Array.isArray(c) ? c[0] : c; i.appendChild(op); }); } else { i = mk('input'); i.type = kind === 'check' ? 'checkbox' : kind || 'text'; }
+        if (kind === 'check') i.checked = !!def; else if (def != null) i.value = def; ins[k] = i; if (kind === 'check') l.append(i, el('span', '', label)); else l.append(el('span', '', label), i); f.appendChild(l);
+      });
+      const val = () => { const o = {}; Object.keys(ins).forEach((k) => { o[k] = ins[k].type === 'checkbox' ? ins[k].checked : ins[k].value; }); return o; };
+      const w = win(title, f, { buttons: [{ label: 'Cancel' }, { label: ok || 'OK', main: true, run: () => { sent = true; done(val()); } }], onClose: () => { if (!sent) done(null); } });
+      f.addEventListener('submit', (e) => { e.preventDefault(); sent = true; done(val()); w.close(); });
+    });
+  }
+  const ask = (q, def) => form(txt(q), [['v', '', 'text', def || '']]).then((r) => (r ? r.v : ''));
+  const confirmBox = (q) => form('Are you sure?', [['n', txt(q), 'note']], 'Yes').then((r) => !!r);
+
+  // ---------- files ----------
+  function pick(accept, how) { return new Promise((done) => { const i = mk('input'); i.type = 'file'; if (accept) i.accept = accept; i.style.display = 'none'; document.body.appendChild(i); const end = (v) => { i.remove(); done(v); }; i.addEventListener('cancel', () => end(null)); i.addEventListener('change', () => { const f = i.files[0]; if (!f) return end(null); const r = new FileReader(); r.onload = () => end({ name: f.name, type: f.type, size: f.size, text: r.result }); r.onerror = () => end(null); if (how === 'url') r.readAsDataURL(f); else r.readAsText(f); }); i.click(); }); }
+  function save(name, data, type) { const a = mk('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: type || 'text/plain;charset=utf-8' })); a.download = txt(name) || 'file.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  function copyText(s) { const old = () => { const t = mk('textarea'); t.value = s; t.style.cssText = 'position:fixed;left:-999px'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) { /* no */ } t.remove(); }; try { return navigator.clipboard.writeText(s).catch(old); } catch (e) { old(); return Promise.resolve(); } }
+
+  // ---------- the documents library (kept in this browser, one list per app) ----------
+  const mem = {}; let dbp = null; const APPK = (P.name || 'app') + '/';
+  const db = () => dbp || (dbp = new Promise((ok) => { try { const r = indexedDB.open('omi-docs', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } }));
+  const tx = (kind, fn) => db().then((d) => (d ? new Promise((ok, no) => { const t = d.transaction('docs', kind), q = fn(t.objectStore('docs')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }) : null));
+  const LIB = {
+    list: () => tx('readonly', (s) => s.getAll(IDBKeyRange.bound(APPK, APPK + '\uffff'))).then((r) => (r || Object.values(mem)).slice().sort((a, b) => b.at - a.at)),
+    get: (id) => tx('readonly', (s) => s.get(APPK + id)).then((r) => r || mem[id] || null),
+    put: (d) => { mem[d.id] = d; return tx('readwrite', (s) => s.put(d, APPK + d.id)); },
+    del: (id) => { delete mem[id]; return tx('readwrite', (s) => s.delete(APPK + id)); }
+  };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const when = (t) => { const d = new Date(t), n = new Date(); return (d.toDateString() === n.toDateString() ? 'today' : d.toLocaleDateString()) + ' ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+
+  // ---------- lists of commands written as text (menus and ribbons) ----------
+  /* A menu line:  icon | Label | command | shortcut     (or  Label | command,  or just  Label).   ---  is a line,  # Words  is a heading,  two more spaces in front = inside the line above */
+  function parseMenu(s) {
+    const top = { kids: [] }, st = [[-1, top]];
+    String(s || '').split('\n').forEach((ln) => {
+      if (!ln.trim()) return; const ind = /^ */.exec(ln)[0].length, t = ln.trim(); while (st.length > 1 && ind <= st[st.length - 1][0]) st.pop(); const into = st[st.length - 1][1].kids;
+      if (/^-{3,}$/.test(t)) { into.push({ sep: true }); return; } if (/^# /.test(t)) { into.push({ head: t.slice(2) }); return; }
+      const f = t.split('|').map((x) => x.trim()), it = f.length >= 3 ? { icon: f[0], label: f[1], cmd: un(f[2]), key: f[3] || '' } : f.length === 2 ? { icon: '', label: f[0], cmd: un(f[1]), key: '' } : { icon: '', label: t, cmd: t, key: '' };
+      it.kids = []; into.push(it); st.push([ind, it]);
+    });
+    return top.kids;
+  }
+  /* A ribbon:  # Tab   ## Group   then  ! big button   - small button   . icon only   ? list to pick from   n number   ~ color   x tick box   / next row.   Lines with more space in front are that button's menu. */
+  function parseRibbon(s) {
+    const tabs = []; let tab = null, grp = null, it = null, menu = [];
+    const flush = () => { if (it && menu.length) it.menu = parseMenu(menu.join('\n')); menu = []; };
+    String(s || '').split('\n').forEach((ln) => {
+      if (!ln.trim()) return; if (/^\s{2,}\S/.test(ln)) { menu.push(ln.slice(2)); return; } flush(); const t = ln.trim(); let m;
+      if ((m = /^## (.*)/.exec(t))) { if (!tab) tabs.push(tab = { name: 'Home', groups: [] }); tab.groups.push(grp = { name: m[1], items: [] }); it = null; return; } if ((m = /^# (.*)/.exec(t))) { tabs.push(tab = { name: m[1], groups: [] }); grp = it = null; return; }
+      if (!tab) tabs.push(tab = { name: 'Home', groups: [] }); if (!grp) tab.groups.push(grp = { name: '', items: [] });
+      if (t === '/') { grp.items.push({ k: '/' }); it = null; return; }
+      const k = '!-.?~xn'.indexOf(t[0]) >= 0 && /\s/.test(t[1] || '') ? t[0] : '-', f = (k === t[0] && /\s/.test(t[1] || '') ? t.slice(1) : t).split('|').map((x) => x.trim());
+      if (k === '?') it = { k: k, label: f[0], cmd: f[1] || '', list: (f[2] || '').split(',').map((q) => { const e = q.indexOf('='); return e < 0 ? [q.trim(), q.trim()] : [q.slice(0, e).trim(), q.slice(e + 1).trim()]; }), width: num(f[3]) || 110 };
+      else if (k === 'x' || k === 'n') it = { k: k, label: f[0], cmd: f[1] || '' };
+      else it = f.length >= 3 ? { k: k, icon: f[0], label: f[1], cmd: un(f[2]), tip: f[3] || f[1] } : { k: k, icon: '', label: f[0], cmd: un(f[1] == null ? f[0] : f[1]), tip: f[2] || f[0] };
+      grp.items.push(it);
+    });
+    flush(); return tabs;
+  }
+  let openPop = null;
+  const closePop = () => { if (openPop) { openPop.remove(); openPop = null; } };
+  function popup(items, at, run, sub) {
+    if (!sub) closePop(); const m = mk('div', 'rt-pop'); m.setAttribute('role', 'menu');
+    items.forEach((it) => {
+      if (it.sep) { m.appendChild(mk('hr')); return; } if (it.head) { m.appendChild(el('h4', '', it.head)); return; } if (it.node) { m.appendChild(it.node); return; }
+      const on = it.cmd && isOn(it.cmd), b = btn('rt-pi' + (on ? ' on' : ''), '', null); b.setAttribute('role', 'menuitem'); b.append(ico(it.icon || (on ? 'check' : ''), 16), el('span', 'l', live(it.label))); if (it.sample) { b.lastChild.textContent = ''; b.lastChild.appendChild(it.sample); } if (it.key) b.appendChild(el('kbd', '', keyName(it.key)));
+      if (it.kids && it.kids.length) { b.appendChild(ico('play', 9)); let sm = null; const open = () => { m.querySelectorAll('.rt-pop').forEach((q) => q.remove()); const r = b.getBoundingClientRect(); sm = popup(it.kids, { x: r.right - 4, y: r.top - 6, left: r.left + 4 }, run, m); }; b.addEventListener('pointerenter', open); b.addEventListener('click', (e) => { e.stopPropagation(); open(); }); }
+      else { b.addEventListener('pointerenter', () => m.querySelectorAll('.rt-pop').forEach((q) => q.remove())); b.addEventListener('click', (e) => { e.stopPropagation(); closePop(); if (it.run) it.run(); else run(it.cmd, it); }); }
+      m.appendChild(b);
+    });
+    (sub || root).appendChild(m); if (!sub) openPop = m;
+    const rr = root.getBoundingClientRect(), z = root.offsetWidth ? rr.width / root.offsetWidth : 1, w = m.offsetWidth, h = m.offsetHeight; let x = at.x, y = at.y;
+    if (x + w * z > rr.right - 6) x = at.left != null ? at.left - w * z : rr.right - 6 - w * z; if (y + h * z > rr.bottom - 6) y = Math.max(rr.top + 6, (at.top != null ? at.top - h * z : rr.bottom - 6 - h * z)); m.style.left = Math.max(4, (Math.max(rr.left, x) - rr.left) / z) + 'px'; m.style.top = (y - rr.top) / z + 'px';
+    if (sub) m.style.position = 'fixed'; if (sub && z === 1) { m.style.left = x + 'px'; m.style.top = y + 'px'; } return m;
+  }
+  const keyName = (k) => String(k).split('+').map((q) => (/^(mod|ctrl|cmd)$/i.test(q) ? (MAC ? '\u2318' : 'Ctrl') : /^shift$/i.test(q) ? (MAC ? '\u21e7' : 'Shift') : /^(alt|option)$/i.test(q) ? (MAC ? '\u2325' : 'Alt') : q.length === 1 ? q.toUpperCase() : q)).join(MAC ? '' : '+');
+  const keyHit = (e, k) => { const q = String(k).toLowerCase().split('+').map((x) => x.trim()), key = q.pop() || '+', has = (...n) => n.some((x) => q.includes(x)); return (e.key.toLowerCase() === key || (e.code || '').toLowerCase() === 'key' + key || (e.code || '').toLowerCase() === 'digit' + key) && has('mod', 'ctrl', 'cmd') === (e.ctrlKey || e.metaKey) && has('shift') === e.shiftKey && has('alt', 'option') === e.altKey; };
+
+  // ---------- running a command ----------
+  const docFor = (id) => { const t = id && state[id] && state[id].target ? idByName(state[id].target) : null; if (t && DOCS[t]) return DOCS[t]; if (id && DOCS[id]) return DOCS[id]; return last && DOCS[last.id] ? last : Object.values(DOCS)[0] || null; };
+  let last = null;
+  const isOn = (cmd, id) => { const d = docFor(id), i = cmd.indexOf(':'), a = i < 0 ? cmd : cmd.slice(0, i), v = i < 0 ? '' : cmd.slice(i + 1); if (a === 'theme') return K.theme === v; if (a === 'toggle') { const n = idByName(v); return !!n && state[n].visible !== false; } return d ? d.isOn(a, v) : false; };
+  async function command(cmd, id, val) {
+    cmd = txt(cmd).trim(); if (!cmd) return; const i = cmd.indexOf(':'), a = i < 0 ? cmd : cmd.slice(0, i), v = val !== undefined && val !== '' ? val : i < 0 ? '' : cmd.slice(i + 1);
+    if (id && NODES[id] && NODES[id].type !== 'document') { const full = i < 0 && val !== undefined && val !== '' ? cmd + ':' + txt(val) : cmd; setTimeout(() => { if (state[id]) emit(id, 'command', full); }, 0); } emitSignal(cmd, v);
+    const n = v ? idByName(txt(v)) : null;
+    switch (a) {
+      case 'show': case 'open': if (n) { if (NODES[n].type === 'menu') openMenu(n); else { setProp(n, 'visible', true); emit(n, 'opened'); } refresh(); return; } break;
+      case 'hide': case 'close': if (n) { setProp(n, 'visible', false); emit(n, 'closed'); refresh(); return; } break;
+      case 'toggle': if (n) { setProp(n, 'visible', state[n].visible === false); refresh(); return; } break;
+      case 'click': if (n) { emit(n, 'clicked'); return; } break;
+      case 'set': { const m = /^([^.=]+)\.(\w+)=([\s\S]*)$/.exec(v), t = m && idByName(m[1].trim()); if (t) setProp(t, m[2], m[3]); return; }
+      case 'theme': theme(txt(v)); refresh(); return;
+      case 'palette': palette(id); return;
+      case 'fullscreen': try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { /* not allowed */ } return;
+      case 'web': if (/^(https?:|mailto:)/i.test(v)) window.open(v, '_blank', 'noopener'); return;
+      case 'say': toast(v); return;
+    }
+    const d = docFor(id); if (d) { try { await d.run(a, v); } catch (e) { if (opt.error) opt.error(e); else console.error(e); } } refresh();
+  }
+  function palette(id) {
+    const box = mk('div', 'rt-pal'), q = mk('input'), list = mk('div', 'rt-pal-l'), all = []; q.placeholder = 'Jump to anything'; box.append(q, list);
+    const add = (it, where) => { if (it.sep || it.head || it.k === '/') return; if (it.cmd && !(it.k === '?' || it.k === 'n' || it.k === '~')) all.push({ l: (it.label || it.tip || it.cmd).replace(/\\n/g, ' '), w: where, icon: it.icon, cmd: it.cmd }); (it.menu || it.kids || []).forEach((k) => add(k, where + ' > ' + (it.label || it.tip || ''))); };
+    Object.values(RIBS).forEach((r) => r.tabs.forEach((t) => t.groups.forEach((g) => g.items.forEach((it) => add(it, t.name + (g.name ? ' > ' + g.name : '')))))); Object.values(MENUS).forEach((m) => parseMenu(state[m].items).forEach((it) => add(it, NODES[m].name)));
+    const w = win('Commands', box, { cls: 'pal' }); let at = 0, hits = [];
+    const draw = () => { const s = q.value.trim().toLowerCase(); hits = all.filter((x) => (x.l + ' ' + x.w).toLowerCase().includes(s)).slice(0, 60); at = Math.min(at, Math.max(0, hits.length - 1)); list.textContent = ''; hits.forEach((h, i) => { const b = btn('rt-pi' + (i === at ? ' on' : ''), '', () => { w.close(); command(h.cmd, id); }); b.append(ico(h.icon, 16), el('span', 'l', h.l), el('em', '', h.w)); list.appendChild(b); }); if (!hits.length) list.appendChild(el('p', 'rt-knote', 'Nothing matches that.')); const o = list.children[at]; if (o && o.scrollIntoView) o.scrollIntoView({ block: 'nearest' }); };
+    q.addEventListener('input', () => { at = 0; draw(); }); q.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = Math.max(0, Math.min(hits.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1))); draw(); } else if (e.key === 'Enter' && hits[at]) { e.preventDefault(); w.close(); command(hits[at].cmd, id); } }); draw();
+  }
+
+  // ---------- the Ribbon ----------
+  function paintRibbon(id, p, e) {
+    const r = RIBS[id] || (RIBS[id] = { open: null, cur: 0 }); const key = [p.items, p.logo, p.right, p.tray, p.logocmd].join('\u0001'); e.className = 'rt-ribbon' + (p.tray === 'docked' ? ' docked' : ''); if (p.accent) e.style.setProperty('--kac', p.accent); else e.style.removeProperty('--kac');
+    if (r.key !== key) {
+      r.key = key; r.tabs = parseRibbon(p.items); e.textContent = ''; const bar = mk('div', 'rt-rb-bar'); bar.setAttribute('role', 'tablist');
+      if (p.logo) { const L = btn('rt-rb-logo', '', () => command(p.logocmd || 'file', id), 'File'); if (/^(https?:|data:image)/.test(p.logo)) { const im = mk('img'); im.src = p.logo; im.alt = ''; L.appendChild(im); } else { L.classList.add('v'); L.appendChild(ico(p.logo, 18)); } bar.appendChild(L); }
+      r.btns = r.tabs.map((t, i) => { const b = btn('rt-rb-tab', t.name, () => { const shut = r.cur === i && r.open && p.tray !== 'docked'; r.cur = i; r.open = !shut; drawTray(id); }); b.setAttribute('role', 'tab'); bar.appendChild(b); return b; });
+      bar.appendChild(mk('span', 'sp')); r.title = el('span', 'rt-rb-title'); bar.appendChild(r.title); parseMenu(p.right).forEach((it) => { const b = btn('rt-kb', '', () => { if (it.kids.length) { const q = b.getBoundingClientRect(); popup(it.kids, { x: q.left, y: q.bottom + 4 }, (c) => command(c, id)); } else command(it.cmd, id); }, it.label); b.appendChild(ico(it.icon, 18)); bar.appendChild(b); });
+      r.tray = mk('div', 'rt-rb-tray'); r.more = btn('rt-rb-more', '', () => r.tray.scrollBy({ left: r.tray.clientWidth * 0.7, behavior: 'smooth' }), 'More buttons'); r.more.innerHTML = '<svg viewBox="0 0 6 10" width="7" height="11" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m1 1 4 4-4 4"/></svg>'; r.tray.addEventListener('wheel', (ev) => { if (!ev.deltaX && ev.deltaY && r.tray.scrollWidth > r.tray.clientWidth) { ev.preventDefault(); r.tray.scrollLeft += ev.deltaY; } }, { passive: false }); r.fits = () => { r.more.hidden = !r.open || r.tray.scrollLeft + r.tray.clientWidth >= r.tray.scrollWidth - 4; }; r.tray.addEventListener('scroll', r.fits, { passive: true }); if (window.ResizeObserver) { const ro = new ResizeObserver(() => r.fits()); ro.observe(r.tray); } e.append(bar, r.tray, r.more); if (r.open == null) r.open = p.tray === 'docked'; r.cur = Math.min(r.cur, Math.max(0, r.tabs.length - 1)); drawTray(id);
+    }
+    r.title.textContent = live(txt(p.title)); e.style.position = e.style.position || 'relative';
+  }
+  function drawTray(id) {
+    const r = RIBS[id], t = r.tabs[r.cur]; r.btns.forEach((b, i) => { b.classList.toggle('on', i === r.cur && r.open); b.setAttribute('aria-selected', String(i === r.cur && r.open)); }); r.tray.textContent = ''; r.tray.scrollLeft = 0; r.ctl = []; r.tray.style.display = r.open && t ? '' : 'none'; if (!t) return; setTimeout(r.fits, 0);
+    t.groups.forEach((g) => {
+      const G = mk('div', 'rt-rb-g'), I = mk('div', 'rt-rb-i'); let rows = null, row = null; const small = (x) => { if (!rows) { rows = mk('div', 'rt-rb-rows'); I.appendChild(rows); row = null; } if (!row) { row = mk('div', 'rt-rb-row'); rows.appendChild(row); } row.appendChild(x); };
+      g.items.forEach((it) => {
+        if (it.k === '/') { row = null; return; }
+        if (it.k === '?') { const s = mk('select'); s.title = it.label; s.setAttribute('aria-label', it.label); s.style.width = it.width + 'px'; it.list.forEach((o) => { const q = el('option', '', o[0]); q.value = o[1]; s.appendChild(q); }); s.addEventListener('change', () => command(it.cmd, id, s.value)); r.ctl.push({ e: s, it: it }); small(s); return; }
+        if (it.k === 'n') { const w = mk('span', 'rt-rb-n'), i = mk('input'); i.type = 'number'; i.title = it.label; i.setAttribute('aria-label', it.label); const go = (d) => { const v = Math.max(1, (num(i.value) || 16) + d); i.value = v; command(it.cmd, id, String(v)); }; i.addEventListener('change', () => go(0)); w.append(btn('', '\u2212', () => go(-1)), i, btn('', '+', () => go(1))); r.ctl.push({ e: i, it: it }); small(w); return; }
+        if (it.k === 'x') { const l = mk('label', 'rt-rb-x'), i = mk('input'); i.type = 'checkbox'; i.addEventListener('change', () => command(it.cmd, id)); l.append(i, el('span', '', it.label)); r.ctl.push({ e: i, it: it }); small(l); return; }
+        if (it.k === '~') { const l = mk('label', 'rt-rb-c'); l.title = it.label; const i = mk('input'); i.type = 'color'; i.value = '#ef4444'; l.style.setProperty('--c', i.value); i.addEventListener('input', () => l.style.setProperty('--c', i.value)); i.addEventListener('change', () => command(it.cmd, id, i.value)); l.append(ico(it.icon || 'baseline', 18), i); small(l); return; }
+        const big = it.k === '!', w = mk('span', 'rt-rb-w' + (big ? ' big' : '')), drop = (b) => { const q = b.getBoundingClientRect(); popup(it.menu, { x: w.getBoundingClientRect().left, y: q.bottom + 4, top: q.top }, (c) => command(c, id)); };
+        const b = btn('rt-rb-b' + (big ? ' big' : it.k === '.' ? ' ic' : ''), '', () => (it.cmd || !it.menu ? command(it.cmd, id) : drop(b)), it.tip); if (/^(h[1-6]|normal)$/.test(it.icon)) { const s = el('span', 'rt-rb-s ' + it.icon, 'AaBb'); b.appendChild(s); } else if (it.icon) b.appendChild(ico(it.icon, big ? 22 : 17)); if (it.k !== '.' || !it.icon) b.appendChild(el('span', 'l', it.label.replace(/\\n/g, '\n')));
+        w.appendChild(b); if (it.menu) { if (it.cmd) { const a = btn('rt-rb-a', '', () => drop(b), it.label + ': more'); a.innerHTML = '<svg viewBox="0 0 10 6" width="8" height="5" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m1 1 4 4 4-4"/></svg>'; w.appendChild(a); } else b.insertAdjacentHTML('beforeend', '<svg class="dn" viewBox="0 0 10 6" width="8" height="5" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m1 1 4 4 4-4"/></svg>'); }
+        if (it.cmd) r.ctl.push({ e: b, it: it }); if (big) { rows = null; I.appendChild(w); } else small(w);
+      });
+      G.append(I, el('span', 'rt-rb-gl', g.name)); r.tray.appendChild(G);
+    });
+    refreshRibbon(id);
+  }
+  function refreshRibbon(id) { const r = RIBS[id], d = docFor(id); if (!r || !r.ctl) return; r.ctl.forEach(({ e, it }) => { if (it.k === '?' || it.k === 'n') { const v = d ? d.value(it.cmd) : ''; if (v !== '' && document.activeElement !== e) e.value = it.k === 'n' ? Math.round(num(v)) : v; } else if (it.k === 'x') e.checked = isOn(it.cmd, id); else { const on = isOn(it.cmd, id); e.classList.toggle('on', on); e.setAttribute('aria-pressed', String(on)); } }); }
+  let refT = 0; const refresh = () => { if (refT) return; refT = setTimeout(() => { refT = 0; Object.keys(RIBS).forEach((id) => { if (state[id]) refreshRibbon(id); }); relive(); Object.keys(OUTS).forEach(drawOutline); }, 30); };
+
+  // ---------- Tabs (also a switch, pills, or a side list) ----------
+  function paintTabs(id, p, e) {
+    const v = live(txt(p.value)), items = parseMenu(p.items); e.className = 'rt-ktabs rt-ktabs-' + String(p.look || 'tabs').replace(/[^a-z]/g, ''); if (p.accent) e.style.setProperty('--kac', p.accent); else e.style.removeProperty('--kac'); e.textContent = ''; e.setAttribute('role', 'tablist'); TABS[id] = 1;
+    items.forEach((it) => { if (it.sep) return; if (it.head) { e.appendChild(el('h4', '', it.head)); return; } const on = it.cmd === v, b = btn('rt-tab' + (on ? ' on' : ''), '', () => { if (txt(state[id].value).indexOf('{{') < 0) state[id].value = it.cmd; paint(id); emit(id, 'changed', it.cmd); if (p.command) command(String(p.command).replace('{value}', it.cmd), id); }); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(on)); if (it.icon) b.appendChild(ico(it.icon, 16)); b.appendChild(el('span', '', it.label));
+      if (p.closable) { const x = el('span', 'x', '\u00d7'); x.title = 'Close ' + it.label; x.addEventListener('click', (ev) => { ev.stopPropagation(); const left = items.filter((q) => q !== it); state[id].items = left.map((q) => (q.icon || '') + ' | ' + q.label + ' | ' + q.cmd).join('\n'); if (on && left[0]) state[id].value = left[0].cmd; paint(id); emit(id, 'closed', it.cmd); }); b.appendChild(x); } e.appendChild(b); });
+    if (p.addable) e.appendChild(btn('rt-tab add', '+', () => emit(id, 'added'), 'Add'));
+  }
+
+  // ---------- pop-up menus ----------
+  function openMenu(id, at) { const p = state[id]; if (!p) return; const q = p.attach && idByName(p.attach) && els[idByName(p.attach)]; if (!at) { if (q && p.trigger !== 'right click') { const r = q.getBoundingClientRect(); at = { x: r.left, y: r.bottom + 4, top: r.top }; } else at = E.mouseAt(); } popup(parseMenu(p.items), at, (c, it) => { emit(id, 'picked', c); command(c, id); }); }
+
+  // ---------- the Outline: pages and headings of a document ----------
+  function drawOutline(id) {
+    const p = state[id], e = els[id], d = docFor(id); if (!p || !e) return; if (p.accent) e.style.setProperty('--kac', p.accent); const hs = d ? d.headings() : [], pg = d ? d.pages : 1, key = JSON.stringify([p.show, hs.map((h) => [h.n, h.t]), pg, d && d.page]); if (e.__key === key) return; e.__key = key; e.className = 'rt-outline'; e.textContent = '';
+    if (p.show !== 'headings') { const h = mk('div', 'rt-ol-h'); h.append(el('b', '', 'Pages'), (() => { const b = btn('rt-kb ln', '', () => command('newpage', id), 'Add a page'); b.appendChild(ico('plus', 14)); return b; })()); e.appendChild(h); for (let i = 1; i <= pg; i++) e.appendChild(btn('rt-ol-p' + (d && d.page === i ? ' on' : ''), 'Page ' + i, () => d && d.goPage(i))); }
+    if (p.show !== 'pages') { const h = mk('div', 'rt-ol-h'); h.append(el('b', '', 'Outline')); e.appendChild(h); hs.forEach((x, i) => { const b = btn('rt-ol-i', x.t, () => d.goHeading(i)); b.style.paddingLeft = 10 + (x.n - 1) * 14 + 'px'; e.appendChild(b); }); if (!hs.length) e.appendChild(el('p', 'rt-knote', 'No headings yet.')); }
+  }
+  // ---------- the Document: a page you write on. The text is Keydown; Visual shows the formatted page, Source shows the text ----------
+  const PAPER = { letter: [816, 1056], a4: [794, 1123], legal: [816, 1344], a5: [559, 794], tabloid: [1056, 1632] };
+  const META = ['paper', 'orient', 'margin', 'layout', 'header', 'footer', 'numbers', 'numfmt', 'watermark', 'border', 'spacing', 'dark', 'plain', 'font', 'size', 'goal', 'page', 'ink', 'floats'];
+  const FONTS = { 'JetBrains Mono': 1, Roboto: 1, 'Space Grotesk': 1, 'Comic Neue': 1, 'DM Sans': 1, Inter: 1, Lora: 1, Merriweather: 1, 'Playfair Display': 1, 'Open Sans': 1, Lato: 1, Montserrat: 1, 'Source Serif 4': 1, 'EB Garamond': 1, 'IBM Plex Sans': 1, 'IBM Plex Mono': 1 };
+  const fontOn = {}; function needFont(f) { f = String(f || '').replace(/["']/g, '').split(',')[0].trim(); if (!FONTS[f] || fontOn[f]) return; fontOn[f] = 1; const l = mk('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f.replace(/ /g, '+') + ':ital,wght@0,400;0,700;1,400&display=swap'.replace('ital,wght@0,400;0,700;1,400', /Comic|Lato/.test(f) ? 'wght@400;700' : 'wght@400;500;600;700'); document.head.appendChild(l); }
+  const PAIR = { bold: '**', italic: '*', underline: '__', strike: ['-_', '_-'], code: '`' };
+  const TAGS = ['sc', 'sub', 'sup', 'dots', 'dim', 'upper', 'lower', 'title', 'mark', 'kbd', 'mono', 'overline', 'dunder', 'boxed', 'spaced', 'glow', 'shadow', 'outline', 'rainbow', 'redact', 'blink', 'flip', 'caps', 'wide', 'drop', 'ins', 'del'];
+  const PRE = { p: '', normal: '', h1: '# ', h2: '## ', h3: '### ', h4: '#### ', h5: '##### ', h6: '###### ', mega: '#= ', subtext: '-# ', quote: '> ', bullets: '- ', dots: '* ', numbers: '1. ', todo: '- [ ] ', callout: '!> ', pull: '>> ' };
+  const LEAD = /^(\{align=\w+\} )?((?:\| ?)*)(#{1,6}=? |#= |-# |[*+\-.~=] (?:\[[ xX]\] )?|\d+[.)] |(?:!>|\?>|>>|%>|>) ?)?/;
+  const BLOCKS = { chart: '::chart bar Sales\n| Q1 | 12 |\n| Q2 | 18 |\n| Q3 | 9 |\n::end', progress: '::progress 70% Launch readiness', countdown: '::countdown 2027-12-31 New year', rating: '::rating 4/5 Great food', steps: '::steps Setup\n* [x] Install it\n* Set it up\n* Try it out\n::end', stats: '::stats This month\n| Visitors | 12,040 | +12% |\n| Sales | $4.2k | -3% |\n::end', fold: '::fold Click to open\nThe hidden words go here.\n::end', timeline: '::timeline Our story\n* 2019 - Started\n* 2022 - First hire\n::end', poll: '::poll Favorite color?\n* Blue\n* Green\n* Orange\n::end', quiz: '::quiz 2 + 2 = ?\n* 3\n* [x] 4\n* 5\n::end', timer: '::timer 5:00 Break', map: '::map 38.72, -9.14 13 Lisbon', toc: '::toc 3 Contents', cover: '::cover My Report | A subtitle | Your name | 2027', box: '::box blue A title\nThe words go here.\n::end', note: '::note Good to know\nThe words go here.\n::end', warning: '::warning Careful\nThe words go here.\n::end', columns: '::columns 2\nLeft side.\n|||\nRight side.\n::end', tabs: '::tabs\n@tab First\nOne.\n@tab Second\nTwo.\n::end', faq: '::faq\nQ: A question?\nA: The answer.\n::end', cards: '::cards 3 Features\n- Fast - It is quick.\n- Small - It is light.\n- Free - It costs nothing.\n::end', pullquote: '::pullquote Someone wise\nA line worth remembering.\n::end', theorem: '::theorem Name\nThe statement.\n::end', abstract: '::abstract\nA short summary of the work.\n::end', checklist: '::checklist Packing\n- [ ] Passport\n- [x] Tickets\n::end', proscons: '::proscons Should we?\n+ It is cheap\n- It is slow\n::end', agenda: '::agenda Meeting\n- 09:00 Welcome (10 min)\n- 09:10 Updates (20 min)\n::end', glossary: '::glossary Terms\nKeydown: text that formats itself\n::end', footnotes: '::footnotes Notes', signatures: '::signatures Alice | Bob', contact: '::contact Ada Lovelace\nada@example.com\n+1 555 0100\n::end', stamp: '::stamp DRAFT red', codeblock: '```js\nconsole.log("Hello");\n```', blank: '::blank', lorem: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio praesent libero sed cursus ante dapibus diam. Sed nisi nulla quis sem at nibh elementum imperdiet duis sagittis ipsum.' };
+  const TEMPLATES = { 'Meeting notes': '# Meeting notes\n**Date:** \n**People:** \n\n## Agenda\n- First topic\n- Second topic\n\n## Decisions\n- \n\n## To do\n- [ ] ', 'Letter': '{align=right} Your name\n{align=right} Your address\n\nDear ,\n\nI am writing to \n\nKind regards,\n\nYour name', 'Report': '::cover My report | A subtitle | Your name | 2027\n::pagebreak\n::toc 3 Contents\n::pagebreak\n# Introduction\n\n# Method\n\n# Results\n\n# Conclusion\n', 'Weekly planner': '# This week\n| Day | Plan | Done |\n|---|---|---|\n| Monday |  |  |\n| Tuesday |  |  |\n| Wednesday |  |  |\n| Thursday |  |  |\n| Friday |  |  |', 'Resume': '# Your name\nyou@example.com\n\n## Experience\n### Job title\n- What you did\n\n## Education\n### School\n\n## Skills\n- ', 'Essay': '{align=center} # Title\n{align=center} Your name\n\nOpening paragraph.\n\nMain point.\n\nClosing paragraph.' };
+  const SYMBOLS = '\u2190\u2191\u2192\u2193\u2194\u21d2\u21d4\u2026\u2014\u2013\u2022\u00b7\u00a9\u00ae\u2122\u00a7\u00b6\u2020\u2021\u00b0\u00b1\u00d7\u00f7\u2260\u2248\u2264\u2265\u221e\u221a\u2211\u220f\u222b\u2202\u2207\u2208\u2209\u2229\u222a\u2282\u2283\u2200\u2203\u00ac\u2227\u2228\u03b1\u03b2\u03b3\u03b4\u03b5\u03b6\u03b7\u03b8\u03bb\u03bc\u03c0\u03c1\u03c3\u03c4\u03c6\u03c7\u03c8\u03c9\u0393\u0394\u0398\u039b\u03a0\u03a3\u03a6\u03a8\u03a9\u20ac\u00a3\u00a5\u00a2\u20b9\u20bf\u00bd\u00bc\u00be\u2153\u2154\u00b2\u00b3\u2713\u2717\u2605\u2606\u2660\u2663\u2665\u2666\u266a\u00e0\u00e1\u00e2\u00e4\u00e3\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ed\u00f1\u00f3\u00f6\u00f8\u00fa\u00fc\u00df\u00bf\u00a1\u00ab\u00bb'.split('');
+  const FIXES = { teh: 'the', adn: 'and', dont: "don't", cant: "can't", wont: "won't", im: "I'm", i: 'I', ive: "I've", recieve: 'receive', seperate: 'separate', definately: 'definitely', thier: 'their', alot: 'a lot', wich: 'which', becuase: 'because', '(c)': '\u00a9', '(r)': '\u00ae', '(tm)': '\u2122', '->': '\u2192', '<-': '\u2190', '...': '\u2026' };
+  const words = (s) => (String(s).match(/[\p{L}\p{N}]+(?:['\u2019-][\p{L}\p{N}]+)*/gu) || []).length;
+  const ROMAN = (n) => { let o = ''; [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].forEach(([v, r]) => { while (n >= v) { o += r; n -= v; } }); return o; };
+  let kdReady = null;
+  function needEngine() { if (window.Keydown && window.kdDoc) return Promise.resolve(); if (kdReady) return kdReady; return (kdReady = new Promise((ok, no) => { E.needKd(); let n = 0; const t = setInterval(() => { if (window.Keydown && window.kdDoc) { clearInterval(t); ok(); } else if (window.KdLite && !window.__omiKdL) { window.__omiKdL = 1; window.KdLite.render('x').catch(() => { }); } else if (++n > 600) { clearInterval(t); no(new Error('Keydown could not be loaded. Check your connection.')); } }, 60); })); }
+  const enc = (s) => new TextEncoder().encode(s), b64 = (u) => { let o = ''; new Uint8Array(u).forEach((c) => { o += String.fromCharCode(c); }); return btoa(o); }, ub64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const keyOf = (pw, salt) => crypto.subtle.importKey('raw', enc(pw), 'PBKDF2', false, ['deriveKey']).then((k) => crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 200000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']));
+  async function lock(pw, o) { const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, await keyOf(pw, salt), enc(JSON.stringify(o))); return { salt: b64(salt), iv: b64(iv), data: b64(c) }; }
+  async function unlock(pw, x) { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(x.iv) }, await keyOf(pw, ub64(x.salt)), ub64(x.data)))); }
+
+  function buildDoc(n) {
+    const id = n.id, e = mk('div', 'rt-doc'), D = { id: id, el: e, pages: 1, page: 1, text: null, hist: [], hi: -1, on: new Set(), vals: {}, rec: null };
+    const scroll = mk('div', 'rt-doc-scroll'), wrap = mk('div', 'rt-doc-wrap'), stage = mk('div', 'rt-doc-stage'), sheets = mk('div', 'rt-doc-sheets'), ed = mk('div', 'rt-doc-ed rt-kf'), rule = mk('style'), srcw = mk('div', 'rt-doc-src'), hl = mk('pre'), ta = mk('textarea'), find = mk('div', 'rt-doc-find'), fl = mk('div', 'rt-doc-fl');
+    ed.id = 'omi-ed-' + id; rule.className = 'rt-doc-rule'; ta.spellcheck = false; ta.setAttribute('aria-label', 'Keydown source'); ed.setAttribute('role', 'textbox'); ed.setAttribute('aria-multiline', 'true'); ed.setAttribute('aria-label', 'Document'); find.hidden = true;
+    srcw.append(hl, ta); stage.append(sheets, ed, fl); wrap.appendChild(stage); scroll.append(wrap, srcw); e.append(rule, scroll, find); DOCS[id] = D; D.ed = ed; D.stage = stage; D.scroll = scroll; if (!last) last = D;
+    const S = () => state[id] || {}, src = () => S().mode === 'source', SIZE = () => { const b = PAPER[S().paper] || PAPER.letter; return S().orient === 'landscape' ? [b[1], b[0]] : b; }, MARG = () => (S().margin == null || S().margin === '' ? 96 : num(S().margin)), GAP = 26;
+    const draw = (t) => window.Keydown.render(String(t == null ? '' : t)), up = () => { try { window.Keydown.upgrade(ed); } catch (x) { /* drawn as it is */ } try { if (window.KeydownNext) window.KeydownNext.apply(ed, { editing: true }); } catch (x) { /* no live blocks */ } };
+    const toText = () => window.Keydown.toText(ed).replace(/\u200b/g, '');
+    const blocks = () => Array.from(ed.children);
+
+    // ---- the selection (kept while a list or a window has the focus) ----
+    let range = null;
+    const keep = () => { const s = window.getSelection(); if (s.rangeCount && ed.contains(s.anchorNode) && ed.contains(s.focusNode)) { range = s.getRangeAt(0).cloneRange(); last = D; } };
+    const back = () => { ed.focus({ preventScroll: true }); const s = window.getSelection(); if (range && ed.contains(range.startContainer) && ed.contains(range.endContainer)) { s.removeAllRanges(); s.addRange(range); } else { const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); s.removeAllRanges(); s.addRange(r); range = r.cloneRange(); } return window.getSelection().getRangeAt(0); };
+    const setR = (r) => { const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); range = r.cloneRange(); };
+    const caretIn = (node, end) => { const r = document.createRange(); r.selectNodeContents(node); r.collapse(!end); setR(r); };
+    const topOf = (node) => { let x = node; if (x === ed) return null; while (x && x.parentNode !== ed) x = x.parentNode; return x; };
+    const chosen = (r) => { const all = blocks(); if (r.collapsed) { let t = topOf(r.startContainer); if (!t && r.startContainer === ed) t = ed.children[Math.min(r.startOffset, ed.children.length - 1)]; return t && t.nodeType === 1 ? [t] : []; } return all.filter((b) => r.intersectsNode(b) && !(r.endOffset === 0 && r.endContainer === b)); };
+    const tidy = () => { Array.from(ed.childNodes).forEach((c) => { if (c.nodeType === 3 && c.nodeValue.trim()) { const d = mk('div'); c.replaceWith(d); d.appendChild(c); } }); if (!ed.firstChild) ed.innerHTML = '<div><br></div>'; };
+
+    // ---- history: whole-page steps, so every command can be undone the same way as typing ----
+    const path = (node, off) => { const p = [off]; while (node && node !== ed) { p.unshift(Array.prototype.indexOf.call(node.parentNode.childNodes, node)); node = node.parentNode; } return node ? p : null; };
+    const at = (p) => { if (!p) return null; let n2 = ed; for (let i = 0; i < p.length - 1; i++) { if (!n2.childNodes[p[i]]) break; n2 = n2.childNodes[p[i]]; } return [n2, Math.min(p[p.length - 1], n2.nodeType === 3 ? n2.nodeValue.length : n2.childNodes.length)]; };
+    const snap = () => { const html = ed.innerHTML; if (D.hist[D.hi] && D.hist[D.hi].html === html) return; D.hist.length = D.hi + 1; D.hist.push({ html: html, s: range && path(range.startContainer, range.startOffset), e: range && path(range.endContainer, range.endOffset) }); if (D.hist.length > 120) D.hist.shift(); D.hi = D.hist.length - 1; };
+    const step = (d) => { flush(); const h = D.hist[D.hi + d]; if (!h) return; D.hi += d; ed.innerHTML = h.html; up(); const a = at(h.s), b = at(h.e); if (a && b) { const r = document.createRange(); try { r.setStart(a[0], a[1]); r.setEnd(b[0], b[1]); ed.focus({ preventScroll: true }); setR(r); } catch (x) { /* the place is gone */ } } changed(false); };
+
+    // ---- after every change: the text, the numbers, the pages, the save ----
+    let ct = 0, pt = 0, st = 0;
+    const flush = () => { if (ct) { clearTimeout(ct); ct = 0; sync(true); } };
+    const changed = (h) => { clearTimeout(ct); ct = setTimeout(() => { ct = 0; sync(h !== false); }, h === 'now' ? 0 : 260); if (h === 'now') flush(); };
+    function sync(h) { if (!state[id] || src()) return; if (h) snap(); const t = toText(); const dif = t !== D.text; D.text = S().text = t; ed.classList.toggle('empty', !t.trim() && !ed.querySelector('img,table,hr,[data-kd-src]')); stats(); pageSoon(); if (dif) { emit(id, 'changed', t); saveSoon(); } }
+    function stats() { const t = src() ? ta.value : ed.innerText || ed.textContent, s = S(); s.words = words(t); s.characters = t.replace(/\n/g, '').length; s.paragraphs = t.split(/\n+/).filter((x) => x.trim()).length; s.minutes = Math.max(s.words ? 1 : 0, Math.round(s.words / 230)); s.pages = D.pages; s.goalpct = num(s.goal) ? Math.min(100, Math.round(s.words / num(s.goal) * 100)) : 0; refresh(); }
+    const pageSoon = () => { clearTimeout(pt); pt = setTimeout(layout, 60); };
+    const saveSoon = () => { if (design || S().autosave === false) return; S().saved = 'Saving'; clearTimeout(st); st = setTimeout(() => store(), 700); };
+    const meta = () => { const o = {}; META.forEach((k) => { if (S()[k] !== undefined) o[k] = S()[k]; }); return o; };
+    async function store(name) {
+      if (design) return; clearTimeout(st); if (!D.rec) D.rec = { id: newId(), made: Date.now(), versions: [], sources: [], seed: D.seed }; const r = D.rec, b = { text: D.text || '', meta: meta(), versions: r.versions || [], sources: r.sources || [] };
+      const o = { id: r.id, made: r.made, seed: r.seed, at: Date.now(), name: txt(S().title) || 'Untitled', size: b.text.length }; if (D.pw) o.locked = await lock(D.pw, b); else Object.assign(o, b);
+      try { await LIB.put(o); LS.set('last', r.id); S().saved = 'Saved'; } catch (x) { S().saved = 'Not saved'; toast('Could not save: this browser has no room left or blocks storage.'); } emit(id, 'saved', o.name); refresh(); if (name) toast(name);
+    }
+    async function openRec(rid) {
+      D.shown = null;
+      const o = await LIB.get(rid); if (!o) return false; let b = o; if (o.locked) { const pw = await form('This document is protected', [['v', 'Password', 'password', '']], 'Open'); if (!pw) return false; try { b = await unlock(pw.v, o.locked); D.pw = pw.v; } catch (x) { toast('That password is not right.'); return openRec(rid); } } else D.pw = '';
+      D.rec = { id: o.id, made: o.made, seed: o.seed, versions: b.versions || [], sources: b.sources || [] }; Object.assign(S(), b.meta || {}); S().title = o.name; setText(b.text, true); LS.set('last', o.id); paint(id); emit(id, 'opened', o.name); return true;
+    }
+    function setText(t, fresh) { t = txt(t).replace(/\r\n?/g, '\n'); D.text = S().text = t; ta.value = t; paintSrc(); if (!window.Keydown || !D.ready) return; ed.innerHTML = t.trim() ? draw(t) : '<div><br></div>'; tidy(); up(); range = null; if (fresh) { D.hist = []; D.hi = -1; } snap(); ed.classList.toggle('empty', !t.trim()); stats(); layout(); }
+    D.setText = setText; D.openRec = openRec; D.relay = () => layout();
+
+    // ---- pages: one flowing page is laid over sheets, and a block that would cross the end of a sheet starts on the next one ----
+    const sheetNo = (i) => { const f = S().numfmt; return f === 'roman' ? ROMAN(i) : f === 'ROMAN' ? ROMAN(i).toUpperCase() : f === 'letters' ? String.fromCharCode(96 + ((i - 1) % 26) + 1) : String(i); };
+    const fill = (s, i) => txt(s).replace(/\{(page|pages|title|date|words)\}/g, (m, k) => (k === 'page' ? sheetNo(i) : k === 'pages' ? D.pages : k === 'title' ? txt(S().title) : k === 'date' ? new Date().toLocaleDateString() : S().words || 0));
+    function layout(gap) {
+      if (!state[id] || !D.ready) return; const g = typeof gap === 'number' ? gap : D.pp ? 0 : GAP, s = S(), [W, H] = SIZE(), m = Math.min(MARG(), W / 3), paged = s.layout !== 'continuous' && s.layout !== 'pageless';
+      ed.style.padding = m + 'px'; ed.style.width = stage.style.width = W + 'px'; ed.style.minHeight = H + 'px'; rule.textContent = ''; let pages = 1, css = '';
+      if (paged) {
+        const kids = blocks(), pos = kids.map((k) => [k.offsetTop, k.offsetHeight, k.classList.contains('kd-pagebreak')]), full = H - 2 * m; let push = 0, pg = 0, force = false, prevEnd = m;
+        kids.forEach((k, i) => { const [top, h, brk] = pos[i]; let y = top + push; while (y >= (pg + 1) * (H + g)) pg++; const end = pg * (H + g) + H - m, start = pg * (H + g) + m; if ((force && y > start + 1) || (y + h > end + 1 && y > start + 1 && h <= full)) { const to = (pg + 1) * (H + g) + m, d = to - y, lead = top - (i ? pos[i - 1][0] + pos[i - 1][1] : m); push += d; pg++; css += '#' + ed.id + '>:nth-child(' + (i + 1) + '){margin-top:' + (lead + d) + 'px!important}'; y = to; } force = brk; prevEnd = y + h; while (prevEnd > pg * (H + g) + H - m + 1 && h > full) { pg++; if (pg > 999) break; } });
+        if (force) pg++; pages = pg + 1; rule.textContent = css; ed.style.minHeight = pages * H + (pages - 1) * g + 'px';
+      }
+      D.pages = s.pages = pages; const tall = paged ? pages * H + (pages - 1) * g : Math.max(H, ed.offsetHeight); sheets.textContent = ''; stage.classList.toggle('pageless', s.layout === 'pageless');
+      for (let i = 1; i <= pages; i++) { const q = mk('div', 'rt-sheet' + (s.border ? ' b-' + String(s.border).replace(/[^a-z]/g, '') : '')); q.style.cssText = 'top:' + (i - 1) * (H + g) + 'px;height:' + (paged ? H : tall) + 'px'; q.style.setProperty('--m', m + 'px'); if (s.watermark) q.appendChild(el('span', 'wm', txt(s.watermark))); if (s.header) q.appendChild(el('span', 'hd', fill(s.header, i))); const ft = s.footer ? fill(s.footer, i) : s.numbers && paged ? sheetNo(i) : ''; if (ft) q.appendChild(el('span', 'ft', ft)); sheets.appendChild(q); }
+      const z = zoomOf(); stage.style.transform = z === 1 ? '' : 'scale(' + z + ')'; wrap.style.width = W * z + 'px'; wrap.style.height = tall * z + 'px'; stage.style.height = tall + 'px'; if (gap == null) { floats(); findPage(); refresh(); }
+    }
+    // pictures on top of the text: drag to move, pull the corner to resize, press the cross to remove
+    const floats = () => { fl.textContent = ''; (Array.isArray(S().floats) ? S().floats : []).forEach((f, i) => { const b = mk('div', 'rt-fl'), im = mk('img'); im.src = f.src; im.alt = f.name || 'Picture'; im.draggable = false; b.style.cssText = 'left:' + f.x + 'px;top:' + f.y + 'px;width:' + f.w + 'px'; const x = btn('x', '\u00d7', () => { S().floats = S().floats.filter((q) => q !== f); floats(); saveSoon(); }, 'Remove the picture'), h = mk('i'); b.append(im, x, h); b.addEventListener('pointerdown', (ev) => { if (ev.target === x) return; ev.preventDefault(); const z = zoomOf(), sx = ev.clientX, sy = ev.clientY, o = Object.assign({}, f), size = ev.target === h; b.setPointerCapture(ev.pointerId); b.onpointermove = (e2) => { if (size) f.w = Math.max(24, Math.round(o.w + (e2.clientX - sx) / z)); else { f.x = Math.round(o.x + (e2.clientX - sx) / z); f.y = Math.round(o.y + (e2.clientY - sy) / z); } b.style.left = f.x + 'px'; b.style.top = f.y + 'px'; b.style.width = f.w + 'px'; }; b.onpointerup = () => { b.onpointermove = b.onpointerup = null; saveSoon(); }; }); fl.appendChild(b); }); };
+    D.floats = floats;
+    const zoomOf = () => { const z = S().zoom; if (z === 'width') return Math.max(0.2, (scroll.clientWidth - 48) / SIZE()[0]); return Math.max(0.2, Math.min(4, num(z) > 8 ? num(z) / 100 : num(z) || 1)); };
+    const findPage = () => { if (D.pages < 2) { D.page = 1; } else { const q = (scroll.scrollTop + scroll.clientHeight * 0.4) / zoomOf(); D.page = Math.max(1, Math.min(D.pages, 1 + Math.floor(q / (SIZE()[1] + GAP)))); } S().current = D.page; };
+    scroll.addEventListener('scroll', () => { const o = D.page; findPage(); if (o !== D.page) refresh(); }, { passive: true });
+    D.goPage = (i) => scroll.scrollTo({ top: (i - 1) * (SIZE()[1] + GAP) * zoomOf() + 20, behavior: 'smooth' });
+    const heads = () => Array.from(ed.querySelectorAll('h1,h2,h3,h4,h5,h6')).filter((h) => h.textContent.trim() && !h.closest('[contenteditable=false]'));
+    D.headings = () => (src() ? ta.value.split('\n').map((l) => /^(?:\{align=\w+\} )?(#{1,6})=? (.+)/.exec(l)).filter(Boolean).map((m) => ({ n: m[1].length, t: m[2] })) : heads().map((h) => ({ n: +h.tagName[1], t: h.textContent.trim() })));
+    D.goHeading = (i) => { const h = heads()[i]; if (h) { h.scrollIntoView({ behavior: 'smooth', block: 'start' }); caretIn(h, true); } };
+
+    // ---- Source: the same page as text, with soft colors behind it ----
+    function paintSrc() { const q = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); let code = false; hl.innerHTML = ta.value.split('\n').map((l) => { let h = q(l); if (/^```/.test(l)) { code = !code; return '<i class="k">' + h + '</i>'; } if (code) return '<i class="c">' + h + '</i>'; if (/^(\{align=\w+\} )?#{1,6}=? /.test(l)) return '<i class="h">' + h + '</i>'; if (/^::/.test(l)) return '<i class="k">' + h + '</i>'; h = h.replace(/(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|-_.+?_-|~_.+?_~)/g, '<i class="b">$1</i>').replace(/(#[A-Z]{1,3}[#.(:][^#\n]{1,60}#?#?|\{\/?[a-z][^}\n]{0,80}\})/g, '<i class="t">$1</i>'); return h.replace(/^(\s*(?:[*+\-.~=]|\d+[.)]|(?:!|\?|>|%)?&gt;|>) )/, '<i class="k">$1</i>'); }).join('\n') + '\n'; }
+    ta.addEventListener('input', () => { D.text = S().text = ta.value; paintSrc(); stats(); emit(id, 'changed', ta.value); saveSoon(); }); ta.addEventListener('focus', () => { last = D; });
+    ta.addEventListener('keydown', (ev) => { if (ev.key === 'Tab') { ev.preventDefault(); document.execCommand('insertText', false, '| '); } });
+    const wrapSrc = (a, z) => { const s = ta.selectionStart, e2 = ta.selectionEnd, mid = ta.value.slice(s, e2); ta.focus(); if (mid && ta.value.slice(s - a.length, s) === a && ta.value.slice(e2, e2 + z.length) === z) { ta.setSelectionRange(s - a.length, e2 + z.length); document.execCommand('insertText', false, mid); ta.setSelectionRange(s - a.length, e2 - a.length); return; } document.execCommand('insertText', false, a + (mid || 'text') + z); ta.setSelectionRange(s + a.length, s + a.length + (mid || 'text').length); };
+    const linesSrc = (fn) => { const v = ta.value, s = v.lastIndexOf('\n', ta.selectionStart - 1) + 1; let e2 = v.indexOf('\n', ta.selectionEnd); if (e2 < 0) e2 = v.length; ta.focus(); ta.setSelectionRange(s, e2); const o = v.slice(s, e2).split('\n').map(fn).join('\n'); document.execCommand('insertText', false, o); ta.setSelectionRange(s, s + o.length); };
+
+    // ---- changing the page ----
+    const inline = (t) => { const d = mk('div'); let h = ''; try { h = window.kdDoc.inlineHtml(t); } catch (x) { h = ''; } if (!h || h.indexOf('<') < 0) { d.innerHTML = draw(t); if (d.children.length === 1 && /^(DIV|P)$/.test(d.firstElementChild.tagName)) { const k = d.firstElementChild; d.textContent = ''; d.append(...Array.from(k.childNodes)); } } else d.innerHTML = h; return Array.from(d.childNodes); };
+    const wordAt = (r) => { const t = r.startContainer; if (t.nodeType !== 3) return false; const v = t.nodeValue; let a = r.startOffset, z = a; while (a > 0 && /[\p{L}\p{N}'\u2019]/u.test(v[a - 1])) a--; while (z < v.length && /[\p{L}\p{N}'\u2019]/u.test(v[z])) z++; if (a === z) return false; r.setStart(t, a); r.setEnd(t, z); return true; };
+    const fragText = (r) => { const d = mk('div'); d.appendChild(r.cloneContents()); return window.Keydown.toText(d).replace(/\n+$/, ''); };
+    const tagNear = (open) => { let x = range && range.startContainer; if (x && x.nodeType === 1 && x.childNodes[range.startOffset]) x = x.childNodes[range.startOffset]; if (x && x.nodeType === 3 && !range.collapsed && range.startOffset === x.nodeValue.length && x.nextSibling) x = x.nextSibling; while (x && x !== ed) { if (x.nodeType === 1 && x.dataset && x.dataset.kdOpen === open) return x; x = x.parentNode; } return null; };
+    const unwrap = (x) => { const k = Array.from(x.childNodes); x.replaceWith(...k); return k; };
+    function wrapKd(a, z) {
+      if (src()) return wrapSrc(a, z); const r = back(), near = tagNear(a); if (near) { const k = unwrap(near); if (k.length) { const q = document.createRange(); q.setStartBefore(k[0]); q.setEndAfter(k[k.length - 1]); setR(q); } return changed('now'); }
+      if (r.collapsed && !wordAt(r)) { const nodes = inline(a + 'text' + z); put(nodes, r); const q = document.createRange(); q.selectNodeContents(nodes[nodes.length - 1]); setR(q); return changed('now'); }
+      const bs = chosen(r), parts = bs.length > 1 ? bs.map((b) => { const q = document.createRange(); q.selectNodeContents(b); if (b.contains(r.startContainer)) q.setStart(r.startContainer, r.startOffset); if (b.contains(r.endContainer)) q.setEnd(r.endContainer, r.endOffset); return q; }) : [r]; let first = null, lastN = null;
+      parts.forEach((q) => { const t = fragText(q), m = bs.length > 1 ? LEAD.exec(t)[0] : ''; if (!t.slice(m.length).trim()) return; const lead = /^\s*/.exec(t.slice(m.length))[0], tail = /\s*$/.exec(t)[0], nodes = inline(a + t.slice(m.length).trim() + z); q.deleteContents(); const all = (lead ? [document.createTextNode(lead)] : []).concat(nodes, tail ? [document.createTextNode(tail)] : []); put(all, q); first = first || nodes[0]; lastN = nodes[nodes.length - 1]; });
+      if (first) { const q = document.createRange(); q.setStartBefore(first); q.setEndAfter(lastN); setR(q); } up(); changed('now');
+    }
+    const put = (nodes, r) => { const f = document.createDocumentFragment(); nodes.forEach((x) => f.appendChild(x)); r.insertNode(f); };
+    // font, size, color, weight: every piece of text in the selection gets its own style
+    function styleText(css, v) {
+      if (src()) return wrapSrc('[', ']{' + ({ fontFamily: 'font=', fontSize: 'size=', color: 'color=', fontWeight: 'weight=' }[css]) + v + '}'); const r = back(); if (r.collapsed && !wordAt(r)) { if (css === 'fontFamily') S().font = v; else if (css === 'fontSize') S().size = num(v); else if (css === 'color') S().ink = v; else { toast('Select some words first.'); return; } paint(id); return; }
+      const w = document.createTreeWalker(r.commonAncestorContainer.nodeType === 3 ? r.commonAncestorContainer.parentNode : r.commonAncestorContainer, NodeFilter.SHOW_TEXT), ts = []; while (w.nextNode()) if (r.intersectsNode(w.currentNode) && w.currentNode.nodeValue) ts.push(w.currentNode); const so = [r.startContainer, r.startOffset], eo = [r.endContainer, r.endOffset], out = [];
+      ts.forEach((t) => { let a = t === so[0] ? so[1] : 0, z = t === eo[0] ? eo[1] : t.nodeValue.length; if (a >= z) return; let x = t; if (z < x.nodeValue.length) x.splitText(z); if (a > 0) x = x.splitText(a); const p = x.parentNode; if (p !== ed && p.tagName === 'SPAN' && p.childNodes.length === 1 && !p.dataset.kdOpen && p.style.length) { p.style[css] = v; out.push(p); } else { const s = mk('span'); s.style[css] = v; x.replaceWith(s); s.appendChild(x); out.push(s); } });
+      if (out.length) { const q = document.createRange(); q.setStartBefore(out[0]); q.setEndAfter(out[out.length - 1]); setR(q); } changed('now');
+    }
+    // heading, list, quote...: the chosen lines are written again with another beginning
+    function eachLine(f0) { let li = 0; const fn = (l) => f0(l, li++); if (src()) return linesSrc(fn); const r = back(); tidy(); const bs = chosen(r); if (!bs.length) return; const d = mk('div'); bs.forEach((b) => d.appendChild(b.cloneNode(true))); const t = window.Keydown.toText(d).replace(/\n+$/, ''), o = t.split('\n').map(fn).join('\n'), q = mk('div'); q.innerHTML = draw(o) || '<div><br></div>'; if (!q.children.length) q.innerHTML = '<div><br></div>'; const kids = Array.from(q.childNodes); let blank = false; kids.forEach((k) => { if (k.nodeType === 1 && !k.textContent && !k.querySelector('br,img,span')) { const into = k.matches('ul,ol') ? k.querySelector('li') || k : k; into.appendChild(mk('br')); blank = true; } }); bs[0].before(...kids); bs.forEach((b) => b.remove()); up(); const z = kids.filter((k) => k.nodeType === 1).pop(); if (z) { const li = z.querySelector('li:last-child') || z; caretIn(li, !blank); } changed('now'); }
+    function block(kind) { const pre = PRE[kind]; if (pre == null) return; let n2 = 0; eachLine((l) => { const m = LEAD.exec(l), same = pre && (m[3] || '').replace(/^\d+/, '1') === pre, rest = l.slice(m[0].length); n2++; if (!l.trim() && n2 > 1) return l; return (m[1] || '') + (m[2] || '') + (same ? '' : kind === 'numbers' ? n2 + '. ' : pre) + rest; }); }
+    const align = (v) => { if (src()) return linesSrc((l) => (v === 'left' ? '' : '{align=' + v + '} ') + l.replace(/^\{align=\w+\} /, '')); chosen(back()).forEach((b) => { b.style.textAlign = v === 'left' ? '' : v; }); changed('now'); };
+    const indent = (d) => eachLine((l) => { const m = /^(\{align=\w+\} )?([\s\S]*)$/.exec(l); return (m[1] || '') + (d > 0 ? '| ' + m[2] : m[2].replace(/^\| ?/, '')); });
+    function insert(t, asBlock) {
+      t = txt(t); if (src()) { ta.focus(); const b = asBlock || /^::|\n/.test(t), s = ta.selectionStart; document.execCommand('insertText', false, (b && s && ta.value[s - 1] !== '\n' ? '\n' : '') + t + (b ? '\n' : '')); return; }
+      const r = back(); tidy(); if (asBlock || /\n|^::|^\$\$|^```|^#{1,6} |^\|/.test(t)) { const q = mk('div'); q.innerHTML = draw(t); const kids = Array.from(q.childNodes), here = topOf(r.endContainer) || ed.lastElementChild; here.after(...kids); let z = kids[kids.length - 1]; if (!here.textContent.trim() && !here.querySelector('img,table,[contenteditable=false]') && here.getAttribute('contenteditable') !== 'false') here.remove(); let nx = z.nextElementSibling; if (!nx) { nx = mk('div'); nx.appendChild(mk('br')); z.after(nx); } up(); caretIn(nx, false); } else { r.deleteContents(); const nodes = inline(t); put(nodes, r); const q = document.createRange(); q.setStartAfter(nodes[nodes.length - 1]); q.collapse(true); setR(q); up(); } changed('now');
+    }
+    D.insert = insert;
+    const plainSel = () => (src() ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : range ? range.toString() : ''); D.selected = plainSel;
+
+    // ---- tracked changes: new words sit in {ins}, removed words in {del} ----
+    const TR = (r, kind) => { const t = fragText(r); if (!t) return null; const nodes = inline('{' + kind + '}' + t + '{/' + kind + '}'); r.deleteContents(); put(nodes, r); return nodes; };
+    const inTag = (k, x) => { let q = x || (range && range.startContainer); while (q && q !== ed) { if (q.nodeType === 1 && q.dataset.kdOpen === '{' + k + '}') return q; q = q.parentNode; } return null; };
+    function tracked(ev) {
+      if (!D.track || src() || ev.isComposing) return; const ty = ev.inputType, ins = /^insert(Text|FromPaste|ReplacementText)$/.test(ty), del = /^delete/.test(ty); if (!ins && !del) return; keep(); const r = window.getSelection().getRangeAt(0);
+      if (del || !r.collapsed) { let q = r.cloneRange(); if (r.collapsed) { const g = ev.getTargetRanges ? ev.getTargetRanges()[0] : null; if (!g) return; q = document.createRange(); q.setStart(g.startContainer, g.startOffset); q.setEnd(g.endContainer, g.endOffset); } if (topOf(q.startContainer) !== topOf(q.endContainer)) return; if (inTag('ins', q.startContainer) && inTag('ins', q.startContainer) === inTag('ins', q.endContainer)) { if (del) return; } else { ev.preventDefault(); const gone = inTag('del', q.startContainer); const nodes = gone ? [gone] : TR(q, 'del'); if (nodes) { const c = document.createRange(), fw = /Forward/.test(ty); if (fw || ins) c.setStartAfter(nodes[nodes.length - 1]); else c.setStartBefore(nodes[0]); c.collapse(true); setR(c); } if (del) { changed(); return; } } }
+      const data = ev.data != null ? ev.data : ev.dataTransfer ? ev.dataTransfer.getData('text/plain') : ''; if (!data || (inTag('ins') && !ev.defaultPrevented)) return; ev.preventDefault(); const nodes = inline('{ins}' + (data === ' ' ? '\u00a0' : data) + '{/ins}'); const rr = window.getSelection().getRangeAt(0), dl = inTag('del', rr.startContainer); if (dl) { rr.setStartAfter(dl); rr.collapse(true); } put(nodes, rr); caretIn(nodes[0], true); changed();
+    }
+    const settle = (yes) => { const a = ed.querySelectorAll('[data-kd-open="{ins}"]'), b = ed.querySelectorAll('[data-kd-open="{del}"]'), n2 = a.length + b.length; (yes ? a : b).forEach(unwrap); (yes ? b : a).forEach((x) => x.remove()); changed('now'); toast(n2 ? n2 + (yes ? ' changes accepted' : ' changes rejected') : 'There are no tracked changes.'); };
+
+    // ---- find and replace ----
+    let F = { q: '', hits: [], i: -1 };
+    const mapText = () => { const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), m = []; let s = '', lastB = null; while (w.nextNode()) { const t = w.currentNode, b = topOf(t); if (lastB && b !== lastB) s += '\n'; lastB = b; m.push([s.length, t]); s += t.nodeValue; } return { s: s, m: m }; };
+    const rangeOf = (M, a, z) => { const f = (p, end) => { for (let i = M.m.length - 1; i >= 0; i--) if (M.m[i][0] < p || (!end && M.m[i][0] === p)) return [M.m[i][1], Math.min(p - M.m[i][0], M.m[i][1].nodeValue.length)]; return [M.m[0][1], 0]; }, r = document.createRange(), x = f(a), y = f(z, true); r.setStart(x[0], x[1]); r.setEnd(y[0], y[1]); return r; };
+    const paintHits = (name, rs) => { if (window.CSS && CSS.highlights && window.Highlight) { if (rs.length) CSS.highlights.set(name, new Highlight(...rs)); else CSS.highlights.delete(name); } };
+    function search(q, whole) { F = { q: q, hits: [], i: -1, c: whole }; if (!q) { paintHits('omi-find', []); return 0; } const rx = new RegExp((whole ? '\\b' : '') + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (whole ? '\\b' : ''), 'gi'), s = src() ? { s: ta.value } : mapText(); let m; while ((m = rx.exec(s.s)) && F.hits.length < 5000) F.hits.push(src() ? [m.index, m.index + m[0].length] : rangeOf(s, m.index, m.index + m[0].length)); if (!src()) paintHits('omi-find', F.hits); return F.hits.length; }
+    function hop(d) { if (!F.hits.length) return; F.i = (F.i + d + F.hits.length) % F.hits.length; const h = F.hits[F.i]; if (src()) { ta.setSelectionRange(h[0], h[1]); const ln = ta.value.slice(0, h[0]).split('\n').length; scroll.scrollTop = Math.max(0, ln * 22 - scroll.clientHeight / 2); return; } range = h.cloneRange(); const b = h.getBoundingClientRect(), c = scroll.getBoundingClientRect(); if (b.top < c.top + 40 || b.bottom > c.bottom - 40) scroll.scrollTop += b.top - c.top - c.height / 2; paintHits('omi-find-on', [h]); }
+    const swap = (to, all) => { const q = F.q, c = F.c; if (!F.hits.length) return 0; let n2 = 0; if (src()) { const hs = all ? F.hits.slice() : [F.hits[Math.max(0, F.i)]]; ta.focus(); hs.reverse().forEach((h) => { ta.setSelectionRange(h[0], h[1]); document.execCommand('insertText', false, to); n2++; }); } else { const hs = all ? F.hits.slice() : [F.hits[Math.max(0, F.i)]]; hs.reverse().forEach((h) => { h.deleteContents(); if (to) h.insertNode(document.createTextNode(to)); n2++; }); ed.normalize(); changed('now'); } search(q, c); hop(1); return n2; };
+    D.find = search; D.replaceAll = (a, b) => { search(a); return swap(b, true); };
+    function findBar(rep) { find.hidden = false; find.textContent = ''; const q = mk('input'), w = mk('input'), n2 = el('span', 'n', ''), x = btn('rt-kb', '', () => shut(), 'Close'); x.appendChild(ico('x', 15)); q.placeholder = 'Find'; w.placeholder = 'Replace with'; q.value = plainSel().slice(0, 80) || F.q || ''; const go = () => { const c = search(q.value); n2.textContent = q.value ? (c ? F.i + 1 || 1 : 0) + ' of ' + c : ''; if (c && F.i < 0) hop(1); }, mv = (d) => { hop(d); n2.textContent = F.hits.length ? F.i + 1 + ' of ' + F.hits.length : '0 of 0'; }, shut = () => { find.hidden = true; paintHits('omi-find', []); paintHits('omi-find-on', []); if (!src()) back(); };
+      q.addEventListener('input', go); find.onkeydown = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); shut(); } else if (ev.key === 'Enter') { ev.preventDefault(); mv(ev.shiftKey ? -1 : 1); } }; find.append(q, n2, btn('rt-kbtn', 'Previous', () => mv(-1)), btn('rt-kbtn', 'Next', () => mv(1))); if (rep) find.append(w, btn('rt-kbtn', 'Replace', () => { swap(w.value); go(); }), btn('rt-kbtn', 'Replace all', () => { const c = swap(w.value, true); toast(c + ' replaced'); go(); })); find.appendChild(x); go(); q.focus(); q.select(); }
+
+    // ---- windows that come with the document ----
+    const numField = (rx) => { let m, hi = 0; const t = D.text || ''; while ((m = rx.exec(t))) hi = Math.max(hi, +m[1]); return hi + 1; };
+    const listWin = (title, rows, empty) => { const b = mk('div', 'rt-klist'); rows.forEach((r) => { const q = btn('rt-pi', '', () => { w.close(); r.run(); }); q.append(ico(r.icon, 16), el('span', 'l', r.label), el('em', '', r.note || '')); b.appendChild(q); }); if (!rows.length) b.appendChild(el('p', 'rt-knote', empty)); const w = win(title, b); return w; };
+    function stylesWin() {
+      const box = mk('div', 'rt-pal'), q = mk('input'), list = mk('div', 'rt-styles'); q.placeholder = 'Search every Keydown style'; box.append(q, list); const cats = window.kdDoc.styleCategories(); const w = win('Keydown styles', box, { cls: 'wide' });
+      const go = () => { const s = q.value.trim().toLowerCase(); list.textContent = ''; let n2 = 0; cats.forEach((c) => { const hit = c.styles.filter((x) => x.open && (!s || (c.name + ' ' + x.label + ' ' + x.open).toLowerCase().includes(s))).slice(0, s ? 40 : 12); if (!hit.length || n2 > 240) return; list.appendChild(el('h4', '', c.name)); const g = mk('div', 'g keydown-doc'); hit.forEach((x) => { n2++; const b = btn('', '', () => { w.close(); wrapKd(x.open, x.close); }, x.open + 'words' + x.close); const t = mk(x.tag || 'span', x.cls); t.textContent = x.label || 'words'; b.appendChild(t); g.appendChild(b); }); list.appendChild(g); }); if (!n2) list.appendChild(el('p', 'rt-knote', 'No style matches that.')); }; q.addEventListener('input', go); go();
+    }
+    async function fileScreen(tab) {
+      const w = mk('div', 'rt-file'), nav = mk('nav'), main = mk('main'); w.append(nav, main); const shut = () => w.remove(); let cur = tab || 'home'; flush();
+      const kinds = [['kd', 'Keydown (.kd)', 'The document itself'], ['docx', 'Word (.docx)', 'Opens in Microsoft Word'], ['odt', 'OpenDocument (.odt)', 'Opens in LibreOffice'], ['pdf', 'PDF', 'Through the print window'], ['epub', 'E-book (.epub)', 'For e-readers'], ['txt', 'Plain text (.txt)', 'Only the words'], ['html', 'Web page (.html)', 'One file'], ['web', 'Website (.zip)', 'A page and its styles'], ['md', 'Markdown (.md)', 'For notes apps and code sites'], ['svg', 'Picture (.svg)', 'Sharp at any size'], ['jpeg', 'Picture (.jpeg)', 'A snapshot of the pages']];
+      const go = async (k) => { cur = k; nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === k)); main.textContent = ''; const cards = mk('div', 'cards'), card = (icon, t, s, run) => { const b = btn('', '', () => run()); b.append(ico(icon, 26), el('b', '', t), el('span', '', s)); cards.appendChild(b); };
+        if (k === 'home' || k === 'new' || k === 'open') { const hr = new Date().getHours(); main.appendChild(el('h1', '', k === 'home' ? (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') : k === 'new' ? 'New' : 'Open')); card('file', 'Blank document', 'Start fresh', () => { shut(); D.run('new'); }); if (k === 'new') Object.keys(TEMPLATES).forEach((t) => card('file', t, 'Template', () => { shut(); D.run('new', TEMPLATES[t]).then(() => { S().title = t; store(); }); })); else card('folder', 'Open a file', 'Keydown, Markdown or text', () => { D.run('openfile').then((ok) => ok && shut()); }); main.appendChild(cards);
+          if (k !== 'new') { main.appendChild(el('h2', '', 'Your documents')); const l = mk('div', 'docs'), all = await LIB.list(); all.forEach((o) => { const r = mk('div', 'doc' + (D.rec && D.rec.id === o.id ? ' on' : '')), b = btn('m', '', () => { openRec(o.id).then((ok) => ok && shut()); }); b.append(ico(o.locked ? 'lock' : 'file', 20), el('b', '', o.name), el('span', '', (D.rec && D.rec.id === o.id ? 'Open now, edited ' : 'Edited ') + when(o.at))); const act = (icon, tip, f) => { const x = btn('rt-kb', '', f, tip); x.appendChild(ico(icon, 16)); r.appendChild(x); }; r.appendChild(b);
+            act('pencil', 'Rename', async () => { const v = await ask('Name', o.name); if (!v) return; if (D.rec && D.rec.id === o.id) { S().title = v; await store(); paint(id); } else { o.name = v; await LIB.put(o); } go(k); }); act('copy', 'Duplicate', async () => { await LIB.put(Object.assign({}, o, { id: newId(), name: o.name + ' copy', at: Date.now() })); go(k); }); act('trash', 'Delete', async () => { if (!(await confirmBox('Delete "' + o.name + '"? This cannot be undone.'))) return; await LIB.del(o.id); if (D.rec && D.rec.id === o.id) { D.rec = null; await D.run('new'); } go(k); }); l.appendChild(r); }); if (!all.length) l.appendChild(el('p', 'rt-knote', 'Nothing here yet.')); main.appendChild(l); } }
+        else if (k === 'versions') { main.appendChild(el('h1', '', 'Version history')); card('save', 'Save a version', 'Keep a named copy of how it is now', async () => { await D.run('saveversion'); go(k); }); main.appendChild(cards); const l = mk('div', 'docs'); ((D.rec && D.rec.versions) || []).slice().reverse().forEach((v) => { const r = mk('div', 'doc'), b = btn('m', '', async () => { if (await confirmBox('Go back to "' + v.name + '"? The page as it is now is kept as a version first.')) { D.rec.versions.push({ at: Date.now(), name: 'Before going back', text: D.text, meta: meta() }); Object.assign(S(), v.meta); setText(v.text); paint(id); store(); shut(); } }); b.append(ico('clock', 20), el('b', '', v.name), el('span', '', when(v.at) + ', ' + words(v.text) + ' words')); r.appendChild(b); l.appendChild(r); }); if (!l.firstChild) l.appendChild(el('p', 'rt-knote', 'No versions yet.')); main.appendChild(l); }
+        else if (k === 'export') { main.appendChild(el('h1', '', 'Export')); kinds.forEach((x) => card('download', x[1], x[2], () => D.run('export', x[0]))); main.appendChild(cards); }
+        else if (k === 'info') { main.appendChild(el('h1', '', txt(S().title) || 'Untitled')); const t = mk('table'); [['Words', S().words], ['Characters', S().characters], ['Paragraphs', S().paragraphs], ['Pages', D.pages], ['Reading time', S().minutes + ' min'], ['Protected', D.pw ? 'Yes' : 'No'], ['Created', D.rec ? when(D.rec.made) : 'Not saved yet']].forEach((x) => { const r = mk('tr'); r.append(el('td', '', x[0]), el('td', '', String(x[1]))); t.appendChild(r); }); main.appendChild(t); } };
+      const N = (k, icon, label, f) => { const b = btn('', '', f || (() => go(k))); b.dataset.k = k; b.append(ico(icon, 18), el('span', '', label)); nav.appendChild(b); }; N('back', 'arrow-left', 'Back', shut); N('home', 'house', 'Home'); N('new', 'file', 'New'); N('open', 'folder', 'Open'); N('versions', 'clock', 'Version history'); N('copy', 'save', 'Save a copy', () => D.run('export', 'kd')); N('export', 'download', 'Export'); N('print', 'printer', 'Print', () => { shut(); D.run('print'); }); N('info', 'info', 'Info');
+      w.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !wins.length) { ev.stopPropagation(); shut(); } }); w.tabIndex = -1; root.appendChild(w); w.focus(); go(cur);
+    }
+
+    // ---- printing: the pages are laid out with no gap between them, so the paper shows exactly what the screen shows ----
+    function printHtml() {
+      const s = S(), [W, H] = SIZE(), paged = s.layout !== 'continuous' && s.layout !== 'pageless', keepL = s.layout; if (!paged) s.layout = 'pages'; layout(0); const css = Array.from(document.styleSheets).map((x) => { try { return x.ownerNode && (x.ownerNode.id === 'keydown-js-styles' || /^kd|keydown/i.test(x.ownerNode.id || '')) ? x.ownerNode.textContent : Array.from(x.cssRules).filter((r) => /\.rt-(doc|sheet|fl|print)|@font-face|\.kdx?-|\.rt-table/.test(r.cssText)).map((r) => r.cssText).join('\n'); } catch (q) { return ''; } }).join('\n'), links = Array.from(document.querySelectorAll('link[href*="fonts.googleapis"]')).map((l) => l.outerHTML).join(''), body = stage.outerHTML, rl = rule.textContent; s.layout = keepL; layout();
+      const c = mk('div'); c.innerHTML = body; c.firstChild.style.transform = ''; c.querySelectorAll('[contenteditable]').forEach((x) => x.removeAttribute('contenteditable')); return '<!doctype html><html><head><meta charset="utf-8"><title>' + txt(s.title).replace(/[<&]/g, '') + '</title>' + links + '<style>' + css.replace(/<\/style/gi, '') + '\n' + rl + '\n@page{size:' + W / 96 + 'in ' + H / 96 + 'in;margin:0}*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rt-doc-stage{margin:0!important}.rt-sheet{box-shadow:none!important;border-radius:0!important}.kd-pagebreak{visibility:hidden}.rt-doc{overflow:visible!important;background:none!important}</style></head><body class="rt-print"><div class="rt-doc ready' + (s.dark ? ' dark' : '') + (s.plain ? ' plain' : '') + '" style="' + e.style.cssText.replace(/"/g, "'").replace(/(position|left|top|width|height|transform|display)[^;]*;/g, '') + '">' + c.innerHTML + '</div></body></html>';
+    }
+    D.printHtml = printHtml;
+    function print() { const f = mk('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; f.srcdoc = printHtml(); f.onload = () => { const go = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (x) { toast('This browser did not open the print window.'); } setTimeout(() => f.remove(), 60000); }; (f.contentDocument.fonts ? f.contentDocument.fonts.ready : Promise.resolve()).then(() => setTimeout(go, 80)); }; document.body.appendChild(f); }
+    const fname = () => (txt(S().title) || 'document').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().slice(0, 60) || 'document';
+    async function exporter() { if (!window.OmiExport) await new Promise((ok, no) => { const s = mk('script'); s.src = (window.OMI_SUAVE_URL || RADII + 'omicron/apps/suave.js').replace('suave.js', 'export.js'); s.onload = ok; s.onerror = () => no(new Error('The exporter could not be loaded. Check your connection.')); document.head.appendChild(s); }); return window.OmiExport(ed); }
+    async function exportAs(k) {
+      if (src()) await D.run('mode', 'visual'); flush(); const n2 = fname(), h = ed.innerHTML; if (k === 'pdf' || k === 'print') return print(); if (k === 'kd') return save(n2 + '.kd', D.text); if (k === 'txt') return save(n2 + '.txt', ed.innerText); if (k === 'md') return save(n2 + '.md', D.text.replace(/\{align=\w+\} /g, '').replace(/\{\/?[a-z]+[^}]*\}/g, '').replace(/#[A-Z]{1,3}#([^#\n]*)##?/g, '**$1**')); if (k === 'html') return save(n2 + '.html', printHtml(), 'text/html');
+      const X = await exporter(); if (k === 'docx') return save(n2 + '.docx', X.docx(h), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); if (k === 'odt') return save(n2 + '.odt', X.odt(h), 'application/vnd.oasis.opendocument.text'); if (k === 'epub') return save(n2 + '.epub', X.epub(n2, h), 'application/epub+zip'); if (k === 'web') return save(n2 + '.zip', X.web(n2, h, (document.getElementById('keydown-js-styles') || {}).textContent || ''), 'application/zip'); if (k === 'svg') return save(n2 + '.svg', X.svg(), 'image/svg+xml'); if (k === 'jpeg') return X.jpeg(((document.getElementById('keydown-js-styles') || {}).textContent || '') + '\n' + Array.from(document.styleSheets).map((q) => { try { return Array.from(q.cssRules).filter((r) => /\.kdx?-|\.rt-table/.test(r.selectorText || '') && r.cssText.length < 4000).map((r) => r.cssText).join('\n'); } catch (z) { return ''; } }).join('\n'), '<div class="keydown-doc" style="position:absolute;inset:0;box-sizing:border-box;' + ('font-family:' + D.ed.style.fontFamily + ';font-size:' + D.ed.style.fontSize + ';line-height:' + D.ed.style.lineHeight + ';color:' + getComputedStyle(ed).color + ';background:' + getComputedStyle(e).getPropertyValue('--page') + ';padding:' + D.ed.style.padding).replace(/"/g, "'") + '"><style>' + rule.textContent.split('#' + ed.id + '>').join('.keydown-doc>') + '.kd-pagebreak{visibility:hidden}</style>' + h + '</div>', (b) => (b ? save(n2 + '.jpeg', b) : toast('This browser could not make the picture.'))); toast('There is no export called ' + k + '.');
+    }
+    D.exporter = exporter;
+
+    // ---- the commands ----
+    const setM = (k, v) => { S()[k] = v; paint(id); layout(); stats(); emit(id, 'changed', D.text); saveSoon(); }, cyc = (k) => setM(k, !bool(S()[k]));
+    const C = {
+      undo: () => (src() ? document.execCommand('undo') : step(-1)), redo: () => (src() ? document.execCommand('redo') : step(1)), cut: () => { if (src()) ta.focus(); else back(); document.execCommand('cut'); changed(); }, copy: () => { if (src()) ta.focus(); else back(); document.execCommand('copy'); }, paste: async () => { try { const t = await navigator.clipboard.readText(); if (t) insert(t); } catch (x) { toast('Press ' + keyName('mod+v') + ' to paste: this browser keeps the clipboard private.'); } }, selectall: () => { if (src()) { ta.focus(); ta.select(); } else { back(); const r = document.createRange(); r.selectNodeContents(ed); setR(r); } },
+      exit: () => { if (src()) return; back(); try { window.kdDoc.exitFormatting(ed); } catch (x) { /* nothing to leave */ } }, clear: () => { if (src()) return; const r = back(); if (r.collapsed) { eachLine((l) => l.slice(LEAD.exec(l)[0].length)); return; } if (chosen(r).length > 1) { eachLine((l) => { const m = LEAD.exec(l)[0], d = mk('div'); d.innerHTML = draw(l.slice(m.length)); return d.textContent; }); return; } const t = r.toString(), x = document.createTextNode(t); r.deleteContents(); let a = r.startContainer, top = topOf(a); if (top && top.matches('ul,ol,table,blockquote')) { const q = (a.nodeType === 1 ? a : a.parentElement).closest('li,td,th,blockquote>*'); if (q && ed.contains(q)) top = q; } while (a && a !== top && a.parentNode !== top) a = a.parentNode; if (a && a !== top && a.nodeType === 1) { const q = document.createRange(); q.setStart(r.startContainer, r.startOffset); q.setEndAfter(a); const tail = q.extractContents(); a.after(x, tail); [a, x.nextSibling].forEach((n2) => { if (n2 && n2.nodeType === 1 && !n2.textContent && !n2.querySelector('img')) n2.remove(); }); } else r.insertNode(x); const q = document.createRange(); q.selectNodeContents(x); setR(q); changed('now'); },
+      wavy: () => wrapKd('~_', '_~'), wrap: (v) => { const q = txt(v), i = q.indexOf('...'); if (i < 0) wrapKd(q, q); else wrapKd(q.slice(0, i), q.slice(i + 3)); }, chip: (v) => wrapKd('{chip ' + (v || 'cyan pill') + '}', '{/chip}'), highlight: (v) => wrapKd('#' + (v || 'Y') + '#', '##'), bubble: (v) => wrapKd('#' + (v || 'C') + '#', '#'), ink: (v) => wrapKd('#' + (v || 'R') + '(', ')'),
+      font: (v) => { needFont(v); styleText('fontFamily', v); }, size: (v) => styleText('fontSize', num(v) + 'px'), color: (v) => styleText('color', v), weight: (v) => styleText('fontWeight', v), bigger: () => C.size(num(D.vals.size || S().size || 16) + 1), smaller: () => C.size(Math.max(6, num(D.vals.size || S().size || 16) - 1)),
+      style: block, block: block, align: align, indent: () => indent(1), outdent: () => indent(-1),
+      sort: (v) => { if (src()) return; const bs = chosen(back()), t = []; bs.forEach((b) => t.push(...(b.matches('ul,ol') ? Array.from(b.children) : [b]))); if (t.length < 2) { toast('Select the lines to sort first.'); return; } const q = t.slice().sort((a, b) => a.textContent.trim().localeCompare(b.textContent.trim(), undefined, { numeric: true })); if (v === 'za') q.reverse(); const m = mk('span'); t[0].before(m); q.forEach((x) => m.before(x)); m.remove(); changed('now'); },
+      case: (v) => { const r = src() ? null : back(), f = (s) => (v === 'upper' ? s.toUpperCase() : v === 'lower' ? s.toLowerCase() : v === 'title' ? s.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (c) => c.toUpperCase()) : s.toLowerCase().replace(/(^\s*|[.!?]\s+)\p{L}/gu, (c) => c.toUpperCase())); if (src()) { const s = plainSel(); document.execCommand('insertText', false, f(s)); return; } const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), ts = []; while (w.nextNode()) if (r.intersectsNode(w.currentNode)) ts.push(w.currentNode); ts.forEach((t) => { const a = t === r.startContainer ? r.startOffset : 0, z = t === r.endContainer ? r.endOffset : t.nodeValue.length; t.nodeValue = t.nodeValue.slice(0, a) + f(t.nodeValue.slice(a, z)) + t.nodeValue.slice(z); }); changed('now'); },
+      insert: (v) => insert(BLOCKS[v] || un(v), !!BLOCKS[v] && v !== 'lorem'), text: (v) => insert(v), newpage: () => insert('::pagebreak', true), divider: (v) => insert(v ? '::divider{' + v + '}' : '::divider', true), blank: (v) => insert('::blank' + (v ? '{' + v + '}' : ''), true), toc: () => insert(BLOCKS.toc, true), date: () => insert(new Date().toLocaleDateString([], { dateStyle: 'long' })), timestamp: () => insert(new Date().toLocaleString()),
+      table: async (v) => { let m = /^(\d+)x(\d+)$/.exec(v || ''); if (!m) { const r = await form('Insert a table', [['c', 'Columns', 'number', 3], ['r', 'Rows', 'number', 3]], 'Insert'); if (!r) return; m = [0, r.c, r.r]; } const c = Math.max(1, Math.min(20, num(m[1]))), q = Math.max(1, Math.min(100, num(m[2]))), row = (s) => '|' + (' ' + s + ' |').repeat(c); insert([row('Title'), row('---')].concat(Array(q).fill(row(' '))).join('\n'), true); },
+      picture: async (v) => { if (v) return insert('![Picture](' + v + ')', true); const f = await pick('image/*', 'url'); if (f) insert('![' + f.name.replace(/\.[^.]+$/, '').replace(/[\[\]]/g, '') + '](' + f.text + ')', true); }, webpicture: async () => { const r = await form('Picture from the web', [['u', 'Address (https)', 'url', 'https://'], ['a', 'Description', 'text', '']], 'Insert'); if (r && /^https:\/\//.test(r.u)) insert('![' + r.a + '](' + r.u + ')', true); },
+      link: async () => { const s = plainSel(), r = await form('Link', [['t', 'Words', 'text', s], ['u', 'Address', 'text', 'https://']], 'Insert'); if (r && r.u) insert('[' + (r.t || r.u) + '](' + r.u + ')'); }, equation: async (v) => { const r = v && v !== 'inline' ? { t: v, c: true } : await form('Equation', [['t', 'LaTeX, like \\frac{a}{b}', 'text', 'x^2 + y^2 = z^2'], ['c', 'On its own line', 'check', v !== 'inline']], 'Insert'); if (r && r.t) { insert(r.c ? '$$' + r.t + '$$' : '$' + r.t + '$', r.c); try { window.kdMathRefresh && window.kdMathRefresh(ed); } catch (x) { /* drawn later */ } } },
+      badge: async () => { const r = await form('Badge', [['t', 'Words', 'text', 'New'], ['c', 'Color', 'select', 'cyan', ['cyan', 'blue', 'green', 'orange', 'red', 'pink', 'purple', 'gray']], ['s', 'Style', 'select', 'soft', ['soft', 'solid', 'outline', 'gel', 'glass']], ['i', 'Icon', 'text', 'star']], 'Insert'); if (r) insert('{badge ' + r.t + ' | ' + r.c + ' | ' + r.s + (r.i ? ' | ' + r.i : '') + '}'); },
+      symbols: () => { const g = mk('div', 'rt-sym'), w = win('Symbols', g); SYMBOLS.forEach((c) => g.appendChild(btn('', c, () => { w.close(); insert(c); }))); }, styles: stylesWin, dropcap: () => eachLine((l) => { const m = LEAD.exec(l)[0], r = l.slice(m.length); return /^\{drop\}/.test(r) ? m + r.replace(/\{\/?drop\}/g, '') : r ? m + '{drop}' + r[0] + '{/drop}' + r.slice(1) : l; }),
+      templates: () => { const mine = LS.get('templates', {}); listWin('Templates', Object.keys(TEMPLATES).map((t) => ({ icon: 'file', label: t, run: () => insert(TEMPLATES[t], true) })).concat(Object.keys(mine).map((t) => ({ icon: 'star', label: t, note: 'Yours', run: () => insert(mine[t], true) })), [{ icon: 'plus', label: 'Save the selection as a template', run: async () => { const s = range && !range.collapsed ? fragText(range) : D.text, n2 = await ask('Name of the template'); if (n2 && s) { mine[n2] = s; LS.set('templates', mine); toast('Template saved'); } } }])); },
+      footnote: async (v) => { const t = v || (await ask('Note')); if (!t) return; const n2 = numField(/\[\^(\d+)\]/g); insert('[^' + n2 + ']'); const q = mk('div'); q.innerHTML = draw('[^' + n2 + ']: ' + t); ed.append(...Array.from(q.childNodes)); up(); changed('now'); },
+      caption: async (v) => { const k = v || 'Figure', t = await ask(k + ' caption'); if (t == null) return; const n2 = numField(new RegExp(k + ' (\\d+)\\.', 'g')); insert('{align=center} *' + k + ' ' + n2 + '. ' + t + '*', true); }, captions: () => { const t = (D.text.match(/^.*\*(?:Figure|Table|Equation) \d+\. [^*]*\*$/gm) || []).map((l) => '- ' + l.replace(/^\{align=\w+\} |\*/g, '')); if (t.length) insert('## Figures and tables\n' + t.join('\n'), true); else toast('There are no captions yet.'); },
+      crossref: () => listWin('Link to a place in this document', D.headings().map((h) => ({ icon: 'link', label: h.t, note: 'Heading ' + h.n, run: () => insert('[' + h.t + '](#' + h.t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-') + ')') })), 'Add a heading first.'),
+      addsource: async () => { const r = await form('Source', [['a', 'Author (Last, First)', 'text', ''], ['t', 'Title', 'text', ''], ['y', 'Year', 'text', ''], ['p', 'Publisher or website', 'text', ''], ['u', 'Address', 'text', '']], 'Add'); if (r && (r.a || r.t)) { if (!D.rec) await store(); D.rec.sources.push(r); store(); toast('Source added'); return r; } }, cite: () => listWin('Insert a citation', (((D.rec || {}).sources) || []).map((s) => ({ icon: 'quote', label: s.a + ' (' + s.y + ')', note: s.t, run: () => insert('(' + (s.a.split(',')[0] || s.t) + ', ' + (s.y || 'n.d.') + ')') })).concat([{ icon: 'plus', label: 'New source', run: async () => { const s = await C.addsource(); if (s) insert('(' + (s.a.split(',')[0] || s.t) + ', ' + (s.y || 'n.d.') + ')'); } }])),
+      sources: () => listWin('Sources', (((D.rec || {}).sources) || []).map((s, i) => ({ icon: 'trash', label: s.a + ' (' + s.y + '). ' + s.t, note: 'Press to remove', run: () => { D.rec.sources.splice(i, 1); store(); } })).concat([{ icon: 'plus', label: 'New source', run: () => C.addsource() }])), bibliography: (v) => { const k = v || 'apa', l = (((D.rec || {}).sources) || []).slice().sort((a, b) => a.a.localeCompare(b.a)).map((s) => '- ' + (k === 'mla' ? s.a + '. *' + s.t + '*. ' + s.p + ', ' + s.y + '. ' + s.u : k === 'chicago' ? s.a + '. *' + s.t + '*. ' + s.p + ', ' + s.y + '. ' + s.u : s.a + ' (' + (s.y || 'n.d.') + '). *' + s.t + '*. ' + s.p + '. ' + s.u).replace(/\s+/g, ' ').replace(/\. \./g, '.').trim()); if (l.length) insert('::bibliography ' + (k === 'mla' ? 'Works Cited' : 'References') + '\n' + l.join('\n') + '\n::end', true); else toast('Add a source first.'); },
+      field: async () => { const f = await ask('Field name', 'name'); if (f) insert('\u00ab' + f + '\u00bb'); }, mailmerge: async () => { if (!/\u00ab[^\u00bb]+\u00bb/.test(D.text)) { toast('Put a merge field in the letter first.'); return; } const f = await pick('.csv,.json,.tsv'); if (!f) return; let rows; if (/\.json$/i.test(f.name)) rows = JSON.parse(f.text); else { const g = E.csvRows(f.text), h = g.shift() || []; rows = g.map((r) => h.reduce((o, k, i) => { o[k.trim()] = r[i] || ''; return o; }, {})); } const t = rows.slice(0, 500).map((r) => D.text.replace(/\u00ab([^\u00bb]+)\u00bb/g, (m, k) => (r[k.trim()] == null ? '' : r[k.trim()]))).join('\n::pagebreak\n'), old = txt(S().title); await C.new(t); S().title = old + ' (merged)'; store(); toast(rows.length + ' letters made'); },
+      comment: async (v) => { if (!src() && (!range || range.collapsed)) { toast('Select the words to comment on first.'); return; } const r = range && range.cloneRange(), t = v || (await ask('Comment')); if (!t) return; range = r; wrapKd('{tip yellow|' + t.replace(/[|{}]/g, ' ') + '}', '{/tip}'); }, comments: () => { const m = [...(D.text || '').matchAll(/\{tip [^|}]*\|([^}]*)\}([\s\S]*?)\{\/tip\}/g)]; listWin('Comments', m.map((x) => ({ icon: 'message-square', label: x[1], note: x[2].slice(0, 40), run: () => { search(x[2].replace(/[*_`]/g, '')); hop(1); } })), 'No comments yet.'); }, showcomments: () => cyc('hidecomments'),
+      track: () => { D.track = !D.track; toast(D.track ? 'Changes are being tracked' : 'Tracking is off'); }, accept: () => settle(true), reject: () => settle(false), nextchange: () => { const all = Array.from(ed.querySelectorAll('[data-kd-open="{ins}"],[data-kd-open="{del}"]')); if (!all.length) { toast('There are no tracked changes.'); return; } D.ci = ((D.ci == null ? -1 : D.ci) + 1) % all.length; const r = document.createRange(); r.selectNodeContents(all[D.ci]); back(); setR(r); all[D.ci].scrollIntoView({ block: 'center' }); }, markup: (v) => { e.classList.toggle('simple', v === 'simple'); },
+      find: () => findBar(false), replace: () => findBar(true), findtext: (v) => { search(txt(v)); hop(1); },
+      wordcount: () => { stats(); fileScreen('info'); }, readability: () => { const t = ed.innerText, sn = (t.match(/[^.!?\n]+[.!?]*/g) || []).filter((x) => words(x)), w = Math.max(1, words(t)), sy = (t.toLowerCase().match(/[a-z]+/g) || []).reduce((n2, x) => n2 + Math.max(1, (x.replace(/e$/, '').match(/[aeiouy]+/g) || []).length), 0), f = Math.round(206.835 - 1.015 * (w / Math.max(1, sn.length)) - 84.6 * (sy / w)), g = Math.max(1, Math.round(0.39 * (w / Math.max(1, sn.length)) + 11.8 * (sy / w) - 15.59)), b = mk('div'); b.append(el('h3', '', f >= 80 ? 'Very easy to read' : f >= 60 ? 'Easy to read' : f >= 40 ? 'A bit hard to read' : 'Hard to read'), el('p', '', 'Reading ease ' + f + ', about school grade ' + g + ', ' + Math.max(1, Math.round(w / 230)) + ' min to read.')); const long = sn.map((x) => [words(x), x.trim()]).sort((a, q) => q[0] - a[0]).slice(0, 3); long.forEach((l) => b.appendChild(el('p', 'rt-knote', l[0] + ' words: ' + l[1].slice(0, 160)))); win('Readability', b); },
+      goal: async (v) => { const g = v || (await ask('How many words do you want to write?', S().goal || 500)); if (g !== '') setM('goal', num(g)); }, longsentences: () => { D.long = !D.long; marks(); }, autocorrect: () => { LS.set('autocorrect', LS.get('autocorrect', true) ? false : true); },
+      readaloud: () => { const sy = window.speechSynthesis; if (!sy) { toast('This browser cannot read aloud.'); return; } if (D.speak) { D.speak = 0; sy.cancel(); return; } const t = (plainSel() || ed.innerText).match(/[^.!?\n]+[.!?]*/g) || [], me = (D.speak = Date.now()); const next = () => { const s = t.shift(); if (!s || D.speak !== me) { D.speak = 0; paintHits('omi-find-on', []); return; } const u = new SpeechSynthesisUtterance(s); u.onend = next; search(s.trim()); paintHits('omi-find', []); if (F.hits[0]) paintHits('omi-find-on', [F.hits[0]]); sy.speak(u); }; next(); },
+      unformat: () => { if (src()) return; try { window.kdDoc.unformat(ed); } catch (x) { /* as it was */ } changed('now'); }, reformat: () => { if (src()) return; try { window.kdDoc.reformat(ed); } catch (x) { /* drawn again below */ } changed('now'); setText(D.text); toast('The page is formatted again'); }, ink: (v) => (v ? wrapKd('#' + v + '(', ')') : C.draw()), draw: () => { if (src()) return; if (window.AnnotateInk) window.AnnotateInk.start(ed, { onStop: () => changed('now') }); },
+      highlighter: (v) => { D.pen = D.pen === v ? '' : v || ''; e.classList.toggle('pen', !!D.pen); toast(D.pen ? 'Select words to mark them. Esc stops.' : 'The highlighter is off'); },
+      mode: (v) => { const to = v === 'source' ? 'source' : v === 'toggle' ? (src() ? 'visual' : 'source') : 'visual'; if (to === S().mode) return; if (to === 'source') { flush(); S().mode = to; ta.value = D.text || ''; D.shown = ta.value; paintSrc(); } else { const t = ta.value; S().mode = to; if (t !== D.shown) setText(t); D.shown = null; } paint(id); emit(id, 'mode', to); refresh(); if (to === 'source') ta.focus({ preventScroll: true }); else layout(); },
+      layout: (v) => setM('layout', v), paper: (v) => setM('paper', v), orient: (v) => setM('orient', v), margin: async (v) => { const q = v === 'custom' || !v ? await ask('Margin in pixels (96 is one inch)', S().margin || 96) : v; if (q !== '') setM('margin', num(q)); }, spacing: (v) => setM('spacing', num(v)), zoom: (v) => setM('zoom', v === 'width' ? 'width' : v === 'in' ? Math.min(4, zoomOf() + 0.1) : v === 'out' ? Math.max(0.2, zoomOf() - 0.1) : num(v)), numbers: () => cyc('numbers'), numfmt: (v) => { S().numbers = true; setM('numfmt', v); },
+      header: async () => { const r = await form('Header and footer', [['n', 'You can use {page}, {pages}, {title} and {date}.', 'note'], ['h', 'Header', 'text', S().header || ''], ['f', 'Footer', 'text', S().footer || '']], 'Save'); if (r) { S().header = r.h; setM('footer', r.f); } }, watermark: async (v) => { const w = v === 'none' ? '' : v || (await ask('Watermark', S().watermark || 'DRAFT')); setM('watermark', w); }, border: (v) => setM('border', v === 'none' ? '' : v), dark: () => cyc('dark'), plain: () => cyc('plain'), preview: (v) => { e.dataset.see = v && v !== 'none' ? v : ''; }, codetheme: (v) => { LS.set('code', v); e.dataset.code = v; },
+      focus: () => { const on = root.classList.toggle('rt-focus'); e.classList.toggle('focus', on); if (on) toast('Press Esc to leave Focus'); setTimeout(layout, 50); },
+      save: () => store('Saved'), rename: async (v) => { const t = v || (await ask('Name of this document', S().title)); if (t) { S().title = t; await store(); paint(id); } }, new: async (t) => { flush(); if (D.rec) await store(); D.rec = null; D.pw = ''; const w = P.nodes.find((q) => q.id === id), base = (w && w.props) || {}; META.forEach((k) => { S()[k] = base[k]; }); S().title = 'Untitled'; S().mode = 'visual'; setText(typeof t === 'string' ? t : '', true); paint(id); await store(); emit(id, 'opened', 'Untitled'); if (!design) back(); },
+      openfile: async () => { const f = await pick('.kd,.md,.txt,.html,text/*'); if (!f) return false; let t = f.text; if (/\.html?$/i.test(f.name)) { const q = new DOMParser().parseFromString(t, 'text/html'); q.querySelectorAll('script,style,iframe,object').forEach((x) => x.remove()); t = window.Keydown.toText(q.body); } else { try { const o = window.kdDoc.fromFileText ? window.kdDoc.fromFileText(t) : null; if (typeof o === 'string') t = o; else if (o && typeof o.text === 'string') t = o.text; } catch (x) { /* plain text */ } } await C.new(t); S().title = f.name.replace(/\.[^.]+$/, ''); await store(); paint(id); return true; }, import: () => C.openfile(),
+      file: (v) => fileScreen(v || 'home'), library: () => fileScreen('open'), versions: () => fileScreen('versions'), saveversion: async (v) => { const n2 = v || (await ask('Name of this version', 'Version ' + (((D.rec || {}).versions || []).length + 1))); if (!n2) return; if (!D.rec) await store(); flush(); D.rec.versions.push({ at: Date.now(), name: n2, text: D.text, meta: meta() }); if (D.rec.versions.length > 40) D.rec.versions.shift(); await store('Version saved'); },
+      export: exportAs, print: () => exportAs('print'), protect: async () => { if (!(window.crypto && crypto.subtle)) { toast('This browser cannot lock documents here.'); return; } const r = await form(D.pw ? 'Change or remove the password' : 'Protect this document', [['n', 'The document is scrambled with this password in this browser. If you forget it, the document cannot be opened again.', 'note'], ['v', 'Password (empty removes it)', 'password', '']], 'Save'); if (r) { D.pw = r.v; await store(D.pw ? 'Protected' : 'Not protected any more'); } },
+      shortcuts: () => { const t = mk('table', 'rt-keys'); KEYS.forEach((k) => { const r = mk('tr'), c = mk('td'); c.appendChild(el('kbd', '', keyName(k[0]))); r.append(c, el('td', '', k[2])); t.appendChild(r); }); win('Keyboard shortcuts', t); }, settext: (v) => setText(v)
+    };
+    // the rest of what a big writing app has
+    const bms = () => Array.from((D.text || '').matchAll(/\{mark flag [^}|]*\|([^}]*)\}/g)).map((m) => m[1]);
+    Object.assign(C, {
+      tooltip: async (v) => { const keep2 = range && range.cloneRange(), r = await form('Note on these words', [['t', 'Note', 'text', ''], ['c', 'Color', 'select', v || 'red', ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink']], ['l', 'Line', 'select', 'dashed', ['dashed', 'dotted', 'wavy', 'solid']]], 'Add'); if (!r || !r.t) return; range = keep2; wrapKd('{tip ' + r.c + ' ' + r.l + '|' + r.t.replace(/[|{}]/g, ' ') + '}', '{/tip}'); },
+      bar: (v) => eachLine((l) => { const b = l.replace(/^\{bar [^}]*\} ?/, ''); return v === 'none' ? b : '{bar ' + (v || 'cyan') + '} ' + b; }),
+      marginmark: async (v) => { const t = v || (await ask('Words in the margin', 'Important')); if (t) eachLine((l, i) => (i ? l : '{mark text red|' + t.replace(/[|{}]/g, ' ') + '} ' + l.replace(/^\{mark [^}]*\} ?/, ''))); },
+      bookmark: async (v) => { const t = v || (await ask('Name of this place')); if (!t) return; eachLine((l, i) => (i ? l : '{mark flag cyan|' + t.replace(/[|{}]/g, ' ') + '} ' + l)); toast('Bookmark added'); },
+      bookmarks: () => listWin('Bookmarks', bms().map((t) => ({ icon: 'bookmark', label: t, run: () => { const q = Array.from(ed.querySelectorAll('[data-kd-src^="{mark flag"]')).map((x) => topOf(x)).find((x) => x && x.querySelector('[data-kd-src]').dataset.kdSrc.includes('|' + t + '}')); if (q) q.scrollIntoView({ block: 'center', behavior: 'smooth' }); } })), 'No bookmarks yet.'),
+      quickparts: () => { const mine = LS.get('parts', {}); listWin('Quick parts', Object.keys(mine).map((t) => ({ icon: 'quote', label: t, note: mine[t].slice(0, 40), run: () => insert(mine[t]) })).concat([{ icon: 'plus', label: 'Save the selected text as a quick part', run: async () => { const s = range && !range.collapsed ? fragText(range) : ''; if (!s) { toast('Select some text first.'); return; } const n2 = await ask('Name', s.slice(0, 24)); if (n2) { mine[n2] = s; LS.set('parts', mine); toast('Quick part saved'); } } }].concat(Object.keys(mine).length ? [{ icon: 'trash', label: 'Remove them all', run: () => LS.set('parts', {}) }] : []))); },
+      attach: async () => { const f = await pick('', 'url'); if (!f) return; if (f.size > 3e6) { toast('Files up to 3 MB fit inside a document.'); return; } insert('![' + f.name.replace(/[\[\]]/g, '') + '](' + f.text + ')', true); },
+      overlay: async () => { const f = await pick('image/*', 'url'); if (!f) return; const y = Math.round(scroll.scrollTop / zoomOf()) + 120; S().floats = (Array.isArray(S().floats) ? S().floats : []).concat([{ src: f.text, name: f.name, x: 120, y: y, w: 260 }]); floats(); saveSoon(); },
+      emoji: () => { const b = mk('div', 'rt-emo'), cv = mk('canvas'), g = cv.getContext('2d'), col = mk('input'), sz = mk('input'); cv.width = cv.height = 256; col.type = 'color'; col.value = '#f59e0b'; sz.type = 'range'; sz.min = 4; sz.max = 48; sz.value = 18; let on = false; const pt2 = (ev) => { const q = cv.getBoundingClientRect(); return [(ev.clientX - q.left) / q.width * 256, (ev.clientY - q.top) / q.height * 256]; }; cv.addEventListener('pointerdown', (ev) => { on = true; cv.setPointerCapture(ev.pointerId); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = col.value; g.lineWidth = +sz.value; g.beginPath(); g.moveTo(...pt2(ev)); g.lineTo(...pt2(ev)); g.stroke(); }); cv.addEventListener('pointermove', (ev) => { if (on) { g.lineTo(...pt2(ev)); g.stroke(); } }); cv.addEventListener('pointerup', () => { on = false; }); const row = mk('div', 'r'); row.append(col, sz, btn('rt-kbtn', 'Clear', () => g.clearRect(0, 0, 256, 256))); b.append(cv, row); const w = win('Draw an emoji', b, { buttons: [{ label: 'Put it in the text', main: true, run: () => { const s = mk('canvas'); s.width = s.height = 64; s.getContext('2d').drawImage(cv, 0, 0, 64, 64); back(); const r = window.getSelection().getRangeAt(0), im = mk('img'); im.src = s.toDataURL('image/png'); im.alt = 'emoji'; im.style.cssText = 'width:1.3em;height:1.3em;vertical-align:-.25em'; r.insertNode(im); const q = document.createRange(); q.setStartAfter(im); q.collapse(true); setR(q); changed('now'); } }] }); },
+      recall: () => { const b = mk('div', 'rt-pal'), q = mk('input'), l = mk('div', 'rt-pal-l'), w = win('Recall any Keydown', b, { cls: 'wide' }); q.placeholder = 'Search what Keydown can do, like chart, wavy or footnote'; b.append(q, l); let all = []; const go = () => { const s = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean); l.textContent = ''; all.filter((x) => s.every((t) => x.s.includes(t))).slice(0, 80).forEach((x) => { const p2 = btn('rt-pi', '', () => { w.close(); if (x.close) wrapKd(x.open, x.close); else insert(x.code, /^::|\n/.test(x.code)); }); p2.append(el('span', 'l', x.name), el('em', '', x.code.split('\n')[0].slice(0, 60))); l.appendChild(p2); }); if (!l.firstChild) l.appendChild(el('p', 'rt-knote', all.length ? 'Nothing matches that.' : 'Loading...')); }; window.kdDoc.styleCategories().forEach((c) => c.styles.forEach((x) => { if (x.open) all.push({ name: c.name + ': ' + x.label, open: x.open, close: x.close, code: x.open + 'words' + x.close, s: (c.name + ' ' + x.label + ' ' + x.open).toLowerCase() }); })); Object.keys(BLOCKS).forEach((k) => all.push({ name: k[0].toUpperCase() + k.slice(1) + ' block', code: BLOCKS[k], s: (k + ' block ' + BLOCKS[k]).toLowerCase() })); TAGS.forEach((t) => all.push({ name: 'Text effect: ' + t, open: '{' + t + '}', close: '{/' + t + '}', code: '{' + t + '}words{/' + t + '}', s: 'text effect ' + t })); q.addEventListener('input', go); go(); q.focus(); },
+      refs: () => { C.reformat(); toast('Contents and links are up to date'); }, updatetoc: () => C.refs(), marks: () => { const m = [...(D.text || '').matchAll(/#([A-Z]{1,3})[#(:]([^#)\n]{1,80})/g)]; listWin('All marks', m.map((x) => ({ icon: 'highlighter', label: x[2], note: x[1], run: () => { search(x[2]); hop(1); } })), 'Nothing is marked yet.'); },
+      newpen: async () => { const r = await form('New highlighter', [['n', 'Name', 'text', 'My pen'], ['k', 'Kind', 'select', 'Highlight', ['Highlight', 'Ink', 'Gel']], ['c', 'Color', 'select', 'Y', [['Y', 'Yellow'], ['O', 'Orange'], ['R', 'Red'], ['PK', 'Pink'], ['PR', 'Purple'], ['B', 'Blue'], ['C', 'Cyan'], ['G', 'Green']]]], 'Save'); if (!r) return; const o = LS.get('pens', []); o.push([r.n, r.k === 'Ink' ? '#' + r.c + '(...)' : r.k === 'Gel' ? '#' + r.c + '#...#' : '#' + r.c + '#...##']); LS.set('pens', o); C.highlighter(o[o.length - 1][1]); }, pens: () => listWin('My highlighters', LS.get('pens', []).map((q) => ({ icon: 'highlighter', label: q[0], run: () => C.highlighter(q[1]) })).concat([{ icon: 'plus', label: 'New highlighter', run: () => C.newpen() }])),
+      printpreview: () => { D.pp = !D.pp; e.classList.toggle('pp', D.pp); layout(); }, scene: async () => { const u = await ask('Address of a 3D scene (.zr, .glb or .gltf)', 'https://'); if (u && /^https?:/.test(u)) insert('::scene 3D scene\n' + u + '\n::end', true); }, helpdeck: () => { const b = mk('div'); [['Write', 'Click the page and type. The Write tab has fonts, lists and styles.'], ['Commands', 'Press ' + keyName('mod+k') + ' and type what you want, like table or heading.'], ['Visual and Source', 'The switch at the bottom shows the page or its Keydown text.'], ['Your documents', 'Press the logo. Everything is saved by itself in this browser.'], ['Take it with you', 'Press the logo, then Export, for Word, PDF and more.']].forEach((x) => b.append(el('h3', '', x[0]), el('p', '', x[1]))); win('Help', b); }
+    });
+    const KEYS = [['mod+b', 'bold', 'Bold'], ['mod+i', 'italic', 'Italic'], ['mod+u', 'underline', 'Underline'], ['mod+shift+x', 'strike', 'Strikethrough'], ['mod+z', 'undo', 'Undo'], ['mod+shift+z', 'redo', 'Redo'], ['mod+y', 'redo', 'Redo'], ['mod+f', 'find', 'Find'], ['mod+h', 'replace', 'Find and replace'], ['mod+s', 'save', 'Save'], ['mod+p', 'print', 'Print'], ['mod+k', 'palette', 'Jump to any command'], ['mod+enter', 'newpage', 'New page'], ['mod+shift+e', 'exit', 'Leave the formatting'], ['mod+alt+1', 'style:h1', 'Heading 1'], ['mod+alt+2', 'style:h2', 'Heading 2'], ['mod+alt+3', 'style:h3', 'Heading 3'], ['mod+alt+0', 'style:p', 'Normal text'], ['mod+j', 'styles', 'Keydown styles'], ['mod+shift+m', 'comment', 'Comment'], ['mod+shift+s', 'mode:toggle', 'Visual or Source']];
+    D.cmds = Object.keys(C).concat(Object.keys(PAIR), TAGS);
+    D.run = (a, v) => {
+      if (!D.ready && a !== 'settext') return needEngine().then(() => D.run(a, v)); last = D;
+      if (PAIR[a]) { const q = PAIR[a]; if (src()) return wrapSrc(Array.isArray(q) ? q[0] : q, Array.isArray(q) ? q[1] : q); if (a === 'code') { const r = back(); let c = r.startContainer; while (c && c !== ed && c.nodeName !== 'CODE') c = c.parentNode; if (c && c !== ed) { unwrap(c); return changed('now'); } return wrapKd('`', '`'); } back(); try { document.execCommand('styleWithCSS', false, false); } catch (x) { /* old browser */ } document.execCommand(a === 'strike' ? 'strikeThrough' : a); keep(); changed(); look(); return; }
+      if (C[a]) return C[a](v); if (TAGS.includes(a)) return wrapKd('{' + a + '}', '{/' + a + '}'); if (BLOCKS[a]) return insert(BLOCKS[a], true); return undefined;
+    };
+    D.isOn = (a, v) => { const s = S(); if (v === '') { if (['dark', 'plain', 'numbers'].includes(a)) return bool(s[a]); if (a === 'track') return !!D.track; if (a === 'printpreview') return !!D.pp; if (a === 'readaloud') return !!D.speak; if (a === 'longsentences') return !!D.long; if (a === 'autocorrect') return LS.get('autocorrect', true); if (a === 'showcomments') return !bool(s.hidecomments); if (a === 'focus') return e.classList.contains('focus'); return D.on.has(a); } if (a === 'mode') return (s.mode || 'visual') === v; if (a === 'zoom') return String(s.zoom || 1) === v; if (a === 'highlighter') return D.pen === v; if (a === 'preview') return (e.dataset.see || 'none') === v; if (a === 'layout') return (s.layout || 'pages') === v; if (['paper', 'orient', 'margin', 'spacing', 'numfmt', 'border'].includes(a)) return String(s[a] || (a === 'paper' ? 'letter' : a === 'orient' ? 'portrait' : a === 'margin' ? 96 : '')) === v; return D.on.has(a + ':' + v); };
+    D.value = (k) => (k === 'zoom' ? String(Math.round(zoomOf() * 100) / 100) : k === 'paper' || k === 'layout' ? txt(S()[k]) : D.vals[k] != null ? D.vals[k] : k === 'font' ? txt(S().font) : k === 'size' ? String(num(S().size) || 16) : k === 'weight' ? '400' : '');
+    // what the caret is standing in: this lights up the ribbon
+    function look() {
+      if (src() || !range) { D.on = new Set(); return; } const on = new Set(), v = {}; let x = range.startContainer; if (x.nodeType === 1 && x.childNodes[range.startOffset]) x = x.childNodes[range.startOffset]; const top = topOf(x), m = { B: 'bold', STRONG: 'bold', I: 'italic', EM: 'italic', U: 'underline', S: 'strike', STRIKE: 'strike', DEL: 'strike', CODE: 'code', SUB: 'sub', SUP: 'sup', UL: 'style:bullets', BLOCKQUOTE: 'style:quote' }; const el0 = x.nodeType === 1 ? x : x.parentElement; let y = x;
+      while (y && y !== ed) { if (y.nodeType === 1) { if (m[y.nodeName]) on.add(m[y.nodeName]); if (/^H[1-6]$/.test(y.nodeName)) on.add('style:h' + y.nodeName[1]); if (y.dataset.kdOpen) on.add(y.dataset.kdOpen.replace(/[{}]/g, '').split(/[ |]/)[0]); } y = y.parentNode; } if (on.has('code') && el0.closest('pre')) on.delete('code'); if (on.has('italic') && el0.closest('blockquote') && !el0.closest('i,em')) on.delete('italic');
+      if (top && top.nodeType === 1) { on.add('align:' + (top.style.textAlign || 'left')); if (!Array.from(on).some((q) => /^style:/.test(q))) on.add(/^\d+[.)] /.test(top.textContent) ? 'style:numbers' : 'style:p'); } try { ['bold', 'italic', 'underline'].forEach((q) => { if (range.collapsed && document.activeElement === ed && !/^h/.test(top ? top.nodeName.toLowerCase() : '')) { if (document.queryCommandState(q)) on.add(q); else on.delete(q); } }); } catch (q) { /* fine */ }
+      if (el0 && ed.contains(el0)) { const cs = getComputedStyle(el0); v.font = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(); v.size = String(Math.round(parseFloat(cs.fontSize))); v.weight = cs.fontWeight; } D.on = on; D.vals = v; const s = S(); s.selected = range.toString(); s.block = Array.from(on).filter((q) => /^style:/.test(q)).map((q) => q.slice(6))[0] || ''; refresh();
+    }
+    function marks() { if (!D.long) { paintHits('omi-long', []); return; } const M = mapText(), rs = []; const rx = /[^.!?\n]+[.!?]*/g; let m; while ((m = rx.exec(M.s))) if (words(m[0]) > 25) rs.push(rangeOf(M, m.index, m.index + m[0].length)); paintHits('omi-long', rs); toast(rs.length === 1 ? '1 long sentence' : rs.length + ' long sentences'); }
+
+    // ---- listening to the page ----
+    ed.addEventListener('beforeinput', (ev) => { if (ev.inputType === 'historyUndo' || ev.inputType === 'historyRedo') { ev.preventDefault(); step(ev.inputType === 'historyUndo' ? -1 : 1); return; } if (/^format(Bold|Italic|Underline)$/.test(ev.inputType)) { ev.preventDefault(); return; } tracked(ev); if (ev.defaultPrevented || ev.inputType !== 'insertText' || !/^[\s.,!?;:]$/.test(ev.data || '') || !LS.get('autocorrect', true)) return; const s = window.getSelection(), t = s.anchorNode; if (!t || t.nodeType !== 3 || !s.isCollapsed || (t.parentElement && t.parentElement.closest('code,pre'))) return; const m = /(\S+)$/.exec(t.nodeValue.slice(0, s.anchorOffset)); if (!m) return; const low = m[1].toLowerCase(), f = Object.prototype.hasOwnProperty.call(FIXES, low) ? FIXES[low] : null; if (!f || f === m[1]) return; const fix = /^[A-Z]/.test(m[1]) && /^[a-z]/.test(f) ? f[0].toUpperCase() + f.slice(1) : f, a = s.anchorOffset - m[1].length; t.nodeValue = t.nodeValue.slice(0, a) + fix + t.nodeValue.slice(s.anchorOffset); const r = document.createRange(); r.setStart(t, a + fix.length); r.collapse(true); setR(r); });
+    ed.addEventListener('input', () => { keep(); changed(); });
+    ed.addEventListener('keydown', (ev) => {
+      keep();
+      if (ev.key === 'Escape' && D.pen) { C.highlighter(D.pen); return; } if (ev.key === 'Tab' && !ev.target.closest('table') && !(range && topOf(range.startContainer) && topOf(range.startContainer).matches('table'))) { ev.preventDefault(); indent(ev.shiftKey ? -1 : 1); return; }
+      // a numbered line goes on by itself, and an empty one ends the list
+      if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && range && range.collapsed) { const b = topOf(range.startContainer), m = b && b.nodeName === 'DIV' && /^(\d+)([.)])[ \u00a0](.*)$/.exec(b.textContent); if (m) { ev.preventDefault(); ev.stopImmediatePropagation(); if (!m[3].trim()) { b.textContent = ''; b.appendChild(mk('br')); caretIn(b, false); } else { const t = range.cloneRange(); t.setEnd(b, b.childNodes.length); const f = t.extractContents(), d = mk('div'); d.append(document.createTextNode(+m[1] + 1 + m[2] + '\u00a0'), f); b.after(d); const r = document.createRange(); r.setStart(d.firstChild, d.firstChild.nodeValue.length); r.collapse(true); setR(r); } changed(); } }
+    }, true);
+    ed.addEventListener('mouseup', () => { if (D.pen) setTimeout(() => { keep(); if (range && !range.collapsed) { const p = D.pen, i = p.indexOf('...'); wrapKd(i < 0 ? p : p.slice(0, i), i < 0 ? p : p.slice(i + 3)); const r = range.cloneRange(); r.collapse(false); setR(r); } }, 0); });
+    ed.addEventListener('click', (ev) => { const a = ev.target.closest('a[href]'); if (!a) { if (ev.target.closest('.kd-tick,[contenteditable=false]')) changed(); return; } const h = a.getAttribute('href'); if (h[0] === '#' && !/^#fn/.test(h)) { ev.preventDefault(); const i = D.headings().findIndex((q) => '#' + q.t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-') === h); if (i >= 0) D.goHeading(i); } else if ((ev.metaKey || ev.ctrlKey) && /^https?:/.test(h)) { ev.preventDefault(); window.open(h, '_blank', 'noopener'); } });
+    if (!design) {
+      hook(document, 'selectionchange', () => { const s = window.getSelection(); if (s.rangeCount && ed.contains(s.anchorNode)) { keep(); clearTimeout(D.lt); D.lt = setTimeout(() => { look(); emit(id, 'selected', S().selected); }, 40); } });
+      hook(document, 'keydown', (ev) => { if (last !== D && Object.keys(DOCS).length > 1) return; if (ev.key === 'Escape' && e.classList.contains('focus')) { C.focus(); return; } const inside = e.contains(ev.target) || !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName); if (!inside || wins.length || root.querySelector(':scope > .rt-file')) return; if (src() && /^(z|y)$/i.test(ev.key)) return; const k = KEYS.find((q) => keyHit(ev, q[0])); if (k) { ev.preventDefault(); ev.stopPropagation(); command(k[1], id); } }, true);
+      hook(window, 'beforeunload', () => { if (ct) flush(); if (st) store(); }); if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (S().zoom === 'width') pageSoon(); }); ro.observe(scroll); }
+    }
+    D.seed = txt(S().text).length + ':' + txt(S().text).slice(0, 80) + txt(S().text).slice(-40);
+    needEngine().then(async () => {
+      if (!state[id]) return; window.Keydown.injectStyles && window.Keydown.injectStyles(document); D.ready = true; ed.classList.add('keydown-doc');
+      if (!design) { D.api = window.Keydown.editor(ed, { value: '', spellcheck: S().spell !== false }); const lastId = S().autosave === false ? null : LS.get('last', null), o = lastId ? await LIB.get(lastId) : null; if (!(o && o.seed === D.seed && (await openRec(lastId)))) { setText(S().text, true); } } else { ed.removeAttribute('contenteditable'); setText(S().text, true); }
+      e.classList.add('ready'); paint(id); layout(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state[id]) layout(); }); emit(id, 'ready');
+    }).catch((x) => { ed.textContent = x.message; });
+    return e;
+  }
+  function paintDoc(id, p, e) {
+    const D = DOCS[id]; if (!D) return; e.className = 'rt-doc' + (D.ready ? ' ready' : '') + (p.mode === 'source' ? ' source' : '') + (p.dark ? ' dark' : '') + (p.plain ? ' plain' : '') + (p.hidecomments ? ' nocom' : '') + (e.classList.contains('focus') ? ' focus' : '') + (e.classList.contains('simple') ? ' simple' : '') + (D.pp ? ' pp' : '') + (e.classList.contains('pen') ? ' pen' : '') + (p.readonly ? ' ro' : ''); e.dataset.code = LS.get('code', p.code || 'carbon');
+    needFont(p.font); e.style.setProperty('--desk', p.desk || 'var(--kdeep)'); e.style.setProperty('--page', p.dark ? '#17191d' : p.page || '#ffffff'); e.style.setProperty('--ink', p.dark ? '#e6e7e9' : p.ink || '#334155'); D.ed.style.fontFamily = '"' + String(p.font || 'JetBrains Mono').replace(/["\\]/g, '') + '", system-ui, sans-serif'; D.ed.style.fontSize = (num(p.size) || 16) + 'px'; D.ed.style.lineHeight = String(num(p.spacing) || 1.7); D.ed.dataset.hint = txt(p.placeholder); D.ed.spellcheck = p.spell !== false; if (D.ready && !design) D.ed.contentEditable = p.readonly ? 'false' : 'true';
+    if (D.ready && txt(p.text) !== D.text) D.setText(p.text); else if (D.ready) { clearTimeout(D.lay); D.lay = setTimeout(() => { if (state[id]) DOCS[id] && D.relay(); }, 0); }
+  }
+
+  const K = {
+    THEMES: THEMES, theme: 'carbon', setTheme: theme, command: command, toast: toast, ask: ask, confirm: confirmBox, form: form, win: win, pick: pick, save: save, copy: copyText, lib: LIB, docs: DOCS, openMenu: openMenu, refresh: refresh, popup: popup, parseMenu: parseMenu, keyHit: keyHit, answer: '', file: null, item: '', arg: '',
+    TYPES: { document: 1, ribbon: 1, tabs: 1, menu: 1, outline: 1 },
+    build: (n) => (n.type === 'document' ? buildDoc(n) : n.type === 'menu' ? (MENUS[n.id] = n.id, null) : mk('div', 'rt-' + n.type)),
+    paint: (n, p, e) => { if (n.type === 'document') paintDoc(n.id, p, e); else if (n.type === 'ribbon') paintRibbon(n.id, p, e); else if (n.type === 'tabs') paintTabs(n.id, p, e); else if (n.type === 'outline') { OUTS[n.id] = 1; e.__key = null; drawOutline(n.id); } },
+    isOn: isOn, gone: (id) => { [DOCS, RIBS, TABS, OUTS, MENUS].forEach((m) => { delete m[id]; }); }, docFor: docFor
+  };
+  theme(design ? (P.theme || 'paper') : LS.get('theme', P.theme || 'paper'), false);
+  if (!design) {
+    hook(document, 'pointerdown', (e) => { if (openPop && !openPop.contains(e.target)) closePop(); Object.keys(RIBS).forEach((id) => { const r = RIBS[id], q = els[id]; if (q && r.open && state[id].tray !== 'docked' && !q.contains(e.target) && !e.target.closest('.rt-pop, .rt-win')) { const d = e.target.closest('.rt-doc'); if (!d) { r.open = false; drawTray(id); } } }); });
+    hook(document, 'keydown', (e) => { if (e.key === 'Escape') { if (openPop) { closePop(); e.preventDefault(); } else if (wins.length) { e.preventDefault(); wins[wins.length - 1].close(); } } }, true);
+    hook(document, 'contextmenu', (e) => { Object.keys(MENUS).forEach((id) => { const p = state[id]; if (!p || p.trigger !== 'right click') return; const t = p.attach ? els[idByName(p.attach)] : root; if (t && t.contains(e.target)) { e.preventDefault(); openMenu(id, { x: e.clientX, y: e.clientY }); } }); });
+    hook(document, 'click', (e) => { Object.keys(MENUS).forEach((id) => { const p = state[id]; if (!p || p.trigger !== 'click' || !p.attach) return; const t = els[idByName(p.attach)]; if (t && t.contains(e.target)) openMenu(id); }); });
+  }
+  return K;
+}
+if (typeof window !== 'undefined') window.OmiKit = OmiKit;
+
 /* Omicron App Builder: the runtime. RT(project, rootElement, options) draws the nodes of an app and runs their block scripts. It is self-contained on purpose
    (no outside names), because the editor's preview and the downloaded HTML file both run exactly this function. */
 function RT(P, root, opt) {
@@ -1656,10 +2171,18 @@ function RT(P, root, opt) {
     if (p.mode === 'text') { if (m === 'clear') setProp(id, 'text', ''); return; }
     if (m === 'clear') st.strokes.length = 0; else if (m === 'undo') st.strokes.pop(); cvRedraw(st);
   }
+  // ---------- the app kit (documents, ribbons, menus, tabs, outlines, windows, files): see kit.js ----------
+  let KIT = null; const mouseC = { x: 0, y: 0 };
+  // live text: {{Page.words}} shows a property of an object and {{score}} shows a variable, and both stay up to date
+  const LIVE = /\{\{\s*([A-Za-z_][\w -]*?)\s*(?:\.\s*(\w+)\s*)?\}\}/g;
+  const live = (s) => (typeof s !== 'string' || s.indexOf('{{') < 0 ? s : s.replace(LIVE, (m, a, b) => { if (b) { const id = idByName(a); return id && state[id] ? txt(state[id][b]) : m; } return a in vars ? txt(vars[a]) : m; }));
+  const LIVEP = ['text', 'value', 'title', 'html', 'items'];
+  function relive() { if (!root) return; P.nodes.forEach((n) => { const p = state[n.id]; if (!p || !els[n.id] || n.type === 'document') return; let k = ''; LIVEP.forEach((q) => { if (typeof p[q] === 'string' && p[q].indexOf('{{') >= 0) k += live(p[q]) + '\u0001'; }); if (k && els[n.id].__live !== k) { els[n.id].__live = k; paint(n.id); } }); }
   function build(n, parentEl) {
     let e;
     const t = n.type;
-    if (t === 'screen' || t === 'box' || t === 'scroll') e = mk('div', 'rt-box');
+    if (t === 'screen' || t === 'box' || t === 'scroll' || t === 'dialog') e = mk('div', 'rt-box');
+    else if (KIT && KIT.TYPES[t]) e = KIT.build(n);
     else if (t === 'label') e = mk('div', 'rt-label');
     else if (t === 'button') { e = mk('button', 'rt-button'); e.type = 'button'; e.addEventListener('mousedown', (ev) => ev.preventDefault()); e.addEventListener('click', () => emit(n.id, 'clicked')); }
     else if (t === 'input') { e = mk('input', 'rt-input'); e.addEventListener('input', () => { state[n.id].value = e.value; emit(n.id, 'changed', e.value); }); e.addEventListener('keydown', (k) => { if (k.key === 'Enter') emit(n.id, 'submitted', e.value); }); }
@@ -1695,9 +2218,10 @@ function RT(P, root, opt) {
     const n = NODES[id], p = state[id]; let e = els[id]; if (!e) return;
     e.style.display = '';
     const t = n.type;
-    if (t === 'screen' || t === 'box' || t === 'scroll') {
+    if (KIT && KIT.TYPES[t]) KIT.paint(n, p, e);
+    else if (t === 'screen' || t === 'box' || t === 'scroll' || t === 'dialog') {
       const a = arrange(id), pd = modp(id, 'mpad');
-      const fs = p.fstyle ? String(p.fstyle).replace(/[^a-z0-9-]/g, '') : ''; e.className = 'rt-box' + (fs ? ' rt-fs-' + fs : ''); if (fs) e.style.setProperty('--ac', p.accent || '#4c97ff'); else e.style.removeProperty('--ac');
+      const fs = p.fstyle ? String(p.fstyle).replace(/[^a-z0-9-]/g, '') : ''; e.className = 'rt-box' + (fs ? ' rt-fs-' + fs : '') + (t === 'dialog' ? ' rt-dialog' : ''); if (fs) e.style.setProperty('--ac', p.accent || '#4c97ff'); else e.style.removeProperty('--ac');
       e.style.position = 'relative'; e.style.background = fs ? '' : p.bg || 'transparent'; e.style.borderRadius = fs && !num(p.radius) ? '' : num(p.radius) + 'px'; e.style.overflow = t === 'scroll' ? 'auto' : t === 'screen' && a.mode === 'free' ? 'hidden' : '';
       e.style.padding = pd ? num(pd.top) + 'px ' + num(pd.right) + 'px ' + num(pd.bottom) + 'px ' + num(pd.left) + 'px' : a.mode === 'free' ? '0' : num(p.padding) + 'px';
       if (a.mode === 'free') { e.style.display = 'block'; e.style.gap = ''; e.style.alignItems = ''; e.style.justifyContent = ''; }
@@ -1709,7 +2233,7 @@ function RT(P, root, opt) {
       const ls = p.lstyle ? String(p.lstyle).replace(/[^a-z0-9-]/g, '') : ''; e.className = 'rt-label' + (ls ? ' rt-ls-' + ls : ''); if (ls) e.style.setProperty('--ac', p.accent || '#4c97ff'); else e.style.removeProperty('--ac');
       e.style.alignItems = p.align === 'left' ? 'flex-start' : p.align === 'right' ? 'flex-end' : p.align === 'justify' ? 'stretch' : 'center';
       // the text sits in one inner box, so the label can place it: left / center / right / justify across, top / middle / bottom down (the label needs a height for the vertical choice to show)
-      const w = mk('div', 'rt-lt'); w.textContent = txt(p.text);
+      const w = mk('div', 'rt-lt'); w.textContent = live(txt(p.text));
       if (p.kd && window.KdLite) {   // Dark Keydown (KdLite): the engine's styles with their see-through fades made white, so chips and gels look right on any screen color
         window.KdLite.render(txt(p.text)).then((node) => { if (!alive || e.firstChild !== w) return; node.querySelectorAll('[data-kd-fix]').forEach((x) => { x.style.removeProperty('color'); x.removeAttribute('data-kd-fix'); }); w.textContent = ''; w.appendChild(node); }).catch(() => { });
       }
@@ -1717,7 +2241,7 @@ function RT(P, root, opt) {
       e.style.fontSize = num(p.size) + 'px'; e.style.color = p.color || ''; e.style.fontWeight = p.bold ? 800 : 500; e.style.textAlign = p.align || 'center'; }
     else if (t === 'orb') { const os = String(p.ostyle || 'pearl').replace(/[^a-z0-9-]/g, ''), sz = num(p.size) || 22; e.className = 'rt-orb rt-os-' + os + (os.indexOf('k-') === 0 ? ' rt-os-kind' : ''); e.style.setProperty('--ac', p.accent || '#19c3e6'); e.style.color = p.color || ''; e.disabled = p.enabled === false; e.style.fontSize = sz + 'px'; e.style.width = e.style.height = (num(p.dia) || 52) + 'px'; if (p.icon) { e.innerHTML = vSvg(p.icon, sz, 1.8); } else { e.textContent = txt(p.text); } }
     else if (t === 'vicon') { e.innerHTML = vSvg(p.name, num(p.size) || 40, num(p.stroke) || 1.6); e.style.color = p.color || ''; }
-    else if (t === 'button') { const ic = p.icon ? vSvg(p.icon, Math.round((num(p.size) || 16) * 1.2), 1.8) : ''; if (ic) { e.innerHTML = ic; const sp = document.createElement('span'); sp.textContent = txt(p.text); if (txt(p.text)) e.appendChild(sp); e.style.display = 'inline-flex'; e.style.alignItems = 'center'; e.style.justifyContent = 'center'; e.style.gap = txt(p.text) ? '8px' : ''; } else { e.textContent = txt(p.text); e.style.display = ''; e.style.gap = ''; } const bs = p.bstyle ? String(p.bstyle).replace(/[^a-z0-9-]/g, '') : ''; e.className = 'rt-button' + (bs ? ' rt-bs-' + bs : ''); if (bs) e.style.setProperty('--ac', p.accent || '#4c97ff'); else e.style.removeProperty('--ac'); e.style.background = bs ? '' : (p.accent && (!p.bg || p.bg === '#4c97ff') ? p.accent : p.bg || ''); e.style.color = bs ? '' : p.color || ''; e.style.borderRadius = bs ? '' : num(p.radius) + 'px'; e.disabled = p.enabled === false; e.style.fontSize = num(p.size || 16) + 'px';  const al = p.align === 'left' || p.align === 'right' ? p.align : 'center'; e.style.textAlign = al; if (e.style.display === 'inline-flex') e.style.justifyContent = al === 'left' ? 'flex-start' : al === 'right' ? 'flex-end' : 'center';  const pd = (k, a, b) => { const v = p[k]; if (v === '' || v == null || isNaN(parseFloat(v))) { e.style.removeProperty(a); e.style.removeProperty(b); } else { e.style.setProperty(a, parseFloat(v) + 'px', 'important'); e.style.setProperty(b, parseFloat(v) + 'px', 'important'); } }; pd('padx', 'padding-left', 'padding-right'); pd('pady', 'padding-top', 'padding-bottom'); }
+    else if (t === 'button') { const ic = p.icon ? vSvg(p.icon, Math.round((num(p.size) || 16) * 1.2), 1.8) : ''; if (ic) { e.innerHTML = ic; const sp = document.createElement('span'); sp.textContent = live(txt(p.text)); if (txt(p.text)) e.appendChild(sp); e.style.display = 'inline-flex'; e.style.alignItems = 'center'; e.style.justifyContent = 'center'; e.style.gap = txt(p.text) ? '8px' : ''; } else { e.textContent = live(txt(p.text)); e.style.display = ''; e.style.gap = ''; } const bs = p.bstyle ? String(p.bstyle).replace(/[^a-z0-9-]/g, '') : ''; e.className = 'rt-button' + (bs ? ' rt-bs-' + bs : ''); if (bs) e.style.setProperty('--ac', p.accent || '#4c97ff'); else e.style.removeProperty('--ac'); e.style.background = bs ? '' : (p.accent && (!p.bg || p.bg === '#4c97ff') ? p.accent : p.bg || ''); e.style.color = bs ? '' : p.color || ''; e.style.borderRadius = bs ? '' : num(p.radius) + 'px'; e.disabled = p.enabled === false; e.style.fontSize = num(p.size || 16) + 'px';  const al = p.align === 'left' || p.align === 'right' ? p.align : 'center'; e.style.textAlign = al; if (e.style.display === 'inline-flex') e.style.justifyContent = al === 'left' ? 'flex-start' : al === 'right' ? 'flex-end' : 'center';  const pd = (k, a, b) => { const v = p[k]; if (v === '' || v == null || isNaN(parseFloat(v))) { e.style.removeProperty(a); e.style.removeProperty(b); } else { e.style.setProperty(a, parseFloat(v) + 'px', 'important'); e.style.setProperty(b, parseFloat(v) + 'px', 'important'); } }; pd('padx', 'padding-left', 'padding-right'); pd('pady', 'padding-top', 'padding-bottom'); }
     else if (t === 'input') { const is = p.istyle ? String(p.istyle).replace(/[^a-z0-9-]/g, '') : ''; e.className = 'rt-input' + (is ? ' rt-is-' + is : ''); if (is) e.style.setProperty('--ac', p.accent || '#06b6d4'); else e.style.removeProperty('--ac'); const ty = /^(text|password|number|email|search|url)$/.test(p.type) ? p.type : 'text'; if (e.type !== ty) e.type = ty; e.placeholder = txt(p.placeholder); if (e.value !== txt(p.value)) e.value = txt(p.value);  e.style.background = p.bg || ''; e.style.color = p.color || ''; e.style.borderColor = p.bg && !p.istyle ? 'color-mix(in srgb, ' + p.bg + ' 72%, ' + (p.color || '#8a8f98') + ')' : ''; }
     else if (t === 'checkbox') { e.lastChild.textContent = txt(p.text); e.firstChild.checked = !!p.checked; }
     else if (t === 'slider') { e.min = num(p.min); e.max = num(p.max == null ? 100 : p.max); e.value = num(p.value); }
@@ -1802,12 +2326,27 @@ function RT(P, root, opt) {
       case 'pycall': { const fn = String(x.fn || '').trim(); let a = ev(x.a, ctx); if (typeof a === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(a)) a = parseFloat(a); return rpSync(null, fn, [a]); }
       case 'suaveval': return suaveEval(txt(x.code));
       case 'suavecall': { const fn = String(x.fn || '').trim(); if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(fn)) return ''; let a = ev(x.a, ctx); if (typeof a === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(a)) a = parseFloat(a); return suaveEval(fn + '(' + (typeof a === 'number' ? (isFinite(a) ? String(a) : '0') : typeof a === 'boolean' ? String(a) : JSON.stringify(txt(a))) + ')'); }
+      // the app kit: text, files, questions, storage, copies of anything
+      case 'mine': return ctx.arg === undefined ? '' : ctx.arg;
+      case 'eachitem': return ctx.item === undefined ? '' : ctx.item;
+      case 'eachno': return ctx.no || 0;
+      case 'answer': return KIT ? KIT.answer : '';
+      case 'filepart': { const f = KIT && KIT.file; return !f ? '' : x.part === 'name' ? f.name : x.part === 'size' ? f.size : f.text; }
+      case 'loadval': { try { const s = localStorage.getItem(storeKey(txt(ev(x.a, ctx)))); return s === null ? ev(x.b, ctx) : JSON.parse(s); } catch (e) { return ev(x.b, ctx); } }
+      case 'replacetx': return txt(ev(x.a, ctx)).split(txt(ev(x.b, ctx))).join(txt(ev(x.c, ctx)));
+      case 'parttx': { const s = Array.from(txt(ev(x.a, ctx))), a = Math.max(1, Math.round(num(ev(x.b, ctx)))), z = Math.round(num(ev(x.c, ctx))); return s.slice(a - 1, z).join(''); }
+      case 'splittx': { const s = txt(ev(x.b, ctx)), t = txt(ev(x.a, ctx)); return x.by === 'lines' ? t.split(/\r?\n/) : x.by === 'words' ? t.split(/\s+/).filter(Boolean) : t.split(s); }
+      case 'casetx': { const s = txt(ev(x.a, ctx)); return x.how === 'UPPER' ? s.toUpperCase() : x.how === 'lower' ? s.toLowerCase() : x.how === 'Title' ? s.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()) : s.trim(); }
+      case 'jointx': { const l = ev(x.a, ctx); return Array.isArray(l) ? l.map(txt).join(txt(ev(x.b, ctx))) : txt(l); }
+      case 'whereis': return txt(ev(x.b, ctx)).toLowerCase().indexOf(txt(ev(x.a, ctx)).toLowerCase()) + 1;
+      case 'now': { const d = new Date(); return x.part === 'date' ? d.toLocaleDateString() : x.part === 'time' ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : x.part === 'seconds' ? Math.floor(d / 1000) : x.part === 'weekday' ? d.toLocaleDateString([], { weekday: 'long' }) : x.part === 'hour' ? d.getHours() : x.part === 'day' ? d.getDate() : x.part === 'month' ? d.getMonth() + 1 : d.getFullYear(); }
+      case 'isoncmd': return !!KIT && KIT.isOn(txt(ev(x.a, ctx)));
     }
     return '';
   }
   // position / size take two Offset Values (or plain numbers, which count as pixels): x and y, or width and height
   function setGeo(id, prop, a, b) { const p = state[id]; if (!p) return; const x = asOfs(a), y = asOfs(b); if (prop === 'position') p.pos = { xs: x.xs, xo: x.xo, ys: y.xs, yo: y.xo }; else p.dim = { xs: x.xs, xo: x.xo, ys: y.xs, yo: y.xo }; paint(id); }
-  function setProp(id, prop, v) { const p = state[id]; if (!p) return; p[prop] = v; paint(id); if (prop === 'running' && NODES[id].type === 'timer') timerSet(id); }
+  function setProp(id, prop, v) { const p = state[id]; if (!p) return; p[prop] = v; paint(id); if (NODES[id].type !== 'timer') relive(); if (prop === 'running' && NODES[id].type === 'timer') timerSet(id); }
   function timerSet(id) { clearInterval(timers[id]); delete timers[id]; const p = state[id]; if (p.running) timers[id] = setInterval(() => { if (!alive) return; emit(id, 'tick'); if (p.repeat === false) { p.running = false; timerSet(id); } }, Math.max(20, num(p.interval) || 1000)); }
   function beep(f) { try { const A = window.AudioContext || window.webkitAudioContext, a = new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = num(f) || 440; g.gain.value = 0.08; o.connect(g); g.connect(a.destination); o.start(); setTimeout(() => { o.stop(); a.close(); }, 180); } catch (e) {} }
   async function run(blocks, ctx) {
@@ -1817,7 +2356,7 @@ function RT(P, root, opt) {
         case 'set': { const id = idOf(b.node, ctx.owner); if (b.prop === 'position' || b.prop === 'size') setGeo(id, b.prop, ev(b.v, ctx), ev(b.v2, ctx)); else setProp(id, b.prop, ev(b.v, ctx)); break; }
         case 'change': { const id = idOf(b.node, ctx.owner); setProp(id, b.prop, num((state[id] || {})[b.prop]) + num(ev(b.v, ctx))); break; }
         case 'show': setProp(idOf(b.node, ctx.owner), 'visible', b.on !== false); break;
-        case 'call': { const id = idOf(b.node, ctx.owner), n = NODES[id]; if (!n) break; if (n.type === 'canvas') cvCall(id, b.method); else if (b.method === 'start') setProp(id, 'running', true); else if (b.method === 'stop') setProp(id, 'running', false); else if (b.method === 'clear') setProp(id, 'value', ''); else if (b.method === 'focus' && els[id]) els[id].focus(); else if (b.method === 'click') emit(id, 'clicked'); break; }
+        case 'call': { const id = idOf(b.node, ctx.owner), n = NODES[id]; if (!n) break; if (n.type === 'canvas') cvCall(id, b.method); else if (n.type === 'document') { if (KIT && KIT.docs[id]) { await KIT.docs[id].run(b.method, ''); KIT.refresh(); } } else if (n.type === 'menu') { if (KIT) KIT.openMenu(id); } else if (b.method === 'open' || b.method === 'show') { setProp(id, 'visible', true); emit(id, 'opened'); } else if (b.method === 'close' || b.method === 'hide') { setProp(id, 'visible', false); emit(id, 'closed'); } else if (b.method === 'start') setProp(id, 'running', true); else if (b.method === 'stop') setProp(id, 'running', false); else if (b.method === 'clear') setProp(id, 'value', ''); else if (b.method === 'focus' && els[id]) els[id].focus(); else if (b.method === 'click') emit(id, 'clicked'); break; }
         case 'emit': emitSignal(txt(b.name), ev(b.v, ctx)); break;
         case 'setvar': vars[b.name] = ev(b.v, ctx); varChanged(); break;
         case 'chgvar': vars[b.name] = num(vars[b.name]) + num(ev(b.v, ctx)); varChanged(); break;
@@ -1837,6 +2376,23 @@ function RT(P, root, opt) {
         case 'caretdel': { const el = cEl; if (!canCaret(el)) break; const n = Math.max(0, Math.round(num(ev(b.n, ctx)))), c = el.selectionEnd, a0 = b.where === 'before' ? Math.max(0, c - n) : c, z = b.where === 'before' ? c : Math.min(el.value.length, c + n); el.setRangeText('', a0, z, 'end'); caretInput(el); break; }
         case 'caretselect': { const el = cEl; if (!canCaret(el)) break; const n = Math.max(0, Math.round(num(ev(b.n, ctx)))), c = el.selectionEnd; if (b.where === 'before') el.setSelectionRange(Math.max(0, c - n), c); else el.setSelectionRange(c, Math.min(el.value.length, c + n)); try { el.focus({ preventScroll: true }); } catch (e) { } break; }
         case 'beep': beep(ev(b.v, ctx)); break;
+        // the app kit
+        case 'cmd': if (KIT) await KIT.command(txt(ev(b.v, ctx)), ctx.owner); break;
+        case 'docdo': { const id = idOf(b.node, ctx.owner); if (KIT && KIT.docs[id]) { await KIT.docs[id].run(b.cmd, txt(ev(b.v, ctx))); KIT.refresh(); } break; }
+        case 'toast': if (KIT) KIT.toast(ev(b.v, ctx)); break;
+        case 'askq': if (KIT) KIT.answer = await KIT.ask(ev(b.v, ctx)); break;
+        case 'yesno': if (KIT) { KIT.answer = await KIT.confirm(ev(b.v, ctx)); await run(KIT.answer ? b.body || [] : b.els || [], ctx); } break;
+        case 'saveval': try { localStorage.setItem(storeKey(txt(ev(b.k, ctx))), JSON.stringify(ev(b.v, ctx))); } catch (e) { if (opt.error) opt.error(new Error('Could not save: the storage is full or blocked')); } break;
+        case 'forgetval': try { localStorage.removeItem(storeKey(txt(ev(b.v, ctx)))); } catch (e) { /* blocked */ } break;
+        case 'pickfile': if (KIT) { KIT.file = await KIT.pick(txt(ev(b.v, ctx)), b.how === 'picture' ? 'url' : 'text'); await run(KIT.file ? b.body || [] : b.els || [], ctx); } break;
+        case 'savefile': if (KIT) KIT.save(txt(ev(b.n, ctx)), txt(ev(b.v, ctx))); break;
+        case 'copytx': if (KIT) await KIT.copy(txt(ev(b.v, ctx))); break;
+        case 'openweb': { const u = txt(ev(b.v, ctx)); if (/^(https?:|mailto:|tel:)/i.test(u)) window.open(u, '_blank', 'noopener'); break; }
+        case 'themeset': if (KIT) { KIT.setTheme(b.name); KIT.refresh(); } break;
+        case 'pagetitle': document.title = txt(ev(b.v, ctx)); break;
+        case 'setlist': { const v = ev(b.v, ctx); vars[b.name] = Array.isArray(v) ? v.slice() : txt(v) === '' ? [] : [v]; varChanged(); break; }
+        case 'each': { const v = ev(b.v, ctx), l = Array.isArray(v) ? v.slice(0, 10000) : Array.isArray(vars[txt(v)]) ? vars[txt(v)].slice(0, 10000) : []; let k = 0; for (const q of l) { if (!alive || ctx.halt) return; const c2 = Object.assign({}, ctx, { item: q, no: ++k }); await run(b.body || [], c2); if (c2.halt) ctx.halt = true; if (k % 50 === 0) await sleep(0); } break; }
+        case 'callmine': { const nm = txt(b.name).trim(), a = ev(b.v, ctx); if ((ctx.deep || 0) > 200) { if (opt.error) opt.error(new Error('My block "' + nm + '" calls itself too many times')); break; } for (const st of stacks.slice()) if (st.blocks[0].t === 'mydef' && txt(st.blocks[0].name).trim() === nm) await run(st.blocks.slice(1), { owner: st.owner, sig: ctx.sig, arg: a, deep: (ctx.deep || 0) + 1 }); break; }
         case 'suavecode': { const r = suaveEval(txt(b.code), true); if (r && typeof r.then === 'function') await r; break; }
         case 'pycode': await rpRun(txt(b.code)); break;
         case 'until': while (alive && !ctx.halt && !bool(ev(b.cond, ctx))) { await run(b.body || [], ctx); await sleep(16); } break;
@@ -1856,7 +2412,7 @@ function RT(P, root, opt) {
   // variable watchers (the little boxes on the stage)
   const watchEl = {};
   function watchers() { Object.keys(P.watch || {}).forEach((k) => { if (!P.watch[k]) return; if (!watchEl[k]) { const w = mk('div', 'rt-watch'); w.style.top = 6 + Object.keys(watchEl).length * 30 + 'px'; root.appendChild(w); watchEl[k] = w; } watchEl[k].textContent = k + ': ' + txt(vars[k]); }); }
-  const varChanged = () => { watchers(); if (opt.onVar) opt.onVar(vars); };
+  const varChanged = () => { watchers(); relive(); if (opt.onVar) opt.onVar(vars); };
   // ---------- Suave inside the app: SuaveScript nodes run at the start, and the Suave blocks run or ask for a value. Suave code can use node_get, node_set, app_emit, app_say, var_get and var_set. ----------
   const usesSuave = !opt.design && P.nodes.some((n) => n.type === 'suave' || JSON.stringify(n.script || []).indexOf('"t":"suave') >= 0);
   let SV = null;
@@ -1892,7 +2448,7 @@ function RT(P, root, opt) {
   const usesRipple = units.length > 0 && typeof OmiRipple === 'function';
   const blockCode = !opt.design && typeof OmiRipple === 'function' && JSON.stringify(P.nodes.map((n) => n.script || [])).indexOf('"t":"py') >= 0;
   let RP = null, IP2 = null, dynN = 0; const rpTimers = [], rpH = {}, rpSig = {}, rpHost = {}, rpName = {}, rpKey = [], rpTyped = [];
-  const EVENTS = ['clicked', 'changed', 'submitted', 'toggled', 'tick'];
+  const EVENTS = ['clicked', 'changed', 'submitted', 'toggled', 'tick', 'command', 'picked', 'opened', 'closed', 'added', 'selected', 'saved', 'ready', 'mode'];
   const HIDDEN = { pos: 1, dim: 1, anchor: 1, free: 1, selfAlign: 1, selfOfs: 1 };
   const PYKW = 'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' ');
   const ident = (name) => { let s = String(name || 'Node').replace(/[^A-Za-z0-9_]/g, '_'); if (/^[0-9]/.test(s)) s = '_' + s; if (PYKW.includes(s)) s += '_'; return s; };
@@ -1937,6 +2493,10 @@ function RT(P, root, opt) {
       clear_copies: fnm('clear_copies', () => { kids(id).filter((k) => copies.has(k.id)).forEach((k) => removeNode(k.id)); return null; }),
       remove: fnm('remove', () => { removeNode(id); return null; }), add: fnm('add', (a, k) => createNode(String(a[0]), id, k)), find: fnm('find', (a) => { const m = P.nodes.find((x) => x.name === a[0] && !MOD[x.type]); return m ? nodeHost(m.id) : null; })
     };
+    if (KIT && (KIT.TYPES[n.type] || n.type === 'dialog')) {
+      meth.open = fnm('open', () => { if (n.type === 'menu') KIT.openMenu(id); else { setProp(id, 'visible', true); emit(id, 'opened'); } return null; }); meth.close = fnm('close', () => { setProp(id, 'visible', false); emit(id, 'closed'); return null; });
+      if (n.type === 'document') { meth.do = fnm('do', (a) => Promise.resolve(KIT.docs[id].run(String(a[0]).split(':')[0], a.length > 1 ? RP.str(a[1]) : String(a[0]).indexOf(':') >= 0 ? String(a[0]).slice(String(a[0]).indexOf(':') + 1) : '')).then(() => { KIT.refresh(); return null; })); meth.insert = fnm('insert', (a) => { KIT.docs[id].insert(RP.str(a[0])); return null; }); meth.find = fnm('find', (a) => KIT.docs[id].find(RP.str(a[0]))); meth.replace = fnm('replace', (a) => KIT.docs[id].replaceAll(RP.str(a[0]), RP.str(a[1]))); meth.headings = fnm('headings', () => KIT.docs[id].headings().map((h2) => h2.t)); }
+    }
     const h = RP.host({
       type: n.type, repr: () => '<' + n.type + ' ' + n.name + '>', keys: () => Object.keys(meth).concat(propNames(id), ['name', 'type', 'parent', 'children', 'info']),
       get: (k) => {
@@ -1992,11 +2552,16 @@ function RT(P, root, opt) {
   const copyRoot = (id) => { let n = NODES[id]; while (n && !copies.has(n.id)) n = n.parent ? NODES[n.parent] : null; return n ? n.id : null; };
   function removeNode(id) {
     const gone = new Set([id]); let more = true; while (more) { more = false; P.nodes.forEach((n) => { if (!gone.has(n.id) && gone.has(n.parent)) { gone.add(n.id); more = true; } }); }
+    if (KIT) gone.forEach((g) => KIT.gone(g));
     gone.forEach((g) => { if (els[g] && els[g].parentNode) els[g].remove(); Object.keys(rpName).forEach((k) => { if (rpName[k] === g) { delete rpName[k]; if (IP2) delete IP2.G.v[k]; } }); delete els[g]; delete rpHost[g]; Object.keys(rpH).forEach((k) => { if (k.indexOf(g + ':') === 0) delete rpH[k]; }); delete NODES[g]; delete state[g]; });
     P.nodes = P.nodes.filter((n) => !gone.has(n.id));
     for (let i = stacks.length - 1; i >= 0; i--) if (gone.has(stacks[i].owner)) stacks.splice(i, 1);
     gone.forEach((g) => { copies.delete(g); delete infoOf[g]; });
   }
+  const kitFns = () => { const S2 = (v) => RP.str(v); return {
+    toast: RP.fn('toast', (a) => { KIT.toast(S2(a[0])); return null; }), ask: RP.fn('ask', (a) => KIT.ask(S2(a[0]), a.length > 1 ? S2(a[1]) : '')), confirm: RP.fn('confirm', (a) => KIT.confirm(S2(a[0]))), command: RP.fn('command', (a) => KIT.command(S2(a[0])).then(() => null)), copy: RP.fn('copy', (a) => KIT.copy(S2(a[0])).then(() => null)), theme: RP.fn('theme', (a) => { KIT.setTheme(S2(a[0])); KIT.refresh(); return null; }),
+    open_file: RP.fn('open_file', (a) => KIT.pick(a.length ? S2(a[0]) : '').then((f) => (f ? RP.fromJs({ name: f.name, text: f.text, size: f.size }) : null))), save_file: RP.fn('save_file', (a) => { KIT.save(S2(a[0]), S2(a[1])); return null; }), shortcut: RP.fn('shortcut', (a) => { const k = S2(a[0]), reg = (f) => { rpShort.push([k, f]); }; if (a.length > 1) { reg(a[1]); return null; } return RP.fn('shortcut-decorator', (b) => { reg(b[0]); return b[0]; }); }) }; };
+  const rpShort = [];
   const storeKey = (k) => 'omiapp:' + (P.name || 'app') + ':' + k;
   const timerHost = (stop) => RP.host({ type: 'Timer', get: (k) => (k === 'cancel' ? RP.fn('cancel', () => { stop(); return null; }) : undefined) });
   const httpFetch = (method) => RP.fn(method, (a, k) => {
@@ -2028,7 +2593,7 @@ function RT(P, root, opt) {
     const every = RP.fn('every', (a) => { const f = a[1]; const t = setInterval(() => callRp(f, []), Math.max(0.02, num(a[0])) * 1000); rpTimers.push(() => clearInterval(t)); return timerHost(() => clearInterval(t)); });
     const emitFn = RP.fn('emit', (a) => { emitSignal(String(a[0]), a.length > 1 ? a[1] : null); return null; });
     const appH = RP.host({ type: 'app', repr: () => '<app ' + (P.name || '') + '>', keys: () => ['say', 'emit', 'on', 'after', 'every', 'vars', 'storage', 'node', 'nodes', 'create', 'width', 'height', 'title', 'stop', 'beep'], get: (k) => ({
-      say: sayFn, emit: emitFn, after: after, every: every, vars: varsHost, storage: storage, width: root.clientWidth, height: root.clientHeight, title: P.name || '', beep: RP.fn('beep', (a) => { beep(a.length ? a[0] : 440); return null; }), stop: RP.fn('stop', () => { rpStop(); return null; }),
+      ...(KIT ? kitFns() : {}), say: sayFn, emit: emitFn, after: after, every: every, vars: varsHost, storage: storage, width: root.clientWidth, height: root.clientHeight, title: P.name || '', beep: RP.fn('beep', (a) => { beep(a.length ? a[0] : 440); return null; }), stop: RP.fn('stop', () => { rpStop(); return null; }),
       on: RP.fn('on', (a) => { const reg = (name, f) => { (rpSig[name] = rpSig[name] || []).push(f); }; if (a.length > 1) { reg(String(a[0]), a[1]); return null; } return RP.fn('on-decorator', (b) => { reg(String(a[0]), b[0]); return b[0]; }); }),
       node: RP.fn('node', (a) => { const m = P.nodes.find((x) => x.name === a[0] && !MOD[x.type]); if (!m) throw RP.err('ValueError', "there is no node called '" + a[0] + "'" + didYouMean(String(a[0]), P.nodes.map((x) => x.name))); return nodeHost(m.id); }),
       nodes: P.nodes.filter((x) => !MOD[x.type]).map((x) => nodeHost(x.id)), create: RP.fn('create', (a, k) => createNode(String(a[0]), a[1] && a[1].spec ? Object.keys(rpHost).find((id) => rpHost[id] === a[1]) : null, k))
@@ -2077,7 +2642,7 @@ function RT(P, root, opt) {
       // wire the handlers named like their node: def Button1_clicked(): ..., def on_key(key): ..., def on_signal_go(value): ...
       IP2.eachGlobal((k, v) => {
         if (!(v instanceof RP.PyFunc)) return; let m;
-        if ((m = /^(.+)_(clicked|changed|submitted|toggled|tick)$/.exec(k)) && rpName[m[1]]) addHandler(rpName[m[1]], m[2], v);
+        if ((m = /^(.+)_(clicked|changed|submitted|toggled|tick|command|picked|opened|closed|added|selected|saved|ready|mode)$/.exec(k)) && rpName[m[1]]) addHandler(rpName[m[1]], m[2], v);
         else if (k === 'on_key') rpKey.push(v); else if (k === 'on_typed') rpTyped.push(v); else if ((m = /^on_signal_(.+)$/.exec(k))) (rpSig[m[1]] = rpSig[m[1]] || []).push(v);
       });
     });
@@ -2088,9 +2653,12 @@ function RT(P, root, opt) {
   const startBlockCode = () => { RP = OmiRipple(); IP2 = new RP.Interp({ out: (t, k) => { if (opt.print) opt.print(t, k || 'out'); else console.log(t.replace(/\n$/, '')); }, error: faultInfo }); P.nodes.filter((n) => !MOD[n.type]).forEach((n) => regIdent(n)); };
   // ---------- go ----------
   root.textContent = '';
-  if (ROOT) { buildTree(ROOT, root); needKd(); watchers(); }
+  if (typeof OmiKit === 'function') KIT = OmiKit({ mk: mk, txt: txt, num: num, bool: bool, state: state, els: els, NODES: NODES, P: P, opt: opt, emit: emit, emitSignal: emitSignal, setProp: setProp, root: root, vSvg: vSvg, hook: hook, idByName: (k) => idByName(k), paint: paint, relive: relive, live: live, csvRows: csvRows, needKd: () => needKd(true), mouseAt: () => ({ x: mouseC.x, y: mouseC.y }) });
+  P.nodes.forEach((n) => { if (n.type === 'dialog' && !opt.design && !state[n.id].atstart) state[n.id].visible = false; });
+  if (ROOT) { buildTree(ROOT, root); needKd(); watchers(); relive(); }
   if (!opt.design) {
-    const rel = (e) => { const r = root.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; };
+    hook(document, 'keydown', (e) => { if (!KIT || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return; let hit = false; stacks.forEach((st) => { const h = st.blocks[0]; if (h.t === 'whenshort' && KIT.keyHit(e, txt(h.key))) hit = true; }); rpShort.forEach((q) => { if (KIT.keyHit(e, q[0])) { hit = true; callRp(q[1], []); } }); if (hit) { e.preventDefault(); fire((h) => h.t === 'whenshort' && KIT.keyHit(e, txt(h.key))); } });
+    const rel = (e) => { mouseC.x = e.clientX; mouseC.y = e.clientY; const r = root.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; };
     hook(document, 'keydown', (e) => { const k = e.key.toLowerCase(); if (!keys[k]) { keys[k] = true; fire((h) => h.t === 'whenkey' && normKey(txt(h.key)) === k, k); rpKey.forEach((f) => callRp(f, [e.key])); } });
     hook(document, 'focusin', (e) => { if (canCaret(e.target) && root.contains(e.target)) cEl = e.target; });
     hook(document, 'input', (e) => { if (!prog && canCaret(e.target) && root.contains(e.target)) { cEl = e.target; fire((h) => h.t === 'whentyped', e.target.value); rpTyped.forEach((f) => callRp(f, [e.target.value])); } });
@@ -2103,7 +2671,7 @@ function RT(P, root, opt) {
   const bootFail = (e) => { if (e && e.rpAbort) return; if (IP2 && IP2.formatError(e)) reportRp(e); else if (opt.error) opt.error(e); else console.error(e); };
   if (!opt.design) { let boot = Promise.resolve(); if (usesSuave) boot = boot.then(() => startSuave()); if (usesRipple) boot = boot.then(() => startRipple()); else if (blockCode) startBlockCode(); boot.then(begin, (e) => { bootFail(e); begin(); }); }
   const runStack = (owner, blocks) => { const bl = blocks[0] && ['start', 'when', 'recv'].includes(blocks[0].t) ? blocks.slice(1) : blocks; run(bl, { owner: owner, sig: null }).catch((e) => opt.error && opt.error(e)); };
-  return { runStack: runStack, stop: () => { alive = false; rpStop(); if (window.OmiApp && SV) delete window.OmiApp; unhook.forEach((f) => f()); Object.keys(timers).forEach((k) => clearInterval(timers[k])); }, vars: () => vars, state: () => state, els: els, ripple: () => IP2, rp: () => RP };
+  return { kit: KIT, runStack: runStack, stop: () => { alive = false; rpStop(); if (window.OmiApp && SV) delete window.OmiApp; unhook.forEach((f) => f()); Object.keys(timers).forEach((k) => clearInterval(timers[k])); }, vars: () => vars, state: () => state, els: els, ripple: () => IP2, rp: () => RP };
 }
 if (typeof window !== 'undefined') window.OmiRT = RT;
 
@@ -2156,6 +2724,7 @@ const ICONS = {
   Events: '<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>', Control: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/>',
   Nodes: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>', Signals: '<path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0M12 12v8"/>',
   Variables: '<path d="M7 5c-2 3-2 11 0 14M17 5c2 3 2 11 0 14M10 9l4 6M14 9l-4 6"/>', Operators: '<path d="M8 5v8M4 9h8M14 8h6M4 19h16"/>', Output: '<path d="M4 5h16v11H9l-5 4z"/>',
+  App: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M8 13h8M8 16h5"/>', Text: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>', Functions: '<path d="M15 5c-3-1-4 1-4.500 4L9 17c-.5 2.500-2 3-4 2M7 11h7M15 12l5 6M20 12l-5 6"/>',
   Sensing: '<path d="M5 3l14 8-6 2-3 6z"/>', Lists: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', panelL: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>', panelR: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
   reset: '<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',
@@ -2176,7 +2745,7 @@ const ic = (n) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || 
 // ---------- the registry: categories and types (extensions add to these with OmiBuilder.register) ----------
 const TYPES = {}, SCHEMA = {};
 const DESIGN_CATS = [
-  { id: 'UI', name: 'UI', icon: 'cUI' }, { id: 'Layout', name: 'Layout', icon: 'cLayout' }, { id: 'Media', name: 'Media', icon: 'cMedia' }, { id: 'Input', name: 'Input', icon: 'cInput' },
+  { id: 'UI', name: 'UI', icon: 'cUI' }, { id: 'Apps', name: 'App kit', icon: 'screen' }, { id: 'Layout', name: 'Layout', icon: 'cLayout' }, { id: 'Media', name: 'Media', icon: 'cMedia' }, { id: 'Input', name: 'Input', icon: 'cInput' },
   { id: 'HTML', name: 'HTML', icon: 'cHTML' }, { id: 'Navigation', name: 'Navigation', icon: 'cNavigation' }, { id: 'Game', name: 'Game', icon: 'cGame' }, { id: 'Utility', name: 'Utility', icon: 'cUtility' },
   { id: 'Modifiers', name: 'Modifiers', icon: 'cModifiers', neutral: true }, { id: 'Extensions', name: 'Extensions', icon: 'cExtensions' }
 ];
@@ -2281,6 +2850,26 @@ register('radio', { name: 'Radio group', cat: 'HTML', group: 'Form', kind: 'comp
 // ---- Suave: run a Suave script inside the app (it can read and change nodes, send signals and use variables) ----
 register('suave', { name: 'SuaveScript', cat: 'Utility', group: 'Code', kind: 'component', icon: 'cSuave', tip: 'Suave code that runs when the app starts (not shown in the app)', props: { code: '// Suave runs when the app starts.\napp_say("Hello from Suave!")\n\nfn double(n) { n * 2 }' }, events: [],
   schema: [['code', 'Suave code', 'area', 'Code']] });
+// ---- the app kit: what big apps are made of ----
+const INFO = (k, l) => [k, l, 'info', 'Info', { show: () => false }], KITACC = ['accent', 'Accent color (empty: from the theme)', 'color', 'Appearance'];
+const RIBBON0 = '# Write\n## Font\n? Font | font | JetBrains Mono, Inter, Lora, Roboto | 130\nn Size | size\n/\n. bold | Bold | bold\n. italic | Italic | italic\n. underline | Underline | underline\n~ baseline | Text color | color\n## Styles\n! normal | Normal | style:p\n! h1 | Heading 1 | style:h1\n! h2 | Heading 2 | style:h2\n# Insert\n## Things\n! table | Table | table\n! image | Picture | picture\n! link | Link | link\n! blocks | Blocks |\n  Chart | chart\n  Steps | steps\n  Note | note';
+register('document', { name: 'Document', cat: 'Apps', group: 'Documents', kind: 'component', icon: 'paragraph', tip: 'A page people write on: real pages, every Keydown style, tables, pictures, tracked changes, find, export and a library', geo: { w: 720, h: 480, always: true },
+  props: { text: '', title: 'Untitled', mode: 'visual', layout: 'pages', paper: 'letter', orient: 'portrait', margin: 96, font: 'JetBrains Mono', size: 16, spacing: 1.7, zoom: 1, page: '', ink: '', desk: '', placeholder: 'Start typing your rich document text here...', header: '', footer: '', numbers: false, watermark: '', border: '', dark: false, plain: false, readonly: false, autosave: true, spell: true, goal: 0, words: 0, characters: 0, paragraphs: 0, pages: 1, current: 1, minutes: 0, goalpct: 0, selected: '', block: '', saved: '', visible: true },
+  events: [['changed', 'text changes'], ['selected', 'selection changes'], ['saved', 'is saved'], ['opened', 'opens a document'], ['mode', 'switches Visual / Source'], ['ready', 'is ready']],
+  schema: [['title', 'Name of the document', 'text', 'Document'], ['text', 'Starting text (Keydown)', 'area', 'Document'], ['placeholder', 'Hint', 'text', 'Document'], ['mode', 'Mode', ['visual', 'source'], 'Document'], ['autosave', 'Save by itself (library)', 'bool', 'Document'], ['readonly', 'Only for reading', 'bool', 'Document'], ['spell', 'Check spelling', 'bool', 'Document'], ['goal', 'Word goal', 'num', 'Document'],
+    ['layout', 'Layout', ['pages', 'continuous', 'pageless'], 'Page'], ['paper', 'Paper', ['letter', 'a4', 'legal', 'a5', 'tabloid'], 'Page'], ['orient', 'Direction', ['portrait', 'landscape'], 'Page'], ['margin', 'Margin (px)', 'num', 'Page', { min: 0 }], ['header', 'Header ({page}, {title}...)', 'text', 'Page'], ['footer', 'Footer', 'text', 'Page'], ['numbers', 'Page numbers', 'bool', 'Page'], ['watermark', 'Watermark', 'text', 'Page'], ['border', 'Border', ['', 'thin', 'double', 'dashed', 'accent'], 'Page'], ['zoom', 'Zoom (1 is 100%)', 'num', 'Page', { min: 0.2, max: 4, step: 0.1 }],
+    ['font', 'Font', 'text', 'Appearance'], ['size', 'Text size', 'num', 'Appearance', { min: 6 }], ['spacing', 'Line spacing', 'num', 'Appearance', { min: 0.8, step: 0.1 }], ['page', 'Paper color', 'color', 'Appearance'], ['ink', 'Text color', 'color', 'Appearance'], ['desk', 'Color around the page', 'color', 'Appearance'], ['dark', 'Dark page', 'bool', 'Appearance'], ['plain', 'Plain headings', 'bool', 'Appearance'], OPACITY, VISIBLE,
+    INFO('words'), INFO('characters'), INFO('paragraphs'), INFO('pages'), INFO('current'), INFO('minutes'), INFO('goalpct'), INFO('selected'), INFO('block'), INFO('saved')] });
+register('ribbon', { name: 'Ribbon', cat: 'Apps', group: 'Commands', kind: 'component', icon: 'cNavigation', tip: 'Tabs full of buttons, like Word. Each button runs a command', geo: { w: 720, h: 40, always: true },
+  props: { items: '', target: '', logo: 'file', logocmd: 'file', title: '{{Document.title}}', right: 'search | Jump to anything | palette', tray: 'overlay', accent: '', visible: true }, fresh: { items: RIBBON0 }, events: [['command', 'runs a command']],
+  schema: [['items', 'Tabs and buttons', 'area', 'Ribbon'], ['target', 'Document it works on', 'nodepick', 'Ribbon'], ['tray', 'Buttons', ['overlay', 'docked'], 'Ribbon'], ['logo', 'Logo (icon name or picture address)', 'text', 'Ribbon'], ['logocmd', 'Logo runs', 'text', 'Ribbon'], ['title', 'Title', 'text', 'Ribbon'], ['right', 'Buttons at the right', 'area', 'Ribbon'], KITACC, VISIBLE] });
+register('tabs', { name: 'Tabs', cat: 'Apps', group: 'Commands', kind: 'component', icon: 'cUI', tip: 'Tabs, a switch, pills or a side list: one thing is chosen', geo: { w: 320, h: 40 }, props: { items: 'file | First | first\nstar | Second | second', value: 'first', look: 'tabs', command: '', target: '', closable: false, addable: false, accent: '', visible: true }, events: [['changed', 'changes'], ['closed', 'tab is closed'], ['added', 'plus is pressed']],
+  schema: [['items', 'Tabs (icon | Label | value)', 'area', 'Tabs'], ['value', 'Chosen value', 'text', 'Tabs'], ['look', 'Look', ['tabs', 'switch', 'pills', 'list'], 'Tabs'], ['command', 'Run a command, like mode:{value}', 'text', 'Tabs'], ['target', 'Document it works on', 'nodepick', 'Tabs'], ['closable', 'Tabs can be closed', 'bool', 'Tabs'], ['addable', 'Plus button', 'bool', 'Tabs'], KITACC, OPACITY, VISIBLE] });
+register('menu', { name: 'Menu', cat: 'Apps', group: 'Commands', kind: 'component', icon: 'list', tip: 'A pop-up menu: opens on a click, a right click or from a block (not shown until then)', props: { items: 'copy | Copy | copy | mod+c\nscissors | Cut | cut | mod+x\n---\nMore | \n  Bold | bold\n  Italic | italic', attach: '', trigger: 'right click', target: '' }, events: [['picked', 'has a line picked']],
+  schema: [['items', 'Lines (icon | Label | command | shortcut)', 'area', 'Menu'], ['attach', 'Opens from', 'nodepick', 'Menu'], ['trigger', 'Opens on', ['right click', 'click', 'only blocks'], 'Menu'], ['target', 'Document it works on', 'nodepick', 'Menu']] });
+register('outline', { name: 'Outline', cat: 'Apps', group: 'Documents', kind: 'component', icon: 'list', tip: 'The pages and headings of a document: press one to go there', geo: { w: 220, h: 320, always: true }, props: { target: '', show: 'pages and headings', accent: '', visible: true }, events: [], schema: [['target', 'Document', 'nodepick', 'Behavior'], ['show', 'Shows', ['pages and headings', 'pages', 'headings'], 'Behavior'], KITACC, OPACITY, VISIBLE] });
+register('dialog', { name: 'Dialog', cat: 'Apps', group: 'Windows', kind: 'component', icon: 'frame', container: true, tip: 'A window above the app. It opens with a block, a command (open:Name) or code', geo: { w: 420, h: 280, always: true }, props: { dir: 'column', gap: 10, padding: 18, bg: 'var(--kbg)', radius: 14, align: 'stretch', justify: 'start', visible: true, atstart: false }, events: [['opened', 'opens'], ['closed', 'closes']],
+  schema: [FSTYLE, ACCENT_F, ['bg', 'Background', 'color', 'Appearance', { show: (p) => !p.fstyle }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }], ['atstart', 'Open when the app starts', 'bool', 'Behavior'], ['free', 'Arrange children', 'arrange', 'Layout']].concat(sideRows()) });
 // modifiers: they never draw anything, they change the object they are inside
 register('mlist', { name: 'ListLayout', cat: 'Modifiers', group: 'Arranging', kind: 'modifier', icon: 'mlist', attach: 'container', tip: 'Lines up the objects inside, in a row or a column', props: { dir: 'column', gap: 10, align: 'center', justify: 'start' },
   schema: [['dir', 'Direction', ['column', 'row'], 'Layout'], ['gap', 'Gap', 'num', 'Layout'], ['align', 'Align items', ['center', 'start', 'end', 'stretch'], 'Layout'], ['justify', 'Justify', ['start', 'center', 'end', 'between'], 'Layout']] });
@@ -2294,7 +2883,7 @@ register('msize', { name: 'SizeConstraint', cat: 'Modifiers', group: 'Limits', k
   schema: [['minW', 'Min width', 'num', 'Layout', { min: 0 }], ['minH', 'Min height', 'num', 'Layout', { min: 0 }], ['maxW', 'Max width', 'num', 'Layout', { min: 0 }], ['maxH', 'Max height', 'num', 'Layout', { min: 0 }]] });
 register('mpos', { name: 'PositionConstraint', cat: 'Modifiers', group: 'Limits', kind: 'modifier', icon: 'mpos', attach: 'geo', tip: 'Keeps the object between limits (leave empty for no limit)', props: { minX: '', maxX: '', minY: '', maxY: '' },
   schema: [['minX', 'Min X', 'opt', 'Layout'], ['maxX', 'Max X', 'opt', 'Layout'], ['minY', 'Min Y', 'opt', 'Layout'], ['maxY', 'Max Y', 'opt', 'Layout']] });
-const METHODS = { canvas: ['clear', 'undo'], timer: ['start', 'stop'], input: ['clear', 'focus'], button: ['click'] };
+const METHODS = { document: ['save', 'print', 'file', 'undo', 'redo'], menu: ['open'], dialog: ['open', 'close'], ribbon: ['show', 'hide'], tabs: ['show', 'hide'], outline: ['show', 'hide'], canvas: ['clear', 'undo'], timer: ['start', 'stop'], input: ['clear', 'focus'], button: ['click'] };
 
 // ---------- the project ----------
 let proj = null, sel = null, uidN = 1, mode = 'design', tab = 'explorer', hist = [], histI = -1, histLock = false;
@@ -2371,8 +2960,9 @@ let zoom = 1;   // zoom of the block canvas
 const touch = () => store();
 /* Omicron editor, part 3: the Logic workspace. The block editor is the old Scratch-style one, unchanged in how it works: blocks, snapping, scripts per node. */
   // ---------- blocks ----------
-  const ORDER = ['Events', 'Control', 'Sensing', 'Nodes', 'Signals', 'Variables', 'Lists', 'Operators', 'Output', 'Code', 'Suave'];
-  const OPS = { math: ['+', '-', '*', '/', '%', '^'], cmp: ['=', '!=', '<', '>', '<=', '>='], logic: ['and', 'or'], ofspart: ['scale', 'offset'], caretside: ['after', 'before'], vecpart: ['x', 'y'], caretgo: ['start', 'end', 'start of the line', 'end of the line'] };
+  const ORDER = ['Events', 'Control', 'Functions', 'Sensing', 'Nodes', 'App', 'Text', 'Signals', 'Variables', 'Lists', 'Operators', 'Output', 'Code', 'Suave'];
+  const DOCCMDS = 'bold italic underline wavy strike code sub sup sc style align font size color weight highlight bubble wrap insert text table picture link equation newpage divider toc footnote caption comment track accept reject find replace findtext undo redo clear mode layout paper orient margin zoom watermark border dark header goal settext new rename save file openfile export print saveversion versions protect readaloud readability focus'.split(' ');
+  const OPS = { doccmd: DOCCMDS, filepart: ['text', 'name', 'size'], filehow: ['text', 'picture'], splitby: ['lines', 'words', 'this text'], casehow: ['UPPER', 'lower', 'Title', 'trimmed'], nowpart: ['date', 'time', 'weekday', 'hour', 'day', 'month', 'year', 'seconds'], themes: ['carbon', 'twilight', 'graphite', 'forest', 'paper', 'poolside', 'dawn'], math: ['+', '-', '*', '/', '%', '^'], cmp: ['=', '!=', '<', '>', '<=', '>='], logic: ['and', 'or'], ofspart: ['scale', 'offset'], caretside: ['after', 'before'], vecpart: ['x', 'y'], caretgo: ['start', 'end', 'start of the line', 'end of the line'] };
   const SPEC = {
     start: { k: 'hat', cat: 'Events', parts: ['when the app starts'] },
     when: { k: 'hat', cat: 'Events', parts: ['when', { key: 'node', kind: 'node' }, { key: 'event', kind: 'event' }] },
@@ -2461,6 +3051,41 @@ const touch = () => store();
     contains: { k: 'bool', cat: 'Operators', parts: [{ key: 'a', kind: 'expr', def: 'apple pie' }, 'contains', { key: 'b', kind: 'expr', def: 'pie' }, '?'] },
     tonum: { k: 'rep', cat: 'Operators', parts: ['convert', { key: 'a', kind: 'expr', def: '12' }, 'to number'] },
     totext: { k: 'rep', cat: 'Operators', parts: ['convert', { key: 'a', kind: 'expr', def: 12 }, 'to text'] },
+    // the app kit: commands, documents, questions, files, storage
+    cmd: { k: 'stack', cat: 'App', parts: ['run command', { key: 'v', kind: 'expr', def: 'palette' }] },
+    docdo: { k: 'stack', cat: 'App', parts: ['in document', { key: 'node', kind: 'node' }, 'do', { key: 'cmd', kind: 'op', ops: 'doccmd' }, 'with', { key: 'v', kind: 'expr', def: '' }] },
+    isoncmd: { k: 'bool', cat: 'App', parts: ['command', { key: 'a', kind: 'expr', def: 'bold' }, 'is on?'] },
+    whenshort: { k: 'hat', cat: 'Events', parts: ['when shortcut', { key: 'key', kind: 'text', def: 'mod+s' }, 'is pressed'] },
+    toast: { k: 'stack', cat: 'App', parts: ['show message', { key: 'v', kind: 'expr', def: 'Saved' }] },
+    askq: { k: 'stack', cat: 'App', parts: ['ask', { key: 'v', kind: 'expr', def: 'What is your name?' }, 'and wait'] },
+    answer: { k: 'rep', cat: 'App', parts: ['answer'] },
+    yesno: { k: 'c', cat: 'App', els: true, parts: ['if people say yes to', { key: 'v', kind: 'expr', def: 'Delete this?' }] },
+    saveval: { k: 'stack', cat: 'App', parts: ['remember', { key: 'v', kind: 'expr', def: 'hello' }, 'as', { key: 'k', kind: 'expr', def: 'note' }] },
+    loadval: { k: 'rep', cat: 'App', parts: ['remembered', { key: 'a', kind: 'expr', def: 'note' }, 'or', { key: 'b', kind: 'expr', def: '' }] },
+    forgetval: { k: 'stack', cat: 'App', parts: ['forget', { key: 'v', kind: 'expr', def: 'note' }] },
+    pickfile: { k: 'c', cat: 'App', els: true, parts: ['let people open a', { key: 'how', kind: 'op', ops: 'filehow' }, 'file', { key: 'v', kind: 'expr', def: '.txt,.md,.kd' }] },
+    filepart: { k: 'rep', cat: 'App', parts: ['opened file', { key: 'part', kind: 'op', ops: 'filepart' }] },
+    savefile: { k: 'stack', cat: 'App', parts: ['download', { key: 'v', kind: 'expr', def: 'Hello' }, 'as file', { key: 'n', kind: 'expr', def: 'hello.txt' }] },
+    copytx: { k: 'stack', cat: 'App', parts: ['copy', { key: 'v', kind: 'expr', def: 'Hello' }] },
+    openweb: { k: 'stack', cat: 'App', parts: ['open web page', { key: 'v', kind: 'expr', def: 'https://radii-office.com' }] },
+    themeset: { k: 'stack', cat: 'App', parts: ['use the colors', { key: 'name', kind: 'op', ops: 'themes' }] },
+    pagetitle: { k: 'stack', cat: 'App', parts: ['name the browser tab', { key: 'v', kind: 'expr', def: 'My app' }] },
+    // My blocks: name a stack, then run it from anywhere with a value
+    mydef: { k: 'hat', cat: 'Functions', parts: ['define', { key: 'name', kind: 'text', def: 'my block' }] },
+    callmine: { k: 'stack', cat: 'Functions', parts: ['do', { key: 'name', kind: 'text', def: 'my block' }, 'with', { key: 'v', kind: 'expr', def: '' }] },
+    mine: { k: 'rep', cat: 'Functions', parts: ['given value'] },
+    each: { k: 'c', cat: 'Lists', parts: ['for each item of', { key: 'v', kind: 'expr', def: 'list' }] },
+    eachitem: { k: 'rep', cat: 'Lists', parts: ['this item'] },
+    eachno: { k: 'rep', cat: 'Lists', parts: ['number of this item'] },
+    setlist: { k: 'stack', cat: 'Lists', parts: ['make list', { key: 'name', kind: 'var' }, 'from', { key: 'v', kind: 'expr', def: '' }] },
+    // text
+    splittx: { k: 'rep', cat: 'Text', parts: ['split', { key: 'a', kind: 'expr', def: 'a,b,c' }, 'by', { key: 'by', kind: 'op', ops: 'splitby' }, { key: 'b', kind: 'expr', def: ',' }] },
+    jointx: { k: 'rep', cat: 'Text', parts: ['list', { key: 'a', kind: 'expr', def: '' }, 'as text with', { key: 'b', kind: 'expr', def: ', ' }, 'between'] },
+    replacetx: { k: 'rep', cat: 'Text', parts: ['in', { key: 'a', kind: 'expr', def: 'red car' }, 'replace', { key: 'b', kind: 'expr', def: 'red' }, 'with', { key: 'c', kind: 'expr', def: 'blue' }] },
+    parttx: { k: 'rep', cat: 'Text', parts: ['letters of', { key: 'a', kind: 'expr', def: 'Omicron' }, 'from', { key: 'b', kind: 'expr', def: 1 }, 'to', { key: 'c', kind: 'expr', def: 3 }] },
+    casetx: { k: 'rep', cat: 'Text', parts: [{ key: 'a', kind: 'expr', def: 'hello' }, 'in', { key: 'how', kind: 'op', ops: 'casehow' }] },
+    whereis: { k: 'rep', cat: 'Text', parts: ['place of', { key: 'a', kind: 'expr', def: 'pie' }, 'in', { key: 'b', kind: 'expr', def: 'apple pie' }] },
+    now: { k: 'rep', cat: 'Text', parts: ['current', { key: 'part', kind: 'op', ops: 'nowpart' }] },
     beep: { k: 'stack', cat: 'Output', parts: ['play beep', { key: 'v', kind: 'expr', def: 440 }, 'Hz'] }
   };
   // "set position of Button to x [ ] y [ ]" and "set size ... width [ ] height [ ]": two inputs, each takes a number (pixels) or an Offset Value
@@ -3008,7 +3633,8 @@ function drawProps(box) {
 function propField(n, d) {
   const [key, label, kind, , o0] = d, o = o0 || {}, p = n.props, redraw = () => liveUpdate(); let inp;
   const val = () => (p[key] == null ? (o.def != null ? o.def : '') : p[key]);
-  if (Array.isArray(kind)) { inp = el('select'); kind.forEach((x) => { const op = el('option', '', x); op.value = x; if (p[key] === x) op.selected = true; inp.appendChild(op); }); inp.addEventListener('change', () => { p[key] = inp.value; redraw(); }); }
+  if (kind === 'nodepick') { inp = el('select'); [['', key === 'target' ? 'The first document' : 'Nothing']].concat(proj.nodes.filter((x) => x !== n && (key === 'target' ? x.type === 'document' : !isMod(x))).map((x) => [x.name, x.name])).forEach((x) => { const op = el('option', '', esc(x[1])); op.value = x[0]; if ((p[key] || '') === x[0]) op.selected = true; inp.appendChild(op); }); inp.addEventListener('change', () => { p[key] = inp.value; redraw(); }); }
+  else if (Array.isArray(kind)) { inp = el('select'); kind.forEach((x) => { const op = el('option', '', x); op.value = x; if (p[key] === x) op.selected = true; inp.appendChild(op); }); inp.addEventListener('change', () => { p[key] = inp.value; redraw(); }); }
   else if (kind === 'bool') { const w = el('label', 'switch'); inp = el('input'); inp.type = 'checkbox'; inp.checked = key === 'visible' || key === 'enabled' ? p[key] !== false : !!p[key]; inp.addEventListener('change', () => { p[key] = inp.checked; redraw(); }); w.append(inp, el('i')); return fieldRow(label, w, 'row-sw'); }
   else if (kind === 'color') { const w = el('div', 'colorbox'); inp = el('input'); inp.type = 'color'; const hex = /^#[0-9a-f]{6}$/i.test(p[key] || '') ? p[key] : '#ffffff'; inp.value = hex; const t = el('input', 'hex'); t.value = (p[key] || '').toUpperCase(); t.placeholder = 'none'; t.spellcheck = false;
     inp.addEventListener('input', () => { p[key] = inp.value; t.value = inp.value.toUpperCase(); redraw(); }); t.addEventListener('change', () => { const v = t.value.trim(); if (v === '' || /^#[0-9a-f]{6}$/i.test(v)) { p[key] = v; if (v) inp.value = v; redraw(); } else t.value = (p[key] || '').toUpperCase(); }); w.append(inp, t); return fieldRow(label, w); }
@@ -3180,7 +3806,7 @@ const RPL = typeof OmiRipple === 'function' ? OmiRipple() : null;      // only f
 const hasCodeText = (c) => /^[ \t]*[^#\s]/m.test(String(c || ''));
 const KW_SET = new Set(RPL ? RPL.KW : []), BI_SET = new Set(RPL ? RPL.builtins() : []);
 const APP_NAMES = ['app', 'user', 'vars', 'storage', 'http', 'say', 'emit', 'after', 'every'];
-const APP_MEMBERS = { say: 'show a message', emit: 'send a signal to blocks and code', on: 'listen for a signal', after: 'run a function after some seconds', every: 'run a function again and again', vars: 'the variables the blocks use', storage: 'save things for next time', node: 'find a node by name', nodes: 'all the nodes', create: 'make a new component while running', width: 'app width in px', height: 'app height in px', title: 'the project name', stop: 'stop the app', beep: 'play a beep' };
+const APP_MEMBERS = { toast: 'a small message that goes away', ask: 'ask a question and get the answer', confirm: 'a yes or no question', command: 'run a command, like "bold" or "open:Dialog"', copy: 'copy text', theme: 'change the colors: carbon, paper, poolside...', open_file: 'let people open a file: name, text, size', save_file: 'download text as a file', shortcut: 'run a function on a key, like "mod+s"', say: 'show a message', emit: 'send a signal to blocks and code', on: 'listen for a signal', after: 'run a function after some seconds', every: 'run a function again and again', vars: 'the variables the blocks use', storage: 'save things for next time', node: 'find a node by name', nodes: 'all the nodes', create: 'make a new component while running', width: 'app width in px', height: 'app height in px', title: 'the project name', stop: 'stop the app', beep: 'play a beep' };
 const NODE_METHODS = { click: 'press it', focus: 'put the cursor in it', clear: 'empty it', start: 'start a timer', stop: 'stop a timer', show: 'make it visible', hide: 'hide it', move: 'move(x, y)', resize: 'resize(width, height)', on: 'on("clicked", function)', remove: 'delete it', add: 'add("label", text="Hi")', find: 'find a child by name' };
 const NODE_ALWAYS = ['x', 'y', 'width', 'height', 'name', 'type', 'parent', 'children', 'visible'];
 const MOD_MEMBERS = (() => { const o = {}; if (!RPL) return o; try { const ip = new RPL.Interp({}); Object.keys(ip.mods).forEach((m) => { o[m] = Object.keys(ip.mods[m].attrs); }); } catch (e) { /* no completions for modules */ } o.http = ['get', 'post', 'put', 'delete']; o.storage = ['get', 'set', 'delete', 'keys']; o.user = ['caret']; o.caret = ['loc', 'x', 'y', 'pos', 'selected', 'text', 'insert', 'move', 'start', 'end', 'to', 'delete', 'select']; return o; })();
@@ -3501,7 +4127,7 @@ const SNIPPETS = [
 const REFERENCE = [
   ['Language', [['Variables', 'x = 5\nname = "Ada"\nok = True\nnothing = None\n'], ['Lists', 'fruits = ["apple", "kiwi"]\nfruits.append("fig")\nprint(fruits[0], len(fruits), fruits[-1])\n'], ['Dictionaries', 'd = {"a": 1}\nd["b"] = 2\nprint(d.get("c", 0), list(d.keys()))\n'], ['Slices', 's = "hello"\nprint(s[1:3], s[::-1], s[-2:])\n'], ['Lambda and sorting', 'words = ["pear", "fig", "apple"]\nprint(sorted(words, key=len))\nprint(list(map(lambda w: w.upper(), words)))\n'], ['Unpacking', 'a, b = 1, 2\nfirst, *rest = [1, 2, 3]\n'], ['Inheritance', 'class Dog(Animal):\n    def speak(self):\n        return super().speak() + " Woof!"\n'], ['Raise an error', 'if x < 0:\n    raise ValueError("x must be positive")\n'], ['import another unit', 'import helpers\nfrom helpers import hello\n']]],
   ['Objects (your components)', [['Read and set properties', 'Title.text = "Hi"\nTitle.color = "#ef4444"\nprint(Input.value)\n'], ['Move and resize', 'Box.move(40, 80)\nBox.resize(300, 120)\nBox.x = 100\n'], ['Show / hide', 'Panel.hide()\nPanel.show()\nPanel.visible = False\n'], ['Events by name', 'def Button_clicked():   # Name_event\n    pass\n'], ['Events with on()', '@Button.on("clicked")\ndef pressed():\n    pass\n\nSlider.on("changed", lambda v: print(v))\n'], ['Find a component', 'btn = app.node("Button")\nprint(btn.type, btn.name)\n'], ['Make components while running', 'row = List.add("label", text="Item", size=18)\nrow.remove()\n']]],
-  ['App', [['Messages', 'say("Hello!")\n'], ['Variables shared with blocks', 'vars.score = 10\nprint(vars["score"])\n'], ['Signals', 'emit("go", 1)\napp.on("go", lambda v: print(v))\n'], ['Timers', 'every(1, tick)\nafter(5, finish)\n'], ['Storage', 'storage.set("k", [1, 2])\nprint(storage.get("k"))\n'], ['Web requests', 'r = http.get("https://example.com/data.json")\nprint(r.status, r.json())\n'], ['Beep', 'app.beep(660)\n']]],
+  ['App', [['Messages', 'say("Hello!")\n'], ['Variables shared with blocks', 'vars.score = 10\nprint(vars["score"])\n'], ['Signals', 'emit("go", 1)\napp.on("go", lambda v: print(v))\n'], ['Timers', 'every(1, tick)\nafter(5, finish)\n'], ['Storage', 'storage.set("k", [1, 2])\nprint(storage.get("k"))\n'], ['Web requests', 'r = http.get("https://example.com/data.json")\nprint(r.status, r.json())\n'], ['Beep', 'app.beep(660)\n'], ['Ask and confirm', 'name = app.ask("Your name?")\nif app.confirm("Save it?"):\n    app.toast("Saved, " + name)\n'], ['Shortcut', '@app.shortcut("mod+s")\ndef save():\n    app.toast("Saved")\n'], ['Open and save files', 'f = app.open_file(".txt")\nif f:\n    app.save_file("copy.txt", f.text)\n'], ['Use a Document', 'Document.do("bold")\nDocument.insert("# A heading")\nprint(Document.words, Document.headings())\nDocument.do("export:docx")\n']]],
   ['Modules', [['math', 'import math\nprint(math.sqrt(16), math.pi, math.floor(2.7))\n'], ['random', 'import random\nrandom.choice(["a", "b"])\nrandom.randint(1, 10)\n'], ['json', 'import json\ntext = json.dumps({"a": [1, 2]}, indent=2)\ndata = json.loads(text)\n'], ['re', 'import re\nm = re.search(r"(\\d+)", "room 42")\nprint(m.group(1))\n'], ['time and datetime', 'import time\nfrom datetime import datetime\nprint(datetime.now().strftime("%H:%M"))\n']]]
 ];
 function drawCodeBox() {
@@ -3609,7 +4235,7 @@ function openTest() {
 function closeTest() { if (!test) return; test.rt.stop(); if (test.ro) test.ro.disconnect(); test = null; $('troot').textContent = ''; $('testmode').hidden = true; }
 $('test').addEventListener('click', () => { if (test) closeTest(); else openTest(); }); $('tstop').addEventListener('click', closeTest);
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && test) { closeTest(); return; }
+  if (e.key === 'Escape' && test) { if (!test.rt.kit || !Object.keys(test.rt.kit.docs).length) closeTest(); /* big apps use Esc themselves: the Close button ends the test */ return; }
   if (!(app.contains(e.target) || e.target === document.body) || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable || test) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); goHist(e.shiftKey ? 1 : -1); }
   else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); goHist(1); }
@@ -3662,20 +4288,21 @@ $('file').addEventListener('change', (e) => { const f = e.target.files[0]; if (!
 async function exportHtml(inlineSuave) {
   const usesSuave = proj.nodes.some((n) => n.type === 'suave') || JSON.stringify(proj.nodes.map((n) => n.script || [])).indexOf('"t":"suave') >= 0;
   let sv = '';
+  const KITT = ['document', 'ribbon', 'tabs', 'menu', 'outline', 'dialog'], KITB = /"t":"(cmd|docdo|isoncmd|whenshort|toast|askq|answer|yesno|saveval|loadval|forgetval|pickfile|filepart|savefile|copytx|openweb|themeset)"/, usesKit = proj.nodes.some((n) => KITT.includes(n.type)) || KITB.test(JSON.stringify(proj.nodes.map((n) => n.script || []))) || units().some((u) => /app\.(toast|ask|confirm|command|copy|theme|open_file|save_file|shortcut)/.test(u.code));
   if (usesSuave) {
     if (inlineSuave) { try { const r = await fetch(window.OMI_SUAVE_URL || 'suave.js'); if (!r.ok) throw 0; sv = '<script>' + (await r.text()).replace(/<\/script/gi, '<\\/script') + '<\/script>'; } catch (e) { say('Could not get Suave to put inside the file. Check your connection and try again.'); return; } }
     else sv = '<script>window.OMI_SUAVE_URL="https://radii-office.com/omicron/apps/suave.js";<\/script>';
   }
   // the app's own styles: every rule about .rt-* parts (text box styles, frame styles, input styles that start with :is(...), HTML elements), but nothing about the editor itself
-  const ours = (r) => { const t = r.cssText; if (r.cssRules && !r.selectorText) return /\.rt-/.test(t) && !/#screen|#mscreen|\.sp-pv|\.omi|#mstage/.test(t) && !(r.cssRules.length && Array.from(r.cssRules).some((x) => x.selectorText && !/\.rt-/.test(x.selectorText))); return /\.rt-/.test(r.selectorText || '') && !/#screen|#mscreen|\.sp-pv|\.omi|#mstage/.test(r.selectorText); };
+  const ours = (r) => { const t = r.cssText; if (/^::highlight\(omi/.test(t) || /^:where\(\.rt-kf/.test(t)) return usesKit; if (r.cssRules && !r.selectorText) return /\.rt-/.test(t) && !/#screen|#mscreen|\.sp-pv|\.omi|#mstage/.test(t) && !(r.cssRules.length && Array.from(r.cssRules).some((x) => x.selectorText && !/\.rt-/.test(x.selectorText))); return /\.rt-/.test(r.selectorText || '') && !/#screen|#mscreen|\.sp-pv|\.omi|#mstage/.test(r.selectorText); };
   const css = Array.from(document.styleSheets).map((sh) => { try { return Array.from(sh.cssRules).filter(ours).map((r) => r.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
   // the same ground rules the editor's preview stands on, so every box, font and input measures exactly the same in the downloaded page
-  const base = '*,*::before,*::after{box-sizing:border-box}:where(#app,#app *){font-family:"DM Sans",system-ui,sans-serif}:where(#app) :is(button,input,select,textarea){font:inherit;color:inherit}:where(#app) button{cursor:pointer}[hidden]{display:none!important}';
-  const kd = proj.nodes.some((n) => (n.type === 'canvas' && n.props.mode === 'text') || (n.type === 'label' && n.props.kd)) ? '<script>window.__KeydownNoAuto=true;window.KD_ENGINE_URL="https://radii-office.com/Keydown.js?v=20261231b";<\/script><script src="https://radii-office.com/docs/kd-dark.js?v=20261402c"><\/script>' : '';
+  const base = '*,*::before,*::after{box-sizing:border-box}:where(#app,#app *:not(.rt-kf,.rt-kf *)){font-family:"DM Sans",system-ui,sans-serif}:where(#app) :is(button,input,select,textarea){font:inherit;color:inherit}:where(#app) button{cursor:pointer}[hidden]{display:none!important}';
+  const kd = proj.nodes.some((n) => (n.type === 'canvas' && n.props.mode === 'text') || n.type === 'document' || (n.type === 'label' && n.props.kd)) ? '<script>window.__KeydownNoAuto=true;window.KD_ENGINE_URL="https://radii-office.com/Keydown.js?v=20261231b";<\/script><script src="https://radii-office.com/docs/kd-dark.js?v=20261402c"><\/script>' : '';
   // Vadivam icons: an exported app carries only the icons it mentions (any word in the project that is an icon name), so it needs nothing from the internet
-  let vi = ''; { const set = window.PHV_ALL || {}, words = new Set((JSON.stringify(proj.nodes).toLowerCase().match(/[a-z][a-z0-9-]*/g) || [])), used = {}; let any = false; Object.keys(set).forEach((k) => { if (words.has(k)) { used[k] = set[k]; any = true; } }); if (any && proj.nodes.some((n) => n.type === 'vicon' || (n.type === 'button' && n.props.icon) || JSON.stringify(n.script || []).indexOf('icon') >= 0)) vi = '<script>window.PHV_ALL=' + JSON.stringify(used).replace(/</g, '\\u003c') + ';<\/script>'; }
+  let vi = ''; { const set = window.PHV_ALL || {}, words = new Set(((JSON.stringify(proj.nodes).replace(/\\n/g, ' ') + ' x check play plus file folder lock pencil copy trash clock save download arrow-left house printer info star link quote message-square search table ').toLowerCase().match(/[a-z][a-z0-9-]*/g) || [])), used = {}; let any = false; Object.keys(set).forEach((k) => { if (words.has(k)) { used[k] = set[k]; any = true; } }); if (any && proj.nodes.some((n) => n.type === 'vicon' || KITT.includes(n.type) || (n.type === 'button' && n.props.icon) || JSON.stringify(n.script || []).indexOf('icon') >= 0)) vi = '<script>window.PHV_ALL=' + JSON.stringify(used).replace(/</g, '\\u003c') + ';<\/script>'; }
   const needRp = !!RPL && (units().some((u) => hasCodeText(u.code)) || JSON.stringify(proj.nodes.map((n) => n.script || [])).indexOf('"t":"py') >= 0);
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(proj.name) + '</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>' + base + 'html,body{margin:0;height:100%;font:500 16px "DM Sans",system-ui,sans-serif;color:#14161f}#app{height:100%;overflow:auto;position:relative}' + css + '</style></head><body><div id="app"></div>' + kd + vi + sv + '<script>window.__KeydownNoAuto=true;const PROJECT = ' + JSON.stringify(runCopy()).replace(/</g, '\\u003c') + ';\n' + (needRp ? window.OmiRipple.toString() + '\n' : '') + window.OmiRT.toString() + '\nconst root = document.getElementById("app"); RT(PROJECT, root, {}); const s = root.querySelector(".rt-box"); if (s) { s.style.background = PROJECT.nodes[0].props.bg || "#fff"; }<\/script></body></html>';
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(proj.name) + '</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>' + base + 'html,body{margin:0;height:100%;font:500 16px "DM Sans",system-ui,sans-serif;color:#14161f}#app{height:100%;overflow:auto;position:relative}' + css + '</style></head><body><div id="app"></div>' + kd + vi + sv + '<script>window.__KeydownNoAuto=true;const PROJECT = ' + JSON.stringify(runCopy()).replace(/</g, '\\u003c') + ';\n' + (needRp ? window.OmiRipple.toString() + '\n' : '') + (usesKit ? window.OmiKit.toString() + '\n' : '') + window.OmiRT.toString() + '\nconst root = document.getElementById("app"); RT(PROJECT, root, {}); const s = root.querySelector(".rt-box"); if (s) { s.style.background = PROJECT.nodes[0].props.bg || "#fff"; }<\/script></body></html>';
   dl(new Blob([html], { type: 'text/html' }), (proj.name || 'app').replace(/[^\w -]+/g, '') + '.html');
 }
 
@@ -3749,6 +4376,447 @@ const SAMPLES = {
   }
 };
 
+
+/* ---- 31-writeout.js ---- */
+/* Omicron editor: the "Writeout" sample. Writeout, rebuilt out of Omicron pieces only: a Ribbon, a Document, an Outline, a switch, a status line, a right-click menu and blocks. Change anything you like. */
+const WRITEOUT_RIBBON = `# Write
+## Clipboard
+- clipboard | Paste | paste
+- scissors | Cut | cut
+- copy | Copy | copy
+/
+- eraser | Exit Formatting | exit
+- undo | Undo | undo
+- redo | Redo | redo
+## Font
+? Font | font | JetBrains Mono, Roboto, Space Grotesk, Comic Neue, DM Sans, Inter, Lora, Merriweather, Playfair Display, Open Sans, Lato, Montserrat, Source Serif 4, EB Garamond, IBM Plex Sans, IBM Plex Mono | 132
+n Font size | size
+? Weight | weight | Light=300, Normal=400, Medium=500, Semi Bold=600, Bold=700, Extra Bold=800, Black=900 | 92
+/
+. bold | Bold | bold | Bold
+. italic | Italic | italic | Italic
+. underline | Underline | underline | Underline
+  Red | wrap:[R]__...__
+  Orange | wrap:[O]__...__
+  Green | wrap:[G]__...__
+  Blue | wrap:[B]__...__
+  Purple | wrap:[PR]__...__
+  ---
+  Wavy | wavy
+. strikethrough | Strikethrough | strike | Strikethrough
+. code | Code | code | Inline code
+. superscript | Superscript | sup | Superscript
+. subscript | Subscript | sub | Subscript
+. sparkles | Text effects | | Text effects
+  Small caps | sc
+  Emphasis dots | dots
+  Dim | dim
+  Capitals | upper
+  Wide | spaced
+  Glow | glow
+  Shadow | shadow
+  Outline | outline
+  Rainbow | rainbow
+  Redact | redact
+  Boxed | boxed
+  Overline | overline
+  Keyboard key | kbd
+  Blink | blink
+  Flip | flip
+. message-square | Tooltip underline | tooltip | Underline with a note
+~ baseline | Font color | color
+. highlighter | Highlight | highlight:Y | Highlight
+  Yellow | highlight:Y
+  Orange | highlight:O
+  Red | highlight:R
+  Pink | highlight:PK
+  Green | highlight:G
+  Cyan | highlight:C
+  Blue | highlight:B
+. bubbles | Gel chips | bubble:C | Gel chips
+  Red | bubble:R
+  Orange | bubble:O
+  Yellow | bubble:Y
+  Green | bubble:G
+  Cyan | bubble:C
+  Blue | bubble:B
+  Purple | bubble:PR
+  Pink | bubble:PK
+  ---
+  Gel orb, red | wrap:=R=...=R=
+  Gel orb, orange | wrap:=O=...=O=
+  Gel orb, green | wrap:=G=...=G=
+  Gel orb, cyan | wrap:=C=...=C=
+  Gel orb, blue | wrap:=B=...=B=
+. tag | Chips | | Chips
+  Pill | chip:cyan pill
+  Tag | chip:red tag
+  Ticket | chip:orange ticket
+  Arrow | chip:blue arrow
+  Stamp | chip:red stamp
+  Sticker | chip:yellow sticker
+. type | Change case | | Change case
+  UPPERCASE | case:upper
+  lowercase | case:lower
+  Title Case | case:title
+  Sentence case | case:sentence
+## Paragraph
+. list | Bullets | style:bullets | Bullets
+. list-checks | Checklist | style:todo | Checklist
+. hash | Numbers | style:numbers | Numbering
+. arrow-left | Outdent | outdent | Decrease indent
+. arrow-right | Indent | indent | Increase indent
+/
+. align-left | Left | align:left | Align left
+. align-center | Center | align:center | Center
+. align-right | Right | align:right | Align right
+. align-justify | Justify | align:justify | Justify
+. quote | Quote | style:quote | Quote
+. arrow-down | Sort | sort:az | Sort A to Z
+  Sort A to Z | sort:az
+  Sort Z to A | sort:za
+## Styles
+! normal | Normal | style:p
+! h1 | Heading 1 | style:h1
+! h2 | Heading 2 | style:h2
+! h3 | Heading 3 | style:h3
+! sparkle | Keydown\\nStyles | styles
+! search | Recall\\nKeydown | recall
+! layers | More | |
+  Heading 4 | style:h4
+  Heading 5 | style:h5
+  Heading 6 | style:h6
+  Mega header | style:mega
+  Subtext | style:subtext
+  Callout | style:callout
+  Pull quote | style:pull
+## Editing
+- search | Find | find
+- replace | Replace | replace
+/
+- pointer | Select all | selectall
+- eraser | Clear formatting | clear
+## More
+! bookmark | Margin\\nMarks | |
+  Cyan bar | bar:cyan
+  Red bar | bar:red
+  Orange dashed bar | bar:orange dashed
+  Gel bar | bar:blue gel
+  No bar | bar:none
+  ---
+  Words in the margin | marginmark
+# Insert
+## Pages
+! file | New\\nPage | newpage
+- minus | Divider | |
+  Plain | divider
+  Wavy | divider:wavy
+  Gel | divider:gel
+  Notched | divider:notched
+  Poolside | divider:poolside
+/
+- square | Blank space | |
+  Box | blank
+  Lines | blank:lines
+  Grid | blank:grid
+  Dots | blank:dots
+## Tables
+! table | Table | table
+  2 x 2 | table:2x2
+  3 x 3 | table:3x3
+  4 x 4 | table:4x4
+  5 x 3 | table:5x3
+  ---
+  Choose a size... | table
+## Illustrations
+! image | Picture | picture
+  From this computer | picture
+  From the web | webpicture
+! paintbrush | Ink\\nDrawing | draw
+- layers | Image on top | overlay
+- paperclip | File | attach
+/
+- box | 3D scene | scene
+## Links
+- link | Link | link
+- bookmark | Bookmark | bookmark
+  Add a bookmark | bookmark
+  All bookmarks | bookmarks
+/
+- route | Cross-reference | crossref
+## Header & Footer
+! frame | Header &\\nFooter | header
+## Text
+- type | Drop cap | dropcap
+- calendar | Date | date
+/
+- scroll-text | Lorem ipsum | lorem
+- notebook | Quick parts | quickparts
+- clock | Timestamp | timestamp
+## Symbols
+! omega | Symbols | symbols
+! sparkle | Custom\\nEmoji | emoji
+! sigma | Equation | equation
+  On its own line | equation
+  Inside the text | equation:inline
+  ---
+  Fraction | equation:\\frac{a}{b}
+  Square root | equation:\\sqrt{x}
+  Sum | equation:\\sum_{i=1}^{n} i
+  Integral | equation:\\int_0^1 x\\,dx
+## Keydown
+! blocks | Cards &\\nBlocks | |
+  Progress bar | progress
+  Countdown | countdown
+  Star rating | rating
+  Steps | steps
+  Stat tiles | stats
+  Foldout | fold
+  Timeline | timeline
+  ---
+  Chart | chart
+  Poll | poll
+  Quiz question | quiz
+  Timer | timer
+  Map | map
+  ---
+  Document
+    Cover page | cover
+    Box | box
+    Note box | note
+    Warning box | warning
+    Columns | columns
+    Tabs | tabs
+    FAQ | faq
+    Cards | cards
+    Pull quote | pullquote
+    Theorem | theorem
+    Abstract | abstract
+    Checklist | checklist
+    Pros and cons | proscons
+    Agenda | agenda
+    Glossary | glossary
+    Footnotes list | footnotes
+    Signature lines | signatures
+    Contact card | contact
+    Stamp | stamp
+! code | Code\\nBlock | codeblock
+! badge | Badge | badge
+! notebook | Templates | templates
+# Page
+## Page Setup
+! frame | Margins | |
+  Normal (1 in) | margin:96
+  Narrow (0.5 in) | margin:48
+  Moderate (0.75 in) | margin:72
+  Wide (1.5 in) | margin:144
+  None | margin:0
+  ---
+  Custom... | margin:custom
+! smartphone | Orientation | |
+  Portrait | orient:portrait
+  Landscape | orient:landscape
+! ruler | Size | |
+  Letter | paper:letter
+  A4 | paper:a4
+  Legal | paper:legal
+  A5 | paper:a5
+  Tabloid | paper:tabloid
+## Pages
+! files | Pages\\nView | layout:pages
+! printer | Print\\nPreview | printpreview
+! eye | Color\\nPreview | |
+  Normal | preview:none
+  Black and white | preview:gray
+  Red-blind | preview:red
+  Green-blind | preview:green
+  Blue-blind | preview:blue
+! hash | Page Number\\nFormat | |
+  1, 2, 3 | numfmt:1
+  i, ii, iii | numfmt:roman
+  I, II, III | numfmt:ROMAN
+  a, b, c | numfmt:letters
+x Page Numbers | numbers
+## Page Background
+! moon | Dark\\nDocument | dark
+! droplet | Watermark | |
+  DRAFT | watermark:DRAFT
+  CONFIDENTIAL | watermark:CONFIDENTIAL
+  SAMPLE | watermark:SAMPLE
+  Your own... | watermark
+  None | watermark:none
+! square | Page\\nBorder | |
+  Thin | border:thin
+  Double | border:double
+  Dashed | border:dashed
+  Accent | border:accent
+  None | border:none
+## Paragraph
+! list | Line\\nSpacing | |
+  1.0 | spacing:1
+  1.15 | spacing:1.15
+  1.5 | spacing:1.5
+  1.7 | spacing:1.7
+  2.0 | spacing:2
+  2.5 | spacing:2.5
+- arrow-right | Indent | indent
+/
+- arrow-left | Outdent | outdent
+## Headers
+! type | Plain\\nHeaders | plain
+# Cite
+## Table of Contents
+! list | Table of\\nContents | toc
+- refresh-cw | Update table | updatetoc
+## Footnotes
+! hash | Insert\\nFootnote | footnote
+## Cross-references
+! link | Cross-\\nreference | crossref
+- refresh-cw | Update refs | refs
+## Captions
+! tag | Insert\\nCaption | |
+  Figure | caption:Figure
+  Table | caption:Table
+  Equation | caption:Equation
+- list | Table of figures | captions
+## Citations
+! quote | Insert\\nCitation | cite
+! library | Sources | sources
+! book | Bibliography | |
+  APA | bibliography:apa
+  MLA | bibliography:mla
+  Chicago | bibliography:chicago
+## Mail Merge
+! mails | Mail\\nMerge | mailmerge
+! paperclip | Merge\\nField | field
+# Review
+## Proofing
+! hash | Word\\nCount | wordcount
+! search | Find &\\nReplace | replace
+x AutoCorrect | autocorrect
+## Comments
+! message-square | New\\nComment | comment
+- list | All comments | comments
+/
+x Show comments | showcomments
+## Tracking
+! pen | Track\\nChanges | track
+- check | Accept all | accept
+- x | Reject all | reject
+/
+- arrow-right | Next change | nextchange
+! eye | Markup | |
+  All markup | markup:all
+  Simple (hide deletions) | markup:simple
+## Speech
+! volume-2 | Read\\nAloud | readaloud
+## Keydown
+! code | Un-\\nformat | unformat
+! check | Re-\\nformat | reformat
+## Annotator
+! highlighter | Annotator | |
+  Yellow pen | highlighter:#Y#...##
+  Pink pen | highlighter:#PK#...##
+  Green pen | highlighter:#G#...##
+  Blue ink | highlighter:#B(...)
+  Red ink | highlighter:#R(...)
+  ---
+  Stop | highlighter
+! paintbrush | Ink\\nDrawing | draw
+! list | All\\nMarks | marks
+## Writing
+! glasses | Readability | readability
+! goal | Word\\nGoal | goal
+x Mark long sentences | longsentences
+## History
+! save | Save\\nVersion | saveversion
+! clock | Version\\nHistory | versions
+## Protect
+! lock | Protect\\nDocument | protect
+# View
+## Editing
+! pencil | Visual | mode:visual
+! code | Source | mode:source
+! palette | Code\\nTheme | |
+  Carbon | codetheme:carbon
+  Monokai | codetheme:monokai
+  Poolside | codetheme:poolside
+  Light | codetheme:light
+## Views
+! files | Pages | layout:pages
+! globe | Continuous | layout:continuous
+! maximize | Pageless | layout:pageless
+! focus | Focus | focus
+## Show
+x Navigation pane | toggle:Side
+/
+x Status bar | toggle:Status
+## Zoom
+! search | Zoom | |
+  50% | zoom:0.5
+  75% | zoom:0.75
+  90% | zoom:0.9
+  100% | zoom:1
+  125% | zoom:1.25
+  150% | zoom:1.5
+  200% | zoom:2
+! square | 100% | zoom:1
+! maximize | Page\\nWidth | zoom:width
+## Appearance
+! palette | Theme | |
+  Carbon | theme:carbon
+  Twilight | theme:twilight
+  Graphite | theme:graphite
+  Forest | theme:forest
+  Paper | theme:paper
+  Poolside | theme:poolside
+  Dawn | theme:dawn
+! fullscreen | Full\\nScreen | fullscreen
+# Utensils
+## Highlight
+! highlighter | Yellow | highlighter:#Y#...##
+! highlighter | Cyan gel | highlighter:#C#...#
+! highlighter | Red ink | highlighter:#R(...)
+! x | Stop | highlighter
+## Mine
+! plus | New\\nHighlighter | newpen
+! highlighter | My\\nHighlighters | pens
+# Help
+## Help
+! info | Help\\nDeck | helpdeck
+! keyboard | Shortcuts | shortcuts
+! book | Keydown\\nGuide | web:https://radii-office.com/docs.html#/keydown-start
+! search | Every\\ncommand | palette`;
+SAMPLES['Writeout (the whole app)'] = () => {
+  const g = (xs, xo, ys, yo, ws, w, hs, h) => ({ pos: { xs: xs, xo: xo, ys: ys, yo: yo }, dim: { xs: ws, xo: w, ys: hs, yo: h }, anchor: { x: 0, y: 0 } });
+  const st = (x, extra) => Object.assign({ size: 11.5, color: 'var(--kdim)', bold: true, align: 'left', valign: 'middle' }, extra, { text: x }), B = (...blocks) => [{ x: 20, y: 20, blocks: blocks }], rule = (o) => Object.assign({ free: true, bg: 'var(--kline)' }, o);
+  return { name: 'Writeout', theme: 'carbon', font: 'Inter', vars: {}, watch: {}, code: [], breaks: [], nodes: [
+    S('n1', 'screen', 'Screen', null, { free: true, bg: 'var(--kdeep)' }, [{ x: 20, y: 20, blocks: [{ t: 'when', node: 'n6', event: 'changed' }, { t: 'if', cond: { t: 'cmp', op: '>', a: { t: 'get', node: 'n6', prop: 'goal' }, b: { lit: 0 } }, body: [{ t: 'show', node: 'n13' }], els: [{ t: 'show', node: 'n13', on: false }] }] }]),
+    S('n6', 'document', 'Page', 'n1', Object.assign({ title: 'Main', size: 16.32 }, g(0, 236, 0, 40, 1, -236, 1, -66))),
+    S('n2', 'box', 'Side', 'n1', Object.assign({ free: true, bg: 'var(--kbg)' }, g(0, 0, 0, 40, 0, 236, 1, -66)), [{ x: 20, y: 20, blocks: [{ t: 'when', node: 'n4', event: 'command' }, { t: 'if', cond: { t: 'isvis', node: 'n2' }, body: [{ t: 'set', node: 'n6', prop: 'position', v: { lit: 236 }, v2: { lit: 40 } }, { t: 'set', node: 'n6', prop: 'size', v: { t: 'ofs', a: { lit: 100 }, b: { lit: -236 } }, v2: { t: 'ofs', a: { lit: 100 }, b: { lit: -66 } } }], els: [{ t: 'set', node: 'n6', prop: 'position', v: { lit: 0 }, v2: { lit: 40 } }, { t: 'set', node: 'n6', prop: 'size', v: { t: 'ofs', a: { lit: 100 }, b: { lit: 0 } }, v2: { t: 'ofs', a: { lit: 100 }, b: { lit: -66 } } }] }] }]),
+    S('n3', 'label', 'Navigation', 'n2', Object.assign(st('Navigation', { size: 13, color: 'var(--kfg)' }), g(0, 26, 0, 20, 1, -50, 0, 30))),
+    S('n5', 'outline', 'Outline', 'n2', Object.assign({ target: 'Page' }, g(0, 22, 0, 54, 1, -44, 1, -60))),
+    S('n14', 'box', 'SideLine', 'n2', rule(g(1, -1, 0, 0, 0, 1, 1, 0))),
+    S('n7', 'box', 'Status', 'n1', Object.assign({ free: false, dir: 'row', gap: 12, padding: 0, align: 'center', justify: 'start', bg: 'var(--kfoot)' }, g(0, 0, 1, -26, 1, 0, 0, 26))),
+    S('n17', 'box', 'StatusPad', 'n7', { bg: 'transparent', padding: 0, dim: { xs: 0, xo: 0, ys: 0, yo: 1 } }),
+    S('n8', 'label', 'PageNumber', 'n7', Object.assign(st('Page {{Page.current}} of {{Page.pages}}'), { dim: { xs: 0, xo: 96, ys: 1, yo: 0 } })),
+    S('n18', 'box', 'Line1', 'n7', { bg: 'var(--kline)', padding: 0, dim: { xs: 0, xo: 1, ys: 0, yo: 13 } }),
+    S('n9', 'label', 'Words', 'n7', Object.assign(st('{{Page.words}} words'), { dim: { xs: 0, xo: 74, ys: 1, yo: 0 } })),
+    S('n19', 'box', 'Line2', 'n7', { bg: 'var(--kline)', padding: 0, dim: { xs: 0, xo: 1, ys: 0, yo: 13 } }),
+    S('n10', 'label', 'Characters', 'n7', Object.assign(st('{{Page.characters}} characters'), { dim: { xs: 0, xo: 108, ys: 1, yo: 0 } })),
+    S('n20', 'box', 'Line3', 'n7', { bg: 'var(--kline)', padding: 0, dim: { xs: 0, xo: 1, ys: 0, yo: 13 } }),
+    S('n11', 'label', 'Name', 'n7', Object.assign(st('{{Page.title}}'), { dim: { xs: 0, xo: 150, ys: 1, yo: 0 } })),
+    S('n15', 'label', 'SavedNote', 'n7', Object.assign(st('{{Page.saved}}'), { dim: { xs: 0, xo: 80, ys: 1, yo: 0 } })),
+    S('n13', 'label', 'Goal', 'n7', Object.assign(st('{{Page.goalpct}}% of {{Page.goal}} words', { color: 'var(--kac)' }), { visible: false, dim: { xs: 0, xo: 150, ys: 1, yo: 0 } })),
+    S('n21', 'box', 'StatusLine', 'n1', rule(Object.assign(g(0, 0, 1, -26, 1, 0, 0, 1), { bg: '#0e7490' }))),
+    S('n12', 'tabs', 'Mode', 'n1', Object.assign({ look: 'switch', items: 'pencil | Visual | visual\ncode | Source | source', value: '{{Page.mode}}', command: 'mode:{value}', target: 'Page' }, g(1, -200, 1, -49, 0, 186, 0, 37))),
+    S('n4', 'ribbon', 'Ribbon', 'n1', Object.assign({ items: WRITEOUT_RIBBON, target: 'Page', logo: 'https://radii-office.com/writeout/favicon-96.png', title: '{{Page.title}}', right: 'search | Jump to anything | palette\nellipsis | More | \n  # Theme\n  Carbon | theme:carbon\n  Twilight | theme:twilight\n  Paper | theme:paper\n  Poolside | theme:poolside\n  ---\n  Shortcuts | shortcuts\n  Full screen | fullscreen' }, g(0, 0, 0, 0, 1, 0, 0, 40))),
+    S('n16', 'menu', 'RightClick', 'n1', { attach: 'Page', target: 'Page', items: 'scissors | Cut | cut | mod+x\ncopy | Copy | copy | mod+c\nclipboard | Paste | paste | mod+v\n---\nbold | Bold | bold | mod+b\nitalic | Italic | italic | mod+i\nunderline | Underline | underline | mod+u\n---\nsparkle | Keydown styles | styles | mod+j\nmessage-square | Comment | comment | mod+shift+m\nlink | Link | link\n---\ntype | Turn into | |\n  Normal | style:p\n  Heading 1 | style:h1\n  Heading 2 | style:h2\n  Heading 3 | style:h3\n  Quote | style:quote\n  Checklist | style:todo' })
+  ] };
+};
+
+/* ---- 32-start.js ---- */
+/* Omicron editor, last part: the public handle and the start. */
 // ---------- start ----------
 window.OmiBuilder = { project: () => proj, load: load, blank: blank, SAMPLES: SAMPLES, register: register, registerCategory: registerCategory, setMode: setMode, test: openTest, closeTest: closeTest, select: (id) => select(id), run: startMini, stop: stopMini, layout: () => LAYOUT, code: () => CE, runCode: runCode, stopCode: stopCode, goTo: goTo, unitsOf: units, ripple: () => RPL };
 let saved = null; try { saved = JSON.parse(localStorage.getItem('omicron_app_v1') || 'null'); } catch (e) { }
