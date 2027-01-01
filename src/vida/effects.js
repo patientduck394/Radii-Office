@@ -43,6 +43,7 @@
     fx_thresh: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
     fx_censor: '<rect x="3" y="9" width="18" height="6" rx="1" fill="currentColor"/>',
     fx_flip: '<path d="M12 3v18" stroke-dasharray="2 2.2"/><path d="M9 7 3.5 17H9z"/><path d="M15 7l5.5 10H15z"/>',
+    fx_hop: '<path d="M3 20h18"/><rect x="8.5" y="4" width="7" height="7" rx="1.5" transform="rotate(10 12 7.5)"/><path d="M4 17c0-4 1-7 2.5-9M20 17c0-4-1-7-2.5-9"/>',
     fx_wiggle: '<rect x="3" y="3" width="6" height="17" rx="1.5"/><rect x="12" y="11" width="9" height="9" rx="1.5"/>'
   });
 
@@ -70,6 +71,7 @@
     punch: { name: 'Zoom Punch', icon: 'fx_punch', group: 'Meme', desc: 'A sudden crash zoom that snaps in and eases back. Repeat it to pulse to the beat.', ps: [N('at', 'First punch at (s)', 0, 60, 0.05, 1), N('amount', 'Zoom', 1, 3, 0.01, 1.4), N('dur', 'Length (s)', 0.05, 2, 0.01, 0.35), B('repeat', 'Repeat', false), S('unit', 'Measure the repeat in', [['bpm', 'BPM (beats per minute)'], ['sec', 'Seconds between punches']], 'bpm'), Object.assign(N('bpm', 'Repeat speed (BPM, one punch per beat)', 6, 600, 1, 120), { when: (f) => f.unit !== 'sec' }), Object.assign(N('every', 'Every (s)', 0.1, 10, 0.05, 0.5), { when: (f) => f.unit === 'sec' })] },
     spin: { name: 'Dizzy Spin', icon: 'fx_spin', group: 'Meme', desc: 'The whole clip turns around and around (or wobbles from side to side).', ps: [N('speed', 'Turns per second', -3, 3, 0.05, 0.5), B('wobble', 'Wobble instead of spinning', false), N('angle', 'Wobble angle', 1, 45, 1, 12)] },
     flip: { name: 'Flip', icon: 'fx_flip', group: 'Meme', desc: 'The clip flips sideways around its middle: its width goes from normal through nothing to backwards (a negative scale), with a smooth ease in and out. Turn on Keep flipping and it flips back and forth, with a pause between flips.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 0), S('unit', 'Measure speed in', [['bpm', 'BPM (beats per minute)'], ['sec', 'Flips per second']], 'bpm'), Object.assign(N('bpm', 'Speed (BPM, one flip per beat)', 6, 480, 1, 90), { when: (f) => f.unit !== 'sec' }), Object.assign(N('speed', 'Flips per second', 0.1, 8, 0.05, 1.5), { when: (f) => f.unit === 'sec' }), B('repeat', 'Keep flipping', true), Object.assign(N('wait', 'Pause between flips (s)', 0, 10, 0.05, 0.5), { when: (f) => f.repeat !== false }), N('times', 'Stops after (0 = never)', 0, 60, 1, 0)] },
+    hop: { name: 'Hop', icon: 'fx_hop', group: 'Meme', desc: 'The clip hops straight up and drops back down, again and again, rocking from side to side so it lands leaning the other way each time.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 0), S('unit', 'Measure speed in', [['bpm', 'BPM (beats per minute)'], ['sec', 'Hops per second']], 'bpm'), Object.assign(N('bpm', 'Speed (BPM, one hop per beat)', 18, 480, 1, 125), { when: (f) => f.unit !== 'sec' }), Object.assign(N('speed', 'Hops per second', 0.3, 8, 0.01, 2.08), { when: (f) => f.unit === 'sec' }), N('height', 'Hop height (% of the clip)', 0, 200, 1, 44), N('tilt', 'Tilt (degrees, minus = other side first)', -45, 45, 0.5, 7), N('rise', 'Going up takes (% of a hop)', 10, 90, 1, 48), N('times', 'Stops after (0 = never)', 0, 60, 1, 0)] },
     wiggle: { name: 'Bounce', icon: 'fx_wiggle', group: 'Meme', desc: 'The clip squashes wide and slowly stretches back tall, then pops down fast, hopping up a little as it does, and does it again and again at the BPM you set. Turn on Reverse and each bounce plays backwards: a slow stretch up, then a quick drop down, in the same place. Made to match a motion built in Alight Motion.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 0), S('unit', 'Measure speed in', [['bpm', 'BPM (beats per minute)'], ['sec', 'Bounces per second']], 'bpm'), Object.assign(N('bpm', 'Speed (BPM)', 18, 480, 1, 107), { when: (f) => f.unit !== 'sec' }), Object.assign(N('speed', 'Bounces per second', 0.3, 8, 0.05, 1.79), { when: (f) => f.unit === 'sec' }), N('amount', 'Squash and stretch', 0, 1.5, 0.01, 1), N('hop', 'Hop up on the pop (%)', 0, 20, 0.1, 6), N('sink', 'Sink while it swells (%)', 0, 10, 0.1, 1.5), N('pop', 'Pop takes (% of a bounce)', 8, 60, 1, 29), S('anchor', 'Stands on', [['bottom', 'The ground (bottom edge)'], ['center', 'The middle']], 'bottom'), N('times', 'Stops after (0 = never)', 0, 60, 1, 0), B('reverse', 'Reverse (stretch up slowly, drop down fast)', false)] },
     censor: { name: 'Censor', icon: 'fx_censor', group: 'Meme', desc: 'A black bar or blocky pixels over one spot, for things that should not be seen.', ps: [S('style', 'Kind', [['bar', 'Black bar'], ['pixel', 'Pixels']], 'bar'), N('x', 'Across (%)', 0, 100, 1, 50), N('y', 'Down (%)', 0, 100, 1, 50), N('w', 'Width (%)', 5, 100, 1, 40), N('h', 'Height (%)', 3, 60, 1, 12)] },
     explosion: { name: 'Explosion', icon: 'fx_fire', group: 'Break', desc: 'Rings of fire burst out from the middle and grow outward, flames flood the picture, then burn out. The clip stays whole underneath. It only covers the object it is on (put it on the Camera to cover the whole screen).', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.6, 8, 0.05, 2.4), B('twin', 'Two explosions (off = just one)', true), Nw('rings', 'Rings (more = longer blast)', 1, 5, 1, 3, (g) => g.twin !== false), N('power', 'Size', 0.3, 2.5, 0.05, 1), N('intensity', 'Brightness', 0.2, 1.6, 0.05, 1), N('seed', 'Look (pick a number)', 1, 99, 1, 7), B('flash', 'Bright core', true), B('shock', 'Shock ring', true), B('inside', 'Keep it on the object (off = let it spill out)', true), N('shake', 'Camera shake (px)', 0, 40, 1, 8), B('repeat', 'Repeat the explosion', false), Nw('every', 'Repeat every (s)', 0.3, 30, 0.1, 3, (g) => !!g.repeat), Nw('times', 'How many times (0 = until the clip ends)', 0, 50, 1, 0, (g) => !!g.repeat)] },
@@ -91,7 +93,7 @@
     shadow: { name: 'Drop Shadow', icon: 'fx_shadow', group: 'Edge', desc: 'A soft shadow under the clip.', ps: [N('x', 'Across', -120, 120, 1, 14), N('y', 'Down', -120, 120, 1, 18), N('blur', 'Blur', 0, 80, 1, 18), C('color', 'Color', '#000000'), N('opacity', 'Opacity', 0, 1, 0.01, 0.55)] },
     outline: { name: 'Outline', icon: 'fx_outline', group: 'Edge', desc: 'A colored border around the shape of the clip.', ps: [N('width', 'Width (px)', 1, 40, 1, 6), C('color', 'Color', '#22d3ee')] }
   };
-  V.FX_ORDER = ['bend', 'memetext', 'deepfry', 'vhs', 'wasted', 'triggered', 'shades', 'bulge', 'speedlines', 'rainbow', 'threshold', 'emojirain', 'punch', 'spin', 'wiggle', 'flip', 'censor', 'explosion', 'lightning', 'shatter', 'cutout', 'chroma', 'glitch', 'rgbsplit', 'pixelate', 'glow', 'vignette', 'grain', 'duotone', 'mirror', 'wave', 'shake', 'flash', 'shadow', 'outline'];
+  V.FX_ORDER = ['bend', 'memetext', 'deepfry', 'vhs', 'wasted', 'triggered', 'shades', 'bulge', 'speedlines', 'rainbow', 'threshold', 'emojirain', 'punch', 'spin', 'hop', 'wiggle', 'flip', 'censor', 'explosion', 'lightning', 'shatter', 'cutout', 'chroma', 'glitch', 'rgbsplit', 'pixelate', 'glow', 'vignette', 'grain', 'duotone', 'mirror', 'wave', 'shake', 'flash', 'shadow', 'outline'];
   // Bend can be keyframed: Angle and Start of the clip's first Bend effect are clip properties (bend_angle, bend_start), like color and blur are
   V.bendOf = (clip) => (clip && clip.fxs ? clip.fxs.find((f) => f.type === 'bend') : null);
   V.BENDKEYS = [['Bend angle', 'angle', -180, 180, 1, 0], ['Bend start', 'start', 0, 100, 1, 0]];
@@ -521,6 +523,21 @@
     return from;
   };
 
+  // ---------- Hop: the curve, height and tilt come from a keyframed project (jump.vida): a 0.48 s cycle that shoots up, hangs, and drops fast ----------
+  const HOPCURVE = { period: 1, amp: 1, rx1: 0.09, ry1: 0.21, rx2: 0.16, ry2: 1, fx1: 0.69, fy1: 0, fx2: 1, fy2: 1 };
+  const hop = (c, f, st, sz) => {
+    const t0 = st.tl - (f.at || 0); if (t0 < 0) return;
+    const T = 1 / Math.max(0.3, f.unit === 'sec' ? f.speed : f.bpm / 60), n = Math.floor(t0 / T), q = t0 / T - n; if (f.times > 0 && n >= f.times) return;
+    const up = V.EASE_TYPES.cyclic.fn(q, Object.assign({}, HOPCURVE, { peak: clamp(f.rise / 100, 0.1, 0.9) }));
+    let tilt = -f.tilt * Math.cos(Math.PI * t0 / T);   // one full rock every two hops
+    if (f.at > 0 && n === 0) tilt *= ease(Math.min(1, q * 2));                    // a late start leans in from upright
+    if (f.times > 0 && n === f.times - 1) tilt *= 1 - ease(clamp(q * 2 - 1, 0, 1));   // and the last hop lands upright
+    // c already carries the clip's rotation and scale: undo them, so the hop goes up on the screen and a stretched clip tilts without slanting
+    const sc = st.sc == null ? 1 : st.sc, X = sc * (st.sx == null ? 1 : st.sx), Y = sc * (st.sy == null ? 1 : st.sy); if (!X || !Y) return;
+    const r = (st.rot || 0) * Math.PI / 180;
+    c.scale(1 / X, 1 / Y); c.rotate(-r); c.translate(0, -up * f.height / 100 * sz.h * Math.abs(Y)); c.rotate(r + tilt * Math.PI / 180); c.scale(X, Y);
+  };
+
   // ---------- drawing a clip that has effects ----------
   V.fxDraw = (c, clip, st, sz, paint, list) => {
     const tl = st.tl, ex = list.filter((f) => f.type === 'shatter').pop(), fire = list.filter((f) => f.type === 'explosion').pop(), bolt = list.filter((f) => f.type === 'lightning').pop(), sh = list.filter((f) => f.type === 'shake').pop();
@@ -529,10 +546,11 @@
     sizeSlots(Math.ceil(W * k), Math.ceil(H * k));
     let pic = slots[0], x = wipe(pic); x.setTransform(k, 0, 0, k, pic.width / 2, pic.height / 2); paint(x); x.setTransform(1, 0, 0, 1, 0, 0);
     const env = { k, W, H, sz, tl, clip };
-    for (const f of list) { if (f.type === 'shatter' || f.type === 'explosion' || f.type === 'lightning' || f.type === 'shake' || f.type === 'punch' || f.type === 'spin' || f.type === 'wiggle' || f.type === 'flip') continue; const fn = RAS[f.type]; if (fn) pic = fn(pic, f, env) || pic; }
+    for (const f of list) { if (f.type === 'shatter' || f.type === 'explosion' || f.type === 'lightning' || f.type === 'shake' || f.type === 'punch' || f.type === 'spin' || f.type === 'hop' || f.type === 'wiggle' || f.type === 'flip') continue; const fn = RAS[f.type]; if (fn) pic = fn(pic, f, env) || pic; }
     c.save();
     if (sh) { const [env, burst] = shakeEnv(sh, tl), amt = sh.amount * env, s = Math.floor(tl * sh.speed) + burst * 101, t = tl * sh.speed + burst * 101; if (amt > 0) c.translate((rand(s, 3) * (1 - (t - s)) + rand(s + 1, 3) * (t - s) - 0.5) * 2 * amt, (rand(s, 9) * (1 - (t - s)) + rand(s + 1, 9) * (t - s) - 0.5) * 2 * amt); }
     const shk = fire || bolt; if (shk) { const [fx, fy] = fireShake(shk, tl); c.translate(fx, fy); }
+    list.forEach((f) => { if (f.type === 'hop') hop(c, f, st, sz); });   // first, so the hop stays straight up whatever the other effects do
     // meme effects that move the whole clip: Zoom Punch (a quick crash zoom that eases back) and Dizzy Spin
     list.forEach((f) => {
       if (f.type === 'punch') { const every = Math.max(0.1, f.unit === 'sec' || f.bpm == null ? (f.every || 0.5) : 60 / f.bpm), t0 = tl - f.at; if (t0 >= 0) { const n = f.repeat ? Math.floor(t0 / every) : 0, u = (t0 - n * every) / Math.max(0.05, f.dur); if (u >= 0 && u <= 1) { const env2 = u < 0.15 ? u / 0.15 : 1 - ease((u - 0.15) / 0.85); const z = 1 + (f.amount - 1) * env2; c.scale(z, z); } } }
