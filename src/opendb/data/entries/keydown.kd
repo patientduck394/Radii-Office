@@ -7768,6 +7768,9 @@ A Bubble Chip cousin shaped like a luggage tag, with a little eyelet hole, in th
 
 A glossy chip with its own colors: deep colored glass with bright words, a lit rim and a soft glow rising from the bottom, made to look right on dark pages! Written `%night.COLOR(text)`, in its own 16 colors:
 
+Every color also has a short letter: R, O, A, Y, L, G, T, C, B, I, P, PK, RO, W, S and K (red, orange, amber, gold, lime, green, turquoise, cyan, blue, indigo, purple, pink, rose, white, slate, black), so `%night.C(text)` is cyan!
+
+
 * `%night.red(text)` %night.red(Ruby)
 * `%night.orange(text)` %night.orange(Ember)
 * `%night.amber(text)` %night.amber(Amber)
